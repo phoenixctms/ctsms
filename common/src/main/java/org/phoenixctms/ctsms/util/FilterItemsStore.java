@@ -24,6 +24,8 @@ public interface FilterItemsStore {
 
 	public Collection getFilterEcrfFieldStatusTypes();
 
+	public Collection getFilterEcrfStatusTypes();
+
 	public Collection getFilterEventImportances();
 
 	public Collection getFilterInputFieldTypes();
