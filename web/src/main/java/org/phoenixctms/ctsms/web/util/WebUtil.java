@@ -3006,7 +3006,7 @@ public final class WebUtil {
 				publishException(e);
 			}
 		}
-		return new ArrayList<MassMailStatusTypeVO>();
+		return null;
 	}
 
 	public static Long getMedicationCount(Long probandId, Long diagnosisId, Long procedureId) {
