@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html
+	xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:h="http://java.sun.com/jsf/html">
+<h:head>
+	<title>sms length</title>
+</h:head>
+<h:body>
+	<ui:composition>
+		<h:panelGroup layout="block" styleClass="ctsms-sms-length">
+			<h:outputFormat
+				value="#{labels.sms_length_label}"
+				styleClass="ctsms-text-length"
+				escape="false">
+				<f:param value="#{sms.count}" />
+				<f:param value="#{sms.encoding}" />
+				<f:param value="#{sms.length}" />
+			</h:outputFormat>
+			<h:outputFormat
+				value="#{labels.sms_max_messages_exceeded_label}"
+				rendered="#{sms.exceeded}"
+				styleClass="ctsms-sms-exceeded">
+				<f:param value="#{sms.maxCount}" />
+			</h:outputFormat>
+			<h:panelGroup layout="block" rendered="#{sms.count > 0}">
+				<ui:repeat value="#{sms.segments}" var="segment">
+					<div class="ui-progressbar ui-widget ui-widget-content ui-corner-all ctsms-sms-segment#{sms.exceeded and segment.index > sms.maxCount ? ' ctsms-sms-segment-exceeded' : ''}">
+						<div class="ui-progressbar-value ui-widget-header ui-corner-all" style="width:#{segment.progressValue}%"></div>
+						<span class="ctsms-sms-segment-label"><h:outputFormat value="#{labels.sms_segment_label}">
+								<f:param value="#{segment.index}" />
+								<f:param value="#{segment.length}" />
+								<f:param value="#{segment.capacity}" />
+							</h:outputFormat></span>
+					</div>
+				</ui:repeat>
+			</h:panelGroup>
+		</h:panelGroup>
+	</ui:composition>
+</h:body>
+</html>

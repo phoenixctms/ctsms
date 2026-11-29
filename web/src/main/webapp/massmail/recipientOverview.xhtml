@@ -207,6 +207,7 @@
 								rendered="#{recipientOverviewBean.massMailRecipientModel.getEmailMessage(massMailRecipient.vo).decrypted}">
 								<ui:include
 									src="/META-INF/includes/shared/massMailMessage.xhtml">
+									<ui:param name="massMail" value="#{massMailRecipient.vo.massMail}" />
 									<ui:param name="message"
 										value="#{recipientOverviewBean.massMailRecipientModel.getEmailMessage(massMailRecipient.vo)}" />
 								</ui:include>

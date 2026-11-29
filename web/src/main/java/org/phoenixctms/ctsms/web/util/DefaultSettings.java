@@ -765,6 +765,11 @@ public final class DefaultSettings {
 	public static final boolean MASS_MAIL_USE_BEACON_PRESET = false;
 	public static final boolean MASS_MAIL_HTML_PRESET = true;
 	public static final String MASS_MAIL_PHONE_TO_EMAIL_FORMAT_PRESET = "";
+	public static final int SMS_GSM_7_SINGLE_LENGTH = 160;
+	public static final int SMS_GSM_7_MULTI_LENGTH = 153;
+	public static final int SMS_UCS_2_SINGLE_LENGTH = 70;
+	public static final int SMS_UCS_2_MULTI_LENGTH = 67;
+	public static final Integer SMS_MAX_MESSAGES = null;
 	public static final boolean MASS_MAIL_ATTACH_MASS_MAIL_FILES_PRESET = false;
 	public static final String MASS_MAIL_MASS_MAIL_FILES_LOGICAL_PATH_PRESET = "";
 	public static final boolean MASS_MAIL_ATTACH_TRIAL_FILES_PRESET = false;

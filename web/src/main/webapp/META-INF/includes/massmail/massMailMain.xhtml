@@ -908,6 +908,7 @@
 										<ui:param name="multiLineTextClass" value="ctsms-monospaced" />
 										<ui:param name="rendered" value="#{not massMailBean.in.html}" />
 										<ui:param name="showLength" value="true" />
+										<ui:param name="smsLength" value="#{not empty massMailBean.in.phoneToEmailFormat}" />
 										<ui:param name="escapeHtml" value="true" />
 									</ui:include>
 
