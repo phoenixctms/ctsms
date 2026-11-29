@@ -18,12 +18,9 @@
 			<h:outputText styleClass="ctsms-trusted-device-description" value="#{userlabels.trusted_device_description}" />
 			<p:dataTable styleClass="ctsms-datatable" var="device"
 				value="#{trustedDeviceBean.devices}" id="trusteddevices_list"
-				rowKey="#{device.id}" selectionMode="single"
-				selection="#{trustedDeviceBean.selected}"
+				rowKey="#{device.id}"
 				sortBy="#{device.lastUsed}" sortOrder="descending"
 				emptyMessage="#{labels.datatable_empty_message}">
-				<p:ajax event="rowSelect" process="@this" update=":tabView:trusteddevices_form:trusteddevices_toolbar" />
-				<p:ajax event="rowUnselect" process="@this" update=":tabView:trusteddevices_form:trusteddevices_toolbar" />
 				<f:facet name="header">
 					<h:outputText value="#{trustedDeviceBean.devices.size()} #{userlabels.trusted_device_list_header}" />
 				</f:facet>
@@ -73,26 +70,27 @@
 							<ui:param name="value" value="#{device.expired}" />
 						</ui:include>
 					</p:column>
+				<p:column style="width:32px;">
+					<p:commandButton process="@this"
+						title="#{labels.delete_button_label}"
+						icon="ui-icon ui-icon-trash" ajax="true"
+						actionListener="#{trustedDeviceBean.deleteDevice(device)}"
+						oncomplete="handleUpdateUserTabTitles(xhr, status, args)"
+						update=":tabView:trusteddevices_form:trusteddevices_list :tabView:trusteddevices_form:trusteddevices_toolbar" />
+				</p:column>
 				</p:dataTable>
 				<p:toolbar id="trusteddevices_toolbar">
-					<p:toolbarGroup align="left">
+					<p:toolbarGroup align="right">
+						<p:commandButton value="#{userlabels.trusted_device_delete_all_button}"
+							icon="ui-icon ui-icon-trash" type="button"
+							disabled="#{!trustedDeviceBean.deleteAllEnabled}"
+							onclick="trustedDeviceDeleteAllConfirmation.show()" />
 						<p:commandButton process="@this"
 							value="#{labels.load_button_label}"
 							actionListener="#{trustedDeviceBean.refresh}"
 							oncomplete="handleUpdateUserTabTitles(xhr, status, args)"
-							icon="ui-icon-refresh" ajax="true"
+							icon="ui-icon ui-icon-refresh" ajax="true"
 							update=":tabView:trusteddevices_form:trusteddevices_list :tabView:trusteddevices_form:trusteddevices_toolbar" />
-					</p:toolbarGroup>
-					<p:separator />
-					<p:toolbarGroup align="right">
-						<p:commandButton value="#{userlabels.trusted_device_drop_button}"
-							icon="ui-icon ui-icon-trash" type="button"
-							disabled="#{!trustedDeviceBean.removable}"
-							onclick="trustedDeviceDropConfirmation.show()" />
-						<p:commandButton value="#{userlabels.trusted_device_drop_all_button}"
-							icon="ui-icon ui-icon-trash" type="button"
-							disabled="#{!trustedDeviceBean.dropAllEnabled}"
-							onclick="trustedDeviceDropAllConfirmation.show()" />
 					</p:toolbarGroup>
 					<p:separator />
 					<p:toolbarGroup align="right">
@@ -101,30 +99,17 @@
 				</p:toolbar>
 			</h:panelGrid>
 			<p:confirmDialog appendToBody="false" severity="alert" width="420"
-				widgetVar="trustedDeviceDropConfirmation">
+				widgetVar="trustedDeviceDeleteAllConfirmation">
 				<f:facet name="message">
-					<h:outputText value="#{userlabels.trusted_device_drop_confirmation}" />
-				</f:facet>
-				<p:commandButton value="#{labels.yes_button_label}"
-					actionListener="#{trustedDeviceBean.delete}"
-					onclick="trustedDeviceDropConfirmation.hide()" ajax="true"
-					oncomplete="handleUpdateUserTabTitles(xhr, status, args)"
-					update=":tabView:trusteddevices_form:trusteddevices_list :tabView:trusteddevices_form:trusteddevices_toolbar" />
-				<p:commandButton value="#{labels.no_button_label}"
-					onclick="trustedDeviceDropConfirmation.hide()" type="button" />
-			</p:confirmDialog>
-			<p:confirmDialog appendToBody="false" severity="alert" width="420"
-				widgetVar="trustedDeviceDropAllConfirmation">
-				<f:facet name="message">
-					<h:outputText value="#{userlabels.trusted_device_drop_all_confirmation}" />
+					<h:outputText value="#{userlabels.trusted_device_delete_all_confirmation}" />
 				</f:facet>
 				<p:commandButton value="#{labels.yes_button_label}"
 					actionListener="#{trustedDeviceBean.deleteAll}"
-					onclick="trustedDeviceDropAllConfirmation.hide()" ajax="true"
+					onclick="trustedDeviceDeleteAllConfirmation.hide()" ajax="true"
 					oncomplete="handleUpdateUserTabTitles(xhr, status, args)"
 					update=":tabView:trusteddevices_form:trusteddevices_list :tabView:trusteddevices_form:trusteddevices_toolbar" />
 				<p:commandButton value="#{labels.no_button_label}"
-					onclick="trustedDeviceDropAllConfirmation.hide()" type="button" />
+					onclick="trustedDeviceDeleteAllConfirmation.hide()" type="button" />
 			</p:confirmDialog>
 		</h:form>
 	</ui:composition>
