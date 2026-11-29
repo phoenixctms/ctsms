@@ -26,6 +26,7 @@ import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.QueryUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.vo.CriteriaInstantVO;
 import org.phoenixctms.ctsms.vo.DepartmentVO;
 import org.phoenixctms.ctsms.vo.ECRFOutVO;
@@ -198,6 +199,10 @@ public class MassMailDaoImpl
 			MassMail target,
 			boolean copyIfNull) {
 		super.massMailInVOToEntity(source, target, copyIfNull);
+		if (CommonUtil.isEmptyString(target.getPhoneToEmailFormat())) {
+			// a mass mail without a phone number format is no SMS mass mail: store null, so that criteria can tell them apart
+			target.setPhoneToEmailFormat(null);
+		}
 		Long departmentId = source.getDepartmentId();
 		Long statusId = source.getStatusId();
 		Long typeId = source.getTypeId();

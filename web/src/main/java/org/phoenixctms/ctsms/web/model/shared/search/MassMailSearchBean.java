@@ -1,9 +1,12 @@
 package org.phoenixctms.ctsms.web.model.shared.search;
 
 import java.io.ByteArrayInputStream;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 
 import javax.annotation.PostConstruct;
+import javax.faces.application.FacesMessage;
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.ViewScoped;
 
@@ -13,9 +16,12 @@ import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.vo.CriterionInVO;
+import org.phoenixctms.ctsms.vo.MassMailInVO;
 import org.phoenixctms.ctsms.vo.MassMailOutVO;
+import org.phoenixctms.ctsms.vo.MassMailStatusTypeVO;
 import org.phoenixctms.ctsms.vo.SearchResultExcelVO;
 import org.phoenixctms.ctsms.web.component.datatable.DataTable;
+import org.phoenixctms.ctsms.web.model.massmail.MassMailBean;
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
 import org.phoenixctms.ctsms.web.util.GetParamNames;
 import org.phoenixctms.ctsms.web.util.MessageCodes;
@@ -32,10 +38,73 @@ import org.primefaces.model.StreamedContent;
 public class MassMailSearchBean extends SearchBeanBase {
 
 	private MassMailSearchResultLazyModel massMailResultModel;
+	private HashMap<Long, MassMailStatusTypeVO> pauseStatusTypeCache;
+	private HashMap<Long, MassMailStatusTypeVO> resumeStatusTypeCache;
 
 	public MassMailSearchBean() {
 		super();
 		massMailResultModel = new MassMailSearchResultLazyModel();
+		pauseStatusTypeCache = new HashMap<Long, MassMailStatusTypeVO>();
+		resumeStatusTypeCache = new HashMap<Long, MassMailStatusTypeVO>();
+	}
+
+	private void changeMassMailStatus(MassMailOutVO massMail, MassMailStatusTypeVO newStatus) {
+		if (massMail != null && newStatus != null) {
+			MassMailInVO in = new MassMailInVO();
+			MassMailBean.copyMassMailOutToIn(in, massMail);
+			in.setStatusId(newStatus.getId());
+			try {
+				WebUtil.getServiceLocator().getMassMailService().updateMassMail(WebUtil.getAuthentication(), in);
+				addOperationSuccessMessage(MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
+			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+			} catch (AuthenticationException e) {
+				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+				WebUtil.publishException(e);
+			}
+		}
+	}
+
+	/**
+	 * The status a mass mail moves to when paused or resumed: a transition of its current
+	 * status that is not locked and has the wanted sending flag. None for a locked (closed) mass mail,
+	 * or one already in such a status.
+	 */
+	private MassMailStatusTypeVO getStatusTypeTransition(MassMailOutVO massMail, boolean sending, HashMap<Long, MassMailStatusTypeVO> cache) {
+		MassMailStatusTypeVO status = massMail != null ? massMail.getStatus() : null;
+		if (status == null || status.isLocked() || status.isSending() == sending) {
+			return null;
+		}
+		if (cache.containsKey(status.getId())) {
+			return cache.get(status.getId());
+		}
+		MassMailStatusTypeVO result = null;
+		Iterator<MassMailStatusTypeVO> it = WebUtil.getMassMailStatusTypeTransitions(status.getId()).iterator();
+		while (it.hasNext()) {
+			MassMailStatusTypeVO transition = it.next();
+			if (!transition.isLocked() && transition.isSending() == sending) {
+				result = transition;
+				break;
+			}
+		}
+		cache.put(status.getId(), result);
+		return result;
+	}
+
+	public boolean isMassMailPauseable(MassMailOutVO massMail) {
+		return getStatusTypeTransition(massMail, false, pauseStatusTypeCache) != null;
+	}
+
+	public boolean isMassMailResumable(MassMailOutVO massMail) {
+		return getStatusTypeTransition(massMail, true, resumeStatusTypeCache) != null;
+	}
+
+	public void pauseMassMail(MassMailOutVO massMail) {
+		changeMassMailStatus(massMail, getStatusTypeTransition(massMail, false, pauseStatusTypeCache));
+	}
+
+	public void resumeMassMail(MassMailOutVO massMail) {
+		changeMassMailStatus(massMail, getStatusTypeTransition(massMail, true, resumeStatusTypeCache));
 	}
 
 	@Override
