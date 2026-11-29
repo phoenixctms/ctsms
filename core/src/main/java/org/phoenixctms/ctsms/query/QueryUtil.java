@@ -144,6 +144,7 @@ public final class QueryUtil {
 	}
 	private final static String HQL_ALIAS_PREFIX = "_";
 	private final static String HQL_ASSOCIATION_PATH_SEPARATOR = ".";
+	private final static String ID_PROPERTY_NAME = "id";
 	private final static String SQL_ASSOCIATION_PATH_SEPARATOR = ".";
 
 	private static void addPropertyCriterionTerms(String propertyPath, String termProperty, String termFormat, QueryParameterValue... bindParams) {
@@ -394,8 +395,47 @@ public final class QueryUtil {
 		return true;
 	}
 
-	/** LENGTH_*: number of characters of a text property, with null counting as length 0 like an empty text. */
-	private static boolean appendLengthHql(StringBuilder hqlWhereClause, ArrayList<QueryParameterValue> queryValues, String propertyName, String operator,
+	/**
+	 * Alias of the left-joined entity that holds the property of a criterion (the join of proband.personParticulars for
+	 * proband.personParticulars.alias), or null if the root entity holds it. For an id (inventory.parent.id), the association
+	 * itself is what can be missing, so the entity holding the association is returned.
+	 */
+	private static String getJoinedOwnerAlias(AssociationPath propertyPath, HashMap<String, AssociationPath> explicitJoins) {
+		int ownerDepth = propertyPath.getPathDepth();
+		if (ID_PROPERTY_NAME.equals(propertyPath.getPropertyName())) {
+			ownerDepth--;
+		}
+		if (ownerDepth > 1) {
+			AssociationPath join = explicitJoins.get(propertyPath.getPathString(ownerDepth));
+			if (join != null) {
+				return join.getJoinAlias();
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Appends a term that can be true for a null property value. Every association of a criterion path is left-joined,
+	 * so a record without the associated entity (an animal proband for proband.personParticulars, a staff member without status entries)
+	 * also yields null. The term therefore only holds if the entity holding the property exists.
+	 */
+	private static void appendNullMatchingHql(StringBuilder hqlTerm, String ownerAlias, String term) {
+		if (ownerAlias != null) {
+			hqlTerm.append("(");
+			hqlTerm.append(ownerAlias);
+			hqlTerm.append(".id is not null and ");
+			hqlTerm.append(term);
+			hqlTerm.append(")");
+		} else {
+			hqlTerm.append(term);
+		}
+	}
+
+	/**
+	 * LENGTH_*: number of characters of a text property, with null counting as length 0 like an empty text
+	 * (if the entity holding the property exists).
+	 */
+	private static boolean appendLengthHql(StringBuilder hqlWhereClause, ArrayList<QueryParameterValue> queryValues, String propertyName, String ownerAlias, String operator,
 			CriterionProperty property, CriterionInstantVO criterion) {
 		if (!CriterionValueType.STRING.equals(property.getValueType())) {
 			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_CRITERION_RESTRICTION,
@@ -412,11 +452,7 @@ public final class QueryUtil {
 			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.INVALID_CRITERION_LENGTH,
 					DefaultMessages.INVALID_CRITERION_LENGTH, new Object[] { text }));
 		}
-		hqlWhereClause.append("coalesce(length(");
-		hqlWhereClause.append(propertyName);
-		hqlWhereClause.append("), 0) ");
-		hqlWhereClause.append(operator);
-		hqlWhereClause.append(" ?");
+		appendNullMatchingHql(hqlWhereClause, ownerAlias, "coalesce(length(" + propertyName + "), 0) " + operator + " ?");
 		queryValues.add(new QueryParameterValue(length));
 		return true;
 	}
@@ -906,6 +942,7 @@ public final class QueryUtil {
 					if (property != null && restriction != null) {
 						AssociationPath propertyNameAssociationPath = new AssociationPath(property.getProperty());
 						String propertyName = aliasPropertyName(entityClass, propertyNameAssociationPath, entityName, explicitJoinsMap, propertyClassMap);
+						String ownerAlias = getJoinedOwnerAlias(propertyNameAssociationPath, explicitJoinsMap);
 						if (!CommonUtil.isEmptyString(criterion.getStringValue())) {
 							String leaf = propertyNameAssociationPath.getPropertyName();
 							if ("firstNameNormalized".equals(leaf) || "firstNameNormalizedHash".equals(leaf)) {
@@ -998,8 +1035,7 @@ public final class QueryUtil {
 								hqlTerm.append(" is not empty");
 								break;
 							case IS_NULL:
-								hqlTerm.append(propertyName);
-								hqlTerm.append(" is null");
+								appendNullMatchingHql(hqlTerm, ownerAlias, propertyName + " is null");
 								break;
 							case IS_NOT_NULL:
 								hqlTerm.append(propertyName);
@@ -1036,22 +1072,22 @@ public final class QueryUtil {
 								hqlTerm.append(") <= ?");
 								break;
 							case LENGTH_EQ:
-								queryValueAdded = appendLengthHql(hqlTerm, queryValues, propertyName, "=", property, criterion);
+								queryValueAdded = appendLengthHql(hqlTerm, queryValues, propertyName, ownerAlias, "=", property, criterion);
 								break;
 							case LENGTH_NE:
-								queryValueAdded = appendLengthHql(hqlTerm, queryValues, propertyName, "!=", property, criterion);
+								queryValueAdded = appendLengthHql(hqlTerm, queryValues, propertyName, ownerAlias, "!=", property, criterion);
 								break;
 							case LENGTH_GT:
-								queryValueAdded = appendLengthHql(hqlTerm, queryValues, propertyName, ">", property, criterion);
+								queryValueAdded = appendLengthHql(hqlTerm, queryValues, propertyName, ownerAlias, ">", property, criterion);
 								break;
 							case LENGTH_GE:
-								queryValueAdded = appendLengthHql(hqlTerm, queryValues, propertyName, ">=", property, criterion);
+								queryValueAdded = appendLengthHql(hqlTerm, queryValues, propertyName, ownerAlias, ">=", property, criterion);
 								break;
 							case LENGTH_LT:
-								queryValueAdded = appendLengthHql(hqlTerm, queryValues, propertyName, "<", property, criterion);
+								queryValueAdded = appendLengthHql(hqlTerm, queryValues, propertyName, ownerAlias, "<", property, criterion);
 								break;
 							case LENGTH_LE:
-								queryValueAdded = appendLengthHql(hqlTerm, queryValues, propertyName, "<=", property, criterion);
+								queryValueAdded = appendLengthHql(hqlTerm, queryValues, propertyName, ownerAlias, "<=", property, criterion);
 								break;
 							case IS_GT_TODAY:
 								hqlTerm.append(propertyName);
