@@ -14,6 +14,7 @@ public interface DefaultMessages {
 	public static final String UNBALANCED_SET_PARENTHESES = "unbalanced parentheses for set operations";
 	public static final String UNSUPPORTED_CRITERION_TIE = "unsupported criterion conjunction {0}";
 	public static final String UNSUPPORTED_CRITERION_RESTRICTION = "unsupported criterion comparison operator {0}";
+	public static final String INVALID_CRITERION_LENGTH = "invalid length {0}: a whole number of 0 or more is expected";
 	public static final String INVALID_PROPERTY_ASSOCIATION_PATH = "invalid property association path {0}";
 	public static final String NO_CRITERIA_FOR_ASSOCIATION_PATH = "no criteria for property association path {0}";
 	public static final String CRITERION_NOT_IMPLEMENTED_SYNTAX_ERROR = "syntax error {0} not implemented";

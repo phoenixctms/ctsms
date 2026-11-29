@@ -394,6 +394,33 @@ public final class QueryUtil {
 		return true;
 	}
 
+	/** LENGTH_*: number of characters of a text property, with null counting as length 0 like an empty text. */
+	private static boolean appendLengthHql(StringBuilder hqlWhereClause, ArrayList<QueryParameterValue> queryValues, String propertyName, String operator,
+			CriterionProperty property, CriterionInstantVO criterion) {
+		if (!CriterionValueType.STRING.equals(property.getValueType())) {
+			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_CRITERION_RESTRICTION,
+					DefaultMessages.UNSUPPORTED_CRITERION_RESTRICTION, new Object[] { "length " + operator }));
+		}
+		String text = criterion.getStringValue() != null ? criterion.getStringValue().trim() : "";
+		long length;
+		try {
+			length = Long.parseLong(text);
+		} catch (NumberFormatException e) {
+			length = -1l;
+		}
+		if (length < 0l) {
+			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.INVALID_CRITERION_LENGTH,
+					DefaultMessages.INVALID_CRITERION_LENGTH, new Object[] { text }));
+		}
+		hqlWhereClause.append("coalesce(length(");
+		hqlWhereClause.append(propertyName);
+		hqlWhereClause.append("), 0) ");
+		hqlWhereClause.append(operator);
+		hqlWhereClause.append(" ?");
+		queryValues.add(new QueryParameterValue(length));
+		return true;
+	}
+
 	private static boolean appendHashForSearchVariantsContainsHql(StringBuilder hqlWhereClause, ArrayList<QueryParameterValue> queryValues, String propertyName, String text)
 			throws Exception {
 		List<String> variants = CryptoUtil.getHashForSearchFilterTextVariants(text);
@@ -1007,6 +1034,24 @@ public final class QueryUtil {
 								hqlTerm.append("size(");
 								hqlTerm.append(propertyName);
 								hqlTerm.append(") <= ?");
+								break;
+							case LENGTH_EQ:
+								queryValueAdded = appendLengthHql(hqlTerm, queryValues, propertyName, "=", property, criterion);
+								break;
+							case LENGTH_NE:
+								queryValueAdded = appendLengthHql(hqlTerm, queryValues, propertyName, "!=", property, criterion);
+								break;
+							case LENGTH_GT:
+								queryValueAdded = appendLengthHql(hqlTerm, queryValues, propertyName, ">", property, criterion);
+								break;
+							case LENGTH_GE:
+								queryValueAdded = appendLengthHql(hqlTerm, queryValues, propertyName, ">=", property, criterion);
+								break;
+							case LENGTH_LT:
+								queryValueAdded = appendLengthHql(hqlTerm, queryValues, propertyName, "<", property, criterion);
+								break;
+							case LENGTH_LE:
+								queryValueAdded = appendLengthHql(hqlTerm, queryValues, propertyName, "<=", property, criterion);
 								break;
 							case IS_GT_TODAY:
 								hqlTerm.append(propertyName);

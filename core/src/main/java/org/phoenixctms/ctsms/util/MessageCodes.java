@@ -14,6 +14,7 @@ public interface MessageCodes {
 	public static final String UNBALANCED_SET_PARENTHESES = "unbalanced_set_parentheses";
 	public static final String UNSUPPORTED_CRITERION_TIE = "unsupported_criterion_tie";
 	public static final String UNSUPPORTED_CRITERION_RESTRICTION = "unsupported_criterion_restriction";
+	public static final String INVALID_CRITERION_LENGTH = "invalid_criterion_length";
 	public static final String INVALID_PROPERTY_ASSOCIATION_PATH = "invalid_property_association_path";
 	public static final String NO_CRITERIA_FOR_ASSOCIATION_PATH = "no_criteria_for_association_path";
 	public final static String CRITERION_NOT_IMPLEMENTED_SYNTAX_ERROR = "criterion_not_implemented_syntax_error";
