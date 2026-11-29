@@ -203,3 +203,13 @@ CREATE INDEX organisation_contact_particulars_organisation_name_normalized ON or
 
 CREATE INDEX data_table_column_user_fk_table_name_column_name ON data_table_column (user_fk, table_name, column_name);
 CREATE INDEX input_field_value_file_value_fk ON input_field_value (file_value_fk);
+
+-- criteria starting at a trial, inquiry, proband list attribute or selection value (query builder, query agent), status history, mass mail recipients:
+CREATE INDEX proband_list_entry_proband_fk ON proband_list_entry (proband_fk);
+CREATE INDEX proband_list_entry_trial_fk ON proband_list_entry (trial_fk);
+CREATE INDEX proband_list_status_entry_list_entry_fk ON proband_list_status_entry (list_entry_fk);
+CREATE INDEX inquiry_value_inquiry_fk ON inquiry_value (inquiry_fk);
+CREATE INDEX proband_list_entry_tag_value_tag_fk ON proband_list_entry_tag_value (tag_fk);
+CREATE INDEX input_field_value_selection_selection_values_fk ON input_field_value_selection (selection_values_fk);
+CREATE INDEX mass_mail_recipient_mass_mail_fk ON mass_mail_recipient (mass_mail_fk);
+CREATE INDEX mass_mail_recipient_proband_fk ON mass_mail_recipient (proband_fk);
