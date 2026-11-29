@@ -303,6 +303,50 @@
 									</h:panelGroup>
 									<p:message for="probandliststatusresend" />
 
+									<!-- EXPERIMENTAL_REMINDER_PERIOD: rendered/disabled attributes (see MassMailBean) -->
+									<h:outputLabel for="reminderperiod" rendered="#{massMailBean.reminderPeriodShown}"
+										value="#{massmaillabels.mass_mail_reminder_period_label}" />
+									<h:panelGroup rendered="#{massMailBean.reminderPeriodShown}">
+										<p:selectOneMenu id="reminderperiod"
+											value="#{massMailBean.reminder.period}" required="false"
+											disabled="#{not massMailBean.reminderPeriodEditable}"
+											label="#{massmaillabels.mass_mail_reminder_period}"
+											styleClass="ctsms-control">
+											<f:selectItem itemLabel="#{massmaillabels.mass_mail_reminder_period_default_option}"
+												itemValue="#{applicationScopeBean.noSelectionValue}" />
+											<f:selectItems value="#{massMailBean.reminder.variablePeriods}"
+												var="selectItem" itemLabel="#{selectItem.label}"
+												itemValue="#{selectItem.value}" />
+											<p:ajax update="reminderperioddays" />
+										</p:selectOneMenu>
+										<p:tooltip rendered="#{enableTooltips}" for="reminderperiod">
+											<h:outputText
+												value="#{massmaillabels.mass_mail_reminder_period_tooltip}"
+												escape="false" />
+										</p:tooltip>
+									</h:panelGroup>
+									<p:message for="reminderperiod" rendered="#{massMailBean.reminderPeriodShown}" />
+
+									<h:outputLabel rendered="#{massMailBean.reminderPeriodShown}" />
+									<h:outputText value="" rendered="#{massMailBean.reminderPeriodShown}" />
+									<h:outputLabel rendered="#{massMailBean.reminderPeriodShown}" />
+
+									<h:outputLabel for="reminderperioddays" rendered="#{massMailBean.reminderPeriodShown}"
+										value="#{massmaillabels.mass_mail_reminder_period_days_label}" />
+									<h:panelGroup rendered="#{massMailBean.reminderPeriodShown}">
+										<p:spinner id="reminderperioddays"
+											value="#{massMailBean.in.reminderPeriodDays}" required="false"
+											disabled="#{not massMailBean.reminderPeriodSpinnerEnabled}"
+											label="#{massmaillabels.mass_mail_reminder_period_days}"
+											styleClass="ctsms-spinner" />
+										<p:tooltip rendered="#{enableTooltips}" for="reminderperioddays">
+											<h:outputText
+												value="#{massmaillabels.mass_mail_reminder_period_days_tooltip}"
+												escape="false" />
+										</p:tooltip>
+									</h:panelGroup>
+									<p:message for="reminderperioddays" rendered="#{massMailBean.reminderPeriodShown}" />
+
 									<!-- EXPERIMENTAL_MULTIPLE_STATES: selectOneMenu, rendered/disabled and the conditional for= ids (see MassMailBean) -->
 									<h:outputLabel for="#{massMailBean.ecrfStatesMultiple ? 'ecrfstates' : 'ecrfstatus'}"
 										value="#{massmaillabels.mass_mail_ecrf_status_label}" />

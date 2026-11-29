@@ -1630,7 +1630,9 @@ public final class CriteriaUtil {
 				ReminderEntityAdapter reminderItem = ReminderEntityAdapter.getInstance(it.next());
 				if (reminderItem.isActive()) {
 					Date reminderStart = reminderItem.getReminderStart(today, false, consistentReminderPeriod, consistentReminderPeriodDays);
-					if (today.compareTo(reminderStart) >= 0
+					// no reminder period at all (visit schedule items without a consistent period): due right away, the caller checks the period
+					boolean noReminderPeriod = consistentReminderPeriod == null && reminderItem.getReminderPeriod() == null;
+					if ((noReminderPeriod || today.compareTo(reminderStart) >= 0)
 							&& (includeAlreadyPassed || today.compareTo(reminderItem.getNextRecurrence(today, false)) <= 0)) {
 						addReminderItem(resultSet, reminderItem, reminderStart, notify);
 					}

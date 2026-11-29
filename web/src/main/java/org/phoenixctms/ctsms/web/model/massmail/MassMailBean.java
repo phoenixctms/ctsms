@@ -18,6 +18,7 @@ import javax.faces.model.SelectItem;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
+import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
@@ -33,11 +34,14 @@ import org.phoenixctms.ctsms.vo.MassMailTypeVO;
 import org.phoenixctms.ctsms.vo.ProbandListStatusTypeVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
+import org.phoenixctms.ctsms.vo.VariablePeriodVO;
 import org.phoenixctms.ctsms.vo.VisitScheduleItemOutVO;
 import org.phoenixctms.ctsms.web.model.IDVO;
 import org.phoenixctms.ctsms.web.model.IDVOList;
 import org.phoenixctms.ctsms.web.model.ManagedBeanBase;
 import org.phoenixctms.ctsms.web.model.SessionScopeBean;
+import org.phoenixctms.ctsms.web.model.VariablePeriodSelector;
+import org.phoenixctms.ctsms.web.model.VariablePeriodSelectorListener;
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
 import org.phoenixctms.ctsms.web.util.GetParamNames;
 import org.phoenixctms.ctsms.web.util.JSValues;
@@ -53,7 +57,9 @@ import org.primefaces.event.UnselectEvent;
 
 @ManagedBean
 @ViewScoped
-public class MassMailBean extends ManagedBeanBase {
+public class MassMailBean extends ManagedBeanBase implements VariablePeriodSelectorListener {
+
+	private static final int REMINDER_PERIOD_PROPERTY_ID = 1;
 
 	public static void copyMassMailOutToIn(MassMailInVO in, MassMailOutVO out) {
 		if (in != null && out != null) {
@@ -61,6 +67,7 @@ public class MassMailBean extends ManagedBeanBase {
 			MassMailStatusTypeVO statusVO = out.getStatus();
 			MassMailTypeVO typeVO = out.getType();
 			TrialOutVO trial = out.getTrial();
+			VariablePeriodVO reminderPeriodVO = out.getReminderPeriod();
 			in.getVisitScheduleItemIds().clear();
 			Iterator it = out.getVisitScheduleItems().iterator();
 			while (it.hasNext()) {
@@ -92,6 +99,8 @@ public class MassMailBean extends ManagedBeanBase {
 			in.setTypeId(typeVO == null ? null : typeVO.getId());
 			in.setProbandListStatusResend(out.getProbandListStatusResend());
 			in.setEcrfStatusResend(out.getEcrfStatusResend());
+			in.setReminderPeriod(reminderPeriodVO == null ? null : reminderPeriodVO.getPeriod());
+			in.setReminderPeriodDays(out.getReminderPeriodDays());
 			in.setTrialId(trial == null ? null : trial.getId());
 			in.setFromAddress(out.getFromAddress());
 			in.setFromName(out.getFromName());
@@ -154,6 +163,8 @@ public class MassMailBean extends ManagedBeanBase {
 					Settings.getBoolean(SettingCodes.MASS_MAIL_PROBAND_LIST_STATUS_RESEND_PRESET, Bundle.SETTINGS, DefaultSettings.MASS_MAIL_PROBAND_LIST_STATUS_RESEND_PRESET));
 			in.getEcrfStatusIds().clear();
 			in.setEcrfStatusResend(false);
+			in.setReminderPeriod(null);
+			in.setReminderPeriodDays(null);
 			in.setTrialId(null);
 			in.setFromAddress(Settings.getString(SettingCodes.MASS_MAIL_FROM_ADDRESS_PRESET, Bundle.SETTINGS, DefaultSettings.MASS_MAIL_FROM_ADDRESS_PRESET));
 			in.setFromName(Settings.getString(SettingCodes.MASS_MAIL_FROM_NAME_PRESET, Bundle.SETTINGS, DefaultSettings.MASS_MAIL_FROM_NAME_PRESET));
@@ -235,6 +246,7 @@ public class MassMailBean extends ManagedBeanBase {
 	private String previewText;
 	private String deferredDeleteReason;
 	private Boolean htmlTemplateShown;
+	private VariablePeriodSelector reminder;
 	// EXPERIMENTAL_TEMPLATE_VARIABLES
 	private List<String> templateVariables;
 
@@ -244,6 +256,7 @@ public class MassMailBean extends ManagedBeanBase {
 		ecrfs = new ArrayList<ECRFOutVO>();
 		tabCountMap = new HashMap<String, Object>();
 		tabTitleMap = new HashMap<String, String>();
+		reminder = new VariablePeriodSelector(this, REMINDER_PERIOD_PROPERTY_ID, true);
 	}
 
 	@Override
@@ -491,6 +504,48 @@ public class MassMailBean extends ManagedBeanBase {
 	// EXPERIMENTAL_MULTIPLE_STATES
 	public void setEcrfStatusId(Long ecrfStatusId) {
 		setSingleId(in.getEcrfStatusIds(), ecrfStatusId);
+	}
+
+	// EXPERIMENTAL_REMINDER_PERIOD: setting a reminder period of the mass mail is limited to experimental users.
+	// Other users don't see it, or see it disabled if the mass mail already has a reminder period (the value is
+	// kept when saving, inputs that are not rendered are not submitted). To drop the limit, remove everything
+	// marked EXPERIMENTAL_REMINDER_PERIOD here and in massMailMain.xhtml (the rendered/disabled attributes).
+	public boolean isReminderPeriodEditable() {
+		SessionScopeBean sessionScopeBean = WebUtil.getSessionScopeBean();
+		return sessionScopeBean != null && sessionScopeBean.isExperimentalUser();
+	}
+
+	// EXPERIMENTAL_REMINDER_PERIOD
+	public boolean isReminderPeriodShown() {
+		return isReminderPeriodEditable() || in.getReminderPeriod() != null;
+	}
+
+	public boolean isReminderPeriodSpinnerEnabled() {
+		return isReminderPeriodEditable() && VariablePeriod.EXPLICIT.equals(in.getReminderPeriod());
+	}
+
+	public VariablePeriodSelector getReminder() {
+		return reminder;
+	}
+
+	@Override
+	public VariablePeriod getPeriod(int property) {
+		switch (property) {
+			case REMINDER_PERIOD_PROPERTY_ID:
+				return in.getReminderPeriod();
+			default:
+				return VariablePeriodSelectorListener.NO_SELECTION_VARIABLE_PERIOD;
+		}
+	}
+
+	@Override
+	public void setPeriod(int property, VariablePeriod period) {
+		switch (property) {
+			case REMINDER_PERIOD_PROPERTY_ID:
+				in.setReminderPeriod(period);
+				break;
+			default:
+		}
 	}
 
 	// EXPERIMENTAL_TEMPLATE_VARIABLES: suggesting the template variables (a code editor for the text template, and
@@ -791,6 +846,9 @@ public class MassMailBean extends ManagedBeanBase {
 			in.setDepartmentId(department.getId());
 		} else {
 			in.setDepartmentId(null);
+		}
+		if (in.getReminderPeriod() == null) {
+			in.setReminderPeriodDays(null);
 		}
 		LinkedHashSet<Long> visitScheduleItemIds = new LinkedHashSet<Long>(visitScheduleItems.size()); //force unique items to prevent confusion when unselecting a duplicate item
 		Iterator<VisitScheduleItemOutVO> visitScheduleItemsIt = visitScheduleItems.iterator();

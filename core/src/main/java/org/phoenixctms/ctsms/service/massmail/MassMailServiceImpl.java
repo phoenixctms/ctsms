@@ -69,6 +69,7 @@ import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
 import org.phoenixctms.ctsms.util.SystemMessageCodes;
+import org.phoenixctms.ctsms.util.date.DateCalc;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.DepartmentVO;
 import org.phoenixctms.ctsms.vo.ECRFOutVO;
@@ -219,6 +220,7 @@ public class MassMailServiceImpl
 						L10nUtil.getMassMailTypeName(Locales.USER, massMailType.getNameL10nKey()));
 			}
 		}
+		ServiceUtil.checkReminderPeriod(massMailIn.getReminderPeriod(), massMailIn.getReminderPeriodDays());
 		ArrayList<ECRFOutVO> ecrfVOs = null;
 		ECRFDao ecrfDao = this.getECRFDao();
 		Collection<Long> ecrfIds = massMailIn.getEcrfIds();
@@ -387,6 +389,8 @@ public class MassMailServiceImpl
 		massMailVO.setEcrfStates(ecrfStatusTypeVOs);
 		massMailVO.setEcrfStatusResend(massMailIn.getEcrfStatusResend());
 		massMailVO.setVisitScheduleItems(visitScheduleItemVOs);
+		massMailVO.setReminderPeriod(L10nUtil.createVariablePeriodVO(Locales.USER, massMailIn.getReminderPeriod()));
+		massMailVO.setReminderPeriodDays(massMailIn.getReminderPeriodDays());
 		massMailVO.setEcrfs(ecrfVOs);
 		massMailVO.setTrial(trialVO);
 		massMailVO.setFromAddress(massMailIn.getFromAddress());
@@ -869,6 +873,20 @@ public class MassMailServiceImpl
 		return totalEmailCount;
 	}
 
+	/**
+	 * Same rule as ReminderEntityAdapter.getReminderStart for visit schedule items: due from the start day minus the reminder period of the
+	 * mass mail, or the mass_mail_visit_schedule_item_reminder_period setting if the mass mail has none.
+	 */
+	private static boolean isVisitScheduleItemReminderDue(Date today, Date start, MassMail massMail, VariablePeriod defaultReminderPeriod, Long defaultReminderPeriodDays) {
+		VariablePeriod reminderPeriod = massMail.getReminderPeriod();
+		Long reminderPeriodDays = massMail.getReminderPeriodDays();
+		if (reminderPeriod == null) {
+			reminderPeriod = defaultReminderPeriod;
+			reminderPeriodDays = defaultReminderPeriodDays;
+		}
+		return today.compareTo(DateCalc.subInterval(DateCalc.getStartOfDay(start), reminderPeriod, reminderPeriodDays)) >= 0;
+	}
+
 	@Override
 	protected long handlePrepareRecipients(AuthenticationVO auth, Long departmentId) throws Exception {
 		if (departmentId != null) {
@@ -883,8 +901,9 @@ public class MassMailServiceImpl
 		Long visitScheduleItemReminderPeriodDays = Settings.getLongNullable(SettingCodes.MASS_MAIL_VISIT_SCHEDULE_ITEM_REMINDER_PERIOD_DAYS, Settings.Bundle.SETTINGS,
 				DefaultSettings.MASS_MAIL_VISIT_SCHEDULE_ITEM_REMINDER_PERIOD_DAYS);
 		VisitScheduleItemDao visitScheduleItemDao = this.getVisitScheduleItemDao();
+		// no reminder period here: all upcoming items, the reminder period of each mass mail is checked below
 		Iterator<Map.Entry> visitScheduleItemScheduleIt = visitScheduleItemDao
-				.findVisitScheduleItemSchedule(today, null, departmentId, true, false, visitScheduleItemReminderPeriod, visitScheduleItemReminderPeriodDays, false)
+				.findVisitScheduleItemSchedule(today, null, departmentId, true, false, null, null, false)
 				.entrySet().iterator();
 		MassMailRecipientDao massMailRecipientDao = this.getMassMailRecipientDao();
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
@@ -893,13 +912,21 @@ public class MassMailServiceImpl
 			Long probandId = (Long) visitScheduleItemSchedule.getKey();
 			Iterator<VisitScheduleItem> visitScheduleItemsIt = ((List<VisitScheduleItem>) visitScheduleItemSchedule.getValue()).iterator();
 			while (visitScheduleItemsIt.hasNext()) {
-				VisitScheduleItem visitScheduleItem = visitScheduleItemDao.load(visitScheduleItemsIt.next().getId());
-				String token = visitScheduleItemDao.toVisitScheduleItemOutVO(visitScheduleItem).getName();
+				VisitScheduleItem expandedVisitScheduleItem = visitScheduleItemsIt.next(); // start date of the proband for dynamic date modes
+				VisitScheduleItem visitScheduleItem = visitScheduleItemDao.load(expandedVisitScheduleItem.getId());
+				String token = null;
 				Iterator<MassMail> massMailsIt = visitScheduleItem.getMassMails().iterator();
 				while (massMailsIt.hasNext()) {
 					MassMail massMail = massMailsIt.next();
 					if (massMail.getType().isProbandListStatusRequired()) {
 						continue; //skip proband status mails with visit schedule item filter
+					}
+					if (!isVisitScheduleItemReminderDue(today, expandedVisitScheduleItem.getStart(), massMail, visitScheduleItemReminderPeriod,
+							visitScheduleItemReminderPeriodDays)) {
+						continue; //too early for this mass mail
+					}
+					if (token == null) {
+						token = visitScheduleItemDao.toVisitScheduleItemOutVO(visitScheduleItem).getName();
 					}
 					Collection<ProbandListStatusType> probandListStates = massMail.getProbandListStates();
 					ArrayList<Long> probandIds = new ArrayList<Long>();
