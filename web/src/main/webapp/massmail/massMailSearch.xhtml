@@ -65,7 +65,19 @@
 								</p:commandButton>
 							</ui:define>
 							<ui:define name="pickbutton">
-								<p:column style="width:32px;">
+								<p:column style="width:96px;white-space:nowrap;">
+									<p:commandButton process="@this"
+										title="#{massmaillabels.pause_mass_mail_button_title}"
+										actionListener="#{massMailSearchBean.pauseMassMail(massMail.vo)}"
+										icon="ui-icon ui-icon-pause" ajax="true"
+										disabled="#{!massMailSearchBean.isMassMailPauseable(massMail.vo)}"
+										update=":search_form:messages,:search_form:#{massMailSearchBean.resultListId}" />
+									<p:commandButton process="@this"
+										title="#{massmaillabels.resume_mass_mail_button_title}"
+										actionListener="#{massMailSearchBean.resumeMassMail(massMail.vo)}"
+										icon="ui-icon ui-icon-play" ajax="true"
+										disabled="#{!massMailSearchBean.isMassMailResumable(massMail.vo)}"
+										update=":search_form:messages,:search_form:#{massMailSearchBean.resultListId}" />
 									<p:commandButton
 										title="#{labels.open_mass_mail_button_label}"
 										type="button"

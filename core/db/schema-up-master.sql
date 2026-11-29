@@ -977,5 +977,14 @@ if get_database_version() < '010901025' then
 
 end if;
 
+if get_database_version() < '010901026' then
+
+  -- an empty phone number format means no SMS mass mail; store null, so the "Email address format for phone numbers (SMS)" criterion can tell them apart:
+  update MASS_MAIL set PHONE_TO_EMAIL_FORMAT = null where trim(PHONE_TO_EMAIL_FORMAT) = '';
+
+  perform set_database_version('010901026');
+
+end if;
+
 end
 $$;

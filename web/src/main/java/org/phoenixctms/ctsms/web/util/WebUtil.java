@@ -2997,6 +2997,18 @@ public final class WebUtil {
 		return null;
 	}
 
+	public static Collection<MassMailStatusTypeVO> getMassMailStatusTypeTransitions(Long statusTypeId) {
+		if (statusTypeId != null) {
+			try {
+				return getServiceLocator().getSelectionSetService().getMassMailStatusTypeTransitions(getAuthentication(), statusTypeId);
+			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			} catch (AuthenticationException e) {
+				publishException(e);
+			}
+		}
+		return new ArrayList<MassMailStatusTypeVO>();
+	}
+
 	public static Long getMedicationCount(Long probandId, Long diagnosisId, Long procedureId) {
 		if (probandId != null || diagnosisId != null || procedureId != null) {
 			try {
