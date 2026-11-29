@@ -1001,5 +1001,15 @@ if get_database_version() < '010901026' then
 
 end if;
 
+if get_database_version() < '010901027' then
+
+  -- reminder period per mass mail (visit schedule item reminders), null: mass_mail_visit_schedule_item_reminder_period setting:
+  ALTER TABLE MASS_MAIL ADD COLUMN REMINDER_PERIOD CHARACTER VARYING(1024);
+  ALTER TABLE MASS_MAIL ADD COLUMN REMINDER_PERIOD_DAYS BIGINT;
+
+  perform set_database_version('010901027');
+
+end if;
+
 end
 $$;

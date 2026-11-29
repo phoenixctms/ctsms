@@ -26,6 +26,8 @@ import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.QueryUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.util.L10nUtil;
+import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.vo.CriteriaInstantVO;
 import org.phoenixctms.ctsms.vo.DepartmentVO;
 import org.phoenixctms.ctsms.vo.ECRFOutVO;
@@ -38,6 +40,7 @@ import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.ProbandListStatusTypeVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
+import org.phoenixctms.ctsms.vo.VariablePeriodVO;
 import org.phoenixctms.ctsms.vo.VisitScheduleItemOutVO;
 
 /**
@@ -346,6 +349,7 @@ public class MassMailDaoImpl
 		UserOutVO modifiedUserVO = source.getModifiedUser();
 		MassMailTypeVO typeVO = source.getType();
 		TrialOutVO trialVO = source.getTrial();
+		VariablePeriodVO reminderPeriodVO = source.getReminderPeriod();
 		if (statusVO != null) {
 			target.setStatus(this.getMassMailStatusTypeDao().massMailStatusTypeVOToEntity(statusVO));
 		} else if (copyIfNull) {
@@ -370,6 +374,11 @@ public class MassMailDaoImpl
 			target.setTrial(this.getTrialDao().trialOutVOToEntity(trialVO));
 		} else if (copyIfNull) {
 			target.setTrial(null);
+		}
+		if (reminderPeriodVO != null) {
+			target.setReminderPeriod(reminderPeriodVO.getPeriod());
+		} else if (copyIfNull) {
+			target.setReminderPeriod(null);
 		}
 		Collection visitScheduleItems = source.getVisitScheduleItems();
 		if (visitScheduleItems.size() > 0) {
@@ -507,6 +516,7 @@ public class MassMailDaoImpl
 		if (trial != null) {
 			target.setTrial(this.getTrialDao().toTrialOutVO(trial));
 		}
+		target.setReminderPeriod(L10nUtil.createVariablePeriodVO(Locales.USER, source.getReminderPeriod()));
 		target.setVisitScheduleItems(toVisitScheduleItemOutVOCollection(source.getVisitScheduleItems()));
 		target.setEcrfs(toEcrfOutVOCollection(source.getEcrfs()));
 		target.setProbandListStates(toProbandListStatusTypeVOCollection(source.getProbandListStates()));

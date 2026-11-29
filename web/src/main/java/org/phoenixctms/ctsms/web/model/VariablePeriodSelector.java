@@ -14,10 +14,19 @@ public class VariablePeriodSelector {
 	private int property;
 	private ArrayList<SelectItem> variablePeriods;
 	private final static String NO_SELECTION_STRING = CommonUtil.NO_SELECTION_VALUE;
+	private boolean nullable;
 
 	public VariablePeriodSelector(VariablePeriodSelectorListener bean, int property) {
+		this(bean, property, false);
+	}
+
+	/**
+	 * @param nullable the no selection value (an empty option in the page) sets no period (null)
+	 */
+	public VariablePeriodSelector(VariablePeriodSelectorListener bean, int property, boolean nullable) {
 		this.bean = bean;
 		this.property = property;
+		this.nullable = nullable;
 		variablePeriods = WebUtil.getVariablePeriods();
 	}
 
@@ -55,7 +64,7 @@ public class VariablePeriodSelector {
 					period = VariablePeriodSelectorListener.NO_SELECTION_VARIABLE_PERIOD;
 				}
 			} else {
-				period = VariablePeriodSelectorListener.NO_SELECTION_VARIABLE_PERIOD;
+				period = nullable ? null : VariablePeriodSelectorListener.NO_SELECTION_VARIABLE_PERIOD;
 			}
 			bean.setPeriod(property, period);
 		}
