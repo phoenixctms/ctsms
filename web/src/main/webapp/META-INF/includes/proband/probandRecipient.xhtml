@@ -143,6 +143,7 @@
 					<p:rowExpansion
 						rendered="#{probandRecipientBean.massMailRecipientModel.getEmailMessage(massMailRecipient.vo).decrypted}">
 						<ui:include src="../shared/massMailMessage.xhtml">
+							<ui:param name="massMail" value="#{massMailRecipient.vo.massMail}" />
 							<ui:param name="message"
 								value="#{probandRecipientBean.massMailRecipientModel.getEmailMessage(massMailRecipient.vo)}" />
 						</ui:include>

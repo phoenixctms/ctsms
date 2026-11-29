@@ -75,6 +75,7 @@ import org.phoenixctms.ctsms.web.util.Messages;
 import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
+import org.phoenixctms.ctsms.web.util.SmsSegments;
 import org.phoenixctms.ctsms.web.util.Urls;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 import org.primefaces.context.RequestContext;
@@ -166,6 +167,15 @@ public class ApplicationScopeBean {
 
 	public String clipStringPicker(String string) {
 		return WebUtil.clipStringPicker(string);
+	}
+
+	public SmsSegments getSmsSegments(String text) {
+		return new SmsSegments(text,
+				Settings.getInt(SettingCodes.SMS_GSM_7_SINGLE_LENGTH, Bundle.SETTINGS, DefaultSettings.SMS_GSM_7_SINGLE_LENGTH),
+				Settings.getInt(SettingCodes.SMS_GSM_7_MULTI_LENGTH, Bundle.SETTINGS, DefaultSettings.SMS_GSM_7_MULTI_LENGTH),
+				Settings.getInt(SettingCodes.SMS_UCS_2_SINGLE_LENGTH, Bundle.SETTINGS, DefaultSettings.SMS_UCS_2_SINGLE_LENGTH),
+				Settings.getInt(SettingCodes.SMS_UCS_2_MULTI_LENGTH, Bundle.SETTINGS, DefaultSettings.SMS_UCS_2_MULTI_LENGTH),
+				Settings.getIntNullable(SettingCodes.SMS_MAX_MESSAGES, Bundle.SETTINGS, DefaultSettings.SMS_MAX_MESSAGES));
 	}
 
 	public String clipStringTrailing(String string) {

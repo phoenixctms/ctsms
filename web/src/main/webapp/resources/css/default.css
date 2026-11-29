@@ -1009,6 +1009,46 @@ table.ctsms-content-panelgrid-maxheight > tbody > tr > td > table:last-of-type >
 	color: graytext;
 }
 
+.ctsms-sms-exceeded {
+	font-size: smaller;
+	color: red;
+	margin-left: 0.5em;
+}
+
+.ctsms-sms-segment {
+	position: relative;
+	display: inline-block;
+	vertical-align: middle;
+	width: 100px;
+	height: 16px;
+	margin: 2px 4px 2px 0;
+	overflow: hidden;
+}
+
+.ctsms-sms-segment .ui-progressbar-value {
+	display: block;
+	position: absolute;
+	left: 0;
+	top: 0;
+	height: 100%;
+	margin: 0;
+}
+
+.ctsms-sms-segment-exceeded .ui-progressbar-value {
+	background: red;
+	border-color: red;
+}
+
+.ctsms-sms-segment-label {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	line-height: 16px;
+	font-size: smaller;
+	text-align: center;
+}
+
 .ctsms-message-for-column {
 	width: 50%;
 }

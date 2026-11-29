@@ -14,11 +14,16 @@
 			<pre class="ui-widget ctsms-multilinetext #{multiLineTextClass}"><h:outputText escape="#{escapeHtml}" value="#{multiLineText}" /></pre>
 			<h:outputFormat
 				value="#{labels.text_length_label}"
-				rendered="#{showLength}"
+				rendered="#{showLength and not smsLength}"
 				styleClass="ctsms-text-length"
 				escape="false">
 				<f:param value="#{empty multiLineText ? 0 : multiLineText.length()}" />
 			</h:outputFormat>
+			<h:panelGroup rendered="#{showLength and smsLength}">
+				<ui:include src="smsLength.xhtml">
+					<ui:param name="sms" value="#{applicationScopeBean.getSmsSegments(multiLineText)}" />
+				</ui:include>
+			</h:panelGroup>
 		</h:panelGroup>
 		<h:panelGroup rendered="#{rendered and ignoreLineBreaks}">
 			<h:outputText escape="#{escapeHtml}" value="#{multiLineText}" />
