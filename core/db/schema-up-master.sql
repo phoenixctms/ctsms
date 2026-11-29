@@ -987,6 +987,16 @@ if get_database_version() < '010901026' then
   insert into CRITERION_RESTRICTION (ID, RESTRICTION, NAME_L10N_KEY) values (nextval('hibernate_sequence'), 'LENGTH_LT', 'LENGTH_LT');
   insert into CRITERION_RESTRICTION (ID, RESTRICTION, NAME_L10N_KEY) values (nextval('hibernate_sequence'), 'LENGTH_LE', 'LENGTH_LE');
 
+  -- indexes for criteria starting at a trial, inquiry, proband list attribute or selection value, status history, mass mail recipients:
+  CREATE INDEX IF NOT EXISTS proband_list_entry_proband_fk ON proband_list_entry (proband_fk);
+  CREATE INDEX IF NOT EXISTS proband_list_entry_trial_fk ON proband_list_entry (trial_fk);
+  CREATE INDEX IF NOT EXISTS proband_list_status_entry_list_entry_fk ON proband_list_status_entry (list_entry_fk);
+  CREATE INDEX IF NOT EXISTS inquiry_value_inquiry_fk ON inquiry_value (inquiry_fk);
+  CREATE INDEX IF NOT EXISTS proband_list_entry_tag_value_tag_fk ON proband_list_entry_tag_value (tag_fk);
+  CREATE INDEX IF NOT EXISTS input_field_value_selection_selection_values_fk ON input_field_value_selection (selection_values_fk);
+  CREATE INDEX IF NOT EXISTS mass_mail_recipient_mass_mail_fk ON mass_mail_recipient (mass_mail_fk);
+  CREATE INDEX IF NOT EXISTS mass_mail_recipient_proband_fk ON mass_mail_recipient (proband_fk);
+
   perform set_database_version('010901026');
 
 end if;
