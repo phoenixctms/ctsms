@@ -89,7 +89,7 @@ function handleUpdateUserTabTitles(xhr, status, args) {
 
 	if (_testPropertyExists(args, AJAX_TRUSTED_DEVICE_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_TRUSTED_DEVICE_COUNT)) {
 		userTabView.setTabTitle(reverseTabIndex(2), decodeBase64(args[AJAX_TRUSTED_DEVICE_TAB_TITLE_BASE64]));
-		userTabView.emphasizeTab(reverseTabIndex(2), args[AJAX_TRUSTED_DEVICE_COUNT] > 0);
+		userTabView.emphasizeTab(reverseTabIndex(2), args[AJAX_TRUSTED_DEVICE_COUNT] == 0);
 	}
 
 	if (_testPropertyExists(args, AJAX_USER_PERMISSION_PROFILE_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_USER_PERMISSION_PROFILE_COUNT)) {

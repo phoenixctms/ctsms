@@ -102,6 +102,11 @@ public class TrustedDeviceBean extends ManagedBeanBase {
 		return ERROR_OUTCOME;
 	}
 
+	public void deleteDevice(TrustedDeviceOutVO device) {
+		selected = device;
+		delete();
+	}
+
 	public List<TrustedDeviceOutVO> getDevices() {
 		return devices;
 	}
@@ -120,22 +125,13 @@ public class TrustedDeviceBean extends ManagedBeanBase {
 		return selected != null;
 	}
 
-	public boolean isDropAllEnabled() {
+	public boolean isDeleteAllEnabled() {
 		return userId != null && !devices.isEmpty();
 	}
 
 	public void refresh() {
-		Long selectedId = selected == null ? null : selected.getId();
-		loadDevices();
 		selected = null;
-		if (selectedId != null) {
-			for (int i = 0; i < devices.size(); i++) {
-				if (selectedId.equals(devices.get(i).getId())) {
-					selected = devices.get(i);
-					break;
-				}
-			}
-		}
+		loadDevices();
 		appendRequestContextCallbackArgs(false);
 	}
 

@@ -850,7 +850,7 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 	}
 
 	public boolean isTabEmphasized(String tab) {
-		return WebUtil.isTabCountEmphasized(tabCountMap.get(tab), JSValues.AJAX_TRUSTED_DEVICE_COUNT.toString().equals(tab));
+		return WebUtil.isTabCountEmphasized(tabCountMap.get(tab));
 	}
 
 	@Override
