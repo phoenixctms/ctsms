@@ -182,6 +182,40 @@
 						value="#{applicationScopeBean.clipStringMid(applicationScopeBean.visitScheduleItemsToString(massMail.vo.visitScheduleItems))}" />
 				</p:column>
 
+				<p:column>
+					<f:attribute name="visibleDefault"
+						value="#{!massMailSearchBean.picker}" />
+					<f:facet name="header">
+						<h:outputText value="#{massmaillabels.search_mass_mail_result_list_ecrfs_column}" />
+					</f:facet>
+					<h:outputText
+						value="#{applicationScopeBean.clipStringMid(applicationScopeBean.ecrfsToString(massMail.vo.ecrfs))}" />
+				</p:column>
+
+				<p:column filterBy="#{massMail.vo.ecrfStates.id}"
+					filterOptions="#{sessionScopeBean.filterEcrfStatusTypes}">
+					<f:attribute name="visibleDefault"
+						value="#{!massMailSearchBean.picker}" />
+					<f:facet name="header">
+						<h:outputText
+							value="#{massmaillabels.search_mass_mail_result_list_ecrf_status_column}" />
+					</f:facet>
+					<h:outputText value="#{applicationScopeBean.clipStringMid(applicationScopeBean.ecrfStatusTypesToString(massMail.vo.ecrfStates))}" />
+				</p:column>
+
+				<p:column sortBy="#{massMail.vo.start}">
+					<f:attribute name="visibleDefault"
+						value="#{!massMailSearchBean.picker}" />
+					<f:facet name="header">
+						<h:outputText
+							value="#{massmaillabels.search_mass_mail_result_list_start_column}" />
+					</f:facet>
+					<h:outputText value="#{massMail.vo.start}">
+						<f:converter converterId="ctsms.DateTime" />
+						<f:attribute name="timeZone" value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+					</h:outputText>
+				</p:column>
+
 				<p:column sortBy="#{massMail.vo.locale}"
 					filterBy="#{massMail.vo.locale}"
 					filterOptions="#{sessionScopeBean.filterLocales}"
@@ -198,8 +232,7 @@
 				<p:column sortBy="#{massMail.vo.probandTo}"
 					filterBy="#{massMail.vo.probandTo}"
 					filterOptions="#{sessionScopeBean.filterBooleans}">
-					<f:attribute name="visibleDefault"
-						value="#{!massMailSearchBean.picker}" />
+					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText
 							value="#{massmaillabels.search_mass_mail_result_list_proband_to_column}" />
@@ -212,14 +245,37 @@
 				<p:column sortBy="#{massMail.vo.physicianTo}"
 					filterBy="#{massMail.vo.physicianTo}"
 					filterOptions="#{sessionScopeBean.filterBooleans}">
-					<f:attribute name="visibleDefault"
-						value="#{!massMailSearchBean.picker}" />
+					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText
 							value="#{massmaillabels.search_mass_mail_result_list_physician_to_column}" />
 					</f:facet>
 					<ui:include src="listBooleanIcon.xhtml">
 						<ui:param name="value" value="#{massMail.vo.physicianTo}" />
+					</ui:include>
+				</p:column>
+
+				<p:column>
+					<f:attribute name="visibleDefault" value="false" />
+					<f:facet name="header">
+						<h:outputText
+							value="#{massmaillabels.search_mass_mail_result_list_sms_column}" />
+					</f:facet>
+					<ui:include src="listBooleanIcon.xhtml">
+						<ui:param name="value" value="#{not empty massMail.vo.phoneToEmailFormat}" />
+					</ui:include>
+				</p:column>
+
+				<p:column sortBy="#{massMail.vo.html}"
+					filterBy="#{massMail.vo.html}"
+					filterOptions="#{sessionScopeBean.filterBooleans}">
+					<f:attribute name="visibleDefault" value="false" />
+					<f:facet name="header">
+						<h:outputText
+							value="#{massmaillabels.search_mass_mail_result_list_html_column}" />
+					</f:facet>
+					<ui:include src="listBooleanIcon.xhtml">
+						<ui:param name="value" value="#{massMail.vo.html}" />
 					</ui:include>
 				</p:column>
 
