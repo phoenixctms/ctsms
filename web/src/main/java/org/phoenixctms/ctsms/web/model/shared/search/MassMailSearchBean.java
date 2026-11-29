@@ -35,6 +35,9 @@ import org.primefaces.model.StreamedContent;
 @ViewScoped
 public class MassMailSearchBean extends SearchBeanBase {
 
+	// pause/resume messages go to their own growl, not to the criteria messages (which would look like the query was saved)
+	private final static String MASS_MAIL_STATUS_MESSAGES_ID = "massMailStatusMessages";
+
 	private MassMailSearchResultLazyModel massMailResultModel;
 	private HashMap<Long, MassMailStatusTypeVO> pauseStatusTypeCache;
 	private HashMap<Long, MassMailStatusTypeVO> resumeStatusTypeCache;
@@ -50,11 +53,11 @@ public class MassMailSearchBean extends SearchBeanBase {
 		if (massMail != null && newStatus != null) {
 			try {
 				WebUtil.getServiceLocator().getMassMailService().updateMassMailStatus(WebUtil.getAuthentication(), massMail.getId(), massMail.getVersion(), newStatus.getId());
-				addOperationSuccessMessage(MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
+				addOperationSuccessMessage(MASS_MAIL_STATUS_MESSAGES_ID, MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
-				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+				Messages.addMessageClientId(MASS_MAIL_STATUS_MESSAGES_ID, FacesMessage.SEVERITY_ERROR, e.getMessage());
 			} catch (AuthenticationException e) {
-				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+				Messages.addMessageClientId(MASS_MAIL_STATUS_MESSAGES_ID, FacesMessage.SEVERITY_ERROR, e.getMessage());
 				WebUtil.publishException(e);
 			}
 		}
