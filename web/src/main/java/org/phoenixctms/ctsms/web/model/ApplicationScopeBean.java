@@ -44,6 +44,7 @@ import org.phoenixctms.ctsms.vo.ECRFFieldStatusEntryOutVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO;
 import org.phoenixctms.ctsms.vo.ECRFOutVO;
 import org.phoenixctms.ctsms.vo.ECRFStatusEntryVO;
+import org.phoenixctms.ctsms.vo.ECRFStatusTypeVO;
 import org.phoenixctms.ctsms.vo.FileContentOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueJsonVO;
@@ -950,6 +951,36 @@ public class ApplicationScopeBean {
 			while (it.hasNext()) {
 				if (sb.length() > 0) {
 					sb.append(DEPARTMENT_SEPARATOR);
+				}
+				sb.append(it.next().getName());
+			}
+			return sb.toString();
+		}
+		return "";
+	}
+
+	public String ecrfsToString(Collection<ECRFOutVO> ecrfs) {
+		if (ecrfs != null) {
+			Iterator<ECRFOutVO> it = ecrfs.iterator();
+			StringBuilder sb = new StringBuilder();
+			while (it.hasNext()) {
+				if (sb.length() > 0) {
+					sb.append(VISIT_SCHEDULE_ITEM_SEPARATOR);
+				}
+				sb.append(getEcrfName(it.next()));
+			}
+			return sb.toString();
+		}
+		return "";
+	}
+
+	public String ecrfStatusTypesToString(Collection<ECRFStatusTypeVO> ecrfStates) {
+		if (ecrfStates != null) {
+			Iterator<ECRFStatusTypeVO> it = ecrfStates.iterator();
+			StringBuilder sb = new StringBuilder();
+			while (it.hasNext()) {
+				if (sb.length() > 0) {
+					sb.append(STATUS_TYPE_SEPARATOR);
 				}
 				sb.append(it.next().getName());
 			}
