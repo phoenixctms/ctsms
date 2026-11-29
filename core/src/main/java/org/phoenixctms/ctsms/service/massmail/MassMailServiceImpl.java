@@ -941,8 +941,8 @@ public class MassMailServiceImpl
 					probandIds.sort(null);
 					Iterator<Long> probandIdsIt = probandIds.iterator();
 					while (probandIdsIt.hasNext()) {
-						probandId = probandIdsIt.next();
-						ProbandListEntry listEntry = this.getProbandListEntryDao().findByTrialProband(visitScheduleItem.getTrial().getId(), probandId);
+						Long recipientProbandId = probandIdsIt.next(); // keep probandId: the key of the whole visit schedule item list
+						ProbandListEntry listEntry = this.getProbandListEntryDao().findByTrialProband(visitScheduleItem.getTrial().getId(), recipientProbandId);
 						if (probandListStates.size() > 0 && (listEntry == null || listEntry.getLastStatus() == null
 								|| !probandListStates.contains(listEntry.getLastStatus().getStatus()))) {
 							continue; //skip probands not in an enrollment status the reminder is restricted to
@@ -952,7 +952,7 @@ public class MassMailServiceImpl
 								|| ServiceUtil.VISIT_SCHEDULE_DATE_MODES_DYNAMIC.contains(visitScheduleItem.getMode())) {
 							//&& listEntry.getLastStatus().getStatus().getTransitions().size() > 0) {
 							this.getMassMailDao().lock(massMail, LockMode.PESSIMISTIC_WRITE);
-							MassMailRecipient recipient = massMailRecipientDao.findByMassMailProband(massMail.getId(), probandId);
+							MassMailRecipient recipient = massMailRecipientDao.findByMassMailProband(massMail.getId(), recipientProbandId);
 							try {
 								if (recipient != null) {
 									massMailRecipientDao.refresh(recipient, LockMode.PESSIMISTIC_WRITE);
@@ -972,11 +972,11 @@ public class MassMailServiceImpl
 										count++;
 									}
 								} else {
-									Proband proband = listEntry != null ? listEntry.getProband() : this.getProbandDao().load(probandId);
+									Proband proband = listEntry != null ? listEntry.getProband() : this.getProbandDao().load(recipientProbandId);
 									if (massMail.getDepartment().equals(proband.getDepartment())) {
 										MassMailRecipientInVO newMassMailRecipient = new MassMailRecipientInVO();
 										newMassMailRecipient.setMassMailId(massMail.getId());
-										newMassMailRecipient.setProbandId(probandId);
+										newMassMailRecipient.setProbandId(recipientProbandId);
 										newMassMailRecipient.setToken(token);
 										//try {
 										ServiceUtil.addMassMailRecipient(newMassMailRecipient, now, user, this.getMassMailDao(), this.getProbandDao(), this.getTrialDao(),
