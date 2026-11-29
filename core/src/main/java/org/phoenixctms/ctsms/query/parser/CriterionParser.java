@@ -16,6 +16,7 @@ import org.phoenixctms.ctsms.domain.CriterionRestrictionDao;
 import org.phoenixctms.ctsms.domain.CriterionTieDao;
 import org.phoenixctms.ctsms.domain.CvSectionDao;
 import org.phoenixctms.ctsms.domain.DepartmentDao;
+import org.phoenixctms.ctsms.domain.ECRFDao;
 import org.phoenixctms.ctsms.domain.ECRFFieldDao;
 import org.phoenixctms.ctsms.domain.InputFieldDao;
 import org.phoenixctms.ctsms.domain.InputFieldSelectionSetValueDao;
@@ -25,6 +26,8 @@ import org.phoenixctms.ctsms.domain.InventoryDao;
 import org.phoenixctms.ctsms.domain.InventoryStatusTypeDao;
 import org.phoenixctms.ctsms.domain.InventoryTagDao;
 import org.phoenixctms.ctsms.domain.MassMailDao;
+import org.phoenixctms.ctsms.domain.MassMailStatusTypeDao;
+import org.phoenixctms.ctsms.domain.MassMailTypeDao;
 import org.phoenixctms.ctsms.domain.PrivacyConsentStatusTypeDao;
 import org.phoenixctms.ctsms.domain.ProbandCategoryDao;
 import org.phoenixctms.ctsms.domain.ProbandDao;
@@ -164,6 +167,9 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 	private ProbandListEntryTagDao probandListEntryTagDao;
 	private ProbandTagDao probandTagDao;
 	private ECRFFieldDao ecrfFieldDao;
+	private ECRFDao ecrfDao;
+	private MassMailStatusTypeDao massMailStatusTypeDao;
+	private MassMailTypeDao massMailTypeDao;
 	private VisitScheduleItemDao visitScheduleItemDao;
 
 	protected CriterionParser() {
@@ -199,6 +205,18 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 
 	public ECRFFieldDao getECRFFieldDao() {
 		return ecrfFieldDao;
+	}
+
+	public ECRFDao getECRFDao() {
+		return ecrfDao;
+	}
+
+	public MassMailStatusTypeDao getMassMailStatusTypeDao() {
+		return massMailStatusTypeDao;
+	}
+
+	public MassMailTypeDao getMassMailTypeDao() {
+		return massMailTypeDao;
 	}
 
 	private String getEnumerationCriterionValueString(String enumName, String value, String getNameMethodName) throws ServiceException {
@@ -899,6 +917,18 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 
 	public void setEcrfFieldDao(ECRFFieldDao ecrfFieldDao) {
 		this.ecrfFieldDao = ecrfFieldDao;
+	}
+
+	public void setEcrfDao(ECRFDao ecrfDao) {
+		this.ecrfDao = ecrfDao;
+	}
+
+	public void setMassMailStatusTypeDao(MassMailStatusTypeDao massMailStatusTypeDao) {
+		this.massMailStatusTypeDao = massMailStatusTypeDao;
+	}
+
+	public void setMassMailTypeDao(MassMailTypeDao massMailTypeDao) {
+		this.massMailTypeDao = massMailTypeDao;
 	}
 
 	public void setInputFieldDao(InputFieldDao inputFieldDao) {
