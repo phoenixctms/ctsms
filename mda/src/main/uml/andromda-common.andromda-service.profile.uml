@@ -1,93 +1,93 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xmi:XMI xmi:version="2.1" xmlns:xmi="http://schema.omg.org/spec/XMI/2.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:Standard="http://www.eclipse.org/uml2/schemas/Standard/1" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:uml="http://www.eclipse.org/uml2/2.0.0/UML" xsi:schemaLocation="http://www.eclipse.org/uml2/schemas/Standard/1 pathmap://UML_PROFILES/Standard.profile.uml#_yzU58YinEdqtvbnfB2L_5w">
   <uml:Profile xmi:id="_11_5_e240333_1154527425687_111873_349" name="andromda-service" metamodelReference="_11_5_e240333_1154527425687_111873_349_packageImportcreatedOnLoad">
-    <eAnnotations xmi:id="_FzvS3evPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML">
-      <contents xmi:type="ecore:EPackage" xmi:id="_FzvS3uvPEfG5sqAcfC6srA" name="andromdaservice" nsURI="http:///schemas/andromdaservice/_FbVZBOvPEfG5sqAcfC6srA/0" nsPrefix="andromdaservice">
-        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_FzvS3-vPEfG5sqAcfC6srA" name="SpringRemotingProtocol">
-          <eAnnotations xmi:id="_FzvS4OvPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_0_1fe00f9_1119337557859_990547_75"/>
-          <eLiterals xmi:id="_FzvS4evPEfG5sqAcfC6srA" name="default"/>
-          <eLiterals xmi:id="_FzvS4uvPEfG5sqAcfC6srA" name="none" value="1"/>
-          <eLiterals xmi:id="_FzvS4-vPEfG5sqAcfC6srA" name="rmi" value="2"/>
-          <eLiterals xmi:id="_FzvS5OvPEfG5sqAcfC6srA" name="httpinvoker" value="3"/>
-          <eLiterals xmi:id="_FzvS5evPEfG5sqAcfC6srA" name="burlap" value="4"/>
-          <eLiterals xmi:id="_FzvS5uvPEfG5sqAcfC6srA" name="hessian" value="5"/>
+    <eAnnotations xmi:id="_0I8Rj-veEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML">
+      <contents xmi:type="ecore:EPackage" xmi:id="_0I8RkOveEfGL-J0IwXiCUw" name="andromdaservice" nsURI="http:///schemas/andromdaservice/_uHXI8uveEfGL-J0IwXiCUw/0" nsPrefix="andromdaservice">
+        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_0I8RkeveEfGL-J0IwXiCUw" name="SpringRemotingProtocol">
+          <eAnnotations xmi:id="_0I8RkuveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_0_1fe00f9_1119337557859_990547_75"/>
+          <eLiterals xmi:id="_0I8Rk-veEfGL-J0IwXiCUw" name="default"/>
+          <eLiterals xmi:id="_0I8RlOveEfGL-J0IwXiCUw" name="none" value="1"/>
+          <eLiterals xmi:id="_0I8RleveEfGL-J0IwXiCUw" name="rmi" value="2"/>
+          <eLiterals xmi:id="_0I8RluveEfGL-J0IwXiCUw" name="httpinvoker" value="3"/>
+          <eLiterals xmi:id="_0I8Rl-veEfGL-J0IwXiCUw" name="burlap" value="4"/>
+          <eLiterals xmi:id="_0I8RmOveEfGL-J0IwXiCUw" name="hessian" value="5"/>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_FzvS5-vPEfG5sqAcfC6srA" name="EjbTransactionManagement">
-          <eAnnotations xmi:id="_FzvS6OvPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_192d044b_1141264833726_945883_99"/>
-          <eLiterals xmi:id="_FzvS6evPEfG5sqAcfC6srA" name="default"/>
-          <eLiterals xmi:id="_FzvS6uvPEfG5sqAcfC6srA" name="BEAN" value="1"/>
-          <eLiterals xmi:id="_FzvS6-vPEfG5sqAcfC6srA" name="CONTAINER" value="2"/>
+        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_0I8RmeveEfGL-J0IwXiCUw" name="EjbTransactionManagement">
+          <eAnnotations xmi:id="_0I8RmuveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_192d044b_1141264833726_945883_99"/>
+          <eLiterals xmi:id="_0I8Rm-veEfGL-J0IwXiCUw" name="default"/>
+          <eLiterals xmi:id="_0I8RnOveEfGL-J0IwXiCUw" name="BEAN" value="1"/>
+          <eLiterals xmi:id="_0I8RneveEfGL-J0IwXiCUw" name="CONTAINER" value="2"/>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_FzvS7OvPEfG5sqAcfC6srA" name="EjbServiceType">
-          <eAnnotations xmi:id="_FzvS7evPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_192d044b_1141264833726_224593_102"/>
-          <eLiterals xmi:id="_FzvS7uvPEfG5sqAcfC6srA" name="default"/>
-          <eLiterals xmi:id="_FzvS7-vPEfG5sqAcfC6srA" name="Stateful" value="1"/>
-          <eLiterals xmi:id="_FzvS8OvPEfG5sqAcfC6srA" name="Stateless" value="2"/>
+        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_0I8RnuveEfGL-J0IwXiCUw" name="EjbServiceType">
+          <eAnnotations xmi:id="_0I8Rn-veEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_192d044b_1141264833726_224593_102"/>
+          <eLiterals xmi:id="_0I8RoOveEfGL-J0IwXiCUw" name="default"/>
+          <eLiterals xmi:id="_0I8RoeveEfGL-J0IwXiCUw" name="Stateful" value="1"/>
+          <eLiterals xmi:id="_0I8RouveEfGL-J0IwXiCUw" name="Stateless" value="2"/>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_FzvS8evPEfG5sqAcfC6srA" name="TernaryBoolean">
-          <eAnnotations xmi:id="_FzvS8uvPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_11_6_e240333_1161094333937_968681_130"/>
-          <eLiterals xmi:id="_FzvS8-vPEfG5sqAcfC6srA" name="default"/>
-          <eLiterals xmi:id="_FzvS9OvPEfG5sqAcfC6srA" name="true" value="1"/>
-          <eLiterals xmi:id="_FzvS9evPEfG5sqAcfC6srA" name="false" value="2"/>
+        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_0I8Ro-veEfGL-J0IwXiCUw" name="TernaryBoolean">
+          <eAnnotations xmi:id="_0I8RpOveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_11_6_e240333_1161094333937_968681_130"/>
+          <eLiterals xmi:id="_0I8RpeveEfGL-J0IwXiCUw" name="default"/>
+          <eLiterals xmi:id="_0I8RpuveEfGL-J0IwXiCUw" name="true" value="1"/>
+          <eLiterals xmi:id="_0I8Rp-veEfGL-J0IwXiCUw" name="false" value="2"/>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_FzvS9uvPEfG5sqAcfC6srA" name="EjbTransactionType">
-          <eAnnotations xmi:id="_FzvS9-vPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_0_1fe00f9_1119337557859_467824_83"/>
-          <eLiterals xmi:id="_FzvS-OvPEfG5sqAcfC6srA" name="default"/>
-          <eLiterals xmi:id="_FzvS-evPEfG5sqAcfC6srA" name="NotSupported" value="1"/>
-          <eLiterals xmi:id="_FzvS-uvPEfG5sqAcfC6srA" name="Supports" value="2"/>
-          <eLiterals xmi:id="_FzvS--vPEfG5sqAcfC6srA" name="Required" value="3"/>
-          <eLiterals xmi:id="_FzvS_OvPEfG5sqAcfC6srA" name="RequiresNew" value="4"/>
-          <eLiterals xmi:id="_FzvS_evPEfG5sqAcfC6srA" name="Mandatory" value="5"/>
-          <eLiterals xmi:id="_FzvS_uvPEfG5sqAcfC6srA" name="Never" value="6"/>
+        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_0I8RqOveEfGL-J0IwXiCUw" name="EjbTransactionType">
+          <eAnnotations xmi:id="_0I8RqeveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_0_1fe00f9_1119337557859_467824_83"/>
+          <eLiterals xmi:id="_0I8RquveEfGL-J0IwXiCUw" name="default"/>
+          <eLiterals xmi:id="_0I8Rq-veEfGL-J0IwXiCUw" name="NotSupported" value="1"/>
+          <eLiterals xmi:id="_0I8RrOveEfGL-J0IwXiCUw" name="Supports" value="2"/>
+          <eLiterals xmi:id="_0I8RreveEfGL-J0IwXiCUw" name="Required" value="3"/>
+          <eLiterals xmi:id="_0I8RruveEfGL-J0IwXiCUw" name="RequiresNew" value="4"/>
+          <eLiterals xmi:id="_0I8Rr-veEfGL-J0IwXiCUw" name="Mandatory" value="5"/>
+          <eLiterals xmi:id="_0I8RsOveEfGL-J0IwXiCUw" name="Never" value="6"/>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_FzvS_-vPEfG5sqAcfC6srA" name="SpringTransactionType">
-          <eAnnotations xmi:id="_FzvTAOvPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_0_1fe00f9_1119337557859_949884_69"/>
-          <eLiterals xmi:id="_FzvTAevPEfG5sqAcfC6srA" name="default"/>
-          <eLiterals xmi:id="_FzvTAuvPEfG5sqAcfC6srA" name="PROPAGATION_MANDATORY" value="1"/>
-          <eLiterals xmi:id="_FzvTA-vPEfG5sqAcfC6srA" name="PROPAGATION_NESTED" value="2"/>
-          <eLiterals xmi:id="_FzvTBOvPEfG5sqAcfC6srA" name="PROPAGATION_NEVER" value="3"/>
-          <eLiterals xmi:id="_FzvTBevPEfG5sqAcfC6srA" name="PROPAGATION_NOT_SUPPORTED" value="4"/>
-          <eLiterals xmi:id="_FzvTBuvPEfG5sqAcfC6srA" name="PROPAGATION_REQUIRED" value="5"/>
-          <eLiterals xmi:id="_FzvTB-vPEfG5sqAcfC6srA" name="PROPAGATION_REQUIRES_NEW" value="6"/>
-          <eLiterals xmi:id="_FzvTCOvPEfG5sqAcfC6srA" name="PROPAGATION_SUPPORTS" value="7"/>
+        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_0I8RseveEfGL-J0IwXiCUw" name="SpringTransactionType">
+          <eAnnotations xmi:id="_0I8RsuveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_0_1fe00f9_1119337557859_949884_69"/>
+          <eLiterals xmi:id="_0I8Rs-veEfGL-J0IwXiCUw" name="default"/>
+          <eLiterals xmi:id="_0I8RtOveEfGL-J0IwXiCUw" name="PROPAGATION_MANDATORY" value="1"/>
+          <eLiterals xmi:id="_0I8RteveEfGL-J0IwXiCUw" name="PROPAGATION_NESTED" value="2"/>
+          <eLiterals xmi:id="_0I8RtuveEfGL-J0IwXiCUw" name="PROPAGATION_NEVER" value="3"/>
+          <eLiterals xmi:id="_0I8Rt-veEfGL-J0IwXiCUw" name="PROPAGATION_NOT_SUPPORTED" value="4"/>
+          <eLiterals xmi:id="_0I8RuOveEfGL-J0IwXiCUw" name="PROPAGATION_REQUIRED" value="5"/>
+          <eLiterals xmi:id="_0I8RueveEfGL-J0IwXiCUw" name="PROPAGATION_REQUIRES_NEW" value="6"/>
+          <eLiterals xmi:id="_0I8RuuveEfGL-J0IwXiCUw" name="PROPAGATION_SUPPORTS" value="7"/>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_FzvTCevPEfG5sqAcfC6srA" name="EjbViewType">
-          <eAnnotations xmi:id="_FzvTCuvPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_0_2_12ab03bf_1122060056406_374453_0"/>
-          <eLiterals xmi:id="_FzvTC-vPEfG5sqAcfC6srA" name="default"/>
-          <eLiterals xmi:id="_FzvTDOvPEfG5sqAcfC6srA" name="local" value="1"/>
-          <eLiterals xmi:id="_FzvTDevPEfG5sqAcfC6srA" name="remote" value="2"/>
-          <eLiterals xmi:id="_FzvTDuvPEfG5sqAcfC6srA" name="both" value="3"/>
+        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_0I8Ru-veEfGL-J0IwXiCUw" name="EjbViewType">
+          <eAnnotations xmi:id="_0I8RvOveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_0_2_12ab03bf_1122060056406_374453_0"/>
+          <eLiterals xmi:id="_0I8RveveEfGL-J0IwXiCUw" name="default"/>
+          <eLiterals xmi:id="_0I8RvuveEfGL-J0IwXiCUw" name="local" value="1"/>
+          <eLiterals xmi:id="_0I8Rv-veEfGL-J0IwXiCUw" name="remote" value="2"/>
+          <eLiterals xmi:id="_0I8RwOveEfGL-J0IwXiCUw" name="both" value="3"/>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_FzvTD-vPEfG5sqAcfC6srA" name="EjbMdbSubscriptionDurabilityType">
-          <eAnnotations xmi:id="_FzvTEOvPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_192d044b_1141264833711_619951_90"/>
-          <eLiterals xmi:id="_FzvTEevPEfG5sqAcfC6srA" name="default"/>
-          <eLiterals xmi:id="_FzvTEuvPEfG5sqAcfC6srA" name="Durable" value="1"/>
-          <eLiterals xmi:id="_FzvTE-vPEfG5sqAcfC6srA" name="NonDurable" value="2"/>
+        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_0I8RweveEfGL-J0IwXiCUw" name="EjbMdbSubscriptionDurabilityType">
+          <eAnnotations xmi:id="_0I8RwuveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_192d044b_1141264833711_619951_90"/>
+          <eLiterals xmi:id="_0I8Rw-veEfGL-J0IwXiCUw" name="default"/>
+          <eLiterals xmi:id="_0I8RxOveEfGL-J0IwXiCUw" name="Durable" value="1"/>
+          <eLiterals xmi:id="_0I8RxeveEfGL-J0IwXiCUw" name="NonDurable" value="2"/>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_FzvTFOvPEfG5sqAcfC6srA" name="EjbMdbDestinationType">
-          <eAnnotations xmi:id="_FzvTFevPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_192d044b_1141264833711_204308_93"/>
-          <eLiterals xmi:id="_FzvTFuvPEfG5sqAcfC6srA" name="default"/>
-          <eLiterals xmi:id="_FzvTF-vPEfG5sqAcfC6srA" name="javax.jms.Queue" value="1"/>
-          <eLiterals xmi:id="_FzvTGOvPEfG5sqAcfC6srA" name="javax.jms.Topic" value="2"/>
+        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_0I8RxuveEfGL-J0IwXiCUw" name="EjbMdbDestinationType">
+          <eAnnotations xmi:id="_0I8Rx-veEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_192d044b_1141264833711_204308_93"/>
+          <eLiterals xmi:id="_0I8RyOveEfGL-J0IwXiCUw" name="default"/>
+          <eLiterals xmi:id="_0I8RyeveEfGL-J0IwXiCUw" name="javax.jms.Queue" value="1"/>
+          <eLiterals xmi:id="_0I8RyuveEfGL-J0IwXiCUw" name="javax.jms.Topic" value="2"/>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_FzvTGevPEfG5sqAcfC6srA" name="EjbMdbAcknowledgeMode">
-          <eAnnotations xmi:id="_FzvTGuvPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_192d044b_1141264833711_902139_96"/>
-          <eLiterals xmi:id="_FzvTG-vPEfG5sqAcfC6srA" name="default"/>
-          <eLiterals xmi:id="_FzvTHOvPEfG5sqAcfC6srA" name="AUTO_ACKNOWLEDGE" value="1"/>
-          <eLiterals xmi:id="_FzvTHevPEfG5sqAcfC6srA" name="DUPS_OK_ACKNOWLEDGE" value="2"/>
+        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_0I8Ry-veEfGL-J0IwXiCUw" name="EjbMdbAcknowledgeMode">
+          <eAnnotations xmi:id="_0I8RzOveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_192d044b_1141264833711_902139_96"/>
+          <eLiterals xmi:id="_0I8RzeveEfGL-J0IwXiCUw" name="default"/>
+          <eLiterals xmi:id="_0I8RzuveEfGL-J0IwXiCUw" name="AUTO_ACKNOWLEDGE" value="1"/>
+          <eLiterals xmi:id="_0I8Rz-veEfGL-J0IwXiCUw" name="DUPS_OK_ACKNOWLEDGE" value="2"/>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_FzvTHuvPEfG5sqAcfC6srA" name="EjbPersistenceUnitType">
-          <eAnnotations xmi:id="_FzvTH-vPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_192d044b_1141264833726_968699_105"/>
-          <eLiterals xmi:id="_FzvTIOvPEfG5sqAcfC6srA" name="default"/>
-          <eLiterals xmi:id="_FzvTIevPEfG5sqAcfC6srA" name="TRANSACTION" value="1"/>
-          <eLiterals xmi:id="_FzvTIuvPEfG5sqAcfC6srA" name="EXTENDED" value="2"/>
+        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_0I8R0OveEfGL-J0IwXiCUw" name="EjbPersistenceUnitType">
+          <eAnnotations xmi:id="_0I8R0eveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_192d044b_1141264833726_968699_105"/>
+          <eLiterals xmi:id="_0I8R0uveEfGL-J0IwXiCUw" name="default"/>
+          <eLiterals xmi:id="_0I8R0-veEfGL-J0IwXiCUw" name="TRANSACTION" value="1"/>
+          <eLiterals xmi:id="_0I8R1OveEfGL-J0IwXiCUw" name="EXTENDED" value="2"/>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_FzvTI-vPEfG5sqAcfC6srA" name="EjbServiceFlushMode">
-          <eAnnotations xmi:id="_FzvTJOvPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_192d044b_1141265110836_846841_163"/>
-          <eLiterals xmi:id="_FzvTJevPEfG5sqAcfC6srA" name="default"/>
-          <eLiterals xmi:id="_FzvTJuvPEfG5sqAcfC6srA" name="AUTO" value="1"/>
-          <eLiterals xmi:id="_FzvTJ-vPEfG5sqAcfC6srA" name="COMMIT" value="2"/>
-          <eLiterals xmi:id="_FzvTKOvPEfG5sqAcfC6srA" name="NEVER" value="3"/>
+        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_0I8R1eveEfGL-J0IwXiCUw" name="EjbServiceFlushMode">
+          <eAnnotations xmi:id="_0I8R1uveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_192d044b_1141265110836_846841_163"/>
+          <eLiterals xmi:id="_0I8R1-veEfGL-J0IwXiCUw" name="default"/>
+          <eLiterals xmi:id="_0I8R2OveEfGL-J0IwXiCUw" name="AUTO" value="1"/>
+          <eLiterals xmi:id="_0I8R2eveEfGL-J0IwXiCUw" name="COMMIT" value="2"/>
+          <eLiterals xmi:id="_0I8R2uveEfGL-J0IwXiCUw" name="NEVER" value="3"/>
         </eClassifiers>
       </contents>
     </eAnnotations>
@@ -237,8 +237,8 @@
         <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_11_5_e240333_1154527399546_161040_292" name="" value="1"/>
         <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_11_5_e240333_1154527399546_302505_291" name=""/>
       </ownedEnd>
-      <memberEnd xmi:type="uml:ExtensionEnd" href="#_11_5_e240333_1154527399546_4681_290"/>
       <memberEnd href="andromda-common.profile.uml#_11_5_e240333_1154527399546_643359_289"/>
+      <memberEnd xmi:type="uml:ExtensionEnd" href="#_11_5_e240333_1154527399546_4681_290"/>
     </packagedElement>
     <packagedElement xmi:type="uml:Extension" xmi:id="_11_5_e240333_1154527399500_319104_227" name="" navigableOwnedEnd="_11_5_e240333_1154527399500_859424_229">
       <ownedEnd xmi:type="uml:ExtensionEnd" xmi:id="_11_5_e240333_1154527399500_859424_229" name="extension_Interceptor" visibility="private" aggregation="composite" association="_11_5_e240333_1154527399500_319104_227">
@@ -246,8 +246,8 @@
         <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_11_5_e240333_1154527399500_268293_231" name="" value="1"/>
         <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_11_5_e240333_1154527399500_751751_230" name=""/>
       </ownedEnd>
-      <memberEnd href="andromda-common.profile.uml#_11_5_e240333_1154527399500_816442_228"/>
       <memberEnd xmi:type="uml:ExtensionEnd" href="#_11_5_e240333_1154527399500_859424_229"/>
+      <memberEnd href="andromda-common.profile.uml#_11_5_e240333_1154527399500_816442_228"/>
     </packagedElement>
     <packagedElement xmi:type="uml:Extension" xmi:id="_11_5_e240333_1154527399484_997721_120" name="" navigableOwnedEnd="_11_5_e240333_1154527399484_852393_122">
       <ownedEnd xmi:type="uml:ExtensionEnd" xmi:id="_11_5_e240333_1154527399484_852393_122" name="extension_PostConstruct" visibility="private" aggregation="composite" association="_11_5_e240333_1154527399484_997721_120">
@@ -255,8 +255,8 @@
         <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_11_5_e240333_1154527399484_818129_124" name="" value="1"/>
         <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_11_5_e240333_1154527399484_680521_123" name=""/>
       </ownedEnd>
-      <memberEnd href="andromda-common.profile.uml#_11_5_e240333_1154527399484_267360_121"/>
       <memberEnd xmi:type="uml:ExtensionEnd" href="#_11_5_e240333_1154527399484_852393_122"/>
+      <memberEnd href="andromda-common.profile.uml#_11_5_e240333_1154527399484_267360_121"/>
     </packagedElement>
     <packagedElement xmi:type="uml:Extension" xmi:id="_11_5_e240333_1154527399546_270864_273" name="" navigableOwnedEnd="_11_5_e240333_1154527399546_518913_275">
       <ownedEnd xmi:type="uml:ExtensionEnd" xmi:id="_11_5_e240333_1154527399546_518913_275" name="extension_PreDestroy" visibility="private" aggregation="composite" association="_11_5_e240333_1154527399546_270864_273">
@@ -273,8 +273,8 @@
         <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_11_5_e240333_1154527399484_31028_139" name="" value="1"/>
         <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_11_5_e240333_1154527399484_534244_138" name=""/>
       </ownedEnd>
-      <memberEnd href="andromda-common.profile.uml#_11_5_e240333_1154527399484_103703_136"/>
       <memberEnd xmi:type="uml:ExtensionEnd" href="#_11_5_e240333_1154527399484_726820_137"/>
+      <memberEnd href="andromda-common.profile.uml#_11_5_e240333_1154527399484_103703_136"/>
     </packagedElement>
     <packagedElement xmi:type="uml:Extension" xmi:id="_11_5_e240333_1154527399500_814867_233" name="" navigableOwnedEnd="_11_5_e240333_1154527399500_111438_235">
       <ownedEnd xmi:type="uml:ExtensionEnd" xmi:id="_11_5_e240333_1154527399500_111438_235" name="extension_RunAs" visibility="private" aggregation="composite" association="_11_5_e240333_1154527399500_814867_233">
@@ -300,8 +300,8 @@
         <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_11_5_e240333_1154527399515_782704_242" name="" value="1"/>
         <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_11_5_e240333_1154527399515_830859_241" name=""/>
       </ownedEnd>
-      <memberEnd href="andromda-common.profile.uml#_11_5_e240333_1154527399500_759891_239"/>
       <memberEnd xmi:type="uml:ExtensionEnd" href="#_11_5_e240333_1154527399515_726033_240"/>
+      <memberEnd href="andromda-common.profile.uml#_11_5_e240333_1154527399500_759891_239"/>
     </packagedElement>
     <packagedElement xmi:type="uml:Extension" xmi:id="_11_5_e240333_1154527399468_375851_104" name="" navigableOwnedEnd="_11_5_e240333_1154527399468_460950_106">
       <ownedEnd xmi:type="uml:ExtensionEnd" xmi:id="_11_5_e240333_1154527399468_460950_106" name="extension_PostActivate" visibility="private" aggregation="composite" association="_11_5_e240333_1154527399468_375851_104">
@@ -309,8 +309,8 @@
         <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_11_5_e240333_1154527399468_838681_108" name="" value="1"/>
         <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_11_5_e240333_1154527399468_306497_107" name=""/>
       </ownedEnd>
-      <memberEnd href="andromda-common.profile.uml#_11_5_e240333_1154527399468_536404_105"/>
       <memberEnd xmi:type="uml:ExtensionEnd" href="#_11_5_e240333_1154527399468_460950_106"/>
+      <memberEnd href="andromda-common.profile.uml#_11_5_e240333_1154527399468_536404_105"/>
     </packagedElement>
     <packagedElement xmi:type="uml:Extension" xmi:id="_11_5_e240333_1154527399500_33207_221" name="" navigableOwnedEnd="_11_5_e240333_1154527399500_797241_223">
       <ownedEnd xmi:type="uml:ExtensionEnd" xmi:id="_11_5_e240333_1154527399500_797241_223" name="extension_PersistenceContext" visibility="private" aggregation="composite" association="_11_5_e240333_1154527399500_33207_221">
@@ -336,8 +336,8 @@
         <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_11_5_e240333_1154527399484_464684_119" name="" value="1"/>
         <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_11_5_e240333_1154527399484_227479_118" name=""/>
       </ownedEnd>
-      <memberEnd xmi:type="uml:ExtensionEnd" href="#_11_5_e240333_1154527399484_592886_117"/>
       <memberEnd href="andromda-common.profile.uml#_11_5_e240333_1154527399484_938436_116"/>
+      <memberEnd xmi:type="uml:ExtensionEnd" href="#_11_5_e240333_1154527399484_592886_117"/>
     </packagedElement>
     <packagedElement xmi:type="uml:Extension" xmi:id="_11_5_e240333_1154527399531_355067_261" name="" navigableOwnedEnd="_11_5_e240333_1154527399531_259740_263">
       <ownedEnd xmi:type="uml:ExtensionEnd" xmi:id="_11_5_e240333_1154527399531_259740_263" name="extension_ServiceRef" visibility="private" aggregation="composite" association="_11_5_e240333_1154527399531_355067_261">
@@ -345,8 +345,8 @@
         <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_11_5_e240333_1154527399531_359938_265" name="" value="1"/>
         <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_11_5_e240333_1154527399531_644724_264" name=""/>
       </ownedEnd>
-      <memberEnd xmi:type="uml:ExtensionEnd" href="#_11_5_e240333_1154527399531_259740_263"/>
       <memberEnd href="andromda-common.profile.uml#_11_5_e240333_1154527399531_662083_262"/>
+      <memberEnd xmi:type="uml:ExtensionEnd" href="#_11_5_e240333_1154527399531_259740_263"/>
     </packagedElement>
     <packagedElement xmi:type="uml:Extension" xmi:id="_11_6_e240333_1161095327375_796746_146" name="" navigableOwnedEnd="_11_6_e240333_1161095327375_608427_148">
       <ownedEnd xmi:type="uml:ExtensionEnd" xmi:id="_11_6_e240333_1161095327375_608427_148" name="extension_SecuredElement" visibility="private" aggregation="composite" association="_11_6_e240333_1161095327375_796746_146">
@@ -372,15 +372,15 @@
         <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_11_6_e240333_1161095598421_506510_166" name="" value="1"/>
         <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_11_6_e240333_1161095598406_181307_165" name=""/>
       </ownedEnd>
-      <memberEnd href="andromda-common.profile.uml#_11_6_e240333_1161095598406_123937_163"/>
       <memberEnd xmi:type="uml:ExtensionEnd" href="#_11_6_e240333_1161095598406_623959_164"/>
+      <memberEnd href="andromda-common.profile.uml#_11_6_e240333_1161095598406_123937_163"/>
     </packagedElement>
     <profileApplication xmi:id="_0profileApplicationandromda-service">
-      <eAnnotations xmi:id="_GLGpEevPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML">
+      <eAnnotations xmi:id="_0imHAuveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML">
         <references xmi:type="ecore:EPackage" href="pathmap://UML_PROFILES/Standard.profile.uml#_yzU58YinEdqtvbnfB2L_5w"/>
       </eAnnotations>
       <appliedProfile href="pathmap://UML_PROFILES/Standard.profile.uml#_0"/>
     </profileApplication>
   </uml:Profile>
-  <Standard:ModelLibrary xmi:id="_GLGpEuvPEfG5sqAcfC6srA" base_Package="_11_5_e240333_1154527425687_111873_349"/>
+  <Standard:ModelLibrary xmi:id="_0imHA-veEfGL-J0IwXiCUw" base_Package="_11_5_e240333_1154527425687_111873_349"/>
 </xmi:XMI>

@@ -1,336 +1,336 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xmi:XMI xmi:version="2.1" xmlns:xmi="http://schema.omg.org/spec/XMI/2.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:Standard="http://www.eclipse.org/uml2/schemas/Standard/1" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:uml="http://www.eclipse.org/uml2/2.0.0/UML" xsi:schemaLocation="http://www.eclipse.org/uml2/schemas/Standard/1 pathmap://UML_PROFILES/Standard.profile.uml#_yzU58YinEdqtvbnfB2L_5w">
   <uml:Profile xmi:id="_9_0_2_12ab03bf_1120852932765_76536_0" name="andromda-webservice" metamodelReference="_9_0_2_12ab03bf_1120852932765_76536_0_packageImportcreatedOnLoad">
-    <eAnnotations xmi:id="_FzusvOvPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML">
-      <contents xmi:type="ecore:EPackage" xmi:id="_FzusvevPEfG5sqAcfC6srA" name="andromdawebservice" nsURI="http:///schemas/andromdawebservice/_FbVZAOvPEfG5sqAcfC6srA/0" nsPrefix="andromdawebservice">
-        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_FzusvuvPEfG5sqAcfC6srA" name="WebServiceStyle">
-          <eAnnotations xmi:id="_Fzusv-vPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_0_1fe00f9_1119337599234_576105_6"/>
-          <eLiterals xmi:id="_FzuswOvPEfG5sqAcfC6srA" name="default"/>
-          <eLiterals xmi:id="_FzuswevPEfG5sqAcfC6srA" name="wrapped" value="1"/>
-          <eLiterals xmi:id="_FzuswuvPEfG5sqAcfC6srA" name="document" value="2"/>
-          <eLiterals xmi:id="_Fzusw-vPEfG5sqAcfC6srA" name="rpc" value="3"/>
+    <eAnnotations xmi:id="_0I7FcuveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML">
+      <contents xmi:type="ecore:EPackage" xmi:id="_0I7Fc-veEfGL-J0IwXiCUw" name="andromdawebservice" nsURI="http:///schemas/andromdawebservice/_uHJtkOveEfGL-J0IwXiCUw/0" nsPrefix="andromdawebservice">
+        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_0I7FdOveEfGL-J0IwXiCUw" name="WebServiceStyle">
+          <eAnnotations xmi:id="_0I7FdeveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_0_1fe00f9_1119337599234_576105_6"/>
+          <eLiterals xmi:id="_0I7FduveEfGL-J0IwXiCUw" name="default"/>
+          <eLiterals xmi:id="_0I7Fd-veEfGL-J0IwXiCUw" name="wrapped" value="1"/>
+          <eLiterals xmi:id="_0I7FeOveEfGL-J0IwXiCUw" name="document" value="2"/>
+          <eLiterals xmi:id="_0I7FeeveEfGL-J0IwXiCUw" name="rpc" value="3"/>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EClass" xmi:id="_FzusxOvPEfG5sqAcfC6srA" name="WebService">
-          <eAnnotations xmi:id="_FzusxevPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_0_1fe00f9_1119337599234_292426_17"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzusxuvPEfG5sqAcfC6srA" name="andromda_webservice_use" ordered="false" lowerBound="1" eType="_Fzus2-vPEfG5sqAcfC6srA" defaultValueLiteral="default"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_Fzusx-vPEfG5sqAcfC6srA" name="andromda_webservice_provider" ordered="false" lowerBound="1" eType="_Fzus4OvPEfG5sqAcfC6srA" defaultValueLiteral="default"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzusyOvPEfG5sqAcfC6srA" name="andromda_webservice_style" ordered="false" lowerBound="1" eType="_FzusvuvPEfG5sqAcfC6srA" defaultValueLiteral="default"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzusyevPEfG5sqAcfC6srA" name="andromda_schema_validation" ordered="false" lowerBound="1" eType="_Fzus5uvPEfG5sqAcfC6srA" defaultValueLiteral="default"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzusyuvPEfG5sqAcfC6srA" name="andromda_webservice_wsdlSoapAddress" ordered="false" lowerBound="1">
+        <eClassifiers xmi:type="ecore:EClass" xmi:id="_0I7FeuveEfGL-J0IwXiCUw" name="WebService">
+          <eAnnotations xmi:id="_0I7Fe-veEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_0_1fe00f9_1119337599234_292426_17"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FfOveEfGL-J0IwXiCUw" name="andromda_webservice_use" ordered="false" lowerBound="1" eType="_0I7FkeveEfGL-J0IwXiCUw" defaultValueLiteral="default"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FfeveEfGL-J0IwXiCUw" name="andromda_webservice_provider" ordered="false" lowerBound="1" eType="_0I7FluveEfGL-J0IwXiCUw" defaultValueLiteral="default"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FfuveEfGL-J0IwXiCUw" name="andromda_webservice_style" ordered="false" lowerBound="1" eType="_0I7FdOveEfGL-J0IwXiCUw" defaultValueLiteral="default"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7Ff-veEfGL-J0IwXiCUw" name="andromda_schema_validation" ordered="false" lowerBound="1" eType="_0I7FnOveEfGL-J0IwXiCUw" defaultValueLiteral="default"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FgOveEfGL-J0IwXiCUw" name="andromda_webservice_wsdlSoapAddress" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_Fzusy-vPEfG5sqAcfC6srA" name="andromda_jaxb_simpleBindingMode" ordered="false" lowerBound="1" eType="_Fzus5uvPEfG5sqAcfC6srA" defaultValueLiteral="default"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzuszOvPEfG5sqAcfC6srA" name="andromda_jaxb_xjcArguments" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FgeveEfGL-J0IwXiCUw" name="andromda_jaxb_simpleBindingMode" ordered="false" lowerBound="1" eType="_0I7FnOveEfGL-J0IwXiCUw" defaultValueLiteral="default"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FguveEfGL-J0IwXiCUw" name="andromda_jaxb_xjcArguments" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzuszevPEfG5sqAcfC6srA" name="andromda_serialVersionUID" ordered="false">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7Fg-veEfGL-J0IwXiCUw" name="andromda_serialVersionUID" ordered="false">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzuszuvPEfG5sqAcfC6srA" name="andromda_REST" ordered="false" lowerBound="1" eType="_Fzus5uvPEfG5sqAcfC6srA" defaultValueLiteral="default"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_Fzusz-vPEfG5sqAcfC6srA" name="andromda_REST_contexts" ordered="false">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FhOveEfGL-J0IwXiCUw" name="andromda_REST" ordered="false" lowerBound="1" eType="_0I7FnOveEfGL-J0IwXiCUw" defaultValueLiteral="default"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FheveEfGL-J0IwXiCUw" name="andromda_REST_contexts" ordered="false">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_Fzus0OvPEfG5sqAcfC6srA" name="andromda_REST_path" ordered="false">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FhuveEfGL-J0IwXiCUw" name="andromda_REST_path" ordered="false">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_Fzus0evPEfG5sqAcfC6srA" name="andromda_REST_request_type" ordered="false" lowerBound="1" eType="_Fzus6-vPEfG5sqAcfC6srA" defaultValueLiteral="default"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_Fzus0uvPEfG5sqAcfC6srA" name="andromda_cache_type" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7Fh-veEfGL-J0IwXiCUw" name="andromda_REST_request_type" ordered="false" lowerBound="1" eType="_0I7FoeveEfGL-J0IwXiCUw" defaultValueLiteral="default"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FiOveEfGL-J0IwXiCUw" name="andromda_cache_type" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_Fzus0-vPEfG5sqAcfC6srA" name="andromda_REST_produces" ordered="false" lowerBound="1" eType="_Fzus9OvPEfG5sqAcfC6srA" defaultValueLiteral="default"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_Fzus1OvPEfG5sqAcfC6srA" name="andromda_REST_consumes" ordered="false" lowerBound="1" eType="_Fzus9OvPEfG5sqAcfC6srA" defaultValueLiteral="default"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_Fzus1evPEfG5sqAcfC6srA" name="andromda_REST_provider" ordered="false" lowerBound="1" eType="_Fzus5uvPEfG5sqAcfC6srA" defaultValueLiteral="default"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_Fzus1uvPEfG5sqAcfC6srA" name="andromda_REST_target" ordered="false">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FieveEfGL-J0IwXiCUw" name="andromda_REST_produces" ordered="false" lowerBound="1" eType="_0I7FquveEfGL-J0IwXiCUw" defaultValueLiteral="default"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FiuveEfGL-J0IwXiCUw" name="andromda_REST_consumes" ordered="false" lowerBound="1" eType="_0I7FquveEfGL-J0IwXiCUw" defaultValueLiteral="default"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7Fi-veEfGL-J0IwXiCUw" name="andromda_REST_provider" ordered="false" lowerBound="1" eType="_0I7FnOveEfGL-J0IwXiCUw" defaultValueLiteral="default"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FjOveEfGL-J0IwXiCUw" name="andromda_REST_target" ordered="false">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_Fzus1-vPEfG5sqAcfC6srA" name="andromda_REST_retention" ordered="false">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FjeveEfGL-J0IwXiCUw" name="andromda_REST_retention" ordered="false">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_Fzus2OvPEfG5sqAcfC6srA" name="andromda_REST_http_method" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FjuveEfGL-J0IwXiCUw" name="andromda_REST_http_method" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_Fzus2evPEfG5sqAcfC6srA" name="andromda_service_logging" ordered="false" lowerBound="1" eType="_Fzus5uvPEfG5sqAcfC6srA" defaultValueLiteral="default"/>
-          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_Fzus2uvPEfG5sqAcfC6srA" name="base_Class" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7Fj-veEfGL-J0IwXiCUw" name="andromda_service_logging" ordered="false" lowerBound="1" eType="_0I7FnOveEfGL-J0IwXiCUw" defaultValueLiteral="default"/>
+          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_0I7FkOveEfGL-J0IwXiCUw" name="base_Class" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EClass" href="http://www.eclipse.org/uml2/2.0.0/UML#//Class"/>
           </eStructuralFeatures>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_Fzus2-vPEfG5sqAcfC6srA" name="WebServiceUse">
-          <eAnnotations xmi:id="_Fzus3OvPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_0_1fe00f9_1119337599234_508718_16"/>
-          <eLiterals xmi:id="_Fzus3evPEfG5sqAcfC6srA" name="default"/>
-          <eLiterals xmi:id="_Fzus3uvPEfG5sqAcfC6srA" name="literal" value="1"/>
-          <eLiterals xmi:id="_Fzus3-vPEfG5sqAcfC6srA" name="encoded" value="2"/>
+        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_0I7FkeveEfGL-J0IwXiCUw" name="WebServiceUse">
+          <eAnnotations xmi:id="_0I7FkuveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_0_1fe00f9_1119337599234_508718_16"/>
+          <eLiterals xmi:id="_0I7Fk-veEfGL-J0IwXiCUw" name="default"/>
+          <eLiterals xmi:id="_0I7FlOveEfGL-J0IwXiCUw" name="literal" value="1"/>
+          <eLiterals xmi:id="_0I7FleveEfGL-J0IwXiCUw" name="encoded" value="2"/>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_Fzus4OvPEfG5sqAcfC6srA" name="WebServiceProvider">
-          <eAnnotations xmi:id="_Fzus4evPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_0_1fe00f9_1119337599234_816697_9"/>
-          <eLiterals xmi:id="_Fzus4uvPEfG5sqAcfC6srA" name="default"/>
-          <eLiterals xmi:id="_Fzus4-vPEfG5sqAcfC6srA" name="JAX-WS" value="1"/>
-          <eLiterals xmi:id="_Fzus5OvPEfG5sqAcfC6srA" name="RPC" value="2"/>
-          <eLiterals xmi:id="_Fzus5evPEfG5sqAcfC6srA" name="EJB" value="3"/>
+        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_0I7FluveEfGL-J0IwXiCUw" name="WebServiceProvider">
+          <eAnnotations xmi:id="_0I7Fl-veEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_0_1fe00f9_1119337599234_816697_9"/>
+          <eLiterals xmi:id="_0I7FmOveEfGL-J0IwXiCUw" name="default"/>
+          <eLiterals xmi:id="_0I7FmeveEfGL-J0IwXiCUw" name="JAX-WS" value="1"/>
+          <eLiterals xmi:id="_0I7FmuveEfGL-J0IwXiCUw" name="RPC" value="2"/>
+          <eLiterals xmi:id="_0I7Fm-veEfGL-J0IwXiCUw" name="EJB" value="3"/>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_Fzus5uvPEfG5sqAcfC6srA" name="TernaryBoolean">
-          <eAnnotations xmi:id="_Fzus5-vPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_2090114_1235189840952_369943_0"/>
-          <eLiterals xmi:id="_Fzus6OvPEfG5sqAcfC6srA" name="default"/>
-          <eLiterals xmi:id="_Fzus6evPEfG5sqAcfC6srA" name="false" value="1"/>
-          <eLiterals xmi:id="_Fzus6uvPEfG5sqAcfC6srA" name="true" value="2"/>
+        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_0I7FnOveEfGL-J0IwXiCUw" name="TernaryBoolean">
+          <eAnnotations xmi:id="_0I7FneveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_2090114_1235189840952_369943_0"/>
+          <eLiterals xmi:id="_0I7FnuveEfGL-J0IwXiCUw" name="default"/>
+          <eLiterals xmi:id="_0I7Fn-veEfGL-J0IwXiCUw" name="false" value="1"/>
+          <eLiterals xmi:id="_0I7FoOveEfGL-J0IwXiCUw" name="true" value="2"/>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_Fzus6-vPEfG5sqAcfC6srA" name="HttpRequestType">
-          <eAnnotations xmi:id="_Fzus7OvPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_2e90116_1244667162410_222611_3"/>
-          <eLiterals xmi:id="_Fzus7evPEfG5sqAcfC6srA" name="default"/>
-          <eLiterals xmi:id="_Fzus7uvPEfG5sqAcfC6srA" name="GET" value="1"/>
-          <eLiterals xmi:id="_Fzus7-vPEfG5sqAcfC6srA" name="POST" value="2"/>
-          <eLiterals xmi:id="_Fzus8OvPEfG5sqAcfC6srA" name="PUT" value="3"/>
-          <eLiterals xmi:id="_Fzus8evPEfG5sqAcfC6srA" name="DELETE" value="4"/>
-          <eLiterals xmi:id="_Fzus8uvPEfG5sqAcfC6srA" name="HEADER" value="5"/>
-          <eLiterals xmi:id="_Fzus8-vPEfG5sqAcfC6srA" name="OPTIONS" value="6"/>
+        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_0I7FoeveEfGL-J0IwXiCUw" name="HttpRequestType">
+          <eAnnotations xmi:id="_0I7FouveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_2e90116_1244667162410_222611_3"/>
+          <eLiterals xmi:id="_0I7Fo-veEfGL-J0IwXiCUw" name="default"/>
+          <eLiterals xmi:id="_0I7FpOveEfGL-J0IwXiCUw" name="GET" value="1"/>
+          <eLiterals xmi:id="_0I7FpeveEfGL-J0IwXiCUw" name="POST" value="2"/>
+          <eLiterals xmi:id="_0I7FpuveEfGL-J0IwXiCUw" name="PUT" value="3"/>
+          <eLiterals xmi:id="_0I7Fp-veEfGL-J0IwXiCUw" name="DELETE" value="4"/>
+          <eLiterals xmi:id="_0I7FqOveEfGL-J0IwXiCUw" name="HEADER" value="5"/>
+          <eLiterals xmi:id="_0I7FqeveEfGL-J0IwXiCUw" name="OPTIONS" value="6"/>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_Fzus9OvPEfG5sqAcfC6srA" name="ProviderMediaType">
-          <eAnnotations xmi:id="_Fzus9evPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_2e90116_1244667996150_450267_125"/>
-          <eLiterals xmi:id="_Fzus9uvPEfG5sqAcfC6srA" name="default"/>
-          <eLiterals xmi:id="_Fzus9-vPEfG5sqAcfC6srA" name="ApplicationXML" value="1"/>
-          <eLiterals xmi:id="_Fzus-OvPEfG5sqAcfC6srA" name="TextPlain" value="2"/>
-          <eLiterals xmi:id="_Fzus-evPEfG5sqAcfC6srA" name="TextXML" value="3"/>
-          <eLiterals xmi:id="_Fzus-uvPEfG5sqAcfC6srA" name="ApplicationAtom" value="4"/>
-          <eLiterals xmi:id="_Fzus--vPEfG5sqAcfC6srA" name="ApplicationJSON" value="5"/>
-          <eLiterals xmi:id="_Fzus_OvPEfG5sqAcfC6srA" name="ApplicationFastinfoset" value="6"/>
-          <eLiterals xmi:id="_Fzus_evPEfG5sqAcfC6srA" name="ApplicationFormURLEncoded" value="7"/>
-          <eLiterals xmi:id="_Fzus_uvPEfG5sqAcfC6srA" name="Wildcard" value="8"/>
-          <eLiterals xmi:id="_Fzus_-vPEfG5sqAcfC6srA" name="MultipartFixed" value="9"/>
-          <eLiterals xmi:id="_FzutAOvPEfG5sqAcfC6srA" name="MultipartFormData" value="10"/>
-          <eLiterals xmi:id="_FzutAevPEfG5sqAcfC6srA" name="MultipartMixed" value="11"/>
-          <eLiterals xmi:id="_FzutAuvPEfG5sqAcfC6srA" name="MultipartRelated" value="12"/>
-          <eLiterals xmi:id="_FzutA-vPEfG5sqAcfC6srA" name="MultipartAlternative" value="13"/>
-          <eLiterals xmi:id="_FzutBOvPEfG5sqAcfC6srA" name="ApplicationOctetStream" value="14"/>
-          <eLiterals xmi:id="_FzutBevPEfG5sqAcfC6srA" name="ApplicationAtomXML" value="15"/>
-          <eLiterals xmi:id="_FzutBuvPEfG5sqAcfC6srA" name="ApplicationXhtmlXML" value="16"/>
-          <eLiterals xmi:id="_FzutB-vPEfG5sqAcfC6srA" name="ApplicationSvgXML" value="17"/>
-          <eLiterals xmi:id="_FzutCOvPEfG5sqAcfC6srA" name="ApplicationAtomEntry" value="18"/>
-          <eLiterals xmi:id="_FzutCevPEfG5sqAcfC6srA" name="ApplicationXMLAll" value="19"/>
-          <eLiterals xmi:id="_FzutCuvPEfG5sqAcfC6srA" name="ApplicationYaml" value="20"/>
-          <eLiterals xmi:id="_FzutC-vPEfG5sqAcfC6srA" name="TextXYaml" value="21"/>
-          <eLiterals xmi:id="_FzutDOvPEfG5sqAcfC6srA" name="TextYaml" value="22"/>
+        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_0I7FquveEfGL-J0IwXiCUw" name="ProviderMediaType">
+          <eAnnotations xmi:id="_0I7Fq-veEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_2e90116_1244667996150_450267_125"/>
+          <eLiterals xmi:id="_0I7FrOveEfGL-J0IwXiCUw" name="default"/>
+          <eLiterals xmi:id="_0I7FreveEfGL-J0IwXiCUw" name="ApplicationXML" value="1"/>
+          <eLiterals xmi:id="_0I7FruveEfGL-J0IwXiCUw" name="TextPlain" value="2"/>
+          <eLiterals xmi:id="_0I7Fr-veEfGL-J0IwXiCUw" name="TextXML" value="3"/>
+          <eLiterals xmi:id="_0I7FsOveEfGL-J0IwXiCUw" name="ApplicationAtom" value="4"/>
+          <eLiterals xmi:id="_0I7FseveEfGL-J0IwXiCUw" name="ApplicationJSON" value="5"/>
+          <eLiterals xmi:id="_0I7FsuveEfGL-J0IwXiCUw" name="ApplicationFastinfoset" value="6"/>
+          <eLiterals xmi:id="_0I7Fs-veEfGL-J0IwXiCUw" name="ApplicationFormURLEncoded" value="7"/>
+          <eLiterals xmi:id="_0I7FtOveEfGL-J0IwXiCUw" name="Wildcard" value="8"/>
+          <eLiterals xmi:id="_0I7FteveEfGL-J0IwXiCUw" name="MultipartFixed" value="9"/>
+          <eLiterals xmi:id="_0I7FtuveEfGL-J0IwXiCUw" name="MultipartFormData" value="10"/>
+          <eLiterals xmi:id="_0I7Ft-veEfGL-J0IwXiCUw" name="MultipartMixed" value="11"/>
+          <eLiterals xmi:id="_0I7FuOveEfGL-J0IwXiCUw" name="MultipartRelated" value="12"/>
+          <eLiterals xmi:id="_0I7FueveEfGL-J0IwXiCUw" name="MultipartAlternative" value="13"/>
+          <eLiterals xmi:id="_0I7FuuveEfGL-J0IwXiCUw" name="ApplicationOctetStream" value="14"/>
+          <eLiterals xmi:id="_0I7Fu-veEfGL-J0IwXiCUw" name="ApplicationAtomXML" value="15"/>
+          <eLiterals xmi:id="_0I7FvOveEfGL-J0IwXiCUw" name="ApplicationXhtmlXML" value="16"/>
+          <eLiterals xmi:id="_0I7FveveEfGL-J0IwXiCUw" name="ApplicationSvgXML" value="17"/>
+          <eLiterals xmi:id="_0I7FvuveEfGL-J0IwXiCUw" name="ApplicationAtomEntry" value="18"/>
+          <eLiterals xmi:id="_0I7Fv-veEfGL-J0IwXiCUw" name="ApplicationXMLAll" value="19"/>
+          <eLiterals xmi:id="_0I7FwOveEfGL-J0IwXiCUw" name="ApplicationYaml" value="20"/>
+          <eLiterals xmi:id="_0I7FweveEfGL-J0IwXiCUw" name="TextXYaml" value="21"/>
+          <eLiterals xmi:id="_0I7FwuveEfGL-J0IwXiCUw" name="TextYaml" value="22"/>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EClass" xmi:id="_FzutDevPEfG5sqAcfC6srA" name="WebServiceOperation">
-          <eAnnotations xmi:id="_FzutDuvPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_0_1fe00f9_1119337599234_736026_12"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutD-vPEfG5sqAcfC6srA" name="andromda_webservice_parameter_style" ordered="false" lowerBound="1">
+        <eClassifiers xmi:type="ecore:EClass" xmi:id="_0I7Fw-veEfGL-J0IwXiCUw" name="WebServiceOperation">
+          <eAnnotations xmi:id="_0I7FxOveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_0_1fe00f9_1119337599234_736026_12"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FxeveEfGL-J0IwXiCUw" name="andromda_webservice_parameter_style" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutEOvPEfG5sqAcfC6srA" name="andromda_REST_path" ordered="false">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FxuveEfGL-J0IwXiCUw" name="andromda_REST_path" ordered="false">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutEevPEfG5sqAcfC6srA" name="andromda_REST_request_type" ordered="false" lowerBound="1" eType="_Fzus6-vPEfG5sqAcfC6srA" defaultValueLiteral="default"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutEuvPEfG5sqAcfC6srA" name="andromda_cache_type" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7Fx-veEfGL-J0IwXiCUw" name="andromda_REST_request_type" ordered="false" lowerBound="1" eType="_0I7FoeveEfGL-J0IwXiCUw" defaultValueLiteral="default"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FyOveEfGL-J0IwXiCUw" name="andromda_cache_type" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutE-vPEfG5sqAcfC6srA" name="andromda_REST_encoded" ordered="false" lowerBound="1" eType="_Fzus5uvPEfG5sqAcfC6srA" defaultValueLiteral="default"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutFOvPEfG5sqAcfC6srA" name="andromda_REST_produces" ordered="false" lowerBound="1" eType="_Fzus9OvPEfG5sqAcfC6srA" defaultValueLiteral="default"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutFevPEfG5sqAcfC6srA" name="andromda_REST_consumes" ordered="false" lowerBound="1" eType="_Fzus9OvPEfG5sqAcfC6srA" defaultValueLiteral="default"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutFuvPEfG5sqAcfC6srA" name="andromda_REST_provider" ordered="false" lowerBound="1" eType="_Fzus5uvPEfG5sqAcfC6srA" defaultValueLiteral="default"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutF-vPEfG5sqAcfC6srA" name="andromda_REST_part_type" ordered="false">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FyeveEfGL-J0IwXiCUw" name="andromda_REST_encoded" ordered="false" lowerBound="1" eType="_0I7FnOveEfGL-J0IwXiCUw" defaultValueLiteral="default"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FyuveEfGL-J0IwXiCUw" name="andromda_REST_produces" ordered="false" lowerBound="1" eType="_0I7FquveEfGL-J0IwXiCUw" defaultValueLiteral="default"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7Fy-veEfGL-J0IwXiCUw" name="andromda_REST_consumes" ordered="false" lowerBound="1" eType="_0I7FquveEfGL-J0IwXiCUw" defaultValueLiteral="default"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FzOveEfGL-J0IwXiCUw" name="andromda_REST_provider" ordered="false" lowerBound="1" eType="_0I7FnOveEfGL-J0IwXiCUw" defaultValueLiteral="default"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FzeveEfGL-J0IwXiCUw" name="andromda_REST_part_type" ordered="false">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutGOvPEfG5sqAcfC6srA" name="andromda_REST_suspend" ordered="false" lowerBound="1" defaultValueLiteral="0">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7FzuveEfGL-J0IwXiCUw" name="andromda_REST_suspend" ordered="false" lowerBound="1" defaultValueLiteral="0">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutGevPEfG5sqAcfC6srA" name="andromda_REST_roles_allowed" ordered="false" upperBound="-1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7Fz-veEfGL-J0IwXiCUw" name="andromda_REST_roles_allowed" ordered="false" upperBound="-1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_FzutGuvPEfG5sqAcfC6srA" name="base_Operation" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_0I7F0OveEfGL-J0IwXiCUw" name="base_Operation" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EClass" href="http://www.eclipse.org/uml2/2.0.0/UML#//Operation"/>
           </eStructuralFeatures>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EClass" xmi:id="_FzutG-vPEfG5sqAcfC6srA" name="WebFault">
-          <eAnnotations xmi:id="_FzutHOvPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_2e90116_1229364633835_405645_0"/>
-          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_FzutHevPEfG5sqAcfC6srA" name="base_Class" ordered="false" lowerBound="1">
+        <eClassifiers xmi:type="ecore:EClass" xmi:id="_0I7F0eveEfGL-J0IwXiCUw" name="WebFault">
+          <eAnnotations xmi:id="_0I7F0uveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_2e90116_1229364633835_405645_0"/>
+          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_0I7F0-veEfGL-J0IwXiCUw" name="base_Class" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EClass" href="http://www.eclipse.org/uml2/2.0.0/UML#//Class"/>
           </eStructuralFeatures>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_FzutHuvPEfG5sqAcfC6srA" name="WebServiceParameterStyle">
-          <eAnnotations xmi:id="_FzutH-vPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_2e90116_1229442786298_883324_88"/>
-          <eLiterals xmi:id="_FzutIOvPEfG5sqAcfC6srA" name="default"/>
-          <eLiterals xmi:id="_FzutIevPEfG5sqAcfC6srA" name="wrapped" value="1"/>
-          <eLiterals xmi:id="_FzutIuvPEfG5sqAcfC6srA" name="bare" value="2"/>
+        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_0I7F1OveEfGL-J0IwXiCUw" name="WebServiceParameterStyle">
+          <eAnnotations xmi:id="_0I7F1eveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_2e90116_1229442786298_883324_88"/>
+          <eLiterals xmi:id="_0I7F1uveEfGL-J0IwXiCUw" name="default"/>
+          <eLiterals xmi:id="_0I7F1-veEfGL-J0IwXiCUw" name="wrapped" value="1"/>
+          <eLiterals xmi:id="_0I7F2OveEfGL-J0IwXiCUw" name="bare" value="2"/>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_FzutI-vPEfG5sqAcfC6srA" name="ParamType">
-          <eAnnotations xmi:id="_FzutJOvPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_2e90116_1244667333711_282538_15"/>
-          <eLiterals xmi:id="_FzutJevPEfG5sqAcfC6srA" name="default"/>
-          <eLiterals xmi:id="_FzutJuvPEfG5sqAcfC6srA" name="PathParam" value="1"/>
-          <eLiterals xmi:id="_FzutJ-vPEfG5sqAcfC6srA" name="QueryParam" value="2"/>
-          <eLiterals xmi:id="_FzutKOvPEfG5sqAcfC6srA" name="HeaderParam" value="3"/>
-          <eLiterals xmi:id="_FzutKevPEfG5sqAcfC6srA" name="MatrixParam" value="4"/>
-          <eLiterals xmi:id="_FzutKuvPEfG5sqAcfC6srA" name="CookieParam" value="5"/>
-          <eLiterals xmi:id="_FzutK-vPEfG5sqAcfC6srA" name="FormParam" value="6"/>
+        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_0I7F2eveEfGL-J0IwXiCUw" name="ParamType">
+          <eAnnotations xmi:id="_0I7F2uveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_2e90116_1244667333711_282538_15"/>
+          <eLiterals xmi:id="_0I7F2-veEfGL-J0IwXiCUw" name="default"/>
+          <eLiterals xmi:id="_0I7F3OveEfGL-J0IwXiCUw" name="PathParam" value="1"/>
+          <eLiterals xmi:id="_0I7F3eveEfGL-J0IwXiCUw" name="QueryParam" value="2"/>
+          <eLiterals xmi:id="_0I7F3uveEfGL-J0IwXiCUw" name="HeaderParam" value="3"/>
+          <eLiterals xmi:id="_0I7F3-veEfGL-J0IwXiCUw" name="MatrixParam" value="4"/>
+          <eLiterals xmi:id="_0I7F4OveEfGL-J0IwXiCUw" name="CookieParam" value="5"/>
+          <eLiterals xmi:id="_0I7F4eveEfGL-J0IwXiCUw" name="FormParam" value="6"/>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EClass" xmi:id="_FzutLOvPEfG5sqAcfC6srA" name="WebServiceParam">
-          <eAnnotations xmi:id="_FzutLevPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_2e90116_1244667747768_149984_26"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutLuvPEfG5sqAcfC6srA" name="andromda_service_parameter_name" ordered="false">
+        <eClassifiers xmi:type="ecore:EClass" xmi:id="_0I7F4uveEfGL-J0IwXiCUw" name="WebServiceParam">
+          <eAnnotations xmi:id="_0I7F4-veEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_2e90116_1244667747768_149984_26"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F5OveEfGL-J0IwXiCUw" name="andromda_service_parameter_name" ordered="false">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutL-vPEfG5sqAcfC6srA" name="andromda_REST_parameter_URL" ordered="false">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F5eveEfGL-J0IwXiCUw" name="andromda_REST_parameter_URL" ordered="false">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutMOvPEfG5sqAcfC6srA" name="andromda_service_encoded" ordered="false" lowerBound="1" eType="_Fzus5uvPEfG5sqAcfC6srA" defaultValueLiteral="default"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutMevPEfG5sqAcfC6srA" name="andromda_REST_path_param" ordered="false">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F5uveEfGL-J0IwXiCUw" name="andromda_service_encoded" ordered="false" lowerBound="1" eType="_0I7FnOveEfGL-J0IwXiCUw" defaultValueLiteral="default"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F5-veEfGL-J0IwXiCUw" name="andromda_REST_path_param" ordered="false">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutMuvPEfG5sqAcfC6srA" name="andromda_REST_param_type" ordered="false" lowerBound="1" eType="_FzutI-vPEfG5sqAcfC6srA" defaultValueLiteral="default"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutM-vPEfG5sqAcfC6srA" name="andromda_REST_path_segment" ordered="false">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F6OveEfGL-J0IwXiCUw" name="andromda_REST_param_type" ordered="false" lowerBound="1" eType="_0I7F2eveEfGL-J0IwXiCUw" defaultValueLiteral="default"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F6eveEfGL-J0IwXiCUw" name="andromda_REST_path_segment" ordered="false">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_FzutNOvPEfG5sqAcfC6srA" name="base_Parameter" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_0I7F6uveEfGL-J0IwXiCUw" name="base_Parameter" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EClass" href="http://www.eclipse.org/uml2/2.0.0/UML#//Parameter"/>
           </eStructuralFeatures>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EClass" xmi:id="_FzutNevPEfG5sqAcfC6srA" name="WebServiceFeed">
-          <eAnnotations xmi:id="_FzutNuvPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_2e90116_1245794733151_533417_4"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutN-vPEfG5sqAcfC6srA" name="andromda_feed_author" ordered="false" lowerBound="1">
+        <eClassifiers xmi:type="ecore:EClass" xmi:id="_0I7F6-veEfGL-J0IwXiCUw" name="WebServiceFeed">
+          <eAnnotations xmi:id="_0I7F7OveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_9_5_1_2e90116_1245794733151_533417_4"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F7eveEfGL-J0IwXiCUw" name="andromda_feed_author" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutOOvPEfG5sqAcfC6srA" name="andromda_feed_category" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F7uveEfGL-J0IwXiCUw" name="andromda_feed_category" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutOevPEfG5sqAcfC6srA" name="andromda_feed_contributor" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F7-veEfGL-J0IwXiCUw" name="andromda_feed_contributor" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutOuvPEfG5sqAcfC6srA" name="andromda_feed_generator" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F8OveEfGL-J0IwXiCUw" name="andromda_feed_generator" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutO-vPEfG5sqAcfC6srA" name="andromda_feed_icon" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F8eveEfGL-J0IwXiCUw" name="andromda_feed_icon" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutPOvPEfG5sqAcfC6srA" name="andromda_feed_id" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F8uveEfGL-J0IwXiCUw" name="andromda_feed_id" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutPevPEfG5sqAcfC6srA" name="andromda_feed_link" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F8-veEfGL-J0IwXiCUw" name="andromda_feed_link" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutPuvPEfG5sqAcfC6srA" name="andromda_feed_logo" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F9OveEfGL-J0IwXiCUw" name="andromda_feed_logo" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutP-vPEfG5sqAcfC6srA" name="andromda_feed_rights" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F9eveEfGL-J0IwXiCUw" name="andromda_feed_rights" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutQOvPEfG5sqAcfC6srA" name="andromda_entry_source" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F9uveEfGL-J0IwXiCUw" name="andromda_entry_source" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutQevPEfG5sqAcfC6srA" name="andromda_feed_subtitle" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F9-veEfGL-J0IwXiCUw" name="andromda_feed_subtitle" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutQuvPEfG5sqAcfC6srA" name="andromda_feed_title" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F-OveEfGL-J0IwXiCUw" name="andromda_feed_title" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutQ-vPEfG5sqAcfC6srA" name="andromda_feed_updated" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F-eveEfGL-J0IwXiCUw" name="andromda_feed_updated" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutROvPEfG5sqAcfC6srA" name="andromda_entry_author" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F-uveEfGL-J0IwXiCUw" name="andromda_entry_author" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutRevPEfG5sqAcfC6srA" name="andromda_entry_category" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F--veEfGL-J0IwXiCUw" name="andromda_entry_category" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutRuvPEfG5sqAcfC6srA" name="andromda_entry_contributor" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F_OveEfGL-J0IwXiCUw" name="andromda_entry_contributor" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutR-vPEfG5sqAcfC6srA" name="andromda_entry_id" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F_eveEfGL-J0IwXiCUw" name="andromda_entry_id" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutSOvPEfG5sqAcfC6srA" name="andromda_entry_link" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F_uveEfGL-J0IwXiCUw" name="andromda_entry_link" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutSevPEfG5sqAcfC6srA" name="andromda_entry_published" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7F_-veEfGL-J0IwXiCUw" name="andromda_entry_published" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutSuvPEfG5sqAcfC6srA" name="andromda_entry_rights" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7GAOveEfGL-J0IwXiCUw" name="andromda_entry_rights" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutS-vPEfG5sqAcfC6srA" name="andromda_entry_summary" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7GAeveEfGL-J0IwXiCUw" name="andromda_entry_summary" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutTOvPEfG5sqAcfC6srA" name="andromda_entry_title" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7GAuveEfGL-J0IwXiCUw" name="andromda_entry_title" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutTevPEfG5sqAcfC6srA" name="andromda_entry_updated" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7GA-veEfGL-J0IwXiCUw" name="andromda_entry_updated" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_FzutTuvPEfG5sqAcfC6srA" name="base_Operation" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_0I7GBOveEfGL-J0IwXiCUw" name="base_Operation" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EClass" href="http://www.eclipse.org/uml2/2.0.0/UML#//Operation"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_FzutT-vPEfG5sqAcfC6srA" name="base_Class" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_0I7GBeveEfGL-J0IwXiCUw" name="base_Class" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EClass" href="http://www.eclipse.org/uml2/2.0.0/UML#//Class"/>
           </eStructuralFeatures>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_FzutUOvPEfG5sqAcfC6srA" name="WSSecurityType">
-          <eAnnotations xmi:id="_FzutUevPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_17_0_1_2e90116_1305125260300_236711_1526"/>
-          <eLiterals xmi:id="_FzutUuvPEfG5sqAcfC6srA" name="default"/>
-          <eLiterals xmi:id="_FzutU-vPEfG5sqAcfC6srA" name="UsernameToken" value="1"/>
-          <eLiterals xmi:id="_FzutVOvPEfG5sqAcfC6srA" name="X509" value="2"/>
-          <eLiterals xmi:id="_FzutVevPEfG5sqAcfC6srA" name="Saml" value="3"/>
+        <eClassifiers xmi:type="ecore:EEnum" xmi:id="_0I7GBuveEfGL-J0IwXiCUw" name="WSSecurityType">
+          <eAnnotations xmi:id="_0I7GB-veEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_17_0_1_2e90116_1305125260300_236711_1526"/>
+          <eLiterals xmi:id="_0I7GCOveEfGL-J0IwXiCUw" name="default"/>
+          <eLiterals xmi:id="_0I7GCeveEfGL-J0IwXiCUw" name="UsernameToken" value="1"/>
+          <eLiterals xmi:id="_0I7GCuveEfGL-J0IwXiCUw" name="X509" value="2"/>
+          <eLiterals xmi:id="_0I7GC-veEfGL-J0IwXiCUw" name="Saml" value="3"/>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EClass" xmi:id="_FzutVuvPEfG5sqAcfC6srA" name="WSSecurity">
-          <eAnnotations xmi:id="_FzutV-vPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_17_0_1_2e90116_1305125361741_400176_1547"/>
-          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_FzutWOvPEfG5sqAcfC6srA" name="base_Class" ordered="false" lowerBound="1">
+        <eClassifiers xmi:type="ecore:EClass" xmi:id="_0I7GDOveEfGL-J0IwXiCUw" name="WSSecurity">
+          <eAnnotations xmi:id="_0I7GDeveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_17_0_1_2e90116_1305125361741_400176_1547"/>
+          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_0I7GDuveEfGL-J0IwXiCUw" name="base_Class" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EClass" href="http://www.eclipse.org/uml2/2.0.0/UML#//Class"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutWevPEfG5sqAcfC6srA" name="andromda_security_abbr" ordered="false" defaultValueLiteral="wsse">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7GD-veEfGL-J0IwXiCUw" name="andromda_security_abbr" ordered="false" defaultValueLiteral="wsse">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutWuvPEfG5sqAcfC6srA" name="andromda_security_namespace" ordered="false" defaultValueLiteral="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7GEOveEfGL-J0IwXiCUw" name="andromda_security_namespace" ordered="false" defaultValueLiteral="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutW-vPEfG5sqAcfC6srA" name="andromda_security_XSDlocation" ordered="false">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7GEeveEfGL-J0IwXiCUw" name="andromda_security_XSDlocation" ordered="false">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutXOvPEfG5sqAcfC6srA" name="andromda_wsdl_security_partName" ordered="false" defaultValueLiteral="wsse">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7GEuveEfGL-J0IwXiCUw" name="andromda_wsdl_security_partName" ordered="false" defaultValueLiteral="wsse">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutXevPEfG5sqAcfC6srA" name="andromda_wsdl_security_element" ordered="false" defaultValueLiteral="Security">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7GE-veEfGL-J0IwXiCUw" name="andromda_wsdl_security_element" ordered="false" defaultValueLiteral="Security">
             <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutXuvPEfG5sqAcfC6srA" name="andromda_wsdl_security_use" ordered="false" eType="_Fzus2-vPEfG5sqAcfC6srA" defaultValueLiteral="default"/>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutX-vPEfG5sqAcfC6srA" name="andromda_security_type" ordered="false" lowerBound="1" eType="_FzutUOvPEfG5sqAcfC6srA" defaultValueLiteral="UsernameToken"/>
-          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_FzutYOvPEfG5sqAcfC6srA" name="base_Operation" ordered="false" lowerBound="1">
-            <eType xmi:type="ecore:EClass" href="http://www.eclipse.org/uml2/2.0.0/UML#//Operation"/>
-          </eStructuralFeatures>
-        </eClassifiers>
-        <eClassifiers xmi:type="ecore:EClass" xmi:id="_FzutYevPEfG5sqAcfC6srA" name="WSCustomHeader">
-          <eAnnotations xmi:id="_FzutYuvPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_17_0_1_2e90116_1305127075088_888751_2010"/>
-          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_FzutY-vPEfG5sqAcfC6srA" name="base_Class" ordered="false" lowerBound="1">
-            <eType xmi:type="ecore:EClass" href="http://www.eclipse.org/uml2/2.0.0/UML#//Class"/>
-          </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutZOvPEfG5sqAcfC6srA" name="andromda_header_abbr" ordered="false" lowerBound="1" defaultValueLiteral="">
-            <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
-          </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutZevPEfG5sqAcfC6srA" name="andromda_header_namespace" ordered="false" lowerBound="1" defaultValueLiteral="">
-            <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
-          </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutZuvPEfG5sqAcfC6srA" name="andromda_header_XSDlocation" ordered="false" lowerBound="1">
-            <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
-          </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutZ-vPEfG5sqAcfC6srA" name="andromda_wsdl_header_partName" ordered="false" lowerBound="1" defaultValueLiteral="">
-            <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
-          </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutaOvPEfG5sqAcfC6srA" name="andromda_wsdl_header_element" ordered="false" lowerBound="1" defaultValueLiteral="">
-            <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
-          </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_FzutaevPEfG5sqAcfC6srA" name="andromda_wsdl_header_use" ordered="false" eType="_Fzus2-vPEfG5sqAcfC6srA" defaultValueLiteral="default"/>
-          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_FzutauvPEfG5sqAcfC6srA" name="base_Operation" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7GFOveEfGL-J0IwXiCUw" name="andromda_wsdl_security_use" ordered="false" eType="_0I7FkeveEfGL-J0IwXiCUw" defaultValueLiteral="default"/>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7GFeveEfGL-J0IwXiCUw" name="andromda_security_type" ordered="false" lowerBound="1" eType="_0I7GBuveEfGL-J0IwXiCUw" defaultValueLiteral="UsernameToken"/>
+          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_0I7GFuveEfGL-J0IwXiCUw" name="base_Operation" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EClass" href="http://www.eclipse.org/uml2/2.0.0/UML#//Operation"/>
           </eStructuralFeatures>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EClass" xmi:id="_Fzuta-vPEfG5sqAcfC6srA" name="WSAddressing">
-          <eAnnotations xmi:id="_FzutbOvPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_17_0_1_2e90116_1305127894260_786447_2121"/>
-          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_FzutbevPEfG5sqAcfC6srA" name="base_Class" ordered="false" lowerBound="1">
+        <eClassifiers xmi:type="ecore:EClass" xmi:id="_0I7GF-veEfGL-J0IwXiCUw" name="WSCustomHeader">
+          <eAnnotations xmi:id="_0I7GGOveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_17_0_1_2e90116_1305127075088_888751_2010"/>
+          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_0I7GGeveEfGL-J0IwXiCUw" name="base_Class" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EClass" href="http://www.eclipse.org/uml2/2.0.0/UML#//Class"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_FzutbuvPEfG5sqAcfC6srA" name="base_Operation" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7GGuveEfGL-J0IwXiCUw" name="andromda_header_abbr" ordered="false" lowerBound="1" defaultValueLiteral="">
+            <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+          </eStructuralFeatures>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7GG-veEfGL-J0IwXiCUw" name="andromda_header_namespace" ordered="false" lowerBound="1" defaultValueLiteral="">
+            <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+          </eStructuralFeatures>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7GHOveEfGL-J0IwXiCUw" name="andromda_header_XSDlocation" ordered="false" lowerBound="1">
+            <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+          </eStructuralFeatures>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7GHeveEfGL-J0IwXiCUw" name="andromda_wsdl_header_partName" ordered="false" lowerBound="1" defaultValueLiteral="">
+            <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+          </eStructuralFeatures>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7GHuveEfGL-J0IwXiCUw" name="andromda_wsdl_header_element" ordered="false" lowerBound="1" defaultValueLiteral="">
+            <eType xmi:type="ecore:EDataType" href="http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+          </eStructuralFeatures>
+          <eStructuralFeatures xmi:type="ecore:EAttribute" xmi:id="_0I7GH-veEfGL-J0IwXiCUw" name="andromda_wsdl_header_use" ordered="false" eType="_0I7FkeveEfGL-J0IwXiCUw" defaultValueLiteral="default"/>
+          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_0I7GIOveEfGL-J0IwXiCUw" name="base_Operation" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EClass" href="http://www.eclipse.org/uml2/2.0.0/UML#//Operation"/>
           </eStructuralFeatures>
         </eClassifiers>
-        <eClassifiers xmi:type="ecore:EClass" xmi:id="_Fzutb-vPEfG5sqAcfC6srA" name="WSPolicy">
-          <eAnnotations xmi:id="_FzutcOvPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_17_0_1_2e90116_1305127909417_474643_2127"/>
-          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_FzutcevPEfG5sqAcfC6srA" name="base_Class" ordered="false" lowerBound="1">
+        <eClassifiers xmi:type="ecore:EClass" xmi:id="_0I7GIeveEfGL-J0IwXiCUw" name="WSAddressing">
+          <eAnnotations xmi:id="_0I7GIuveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_17_0_1_2e90116_1305127894260_786447_2121"/>
+          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_0I7GI-veEfGL-J0IwXiCUw" name="base_Class" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EClass" href="http://www.eclipse.org/uml2/2.0.0/UML#//Class"/>
           </eStructuralFeatures>
-          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_FzutcuvPEfG5sqAcfC6srA" name="base_Operation" ordered="false" lowerBound="1">
+          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_0I7GJOveEfGL-J0IwXiCUw" name="base_Operation" ordered="false" lowerBound="1">
+            <eType xmi:type="ecore:EClass" href="http://www.eclipse.org/uml2/2.0.0/UML#//Operation"/>
+          </eStructuralFeatures>
+        </eClassifiers>
+        <eClassifiers xmi:type="ecore:EClass" xmi:id="_0I7GJeveEfGL-J0IwXiCUw" name="WSPolicy">
+          <eAnnotations xmi:id="_0I7GJuveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML" references="_17_0_1_2e90116_1305127909417_474643_2127"/>
+          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_0I7GJ-veEfGL-J0IwXiCUw" name="base_Class" ordered="false" lowerBound="1">
+            <eType xmi:type="ecore:EClass" href="http://www.eclipse.org/uml2/2.0.0/UML#//Class"/>
+          </eStructuralFeatures>
+          <eStructuralFeatures xmi:type="ecore:EReference" xmi:id="_0I7GKOveEfGL-J0IwXiCUw" name="base_Operation" ordered="false" lowerBound="1">
             <eType xmi:type="ecore:EClass" href="http://www.eclipse.org/uml2/2.0.0/UML#//Operation"/>
           </eStructuralFeatures>
         </eClassifiers>
@@ -764,7 +764,7 @@
         <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_16_5_2_2e90116_1245939975381_639590_370" name=""/>
       </ownedEnd>
     </packagedElement>
-    <packagedElement xmi:type="uml:Extension" xmi:id="_16_5_2_2e90116_1245939975381_371242_372" name="" memberEnd="_16_5_2_2e90116_1245939975381_710349_373 _16_5_2_2e90116_1245939975381_422746_374" navigableOwnedEnd="_16_5_2_2e90116_1245939975381_422746_374">
+    <packagedElement xmi:type="uml:Extension" xmi:id="_16_5_2_2e90116_1245939975381_371242_372" name="" memberEnd="_16_5_2_2e90116_1245939975381_422746_374 _16_5_2_2e90116_1245939975381_710349_373" navigableOwnedEnd="_16_5_2_2e90116_1245939975381_422746_374">
       <ownedEnd xmi:type="uml:ExtensionEnd" xmi:id="_16_5_2_2e90116_1245939975381_422746_374" name="extension_WebServiceOperation" visibility="private" type="_9_0_1fe00f9_1119337599234_736026_12" aggregation="composite" association="_16_5_2_2e90116_1245939975381_371242_372">
         <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_16_5_2_2e90116_1245939975381_836905_376" name="" value="1"/>
         <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_16_5_2_2e90116_1245939975381_894928_375" name=""/>
@@ -891,7 +891,7 @@
         <type xmi:type="uml:Class" href="pathmap://UML_METAMODELS/UML.metamodel.uml#Operation"/>
       </ownedAttribute>
     </packagedElement>
-    <packagedElement xmi:type="uml:Extension" xmi:id="_17_0_1_2e90116_1305127075104_802770_2042" name="" memberEnd="_17_0_1_2e90116_1305127075104_130322_2044 _17_0_1_2e90116_1305127075104_189837_2043" navigableOwnedEnd="_17_0_1_2e90116_1305127075104_130322_2044">
+    <packagedElement xmi:type="uml:Extension" xmi:id="_17_0_1_2e90116_1305127075104_802770_2042" name="" memberEnd="_17_0_1_2e90116_1305127075104_189837_2043 _17_0_1_2e90116_1305127075104_130322_2044" navigableOwnedEnd="_17_0_1_2e90116_1305127075104_130322_2044">
       <ownedEnd xmi:type="uml:ExtensionEnd" xmi:id="_17_0_1_2e90116_1305127075104_130322_2044" name="extension_WSSecurity" visibility="private" type="_17_0_1_2e90116_1305127075088_888751_2010" aggregation="composite" association="_17_0_1_2e90116_1305127075104_802770_2042">
         <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_2e90116_1305127075104_194307_2046" name="" value="1"/>
         <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_2e90116_1305127075104_400139_2045" name=""/>
@@ -921,13 +921,13 @@
         <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_2e90116_1305127982513_997222_2140" name=""/>
       </ownedEnd>
     </packagedElement>
-    <packagedElement xmi:type="uml:Extension" xmi:id="_17_0_1_2e90116_1305128004905_972102_2146" name="" memberEnd="_17_0_1_2e90116_1305128004905_357503_2147 _17_0_1_2e90116_1305128004905_249424_2148" navigableOwnedEnd="_17_0_1_2e90116_1305128004905_249424_2148">
+    <packagedElement xmi:type="uml:Extension" xmi:id="_17_0_1_2e90116_1305128004905_972102_2146" name="" memberEnd="_17_0_1_2e90116_1305128004905_249424_2148 _17_0_1_2e90116_1305128004905_357503_2147" navigableOwnedEnd="_17_0_1_2e90116_1305128004905_249424_2148">
       <ownedEnd xmi:type="uml:ExtensionEnd" xmi:id="_17_0_1_2e90116_1305128004905_249424_2148" name="extension_WSPolicy" visibility="private" type="_17_0_1_2e90116_1305127909417_474643_2127" aggregation="composite" association="_17_0_1_2e90116_1305128004905_972102_2146">
         <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_2e90116_1305128004905_985147_2150" name="" value="1"/>
         <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_2e90116_1305128004905_214255_2149" name=""/>
       </ownedEnd>
     </packagedElement>
-    <packagedElement xmi:type="uml:Extension" xmi:id="_17_0_1_2e90116_1305129163137_473428_2231" name="" memberEnd="_17_0_1_2e90116_1305129163137_213461_2233 _17_0_1_2e90116_1305129163137_174361_2232" navigableOwnedEnd="_17_0_1_2e90116_1305129163137_213461_2233">
+    <packagedElement xmi:type="uml:Extension" xmi:id="_17_0_1_2e90116_1305129163137_473428_2231" name="" memberEnd="_17_0_1_2e90116_1305129163137_174361_2232 _17_0_1_2e90116_1305129163137_213461_2233" navigableOwnedEnd="_17_0_1_2e90116_1305129163137_213461_2233">
       <ownedEnd xmi:type="uml:ExtensionEnd" xmi:id="_17_0_1_2e90116_1305129163137_213461_2233" name="extension_WSCustomHeader" visibility="private" type="_17_0_1_2e90116_1305127075088_888751_2010" aggregation="composite" association="_17_0_1_2e90116_1305129163137_473428_2231">
         <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_2e90116_1305129163137_145661_2235" name="" value="1"/>
         <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_2e90116_1305129163137_713984_2234" name=""/>
@@ -939,24 +939,24 @@
         <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_2e90116_1305129193138_277856_2243" name=""/>
       </ownedEnd>
     </packagedElement>
-    <packagedElement xmi:type="uml:Extension" xmi:id="_17_0_1_2e90116_1305129206998_241529_2249" name="" memberEnd="_17_0_1_2e90116_1305129206998_248230_2250 _17_0_1_2e90116_1305129206998_518733_2251" navigableOwnedEnd="_17_0_1_2e90116_1305129206998_518733_2251">
+    <packagedElement xmi:type="uml:Extension" xmi:id="_17_0_1_2e90116_1305129206998_241529_2249" name="" memberEnd="_17_0_1_2e90116_1305129206998_518733_2251 _17_0_1_2e90116_1305129206998_248230_2250" navigableOwnedEnd="_17_0_1_2e90116_1305129206998_518733_2251">
       <ownedEnd xmi:type="uml:ExtensionEnd" xmi:id="_17_0_1_2e90116_1305129206998_518733_2251" name="extension_WSPolicy" visibility="private" type="_17_0_1_2e90116_1305127909417_474643_2127" aggregation="composite" association="_17_0_1_2e90116_1305129206998_241529_2249">
         <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_2e90116_1305129206998_414231_2253" name="" value="1"/>
         <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_2e90116_1305129206998_430962_2252" name=""/>
       </ownedEnd>
     </packagedElement>
-    <packagedElement xmi:type="uml:Extension" xmi:id="_17_0_1_2e90116_1305129226655_83511_2258" name="" memberEnd="_17_0_1_2e90116_1305129226655_185444_2259 _17_0_1_2e90116_1305129226655_148350_2260" navigableOwnedEnd="_17_0_1_2e90116_1305129226655_148350_2260">
+    <packagedElement xmi:type="uml:Extension" xmi:id="_17_0_1_2e90116_1305129226655_83511_2258" name="" memberEnd="_17_0_1_2e90116_1305129226655_148350_2260 _17_0_1_2e90116_1305129226655_185444_2259" navigableOwnedEnd="_17_0_1_2e90116_1305129226655_148350_2260">
       <ownedEnd xmi:type="uml:ExtensionEnd" xmi:id="_17_0_1_2e90116_1305129226655_148350_2260" name="extension_WSAddressing" visibility="private" type="_17_0_1_2e90116_1305127894260_786447_2121" aggregation="composite" association="_17_0_1_2e90116_1305129226655_83511_2258">
         <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_2e90116_1305129226655_402779_2262" name="" value="1"/>
         <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_2e90116_1305129226655_912296_2261" name=""/>
       </ownedEnd>
     </packagedElement>
     <profileApplication xmi:id="_0profileApplicationandromda-webservice">
-      <eAnnotations xmi:id="_GK84EuvPEfG5sqAcfC6srA" source="http://www.eclipse.org/uml2/2.0.0/UML">
+      <eAnnotations xmi:id="_0ik44OveEfGL-J0IwXiCUw" source="http://www.eclipse.org/uml2/2.0.0/UML">
         <references xmi:type="ecore:EPackage" href="pathmap://UML_PROFILES/Standard.profile.uml#_yzU58YinEdqtvbnfB2L_5w"/>
       </eAnnotations>
       <appliedProfile href="pathmap://UML_PROFILES/Standard.profile.uml#_0"/>
     </profileApplication>
   </uml:Profile>
-  <Standard:ModelLibrary xmi:id="_GK84E-vPEfG5sqAcfC6srA" base_Package="_9_0_2_12ab03bf_1120852932765_76536_0"/>
+  <Standard:ModelLibrary xmi:id="_0ilf8OveEfGL-J0IwXiCUw" base_Package="_9_0_2_12ab03bf_1120852932765_76536_0"/>
 </xmi:XMI>

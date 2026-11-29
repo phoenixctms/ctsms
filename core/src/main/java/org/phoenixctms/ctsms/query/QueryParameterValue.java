@@ -152,6 +152,13 @@ public class QueryParameterValue {
 		this.type = QueryParameterValueType.STATIC_TERM_VALUE;
 	}
 
+	public QueryParameterValue(long value) {
+		this.valueType = CriterionValueType.LONG;
+		this.criterion = new CriterionInstantVO();
+		this.criterion.setLongValue(value);
+		this.type = QueryParameterValueType.STATIC_TERM_VALUE;
+	}
+
 	public QueryParameterValue(Class propertyClass, String value) {
 		this.propertyClass = propertyClass;
 		this.value = value;

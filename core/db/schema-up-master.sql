@@ -977,5 +977,19 @@ if get_database_version() < '010901025' then
 
 end if;
 
+if get_database_version() < '010901026' then
+
+  -- text length comparison operators (criteria):
+  insert into CRITERION_RESTRICTION (ID, RESTRICTION, NAME_L10N_KEY) values (nextval('hibernate_sequence'), 'LENGTH_EQ', 'LENGTH_EQ');
+  insert into CRITERION_RESTRICTION (ID, RESTRICTION, NAME_L10N_KEY) values (nextval('hibernate_sequence'), 'LENGTH_NE', 'LENGTH_NE');
+  insert into CRITERION_RESTRICTION (ID, RESTRICTION, NAME_L10N_KEY) values (nextval('hibernate_sequence'), 'LENGTH_GT', 'LENGTH_GT');
+  insert into CRITERION_RESTRICTION (ID, RESTRICTION, NAME_L10N_KEY) values (nextval('hibernate_sequence'), 'LENGTH_GE', 'LENGTH_GE');
+  insert into CRITERION_RESTRICTION (ID, RESTRICTION, NAME_L10N_KEY) values (nextval('hibernate_sequence'), 'LENGTH_LT', 'LENGTH_LT');
+  insert into CRITERION_RESTRICTION (ID, RESTRICTION, NAME_L10N_KEY) values (nextval('hibernate_sequence'), 'LENGTH_LE', 'LENGTH_LE');
+
+  perform set_database_version('010901026');
+
+end if;
+
 end
 $$;
