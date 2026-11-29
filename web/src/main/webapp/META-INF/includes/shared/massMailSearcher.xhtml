@@ -147,8 +147,7 @@
 
 				<p:column sortBy="#{massMail.vo.trial}"
 					filterBy="#{massMail.vo.trial.name}">
-					<f:attribute name="visibleDefault"
-						value="#{!massMailSearchBean.picker}" />
+					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText
 							value="#{massmaillabels.search_mass_mail_result_list_trial_column}" />
