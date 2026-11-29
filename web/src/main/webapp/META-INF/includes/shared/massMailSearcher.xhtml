@@ -81,6 +81,7 @@
 					<ui:include src="toolbarAjaxStatus.xhtml" />
 				</p:toolbarGroup>
 			</p:toolbar>
+			<h:panelGroup id="mass_mail_result_list_wrapper" layout="block">
 			<p:dataTable styleClass="ctsms-datatable" lazy="true"
 				widgetVar="massMailResultList" rows="#{dataTablesRowsSearch}"
 				paginator="#{dataTablesPaginatorSearch}"
@@ -276,6 +277,7 @@
 				<ui:insert name="pickbutton"></ui:insert>
 
 			</p:dataTable>
+			</h:panelGroup>
 		</h:panelGrid>
 		<p:confirmDialog appendToBody="false" severity="alert" width="500"
 			widgetVar="criteriaDeleteConfirmation">
