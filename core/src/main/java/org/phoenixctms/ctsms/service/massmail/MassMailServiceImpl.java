@@ -1016,6 +1016,40 @@ public class MassMailServiceImpl
 		return result;
 	}
 
+	@Override
+	protected MassMailOutVO handleUpdateMassMailStatus(AuthenticationVO auth, Long massMailId, Long version, Long massMailStatusTypeId)
+			throws Exception {
+		MassMailDao massMailDao = this.getMassMailDao();
+		MassMail massMail = CheckIDUtil.checkMassMailId(massMailId, massMailDao, LockMode.PESSIMISTIC_WRITE);
+		MassMailStatusTypeDao massMailStatusTypeDao = this.getMassMailStatusTypeDao();
+		MassMailStatusType state = CheckIDUtil.checkMassMailStatusTypeId(massMailStatusTypeId, massMailStatusTypeDao);
+		boolean validState = false;
+		Iterator<MassMailStatusType> statesIt = massMailStatusTypeDao.findTransitions(massMail.getStatus().getId()).iterator();
+		while (statesIt.hasNext()) {
+			if (state.equals(statesIt.next())) {
+				validState = true;
+				break;
+			}
+		}
+		if (!validState) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INVALID_NEW_MASS_MAIL_STATUS_TYPE, L10nUtil.getMassMailStatusTypeName(Locales.USER, state.getNameL10nKey()));
+		}
+		MassMailOutVO original = massMailDao.toMassMailOutVO(massMail);
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		User user = CoreUtil.getUser();
+		CoreUtil.modifyVersion(massMail, version.longValue(), now, user);
+		massMail.setStatus(state);
+		massMailDao.update(massMail);
+		MassMailOutVO result = massMailDao.toMassMailOutVO(massMail);
+		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
+		ServiceUtil.logSystemMessage(massMail, result, now, user, SystemMessageCodes.MASS_MAIL_STATUS_TYPE_UPDATED, result, original, journalEntryDao);
+		Trial trial = massMail.getTrial();
+		if (trial != null) {
+			logSystemMessage(trial, result, now, user, SystemMessageCodes.MASS_MAIL_STATUS_TYPE_UPDATED, result, original, journalEntryDao);
+		}
+		return result;
+	}
+
 	public JournalEntry logSystemMessage(MassMail massMail, MassMailOutVO massMailVO, Timestamp now, User modified, Collection<Long> resultIds, Collection<Long> inputIds,
 			String systemMessageCode) throws Exception {
 		return this.getJournalEntryDao().addSystemMessage(massMail, now, modified, systemMessageCode,

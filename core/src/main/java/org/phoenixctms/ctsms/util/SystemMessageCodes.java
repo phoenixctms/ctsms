@@ -350,6 +350,7 @@ public interface SystemMessageCodes {
 	public static final String REIMBURSEMENTS_PDF_NO_TRIAL_RENDERED = "reimbursements_pdf_no_trial_rendered";
 	public static final String MASS_MAIL_CREATED = "mass_mail_created";
 	public static final String MASS_MAIL_UPDATED = "mass_mail_updated";
+	public static final String MASS_MAIL_STATUS_TYPE_UPDATED = "mass_mail_status_type_updated";
 	public static final String MASS_MAIL_DELETED = "mass_mail_deleted";
 	public static final String MASS_MAIL_DELETED_RECIPIENT_DELETED = "mass_mail_deleted_recipient_deleted";
 	public static final String MASS_MAIL_DELETED_TRIAL_REMOVED = "mass_mail_deleted_trial_removed";

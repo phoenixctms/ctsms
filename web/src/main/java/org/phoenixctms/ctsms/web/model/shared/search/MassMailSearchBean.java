@@ -16,12 +16,10 @@ import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.vo.CriterionInVO;
-import org.phoenixctms.ctsms.vo.MassMailInVO;
 import org.phoenixctms.ctsms.vo.MassMailOutVO;
 import org.phoenixctms.ctsms.vo.MassMailStatusTypeVO;
 import org.phoenixctms.ctsms.vo.SearchResultExcelVO;
 import org.phoenixctms.ctsms.web.component.datatable.DataTable;
-import org.phoenixctms.ctsms.web.model.massmail.MassMailBean;
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
 import org.phoenixctms.ctsms.web.util.GetParamNames;
 import org.phoenixctms.ctsms.web.util.MessageCodes;
@@ -50,11 +48,8 @@ public class MassMailSearchBean extends SearchBeanBase {
 
 	private void changeMassMailStatus(MassMailOutVO massMail, MassMailStatusTypeVO newStatus) {
 		if (massMail != null && newStatus != null) {
-			MassMailInVO in = new MassMailInVO();
-			MassMailBean.copyMassMailOutToIn(in, massMail);
-			in.setStatusId(newStatus.getId());
 			try {
-				WebUtil.getServiceLocator().getMassMailService().updateMassMail(WebUtil.getAuthentication(), in);
+				WebUtil.getServiceLocator().getMassMailService().updateMassMailStatus(WebUtil.getAuthentication(), massMail.getId(), massMail.getVersion(), newStatus.getId());
 				addOperationSuccessMessage(MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
