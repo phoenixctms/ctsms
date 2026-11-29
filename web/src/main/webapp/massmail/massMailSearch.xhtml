@@ -71,13 +71,13 @@
 										actionListener="#{massMailSearchBean.pauseMassMail(massMail.vo)}"
 										icon="ui-icon ui-icon-pause" ajax="true"
 										disabled="#{!massMailSearchBean.isMassMailPauseable(massMail.vo)}"
-										update=":search_form:messages,:search_form:mass_mail_result_list_wrapper" />
+										update=":search_form:mass_mail_status_growl,:search_form:mass_mail_result_list_wrapper" />
 									<p:commandButton process="@this"
 										title="#{massmaillabels.resume_mass_mail_button_title}"
 										actionListener="#{massMailSearchBean.resumeMassMail(massMail.vo)}"
 										icon="ui-icon ui-icon-play" ajax="true"
 										disabled="#{!massMailSearchBean.isMassMailResumable(massMail.vo)}"
-										update=":search_form:messages,:search_form:mass_mail_result_list_wrapper" />
+										update=":search_form:mass_mail_status_growl,:search_form:mass_mail_result_list_wrapper" />
 									<p:commandButton
 										title="#{labels.open_mass_mail_button_label}"
 										type="button"
@@ -88,6 +88,8 @@
 						</ui:decorate>
 					</p:panel>
 				</h:panelGrid>
+				<p:growl for="massMailStatusMessages" id="mass_mail_status_growl"
+					showDetail="false" />
 			</h:form>
 			<ui:include src="/META-INF/includes/shared/waitDialog.xhtml" />
 		</ui:define>
