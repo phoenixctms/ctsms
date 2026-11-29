@@ -1,6 +1,7 @@
 package org.phoenixctms.ctsms.web.model.shared.search;
 
 import java.io.ByteArrayInputStream;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -53,6 +54,8 @@ public class MassMailSearchBean extends SearchBeanBase {
 		if (massMail != null && newStatus != null) {
 			try {
 				WebUtil.getServiceLocator().getMassMailService().updateMassMailStatus(WebUtil.getAuthentication(), massMail.getId(), massMail.getVersion(), newStatus.getId());
+				// the mass mail can leave the result set (e.g. criteria on the status), so the total has to be counted again:
+				massMailResultModel.updateRowCount();
 				addOperationSuccessMessage(MASS_MAIL_STATUS_MESSAGES_ID, MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 				Messages.addMessageClientId(MASS_MAIL_STATUS_MESSAGES_ID, FacesMessage.SEVERITY_ERROR, e.getMessage());
@@ -76,8 +79,13 @@ public class MassMailSearchBean extends SearchBeanBase {
 		if (cache.containsKey(status.getId())) {
 			return cache.get(status.getId());
 		}
+		Collection<MassMailStatusTypeVO> transitions = WebUtil.getMassMailStatusTypeTransitions(status.getId());
+		if (transitions == null) {
+			// lookup failed: no buttons this time, but don't cache it
+			return null;
+		}
 		MassMailStatusTypeVO result = null;
-		Iterator<MassMailStatusTypeVO> it = WebUtil.getMassMailStatusTypeTransitions(status.getId()).iterator();
+		Iterator<MassMailStatusTypeVO> it = transitions.iterator();
 		while (it.hasNext()) {
 			MassMailStatusTypeVO transition = it.next();
 			if (!transition.isLocked() && transition.isSending() == sending) {
