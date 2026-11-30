@@ -860,6 +860,47 @@ table.ctsms-content-panelgrid-maxheight > tbody > tr > td > table:last-of-type >
 	height: auto;
 }
 
+/* Side panels (bulk creation, group/visit matrix, saved queries) collapse to the left: the first column
+   cell of the content panelgrid has ctsms-sidepanel-column, and ctsms-sidepanel-collapsed if collapsed
+   (the default is set in the xhtml, common.js toggles it). The state is kept on the cell, so the ajax
+   updates of the panels do not reset it. Collapsed, every panel in the cell shows only its title bar,
+   with the title running top-down. */
+.ctsms-sidepanel-toggler .ctsms-sidepanel-expand-icon,
+td.ctsms-sidepanel-collapsed .ctsms-sidepanel-toggler .ctsms-sidepanel-collapse-icon {
+	display: none;
+}
+
+td.ctsms-sidepanel-collapsed .ctsms-sidepanel-toggler .ctsms-sidepanel-expand-icon {
+	display: block;
+}
+
+td.ctsms-sidepanel-collapsed .ctsms-sidepanel {
+	display: flex;
+	flex-direction: column;
+}
+
+td.ctsms-sidepanel-collapsed .ctsms-sidepanel > .ui-panel-content {
+	display: none;
+}
+
+td.ctsms-sidepanel-collapsed .ctsms-sidepanel > .ui-panel-titlebar {
+	flex: 1 1 auto;
+	writing-mode: vertical-rl;
+	white-space: nowrap;
+	padding: 0.5em 0.3em;
+	cursor: pointer;
+}
+
+td.ctsms-sidepanel-collapsed .ctsms-sidepanel > .ui-panel-titlebar .ui-panel-title {
+	margin: 0;
+}
+
+td.ctsms-sidepanel-collapsed .ctsms-sidepanel .ctsms-sidepanel-toggler {
+	float: none;
+	display: inline-block;
+	margin: 0 0 0.4em 0;
+}
+
 .ctsms-input-panelgrid {
 	width: 100%;
 }

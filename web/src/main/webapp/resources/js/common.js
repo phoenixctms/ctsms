@@ -2145,3 +2145,16 @@ jQuery(document).on("mouseout mouseup keyup", "fieldset.ctsms-input-unsaved-trac
 		markUnsavedInputField(fieldset);
 	}, 0);
 });
+// Side panels collapse to the left (see default.css): the toggler switches the column cell's state,
+// a click anywhere on a collapsed panel's title bar expands it.
+jQuery(document).on("click", "td.ctsms-sidepanel-column .ctsms-sidepanel > .ui-panel-titlebar", function(e) {
+	var column = jQuery(this).closest("td.ctsms-sidepanel-column");
+	if (column.hasClass("ctsms-sidepanel-collapsed") || jQuery(e.target).closest(".ctsms-sidepanel-toggler").length > 0) {
+		column.toggleClass("ctsms-sidepanel-collapsed");
+		return false;
+	}
+});
+// like the PrimeFaces panel title bar icons:
+jQuery(document).on("mouseenter mouseleave", ".ctsms-sidepanel-toggler", function(e) {
+	jQuery(this).toggleClass("ui-state-hover", e.type === "mouseenter");
+});

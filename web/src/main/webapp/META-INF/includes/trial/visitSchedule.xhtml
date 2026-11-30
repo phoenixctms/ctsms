@@ -399,11 +399,17 @@
 				</p:dataTable>
 				<h:panelGrid columns="2" cellpadding="0"
 					styleClass="ctsms-trialvisitschedule-content-panelgrid ctsms-content-panelgrid-maxheight"
-					columnClasses="ctsms-trialvisitschedule-matrix-column,ctsms-trialvisitschedule-input-column">
+					columnClasses="ctsms-trialvisitschedule-matrix-column ctsms-sidepanel-column ctsms-sidepanel-collapsed,ctsms-trialvisitschedule-input-column">
 					<p:panel id="visitschedule_matrix"
-						styleClass="ctsms-panel-maxheight">
+						styleClass="ctsms-sidepanel ctsms-panel-maxheight">
 						<f:facet name="header">
-							<h:outputText value="#{triallabels.select_group_visit_label}" />
+							<h:panelGroup>
+								<a href="#" class="ui-panel-titlebar-icon ui-corner-all ui-state-default ctsms-sidepanel-toggler"
+									title="#{triallabels.select_group_visit_label}"><span
+									class="ui-icon ui-icon-triangle-1-w ctsms-sidepanel-collapse-icon">&#160;</span><span
+									class="ui-icon ui-icon-triangle-1-e ctsms-sidepanel-expand-icon">&#160;</span></a>
+								<h:outputText value="#{triallabels.select_group_visit_label}" />
+							</h:panelGroup>
 						</f:facet>
 						<ui:include src="../shared/groupVisitMatrix.xhtml">
 							<ui:param name="matrixBean" value="#{visitScheduleBean}" />
