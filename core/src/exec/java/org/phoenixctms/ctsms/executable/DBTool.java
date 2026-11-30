@@ -877,16 +877,16 @@ public class DBTool {
 				} else if (line.hasOption(DBToolOptions.CREATE_ANNOUNCEMENT_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.CREATE_ANNOUNCEMENT_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);
-					dbTool.getAnnouncementManager().createAnnouncement(line.getOptionValue(DBToolOptions.CREATE_ANNOUNCEMENT_OPT));
+					sendEmail = dbTool.getAnnouncementManager().createAnnouncement(line.getOptionValue(DBToolOptions.CREATE_ANNOUNCEMENT_OPT)) != null;
 				} else if (line.hasOption(DBToolOptions.HIDE_ANNOUNCEMENTS_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.HIDE_ANNOUNCEMENTS_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);
 					// an -id that is no number must fail, not hide all announcements
-					dbTool.getAnnouncementManager().hideAnnouncements(getIdOptionValue(line, line.hasOption(DBToolOptions.ID_OPT)));
+					sendEmail = dbTool.getAnnouncementManager().hideAnnouncements(getIdOptionValue(line, line.hasOption(DBToolOptions.ID_OPT))) > 0l;
 				} else if (line.hasOption(DBToolOptions.LIST_ANNOUNCEMENTS_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.LIST_ANNOUNCEMENTS_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);
-					dbTool.getAnnouncementManager().listAnnouncements();
+					sendEmail = dbTool.getAnnouncementManager().listAnnouncements() > 0l;
 				} else if (line.hasOption(DBToolOptions.HELP_OPT)) {
 					dbTool.getJobOutput().printPrelude(getTaskAndLockProcess(DBToolOptions.HELP_OPT, line));
 					HelpFormatter formatter = new HelpFormatter();
