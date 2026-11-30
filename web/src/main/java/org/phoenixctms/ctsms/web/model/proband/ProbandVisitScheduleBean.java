@@ -94,12 +94,12 @@ public class ProbandVisitScheduleBean extends ManagedBeanBase {
 		addReimbursementBean.setProbandId(probandId);
 		addReimbursementBean.changeRootEntity(visitScheduleItemId);
 		try {
-			addReimbursementBean.setStart(DateUtil.sanitizeClientTimestamp(false, new Date(WebUtil.getLongParamValue(GetParamNames.START))));
+			addReimbursementBean.setStart(new Date(WebUtil.getLongParamValue(GetParamNames.START)));
 		} catch (Exception e) {
 			addReimbursementBean.setStart(null);
 		}
 		try {
-			addReimbursementBean.setStop(DateUtil.sanitizeClientTimestamp(false, new Date(WebUtil.getLongParamValue(GetParamNames.STOP))));
+			addReimbursementBean.setStop(new Date(WebUtil.getLongParamValue(GetParamNames.STOP)));
 		} catch (Exception e) {
 			addReimbursementBean.setStop(null);
 		}

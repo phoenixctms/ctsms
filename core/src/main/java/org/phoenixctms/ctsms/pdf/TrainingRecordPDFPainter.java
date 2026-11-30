@@ -78,7 +78,7 @@ public class TrainingRecordPDFPainter extends PDFPainterBase implements PDFOutpu
 							: Settings
 									.getSimpleDateFormat(TrainingRecordPDFSettingCodes.SIGNATURE_DATE_PATTERN, Bundle.TRAINING_RECORD_PDF,
 											TrainingRecordPDFDefaultSettings.SIGNATURE_DATE_PATTERN, Locales.TRAINING_RECORD_PDF,
-											Settings.getBoolean(TrainingRecordPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.SETTINGS,
+											Settings.getBoolean(TrainingRecordPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.TRAINING_RECORD_PDF,
 													TrainingRecordPDFDefaultSettings.DATE_USER_TIME_ZONE))
 									.format(now));
 		}
@@ -93,7 +93,7 @@ public class TrainingRecordPDFPainter extends PDFPainterBase implements PDFOutpu
 							: Settings
 									.getSimpleDateFormat(TrainingRecordPDFSettingCodes.SIGNATURE_DATE_PATTERN, Bundle.TRAINING_RECORD_PDF,
 											TrainingRecordPDFDefaultSettings.SIGNATURE_DATE_PATTERN, Locales.TRAINING_RECORD_PDF,
-											Settings.getBoolean(TrainingRecordPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.SETTINGS,
+											Settings.getBoolean(TrainingRecordPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.TRAINING_RECORD_PDF,
 													TrainingRecordPDFDefaultSettings.DATE_USER_TIME_ZONE))
 									.format(now));
 		}

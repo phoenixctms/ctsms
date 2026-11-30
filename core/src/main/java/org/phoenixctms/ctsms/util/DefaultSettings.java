@@ -96,7 +96,7 @@ public final class DefaultSettings {
 	public static final boolean STAFF_INACTIVE_VISIT_SCHEDULE_ITEM_NOTIFICATION_ALL_STAFF = true;
 	public static final boolean NOTIFY_SUPERVISOR_DUTY_ROSTER_TURN_UPDATES = false;
 	public static final int NOTIFICATION_TEMPLATE_MODEL_VO_DEPTH = 3;
-	public static final String NOTIFICATION_TEMPLATE_MODEL_DATETIME_PATTERN = "yyyy-MM-dd HH:mm";
+	public static final String NOTIFICATION_TEMPLATE_MODEL_DATETIME_PATTERN = "yyyy-MM-dd HH:mm z";
 	public static final String NOTIFICATION_TEMPLATE_MODEL_DATE_PATTERN = "yyyy-MM-dd";
 	public static final String NOTIFICATION_TEMPLATE_MODEL_TIME_PATTERN = "HH:mm";
 	public static final String NOTIFICATION_TEMPLATE_MODEL_DECIMAL_SEPARATOR = null;
@@ -238,7 +238,7 @@ public final class DefaultSettings {
 	public final static Integer INPUT_FIELD_DELTA_SUMMARY_MAX = 100;
 	public static final boolean REMOVE_MASS_MAIL_CHECK_PROBAND_LOCKED = false;
 	public static final int MASS_MAIL_TEMPLATE_MODEL_VO_DEPTH = 3;
-	public static final String MASS_MAIL_TEMPLATE_MODEL_DATETIME_PATTERN = "yyyy-MM-dd HH:mm";
+	public static final String MASS_MAIL_TEMPLATE_MODEL_DATETIME_PATTERN = "yyyy-MM-dd HH:mm z";
 	public static final String MASS_MAIL_TEMPLATE_MODEL_DATE_PATTERN = "yyyy-MM-dd";
 	public static final String MASS_MAIL_TEMPLATE_MODEL_TIME_PATTERN = "HH:mm";
 	public static final String MASS_MAIL_TEMPLATE_MODEL_DECIMAL_SEPARATOR = null;
@@ -265,7 +265,7 @@ public final class DefaultSettings {
 	public static final int GOOGLE_AUTHENTICATOR_WINDOW = 3;
 	public static final int GOOGLE_AUTHENTICATOR_STEP_SIZE_SECS = 30;
 	public static final int OTP_REGISTRATION_INFO_TEMPLATE_MODEL_VO_DEPTH = 3;
-	public static final String OTP_REGISTRATION_INFO_TEMPLATE_MODEL_DATETIME_PATTERN = "yyyy-MM-dd HH:mm";
+	public static final String OTP_REGISTRATION_INFO_TEMPLATE_MODEL_DATETIME_PATTERN = "yyyy-MM-dd HH:mm z";
 	public static final String OTP_REGISTRATION_INFO_TEMPLATE_MODEL_DATE_PATTERN = "yyyy-MM-dd";
 	public static final String OTP_REGISTRATION_INFO_TEMPLATE_MODEL_TIME_PATTERN = "HH:mm";
 	public static final String OTP_REGISTRATION_INFO_TEMPLATE_MODEL_DECIMAL_SEPARATOR = null;

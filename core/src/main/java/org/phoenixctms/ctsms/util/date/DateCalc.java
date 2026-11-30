@@ -255,9 +255,17 @@ public final class DateCalc {
 
 	public static Date convertTimezone(Date date, TimeZone from, TimeZone to) {
 		if (date != null) {
+			// the wall clock time of date in "to", taken as a wall clock time in "from".
+			// the offsets of both zones apply at their own wall clock time, so this is also right around DST changes.
+			GregorianCalendar wallClock = new GregorianCalendar(to);
+			wallClock.setTime(date);
 			GregorianCalendar cal = new GregorianCalendar(from);
-			cal.setTime(date);
-			return new Date(cal.getTime().getTime() - from.getOffset(cal.getTime().getTime()) + to.getOffset(cal.getTime().getTime()));
+			cal.clear();
+			cal.set(Calendar.ERA, wallClock.get(Calendar.ERA));
+			cal.set(wallClock.get(Calendar.YEAR), wallClock.get(Calendar.MONTH), wallClock.get(Calendar.DAY_OF_MONTH),
+					wallClock.get(Calendar.HOUR_OF_DAY), wallClock.get(Calendar.MINUTE), wallClock.get(Calendar.SECOND));
+			cal.set(Calendar.MILLISECOND, wallClock.get(Calendar.MILLISECOND));
+			return cal.getTime();
 		}
 		return null;
 	}
@@ -695,7 +703,7 @@ public final class DateCalc {
 		if (date != null) {
 			GregorianCalendar cal = new GregorianCalendar();
 			cal.setTime(date);
-			if (cal.get(Calendar.HOUR) != 0 || cal.get(Calendar.MINUTE) != 0 || cal.get(Calendar.SECOND) != 0
+			if (cal.get(Calendar.HOUR_OF_DAY) != 0 || cal.get(Calendar.MINUTE) != 0 || cal.get(Calendar.SECOND) != 0
 					|| cal.get(Calendar.MILLISECOND) != 0) {
 				return true;
 			} else {
@@ -709,7 +717,7 @@ public final class DateCalc {
 		if (date != null) {
 			GregorianCalendar cal = new GregorianCalendar();
 			cal.setTime(date);
-			if (cal.get(Calendar.HOUR) == 23 && cal.get(Calendar.MINUTE) == 59) {
+			if (cal.get(Calendar.HOUR_OF_DAY) == 23 && cal.get(Calendar.MINUTE) == 59) {
 				return true;
 			} else {
 				return false;
@@ -722,7 +730,7 @@ public final class DateCalc {
 		if (date != null) {
 			GregorianCalendar cal = new GregorianCalendar();
 			cal.setTime(date);
-			if (cal.get(Calendar.HOUR) == 0 && cal.get(Calendar.MINUTE) == 0) {
+			if (cal.get(Calendar.HOUR_OF_DAY) == 0 && cal.get(Calendar.MINUTE) == 0) {
 				return true;
 			} else {
 				return false;

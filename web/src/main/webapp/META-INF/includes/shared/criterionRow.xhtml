@@ -200,7 +200,7 @@
 				rendered="#{searchBean.isDate[index] and searchBean.isCriterionPropertyRendered[index]}"
 				styleClass="ctsms-calendar-date">
 				<f:converter converterId="ctsms.Date" />
-				<f:attribute name="timeZone" value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+				<f:attribute name="timeZone" value="#{applicationScopeBean.defaultTimeZone}" />
 				<p:ajax
 					event="blur"
 					process="@this" />
@@ -221,7 +221,7 @@
 				rendered="#{searchBean.isTimestamp[index] and searchBean.isCriterionPropertyRendered[index]}"
 				styleClass="ctsms-calendar-datetime">
 				<f:converter converterId="ctsms.DateTime" />
-				<f:attribute name="timeZone" value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+				<f:attribute name="timeZone" value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 				<p:ajax
 					event="blur"
 					process="@this" />

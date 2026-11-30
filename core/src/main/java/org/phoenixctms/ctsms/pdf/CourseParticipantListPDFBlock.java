@@ -99,7 +99,7 @@ public class CourseParticipantListPDFBlock {
 		if (booking != null) {
 			DateFormat bookingDateFormat = Settings.getSimpleDateFormat(CourseParticipantListPDFSettingCodes.BOOKING_DATE_TIME_PATTERN, Bundle.COURSE_PARTICIPANT_LIST_PDF,
 					CourseParticipantListPDFDefaultSettings.BOOKING_DATE_TIME_PATTERN, Locales.COURSE_PARTICIPANT_LIST_PDF,
-					Settings.getBoolean(CourseParticipantListPDFSettingCodes.DATE_TIME_USER_TIME_ZONE, Bundle.SETTINGS,
+					Settings.getBoolean(CourseParticipantListPDFSettingCodes.DATE_TIME_USER_TIME_ZONE, Bundle.COURSE_PARTICIPANT_LIST_PDF,
 							CourseParticipantListPDFDefaultSettings.DATE_TIME_USER_TIME_ZONE));
 			return L10nUtil.getCourseParticipantListPDFLabel(Locales.COURSE_PARTICIPANT_LIST_PDF, CourseParticipantListPDFLabelCodes.BOOKING_FROM_TO, PDFUtil.DEFAULT_LABEL,
 					booking.getInventory().getName(), bookingDateFormat.format(booking.getStart()), bookingDateFormat.format(booking.getStop()));
@@ -152,7 +152,7 @@ public class CourseParticipantListPDFBlock {
 			Date stop = course.getStop();
 			DateFormat coursePeriodDateFormat = Settings.getSimpleDateFormat(CourseParticipantListPDFSettingCodes.COURSE_DATE_PATTERN, Bundle.COURSE_PARTICIPANT_LIST_PDF,
 					CourseParticipantListPDFDefaultSettings.COURSE_DATE_PATTERN, Locales.COURSE_PARTICIPANT_LIST_PDF,
-					Settings.getBoolean(CourseParticipantListPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.SETTINGS, CourseParticipantListPDFDefaultSettings.DATE_USER_TIME_ZONE));
+					false);
 			if (start != null && stop != null) {
 				return L10nUtil.getCourseParticipantListPDFLabel(Locales.COURSE_PARTICIPANT_LIST_PDF, CourseParticipantListPDFLabelCodes.COURSE_FROM_TO, PDFUtil.DEFAULT_LABEL,
 						coursePeriodDateFormat.format(start), coursePeriodDateFormat.format(stop));
@@ -276,7 +276,7 @@ public class CourseParticipantListPDFBlock {
 						now == null ? null
 								: Settings.getSimpleDateFormat(CourseParticipantListPDFSettingCodes.NOW_DATE_PATTERN, Bundle.COURSE_PARTICIPANT_LIST_PDF,
 										CourseParticipantListPDFDefaultSettings.NOW_DATE_PATTERN, Locales.COURSE_PARTICIPANT_LIST_PDF, Settings.getBoolean(
-												CourseParticipantListPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.SETTINGS,
+												CourseParticipantListPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.COURSE_PARTICIPANT_LIST_PDF,
 												CourseParticipantListPDFDefaultSettings.DATE_USER_TIME_ZONE))
 										.format(now));
 				x = cursor.getBlockCenterX();
@@ -321,7 +321,7 @@ public class CourseParticipantListPDFBlock {
 							now == null ? ""
 									: Settings.getSimpleDateFormat(CourseParticipantListPDFSettingCodes.NOW_DATE_PATTERN, Bundle.COURSE_PARTICIPANT_LIST_PDF,
 											CourseParticipantListPDFDefaultSettings.NOW_DATE_PATTERN, Locales.COURSE_PARTICIPANT_LIST_PDF,
-											Settings.getBoolean(CourseParticipantListPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.SETTINGS,
+											Settings.getBoolean(CourseParticipantListPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.COURSE_PARTICIPANT_LIST_PDF,
 													CourseParticipantListPDFDefaultSettings.DATE_USER_TIME_ZONE))
 											.format(now),
 							x, y2,

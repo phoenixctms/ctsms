@@ -57,7 +57,7 @@
 						<h:outputText rendered="#{not empty duplicate.vo.dateOfBirth}" value="#{duplicate.vo.dateOfBirth}" >
     						<f:converter converterId="ctsms.Date" />
 							<f:attribute name="timeZone"
-								value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+								value="#{applicationScopeBean.defaultTimeZone}" />
 						</h:outputText>							
 					</f:facet>
 					<!-- <p:column>

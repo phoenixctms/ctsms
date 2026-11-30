@@ -119,7 +119,7 @@
 					styleClass="ctsms-calendar-datetime">
 					<f:converter converterId="ctsms.DateTime" />
 					<f:attribute name="timeZone"
-						value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+						value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 				</p:calendar>
 				<p:tooltip rendered="#{enableTooltips}" for="realTimestamp">
 					<h:outputText

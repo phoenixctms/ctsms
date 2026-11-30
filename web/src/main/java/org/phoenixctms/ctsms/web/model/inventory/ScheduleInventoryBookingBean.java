@@ -486,7 +486,7 @@ public class ScheduleInventoryBookingBean extends InventoryBookingBeanBase {
 			rangePeriod = null;
 		}
 		try {
-			date = DateUtil.sanitizeScheduleTimestamp(true, new Date(WebUtil.getLongParamValue(GetParamNames.DATE)));
+			date = DateUtil.clientDayToSystem(new Date(WebUtil.getLongParamValue(GetParamNames.DATE)));
 		} catch (Exception e) {
 			date = null;
 		}

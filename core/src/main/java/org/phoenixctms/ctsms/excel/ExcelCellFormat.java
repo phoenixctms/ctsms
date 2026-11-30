@@ -135,12 +135,11 @@ public class ExcelCellFormat {
 					format.get(7),
 					format.get(8),
 					Boolean.parseBoolean(format.get(9)),
-					Boolean.parseBoolean(format.get(10)),
+					// format.get(10): user time zone for date-only values, no longer used (dates are never shifted)
 					Boolean.parseBoolean(format.get(11)));
 		} catch (Exception e) {
 			return fromString(format.get(0), format.get(1), format.get(2), format.get(3), format.get(4), format.get(5), format.get(6), format.get(7), format.get(8),
 					DEFAULT_TIME_USER_TIMEZONE,
-					DEFAULT_DATE_USER_TIMEZONE,
 					DEFAULT_DATE_TIME_USER_TIMEZONE);
 		}
 	}
@@ -149,7 +148,7 @@ public class ExcelCellFormat {
 			String alignment,
 			String verticalAlignment,
 			String overrideFormat,
-			boolean isTimeUserTimezone, boolean isDateUserTimezone, boolean isDateTimeUserTimezone) throws Exception {
+			boolean isTimeUserTimezone, boolean isDateTimeUserTimezone) throws Exception {
 		return new ExcelCellFormat(
 				jxl.write.WritableFont.createFont(fontName),
 				Integer.parseInt(fontSize),
@@ -163,7 +162,7 @@ public class ExcelCellFormat {
 				verticalAlignment != null && verticalAlignment.length() > 0 && !CommonUtil.getIsValueNull(verticalAlignment)
 						? VerticalAlignments.valueOf(verticalAlignment).getVerticalAlignment()
 						: null,
-				Boolean.parseBoolean(overrideFormat), isTimeUserTimezone, isDateUserTimezone, isDateTimeUserTimezone);
+				Boolean.parseBoolean(overrideFormat), isTimeUserTimezone, isDateTimeUserTimezone);
 	}
 
 	private FontName fontName;
@@ -176,7 +175,6 @@ public class ExcelCellFormat {
 	private VerticalAlignment verticalAlignment;
 	private boolean overrideFormat;
 	private boolean isTimeUserTimezone;
-	private boolean isDateUserTimezone;
 	private boolean isDateTimeUserTimezone;
 	private WritableFont font;
 	private static final FontName DEFAULT_HEAD_FONT_NAME = WritableFont.ARIAL;
@@ -189,7 +187,7 @@ public class ExcelCellFormat {
 	private static final boolean DEFAULT_HEAD_BOLD = true;
 	private static final ExcelCellFormat DEFAULT_HEAD_FORMAT = new ExcelCellFormat(DEFAULT_HEAD_FONT_NAME, DEFAULT_HEAD_FONT_SIZE, DEFAULT_HEAD_BOLD, DEFAULT_HEAD_BG_COLOR,
 			DEFAULT_HEAD_BORDER, DEFAULT_HEAD_BORDER_STYLE, DEFAULT_HEAD_ALIGNMENT, DEFAULT_HEAD_VERTICAL_ALIGNMENT, true,
-			false, false, false);
+			false, false);
 	private static final FontName DEFAULT_GROUP_LABEL_FONT_NAME = WritableFont.ARIAL;
 	private static final int DEFAULT_GROUP_LABEL_FONT_SIZE = 14;
 	private static final Color DEFAULT_GROUP_LABEL_BG_COLOR = Color.LIGHTGRAY;
@@ -201,9 +199,8 @@ public class ExcelCellFormat {
 	private static final ExcelCellFormat DEFAULT_GROUP_LABEL_FORMAT = new ExcelCellFormat(DEFAULT_GROUP_LABEL_FONT_NAME, DEFAULT_GROUP_LABEL_FONT_SIZE, DEFAULT_GROUP_LABEL_BOLD,
 			DEFAULT_GROUP_LABEL_BG_COLOR,
 			DEFAULT_GROUP_LABEL_BORDER, DEFAULT_GROUP_LABEL_BORDER_STYLE, DEFAULT_GROUP_LABEL_ALIGNMENT, DEFAULT_GROUP_LABEL_VERTICAL_ALIGNMENT, true,
-			false, false, false);
+			false, false);
 	private static final boolean DEFAULT_TIME_USER_TIMEZONE = true;
-	private static final boolean DEFAULT_DATE_USER_TIMEZONE = true;
 	private static final boolean DEFAULT_DATE_TIME_USER_TIMEZONE = true;
 	private static final FontName DEFAULT_ROW_FONT_NAME = WritableFont.ARIAL;
 	private static final int DEFAULT_ROW_FONT_SIZE = 10;
@@ -216,7 +213,7 @@ public class ExcelCellFormat {
 	private static final ExcelCellFormat DEFAULT_ROW_FORMAT = new ExcelCellFormat(DEFAULT_ROW_FONT_NAME, DEFAULT_ROW_FONT_SIZE, DEFAULT_ROW_BOLD, DEFAULT_ROW_BG_COLOR,
 			DEFAULT_ROW_BORDER,
 			DEFAULT_ROW_BORDER_STYLE, DEFAULT_ROW_ALIGNMENT, DEFAULT_ROW_VERTICAL_ALIGNMENT, true,
-			DEFAULT_TIME_USER_TIMEZONE, DEFAULT_DATE_USER_TIMEZONE, DEFAULT_DATE_TIME_USER_TIMEZONE);
+			DEFAULT_TIME_USER_TIMEZONE, DEFAULT_DATE_TIME_USER_TIMEZONE);
 
 	public static ExcelCellFormat getDefaultHeadFormat() {
 		return new ExcelCellFormat(DEFAULT_HEAD_FORMAT);
@@ -241,14 +238,12 @@ public class ExcelCellFormat {
 		this.verticalAlignment = f.verticalAlignment;
 		this.overrideFormat = f.overrideFormat;
 		this.isTimeUserTimezone = f.isTimeUserTimezone;
-		this.isDateUserTimezone = f.isDateUserTimezone;
 		this.isDateTimeUserTimezone = f.isDateTimeUserTimezone;
 		updateFont();
 	}
 
 	public ExcelCellFormat(FontName fontName, int fontSize, boolean bold,
 			Color bgColor, Border border, BorderLineStyle borderStyle, Alignment alignment, VerticalAlignment verticalAlignment, boolean overrideFormat, boolean isTimeUserTimezone,
-			boolean isDateUserTimezone,
 			boolean isDateTimeUserTimezone) {
 		this.fontName = fontName;
 		this.fontSize = fontSize;
@@ -260,7 +255,6 @@ public class ExcelCellFormat {
 		this.verticalAlignment = verticalAlignment;
 		this.overrideFormat = overrideFormat;
 		this.isTimeUserTimezone = isTimeUserTimezone;
-		this.isDateUserTimezone = isDateUserTimezone;
 		this.isDateTimeUserTimezone = isDateTimeUserTimezone;
 		updateFont();
 	}
@@ -322,14 +316,6 @@ public class ExcelCellFormat {
 
 	public void setTimeUserTimezone(boolean isTimeUserTimezone) {
 		this.isTimeUserTimezone = isTimeUserTimezone;
-	}
-
-	public boolean isDateUserTimezone() {
-		return isDateUserTimezone;
-	}
-
-	public void setDateUserTimezone(boolean isDateUserTimezone) {
-		this.isDateUserTimezone = isDateUserTimezone;
 	}
 
 	public boolean isDateTimeUserTimezone() {

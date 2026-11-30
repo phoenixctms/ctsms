@@ -120,7 +120,7 @@ public class CVPDFBlock {
 			return L10nUtil.getCVPDFLabel(Locales.CV_PDF, CVPDFLabelCodes.SIGNATURE_ANNOTATION, PDFUtil.DEFAULT_LABEL, CommonUtil.getCvStaffName(staff), now == null ? null
 					: Settings
 							.getSimpleDateFormat(CVPDFSettingCodes.SIGNATURE_DATE_PATTERN, Bundle.CV_PDF, CVPDFDefaultSettings.SIGNATURE_DATE_PATTERN, Locales.CV_PDF,
-									Settings.getBoolean(CVPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.SETTINGS, CVPDFDefaultSettings.DATE_USER_TIME_ZONE))
+									Settings.getBoolean(CVPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.CV_PDF, CVPDFDefaultSettings.DATE_USER_TIME_ZONE))
 							.format(now));
 		}
 		return "";

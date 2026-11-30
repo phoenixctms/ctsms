@@ -103,12 +103,12 @@ public class TeamMemberPickerBean extends PickerBeanBase {
 	private void init() {
 		initPickTarget();
 		try {
-			start = DateUtil.sanitizeClientTimestamp(false, new Date(WebUtil.getLongParamValue(GetParamNames.START)));
+			start = new Date(WebUtil.getLongParamValue(GetParamNames.START));
 		} catch (Exception e) {
 			start = null;
 		}
 		try {
-			stop = DateUtil.sanitizeClientTimestamp(false, new Date(WebUtil.getLongParamValue(GetParamNames.STOP)));
+			stop = new Date(WebUtil.getLongParamValue(GetParamNames.STOP));
 		} catch (Exception e) {
 			stop = null;
 		}

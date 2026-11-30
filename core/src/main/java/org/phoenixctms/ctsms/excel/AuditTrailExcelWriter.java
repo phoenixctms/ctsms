@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map.Entry;
+import java.util.TimeZone;
 
 import org.phoenixctms.ctsms.adapt.InputFieldValueStringAdapterBase;
 import org.phoenixctms.ctsms.enumeration.Color;
@@ -43,6 +44,18 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 	protected static final String AUDIT_TRAIL_EXCEL_FILENAME_PROBAND = "proband_";
 	protected static final String AUDIT_TRAIL_EXCEL_FILENAME_ECRF = "ecrf_";
 	protected static final String AUDIT_TRAIL_EXCEL_FILENAME_VISIT = "visit_";
+
+	// values of fields with "user time zone" are shown in the time zone of the user, like in the eCRF form and the eCRF PDF
+	private static DateFormat userTimeZoneFormat(DateFormat dateFormat, boolean isUserTimeZone) {
+		if (isUserTimeZone) {
+			TimeZone timeZone = CoreUtil.getUserContext().getTimeZone();
+			if (timeZone != null) {
+				dateFormat.setTimeZone(timeZone);
+			}
+		}
+		return dateFormat;
+	}
+
 	private final static InputFieldValueStringAdapterBase INPUT_FIELD_VALUE_ADAPTER = new InputFieldValueStringAdapterBase<ECRFFieldValueOutVO>() {
 
 		@Override
@@ -58,12 +71,12 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 
 		@Override
 		protected DateFormat getDateFormat(boolean isUserTimeZone) {
-			return new SimpleDateFormat(ExcelUtil.EXCEL_DATE_PATTERN);
+			return userTimeZoneFormat(new SimpleDateFormat(ExcelUtil.EXCEL_DATE_PATTERN), isUserTimeZone);
 		}
 
 		@Override
 		protected DateFormat getDateTimeFormat(boolean isUserTimeZone) {
-			return new SimpleDateFormat(ExcelUtil.EXCEL_DATE_TIME_PATTERN);
+			return userTimeZoneFormat(new SimpleDateFormat(ExcelUtil.EXCEL_DATE_TIME_PATTERN), isUserTimeZone);
 		}
 
 		@Override
@@ -123,7 +136,7 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 
 		@Override
 		protected DateFormat getTimeFormat(boolean isUserTimeZone) {
-			return new SimpleDateFormat(ExcelUtil.EXCEL_TIME_PATTERN);
+			return userTimeZoneFormat(new SimpleDateFormat(ExcelUtil.EXCEL_TIME_PATTERN), isUserTimeZone);
 		}
 
 		@Override

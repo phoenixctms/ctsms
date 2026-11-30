@@ -1,8 +1,11 @@
 package org.phoenixctms.ctsms.web.model.proband;
 
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Iterator;
+import java.util.TimeZone;
 
 import javax.faces.application.FacesMessage;
 import javax.faces.event.ActionEvent;
@@ -97,6 +100,20 @@ public abstract class AddReimbursementBeanBase extends MoneyTransferBeanBase {
 		return ERROR_OUTCOME;
 	}
 
+	// the visit start/stop timestamps, in the time zone the user sees them in
+	private static String formatCommentDate(Date date) {
+		if (date == null) {
+			return null;
+		}
+		DateFormat dateFormat = new SimpleDateFormat(
+				Settings.getString(SettingCodes.ADD_REIMBURSEMENT_COMMENT_DATE_PATTERN, Bundle.SETTINGS, DefaultSettings.ADD_REIMBURSEMENT_COMMENT_DATE_PATTERN));
+		TimeZone timeZone = WebUtil.getTimeZone();
+		if (timeZone != null && Settings.getBoolean(SettingCodes.DATE_TIME_USER_TIME_ZONE, Bundle.SETTINGS, DefaultSettings.DATE_TIME_USER_TIME_ZONE)) {
+			dateFormat.setTimeZone(timeZone);
+		}
+		return dateFormat.format(date);
+	}
+
 	protected void appendAccommodationExpenseComment(StringBuilder comment, Date start, Date stop) {
 		if (addAccommodationExpense) {
 			if (comment.length() > 0) {
@@ -104,10 +121,8 @@ public abstract class AddReimbursementBeanBase extends MoneyTransferBeanBase {
 			}
 			comment.append(Messages.getMessage(
 					MessageCodes.ADD_ACCOMMODATION_EXPENSE_COMMENT,
-					CommonUtil.formatDate(start,
-							Settings.getString(SettingCodes.ADD_REIMBURSEMENT_COMMENT_DATE_PATTERN, Bundle.SETTINGS, DefaultSettings.ADD_REIMBURSEMENT_COMMENT_DATE_PATTERN)),
-					CommonUtil.formatDate(stop,
-							Settings.getString(SettingCodes.ADD_REIMBURSEMENT_COMMENT_DATE_PATTERN, Bundle.SETTINGS, DefaultSettings.ADD_REIMBURSEMENT_COMMENT_DATE_PATTERN)),
+					formatCommentDate(start),
+					formatCommentDate(stop),
 					accommodationExpenseAmount,
 					WebUtil.getCurrencySymbol()));
 		}
@@ -123,8 +138,7 @@ public abstract class AddReimbursementBeanBase extends MoneyTransferBeanBase {
 			}
 			comment.append(Messages.getMessage(
 					MessageCodes.ADD_REIMBURSEMENT_COMMENT,
-					CommonUtil.formatDate(start,
-							Settings.getString(SettingCodes.ADD_REIMBURSEMENT_COMMENT_DATE_PATTERN, Bundle.SETTINGS, DefaultSettings.ADD_REIMBURSEMENT_COMMENT_DATE_PATTERN)),
+					formatCommentDate(start),
 					title,
 					reimbursementAmount,
 					WebUtil.getCurrencySymbol()));
@@ -154,8 +168,7 @@ public abstract class AddReimbursementBeanBase extends MoneyTransferBeanBase {
 			}
 			comment.append(Messages.getMessage(
 					MessageCodes.ADD_TICKET_EXPENSE_COMMENT,
-					CommonUtil.formatDate(start,
-							Settings.getString(SettingCodes.ADD_REIMBURSEMENT_COMMENT_DATE_PATTERN, Bundle.SETTINGS, DefaultSettings.ADD_REIMBURSEMENT_COMMENT_DATE_PATTERN)),
+					formatCommentDate(start),
 					title,
 					CommonUtil.isEmptyString(ticketType) ? Messages.getString(MessageCodes.EMPTY_TRAVEL_TICKET_TYPE) : ticketType,
 					ticketExpenseAmount,
@@ -173,8 +186,7 @@ public abstract class AddReimbursementBeanBase extends MoneyTransferBeanBase {
 			}
 			comment.append(Messages.getMessage(
 					MessageCodes.ADD_TRAVEL_EXPENSE_COMMENT,
-					CommonUtil.formatDate(start,
-							Settings.getString(SettingCodes.ADD_REIMBURSEMENT_COMMENT_DATE_PATTERN, Bundle.SETTINGS, DefaultSettings.ADD_REIMBURSEMENT_COMMENT_DATE_PATTERN)),
+					formatCommentDate(start),
 					title,
 					travelOneWay ? "1" : "2",
 					distance,

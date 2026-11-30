@@ -101,7 +101,7 @@
 									styleClass="ctsms-calendar-date">
 									<f:converter converterId="ctsms.Date" />
 									<f:attribute name="timeZone"
-										value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+										value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 									<p:ajax event="dateSelect" process="@this"
 										listener="#{ecrfProgressOverviewBean.handleDepartmentStartStopChange}"
 										update="ecrfprogresssummary_list" />
@@ -127,7 +127,7 @@
 									styleClass="ctsms-calendar-date">
 									<f:converter converterId="ctsms.Date" />
 									<f:attribute name="timeZone"
-										value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+										value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 									<p:ajax event="dateSelect" process="@this"
 										listener="#{ecrfProgressOverviewBean.handleDepartmentStartStopChange}"
 										update="ecrfprogresssummary_list" />

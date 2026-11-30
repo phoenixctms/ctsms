@@ -116,7 +116,7 @@
 						<h:outputText value="#{medication.vo.start}">
 							<f:converter converterId="ctsms.Date" />
 							<f:attribute name="timeZone"
-								value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+								value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 						</h:outputText>
 					</p:column>
 					<p:column sortBy="#{medication.vo.stop}">
@@ -127,7 +127,7 @@
 						<h:outputText value="#{medication.vo.stop}">
 							<f:converter converterId="ctsms.Date" />
 							<f:attribute name="timeZone"
-								value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+								value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 						</h:outputText>
 					</p:column>
 				</p:dataTable>
@@ -190,7 +190,7 @@
 															value="#{asp.vo.registrationDate}">
 															<f:converter converterId="ctsms.Date" />
 															<f:attribute name="timeZone"
-																value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+																value="#{applicationScopeBean.defaultTimeZone}" />
 														</h:outputText></li>
 													<li><h:outputText
 															value="#{probandlabels.medication_asp_proprietor_label}" /><br />
@@ -371,7 +371,7 @@
 									styleClass="ctsms-calendar-date">
 									<f:converter converterId="ctsms.Date" />
 									<f:attribute name="timeZone"
-										value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+										value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 								</p:calendar>
 								<p:tooltip rendered="#{enableTooltips}" for="start">
 									<h:outputText value="#{probandlabels.medication_start_tooltip}"
@@ -391,7 +391,7 @@
 									styleClass="ctsms-calendar-date">
 									<f:converter converterId="ctsms.Date" />
 									<f:attribute name="timeZone"
-										value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+										value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 								</p:calendar>
 								<p:tooltip rendered="#{enableTooltips}" for="stop">
 									<h:outputText value="#{probandlabels.medication_stop_tooltip}"

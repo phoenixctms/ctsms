@@ -44,8 +44,8 @@ public class TimelineTrialTimelineEventBean extends TimelineEventBeanBase {
 	private static org.primefaces.extensions.model.timeline.TimelineEvent createTimelineEventFromOut(TimelineEventOutVO timelineEvent, boolean group) {
 		org.primefaces.extensions.model.timeline.TimelineEvent event = new org.primefaces.extensions.model.timeline.TimelineEvent();
 		event.setData(new IDVO(timelineEvent));
-		event.setStartDate(DateUtil.sanitizeTimelineTimestamp(true, timelineEvent.getStart()));
-		event.setEndDate(DateUtil.sanitizeTimelineTimestamp(true, timelineEvent.getStop()));
+		event.setStartDate(DateUtil.systemDayToClient(timelineEvent.getStart()));
+		event.setEndDate(DateUtil.systemDayToClient(timelineEvent.getStop()));
 		if (group) {
 			setGroup(event, timelineEvent.getTrial());
 		}
@@ -56,8 +56,8 @@ public class TimelineTrialTimelineEventBean extends TimelineEventBeanBase {
 	private static org.primefaces.extensions.model.timeline.TimelineEvent createTimelineEventFromOut(VisitScheduleItemOutVO visitScheduleItem, boolean group) {
 		org.primefaces.extensions.model.timeline.TimelineEvent event = new org.primefaces.extensions.model.timeline.TimelineEvent();
 		event.setData(new IDVO(visitScheduleItem));
-		event.setStartDate(DateUtil.sanitizeTimelineTimestamp(true, visitScheduleItem.getStart()));
-		event.setEndDate(DateUtil.sanitizeTimelineTimestamp(true, visitScheduleItem.getStop()));
+		event.setStartDate(visitScheduleItem.getStart());
+		event.setEndDate(visitScheduleItem.getStop());
 		if (group) {
 			setGroup(event, visitScheduleItem.getTrial());
 		}
@@ -68,8 +68,8 @@ public class TimelineTrialTimelineEventBean extends TimelineEventBeanBase {
 	private static org.primefaces.extensions.model.timeline.TimelineEvent createTimelineEventFromOut(VisitScheduleAppointmentVO visitScheduleAppointment, boolean group) {
 		org.primefaces.extensions.model.timeline.TimelineEvent event = new org.primefaces.extensions.model.timeline.TimelineEvent();
 		event.setData(new IDVO(visitScheduleAppointment));
-		event.setStartDate(DateUtil.sanitizeTimelineTimestamp(true, visitScheduleAppointment.getStart()));
-		event.setEndDate(DateUtil.sanitizeTimelineTimestamp(true, visitScheduleAppointment.getStop()));
+		event.setStartDate(visitScheduleAppointment.getStart());
+		event.setEndDate(visitScheduleAppointment.getStop());
 		if (group) {
 			setGroup(event, visitScheduleAppointment.getTrial());
 		}
@@ -202,12 +202,12 @@ public class TimelineTrialTimelineEventBean extends TimelineEventBeanBase {
 			this.trialId = filterTrialId;
 			initIn();
 			try {
-				this.in.setStart(DateUtil.sanitizeTimelineTimestamp(false, DateUtil.parseJsUTCDate(ajaxTimelineEventStart)));
+				this.in.setStart(DateUtil.clientDayToSystem(DateUtil.parseJsUTCDate(ajaxTimelineEventStart)));
 			} catch (ParseException e) {
 				this.in.setStart(null);
 			}
 			try {
-				this.in.setStop(DateUtil.sanitizeTimelineTimestamp(false, DateUtil.parseJsUTCDate(ajaxTimelineEventEnd)));
+				this.in.setStop(DateUtil.clientDayToSystem(DateUtil.parseJsUTCDate(ajaxTimelineEventEnd)));
 			} catch (ParseException e) {
 				this.in.setStop(null);
 			}
@@ -241,12 +241,12 @@ public class TimelineTrialTimelineEventBean extends TimelineEventBeanBase {
 		String ajaxTimelineRangeStart = (String) map.get(JSValues.AJAX_TIMELINE_RANGE_START.toString());
 		String ajaxTimelineRangeEnd = (String) map.get(JSValues.AJAX_TIMELINE_RANGE_END.toString());
 		try {
-			rangeStart = DateUtil.sanitizeTimelineTimestamp(false, DateUtil.parseJsUTCDate(ajaxTimelineRangeStart));
+			rangeStart = DateUtil.parseJsUTCDate(ajaxTimelineRangeStart);
 		} catch (ParseException e) {
 			rangeStart = null;
 		}
 		try {
-			rangeEnd = DateUtil.sanitizeTimelineTimestamp(false, DateUtil.parseJsUTCDate(ajaxTimelineRangeEnd));
+			rangeEnd = DateUtil.parseJsUTCDate(ajaxTimelineRangeEnd);
 		} catch (ParseException e) {
 			rangeEnd = null;
 		}
@@ -292,8 +292,8 @@ public class TimelineTrialTimelineEventBean extends TimelineEventBeanBase {
 		org.primefaces.extensions.model.timeline.TimelineEvent trialTimelineEvent = e.getTimelineEvent();
 		// update booking in DB..
 		setSelectedTimelineEvent((IDVO) trialTimelineEvent.getData());
-		this.in.setStart(DateUtil.sanitizeTimelineTimestamp(false, trialTimelineEvent.getStartDate()));
-		this.in.setStop(DateUtil.sanitizeTimelineTimestamp(false, trialTimelineEvent.getEndDate()));
+		this.in.setStart(DateUtil.clientDayToSystem(trialTimelineEvent.getStartDate()));
+		this.in.setStop(DateUtil.clientDayToSystem(trialTimelineEvent.getEndDate()));
 		this.update();
 	}
 

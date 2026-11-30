@@ -79,7 +79,7 @@
 						<h:outputText value="#{procedure.vo.start}">
 							<f:converter converterId="ctsms.Date" />
 							<f:attribute name="timeZone"
-								value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+								value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 						</h:outputText>
 					</p:column>
 					<p:column sortBy="#{procedure.vo.stop}">
@@ -89,7 +89,7 @@
 						<h:outputText value="#{procedure.vo.stop}">
 							<f:converter converterId="ctsms.Date" />
 							<f:attribute name="timeZone"
-								value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+								value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 						</h:outputText>
 					</p:column>
 					<p:column>
@@ -197,7 +197,7 @@
 									styleClass="ctsms-calendar-date">
 									<f:converter converterId="ctsms.Date" />
 									<f:attribute name="timeZone"
-										value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+										value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 								</p:calendar>
 								<p:tooltip rendered="#{enableTooltips}" for="start">
 									<h:outputText value="#{probandlabels.procedure_start_tooltip}"
@@ -217,7 +217,7 @@
 									styleClass="ctsms-calendar-date">
 									<f:converter converterId="ctsms.Date" />
 									<f:attribute name="timeZone"
-										value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+										value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 								</p:calendar>
 								<p:tooltip rendered="#{enableTooltips}" for="stop">
 									<h:outputText value="#{probandlabels.procedure_stop_tooltip}"

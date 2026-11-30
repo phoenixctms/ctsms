@@ -87,7 +87,7 @@
 			</f:facet>
 			<h:outputText value="#{course.vo.start}">
 				<f:converter converterId="ctsms.Date" />
-				<f:attribute name="timeZone" value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+				<f:attribute name="timeZone" value="#{applicationScopeBean.defaultTimeZone}" />
 			</h:outputText>
 		</p:column>
 		<p:column
@@ -98,7 +98,7 @@
 			</f:facet>
 			<h:outputText value="#{course.vo.stop}">
 				<f:converter converterId="ctsms.Date" />
-				<f:attribute name="timeZone" value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+				<f:attribute name="timeZone" value="#{applicationScopeBean.defaultTimeZone}" />
 			</h:outputText>
 		</p:column>
 		<p:column
