@@ -10,8 +10,7 @@
 </h:head>
 <h:body>
 	<ui:composition>
-		<h:form id="massmailmain_form"
-			onkeypress="#{autoCompleteForceSelectionPreventFormSubmission}">
+		<h:form id="massmailmain_form">
 			<p:remoteCommand process="@this"
 				name="changeMassMailByMassMailRecipient"
 				actionListener="#{massMailBean.change(massMailRecipientBean.in.massMailId)}"

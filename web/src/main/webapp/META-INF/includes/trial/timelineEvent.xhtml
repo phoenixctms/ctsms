@@ -9,7 +9,7 @@
 </h:head>
 <h:body>
 	<ui:composition>
-		<h:form id="timelineevent_form" onkeypress="#{autoCompleteForceSelectionPreventFormSubmission}">
+		<h:form id="timelineevent_form">
 			<p:remoteCommand process="@this" name="changeTimelineEvent"
 				actionListener="#{timelineEventBean.change(trialBean.in.id)}"
 				oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"

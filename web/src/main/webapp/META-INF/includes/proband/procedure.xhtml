@@ -9,8 +9,7 @@
 </h:head>
 <h:body>
 	<ui:composition>
-		<h:form id="procedure_form"
-			onkeypress="#{autoCompleteForceSelectionPreventFormSubmission}">
+		<h:form id="procedure_form">
 			<p:remoteCommand process="@this" name="changeProcedure"
 				actionListener="#{procedureBean.change(probandBean.in.id)}"
 				oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"

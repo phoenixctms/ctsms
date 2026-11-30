@@ -2154,14 +2154,6 @@ jQuery(document).on("click", "td.ctsms-sidepanel-column .ctsms-sidepanel > .ui-p
 		return false;
 	}
 });
-// Enter and space on the focused toggler: handled on keydown, because forms with
-// autoCompleteForceSelectionPreventFormSubmission cancel the Enter keypress, which activates links in some browsers
-jQuery(document).on("keydown", "td.ctsms-sidepanel-column .ctsms-sidepanel-toggler", function(e) {
-	if (e.which === 13 || e.which === 32) {
-		jQuery(this).closest("td.ctsms-sidepanel-column").toggleClass("ctsms-sidepanel-collapsed");
-		return false;
-	}
-});
 // like the PrimeFaces panel title bar icons:
 jQuery(document).on("mouseenter mouseleave", ".ctsms-sidepanel-toggler", function(e) {
 	jQuery(this).toggleClass("ui-state-hover", e.type === "mouseenter");
