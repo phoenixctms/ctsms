@@ -15,6 +15,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 
 import javax.crypto.SecretKey;
 
@@ -28,6 +29,7 @@ import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.hibernate.criterion.Subqueries;
+import org.phoenixctms.ctsms.adapt.ProbandAutoDeleteDeadlineExpirationAdapter;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.PaymentMethod;
@@ -723,21 +725,42 @@ public class ProbandDaoImpl
 		if (categoryId != null) {
 			categoryCriteria.add(Restrictions.eq("id", categoryId.longValue()));
 		}
-		categoryCriteria.add(Restrictions.eq("privacyConsentControl", true)); // performance only...
+		// the "active" check of the auto-delete expiration (ProbandAutoDeleteDeadlineExpirationAdapter relies on it):
+		categoryCriteria.add(Restrictions.eq("privacyConsentControl", true));
 		if (delete != null) {
 			categoryCriteria.add(Restrictions.eq("delete", delete.booleanValue()));
 		}
-		criteriaMap.createCriteria("privacyConsentStatus").add(Restrictions.eq("autoDelete", true)); // performance only...
+		criteriaMap.createCriteria("privacyConsentStatus").add(Restrictions.eq("autoDelete", true));
+		probandCriteria.add(Restrictions.isNotNull("autoDeleteDeadline"));
 		if (psf != null) {
 			PSFVO sorterFilter = new PSFVO();
 			sorterFilter.setFilters(psf.getFilters());
 			sorterFilter.setFilterTimeZone(psf.getFilterTimeZone());
 			sorterFilter.setSortField(psf.getSortField());
 			sorterFilter.setSortOrder(psf.getSortOrder());
+			sorterFilter.setUpdateRowCount(false); // applyPVO below counts the due probands
 			CriteriaUtil.applyPSFVO(criteriaMap, sorterFilter);
 		}
-		ArrayList<Proband> resultSet = CriteriaUtil.listExpirations(probandCriteria, today, null, includeAlreadyPassed, null, null, reminderPeriod, reminderPeriodDays);
-		return CriteriaUtil.applyPVO(resultSet, psf, false); // no dupes by default
+		// read only ids and deadlines: loading all candidates (with their particulars) put thousands of entities into the session,
+		// which every later query of the request then auto-flushed
+		probandCriteria.setProjection(Projections.projectionList().add(Projections.id()).add(Projections.property("autoDeleteDeadline")));
+		Date now = (today != null ? today : new Date());
+		ArrayList<Long> dueIds = new ArrayList<Long>();
+		Iterator it = probandCriteria.list().iterator();
+		while (it.hasNext()) {
+			Object[] row = (Object[]) it.next();
+			if (new ProbandAutoDeleteDeadlineExpirationAdapter((Long) row[0], (Date) row[1], now).isReminderDue(includeAlreadyPassed, null, null, reminderPeriod,
+					reminderPeriodDays)) {
+				dueIds.add((Long) row[0]);
+			}
+		}
+		List<Long> pageIds = CriteriaUtil.applyPVO(dueIds, psf, false); // no dupes by default
+		ArrayList<Proband> result = new ArrayList<Proband>(pageIds.size());
+		Iterator<Long> pageIdsIt = pageIds.iterator();
+		while (pageIdsIt.hasNext()) {
+			result.add(this.load(pageIdsIt.next()));
+		}
+		return result;
 	}
 
 	@Override
