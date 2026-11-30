@@ -786,7 +786,7 @@ public class ProbandBean extends ManagedBeanBase implements SexSelectorListener 
 		//		}
 		deferredDeleteReason = (out == null ? null : out.getDeferredDeleteReason());
 		if (out != null && out.isDeferredDelete()) {
-			Messages.addLocalizedMessage(FacesMessage.SEVERITY_WARN, MessageCodes.MARKED_FOR_DELETION, deferredDeleteReason);
+			Messages.addLocalizedMessageClientId("inputMessages", FacesMessage.SEVERITY_WARN, MessageCodes.MARKED_FOR_DELETION, deferredDeleteReason);
 		}
 	}
 
@@ -846,7 +846,7 @@ public class ProbandBean extends ManagedBeanBase implements SexSelectorListener 
 					Settings.getIntNullable(SettingCodes.GRAPH_MAX_PROBAND_PARENTS_DEPTH, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_PROBAND_PARENTS_DEPTH),
 					Settings.getIntNullable(SettingCodes.GRAPH_MAX_PROBAND_CHILDREN_DEPTH, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_PROBAND_CHILDREN_DEPTH));
 			if (!out.isBlinded() && !out.isDecrypted()) {
-				Messages.addLocalizedMessage(FacesMessage.SEVERITY_ERROR, MessageCodes.ENCRYPTED_PROBAND, Long.toString(out.getId()));
+				Messages.addLocalizedMessageClientId("inputMessages", FacesMessage.SEVERITY_ERROR, MessageCodes.ENCRYPTED_PROBAND, Long.toString(out.getId()));
 				out = null;
 				return ERROR_OUTCOME;
 			}
