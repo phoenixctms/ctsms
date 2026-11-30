@@ -1738,7 +1738,7 @@ public class SearchServiceImpl
 								case TIMESTAMP:
 									fieldValue = inquiryValueVO.getTimestampValue();
 									if (inquiryVO.getField().isUserTimeZone()) {
-										fieldValue = DateCalc.convertTimezone((Date) fieldValue, TimeZone.getDefault(), CoreUtil.getUserContext().getTimeZone());
+										fieldValue = ExcelUtil.toUserWallClock((Date) fieldValue); // written as a wall clock time
 									}
 									break;
 								case SKETCH:
