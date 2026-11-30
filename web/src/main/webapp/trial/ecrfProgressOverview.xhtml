@@ -246,25 +246,30 @@
 									<h:outputText
 										value="#{triallabels.ecrf_progress_overview_ecrf_progress_summary_list_status_counts_column}" />
 								</f:facet>
-								<ui:repeat value="#{ecrfProgressOverviewBean.allStatusTypes}" var="statusType">
-									<h:panelGroup rendered="#{ecrfProgressOverviewBean.getSummaryStatusCount(trial.vo, statusType.id) > 0}">
-										<h:outputLink
-											id="statusTypeIcon"
-											styleClass="outputLinkAsText"
-											value="#">
-											<h:outputText
-												styleClass="ctsms-list-ui-icon ui-icon #{statusType.nodeStyleClass}"
-												value="(#{ecrfProgressOverviewBean.getSummaryStatusCount(trial.vo, statusType.id)})" />
-										</h:outputLink>
-										<p:tooltip rendered="#{enableTooltips}" for="statusTypeIcon">
-											<h:outputFormat value="#{labels.ecrf_status_type_icon_tooltip}" escape="false">
-												<f:param value="#{statusType.name}" />
-												<f:param value="#{ecrfProgressOverviewBean.getSummaryStatusCount(trial.vo, statusType.id)}" />
-											</h:outputFormat>
-										</p:tooltip>
-										<h:outputText value=" " />
-									</h:panelGroup>
-								</ui:repeat>
+								<table style="width:0%;" cellpadding="0" cellspacing="0">
+									<tr>
+										<ui:repeat value="#{ecrfProgressOverviewBean.allStatusTypes}" var="statusType">
+											<ui:fragment rendered="#{ecrfProgressOverviewBean.getSummaryStatusCount(trial.vo, statusType.id) > 0}">
+												<td class="ctsms-list-cell-noborder-ui">
+													<h:outputLink
+														id="statusTypeIcon"
+														styleClass="outputLinkAsText"
+														value="#">
+														<h:outputText
+															styleClass="ctsms-list-ui-icon ui-icon #{statusType.nodeStyleClass}"
+															value="(#{ecrfProgressOverviewBean.getSummaryStatusCount(trial.vo, statusType.id)})" />
+													</h:outputLink>
+													<p:tooltip rendered="#{enableTooltips}" for="statusTypeIcon">
+														<h:outputFormat value="#{labels.ecrf_status_type_icon_tooltip}" escape="false">
+															<f:param value="#{statusType.name}" />
+															<f:param value="#{ecrfProgressOverviewBean.getSummaryStatusCount(trial.vo, statusType.id)}" />
+														</h:outputFormat>
+													</p:tooltip>
+												</td>
+											</ui:fragment>
+										</ui:repeat>
+									</tr>
+								</table>
 							</p:column>
 							<p:column>
 							    
