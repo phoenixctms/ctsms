@@ -75,13 +75,19 @@
 				</p:dataTable>
 				<h:panelGrid columns="2" cellpadding="0"
 					styleClass="ctsms-ecrf-content-panelgrid ctsms-content-panelgrid-maxheight"
-					columnClasses="ctsms-ecrf-matrix-column,ctsms-ecrf-input-column">
+					columnClasses="ctsms-ecrf-matrix-column ctsms-sidepanel-column ctsms-sidepanel-collapsed,ctsms-ecrf-input-column">
 					<h:panelGrid columns="1" cellpadding="0"
 						styleClass="ctsms-ecrf-matrixcolumn-panelgrid"
 						rowClasses="ctsms-ecrf-matrixcolumn-matrix-row,ctsms-ecrf-matrixcolumn-clone-row">
-						<p:panel id="ecrf_matrix">
+						<p:panel id="ecrf_matrix" styleClass="ctsms-sidepanel">
 							<f:facet name="header">
-								<h:outputText value="#{triallabels.select_group_visit_label}" />
+								<h:panelGroup>
+									<a href="#" class="ui-panel-titlebar-icon ui-corner-all ui-state-default ctsms-sidepanel-toggler"
+										title="#{triallabels.select_group_visit_label}"><span
+										class="ui-icon ui-icon-triangle-1-w ctsms-sidepanel-collapse-icon">&#160;</span><span
+										class="ui-icon ui-icon-triangle-1-e ctsms-sidepanel-expand-icon">&#160;</span></a>
+									<h:outputText value="#{triallabels.select_group_visit_label}" />
+								</h:panelGroup>
 							</f:facet>
 							<ui:include src="../shared/groupVisitMatrix.xhtml">
 								<ui:param name="matrixBean" value="#{ecrfBean}" />
@@ -90,9 +96,15 @@
 								<ui:param name="update" value=":tabView:ecrf_form:ecrf_matrix" />
 							</ui:include>
 						</p:panel>
-						<p:panel id="ecrf_clone" styleClass="ctsms-panel-maxheight">
+						<p:panel id="ecrf_clone" styleClass="ctsms-sidepanel ctsms-panel-maxheight">
 							<f:facet name="header">
-								<h:outputText value="#{triallabels.clone_ecrf_label}" />
+								<h:panelGroup>
+									<a href="#" class="ui-panel-titlebar-icon ui-corner-all ui-state-default ctsms-sidepanel-toggler"
+										title="#{triallabels.clone_ecrf_label}"><span
+										class="ui-icon ui-icon-triangle-1-w ctsms-sidepanel-collapse-icon">&#160;</span><span
+										class="ui-icon ui-icon-triangle-1-e ctsms-sidepanel-expand-icon">&#160;</span></a>
+									<h:outputText value="#{triallabels.clone_ecrf_label}" />
+								</h:panelGroup>
 							</f:facet>
 							<h:panelGrid rendered="#{ecrfBean.cloneable}" columns="1"
 								cellpadding="0" styleClass="ctsms-input-panelgrid"

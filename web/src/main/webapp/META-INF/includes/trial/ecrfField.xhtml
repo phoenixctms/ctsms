@@ -337,13 +337,19 @@
 				</h:panelGroup>
 				<h:panelGrid columns="2" cellpadding="0"
 					styleClass="ctsms-ecrffield-content-panelgrid ctsms-content-panelgrid-maxheight"
-					columnClasses="ctsms-ecrffield-inputfieldpicker-column,ctsms-ecrffield-input-column">
+					columnClasses="ctsms-ecrffield-inputfieldpicker-column ctsms-sidepanel-column ctsms-sidepanel-collapsed,ctsms-ecrffield-input-column">
 					<h:panelGrid columns="1" cellpadding="0"
 						styleClass="ctsms-ecrffield-inputfieldpickercolumn-panelgrid"
 						rowClasses="ctsms-ecrffield-inputfieldpickercolumn-picker-row,ctsms-ecrffield-inputfieldpickercolumn-rename-row">
-						<p:panel id="ecrffield_bulkadd">
+						<p:panel id="ecrffield_bulkadd" styleClass="ctsms-sidepanel">
 							<f:facet name="header">
-								<h:outputText value="#{labels.bulk_creation_label}" />
+								<h:panelGroup>
+									<a href="#" class="ui-panel-titlebar-icon ui-corner-all ui-state-default ctsms-sidepanel-toggler"
+										title="#{labels.bulk_creation_label}"><span
+										class="ui-icon ui-icon-triangle-1-w ctsms-sidepanel-collapse-icon">&#160;</span><span
+										class="ui-icon ui-icon-triangle-1-e ctsms-sidepanel-expand-icon">&#160;</span></a>
+									<h:outputText value="#{labels.bulk_creation_label}" />
+								</h:panelGroup>
 							</f:facet>
 							<h:panelGrid rendered="#{ecrfFieldBean.inputVisible}" columns="1"
 								cellpadding="0" styleClass="ctsms-input-panelgrid"
@@ -519,10 +525,16 @@
 								</p:toolbar>
 							</h:panelGrid>
 						</p:panel>
-						<p:panel styleClass="ctsms-panel-maxheight"
+						<p:panel styleClass="ctsms-sidepanel ctsms-panel-maxheight"
 							id="ecrffield_updatesections">
 							<f:facet name="header">
-								<h:outputText value="#{triallabels.update_ecrf_sections_label}" />
+								<h:panelGroup>
+									<a href="#" class="ui-panel-titlebar-icon ui-corner-all ui-state-default ctsms-sidepanel-toggler"
+										title="#{triallabels.update_ecrf_sections_label}"><span
+										class="ui-icon ui-icon-triangle-1-w ctsms-sidepanel-collapse-icon">&#160;</span><span
+										class="ui-icon ui-icon-triangle-1-e ctsms-sidepanel-expand-icon">&#160;</span></a>
+									<h:outputText value="#{triallabels.update_ecrf_sections_label}" />
+								</h:panelGroup>
 							</f:facet>
 							<h:panelGrid rendered="#{ecrfFieldBean.inputVisible}" columns="1"
 								cellpadding="0" styleClass="ctsms-input-panelgrid"

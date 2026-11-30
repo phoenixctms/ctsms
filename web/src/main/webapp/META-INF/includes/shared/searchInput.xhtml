@@ -73,10 +73,16 @@
 		</script>
 		<h:panelGrid columns="2" cellpadding="0"
 			styleClass="ctsms-search-content-panelgrid ctsms-content-panelgrid-maxheight"
-			columnClasses="ctsms-criteria-list-column,ctsms-criteria-input-column">
-			<p:panel styleClass="ctsms-panel-maxheight">
+			columnClasses="ctsms-criteria-list-column ctsms-sidepanel-column,ctsms-criteria-input-column">
+			<p:panel styleClass="ctsms-sidepanel ctsms-panel-maxheight">
 				<f:facet name="header">
-					<h:outputText value="#{labels.search_saved_queries_label}" />
+					<h:panelGroup>
+						<a href="#" class="ui-panel-titlebar-icon ui-corner-all ui-state-default ctsms-sidepanel-toggler"
+							title="#{labels.search_saved_queries_label}"><span
+							class="ui-icon ui-icon-triangle-1-w ctsms-sidepanel-collapse-icon">&#160;</span><span
+							class="ui-icon ui-icon-triangle-1-e ctsms-sidepanel-expand-icon">&#160;</span></a>
+						<h:outputText value="#{labels.search_saved_queries_label}" />
+					</h:panelGroup>
 				</f:facet>
 				<h:panelGrid columns="1" cellpadding="0"
 					styleClass="ctsms-criteria-list-panelgrid"

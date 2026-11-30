@@ -269,10 +269,16 @@
 				</h:panelGroup>
 				<h:panelGrid columns="2" cellpadding="0"
 					styleClass="ctsms-inquiry-content-panelgrid ctsms-content-panelgrid-maxheight"
-					columnClasses="ctsms-inquiry-inputfieldpicker-column,ctsms-inquiry-input-column">
-					<p:panel id="inquiry_bulkadd" styleClass="ctsms-panel-maxheight">
+					columnClasses="ctsms-inquiry-inputfieldpicker-column ctsms-sidepanel-column ctsms-sidepanel-collapsed,ctsms-inquiry-input-column">
+					<p:panel id="inquiry_bulkadd" styleClass="ctsms-sidepanel ctsms-panel-maxheight">
 						<f:facet name="header">
-							<h:outputText value="#{labels.bulk_creation_label}" />
+							<h:panelGroup>
+								<a href="#" class="ui-panel-titlebar-icon ui-corner-all ui-state-default ctsms-sidepanel-toggler"
+									title="#{labels.bulk_creation_label}"><span
+									class="ui-icon ui-icon-triangle-1-w ctsms-sidepanel-collapse-icon">&#160;</span><span
+									class="ui-icon ui-icon-triangle-1-e ctsms-sidepanel-expand-icon">&#160;</span></a>
+								<h:outputText value="#{labels.bulk_creation_label}" />
+							</h:panelGroup>
 						</f:facet>
 						<h:panelGrid rendered="#{inquiryBean.inputVisible}" columns="1"
 							cellpadding="0" styleClass="ctsms-input-panelgrid"

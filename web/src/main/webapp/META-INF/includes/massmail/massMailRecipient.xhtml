@@ -140,11 +140,17 @@
 				</p:dataTable>
 				<h:panelGrid columns="2" cellpadding="0"
 					styleClass="ctsms-massmailrecipient-content-panelgrid ctsms-content-panelgrid-maxheight"
-					columnClasses="ctsms-massmailrecipient-probandpicker-column,ctsms-massmailrecipient-input-column">
+					columnClasses="ctsms-massmailrecipient-probandpicker-column ctsms-sidepanel-column ctsms-sidepanel-collapsed,ctsms-massmailrecipient-input-column">
 					<p:panel id="mass_mail_recipient_bulkadd"
-						styleClass="ctsms-panel-maxheight">
+						styleClass="ctsms-sidepanel ctsms-panel-maxheight">
 						<f:facet name="header">
-							<h:outputText value="#{labels.bulk_creation_label}" />
+							<h:panelGroup>
+								<a href="#" class="ui-panel-titlebar-icon ui-corner-all ui-state-default ctsms-sidepanel-toggler"
+									title="#{labels.bulk_creation_label}"><span
+									class="ui-icon ui-icon-triangle-1-w ctsms-sidepanel-collapse-icon">&#160;</span><span
+									class="ui-icon ui-icon-triangle-1-e ctsms-sidepanel-expand-icon">&#160;</span></a>
+								<h:outputText value="#{labels.bulk_creation_label}" />
+							</h:panelGroup>
 						</f:facet>
 						<h:panelGrid rendered="#{massMailRecipientBean.inputVisible}"
 							columns="1" cellpadding="0" styleClass="ctsms-input-panelgrid"
