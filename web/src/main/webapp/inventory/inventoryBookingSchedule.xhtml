@@ -23,7 +23,7 @@
 				target="head" />
 		</ui:define>
 		<ui:define name="content">
-			<h:form id="inventorybookingschedule_form" onkeypress="#{autoCompleteForceSelectionPreventFormSubmission}">
+			<h:form id="inventorybookingschedule_form">
 				<p:remoteCommand process="inventory_filter" name="changeInventory"
 					rendered="#{scheduleInventoryBookingBean.enableInventoryFilter}"
 					actionListener="#{scheduleInventoryBookingBean.handleDepartmentCategoryChange}"

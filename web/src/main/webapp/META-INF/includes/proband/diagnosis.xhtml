@@ -9,8 +9,7 @@
 </h:head>
 <h:body>
 	<ui:composition>
-		<h:form id="diagnosis_form"
-			onkeypress="#{autoCompleteForceSelectionPreventFormSubmission}">
+		<h:form id="diagnosis_form">
 			<p:remoteCommand process="@this" name="changeDiagnosis"
 				actionListener="#{diagnosisBean.change(probandBean.in.id)}"
 				oncomplete="handleUpdateProbandTabTitles(xhr, status, args)"

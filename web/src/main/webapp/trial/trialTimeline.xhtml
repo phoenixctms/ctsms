@@ -12,8 +12,7 @@
 	<ui:composition template="/META-INF/templates/trialHomeTemplate.xhtml">
 		<ui:param name="title" value="#{triallabels.trial_timeline_title}" />
 		<ui:define name="content">
-			<h:form id="trialtimeline_form"
-				onkeypress="#{autoCompleteForceSelectionPreventFormSubmission}">
+			<h:form id="trialtimeline_form">
 				<p:remoteCommand process="@this,trial_filter" name="changeTrial"
 					actionListener="#{timelineTrialTimelineEventBean.handleDepartmentTypeStatusTrialChange}"
 					update="trialtimeline" />

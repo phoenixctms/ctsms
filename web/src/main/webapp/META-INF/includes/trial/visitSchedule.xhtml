@@ -10,8 +10,7 @@
 </h:head>
 <h:body>
 	<ui:composition>
-		<h:form id="visitschedule_form"
-			onkeypress="#{autoCompleteForceSelectionPreventFormSubmission}">
+		<h:form id="visitschedule_form">
 			<p:remoteCommand process="@this" name="changeVisitSchedule"
 				actionListener="#{visitScheduleBean.change(trialBean.in.id)}"
 				oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
