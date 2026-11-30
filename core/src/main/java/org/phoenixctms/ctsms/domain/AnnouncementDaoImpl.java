@@ -43,7 +43,7 @@ public class AnnouncementDaoImpl
 	@Override
 	protected Announcement handleGetAnnouncement() {
 		org.hibernate.Criteria announcementCriteria = this.getSession().createCriteria(Announcement.class);
-		announcementCriteria.setCacheable(true);
+		// not cacheable: announcements are created/hidden by dbtool (another JVM), which cannot invalidate the query cache
 		announcementCriteria.add(Restrictions.eq("visible", true));
 		announcementCriteria.addOrder(Order.desc("timestamp"));
 		announcementCriteria.addOrder(Order.desc("id"));
