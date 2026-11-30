@@ -2318,6 +2318,7 @@ public class StaffServiceImpl
 								inactiveStaff = dateMap.get(date);
 								if (inactiveStaff != null) {
 									addStaffInactiveVisitScheduleItemNotification(visitScheduleItem, statusEntry, now, date, inactiveStaff);
+									break; // one notification per item, for the first short day (like below)
 								}
 							} else {
 								inactiveStaff = staffDao.findByDepartmentStatusInterval(allStaff ? null : statusEntry.getStaff().getDepartment().getId(),
