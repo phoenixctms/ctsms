@@ -978,7 +978,9 @@ public class NotificationDaoImpl
 		Notification notification = Notification.Factory.newInstance();
 		Trial trial = visitScheduleItem.getTrial();
 		Department department = null;
-		HashSet<Staff> trialMembers = addTrialTeamMemberRecipients(notification, trial, proband.getDepartment(), true, false, false, false, false, false, false);
+		// a fixed-date (STATIC) visit schedule item has no proband:
+		HashSet<Staff> trialMembers = addTrialTeamMemberRecipients(notification, trial, proband != null ? proband.getDepartment() : null, true, false, false, false, false, false,
+				false);
 		if (trialMembers.size() == 0) {
 			department = trial.getDepartment();
 			notification.setDepartment(department);
@@ -1003,15 +1005,8 @@ public class NotificationDaoImpl
 	}
 
 	private Collection<Notification> getNotifications(VisitScheduleItem visitScheduleItem) {
-		Collection<Notification> notifications;
-		try {
-			notifications = visitScheduleItem.getNotifications();
-			notifications.iterator().next();
-		} catch (org.hibernate.LazyInitializationException e) {
-			visitScheduleItem = this.getVisitScheduleItemDao().load(visitScheduleItem.getId());
-			notifications = visitScheduleItem.getNotifications();
-		}
-		return notifications;
+		// always fetch it, like addNotifications (probing the passed item with iterator().next() failed for an item without notifications):
+		return this.getVisitScheduleItemDao().load(visitScheduleItem.getId()).getNotifications();
 	}
 
 	private void addNotifications(VisitScheduleItem visitScheduleItem, Notification notification) {

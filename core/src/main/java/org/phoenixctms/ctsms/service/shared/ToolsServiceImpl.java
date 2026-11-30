@@ -1309,8 +1309,9 @@ public class ToolsServiceImpl
 						&& !listEntry.getLastStatus().getStatus().isInitial())
 						|| ServiceUtil.VISIT_SCHEDULE_DATE_MODES_DYNAMIC.contains(visitScheduleItem.getMode())) {
 					//&& listEntry.getLastStatus().getStatus().getTransitions().size() > 0)) {
-					if (!ServiceUtil.testNotificationExists(visitScheduleItem.getNotifications(), org.phoenixctms.ctsms.enumeration.NotificationType.VISIT_SCHEDULE_ITEM_REMINDER,
-							false)) {
+					// only the reminders of this proband (or the fixed-date reminder without proband), not those of the other probands of the item:
+					if (!ServiceUtil.testNotificationExists(notificationDao.getNotifications(visitScheduleItem, proband),
+							org.phoenixctms.ctsms.enumeration.NotificationType.VISIT_SCHEDULE_ITEM_REMINDER, false)) {
 						if (notificationDao.addNotification(visitScheduleItem, proband, today, null) != null) {
 							count++;
 						}
