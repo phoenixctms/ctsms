@@ -2,6 +2,9 @@ package org.phoenixctms.ctsms.excel;
 
 import java.sql.Time;
 import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
@@ -309,6 +312,7 @@ public final class ExcelUtil {
 					|| returnType.equals(Timestamp.class) // should not be used by any out vo
 					|| returnType.equals(Time.class)) { // should not be used by any out vo
 				Date date = (Date) value;
+				LocalDateTime wallClock = null;
 				WritableCellFormat cellFormat = null;
 				if (!Boolean.TRUE.equals(dateOnly) && value != null && DateCalc.isTime((Date) value)) {
 					if (f.isOverrideFormat()) {
@@ -316,7 +320,7 @@ public final class ExcelUtil {
 						cellFormat = getRowCellFormat(new jxl.write.DateFormat(EXCEL_TIME_PATTERN), f, cellFormats);
 					}
 					if (isUserTimezone && f.isTimeUserTimezone()) {
-						date = toUserTimeZone(date);
+						wallClock = toUserWallClock(date);
 					}
 				} else if (dateOnly != null ? !dateOnly : (value == null || DateCalc.isDatetime((Date) value))) {
 					// without property metadata (dateOnly null), a value at 00:00 is taken as a date-only value
@@ -324,7 +328,7 @@ public final class ExcelUtil {
 						cellFormat = getRowCellFormat(new jxl.write.DateFormat(EXCEL_DATE_TIME_PATTERN), f, cellFormats);
 					}
 					if (isUserTimezone && f.isDateTimeUserTimezone()) {
-						date = toUserTimeZone(date);
+						wallClock = toUserWallClock(date);
 					}
 				} else {
 					// date-only values are calendar days: never shifted to the user's time zone
@@ -336,13 +340,28 @@ public final class ExcelUtil {
 					if (value == null) {
 						return new jxl.write.Blank(c, r, cellFormat);
 					}
+					if (wallClock != null) {
+						return createWallClockCell(c, r, wallClock, cellFormat);
+					}
 					return new jxl.write.DateTime(c, r, date, cellFormat);
 				} else {
 					if (value == null) {
 						return new jxl.write.Blank(c, r);
 					}
+					if (wallClock != null) {
+						return createWallClockCell(c, r, wallClock, null);
+					}
 					return new jxl.write.DateTime(c, r, date);
 				}
+			} else if (returnType.equals(LocalDateTime.class)) { // a wall clock time, e.g. a user time zone timestamp of an export column
+				WritableCellFormat cellFormat = null;
+				if (f.isOverrideFormat()) {
+					cellFormat = getRowCellFormat(new jxl.write.DateFormat(EXCEL_DATE_TIME_PATTERN), f, cellFormats);
+				}
+				if (value == null) {
+					return cellFormat != null ? new jxl.write.Blank(c, r, cellFormat) : new jxl.write.Blank(c, r);
+				}
+				return createWallClockCell(c, r, (LocalDateTime) value, cellFormat);
 			} else if (returnType.equals(VariablePeriod.class)) {
 				if (f.isOverrideFormat()) {
 					WritableCellFormat cellFormat = getRowCellFormat(NumberFormats.TEXT, f, cellFormats);
@@ -580,13 +599,24 @@ public final class ExcelUtil {
 		return cellFormat;
 	}
 
-	// the wall clock time of the user, as excel cells have no time zone
-	private static Date toUserTimeZone(Date date) {
-		TimeZone timeZone = CoreUtil.getUserContext().getTimeZone();
-		if (timeZone != null) {
-			return DateCalc.convertTimezone(date, TimeZone.getDefault(), timeZone);
+	/**
+	 * The wall clock time of a timestamp in the user's time zone, for excel cells (they have no time zone).
+	 */
+	public static LocalDateTime toUserWallClock(Date date) {
+		if (date == null) {
+			return null;
 		}
-		return date;
+		TimeZone timeZone = CoreUtil.getUserContext().getTimeZone();
+		return LocalDateTime.ofInstant(Instant.ofEpochMilli(date.getTime()), (timeZone != null ? timeZone : TimeZone.getDefault()).toZoneId());
+	}
+
+	// written as UTC fields with the GMT flag, so no time zone changes the wall clock time (a wall clock time in a DST gap of the system time zone would move by an hour)
+	private static WritableCell createWallClockCell(int c, int r, LocalDateTime wallClock, WritableCellFormat cellFormat) {
+		Date gmtDate = Date.from(wallClock.toInstant(ZoneOffset.UTC));
+		if (cellFormat != null) {
+			return new jxl.write.DateTime(c, r, gmtDate, cellFormat, jxl.write.DateTime.GMT);
+		}
+		return new jxl.write.DateTime(c, r, gmtDate, jxl.write.DateTime.GMT);
 	}
 
 	private static WritableCellFormat getRowCellFormat(DisplayFormat format, ExcelCellFormat f, HashMap<String, WritableCellFormat> cellFormats) {
