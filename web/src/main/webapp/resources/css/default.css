@@ -887,17 +887,25 @@ td.ctsms-sidepanel-collapsed .ctsms-sidepanel > .ui-panel-titlebar {
 	flex: 1 1 auto;
 	writing-mode: vertical-rl;
 	white-space: nowrap;
-	padding: 0.5em 0.3em;
+	padding: 0.4em 0.2em;
 	cursor: pointer;
 }
 
+/* the clearfix "." would take a line (a column in vertical writing) of its own */
+td.ctsms-sidepanel-collapsed .ctsms-sidepanel > .ui-panel-titlebar:before,
+td.ctsms-sidepanel-collapsed .ctsms-sidepanel > .ui-panel-titlebar:after {
+	display: none;
+}
+
+/* toggler and title in one line, centered (the flex row runs top-down in vertical writing) */
 td.ctsms-sidepanel-collapsed .ctsms-sidepanel > .ui-panel-titlebar .ui-panel-title {
+	display: flex;
+	align-items: center;
 	margin: 0;
 }
 
 td.ctsms-sidepanel-collapsed .ctsms-sidepanel .ctsms-sidepanel-toggler {
 	float: none;
-	display: inline-block;
 	margin: 0 0 0.4em 0;
 }
 

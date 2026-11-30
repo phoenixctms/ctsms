@@ -100,6 +100,12 @@
 	padding-left: 1px;
 }
 
+/* without groups and visits there is no matrix table, so keep the column as wide as the table's min-width */
+.ctsms-ecrf-matrix-column .ctsms-sidepanel > .ui-panel-content,
+.ctsms-trialvisitschedule-matrix-column .ctsms-sidepanel > .ui-panel-content {
+	min-width: 320px;
+}
+
 .ctsms-groupvisitmatrix-table {
 	min-width: 320px;
 	width: 100%;
