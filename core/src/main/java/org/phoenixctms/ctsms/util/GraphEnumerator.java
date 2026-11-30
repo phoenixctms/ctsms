@@ -34,6 +34,7 @@ public abstract class GraphEnumerator {
 						Class[] parameterTypes = methods[i].getParameterTypes();
 						if (parameterTypes != null && parameterTypes.length == 0) {
 							GraphEnumerator property = getInstance(clazz, new Accessor(methods[i], AccessorType.REFERENCE), getterChain, transfilter, associationPathSeparator);
+							property.ownerClass = graph;
 							if (!property.isFieldExcluded(graph, property.fieldName, excludedFieldMap) && (!omitFields || !property.isFieldOmitted(graph, property.fieldName))) {
 								if (!property.isTerminalType(passThrough)) {
 									if (Collection.class.isAssignableFrom(property.returnType)) {
@@ -138,6 +139,7 @@ public abstract class GraphEnumerator {
 	protected ArrayList<Accessor> getterChain;
 	protected Class returnType;
 	private String fieldName;
+	private Class ownerClass;
 	private String associationPathSeparator;
 	protected MethodTransfilter transfilter;
 
@@ -199,6 +201,15 @@ public abstract class GraphEnumerator {
 
 	protected final String getFieldName() {
 		return fieldName;
+	}
+
+	// the class declaring the property (the VO the field belongs to)
+	protected final Class getOwnerClass() {
+		return ownerClass;
+	}
+
+	protected final boolean isDateOnly() {
+		return DateOnlyFields.isDateOnly(ownerClass, fieldName);
 	}
 
 	// the object holding the field, i.e. the value of the getter chain without the last getter:

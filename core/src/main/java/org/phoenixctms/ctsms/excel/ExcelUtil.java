@@ -119,7 +119,7 @@ public final class ExcelUtil {
 	}
 
 	private static WritableCell createCell(Class returnType, int c, int r, Object value, ExcelCellFormat f, HashMap<String, WritableCellFormat> cellFormats,
-			boolean isUserTimezone) {
+			boolean isUserTimezone, Boolean dateOnly) {
 		if (returnType != null) {
 			if (returnType.equals(String.class)) {
 				if (f.isOverrideFormat()) {
@@ -310,7 +310,7 @@ public final class ExcelUtil {
 					|| returnType.equals(Time.class)) { // should not be used by any out vo
 				Date date = (Date) value;
 				WritableCellFormat cellFormat = null;
-				if (value != null && DateCalc.isTime((Date) value)) {
+				if (!Boolean.TRUE.equals(dateOnly) && value != null && DateCalc.isTime((Date) value)) {
 					if (f.isOverrideFormat()) {
 						//https://www.logikdev.com/2010/01/18/writablefont-doesnt-like-to-be-static/
 						cellFormat = getRowCellFormat(new jxl.write.DateFormat(EXCEL_TIME_PATTERN), f, cellFormats);
@@ -318,7 +318,8 @@ public final class ExcelUtil {
 					if (isUserTimezone && f.isTimeUserTimezone()) {
 						date = toUserTimeZone(date);
 					}
-				} else if (value == null || DateCalc.isDatetime((Date) value)) {
+				} else if (dateOnly != null ? !dateOnly : (value == null || DateCalc.isDatetime((Date) value))) {
+					// without property metadata (dateOnly null), a value at 00:00 is taken as a date-only value
 					if (f.isOverrideFormat()) {
 						cellFormat = getRowCellFormat(new jxl.write.DateFormat(EXCEL_DATE_TIME_PATTERN), f, cellFormats);
 					}
@@ -614,7 +615,7 @@ public final class ExcelUtil {
 	}
 
 	public static boolean isWriteableType(Class returnType, HashMap<String, WritableCellFormat> cellFormats) {
-		return createCell(returnType, 0, 0, null, ExcelCellFormat.getDefaultRowFormat(), cellFormats, false) != null;
+		return createCell(returnType, 0, 0, null, ExcelCellFormat.getDefaultRowFormat(), cellFormats, false, null) != null;
 	}
 
 	public static String selectionSetValuesToString(Collection<InputFieldSelectionSetValueOutVO> selectionSetValues) {
@@ -679,8 +680,17 @@ public final class ExcelUtil {
 	public static void writeCell(WritableSheet spreadSheet, int c, int r, Class returnType, Object value, ExcelCellFormat f, HashMap<String, WritableCellFormat> cellFormats,
 			boolean isUserTimezone)
 			throws Exception {
+		writeCell(spreadSheet, c, r, returnType, value, f, cellFormats, isUserTimezone, null);
+	}
+
+	/**
+	 * @param dateOnly whether a Date value is a date-only value (see DateOnlyFields), null to take values at 00:00 as date-only
+	 */
+	public static void writeCell(WritableSheet spreadSheet, int c, int r, Class returnType, Object value, ExcelCellFormat f, HashMap<String, WritableCellFormat> cellFormats,
+			boolean isUserTimezone, Boolean dateOnly)
+			throws Exception {
 		if (spreadSheet != null) {
-			WritableCell cell = createCell(returnType, c, r, value, f, cellFormats, isUserTimezone);
+			WritableCell cell = createCell(returnType, c, r, value, f, cellFormats, isUserTimezone, dateOnly);
 			addCell(cell, spreadSheet, c, r, f);
 		}
 	}
