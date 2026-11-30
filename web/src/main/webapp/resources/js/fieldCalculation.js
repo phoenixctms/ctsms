@@ -1602,8 +1602,8 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 				} else if (newValue instanceof JSJoda.ZonedDateTime) {
 					inputFieldVariableValue.timestampValue = newValue;
 				} else if (newValue instanceof Date) {
-					inputFieldVariableValue.timestampValue = JSJoda.ZonedDateTime.of(
-							JSJoda.LocalDateTime.from(JSJoda.nativeJs(newValue)),
+					inputFieldVariableValue.timestampValue = JSJoda.ZonedDateTime.ofInstant(
+							JSJoda.Instant.ofEpochMilli(newValue.getTime()), // a Date is an instant, not a wall clock time of the browser
 							JSJoda.ZoneId.of(SYSTEM_TIMEZONE_ID)
 					);
 				} else {
@@ -2049,8 +2049,8 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 				}
 			}
 		} else if (inputFieldVariableValue.timestampValue instanceof Date) {
-			inputFieldVariableValue.timestampValue = JSJoda.ZonedDateTime.of(
-					JSJoda.LocalDateTime.from(JSJoda.nativeJs(inputFieldVariableValue.timestampValue)),
+			inputFieldVariableValue.timestampValue = JSJoda.ZonedDateTime.ofInstant(
+					JSJoda.Instant.ofEpochMilli(inputFieldVariableValue.timestampValue.getTime()), // a Date is an instant, not a wall clock time of the browser
 					JSJoda.ZoneId.of(SYSTEM_TIMEZONE_ID)
 			);
 		}

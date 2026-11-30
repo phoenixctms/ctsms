@@ -611,7 +611,7 @@ public class ScheduleDutyRosterTurnBean extends DutyRosterTurnBeanBase {
 	public String getDateRangePeriodDialogTitle() {
 		if (date != null && rangePeriod != null) {
 			try {
-				RangeIntervalVO range = WebUtil.getServiceLocator().getToolsService().getRangeInterval(date, rangePeriod);
+				RangeIntervalVO range = DateUtil.systemRangeToClient(WebUtil.getServiceLocator().getToolsService().getRangeInterval(date, rangePeriod));
 				return Messages.getMessage(MessageCodes.DUTY_ROSTER_SCHEDULE_DATE_RANGE_PERIOD_DIALOG_TITLE, rangeLabel,
 						DateUtil.getDateTimeStartStopString(range.getStart(), range.getStop()));
 			} catch (AuthenticationException e) {
@@ -624,7 +624,7 @@ public class ScheduleDutyRosterTurnBean extends DutyRosterTurnBeanBase {
 
 	public StreamedContent getProbandInventoryBookingsExcelStreamedContent() throws Exception {
 		try {
-			RangeIntervalVO range = WebUtil.getServiceLocator().getToolsService().getRangeInterval(date, rangePeriod);
+			RangeIntervalVO range = DateUtil.systemRangeToClient(WebUtil.getServiceLocator().getToolsService().getRangeInterval(date, rangePeriod));
 			InventoryBookingsExcelVO excel = WebUtil.getServiceLocator().getInventoryService().exportInventoryBookings(
 					WebUtil.getAuthentication(), dutyRosterScheduleModel.getDepartmentId(), null, null, null,
 					range.getStart(), range.getStop(), true, true, null, null, null, null);
@@ -639,7 +639,7 @@ public class ScheduleDutyRosterTurnBean extends DutyRosterTurnBeanBase {
 
 	public StreamedContent getCourseInventoryBookingsExcelStreamedContent() throws Exception {
 		try {
-			RangeIntervalVO range = WebUtil.getServiceLocator().getToolsService().getRangeInterval(date, rangePeriod);
+			RangeIntervalVO range = DateUtil.systemRangeToClient(WebUtil.getServiceLocator().getToolsService().getRangeInterval(date, rangePeriod));
 			InventoryBookingsExcelVO excel = WebUtil.getServiceLocator().getInventoryService().exportInventoryBookings(
 					WebUtil.getAuthentication(), null, dutyRosterScheduleModel.getDepartmentId(), null, null,
 					range.getStart(), range.getStop(), null, null, true, true, null, null);
@@ -654,7 +654,7 @@ public class ScheduleDutyRosterTurnBean extends DutyRosterTurnBeanBase {
 
 	public StreamedContent getTrialInventoryBookingsExcelStreamedContent() throws Exception {
 		try {
-			RangeIntervalVO range = WebUtil.getServiceLocator().getToolsService().getRangeInterval(date, rangePeriod);
+			RangeIntervalVO range = DateUtil.systemRangeToClient(WebUtil.getServiceLocator().getToolsService().getRangeInterval(date, rangePeriod));
 			InventoryBookingsExcelVO excel = WebUtil.getServiceLocator().getInventoryService().exportInventoryBookings(
 					WebUtil.getAuthentication(), null, null, dutyRosterScheduleModel.getDepartmentId(), null,
 					range.getStart(), range.getStop(), null, null, null, null, true, true);
@@ -669,7 +669,7 @@ public class ScheduleDutyRosterTurnBean extends DutyRosterTurnBeanBase {
 
 	public StreamedContent getVisitScheduleExcelStreamedContent() throws Exception {
 		try {
-			RangeIntervalVO range = WebUtil.getServiceLocator().getToolsService().getRangeInterval(date, rangePeriod);
+			RangeIntervalVO range = DateUtil.systemRangeToClient(WebUtil.getServiceLocator().getToolsService().getRangeInterval(date, rangePeriod));
 			VisitScheduleExcelVO excel = WebUtil.getServiceLocator().getTrialService().exportVisitAppointmentSchedule(
 					WebUtil.getAuthentication(), dutyRosterScheduleModel.getTrialId(),
 					null,
