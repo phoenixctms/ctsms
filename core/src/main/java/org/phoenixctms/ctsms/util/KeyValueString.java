@@ -241,12 +241,13 @@ public class KeyValueString extends GraphEnumerator {
 				if (value == null) {
 					return "";
 				}
-				if (DateCalc.isTime((Date) value)) {
-					return CommonUtil.formatDate((Date) value, timePattern, L10nUtil.getLocale(locale));
-				} else if (DateCalc.isDatetime((Date) value)) {
-					return CommonUtil.formatDate((Date) value, datetimePattern, L10nUtil.getLocale(locale));
-				} else {
+				if (isDateOnly()) {
 					return CommonUtil.formatDate((Date) value, datePattern, L10nUtil.getLocale(locale));
+				} else if (DateCalc.isTime((Date) value)) {
+					return CommonUtil.formatDate((Date) value, timePattern, L10nUtil.getLocale(locale));
+				} else {
+					// a timestamp, also at 00:00
+					return CommonUtil.formatDate((Date) value, datetimePattern, L10nUtil.getLocale(locale));
 				}
 			} else if (valueClass.equals(Timestamp.class)) { // should not be used by any out vo
 				if (value == null) {
