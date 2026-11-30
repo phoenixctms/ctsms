@@ -803,6 +803,7 @@
 								</p:tooltip>
 							</h:panelGroup>
 							<p:message
+								id="minTimestampMessage"
 								for="minTimestamp"
 								rendered="#{inputFieldBean.config.timestamp}" />
 							<h:outputLabel
@@ -833,6 +834,7 @@
 								</p:tooltip>
 							</h:panelGroup>
 							<p:message
+								id="maxTimestampMessage"
 								for="maxTimestamp"
 								rendered="#{inputFieldBean.config.timestamp}" />
 							<h:outputLabel
@@ -863,6 +865,7 @@
 								</p:tooltip>
 							</h:panelGroup>
 							<p:message
+								id="timestampPresetMessage"
 								for="timestampPreset"
 								rendered="#{inputFieldBean.config.timestamp}" />
 								
@@ -877,7 +880,7 @@
 									immediate="true"
 									valueChangeListener="#{inputFieldBean.userTimeZoneChanged}">
 									<!-- the timestamp limits and preset are entered in the zone of this flag: it is set (immediate) before they are converted, so toggling keeps the values shown -->
-									<p:ajax process="@this minTimestamp maxTimestamp timestampPreset" update="minTimestamp maxTimestamp timestampPreset" />
+									<p:ajax process="@this minTimestamp maxTimestamp timestampPreset" update="minTimestamp minTimestampMessage maxTimestamp maxTimestampMessage timestampPreset timestampPresetMessage" />
 								</p:selectBooleanCheckbox>
 								<p:tooltip
 									rendered="#{enableTooltips}"
