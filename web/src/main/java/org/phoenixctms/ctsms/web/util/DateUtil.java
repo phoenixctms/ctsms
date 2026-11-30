@@ -20,6 +20,7 @@ import javax.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.date.DateCalc;
+import org.phoenixctms.ctsms.vo.RangeIntervalVO;
 import org.phoenixctms.ctsms.vo.TimeZoneVO;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 
@@ -738,6 +739,18 @@ public final class DateUtil {
 	 */
 	public static Date systemDayToClient(Date day) {
 		return DateCalc.convertTimezone(day, getClientTimeZone(), TimeZone.getDefault());
+	}
+
+	/**
+	 * A range of whole days computed in the system time zone (day, week, month of a clicked schedule date) as the same days in the client time zone,
+	 * so it covers the timestamps the user sees on these days.
+	 */
+	public static RangeIntervalVO systemRangeToClient(RangeIntervalVO range) {
+		if (range != null) {
+			range.setStart(systemDayToClient(range.getStart()));
+			range.setStop(systemDayToClient(range.getStop()));
+		}
+		return range;
 	}
 
 	/**
