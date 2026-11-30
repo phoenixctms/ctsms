@@ -873,9 +873,11 @@
 							<h:panelGroup rendered="#{inputFieldBean.config.timestamp}">
 								<p:selectBooleanCheckbox
 									id="usertimezone"
-									value="#{inputFieldBean.in.userTimeZone}">
-									<!-- the timestamp limits and preset are entered in the zone of this flag: set it before they are converted again -->
-									<p:ajax process="@this" update="minTimestamp maxTimestamp timestampPreset" />
+									value="#{inputFieldBean.in.userTimeZone}"
+									immediate="true"
+									valueChangeListener="#{inputFieldBean.userTimeZoneChanged}">
+									<!-- the timestamp limits and preset are entered in the zone of this flag: it is set (immediate) before they are converted, so toggling keeps the values shown -->
+									<p:ajax process="@this minTimestamp maxTimestamp timestampPreset" update="minTimestamp maxTimestamp timestampPreset" />
 								</p:selectBooleanCheckbox>
 								<p:tooltip
 									rendered="#{enableTooltips}"

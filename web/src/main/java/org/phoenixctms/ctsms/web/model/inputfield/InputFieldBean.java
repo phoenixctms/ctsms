@@ -12,6 +12,7 @@ import javax.annotation.PostConstruct;
 import javax.faces.application.FacesMessage;
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.ViewScoped;
+import javax.faces.event.ValueChangeEvent;
 import javax.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.DBModule;
@@ -520,6 +521,14 @@ public class InputFieldBean extends ManagedBeanBase implements InputFieldTypeSel
 
 	public InputFieldInVO getIn() {
 		return in;
+	}
+
+	// the timestamp limits and preset are converted in the time zone of the "user time zone" flag. the checkbox is immediate,
+	// so the new flag is set before they are converted: their values keep the wall clock time shown when the flag is toggled.
+	public void userTimeZoneChanged(ValueChangeEvent event) {
+		if (in != null) {
+			in.setUserTimeZone(Boolean.TRUE.equals(event.getNewValue()));
+		}
 	}
 
 	@Override
