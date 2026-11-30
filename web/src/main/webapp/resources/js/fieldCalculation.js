@@ -1593,11 +1593,11 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 				break;
 			case "TIMESTAMP":
 				if (typeof newValue === 'string') {
-					inputFieldVariableValue.timestampValue = _parseDateTime(newValue,INPUT_DATETIME_PATTERN);
+					inputFieldVariableValue.timestampValue = _parseDateTime(newValue,INPUT_DATETIME_PATTERN,(inputFieldVariableValue.userTimeZone ? INPUT_TIMEZONE_ID : SYSTEM_TIMEZONE_ID));
 				} else if (newValue instanceof JSJoda.LocalDateTime) {
 					inputFieldVariableValue.timestampValue = JSJoda.ZonedDateTime.of(
 							newValue,
-							JSJoda.ZoneId.of(SYSTEM_TIMEZONE_ID)
+							JSJoda.ZoneId.of(inputFieldVariableValue.userTimeZone ? INPUT_TIMEZONE_ID : SYSTEM_TIMEZONE_ID)
 					);
 				} else if (newValue instanceof JSJoda.ZonedDateTime) {
 					inputFieldVariableValue.timestampValue = newValue;

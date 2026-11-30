@@ -92,7 +92,7 @@
 						<h:outputText value="#{cvPosition.vo.start}">
 							<f:converter converterId="ctsms.Date" />
 							<f:attribute name="timeZone"
-								value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+								value="#{applicationScopeBean.defaultTimeZone}" />
 						</h:outputText>
 					</p:column>
 					<p:column sortBy="#{cvPosition.vo.stop}">
@@ -103,7 +103,7 @@
 						<h:outputText value="#{cvPosition.vo.stop}">
 							<f:converter converterId="ctsms.Date" />
 							<f:attribute name="timeZone"
-								value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+								value="#{applicationScopeBean.defaultTimeZone}" />
 						</h:outputText>
 					</p:column>
 					<p:column sortBy="#{cvPosition.vo.showCv}"
@@ -190,7 +190,7 @@
 									styleClass="ctsms-calendar-date">
 									<f:converter converterId="ctsms.Date" />
 									<f:attribute name="timeZone"
-										value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+										value="#{applicationScopeBean.defaultTimeZone}" />
 								</p:calendar>
 								<p:tooltip rendered="#{enableTooltips}" for="cvpositionstart">
 									<h:outputText value="#{stafflabels.cv_position_start_tooltip}"
@@ -211,7 +211,7 @@
 									styleClass="ctsms-calendar-date">
 									<f:converter converterId="ctsms.Date" />
 									<f:attribute name="timeZone"
-										value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+										value="#{applicationScopeBean.defaultTimeZone}" />
 								</p:calendar>
 								<p:tooltip rendered="#{enableTooltips}" for="cvpositionstop">
 									<h:outputText value="#{stafflabels.cv_position_stop_tooltip}"

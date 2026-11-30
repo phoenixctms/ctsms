@@ -127,7 +127,7 @@
 									<h:outputText value="#{course.vo.stop}">
 										<f:converter converterId="ctsms.Date" />
 										<f:attribute name="timeZone"
-											value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+											value="#{applicationScopeBean.defaultTimeZone}" />
 									</h:outputText>
 								</p:column>
 								<p:column style="width:32px;">

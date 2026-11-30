@@ -481,7 +481,6 @@ public final class DefaultSettings {
 	public static final boolean INPUT_FIELD_DUMMY_DISABLED_PRESET = false;
 	public final static boolean ENABLE_PRIMEFACES_SCHEDULE_DST_WORKAROUND = true; // still required 2012-03+
 	public final static boolean DATE_TIME_USER_TIME_ZONE = true;
-	public final static boolean DATE_USER_TIME_ZONE = true;
 	public final static boolean TIME_USER_TIME_ZONE = true;
 	public final static boolean FILTER_USER_TIME_ZONE = true;
 	public final static boolean CV_POSITION_SHOW_COMMENT_CV_PRESET = false;

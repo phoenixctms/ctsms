@@ -383,7 +383,7 @@ public class EcrfPDFBlock extends InputFieldPDFBlock {
 	@Override
 	protected SimpleDateFormat getModifiedTimestampFormat() {
 		return Settings.getSimpleDateFormat(EcrfPDFSettingCodes.MODIFIED_TIMESTAMP_PATTERN, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.MODIFIED_TIMESTAMP_PATTERN, Locales.ECRF_PDF,
-				Settings.getBoolean(EcrfPDFSettingCodes.DATE_TIME_USER_TIME_ZONE, Bundle.SETTINGS, EcrfPDFDefaultSettings.DATE_TIME_USER_TIME_ZONE));
+				Settings.getBoolean(EcrfPDFSettingCodes.DATE_TIME_USER_TIME_ZONE, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.DATE_TIME_USER_TIME_ZONE));
 	}
 
 	@Override
@@ -774,7 +774,7 @@ public class EcrfPDFBlock extends InputFieldPDFBlock {
 								Bundle.ECRF_PDF,
 								EcrfPDFDefaultSettings.CONTENT_TIMESTAMP_DATETIME_PATTERN,
 								Locales.ECRF_PDF,
-								Settings.getBoolean(EcrfPDFSettingCodes.DATE_TIME_USER_TIME_ZONE, Bundle.SETTINGS, EcrfPDFDefaultSettings.DATE_TIME_USER_TIME_ZONE)).format(now)),
+								Settings.getBoolean(EcrfPDFSettingCodes.DATE_TIME_USER_TIME_ZONE, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.DATE_TIME_USER_TIME_ZONE)).format(now)),
 						x + getXFrameIndent(),
 						y,
 						Alignment.TOP_LEFT,

@@ -316,21 +316,19 @@ public final class ExcelUtil {
 						cellFormat = getRowCellFormat(new jxl.write.DateFormat(EXCEL_TIME_PATTERN), f, cellFormats);
 					}
 					if (isUserTimezone && f.isTimeUserTimezone()) {
-						date = DateCalc.convertTimezone(date, TimeZone.getDefault(), CoreUtil.getUserContext().getTimeZone());
+						date = toUserTimeZone(date);
 					}
 				} else if (value == null || DateCalc.isDatetime((Date) value)) {
 					if (f.isOverrideFormat()) {
 						cellFormat = getRowCellFormat(new jxl.write.DateFormat(EXCEL_DATE_TIME_PATTERN), f, cellFormats);
 					}
 					if (isUserTimezone && f.isDateTimeUserTimezone()) {
-						date = DateCalc.convertTimezone(date, TimeZone.getDefault(), CoreUtil.getUserContext().getTimeZone());
+						date = toUserTimeZone(date);
 					}
 				} else {
+					// date-only values are calendar days: never shifted to the user's time zone
 					if (f.isOverrideFormat()) {
 						cellFormat = getRowCellFormat(new jxl.write.DateFormat(EXCEL_DATE_PATTERN), f, cellFormats);
-					}
-					if (isUserTimezone && f.isDateUserTimezone()) {
-						date = DateCalc.convertTimezone(date, TimeZone.getDefault(), CoreUtil.getUserContext().getTimeZone());
 					}
 				}
 				if (f.isOverrideFormat()) {
@@ -579,6 +577,15 @@ public final class ExcelUtil {
 			cellFormat = cellFormats.get(formatCode);
 		}
 		return cellFormat;
+	}
+
+	// the wall clock time of the user, as excel cells have no time zone
+	private static Date toUserTimeZone(Date date) {
+		TimeZone timeZone = CoreUtil.getUserContext().getTimeZone();
+		if (timeZone != null) {
+			return DateCalc.convertTimezone(date, TimeZone.getDefault(), timeZone);
+		}
+		return date;
 	}
 
 	private static WritableCellFormat getRowCellFormat(DisplayFormat format, ExcelCellFormat f, HashMap<String, WritableCellFormat> cellFormats) {

@@ -19,6 +19,7 @@ import java.util.regex.Pattern;
 import javax.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.util.CommonUtil;
+import org.phoenixctms.ctsms.util.date.DateCalc;
 import org.phoenixctms.ctsms.vo.TimeZoneVO;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 
@@ -243,8 +244,11 @@ public final class DateUtil {
 						DefaultSettings.BOOKING_LEAST_SIGNIFICANT_DURATION_UNIT_OF_TIME_DECIMALS));
 	}
 
+	/**
+	 * Format for date-only values (DATE columns): a calendar day, always in the system time zone, never shifted to the user's time zone.
+	 */
 	public static DateFormat getDateFormat() {
-		return getDateFormat(Settings.getBoolean(SettingCodes.DATE_USER_TIME_ZONE, Bundle.SETTINGS, DefaultSettings.DATE_USER_TIME_ZONE));
+		return getDateFormat(false);
 	}
 
 	public static DateFormat getDateFormat(boolean isUserTimeZone) {
@@ -252,13 +256,19 @@ public final class DateUtil {
 		DateFormat dateFormat = new SimpleDateFormat(CommonUtil.getInputDatePattern(WebUtil.getDateFormat()), locale);
 		if (isUserTimeZone) {
 			TimeZone timeZone = WebUtil.getTimeZone();
-			dateFormat.setTimeZone(timeZone);
+			if (timeZone != null) {
+				dateFormat.setTimeZone(timeZone);
+			}
 		}
 		return dateFormat;
 	}
 
+	/**
+	 * The date part of timestamps (diagnosis, procedure, medication start/stop), in the user's time zone like the timestamps themselves.
+	 */
 	public static String getDateStartStopString(Date start, Date stop) {
-		return CommonUtil.getDateStartStopString(start, stop, getDateFormat());
+		return CommonUtil.getDateStartStopString(start, stop,
+				getDateFormat(Settings.getBoolean(SettingCodes.DATE_TIME_USER_TIME_ZONE, Bundle.SETTINGS, DefaultSettings.DATE_TIME_USER_TIME_ZONE)));
 	}
 
 	public static DateFormat getDateTimeFormat() {
@@ -270,7 +280,9 @@ public final class DateUtil {
 		DateFormat dateFormat = new SimpleDateFormat(CommonUtil.getInputDateTimePattern(WebUtil.getDateFormat()), locale);
 		if (isUserTimeZone) {
 			TimeZone timeZone = WebUtil.getTimeZone();
-			dateFormat.setTimeZone(timeZone);
+			if (timeZone != null) {
+				dateFormat.setTimeZone(timeZone);
+			}
 		}
 		return dateFormat;
 	}
@@ -675,7 +687,9 @@ public final class DateUtil {
 		DateFormat dateFormat = new SimpleDateFormat(CommonUtil.getInputTimePattern(WebUtil.getDateFormat()), locale);
 		if (isUserTimeZone) {
 			TimeZone timeZone = WebUtil.getTimeZone();
-			dateFormat.setTimeZone(timeZone);
+			if (timeZone != null) {
+				dateFormat.setTimeZone(timeZone);
+			}
 		}
 		return dateFormat;
 	}
@@ -704,50 +718,63 @@ public final class DateUtil {
 		return CommonUtil.parseDate(date, JS_DATE_UTC_PATTERN, Locale.ENGLISH);
 	}
 
-	public static Date sanitizeScheduleDate(boolean add, Date date) {
-		return sanitizeScheduleTimestamp(add, date);
+	/**
+	 * The time zone of the schedules (their timeZone attribute). Their javascript shows dates in the local time of the
+	 * browser, so they expect the browser to run in this time zone (normally the user's time zone). The timeline shows
+	 * timestamps in the local time of the browser, only date-only values are placed on their day in this time zone.
+	 */
+	public static TimeZone getClientTimeZone() {
+		if (Settings.getBoolean(SettingCodes.DATE_TIME_USER_TIME_ZONE, Bundle.SETTINGS, DefaultSettings.DATE_TIME_USER_TIME_ZONE)) {
+			TimeZone timeZone = WebUtil.getTimeZone();
+			if (timeZone != null) {
+				return timeZone;
+			}
+		}
+		return TimeZone.getDefault();
 	}
 
+	/**
+	 * A calendar day (date-only value, system time zone) as the midnight of the same day in the client time zone.
+	 */
+	public static Date systemDayToClient(Date day) {
+		return DateCalc.convertTimezone(day, getClientTimeZone(), TimeZone.getDefault());
+	}
+
+	/**
+	 * A date picked in the browser (midnight or wall clock time in the client time zone) as the same calendar day and time in the system time zone.
+	 */
+	public static Date clientDayToSystem(Date date) {
+		return DateCalc.convertTimezone(date, TimeZone.getDefault(), getClientTimeZone());
+	}
+
+	/**
+	 * For the schedule (all-day events of date-only values): the day is shown on the same calendar day for every user.
+	 */
+	public static Date sanitizeScheduleDate(boolean add, Date date) {
+		if (date == null) {
+			return null;
+		}
+		return add ? sanitizeScheduleTimestamp(true, systemDayToClient(date)) : clientDayToSystem(sanitizeScheduleTimestamp(false, date));
+	}
+
+	/**
+	 * For the schedule: the PrimeFaces schedule shifts dates by the raw offset of its time zone and the browser offset of "now",
+	 * so dates in the other half of the year are off by the DST savings. This adds them back (in the schedule's time zone).
+	 */
 	public static Date sanitizeScheduleTimestamp(boolean add, Date date) {
 		if (date != null) {
 			if (Settings.getBoolean(SettingCodes.ENABLE_PRIMEFACES_SCHEDULE_DST_WORKAROUND, Bundle.SETTINGS, DefaultSettings.ENABLE_PRIMEFACES_SCHEDULE_DST_WORKAROUND)) {
-				TimeZone timeZone = WebUtil.getTimeZone();
-				if (timeZone != null) {
-					if (timeZone.inDaylightTime(new Date())) {
-						GregorianCalendar cal = new GregorianCalendar();
-						cal.setTime(date);
-						cal.add(Calendar.MILLISECOND, (add ? 1 : -1) * timeZone.getDSTSavings());
-						return cal.getTime();
-					}
-				} else {
-					return null;
+				TimeZone timeZone = getClientTimeZone();
+				if (timeZone.inDaylightTime(new Date())) {
+					GregorianCalendar cal = new GregorianCalendar();
+					cal.setTime(date);
+					cal.add(Calendar.MILLISECOND, (add ? 1 : -1) * timeZone.getDSTSavings());
+					return cal.getTime();
 				}
 			}
 			return new Date(date.getTime());
 		}
 		return null;
-	}
-
-	public static Date sanitizeClientDate(boolean sub, Date date) {
-		return sanitizeClientTimestamp(sub, date);
-	}
-
-	public static Date sanitizeClientTimestamp(boolean sub, Date date) {
-		if (date != null) {
-			GregorianCalendar cal = new GregorianCalendar();
-			cal.setTime(date);
-			cal.add(Calendar.MILLISECOND, (sub ? -1 : 1) * TimeZone.getDefault().getOffset(date.getTime()));
-			return cal.getTime();
-		}
-		return null;
-	}
-
-	public static Date sanitizeTimelineDate(boolean sub, Date date) {
-		return sanitizeTimelineTimestamp(sub, date);
-	}
-
-	public static Date sanitizeTimelineTimestamp(boolean sub, Date date) {
-		return sanitizeClientTimestamp(sub, date);
 	}
 
 	public static SelectItem getDurationItem(Integer seconds, boolean signed, DurationUnitOfTime mostSignificant,

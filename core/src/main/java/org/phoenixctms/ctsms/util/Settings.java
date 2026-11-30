@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
+import java.util.TimeZone;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
@@ -490,7 +491,10 @@ public final class Settings {
 	public static SimpleDateFormat getSimpleDateFormat(String key, Bundle bundle, String defaultValue, Locales locale, boolean isUserTimezone) {
 		SimpleDateFormat dateFormat = getSimpleDateFormat(key, bundle, defaultValue, locale);
 		if (isUserTimezone) {
-			dateFormat.setTimeZone(CoreUtil.getUserContext().getTimeZone());
+			TimeZone timeZone = CoreUtil.getUserContext().getTimeZone();
+			if (timeZone != null) {
+				dateFormat.setTimeZone(timeZone);
+			}
 		}
 		return dateFormat;
 	}

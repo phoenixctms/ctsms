@@ -262,7 +262,7 @@ public class ReimbursementsPDFBlock {
 					now == null ? null
 							: Settings.getSimpleDateFormat(ReimbursementsPDFSettingCodes.SIGNATURE_DATE_PATTERN, Bundle.REIMBURSEMENTS_PDF,
 									ReimbursementsPDFDefaultSettings.SIGNATURE_DATE_PATTERN, Locales.REIMBURSEMENTS_PDF,
-									Settings.getBoolean(ReimbursementsPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.SETTINGS, ReimbursementsPDFDefaultSettings.DATE_USER_TIME_ZONE))
+									Settings.getBoolean(ReimbursementsPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.DATE_USER_TIME_ZONE))
 									.format(now));
 		}
 		return "";
@@ -437,7 +437,7 @@ public class ReimbursementsPDFBlock {
 						now == null ? null
 								: Settings.getSimpleDateFormat(ReimbursementsPDFSettingCodes.DATE_PATTERN, Bundle.REIMBURSEMENTS_PDF,
 										ReimbursementsPDFDefaultSettings.DATE_PATTERN, Locales.REIMBURSEMENTS_PDF,
-										Settings.getBoolean(ReimbursementsPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.SETTINGS,
+										Settings.getBoolean(ReimbursementsPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.REIMBURSEMENTS_PDF,
 												ReimbursementsPDFDefaultSettings.DATE_USER_TIME_ZONE))
 										.format(now));
 				x = cursor.getBlockX() + cursor.getBlockWidth();
@@ -506,7 +506,7 @@ public class ReimbursementsPDFBlock {
 						now == null ? null
 								: Settings.getSimpleDateFormat(ReimbursementsPDFSettingCodes.DATE_PATTERN, Bundle.REIMBURSEMENTS_PDF,
 										ReimbursementsPDFDefaultSettings.DATE_PATTERN, Locales.REIMBURSEMENTS_PDF,
-										Settings.getBoolean(ReimbursementsPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.SETTINGS,
+										Settings.getBoolean(ReimbursementsPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.REIMBURSEMENTS_PDF,
 												ReimbursementsPDFDefaultSettings.DATE_USER_TIME_ZONE))
 										.format(now));
 				x = cursor.getBlockX() + cursor.getBlockWidth();

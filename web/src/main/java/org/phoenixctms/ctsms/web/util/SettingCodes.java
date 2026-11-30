@@ -64,7 +64,6 @@ public interface SettingCodes {
 	public final static String MASS_MAIL_FILE_APPROVAL = "mass_mail_file_approval";
 	public final static String ENABLE_PRIMEFACES_SCHEDULE_DST_WORKAROUND = "enable_primefaces_schedule_dst_workaround";
 	public final static String TIME_USER_TIME_ZONE = "time_user_time_zone";
-	public final static String DATE_USER_TIME_ZONE = "date_user_time_zone";
 	public final static String DATE_TIME_USER_TIME_ZONE = "date_time_user_time_zone";
 	public final static String FILTER_USER_TIME_ZONE = "filter_user_time_zone";
 	public static final String SCHEDULE_TIME_PATTERN = "schedule_time_pattern";

@@ -355,7 +355,7 @@ public class EcrfSpecificationPDFBlock {
 						now == null ? ""
 								: Settings.getSimpleDateFormat(EcrfSpecificationPDFSettingCodes.NOW_DATE_PATTERN, Bundle.ECRF_SPECIFICATION_PDF,
 										EcrfSpecificationPDFDefaultSettings.NOW_DATE_PATTERN, Locales.ECRF_SPECIFICATION_PDF,
-										Settings.getBoolean(EcrfSpecificationPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.SETTINGS,
+										Settings.getBoolean(EcrfSpecificationPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.ECRF_SPECIFICATION_PDF,
 												EcrfSpecificationPDFDefaultSettings.DATE_USER_TIME_ZONE))
 										.format(now),
 						x, y2,

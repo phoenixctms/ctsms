@@ -200,7 +200,7 @@ public class GsonMessageBodyHandler implements MessageBodyReader<Object>, Messag
 				ECRFFieldValueInVO in = gson.fromJson(json, ECRFFieldValueInVO.class);
 				if (in != null && json != null) {
 					JsonElement value = json.getAsJsonObject().get(FIELD_VALUE_VO_TIMESTAMP_FIELD_NAME);
-					if (value != null) {
+					if (value != null && !value.isJsonNull()) {
 						boolean isUserTimeZone = false;
 						try {
 							isUserTimeZone = WebUtil.getServiceLocator().getToolsService().isEcrfFieldUserTimeZone(in.getEcrfFieldId());
@@ -212,10 +212,11 @@ public class GsonMessageBodyHandler implements MessageBodyReader<Object>, Messag
 					} else {
 						in.setTimestampValue(null);
 					}
-					//value = json.getAsJsonObject().get(FIELD_VALUE_VO_DATE_FIELD_NAME);
-					//in.setDateValue(value != null ? CommonUtil.parseDate(value.getAsString(), API_JSON_DATETIME_PATTERN) : null);
-					//value = json.getAsJsonObject().get(FIELD_VALUE_VO_TIME_FIELD_NAME);
-					//in.setTimeValue(value != null ? CommonUtil.parseDate(value.getAsString(), API_JSON_DATETIME_PATTERN) : null);
+					// date and time values are not instants: always in the system time zone, like on output, regardless of the tz parameter
+					value = json.getAsJsonObject().get(FIELD_VALUE_VO_DATE_FIELD_NAME);
+					in.setDateValue(value != null && !value.isJsonNull() ? CommonUtil.parseDate(value.getAsString(), API_JSON_DATETIME_PATTERN) : null);
+					value = json.getAsJsonObject().get(FIELD_VALUE_VO_TIME_FIELD_NAME);
+					in.setTimeValue(value != null && !value.isJsonNull() ? CommonUtil.parseDate(value.getAsString(), API_JSON_DATETIME_PATTERN) : null);
 				}
 				return in;
 			}
@@ -228,7 +229,7 @@ public class GsonMessageBodyHandler implements MessageBodyReader<Object>, Messag
 				ProbandListEntryTagValueInVO in = gson.fromJson(json, ProbandListEntryTagValueInVO.class);
 				if (in != null && json != null) {
 					JsonElement value = json.getAsJsonObject().get(FIELD_VALUE_VO_TIMESTAMP_FIELD_NAME);
-					if (value != null) {
+					if (value != null && !value.isJsonNull()) {
 						boolean isUserTimeZone = false;
 						try {
 							isUserTimeZone = WebUtil.getServiceLocator().getToolsService().isProbandListEntryTagUserTimeZone(in.getTagId());
@@ -240,10 +241,11 @@ public class GsonMessageBodyHandler implements MessageBodyReader<Object>, Messag
 					} else {
 						in.setTimestampValue(null);
 					}
-					//value = json.getAsJsonObject().get(FIELD_VALUE_VO_DATE_FIELD_NAME);
-					//in.setDateValue(value != null ? CommonUtil.parseDate(value.getAsString(), API_JSON_DATETIME_PATTERN) : null);
-					//value = json.getAsJsonObject().get(FIELD_VALUE_VO_TIME_FIELD_NAME);
-					//in.setTimeValue(value != null ? CommonUtil.parseDate(value.getAsString(), API_JSON_DATETIME_PATTERN) : null);
+					// date and time values are not instants: always in the system time zone, like on output, regardless of the tz parameter
+					value = json.getAsJsonObject().get(FIELD_VALUE_VO_DATE_FIELD_NAME);
+					in.setDateValue(value != null && !value.isJsonNull() ? CommonUtil.parseDate(value.getAsString(), API_JSON_DATETIME_PATTERN) : null);
+					value = json.getAsJsonObject().get(FIELD_VALUE_VO_TIME_FIELD_NAME);
+					in.setTimeValue(value != null && !value.isJsonNull() ? CommonUtil.parseDate(value.getAsString(), API_JSON_DATETIME_PATTERN) : null);
 				}
 				return in;
 			}
@@ -256,7 +258,7 @@ public class GsonMessageBodyHandler implements MessageBodyReader<Object>, Messag
 				InquiryValueInVO in = gson.fromJson(json, InquiryValueInVO.class);
 				if (in != null && json != null) {
 					JsonElement value = json.getAsJsonObject().get(FIELD_VALUE_VO_TIMESTAMP_FIELD_NAME);
-					if (value != null) {
+					if (value != null && !value.isJsonNull()) {
 						boolean isUserTimeZone = false;
 						try {
 							isUserTimeZone = WebUtil.getServiceLocator().getToolsService().isInquiryUserTimeZone(in.getInquiryId());
@@ -268,10 +270,11 @@ public class GsonMessageBodyHandler implements MessageBodyReader<Object>, Messag
 					} else {
 						in.setTimestampValue(null);
 					}
-					//value = json.getAsJsonObject().get(FIELD_VALUE_VO_DATE_FIELD_NAME);
-					//in.setDateValue(value != null ? CommonUtil.parseDate(value.getAsString(), API_JSON_DATETIME_PATTERN) : null);
-					//value = json.getAsJsonObject().get(FIELD_VALUE_VO_TIME_FIELD_NAME);
-					//in.setTimeValue(value != null ? CommonUtil.parseDate(value.getAsString(), API_JSON_DATETIME_PATTERN) : null);
+					// date and time values are not instants: always in the system time zone, like on output, regardless of the tz parameter
+					value = json.getAsJsonObject().get(FIELD_VALUE_VO_DATE_FIELD_NAME);
+					in.setDateValue(value != null && !value.isJsonNull() ? CommonUtil.parseDate(value.getAsString(), API_JSON_DATETIME_PATTERN) : null);
+					value = json.getAsJsonObject().get(FIELD_VALUE_VO_TIME_FIELD_NAME);
+					in.setTimeValue(value != null && !value.isJsonNull() ? CommonUtil.parseDate(value.getAsString(), API_JSON_DATETIME_PATTERN) : null);
 				}
 				return in;
 			}

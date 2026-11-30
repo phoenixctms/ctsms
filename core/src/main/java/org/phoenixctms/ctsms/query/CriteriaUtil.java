@@ -856,7 +856,8 @@ public final class CriteriaUtil {
 			addHashForSearchTextContains(junction, filterCriteria, propertyName, value);
 			//TIMESTAMP_HASH:
 			try {
-				Date date = CommonUtil.parseDate(value, CommonUtil.getInputDateTimePattern(CoreUtil.getUserContext().getDateFormat()), CommonUtil.timeZoneFromString(timeZone));
+				Date date = CommonUtil.parseDate(value, CommonUtil.getInputDateTimePattern(CoreUtil.getUserContext().getDateFormat()),
+						CommonUtil.isEmptyString(timeZone) ? TimeZone.getDefault() : CommonUtil.timeZoneFromString(timeZone));
 				addHashForSearchContains(junction, filterCriteria, propertyName, CryptoUtil.hashForSearchFilter(date));
 			} catch (IllegalArgumentException e) {
 			}

@@ -212,7 +212,7 @@
 							<h:outputText value="#{probandListEntry.vo.proband.dateOfBirth}">
 								<f:converter converterId="ctsms.Date" />
 								<!-- <f:attribute name="timeZone"
-									value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" /> -->
+									value="#{applicationScopeBean.defaultTimeZone}" /> -->
 							</h:outputText>
 						</p:column>
 						
@@ -316,7 +316,7 @@
 												value="#{probandListEntry.vo.proband.dateOfBirth}">
 												<f:converter converterId="ctsms.Date" />
 												<!-- <f:attribute name="timeZone"
-													value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" /> -->
+													value="#{applicationScopeBean.defaultTimeZone}" /> -->
 											</h:outputText>
 										</dd>
 

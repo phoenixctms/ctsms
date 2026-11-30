@@ -234,7 +234,7 @@ public class InquiriesPDFBlock extends InputFieldPDFBlock {
 	protected SimpleDateFormat getModifiedTimestampFormat() {
 		return Settings.getSimpleDateFormat(InquiriesPDFSettingCodes.MODIFIED_TIMESTAMP_PATTERN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.MODIFIED_TIMESTAMP_PATTERN,
 				Locales.INQUIRIES_PDF,
-				Settings.getBoolean(InquiriesPDFSettingCodes.DATE_TIME_USER_TIME_ZONE, Bundle.SETTINGS, InquiriesPDFDefaultSettings.DATE_TIME_USER_TIME_ZONE));
+				Settings.getBoolean(InquiriesPDFSettingCodes.DATE_TIME_USER_TIME_ZONE, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.DATE_TIME_USER_TIME_ZONE));
 	}
 
 	@Override
@@ -571,7 +571,7 @@ public class InquiriesPDFBlock extends InputFieldPDFBlock {
 								Bundle.INQUIRIES_PDF,
 								InquiriesPDFDefaultSettings.CONTENT_TIMESTAMP_DATETIME_PATTERN,
 								Locales.INQUIRIES_PDF,
-								Settings.getBoolean(InquiriesPDFSettingCodes.DATE_TIME_USER_TIME_ZONE, Bundle.SETTINGS, InquiriesPDFDefaultSettings.DATE_TIME_USER_TIME_ZONE))
+								Settings.getBoolean(InquiriesPDFSettingCodes.DATE_TIME_USER_TIME_ZONE, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.DATE_TIME_USER_TIME_ZONE))
 								.format(now)),
 						x + getXFrameIndent(),
 						y,

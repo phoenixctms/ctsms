@@ -79,7 +79,7 @@
 						<h:outputText value="#{maintenanceItem.vo.date}">
 							<f:converter converterId="ctsms.Date" />
 							<f:attribute name="timeZone"
-								value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+								value="#{applicationScopeBean.defaultTimeZone}" />
 						</h:outputText>
 					</p:column>
 					<p:column sortBy="#{maintenanceItem.vo.active}">
@@ -239,7 +239,7 @@
 									styleClass="ctsms-calendar-date">
 									<f:converter converterId="ctsms.Date" />
 									<f:attribute name="timeZone"
-										value="#{applicationScopeBean.dateUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+										value="#{applicationScopeBean.defaultTimeZone}" />
 								</p:calendar>
 								<p:tooltip rendered="#{enableTooltips}" for="maintenancedate">
 									<h:outputText

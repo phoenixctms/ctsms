@@ -633,10 +633,6 @@ public class ApplicationScopeBean {
 		return Settings.getBoolean(SettingCodes.DATE_TIME_USER_TIME_ZONE, Bundle.SETTINGS, DefaultSettings.DATE_TIME_USER_TIME_ZONE);
 	}
 
-	public boolean isDateUserTimeZone() {
-		return Settings.getBoolean(SettingCodes.DATE_USER_TIME_ZONE, Bundle.SETTINGS, DefaultSettings.DATE_USER_TIME_ZONE);
-	}
-
 	public boolean isEnableGeolocationServices() {
 		return Settings.getBoolean(SettingCodes.ENABLE_GEOLOCATION_SERVICES, Bundle.SETTINGS, DefaultSettings.ENABLE_GEOLOCATION_SERVICES);
 	}

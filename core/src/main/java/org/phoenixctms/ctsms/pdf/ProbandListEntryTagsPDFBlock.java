@@ -228,7 +228,7 @@ public class ProbandListEntryTagsPDFBlock extends InputFieldPDFBlock {
 	protected SimpleDateFormat getModifiedTimestampFormat() {
 		return Settings.getSimpleDateFormat(ProbandListEntryTagsPDFSettingCodes.MODIFIED_TIMESTAMP_PATTERN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF,
 				ProbandListEntryTagsPDFDefaultSettings.MODIFIED_TIMESTAMP_PATTERN, Locales.PROBAND_LIST_ENTRY_TAGS_PDF,
-				Settings.getBoolean(ProbandListEntryTagsPDFSettingCodes.DATE_TIME_USER_TIME_ZONE, Bundle.SETTINGS,
+				Settings.getBoolean(ProbandListEntryTagsPDFSettingCodes.DATE_TIME_USER_TIME_ZONE, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF,
 						ProbandListEntryTagsPDFDefaultSettings.DATE_TIME_USER_TIME_ZONE));
 	}
 
@@ -595,7 +595,7 @@ public class ProbandListEntryTagsPDFBlock extends InputFieldPDFBlock {
 												Bundle.PROBAND_LIST_ENTRY_TAGS_PDF,
 												ProbandListEntryTagsPDFDefaultSettings.CONTENT_TIMESTAMP_DATETIME_PATTERN,
 												Locales.PROBAND_LIST_ENTRY_TAGS_PDF,
-												Settings.getBoolean(ProbandListEntryTagsPDFSettingCodes.DATE_TIME_USER_TIME_ZONE, Bundle.SETTINGS,
+												Settings.getBoolean(ProbandListEntryTagsPDFSettingCodes.DATE_TIME_USER_TIME_ZONE, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF,
 														ProbandListEntryTagsPDFDefaultSettings.DATE_TIME_USER_TIME_ZONE))
 										.format(now)),
 						x + getXFrameIndent(),
