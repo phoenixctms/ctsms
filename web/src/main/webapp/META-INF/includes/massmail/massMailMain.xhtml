@@ -304,6 +304,10 @@
 									<p:message for="probandliststatusresend" />
 
 									<!-- EXPERIMENTAL_REMINDER_PERIOD: rendered/disabled attributes (see MassMailBean) -->
+									<h:outputLabel rendered="#{massMailBean.reminderPeriodShown}" />
+									<h:outputText value="" rendered="#{massMailBean.reminderPeriodShown}" />
+									<h:outputLabel rendered="#{massMailBean.reminderPeriodShown}" />
+
 									<h:outputLabel for="reminderperiod" rendered="#{massMailBean.reminderPeriodShown}"
 										value="#{massmaillabels.mass_mail_reminder_period_label}" />
 									<h:panelGroup rendered="#{massMailBean.reminderPeriodShown}">
@@ -326,10 +330,6 @@
 										</p:tooltip>
 									</h:panelGroup>
 									<p:message for="reminderperiod" rendered="#{massMailBean.reminderPeriodShown}" />
-
-									<h:outputLabel rendered="#{massMailBean.reminderPeriodShown}" />
-									<h:outputText value="" rendered="#{massMailBean.reminderPeriodShown}" />
-									<h:outputLabel rendered="#{massMailBean.reminderPeriodShown}" />
 
 									<h:outputLabel for="reminderperioddays" rendered="#{massMailBean.reminderPeriodShown}"
 										value="#{massmaillabels.mass_mail_reminder_period_days_label}" />
