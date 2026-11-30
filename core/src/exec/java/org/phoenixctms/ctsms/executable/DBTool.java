@@ -874,6 +874,19 @@ public class DBTool {
 					job = getTaskAndLockProcess(DBToolOptions.INITIALIZE_JOURNAL_SYSTEM_MESSAGE_CODE_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);
 					sendEmail = dbTool.getJournalSystemMessageCodeInitializer().update(getAuthenticationOptionValue(line)) > 0l;
+				} else if (line.hasOption(DBToolOptions.CREATE_ANNOUNCEMENT_OPT)) {
+					job = getTaskAndLockProcess(DBToolOptions.CREATE_ANNOUNCEMENT_OPT, line);
+					dbTool.getJobOutput().printPrelude(job);
+					dbTool.getAnnouncementManager().createAnnouncement(line.getOptionValue(DBToolOptions.CREATE_ANNOUNCEMENT_OPT));
+				} else if (line.hasOption(DBToolOptions.HIDE_ANNOUNCEMENTS_OPT)) {
+					job = getTaskAndLockProcess(DBToolOptions.HIDE_ANNOUNCEMENTS_OPT, line);
+					dbTool.getJobOutput().printPrelude(job);
+					// an -id that is no number must fail, not hide all announcements
+					dbTool.getAnnouncementManager().hideAnnouncements(getIdOptionValue(line, line.hasOption(DBToolOptions.ID_OPT)));
+				} else if (line.hasOption(DBToolOptions.LIST_ANNOUNCEMENTS_OPT)) {
+					job = getTaskAndLockProcess(DBToolOptions.LIST_ANNOUNCEMENTS_OPT, line);
+					dbTool.getJobOutput().printPrelude(job);
+					dbTool.getAnnouncementManager().listAnnouncements();
 				} else if (line.hasOption(DBToolOptions.HELP_OPT)) {
 					dbTool.getJobOutput().printPrelude(getTaskAndLockProcess(DBToolOptions.HELP_OPT, line));
 					HelpFormatter formatter = new HelpFormatter();
@@ -1242,6 +1255,7 @@ public class DBTool {
 	private ProbandListStatusEntryReasonDecryptInitializer probandListStatusEntryReasonDecryptInitializer;
 	private JournalSystemMessageCodeInitializer journalSystemMessageCodeInitializer;
 	private JournalPurger journalPurger;
+	private AnnouncementManager announcementManager;
 	private JobOutput jobOutput;
 	private JobRunner jobRunner;
 
@@ -1346,6 +1360,14 @@ public class DBTool {
 		}
 		jobOutput.setJobId(jobId);
 		return jobOutput;
+	}
+
+	private AnnouncementManager getAnnouncementManager() {
+		if (announcementManager == null) {
+			announcementManager = context.getBean(AnnouncementManager.class);
+			announcementManager.setJobOutput(getJobOutput());
+		}
+		return announcementManager;
 	}
 
 	private JournalPurger getJournalPurger() {

@@ -79,15 +79,25 @@ public class SessionScopeBean implements FilterItemsStore {
 
 	private static final String MENUITEM_CHECKED_STYLECLASS = "ui-icon ui-icon-check";
 	private static final String TRUSTED_DEVICE_REQUEST_ATTRIBUTE = SessionScopeBean.class.getName() + ".trustedDevice";
+	private static final String ANNOUNCEMENT_REQUEST_ATTRIBUTE = SessionScopeBean.class.getName() + ".announcement";
 
 	private static AnnouncementVO getAnnouncement() {
+		// the announcement query is not cached, so load it once per request only
+		FacesContext context = FacesContext.getCurrentInstance();
+		if (context != null && context.getAttributes().containsKey(ANNOUNCEMENT_REQUEST_ATTRIBUTE)) {
+			return (AnnouncementVO) context.getAttributes().get(ANNOUNCEMENT_REQUEST_ATTRIBUTE);
+		}
+		AnnouncementVO announcement = null;
 		try {
-			return WebUtil.getServiceLocator().getToolsService().getAnnouncement();
+			announcement = WebUtil.getServiceLocator().getToolsService().getAnnouncement();
 		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
 		}
-		return null;
+		if (context != null) {
+			context.getAttributes().put(ANNOUNCEMENT_REQUEST_ATTRIBUTE, announcement);
+		}
+		return announcement;
 	}
 
 	private static Collection<LocaleVO> getLocales() {

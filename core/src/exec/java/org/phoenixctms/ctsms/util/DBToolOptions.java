@@ -198,6 +198,9 @@ public final class DBToolOptions {
 	public static final String RUN_DAILY_JOBS_OPT = "rdj";
 	public static final String RUN_WEEKLY_JOBS_OPT = "rwj";
 	public static final String RUN_MONTHLY_JOBS_OPT = "rmj";
+	public static final String CREATE_ANNOUNCEMENT_OPT = "ca";
+	public static final String HIDE_ANNOUNCEMENTS_OPT = "ha";
+	public static final String LIST_ANNOUNCEMENTS_OPT = "la";
 	private final static HashMap<String, Option> taskOptionMap = new HashMap<String, Option>();
 	private final static HashMap<String, Option> optionalOptionMap = new HashMap<String, Option>();
 	private final static HashMap<String, LinkedHashSet<LockId>> taskLockIdsMap = new HashMap<String, LinkedHashSet<LockId>>();
@@ -405,6 +408,10 @@ public final class DBToolOptions {
 				"export proband inventory bookings of trials", 1));
 		tasks.addOption(registerTaskOption(EXPORT_VISIT_SCHEDULE_APPOINTMENTS_OPT, "export_visit_schedule_appointments",
 				"export visit schedule appointments", 1));
+		tasks.addOption(registerTaskOption(CREATE_ANNOUNCEMENT_OPT, "create_announcement",
+				"create an announcement for the status bar of logged-in users, e.g. a planned downtime (the newest visible one is shown; max. 1024 characters, HTML allowed)", 1));
+		tasks.addOption(registerTaskOption(HIDE_ANNOUNCEMENTS_OPT, "hide_announcements", "hide all visible announcements, or the one given by -" + ID_OPT, 0));
+		tasks.addOption(registerTaskOption(LIST_ANNOUNCEMENTS_OPT, "list_announcements", "list all announcements", 0));
 		tasks.setRequired(true);
 		options.addOptionGroup(tasks);
 		options.addOption(registerOptionalOption(FORCE_OPT, "force", "skip confirmation promt", 0));

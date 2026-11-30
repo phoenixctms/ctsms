@@ -305,6 +305,9 @@
 		id="journalPurger"
 		class="org.phoenixctms.ctsms.executable.JournalPurger" />
 	<bean
+		id="announcementManager"
+		class="org.phoenixctms.ctsms.executable.AnnouncementManager" />
+	<bean
 		id="jobOutput"
 		class="org.phoenixctms.ctsms.util.JobOutput">
 		<property
