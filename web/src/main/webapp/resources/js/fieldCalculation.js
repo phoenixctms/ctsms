@@ -1133,6 +1133,11 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 		}
 	}
 	
+	// timestamp values are kept in the system time zone, so an unchanged instant compares equal (ZonedDateTime.equals compares the zone too)
+	function _toSystemTimeZone(timestamp) {
+		return timestamp != null ? timestamp.withZoneSameInstant(JSJoda.ZoneId.of(SYSTEM_TIMEZONE_ID)) : null;
+	}
+
 	function _parseDateTime(input,pattern,zone) {
 		if (input == null || input.length == 0) {
 			return null;
@@ -1593,14 +1598,14 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 				break;
 			case "TIMESTAMP":
 				if (typeof newValue === 'string') {
-					inputFieldVariableValue.timestampValue = _parseDateTime(newValue,INPUT_DATETIME_PATTERN,(inputFieldVariableValue.userTimeZone ? INPUT_TIMEZONE_ID : SYSTEM_TIMEZONE_ID));
+					inputFieldVariableValue.timestampValue = _toSystemTimeZone(_parseDateTime(newValue,INPUT_DATETIME_PATTERN,(inputFieldVariableValue.userTimeZone ? INPUT_TIMEZONE_ID : SYSTEM_TIMEZONE_ID)));
 				} else if (newValue instanceof JSJoda.LocalDateTime) {
-					inputFieldVariableValue.timestampValue = JSJoda.ZonedDateTime.of(
+					inputFieldVariableValue.timestampValue = _toSystemTimeZone(JSJoda.ZonedDateTime.of(
 							newValue,
 							JSJoda.ZoneId.of(inputFieldVariableValue.userTimeZone ? INPUT_TIMEZONE_ID : SYSTEM_TIMEZONE_ID)
-					);
+					));
 				} else if (newValue instanceof JSJoda.ZonedDateTime) {
-					inputFieldVariableValue.timestampValue = newValue;
+					inputFieldVariableValue.timestampValue = _toSystemTimeZone(newValue);
 				} else if (newValue instanceof Date) {
 					inputFieldVariableValue.timestampValue = JSJoda.ZonedDateTime.ofInstant(
 							JSJoda.Instant.ofEpochMilli(newValue.getTime()), // a Date is an instant, not a wall clock time of the browser

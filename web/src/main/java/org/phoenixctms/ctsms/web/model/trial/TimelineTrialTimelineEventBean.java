@@ -351,8 +351,9 @@ public class TimelineTrialTimelineEventBean extends TimelineEventBeanBase {
 				timelineEvents = WebUtil
 						.getServiceLocator()
 						.getTrialService()
-						.getTimelineEventInterval(WebUtil.getAuthentication(), filterTrialId, filterDepartmentId, filterStatusId, filterTypeId, showAll ? null : true, rangeStart,
-								rangeEnd);
+						.getTimelineEventInterval(WebUtil.getAuthentication(), filterTrialId, filterDepartmentId, filterStatusId, filterTypeId, showAll ? null : true,
+								// timeline events are days, drawn at midnight of the client time zone: query them by the days of the visible range
+								DateUtil.clientDayToSystem(rangeStart), DateUtil.clientDayToSystem(rangeEnd));
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			} catch (AuthenticationException e) {
 				WebUtil.publishException(e);
