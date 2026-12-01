@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 
@@ -54,6 +55,7 @@ import org.phoenixctms.ctsms.web.model.SessionScopeBean;
 import org.phoenixctms.ctsms.web.model.shared.search.querytext.QueryTextAgent;
 import org.phoenixctms.ctsms.web.model.shared.search.querytext.QueryTextAnswer;
 import org.phoenixctms.ctsms.web.model.shared.search.querytext.QueryTextRun;
+import org.phoenixctms.ctsms.web.model.shared.search.querytext.QueryTextStep;
 import org.phoenixctms.ctsms.web.model.shared.search.querytext.QueryTextTools;
 import org.phoenixctms.ctsms.web.model.shared.search.querytext.QueryTextValues;
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
@@ -1735,8 +1737,36 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 		return queryTextRun != null;
 	}
 
-	public List<String> getQueryTextRunSteps() {
-		return queryTextRun != null ? queryTextRun.getSteps() : new ArrayList<String>();
+	public List<QueryTextStep> getQueryTextRunSteps() {
+		return queryTextRun != null ? queryTextRun.getSteps() : new ArrayList<QueryTextStep>();
+	}
+
+	/**
+	 * The question above the Query Agent editor, such as which probands the user is looking for.
+	 */
+	public String getQueryTextQuestion() {
+		DBModule dbModule = getDBModule();
+		return dbModule == null ? "" : Labels.getStringLocalized("search_query_text_question_" + dbModule.name().toLowerCase(Locale.ROOT));
+	}
+
+	/**
+	 * The title, description and Note of a finished run, shown in a box below the steps; empty lines are left out.
+	 */
+	public List<String> getQueryTextRunSummary() {
+		ArrayList<String> summary = new ArrayList<String>();
+		QueryTextRun run = queryTextRun;
+		if (run != null && run.getStatus() == QueryTextRun.Status.DONE) {
+			if (!CommonUtil.isEmptyString(run.getTitle())) {
+				summary.add(Labels.getMessageLocalized("search_query_text_llm_title_comment", oneLine(run.getTitle())));
+			}
+			if (!CommonUtil.isEmptyString(run.getDescription())) {
+				summary.add(Labels.getMessageLocalized("search_query_text_llm_description_comment", oneLine(run.getDescription())));
+			}
+			if (!CommonUtil.isEmptyString(run.getNote())) {
+				summary.add(Labels.getMessageLocalized("search_query_text_llm_note_comment", oneLine(run.getNote())));
+			}
+		}
+		return summary;
 	}
 
 	public String getQueryTextRunStatus() {
