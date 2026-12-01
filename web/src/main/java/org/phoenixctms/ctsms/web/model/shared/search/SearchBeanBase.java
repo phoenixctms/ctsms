@@ -197,9 +197,9 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 	private static final String QUERY_TEXT_EDITOR_CLIENT_ID = "search_form:tabView:query_text";
 	private static final String QUERY_TEXT_PANEL_CLIENT_ID = "search_form:tabView:query_text_panel";
 	private static final String INTERMEDIATE_SETS_PANEL_CLIENT_ID = "search_form:tabView:intermediate_sets_panel";
-	private static final String QUERY_TEXT_INQUIRY_PROPERTY = "proband.inquiryValues.inquiry.id";
-	private static final String QUERY_TEXT_TAG_PROPERTY = "proband.trialParticipations.tagValues.tag.id";
-	private static final String QUERY_TEXT_ECRF_FIELD_PROPERTY = "proband.trialParticipations.ecrfValues.ecrfField.id";
+	private static final String QUERY_TEXT_INQUIRY_PROPERTY = QueryTextTools.INQUIRY_PROPERTY;
+	private static final String QUERY_TEXT_TAG_PROPERTY = QueryTextTools.PROBAND_LIST_ATTRIBUTE_PROPERTY;
+	private static final String QUERY_TEXT_ECRF_FIELD_PROPERTY = QueryTextTools.ECRF_FIELD_PROPERTY;
 	private String queryText;
 	private String queryTextFormat;
 	// holds the worker thread, so it is not serialized with the view
@@ -1891,18 +1891,21 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 		boolean json = QUERY_TEXT_FORMAT_JSON.equals(queryTextFormat);
 		// collecting facets across inquiries, eCRF fields and proband list attributes only fits modules that can bind them,
 		// and goes first as it holds placeholders itself
-		String facets = "";
+		String facets;
 		if (findQueryTextProperty(QUERY_TEXT_INQUIRY_PROPERTY) != null || findQueryTextProperty(QUERY_TEXT_TAG_PROPERTY) != null
 				|| findQueryTextProperty(QUERY_TEXT_ECRF_FIELD_PROPERTY) != null) {
 			facets = Labels.getStringLocalized(agent ? "search_query_text_agent_prompt_facets" : "search_query_text_prompt_facets");
-			if (!CommonUtil.isEmptyString(facets)) {
-				// a properties value loses its leading blanks, so the first line gets the indent of the composition lines back
-				if (!facets.startsWith(" ")) {
-					facets = "  " + facets;
-				}
-				if (!facets.endsWith("\n")) {
-					facets += "\n";
-				}
+		} else {
+			// without it, a model asked for conditions or measurements in e.g. the trial search keeps looking for fields that this search cannot compare
+			facets = Labels.getStringLocalized("search_query_text_prompt_no_fields");
+		}
+		if (!CommonUtil.isEmptyString(facets)) {
+			// a properties value loses its leading blanks, so the first line gets the indent of the composition lines back
+			if (!facets.startsWith(" ")) {
+				facets = "  " + facets;
+			}
+			if (!facets.endsWith("\n")) {
+				facets += "\n";
 			}
 		}
 		String prompt = template.replace("{facets}", facets == null ? "" : facets);

@@ -62,6 +62,10 @@ public class QueryTextTools {
 	public static final String COLLECT_FACET = "collectFacet";
 	public static final String PARSE_QUERY = "parseQuery";
 	public static final String CHECK_SETS = "checkSets";
+	// the properties that take the uniqueName from the trial tools
+	public static final String INQUIRY_PROPERTY = "proband.inquiryValues.inquiry.id";
+	public static final String PROBAND_LIST_ATTRIBUTE_PROPERTY = "proband.trialParticipations.tagValues.tag.id";
+	public static final String ECRF_FIELD_PROPERTY = "proband.trialParticipations.ecrfValues.ecrfField.id";
 	private static final int PAGE_SIZE = 100;
 	// the lines of the result sets and of the set steps checkSets lists
 	private static final int MAX_SET_LINES = 60;
@@ -705,6 +709,23 @@ public class QueryTextTools {
 	}
 
 	// only the proband search binds inquiries, eCRF fields and proband list attributes
+	/**
+	 * Whether the agent gets this tool. In a search module without properties for the answers of inquiries, eCRF fields or proband list attributes,
+	 * such as the trial search, their tools can only answer that nothing matches, and the model goes on searching with other terms until the tool call limit.
+	 */
+	public boolean isAvailable(String toolName) {
+		if (COLLECT_FACET.equals(toolName) || SEARCH_INPUT_FIELDS.equals(toolName)) {
+			return hasFieldCollections();
+		} else if (SEARCH_TRIAL_INQUIRIES.equals(toolName)) {
+			return findProperty(INQUIRY_PROPERTY) != null;
+		} else if (SEARCH_TRIAL_PROBAND_LIST_ATTRIBUTES.equals(toolName)) {
+			return findProperty(PROBAND_LIST_ATTRIBUTE_PROPERTY) != null;
+		} else if (SEARCH_TRIAL_ECRF_FIELDS.equals(toolName)) {
+			return findProperty(ECRF_FIELD_PROPERTY) != null;
+		}
+		return true;
+	}
+
 	private boolean hasFieldCollections() {
 		FieldCollection[] collections = FieldCollection.values();
 		for (int i = 0; i < collections.length; i++) {
