@@ -6,6 +6,11 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
@@ -20,17 +25,19 @@ import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.ToolExecutionResultMessage;
 import dev.langchain4j.memory.chat.MessageWindowChatMemory;
-import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.StreamingChatModel;
 import dev.langchain4j.model.chat.listener.ChatModelErrorContext;
 import dev.langchain4j.model.chat.listener.ChatModelListener;
 import dev.langchain4j.model.chat.listener.ChatModelRequestContext;
 import dev.langchain4j.model.chat.listener.ChatModelResponseContext;
 import dev.langchain4j.model.chat.response.ChatResponse;
-import dev.langchain4j.model.openai.OpenAiChatModel;
-import dev.langchain4j.model.openai.OpenAiChatModel.OpenAiChatModelBuilder;
+import dev.langchain4j.model.chat.response.StreamingHandle;
+import dev.langchain4j.model.openai.OpenAiStreamingChatModel;
+import dev.langchain4j.model.openai.OpenAiStreamingChatModel.OpenAiStreamingChatModelBuilder;
 import dev.langchain4j.model.output.FinishReason;
 import dev.langchain4j.model.output.TokenUsage;
 import dev.langchain4j.service.AiServices;
+import dev.langchain4j.service.TokenStream;
 import dev.langchain4j.service.tool.AiServiceTool;
 import dev.langchain4j.service.tool.ToolArgumentsErrorHandler;
 import dev.langchain4j.service.tool.ToolExecutionErrorHandler;
@@ -48,6 +55,8 @@ public final class QueryTextAgent {
 	private static final String START_ATTRIBUTE = "start";
 	private static final String THREAD_NAME = "query-text-agent";
 	private static final long WATCHDOG_INTERVAL_MILLIS = 10000L;
+	// how often the worker checks whether the model or a tool is still at work
+	private static final long STREAM_CHECK_INTERVAL_MILLIS = 1000L;
 	// the view polls every 2 s, but a poll can wait behind a long search in the ajax queue
 	private static final long UNPOLLED_CANCEL_MILLIS = 120000L;
 	// the tool rounds of one run with their results, well above max tool calls times the calls per round
@@ -101,10 +110,12 @@ public final class QueryTextAgent {
 				ToolExecutionResultMessage result = (ToolExecutionResultMessage) messages.get(i);
 				step("   " + result.toolName() + " -> " + abbreviate(result.text()));
 			}
+			run.startRound(round + 1);
 		}
 
 		@Override
 		public void onResponse(ChatModelResponseContext context) {
+			run.endRound();
 			ChatResponse response = context.chatResponse();
 			AiMessage message = response.aiMessage();
 			// each round overwrites it, so it ends with the finish reason of the round that gave the answer
@@ -137,6 +148,7 @@ public final class QueryTextAgent {
 
 		@Override
 		public void onError(ChatModelErrorContext context) {
+			run.endRound();
 			if (run.getStatus() == QueryTextRun.Status.CANCELLED) {
 				// the cancel interrupted the request; the run already says so
 				step("#" + (round + 1) + " " + elapsed(context.attributes()) + ", stopped");
@@ -185,19 +197,23 @@ public final class QueryTextAgent {
 		return Settings.getString(SettingCodes.QUERY_TEXT_LLM_URL, Bundle.SETTINGS, DefaultSettings.QUERY_TEXT_LLM_URL);
 	}
 
-	private static ChatModel createChatModel(QueryTextRun run) {
+	/**
+	 * How long the model may stream nothing and no tool may run before the run is given up. For a streamed answer, the http timeout only covers the wait
+	 * for the response headers.
+	 */
+	private static long getTimeoutMillis() {
 		int timeout = Settings.getInt(SettingCodes.QUERY_TEXT_LLM_TIMEOUT_MS, Bundle.SETTINGS, DefaultSettings.QUERY_TEXT_LLM_TIMEOUT_MS);
-		if (timeout <= 0) {
-			timeout = DefaultSettings.QUERY_TEXT_LLM_TIMEOUT_MS;
-		}
+		return timeout > 0 ? timeout : DefaultSettings.QUERY_TEXT_LLM_TIMEOUT_MS;
+	}
+
+	private static StreamingChatModel createChatModel(QueryTextRun run) {
 		String apiKey = Settings.getString(SettingCodes.QUERY_TEXT_LLM_API_KEY, Bundle.SETTINGS, DefaultSettings.QUERY_TEXT_LLM_API_KEY);
-		OpenAiChatModelBuilder builder = OpenAiChatModel.builder()
+		OpenAiStreamingChatModelBuilder builder = OpenAiStreamingChatModel.builder()
 				.baseUrl(getUrl().trim())
 				.apiKey(CommonUtil.isEmptyString(apiKey) ? NO_API_KEY : apiKey.trim())
 				.modelName(getModel().trim())
-				.timeout(Duration.ofMillis(timeout))
+				.timeout(Duration.ofMillis(getTimeoutMillis()))
 				.temperature(Settings.getDouble(SettingCodes.QUERY_TEXT_LLM_TEMPERATURE, Bundle.SETTINGS, DefaultSettings.QUERY_TEXT_LLM_TEMPERATURE))
-				.maxRetries(0)
 				// only read for the step log, it is not sent back to the model
 				.returnThinking(true)
 				.listeners(Collections.singletonList(new RoundListener(run)));
@@ -207,6 +223,61 @@ public final class QueryTextAgent {
 			builder.maxTokens(maxTokens);
 		}
 		return builder.build();
+	}
+
+	/**
+	 * Streams the model rounds and tool calls of one request into the live line of the run and waits for the final answer. Gives up when the model streams
+	 * nothing and no tool runs for the timeout, and stops the stream when the run is cancelled, so the model server stops generating as well.
+	 */
+	private static String complete(TokenStream stream, QueryTextRun run) throws Exception {
+		CompletableFuture<ChatResponse> done = new CompletableFuture<ChatResponse>();
+		// the handle to stop the stream comes with the streamed pieces
+		AtomicReference<StreamingHandle> handle = new AtomicReference<StreamingHandle>();
+		stream.onPartialThinkingWithContext((thinking, context) -> {
+			handle.set(context.streamingHandle());
+			run.addRoundText("thinking", thinking.text());
+		}).onPartialResponseWithContext((response, context) -> {
+			handle.set(context.streamingHandle());
+			run.addRoundText("writing", response.text());
+		}).onPartialToolCallWithContext((toolCall, context) -> {
+			handle.set(context.streamingHandle());
+			run.addRoundText("calling " + toolCall.name(), toolCall.partialArguments());
+		}).beforeToolExecution(execution -> run.activity())
+				.onToolExecuted(execution -> run.activity())
+				.onCompleteResponse(done::complete)
+				.onError(done::completeExceptionally)
+				.start();
+		long timeout = getTimeoutMillis();
+		try {
+			while (true) {
+				try {
+					ChatResponse response = done.get(STREAM_CHECK_INTERVAL_MILLIS, TimeUnit.MILLISECONDS);
+					return response.aiMessage() != null ? response.aiMessage().text() : null;
+				} catch (TimeoutException e) {
+					if (run.getInactiveMillis() > timeout) {
+						stop(handle);
+						run.endRound();
+						String message = "no data from the model for " + (timeout / 1000L) + " s";
+						run.addStep("   " + message + ", stopped");
+						throw new TimeoutException(message);
+					}
+				}
+			}
+		} catch (InterruptedException e) {
+			// the run was cancelled
+			stop(handle);
+			throw e;
+		} catch (ExecutionException e) {
+			Throwable cause = e.getCause();
+			throw cause instanceof Exception ? (Exception) cause : e;
+		}
+	}
+
+	private static void stop(AtomicReference<StreamingHandle> handle) {
+		StreamingHandle streamingHandle = handle.get();
+		if (streamingHandle != null && !streamingHandle.isCancelled()) {
+			streamingHandle.cancel();
+		}
 	}
 
 	/**
@@ -233,7 +304,7 @@ public final class QueryTextAgent {
 			maxToolCalls = DefaultSettings.QUERY_TEXT_LLM_MAX_TOOL_CALLS;
 		}
 		QueryTextAssistant assistant = AiServices.builder(QueryTextAssistant.class)
-				.chatModel(createChatModel(run))
+				.streamingChatModel(createChatModel(run))
 				// one assistant per run: the memory keeps the tool results for a follow-up request
 				.chatMemory(MessageWindowChatMemory.withMaxMessages(MAX_MEMORY_MESSAGES))
 				.tools(availableTools(tools))
@@ -245,12 +316,12 @@ public final class QueryTextAgent {
 				.build();
 		Thread thread = new Thread(() -> {
 			try {
-				String answer = assistant.generate(request);
+				String answer = complete(assistant.generate(request), run);
 				QueryTextAnswer parsed = QueryTextAnswer.parse(answer);
 				if (isBlank(answer) && tools.getLastValidText() == null && !run.isTruncated() && run.isRunning() && !isBlank(continueRequest)) {
 					// reasoning models sometimes end with their thinking and no answer; ask once to go on with the lookups done so far
 					run.addStep("   empty answer, asking the model to continue");
-					answer = assistant.generate(continueRequest);
+					answer = complete(assistant.generate(continueRequest), run);
 					parsed = QueryTextAnswer.parse(answer);
 				}
 				// an answer that was not validated may still name the facet groups by their placeholders
