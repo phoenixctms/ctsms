@@ -1897,7 +1897,7 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 			facets = Labels.getStringLocalized(agent ? "search_query_text_agent_prompt_facets" : "search_query_text_prompt_facets");
 		} else {
 			// without it, a model asked for conditions or measurements in e.g. the trial search keeps looking for fields that this search cannot compare
-			facets = Labels.getStringLocalized("search_query_text_prompt_no_fields");
+			facets = Labels.getStringLocalized(agent ? "search_query_text_agent_prompt_no_fields" : "search_query_text_prompt_no_fields");
 		}
 		if (!CommonUtil.isEmptyString(facets)) {
 			// a properties value loses its leading blanks, so the first line gets the indent of the composition lines back
