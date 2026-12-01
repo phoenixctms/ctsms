@@ -10,7 +10,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.concurrent.atomic.AtomicReference;
 
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
@@ -231,8 +230,7 @@ public final class QueryTextAgent {
 	 */
 	private static String complete(TokenStream stream, QueryTextRun run) throws Exception {
 		CompletableFuture<ChatResponse> done = new CompletableFuture<ChatResponse>();
-		// the handle to stop the stream comes with the streamed pieces
-		AtomicReference<StreamingHandle> handle = new AtomicReference<StreamingHandle>();
+		StreamStop handle = new StreamStop();
 		stream.onPartialThinkingWithContext((thinking, context) -> {
 			handle.set(context.streamingHandle());
 			run.addRoundText("thinking", thinking.text());
@@ -242,8 +240,8 @@ public final class QueryTextAgent {
 		}).onPartialToolCallWithContext((toolCall, context) -> {
 			handle.set(context.streamingHandle());
 			run.addRoundText("calling " + toolCall.name(), toolCall.partialArguments());
-		}).beforeToolExecution(execution -> run.activity())
-				.onToolExecuted(execution -> run.activity())
+		}).beforeToolExecution(execution -> run.toolRunning(true))
+				.onToolExecuted(execution -> run.toolRunning(false))
 				.onCompleteResponse(done::complete)
 				.onError(done::completeExceptionally)
 				.start();
@@ -255,7 +253,7 @@ public final class QueryTextAgent {
 					return response.aiMessage() != null ? response.aiMessage().text() : null;
 				} catch (TimeoutException e) {
 					if (run.getInactiveMillis() > timeout) {
-						stop(handle);
+						handle.stop();
 						run.endRound();
 						String message = "no data from the model for " + (timeout / 1000L) + " s";
 						run.addStep("   " + message + ", stopped");
@@ -265,7 +263,7 @@ public final class QueryTextAgent {
 			}
 		} catch (InterruptedException e) {
 			// the run was cancelled
-			stop(handle);
+			handle.stop();
 			throw e;
 		} catch (ExecutionException e) {
 			Throwable cause = e.getCause();
@@ -273,10 +271,31 @@ public final class QueryTextAgent {
 		}
 	}
 
-	private static void stop(AtomicReference<StreamingHandle> handle) {
-		StreamingHandle streamingHandle = handle.get();
-		if (streamingHandle != null && !streamingHandle.isCancelled()) {
-			streamingHandle.cancel();
+	/**
+	 * The handle to stop the stream, which only comes with the streamed pieces. A stop before the first piece, or between rounds, also cancels the handle
+	 * of a piece that arrives later, so the model server stops generating either way.
+	 */
+	private static final class StreamStop {
+
+		private StreamingHandle handle;
+		private boolean stopped;
+
+		synchronized void set(StreamingHandle streamingHandle) {
+			handle = streamingHandle;
+			if (stopped) {
+				cancel();
+			}
+		}
+
+		synchronized void stop() {
+			stopped = true;
+			cancel();
+		}
+
+		private void cancel() {
+			if (handle != null && !handle.isCancelled()) {
+				handle.cancel();
+			}
 		}
 	}
 
