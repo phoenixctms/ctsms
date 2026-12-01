@@ -33,6 +33,8 @@ public class QueryTextRun {
 	private volatile long lastPolledMillis = startMillis;
 	// when the model streamed something or a tool ran last: a run without either for the timeout is stuck
 	private volatile long lastActivityMillis = startMillis;
+	// a tool at work, e.g. counting sets in the database, is activity for as long as it runs
+	private volatile boolean toolRunning;
 	// the model round in progress, shown below the steps while it streams; guarded by steps
 	private int liveRound;
 	private long liveStartMillis;
@@ -53,10 +55,18 @@ public class QueryTextRun {
 	}
 
 	/**
+	 * Notes that a tool starts or finished; langchain4j runs the tools of a round one after the other.
+	 */
+	void toolRunning(boolean running) {
+		toolRunning = running;
+		activity();
+	}
+
+	/**
 	 * How long neither the model streamed anything nor a tool ran.
 	 */
 	long getInactiveMillis() {
-		return System.currentTimeMillis() - lastActivityMillis;
+		return toolRunning ? 0L : System.currentTimeMillis() - lastActivityMillis;
 	}
 
 	/**
