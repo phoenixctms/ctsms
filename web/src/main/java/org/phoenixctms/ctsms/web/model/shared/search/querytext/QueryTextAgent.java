@@ -1,6 +1,7 @@
 package org.phoenixctms.ctsms.web.model.shared.search.querytext;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -30,8 +31,10 @@ import dev.langchain4j.model.openai.OpenAiChatModel.OpenAiChatModelBuilder;
 import dev.langchain4j.model.output.FinishReason;
 import dev.langchain4j.model.output.TokenUsage;
 import dev.langchain4j.service.AiServices;
+import dev.langchain4j.service.tool.AiServiceTool;
 import dev.langchain4j.service.tool.ToolArgumentsErrorHandler;
 import dev.langchain4j.service.tool.ToolExecutionErrorHandler;
+import dev.langchain4j.service.tool.ToolService;
 
 /**
  * Runs the query agent against the OpenAI-compatible chat endpoint configured by query_text_llm_url.
@@ -207,6 +210,21 @@ public final class QueryTextAgent {
 	}
 
 	/**
+	 * The tools of the search module, built by langchain4j as for the whole tools object.
+	 */
+	private static List<AiServiceTool> availableTools(QueryTextTools tools) {
+		List<AiServiceTool> available = new ArrayList<AiServiceTool>();
+		Iterator<AiServiceTool> it = ToolService.findTools(tools).iterator();
+		while (it.hasNext()) {
+			AiServiceTool tool = it.next();
+			if (tools.isAvailable(tool.name())) {
+				available.add(tool);
+			}
+		}
+		return available;
+	}
+
+	/**
 	 * Starts the agent in a background thread. The outcome lands in the run, which the view polls.
 	 */
 	public static void start(String instructions, String request, String continueRequest, QueryTextTools tools, QueryTextRun run) {
@@ -218,7 +236,7 @@ public final class QueryTextAgent {
 				.chatModel(createChatModel(run))
 				// one assistant per run: the memory keeps the tool results for a follow-up request
 				.chatMemory(MessageWindowChatMemory.withMaxMessages(MAX_MEMORY_MESSAGES))
-				.tools(tools)
+				.tools(availableTools(tools))
 				.systemMessageProvider(memoryId -> instructions)
 				.maxSequentialToolsInvocations(maxToolCalls)
 				// bad tool arguments go back to the model, the tools report their own errors as results
