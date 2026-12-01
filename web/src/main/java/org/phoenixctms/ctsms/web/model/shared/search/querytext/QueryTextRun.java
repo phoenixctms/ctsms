@@ -223,8 +223,9 @@ public class QueryTextRun {
 			this.lastValidText = lastValidText;
 			this.lastValidCriterions = lastValidCriterions;
 			endMillis = System.currentTimeMillis();
-			// a run that ran out of tokens without a query ends with that round, not with a done line
-			if (!truncated || (answer != null && answer.trim().length() > 0) || lastValidText != null) {
+			// a run that ran out of tokens without a query ends with that round, not with a done line; an answer of only a title is no query
+			String query = QueryTextAnswer.parse(answer).getQuery();
+			if (!truncated || (query != null && query.trim().length() > 0) || lastValidText != null) {
 				synchronized (steps) {
 					addStep(QueryTextStep.Kind.DONE, false, null, "search_query_text_step_done", QueryTextStep.formatDuration(endMillis - startMillis),
 							Integer.valueOf(rounds), Integer.valueOf(toolCalls));
