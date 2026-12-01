@@ -165,8 +165,15 @@ public final class QueryTextAgent {
 			} else {
 				line.append(", finish ").append(response.finishReason());
 				if (response.finishReason() == FinishReason.LENGTH) {
-					step = new QueryTextStep(QueryTextStep.Kind.ROUND, true, null, "search_query_text_step_round_length", roundNumber, duration,
-							usage != null && usage.outputTokenCount() != null ? usage.outputTokenCount() : Integer.valueOf(maxTokens), Integer.valueOf(maxTokens));
+					Integer outputTokens = usage != null && usage.outputTokenCount() != null ? usage.outputTokenCount() : null;
+					if (maxTokens > 0) {
+						step = new QueryTextStep(QueryTextStep.Kind.ROUND, true, null, "search_query_text_step_round_length", roundNumber, duration,
+								outputTokens != null ? outputTokens : Integer.valueOf(maxTokens), Integer.valueOf(maxTokens));
+					} else {
+						// no limit configured, the server's own limit cut the round off
+						step = new QueryTextStep(QueryTextStep.Kind.ROUND, true, null, "search_query_text_step_round_length_no_limit", roundNumber, duration,
+								outputTokens != null ? outputTokens.toString() : "?");
+					}
 					if (!CommonUtil.isEmptyString(message.thinking())) {
 						// shows where the model went around in circles when it ran out of tokens
 						String end = abbreviateStart(message.thinking());
