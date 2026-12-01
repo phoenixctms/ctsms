@@ -1,5 +1,14 @@
 var oldSearchTabIndex = 0;
 
+// users who see the Query Agent tab start there after the page loaded. The widgets are created in
+// jQuery ready handlers, so wait for the load event; select() runs onTabChange like a click does
+jQuery(window).on("load", function() {
+	if (typeof searchQueryTextTabVisible !== "undefined" && searchQueryTextTabVisible && typeof searchTabView !== "undefined" && searchTabView
+	        && oldSearchTabIndex == 0) {
+		searchTabView.select(1);
+	}
+});
+
 function syncQueryTextEditor() {
 	if (typeof queryTextEditor !== "undefined" && queryTextEditor && queryTextEditor.instance) {
 		queryTextEditor.instance.save();

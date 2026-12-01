@@ -310,13 +310,64 @@ table.ctsms-criterion-position tr:nth-child(2) {
 	height: 160px;
 	overflow-y: auto;
 	padding: 2px 4px;
-	font-family: monospace;
 	font-size: 12px;
 }
 
 .ctsms-query-text-progress-step {
 	white-space: pre-wrap;
-	word-break: break-all;
+	overflow-wrap: anywhere;
+}
+
+/* the model and server, then each finished round as a header with its tool calls below */
+.ctsms-query-text-step-model {
+	opacity: 0.7;
+	margin-bottom: 2px;
+}
+
+.ctsms-query-text-step-round,
+.ctsms-query-text-step-live,
+.ctsms-query-text-step-done {
+	font-weight: bold;
+	margin-top: 2px;
+}
+
+.ctsms-query-text-step-tool,
+.ctsms-query-text-step-thoughts,
+.ctsms-query-text-step-info {
+	padding-left: 16px;
+}
+
+.ctsms-query-text-step-tool::before {
+	content: "\2713\00a0";
+}
+
+.ctsms-query-text-step-tool.ctsms-query-text-step-error::before {
+	content: "\2717\00a0";
+}
+
+/* the round in progress and the end of what the model thinks */
+.ctsms-query-text-step-live,
+.ctsms-query-text-step-thoughts {
+	font-style: italic;
+	opacity: 0.7;
+}
+
+.ctsms-query-text-step-thoughts {
+	font-weight: normal;
+	font-size: 11px;
+}
+
+.ctsms-query-text-step-error {
+	color: #c00;
+}
+
+.ctsms-query-text-question {
+	font-weight: bold;
+}
+
+.ctsms-query-text-progress-summary {
+	margin-top: 4px;
+	padding: 2px 4px;
 }
 
 .ctsms-intermediatesets-chart {

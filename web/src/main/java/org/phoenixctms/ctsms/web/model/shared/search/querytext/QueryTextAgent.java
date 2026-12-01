@@ -1,5 +1,6 @@
 package org.phoenixctms.ctsms.web.model.shared.search.querytext;
 
+import java.net.URI;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -39,6 +40,7 @@ import dev.langchain4j.service.AiServices;
 import dev.langchain4j.service.TokenStream;
 import dev.langchain4j.service.tool.AiServiceTool;
 import dev.langchain4j.service.tool.ToolArgumentsErrorHandler;
+import dev.langchain4j.service.tool.ToolExecution;
 import dev.langchain4j.service.tool.ToolExecutionErrorHandler;
 import dev.langchain4j.service.tool.ToolService;
 
@@ -79,35 +81,50 @@ public final class QueryTextAgent {
 			return flat.length() > STEP_TEXT_LENGTH ? "..." + flat.substring(flat.length() - STEP_TEXT_LENGTH) : flat;
 		}
 
-		private static String elapsed(Map<Object, Object> attributes) {
+		private static long elapsedMillis(Map<Object, Object> attributes) {
 			Object start = attributes.get(START_ATTRIBUTE);
-			return start instanceof Long ? String.format("%.1fs", (System.currentTimeMillis() - (Long) start) / 1000.0) : "?";
+			return start instanceof Long ? System.currentTimeMillis() - (Long) start : -1L;
+		}
+
+		private static String elapsed(Map<Object, Object> attributes) {
+			long millis = elapsedMillis(attributes);
+			return millis >= 0L ? String.format("%.1fs", millis / 1000.0) : "?";
+		}
+
+		private static String duration(Map<Object, Object> attributes) {
+			long millis = elapsedMillis(attributes);
+			return millis >= 0L ? QueryTextStep.formatDuration(millis) : "?";
 		}
 
 		private final QueryTextRun run;
+		private final String model;
+		private final int maxTokens;
 		private int round;
+		private boolean modelChecked;
 
-		private RoundListener(QueryTextRun run) {
+		private RoundListener(QueryTextRun run, String model, int maxTokens) {
 			this.run = run;
+			this.model = model;
+			this.maxTokens = maxTokens;
 		}
 
-		private void step(String step) {
-			run.addStep(step);
-			logger.info("query agent {}", step);
+		// the technical line for the log, which also serves as the tooltip of the step in the panel
+		private static void log(String line) {
+			logger.info("query agent {}", line);
 		}
 
 		@Override
 		public void onRequest(ChatModelRequestContext context) {
 			context.attributes().put(START_ATTRIBUTE, System.currentTimeMillis());
 			List<ChatMessage> messages = context.chatRequest().messages();
-			// the tool results of the previous round are the trailing messages
+			// the tool results of the previous round are the trailing messages; the panel already lists them as the tools ran
 			int first = messages.size();
 			while (first > 0 && messages.get(first - 1) instanceof ToolExecutionResultMessage) {
 				first--;
 			}
 			for (int i = first; i < messages.size(); i++) {
 				ToolExecutionResultMessage result = (ToolExecutionResultMessage) messages.get(i);
-				step("   " + result.toolName() + " -> " + abbreviate(result.text()));
+				log("   " + result.toolName() + " -> " + abbreviate(result.text()));
 			}
 			run.startRound(round + 1);
 		}
@@ -115,8 +132,16 @@ public final class QueryTextAgent {
 		@Override
 		public void onResponse(ChatModelResponseContext context) {
 			run.endRound();
+			run.countRound();
 			ChatResponse response = context.chatResponse();
 			AiMessage message = response.aiMessage();
+			if (!modelChecked) {
+				modelChecked = true;
+				// e.g. the model server loaded another model than the one configured
+				if (!CommonUtil.isEmptyString(response.modelName()) && !response.modelName().equalsIgnoreCase(model)) {
+					run.addStep(QueryTextStep.Kind.MODEL, false, null, "search_query_text_step_model_used", response.modelName());
+				}
+			}
 			// each round overwrites it, so it ends with the finish reason of the round that gave the answer
 			run.setTruncated(response.finishReason() == FinishReason.LENGTH);
 			StringBuilder line = new StringBuilder();
@@ -126,34 +151,56 @@ public final class QueryTextAgent {
 			if (usage != null) {
 				line.append(", tokens ").append(usage.inputTokenCount()).append('/').append(usage.outputTokenCount());
 			}
+			Integer roundNumber = Integer.valueOf(round);
+			String duration = duration(context.attributes());
+			QueryTextStep thoughts = null;
+			QueryTextStep step;
 			if (message.hasToolExecutionRequests()) {
 				Iterator<ToolExecutionRequest> it = message.toolExecutionRequests().iterator();
 				while (it.hasNext()) {
 					ToolExecutionRequest request = it.next();
 					line.append("\n   ").append(request.name()).append(' ').append(abbreviate(request.arguments()));
 				}
+				step = new QueryTextStep(QueryTextStep.Kind.ROUND, false, line.toString(), "search_query_text_step_round", roundNumber, duration);
 			} else {
 				line.append(", finish ").append(response.finishReason());
-				if (response.finishReason() == FinishReason.LENGTH && !CommonUtil.isEmptyString(message.thinking())) {
-					// shows where the model went around in circles when it ran out of tokens
-					line.append("\n   thinking end: ").append(abbreviateStart(message.thinking()));
+				if (response.finishReason() == FinishReason.LENGTH) {
+					step = new QueryTextStep(QueryTextStep.Kind.ROUND, true, null, "search_query_text_step_round_length", roundNumber, duration,
+							usage != null && usage.outputTokenCount() != null ? usage.outputTokenCount() : Integer.valueOf(maxTokens), Integer.valueOf(maxTokens));
+					if (!CommonUtil.isEmptyString(message.thinking())) {
+						// shows where the model went around in circles when it ran out of tokens
+						String end = abbreviateStart(message.thinking());
+						line.append("\n   thinking end: ").append(end);
+						thoughts = new QueryTextStep(QueryTextStep.Kind.THOUGHTS, false, null, "search_query_text_step_thoughts", end);
+					}
+				} else {
+					step = new QueryTextStep(QueryTextStep.Kind.ROUND, false, null, "search_query_text_step_round_answer", roundNumber, duration);
 				}
 				if (!CommonUtil.isEmptyString(message.text())) {
 					line.append("\n   answer: ").append(abbreviate(message.text()));
 				}
 			}
-			step(line.toString());
+			log(line.toString());
+			run.addStep(step.withDetail(line.toString()));
+			if (thoughts != null) {
+				run.addStep(thoughts);
+			}
 		}
 
 		@Override
 		public void onError(ChatModelErrorContext context) {
 			run.endRound();
+			Integer roundNumber = Integer.valueOf(round + 1);
 			if (run.getStatus() == QueryTextRun.Status.CANCELLED) {
 				// the cancel interrupted the request; the run already says so
-				step("#" + (round + 1) + " " + elapsed(context.attributes()) + ", stopped");
+				log("#" + roundNumber + " " + elapsed(context.attributes()) + ", stopped");
+				run.addStep(QueryTextStep.Kind.ROUND, false, null, "search_query_text_step_round_stopped", roundNumber, duration(context.attributes()));
 				return;
 			}
-			step("#" + (round + 1) + " " + elapsed(context.attributes()) + ", failed: " + describeError(context.error()));
+			String error = describeError(context.error());
+			log("#" + roundNumber + " " + elapsed(context.attributes()) + ", failed: " + error);
+			run.addStep(QueryTextStep.Kind.ROUND, true, error, "search_query_text_step_round_failed", roundNumber, duration(context.attributes()),
+					context.error() != null && !CommonUtil.isEmptyString(context.error().getMessage()) ? context.error().getMessage() : error);
 		}
 	}
 
@@ -205,8 +252,13 @@ public final class QueryTextAgent {
 		return timeout > 0 ? timeout : DefaultSettings.QUERY_TEXT_LLM_TIMEOUT_MS;
 	}
 
+	private static int getMaxTokens() {
+		return Settings.getInt(SettingCodes.QUERY_TEXT_LLM_MAX_TOKENS, Bundle.SETTINGS, DefaultSettings.QUERY_TEXT_LLM_MAX_TOKENS);
+	}
+
 	private static StreamingChatModel createChatModel(QueryTextRun run) {
 		String apiKey = Settings.getString(SettingCodes.QUERY_TEXT_LLM_API_KEY, Bundle.SETTINGS, DefaultSettings.QUERY_TEXT_LLM_API_KEY);
+		int maxTokens = getMaxTokens();
 		OpenAiStreamingChatModelBuilder builder = OpenAiStreamingChatModel.builder()
 				.baseUrl(getUrl().trim())
 				.apiKey(CommonUtil.isEmptyString(apiKey) ? NO_API_KEY : apiKey.trim())
@@ -215,9 +267,8 @@ public final class QueryTextAgent {
 				.temperature(Settings.getDouble(SettingCodes.QUERY_TEXT_LLM_TEMPERATURE, Bundle.SETTINGS, DefaultSettings.QUERY_TEXT_LLM_TEMPERATURE))
 				// only read for the step log, it is not sent back to the model
 				.returnThinking(true)
-				.listeners(Collections.singletonList(new RoundListener(run)));
+				.listeners(Collections.singletonList(new RoundListener(run, getModel().trim(), maxTokens)));
 		// a model that keeps thinking stops with finish reason LENGTH, instead of running into the timeout
-		int maxTokens = Settings.getInt(SettingCodes.QUERY_TEXT_LLM_MAX_TOKENS, Bundle.SETTINGS, DefaultSettings.QUERY_TEXT_LLM_MAX_TOKENS);
 		if (maxTokens > 0) {
 			builder.maxTokens(maxTokens);
 		}
@@ -225,23 +276,62 @@ public final class QueryTextAgent {
 	}
 
 	/**
+	 * The first line of the run: the model, the server's host (never the key or the full URL), and the limits of a step.
+	 */
+	private static void addModelStep(QueryTextRun run) {
+		String host;
+		try {
+			host = URI.create(getUrl().trim()).getHost();
+		} catch (IllegalArgumentException e) {
+			host = null;
+		}
+		String timeout = QueryTextStep.formatDuration(getTimeoutMillis());
+		int maxTokens = getMaxTokens();
+		if (maxTokens > 0) {
+			run.addStep(QueryTextStep.Kind.MODEL, false, null, "search_query_text_step_model", getModel().trim(), host == null ? "?" : host, Integer.valueOf(maxTokens),
+					timeout);
+		} else {
+			run.addStep(QueryTextStep.Kind.MODEL, false, null, "search_query_text_step_model_no_limit", getModel().trim(), host == null ? "?" : host, timeout);
+		}
+	}
+
+	/**
+	 * A finished tool call as one line of the panel: the summary the tool gave, with the call and its result as the tooltip.
+	 */
+	private static void addToolStep(QueryTextRun run, QueryTextTools tools, ToolExecution execution) {
+		run.countToolCall();
+		String name = execution.request() != null ? execution.request().name() : "?";
+		String detail = name + " " + RoundListener.abbreviate(execution.request() != null ? execution.request().arguments() : null) + "\n-> "
+				+ RoundListener.abbreviate(execution.result());
+		QueryTextStep step = tools.takeStep();
+		if (step == null || execution.hasFailed()) {
+			step = new QueryTextStep(QueryTextStep.Kind.TOOL, true, null, "search_query_text_step_tool_error", QueryTextStep.toolAction(name),
+					RoundListener.abbreviate(execution.result()));
+		}
+		run.addStep(step.withDetail(detail));
+	}
+
+	/**
 	 * Streams the model rounds and tool calls of one request into the live line of the run and waits for the final answer. Gives up when the model streams
 	 * nothing and no tool runs for the timeout, and stops the stream when the run is cancelled, so the model server stops generating as well.
 	 */
-	private static String complete(TokenStream stream, QueryTextRun run) throws Exception {
+	private static String complete(TokenStream stream, QueryTextRun run, QueryTextTools tools) throws Exception {
 		CompletableFuture<ChatResponse> done = new CompletableFuture<ChatResponse>();
 		StreamStop handle = new StreamStop();
 		stream.onPartialThinkingWithContext((thinking, context) -> {
 			handle.set(context.streamingHandle());
-			run.addRoundText("thinking", thinking.text());
+			run.addRoundText(QueryTextRun.LiveKind.THINKING, null, thinking.text());
 		}).onPartialResponseWithContext((response, context) -> {
 			handle.set(context.streamingHandle());
-			run.addRoundText("writing", response.text());
+			run.addRoundText(QueryTextRun.LiveKind.WRITING, null, response.text());
 		}).onPartialToolCallWithContext((toolCall, context) -> {
 			handle.set(context.streamingHandle());
-			run.addRoundText("calling " + toolCall.name(), toolCall.partialArguments());
+			run.addRoundText(QueryTextRun.LiveKind.TOOL_CALL, toolCall.name(), toolCall.partialArguments());
 		}).beforeToolExecution(execution -> run.toolRunning(true))
-				.onToolExecuted(execution -> run.toolRunning(false))
+				.onToolExecuted(execution -> {
+					run.toolRunning(false);
+					addToolStep(run, tools, execution);
+				})
 				.onCompleteResponse(done::complete)
 				.onError(done::completeExceptionally)
 				.start();
@@ -256,7 +346,8 @@ public final class QueryTextAgent {
 						handle.stop();
 						run.endRound();
 						String message = "no data from the model for " + (timeout / 1000L) + " s";
-						run.addStep("   " + message + ", stopped");
+						logger.info("query agent {}, stopped", message);
+						run.addStep(QueryTextStep.Kind.INFO, true, message, "search_query_text_step_timeout", QueryTextStep.formatDuration(timeout));
 						throw new TimeoutException(message);
 					}
 				}
@@ -333,29 +424,25 @@ public final class QueryTextAgent {
 				.toolArgumentsErrorHandler(ToolArgumentsErrorHandler.sendExceptionMessageToLlm())
 				.toolExecutionErrorHandler(ToolExecutionErrorHandler.failInvocationUnlessVisibleToLlm())
 				.build();
+		addModelStep(run);
+		tools.setReportSteps(true);
 		Thread thread = new Thread(() -> {
 			try {
-				String answer = complete(assistant.generate(request), run);
+				String answer = complete(assistant.generate(request), run, tools);
 				QueryTextAnswer parsed = QueryTextAnswer.parse(answer);
 				if (isBlank(answer) && tools.getLastValidText() == null && !run.isTruncated() && run.isRunning() && !isBlank(continueRequest)) {
 					// reasoning models sometimes end with their thinking and no answer; ask once to go on with the lookups done so far
-					run.addStep("   empty answer, asking the model to continue");
-					answer = complete(assistant.generate(continueRequest), run);
+					logger.info("query agent    empty answer, asking the model to continue");
+					run.addStep(QueryTextStep.Kind.INFO, false, null, "search_query_text_step_continue");
+					answer = complete(assistant.generate(continueRequest), run, tools);
 					parsed = QueryTextAnswer.parse(answer);
 				}
 				// an answer that was not validated may still name the facet groups by their placeholders
 				answer = tools.expandFacets(answer);
 				parsed = QueryTextAnswer.parse(answer);
-				if (!CommonUtil.isEmptyString(parsed.getTitle())) {
-					run.addStep("   title: " + parsed.getTitle());
-				}
-				if (!CommonUtil.isEmptyString(parsed.getDescription())) {
-					run.addStep("   description: " + parsed.getDescription());
-				}
-				if (!CommonUtil.isEmptyString(parsed.getNote())) {
-					run.addStep("   note: " + parsed.getNote());
-				}
-				run.done(answer, parsed.getNote(), tools.getLastValidText(), tools.getLastValidCriterions());
+				// the panel shows them in a box of their own
+				logger.info("query agent    title: {}, description: {}, note: {}", parsed.getTitle(), parsed.getDescription(), parsed.getNote());
+				run.done(answer, parsed.getTitle(), parsed.getDescription(), parsed.getNote(), tools.getLastValidText(), tools.getLastValidCriterions());
 			} catch (Exception e) {
 				if (run.getStatus() == QueryTextRun.Status.CANCELLED) {
 					// cancelling interrupts the model request, which is no failure

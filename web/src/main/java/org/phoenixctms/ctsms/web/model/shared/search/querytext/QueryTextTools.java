@@ -92,6 +92,7 @@ public class QueryTextTools {
 	private static final Pattern FACET_PLACEHOLDER = Pattern.compile("\\{\\s*(F\\d+)((?:\\s*-\\s*B\\d+)*)\\s*\\}", Pattern.CASE_INSENSITIVE);
 	private static final Pattern BRANCH_EXCLUSION = Pattern.compile("-\\s*(B\\d+)", Pattern.CASE_INSENSITIVE);
 	private static final String NO_MATCHES = "no matches";
+	private static final String ERROR_PREFIX = "error: ";
 	private static final String NO_FIELD_COLLECTIONS = "error: this search has no inquiries, eCRF fields or proband list attributes to collect from";
 	private final AuthenticationVO auth;
 	private final DBModule module;
@@ -103,6 +104,9 @@ public class QueryTextTools {
 	private String lastValidText;
 	private Collection<CriterionInVO> lastValidCriterions;
 	private HashMap<Long, CriterionTieVO> ties;
+	// the agent shows each tool call in the progress panel; the REST API does not
+	private boolean reportSteps;
+	private QueryTextStep pendingStep;
 
 	public QueryTextTools(AuthenticationVO auth, DBModule module, Integer maxCriterions, Collection<CriterionPropertyVO> properties, boolean json) {
 		this.json = json;
@@ -110,6 +114,39 @@ public class QueryTextTools {
 		this.module = module;
 		this.maxCriterions = maxCriterions;
 		this.properties = properties;
+	}
+
+	public void setReportSteps(boolean reportSteps) {
+		this.reportSteps = reportSteps;
+	}
+
+	/**
+	 * The summary of the last tool call for the progress panel, such as the number of fields found. The agent takes it once the tool has finished;
+	 * langchain4j runs the tools of a run one after the other.
+	 */
+	public QueryTextStep takeStep() {
+		QueryTextStep step = pendingStep;
+		pendingStep = null;
+		return step;
+	}
+
+	private void report(String key, Object... args) {
+		if (reportSteps) {
+			pendingStep = new QueryTextStep(QueryTextStep.Kind.TOOL, false, null, key, args);
+		}
+	}
+
+	// reports the error a tool returns to the model
+	private String reportError(String toolName, String errorText) {
+		if (reportSteps) {
+			pendingStep = new QueryTextStep(QueryTextStep.Kind.TOOL, true, null, "search_query_text_step_tool_error", QueryTextStep.toolAction(toolName),
+					errorText.startsWith(ERROR_PREFIX) ? errorText.substring(ERROR_PREFIX.length()) : errorText);
+		}
+		return errorText;
+	}
+
+	private static Integer count(int value) {
+		return Integer.valueOf(value);
 	}
 
 	/**
@@ -292,7 +329,7 @@ public class QueryTextTools {
 	}
 
 	private static String errorText(Exception e) {
-		return "error: " + e.getMessage();
+		return ERROR_PREFIX + e.getMessage();
 	}
 
 	@Tool(name = SEARCH_TRIALS, value = "Search trials whose name contains the given text. Returns one line per trial: id | name | title.")
@@ -300,16 +337,19 @@ public class QueryTextTools {
 		try {
 			Collection<TrialOutVO> trials = WebUtil.getServiceLocator().getTrialService().getTrialList(auth, null, null, createPsf("name", namePart));
 			StringBuilder result = new StringBuilder();
+			int count = 0;
 			if (trials != null) {
 				Iterator<TrialOutVO> it = trials.iterator();
 				while (it.hasNext()) {
 					TrialOutVO trial = it.next();
 					appendLine(result, trial.getId() + " | " + trial.getName() + " | " + trial.getTitle());
+					count++;
 				}
 			}
+			report("search_query_text_step_search_trials", namePart, count(count));
 			return result.length() > 0 ? result.toString() : NO_MATCHES;
 		} catch (AuthenticationException | AuthorisationException | ServiceException | IllegalArgumentException e) {
-			return errorText(e);
+			return reportError(SEARCH_TRIALS, errorText(e));
 		}
 	}
 
@@ -330,11 +370,13 @@ public class QueryTextTools {
 			StringBuilder result = new StringBuilder();
 			int count = 0;
 			int checked = 0;
+			boolean more = false;
 			Iterator<InputFieldOutVO> it = fields.values().iterator();
 			while (it.hasNext()) {
 				// the usage counts cost up to three queries per field, so stop at the first fields in use
 				if (count >= MAX_INPUT_FIELDS || checked >= MAX_CHECKED_INPUT_FIELDS) {
 					appendLine(result, "more fields match, search again with a more specific text");
+					more = true;
 					break;
 				}
 				InputFieldOutVO field = it.next();
@@ -344,9 +386,10 @@ public class QueryTextTools {
 					count++;
 				}
 			}
+			report(more ? "search_query_text_step_search_input_fields_more" : "search_query_text_step_search_input_fields", namePart, count(count));
 			return result.length() > 0 ? result.toString() : NO_MATCHES;
 		} catch (AuthenticationException | AuthorisationException | ServiceException | IllegalArgumentException e) {
-			return errorText(e);
+			return reportError(SEARCH_INPUT_FIELDS, errorText(e));
 		}
 	}
 
@@ -384,9 +427,10 @@ public class QueryTextTools {
 					appendLine(result, inquiry.getId() + " | " + inquiry.getUniqueName() + " | " + fieldName(inquiry.getField()) + " | " + fieldType(inquiry.getField()));
 				}
 			}
+			report("search_query_text_step_trial_inquiries", Long.toString(trialId), namePart, count(inquiries == null ? 0 : inquiries.size()));
 			return result.length() > 0 ? result.toString() : NO_MATCHES;
 		} catch (AuthenticationException | AuthorisationException | ServiceException | IllegalArgumentException e) {
-			return errorText(e);
+			return reportError(SEARCH_TRIAL_INQUIRIES, errorText(e));
 		}
 	}
 
@@ -404,9 +448,10 @@ public class QueryTextTools {
 					appendLine(result, tag.getId() + " | " + tag.getUniqueName() + " | " + fieldName(tag.getField()) + " | " + fieldType(tag.getField()));
 				}
 			}
+			report("search_query_text_step_trial_proband_list_attributes", Long.toString(trialId), namePart, count(tags == null ? 0 : tags.size()));
 			return result.length() > 0 ? result.toString() : NO_MATCHES;
 		} catch (AuthenticationException | AuthorisationException | ServiceException | IllegalArgumentException e) {
-			return errorText(e);
+			return reportError(SEARCH_TRIAL_PROBAND_LIST_ATTRIBUTES, errorText(e));
 		}
 	}
 
@@ -423,9 +468,10 @@ public class QueryTextTools {
 					appendLine(result, ecrfField.getId() + " | " + ecrfField.getUniqueName() + " | " + fieldName(ecrfField.getField()) + " | " + fieldType(ecrfField.getField()));
 				}
 			}
+			report("search_query_text_step_trial_ecrf_fields", Long.toString(trialId), namePart, count(ecrfFields == null ? 0 : ecrfFields.size()));
 			return result.length() > 0 ? result.toString() : NO_MATCHES;
 		} catch (AuthenticationException | AuthorisationException | ServiceException | IllegalArgumentException e) {
-			return errorText(e);
+			return reportError(SEARCH_TRIAL_ECRF_FIELDS, errorText(e));
 		}
 	}
 
@@ -439,7 +485,7 @@ public class QueryTextTools {
 			@P(name = "valuePart", value = "part of the value, case-insensitive") String valuePart) {
 		CriterionPropertyVO propertyVO = findProperty(property);
 		if (propertyVO == null || !QueryTextValues.isLookup(propertyVO)) {
-			return "error: no property " + property + " with values to look up";
+			return reportError(SEARCH_PROPERTY_VALUES, ERROR_PREFIX + "no property " + property + " with values to look up");
 		}
 		try {
 			FieldCollection collection = valueCollection(propertyVO);
@@ -454,14 +500,18 @@ public class QueryTextTools {
 			}
 			StringBuilder result = new StringBuilder();
 			boolean ids = QueryTextValues.isEntityLookup(propertyVO);
+			int count = 0;
 			Iterator<QueryTextValues.Value> it = QueryTextValues.lookup(auth, propertyVO, valuePart).iterator();
 			while (it.hasNext()) {
 				QueryTextValues.Value value = it.next();
 				// the plain selection values also hold the learned suggestions of autocomplete fields, which are never selected
 				if (!selection || options == null || !options.autocompleteOnly(value.getName())) {
 					appendLine(result, ids ? value.getKey() + " | " + value.getName() : value.getName());
+					count++;
 				}
 			}
+			report("search_query_text_step_property_values", CommonUtil.isEmptyString(propertyVO.getName()) ? property : propertyVO.getName(), valuePart,
+					count(count));
 			// the hits do not name their field
 			if (selection) {
 				appendHints(result, "fields offering a matching option (field: \"value\" (option text)):", options == null ? null : options.selectionHints);
@@ -471,7 +521,7 @@ public class QueryTextTools {
 			}
 			return result.length() > 0 ? result.toString() : NO_MATCHES;
 		} catch (AuthenticationException | AuthorisationException | ServiceException | IllegalArgumentException e) {
-			return errorText(e);
+			return reportError(SEARCH_PROPERTY_VALUES, errorText(e));
 		}
 	}
 
@@ -672,7 +722,7 @@ public class QueryTextTools {
 			@P(name = "terms", value = "every spelling of the requested answer: the English and German name, abbreviations, codes, Arabic and Roman numerals, brand, product and manufacturer names") List<String> terms) {
 		try {
 			if (!hasFieldCollections()) {
-				return NO_FIELD_COLLECTIONS;
+				return reportError(COLLECT_FACET, NO_FIELD_COLLECTIONS);
 			}
 			Facet result = buildFacet(facet, terms);
 			// a facet collected again replaces the earlier one
@@ -690,9 +740,12 @@ public class QueryTextTools {
 			if (result.text != null) {
 				facets.add(result);
 			}
-			return describeFacet(result, true);
+			String description = describeFacet(result, true);
+			report("search_query_text_step_collect_facet", result.name, count(terms == null ? 0 : terms.size()), count(result.branches.size()), count(result.terms),
+					maxCriterions == null ? "?" : maxCriterions.toString());
+			return description;
 		} catch (AuthenticationException | AuthorisationException | ServiceException | IllegalArgumentException e) {
-			return errorText(e);
+			return reportError(COLLECT_FACET, errorText(e));
 		}
 	}
 
@@ -1334,14 +1387,18 @@ public class QueryTextTools {
 			Collection<CriterionInVO> criterions = WebUtil.getServiceLocator().getSearchService().parseCriterionText(auth, module, expanded, true, maxCriterions);
 			lastValidText = expanded;
 			lastValidCriterions = criterions;
-			String result = "ok: " + (criterions == null ? 0 : criterions.size()) + " criteria";
+			int size = criterions == null ? 0 : criterions.size();
+			String result = "ok: " + size + " criteria";
 			String missing = missingBranches(criterions);
 			if (missing.length() > 0) {
 				result += "\nthese collected branches are not in the query: add them, or name each in the Note with why it does not mean the requested answer:\n" + missing;
+				report("search_query_text_step_parse_query_missing", count(size), count(missing.trim().split("\n").length));
+			} else {
+				report("search_query_text_step_parse_query_ok", count(size));
 			}
 			return result;
 		} catch (AuthenticationException | AuthorisationException | ServiceException | IllegalArgumentException e) {
-			return errorText(e);
+			return reportError(PARSE_QUERY, errorText(e));
 		}
 	}
 
@@ -1366,6 +1423,7 @@ public class QueryTextTools {
 			StringBuilder result = new StringBuilder();
 			appendLine(result, "ok: " + (criterions == null ? 0 : criterions.size()) + " criteria, " + steps.getSteps().size() + " set steps, result " + steps.getCount()
 					+ " records");
+			report("search_query_text_step_check_sets", count(steps.getSets().size()), String.valueOf(steps.getCount()));
 			appendLine(result, "sets:");
 			int lines = 0;
 			Iterator<IntermediateSetSteps.ResultSet> setIt = steps.getSets().iterator();
@@ -1397,7 +1455,7 @@ public class QueryTextTools {
 			}
 			return result.toString();
 		} catch (AuthenticationException | AuthorisationException | ServiceException | IllegalArgumentException e) {
-			return errorText(e);
+			return reportError(CHECK_SETS, errorText(e));
 		}
 	}
 

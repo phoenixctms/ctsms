@@ -15,13 +15,23 @@ public class QueryTextRun {
 		RUNNING, DONE, FAILED, CANCELLED
 	}
 
+	/**
+	 * What the model streams in the round in progress.
+	 */
+	enum LiveKind {
+		THINKING, WRITING, TOOL_CALL
+	}
+
+	private static final int LIVE_TEXT_LENGTH = 300;
 	private final long startMillis = System.currentTimeMillis();
-	private final List<String> steps = new ArrayList<String>();
+	private final List<QueryTextStep> steps = new ArrayList<QueryTextStep>();
 	// the user's request in natural language, null if a query was given to improve
 	private final String naturalLanguageRequest;
 	private volatile Status status = Status.RUNNING;
 	private volatile long endMillis;
 	private volatile String answer;
+	private volatile String title;
+	private volatile String description;
 	private volatile String note;
 	private volatile String lastValidText;
 	private volatile Collection<CriterionInVO> lastValidCriterions;
@@ -39,9 +49,12 @@ public class QueryTextRun {
 	private int liveRound;
 	private long liveStartMillis;
 	private int liveChunks;
-	private String liveKind;
+	private LiveKind liveKind;
+	private String liveTool;
 	private final StringBuilder liveText = new StringBuilder();
-	private static final int LIVE_TEXT_LENGTH = 300;
+	// for the line at the end of the run
+	private int rounds;
+	private int toolCalls;
 
 	public QueryTextRun(String naturalLanguageRequest) {
 		this.naturalLanguageRequest = naturalLanguageRequest;
@@ -78,19 +91,21 @@ public class QueryTextRun {
 			liveStartMillis = System.currentTimeMillis();
 			liveChunks = 0;
 			liveKind = null;
+			liveTool = null;
 			liveText.setLength(0);
 		}
 		activity();
 	}
 
 	/**
-	 * Adds a streamed piece of the round in progress: its kind (thinking, writing, a tool call) and its text, of which the end is shown.
+	 * Adds a streamed piece of the round in progress: its kind, the tool it calls if any, and its text, of which the end is shown.
 	 */
-	void addRoundText(String kind, String text) {
+	void addRoundText(LiveKind kind, String toolName, String text) {
 		synchronized (steps) {
 			if (liveRound > 0) {
-				if (!kind.equals(liveKind)) {
+				if (kind != liveKind || (toolName != null && !toolName.equals(liveTool))) {
 					liveKind = kind;
+					liveTool = toolName;
 					liveText.setLength(0);
 				}
 				liveChunks++;
@@ -115,16 +130,47 @@ public class QueryTextRun {
 		activity();
 	}
 
-	private String liveStep() {
-		StringBuilder line = new StringBuilder();
-		line.append('#').append(liveRound).append(' ').append(String.format("%.1fs", (System.currentTimeMillis() - liveStartMillis) / 1000.0));
-		line.append(", ").append(liveChunks).append(" tokens so far");
-		if (liveKind != null) {
-			String flat = liveText.toString().replaceAll("\\s+", " ").trim();
-			line.append(", ").append(liveKind).append(": ");
-			line.append(flat.length() > LIVE_TEXT_LENGTH ? "..." + flat.substring(flat.length() - LIVE_TEXT_LENGTH) : flat);
+	// the round in progress: what the model does, and the end of its text below
+	private void addLiveSteps(List<QueryTextStep> result) {
+		String elapsed = QueryTextStep.formatDuration(System.currentTimeMillis() - liveStartMillis);
+		Integer round = Integer.valueOf(liveRound);
+		Integer tokens = Integer.valueOf(liveChunks);
+		if (liveKind == null) {
+			result.add(new QueryTextStep(QueryTextStep.Kind.LIVE, false, null, "search_query_text_step_live_waiting", round, elapsed));
+			return;
 		}
-		return line.toString();
+		switch (liveKind) {
+			case WRITING:
+				result.add(new QueryTextStep(QueryTextStep.Kind.LIVE, false, null, "search_query_text_step_live_writing", round, elapsed, tokens));
+				break;
+			case TOOL_CALL:
+				result.add(new QueryTextStep(QueryTextStep.Kind.LIVE, false, null, "search_query_text_step_live_tool", round, elapsed, tokens,
+						QueryTextStep.toolAction(liveTool)));
+				break;
+			default:
+				result.add(new QueryTextStep(QueryTextStep.Kind.LIVE, false, null, "search_query_text_step_live_thinking", round, elapsed, tokens));
+				break;
+		}
+		String flat = liveText.toString().replaceAll("\\s+", " ").trim();
+		if (flat.length() > 0) {
+			result.add(new QueryTextStep(QueryTextStep.Kind.THOUGHTS, false, null, "search_query_text_step_text",
+					flat.length() > LIVE_TEXT_LENGTH ? "..." + flat.substring(flat.length() - LIVE_TEXT_LENGTH) : flat));
+		}
+	}
+
+	/**
+	 * Counts a finished model round and a finished tool call, for the line at the end of the run.
+	 */
+	void countRound() {
+		synchronized (steps) {
+			rounds++;
+		}
+	}
+
+	void countToolCall() {
+		synchronized (steps) {
+			toolCalls++;
+		}
 	}
 
 	/**
@@ -145,10 +191,14 @@ public class QueryTextRun {
 		return naturalLanguageRequest;
 	}
 
-	public void addStep(String step) {
+	void addStep(QueryTextStep step) {
 		synchronized (steps) {
 			steps.add(step);
 		}
+	}
+
+	void addStep(QueryTextStep.Kind kind, boolean error, String detail, String key, Object... args) {
+		addStep(new QueryTextStep(kind, error, detail, key, args));
 	}
 
 	public synchronized void cancel() {
@@ -156,7 +206,7 @@ public class QueryTextRun {
 			// end time first: the unsynchronized getElapsedMillis() reads it once the status is final
 			endMillis = System.currentTimeMillis();
 			status = Status.CANCELLED;
-			addStep("cancelled");
+			addStep(QueryTextStep.Kind.INFO, false, null, "search_query_text_step_cancelled");
 			Thread worker = thread;
 			if (worker != null) {
 				worker.interrupt();
@@ -164,13 +214,22 @@ public class QueryTextRun {
 		}
 	}
 
-	synchronized void done(String answer, String note, String lastValidText, Collection<CriterionInVO> lastValidCriterions) {
+	synchronized void done(String answer, String title, String description, String note, String lastValidText, Collection<CriterionInVO> lastValidCriterions) {
 		if (status == Status.RUNNING) {
 			this.answer = answer;
+			this.title = title;
+			this.description = description;
 			this.note = note;
 			this.lastValidText = lastValidText;
 			this.lastValidCriterions = lastValidCriterions;
 			endMillis = System.currentTimeMillis();
+			// a run that ran out of tokens without a query ends with that round, not with a done line
+			if (!truncated || (answer != null && answer.trim().length() > 0) || lastValidText != null) {
+				synchronized (steps) {
+					addStep(QueryTextStep.Kind.DONE, false, null, "search_query_text_step_done", QueryTextStep.formatDuration(endMillis - startMillis),
+							Integer.valueOf(rounds), Integer.valueOf(toolCalls));
+				}
+			}
 			status = Status.DONE;
 		}
 	}
@@ -194,6 +253,14 @@ public class QueryTextRun {
 		return note;
 	}
 
+	public String getTitle() {
+		return title;
+	}
+
+	public String getDescription() {
+		return description;
+	}
+
 	public long getElapsedMillis() {
 		return (status == Status.RUNNING ? System.currentTimeMillis() : endMillis) - startMillis;
 	}
@@ -214,11 +281,11 @@ public class QueryTextRun {
 		return status;
 	}
 
-	public List<String> getSteps() {
+	public List<QueryTextStep> getSteps() {
 		synchronized (steps) {
-			ArrayList<String> result = new ArrayList<String>(steps);
+			ArrayList<QueryTextStep> result = new ArrayList<QueryTextStep>(steps);
 			if (status == Status.RUNNING && liveRound > 0) {
-				result.add(liveStep());
+				addLiveSteps(result);
 			}
 			return result;
 		}

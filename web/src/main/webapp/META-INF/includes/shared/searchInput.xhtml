@@ -73,7 +73,7 @@
 		</script>
 		<h:panelGrid columns="2" cellpadding="0"
 			styleClass="ctsms-search-content-panelgrid ctsms-content-panelgrid-maxheight"
-			columnClasses="ctsms-criteria-list-column ctsms-sidepanel-column,ctsms-criteria-input-column">
+			columnClasses="ctsms-criteria-list-column ctsms-sidepanel-column ctsms-sidepanel-collapsed,ctsms-criteria-input-column">
 			<p:panel styleClass="ctsms-sidepanel ctsms-panel-maxheight">
 				<f:facet name="header">
 					<h:panelGroup>
@@ -258,7 +258,10 @@
 							<h:panelGrid columns="2" cellpadding="0"
 								styleClass="ctsms-query-text-toolbar"
 								columnClasses="ctsms-query-text-desc-column,ctsms-query-text-format-column">
-								<h:outputText value="#{labels.search_query_text_hint}" />
+								<h:panelGroup>
+									<h:outputText value="#{searchBean.queryTextQuestion}" styleClass="ctsms-query-text-question" />
+									<h:outputText value=" #{labels.search_query_text_hint}" />
+								</h:panelGroup>
 								<h:panelGroup>
 									<h:outputLabel for="query_text_format"
 										value="#{labels.search_query_text_format_label}" />
@@ -294,9 +297,16 @@
 										<h:outputText value="#{searchBean.queryTextRunStatus}" />
 									</h:panelGroup>
 									<h:panelGroup layout="block" styleClass="ctsms-query-text-progress-steps">
+										<!-- the technical text of a step is its tooltip -->
 										<ui:repeat value="#{searchBean.queryTextRunSteps}" var="step">
-											<div class="ctsms-query-text-progress-step"><h:outputText value="#{step}" /></div>
+											<div class="ctsms-query-text-progress-step #{step.styleClass}" title="#{step.detail}"><h:outputText value="#{step.text}" /></div>
 										</ui:repeat>
+										<h:panelGroup layout="block" styleClass="ctsms-query-text-progress-summary ui-widget-content"
+											rendered="#{not empty searchBean.queryTextRunSummary}">
+											<ui:repeat value="#{searchBean.queryTextRunSummary}" var="line">
+												<div><h:outputText value="#{line}" /></div>
+											</ui:repeat>
+										</h:panelGroup>
 									</h:panelGroup>
 								</h:panelGroup>
 							</h:panelGroup>
