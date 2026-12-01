@@ -889,8 +889,9 @@ td.ctsms-sidepanel-collapsed .ctsms-sidepanel > .ui-panel-titlebar {
 	white-space: nowrap;
 	padding: 0.4em 0.2em;
 	cursor: pointer;
-	/* the theme's header gradient image is repeat-x, centered: on the tall strip it would show as a band */
-	background-image: none;
+	/* stretch the theme's header background over the strip: gradient images are repeat-x and vertically centered,
+	   so they would show as a band in the middle (CSS gradients, eg. aristo, fill the element anyway) */
+	background-size: 100% 100%;
 }
 
 /* the clearfix "." would take a line (a column in vertical writing) of its own */
