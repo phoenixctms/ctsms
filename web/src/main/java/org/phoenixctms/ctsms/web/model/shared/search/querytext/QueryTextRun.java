@@ -31,9 +31,90 @@ public class QueryTextRun {
 	private volatile Thread thread;
 	// when the view polled the run last: a run nobody polls any more, e.g. after the page was left, is cancelled
 	private volatile long lastPolledMillis = startMillis;
+	// when the model streamed something or a tool ran last: a run without either for the timeout is stuck
+	private volatile long lastActivityMillis = startMillis;
+	// the model round in progress, shown below the steps while it streams; guarded by steps
+	private int liveRound;
+	private long liveStartMillis;
+	private int liveChunks;
+	private String liveKind;
+	private final StringBuilder liveText = new StringBuilder();
+	private static final int LIVE_TEXT_LENGTH = 300;
 
 	public QueryTextRun(String naturalLanguageRequest) {
 		this.naturalLanguageRequest = naturalLanguageRequest;
+	}
+
+	/**
+	 * Notes that the model or a tool is still at work.
+	 */
+	void activity() {
+		lastActivityMillis = System.currentTimeMillis();
+	}
+
+	/**
+	 * How long neither the model streamed anything nor a tool ran.
+	 */
+	long getInactiveMillis() {
+		return System.currentTimeMillis() - lastActivityMillis;
+	}
+
+	/**
+	 * Starts the live line of a model round.
+	 */
+	void startRound(int round) {
+		synchronized (steps) {
+			liveRound = round;
+			liveStartMillis = System.currentTimeMillis();
+			liveChunks = 0;
+			liveKind = null;
+			liveText.setLength(0);
+		}
+		activity();
+	}
+
+	/**
+	 * Adds a streamed piece of the round in progress: its kind (thinking, writing, a tool call) and its text, of which the end is shown.
+	 */
+	void addRoundText(String kind, String text) {
+		synchronized (steps) {
+			if (liveRound > 0) {
+				if (!kind.equals(liveKind)) {
+					liveKind = kind;
+					liveText.setLength(0);
+				}
+				liveChunks++;
+				if (text != null) {
+					liveText.append(text);
+					if (liveText.length() > 2 * LIVE_TEXT_LENGTH) {
+						liveText.delete(0, liveText.length() - LIVE_TEXT_LENGTH);
+					}
+				}
+			}
+		}
+		activity();
+	}
+
+	/**
+	 * Ends the live line once the round is listed as a step.
+	 */
+	void endRound() {
+		synchronized (steps) {
+			liveRound = 0;
+		}
+		activity();
+	}
+
+	private String liveStep() {
+		StringBuilder line = new StringBuilder();
+		line.append('#').append(liveRound).append(' ').append(String.format("%.1fs", (System.currentTimeMillis() - liveStartMillis) / 1000.0));
+		line.append(", ").append(liveChunks).append(" tokens so far");
+		if (liveKind != null) {
+			String flat = liveText.toString().replaceAll("\\s+", " ").trim();
+			line.append(", ").append(liveKind).append(": ");
+			line.append(flat.length() > LIVE_TEXT_LENGTH ? "..." + flat.substring(flat.length() - LIVE_TEXT_LENGTH) : flat);
+		}
+		return line.toString();
 	}
 
 	/**
@@ -125,7 +206,11 @@ public class QueryTextRun {
 
 	public List<String> getSteps() {
 		synchronized (steps) {
-			return new ArrayList<String>(steps);
+			ArrayList<String> result = new ArrayList<String>(steps);
+			if (status == Status.RUNNING && liveRound > 0) {
+				result.add(liveStep());
+			}
+			return result;
 		}
 	}
 
