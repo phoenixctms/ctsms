@@ -3088,6 +3088,10 @@ public class DemoDataProvider {
 				result = searchService.searchMassMail(auth, newCriteria, newCriterions, psf);
 				type = "massmail";
 				break;
+			case DEPARTMENT_DB:
+				result = searchService.searchDepartment(auth, newCriteria, newCriterions, psf);
+				type = "department";
+				break;
 			default:
 				result = null;
 				type = null;

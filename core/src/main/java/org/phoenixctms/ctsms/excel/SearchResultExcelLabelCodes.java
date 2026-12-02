@@ -12,6 +12,7 @@ public interface SearchResultExcelLabelCodes {
 	public static final String PROBAND_VO_FIELD_COLUMNS = "proband_vo_field_columns";
 	public static final String USER_VO_FIELD_COLUMNS = "user_vo_field_columns";
 	public static final String MASS_MAIL_VO_FIELD_COLUMNS = "mass_mail_vo_field_columns";
+	public static final String DEPARTMENT_VO_FIELD_COLUMNS = "department_vo_field_columns";
 	public static final String INQUIRY_HEAD = "inquiry_head";
 	public static final String INQUIRY_DATE_HEAD = "inquiry_date_head";
 	public static final String STREETS_HEAD = "streets_head";
