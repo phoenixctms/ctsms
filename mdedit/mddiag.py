@@ -27,6 +27,39 @@ COMPACT_PROPERTIES = [
 ]
 
 
+def new_diagram(self, template_name, name, frame=None):
+    """An empty class diagram like template_name (same owner package and settings, only the frame), plus its DiagramInfo."""
+    try:
+        self.diagram_range(name)
+        self.log.append('exists: diagram %r' % name)
+        return
+    except KeyError:
+        pass
+    start, end = self.diagram_range(template_name)
+    close, view_indent = self._views(template_name)
+    frame_line = [i for i in range(start, close) if "elementClass='DiagramFrame'" in self.lines[i]][0]
+    frame_end = self.block_end(frame_line)
+    block, mapping = self.renew_ids(self.lines[start:frame_end + 1] + self.lines[close:end + 1])
+    block[0] = re.sub(r" name='[^']*'", " name='%s'" % name, block[0], count=1)
+    block = [re.sub(r"<diagramOpened xmi:value='true'/>", "<diagramOpened xmi:value='false'/>", l) for l in block]
+    if frame:
+        block = [re.sub(r'<geometry>[^<]*</geometry>', '<geometry>%d, %d, %d, %d</geometry>' % tuple(frame), l, count=1)
+                 if l.strip().startswith('<geometry>') else l for l in block]
+    self.insert(end + 1, block)
+    template_id = re.search(r"xmi:id='([^']+)'", self.lines[start]).group(1)
+    new_id = mapping[template_id]
+    info = [l for l in self.lines if "base_Diagram='%s'" % template_id in l]
+    close_xmi = max(i for i, l in enumerate(self.lines) if l.strip() == '</xmi:XMI>')
+    import time
+    stamp = time.strftime('%d.%m.%y %H:%M')
+    for line in info:
+        copied, _ = self.renew_ids([line])
+        copied = copied[0].replace("base_Diagram='%s'" % template_id, "base_Diagram='%s'" % new_id)
+        copied = re.sub(r"(Modification_date|Creation_date)='[^']*'", lambda mm: "%s='%s'" % (mm.group(1), stamp), copied)
+        self.insert(close_xmi, [copied])
+    self.log.append('added diagram %r (like %r)' % (name, template_name))
+
+
 def diagram_range(self, name):
     start = self.find_line(r"<mdElement elementClass='Diagram' xmi:id='[^']+' name='%s'" % re.escape(name))
     return start, self.block_end(start)
@@ -113,9 +146,17 @@ def _ensure_frame(self, name, rect):
                 break
 
 
-def add_class_shape(self, name, element_id, rect, compact=False, label=''):
+def remove_view(self, name, shape_id):
+    """Remove a shape or path (by its shape id) from a diagram. Paths attached to a removed shape are not removed."""
+    item = [s for s in self.diagram_shapes(name) if s['shape'] == shape_id][0]
+    del self.lines[item['line']:self.block_end(item['line']) + 1]
+    self.log.append('removed %s view from %r' % (item['class'], name))
+
+
+def add_class_shape(self, name, element_id, rect, compact=False, label='', allow_duplicate=False):
+    """allow_duplicate: add another shape of an element already shown (e.g. near a distant related shape)."""
     existing = self.shapes_of(name, element_id)
-    if existing:
+    if existing and not allow_duplicate:
         self.log.append('exists: %s shape on %r' % (label or element_id, name))
         return existing[0]['shape']
     close, ind = self._views(name)
@@ -275,6 +316,6 @@ def set_path_points(self, name, path_shape, points):
     self.log.append('rerouted path on %r: %s' % (name, points))
 
 
-for _f in (set_path_points, diagram_range, _views, diagram_shapes, shapes_of, shows, free_rect, _ensure_frame, add_class_shape, resize_shape,
+for _f in (new_diagram, set_path_points, remove_view, diagram_range, _views, diagram_shapes, shapes_of, shows, free_rect, _ensure_frame, add_class_shape, resize_shape,
            _shape_rect, add_dependency_path, add_association_path):
     setattr(Model, _f.__name__, _f)

@@ -92,8 +92,11 @@ def copy_attribute(self, src_cls, src_attr, dst_cls, name, after=None, type_cls=
     self.log.append('added attribute %s.%s (copy of %s.%s)' % (dst_cls, name, src_cls, src_attr))
 
 
-def new_class(self, template_cls, name):
-    """An empty class like template_cls (same package, same stereotype lines, e.g. ValueObject or Enumeration)."""
+def new_class(self, template_cls, name, keep=()):
+    """An empty class like template_cls (same package, same stereotype lines, e.g. ValueObject or Enumeration).
+
+    keep: child tags copied along, e.g. ('generalization',) for a service exception.
+    """
     try:
         self.find_element('Class', name)
         self.log.append('exists: class %s' % name)
@@ -108,7 +111,12 @@ def new_class(self, template_cls, name):
     if head.rstrip().endswith('/>'):
         block = [head]
     else:
-        block = [head, '\t' * self.indent(head) + '</packagedElement>']
+        children = []
+        for tag in keep:
+            for s, e in self.children(start, tag):
+                copied, _ = self.renew_ids(self.lines[s:e + 1])
+                children += copied
+        block = [head] + children + ['\t' * self.indent(head) + '</packagedElement>']
     self.insert(end + 1, block)
     new_id = re.search(r"xmi:id='([^']+)'", head).group(1)
     stereotypes = [l for l in self.lines if "base_Class='%s'" % template_id in l]
@@ -152,7 +160,8 @@ def build_operation(self, dst_cls, name, return_from, params, return_type_cls=No
     """New operation from template parts.
 
     return_from: (cls, op) whose return parameter is copied, or None.
-    params: list of (cls, op, param, new_name) whose parameter blocks are copied in that order.
+    params: list of (cls, op, param, new_name[, type_cls]) whose parameter blocks are copied in that order;
+        type_cls retargets a class-typed parameter.
     return_type_cls: retarget the copied return parameter's type='...' to this class.
     An overload is added unless an operation with the same name and parameter names exists.
     """
@@ -172,10 +181,13 @@ def build_operation(self, dst_cls, name, return_from, params, return_type_cls=No
                 if return_type_cls:
                     block[0] = _set_attr(block[0], 'type', self.class_id(return_type_cls))
                 parts.append(block)
-    for cls, op, param, new_name in params:
+    for spec in params:
+        cls, op, param, new_name = spec[:4]
         s, e = self.find_param(cls, op, param)
         block, _ = self.renew_ids(self.lines[s:e + 1])
         block[0] = _set_name(block[0], new_name or param)
+        if len(spec) > 4 and spec[4]:
+            block[0] = _set_attr(block[0], 'type', self.class_id(spec[4]))
         parts.append(block)
     ind = self.indent(head[0])
     close = '\t' * ind + '</ownedOperation>'
