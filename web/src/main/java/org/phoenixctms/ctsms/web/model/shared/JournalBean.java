@@ -28,6 +28,7 @@ import org.phoenixctms.ctsms.vo.JournalEntryInVO;
 import org.phoenixctms.ctsms.vo.JournalEntryOutVO;
 import org.phoenixctms.ctsms.vo.JournalExcelVO;
 import org.phoenixctms.ctsms.vo.MassMailOutVO;
+import org.phoenixctms.ctsms.vo.DepartmentOutVO;
 import org.phoenixctms.ctsms.vo.ProbandOutVO;
 import org.phoenixctms.ctsms.vo.StaffOutVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
@@ -65,6 +66,7 @@ public class JournalBean extends ManagedBeanBase {
 			CriteriaOutVO criteriaVO = out.getCriteria();
 			InputFieldOutVO inputFieldVO = out.getInputField();
 			MassMailOutVO massMailVO = out.getMassMail();
+			DepartmentOutVO departmentVO = out.getDepartment();
 			in.setCategoryId(journalCategoryVO == null ? null : journalCategoryVO.getId());
 			in.setComment(out.getComment());
 			in.setCourseId(courseVO == null ? null : courseVO.getId());
@@ -80,6 +82,7 @@ public class JournalBean extends ManagedBeanBase {
 			in.setTrialId(trialVO == null ? null : trialVO.getId());
 			in.setUserId(userVO == null ? null : userVO.getId());
 			in.setMassMailId(massMailVO == null ? null : massMailVO.getId());
+			in.setDepartmentId(departmentVO == null ? null : departmentVO.getId());
 		}
 	}
 
@@ -107,6 +110,7 @@ public class JournalBean extends ManagedBeanBase {
 			in.setTrialId(JournalModule.TRIAL_JOURNAL.equals(module) ? entityId : null);
 			in.setUserId(JournalModule.USER_JOURNAL.equals(module) ? entityId : null);
 			in.setMassMailId(JournalModule.MASS_MAIL_JOURNAL.equals(module) ? entityId : null);
+			in.setDepartmentId(JournalModule.DEPARTMENT_JOURNAL.equals(module) ? entityId : null);
 		}
 	}
 
@@ -198,6 +202,10 @@ public class JournalBean extends ManagedBeanBase {
 					WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_MASS_MAIL_JOURNAL_TAB_TITLE_BASE64, JSValues.AJAX_MASS_MAIL_JOURNAL_ENTRY_COUNT,
 							MessageCodes.MASS_MAIL_JOURNAL_TAB_TITLE, MessageCodes.MASS_MAIL_JOURNAL_TAB_TITLE_WITH_COUNT, new Long(journalEntryModel.getRowCount()));
 					break;
+				case DEPARTMENT_JOURNAL:
+					WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_DEPARTMENT_JOURNAL_TAB_TITLE_BASE64, JSValues.AJAX_DEPARTMENT_JOURNAL_ENTRY_COUNT,
+							MessageCodes.DEPARTMENT_JOURNAL_TAB_TITLE, MessageCodes.DEPARTMENT_JOURNAL_TAB_TITLE_WITH_COUNT, new Long(journalEntryModel.getRowCount()));
+					break;
 				default:
 					break;
 			}
@@ -228,6 +236,14 @@ public class JournalBean extends ManagedBeanBase {
 
 	public String changeCriteriaAction(String param) {
 		return changeAction(param, JournalModule.CRITERIA_JOURNAL);
+	}
+
+	public void changeDepartment(String param) {
+		changeDepartmentAction(param);
+	}
+
+	public String changeDepartmentAction(String param) {
+		return changeAction(param, JournalModule.DEPARTMENT_JOURNAL);
 	}
 
 	public void changeInputField(String param) {
@@ -451,6 +467,9 @@ public class JournalBean extends ManagedBeanBase {
 			} else if (in.getMassMailId() != null) {
 				entityId = in.getMassMailId();
 				module = JournalModule.MASS_MAIL_JOURNAL;
+			} else if (in.getDepartmentId() != null) {
+				entityId = in.getDepartmentId();
+				module = JournalModule.DEPARTMENT_JOURNAL;
 			} else {
 				entityId = null;
 				module = null;
@@ -562,6 +581,8 @@ public class JournalBean extends ManagedBeanBase {
 					return (in.getInputFieldId() == null ? false : !isSystemMessage());
 				case MASS_MAIL_JOURNAL:
 					return (in.getMassMailId() == null ? false : (!WebUtil.isMassMailLocked(massMail) && !isSystemMessage()));
+				case DEPARTMENT_JOURNAL:
+					return (in.getDepartmentId() == null ? false : !isSystemMessage());
 				default:
 					break;
 			}

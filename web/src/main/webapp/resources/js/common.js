@@ -1149,6 +1149,19 @@ function openNewMassMail() {
 
 }
 
+function openDepartment(departmentId) {
+
+	if (typeof departmentId !== 'undefined' && departmentId) {
+		_openEntity(DEPARTMENT_URL + '?' + DEPARTMENT_ID + '=' + encodeURIComponent(departmentId), sprintf(DEPARTMENT_ENTITY_WINDOW_NAME, departmentId, getWindowNameUniqueToken()));
+	}
+
+}
+function openNewDepartment() {
+
+	_openEntity(DEPARTMENT_URL, sprintf(DEPARTMENT_ENTITY_WINDOW_NAME, NEW_ENTITY_WINDOW_NAME_SUFFIX, ""));
+
+}
+
 
 function _openHomeCallback(args) {
 
@@ -1240,6 +1253,12 @@ function openInputFieldHome() {
 function openMassMailHome() {
 
 	_openHome(MASS_MAIL_START_URL, MASS_MAIL_HOME_WINDOW_NAME);
+
+}
+
+function openDepartmentHome() {
+
+	_openHome(DEPARTMENT_START_URL, DEPARTMENT_HOME_WINDOW_NAME);
 
 }
 
@@ -1337,6 +1356,16 @@ function openMassMailSearch(criteriaId) {
 		_openEntity(MASS_MAIL_SEARCH_URL + '?' + CRITERIA_ID + '=' + encodeURIComponent(criteriaId), MASS_MAIL_HOME_WINDOW_NAME);
 	} else {
 		_openHome(MASS_MAIL_SEARCH_URL, MASS_MAIL_HOME_WINDOW_NAME);
+	}
+
+}
+
+function openDepartmentSearch(criteriaId) {
+
+	if (typeof criteriaId !== 'undefined' && criteriaId) {
+		_openEntity(DEPARTMENT_SEARCH_URL + '?' + CRITERIA_ID + '=' + encodeURIComponent(criteriaId), DEPARTMENT_HOME_WINDOW_NAME);
+	} else {
+		_openHome(DEPARTMENT_SEARCH_URL, DEPARTMENT_HOME_WINDOW_NAME);
 	}
 
 }
@@ -2157,4 +2186,124 @@ jQuery(document).on("click", "td.ctsms-sidepanel-column .ctsms-sidepanel > .ui-p
 // like the PrimeFaces panel title bar icons:
 jQuery(document).on("mouseenter mouseleave", ".ctsms-sidepanel-toggler", function(e) {
 	jQuery(this).toggleClass("ui-state-hover", e.type === "mouseenter");
+});
+
+// localization tab: the bundle tabs take the rest of the page height (all of them the same, so switching
+// tabs does not jump), and the editor of the shown tab fills its tab
+var L10N_MIN_PANEL_HEIGHT = 240;
+var L10N_BOTTOM_MARGIN = 40;
+
+// the bundle tab view of the L10n tab (one per page, see shared/l10n.xhtml):
+function _getL10nTabView() {
+	return document.querySelector('.ctsms-l10n-tabview');
+}
+
+function _getL10nEditor(index) {
+	var tabView = _getL10nTabView();
+	if (!tabView) {
+		return null;
+	}
+	var editor = window['widget_' + tabView.id.replace(/:/g, '_') + '_l10ntext_' + index];
+	return editor && editor.instance ? editor.instance : null;
+}
+
+function _sizeL10nEditor(panel, panelHeight, index) {
+	var editor = _getL10nEditor(index);
+	if (editor && panel.offsetParent !== null) {
+		var scroller = editor.getScrollerElement();
+		var grid = panel.querySelector('.ctsms-l10n-codemirror-panelgrid');
+		if (grid) {
+			// the label and toolbar keep their height, the editor gets the rest:
+			var others = grid.offsetHeight - scroller.offsetHeight;
+			scroller.style.height = Math.max(80, panelHeight - others) + 'px';
+		}
+		editor.refresh();
+	}
+}
+
+function sizeL10nEditors() {
+	var tabView = _getL10nTabView();
+	if (!tabView || tabView.offsetParent === null) {
+		return; // the localization tab is not shown
+	}
+	var nav = tabView.querySelector('.ui-tabs-nav');
+	var top = (nav != null ? nav.getBoundingClientRect().bottom : tabView.getBoundingClientRect().top);
+	var height = Math.max(L10N_MIN_PANEL_HEIGHT, Math.floor(window.innerHeight - top - L10N_BOTTOM_MARGIN));
+	var panels = tabView.querySelectorAll('.ui-tabs-panel');
+	for (var i = 0; i < panels.length; i++) {
+		panels[i].style.height = height + 'px';
+		panels[i].style.overflow = 'hidden';
+		_sizeL10nEditor(panels[i], height, i);
+	}
+}
+
+function clearL10nMessages() {
+	// as on other tab switches, the messages of the last action are gone when another editor tab is shown:
+	$('.ctsms-l10n-tabview .ui-messages').empty();
+}
+
+// a missing key to add once its editor tab is shown (a tab not shown before is loaded first):
+var _l10nPendingKey = null;
+
+function addL10nKey(index, button) {
+	var tabView = window.l10nBundleTabView;
+	if (!tabView) {
+		return;
+	}
+	_l10nPendingKey = {
+		index : index,
+		line : $(button).siblings('.ctsms-l10n-key-line').text()
+	};
+	tabView.select(index); // shows the tab again if it is the active one, so onTabShow always runs
+}
+
+function _addL10nKeyLine(editor, line) {
+	// the escaped key followed by "=":
+	var key = line.substring(0, line.length - 1);
+	var lineCount = editor.lineCount();
+	for (var i = 0; i < lineCount; i++) {
+		var text = editor.getLine(i);
+		if (text.lastIndexOf(key, 0) === 0 && /^\s*([=:\s]|$)/.test(text.substring(key.length))) {
+			// already there (e.g. added before and not saved yet):
+			editor.focus();
+			editor.setCursor({
+				line : i,
+				ch : text.length
+			});
+			return;
+		}
+	}
+	var last = lineCount - 1;
+	var lastText = editor.getLine(last);
+	var insert = (lastText.length > 0 ? '\n' : '') + line;
+	editor.replaceRange(insert, {
+		line : last,
+		ch : lastText.length
+	});
+	editor.focus();
+	editor.setCursor({
+		line : editor.lineCount() - 1,
+		ch : editor.getLine(editor.lineCount() - 1).length
+	});
+}
+
+function refreshL10nEditor(index) {
+	// an editor created in a hidden tab has no size until it is shown and refreshed:
+	sizeL10nEditors();
+	var pending = _l10nPendingKey;
+	_l10nPendingKey = null;
+	if (pending != null && pending.index == index) {
+		var editor = _getL10nEditor(index);
+		if (editor && !editor.getOption('readOnly')) {
+			_addL10nKeyLine(editor, pending.line);
+		}
+	}
+}
+
+var _l10nResizeTimer = null;
+$(window).on('resize', function() {
+	if (_l10nResizeTimer != null) {
+		clearTimeout(_l10nResizeTimer);
+	}
+	_l10nResizeTimer = setTimeout(sizeL10nEditors, 150);
 });

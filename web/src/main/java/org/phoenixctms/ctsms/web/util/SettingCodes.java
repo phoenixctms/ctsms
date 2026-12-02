@@ -214,6 +214,7 @@ public interface SettingCodes {
 	public final static String USER_ENABLE_PROBAND_MODULE_PRESET = "user_enable_proband_module_preset";
 	public final static String USER_ENABLE_MASS_MAIL_MODULE_PRESET = "user_enable_mass_mail_module_preset";
 	public final static String USER_ENABLE_USER_MODULE_PRESET = "user_enable_user_module_preset";
+	public final static String USER_ENABLE_DEPARTMENT_MODULE_PRESET = "user_enable_department_module_preset";
 	public final static String VISIBLE_INVENTORY_TAB_LIST_PRESET = "visible_inventory_tab_list_preset";
 	public final static String VISIBLE_STAFF_TAB_LIST_PRESET = "visible_staff_tab_list_preset";
 	public final static String VISIBLE_COURSE_TAB_LIST_PRESET = "visible_course_tab_list_preset";
@@ -222,6 +223,7 @@ public interface SettingCodes {
 	public final static String VISIBLE_PROBAND_TAB_LIST_PRESET = "visible_proband_tab_list_preset";
 	public final static String VISIBLE_MASS_MAIL_TAB_LIST_PRESET = "visible_mass_mail_tab_list_preset";
 	public final static String VISIBLE_USER_TAB_LIST_PRESET = "visible_user_tab_list_preset";
+	public final static String VISIBLE_DEPARTMENT_TAB_LIST_PRESET = "visible_department_tab_list_preset";
 	public final static String USER_LOCALE_PRESET = "user_locale_preset";
 	public final static String USER_TIME_ZONE_PRESET = "user_time_zone_preset";
 	public final static String USER_THEME_PRESET = "user_theme_preset";
@@ -305,6 +307,7 @@ public interface SettingCodes {
 	public static final String PROBAND_START_URL = "proband_start_url";
 	public static final String INPUT_FIELD_START_URL = "input_field_start_url";
 	public static final String MASS_MAIL_START_URL = "mass_mail_start_url";
+	public final static String DEPARTMENT_START_URL = "department_start_url";
 	public static final String GRAPH_MAX_STAFF_INSTANCES = "graph_max_staff_instances";
 	public static final String GRAPH_STAFF_BREADTH_FIRST = "graph_staff_breadth_first";
 	public static final String GRAPH_MAX_STAFF_PARENT_DEPTH = "graph_max_staff_parent_depth";
@@ -549,6 +552,7 @@ public interface SettingCodes {
 	public static final String ENABLE_STAFF_SEARCH_EXPORTS = "enable_staff_search_exports";
 	public static final String ENABLE_PROBAND_LIST_EXPORTS = "enable_proband_list_exports";
 	public static final String ENABLE_MASS_MAIL_SEARCH_EXPORTS = "enable_mass_mail_search_exports";
+	public static final String ENABLE_DEPARTMENT_SEARCH_EXPORTS = "enable_department_search_exports";
 	public static final String TIME_PICKER_INTERVAL_MINUTES = "time_picker_interval_minutes";
 	public static final String MEDICATION_DOSE_VALUE_PRESET = "medication_dose_value_preset";
 	public static final String ENABLE_INVENTORY_SEARCH_EXPORTS = "enable_inventory_search_exports";
@@ -582,6 +586,7 @@ public interface SettingCodes {
 	public static final String ENABLE_PROBAND_MODULE = "enable_proband_module";
 	public static final String ENABLE_INPUT_FIELD_MODULE = "enable_input_field_module";
 	public static final String ENABLE_USER_MODULE = "enable_user_module";
+	public static final String ENABLE_DEPARTMENT_MODULE = "enable_department_module";
 	public static final String ENABLE_MASS_MAIL_MODULE = "enable_mass_mail_module";
 	public static final String SHOW_PROBAND_LIST_ENTRY_RATING = "show_proband_list_entry_rating";
 	public final static String PROBAND_LIST_ENTRY_RATING_PRESET = "proband_list_entry_rating_preset";

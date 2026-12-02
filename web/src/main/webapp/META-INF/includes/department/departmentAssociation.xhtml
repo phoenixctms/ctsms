@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:h="http://java.sun.com/jsf/html">
+<h:head>
+	<title>department associations</title>
+</h:head>
+<h:body>
+	<ui:composition>
+		<h:form id="departmentassociation_form">
+			<p:remoteCommand
+				process="@this"
+				name="changeDepartmentAssociations"
+				actionListener="#{departmentAssociationBean.change(departmentBean.in.id)}"
+				oncomplete="handleUpdateDepartmentTabTitles(xhr, status, args)"
+				update=":tabView:departmentassociation_form:association_lists" />
+			<h:panelGrid columns="1" cellpadding="0"
+				styleClass="ctsms-content-panelgrid">
+				<p:tabView id="association_lists">
+					<p:tab titleStyleClass="#{departmentAssociationBean.isTabEmphasized('USERS') ? 'ctsms-tabtitle-emphasized' : 'ctsms-tabtitle'}"
+						title="#{departmentAssociationBean.getTabTitle('USERS')}">
+						<ui:include src="departmentAssociationTable.xhtml">
+							<ui:param name="association" value="USERS" />
+							<ui:param name="tableId" value="user_list" />
+							<ui:param name="openFunction" value="openUser" />
+						</ui:include>
+					</p:tab>
+					<p:tab titleStyleClass="#{departmentAssociationBean.isTabEmphasized('STAFF') ? 'ctsms-tabtitle-emphasized' : 'ctsms-tabtitle'}"
+						title="#{departmentAssociationBean.getTabTitle('STAFF')}">
+						<ui:include src="departmentAssociationTable.xhtml">
+							<ui:param name="association" value="STAFF" />
+							<ui:param name="tableId" value="staff_list" />
+							<ui:param name="openFunction" value="openStaff" />
+						</ui:include>
+					</p:tab>
+					<p:tab titleStyleClass="#{departmentAssociationBean.isTabEmphasized('INVENTORY') ? 'ctsms-tabtitle-emphasized' : 'ctsms-tabtitle'}"
+						title="#{departmentAssociationBean.getTabTitle('INVENTORY')}">
+						<ui:include src="departmentAssociationTable.xhtml">
+							<ui:param name="association" value="INVENTORY" />
+							<ui:param name="tableId" value="inventory_list" />
+							<ui:param name="openFunction" value="openInventory" />
+						</ui:include>
+					</p:tab>
+					<p:tab titleStyleClass="#{departmentAssociationBean.isTabEmphasized('COURSES') ? 'ctsms-tabtitle-emphasized' : 'ctsms-tabtitle'}"
+						title="#{departmentAssociationBean.getTabTitle('COURSES')}">
+						<ui:include src="departmentAssociationTable.xhtml">
+							<ui:param name="association" value="COURSES" />
+							<ui:param name="tableId" value="course_list" />
+							<ui:param name="openFunction" value="openCourse" />
+						</ui:include>
+					</p:tab>
+					<p:tab titleStyleClass="#{departmentAssociationBean.isTabEmphasized('TRIALS') ? 'ctsms-tabtitle-emphasized' : 'ctsms-tabtitle'}"
+						title="#{departmentAssociationBean.getTabTitle('TRIALS')}">
+						<ui:include src="departmentAssociationTable.xhtml">
+							<ui:param name="association" value="TRIALS" />
+							<ui:param name="tableId" value="trial_list" />
+							<ui:param name="openFunction" value="openTrial" />
+						</ui:include>
+					</p:tab>
+					<p:tab titleStyleClass="#{departmentAssociationBean.isTabEmphasized('PROBANDS') ? 'ctsms-tabtitle-emphasized' : 'ctsms-tabtitle'}"
+						title="#{departmentAssociationBean.getTabTitle('PROBANDS')}">
+						<ui:include src="departmentAssociationTable.xhtml">
+							<ui:param name="association" value="PROBANDS" />
+							<ui:param name="tableId" value="proband_list" />
+							<ui:param name="openFunction" value="openProband" />
+						</ui:include>
+					</p:tab>
+					<p:tab titleStyleClass="#{departmentAssociationBean.isTabEmphasized('MASS_MAILS') ? 'ctsms-tabtitle-emphasized' : 'ctsms-tabtitle'}"
+						title="#{departmentAssociationBean.getTabTitle('MASS_MAILS')}">
+						<ui:include src="departmentAssociationTable.xhtml">
+							<ui:param name="association" value="MASS_MAILS" />
+							<ui:param name="tableId" value="massmail_list" />
+							<ui:param name="openFunction" value="openMassMail" />
+						</ui:include>
+					</p:tab>
+				</p:tabView>
+			</h:panelGrid>
+		</h:form>
+	</ui:composition>
+</h:body>
+</html>

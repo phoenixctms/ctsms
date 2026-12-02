@@ -2982,6 +2982,10 @@ overflow-y:scroll;
 	background-image: url(../resources/images/css/mass_mail_home.png) !important;
 }
 
+.ctsms-icon-departmenthome {
+	background-image: url(../resources/images/css/department_home.png) !important;
+}
+
 .ctsms-largeicon-inventoryhome {
 	background-image: url(../resources/images/css/inventory_home_large.png) !important;
 }
@@ -3012,6 +3016,10 @@ overflow-y:scroll;
 
 .ctsms-largeicon-massmailhome {
 	background-image: url(../resources/images/css/mass_mail_home_large.png) !important;
+}
+
+.ctsms-largeicon-departmenthome {
+	background-image: url(../resources/images/css/department_home_large.png) !important;
 }
 
 .ctsms-largeicon-signaturevalid {
@@ -3113,4 +3121,22 @@ overflow-y:scroll;
 	display: inline-block;
 	vertical-align: middle;
 	margin: -4px 0 -4px 0.3em;
+}
+
+/* localization (L10n) tabs: one editor per bundle */
+.ctsms-l10n-codemirror-panelgrid {
+	width: 100%;
+}
+
+.ctsms-l10n-bundle-label-row > td {
+	padding: 6px 2px 4px 2px;
+}
+
+/* until sizeL10nEditors fits the editor into the rest of the page height */
+.ctsms-l10n-codemirror-panelgrid .CodeMirror-scroll {
+	height: 180px;
+}
+
+.ctsms-l10n-missing-fieldset {
+	margin-bottom: 12px;
 }

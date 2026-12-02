@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:pe="http://primefaces.org/ui/extensions">
+<h:head>
+	<title>department localization</title>
+</h:head>
+<h:body>
+	<ui:composition>
+		<h:form id="departmentl10n_form">
+			<p:remoteCommand
+				process="@this"
+				name="changeDepartmentL10n"
+				actionListener="#{departmentL10nBean.change(departmentBean.in.id)}"
+				oncomplete="handleUpdateDepartmentTabTitles(xhr, status, args);sizeL10nEditors()"
+				update=":tabView:departmentl10n_form:l10n_input" />
+			<ui:include src="/META-INF/includes/shared/l10n.xhtml">
+				<ui:param name="l10nBean" value="#{departmentL10nBean}" />
+				<ui:param name="formId" value="departmentl10n_form" />
+				<ui:param name="jsUpdateTabTitles" value="handleUpdateDepartmentTabTitles" />
+				<ui:param name="showTargetUsageColumns" value="false" />
+				<ui:param name="panelHeader" value="#{messages.department_l10n_tab_title}" />
+				<ui:param name="localeLabel" value="#{departmentlabels.department_l10n_locale_label}" />
+				<ui:param name="localeTooltip" value="#{departmentlabels.department_l10n_locale_tooltip}" />
+				<ui:param name="missingKeysLabel" value="#{departmentlabels.department_l10n_missing_keys_label}" />
+				<ui:param name="noMissingKeysLabel" value="#{departmentlabels.department_l10n_no_missing_keys}" />
+				<ui:param name="bundleColumnLabel" value="#{departmentlabels.department_l10n_missing_key_bundle_column}" />
+				<ui:param name="keyColumnLabel" value="#{departmentlabels.department_l10n_missing_key_key_column}" />
+			</ui:include>
+		</h:form>
+	</ui:composition>
+</h:body>
+</html>

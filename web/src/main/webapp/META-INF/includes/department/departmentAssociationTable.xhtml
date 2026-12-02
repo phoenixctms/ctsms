@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:h="http://java.sun.com/jsf/html">
+<h:head>
+	<title>department association list</title>
+</h:head>
+<h:body>
+	<ui:composition>
+		<!-- params: association (DepartmentAssociationLazyModel.Association name), tableId, openFunction (js function taking the id) -->
+		<h:panelGrid columns="1" cellpadding="0"
+			styleClass="ctsms-content-panelgrid">
+			<p:dataTable styleClass="ctsms-datatable" lazy="true"
+				rows="#{dataTablesRowsFullPageTab}"
+				paginator="#{dataTablesPaginatorFullPageTab}"
+				paginatorTemplate="#{dataTablesPaginatorTemplateFullPageTab}"
+				rowsPerPageTemplate="#{dataTablesRowsPerPageTemplateFullPageTab}"
+				paginatorPosition="#{dataTablesPaginatorPositionFullPageTab}"
+				pageLinks="#{dataTablesPageLinksFullPageTab}"
+				paginatorAlwaysVisible="#{dataTablesPaginatorAlwaysVisibleFullPageTab}"
+				scrollable="#{dataTablesScrollableFullPageTab}"
+				scrollHeight="#{dataTablesScrollHeightFullPageTab}"
+				resizableColumns="#{dataTablesResizableColumnsFullPageTab}"
+				sortBy="#{row.vo.id}"
+				emptyMessage="#{labels.datatable_permission_empty_message}"
+				var="row"
+				value="#{departmentAssociationBean.getModel(association)}"
+				id="#{tableId}">
+				<p:ajax event="page" listener="#{departmentAssociationBean.getModel(association).handlePageChanged}" />
+				<f:facet name="header">
+					<h:panelGrid columns="2" cellpadding="0"
+						columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column">
+						<h:outputText value="#{departmentAssociationBean.getTabTitle(association)}" />
+						<ui:include src="../shared/ajaxStatus.xhtml" />
+					</h:panelGrid>
+				</f:facet>
+				<p:column sortBy="#{row.vo.id}" style="width:120px;">
+					<f:facet name="header">
+						<h:outputText value="#{labels.id_column}" />
+					</f:facet>
+					<h:outputText value="#{row.vo.id}" />
+				</p:column>
+				<p:column rendered="#{association != 'PROBANDS'}">
+					<f:facet name="header">
+						<h:outputText value="#{departmentlabels.department_associations_name_column}" />
+					</f:facet>
+					<h:outputText value="#{row.vo.name}" />
+				</p:column>
+				<p:column rendered="#{association == 'PROBANDS'}">
+					<f:facet name="header">
+						<h:outputText value="#{departmentlabels.department_associations_proband_category_column}" />
+					</f:facet>
+					<h:outputText value="#{row.vo.category.name}" />
+				</p:column>
+				<p:column style="width:32px;">
+					<p:commandButton type="button" icon="ui-icon ui-icon-extlink"
+						title="#{departmentlabels.department_associations_open_button_title}"
+						onclick="#{openFunction}(#{row.vo.id})" />
+				</p:column>
+			</p:dataTable>
+		</h:panelGrid>
+	</ui:composition>
+</h:body>
+</html>

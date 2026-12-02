@@ -3076,6 +3076,9 @@ public final class WebUtil {
 					case MASS_MAIL_DB:
 						return Settings.getBoolean(SettingCodes.ENABLE_MASS_MAIL_MODULE, Bundle.SETTINGS, DefaultSettings.ENABLE_MASS_MAIL_MODULE) &&
 								user.getEnableMassMailModule();
+					case DEPARTMENT_DB:
+						return Settings.getBoolean(SettingCodes.ENABLE_DEPARTMENT_MODULE, Bundle.SETTINGS, DefaultSettings.ENABLE_DEPARTMENT_MODULE) &&
+								user.getEnableDepartmentModule();
 					default:
 				}
 			}
@@ -3148,6 +3151,10 @@ public final class WebUtil {
 
 	public static String getNoMassMailPickedMessage() {
 		return Messages.getString(MessageCodes.NO_MASS_MAIL_PICKED);
+	}
+
+	public static String getNoDepartmentPickedMessage() {
+		return Messages.getString(MessageCodes.NO_DEPARTMENT_PICKED);
 	}
 
 	public static String getNoProbandPickedMessage() {
@@ -3976,6 +3983,60 @@ public final class WebUtil {
 		if (staffId != null) {
 			try {
 				return getServiceLocator().getStaffService().getStaff(getAuthentication(), staffId, maxInstances, maxParentDepth, maxChildrenDepth);
+			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			} catch (AuthenticationException e) {
+				publishException(e);
+			}
+		}
+		return null;
+	}
+
+	// JavaScript object for the change-password strength meter. Same rules as PasswordPolicy.checkStrength:
+	// length range, minimum occurrences, and only characters from allowed classes. Max occurrences are not enforced.
+	// Without character sets (no policy loaded) the meter falls back to the PrimeFaces scoring.
+	public static String getPasswordPolicyMeterJson(PasswordPolicyVO passwordPolicy) {
+		if (passwordPolicy == null || passwordPolicy.getCharacterSets() == null || passwordPolicy.getCharacterSets().isEmpty()) {
+			return "null";
+		}
+		StringBuilder json = new StringBuilder();
+		json.append('{');
+		json.append("\"minLength\":").append(passwordPolicy.getMinLength());
+		json.append(",\"maxLength\":").append(passwordPolicy.getMaxLength());
+		json.append(",\"classes\":[");
+		Collection<CharacterClassVO> characterClasses = passwordPolicy.getCharacterSets();
+		if (characterClasses != null) {
+			boolean first = true;
+			Iterator<CharacterClassVO> it = characterClasses.iterator();
+			while (it.hasNext()) {
+				CharacterClassVO characterClass = it.next();
+				if (!first) {
+					json.append(',');
+				}
+				first = false;
+				Integer minOccurrence = characterClass.getMinOccurrence();
+				json.append("{\"min\":").append(minOccurrence == null ? 0 : minOccurrence.intValue());
+				json.append(",\"chars\":\"");
+				Character[] characters = characterClass.getCharacters();
+				if (characters != null) {
+					StringBuilder chars = new StringBuilder(characters.length);
+					for (int i = 0; i < characters.length; i++) {
+						if (characters[i] != null) {
+							chars.append(characters[i].charValue());
+						}
+					}
+					json.append(quoteJSString(chars.toString(), false).replace("<", "\\u003c"));
+				}
+				json.append("\"}");
+			}
+		}
+		json.append("]}");
+		return json.toString();
+	}
+
+	public static DepartmentOutVO getDepartmentOut(Long departmentId) {
+		if (departmentId != null) {
+			try {
+				return getServiceLocator().getDepartmentService().getDepartment(getAuthentication(), departmentId);
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			} catch (AuthenticationException e) {
 				publishException(e);
@@ -5312,6 +5373,26 @@ public final class WebUtil {
 			publishException(e);
 		}
 		return Messages.getString(MessageCodes.INVALID_MASS_MAIL_PICKED);
+	}
+
+	public static String departmentIdToName(Long id) {
+		if (id == null) {
+			return getNoDepartmentPickedMessage();
+		}
+		DepartmentOutVO department = getDepartmentOut(id);
+		if (department != null) {
+			return departmentOutVOToString(department);
+		}
+		return Messages.getString(MessageCodes.INVALID_DEPARTMENT_PICKED);
+	}
+
+	public static String departmentOutVOToString(DepartmentOutVO department) {
+		String result = CommonUtil.departmentOutVOToString(department);
+		if (result != null) {
+			return result;
+		} else {
+			return getNoDepartmentPickedMessage();
+		}
 	}
 
 	public static String massMailOutVOToString(MassMailOutVO massMail) {

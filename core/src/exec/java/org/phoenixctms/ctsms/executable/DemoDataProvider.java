@@ -626,6 +626,8 @@ public class DemoDataProvider {
 			modifiedUser.setVisibleMassMailTabList(null);
 			modifiedUser.setEnableUserModule(true);
 			modifiedUser.setVisibleUserTabList(null);
+			modifiedUser.setEnableDepartmentModule(false);
+			modifiedUser.setVisibleDepartmentTabList(null);
 			modifiedUser.setAuthMethod(user.getAuthMethod());
 			modifiedUser.setVersion(user.getVersion());
 			userVO = userService.updateUser(getRandomAuth(user.getDepartment().getId()), modifiedUser, null, null, null, null, null);
@@ -2472,6 +2474,8 @@ public class DemoDataProvider {
 		newUser.setVisibleMassMailTabList(null);
 		newUser.setEnableUserModule(true);
 		newUser.setVisibleUserTabList(null);
+		newUser.setEnableDepartmentModule(false);
+		newUser.setVisibleDepartmentTabList(null);
 		newUser.setAuthMethod(AuthenticationType.LOCAL);
 		newUser.setParentId(parentId);
 		PasswordInVO newPassword = new PasswordInVO();

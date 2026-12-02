@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:h="http://java.sun.com/jsf/html">
+<h:head>
+	<title>department jobs</title>
+</h:head>
+<h:body>
+	<ui:composition>
+		<h:form id="departmentjob_form">
+			<p:remoteCommand
+				process="@this"
+				name="changeDepartmentJob"
+				actionListener="#{jobBean.changeDepartment(departmentBean.in.id)}"
+				oncomplete="handleUpdateDepartmentTabTitles(xhr, status, args)"
+				update=":tabView:departmentjob_form:job_list,:tabView:departmentjob_form:job_input" />
+
+			<ui:include src="/META-INF/includes/shared/job.xhtml">
+				<ui:param name="markUnEncrypted" value="false" />
+				<ui:param name="namingContainer" value=":tabView:departmentjob_form" />
+				<ui:param name="jsUpdateTabTitles"
+					value="handleUpdateDepartmentTabTitles" />
+			</ui:include>
+		</h:form>
+	</ui:composition>
+</h:body>
+</html>

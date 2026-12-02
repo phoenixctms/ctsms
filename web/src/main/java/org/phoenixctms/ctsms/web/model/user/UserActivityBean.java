@@ -73,6 +73,8 @@ public class UserActivityBean extends ManagedBeanBase {
 				return CommonUtil.inputFieldOutVOToString(journalEntry.getInputField());
 			} else if (journalEntry.getMassMail() != null) {
 				return CommonUtil.massMailOutVOToString(journalEntry.getMassMail());
+			} else if (journalEntry.getDepartment() != null) {
+				return CommonUtil.departmentOutVOToString(journalEntry.getDepartment());
 			}
 		}
 		return "";
@@ -96,6 +98,8 @@ public class UserActivityBean extends ManagedBeanBase {
 				return WebUtil.getInputFieldIcon(journalEntry.getInputField());
 			} else if (journalEntry.getMassMail() != null) {
 				return journalEntry.getMassMail().getStatus().getNodeStyleClass();
+			} else if (journalEntry.getDepartment() != null) {
+				return "ctsms-icon-departmenthome";
 			}
 		}
 		return "";
@@ -154,6 +158,9 @@ public class UserActivityBean extends ManagedBeanBase {
 					case MASS_MAIL_DB:
 						sb.append("openMassMailSearch(");
 						break;
+					case DEPARTMENT_DB:
+						sb.append("openDepartmentSearch(");
+						break;
 					default:
 						return "";
 				}
@@ -164,6 +171,8 @@ public class UserActivityBean extends ManagedBeanBase {
 				return "openInputField(" + Long.toString(journalEntry.getInputField().getId()) + ")";
 			} else if (journalEntry.getMassMail() != null) {
 				return "openMassMail(" + Long.toString(journalEntry.getMassMail().getId()) + ")";
+			} else if (journalEntry.getDepartment() != null) {
+				return "openDepartment(" + Long.toString(journalEntry.getDepartment().getId()) + ")";
 			}
 		}
 		return "";

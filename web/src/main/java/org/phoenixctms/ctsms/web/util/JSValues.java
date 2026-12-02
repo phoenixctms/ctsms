@@ -42,6 +42,8 @@ public enum JSValues {
 			.toString()),
 	MASS_MAIL_ID(GetParamNames.MASS_MAIL_ID
 			.toString()),
+	DEPARTMENT_ID(GetParamNames.DEPARTMENT_ID
+			.toString()),
 	ECRF_FIELD_STATUS_ENTRY_ID(GetParamNames.ECRF_FIELD_STATUS_ENTRY_ID
 			.toString()),
 	SOURCE_INDEX(GetParamNames.SOURCE_INDEX
@@ -225,6 +227,12 @@ public enum JSValues {
 	AJAX_MASS_MAIL_FILE_COUNT("massMailFileCount"),
 	AJAX_MASS_MAIL_JOURNAL_TAB_TITLE_BASE64("massMailJournalTabTitleBase64"),
 	AJAX_MASS_MAIL_JOURNAL_ENTRY_COUNT("massMailJournalEntryCount"),
+	AJAX_DEPARTMENT_ASSOCIATIONS_TAB_TITLE_BASE64("departmentAssociationsTabTitleBase64"),
+	AJAX_DEPARTMENT_ASSOCIATION_COUNT("departmentAssociationCount"),
+	AJAX_DEPARTMENT_JOB_TAB_TITLE_BASE64("departmentJobTabTitleBase64"),
+	AJAX_DEPARTMENT_JOB_COUNT("departmentJobCount"),
+	AJAX_DEPARTMENT_JOURNAL_TAB_TITLE_BASE64("departmentJournalTabTitleBase64"),
+	AJAX_DEPARTMENT_JOURNAL_ENTRY_COUNT("departmentJournalEntryCount"),
 	AJAX_PASSWORD_TAB_TITLE_BASE64("passwordTabTitleBase64"),
 	AJAX_PASSWORD_COUNT("passwordCount"),
 	AJAX_TRUSTED_DEVICE_TAB_TITLE_BASE64("trustedDeviceTabTitleBase64"),
@@ -292,6 +300,7 @@ public enum JSValues {
 	PROBAND_URL(Urls.PROBAND.value()),
 	INPUT_FIELD_URL(Urls.INPUT_FIELD.value()),
 	MASS_MAIL_URL(Urls.MASS_MAIL.value()),
+	DEPARTMENT_URL(Urls.DEPARTMENT.value()),
 	INVENTORY_SEARCH_URL(Urls.INVENTORY_SEARCH.value()),
 	STAFF_SEARCH_URL(Urls.STAFF_SEARCH.value()),
 	COURSE_SEARCH_URL(Urls.COURSE_SEARCH.value()),
@@ -300,6 +309,7 @@ public enum JSValues {
 	PROBAND_SEARCH_URL(Urls.PROBAND_SEARCH.value()),
 	INPUT_FIELD_SEARCH_URL(Urls.INPUT_FIELD_SEARCH.value()),
 	MASS_MAIL_SEARCH_URL(Urls.MASS_MAIL_SEARCH.value()),
+	DEPARTMENT_SEARCH_URL(Urls.DEPARTMENT_SEARCH.value()),
 	LOGIN_URL(Urls.LOGIN.value()),
 	PORTAL_URL(Urls.PORTAL
 			.value()),
@@ -365,6 +375,8 @@ public enum JSValues {
 			.value()),
 	MASS_MAIL_START_URL(Urls.MASS_MAIL_START
 			.value()),
+	DEPARTMENT_START_URL(Urls.DEPARTMENT_START
+			.value()),
 	REST_API_URL(""),
 	REST_API_JWT(""),
 	JWT_REFRESH_SKEW_SECS(""),
@@ -381,6 +393,7 @@ public enum JSValues {
 	PROBAND_ENTITY_WINDOW_NAME("proband"),
 	INPUT_FIELD_ENTITY_WINDOW_NAME("inputfield"),
 	MASS_MAIL_ENTITY_WINDOW_NAME("massmail"),
+	DEPARTMENT_ENTITY_WINDOW_NAME("department"),
 	NEW_ENTITY_WINDOW_NAME_SUFFIX(""),
 	INVENTORY_HOME_WINDOW_NAME("inventory_home"), // NO minus IN FRAME NAMES! -> IE8
 	STAFF_HOME_WINDOW_NAME("staff_home"),
@@ -390,6 +403,7 @@ public enum JSValues {
 	PROBAND_HOME_WINDOW_NAME("proband_home"),
 	INPUT_FIELD_HOME_WINDOW_NAME("inputfield_home"),
 	MASS_MAIL_HOME_WINDOW_NAME("massmail_home"),
+	DEPARTMENT_HOME_WINDOW_NAME("department_home"),
 	PORTAL_WINDOW_NAME("portal"),
 	ECRF_SECTION_WINDOW_NAME("ecrf_issue"),
 	TRUSTED_REFERER_HOSTS(""),
@@ -475,6 +489,7 @@ public enum JSValues {
 			case PROBAND_URL:
 			case INPUT_FIELD_URL:
 			case MASS_MAIL_URL:
+			case DEPARTMENT_URL:
 			case INVENTORY_SEARCH_URL:
 			case STAFF_SEARCH_URL:
 			case COURSE_SEARCH_URL:
@@ -483,6 +498,7 @@ public enum JSValues {
 			case PROBAND_SEARCH_URL:
 			case INPUT_FIELD_SEARCH_URL:
 			case MASS_MAIL_SEARCH_URL:
+			case DEPARTMENT_SEARCH_URL:
 			case ADMIN_UPCOMING_COURSE_OVERVIEW_URL:
 			case EXPIRING_COURSE_OVERVIEW_URL:
 			case ADMIN_EXPIRING_PARTICIPATION_OVERVIEW_URL:
@@ -516,6 +532,7 @@ public enum JSValues {
 			case PROBAND_START_URL:
 			case INPUT_FIELD_START_URL:
 			case MASS_MAIL_START_URL:
+			case DEPARTMENT_START_URL:
 				return Urls.viewIdToUrl((HttpServletRequest) FacesContext.getCurrentInstance().getExternalContext().getRequest(), value);
 			case REST_API_URL:
 				return ((HttpServletRequest) FacesContext.getCurrentInstance().getExternalContext().getRequest()).getContextPath() + "/" + WebUtil.REST_API_PATH + "/";
@@ -534,6 +551,7 @@ public enum JSValues {
 			case PROBAND_ENTITY_WINDOW_NAME:
 			case INPUT_FIELD_ENTITY_WINDOW_NAME:
 			case MASS_MAIL_ENTITY_WINDOW_NAME:
+			case DEPARTMENT_ENTITY_WINDOW_NAME:
 			case INVENTORY_HOME_WINDOW_NAME:
 			case STAFF_HOME_WINDOW_NAME:
 			case COURSE_HOME_WINDOW_NAME:
@@ -542,6 +560,7 @@ public enum JSValues {
 			case PROBAND_HOME_WINDOW_NAME:
 			case INPUT_FIELD_HOME_WINDOW_NAME:
 			case MASS_MAIL_HOME_WINDOW_NAME:
+			case DEPARTMENT_HOME_WINDOW_NAME:
 			case NEW_ENTITY_WINDOW_NAME_SUFFIX:
 			case PORTAL_WINDOW_NAME:
 			case ECRF_SECTION_WINDOW_NAME:

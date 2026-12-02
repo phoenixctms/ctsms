@@ -313,6 +313,9 @@ public abstract class UserSettingsBeanBase extends ManagedBeanBase {
 						inheritedValue = visibleTabListToString(WebUtil.getSessionScopeBean().getMassMailTabTitles(), visibleTabListToList((String) inheritedValue), ", ");
 					} else if ("visibleUserTabList".equals(propertyName)) {
 						inheritedValue = visibleTabListToString(WebUtil.getSessionScopeBean().getUserTabTitles(), visibleTabListToList((String) inheritedValue), ", ");
+					} else if ("visibleDepartmentTabList".equals(propertyName)) {
+						inheritedValue = visibleTabListToString(WebUtil.getSessionScopeBean().getDepartmentTabTitles(), visibleTabListToList((String) inheritedValue),
+								", ");
 					} else if ("locale".equals(propertyName)) {
 						inheritedValue = WebUtil.getLocale((String) inheritedValue).getName();
 					} else if ("timeZone".equals(propertyName)) {
@@ -381,6 +384,10 @@ public abstract class UserSettingsBeanBase extends ManagedBeanBase {
 
 	public List<String> getParentUserVisibleTabList() {
 		return visibleTabListToList(parent != null ? parent.getVisibleUserTabList() : null);
+	}
+
+	public List<String> getParentDepartmentVisibleTabList() {
+		return visibleTabListToList(parent != null ? parent.getVisibleDepartmentTabList() : null);
 	}
 
 	public List<String> getDutyRosterCalendarFilters() {

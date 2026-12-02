@@ -533,6 +533,7 @@ public class UserDaoImpl
 		setInheritedProperty(source, target, "enableProbandModule", Boolean.TYPE, inheritPropertyMap);
 		setInheritedProperty(source, target, "enableMassMailModule", Boolean.TYPE, inheritPropertyMap);
 		setInheritedProperty(source, target, "enableUserModule", Boolean.TYPE, inheritPropertyMap);
+		setInheritedProperty(source, target, "enableDepartmentModule", Boolean.TYPE, inheritPropertyMap);
 		setInheritedProperty(source, target, "visibleInventoryTabList", String.class, inheritPropertyMap);
 		setInheritedProperty(source, target, "visibleStaffTabList", String.class, inheritPropertyMap);
 		setInheritedProperty(source, target, "visibleCourseTabList", String.class, inheritPropertyMap);
@@ -541,6 +542,7 @@ public class UserDaoImpl
 		setInheritedProperty(source, target, "visibleInputFieldTabList", String.class, inheritPropertyMap);
 		setInheritedProperty(source, target, "visibleUserTabList", String.class, inheritPropertyMap);
 		setInheritedProperty(source, target, "visibleMassMailTabList", String.class, inheritPropertyMap);
+		setInheritedProperty(source, target, "visibleDepartmentTabList", String.class, inheritPropertyMap);
 		setInheritedProperty(source, target, "decrypt", Boolean.TYPE, inheritPropertyMap);
 		setInheritedProperty(source, target, "decryptUntrusted", Boolean.TYPE, inheritPropertyMap);
 		setInheritedProperty(source, target, "locked", Boolean.TYPE, inheritPropertyMap);

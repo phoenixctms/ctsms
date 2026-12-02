@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:pe="http://primefaces.org/ui/extensions">
+<h:head>
+	<title>localization texts</title>
+</h:head>
+<h:body>
+	<ui:composition>
+		<!-- params: l10nBean (L10nBeanBase), formId, jsUpdateTabTitles, showTargetUsageColumns, panelHeader, localeLabel, localeTooltip,
+			missingKeysLabel, noMissingKeysLabel, bundleColumnLabel, targetColumnLabel, usageColumnLabel, keyColumnLabel -->
+		<h:panelGrid columns="1" id="l10n_input" cellpadding="0"
+			styleClass="ctsms-content-panelgrid">
+			<p:panel>
+				<f:facet name="header">
+					<h:outputText value="#{panelHeader}" />
+				</f:facet>
+				<h:panelGrid columns="3" cellpadding="2"
+					columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
+					<h:outputLabel for="l10nlocale"
+						value="#{localeLabel}" />
+					<h:panelGroup>
+						<p:selectOneMenu id="l10nlocale"
+							value="#{l10nBean.locale}"
+							disabled="#{!l10nBean.created}"
+							styleClass="ctsms-control">
+							<f:selectItems value="#{l10nBean.locales}" />
+							<p:ajax process="@this" listener="#{l10nBean.changeLocale}"
+								oncomplete="sizeL10nEditors()"
+								update=":tabView:#{formId}:l10n_input" />
+						</p:selectOneMenu>
+						<p:tooltip rendered="#{enableTooltips}" for="l10nlocale">
+							<h:outputText value="#{localeTooltip}"
+								escape="false" />
+						</p:tooltip>
+					</h:panelGroup>
+					<p:message for="l10nlocale" />
+				</h:panelGrid>
+				<p:fieldset id="l10nmissing" legend="#{missingKeysLabel}"
+					styleClass="ctsms-l10n-missing-fieldset" toggleable="true" collapsed="false">
+					<p:ajax event="toggle" process="@this" oncomplete="sizeL10nEditors()" />
+					<h:outputText rendered="#{l10nBean.missingKeysEmpty}"
+						value="#{noMissingKeysLabel}" />
+					<p:dataTable id="l10nmissingkeys" rendered="#{!l10nBean.missingKeysEmpty}"
+						value="#{l10nBean.missingKeys}" var="missingKey"
+						styleClass="ctsms-datatable"
+						rows="#{dataTablesRowsDefault}"
+						paginator="#{dataTablesPaginatorDefault}"
+						paginatorTemplate="#{dataTablesPaginatorTemplateDefault}"
+						rowsPerPageTemplate="#{dataTablesRowsPerPageTemplateDefault}"
+						paginatorPosition="#{dataTablesPaginatorPositionDefault}"
+						pageLinks="#{dataTablesPageLinksDefault}"
+						paginatorAlwaysVisible="#{dataTablesPaginatorAlwaysVisibleDefault}">
+						<p:ajax event="page" oncomplete="sizeL10nEditors()" />
+						<p:ajax event="sort" oncomplete="sizeL10nEditors()" />
+						<p:ajax event="filter" oncomplete="sizeL10nEditors()" />
+						<p:column headerText="#{bundleColumnLabel}"
+							sortBy="#{l10nBean.getBundleLabel(missingKey.bundle)}"
+							filterBy="#{l10nBean.getBundleLabel(missingKey.bundle)}"
+							filterMatchMode="contains">
+							<h:outputText value="#{l10nBean.getBundleLabel(missingKey.bundle)}" />
+						</p:column>
+						<p:column rendered="#{showTargetUsageColumns}" headerText="#{targetColumnLabel}"
+							sortBy="#{missingKey.target.name}"
+							filterBy="#{missingKey.target.name}"
+							filterMatchMode="contains">
+							<h:outputText value="#{missingKey.target.name}" />
+						</p:column>
+						<p:column rendered="#{showTargetUsageColumns}" headerText="#{usageColumnLabel}"
+							sortBy="#{missingKey.usage}"
+							filterBy="#{missingKey.usage}"
+							filterMatchMode="contains">
+							<h:outputText value="#{missingKey.usage}" />
+						</p:column>
+						<p:column headerText="#{keyColumnLabel}"
+							sortBy="#{missingKey.l10nKey}"
+							filterBy="#{missingKey.l10nKey}"
+							filterMatchMode="contains">
+							<h:outputText value="#{missingKey.l10nKey}" />
+						</p:column>
+						<p:column style="width:32px;">
+							<h:outputText styleClass="ctsms-l10n-key-line" style="display:none;"
+								value="#{l10nBean.getKeyLine(missingKey.l10nKey)}" />
+							<p:commandButton type="button" icon="ui-icon ui-icon-plusthick"
+								title="#{l10nBean.getAddKeyButtonTitle(missingKey.bundle)}"
+								disabled="#{!l10nBean.created}"
+								onclick="addL10nKey(#{l10nBean.getEditorIndex(missingKey.bundle)}, this);return false;" />
+						</p:column>
+					</p:dataTable>
+				</p:fieldset>
+				<p:tabView id="l10nbundletabs" widgetVar="l10nBundleTabView" dynamic="true" cache="true"
+					onTabShow="clearL10nMessages();refreshL10nEditor(index.index())"
+					styleClass="ctsms-l10n-tabview">
+					<c:forEach items="#{l10nBean.editors}" var="editor" varStatus="status">
+						<p:tab id="l10nbundletab_#{status.index}" title="#{l10nBean.getBundleTabTitle(editor.bundle)}">
+							<h:panelGrid id="l10nbundle_#{status.index}" columns="1" cellpadding="0"
+								styleClass="ctsms-l10n-codemirror-panelgrid"
+								rowClasses="ctsms-l10n-bundle-label-row,ctsms-codemirror-input-row,ctsms-message-row,ctsms-toolbar-row">
+								<h:outputLabel for="l10ntext_#{status.index}" value="#{l10nBean.getBundleEditorLabel(editor.bundle)}" />
+								<pe:codeMirror id="l10ntext_#{status.index}"
+									mode="properties" theme="eclipse"
+									value="#{editor.text}"
+									readOnly="#{!l10nBean.created}"
+									required="false" lineWrapping="true" lineNumbers="true" />
+									<p:messages globalOnly="true" />
+								<p:toolbar>
+									<p:toolbarGroup align="left">
+										<h:outputText
+											styleClass="ctsms-toolbar-text"
+											value="#{editor.modifiedAnnotation}" />
+									</p:toolbarGroup>
+									<p:separator />
+									<p:toolbarGroup align="right">
+										<p:commandButton id="l10nsave_#{status.index}"
+											process="@this,l10ntext_#{status.index}"
+											value="#{labels.update_button_label}"
+											actionListener="#{l10nBean.save(editor.bundleName)}"
+											oncomplete="#{jsUpdateTabTitles}(xhr, status, args);sizeL10nEditors()"
+											icon="ui-icon ui-icon-disk" ajax="true"
+											disabled="#{!l10nBean.created}"
+											update=":tabView:#{formId}:l10nbundletabs:l10nbundle_#{status.index} :tabView:#{formId}:l10nmissing" />
+										<p:commandButton process="@this"
+											value="#{labels.load_button_label}"
+											actionListener="#{l10nBean.reload(editor.bundleName)}"
+											oncomplete="#{jsUpdateTabTitles}(xhr, status, args);sizeL10nEditors()"
+											icon="ui-icon ui-icon-refresh" ajax="true"
+											disabled="#{!l10nBean.created}"
+											update=":tabView:#{formId}:l10nbundletabs:l10nbundle_#{status.index} :tabView:#{formId}:l10nmissing" />
+									</p:toolbarGroup>
+									<p:separator />
+									<p:toolbarGroup align="right">
+										<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
+									</p:toolbarGroup>
+								</p:toolbar>
+							</h:panelGrid>
+						</p:tab>
+					</c:forEach>
+				</p:tabView>
+				<script type="text/javascript">
+					sizeL10nEditors();
+				</script>
+			</p:panel>
+		</h:panelGrid>
+	</ui:composition>
+</h:body>
+</html>
