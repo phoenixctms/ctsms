@@ -220,7 +220,8 @@ public class ProbandDaoImpl
 			@Override
 			protected void setExtra(Proband item, SecretKey newDepartmentKey, byte[] plainText) throws Exception {
 				item.getPersonParticulars()
-						.setLastNameNormalizedHash(CryptoUtil.hashForSearch(CoreUtil.serialize(CommonUtil.normalizeLastName((String) CoreUtil.deserialize(plainText)))));
+						.setLastNameNormalizedHash(CryptoUtil.hashForSearch(newDepartmentKey,
+								CoreUtil.serialize(CommonUtil.normalizeLastName((String) CoreUtil.deserialize(plainText)))));
 			}
 
 			@Override
