@@ -27,6 +27,9 @@ public class PasswordPolicy {
 	final static boolean IGNORE_MAX_OCCURRENCENS = true; //if true, max_occurrences is used for generating passwords only
 	private final static String STRING_RANDOM_ALGORITHM = CoreUtil.RANDOM_ALGORITHM;
 	private final static HashMap<CharacterClasses, Character[]> CHARACTER_CLASSES = new HashMap<CharacterClasses, Character[]>();
+	// characters that are easily misread (g, i, j, l, p, q, I, O, 0, 1) are accepted in passwords, but never generated:
+	private final static String AMBIGUOUS_CHARACTERS = "gijlpqIO01";
+	private final static HashMap<CharacterClasses, Character[]> GENERATED_CHARACTER_CLASSES = new HashMap<CharacterClasses, Character[]>();
 	private final static HashMap<CharacterClasses, String> CHARACTER_CLASS_L10NKEYS = new HashMap<CharacterClasses, String>();
 	private final static HashMap<CharacterClasses, String> CHARACTER_CLASS_NAME_DEFAULTS = new HashMap<CharacterClasses, String>();
 	public final static PasswordPolicy USER;
@@ -56,6 +59,18 @@ public class PasswordPolicy {
 		CHARACTER_CLASS_NAME_DEFAULTS.put(CharacterClasses.WHITESPACES, DefaultMessages.PASSWORD_WHITESPACES);
 		CHARACTER_CLASS_NAME_DEFAULTS.put(CharacterClasses.ALT_SYMBOLS, DefaultMessages.PASSWORD_ALT_SYMBOLS);
 		CHARACTER_CLASS_NAME_DEFAULTS.put(CharacterClasses.SYMBOLS, DefaultMessages.PASSWORD_SYMBOLS);
+		Iterator<CharacterClasses> it = CHARACTER_CLASSES.keySet().iterator();
+		while (it.hasNext()) {
+			CharacterClasses characterClass = it.next();
+			ArrayList<Character> characters = new ArrayList<Character>();
+			Character[] allCharacters = CHARACTER_CLASSES.get(characterClass);
+			for (int i = 0; i < allCharacters.length; i++) {
+				if (AMBIGUOUS_CHARACTERS.indexOf(allCharacters[i]) < 0) {
+					characters.add(allCharacters[i]);
+				}
+			}
+			GENERATED_CHARACTER_CLASSES.put(characterClass, characters.toArray(new Character[characters.size()]));
+		}
 		USER = PasswordPolicy.createPasswordPolicy();
 		DEPARTMENT = PasswordPolicy.createDepartmentPasswordPolicy();
 	}
@@ -354,7 +369,7 @@ public class PasswordPolicy {
 					Integer maxOccurrence = characterSet.getMaxOccurrence(characterClass);
 					if ((maxOccurrence == null || (maxOccurrence != null && used.get(characterClass) < maxOccurrence)) &&
 							(minOccurrence == null || (minOccurrence != null && used.get(characterClass) < minOccurrence))) {
-						randomChars.put(characterClass, getRandomCharacter(CHARACTER_CLASSES.get(characterClass), random));
+						randomChars.put(characterClass, getRandomCharacter(GENERATED_CHARACTER_CLASSES.get(characterClass), random));
 						candidates.add(characterClass);
 					}
 				}
@@ -363,7 +378,7 @@ public class PasswordPolicy {
 					CharacterClasses characterClass = it.next();
 					Integer maxOccurrence = characterSet.getMaxOccurrence(characterClass);
 					if (maxOccurrence == null || (maxOccurrence != null && used.get(characterClass) < maxOccurrence)) {
-						randomChars.put(characterClass, getRandomCharacter(CHARACTER_CLASSES.get(characterClass), random));
+						randomChars.put(characterClass, getRandomCharacter(GENERATED_CHARACTER_CLASSES.get(characterClass), random));
 						candidates.add(characterClass);
 					}
 				}
