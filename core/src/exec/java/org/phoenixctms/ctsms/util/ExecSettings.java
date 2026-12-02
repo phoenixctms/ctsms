@@ -61,7 +61,7 @@ public final class ExecSettings {
 	}
 
 	public static String getString(String key, String defaultValue) {
-		return CommonUtil.getValue(key, getBundle(false), defaultValue);
+		return SecretStore.resolve(CommonUtil.getValue(key, getBundle(false), defaultValue));
 	}
 
 	public static ArrayList<String> getStringList(String key, ArrayList<String> defaultValue) {

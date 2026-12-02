@@ -29,6 +29,7 @@ import org.phoenixctms.ctsms.enumeration.Sex;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.enumeration.VisitScheduleDateMode;
 import org.phoenixctms.ctsms.util.CommonUtil;
+import org.phoenixctms.ctsms.util.SecretStore;
 import org.phoenixctms.ctsms.web.util.DateUtil.DurationUnitOfTime;
 
 public final class Settings {
@@ -298,7 +299,7 @@ public final class Settings {
 	}
 
 	public static String getString(String key, Bundle bundle, String defaultValue) {
-		return CommonUtil.getValue(key, getBundle(bundle), defaultValue);
+		return SecretStore.resolve(CommonUtil.getValue(key, getBundle(bundle), defaultValue));
 	}
 
 	public static ArrayList<String> getStringList(String key, Bundle bundle, ArrayList<String> defaultValue) {

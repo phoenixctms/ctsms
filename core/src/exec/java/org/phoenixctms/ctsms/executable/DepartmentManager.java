@@ -37,6 +37,7 @@ import org.phoenixctms.ctsms.util.JobOutput;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.util.PermissionProfileGrouping;
+import org.phoenixctms.ctsms.util.SecretStore;
 import org.phoenixctms.ctsms.util.ServiceUtil;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.DepartmentVO;
@@ -103,6 +104,19 @@ public class DepartmentManager {
 		toolsService.changeDepartmentPassword(department.getId(), plainNewDepartmentPassword, CoreUtil.getUserContext().getPlainDepartmentPassword());
 		CoreUtil.getUserContext().reset();
 		jobOutput.println("department password change successful");
+	}
+
+	/**
+	 * Authenticates the user and stores a non-expiring JWT of it in the secret store, so cron lines
+	 * and the job dispatcher can authenticate with -as <secret name> instead of a plain password.
+	 * The JWT stops working when the user's password changes or the user is locked.
+	 */
+	public void createJwtSecret(AuthenticationVO auth, String secretName) throws Exception {
+		SecretStore.checkName(secretName);
+		jobOutput.println("user: " + auth.getUsername());
+		// validity null: the JWT does not expire
+		SecretStore.setSecret(secretName, ExecUtil.AUTH_SECRET_JWT_KEY + "=" + toolsService.issueJwt(auth, null) + "\n");
+		jobOutput.println("JWT stored as secret " + secretName);
 	}
 
 	public void changeDepartmentPassword(String l10nKey, String plainNewDepartmentPassword, String plainOldDepartmentPassword) throws Exception {

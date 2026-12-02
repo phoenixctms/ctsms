@@ -43,6 +43,7 @@ import org.phoenixctms.ctsms.util.ExecSettingCodes;
 import org.phoenixctms.ctsms.util.ExecSettings;
 import org.phoenixctms.ctsms.util.ExecUtil;
 import org.phoenixctms.ctsms.util.JobOutput;
+import org.phoenixctms.ctsms.util.SecretStore;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
@@ -50,6 +51,9 @@ import org.springframework.context.support.ClassPathXmlApplicationContext;
 public class DBTool {
 
 	private static AuthenticationVO getAuthenticationOptionValue(CommandLine line) throws Exception {
+		if (line.hasOption(DBToolOptions.AUTH_SECRET_OPT)) {
+			return ExecUtil.getAuthenticationFromSecret(line.getOptionValue(DBToolOptions.AUTH_SECRET_OPT));
+		}
 		if (line.hasOption(DBToolOptions.AUTH_OPT)) {
 			AuthenticationVO result = new AuthenticationVO();
 			result.setHost("localhost");
@@ -68,6 +72,9 @@ public class DBTool {
 	}
 
 	private static String getUsernameOptionValue(CommandLine line) {
+		if (line.hasOption(DBToolOptions.AUTH_SECRET_OPT)) {
+			return "secret_" + line.getOptionValue(DBToolOptions.AUTH_SECRET_OPT);
+		}
 		if (line.hasOption(DBToolOptions.AUTH_OPT)) {
 			return "jwt";
 		}
@@ -75,6 +82,39 @@ public class DBTool {
 			return line.getOptionValue(DBToolOptions.USERNAME_OPT);
 		}
 		return null;
+	}
+
+	/**
+	 * Secret store tasks run without the application context (and without a database connection).
+	 *
+	 * @return true if the task was a secret store task
+	 */
+	private static boolean processSecretTask(CommandLine line) {
+		try {
+			if (line.hasOption(DBToolOptions.SET_SECRET_OPT)) {
+				String name = line.getOptionValue(DBToolOptions.SET_SECRET_OPT);
+				SecretStore.checkName(name);
+				SecretStore.setSecret(name, ExecUtil.readSecretInput("value of secret " + name + ": ", true));
+				System.out.println("secret " + name + " stored in " + SecretStore.getDirectory() + ", refer to it with " + SecretStore.SECRET_REFERENCE_PREFIX + name);
+				return true;
+			} else if (line.hasOption(DBToolOptions.DELETE_SECRET_OPT)) {
+				String name = line.getOptionValue(DBToolOptions.DELETE_SECRET_OPT);
+				System.out.println(SecretStore.delete(name) ? "secret " + name + " deleted" : "secret " + name + " not found");
+				return true;
+			} else if (line.hasOption(DBToolOptions.LIST_SECRETS_OPT)) {
+				List<String> names = SecretStore.list(null);
+				Iterator<String> it = names.iterator();
+				while (it.hasNext()) {
+					System.out.println(it.next());
+				}
+				System.out.println(names.size() + " secrets in " + SecretStore.getDirectory());
+				return true;
+			}
+		} catch (Exception e) {
+			System.out.println(e.getMessage());
+			System.exit(1);
+		}
+		return false;
 	}
 
 	private static Option getTaskAndLockProcess(String opt, CommandLine line) {
@@ -242,6 +282,10 @@ public class DBTool {
 		boolean sendEmail = false;
 		try {
 			line = parser.parse(DBToolOptions.options, args);
+			if (processSecretTask(line)) {
+				// no application context: the database password itself may be a secret that is just being set
+				System.exit(0);
+			}
 			dbTool = new DBTool(); // hibernate starts a long time...
 			try {
 				setPropertiesFile(line);
@@ -883,6 +927,16 @@ public class DBTool {
 					dbTool.getJobOutput().printPrelude(job);
 					// an -id that is no number must fail, not hide all announcements
 					sendEmail = dbTool.getAnnouncementManager().hideAnnouncements(getIdOptionValue(line, line.hasOption(DBToolOptions.ID_OPT))) > 0l;
+				} else if (line.hasOption(DBToolOptions.CREATE_JWT_SECRET_OPT)) {
+					job = getTaskAndLockProcess(DBToolOptions.CREATE_JWT_SECRET_OPT, line);
+					dbTool.getJobOutput().printPrelude(job);
+					if (!line.hasOption(DBToolOptions.USERNAME_OPT)) {
+						throw new IllegalArgumentException("username required");
+					}
+					String password = line.hasOption(DBToolOptions.PASSWORD_OPT) ? line.getOptionValue(DBToolOptions.PASSWORD_OPT)
+							: ExecUtil.readSecretInput("password of " + line.getOptionValue(DBToolOptions.USERNAME_OPT) + ": ", false);
+					dbTool.getDepartmentManager().createJwtSecret(new AuthenticationVO(line.getOptionValue(DBToolOptions.USERNAME_OPT), password, null, null, "localhost",
+							CommonUtil.EXEC_REALM, null, false, null, null, null, false), line.getOptionValue(DBToolOptions.CREATE_JWT_SECRET_OPT));
 				} else if (line.hasOption(DBToolOptions.LIST_ANNOUNCEMENTS_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.LIST_ANNOUNCEMENTS_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);
