@@ -743,11 +743,11 @@ public class JobDaoImpl
 				typeCriteria.add(Restrictions.eq("monthly", monthly.booleanValue()));
 			}
 		}
-		Restrictions.in("status", new Object[] {
+		jobCriteria.add(Restrictions.in("status", new Object[] {
 				JobStatus.CREATED,
 				JobStatus.FAILED,
 				JobStatus.OK
-		});
+		}));
 		jobCriteria.addOrder(Order.asc("id"));
 		return jobCriteria.list();
 	}
