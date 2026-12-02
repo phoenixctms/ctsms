@@ -10,6 +10,8 @@
 </h:head>
 <h:body>
 	<ui:composition>
+		<!-- one panelGroup (renders no element): included in one column panelGrids, where the remoteCommand would take an empty row of its own -->
+		<h:panelGroup>
 		<p:remoteCommand
 			process="@this,#{namingContainer}:bookingDurationSummaryDataTable:bookingDurationSummaryStart,#{namingContainer}:bookingDurationSummaryDataTable:bookingDurationSummaryStop,#{namingContainer}:bookingDurationSummaryDataTable:bookingDurationSummaryCalendar"
 			name="refreshDurationSummary"
@@ -297,6 +299,7 @@
 				</p:row>
 			</p:columnGroup>
 		</p:dataTable>
+		</h:panelGroup>
 	</ui:composition>
 </h:body>
 </html>
