@@ -11,7 +11,7 @@ import org.testng.annotations.Test;
  * Test case for method <code>getInputFieldL10nKeyLocales</code> of service <code>InputFieldService</code>.
  * </p>
  *
- * @see org.phoenixctms.ctsms.service.shared.InputFieldService#getInputFieldL10nKeyLocales(org.phoenixctms.ctsms.vo.AuthenticationVO, org.phoenixctms.ctsms.enumeration.InputFieldL10nBundle, java.lang.String)
+ * @see org.phoenixctms.ctsms.service.shared.InputFieldService#getInputFieldL10nKeyLocales(org.phoenixctms.ctsms.vo.AuthenticationVO, org.phoenixctms.ctsms.enumeration.L10nBundle, java.lang.String)
  */
 @Test(groups={"service","InputFieldService"})
 public class InputFieldService_getInputFieldL10nKeyLocalesTest extends InputFieldServiceBaseTest {

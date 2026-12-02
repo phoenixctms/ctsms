@@ -605,4 +605,11 @@ public class UserDaoImpl
 			throw new RuntimeException(e);
 		}
 	}
+
+	@Override
+	protected long handleGetCount(Long departmentId) throws Exception {
+		org.hibernate.Criteria userCriteria = this.getSession().createCriteria(User.class);
+		userCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
+		return (Long) userCriteria.setProjection(Projections.rowCount()).uniqueResult();
+	}
 }

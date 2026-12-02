@@ -1239,8 +1239,8 @@
 		init-method="init"
 		destroy-method="destroy">
 		<property
-			name="inputFieldL10nTextDao"
-			ref="inputFieldL10nTextDao" />
+			name="l10nTextDao"
+			ref="l10nTextDao" />
 		<!-- seconds between the checks for texts saved by another JVM (e.g. import jobs), 0 for none: -->
 		<property
 			name="reloadInterval"

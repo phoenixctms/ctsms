@@ -7,7 +7,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-import org.phoenixctms.ctsms.enumeration.InputFieldL10nBundle;
+import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 import org.primefaces.model.SelectableDataModel;
@@ -17,7 +17,7 @@ public abstract class LazyDataModelBase<T> extends LazyDataModel<IDVO> implement
 
 	private String currentPageIdsString;
 	// per bundle, the languages with a text of their own for the localization keys of the current page, by key (see getL10nKeyLocales):
-	private HashMap<InputFieldL10nBundle, HashMap<String, String>> l10nKeyLocales = new HashMap<InputFieldL10nBundle, HashMap<String, String>>();
+	private HashMap<L10nBundle, HashMap<String, String>> l10nKeyLocales = new HashMap<L10nBundle, HashMap<String, String>>();
 
 	public String getCurrentPageIds() {
 		return (currentPageIdsString != null ? currentPageIdsString : "");
@@ -45,7 +45,7 @@ public abstract class LazyDataModelBase<T> extends LazyDataModel<IDVO> implement
 	 * The localization key a row holds for a bundle (e.g. the section of an eCRF field), to look up the languages with a text of
 	 * their own (see getL10nKeyLocales); none by default.
 	 */
-	protected String getL10nKey(Object vo, InputFieldL10nBundle bundle) {
+	protected String getL10nKey(Object vo, L10nBundle bundle) {
 		return null;
 	}
 
@@ -54,7 +54,7 @@ public abstract class LazyDataModelBase<T> extends LazyDataModel<IDVO> implement
 	 * language names. The first lookup of a bundle fetches the languages of the keys of all rows of the current page with a single
 	 * service call.
 	 */
-	public String getL10nKeyLocales(InputFieldL10nBundle bundle, Object vo) {
+	public String getL10nKeyLocales(L10nBundle bundle, Object vo) {
 		String key = bundle != null ? getL10nKey(vo instanceof IDVO ? ((IDVO) vo).getVo() : vo, bundle) : null;
 		if (key == null || key.length() == 0) {
 			return "";

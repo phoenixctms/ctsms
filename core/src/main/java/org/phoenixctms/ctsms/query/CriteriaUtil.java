@@ -47,7 +47,7 @@ import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.EventImportance;
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.HyperlinkModule;
-import org.phoenixctms.ctsms.enumeration.InputFieldL10nBundle;
+import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
 import org.phoenixctms.ctsms.enumeration.JobStatus;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
@@ -119,7 +119,7 @@ public final class CriteriaUtil {
 		ALTERNATIVE_FILTER_MAP.put("Department.nameL10nKey", new String[] { ALTERNATIVE_FILTER_DEPARTMENT_NAME });
 	}
 	// filters on these properties also match the translated texts of the keys they hold:
-	private final static HashMap<String, InputFieldL10nBundle> L10N_FILTER_ENTITY_FIELDS = new HashMap<String, InputFieldL10nBundle>();
+	private final static HashMap<String, L10nBundle> L10N_FILTER_ENTITY_FIELDS = new HashMap<String, L10nBundle>();
 	// ... where the entity has a localized flag of its own, only if it is set:
 	private final static HashSet<String> L10N_FILTER_LOCALIZED_ENTITIES = new HashSet<String>();
 	// ... where the property holds a key only if the input field of the entity is localized, only for those:
@@ -129,19 +129,19 @@ public final class CriteriaUtil {
 	// them, a column showing the key sorts by the key): the VO property -> the entity property holding the key
 	private final static HashMap<String, String> L10N_SORT_PROPERTIES = new HashMap<String, String>();
 	// ... and the bundle of the texts, per entity:
-	private final static HashMap<String, InputFieldL10nBundle> L10N_SORT_ENTITY_FIELDS = new HashMap<String, InputFieldL10nBundle>();
+	private final static HashMap<String, L10nBundle> L10N_SORT_ENTITY_FIELDS = new HashMap<String, L10nBundle>();
 	static {
-		L10N_FILTER_ENTITY_FIELDS.put("InputField.nameL10nKey", InputFieldL10nBundle.NAMES);
-		L10N_FILTER_ENTITY_FIELDS.put("InputField.titleL10nKey", InputFieldL10nBundle.TITLES);
-		L10N_FILTER_ENTITY_FIELDS.put("InputFieldSelectionSetValue.nameL10nKey", InputFieldL10nBundle.SELECTION_SET_VALUE_NAMES);
-		L10N_FILTER_ENTITY_FIELDS.put("ECRFField.titleL10nKey", InputFieldL10nBundle.TITLES);
-		L10N_FILTER_ENTITY_FIELDS.put("ECRFField.commentL10nKey", InputFieldL10nBundle.COMMENTS);
-		L10N_FILTER_ENTITY_FIELDS.put("ECRFField.section", InputFieldL10nBundle.ECRF_FIELD_SECTIONS);
-		L10N_FILTER_ENTITY_FIELDS.put("Inquiry.titleL10nKey", InputFieldL10nBundle.TITLES);
-		L10N_FILTER_ENTITY_FIELDS.put("Inquiry.commentL10nKey", InputFieldL10nBundle.COMMENTS);
-		L10N_FILTER_ENTITY_FIELDS.put("Inquiry.category", InputFieldL10nBundle.INQUIRY_CATEGORIES);
-		L10N_FILTER_ENTITY_FIELDS.put("ProbandListEntryTag.titleL10nKey", InputFieldL10nBundle.TITLES);
-		L10N_FILTER_ENTITY_FIELDS.put("ProbandListEntryTag.commentL10nKey", InputFieldL10nBundle.COMMENTS);
+		L10N_FILTER_ENTITY_FIELDS.put("InputField.nameL10nKey", L10nBundle.INPUT_FIELD_NAMES);
+		L10N_FILTER_ENTITY_FIELDS.put("InputField.titleL10nKey", L10nBundle.INPUT_FIELD_TITLES);
+		L10N_FILTER_ENTITY_FIELDS.put("InputFieldSelectionSetValue.nameL10nKey", L10nBundle.SELECTION_SET_VALUE_NAMES);
+		L10N_FILTER_ENTITY_FIELDS.put("ECRFField.titleL10nKey", L10nBundle.INPUT_FIELD_TITLES);
+		L10N_FILTER_ENTITY_FIELDS.put("ECRFField.commentL10nKey", L10nBundle.INPUT_FIELD_COMMENTS);
+		L10N_FILTER_ENTITY_FIELDS.put("ECRFField.section", L10nBundle.ECRF_FIELD_SECTIONS);
+		L10N_FILTER_ENTITY_FIELDS.put("Inquiry.titleL10nKey", L10nBundle.INPUT_FIELD_TITLES);
+		L10N_FILTER_ENTITY_FIELDS.put("Inquiry.commentL10nKey", L10nBundle.INPUT_FIELD_COMMENTS);
+		L10N_FILTER_ENTITY_FIELDS.put("Inquiry.category", L10nBundle.INQUIRY_CATEGORIES);
+		L10N_FILTER_ENTITY_FIELDS.put("ProbandListEntryTag.titleL10nKey", L10nBundle.INPUT_FIELD_TITLES);
+		L10N_FILTER_ENTITY_FIELDS.put("ProbandListEntryTag.commentL10nKey", L10nBundle.INPUT_FIELD_COMMENTS);
 		L10N_FILTER_LOCALIZED_ENTITIES.add("InputField");
 		L10N_FILTER_LOCALIZED_ENTITIES.add("InputFieldSelectionSetValue");
 		L10N_FILTER_INPUT_FIELD_LOCALIZED_FIELDS.add("ECRFField.titleL10nKey");
@@ -152,8 +152,8 @@ public final class CriteriaUtil {
 		L10N_FILTER_INPUT_FIELD_LOCALIZED_FIELDS.add("ProbandListEntryTag.commentL10nKey");
 		L10N_SORT_PROPERTIES.put("sectionLocalized", "section");
 		L10N_SORT_PROPERTIES.put("categoryLocalized", "category");
-		L10N_SORT_ENTITY_FIELDS.put("ECRFField.sectionLocalized", InputFieldL10nBundle.ECRF_FIELD_SECTIONS);
-		L10N_SORT_ENTITY_FIELDS.put("Inquiry.categoryLocalized", InputFieldL10nBundle.INQUIRY_CATEGORIES);
+		L10N_SORT_ENTITY_FIELDS.put("ECRFField.sectionLocalized", L10nBundle.ECRF_FIELD_SECTIONS);
+		L10N_SORT_ENTITY_FIELDS.put("Inquiry.categoryLocalized", L10nBundle.INQUIRY_CATEGORIES);
 	}
 
 	/**
@@ -176,7 +176,7 @@ public final class CriteriaUtil {
 	 */
 	public static org.hibernate.criterion.Criterion getL10nKeysCriterion(String entityName, String propertyName, String value) {
 		String field = entityName + AssociationPath.ASSOCIATION_PATH_SEPARATOR + propertyName;
-		InputFieldL10nBundle bundle = L10N_FILTER_ENTITY_FIELDS.get(field);
+		L10nBundle bundle = L10N_FILTER_ENTITY_FIELDS.get(field);
 		if (bundle == null) {
 			return null;
 		}
@@ -202,7 +202,7 @@ public final class CriteriaUtil {
 			pathClass = criteriaMap.getEntity();
 		}
 		if (pathClass != null) {
-			InputFieldL10nBundle bundle = L10N_SORT_ENTITY_FIELDS.get(getEntityName(pathClass) + AssociationPath.ASSOCIATION_PATH_SEPARATOR
+			L10nBundle bundle = L10N_SORT_ENTITY_FIELDS.get(getEntityName(pathClass) + AssociationPath.ASSOCIATION_PATH_SEPARATOR
 					+ new AssociationPath(psf.getSortField()).getPropertyName());
 			if (bundle != null) {
 				return new L10nOrder(sortProperty, ascending, L10nUtil.getInputFieldL10nTexts(bundle));
@@ -235,11 +235,11 @@ public final class CriteriaUtil {
 	 * Adds the translated texts to the name autocomplete of eCRF fields, inquiries and proband list entry tags,
 	 * with the input field joined as "inputField", and optionally their section or category.
 	 */
-	public static void addL10nNameInfixCriterions(Junction junction, String nameInfix, InputFieldL10nBundle groupBundle, String groupProperty) {
+	public static void addL10nNameInfixCriterions(Junction junction, String nameInfix, L10nBundle groupBundle, String groupProperty) {
 		org.hibernate.criterion.Criterion[] criterions = new org.hibernate.criterion.Criterion[] {
-				getL10nKeysCriterion(InputFieldL10nBundle.TITLES, "titleL10nKey", "inputField.localized", nameInfix),
-				getL10nKeysCriterion(InputFieldL10nBundle.NAMES, "inputField.nameL10nKey", "inputField.localized", nameInfix),
-				getL10nKeysCriterion(InputFieldL10nBundle.TITLES, "inputField.titleL10nKey", "inputField.localized", nameInfix),
+				getL10nKeysCriterion(L10nBundle.INPUT_FIELD_TITLES, "titleL10nKey", "inputField.localized", nameInfix),
+				getL10nKeysCriterion(L10nBundle.INPUT_FIELD_NAMES, "inputField.nameL10nKey", "inputField.localized", nameInfix),
+				getL10nKeysCriterion(L10nBundle.INPUT_FIELD_TITLES, "inputField.titleL10nKey", "inputField.localized", nameInfix),
 				groupBundle != null ? getL10nKeysCriterion(groupBundle, groupProperty, null, nameInfix) : null };
 		for (int i = 0; i < criterions.length; i++) {
 			if (criterions[i] != null) {
@@ -253,11 +253,11 @@ public final class CriteriaUtil {
 	 * with the input field joined as "inputField0", under the same conditions as the keys themselves.
 	 */
 	public static void addL10nFieldQueryCriterions(Junction junction, String fieldQuery) {
-		org.hibernate.criterion.Criterion title = getL10nKeysCriterion(InputFieldL10nBundle.TITLES, "titleL10nKey", "inputField0.localized", fieldQuery);
+		org.hibernate.criterion.Criterion title = getL10nKeysCriterion(L10nBundle.INPUT_FIELD_TITLES, "titleL10nKey", "inputField0.localized", fieldQuery);
 		if (title != null) {
 			junction.add(title);
 		}
-		org.hibernate.criterion.Criterion name = getL10nKeysCriterion(InputFieldL10nBundle.NAMES, "inputField0.nameL10nKey", "inputField0.localized", fieldQuery);
+		org.hibernate.criterion.Criterion name = getL10nKeysCriterion(L10nBundle.INPUT_FIELD_NAMES, "inputField0.nameL10nKey", "inputField0.localized", fieldQuery);
 		if (name != null) {
 			junction.add(Restrictions.and(
 					Restrictions.and(
@@ -265,7 +265,7 @@ public final class CriteriaUtil {
 							Restrictions.or(Restrictions.eq("inputField0.externalId", ""), Restrictions.isNull("inputField0.externalId"))),
 					name));
 		}
-		org.hibernate.criterion.Criterion fieldTitle = getL10nKeysCriterion(InputFieldL10nBundle.TITLES, "inputField0.titleL10nKey", "inputField0.localized", fieldQuery);
+		org.hibernate.criterion.Criterion fieldTitle = getL10nKeysCriterion(L10nBundle.INPUT_FIELD_TITLES, "inputField0.titleL10nKey", "inputField0.localized", fieldQuery);
 		if (fieldTitle != null) {
 			junction.add(Restrictions.and(
 					Restrictions.or(Restrictions.eq("titleL10nKey", ""), Restrictions.isNull("titleL10nKey")),
@@ -277,7 +277,7 @@ public final class CriteriaUtil {
 	 * The keys held by a property (path) whose translation in a bundle (in the user's language) contains the value,
 	 * optionally only where a localized flag (path) is set; null if no translation matches.
 	 */
-	public static org.hibernate.criterion.Criterion getL10nKeysCriterion(InputFieldL10nBundle bundle, String propertyPath, String localizedPath, String value) {
+	public static org.hibernate.criterion.Criterion getL10nKeysCriterion(L10nBundle bundle, String propertyPath, String localizedPath, String value) {
 		ArrayList<String> keys = new ArrayList<String>(L10nUtil.getMatchingInputFieldL10nKeys(bundle, value));
 		if (keys.size() == 0) {
 			return null;

@@ -726,13 +726,19 @@ public class JobDaoImpl
 	}
 
 	@Override
-	protected Collection<Job> handleFindPending(Long departmentId, Boolean daily, Boolean weekly, Boolean monthly) throws Exception {
+	protected Collection<Job> handleFindPending(Long departmentId, Boolean frequent, Boolean daily, Boolean weekly, Boolean monthly) throws Exception {
 		org.hibernate.Criteria jobCriteria = createJobCriteria();
 		if (departmentId != null) {
-			jobCriteria.createCriteria("modifiedUser").add(Restrictions.eq("department.id", departmentId.longValue()));
+			// a department job belongs to its department, any other job to the department of the user who saved it last
+			jobCriteria.createAlias("modifiedUser", "modifiedUser");
+			jobCriteria.add(Restrictions.or(Restrictions.eq("department.id", departmentId.longValue()),
+					Restrictions.and(Restrictions.isNull("department"), Restrictions.eq("modifiedUser.department.id", departmentId.longValue()))));
 		}
-		if (daily != null || weekly != null || monthly != null) {
+		if (frequent != null || daily != null || weekly != null || monthly != null) {
 			org.hibernate.Criteria typeCriteria = jobCriteria.createCriteria("type");
+			if (frequent != null) {
+				typeCriteria.add(Restrictions.eq("frequent", frequent.booleanValue()));
+			}
 			if (daily != null) {
 				typeCriteria.add(Restrictions.eq("daily", daily.booleanValue()));
 			}

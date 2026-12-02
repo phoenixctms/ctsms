@@ -522,4 +522,11 @@ public class MassMailDaoImpl
 		target.setProbandListStates(toProbandListStatusTypeVOCollection(source.getProbandListStates()));
 		target.setEcrfStates(toEcrfStatusTypeVOCollection(source.getEcrfStates()));
 	}
+
+	@Override
+	protected long handleGetCount(Long departmentId) throws Exception {
+		org.hibernate.Criteria massMailCriteria = this.getSession().createCriteria(MassMail.class);
+		massMailCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
+		return (Long) massMailCriteria.setProjection(Projections.rowCount()).uniqueResult();
+	}
 }

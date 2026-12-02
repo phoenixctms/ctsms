@@ -29,6 +29,7 @@ import org.phoenixctms.ctsms.domain.Course;
 import org.phoenixctms.ctsms.domain.CourseDao;
 import org.phoenixctms.ctsms.domain.Criteria;
 import org.phoenixctms.ctsms.domain.CriteriaDao;
+import org.phoenixctms.ctsms.domain.DepartmentDao;
 import org.phoenixctms.ctsms.domain.Criterion;
 import org.phoenixctms.ctsms.domain.CriterionDao;
 import org.phoenixctms.ctsms.domain.CriterionProperty;
@@ -146,6 +147,7 @@ import org.phoenixctms.ctsms.vo.InventoryOutVO;
 import org.phoenixctms.ctsms.vo.InventoryTagVO;
 import org.phoenixctms.ctsms.vo.InventoryTagValueOutVO;
 import org.phoenixctms.ctsms.vo.MassMailOutVO;
+import org.phoenixctms.ctsms.vo.DepartmentOutVO;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.ProbandLetterPDFVO;
 import org.phoenixctms.ctsms.vo.ProbandOutVO;
@@ -595,6 +597,18 @@ public class SearchServiceImpl
 						}
 					}
 					break;
+				case DEPARTMENT_DB:
+					if (checkValues && !isUnaryRestriction && id == null) {
+						throw initServiceExceptionWithPosition(ServiceExceptionCodes.CRITERION_NO_DEPARTMENT_SELECTED, logError, criterion);
+					}
+					if (checkValues && id != null) {
+						try {
+							CheckIDUtil.checkDepartmentId(id, this.getDepartmentDao());
+						} catch (ServiceException e) {
+							throw initServiceExceptionWithPosition(e.getErrorCode(), logError, criterion, id.toString());
+						}
+					}
+					break;
 				default:
 					throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_PICKER_DB_MODULE, DefaultMessages.UNSUPPORTED_PICKER_DB_MODULE,
 							new Object[] { property.getPicker().toString() }));
@@ -689,7 +703,10 @@ public class SearchServiceImpl
 				writer.setVOs(searchInputFieldHelper(criteria, psf));
 				break;
 			case MASS_MAIL_DB:
-				writer.setVOs(searchInputFieldHelper(criteria, psf));
+				writer.setVOs(searchMassMailHelper(criteria, psf));
+				break;
+			case DEPARTMENT_DB:
+				writer.setVOs(searchDepartmentHelper(criteria, psf));
 				break;
 			default:
 				writer.setVOs(null);
@@ -1338,6 +1355,18 @@ public class SearchServiceImpl
 					}
 					setCriteria.setCriteriaCount(this.getMassMailDao().getCountByCriteria(setCriteria.getCriteria(), psf));
 					break;
+				case DEPARTMENT_DB:
+					if (setCriteria.getA() != null) {
+						setCriteria.setACount(this.getDepartmentDao().getCountByCriteria(setCriteria.getA(), psf));
+					}
+					if (setCriteria.getB() != null) {
+						setCriteria.setBCount(this.getDepartmentDao().getCountByCriteria(setCriteria.getB(), psf));
+					}
+					if (setCriteria.getIntersection() != null) {
+						setCriteria.setIntersectionCount(this.getDepartmentDao().getCountByCriteria(setCriteria.getIntersection(), psf));
+					}
+					setCriteria.setCriteriaCount(this.getDepartmentDao().getCountByCriteria(setCriteria.getCriteria(), psf));
+					break;
 				default:
 					break;
 			}
@@ -1983,6 +2012,44 @@ public class SearchServiceImpl
 		while (inventoriesIt.hasNext()) {
 			result.add(inventoryDao.toInventoryOutVO(inventoriesIt.next(), maxInstances));
 		}
+		return result;
+	}
+
+	private Collection<DepartmentOutVO> searchDepartmentHelper(CriteriaInstantVO criteria, PSFVO psf) throws Exception {
+		checkCriteriaInput(DBModule.DEPARTMENT_DB, criteria, true, true);
+		DepartmentDao departmentDao = this.getDepartmentDao();
+		Collection departments = departmentDao.findByCriteria(criteria, psf);
+		departmentDao.toDepartmentOutVOCollection(departments);
+		return departments;
+	}
+
+	@Override
+	protected Collection<DepartmentOutVO> handleSearchDepartment(
+			AuthenticationVO auth, CriteriaInVO criteria, Set<CriterionInVO> criterions, PSFVO psf)
+			throws Exception {
+		CriteriaInstantVO instantCriteria = ServiceUtil.toInstant(criterions, this.getCriterionDao());
+		Collection<DepartmentOutVO> result = searchDepartmentHelper(instantCriteria, psf);
+		logSearch(criteria.getId(), instantCriteria, psf, result);
+		return result;
+	}
+
+	@Override
+	protected Collection<DepartmentOutVO> handleSearchDepartmentByCriteria(
+			AuthenticationVO auth, Long criteriaId, PSFVO psf)
+			throws Exception {
+		Criteria criteria = CheckIDUtil.checkCriteriaId(criteriaId, this.getCriteriaDao());
+		CriteriaInstantVO instantCriteria = ServiceUtil.toInstant(criteria.getCriterions(), this.getCriterionDao());
+		Collection<DepartmentOutVO> result = searchDepartmentHelper(instantCriteria, psf);
+		logSearch(criteria.getId(), instantCriteria, psf, result);
+		return result;
+	}
+
+	@Override
+	protected SearchResultExcelVO handleExportDepartment(AuthenticationVO auth, CriteriaInVO criteria,
+			Set<CriterionInVO> criterions, PSFVO psf) throws Exception {
+		CriteriaInstantVO instantCriteria = ServiceUtil.toInstant(criterions, this.getCriterionDao());
+		SearchResultExcelVO result = exportExcelHelper(instantCriteria, DBModule.DEPARTMENT_DB, criteria.getLabel(), psf);
+		logExcelExport(criteria.getId(), instantCriteria, result);
 		return result;
 	}
 

@@ -3,7 +3,7 @@ package org.phoenixctms.ctsms.web.model.trial;
 import java.util.ArrayList;
 import java.util.Collection;
 
-import org.phoenixctms.ctsms.enumeration.InputFieldL10nBundle;
+import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
@@ -30,14 +30,14 @@ public class InquiryLazyModel extends LazyDataModelBase<InquiryOutVO> {
 	}
 
 	@Override
-	protected String getL10nKey(Object vo, InputFieldL10nBundle bundle) {
+	protected String getL10nKey(Object vo, L10nBundle bundle) {
 		if (vo instanceof InquiryOutVO) {
 			InquiryOutVO inquiry = (InquiryOutVO) vo;
-			if (bundle == InputFieldL10nBundle.INQUIRY_CATEGORIES) {
+			if (bundle == L10nBundle.INQUIRY_CATEGORIES) {
 				return inquiry.getCategory();
 			}
 			// titles are keys only if the input field is localized:
-			if (bundle == InputFieldL10nBundle.TITLES && inquiry.getField() != null && inquiry.getField().isLocalized()) {
+			if (bundle == L10nBundle.INPUT_FIELD_TITLES && inquiry.getField() != null && inquiry.getField().isLocalized()) {
 				return inquiry.getTitleL10nKey();
 			}
 		}

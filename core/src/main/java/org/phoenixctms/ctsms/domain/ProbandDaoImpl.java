@@ -1552,4 +1552,11 @@ public class ProbandDaoImpl
 		}
 		return result;
 	}
+
+	@Override
+	protected long handleGetCount(Long departmentId) throws Exception {
+		org.hibernate.Criteria probandCriteria = this.getSession().createCriteria(Proband.class);
+		probandCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
+		return (Long) probandCriteria.setProjection(Projections.rowCount()).uniqueResult();
+	}
 }

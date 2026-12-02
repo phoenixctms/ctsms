@@ -1334,6 +1334,12 @@ public class SelectionSetServiceImpl
 	}
 
 	@Override
+	protected Collection<JournalCategoryVO> handleGetDepartmentJournalCategories(AuthenticationVO auth)
+			throws Exception {
+		return getJournalCategoriesHelper(JournalModule.DEPARTMENT_JOURNAL, null);
+	}
+
+	@Override
 	protected MassMailStatusTypeVO handleGetMassMailStatusType(AuthenticationVO auth, Long typeId)
 			throws Exception {
 		MassMailStatusTypeDao massMailStatusTypeDao = this.getMassMailStatusTypeDao();

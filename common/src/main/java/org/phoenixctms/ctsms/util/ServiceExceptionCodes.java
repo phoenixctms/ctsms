@@ -748,6 +748,7 @@ public interface ServiceExceptionCodes {
 	public final static String CRITERION_NO_PROBAND_SELECTED = "criterion_no_proband_selected";
 	public final static String CRITERION_NO_INPUT_FIELD_SELECTED = "criterion_no_input_field_selected";
 	public final static String CRITERION_NO_MASS_MAIL_SELECTED = "criterion_no_mass_mail_selected";
+	public final static String CRITERION_NO_DEPARTMENT_SELECTED = "criterion_no_department_selected";
 	public final static String CRITERION_MISSING_LEFT_PARENTHESIS = "criterion_missing_left_parenthesis";
 	public final static String CRITERION_MISSING_OPERAND = "criterion_missing_operand";
 	public final static String CRITERION_MISSING_OPERATOR = "criterion_missing_operator";

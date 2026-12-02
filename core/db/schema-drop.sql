@@ -83,6 +83,9 @@
     alter table DATA_TABLE_COLUMN 
         drop constraint DATA_TABLE_COLUMN_USER_FKC;
 
+    alter table DEPARTMENT 
+        drop constraint DEPARTMENT_MODIFIED_USER_FKC;
+
     alter table DIAGNOSIS 
         drop constraint DIAGNOSIS_MODIFIED_USER_FKC;
 
@@ -160,9 +163,6 @@
 
     alter table INPUT_FIELD 
         drop constraint INPUT_FIELD_CONTENT_TYPE_FKC;
-
-    alter table INPUT_FIELD_L10N_TEXT 
-        drop constraint INPUT_FIELD_L10N_TEXT_MODIFIED_USER_FKC;
 
     alter table INPUT_FIELD_SELECTION_SET_VALUE 
         drop constraint INPUT_FIELD_SELECTION_SET_VALUE_MODIFIED_USER_FKC;
@@ -272,6 +272,9 @@
     alter table JOB 
         drop constraint JOB_TYPE_FKC;
 
+    alter table JOB 
+        drop constraint JOB_DEPARTMENT_FKC;
+
     alter table JOB_TYPE 
         drop constraint JOB_TYPE_TRIAL_FKC;
 
@@ -307,6 +310,12 @@
 
     alter table JOURNAL_ENTRY 
         drop constraint JOURNAL_ENTRY_MASS_MAIL_FKC;
+
+    alter table JOURNAL_ENTRY 
+        drop constraint JOURNAL_ENTRY_DEPARTMENT_FKC;
+
+    alter table L10N_TEXT 
+        drop constraint L10N_TEXT_MODIFIED_USER_FKC;
 
     alter table LECTURER 
         drop constraint LECTURER_MODIFIED_USER_FKC;
@@ -1113,8 +1122,6 @@
 
     drop table INPUT_FIELD cascade;
 
-    drop table INPUT_FIELD_L10N_TEXT cascade;
-
     drop table INPUT_FIELD_SELECTION_SET_VALUE cascade;
 
     drop table INPUT_FIELD_VALUE cascade;
@@ -1146,6 +1153,8 @@
     drop table JOURNAL_ENTRY cascade;
 
     drop table KEY_PAIR cascade;
+
+    drop table L10N_TEXT cascade;
 
     drop table LECTURER cascade;
 

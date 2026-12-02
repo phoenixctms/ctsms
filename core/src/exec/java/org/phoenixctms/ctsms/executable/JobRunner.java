@@ -27,7 +27,7 @@ public class JobRunner {
 	public JobRunner() {
 	}
 
-	public long processJobs(AuthenticationVO auth, Boolean daily, Boolean weekly, Boolean monthly) throws Exception {
+	public long processJobs(AuthenticationVO auth, Boolean frequent, Boolean daily, Boolean weekly, Boolean monthly) throws Exception {
 		UserOutVO userVO = null;
 		try {
 			userVO = userService.getUser(auth, userDao.searchUniqueName(auth.getUsername()).getId(), null, null, null);
@@ -37,7 +37,7 @@ public class JobRunner {
 		authenticator.authenticate(auth, false);
 		long count = 0l;
 		if (userVO != null) {
-			Iterator<Job> jobsIt = jobDao.findPending(userVO.getDepartment().getId(), daily, weekly, monthly).iterator();
+			Iterator<Job> jobsIt = jobDao.findPending(userVO.getDepartment().getId(), frequent, daily, weekly, monthly).iterator();
 			while (jobsIt.hasNext()) {
 				Job job = jobsIt.next();
 				jobOutput.println("running job ID " + Long.toString(job.getId()));
