@@ -74,7 +74,8 @@ def _attr_insert_index(self, cls, after):
     return start + 1
 
 
-def copy_attribute(self, src_cls, src_attr, dst_cls, name, after=None):
+def copy_attribute(self, src_cls, src_attr, dst_cls, name, after=None, type_cls=None):
+    """Copy of src_cls.src_attr as dst_cls.name. type_cls: retarget a class-typed (type='...') attribute, e.g. an enum."""
     if self.has_member(dst_cls, 'ownedAttribute', name):
         self.log.append('exists: %s.%s' % (dst_cls, name))
         return
@@ -83,10 +84,40 @@ def copy_attribute(self, src_cls, src_attr, dst_cls, name, after=None):
         raise ValueError('use copy_association_end for %s.%s' % (src_cls, src_attr))
     block, _ = self.renew_ids(self.lines[s:e + 1])
     block[0] = _set_name(block[0], name)
+    if type_cls:
+        block[0] = _set_attr(block[0], 'type', self.class_id(type_cls))
     index = self._attr_insert_index(dst_cls, after)
     block = _reindent(block, self.indent(self.lines[self.find_element('Class', dst_cls)]) + 1 - self.indent(block[0]))
     self.insert(index, block)
     self.log.append('added attribute %s.%s (copy of %s.%s)' % (dst_cls, name, src_cls, src_attr))
+
+
+def new_class(self, template_cls, name):
+    """An empty class like template_cls (same package, same stereotype lines, e.g. ValueObject or Enumeration)."""
+    try:
+        self.find_element('Class', name)
+        self.log.append('exists: class %s' % name)
+        return
+    except KeyError:
+        pass
+    start = self.find_element('Class', template_cls)
+    end = self.block_end(start)
+    template_id = self.element_id(start)
+    head, _ = self.renew_ids([self.lines[start]])
+    head = _set_name(head[0], name)
+    if head.rstrip().endswith('/>'):
+        block = [head]
+    else:
+        block = [head, '\t' * self.indent(head) + '</packagedElement>']
+    self.insert(end + 1, block)
+    new_id = re.search(r"xmi:id='([^']+)'", head).group(1)
+    stereotypes = [l for l in self.lines if "base_Class='%s'" % template_id in l]
+    close = max(i for i, l in enumerate(self.lines) if l.strip() == '</xmi:XMI>')
+    for line in stereotypes:
+        copied, _ = self.renew_ids([line])
+        self.insert(close, [copied[0].replace("base_Class='%s'" % template_id, "base_Class='%s'" % new_id)])
+        close += 1
+    self.log.append('added class %s (like %s, %d stereotype(s))' % (name, template_cls, len(stereotypes)))
 
 
 def copy_association_end(self, tpl_cls, tpl_attr, dst_cls, name, target_cls, after=None):
@@ -180,6 +211,6 @@ def insert_param(self, cls, op, before_param, src, new_name):
     self.log.append('added parameter %s.%s(%s) before %s' % (cls, op, new_name, before_param))
 
 
-for _f in (find_attr, find_op, find_param, op_signatures, has_member, _attr_insert_index, copy_attribute, copy_association_end,
+for _f in (find_attr, find_op, find_param, op_signatures, has_member, _attr_insert_index, copy_attribute, new_class, copy_association_end,
            build_operation, insert_param):
     setattr(Model, _f.__name__, _f)
