@@ -15,10 +15,15 @@ public final class QueryTextAnswer {
 	private static final Pattern EMPTY_NOTE = Pattern.compile("(?:none|nothing|n/?a|keine[rs]?|nichts|-+)[ .!]*", Pattern.CASE_INSENSITIVE);
 	private static final Pattern QUERY_COMPARISON = Pattern.compile("\\S\\s+(=|<>|!=|<=|>=|<|>)\\s+\\S");
 
-	// a line naming the query or describing it, also as a comment line of either format, e.g. # Title: Type 1 diabetics on a pump
-	private static final Pattern TITLE_LINE = Pattern.compile("^[ \\t]*(?:#|//)?[ \\t]*(?:Title|Titel)[ \\t]*:[ \\t]*(.*?)[ \\t]*$",
+	/**
+	 * The indent of the text below a section heading in the comments on top of a generated query, e.g. # Title: then #   Type 1 diabetics.
+	 */
+	public static final String SECTION_INDENT = "  ";
+	// a line naming the query or describing it, also as a comment line of either format, e.g. # Title: Type 1 diabetics on a pump.
+	// group 1 is the comment prefix, group 2 the text after the colon, which is empty for a heading with the text in indented lines below
+	private static final Pattern TITLE_LINE = Pattern.compile("^[ \\t]*(#|//)?[ \\t]*(?:Title|Titel)[ \\t]*:[ \\t]*(.*?)[ \\t]*$",
 			Pattern.CASE_INSENSITIVE | Pattern.MULTILINE);
-	private static final Pattern DESCRIPTION_LINE = Pattern.compile("^[ \\t]*(?:#|//)?[ \\t]*(?:Description|Beschreibung)[ \\t]*:[ \\t]*(.*?)[ \\t]*$",
+	private static final Pattern DESCRIPTION_LINE = Pattern.compile("^[ \\t]*(#|//)?[ \\t]*(?:Description|Beschreibung)[ \\t]*:[ \\t]*(.*?)[ \\t]*$",
 			Pattern.CASE_INSENSITIVE | Pattern.MULTILINE);
 	private final String query;
 	private final String note;
@@ -53,14 +58,15 @@ public final class QueryTextAnswer {
 	}
 
 	/**
-	 * The first title line of a text, such as a query text with the # Title: comment line on top. Null if there is none.
+	 * The first title of a text, such as a query text with the # Title: comment on top: the text after the colon, or the indented lines
+	 * below a heading without one. Null if there is none.
 	 */
 	public static String findTitle(String text) {
 		return findLine(TITLE_LINE, text);
 	}
 
 	/**
-	 * The first description line of a text. Null if there is none.
+	 * The first description of a text, like {@link #findTitle(String)}. Null if there is none.
 	 */
 	public static String findDescription(String text) {
 		return findLine(DESCRIPTION_LINE, text);
@@ -72,11 +78,48 @@ public final class QueryTextAnswer {
 		}
 		Matcher matcher = pattern.matcher(text);
 		while (matcher.find()) {
-			if (!CommonUtil.isEmptyString(matcher.group(1))) {
-				return matcher.group(1);
+			if (!CommonUtil.isEmptyString(matcher.group(2))) {
+				return matcher.group(2);
+			}
+			String section = indentedLines(text, matcher.end(), matcher.group(1));
+			if (!CommonUtil.isEmptyString(section)) {
+				return section;
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * The lines right after a heading that are indented below it, joined by blanks. Below a comment heading they are comment lines
+	 * with the same prefix and the indent after it (#   text); the first other line ends them, such as the next heading or the query.
+	 */
+	private static String indentedLines(String text, int headingEnd, String prefix) {
+		String[] lines = text.substring(headingEnd).split("\r\n|\n|\r", -1);
+		StringBuilder result = new StringBuilder();
+		// the first element is the rest of the heading line, which is empty
+		for (int i = 1; i < lines.length; i++) {
+			String line = lines[i];
+			if (prefix != null) {
+				String comment = line.trim();
+				if (!comment.startsWith(prefix)) {
+					break;
+				}
+				line = comment.substring(prefix.length());
+			}
+			int indent = 0;
+			while (indent < line.length() && (line.charAt(indent) == ' ' || line.charAt(indent) == '\t')) {
+				indent++;
+			}
+			// a comment line has one blank after the prefix anyway (# Note:), so it takes the full indent to belong to the heading
+			if (indent < SECTION_INDENT.length() || indent == line.length()) {
+				break;
+			}
+			if (result.length() > 0) {
+				result.append(' ');
+			}
+			result.append(line.trim());
+		}
+		return result.toString();
 	}
 
 	public static QueryTextAnswer parse(String answer) {
