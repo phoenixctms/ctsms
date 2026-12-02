@@ -11,6 +11,9 @@
 </h:head>
 <h:body>
 	<ui:composition>
+		<!-- one panelGroup (renders no element): the searchers include this in a one column panelGrid,
+			where every remoteCommand and the script would take an empty row of their own -->
+		<h:panelGroup>
 		<p:remoteCommand process="@this" name="changeIntermediateSets"
 			actionListener="#{searchBean.updateIntermediateSets}"
 			oncomplete="handleUpdateIntermediateSets(xhr, status, args)"
@@ -483,6 +486,7 @@
 				</p:tab>
 			</p:tabView>
 		</h:panelGrid>
+		</h:panelGroup>
 	</ui:composition>
 </h:body>
 </html>
