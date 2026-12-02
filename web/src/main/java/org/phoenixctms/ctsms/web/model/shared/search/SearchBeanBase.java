@@ -1833,23 +1833,21 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 		} catch (AuthorisationException | IllegalArgumentException e) {
 			Messages.addMessage(FacesMessage.SEVERITY_WARN, Labels.getMessageLocalized("search_query_text_llm_invalid", e.getMessage()));
 		}
+		boolean json = QUERY_TEXT_FORMAT_JSON.equals(queryTextFormat);
 		StringBuilder leadingComments = new StringBuilder();
 		if (!CommonUtil.isEmptyString(run.getNaturalLanguageRequest())) {
-			leadingComments.append(commentQueryText(run.getNaturalLanguageRequest(), QUERY_TEXT_FORMAT_JSON.equals(queryTextFormat)));
+			leadingComments.append(commentQueryTextSection("search_query_text_llm_request_heading", run.getNaturalLanguageRequest(), json));
 		}
-		// Apply in query builder takes the query title and description from these lines
+		// Apply in query builder takes the query title and description from these sections
 		if (!CommonUtil.isEmptyString(answer.getTitle())) {
-			leadingComments.append(commentQueryText(Labels.getMessageLocalized("search_query_text_llm_title_comment", oneLine(answer.getTitle())),
-					QUERY_TEXT_FORMAT_JSON.equals(queryTextFormat)));
+			leadingComments.append(commentQueryTextSection("search_query_text_llm_title_heading", oneLine(answer.getTitle()), json));
 		}
 		if (!CommonUtil.isEmptyString(answer.getDescription())) {
-			leadingComments.append(commentQueryText(Labels.getMessageLocalized("search_query_text_llm_description_comment", oneLine(answer.getDescription())),
-					QUERY_TEXT_FORMAT_JSON.equals(queryTextFormat)));
+			leadingComments.append(commentQueryTextSection("search_query_text_llm_description_heading", oneLine(answer.getDescription()), json));
 		}
 		if (!CommonUtil.isEmptyString(note)) {
 			Messages.addMessage(FacesMessage.SEVERITY_WARN, note);
-			leadingComments.append(commentQueryText(Labels.getMessageLocalized("search_query_text_llm_note_comment", note),
-					QUERY_TEXT_FORMAT_JSON.equals(queryTextFormat)));
+			leadingComments.append(commentQueryTextSection("search_query_text_llm_note_heading", note, json));
 		}
 		if (leadingComments.length() > 0) {
 			queryText = leadingComments.toString() + queryText;
@@ -1866,8 +1864,8 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 	}
 
 	/**
-	 * Takes the query title and description from the # Title: and # Description: comment lines of the editor text, as the query agent
-	 * or an external model writes them. Keeps the label and comment if the text has no such line.
+	 * Takes the query title and description from the # Title: and # Description: comments of the editor text, as the query agent
+	 * (heading, then the text indented below) or an external model (one line) writes them. Keeps the label and comment if the text has none.
 	 */
 	private void applyQueryTextTitle() {
 		String title = oneLine(QueryTextAnswer.findTitle(queryText));
@@ -1878,6 +1876,27 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 		if (!CommonUtil.isEmptyString(description)) {
 			criteriaIn.setComment(description);
 		}
+	}
+
+	/**
+	 * A comment section: the heading on its own line, then each line of the text indented below it, e.g.
+	 *
+	 * <pre>
+	 * # Title:
+	 * #   Type 1 diabetics on a pump
+	 * </pre>
+	 */
+	private static String commentQueryTextSection(String headingKey, String text, boolean json) {
+		StringBuilder section = new StringBuilder(Labels.getStringLocalized(headingKey));
+		String[] lines = text.trim().split("\r\n|\n|\r");
+		for (int i = 0; i < lines.length; i++) {
+			section.append('\n');
+			if (lines[i].trim().length() > 0) {
+				section.append(QueryTextAnswer.SECTION_INDENT);
+				section.append(lines[i]);
+			}
+		}
+		return commentQueryText(section.toString(), json);
 	}
 
 	/**
