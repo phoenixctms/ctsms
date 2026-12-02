@@ -65476,6 +65476,10 @@
 							<supplier xmi:idref='_17_0_1_90a0291_1517528732987_649830_4392'/>
 							<client xmi:idref='_17_0_1_90a0291_1796217458175_206508_22118'/>
 						</packagedElement>
+						<packagedElement xmi:type='uml:Dependency' xmi:id='_17_0_1_90a0291_1796222248968_488980_29483' visibility='public'>
+							<supplier xmi:idref='_17_0_1_90a0291_1337232944481_219929_5002'/>
+							<client xmi:idref='_17_0_1_90a0291_1796217458175_206508_22118'/>
+						</packagedElement>
 						<packagedElement xmi:type='uml:Class' xmi:id='_17_0_1_90a0291_1313150961460_44910_5858' name='FileServiceException' visibility='public'>
 							<generalization xmi:type='uml:Generalization' xmi:id='_17_0_1_90a0291_1313150987931_433062_5879' general='_17_0_1_90a0291_1305712507523_671526_2460'/>
 						</packagedElement>
@@ -202047,6 +202051,33 @@
 							<linkFirstEndID xmi:idref='_17_0_1_90a0291_1796217496582_957711_29789'/>
 							<linkSecondEndID xmi:idref='_17_0_1_90a0291_1796217495855_551541_29760'/>
 							<geometry>1316, 640; 1140, 530; </geometry>
+							<compartment compartmentID='TAGGED_VALUES'/>
+							<nameVisible xmi:value='true'/>
+						</mdElement>
+						<mdElement elementClass='Class' xmi:id='_17_0_1_90a0291_1796222249006_707297_29484'>
+							<elementID xmi:idref='_17_0_1_90a0291_1337232944481_219929_5002'/>
+							<properties>
+								<mdElement elementClass='BooleanProperty'>
+									<propertyID>SUPPRESS_CLASS_ATTRIBUTES</propertyID>
+									<propertyGroup>ATTRIBUTES</propertyGroup>
+									<propertyDescriptionID>SUPPRESS_CLASS_ATTRIBUTES_DESCRIPTION</propertyDescriptionID>
+									<value xmi:value='true'/>
+								</mdElement>
+								<mdElement elementClass='BooleanProperty'>
+									<propertyID>SUPPRESS_CLASS_OPERATIONS</propertyID>
+									<propertyGroup>OPERATIONS</propertyGroup>
+									<propertyDescriptionID>SUPPRESS_CLASS_OPERATIONS_DESCRIPTION</propertyDescriptionID>
+									<value xmi:value='true'/>
+								</mdElement>
+							</properties>
+							<geometry>1424, 640, 136, 35</geometry>
+							<compartment compartmentID='TAGGED_VALUES2'/>
+						</mdElement>
+						<mdElement elementClass='Dependency' xmi:id='_17_0_1_90a0291_1796222249017_314749_29485'>
+							<elementID xmi:idref='_17_0_1_90a0291_1796222248968_488980_29483'/>
+							<linkFirstEndID xmi:idref='_17_0_1_90a0291_1796222249006_707297_29484'/>
+							<linkSecondEndID xmi:idref='_17_0_1_90a0291_1796217495855_551541_29760'/>
+							<geometry>1455, 640; 1223, 530; </geometry>
 							<compartment compartmentID='TAGGED_VALUES'/>
 							<nameVisible xmi:value='true'/>
 						</mdElement>
