@@ -12,13 +12,14 @@ import javax.faces.bean.ManagedBean;
 import javax.faces.bean.ViewScoped;
 import javax.faces.model.SelectItem;
 
-import org.phoenixctms.ctsms.enumeration.InputFieldL10nBundle;
+import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
-import org.phoenixctms.ctsms.vo.InputFieldL10nMissingKeyVO;
-import org.phoenixctms.ctsms.vo.InputFieldL10nTextInVO;
-import org.phoenixctms.ctsms.vo.InputFieldL10nTextOutVO;
+import org.phoenixctms.ctsms.util.CommonUtil;
+import org.phoenixctms.ctsms.vo.L10nMissingKeyVO;
+import org.phoenixctms.ctsms.vo.L10nTextInVO;
+import org.phoenixctms.ctsms.vo.L10nTextOutVO;
 import org.phoenixctms.ctsms.web.component.datatable.DataTable;
 import org.phoenixctms.ctsms.web.model.ManagedBeanBase;
 import org.phoenixctms.ctsms.web.util.GetParamNames;
@@ -41,17 +42,17 @@ public class InputFieldL10nBean extends ManagedBeanBase {
 	 */
 	public static class L10nTextEditor {
 
-		private final InputFieldL10nBundle bundle;
+		private final L10nBundle bundle;
 		private String text;
 		private String originalText;
 		private Long version;
-		private InputFieldL10nTextOutVO out;
+		private L10nTextOutVO out;
 
-		private L10nTextEditor(InputFieldL10nBundle bundle) {
+		private L10nTextEditor(L10nBundle bundle) {
 			this.bundle = bundle;
 		}
 
-		public InputFieldL10nBundle getBundle() {
+		public L10nBundle getBundle() {
 			return bundle;
 		}
 
@@ -66,7 +67,7 @@ public class InputFieldL10nBean extends ManagedBeanBase {
 			return "";
 		}
 
-		public InputFieldL10nTextOutVO getOut() {
+		public L10nTextOutVO getOut() {
 			return out;
 		}
 
@@ -74,7 +75,7 @@ public class InputFieldL10nBean extends ManagedBeanBase {
 			return text;
 		}
 
-		private void load(InputFieldL10nTextOutVO out) {
+		private void load(L10nTextOutVO out) {
 			this.out = out;
 			text = out != null ? out.getText() : "";
 			originalText = text;
@@ -93,16 +94,16 @@ public class InputFieldL10nBean extends ManagedBeanBase {
 	private String locale;
 	private ArrayList<SelectItem> locales;
 	private ArrayList<L10nTextEditor> editors;
-	private Collection<InputFieldL10nMissingKeyVO> missingKeys;
+	private Collection<L10nMissingKeyVO> missingKeys;
 
 	public InputFieldL10nBean() {
 		super();
 		locale = ROOT_LOCALE;
 		editors = new ArrayList<L10nTextEditor>();
-		for (InputFieldL10nBundle bundle : InputFieldL10nBundle.values()) {
+		for (L10nBundle bundle : CommonUtil.getInputFieldL10nBundles()) {
 			editors.add(new L10nTextEditor(bundle));
 		}
-		missingKeys = new ArrayList<InputFieldL10nMissingKeyVO>();
+		missingKeys = new ArrayList<L10nMissingKeyVO>();
 	}
 
 	@Override
@@ -185,15 +186,15 @@ public class InputFieldL10nBean extends ManagedBeanBase {
 	}
 
 	// a StringBuilder, as the JSF 2.1 annotation scanner may miss a bean with string concatenation (invokedynamic), see JsfAnnotationScanCheck:
-	private static String getBundleMessageCode(String prefix, InputFieldL10nBundle bundle) {
+	private static String getBundleMessageCode(String prefix, L10nBundle bundle) {
 		return new StringBuilder(prefix).append(bundle.name().toLowerCase()).toString();
 	}
 
-	public String getBundleLabel(InputFieldL10nBundle bundle) {
+	public String getBundleLabel(L10nBundle bundle) {
 		return bundle != null ? Messages.getString(getBundleMessageCode(MessageCodes.INPUT_FIELD_L10N_BUNDLE_LABEL_PREFIX, bundle)) : "";
 	}
 
-	public int getEditorIndex(InputFieldL10nBundle bundle) {
+	public int getEditorIndex(L10nBundle bundle) {
 		for (int i = 0; i < editors.size(); i++) {
 			if (editors.get(i).getBundle().equals(bundle)) {
 				return i;
@@ -202,14 +203,14 @@ public class InputFieldL10nBean extends ManagedBeanBase {
 		return -1;
 	}
 
-	public String getAddKeyButtonTitle(InputFieldL10nBundle bundle) {
+	public String getAddKeyButtonTitle(L10nBundle bundle) {
 		return Messages.getMessage(MessageCodes.INPUT_FIELD_L10N_ADD_KEY_BUTTON_TITLE, getBundleTabTitle(bundle));
 	}
 
 	/**
 	 * The label of an editor, naming the language of its texts (e.g. "Global list of eCRF section texts in German:").
 	 */
-	public String getBundleEditorLabel(InputFieldL10nBundle bundle) {
+	public String getBundleEditorLabel(L10nBundle bundle) {
 		return bundle != null ? Messages.getMessage(getBundleMessageCode(MessageCodes.INPUT_FIELD_L10N_BUNDLE_EDITOR_LABEL_PREFIX, bundle), getEditorLocaleLabel()) : "";
 	}
 
@@ -229,7 +230,7 @@ public class InputFieldL10nBean extends ManagedBeanBase {
 		return Messages.getMessage(MessageCodes.INPUT_FIELD_L10N_EDITOR_LABEL_LOCALE, name);
 	}
 
-	public String getBundleTabTitle(InputFieldL10nBundle bundle) {
+	public String getBundleTabTitle(L10nBundle bundle) {
 		return bundle != null ? Messages.getString(getBundleMessageCode(MessageCodes.INPUT_FIELD_L10N_BUNDLE_TAB_TITLE_PREFIX, bundle)) : "";
 	}
 
@@ -257,7 +258,7 @@ public class InputFieldL10nBean extends ManagedBeanBase {
 		return locales;
 	}
 
-	public Collection<InputFieldL10nMissingKeyVO> getMissingKeys() {
+	public Collection<L10nMissingKeyVO> getMissingKeys() {
 		return missingKeys;
 	}
 
@@ -299,7 +300,7 @@ public class InputFieldL10nBean extends ManagedBeanBase {
 	}
 
 	private void loadText(L10nTextEditor editor) {
-		InputFieldL10nTextOutVO out = null;
+		L10nTextOutVO out = null;
 		try {
 			out = WebUtil.getServiceLocator().getInputFieldService().getInputFieldL10nText(WebUtil.getAuthentication(), editor.getBundle(), locale);
 		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
@@ -368,7 +369,7 @@ public class InputFieldL10nBean extends ManagedBeanBase {
 	}
 
 	private void loadMissingKeys() {
-		missingKeys = new ArrayList<InputFieldL10nMissingKeyVO>();
+		missingKeys = new ArrayList<L10nMissingKeyVO>();
 		if (inputFieldId != null) {
 			try {
 				missingKeys = WebUtil.getServiceLocator().getInputFieldService().getInputFieldL10nMissingKeys(WebUtil.getAuthentication(), inputFieldId, locale);
@@ -390,14 +391,14 @@ public class InputFieldL10nBean extends ManagedBeanBase {
 		if (editor == null) {
 			return ERROR_OUTCOME;
 		}
-		InputFieldL10nTextInVO in = new InputFieldL10nTextInVO();
+		L10nTextInVO in = new L10nTextInVO();
 		in.setBundle(editor.getBundle());
 		in.setLocale(locale);
 		in.setText(editor.getText());
 		in.setOriginalText(editor.originalText);
 		in.setVersion(editor.version);
 		try {
-			InputFieldL10nTextOutVO out = WebUtil.getServiceLocator().getInputFieldService().setInputFieldL10nText(WebUtil.getAuthentication(), in);
+			L10nTextOutVO out = WebUtil.getServiceLocator().getInputFieldService().setInputFieldL10nText(WebUtil.getAuthentication(), in);
 			Long previousVersion = editor.version;
 			editor.load(out);
 			if (out != null && (previousVersion == null || out.getVersion() != previousVersion.longValue())) {

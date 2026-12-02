@@ -11,7 +11,7 @@ import org.testng.annotations.Test;
  * Test case for method <code>setInputFieldL10nText</code> of service <code>InputFieldService</code>.
  * </p>
  *
- * @see org.phoenixctms.ctsms.service.shared.InputFieldService#setInputFieldL10nText(org.phoenixctms.ctsms.vo.AuthenticationVO, org.phoenixctms.ctsms.vo.InputFieldL10nTextInVO)
+ * @see org.phoenixctms.ctsms.service.shared.InputFieldService#setInputFieldL10nText(org.phoenixctms.ctsms.vo.AuthenticationVO, org.phoenixctms.ctsms.vo.L10nTextInVO)
  */
 @Test(groups={"service","InputFieldService"})
 public class InputFieldService_setInputFieldL10nTextTest extends InputFieldServiceBaseTest {

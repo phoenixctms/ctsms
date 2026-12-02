@@ -87,7 +87,7 @@ import org.phoenixctms.ctsms.email.NotificationMessageTemplateParameters;
 import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.enumeration.ECRFFieldStatusQueue;
 import org.phoenixctms.ctsms.enumeration.ECRFValidationStatus;
-import org.phoenixctms.ctsms.enumeration.InputFieldL10nBundle;
+import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.enumeration.InputFieldL10nTarget;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
@@ -5325,7 +5325,7 @@ public class TrialServiceImpl
 	 */
 	private ArrayList<ECRFFieldL10nTextChangeVO> getEcrfFieldL10nTextChanges(Long trialId, Long ecrfId) throws Exception {
 		ECRFFieldDao ecrfFieldDao = this.getECRFFieldDao();
-		HashMap<InputFieldL10nBundle, HashMap<String, ArrayList<Object[]>>> scope = new HashMap<InputFieldL10nBundle, HashMap<String, ArrayList<Object[]>>>();
+		HashMap<L10nBundle, HashMap<String, ArrayList<Object[]>>> scope = new HashMap<L10nBundle, HashMap<String, ArrayList<Object[]>>>();
 		Iterator<ECRFField> ecrfFieldsIt = ecrfFieldDao.findByTrialEcrfSeriesJs(trialId, ecrfId, true, null, null, null).iterator();
 		while (ecrfFieldsIt.hasNext()) {
 			ECRFField ecrfField = ecrfFieldsIt.next();
@@ -5350,15 +5350,15 @@ public class TrialServiceImpl
 		HashMap<Long, ECRFOutVO> ecrfVOs = new HashMap<Long, ECRFOutVO>();
 		HashMap<Long, UserOutVO> userVOs = new HashMap<Long, UserOutVO>();
 		HashMap<Long, InputFieldSelectionSetValueOutVO> selectionSetValueVOs = new HashMap<Long, InputFieldSelectionSetValueOutVO>();
-		InputFieldL10nTextDao inputFieldL10nTextDao = this.getInputFieldL10nTextDao();
-		Iterator<Entry<InputFieldL10nBundle, HashMap<String, ArrayList<Object[]>>>> scopeIt = scope.entrySet().iterator();
+		L10nTextDao l10nTextDao = this.getL10nTextDao();
+		Iterator<Entry<L10nBundle, HashMap<String, ArrayList<Object[]>>>> scopeIt = scope.entrySet().iterator();
 		while (scopeIt.hasNext()) {
-			Entry<InputFieldL10nBundle, HashMap<String, ArrayList<Object[]>>> bundleKeys = scopeIt.next();
+			Entry<L10nBundle, HashMap<String, ArrayList<Object[]>>> bundleKeys = scopeIt.next();
 			String locale = null;
 			Map<String, String> previousEntries = new HashMap<String, String>();
-			Iterator<InputFieldL10nText> revisionsIt = inputFieldL10nTextDao.findRevisions(bundleKeys.getKey(), null).iterator(); // by locale, version
+			Iterator<L10nText> revisionsIt = l10nTextDao.findRevisions(bundleKeys.getKey(), null).iterator(); // by locale, version
 			while (revisionsIt.hasNext()) {
-				InputFieldL10nText revision = revisionsIt.next();
+				L10nText revision = revisionsIt.next();
 				if (!revision.getLocale().equals(locale)) {
 					locale = revision.getLocale();
 					previousEntries = new HashMap<String, String>();

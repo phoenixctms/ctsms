@@ -9,9 +9,9 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-import org.phoenixctms.ctsms.domain.InputFieldL10nText;
-import org.phoenixctms.ctsms.domain.InputFieldL10nTextDao;
-import org.phoenixctms.ctsms.enumeration.InputFieldL10nBundle;
+import org.phoenixctms.ctsms.domain.L10nText;
+import org.phoenixctms.ctsms.domain.L10nTextDao;
+import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.TransactionCallback;
@@ -33,13 +33,13 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 	private final static String KEY_SEPARATOR = "\u0000";
 	private static InputFieldL10nOverlay instance = null;
 	private final ConcurrentHashMap<String, String> texts = new ConcurrentHashMap<String, String>();
-	private InputFieldL10nTextDao inputFieldL10nTextDao;
+	private L10nTextDao l10nTextDao;
 	private PlatformTransactionManager transactionManager;
 	private long reloadInterval = 60l; // seconds, 0 for no checks
 	private long revisionCount = -1l; // the number of revisions when the snapshot was read
 	private ScheduledExecutorService reloadExecutor = null;
 
-	private static String getKey(InputFieldL10nBundle bundle, String locale) {
+	private static String getKey(L10nBundle bundle, String locale) {
 		return bundle.name() + KEY_SEPARATOR + (locale == null ? "" : locale);
 	}
 
@@ -59,7 +59,7 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 
 	@Override
 	public String getOverlay(String baseName, Locale locale) {
-		InputFieldL10nBundle bundle = L10nUtil.getInputFieldL10nBundle(baseName);
+		L10nBundle bundle = L10nUtil.getInputFieldL10nBundle(baseName);
 		// the texts are saved per language: a country or variant bundle (e.g. de_AT) gets them from its parent (de) instead,
 		// so its own .properties texts still take precedence for it
 		if (bundle != null && (locale == null || (locale.getCountry().isEmpty() && locale.getVariant().isEmpty() && locale.getScript().isEmpty()))) {
@@ -113,12 +113,12 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 
 			@Override
 			public Object doInTransaction(TransactionStatus status) {
-				long count = inputFieldL10nTextDao.getCount();
+				long count = l10nTextDao.getCount();
 				if (always || count != revisionCount) {
 					HashMap<String, String> snapshot = new HashMap<String, String>();
-					Iterator<InputFieldL10nText> it = inputFieldL10nTextDao.findAllLatest().iterator();
+					Iterator<L10nText> it = l10nTextDao.findAllLatest().iterator();
 					while (it.hasNext()) {
-						InputFieldL10nText text = it.next();
+						L10nText text = it.next();
 						snapshot.put(getKey(text.getBundle(), text.getLocale()), text.getText());
 					}
 					boolean changed;
@@ -139,8 +139,8 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 		});
 	}
 
-	public void setInputFieldL10nTextDao(InputFieldL10nTextDao inputFieldL10nTextDao) {
-		this.inputFieldL10nTextDao = inputFieldL10nTextDao;
+	public void setL10nTextDao(L10nTextDao l10nTextDao) {
+		this.l10nTextDao = l10nTextDao;
 	}
 
 	public void setReloadInterval(long reloadInterval) {
@@ -154,7 +154,7 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 	/**
 	 * Publishes a saved text. Inside a transaction, this happens after its commit only.
 	 */
-	public void update(final InputFieldL10nBundle bundle, final String locale, final String text) {
+	public void update(final L10nBundle bundle, final String locale, final String text) {
 		if (TransactionSynchronizationManager.isSynchronizationActive()) {
 			TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
 
@@ -168,7 +168,7 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 		}
 	}
 
-	private void put(InputFieldL10nBundle bundle, String locale, String text) {
+	private void put(L10nBundle bundle, String locale, String text) {
 		synchronized (texts) {
 			if (text != null) {
 				texts.put(getKey(bundle, locale), text);

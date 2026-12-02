@@ -61,6 +61,7 @@ import org.phoenixctms.ctsms.enumeration.CriterionValueType;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.EventImportance;
 import org.phoenixctms.ctsms.enumeration.FileModule;
+import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.enumeration.HyperlinkModule;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
 import org.phoenixctms.ctsms.enumeration.JobStatus;
@@ -2291,6 +2292,39 @@ public final class CommonUtil {
 
 	public static boolean isBlankCriterionTie(org.phoenixctms.ctsms.enumeration.CriterionTie tie) {
 		return BLANK_TIES.contains(tie);
+	}
+
+	/**
+	 * The localization text bundles of input fields and their uses (L10nBundle also has the department names).
+	 */
+	public static boolean isInputFieldL10nBundle(L10nBundle bundle) {
+		if (bundle != null) {
+			switch (bundle) {
+				case INPUT_FIELD_NAMES:
+				case INPUT_FIELD_TITLES:
+				case INPUT_FIELD_COMMENTS:
+				case INPUT_FIELD_TEXT_PRESETS:
+				case INPUT_FIELD_VALIDATION_ERROR_MSGS:
+				case SELECTION_SET_VALUE_NAMES:
+				case SELECTION_SET_VALUE_ROWS:
+				case SELECTION_SET_VALUE_COLUMNS:
+				case ECRF_FIELD_SECTIONS:
+				case INQUIRY_CATEGORIES:
+					return true;
+				default:
+			}
+		}
+		return false;
+	}
+
+	public static ArrayList<L10nBundle> getInputFieldL10nBundles() {
+		ArrayList<L10nBundle> result = new ArrayList<L10nBundle>();
+		for (L10nBundle bundle : L10nBundle.values()) {
+			if (isInputFieldL10nBundle(bundle)) {
+				result.add(bundle);
+			}
+		}
+		return result;
 	}
 
 	public static boolean isEmptyString(String string) {

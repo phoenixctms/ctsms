@@ -576,4 +576,11 @@ public class CourseDaoImpl
 		}
 		return result;
 	}
+
+	@Override
+	protected long handleGetCount(Long departmentId) throws Exception {
+		org.hibernate.Criteria courseCriteria = this.getSession().createCriteria(Course.class);
+		courseCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
+		return (Long) courseCriteria.setProjection(Projections.rowCount()).uniqueResult();
+	}
 }

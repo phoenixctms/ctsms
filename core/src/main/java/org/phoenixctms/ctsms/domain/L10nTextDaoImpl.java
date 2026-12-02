@@ -15,17 +15,17 @@ import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Property;
 import org.hibernate.criterion.Restrictions;
 import org.hibernate.criterion.Subqueries;
-import org.phoenixctms.ctsms.enumeration.InputFieldL10nBundle;
+import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.util.CommonUtil;
-import org.phoenixctms.ctsms.vo.InputFieldL10nTextInVO;
-import org.phoenixctms.ctsms.vo.InputFieldL10nTextOutVO;
+import org.phoenixctms.ctsms.vo.L10nTextInVO;
+import org.phoenixctms.ctsms.vo.L10nTextOutVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
 
 /**
- * @see InputFieldL10nText
+ * @see L10nText
  */
-public class InputFieldL10nTextDaoImpl
-		extends InputFieldL10nTextDaoBase {
+public class L10nTextDaoImpl
+		extends L10nTextDaoBase {
 
 	private static String normalizeLocale(String locale) {
 		// the root bundle is stored with an empty locale:
@@ -33,7 +33,7 @@ public class InputFieldL10nTextDaoImpl
 	}
 
 	private org.hibernate.Criteria createTextCriteria(String alias) {
-		org.hibernate.Criteria textCriteria = this.getSession().createCriteria(InputFieldL10nText.class, alias);
+		org.hibernate.Criteria textCriteria = this.getSession().createCriteria(L10nText.class, alias);
 		return textCriteria;
 	}
 
@@ -49,9 +49,9 @@ public class InputFieldL10nTextDaoImpl
 	 * All revisions that are the latest of their bundle and locale.
 	 */
 	@Override
-	protected Collection<InputFieldL10nText> handleFindAllLatest() {
+	protected Collection<L10nText> handleFindAllLatest() {
 		org.hibernate.Criteria textCriteria = createTextCriteria("text0");
-		DetachedCriteria subQuery = DetachedCriteria.forClass(InputFieldL10nTextImpl.class, "text1"); // IMPL!!!!
+		DetachedCriteria subQuery = DetachedCriteria.forClass(L10nTextImpl.class, "text1"); // IMPL!!!!
 		subQuery.add(Property.forName("text1.bundle").eqProperty("text0.bundle"));
 		subQuery.add(Property.forName("text1.locale").eqProperty("text0.locale"));
 		subQuery.setProjection(Projections.max("text1.version"));
@@ -62,20 +62,20 @@ public class InputFieldL10nTextDaoImpl
 	}
 
 	@Override
-	protected InputFieldL10nText handleFindLatest(InputFieldL10nBundle bundle, String locale) {
+	protected L10nText handleFindLatest(L10nBundle bundle, String locale) {
 		org.hibernate.Criteria textCriteria = createTextCriteria(null);
 		textCriteria.add(Restrictions.eq("bundle", bundle));
 		textCriteria.add(Restrictions.eq("locale", normalizeLocale(locale)));
 		textCriteria.addOrder(Order.desc("version"));
 		textCriteria.setMaxResults(1);
-		return (InputFieldL10nText) textCriteria.uniqueResult();
+		return (L10nText) textCriteria.uniqueResult();
 	}
 
 	/**
 	 * The revisions of a bundle, of one locale or of all locales (locale null), oldest first.
 	 */
 	@Override
-	protected Collection<InputFieldL10nText> handleFindRevisions(InputFieldL10nBundle bundle, String locale) {
+	protected Collection<L10nText> handleFindRevisions(L10nBundle bundle, String locale) {
 		org.hibernate.Criteria textCriteria = createTextCriteria(null);
 		textCriteria.add(Restrictions.eq("bundle", bundle));
 		if (locale != null) {
@@ -90,34 +90,34 @@ public class InputFieldL10nTextDaoImpl
 	 * {@inheritDoc}
 	 */
 	@Override
-	public void toInputFieldL10nTextInVO(
-			InputFieldL10nText source,
-			InputFieldL10nTextInVO target) {
-		super.toInputFieldL10nTextInVO(source, target);
+	public void toL10nTextInVO(
+			L10nText source,
+			L10nTextInVO target) {
+		super.toL10nTextInVO(source, target);
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
 	@Override
-	public InputFieldL10nTextInVO toInputFieldL10nTextInVO(final InputFieldL10nText entity) {
-		return super.toInputFieldL10nTextInVO(entity);
+	public L10nTextInVO toL10nTextInVO(final L10nText entity) {
+		return super.toL10nTextInVO(entity);
 	}
 
 	/**
 	 * Revisions are never updated: every save is a new entity.
 	 */
-	private InputFieldL10nText loadInputFieldL10nTextFromInputFieldL10nTextInVO(InputFieldL10nTextInVO inputFieldL10nTextInVO) {
-		return InputFieldL10nText.Factory.newInstance();
+	private L10nText loadL10nTextFromL10nTextInVO(L10nTextInVO l10nTextInVO) {
+		return L10nText.Factory.newInstance();
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
 	@Override
-	public InputFieldL10nText inputFieldL10nTextInVOToEntity(InputFieldL10nTextInVO inputFieldL10nTextInVO) {
-		InputFieldL10nText entity = this.loadInputFieldL10nTextFromInputFieldL10nTextInVO(inputFieldL10nTextInVO);
-		this.inputFieldL10nTextInVOToEntity(inputFieldL10nTextInVO, entity, true);
+	public L10nText l10nTextInVOToEntity(L10nTextInVO l10nTextInVO) {
+		L10nText entity = this.loadL10nTextFromL10nTextInVO(l10nTextInVO);
+		this.l10nTextInVOToEntity(l10nTextInVO, entity, true);
 		return entity;
 	}
 
@@ -125,11 +125,11 @@ public class InputFieldL10nTextDaoImpl
 	 * {@inheritDoc}
 	 */
 	@Override
-	public void inputFieldL10nTextInVOToEntity(
-			InputFieldL10nTextInVO source,
-			InputFieldL10nText target,
+	public void l10nTextInVOToEntity(
+			L10nTextInVO source,
+			L10nText target,
 			boolean copyIfNull) {
-		super.inputFieldL10nTextInVOToEntity(source, target, copyIfNull);
+		super.l10nTextInVOToEntity(source, target, copyIfNull);
 		target.setLocale(normalizeLocale(source.getLocale()));
 		if (target.getText() == null) {
 			target.setText("");
@@ -140,10 +140,10 @@ public class InputFieldL10nTextDaoImpl
 	 * {@inheritDoc}
 	 */
 	@Override
-	public void toInputFieldL10nTextOutVO(
-			InputFieldL10nText source,
-			InputFieldL10nTextOutVO target) {
-		super.toInputFieldL10nTextOutVO(source, target);
+	public void toL10nTextOutVO(
+			L10nText source,
+			L10nTextOutVO target) {
+		super.toL10nTextOutVO(source, target);
 		User modifiedUser = source.getModifiedUser();
 		if (modifiedUser != null) {
 			target.setModifiedUser(this.getUserDao().toUserOutVO(modifiedUser));
@@ -154,14 +154,14 @@ public class InputFieldL10nTextDaoImpl
 	 * {@inheritDoc}
 	 */
 	@Override
-	public InputFieldL10nTextOutVO toInputFieldL10nTextOutVO(final InputFieldL10nText entity) {
-		return super.toInputFieldL10nTextOutVO(entity);
+	public L10nTextOutVO toL10nTextOutVO(final L10nText entity) {
+		return super.toL10nTextOutVO(entity);
 	}
 
-	private InputFieldL10nText loadInputFieldL10nTextFromInputFieldL10nTextOutVO(InputFieldL10nTextOutVO inputFieldL10nTextOutVO) {
-		InputFieldL10nText inputFieldL10nText = this.load(inputFieldL10nTextOutVO.getId());
+	private L10nText loadL10nTextFromL10nTextOutVO(L10nTextOutVO l10nTextOutVO) {
+		L10nText inputFieldL10nText = this.load(l10nTextOutVO.getId());
 		if (inputFieldL10nText == null) {
-			inputFieldL10nText = InputFieldL10nText.Factory.newInstance();
+			inputFieldL10nText = L10nText.Factory.newInstance();
 		}
 		return inputFieldL10nText;
 	}
@@ -170,9 +170,9 @@ public class InputFieldL10nTextDaoImpl
 	 * {@inheritDoc}
 	 */
 	@Override
-	public InputFieldL10nText inputFieldL10nTextOutVOToEntity(InputFieldL10nTextOutVO inputFieldL10nTextOutVO) {
-		InputFieldL10nText entity = this.loadInputFieldL10nTextFromInputFieldL10nTextOutVO(inputFieldL10nTextOutVO);
-		this.inputFieldL10nTextOutVOToEntity(inputFieldL10nTextOutVO, entity, true);
+	public L10nText l10nTextOutVOToEntity(L10nTextOutVO l10nTextOutVO) {
+		L10nText entity = this.loadL10nTextFromL10nTextOutVO(l10nTextOutVO);
+		this.l10nTextOutVOToEntity(l10nTextOutVO, entity, true);
 		return entity;
 	}
 
@@ -180,11 +180,11 @@ public class InputFieldL10nTextDaoImpl
 	 * {@inheritDoc}
 	 */
 	@Override
-	public void inputFieldL10nTextOutVOToEntity(
-			InputFieldL10nTextOutVO source,
-			InputFieldL10nText target,
+	public void l10nTextOutVOToEntity(
+			L10nTextOutVO source,
+			L10nText target,
 			boolean copyIfNull) {
-		super.inputFieldL10nTextOutVOToEntity(source, target, copyIfNull);
+		super.l10nTextOutVOToEntity(source, target, copyIfNull);
 		UserOutVO modifiedUserVO = source.getModifiedUser();
 		if (modifiedUserVO != null) {
 			target.setModifiedUser(this.getUserDao().userOutVOToEntity(modifiedUserVO));

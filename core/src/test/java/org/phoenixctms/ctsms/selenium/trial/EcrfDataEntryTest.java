@@ -30,7 +30,7 @@ import org.openqa.selenium.Keys;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.phoenixctms.ctsms.enumeration.AuthenticationType;
-import org.phoenixctms.ctsms.enumeration.InputFieldL10nBundle;
+import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
 import org.phoenixctms.ctsms.enumeration.JobModule;
 import org.phoenixctms.ctsms.enumeration.PermissionProfile;
@@ -56,8 +56,8 @@ import org.phoenixctms.ctsms.vo.ECRFFieldOutVO;
 import org.phoenixctms.ctsms.vo.ECRFOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldImageVO;
 import org.phoenixctms.ctsms.vo.InputFieldInVO;
-import org.phoenixctms.ctsms.vo.InputFieldL10nTextInVO;
-import org.phoenixctms.ctsms.vo.InputFieldL10nTextOutVO;
+import org.phoenixctms.ctsms.vo.L10nTextInVO;
+import org.phoenixctms.ctsms.vo.L10nTextOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.JobFileVO;
 import org.phoenixctms.ctsms.vo.JobOutVO;
@@ -421,12 +421,12 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 	 */
 	private void setSectionText(String locale, String text) throws Exception {
 		InputFieldService inputFieldService = getApplicationContext().getBean("inputFieldService", InputFieldService.class);
-		InputFieldL10nTextOutVO current = inputFieldService.getInputFieldL10nText(auth, InputFieldL10nBundle.ECRF_FIELD_SECTIONS, locale);
+		L10nTextOutVO current = inputFieldService.getInputFieldL10nText(auth, L10nBundle.ECRF_FIELD_SECTIONS, locale);
 		String currentText = current != null ? current.getText() : "";
 		LinkedHashMap<String, InputFieldL10nTextUtil.Change> changes = new LinkedHashMap<String, InputFieldL10nTextUtil.Change>();
 		changes.put(L10N_SECTION, new InputFieldL10nTextUtil.Change(InputFieldL10nTextUtil.parse(currentText).get(L10N_SECTION), text));
-		InputFieldL10nTextInVO in = new InputFieldL10nTextInVO();
-		in.setBundle(InputFieldL10nBundle.ECRF_FIELD_SECTIONS);
+		L10nTextInVO in = new L10nTextInVO();
+		in.setBundle(L10nBundle.ECRF_FIELD_SECTIONS);
 		in.setLocale(locale);
 		in.setOriginalText(currentText);
 		in.setText(InputFieldL10nTextUtil.apply(currentText, changes));
@@ -439,7 +439,7 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 	 */
 	private String getSectionText(String locale) throws Exception {
 		InputFieldService inputFieldService = getApplicationContext().getBean("inputFieldService", InputFieldService.class);
-		InputFieldL10nTextOutVO current = inputFieldService.getInputFieldL10nText(auth, InputFieldL10nBundle.ECRF_FIELD_SECTIONS, locale);
+		L10nTextOutVO current = inputFieldService.getInputFieldL10nText(auth, L10nBundle.ECRF_FIELD_SECTIONS, locale);
 		return current != null ? InputFieldL10nTextUtil.parse(current.getText()).get(L10N_SECTION) : null;
 	}
 

@@ -1501,6 +1501,7 @@ public class ProductionDataProvider {
 		createJournalCategory(JournalModule.CRITERIA_JOURNAL, "general", "general_title_preset", true, Color.PAPAYAWHIP, "ctsms-journalcategory-general", false);
 		createJournalCategory(JournalModule.CRITERIA_JOURNAL, "instruction", "instruction_title_preset", true, Color.PALEGREEN, "ctsms-journalcategory-instruction", true);
 		createJournalCategory(JournalModule.MASS_MAIL_JOURNAL, "general", "general_title_preset", true, Color.PAPAYAWHIP, "ctsms-journalcategory-general", true);
+		createJournalCategory(JournalModule.DEPARTMENT_JOURNAL, "general", "general_title_preset", true, Color.PAPAYAWHIP, "ctsms-journalcategory-general", true);
 		jobOutput.println("journal categories created");
 	}
 

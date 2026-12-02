@@ -305,4 +305,11 @@ public class InventoryDaoImpl
 		(new InventoryReflexionGraph(this, this.getInventoryCategoryDao(), this.getDepartmentDao(), this.getStaffDao(), this.getUserDao(), maxInstances)).toVOHelper(source,
 				target, new HashMap<Class, HashMap<Long, Object>>());
 	}
+
+	@Override
+	protected long handleGetCount(Long departmentId) throws Exception {
+		org.hibernate.Criteria inventoryCriteria = this.getSession().createCriteria(Inventory.class);
+		inventoryCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
+		return (Long) inventoryCriteria.setProjection(Projections.rowCount()).uniqueResult();
+	}
 }

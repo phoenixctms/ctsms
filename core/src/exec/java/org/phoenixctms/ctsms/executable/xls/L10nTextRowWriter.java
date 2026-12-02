@@ -5,7 +5,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.ResourceBundle;
 
-import org.phoenixctms.ctsms.enumeration.InputFieldL10nBundle;
+import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.fileprocessors.xls.RowWriter;
 import org.phoenixctms.ctsms.util.L10nUtil;
 
@@ -20,15 +20,15 @@ public class L10nTextRowWriter extends RowWriter {
 	public final static String KEY_HEADER = "key";
 	public final static String DEFAULT_LOCALE_HEADER = "default";
 
-	public static String getSheetName(InputFieldL10nBundle bundle) {
+	public static String getSheetName(L10nBundle bundle) {
 		return SHEET_NAME_PREFIX + bundle.name().toLowerCase().replace("_", ""); // at most 31 characters
 	}
 
-	private final InputFieldL10nBundle bundle;
+	private final L10nBundle bundle;
 	private final Collection<String> keys;
 	private ArrayList<String> locales;
 
-	public L10nTextRowWriter(InputFieldL10nBundle bundle, Collection<String> keys) {
+	public L10nTextRowWriter(L10nBundle bundle, Collection<String> keys) {
 		super();
 		this.bundle = bundle;
 		this.keys = keys;

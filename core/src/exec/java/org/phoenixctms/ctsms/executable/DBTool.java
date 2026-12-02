@@ -1221,15 +1221,15 @@ public class DBTool {
 				} else if (line.hasOption(DBToolOptions.RUN_DAILY_JOBS_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.RUN_DAILY_JOBS_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);
-					sendEmail = dbTool.getJobRunner().processJobs(getAuthenticationOptionValue(line), true, null, null) > 0l;
+					sendEmail = dbTool.getJobRunner().processJobs(getAuthenticationOptionValue(line), null, true, null, null) > 0l;
 				} else if (line.hasOption(DBToolOptions.RUN_WEEKLY_JOBS_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.RUN_WEEKLY_JOBS_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);
-					sendEmail = dbTool.getJobRunner().processJobs(getAuthenticationOptionValue(line), null, true, null) > 0l;
+					sendEmail = dbTool.getJobRunner().processJobs(getAuthenticationOptionValue(line), null, null, true, null) > 0l;
 				} else if (line.hasOption(DBToolOptions.RUN_MONTHLY_JOBS_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.RUN_MONTHLY_JOBS_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);
-					sendEmail = dbTool.getJobRunner().processJobs(getAuthenticationOptionValue(line), null, null, true) > 0l;
+					sendEmail = dbTool.getJobRunner().processJobs(getAuthenticationOptionValue(line), null, null, null, true) > 0l;
 				}
 			} catch (Throwable t) {
 				if (job == null) { //lockexception

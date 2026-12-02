@@ -788,4 +788,11 @@ public class StaffDaoImpl
 		(new StaffReflexionGraph(this, this.getStaffCategoryDao(), this.getDepartmentDao(), this.getUserDao(), maxInstances)).toVOHelper(source, target, voMap);
 		loadDeferredUserOutVOs(voMap);
 	}
+
+	@Override
+	protected long handleGetCount(Long departmentId) throws Exception {
+		org.hibernate.Criteria staffCriteria = this.getSession().createCriteria(Staff.class);
+		staffCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
+		return (Long) staffCriteria.setProjection(Projections.rowCount()).uniqueResult();
+	}
 }

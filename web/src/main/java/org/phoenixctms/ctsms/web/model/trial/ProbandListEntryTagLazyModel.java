@@ -3,7 +3,7 @@ package org.phoenixctms.ctsms.web.model.trial;
 import java.util.ArrayList;
 import java.util.Collection;
 
-import org.phoenixctms.ctsms.enumeration.InputFieldL10nBundle;
+import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
@@ -30,11 +30,11 @@ public class ProbandListEntryTagLazyModel extends LazyDataModelBase<ProbandListE
 	}
 
 	@Override
-	protected String getL10nKey(Object vo, InputFieldL10nBundle bundle) {
+	protected String getL10nKey(Object vo, L10nBundle bundle) {
 		if (vo instanceof ProbandListEntryTagOutVO) {
 			ProbandListEntryTagOutVO tag = (ProbandListEntryTagOutVO) vo;
 			// titles are keys only if the input field is localized:
-			if (bundle == InputFieldL10nBundle.TITLES && tag.getField() != null && tag.getField().isLocalized()) {
+			if (bundle == L10nBundle.INPUT_FIELD_TITLES && tag.getField() != null && tag.getField().isLocalized()) {
 				return tag.getTitleL10nKey();
 			}
 		}

@@ -54,7 +54,7 @@ import org.phoenixctms.ctsms.enumeration.ECRFFieldStatusQueue;
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.HyperlinkModule;
 import org.phoenixctms.ctsms.enumeration.JobModule;
-import org.phoenixctms.ctsms.enumeration.InputFieldL10nBundle;
+import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.enumeration.PaymentMethod;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
@@ -2824,13 +2824,13 @@ public final class WebUtil {
 	 * language; English, which shows the default texts, is named as the default entry of the language dropdowns); "" for a key without
 	 * any text.
 	 */
-	public static HashMap<String, String> getInputFieldL10nKeyLocales(InputFieldL10nBundle bundle, Set<String> keys) {
+	public static HashMap<String, String> getInputFieldL10nKeyLocales(L10nBundle bundle, Set<String> keys) {
 		HashMap<String, String> result = new HashMap<String, String>();
 		Iterator<String> keysIt = keys.iterator();
 		while (keysIt.hasNext()) {
 			result.put(keysIt.next(), "");
 		}
-		Collection<InputFieldL10nKeyLocalesVO> keyLocales = null;
+		Collection<L10nKeyLocalesVO> keyLocales = null;
 		try {
 			keyLocales = getServiceLocator().getInputFieldService().getInputFieldL10nKeyLocales(getAuthentication(), bundle, keys);
 		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
@@ -2838,9 +2838,9 @@ public final class WebUtil {
 			publishException(e);
 		}
 		if (keyLocales != null) {
-			Iterator<InputFieldL10nKeyLocalesVO> it = keyLocales.iterator();
+			Iterator<L10nKeyLocalesVO> it = keyLocales.iterator();
 			while (it.hasNext()) {
-				InputFieldL10nKeyLocalesVO keyLocale = it.next();
+				L10nKeyLocalesVO keyLocale = it.next();
 				StringBuilder names = new StringBuilder();
 				if (keyLocale.getLocales() != null) {
 					Iterator<LocaleVO> localesIt = keyLocale.getLocales().iterator();

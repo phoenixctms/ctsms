@@ -345,6 +345,9 @@
         ENCRYPTED_KEY BYTEA not null unique,
         DEPARTMENT_PASSWORD_SALT BYTEA not null unique,
         DEPARTMENT_PASSWORD_HASH BYTEA unique,
+        VERSION BIGINT not null,
+        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
+        MODIFIED_USER_FK BIGINT,
         primary key (ID)
     );
 
@@ -563,18 +566,6 @@
         primary key (ID)
     );
 
-    create table INPUT_FIELD_L10N_TEXT (
-        ID BIGINT not null,
-        BUNDLE CHARACTER VARYING(1024) not null,
-        LOCALE CHARACTER VARYING(1024) not null,
-        TEXT TEXT not null,
-        VERSION BIGINT not null,
-        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
-        MODIFIED_USER_FK BIGINT not null,
-        primary key (ID),
-        unique (BUNDLE, LOCALE, VERSION)
-    );
-
     create table INPUT_FIELD_SELECTION_SET_VALUE (
         ID BIGINT not null,
         VALUE CHARACTER VARYING(1024) not null,
@@ -766,6 +757,7 @@
         PROBAND_FK BIGINT,
         INPUT_FIELD_FK BIGINT,
         CRITERIA_FK BIGINT,
+        DEPARTMENT_FK BIGINT,
         primary key (ID)
     );
 
@@ -779,6 +771,7 @@
         DAILY BOOLEAN not null,
         WEEKLY BOOLEAN not null,
         MONTHLY BOOLEAN not null,
+        FREQUENT BOOLEAN not null,
         INPUT_FILE BOOLEAN not null,
         OUTPUT_FILE BOOLEAN not null,
         ENCRYPT_FILE BOOLEAN not null,
@@ -826,6 +819,7 @@
         CRITERIA_FK BIGINT,
         INPUT_FIELD_FK BIGINT,
         MASS_MAIL_FK BIGINT,
+        DEPARTMENT_FK BIGINT,
         primary key (ID)
     );
 
@@ -836,6 +830,18 @@
         PRIVATE_KEY_IV BYTEA not null unique,
         ENCRYPTED_PRIVATE_KEY BYTEA not null unique,
         primary key (ID)
+    );
+
+    create table L10N_TEXT (
+        ID BIGINT not null,
+        BUNDLE CHARACTER VARYING(1024) not null,
+        LOCALE CHARACTER VARYING(1024) not null,
+        TEXT TEXT not null,
+        VERSION BIGINT not null,
+        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
+        MODIFIED_USER_FK BIGINT not null,
+        primary key (ID),
+        unique (BUNDLE, LOCALE, VERSION)
     );
 
     create table LECTURER (
@@ -2323,6 +2329,8 @@
         VISIBLE_MASS_MAIL_TAB_LIST CHARACTER VARYING(1024),
         ENABLE_USER_MODULE BOOLEAN not null,
         VISIBLE_USER_TAB_LIST CHARACTER VARYING(1024),
+        ENABLE_DEPARTMENT_MODULE BOOLEAN not null,
+        VISIBLE_DEPARTMENT_TAB_LIST CHARACTER VARYING(1024),
         TAB_ORIENTATION CHARACTER VARYING(1024),
         INHERITED_PROPERTY_LIST CHARACTER VARYING(1024),
         INHERITED_PERMISSION_PROFILE_GROUP_LIST CHARACTER VARYING(1024),
@@ -2481,6 +2489,11 @@
         foreign key (USER_FK) 
         references users;
 
+    alter table DEPARTMENT 
+        add constraint DEPARTMENT_MODIFIED_USER_FKC 
+        foreign key (MODIFIED_USER_FK) 
+        references users;
+
     alter table DIAGNOSIS 
         add constraint DIAGNOSIS_MODIFIED_USER_FKC 
         foreign key (MODIFIED_USER_FK) 
@@ -2610,11 +2623,6 @@
         add constraint INPUT_FIELD_CONTENT_TYPE_FKC 
         foreign key (CONTENT_TYPE_FK) 
         references MIME_TYPE;
-
-    alter table INPUT_FIELD_L10N_TEXT 
-        add constraint INPUT_FIELD_L10N_TEXT_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
-        references users;
 
     alter table INPUT_FIELD_SELECTION_SET_VALUE 
         add constraint INPUT_FIELD_SELECTION_SET_VALUE_MODIFIED_USER_FKC 
@@ -2796,6 +2804,11 @@
         foreign key (TYPE_FK) 
         references JOB_TYPE;
 
+    alter table JOB 
+        add constraint JOB_DEPARTMENT_FKC 
+        foreign key (DEPARTMENT_FK) 
+        references DEPARTMENT;
+
     alter table JOB_TYPE 
         add constraint JOB_TYPE_TRIAL_FKC 
         foreign key (TRIAL_FK) 
@@ -2855,6 +2868,16 @@
         add constraint JOURNAL_ENTRY_MASS_MAIL_FKC 
         foreign key (MASS_MAIL_FK) 
         references MASS_MAIL;
+
+    alter table JOURNAL_ENTRY 
+        add constraint JOURNAL_ENTRY_DEPARTMENT_FKC 
+        foreign key (DEPARTMENT_FK) 
+        references DEPARTMENT;
+
+    alter table L10N_TEXT 
+        add constraint L10N_TEXT_MODIFIED_USER_FKC 
+        foreign key (MODIFIED_USER_FK) 
+        references users;
 
     alter table LECTURER 
         add constraint LECTURER_MODIFIED_USER_FKC 

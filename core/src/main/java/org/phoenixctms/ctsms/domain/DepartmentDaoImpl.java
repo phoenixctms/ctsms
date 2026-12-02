@@ -8,10 +8,21 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 
+import org.hibernate.criterion.Projections;
+import org.hibernate.criterion.Restrictions;
+import org.hibernate.Query;
+import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.query.QueryUtil;
+import org.phoenixctms.ctsms.query.SubCriteriaMap;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
+import org.phoenixctms.ctsms.vo.CriteriaInstantVO;
+import org.phoenixctms.ctsms.vo.DepartmentInVO;
+import org.phoenixctms.ctsms.vo.DepartmentOutVO;
 import org.phoenixctms.ctsms.vo.DepartmentVO;
+import org.phoenixctms.ctsms.vo.PSFVO;
+import org.phoenixctms.ctsms.vo.UserOutVO;
 
 /**
  * @see Department
@@ -83,5 +94,135 @@ public class DepartmentDaoImpl
 			DepartmentVO target) {
 		super.toDepartmentVO(source, target);
 		target.setName(L10nUtil.getDepartmentName(Locales.USER, source.getNameL10nKey()));
+	}
+
+	@Override
+	protected Collection<Department> handleFindDepartments(Boolean visible, PSFVO psf) throws Exception {
+		org.hibernate.Criteria departmentCriteria = this.getSession().createCriteria(Department.class);
+		SubCriteriaMap criteriaMap = new SubCriteriaMap(Department.class, departmentCriteria);
+		if (visible != null) {
+			departmentCriteria.add(Restrictions.eq("visible", visible.booleanValue()));
+		}
+		CriteriaUtil.applyPSFVO(criteriaMap, psf);
+		return departmentCriteria.list();
+	}
+
+	@Override
+	protected long handleGetCount(Boolean visible) throws Exception {
+		org.hibernate.Criteria departmentCriteria = this.getSession().createCriteria(Department.class);
+		if (visible != null) {
+			departmentCriteria.add(Restrictions.eq("visible", visible.booleanValue()));
+		}
+		return (Long) departmentCriteria.setProjection(Projections.rowCount()).uniqueResult();
+	}
+
+	@Override
+	protected Collection<Department> handleFindByCriteria(CriteriaInstantVO criteria, PSFVO psf) throws Exception {
+		Query query = QueryUtil.createSearchQuery(
+				criteria,
+				DBModule.DEPARTMENT_DB,
+				psf,
+				this.getSessionFactory(),
+				this.getCriterionTieDao(),
+				this.getCriterionPropertyDao(),
+				this.getCriterionRestrictionDao());
+		return query.list();
+	}
+
+	@Override
+	protected long handleGetCountByCriteria(CriteriaInstantVO criteria, PSFVO psf) throws Exception {
+		return QueryUtil.getSearchQueryResultCount(
+				criteria,
+				DBModule.DEPARTMENT_DB,
+				psf,
+				this.getSessionFactory(),
+				this.getCriterionTieDao(),
+				this.getCriterionPropertyDao(),
+				this.getCriterionRestrictionDao());
+	}
+
+	private Department loadDepartmentFromDepartmentInVO(DepartmentInVO departmentInVO) {
+		Department department = null;
+		Long id = departmentInVO.getId();
+		if (id != null) {
+			department = this.load(id);
+		}
+		if (department == null) {
+			department = Department.Factory.newInstance();
+		}
+		return department;
+	}
+
+	private Department loadDepartmentFromDepartmentOutVO(DepartmentOutVO departmentOutVO) {
+		Department department = this.load(departmentOutVO.getId());
+		if (department == null) {
+			department = Department.Factory.newInstance();
+		}
+		return department;
+	}
+
+	@Override
+	public Department departmentInVOToEntity(DepartmentInVO departmentInVO) {
+		Department entity = this.loadDepartmentFromDepartmentInVO(departmentInVO);
+		this.departmentInVOToEntity(departmentInVO, entity, true);
+		return entity;
+	}
+
+	@Override
+	public void departmentInVOToEntity(
+			DepartmentInVO source,
+			Department target,
+			boolean copyIfNull) {
+		super.departmentInVOToEntity(source, target, copyIfNull);
+	}
+
+	@Override
+	public Department departmentOutVOToEntity(DepartmentOutVO departmentOutVO) {
+		Department entity = this.loadDepartmentFromDepartmentOutVO(departmentOutVO);
+		this.departmentOutVOToEntity(departmentOutVO, entity, true);
+		return entity;
+	}
+
+	@Override
+	public void departmentOutVOToEntity(
+			DepartmentOutVO source,
+			Department target,
+			boolean copyIfNull) {
+		super.departmentOutVOToEntity(source, target, copyIfNull);
+		UserOutVO modifiedUserVO = source.getModifiedUser();
+		if (modifiedUserVO != null) {
+			target.setModifiedUser(this.getUserDao().userOutVOToEntity(modifiedUserVO));
+		} else if (copyIfNull) {
+			target.setModifiedUser(null);
+		}
+	}
+
+	@Override
+	public DepartmentInVO toDepartmentInVO(final Department entity) {
+		return super.toDepartmentInVO(entity);
+	}
+
+	@Override
+	public void toDepartmentInVO(
+			Department source,
+			DepartmentInVO target) {
+		super.toDepartmentInVO(source, target);
+	}
+
+	@Override
+	public DepartmentOutVO toDepartmentOutVO(final Department entity) {
+		return super.toDepartmentOutVO(entity);
+	}
+
+	@Override
+	public void toDepartmentOutVO(
+			Department source,
+			DepartmentOutVO target) {
+		super.toDepartmentOutVO(source, target);
+		target.setName(L10nUtil.getDepartmentName(Locales.USER, source.getNameL10nKey()));
+		User modifiedUser = source.getModifiedUser();
+		if (modifiedUser != null) {
+			target.setModifiedUser(this.getUserDao().toUserOutVO(modifiedUser));
+		}
 	}
 }

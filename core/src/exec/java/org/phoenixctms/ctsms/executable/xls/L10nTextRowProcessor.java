@@ -8,14 +8,14 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.ResourceBundle;
 
-import org.phoenixctms.ctsms.enumeration.InputFieldL10nBundle;
+import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.fileprocessors.xls.RowProcessor;
 import org.phoenixctms.ctsms.service.shared.InputFieldService;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.InputFieldL10nTextUtil;
 import org.phoenixctms.ctsms.util.L10nUtil;
-import org.phoenixctms.ctsms.vo.InputFieldL10nTextInVO;
-import org.phoenixctms.ctsms.vo.InputFieldL10nTextOutVO;
+import org.phoenixctms.ctsms.vo.L10nTextInVO;
+import org.phoenixctms.ctsms.vo.L10nTextOutVO;
 
 /**
  * Imports one sheet of localization texts (see {@link L10nTextRowWriter}): the non-empty cells of each
@@ -27,12 +27,12 @@ import org.phoenixctms.ctsms.vo.InputFieldL10nTextOutVO;
 public class L10nTextRowProcessor extends RowProcessor {
 
 	private final static int KEY_COLUMN_INDEX = 0;
-	private final InputFieldL10nBundle bundle;
+	private final L10nBundle bundle;
 	private final InputFieldService inputFieldService;
 	private ArrayList<String> columnLocales; // null entries for skipped columns
 	private LinkedHashMap<String, LinkedHashMap<String, String>> texts; // locale -> key -> text
 
-	public L10nTextRowProcessor(InputFieldL10nBundle bundle, InputFieldService inputFieldService) {
+	public L10nTextRowProcessor(L10nBundle bundle, InputFieldService inputFieldService) {
 		super();
 		this.bundle = bundle;
 		this.inputFieldService = inputFieldService;
@@ -64,7 +64,7 @@ public class L10nTextRowProcessor extends RowProcessor {
 		while (it.hasNext()) {
 			Entry<String, LinkedHashMap<String, String>> localeTexts = it.next();
 			String locale = localeTexts.getKey();
-			InputFieldL10nTextOutVO current = inputFieldService.getInputFieldL10nText(context.getAuth(), bundle, locale);
+			L10nTextOutVO current = inputFieldService.getInputFieldL10nText(context.getAuth(), bundle, locale);
 			String currentText = current != null ? current.getText() : "";
 			Map<String, String> currentEntries = InputFieldL10nTextUtil.parse(currentText);
 			ResourceBundle effective = L10nUtil.getInputFieldL10nBundle(bundle, locale);
@@ -79,7 +79,7 @@ public class L10nTextRowProcessor extends RowProcessor {
 			}
 			String textName = getSheetName() + (CommonUtil.isEmptyString(locale) ? "" : " " + locale);
 			if (changes.size() > 0) {
-				InputFieldL10nTextInVO in = new InputFieldL10nTextInVO();
+				L10nTextInVO in = new L10nTextInVO();
 				in.setBundle(bundle);
 				in.setLocale(locale);
 				in.setOriginalText(currentText);

@@ -496,4 +496,20 @@ public class TrialDaoImpl
 			target.setModifiedUser(null);
 		}
 	}
+
+	@Override
+	protected long handleGetCount(Long departmentId) throws Exception {
+		org.hibernate.Criteria trialCriteria = this.getSession().createCriteria(Trial.class);
+		trialCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
+		return (Long) trialCriteria.setProjection(Projections.rowCount()).uniqueResult();
+	}
+
+	@Override
+	protected Collection<Trial> handleFindByProbandAliasFormatNotEmpty() throws Exception {
+		org.hibernate.Criteria trialCriteria = this.getSession().createCriteria(Trial.class);
+		trialCriteria.add(Restrictions.isNotNull("probandAliasFormat"));
+		trialCriteria.add(Restrictions.ne("probandAliasFormat", ""));
+		trialCriteria.addOrder(Order.asc("id"));
+		return trialCriteria.list();
+	}
 }

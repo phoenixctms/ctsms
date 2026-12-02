@@ -18,7 +18,7 @@ import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.ECRFValidationStatus;
 import org.phoenixctms.ctsms.enumeration.EventImportance;
-import org.phoenixctms.ctsms.enumeration.InputFieldL10nBundle;
+import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.enumeration.InputFieldL10nTarget;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
 import org.phoenixctms.ctsms.enumeration.JobStatus;
@@ -590,7 +590,7 @@ public final class L10nUtil {
 	 * The texts of an editable localization bundle in the user's language, by key, without the texts that equal their key
 	 * (to sort by the texts).
 	 */
-	public static Map<String, String> getInputFieldL10nTexts(InputFieldL10nBundle bundle) {
+	public static Map<String, String> getInputFieldL10nTexts(L10nBundle bundle) {
 		HashMap<String, String> texts = new HashMap<String, String>();
 		String baseName = getInputFieldL10nBundleBasename(bundle);
 		if (baseName != null) {
@@ -609,7 +609,7 @@ public final class L10nUtil {
 	 * The keys of an editable localization bundle whose text (in the user's language) contains the infix,
 	 * ignoring case, so filters can match translated texts.
 	 */
-	public static Collection<String> getMatchingInputFieldL10nKeys(InputFieldL10nBundle bundle, String infix) {
+	public static Collection<String> getMatchingInputFieldL10nKeys(L10nBundle bundle, String infix) {
 		ArrayList<String> matchingKeys = new ArrayList<String>();
 		String lowerCaseInfix = (infix != null ? infix.trim().toLowerCase() : null);
 		String baseName = getInputFieldL10nBundleBasename(bundle);
@@ -699,18 +699,18 @@ public final class L10nUtil {
 		return CommonUtil.getString(category, getBundle(locale, inquiryCategoriesBundleBasename), category);
 	}
 
-	public static String getInputFieldL10nBundleBasename(InputFieldL10nBundle bundle) {
+	public static String getInputFieldL10nBundleBasename(L10nBundle bundle) {
 		if (bundle != null) {
 			switch (bundle) {
-				case NAMES:
+				case INPUT_FIELD_NAMES:
 					return inputFieldNamesBundleBasename;
-				case TITLES:
+				case INPUT_FIELD_TITLES:
 					return inputFieldTitlesBundleBasename;
-				case COMMENTS:
+				case INPUT_FIELD_COMMENTS:
 					return inputFieldCommentsBundleBasename;
-				case TEXT_PRESETS:
+				case INPUT_FIELD_TEXT_PRESETS:
 					return inputFieldTextPresetsBundleBasename;
-				case VALIDATION_ERROR_MSGS:
+				case INPUT_FIELD_VALIDATION_ERROR_MSGS:
 					return inputFieldValidationErrorMsgsBundleBasename;
 				case SELECTION_SET_VALUE_NAMES:
 					return inputFieldSelectionSetValuesBundleBasename;
@@ -728,9 +728,9 @@ public final class L10nUtil {
 		return null;
 	}
 
-	public static InputFieldL10nBundle getInputFieldL10nBundle(String baseName) {
+	public static L10nBundle getInputFieldL10nBundle(String baseName) {
 		if (baseName != null) {
-			for (InputFieldL10nBundle bundle : InputFieldL10nBundle.values()) {
+			for (L10nBundle bundle : L10nBundle.values()) {
 				if (baseName.equals(getInputFieldL10nBundleBasename(bundle))) {
 					return bundle;
 				}
@@ -764,7 +764,7 @@ public final class L10nUtil {
 	 * The effective bundle (classpath, CTSMS_PROPERTIES overloads, database texts, with locale fallback)
 	 * of an editable localization bundle, for a locale string ("" or null for the root bundle).
 	 */
-	public static ResourceBundle getInputFieldL10nBundle(InputFieldL10nBundle bundle, String locale) {
+	public static ResourceBundle getInputFieldL10nBundle(L10nBundle bundle, String locale) {
 		return CommonUtil.getBundle(getInputFieldL10nBundleBasename(bundle), CommonUtil.isEmptyString(locale) ? Locale.ROOT : CommonUtil.localeFromString(locale));
 	}
 
@@ -780,7 +780,7 @@ public final class L10nUtil {
 	 * The languages with a text of their own for a key: English for the default texts first (English has no texts of its own,
 	 * it shows the default ones), then the supported languages in the order of the supported locales setting. Empty for an empty key.
 	 */
-	public static ArrayList<String> getInputFieldL10nLocales(InputFieldL10nBundle bundle, String key) {
+	public static ArrayList<String> getInputFieldL10nLocales(L10nBundle bundle, String key) {
 		ArrayList<String> result = new ArrayList<String>();
 		if (bundle != null && !CommonUtil.isEmptyString(key)) {
 			ArrayList<String> locales = getInputFieldL10nLocales();
@@ -803,7 +803,7 @@ public final class L10nUtil {
 	 * The keys with a text in exactly this locale (classpath copy, CTSMS_PROPERTIES overloads, texts edited in the UI),
 	 * without the keys a language only takes from the default (root) texts.
 	 */
-	public static Set<String> getInputFieldL10nOwnKeys(InputFieldL10nBundle bundle, String locale) {
+	public static Set<String> getInputFieldL10nOwnKeys(L10nBundle bundle, String locale) {
 		HashSet<String> keys = new HashSet<String>();
 		try {
 			// loaded apart from the bundle cache, as the locale alone, without the fallback to the root texts:
