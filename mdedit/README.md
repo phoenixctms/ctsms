@@ -2,8 +2,8 @@
 
 Python 3 helpers to change `mda/src/main/uml/ctsms.xml` (the MagicDraw 17 project, XMI 2.1 with MagicDraw
 extensions) without the MagicDraw UI, e.g. for a long list of new literals, attributes, operations,
-dependencies and diagram paths. After the edit, open the project in MagicDraw as usual, check it and export
-`ctsms.uml` (the EMF UML2 file AndroMDA reads).
+dependencies and diagram paths, and to write `ctsms.uml` (the EMF UML2 file AndroMDA reads) from it with
+`xml2uml.py` instead of MagicDraw's export.
 
 The file is edited line by line as text, so everything not touched stays byte-identical. MagicDraw must be
 closed while a script runs, otherwise its next save overwrites the edit.
@@ -19,6 +19,7 @@ closed while a script runs, otherwise its next save overwrites the edit.
 | `report.py Class.attr Class.op()...` | types, multiplicities and association ends: run it after every edit |
 | `diagrams.py Class...` | the diagrams that show a class |
 | `diagdump.py "Diagram name"` | shapes and paths of a diagram with their geometry |
+| `xml2uml.py [ctsms.xml [ctsms.uml [out.uml]]]` | writes `ctsms.uml` from `ctsms.xml` (replaces MagicDraw's "Export > Eclipse UML2 (v2.x) XMI", see below) |
 
 The model path defaults to `../mda/src/main/uml/ctsms.xml` (relative to this folder); set `CTSMS_MODEL` for
 another file.
@@ -42,6 +43,28 @@ if dup == dup_before and not missing:
 
 Run it once without saving, look at `m.log`, save, then run `report.py` for the changed members and look at
 the result in MagicDraw.
+
+## Writing ctsms.uml without MagicDraw
+
+`py xml2uml.py` converts `ctsms.xml` and overwrites `ctsms.uml` in place (about 2 s). Commit both files.
+
+- The user model (all packages of `ctsms.xml`, i.e. `ctsms` and `java.io`) and the stereotype applications
+  of its elements are converted. Everything that comes from MagicDraw's own profiles and the AndroMDA profile
+  modules is taken over unchanged from the existing `ctsms.uml`: the header with the profile namespaces,
+  the profile applications, the `UML Standard Profile` and `datatype` packages. The `*.profile.uml` files
+  are not touched, so a model change no longer rewrites them (MagicDraw's export gives them new ids every
+  time).
+- Element ids are those of `ctsms.xml`; stereotype applications keep their `ctsms.xml` ids as well, so the
+  output is stable (MagicDraw's export makes up new ones every time).
+- MagicDraw's export writes the ends of an association (`memberEnd`) and a class's dependencies
+  (`clientDependency`) in a random order that changes with every export. `xml2uml.py` keeps the order of
+  `ctsms.xml`. AndroMDA does not depend on it.
+- Verified against MagicDraw's export of the same `ctsms.xml`: apart from those orders and the stereotype
+  application ids, the files are equal line by line, and AndroMDA generates the same code from both.
+- The script stops when the model uses something it does not know: a profile that is not applied in
+  `ctsms.uml` yet, a reference into a module other than the datatype package, a tagged value with nested
+  elements, or a reference that does not resolve in the written file. Export once with MagicDraw in that
+  case and extend the script from the difference.
 
 ## How the model is stored
 
