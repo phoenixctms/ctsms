@@ -74,7 +74,6 @@ import org.phoenixctms.ctsms.enumeration.VisitScheduleDateMode;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.pdf.PDFImprinter;
 import org.phoenixctms.ctsms.pdf.PDFStream;
-import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.service.course.CourseService;
 import org.phoenixctms.ctsms.service.inventory.InventoryService;
 import org.phoenixctms.ctsms.service.proband.ProbandService;
@@ -977,11 +976,9 @@ public class DemoDataProvider {
 	}
 
 	private DepartmentVO createDepartment(String nameL10nKey, boolean visible, String plainDepartmentPassword) throws Exception {
-		Department department = Department.Factory.newInstance();
-		department.setNameL10nKey(nameL10nKey);
-		department.setVisible(visible);
-		CryptoUtil.encryptDepartmentKey(department, CryptoUtil.createRandomKey().getEncoded(), plainDepartmentPassword);
-		DepartmentVO out = departmentDao.toDepartmentVO(departmentDao.create(department));
+		Department department = ServiceUtil.createDepartment(nameL10nKey, visible, plainDepartmentPassword, new Timestamp(System.currentTimeMillis()), null,
+				departmentDao);
+		DepartmentVO out = departmentDao.toDepartmentVO(department);
 		jobOutput.println("department created: " + out.getName());
 		return out;
 	}

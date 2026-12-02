@@ -921,4 +921,9 @@ public interface ServiceExceptionCodes {
 	public static final String INPUT_FIELD_L10N_TEXT_TOO_LONG = "input_field_l10n_text_too_long";
 	public static final String INPUT_FIELD_L10N_KEY_MODIFIED_SINCE = "input_field_l10n_key_modified_since";
 	public static final String INPUT_FIELD_L10N_TEXT_CREATED_MEANWHILE = "input_field_l10n_text_created_meanwhile";
+	public static final String DEPARTMENT_NAME_L10N_KEY_INVALID = "department_name_l10n_key_invalid";
+	public static final String L10N_BUNDLE_NOT_SUPPORTED = "l10n_bundle_not_supported";
+	public static final String DEPARTMENT_NAME_L10N_KEY_ALREADY_EXISTS = "department_name_l10n_key_already_exists";
+	public static final String DEPARTMENT_NAME_L10N_KEY_IN_USE = "department_name_l10n_key_in_use";
+	public static final String DEPARTMENT_IN_USE = "department_in_use";
 }

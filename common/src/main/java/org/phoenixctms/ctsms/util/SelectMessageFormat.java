@@ -72,6 +72,30 @@ public final class SelectMessageFormat {
 	}
 
 	/**
+	 * Whether the pattern depends on the literal value of arg 0: a {@code {0,select,...}} case named
+	 * {@code argument}, or arg 0 written out as such ({@code {0}}, {@code {0,number}}, ...) outside a select.
+	 * Changing that value (e.g. renaming the key passed as arg 0) changes what the pattern produces.
+	 */
+	public static boolean usesArgument(String format, String argument) {
+		if (format == null) {
+			return false;
+		}
+		int start = indexOfArg0Select(format);
+		String outside = format;
+		if (start >= 0) {
+			int end = findMatchingBrace(format, start);
+			if (end < 0) {
+				return false;
+			}
+			if (argument != null && parseSelectCases(extractSelectBody(format.substring(start, end + 1))).containsKey(argument)) {
+				return true;
+			}
+			outside = format.substring(0, start) + format.substring(end + 1);
+		}
+		return outside.matches("(?s).*\\{\\s*0\\s*[},].*");
+	}
+
+	/**
 	 * Index of a {@code {0,select,...}} element, allowing whitespace around {@code select}.
 	 * Returns -1 for null, absent select, or other arg-0 styles ({@code number}, etc.).
 	 */

@@ -1,5 +1,6 @@
 package org.phoenixctms.ctsms;
 
+import org.phoenixctms.ctsms.util.ServiceUtil;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Date;
@@ -38,7 +39,6 @@ import org.phoenixctms.ctsms.domain.UserPermissionProfileDao;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
 import org.phoenixctms.ctsms.enumeration.PermissionProfile;
-import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.service.shared.InputFieldService;
 import org.phoenixctms.ctsms.service.shared.SearchService;
 import org.phoenixctms.ctsms.service.shared.ToolsService;
@@ -142,11 +142,9 @@ public class TestDataProvider { //extends ProductionDataProvider {
 	}
 
 	public DepartmentVO createDepartment(String nameL10nKey, boolean visible, String plainDepartmentPassword) throws Exception {
-		Department department = Department.Factory.newInstance();
-		department.setNameL10nKey(nameL10nKey);
-		department.setVisible(visible);
-		CryptoUtil.encryptDepartmentKey(department, CryptoUtil.createRandomKey().getEncoded(), plainDepartmentPassword);
-		DepartmentVO out = departmentDao.toDepartmentVO(departmentDao.create(department));
+		Department department = ServiceUtil.createDepartment(nameL10nKey, visible, plainDepartmentPassword, new Timestamp(System.currentTimeMillis()), null,
+				departmentDao);
+		DepartmentVO out = departmentDao.toDepartmentVO(department);
 		info("department ID " + out.getId() + " created: " + out.getName());
 		return out;
 	}

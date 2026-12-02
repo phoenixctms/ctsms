@@ -153,6 +153,14 @@ public final class CheckIDUtil {
 		return section;
 	}
 
+	public static Department checkDepartmentId(Long departmentId, DepartmentDao departmentDao, LockMode lockMode) throws ServiceException {
+		Department department = departmentDao.load(departmentId, lockMode);
+		if (department == null) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INVALID_DEPARTMENT_ID, departmentId == null ? null : departmentId.toString());
+		}
+		return department;
+	}
+
 	public static Department checkDepartmentId(Long departmentId, DepartmentDao departmentDao) throws ServiceException {
 		Department department = departmentDao.load(departmentId);
 		if (department == null) {

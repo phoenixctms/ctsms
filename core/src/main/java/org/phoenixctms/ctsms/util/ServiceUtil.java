@@ -107,6 +107,10 @@ import org.phoenixctms.ctsms.pdf.TrainingRecordPDFPainter;
 import org.phoenixctms.ctsms.pdf.TrainingRecordPDFSettingCodes;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.PasswordPolicy;
+import org.phoenixctms.ctsms.vo.DepartmentOutVO;
+import org.phoenixctms.ctsms.domain.DepartmentDao;
+import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.security.EcrfSignature;
 import org.phoenixctms.ctsms.security.EntitySignature;
 import org.phoenixctms.ctsms.security.otp.OTPAuthenticator;
@@ -4392,6 +4396,49 @@ public final class ServiceUtil {
 		return journalEntryDao.addSystemMessage(inventory, now, modified, systemMessageCode, journalEncrypted ? new Object[] { CommonUtil.probandOutVOToString(probandVO) }
 				: new Object[] { Long.toString(probandVO.getId()) },
 				new Object[] { CoreUtil.getSystemMessageCommentContent(result, original, !journalEncrypted) });
+	}
+
+	/**
+	 * A new department with a random department key, encrypted with the department password. The department key never
+	 * changes; a new department password only encrypts it again. modifiedUser is null if no user exists yet (installation).
+	 */
+	public static Department createDepartment(String nameL10nKey, boolean visible, String plainDepartmentPassword, Timestamp now, User modifiedUser,
+			DepartmentDao departmentDao) throws Exception {
+		Department department = Department.Factory.newInstance();
+		department.setNameL10nKey(nameL10nKey);
+		department.setVisible(visible);
+		CryptoUtil.encryptDepartmentKey(department, CryptoUtil.createRandomKey().getEncoded(), plainDepartmentPassword);
+		CoreUtil.modifyVersion(department, now, modifiedUser);
+		return departmentDao.create(department);
+	}
+
+	/**
+	 * A new department password: encrypts the department key again (the key itself stays, so all encrypted data stays
+	 * readable) and the department password stored for each user of the department. The department must be locked by the
+	 * caller, before its users, so concurrent changes cannot both pass the old password check.
+	 */
+	public static void changeDepartmentPassword(Department department, String plainNewDepartmentPassword, String plainOldDepartmentPassword, Timestamp now,
+			User modifiedUser, DepartmentDao departmentDao, UserDao userDao, KeyPairDao keyPairDao, PasswordDao passwordDao, JournalEntryDao journalEntryDao)
+			throws Exception {
+		PasswordPolicy.DEPARTMENT.checkStrength(plainNewDepartmentPassword);
+		if (!CryptoUtil.checkDepartmentPassword(department, plainOldDepartmentPassword)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.OLD_DEPARTMENT_PASSWORD_WRONG);
+		}
+		CryptoUtil.encryptDepartmentKey(department, CryptoUtil.decryptDepartmentKey(department, plainOldDepartmentPassword), plainNewDepartmentPassword);
+		departmentDao.update(department);
+		Iterator<User> usersIt = department.getUsers().iterator();
+		while (usersIt.hasNext()) {
+			User user = usersIt.next();
+			userDao.lock(user, LockMode.PESSIMISTIC_WRITE);
+			updateUserDepartmentPassword(user, plainNewDepartmentPassword, plainOldDepartmentPassword, keyPairDao, passwordDao);
+			logSystemMessage(user, userDao.toUserOutVO(user), now, modifiedUser, SystemMessageCodes.DEPARTMENT_PASSWORD_CHANGED, null, null, journalEntryDao);
+		}
+	}
+
+	public static JournalEntry logSystemMessage(Department department, DepartmentOutVO departmentVO, Timestamp now, User modified, String systemMessageCode,
+			Object result, Object original, JournalEntryDao journalEntryDao) throws Exception {
+		return journalEntryDao.addSystemMessage(department, now, modified, systemMessageCode, new Object[] { CommonUtil.departmentOutVOToString(departmentVO) },
+				new Object[] { CoreUtil.getSystemMessageCommentContent(result, original, !CommonUtil.getUseJournalEncryption(JournalModule.DEPARTMENT_JOURNAL, null)) });
 	}
 
 	public static JournalEntry logSystemMessage(MassMail massMail, MassMailOutVO massMailVO, Timestamp now, User modified, String systemMessageCode, Object result, Object original,

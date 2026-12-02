@@ -365,4 +365,8 @@ public interface SystemMessageCodes {
 	public static final String JOB_UPDATED = "job_updated";
 	public static final String JOB_DELETED = "job_deleted";
 	public static final String INPUT_FIELD_L10N_TEXT_UPDATED = "input_field_l10n_text_updated";
+	public static final String DEPARTMENT_CREATED = "department_created";
+	public static final String DEPARTMENT_UPDATED = "department_updated";
+	public static final String DEPARTMENT_DELETED = "department_deleted";
+	public static final String DEPARTMENT_L10N_TEXT_UPDATED = "department_l10n_text_updated";
 }

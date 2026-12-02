@@ -74,6 +74,7 @@ import org.phoenixctms.ctsms.vo.CourseOutVO;
 import org.phoenixctms.ctsms.vo.CriteriaOutVO;
 import org.phoenixctms.ctsms.vo.CriterionInVO;
 import org.phoenixctms.ctsms.vo.CriterionInstantVO;
+import org.phoenixctms.ctsms.vo.DepartmentOutVO;
 import org.phoenixctms.ctsms.vo.DepartmentVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldOutVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldValueInVO;
@@ -2367,6 +2368,13 @@ public final class CommonUtil {
 
 	public static String localeToString(Locale locale) {
 		return locale == null ? null : locale.getLanguage();
+	}
+
+	public static String departmentOutVOToString(DepartmentOutVO department) {
+		if (department != null) {
+			return department.getName();
+		}
+		return null;
 	}
 
 	public static String massMailOutVOToString(MassMailOutVO massMail) {

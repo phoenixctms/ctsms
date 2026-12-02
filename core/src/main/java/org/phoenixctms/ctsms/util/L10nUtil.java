@@ -722,6 +722,8 @@ public final class L10nUtil {
 					return ecrfFieldSectionsBundleBasename;
 				case INQUIRY_CATEGORIES:
 					return inquiryCategoriesBundleBasename;
+				case DEPARTMENT_NAMES:
+					return departmentsBundleBasename;
 				default:
 			}
 		}
