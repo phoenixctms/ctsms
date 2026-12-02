@@ -1757,13 +1757,13 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 		QueryTextRun run = queryTextRun;
 		if (run != null && run.getStatus() == QueryTextRun.Status.DONE) {
 			if (!CommonUtil.isEmptyString(run.getTitle())) {
-				summary.add(Labels.getMessageLocalized("search_query_text_llm_title_comment", oneLine(run.getTitle())));
+				summary.add(Labels.getStringLocalized("search_query_text_llm_title_heading") + " " + oneLine(run.getTitle()));
 			}
 			if (!CommonUtil.isEmptyString(run.getDescription())) {
-				summary.add(Labels.getMessageLocalized("search_query_text_llm_description_comment", oneLine(run.getDescription())));
+				summary.add(Labels.getStringLocalized("search_query_text_llm_description_heading") + " " + oneLine(run.getDescription()));
 			}
 			if (!CommonUtil.isEmptyString(run.getNote())) {
-				summary.add(Labels.getMessageLocalized("search_query_text_llm_note_comment", oneLine(run.getNote())));
+				summary.add(Labels.getStringLocalized("search_query_text_llm_note_heading") + " " + oneLine(run.getNote()));
 			}
 		}
 		return summary;
