@@ -213,10 +213,15 @@ public class DepartmentServiceImpl
 		Department department = departmentDao.departmentInVOToEntity(modifiedDepartment);
 		CoreUtil.modifyVersion(originalDepartment, department, now, user);
 		departmentDao.update(department);
-		if (!oldNameL10nKey.equals(department.getNameL10nKey())) {
+		boolean renamed = !oldNameL10nKey.equals(department.getNameL10nKey());
+		if (renamed) {
 			renameNameL10nKey(oldNameL10nKey, department.getNameL10nKey(), now, user);
 		}
 		DepartmentOutVO result = departmentDao.toDepartmentOutVO(department);
+		if (renamed && department.getNameL10nKey().equals(result.getName()) && !oldNameL10nKey.equals(original.getName())) {
+			// the moved names reach the bundle overlay only after the commit, so the name is still the one under the old key:
+			result.setName(original.getName());
+		}
 		ServiceUtil.logSystemMessage(department, result, now, user, SystemMessageCodes.DEPARTMENT_UPDATED, result, original, this.getJournalEntryDao());
 		return result;
 	}

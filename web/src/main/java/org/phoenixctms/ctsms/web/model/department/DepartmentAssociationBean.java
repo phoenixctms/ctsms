@@ -115,7 +115,6 @@ public class DepartmentAssociationBean extends ManagedBeanBase {
 	}
 
 	public boolean isTabEmphasized(String association) {
-		Long count = getCount(Association.valueOf(association));
-		return count != null && count.longValue() > 0l;
+		return WebUtil.isTabCountEmphasized(getCount(Association.valueOf(association)));
 	}
 }
