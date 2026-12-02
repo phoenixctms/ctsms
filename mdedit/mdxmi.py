@@ -130,21 +130,23 @@ class Model:
                 return True
         return False
 
-    def add_dependency(self, client_name, supplier_name):
+    def add_dependency(self, client_name, supplier_name, supplier_id=None):
+        """Dependency client -> supplier. supplier_id: for supplier names that exist twice (take it from another dependency)."""
         client_line = self.find_element('Class', client_name)
         client_id = self.element_id(client_line)
-        supplier_id = self.class_id(supplier_name)
+        supplier_id = supplier_id or self.class_id(supplier_name)
         if self.has_dependency(client_id, supplier_id):
             self.log.append('exists: dependency %s -> %s' % (client_name, supplier_name))
             return
-        # insert after the last dependency of this client, in the same package
+        # insert after the last dependency of this client, or after the client itself, in the same package
         last = None
         for i, line in enumerate(self.lines):
             if "<client xmi:idref='%s'/>" % client_id in line:
                 last = i
         if last is None:
-            raise ValueError('no existing dependency of %s to copy the place from' % client_name)
-        dep_end = last + 1  # </packagedElement> of that dependency
+            dep_end = self.block_end(client_line)
+        else:
+            dep_end = last + 1  # </packagedElement> of that dependency
         ind = '\t' * self.indent(self.lines[dep_end])
         block = [
             "%s<packagedElement xmi:type='uml:Dependency' xmi:id='%s' visibility='public'>" % (ind, self.new_id()),
