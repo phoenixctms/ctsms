@@ -583,7 +583,7 @@ public final class DefaultSettings {
 	public static final float MAX_TAG_CLOUD_ITEM_STRENGTH = 10;
 	public static final int TAG_CLOUD_ITEM_LABEL_LENGTH = 20;
 	public static final boolean STAFF_IMAGE_SHOW_CV_PRESET = true;
-	public static final int INQUIRY_VALUES_DEFAULT_PAGE_SIZE = 10;
+	public static final int INQUIRY_VALUES_DEFAULT_PAGE_SIZE = 50;
 	public static final int INQUIRY_VALUES_DEFAULT_FIELDS_PER_ROW = 2;
 	public static final int DUMMY_INQUIRY_VALUES_DEFAULT_PAGE_SIZE = 5;
 	public static final int DUMMY_INQUIRY_VALUES_DEFAULT_FIELDS_PER_ROW = 1;
