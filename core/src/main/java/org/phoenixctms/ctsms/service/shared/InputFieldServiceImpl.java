@@ -91,6 +91,7 @@ import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.InputFieldL10nKeyUsage;
 import org.phoenixctms.ctsms.util.InputFieldL10nOverlay;
 import org.phoenixctms.ctsms.util.InputFieldL10nTextUtil;
+import org.phoenixctms.ctsms.util.L10nTextRevisions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.util.MessageCodes;
@@ -1626,38 +1627,6 @@ public class InputFieldServiceImpl
 		return result;
 	}
 
-	private final static int L10N_TEXT_MAX_LENGTH = 1048576;
-
-	/**
-	 * @return the locale, "" for the root bundle
-	 */
-	private static String checkL10nLocale(String locale) throws ServiceException {
-		if (CommonUtil.isEmptyString(locale)) {
-			return "";
-		}
-		// English is no language of its own: its texts are the default ones
-		if (L10nUtil.getInputFieldL10nLocales().contains(locale)) {
-			return locale;
-		}
-		throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_L10N_LOCALE_NOT_SUPPORTED, locale);
-	}
-
-	private static String getL10nTextName(L10nBundle bundle, String locale) {
-		String baseName = L10nUtil.getInputFieldL10nBundleBasename(bundle);
-		return CommonUtil.isEmptyString(locale) ? baseName : baseName + "_" + locale;
-	}
-
-	private static LinkedHashMap<String, String> parseL10nText(L10nBundle bundle, String locale, String text) throws Exception {
-		if (text != null && text.length() > L10N_TEXT_MAX_LENGTH) {
-			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_L10N_TEXT_TOO_LONG, getL10nTextName(bundle, locale), L10N_TEXT_MAX_LENGTH);
-		}
-		try {
-			return InputFieldL10nTextUtil.parse(text);
-		} catch (IllegalArgumentException e) {
-			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_L10N_TEXT_INVALID, getL10nTextName(bundle, locale), e.getMessage());
-		}
-	}
-
 	private static void addL10nKeyUsages(HashMap<InputField, TreeMap<String, InputFieldL10nTextUtil.Change>> result, InputField field,
 			Collection<InputFieldL10nKeyUsage> keys, L10nBundle bundle, Map<String, InputFieldL10nTextUtil.Change> changes) {
 		Iterator<InputFieldL10nKeyUsage> it = keys.iterator();
@@ -1735,8 +1704,11 @@ public class InputFieldServiceImpl
 
 	@Override
 	protected L10nTextOutVO handleGetInputFieldL10nText(AuthenticationVO auth, L10nBundle bundle, String locale) throws Exception {
+		if (!CommonUtil.isInputFieldL10nBundle(bundle)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.L10N_BUNDLE_NOT_SUPPORTED, String.valueOf(bundle));
+		}
 		L10nTextDao l10nTextDao = this.getL10nTextDao();
-		L10nText latest = l10nTextDao.findLatest(bundle, checkL10nLocale(locale));
+		L10nText latest = l10nTextDao.findLatest(bundle, L10nTextRevisions.checkLocale(locale));
 		return latest != null ? l10nTextDao.toL10nTextOutVO(latest) : null;
 	}
 
@@ -1774,7 +1746,7 @@ public class InputFieldServiceImpl
 
 	@Override
 	protected Collection<L10nMissingKeyVO> handleGetInputFieldL10nMissingKeys(AuthenticationVO auth, Long inputFieldId, String locale) throws Exception {
-		locale = checkL10nLocale(locale);
+		locale = L10nTextRevisions.checkLocale(locale);
 		InputField field = CheckIDUtil.checkInputFieldId(inputFieldId, this.getInputFieldDao());
 		LinkedHashSet<L10nMissingKeyVO> result = new LinkedHashSet<L10nMissingKeyVO>();
 		HashMap<L10nBundle, Set<String>> bundles = new HashMap<L10nBundle, Set<String>>(); // the keys with a text in the locale itself
@@ -1845,105 +1817,28 @@ public class InputFieldServiceImpl
 
 	@Override
 	protected L10nTextOutVO handleSetInputFieldL10nText(AuthenticationVO auth, L10nTextInVO inputFieldL10nText) throws Exception {
-		L10nBundle bundle = inputFieldL10nText.getBundle();
-		String locale = checkL10nLocale(inputFieldL10nText.getLocale());
-		String text = inputFieldL10nText.getText() != null ? inputFieldL10nText.getText() : "";
-		String originalText = inputFieldL10nText.getOriginalText() != null ? inputFieldL10nText.getOriginalText() : "";
-		LinkedHashMap<String, String> entries = parseL10nText(bundle, locale, text);
+		if (!CommonUtil.isInputFieldL10nBundle(inputFieldL10nText.getBundle())) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.L10N_BUNDLE_NOT_SUPPORTED, String.valueOf(inputFieldL10nText.getBundle()));
+		}
 		L10nTextDao l10nTextDao = this.getL10nTextDao();
-		L10nText latest = lockLatestL10nText(l10nTextDao, bundle, locale);
-		String latestText = latest != null ? latest.getText() : "";
-		LinkedHashMap<String, String> latestEntries = InputFieldL10nTextUtil.parse(latestText);
-		String newText;
-		if (latest == null || Objects.equals(latest.getVersion(), inputFieldL10nText.getVersion())) {
-			// nobody saved meanwhile (or there is no saved text to merge with): the text is stored as it was edited
-			newText = text;
-		} else {
-			// somebody saved meanwhile: apply only the keys changed in the editor to the latest text
-			LinkedHashMap<String, String> originalEntries = parseL10nText(bundle, locale, originalText);
-			LinkedHashMap<String, InputFieldL10nTextUtil.Change> mine = InputFieldL10nTextUtil.diff(originalEntries, entries);
-			LinkedHashMap<String, InputFieldL10nTextUtil.Change> theirs = InputFieldL10nTextUtil.diff(originalEntries, latestEntries);
-			Set<String> conflicts = InputFieldL10nTextUtil.getConflicts(mine, theirs);
-			if (conflicts.size() > 0) {
-				throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_L10N_KEY_MODIFIED_SINCE, getL10nTextName(bundle, locale), conflicts.iterator().next(),
-						latest.getModifiedUser().getName());
-			}
-			newText = InputFieldL10nTextUtil.apply(latestText, mine);
-		}
-		if (newText.equals(latestText)) {
-			return latest != null ? l10nTextDao.toL10nTextOutVO(latest) : null;
-		}
-		LinkedHashMap<String, InputFieldL10nTextUtil.Change> changes = InputFieldL10nTextUtil.diff(latestEntries, InputFieldL10nTextUtil.parse(newText));
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
-		L10nText revision = l10nTextDao.l10nTextInVOToEntity(inputFieldL10nText);
-		revision.setLocale(locale);
-		revision.setText(newText);
-		revision.setVersion(latest != null ? latest.getVersion() + 1l : 0l);
-		revision.setModifiedTimestamp(now);
-		revision.setModifiedUser(user);
-		if (latest != null) {
-			revision = l10nTextDao.create(revision);
-		} else {
-			// the first revision has nothing to lock: of two first saves at the same time, the second one hits the
-			// unique constraint (bundle, locale, version) when flushing, and is rolled back with a message
-			try {
-				revision = l10nTextDao.create(revision, LockMode.NONE);
-			} catch (DataIntegrityViolationException e) {
-				throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_L10N_TEXT_CREATED_MEANWHILE, getL10nTextName(bundle, locale));
-			}
-		}
+		L10nTextRevisions.Saved saved = L10nTextRevisions.save(inputFieldL10nText, l10nTextDao, now, user);
+		LinkedHashMap<String, InputFieldL10nTextUtil.Change> changes = saved.getChanges();
 		if (changes.size() > 0) {
+			L10nBundle bundle = saved.getRevision().getBundle();
 			InputFieldDao inputFieldDao = this.getInputFieldDao();
 			JournalEntryDao journalEntryDao = this.getJournalEntryDao();
-			String textName = getL10nTextName(bundle, locale);
+			String textName = L10nTextRevisions.getTextName(bundle, saved.getRevision().getLocale());
 			Iterator<Entry<InputField, TreeMap<String, InputFieldL10nTextUtil.Change>>> it = getL10nKeyUsages(bundle, changes).entrySet().iterator();
 			while (it.hasNext()) {
 				Entry<InputField, TreeMap<String, InputFieldL10nTextUtil.Change>> fieldChanges = it.next();
 				journalEntryDao.addSystemMessage(fieldChanges.getKey(), now, user, SystemMessageCodes.INPUT_FIELD_L10N_TEXT_UPDATED,
 						new Object[] { CommonUtil.inputFieldOutVOToString(inputFieldDao.toInputFieldOutVO(fieldChanges.getKey())), textName },
-						new Object[] { getL10nChangesComment(fieldChanges.getValue()) });
+						new Object[] { L10nTextRevisions.getChangesComment(fieldChanges.getValue()) });
 			}
 		}
-		InputFieldL10nOverlay overlay = InputFieldL10nOverlay.getInstance();
-		if (overlay != null) {
-			overlay.update(bundle, locale, newText);
-		}
-		return l10nTextDao.toL10nTextOutVO(revision);
+		return saved.getRevision() != null ? l10nTextDao.toL10nTextOutVO(saved.getRevision()) : null;
 	}
 
-	/**
-	 * The latest revision of a localization text, locked, so saves of this text wait for each other (null if there is none yet).
-	 * The lock neither re-reads nor checks the revision loaded before, and a save may have committed a newer revision while
-	 * waiting for it, so the latest revision is read again after locking, until the locked one is still the latest.
-	 */
-	private static L10nText lockLatestL10nText(L10nTextDao l10nTextDao, L10nBundle bundle, String locale) {
-		L10nText latest = l10nTextDao.findLatest(bundle, locale);
-		while (latest != null) {
-			l10nTextDao.refresh(latest, LockMode.PESSIMISTIC_WRITE);
-			L10nText reread = l10nTextDao.findLatest(bundle, locale);
-			if (reread == null || reread.getId().equals(latest.getId())) {
-				break;
-			}
-			latest = reread;
-		}
-		return latest;
-	}
-
-	private static String getL10nChangesComment(Map<String, InputFieldL10nTextUtil.Change> changes) {
-		StringBuilder comment = new StringBuilder();
-		Iterator<Entry<String, InputFieldL10nTextUtil.Change>> it = changes.entrySet().iterator();
-		while (it.hasNext()) {
-			Entry<String, InputFieldL10nTextUtil.Change> change = it.next();
-			if (comment.length() > 0) {
-				comment.append("\n");
-			}
-			comment.append(change.getKey());
-			comment.append(": ");
-			comment.append(change.getValue().getOldValue() != null ? "\"" + change.getValue().getOldValue() + "\"" : "-");
-			comment.append(" -> ");
-			comment.append(change.getValue().getNewValue() != null ? "\"" + change.getValue().getNewValue() + "\"" : "-");
-		}
-		return comment.toString();
-	}
 }

@@ -41,6 +41,7 @@ import org.phoenixctms.ctsms.util.Settings.Bundle;
 import org.phoenixctms.ctsms.util.date.DateCalc;
 import org.phoenixctms.ctsms.vo.CourseOutVO;
 import org.phoenixctms.ctsms.vo.CriteriaOutVO;
+import org.phoenixctms.ctsms.vo.DepartmentOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InventoryOutVO;
 import org.phoenixctms.ctsms.vo.JournalCategoryVO;
@@ -236,6 +237,9 @@ public class JournalEntryDaoImpl
 					case MASS_MAIL_JOURNAL:
 						journalCriteria.add(Restrictions.eq("massMail.id", id.longValue()));
 						break;
+					case DEPARTMENT_JOURNAL:
+						journalCriteria.add(Restrictions.eq("department.id", id.longValue()));
+						break;
 					default:
 				}
 			}
@@ -317,6 +321,22 @@ public class JournalEntryDaoImpl
 		journalEntry.setSystemMessageCode(systemMessageCode);
 		journalEntry.setInventory(inventory);
 		inventory.addJournalEntries(journalEntry);
+		return this.create(journalEntry);
+	}
+
+	@Override
+	protected JournalEntry handleAddSystemMessage(Department department, Timestamp now, User modifiedUser, String systemMessageCode, Object[] titleArgs,
+			Object[] commentArgs) throws Exception {
+		JournalEntry journalEntry = JournalEntry.Factory.newInstance();
+		journalEntry.setSystemMessageModule(JournalModule.DEPARTMENT_JOURNAL);
+		if (!setTitleComment(journalEntry, modifiedUser, systemMessageCode, titleArgs, systemMessageCode, commentArgs)) {
+			return null;
+		}
+		CoreUtil.modifyVersion(journalEntry, now, modifiedUser);
+		journalEntry.setRealTimestamp(CommonUtil.dateToTimestamp(DateCalc.getMillisCleared(now)));
+		journalEntry.setSystemMessage(true);
+		journalEntry.setSystemMessageCode(systemMessageCode);
+		journalEntry.setDepartment(department); // one-way: the department has no collection of its journal entries
 		return this.create(journalEntry);
 	}
 
@@ -478,6 +498,11 @@ public class JournalEntryDaoImpl
 						criteriaMap.createCriteria("massMail").add(Restrictions.eq("department.id", entityDepartmentId.longValue()));
 					}
 					break;
+				case DEPARTMENT_JOURNAL:
+					if (entityDepartmentId != null) {
+						criteriaMap.createCriteria("department").add(Restrictions.idEq(entityDepartmentId.longValue()));
+					}
+					break;
 				default:
 			}
 		}
@@ -598,6 +623,12 @@ public class JournalEntryDaoImpl
 					criteriaMap.createCriteria("massMail").add(Restrictions.eq("department.id", entityDepartmentId.longValue()));
 				}
 				break;
+			case DEPARTMENT_JOURNAL:
+				subQuery.add(Restrictions.eqProperty("journalEntry1.department", "journalEntry0.department"));
+				if (entityDepartmentId != null) {
+					criteriaMap.createCriteria("department").add(Restrictions.idEq(entityDepartmentId.longValue()));
+				}
+				break;
 			default:
 		}
 		CriteriaUtil.applyPSFVO(criteriaMap, psf);
@@ -680,6 +711,13 @@ public class JournalEntryDaoImpl
 					entityCriteria.add(Restrictions.eq("department.id", entityDepartmentId.longValue()));
 				}
 				break;
+			case DEPARTMENT_JOURNAL:
+				property = "department";
+				if (entityDepartmentId != null) {
+					entityCriteria = journalCriteria.createCriteria(property, CriteriaSpecification.INNER_JOIN);
+					entityCriteria.add(Restrictions.idEq(entityDepartmentId.longValue()));
+				}
+				break;
 			default:
 		}
 		journalCriteria.add(Restrictions.isNotNull(property));
@@ -722,6 +760,9 @@ public class JournalEntryDaoImpl
 						break;
 					case MASS_MAIL_JOURNAL:
 						id = journalEntry.getMassMail().getId();
+						break;
+					case DEPARTMENT_JOURNAL:
+						id = journalEntry.getDepartment().getId();
 						break;
 					default:
 				}
@@ -819,6 +860,11 @@ public class JournalEntryDaoImpl
 						journalCriteria.createCriteria("massMail", CriteriaSpecification.INNER_JOIN).add(Restrictions.eq("department.id", entityDepartmentId.longValue()));
 					}
 					break;
+				case DEPARTMENT_JOURNAL:
+					if (entityDepartmentId != null) {
+						journalCriteria.add(Restrictions.eq("department.id", entityDepartmentId.longValue()));
+					}
+					break;
 				default:
 			}
 		}
@@ -859,6 +905,8 @@ public class JournalEntryDaoImpl
 					return (Long) journalCriteria.add(Restrictions.eq("criteria.id", journalEntry.getCriteria().getId())).uniqueResult();
 				case MASS_MAIL_JOURNAL:
 					return (Long) journalCriteria.add(Restrictions.eq("massMail.id", journalEntry.getMassMail().getId())).uniqueResult();
+				case DEPARTMENT_JOURNAL:
+					return (Long) journalCriteria.add(Restrictions.eq("department.id", journalEntry.getDepartment().getId())).uniqueResult();
 				default:
 			}
 		}
@@ -911,6 +959,7 @@ public class JournalEntryDaoImpl
 		Long criteriaId = source.getCriteriaId();
 		Long inputFieldId = source.getInputFieldId();
 		Long massMailId = source.getMassMailId();
+		Long departmentId = source.getDepartmentId();
 		JournalCategory category = null;
 		if (categoryId != null) {
 			category = this.getJournalCategoryDao().load(categoryId);
@@ -1017,6 +1066,11 @@ public class JournalEntryDaoImpl
 				massMail.removeJournalEntries(target);
 			}
 		}
+		if (departmentId != null) {
+			target.setDepartment(this.getDepartmentDao().load(departmentId));
+		} else if (copyIfNull) {
+			target.setDepartment(null);
+		}
 		if (CommonUtil.getUseJournalEncryption(target.getSystemMessageModule(), category == null ? null : category.getModule())) {
 			try {
 				if (copyIfNull || source.getTitle() != null) {
@@ -1076,6 +1130,7 @@ public class JournalEntryDaoImpl
 		CriteriaOutVO criteriaVO = source.getCriteria();
 		InputFieldOutVO inputFieldVO = source.getInputField();
 		MassMailOutVO massMailVO = source.getMassMail();
+		DepartmentOutVO departmentVO = source.getDepartment();
 		UserOutVO modifiedUserVO = source.getModifiedUser();
 		if (categoryVO != null) {
 			target.setCategory(this.getJournalCategoryDao().journalCategoryVOToEntity(categoryVO));
@@ -1181,6 +1236,11 @@ public class JournalEntryDaoImpl
 				massMail.removeJournalEntries(target);
 			}
 		}
+		if (departmentVO != null) {
+			target.setDepartment(this.getDepartmentDao().departmentOutVOToEntity(departmentVO));
+		} else if (copyIfNull) {
+			target.setDepartment(null);
+		}
 		if (modifiedUserVO != null) {
 			target.setModifiedUser(this.getUserDao().userOutVOToEntity(modifiedUserVO));
 		} else if (copyIfNull) {
@@ -1272,6 +1332,7 @@ public class JournalEntryDaoImpl
 		Criteria criteria = source.getCriteria();
 		InputField inputField = source.getInputField();
 		MassMail massMail = source.getMassMail();
+		Department department = source.getDepartment();
 		if (category != null) {
 			target.setCategoryId(category.getId());
 		}
@@ -1301,6 +1362,9 @@ public class JournalEntryDaoImpl
 		}
 		if (massMail != null) {
 			target.setMassMailId(massMail.getId());
+		}
+		if (department != null) {
+			target.setDepartmentId(department.getId());
 		}
 		if (CommonUtil.getUseJournalEncryption(source.getSystemMessageModule(), category == null ? null : category.getModule())) {
 			try {
@@ -1346,6 +1410,7 @@ public class JournalEntryDaoImpl
 		Criteria criteria = source.getCriteria();
 		InputField inputField = source.getInputField();
 		MassMail massMail = source.getMassMail();
+		Department department = source.getDepartment();
 		User modifiedUser = source.getModifiedUser();
 		if (category != null) {
 			target.setCategory(this.getJournalCategoryDao().toJournalCategoryVO(category));
@@ -1376,6 +1441,9 @@ public class JournalEntryDaoImpl
 		}
 		if (massMail != null) {
 			target.setMassMail(this.getMassMailDao().toMassMailOutVO(massMail));
+		}
+		if (department != null) {
+			target.setDepartment(this.getDepartmentDao().toDepartmentOutVO(department));
 		}
 		if (modifiedUser != null) {
 			target.setModifiedUser(this.getUserDao().toUserOutVO(modifiedUser));

@@ -36,6 +36,7 @@ import org.phoenixctms.ctsms.vo.JobUpdateVO;
 import org.phoenixctms.ctsms.vo.MimeTypeVO;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.ProbandOutVO;
+import org.phoenixctms.ctsms.vo.DepartmentOutVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
 
@@ -57,6 +58,9 @@ public class JobDaoImpl
 				case INPUT_FIELD_JOB:
 					criteria.add(Restrictions.eq("inputField.id", id.longValue()));
 					break;
+				case DEPARTMENT_JOB:
+					criteria.add(Restrictions.eq("department.id", id.longValue()));
+					break;
 				case INVENTORY_CRITERIA_JOB:
 				case STAFF_CRITERIA_JOB:
 				case COURSE_CRITERIA_JOB:
@@ -65,6 +69,7 @@ public class JobDaoImpl
 				case PROBAND_CRITERIA_JOB:
 				case MASS_MAIL_CRITERIA_JOB:
 				case USER_CRITERIA_JOB:
+				case DEPARTMENT_CRITERIA_JOB:
 					criteria.add(Restrictions.eq("criteria.id", id.longValue()));
 					break;
 				default:
@@ -384,10 +389,16 @@ public class JobDaoImpl
 		Long probandId = source.getProbandId();
 		Long inputFieldId = source.getInputFieldId();
 		Long criteriaId = source.getCriteriaId();
+		Long departmentId = source.getDepartmentId();
 		if (typeId != null) {
 			target.setType(this.getJobTypeDao().load(typeId));
 		} else if (copyIfNull) {
 			target.setType(null);
+		}
+		if (departmentId != null) {
+			target.setDepartment(this.getDepartmentDao().load(departmentId)); // one-way: the department has no collection of its jobs
+		} else if (copyIfNull) {
+			target.setDepartment(null);
 		}
 		if (trialId != null) {
 			Trial trial = this.getTrialDao().load(trialId);
@@ -502,8 +513,12 @@ public class JobDaoImpl
 		Proband proband = source.getProband();
 		Criteria criteria = source.getCriteria();
 		InputField inputField = source.getInputField();
+		Department department = source.getDepartment();
 		if (modifiedUser != null) {
 			target.setModifiedUser(this.getUserDao().toUserOutVO(modifiedUser));
+		}
+		if (department != null) {
+			target.setDepartment(this.getDepartmentDao().toDepartmentOutVO(department));
 		}
 		if (type != null) {
 			target.setType(this.getJobTypeDao().toJobTypeVO(type));
@@ -568,10 +583,16 @@ public class JobDaoImpl
 		CriteriaOutVO criteriaVO = source.getCriteria();
 		InputFieldOutVO inputFieldVO = source.getInputField();
 		UserOutVO modifiedUserVO = source.getModifiedUser();
+		DepartmentOutVO departmentVO = source.getDepartment();
 		if (typeVO != null) {
 			target.setType(this.getJobTypeDao().jobTypeVOToEntity(typeVO));
 		} else if (copyIfNull) {
 			target.setType(null);
+		}
+		if (departmentVO != null) {
+			target.setDepartment(this.getDepartmentDao().departmentOutVOToEntity(departmentVO));
+		} else if (copyIfNull) {
+			target.setDepartment(null);
 		}
 		if (trialVO != null) {
 			Trial trial = this.getTrialDao().trialOutVOToEntity(trialVO);

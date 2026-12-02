@@ -296,24 +296,8 @@ public class ToolsServiceImpl
 		// lock the department before its users, so concurrent changes cannot both pass the old password check and overwrite each other's department key:
 		Department department = CheckIDUtil.checkDepartmentId(departmentId, this.getDepartmentDao());
 		this.getDepartmentDao().refresh(department, LockMode.PESSIMISTIC_WRITE);
-		PasswordPolicy.DEPARTMENT.checkStrength(plainNewDepartmentPassword);
-		if (!CryptoUtil.checkDepartmentPassword(department, plainOldDepartmentPassword)) {
-			throw L10nUtil.initServiceException(ServiceExceptionCodes.OLD_DEPARTMENT_PASSWORD_WRONG);
-		}
-		CryptoUtil.encryptDepartmentKey(department, CryptoUtil.decryptDepartmentKey(department, plainOldDepartmentPassword), plainNewDepartmentPassword);
-		this.getDepartmentDao().update(department);
-		KeyPairDao keyPairDao = this.getKeyPairDao();
-		PasswordDao passwordDao = this.getPasswordDao();
-		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
-		UserDao userDao = this.getUserDao();
-		Timestamp now = new Timestamp(System.currentTimeMillis());
-		Iterator<User> usersIt = department.getUsers().iterator();
-		while (usersIt.hasNext()) {
-			User user = usersIt.next();
-			userDao.lock(user, LockMode.PESSIMISTIC_WRITE);
-			ServiceUtil.updateUserDepartmentPassword(user, plainNewDepartmentPassword, plainOldDepartmentPassword, keyPairDao, passwordDao);
-			ServiceUtil.logSystemMessage(user, userDao.toUserOutVO(user), now, null, SystemMessageCodes.DEPARTMENT_PASSWORD_CHANGED, null, null, journalEntryDao);
-		}
+		ServiceUtil.changeDepartmentPassword(department, plainNewDepartmentPassword, plainOldDepartmentPassword, new Timestamp(System.currentTimeMillis()), null,
+				this.getDepartmentDao(), this.getUserDao(), this.getKeyPairDao(), this.getPasswordDao(), this.getJournalEntryDao());
 	}
 
 	@Override

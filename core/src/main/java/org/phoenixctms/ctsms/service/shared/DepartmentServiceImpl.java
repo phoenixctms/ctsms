@@ -9,7 +9,43 @@
  */
 package org.phoenixctms.ctsms.service.shared;
 
+import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Set;
+import java.util.regex.Pattern;
+
+import org.hibernate.LockMode;
+import org.phoenixctms.ctsms.domain.Department;
+import org.phoenixctms.ctsms.domain.DepartmentDao;
+import org.phoenixctms.ctsms.domain.JournalEntry;
+import org.phoenixctms.ctsms.domain.JournalEntryDao;
+import org.phoenixctms.ctsms.domain.L10nText;
+import org.phoenixctms.ctsms.domain.L10nTextDao;
+import org.phoenixctms.ctsms.domain.Proband;
+import org.phoenixctms.ctsms.domain.Trial;
+import org.phoenixctms.ctsms.domain.TrialDao;
+import org.phoenixctms.ctsms.domain.User;
+import org.phoenixctms.ctsms.enumeration.DepartmentNameL10nKeyUsageType;
+import org.phoenixctms.ctsms.enumeration.JournalModule;
+import org.phoenixctms.ctsms.enumeration.L10nBundle;
+import org.phoenixctms.ctsms.security.PasswordPolicy;
+import org.phoenixctms.ctsms.util.CheckIDUtil;
+import org.phoenixctms.ctsms.util.CommonUtil;
+import org.phoenixctms.ctsms.util.CoreUtil;
+import org.phoenixctms.ctsms.util.InputFieldL10nTextUtil;
+import org.phoenixctms.ctsms.util.L10nTextRevisions;
+import org.phoenixctms.ctsms.util.L10nUtil;
+import org.phoenixctms.ctsms.util.SelectMessageFormat;
+import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
+import org.phoenixctms.ctsms.util.ServiceUtil;
+import org.phoenixctms.ctsms.util.Settings;
+import org.phoenixctms.ctsms.util.Settings.Bundle;
+import org.phoenixctms.ctsms.util.SystemMessageCodes;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.CourseOutVO;
 import org.phoenixctms.ctsms.vo.DepartmentAssociationCountsVO;
@@ -29,219 +65,396 @@ import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
 
 /**
+ * Departments (sites): create, edit, hide or delete (only while nothing refers to them), department password, names in
+ * every language (DEPARTMENT_NAMES localization texts), and what belongs to a department.
+ *
  * @see org.phoenixctms.ctsms.service.shared.DepartmentService
  */
 public class DepartmentServiceImpl
-    extends DepartmentServiceBase
-{
+		extends DepartmentServiceBase {
 
-    /**
-     * @see org.phoenixctms.ctsms.service.shared.DepartmentService#addDepartment(AuthenticationVO, DepartmentInVO, String)
-     */
-    @Override
-    protected  DepartmentOutVO handleAddDepartment(AuthenticationVO auth, DepartmentInVO newDepartment, String plainNewDepartmentPassword)
-        throws Exception
-    {
-        // TODO implement protected  DepartmentOutVO handleAddDepartment(AuthenticationVO auth, DepartmentInVO newDepartment, String plainNewDepartmentPassword)
-        throw new UnsupportedOperationException("org.phoenixctms.ctsms.service.shared.DepartmentService.handleAddDepartment(AuthenticationVO auth, DepartmentInVO newDepartment, String plainNewDepartmentPassword) Not implemented!");
-    }
+	// the name key is a .properties key and the suffix of department specific settings (e.g. template_file_name_<key>):
+	private final static Pattern NAME_L10N_KEY_REGEXP = Pattern.compile("^[A-Za-z0-9_.\\-]+$");
+	private final static String USAGE_SEPARATOR = ", ";
 
-    /**
-     * @see org.phoenixctms.ctsms.service.shared.DepartmentService#updateDepartment(AuthenticationVO, DepartmentInVO)
-     */
-    @Override
-    protected  DepartmentOutVO handleUpdateDepartment(AuthenticationVO auth, DepartmentInVO modifiedDepartment)
-        throws Exception
-    {
-        // TODO implement protected  DepartmentOutVO handleUpdateDepartment(AuthenticationVO auth, DepartmentInVO modifiedDepartment)
-        throw new UnsupportedOperationException("org.phoenixctms.ctsms.service.shared.DepartmentService.handleUpdateDepartment(AuthenticationVO auth, DepartmentInVO modifiedDepartment) Not implemented!");
-    }
+	private static DepartmentNameL10nKeyUsageVO createUsage(DepartmentNameL10nKeyUsageType type, TrialOutVO trial, String key, String bundle) {
+		DepartmentNameL10nKeyUsageVO usage = new DepartmentNameL10nKeyUsageVO();
+		usage.setType(type);
+		usage.setTrial(trial);
+		usage.setKey(key);
+		usage.setBundle(bundle);
+		return usage;
+	}
 
-    /**
-     * @see org.phoenixctms.ctsms.service.shared.DepartmentService#deleteDepartment(AuthenticationVO, Long)
-     */
-    @Override
-    protected  DepartmentOutVO handleDeleteDepartment(AuthenticationVO auth, Long departmentId)
-        throws Exception
-    {
-        // TODO implement protected  DepartmentOutVO handleDeleteDepartment(AuthenticationVO auth, Long departmentId)
-        throw new UnsupportedOperationException("org.phoenixctms.ctsms.service.shared.DepartmentService.handleDeleteDepartment(AuthenticationVO auth, Long departmentId) Not implemented!");
-    }
+	private static String usagesToString(Collection<DepartmentNameL10nKeyUsageVO> usages) {
+		StringBuilder result = new StringBuilder();
+		Iterator<DepartmentNameL10nKeyUsageVO> it = usages.iterator();
+		while (it.hasNext()) {
+			DepartmentNameL10nKeyUsageVO usage = it.next();
+			if (result.length() > 0) {
+				result.append(USAGE_SEPARATOR);
+			}
+			if (usage.getTrial() != null) {
+				result.append(CommonUtil.trialOutVOToString(usage.getTrial()));
+			} else {
+				result.append(usage.getKey());
+			}
+		}
+		return result.toString();
+	}
 
-    /**
-     * @see org.phoenixctms.ctsms.service.shared.DepartmentService#getDepartment(AuthenticationVO, Long)
-     */
-    @Override
-    protected  DepartmentOutVO handleGetDepartment(AuthenticationVO auth, Long departmentId)
-        throws Exception
-    {
-        // TODO implement protected  DepartmentOutVO handleGetDepartment(AuthenticationVO auth, Long departmentId)
-        throw new UnsupportedOperationException("org.phoenixctms.ctsms.service.shared.DepartmentService.handleGetDepartment(AuthenticationVO auth, Long departmentId) Not implemented!");
-    }
+	private void checkDepartmentInput(DepartmentInVO departmentIn, Department original) throws Exception {
+		String nameL10nKey = departmentIn.getNameL10nKey();
+		if (nameL10nKey == null || !NAME_L10N_KEY_REGEXP.matcher(nameL10nKey).matches()) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_NAME_L10N_KEY_INVALID, nameL10nKey);
+		}
+		Department existing = this.getDepartmentDao().searchUniqueNameL10nKey(nameL10nKey);
+		if (existing != null && (original == null || !existing.getId().equals(original.getId()))) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_NAME_L10N_KEY_ALREADY_EXISTS, nameL10nKey);
+		}
+		if (original != null && !original.getNameL10nKey().equals(nameL10nKey)) {
+			Collection<DepartmentNameL10nKeyUsageVO> usages = getNameL10nKeyUsages(original.getNameL10nKey());
+			if (usages.size() > 0) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_NAME_L10N_KEY_IN_USE, original.getNameL10nKey(), usagesToString(usages));
+			}
+		}
+	}
 
-    /**
-     * @see org.phoenixctms.ctsms.service.shared.DepartmentService#getDepartmentList(AuthenticationVO, Long, PSFVO)
-     */
-    @Override
-    protected  Collection<DepartmentOutVO> handleGetDepartmentList(AuthenticationVO auth, Long departmentId, PSFVO psf)
-        throws Exception
-    {
-        // TODO implement protected  Collection<DepartmentOutVO> handleGetDepartmentList(AuthenticationVO auth, Long departmentId, PSFVO psf)
-        throw new UnsupportedOperationException("org.phoenixctms.ctsms.service.shared.DepartmentService.handleGetDepartmentList(AuthenticationVO auth, Long departmentId, PSFVO psf) Not implemented!");
-    }
+	/**
+	 * Where a department name key is used other than as the key of its names: proband alias formats that select on it or write
+	 * it out ({0}), and department specific settings (<setting key>_<name key>, e.g. the PDF template files of a site).
+	 * Renaming the key would silently change what these produce.
+	 */
+	private Collection<DepartmentNameL10nKeyUsageVO> getNameL10nKeyUsages(String nameL10nKey) throws Exception {
+		ArrayList<DepartmentNameL10nKeyUsageVO> result = new ArrayList<DepartmentNameL10nKeyUsageVO>();
+		TrialDao trialDao = this.getTrialDao();
+		Iterator<Trial> trialsIt = trialDao.findByProbandAliasFormatNotEmpty().iterator();
+		while (trialsIt.hasNext()) {
+			Trial trial = trialsIt.next();
+			if (SelectMessageFormat.usesArgument(trial.getProbandAliasFormat(), nameL10nKey)) {
+				result.add(createUsage(DepartmentNameL10nKeyUsageType.PROBAND_ALIAS_FORMAT, trialDao.toTrialOutVO(trial), null, null));
+			}
+		}
+		String suffix = "_" + nameL10nKey;
+		for (Bundle bundle : Bundle.values()) {
+			Map<String, String> settings = Settings.getBundleMap(bundle, true);
+			Iterator<String> keysIt = settings.keySet().iterator();
+			while (keysIt.hasNext()) {
+				String key = keysIt.next();
+				if (key.length() > suffix.length() && key.endsWith(suffix) && settings.containsKey(key.substring(0, key.length() - suffix.length()))) {
+					result.add(createUsage(DepartmentNameL10nKeyUsageType.SETTING, null, key, bundle.name()));
+				}
+			}
+		}
+		return result;
+	}
 
-    /**
-     * @see org.phoenixctms.ctsms.service.shared.DepartmentService#changeDepartmentPassword(AuthenticationVO, Long, String, String)
-     */
-    @Override
-    protected  DepartmentOutVO handleChangeDepartmentPassword(AuthenticationVO auth, Long departmentId, String plainNewDepartmentPassword, String plainOldDepartmentPassword)
-        throws Exception
-    {
-        // TODO implement protected  DepartmentOutVO handleChangeDepartmentPassword(AuthenticationVO auth, Long departmentId, String plainNewDepartmentPassword, String plainOldDepartmentPassword)
-        throw new UnsupportedOperationException("org.phoenixctms.ctsms.service.shared.DepartmentService.handleChangeDepartmentPassword(AuthenticationVO auth, Long departmentId, String plainNewDepartmentPassword, String plainOldDepartmentPassword) Not implemented!");
-    }
+	/**
+	 * Keeps the names of a department in every language when its key is renamed: the key is renamed in the latest
+	 * DEPARTMENT_NAMES text of each language (a new revision).
+	 */
+	private void renameNameL10nKey(String oldKey, String newKey, Timestamp now, User user) throws Exception {
+		L10nTextDao l10nTextDao = this.getL10nTextDao();
+		ArrayList<String> locales = new ArrayList<String>();
+		locales.add("");
+		locales.addAll(L10nUtil.getInputFieldL10nLocales());
+		Iterator<String> localesIt = locales.iterator();
+		while (localesIt.hasNext()) {
+			String locale = localesIt.next();
+			L10nText latest = L10nTextRevisions.lockLatest(l10nTextDao, L10nBundle.DEPARTMENT_NAMES, locale);
+			if (latest != null) {
+				LinkedHashMap<String, String> entries = InputFieldL10nTextUtil.parse(latest.getText());
+				if (entries.containsKey(oldKey) && !entries.containsKey(newKey)) {
+					LinkedHashMap<String, InputFieldL10nTextUtil.Change> changes = new LinkedHashMap<String, InputFieldL10nTextUtil.Change>();
+					changes.put(oldKey, new InputFieldL10nTextUtil.Change(entries.get(oldKey), null));
+					changes.put(newKey, new InputFieldL10nTextUtil.Change(null, entries.get(oldKey)));
+					L10nTextRevisions.saveText(l10nTextDao, L10nBundle.DEPARTMENT_NAMES, locale, InputFieldL10nTextUtil.apply(latest.getText(), changes), latest, now,
+							user);
+				}
+			}
+		}
+	}
 
-    /**
-     * @see org.phoenixctms.ctsms.service.shared.DepartmentService#getDepartmentPasswordPolicy(AuthenticationVO)
-     */
-    @Override
-    protected  PasswordPolicyVO handleGetDepartmentPasswordPolicy(AuthenticationVO auth)
-        throws Exception
-    {
-        // TODO implement protected  PasswordPolicyVO handleGetDepartmentPasswordPolicy(AuthenticationVO auth)
-        throw new UnsupportedOperationException("org.phoenixctms.ctsms.service.shared.DepartmentService.handleGetDepartmentPasswordPolicy(AuthenticationVO auth) Not implemented!");
-    }
+	private DepartmentProbandVO toDepartmentProbandVO(Proband proband) {
+		DepartmentProbandVO result = new DepartmentProbandVO();
+		result.setId(proband.getId());
+		result.setCategory(this.getProbandCategoryDao().toProbandCategoryVO(proband.getCategory()));
+		result.setPerson(proband.isPerson());
+		result.setBlinded(proband.isBlinded());
+		result.setDeferredDelete(proband.isDeferredDelete());
+		result.setModifiedTimestamp(proband.getModifiedTimestamp());
+		return result;
+	}
 
-    /**
-     * @see org.phoenixctms.ctsms.service.shared.DepartmentService#getDepartmentNameL10nKeyUsages(AuthenticationVO, Long)
-     */
-    @Override
-    protected  Collection<DepartmentNameL10nKeyUsageVO> handleGetDepartmentNameL10nKeyUsages(AuthenticationVO auth, Long departmentId)
-        throws Exception
-    {
-        // TODO implement protected  Collection<DepartmentNameL10nKeyUsageVO> handleGetDepartmentNameL10nKeyUsages(AuthenticationVO auth, Long departmentId)
-        throw new UnsupportedOperationException("org.phoenixctms.ctsms.service.shared.DepartmentService.handleGetDepartmentNameL10nKeyUsages(AuthenticationVO auth, Long departmentId) Not implemented!");
-    }
+	@Override
+	protected DepartmentOutVO handleAddDepartment(AuthenticationVO auth, DepartmentInVO newDepartment, String plainNewDepartmentPassword) throws Exception {
+		checkDepartmentInput(newDepartment, null);
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		User user = CoreUtil.getUser();
+		PasswordPolicy.DEPARTMENT.checkStrength(plainNewDepartmentPassword);
+		DepartmentDao departmentDao = this.getDepartmentDao();
+		Department department = ServiceUtil.createDepartment(newDepartment.getNameL10nKey(), newDepartment.getVisible(), plainNewDepartmentPassword, now, user,
+				departmentDao);
+		DepartmentOutVO result = departmentDao.toDepartmentOutVO(department);
+		ServiceUtil.logSystemMessage(department, result, now, user, SystemMessageCodes.DEPARTMENT_CREATED, result, null, this.getJournalEntryDao());
+		return result;
+	}
 
-    /**
-     * @see org.phoenixctms.ctsms.service.shared.DepartmentService#getDepartmentL10nText(AuthenticationVO, String)
-     */
-    @Override
-    protected  L10nTextOutVO handleGetDepartmentL10nText(AuthenticationVO auth, String locale)
-        throws Exception
-    {
-        // TODO implement protected  L10nTextOutVO handleGetDepartmentL10nText(AuthenticationVO auth, String locale)
-        throw new UnsupportedOperationException("org.phoenixctms.ctsms.service.shared.DepartmentService.handleGetDepartmentL10nText(AuthenticationVO auth, String locale) Not implemented!");
-    }
+	@Override
+	protected DepartmentOutVO handleUpdateDepartment(AuthenticationVO auth, DepartmentInVO modifiedDepartment) throws Exception {
+		DepartmentDao departmentDao = this.getDepartmentDao();
+		Department originalDepartment = CheckIDUtil.checkDepartmentId(modifiedDepartment.getId(), departmentDao, LockMode.PESSIMISTIC_WRITE);
+		checkDepartmentInput(modifiedDepartment, originalDepartment);
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		User user = CoreUtil.getUser();
+		DepartmentOutVO original = departmentDao.toDepartmentOutVO(originalDepartment);
+		String oldNameL10nKey = originalDepartment.getNameL10nKey();
+		departmentDao.evict(originalDepartment);
+		Department department = departmentDao.departmentInVOToEntity(modifiedDepartment);
+		CoreUtil.modifyVersion(originalDepartment, department, now, user);
+		departmentDao.update(department);
+		if (!oldNameL10nKey.equals(department.getNameL10nKey())) {
+			renameNameL10nKey(oldNameL10nKey, department.getNameL10nKey(), now, user);
+		}
+		DepartmentOutVO result = departmentDao.toDepartmentOutVO(department);
+		ServiceUtil.logSystemMessage(department, result, now, user, SystemMessageCodes.DEPARTMENT_UPDATED, result, original, this.getJournalEntryDao());
+		return result;
+	}
 
-    /**
-     * @see org.phoenixctms.ctsms.service.shared.DepartmentService#setDepartmentL10nText(AuthenticationVO, L10nTextInVO)
-     */
-    @Override
-    protected  L10nTextOutVO handleSetDepartmentL10nText(AuthenticationVO auth, L10nTextInVO l10nText)
-        throws Exception
-    {
-        // TODO implement protected  L10nTextOutVO handleSetDepartmentL10nText(AuthenticationVO auth, L10nTextInVO l10nText)
-        throw new UnsupportedOperationException("org.phoenixctms.ctsms.service.shared.DepartmentService.handleSetDepartmentL10nText(AuthenticationVO auth, L10nTextInVO l10nText) Not implemented!");
-    }
+	@Override
+	protected DepartmentOutVO handleDeleteDepartment(AuthenticationVO auth, Long departmentId) throws Exception {
+		DepartmentDao departmentDao = this.getDepartmentDao();
+		Department department = CheckIDUtil.checkDepartmentId(departmentId, departmentDao, LockMode.PESSIMISTIC_WRITE);
+		DepartmentOutVO result = departmentDao.toDepartmentOutVO(department);
+		DepartmentAssociationCountsVO counts = getAssociationCounts(departmentId);
+		String inUse = associationCountsToString(counts);
+		if (inUse.length() > 0) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_IN_USE, result.getName(), inUse);
+		}
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		User user = CoreUtil.getUser();
+		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
+		Iterator<JournalEntry> journalEntriesIt = journalEntryDao.findJournal(JournalModule.DEPARTMENT_JOURNAL, departmentId, null).iterator();
+		while (journalEntriesIt.hasNext()) {
+			JournalEntry journalEntry = journalEntriesIt.next();
+			journalEntry.setDepartment(null);
+			journalEntryDao.remove(journalEntry);
+		}
+		departmentDao.remove(department);
+		ServiceUtil.logSystemMessage(user, this.getUserDao().toUserOutVO(user), now, user, SystemMessageCodes.DEPARTMENT_DELETED, result, null, journalEntryDao);
+		return result;
+	}
 
-    /**
-     * @see org.phoenixctms.ctsms.service.shared.DepartmentService#getDepartmentL10nMissingKeys(AuthenticationVO, Long, String)
-     */
-    @Override
-    protected  Collection<L10nMissingKeyVO> handleGetDepartmentL10nMissingKeys(AuthenticationVO auth, Long departmentId, String locale)
-        throws Exception
-    {
-        // TODO implement protected  Collection<L10nMissingKeyVO> handleGetDepartmentL10nMissingKeys(AuthenticationVO auth, Long departmentId, String locale)
-        throw new UnsupportedOperationException("org.phoenixctms.ctsms.service.shared.DepartmentService.handleGetDepartmentL10nMissingKeys(AuthenticationVO auth, Long departmentId, String locale) Not implemented!");
-    }
+	private DepartmentAssociationCountsVO getAssociationCounts(Long departmentId) {
+		DepartmentAssociationCountsVO result = new DepartmentAssociationCountsVO();
+		result.setUsers(this.getUserDao().getCount(departmentId));
+		result.setStaff(this.getStaffDao().getCount(departmentId));
+		result.setInventory(this.getInventoryDao().getCount(departmentId));
+		result.setCourses(this.getCourseDao().getCount(departmentId));
+		result.setTrials(this.getTrialDao().getCount(departmentId));
+		result.setProbands(this.getProbandDao().getCount(departmentId));
+		result.setMassMails(this.getMassMailDao().getCount(departmentId));
+		return result;
+	}
 
-    /**
-     * @see org.phoenixctms.ctsms.service.shared.DepartmentService#getDepartmentAssociationCounts(AuthenticationVO, Long)
-     */
-    @Override
-    protected  DepartmentAssociationCountsVO handleGetDepartmentAssociationCounts(AuthenticationVO auth, Long departmentId)
-        throws Exception
-    {
-        // TODO implement protected  DepartmentAssociationCountsVO handleGetDepartmentAssociationCounts(AuthenticationVO auth, Long departmentId)
-        throw new UnsupportedOperationException("org.phoenixctms.ctsms.service.shared.DepartmentService.handleGetDepartmentAssociationCounts(AuthenticationVO auth, Long departmentId) Not implemented!");
-    }
+	private static String associationCountsToString(DepartmentAssociationCountsVO counts) {
+		StringBuilder result = new StringBuilder();
+		appendCount(result, counts.getUsers(), "users");
+		appendCount(result, counts.getStaff(), "staff");
+		appendCount(result, counts.getInventory(), "inventory");
+		appendCount(result, counts.getCourses(), "courses");
+		appendCount(result, counts.getTrials(), "trials");
+		appendCount(result, counts.getProbands(), "probands");
+		appendCount(result, counts.getMassMails(), "mass mails");
+		return result.toString();
+	}
 
-    /**
-     * @see org.phoenixctms.ctsms.service.shared.DepartmentService#getDepartmentUserList(AuthenticationVO, Long, PSFVO)
-     */
-    @Override
-    protected  Collection<UserOutVO> handleGetDepartmentUserList(AuthenticationVO auth, Long departmentId, PSFVO psf)
-        throws Exception
-    {
-        // TODO implement protected  Collection<UserOutVO> handleGetDepartmentUserList(AuthenticationVO auth, Long departmentId, PSFVO psf)
-        throw new UnsupportedOperationException("org.phoenixctms.ctsms.service.shared.DepartmentService.handleGetDepartmentUserList(AuthenticationVO auth, Long departmentId, PSFVO psf) Not implemented!");
-    }
+	private static void appendCount(StringBuilder result, Long count, String what) {
+		if (count != null && count > 0l) {
+			if (result.length() > 0) {
+				result.append(USAGE_SEPARATOR);
+			}
+			result.append(count);
+			result.append(" ");
+			result.append(what);
+		}
+	}
 
-    /**
-     * @see org.phoenixctms.ctsms.service.shared.DepartmentService#getDepartmentStaffList(AuthenticationVO, Long, PSFVO)
-     */
-    @Override
-    protected  Collection<StaffOutVO> handleGetDepartmentStaffList(AuthenticationVO auth, Long departmentId, PSFVO psf)
-        throws Exception
-    {
-        // TODO implement protected  Collection<StaffOutVO> handleGetDepartmentStaffList(AuthenticationVO auth, Long departmentId, PSFVO psf)
-        throw new UnsupportedOperationException("org.phoenixctms.ctsms.service.shared.DepartmentService.handleGetDepartmentStaffList(AuthenticationVO auth, Long departmentId, PSFVO psf) Not implemented!");
-    }
+	@Override
+	protected DepartmentOutVO handleGetDepartment(AuthenticationVO auth, Long departmentId) throws Exception {
+		DepartmentDao departmentDao = this.getDepartmentDao();
+		return departmentDao.toDepartmentOutVO(CheckIDUtil.checkDepartmentId(departmentId, departmentDao));
+	}
 
-    /**
-     * @see org.phoenixctms.ctsms.service.shared.DepartmentService#getDepartmentInventoryList(AuthenticationVO, Long, PSFVO)
-     */
-    @Override
-    protected  Collection<InventoryOutVO> handleGetDepartmentInventoryList(AuthenticationVO auth, Long departmentId, PSFVO psf)
-        throws Exception
-    {
-        // TODO implement protected  Collection<InventoryOutVO> handleGetDepartmentInventoryList(AuthenticationVO auth, Long departmentId, PSFVO psf)
-        throw new UnsupportedOperationException("org.phoenixctms.ctsms.service.shared.DepartmentService.handleGetDepartmentInventoryList(AuthenticationVO auth, Long departmentId, PSFVO psf) Not implemented!");
-    }
+	@Override
+	protected Collection<DepartmentOutVO> handleGetDepartmentList(AuthenticationVO auth, Long departmentId, PSFVO psf) throws Exception {
+		DepartmentDao departmentDao = this.getDepartmentDao();
+		Collection departments;
+		if (departmentId != null) {
+			// restricted to one department (e.g. the user's own)
+			departments = new ArrayList<Department>();
+			departments.add(CheckIDUtil.checkDepartmentId(departmentId, departmentDao));
+			if (psf != null) {
+				psf.setRowCount(1l);
+			}
+		} else {
+			departments = departmentDao.findDepartments(null, psf);
+		}
+		departmentDao.toDepartmentOutVOCollection(departments);
+		return departments;
+	}
 
-    /**
-     * @see org.phoenixctms.ctsms.service.shared.DepartmentService#getDepartmentCourseList(AuthenticationVO, Long, PSFVO)
-     */
-    @Override
-    protected  Collection<CourseOutVO> handleGetDepartmentCourseList(AuthenticationVO auth, Long departmentId, PSFVO psf)
-        throws Exception
-    {
-        // TODO implement protected  Collection<CourseOutVO> handleGetDepartmentCourseList(AuthenticationVO auth, Long departmentId, PSFVO psf)
-        throw new UnsupportedOperationException("org.phoenixctms.ctsms.service.shared.DepartmentService.handleGetDepartmentCourseList(AuthenticationVO auth, Long departmentId, PSFVO psf) Not implemented!");
-    }
+	@Override
+	protected DepartmentOutVO handleChangeDepartmentPassword(AuthenticationVO auth, Long departmentId, String plainNewDepartmentPassword,
+			String plainOldDepartmentPassword) throws Exception {
+		DepartmentDao departmentDao = this.getDepartmentDao();
+		// lock the department before its users, so concurrent changes cannot both pass the old password check:
+		Department department = CheckIDUtil.checkDepartmentId(departmentId, departmentDao, LockMode.PESSIMISTIC_WRITE);
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		User user = CoreUtil.getUser();
+		DepartmentOutVO original = departmentDao.toDepartmentOutVO(department);
+		ServiceUtil.changeDepartmentPassword(department, plainNewDepartmentPassword, plainOldDepartmentPassword, now, user, departmentDao, this.getUserDao(),
+				this.getKeyPairDao(), this.getPasswordDao(), this.getJournalEntryDao());
+		CoreUtil.modifyVersion(department, department.getVersion(), now, user);
+		departmentDao.update(department);
+		DepartmentOutVO result = departmentDao.toDepartmentOutVO(department);
+		ServiceUtil.logSystemMessage(department, result, now, user, SystemMessageCodes.DEPARTMENT_PASSWORD_CHANGED, result, original, this.getJournalEntryDao());
+		return result;
+	}
 
-    /**
-     * @see org.phoenixctms.ctsms.service.shared.DepartmentService#getDepartmentTrialList(AuthenticationVO, Long, PSFVO)
-     */
-    @Override
-    protected  Collection<TrialOutVO> handleGetDepartmentTrialList(AuthenticationVO auth, Long departmentId, PSFVO psf)
-        throws Exception
-    {
-        // TODO implement protected  Collection<TrialOutVO> handleGetDepartmentTrialList(AuthenticationVO auth, Long departmentId, PSFVO psf)
-        throw new UnsupportedOperationException("org.phoenixctms.ctsms.service.shared.DepartmentService.handleGetDepartmentTrialList(AuthenticationVO auth, Long departmentId, PSFVO psf) Not implemented!");
-    }
+	@Override
+	protected PasswordPolicyVO handleGetDepartmentPasswordPolicy(AuthenticationVO auth) throws Exception {
+		return PasswordPolicy.DEPARTMENT.getPasswordPolicyVO();
+	}
 
-    /**
-     * @see org.phoenixctms.ctsms.service.shared.DepartmentService#getDepartmentProbandList(AuthenticationVO, Long, PSFVO)
-     */
-    @Override
-    protected  Collection<DepartmentProbandVO> handleGetDepartmentProbandList(AuthenticationVO auth, Long departmentId, PSFVO psf)
-        throws Exception
-    {
-        // TODO implement protected  Collection<DepartmentProbandVO> handleGetDepartmentProbandList(AuthenticationVO auth, Long departmentId, PSFVO psf)
-        throw new UnsupportedOperationException("org.phoenixctms.ctsms.service.shared.DepartmentService.handleGetDepartmentProbandList(AuthenticationVO auth, Long departmentId, PSFVO psf) Not implemented!");
-    }
+	@Override
+	protected Collection<DepartmentNameL10nKeyUsageVO> handleGetDepartmentNameL10nKeyUsages(AuthenticationVO auth, Long departmentId) throws Exception {
+		return getNameL10nKeyUsages(CheckIDUtil.checkDepartmentId(departmentId, this.getDepartmentDao()).getNameL10nKey());
+	}
 
-    /**
-     * @see org.phoenixctms.ctsms.service.shared.DepartmentService#getDepartmentMassMailList(AuthenticationVO, Long, PSFVO)
-     */
-    @Override
-    protected  Collection<MassMailOutVO> handleGetDepartmentMassMailList(AuthenticationVO auth, Long departmentId, PSFVO psf)
-        throws Exception
-    {
-        // TODO implement protected  Collection<MassMailOutVO> handleGetDepartmentMassMailList(AuthenticationVO auth, Long departmentId, PSFVO psf)
-        throw new UnsupportedOperationException("org.phoenixctms.ctsms.service.shared.DepartmentService.handleGetDepartmentMassMailList(AuthenticationVO auth, Long departmentId, PSFVO psf) Not implemented!");
-    }
+	@Override
+	protected L10nTextOutVO handleGetDepartmentL10nText(AuthenticationVO auth, String locale) throws Exception {
+		L10nTextDao l10nTextDao = this.getL10nTextDao();
+		L10nText latest = l10nTextDao.findLatest(L10nBundle.DEPARTMENT_NAMES, L10nTextRevisions.checkLocale(locale));
+		return latest != null ? l10nTextDao.toL10nTextOutVO(latest) : null;
+	}
 
+	@Override
+	protected L10nTextOutVO handleSetDepartmentL10nText(AuthenticationVO auth, L10nTextInVO l10nText) throws Exception {
+		if (!L10nBundle.DEPARTMENT_NAMES.equals(l10nText.getBundle())) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.L10N_BUNDLE_NOT_SUPPORTED, String.valueOf(l10nText.getBundle()));
+		}
+		L10nTextDao l10nTextDao = this.getL10nTextDao();
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		User user = CoreUtil.getUser();
+		L10nTextRevisions.Saved saved = L10nTextRevisions.save(l10nText, l10nTextDao, now, user);
+		if (saved.getChanges().size() > 0) {
+			// a journal entry for each department whose name changed:
+			DepartmentDao departmentDao = this.getDepartmentDao();
+			JournalEntryDao journalEntryDao = this.getJournalEntryDao();
+			String textName = L10nTextRevisions.getTextName(L10nBundle.DEPARTMENT_NAMES, saved.getRevision().getLocale());
+			Iterator<Entry<String, InputFieldL10nTextUtil.Change>> it = saved.getChanges().entrySet().iterator();
+			while (it.hasNext()) {
+				Entry<String, InputFieldL10nTextUtil.Change> change = it.next();
+				Department department = departmentDao.searchUniqueNameL10nKey(change.getKey());
+				if (department != null) {
+					LinkedHashMap<String, InputFieldL10nTextUtil.Change> departmentChanges = new LinkedHashMap<String, InputFieldL10nTextUtil.Change>();
+					departmentChanges.put(change.getKey(), change.getValue());
+					journalEntryDao.addSystemMessage(department, now, user, SystemMessageCodes.DEPARTMENT_L10N_TEXT_UPDATED,
+							new Object[] { CommonUtil.departmentOutVOToString(departmentDao.toDepartmentOutVO(department)), textName },
+							new Object[] { L10nTextRevisions.getChangesComment(departmentChanges) });
+				}
+			}
+		}
+		return saved.getRevision() != null ? l10nTextDao.toL10nTextOutVO(saved.getRevision()) : null;
+	}
+
+	@Override
+	protected Collection<L10nMissingKeyVO> handleGetDepartmentL10nMissingKeys(AuthenticationVO auth, Long departmentId, String locale) throws Exception {
+		locale = L10nTextRevisions.checkLocale(locale);
+		DepartmentDao departmentDao = this.getDepartmentDao();
+		Collection<Department> departments;
+		if (departmentId != null) {
+			departments = new ArrayList<Department>();
+			departments.add(CheckIDUtil.checkDepartmentId(departmentId, departmentDao));
+		} else {
+			departments = departmentDao.findDepartments(null, null);
+		}
+		Set<String> ownKeys = L10nUtil.getInputFieldL10nOwnKeys(L10nBundle.DEPARTMENT_NAMES, locale);
+		ArrayList<L10nMissingKeyVO> result = new ArrayList<L10nMissingKeyVO>();
+		Iterator<Department> it = departments.iterator();
+		while (it.hasNext()) {
+			Department department = it.next();
+			if (!ownKeys.contains(department.getNameL10nKey())) {
+				result.add(new L10nMissingKeyVO(L10nBundle.DEPARTMENT_NAMES, department.getNameL10nKey(), null, null, departmentDao.toDepartmentVO(department)));
+			}
+		}
+		return result;
+	}
+
+	@Override
+	protected DepartmentAssociationCountsVO handleGetDepartmentAssociationCounts(AuthenticationVO auth, Long departmentId) throws Exception {
+		CheckIDUtil.checkDepartmentId(departmentId, this.getDepartmentDao());
+		return getAssociationCounts(departmentId);
+	}
+
+	@Override
+	protected Collection<UserOutVO> handleGetDepartmentUserList(AuthenticationVO auth, Long departmentId, PSFVO psf) throws Exception {
+		CheckIDUtil.checkDepartmentId(departmentId, this.getDepartmentDao());
+		Collection users = this.getUserDao().findByIdDepartment(null, departmentId, psf);
+		this.getUserDao().toUserOutVOCollection(users);
+		return users;
+	}
+
+	@Override
+	protected Collection<StaffOutVO> handleGetDepartmentStaffList(AuthenticationVO auth, Long departmentId, PSFVO psf) throws Exception {
+		CheckIDUtil.checkDepartmentId(departmentId, this.getDepartmentDao());
+		Collection staff = this.getStaffDao().findByIdDepartment(null, departmentId, psf);
+		this.getStaffDao().toStaffOutVOCollection(staff);
+		return staff;
+	}
+
+	@Override
+	protected Collection<InventoryOutVO> handleGetDepartmentInventoryList(AuthenticationVO auth, Long departmentId, PSFVO psf) throws Exception {
+		CheckIDUtil.checkDepartmentId(departmentId, this.getDepartmentDao());
+		Collection inventory = this.getInventoryDao().findByIdDepartment(null, departmentId, psf);
+		this.getInventoryDao().toInventoryOutVOCollection(inventory);
+		return inventory;
+	}
+
+	@Override
+	protected Collection<CourseOutVO> handleGetDepartmentCourseList(AuthenticationVO auth, Long departmentId, PSFVO psf) throws Exception {
+		CheckIDUtil.checkDepartmentId(departmentId, this.getDepartmentDao());
+		Collection courses = this.getCourseDao().findByIdDepartment(null, departmentId, psf);
+		this.getCourseDao().toCourseOutVOCollection(courses);
+		return courses;
+	}
+
+	@Override
+	protected Collection<TrialOutVO> handleGetDepartmentTrialList(AuthenticationVO auth, Long departmentId, PSFVO psf) throws Exception {
+		CheckIDUtil.checkDepartmentId(departmentId, this.getDepartmentDao());
+		Collection trials = this.getTrialDao().findByIdDepartment(null, departmentId, psf);
+		this.getTrialDao().toTrialOutVOCollection(trials);
+		return trials;
+	}
+
+	@Override
+	protected Collection<DepartmentProbandVO> handleGetDepartmentProbandList(AuthenticationVO auth, Long departmentId, PSFVO psf) throws Exception {
+		// no names: probands of another department cannot be decrypted
+		CheckIDUtil.checkDepartmentId(departmentId, this.getDepartmentDao());
+		ArrayList<DepartmentProbandVO> result = new ArrayList<DepartmentProbandVO>();
+		Iterator<Proband> it = this.getProbandDao().findByIdDepartment(null, departmentId, psf).iterator();
+		while (it.hasNext()) {
+			result.add(toDepartmentProbandVO(it.next()));
+		}
+		return result;
+	}
+
+	@Override
+	protected Collection<MassMailOutVO> handleGetDepartmentMassMailList(AuthenticationVO auth, Long departmentId, PSFVO psf) throws Exception {
+		CheckIDUtil.checkDepartmentId(departmentId, this.getDepartmentDao());
+		Collection massMails = this.getMassMailDao().findByIdDepartment(null, departmentId, psf);
+		this.getMassMailDao().toMassMailOutVOCollection(massMails);
+		return massMails;
+	}
 }

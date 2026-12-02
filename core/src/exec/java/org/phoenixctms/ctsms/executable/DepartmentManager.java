@@ -24,7 +24,6 @@ import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.enumeration.PermissionProfile;
 import org.phoenixctms.ctsms.enumeration.PermissionProfileGroup;
 import org.phoenixctms.ctsms.security.Authenticator;
-import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.PasswordPolicy;
 import org.phoenixctms.ctsms.service.shared.ToolsService;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -152,11 +151,8 @@ public class DepartmentManager {
 	}
 
 	private Department createDepartment(String nameL10nKey, boolean visible, String plainDepartmentPassword) throws Exception {
-		Department department = Department.Factory.newInstance();
-		department.setNameL10nKey(nameL10nKey);
-		department.setVisible(visible);
-		CryptoUtil.encryptDepartmentKey(department, CryptoUtil.createRandomKey().getEncoded(), plainDepartmentPassword);
-		department = departmentDao.create(department);
+		Department department = ServiceUtil.createDepartment(nameL10nKey, visible, plainDepartmentPassword, new Timestamp(System.currentTimeMillis()), null,
+				departmentDao);
 		return department;
 	}
 
