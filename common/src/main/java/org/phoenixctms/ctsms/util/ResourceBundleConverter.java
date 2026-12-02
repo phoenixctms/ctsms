@@ -18,10 +18,14 @@ public class ResourceBundleConverter {
 			Enumeration<String> keys = bundle.getKeys();
 			while (keys.hasMoreElements()) {
 				String key = keys.nextElement();
+				String value;
 				try {
-					properties.setProperty(key, bundle.getString(key));
-				} catch (MissingResourceException|ClassCastException e) {
+					value = bundle.getString(key);
+				} catch (MissingResourceException | ClassCastException e) {
+					continue;
 				}
+				// "secret:<name>" values (database_password, mail sender and ldap passwords) come from the secret store:
+				properties.setProperty(key, SecretStore.resolve(value));
 			}
 		}
 		return properties;

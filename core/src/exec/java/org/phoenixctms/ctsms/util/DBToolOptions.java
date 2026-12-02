@@ -44,6 +44,7 @@ public final class DBToolOptions {
 	public static final String USERNAME_OPT = "u";
 	public static final String PASSWORD_OPT = "p";
 	public static final String AUTH_OPT = "auth";
+	public static final String AUTH_SECRET_OPT = "as";
 	public static final String ID_OPT = "id";
 	public static final String JOB_ID_OPT = "jid";
 	public static final String LIMIT_OPT = "l";
@@ -201,6 +202,10 @@ public final class DBToolOptions {
 	public static final String CREATE_ANNOUNCEMENT_OPT = "ca";
 	public static final String HIDE_ANNOUNCEMENTS_OPT = "ha";
 	public static final String LIST_ANNOUNCEMENTS_OPT = "la";
+	public static final String SET_SECRET_OPT = "ss";
+	public static final String DELETE_SECRET_OPT = "ds";
+	public static final String LIST_SECRETS_OPT = "lsc";
+	public static final String CREATE_JWT_SECRET_OPT = "cjwt";
 	private final static HashMap<String, Option> taskOptionMap = new HashMap<String, Option>();
 	private final static HashMap<String, Option> optionalOptionMap = new HashMap<String, Option>();
 	private final static HashMap<String, LinkedHashSet<LockId>> taskLockIdsMap = new HashMap<String, LinkedHashSet<LockId>>();
@@ -412,6 +417,15 @@ public final class DBToolOptions {
 				"create an announcement for the status bar of logged-in users, e.g. a planned downtime (the newest visible one is shown; max. 1024 characters, HTML allowed)", 1));
 		tasks.addOption(registerTaskOption(HIDE_ANNOUNCEMENTS_OPT, "hide_announcements", "hide all visible announcements, or the one given by -" + ID_OPT, 0));
 		tasks.addOption(registerTaskOption(LIST_ANNOUNCEMENTS_OPT, "list_announcements", "list all announcements", 0));
+		tasks.addOption(registerTaskOption(SET_SECRET_OPT, "set_secret",
+				"store a secret (password, API key) under the given name in the " + SecretStore.SECRETS_PATH_VARIABLE + " directory, the value is read from the console or stdin; settings refer to it with "
+						+ SecretStore.SECRET_REFERENCE_PREFIX + "<name>",
+				1));
+		tasks.addOption(registerTaskOption(DELETE_SECRET_OPT, "delete_secret", "delete the secret with the given name", 1));
+		tasks.addOption(registerTaskOption(LIST_SECRETS_OPT, "list_secrets", "list the names of the stored secrets", 0));
+		tasks.addOption(registerTaskOption(CREATE_JWT_SECRET_OPT, "create_jwt_secret",
+				"authenticate the user given by -" + USERNAME_OPT + " (password prompted) and store a non-expiring JWT of it as secret with the given name, for -" + AUTH_SECRET_OPT,
+				1));
 		tasks.setRequired(true);
 		options.addOptionGroup(tasks);
 		options.addOption(registerOptionalOption(FORCE_OPT, "force", "skip confirmation promt", 0));
@@ -426,6 +440,7 @@ public final class DBToolOptions {
 				0));
 		options.addOption(registerOptionalOption(ENCODING_OPT, "encoding", "encoding of file to import/export", 1));
 		options.addOption(registerOptionalOption(AUTH_OPT, "auth", "JWT", 1));
+		options.addOption(registerOptionalOption(AUTH_SECRET_OPT, "auth_secret", "name of a secret holding the credentials (jwt=... or username=... and password=... lines)", 1));
 		options.addOption(registerOptionalOption(USERNAME_OPT, "username", "username", 1));
 		options.addOption(registerOptionalOption(PASSWORD_OPT, "password", "user password", 1));
 		options.addOption(registerOptionalOption(PERMISSION_PROFILES_OPT, "permission_profiles", "list of permission profiles", 1));

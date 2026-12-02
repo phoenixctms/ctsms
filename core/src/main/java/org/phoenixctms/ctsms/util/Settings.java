@@ -500,7 +500,7 @@ public final class Settings {
 	}
 
 	public static String getString(String key, Bundle bundle, String defaultValue) {
-		return CommonUtil.getValue(key, getBundle(bundle), defaultValue);
+		return SecretStore.resolve(CommonUtil.getValue(key, getBundle(bundle), defaultValue));
 	}
 
 	public static ArrayList<String> getStringList(String key, Bundle bundle, ArrayList<String> defaultValue) {

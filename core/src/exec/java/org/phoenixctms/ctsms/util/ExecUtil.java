@@ -1,11 +1,14 @@
 package org.phoenixctms.ctsms.util;
 
+import java.io.Console;
 import java.io.File;
 import java.io.IOException;
 import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
 import java.nio.channels.FileLock;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Scanner;
@@ -153,6 +156,88 @@ public final class ExecUtil {
 				throw new RuntimeException(e);
 			}
 		}
+	}
+
+	public static final String AUTH_SECRET_JWT_KEY = "jwt";
+	public static final String AUTH_SECRET_USERNAME_KEY = "username";
+	public static final String AUTH_SECRET_PASSWORD_KEY = "password";
+
+	/**
+	 * Credentials from a secret: "jwt=..." or "username=..." and "password=..." lines. Only the first
+	 * "=" separates key and value, so a password can contain "=" (no escapes, unlike .properties).
+	 */
+	public static AuthenticationVO getAuthenticationFromSecret(String secretName) throws IOException {
+		String jwt = null;
+		String username = null;
+		String password = null;
+		String[] lines = SecretStore.getSecret(secretName).split("\r?\n");
+		for (int i = 0; i < lines.length; i++) {
+			int separator = lines[i].indexOf('=');
+			if (separator > 0) {
+				String key = lines[i].substring(0, separator).trim();
+				String value = lines[i].substring(separator + 1);
+				if (AUTH_SECRET_JWT_KEY.equals(key)) {
+					jwt = value.trim();
+				} else if (AUTH_SECRET_USERNAME_KEY.equals(key)) {
+					username = value.trim();
+				} else if (AUTH_SECRET_PASSWORD_KEY.equals(key)) {
+					password = value;
+				}
+			}
+		}
+		if (!CommonUtil.isEmptyString(jwt)) {
+			AuthenticationVO result = new AuthenticationVO();
+			result.setHost("localhost");
+			result.setRealm(CommonUtil.EXEC_REALM);
+			result.setJwt(jwt);
+			return result;
+		}
+		if (CommonUtil.isEmptyString(username) || password == null) {
+			throw new IllegalArgumentException("secret " + secretName + " holds neither a " + AUTH_SECRET_JWT_KEY + " nor " + AUTH_SECRET_USERNAME_KEY + " and "
+					+ AUTH_SECRET_PASSWORD_KEY);
+		}
+		return new AuthenticationVO(username, password, null, null, "localhost", CommonUtil.EXEC_REALM, null, false, null, null, null, false);
+	}
+
+	// Since Java 22 System.console() is not null also when stdin is piped; Console.isTerminal() (Java 22+)
+	// tells. Before Java 22 (the build targets 17) a console exists only for a terminal.
+	private static boolean isTerminal(Console console) {
+		if (console == null) {
+			return false;
+		}
+		try {
+			return (Boolean) Console.class.getMethod("isTerminal").invoke(console);
+		} catch (ReflectiveOperationException e) {
+			return true;
+		}
+	}
+
+	/**
+	 * Reads a secret value without echo from the console (asked twice if confirm is set). Without a
+	 * console (input piped or redirected), the whole stdin is the value, one trailing line break dropped.
+	 */
+	public static String readSecretInput(String prompt, boolean confirm) throws IOException {
+		Console console = System.console();
+		if (isTerminal(console)) {
+			char[] value = console.readPassword("%s", prompt);
+			if (value == null) {
+				throw new IOException("no input");
+			}
+			if (confirm) {
+				char[] repeated = console.readPassword("%s", "repeat: ");
+				if (repeated == null || !Arrays.equals(value, repeated)) {
+					throw new IllegalArgumentException("the inputs do not match");
+				}
+			}
+			return new String(value);
+		}
+		String value = new String(System.in.readAllBytes(), StandardCharsets.UTF_8);
+		if (value.endsWith("\r\n")) {
+			return value.substring(0, value.length() - 2);
+		} else if (value.endsWith("\n")) {
+			return value.substring(0, value.length() - 1);
+		}
+		return value;
 	}
 
 	public static String readPassword(Scanner in, String prompt) throws IOException {
