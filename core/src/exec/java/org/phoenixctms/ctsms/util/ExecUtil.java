@@ -20,6 +20,7 @@ import org.phoenixctms.ctsms.service.course.CourseService;
 import org.phoenixctms.ctsms.service.inventory.InventoryService;
 import org.phoenixctms.ctsms.service.massmail.MassMailService;
 import org.phoenixctms.ctsms.service.proband.ProbandService;
+import org.phoenixctms.ctsms.service.shared.DepartmentService;
 import org.phoenixctms.ctsms.service.shared.FileService;
 import org.phoenixctms.ctsms.service.shared.HyperlinkService;
 import org.phoenixctms.ctsms.service.shared.InputFieldService;
@@ -52,6 +53,7 @@ public final class ExecUtil {
 		AUTHORIZED_SERVICE_CLASSES.add(UserService.class);
 		AUTHORIZED_SERVICE_CLASSES.add(InputFieldService.class);
 		AUTHORIZED_SERVICE_CLASSES.add(MassMailService.class);
+		AUTHORIZED_SERVICE_CLASSES.add(DepartmentService.class);
 		AUTHORIZED_SERVICE_CLASSES.add(FileService.class);
 		AUTHORIZED_SERVICE_CLASSES.add(HyperlinkService.class);
 		AUTHORIZED_SERVICE_CLASSES.add(JobService.class);
