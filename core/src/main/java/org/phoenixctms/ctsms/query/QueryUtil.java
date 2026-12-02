@@ -38,6 +38,7 @@ import org.phoenixctms.ctsms.domain.CriterionTieDao;
 import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.InputFieldImpl;
 import org.phoenixctms.ctsms.domain.InventoryImpl;
+import org.phoenixctms.ctsms.domain.DepartmentImpl;
 import org.phoenixctms.ctsms.domain.MassMailImpl;
 import org.phoenixctms.ctsms.domain.ProbandImpl;
 import org.phoenixctms.ctsms.domain.StaffImpl;
@@ -141,6 +142,7 @@ public final class QueryUtil {
 		ENTITY_NAMES.put(DBModule.PROBAND_DB, "proband");
 		ENTITY_NAMES.put(DBModule.INPUT_FIELD_DB, "inputField");
 		ENTITY_NAMES.put(DBModule.MASS_MAIL_DB, "massMail");
+		ENTITY_NAMES.put(DBModule.DEPARTMENT_DB, "department");
 	}
 	private final static String HQL_ALIAS_PREFIX = "_";
 	private final static String HQL_ASSOCIATION_PATH_SEPARATOR = ".";
@@ -1696,6 +1698,8 @@ public final class QueryUtil {
 				return InputFieldImpl.class;
 			case MASS_MAIL_DB:
 				return MassMailImpl.class;
+			case DEPARTMENT_DB:
+				return DepartmentImpl.class;
 			default:
 				// unsupported root entity
 				throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_DB_MODULE, DefaultMessages.UNSUPPORTED_DB_MODULE,

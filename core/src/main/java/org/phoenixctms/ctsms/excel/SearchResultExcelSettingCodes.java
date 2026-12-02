@@ -53,12 +53,19 @@ public interface SearchResultExcelSettingCodes {
 	public static final String USER_ROW_OFFSET_OTHER_PAGES = "user_row_offset_other_pages";
 	public static final String USER_COL_OFFSET = "user_col_offset";
 	public static final String MASS_MAIL_TEMPLATE_FILE_NAME = "mass_mail_template_file_name";
+	public static final String DEPARTMENT_TEMPLATE_FILE_NAME = "department_template_file_name";
 	public static final String MASS_MAIL_AUTOSIZE = "mass_mail_autosize";
+	public static final String DEPARTMENT_AUTOSIZE = "department_autosize";
 	public static final String MASS_MAIL_WRITEHEAD = "mass_mail_writehead";
+	public static final String DEPARTMENT_WRITEHEAD = "department_writehead";
 	public static final String MASS_MAIL_PAGE_BREAK_AT_ROW = "mass_mail_page_break_at_row";
+	public static final String DEPARTMENT_PAGE_BREAK_AT_ROW = "department_page_break_at_row";
 	public static final String MASS_MAIL_ROW_OFFSET_FIRST_PAGE = "mass_mail_row_offset_first_page";
+	public static final String DEPARTMENT_ROW_OFFSET_FIRST_PAGE = "department_row_offset_first_page";
 	public static final String MASS_MAIL_ROW_OFFSET_OTHER_PAGES = "mass_mail_row_offset_other_pages";
+	public static final String DEPARTMENT_ROW_OFFSET_OTHER_PAGES = "department_row_offset_other_pages";
 	public static final String MASS_MAIL_COL_OFFSET = "mass_mail_col_offset";
+	public static final String DEPARTMENT_COL_OFFSET = "department_col_offset";
 	public static final String INVENTORY_SCALE_FACTOR = "inventory_scale_factor";
 	public static final String STAFF_SCALE_FACTOR = "staff_scale_factor";
 	public static final String COURSE_SCALE_FACTOR = "course_scale_factor";
@@ -67,6 +74,7 @@ public interface SearchResultExcelSettingCodes {
 	public static final String USER_SCALE_FACTOR = "user_scale_factor";
 	public static final String INPUT_FIELD_SCALE_FACTOR = "input_field_scale_factor";
 	public static final String MASS_MAIL_SCALE_FACTOR = "mass_mail_scale_factor";
+	public static final String DEPARTMENT_SCALE_FACTOR = "department_scale_factor";
 	public static final String INVENTORY_HEAD_FORMAT = "inventory_head_format";
 	public static final String STAFF_HEAD_FORMAT = "staff_head_format";
 	public static final String COURSE_HEAD_FORMAT = "course_head_format";
@@ -75,6 +83,7 @@ public interface SearchResultExcelSettingCodes {
 	public static final String USER_HEAD_FORMAT = "user_head_format";
 	public static final String INPUT_FIELD_HEAD_FORMAT = "input_field_head_format";
 	public static final String MASS_MAIL_HEAD_FORMAT = "mass_mail_head_format";
+	public static final String DEPARTMENT_HEAD_FORMAT = "department_head_format";
 	public static final String INVENTORY_ROW_FORMAT = "inventory_row_format";
 	public static final String STAFF_ROW_FORMAT = "staff_row_format";
 	public static final String COURSE_ROW_FORMAT = "course_row_format";
@@ -83,6 +92,7 @@ public interface SearchResultExcelSettingCodes {
 	public static final String USER_ROW_FORMAT = "user_row_format";
 	public static final String INPUT_FIELD_ROW_FORMAT = "input_field_row_format";
 	public static final String MASS_MAIL_ROW_FORMAT = "mass_mail_row_format";
+	public static final String DEPARTMENT_ROW_FORMAT = "department_row_format";
 	public static final String INVENTORY_ROW_COLORS = "inventory_row_colors";
 	public static final String STAFF_ROW_COLORS = "staff_row_colors";
 	public static final String COURSE_ROW_COLORS = "course_row_colors";
@@ -91,6 +101,7 @@ public interface SearchResultExcelSettingCodes {
 	public static final String USER_ROW_COLORS = "user_row_colors";
 	public static final String INPUT_FIELD_ROW_COLORS = "input_field_row_colors";
 	public static final String MASS_MAIL_ROW_COLORS = "mass_mail_row_colors";
+	public static final String DEPARTMENT_ROW_COLORS = "department_row_colors";
 	public static final String INVENTORY_SPREADSHEET_NAME = "inventory_spreadsheet_name";
 	public static final String STAFF_SPREADSHEET_NAME = "staff_spreadsheet_name";
 	public static final String COURSE_SPREADSHEET_NAME = "course_spreadsheet_name";
@@ -99,6 +110,7 @@ public interface SearchResultExcelSettingCodes {
 	public static final String USER_SPREADSHEET_NAME = "user_spreadsheet_name";
 	public static final String INPUT_FIELD_SPREADSHEET_NAME = "input_field_spreadsheet_name";
 	public static final String MASS_MAIL_SPREADSHEET_NAME = "mass_mail_spreadsheet_name";
+	public static final String DEPARTMENT_SPREADSHEET_NAME = "department_spreadsheet_name";
 	public static final String GRAPH_MAX_INVENTORY_INSTANCES = "graph_max_inventory_instances";
 	public static final String GRAPH_MAX_STAFF_INSTANCES = "graph_max_staff_instances";
 	public static final String GRAPH_MAX_COURSE_INSTANCES = "graph_max_course_instances";
@@ -130,4 +142,5 @@ public interface SearchResultExcelSettingCodes {
 	public static final String PROBAND_GROUP_LABEL_FORMAT = "proband_group_label_format";
 	public static final String INPUT_FIELD_GROUP_LABEL_FORMAT = "input_field_group_label_format";
 	public static final String MASS_MAIL_GROUP_LABEL_FORMAT = "mass_mail_group_label_format";
+	public static final String DEPARTMENT_GROUP_LABEL_FORMAT = "department_group_label_format";
 }

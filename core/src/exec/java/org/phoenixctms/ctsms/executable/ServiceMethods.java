@@ -386,6 +386,10 @@ public class ServiceMethods {
 				result = searchService.exportMassMail(auth, criteria, criterions, null);
 				type = "massmail";
 				break;
+			case DEPARTMENT_DB:
+				result = searchService.exportDepartment(auth, criteria, criterions, null);
+				type = "department";
+				break;
 			default:
 				result = null;
 				type = null;

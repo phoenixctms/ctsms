@@ -112,6 +112,10 @@ public class SearchResultExcelWriter extends WorkbookWriter {
 					scaleFactor = Settings.getIntNullable(SearchResultExcelSettingCodes.MASS_MAIL_SCALE_FACTOR, Bundle.SEARCH_RESULT_EXCEL,
 							SearchResultExcelDefaultSettings.MASS_MAIL_SCALE_FACTOR);
 					break;
+				case DEPARTMENT_DB:
+					scaleFactor = Settings.getIntNullable(SearchResultExcelSettingCodes.DEPARTMENT_SCALE_FACTOR, Bundle.SEARCH_RESULT_EXCEL,
+							SearchResultExcelDefaultSettings.DEPARTMENT_SCALE_FACTOR);
+					break;
 				default:
 			}
 		}
@@ -329,6 +333,33 @@ public class SearchResultExcelWriter extends WorkbookWriter {
 									SearchResultExcelDefaultSettings.MASS_MAIL_GROUP_LABEL_FORMAT),
 							Settings.getExcelCellFormat(SearchResultExcelSettingCodes.MASS_MAIL_ROW_FORMAT, Bundle.SEARCH_RESULT_EXCEL,
 									SearchResultExcelDefaultSettings.MASS_MAIL_ROW_FORMAT));
+				case DEPARTMENT_DB:
+					return new SpreadSheetWriter(this,
+							getColumnIndexMap(L10nUtil.getSearchResultExcelColumns(Locales.USER, SearchResultExcelLabelCodes.DEPARTMENT_VO_FIELD_COLUMNS,
+									SearchResultExcelDefaultSettings.DEPARTMENT_VO_FIELD_COLUMNS)),
+							Settings.getInt(SearchResultExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.SEARCH_RESULT_EXCEL,
+									SearchResultExcelDefaultSettings.VO_GRAPH_RECURSION_DEPTH),
+							omitFields,
+							Settings.getBoolean(SearchResultExcelSettingCodes.DEPARTMENT_AUTOSIZE, Bundle.SEARCH_RESULT_EXCEL,
+									SearchResultExcelDefaultSettings.DEPARTMENT_AUTOSIZE),
+							Settings.getBoolean(SearchResultExcelSettingCodes.DEPARTMENT_WRITEHEAD, Bundle.SEARCH_RESULT_EXCEL,
+									SearchResultExcelDefaultSettings.DEPARTMENT_WRITEHEAD),
+							Settings.getIntNullable(SearchResultExcelSettingCodes.DEPARTMENT_PAGE_BREAK_AT_ROW, Bundle.SEARCH_RESULT_EXCEL,
+									SearchResultExcelDefaultSettings.DEPARTMENT_PAGE_BREAK_AT_ROW),
+							Settings.getIntNullable(SearchResultExcelSettingCodes.DEPARTMENT_ROW_OFFSET_FIRST_PAGE, Bundle.SEARCH_RESULT_EXCEL,
+									SearchResultExcelDefaultSettings.DEPARTMENT_ROW_OFFSET_FIRST_PAGE),
+							Settings.getIntNullable(SearchResultExcelSettingCodes.DEPARTMENT_ROW_OFFSET_OTHER_PAGES, Bundle.SEARCH_RESULT_EXCEL,
+									SearchResultExcelDefaultSettings.DEPARTMENT_ROW_OFFSET_OTHER_PAGES),
+							Settings.getIntNullable(SearchResultExcelSettingCodes.DEPARTMENT_COL_OFFSET, Bundle.SEARCH_RESULT_EXCEL,
+									SearchResultExcelDefaultSettings.DEPARTMENT_COL_OFFSET),
+							Settings.getBoolean(SearchResultExcelSettingCodes.DEPARTMENT_ROW_COLORS, Bundle.SEARCH_RESULT_EXCEL,
+									SearchResultExcelDefaultSettings.DEPARTMENT_ROW_COLORS),
+							Settings.getExcelCellFormat(SearchResultExcelSettingCodes.DEPARTMENT_HEAD_FORMAT, Bundle.SEARCH_RESULT_EXCEL,
+									SearchResultExcelDefaultSettings.DEPARTMENT_HEAD_FORMAT),
+							Settings.getExcelCellFormat(SearchResultExcelSettingCodes.DEPARTMENT_GROUP_LABEL_FORMAT, Bundle.SEARCH_RESULT_EXCEL,
+									SearchResultExcelDefaultSettings.DEPARTMENT_GROUP_LABEL_FORMAT),
+							Settings.getExcelCellFormat(SearchResultExcelSettingCodes.DEPARTMENT_ROW_FORMAT, Bundle.SEARCH_RESULT_EXCEL,
+									SearchResultExcelDefaultSettings.DEPARTMENT_ROW_FORMAT));
 				default:
 			}
 		}
@@ -400,6 +431,9 @@ public class SearchResultExcelWriter extends WorkbookWriter {
 				case MASS_MAIL_DB:
 					return Settings.getString(SearchResultExcelSettingCodes.MASS_MAIL_TEMPLATE_FILE_NAME, Bundle.SEARCH_RESULT_EXCEL,
 							SearchResultExcelDefaultSettings.MASS_MAIL_TEMPLATE_FILE_NAME);
+				case DEPARTMENT_DB:
+					return Settings.getString(SearchResultExcelSettingCodes.DEPARTMENT_TEMPLATE_FILE_NAME, Bundle.SEARCH_RESULT_EXCEL,
+							SearchResultExcelDefaultSettings.DEPARTMENT_TEMPLATE_FILE_NAME);
 				default:
 			}
 		}
@@ -487,6 +521,10 @@ public class SearchResultExcelWriter extends WorkbookWriter {
 				case MASS_MAIL_DB:
 					templateSpreadSheetName = Settings.getString(SearchResultExcelSettingCodes.MASS_MAIL_SPREADSHEET_NAME, Bundle.SEARCH_RESULT_EXCEL,
 							SearchResultExcelDefaultSettings.MASS_MAIL_SPREADSHEET_NAME);
+					break;
+				case DEPARTMENT_DB:
+					templateSpreadSheetName = Settings.getString(SearchResultExcelSettingCodes.DEPARTMENT_SPREADSHEET_NAME, Bundle.SEARCH_RESULT_EXCEL,
+							SearchResultExcelDefaultSettings.DEPARTMENT_SPREADSHEET_NAME);
 					break;
 				default:
 			}
