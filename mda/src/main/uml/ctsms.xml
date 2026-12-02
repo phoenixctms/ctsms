@@ -145237,6 +145237,10 @@
 						<supplier xmi:idref='_17_0_1_90a0291_1517528732987_649830_4392'/>
 						<client xmi:idref='_17_0_1_90a0291_1311959467349_742388_3311'/>
 					</packagedElement>
+					<packagedElement xmi:type='uml:Dependency' xmi:id='_17_0_1_90a0291_1796221603059_800275_20866' visibility='public'>
+						<supplier xmi:idref='_17_0_1_90a0291_1305414989348_19020_2419'/>
+						<client xmi:idref='_17_0_1_90a0291_1311959467349_742388_3311'/>
+					</packagedElement>
 					<packagedElement xmi:type='uml:Dependency' xmi:id='_17_0_1_90a0291_1518130102928_807408_4877' visibility='public'>
 						<supplier xmi:idref='_17_0_1_90a0291_1309496690334_676065_3256'/>
 						<client xmi:idref='_17_0_1_90a0291_1517528732987_649830_4392'/>
@@ -146494,6 +146498,10 @@
 					</packagedElement>
 					<packagedElement xmi:type='uml:Dependency' xmi:id='_17_0_1_90a0291_1560947052054_18739_5167' visibility='public'>
 						<supplier xmi:idref='_17_0_1_90a0291_1560946894884_747926_5146'/>
+						<client xmi:idref='_17_0_1_90a0291_1559855922165_335626_5252'/>
+					</packagedElement>
+					<packagedElement xmi:type='uml:Dependency' xmi:id='_17_0_1_90a0291_1796221603097_746585_20867' visibility='public'>
+						<supplier xmi:idref='_17_0_1_90a0291_1305414989348_19020_2419'/>
 						<client xmi:idref='_17_0_1_90a0291_1559855922165_335626_5252'/>
 					</packagedElement>
 					<packagedElement xmi:type='uml:Class' xmi:id='_17_0_1_90a0291_1566515746076_331198_5740' name='RandomizationListCode' visibility='public'>
@@ -175371,6 +175379,22 @@
 							<linkFirstEndID xmi:idref='_17_0_1_90a0291_1309496200011_652630_3091'/>
 							<linkSecondEndID xmi:idref='_17_0_1_90a0291_1305739636239_553740_3215'/>
 							<geometry>1456, 111; 484, 154; </geometry>
+							<compartment compartmentID='TAGGED_VALUES'/>
+							<nameVisible xmi:value='true'/>
+						</mdElement>
+						<mdElement elementClass='Dependency' xmi:id='_17_0_1_90a0291_1796221626056_609860_25541'>
+							<elementID xmi:idref='_17_0_1_90a0291_1796221603059_800275_20866'/>
+							<linkFirstEndID xmi:idref='_17_0_1_90a0291_1305739636239_553740_3215'/>
+							<linkSecondEndID xmi:idref='_17_0_1_90a0291_1311959458704_973175_3310'/>
+							<geometry>288, 300; 529, 1127; </geometry>
+							<compartment compartmentID='TAGGED_VALUES'/>
+							<nameVisible xmi:value='true'/>
+						</mdElement>
+						<mdElement elementClass='Dependency' xmi:id='_17_0_1_90a0291_1796221626100_907561_25542'>
+							<elementID xmi:idref='_17_0_1_90a0291_1796221603097_746585_20867'/>
+							<linkFirstEndID xmi:idref='_17_0_1_90a0291_1305739636239_553740_3215'/>
+							<linkSecondEndID xmi:idref='_17_0_1_90a0291_1559855919705_874801_5251'/>
+							<geometry>484, 255; 2072, 863; </geometry>
 							<compartment compartmentID='TAGGED_VALUES'/>
 							<nameVisible xmi:value='true'/>
 						</mdElement>
