@@ -988,6 +988,9 @@ public final class CoreUtil implements ApplicationContextAware {
 			case INPUT_FIELD_JOB:
 				id = job.getInputField().getId();
 				break;
+			case DEPARTMENT_JOB:
+				id = job.getDepartment().getId();
+				break;
 			case INVENTORY_CRITERIA_JOB:
 			case STAFF_CRITERIA_JOB:
 			case COURSE_CRITERIA_JOB:
@@ -996,6 +999,7 @@ public final class CoreUtil implements ApplicationContextAware {
 			case PROBAND_CRITERIA_JOB:
 			case USER_CRITERIA_JOB:
 			case MASS_MAIL_CRITERIA_JOB:
+			case DEPARTMENT_CRITERIA_JOB:
 				id = job.getCriteria().getId();
 				break;
 			default:

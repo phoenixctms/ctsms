@@ -3162,6 +3162,19 @@ public class ProductionDataProvider {
 				false,
 				true);
 		createJobType(
+				JobModule.DEPARTMENT_CRITERIA_JOB,
+				"export_department_criteria_result",
+				"export_department_criteria_result",
+				"{0} -ecr=\"\" -id={1} -auth={4} -jid={5}",
+				false, // query result exports are hidden for now
+				false,
+				false,
+				false,
+				false,
+				true,
+				false,
+				true);
+		createJobType(
 				JobModule.USER_CRITERIA_JOB,
 				"export_user_criteria_result",
 				"export_user_criteria_result",
@@ -3256,6 +3269,19 @@ public class ProductionDataProvider {
 				JobModule.MASS_MAIL_CRITERIA_JOB,
 				"export_mass_mail_criteria_result_monthly",
 				"export_mass_mail_criteria_result_monthly",
+				"{0} -ecr=\"\" -id={1} -auth={4} -jid={5}",
+				false, // query result exports are hidden for now
+				false,
+				false,
+				true,
+				false,
+				true,
+				false,
+				true);
+		createJobType(
+				JobModule.DEPARTMENT_CRITERIA_JOB,
+				"export_department_criteria_result_monthly",
+				"export_department_criteria_result_monthly",
 				"{0} -ecr=\"\" -id={1} -auth={4} -jid={5}",
 				false, // query result exports are hidden for now
 				false,

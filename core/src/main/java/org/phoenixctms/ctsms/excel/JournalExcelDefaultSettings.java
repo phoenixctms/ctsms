@@ -69,12 +69,19 @@ public final class JournalExcelDefaultSettings {
 	public static final Integer ECRF_ROW_OFFSET_OTHER_PAGES = null;
 	public static final Integer ECRF_COL_OFFSET = null;
 	public static final String MASS_MAIL_TEMPLATE_FILE_NAME = null;
+	public static final String DEPARTMENT_TEMPLATE_FILE_NAME = null;
 	public static final boolean MASS_MAIL_AUTOSIZE = true;
+	public static final boolean DEPARTMENT_AUTOSIZE = true;
 	public static final boolean MASS_MAIL_WRITEHEAD = true;
+	public static final boolean DEPARTMENT_WRITEHEAD = true;
 	public static final Integer MASS_MAIL_PAGE_BREAK_AT_ROW = null;
+	public static final Integer DEPARTMENT_PAGE_BREAK_AT_ROW = null;
 	public static final Integer MASS_MAIL_ROW_OFFSET_FIRST_PAGE = null;
+	public static final Integer DEPARTMENT_ROW_OFFSET_FIRST_PAGE = null;
 	public static final Integer MASS_MAIL_ROW_OFFSET_OTHER_PAGES = null;
+	public static final Integer DEPARTMENT_ROW_OFFSET_OTHER_PAGES = null;
 	public static final Integer MASS_MAIL_COL_OFFSET = null;
+	public static final Integer DEPARTMENT_COL_OFFSET = null;
 	public static final String INVENTORY_SPREADSHEET_NAME = null;
 	public static final String STAFF_SPREADSHEET_NAME = null;
 	public static final String COURSE_SPREADSHEET_NAME = null;
@@ -85,6 +92,7 @@ public final class JournalExcelDefaultSettings {
 	public static final String CRITERIA_SPREADSHEET_NAME = null;
 	public static final String ECRF_SPREADSHEET_NAME = null;
 	public static final String MASS_MAIL_SPREADSHEET_NAME = null;
+	public static final String DEPARTMENT_SPREADSHEET_NAME = null;
 	public static final Integer INVENTORY_SCALE_FACTOR = null;
 	public static final Integer STAFF_SCALE_FACTOR = null;
 	public static final Integer COURSE_SCALE_FACTOR = null;
@@ -95,6 +103,7 @@ public final class JournalExcelDefaultSettings {
 	public static final Integer CRITERIA_SCALE_FACTOR = null;
 	public static final Integer ECRF_SCALE_FACTOR = null;
 	public static final Integer MASS_MAIL_SCALE_FACTOR = null;
+	public static final Integer DEPARTMENT_SCALE_FACTOR = null;
 	public static final ExcelCellFormat INVENTORY_HEAD_FORMAT = ExcelCellFormat.getDefaultHeadFormat();
 	public static final ExcelCellFormat STAFF_HEAD_FORMAT = ExcelCellFormat.getDefaultHeadFormat();
 	public static final ExcelCellFormat COURSE_HEAD_FORMAT = ExcelCellFormat.getDefaultHeadFormat();
@@ -105,6 +114,7 @@ public final class JournalExcelDefaultSettings {
 	public static final ExcelCellFormat CRITERIA_HEAD_FORMAT = ExcelCellFormat.getDefaultHeadFormat();
 	public static final ExcelCellFormat ECRF_HEAD_FORMAT = ExcelCellFormat.getDefaultHeadFormat();
 	public static final ExcelCellFormat MASS_MAIL_HEAD_FORMAT = ExcelCellFormat.getDefaultHeadFormat();
+	public static final ExcelCellFormat DEPARTMENT_HEAD_FORMAT = ExcelCellFormat.getDefaultHeadFormat();
 	public static final ExcelCellFormat INVENTORY_ROW_FORMAT = ExcelCellFormat.getDefaultRowFormat();
 	public static final ExcelCellFormat STAFF_ROW_FORMAT = ExcelCellFormat.getDefaultRowFormat();
 	public static final ExcelCellFormat COURSE_ROW_FORMAT = ExcelCellFormat.getDefaultRowFormat();
@@ -115,6 +125,7 @@ public final class JournalExcelDefaultSettings {
 	public static final ExcelCellFormat CRITERIA_ROW_FORMAT = ExcelCellFormat.getDefaultRowFormat();
 	public static final ExcelCellFormat ECRF_ROW_FORMAT = ExcelCellFormat.getDefaultRowFormat();
 	public static final ExcelCellFormat MASS_MAIL_ROW_FORMAT = ExcelCellFormat.getDefaultRowFormat();
+	public static final ExcelCellFormat DEPARTMENT_ROW_FORMAT = ExcelCellFormat.getDefaultRowFormat();
 	public static final boolean INVENTORY_ROW_COLORS = true;
 	public static final boolean STAFF_ROW_COLORS = true;
 	public static final boolean COURSE_ROW_COLORS = true;
@@ -125,6 +136,7 @@ public final class JournalExcelDefaultSettings {
 	public static final boolean CRITERIA_ROW_COLORS = true;
 	public static final boolean ECRF_ROW_COLORS = true;
 	public static final boolean MASS_MAIL_ROW_COLORS = true;
+	public static final boolean DEPARTMENT_ROW_COLORS = true;
 	public static final ArrayList<String> INVENTORY_VO_FIELD_COLUMNS = new ArrayList<String>();
 	public static final ArrayList<String> STAFF_VO_FIELD_COLUMNS = new ArrayList<String>();
 	public static final ArrayList<String> COURSE_VO_FIELD_COLUMNS = new ArrayList<String>();
@@ -135,6 +147,7 @@ public final class JournalExcelDefaultSettings {
 	public static final ArrayList<String> INPUT_FIELD_VO_FIELD_COLUMNS = new ArrayList<String>();
 	public static final ArrayList<String> ECRF_VO_FIELD_COLUMNS = new ArrayList<String>();
 	public static final ArrayList<String> MASS_MAIL_VO_FIELD_COLUMNS = new ArrayList<String>();
+	public static final ArrayList<String> DEPARTMENT_VO_FIELD_COLUMNS = new ArrayList<String>();
 	public static final String PAINTER_CLASS = null;
 	public static final ArrayList<String> PAINTER_SOURCE_FILES = null;
 	public static final ExcelCellFormat COURSE_GROUP_LABEL_FORMAT = ExcelCellFormat.getDefaultGroupLabelFormat();
@@ -146,6 +159,7 @@ public final class JournalExcelDefaultSettings {
 	public static final ExcelCellFormat INPUT_FIELD_GROUP_LABEL_FORMAT = ExcelCellFormat.getDefaultGroupLabelFormat();
 	public static final ExcelCellFormat ECRF_GROUP_LABEL_FORMAT = ExcelCellFormat.getDefaultGroupLabelFormat();
 	public static final ExcelCellFormat MASS_MAIL_GROUP_LABEL_FORMAT = ExcelCellFormat.getDefaultGroupLabelFormat();
+	public static final ExcelCellFormat DEPARTMENT_GROUP_LABEL_FORMAT = ExcelCellFormat.getDefaultGroupLabelFormat();
 	public static final ExcelCellFormat INVENTORY_GROUP_LABEL_FORMAT = ExcelCellFormat.getDefaultGroupLabelFormat();
 	static {
 		INVENTORY_VO_FIELD_COLUMNS.add("id");

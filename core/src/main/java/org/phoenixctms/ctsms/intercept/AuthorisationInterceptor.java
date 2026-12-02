@@ -1033,6 +1033,13 @@ public class AuthorisationInterceptor implements MethodBeforeAdvice {
 							permission.getParameterGetter(), dbModule == null ? null : L10nUtil.getDBModuleName(Locales.USER, dbModule.name()));
 				}
 				break;
+			case DEPARTMENT_DB_MODULE:
+				dbModule = (DBModule) parameterValue;
+				if (!DBModule.DEPARTMENT_DB.equals(dbModule)) {
+					throw L10nUtil.initAuthorisationException(AuthorisationExceptionCodes.PARAMETER_RESTRICTION_VIOLATED, permission.getServiceMethod(),
+							permission.getParameterGetter(), dbModule == null ? null : L10nUtil.getDBModuleName(Locales.USER, dbModule.name()));
+				}
+				break;
 			case INSTANT_AND_SAVED_CRITERIA:
 				break;
 			case SAVED_CRITERIA:
@@ -1621,6 +1628,14 @@ public class AuthorisationInterceptor implements MethodBeforeAdvice {
 						}
 					}
 					return null;
+				case JOURNAL_ENTRY_ID_TO_DEPARTMENT_ID:
+					if (parameterValue != null) {
+						Department department = CheckIDUtil.checkJournalEntryId((Long) parameterValue, journalEntryDao).getDepartment();
+						if (department != null) {
+							return department.getId();
+						}
+					}
+					return null;
 				case JOURNAL_MODULE_AND_ID_TO_INVENTORY_ID:
 					journalModule = (JournalModule) ((Object[]) parameterValue)[0];
 					if (!JournalModule.INVENTORY_JOURNAL.equals(journalModule)) {
@@ -1688,6 +1703,13 @@ public class AuthorisationInterceptor implements MethodBeforeAdvice {
 								permission.getParameterGetter(), journalModule == null ? null : L10nUtil.getJournalModuleName(Locales.USER, journalModule.name()));
 					}
 					return ((Object[]) parameterValue)[1];
+				case JOURNAL_MODULE_AND_ID_TO_DEPARTMENT_ID:
+					journalModule = (JournalModule) ((Object[]) parameterValue)[0];
+					if (!JournalModule.DEPARTMENT_JOURNAL.equals(journalModule)) {
+						throw L10nUtil.initAuthorisationException(AuthorisationExceptionCodes.PARAMETER_RESTRICTION_VIOLATED, permission.getServiceMethod(),
+								permission.getParameterGetter(), journalModule == null ? null : L10nUtil.getJournalModuleName(Locales.USER, journalModule.name()));
+					}
+					return ((Object[]) parameterValue)[1];
 				case JOURNAL_MODULE_TO_DB_MODULE:
 					journalModule = (JournalModule) (parameterValue);
 					switch (journalModule) {
@@ -1707,6 +1729,8 @@ public class AuthorisationInterceptor implements MethodBeforeAdvice {
 							return DBModule.INPUT_FIELD_DB;
 						case MASS_MAIL_JOURNAL:
 							return DBModule.MASS_MAIL_DB;
+						case DEPARTMENT_JOURNAL:
+							return DBModule.DEPARTMENT_DB;
 						case CRITERIA_JOURNAL:
 						default:
 							throw L10nUtil.initAuthorisationException(AuthorisationExceptionCodes.PARAMETER_RESTRICTION_VIOLATED, permission.getServiceMethod(),
@@ -1765,6 +1789,14 @@ public class AuthorisationInterceptor implements MethodBeforeAdvice {
 						InputField inputField = CheckIDUtil.checkJobId((Long) parameterValue, jobDao).getInputField();
 						if (inputField != null) {
 							return inputField.getId();
+						}
+					}
+					return null;
+				case JOB_ID_TO_DEPARTMENT_ID:
+					if (parameterValue != null) {
+						Department department = CheckIDUtil.checkJobId((Long) parameterValue, jobDao).getDepartment();
+						if (department != null) {
+							return department.getId();
 						}
 					}
 					return null;
@@ -1907,6 +1939,13 @@ public class AuthorisationInterceptor implements MethodBeforeAdvice {
 								permission.getParameterGetter(), jobModule == null ? null : L10nUtil.getJobModuleName(Locales.USER, jobModule.name()));
 					}
 					return ((Object[]) parameterValue)[1];
+				case JOB_MODULE_AND_ID_TO_DEPARTMENT_ID:
+					jobModule = (JobModule) ((Object[]) parameterValue)[0];
+					if (!JobModule.DEPARTMENT_JOB.equals(jobModule)) {
+						throw L10nUtil.initAuthorisationException(AuthorisationExceptionCodes.PARAMETER_RESTRICTION_VIOLATED, permission.getServiceMethod(),
+								permission.getParameterGetter(), jobModule == null ? null : L10nUtil.getJobModuleName(Locales.USER, jobModule.name()));
+					}
+					return ((Object[]) parameterValue)[1];
 				case CRITERIA_ID_TO_DB_MODULE:
 					return parameterValue == null ? null : CheckIDUtil.checkCriteriaId((Long) parameterValue, criteriaDao).getModule();
 				case CRITERIA_JOB_ID_TO_DB_MODULE:
@@ -1929,6 +1968,8 @@ public class AuthorisationInterceptor implements MethodBeforeAdvice {
 								return DBModule.USER_DB;
 							case MASS_MAIL_CRITERIA_JOB:
 								return DBModule.MASS_MAIL_DB;
+							case DEPARTMENT_CRITERIA_JOB:
+								return DBModule.DEPARTMENT_DB;
 							default:
 								throw L10nUtil.initAuthorisationException(AuthorisationExceptionCodes.PARAMETER_RESTRICTION_VIOLATED, permission.getServiceMethod(),
 										permission.getParameterGetter(), jobModule == null ? null : L10nUtil.getJobModuleName(Locales.USER, jobModule.name()));

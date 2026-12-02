@@ -12,4 +12,5 @@ public interface JournalExcelLabelCodes {
 	public static final String INPUT_FIELD_VO_FIELD_COLUMNS = "input_field_vo_field_columns";
 	public static final String ECRF_VO_FIELD_COLUMNS = "ecrf_vo_field_columns";
 	public static final String MASS_MAIL_VO_FIELD_COLUMNS = "mass_mail_vo_field_columns";
+	public static final String DEPARTMENT_VO_FIELD_COLUMNS = "department_vo_field_columns";
 }

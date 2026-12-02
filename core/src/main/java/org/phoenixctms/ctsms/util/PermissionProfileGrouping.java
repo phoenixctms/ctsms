@@ -83,6 +83,9 @@ public final class PermissionProfileGrouping {
 		addProfile(PermissionProfileGroup.USER, PermissionProfile.USER_USER_DEPARTMENT);
 		addProfile(PermissionProfileGroup.USER, PermissionProfile.USER_IDENTITY_DEPARTMENT);
 		addProfile(PermissionProfileGroup.USER, PermissionProfile.USER_ACTIVE_USER);
+		addProfile(PermissionProfileGroup.DEPARTMENT, PermissionProfile.DEPARTMENT_ALL_DEPARTMENTS);
+		addProfile(PermissionProfileGroup.DEPARTMENT, PermissionProfile.DEPARTMENT_USER_DEPARTMENT);
+		addProfile(PermissionProfileGroup.DEPARTMENT, PermissionProfile.DEPARTMENT_IDENTITY_DEPARTMENT);
 		addProfile(PermissionProfileGroup.INPUT_FIELD, PermissionProfile.INPUT_FIELD_MASTER);
 		addProfile(PermissionProfileGroup.INPUT_FIELD, PermissionProfile.INPUT_FIELD_VIEW);
 		addProfile(PermissionProfileGroup.INVENTORY_SEARCH, PermissionProfile.INVENTORY_MASTER_SEARCH);
@@ -106,6 +109,9 @@ public final class PermissionProfileGrouping {
 		addProfile(PermissionProfileGroup.USER_SEARCH, PermissionProfile.USER_MASTER_SEARCH);
 		addProfile(PermissionProfileGroup.USER_SEARCH, PermissionProfile.USER_SAVED_SEARCH);
 		addProfile(PermissionProfileGroup.USER_SEARCH, PermissionProfile.USER_NO_SEARCH);
+		addProfile(PermissionProfileGroup.DEPARTMENT_SEARCH, PermissionProfile.DEPARTMENT_MASTER_SEARCH);
+		addProfile(PermissionProfileGroup.DEPARTMENT_SEARCH, PermissionProfile.DEPARTMENT_SAVED_SEARCH);
+		addProfile(PermissionProfileGroup.DEPARTMENT_SEARCH, PermissionProfile.DEPARTMENT_NO_SEARCH);
 		addProfile(PermissionProfileGroup.INPUT_FIELD_SEARCH, PermissionProfile.INPUT_FIELD_MASTER_SEARCH);
 		addProfile(PermissionProfileGroup.INPUT_FIELD_SEARCH, PermissionProfile.INPUT_FIELD_SAVED_SEARCH);
 		addProfile(PermissionProfileGroup.INPUT_FIELD_SEARCH, PermissionProfile.INPUT_FIELD_NO_SEARCH);

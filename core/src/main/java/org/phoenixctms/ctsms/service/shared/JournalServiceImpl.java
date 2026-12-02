@@ -16,6 +16,7 @@ import java.util.Iterator;
 
 import org.phoenixctms.ctsms.domain.Course;
 import org.phoenixctms.ctsms.domain.Criteria;
+import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.InputField;
 import org.phoenixctms.ctsms.domain.Inventory;
 import org.phoenixctms.ctsms.domain.JournalCategory;
@@ -221,6 +222,13 @@ public class JournalServiceImpl
 					throw L10nUtil.initServiceException(ServiceExceptionCodes.JOURNAL_ENTRY_MASS_MAIL_ONLY_ALLOWED);
 				}
 				break;
+			case DEPARTMENT_JOURNAL:
+				CheckIDUtil.checkDepartmentId(journalEntry.getDepartmentId(), this.getDepartmentDao());
+				if (numIdsSet(journalEntry) > 1) {
+					// no other references must be set...
+					throw L10nUtil.initServiceException(ServiceExceptionCodes.JOURNAL_ENTRY_DEPARTMENT_ONLY_ALLOWED);
+				}
+				break;
 			default:
 				// not supported for now...
 				throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_JOURNAL_MODULE, DefaultMessages.UNSUPPORTED_JOURNAL_MODULE, new Object[] { category
@@ -257,6 +265,9 @@ public class JournalServiceImpl
 					break;
 				case MASS_MAIL_JOURNAL:
 					CheckIDUtil.checkMassMailId(id, this.getMassMailDao());
+					break;
+				case DEPARTMENT_JOURNAL:
+					CheckIDUtil.checkDepartmentId(id, this.getDepartmentDao());
 					break;
 				default:
 					// not supported for now...
@@ -353,6 +364,9 @@ public class JournalServiceImpl
 				massMail.removeJournalEntries(journalEntry);
 				journalEntry.setMassMail(null);
 				break;
+			case DEPARTMENT_JOURNAL:
+				journalEntry.setDepartment(null); // one-way: the department has no collection of its journal entries
+				break;
 			default:
 				// not supported for now...
 				throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_JOURNAL_MODULE, DefaultMessages.UNSUPPORTED_JOURNAL_MODULE,
@@ -404,6 +418,7 @@ public class JournalServiceImpl
 		Criteria criteria = null;
 		InputField inputField = null;
 		MassMail massMail = null;
+		Department department = null;
 		if (id != null) {
 			switch (module) {
 				case INVENTORY_JOURNAL:
@@ -441,6 +456,10 @@ public class JournalServiceImpl
 				case MASS_MAIL_JOURNAL:
 					massMail = CheckIDUtil.checkMassMailId(id, this.getMassMailDao());
 					writer.setMassMail(this.getMassMailDao().toMassMailOutVO(massMail));
+					break;
+				case DEPARTMENT_JOURNAL:
+					department = CheckIDUtil.checkDepartmentId(id, this.getDepartmentDao());
+					writer.setDepartment(this.getDepartmentDao().toDepartmentOutVO(department));
 					break;
 				default:
 					// not supported for now...
@@ -493,6 +512,9 @@ public class JournalServiceImpl
 					break;
 				case MASS_MAIL_JOURNAL:
 					ServiceUtil.logSystemMessage(massMail, writer.getMassMail(), now, modified, SystemMessageCodes.JOURNAL_EXPORTED, result, null, journalEntryDao);
+					break;
+				case DEPARTMENT_JOURNAL:
+					ServiceUtil.logSystemMessage(department, writer.getDepartment(), now, modified, SystemMessageCodes.JOURNAL_EXPORTED, result, null, journalEntryDao);
 					break;
 				default:
 			}
@@ -639,6 +661,7 @@ public class JournalServiceImpl
 		result += (journalEntry.getCriteriaId() != null) ? 1 : 0;
 		result += (journalEntry.getInputFieldId() != null) ? 1 : 0;
 		result += (journalEntry.getMassMailId() != null) ? 1 : 0;
+		result += (journalEntry.getDepartmentId() != null) ? 1 : 0;
 		return result;
 	}
 }

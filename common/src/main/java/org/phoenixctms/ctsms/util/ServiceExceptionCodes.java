@@ -662,6 +662,7 @@ public interface ServiceExceptionCodes {
 	public final static String JOURNAL_ENTRY_CRITERIA_ONLY_ALLOWED = "journal_entry_criteria_only_allowed";
 	public final static String JOURNAL_ENTRY_INPUT_FIELD_ONLY_ALLOWED = "journal_entry_input_field_only_allowed";
 	public final static String JOURNAL_ENTRY_MASS_MAIL_ONLY_ALLOWED = "journal_entry_mass_mail_only_allowed";
+	public final static String JOURNAL_ENTRY_DEPARTMENT_ONLY_ALLOWED = "journal_entry_department_only_allowed";
 	public final static String OLD_DEPARTMENT_PASSWORD_WRONG = "old_department_password_wrong";
 	public final static String INVALID_REGEXP_PATTERN_FROM_FILE_EXTENSION = "invalid_regexp_pattern_from_file_extension";
 	public final static String FILE_EXTENSION_ZERO_LENGTH = "file_extension_zero_length";
@@ -881,6 +882,7 @@ public interface ServiceExceptionCodes {
 	public static final String JOB_TRIAL_ONLY_ALLOWED = "job_trial_only_allowed";
 	public static final String JOB_PROBAND_ONLY_ALLOWED = "job_proband_only_allowed";
 	public static final String JOB_INPUT_FIELD_ONLY_ALLOWED = "job_input_field_only_allowed";
+	public static final String JOB_DEPARTMENT_ONLY_ALLOWED = "job_department_only_allowed";
 	public static final String JOB_CRITERIA_ONLY_ALLOWED = "job_criteria_only_allowed";
 	public static final String JOB_WRONG_CRITERIA_MODULE = "job_wrong_criteria_module";
 	public static final String JOB_FILE_SIZE_LIMIT_EXCEEDED = "job_file_size_limit_exceeded";

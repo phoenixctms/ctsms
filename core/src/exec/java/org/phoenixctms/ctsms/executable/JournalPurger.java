@@ -78,6 +78,10 @@ public class JournalPurger {
 						searchParams.add(new SearchParameter("massMail.id", id, SearchParameter.EQUAL_COMPARATOR));
 						jobOutput.println("limit records to drop to journal records of mass mail ID " + id);
 						break;
+					case DEPARTMENT_JOURNAL:
+						searchParams.add(new SearchParameter("department.id", id, SearchParameter.EQUAL_COMPARATOR));
+						jobOutput.println("limit records to drop to journal records of department ID " + id);
+						break;
 					default:
 						// not supported for now...
 						throw new IllegalArgumentException(MessageFormat.format(DefaultMessages.UNSUPPORTED_JOURNAL_MODULE, module.toString()));
