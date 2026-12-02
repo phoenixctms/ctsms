@@ -26,6 +26,7 @@ public enum Urls {
 	PROBAND("/proband/proband.jsf"),
 	INPUT_FIELD("/inputfield/inputField.jsf"),
 	MASS_MAIL("/massmail/massMail.jsf"),
+	DEPARTMENT("/department/department.jsf"),
 	LOGIN("/login.jsf"),
 	PORTAL("/portal.jsf"),
 	ERROR("/error.jsf"),
@@ -39,6 +40,7 @@ public enum Urls {
 	PROBAND_START(Settings.getString(SettingCodes.PROBAND_START_URL, Bundle.SETTINGS, DefaultSettings.PROBAND_START_URL)),
 	INPUT_FIELD_START(Settings.getString(SettingCodes.INPUT_FIELD_START_URL, Bundle.SETTINGS, DefaultSettings.INPUT_FIELD_START_URL)),
 	MASS_MAIL_START(Settings.getString(SettingCodes.MASS_MAIL_START_URL, Bundle.SETTINGS, DefaultSettings.MASS_MAIL_START_URL)),
+	DEPARTMENT_START(Settings.getString(SettingCodes.DEPARTMENT_START_URL, Bundle.SETTINGS, DefaultSettings.DEPARTMENT_START_URL)),
 	INVENTORY_SEARCH("/inventory/inventorySearch.jsf"),
 	STAFF_SEARCH("/staff/staffSearch.jsf"),
 	COURSE_SEARCH("/course/courseSearch.jsf"),
@@ -47,6 +49,7 @@ public enum Urls {
 	PROBAND_SEARCH("/proband/probandSearch.jsf"),
 	INPUT_FIELD_SEARCH("/inputfield/inputFieldSearch.jsf"),
 	MASS_MAIL_SEARCH("/massmail/massMailSearch.jsf"),
+	DEPARTMENT_SEARCH("/department/departmentSearch.jsf"),
 	CHANGE_PASSWORD("/user/changePassword.jsf"),
 	CHANGE_SETTINGS("/user/changeSettings.jsf"),
 	ADMIN_UPCOMING_COURSE_OVERVIEW("/course/adminUpcomingCourseOverview.jsf"),
@@ -122,6 +125,9 @@ public enum Urls {
 			case MASS_MAIL_PICKER:
 			case MASS_MAIL_SEARCH:
 				return DBModule.MASS_MAIL_DB;
+			case DEPARTMENT_START:
+			case DEPARTMENT_SEARCH:
+				return DBModule.DEPARTMENT_DB;
 			default:
 				return null;
 		}

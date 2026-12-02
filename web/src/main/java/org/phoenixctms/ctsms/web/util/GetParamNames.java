@@ -30,6 +30,7 @@ public enum GetParamNames {
 	PROBAND_ID("probandid"),
 	INPUT_FIELD_ID("inputfieldid"),
 	MASS_MAIL_ID("massmailid"),
+	DEPARTMENT_ID("departmentid"),
 	MASS_MAIL_RECIPIENT_ID("massmailrecipientid"),
 	HYPERLINK_ID("hyperlinkid"),
 	JOURNAL_ENTRY_ID("journalentryid"),

@@ -327,6 +327,17 @@ public class PortalBean extends ManagedBeanBase {
 							}
 						}, "openUserHome()", JournalModule.USER_JOURNAL));
 			}
+			if (WebUtil.getModuleEnabled(DBModule.DEPARTMENT_DB)) {
+				portalModuleItems.add(new PortalModuleItem(Messages.getString(MessageCodes.DEPARTMENT_PORTAL_ITEM_LABEL), "ctsms-largeicon-departmenthome", Messages
+						.getString(MessageCodes.DEPARTMENT_PORTAL_ITEM_DESCRIPTION),
+						new ArrayList<RecentEntityMenuBase>() {
+
+							{
+								add(DynamicHomeMenu.getDepartmentHomeMenu());
+								add(DynamicEntityMenu.getDepartmentEntityMenu());
+							}
+						}, "openDepartmentHome()", JournalModule.DEPARTMENT_JOURNAL));
+			}
 		}
 		Iterator<PortalModuleItem> moduleItemIt = portalModuleItems.iterator();
 		while (moduleItemIt.hasNext()) {

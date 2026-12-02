@@ -529,6 +529,71 @@
 			</p:tooltip>
 		</h:panelGroup>
 		<p:message for="userModuleTabs" />
+		
+		<h:panelGroup id="enableDepartmentModule_inherit_input">
+			<p:selectBooleanCheckbox
+				id="inherit_enableDepartmentModule"
+				value="#{bean.inheritedPropertiesMap['enableDepartmentModule']}">
+				<p:ajax process="@this" update="enableDepartmentModule"/>
+			</p:selectBooleanCheckbox>
+			<p:tooltip
+				rendered="#{enableTooltips}"
+				for="inherit_enableDepartmentModule">
+				<h:outputText
+					value="#{bean.getInheritedPropertyTooltip('enableDepartmentModule')}"
+					escape="false" />
+			</p:tooltip>
+		</h:panelGroup>
+		
+		<h:outputLabel for="enableDepartmentModule"
+			value="#{userlabels.user_enable_department_module_label}" />
+		<h:panelGroup>
+			<p:selectBooleanCheckbox id="enableDepartmentModule"
+				disabled="#{bean.inheritedPropertiesMap['enableDepartmentModule']}"
+				value="#{bean.in.enableDepartmentModule}">
+				<p:ajax update="departmentModuleTabs"/>
+			</p:selectBooleanCheckbox>
+			<p:tooltip rendered="#{enableTooltips}" for="enableDepartmentModule">
+				<h:outputText value="#{userlabels.user_enable_department_module_tooltip}"
+					escape="false" />
+			</p:tooltip>
+		</h:panelGroup>
+		<p:message for="enableDepartmentModule" />
+		
+		<h:panelGroup id="departmentModuleTabs_inherit_input">
+			<p:selectBooleanCheckbox
+				id="inherit_departmentModuleTabs"
+				value="#{bean.inheritedPropertiesMap['visibleDepartmentTabList']}">
+				<p:ajax process="@this" update="departmentModuleTabs"/>
+			</p:selectBooleanCheckbox>
+			<p:tooltip
+				rendered="#{enableTooltips}"
+				for="inherit_departmentModuleTabs">
+				<h:outputText
+					value="#{bean.getInheritedPropertyTooltip('visibleDepartmentTabList')}"
+					escape="false" />
+			</p:tooltip>
+		</h:panelGroup>
+		
+		<h:outputLabel for="departmentModuleTabs" value="#{userlabels.user_department_module_tabs_label}" />
+		<h:panelGroup>
+			<p:selectManyCheckbox id="departmentModuleTabs"
+				value="#{bean.departmentVisibleTabList}"
+				label="#{userlabels.user_department_module_tabs}"
+				required="false"
+				disabled="#{!bean.in.enableDepartmentModule or bean.inheritedPropertiesMap['visibleDepartmentTabList']}"
+				layout="pageDirection">
+				<f:selectItems value="#{applicationScopeBean.mapToEmphasizedSelectItems(sessionScopeBean.departmentTabTitles,bean.getParentDepartmentVisibleTabList())}"
+					var="selectItem" itemLabel="#{selectItem.label}"
+					itemValue="#{selectItem.value}" />
+				<p:ajax />
+			</p:selectManyCheckbox>
+			<p:tooltip rendered="#{enableTooltips}" for="departmentModuleTabs">
+				<h:outputText value="#{userlabels.user_department_module_tabs_tooltip}"
+					escape="false" />
+			</p:tooltip>
+		</h:panelGroup>
+		<p:message for="departmentModuleTabs" />
 
 	</ui:composition>
 </h:body>

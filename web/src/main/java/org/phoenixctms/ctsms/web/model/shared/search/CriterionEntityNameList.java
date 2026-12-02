@@ -43,6 +43,8 @@ public class CriterionEntityNameList extends CriterionListBase<String> {
 						return WebUtil.inputFieldIdToName(id);
 					case MASS_MAIL_DB:
 						return WebUtil.massMailIdToName(id);
+					case DEPARTMENT_DB:
+						return WebUtil.departmentIdToName(id);
 					default:
 						break;
 				}

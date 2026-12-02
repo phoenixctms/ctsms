@@ -58,6 +58,7 @@ public class JobBean extends ManagedBeanBase {
 			in.setTrialId(JobModule.TRIAL_JOB.equals(module) ? entityId : null);
 			in.setProbandId(JobModule.PROBAND_JOB.equals(module) ? entityId : null);
 			in.setInputFieldId(JobModule.INPUT_FIELD_JOB.equals(module) ? entityId : null);
+			in.setDepartmentId(JobModule.DEPARTMENT_JOB.equals(module) ? entityId : null);
 			in.setCriteriaId(isCriteriaJob(module) ? entityId : null);
 		}
 	}
@@ -142,6 +143,16 @@ public class JobBean extends ManagedBeanBase {
 								WebUtil.getJournalCountSafe(JournalModule.INPUT_FIELD_JOURNAL, in.getInputFieldId()));
 					}
 					break;
+				case DEPARTMENT_JOB:
+					requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_DEPARTMENT_JOB_TAB_TITLE_BASE64, JSValues.AJAX_DEPARTMENT_JOB_COUNT,
+							MessageCodes.DEPARTMENT_JOBS_TAB_TITLE, MessageCodes.DEPARTMENT_JOBS_TAB_TITLE_WITH_COUNT, new Long(jobModel.getRowCount()));
+					if (operationSuccess && in.getDepartmentId() != null) {
+						WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_DEPARTMENT_JOURNAL_TAB_TITLE_BASE64,
+								JSValues.AJAX_DEPARTMENT_JOURNAL_ENTRY_COUNT,
+								MessageCodes.DEPARTMENT_JOURNAL_TAB_TITLE, MessageCodes.DEPARTMENT_JOURNAL_TAB_TITLE_WITH_COUNT,
+								WebUtil.getJournalCountSafe(JournalModule.DEPARTMENT_JOURNAL, in.getDepartmentId()));
+					}
+					break;
 				case INVENTORY_CRITERIA_JOB:
 				case STAFF_CRITERIA_JOB:
 				case COURSE_CRITERIA_JOB:
@@ -150,6 +161,7 @@ public class JobBean extends ManagedBeanBase {
 				case PROBAND_CRITERIA_JOB:
 				case USER_CRITERIA_JOB:
 				case MASS_MAIL_CRITERIA_JOB:
+				case DEPARTMENT_CRITERIA_JOB:
 					requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_CRITERIA_JOB_TAB_TITLE_BASE64, JSValues.AJAX_CRITERIA_JOB_COUNT,
 							MessageCodes.CRITERIA_JOBS_TAB_TITLE, MessageCodes.CRITERIA_JOBS_TAB_TITLE_WITH_COUNT, new Long(jobModel.getRowCount()));
 					if (operationSuccess && in.getCriteriaId() != null) {
@@ -189,6 +201,14 @@ public class JobBean extends ManagedBeanBase {
 
 	public String changeProbandAction(String param) {
 		return changeAction(param, JobModule.PROBAND_JOB);
+	}
+
+	public void changeDepartment(String param) {
+		actionPostProcess(changeDepartmentAction(param));
+	}
+
+	public String changeDepartmentAction(String param) {
+		return changeAction(param, JobModule.DEPARTMENT_JOB);
 	}
 
 	public void changeInputField(String param) {
@@ -480,7 +500,8 @@ public class JobBean extends ManagedBeanBase {
 				|| JobModule.INPUT_FIELD_CRITERIA_JOB.equals(module)
 				|| JobModule.PROBAND_CRITERIA_JOB.equals(module)
 				|| JobModule.USER_CRITERIA_JOB.equals(module)
-				|| JobModule.MASS_MAIL_CRITERIA_JOB.equals(module)) {
+				|| JobModule.MASS_MAIL_CRITERIA_JOB.equals(module)
+				|| JobModule.DEPARTMENT_CRITERIA_JOB.equals(module)) {
 			return true;
 		}
 		return false;

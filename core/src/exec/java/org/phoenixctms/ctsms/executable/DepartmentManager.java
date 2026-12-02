@@ -218,6 +218,9 @@ public class DepartmentManager {
 				ExecSettings.getString(ExecSettingCodes.USER_VISIBLE_MASS_MAIL_TAB_LIST_PRESET, ExecDefaultSettings.USER_VISIBLE_MASS_MAIL_TAB_LIST_PRESET));
 		newUser.setEnableUserModule(true);
 		newUser.setVisibleUserTabList(ExecSettings.getString(ExecSettingCodes.USER_VISIBLE_USER_TAB_LIST_PRESET, ExecDefaultSettings.USER_VISIBLE_USER_TAB_LIST_PRESET));
+		newUser.setEnableDepartmentModule(false);
+		newUser.setVisibleDepartmentTabList(
+				ExecSettings.getString(ExecSettingCodes.USER_VISIBLE_DEPARTMENT_TAB_LIST_PRESET, ExecDefaultSettings.USER_VISIBLE_DEPARTMENT_TAB_LIST_PRESET));
 		newUser.setAuthMethod(AuthenticationType.LOCAL);
 		newUser.setDepartmentId(departmentId);
 		newUser.setName(name);

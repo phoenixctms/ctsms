@@ -512,6 +512,7 @@ public final class DefaultSettings {
 	public static final String PROBAND_START_URL = "/proband/probandSearch.jsf";
 	public static final String INPUT_FIELD_START_URL = "/inputfield/inputFieldSearch.jsf";
 	public static final String MASS_MAIL_START_URL = "/massmail/massMailSearch.jsf";
+	public static final String DEPARTMENT_START_URL = "/department/department.jsf";
 	public static final Integer GRAPH_MAX_STAFF_INSTANCES = 100;
 	public static final boolean GRAPH_STAFF_BREADTH_FIRST = true;
 	public static final Integer GRAPH_MAX_STAFF_PARENT_DEPTH = 5;
@@ -716,6 +717,7 @@ public final class DefaultSettings {
 	public static final boolean ENABLE_USER_SEARCH_EXPORTS = false;
 	public static final boolean ENABLE_JOURNAL_EXPORTS = false;
 	public static final boolean ENABLE_MASS_MAIL_SEARCH_EXPORTS = false;
+	public static final boolean ENABLE_DEPARTMENT_SEARCH_EXPORTS = false;
 	public static final int TIME_PICKER_INTERVAL_MINUTES = 5;
 	public static final Float MEDICATION_DOSE_VALUE_PRESET = null;
 	public static final boolean VISIT_SCHEDULE_ITEM_NOTIFY_PRESET = false;
@@ -742,6 +744,7 @@ public final class DefaultSettings {
 	public static final boolean ENABLE_PROBAND_MODULE = false;
 	public static final boolean ENABLE_INPUT_FIELD_MODULE = false;
 	public static final boolean ENABLE_USER_MODULE = false;
+	public static final boolean ENABLE_DEPARTMENT_MODULE = false;
 	public static final boolean ENABLE_MASS_MAIL_MODULE = false;
 	public static final Long PROBAND_RATING_PRESET = null;
 	public static final Long PROBAND_RATING_MAX_PRESET = null;
@@ -813,6 +816,7 @@ public final class DefaultSettings {
 	public static final boolean USER_ENABLE_PROBAND_MODULE_PRESET = true;
 	public static final boolean USER_ENABLE_MASS_MAIL_MODULE_PRESET = true;
 	public static final boolean USER_ENABLE_USER_MODULE_PRESET = true;
+	public static final boolean USER_ENABLE_DEPARTMENT_MODULE_PRESET = false;
 	public static final String VISIBLE_INVENTORY_TAB_LIST_PRESET = null;
 	public static final String VISIBLE_STAFF_TAB_LIST_PRESET = null;
 	public static final String VISIBLE_COURSE_TAB_LIST_PRESET = null;
@@ -821,6 +825,7 @@ public final class DefaultSettings {
 	public static final String VISIBLE_PROBAND_TAB_LIST_PRESET = null;
 	public static final String VISIBLE_MASS_MAIL_TAB_LIST_PRESET = null;
 	public static final String VISIBLE_USER_TAB_LIST_PRESET = null;
+	public static final String VISIBLE_DEPARTMENT_TAB_LIST_PRESET = null;
 	public static final boolean SHOW_TRIAL_TRAINING_RECORD_MENUITEMS = false;
 	public final static int TAB_TITLE_LIST_CLIP_MAX_LENGTH = 56;
 	public static final boolean TRUSTED_HOST_2FA_REQUIRED = false;

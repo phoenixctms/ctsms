@@ -641,6 +641,7 @@ public final class CommonUtil {
 			out.setEnableProbandModule(in.getEnableProbandModule());
 			out.setEnableMassMailModule(in.getEnableMassMailModule());
 			out.setEnableUserModule(in.getEnableUserModule());
+			out.setEnableDepartmentModule(in.getEnableDepartmentModule());
 			out.setVisibleInventoryTabList(in.getVisibleInventoryTabList());
 			out.setVisibleStaffTabList(in.getVisibleStaffTabList());
 			out.setVisibleCourseTabList(in.getVisibleCourseTabList());
@@ -649,6 +650,7 @@ public final class CommonUtil {
 			out.setVisibleInputFieldTabList(in.getVisibleInputFieldTabList());
 			out.setVisibleUserTabList(in.getVisibleUserTabList());
 			out.setVisibleMassMailTabList(in.getVisibleMassMailTabList());
+			out.setVisibleDepartmentTabList(in.getVisibleDepartmentTabList());
 			out.setDecrypt(in.getDecrypt());
 			out.setDecryptUntrusted(in.getDecryptUntrusted());
 			out.setLocked(in.getLocked());

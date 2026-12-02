@@ -89,6 +89,8 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 			in.setVisibleMassMailTabList(out.getVisibleMassMailTabList());
 			in.setEnableUserModule(out.getEnableUserModule());
 			in.setVisibleUserTabList(out.getVisibleUserTabList());
+			in.setEnableDepartmentModule(out.getEnableDepartmentModule());
+			in.setVisibleDepartmentTabList(out.getVisibleDepartmentTabList());
 			in.setAuthMethod(methodVO == null ? null : methodVO.getMethod());
 			in.setName(out.getName());
 			in.setParentId(parentVO == null ? null : parentVO.getId());
@@ -150,6 +152,8 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 			result.setVisibleMassMailTabList(in.getVisibleMassMailTabList());
 			result.setEnableUserModule(in.getEnableUserModule());
 			result.setVisibleUserTabList(in.getVisibleUserTabList());
+			result.setEnableDepartmentModule(in.getEnableDepartmentModule());
+			result.setVisibleDepartmentTabList(in.getVisibleDepartmentTabList());
 			//result.setAuthMethod(methodVO == null ? null : methodVO.getMethod());
 			result.setTimeZone(in.getTimeZone());
 			result.setDateFormat(in.getDateFormat());
@@ -199,6 +203,10 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 			in.setVisibleMassMailTabList(Settings.getString(SettingCodes.VISIBLE_MASS_MAIL_TAB_LIST_PRESET, Bundle.SETTINGS, DefaultSettings.VISIBLE_MASS_MAIL_TAB_LIST_PRESET));
 			in.setEnableUserModule(Settings.getBoolean(SettingCodes.USER_ENABLE_USER_MODULE_PRESET, Bundle.SETTINGS, DefaultSettings.USER_ENABLE_USER_MODULE_PRESET));
 			in.setVisibleUserTabList(Settings.getString(SettingCodes.VISIBLE_USER_TAB_LIST_PRESET, Bundle.SETTINGS, DefaultSettings.VISIBLE_USER_TAB_LIST_PRESET));
+			in.setEnableDepartmentModule(Settings.getBoolean(SettingCodes.USER_ENABLE_DEPARTMENT_MODULE_PRESET, Bundle.SETTINGS,
+					DefaultSettings.USER_ENABLE_DEPARTMENT_MODULE_PRESET));
+			in.setVisibleDepartmentTabList(Settings.getString(SettingCodes.VISIBLE_DEPARTMENT_TAB_LIST_PRESET, Bundle.SETTINGS,
+					DefaultSettings.VISIBLE_DEPARTMENT_TAB_LIST_PRESET));
 			in.setAuthMethod(Settings.getAuthenticationType(SettingCodes.USER_AUTH_METHOD_PRESET, Bundle.SETTINGS, DefaultSettings.USER_AUTH_METHOD_PRESET));
 			in.setName(Messages.getString(MessageCodes.USER_NAME_PRESET));
 			in.setTimeZone(Settings.getString(SettingCodes.USER_TIME_ZONE_PRESET, Bundle.SETTINGS, DefaultSettings.USER_TIME_ZONE_PRESET));
@@ -1258,6 +1266,16 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 	public void setUserVisibleTabList(List<String> tabList) {
 		if (in != null) {
 			in.setVisibleUserTabList(visibleTabListToString(tabList));
+		}
+	}
+
+	public List<String> getDepartmentVisibleTabList() {
+		return visibleTabListToList(in != null ? in.getVisibleDepartmentTabList() : null);
+	}
+
+	public void setDepartmentVisibleTabList(List<String> tabList) {
+		if (in != null) {
+			in.setVisibleDepartmentTabList(visibleTabListToString(tabList));
 		}
 	}
 

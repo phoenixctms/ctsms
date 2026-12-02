@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:h="http://java.sun.com/jsf/html">
+<h:head>
+	<title>department main</title>
+</h:head>
+<h:body>
+	<ui:composition>
+		<h:form id="departmentmain_form">
+			<p:remoteCommand process="@this" name="changeDepartmentByJournalEntry"
+				actionListener="#{departmentBean.change(journalBean.in.departmentId)}"
+				oncomplete="handleDepartmentChanged(xhr, status, args)"
+				update="department_input" />
+			<p:remoteCommand process="@this" name="refreshDepartment"
+				actionListener="#{departmentBean.change(departmentBean.in.id)}"
+				oncomplete="handleDepartmentChanged(xhr, status, args)"
+				update="department_input" />
+			<h:panelGrid columns="1" cellpadding="0"
+				styleClass="ctsms-content-panelgrid">
+				<p:panel id="department_input">
+					<f:facet name="header">
+						<h:outputText value="#{departmentBean.title}" />
+					</f:facet>
+					<h:panelGrid columns="1" cellpadding="0"
+						styleClass="ctsms-input-panelgrid"
+						rowClasses="ctsms-input-row,ctsms-message-row,ctsms-toolbar-row">
+						<h:panelGrid columns="2" cellpadding="0"
+							styleClass="ctsms-input-panelgrid"
+							columnClasses="ctsms-change-password-input-column,ctsms-password-requirements-column">
+							<h:panelGrid columns="3" cellpadding="2"
+								columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
+								<h:outputLabel for="namel10nkey"
+									value="#{departmentlabels.department_name_l10n_key_label}" />
+								<h:panelGroup>
+									<p:inputText id="namel10nkey"
+										value="#{departmentBean.in.nameL10nKey}" required="true"
+										label="#{departmentlabels.department_name_l10n_key}"
+										styleClass="ctsms-control" />
+									<p:tooltip rendered="#{enableTooltips}" for="namel10nkey">
+										<h:outputText
+											value="#{departmentlabels.department_name_l10n_key_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message for="namel10nkey" />
+
+								<h:outputLabel rendered="#{departmentBean.created}"
+									value="#{departmentlabels.department_name_label}" />
+								<h:outputText rendered="#{departmentBean.created}"
+									value="#{departmentBean.out.name}" />
+								<h:outputText rendered="#{departmentBean.created}" value="" />
+
+								<h:outputLabel for="visible"
+									value="#{departmentlabels.department_visible_label}" />
+								<h:panelGroup>
+									<p:selectBooleanCheckbox id="visible"
+										value="#{departmentBean.in.visible}" />
+									<p:tooltip rendered="#{enableTooltips}" for="visible">
+										<h:outputText
+											value="#{departmentlabels.department_visible_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message for="visible" />
+
+								<h:outputLabel for="newPassword" rendered="#{!departmentBean.created}"
+									value="#{departmentlabels.department_new_password_label}" />
+								<h:panelGroup rendered="#{!departmentBean.created}">
+									<p:password id="newPassword"
+										value="#{departmentBean.newPassword}" required="true"
+										match="passwordConfirmation" feedback="true" inline="true"
+										autocomplete="new-password" redisplay="true"
+										minLength="#{departmentBean.passwordPolicy.minLength}"
+										maxLength="#{departmentBean.passwordPolicy.maxLength}"
+										label="#{departmentlabels.department_new_password}"
+										weakLabel="#{userlabels.change_password_weak_label}"
+										goodLabel="#{userlabels.change_password_good_label}"
+										strongLabel="#{userlabels.change_password_strong_label}"
+										promptLabel="#{userlabels.change_password_prompt_label}"
+										styleClass="ctsms-password" />
+									<p:tooltip rendered="#{enableTooltips}" for="newPassword">
+										<h:outputText
+											value="#{departmentlabels.department_new_password_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message for="newPassword" rendered="#{!departmentBean.created}" />
+
+								<h:outputLabel for="passwordConfirmation" rendered="#{!departmentBean.created}"
+									value="#{departmentlabels.department_password_confirmation_label}" />
+								<h:panelGroup rendered="#{!departmentBean.created}">
+									<p:password id="passwordConfirmation"
+										value="#{departmentBean.passwordConfirmation}" required="true"
+										autocomplete="new-password" feedback="false" redisplay="true"
+										label="#{departmentlabels.department_password_confirmation}"
+										styleClass="ctsms-password" />
+									<p:tooltip rendered="#{enableTooltips}" for="passwordConfirmation">
+										<h:outputText
+											value="#{departmentlabels.department_password_confirmation_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message for="passwordConfirmation" rendered="#{!departmentBean.created}" />
+							</h:panelGrid>
+							<h:panelGroup>
+								<h:panelGrid columns="2" cellpadding="2" rendered="#{!departmentBean.created}"
+									columnClasses="ctsms-label-for-text-top-column-bold,ctsms-text-top-column-bold">
+									<h:outputLabel
+										value="#{departmentlabels.department_password_requirements_label}" />
+									<ui:include
+										src="/META-INF/includes/shared/multiLineOutputText.xhtml">
+										<ui:param name="multiLineText"
+											value="#{departmentBean.passwordPolicy.requirements}" />
+										<ui:param name="rendered" value="true" />
+										<ui:param name="multiLineTextClass" value="" />
+										<ui:param name="escapeHtml" value="true" />
+									</ui:include>
+								</h:panelGrid>
+								<h:panelGrid columns="2" cellpadding="2" rendered="#{departmentBean.nameL10nKeyUsed}"
+									columnClasses="ctsms-label-for-text-top-column-bold,ctsms-text-top-column">
+									<h:outputLabel
+										value="#{departmentlabels.department_name_l10n_key_usages_label}" />
+									<ui:repeat value="#{departmentBean.nameL10nKeyUsages}" var="usage">
+										<h:outputText value="#{usage}" styleClass="ctsms-department-name-l10n-key-usages" />
+										<br />
+									</ui:repeat>
+								</h:panelGrid>
+							</h:panelGroup>
+						</h:panelGrid>
+						<p:messages />
+						<p:toolbar>
+							<p:toolbarGroup align="left">
+								<h:outputText
+									styleClass="ctsms-toolbar-text"
+									value="#{departmentBean.created ? departmentBean.modifiedAnnotation : ''}" />
+							</p:toolbarGroup>
+							<p:separator />
+							<p:toolbarGroup align="right">
+								<p:commandButton
+									process="@this"
+									value="#{labels.reset_button_label}"
+									actionListener="#{departmentBean.reset}"
+									icon="ui-icon ui-icon-close"
+									ajax="true"
+									oncomplete="handleDepartmentChanged(xhr, status, args)"
+									disabled="false"
+									update="department_input" />
+								<p:commandButton
+									rendered="#{!departmentBean.created}"
+									process="@this,department_input"
+									id="add"
+									value="#{labels.add_button_label}"
+									actionListener="#{departmentBean.add}"
+									icon="ui-icon ui-icon-plusthick"
+									ajax="true"
+									oncomplete="handleDepartmentChanged(xhr, status, args)"
+									disabled="#{!departmentBean.createable}"
+									update="department_input" />
+								<p:commandButton
+									process="@this,department_input"
+									id="update"
+									value="#{labels.update_button_label}"
+									actionListener="#{departmentBean.update}"
+									icon="ui-icon ui-icon-disk"
+									ajax="true"
+									oncomplete="handleDepartmentChanged(xhr, status, args)"
+									disabled="#{!departmentBean.editable}"
+									update="department_input" />
+								<p:commandButton
+									process="@this"
+									value="#{labels.delete_button_label}"
+									onclick="departmentDeleteConfirmation.show()"
+									disabled="#{!departmentBean.removable}"
+									icon="ui-icon ui-icon-trash"
+									type="button" />
+								<p:commandButton
+									process="@this"
+									value="#{labels.load_button_label}"
+									actionListener="#{departmentBean.load}"
+									icon="ui-icon-refresh"
+									ajax="true"
+									oncomplete="handleDepartmentChanged(xhr, status, args)"
+									disabled="#{!departmentBean.created}"
+									update="department_input" />
+							</p:toolbarGroup>
+							<p:separator />
+							<p:toolbarGroup align="right">
+								<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
+							</p:toolbarGroup>
+						</p:toolbar>
+					</h:panelGrid>
+				</p:panel>
+			</h:panelGrid>
+			<p:confirmDialog
+				appendToBody="false"
+				severity="alert"
+				widgetVar="departmentDeleteConfirmation">
+				<f:facet name="message">
+					<h:outputText
+						value="#{departmentlabels.department_delete_confirmation_dialog_message}"
+						escape="false" />
+				</f:facet>
+				<p:commandButton
+					process="@this"
+					value="#{labels.yes_button_label}"
+					actionListener="#{departmentBean.delete}"
+					onclick="departmentDeleteConfirmation.hide()"
+					ajax="true"
+					oncomplete="handleDepartmentChanged(xhr, status, args)"
+					update="department_input" />
+				<p:commandButton
+					value="#{labels.no_button_label}"
+					onclick="departmentDeleteConfirmation.hide()"
+					type="button" />
+			</p:confirmDialog>
+		</h:form>
+	</ui:composition>
+</h:body>
+</html>

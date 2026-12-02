@@ -43,7 +43,6 @@ import org.phoenixctms.ctsms.vo.AnnouncementVO;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.LocaleVO;
 import org.phoenixctms.ctsms.vo.PasswordOutVO;
-import org.phoenixctms.ctsms.vo.CharacterClassVO;
 import org.phoenixctms.ctsms.vo.PasswordPolicyVO;
 import org.phoenixctms.ctsms.vo.StaffOutVO;
 import org.phoenixctms.ctsms.vo.TimeZoneVO;
@@ -360,6 +359,13 @@ public class SessionScopeBean implements FilterItemsStore {
 			filterTrainingRecordSections.add(0, new SelectItem(CommonUtil.NO_SELECTION_VALUE, ""));
 		}
 		return filterTrainingRecordSections;
+	}
+
+	/**
+	 * Site names were changed (site L10n tab): the cached site lists are loaded again.
+	 */
+	public synchronized void clearDepartmentNames() {
+		filterDepartments = null;
 	}
 
 	public synchronized ArrayList<SelectItem> getFilterDepartments() {
@@ -839,6 +845,16 @@ public class SessionScopeBean implements FilterItemsStore {
 				Settings.getInt(SettingCodes.MAX_RECENT_ENTITIES, Bundle.SETTINGS, DefaultSettings.MAX_RECENT_ENTITIES));
 	}
 
+	public MenuModel getDepartmentEntityMenuModel() {
+		return DynamicEntityMenu.getDepartmentEntityMenu().createMenuModel(this,
+				Settings.getInt(SettingCodes.MAX_RECENT_ENTITIES, Bundle.SETTINGS, DefaultSettings.MAX_RECENT_ENTITIES));
+	}
+
+	public MenuModel getDepartmentHomeMenuModel() {
+		return DynamicHomeMenu.getDepartmentHomeMenu().createMenuModel(this,
+				Settings.getInt(SettingCodes.MAX_RECENT_ENTITIES, Bundle.SETTINGS, DefaultSettings.MAX_RECENT_ENTITIES));
+	}
+
 	public synchronized String getNewPassword() {
 		return newPassword;
 	}
@@ -866,47 +882,8 @@ public class SessionScopeBean implements FilterItemsStore {
 		return policy;
 	}
 
-	// JavaScript object for the change-password strength meter. Same rules as PasswordPolicy.checkStrength:
-	// length range, minimum occurrences, and only characters from allowed classes. Max occurrences are not enforced.
-	// Without character sets (no policy loaded) the meter falls back to the PrimeFaces scoring.
 	public String getPasswordPolicyMeterJson() {
-		PasswordPolicyVO passwordPolicy = getPasswordPolicy();
-		if (passwordPolicy.getCharacterSets() == null || passwordPolicy.getCharacterSets().isEmpty()) {
-			return "null";
-		}
-		StringBuilder json = new StringBuilder();
-		json.append('{');
-		json.append("\"minLength\":").append(passwordPolicy.getMinLength());
-		json.append(",\"maxLength\":").append(passwordPolicy.getMaxLength());
-		json.append(",\"classes\":[");
-		Collection<CharacterClassVO> characterClasses = passwordPolicy.getCharacterSets();
-		if (characterClasses != null) {
-			boolean first = true;
-			Iterator<CharacterClassVO> it = characterClasses.iterator();
-			while (it.hasNext()) {
-				CharacterClassVO characterClass = it.next();
-				if (!first) {
-					json.append(',');
-				}
-				first = false;
-				Integer minOccurrence = characterClass.getMinOccurrence();
-				json.append("{\"min\":").append(minOccurrence == null ? 0 : minOccurrence.intValue());
-				json.append(",\"chars\":\"");
-				Character[] characters = characterClass.getCharacters();
-				if (characters != null) {
-					StringBuilder chars = new StringBuilder(characters.length);
-					for (int i = 0; i < characters.length; i++) {
-						if (characters[i] != null) {
-							chars.append(characters[i].charValue());
-						}
-					}
-					json.append(WebUtil.quoteJSString(chars.toString(), false).replace("<", "\\u003c"));
-				}
-				json.append("\"}");
-			}
-		}
-		json.append("]}");
-		return json.toString();
+		return WebUtil.getPasswordPolicyMeterJson(getPasswordPolicy());
 	}
 
 	public MenuModel getProbandEntityMenuModel() {
@@ -1178,6 +1155,7 @@ public class SessionScopeBean implements FilterItemsStore {
 		probandTabTitleMap = null;
 		massMailTabTitleMap = null;
 		userTabTitleMap = null;
+		departmentTabTitleMap = null;
 		inventoryVisibleTabSet = null;
 		staffVisibleTabSet = null;
 		courseVisibleTabSet = null;
@@ -1186,6 +1164,7 @@ public class SessionScopeBean implements FilterItemsStore {
 		probandVisibleTabSet = null;
 		massMailVisibleTabSet = null;
 		userVisibleTabSet = null;
+		departmentVisibleTabSet = null;
 	}
 
 	public synchronized boolean isAuthenticationFailed() {
@@ -1897,6 +1876,7 @@ public class SessionScopeBean implements FilterItemsStore {
 	private Map<String, String> probandTabTitleMap;
 	private Map<String, String> massMailTabTitleMap;
 	private Map<String, String> userTabTitleMap;
+	private Map<String, String> departmentTabTitleMap;
 	private Set<String> inventoryVisibleTabSet;
 	private Set<String> staffVisibleTabSet;
 	private Set<String> courseVisibleTabSet;
@@ -1905,6 +1885,7 @@ public class SessionScopeBean implements FilterItemsStore {
 	private Set<String> probandVisibleTabSet;
 	private Set<String> massMailVisibleTabSet;
 	private Set<String> userVisibleTabSet;
+	private Set<String> departmentVisibleTabSet;
 
 	public synchronized Map getInventoryTabTitles() {
 		if (inventoryTabTitleMap == null) {
@@ -2044,6 +2025,18 @@ public class SessionScopeBean implements FilterItemsStore {
 		return userTabTitleMap;
 	}
 
+	public synchronized Map getDepartmentTabTitles() {
+		if (departmentTabTitleMap == null) {
+			departmentTabTitleMap = new LinkedHashMap<String, String>();
+			departmentTabTitleMap.put("departmentpassword", Messages.getString(MessageCodes.DEPARTMENT_PASSWORD_TAB_TITLE));
+			departmentTabTitleMap.put("departmentl10n", Messages.getString(MessageCodes.DEPARTMENT_L10N_TAB_TITLE));
+			departmentTabTitleMap.put("departmentassociations", Messages.getString(MessageCodes.DEPARTMENT_ASSOCIATIONS_TAB_TITLE));
+			departmentTabTitleMap.put("departmentjobs", Messages.getString(MessageCodes.DEPARTMENT_JOBS_TAB_TITLE));
+			departmentTabTitleMap.put("departmentjournal", Messages.getString(MessageCodes.DEPARTMENT_JOURNAL_TAB_TITLE));
+		}
+		return departmentTabTitleMap;
+	}
+
 	private HashSet<String> getVisibleTabSet(String tabList) {
 		HashSet<String> result = new HashSet<String>();
 		if (tabList != null && tabList.length() > 0) {
@@ -2127,5 +2120,14 @@ public class SessionScopeBean implements FilterItemsStore {
 			}
 		}
 		return userVisibleTabSet;
+	}
+
+	public synchronized Set<String> getDepartmentVisibleTabSet() {
+		if (departmentVisibleTabSet == null) {
+			if (logon != null && !otpRequired) {
+				departmentVisibleTabSet = getVisibleTabSet(logon.getInheritedUser().getVisibleDepartmentTabList());
+			}
+		}
+		return departmentVisibleTabSet;
 	}
 }

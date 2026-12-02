@@ -565,6 +565,71 @@ public abstract class DynamicEntityMenu extends RecentEntityMenuBase {
 		});
 	}
 
+	public static DynamicEntityMenu getDepartmentEntityMenu() {
+		return (new DynamicEntityMenu() {
+
+			@Override
+			protected DBModule getDbModule() {
+				return DBModule.DEPARTMENT_DB;
+			}
+
+			@Override
+			protected String getEntityHomeMenuItemLabel() {
+				return Messages.getString(MessageCodes.DEPARTMENT_HOME_MENU_ITEM_LABEL);
+			}
+
+			@Override
+			protected String getEntityHomeMenuItemOnClick() {
+				return "openDepartmentHome()";
+			}
+
+			@Override
+			protected String getEntityIcon(JournalEntryOutVO journalEntry) {
+				return null;
+			}
+
+			@Override
+			protected long getEntityId(JournalEntryOutVO journalEntry) {
+				return journalEntry.getDepartment().getId();
+			}
+
+			@Override
+			protected String getHomeIcon() {
+				return "ctsms-icon-departmenthome";
+			}
+
+			@Override
+			protected JournalModule getJournalModule() {
+				return JournalModule.DEPARTMENT_JOURNAL;
+			}
+
+			@Override
+			protected String getOpenEntityJsName() {
+				return "openDepartment({0})";
+			}
+
+			@Override
+			protected String getOpenNewEntityJsName() {
+				return "openNewDepartment()";
+			}
+
+			@Override
+			protected String getOpenNewEntityMenuItemLabel() {
+				return Messages.getString(MessageCodes.DEPARTMENT_OPEN_NEW_MENU_ITEM_LABEL);
+			}
+
+			@Override
+			protected String getRecentEntityMenuItemLabel(JournalEntryOutVO journalEntry) {
+				return CommonUtil.departmentOutVOToString(journalEntry.getDepartment());
+			}
+
+			@Override
+			protected boolean hasEntity(JournalEntryOutVO journalEntry) {
+				return journalEntry.getDepartment() != null;
+			}
+		});
+	}
+
 	@Override
 	protected void addMenuItems(SessionScopeBean sessionScopeBean, MenuModel entityModel) {
 	}
