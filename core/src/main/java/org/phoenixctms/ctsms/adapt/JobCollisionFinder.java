@@ -4,6 +4,7 @@ import java.util.Collection;
 
 import org.hibernate.LockMode;
 import org.phoenixctms.ctsms.domain.CriteriaDao;
+import org.phoenixctms.ctsms.domain.DepartmentDao;
 import org.phoenixctms.ctsms.domain.InputFieldDao;
 import org.phoenixctms.ctsms.domain.Job;
 import org.phoenixctms.ctsms.domain.JobDao;
@@ -24,16 +25,18 @@ public class JobCollisionFinder<ROOT> extends CollisionFinder<JobAddVO, Job, ROO
 	private ProbandDao probandDao;
 	private InputFieldDao inputFieldDao;
 	private CriteriaDao criteriaDao;
+	private DepartmentDao departmentDao;
 	private JobModule module;
 
 	public JobCollisionFinder(JobModule module, JobDao jobDao, TrialDao trialDao,
-			ProbandDao probandDao, InputFieldDao inputFieldDao, CriteriaDao criteriaDao) {
+			ProbandDao probandDao, InputFieldDao inputFieldDao, CriteriaDao criteriaDao, DepartmentDao departmentDao) {
 		this.module = module;
 		this.jobDao = jobDao;
 		this.trialDao = trialDao;
 		this.probandDao = probandDao;
 		this.inputFieldDao = inputFieldDao;
 		this.criteriaDao = criteriaDao;
+		this.departmentDao = departmentDao;
 	}
 
 	@Override
@@ -65,6 +68,8 @@ public class JobCollisionFinder<ROOT> extends CollisionFinder<JobAddVO, Job, ROO
 				return (ROOT) probandDao.load(in.getProbandId(), LockMode.PESSIMISTIC_WRITE);
 			case INPUT_FIELD_JOB:
 				return (ROOT) inputFieldDao.load(in.getInputFieldId(), LockMode.PESSIMISTIC_WRITE);
+			case DEPARTMENT_JOB:
+				return (ROOT) departmentDao.load(in.getDepartmentId(), LockMode.PESSIMISTIC_WRITE);
 			case INVENTORY_CRITERIA_JOB:
 			case STAFF_CRITERIA_JOB:
 			case COURSE_CRITERIA_JOB:
@@ -73,6 +78,7 @@ public class JobCollisionFinder<ROOT> extends CollisionFinder<JobAddVO, Job, ROO
 			case PROBAND_CRITERIA_JOB:
 			case USER_CRITERIA_JOB:
 			case MASS_MAIL_CRITERIA_JOB:
+			case DEPARTMENT_CRITERIA_JOB:
 				return (ROOT) criteriaDao.load(in.getCriteriaId(), LockMode.PESSIMISTIC_WRITE);
 			default:
 				// not supported for now...

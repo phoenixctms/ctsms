@@ -17,6 +17,7 @@ import org.phoenixctms.ctsms.vo.CriteriaOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InventoryOutVO;
 import org.phoenixctms.ctsms.vo.JournalExcelVO;
+import org.phoenixctms.ctsms.vo.DepartmentOutVO;
 import org.phoenixctms.ctsms.vo.MassMailOutVO;
 import org.phoenixctms.ctsms.vo.ProbandOutVO;
 import org.phoenixctms.ctsms.vo.StaffOutVO;
@@ -38,6 +39,7 @@ public class JournalExcelWriter extends WorkbookWriter {
 	protected CriteriaOutVO criteria;
 	protected InputFieldOutVO inputField;
 	protected MassMailOutVO massMail;
+	protected DepartmentOutVO department;
 	protected JournalExcelVO excelVO;
 	protected static final String JOURNAL_EXCEL_FILENAME_PREFIX = "journal_";
 
@@ -89,6 +91,10 @@ public class JournalExcelWriter extends WorkbookWriter {
 				case MASS_MAIL_JOURNAL:
 					scaleFactor = Settings
 							.getIntNullable(JournalExcelSettingCodes.MASS_MAIL_SCALE_FACTOR, Bundle.JOURNAL_EXCEL, JournalExcelDefaultSettings.MASS_MAIL_SCALE_FACTOR);
+					break;
+				case DEPARTMENT_JOURNAL:
+					scaleFactor = Settings
+							.getIntNullable(JournalExcelSettingCodes.DEPARTMENT_SCALE_FACTOR, Bundle.JOURNAL_EXCEL, JournalExcelDefaultSettings.DEPARTMENT_SCALE_FACTOR);
 					break;
 				default:
 			}
@@ -313,6 +319,27 @@ public class JournalExcelWriter extends WorkbookWriter {
 							Settings.getExcelCellFormat(JournalExcelSettingCodes.MASS_MAIL_GROUP_LABEL_FORMAT, Bundle.JOURNAL_EXCEL,
 									JournalExcelDefaultSettings.MASS_MAIL_GROUP_LABEL_FORMAT),
 							Settings.getExcelCellFormat(JournalExcelSettingCodes.MASS_MAIL_ROW_FORMAT, Bundle.JOURNAL_EXCEL, JournalExcelDefaultSettings.MASS_MAIL_ROW_FORMAT));
+				case DEPARTMENT_JOURNAL:
+					return new SpreadSheetWriter(this,
+							getColumnIndexMap(L10nUtil.getJournalExcelColumns(Locales.USER, JournalExcelLabelCodes.DEPARTMENT_VO_FIELD_COLUMNS,
+									JournalExcelDefaultSettings.DEPARTMENT_VO_FIELD_COLUMNS)),
+							Settings.getInt(JournalExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.JOURNAL_EXCEL, JournalExcelDefaultSettings.VO_GRAPH_RECURSION_DEPTH),
+							omitFields,
+							Settings.getBoolean(JournalExcelSettingCodes.DEPARTMENT_AUTOSIZE, Bundle.JOURNAL_EXCEL, JournalExcelDefaultSettings.DEPARTMENT_AUTOSIZE),
+							Settings.getBoolean(JournalExcelSettingCodes.DEPARTMENT_WRITEHEAD, Bundle.JOURNAL_EXCEL, JournalExcelDefaultSettings.DEPARTMENT_WRITEHEAD),
+							Settings.getIntNullable(JournalExcelSettingCodes.DEPARTMENT_PAGE_BREAK_AT_ROW, Bundle.JOURNAL_EXCEL,
+									JournalExcelDefaultSettings.DEPARTMENT_PAGE_BREAK_AT_ROW),
+							Settings.getIntNullable(JournalExcelSettingCodes.DEPARTMENT_ROW_OFFSET_FIRST_PAGE, Bundle.JOURNAL_EXCEL,
+									JournalExcelDefaultSettings.DEPARTMENT_ROW_OFFSET_FIRST_PAGE),
+							Settings.getIntNullable(JournalExcelSettingCodes.DEPARTMENT_ROW_OFFSET_OTHER_PAGES, Bundle.JOURNAL_EXCEL,
+									JournalExcelDefaultSettings.DEPARTMENT_ROW_OFFSET_OTHER_PAGES),
+							Settings.getIntNullable(JournalExcelSettingCodes.DEPARTMENT_COL_OFFSET, Bundle.JOURNAL_EXCEL,
+									JournalExcelDefaultSettings.DEPARTMENT_COL_OFFSET),
+							Settings.getBoolean(JournalExcelSettingCodes.DEPARTMENT_ROW_COLORS, Bundle.JOURNAL_EXCEL, JournalExcelDefaultSettings.DEPARTMENT_ROW_COLORS),
+							Settings.getExcelCellFormat(JournalExcelSettingCodes.DEPARTMENT_HEAD_FORMAT, Bundle.JOURNAL_EXCEL, JournalExcelDefaultSettings.DEPARTMENT_HEAD_FORMAT),
+							Settings.getExcelCellFormat(JournalExcelSettingCodes.DEPARTMENT_GROUP_LABEL_FORMAT, Bundle.JOURNAL_EXCEL,
+									JournalExcelDefaultSettings.DEPARTMENT_GROUP_LABEL_FORMAT),
+							Settings.getExcelCellFormat(JournalExcelSettingCodes.DEPARTMENT_ROW_FORMAT, Bundle.JOURNAL_EXCEL, JournalExcelDefaultSettings.DEPARTMENT_ROW_FORMAT));
 				default:
 			}
 		}
@@ -364,6 +391,10 @@ public class JournalExcelWriter extends WorkbookWriter {
 		return massMail;
 	}
 
+	public DepartmentOutVO getDepartment() {
+		return department;
+	}
+
 	public ProbandOutVO getProband() {
 		return proband;
 	}
@@ -399,6 +430,9 @@ public class JournalExcelWriter extends WorkbookWriter {
 				case MASS_MAIL_JOURNAL:
 					return Settings
 							.getString(JournalExcelSettingCodes.MASS_MAIL_TEMPLATE_FILE_NAME, Bundle.JOURNAL_EXCEL, JournalExcelDefaultSettings.MASS_MAIL_TEMPLATE_FILE_NAME);
+				case DEPARTMENT_JOURNAL:
+					return Settings
+							.getString(JournalExcelSettingCodes.DEPARTMENT_TEMPLATE_FILE_NAME, Bundle.JOURNAL_EXCEL, JournalExcelDefaultSettings.DEPARTMENT_TEMPLATE_FILE_NAME);
 				default:
 			}
 		}
@@ -451,6 +485,11 @@ public class JournalExcelWriter extends WorkbookWriter {
 		setSpreadSheetName(CommonUtil.massMailOutVOToString(massMail));
 	}
 
+	public void setDepartment(DepartmentOutVO department) {
+		this.department = department;
+		setSpreadSheetName(CommonUtil.departmentOutVOToString(department));
+	}
+
 	public void setProband(ProbandOutVO proband) {
 		this.proband = proband;
 		setSpreadSheetName(CommonUtil.probandOutVOToString(proband));
@@ -500,6 +539,10 @@ public class JournalExcelWriter extends WorkbookWriter {
 				case MASS_MAIL_JOURNAL:
 					templateSpreadSheetName = Settings.getString(JournalExcelSettingCodes.MASS_MAIL_SPREADSHEET_NAME, Bundle.JOURNAL_EXCEL,
 							JournalExcelDefaultSettings.MASS_MAIL_SPREADSHEET_NAME);
+					break;
+				case DEPARTMENT_JOURNAL:
+					templateSpreadSheetName = Settings.getString(JournalExcelSettingCodes.DEPARTMENT_SPREADSHEET_NAME, Bundle.JOURNAL_EXCEL,
+							JournalExcelDefaultSettings.DEPARTMENT_SPREADSHEET_NAME);
 					break;
 				default:
 			}
@@ -616,6 +659,13 @@ public class JournalExcelWriter extends WorkbookWriter {
 					excelVO.setMassMail(massMail);
 					if (massMail != null) {
 						fileName.append(massMail.getId());
+						fileName.append("_");
+					}
+					break;
+				case DEPARTMENT_JOURNAL:
+					excelVO.setDepartment(department);
+					if (department != null) {
+						fileName.append(department.getId());
 						fileName.append("_");
 					}
 					break;

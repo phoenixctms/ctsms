@@ -1034,6 +1034,15 @@ if get_database_version() < '010901028' then
   ALTER TABLE JOB ADD CONSTRAINT JOB_DEPARTMENT_FKC FOREIGN KEY (DEPARTMENT_FK) REFERENCES DEPARTMENT;
   ALTER TABLE JOB_TYPE ADD COLUMN FREQUENT BOOLEAN NOT NULL DEFAULT false;
   ALTER TABLE JOB_TYPE ALTER COLUMN FREQUENT DROP DEFAULT;
+  -- export of saved site searches (hidden like the other search result exports):
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    values (nextval('hibernate_sequence'), 'DEPARTMENT_CRITERIA_JOB', 'export_department_criteria_result', 'export_department_criteria_result',
+    '{0} -ecr="" -id={1} -auth={4} -jid={5}', false, false, false, false, false, false, true, false, true, null);
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    values (nextval('hibernate_sequence'), 'DEPARTMENT_CRITERIA_JOB', 'export_department_criteria_result_monthly', 'export_department_criteria_result_monthly',
+    '{0} -ecr="" -id={1} -auth={4} -jid={5}', false, false, false, true, false, false, true, false, true, null);
 
   -- department module per user, hidden for everyone:
   ALTER TABLE users ADD COLUMN ENABLE_DEPARTMENT_MODULE BOOLEAN NOT NULL DEFAULT false;

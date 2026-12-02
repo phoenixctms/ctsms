@@ -67,12 +67,19 @@ public interface JournalExcelSettingCodes {
 	public static final String ECRF_ROW_OFFSET_OTHER_PAGES = "ecrf_row_offset_other_pages";
 	public static final String ECRF_COL_OFFSET = "ecrf_col_offset";
 	public static final String MASS_MAIL_TEMPLATE_FILE_NAME = "mass_mail_template_file_name";
+	public static final String DEPARTMENT_TEMPLATE_FILE_NAME = "department_template_file_name";
 	public static final String MASS_MAIL_WRITEHEAD = "mass_mail_writehead";
+	public static final String DEPARTMENT_WRITEHEAD = "department_writehead";
 	public static final String MASS_MAIL_AUTOSIZE = "mass_mail_autosize";
+	public static final String DEPARTMENT_AUTOSIZE = "department_autosize";
 	public static final String MASS_MAIL_PAGE_BREAK_AT_ROW = "mass_mail_page_break_at_row";
+	public static final String DEPARTMENT_PAGE_BREAK_AT_ROW = "department_page_break_at_row";
 	public static final String MASS_MAIL_ROW_OFFSET_FIRST_PAGE = "mass_mail_row_offset_first_page";
+	public static final String DEPARTMENT_ROW_OFFSET_FIRST_PAGE = "department_row_offset_first_page";
 	public static final String MASS_MAIL_ROW_OFFSET_OTHER_PAGES = "mass_mail_row_offset_other_pages";
+	public static final String DEPARTMENT_ROW_OFFSET_OTHER_PAGES = "department_row_offset_other_pages";
 	public static final String MASS_MAIL_COL_OFFSET = "mass_mail_col_offset";
+	public static final String DEPARTMENT_COL_OFFSET = "department_col_offset";
 	public static final String INVENTORY_SCALE_FACTOR = "inventory_scale_factor";
 	public static final String STAFF_SCALE_FACTOR = "staff_scale_factor";
 	public static final String COURSE_SCALE_FACTOR = "course_scale_factor";
@@ -83,6 +90,7 @@ public interface JournalExcelSettingCodes {
 	public static final String CRITERIA_SCALE_FACTOR = "criteria_scale_factor";
 	public static final String ECRF_SCALE_FACTOR = "ecrf_scale_factor";
 	public static final String MASS_MAIL_SCALE_FACTOR = "mass_mail_scale_factor";
+	public static final String DEPARTMENT_SCALE_FACTOR = "department_scale_factor";
 	public static final String INVENTORY_SPREADSHEET_NAME = "inventory_spreadsheet_name";
 	public static final String STAFF_SPREADSHEET_NAME = "staff_spreadsheet_name";
 	public static final String COURSE_SPREADSHEET_NAME = "course_spreadsheet_name";
@@ -93,6 +101,7 @@ public interface JournalExcelSettingCodes {
 	public static final String CRITERIA_SPREADSHEET_NAME = "criteria_spreadsheet_name";
 	public static final String ECRF_SPREADSHEET_NAME = "ecrf_spreadsheet_name";
 	public static final String MASS_MAIL_SPREADSHEET_NAME = "mass_mail_spreadsheet_name";
+	public static final String DEPARTMENT_SPREADSHEET_NAME = "department_spreadsheet_name";
 	public static final String INVENTORY_HEAD_FORMAT = "inventory_head_format";
 	public static final String STAFF_HEAD_FORMAT = "staff_head_format";
 	public static final String COURSE_HEAD_FORMAT = "course_head_format";
@@ -103,6 +112,7 @@ public interface JournalExcelSettingCodes {
 	public static final String CRITERIA_HEAD_FORMAT = "criteria_head_format";
 	public static final String ECRF_HEAD_FORMAT = "ecrf_head_format";
 	public static final String MASS_MAIL_HEAD_FORMAT = "mass_mail_head_format";
+	public static final String DEPARTMENT_HEAD_FORMAT = "department_head_format";
 	public static final String INVENTORY_ROW_FORMAT = "inventory_row_format";
 	public static final String STAFF_ROW_FORMAT = "staff_row_format";
 	public static final String COURSE_ROW_FORMAT = "course_row_format";
@@ -113,6 +123,7 @@ public interface JournalExcelSettingCodes {
 	public static final String CRITERIA_ROW_FORMAT = "criteria_row_format";
 	public static final String ECRF_ROW_FORMAT = "ecrf_row_format";
 	public static final String MASS_MAIL_ROW_FORMAT = "mass_mail_row_format";
+	public static final String DEPARTMENT_ROW_FORMAT = "department_row_format";
 	public static final String INVENTORY_ROW_COLORS = "inventory_row_colors";
 	public static final String STAFF_ROW_COLORS = "staff_row_colors";
 	public static final String COURSE_ROW_COLORS = "course_row_colors";
@@ -123,6 +134,7 @@ public interface JournalExcelSettingCodes {
 	public static final String CRITERIA_ROW_COLORS = "criteria_row_colors";
 	public static final String ECRF_ROW_COLORS = "ecrf_row_colors";
 	public static final String MASS_MAIL_ROW_COLORS = "mass_mail_row_colors";
+	public static final String DEPARTMENT_ROW_COLORS = "department_row_colors";
 	public static final String PAINTER_CLASS = "painter_class";
 	public static final String PAINTER_SOURCE_FILES = "painter_source_files";
 	public static final String COURSE_GROUP_LABEL_FORMAT = "course_group_label_format";
@@ -132,6 +144,7 @@ public interface JournalExcelSettingCodes {
 	public static final String CRITERIA_GROUP_LABEL_FORMAT = "criteria_group_label_format";
 	public static final String ECRF_GROUP_LABEL_FORMAT = "ecrf_group_label_format";
 	public static final String MASS_MAIL_GROUP_LABEL_FORMAT = "mass_mail_group_label_format";
+	public static final String DEPARTMENT_GROUP_LABEL_FORMAT = "department_group_label_format";
 	public static final String INPUT_FIELD_GROUP_LABEL_FORMAT = "input_field_group_label_format";
 	public static final String INVENTORY_GROUP_LABEL_FORMAT = "inventory_group_label_format";
 	public static final String STAFF_GROUP_LABEL_FORMAT = "staff_group_label_format";

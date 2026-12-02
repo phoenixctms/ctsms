@@ -16,6 +16,8 @@ import java.util.Iterator;
 import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
 
+import org.phoenixctms.ctsms.util.ServiceUtil;
+import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.adapt.JobCollisionFinder;
 import org.phoenixctms.ctsms.domain.Criteria;
 import org.phoenixctms.ctsms.domain.InputField;
@@ -102,6 +104,7 @@ public class JobServiceImpl extends JobServiceBase {
 		result += (job.getProbandId() != null) ? 1 : 0;
 		result += (job.getInputFieldId() != null) ? 1 : 0;
 		result += (job.getCriteriaId() != null) ? 1 : 0;
+		result += (job.getDepartmentId() != null) ? 1 : 0;
 		return result;
 	}
 
@@ -116,6 +119,9 @@ public class JobServiceImpl extends JobServiceBase {
 					break;
 				case INPUT_FIELD_JOB:
 					CheckIDUtil.checkInputFieldId(id, this.getInputFieldDao());
+					break;
+				case DEPARTMENT_JOB:
+					CheckIDUtil.checkDepartmentId(id, this.getDepartmentDao());
 					break;
 				case INVENTORY_CRITERIA_JOB:
 					if (!DBModule.INVENTORY_DB.equals(CheckIDUtil.checkCriteriaId(id, this.getCriteriaDao()).getModule())) {
@@ -154,6 +160,11 @@ public class JobServiceImpl extends JobServiceBase {
 					break;
 				case MASS_MAIL_CRITERIA_JOB:
 					if (!DBModule.MASS_MAIL_DB.equals(CheckIDUtil.checkCriteriaId(id, this.getCriteriaDao()).getModule())) {
+						throw L10nUtil.initServiceException(ServiceExceptionCodes.JOB_WRONG_CRITERIA_MODULE);
+					}
+					break;
+				case DEPARTMENT_CRITERIA_JOB:
+					if (!DBModule.DEPARTMENT_DB.equals(CheckIDUtil.checkCriteriaId(id, this.getCriteriaDao()).getModule())) {
 						throw L10nUtil.initServiceException(ServiceExceptionCodes.JOB_WRONG_CRITERIA_MODULE);
 					}
 					break;
@@ -228,6 +239,13 @@ public class JobServiceImpl extends JobServiceBase {
 					throw L10nUtil.initServiceException(ServiceExceptionCodes.JOB_INPUT_FIELD_ONLY_ALLOWED);
 				}
 				break;
+			case DEPARTMENT_JOB:
+				CheckIDUtil.checkDepartmentId(jobIn.getDepartmentId(), this.getDepartmentDao());
+				if (numIdsSet(jobIn) > 1) {
+					// no other references must be set...
+					throw L10nUtil.initServiceException(ServiceExceptionCodes.JOB_DEPARTMENT_ONLY_ALLOWED);
+				}
+				break;
 			case INVENTORY_CRITERIA_JOB:
 				if (!DBModule.INVENTORY_DB.equals(CheckIDUtil.checkCriteriaId(jobIn.getCriteriaId(), this.getCriteriaDao()).getModule())) {
 					throw L10nUtil.initServiceException(ServiceExceptionCodes.JOB_WRONG_CRITERIA_MODULE);
@@ -300,6 +318,15 @@ public class JobServiceImpl extends JobServiceBase {
 					throw L10nUtil.initServiceException(ServiceExceptionCodes.JOB_CRITERIA_ONLY_ALLOWED);
 				}
 				break;
+			case DEPARTMENT_CRITERIA_JOB:
+				if (!DBModule.DEPARTMENT_DB.equals(CheckIDUtil.checkCriteriaId(jobIn.getCriteriaId(), this.getCriteriaDao()).getModule())) {
+					throw L10nUtil.initServiceException(ServiceExceptionCodes.JOB_WRONG_CRITERIA_MODULE);
+				}
+				if (numIdsSet(jobIn) > 1) {
+					// no other references must be set...
+					throw L10nUtil.initServiceException(ServiceExceptionCodes.JOB_CRITERIA_ONLY_ALLOWED);
+				}
+				break;
 			default:
 				// not supported for now...
 				throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_JOB_MODULE, DefaultMessages.UNSUPPORTED_JOB_MODULE,
@@ -308,7 +335,7 @@ public class JobServiceImpl extends JobServiceBase {
 		if ((type.isDaily()
 				|| type.isWeekly()
 				|| type.isMonthly())
-				&& (new JobCollisionFinder(type.getModule(), this.getJobDao(), this.getTrialDao(), this.getProbandDao(), this.getInputFieldDao(), this.getCriteriaDao()))
+				&& (new JobCollisionFinder(type.getModule(), this.getJobDao(), this.getTrialDao(), this.getProbandDao(), this.getInputFieldDao(), this.getCriteriaDao(), this.getDepartmentDao()))
 						.collides(jobIn)) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.JOB_ALREADY_EXISTS, L10nUtil.getJobTypeName(Locales.USER, type.getNameL10nKey()));
 		}
@@ -351,6 +378,9 @@ public class JobServiceImpl extends JobServiceBase {
 			case INPUT_FIELD_JOB:
 				logSystemMessage(job.getInputField(), result.getInputField(), now, user, SystemMessageCodes.JOB_CREATED, result, null, journalEntryDao);
 				break;
+			case DEPARTMENT_JOB:
+				ServiceUtil.logSystemMessage(job.getDepartment(), result.getDepartment(), now, user, SystemMessageCodes.JOB_CREATED, result, null, journalEntryDao);
+				break;
 			case INVENTORY_CRITERIA_JOB:
 			case STAFF_CRITERIA_JOB:
 			case COURSE_CRITERIA_JOB:
@@ -359,6 +389,7 @@ public class JobServiceImpl extends JobServiceBase {
 			case PROBAND_CRITERIA_JOB:
 			case USER_CRITERIA_JOB:
 			case MASS_MAIL_CRITERIA_JOB:
+			case DEPARTMENT_CRITERIA_JOB:
 				logSystemMessage(job.getCriteria(), result.getCriteria(), now, user, SystemMessageCodes.JOB_CREATED, result, null, journalEntryDao);
 				break;
 			default:
@@ -400,6 +431,10 @@ public class JobServiceImpl extends JobServiceBase {
 				case INPUT_FIELD_JOB:
 					logSystemMessage(job.getInputField(), result.getInputField(), now, user, SystemMessageCodes.JOB_UPDATED, result, original, journalEntryDao);
 					break;
+				case DEPARTMENT_JOB:
+					ServiceUtil.logSystemMessage(job.getDepartment(), result.getDepartment(), now, user, SystemMessageCodes.JOB_UPDATED, result, original,
+							journalEntryDao);
+					break;
 				case INVENTORY_CRITERIA_JOB:
 				case STAFF_CRITERIA_JOB:
 				case COURSE_CRITERIA_JOB:
@@ -408,6 +443,7 @@ public class JobServiceImpl extends JobServiceBase {
 				case PROBAND_CRITERIA_JOB:
 				case USER_CRITERIA_JOB:
 				case MASS_MAIL_CRITERIA_JOB:
+				case DEPARTMENT_CRITERIA_JOB:
 					logSystemMessage(job.getCriteria(), result.getCriteria(), now, user, SystemMessageCodes.JOB_UPDATED, result, original, journalEntryDao);
 					break;
 				default:
@@ -449,6 +485,12 @@ public class JobServiceImpl extends JobServiceBase {
 				jobDao.remove(job);
 				logSystemMessage(inputField, result.getInputField(), now, user, SystemMessageCodes.JOB_DELETED, result, null, journalEntryDao);
 				break;
+			case DEPARTMENT_JOB:
+				Department department = job.getDepartment(); // one-way: the department has no collection of its jobs
+				job.setDepartment(null);
+				jobDao.remove(job);
+				ServiceUtil.logSystemMessage(department, result.getDepartment(), now, user, SystemMessageCodes.JOB_DELETED, result, null, journalEntryDao);
+				break;
 			case INVENTORY_CRITERIA_JOB:
 			case STAFF_CRITERIA_JOB:
 			case COURSE_CRITERIA_JOB:
@@ -457,6 +499,7 @@ public class JobServiceImpl extends JobServiceBase {
 			case PROBAND_CRITERIA_JOB:
 			case USER_CRITERIA_JOB:
 			case MASS_MAIL_CRITERIA_JOB:
+			case DEPARTMENT_CRITERIA_JOB:
 				Criteria criteria = job.getCriteria();
 				criteria.removeJobs(job);
 				job.setCriteria(null);
