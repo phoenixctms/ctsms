@@ -96,9 +96,11 @@ function handleUpdateDepartmentTabTitles(xhr, status, args) {
 }
 
 // the signup settings editor: Ctrl-Space suggests the keys Signup understands at the cursor (the keys of the template,
-// by their parent path, see DepartmentSignupSettingsBean.getHintsJson)
-var signupSettingsKeyHints = {};
-var SIGNUP_SETTINGS_NAMED_CHILDREN_KEYS = [ "ctsms_sites", "credentials", "mass_mail" ];
+// by their parent path, and the keys whose children are names, see DepartmentSignupSettingsBean.getHintsJson)
+var signupSettingsKeyHints = {
+	keys : {},
+	namedChildren : []
+};
 
 // a line without its comment mark ("#key:" of the template counts like "key:"), its indent and its key
 function _parseSignupSettingsLine(text) {
@@ -120,7 +122,7 @@ function _getSignupSettingsParentPath(cm, lineNumber, indent) {
 		}
 	}
 	for (var j = 1; j < path.length; j++) {
-		if (SIGNUP_SETTINGS_NAMED_CHILDREN_KEYS.indexOf(path[j - 1]) >= 0) {
+		if (signupSettingsKeyHints.namedChildren.indexOf(path[j - 1]) >= 0) {
 			path[j] = "*";
 		}
 	}
@@ -134,7 +136,7 @@ function signupSettingsHint(cm) {
 	if (match == null) {
 		return null; // not at a key
 	}
-	var keys = signupSettingsKeyHints[_getSignupSettingsParentPath(cm, cursor.line, match[2].length)];
+	var keys = signupSettingsKeyHints.keys[_getSignupSettingsParentPath(cm, cursor.line, match[2].length)];
 	if (keys == null) {
 		return null;
 	}
