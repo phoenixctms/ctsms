@@ -420,7 +420,9 @@ public class JobServiceImpl extends JobServiceBase {
 		jobDao.update(job);
 		JobOutVO result = jobDao.toJobOutVO(job);
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
-		if (!result.getStatus().equals(original.getStatus())) {
+		// a frequent job (e.g. sending mass mails every few minutes) would fill the journal with each run; only its failures and recoveries are logged:
+		boolean logStatusChange = !job.getType().isFrequent() || JobStatus.FAILED.equals(result.getStatus()) || JobStatus.FAILED.equals(original.getStatus());
+		if (logStatusChange && !result.getStatus().equals(original.getStatus())) {
 			switch (job.getType().getModule()) {
 				case TRIAL_JOB:
 					logSystemMessage(job.getTrial(), result.getTrial(), now, user, SystemMessageCodes.JOB_UPDATED, result, original, journalEntryDao);
