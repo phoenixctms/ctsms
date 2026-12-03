@@ -125,7 +125,8 @@ public final class ExecUtil {
 		if (!CommonUtil.isEmptyString(departmentL10nKey)) {
 			department = departmentDao.searchUniqueNameL10nKey(departmentL10nKey);
 			if (department == null) {
-				jobOutput.println("no matching department for l10n name " + departmentL10nKey);
+				// never fall back to all departments (a task given an unknown site would process every site):
+				throw new IllegalArgumentException("no matching department for l10n name " + departmentL10nKey);
 			}
 		} else {
 			department = null;

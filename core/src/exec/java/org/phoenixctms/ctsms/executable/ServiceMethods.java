@@ -578,15 +578,7 @@ public class ServiceMethods {
 	 * department only (without, the items marked for deletion of all departments the user may delete).
 	 */
 	public Long getDepartmentId(String departmentL10nKey) throws Exception {
-		if (CommonUtil.isEmptyString(departmentL10nKey)) {
-			return null;
-		}
-		Long departmentId = ExecUtil.departmentL10nKeyToId(departmentL10nKey, departmentDao, jobOutput);
-		if (departmentId == null) {
-			// never fall back to all departments:
-			throw new IllegalArgumentException("unknown department " + departmentL10nKey);
-		}
-		return departmentId;
+		return ExecUtil.departmentL10nKeyToId(departmentL10nKey, departmentDao, jobOutput);
 	}
 
 	private static SearchParameter[] deferredDeleteParameters(Long departmentId, String departmentPath, SearchParameter... more) {
