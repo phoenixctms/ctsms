@@ -770,6 +770,16 @@ public final class L10nUtil {
 		return CommonUtil.getBundle(getInputFieldL10nBundleBasename(bundle), CommonUtil.isEmptyString(locale) ? Locale.ROOT : CommonUtil.localeFromString(locale));
 	}
 
+	/**
+	 * The texts of the .properties files (classpath copy and CTSMS_PROPERTIES overloads, without the database texts and
+	 * without the locale fallback) of an editable localization bundle, for a locale string ("" or null for the root bundle),
+	 * sorted by key; the database texts take precedence over them.
+	 */
+	public static String getInputFieldL10nPropertiesText(L10nBundle bundle, String locale) throws IOException {
+		return InputFieldL10nTextUtil.toText(BundleControl.getPropertiesTexts(getInputFieldL10nBundleBasename(bundle),
+				CommonUtil.isEmptyString(locale) ? Locale.ROOT : CommonUtil.localeFromString(locale), CommonUtil.class.getClassLoader()));
+	}
+
 	// the keys with a text of their own per bundle and locale (see getInputFieldL10nOwnKeys), cleared with the bundle caches:
 	// replaced rather than cleared, so a computation still running when it is cleared stores its outdated keys in the dropped map:
 	private static volatile ConcurrentHashMap<String, Set<String>> inputFieldL10nOwnKeysCache = new ConcurrentHashMap<String, Set<String>>();

@@ -1713,6 +1713,14 @@ public class InputFieldServiceImpl
 	}
 
 	@Override
+	protected String handleGetInputFieldL10nPropertiesText(AuthenticationVO auth, L10nBundle bundle, String locale) throws Exception {
+		if (!CommonUtil.isInputFieldL10nBundle(bundle)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.L10N_BUNDLE_NOT_SUPPORTED, String.valueOf(bundle));
+		}
+		return L10nUtil.getInputFieldL10nPropertiesText(bundle, L10nTextRevisions.checkLocale(locale));
+	}
+
+	@Override
 	protected Collection<L10nKeyLocalesVO> handleGetInputFieldL10nKeyLocales(AuthenticationVO auth, L10nBundle bundle, Set<String> l10nKeys)
 			throws Exception {
 		ArrayList<L10nKeyLocalesVO> result = new ArrayList<L10nKeyLocalesVO>();

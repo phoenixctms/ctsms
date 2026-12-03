@@ -42,6 +42,7 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 		private String originalText;
 		private Long version;
 		private L10nTextOutVO out;
+		private String propertiesText;
 
 		private L10nTextEditor(L10nBundle bundle) {
 			this.bundle = bundle;
@@ -66,15 +67,31 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 			return out;
 		}
 
+		/**
+		 * The texts of the .properties files in the locale (read-only; the database texts take precedence).
+		 */
+		public String getPropertiesText() {
+			return propertiesText;
+		}
+
 		public String getText() {
 			return text;
 		}
 
-		private void load(L10nTextOutVO out) {
+		public boolean isPropertiesTextEmpty() {
+			return propertiesText == null || propertiesText.trim().length() == 0;
+		}
+
+		private void load(L10nTextOutVO out, String propertiesText) {
 			this.out = out;
 			text = out != null ? out.getText() : "";
 			originalText = text;
 			version = out != null ? out.getVersion() : null;
+			this.propertiesText = propertiesText;
+		}
+
+		public void setPropertiesText(String propertiesText) {
+			// read-only: the posted value of the read-only editor is ignored
 		}
 
 		public void setText(String text) {
@@ -148,6 +165,10 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 	/**
 	 * The label of an editor, naming the language of its texts (e.g. "Global list of eCRF section texts in German:").
 	 */
+	public String getPropertiesEditorLabel() {
+		return Messages.getMessage(MessageCodes.L10N_PROPERTIES_EDITOR_LABEL, getEditorLocaleLabel());
+	}
+
 	public String getBundleEditorLabel(L10nBundle bundle) {
 		return bundle != null ? Messages.getMessage(getBundleMessageCode(MessageCodes.INPUT_FIELD_L10N_BUNDLE_EDITOR_LABEL_PREFIX, bundle), getEditorLocaleLabel()) : "";
 	}
@@ -357,6 +378,11 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 	 */
 	protected abstract L10nTextOutVO loadL10nText(L10nBundle bundle, String locale) throws AuthenticationException, AuthorisationException, ServiceException;
 
+	/**
+	 * The texts of the .properties files of the bundle in the locale (classpath and CTSMS_PROPERTIES overloads, without the database texts).
+	 */
+	protected abstract String loadL10nPropertiesText(L10nBundle bundle, String locale) throws AuthenticationException, AuthorisationException, ServiceException;
+
 	private void loadMissingKeys() {
 		missingKeys = new ArrayList<L10nMissingKeyVO>();
 		if (entityId != null) {
@@ -373,15 +399,17 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 
 	private void loadText(L10nTextEditor editor) {
 		L10nTextOutVO out = null;
+		String propertiesText = null;
 		try {
 			out = loadL10nText(editor.getBundle(), locale);
+			propertiesText = loadL10nPropertiesText(editor.getBundle(), locale);
 		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
 		} catch (AuthenticationException e) {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
 			WebUtil.publishException(e);
 		}
-		editor.load(out);
+		editor.load(out, propertiesText);
 	}
 
 	private void loadTexts() {
@@ -423,7 +451,8 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 		try {
 			L10nTextOutVO out = saveL10nText(in);
 			Long previousVersion = editor.version;
-			editor.load(out);
+			// a save does not change the .properties files:
+			editor.load(out, editor.propertiesText);
 			if (out != null && (previousVersion == null || out.getVersion() != previousVersion.longValue())) {
 				addOperationSuccessMessage(MessageCodes.INPUT_FIELD_L10N_TEXT_SAVED);
 			} else {

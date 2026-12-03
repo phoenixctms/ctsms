@@ -6,7 +6,6 @@ import javax.annotation.PostConstruct;
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.ViewScoped;
 
-import org.phoenixctms.ctsms.vo.DepartmentAssociationCountsVO;
 import org.phoenixctms.ctsms.web.bundle.DepartmentLabels;
 import org.phoenixctms.ctsms.web.model.ManagedBeanBase;
 import org.phoenixctms.ctsms.web.model.department.DepartmentAssociationLazyModel.Association;
@@ -23,7 +22,6 @@ import org.phoenixctms.ctsms.web.util.WebUtil;
 public class DepartmentAssociationBean extends ManagedBeanBase {
 
 	private Long departmentId;
-	private DepartmentAssociationCountsVO counts;
 	private LinkedHashMap<String, DepartmentAssociationLazyModel> models;
 
 	public DepartmentAssociationBean() {
@@ -41,42 +39,13 @@ public class DepartmentAssociationBean extends ManagedBeanBase {
 		return CHANGE_OUTCOME;
 	}
 
-	private Long getCount(Association association) {
-		if (counts != null) {
-			switch (association) {
-				case USERS:
-					return counts.getUsers();
-				case STAFF:
-					return counts.getStaff();
-				case INVENTORY:
-					return counts.getInventory();
-				case COURSES:
-					return counts.getCourses();
-				case TRIALS:
-					return counts.getTrials();
-				case PROBANDS:
-					return counts.getProbands();
-				case MASS_MAILS:
-					return counts.getMassMails();
-				default:
-					break;
-			}
-		}
-		return null;
-	}
-
 	public DepartmentAssociationLazyModel getModel(String association) {
 		return models.get(association);
 	}
 
 	// a StringBuilder, as the JSF 2.1 annotation scanner may miss a bean with string concatenation (invokedynamic), see JsfAnnotationScanCheck:
 	public String getTabTitle(String association) {
-		Long count = getCount(Association.valueOf(association));
-		String prefix = new StringBuilder("department_associations_").append(association.toLowerCase()).toString();
-		if (count != null) {
-			return DepartmentLabels.getMessageLocalized(new StringBuilder(prefix).append("_tab_title_with_count").toString(), count);
-		}
-		return DepartmentLabels.getStringLocalized(new StringBuilder(prefix).append("_tab_title").toString());
+		return DepartmentLabels.getStringLocalized(new StringBuilder("department_associations_").append(association.toLowerCase()).append("_tab_title").toString());
 	}
 
 	@PostConstruct
@@ -85,7 +54,6 @@ public class DepartmentAssociationBean extends ManagedBeanBase {
 	}
 
 	private void initSets() {
-		counts = DepartmentBean.getAssociationCounts(departmentId);
 		for (DepartmentAssociationLazyModel model : models.values()) {
 			model.setDepartmentId(departmentId);
 			model.updateRowCount();
@@ -108,9 +76,5 @@ public class DepartmentAssociationBean extends ManagedBeanBase {
 			model.updateRowCount();
 		}
 		DataTable.clearFilters(tableId);
-	}
-
-	public boolean isTabEmphasized(String association) {
-		return WebUtil.isTabCountEmphasized(getCount(Association.valueOf(association)));
 	}
 }
