@@ -20,6 +20,7 @@ import java.sql.Timestamp;
 import java.text.MessageFormat;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
@@ -1003,6 +1004,15 @@ public final class CoreUtil implements ApplicationContextAware {
 		public String getJwt() {
 			return jwt;
 		}
+	}
+
+	/**
+	 * The DBTool command (setting db_tool) with the given arguments, e.g. for the job dispatcher starting one DBTool per department.
+	 */
+	public static String[] getDbToolCommand(String... arguments) {
+		ArrayList<String> command = new ArrayList<String>(Arrays.asList(splitCommand(Settings.getString(SettingCodes.DB_TOOL, Bundle.SETTINGS, DefaultSettings.DB_TOOL))));
+		command.addAll(Arrays.asList(arguments));
+		return command.toArray(new String[command.size()]);
 	}
 
 	public static Process launchJob(AuthenticationVO auth, Job job, boolean blocking, Authenticator authenticator) throws IllegalArgumentException {

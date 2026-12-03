@@ -94,11 +94,15 @@ public class DBTool {
 		if (line.hasOption(DBToolOptions.AUTH_SECRET_OPT)) {
 			return "secret_" + line.getOptionValue(DBToolOptions.AUTH_SECRET_OPT);
 		}
+		// a JWT login locks like a login of the user it names (the cron user of a department), so the jobs of two departments
+		// do not share a lock, while two runs of a task for the same department still exclude each other:
 		if (line.hasOption(DBToolOptions.AUTH_OPT)) {
-			return "jwt";
+			String jwtUsername = ExecUtil.getJwtUsername(line.getOptionValue(DBToolOptions.AUTH_OPT));
+			return jwtUsername != null ? jwtUsername : "jwt";
 		}
 		if (!line.hasOption(DBToolOptions.USERNAME_OPT) && !CommonUtil.isEmptyString(getEnvironmentJwt())) {
-			return "jwt";
+			String jwtUsername = ExecUtil.getJwtUsername(getEnvironmentJwt());
+			return jwtUsername != null ? jwtUsername : "jwt";
 		}
 		if (line.hasOption(DBToolOptions.USERNAME_OPT)) {
 			return line.getOptionValue(DBToolOptions.USERNAME_OPT);

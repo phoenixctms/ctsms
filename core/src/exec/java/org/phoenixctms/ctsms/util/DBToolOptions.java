@@ -15,9 +15,10 @@ public final class DBToolOptions {
 	private enum LockId {
 
 		DEFAULT_LOCK_ID("dbtool"),
-		NOTIFICATION_LOCK_ID("dbtool.notification"),
+		// per user: the notifications of each department are a site job of its own
+		NOTIFICATION_LOCK_ID("dbtool.notification.{0}"),
 		MASS_MAIL_LOCK_ID("dbtool.massmail.{0}"),
-		VALIDATE_ECRF_LOCK_ID("dbtool.validateecrf"),
+		VALIDATE_ECRF_LOCK_ID("dbtool.validateecrf.{0}"),
 		// one lock per schedule, so e.g. a long daily run does not make the weekly run that starts a minute later fail:
 		JOB_LOCK_ID("dbtool.job.{0}"),
 		WEEKLY_JOB_LOCK_ID("dbtool.weeklyjob.{0}"),
