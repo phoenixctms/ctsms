@@ -3993,18 +3993,16 @@ public final class ServiceUtil {
 	}
 
 	public static Collection<PermissionProfileVO> getPermissionProfiles(PermissionProfileGroup profileGroup, Locales locale) {
-		Collection<PermissionProfileVO> result;
-		PermissionProfile[] permissionProfiles = PermissionProfile.values();
-		if (permissionProfiles != null) {
-			result = new ArrayList<PermissionProfileVO>(permissionProfiles.length);
-			for (int i = 0; i < permissionProfiles.length; i++) {
-				PermissionProfileGroup group = PermissionProfileGrouping.getGroupFromPermissionProfile(permissionProfiles[i]);
-				if (profileGroup == null || profileGroup.equals(group)) {
-					result.add(L10nUtil.createPermissionProfileVO(locale, permissionProfiles[i]));
-				}
+		// in the order of PermissionProfileGrouping (the order of the permission tab), not of the enumeration, whose literals
+		// of later modules (e.g. the site profiles) come last; profiles without a group (none) follow:
+		LinkedHashSet<PermissionProfile> permissionProfiles = new LinkedHashSet<PermissionProfile>(PermissionProfileGrouping.getProfiles());
+		permissionProfiles.addAll(Arrays.asList(PermissionProfile.values()));
+		Collection<PermissionProfileVO> result = new ArrayList<PermissionProfileVO>(permissionProfiles.size());
+		for (PermissionProfile permissionProfile : permissionProfiles) {
+			PermissionProfileGroup group = PermissionProfileGrouping.getGroupFromPermissionProfile(permissionProfile);
+			if (profileGroup == null || profileGroup.equals(group)) {
+				result.add(L10nUtil.createPermissionProfileVO(locale, permissionProfile));
 			}
-		} else {
-			result = new ArrayList<PermissionProfileVO>();
 		}
 		return result;
 	}
