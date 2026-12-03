@@ -1154,6 +1154,21 @@ if get_database_version() < '010901028' then
   ALTER TABLE L10N_TEXT RENAME CONSTRAINT input_field_l10n_text_bundle_locale_version_key TO l10n_text_bundle_locale_version_key;
   UPDATE L10N_TEXT SET BUNDLE = 'INPUT_FIELD_' || BUNDLE WHERE BUNDLE IN ('NAMES', 'TITLES', 'COMMENTS', 'TEXT_PRESETS', 'VALIDATION_ERROR_MSGS');
 
+  -- the settings of each Signup web app (bulk-processor), by its signup instance name (site module, signup settings tab):
+  create table SIGNUP_INSTANCE (
+    ID BIGINT not null,
+    NAME CHARACTER VARYING(1024) not null unique,
+    SETTINGS TEXT not null,
+    VERSION BIGINT not null,
+    MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
+    MODIFIED_USER_FK BIGINT not null,
+    primary key (ID)
+  );
+  alter table SIGNUP_INSTANCE
+    add constraint SIGNUP_INSTANCE_MODIFIED_USER_FKC
+    foreign key (MODIFIED_USER_FK)
+    references USERS;
+
   perform set_database_version('010901028');
 
 end if;

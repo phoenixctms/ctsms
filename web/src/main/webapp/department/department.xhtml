@@ -80,6 +80,16 @@
 						</c:if>
 					</p:tab>
 					<p:tab
+						id="departmentsignupsettings"
+						rendered="#{sessionScopeBean.departmentVisibleTabSet.contains('departmentsignupsettings')}"
+						disabled="#{!departmentBean.created}"
+						titleStyleClass="ctsms-tabtitle"
+						title="#{sessionScopeBean.departmentTabTitles['departmentsignupsettings']}">
+						<c:if test="#{applicationScopeBean.isTabBuilt('departmentsignupsettings')}">
+							<ui:include src="/META-INF/includes/department/departmentSignupSettings.xhtml" />
+						</c:if>
+					</p:tab>
+					<p:tab
 						id="departmentassociations"
 						rendered="#{sessionScopeBean.departmentVisibleTabSet.contains('departmentassociations')}"
 						disabled="#{!departmentBean.created}"

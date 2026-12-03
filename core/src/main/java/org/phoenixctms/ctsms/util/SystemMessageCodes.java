@@ -370,4 +370,7 @@ public interface SystemMessageCodes {
 	public static final String DEPARTMENT_DELETED = "department_deleted";
 	public static final String DEPARTMENT_L10N_TEXT_UPDATED = "department_l10n_text_updated";
 	public static final String TRUSTED_HOSTS_UPDATED = "trusted_hosts_updated";
+	public static final String SIGNUP_INSTANCE_CREATED = "signup_instance_created";
+	public static final String SIGNUP_INSTANCE_UPDATED = "signup_instance_updated";
+	public static final String SIGNUP_INSTANCE_DELETED = "signup_instance_deleted";
 }
