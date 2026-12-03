@@ -134,7 +134,8 @@
 					<h:outputText value="#{department.vo.nameL10nKey}" />
 				</p:column>
 
-				<p:column sortBy="#{department.vo.visible}">
+				<p:column sortBy="#{department.vo.visible}" filterBy="#{department.vo.visible}"
+					filterOptions="#{sessionScopeBean.filterBooleans}">
 					<f:facet name="header">
 						<h:outputText
 							value="#{departmentlabels.search_department_result_list_department_visible_column}" />

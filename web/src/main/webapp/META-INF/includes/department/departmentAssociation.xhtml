@@ -21,59 +21,610 @@
 				<p:tabView id="association_lists">
 					<p:tab titleStyleClass="#{departmentAssociationBean.isTabEmphasized('USERS') ? 'ctsms-tabtitle-emphasized' : 'ctsms-tabtitle'}"
 						title="#{departmentAssociationBean.getTabTitle('USERS')}">
-						<ui:include src="departmentAssociationTable.xhtml">
-							<ui:param name="association" value="USERS" />
-							<ui:param name="tableId" value="user_list" />
-							<ui:param name="openFunction" value="openUser" />
-						</ui:include>
+						<h:panelGrid columns="1" cellpadding="0" styleClass="ctsms-content-panelgrid">
+							<p:dataTable styleClass="ctsms-datatable" lazy="true"
+									rows="#{dataTablesRowsFullPageTab}"
+									paginator="#{dataTablesPaginatorFullPageTab}"
+									paginatorTemplate="#{dataTablesPaginatorTemplateFullPageTab}"
+									rowsPerPageTemplate="#{dataTablesRowsPerPageTemplateFullPageTab}"
+									paginatorPosition="#{dataTablesPaginatorPositionFullPageTab}"
+									pageLinks="#{dataTablesPageLinksFullPageTab}"
+									paginatorAlwaysVisible="#{dataTablesPaginatorAlwaysVisibleFullPageTab}"
+									scrollable="#{dataTablesScrollableFullPageTab}"
+									scrollHeight="#{dataTablesScrollHeightFullPageTab}"
+									resizableColumns="#{dataTablesResizableColumnsFullPageTab}"
+									sortBy="#{row.vo.id}"
+									emptyMessage="#{labels.datatable_permission_empty_message}"
+									var="row" value="#{departmentAssociationBean.getModel('USERS')}"
+									id="user_list">
+								<p:ajax event="page" listener="#{departmentAssociationBean.getModel('USERS').handlePageChanged}" />
+								<f:facet name="header">
+									<h:panelGrid columns="3" cellpadding="0"
+											columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
+										<h:outputText value="#{departmentAssociationBean.getModel('USERS').rowCount} #{departmentlabels.department_associations_users_list_header}" />
+										<ui:include src="../shared/ajaxStatus.xhtml" />
+										<p:commandButton process="@this"
+											actionListener="#{departmentAssociationBean.refresh('USERS', 'user_list')}"
+											title="#{labels.update_datatable_button_title}"
+											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											ajax="true"
+											update=":tabView:departmentassociation_form:association_lists:user_list" />
+									</h:panelGrid>
+								</f:facet>
+								<p:column sortBy="#{row.vo.id}" filterBy="#{row.vo.id}">
+									<f:facet name="header">
+										<h:outputText value="#{labels.id_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.id}" />
+								</p:column>
+								<p:column sortBy="#{row.vo.name}" filterBy="#{row.vo.name}">
+									<f:facet name="header">
+										<h:outputText value="#{userlabels.search_user_result_list_user_name_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.name}" />
+								</p:column>
+								<p:column filterBy="#{row.vo.identity.personParticulars.lastName}">
+									<f:facet name="header">
+										<h:outputText value="#{userlabels.search_user_result_list_identity_last_name_column}" />
+									</f:facet>
+									<ui:include src="../shared/listIcon.xhtml">
+										<ui:param name="label" value="#{row.vo.identity.name}" />
+										<ui:param name="icon" value="#{row.vo.identity.category.nodeStyleClass}" />
+										<ui:param name="rendered" value="true" />
+									</ui:include>
+								</p:column>
+								<p:column sortBy="#{row.vo.parent}" filterBy="#{row.vo.parent.name}">
+									<f:facet name="header">
+										<h:outputText value="#{userlabels.search_user_result_list_parent_column}" />
+									</f:facet>
+									<ui:include src="../shared/listIcon.xhtml">
+										<ui:param name="label" value="#{row.vo.parent.name}" />
+										<ui:param name="icon" value="#{empty row.vo.parent.identity ? '' : row.vo.parent.identity.category.nodeStyleClass}" />
+										<ui:param name="rendered" value="true" />
+									</ui:include>
+								</p:column>
+								<p:column filterBy="#{row.vo.authMethod}" filterOptions="#{sessionScopeBean.filterAuthenticationTypes}">
+									<f:facet name="header">
+										<h:outputText value="#{userlabels.search_user_result_list_auth_method_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.authMethod.name}" />
+								</p:column>
+								<p:column sortBy="#{row.vo.locked}">
+									<f:facet name="header">
+										<h:outputText value="#{userlabels.search_user_result_list_unlocked_column}" />
+									</f:facet>
+									<ui:include src="../shared/listBooleanIcon.xhtml">
+										<ui:param name="value" value="#{!row.vo.locked}" />
+									</ui:include>
+								</p:column>
+								<p:column sortBy="#{row.vo.decrypt}">
+									<f:facet name="header">
+										<h:outputText value="#{userlabels.search_user_result_list_decrypt_column}" />
+									</f:facet>
+									<ui:include src="../shared/listBooleanIcon.xhtml">
+										<ui:param name="value" value="#{row.vo.decrypt}" />
+									</ui:include>
+								</p:column>
+								<p:column style="width:32px;">
+									<p:commandButton type="button" icon="ui-icon ui-icon-extlink"
+										title="#{labels.open_user_button_label}"
+										onclick="openUser(#{row.vo.id})" />
+								</p:column>
+							</p:dataTable>
+						</h:panelGrid>
 					</p:tab>
 					<p:tab titleStyleClass="#{departmentAssociationBean.isTabEmphasized('STAFF') ? 'ctsms-tabtitle-emphasized' : 'ctsms-tabtitle'}"
 						title="#{departmentAssociationBean.getTabTitle('STAFF')}">
-						<ui:include src="departmentAssociationTable.xhtml">
-							<ui:param name="association" value="STAFF" />
-							<ui:param name="tableId" value="staff_list" />
-							<ui:param name="openFunction" value="openStaff" />
-						</ui:include>
+						<h:panelGrid columns="1" cellpadding="0" styleClass="ctsms-content-panelgrid">
+							<p:dataTable styleClass="ctsms-datatable" lazy="true"
+									rows="#{dataTablesRowsFullPageTab}"
+									paginator="#{dataTablesPaginatorFullPageTab}"
+									paginatorTemplate="#{dataTablesPaginatorTemplateFullPageTab}"
+									rowsPerPageTemplate="#{dataTablesRowsPerPageTemplateFullPageTab}"
+									paginatorPosition="#{dataTablesPaginatorPositionFullPageTab}"
+									pageLinks="#{dataTablesPageLinksFullPageTab}"
+									paginatorAlwaysVisible="#{dataTablesPaginatorAlwaysVisibleFullPageTab}"
+									scrollable="#{dataTablesScrollableFullPageTab}"
+									scrollHeight="#{dataTablesScrollHeightFullPageTab}"
+									resizableColumns="#{dataTablesResizableColumnsFullPageTab}"
+									sortBy="#{row.vo.id}"
+									emptyMessage="#{labels.datatable_permission_empty_message}"
+									var="row" value="#{departmentAssociationBean.getModel('STAFF')}"
+									id="staff_list">
+								<p:ajax event="page" listener="#{departmentAssociationBean.getModel('STAFF').handlePageChanged}" />
+								<f:facet name="header">
+									<h:panelGrid columns="3" cellpadding="0"
+											columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
+										<h:outputText value="#{departmentAssociationBean.getModel('STAFF').rowCount} #{departmentlabels.department_associations_staff_list_header}" />
+										<ui:include src="../shared/ajaxStatus.xhtml" />
+										<p:commandButton process="@this"
+											actionListener="#{departmentAssociationBean.refresh('STAFF', 'staff_list')}"
+											title="#{labels.update_datatable_button_title}"
+											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											ajax="true"
+											update=":tabView:departmentassociation_form:association_lists:staff_list" />
+									</h:panelGrid>
+								</f:facet>
+								<p:column sortBy="#{row.vo.id}" filterBy="#{row.vo.id}">
+									<f:facet name="header">
+										<h:outputText value="#{labels.id_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.id}" />
+								</p:column>
+								<p:column filterBy="#{row.vo.personParticulars.lastName}">
+									<f:facet name="header">
+										<h:outputText value="#{stafflabels.search_staff_result_list_personparticulars_last_name_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.person ? row.vo.name : ''}" />
+								</p:column>
+								<p:column filterBy="#{row.vo.organisationParticulars.organisationName}">
+									<f:facet name="header">
+										<h:outputText value="#{stafflabels.search_staff_result_list_organisationparticulars_organisation_name_column}" />
+									</f:facet>
+									<h:outputText value="#{!row.vo.person ? row.vo.name : ''}" />
+								</p:column>
+								<p:column sortBy="#{row.vo.category}" filterBy="#{row.vo.category.id}" filterOptions="#{sessionScopeBean.filterStaffCategories}">
+									<f:facet name="header">
+										<h:outputText value="#{stafflabels.search_staff_result_list_staff_category_column}" />
+									</f:facet>
+									<ui:include src="../shared/listIcon.xhtml">
+										<ui:param name="label" value="#{row.vo.category.name}" />
+										<ui:param name="icon" value="#{row.vo.category.nodeStyleClass}" />
+										<ui:param name="rendered" value="true" />
+									</ui:include>
+								</p:column>
+								<p:column sortBy="#{row.vo.person}">
+									<f:facet name="header">
+										<h:outputText value="#{stafflabels.search_staff_result_list_person_column}" />
+									</f:facet>
+									<ui:include src="../shared/listBooleanIcon.xhtml">
+										<ui:param name="value" value="#{row.vo.person}" />
+									</ui:include>
+								</p:column>
+								<p:column sortBy="#{row.vo.employee}">
+									<f:facet name="header">
+										<h:outputText value="#{stafflabels.search_staff_result_list_employee_column}" />
+									</f:facet>
+									<ui:include src="../shared/listBooleanIcon.xhtml">
+										<ui:param name="value" value="#{row.vo.employee}" />
+									</ui:include>
+								</p:column>
+								<p:column sortBy="#{row.vo.parent}">
+									<f:facet name="header">
+										<h:outputText value="#{stafflabels.search_staff_result_list_parent_column}" />
+									</f:facet>
+									<ui:include src="../shared/listIcon.xhtml">
+										<ui:param name="label" value="#{row.vo.parent.name}" />
+										<ui:param name="icon" value="#{row.vo.parent.category.nodeStyleClass}" />
+										<ui:param name="rendered" value="true" />
+									</ui:include>
+								</p:column>
+								<p:column style="width:32px;">
+									<p:commandButton type="button" icon="ui-icon ui-icon-extlink"
+										title="#{labels.open_staff_button_label}"
+										onclick="openStaff(#{row.vo.id})" />
+								</p:column>
+							</p:dataTable>
+						</h:panelGrid>
 					</p:tab>
 					<p:tab titleStyleClass="#{departmentAssociationBean.isTabEmphasized('INVENTORY') ? 'ctsms-tabtitle-emphasized' : 'ctsms-tabtitle'}"
 						title="#{departmentAssociationBean.getTabTitle('INVENTORY')}">
-						<ui:include src="departmentAssociationTable.xhtml">
-							<ui:param name="association" value="INVENTORY" />
-							<ui:param name="tableId" value="inventory_list" />
-							<ui:param name="openFunction" value="openInventory" />
-						</ui:include>
+						<h:panelGrid columns="1" cellpadding="0" styleClass="ctsms-content-panelgrid">
+							<p:dataTable styleClass="ctsms-datatable" lazy="true"
+									rows="#{dataTablesRowsFullPageTab}"
+									paginator="#{dataTablesPaginatorFullPageTab}"
+									paginatorTemplate="#{dataTablesPaginatorTemplateFullPageTab}"
+									rowsPerPageTemplate="#{dataTablesRowsPerPageTemplateFullPageTab}"
+									paginatorPosition="#{dataTablesPaginatorPositionFullPageTab}"
+									pageLinks="#{dataTablesPageLinksFullPageTab}"
+									paginatorAlwaysVisible="#{dataTablesPaginatorAlwaysVisibleFullPageTab}"
+									scrollable="#{dataTablesScrollableFullPageTab}"
+									scrollHeight="#{dataTablesScrollHeightFullPageTab}"
+									resizableColumns="#{dataTablesResizableColumnsFullPageTab}"
+									sortBy="#{row.vo.id}"
+									emptyMessage="#{labels.datatable_permission_empty_message}"
+									var="row" value="#{departmentAssociationBean.getModel('INVENTORY')}"
+									id="inventory_list">
+								<p:ajax event="page" listener="#{departmentAssociationBean.getModel('INVENTORY').handlePageChanged}" />
+								<f:facet name="header">
+									<h:panelGrid columns="3" cellpadding="0"
+											columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
+										<h:outputText value="#{departmentAssociationBean.getModel('INVENTORY').rowCount} #{departmentlabels.department_associations_inventory_list_header}" />
+										<ui:include src="../shared/ajaxStatus.xhtml" />
+										<p:commandButton process="@this"
+											actionListener="#{departmentAssociationBean.refresh('INVENTORY', 'inventory_list')}"
+											title="#{labels.update_datatable_button_title}"
+											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											ajax="true"
+											update=":tabView:departmentassociation_form:association_lists:inventory_list" />
+									</h:panelGrid>
+								</f:facet>
+								<p:column sortBy="#{row.vo.id}" filterBy="#{row.vo.id}">
+									<f:facet name="header">
+										<h:outputText value="#{labels.id_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.id}" />
+								</p:column>
+								<p:column sortBy="#{row.vo.name}" filterBy="#{row.vo.name}">
+									<f:facet name="header">
+										<h:outputText value="#{inventorylabels.search_inventory_result_list_inventory_name_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.name}" />
+								</p:column>
+								<p:column sortBy="#{row.vo.category}" filterBy="#{row.vo.category.id}" filterOptions="#{sessionScopeBean.filterInventoryCategories}">
+									<f:facet name="header">
+										<h:outputText value="#{inventorylabels.search_inventory_result_list_inventory_category_column}" />
+									</f:facet>
+									<ui:include src="../shared/listIcon.xhtml">
+										<ui:param name="label" value="#{row.vo.category.name}" />
+										<ui:param name="icon" value="#{row.vo.category.nodeStyleClass}" />
+										<ui:param name="rendered" value="true" />
+									</ui:include>
+								</p:column>
+								<p:column sortBy="#{row.vo.owner}">
+									<f:facet name="header">
+										<h:outputText value="#{inventorylabels.search_inventory_result_list_owner_name_column}" />
+									</f:facet>
+									<ui:include src="../shared/listIcon.xhtml">
+										<ui:param name="label" value="#{row.vo.owner.name}" />
+										<ui:param name="icon" value="#{row.vo.owner.category.nodeStyleClass}" />
+										<ui:param name="rendered" value="true" />
+									</ui:include>
+								</p:column>
+								<p:column sortBy="#{row.vo.pieces}" filterBy="#{row.vo.pieces}">
+									<f:facet name="header">
+										<h:outputText value="#{inventorylabels.search_inventory_result_list_pieces_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.pieces}" />
+								</p:column>
+								<p:column sortBy="#{row.vo.parent}" filterBy="#{row.vo.parent.name}">
+									<f:facet name="header">
+										<h:outputText value="#{inventorylabels.search_inventory_result_list_parent_column}" />
+									</f:facet>
+									<ui:include src="../shared/listIcon.xhtml">
+										<ui:param name="label" value="#{row.vo.parent.name}" />
+										<ui:param name="icon" value="#{row.vo.parent.category.nodeStyleClass}" />
+										<ui:param name="rendered" value="true" />
+									</ui:include>
+								</p:column>
+								<p:column style="width:32px;">
+									<p:commandButton type="button" icon="ui-icon ui-icon-extlink"
+										title="#{labels.open_inventory_button_label}"
+										onclick="openInventory(#{row.vo.id})" />
+								</p:column>
+							</p:dataTable>
+						</h:panelGrid>
 					</p:tab>
 					<p:tab titleStyleClass="#{departmentAssociationBean.isTabEmphasized('COURSES') ? 'ctsms-tabtitle-emphasized' : 'ctsms-tabtitle'}"
 						title="#{departmentAssociationBean.getTabTitle('COURSES')}">
-						<ui:include src="departmentAssociationTable.xhtml">
-							<ui:param name="association" value="COURSES" />
-							<ui:param name="tableId" value="course_list" />
-							<ui:param name="openFunction" value="openCourse" />
-						</ui:include>
+						<h:panelGrid columns="1" cellpadding="0" styleClass="ctsms-content-panelgrid">
+							<p:dataTable styleClass="ctsms-datatable" lazy="true"
+									rows="#{dataTablesRowsFullPageTab}"
+									paginator="#{dataTablesPaginatorFullPageTab}"
+									paginatorTemplate="#{dataTablesPaginatorTemplateFullPageTab}"
+									rowsPerPageTemplate="#{dataTablesRowsPerPageTemplateFullPageTab}"
+									paginatorPosition="#{dataTablesPaginatorPositionFullPageTab}"
+									pageLinks="#{dataTablesPageLinksFullPageTab}"
+									paginatorAlwaysVisible="#{dataTablesPaginatorAlwaysVisibleFullPageTab}"
+									scrollable="#{dataTablesScrollableFullPageTab}"
+									scrollHeight="#{dataTablesScrollHeightFullPageTab}"
+									resizableColumns="#{dataTablesResizableColumnsFullPageTab}"
+									sortBy="#{row.vo.id}"
+									emptyMessage="#{labels.datatable_permission_empty_message}"
+									var="row" value="#{departmentAssociationBean.getModel('COURSES')}"
+									id="course_list">
+								<p:ajax event="page" listener="#{departmentAssociationBean.getModel('COURSES').handlePageChanged}" />
+								<f:facet name="header">
+									<h:panelGrid columns="3" cellpadding="0"
+											columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
+										<h:outputText value="#{departmentAssociationBean.getModel('COURSES').rowCount} #{departmentlabels.department_associations_courses_list_header}" />
+										<ui:include src="../shared/ajaxStatus.xhtml" />
+										<p:commandButton process="@this"
+											actionListener="#{departmentAssociationBean.refresh('COURSES', 'course_list')}"
+											title="#{labels.update_datatable_button_title}"
+											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											ajax="true"
+											update=":tabView:departmentassociation_form:association_lists:course_list" />
+									</h:panelGrid>
+								</f:facet>
+								<p:column sortBy="#{row.vo.id}" filterBy="#{row.vo.id}">
+									<f:facet name="header">
+										<h:outputText value="#{labels.id_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.id}" />
+								</p:column>
+								<p:column sortBy="#{row.vo.name}" filterBy="#{row.vo.name}">
+									<f:facet name="header">
+										<h:outputText value="#{courselabels.search_course_result_list_course_name_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.name}" />
+								</p:column>
+								<p:column sortBy="#{row.vo.category}" filterBy="#{row.vo.category.id}" filterOptions="#{sessionScopeBean.filterCourseCategories}">
+									<f:facet name="header">
+										<h:outputText value="#{courselabels.search_course_result_list_course_category_column}" />
+									</f:facet>
+									<ui:include src="../shared/listIcon.xhtml">
+										<ui:param name="label" value="#{row.vo.category.name}" />
+										<ui:param name="icon" value="#{row.vo.category.nodeStyleClass}" />
+										<ui:param name="rendered" value="true" />
+									</ui:include>
+								</p:column>
+								<p:column sortBy="#{row.vo.trial}" filterBy="#{row.vo.trial.name}">
+									<f:facet name="header">
+										<h:outputText value="#{courselabels.search_course_result_list_trial_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.trial.name}" />
+								</p:column>
+								<p:column sortBy="#{row.vo.stop}" filterBy="#{row.vo.stop}">
+									<f:facet name="header">
+										<h:outputText value="#{courselabels.search_course_result_list_course_stop_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.stop}">
+										<f:converter converterId="ctsms.Date" />
+										<f:attribute name="timeZone" value="#{applicationScopeBean.defaultTimeZone}" />
+									</h:outputText>
+								</p:column>
+								<p:column sortBy="#{row.vo.selfRegistration}">
+									<f:facet name="header">
+										<h:outputText value="#{courselabels.search_course_result_list_course_self_registration_column}" />
+									</f:facet>
+									<ui:include src="../shared/listBooleanIcon.xhtml">
+										<ui:param name="value" value="#{row.vo.selfRegistration}" />
+									</ui:include>
+								</p:column>
+								<p:column style="width:32px;">
+									<p:commandButton type="button" icon="ui-icon ui-icon-extlink"
+										title="#{labels.open_course_button_label}"
+										onclick="openCourse(#{row.vo.id})" />
+								</p:column>
+							</p:dataTable>
+						</h:panelGrid>
 					</p:tab>
 					<p:tab titleStyleClass="#{departmentAssociationBean.isTabEmphasized('TRIALS') ? 'ctsms-tabtitle-emphasized' : 'ctsms-tabtitle'}"
 						title="#{departmentAssociationBean.getTabTitle('TRIALS')}">
-						<ui:include src="departmentAssociationTable.xhtml">
-							<ui:param name="association" value="TRIALS" />
-							<ui:param name="tableId" value="trial_list" />
-							<ui:param name="openFunction" value="openTrial" />
-						</ui:include>
+						<h:panelGrid columns="1" cellpadding="0" styleClass="ctsms-content-panelgrid">
+							<p:dataTable styleClass="ctsms-datatable" lazy="true"
+									rows="#{dataTablesRowsFullPageTab}"
+									paginator="#{dataTablesPaginatorFullPageTab}"
+									paginatorTemplate="#{dataTablesPaginatorTemplateFullPageTab}"
+									rowsPerPageTemplate="#{dataTablesRowsPerPageTemplateFullPageTab}"
+									paginatorPosition="#{dataTablesPaginatorPositionFullPageTab}"
+									pageLinks="#{dataTablesPageLinksFullPageTab}"
+									paginatorAlwaysVisible="#{dataTablesPaginatorAlwaysVisibleFullPageTab}"
+									scrollable="#{dataTablesScrollableFullPageTab}"
+									scrollHeight="#{dataTablesScrollHeightFullPageTab}"
+									resizableColumns="#{dataTablesResizableColumnsFullPageTab}"
+									sortBy="#{row.vo.id}"
+									emptyMessage="#{labels.datatable_permission_empty_message}"
+									var="row" value="#{departmentAssociationBean.getModel('TRIALS')}"
+									id="trial_list">
+								<p:ajax event="page" listener="#{departmentAssociationBean.getModel('TRIALS').handlePageChanged}" />
+								<f:facet name="header">
+									<h:panelGrid columns="3" cellpadding="0"
+											columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
+										<h:outputText value="#{departmentAssociationBean.getModel('TRIALS').rowCount} #{departmentlabels.department_associations_trials_list_header}" />
+										<ui:include src="../shared/ajaxStatus.xhtml" />
+										<p:commandButton process="@this"
+											actionListener="#{departmentAssociationBean.refresh('TRIALS', 'trial_list')}"
+											title="#{labels.update_datatable_button_title}"
+											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											ajax="true"
+											update=":tabView:departmentassociation_form:association_lists:trial_list" />
+									</h:panelGrid>
+								</f:facet>
+								<p:column sortBy="#{row.vo.id}" filterBy="#{row.vo.id}">
+									<f:facet name="header">
+										<h:outputText value="#{labels.id_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.id}" />
+								</p:column>
+								<p:column sortBy="#{row.vo.name}" filterBy="#{row.vo.name}">
+									<f:facet name="header">
+										<h:outputText value="#{triallabels.search_trial_result_list_trial_name_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.name}" />
+								</p:column>
+								<p:column sortBy="#{row.vo.title}" filterBy="#{row.vo.title}">
+									<f:facet name="header">
+										<h:outputText value="#{triallabels.search_trial_result_list_trial_title_column}" />
+									</f:facet>
+									<h:outputText value="#{applicationScopeBean.clipStringTrailing(row.vo.title)}" />
+								</p:column>
+								<p:column sortBy="#{row.vo.type}" filterBy="#{row.vo.type.id}" filterOptions="#{sessionScopeBean.filterTrialTypes}">
+									<f:facet name="header">
+										<h:outputText value="#{triallabels.search_trial_result_list_trial_type_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.type.name}" />
+								</p:column>
+								<p:column sortBy="#{row.vo.status}" filterBy="#{row.vo.status.id}" filterOptions="#{sessionScopeBean.filterTrialStatusTypes}">
+									<f:facet name="header">
+										<h:outputText value="#{triallabels.search_trial_result_list_trial_status_type_column}" />
+									</f:facet>
+									<ui:include src="../shared/listIcon.xhtml">
+										<ui:param name="label" value="#{row.vo.status.name}" />
+										<ui:param name="icon" value="#{row.vo.status.nodeStyleClass}" />
+										<ui:param name="rendered" value="true" />
+									</ui:include>
+								</p:column>
+								<p:column style="width:32px;">
+									<p:commandButton type="button" icon="ui-icon ui-icon-extlink"
+										title="#{labels.open_trial_button_label}"
+										onclick="openTrial(#{row.vo.id})" />
+								</p:column>
+							</p:dataTable>
+						</h:panelGrid>
 					</p:tab>
 					<p:tab titleStyleClass="#{departmentAssociationBean.isTabEmphasized('PROBANDS') ? 'ctsms-tabtitle-emphasized' : 'ctsms-tabtitle'}"
 						title="#{departmentAssociationBean.getTabTitle('PROBANDS')}">
-						<ui:include src="departmentAssociationTable.xhtml">
-							<ui:param name="association" value="PROBANDS" />
-							<ui:param name="tableId" value="proband_list" />
-							<ui:param name="openFunction" value="openProband" />
-						</ui:include>
+						<h:panelGrid columns="1" cellpadding="0" styleClass="ctsms-content-panelgrid">
+							<p:dataTable styleClass="ctsms-datatable" lazy="true"
+									rows="#{dataTablesRowsFullPageTab}"
+									paginator="#{dataTablesPaginatorFullPageTab}"
+									paginatorTemplate="#{dataTablesPaginatorTemplateFullPageTab}"
+									rowsPerPageTemplate="#{dataTablesRowsPerPageTemplateFullPageTab}"
+									paginatorPosition="#{dataTablesPaginatorPositionFullPageTab}"
+									pageLinks="#{dataTablesPageLinksFullPageTab}"
+									paginatorAlwaysVisible="#{dataTablesPaginatorAlwaysVisibleFullPageTab}"
+									scrollable="#{dataTablesScrollableFullPageTab}"
+									scrollHeight="#{dataTablesScrollHeightFullPageTab}"
+									resizableColumns="#{dataTablesResizableColumnsFullPageTab}"
+									sortBy="#{row.vo.id}"
+									emptyMessage="#{labels.datatable_permission_empty_message}"
+									var="row" value="#{departmentAssociationBean.getModel('PROBANDS')}"
+									id="proband_list">
+								<p:ajax event="page" listener="#{departmentAssociationBean.getModel('PROBANDS').handlePageChanged}" />
+								<f:facet name="header">
+									<h:panelGrid columns="3" cellpadding="0"
+											columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
+										<h:outputText value="#{departmentAssociationBean.getModel('PROBANDS').rowCount} #{departmentlabels.department_associations_probands_list_header}" />
+										<ui:include src="../shared/ajaxStatus.xhtml" />
+										<p:commandButton process="@this"
+											actionListener="#{departmentAssociationBean.refresh('PROBANDS', 'proband_list')}"
+											title="#{labels.update_datatable_button_title}"
+											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											ajax="true"
+											update=":tabView:departmentassociation_form:association_lists:proband_list" />
+									</h:panelGrid>
+								</f:facet>
+								<p:column sortBy="#{row.vo.id}" filterBy="#{row.vo.id}">
+									<f:facet name="header">
+										<h:outputText value="#{labels.id_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.id}" />
+								</p:column>
+								<p:column sortBy="#{row.vo.category}" filterBy="#{row.vo.category.id}" filterOptions="#{sessionScopeBean.filterProbandCategories}">
+									<f:facet name="header">
+										<h:outputText value="#{probandlabels.search_proband_result_list_proband_category_column}" />
+									</f:facet>
+									<ui:include src="../shared/listIcon.xhtml">
+										<ui:param name="label" value="#{row.vo.category.name}" />
+										<ui:param name="icon" value="#{row.vo.category.nodeStyleClass}" />
+										<ui:param name="rendered" value="true" />
+									</ui:include>
+								</p:column>
+								<p:column sortBy="#{row.vo.person}" filterBy="#{row.vo.person}" filterOptions="#{sessionScopeBean.filterBooleans}">
+									<f:facet name="header">
+										<h:outputText value="#{departmentlabels.department_associations_proband_person_column}" />
+									</f:facet>
+									<ui:include src="../shared/listBooleanIcon.xhtml">
+										<ui:param name="value" value="#{row.vo.person}" />
+									</ui:include>
+								</p:column>
+								<p:column sortBy="#{row.vo.blinded}" filterBy="#{row.vo.blinded}" filterOptions="#{sessionScopeBean.filterBooleans}">
+									<f:facet name="header">
+										<h:outputText value="#{departmentlabels.department_associations_proband_blinded_column}" />
+									</f:facet>
+									<ui:include src="../shared/listBooleanIcon.xhtml">
+										<ui:param name="value" value="#{row.vo.blinded}" />
+									</ui:include>
+								</p:column>
+								<p:column sortBy="#{row.vo.deferredDelete}" filterBy="#{row.vo.deferredDelete}" filterOptions="#{sessionScopeBean.filterBooleans}">
+									<f:facet name="header">
+										<h:outputText value="#{departmentlabels.department_associations_proband_deferred_delete_column}" />
+									</f:facet>
+									<ui:include src="../shared/listBooleanIcon.xhtml">
+										<ui:param name="value" value="#{row.vo.deferredDelete}" />
+									</ui:include>
+								</p:column>
+								<p:column sortBy="#{row.vo.modifiedTimestamp}">
+									<f:facet name="header">
+										<h:outputText value="#{departmentlabels.department_associations_proband_modified_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.modifiedTimestamp}">
+										<f:converter converterId="ctsms.DateTime" />
+										<f:attribute name="timeZone" value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+									</h:outputText>
+								</p:column>
+								<p:column style="width:32px;">
+									<p:commandButton type="button" icon="ui-icon ui-icon-extlink"
+										title="#{labels.open_proband_button_label}"
+										onclick="openProband(#{row.vo.id})" />
+								</p:column>
+							</p:dataTable>
+						</h:panelGrid>
 					</p:tab>
 					<p:tab titleStyleClass="#{departmentAssociationBean.isTabEmphasized('MASS_MAILS') ? 'ctsms-tabtitle-emphasized' : 'ctsms-tabtitle'}"
 						title="#{departmentAssociationBean.getTabTitle('MASS_MAILS')}">
-						<ui:include src="departmentAssociationTable.xhtml">
-							<ui:param name="association" value="MASS_MAILS" />
-							<ui:param name="tableId" value="massmail_list" />
-							<ui:param name="openFunction" value="openMassMail" />
-						</ui:include>
+						<h:panelGrid columns="1" cellpadding="0" styleClass="ctsms-content-panelgrid">
+							<p:dataTable styleClass="ctsms-datatable" lazy="true"
+									rows="#{dataTablesRowsFullPageTab}"
+									paginator="#{dataTablesPaginatorFullPageTab}"
+									paginatorTemplate="#{dataTablesPaginatorTemplateFullPageTab}"
+									rowsPerPageTemplate="#{dataTablesRowsPerPageTemplateFullPageTab}"
+									paginatorPosition="#{dataTablesPaginatorPositionFullPageTab}"
+									pageLinks="#{dataTablesPageLinksFullPageTab}"
+									paginatorAlwaysVisible="#{dataTablesPaginatorAlwaysVisibleFullPageTab}"
+									scrollable="#{dataTablesScrollableFullPageTab}"
+									scrollHeight="#{dataTablesScrollHeightFullPageTab}"
+									resizableColumns="#{dataTablesResizableColumnsFullPageTab}"
+									sortBy="#{row.vo.id}"
+									emptyMessage="#{labels.datatable_permission_empty_message}"
+									var="row" value="#{departmentAssociationBean.getModel('MASS_MAILS')}"
+									id="massmail_list">
+								<p:ajax event="page" listener="#{departmentAssociationBean.getModel('MASS_MAILS').handlePageChanged}" />
+								<f:facet name="header">
+									<h:panelGrid columns="3" cellpadding="0"
+											columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
+										<h:outputText value="#{departmentAssociationBean.getModel('MASS_MAILS').rowCount} #{departmentlabels.department_associations_mass_mails_list_header}" />
+										<ui:include src="../shared/ajaxStatus.xhtml" />
+										<p:commandButton process="@this"
+											actionListener="#{departmentAssociationBean.refresh('MASS_MAILS', 'massmail_list')}"
+											title="#{labels.update_datatable_button_title}"
+											icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+											ajax="true"
+											update=":tabView:departmentassociation_form:association_lists:massmail_list" />
+									</h:panelGrid>
+								</f:facet>
+								<p:column sortBy="#{row.vo.id}" filterBy="#{row.vo.id}">
+									<f:facet name="header">
+										<h:outputText value="#{labels.id_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.id}" />
+								</p:column>
+								<p:column sortBy="#{row.vo.name}" filterBy="#{row.vo.name}">
+									<f:facet name="header">
+										<h:outputText value="#{massmaillabels.search_mass_mail_result_list_mass_mail_name_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.name}" />
+								</p:column>
+								<p:column sortBy="#{row.vo.type}" filterBy="#{row.vo.type.id}" filterOptions="#{sessionScopeBean.filterMassMailTypes}">
+									<f:facet name="header">
+										<h:outputText value="#{massmaillabels.search_mass_mail_result_list_mass_mail_type_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.type.name}" />
+								</p:column>
+								<p:column sortBy="#{row.vo.trial}" filterBy="#{row.vo.trial.name}">
+									<f:facet name="header">
+										<h:outputText value="#{massmaillabels.search_mass_mail_result_list_trial_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.trial.name}" />
+								</p:column>
+								<p:column sortBy="#{row.vo.start}">
+									<f:facet name="header">
+										<h:outputText value="#{massmaillabels.search_mass_mail_result_list_start_column}" />
+									</f:facet>
+									<h:outputText value="#{row.vo.start}">
+										<f:converter converterId="ctsms.DateTime" />
+										<f:attribute name="timeZone" value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+									</h:outputText>
+								</p:column>
+								<p:column sortBy="#{row.vo.status}" filterBy="#{row.vo.status.id}" filterOptions="#{sessionScopeBean.filterMassMailStatusTypes}">
+									<f:facet name="header">
+										<h:outputText value="#{massmaillabels.search_mass_mail_result_list_mass_mail_status_type_column}" />
+									</f:facet>
+									<ui:include src="../shared/listIcon.xhtml">
+										<ui:param name="label" value="#{row.vo.status.name}" />
+										<ui:param name="icon" value="#{row.vo.status.nodeStyleClass}" />
+										<ui:param name="rendered" value="true" />
+									</ui:include>
+								</p:column>
+								<p:column style="width:32px;">
+									<p:commandButton type="button" icon="ui-icon ui-icon-extlink"
+										title="#{labels.open_mass_mail_button_label}"
+										onclick="openMassMail(#{row.vo.id})" />
+								</p:column>
+							</p:dataTable>
+						</h:panelGrid>
 					</p:tab>
 				</p:tabView>
 			</h:panelGrid>

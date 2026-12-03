@@ -10,6 +10,7 @@ import org.phoenixctms.ctsms.vo.DepartmentAssociationCountsVO;
 import org.phoenixctms.ctsms.web.bundle.DepartmentLabels;
 import org.phoenixctms.ctsms.web.model.ManagedBeanBase;
 import org.phoenixctms.ctsms.web.model.department.DepartmentAssociationLazyModel.Association;
+import org.phoenixctms.ctsms.web.component.datatable.DataTable;
 import org.phoenixctms.ctsms.web.util.GetParamNames;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
@@ -99,6 +100,14 @@ public class DepartmentAssociationBean extends ManagedBeanBase {
 	@Override
 	public boolean isCreated() {
 		return departmentId != null;
+	}
+
+	public void refresh(String association, String tableId) {
+		DepartmentAssociationLazyModel model = models.get(association);
+		if (model != null) {
+			model.updateRowCount();
+		}
+		DataTable.clearFilters(tableId);
 	}
 
 	public boolean isTabEmphasized(String association) {
