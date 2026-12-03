@@ -117,7 +117,7 @@
 					<h:outputText value="#{department.vo.id}" />
 				</p:column>
 
-				<p:column>
+				<p:column filterBy="#{department.vo.name}">
 					<f:facet name="header">
 						<h:outputText
 							value="#{departmentlabels.search_department_result_list_department_name_column}" />
@@ -154,6 +154,55 @@
 						<f:converter converterId="ctsms.DateTime" />
 						<f:attribute name="timeZone" value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
 					</h:outputText>
+				</p:column>
+
+				<p:column>
+					<f:facet name="header">
+						<h:outputText value="#{departmentlabels.department_associations_users_tab_title}" />
+					</f:facet>
+					<h:outputText value="#{departmentSearchBean.departmentResultModel.getAssociationCounts(department.vo.id).users}" />
+				</p:column>
+
+				<p:column>
+					<f:facet name="header">
+						<h:outputText value="#{departmentlabels.department_associations_staff_tab_title}" />
+					</f:facet>
+					<h:outputText value="#{departmentSearchBean.departmentResultModel.getAssociationCounts(department.vo.id).staff}" />
+				</p:column>
+
+				<p:column>
+					<f:facet name="header">
+						<h:outputText value="#{departmentlabels.department_associations_inventory_tab_title}" />
+					</f:facet>
+					<h:outputText value="#{departmentSearchBean.departmentResultModel.getAssociationCounts(department.vo.id).inventory}" />
+				</p:column>
+
+				<p:column>
+					<f:facet name="header">
+						<h:outputText value="#{departmentlabels.department_associations_courses_tab_title}" />
+					</f:facet>
+					<h:outputText value="#{departmentSearchBean.departmentResultModel.getAssociationCounts(department.vo.id).courses}" />
+				</p:column>
+
+				<p:column>
+					<f:facet name="header">
+						<h:outputText value="#{departmentlabels.department_associations_trials_tab_title}" />
+					</f:facet>
+					<h:outputText value="#{departmentSearchBean.departmentResultModel.getAssociationCounts(department.vo.id).trials}" />
+				</p:column>
+
+				<p:column>
+					<f:facet name="header">
+						<h:outputText value="#{departmentlabels.department_associations_probands_tab_title}" />
+					</f:facet>
+					<h:outputText value="#{departmentSearchBean.departmentResultModel.getAssociationCounts(department.vo.id).probands}" />
+				</p:column>
+
+				<p:column>
+					<f:facet name="header">
+						<h:outputText value="#{departmentlabels.department_associations_mass_mails_tab_title}" />
+					</f:facet>
+					<h:outputText value="#{departmentSearchBean.departmentResultModel.getAssociationCounts(department.vo.id).massMails}" />
 				</p:column>
 
 				<ui:insert name="pickbutton"></ui:insert>

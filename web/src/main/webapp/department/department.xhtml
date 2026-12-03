@@ -73,8 +73,8 @@
 						id="departmentassociations"
 						rendered="#{sessionScopeBean.departmentVisibleTabSet.contains('departmentassociations')}"
 						disabled="#{!departmentBean.created}"
-						titleStyleClass="#{departmentBean.isTabEmphasized(applicationScopeBean.jsValue('AJAX_DEPARTMENT_ASSOCIATION_COUNT')) ? 'ctsms-tabtitle-emphasized' : 'ctsms-tabtitle'}"
-						title="#{departmentBean.getTabTitle(applicationScopeBean.jsValue('AJAX_DEPARTMENT_ASSOCIATION_COUNT'))}">
+						titleStyleClass="ctsms-tabtitle"
+						title="#{messages.department_associations_tab_label}">
 						<c:if test="#{applicationScopeBean.isTabBuilt('departmentassociations')}">
 							<ui:include src="/META-INF/includes/department/departmentAssociation.xhtml" />
 						</c:if>
