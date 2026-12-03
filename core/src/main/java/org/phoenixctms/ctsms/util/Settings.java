@@ -661,6 +661,10 @@ public final class Settings {
 		getBundle(teamMembersExcelSettingsBundleBasename);
 	}
 
+	public static String getTrustedHostsBundleBasename() {
+		return trustedHostsBundleBasename;
+	}
+
 	@Autowired(required = true)
 	public void setTrustedHostsBundleBasename(
 			String trustedHostsBundleBasename) {

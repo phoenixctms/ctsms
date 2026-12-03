@@ -8,7 +8,7 @@ function handleDepartmentTabChange(index) {
 		switch (oldDepartmentTabIndex) {
 		case 0:
 			break;
-		case 5:
+		case 6:
 			changeDepartmentByJournalEntry();
 			break;
 		default:
@@ -28,14 +28,18 @@ function handleDepartmentTabChange(index) {
 		break;
 
 	case 3:
-		changeDepartmentAssociations();
+		changeDepartmentTrustedHosts();
 		break;
 
 	case 4:
-		changeDepartmentJob();
+		changeDepartmentAssociations();
 		break;
 
 	case 5:
+		changeDepartmentJob();
+		break;
+
+	case 6:
 		changeDepartmentJournalEntry();
 		break;
 
@@ -76,13 +80,13 @@ function handleUpdateDepartmentTabTitles(xhr, status, args) {
 	}
 
 	if (_testPropertyExists(args, AJAX_DEPARTMENT_JOB_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_DEPARTMENT_JOB_COUNT)) {
-		departmentTabView.setTabTitle(reverseTabIndex(4), decodeBase64(args[AJAX_DEPARTMENT_JOB_TAB_TITLE_BASE64]));
-		departmentTabView.emphasizeTab(reverseTabIndex(4), args[AJAX_DEPARTMENT_JOB_COUNT] == 0);
+		departmentTabView.setTabTitle(reverseTabIndex(5), decodeBase64(args[AJAX_DEPARTMENT_JOB_TAB_TITLE_BASE64]));
+		departmentTabView.emphasizeTab(reverseTabIndex(5), args[AJAX_DEPARTMENT_JOB_COUNT] == 0);
 	}
 
 	if (_testPropertyExists(args, AJAX_DEPARTMENT_JOURNAL_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_DEPARTMENT_JOURNAL_ENTRY_COUNT)) {
-		departmentTabView.setTabTitle(reverseTabIndex(5), decodeBase64(args[AJAX_DEPARTMENT_JOURNAL_TAB_TITLE_BASE64]));
-		departmentTabView.emphasizeTab(reverseTabIndex(5), args[AJAX_DEPARTMENT_JOURNAL_ENTRY_COUNT] == 0);
+		departmentTabView.setTabTitle(reverseTabIndex(6), decodeBase64(args[AJAX_DEPARTMENT_JOURNAL_TAB_TITLE_BASE64]));
+		departmentTabView.emphasizeTab(reverseTabIndex(6), args[AJAX_DEPARTMENT_JOURNAL_ENTRY_COUNT] == 0);
 	}
 
 }

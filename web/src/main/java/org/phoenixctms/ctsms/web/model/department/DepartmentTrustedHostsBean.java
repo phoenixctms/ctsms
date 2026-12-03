@@ -1,0 +1,96 @@
+package org.phoenixctms.ctsms.web.model.department;
+
+import java.util.ArrayList;
+import java.util.Collection;
+
+import javax.annotation.PostConstruct;
+import javax.faces.bean.ManagedBean;
+import javax.faces.bean.ViewScoped;
+
+import org.phoenixctms.ctsms.enumeration.L10nBundle;
+import org.phoenixctms.ctsms.exception.AuthenticationException;
+import org.phoenixctms.ctsms.exception.AuthorisationException;
+import org.phoenixctms.ctsms.exception.ServiceException;
+import org.phoenixctms.ctsms.vo.L10nMissingKeyVO;
+import org.phoenixctms.ctsms.vo.L10nTextInVO;
+import org.phoenixctms.ctsms.vo.L10nTextOutVO;
+import org.phoenixctms.ctsms.web.model.shared.L10nBeanBase;
+import org.phoenixctms.ctsms.web.util.GetParamNames;
+import org.phoenixctms.ctsms.web.util.MessageCodes;
+import org.phoenixctms.ctsms.web.util.Messages;
+import org.phoenixctms.ctsms.web.util.WebUtil;
+
+/**
+ * The trusted hosts tab of the site module: the named IP ranges (ctsms-trustedhosts.properties) used by the permissions
+ * and the trusted_ip_ranges setting. Global (the same for every site) and without languages: one text, on top of the
+ * .properties files key by key.
+ */
+@ManagedBean
+@ViewScoped
+public class DepartmentTrustedHostsBean extends L10nBeanBase {
+
+	public DepartmentTrustedHostsBean() {
+		super();
+	}
+
+	@Override
+	protected Collection<L10nBundle> getBundles() {
+		ArrayList<L10nBundle> result = new ArrayList<L10nBundle>(1);
+		result.add(L10nBundle.TRUSTED_HOSTS);
+		return result;
+	}
+
+	@Override
+	protected GetParamNames getEntityIdParamName() {
+		return GetParamNames.DEPARTMENT_ID;
+	}
+
+	@PostConstruct
+	private void init() {
+		initL10n();
+	}
+
+	@Override
+	protected Collection<L10nMissingKeyVO> loadL10nMissingKeys(Long entityId, String locale) throws AuthenticationException, AuthorisationException, ServiceException {
+		return new ArrayList<L10nMissingKeyVO>();
+	}
+
+	@Override
+	protected L10nTextOutVO loadL10nText(L10nBundle bundle, String locale) throws AuthenticationException, AuthorisationException, ServiceException {
+		return WebUtil.getServiceLocator().getDepartmentService().getTrustedHostsText(WebUtil.getAuthentication());
+	}
+
+	@Override
+	protected String loadL10nPropertiesText(L10nBundle bundle, String locale) throws AuthenticationException, AuthorisationException, ServiceException {
+		return WebUtil.getServiceLocator().getDepartmentService().getTrustedHostsPropertiesText(WebUtil.getAuthentication());
+	}
+
+	@Override
+	protected L10nTextOutVO saveL10nText(L10nTextInVO in) throws AuthenticationException, AuthorisationException, ServiceException {
+		in.setLocale(null); // no languages
+		return WebUtil.getServiceLocator().getDepartmentService().setTrustedHostsText(WebUtil.getAuthentication(), in);
+	}
+
+	/**
+	 * "Trusted hosts from the .properties files ...", without the explanation of the editor label.
+	 */
+	@Override
+	public String getPropertiesEditorLabel(L10nBundle bundle) {
+		return Messages.getMessage(MessageCodes.L10N_PROPERTIES_EDITOR_LABEL, getBundleLabel(bundle));
+	}
+
+	@Override
+	protected String getSavedMessageCode() {
+		return MessageCodes.DEPARTMENT_TRUSTED_HOSTS_SAVED;
+	}
+
+	@Override
+	protected String getUnchangedMessageCode() {
+		return MessageCodes.DEPARTMENT_TRUSTED_HOSTS_UNCHANGED;
+	}
+
+	@Override
+	public void setLocale(String locale) {
+		super.setLocale(null); // no languages
+	}
+}

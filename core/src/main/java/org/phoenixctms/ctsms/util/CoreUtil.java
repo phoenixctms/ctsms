@@ -212,11 +212,18 @@ public final class CoreUtil implements ApplicationContextAware {
 	}
 
 	public static boolean checkHostIp(String host, String ipRanges) {
+		return checkHostIp(host, ipRanges, IPAddressValidation.getTrustedHosts());
+	}
+
+	/**
+	 * Whether a host is within IP ranges, with the given trusted host names (e.g. those a save would result in).
+	 */
+	public static boolean checkHostIp(String host, String ipRanges, Map<String, String> trustedHosts) {
 		if (!CommonUtil.isEmptyString(ipRanges)) {
 			if (CommonUtil.isEmptyString(host)) {
 				return false;
 			}
-			Iterator<String[]> it = IPAddressValidation.splitIpRanges(ipRanges).iterator();
+			Iterator<String[]> it = IPAddressValidation.splitIpRanges(ipRanges, trustedHosts).iterator();
 			boolean ipAllowed = false;
 			while (it.hasNext()) {
 				if (IPAddressValidation.isWithinIpRange(it.next(), host)) {

@@ -189,6 +189,14 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 		return new StringBuilder(prefix).append(bundle.name().toLowerCase()).toString();
 	}
 
+	protected String getSavedMessageCode() {
+		return MessageCodes.INPUT_FIELD_L10N_TEXT_SAVED;
+	}
+
+	protected String getUnchangedMessageCode() {
+		return MessageCodes.INPUT_FIELD_L10N_TEXT_UNCHANGED;
+	}
+
 	/**
 	 * The bundles with an editor tab.
 	 */
@@ -461,9 +469,9 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 			// a save does not change the .properties files:
 			editor.load(out, editor.propertiesText);
 			if (out != null && (previousVersion == null || out.getVersion() != previousVersion.longValue())) {
-				addOperationSuccessMessage(MessageCodes.INPUT_FIELD_L10N_TEXT_SAVED);
+				addOperationSuccessMessage(getSavedMessageCode());
 			} else {
-				addOperationSuccessMessage(MessageCodes.INPUT_FIELD_L10N_TEXT_UNCHANGED);
+				addOperationSuccessMessage(getUnchangedMessageCode());
 			}
 			loadMissingKeys();
 			keepMissingKeysPageInRange();

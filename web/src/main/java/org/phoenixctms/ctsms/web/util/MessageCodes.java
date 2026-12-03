@@ -692,6 +692,9 @@ public interface MessageCodes {
 	public final static String MASS_MAIL_JOURNAL_TAB_TITLE_WITH_COUNT = "mass_mail_journal_tab_title_with_count";
 	public final static String DEPARTMENT_PASSWORD_TAB_TITLE = "department_password_tab_title";
 	public final static String DEPARTMENT_L10N_TAB_TITLE = "department_l10n_tab_title";
+	public final static String DEPARTMENT_TRUSTED_HOSTS_TAB_TITLE = "department_trusted_hosts_tab_title";
+	public final static String DEPARTMENT_TRUSTED_HOSTS_SAVED = "department_trusted_hosts_saved";
+	public final static String DEPARTMENT_TRUSTED_HOSTS_UNCHANGED = "department_trusted_hosts_unchanged";
 	public final static String DEPARTMENT_ASSOCIATIONS_TAB_LABEL = "department_associations_tab_label";
 	public final static String DEPARTMENT_JOBS_TAB_TITLE = "department_jobs_tab_title";
 	public final static String DEPARTMENT_JOBS_TAB_TITLE_WITH_COUNT = "department_jobs_tab_title_with_count";

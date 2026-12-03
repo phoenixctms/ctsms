@@ -22748,7 +22748,7 @@
                 </ownedParameter>
               </ownedOperation>
             </packagedElement>
-            <packagedElement xmi:type="uml:Class" xmi:id="_17_0_1_90a0291_1796217458175_206508_22118" name="DepartmentService" clientDependency="_17_0_1_90a0291_1796217458238_713351_22120 _17_0_1_90a0291_1796217458286_297058_22121 _17_0_1_90a0291_1796217458328_762045_22122 _17_0_1_90a0291_1796217458349_220050_22123 _17_0_1_90a0291_1796217458389_955175_22124 _17_0_1_90a0291_1796217458390_612721_22125 _17_0_1_90a0291_1796217458407_304038_22126 _17_0_1_90a0291_1796217458430_167653_22127 _17_0_1_90a0291_1796217458454_561443_22128 _17_0_1_90a0291_1796217458457_149655_22129 _17_0_1_90a0291_1796217458469_339899_22130 _17_0_1_90a0291_1796217458479_677806_22131 _17_0_1_90a0291_1796217458487_865196_22132 _17_0_1_90a0291_1796217458489_382378_22133 _17_0_1_90a0291_1796217458538_376653_22134 _17_0_1_90a0291_1796222248968_488980_29483">
+            <packagedElement xmi:type="uml:Class" xmi:id="_17_0_1_90a0291_1796217458175_206508_22118" name="DepartmentService" clientDependency="_17_0_1_90a0291_1796217458238_713351_22120 _17_0_1_90a0291_1796217458286_297058_22121 _17_0_1_90a0291_1796217458328_762045_22122 _17_0_1_90a0291_1796217458349_220050_22123 _17_0_1_90a0291_1796217458389_955175_22124 _17_0_1_90a0291_1796217458390_612721_22125 _17_0_1_90a0291_1796217458407_304038_22126 _17_0_1_90a0291_1796217458430_167653_22127 _17_0_1_90a0291_1796217458454_561443_22128 _17_0_1_90a0291_1796217458457_149655_22129 _17_0_1_90a0291_1796217458469_339899_22130 _17_0_1_90a0291_1796217458479_677806_22131 _17_0_1_90a0291_1796217458487_865196_22132 _17_0_1_90a0291_1796217458489_382378_22133 _17_0_1_90a0291_1796217458538_376653_22134 _17_0_1_90a0291_1796222248968_488980_29483 _17_0_1_90a0291_1796289869865_292687_29563">
               <ownedOperation xmi:id="_17_0_1_90a0291_1796217458550_703732_22135" name="addDepartment" visibility="public">
                 <ownedParameter xmi:id="_17_0_1_90a0291_1796217458570_564605_22136" name="return" visibility="public" type="_17_0_1_90a0291_1796216284287_124345_28857" direction="return"/>
                 <ownedParameter xmi:id="_17_0_1_90a0291_1796217458592_657447_22137" name="auth" visibility="public" type="_17_0_1_90a0291_1335839035622_228512_4055">
@@ -22906,6 +22906,37 @@
                   <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796217461067_364276_22240" name=""/>
                 </ownedParameter>
               </ownedOperation>
+              <ownedOperation xmi:id="_17_0_1_90a0291_1796289700086_530237_20155" name="getTrustedHostsText" visibility="public">
+                <ownedParameter xmi:id="_17_0_1_90a0291_1796289700094_181097_20156" name="return" visibility="public" type="_17_0_1_90a0291_1795173625477_204259_10128" direction="return">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796289700103_586530_20157" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796289700114_258015_20158" name=""/>
+                </ownedParameter>
+                <ownedParameter xmi:id="_17_0_1_90a0291_1796289700164_377513_20159" name="auth" visibility="public" type="_17_0_1_90a0291_1335839035622_228512_4055">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796289700167_100947_20160" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796289700191_890731_20161" name=""/>
+                </ownedParameter>
+              </ownedOperation>
+              <ownedOperation xmi:id="_17_0_1_90a0291_1796289700214_422893_20162" name="getTrustedHostsPropertiesText" visibility="public">
+                <ownedParameter xmi:id="_17_0_1_90a0291_1796289700241_559796_20163" name="return" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66" direction="return"/>
+                <ownedParameter xmi:id="_17_0_1_90a0291_1796289700249_733537_20164" name="auth" visibility="public" type="_17_0_1_90a0291_1335839035622_228512_4055">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796289700257_722258_20165" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796289700268_647370_20166" name=""/>
+                </ownedParameter>
+              </ownedOperation>
+              <ownedOperation xmi:id="_17_0_1_90a0291_1796289700280_360066_20167" name="setTrustedHostsText" visibility="public">
+                <ownedParameter xmi:id="_17_0_1_90a0291_1796289700306_263210_20168" name="return" visibility="public" type="_17_0_1_90a0291_1795173625477_204259_10128" direction="return">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796289700352_268722_20169" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796289700394_379304_20170" name=""/>
+                </ownedParameter>
+                <ownedParameter xmi:id="_17_0_1_90a0291_1796289700397_501610_20171" name="auth" visibility="public" type="_17_0_1_90a0291_1335839035622_228512_4055">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796289700417_102907_20172" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796289700428_621483_20173" name=""/>
+                </ownedParameter>
+                <ownedParameter xmi:id="_17_0_1_90a0291_1796289700449_401640_20174" name="l10nText" visibility="public" type="_17_0_1_90a0291_1795173620871_972780_10102">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796289700463_632468_20175" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796289700465_653513_20176" name="" value="1"/>
+                </ownedParameter>
+              </ownedOperation>
               <ownedOperation xmi:id="_17_0_1_90a0291_1796217461096_746338_22241" name="getDepartmentAssociationCounts" visibility="public">
                 <ownedParameter xmi:id="_17_0_1_90a0291_1796217461140_769107_22242" name="return" visibility="public" type="_17_0_1_90a0291_1796216284400_538370_28861" direction="return"/>
                 <ownedParameter xmi:id="_17_0_1_90a0291_1796217461185_238505_22243" name="auth" visibility="public" type="_17_0_1_90a0291_1335839035622_228512_4055">
@@ -23060,6 +23091,7 @@
             <packagedElement xmi:type="uml:Dependency" xmi:id="_17_0_1_90a0291_1796217458489_382378_22133" name="" supplier="_17_0_1_90a0291_1306512171640_722437_2861" client="_17_0_1_90a0291_1796217458175_206508_22118"/>
             <packagedElement xmi:type="uml:Dependency" xmi:id="_17_0_1_90a0291_1796217458538_376653_22134" name="" supplier="_17_0_1_90a0291_1517528732987_649830_4392" client="_17_0_1_90a0291_1796217458175_206508_22118"/>
             <packagedElement xmi:type="uml:Dependency" xmi:id="_17_0_1_90a0291_1796222248968_488980_29483" name="" supplier="_17_0_1_90a0291_1337232944481_219929_5002" client="_17_0_1_90a0291_1796217458175_206508_22118"/>
+            <packagedElement xmi:type="uml:Dependency" xmi:id="_17_0_1_90a0291_1796289869865_292687_29563" name="" supplier="_17_0_1_90a0291_1350098064848_299272_4217" client="_17_0_1_90a0291_1796217458175_206508_22118"/>
             <packagedElement xmi:type="uml:Class" xmi:id="_17_0_1_90a0291_1313150961460_44910_5858" name="FileServiceException">
               <generalization xmi:id="_17_0_1_90a0291_1313150987931_433062_5879" isSubstitutable="true" general="_17_0_1_90a0291_1305712507523_671526_2460"/>
             </packagedElement>
@@ -53828,6 +53860,7 @@
             <ownedAttribute xmi:id="_17_0_1_90a0291_1795170888573_478313_5662" name="ECRF_FIELD_SECTIONS" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66"/>
             <ownedAttribute xmi:id="_17_0_1_90a0291_1795170911476_777013_5671" name="INQUIRY_CATEGORIES" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66"/>
             <ownedAttribute xmi:id="_17_0_1_90a0291_1796216506767_729102_25474" name="DEPARTMENT_NAMES" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66"/>
+            <ownedAttribute xmi:id="_17_0_1_90a0291_1796289700050_456466_20154" name="TRUSTED_HOSTS" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66"/>
           </packagedElement>
           <packagedElement xmi:type="uml:Class" xmi:id="_17_0_1_90a0291_1795175662818_244925_10441" name="InputFieldL10nTarget">
             <ownedAttribute xmi:id="_17_0_1_90a0291_1795175662821_128756_10442" name="NAME" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66"/>

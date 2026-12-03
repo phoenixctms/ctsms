@@ -70,6 +70,16 @@
 						</c:if>
 					</p:tab>
 					<p:tab
+						id="departmenttrustedhosts"
+						rendered="#{sessionScopeBean.departmentVisibleTabSet.contains('departmenttrustedhosts')}"
+						disabled="#{!departmentBean.created}"
+						titleStyleClass="ctsms-tabtitle"
+						title="#{sessionScopeBean.departmentTabTitles['departmenttrustedhosts']}">
+						<c:if test="#{applicationScopeBean.isTabBuilt('departmenttrustedhosts')}">
+							<ui:include src="/META-INF/includes/department/departmentTrustedHosts.xhtml" />
+						</c:if>
+					</p:tab>
+					<p:tab
 						id="departmentassociations"
 						rendered="#{sessionScopeBean.departmentVisibleTabSet.contains('departmentassociations')}"
 						disabled="#{!departmentBean.created}"

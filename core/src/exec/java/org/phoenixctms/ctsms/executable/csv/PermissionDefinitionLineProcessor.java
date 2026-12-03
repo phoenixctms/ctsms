@@ -118,6 +118,7 @@ public class PermissionDefinitionLineProcessor extends LineProcessor {
 
 	private ArrayList<Permission> createPermissionAndProfilePermissions(
 			String serviceMethod,
+			String ipRanges,
 			ArrayList<Permission> permissions,
 			ArrayList<String> profiles,
 			HashSet<PermissionProfile> profileIdentifiers) {
@@ -125,6 +126,10 @@ public class PermissionDefinitionLineProcessor extends LineProcessor {
 		ArrayList<ProfilePermission> profilePermissions = new ArrayList<ProfilePermission>();
 		if (permissions.size() == 0) {
 			Permission permission = Permission.Factory.newInstance(serviceMethod);
+			// a row without parameter (e.g. ...Service.getXxx;all_trusted_hosts;;;;;;;PROFILE) keeps its IP ranges too:
+			if (!CommonUtil.isEmptyString(ipRanges)) {
+				permission.setIpRanges(ipRanges);
+			}
 			if (isWrite()) {
 				permission = permissionDao.create(permission);
 			}
@@ -318,7 +323,7 @@ public class PermissionDefinitionLineProcessor extends LineProcessor {
 						throw new IllegalArgumentException("more than one profile for service method " + serviceMethod);
 					}
 				}
-				serviceMethodPermissions.addAll(createPermissionAndProfilePermissions(serviceMethod, permissions, profiles, serviceMethodProfileIdentifiers));
+				serviceMethodPermissions.addAll(createPermissionAndProfilePermissions(serviceMethod, getIpRanges(values), permissions, profiles, serviceMethodProfileIdentifiers));
 			}
 			jobOutput.println(serviceMethod + ": " + serviceMethodPermissions.size() + " permissions created, used in " + serviceMethodProfileIdentifiers.size() + " profiles");
 			getPermissions().addAll(serviceMethodPermissions);

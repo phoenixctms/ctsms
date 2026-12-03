@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
@@ -26,6 +27,7 @@ import org.phoenixctms.ctsms.domain.JournalEntry;
 import org.phoenixctms.ctsms.domain.JournalEntryDao;
 import org.phoenixctms.ctsms.domain.L10nText;
 import org.phoenixctms.ctsms.domain.L10nTextDao;
+import org.phoenixctms.ctsms.domain.Permission;
 import org.phoenixctms.ctsms.domain.Proband;
 import org.phoenixctms.ctsms.domain.Trial;
 import org.phoenixctms.ctsms.domain.TrialDao;
@@ -34,18 +36,22 @@ import org.phoenixctms.ctsms.enumeration.DepartmentNameL10nKeyUsageType;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.security.PasswordPolicy;
+import org.phoenixctms.ctsms.util.BundleControl;
 import org.phoenixctms.ctsms.util.CheckIDUtil;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
+import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.InputFieldL10nTextUtil;
 import org.phoenixctms.ctsms.util.L10nTextRevisions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.SelectMessageFormat;
 import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
 import org.phoenixctms.ctsms.util.ServiceUtil;
+import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
 import org.phoenixctms.ctsms.util.SystemMessageCodes;
+import org.phoenixctms.ctsms.util.TrustedHostsCheck;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.CourseOutVO;
 import org.phoenixctms.ctsms.vo.DepartmentAssociationCountsVO;
@@ -72,6 +78,8 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
  */
 public class DepartmentServiceImpl
 		extends DepartmentServiceBase {
+
+	private final static String SET_TRUSTED_HOSTS_TEXT_SERVICE_METHOD = DepartmentService.class.getCanonicalName() + ".setTrustedHostsText";
 
 	// the name key is a .properties key and the suffix of department specific settings (e.g. template_file_name_<key>):
 	private final static Pattern NAME_L10N_KEY_REGEXP = Pattern.compile("^[A-Za-z0-9_.\\-]+$");
@@ -401,6 +409,49 @@ public class DepartmentServiceImpl
 							new Object[] { L10nTextRevisions.getChangesComment(departmentChanges) });
 				}
 			}
+		}
+		return saved.getRevision() != null ? l10nTextDao.toL10nTextOutVO(saved.getRevision()) : null;
+	}
+
+	@Override
+	protected L10nTextOutVO handleGetTrustedHostsText(AuthenticationVO auth) throws Exception {
+		L10nTextDao l10nTextDao = this.getL10nTextDao();
+		L10nText latest = l10nTextDao.findLatest(L10nBundle.TRUSTED_HOSTS, "");
+		return latest != null ? l10nTextDao.toL10nTextOutVO(latest) : null;
+	}
+
+	@Override
+	protected String handleGetTrustedHostsPropertiesText(AuthenticationVO auth) throws Exception {
+		return L10nUtil.getInputFieldL10nPropertiesText(L10nBundle.TRUSTED_HOSTS, "");
+	}
+
+	/**
+	 * The trusted hosts are global (the same for every site) and have no languages: one text, on top of
+	 * ctsms-trustedhosts.properties key by key. A save is checked first, so it cannot lock out the system or the saving host
+	 * (see {@link TrustedHostsCheck}); it is journaled on the site of the saving user.
+	 */
+	@Override
+	protected L10nTextOutVO handleSetTrustedHostsText(AuthenticationVO auth, L10nTextInVO l10nText) throws Exception {
+		if (!L10nBundle.TRUSTED_HOSTS.equals(l10nText.getBundle())) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.L10N_BUNDLE_NOT_SUPPORTED, String.valueOf(l10nText.getBundle()));
+		}
+		if (!CommonUtil.isEmptyString(l10nText.getLocale())) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_L10N_LOCALE_NOT_SUPPORTED, l10nText.getLocale());
+		}
+		L10nTextDao l10nTextDao = this.getL10nTextDao();
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		User user = CoreUtil.getUser();
+		final Map<String, String> propertiesTexts = BundleControl.getPropertiesTexts(Settings.getTrustedHostsBundleBasename(), Locale.ROOT,
+				CommonUtil.class.getClassLoader());
+		final Collection<Permission> permissions = this.getPermissionDao().loadAll();
+		final String host = CoreUtil.getHost();
+		final String trustedIpRanges = Settings.getString(SettingCodes.TRUSTED_IP_RANGES, Bundle.SETTINGS, DefaultSettings.TRUSTED_IP_RANGES);
+		L10nTextRevisions.Saved saved = L10nTextRevisions.save(l10nText, l10nTextDao, now, user,
+				(newText, latestEntries) -> TrustedHostsCheck.check(newText, propertiesTexts, latestEntries, permissions, trustedIpRanges,
+						SET_TRUSTED_HOSTS_TEXT_SERVICE_METHOD, host));
+		if (saved.getChanges().size() > 0) {
+			this.getJournalEntryDao().addSystemMessage(user.getDepartment(), now, user, SystemMessageCodes.TRUSTED_HOSTS_UPDATED, new Object[] {},
+					new Object[] { L10nTextRevisions.getChangesComment(saved.getChanges()) });
 		}
 		return saved.getRevision() != null ? l10nTextDao.toL10nTextOutVO(saved.getRevision()) : null;
 	}

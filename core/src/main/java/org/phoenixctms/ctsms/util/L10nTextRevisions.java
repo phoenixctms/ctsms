@@ -46,6 +46,14 @@ public final class L10nTextRevisions {
 		}
 	}
 
+	/**
+	 * A check of a text before it is saved (e.g. the trusted hosts must stay valid).
+	 */
+	public interface TextCheck {
+
+		void check(String newText, LinkedHashMap<String, String> latestEntries) throws Exception;
+	}
+
 	public final static int TEXT_MAX_LENGTH = 1048576;
 
 	public static String checkLocale(String locale) throws ServiceException {
@@ -117,6 +125,13 @@ public final class L10nTextRevisions {
 	 * @return the new revision and the changed keys; the latest revision and no changes if the text did not change
 	 */
 	public static Saved save(L10nTextInVO in, L10nTextDao l10nTextDao, Timestamp now, User user) throws Exception {
+		return save(in, l10nTextDao, now, user, null);
+	}
+
+	/**
+	 * @param textCheck checks the text to store (the edited text, or the latest one with the edited changes), or null
+	 */
+	public static Saved save(L10nTextInVO in, L10nTextDao l10nTextDao, Timestamp now, User user, TextCheck textCheck) throws Exception {
 		L10nBundle bundle = in.getBundle();
 		String locale = checkLocale(in.getLocale());
 		String text = in.getText() != null ? in.getText() : "";
@@ -143,6 +158,9 @@ public final class L10nTextRevisions {
 		}
 		if (newText.equals(latestText)) {
 			return new Saved(latest, new LinkedHashMap<String, InputFieldL10nTextUtil.Change>());
+		}
+		if (textCheck != null) {
+			textCheck.check(newText, latestEntries);
 		}
 		LinkedHashMap<String, InputFieldL10nTextUtil.Change> changes = InputFieldL10nTextUtil.diff(latestEntries, InputFieldL10nTextUtil.parse(newText));
 		return new Saved(createRevision(l10nTextDao, bundle, locale, newText, latest, now, user), changes);
