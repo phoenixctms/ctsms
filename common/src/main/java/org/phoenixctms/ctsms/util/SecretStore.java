@@ -161,6 +161,10 @@ public final class SecretStore {
 		if (subDirectory != null && subDirectory.length() > 0) {
 			directory = getFile(subDirectory);
 		}
+		// a missing directory is an error, so e.g. a typo in -asd does not end as "no secrets, nothing to do":
+		if (!Files.isDirectory(directory)) {
+			throw new IOException("secrets directory " + directory + " does not exist");
+		}
 		ArrayList<String> result = new ArrayList<String>();
 		if (Files.isDirectory(directory)) {
 			Path root = getDirectory();

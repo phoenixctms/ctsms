@@ -332,7 +332,8 @@ public class JobServiceImpl extends JobServiceBase {
 				throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_JOB_MODULE, DefaultMessages.UNSUPPORTED_JOB_MODULE,
 						new Object[] { type.getModule().toString() }));
 		}
-		if ((type.isDaily()
+		if ((type.isFrequent()
+				|| type.isDaily()
 				|| type.isWeekly()
 				|| type.isMonthly())
 				&& (new JobCollisionFinder(type.getModule(), this.getJobDao(), this.getTrialDao(), this.getProbandDao(), this.getInputFieldDao(), this.getCriteriaDao(), this.getDepartmentDao()))

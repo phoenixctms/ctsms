@@ -18,7 +18,10 @@ public final class DBToolOptions {
 		NOTIFICATION_LOCK_ID("dbtool.notification"),
 		MASS_MAIL_LOCK_ID("dbtool.massmail.{0}"),
 		VALIDATE_ECRF_LOCK_ID("dbtool.validateecrf"),
+		// one lock per schedule, so e.g. a long daily run does not make the weekly run that starts a minute later fail:
 		JOB_LOCK_ID("dbtool.job.{0}"),
+		WEEKLY_JOB_LOCK_ID("dbtool.weeklyjob.{0}"),
+		MONTHLY_JOB_LOCK_ID("dbtool.monthlyjob.{0}"),
 		// frequent jobs (e.g. sending mass mails every few minutes) do not wait for a long daily/weekly/monthly run:
 		FREQUENT_JOB_LOCK_ID("dbtool.frequentjob.{0}");
 
@@ -275,8 +278,8 @@ public final class DBToolOptions {
 		tasks.addOption(registerTaskOption(PREPARE_MASS_MAIL_RECIPIENTS_OPT, "prepare_mass_mail_recipients", "prepare mass mail recipients", 0, LockId.MASS_MAIL_LOCK_ID));
 		tasks.addOption(registerTaskOption(RUN_FREQUENT_JOBS_OPT, "run_frequent_jobs", "execute frequent jobs (every few minutes)", 0, LockId.FREQUENT_JOB_LOCK_ID));
 		tasks.addOption(registerTaskOption(RUN_DAILY_JOBS_OPT, "rund_daily_jobs", "execute daily jobs", 0, LockId.JOB_LOCK_ID));
-		tasks.addOption(registerTaskOption(RUN_WEEKLY_JOBS_OPT, "rund_weekly_jobs", "execute weekly jobs", 0, LockId.JOB_LOCK_ID));
-		tasks.addOption(registerTaskOption(RUN_MONTHLY_JOBS_OPT, "rund_monthly_jobs", "execute monthly jobs", 0, LockId.JOB_LOCK_ID));
+		tasks.addOption(registerTaskOption(RUN_WEEKLY_JOBS_OPT, "rund_weekly_jobs", "execute weekly jobs", 0, LockId.WEEKLY_JOB_LOCK_ID));
+		tasks.addOption(registerTaskOption(RUN_MONTHLY_JOBS_OPT, "rund_monthly_jobs", "execute monthly jobs", 0, LockId.MONTHLY_JOB_LOCK_ID));
 		tasks.addOption(registerTaskOption(REMOVE_PROBANDS_OPT, "remove_probands", "remove probands pending for auto-delete", 0));
 		tasks.addOption(registerTaskOption(DELETE_INVENTORY_OPT, "delete_inventory", "delete inventory", 0));
 		tasks.addOption(registerTaskOption(PERFORM_INVENTORY_DEFERRED_DELETE_OPT, "perform_deferred_delete_inventory", "perform deferred delete of inventory items", 0));

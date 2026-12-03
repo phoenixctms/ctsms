@@ -927,5 +927,6 @@ public interface ServiceExceptionCodes {
 	public static final String L10N_BUNDLE_NOT_SUPPORTED = "l10n_bundle_not_supported";
 	public static final String DEPARTMENT_NAME_L10N_KEY_ALREADY_EXISTS = "department_name_l10n_key_already_exists";
 	public static final String DEPARTMENT_NAME_L10N_KEY_IN_USE = "department_name_l10n_key_in_use";
+	public static final String DEPARTMENT_NAME_L10N_KEY_HAS_TEXT = "department_name_l10n_key_has_text";
 	public static final String DEPARTMENT_IN_USE = "department_in_use";
 }

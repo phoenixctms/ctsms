@@ -117,7 +117,33 @@ public class DepartmentServiceImpl
 			if (usages.size() > 0) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_NAME_L10N_KEY_IN_USE, original.getNameL10nKey(), usagesToString(usages));
 			}
+			// the names move to the new key in every language (renameNameL10nKey); a text the new key already has would be
+			// taken over instead, so the rename is refused before anything is saved:
+			String locale = getLocaleWithNameText(nameL10nKey);
+			if (locale != null) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_NAME_L10N_KEY_HAS_TEXT, nameL10nKey,
+						locale.length() > 0 ? locale : L10nUtil.INPUT_FIELD_L10N_ROOT_LANGUAGE);
+			}
 		}
+	}
+
+	/**
+	 * The first language whose saved site names (DEPARTMENT_NAMES) have a text for the key ("" for the default texts), or null.
+	 */
+	private String getLocaleWithNameText(String nameL10nKey) throws Exception {
+		L10nTextDao l10nTextDao = this.getL10nTextDao();
+		ArrayList<String> locales = new ArrayList<String>();
+		locales.add("");
+		locales.addAll(L10nUtil.getInputFieldL10nLocales());
+		Iterator<String> localesIt = locales.iterator();
+		while (localesIt.hasNext()) {
+			String locale = localesIt.next();
+			L10nText latest = l10nTextDao.findLatest(L10nBundle.DEPARTMENT_NAMES, locale);
+			if (latest != null && InputFieldL10nTextUtil.parse(latest.getText()).containsKey(nameL10nKey)) {
+				return locale;
+			}
+		}
+		return null;
 	}
 
 	/**

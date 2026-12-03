@@ -20,8 +20,16 @@ public class L10nTextRowWriter extends RowWriter {
 	public final static String KEY_HEADER = "key";
 	public final static String DEFAULT_LOCALE_HEADER = "default";
 
+	// the input field bundles were named without this prefix: their sheets keep those names, so workbooks exported before
+	// still import (and l10n_validationerrormsgs stays within Excel's 31 characters):
+	private final static String INPUT_FIELD_BUNDLE_PREFIX = "INPUT_FIELD_";
+
 	public static String getSheetName(L10nBundle bundle) {
-		return SHEET_NAME_PREFIX + bundle.name().toLowerCase().replace("_", ""); // at most 31 characters
+		String name = bundle.name();
+		if (name.startsWith(INPUT_FIELD_BUNDLE_PREFIX)) {
+			name = name.substring(INPUT_FIELD_BUNDLE_PREFIX.length());
+		}
+		return SHEET_NAME_PREFIX + name.toLowerCase().replace("_", ""); // at most 31 characters
 	}
 
 	private final L10nBundle bundle;
