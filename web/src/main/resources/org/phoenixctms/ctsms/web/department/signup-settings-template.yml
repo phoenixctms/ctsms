@@ -1,6 +1,7 @@
 # Settings of this Signup web app, laid over its settings.yml: uncomment what to change here.
 # A top-level key replaces the one of the file; under ctsms_sites, a key of a site replaces that key of the same site
 # of the file (a site that is not in the file is taken as it is). Ctrl-Space suggests the keys.
+# (For the suggestions, "# name" marks a name of your own, e.g. a site key or a language, not a key to suggest.)
 #
 ## the address of the ctsms web UI (links back from Signup)
 #ctsms_base_uri: 'https://ctsms.example.org'
@@ -37,7 +38,7 @@
 #ctsms_settings_refresh_secs: 300
 ## the sites, by their key in settings.yml
 #ctsms_sites:
-#  my_site:
+#  my_site: # name
 #    ## the name in the site picker, and whether it is the default site (1/0)
 #    label: 'My Site'
 #    default: 1
@@ -55,7 +56,7 @@
 #    ## the trial of the default inquiry form, and the mass mails per language (IDs)
 #    inquiry_trial: ''
 #    mass_mail:
-#      en: ''
+#      en: '' # name
 #    ## contact detail and address types of the probands (name keys)
 #    phone_contact_detail_type: 'business_phone_number'
 #    email_contact_detail_type: 'business_email_address'
@@ -69,6 +70,6 @@
 #    realm: ''
 #    ## the signup users per language (passwords best as secret:<name>, files on the Signup host)
 #    credentials:
-#      en:
+#      en: # name
 #        username: 'my_site_signup_en'
 #        password: 'secret:signup/my_site_signup_en'

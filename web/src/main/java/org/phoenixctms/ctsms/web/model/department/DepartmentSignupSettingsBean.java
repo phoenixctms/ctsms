@@ -48,8 +48,9 @@ public class DepartmentSignupSettingsBean extends ManagedBeanBase {
 	private final static String TEMPLATE_RESOURCE = "/org/phoenixctms/ctsms/web/department/signup-settings-template.yml";
 	// a key line of the template (commented out, "#  key: value"); "##" lines describe the next key
 	private final static Pattern TEMPLATE_KEY_REGEXP = Pattern.compile("^#( *)([A-Za-z0-9_]+):");
-	// keys whose children are names (the site keys, the languages), "*" in the paths of the completion
-	private final static String[] NAMED_CHILDREN_KEYS = new String[] { "ctsms_sites", "credentials", "mass_mail" };
+	// a template key line marked "# name": a name of the user's own (a site key, a language), "*" in the paths of the
+	// completion, and its parent a key whose children are names
+	private final static Pattern TEMPLATE_NAME_MARK_REGEXP = Pattern.compile("#\\s*name\\s*$");
 	private static String template = null;
 	private static String hintsJson = null;
 
@@ -66,11 +67,13 @@ public class DepartmentSignupSettingsBean extends ManagedBeanBase {
 
 	/**
 	 * The keys of the template by their parent path (e.g. "" for the top level, "ctsms_sites.*" for a site,
-	 * "ctsms_sites.*.credentials.*" for a language), as JSON for the key completion of the editor (Ctrl-Space).
+	 * "ctsms_sites.*.credentials.*" for a language), and the keys whose children are names (marked "# name" in the
+	 * template), as JSON for the key completion of the editor (Ctrl-Space): the template is the only place they are kept.
 	 */
 	public static synchronized String getHintsJson() {
 		if (hintsJson == null) {
 			LinkedHashMap<String, LinkedHashSet<String>> keys = new LinkedHashMap<String, LinkedHashSet<String>>();
+			LinkedHashSet<String> namedChildren = new LinkedHashSet<String>();
 			ArrayList<Integer> indents = new ArrayList<Integer>();
 			ArrayList<String> path = new ArrayList<String>();
 			for (String line : getTemplate().split("\\r?\\n")) {
@@ -85,7 +88,8 @@ public class DepartmentSignupSettingsBean extends ManagedBeanBase {
 				}
 				String parent = String.join(".", path);
 				String key = matcher.group(2);
-				if (path.size() > 0 && isNamedChildrenKey(path.get(path.size() - 1))) {
+				if (path.size() > 0 && TEMPLATE_NAME_MARK_REGEXP.matcher(line).find()) {
+					namedChildren.add(path.get(path.size() - 1));
 					key = "*"; // a site key or a language: not suggested
 				} else {
 					keys.computeIfAbsent(parent, k -> new LinkedHashSet<String>()).add(key);
@@ -93,18 +97,12 @@ public class DepartmentSignupSettingsBean extends ManagedBeanBase {
 				indents.add(indent);
 				path.add(key);
 			}
-			hintsJson = new Gson().toJson(keys);
+			LinkedHashMap<String, Object> hints = new LinkedHashMap<String, Object>();
+			hints.put("keys", keys);
+			hints.put("namedChildren", namedChildren);
+			hintsJson = new Gson().toJson(hints);
 		}
 		return hintsJson;
-	}
-
-	private static boolean isNamedChildrenKey(String key) {
-		for (String namedChildrenKey : NAMED_CHILDREN_KEYS) {
-			if (namedChildrenKey.equals(key)) {
-				return true;
-			}
-		}
-		return false;
 	}
 
 	private static int countPlainPasswords(String text) {
