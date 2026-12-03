@@ -186,7 +186,7 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 
 	// a StringBuilder, as the JSF 2.1 annotation scanner may miss a bean with string concatenation (invokedynamic), see JsfAnnotationScanCheck:
 	private static String getBundleMessageCode(String prefix, L10nBundle bundle) {
-		return new StringBuilder(prefix).append(bundle.name().toLowerCase()).toString();
+		return new StringBuilder(prefix).append(bundle.name().toLowerCase(Locale.ROOT)).toString();
 	}
 
 	protected String getSavedMessageCode() {

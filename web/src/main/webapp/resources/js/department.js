@@ -147,13 +147,18 @@ function signupSettingsHint(cm) {
 	for (var i = 0; i < list.length; i++) {
 		list[i] = list[i] + ": ";
 	}
+	// a colon after the cursor (e.g. completing an existing key) is replaced, not doubled:
+	var after = /^[A-Za-z0-9_]*\s*:[ ]?/.exec(cm.getLine(cursor.line).substring(cursor.ch));
 	return {
 		list : list,
 		from : {
 			line : cursor.line,
 			ch : match[1].length + match[2].length
 		},
-		to : cursor
+		to : {
+			line : cursor.line,
+			ch : cursor.ch + (after ? after[0].length : 0)
+		}
 	};
 }
 

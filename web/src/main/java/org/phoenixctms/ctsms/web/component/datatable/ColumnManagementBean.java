@@ -177,7 +177,7 @@ public class ColumnManagementBean {
 
 	public void update(ActionEvent ae) {
 		String dataTableClientId = (String) ae.getComponent().getAttributes().get("datatable_id");
-		// the messages of the table columns dialog, at the button that was used:
+		// the error messages of the table columns dialog, at the button that was used:
 		String messageClientId = ae.getComponent().getClientId();
 		Iterator<Entry<String, String>> it = getVisibleMap(dataTableClientId).entrySet().iterator();
 		LinkedHashSet<DataTableColumnVO> in = new LinkedHashSet<DataTableColumnVO>();
@@ -200,7 +200,8 @@ public class ColumnManagementBean {
 				if (!FILTER_INVISIBLE) {
 					((DataTable) WebUtil.findComponentByClientId(dataTableClientId)).clearFilters();
 				}
-				Messages.addLocalizedMessageClientId(messageClientId, FacesMessage.SEVERITY_INFO, MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
+				// the dialog closes on success: the confirmation goes to the page
+				Messages.addLocalizedMessage(FacesMessage.SEVERITY_INFO, MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
 				appendRequestContextCallbackArgs(true);
 				return;
 			} catch (ServiceException e) {
@@ -222,7 +223,7 @@ public class ColumnManagementBean {
 
 	public void clear(ActionEvent ae) {
 		String dataTableClientId = (String) ae.getComponent().getAttributes().get("datatable_id");
-		// the messages of the table columns dialog, at the button that was used:
+		// the error messages of the table columns dialog, at the button that was used:
 		String messageClientId = ae.getComponent().getClientId();
 		try {
 			WebUtil.getServiceLocator().getUserService().clearDataTableColumns(WebUtil.getAuthentication(), WebUtil.getUser().getId(), dataTableClientId, null);
@@ -230,7 +231,8 @@ public class ColumnManagementBean {
 			if (!FILTER_INVISIBLE) {
 				((DataTable) WebUtil.findComponentByClientId(dataTableClientId)).clearFilters();
 			}
-			Messages.addLocalizedMessageClientId(messageClientId, FacesMessage.SEVERITY_INFO, MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
+			// the dialog closes on success: the confirmation goes to the page
+			Messages.addLocalizedMessage(FacesMessage.SEVERITY_INFO, MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
 			appendRequestContextCallbackArgs(true);
 			return;
 		} catch (ServiceException e) {
