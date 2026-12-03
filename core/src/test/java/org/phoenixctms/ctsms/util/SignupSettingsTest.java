@@ -60,5 +60,8 @@ public class SignupSettingsTest {
 	@Test
 	public void testChangesComment() throws ServiceException {
 		Assert.assertEquals(SignupSettings.getChangesComment("a:\n  default: 1\nb:\n  default: 0\n", "a:\n  default: 1\nb:\n  default: 1\nc:\n  label: 'C'\n"), "b, c");
+		// from the old form (the sites below ctsms_sites): only the changed sites
+		Assert.assertEquals(SignupSettings.getChangesComment("ctsms_sites:\n  a:\n    default: 1\n", "a:\n  default: 1\n"), "");
+		Assert.assertEquals(SignupSettings.getChangesComment("ctsms_sites:\n  a:\n    default: 1\n", "a:\n  default: 0\n"), "a");
 	}
 }

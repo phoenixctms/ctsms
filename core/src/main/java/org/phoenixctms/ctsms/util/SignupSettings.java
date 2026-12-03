@@ -75,6 +75,10 @@ public final class SignupSettings {
 		} catch (ServiceException e) {
 			oldData = new LinkedHashMap<Object, Object>();
 		}
+		if (oldData.get(SITES_KEY) instanceof Map) {
+			// saved in the old form (the sites below ctsms_sites): its sites are compared
+			oldData = (Map<Object, Object>) oldData.get(SITES_KEY);
+		}
 		Map<Object, Object> newData = parse(newText);
 		LinkedHashSet<Object> keys = new LinkedHashSet<Object>(oldData.keySet());
 		keys.addAll(newData.keySet());
