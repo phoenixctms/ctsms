@@ -724,6 +724,8 @@ public final class L10nUtil {
 					return inquiryCategoriesBundleBasename;
 				case DEPARTMENT_NAMES:
 					return departmentsBundleBasename;
+				case TRUSTED_HOSTS:
+					return Settings.getTrustedHostsBundleBasename();
 				default:
 			}
 		}

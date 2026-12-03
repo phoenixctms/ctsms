@@ -369,4 +369,5 @@ public interface SystemMessageCodes {
 	public static final String DEPARTMENT_UPDATED = "department_updated";
 	public static final String DEPARTMENT_DELETED = "department_deleted";
 	public static final String DEPARTMENT_L10N_TEXT_UPDATED = "department_l10n_text_updated";
+	public static final String TRUSTED_HOSTS_UPDATED = "trusted_hosts_updated";
 }

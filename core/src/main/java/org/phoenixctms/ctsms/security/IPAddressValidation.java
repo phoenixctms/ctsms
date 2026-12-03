@@ -13,7 +13,6 @@ import org.phoenixctms.ctsms.util.Settings.Bundle;
 
 public class IPAddressValidation {
 
-	private final static Map<String, String> TRUSTED_HOSTS_IP_RANGES = Settings.getBundleMap(Bundle.TRUSTED_HOSTS, false);
 	private final static java.util.regex.Pattern RANGES_SPLIT_PATTERN_REGEXP = Pattern.compile("\\s*,\\s*");
 	private final static java.util.regex.Pattern RANGE_SPLIT_PATTERN_REGEXP = Pattern.compile("\\s*-\\s*");
 
@@ -94,11 +93,26 @@ public class IPAddressValidation {
 		return false;
 	}
 
-	public static ArrayList<String[]> splitIpRanges(String ranges) {
-		return splitIpRanges(ranges, new HashSet<String>(TRUSTED_HOSTS_IP_RANGES.size()));
+	/**
+	 * The trusted host names (ctsms-trustedhosts.properties with the texts saved on the trusted hosts tab of the site module
+	 * on top): read each time from the cached bundle, which is dropped when the saved texts change.
+	 */
+	public static Map<String, String> getTrustedHosts() {
+		return Settings.getBundleMap(Bundle.TRUSTED_HOSTS, false);
 	}
 
-	private static ArrayList<String[]> splitIpRanges(String ranges, HashSet<String> dupeCheck) {
+	public static ArrayList<String[]> splitIpRanges(String ranges) {
+		return splitIpRanges(ranges, getTrustedHosts());
+	}
+
+	/**
+	 * The IP ranges of a list of ranges and trusted host names, resolving the names with the given trusted hosts.
+	 */
+	public static ArrayList<String[]> splitIpRanges(String ranges, Map<String, String> trustedHosts) {
+		return splitIpRanges(ranges, trustedHosts, new HashSet<String>(trustedHosts.size()));
+	}
+
+	private static ArrayList<String[]> splitIpRanges(String ranges, Map<String, String> trustedHosts, HashSet<String> dupeCheck) {
 		ArrayList<String[]> result = new ArrayList<String[]>();
 		if (!CommonUtil.isEmptyString(ranges)) {
 			String[] ipRanges = RANGES_SPLIT_PATTERN_REGEXP.split(ranges);
@@ -108,10 +122,10 @@ public class IPAddressValidation {
 					ips = RANGE_SPLIT_PATTERN_REGEXP.split(ipRanges[i]);
 					if (ips != null) {
 						if (ips.length == 1) {
-							if (TRUSTED_HOSTS_IP_RANGES.containsKey(ips[0])) {
+							if (trustedHosts.containsKey(ips[0])) {
 								if (!dupeCheck.contains(ips[0])) {
 									dupeCheck.add(ips[0]);
-									result.addAll(splitIpRanges(TRUSTED_HOSTS_IP_RANGES.get(ips[0]), dupeCheck));
+									result.addAll(splitIpRanges(trustedHosts.get(ips[0]), trustedHosts, dupeCheck));
 								} else {
 									result.add(ips);
 								}

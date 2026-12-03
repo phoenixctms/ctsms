@@ -11,7 +11,7 @@
 </h:head>
 <h:body>
 	<ui:composition>
-		<!-- params: l10nBean (L10nBeanBase), formId, jsUpdateTabTitles, showTargetUsageColumns, panelHeader, localeLabel, localeTooltip,
+		<!-- params: l10nBean (L10nBeanBase), formId, jsUpdateTabTitles, showTargetUsageColumns, textOnly (no language, no missing keys), panelHeader, localeLabel, localeTooltip,
 			missingKeysLabel, noMissingKeysLabel, bundleColumnLabel, targetColumnLabel, usageColumnLabel, keyColumnLabel -->
 		<h:panelGrid columns="1" id="l10n_input" cellpadding="0"
 			styleClass="ctsms-content-panelgrid">
@@ -19,7 +19,7 @@
 				<f:facet name="header">
 					<h:outputText value="#{panelHeader}" />
 				</f:facet>
-				<h:panelGrid columns="3" cellpadding="2"
+				<h:panelGrid columns="3" cellpadding="2" rendered="#{!textOnly}"
 					columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
 					<h:outputLabel for="l10nlocale"
 						value="#{localeLabel}" />
@@ -40,7 +40,7 @@
 					</h:panelGroup>
 					<p:message for="l10nlocale" />
 				</h:panelGrid>
-				<p:fieldset id="l10nmissing" legend="#{missingKeysLabel}"
+				<p:fieldset id="l10nmissing" legend="#{missingKeysLabel}" rendered="#{!textOnly}"
 					styleClass="ctsms-l10n-missing-fieldset" toggleable="true" collapsed="false">
 					<p:ajax event="toggle" process="@this" oncomplete="sizeL10nEditors()" />
 					<h:outputText rendered="#{l10nBean.missingKeysEmpty}"

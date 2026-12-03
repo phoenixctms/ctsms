@@ -929,4 +929,7 @@ public interface ServiceExceptionCodes {
 	public static final String DEPARTMENT_NAME_L10N_KEY_IN_USE = "department_name_l10n_key_in_use";
 	public static final String DEPARTMENT_NAME_L10N_KEY_HAS_TEXT = "department_name_l10n_key_has_text";
 	public static final String DEPARTMENT_IN_USE = "department_in_use";
+	public static final String TRUSTED_HOSTS_INVALID_RANGE = "trusted_hosts_invalid_range";
+	public static final String TRUSTED_HOSTS_NAME_IN_USE_INVALID = "trusted_hosts_name_in_use_invalid";
+	public static final String TRUSTED_HOSTS_HOST_EXCLUDED = "trusted_hosts_host_excluded";
 }

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:pe="http://primefaces.org/ui/extensions">
+<h:head>
+	<title>trusted hosts</title>
+</h:head>
+<h:body>
+	<ui:composition>
+		<h:form id="departmenttrustedhosts_form">
+			<p:remoteCommand
+				process="@this"
+				name="changeDepartmentTrustedHosts"
+				actionListener="#{departmentTrustedHostsBean.change(departmentBean.in.id)}"
+				oncomplete="handleUpdateDepartmentTabTitles(xhr, status, args);sizeL10nEditors()"
+				update=":tabView:departmenttrustedhosts_form:l10n_input" />
+			<!-- global and without languages: the shared localization editor without its language and missing keys -->
+			<ui:include src="/META-INF/includes/shared/l10n.xhtml">
+				<ui:param name="l10nBean" value="#{departmentTrustedHostsBean}" />
+				<ui:param name="formId" value="departmenttrustedhosts_form" />
+				<ui:param name="jsUpdateTabTitles" value="handleUpdateDepartmentTabTitles" />
+				<ui:param name="showTargetUsageColumns" value="false" />
+				<ui:param name="textOnly" value="true" />
+				<ui:param name="panelHeader" value="#{messages.department_trusted_hosts_tab_title}" />
+			</ui:include>
+		</h:form>
+	</ui:composition>
+</h:body>
+</html>
