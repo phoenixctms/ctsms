@@ -208,7 +208,7 @@ public final class QueryUtil {
 			HashMap<String, AssociationPath> explicitJoinsMap, HashMap<String, Class> propertyClassMap) {
 		if (filterFieldAssociationPath != null && filterFieldAssociationPath.isValid()
 				&& DEPARTMENT_NAME_PROPERTY.equals(filterFieldAssociationPath.getPropertyName())
-				&& filterFieldAssociationPath.getPathDepth() == 0 && Department.class.equals(entityClass)) {
+				&& filterFieldAssociationPath.getPathDepth() == 0 && Department.class.isAssignableFrom(entityClass)) {
 			// the name of the root department (site search):
 			return new AssociationPath(DEPARTMENT_NAME_L10N_KEY_PROPERTY);
 		} else if (filterFieldAssociationPath != null && filterFieldAssociationPath.isValid()
@@ -281,8 +281,10 @@ public final class QueryUtil {
 		AlternativeFilterRef result = new AlternativeFilterRef();
 		Class pathClass = propertyClassMap.get(filterFieldAssociationPath.getPathString());
 		if (pathClass == null && filterFieldAssociationPath.getPathDepth() == 1 && entityName.equals(filterFieldAssociationPath.getPathElement(0))) {
-			// properties of the root entity have no path class:
-			pathClass = entityClass;
+			// properties of the root entity have no path class; the root is the generated implementation (e.g. DepartmentImpl) of the entity:
+			pathClass = entityClass.getSuperclass() != null && entityClass.getSimpleName().equals(entityClass.getSuperclass().getSimpleName() + "Impl")
+					? entityClass.getSuperclass()
+					: entityClass;
 		}
 		if (pathClass != null) {
 			String[] altFilterArr = ALTERNATIVE_FILTER_MAP.get(pathClass.getSimpleName() + AssociationPath.ASSOCIATION_PATH_SEPARATOR
