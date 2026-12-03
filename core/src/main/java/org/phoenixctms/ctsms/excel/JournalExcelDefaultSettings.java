@@ -244,6 +244,15 @@ public final class JournalExcelDefaultSettings {
 		MASS_MAIL_VO_FIELD_COLUMNS.add("category" + ExcelUtil.COLUMN_NAME_ASSOCIATION_PATH_SEPARATOR + "name");
 		MASS_MAIL_VO_FIELD_COLUMNS.add("title");
 		MASS_MAIL_VO_FIELD_COLUMNS.add("comment");
+		DEPARTMENT_VO_FIELD_COLUMNS.add("id");
+		DEPARTMENT_VO_FIELD_COLUMNS.add("systemMessage");
+		DEPARTMENT_VO_FIELD_COLUMNS.add("modifiedUser" + ExcelUtil.COLUMN_NAME_ASSOCIATION_PATH_SEPARATOR + "name");
+		DEPARTMENT_VO_FIELD_COLUMNS.add("modifiedTimestamp");
+		DEPARTMENT_VO_FIELD_COLUMNS.add("realTimestamp");
+		DEPARTMENT_VO_FIELD_COLUMNS.add("inputField" + ExcelUtil.COLUMN_NAME_ASSOCIATION_PATH_SEPARATOR + "name");
+		DEPARTMENT_VO_FIELD_COLUMNS.add("category" + ExcelUtil.COLUMN_NAME_ASSOCIATION_PATH_SEPARATOR + "name");
+		DEPARTMENT_VO_FIELD_COLUMNS.add("title");
+		DEPARTMENT_VO_FIELD_COLUMNS.add("comment");
 	}
 
 	private JournalExcelDefaultSettings() {

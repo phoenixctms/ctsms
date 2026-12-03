@@ -52,8 +52,9 @@ public final class L10nTextRevisions {
 		if (CommonUtil.isEmptyString(locale)) {
 			return "";
 		}
-		// English is no language of its own: its texts are the default ones
-		if (L10nUtil.getInputFieldL10nLocales().contains(locale)) {
+		// English is no language of its own: its texts are the default ones. The texts are saved per language only (a
+		// country or variant bundle such as de_AT gets them from its language), so a regional locale is refused:
+		if (L10nUtil.getInputFieldL10nLocales().contains(locale) && locale.indexOf('_') < 0 && locale.indexOf('-') < 0) {
 			return locale;
 		}
 		throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_L10N_LOCALE_NOT_SUPPORTED, locale);

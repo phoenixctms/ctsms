@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.phoenixctms.ctsms.domain.Job;
 import org.phoenixctms.ctsms.domain.JobDao;
+import org.phoenixctms.ctsms.enumeration.JobStatus;
 import org.phoenixctms.ctsms.security.Authenticator;
 import org.phoenixctms.ctsms.service.user.UserService;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -28,6 +29,25 @@ import org.springframework.transaction.support.TransactionTemplate;
  */
 public class JobRunner {
 
+	/**
+	 * Jobs of a department failed; the others were still run.
+	 */
+	public static class JobsFailedException extends Exception {
+
+		private final long executed;
+
+		private JobsFailedException(String message, long executed) {
+			super(message);
+			this.executed = executed;
+		}
+
+		public long getExecuted() {
+			return executed;
+		}
+	}
+
+	// the statuses of a job the dispatcher may (re)start; a job PROCESSING runs already (e.g. started by a user meanwhile):
+	private final static JobStatus[] STARTABLE_STATUSES = new JobStatus[] { JobStatus.CREATED, JobStatus.FAILED, JobStatus.OK };
 	@Autowired
 	private JobDao jobDao;
 	@Autowired
@@ -46,6 +66,34 @@ public class JobRunner {
 			authenticator.authenticate(auth, false);
 		} catch (Exception e) {
 			throw new IllegalArgumentException(e.getMessage(), e);
+		}
+	}
+
+	private static boolean isStartable(Job job) {
+		for (JobStatus status : STARTABLE_STATUSES) {
+			if (status.equals(job.getStatus())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * A job whose process failed but which still is PROCESSING (e.g. the process could not report its end) is set to FAILED.
+	 */
+	private void markFailed(TransactionTemplate transactionTemplate, Long jobId, String message) {
+		try {
+			transactionTemplate.execute(status -> {
+				Job job = jobDao.load(jobId);
+				if (job != null && JobStatus.PROCESSING.equals(job.getStatus())) {
+					job.setStatus(JobStatus.FAILED);
+					job.setJobOutput((job.getJobOutput() != null ? job.getJobOutput() + "\n" : "") + "job dispatcher: " + message);
+					jobDao.update(job);
+				}
+				return null;
+			});
+		} catch (Exception e) {
+			jobOutput.println("job ID " + Long.toString(jobId) + ": status not updated: " + e.getMessage());
 		}
 	}
 
@@ -68,19 +116,41 @@ public class JobRunner {
 			return result;
 		});
 		long count = 0l;
+		int failed = 0;
 		Iterator<Long> jobIdsIt = jobIds.iterator();
 		while (jobIdsIt.hasNext()) {
 			Long jobId = jobIdsIt.next();
-			jobOutput.println("running job ID " + Long.toString(jobId));
-			// the JWT is made right before the job runs, so it is still valid when jobs before it took long:
-			CoreUtil.JobCommand command = transactionTemplate.execute(status -> {
-				authenticate(auth);
-				return CoreUtil.getJobCommand(auth, jobDao.load(jobId), authenticator);
-			});
-			CoreUtil.runJobCommand(command, true);
-			count += 1l;
+			try {
+				// the job is read again right before it runs (it may have been deleted or started meanwhile), and the JWT is
+				// made then, so it is still valid when jobs before it took long:
+				CoreUtil.JobCommand command = transactionTemplate.execute(status -> {
+					authenticate(auth);
+					Job job = jobDao.load(jobId);
+					if (job == null) {
+						jobOutput.println("job ID " + Long.toString(jobId) + " skipped: deleted meanwhile");
+						return null;
+					} else if (!isStartable(job)) {
+						jobOutput.println("job ID " + Long.toString(jobId) + " skipped: " + job.getStatus() + " meanwhile");
+						return null;
+					}
+					return CoreUtil.getJobCommand(auth, job, authenticator);
+				});
+				if (command != null) {
+					jobOutput.println("running job ID " + Long.toString(jobId));
+					CoreUtil.runJobCommand(command, true);
+					count += 1l;
+				}
+			} catch (Exception e) {
+				// the other jobs of the department still run:
+				failed++;
+				jobOutput.println("job ID " + Long.toString(jobId) + " failed: " + e.getMessage());
+				markFailed(transactionTemplate, jobId, e.getMessage());
+			}
 		}
-		jobOutput.println(count + " jobs executed");
+		jobOutput.println(count + " jobs executed" + (failed > 0 ? ", " + failed + " failed" : ""));
+		if (failed > 0) {
+			throw new JobsFailedException(failed + " jobs failed (" + count + " jobs executed)", count);
+		}
 		return count;
 	}
 
@@ -102,6 +172,10 @@ public class JobRunner {
 			try {
 				auth = ExecUtil.getAuthenticationFromSecret(name);
 				count += processJobs(auth, frequent, daily, weekly, monthly);
+			} catch (JobsFailedException e) {
+				failed++;
+				count += e.getExecuted();
+				jobOutput.println("secret " + name + ": " + e.getMessage());
 			} catch (Exception e) {
 				failed++;
 				String message = e.getMessage();
@@ -116,7 +190,7 @@ public class JobRunner {
 			}
 		}
 		if (failed > 0) {
-			throw new Exception(failed + " of " + names.size() + " departments skipped (" + count + " jobs executed)");
+			throw new Exception(failed + " of " + names.size() + " departments with failures (" + count + " jobs executed)");
 		}
 		return count;
 	}

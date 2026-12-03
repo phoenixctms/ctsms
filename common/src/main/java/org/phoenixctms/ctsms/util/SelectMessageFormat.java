@@ -87,7 +87,13 @@ public final class SelectMessageFormat {
 			if (end < 0) {
 				return false;
 			}
-			if (argument != null && parseSelectCases(extractSelectBody(format.substring(start, end + 1))).containsKey(argument)) {
+			Map<String, String> cases = parseSelectCases(extractSelectBody(format.substring(start, end + 1)));
+			if (argument != null && cases.containsKey(argument)) {
+				return true;
+			}
+			// an argument without a case of its own selects "other", which uses the argument if it passes it through ({0}):
+			String other = cases.get(SELECT_OTHER);
+			if (argument != null && other != null && other.matches("(?s).*\\{\\s*0\\s*[},].*")) {
 				return true;
 			}
 			outside = format.substring(0, start) + format.substring(end + 1);

@@ -32,6 +32,16 @@ public class SelectMessageFormat_usesArgumentTest {
 	}
 
 	@Test
+	public void testOtherCasePassingTheArgumentThrough() {
+		// a key without a case of its own selects other, which here contains the key itself:
+		String format = "{0,select,siteA{A} other{{0}}}-{1}";
+		Assert.assertTrue(SelectMessageFormat.usesArgument(format, "siteB"));
+		Assert.assertTrue(SelectMessageFormat.usesArgument(format, "siteA"));
+		// a constant other does not depend on the key:
+		Assert.assertFalse(SelectMessageFormat.usesArgument("{0,select,siteA{A} other{X}}-{1}", "siteB"));
+	}
+
+	@Test
 	public void testPlainArgumentNextToSelect() {
 		Assert.assertTrue(SelectMessageFormat.usesArgument("{0,select,a{A} other{O}}{0}", "zz"));
 	}

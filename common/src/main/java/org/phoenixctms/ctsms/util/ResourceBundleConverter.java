@@ -24,8 +24,13 @@ public class ResourceBundleConverter {
 				} catch (MissingResourceException | ClassCastException e) {
 					continue;
 				}
-				// "secret:<name>" values (database_password, mail sender and ldap passwords) come from the secret store:
-				properties.setProperty(key, SecretStore.resolve(value));
+				// "secret:<name>" values (database_password, mail sender and ldap passwords) come from the secret store;
+				// a secret that cannot be read leaves its key out (reported), so a key that is not used does not stop the context:
+				try {
+					properties.setProperty(key, SecretStore.resolve(value));
+				} catch (IllegalStateException e) {
+					System.err.println(basename + ": " + key + " left out: " + e.getMessage());
+				}
 			}
 		}
 		return properties;
