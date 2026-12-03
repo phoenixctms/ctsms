@@ -57202,6 +57202,20 @@
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1560376771577_562029_6164' visibility='public'/>
 								</ownedParameter>
 							</ownedOperation>
+							<ownedOperation xmi:type='uml:Operation' xmi:id='_17_0_1_90a0291_1796299232161_946596_20194' name='getDepartmentJobTypes' visibility='public'>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796299232196_712171_20195' name='return' visibility='public' direction='return' type='_17_0_1_90a0291_1559870908206_956456_9328'>
+									<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796299232207_710869_20196' visibility='public' value='*'/>
+									<lowerValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796299232227_552350_20197' visibility='public'/>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796299232233_627909_20198' name='auth' visibility='public' type='_17_0_1_90a0291_1335839035622_228512_4055'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796299232276_691483_20199' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796299232285_206176_20200' visibility='public'/>
+								</ownedParameter>
+							</ownedOperation>
 							<ownedOperation xmi:type='uml:Operation' xmi:id='_17_0_1_90a0291_1560376826689_576152_6168' name='getInputFieldJobTypes' visibility='public'>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1560376826689_211974_6169' name='return' visibility='public' direction='return' type='_17_0_1_90a0291_1559870908206_956456_9328'>
 									<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1560376826689_290421_6171' visibility='public' value='*'/>
@@ -93300,6 +93314,10 @@
 							</xmi:Extension>
 							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796214802144_841634_23420' visibility='public'/>
 						</ownedAttribute>
+						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1796214804386_667151_23512' name='jobs' visibility='public' type='_17_0_1_90a0291_1559855922165_335626_5252' association='_17_0_1_90a0291_1796214804347_916017_23511'>
+							<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796214804421_183949_23513' visibility='public' value='*'/>
+							<lowerValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796214804453_730234_23514' visibility='public'/>
+						</ownedAttribute>
 						<ownedOperation xmi:type='uml:Operation' xmi:id='_17_0_1_90a0291_1316978847103_61759_4236' name='findByVisibleId' visibility='public' isStatic='true'>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1316978882341_14474_4240' name='return' visibility='public' direction='return' type='_17_0_1_90a0291_1305414989348_19020_2419'>
 								<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1316978894870_925816_4242' visibility='public' value='*'/>
@@ -128233,10 +128251,6 @@
 					<packagedElement xmi:type='uml:Association' xmi:id='_17_0_1_90a0291_1796214804347_916017_23511' visibility='public'>
 						<memberEnd xmi:idref='_17_0_1_90a0291_1796214804261_598889_23508'/>
 						<memberEnd xmi:idref='_17_0_1_90a0291_1796214804386_667151_23512'/>
-						<ownedEnd xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1796214804386_667151_23512' visibility='private' type='_17_0_1_90a0291_1559855922165_335626_5252' association='_17_0_1_90a0291_1796214804347_916017_23511'>
-							<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796214804421_183949_23513' visibility='public' value='*'/>
-							<lowerValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796214804453_730234_23514' visibility='public'/>
-						</ownedEnd>
 					</packagedElement>
 					<packagedElement xmi:type='uml:Association' xmi:id='_17_0_1_90a0291_1796214804130_168278_23504' visibility='public'>
 						<memberEnd xmi:idref='_17_0_1_90a0291_1796214804068_805412_23501'/>

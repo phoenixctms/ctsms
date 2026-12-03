@@ -1860,6 +1860,14 @@ public class SelectionSetServiceImpl
 		return getJobTypesHelper(JobModule.PROBAND_JOB, null, null);
 	}
 
+	/**
+	 * The site job types, e.g. for the site search (department.jobs.type.id).
+	 */
+	@Override
+	protected Collection<JobTypeVO> handleGetDepartmentJobTypes(AuthenticationVO auth) throws Exception {
+		return getJobTypesHelper(JobModule.DEPARTMENT_JOB, null, null);
+	}
+
 	@Override
 	protected Collection<JobTypeVO> handleGetInputFieldJobTypes(AuthenticationVO auth) throws Exception {
 		return getJobTypesHelper(JobModule.INPUT_FIELD_JOB, null, null);
