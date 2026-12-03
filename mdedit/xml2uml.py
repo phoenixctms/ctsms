@@ -30,6 +30,10 @@ DEFAULT_TYPES = {
 # references written by MagicDraw as child elements, by EMF as an attribute (ids separated by blanks)
 REF_CHILDREN = ('memberEnd', 'client', 'supplier', 'annotatedElement', 'raisedException', 'redefinedProperty',
                 'subsettedProperty', 'importedElement', 'constrainedElement')
+# the top-level packages of ctsms.uml that are not the user model: MagicDraw's own profile and the AndroMDA datatype
+# module. They are taken over from the existing ctsms.uml; every other package is the user model and comes from ctsms.xml
+# (a package removed there is removed here too).
+TEMPLATE_PACKAGES = ('UML Standard Profile', 'datatype')
 UML_METAMODEL = 'http://www.omg.org/spec/UML/20090901/uml.xml#'
 UML_PRIMITIVES = 'pathmap://UML_LIBRARIES/UMLPrimitiveTypes.library.uml#'
 # features holding packageable elements (visibility defaults to public)
@@ -201,8 +205,8 @@ def check_references(lines):
     text = '\n'.join(lines)
     ids = set(re.findall(r' xmi:id="([^"]*)"', text))
     missing = collections.Counter()
-    for attr, value in re.findall(r' (type|general|association|annotatedElement|clientDependency|memberEnd|supplier|client|'
-                                  r'base_\w+|raisedException|redefinedProperty|subsettedProperty)="([^"]*)"', text):
+    features = ('type', 'general', 'association', 'clientDependency') + REF_CHILDREN
+    for attr, value in re.findall(r' (%s|base_\w+)="([^"]*)"' % '|'.join(features), text):
         for ref in value.split():
             if ref not in ids:
                 missing[(attr, ref)] += 1
@@ -243,29 +247,34 @@ def main(argv):
         if 'xmlns:%s=' % prefix not in lines[1]:
             raise ValueError('profile %s is not declared in %s; export once with MagicDraw' % (prefix, uml_path))
 
-    # model content: replace the converted packages, keep MagicDraw's and the profile modules' ones
+    # model content: the user model packages come from ctsms.xml, MagicDraw's and the profile modules' ones are kept
     out = list(header)
+    # the ids of the template content that is kept (header and module packages): their stereotype applications are kept
+    kept_ids = set(re.findall(r' xmi:id="([^"]*)"', '\n'.join(header)))
     inserted = False
     for first, last, xid, tag, line in top_level_blocks(lines, model_start + 1, model_end, 4):
-        if tag == 'packagedElement' and (xid in conv.nodes or xid is None):
+        name = re.search(r' name="([^"]*)"', line)
+        if tag == 'packagedElement' and (name is None or name.group(1) not in TEMPLATE_PACKAGES):
             if not inserted:
                 for n in nodes:
                     n.write(out, 2)
                 inserted = True
             continue
         out.extend(lines[first:last])
+        kept_ids.update(re.findall(r' xmi:id="([^"]*)"', '\n'.join(lines[first:last])))
     if not inserted:
         raise ValueError('no model package found in ' + uml_path)
     out.append(lines[model_end])
 
-    # stereotype applications: keep the ones of the kept elements, then the converted ones grouped like MagicDraw
+    # stereotype applications: keep the ones of the kept template content (not those of user elements removed from
+    # ctsms.xml), then the converted ones grouped like MagicDraw
     groups = []
     kept = []
     for first, last, xid, tag, line in top_level_blocks(lines, model_end + 1, xmi_end, 2):
         if tag not in groups:
             groups.append(tag)
         bases = re.findall(r' base_\w+="([^"]*)"', line)
-        if not any(b in conv.nodes for b in bases):
+        if any(b in kept_ids for b in bases) and not any(b in conv.nodes for b in bases):
             kept.append(lines[first:last])
     for block in kept:
         out.extend(block)

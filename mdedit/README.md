@@ -46,7 +46,10 @@ the result in MagicDraw.
 
 ## Writing ctsms.uml without MagicDraw
 
-`py xml2uml.py` converts `ctsms.xml` and overwrites `ctsms.uml` in place (about 2 s). Commit both files.
+`py xml2uml.py` (Windows; `python3 xml2uml.py` on Linux) converts `ctsms.xml` and overwrites `ctsms.uml` in place
+(about 2 s). Commit both files. The packages `UML Standard Profile` and `datatype` (MagicDraw's profile, the AndroMDA
+datatype module) are taken over from the existing `ctsms.uml`; every other package comes from `ctsms.xml`, so a package
+removed there is removed from `ctsms.uml` too.
 
 - The user model (all packages of `ctsms.xml`, i.e. `ctsms` and `java.io`) and the stereotype applications
   of its elements are converted. Everything that comes from MagicDraw's own profiles and the AndroMDA profile
