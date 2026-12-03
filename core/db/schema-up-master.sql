@@ -1062,7 +1062,7 @@ if get_database_version() < '010901028' then
   insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
     ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
     values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'perform_deferred_delete_all', 'perform_deferred_delete_all',
-    '{0} -pda -jid={5} -f', true, false, true, false, false, false, false, false, true, null);
+    '{0} -pda -dlk "{15}" -jid={5} -f', true, false, true, false, false, false, false, false, true, null);
   -- site jobs for the tasks of the global cron file that take a site ({15}: the site's name key): notifications (prepare daily,
   -- send frequent), proband auto-delete (daily); and the validation of the pending eCRFs of all trials of a site (daily):
   insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
@@ -1081,6 +1081,44 @@ if get_database_version() < '010901028' then
     ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
     values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'validate_all_pending_ecrfs', 'validate_all_pending_ecrfs',
     '{0} -vpe -jid={5}', true, true, false, false, false, false, false, false, true, null);
+  -- one-shot site jobs (started at once with the JWT of the user who saves them): the deferred deletes and the proband
+  -- auto-delete of the site only:
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'perform_deferred_delete_all_now', 'perform_deferred_delete_all_now',
+    '{0} -pda -dlk "{15}" -jid={5} -f', true, false, false, false, false, false, false, false, true, null);
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'perform_inventory_deferred_delete', 'perform_inventory_deferred_delete',
+    '{0} -pdidi -dlk "{15}" -jid={5} -f', true, false, false, false, false, false, false, false, true, null);
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'perform_staff_deferred_delete', 'perform_staff_deferred_delete',
+    '{0} -pdsds -dlk "{15}" -jid={5} -f', true, false, false, false, false, false, false, false, true, null);
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'perform_course_deferred_delete', 'perform_course_deferred_delete',
+    '{0} -pdcdc -dlk "{15}" -jid={5} -f', true, false, false, false, false, false, false, false, true, null);
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'perform_trial_deferred_delete', 'perform_trial_deferred_delete',
+    '{0} -pdtdt -dlk "{15}" -jid={5} -f', true, false, false, false, false, false, false, false, true, null);
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'perform_proband_deferred_delete', 'perform_proband_deferred_delete',
+    '{0} -pdpdp -dlk "{15}" -jid={5} -f', true, false, false, false, false, false, false, false, true, null);
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'perform_mass_mail_deferred_delete', 'perform_mass_mail_deferred_delete',
+    '{0} -pdmmdmm -dlk "{15}" -jid={5} -f', true, false, false, false, false, false, false, false, true, null);
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'perform_user_deferred_delete', 'perform_user_deferred_delete',
+    '{0} -pdudu -dlk "{15}" -jid={5} -f', true, false, false, false, false, false, false, false, true, null);
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'remove_probands_now', 'remove_probands_now',
+    '{0} -rp -dlk "{15}" -jid={5} -f', true, false, false, false, false, false, false, false, true, null);
   -- jobs get the JWT in the environment (CTSMS_JWT) instead of on the command line (-auth={4}, visible in the process list);
   -- only the job types of ctsms itself, job types added by an installation keep -auth={4} (still filled in):
   update JOB_TYPE set COMMAND_FORMAT = replace(COMMAND_FORMAT, ' -auth={4}', '') where TRIAL_FK is null and NAME_L10N_KEY in (

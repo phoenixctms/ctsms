@@ -5,6 +5,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
@@ -572,43 +573,82 @@ public class ServiceMethods {
 		}
 	}
 
-	public long performAllDeferredDelete(AuthenticationVO auth, boolean remove) throws Exception {
+	/**
+	 * The department of a name key given with -dlk, or null: the deferred deletes of a site job delete the items of that
+	 * department only (without, the items marked for deletion of all departments the user may delete).
+	 */
+	public Long getDepartmentId(String departmentL10nKey) throws Exception {
+		if (CommonUtil.isEmptyString(departmentL10nKey)) {
+			return null;
+		}
+		Long departmentId = ExecUtil.departmentL10nKeyToId(departmentL10nKey, departmentDao, jobOutput);
+		if (departmentId == null) {
+			// never fall back to all departments:
+			throw new IllegalArgumentException("unknown department " + departmentL10nKey);
+		}
+		return departmentId;
+	}
+
+	private static SearchParameter[] deferredDeleteParameters(Long departmentId, String departmentPath, SearchParameter... more) {
+		ArrayList<SearchParameter> result = new ArrayList<SearchParameter>();
+		result.add(new SearchParameter("deferredDelete", true, SearchParameter.EQUAL_COMPARATOR));
+		if (departmentId != null) {
+			result.add(new SearchParameter(departmentPath, departmentId, SearchParameter.EQUAL_COMPARATOR));
+		}
+		for (SearchParameter parameter : more) {
+			if (parameter != null) {
+				result.add(parameter);
+			}
+		}
+		return result.toArray(new SearchParameter[result.size()]);
+	}
+
+	public long performAllDeferredDelete(AuthenticationVO auth, Long departmentId, boolean remove) throws Exception {
 		long count = 0l;
 		try {
-			count += performInventoryDeferredDelete(auth, remove);
+			count += performInventoryDeferredDelete(auth, departmentId, remove);
 		} catch (AuthorisationException e) {
 		}
 		try {
-			count += performStaffDeferredDelete(auth, remove);
+			count += performStaffDeferredDelete(auth, departmentId, remove);
 		} catch (AuthorisationException e) {
 		}
 		try {
-			count += performCourseDeferredDelete(auth, remove);
+			count += performCourseDeferredDelete(auth, departmentId, remove);
 		} catch (AuthorisationException e) {
 		}
 		try {
-			count += performTrialDeferredDelete(auth, remove);
+			count += performTrialDeferredDelete(auth, departmentId, remove);
 		} catch (AuthorisationException e) {
 		}
 		try {
-			count += performInquiryDeferredDelete(auth, null, remove);
+			count += performInquiryDeferredDelete(auth, null, departmentId, remove);
 		} catch (AuthorisationException e) {
 		}
 		try {
-			count += performEcrfDeferredDelete(auth, null, remove);
+			count += performEcrfDeferredDelete(auth, null, departmentId, remove);
 		} catch (AuthorisationException e) {
 		}
 		try {
-			count += performEcrfFieldDeferredDelete(auth, null, remove);
+			count += performEcrfFieldDeferredDelete(auth, null, departmentId, remove);
 		} catch (AuthorisationException e) {
 		}
 		try {
-			count += performProbandDeferredDelete(auth, remove);
+			count += performProbandDeferredDelete(auth, departmentId, remove);
 		} catch (AuthorisationException e) {
 		}
 		try {
-			count += performMassMailDeferredDelete(auth, remove);
+			count += performMassMailDeferredDelete(auth, departmentId, remove);
 		} catch (AuthorisationException e) {
+		}
+		try {
+			count += performUserDeferredDelete(auth, departmentId, remove);
+		} catch (AuthorisationException e) {
+		}
+		if (departmentId != null) {
+			// not owned by a department:
+			jobOutput.println("input fields, selection set values and criteria are not deleted for a department");
+			return count;
 		}
 		try {
 			count += performInputFieldDeferredDelete(auth, remove);
@@ -619,81 +659,65 @@ public class ServiceMethods {
 		} catch (AuthorisationException e) {
 		}
 		try {
-			count += performUserDeferredDelete(auth, remove);
-		} catch (AuthorisationException e) {
-		}
-		try {
 			count += performCriteriaDeferredDelete(auth, remove);
 		} catch (AuthorisationException e) {
 		}
 		return count;
 	}
 
-	public long performCourseDeferredDelete(AuthenticationVO auth, boolean remove) throws Exception {
-		return performDeferredDelete(auth, remove, courseDao, this, "deleteCourse", "course");
+	public long performCourseDeferredDelete(AuthenticationVO auth, Long departmentId, boolean remove) throws Exception {
+		return performDeferredDelete(auth, remove, courseDao, this, "deleteCourse", "course", deferredDeleteParameters(departmentId, "department.id"));
 	}
 
 	public long performCriteriaDeferredDelete(AuthenticationVO auth, boolean remove) throws Exception {
 		return performDeferredDelete(auth, remove, criteriaDao, this, "deleteCriteria", "criteria");
 	}
 
-	public long performEcrfDeferredDelete(AuthenticationVO auth, Long trialId, boolean remove) throws Exception {
-		if (trialId != null) {
-			return performDeferredDelete(auth, remove, eCRFDao, this, "deleteEcrf", "ecrf",
-					new SearchParameter("trial.id", trialId, SearchParameter.EQUAL_COMPARATOR));
-		} else {
-			return performDeferredDelete(auth, remove, eCRFDao, this, "deleteEcrf", "ecrf");
-		}
+	public long performEcrfDeferredDelete(AuthenticationVO auth, Long trialId, Long departmentId, boolean remove) throws Exception {
+		return performDeferredDelete(auth, remove, eCRFDao, this, "deleteEcrf", "ecrf", deferredDeleteParameters(departmentId, "trial.department.id",
+				trialId != null ? new SearchParameter("trial.id", trialId, SearchParameter.EQUAL_COMPARATOR) : null));
 	}
 
-	public long performEcrfFieldDeferredDelete(AuthenticationVO auth, Long trialId, boolean remove) throws Exception {
-		if (trialId != null) {
-			return performDeferredDelete(auth, remove, eCRFFieldDao, this, "deleteEcrfField", "ecrf field",
-					new SearchParameter("trial.id", trialId, SearchParameter.EQUAL_COMPARATOR));
-		} else {
-			return performDeferredDelete(auth, remove, eCRFFieldDao, this, "deleteEcrfField", "ecrf field");
-		}
+	public long performEcrfFieldDeferredDelete(AuthenticationVO auth, Long trialId, Long departmentId, boolean remove) throws Exception {
+		return performDeferredDelete(auth, remove, eCRFFieldDao, this, "deleteEcrfField", "ecrf field", deferredDeleteParameters(departmentId, "trial.department.id",
+				trialId != null ? new SearchParameter("trial.id", trialId, SearchParameter.EQUAL_COMPARATOR) : null));
 	}
 
 	public long performInputFieldDeferredDelete(AuthenticationVO auth, boolean remove) throws Exception {
 		return performDeferredDelete(auth, remove, inputFieldDao, this, "deleteInputField", "input field");
 	}
 
-	public long performInquiryDeferredDelete(AuthenticationVO auth, Long trialId, boolean remove) throws Exception {
-		if (trialId != null) {
-			return performDeferredDelete(auth, remove, inquiryDao, this, "deleteInquiry", "inquiry",
-					new SearchParameter("trial.id", trialId, SearchParameter.EQUAL_COMPARATOR));
-		} else {
-			return performDeferredDelete(auth, remove, inquiryDao, this, "deleteInquiry", "inquiry");
-		}
+	public long performInquiryDeferredDelete(AuthenticationVO auth, Long trialId, Long departmentId, boolean remove) throws Exception {
+		return performDeferredDelete(auth, remove, inquiryDao, this, "deleteInquiry", "inquiry", deferredDeleteParameters(departmentId, "trial.department.id",
+				trialId != null ? new SearchParameter("trial.id", trialId, SearchParameter.EQUAL_COMPARATOR) : null));
 	}
 
-	public long performInventoryDeferredDelete(AuthenticationVO auth, boolean remove) throws Exception {
-		return performDeferredDelete(auth, remove, inventoryDao, this, "deleteInventory", "inventory");
+	public long performInventoryDeferredDelete(AuthenticationVO auth, Long departmentId, boolean remove) throws Exception {
+		return performDeferredDelete(auth, remove, inventoryDao, this, "deleteInventory", "inventory", deferredDeleteParameters(departmentId, "department.id"));
 	}
 
-	public long performMassMailDeferredDelete(AuthenticationVO auth, boolean remove) throws Exception {
-		return performDeferredDelete(auth, remove, massMailDao, this, "deleteMassMail", "mass mail");
+	public long performMassMailDeferredDelete(AuthenticationVO auth, Long departmentId, boolean remove) throws Exception {
+		return performDeferredDelete(auth, remove, massMailDao, this, "deleteMassMail", "mass mail", deferredDeleteParameters(departmentId, "department.id"));
 	}
 
-	public long performProbandDeferredDelete(AuthenticationVO auth, boolean remove) throws Exception {
-		return performDeferredDelete(auth, remove, probandDao, this, "deleteProband", "proband");
+	public long performProbandDeferredDelete(AuthenticationVO auth, Long departmentId, boolean remove) throws Exception {
+		return performDeferredDelete(auth, remove, probandDao, this, "deleteProband", "proband", deferredDeleteParameters(departmentId, "department.id"));
 	}
 
 	public long performSelectionSetValueDeferredDelete(AuthenticationVO auth, boolean remove) throws Exception {
 		return performDeferredDelete(auth, remove, inputFieldSelectionSetValueDao, this, "deleteSelectionSetValue", "selection set value");
 	}
 
-	public long performStaffDeferredDelete(AuthenticationVO auth, boolean remove) throws Exception {
-		return performDeferredDelete(auth, remove, staffDao, this, "deleteStaff", "staff");
+	public long performStaffDeferredDelete(AuthenticationVO auth, Long departmentId, boolean remove) throws Exception {
+		return performDeferredDelete(auth, remove, staffDao, this, "deleteStaff", "staff", deferredDeleteParameters(departmentId, "department.id"));
 	}
 
-	public long performTrialDeferredDelete(AuthenticationVO auth, boolean remove) throws Exception {
-		return performDeferredDelete(auth, remove, trialDao, this, "deleteTrial", "trial");
+	public long performTrialDeferredDelete(AuthenticationVO auth, Long departmentId, boolean remove) throws Exception {
+		return performDeferredDelete(auth, remove, trialDao, this, "deleteTrial", "trial", deferredDeleteParameters(departmentId, "department.id"));
 	}
 
-	public long performUserDeferredDelete(AuthenticationVO auth, boolean remove) throws Exception {
-		return performDeferredDelete(auth, remove, userDao, this, "deleteUser", "user");
+	public long performUserDeferredDelete(AuthenticationVO auth, Long departmentId, boolean remove) throws Exception {
+		return performDeferredDelete(auth, remove, userDao, this, "deleteUser", "user", deferredDeleteParameters(departmentId, "department.id"));
 	}
 
 	private void printCriteriaResult(CriteriaInVO criteriaIn, CriteriaInstantVO instantCriteria, long rowCount, String type) {

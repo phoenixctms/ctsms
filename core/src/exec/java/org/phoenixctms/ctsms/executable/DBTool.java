@@ -668,9 +668,9 @@ public class DBTool {
 					}
 				} else if (line.hasOption(DBToolOptions.PERFORM_INVENTORY_DEFERRED_DELETE_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.PERFORM_INVENTORY_DEFERRED_DELETE_OPT, line);
-					dbTool.getJobOutput().printPrelude(job);
+					dbTool.initJob(line).printPrelude(job);
 					if (dbTool.testForced(line, "DB will be modified - inventory items will be deleted!")) {
-						sendEmail = dbTool.getServiceMethods().performInventoryDeferredDelete(getAuthenticationOptionValue(line), true) > 0l;
+						sendEmail = dbTool.getServiceMethods().performInventoryDeferredDelete(getAuthenticationOptionValue(line), dbTool.getServiceMethods().getDepartmentId(getDepartmentL10nKeyOptionValue(line, false)), true) > 0l;
 					}
 				} else if (line.hasOption(DBToolOptions.DELETE_STAFF_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.DELETE_STAFF_OPT, line);
@@ -684,9 +684,9 @@ public class DBTool {
 					}
 				} else if (line.hasOption(DBToolOptions.PERFORM_STAFF_DEFERRED_DELETE_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.PERFORM_STAFF_DEFERRED_DELETE_OPT, line);
-					dbTool.getJobOutput().printPrelude(job);
+					dbTool.initJob(line).printPrelude(job);
 					if (dbTool.testForced(line, "DB will be modified - persons/organisations will be deleted!")) {
-						sendEmail = dbTool.getServiceMethods().performStaffDeferredDelete(getAuthenticationOptionValue(line), true) > 0l;
+						sendEmail = dbTool.getServiceMethods().performStaffDeferredDelete(getAuthenticationOptionValue(line), dbTool.getServiceMethods().getDepartmentId(getDepartmentL10nKeyOptionValue(line, false)), true) > 0l;
 					}
 				} else if (line.hasOption(DBToolOptions.DELETE_COURSE_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.DELETE_COURSE_OPT, line);
@@ -700,9 +700,9 @@ public class DBTool {
 					}
 				} else if (line.hasOption(DBToolOptions.PERFORM_COURSE_DEFERRED_DELETE_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.PERFORM_COURSE_DEFERRED_DELETE_OPT, line);
-					dbTool.getJobOutput().printPrelude(job);
+					dbTool.initJob(line).printPrelude(job);
 					if (dbTool.testForced(line, "DB will be modified - courses will be deleted!")) {
-						sendEmail = dbTool.getServiceMethods().performCourseDeferredDelete(getAuthenticationOptionValue(line), true) > 0l;
+						sendEmail = dbTool.getServiceMethods().performCourseDeferredDelete(getAuthenticationOptionValue(line), dbTool.getServiceMethods().getDepartmentId(getDepartmentL10nKeyOptionValue(line, false)), true) > 0l;
 					}
 				} else if (line.hasOption(DBToolOptions.DELETE_TRIAL_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.DELETE_TRIAL_OPT, line);
@@ -716,9 +716,9 @@ public class DBTool {
 					}
 				} else if (line.hasOption(DBToolOptions.PERFORM_TRIAL_DEFERRED_DELETE_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.PERFORM_TRIAL_DEFERRED_DELETE_OPT, line);
-					dbTool.getJobOutput().printPrelude(job);
+					dbTool.initJob(line).printPrelude(job);
 					if (dbTool.testForced(line, "DB will be modified - trials will be deleted!")) {
-						sendEmail = dbTool.getServiceMethods().performTrialDeferredDelete(getAuthenticationOptionValue(line), true) > 0l;
+						sendEmail = dbTool.getServiceMethods().performTrialDeferredDelete(getAuthenticationOptionValue(line), dbTool.getServiceMethods().getDepartmentId(getDepartmentL10nKeyOptionValue(line, false)), true) > 0l;
 					}
 				} else if (line.hasOption(DBToolOptions.DELETE_INQUIRY_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.DELETE_INQUIRY_OPT, line);
@@ -754,19 +754,19 @@ public class DBTool {
 					job = getTaskAndLockProcess(DBToolOptions.PERFORM_INQUIRY_DEFERRED_DELETE_OPT, line);
 					dbTool.initJob(line).printPrelude(job);
 					if (dbTool.testForced(line, "DB will be modified - inquiries will be deleted!")) {
-						sendEmail = dbTool.getServiceMethods().performInquiryDeferredDelete(getAuthenticationOptionValue(line), getIdOptionValue(line, false), true) > 0l;
+						sendEmail = dbTool.getServiceMethods().performInquiryDeferredDelete(getAuthenticationOptionValue(line), getIdOptionValue(line, false), dbTool.getServiceMethods().getDepartmentId(getDepartmentL10nKeyOptionValue(line, false)), true) > 0l;
 					}
 				} else if (line.hasOption(DBToolOptions.PERFORM_ECRF_DEFERRED_DELETE_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.PERFORM_ECRF_DEFERRED_DELETE_OPT, line);
 					dbTool.initJob(line).printPrelude(job);
 					if (dbTool.testForced(line, "DB will be modified - eCRFs will be deleted!")) {
-						sendEmail = dbTool.getServiceMethods().performEcrfDeferredDelete(getAuthenticationOptionValue(line), getIdOptionValue(line, false), true) > 0l;
+						sendEmail = dbTool.getServiceMethods().performEcrfDeferredDelete(getAuthenticationOptionValue(line), getIdOptionValue(line, false), dbTool.getServiceMethods().getDepartmentId(getDepartmentL10nKeyOptionValue(line, false)), true) > 0l;
 					}
 				} else if (line.hasOption(DBToolOptions.PERFORM_ECRF_FIELD_DEFERRED_DELETE_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.PERFORM_ECRF_FIELD_DEFERRED_DELETE_OPT, line);
 					dbTool.initJob(line).printPrelude(job);
 					if (dbTool.testForced(line, "DB will be modified - eCRF fields will be deleted!")) {
-						sendEmail = dbTool.getServiceMethods().performEcrfFieldDeferredDelete(getAuthenticationOptionValue(line), getIdOptionValue(line, false), true) > 0l;
+						sendEmail = dbTool.getServiceMethods().performEcrfFieldDeferredDelete(getAuthenticationOptionValue(line), getIdOptionValue(line, false), dbTool.getServiceMethods().getDepartmentId(getDepartmentL10nKeyOptionValue(line, false)), true) > 0l;
 					}
 				} else if (line.hasOption(DBToolOptions.DELETE_PROBAND_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.DELETE_PROBAND_OPT, line);
@@ -780,9 +780,9 @@ public class DBTool {
 					}
 				} else if (line.hasOption(DBToolOptions.PERFORM_PROBAND_DEFERRED_DELETE_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.PERFORM_PROBAND_DEFERRED_DELETE_OPT, line);
-					dbTool.getJobOutput().printPrelude(job);
+					dbTool.initJob(line).printPrelude(job);
 					if (dbTool.testForced(line, "DB will be modified - probands will be deleted!")) {
-						sendEmail = dbTool.getServiceMethods().performProbandDeferredDelete(getAuthenticationOptionValue(line), true) > 0l;
+						sendEmail = dbTool.getServiceMethods().performProbandDeferredDelete(getAuthenticationOptionValue(line), dbTool.getServiceMethods().getDepartmentId(getDepartmentL10nKeyOptionValue(line, false)), true) > 0l;
 					}
 				} else if (line.hasOption(DBToolOptions.DELETE_MASS_MAIL_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.DELETE_MASS_MAIL_OPT, line);
@@ -796,9 +796,9 @@ public class DBTool {
 					}
 				} else if (line.hasOption(DBToolOptions.PERFORM_MASS_MAIL_DEFERRED_DELETE_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.PERFORM_MASS_MAIL_DEFERRED_DELETE_OPT, line);
-					dbTool.getJobOutput().printPrelude(job);
+					dbTool.initJob(line).printPrelude(job);
 					if (dbTool.testForced(line, "DB will be modified - mass mails will be deleted!")) {
-						sendEmail = dbTool.getServiceMethods().performMassMailDeferredDelete(getAuthenticationOptionValue(line), true) > 0l;
+						sendEmail = dbTool.getServiceMethods().performMassMailDeferredDelete(getAuthenticationOptionValue(line), dbTool.getServiceMethods().getDepartmentId(getDepartmentL10nKeyOptionValue(line, false)), true) > 0l;
 					}
 				} else if (line.hasOption(DBToolOptions.DELETE_USER_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.DELETE_USER_OPT, line);
@@ -812,9 +812,9 @@ public class DBTool {
 					}
 				} else if (line.hasOption(DBToolOptions.PERFORM_USER_DEFERRED_DELETE_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.PERFORM_USER_DEFERRED_DELETE_OPT, line);
-					dbTool.getJobOutput().printPrelude(job);
+					dbTool.initJob(line).printPrelude(job);
 					if (dbTool.testForced(line, "DB will be modified - users will be deleted!")) {
-						sendEmail = dbTool.getServiceMethods().performUserDeferredDelete(getAuthenticationOptionValue(line), true) > 0l;
+						sendEmail = dbTool.getServiceMethods().performUserDeferredDelete(getAuthenticationOptionValue(line), dbTool.getServiceMethods().getDepartmentId(getDepartmentL10nKeyOptionValue(line, false)), true) > 0l;
 					}
 				} else if (line.hasOption(DBToolOptions.DELETE_INPUT_FIELD_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.DELETE_INPUT_FIELD_OPT, line);
@@ -867,12 +867,12 @@ public class DBTool {
 				} else if (line.hasOption(DBToolOptions.SCAN_ALL_DEFERRED_DELETE_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.SCAN_ALL_DEFERRED_DELETE_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);
-					sendEmail = dbTool.getServiceMethods().performAllDeferredDelete(null, false) > 0l;
+					sendEmail = dbTool.getServiceMethods().performAllDeferredDelete(null, null, false) > 0l;
 				} else if (line.hasOption(DBToolOptions.PERFORM_ALL_DEFERRED_DELETE_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.PERFORM_ALL_DEFERRED_DELETE_OPT, line);
 					dbTool.initJob(line).printPrelude(job);
 					if (dbTool.testForced(line, "DB will be modified - items will be deleted!")) {
-						sendEmail = dbTool.getServiceMethods().performAllDeferredDelete(getAuthenticationOptionValue(line), true) > 0l;
+						sendEmail = dbTool.getServiceMethods().performAllDeferredDelete(getAuthenticationOptionValue(line), dbTool.getServiceMethods().getDepartmentId(getDepartmentL10nKeyOptionValue(line, false)), true) > 0l;
 					}
 				} else if (line.hasOption(DBToolOptions.IMPORT_PERMISSION_DEFINITIONS_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.IMPORT_PERMISSION_DEFINITIONS_OPT, line);
