@@ -33,6 +33,7 @@ import org.phoenixctms.ctsms.vo.CriteriaOutVO;
 import org.phoenixctms.ctsms.vo.CriterionInVO;
 import org.phoenixctms.ctsms.vo.CriterionOutVO;
 import org.phoenixctms.ctsms.vo.CriterionPropertyVO;
+import org.phoenixctms.ctsms.vo.DepartmentOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.IntermediateSetSummaryVO;
 import org.phoenixctms.ctsms.vo.InventoryOutVO;
@@ -100,6 +101,15 @@ public final class SearchResource {
 	@Path("{id}/criterions")
 	public Collection<CriterionOutVO> getCriterions(@PathParam("id") Long id) throws AuthenticationException, AuthorisationException, ServiceException {
 		return WebUtil.getServiceLocator().getSearchService().getCriteria(auth, id).getCriterions();
+	}
+
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("department")
+	public Page<CriteriaOutVO> getDepartmentCriteriaList(@Context UriInfo uriInfo)
+			throws AuthenticationException, AuthorisationException, ServiceException {
+		PSFUriPart psf;
+		return new Page<CriteriaOutVO>(WebUtil.getServiceLocator().getSearchService().getCriteriaList(auth, DBModule.DEPARTMENT_DB, psf = new PSFUriPart(uriInfo)), psf);
 	}
 
 	@GET
@@ -202,6 +212,26 @@ public final class SearchResource {
 		return new Page<CourseOutVO>(WebUtil.getServiceLocator().getSearchService()
 				.searchCourseByCriteria(auth, id, ResourceUtils.LIST_GRAPH_MAX_COURSE_INSTANCES, psf = new PSFUriPart(uriInfo)),
 				psf);
+	}
+
+	@POST
+	@Consumes({ MediaType.APPLICATION_JSON })
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("department/search")
+	public Page<DepartmentOutVO> searchDepartment(CriterionInVOWrapper criteria, @Context UriInfo uriInfo)
+			throws AuthenticationException, AuthorisationException, ServiceException {
+		PSFUriPart psf;
+		return new Page<DepartmentOutVO>(WebUtil.getServiceLocator().getSearchService()
+				.searchDepartment(auth, criteria, new LinkedHashSet<CriterionInVO>(criteria.getCriterions()), psf = new PSFUriPart(uriInfo)), psf);
+	}
+
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("department/{id}/search")
+	public Page<DepartmentOutVO> searchDepartmentByCriteria(@PathParam("id") Long id, @Context UriInfo uriInfo)
+			throws AuthenticationException, AuthorisationException, ServiceException {
+		PSFUriPart psf;
+		return new Page<DepartmentOutVO>(WebUtil.getServiceLocator().getSearchService().searchDepartmentByCriteria(auth, id, psf = new PSFUriPart(uriInfo)), psf);
 	}
 
 	@POST
