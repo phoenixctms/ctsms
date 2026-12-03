@@ -38,9 +38,11 @@ import org.phoenixctms.ctsms.domain.CriterionTieDao;
 import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.InputFieldImpl;
 import org.phoenixctms.ctsms.domain.InventoryImpl;
+import org.phoenixctms.ctsms.domain.L10nTextImpl;
 import org.phoenixctms.ctsms.domain.DepartmentImpl;
 import org.phoenixctms.ctsms.domain.MassMailImpl;
 import org.phoenixctms.ctsms.domain.ProbandImpl;
+import org.phoenixctms.ctsms.domain.SignupInstanceImpl;
 import org.phoenixctms.ctsms.domain.StaffImpl;
 import org.phoenixctms.ctsms.domain.TrialImpl;
 import org.phoenixctms.ctsms.domain.UserImpl;
@@ -54,6 +56,7 @@ import org.phoenixctms.ctsms.enumeration.HyperlinkModule;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
 import org.phoenixctms.ctsms.enumeration.JobStatus;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
+import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.enumeration.PaymentMethod;
 import org.phoenixctms.ctsms.enumeration.RandomizationMode;
 import org.phoenixctms.ctsms.enumeration.Sex;
@@ -64,6 +67,7 @@ import org.phoenixctms.ctsms.query.QueryParameterValue.QueryParameterValueType;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.util.AssociationPath;
 import org.phoenixctms.ctsms.util.CommonUtil;
+import org.phoenixctms.ctsms.util.CommonUtil.CriterionRestrictionArgument;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DefaultMessages;
 import org.phoenixctms.ctsms.util.DefaultSettings;
@@ -377,6 +381,81 @@ public final class QueryUtil {
 			}
 		}
 		return result;
+	}
+
+	/**
+	 * The argument of a criterion restriction from its criterion property (restrictionArgument1, 2, ... by the position
+	 * CommonUtil.getCriterionRestrictionArguments gives).
+	 */
+	private static String getRestrictionArgument(CriterionProperty property, org.phoenixctms.ctsms.enumeration.CriterionRestriction restriction,
+			CriterionRestrictionArgument kind) {
+		CriterionRestrictionArgument[] arguments = CommonUtil.getCriterionRestrictionArguments(restriction);
+		String argument = null;
+		for (int i = 0; i < arguments.length; i++) {
+			if (kind.equals(arguments[i])) {
+				switch (i) {
+					case 0:
+						argument = property.getRestrictionArgument1();
+						break;
+					case 1:
+						argument = property.getRestrictionArgument2();
+						break;
+					default:
+						break;
+				}
+				break;
+			}
+		}
+		if (CommonUtil.isEmptyString(argument)) {
+			// master data without the argument:
+			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_CRITERION_RESTRICTION,
+					DefaultMessages.UNSUPPORTED_CRITERION_RESTRICTION, new Object[] { restriction.toString() }));
+		}
+		return argument;
+	}
+
+	private static boolean appendRegexHql(StringBuilder hqlTerm, ArrayList<QueryParameterValue> queryValues, String function, String propertyName, String regex) {
+		hqlTerm.append(function);
+		hqlTerm.append("(");
+		hqlTerm.append(propertyName);
+		hqlTerm.append(", ?) = ?");
+		queryValues.add(new QueryParameterValue(regex));
+		queryValues.add(new QueryParameterValue(true));
+		return true;
+	}
+
+	/**
+	 * A text property matching the regular expression a regex format gives for a column: the column value is escaped for
+	 * the regular expression in SQL and put in place of {0}.
+	 */
+	private static void appendColumnRegexHql(StringBuilder hqlTerm, ArrayList<QueryParameterValue> queryValues, String textPropertyName, String columnPropertyName,
+			String regexFormat) {
+		String[] parts = CommonUtil.splitRegexFormat(regexFormat);
+		hqlTerm.append("textregexeq(");
+		hqlTerm.append(textPropertyName);
+		hqlTerm.append(", ");
+		for (int i = 0; i < parts.length; i++) {
+			if (i > 0) {
+				hqlTerm.append(" || regexp_replace(");
+				hqlTerm.append(columnPropertyName);
+				hqlTerm.append(", ?, ?, 'g') || ");
+				queryValues.add(new QueryParameterValue(CommonUtil.REGEX_META_CHARS_PATTERN));
+				queryValues.add(new QueryParameterValue(CommonUtil.REGEX_META_CHARS_REPLACEMENT));
+			}
+			hqlTerm.append("?");
+			queryValues.add(new QueryParameterValue(parts[i]));
+		}
+		hqlTerm.append(") = ?");
+		queryValues.add(new QueryParameterValue(true));
+	}
+
+	private static void appendOptionalEqHql(StringBuilder hqlTerm, ArrayList<QueryParameterValue> queryValues, String propertyName, String value) {
+		if (!CommonUtil.isEmptyString(value)) {
+			hqlTerm.append(" and ");
+			hqlTerm.append(propertyName);
+			hqlTerm.append(" = ?");
+			queryValues.add(new QueryParameterValue(value.trim()));
+		}
 	}
 
 	private static boolean appendHashForSearchContainsHql(StringBuilder hqlWhereClause, ArrayList<QueryParameterValue> queryValues, String propertyName, String text)
@@ -1448,6 +1527,53 @@ public final class QueryUtil {
 								hqlTerm.append("minute(");
 								hqlTerm.append(propertyName);
 								hqlTerm.append(") != ?");
+								break;
+							case REGEX:
+								queryValueAdded = appendRegexHql(hqlTerm, queryValues, "textregexeq", propertyName,
+										MessageFormat.format(getRestrictionArgument(property, restriction, CriterionRestrictionArgument.REGEX_FORMAT),
+												CommonUtil.quoteRegexLiteral(criterion.getStringValue())));
+								break;
+							case IREGEX:
+								queryValueAdded = appendRegexHql(hqlTerm, queryValues, "texticregexeq", propertyName,
+										MessageFormat.format(getRestrictionArgument(property, restriction, CriterionRestrictionArgument.REGEX_FORMAT),
+												CommonUtil.quoteRegexLiteral(criterion.getStringValue())));
+								break;
+							case MATCHING_SIGNUP_SETTINGS:
+								// a signup instance whose settings match the regular expression made from the property, optionally by its name:
+								hqlTerm.append("exists (select _si.id from ");
+								hqlTerm.append(SignupInstanceImpl.class.getCanonicalName());
+								hqlTerm.append(" as _si where ");
+								appendColumnRegexHql(hqlTerm, queryValues, "_si.settings", propertyName,
+										getRestrictionArgument(property, restriction, CriterionRestrictionArgument.REGEX_FORMAT));
+								appendOptionalEqHql(hqlTerm, queryValues, "_si.name", criterion.getStringValue());
+								hqlTerm.append(")");
+								queryValueAdded = true;
+								break;
+							case MATCHING_LOCALIZED_TEXTS:
+								// the current (newest) L10n text of a bundle, of a locale or any, that matches:
+								hqlTerm.append("exists (select _lt.id from ");
+								hqlTerm.append(L10nTextImpl.class.getCanonicalName());
+								hqlTerm.append(" as _lt where _lt.bundle = ? and ");
+								queryValues.add(new QueryParameterValue(
+										L10nBundle.fromString(getRestrictionArgument(property, restriction, CriterionRestrictionArgument.L10N_BUNDLE)).name()));
+								appendColumnRegexHql(hqlTerm, queryValues, "_lt.text", propertyName,
+										getRestrictionArgument(property, restriction, CriterionRestrictionArgument.REGEX_FORMAT));
+								appendOptionalEqHql(hqlTerm, queryValues, "_lt.locale", criterion.getStringValue());
+								hqlTerm.append(" and _lt.version = (select max(_lv.version) from ");
+								hqlTerm.append(L10nTextImpl.class.getCanonicalName());
+								hqlTerm.append(" as _lv where _lv.bundle = _lt.bundle and _lv.locale = _lt.locale))");
+								queryValueAdded = true;
+								break;
+							case MATCHING_TRIAL_ALIAS_FORMATS:
+								// a trial whose proband alias format matches, optionally by its name:
+								hqlTerm.append("exists (select _t.id from ");
+								hqlTerm.append(TrialImpl.class.getCanonicalName());
+								hqlTerm.append(" as _t where ");
+								appendColumnRegexHql(hqlTerm, queryValues, "_t.probandAliasFormat", propertyName,
+										getRestrictionArgument(property, restriction, CriterionRestrictionArgument.REGEX_FORMAT));
+								appendOptionalEqHql(hqlTerm, queryValues, "_t.name", criterion.getStringValue());
+								hqlTerm.append(")");
+								queryValueAdded = true;
 								break;
 							default:
 								// unimplemented restriction

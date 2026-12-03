@@ -1169,6 +1169,15 @@ if get_database_version() < '010901028' then
     foreign key (MODIFIED_USER_FK)
     references USERS;
 
+  -- criterion restrictions with arguments from the criterion property (a regex format, a bundle):
+  alter table CRITERION_PROPERTY add column if not exists RESTRICTION_ARGUMENT1 CHARACTER VARYING(1024);
+  alter table CRITERION_PROPERTY add column if not exists RESTRICTION_ARGUMENT2 CHARACTER VARYING(1024);
+  insert into CRITERION_RESTRICTION (ID, RESTRICTION, NAME_L10N_KEY) select nextval('hibernate_sequence'), 'REGEX', 'REGEX' where not exists (select 1 from CRITERION_RESTRICTION where RESTRICTION = 'REGEX');
+  insert into CRITERION_RESTRICTION (ID, RESTRICTION, NAME_L10N_KEY) select nextval('hibernate_sequence'), 'IREGEX', 'IREGEX' where not exists (select 1 from CRITERION_RESTRICTION where RESTRICTION = 'IREGEX');
+  insert into CRITERION_RESTRICTION (ID, RESTRICTION, NAME_L10N_KEY) select nextval('hibernate_sequence'), 'MATCHING_SIGNUP_SETTINGS', 'MATCHING_SIGNUP_SETTINGS' where not exists (select 1 from CRITERION_RESTRICTION where RESTRICTION = 'MATCHING_SIGNUP_SETTINGS');
+  insert into CRITERION_RESTRICTION (ID, RESTRICTION, NAME_L10N_KEY) select nextval('hibernate_sequence'), 'MATCHING_LOCALIZED_TEXTS', 'MATCHING_LOCALIZED_TEXTS' where not exists (select 1 from CRITERION_RESTRICTION where RESTRICTION = 'MATCHING_LOCALIZED_TEXTS');
+  insert into CRITERION_RESTRICTION (ID, RESTRICTION, NAME_L10N_KEY) select nextval('hibernate_sequence'), 'MATCHING_TRIAL_ALIAS_FORMATS', 'MATCHING_TRIAL_ALIAS_FORMATS' where not exists (select 1 from CRITERION_RESTRICTION where RESTRICTION = 'MATCHING_TRIAL_ALIAS_FORMATS');
+
   perform set_database_version('010901028');
 
 end if;

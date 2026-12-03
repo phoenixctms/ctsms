@@ -14,11 +14,13 @@ import org.phoenixctms.ctsms.domain.CriterionRestriction;
 import org.phoenixctms.ctsms.domain.CriterionRestrictionDao;
 import org.phoenixctms.ctsms.enumeration.CriterionValueType;
 import org.phoenixctms.ctsms.enumeration.DBModule;
+import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.fileprocessors.csv.LineProcessor;
 import org.phoenixctms.ctsms.service.shared.SelectionSetService;
 import org.phoenixctms.ctsms.service.shared.ToolsService;
 import org.phoenixctms.ctsms.util.AssociationPath;
 import org.phoenixctms.ctsms.util.CommonUtil;
+import org.phoenixctms.ctsms.util.CommonUtil.CriterionRestrictionArgument;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.FilterItemsStore;
 import org.phoenixctms.ctsms.util.JSFVOConverterIDs;
@@ -39,6 +41,9 @@ public class CriterionPropertyLineProcessor extends LineProcessor {
 	private final static int PICKER_INDEX = 10;
 	private final static int NAME_L10N_KEY_INDEX = 11;
 	private final static int VALID_RESTRICTIONS_INDEX = 12;
+	// the arguments of restrictions such as REGEX (CommonUtil.getCriterionRestrictionArguments), optional columns:
+	private final static int RESTRICTION_ARGUMENT1_INDEX = 13;
+	private final static int RESTRICTION_ARGUMENT2_INDEX = 14;
 	private final static String DEFAULT_RESTRICTION_SEPARATOR_REGEXP_PATTERN = " *, *";
 	private static final String DEFAULT_EXCLUDE_RESTRICTION_CHAR = "/";
 	private final static Collection<String> SELECTION_SET_SERVICE_METHOD_NAMES = getServiceMethodNames(SelectionSetService.class);
@@ -82,7 +87,8 @@ public class CriterionPropertyLineProcessor extends LineProcessor {
 			String filterItemsMethodName,
 			String entityName,
 			String nameL10nKey,
-			Set<org.phoenixctms.ctsms.enumeration.CriterionRestriction> validRestrictions) {
+			Set<org.phoenixctms.ctsms.enumeration.CriterionRestriction> validRestrictions,
+			String[] restrictionArguments) {
 		CriterionProperty property = CriterionProperty.Factory.newInstance();
 		property.setModule(module);
 		property.setNameL10nKey(nameL10nKey);
@@ -96,6 +102,8 @@ public class CriterionPropertyLineProcessor extends LineProcessor {
 		property.setConverter(converter);
 		property.setFilterItemsMethodName(filterItemsMethodName);
 		property.setEntityName(entityName);
+		property.setRestrictionArgument1(restrictionArguments[0]);
+		property.setRestrictionArgument2(restrictionArguments[1]);
 		HashSet<CriterionRestriction> restrictions;
 		if (validRestrictions != null) {
 			restrictions = new HashSet<CriterionRestriction>(validRestrictions.size());
@@ -168,6 +176,55 @@ public class CriterionPropertyLineProcessor extends LineProcessor {
 		return values[VALID_RESTRICTIONS_INDEX];
 	}
 
+	private static String getOptionalValue(String[] values, int index) {
+		return values.length > index && !CommonUtil.isEmptyString(values[index]) ? values[index] : null;
+	}
+
+	private static String[] getRestrictionArguments(String[] values) {
+		return new String[] { getOptionalValue(values, RESTRICTION_ARGUMENT1_INDEX), getOptionalValue(values, RESTRICTION_ARGUMENT2_INDEX) };
+	}
+
+	/**
+	 * Each restriction that takes arguments needs them at its positions, of its kinds; arguments no restriction takes are an error.
+	 */
+	private static void checkRestrictionArguments(Set<org.phoenixctms.ctsms.enumeration.CriterionRestriction> restrictions, String[] arguments) {
+		CriterionRestrictionArgument[] kinds = new CriterionRestrictionArgument[arguments.length];
+		Iterator<org.phoenixctms.ctsms.enumeration.CriterionRestriction> it = restrictions.iterator();
+		while (it.hasNext()) {
+			org.phoenixctms.ctsms.enumeration.CriterionRestriction restriction = it.next();
+			CriterionRestrictionArgument[] restrictionKinds = CommonUtil.getCriterionRestrictionArguments(restriction);
+			if (restrictionKinds.length > arguments.length) {
+				throw new IllegalArgumentException(restriction + " takes " + restrictionKinds.length + " arguments, at most " + arguments.length + " are supported");
+			}
+			for (int i = 0; i < restrictionKinds.length; i++) {
+				if (kinds[i] != null && !kinds[i].equals(restrictionKinds[i])) {
+					throw new IllegalArgumentException("argument " + (i + 1) + " is " + kinds[i] + " for one restriction and " + restrictionKinds[i] + " for " + restriction);
+				}
+				kinds[i] = restrictionKinds[i];
+			}
+		}
+		for (int i = 0; i < arguments.length; i++) {
+			if (kinds[i] == null) {
+				if (arguments[i] != null) {
+					throw new IllegalArgumentException("argument " + (i + 1) + " is taken by none of the restrictions: " + arguments[i]);
+				}
+			} else if (arguments[i] == null) {
+				throw new IllegalArgumentException("argument " + (i + 1) + " (" + kinds[i] + ") missing");
+			} else {
+				switch (kinds[i]) {
+					case REGEX_FORMAT:
+						CommonUtil.checkRegexFormat(arguments[i]);
+						break;
+					case L10N_BUNDLE:
+						L10nBundle.fromString(arguments[i]);
+						break;
+					default:
+						break;
+				}
+			}
+		}
+	}
+
 	private String getValueType(String[] values) {
 		return values[VALUE_TYPE_INDEX];
 	}
@@ -223,6 +280,8 @@ public class CriterionPropertyLineProcessor extends LineProcessor {
 				restrictions.add(org.phoenixctms.ctsms.enumeration.CriterionRestriction.fromString(restrictionNames[i]));
 			}
 		}
+		String[] restrictionArguments = getRestrictionArguments(values);
+		checkRestrictionArguments(restrictions, restrictionArguments);
 		createCriterionProperty(
 				DBModule.fromString(getModule(values)),
 				property.getFullQualifiedPropertyName(),
@@ -236,7 +295,8 @@ public class CriterionPropertyLineProcessor extends LineProcessor {
 				CommonUtil.isEmptyString(filterItemsMethodName) ? null : filterItemsMethodName,
 				CommonUtil.isEmptyString(entityName) ? null : entityName,
 				getNameL10nKey(values),
-				restrictions);
+				restrictions,
+				restrictionArguments);
 		return 1;
 	}
 
