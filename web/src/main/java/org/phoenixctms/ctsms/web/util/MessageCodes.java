@@ -695,6 +695,9 @@ public interface MessageCodes {
 	public final static String DEPARTMENT_TRUSTED_HOSTS_TAB_TITLE = "department_trusted_hosts_tab_title";
 	public final static String DEPARTMENT_TRUSTED_HOSTS_SAVED = "department_trusted_hosts_saved";
 	public final static String DEPARTMENT_TRUSTED_HOSTS_UNCHANGED = "department_trusted_hosts_unchanged";
+	public final static String DEPARTMENT_SIGNUP_SETTINGS_TAB_TITLE = "department_signup_settings_tab_title";
+	public final static String DEPARTMENT_SIGNUP_INSTANCE_NEW_LABEL = "department_signup_instance_new_label";
+	public final static String DEPARTMENT_SIGNUP_SETTINGS_PLAIN_PASSWORDS = "department_signup_settings_plain_passwords";
 	public final static String DEPARTMENT_ASSOCIATIONS_TAB_LABEL = "department_associations_tab_label";
 	public final static String DEPARTMENT_JOBS_TAB_TITLE = "department_jobs_tab_title";
 	public final static String DEPARTMENT_JOBS_TAB_TITLE_WITH_COUNT = "department_jobs_tab_title_with_count";

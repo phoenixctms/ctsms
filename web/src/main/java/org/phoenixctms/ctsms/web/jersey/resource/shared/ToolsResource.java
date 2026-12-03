@@ -34,6 +34,7 @@ import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.FileStreamOutVO;
 import org.phoenixctms.ctsms.vo.PasswordOutVO;
 import org.phoenixctms.ctsms.vo.PasswordPolicyVO;
+import org.phoenixctms.ctsms.vo.SignupInstanceOutVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
 import org.phoenixctms.ctsms.web.jersey.index.CompleteIndex;
 import org.phoenixctms.ctsms.web.jersey.index.IndexBase;
@@ -168,6 +169,18 @@ public final class ToolsResource {
 	@Path("passwordpolicy")
 	public PasswordPolicyVO getPasswordPolicy() throws AuthorisationException, ServiceException, AuthenticationException {
 		return WebUtil.getServiceLocator().getToolsService().getPasswordPolicy(auth);
+	}
+
+	/**
+	 * The settings of a Signup web app by its signup instance name (site module, signup settings tab), which Signup lays over
+	 * its settings.yml; no content if there are none. Requires the permission of DepartmentService.getSignupInstanceByName
+	 * (the signup users of Signup).
+	 */
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("signupsettings/{name}")
+	public SignupInstanceOutVO getSignupSettings(@PathParam("name") String name) throws AuthorisationException, ServiceException, AuthenticationException {
+		return WebUtil.getServiceLocator().getDepartmentService().getSignupInstanceByName(auth, name);
 	}
 
 	@GET

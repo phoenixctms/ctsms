@@ -29,12 +29,15 @@ import org.phoenixctms.ctsms.domain.L10nText;
 import org.phoenixctms.ctsms.domain.L10nTextDao;
 import org.phoenixctms.ctsms.domain.Permission;
 import org.phoenixctms.ctsms.domain.Proband;
+import org.phoenixctms.ctsms.domain.SignupInstance;
+import org.phoenixctms.ctsms.domain.SignupInstanceDao;
 import org.phoenixctms.ctsms.domain.Trial;
 import org.phoenixctms.ctsms.domain.TrialDao;
 import org.phoenixctms.ctsms.domain.User;
 import org.phoenixctms.ctsms.enumeration.DepartmentNameL10nKeyUsageType;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.enumeration.L10nBundle;
+import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.security.PasswordPolicy;
 import org.phoenixctms.ctsms.util.BundleControl;
 import org.phoenixctms.ctsms.util.CheckIDUtil;
@@ -50,6 +53,7 @@ import org.phoenixctms.ctsms.util.ServiceUtil;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
+import org.phoenixctms.ctsms.util.SignupSettings;
 import org.phoenixctms.ctsms.util.SystemMessageCodes;
 import org.phoenixctms.ctsms.util.TrustedHostsCheck;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
@@ -66,6 +70,8 @@ import org.phoenixctms.ctsms.vo.L10nTextOutVO;
 import org.phoenixctms.ctsms.vo.MassMailOutVO;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.PasswordPolicyVO;
+import org.phoenixctms.ctsms.vo.SignupInstanceInVO;
+import org.phoenixctms.ctsms.vo.SignupInstanceOutVO;
 import org.phoenixctms.ctsms.vo.StaffOutVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
@@ -79,6 +85,8 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
 public class DepartmentServiceImpl
 		extends DepartmentServiceBase {
 
+	// a host name or a name like it (Signup's signup_instance_name):
+	private final static Pattern SIGNUP_INSTANCE_NAME_REGEXP = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_.:-]*");
 	private final static String SET_TRUSTED_HOSTS_TEXT_SERVICE_METHOD = DepartmentService.class.getCanonicalName() + ".setTrustedHostsText";
 
 	// the name key is a .properties key and the suffix of department specific settings (e.g. template_file_name_<key>):
@@ -454,6 +462,119 @@ public class DepartmentServiceImpl
 					new Object[] { L10nTextRevisions.getChangesComment(saved.getChanges()) });
 		}
 		return saved.getRevision() != null ? l10nTextDao.toL10nTextOutVO(saved.getRevision()) : null;
+	}
+
+	/**
+	 * The signup instances: the settings of each Signup web app of bulk-processor (YAML, by its signup instance name), fetched
+	 * by Signup and laid over its settings.yml. Global (not per site); journaled on the site of the saving user.
+	 */
+	@Override
+	protected Collection<SignupInstanceOutVO> handleGetSignupInstances(AuthenticationVO auth) throws Exception {
+		SignupInstanceDao signupInstanceDao = this.getSignupInstanceDao();
+		ArrayList<SignupInstance> signupInstances = new ArrayList<SignupInstance>(signupInstanceDao.loadAll());
+		signupInstances.sort((a, b) -> a.getName().compareTo(b.getName()));
+		ArrayList<SignupInstanceOutVO> result = new ArrayList<SignupInstanceOutVO>(signupInstances.size());
+		Iterator<SignupInstance> it = signupInstances.iterator();
+		while (it.hasNext()) {
+			result.add(signupInstanceDao.toSignupInstanceOutVO(it.next()));
+		}
+		return result;
+	}
+
+	@Override
+	protected SignupInstanceOutVO handleGetSignupInstance(AuthenticationVO auth, Long signupInstanceId) throws Exception {
+		SignupInstanceDao signupInstanceDao = this.getSignupInstanceDao();
+		return signupInstanceDao.toSignupInstanceOutVO(checkSignupInstanceId(signupInstanceId, null));
+	}
+
+	/**
+	 * The settings of a Signup web app by its signup instance name (REST, for Signup itself); null if there are none.
+	 */
+	@Override
+	protected SignupInstanceOutVO handleGetSignupInstanceByName(AuthenticationVO auth, String name) throws Exception {
+		SignupInstanceDao signupInstanceDao = this.getSignupInstanceDao();
+		SignupInstance signupInstance = CommonUtil.isEmptyString(name) ? null : signupInstanceDao.searchUniqueName(name.trim());
+		return signupInstance != null ? signupInstanceDao.toSignupInstanceOutVO(signupInstance) : null;
+	}
+
+	@Override
+	protected SignupInstanceOutVO handleAddSignupInstance(AuthenticationVO auth, SignupInstanceInVO newSignupInstance) throws Exception {
+		checkSignupInstanceInput(newSignupInstance, null);
+		SignupInstanceDao signupInstanceDao = this.getSignupInstanceDao();
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		User user = CoreUtil.getUser();
+		SignupInstance signupInstance = signupInstanceDao.signupInstanceInVOToEntity(newSignupInstance);
+		CoreUtil.modifyVersion(signupInstance, now, user);
+		signupInstance = signupInstanceDao.create(signupInstance);
+		SignupInstanceOutVO result = signupInstanceDao.toSignupInstanceOutVO(signupInstance);
+		logSignupInstance(SystemMessageCodes.SIGNUP_INSTANCE_CREATED, result.getName(), SignupSettings.getChangesComment("", result.getSettings()), now, user);
+		return result;
+	}
+
+	@Override
+	protected SignupInstanceOutVO handleUpdateSignupInstance(AuthenticationVO auth, SignupInstanceInVO modifiedSignupInstance) throws Exception {
+		SignupInstanceDao signupInstanceDao = this.getSignupInstanceDao();
+		SignupInstance originalSignupInstance = checkSignupInstanceId(modifiedSignupInstance.getId(), LockMode.PESSIMISTIC_WRITE);
+		checkSignupInstanceInput(modifiedSignupInstance, originalSignupInstance);
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		User user = CoreUtil.getUser();
+		String originalName = originalSignupInstance.getName();
+		String originalSettings = originalSignupInstance.getSettings();
+		signupInstanceDao.evict(originalSignupInstance);
+		SignupInstance signupInstance = signupInstanceDao.signupInstanceInVOToEntity(modifiedSignupInstance);
+		CoreUtil.modifyVersion(originalSignupInstance, signupInstance, now, user);
+		signupInstanceDao.update(signupInstance);
+		SignupInstanceOutVO result = signupInstanceDao.toSignupInstanceOutVO(signupInstance);
+		String comment = SignupSettings.getChangesComment(originalSettings, result.getSettings());
+		if (!originalName.equals(result.getName())) {
+			comment = originalName + " -> " + result.getName() + (comment.length() > 0 ? "\n" + comment : "");
+		}
+		logSignupInstance(SystemMessageCodes.SIGNUP_INSTANCE_UPDATED, result.getName(), comment, now, user);
+		return result;
+	}
+
+	@Override
+	protected SignupInstanceOutVO handleDeleteSignupInstance(AuthenticationVO auth, Long signupInstanceId) throws Exception {
+		SignupInstanceDao signupInstanceDao = this.getSignupInstanceDao();
+		SignupInstance signupInstance = checkSignupInstanceId(signupInstanceId, LockMode.PESSIMISTIC_WRITE);
+		SignupInstanceOutVO result = signupInstanceDao.toSignupInstanceOutVO(signupInstance);
+		signupInstanceDao.remove(signupInstance);
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		logSignupInstance(SystemMessageCodes.SIGNUP_INSTANCE_DELETED, result.getName(), "", now, CoreUtil.getUser());
+		return result;
+	}
+
+	private SignupInstance checkSignupInstanceId(Long signupInstanceId, LockMode lockMode) throws ServiceException {
+		SignupInstance signupInstance = signupInstanceId == null ? null
+				: (lockMode != null ? this.getSignupInstanceDao().load(signupInstanceId, lockMode) : this.getSignupInstanceDao().load(signupInstanceId));
+		if (signupInstance == null) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INVALID_SIGNUP_INSTANCE_ID, signupInstanceId == null ? null : signupInstanceId.toString());
+		}
+		return signupInstance;
+	}
+
+	/**
+	 * The name (Signup's signup_instance_name, by default its host name) must be given and unique; the settings must be a YAML
+	 * mapping of settings (see {@link SignupSettings}).
+	 */
+	private void checkSignupInstanceInput(SignupInstanceInVO in, SignupInstance original) throws Exception {
+		String name = in.getName() != null ? in.getName().trim() : null;
+		if (CommonUtil.isEmptyString(name) || !SIGNUP_INSTANCE_NAME_REGEXP.matcher(name).matches()) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.SIGNUP_INSTANCE_NAME_INVALID, in.getName());
+		}
+		in.setName(name);
+		SignupInstance existing = this.getSignupInstanceDao().searchUniqueName(name);
+		if (existing != null && (original == null || !existing.getId().equals(original.getId()))) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.SIGNUP_INSTANCE_NAME_ALREADY_EXISTS, name);
+		}
+		if (in.getSettings() != null && in.getSettings().length() > L10nTextRevisions.TEXT_MAX_LENGTH) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.SIGNUP_SETTINGS_INVALID, "longer than " + L10nTextRevisions.TEXT_MAX_LENGTH + " characters");
+		}
+		SignupSettings.check(in.getSettings());
+	}
+
+	private void logSignupInstance(String systemMessageCode, String name, String comment, Timestamp now, User user) throws Exception {
+		this.getJournalEntryDao().addSystemMessage(user.getDepartment(), now, user, systemMessageCode, new Object[] { name }, new Object[] { comment });
 	}
 
 	@Override

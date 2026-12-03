@@ -1616,6 +1616,16 @@
         primary key (ID)
     );
 
+    create table SIGNUP_INSTANCE (
+        ID BIGINT not null,
+        NAME CHARACTER VARYING(1024) not null unique,
+        SETTINGS TEXT not null,
+        VERSION BIGINT not null,
+        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
+        MODIFIED_USER_FK BIGINT not null,
+        primary key (ID)
+    );
+
     create table SPONSORING_TYPE (
         ID BIGINT not null,
         NAME_L10N_KEY CHARACTER VARYING(1024) not null unique,
@@ -3403,6 +3413,11 @@
         add constraint SIGNATURE_TRIAL_FKC 
         foreign key (TRIAL_FK) 
         references TRIAL;
+
+    alter table SIGNUP_INSTANCE 
+        add constraint SIGNUP_INSTANCE_MODIFIED_USER_FKC 
+        foreign key (MODIFIED_USER_FK) 
+        references users;
 
     alter table STAFF 
         add constraint STAFF_MODIFIED_USER_FKC 

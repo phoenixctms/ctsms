@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:h="http://java.sun.com/jsf/html"
+	xmlns:c="http://java.sun.com/jsp/jstl/core"
+	xmlns:pe="http://primefaces.org/ui/extensions">
+<h:head>
+	<title>signup settings</title>
+</h:head>
+<h:body>
+	<ui:composition>
+		<h:form id="departmentsignupsettings_form">
+			<p:remoteCommand
+				process="@this"
+				name="changeDepartmentSignupSettings"
+				actionListener="#{departmentSignupSettingsBean.change(departmentBean.in.id)}"
+				oncomplete="handleUpdateDepartmentTabTitles(xhr, status, args)"
+				update=":tabView:departmentsignupsettings_form:signupsettings_input" />
+			<h:panelGrid columns="1" id="signupsettings_input" cellpadding="0"
+				styleClass="ctsms-content-panelgrid">
+				<p:panel>
+					<f:facet name="header">
+						<h:outputText value="#{messages.department_signup_settings_tab_title}" />
+					</f:facet>
+					<h:panelGrid columns="3" cellpadding="2"
+						columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
+						<h:outputLabel for="signupinstance" value="#{departmentlabels.signup_instance_label}" />
+						<h:panelGroup>
+							<p:selectOneMenu id="signupinstance"
+								value="#{departmentSignupSettingsBean.signupInstanceId}"
+								styleClass="ctsms-control">
+								<f:selectItems value="#{departmentSignupSettingsBean.signupInstances}" />
+								<p:ajax process="@this"
+									update=":tabView:departmentsignupsettings_form:signupsettings_input" />
+							</p:selectOneMenu>
+							<p:tooltip rendered="#{enableTooltips}" for="signupinstance">
+								<h:outputText value="#{departmentlabels.signup_instance_tooltip}" escape="false" />
+							</p:tooltip>
+						</h:panelGroup>
+						<p:message for="signupinstance" />
+						<h:outputLabel for="signupinstancename" value="#{departmentlabels.signup_instance_name_label}" />
+						<h:panelGroup>
+							<p:inputText id="signupinstancename" value="#{departmentSignupSettingsBean.in.name}"
+								required="true" label="#{departmentlabels.signup_instance_name}" styleClass="ctsms-control" />
+							<p:tooltip rendered="#{enableTooltips}" for="signupinstancename">
+								<h:outputText value="#{departmentlabels.signup_instance_name_tooltip}" escape="false" />
+							</p:tooltip>
+						</h:panelGroup>
+						<p:message for="signupinstancename" />
+					</h:panelGrid>
+					<h:panelGrid columns="1" cellpadding="0" styleClass="ctsms-signup-settings-panelgrid">
+						<h:outputLabel for="signupsettings" value="#{departmentlabels.signup_settings_label}" />
+						<h:panelGroup layout="block" styleClass="ctsms-signup-settings-editor">
+							<pe:codeMirror id="signupsettings"
+								mode="yaml" theme="eclipse"
+								value="#{departmentSignupSettingsBean.in.settings}"
+								required="false" lineWrapping="true" lineNumbers="true" />
+						</h:panelGroup>
+					</h:panelGrid>
+					<p:messages globalOnly="true" />
+					<p:toolbar>
+						<p:toolbarGroup align="left">
+							<h:outputText styleClass="ctsms-toolbar-text"
+								value="#{departmentSignupSettingsBean.modifiedAnnotation}" />
+						</p:toolbarGroup>
+						<p:separator />
+						<p:toolbarGroup align="right">
+							<p:commandButton id="add" process="@this,signupinstancename,signupsettings"
+								value="#{labels.add_button_label}"
+								actionListener="#{departmentSignupSettingsBean.add}"
+								oncomplete="handleUpdateDepartmentTabTitles(xhr, status, args)"
+								icon="ui-icon ui-icon-plusthick" ajax="true"
+								disabled="#{!departmentSignupSettingsBean.createable}"
+								update=":tabView:departmentsignupsettings_form:signupsettings_input" />
+							<p:commandButton id="update" process="@this,signupinstancename,signupsettings"
+								value="#{labels.update_button_label}"
+								actionListener="#{departmentSignupSettingsBean.update}"
+								oncomplete="handleUpdateDepartmentTabTitles(xhr, status, args)"
+								icon="ui-icon ui-icon-disk" ajax="true"
+								disabled="#{!departmentSignupSettingsBean.editable}"
+								update=":tabView:departmentsignupsettings_form:signupsettings_input" />
+							<p:commandButton id="delete" process="@this"
+								value="#{labels.delete_button_label}"
+								actionListener="#{departmentSignupSettingsBean.delete}"
+								onclick="if(!deleteConfirmation()){return false;}"
+								oncomplete="handleUpdateDepartmentTabTitles(xhr, status, args)"
+								icon="ui-icon ui-icon-trash" ajax="true"
+								disabled="#{!departmentSignupSettingsBean.removable}"
+								update=":tabView:departmentsignupsettings_form:signupsettings_input" />
+							<p:commandButton process="@this"
+								value="#{labels.load_button_label}"
+								actionListener="#{departmentSignupSettingsBean.load}"
+								oncomplete="handleUpdateDepartmentTabTitles(xhr, status, args)"
+								icon="ui-icon ui-icon-refresh" ajax="true"
+								update=":tabView:departmentsignupsettings_form:signupsettings_input" />
+						</p:toolbarGroup>
+						<p:separator />
+						<p:toolbarGroup align="right">
+							<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
+						</p:toolbarGroup>
+					</p:toolbar>
+				</p:panel>
+			</h:panelGrid>
+		</h:form>
+	</ui:composition>
+</h:body>
+</html>

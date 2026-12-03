@@ -632,6 +632,9 @@
     alter table SIGNATURE 
         drop constraint SIGNATURE_TRIAL_FKC;
 
+    alter table SIGNUP_INSTANCE 
+        drop constraint SIGNUP_INSTANCE_MODIFIED_USER_FKC;
+
     alter table STAFF 
         drop constraint STAFF_MODIFIED_USER_FKC;
 
@@ -1245,6 +1248,8 @@
     drop table RANDOMIZATION_LIST_CODE_VALUE cascade;
 
     drop table SIGNATURE cascade;
+
+    drop table SIGNUP_INSTANCE cascade;
 
     drop table SPONSORING_TYPE cascade;
 
