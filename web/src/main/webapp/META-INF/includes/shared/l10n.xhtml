@@ -137,7 +137,7 @@
 									</p:toolbarGroup>
 								</p:toolbar>
 								<!-- the texts of the .properties files (classpath, CTSMS_PROPERTIES overloads), only if the language has some; the last rows, so the row classes fit -->
-								<h:outputLabel rendered="#{!editor.propertiesTextEmpty}" for="l10nproperties_#{status.index}" value="#{l10nBean.propertiesEditorLabel}" />
+								<h:outputLabel rendered="#{!editor.propertiesTextEmpty}" for="l10nproperties_#{status.index}" value="#{l10nBean.getPropertiesEditorLabel(editor.bundle)}" />
 								<h:panelGroup rendered="#{!editor.propertiesTextEmpty}" layout="block" styleClass="ctsms-l10n-properties-editor">
 									<pe:codeMirror id="l10nproperties_#{status.index}"
 										mode="properties" theme="eclipse"
