@@ -1049,6 +1049,20 @@ if get_database_version() < '010901028' then
     values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'detect_duplicate_probands', 'detect_duplicate_probands',
     '{14} --task=cleanup_all --task=import_proband --task=create_duplicate --task=update_proband --task=cleanup_all -jid={5} --force',
     true, false, true, false, false, false, false, false, true, null);
+  -- site jobs replacing the other cron lines of each site: sending mass mails every few minutes (frequent, dbtool -rfj),
+  -- preparing mass mail recipients (daily), performing the deferred deletes (weekly):
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'send_mass_mails', 'send_mass_mails',
+    '{0} -smm -jid={5} -l 10', true, false, false, false, true, false, false, false, false, null);
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'prepare_mass_mail_recipients', 'prepare_mass_mail_recipients',
+    '{0} -pmmr -jid={5}', true, true, false, false, false, false, false, false, true, null);
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'perform_deferred_delete_all', 'perform_deferred_delete_all',
+    '{0} -pda -jid={5} -f', true, false, true, false, false, false, false, false, true, null);
   -- jobs get the JWT in the environment (CTSMS_JWT) instead of on the command line (-auth={4}, visible in the process list);
   -- only the job types of ctsms itself, job types added by an installation keep -auth={4} (still filled in):
   update JOB_TYPE set COMMAND_FORMAT = replace(COMMAND_FORMAT, ' -auth={4}', '') where TRIAL_FK is null and NAME_L10N_KEY in (

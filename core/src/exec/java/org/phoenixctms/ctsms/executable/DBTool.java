@@ -639,11 +639,11 @@ public class DBTool {
 					sendEmail = dbTool.getNotificationSender().processNotifications(getDepartmentL10nKeyOptionValue(line, false), getLimitOptionValue(line, false)) > 0l;
 				} else if (line.hasOption(DBToolOptions.PREPARE_MASS_MAIL_RECIPIENTS_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.PREPARE_MASS_MAIL_RECIPIENTS_OPT, line);
-					dbTool.getJobOutput().printPrelude(job);
+					dbTool.initJob(line).printPrelude(job);
 					sendEmail = dbTool.getMassMailSender().prepareRecipients(getAuthenticationOptionValue(line), getDepartmentL10nKeyOptionValue(line, false)) > 0l;
 				} else if (line.hasOption(DBToolOptions.SEND_MASS_MAILS_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.SEND_MASS_MAILS_OPT, line);
-					dbTool.getJobOutput().printPrelude(job);
+					dbTool.initJob(line).printPrelude(job);
 					sendEmail = dbTool.getMassMailSender().processMassMails(getAuthenticationOptionValue(line), getDepartmentL10nKeyOptionValue(line, false),
 							getLimitOptionValue(line, false)) > 0l;
 				} else if (line.hasOption(DBToolOptions.REMOVE_PROBANDS_OPT)) {
@@ -866,7 +866,7 @@ public class DBTool {
 					sendEmail = dbTool.getServiceMethods().performAllDeferredDelete(null, false) > 0l;
 				} else if (line.hasOption(DBToolOptions.PERFORM_ALL_DEFERRED_DELETE_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.PERFORM_ALL_DEFERRED_DELETE_OPT, line);
-					dbTool.getJobOutput().printPrelude(job);
+					dbTool.initJob(line).printPrelude(job);
 					if (dbTool.testForced(line, "DB will be modified - items will be deleted!")) {
 						sendEmail = dbTool.getServiceMethods().performAllDeferredDelete(getAuthenticationOptionValue(line), true) > 0l;
 					}
