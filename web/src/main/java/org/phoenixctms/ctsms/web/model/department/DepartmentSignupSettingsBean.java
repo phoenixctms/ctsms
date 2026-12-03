@@ -34,8 +34,9 @@ import com.google.gson.Gson;
 /**
  * The signup settings tab of the site module: the settings of each Signup web app of bulk-processor (YAML, like its
  * settings.yml), by its signup instance name (Signup's signup_instance_name). The same for all sites. Signup fetches its
- * settings and lays them over its settings.yml (only ctsms_sites: a key of a site replaces that key of the same site, a
- * site not in the file is taken as it is; the other settings stay in the file).
+ * settings and lays them over the sites (ctsms_sites) of its settings.yml: the settings are the sites by their key, a key
+ * of a site replaces that key of the same site, a site not in the file is taken as it is; the other settings stay in
+ * the file.
  */
 @ManagedBean
 @ViewScoped
@@ -66,9 +67,9 @@ public class DepartmentSignupSettingsBean extends ManagedBeanBase {
 	}
 
 	/**
-	 * The keys of the template by their parent path (e.g. "" for the top level, "ctsms_sites.*" for a site,
-	 * "ctsms_sites.*.credentials.*" for a language), and the keys whose children are names (marked "# name" in the
-	 * template), as JSON for the key completion of the editor (Ctrl-Space): the template is the only place they are kept.
+	 * The keys of the template by their parent path (e.g. "*" for a site, "*.credentials.*" for a language), and the keys
+	 * whose children are names (marked "# name" in the template; "" for the top level, whose keys are the sites), as JSON
+	 * for the key completion of the editor (Ctrl-Space): the template is the only place they are kept.
 	 */
 	public static synchronized String getHintsJson() {
 		if (hintsJson == null) {
@@ -88,8 +89,8 @@ public class DepartmentSignupSettingsBean extends ManagedBeanBase {
 				}
 				String parent = String.join(".", path);
 				String key = matcher.group(2);
-				if (path.size() > 0 && TEMPLATE_NAME_MARK_REGEXP.matcher(line).find()) {
-					namedChildren.add(path.get(path.size() - 1));
+				if (TEMPLATE_NAME_MARK_REGEXP.matcher(line).find()) {
+					namedChildren.add(path.size() > 0 ? path.get(path.size() - 1) : "");
 					key = "*"; // a site key or a language: not suggested
 				} else {
 					// no lambda: the JSF 2.1 annotation scanner may miss a bean with invokedynamic (see JsfAnnotationScanCheck)

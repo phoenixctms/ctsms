@@ -111,7 +111,7 @@ function _parseSignupSettingsLine(text) {
 	} : null;
 }
 
-// the parent path of a line ("" at the top level, e.g. "ctsms_sites.*" in a site), from the key lines above it
+// the parent path of a line ("" at the top level, e.g. "*" in a site), from the key lines above it
 function _getSignupSettingsParentPath(cm, lineNumber, indent) {
 	var path = [];
 	for (var i = lineNumber - 1; i >= 0 && indent > 0; i--) {
@@ -121,8 +121,8 @@ function _getSignupSettingsParentPath(cm, lineNumber, indent) {
 			indent = line.indent;
 		}
 	}
-	for (var j = 1; j < path.length; j++) {
-		if (signupSettingsKeyHints.namedChildren.indexOf(path[j - 1]) >= 0) {
+	for (var j = 0; j < path.length; j++) {
+		if (signupSettingsKeyHints.namedChildren.indexOf(j > 0 ? path[j - 1] : "") >= 0) {
 			path[j] = "*";
 		}
 	}
