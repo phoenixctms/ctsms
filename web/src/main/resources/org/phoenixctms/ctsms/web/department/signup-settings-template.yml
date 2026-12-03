@@ -1,42 +1,42 @@
 # Settings of this Signup web app, laid over its settings.yml: uncomment what to change here.
-# Only the sites (ctsms_sites) can be set here, the other settings stay in settings.yml: a key of a site replaces
-# that key of the same site of the file (a site that is not in the file is taken as it is). Ctrl-Space suggests the keys.
+# The sites, by their key in ctsms_sites of settings.yml (without ctsms_sites; the other settings stay in settings.yml):
+# a key of a site replaces that key of the same site of the file (a site that is not in the file is taken as it is).
+# Ctrl-Space suggests the keys.
 # (For the suggestions, "# name" marks a name of your own, e.g. a site key or a language, not a key to suggest.)
 #
-## the sites, by their key in settings.yml
-#ctsms_sites:
-#  my_site: # name
-#    ## the name in the site picker, and whether it is the default site (1/0)
-#    label: 'My Site'
-#    default: 1
-#    ## the ctsms site (name key) of the probands, and of the trials offered (empty: all sites)
-#    department: 'my_department'
-#    trial_department: ''
-#    ## offer trial signup and registration (1/0), and a map of the site (1/0)
-#    trial_signup: 1
-#    register: 1
-#    show_map: 0
-#    default_geolocation_latitude: 47.081424
-#    default_geolocation_longitude: 15.468107
-#    ## the text of the site in the site picker (HTML)
-#    description: ''
-#    ## the trial of the default inquiry form, and the mass mails per language (IDs)
-#    inquiry_trial: ''
-#    mass_mail:
-#      en: '' # name
-#    ## contact detail and address types of the probands (name keys)
-#    phone_contact_detail_type: 'business_phone_number'
-#    email_contact_detail_type: 'business_email_address'
-#    address_type: 'business'
-#    ## the time zone and formats of the site (default: the ones of settings.yml)
-#    timezone: 'Europe/Vienna'
-#    date_format: 'dd.MM.yyyy'
-#    decimal_separator: '.'
-#    ## another ctsms REST API of the site (default: the one of config.cfg), and its realm
-#    uri: ''
-#    realm: ''
-#    ## the signup users per language (passwords best as secret:<name>, files on the Signup host)
-#    credentials:
-#      en: # name
-#        username: 'my_site_signup_en'
-#        password: 'secret:signup/my_site_signup_en'
+## a site, by its key in ctsms_sites of settings.yml
+#my_site: # name
+#  ## the name in the site picker, and whether it is the default site (1/0)
+#  label: 'My Site'
+#  default: 1
+#  ## the ctsms site (name key) of the probands, and of the trials offered (empty: all sites)
+#  department: 'my_department'
+#  trial_department: ''
+#  ## offer trial signup and registration (1/0), and a map of the site (1/0)
+#  trial_signup: 1
+#  register: 1
+#  show_map: 0
+#  default_geolocation_latitude: 47.081424
+#  default_geolocation_longitude: 15.468107
+#  ## the text of the site in the site picker (HTML)
+#  description: ''
+#  ## the trial of the default inquiry form, and the mass mails per language (IDs)
+#  inquiry_trial: ''
+#  mass_mail:
+#    en: '' # name
+#  ## contact detail and address types of the probands (name keys)
+#  phone_contact_detail_type: 'business_phone_number'
+#  email_contact_detail_type: 'business_email_address'
+#  address_type: 'business'
+#  ## the time zone and formats of the site (default: the ones of settings.yml)
+#  timezone: 'Europe/Vienna'
+#  date_format: 'dd.MM.yyyy'
+#  decimal_separator: '.'
+#  ## another ctsms REST API of the site (default: the one of config.cfg), and its realm
+#  uri: ''
+#  realm: ''
+#  ## the signup users per language (passwords best as secret:<name>, files on the Signup host)
+#  credentials:
+#    en: # name
+#      username: 'my_site_signup_en'
+#      password: 'secret:signup/my_site_signup_en'

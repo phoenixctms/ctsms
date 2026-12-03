@@ -11,7 +11,8 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 /**
- * Only the sites (ctsms_sites) of the Signup settings can be saved in ctsms; within a site every key is allowed.
+ * The Signup settings saved in ctsms are the sites (by their key in ctsms_sites of settings.yml, without ctsms_sites);
+ * within a site every key is allowed.
  */
 public class SignupSettingsTest {
 
@@ -33,23 +34,31 @@ public class SignupSettingsTest {
 	}
 
 	@Test
-	public void testSitesOnly() {
+	public void testSites() {
 		Assert.assertNull(checkError(""));
 		Assert.assertNull(checkError("# nothing set\n"));
-		Assert.assertNull(checkError("ctsms_sites:\n  my_site:\n    default: 1\n    uri: 'https://other.example.org'\n    credentials:\n      en:\n        username: 'u'\n        password: 'secret:signup/u'\n"));
+		Assert.assertNull(checkError("my_site:\n  default: 1\n  uri: 'https://other.example.org'\n  credentials:\n    en:\n      username: 'u'\n      password: 'secret:signup/u'\nother_site:\n  default: 0\n"));
 	}
 
 	@Test
-	public void testOtherTopLevelKeysRefused() {
-		String error = checkError("ctsms_settings_refresh_secs: 0\nctsms_sites:\n  my_site:\n    default: 1\nsystem_timezone: 'UTC'\n");
+	public void testSettingsRefused() {
+		// the sites below ctsms_sites (as in settings.yml), and settings that are no site
+		String error = checkError("ctsms_sites:\n  my_site:\n    default: 1\n");
 		Assert.assertNotNull(error);
-		Assert.assertTrue(error.contains("ctsms_settings_refresh_secs, system_timezone"), error);
+		Assert.assertTrue(error.contains("without ctsms_sites"), error);
+		error = checkError("my_site:\n  default: 1\nctsms_settings_refresh_secs: 0\n");
+		Assert.assertNotNull(error);
+		Assert.assertTrue(error.contains("ctsms_settings_refresh_secs"), error);
 	}
 
 	@Test
 	public void testInvalidStillRefused() {
-		Assert.assertNotNull(checkError("ctsms_sites: 1\n"));
-		Assert.assertNotNull(checkError("ctsms_sites:\n  my_site: 1\n"));
+		Assert.assertNotNull(checkError("my_site: 1\n"));
 		Assert.assertNotNull(checkError("- a list\n"));
+	}
+
+	@Test
+	public void testChangesComment() throws ServiceException {
+		Assert.assertEquals(SignupSettings.getChangesComment("a:\n  default: 1\nb:\n  default: 0\n", "a:\n  default: 1\nb:\n  default: 1\nc:\n  label: 'C'\n"), "b, c");
 	}
 }
