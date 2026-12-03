@@ -257,6 +257,7 @@ public class PermissionDefinitionLineProcessor extends LineProcessor {
 	protected int lineHashCode(String[] values) {
 		return new HashCodeBuilder(1249046965, -82296885)
 				.append(getServiceMethod(values))
+				.append(getIpRanges(values))
 				.append(getParameterGetter(values))
 				.append(getTransformation(values))
 				.append(getRestrictions(values))

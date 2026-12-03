@@ -1,5 +1,6 @@
 package org.phoenixctms.ctsms.executable;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -174,7 +175,8 @@ public class JobRunner {
 	 * given sub-directory of the secret store (one cron line per schedule for all departments, e.g. -rwj -asd cron).
 	 * A department whose credentials fail (e.g. a changed password, a locked user) is skipped, the others still run.
 	 */
-	public long processJobsOfSecrets(String secretsDirectory, Boolean frequent, Boolean daily, Boolean weekly, Boolean monthly) throws Exception {
+	public long processJobsOfSecrets(String secretsDirectory, String propertiesFile, Boolean frequent, Boolean daily, Boolean weekly, Boolean monthly)
+			throws Exception {
 		List<String> names = SecretStore.list(secretsDirectory);
 		jobOutput.println(names.size() + " department credentials in secrets directory " + secretsDirectory);
 		String task = "-" + (Boolean.TRUE.equals(frequent) ? DBToolOptions.RUN_FREQUENT_JOBS_OPT
@@ -182,21 +184,39 @@ public class JobRunner {
 						: Boolean.TRUE.equals(weekly) ? DBToolOptions.RUN_WEEKLY_JOBS_OPT : DBToolOptions.RUN_MONTHLY_JOBS_OPT);
 		// one DBTool per department, in parallel: a long job of one department does not delay the others, and each holds the
 		// lock of its department (a start overlapping a department still running skips that department only)
+		// the children use the same properties file (-pf) as this run
+		ArrayList<String> arguments = new ArrayList<String>();
+		arguments.add(task);
+		if (!CommonUtil.isEmptyString(propertiesFile)) {
+			arguments.add("-" + DBToolOptions.PROPERTIES_FILE_OPT);
+			arguments.add(propertiesFile);
+		}
+		arguments.add("-" + DBToolOptions.AUTH_SECRET_OPT);
 		ArrayList<Process> processes = new ArrayList<Process>(names.size());
+		ArrayList<String> started = new ArrayList<String>(names.size());
+		int failed = 0;
 		Iterator<String> it = names.iterator();
 		while (it.hasNext()) {
 			String name = it.next();
-			ProcessBuilder processBuilder = new ProcessBuilder(CoreUtil.getDbToolCommand(task, "-" + DBToolOptions.AUTH_SECRET_OPT, name));
+			ArrayList<String> command = new ArrayList<String>(arguments);
+			command.add(name);
+			ProcessBuilder processBuilder = new ProcessBuilder(CoreUtil.getDbToolCommand(command.toArray(new String[command.size()])));
 			processBuilder.inheritIO(); // the output of each department goes to the log of this run
-			jobOutput.println("secret " + name + ": " + task + " started");
-			processes.add(processBuilder.start());
+			try {
+				processes.add(processBuilder.start());
+				started.add(name);
+				jobOutput.println("secret " + name + ": " + task + " started");
+			} catch (IOException | RuntimeException e) {
+				// the other departments are still started
+				failed++;
+				jobOutput.println("secret " + name + ": " + task + " could not be started: " + e.getMessage());
+			}
 		}
-		int failed = 0;
 		for (int i = 0; i < processes.size(); i++) {
 			int exitValue = processes.get(i).waitFor();
 			if (exitValue != 0) {
 				failed++;
-				jobOutput.println("secret " + names.get(i) + ": " + task + " failed (exit value " + exitValue + ")");
+				jobOutput.println("secret " + started.get(i) + ": " + task + " failed (exit value " + exitValue + ")");
 			}
 		}
 		if (failed > 0) {
