@@ -1038,17 +1038,31 @@ if get_database_version() < '010901028' then
   insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
     ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
     values (nextval('hibernate_sequence'), 'DEPARTMENT_CRITERIA_JOB', 'export_department_criteria_result', 'export_department_criteria_result',
-    '{0} -ecr="" -id={1} -auth={4} -jid={5}', false, false, false, false, false, false, true, false, true, null);
+    '{0} -ecr="" -id={1} -jid={5}', false, false, false, false, false, false, true, false, true, null);
   insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
     ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
     values (nextval('hibernate_sequence'), 'DEPARTMENT_CRITERIA_JOB', 'export_department_criteria_result_monthly', 'export_department_criteria_result_monthly',
-    '{0} -ecr="" -id={1} -auth={4} -jid={5}', false, false, false, true, false, false, true, false, true, null);
+    '{0} -ecr="" -id={1} -jid={5}', false, false, false, true, false, false, true, false, true, null);
   -- site job: the weekly duplicate detection of bulk-processor (replaces its line in the cron file of each site):
   insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
     ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
     values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'detect_duplicate_probands', 'detect_duplicate_probands',
-    '{14} --task=cleanup_all --task=import_proband --task=create_duplicate --task=update_proband --task=cleanup_all -auth={4} -jid={5} --force',
+    '{14} --task=cleanup_all --task=import_proband --task=create_duplicate --task=update_proband --task=cleanup_all -jid={5} --force',
     true, false, true, false, false, false, false, false, true, null);
+  -- jobs get the JWT in the environment (CTSMS_JWT) instead of on the command line (-auth={4}, visible in the process list);
+  -- only the job types of ctsms itself, job types added by an installation keep -auth={4} (still filled in):
+  update JOB_TYPE set COMMAND_FORMAT = replace(COMMAND_FORMAT, ' -auth={4}', '') where TRIAL_FK is null and NAME_L10N_KEY in (
+    'detect_duplicate_probands', 'export_audit_trail', 'export_course_criteria_result', 'export_course_criteria_result_monthly',
+    'export_department_criteria_result', 'export_department_criteria_result_monthly', 'export_done_ecrf_data', 'export_done_ecrf_pdfs',
+    'export_ecrf_data', 'export_ecrf_journal', 'export_ecrf_pdfs', 'export_ecrfs', 'export_enrollment_log', 'export_input_field',
+    'export_input_field_criteria_result', 'export_input_field_criteria_result_monthly', 'export_inquiries', 'export_inquiry_data',
+    'export_inquiry_pdfs', 'export_inventory_criteria_result', 'export_inventory_criteria_result_monthly', 'export_mass_mail_criteria_result',
+    'export_mass_mail_criteria_result_monthly', 'export_pre_screening_log', 'export_proband_criteria_result', 'export_proband_criteria_result_monthly',
+    'export_proband_list', 'export_proband_list_entry_tags', 'export_proband_status', 'export_screening_log', 'export_sicl',
+    'export_staff_criteria_result', 'export_staff_criteria_result_monthly', 'export_trial_criteria_result', 'export_trial_criteria_result_monthly',
+    'export_trial_journal', 'export_user_criteria_result', 'export_user_criteria_result_monthly', 'import_ecrf_data', 'import_ecrfs',
+    'import_input_fields', 'import_inquiries', 'import_inquiry_data', 'import_proband_list_entry_tags', 'import_randomization_list_codes',
+    'perform_ecrf_deferred_delete', 'perform_ecrf_field_deferred_delete', 'perform_inquiry_deferred_delete', 'validate_pending_ecrfs');
 
   -- department module per user, hidden for everyone:
   ALTER TABLE users ADD COLUMN ENABLE_DEPARTMENT_MODULE BOOLEAN NOT NULL DEFAULT false;
