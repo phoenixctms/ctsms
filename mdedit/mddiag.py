@@ -6,8 +6,14 @@ direct children of the DiagramPresentationElement's <mdOwnedViews>. A dependency
 role's type; its first Role view refers to the navigable property, the second one to the association's owned end.
 """
 import re
+from xml.sax.saxutils import escape
 
 from mdxmi import Model
+
+
+def _attr_value(text):
+    """Text as the value of a single-quoted XML attribute (as MagicDraw writes names)."""
+    return escape(text, {"'": '&apos;', '"': '&quot;'})
 
 COMPACT_PROPERTIES = [
     "<properties>",
@@ -40,7 +46,7 @@ def new_diagram(self, template_name, name, frame=None):
     frame_line = [i for i in range(start, close) if "elementClass='DiagramFrame'" in self.lines[i]][0]
     frame_end = self.block_end(frame_line)
     block, mapping = self.renew_ids(self.lines[start:frame_end + 1] + self.lines[close:end + 1])
-    block[0] = re.sub(r" name='[^']*'", " name='%s'" % name, block[0], count=1)
+    block[0] = re.sub(r" name='[^']*'", lambda mm: " name='%s'" % _attr_value(name), block[0], count=1)
     block = [re.sub(r"<diagramOpened xmi:value='true'/>", "<diagramOpened xmi:value='false'/>", l) for l in block]
     if frame:
         block = [re.sub(r'<geometry>[^<]*</geometry>', '<geometry>%d, %d, %d, %d</geometry>' % tuple(frame), l, count=1)
@@ -61,7 +67,7 @@ def new_diagram(self, template_name, name, frame=None):
 
 
 def diagram_range(self, name):
-    start = self.find_line(r"<mdElement elementClass='Diagram' xmi:id='[^']+' name='%s'" % re.escape(name))
+    start = self.find_line(r"<mdElement elementClass='Diagram' xmi:id='[^']+' name='%s'" % re.escape(_attr_value(name)))
     return start, self.block_end(start)
 
 
@@ -123,15 +129,19 @@ def free_rect(self, name, w, h, near=None):
     frame = [s for s in self.diagram_shapes(name) if s['class'] == 'DiagramFrame'][0]['rect']
     near = near or (frame[0], frame[1])
     best = None
-    for y in range(frame[1] + 20, frame[1] + frame[3] + 400, 20):
-        for x in range(frame[0] + 20, frame[0] + frame[2] - w - 10, 20):
-            rect = [x, y, w, h]
-            if any(_overlaps(rect, s['rect']) for s in shapes):
-                continue
-            d = (x + w / 2 - near[0]) ** 2 + (y + h / 2 - near[1]) ** 2
-            if best is None or d < best[0]:
-                best = (d, rect)
-    return best[1]
+    # inside the frame first; if it is too small or full, beside it (_ensure_frame grows the frame then)
+    for x_end in (frame[0] + frame[2] - w - 10, frame[0] + frame[2] + w + 400):
+        for y in range(frame[1] + 20, frame[1] + frame[3] + 400, 20):
+            for x in range(frame[0] + 20, x_end, 20):
+                rect = [x, y, w, h]
+                if any(_overlaps(rect, s['rect']) for s in shapes):
+                    continue
+                d = (x + w / 2 - near[0]) ** 2 + (y + h / 2 - near[1]) ** 2
+                if best is None or d < best[0]:
+                    best = (d, rect)
+        if best is not None:
+            return best[1]
+    raise ValueError('no free position for a %d x %d shape on %r' % (w, h, name))
 
 
 def _ensure_frame(self, name, rect):
@@ -263,11 +273,11 @@ def add_association_path(self, name, association_id, nav_property_id, other_end_
         "%s\t\t\t<mdOwnedViews>" % t,
         "%s\t\t\t\t<mdElement elementClass='TextBox' xmi:id='%s'>" % (t, tb1),
         "%s\t\t\t\t\t<geometry>%d, %d, %d, 13</geometry>" % (t, n1[0], n1[1], 7 * (len(role_name) + 1)),
-        "%s\t\t\t\t\t<text>+%s</text>" % (t, role_name),
+        "%s\t\t\t\t\t<text>+%s</text>" % (t, escape(role_name)),
         "%s\t\t\t\t</mdElement>" % t,
         "%s\t\t\t\t<mdElement elementClass='TextBox' xmi:id='%s'>" % (t, tb2),
         "%s\t\t\t\t\t<geometry>%d, %d, 26, 13</geometry>" % (t, n1[0], n1[1] + 15),
-        "%s\t\t\t\t\t<text>%s</text>" % (t, nav_multiplicity),
+        "%s\t\t\t\t\t<text>%s</text>" % (t, escape(nav_multiplicity)),
         "%s\t\t\t\t</mdElement>" % t,
         "%s\t\t\t</mdOwnedViews>" % t,
         "%s\t\t\t<roleNameID xmi:idref='%s'/>" % (t, tb1),
@@ -280,7 +290,7 @@ def add_association_path(self, name, association_id, nav_property_id, other_end_
         "%s\t\t\t<mdOwnedViews>" % t,
         "%s\t\t\t\t<mdElement elementClass='TextBox' xmi:id='%s'>" % (t, tb3),
         "%s\t\t\t\t\t<geometry>%d, %d, 26, 13</geometry>" % (t, n2[0], n2[1]),
-        "%s\t\t\t\t\t<text>%s</text>" % (t, other_multiplicity),
+        "%s\t\t\t\t\t<text>%s</text>" % (t, escape(other_multiplicity)),
         "%s\t\t\t\t</mdElement>" % t,
         "%s\t\t\t</mdOwnedViews>" % t,
         "%s\t\t\t<roleMultiplicityID xmi:idref='%s'/>" % (t, tb3),

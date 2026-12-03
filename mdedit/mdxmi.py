@@ -62,6 +62,28 @@ class Model:
     def find_element(self, xmi_type, name, start=0):
         return self.find_line(r"<packagedElement xmi:type='uml:%s' xmi:id='[^']+' name='%s'[ >]" % (xmi_type, re.escape(name)), start)
 
+    def find_enumeration(self, name):
+        """The class with the Enumeration stereotype of that name: an entity can have the same name (e.g. CriterionRestriction)."""
+        # the current lines (an enumeration added in this edit counts too)
+        enum_ids = set(re.findall(r":Enumeration [^>]*base_Class='([^']+)'", '\n'.join(self.lines)))
+        rx = re.compile(r"<packagedElement xmi:type='uml:Class' xmi:id='([^']+)' name='%s'[ >]" % re.escape(name))
+        found = [i for i, line in enumerate(self.lines) if rx.search(line) and rx.search(line).group(1) in enum_ids]
+        if not found:
+            raise KeyError('no enumeration %s' % name)
+        if len(found) > 1:
+            raise ValueError('enumeration %s exists %d times' % (name, len(found)))
+        return found[0]
+
+    def ensure_open(self, start):
+        """Expands a self-closing element (<packagedElement .../>) into an opening and a closing line, so members can be
+        inserted into it. Returns start."""
+        line = self.lines[start]
+        if line.rstrip().endswith('/>'):
+            tag = re.match(r'\s*<([\w:]+)', line).group(1)
+            self.lines[start] = line.rstrip()[:-2].rstrip() + '>'
+            self.insert(start + 1, ['\t' * self.indent(line) + '</%s>' % tag])
+        return start
+
     def element_id(self, line_index):
         return ID_ATTR_RE.search(self.lines[line_index]).group(1)
 
@@ -102,7 +124,7 @@ class Model:
         self.lines[index:index] = new_lines
 
     def add_enum_literal(self, enum_name, literal, value=None):
-        start = self.find_element('Class', enum_name)
+        start = self.find_enumeration(enum_name)
         attrs = self.children(start, 'ownedAttribute')
         if any("name='%s'" % literal in self.lines[s] for s, _ in attrs):
             self.log.append('exists: %s.%s' % (enum_name, literal))

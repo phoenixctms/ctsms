@@ -41,10 +41,13 @@ def find_op(self, cls, name):
 
 
 def find_param(self, cls, op, name):
-    s0, _ = self.find_op(cls, op)
-    for s, e in self.children(s0, 'ownedParameter'):
-        if re.search(r" name='%s'" % re.escape(name), self.lines[s]):
-            return s, e
+    """The parameter of cls.op, searched in all overloads of op (e.g. op(parentId) and op(departmentId))."""
+    start = self.find_element('Class', cls)
+    for s0, _ in self.children(start, 'ownedOperation'):
+        if re.search(r" name='%s'" % re.escape(op), self.lines[s0]):
+            for s, e in self.children(s0, 'ownedParameter'):
+                if re.search(r" name='%s'" % re.escape(name), self.lines[s]):
+                    return s, e
     raise KeyError('%s.%s(%s)' % (cls, op, name))
 
 
@@ -65,7 +68,8 @@ def has_member(self, cls, tag, name):
 
 
 def _attr_insert_index(self, cls, after):
-    start = self.find_element('Class', cls)
+    # a class without members may be self-closing: members go inside it, not after it
+    start = self.ensure_open(self.find_element('Class', cls))
     if after:
         return self.find_attr(cls, after)[1] + 1
     attrs = self.children(start, 'ownedAttribute')
@@ -106,17 +110,20 @@ def new_class(self, template_cls, name, keep=()):
     start = self.find_element('Class', template_cls)
     end = self.block_end(start)
     template_id = self.element_id(start)
-    head, _ = self.renew_ids([self.lines[start]])
-    head = _set_name(head[0], name)
-    if head.rstrip().endswith('/>'):
-        block = [head]
+    if self.lines[start].rstrip().endswith('/>'):
+        renewed, _ = self.renew_ids([self.lines[start]])
+        block = [_set_name(renewed[0], name)]
     else:
-        children = []
+        # the header and the kept children are renewed together, so references between them (e.g. a rule to an
+        # attribute) follow to the copies
+        kept = [self.lines[start]]
         for tag in keep:
             for s, e in self.children(start, tag):
-                copied, _ = self.renew_ids(self.lines[s:e + 1])
-                children += copied
-        block = [head] + children + ['\t' * self.indent(head) + '</packagedElement>']
+                kept += self.lines[s:e + 1]
+        kept.append('\t' * self.indent(self.lines[start]) + '</packagedElement>')
+        block, _ = self.renew_ids(kept)
+        block[0] = _set_name(block[0], name)
+    head = block[0]
     self.insert(end + 1, block)
     new_id = re.search(r"xmi:id='([^']+)'", head).group(1)
     stereotypes = [l for l in self.lines if "base_Class='%s'" % template_id in l]
@@ -194,7 +201,7 @@ def build_operation(self, dst_cls, name, return_from, params, return_type_cls=No
     body = []
     for block in parts:
         body += _reindent(block, ind + 1 - self.indent(block[0]))
-    dst_start = self.find_element('Class', dst_cls)
+    dst_start = self.ensure_open(self.find_element('Class', dst_cls))
     op_indent = self.indent(self.lines[dst_start]) + 1
     new_block = _reindent(head + body + [close], op_indent - ind)
     ops = self.children(dst_start, 'ownedOperation')
