@@ -15,7 +15,8 @@ import org.yaml.snakeyaml.error.YAMLException;
 /**
  * The settings of the Signup web app of bulk-processor (its settings.yml), edited on the signup settings tab of the site
  * module and fetched by Signup, which lays them over its own settings.yml: a top-level key replaces the file's, and
- * under ctsms_sites each site replaces that site of the file. ctsms only checks the form (the values are Signup's).
+ * under ctsms_sites a key of a site replaces that key of the same site of the file (a site not in the file is taken as
+ * it is). ctsms only checks the form (the values are Signup's).
  */
 public final class SignupSettings {
 

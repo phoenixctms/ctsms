@@ -26,9 +26,9 @@ import org.primefaces.context.RequestContext;
 
 /**
  * The signup settings tab of the site module: the settings of each Signup web app of bulk-processor (YAML, like its
- * settings.yml), by its signup instance name (Signup's signup_instance_name, by default its host name). The same for all
- * sites. Signup fetches its settings and lays them over its settings.yml (a top-level key replaces the file's, under
- * ctsms_sites each site replaces that site).
+ * settings.yml), by its signup instance name (Signup's signup_instance_name). The same for all sites. Signup fetches its
+ * settings and lays them over its settings.yml (a top-level key replaces the file's; under ctsms_sites a key of a site
+ * replaces that key of the same site, a site not in the file is taken as it is).
  */
 @ManagedBean
 @ViewScoped
