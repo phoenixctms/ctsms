@@ -11,10 +11,7 @@ import org.phoenixctms.ctsms.web.bundle.DepartmentLabels;
 import org.phoenixctms.ctsms.web.model.ManagedBeanBase;
 import org.phoenixctms.ctsms.web.model.department.DepartmentAssociationLazyModel.Association;
 import org.phoenixctms.ctsms.web.util.GetParamNames;
-import org.phoenixctms.ctsms.web.util.JSValues;
-import org.phoenixctms.ctsms.web.util.MessageCodes;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.context.RequestContext;
 
 /**
  * The associations tab of a site: what belongs to the site (users, staff, inventory, courses, trials, probands,
@@ -33,16 +30,6 @@ public class DepartmentAssociationBean extends ManagedBeanBase {
 		models = new LinkedHashMap<String, DepartmentAssociationLazyModel>();
 		for (Association association : Association.values()) {
 			models.put(association.name(), new DepartmentAssociationLazyModel(association));
-		}
-	}
-
-	@Override
-	protected void appendRequestContextCallbackArgs(boolean operationSuccess) {
-		RequestContext requestContext = RequestContext.getCurrentInstance();
-		if (requestContext != null) {
-			WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_DEPARTMENT_ASSOCIATIONS_TAB_TITLE_BASE64,
-					JSValues.AJAX_DEPARTMENT_ASSOCIATION_COUNT, MessageCodes.DEPARTMENT_ASSOCIATIONS_TAB_TITLE, MessageCodes.DEPARTMENT_ASSOCIATIONS_TAB_TITLE_WITH_COUNT,
-					DepartmentBean.getAssociationCount(counts));
 		}
 	}
 

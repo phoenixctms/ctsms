@@ -342,8 +342,8 @@ public final class CriteriaUtil {
 			l10nOr = getL10nKeysCriterion(getEntityName(l10nPathClass), filterFieldAssociationPath.getPropertyName(), value);
 		}
 		org.hibernate.criterion.Criterion or = null;
-		if (pathClass != null) {
-			or = applyAlternativeFilters(criteriaMap, filterFieldAssociationPath, filterCriteria, value, pathClass, timeZone);
+		if (l10nPathClass != null) {
+			or = applyAlternativeFilters(criteriaMap, filterFieldAssociationPath, filterCriteria, value, l10nPathClass, timeZone);
 		}
 		if (l10nOr != null) {
 			return or != null ? Restrictions.or(l10nOr, or) : l10nOr;
@@ -399,6 +399,11 @@ public final class CriteriaUtil {
 
 	private static AssociationPath rewriteDepartmentNameFilter(SubCriteriaMap criteriaMap, AssociationPath filterFieldAssociationPath) {
 		if (criteriaMap != null && filterFieldAssociationPath != null && filterFieldAssociationPath.isValid()
+				&& DEPARTMENT_NAME_PROPERTY.equals(filterFieldAssociationPath.getPropertyName())
+				&& filterFieldAssociationPath.getPathDepth() == 0 && Department.class.equals(criteriaMap.getEntity())) {
+			// the name of the root department:
+			return new AssociationPath(DEPARTMENT_NAME_L10N_KEY_PROPERTY);
+		} else if (criteriaMap != null && filterFieldAssociationPath != null && filterFieldAssociationPath.isValid()
 				&& DEPARTMENT_NAME_PROPERTY.equals(filterFieldAssociationPath.getPropertyName())
 				&& filterFieldAssociationPath.getPathDepth() > 0) {
 			AssociationPath parentPath = filterFieldAssociationPath.dropLast();

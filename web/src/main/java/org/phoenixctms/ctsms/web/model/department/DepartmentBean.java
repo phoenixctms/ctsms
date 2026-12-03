@@ -57,21 +57,6 @@ public class DepartmentBean extends ManagedBeanBase {
 		}
 	}
 
-	public static Long getAssociationCount(DepartmentAssociationCountsVO counts) {
-		if (counts == null) {
-			return null;
-		}
-		long count = 0l;
-		Long[] values = new Long[] { counts.getUsers(), counts.getStaff(), counts.getInventory(), counts.getCourses(), counts.getTrials(), counts.getProbands(),
-				counts.getMassMails() };
-		for (int i = 0; i < values.length; i++) {
-			if (values[i] != null) {
-				count += values[i].longValue();
-			}
-		}
-		return count;
-	}
-
 	public static DepartmentAssociationCountsVO getAssociationCounts(Long departmentId) {
 		if (departmentId != null) {
 			try {
@@ -135,9 +120,6 @@ public class DepartmentBean extends ManagedBeanBase {
 			requestContext.addCallbackParam(JSValues.AJAX_WINDOW_NAME.toString(), getWindowName(operationSuccess));
 			requestContext.addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
 			requestContext.addCallbackParam(JSValues.AJAX_ROOT_ENTITY_CREATED.toString(), out != null);
-			WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_DEPARTMENT_ASSOCIATIONS_TAB_TITLE_BASE64,
-					JSValues.AJAX_DEPARTMENT_ASSOCIATION_COUNT, MessageCodes.DEPARTMENT_ASSOCIATIONS_TAB_TITLE, MessageCodes.DEPARTMENT_ASSOCIATIONS_TAB_TITLE_WITH_COUNT,
-					tabCountMap.get(JSValues.AJAX_DEPARTMENT_ASSOCIATION_COUNT.toString()));
 			WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_DEPARTMENT_JOB_TAB_TITLE_BASE64, JSValues.AJAX_DEPARTMENT_JOB_COUNT,
 					MessageCodes.DEPARTMENT_JOBS_TAB_TITLE, MessageCodes.DEPARTMENT_JOBS_TAB_TITLE_WITH_COUNT, tabCountMap.get(JSValues.AJAX_DEPARTMENT_JOB_COUNT.toString()));
 			WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_DEPARTMENT_JOURNAL_TAB_TITLE_BASE64, JSValues.AJAX_DEPARTMENT_JOURNAL_ENTRY_COUNT,
@@ -306,11 +288,7 @@ public class DepartmentBean extends ManagedBeanBase {
 	private void initSets() {
 		tabCountMap.clear();
 		tabTitleMap.clear();
-		Long count = (out == null ? null : getAssociationCount(getAssociationCounts(in.getId())));
-		tabCountMap.put(JSValues.AJAX_DEPARTMENT_ASSOCIATION_COUNT.toString(), count);
-		tabTitleMap.put(JSValues.AJAX_DEPARTMENT_ASSOCIATION_COUNT.toString(),
-				WebUtil.getTabTitleString(MessageCodes.DEPARTMENT_ASSOCIATIONS_TAB_TITLE, MessageCodes.DEPARTMENT_ASSOCIATIONS_TAB_TITLE_WITH_COUNT, count));
-		count = (out == null ? null : WebUtil.getJobCount(JobModule.DEPARTMENT_JOB, in.getId()));
+		Long count = (out == null ? null : WebUtil.getJobCount(JobModule.DEPARTMENT_JOB, in.getId()));
 		tabCountMap.put(JSValues.AJAX_DEPARTMENT_JOB_COUNT.toString(), count);
 		tabTitleMap.put(JSValues.AJAX_DEPARTMENT_JOB_COUNT.toString(),
 				WebUtil.getTabTitleString(MessageCodes.DEPARTMENT_JOBS_TAB_TITLE, MessageCodes.DEPARTMENT_JOBS_TAB_TITLE_WITH_COUNT, count));

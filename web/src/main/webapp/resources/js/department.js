@@ -75,11 +75,6 @@ function handleUpdateDepartmentTabTitles(xhr, status, args) {
 		departmentTabView.emphasizeTab(reverseTabIndex(0), _testFlag(args, AJAX_OPERATION_SUCCESS) && !args[AJAX_ROOT_ENTITY_CREATED]);
 	}
 
-	if (_testPropertyExists(args, AJAX_DEPARTMENT_ASSOCIATIONS_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_DEPARTMENT_ASSOCIATION_COUNT)) {
-		departmentTabView.setTabTitle(reverseTabIndex(3), decodeBase64(args[AJAX_DEPARTMENT_ASSOCIATIONS_TAB_TITLE_BASE64]));
-		departmentTabView.emphasizeTab(reverseTabIndex(3), args[AJAX_DEPARTMENT_ASSOCIATION_COUNT] == 0);
-	}
-
 	if (_testPropertyExists(args, AJAX_DEPARTMENT_JOB_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_DEPARTMENT_JOB_COUNT)) {
 		departmentTabView.setTabTitle(reverseTabIndex(4), decodeBase64(args[AJAX_DEPARTMENT_JOB_TAB_TITLE_BASE64]));
 		departmentTabView.emphasizeTab(reverseTabIndex(4), args[AJAX_DEPARTMENT_JOB_COUNT] == 0);
