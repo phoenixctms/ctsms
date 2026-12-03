@@ -2207,15 +2207,35 @@ function _getL10nEditor(index) {
 	return editor && editor.instance ? editor.instance : null;
 }
 
+function _getL10nPropertiesEditor(index) {
+	var tabView = _getL10nTabView();
+	if (!tabView) {
+		return null;
+	}
+	var editor = window['widget_' + tabView.id.replace(/:/g, '_') + '_l10nproperties_' + index];
+	return editor && editor.instance ? editor.instance : null;
+}
+
 function _sizeL10nEditor(panel, panelHeight, index) {
 	var editor = _getL10nEditor(index);
 	if (editor && panel.offsetParent !== null) {
 		var scroller = editor.getScrollerElement();
+		// the read-only editor with the texts of the .properties files, if the language has some:
+		var properties = _getL10nPropertiesEditor(index);
+		var propertiesScroller = (properties && document.body.contains(properties.getWrapperElement()) ? properties.getScrollerElement() : null);
 		var grid = panel.querySelector('.ctsms-l10n-codemirror-panelgrid');
 		if (grid) {
-			// the label and toolbar keep their height, the editor gets the rest:
-			var others = grid.offsetHeight - scroller.offsetHeight;
-			scroller.style.height = Math.max(80, panelHeight - others) + 'px';
+			// the labels and the toolbar keep their height, the editors get the rest (60:40 with the read-only one):
+			var others = grid.offsetHeight - scroller.offsetHeight - (propertiesScroller ? propertiesScroller.offsetHeight : 0);
+			var rest = Math.max(propertiesScroller ? 160 : 80, panelHeight - others);
+			if (propertiesScroller) {
+				var editorHeight = Math.floor(rest * 0.6);
+				scroller.style.height = editorHeight + 'px';
+				propertiesScroller.style.height = (rest - editorHeight) + 'px';
+				properties.refresh();
+			} else {
+				scroller.style.height = rest + 'px';
+			}
 		}
 		editor.refresh();
 	}

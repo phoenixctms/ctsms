@@ -9,11 +9,13 @@ import java.io.StringReader;
 import java.net.URL;
 import java.net.URLConnection;
 import java.util.ArrayList;
+import java.util.Enumeration;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.PropertyResourceBundle;
 import java.util.ResourceBundle;
 import java.util.ResourceBundle.Control;
+import java.util.TreeMap;
 
 public class BundleControl extends Control {
 
@@ -38,11 +40,52 @@ public class BundleControl extends Control {
 		return locale.equals(defaultLocale) ? null : defaultLocale;
 	}
 
+	/**
+	 * The texts of the .properties files of exactly this locale (no fallback, no overlay provider): the classpath copy,
+	 * overridden by the CTSMS_PROPERTIES overloads, sorted by key.
+	 */
+	public static TreeMap<String, String> getPropertiesTexts(String baseName, Locale locale, ClassLoader loader) throws IOException {
+		TreeMap<String, String> result = new TreeMap<String, String>();
+		BundleControl control = new BundleControl();
+		Iterator<PropertyResourceBundle> it = control.getPropertiesLayers(control.toResourceName(control.toBundleName(baseName, locale), BUNDLE_EXTENSION), loader, true)
+				.iterator();
+		while (it.hasNext()) {
+			PropertyResourceBundle layer = it.next();
+			Enumeration<String> keys = layer.getKeys();
+			while (keys.hasMoreElements()) {
+				String key = keys.nextElement();
+				result.put(key, layer.getString(key));
+			}
+		}
+		return result;
+	}
+
 	@Override
 	public ResourceBundle newBundle(String baseName, Locale locale, String format, ClassLoader loader, boolean reload)
 			throws IllegalAccessException, InstantiationException, IOException {
-		String bundleName = toBundleName(baseName, locale);
-		String resourceName = toResourceName(bundleName, BUNDLE_EXTENSION);
+		// the layers of this locale, lowest first: classpath copy, CTSMS_PROPERTIES overloads, overlay provider
+		ArrayList<PropertyResourceBundle> layers = getPropertiesLayers(toResourceName(toBundleName(baseName, locale), BUNDLE_EXTENSION), loader, reload);
+		BundleOverlayProvider provider = overlayProvider;
+		if (provider != null) {
+			String overlay = provider.getOverlay(baseName, locale);
+			if (overlay != null) {
+				layers.add(new PropertyResourceBundle(new StringReader(overlay)));
+			}
+		}
+		if (layers.isEmpty()) {
+			return null;
+		} else if (layers.size() == 1) {
+			return layers.get(0);
+		}
+		// merged into one bundle without a parent, so the locale fallback (e.g. "de" -> root) is
+		// attached to it by ResourceBundle and keys missing in all layers still fall back:
+		return new LayeredResourceBundle(layers);
+	}
+
+	/**
+	 * The .properties layers of a bundle resource, lowest first: classpath copy, CTSMS_PROPERTIES overloads.
+	 */
+	private ArrayList<PropertyResourceBundle> getPropertiesLayers(String resourceName, ClassLoader loader, boolean reload) throws IOException {
 		InputStream stream = null;
 		// The below code is copied from default Control#newBundle() implementation.
 		// Only the PropertyResourceBundle line is changed to read the file as UTF-8.
@@ -58,7 +101,6 @@ public class BundleControl extends Control {
 		} else {
 			stream = loader.getResourceAsStream(resourceName);
 		}
-		// the layers of this locale, lowest first: classpath copy, CTSMS_PROPERTIES overloads, overlay provider
 		ArrayList<PropertyResourceBundle> layers = new ArrayList<PropertyResourceBundle>();
 		if (stream != null) {
 			try {
@@ -80,21 +122,7 @@ public class BundleControl extends Control {
 			} catch (FileNotFoundException | SecurityException e) {
 			}
 		}
-		BundleOverlayProvider provider = overlayProvider;
-		if (provider != null) {
-			String overlay = provider.getOverlay(baseName, locale);
-			if (overlay != null) {
-				layers.add(new PropertyResourceBundle(new StringReader(overlay)));
-			}
-		}
-		if (layers.isEmpty()) {
-			return null;
-		} else if (layers.size() == 1) {
-			return layers.get(0);
-		}
-		// merged into one bundle without a parent, so the locale fallback (e.g. "de" -> root) is
-		// attached to it by ResourceBundle and keys missing in all layers still fall back:
-		return new LayeredResourceBundle(layers);
+		return layers;
 	}
 
 	private static volatile BundleOverlayProvider overlayProvider = null;

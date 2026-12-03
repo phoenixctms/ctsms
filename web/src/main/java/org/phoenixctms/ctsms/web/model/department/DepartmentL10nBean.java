@@ -58,6 +58,11 @@ public class DepartmentL10nBean extends L10nBeanBase {
 	}
 
 	@Override
+	protected String loadL10nPropertiesText(L10nBundle bundle, String locale) throws AuthenticationException, AuthorisationException, ServiceException {
+		return WebUtil.getServiceLocator().getDepartmentService().getDepartmentL10nPropertiesText(WebUtil.getAuthentication(), locale);
+	}
+
+	@Override
 	protected L10nTextOutVO saveL10nText(L10nTextInVO in) throws AuthenticationException, AuthorisationException, ServiceException {
 		L10nTextOutVO result = WebUtil.getServiceLocator().getDepartmentService().setDepartmentL10nText(WebUtil.getAuthentication(), in);
 		// the site pickers and filters of this session list the names:

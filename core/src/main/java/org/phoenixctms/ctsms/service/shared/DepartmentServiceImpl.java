@@ -345,6 +345,11 @@ public class DepartmentServiceImpl
 	}
 
 	@Override
+	protected String handleGetDepartmentL10nPropertiesText(AuthenticationVO auth, String locale) throws Exception {
+		return L10nUtil.getInputFieldL10nPropertiesText(L10nBundle.DEPARTMENT_NAMES, L10nTextRevisions.checkLocale(locale));
+	}
+
+	@Override
 	protected L10nTextOutVO handleSetDepartmentL10nText(AuthenticationVO auth, L10nTextInVO l10nText) throws Exception {
 		if (!L10nBundle.DEPARTMENT_NAMES.equals(l10nText.getBundle())) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.L10N_BUNDLE_NOT_SUPPORTED, String.valueOf(l10nText.getBundle()));

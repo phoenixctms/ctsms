@@ -56,6 +56,11 @@ public class InputFieldL10nBean extends L10nBeanBase {
 	}
 
 	@Override
+	protected String loadL10nPropertiesText(L10nBundle bundle, String locale) throws AuthenticationException, AuthorisationException, ServiceException {
+		return WebUtil.getServiceLocator().getInputFieldService().getInputFieldL10nPropertiesText(WebUtil.getAuthentication(), bundle, locale);
+	}
+
+	@Override
 	protected L10nTextOutVO saveL10nText(L10nTextInVO in) throws AuthenticationException, AuthorisationException, ServiceException {
 		return WebUtil.getServiceLocator().getInputFieldService().setInputFieldL10nText(WebUtil.getAuthentication(), in);
 	}

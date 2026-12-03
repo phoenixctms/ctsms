@@ -22863,6 +22863,17 @@
                   <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796217460468_236099_22217" name=""/>
                 </ownedParameter>
               </ownedOperation>
+              <ownedOperation xmi:id="_17_0_1_90a0291_1796273477855_795884_23907" name="getDepartmentL10nPropertiesText" visibility="public">
+                <ownedParameter xmi:id="_17_0_1_90a0291_1796273477883_580874_23908" name="return" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66" direction="return"/>
+                <ownedParameter xmi:id="_17_0_1_90a0291_1796273477902_685961_23909" name="auth" visibility="public" type="_17_0_1_90a0291_1335839035622_228512_4055">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796273477924_860146_23910" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796273477946_801924_23911" name=""/>
+                </ownedParameter>
+                <ownedParameter xmi:id="_17_0_1_90a0291_1796273477971_343097_23912" name="locale" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796273477989_542086_23913" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796273478026_855886_23914" name=""/>
+                </ownedParameter>
+              </ownedOperation>
               <ownedOperation xmi:id="_17_0_1_90a0291_1796217460498_405509_22218" name="setDepartmentL10nText" visibility="public">
                 <ownedParameter xmi:id="_17_0_1_90a0291_1796217460531_582095_22219" name="return" visibility="public" type="_17_0_1_90a0291_1795173625477_204259_10128" direction="return">
                   <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796217460569_827082_22220" name="" value="1"/>
@@ -23415,6 +23426,21 @@
                 <ownedParameter xmi:id="_17_0_1_90a0291_1795178294456_792142_12859" name="locale" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66">
                   <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1795178315260_279920_12863" name="" value="1"/>
                   <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1795178315260_334186_12862" name=""/>
+                </ownedParameter>
+              </ownedOperation>
+              <ownedOperation xmi:id="_17_0_1_90a0291_1796273478066_819142_23915" name="getInputFieldL10nPropertiesText" visibility="public">
+                <ownedParameter xmi:id="_17_0_1_90a0291_1796273478078_441064_23916" name="return" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66" direction="return"/>
+                <ownedParameter xmi:id="_17_0_1_90a0291_1796273478087_160349_23917" name="auth" visibility="public" type="_17_0_1_90a0291_1335839035622_228512_4055">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796273478093_619540_23918" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796273478115_590100_23919" name=""/>
+                </ownedParameter>
+                <ownedParameter xmi:id="_17_0_1_90a0291_1796273478148_805012_23920" name="bundle" visibility="public" type="_17_0_1_90a0291_1795170154500_980114_5216">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796273478180_275102_23921" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796273478209_605060_23922" name="" value="1"/>
+                </ownedParameter>
+                <ownedParameter xmi:id="_17_0_1_90a0291_1796273478243_371298_23923" name="locale" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796273478274_175973_23924" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796273478287_987189_23925" name=""/>
                 </ownedParameter>
               </ownedOperation>
               <ownedOperation xmi:id="_17_0_1_90a0291_1795178112652_938573_12790" name="setInputFieldL10nText" visibility="public">
