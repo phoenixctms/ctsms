@@ -3304,6 +3304,20 @@ public class ProductionDataProvider {
 				true,
 				false,
 				false);
+		// site jobs: run weekly by the job dispatcher of the site (dbtool -rwj as the site's cron user)
+		createJobType(
+				JobModule.DEPARTMENT_JOB,
+				"detect_duplicate_probands",
+				"detect_duplicate_probands",
+				"{14} --task=cleanup_all --task=import_proband --task=create_duplicate --task=update_proband --task=cleanup_all -auth={4} -jid={5} --force",
+				true,
+				false,
+				true,
+				false,
+				false,
+				false,
+				false,
+				true);
 		jobOutput.println("job types created");
 	}
 
