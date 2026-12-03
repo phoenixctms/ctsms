@@ -168,6 +168,27 @@ public final class ExecUtil {
 	 * Credentials from a secret: "jwt=..." or "username=..." and "password=..." lines. Only the first
 	 * "=" separates key and value, so a password can contain "=" (no escapes, unlike .properties).
 	 */
+	/**
+	 * The user a JWT names (its username claim), for the lock names of DBTool tasks only: the token is not verified here
+	 * (the login verifies it). Null if the token cannot be read.
+	 */
+	public static String getJwtUsername(String jwt) {
+		if (jwt == null) {
+			return null;
+		}
+		String[] parts = jwt.split("\\.");
+		if (parts.length < 2) {
+			return null;
+		}
+		try {
+			String payload = new String(java.util.Base64.getUrlDecoder().decode(parts[1]), java.nio.charset.StandardCharsets.UTF_8);
+			java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("\"username\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(payload);
+			return matcher.find() ? matcher.group(1) : null;
+		} catch (IllegalArgumentException e) {
+			return null;
+		}
+	}
+
 	public static AuthenticationVO getAuthenticationFromSecret(String secretName) throws IOException {
 		String jwt = null;
 		String username = null;

@@ -11,6 +11,7 @@ import org.phoenixctms.ctsms.security.Authenticator;
 import org.phoenixctms.ctsms.service.user.UserService;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
+import org.phoenixctms.ctsms.util.DBToolOptions;
 import org.phoenixctms.ctsms.util.ExecUtil;
 import org.phoenixctms.ctsms.util.JobOutput;
 import org.phoenixctms.ctsms.util.SecretStore;
@@ -99,6 +100,20 @@ public class JobRunner {
 
 	public long processJobs(AuthenticationVO auth, Boolean frequent, Boolean daily, Boolean weekly, Boolean monthly) throws Exception {
 		TransactionTemplate transactionTemplate = new TransactionTemplate(transactionManager);
+		// the login: a failure is reported without the credentials (e.g. "invalid JWT <jwt>" of a secret login) and without
+		// its cause, whose message holds them too
+		String jwt = auth.getJwt();
+		try {
+			transactionTemplate.execute(status -> {
+				authenticate(auth);
+				return null;
+			});
+		} catch (Exception e) {
+			AuthenticationVO masked = new AuthenticationVO();
+			masked.setJwt(jwt);
+			masked.setPassword(auth.getPassword());
+			throw new IllegalArgumentException(maskCredentials(e.getMessage(), masked));
+		}
 		ArrayList<Long> jobIds = transactionTemplate.execute(status -> {
 			authenticate(auth);
 			UserOutVO userVO;
@@ -162,37 +177,45 @@ public class JobRunner {
 	public long processJobsOfSecrets(String secretsDirectory, Boolean frequent, Boolean daily, Boolean weekly, Boolean monthly) throws Exception {
 		List<String> names = SecretStore.list(secretsDirectory);
 		jobOutput.println(names.size() + " department credentials in secrets directory " + secretsDirectory);
-		long count = 0l;
-		int failed = 0;
+		String task = "-" + (Boolean.TRUE.equals(frequent) ? DBToolOptions.RUN_FREQUENT_JOBS_OPT
+				: Boolean.TRUE.equals(daily) ? DBToolOptions.RUN_DAILY_JOBS_OPT
+						: Boolean.TRUE.equals(weekly) ? DBToolOptions.RUN_WEEKLY_JOBS_OPT : DBToolOptions.RUN_MONTHLY_JOBS_OPT);
+		// one DBTool per department, in parallel: a long job of one department does not delay the others, and each holds the
+		// lock of its department (a start overlapping a department still running skips that department only)
+		ArrayList<Process> processes = new ArrayList<Process>(names.size());
 		Iterator<String> it = names.iterator();
 		while (it.hasNext()) {
 			String name = it.next();
-			jobOutput.println("secret " + name + ":");
-			AuthenticationVO auth = null;
-			try {
-				auth = ExecUtil.getAuthenticationFromSecret(name);
-				count += processJobs(auth, frequent, daily, weekly, monthly);
-			} catch (JobsFailedException e) {
+			ProcessBuilder processBuilder = new ProcessBuilder(CoreUtil.getDbToolCommand(task, "-" + DBToolOptions.AUTH_SECRET_OPT, name));
+			processBuilder.inheritIO(); // the output of each department goes to the log of this run
+			jobOutput.println("secret " + name + ": " + task + " started");
+			processes.add(processBuilder.start());
+		}
+		int failed = 0;
+		for (int i = 0; i < processes.size(); i++) {
+			int exitValue = processes.get(i).waitFor();
+			if (exitValue != 0) {
 				failed++;
-				count += e.getExecuted();
-				jobOutput.println("secret " + name + ": " + e.getMessage());
-			} catch (Exception e) {
-				failed++;
-				String message = e.getMessage();
-				// the credentials stay out of the log (e.g. "invalid JWT <jwt>"):
-				if (message != null && auth != null && !CommonUtil.isEmptyString(auth.getJwt())) {
-					message = message.replace(auth.getJwt(), "***");
-				}
-				if (message != null && auth != null && !CommonUtil.isEmptyString(auth.getPassword())) {
-					message = message.replace(auth.getPassword(), "***");
-				}
-				jobOutput.println("secret " + name + " skipped: " + message);
+				jobOutput.println("secret " + names.get(i) + ": " + task + " failed (exit value " + exitValue + ")");
 			}
 		}
 		if (failed > 0) {
-			throw new Exception(failed + " of " + names.size() + " departments with failures (" + count + " jobs executed)");
+			throw new Exception(failed + " of " + names.size() + " departments failed");
 		}
-		return count;
+		return names.size();
+	}
+
+	/**
+	 * A message without the credentials (e.g. "invalid JWT <jwt>"), for the log.
+	 */
+	private static String maskCredentials(String message, AuthenticationVO auth) {
+		if (message != null && auth != null && !CommonUtil.isEmptyString(auth.getJwt())) {
+			message = message.replace(auth.getJwt(), "***");
+		}
+		if (message != null && auth != null && !CommonUtil.isEmptyString(auth.getPassword())) {
+			message = message.replace(auth.getPassword(), "***");
+		}
+		return message;
 	}
 
 	public void setAuthenticator(Authenticator authenticator) {
