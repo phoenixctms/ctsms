@@ -165,8 +165,15 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 	/**
 	 * The label of an editor, naming the language of its texts (e.g. "Global list of eCRF section texts in German:").
 	 */
-	public String getPropertiesEditorLabel() {
-		return Messages.getMessage(MessageCodes.L10N_PROPERTIES_EDITOR_LABEL, getEditorLocaleLabel());
+	/**
+	 * The label of the editor of the bundle, without its colon, followed by where the texts come from.
+	 */
+	public String getPropertiesEditorLabel(L10nBundle bundle) {
+		String editorLabel = getBundleEditorLabel(bundle).trim();
+		if (editorLabel.endsWith(":")) {
+			editorLabel = editorLabel.substring(0, editorLabel.length() - 1).trim();
+		}
+		return Messages.getMessage(MessageCodes.L10N_PROPERTIES_EDITOR_LABEL, editorLabel);
 	}
 
 	public String getBundleEditorLabel(L10nBundle bundle) {
