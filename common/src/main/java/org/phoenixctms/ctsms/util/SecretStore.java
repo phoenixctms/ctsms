@@ -8,7 +8,11 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileAttribute;
+import java.nio.file.attribute.FileTime;
+import java.nio.file.attribute.PosixFileAttributeView;
+import java.nio.file.attribute.PosixFileAttributes;
 import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.ArrayList;
@@ -30,8 +34,8 @@ import java.util.stream.Stream;
  * other programs (bulk-processor) can read the same files.
  *
  * On POSIX file systems a secret file is refused if others can read or write it, and the
- * secrets directory if others can write it. Group read is allowed, so Tomcat and DBTool
- * (running as different users) can share a secret like the database password.
+ * secrets directory or one of its sub-directories if others can write it (a sub-directory must not be a symbolic link).
+ * Group read is allowed, so Tomcat and DBTool (running as different users) can share a secret like the database password.
  */
 public final class SecretStore {
 
@@ -42,16 +46,26 @@ public final class SecretStore {
 	private final static Set<PosixFilePermission> SECRET_DIRECTORY_PERMISSIONS = PosixFilePermissions.fromString("rwx------");
 	private final static ConcurrentHashMap<String, CachedSecret> CACHE = new ConcurrentHashMap<String, CachedSecret>();
 
+	/**
+	 * A secret read before, by the path of its file: valid while the file is the same (file key, e.g. the inode, the
+	 * modification time in full precision, the size).
+	 */
 	private final static class CachedSecret {
 
-		private final long lastModified;
+		private final Object fileKey;
+		private final FileTime lastModified;
 		private final long size;
 		private final String value;
 
-		private CachedSecret(long lastModified, long size, String value) {
-			this.lastModified = lastModified;
-			this.size = size;
+		private CachedSecret(BasicFileAttributes attributes, String value) {
+			this.fileKey = attributes.fileKey();
+			this.lastModified = attributes.lastModifiedTime();
+			this.size = attributes.size();
 			this.value = value;
+		}
+
+		private boolean isOf(BasicFileAttributes attributes) {
+			return fileKey != null && fileKey.equals(attributes.fileKey()) && lastModified.equals(attributes.lastModifiedTime()) && size == attributes.size();
 		}
 	}
 
@@ -64,6 +78,25 @@ public final class SecretStore {
 			if (permissions.contains(PosixFilePermission.OTHERS_WRITE)) {
 				throw new IOException("secrets directory " + directory + " is writable by others");
 			}
+		}
+	}
+
+	/**
+	 * The secrets directory and the sub-directories below it down to the given one: not writable by others, and the
+	 * sub-directories no symbolic links (they could lead out of the secrets directory).
+	 */
+	private static void checkDirectories(Path root, Path directory) throws IOException {
+		checkDirectory(root);
+		Path current = root;
+		for (Path segment : root.relativize(directory)) {
+			if (segment.toString().length() == 0) {
+				continue;
+			}
+			current = current.resolve(segment);
+			if (Files.isSymbolicLink(current)) {
+				throw new IOException("secrets directory " + current + " is a symbolic link");
+			}
+			checkDirectory(current);
 		}
 	}
 
@@ -93,7 +126,7 @@ public final class SecretStore {
 
 	public static boolean delete(String name) throws IOException {
 		Path file = getFile(name);
-		CACHE.remove(name);
+		CACHE.remove(file.toString());
 		return Files.deleteIfExists(file);
 	}
 
@@ -131,20 +164,21 @@ public final class SecretStore {
 
 	public static String getSecret(String name) throws IOException {
 		Path file = getFile(name);
-		checkDirectory(getDirectory());
+		Path root = getDirectory();
+		String key = file.toString();
 		if (!Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
-			CACHE.remove(name);
-			throw new IOException("secret " + name + " not found in " + getDirectory());
+			CACHE.remove(key);
+			throw new IOException("secret " + name + " not found in " + root);
 		}
+		checkDirectories(root, file.getParent());
 		checkFile(file);
-		long lastModified = Files.getLastModifiedTime(file, LinkOption.NOFOLLOW_LINKS).toMillis();
-		long size = Files.size(file);
-		CachedSecret cached = CACHE.get(name);
-		if (cached != null && cached.lastModified == lastModified && cached.size == size) {
+		BasicFileAttributes attributes = Files.readAttributes(file, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+		CachedSecret cached = CACHE.get(key);
+		if (cached != null && cached.isOf(attributes)) {
 			return cached.value;
 		}
 		String value = stripTrailingLineBreak(new String(Files.readAllBytes(file), StandardCharsets.UTF_8));
-		CACHE.put(name, new CachedSecret(lastModified, size, value));
+		CACHE.put(key, new CachedSecret(attributes, value));
 		return value;
 	}
 
@@ -213,7 +247,7 @@ public final class SecretStore {
 				Files.createDirectories(directory);
 			}
 		}
-		checkDirectory(root);
+		checkDirectories(root, directory);
 		FileAttribute<?>[] attributes = posix ? new FileAttribute<?>[] { PosixFilePermissions.asFileAttribute(SECRET_FILE_PERMISSIONS) } : new FileAttribute<?>[0];
 		Path temp = Files.createTempFile(directory, ".secret", ".tmp", attributes);
 		try {
@@ -225,6 +259,19 @@ public final class SecretStore {
 				permissions.add(PosixFilePermission.GROUP_READ);
 				Files.setPosixFilePermissions(temp, permissions);
 			}
+			if (posix && Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
+				// keep the owner and the group of the secret (e.g. root:tomcat with group read, replaced by DBTool running as root):
+				// the replacement would otherwise get those of the writing user, and the group could no longer read it
+				PosixFileAttributes existing = Files.readAttributes(file, PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+				PosixFileAttributeView view = Files.getFileAttributeView(temp, PosixFileAttributeView.class, LinkOption.NOFOLLOW_LINKS);
+				PosixFileAttributes created = view.readAttributes();
+				if (!created.group().equals(existing.group())) {
+					view.setGroup(existing.group());
+				}
+				if (!created.owner().equals(existing.owner())) {
+					view.setOwner(existing.owner());
+				}
+			}
 			try {
 				Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
 			} catch (AtomicMoveNotSupportedException e) {
@@ -233,7 +280,7 @@ public final class SecretStore {
 		} finally {
 			Files.deleteIfExists(temp);
 		}
-		CACHE.remove(name);
+		CACHE.remove(file.toString());
 	}
 
 	private static String stripTrailingLineBreak(String value) {
