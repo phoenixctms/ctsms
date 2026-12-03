@@ -177,6 +177,8 @@ public class ColumnManagementBean {
 
 	public void update(ActionEvent ae) {
 		String dataTableClientId = (String) ae.getComponent().getAttributes().get("datatable_id");
+		// the messages of the table columns dialog, at the button that was used:
+		String messageClientId = ae.getComponent().getClientId();
 		Iterator<Entry<String, String>> it = getVisibleMap(dataTableClientId).entrySet().iterator();
 		LinkedHashSet<DataTableColumnVO> in = new LinkedHashSet<DataTableColumnVO>();
 		int visibleCount = 0;
@@ -198,21 +200,21 @@ public class ColumnManagementBean {
 				if (!FILTER_INVISIBLE) {
 					((DataTable) WebUtil.findComponentByClientId(dataTableClientId)).clearFilters();
 				}
-				Messages.addLocalizedMessage(FacesMessage.SEVERITY_INFO, MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
+				Messages.addLocalizedMessageClientId(messageClientId, FacesMessage.SEVERITY_INFO, MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
 				appendRequestContextCallbackArgs(true);
 				return;
 			} catch (ServiceException e) {
-				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+				Messages.addMessageClientId(messageClientId, FacesMessage.SEVERITY_ERROR, e.getMessage());
 			} catch (AuthenticationException e) {
-				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+				Messages.addMessageClientId(messageClientId, FacesMessage.SEVERITY_ERROR, e.getMessage());
 				WebUtil.publishException(e);
 			} catch (AuthorisationException e) {
-				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+				Messages.addMessageClientId(messageClientId, FacesMessage.SEVERITY_ERROR, e.getMessage());
 			} catch (IllegalArgumentException e) {
-				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+				Messages.addMessageClientId(messageClientId, FacesMessage.SEVERITY_ERROR, e.getMessage());
 			}
 		} else {
-			Messages.addLocalizedMessage(FacesMessage.SEVERITY_ERROR, MessageCodes.NO_VISIBLE_COLUMNS_SELECTED);
+			Messages.addLocalizedMessageClientId(messageClientId, FacesMessage.SEVERITY_ERROR, MessageCodes.NO_VISIBLE_COLUMNS_SELECTED);
 		}
 		reloadVisibleMap(dataTableClientId);
 		appendRequestContextCallbackArgs(false);
@@ -220,24 +222,26 @@ public class ColumnManagementBean {
 
 	public void clear(ActionEvent ae) {
 		String dataTableClientId = (String) ae.getComponent().getAttributes().get("datatable_id");
+		// the messages of the table columns dialog, at the button that was used:
+		String messageClientId = ae.getComponent().getClientId();
 		try {
 			WebUtil.getServiceLocator().getUserService().clearDataTableColumns(WebUtil.getAuthentication(), WebUtil.getUser().getId(), dataTableClientId, null);
 			clearVisibleMap(dataTableClientId);
 			if (!FILTER_INVISIBLE) {
 				((DataTable) WebUtil.findComponentByClientId(dataTableClientId)).clearFilters();
 			}
-			Messages.addLocalizedMessage(FacesMessage.SEVERITY_INFO, MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
+			Messages.addLocalizedMessageClientId(messageClientId, FacesMessage.SEVERITY_INFO, MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
 			appendRequestContextCallbackArgs(true);
 			return;
 		} catch (ServiceException e) {
-			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+			Messages.addMessageClientId(messageClientId, FacesMessage.SEVERITY_ERROR, e.getMessage());
 		} catch (AuthenticationException e) {
-			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+			Messages.addMessageClientId(messageClientId, FacesMessage.SEVERITY_ERROR, e.getMessage());
 			WebUtil.publishException(e);
 		} catch (AuthorisationException e) {
-			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+			Messages.addMessageClientId(messageClientId, FacesMessage.SEVERITY_ERROR, e.getMessage());
 		} catch (IllegalArgumentException e) {
-			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+			Messages.addMessageClientId(messageClientId, FacesMessage.SEVERITY_ERROR, e.getMessage());
 		}
 		reloadVisibleMap(dataTableClientId);
 		appendRequestContextCallbackArgs(false);

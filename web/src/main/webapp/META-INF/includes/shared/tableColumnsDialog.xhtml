@@ -32,14 +32,18 @@
 						</h:panelGrid>
 					</p:column>
 				</p:dataGrid>
-				<!-- only the messages of the dialog (global ones): not e.g. those of search criteria when the table is searched again -->
-				<p:messages id="#{tableColumnsDialog}_visible_messages" globalOnly="true" />
+				<!-- only the messages of the dialog (at its buttons): not e.g. those of search criteria when the table is searched again -->
+				<h:panelGroup id="#{tableColumnsDialog}_visible_messages">
+					<p:message for="update#{tableColumnsDialog}" />
+					<p:message for="restore#{tableColumnsDialog}" />
+				</h:panelGroup>
 				<p:toolbar>
 					<p:toolbarGroup align="right">
 						<p:remoteCommand process="@this"
 							name="#{tableColumnsDialog}RemoteCommand"
 							update="#{tableColumnsDialog}_visible_inputs,#{tableColumnsDialog}_visible_messages" />
 						<p:commandButton process="@this"
+							id="restore#{tableColumnsDialog}"
 							value="#{labels.restore_defaults_button_label}"
 							actionListener="#{sessionScopeBean.columnManager.clear}"
 							icon="ui-icon ui-icon-arrowreturnthick-1-w" ajax="true" disabled="false"
