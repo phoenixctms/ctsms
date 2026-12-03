@@ -654,20 +654,34 @@ public class QueryTextTools {
 		return matches;
 	}
 
-	// by the name the expression format lists, or the property JSON lists
+	// by the name key JSON lists (a property is identified by it), the name the expression format lists, or else its
+	// path if only one property has it
 	private CriterionPropertyVO findProperty(String property) {
 		if (properties == null || CommonUtil.isEmptyString(property)) {
 			return null;
 		}
 		String name = property.trim();
+		CriterionPropertyVO byName = null;
+		CriterionPropertyVO byPath = null;
+		int pathCount = 0;
 		Iterator<CriterionPropertyVO> it = properties.iterator();
 		while (it.hasNext()) {
 			CriterionPropertyVO propertyVO = it.next();
-			if (name.equalsIgnoreCase(propertyVO.getName()) || name.equalsIgnoreCase(propertyVO.getProperty())) {
+			if (name.equalsIgnoreCase(propertyVO.getNameL10nKey())) {
 				return propertyVO;
 			}
+			if (byName == null && name.equalsIgnoreCase(propertyVO.getName())) {
+				byName = propertyVO;
+			}
+			if (name.equalsIgnoreCase(propertyVO.getProperty())) {
+				byPath = propertyVO;
+				pathCount++;
+			}
 		}
-		return null;
+		if (byName != null) {
+			return byName;
+		}
+		return pathCount == 1 ? byPath : null;
 	}
 
 	/**

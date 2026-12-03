@@ -1528,8 +1528,8 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 				if (propertyVO == null) {
 					continue;
 				}
-				HashMap<String, Object> propertyHint = queryTextHint(CommonUtil.isEmptyString(propertyVO.getName()) ? propertyVO.getProperty() : propertyVO.getName(),
-						propertyVO.getProperty());
+				HashMap<String, Object> propertyHint = queryTextHint(CommonUtil.isEmptyString(propertyVO.getName()) ? propertyVO.getNameL10nKey() : propertyVO.getName(),
+						propertyVO.getNameL10nKey());
 				ArrayList<Integer> propertyRestrictions = new ArrayList<Integer>();
 				ArrayList<SelectItem> restrictions = restrictionsMap == null ? null : restrictionsMap.get(propertyVO.getId());
 				if (restrictions != null) {
@@ -2066,21 +2066,26 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 		if (propertyVO == null) {
 			return;
 		}
-		String name = json || CommonUtil.isEmptyString(propertyVO.getName()) ? propertyVO.getProperty() : propertyVO.getName();
+		String name = queryTextPropertyName(propertyVO, json);
 		section.append('\n');
 		section.append(name);
 		section.append(": ");
 		section.append(source);
 	}
 
-	private CriterionPropertyVO findQueryTextProperty(String property) {
-		if (propertyVOsMap == null || property == null) {
+	// a criterion property is identified by its name key (several can share a property path); JSON names it so
+	private static String queryTextPropertyName(CriterionPropertyVO propertyVO, boolean json) {
+		return json || CommonUtil.isEmptyString(propertyVO.getName()) ? propertyVO.getNameL10nKey() : propertyVO.getName();
+	}
+
+	private CriterionPropertyVO findQueryTextProperty(String nameL10nKey) {
+		if (propertyVOsMap == null || nameL10nKey == null) {
 			return null;
 		}
 		Iterator<CriterionPropertyVO> it = propertyVOsMap.values().iterator();
 		while (it.hasNext()) {
 			CriterionPropertyVO propertyVO = it.next();
-			if (propertyVO != null && property.equals(propertyVO.getProperty())) {
+			if (propertyVO != null && nameL10nKey.equals(propertyVO.getNameL10nKey())) {
 				return propertyVO;
 			}
 		}
@@ -2186,7 +2191,7 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 	}
 
 	private String queryTextPropertyLine(CriterionPropertyVO propertyVO, boolean json, boolean agent) {
-		String name = json || CommonUtil.isEmptyString(propertyVO.getName()) ? propertyVO.getProperty() : propertyVO.getName();
+		String name = queryTextPropertyName(propertyVO, json);
 		ArrayList<SelectItem> restrictions = restrictionsMap == null ? null : restrictionsMap.get(propertyVO.getId());
 		ArrayList<String> operators = new ArrayList<String>();
 		HashSet<String> seen = new HashSet<String>();

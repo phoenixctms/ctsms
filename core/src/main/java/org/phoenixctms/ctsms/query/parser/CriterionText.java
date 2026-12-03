@@ -1,12 +1,14 @@
 package org.phoenixctms.ctsms.query.parser;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -63,10 +65,17 @@ final class CriterionText {
 
 		private final String name;
 		private final Long id;
+		// the name keys of the criterion properties a name stands for, if it stands for more than one (no id then)
+		private final List<String> ambiguousKeys;
 
 		private NamedId(String name, Long id) {
+			this(name, id, null);
+		}
+
+		private NamedId(String name, Long id, List<String> ambiguousKeys) {
 			this.name = name;
 			this.id = id;
+			this.ambiguousKeys = ambiguousKeys;
 		}
 	}
 
@@ -120,16 +129,7 @@ final class CriterionText {
 				}
 			}
 			if (properties != null) {
-				Iterator<CriterionProperty> propertyIt = properties.values().iterator();
-				while (propertyIt.hasNext()) {
-					CriterionProperty property = propertyIt.next();
-					if (property == null || property.getId() == null) {
-						continue;
-					}
-					addName(propertyKeys, property.getProperty(), property.getId());
-					addName(propertyNames, property.getProperty(), property.getId());
-					addName(propertyNames, L10nUtil.getCriterionPropertyName(Locales.USER, property.getNameL10nKey()), property.getId());
-				}
+				addPropertyNames(properties, propertyKeys, propertyNames);
 			}
 			HashMap<org.phoenixctms.ctsms.enumeration.CriterionRestriction, String> restrictionNamesByEnum = parser.getRestrictionNameMap();
 			if (restrictions != null) {
@@ -194,7 +194,7 @@ final class CriterionText {
 					object.addProperty("tie", tie.name());
 				}
 				if (property != null) {
-					object.addProperty("property", property.getProperty());
+					object.addProperty("property", property.getNameL10nKey());
 					if (restriction != null) {
 						object.addProperty("restriction", restriction.name());
 					}
@@ -270,6 +270,90 @@ final class CriterionText {
 		criterions.add(criterion);
 		if (lineCounter != null) {
 			lineCounter.added(offset);
+		}
+	}
+
+	/**
+	 * A criterion property is identified by its name key only: several properties can share a path (e.g. a timestamp
+	 * and the same timestamp by period). JSON names a property by its key, an expression by its label or key. A path
+	 * is accepted too where it is not the key of another property and only one property has it (texts written
+	 * before). A name that stands for more than one property is kept, without id, to report it as ambiguous.
+	 */
+	private static void addPropertyNames(HashMap<Long, CriterionProperty> properties, List<NamedId> keys, List<NamedId> names) {
+		ArrayList<CriterionProperty> sorted = new ArrayList<CriterionProperty>();
+		Iterator<CriterionProperty> propertyIt = properties.values().iterator();
+		while (propertyIt.hasNext()) {
+			CriterionProperty property = propertyIt.next();
+			if (property != null && property.getId() != null && !CommonUtil.isEmptyString(property.getNameL10nKey())) {
+				sorted.add(property);
+			}
+		}
+		Collections.sort(sorted, new Comparator<CriterionProperty>() {
+
+			@Override
+			public int compare(CriterionProperty a, CriterionProperty b) {
+				return a.getId().compareTo(b.getId());
+			}
+		});
+		HashSet<String> propertyKeys = new HashSet<String>();
+		HashMap<String, ArrayList<CriterionProperty>> byPath = new HashMap<String, ArrayList<CriterionProperty>>();
+		for (CriterionProperty property : sorted) {
+			propertyKeys.add(property.getNameL10nKey().trim().toLowerCase());
+			ArrayList<CriterionProperty> pathProperties = byPath.get(property.getProperty());
+			if (pathProperties == null) {
+				pathProperties = new ArrayList<CriterionProperty>();
+				byPath.put(property.getProperty(), pathProperties);
+			}
+			pathProperties.add(property);
+		}
+		// lower case name -> properties (matching ignores the case):
+		LinkedHashMap<String, LinkedHashMap<Long, CriterionProperty>> labels = new LinkedHashMap<String, LinkedHashMap<Long, CriterionProperty>>();
+		LinkedHashMap<String, String> labelNames = new LinkedHashMap<String, String>();
+		for (CriterionProperty property : sorted) {
+			addName(keys, property.getNameL10nKey(), property.getId());
+			addName(names, property.getNameL10nKey(), property.getId());
+			String label = L10nUtil.getCriterionPropertyName(Locales.USER, property.getNameL10nKey());
+			if (!CommonUtil.isEmptyString(label) && !propertyKeys.contains(label.trim().toLowerCase())) {
+				String lower = label.trim().toLowerCase();
+				if (!labels.containsKey(lower)) {
+					labels.put(lower, new LinkedHashMap<Long, CriterionProperty>());
+					labelNames.put(lower, label.trim());
+				}
+				labels.get(lower).put(property.getId(), property);
+			}
+		}
+		Iterator<Map.Entry<String, LinkedHashMap<Long, CriterionProperty>>> labelIt = labels.entrySet().iterator();
+		while (labelIt.hasNext()) {
+			Map.Entry<String, LinkedHashMap<Long, CriterionProperty>> label = labelIt.next();
+			addPropertyName(names, labelNames.get(label.getKey()), label.getValue().values());
+		}
+		Iterator<Map.Entry<String, ArrayList<CriterionProperty>>> pathIt = byPath.entrySet().iterator();
+		while (pathIt.hasNext()) {
+			Map.Entry<String, ArrayList<CriterionProperty>> path = pathIt.next();
+			if (!CommonUtil.isEmptyString(path.getKey()) && !propertyKeys.contains(path.getKey().trim().toLowerCase())
+					&& !labels.containsKey(path.getKey().trim().toLowerCase())) {
+				addPropertyName(keys, path.getKey(), path.getValue());
+				addPropertyName(names, path.getKey(), path.getValue());
+			}
+		}
+	}
+
+	private static void addPropertyName(List<NamedId> names, String name, Collection<CriterionProperty> properties) {
+		if (properties.size() == 1) {
+			addName(names, name, properties.iterator().next().getId());
+		} else if (properties.size() > 1) {
+			ArrayList<String> ambiguousKeys = new ArrayList<String>(properties.size());
+			Iterator<CriterionProperty> it = properties.iterator();
+			while (it.hasNext()) {
+				ambiguousKeys.add(it.next().getNameL10nKey());
+			}
+			names.add(new NamedId(name.trim(), null, ambiguousKeys));
+		}
+	}
+
+	private static void checkAmbiguous(NamedId match) throws ServiceException {
+		if (match != null && match.ambiguousKeys != null) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_AMBIGUOUS_PROPERTY, match.name, String.join(", ", match.ambiguousKeys));
 		}
 	}
 
@@ -361,9 +445,26 @@ final class CriterionText {
 			return null;
 		}
 		String trimmed = token.trim();
+		NamedId any = matchLongest(trimmed, 0, names, null);
+		if (any != null && any.ambiguousKeys != null && any.name.length() == trimmed.length()) {
+			// reported by resolveRef:
+			return null;
+		}
 		NamedId match = matchLongest(trimmed, 0, names, allowedIds);
 		if (match != null && match.name.length() == trimmed.length()) {
 			return match.id;
+		}
+		return null;
+	}
+
+	private static NamedId findExactAmbiguous(List<NamedId> names, String token) {
+		if (CommonUtil.isEmptyString(token)) {
+			return null;
+		}
+		String trimmed = token.trim();
+		NamedId match = matchLongest(trimmed, 0, names, null);
+		if (match != null && match.ambiguousKeys != null && match.name.length() == trimmed.length()) {
+			return match;
 		}
 		return null;
 	}
@@ -674,6 +775,7 @@ final class CriterionText {
 		if (property == null) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_UNKNOWN_PROPERTY, snippet(text, start));
 		}
+		checkAmbiguous(property);
 		CriterionProperty propertyEntity = catalog.properties.get(property.id);
 		int i = start + property.name.length();
 		while (i < text.length() && (text.charAt(i) == ' ' || text.charAt(i) == '\t')) {
@@ -798,6 +900,7 @@ final class CriterionText {
 			String token = primitive.getAsString();
 			Long id = findExact(names, token, knownIds);
 			if (id == null) {
+				checkAmbiguous(findExactAmbiguous(names, token));
 				throw L10nUtil.initServiceException(unknownCode, token);
 			}
 			return id;
@@ -1184,6 +1287,7 @@ final class CriterionText {
 				continue;
 			}
 			propertyModules.put(property.getId(), property.getModule());
+			addName(names, property.getNameL10nKey(), property.getId());
 			addName(names, property.getProperty(), property.getId());
 			addName(names, L10nUtil.getCriterionPropertyName(Locales.USER, property.getNameL10nKey()), property.getId());
 		}

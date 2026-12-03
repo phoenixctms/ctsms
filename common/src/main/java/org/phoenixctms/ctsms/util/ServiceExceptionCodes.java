@@ -904,6 +904,7 @@ public interface ServiceExceptionCodes {
 	public final static String ENCRYPTED_FILE = "encrypted_file";
 	public static final String CRITERION_TEXT_INVALID = "criterion_text_invalid";
 	public static final String CRITERION_TEXT_UNKNOWN_PROPERTY = "criterion_text_unknown_property";
+	public static final String CRITERION_TEXT_AMBIGUOUS_PROPERTY = "criterion_text_ambiguous_property";
 	public static final String CRITERION_TEXT_UNKNOWN_RESTRICTION = "criterion_text_unknown_restriction";
 	public static final String CRITERION_TEXT_UNKNOWN_TIE = "criterion_text_unknown_tie";
 	public static final String CRITERION_TEXT_INVALID_VALUE = "criterion_text_invalid_value";
