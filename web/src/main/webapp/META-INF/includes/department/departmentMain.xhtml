@@ -30,8 +30,10 @@
 						<h:panelGrid columns="2" cellpadding="0"
 							styleClass="ctsms-input-panelgrid"
 							columnClasses="ctsms-department-input-column,ctsms-department-text-column">
+							<!-- the name key row is aligned at the top, as the name key uses right of the input can take several lines -->
 							<h:panelGrid columns="3" cellpadding="2"
-								columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
+								columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column"
+								rowClasses="#{departmentBean.nameL10nKeyUsed ? 'ctsms-department-top-row' : ''}">
 								<h:outputLabel for="namel10nkey"
 									value="#{departmentlabels.department_name_l10n_key_label}" />
 								<h:panelGroup>
@@ -45,7 +47,21 @@
 											escape="false" />
 									</p:tooltip>
 								</h:panelGroup>
-								<p:message for="namel10nkey" />
+								<!-- the message of the input, and the uses of the name key (they block a rename) -->
+								<h:panelGroup>
+									<p:message for="namel10nkey" />
+									<h:panelGrid columns="2" cellpadding="0" rendered="#{departmentBean.nameL10nKeyUsed}"
+										columnClasses="ctsms-department-usages-label-column,ctsms-department-usages-column">
+										<h:outputLabel
+											value="#{departmentlabels.department_name_l10n_key_usages_label}" />
+										<h:panelGroup>
+											<ui:repeat value="#{departmentBean.nameL10nKeyUsages}" var="usage">
+												<h:outputText value="#{usage}" styleClass="ctsms-department-name-l10n-key-usages" />
+												<br />
+											</ui:repeat>
+										</h:panelGroup>
+									</h:panelGrid>
+								</h:panelGroup>
 
 								<h:outputLabel rendered="#{departmentBean.created}"
 									value="#{departmentlabels.department_name_label}" />
@@ -118,15 +134,6 @@
 										<ui:param name="multiLineTextClass" value="" />
 										<ui:param name="escapeHtml" value="true" />
 									</ui:include>
-								</h:panelGrid>
-								<h:panelGrid columns="2" cellpadding="2" rendered="#{departmentBean.nameL10nKeyUsed}"
-									columnClasses="ctsms-label-for-text-top-column-bold,ctsms-text-top-column">
-									<h:outputLabel
-										value="#{departmentlabels.department_name_l10n_key_usages_label}" />
-									<ui:repeat value="#{departmentBean.nameL10nKeyUsages}" var="usage">
-										<h:outputText value="#{usage}" styleClass="ctsms-department-name-l10n-key-usages" />
-										<br />
-									</ui:repeat>
 								</h:panelGrid>
 							</h:panelGroup>
 						</h:panelGrid>
