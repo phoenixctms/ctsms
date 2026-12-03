@@ -237,6 +237,80 @@ public final class CommonUtil {
 		BLANK_TIES.add(org.phoenixctms.ctsms.enumeration.CriterionTie.INTERSECT);
 		BLANK_TIES.add(org.phoenixctms.ctsms.enumeration.CriterionTie.EXCEPT);
 	}
+
+	/**
+	 * The kinds of the arguments a criterion restriction takes from its criterion property (restrictionArgument1, 2, ...).
+	 */
+	public enum CriterionRestrictionArgument {
+		/** a MessageFormat giving a (PostgreSQL) regular expression from {0} */
+		REGEX_FORMAT,
+		/** an L10nBundle name */
+		L10N_BUNDLE
+	}
+
+	private final static HashMap<org.phoenixctms.ctsms.enumeration.CriterionRestriction, CriterionRestrictionArgument[]> RESTRICTION_ARGUMENTS = new HashMap<org.phoenixctms.ctsms.enumeration.CriterionRestriction, CriterionRestrictionArgument[]>();
+	static {
+		RESTRICTION_ARGUMENTS.put(org.phoenixctms.ctsms.enumeration.CriterionRestriction.REGEX, new CriterionRestrictionArgument[] { CriterionRestrictionArgument.REGEX_FORMAT });
+		RESTRICTION_ARGUMENTS.put(org.phoenixctms.ctsms.enumeration.CriterionRestriction.IREGEX, new CriterionRestrictionArgument[] { CriterionRestrictionArgument.REGEX_FORMAT });
+		RESTRICTION_ARGUMENTS.put(org.phoenixctms.ctsms.enumeration.CriterionRestriction.MATCHING_SIGNUP_SETTINGS,
+				new CriterionRestrictionArgument[] { CriterionRestrictionArgument.REGEX_FORMAT });
+		RESTRICTION_ARGUMENTS.put(org.phoenixctms.ctsms.enumeration.CriterionRestriction.MATCHING_LOCALIZED_TEXTS,
+				new CriterionRestrictionArgument[] { CriterionRestrictionArgument.REGEX_FORMAT, CriterionRestrictionArgument.L10N_BUNDLE });
+		RESTRICTION_ARGUMENTS.put(org.phoenixctms.ctsms.enumeration.CriterionRestriction.MATCHING_TRIAL_ALIAS_FORMATS,
+				new CriterionRestrictionArgument[] { CriterionRestrictionArgument.REGEX_FORMAT });
+	}
+	/** the characters with a meaning in a regular expression, for PostgreSQL regexp_replace (escapes each one with a backslash) */
+	public final static String REGEX_META_CHARS_PATTERN = "([.^$*+?()[\\]{}|\\\\])";
+	public final static String REGEX_META_CHARS_REPLACEMENT = "\\\\\\1";
+	private final static String REGEX_META_CHARS = ".^$*+?()[]{}|\\";
+	private final static String REGEX_FORMAT_ARGUMENT_MARKER = String.valueOf((char) 0xE000);
+
+	/**
+	 * The arguments a criterion restriction takes from its criterion property, by position; empty if none.
+	 */
+	public static CriterionRestrictionArgument[] getCriterionRestrictionArguments(org.phoenixctms.ctsms.enumeration.CriterionRestriction restriction) {
+		CriterionRestrictionArgument[] arguments = RESTRICTION_ARGUMENTS.get(restriction);
+		return arguments == null ? new CriterionRestrictionArgument[0] : arguments;
+	}
+
+	/**
+	 * A text as a regular expression that matches the text literally: each character with a meaning in a regular
+	 * expression is escaped with a backslash (PostgreSQL has no \Q..\E quoting), like REGEX_META_CHARS_PATTERN does in SQL.
+	 */
+	public static String quoteRegexLiteral(String text) {
+		if (text == null) {
+			return "";
+		}
+		StringBuilder result = new StringBuilder(text.length() * 2);
+		for (int i = 0; i < text.length(); i++) {
+			char c = text.charAt(i);
+			if (REGEX_META_CHARS.indexOf(c) >= 0) {
+				result.append('\\');
+			}
+			result.append(c);
+		}
+		return result.toString();
+	}
+
+	/**
+	 * Checks a regex format argument: a MessageFormat that uses {0}.
+	 */
+	public static void checkRegexFormat(String regexFormat) {
+		if (isEmptyString(regexFormat)) {
+			throw new IllegalArgumentException("empty regex format");
+		}
+		if (splitRegexFormat(regexFormat).length < 2) {
+			throw new IllegalArgumentException("regex format without {0}: " + regexFormat);
+		}
+	}
+
+	/**
+	 * The literal parts of a regex format around its {0} placeholders (MessageFormat quoting applied): n placeholders
+	 * give n + 1 parts. For a regular expression built in SQL from a column.
+	 */
+	public static String[] splitRegexFormat(String regexFormat) {
+		return MessageFormat.format(regexFormat, REGEX_FORMAT_ARGUMENT_MARKER).split(REGEX_FORMAT_ARGUMENT_MARKER, -1);
+	}
 	public final static String BASE64_CHARSET = "UTF8";
 	public final static BundleControl BUNDLE_CONTROL = new BundleControl();
 	public final static String SET_PROPERTY_METHOD_NAME_PREFIX = "set";

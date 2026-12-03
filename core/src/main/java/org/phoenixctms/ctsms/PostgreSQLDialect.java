@@ -2,6 +2,7 @@ package org.phoenixctms.ctsms;
 
 import org.hibernate.Hibernate;
 import org.hibernate.dialect.function.SQLFunctionTemplate;
+import org.hibernate.dialect.function.StandardSQLFunction;
 import org.hibernate.dialect.function.VarArgsSQLFunction;
 
 //https://forum.hibernate.org/viewtopic.php?f=1&t=1003143&p=2426758&hilit=UPGRADE_NOWAIT#p2426758
@@ -12,6 +13,10 @@ public class PostgreSQLDialect extends org.hibernate.dialect.PostgreSQLDialect {
 		registerFunction("minute", new SQLFunctionTemplate(Hibernate.INTEGER, "extract(minute from ?1)"));
 		registerFunction("hour", new SQLFunctionTemplate(Hibernate.INTEGER, "extract(hour from ?1)"));
 		registerFunction("bytelocate", new VarArgsSQLFunction(Hibernate.INTEGER, "position(", " in ", ")"));
+		// regular expressions of criteria (an unregistered regexp_replace inside a || concatenation loses its argument commas):
+		registerFunction("textregexeq", new StandardSQLFunction("textregexeq", Hibernate.BOOLEAN));
+		registerFunction("texticregexeq", new StandardSQLFunction("texticregexeq", Hibernate.BOOLEAN));
+		registerFunction("regexp_replace", new StandardSQLFunction("regexp_replace", Hibernate.STRING));
 	}
 
 	@Override
