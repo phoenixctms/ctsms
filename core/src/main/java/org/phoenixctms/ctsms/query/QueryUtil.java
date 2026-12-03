@@ -414,13 +414,15 @@ public final class QueryUtil {
 		return argument;
 	}
 
-	private static boolean appendRegexHql(StringBuilder hqlTerm, ArrayList<QueryParameterValue> queryValues, String function, String propertyName, String regex) {
+	// matches false: the property does not match (a null property neither matches nor does not match)
+	private static boolean appendRegexHql(StringBuilder hqlTerm, ArrayList<QueryParameterValue> queryValues, String function, String propertyName, String regex,
+			boolean matches) {
 		hqlTerm.append(function);
 		hqlTerm.append("(");
 		hqlTerm.append(propertyName);
 		hqlTerm.append(", ?) = ?");
 		queryValues.add(new QueryParameterValue(regex));
-		queryValues.add(new QueryParameterValue(true));
+		queryValues.add(new QueryParameterValue(matches));
 		return true;
 	}
 
@@ -1118,6 +1120,35 @@ public final class QueryUtil {
 									hqlTerm.append(") like lower(?)");
 								}
 								break;
+							case NOT_LIKE:
+								// like NE: a null property is not found
+								if (CriterionValueType.STRING_HASH.equals(property.getValueType())
+										&& !CommonUtil.isEmptyString(criterion.getStringValue())) {
+									hqlTerm.append("not (");
+									queryValueAdded = appendHashForSearchContainsHql(hqlTerm, queryValues, propertyName, criterion.getStringValue());
+									hqlTerm.append(")");
+								} else {
+									hqlTerm.append(propertyName);
+									hqlTerm.append(" not like ?");
+								}
+								break;
+							case NOT_ILIKE:
+								if (CriterionValueType.STRING_HASH.equals(property.getValueType())
+										&& !CommonUtil.isEmptyString(criterion.getStringValue())) {
+									if (!CryptoUtil.isHashForSearchWordSubstringCaseInsensitive()) {
+										throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_CRITERION_RESTRICTION,
+												DefaultMessages.UNSUPPORTED_CRITERION_RESTRICTION, new Object[] { "NOT_ILIKE" }));
+									}
+									hqlTerm.append("not (");
+									queryValueAdded = appendHashForSearchContainsHql(hqlTerm, queryValues, propertyName,
+											criterion.getStringValue().toLowerCase());
+									hqlTerm.append(")");
+								} else {
+									hqlTerm.append("lower(");
+									hqlTerm.append(propertyName);
+									hqlTerm.append(") not like lower(?)");
+								}
+								break;
 							case IS_EMPTY:
 								hqlTerm.append(propertyName);
 								hqlTerm.append(" is empty");
@@ -1531,12 +1562,22 @@ public final class QueryUtil {
 							case REGEX:
 								queryValueAdded = appendRegexHql(hqlTerm, queryValues, "textregexeq", propertyName,
 										MessageFormat.format(getRestrictionArgument(property, restriction, CriterionRestrictionArgument.REGEX_FORMAT),
-												CommonUtil.quoteRegexLiteral(criterion.getStringValue())));
+												CommonUtil.quoteRegexLiteral(criterion.getStringValue())), true);
 								break;
 							case IREGEX:
 								queryValueAdded = appendRegexHql(hqlTerm, queryValues, "texticregexeq", propertyName,
 										MessageFormat.format(getRestrictionArgument(property, restriction, CriterionRestrictionArgument.REGEX_FORMAT),
-												CommonUtil.quoteRegexLiteral(criterion.getStringValue())));
+												CommonUtil.quoteRegexLiteral(criterion.getStringValue())), true);
+								break;
+							case NOT_REGEX:
+								queryValueAdded = appendRegexHql(hqlTerm, queryValues, "textregexeq", propertyName,
+										MessageFormat.format(getRestrictionArgument(property, restriction, CriterionRestrictionArgument.REGEX_FORMAT),
+												CommonUtil.quoteRegexLiteral(criterion.getStringValue())), false);
+								break;
+							case NOT_IREGEX:
+								queryValueAdded = appendRegexHql(hqlTerm, queryValues, "texticregexeq", propertyName,
+										MessageFormat.format(getRestrictionArgument(property, restriction, CriterionRestrictionArgument.REGEX_FORMAT),
+												CommonUtil.quoteRegexLiteral(criterion.getStringValue())), false);
 								break;
 							case MATCHING_SIGNUP_SETTINGS:
 								// a signup instance whose settings match the regular expression made from the property, optionally by its name:

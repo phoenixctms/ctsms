@@ -252,6 +252,8 @@ public final class CommonUtil {
 	static {
 		RESTRICTION_ARGUMENTS.put(org.phoenixctms.ctsms.enumeration.CriterionRestriction.REGEX, new CriterionRestrictionArgument[] { CriterionRestrictionArgument.REGEX_FORMAT });
 		RESTRICTION_ARGUMENTS.put(org.phoenixctms.ctsms.enumeration.CriterionRestriction.IREGEX, new CriterionRestrictionArgument[] { CriterionRestrictionArgument.REGEX_FORMAT });
+		RESTRICTION_ARGUMENTS.put(org.phoenixctms.ctsms.enumeration.CriterionRestriction.NOT_REGEX, new CriterionRestrictionArgument[] { CriterionRestrictionArgument.REGEX_FORMAT });
+		RESTRICTION_ARGUMENTS.put(org.phoenixctms.ctsms.enumeration.CriterionRestriction.NOT_IREGEX, new CriterionRestrictionArgument[] { CriterionRestrictionArgument.REGEX_FORMAT });
 		RESTRICTION_ARGUMENTS.put(org.phoenixctms.ctsms.enumeration.CriterionRestriction.MATCHING_SIGNUP_SETTINGS,
 				new CriterionRestrictionArgument[] { CriterionRestrictionArgument.REGEX_FORMAT });
 		RESTRICTION_ARGUMENTS.put(org.phoenixctms.ctsms.enumeration.CriterionRestriction.MATCHING_LOCALIZED_TEXTS,
