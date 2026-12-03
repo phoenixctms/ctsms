@@ -1,8 +1,13 @@
 package org.phoenixctms.ctsms.web.model.department;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -24,6 +29,8 @@ import org.phoenixctms.ctsms.web.util.Messages;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 import org.primefaces.context.RequestContext;
 
+import com.google.gson.Gson;
+
 /**
  * The signup settings tab of the site module: the settings of each Signup web app of bulk-processor (YAML, like its
  * settings.yml), by its signup instance name (Signup's signup_instance_name). The same for all sites. Signup fetches its
@@ -37,6 +44,68 @@ public class DepartmentSignupSettingsBean extends ManagedBeanBase {
 	// "password: value" lines whose value is no secret reference (secret:<name>, resolved by Signup from its secret store):
 	private final static Pattern PLAIN_PASSWORD_REGEXP = Pattern.compile("^\\s*password\\s*:\\s*(['\"]?)([^'\"#\\s][^'\"#]*?)\\1\\s*(#.*)?$", Pattern.MULTILINE);
 	private final static String SECRET_REFERENCE_PREFIX = "secret:";
+	// the settings of a new signup instance: the keys Signup understands, commented out and described
+	private final static String TEMPLATE_RESOURCE = "/org/phoenixctms/ctsms/web/department/signup-settings-template.yml";
+	// a key line of the template (commented out, "#  key: value"); "##" lines describe the next key
+	private final static Pattern TEMPLATE_KEY_REGEXP = Pattern.compile("^#( *)([A-Za-z0-9_]+):");
+	// keys whose children are names (the site keys, the languages), "*" in the paths of the completion
+	private final static String[] NAMED_CHILDREN_KEYS = new String[] { "ctsms_sites", "credentials", "mass_mail" };
+	private static String template = null;
+	private static String hintsJson = null;
+
+	private static synchronized String getTemplate() {
+		if (template == null) {
+			try (InputStream in = DepartmentSignupSettingsBean.class.getResourceAsStream(TEMPLATE_RESOURCE)) {
+				template = in != null ? new String(in.readAllBytes(), StandardCharsets.UTF_8) : "";
+			} catch (IOException e) {
+				template = "";
+			}
+		}
+		return template;
+	}
+
+	/**
+	 * The keys of the template by their parent path (e.g. "" for the top level, "ctsms_sites.*" for a site,
+	 * "ctsms_sites.*.credentials.*" for a language), as JSON for the key completion of the editor (Ctrl-Space).
+	 */
+	public static synchronized String getHintsJson() {
+		if (hintsJson == null) {
+			LinkedHashMap<String, LinkedHashSet<String>> keys = new LinkedHashMap<String, LinkedHashSet<String>>();
+			ArrayList<Integer> indents = new ArrayList<Integer>();
+			ArrayList<String> path = new ArrayList<String>();
+			for (String line : getTemplate().split("\\r?\\n")) {
+				Matcher matcher = TEMPLATE_KEY_REGEXP.matcher(line);
+				if (!matcher.find()) {
+					continue;
+				}
+				int indent = matcher.group(1).length();
+				while (indents.size() > 0 && indents.get(indents.size() - 1) >= indent) {
+					indents.remove(indents.size() - 1);
+					path.remove(path.size() - 1);
+				}
+				String parent = String.join(".", path);
+				String key = matcher.group(2);
+				if (path.size() > 0 && isNamedChildrenKey(path.get(path.size() - 1))) {
+					key = "*"; // a site key or a language: not suggested
+				} else {
+					keys.computeIfAbsent(parent, k -> new LinkedHashSet<String>()).add(key);
+				}
+				indents.add(indent);
+				path.add(key);
+			}
+			hintsJson = new Gson().toJson(keys);
+		}
+		return hintsJson;
+	}
+
+	private static boolean isNamedChildrenKey(String key) {
+		for (String namedChildrenKey : NAMED_CHILDREN_KEYS) {
+			if (namedChildrenKey.equals(key)) {
+				return true;
+			}
+		}
+		return false;
+	}
 
 	private static int countPlainPasswords(String text) {
 		int count = 0;
@@ -134,6 +203,10 @@ public class DepartmentSignupSettingsBean extends ManagedBeanBase {
 		return ERROR_OUTCOME;
 	}
 
+	public String getKeyHintsJson() {
+		return getHintsJson();
+	}
+
 	public SignupInstanceInVO getIn() {
 		return in;
 	}
@@ -172,7 +245,8 @@ public class DepartmentSignupSettingsBean extends ManagedBeanBase {
 		} else {
 			in.setId(null);
 			in.setName(null);
-			in.setSettings(null);
+			// a new signup instance starts with the keys Signup understands, commented out:
+			in.setSettings(getTemplate());
 			in.setVersion(null);
 		}
 	}

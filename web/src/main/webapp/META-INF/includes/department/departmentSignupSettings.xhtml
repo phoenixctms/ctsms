@@ -56,7 +56,11 @@
 							<pe:codeMirror id="signupsettings"
 								mode="yaml" theme="eclipse"
 								value="#{departmentSignupSettingsBean.in.settings}"
-								required="false" lineWrapping="true" lineNumbers="true" />
+								required="false" lineWrapping="true" lineNumbers="true"
+								extraKeys="{ 'Ctrl-Space': function(cm) { showSignupSettingsHint(cm); } }" />
+							<script type="text/javascript">
+								signupSettingsKeyHints = #{departmentSignupSettingsBean.keyHintsJson};
+							</script>
 						</h:panelGroup>
 					</h:panelGrid>
 					<p:messages globalOnly="true" />
