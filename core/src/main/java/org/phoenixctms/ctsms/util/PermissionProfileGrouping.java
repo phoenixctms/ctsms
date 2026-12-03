@@ -86,6 +86,7 @@ public final class PermissionProfileGrouping {
 		addProfile(PermissionProfileGroup.DEPARTMENT, PermissionProfile.DEPARTMENT_ALL_DEPARTMENTS);
 		addProfile(PermissionProfileGroup.DEPARTMENT, PermissionProfile.DEPARTMENT_USER_DEPARTMENT);
 		addProfile(PermissionProfileGroup.DEPARTMENT, PermissionProfile.DEPARTMENT_IDENTITY_DEPARTMENT);
+		addProfile(PermissionProfileGroup.DEPARTMENT, PermissionProfile.DEPARTMENT_NO_ACCESS);
 		addProfile(PermissionProfileGroup.INPUT_FIELD, PermissionProfile.INPUT_FIELD_MASTER);
 		addProfile(PermissionProfileGroup.INPUT_FIELD, PermissionProfile.INPUT_FIELD_VIEW);
 		addProfile(PermissionProfileGroup.INVENTORY_SEARCH, PermissionProfile.INVENTORY_MASTER_SEARCH);

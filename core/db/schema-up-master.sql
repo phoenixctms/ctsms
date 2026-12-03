@@ -1136,6 +1136,13 @@ if get_database_version() < '010901028' then
 
   -- department module per user, hidden for everyone:
   ALTER TABLE users ADD COLUMN ENABLE_DEPARTMENT_MODULE BOOLEAN NOT NULL DEFAULT false;
+  -- site permissions: users without a site profile get "no access" (what they have without one), so their permission tab
+  -- shows it selected; users inheriting the site profile group from their parent user are left as they are:
+  insert into USER_PERMISSION_PROFILE (ID, PROFILE, ACTIVE, VERSION, MODIFIED_TIMESTAMP, USER_FK, MODIFIED_USER_FK)
+    select nextval('hibernate_sequence'), 'DEPARTMENT_NO_ACCESS', true, 0, now(), u.ID, null from USERS u
+    where not exists (select 1 from USER_PERMISSION_PROFILE p where p.USER_FK = u.ID
+      and p.PROFILE in ('DEPARTMENT_ALL_DEPARTMENTS', 'DEPARTMENT_USER_DEPARTMENT', 'DEPARTMENT_IDENTITY_DEPARTMENT', 'DEPARTMENT_NO_ACCESS'))
+    and coalesce(u.INHERITED_PERMISSION_PROFILE_GROUP_LIST, '') !~ '(^|,)\s*DEPARTMENT\s*(,|$)';
   ALTER TABLE users ALTER COLUMN ENABLE_DEPARTMENT_MODULE DROP DEFAULT;
   ALTER TABLE users ADD COLUMN VISIBLE_DEPARTMENT_TAB_LIST CHARACTER VARYING(1024);
 
