@@ -661,6 +661,10 @@ public final class Settings {
 		getBundle(teamMembersExcelSettingsBundleBasename);
 	}
 
+	public static ResourceBundle getTrustedHostsBundle() {
+		return getBundle(Bundle.TRUSTED_HOSTS);
+	}
+
 	public static String getTrustedHostsBundleBasename() {
 		return trustedHostsBundleBasename;
 	}
