@@ -2295,7 +2295,9 @@ function _addL10nKeyLine(editor, line) {
 	}
 	var last = lineCount - 1;
 	var lastText = editor.getLine(last);
-	var insert = (lastText.length > 0 ? '\n' : '') + line;
+	// a last line continued by a backslash would take the new key into its value: an empty line ends it
+	var continued = /(\\+)$/.exec(lastText);
+	var insert = (lastText.length > 0 ? (continued && continued[1].length % 2 == 1 ? '\n\n' : '\n') : '') + line;
 	editor.replaceRange(insert, {
 		line : last,
 		ch : lastText.length

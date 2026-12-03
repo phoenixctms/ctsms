@@ -100,6 +100,8 @@ public class DepartmentBean extends ManagedBeanBase {
 			initIn();
 			initSets();
 			addOperationSuccessMessage(MessageCodes.ADD_OPERATION_SUCCESSFUL);
+			// the site lists of the session (filters, pickers) list the names:
+			WebUtil.getSessionScopeBean().clearDepartmentNames();
 			return ADD_OUTCOME;
 		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			in.copy(backup);
@@ -164,6 +166,8 @@ public class DepartmentBean extends ManagedBeanBase {
 			initIn();
 			initSets();
 			addOperationSuccessMessage(MessageCodes.DELETE_OPERATION_SUCCESSFUL);
+			// the site lists of the session (filters, pickers) list the names:
+			WebUtil.getSessionScopeBean().clearDepartmentNames();
 			return DELETE_OUTCOME;
 		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
@@ -406,6 +410,8 @@ public class DepartmentBean extends ManagedBeanBase {
 			initIn();
 			initSets();
 			addOperationSuccessMessage(MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
+			// the site lists of the session (filters, pickers) list the names:
+			WebUtil.getSessionScopeBean().clearDepartmentNames();
 			return UPDATE_OUTCOME;
 		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());

@@ -92,7 +92,13 @@ public class DepartmentSignupSettingsBean extends ManagedBeanBase {
 					namedChildren.add(path.get(path.size() - 1));
 					key = "*"; // a site key or a language: not suggested
 				} else {
-					keys.computeIfAbsent(parent, k -> new LinkedHashSet<String>()).add(key);
+					// no lambda: the JSF 2.1 annotation scanner may miss a bean with invokedynamic (see JsfAnnotationScanCheck)
+					LinkedHashSet<String> parentKeys = keys.get(parent);
+					if (parentKeys == null) {
+						parentKeys = new LinkedHashSet<String>();
+						keys.put(parent, parentKeys);
+					}
+					parentKeys.add(key);
 				}
 				indents.add(indent);
 				path.add(key);
@@ -276,19 +282,23 @@ public class DepartmentSignupSettingsBean extends ManagedBeanBase {
 
 	@Override
 	public String loadAction(Long id) {
-		out = null;
-		if (id != null) {
-			try {
-				out = WebUtil.getServiceLocator().getDepartmentService().getSignupInstance(WebUtil.getAuthentication(), id);
-			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
-				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
-			} catch (AuthenticationException e) {
-				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
-				WebUtil.publishException(e);
-			}
+		if (id == null) {
+			out = null;
+			initIn();
+			return LOAD_OUTCOME;
 		}
-		initIn();
-		return LOAD_OUTCOME;
+		try {
+			out = WebUtil.getServiceLocator().getDepartmentService().getSignupInstance(WebUtil.getAuthentication(), id);
+			initIn();
+			return LOAD_OUTCOME;
+		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+		} catch (AuthenticationException e) {
+			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+			WebUtil.publishException(e);
+		}
+		// the selected instance and the edited settings are kept
+		return ERROR_OUTCOME;
 	}
 
 	private void loadSignupInstances() {
