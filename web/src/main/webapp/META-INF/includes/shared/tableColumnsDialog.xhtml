@@ -32,7 +32,8 @@
 						</h:panelGrid>
 					</p:column>
 				</p:dataGrid>
-				<p:messages id="#{tableColumnsDialog}_visible_messages" />
+				<!-- only the messages of the dialog (global ones): not e.g. those of search criteria when the table is searched again -->
+				<p:messages id="#{tableColumnsDialog}_visible_messages" globalOnly="true" />
 				<p:toolbar>
 					<p:toolbarGroup align="right">
 						<p:remoteCommand process="@this"
