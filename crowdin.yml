@@ -35,6 +35,8 @@ files:
       - /core/src/main/resources/ctsms-job-mail-sender.properties
       - /core/src/main/resources/ctsms-massmail-mail-sender.properties
       - /core/src/main/resources/ctsms-notification-mail-sender.properties
+      # named IP ranges (host-based authorisation), not translatable
+      - /core/src/main/resources/ctsms-trustedhosts.properties
     translation: /core/src/main/resources/%file_name%_%two_letters_code%.properties
   - source: /web/src/main/resources/org/phoenixctms/ctsms/web/
     ignore:
