@@ -3,16 +3,29 @@ package org.phoenixctms.ctsms.security;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.ResourceBundle;
 import java.util.regex.Pattern;
 
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.Settings;
-import org.phoenixctms.ctsms.util.Settings.Bundle;
 
 public class IPAddressValidation {
 
+	private final static class TrustedHostsCache {
+
+		private final ResourceBundle bundle;
+		private final Map<String, String> trustedHosts;
+
+		private TrustedHostsCache(ResourceBundle bundle, Map<String, String> trustedHosts) {
+			this.bundle = bundle;
+			this.trustedHosts = trustedHosts;
+		}
+	}
+
+	private static volatile TrustedHostsCache trustedHostsCache = null;
 	private final static java.util.regex.Pattern RANGES_SPLIT_PATTERN_REGEXP = Pattern.compile("\\s*,\\s*");
 	private final static java.util.regex.Pattern RANGE_SPLIT_PATTERN_REGEXP = Pattern.compile("\\s*-\\s*");
 
@@ -98,7 +111,15 @@ public class IPAddressValidation {
 	 * on top): read each time from the cached bundle, which is dropped when the saved texts change.
 	 */
 	public static Map<String, String> getTrustedHosts() {
-		return Settings.getBundleMap(Bundle.TRUSTED_HOSTS, false);
+		// the bundle comes from the ResourceBundle cache; its map is built again only when it is another bundle instance (after
+		// the texts changed and the cache was dropped), not on every check:
+		ResourceBundle bundle = Settings.getTrustedHostsBundle();
+		TrustedHostsCache cache = trustedHostsCache;
+		if (cache == null || cache.bundle != bundle) {
+			cache = new TrustedHostsCache(bundle, Collections.unmodifiableMap(CommonUtil.getBundleSymbolMap(bundle, false)));
+			trustedHostsCache = cache;
+		}
+		return cache.trustedHosts;
 	}
 
 	public static ArrayList<String[]> splitIpRanges(String ranges) {
