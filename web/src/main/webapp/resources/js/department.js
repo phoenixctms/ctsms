@@ -94,3 +94,68 @@ function handleUpdateDepartmentTabTitles(xhr, status, args) {
 	}
 
 }
+
+// the signup settings editor: Ctrl-Space suggests the keys Signup understands at the cursor (the keys of the template,
+// by their parent path, see DepartmentSignupSettingsBean.getHintsJson)
+var signupSettingsKeyHints = {};
+var SIGNUP_SETTINGS_NAMED_CHILDREN_KEYS = [ "ctsms_sites", "credentials", "mass_mail" ];
+
+// a line without its comment mark ("#key:" of the template counts like "key:"), its indent and its key
+function _parseSignupSettingsLine(text) {
+	var match = /^#?( *)([A-Za-z0-9_]+)\s*:/.exec(text);
+	return match ? {
+		indent : match[1].length,
+		key : match[2]
+	} : null;
+}
+
+// the parent path of a line ("" at the top level, e.g. "ctsms_sites.*" in a site), from the key lines above it
+function _getSignupSettingsParentPath(cm, lineNumber, indent) {
+	var path = [];
+	for (var i = lineNumber - 1; i >= 0 && indent > 0; i--) {
+		var line = _parseSignupSettingsLine(cm.getLine(i));
+		if (line != null && line.indent < indent) {
+			path.unshift(line.key);
+			indent = line.indent;
+		}
+	}
+	for (var j = 1; j < path.length; j++) {
+		if (SIGNUP_SETTINGS_NAMED_CHILDREN_KEYS.indexOf(path[j - 1]) >= 0) {
+			path[j] = "*";
+		}
+	}
+	return path.join(".");
+}
+
+function signupSettingsHint(cm) {
+	var cursor = cm.getCursor();
+	var before = cm.getLine(cursor.line).substring(0, cursor.ch);
+	var match = /^(#?)( *)([A-Za-z0-9_]*)$/.exec(before);
+	if (match == null) {
+		return null; // not at a key
+	}
+	var keys = signupSettingsKeyHints[_getSignupSettingsParentPath(cm, cursor.line, match[2].length)];
+	if (keys == null) {
+		return null;
+	}
+	var list = filterHintNames(keys, match[3]);
+	if (list.length == 0) {
+		return null;
+	}
+	for (var i = 0; i < list.length; i++) {
+		list[i] = list[i] + ": ";
+	}
+	return {
+		list : list,
+		from : {
+			line : cursor.line,
+			ch : match[1].length + match[2].length
+		},
+		to : cursor
+	};
+}
+
+// Ctrl-Space
+function showSignupSettingsHint(cm) {
+	showCodeMirrorHint(cm, signupSettingsHint);
+}
