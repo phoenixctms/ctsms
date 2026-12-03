@@ -99,7 +99,7 @@
 						<p:tab id="l10nbundletab_#{status.index}" title="#{l10nBean.getBundleTabTitle(editor.bundle)}">
 							<h:panelGrid id="l10nbundle_#{status.index}" columns="1" cellpadding="0"
 								styleClass="ctsms-l10n-codemirror-panelgrid"
-								rowClasses="ctsms-l10n-bundle-label-row,ctsms-codemirror-input-row,ctsms-message-row,ctsms-toolbar-row,ctsms-l10n-bundle-label-row,ctsms-codemirror-input-row">
+								rowClasses="ctsms-l10n-bundle-label-row,ctsms-codemirror-input-row,ctsms-message-row,ctsms-toolbar-row,ctsms-l10n-bundle-label-row,ctsms-l10n-properties-row">
 								<h:outputLabel for="l10ntext_#{status.index}" value="#{l10nBean.getBundleEditorLabel(editor.bundle)}" />
 								<pe:codeMirror id="l10ntext_#{status.index}"
 									mode="properties" theme="eclipse"

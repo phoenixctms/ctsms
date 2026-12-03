@@ -3137,9 +3137,37 @@ overflow-y:scroll;
 	height: 180px;
 }
 
-/* the read-only texts of the .properties files below an editor */
+/* the read-only texts of the .properties files below an editor: light and gray, so it does not look editable
+   (its row has a light border instead of the black one of the editable codemirror rows) */
+.ctsms-l10n-properties-row {
+	width: 100%;
+}
+
+.ctsms-l10n-properties-row > td {
+	border: thin solid #dcdcdc;
+}
+
 .ctsms-l10n-properties-editor .CodeMirror {
-	background-color: #f4f4f4;
+	background-color: #fafafa;
+}
+
+.ctsms-l10n-properties-editor .CodeMirror,
+.ctsms-l10n-properties-editor .CodeMirror span {
+	color: #9a9a9a !important;
+}
+
+.ctsms-l10n-properties-editor .CodeMirror-gutters {
+	background-color: #fafafa !important;
+	border-right-color: #ececec !important;
+}
+
+.ctsms-l10n-properties-editor .CodeMirror-linenumber {
+	color: #c4c4c4 !important;
+}
+
+.ctsms-l10n-properties-editor .CodeMirror-cursor,
+.ctsms-l10n-properties-editor .CodeMirror-cursors {
+	display: none !important;
 }
 
 .ctsms-l10n-missing-fieldset {

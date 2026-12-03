@@ -11,3 +11,23 @@
 .ctsms-department-name-l10n-key-usages {
 	color: #868686;
 }
+
+/* the name key row of the main tab: label, input and the name key uses start on the same line */
+.ctsms-department-top-row > td {
+	vertical-align: top;
+}
+
+.ctsms-department-top-row > td.ctsms-label-for-column {
+	padding-top: 7px !important;
+}
+
+.ctsms-department-usages-label-column {
+	white-space: nowrap;
+	vertical-align: top;
+	padding: 5px 0.5em 0 2em;
+}
+
+.ctsms-department-usages-column {
+	vertical-align: top;
+	padding-top: 5px;
+}
