@@ -484,6 +484,12 @@ public class QueryTextTools {
 	public String searchPropertyValues(@P(name = "property", value = "the property as listed under Properties") String property,
 			@P(name = "valuePart", value = "part of the value, case-insensitive") String valuePart) {
 		CriterionPropertyVO propertyVO = findProperty(property);
+		if (propertyVO == null) {
+			String keys = ambiguousPropertyKeys(property);
+			if (keys != null) {
+				return reportError(SEARCH_PROPERTY_VALUES, ERROR_PREFIX + "property " + property + " is ambiguous: use one of " + keys);
+			}
+		}
 		if (propertyVO == null || !QueryTextValues.isLookup(propertyVO)) {
 			return reportError(SEARCH_PROPERTY_VALUES, ERROR_PREFIX + "no property " + property + " with values to look up");
 		}
@@ -654,34 +660,54 @@ public class QueryTextTools {
 		return matches;
 	}
 
-	// by the name key JSON lists (a property is identified by it), the name the expression format lists, or else its
-	// path if only one property has it
+	// by the name key JSON lists (a property is identified by it), else by the name the expression format lists or else
+	// by its path, if only one property has that name or path (as the parser, which refuses an ambiguous one)
 	private CriterionPropertyVO findProperty(String property) {
 		if (properties == null || CommonUtil.isEmptyString(property)) {
 			return null;
 		}
 		String name = property.trim();
-		CriterionPropertyVO byName = null;
-		CriterionPropertyVO byPath = null;
-		int pathCount = 0;
+		ArrayList<CriterionPropertyVO> byName = new ArrayList<CriterionPropertyVO>();
+		ArrayList<CriterionPropertyVO> byPath = new ArrayList<CriterionPropertyVO>();
 		Iterator<CriterionPropertyVO> it = properties.iterator();
 		while (it.hasNext()) {
 			CriterionPropertyVO propertyVO = it.next();
 			if (name.equalsIgnoreCase(propertyVO.getNameL10nKey())) {
 				return propertyVO;
 			}
-			if (byName == null && name.equalsIgnoreCase(propertyVO.getName())) {
-				byName = propertyVO;
+			if (name.equalsIgnoreCase(propertyVO.getName())) {
+				byName.add(propertyVO);
 			}
 			if (name.equalsIgnoreCase(propertyVO.getProperty())) {
-				byPath = propertyVO;
-				pathCount++;
+				byPath.add(propertyVO);
 			}
 		}
-		if (byName != null) {
-			return byName;
+		if (!byName.isEmpty()) {
+			return byName.size() == 1 ? byName.get(0) : null;
 		}
-		return pathCount == 1 ? byPath : null;
+		return byPath.size() == 1 ? byPath.get(0) : null;
+	}
+
+	// the name keys of the properties a name or path that findProperty cannot resolve stands for, or null
+	private String ambiguousPropertyKeys(String property) {
+		if (properties == null || CommonUtil.isEmptyString(property)) {
+			return null;
+		}
+		String name = property.trim();
+		ArrayList<String> byName = new ArrayList<String>();
+		ArrayList<String> byPath = new ArrayList<String>();
+		Iterator<CriterionPropertyVO> it = properties.iterator();
+		while (it.hasNext()) {
+			CriterionPropertyVO propertyVO = it.next();
+			if (name.equalsIgnoreCase(propertyVO.getName())) {
+				byName.add(propertyVO.getNameL10nKey());
+			}
+			if (name.equalsIgnoreCase(propertyVO.getProperty())) {
+				byPath.add(propertyVO.getNameL10nKey());
+			}
+		}
+		ArrayList<String> keys = byName.isEmpty() ? byPath : byName;
+		return keys.size() > 1 ? String.join(", ", keys) : null;
 	}
 
 	/**

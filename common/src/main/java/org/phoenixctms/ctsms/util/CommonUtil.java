@@ -265,7 +265,9 @@ public final class CommonUtil {
 	public final static String REGEX_META_CHARS_PATTERN = "([.^$*+?()[\\]{}|\\\\])";
 	public final static String REGEX_META_CHARS_REPLACEMENT = "\\\\\\1";
 	private final static String REGEX_META_CHARS = ".^$*+?()[]{}|\\";
-	private final static String REGEX_FORMAT_ARGUMENT_MARKER = String.valueOf((char) 0xE000);
+	// the first private use character that is not in a regex format stands for {0} when it is split
+	private final static char REGEX_FORMAT_ARGUMENT_MARKER_FIRST = (char) 0xE000;
+	private final static char REGEX_FORMAT_ARGUMENT_MARKER_LAST = (char) 0xF8FF;
 
 	/**
 	 * The arguments a criterion restriction takes from its criterion property, by position; empty if none.
@@ -311,7 +313,15 @@ public final class CommonUtil {
 	 * give n + 1 parts. For a regular expression built in SQL from a column.
 	 */
 	public static String[] splitRegexFormat(String regexFormat) {
-		return MessageFormat.format(regexFormat, REGEX_FORMAT_ARGUMENT_MARKER).split(REGEX_FORMAT_ARGUMENT_MARKER, -1);
+		char marker = REGEX_FORMAT_ARGUMENT_MARKER_FIRST;
+		while (regexFormat.indexOf(marker) >= 0) {
+			if (marker == REGEX_FORMAT_ARGUMENT_MARKER_LAST) {
+				throw new IllegalArgumentException("regex format uses every private use character: " + regexFormat);
+			}
+			marker++;
+		}
+		String markerString = String.valueOf(marker);
+		return MessageFormat.format(regexFormat, markerString).split(Pattern.quote(markerString), -1);
 	}
 	public final static String BASE64_CHARSET = "UTF8";
 	public final static BundleControl BUNDLE_CONTROL = new BundleControl();

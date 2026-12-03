@@ -921,6 +921,12 @@ final class CriterionText {
 					}
 				}
 			}
+			// no field names a known entry: a field that names several (a shared path) says which keys to use instead
+			for (int i = 0; i < fields.length; i++) {
+				if (object.has(fields[i]) && object.get(fields[i]).isJsonPrimitive()) {
+					checkAmbiguous(findExactAmbiguous(names, object.get(fields[i]).getAsString()));
+				}
+			}
 			throw L10nUtil.initServiceException(unknownCode, object.toString());
 		}
 		throw L10nUtil.initServiceException(unknownCode, element.toString());
