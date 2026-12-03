@@ -12,11 +12,13 @@ package org.phoenixctms.ctsms.service.shared;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.MissingResourceException;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -196,7 +198,8 @@ public class DepartmentServiceImpl
 	/**
 	 * Keeps the names of a department in every language when its key is renamed: the key is renamed in the latest
 	 * DEPARTMENT_NAMES text of each language (a new revision). A name that exists only in the .properties files of a language
-	 * (which cannot be renamed) is saved under the new key.
+	 * (which cannot be renamed) is saved under the new key. A language whose .properties files have the new key already, but
+	 * not the old one, gets the name it showed (e.g. from the default texts) saved, so it does not show that other text.
 	 */
 	private void renameNameL10nKey(String oldKey, String newKey, Timestamp now, User user) throws Exception {
 		L10nTextDao l10nTextDao = this.getL10nTextDao();
@@ -204,7 +207,17 @@ public class DepartmentServiceImpl
 		ArrayList<String> locales = new ArrayList<String>();
 		locales.add("");
 		locales.addAll(L10nUtil.getInputFieldL10nLocales());
+		// the names shown before the rename (with the fallback to the default texts), read before anything is saved:
+		HashMap<String, String> shownNames = new HashMap<String, String>();
 		Iterator<String> localesIt = locales.iterator();
+		while (localesIt.hasNext()) {
+			String locale = localesIt.next();
+			try {
+				shownNames.put(locale, L10nUtil.getInputFieldL10nBundle(L10nBundle.DEPARTMENT_NAMES, locale).getString(oldKey));
+			} catch (MissingResourceException e) {
+			}
+		}
+		localesIt = locales.iterator();
 		while (localesIt.hasNext()) {
 			String locale = localesIt.next();
 			L10nText latest = L10nTextRevisions.lockLatest(l10nTextDao, L10nBundle.DEPARTMENT_NAMES, locale);
@@ -218,8 +231,13 @@ public class DepartmentServiceImpl
 				changes.put(oldKey, new InputFieldL10nTextUtil.Change(entries.get(oldKey), null));
 				changes.put(newKey, new InputFieldL10nTextUtil.Change(null, entries.get(oldKey)));
 			} else {
-				String name = BundleControl.getPropertiesTexts(baseName, locale.length() > 0 ? CommonUtil.localeFromString(locale) : Locale.ROOT,
-						CommonUtil.class.getClassLoader()).get(oldKey);
+				Map<String, String> propertiesTexts = BundleControl.getPropertiesTexts(baseName,
+						locale.length() > 0 ? CommonUtil.localeFromString(locale) : Locale.ROOT, CommonUtil.class.getClassLoader());
+				String name = propertiesTexts.get(oldKey);
+				if (name == null && propertiesTexts.containsKey(newKey)) {
+					// the new key has a text of its own in this language: keep the name it showed (from the default texts)
+					name = shownNames.get(locale);
+				}
 				if (name == null) {
 					continue;
 				}
