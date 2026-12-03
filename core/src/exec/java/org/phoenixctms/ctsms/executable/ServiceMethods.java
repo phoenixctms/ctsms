@@ -34,6 +34,7 @@ import org.phoenixctms.ctsms.enumeration.ECRFFieldStatusQueue;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.enumeration.ProbandListStatusLogLevel;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
+import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.service.course.CourseService;
 import org.phoenixctms.ctsms.service.inventory.InventoryService;
 import org.phoenixctms.ctsms.service.massmail.MassMailService;
@@ -773,7 +774,34 @@ public class ServiceMethods {
 		this.jobOutput = jobOutput;
 	}
 
+	/**
+	 * Validates the pending eCRFs of a trial, or of all trials of the user's department without a trial ID (site job). A trial
+	 * whose eCRFs cannot be validated (e.g. locked) is reported, the other trials are still validated.
+	 */
 	public int validatePendingTrialEcrfs(AuthenticationVO auth, Long id) throws Exception {
+		if (id != null) {
+			return validatePendingEcrfsOfTrial(auth, id);
+		}
+		UserOutVO user = toolsService.getAuthenticatedUser(auth);
+		Collection<TrialOutVO> trials = trialService.getTrialList(auth, null, user.getDepartment().getId(), null);
+		jobOutput.println("department " + user.getDepartment().getName() + ": " + trials.size() + " trials");
+		int count = 0;
+		int failed = 0;
+		Iterator<TrialOutVO> trialsIt = trials.iterator();
+		while (trialsIt.hasNext()) {
+			TrialOutVO trial = trialsIt.next();
+			try {
+				count += validatePendingEcrfsOfTrial(auth, trial.getId());
+			} catch (ServiceException | AuthorisationException e) {
+				failed++;
+				jobOutput.println("trial ID " + Long.toString(trial.getId()) + " (" + trial.getName() + "): " + e.getMessage());
+			}
+		}
+		jobOutput.println(count + " eCRFs pending for validation in " + trials.size() + " trials" + (failed > 0 ? ", " + failed + " trials not validated" : ""));
+		return count;
+	}
+
+	private int validatePendingEcrfsOfTrial(AuthenticationVO auth, Long id) throws Exception {
 		Collection<ECRFStatusEntryVO> statusEntries = trialService.validatePendingEcrfs(auth, id, null, null, null);
 		jobOutput.println("trial ID " + Long.toString(id) + ": " + statusEntries.size() + " eCRFs pending for validation");
 		Iterator<ECRFStatusEntryVO> it = statusEntries.iterator();
