@@ -2,24 +2,32 @@ package org.phoenixctms.ctsms.executable;
 
 import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 
 import org.phoenixctms.ctsms.domain.Job;
 import org.phoenixctms.ctsms.domain.JobDao;
-import org.phoenixctms.ctsms.domain.UserDao;
 import org.phoenixctms.ctsms.security.Authenticator;
 import org.phoenixctms.ctsms.service.user.UserService;
+import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
+import org.phoenixctms.ctsms.util.ExecUtil;
 import org.phoenixctms.ctsms.util.JobOutput;
+import org.phoenixctms.ctsms.util.SecretStore;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
+/**
+ * The job dispatcher: runs the pending recurring jobs of a department, as its cron user.
+ *
+ * All database work (authentication, finding the jobs, building a job's command with a JWT) runs in short transactions:
+ * DBTool has no session otherwise, and a JWT is signed with the key of the user's department, a lazy association. A job
+ * runs after the commit, so no transaction stays open while it runs.
+ */
 public class JobRunner {
 
-	@Autowired
-	private UserDao userDao;
 	@Autowired
 	private JobDao jobDao;
 	@Autowired
@@ -32,41 +40,84 @@ public class JobRunner {
 	public JobRunner() {
 	}
 
-	public long processJobs(AuthenticationVO auth, Boolean frequent, Boolean daily, Boolean weekly, Boolean monthly) throws Exception {
-		UserOutVO userVO = null;
+	private void authenticate(AuthenticationVO auth) {
 		try {
-			userVO = userService.getUser(auth, userDao.searchUniqueName(auth.getUsername()).getId(), null, null, null);
-			jobOutput.println("department: " + userVO.getDepartment().getName());
+			// the credentials of a JWT are resolved into auth on the first authentication:
+			authenticator.authenticate(auth, false);
 		} catch (Exception e) {
+			throw new IllegalArgumentException(e.getMessage(), e);
 		}
-		authenticator.authenticate(auth, false);
-		long count = 0l;
-		if (userVO != null) {
-			ArrayList<Long> jobIds = new ArrayList<Long>();
+	}
+
+	public long processJobs(AuthenticationVO auth, Boolean frequent, Boolean daily, Boolean weekly, Boolean monthly) throws Exception {
+		TransactionTemplate transactionTemplate = new TransactionTemplate(transactionManager);
+		ArrayList<Long> jobIds = transactionTemplate.execute(status -> {
+			authenticate(auth);
+			UserOutVO userVO;
+			try {
+				userVO = userService.getUser(auth, CoreUtil.getUser().getId(), null, null, null);
+			} catch (Exception e) {
+				throw new IllegalArgumentException(e.getMessage(), e);
+			}
+			jobOutput.println("department: " + userVO.getDepartment().getName() + " (user " + userVO.getName() + ")");
+			ArrayList<Long> result = new ArrayList<Long>();
 			Iterator<Job> jobsIt = jobDao.findPending(userVO.getDepartment().getId(), frequent, daily, weekly, monthly).iterator();
 			while (jobsIt.hasNext()) {
-				jobIds.add(jobsIt.next().getId());
+				result.add(jobsIt.next().getId());
 			}
-			TransactionTemplate transactionTemplate = new TransactionTemplate(transactionManager);
-			Iterator<Long> jobIdsIt = jobIds.iterator();
-			while (jobIdsIt.hasNext()) {
-				Long jobId = jobIdsIt.next();
-				jobOutput.println("running job ID " + Long.toString(jobId));
-				// the command (with a JWT signed with the key of the user's department) is built in a session, as the user
-				// and the job have lazy associations; the job runs after the commit, so no transaction stays open meanwhile:
-				String[] command = transactionTemplate.execute(status -> {
-					try {
-						authenticator.authenticate(auth, false);
-					} catch (Exception e) {
-						throw new IllegalArgumentException(e.getMessage(), e);
-					}
-					return CoreUtil.getJobCommand(auth, jobDao.load(jobId), authenticator);
-				});
-				CoreUtil.runJobCommand(command, true);
-				count += 1l;
-			}
+			return result;
+		});
+		long count = 0l;
+		Iterator<Long> jobIdsIt = jobIds.iterator();
+		while (jobIdsIt.hasNext()) {
+			Long jobId = jobIdsIt.next();
+			jobOutput.println("running job ID " + Long.toString(jobId));
+			// the JWT is made right before the job runs, so it is still valid when jobs before it took long:
+			CoreUtil.JobCommand command = transactionTemplate.execute(status -> {
+				authenticate(auth);
+				return CoreUtil.getJobCommand(auth, jobDao.load(jobId), authenticator);
+			});
+			CoreUtil.runJobCommand(command, true);
+			count += 1l;
 		}
 		jobOutput.println(count + " jobs executed");
+		return count;
+	}
+
+	/**
+	 * Runs the pending jobs of every department that has a secret with the credentials of its cron user in the
+	 * given sub-directory of the secret store (one cron line per schedule for all departments, e.g. -rwj -asd cron).
+	 * A department whose credentials fail (e.g. a changed password, a locked user) is skipped, the others still run.
+	 */
+	public long processJobsOfSecrets(String secretsDirectory, Boolean frequent, Boolean daily, Boolean weekly, Boolean monthly) throws Exception {
+		List<String> names = SecretStore.list(secretsDirectory);
+		jobOutput.println(names.size() + " department credentials in secrets directory " + secretsDirectory);
+		long count = 0l;
+		int failed = 0;
+		Iterator<String> it = names.iterator();
+		while (it.hasNext()) {
+			String name = it.next();
+			jobOutput.println("secret " + name + ":");
+			AuthenticationVO auth = null;
+			try {
+				auth = ExecUtil.getAuthenticationFromSecret(name);
+				count += processJobs(auth, frequent, daily, weekly, monthly);
+			} catch (Exception e) {
+				failed++;
+				String message = e.getMessage();
+				// the credentials stay out of the log (e.g. "invalid JWT <jwt>"):
+				if (message != null && auth != null && !CommonUtil.isEmptyString(auth.getJwt())) {
+					message = message.replace(auth.getJwt(), "***");
+				}
+				if (message != null && auth != null && !CommonUtil.isEmptyString(auth.getPassword())) {
+					message = message.replace(auth.getPassword(), "***");
+				}
+				jobOutput.println("secret " + name + " skipped: " + message);
+			}
+		}
+		if (failed > 0) {
+			throw new Exception(failed + " of " + names.size() + " departments skipped (" + count + " jobs executed)");
+		}
 		return count;
 	}
 

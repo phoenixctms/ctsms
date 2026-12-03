@@ -976,6 +976,35 @@ public final class CoreUtil implements ApplicationContextAware {
 		return authenticator.buildJwtFromUserContext(Settings.getLongNullable(SettingCodes.JOB_JWT_VALIDITY_SECS, Bundle.SETTINGS, DefaultSettings.JOB_JWT_VALIDITY_SECS));
 	}
 
+	/**
+	 * The environment variable a job process gets the JWT of the user who runs it in (DBTool and the bulk-processor
+	 * job scripts read it when no credentials are given). Unlike a command line argument, the environment of a process
+	 * is visible to processes of the same OS user only.
+	 */
+	public final static String JOB_JWT_ENVIRONMENT_VARIABLE = "CTSMS_JWT";
+
+	/**
+	 * A job's command line, and the JWT it runs with (passed in the environment).
+	 */
+	public final static class JobCommand {
+
+		private final String[] arguments;
+		private final String jwt;
+
+		private JobCommand(String[] arguments, String jwt) {
+			this.arguments = arguments;
+			this.jwt = jwt;
+		}
+
+		public String[] getArguments() {
+			return arguments;
+		}
+
+		public String getJwt() {
+			return jwt;
+		}
+	}
+
 	public static Process launchJob(AuthenticationVO auth, Job job, boolean blocking, Authenticator authenticator) throws IllegalArgumentException {
 		return runJobCommand(getJobCommand(auth, job, authenticator), blocking);
 	}
@@ -984,9 +1013,11 @@ public final class CoreUtil implements ApplicationContextAware {
 	 * Starts a job command built by {@link #getJobCommand}. It needs no database session, so a job run by the
 	 * DBTool job dispatcher does not keep a transaction open while it runs.
 	 */
-	public static Process runJobCommand(String[] command, boolean blocking) throws IllegalArgumentException {
+	public static Process runJobCommand(JobCommand command, boolean blocking) throws IllegalArgumentException {
 		try {
-			return runProcess(command, blocking);
+			HashMap<String, String> environment = new HashMap<String, String>();
+			environment.put(JOB_JWT_ENVIRONMENT_VARIABLE, command.getJwt());
+			return runProcess(command.getArguments(), environment, blocking);
 		} catch (Exception e) {
 			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.START_JOB_ERROR, DefaultMessages.START_JOB_ERROR,
 					new Object[] { e.getMessage() }), e);
@@ -995,9 +1026,10 @@ public final class CoreUtil implements ApplicationContextAware {
 
 	/**
 	 * The command line of a job, with a JWT of the authenticated user. Needs a database session: the JWT is
-	 * signed with the key of the user's department.
+	 * signed with the key of the user's department. The JWT is also the placeholder {4} of command formats that
+	 * still pass it as an argument (-auth={4}).
 	 */
-	public static String[] getJobCommand(AuthenticationVO auth, Job job, Authenticator authenticator) throws IllegalArgumentException {
+	public static JobCommand getJobCommand(AuthenticationVO auth, Job job, Authenticator authenticator) throws IllegalArgumentException {
 		Long id;
 		switch (job.getType().getModule()) {
 			case TRIAL_JOB:
@@ -1048,7 +1080,7 @@ public final class CoreUtil implements ApplicationContextAware {
 					Settings.getString(SettingCodes.ECRF_IMPORTER_PROCESS_PL, Bundle.SETTINGS, DefaultSettings.ECRF_IMPORTER_PROCESS_PL),
 					Settings.getString(SettingCodes.INQUIRY_IMPORTER_PROCESS_PL, Bundle.SETTINGS, DefaultSettings.INQUIRY_IMPORTER_PROCESS_PL),
 					Settings.getString(SettingCodes.DUPLICATES_PROCESS_PL, Bundle.SETTINGS, DefaultSettings.DUPLICATES_PROCESS_PL));
-			return splitCommand(command, password);
+			return new JobCommand(splitCommand(command, password), jwtAuth);
 		} catch (Exception e) {
 			//System.out.println(e.getMessage());
 			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.START_JOB_ERROR, DefaultMessages.START_JOB_ERROR,
@@ -1152,10 +1184,26 @@ public final class CoreUtil implements ApplicationContextAware {
 	}
 
 	private static Process runProcess(String[] command, boolean blocking) throws Exception {
+		return runProcess(command, null, blocking);
+	}
+
+	private static Process runProcess(String[] command, Map<String, String> environment, boolean blocking) throws Exception {
 		if (command == null || command.length == 0) {
 			throw new IllegalArgumentException("Empty command");
 		}
-		Process process = new ProcessBuilder(command).start();
+		ProcessBuilder processBuilder = new ProcessBuilder(command);
+		if (environment != null) {
+			Iterator<Map.Entry<String, String>> it = environment.entrySet().iterator();
+			while (it.hasNext()) {
+				Map.Entry<String, String> variable = it.next();
+				if (variable.getValue() != null) {
+					processBuilder.environment().put(variable.getKey(), variable.getValue());
+				} else {
+					processBuilder.environment().remove(variable.getKey());
+				}
+			}
+		}
+		Process process = processBuilder.start();
 		StringBuffer stderr = new StringBuffer();
 		Thread stdoutDrain = drainProcessStream(process.getInputStream(), null, 0);
 		Thread stderrDrain = drainProcessStream(process.getErrorStream(), stderr, PROCESS_STDERR_CAPTURE_LIMIT);

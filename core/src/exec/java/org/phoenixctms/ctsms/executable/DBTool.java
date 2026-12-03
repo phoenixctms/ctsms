@@ -61,6 +61,14 @@ public class DBTool {
 			result.setJwt(line.getOptionValue(DBToolOptions.AUTH_OPT));
 			return result;
 		}
+		if (!line.hasOption(DBToolOptions.USERNAME_OPT) && !CommonUtil.isEmptyString(getEnvironmentJwt())) {
+			// a job started by ctsms gets the JWT of the user who runs it in the environment, not on the command line:
+			AuthenticationVO result = new AuthenticationVO();
+			result.setHost("localhost");
+			result.setRealm(CommonUtil.EXEC_REALM);
+			result.setJwt(getEnvironmentJwt());
+			return result;
+		}
 		if (!line.hasOption(DBToolOptions.USERNAME_OPT)) {
 			throw new IllegalArgumentException("username required");
 		}
@@ -71,11 +79,25 @@ public class DBTool {
 				CommonUtil.EXEC_REALM, null, false, null, null, null, false);
 	}
 
+	private static String getEnvironmentJwt() {
+		try {
+			return System.getenv(CoreUtil.JOB_JWT_ENVIRONMENT_VARIABLE);
+		} catch (SecurityException e) {
+			return null;
+		}
+	}
+
 	private static String getUsernameOptionValue(CommandLine line) {
+		if (line.hasOption(DBToolOptions.AUTH_SECRETS_OPT)) {
+			return "secrets_" + line.getOptionValue(DBToolOptions.AUTH_SECRETS_OPT).replace('/', '_');
+		}
 		if (line.hasOption(DBToolOptions.AUTH_SECRET_OPT)) {
 			return "secret_" + line.getOptionValue(DBToolOptions.AUTH_SECRET_OPT);
 		}
 		if (line.hasOption(DBToolOptions.AUTH_OPT)) {
+			return "jwt";
+		}
+		if (!line.hasOption(DBToolOptions.USERNAME_OPT) && !CommonUtil.isEmptyString(getEnvironmentJwt())) {
 			return "jwt";
 		}
 		if (line.hasOption(DBToolOptions.USERNAME_OPT)) {
@@ -1218,18 +1240,38 @@ public class DBTool {
 						sendEmail = dbTool.getServiceMethods().exportVisitScheduleAppointments(getAuthenticationOptionValue(line), getIdOptionValue(line, false),
 								line.getOptionValue(DBToolOptions.EXPORT_VISIT_SCHEDULE_APPOINTMENTS_OPT)) > 0l;
 					}
+				} else if (line.hasOption(DBToolOptions.RUN_FREQUENT_JOBS_OPT)) {
+					job = getTaskAndLockProcess(DBToolOptions.RUN_FREQUENT_JOBS_OPT, line);
+					dbTool.getJobOutput().printPrelude(job);
+					if (line.hasOption(DBToolOptions.AUTH_SECRETS_OPT)) {
+						sendEmail = dbTool.getJobRunner().processJobsOfSecrets(line.getOptionValue(DBToolOptions.AUTH_SECRETS_OPT), true, null, null, null) > 0l;
+					} else {
+						sendEmail = dbTool.getJobRunner().processJobs(getAuthenticationOptionValue(line), true, null, null, null) > 0l;
+					}
 				} else if (line.hasOption(DBToolOptions.RUN_DAILY_JOBS_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.RUN_DAILY_JOBS_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);
-					sendEmail = dbTool.getJobRunner().processJobs(getAuthenticationOptionValue(line), null, true, null, null) > 0l;
+					if (line.hasOption(DBToolOptions.AUTH_SECRETS_OPT)) {
+						sendEmail = dbTool.getJobRunner().processJobsOfSecrets(line.getOptionValue(DBToolOptions.AUTH_SECRETS_OPT), null, true, null, null) > 0l;
+					} else {
+						sendEmail = dbTool.getJobRunner().processJobs(getAuthenticationOptionValue(line), null, true, null, null) > 0l;
+					}
 				} else if (line.hasOption(DBToolOptions.RUN_WEEKLY_JOBS_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.RUN_WEEKLY_JOBS_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);
-					sendEmail = dbTool.getJobRunner().processJobs(getAuthenticationOptionValue(line), null, null, true, null) > 0l;
+					if (line.hasOption(DBToolOptions.AUTH_SECRETS_OPT)) {
+						sendEmail = dbTool.getJobRunner().processJobsOfSecrets(line.getOptionValue(DBToolOptions.AUTH_SECRETS_OPT), null, null, true, null) > 0l;
+					} else {
+						sendEmail = dbTool.getJobRunner().processJobs(getAuthenticationOptionValue(line), null, null, true, null) > 0l;
+					}
 				} else if (line.hasOption(DBToolOptions.RUN_MONTHLY_JOBS_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.RUN_MONTHLY_JOBS_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);
-					sendEmail = dbTool.getJobRunner().processJobs(getAuthenticationOptionValue(line), null, null, null, true) > 0l;
+					if (line.hasOption(DBToolOptions.AUTH_SECRETS_OPT)) {
+						sendEmail = dbTool.getJobRunner().processJobsOfSecrets(line.getOptionValue(DBToolOptions.AUTH_SECRETS_OPT), null, null, null, true) > 0l;
+					} else {
+						sendEmail = dbTool.getJobRunner().processJobs(getAuthenticationOptionValue(line), null, null, null, true) > 0l;
+					}
 				}
 			} catch (Throwable t) {
 				if (job == null) { //lockexception

@@ -18,7 +18,9 @@ public final class DBToolOptions {
 		NOTIFICATION_LOCK_ID("dbtool.notification"),
 		MASS_MAIL_LOCK_ID("dbtool.massmail.{0}"),
 		VALIDATE_ECRF_LOCK_ID("dbtool.validateecrf"),
-		JOB_LOCK_ID("dbtool.job.{0}");
+		JOB_LOCK_ID("dbtool.job.{0}"),
+		// frequent jobs (e.g. sending mass mails every few minutes) do not wait for a long daily/weekly/monthly run:
+		FREQUENT_JOB_LOCK_ID("dbtool.frequentjob.{0}");
 
 		private final String fileNamePrefix;
 
@@ -45,6 +47,7 @@ public final class DBToolOptions {
 	public static final String PASSWORD_OPT = "p";
 	public static final String AUTH_OPT = "auth";
 	public static final String AUTH_SECRET_OPT = "as";
+	public static final String AUTH_SECRETS_OPT = "asd";
 	public static final String ID_OPT = "id";
 	public static final String JOB_ID_OPT = "jid";
 	public static final String LIMIT_OPT = "l";
@@ -196,6 +199,7 @@ public final class DBToolOptions {
 	public static final String EXPORT_CRITERIA_JOURNAL_OPT = "escj";
 	public static final String EXPORT_PROBAND_INVENTORY_BOOKINGS_OPT = "epib";
 	public static final String EXPORT_VISIT_SCHEDULE_APPOINTMENTS_OPT = "evsa";
+	public static final String RUN_FREQUENT_JOBS_OPT = "rfj";
 	public static final String RUN_DAILY_JOBS_OPT = "rdj";
 	public static final String RUN_WEEKLY_JOBS_OPT = "rwj";
 	public static final String RUN_MONTHLY_JOBS_OPT = "rmj";
@@ -269,6 +273,7 @@ public final class DBToolOptions {
 		tasks.addOption(registerTaskOption(SEND_NOTIFICATIONS_OPT, "send_notifications", "send notifications", 0, LockId.NOTIFICATION_LOCK_ID));
 		tasks.addOption(registerTaskOption(SEND_MASS_MAILS_OPT, "send_mass_mails", "send mass mails", 0, LockId.MASS_MAIL_LOCK_ID));
 		tasks.addOption(registerTaskOption(PREPARE_MASS_MAIL_RECIPIENTS_OPT, "prepare_mass_mail_recipients", "prepare mass mail recipients", 0, LockId.MASS_MAIL_LOCK_ID));
+		tasks.addOption(registerTaskOption(RUN_FREQUENT_JOBS_OPT, "run_frequent_jobs", "execute frequent jobs (every few minutes)", 0, LockId.FREQUENT_JOB_LOCK_ID));
 		tasks.addOption(registerTaskOption(RUN_DAILY_JOBS_OPT, "rund_daily_jobs", "execute daily jobs", 0, LockId.JOB_LOCK_ID));
 		tasks.addOption(registerTaskOption(RUN_WEEKLY_JOBS_OPT, "rund_weekly_jobs", "execute weekly jobs", 0, LockId.JOB_LOCK_ID));
 		tasks.addOption(registerTaskOption(RUN_MONTHLY_JOBS_OPT, "rund_monthly_jobs", "execute monthly jobs", 0, LockId.JOB_LOCK_ID));
@@ -441,6 +446,8 @@ public final class DBToolOptions {
 		options.addOption(registerOptionalOption(ENCODING_OPT, "encoding", "encoding of file to import/export", 1));
 		options.addOption(registerOptionalOption(AUTH_OPT, "auth", "JWT", 1));
 		options.addOption(registerOptionalOption(AUTH_SECRET_OPT, "auth_secret", "name of a secret holding the credentials (jwt=... or username=... and password=... lines)", 1));
+		options.addOption(registerOptionalOption(AUTH_SECRETS_OPT, "auth_secrets",
+				"secrets directory with the credentials of the cron user of each department (e.g. cron): -" + RUN_FREQUENT_JOBS_OPT + "/-" + RUN_DAILY_JOBS_OPT + "/-" + RUN_WEEKLY_JOBS_OPT + "/-" + RUN_MONTHLY_JOBS_OPT + " run the jobs of every department", 1));
 		options.addOption(registerOptionalOption(USERNAME_OPT, "username", "username", 1));
 		options.addOption(registerOptionalOption(PASSWORD_OPT, "password", "user password", 1));
 		options.addOption(registerOptionalOption(PERMISSION_PROFILES_OPT, "permission_profiles", "list of permission profiles", 1));
