@@ -933,6 +933,7 @@ public interface ServiceExceptionCodes {
 	public static final String TRUSTED_HOSTS_NAME_IN_USE_INVALID = "trusted_hosts_name_in_use_invalid";
 	public static final String TRUSTED_HOSTS_HOST_EXCLUDED = "trusted_hosts_host_excluded";
 	public static final String SIGNUP_SETTINGS_INVALID = "signup_settings_invalid";
+	public static final String SIGNUP_SETTINGS_ONLY_SITES = "signup_settings_only_sites";
 	public static final String INVALID_SIGNUP_INSTANCE_ID = "invalid_signup_instance_id";
 	public static final String SIGNUP_INSTANCE_NAME_INVALID = "signup_instance_name_invalid";
 	public static final String SIGNUP_INSTANCE_NAME_ALREADY_EXISTS = "signup_instance_name_already_exists";
