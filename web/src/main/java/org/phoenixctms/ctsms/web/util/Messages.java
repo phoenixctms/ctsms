@@ -46,14 +46,21 @@ public final class Messages {
 		} catch (ClassCastException e) {
 			index = null;
 		}
+		// at the criterion, if its component is there (not on the initial page load), and always once in the global messages (the
+		// main messages of a search page, which show the global ones only):
 		if (index != null) {
-			Iterator<String> it = CRITERION_COMPONENT_CLIENT_ID_PREFIXES.iterator();
-			while (it.hasNext()) {
-				Messages.addMessageId(it.next() + Long.toString(index - CommonUtil.LIST_INITIAL_POSITION), severity, message);
+			FacesContext context = FacesContext.getCurrentInstance();
+			if (context != null) {
+				Iterator<String> it = CRITERION_COMPONENT_CLIENT_ID_PREFIXES.iterator();
+				while (it.hasNext()) {
+					UIComponent component = WebUtil.findComponentById(context.getViewRoot(), it.next() + Long.toString(index - CommonUtil.LIST_INITIAL_POSITION));
+					if (component != null) {
+						context.addMessage(component.getClientId(context), new FacesMessage(severity, message, null));
+					}
+				}
 			}
-		} else {
-			Messages.addMessage(severity, message);
 		}
+		Messages.addMessage(severity, message);
 	}
 
 	public static void addFieldInputMessages(String index, FacesMessage.Severity severity, String message) {
