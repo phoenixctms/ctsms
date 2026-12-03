@@ -1177,6 +1177,10 @@ if get_database_version() < '010901028' then
   insert into CRITERION_RESTRICTION (ID, RESTRICTION, NAME_L10N_KEY) select nextval('hibernate_sequence'), 'MATCHING_SIGNUP_SETTINGS', 'MATCHING_SIGNUP_SETTINGS' where not exists (select 1 from CRITERION_RESTRICTION where RESTRICTION = 'MATCHING_SIGNUP_SETTINGS');
   insert into CRITERION_RESTRICTION (ID, RESTRICTION, NAME_L10N_KEY) select nextval('hibernate_sequence'), 'MATCHING_LOCALIZED_TEXTS', 'MATCHING_LOCALIZED_TEXTS' where not exists (select 1 from CRITERION_RESTRICTION where RESTRICTION = 'MATCHING_LOCALIZED_TEXTS');
   insert into CRITERION_RESTRICTION (ID, RESTRICTION, NAME_L10N_KEY) select nextval('hibernate_sequence'), 'MATCHING_TRIAL_ALIAS_FORMATS', 'MATCHING_TRIAL_ALIAS_FORMATS' where not exists (select 1 from CRITERION_RESTRICTION where RESTRICTION = 'MATCHING_TRIAL_ALIAS_FORMATS');
+  insert into CRITERION_RESTRICTION (ID, RESTRICTION, NAME_L10N_KEY) select nextval('hibernate_sequence'), 'NOT_LIKE', 'NOT_LIKE' where not exists (select 1 from CRITERION_RESTRICTION where RESTRICTION = 'NOT_LIKE');
+  insert into CRITERION_RESTRICTION (ID, RESTRICTION, NAME_L10N_KEY) select nextval('hibernate_sequence'), 'NOT_ILIKE', 'NOT_ILIKE' where not exists (select 1 from CRITERION_RESTRICTION where RESTRICTION = 'NOT_ILIKE');
+  insert into CRITERION_RESTRICTION (ID, RESTRICTION, NAME_L10N_KEY) select nextval('hibernate_sequence'), 'NOT_REGEX', 'NOT_REGEX' where not exists (select 1 from CRITERION_RESTRICTION where RESTRICTION = 'NOT_REGEX');
+  insert into CRITERION_RESTRICTION (ID, RESTRICTION, NAME_L10N_KEY) select nextval('hibernate_sequence'), 'NOT_IREGEX', 'NOT_IREGEX' where not exists (select 1 from CRITERION_RESTRICTION where RESTRICTION = 'NOT_IREGEX');
 
   perform set_database_version('010901028');
 
