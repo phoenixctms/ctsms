@@ -121,7 +121,9 @@ public class DepartmentServiceImpl
 
 	private void checkDepartmentInput(DepartmentInVO departmentIn, Department original) throws Exception {
 		String nameL10nKey = departmentIn.getNameL10nKey();
-		if (nameL10nKey == null || !NAME_L10N_KEY_REGEXP.matcher(nameL10nKey).matches()) {
+		// the syntax applies to a new or changed key; an existing one (e.g. "department abcd 1" of the demo data) stays valid
+		boolean keyChanged = original == null || !original.getNameL10nKey().equals(nameL10nKey);
+		if (nameL10nKey == null || (keyChanged && !NAME_L10N_KEY_REGEXP.matcher(nameL10nKey).matches())) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_NAME_L10N_KEY_INVALID, nameL10nKey);
 		}
 		Department existing = this.getDepartmentDao().searchUniqueNameL10nKey(nameL10nKey);
@@ -193,10 +195,12 @@ public class DepartmentServiceImpl
 
 	/**
 	 * Keeps the names of a department in every language when its key is renamed: the key is renamed in the latest
-	 * DEPARTMENT_NAMES text of each language (a new revision).
+	 * DEPARTMENT_NAMES text of each language (a new revision). A name that exists only in the .properties files of a language
+	 * (which cannot be renamed) is saved under the new key.
 	 */
 	private void renameNameL10nKey(String oldKey, String newKey, Timestamp now, User user) throws Exception {
 		L10nTextDao l10nTextDao = this.getL10nTextDao();
+		String baseName = L10nUtil.getInputFieldL10nBundleBasename(L10nBundle.DEPARTMENT_NAMES);
 		ArrayList<String> locales = new ArrayList<String>();
 		locales.add("");
 		locales.addAll(L10nUtil.getInputFieldL10nLocales());
@@ -204,16 +208,24 @@ public class DepartmentServiceImpl
 		while (localesIt.hasNext()) {
 			String locale = localesIt.next();
 			L10nText latest = L10nTextRevisions.lockLatest(l10nTextDao, L10nBundle.DEPARTMENT_NAMES, locale);
-			if (latest != null) {
-				LinkedHashMap<String, String> entries = InputFieldL10nTextUtil.parse(latest.getText());
-				if (entries.containsKey(oldKey) && !entries.containsKey(newKey)) {
-					LinkedHashMap<String, InputFieldL10nTextUtil.Change> changes = new LinkedHashMap<String, InputFieldL10nTextUtil.Change>();
-					changes.put(oldKey, new InputFieldL10nTextUtil.Change(entries.get(oldKey), null));
-					changes.put(newKey, new InputFieldL10nTextUtil.Change(null, entries.get(oldKey)));
-					L10nTextRevisions.saveText(l10nTextDao, L10nBundle.DEPARTMENT_NAMES, locale, InputFieldL10nTextUtil.apply(latest.getText(), changes), latest, now,
-							user);
-				}
+			String latestText = latest != null ? latest.getText() : "";
+			LinkedHashMap<String, String> entries = InputFieldL10nTextUtil.parse(latestText);
+			if (entries.containsKey(newKey)) {
+				continue;
 			}
+			LinkedHashMap<String, InputFieldL10nTextUtil.Change> changes = new LinkedHashMap<String, InputFieldL10nTextUtil.Change>();
+			if (entries.containsKey(oldKey)) {
+				changes.put(oldKey, new InputFieldL10nTextUtil.Change(entries.get(oldKey), null));
+				changes.put(newKey, new InputFieldL10nTextUtil.Change(null, entries.get(oldKey)));
+			} else {
+				String name = BundleControl.getPropertiesTexts(baseName, locale.length() > 0 ? CommonUtil.localeFromString(locale) : Locale.ROOT,
+						CommonUtil.class.getClassLoader()).get(oldKey);
+				if (name == null) {
+					continue;
+				}
+				changes.put(newKey, new InputFieldL10nTextUtil.Change(null, name));
+			}
+			L10nTextRevisions.saveText(l10nTextDao, L10nBundle.DEPARTMENT_NAMES, locale, InputFieldL10nTextUtil.apply(latestText, changes), latest, now, user);
 		}
 	}
 

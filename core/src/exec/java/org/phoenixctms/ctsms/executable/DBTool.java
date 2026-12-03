@@ -175,7 +175,8 @@ public class DBTool {
 		try {
 			return Long.parseLong(line.getOptionValue(DBToolOptions.ID_OPT));
 		} catch (NumberFormatException e) {
-			if (required) {
+			// a given id that is no number is an error, also where the id is optional: no id means e.g. all trials
+			if (required || !CommonUtil.isEmptyString(line.getOptionValue(DBToolOptions.ID_OPT))) {
 				throw new IllegalArgumentException("entity id: number required");
 			} else {
 				return null;
@@ -1248,7 +1249,7 @@ public class DBTool {
 					job = getTaskAndLockProcess(DBToolOptions.RUN_FREQUENT_JOBS_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);
 					if (line.hasOption(DBToolOptions.AUTH_SECRETS_OPT)) {
-						sendEmail = dbTool.getJobRunner().processJobsOfSecrets(line.getOptionValue(DBToolOptions.AUTH_SECRETS_OPT), true, null, null, null) > 0l;
+						sendEmail = dbTool.getJobRunner().processJobsOfSecrets(line.getOptionValue(DBToolOptions.AUTH_SECRETS_OPT), line.getOptionValue(DBToolOptions.PROPERTIES_FILE_OPT), true, null, null, null) > 0l;
 					} else {
 						sendEmail = dbTool.getJobRunner().processJobs(getAuthenticationOptionValue(line), true, null, null, null) > 0l;
 					}
@@ -1256,7 +1257,7 @@ public class DBTool {
 					job = getTaskAndLockProcess(DBToolOptions.RUN_DAILY_JOBS_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);
 					if (line.hasOption(DBToolOptions.AUTH_SECRETS_OPT)) {
-						sendEmail = dbTool.getJobRunner().processJobsOfSecrets(line.getOptionValue(DBToolOptions.AUTH_SECRETS_OPT), null, true, null, null) > 0l;
+						sendEmail = dbTool.getJobRunner().processJobsOfSecrets(line.getOptionValue(DBToolOptions.AUTH_SECRETS_OPT), line.getOptionValue(DBToolOptions.PROPERTIES_FILE_OPT), null, true, null, null) > 0l;
 					} else {
 						sendEmail = dbTool.getJobRunner().processJobs(getAuthenticationOptionValue(line), null, true, null, null) > 0l;
 					}
@@ -1264,7 +1265,7 @@ public class DBTool {
 					job = getTaskAndLockProcess(DBToolOptions.RUN_WEEKLY_JOBS_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);
 					if (line.hasOption(DBToolOptions.AUTH_SECRETS_OPT)) {
-						sendEmail = dbTool.getJobRunner().processJobsOfSecrets(line.getOptionValue(DBToolOptions.AUTH_SECRETS_OPT), null, null, true, null) > 0l;
+						sendEmail = dbTool.getJobRunner().processJobsOfSecrets(line.getOptionValue(DBToolOptions.AUTH_SECRETS_OPT), line.getOptionValue(DBToolOptions.PROPERTIES_FILE_OPT), null, null, true, null) > 0l;
 					} else {
 						sendEmail = dbTool.getJobRunner().processJobs(getAuthenticationOptionValue(line), null, null, true, null) > 0l;
 					}
@@ -1272,7 +1273,7 @@ public class DBTool {
 					job = getTaskAndLockProcess(DBToolOptions.RUN_MONTHLY_JOBS_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);
 					if (line.hasOption(DBToolOptions.AUTH_SECRETS_OPT)) {
-						sendEmail = dbTool.getJobRunner().processJobsOfSecrets(line.getOptionValue(DBToolOptions.AUTH_SECRETS_OPT), null, null, null, true) > 0l;
+						sendEmail = dbTool.getJobRunner().processJobsOfSecrets(line.getOptionValue(DBToolOptions.AUTH_SECRETS_OPT), line.getOptionValue(DBToolOptions.PROPERTIES_FILE_OPT), null, null, null, true) > 0l;
 					} else {
 						sendEmail = dbTool.getJobRunner().processJobs(getAuthenticationOptionValue(line), null, null, null, true) > 0l;
 					}

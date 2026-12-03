@@ -130,10 +130,14 @@ public class IPAddressValidation {
 	 * The IP ranges of a list of ranges and trusted host names, resolving the names with the given trusted hosts.
 	 */
 	public static ArrayList<String[]> splitIpRanges(String ranges, Map<String, String> trustedHosts) {
-		return splitIpRanges(ranges, trustedHosts, new HashSet<String>(trustedHosts.size()));
+		return splitIpRanges(ranges, trustedHosts, new HashSet<String>());
 	}
 
-	private static ArrayList<String[]> splitIpRanges(String ranges, Map<String, String> trustedHosts, HashSet<String> dupeCheck) {
+	/**
+	 * @param path the names being resolved (a name on it again is a loop: kept as the name, an invalid range); a name used
+	 *            twice elsewhere is resolved twice
+	 */
+	private static ArrayList<String[]> splitIpRanges(String ranges, Map<String, String> trustedHosts, HashSet<String> path) {
 		ArrayList<String[]> result = new ArrayList<String[]>();
 		if (!CommonUtil.isEmptyString(ranges)) {
 			String[] ipRanges = RANGES_SPLIT_PATTERN_REGEXP.split(ranges);
@@ -144,9 +148,10 @@ public class IPAddressValidation {
 					if (ips != null) {
 						if (ips.length == 1) {
 							if (trustedHosts.containsKey(ips[0])) {
-								if (!dupeCheck.contains(ips[0])) {
-									dupeCheck.add(ips[0]);
-									result.addAll(splitIpRanges(trustedHosts.get(ips[0]), trustedHosts, dupeCheck));
+								if (!path.contains(ips[0])) {
+									path.add(ips[0]);
+									result.addAll(splitIpRanges(trustedHosts.get(ips[0]), trustedHosts, path));
+									path.remove(ips[0]);
 								} else {
 									result.add(ips);
 								}

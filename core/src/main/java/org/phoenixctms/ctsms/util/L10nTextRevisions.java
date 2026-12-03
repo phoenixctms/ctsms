@@ -159,6 +159,10 @@ public final class L10nTextRevisions {
 		if (newText.equals(latestText)) {
 			return new Saved(latest, new LinkedHashMap<String, InputFieldL10nTextUtil.Change>());
 		}
+		// the merged text too (two saves of different keys):
+		if (newText.length() > TEXT_MAX_LENGTH) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_L10N_TEXT_TOO_LONG, getTextName(bundle, locale), TEXT_MAX_LENGTH);
+		}
 		if (textCheck != null) {
 			textCheck.check(newText, latestEntries);
 		}
@@ -196,7 +200,7 @@ public final class L10nTextRevisions {
 		}
 		InputFieldL10nOverlay overlay = InputFieldL10nOverlay.getInstance();
 		if (overlay != null) {
-			overlay.update(bundle, locale, newText);
+			overlay.update(bundle, locale, newText, revision.getVersion());
 		}
 		return revision;
 	}

@@ -33,6 +33,9 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 	private final static String KEY_SEPARATOR = "\u0000";
 	private static InputFieldL10nOverlay instance = null;
 	private final ConcurrentHashMap<String, String> texts = new ConcurrentHashMap<String, String>();
+	// the revision version of each text: a reload installs a text only if it is not older than the one installed (a save
+	// published while the snapshot was read is kept)
+	private final HashMap<String, Long> versions = new HashMap<String, Long>();
 	private L10nTextDao l10nTextDao;
 	private PlatformTransactionManager transactionManager;
 	private long reloadInterval = 60l; // seconds, 0 for no checks
@@ -115,18 +118,13 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 			public Object doInTransaction(TransactionStatus status) {
 				long count = l10nTextDao.getCount();
 				if (always || count != revisionCount) {
-					HashMap<String, String> snapshot = new HashMap<String, String>();
+					boolean changed = false;
 					Iterator<L10nText> it = l10nTextDao.findAllLatest().iterator();
-					while (it.hasNext()) {
-						L10nText text = it.next();
-						snapshot.put(getKey(text.getBundle(), text.getLocale()), text.getText());
-					}
-					boolean changed;
+					// revisions are only added (never deleted), so a reload adds or replaces texts, it removes none
 					synchronized (texts) {
-						changed = !texts.equals(snapshot);
-						if (changed) {
-							texts.keySet().retainAll(snapshot.keySet());
-							texts.putAll(snapshot);
+						while (it.hasNext()) {
+							L10nText text = it.next();
+							changed |= install(getKey(text.getBundle(), text.getLocale()), text.getText(), text.getVersion());
 						}
 						revisionCount = count;
 					}
@@ -152,29 +150,39 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 	}
 
 	/**
-	 * Publishes a saved text. Inside a transaction, this happens after its commit only.
+	 * Installs a text unless an equal or newer revision is installed already; true if it was installed.
 	 */
-	public void update(final L10nBundle bundle, final String locale, final String text) {
+	private boolean install(String key, String text, long version) {
+		Long installed = versions.get(key);
+		if (installed != null && installed.longValue() >= version && texts.containsKey(key)) {
+			return false;
+		}
+		versions.put(key, version);
+		boolean changed = !text.equals(texts.get(key));
+		texts.put(key, text);
+		return changed;
+	}
+
+	/**
+	 * Publishes a saved text (a revision of the given version). Inside a transaction, this happens after its commit only.
+	 */
+	public void update(final L10nBundle bundle, final String locale, final String text, final long version) {
 		if (TransactionSynchronizationManager.isSynchronizationActive()) {
 			TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
 
 				@Override
 				public void afterCommit() {
-					put(bundle, locale, text);
+					put(bundle, locale, text, version);
 				}
 			});
 		} else {
-			put(bundle, locale, text);
+			put(bundle, locale, text, version);
 		}
 	}
 
-	private void put(L10nBundle bundle, String locale, String text) {
+	private void put(L10nBundle bundle, String locale, String text, long version) {
 		synchronized (texts) {
-			if (text != null) {
-				texts.put(getKey(bundle, locale), text);
-			} else {
-				texts.remove(getKey(bundle, locale));
-			}
+			install(getKey(bundle, locale), text != null ? text : "", version);
 		}
 		clearResourceBundleCache();
 	}
