@@ -2,13 +2,15 @@ package org.phoenixctms.ctsms.util;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 
 import org.phoenixctms.ctsms.enumeration.PermissionProfile;
 import org.phoenixctms.ctsms.enumeration.PermissionProfileGroup;
 
 public final class PermissionProfileGrouping {
 
-	private static HashMap<PermissionProfileGroup, ArrayList<PermissionProfile>> permissionProfileMap = new HashMap<PermissionProfileGroup, ArrayList<PermissionProfile>>();
+	// the order of the groups and profiles below is the order of the permission tab (e.g. the site group after the user group):
+	private static LinkedHashMap<PermissionProfileGroup, ArrayList<PermissionProfile>> permissionProfileMap = new LinkedHashMap<PermissionProfileGroup, ArrayList<PermissionProfile>>();
 	private static HashMap<PermissionProfile, PermissionProfileGroup> permissionProfileGroupMap = new HashMap<PermissionProfile, PermissionProfileGroup>();
 	static {
 		addProfile(PermissionProfileGroup.INVENTORY, PermissionProfile.INVENTORY_MASTER_ALL_DEPARTMENTS);
@@ -67,8 +69,8 @@ public final class PermissionProfileGrouping {
 		addProfile(PermissionProfileGroup.PROBAND, PermissionProfile.PROBAND_VIEW_ALL_DEPARTMENTS);
 		addProfile(PermissionProfileGroup.PROBAND, PermissionProfile.PROBAND_VIEW_USER_DEPARTMENT);
 		addProfile(PermissionProfileGroup.PROBAND, PermissionProfile.PROBAND_NO_ACCESS);
-		addProfile(PermissionProfileGroup.PROBAND, PermissionProfile.PROBAND_DEVICE);
 		addProfile(PermissionProfileGroup.PROBAND, PermissionProfile.PROBAND_SIGNUP);
+		addProfile(PermissionProfileGroup.PROBAND, PermissionProfile.PROBAND_DEVICE);
 		addProfile(PermissionProfileGroup.MASS_MAIL, PermissionProfile.MASS_MAIL_MASTER_ALL_DEPARTMENTS);
 		addProfile(PermissionProfileGroup.MASS_MAIL, PermissionProfile.MASS_MAIL_MASTER_USER_DEPARTMENT);
 		addProfile(PermissionProfileGroup.MASS_MAIL, PermissionProfile.MASS_MAIL_MASTER_IDENTITY_DEPARTMENT);
@@ -140,6 +142,17 @@ public final class PermissionProfileGrouping {
 		} else {
 			return new ArrayList<PermissionProfile>();
 		}
+	}
+
+	/**
+	 * All grouped profiles, in the order they are added above (groups in order, the profiles of a group in order).
+	 */
+	public static ArrayList<PermissionProfile> getProfiles() {
+		ArrayList<PermissionProfile> result = new ArrayList<PermissionProfile>(permissionProfileGroupMap.size());
+		for (ArrayList<PermissionProfile> profiles : permissionProfileMap.values()) {
+			result.addAll(profiles);
+		}
+		return result;
 	}
 
 	private PermissionProfileGrouping() {
