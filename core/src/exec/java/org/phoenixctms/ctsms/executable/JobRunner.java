@@ -1,5 +1,6 @@
 package org.phoenixctms.ctsms.executable;
 
+import java.util.ArrayList;
 import java.util.Iterator;
 
 import org.phoenixctms.ctsms.domain.Job;
@@ -12,6 +13,8 @@ import org.phoenixctms.ctsms.util.JobOutput;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 public class JobRunner {
 
@@ -21,6 +24,8 @@ public class JobRunner {
 	private JobDao jobDao;
 	@Autowired
 	private UserService userService;
+	@Autowired
+	private PlatformTransactionManager transactionManager;
 	private JobOutput jobOutput;
 	private Authenticator authenticator;
 
@@ -37,11 +42,27 @@ public class JobRunner {
 		authenticator.authenticate(auth, false);
 		long count = 0l;
 		if (userVO != null) {
+			ArrayList<Long> jobIds = new ArrayList<Long>();
 			Iterator<Job> jobsIt = jobDao.findPending(userVO.getDepartment().getId(), frequent, daily, weekly, monthly).iterator();
 			while (jobsIt.hasNext()) {
-				Job job = jobsIt.next();
-				jobOutput.println("running job ID " + Long.toString(job.getId()));
-				CoreUtil.launchJob(auth, job, true, authenticator);
+				jobIds.add(jobsIt.next().getId());
+			}
+			TransactionTemplate transactionTemplate = new TransactionTemplate(transactionManager);
+			Iterator<Long> jobIdsIt = jobIds.iterator();
+			while (jobIdsIt.hasNext()) {
+				Long jobId = jobIdsIt.next();
+				jobOutput.println("running job ID " + Long.toString(jobId));
+				// the command (with a JWT signed with the key of the user's department) is built in a session, as the user
+				// and the job have lazy associations; the job runs after the commit, so no transaction stays open meanwhile:
+				String[] command = transactionTemplate.execute(status -> {
+					try {
+						authenticator.authenticate(auth, false);
+					} catch (Exception e) {
+						throw new IllegalArgumentException(e.getMessage(), e);
+					}
+					return CoreUtil.getJobCommand(auth, jobDao.load(jobId), authenticator);
+				});
+				CoreUtil.runJobCommand(command, true);
 				count += 1l;
 			}
 		}

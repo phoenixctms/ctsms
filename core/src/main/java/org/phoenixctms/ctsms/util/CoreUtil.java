@@ -977,6 +977,27 @@ public final class CoreUtil implements ApplicationContextAware {
 	}
 
 	public static Process launchJob(AuthenticationVO auth, Job job, boolean blocking, Authenticator authenticator) throws IllegalArgumentException {
+		return runJobCommand(getJobCommand(auth, job, authenticator), blocking);
+	}
+
+	/**
+	 * Starts a job command built by {@link #getJobCommand}. It needs no database session, so a job run by the
+	 * DBTool job dispatcher does not keep a transaction open while it runs.
+	 */
+	public static Process runJobCommand(String[] command, boolean blocking) throws IllegalArgumentException {
+		try {
+			return runProcess(command, blocking);
+		} catch (Exception e) {
+			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.START_JOB_ERROR, DefaultMessages.START_JOB_ERROR,
+					new Object[] { e.getMessage() }), e);
+		}
+	}
+
+	/**
+	 * The command line of a job, with a JWT of the authenticated user. Needs a database session: the JWT is
+	 * signed with the key of the user's department.
+	 */
+	public static String[] getJobCommand(AuthenticationVO auth, Job job, Authenticator authenticator) throws IllegalArgumentException {
 		Long id;
 		switch (job.getType().getModule()) {
 			case TRIAL_JOB:
@@ -1025,12 +1046,13 @@ public final class CoreUtil implements ApplicationContextAware {
 					Settings.getString(SettingCodes.ECRF_EXPORTER_PROCESS_PL, Bundle.SETTINGS, DefaultSettings.ECRF_EXPORTER_PROCESS_PL),
 					Settings.getString(SettingCodes.INQUIRY_EXPORTER_PROCESS_PL, Bundle.SETTINGS, DefaultSettings.INQUIRY_EXPORTER_PROCESS_PL),
 					Settings.getString(SettingCodes.ECRF_IMPORTER_PROCESS_PL, Bundle.SETTINGS, DefaultSettings.ECRF_IMPORTER_PROCESS_PL),
-					Settings.getString(SettingCodes.INQUIRY_IMPORTER_PROCESS_PL, Bundle.SETTINGS, DefaultSettings.INQUIRY_IMPORTER_PROCESS_PL));
-			return runProcess(splitCommand(command, password), blocking);
+					Settings.getString(SettingCodes.INQUIRY_IMPORTER_PROCESS_PL, Bundle.SETTINGS, DefaultSettings.INQUIRY_IMPORTER_PROCESS_PL),
+					Settings.getString(SettingCodes.DUPLICATES_PROCESS_PL, Bundle.SETTINGS, DefaultSettings.DUPLICATES_PROCESS_PL));
+			return splitCommand(command, password);
 		} catch (Exception e) {
 			//System.out.println(e.getMessage());
 			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.START_JOB_ERROR, DefaultMessages.START_JOB_ERROR,
-					new Object[] { e.getMessage() }));
+					new Object[] { e.getMessage() }), e);
 		}
 	}
 

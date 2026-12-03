@@ -1043,6 +1043,12 @@ if get_database_version() < '010901028' then
     ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
     values (nextval('hibernate_sequence'), 'DEPARTMENT_CRITERIA_JOB', 'export_department_criteria_result_monthly', 'export_department_criteria_result_monthly',
     '{0} -ecr="" -id={1} -auth={4} -jid={5}', false, false, false, true, false, false, true, false, true, null);
+  -- site job: the weekly duplicate detection of bulk-processor (replaces its line in the cron file of each site):
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'detect_duplicate_probands', 'detect_duplicate_probands',
+    '{14} --task=cleanup_all --task=import_proband --task=create_duplicate --task=update_proband --task=cleanup_all -auth={4} -jid={5} --force',
+    true, false, true, false, false, false, false, false, true, null);
 
   -- department module per user, hidden for everyone:
   ALTER TABLE users ADD COLUMN ENABLE_DEPARTMENT_MODULE BOOLEAN NOT NULL DEFAULT false;
