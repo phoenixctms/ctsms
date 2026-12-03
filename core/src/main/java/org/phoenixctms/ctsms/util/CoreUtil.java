@@ -1079,7 +1079,9 @@ public final class CoreUtil implements ApplicationContextAware {
 					Settings.getString(SettingCodes.INQUIRY_EXPORTER_PROCESS_PL, Bundle.SETTINGS, DefaultSettings.INQUIRY_EXPORTER_PROCESS_PL),
 					Settings.getString(SettingCodes.ECRF_IMPORTER_PROCESS_PL, Bundle.SETTINGS, DefaultSettings.ECRF_IMPORTER_PROCESS_PL),
 					Settings.getString(SettingCodes.INQUIRY_IMPORTER_PROCESS_PL, Bundle.SETTINGS, DefaultSettings.INQUIRY_IMPORTER_PROCESS_PL),
-					Settings.getString(SettingCodes.DUPLICATES_PROCESS_PL, Bundle.SETTINGS, DefaultSettings.DUPLICATES_PROCESS_PL));
+					Settings.getString(SettingCodes.DUPLICATES_PROCESS_PL, Bundle.SETTINGS, DefaultSettings.DUPLICATES_PROCESS_PL),
+					// the name key of the site of a site job (e.g. -dlk "{15}" for tasks that take a site):
+					job.getDepartment() != null ? job.getDepartment().getNameL10nKey() : null);
 			return new JobCommand(splitCommand(command, password), jwtAuth);
 		} catch (Exception e) {
 			//System.out.println(e.getMessage());

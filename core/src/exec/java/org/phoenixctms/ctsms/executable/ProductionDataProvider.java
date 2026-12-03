@@ -3360,6 +3360,62 @@ public class ProductionDataProvider {
 				false,
 				false,
 				true);
+		// site jobs for the tasks of the global cron file that take a site ({15}: the site's name key), and the
+		// validation of the pending eCRFs of all trials of a site:
+		createJobType(
+				JobModule.DEPARTMENT_JOB,
+				"prepare_notifications",
+				"prepare_notifications",
+				"{0} -pn -dlk \"{15}\" -jid={5}",
+				true,
+				true,
+				false,
+				false,
+				false,
+				false,
+				false,
+				true);
+		JobType sendNotifications = createJobType(
+				JobModule.DEPARTMENT_JOB,
+				"send_notifications",
+				"send_notifications",
+				"{0} -sn -dlk \"{15}\" -jid={5} -l 10",
+				true,
+				false,
+				false,
+				false,
+				false,
+				false,
+				false,
+				false);
+		sendNotifications.setFrequent(true); // dbtool -rfj, every 5 minutes during the day
+		jobTypeDao.update(sendNotifications);
+		createJobType(
+				JobModule.DEPARTMENT_JOB,
+				"remove_probands",
+				"remove_probands",
+				"{0} -rp -dlk \"{15}\" -jid={5} -f",
+				true,
+				true,
+				false,
+				false,
+				false,
+				false,
+				false,
+				true);
+		createJobType(
+				JobModule.DEPARTMENT_JOB,
+				"validate_all_pending_ecrfs",
+				"validate_all_pending_ecrfs",
+				"{0} -vpe -jid={5}",
+				true,
+				true,
+				false,
+				false,
+				false,
+				false,
+				false,
+				true);
 		jobOutput.println("job types created");
 	}
 

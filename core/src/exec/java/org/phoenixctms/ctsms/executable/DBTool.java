@@ -631,11 +631,11 @@ public class DBTool {
 					}
 				} else if (line.hasOption(DBToolOptions.PREPARE_NOTIFICATIONS_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.PREPARE_NOTIFICATIONS_OPT, line);
-					dbTool.getJobOutput().printPrelude(job);
+					dbTool.initJob(line).printPrelude(job);
 					sendEmail = dbTool.getNotificationSender().prepareNotifications(getDepartmentL10nKeyOptionValue(line, false)) > 0l;
 				} else if (line.hasOption(DBToolOptions.SEND_NOTIFICATIONS_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.SEND_NOTIFICATIONS_OPT, line);
-					dbTool.getJobOutput().printPrelude(job);
+					dbTool.initJob(line).printPrelude(job);
 					sendEmail = dbTool.getNotificationSender().processNotifications(getDepartmentL10nKeyOptionValue(line, false), getLimitOptionValue(line, false)) > 0l;
 				} else if (line.hasOption(DBToolOptions.PREPARE_MASS_MAIL_RECIPIENTS_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.PREPARE_MASS_MAIL_RECIPIENTS_OPT, line);
@@ -648,7 +648,7 @@ public class DBTool {
 							getLimitOptionValue(line, false)) > 0l;
 				} else if (line.hasOption(DBToolOptions.REMOVE_PROBANDS_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.REMOVE_PROBANDS_OPT, line);
-					dbTool.getJobOutput().printPrelude(job);
+					dbTool.initJob(line).printPrelude(job);
 					if (dbTool.testForced(line, "DB will be modified - probands will be deleted!")) {
 						sendEmail = dbTool.getServiceMethods().deleteProbands(getDepartmentL10nKeyOptionValue(line, false), getLimitOptionValue(line, false)) > 0l;
 					}
@@ -1135,7 +1135,7 @@ public class DBTool {
 				} else if (line.hasOption(DBToolOptions.VALIDATE_PENDING_ECRFS_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.VALIDATE_PENDING_ECRFS_OPT, line);
 					dbTool.initJob(line).printPrelude(job);
-					sendEmail = dbTool.getServiceMethods().validatePendingTrialEcrfs(getAuthenticationOptionValue(line), getIdOptionValue(line, true)) > 0l;
+					sendEmail = dbTool.getServiceMethods().validatePendingTrialEcrfs(getAuthenticationOptionValue(line), getIdOptionValue(line, false)) > 0l;
 				} else if (line.hasOption(DBToolOptions.EXPORT_AUDIT_TRAIL_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.EXPORT_AUDIT_TRAIL_OPT, line);
 					dbTool.initJob(line).printPrelude(job);

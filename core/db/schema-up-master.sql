@@ -1063,6 +1063,24 @@ if get_database_version() < '010901028' then
     ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
     values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'perform_deferred_delete_all', 'perform_deferred_delete_all',
     '{0} -pda -jid={5} -f', true, false, true, false, false, false, false, false, true, null);
+  -- site jobs for the tasks of the global cron file that take a site ({15}: the site's name key): notifications (prepare daily,
+  -- send frequent), proband auto-delete (daily); and the validation of the pending eCRFs of all trials of a site (daily):
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'prepare_notifications', 'prepare_notifications',
+    '{0} -pn -dlk "{15}" -jid={5}', true, true, false, false, false, false, false, false, true, null);
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'send_notifications', 'send_notifications',
+    '{0} -sn -dlk "{15}" -jid={5} -l 10', true, false, false, false, true, false, false, false, false, null);
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'remove_probands', 'remove_probands',
+    '{0} -rp -dlk "{15}" -jid={5} -f', true, true, false, false, false, false, false, false, true, null);
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    values (nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'validate_all_pending_ecrfs', 'validate_all_pending_ecrfs',
+    '{0} -vpe -jid={5}', true, true, false, false, false, false, false, false, true, null);
   -- jobs get the JWT in the environment (CTSMS_JWT) instead of on the command line (-auth={4}, visible in the process list);
   -- only the job types of ctsms itself, job types added by an installation keep -auth={4} (still filled in):
   update JOB_TYPE set COMMAND_FORMAT = replace(COMMAND_FORMAT, ' -auth={4}', '') where TRIAL_FK is null and NAME_L10N_KEY in (
