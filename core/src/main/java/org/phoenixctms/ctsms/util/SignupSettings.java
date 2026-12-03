@@ -14,9 +14,10 @@ import org.yaml.snakeyaml.error.YAMLException;
 
 /**
  * The settings of the Signup web app of bulk-processor (its settings.yml), edited on the signup settings tab of the site
- * module and fetched by Signup, which lays them over its own settings.yml: a top-level key replaces the file's, and
- * under ctsms_sites a key of a site replaces that key of the same site of the file (a site not in the file is taken as
- * it is). ctsms only checks the form (the values are Signup's).
+ * module and fetched by Signup, which lays them over its own settings.yml: only the sites (ctsms_sites) can be set here,
+ * a key of a site replaces that key of the same site of the file (a site not in the file is taken as it is). The other
+ * settings (addresses, time zone, presets, refresh interval) stay in the settings.yml of the Signup host. ctsms only
+ * checks the form (the values are Signup's).
  */
 public final class SignupSettings {
 
@@ -58,15 +59,26 @@ public final class SignupSettings {
 	}
 
 	/**
-	 * Refuses a text that is no YAML mapping of settings, or whose ctsms_sites is no mapping of site mappings.
+	 * Refuses a text that is no YAML mapping of settings, that has another key than ctsms_sites, or whose ctsms_sites is
+	 * no mapping of site mappings.
 	 */
 	public static void check(String text) throws ServiceException {
-		parse(text);
+		ArrayList<String> keys = new ArrayList<String>();
+		Iterator<?> it = ((Map<?, ?>) parse(text)).keySet().iterator();
+		while (it.hasNext()) {
+			Object key = it.next();
+			if (!SITES_KEY.equals(key)) {
+				keys.add(String.valueOf(key));
+			}
+		}
+		if (keys.size() > 0) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.SIGNUP_SETTINGS_ONLY_SITES, String.join(", ", keys));
+		}
 	}
 
 	/**
-	 * The changed settings, for the journal: the top-level keys and the sites (ctsms_sites) that were added, changed or
-	 * removed, without their values (they may hold passwords).
+	 * The changed settings, for the journal: the sites (ctsms_sites) and other top-level keys (of settings saved before only
+	 * ctsms_sites was allowed) that were added, changed or removed, without their values (they may hold passwords).
 	 */
 	public static String getChangesComment(String oldText, String newText) throws ServiceException {
 		Map<String, Object> oldData;

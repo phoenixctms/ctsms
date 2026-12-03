@@ -34,8 +34,8 @@ import com.google.gson.Gson;
 /**
  * The signup settings tab of the site module: the settings of each Signup web app of bulk-processor (YAML, like its
  * settings.yml), by its signup instance name (Signup's signup_instance_name). The same for all sites. Signup fetches its
- * settings and lays them over its settings.yml (a top-level key replaces the file's; under ctsms_sites a key of a site
- * replaces that key of the same site, a site not in the file is taken as it is).
+ * settings and lays them over its settings.yml (only ctsms_sites: a key of a site replaces that key of the same site, a
+ * site not in the file is taken as it is; the other settings stay in the file).
  */
 @ManagedBean
 @ViewScoped

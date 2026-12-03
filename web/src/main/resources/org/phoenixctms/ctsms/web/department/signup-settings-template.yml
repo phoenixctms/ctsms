@@ -1,41 +1,8 @@
 # Settings of this Signup web app, laid over its settings.yml: uncomment what to change here.
-# A top-level key replaces the one of the file; under ctsms_sites, a key of a site replaces that key of the same site
-# of the file (a site that is not in the file is taken as it is). Ctrl-Space suggests the keys.
+# Only the sites (ctsms_sites) can be set here, the other settings stay in settings.yml: a key of a site replaces
+# that key of the same site of the file (a site that is not in the file is taken as it is). Ctrl-Space suggests the keys.
 # (For the suggestions, "# name" marks a name of your own, e.g. a site key or a language, not a key to suggest.)
 #
-## the address of the ctsms web UI (links back from Signup)
-#ctsms_base_uri: 'https://ctsms.example.org'
-## the language of a visitor without a choice, and whether the visitor can choose (1/0)
-#default_language_code: 'en'
-#language_menu: 1
-## the time zone of the server, the time zone and formats shown to visitors
-#system_timezone: 'Europe/Vienna'
-#default_timezone: 'Europe/Vienna'
-#default_date_format: 'dd.MM.yyyy'
-#default_decimal_separator: '.'
-## address inputs: show province and country (1/0), and their presets
-#address_show_province: 1
-#address_show_country: 1
-#address_province: ''
-#address_country: ''
-## presets of the proband step
-#phone_number_prefix_preset: '+43'
-#email_notify_preset: 1
-#phone_notify_preset: 1
-#proband_agreed_preset: 0
-## seconds a session must wait before it creates another proband
-#proband_create_interval_limit: 200
-## FILE inquiry uploads: limit in bytes (only lowers the limit of ctsms)
-#input_field_file_size_limit: 10485760
-## integer inputs as text fields (1) or spinners (0)
-#input_field_integer_text: 1
-## renew the login of a session with each ajax request (1/0)
-#rest_api_jwt_reissue_on_ajax: 1
-## the page head: favicon file and Google site verification code
-#favicon: 'favicon.ico'
-#google_site_verification: ''
-## seconds between the checks for changed settings in ctsms (0: none are fetched)
-#ctsms_settings_refresh_secs: 300
 ## the sites, by their key in settings.yml
 #ctsms_sites:
 #  my_site: # name
@@ -61,7 +28,7 @@
 #    phone_contact_detail_type: 'business_phone_number'
 #    email_contact_detail_type: 'business_email_address'
 #    address_type: 'business'
-#    ## the time zone and formats of the site (default: the ones above)
+#    ## the time zone and formats of the site (default: the ones of settings.yml)
 #    timezone: 'Europe/Vienna'
 #    date_format: 'dd.MM.yyyy'
 #    decimal_separator: '.'
