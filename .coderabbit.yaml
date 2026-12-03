@@ -22,10 +22,10 @@ reviews:
     - "!**/*.ico"
     - "!**/*.xls"
     - "!**/*.xlsx"
-    # TEMPORARY (department module PR #590, over 100 files): review pass 1 of 3 - core Java, DBTool, DB scripts, common
-    - "!web/**"
-    - "!core/src/main/resources/**"
-    - "!core/src/test/**"
+    # TEMPORARY (department module PR #590, over 100 files): review pass 2 of 3 - web Java and pages
+    - "!core/**"
+    - "!common/**"
+    - "!web/src/main/resources/**"
   path_instructions:
     - path: "**/*.java"
       instructions: |
