@@ -25,6 +25,7 @@ import org.phoenixctms.ctsms.domain.InventoryCategoryDao;
 import org.phoenixctms.ctsms.domain.InventoryDao;
 import org.phoenixctms.ctsms.domain.InventoryStatusTypeDao;
 import org.phoenixctms.ctsms.domain.InventoryTagDao;
+import org.phoenixctms.ctsms.domain.JobTypeDao;
 import org.phoenixctms.ctsms.domain.MassMailDao;
 import org.phoenixctms.ctsms.domain.MassMailStatusTypeDao;
 import org.phoenixctms.ctsms.domain.MassMailTypeDao;
@@ -155,6 +156,7 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 	private StaffStatusTypeDao staffStatusTypeDao;
 	private TrialStatusTypeDao trialStatusTypeDao;
 	private TrialTypeDao trialTypeDao;
+	private JobTypeDao jobTypeDao; // the site job types (department.jobs.type.id)
 	private SponsoringTypeDao sponsoringTypeDao;
 	private SurveyStatusTypeDao surveyStatusTypeDao;
 	private TeamMemberRoleDao teamMemberRoleDao;
@@ -811,6 +813,10 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 		return trialTagDao;
 	}
 
+	public JobTypeDao getJobTypeDao() {
+		return jobTypeDao;
+	}
+
 	public TrialTypeDao getTrialTypeDao() {
 		return trialTypeDao;
 	}
@@ -1021,6 +1027,10 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 
 	public void setTrialTagDao(TrialTagDao trialTagDao) {
 		this.trialTagDao = trialTagDao;
+	}
+
+	public void setJobTypeDao(JobTypeDao jobTypeDao) {
+		this.jobTypeDao = jobTypeDao;
 	}
 
 	public void setTrialTypeDao(TrialTypeDao trialTypeDao) {
