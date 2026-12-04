@@ -122,6 +122,7 @@ import org.phoenixctms.ctsms.util.date.DateInterval;
 import org.phoenixctms.ctsms.util.date.ShiftDuration;
 import org.phoenixctms.ctsms.vo.*;
 import org.phoenixctms.ctsms.vocycle.InputFieldSelectionSetValueGraph;
+import org.phoenixctms.ctsms.vocycle.ProbandListEntryGraph;
 import org.phoenixctms.ctsms.vocycle.UserReflexionGraph;
 import org.springframework.transaction.support.TransactionSynchronizationAdapter;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -5137,7 +5138,13 @@ public final class ServiceUtil {
 				probandVOs.add(probandVO);
 			}
 			trialVOs.add(trialVO);
-			listEntryVOs.add(listEntrydao.toProbandListEntryOutVO(listEntrydao.findByTrialProband(trial.getId(), proband.getId())));
+			ProbandListEntry listEntry = listEntrydao.findByTrialProband(trial.getId(), proband.getId());
+			ProbandListEntryOutVO listEntryVO = listEntrydao.toProbandListEntryOutVO(listEntry);
+			if (listEntryVO != null) {
+				// the QR code of the inquiry signup link opens Signup in the language of the PDF
+				listEntryVO.setInquirySignupUrl(ProbandListEntryGraph.getInquirySignupUrl(listEntry, L10nUtil.getLocale(Locales.INQUIRIES_PDF)));
+			}
+			listEntryVOs.add(listEntryVO);
 			HashMap<Long, Collection<InquiryValueOutVO>> inquiryValueVOMap;
 			if (valueVOMap.containsKey(proband.getId())) {
 				inquiryValueVOMap = valueVOMap.get(proband.getId());

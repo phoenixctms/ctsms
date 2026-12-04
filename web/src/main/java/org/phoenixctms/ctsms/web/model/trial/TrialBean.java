@@ -854,7 +854,8 @@ public class TrialBean extends GenerateRandomListBean implements VariablePeriodS
 		if (out != null) {
 			String signupUrlFormat = Settings.getString(SettingCodes.TRIAL_SIGNUP_URL, Bundle.SETTINGS, DefaultSettings.TRIAL_SIGNUP_URL);
 			if (!CommonUtil.isEmptyString(signupUrlFormat)) {
-				return MessageFormat.format(signupUrlFormat, WebUtil.getHttpBaseUrl(), Long.toString(out.getId()));
+				// {0} base URL, {1} trial id, {2} language of the user (e.g. for Signup's lang parameter)
+				return MessageFormat.format(signupUrlFormat, WebUtil.getHttpBaseUrl(), Long.toString(out.getId()), WebUtil.getLocale().getLanguage());
 			}
 		}
 		return null;
