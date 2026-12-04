@@ -67,12 +67,14 @@ public class ErrorLogger implements ThrowsAdvice {
 			} else if (ex instanceof AuthorisationException) {
 				authorisationLogger.debug("{} ({}): {}", getMethodName(method), user, ex.getMessage());
 			} else if (ex instanceof AuthenticationException) {
+				// the error code, not the message: the message can hold the submitted token (invalid_jwt)
 				AuthenticationVO auth = getAuthentication(args);
+				String errorCode = ((AuthenticationException) ex).getErrorCode();
 				if (auth != null && !CommonUtil.isEmptyString(auth.getUsername())) {
-					authenticationLogger.warn("{} (user {}, host {}): {}", getMethodName(method), auth.getUsername(), auth.getHost(), ex.getMessage());
+					authenticationLogger.warn("{} (user {}, host {}): {}", getMethodName(method), auth.getUsername(), auth.getHost(), errorCode);
 				} else {
 					// no credentials given (e.g. a request without login):
-					authenticationLogger.debug("{}: {}", getMethodName(method), ex.getMessage());
+					authenticationLogger.debug("{}: {}", getMethodName(method), errorCode);
 				}
 			} else {
 				otherLogger.error(getMethodName(method) + " (" + user + "): " + ex, ex);

@@ -112,11 +112,10 @@ public final class QueryTextAgent {
 		// line (round, duration, tokens), the following lines with the tool arguments and answers only at debug, as they hold
 		// the search terms and values (possibly personal data, e.g. a date of birth)
 		private static void log(String line) {
-			if (logger.isDebugEnabled()) {
-				logger.debug("query agent {}", line);
-			} else {
-				int end = line.indexOf('\n');
-				logger.info("query agent {}", end >= 0 ? line.substring(0, end) : line);
+			int end = line.indexOf('\n');
+			logger.info("query agent {}", end >= 0 ? line.substring(0, end) : line);
+			if (end >= 0 && logger.isDebugEnabled()) {
+				logger.debug("query agent{}", line.substring(end));
 			}
 		}
 
