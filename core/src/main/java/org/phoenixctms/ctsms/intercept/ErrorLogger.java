@@ -90,17 +90,21 @@ public class ErrorLogger implements ThrowsAdvice {
 		return service.getName() + "." + methodName + "/" + parameterCount;
 	}
 
+	// criterions, maybe with null entries
 	private static boolean isCriterionCollection(Object arg) {
-		if (arg instanceof Collection && !((Collection) arg).isEmpty()) {
+		boolean result = false;
+		if (arg instanceof Collection) {
 			Iterator it = ((Collection) arg).iterator();
 			while (it.hasNext()) {
-				if (!(it.next() instanceof CriterionInVO)) {
+				Object item = it.next();
+				if (item instanceof CriterionInVO) {
+					result = true;
+				} else if (item != null) {
 					return false;
 				}
 			}
-			return true;
 		}
-		return false;
+		return result;
 	}
 
 	/**
@@ -207,7 +211,7 @@ public class ErrorLogger implements ThrowsAdvice {
 			int[] positions = PROTECTED_PARAMETERS.get(getProtectedParametersKey(method.getDeclaringClass(), method.getName(), method.getParameterTypes().length));
 			if (positions != null) {
 				for (int i = 0; i < positions.length; i++) {
-					if (positions[i] < result.length && result[positions[i]] != null) {
+					if (positions[i] < result.length && !isEmpty(result[positions[i]])) {
 						result[positions[i]] = CoreUtil.OBFUSCATED_STRING;
 					}
 				}
@@ -216,9 +220,13 @@ public class ErrorLogger implements ThrowsAdvice {
 		return result;
 	}
 
+	private static boolean isEmpty(Object value) {
+		return value == null || (value instanceof String && ((String) value).length() == 0);
+	}
+
 	// an empty value stays empty, to not suggest one was given
 	private static String mask(String value) {
-		return value != null ? CoreUtil.OBFUSCATED_STRING : null;
+		return isEmpty(value) ? value : CoreUtil.OBFUSCATED_STRING;
 	}
 
 	private static CriterionInVO getLogCriterion(CriterionInVO criterion, Set<Long> protectedPropertyIds) {
