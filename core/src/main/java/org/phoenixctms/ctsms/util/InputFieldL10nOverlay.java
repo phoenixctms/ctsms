@@ -12,6 +12,8 @@ import java.util.concurrent.TimeUnit;
 import org.phoenixctms.ctsms.domain.L10nText;
 import org.phoenixctms.ctsms.domain.L10nTextDao;
 import org.phoenixctms.ctsms.enumeration.L10nBundle;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.TransactionCallback;
@@ -30,6 +32,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  */
 public class InputFieldL10nOverlay implements BundleOverlayProvider {
 
+	private final static Logger logger = LoggerFactory.getLogger(InputFieldL10nOverlay.class);
 	private final static String KEY_SEPARATOR = "\u0000";
 	private static InputFieldL10nOverlay instance = null;
 	private final ConcurrentHashMap<String, String> texts = new ConcurrentHashMap<String, String>();
@@ -90,7 +93,7 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 					reload(false);
 				} catch (Throwable t) {
 					// tried again with the next check:
-					System.err.println("input field l10n overlay reload failed: " + t);
+					logger.warn("input field l10n overlay reload failed", t);
 				}
 			}, reloadInterval, reloadInterval, TimeUnit.SECONDS);
 		}

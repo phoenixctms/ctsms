@@ -6,7 +6,12 @@ import java.util.MissingResourceException;
 import java.util.Properties;
 import java.util.ResourceBundle;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public class ResourceBundleConverter {
+
+	private final static Logger logger = LoggerFactory.getLogger(ResourceBundleConverter.class);
 
 	public static void copyToSystem(String basename) {
 		populateProperties(System.getProperties(), basename, Locale.ROOT);
@@ -29,7 +34,7 @@ public class ResourceBundleConverter {
 				try {
 					properties.setProperty(key, SecretStore.resolve(value));
 				} catch (IllegalStateException e) {
-					System.err.println(basename + ": " + key + " left out: " + e.getMessage());
+					logger.warn("{}: {} left out: {}", basename, key, e.getMessage());
 				}
 			}
 		}

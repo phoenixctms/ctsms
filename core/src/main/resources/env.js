@@ -36,11 +36,15 @@ jQuery.grep = function(elems, callback, invert) {
 
 	return matches;
 };
-var console = {
-	log : function(msg) {
-		java.lang.System.out.println(msg);
-	}
-};
+var console = (function() {
+	// field calculation debug output (FIELD_CALCULATION_DEBUG_LEVEL) goes to the log (ctsms-logging.properties):
+	var logger = Java.type("org.slf4j.LoggerFactory").getLogger("org.phoenixctms.ctsms.js.FieldCalculation");
+	return {
+		log : function(msg) {
+			logger.info(String(msg));
+		}
+	};
+})();
 
 var floatEpsilon = 0.000001;
 

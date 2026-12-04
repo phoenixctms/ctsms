@@ -800,13 +800,9 @@ public class MassMailServiceImpl
 		MassMailRecipientDao massMailRecipientDao = this.getMassMailRecipientDao();
 		MassMailDao massMailDao = this.getMassMailDao();
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
-		//boolean x = true;
-		//while (x) {
-		//	System.out.println("xxx count: " + totalEmailCount);
 		HashSet<MassMail> massMails = new HashSet<MassMail>();
 		Iterator<MassMailRecipient> recipientsIt = massMailRecipientDao.findPending(null, departmentId, user.getDepartment().getId(), now, true, psf).iterator();
 		while (recipientsIt.hasNext()) {
-			//System.out.println("xxx count: " + totalEmailCount + " mails: " + massMails.size());
 			MassMailRecipient recipient = recipientsIt.next();
 			massMailRecipientDao.refresh(recipient, LockMode.PESSIMISTIC_WRITE);
 			if (!ServiceUtil.isMassMailRecipientPending(recipient)) {
@@ -869,7 +865,6 @@ public class MassMailServiceImpl
 				}
 			}
 		}
-		//}
 		return totalEmailCount;
 	}
 

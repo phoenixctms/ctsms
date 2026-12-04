@@ -108,9 +108,16 @@ public final class QueryTextAgent {
 			this.maxTokens = maxTokens;
 		}
 
-		// the technical line for the log, which also serves as the tooltip of the step in the panel
+		// the technical line for the log, which also serves as the tooltip of the step in the panel: at info only its first
+		// line (round, duration, tokens), the following lines with the tool arguments and answers only at debug, as they hold
+		// the search terms and values (possibly personal data, e.g. a date of birth)
 		private static void log(String line) {
-			logger.info("query agent {}", line);
+			if (logger.isDebugEnabled()) {
+				logger.debug("query agent {}", line);
+			} else {
+				int end = line.indexOf('\n');
+				logger.info("query agent {}", end >= 0 ? line.substring(0, end) : line);
+			}
 		}
 
 		@Override
@@ -124,7 +131,8 @@ public final class QueryTextAgent {
 			}
 			for (int i = first; i < messages.size(); i++) {
 				ToolExecutionResultMessage result = (ToolExecutionResultMessage) messages.get(i);
-				log("   " + result.toolName() + " -> " + abbreviate(result.text()));
+				// the tool results hold looked up values:
+				logger.debug("query agent    {} -> {}", result.toolName(), abbreviate(result.text()));
 			}
 			run.startRound(round + 1);
 		}
@@ -448,7 +456,8 @@ public final class QueryTextAgent {
 				answer = tools.expandFacets(answer);
 				parsed = QueryTextAnswer.parse(answer);
 				// the panel shows them in a box of their own
-				logger.info("query agent    title: {}, description: {}, note: {}", parsed.getTitle(), parsed.getDescription(), parsed.getNote());
+				logger.info("query agent done");
+				logger.debug("query agent    title: {}, description: {}, note: {}", parsed.getTitle(), parsed.getDescription(), parsed.getNote());
 				run.done(answer, parsed.getTitle(), parsed.getDescription(), parsed.getNote(), tools.getLastValidText(), tools.getLastValidCriterions());
 			} catch (Exception e) {
 				if (run.getStatus() == QueryTextRun.Status.CANCELLED) {

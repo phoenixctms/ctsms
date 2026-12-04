@@ -33,7 +33,6 @@ public class UserActivityBean extends ManagedBeanBase {
 
 	public UserActivityBean() {
 		super();
-		//System.out.println("UserActivityBean ctor");
 		userActivityModel = new UserActivityLazyModel();
 	}
 

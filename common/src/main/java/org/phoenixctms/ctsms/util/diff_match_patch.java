@@ -251,17 +251,7 @@ public class diff_match_patch {
 		Matcher matcher = pattern.matcher(text);
 		while (matcher.find()) {
 			//test =  matcher.group(1).replaceAll("(.))", "$1\u0336");
-			// try {
-			// String diff = matcher.group(1);
-			// if (diff != null && diff.length() > 0) {
 			matcher.appendReplacement(sb, Matcher.quoteReplacement(matcher.group(1).replaceAll("(.)", replacement)));
-			// } else {
-			// matcher.appendReplacement(sb, "");
-			// }
-			// } catch (Exception e) {
-			// System.out.println(text);
-			// }
-			// System.out.println(matcher.group(1).replaceAll("(.)", repl));
 		}
 		matcher.appendTail(sb);
 		return sb.toString();
@@ -545,7 +535,6 @@ public class diff_match_patch {
 								|| ((lastequality.length() < Diff_EditCost / 2)
 										&& ((pre_ins ? 1 : 0) + (pre_del ? 1 : 0)
 												+ (post_ins ? 1 : 0) + (post_del ? 1 : 0)) == 3))) {
-					//System.out.println("Splitting: '" + lastequality + "'");
 					// Walk back to offending equality.
 					while (thisDiff != equalities.lastElement()) {
 						thisDiff = pointer.previous();
@@ -777,7 +766,6 @@ public class diff_match_patch {
 				// sides of it.
 				if (lastequality != null && (lastequality.length() <= Math.max(length_insertions1, length_deletions1))
 						&& (lastequality.length() <= Math.max(length_insertions2, length_deletions2))) {
-					//System.out.println("Splitting: '" + lastequality + "'");
 					// Walk back to offending equality.
 					while (thisDiff != equalities.lastElement()) {
 						thisDiff = pointer.previous();

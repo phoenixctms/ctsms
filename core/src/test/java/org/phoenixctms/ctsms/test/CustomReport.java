@@ -491,28 +491,4 @@ public class CustomReport extends TestHTMLReporter { //extends TestListenerAdapt
 			return 0;
 		}
 	}
-	//	@Override
-	//	public void generateReport(List<XmlSuite> xmlSuites, List<ISuite> suites, String outputDirectory) {
-	//		// TODO Auto-generated method stub
-	//	//	}
-	//	@Override
-	//	public void generateReport(List<XmlSuite> xmlSuites, List<ISuite> suites, String outputDirectory) {
-	//		// TODO Auto-generated method stub
-	//		System.out.println("xx");
-	//	}
-	//	//	public void generateReport(List<XmlSuite> xmlsuite, List<ISuite> isuite,
-	//			String outdir) {
-	//		try {
-	//			pwriter = createWriter(outdir);
-	//		} catch (IOException e) {
-	//			System.err.println("Unable to create output file");
-	//			e.printStackTrace();
-	//			return;
-	//		}
-	//		startHtml();
-	//		startTable();
-	//		endTable();
-	//		endHtml();
-	//		TestHTMLReporter.generateTable(arg0, arg1, arg2, arg3, arg4);
-	//	}
 }

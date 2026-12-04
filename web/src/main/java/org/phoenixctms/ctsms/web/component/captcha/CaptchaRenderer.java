@@ -17,7 +17,6 @@ package org.phoenixctms.ctsms.web.component.captcha;
 
 import java.io.IOException;
 import java.util.Map;
-import java.util.logging.Logger;
 
 import javax.faces.FacesException;
 import javax.faces.application.ResourceDependencies;
@@ -42,7 +41,6 @@ import org.primefaces.renderkit.CoreRenderer;
 @FacesRenderer(componentFamily = "javax.faces.Input", rendererType = "ctsms.Captcha")
 public class CaptchaRenderer extends CoreRenderer {
 
-	private static final Logger logger = Logger.getLogger(CaptchaRenderer.class.getName());
 	private final static String CHALLENGE_FIELD = "recaptcha_challenge_field";
 	private final static String RESPONSE_FIELD = "recaptcha_response_field";
 	private final static String TOKEN_FIELD = "g-recaptcha-response";

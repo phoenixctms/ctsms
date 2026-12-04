@@ -43,12 +43,18 @@ import org.phoenixctms.ctsms.util.ExecSettingCodes;
 import org.phoenixctms.ctsms.util.ExecSettings;
 import org.phoenixctms.ctsms.util.ExecUtil;
 import org.phoenixctms.ctsms.util.JobOutput;
+import org.phoenixctms.ctsms.util.Logging;
 import org.phoenixctms.ctsms.util.SecretStore;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
 public class DBTool {
+
+	static {
+		// first, before anything logs (ctsms-logging.properties):
+		Logging.init();
+	}
 
 	private static AuthenticationVO getAuthenticationOptionValue(CommandLine line) throws Exception {
 		if (line.hasOption(DBToolOptions.AUTH_SECRET_OPT)) {

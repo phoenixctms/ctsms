@@ -189,8 +189,6 @@ public class DataTable extends org.primefaces.component.datatable.DataTable {
 		DataTable dataTable = (DataTable) WebUtil.findComponentById(id);
 		if (dataTable != null) {
 			dataTable.clearFilters();
-			//} else {
-			//	System.out.println("cannot find: " + id);
 		}
 	}
 

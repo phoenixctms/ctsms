@@ -9,10 +9,13 @@ import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.vo.CriterionInVO;
 import org.phoenixctms.ctsms.vo.CriterionInstantVO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CriterionSyntaxParser extends CriterionParser {
 
-	private final static boolean DEBUG = false;
+	// log4j.logger.org.phoenixctms.ctsms.query.parser=DEBUG in ctsms-logging.properties:
+	private final static Logger logger = LoggerFactory.getLogger(CriterionSyntaxParser.class);
 	private final static boolean RESOLVE_CRITERION_VALUES = true;
 
 	public CriterionSyntaxParser() {
@@ -27,28 +30,23 @@ public class CriterionSyntaxParser extends CriterionParser {
 		} else {
 			infixStyleExpression = getInfixStyleExpressionString(tokens, obfuscateCriterions);
 		}
-		if (DEBUG) {
-			System.out.println("criterions infix expression: " + infixStyleExpression);
+		if (logger.isDebugEnabled()) {
+			logger.debug("criterions infix expression: {}", infixStyleExpression);
 		}
 		try {
 			checkSyntax(tokens);
 			ArrayList<CriterionInstantVO> RPNTokens = infixToRPN(tokens);
-			if (DEBUG) {
-				System.out.println("criterions RPN:");
-				System.out.println(getRPNStyleExpressionString(RPNTokens, obfuscateCriterions));
+			if (logger.isDebugEnabled()) {
+				logger.debug("criterions RPN:\n{}", getRPNStyleExpressionString(RPNTokens, obfuscateCriterions));
 			}
 			if (RPNTokens.size() > 0) {
 				RPNEval(RPNTokens, null);
-				if (DEBUG) {
-					System.out.println("OK");
-				}
+				logger.debug("OK");
 			} else {
-				if (DEBUG) {
-					System.out.println("emtpy expression");
-				}
+				logger.debug("empty expression");
 			}
 		} catch (SyntaxException e) {
-			if (DEBUG) {
+			if (logger.isDebugEnabled()) {
 				StringBuilder message = new StringBuilder(e.getError().toString());
 				message.append(" ERROR");
 				CriterionInstantVO criterion = (CriterionInstantVO) e.getToken();
@@ -56,7 +54,7 @@ public class CriterionSyntaxParser extends CriterionParser {
 					message.append(": ");
 					message.append(tokenToString(criterion));
 				}
-				System.out.println(message.toString());
+				logger.debug(message.toString());
 			}
 			throw e;
 		}

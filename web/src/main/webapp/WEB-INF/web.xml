@@ -280,6 +280,10 @@
 		<param-value>true</param-value>
 	</context-param>
 	<listener>
+		<!-- first: sets up the logging before the other listeners, JSF, Jersey and Spring start -->
+		<listener-class>org.phoenixctms.ctsms.web.LoggingListener</listener-class>
+	</listener>
+	<listener>
 		<listener-class>org.phoenixctms.ctsms.web.LogoutListener</listener-class>
 	</listener>
 	<listener>
