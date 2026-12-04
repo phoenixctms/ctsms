@@ -1278,6 +1278,11 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 		return MessageFormat.format("{0}{1}_result_list", getDBModule().getValue(), isPicker() ? "_picker" : "");
 	}
 
+	// preRenderView of the search input: the criterion messages of the search run while the view was built (initial page load)
+	public void addPendingCriterionMessages() {
+		Messages.addPendingCriterionMessages();
+	}
+
 	public void updateIntermediateSets() {
 		instantCriteria = null;
 		parsed = true;
@@ -1294,10 +1299,8 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 			intermediateSets = intermediateSetSummary.getSets();
 			updateIntermediateSetSteps(new IntermediateSetSteps(intermediateSetSummary, tieVOsMap));
 		} catch (ServiceException e) {
-			if (e.getData() != null) {
-				Messages.addCriterionMessages(e.getData(), FacesMessage.SEVERITY_ERROR, e.getMessage());
-			}
-			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+			// at the criterion and once in the global messages (without a criterion index only there):
+			Messages.addCriterionMessages(e.getData(), FacesMessage.SEVERITY_ERROR, e.getMessage());
 		} catch (AuthenticationException e) {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
 			WebUtil.publishException(e);
