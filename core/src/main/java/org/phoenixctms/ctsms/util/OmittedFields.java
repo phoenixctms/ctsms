@@ -6,6 +6,9 @@ import java.util.Iterator;
 
 import org.phoenixctms.ctsms.vo.BankAccountInVO;
 import org.phoenixctms.ctsms.vo.BankAccountOutVO;
+import org.phoenixctms.ctsms.vo.CriterionInVO;
+import org.phoenixctms.ctsms.vo.CriterionInstantVO;
+import org.phoenixctms.ctsms.vo.CriterionOutVO;
 import org.phoenixctms.ctsms.vo.DiagnosisInVO;
 import org.phoenixctms.ctsms.vo.DiagnosisOutVO;
 import org.phoenixctms.ctsms.vo.FileContentInVO;
@@ -224,6 +227,50 @@ public final class OmittedFields {
 
 	public static boolean isOmitted(String property) {
 		return protectedCriterionProperties.contains(property);
+	}
+
+	/**
+	 * @return the value as exception message argument: masked in the error log if the field is omitted
+	 */
+	public static Object messageArgument(Class vo, String fieldName, Object value) {
+		return isOmitted(vo, fieldName, false) ? new ProtectedMessageArgument(value) : value;
+	}
+
+	/**
+	 * Replaces the value of a criterion of a protected property (isOmitted(String)): the string value is obfuscated, any
+	 * other value (the date of birth is a date) is removed.
+	 */
+	public static void obfuscateValue(CriterionInVO criterion) {
+		criterion.setStringValue(CoreUtil.OBFUSCATED_STRING);
+		criterion.setLongValue(null);
+		criterion.setFloatValue(null);
+		criterion.setDateValue(null);
+		criterion.setTimeValue(null);
+		criterion.setTimestampValue(null);
+	}
+
+	/**
+	 * @see #obfuscateValue(CriterionInVO)
+	 */
+	public static void obfuscateValue(CriterionInstantVO criterion) {
+		criterion.setStringValue(CoreUtil.OBFUSCATED_STRING);
+		criterion.setLongValue(null);
+		criterion.setFloatValue(null);
+		criterion.setDateValue(null);
+		criterion.setTimeValue(null);
+		criterion.setTimestampValue(null);
+	}
+
+	/**
+	 * @see #obfuscateValue(CriterionInVO)
+	 */
+	public static void obfuscateValue(CriterionOutVO criterion) {
+		criterion.setStringValue(CoreUtil.OBFUSCATED_STRING);
+		criterion.setLongValue(null);
+		criterion.setFloatValue(null);
+		criterion.setDateValue(null);
+		criterion.setTimeValue(null);
+		criterion.setTimestampValue(null);
 	}
 
 	private static void omitFields(HashMap<Class, HashSet<String>> fieldMap, XStream xstream) {
