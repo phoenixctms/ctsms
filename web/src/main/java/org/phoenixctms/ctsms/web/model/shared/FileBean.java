@@ -618,7 +618,8 @@ public class FileBean extends ManagedBeanBase {
 		if (out != null) {
 			String publicFileUrlFormat = Settings.getString(SettingCodes.PUBLIC_FILE_SIGNUP_URL, Bundle.SETTINGS, DefaultSettings.PUBLIC_FILE_SIGNUP_URL);
 			if (!CommonUtil.isEmptyString(publicFileUrlFormat)) {
-				return MessageFormat.format(publicFileUrlFormat, WebUtil.getHttpBaseUrl(), Long.toString(out.getId()));
+				// {0} base URL, {1} file id, {2} language of the user (e.g. for Signup's lang parameter)
+				return MessageFormat.format(publicFileUrlFormat, WebUtil.getHttpBaseUrl(), Long.toString(out.getId()), WebUtil.getLocale().getLanguage());
 			}
 		}
 		return null;

@@ -2,6 +2,7 @@ package org.phoenixctms.ctsms.vocycle;
 
 import java.text.MessageFormat;
 import java.util.HashMap;
+import java.util.Locale;
 
 import org.phoenixctms.ctsms.domain.Proband;
 import org.phoenixctms.ctsms.domain.ProbandDao;
@@ -17,6 +18,8 @@ import org.phoenixctms.ctsms.domain.User;
 import org.phoenixctms.ctsms.domain.UserDao;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
+import org.phoenixctms.ctsms.util.L10nUtil;
+import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
@@ -99,11 +102,16 @@ public class ProbandListEntryGraph extends GraphCycle1Helper<ProbandListEntry, P
 		probandListStatusEntryDao.toProbandListStatusEntryOutVO(source, target, voMap);
 	}
 
-	private static String getInquirySignupUrl(ProbandListEntry listEntry) {
+	/**
+	 * The Signup link of a list entry's inquiries (inquiry_signup_url): {0} base URL, {1} beacon, {2} list entry id,
+	 * {3} language (of the locale, e.g. for Signup's lang parameter).
+	 */
+	public static String getInquirySignupUrl(ProbandListEntry listEntry, Locale locale) {
 		if (listEntry != null) {
 			String signupUrlFormat = Settings.getString(SettingCodes.INQUIRY_SIGNUP_URL, Bundle.SETTINGS, DefaultSettings.INQUIRY_SIGNUP_URL);
 			if (!CommonUtil.isEmptyString(signupUrlFormat)) {
-				return MessageFormat.format(signupUrlFormat, Settings.getHttpBaseUrl(), listEntry.getBeacon(), Long.toString(listEntry.getId()));
+				return MessageFormat.format(signupUrlFormat, Settings.getHttpBaseUrl(), listEntry.getBeacon(), Long.toString(listEntry.getId()),
+						locale != null ? locale.getLanguage() : "");
 			}
 		}
 		return null;
@@ -129,6 +137,6 @@ public class ProbandListEntryGraph extends GraphCycle1Helper<ProbandListEntry, P
 		if (modifiedUser != null) {
 			target.setModifiedUser(userDao.toUserOutVO(modifiedUser));
 		}
-		target.setInquirySignupUrl(getInquirySignupUrl(source));
+		target.setInquirySignupUrl(getInquirySignupUrl(source, L10nUtil.getLocale(Locales.USER)));
 	}
 }
