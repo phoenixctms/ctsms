@@ -123,6 +123,18 @@ public class ErrorLoggerTest {
 	}
 
 	@Test
+	public void testEmptyCredentialsStayEmpty() throws Exception {
+		Method method = UserService.class.getMethod("setPassword", AuthenticationVO.class, String.class, String.class, boolean.class);
+		AuthenticationVO auth = new AuthenticationVO();
+		auth.setPassword("");
+		Object[] logArgs = new ErrorLogger().getLogArguments(method, new Object[] { auth, "", null, true });
+		Assert.assertEquals(((AuthenticationVO) logArgs[0]).getPassword(), "");
+		Assert.assertNull(((AuthenticationVO) logArgs[0]).getJwt());
+		Assert.assertEquals(logArgs[1], "");
+		Assert.assertNull(logArgs[2]);
+	}
+
+	@Test
 	public void testProbandDuplicatesNameAndDateOfBirthMasked() throws Exception {
 		Method method = ProbandService.class.getMethod("getProbandDuplicates", AuthenticationVO.class, String.class, String.class, Date.class, Long.class, Integer.class);
 		Object[] logArgs = new ErrorLogger().getLogArguments(method, new Object[] { null, "Max", "Mustermann", new Date(0L), 5L, 10 });
@@ -138,9 +150,11 @@ public class ErrorLoggerTest {
 		LinkedHashSet<CriterionInVO> criterions = new LinkedHashSet<CriterionInVO>();
 		criterions.add(createCriterion(PROTECTED_PROPERTY_ID, null, dateOfBirth));
 		criterions.add(createCriterion(OTHER_PROPERTY_ID, "4711", null));
+		criterions.add(null);
 		Object[] logArgs = errorLogger.getLogArguments(getSearchMethod(), new Object[] { null, null, criterions, null, null });
 		CriterionInVO[] logCriterions = ((Collection<CriterionInVO>) logArgs[2]).toArray(new CriterionInVO[0]);
-		Assert.assertEquals(logCriterions.length, 2);
+		Assert.assertEquals(logCriterions.length, 3);
+		Assert.assertNull(logCriterions[2]);
 		Assert.assertNull(logCriterions[0].getDateValue());
 		Assert.assertEquals(logCriterions[0].getStringValue(), CoreUtil.OBFUSCATED_STRING);
 		Assert.assertEquals(logCriterions[1].getStringValue(), "4711");
