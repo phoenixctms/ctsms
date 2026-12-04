@@ -30,7 +30,7 @@ import org.slf4j.bridge.SLF4JBridgeHandler;
  * so log4j does not configure itself.
  * <p>
  * java.util.logging is only routed where its root logger belongs to ctsms: in dbtool (own JVM) and in Tomcat, which
- * gives each web application its own (JULI). In other servers (e.g. Payara) the root logger and its handlers are the
+ * gives each web application its own (JULI). In other servers the root logger and its handlers are the
  * server's, so java.util.logging is left to the server's log there.
  */
 public final class Logging {
