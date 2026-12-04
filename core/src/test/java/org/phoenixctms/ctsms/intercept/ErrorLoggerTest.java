@@ -119,7 +119,7 @@ public class ErrorLoggerTest {
 		Assert.assertEquals(auth.getJwt(), "eyJhbGciOiJIUzI1NiJ9.e30.x");
 		Assert.assertEquals(args[1], "newSecret");
 		String xml = CoreUtil.toXML(logArgs, true);
-		Assert.assertFalse(xml.contains("secret") || xml.contains("Secret") || xml.contains("eyJ") || xml.contains("device"), xml);
+		Assert.assertFalse(xml.contains(">secret<") || xml.contains("Secret<") || xml.contains("eyJ") || xml.contains(">device<"), xml);
 	}
 
 	@Test

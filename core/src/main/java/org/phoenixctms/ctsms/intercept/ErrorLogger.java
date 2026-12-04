@@ -176,15 +176,15 @@ public class ErrorLogger implements ThrowsAdvice {
 		for (int i = 0; i < result.length; i++) {
 			if (result[i] instanceof AuthenticationVO) {
 				AuthenticationVO auth = new AuthenticationVO((AuthenticationVO) result[i]);
-				auth.setPassword(CoreUtil.OBFUSCATED_STRING);
-				auth.setLocalPassword(CoreUtil.OBFUSCATED_STRING);
-				auth.setOtp(CoreUtil.OBFUSCATED_STRING);
-				auth.setJwt(CoreUtil.OBFUSCATED_STRING);
-				auth.setDeviceToken(CoreUtil.OBFUSCATED_STRING);
+				auth.setPassword(mask(auth.getPassword()));
+				auth.setLocalPassword(mask(auth.getLocalPassword()));
+				auth.setOtp(mask(auth.getOtp()));
+				auth.setJwt(mask(auth.getJwt()));
+				auth.setDeviceToken(mask(auth.getDeviceToken()));
 				result[i] = auth;
 			} else if (result[i] instanceof PasswordInVO) {
 				PasswordInVO password = new PasswordInVO((PasswordInVO) result[i]);
-				password.setPassword(CoreUtil.OBFUSCATED_STRING);
+				password.setPassword(mask(password.getPassword()));
 				result[i] = password;
 			} else if (result[i] instanceof CriterionInVO) {
 				if (protectedPropertyIds == null) {
@@ -214,6 +214,11 @@ public class ErrorLogger implements ThrowsAdvice {
 			}
 		}
 		return result;
+	}
+
+	// an empty value stays empty, to not suggest one was given
+	private static String mask(String value) {
+		return value != null ? CoreUtil.OBFUSCATED_STRING : null;
 	}
 
 	private static CriterionInVO getLogCriterion(CriterionInVO criterion, Set<Long> protectedPropertyIds) {
