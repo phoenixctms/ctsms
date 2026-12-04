@@ -14,6 +14,7 @@ import org.phoenixctms.ctsms.util.CheckIDUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
+import org.phoenixctms.ctsms.util.OmittedFields;
 import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
 import org.phoenixctms.ctsms.util.ServiceUtil;
 import org.phoenixctms.ctsms.util.SettingCodes;
@@ -54,7 +55,8 @@ public class ProbandAddressTypeTagAdapter extends TagAdapter<Proband, AddressTyp
 		ServiceUtil.checkProbandLocked(root);
 		Pattern zipCodeRegExp = Settings.getRegexp(SettingCodes.ZIP_CODE_REGEXP, Bundle.SETTINGS, DefaultSettings.ZIP_CODE_REGEXP);
 		if (zipCodeRegExp != null && !zipCodeRegExp.matcher(tagValueIn.getZipCode()).find()) {
-			throw L10nUtil.initServiceException(ServiceExceptionCodes.INVALID_ZIP_CODE, tagValueIn.getZipCode(), zipCodeRegExp.pattern());
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INVALID_ZIP_CODE,
+					OmittedFields.messageArgument(ProbandAddressInVO.class, "zipCode", tagValueIn.getZipCode()), zipCodeRegExp.pattern());
 		}
 		if (root.isPerson() && !tag.isProband()) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.ADDRESS_TYPE_NOT_FOR_PERSON_ENTRIES, L10nUtil.getAddressTypeName(Locales.USER, tag.getNameL10nKey()));

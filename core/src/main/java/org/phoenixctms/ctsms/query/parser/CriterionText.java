@@ -24,6 +24,8 @@ import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
+import org.phoenixctms.ctsms.util.OmittedFields;
+import org.phoenixctms.ctsms.util.ProtectedMessageArgument;
 import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
 import org.phoenixctms.ctsms.vo.CriterionInVO;
 import org.phoenixctms.ctsms.vo.CriterionInstantVO;
@@ -684,7 +686,7 @@ final class CriterionText {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_INVALID, "criterions");
 			}
 		} else {
-			throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_INVALID, text);
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_INVALID, new ProtectedMessageArgument(text));
 		}
 		ArrayList<CriterionInVO> criterions = new ArrayList<CriterionInVO>();
 		for (int i = 0; i < criterionsArray.size(); i++) {
@@ -922,7 +924,7 @@ final class CriterionText {
 				}
 			}
 		} catch (RuntimeException e) {
-			throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_INVALID, element.toString());
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_INVALID, new ProtectedMessageArgument(element.toString()));
 		}
 		return null;
 	}
@@ -1018,7 +1020,7 @@ final class CriterionText {
 		} catch (ServiceException e) {
 			throw e;
 		} catch (RuntimeException e) {
-			throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_INVALID_VALUE, propertyLabel(property), element.toString());
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_INVALID_VALUE, propertyLabel(property), valueArgument(property, element.toString()));
 		}
 	}
 
@@ -1029,7 +1031,7 @@ final class CriterionText {
 		String trimmed = value.trim();
 		if (isNamedValueProperty(property)) {
 			if (!catalog.parser.applyNamedCriterionValue(criterion, property, trimmed)) {
-				throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_INVALID_VALUE, propertyLabel(property), trimmed);
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_INVALID_VALUE, propertyLabel(property), valueArgument(property, trimmed));
 			}
 			return;
 		}
@@ -1046,7 +1048,7 @@ final class CriterionText {
 				Object item = CoreUtil.getEnumerationItem(property.getEntityName(), trimmed);
 				criterion.setStringValue(item == null ? trimmed : item.toString());
 			} catch (Exception e) {
-				throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_INVALID_VALUE, propertyLabel(property), trimmed);
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_INVALID_VALUE, propertyLabel(property), valueArgument(property, trimmed));
 			}
 			return;
 		}
@@ -1058,14 +1060,14 @@ final class CriterionText {
 			CommonUtil.setCriterionValueFromString(criterion, type, trimmed, catalog.userDateFormat, catalog.userDecimalSeparator);
 		} catch (RuntimeException first) {
 			if (!setAlternateValue(criterion, type, trimmed)) {
-				throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_INVALID_VALUE, propertyLabel(property), trimmed);
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_INVALID_VALUE, propertyLabel(property), valueArgument(property, trimmed));
 			}
 			return;
 		}
 		if ((CriterionValueType.FLOAT.equals(type) || CriterionValueType.FLOAT_HASH.equals(type)) && criterion.getFloatValue() == null) {
 			Float dotted = CommonUtil.parseFloat(trimmed, ".");
 			if (dotted == null) {
-				throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_INVALID_VALUE, propertyLabel(property), trimmed);
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_INVALID_VALUE, propertyLabel(property), valueArgument(property, trimmed));
 			}
 			criterion.setFloatValue(dotted);
 		}
@@ -1272,12 +1274,23 @@ final class CriterionText {
 		return out.toString();
 	}
 
-	private static String snippet(String text, int offset) {
+	/**
+	 * The text at the offset, for an error message. Masked in the error log, since it can hold any value typed (personal
+	 * data such as a name or a date of birth).
+	 */
+	private static ProtectedMessageArgument snippet(String text, int offset) {
 		if (offset >= text.length()) {
-			return "";
+			return new ProtectedMessageArgument("");
 		}
 		int end = Math.min(text.length(), offset + 80);
-		return text.substring(offset, end).replace('\n', ' ').replace('\r', ' ').trim();
+		return new ProtectedMessageArgument(text.substring(offset, end).replace('\n', ' ').replace('\r', ' ').trim());
+	}
+
+	/**
+	 * A value for an error message, masked in the error log if the property is protected (OmittedFields).
+	 */
+	private static Object valueArgument(CriterionProperty property, String value) {
+		return OmittedFields.isOmitted(property.getProperty()) ? new ProtectedMessageArgument(value) : value;
 	}
 
 	private static void sortByLength(List<NamedId> names) {

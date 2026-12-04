@@ -410,7 +410,7 @@ public class SearchServiceImpl
 				obfuscatedCriterion.setCriteria(result);
 				CriterionPropertyVO property = obfuscatedCriterion.getProperty();
 				if (property != null && OmittedFields.isOmitted(property.getProperty())) {
-					obfuscatedCriterion.setStringValue(CoreUtil.OBFUSCATED_STRING);
+					OmittedFields.obfuscateValue(obfuscatedCriterion);
 				}
 				obfuscatedCriterions.add(obfuscatedCriterion);
 			}
@@ -1523,7 +1523,7 @@ public class SearchServiceImpl
 					property = criterionPropertyDao.load(obfuscatedCriterion.getPropertyId());
 				}
 				if (property != null && OmittedFields.isOmitted(property.getProperty())) {
-					obfuscatedCriterion.setStringValue(CoreUtil.OBFUSCATED_STRING);
+					OmittedFields.obfuscateValue(obfuscatedCriterion);
 				}
 				obfuscatedCriterions.add(obfuscatedCriterion);
 			}

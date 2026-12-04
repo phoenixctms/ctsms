@@ -1,0 +1,160 @@
+// This file is part of the Phoenix CTMS project (www.phoenixctms.org),
+// distributed under LGPL v2.1. Copyright (C) 2011 - 2026.
+//
+package org.phoenixctms.ctsms.intercept;
+
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+import org.phoenixctms.ctsms.domain.CriterionProperty;
+import org.phoenixctms.ctsms.domain.CriterionPropertyDao;
+import org.phoenixctms.ctsms.service.proband.ProbandService;
+import org.phoenixctms.ctsms.service.shared.DepartmentService;
+import org.phoenixctms.ctsms.service.shared.SearchService;
+import org.phoenixctms.ctsms.service.shared.ToolsService;
+import org.phoenixctms.ctsms.service.user.UserService;
+import org.phoenixctms.ctsms.util.CoreUtil;
+import org.phoenixctms.ctsms.vo.AuthenticationVO;
+import org.phoenixctms.ctsms.vo.CriteriaInVO;
+import org.phoenixctms.ctsms.vo.CriterionInVO;
+import org.phoenixctms.ctsms.vo.PSFVO;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+/**
+ * The database error log gets the arguments of a failed service method with passwords, tokens and personal data masked,
+ * and the arguments themselves stay untouched.
+ */
+public class ErrorLoggerTest {
+
+	private final static Class[] SERVICES = new Class[] { DepartmentService.class, ProbandService.class, SearchService.class, ToolsService.class, UserService.class };
+	private final static long PROTECTED_PROPERTY_ID = 1L;
+	private final static long OTHER_PROPERTY_ID = 2L;
+
+	private static CriterionInVO createCriterion(long propertyId, String stringValue, Date dateValue) {
+		CriterionInVO criterion = new CriterionInVO();
+		criterion.setPropertyId(propertyId);
+		criterion.setStringValue(stringValue);
+		criterion.setDateValue(dateValue);
+		return criterion;
+	}
+
+	private static CriterionPropertyDao createCriterionPropertyDao() {
+		final ArrayList<CriterionProperty> properties = new ArrayList<CriterionProperty>();
+		properties.add(createProperty(PROTECTED_PROPERTY_ID, "proband.personParticulars.dateOfBirthHash"));
+		properties.add(createProperty(OTHER_PROPERTY_ID, "proband.id"));
+		return (CriterionPropertyDao) Proxy.newProxyInstance(ErrorLoggerTest.class.getClassLoader(), new Class[] { CriterionPropertyDao.class },
+				new InvocationHandler() {
+
+					@Override
+					public Object invoke(Object proxy, Method method, Object[] args) {
+						if ("findByModule".equals(method.getName())) {
+							return properties;
+						}
+						throw new UnsupportedOperationException(method.getName());
+					}
+				});
+	}
+
+	private static CriterionProperty createProperty(long id, String property) {
+		CriterionProperty result = CriterionProperty.Factory.newInstance();
+		result.setId(id);
+		result.setProperty(property);
+		return result;
+	}
+
+	private static Method getSearchMethod() throws NoSuchMethodException {
+		return SearchService.class.getMethod("searchProband", AuthenticationVO.class, CriteriaInVO.class, Set.class, Integer.class, PSFVO.class);
+	}
+
+	@Test
+	public void testProtectedParametersExist() {
+		HashSet<String> found = new HashSet<String>();
+		for (Class service : SERVICES) {
+			for (Method method : service.getMethods()) {
+				String key = ErrorLogger.getProtectedParametersKey(service, method.getName(), method.getParameterTypes().length);
+				int[] positions = ErrorLogger.PROTECTED_PARAMETERS.get(key);
+				if (positions != null) {
+					found.add(key);
+					for (int position : positions) {
+						Class type = method.getParameterTypes()[position];
+						Assert.assertTrue(String.class.equals(type) || Date.class.equals(type), key + " parameter " + position + " is " + type.getName());
+					}
+				}
+			}
+		}
+		Set<String> missing = new HashSet<String>(ErrorLogger.PROTECTED_PARAMETERS.keySet());
+		missing.removeAll(found);
+		Assert.assertTrue(missing.isEmpty(), "no such service method: " + missing);
+	}
+
+	@Test
+	public void testPasswordsAndTokensMasked() throws Exception {
+		Method method = UserService.class.getMethod("setPassword", AuthenticationVO.class, String.class, String.class, boolean.class);
+		AuthenticationVO auth = new AuthenticationVO();
+		auth.setUsername("phoenix");
+		auth.setPassword("secret");
+		auth.setJwt("eyJhbGciOiJIUzI1NiJ9.e30.x");
+		auth.setDeviceToken("device");
+		Object[] args = new Object[] { auth, "newSecret", "oldSecret", true };
+		Object[] logArgs = new ErrorLogger().getLogArguments(method, args);
+		AuthenticationVO logAuth = (AuthenticationVO) logArgs[0];
+		Assert.assertEquals(logAuth.getUsername(), "phoenix");
+		Assert.assertEquals(logAuth.getPassword(), CoreUtil.OBFUSCATED_STRING);
+		Assert.assertEquals(logAuth.getJwt(), CoreUtil.OBFUSCATED_STRING);
+		Assert.assertEquals(logAuth.getDeviceToken(), CoreUtil.OBFUSCATED_STRING);
+		Assert.assertEquals(logArgs[1], CoreUtil.OBFUSCATED_STRING);
+		Assert.assertEquals(logArgs[2], CoreUtil.OBFUSCATED_STRING);
+		Assert.assertEquals(logArgs[3], true);
+		// the arguments the service method got stay as they are
+		Assert.assertEquals(auth.getPassword(), "secret");
+		Assert.assertEquals(auth.getJwt(), "eyJhbGciOiJIUzI1NiJ9.e30.x");
+		Assert.assertEquals(args[1], "newSecret");
+		String xml = CoreUtil.toXML(logArgs, true);
+		Assert.assertFalse(xml.contains("secret") || xml.contains("Secret") || xml.contains("eyJ") || xml.contains("device"), xml);
+	}
+
+	@Test
+	public void testProbandDuplicatesNameAndDateOfBirthMasked() throws Exception {
+		Method method = ProbandService.class.getMethod("getProbandDuplicates", AuthenticationVO.class, String.class, String.class, Date.class, Long.class, Integer.class);
+		Object[] logArgs = new ErrorLogger().getLogArguments(method, new Object[] { null, "Max", "Mustermann", new Date(0L), 5L, 10 });
+		Assert.assertEquals(Arrays.asList(logArgs),
+				Arrays.asList(new Object[] { null, CoreUtil.OBFUSCATED_STRING, CoreUtil.OBFUSCATED_STRING, CoreUtil.OBFUSCATED_STRING, 5L, 10 }));
+	}
+
+	@Test
+	public void testProtectedCriterionValuesMasked() throws Exception {
+		ErrorLogger errorLogger = new ErrorLogger();
+		errorLogger.setCriterionPropertyDao(createCriterionPropertyDao());
+		Date dateOfBirth = new Date(0L);
+		LinkedHashSet<CriterionInVO> criterions = new LinkedHashSet<CriterionInVO>();
+		criterions.add(createCriterion(PROTECTED_PROPERTY_ID, null, dateOfBirth));
+		criterions.add(createCriterion(OTHER_PROPERTY_ID, "4711", null));
+		Object[] logArgs = errorLogger.getLogArguments(getSearchMethod(), new Object[] { null, null, criterions, null, null });
+		CriterionInVO[] logCriterions = ((Collection<CriterionInVO>) logArgs[2]).toArray(new CriterionInVO[0]);
+		Assert.assertEquals(logCriterions.length, 2);
+		Assert.assertNull(logCriterions[0].getDateValue());
+		Assert.assertEquals(logCriterions[0].getStringValue(), CoreUtil.OBFUSCATED_STRING);
+		Assert.assertEquals(logCriterions[1].getStringValue(), "4711");
+		// the criterions the service method got stay as they are
+		Assert.assertEquals(criterions.iterator().next().getDateValue(), dateOfBirth);
+	}
+
+	@Test
+	public void testCriterionValuesMaskedWithoutProperties() throws Exception {
+		// the property ids cannot be loaded: no value is kept
+		ArrayList<CriterionInVO> criterions = new ArrayList<CriterionInVO>();
+		criterions.add(createCriterion(OTHER_PROPERTY_ID, "4711", null));
+		Object[] logArgs = new ErrorLogger().getLogArguments(getSearchMethod(), new Object[] { null, null, criterions, null, null });
+		Assert.assertEquals(((Collection<CriterionInVO>) logArgs[2]).iterator().next().getStringValue(), CoreUtil.OBFUSCATED_STRING);
+		Assert.assertEquals(criterions.get(0).getStringValue(), "4711");
+	}
+}

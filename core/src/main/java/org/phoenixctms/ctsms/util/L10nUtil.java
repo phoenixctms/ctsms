@@ -1199,11 +1199,16 @@ public final class L10nUtil {
 		return CommonUtil.getString(l10nKey, getBundle(locale, visitTypesBundleBasename), DefaultMessages.VISIT_TYPE_NAME);
 	}
 
+	/**
+	 * @param args a ProtectedMessageArgument (a token) is shown in the message, but kept masked in the message arguments
+	 *            for the error log (getLogMessage)
+	 */
 	public static AuthenticationException initAuthenticationException(String errorCode, Object... args) {
-		String message = CommonUtil.getMessage(errorCode, args, getBundle(Locales.USER, authenticationExceptionMessagesBundleBasename),
+		String message = CommonUtil.getMessage(errorCode, ProtectedMessageArgument.unwrap(args), getBundle(Locales.USER, authenticationExceptionMessagesBundleBasename),
 				DefaultMessages.AUTHENTICATIONEXCEPTION_MESSAGE);
 		AuthenticationException result = new AuthenticationException(message);
 		result.setErrorCode(errorCode);
+		result.setMessageArguments(ProtectedMessageArgument.mask(args));
 		return result;
 	}
 
@@ -1215,11 +1220,34 @@ public final class L10nUtil {
 		return result;
 	}
 
+	/**
+	 * @param args a ProtectedMessageArgument is shown in the message, but kept masked in the message arguments for the error
+	 *            log (getLogMessage)
+	 */
 	public static ServiceException initServiceException(String errorCode, Object... args) {
-		String message = CommonUtil.getMessage(errorCode, args, getBundle(Locales.USER, serviceExceptionMessagesBundleBasename), DefaultMessages.SERVICEEXCEPTION_MESSAGE);
+		String message = CommonUtil.getMessage(errorCode, ProtectedMessageArgument.unwrap(args), getBundle(Locales.USER, serviceExceptionMessagesBundleBasename),
+				DefaultMessages.SERVICEEXCEPTION_MESSAGE);
 		ServiceException result = new ServiceException(message);
 		result.setErrorCode(errorCode);
+		result.setMessageArguments(ProtectedMessageArgument.mask(args));
 		return result;
+	}
+
+	/**
+	 * The message of an exception for the error log and the log lines, with the personal data and tokens in it
+	 * (ProtectedMessageArgument) masked.
+	 */
+	public static String getLogMessage(Throwable t) {
+		if (t instanceof ServiceException && ((ServiceException) t).getMessageArguments() != null) {
+			ServiceException e = (ServiceException) t;
+			return CommonUtil.getMessage(e.getErrorCode(), e.getMessageArguments(), getBundle(Locales.USER, serviceExceptionMessagesBundleBasename),
+					DefaultMessages.SERVICEEXCEPTION_MESSAGE);
+		} else if (t instanceof AuthenticationException && ((AuthenticationException) t).getMessageArguments() != null) {
+			AuthenticationException e = (AuthenticationException) t;
+			return CommonUtil.getMessage(e.getErrorCode(), e.getMessageArguments(), getBundle(Locales.USER, authenticationExceptionMessagesBundleBasename),
+					DefaultMessages.AUTHENTICATIONEXCEPTION_MESSAGE);
+		}
+		return t.getMessage();
 	}
 
 	private L10nUtil() {

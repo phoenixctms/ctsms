@@ -10,9 +10,13 @@ import java.util.regex.PatternSyntaxException;
 
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.util.L10nUtil;
+import org.phoenixctms.ctsms.util.OmittedFields;
 import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
 
 public abstract class TagAdapter<ROOT, TAG, TAGVALUE, VO> {
+
+	// the field getValue reads
+	private final static String VALUE_FIELD_NAME = "value";
 
 	protected abstract ROOT checkRootId(Long rootId) throws ServiceException;
 
@@ -57,10 +61,12 @@ public abstract class TagAdapter<ROOT, TAG, TAGVALUE, VO> {
 					}
 					if (tagValuePattern != null && !tagValuePattern.matcher(getValue(tagValueIn)).find()) {
 						String mismatchMsgL10nKey = getMismatchL10nKey(tag);
+						// a proband's tag or contact detail value is personal data: masked in the error log
+						Object value = OmittedFields.messageArgument(tagValueIn.getClass(), VALUE_FIELD_NAME, getValue(tagValueIn));
 						if (mismatchMsgL10nKey != null && mismatchMsgL10nKey.length() > 0) {
-							throw L10nUtil.initServiceException(mismatchMsgL10nKey, getValue(tagValueIn), regExp);
+							throw L10nUtil.initServiceException(mismatchMsgL10nKey, value, regExp);
 						} else {
-							throw L10nUtil.initServiceException(ServiceExceptionCodes.TAG_VALUE_INVALID, getValue(tagValueIn), regExp);
+							throw L10nUtil.initServiceException(ServiceExceptionCodes.TAG_VALUE_INVALID, value, regExp);
 						}
 					}
 				}

@@ -33,6 +33,7 @@ import org.phoenixctms.ctsms.util.DefaultMessages;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.MessageCodes;
+import org.phoenixctms.ctsms.util.ProtectedMessageArgument;
 import org.phoenixctms.ctsms.util.ServiceUtil;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
@@ -170,7 +171,7 @@ public class Authenticator {
 				audienceOut[0] = jws.getBody().getAudience();
 			}
 		} catch (Throwable t) {
-			AuthenticationException e = L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.INVALID_JWT, jwt);
+			AuthenticationException e = L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.INVALID_JWT, new ProtectedMessageArgument(jwt));
 			if (t instanceof RuntimeException) {
 				e.initCause(t.getCause());
 			} else {
@@ -208,11 +209,11 @@ public class Authenticator {
 			String jwtAudience = resolveCredentialsFromJwt(auth);
 			if (CommonUtil.DUTYROSTER_ICS_REALM.equals(jwtAudience)
 					&& (methodName == null || !DUTYROSTER_ICS_METHODS.contains(methodName))) {
-				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.INVALID_JWT, auth.getJwt());
+				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.INVALID_JWT, new ProtectedMessageArgument(auth.getJwt()));
 			}
 			if (CommonUtil.QUERY_TEXT_REALM.equals(jwtAudience)
 					&& (methodName == null || !QUERY_TEXT_METHODS.contains(methodName))) {
-				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.INVALID_JWT, auth.getJwt());
+				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.INVALID_JWT, new ProtectedMessageArgument(auth.getJwt()));
 			}
 			User user = null;
 			try {
