@@ -14,7 +14,7 @@
 			rendered="#{rendered}"
 			columns="2"
 			cellpadding="0"
-			styleClass="ctsms-rowexpansion-panelgrid"
+			styleClass="ctsms-rowexpansion-panelgrid ctsms-changecomment-panelgrid"
 			columnClasses="ctsms-systemmessage-left-column,ctsms-systemmessage-right-column">
 			<h:panelGrid
 				columns="1"
@@ -36,8 +36,8 @@
 			</h:panelGrid>
 			<h:panelGrid
 				columns="1"
-				cellpadding="2"
-				columnClasses="ctsms-text-column-bold">
+				cellpadding="0"
+				styleClass="ui-widget-content ui-corner-all ctsms-changecomment-frame">
 				<ui:include src="multiLineOutputText.xhtml">
 					<ui:param
 						name="multiLineText"
@@ -47,7 +47,7 @@
 						value="true" />
 					<ui:param
 						name="multiLineTextClass"
-						value="" />
+						value="ctsms-changecomment" />
 					<ui:param
 						name="escapeHtml"
 						value="#{!applicationScopeBean.htmlSystemMessageComments}" />
