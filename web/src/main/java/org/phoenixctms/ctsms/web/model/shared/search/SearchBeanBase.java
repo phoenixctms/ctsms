@@ -1810,6 +1810,10 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 			}
 			return false;
 		}
+		if (validated && CommonUtil.isEmptyString(answer.getQuery())) {
+			// the model ended without its query, so the editor gets the last one that parsed, which may be a probe and not the query it meant
+			Messages.addMessage(FacesMessage.SEVERITY_WARN, Labels.getStringLocalized("search_query_text_llm_last_checked"));
+		}
 		Integer maxCriterions = Integer.valueOf(Settings.getInt(SettingCodes.MAX_CRITERIONS, Bundle.SETTINGS, DefaultSettings.MAX_CRITERIONS));
 		queryText = result;
 		try {
@@ -2260,6 +2264,15 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 	}
 
 	private String queryTextScalarHint(CriterionValueType type) {
+		String hint = queryTextScalarTypeHint(type);
+		// an encrypted value, such as a proband's date of birth, compares only exactly: no ranges, so the model does not try > or like
+		if (type != null && type.name().endsWith("_HASH")) {
+			hint = hint + " (" + Labels.getStringLocalized("search_query_text_prompt_value_hash") + ")";
+		}
+		return hint;
+	}
+
+	private String queryTextScalarTypeHint(CriterionValueType type) {
 		if (type == null) {
 			return Labels.getStringLocalized("search_query_text_prompt_value_text");
 		}

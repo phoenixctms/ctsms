@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.Locale;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.phoenixctms.ctsms.domain.AddressTypeDao;
 import org.phoenixctms.ctsms.domain.ContactDetailTypeDao;
@@ -119,6 +121,12 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 		}
 	}
 
+	// the language the tie and restriction names of this thread's user are in; a map key cannot be null
+	private static Locale nameLocale() {
+		Locale locale = L10nUtil.getLocale(Locales.USER);
+		return locale != null ? locale : Locale.ROOT;
+	}
+
 	protected static boolean isSetOperator(org.phoenixctms.ctsms.enumeration.CriterionTie op) {
 		if (op != null) {
 			return org.phoenixctms.ctsms.enumeration.CriterionTie.UNION.equals(op)
@@ -129,10 +137,12 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 	}
 
 	private HashMap<Long, org.phoenixctms.ctsms.enumeration.CriterionTie> tieMap;
-	private HashMap<org.phoenixctms.ctsms.enumeration.CriterionTie, String> tieNameMap;
+	// the names are in the user's language. The parser is a singleton shared by all users, so it keeps one map per language:
+	// a single map would keep the language of its first caller, and the operators of other languages would not parse
+	private final ConcurrentHashMap<Locale, HashMap<org.phoenixctms.ctsms.enumeration.CriterionTie, String>> tieNameMaps = new ConcurrentHashMap<Locale, HashMap<org.phoenixctms.ctsms.enumeration.CriterionTie, String>>();
 	private HashMap<Long, CriterionProperty> propertyMap;
 	private HashMap<Long, org.phoenixctms.ctsms.enumeration.CriterionRestriction> restrictionMap;
-	private HashMap<org.phoenixctms.ctsms.enumeration.CriterionRestriction, String> restrictionNameMap;
+	private final ConcurrentHashMap<Locale, HashMap<org.phoenixctms.ctsms.enumeration.CriterionRestriction, String>> restrictionNameMaps = new ConcurrentHashMap<Locale, HashMap<org.phoenixctms.ctsms.enumeration.CriterionRestriction, String>>();
 	private CriterionPropertyDao criterionPropertyDao;
 	private CriterionRestrictionDao criterionRestrictionDao;
 	protected CriterionTieDao criterionTieDao;
@@ -715,10 +725,14 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 	}
 
 	HashMap<org.phoenixctms.ctsms.enumeration.CriterionRestriction, String> getRestrictionNameMap() {
-		if (restrictionNameMap == null) {
-			restrictionNameMap = QueryUtil.createCriterionRestrictionNameMap(criterionRestrictionDao);
+		Locale locale = nameLocale();
+		HashMap<org.phoenixctms.ctsms.enumeration.CriterionRestriction, String> names = restrictionNameMaps.get(locale);
+		if (names == null) {
+			// QueryUtil names them in Locales.USER, the language of this thread's user
+			names = QueryUtil.createCriterionRestrictionNameMap(criterionRestrictionDao);
+			restrictionNameMaps.putIfAbsent(locale, names);
 		}
-		return restrictionNameMap;
+		return names;
 	}
 
 	protected final String getSetOperationExpressionString(ArrayList<CriterionInstantVO> inputTokens) {
@@ -795,10 +809,13 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 	}
 
 	HashMap<org.phoenixctms.ctsms.enumeration.CriterionTie, String> getTieNameMap() {
-		if (tieNameMap == null) {
-			tieNameMap = QueryUtil.createCriterionTieNameMap(criterionTieDao);
+		Locale locale = nameLocale();
+		HashMap<org.phoenixctms.ctsms.enumeration.CriterionTie, String> names = tieNameMaps.get(locale);
+		if (names == null) {
+			names = QueryUtil.createCriterionTieNameMap(criterionTieDao);
+			tieNameMaps.putIfAbsent(locale, names);
 		}
-		return tieNameMap;
+		return names;
 	}
 
 	public TrialDao getTrialDao() {

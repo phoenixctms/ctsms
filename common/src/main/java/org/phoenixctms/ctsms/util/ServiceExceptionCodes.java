@@ -906,6 +906,7 @@ public interface ServiceExceptionCodes {
 	public static final String CRITERION_TEXT_UNKNOWN_PROPERTY = "criterion_text_unknown_property";
 	public static final String CRITERION_TEXT_AMBIGUOUS_PROPERTY = "criterion_text_ambiguous_property";
 	public static final String CRITERION_TEXT_UNKNOWN_RESTRICTION = "criterion_text_unknown_restriction";
+	public static final String CRITERION_TEXT_UNKNOWN_RESTRICTION_FOR_PROPERTY = "criterion_text_unknown_restriction_for_property";
 	public static final String CRITERION_TEXT_UNKNOWN_TIE = "criterion_text_unknown_tie";
 	public static final String CRITERION_TEXT_INVALID_VALUE = "criterion_text_invalid_value";
 	public static final String CRITERION_TEXT_TOO_MANY = "criterion_text_too_many";

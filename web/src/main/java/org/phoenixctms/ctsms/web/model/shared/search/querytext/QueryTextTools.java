@@ -491,7 +491,7 @@ public class QueryTextTools {
 			}
 		}
 		if (propertyVO == null || !QueryTextValues.isLookup(propertyVO)) {
-			return reportError(SEARCH_PROPERTY_VALUES, ERROR_PREFIX + "no property " + property + " with values to look up");
+			return reportError(SEARCH_PROPERTY_VALUES, noLookupError(property, propertyVO));
 		}
 		try {
 			FieldCollection collection = valueCollection(propertyVO);
@@ -815,8 +815,45 @@ public class QueryTextTools {
 			return findProperty(PROBAND_LIST_ATTRIBUTE_PROPERTY) != null;
 		} else if (SEARCH_TRIAL_ECRF_FIELDS.equals(toolName)) {
 			return findProperty(ECRF_FIELD_PROPERTY) != null;
+		} else if (SEARCH_PROPERTY_VALUES.equals(toolName)) {
+			return !lookupPropertyNames(null).isEmpty();
 		}
 		return true;
+	}
+
+	/**
+	 * The names of the properties with values to look up, those containing the given text (case-insensitive) or all of them.
+	 */
+	private ArrayList<String> lookupPropertyNames(String containing) {
+		ArrayList<String> names = new ArrayList<String>();
+		if (properties == null) {
+			return names;
+		}
+		String part = CommonUtil.isEmptyString(containing) ? null : containing.trim().toLowerCase(Locale.ROOT);
+		Iterator<CriterionPropertyVO> it = properties.iterator();
+		while (it.hasNext()) {
+			CriterionPropertyVO propertyVO = it.next();
+			if (QueryTextValues.isLookup(propertyVO) && !CommonUtil.isEmptyString(propertyVO.getName())
+					&& (part == null || propertyVO.getName().toLowerCase(Locale.ROOT).contains(part)) && !names.contains(propertyVO.getName())) {
+				names.add(propertyVO.getName());
+			}
+		}
+		return names;
+	}
+
+	// why a property takes no values from searchPropertyValues, and what to do instead, so the model does not spend a round guessing
+	private String noLookupError(String property, CriterionPropertyVO propertyVO) {
+		if (propertyVO != null) {
+			StringBuilder error = new StringBuilder(ERROR_PREFIX).append(propertyVO.getName())
+					.append(" has no values to look up: write its value as Properties describes it");
+			if (!CommonUtil.isEmptyString(propertyVO.getEntityName()) && propertyVO.getEntityName().endsWith("Trial") && isAvailable(SEARCH_TRIALS)) {
+				error.append(", a trial by its name, which ").append(SEARCH_TRIALS).append(" finds");
+			}
+			return error.toString();
+		}
+		ArrayList<String> similar = lookupPropertyNames(property);
+		return ERROR_PREFIX + "no property " + property + " with values to look up"
+				+ (similar.isEmpty() ? "" : ". Properties with values to look up that contain " + property + ": " + String.join(", ", similar));
 	}
 
 	private boolean hasFieldCollections() {

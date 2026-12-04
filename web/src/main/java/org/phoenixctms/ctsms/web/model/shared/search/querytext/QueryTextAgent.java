@@ -56,6 +56,8 @@ public final class QueryTextAgent {
 	private static final String START_ATTRIBUTE = "start";
 	private static final String THREAD_NAME = "query-text-agent";
 	private static final long WATCHDOG_INTERVAL_MILLIS = 10000L;
+	// how often the model is asked to go on after an answer without a query
+	private static final int MAX_CONTINUE_REQUESTS = 2;
 	// how often the worker checks whether the model or a tool is still at work
 	private static final long STREAM_CHECK_INTERVAL_MILLIS = 1000L;
 	// the view polls every 2 s, but a poll can wait behind a long search in the ajax queue
@@ -188,7 +190,9 @@ public final class QueryTextAgent {
 						thoughts = new QueryTextStep(QueryTextStep.Kind.THOUGHTS, false, null, "search_query_text_step_thoughts", end);
 					}
 				} else {
-					step = new QueryTextStep(QueryTextStep.Kind.ROUND, false, null, "search_query_text_step_round_answer", roundNumber, duration);
+					// a reasoning model can end with its thinking only
+					step = new QueryTextStep(QueryTextStep.Kind.ROUND, false, null,
+							CommonUtil.isEmptyString(message.text()) ? "search_query_text_step_round_no_answer" : "search_query_text_step_round_answer", roundNumber, duration);
 				}
 				if (!CommonUtil.isEmptyString(message.text())) {
 					line.append("\n   answer: ").append(abbreviate(message.text()));
@@ -247,6 +251,11 @@ public final class QueryTextAgent {
 
 	private static boolean isBlank(String value) {
 		return value == null || value.trim().length() == 0;
+	}
+
+	// an answer with neither a query nor a note, e.g. empty, or only a title; a note alone says why nothing could be resolved
+	private static boolean isMissingQuery(QueryTextAnswer answer) {
+		return isBlank(answer.getQuery()) && isBlank(answer.getNote());
 	}
 
 	private static String getModel() {
@@ -444,9 +453,10 @@ public final class QueryTextAgent {
 			try {
 				String answer = complete(assistant.generate(request), run, tools);
 				QueryTextAnswer parsed = QueryTextAnswer.parse(answer);
-				if (isBlank(answer) && tools.getLastValidText() == null && !run.isTruncated() && run.isRunning() && !isBlank(continueRequest)) {
-					// reasoning models sometimes end with their thinking and no answer; ask once to go on with the lookups done so far
-					logger.info("query agent    empty answer, asking the model to continue");
+				// reasoning models sometimes end with their thinking and no answer. Ask to go on with the lookups done so far, also after a
+				// successful parseQuery: the last query that parsed may be a probe, such as a single criterion, and not the query the model meant
+				for (int i = 0; i < MAX_CONTINUE_REQUESTS && isMissingQuery(parsed) && !run.isTruncated() && run.isRunning() && !isBlank(continueRequest); i++) {
+					logger.info("query agent    answer without a query, asking the model to continue");
 					run.addStep(QueryTextStep.Kind.INFO, false, null, "search_query_text_step_continue");
 					answer = complete(assistant.generate(continueRequest), run, tools);
 					parsed = QueryTextAnswer.parse(answer);
