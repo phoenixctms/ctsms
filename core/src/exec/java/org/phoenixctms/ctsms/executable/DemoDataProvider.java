@@ -2504,6 +2504,9 @@ public class DemoDataProvider {
 				add(PermissionProfile.USER_MASTER_SEARCH);
 				add(PermissionProfile.INPUT_FIELD_MASTER_SEARCH);
 				add(PermissionProfile.MASS_MAIL_MASTER_SEARCH);
+				// one profile of each group, like dbtool -cu; the site module is disabled for the demo users:
+				add(PermissionProfile.DEPARTMENT_NO_ACCESS);
+				add(PermissionProfile.DEPARTMENT_NO_SEARCH);
 			}
 		});
 		return user;
