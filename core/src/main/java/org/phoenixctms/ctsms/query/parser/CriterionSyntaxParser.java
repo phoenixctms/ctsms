@@ -52,7 +52,7 @@ public class CriterionSyntaxParser extends CriterionParser {
 				CriterionInstantVO criterion = (CriterionInstantVO) e.getToken();
 				if (criterion != null) {
 					message.append(": ");
-					message.append(tokenToString(criterion));
+					message.append(tokenToString(criterion, obfuscateCriterions));
 				}
 				logger.debug(message.toString());
 			}

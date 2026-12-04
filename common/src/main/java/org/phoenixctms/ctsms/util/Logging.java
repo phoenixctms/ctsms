@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.Properties;
+import java.util.logging.Handler;
 import java.util.logging.Level;
 
 import org.apache.log4j.LogManager;
@@ -27,13 +28,21 @@ import org.slf4j.bridge.SLF4JBridgeHandler;
  * <p>
  * {@link #init()} has to run before anything logs: the configuration file is not named log4j.properties,
  * so log4j does not configure itself.
+ * <p>
+ * java.util.logging is only routed where its root logger belongs to ctsms: in dbtool (own JVM) and in Tomcat, which
+ * gives each web application its own (JULI). In other servers (e.g. Payara) the root logger and its handlers are the
+ * server's, so java.util.logging is left to the server's log there.
  */
 public final class Logging {
 
 	public static final String CONFIGURATION_FILE_NAME = "ctsms-logging.properties";
 	private static final String ROOT_LOGGER_KEY = "log4j.rootLogger";
 	private static final String LOGGER_KEY_PREFIX = "log4j.logger.";
+	private static final String TOMCAT_LOG_MANAGER = "org.apache.juli.ClassLoaderLogManager";
 	private static boolean initialized = false;
+	private static boolean julRouted = false;
+	private static final ArrayList<Handler> julRootHandlers = new ArrayList<Handler>();
+	private static Level julRootLevel = null;
 	// java.util.logging holds its loggers weakly, so a level set on one would get lost with it:
 	private static final ArrayList<java.util.logging.Logger> julLoggers = new ArrayList<java.util.logging.Logger>();
 
@@ -44,7 +53,8 @@ public final class Logging {
 		} else if ("TRACE".equals(level)) {
 			return Level.FINEST;
 		} else if ("DEBUG".equals(level)) {
-			return Level.FINE;
+			// the bridge passes FINE and FINER as DEBUG
+			return Level.FINER;
 		} else if ("INFO".equals(level)) {
 			return Level.INFO;
 		} else if ("WARN".equals(level)) {
@@ -59,9 +69,21 @@ public final class Logging {
 	}
 
 	/**
-	 * Configures log4j and routes java.util.logging to it. Further calls do nothing until {@link #shutdown()}.
+	 * Configures log4j and routes java.util.logging to it, for a program with its own JVM (dbtool). Further calls do
+	 * nothing until {@link #shutdown()}.
 	 */
-	public static synchronized void init() {
+	public static void init() {
+		init(true);
+	}
+
+	/**
+	 * Configures log4j for the web application; java.util.logging is routed to it only in Tomcat (see above).
+	 */
+	public static void initWebApplication() {
+		init(TOMCAT_LOG_MANAGER.equals(java.util.logging.LogManager.getLogManager().getClass().getName()));
+	}
+
+	private static synchronized void init(boolean routeJavaUtilLogging) {
 		if (initialized) {
 			return;
 		}
@@ -97,8 +119,12 @@ public final class Logging {
 			LogManager.resetConfiguration();
 			PropertyConfigurator.configure(properties);
 		}
-		routeJavaUtilLogging(properties);
 		Logger logger = LoggerFactory.getLogger(Logging.class);
+		if (routeJavaUtilLogging) {
+			routeJavaUtilLogging(properties);
+		} else {
+			logger.info("java.util.logging is left to the server ({})", java.util.logging.LogManager.getLogManager().getClass().getName());
+		}
 		if (files.size() > 0) {
 			logger.info("logging configured with {}", files);
 		}
@@ -117,9 +143,16 @@ public final class Logging {
 	}
 
 	private static void routeJavaUtilLogging(Properties properties) {
-		SLF4JBridgeHandler.removeHandlersForRootLogger();
-		SLF4JBridgeHandler.install();
 		java.util.logging.Logger root = java.util.logging.Logger.getLogger("");
+		// the console handler of WEB-INF/classes/logging.properties (Tomcat) or of the JRE (dbtool), restored by shutdown():
+		Handler[] handlers = root.getHandlers();
+		for (int i = 0; i < handlers.length; i++) {
+			root.removeHandler(handlers[i]);
+			julRootHandlers.add(handlers[i]);
+		}
+		julRootLevel = root.getLevel();
+		SLF4JBridgeHandler.install();
+		julRouted = true;
 		Level rootLevel = getJulLevel(properties.getProperty(ROOT_LOGGER_KEY, "INFO"));
 		// a level below INFO lets java.util.logging create a record for every FINE call, only to have it dropped:
 		root.setLevel(rootLevel != null ? rootLevel : Level.INFO);
@@ -145,7 +178,18 @@ public final class Logging {
 		if (!initialized) {
 			return;
 		}
-		SLF4JBridgeHandler.uninstall();
+		if (julRouted) {
+			SLF4JBridgeHandler.uninstall();
+			java.util.logging.Logger root = java.util.logging.Logger.getLogger("");
+			Iterator<Handler> it = julRootHandlers.iterator();
+			while (it.hasNext()) {
+				root.addHandler(it.next());
+			}
+			root.setLevel(julRootLevel);
+			julRootHandlers.clear();
+			julRootLevel = null;
+			julRouted = false;
+		}
 		julLoggers.clear();
 		LogManager.shutdown();
 		initialized = false;
