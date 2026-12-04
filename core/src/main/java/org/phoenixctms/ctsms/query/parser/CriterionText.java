@@ -524,6 +524,30 @@ final class CriterionText {
 		return null;
 	}
 
+	// the names of the operators a property takes, in the user's language, or null if they are not known
+	private static String restrictionNames(CriterionProperty property, Catalog catalog) {
+		if (property == null || property.getValidRestrictions() == null || property.getValidRestrictions().isEmpty() || catalog.parser == null) {
+			return null;
+		}
+		HashMap<org.phoenixctms.ctsms.enumeration.CriterionRestriction, String> names = catalog.parser.getRestrictionNameMap();
+		StringBuilder result = new StringBuilder();
+		Iterator it = property.getValidRestrictions().iterator();
+		while (it.hasNext()) {
+			Object item = it.next();
+			if (item instanceof CriterionRestriction) {
+				org.phoenixctms.ctsms.enumeration.CriterionRestriction restriction = ((CriterionRestriction) item).getRestriction();
+				String name = restriction == null ? null : names.get(restriction);
+				if (!CommonUtil.isEmptyString(name)) {
+					if (result.length() > 0) {
+						result.append(", ");
+					}
+					result.append(name.trim());
+				}
+			}
+		}
+		return result.length() > 0 ? result.toString() : null;
+	}
+
 	private static Set<Long> validRestrictionIds(CriterionProperty property) {
 		if (property == null || property.getValidRestrictions() == null || property.getValidRestrictions().isEmpty()) {
 			return null;
@@ -732,6 +756,19 @@ final class CriterionText {
 		return end;
 	}
 
+	/**
+	 * For tests: the restriction name a criterion reads at offset, matched among the given names like parseTerm does, or null.
+	 */
+	static String matchRestrictionName(String text, int offset, String[] names) {
+		List<NamedId> list = new ArrayList<NamedId>();
+		for (int i = 0; i < names.length; i++) {
+			addName(list, names[i], Long.valueOf(i + 1));
+		}
+		sortByLength(list);
+		NamedId match = matchLongest(text, offset, list);
+		return match == null ? null : match.name;
+	}
+
 	static int scanValueEnd(String text, int start, String[] tieNames, CriterionTie[] ties) {
 		HashMap<Long, CriterionTie> tieMap = new HashMap<Long, CriterionTie>();
 		ArrayList<NamedId> names = new ArrayList<NamedId>();
@@ -783,6 +820,12 @@ final class CriterionText {
 		}
 		NamedId restriction = matchLongest(text, i, catalog.restrictionNames, validRestrictionIds(propertyEntity));
 		if (restriction == null) {
+			// naming the operators the property takes helps with properties that take few, such as an encrypted date with only = and !=
+			String allowed = restrictionNames(propertyEntity, catalog);
+			if (allowed != null) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_UNKNOWN_RESTRICTION_FOR_PROPERTY, snippet(text, i), propertyLabel(propertyEntity),
+						allowed);
+			}
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_UNKNOWN_RESTRICTION, snippet(text, i));
 		}
 		org.phoenixctms.ctsms.enumeration.CriterionRestriction restrictionEnum = catalog.restrictions.get(restriction.id);
