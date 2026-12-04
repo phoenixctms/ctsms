@@ -111,6 +111,8 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
 import org.phoenixctms.ctsms.vo.UserSettingsInVO;
 import org.phoenixctms.ctsms.vo.VariablePeriodVO;
 import org.phoenixctms.ctsms.vo.VisitOutVO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.w3c.dom.DOMImplementation;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -128,6 +130,9 @@ import fr.marcwrobel.jbanking.bic.Bic;
 import fr.marcwrobel.jbanking.iban.Iban;
 
 public final class CommonUtil {
+
+	// first, the static fields below log while they are set up:
+	private final static Logger logger = LoggerFactory.getLogger(CommonUtil.class);
 
 	public enum EllipsisPlacement {
 		LEADING, MID, TRAILING
@@ -1627,7 +1632,7 @@ public final class CommonUtil {
 			try {
 				ip = getLocalHostLANAddress().getHostAddress();
 			} catch (UnknownHostException e) {
-				e.printStackTrace();
+				logger.warn("cannot determine the local host address", e);
 			}
 		}
 		return ip;

@@ -18,10 +18,6 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-//import java.util.logging.FileHandler;
-//import java.util.logging.Level;
-//import java.util.logging.Logger;
-
 import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.commons.net.ftp.FTP;
 import org.apache.commons.net.ftp.FTPClient;
@@ -178,16 +174,13 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 		Runtime.getRuntime().addShutdownHook(new Thread() {
 
 			public void run() {
-				//System.out.println("Shutdown Hook is running !");
 				try {
 					SeleniumTestBase t = (new SeleniumTestBase() {
 					});
 					t.sendReportEmail();
 					t.saveAttachmentsToFTP();
 				} catch (Throwable t) {
-					// TODO Auto-generated catch block
-					//e.printStackTrace();
-					System.err.println(t);
+					LoggerFactory.getLogger("selenium").error("sending the test report failed", t);
 				}
 			}
 		});
@@ -228,21 +221,12 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 				props.load(configStream);
 				configStream.close();
 			} catch (Exception e) {
-				//e.printStackTrace();
+				// the logging is not set up yet:
 				System.err.println(e);
 			}
 			props.setProperty("log4j.appender.SELENIUM.file", new File(getTestDirectory(), this.getClass().getSimpleName() + "_" + getTimestamp() + ".log").getAbsolutePath());
 			PropertyConfigurator.configure(props);
 			logger = LoggerFactory.getLogger("selenium");
-			//			logger.ge
-			//			if (!CommonUtil.isEmptyString(getTestDirectory())) {
-			//				try {
-			//					logger.addHandler(new FileHandler(new File(getTestDirectory(), logger.getName()).getAbsolutePath() + "_" + getTimestamp() + ".log"));
-			//				} catch (Exception e) {
-			//					e.printStackTrace();
-			//				}
-			//			}
-			//logger.setLevel(Level.INFO);
 		}
 		return logger;
 	}
@@ -885,18 +869,6 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 		info("test class '" + this.getClass().getCanonicalName() + "' instantiated");
 		//TestRunner runner = (TestRunner) context;
 		//info("starting test '" + context.getName() + "'");
-		//		try {
-		//			getScreenRecorder().start();
-		//		} catch (HeadlessException e) {
-		//			// TODO Auto-generated catch block
-		//			e.printStackTrace();
-		//		} catch (IOException e) {
-		//			// TODO Auto-generated catch block
-		//			e.printStackTrace();
-		//		} catch (AWTException e) {
-		//			// TODO Auto-generated catch block
-		//			e.printStackTrace();
-		//		}
 	}
 
 	@BeforeTest
@@ -982,26 +954,20 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 						if (!client.storeFile(remoteFilename.toString(), fis)) {
 							throw new Exception("failed to store remote file " + remoteFilename.toString());
 						}
-						//} catch (IOException e) {
-						//	e.printStackTrace();
 					} finally {
 						try {
 							if (fis != null) {
 								fis.close();
 							}
 						} catch (IOException e) {
-							//e.printStackTrace();
 						}
 					}
 				}
 				client.logout();
-				//} catch (IOException e) {
-				//	e.printStackTrace();
 			} finally {
 				try {
 					client.disconnect();
 				} catch (IOException e) {
-					//e.printStackTrace();
 				}
 			}
 		}
@@ -1180,18 +1146,6 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 	@Override
 	public void onFinish(ITestContext context) {
 		info("finish test class '" + this.getClass().getCanonicalName() + "'");
-		//		try {
-		//			getScreenRecorder().stop();
-		//		} catch (HeadlessException e) {
-		//			// TODO Auto-generated catch block
-		//			e.printStackTrace();
-		//		} catch (IOException e) {
-		//			// TODO Auto-generated catch block
-		//			e.printStackTrace();
-		//		} catch (AWTException e) {
-		//			// TODO Auto-generated catch block
-		//			e.printStackTrace();
-		//		}
 	}
 
 	private void attachReports(boolean delete) throws Throwable {

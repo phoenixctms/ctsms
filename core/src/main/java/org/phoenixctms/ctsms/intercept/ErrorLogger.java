@@ -21,11 +21,65 @@ import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.PasswordInVO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.aop.ThrowsAdvice;
 
 public class ErrorLogger implements ThrowsAdvice {
 
 	private final static int MAX_STACK_TRACE_LENGTH = 1024;
+	// the log lines, one logger per type (ctsms-logging.properties); never with the arguments (personal data), they are
+	// only in the database error log:
+	private final static Logger serviceLogger = LoggerFactory.getLogger(ErrorLogger.class.getName() + ".service");
+	private final static Logger authenticationLogger = LoggerFactory.getLogger(ErrorLogger.class.getName() + ".authentication");
+	private final static Logger authorisationLogger = LoggerFactory.getLogger(ErrorLogger.class.getName() + ".authorisation");
+	private final static Logger otherLogger = LoggerFactory.getLogger(ErrorLogger.class.getName() + ".other");
+
+	private static AuthenticationVO getAuthentication(Object[] args) {
+		if (args != null) {
+			for (int i = 0; i < args.length; i++) {
+				if (args[i] instanceof AuthenticationVO) {
+					return (AuthenticationVO) args[i];
+				}
+			}
+		}
+		return null;
+	}
+
+	private static String getMethodName(Method method) {
+		return method != null ? method.getDeclaringClass().getSimpleName() + "." + method.getName() : "?";
+	}
+
+	/**
+	 * Writes the log line of an exception of a service method: expected ones (service, authorisation) only at debug, a
+	 * failed authentication (wrong password, LDAP, expired session) as warning with the user name and host, unexpected ones
+	 * (bugs) as error with the whole stack trace. Independent of the database error log settings.
+	 */
+	private static void logLine(Method method, Object[] args, Throwable ex) {
+		try {
+			String user = CoreUtil.getUserContext().getName();
+			if (ex instanceof ServiceException && ex.getClass() != ServiceException.class) {
+				// the generated service base classes wrap any unexpected exception (e.g. a NullPointerException) into a
+				// subclass (e.g. SearchServiceException), the intended ones are ServiceException with an error code:
+				otherLogger.error(getMethodName(method) + " (" + user + "): " + ex.getMessage(), ex);
+			} else if (ex instanceof ServiceException) {
+				serviceLogger.debug("{} ({}): {}", getMethodName(method), user, ex.getMessage());
+			} else if (ex instanceof AuthorisationException) {
+				authorisationLogger.debug("{} ({}): {}", getMethodName(method), user, ex.getMessage());
+			} else if (ex instanceof AuthenticationException) {
+				AuthenticationVO auth = getAuthentication(args);
+				if (auth != null && !CommonUtil.isEmptyString(auth.getUsername())) {
+					authenticationLogger.warn("{} (user {}, host {}): {}", getMethodName(method), auth.getUsername(), auth.getHost(), ex.getMessage());
+				} else {
+					// no credentials given (e.g. a request without login):
+					authenticationLogger.debug("{}: {}", getMethodName(method), ex.getMessage());
+				}
+			} else {
+				otherLogger.error(getMethodName(method) + " (" + user + "): " + ex, ex);
+			}
+		} catch (Throwable t) {
+		}
+	}
 
 	private static ArrayList<String> obfuscatePasswords(Method method, Object[] args) {
 		ArrayList<String> passwords;
@@ -155,6 +209,7 @@ public class ErrorLogger implements ThrowsAdvice {
 	}
 
 	public void afterThrowing(Method method, Object[] args, Object target, Throwable ex) {
+		logLine(method, args, ex);
 		if (ex instanceof ServiceException) {
 			if (Settings.getBoolean(SettingCodes.ENABLE_SERVICE_EXCEPTION_LOGGER, Bundle.SETTINGS, DefaultSettings.ENABLE_SERVICE_EXCEPTION_LOGGER)
 					&& ((ServiceException) ex).isLogError()) {

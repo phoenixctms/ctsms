@@ -68,6 +68,8 @@ import org.primefaces.model.DefaultMenuModel;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.MenuModel;
 import org.primefaces.model.StreamedContent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
@@ -76,6 +78,7 @@ import com.google.gson.JsonParser;
 @SessionScoped
 public class SessionScopeBean implements FilterItemsStore {
 
+	private static final Logger logger = LoggerFactory.getLogger(SessionScopeBean.class);
 	private static final String MENUITEM_CHECKED_STYLECLASS = "ui-icon ui-icon-check";
 	private static final String TRUSTED_DEVICE_REQUEST_ATTRIBUTE = SessionScopeBean.class.getName() + ".trustedDevice";
 	private static final String ANNOUNCEMENT_REQUEST_ATTRIBUTE = SessionScopeBean.class.getName() + ".announcement";
@@ -1638,7 +1641,7 @@ public class SessionScopeBean implements FilterItemsStore {
 		try {
 			externalContext.redirect(url.toString());
 		} catch (IOException e) {
-			e.printStackTrace();
+			logger.warn("redirect to " + url + " failed", e);
 		}
 	}
 

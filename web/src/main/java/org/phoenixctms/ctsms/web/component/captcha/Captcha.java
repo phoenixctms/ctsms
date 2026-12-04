@@ -26,7 +26,6 @@ import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLEncoder;
 import java.util.Iterator;
-import java.util.logging.Logger;
 
 import javax.faces.FacesException;
 import javax.faces.application.FacesMessage;
@@ -76,7 +75,6 @@ public class Captcha extends UIInput {
 	private static final String DEFAULT_RENDERER = "ctsms.Captcha";
 	public final static String INVALID_MESSAGE_ID = "primefaces.captcha.INVALID";
 	public final static ReCaptchaVersions RECAPTCHA_VERSION = ReCaptchaVersions.V2;
-	private static final Logger logger = Logger.getLogger(Captcha.class.getName());
 
 	public Captcha() {
 		setRendererType(DEFAULT_RENDERER);

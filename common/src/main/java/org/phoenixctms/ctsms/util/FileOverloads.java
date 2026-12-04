@@ -5,8 +5,13 @@ import java.io.IOException;
 import java.util.LinkedHashSet;
 import java.util.regex.Pattern;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public class FileOverloads {
 
+	// before the search paths, which log while they are set up:
+	private final static Logger logger = LoggerFactory.getLogger(FileOverloads.class);
 	private final static Pattern PATH_ENVIRONMENT_VARIABLE_REGEXP = Pattern.compile("\\s*[,;]\\s*");
 	private final static String PROPERTIES_PATH_ENVIRONMENT_VARIABLE = "CTSMS_PROPERTIES";
 	public final static LinkedHashSet<String> PROPERTIES_SEARCH_PATHS = getPropertiesSearchPaths();
@@ -28,17 +33,17 @@ public class FileOverloads {
 		try {
 			envVar = System.getProperty(variable);
 		} catch (SecurityException e) {
-			e.printStackTrace();
+			logger.warn("cannot read system property " + variable, e);
 		}
 		if (!(envVar != null && envVar.length() > 0)) {
 			try {
 				envVar = System.getenv(variable);
 			} catch (SecurityException e) {
-				e.printStackTrace();
+				logger.warn("cannot read environment variable " + variable, e);
 			}
 		}
 		if (envVar != null && envVar.length() > 0) {
-			System.out.println(variable + ": " + envVar);
+			logger.info("{}: {}", variable, envVar);
 			searchPaths = PATH_ENVIRONMENT_VARIABLE_REGEXP.split(envVar);
 		}
 		if (searchPaths != null && searchPaths.length > 0) {
@@ -53,7 +58,7 @@ public class FileOverloads {
 									try {
 										result.add(file.getCanonicalPath());
 									} catch (IOException e) {
-										e.printStackTrace();
+										logger.warn("cannot resolve " + variable + " path " + searchPath, e);
 									}
 								}
 							}

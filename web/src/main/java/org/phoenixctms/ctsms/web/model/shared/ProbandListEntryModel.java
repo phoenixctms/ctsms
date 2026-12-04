@@ -317,7 +317,6 @@ public class ProbandListEntryModel extends LazyDataModelBase<ProbandListEntryOut
 									proband.getId(),
 									columnInquiryInputFieldId);
 				} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
-					//e.printStackTrace();
 				} catch (AuthenticationException e) {
 					WebUtil.publishException(e);
 				}

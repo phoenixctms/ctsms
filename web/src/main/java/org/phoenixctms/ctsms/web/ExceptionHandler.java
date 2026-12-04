@@ -24,9 +24,12 @@ import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.Urls;
 import org.phoenixctms.ctsms.web.util.WebUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ExceptionHandler extends ExceptionHandlerWrapper {
 
+	private final static Logger logger = LoggerFactory.getLogger(ExceptionHandler.class);
 	private javax.faces.context.ExceptionHandler wrapped;
 
 	public ExceptionHandler(javax.faces.context.ExceptionHandler wrapped) {
@@ -59,7 +62,7 @@ public class ExceptionHandler extends ExceptionHandlerWrapper {
 				while (rootCause.getCause() != null && rootCause.getCause() != rootCause) {
 					rootCause = rootCause.getCause();
 				}
-				System.out.println(e.getClass().getName() + ": " + e.getMessage()
+				logger.error(e.getClass().getName() + ": " + e.getMessage()
 						+ (rootCause != e ? " (caused by " + rootCause.getClass().getName() + ": " + rootCause.getMessage() + ")" : ""));
 			}
 		}

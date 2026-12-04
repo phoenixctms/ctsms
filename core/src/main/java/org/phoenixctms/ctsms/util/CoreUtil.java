@@ -1101,7 +1101,6 @@ public final class CoreUtil implements ApplicationContextAware {
 					job.getDepartment() != null ? job.getDepartment().getNameL10nKey() : null);
 			return new JobCommand(splitCommand(command, password), jwtAuth);
 		} catch (Exception e) {
-			//System.out.println(e.getMessage());
 			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.START_JOB_ERROR, DefaultMessages.START_JOB_ERROR,
 					new Object[] { e.getMessage() }), e);
 		}

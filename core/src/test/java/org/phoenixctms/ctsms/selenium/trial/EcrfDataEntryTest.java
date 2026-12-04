@@ -697,9 +697,6 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 					protected void entry() {
 						String fieldId = getFieldId(vector);
 						sendKeys(fieldId, vector.getInputValue());
-						//if ("tabView:trialecrfstatusentry_form:ecrffield_inputs:0:section_inputs:0:singleLineText0".equals(fieldId)) {
-						//	System.out.println("xxx");
-						//}
 						saveSeriesSection(fieldId, vector.hasIndex());
 					}
 				}.enter();

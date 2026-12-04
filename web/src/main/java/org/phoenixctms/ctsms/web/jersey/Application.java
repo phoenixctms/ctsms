@@ -1,9 +1,6 @@
 package org.phoenixctms.ctsms.web.jersey;
 
 import java.util.Set;
-import java.util.logging.ConsoleHandler;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
 import org.phoenixctms.ctsms.web.util.SettingCodes;
@@ -16,12 +13,6 @@ import com.sun.jersey.api.core.PackagesResourceConfig;
 import io.swagger.jaxrs.config.BeanConfig;
 
 public class Application extends PackagesResourceConfig {
-
-	static {
-		Logger logger = Logger.getLogger("com.sun.jersey");
-		logger.addHandler(new ConsoleHandler());
-		logger.setLevel(Level.INFO);
-	}
 
 	public Application() {
 		super(Settings.WEB_ROOT_PACKAGE_NAME + ".jersey"); //Jersey 1.19 class bytecode reader is hardcoded for 1.8 .class files

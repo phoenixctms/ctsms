@@ -42,6 +42,8 @@ import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.LdapEntryVO;
 import org.phoenixctms.ctsms.vo.PasswordInVO;
 import org.phoenixctms.ctsms.vo.PasswordOutVO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
@@ -52,6 +54,8 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SigningKeyResolverAdapter;
 
 public class Authenticator {
+
+	private final static Logger logger = LoggerFactory.getLogger(Authenticator.class);
 
 	private static String obfuscateWrongPassword(String password) {
 		return CoreUtil.OBFUSCATED_STRING;
@@ -291,6 +295,7 @@ public class Authenticator {
 				if (!ldapFailover) {
 					throw L10nUtil.initAuthenticationException(e.getMessage());
 				}
+				logger.warn("LDAP authentication of user {} failed, the local password is checked instead (ldap failover): {}", auth.getUsername(), e.toString());
 			}
 		}
 		if (!logon || remoteAuthenticated || ldapFailover) {

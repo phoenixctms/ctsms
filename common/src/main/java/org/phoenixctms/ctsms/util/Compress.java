@@ -12,10 +12,13 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import org.apache.commons.io.output.ByteArrayOutputStream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 //https://stackoverflow.com/questions/15968883/how-to-zip-a-folder-itself-using-java
 public class Compress {
 
+	private final static Logger logger = LoggerFactory.getLogger(Compress.class);
 	public static final String ZIP_MIMETYPE_STRING = "application/zip";
 	private List<String> fileList;
 
@@ -73,11 +76,9 @@ public class Compress {
 		try {
 			//fos = new FileOutputStream(zipFile);
 			zos = new ZipOutputStream(fos);
-			//System.out.println("Output to Zip : " + zipFile);
 			Iterator<String> it = fileList.iterator();
 			while (it.hasNext()) {
 				String file = it.next();
-				//System.out.println("File Added : " + file);
 				ZipEntry ze = new ZipEntry(source + File.separator + file);
 				zos.putNextEntry(ze);
 				FileInputStream in = null;
@@ -95,14 +96,11 @@ public class Compress {
 				}
 			}
 			zos.closeEntry();
-			//System.out.println("Folder successfully compressed");
-			//        } catch (IOException ex) {
-			//            ex.printStackTrace();
 		} finally {
 			try {
 				zos.close();
 			} catch (IOException e) {
-				e.printStackTrace();
+				logger.warn("cannot close zip stream", e);
 			}
 		}
 	}

@@ -4,8 +4,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashSet;
 import java.util.Map;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import javax.el.ELContext;
 import javax.el.ValueExpression;
@@ -16,10 +14,12 @@ import javax.servlet.http.HttpServletResponse;
 import org.primefaces.application.PrimeResourceHandler;
 import org.primefaces.model.StreamedContent;
 import org.primefaces.util.Constants;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ResourceHandlerWrapper extends PrimeResourceHandler {
 
-	private final static Logger logger = Logger.getLogger(ResourceHandlerWrapper.class.getName());
+	private final static Logger logger = LoggerFactory.getLogger(ResourceHandlerWrapper.class);
 	private static final HashSet<String> ALLOWED_EXPRESSIONS = new HashSet<String>();
 	static {
 		ALLOWED_EXPRESSIONS.add("#{sessionScopeBean.getImage()}");
@@ -41,7 +41,6 @@ public class ResourceHandlerWrapper extends PrimeResourceHandler {
 				if (!ALLOWED_EXPRESSIONS.contains(dynamicContentEL)) {
 					throw new Exception("prevented EL " + dynamicContentEL);
 				}
-				//System.out.println(dynamicContentEL);
 				ELContext elContext = context.getELContext();
 				ValueExpression ve = context.getApplication().getExpressionFactory().createValueExpression(context.getELContext(), dynamicContentEL, StreamedContent.class);
 				StreamedContent content = (StreamedContent) ve.getValue(elContext);
@@ -57,7 +56,7 @@ public class ResourceHandlerWrapper extends PrimeResourceHandler {
 				response.getOutputStream().flush();
 				context.responseComplete();
 			} catch (Exception e) {
-				logger.log(Level.SEVERE, "Error in streaming dynamic resource" + e.getMessage());
+				logger.error("error in streaming dynamic resource: {}", e.getMessage());
 			} finally {
 				session.remove(dynamicContentId);
 			}

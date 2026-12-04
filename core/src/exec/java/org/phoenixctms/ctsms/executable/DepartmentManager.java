@@ -44,10 +44,13 @@ import org.phoenixctms.ctsms.vo.PasswordInVO;
 import org.phoenixctms.ctsms.vo.PermissionProfileVO;
 import org.phoenixctms.ctsms.vo.UserInVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class DepartmentManager {
 
+	private static final Logger logger = LoggerFactory.getLogger(DepartmentManager.class);
 	private static final String DEPARTMENT_NAME = "ID {0}: {1} - {2}";
 	private static final String PROFILE_NAME = "{0}: {1} - {2}";
 	private static final boolean DEFAULT_DEPARTMENT_VISIBLE = true;
@@ -242,7 +245,7 @@ public class DepartmentManager {
 				System.out.println("department password change successful");
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("department password change failed", e);
 		} finally {
 			in.close();
 		}
@@ -260,7 +263,7 @@ public class DepartmentManager {
 			createDepartment(nameL10nKey, DEFAULT_DEPARTMENT_VISIBLE, plainDepartmentPassword);
 			System.out.println("department created");
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("creating the department failed", e);
 		} finally {
 			in.close();
 		}
@@ -287,7 +290,7 @@ public class DepartmentManager {
 			System.out.println("user created");
 			addUserPermissionProfiles(user, profiles);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("creating the user failed", e);
 		} finally {
 			in.close();
 		}
