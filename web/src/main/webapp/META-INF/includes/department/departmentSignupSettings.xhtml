@@ -51,12 +51,7 @@
 						<p:message for="signupinstancename" />
 					</h:panelGrid>
 					<h:panelGrid columns="1" cellpadding="0" styleClass="ctsms-signup-settings-panelgrid">
-						<h:panelGroup>
-							<h:outputLabel id="signupsettingslabel" for="signupsettings" value="#{departmentlabels.signup_settings_label}" />
-							<p:tooltip rendered="#{enableTooltips}" for="signupsettingslabel">
-								<h:outputText value="#{departmentlabels.signup_settings_tooltip}" escape="false" />
-							</p:tooltip>
-						</h:panelGroup>
+						<h:outputLabel for="signupsettings" value="#{departmentlabels.signup_settings_label}" />
 						<h:panelGroup layout="block" styleClass="ctsms-signup-settings-editor">
 							<pe:codeMirror id="signupsettings"
 								mode="yaml" theme="eclipse"
