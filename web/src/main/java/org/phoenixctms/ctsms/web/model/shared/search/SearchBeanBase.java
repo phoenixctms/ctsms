@@ -1299,8 +1299,8 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 			intermediateSets = intermediateSetSummary.getSets();
 			updateIntermediateSetSteps(new IntermediateSetSteps(intermediateSetSummary, tieVOsMap));
 		} catch (ServiceException e) {
-			// at the criterion and once in the global messages (without a criterion index only there):
-			Messages.addCriterionMessages(e.getData(), FacesMessage.SEVERITY_ERROR, e.getMessage());
+			// at the criterion and once in the global messages (without a criterion index only there); a warning like the search's:
+			Messages.addCriterionMessages(e.getData(), FacesMessage.SEVERITY_WARN, e.getMessage());
 		} catch (AuthenticationException e) {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
 			WebUtil.publishException(e);
