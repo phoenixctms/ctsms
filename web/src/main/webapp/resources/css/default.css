@@ -2012,15 +2012,6 @@ overflow-y:scroll;
 	text-align: right;
 }
 
-.ctsms-systemmessage-right-column > table {
-	display: inline-block;
-	max-width: 700px;
-	overflow-x: auto !important;
-	border: 1px solid;
-	margin: 2px !important;
-	text-align: left;
-}
-
 .ctsms-systemmessage-right-column div {
 	border: none;
 }
@@ -2037,6 +2028,13 @@ overflow-y:scroll;
 	border: none;
 }
 
+/* in a datatable row expansion (audit trail, user activity), PrimeFaces zeroes the padding of all
+   nested cells, so a label would touch its value once the column shrinks to its content */
+.ctsms-audittrail-left-column td.ctsms-label-for-column,
+.ctsms-systemmessage-left-column td.ctsms-label-for-column {
+	padding-right: 6px !important;
+}
+
 .ctsms-audittrail-right-column {
 	vertical-align: top;
 	border-style: hidden !important;
@@ -2044,17 +2042,71 @@ overflow-y:scroll;
 	text-align: right;
 }
 
-.ctsms-audittrail-right-column > table {
-	display: inline-block;
-	max-width: 700px;
-	overflow-x: auto !important;
-	border: 1px solid;
-	margin: 2px !important;
-	text-align: left;
-}
-
 .ctsms-audittrail-right-column div {
 	border: none;
+}
+
+/* The change comment of a system message or an audit trail entry: a diff of the old and the new
+   entity dump (diff_match_patch HTML: <del>/<ins> with inline red/green backgrounds), or the plain
+   dump. The frame gets the theme's border (ui-widget-content) and round corners, a fixed width,
+   the full height of the row and a monospaced font. The table selector is more specific than
+   PrimeFaces' ".ui-datatable table" (width 100%, collapsed borders) in the audit trail row
+   expansion. */
+table.ctsms-changecomment-panelgrid {
+	height: 1px; /* lets the cells' content resolve height: 100% */
+}
+
+table.ctsms-changecomment-panelgrid > tbody > tr > td {
+	height: 100%;
+}
+
+table.ui-widget-content.ctsms-changecomment-frame {
+	display: inline-block;
+	box-sizing: border-box;
+	width: 640px;
+	max-width: 100%;
+	height: calc(100% - 4px);
+	overflow-x: auto !important;
+	margin: 2px !important;
+	padding: 4px 6px;
+	vertical-align: top;
+	text-align: left;
+	border-collapse: separate;
+}
+
+table.ctsms-changecomment-frame td {
+	border: none !important;
+	padding: 0px !important;
+}
+
+/* more specific than the theme's ".ui-widget .ui-widget" font size */
+.ctsms-changecomment-frame pre.ctsms-changecomment {
+	margin: 0px;
+	font-family: Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace !important;
+	font-size: 12px;
+	font-weight: normal;
+	line-height: 1.45;
+}
+
+/* red/green as before, but as translucent tints, so they suit light and dark themes alike */
+.ctsms-changecomment-frame pre.ctsms-changecomment del,
+.ctsms-changecomment-frame pre.ctsms-changecomment ins {
+	border-radius: 3px;
+	padding: 0px 1px;
+}
+
+.ctsms-changecomment-frame pre.ctsms-changecomment del {
+	color: #b03030 !important;
+	color: color-mix(in srgb, #d00000 60%, currentColor) !important;
+	background: rgba(255, 0, 0, 0.1) !important;
+	text-decoration: line-through;
+}
+
+.ctsms-changecomment-frame pre.ctsms-changecomment ins {
+	color: #2a7a2a !important;
+	color: color-mix(in srgb, #008000 65%, currentColor) !important;
+	background: rgba(0, 170, 0, 0.13) !important;
+	text-decoration: underline;
 }
 
 .ctsms-obsolete-notification {
