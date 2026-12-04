@@ -38,6 +38,7 @@ public final class Messages {
 		DEFAULT_FACES_MESSAGE_LIST.add(DEFAULT_FACES_MESSAGE);
 	}
 	public final static String DUMMY_INPUT_FIELD_ID = "dummy";
+	private final static String PENDING_CRITERION_MESSAGES_ATTRIBUTE = Messages.class.getName() + ".pendingCriterionMessages";
 
 	public static void addCriterionMessages(Object data, FacesMessage.Severity severity, String message) {
 		Long index;
@@ -46,21 +47,69 @@ public final class Messages {
 		} catch (ClassCastException e) {
 			index = null;
 		}
-		// at the criterion, if its component is there (not on the initial page load), and always once in the global messages (the
-		// main messages of a search page, which show the global ones only):
+		// at the criterion, and always once in the global messages (the main messages of a search page, which show the global ones
+		// only). On the initial page load the search bean runs its search while the view is still being built, before the criterion
+		// components exist: then the message is kept and added at the criterion by addPendingCriterionMessages (preRenderView).
 		if (index != null) {
 			FacesContext context = FacesContext.getCurrentInstance();
 			if (context != null) {
-				Iterator<String> it = CRITERION_COMPONENT_CLIENT_ID_PREFIXES.iterator();
-				while (it.hasNext()) {
-					UIComponent component = WebUtil.findComponentById(context.getViewRoot(), it.next() + Long.toString(index - CommonUtil.LIST_INITIAL_POSITION));
-					if (component != null) {
-						context.addMessage(component.getClientId(context), new FacesMessage(severity, message, null));
-					}
+				FacesMessage criterionMessage = new FacesMessage(severity, message, null);
+				if (!addCriterionMessage(context, index, criterionMessage)) {
+					getPendingCriterionMessages(context).add(new PendingCriterionMessage(index, criterionMessage));
 				}
 			}
 		}
 		Messages.addMessage(severity, message);
+	}
+
+	private static boolean addCriterionMessage(FacesContext context, Long index, FacesMessage message) {
+		boolean added = false;
+		UIComponent viewRoot = context.getViewRoot();
+		if (viewRoot != null) {
+			Iterator<String> it = CRITERION_COMPONENT_CLIENT_ID_PREFIXES.iterator();
+			while (it.hasNext()) {
+				UIComponent component = WebUtil.findComponentById(viewRoot, it.next() + Long.toString(index - CommonUtil.LIST_INITIAL_POSITION));
+				if (component != null) {
+					context.addMessage(component.getClientId(context), message);
+					added = true;
+				}
+			}
+		}
+		return added;
+	}
+
+	public static void addPendingCriterionMessages() {
+		FacesContext context = FacesContext.getCurrentInstance();
+		if (context != null) {
+			Iterator<PendingCriterionMessage> it = getPendingCriterionMessages(context).iterator();
+			while (it.hasNext()) {
+				PendingCriterionMessage pending = it.next();
+				addCriterionMessage(context, pending.index, pending.message);
+				it.remove();
+			}
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	private static List<PendingCriterionMessage> getPendingCriterionMessages(FacesContext context) {
+		// request scope (the attributes of the FacesContext):
+		List<PendingCriterionMessage> pending = (List<PendingCriterionMessage>) context.getAttributes().get(PENDING_CRITERION_MESSAGES_ATTRIBUTE);
+		if (pending == null) {
+			pending = new ArrayList<PendingCriterionMessage>();
+			context.getAttributes().put(PENDING_CRITERION_MESSAGES_ATTRIBUTE, pending);
+		}
+		return pending;
+	}
+
+	private final static class PendingCriterionMessage {
+
+		private final Long index;
+		private final FacesMessage message;
+
+		private PendingCriterionMessage(Long index, FacesMessage message) {
+			this.index = index;
+			this.message = message;
+		}
 	}
 
 	public static void addFieldInputMessages(String index, FacesMessage.Severity severity, String message) {

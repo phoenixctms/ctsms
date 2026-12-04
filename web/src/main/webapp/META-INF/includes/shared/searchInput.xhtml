@@ -14,6 +14,8 @@
 		<!-- one panelGroup (renders no element): the searchers include this in a one column panelGrid,
 			where every remoteCommand and the script would take an empty row of their own -->
 		<h:panelGroup>
+		<!-- the criterion components exist only once the view is built, after the initial search of the search bean -->
+		<f:event type="preRenderView" listener="#{searchBean.addPendingCriterionMessages}" />
 		<p:remoteCommand process="@this" name="changeIntermediateSets"
 			actionListener="#{searchBean.updateIntermediateSets}"
 			oncomplete="handleUpdateIntermediateSets(xhr, status, args)"
