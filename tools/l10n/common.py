@@ -75,6 +75,12 @@ def load(stem, lang=None):
 
 PH = re.compile(r'\{[^{}]*\}')
 
+# keys whose value is data, not text: every language keeps the English value (extract.py leaves them out, so build.py writes
+# the English value). The country presets must name a country of master-data countries.txt (English, e.g. AUSTRIA), like the
+# inland setting the letters compare the address country with.
+NOT_TRANSLATED = {'proband_citizenship_preset', 'proband_address_country_name_preset', 'staff_citizenship_preset',
+                  'staff_address_country_name_preset'}
+
 
 def is_msgformat(en):
     return re.search(r'\{\d', en) is not None
