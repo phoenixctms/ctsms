@@ -1,0 +1,40 @@
+Labdien, $staff_firstname!
+
+Šis ir paziņojums par šādu notikumu:
+
+   $type
+
+   • Pētījums:          $dutyrosterturn_trial_name
+   • Dežūra no:         $dutyrosterturn_start
+   • Dežūra līdz:       $dutyrosterturn_stop
+
+   • Kalendārs:         $dutyrosterturn_calendar
+   • Dežūras nosaukums: $dutyrosterturn_title
+   • Vizīte:            $dutyrosterturn_visitscheduleitem_name
+
+   • Jaunais personāls: $dutyrosterturn_staff_name
+#if($notification.dutyRosterTurn.selfAllocatable)
+   • Dežūru var uzņemties pats.
+#else
+   • Dežūru nevar uzņemties pats.
+#end
+
+   • Mainīja:           #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+
+
+Dežūras komentārs:
+
+$dutyrosterturn_comment
+
+Dežūru sadalījums ir saistošs un var mainīties, līdz tas tiek galīgi apstiprināts. Aktuālais pārskats ir pieejams šajā vietnē:
+
+   $http_base_url/trial/dutyRosterSchedule.jsf
+
+Paldies!
+
+Šo e-pastu sistēma automātiski izveidoja $generated_on, tāpēc tā saturs, iespējams, vairs nav aktuāls. Lūdzu, neatbildiet uz to.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instance: $instance_name

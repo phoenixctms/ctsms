@@ -1,0 +1,37 @@
+Labdien, $user_identity_firstname!
+
+Jūsu ${application.abbreviation} konts tika #if($new_user)izveidots#{else}mainīts#end.
+
+   • Lietotājvārds: $user_name
+#if($local_auth_method)
+#if($new_user)
+   • Faktisko paroli Jums paziņos administrators.
+#else
+   • Parole paliek nemainīga.
+#end
+#elseif($ldap_auth_method)
+   • Izmantojiet savu MUG paroli.
+
+#if($new_user)
+Pirmajā pieteikšanās reizē kā obligāto „lokālo paroli” ievadiet administratora paziņoto paroli.
+#else
+Nākamajā pieteikšanās reizē kā obligāto „lokālo paroli” ievadiet savu pašreizējo paroli.
+#end
+#end
+
+#if($new_user)
+Sistēma ir pieejama šajā vietnē:
+
+   $http_base_url
+
+#end
+SVARĪGI: Ar šo kontu Jūs varat skatīt to pētāmo personu identificējošos datus, kuras reģistrējuši centra „$user_department” lietotāji. Lai nodrošinātu datu privātumu, konta piekļuves dati ir jātur noslēpumā. Jums nekad netiks lūgts norādīt piekļuves datus e-pastā vai citā serverī, kas nav „$http_domain_name”.
+
+Paldies!
+
+Šo e-pastu sistēma automātiski izveidoja $generated_on, tāpēc tā saturs, iespējams, vairs nav aktuāls. Lūdzu, neatbildiet uz to.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instance: $instance_name

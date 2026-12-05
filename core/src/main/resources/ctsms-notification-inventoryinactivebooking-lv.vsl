@@ -1,0 +1,43 @@
+Labdien, $inventorybooking_onbehalfof_firstname!
+
+Šis ir paziņojums par šādu notikumu:
+
+   $type
+
+   • Inventārs:            $inventorybooking_inventory_name
+   • Inventāra centrs:     $inventorybooking_inventory_department
+   • Inventāra kategorija: $inventorybooking_inventory_category
+
+   • Statusa tips:         $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Pieprasītājs:         $inventorystatusentry_originator_name
+#end
+   • Statuss no:           $inventorystatusentry_start
+   • Statuss līdz:         $inventorystatusentry_stop
+
+   • Rezervācija no:       $inventorybooking_start
+   • Rezervācija līdz:     $inventorybooking_stop
+
+   • Kursam:               $inventorybooking_course_name
+   • Pētījumam:            $inventorybooking_trial_name
+   • Pētāmajai personai:   #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+
+
+Statusa komentārs:
+
+$inventorystatusentry_comment
+
+Rezervācijas komentārs:
+
+$inventorybooking_comment
+
+Lūdzu, sagatavojieties un/vai veiciet atbilstošas darbības.
+
+Paldies!
+
+Šo e-pastu sistēma automātiski izveidoja $generated_on, tāpēc tā saturs, iespējams, vairs nav aktuāls. Lūdzu, neatbildiet uz to.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instance: $instance_name

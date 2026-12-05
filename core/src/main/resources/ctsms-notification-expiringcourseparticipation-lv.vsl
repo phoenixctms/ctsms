@@ -1,0 +1,26 @@
+Labdien, $courseparticipationstatusentry_staff_firstname!
+
+Šis ir paziņojums par šādu notikumu:
+
+   $type
+
+   • Kurss:              $courseparticipationstatusentry_course_name
+   • Kursa CV nosaukums: $courseparticipationstatusentry_course_cvtitle
+   • Kursa centrs:       $courseparticipationstatusentry_course_department
+   • Kursa kategorija:   $courseparticipationstatusentry_course_category
+
+   • Kursa beigas:       $courseparticipationstatusentry_course_stop
+   • Derīguma termiņš:   $courseparticipationstatusentry_course_expiration
+
+Lūdzu, piesakieties piemērotam atkārtotajam kursam šeit:
+
+   $http_base_url/staff/expiringParticipationOverview.jsf
+
+Paldies!
+
+Šo e-pastu sistēma automātiski izveidoja $generated_on, tāpēc tā saturs, iespējams, vairs nav aktuāls. Lūdzu, neatbildiet uz to.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instance: $instance_name

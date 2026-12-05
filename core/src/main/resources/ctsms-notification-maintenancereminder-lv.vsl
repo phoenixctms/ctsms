@@ -1,0 +1,26 @@
+Labdien, #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end!
+
+Šis ir paziņojums par šādu notikumu:
+
+   $type
+
+   • Inventārs:               $maintenancescheduleitem_inventory_name
+   • Inventāra centrs:        $maintenancescheduleitem_inventory_department
+   • Inventāra kategorija:    $maintenancescheduleitem_inventory_category
+
+   • Nosaukums:               '$notification.maintenanceScheduleItem.title'
+   • Tips:                    $maintenancescheduleitem_type
+   • Datums:                  $maintenancescheduleitem_nextrecurrence
+
+   • Uzņēmuma kontaktpersona: $maintenancescheduleitem_companycontact_name
+
+Lūdzu, sagatavojieties un/vai veiciet atbilstošas darbības.
+
+Paldies!
+
+Šo e-pastu sistēma automātiski izveidoja $generated_on, tāpēc tā saturs, iespējams, vairs nav aktuāls. Lūdzu, neatbildiet uz to.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instance: $instance_name
