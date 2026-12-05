@@ -1,32 +1,32 @@
-$ecrffieldstatusentry_listentry_trial_name 試験チームのメンバーまたは部門のメンバーの皆様。 $ecrffieldstatusentry_listentry_trial_department、
+治験 $ecrffieldstatusentry_listentry_trial_name のチームメンバーの皆様、または実施施設 $ecrffieldstatusentry_listentry_trial_department の関係者の皆様、
 
-以下のイベントのお知らせです。
+次のイベントについてお知らせいたします。
 
    $type
 
-   • トライアル:              $ecrffieldstatusentry_listentry_trial_name
-   • トライアル部門:   $ecrffieldstatusentry_listentry_trial_department
-   • 発端者: #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
+   • 治験:                   $ecrffieldstatusentry_listentry_trial_name
+   • 治験実施施設:           $ecrffieldstatusentry_listentry_trial_department
+   • 被験者:                 #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
 
-   • eCRF:               $ecrffieldstatusentry_ecrffield_ecrf_name
+   • eCRF:                   $ecrffieldstatusentry_ecrffield_ecrf_name
 #if($notification.ecrfFieldStatusEntry.listEntry.group)
-   • 発端者グループ:      $notification.ecrfFieldStatusEntry.listEntry.group.title
+   • 被験者群:               $notification.ecrfFieldStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfFieldStatusEntry.visit)
-   • アクセス:              $notification.ecrfFieldStatusEntry.visit.title
+   • 来院:                   $notification.ecrfFieldStatusEntry.visit.title
 #end
-   • eCRF セクション:       $ecrffieldstatusentry_ecrffield_section
-   • 入力フィールド:        ${ecrffieldstatusentry_ecrffield_position}。 $ecrffieldstatusentry_ecrffield_field_name
+   • eCRFセクション:         $ecrffieldstatusentry_ecrffield_section
+   • 入力項目:               ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
 #if($notification.ecrfFieldStatusEntry.ecrfField.series)
-   • インデックス:              $ecrffieldstatusentry_index
+   • インデックス:           $ecrffieldstatusentry_index
 #end
 
-   • eCRF 発行ステータス:  $ecrffieldstatusentry_status
+   • eCRF照会事項ステータス: $ecrffieldstatusentry_status
 
-   • 変更: #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
+   • 更新者:                 #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
 
 
-コメント：
+コメント:
 
 $ecrffieldstatusentry_comment
 
@@ -36,23 +36,23 @@ $ecrffieldstatusentry_comment
 #if(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldStatusEntryOutVO")
    • $log.status.name: $!log.comment
 #elseif(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO")
-   • saved (#if($string_utils.isEmpty($log.reasonForChange))version $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
+   • 保存済み (#if($string_utils.isEmpty($log.reasonForChange))バージョン $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
 #end
 #end
 
 #end#if(!$notification.ecrfFieldStatusEntry.status.resolved)
-eCRF の問題を解決するには、データ入力を確認してください。
+eCRF照会事項を解決するため、データ入力を確認してください。
 
    $http_base_url/shared/ecrfSection.jsf?issueid=$ecrffieldstatusentry_id
 #else
-eCRFの問題は終了しました。
+eCRF照会事項はクローズされました。
 #end
 
-ありがとう！
+よろしくお願いいたします。
 
-これは $generated_onに作成されたシステム生成のメールです。その間に古くなっている可能性があります。 返信しないでください。
+このメールはシステムにより $generated_on に自動作成されたものです。その後に内容が変更されている場合があります。返信しないでください。
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 インスタンス: $instance_name

@@ -1,0 +1,90 @@
+# English term | Japanese term(s) | note on usage
+Phoenix CTMS | Phoenix CTMS | product name, never translate
+clinical trial / trial | 治験 / 臨床試験 | "Trial" alone -> 「治験」 (GCP term, used everywhere); 「臨床試験」 only where a generic/non-regulatory trial is meant; trial status -> 治験ステータス; NEVER 「試験」 alone or 「トライアル」
+proband | 被験者 | regulatory term; "Proband ID" -> 「被験者ID」; list of probands -> 「被験者リスト」; NEVER 「プロバンド」, 「発端者」, 「候補者」
+site | 実施施設 | "Site" as organisational unit; short label 「施設」 in columns; NEVER 「部門」 or 「サイト」 (web site)
+staff | スタッフ | katakana, collective; one staff record -> 「スタッフ」; staff list -> 「スタッフ一覧」
+person / organisation | 個人 / 組織 | person record -> 「個人」; organisation -> 「組織」
+user | ユーザー | katakana with long vowel mark; login account
+team member | チームメンバー | trial team -> 「治験チーム」
+eCRF | eCRF | keep the token exactly, no spaces or particles inside ("eCRFの入力")
+eCRF field | eCRF項目 | 項目 for any form field; pl. same
+eCRF issue | eCRF照会事項 | native GCP term for a data clarification request ("照会事項", "データクエリ" is NOT used); short 「照会事項」 when the eCRF context is clear; issue status -> 「照会事項ステータス」; NEVER 「クエリ」, 「問題」, 「イシュー」
+eCRF status | eCRFステータス |
+input field | 入力項目 | reusable form field definition; "Input field title" -> 「入力項目タイトル」
+selection set value | 選択肢の値 | one option of a choice field; short 「選択肢」
+inquiry | アンケート | trial-specific form filled per proband outside visits; inquiry value -> 「アンケート回答」; NEVER 「問い合わせ」
+proband list | 被験者リスト |
+proband list entry | 被験者リストエントリ | short in columns: 「エントリ」 (no trailing ー)
+proband list attribute | 被験者リスト属性 |
+proband list status | 被験者リストステータス | enrollment status of a proband in a trial; status entry -> 「ステータスエントリ」
+enrollment status | 登録ステータス | enroll -> 「登録する」, enrollment -> 「登録」 (GCP: 被験者登録)
+visit | 来院 | 「来院」 is the GCP term for a visit; pl. same; "visit schedule" -> 「来院スケジュール」; "Visit" as column -> 「来院」
+visit schedule | 来院スケジュール |
+visit schedule item | 来院スケジュール項目 | short: 「スケジュール項目」
+group (proband group) | 群 | trial arm / proband group: 「群」 in GCP style ("被験者群"); "Group \ Visit" -> 「群 \ 来院」; generic non-proband "group" (permission group, etc.) -> 「グループ」
+randomization | 無作為化 | randomize -> 「無作為化する」; randomization list -> 「無作為化リスト」; NEVER 「ランダム化」 mixed in
+stratification | 層別化 | stratify -> 「層別化する」
+screening | スクリーニング | katakana; screening visit -> 「スクリーニング来院」
+timeline / timeline event | タイムライン / タイムラインイベント |
+duty roster / duty roster turn | 勤務表 / 勤務シフト | duty -> 「勤務」; roster turn -> 「勤務シフト」
+journal / journal entry | ジャーナル / ジャーナルエントリ | change log and notes per record; NEVER 「日誌」 or 「ログ」 (log is the system log)
+audit trail | 監査証跡 | GCP / Part 11 term; NEVER 「オーディットトレイル」
+mass mail | 一斉メール | recipient -> 「宛先」
+course / course participation | 研修 / 研修参加 | training courses of staff; participant of a course -> 「参加者」
+lecturer | 講師 |
+CV (curriculum vitae) | 履歴書 | "CV" kept only where EN uses it as a token inside a file name/format
+training record | 研修記録 |
+inventory / booking | 備品 / 予約 | rooms, devices etc.; "inventory booking" -> 「備品予約」; an inventory item -> 「備品」
+maintenance | メンテナンス | "maintenance item" -> 「メンテナンス項目」
+reimbursement / money transfer | 負担軽減費 / 振込 | payments to probands: 「負担軽減費」 is the Japanese GCP term for the reimbursement of burden; "payment" generally -> 「支払い」; money transfer -> 「振込」
+tag (proband/staff/inventory/trial tag) | タグ | pl. same; "proband tag" -> 「被験者タグ」; NEVER 「詳細」
+privacy consent | 個人情報取扱いの同意 | short label 「プライバシー同意」; consent in general -> 「同意」; informed consent -> 「説明同意」
+auto-delete | 自動削除 | "pending for auto-delete" -> 「自動削除待ち」
+permission profile | 権限プロファイル | permission -> 「権限」
+criteria / criterion / query | 検索条件 / 検索条件 / 検索クエリ | saved search queries: criteria -> 「検索条件」; the saved search itself -> 「検索クエリ」 only here, NOT for eCRF issues
+job | ジョブ | background task
+notification | 通知 | pl. same
+reminder | リマインダー | email reminder -> 「リマインダー」; "reminder period" -> 「リマインダー期間」
+file / hyperlink | ファイル / ハイパーリンク |
+signature (verify signature) | 署名 | "verify signature" -> 「署名を検証する」
+lockdown / locked | ロック / ロック済み | "unlock" -> 「ロック解除」; a locked record -> 「ロック済み」
+alias | エイリアス | pseudonym of a proband; "pseudonym" in explanations -> 「仮名」
+Signup | Signup | product name of the self-registration portal, keep
+--- recurring UI terms ---
+Click this button to ... | このボタンをクリックすると、...ます。 | tooltip pattern, polite: 「このボタンをクリックすると、治験を開きます。」 / 「このボタンをクリックして、データを保存します。」 Use one of these two forms consistently (prefer 「クリックして、...します。」 for actions)
+form of address | です・ます調 | polite style; avoid 「あなた」; imperatives as 「...してください」
+Save / saved | 保存 / 保存済み | buttons: 「保存」; "Saved value" -> 「保存済みの値」
+Delete / deleted / deletion reason | 削除 / 削除済み / 削除理由 | delete data
+Remove | 除外 / 解除 | remove from a list -> 「リストから削除」 or 「除外」; unlink -> 「関連付けを解除」
+Add | 追加 | "added" -> 「追加済み」; "Add new ..." -> 「...を追加」
+Create new ... | ...を新規作成 | "created" -> 「作成日時」 (timestamp) / 「作成済み」
+Update / modified | 更新 / 更新日時 | "modified by" -> 「更新者」; "modified" timestamp -> 「更新日時」
+Open | 開く |
+Pick | 選択 | pick from a list/dialog; same as "Select"; "<select trial>" -> 「<治験を選択>」
+Search | 検索 | noun and verb; "search result" -> 「検索結果」
+Export | エクスポート | katakana; "XLS export" -> 「XLSエクスポート」
+Import | インポート |
+Edit | 編集 |
+Show / Hide | 表示 / 非表示 | "Show/hide table columns" -> 「テーブル列の表示/非表示」
+Filter | フィルター | long vowel mark
+Reset | リセット | reset to default/empty
+Apply | 適用 |
+Copy / Clone | コピー / 複製 | clone -> 「複製」
+Refresh | 更新 | reload data; for a modification timestamp use 「更新日時」
+Load / Upload / Download | 読み込み / アップロード / ダウンロード |
+Print | 印刷 |
+Close / Cancel | 閉じる / キャンセル |
+record | レコード | any stored data set ("被験者レコード"); in short labels 「データ」 if more natural
+entry | エントリ | list entry; journal entry -> 「ジャーナルエントリ」; no trailing ー
+comment | コメント |
+details / overview | 詳細 / 概要 |
+ID | ID | keep; compounds without space: 「被験者ID」, 「治験ID」
+status | ステータス |
+title / name | タイトル / 名前 | first name -> 「名」, last name -> 「姓」
+description | 説明 |
+date of birth | 生年月日 |
+e-mail | メール | "e-mail address" -> 「メールアドレス」
+password | パスワード |
+date / time | 日付 / 時刻 | timestamp -> 「日時」
+from / to (range) | 開始 / 終了 | date range -> 「開始日」 / 「終了日」

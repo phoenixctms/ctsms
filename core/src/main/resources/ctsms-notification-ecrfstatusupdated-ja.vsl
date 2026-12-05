@@ -1,46 +1,46 @@
-$ecrfstatusentry_listentry_trial_name 試験チームのメンバーまたは部門のメンバーの皆様。 $ecrfstatusentry_listentry_trial_department、
+治験 $ecrfstatusentry_listentry_trial_name のチームメンバーの皆様、または実施施設 $ecrfstatusentry_listentry_trial_department の関係者の皆様、
 
-以下のイベントのお知らせです。
+次のイベントについてお知らせいたします。
 
    $type
 
-   • トライアル:                $ecrfstatusentry_listentry_trial_name
-   • トライアル部門:     $ecrfstatusentry_listentry_trial_department
-   • 発端者: #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+   • 治験:           $ecrfstatusentry_listentry_trial_name
+   • 治験実施施設:   $ecrfstatusentry_listentry_trial_department
+   • 被験者:         #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
 
-   • eCRF:                 $ecrfstatusentry_ecrf_name
+   • eCRF:           $ecrfstatusentry_ecrf_name
 #if($notification.ecrfStatusEntry.listEntry.group)
-   • 発端者グループ:        $notification.ecrfStatusEntry.listEntry.group.title
+   • 被験者群:       $notification.ecrfStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfStatusEntry.visit)
-   • アクセス:                $notification.ecrfStatusEntry.visit.title
+   • 来院:           $notification.ecrfStatusEntry.visit.title
 #end
 
-   • eCRF ステータス:          $ecrfstatusentry_status
+   • eCRFステータス: $ecrfstatusentry_status
 #if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
-   • 入力の検証:     $ecrfstatusentry_validationresponsemsg
-   • 検証タイムスタンプ: $ecrfstatusentry_validationtimestamp
+   • 入力チェック:     $ecrfstatusentry_validationresponsemsg
+   • チェック日時:   $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
    • $ecrfstatusentry_validationresponsemsg
-   • タイムスタンプ:            $ecrfstatusentry_validationtimestamp
+   • 日時:           $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
-   • 入力検証が保留中です。
+   • 入力チェックは保留中です。
 #end
 
-   • 変更: #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+   • 更新者:         #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
 
 
 #if(!$notification.ecrfStatusEntry.status.done)
-次のステップに進んで eCRF データ入力を完了してください。
+eCRFのデータ入力を完了するため、次の手順に進んでください。
 #else
-eCRF データ入力が完了しました。
+eCRFのデータ入力は完了しました。
 #end
 
-ありがとう！
+よろしくお願いいたします。
 
-これは $generated_onに作成されたシステム生成のメールです。その間に古くなっている可能性があります。 返信しないでください。
+このメールはシステムにより $generated_on に自動作成されたものです。その後に内容が変更されている場合があります。返信しないでください。
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 インスタンス: $instance_name

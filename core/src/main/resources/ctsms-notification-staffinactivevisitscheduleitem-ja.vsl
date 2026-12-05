@@ -1,33 +1,33 @@
-$visitscheduleitem_trial_name トライアル チーム メンバーまたは $staff_nameのスーパーバイザー各位
+治験 $visitscheduleitem_trial_name のチームメンバーの皆様、または $staff_name の上長の皆様、
 
-以下のイベントのお知らせです。
+次のイベントについてお知らせいたします。
 
    $type
 
-   • トライアル:      $visitscheduleitem_trial_name
-   • 訪問:      $visitscheduleitem_name
+   • 治験:     $visitscheduleitem_trial_name
+   • 来院:     $visitscheduleitem_name
 #if($visit_schedule_item_day_date)
-   • 日付:       $visit_schedule_item_day_date
+   • 日付:     $visit_schedule_item_day_date
 #else
-   • 訪問者: $visitscheduleitem_start
-   • 訪問先:   $visitscheduleitem_stop
+   • 来院開始: $visitscheduleitem_start
+   • 来院終了: $visitscheduleitem_stop
 #end
 
-   • しきい値:  $inactive_staff_limit
+   • 閾値:     $inactive_staff_limit
 
-$inactive_staff.size() 従業員 N/A:
+$inactive_staff.size() 名のスタッフが対応不可です:
 
 #foreach($employee in $inactive_staff)
    • $employee.name
 #end
 
-適切な準備や対応を行ってください。
+必要な準備および/または対応をお願いいたします。
 
-ありがとう！
+よろしくお願いいたします。
 
-これは $generated_onに作成されたシステム生成のメールです。その間に古くなっている可能性があります。 返信しないでください。
+このメールはシステムにより $generated_on に自動作成されたものです。その後に内容が変更されている場合があります。返信しないでください。
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 インスタンス: $instance_name
