@@ -1,26 +1,26 @@
-Beste $visitscheduleitem_trial_name proefteamlid of lid van de afdeling. $visitscheduleitem_trial_department,
+Beste teamlid van studie $visitscheduleitem_trial_name of medewerker van centrum $visitscheduleitem_trial_department,
 
-dit is een melding voor de volgende gebeurtenis:
+Dit is een melding voor de volgende gebeurtenis:
 
    $type
 
-   • Proef:         $visitscheduleitem_trial_name
-   • Bezoek:         $visitscheduleitem_name
-   • Bezoek van:    $visitscheduleitem_start
-   • Bezoek aan:      $visitscheduleitem_stop
+   • Studie:       $visitscheduleitem_trial_name
+   • Visite:       $visitscheduleitem_name
+   • Visite van:   $visitscheduleitem_start
+   • Visite tot:   $visitscheduleitem_stop
 #if($notification.proband)
 
-   • Proband: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Proefpersoon: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
 #end
 
-Bereid passende maatregelen voor en/of onderneem passende maatregelen.
+Bereid u voor en/of neem passende maatregelen.
 
-Bedankt!
+Hartelijk dank!
 
-Dit is een door het systeem gegenereerde e-mail die is gemaakt op $generated_on en in de tussentijd mogelijk verouderd is. Niet antwoorden.
+Dit is een automatisch door het systeem gegenereerde e-mail, aangemaakt op $generated_on; de inhoud kan inmiddels verouderd zijn. Beantwoord deze e-mail niet.
 
----------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instantie: $instance_name

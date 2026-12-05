@@ -1,40 +1,40 @@
 Beste $staff_firstname,
 
-dit is een melding voor de volgende gebeurtenis:
+Dit is een melding voor de volgende gebeurtenis:
 
    $type
 
-   • Proef:          $dutyrosterturn_trial_name
-   • Duty vanaf:      $dutyrosterturn_start
-   • Plicht tot:        $dutyrosterturn_stop
+   • Studie:            $dutyrosterturn_trial_name
+   • Dienst van:        $dutyrosterturn_start
+   • Dienst tot:        $dutyrosterturn_stop
 
-   • Kalender:       $dutyrosterturn_calendar
-   • Functietitel:     $dutyrosterturn_title
-   • Bezoek:          $dutyrosterturn_visitscheduleitem_name
+   • Kalender:          $dutyrosterturn_calendar
+   • Diensttitel:       $dutyrosterturn_title
+   • Visite:            $dutyrosterturn_visitscheduleitem_name
 
-   • Nieuw personeel:      $dutyrosterturn_staff_name
+   • Nieuwe medewerker: $dutyrosterturn_staff_name
 #if($notification.dutyRosterTurn.selfAllocatable)
-   • Zelf toewijsbaar.
+   • Zelf in te plannen.
 #else
-   • Geen eigen toewijzing.
+   • Niet zelf in te plannen.
 #end
 
-   • Gewijzigd: #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+   • Gewijzigd:         #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
 
 
-Plicht commentaar:
+Opmerking bij de dienst:
 
 $dutyrosterturn_comment
 
-De taaktoewijzing is verplicht en kan veranderen totdat ze definitief worden bevroren. Het actuele overzicht vindt u op onderstaande site:
+Dienstindelingen zijn verplicht en kunnen nog wijzigen totdat ze definitief zijn vastgelegd. Het actuele overzicht is beschikbaar op de onderstaande pagina:
 
    $http_base_url/trial/dutyRosterSchedule.jsf.
 
-Bedankt!
+Hartelijk dank!
 
-Dit is een door het systeem gegenereerde e-mail die is gemaakt op $generated_on en in de tussentijd mogelijk verouderd is. Niet antwoorden.
+Dit is een automatisch door het systeem gegenereerde e-mail, aangemaakt op $generated_on; de inhoud kan inmiddels verouderd zijn. Beantwoord deze e-mail niet.
 
----------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instantie: $instance_name

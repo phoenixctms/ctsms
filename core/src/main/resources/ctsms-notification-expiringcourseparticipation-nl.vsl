@@ -1,26 +1,26 @@
 Beste $courseparticipationstatusentry_staff_firstname,
 
-dit is een melding voor de volgende gebeurtenis:
+Dit is een melding voor de volgende gebeurtenis:
 
    $type
 
    • Cursus:              $courseparticipationstatusentry_course_name
-   • Cursus CV-titel:     $courseparticipationstatusentry_course_cvtitle
-   • Cursusafdeling:   $courseparticipationstatusentry_course_department
-   • Cursuscategorie:     $courseparticipationstatusentry_course_category
+   • Cv-titel cursus:     $courseparticipationstatusentry_course_cvtitle
+   • Centrum cursus:      $courseparticipationstatusentry_course_department
+   • Categorie cursus:    $courseparticipationstatusentry_course_category
 
-   • Einde van de cursus:          $courseparticipationstatusentry_course_stop
-   • Geldigheidsduur: $courseparticipationstatusentry_course_expiration
+   • Einde cursus:        $courseparticipationstatusentry_course_stop
+   • Geldigheid verloopt: $courseparticipationstatusentry_course_expiration
 
-Om u in te schrijven voor een passende opfriscursus kunt u terecht op:
+Schrijf u via de volgende pagina in voor een geschikte opfriscursus:
 
    $http_base_url/staff/expiringParticipationOverview.jsf
 
-Bedankt!
+Hartelijk dank!
 
-Dit is een door het systeem gegenereerde e-mail die is gemaakt op $generated_on en in de tussentijd mogelijk verouderd is. Niet antwoorden.
+Dit is een automatisch door het systeem gegenereerde e-mail, aangemaakt op $generated_on; de inhoud kan inmiddels verouderd zijn. Beantwoord deze e-mail niet.
 
----------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instantie: $instance_name

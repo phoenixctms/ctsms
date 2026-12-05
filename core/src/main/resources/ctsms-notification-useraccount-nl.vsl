@@ -1,11 +1,11 @@
 Beste $user_identity_firstname,
 
-je ${application.abbreviation} account is #if($new_user)creëerd#{else}gewijzigd#end.
+Uw ${application.abbreviation}-account is #if($new_user)aangemaakt#{else}gewijzigd#end.
 
-   • Gebruikersnaam:   $user_name
+   • Gebruikersnaam: $user_name
 #if($local_auth_method)
 #if($new_user)
-   • Een beheerder informeert u over het daadwerkelijke wachtwoord.
+   • Een beheerder deelt u het actuele wachtwoord mee.
 #else
    • Het wachtwoord blijft ongewijzigd.
 #end
@@ -13,25 +13,25 @@ je ${application.abbreviation} account is #if($new_user)creëerd#{else}gewijzigd
    • Het te gebruiken wachtwoord is uw MUG-wachtwoord.
 
 #if($new_user)
-Wanneer u voor de eerste keer inlogt, voert u het door de beheerder opgegeven wachtwoord in als verplicht "lokaal wachtwoord".
+Voer bij de eerste aanmelding het door de beheerder verstrekte wachtwoord in als verplicht "lokaal wachtwoord".
 #else
-Wanneer u de volgende keer inlogt, voert u uw huidige wachtwoord in als verplicht "lokaal wachtwoord".
+Voer bij de volgende aanmelding uw huidige wachtwoord in als verplicht "lokaal wachtwoord".
 #end
 #end
 
 #if($new_user)
-Het systeem is toegankelijk via de onderstaande site:
+Het systeem is bereikbaar via het onderstaande adres:
 
    $http_base_url
 
 #end
-BELANGRIJK: Met het account kunt u persoonlijk identificeerbare informatie lezen van onderwerpen die zijn geregistreerd door gebruikers van de afdeling "$user_department". Om de gegevensprivacy te behouden, moeten accountgegevens geheim worden gehouden. Er wordt nooit om inloggegevens gevraagd via e-mail of andere servers dan "$http_domain_name".
+BELANGRIJK: Met dit account kunt u persoonsgegevens inzien van proefpersonen die zijn geregistreerd door gebruikers van het centrum "$user_department". Om de privacy te waarborgen, moeten de inloggegevens geheim worden gehouden. Er wordt u nooit gevraagd om inloggegevens per e-mail te verstrekken of op een andere server dan "$http_domain_name" in te voeren.
 
-Bedankt!
+Hartelijk dank!
 
-Dit is een door het systeem gegenereerde e-mail die is gemaakt op $generated_on en in de tussentijd mogelijk verouderd is. Niet antwoorden.
+Dit is een automatisch door het systeem gegenereerde e-mail, aangemaakt op $generated_on; de inhoud kan inmiddels verouderd zijn. Beantwoord deze e-mail niet.
 
----------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instantie: $instance_name
