@@ -1,0 +1,25 @@
+Vážení členové pracoviště $probandstatusentry_proband_department,
+
+zasíláme Vám oznámení o následující události:
+
+   $type
+
+   • Subjekt hodnocení:   #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+
+   • Pracoviště subjektu: $probandstatusentry_proband_department
+   • Kategorie subjektu:  $probandstatusentry_proband_category
+
+   • Typ:                 $probandstatusentry_type
+   • Od:                  $probandstatusentry_start
+   • Do:                  $probandstatusentry_stop
+
+Připravte se prosím, případně učiňte potřebná opatření.
+
+Děkujeme!
+
+Tento e-mail byl automaticky vygenerován systémem $generated_on, jeho obsah již nemusí být aktuální. Neodpovídejte na něj.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instance: $instance_name

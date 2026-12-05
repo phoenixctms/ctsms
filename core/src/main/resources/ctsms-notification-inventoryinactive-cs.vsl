@@ -1,0 +1,31 @@
+Vážení členové pracoviště $inventorystatusentry_inventory_department,
+
+zasíláme Vám oznámení o následující události:
+
+   $type
+
+   • Inventář:             $inventorystatusentry_inventory_name
+   • Pracoviště inventáře: $inventorystatusentry_inventory_department
+   • Kategorie inventáře:  $inventorystatusentry_inventory_category
+
+   • Typ:                  $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Žadatel:              $inventorystatusentry_originator_name
+#end
+   • Od:                   $inventorystatusentry_start
+   • Do:                   $inventorystatusentry_stop
+
+Komentář:
+
+$inventorystatusentry_comment
+
+Připravte se prosím, případně učiňte potřebná opatření.
+
+Děkujeme!
+
+Tento e-mail byl automaticky vygenerován systémem $generated_on, jeho obsah již nemusí být aktuální. Neodpovídejte na něj.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instance: $instance_name

@@ -1,0 +1,40 @@
+Dobrý den, $staff_firstname,
+
+zasíláme Vám oznámení o následující události:
+
+   $type
+
+   • Studie:         $dutyrosterturn_trial_name
+   • Služba od:      $dutyrosterturn_start
+   • Služba do:      $dutyrosterturn_stop
+
+   • Kalendář:       $dutyrosterturn_calendar
+   • Název služby:   $dutyrosterturn_title
+   • Návštěva:       $dutyrosterturn_visitscheduleitem_name
+
+   • Nový pracovník: $dutyrosterturn_staff_name
+#if($notification.dutyRosterTurn.selfAllocatable)
+   • Lze si přidělit samostatně.
+#else
+   • Nelze si přidělit samostatně.
+#end
+
+   • Upraveno:       #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+
+
+Komentář ke službě:
+
+$dutyrosterturn_comment
+
+Přidělení služeb je závazné a může se změnit, dokud nebude definitivně uzavřeno. Aktuální přehled je k dispozici na následující stránce:
+
+   $http_base_url/trial/dutyRosterSchedule.jsf
+
+Děkujeme!
+
+Tento e-mail byl automaticky vygenerován systémem $generated_on, jeho obsah již nemusí být aktuální. Neodpovídejte na něj.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instance: $instance_name

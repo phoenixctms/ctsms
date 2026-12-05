@@ -1,0 +1,39 @@
+Vážení členové týmu studie $dutyrosterturn_trial_name nebo nadřízení pracovníka $dutyrosterturn_staff_name,
+
+zasíláme Vám oznámení o následující události:
+
+   $type
+
+   • Pracovník:             $dutyrosterturn_staff_name
+   • Pracoviště pracovníka: $dutyrosterturn_staff_department
+   • Kategorie pracovníka:  $dutyrosterturn_staff_category
+
+   • Typ stavu:             $staffstatusentry_type
+   • Stav od:               $staffstatusentry_start
+   • Stav do:               $staffstatusentry_stop
+
+   • Studie:                $dutyrosterturn_trial_name
+   • Služba od:             $dutyrosterturn_start
+   • Služba do:             $dutyrosterturn_stop
+
+   • Název služby:          $dutyrosterturn_title
+   • Návštěva:              $dutyrosterturn_visitscheduleitem_name
+
+Komentář ke stavu:
+
+$staffstatusentry_comment
+
+Komentář ke službě:
+
+$dutyrosterturn_comment
+
+Připravte se prosím, případně učiňte potřebná opatření.
+
+Děkujeme!
+
+Tento e-mail byl automaticky vygenerován systémem $generated_on, jeho obsah již nemusí být aktuální. Neodpovídejte na něj.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instance: $instance_name

@@ -1,0 +1,46 @@
+Vážení členové týmu studie $ecrfstatusentry_listentry_trial_name nebo pracoviště $ecrfstatusentry_listentry_trial_department,
+
+zasíláme Vám oznámení o následující události:
+
+   $type
+
+   • Studie:               $ecrfstatusentry_listentry_trial_name
+   • Pracoviště studie:    $ecrfstatusentry_listentry_trial_department
+   • Subjekt hodnocení:    #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+
+   • eCRF:                 $ecrfstatusentry_ecrf_name
+#if($notification.ecrfStatusEntry.listEntry.group)
+   • Skupina subjektů:$notification.ecrfStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfStatusEntry.visit)
+   • Návštěva:             $notification.ecrfStatusEntry.visit.title
+#end
+
+   • Stav eCRF:            $ecrfstatusentry_status
+#if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
+   • Validace vstupů:      $ecrfstatusentry_validationresponsemsg
+   • Čas validace:         $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
+   • $ecrfstatusentry_validationresponsemsg
+   • Čas:                  $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
+   • Validace vstupů čeká na zpracování.
+#end
+
+   • Upraveno:             #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+
+
+#if(!$notification.ecrfStatusEntry.status.done)
+Pokračujte prosím dalšími kroky k dokončení zadávání dat do eCRF.
+#else
+Zadávání dat do eCRF je dokončeno.
+#end
+
+Děkujeme!
+
+Tento e-mail byl automaticky vygenerován systémem $generated_on, jeho obsah již nemusí být aktuální. Neodpovídejte na něj.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instance: $instance_name

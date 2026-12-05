@@ -1,0 +1,33 @@
+Vážení členové týmu studie $visitscheduleitem_trial_name nebo nadřízení pracovníka $staff_name,
+
+zasíláme Vám oznámení o následující události:
+
+   $type
+
+   • Studie:          $visitscheduleitem_trial_name
+   • Návštěva:        $visitscheduleitem_name
+#if($visit_schedule_item_day_date)
+   • Datum:           $visit_schedule_item_day_date
+#else
+   • Návštěva od:     $visitscheduleitem_start
+   • Návštěva do:     $visitscheduleitem_stop
+#end
+
+   • Prahová hodnota: $inactive_staff_limit
+
+Nedostupní pracovníci ($inactive_staff.size()):
+
+#foreach($employee in $inactive_staff)
+   • $employee.name
+#end
+
+Připravte se prosím, případně učiňte potřebná opatření.
+
+Děkujeme!
+
+Tento e-mail byl automaticky vygenerován systémem $generated_on, jeho obsah již nemusí být aktuální. Neodpovídejte na něj.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instance: $instance_name

@@ -1,0 +1,37 @@
+Dobrý den, $user_identity_firstname,
+
+Váš účet ${application.abbreviation} byl #if($new_user)vytvořen#{else}změněn#end.
+
+   • Uživatelské jméno: $user_name
+#if($local_auth_method)
+#if($new_user)
+   • Skutečné heslo Vám sdělí administrátor.
+#else
+   • Heslo zůstává beze změny.
+#end
+#elseif($ldap_auth_method)
+   • Použijte své heslo MUG.
+
+#if($new_user)
+Při prvním přihlášení zadejte jako povinné „místní heslo“ heslo, které Vám sdělil administrátor.
+#else
+Při příštím přihlášení zadejte jako povinné „místní heslo“ své dosavadní heslo.
+#end
+#end
+
+#if($new_user)
+Systém je dostupný na následující stránce:
+
+   $http_base_url
+
+#end
+DŮLEŽITÉ: Tento účet Vám umožňuje číst osobní identifikační údaje subjektů registrovaných uživateli pracoviště „$user_department“. V zájmu ochrany osobních údajů musí být přihlašovací údaje uchovány v tajnosti. Nikdy nebudete žádáni o zaslání přihlašovacích údajů e-mailem ani o jejich zadání na jiném serveru než „$http_domain_name“.
+
+Děkujeme!
+
+Tento e-mail byl automaticky vygenerován systémem $generated_on, jeho obsah již nemusí být aktuální. Neodpovídejte na něj.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instance: $instance_name
