@@ -17,14 +17,27 @@ def supported_locales():
 
 
 LOCS = supported_locales()
-LANG_NAMES = {
-    'de': 'German', 'da': 'Danish', 'es': 'Spanish', 'fi': 'Finnish', 'fr': 'French', 'hr': 'Croatian',
-    'hu': 'Hungarian', 'it': 'Italian', 'ja': 'Japanese', 'ko': 'Korean', 'nl': 'Dutch',
-    'pt': 'Portuguese', 'ro': 'Romanian', 'sk': 'Slovak', 'sl': 'Slovenian', 'sv': 'Swedish',
-    'tr': 'Turkish', 'uk': 'Ukrainian', 'ru': 'Russian', 'ln': 'Lingala', 'sw': 'Swahili',
-    'yo': 'Yoruba', 'ig': 'Igbo', 'ff': 'Fula (Fulfulde)', 'ar': 'Arabic', 'kg': 'Kikongo (Kongo)',
-    'hi': 'Hindi', 'zh': 'Chinese (Simplified)', 'cs': 'Czech', 'pl': 'Polish', 'lv': 'Latvian',
-    'lt': 'Lithuanian'}
+MODELS = ('opus', 'sonnet', 'manual')
+
+
+def languages():
+    """languages.txt: code -> (name, translator model, note). Every supported language must be listed."""
+    result = {}
+    for line in open(os.path.join(TOOLS, 'languages.txt'), encoding='utf-8'):
+        if not line.strip() or line.startswith('#'):
+            continue
+        code, name, model, note = [c.strip() for c in (line.rstrip('\n') + ' |').split('|')[:4]]
+        if model not in MODELS:
+            raise Exception('languages.txt: %s has translator model %r, not one of %s' % (code, model, ', '.join(MODELS)))
+        result[code] = (name, model, note)
+    missing = [l for l in LOCS if l not in result]
+    if missing:
+        raise Exception('languages.txt lacks the supported languages ' + ', '.join(missing))
+    return result
+
+
+LANGUAGES = languages()
+LANG_NAMES = {code: v[0] for code, v in LANGUAGES.items()}
 
 
 def work_dir(lang):

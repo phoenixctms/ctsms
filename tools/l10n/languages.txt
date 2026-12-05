@@ -1,0 +1,39 @@
+# The translated languages (every supported_locales entry except en) and how they are translated.
+# code | name (as the translator agents are told) | translator model | note
+#
+# translator model: opus = the strongest model, for the languages that are used or soon will be (quality matters);
+# sonnet = a cheaper model, for languages not used soon (uses much less of the usage limit, batches of 3-4 languages);
+# manual = written by hand, never by the agents.
+# batchargs.py passes the model to translate-batch.js, so it applies to every later translation of the language too.
+de | German | manual | hand-written, ASCII with \uXXXX escapes
+fr | French | opus |
+cs | Czech | opus |
+pl | Polish | opus |
+es | Spanish | opus |
+lv | Latvian | opus |
+lt | Lithuanian | opus |
+it | Italian | opus |
+nl | Dutch | opus |
+hr | Croatian | opus |
+sl | Slovenian | opus |
+sk | Slovak | opus |
+hu | Hungarian | opus |
+ro | Romanian | opus |
+pt | Portuguese | opus |
+sv | Swedish | opus |
+da | Danish | opus |
+fi | Finnish | opus |
+tr | Turkish | opus |
+uk | Ukrainian | opus |
+ru | Russian | opus |
+ja | Japanese | sonnet |
+ko | Korean | sonnet |
+zh | Chinese (Simplified) | sonnet |
+hi | Hindi | sonnet |
+ar | Arabic | sonnet |
+sw | Swahili | sonnet | needs a native speaker's review
+yo | Yoruba | sonnet | low-resource language: needs a native speaker's review
+ig | Igbo | sonnet | low-resource language: needs a native speaker's review
+ff | Fula (Fulfulde) | sonnet | low-resource language: needs a native speaker's review
+ln | Lingala | sonnet | low-resource language: needs a native speaker's review
+kg | Kikongo (Kongo) | sonnet | low-resource language: needs a native speaker's review
