@@ -1,6 +1,8 @@
 package org.phoenixctms.ctsms.web.jersey.provider;
 
 import java.lang.reflect.Type;
+import java.util.List;
+import java.util.Locale;
 
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.HttpHeaders;
@@ -8,6 +10,7 @@ import javax.ws.rs.ext.Provider;
 
 import org.phoenixctms.ctsms.js.JsUtil;
 import org.phoenixctms.ctsms.util.CommonUtil;
+import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
 import org.phoenixctms.ctsms.web.util.SettingCodes;
@@ -56,8 +59,29 @@ public class AuthenticationProvider
 		return c.getUriInfo().getQueryParameters().getFirst(WebUtil.JWT_QUERY_PARAM);
 	}
 
+	/**
+	 * Accept-Language: the first supported language selects the locale of localized names
+	 * (status types etc.) in place of the user's locale. A header without a supported
+	 * language (or a malformed one) is ignored, so the user's locale applies.
+	 */
+	private static String getAcceptLanguage(HttpContext c) {
+		List<Locale> locales;
+		try {
+			locales = c.getRequest().getAcceptableLanguages();
+		} catch (RuntimeException e) {
+			return null;
+		}
+		return CoreUtil.getFirstSupportedLanguage(locales);
+	}
+
 	@Override
 	public AuthenticationVO getValue(HttpContext c) {
+		AuthenticationVO result = getAuthentication(c);
+		result.setLocale(getAcceptLanguage(c));
+		return result;
+	}
+
+	private AuthenticationVO getAuthentication(HttpContext c) {
 		String authHeaderValue = c.getRequest().getHeaderValue(HttpHeaders.AUTHORIZATION);
 		String host = WebUtil.getRemoteHost(request);
 		boolean otpRequired = Settings.getBoolean(SettingCodes.API_TRUSTED_HOST_2FA_REQUIRED, Bundle.SETTINGS, DefaultSettings.API_TRUSTED_HOST_2FA_REQUIRED)

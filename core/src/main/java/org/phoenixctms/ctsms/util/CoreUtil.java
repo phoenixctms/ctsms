@@ -253,6 +253,26 @@ public final class CoreUtil implements ApplicationContextAware {
 		return false;
 	}
 
+	/**
+	 * The language of the first of the given locales (e.g. from an Accept-Language
+	 * header, ordered by preference) that is a supported locale.
+	 *
+	 * @return the language code, or null if none is supported
+	 */
+	public static String getFirstSupportedLanguage(Collection<Locale> locales) {
+		if (locales != null) {
+			Iterator<Locale> it = locales.iterator();
+			while (it.hasNext()) {
+				Locale locale = it.next();
+				String language = locale == null ? null : locale.getLanguage();
+				if (!CommonUtil.isEmptyString(language) && checkSupportedLocale(language)) {
+					return language;
+				}
+			}
+		}
+		return null;
+	}
+
 	public static boolean checkSystemLocale(String language) {
 		Locale locale = CommonUtil.localeFromString(language);
 		Locale[] availableLocales = Locale.getAvailableLocales();
