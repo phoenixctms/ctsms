@@ -1,6 +1,8 @@
 // Claude Code workflow script: translates the bundles and e-mail templates of one or more languages with agents.
-// Run it with the Workflow tool, args: {tools: "<absolute path of tools/l10n>", langs: [{code: "pt", name: "Portuguese", parts: ["part01", ...]}]}
-// (parts: the partNN files extract.py wrote to work/<code>/). See README.md for the steps before and after.
+// Run it with the Workflow tool, with the args batchargs.py prints:
+// {tools: "<absolute path of tools/l10n>", langs: [{code: "pt", name: "Portuguese", model: "opus", parts: ["part01", ...]}]}
+// (model: the translator model of languages.txt; parts: the partNN files extract.py wrote to work/<code>/).
+// See README.md for the steps before and after.
 export const meta = {
   name: 'ctsms-translate-batch',
   description: 'Translate the ctsms bundles and e-mail templates of some languages (glossary, bundle parts, templates)',
@@ -66,9 +68,9 @@ const groups = (parts) => {
 
 return await pipeline(
   args.langs,
-  (L) => agent(glossaryPrompt(L), { label: `glossary:${L.code}`, phase: 'Glossary', schema: RESULT }),
+  (L) => agent(glossaryPrompt(L), { label: `glossary:${L.code}`, phase: 'Glossary', schema: RESULT, model: L.model }),
   (gl, L) => parallel([
-    ...groups(L.parts).map((g) => () => agent(partPrompt(L, g), { label: `${L.code}:${g[0]}-${g[g.length - 1]}`, phase: 'Translate', schema: RESULT })),
-    () => agent(templatePrompt(L), { label: `${L.code}:templates`, phase: 'Templates', schema: RESULT }),
+    ...groups(L.parts).map((g) => () => agent(partPrompt(L, g), { label: `${L.code}:${g[0]}-${g[g.length - 1]}`, phase: 'Translate', schema: RESULT, model: L.model })),
+    () => agent(templatePrompt(L), { label: `${L.code}:templates`, phase: 'Templates', schema: RESULT, model: L.model }),
   ]).then((rs) => ({ lang: L.code, glossary: gl, results: rs })),
 )

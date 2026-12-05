@@ -10,7 +10,10 @@ result and write it into the locale files. English (the root bundles) and German
   with about 8,200 texts). English is the root bundle without suffix; a language file is `<name>_<lang>.properties`.
 - **E-mail templates:** every `core/src/main/resources/*.vsl` template that has a `-fr.vsl` file (27 notification and OTP
   templates); a language file is `<name>-<lang>.vsl`.
-- **Languages:** the `supported_locales` setting of `core/src/main/resources/ctsms-settings.properties`.
+- **Languages:** the `supported_locales` setting of `core/src/main/resources/ctsms-settings.properties`. Each one is listed in
+  `languages.txt` with its name and **translator model**: `opus` for the languages that are used or soon will be, `sonnet`
+  (cheaper, much less of the usage limit) for languages not used soon, `manual` for German. The tools refuse a supported
+  language that is missing there; change a language's model in this file and it applies to every later translation.
 
 A key missing in a language falls back to English (`BundleControl.getFallbackLocale`), so a new English text is safe until it is
 translated. A *changed* English text is not: the old translation stays and says something else.
@@ -19,6 +22,7 @@ translated. A *changed* English text is not: the old translation stays and says 
 
 | File | Purpose |
 |---|---|
+| `languages.txt` | Every translated language: name, translator model (`opus`/`sonnet`/`manual`), note. |
 | `BRIEF.md` | The translator brief: input/output format and the rules every agent follows. |
 | `glossary/en.txt` | The terms (English \| German UI term \| meaning) every language glossary covers. |
 | `glossary/<lang>.txt` | The term decisions of a language (English \| translation \| usage). Agents read it; keep it when re-translating. |
@@ -32,7 +36,8 @@ translated. A *changed* English text is not: the old translation stays and says 
 | `headcheck.py [lang...]` | The query agent prompts must use the same title/description/note words as the `search_query_text_llm_*_heading` labels. |
 | `addemptynote.py <lang>...` | Adds the query agent's empty note words (`search_query_text_llm_empty_note`); add the words of a new language to the script first. |
 | `samples.py <lang> <n>` | Random changed texts: English, committed (old) and new translation, for a review. |
-| `translate-batch.js` | Claude Code workflow script that runs the agents of a batch. |
+| `batchargs.py <lang>...` | Prints the args of `translate-batch.js` (name, translator model, parts of each language). |
+| `translate-batch.js` | Claude Code workflow script that runs the agents of a batch, each language with its translator model. |
 | `props.py`, `common.py` | `.properties` reading/escaping; paths and helpers. |
 
 `work/` holds the files of a batch and is not committed (set `CTSMS_L10N_WORK` to put it elsewhere). The tools need Python 3
@@ -43,10 +48,11 @@ and git; `VslParse.java` needs Java 11 or newer.
 Work on a branch from master, about two languages per pull request, one commit per language.
 
 1. `py tools/l10n/extract.py <lang>` (on the current master text; extract again after English texts changed).
-2. Run the agents: in Claude Code, run the workflow `tools/l10n/translate-batch.js` with
-   `{tools: "<absolute path of tools/l10n>", langs: [{code, name, parts: ["part01", ...]}]}`. Without the Workflow tool, start
-   the same prompts (glossary first, then 8 agents with 4 parts each, plus one templates agent) as separate agents. One language
-   takes about 9 agents and a large share of a 5-hour usage window; finished parts are kept when a run stops and is resumed.
+2. Run the agents: in Claude Code, run the workflow `tools/l10n/translate-batch.js` with the args of
+   `py tools/l10n/batchargs.py <lang>...`. Without the Workflow tool, start the same prompts (glossary first, then 8 agents with
+   4 parts each, plus one templates agent) as separate agents, with the language's translator model. An `opus` language takes
+   about 9 agents and a large share of a 5-hour usage window (batches of 2 languages); a `sonnet` language much less (batches
+   of 3-4). Finished parts are kept when a run stops and is resumed.
 3. `py tools/l10n/collect.py <lang>`: must report 0 errors (else let an agent fix the items of `errors.txt`).
 4. `py tools/l10n/build.py <lang>`, then `py tools/l10n/fiximg.py <lang>`.
 5. `py tools/l10n/vslcheck.py <lang> --install`: must report `templates bad 0`.
@@ -78,5 +84,5 @@ Work on a branch from master, about two languages per pull request, one commit p
 
 ## Languages done
 
-de (by hand), fr, cs, pl, es, lv, lt, it, nl. The other languages still have an older machine translation. Languages without a
-reviewing native speaker so far: ln, sw, yo, ig, ff, kg.
+de (by hand), fr, cs, pl, es, lv, lt (#608), it, nl (#609). The other languages still have an older machine translation. The
+low-resource languages (yo, ig, ff, ln, kg) and sw need a native speaker's review; see the notes in `languages.txt`.
