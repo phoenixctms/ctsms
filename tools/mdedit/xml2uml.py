@@ -18,7 +18,7 @@ XMI = 'http://schema.omg.org/spec/XMI/2.1'
 CRLF = chr(13) + chr(10)
 LF = chr(10)
 X = '{%s}' % XMI
-UML_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'mda', 'src', 'main', 'uml')
+UML_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'mda', 'src', 'main', 'uml')
 
 # xmi:type that EMF leaves out because it is the type of the containing feature
 DEFAULT_TYPES = {

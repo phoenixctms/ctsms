@@ -10,7 +10,7 @@ import time
 
 ID_PREFIX = '_17_0_1_90a0291_'
 # the MagicDraw project of this repository, or CTSMS_MODEL
-DEFAULT_MODEL = os.environ.get('CTSMS_MODEL') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'mda', 'src', 'main', 'uml', 'ctsms.xml')
+DEFAULT_MODEL = os.environ.get('CTSMS_MODEL') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'mda', 'src', 'main', 'uml', 'ctsms.xml')
 ID_ATTR_RE = re.compile(r"xmi:id='([^']+)'")
 # attribute values that refer to other elements in this file
 REF_ATTRS = ('xmi:idref', 'base_Class', 'base_Property', 'base_Operation', 'base_Element', 'base_Dependency', 'base_Package',
