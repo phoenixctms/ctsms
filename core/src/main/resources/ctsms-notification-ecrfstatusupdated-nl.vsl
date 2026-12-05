@@ -1,46 +1,46 @@
-Beste $ecrfstatusentry_listentry_trial_name proefteamlid of lid van de afdeling. $ecrfstatusentry_listentry_trial_department,
+Beste teamlid van studie $ecrfstatusentry_listentry_trial_name of medewerker van centrum $ecrfstatusentry_listentry_trial_department,
 
-dit is een melding voor de volgende gebeurtenis:
+Dit is een melding voor de volgende gebeurtenis:
 
    $type
 
-   • Proef:                $ecrfstatusentry_listentry_trial_name
-   • Proefafdeling:     $ecrfstatusentry_listentry_trial_department
-   • Proband: #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+   • Studie:             $ecrfstatusentry_listentry_trial_name
+   • Centrum studie:     $ecrfstatusentry_listentry_trial_department
+   • Proefpersoon:       #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
 
-   • eCRF:                 $ecrfstatusentry_ecrf_name
+   • eCRF:               $ecrfstatusentry_ecrf_name
 #if($notification.ecrfStatusEntry.listEntry.group)
-   • Proband-groep:        $notification.ecrfStatusEntry.listEntry.group.title
+   • Proefpersonengroep: $notification.ecrfStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfStatusEntry.visit)
-   • Bezoek:                $notification.ecrfStatusEntry.visit.title
+   • Visite:             $notification.ecrfStatusEntry.visit.title
 #end
 
-   • eCRF-status:          $ecrfstatusentry_status
+   • eCRF-status:        $ecrfstatusentry_status
 #if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
-   • Invoervalidatie:     $ecrfstatusentry_validationresponsemsg
-   • Validatietijdstempel: $ecrfstatusentry_validationtimestamp
+   • Invoervalidatie:    $ecrfstatusentry_validationresponsemsg
+   • Tijdstip validatie: $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
    • $ecrfstatusentry_validationresponsemsg
-   • Tijdstempel:            $ecrfstatusentry_validationtimestamp
+   • Tijdstip:           $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
-   • Invoervalidatie in behandeling.
+   • Invoervalidatie nog niet afgerond.
 #end
 
-   • Gewijzigd: #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+   • Gewijzigd:          #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
 
 
 #if(!$notification.ecrfStatusEntry.status.done)
-Ga verder met de volgende stappen om de eCRF-gegevensinvoer te voltooien.
+Ga verder met de volgende stappen om de gegevensinvoer van het eCRF te voltooien.
 #else
-De eCRF-gegevensinvoer is voltooid.
+De gegevensinvoer van het eCRF is voltooid.
 #end
 
-Bedankt!
+Hartelijk dank!
 
-Dit is een door het systeem gegenereerde e-mail die is gemaakt op $generated_on en in de tussentijd mogelijk verouderd is. Niet antwoorden.
+Dit is een automatisch door het systeem gegenereerde e-mail, aangemaakt op $generated_on; de inhoud kan inmiddels verouderd zijn. Beantwoord deze e-mail niet.
 
----------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instantie: $instance_name

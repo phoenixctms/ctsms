@@ -1,26 +1,26 @@
 Beste #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
 
-dit is een melding voor de volgende gebeurtenis:
+Dit is een melding voor de volgende gebeurtenis:
 
    $type
 
-   • Voorraad:       $maintenancescheduleitem_inventory_name
-   • Voorraadafdeling: $maintenancescheduleitem_inventory_department
-   • Voorraadcat.:  $maintenancescheduleitem_inventory_category
+   • Inventaris:             $maintenancescheduleitem_inventory_name
+   • Centrum inventaris:     $maintenancescheduleitem_inventory_department
+   • Categorie inventaris:   $maintenancescheduleitem_inventory_category
 
-   • Titel: '$notification.maintenanceScheduleItem.title'
-   • Typ:            $maintenancescheduleitem_type
-   • Datum:            $maintenancescheduleitem_nextrecurrence
+   • Titel:                  '$notification.maintenanceScheduleItem.title'
+   • Type:                   $maintenancescheduleitem_type
+   • Datum:                  $maintenancescheduleitem_nextrecurrence
 
-   • Bedrijfscontactpersoon: $maintenancescheduleitem_companycontact_name
+   • Contactpersoon bedrijf: $maintenancescheduleitem_companycontact_name
 
-Bereid passende maatregelen voor en/of onderneem passende maatregelen.
+Bereid u voor en/of neem passende maatregelen.
 
-Bedankt!
+Hartelijk dank!
 
-Dit is een door het systeem gegenereerde e-mail die is gemaakt op $generated_on en in de tussentijd mogelijk verouderd is. Niet antwoorden.
+Dit is een automatisch door het systeem gegenereerde e-mail, aangemaakt op $generated_on; de inhoud kan inmiddels verouderd zijn. Beantwoord deze e-mail niet.
 
----------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instantie: $instance_name
