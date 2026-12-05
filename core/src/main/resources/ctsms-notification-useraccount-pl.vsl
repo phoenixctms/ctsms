@@ -1,0 +1,37 @@
+Dzień dobry, $user_identity_firstname,
+
+Pani/Pana konto ${application.abbreviation} zostało #if($new_user)utworzone#{else}zmienione#end.
+
+   • Nazwa użytkownika: $user_name
+#if($local_auth_method)
+#if($new_user)
+   • Aktualne hasło przekaże Pani/Panu administrator.
+#else
+   • Hasło pozostaje bez zmian.
+#end
+#elseif($ldap_auth_method)
+   • Należy używać hasła MUG.
+
+#if($new_user)
+Przy pierwszym logowaniu należy wpisać hasło otrzymane od administratora jako obowiązkowe „hasło lokalne”.
+#else
+Przy następnym logowaniu należy wpisać swoje aktualne hasło jako obowiązkowe „hasło lokalne”.
+#end
+#end
+
+#if($new_user)
+System jest dostępny pod poniższym adresem:
+
+   $http_base_url
+
+#end
+WAŻNE: Konto umożliwia odczyt danych osobowych pozwalających na identyfikację osób zarejestrowanych przez użytkowników ośrodka „$user_department”. W celu ochrony danych osobowych dane logowania należy zachować w tajemnicy. Nigdy nie zostanie Pani/Pan poproszona/poproszony o podanie danych logowania przez e-mail ani na serwerach innych niż „$http_domain_name”.
+
+Dziękujemy!
+
+Ta wiadomość e-mail została wygenerowana automatycznie przez system w dniu $generated_on i w międzyczasie mogła stać się nieaktualna. Prosimy na nią nie odpowiadać.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancja: $instance_name

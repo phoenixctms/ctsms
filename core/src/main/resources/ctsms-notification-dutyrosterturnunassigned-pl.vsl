@@ -1,0 +1,40 @@
+Dzień dobry, $staff_firstname,
+
+Niniejszym powiadamiamy o następującym zdarzeniu:
+
+   $type
+
+   • Badanie:         $dutyrosterturn_trial_name
+   • Dyżur od:        $dutyrosterturn_start
+   • Dyżur do:        $dutyrosterturn_stop
+
+   • Kalendarz:       $dutyrosterturn_calendar
+   • Tytuł dyżuru:    $dutyrosterturn_title
+   • Wizyta:          $dutyrosterturn_visitscheduleitem_name
+
+   • Nowy pracownik:  $dutyrosterturn_staff_name
+#if($notification.dutyRosterTurn.selfAllocatable)
+   • Możliwe samodzielne przypisanie.
+#else
+   • Bez samodzielnego przypisania.
+#end
+
+   • Zmienione przez: #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+
+
+Komentarz do dyżuru:
+
+$dutyrosterturn_comment
+
+Przydziały dyżurów są obowiązkowe i mogą ulec zmianie do czasu ich ostatecznego zatwierdzenia. Aktualny przegląd jest dostępny pod poniższym adresem:
+
+   $http_base_url/trial/dutyRosterSchedule.jsf.
+
+Dziękujemy!
+
+Ta wiadomość e-mail została wygenerowana automatycznie przez system w dniu $generated_on i w międzyczasie mogła stać się nieaktualna. Prosimy na nią nie odpowiadać.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancja: $instance_name

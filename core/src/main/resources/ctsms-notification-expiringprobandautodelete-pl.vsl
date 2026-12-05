@@ -1,0 +1,29 @@
+Szanowni Pracownicy ośrodka $proband_department,
+
+Niniejszym powiadamiamy o następującym zdarzeniu:
+
+   $type
+
+   • Uczestnik:                #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+   • Ośrodek uczestnika:       $proband_department
+   • Kategoria uczestnika:     $proband_category
+
+   • Zaplanowane usunięcie:    $proband_autodeletedeadline
+
+   • Ostatnio zmienione przez: $proband_modifieduser_identity_name
+   • Czas ostatniej zmiany:    $proband_modifiedtimestamp
+
+
+Bez świadomej zgody uczestnika badania usunięcie rekordu jest wymagane w celu zapewnienia ochrony danych osobowych, aby chronić wrażliwe dane uczestnika i usunąć informacje umożliwiające jego identyfikację. Dlatego usunięcia nie można cofnąć.
+
+Prosimy o przygotowanie się i/lub podjęcie odpowiednich działań.
+
+Dziękujemy!
+
+Ta wiadomość e-mail została wygenerowana automatycznie przez system w dniu $generated_on i w międzyczasie mogła stać się nieaktualna. Prosimy na nią nie odpowiadać.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancja: $instance_name

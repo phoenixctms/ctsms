@@ -1,0 +1,26 @@
+Dzień dobry, #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+
+Niniejszym powiadamiamy o następującym zdarzeniu:
+
+   $type
+
+   • Pozycja inwentarza: $maintenancescheduleitem_inventory_name
+   • Ośrodek inwentarza: $maintenancescheduleitem_inventory_department
+   • Kategoria inw.:     $maintenancescheduleitem_inventory_category
+
+   • Tytuł:              '$notification.maintenanceScheduleItem.title'
+   • Typ:                $maintenancescheduleitem_type
+   • Data:               $maintenancescheduleitem_nextrecurrence
+
+   • Kontakt w firmie:   $maintenancescheduleitem_companycontact_name
+
+Prosimy o przygotowanie się i/lub podjęcie odpowiednich działań.
+
+Dziękujemy!
+
+Ta wiadomość e-mail została wygenerowana automatycznie przez system w dniu $generated_on i w międzyczasie mogła stać się nieaktualna. Prosimy na nią nie odpowiadać.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancja: $instance_name

@@ -1,0 +1,39 @@
+Szanowni Członkowie zespołu badania $dutyrosterturn_trial_name lub przełożeni osoby $dutyrosterturn_staff_name,
+
+Niniejszym powiadamiamy o następującym zdarzeniu:
+
+   $type
+
+   • Pracownik:          $dutyrosterturn_staff_name
+   • Ośrodek pracownika: $dutyrosterturn_staff_department
+   • Kategoria pracown.: $dutyrosterturn_staff_category
+
+   • Typ statusu:        $staffstatusentry_type
+   • Status od:          $staffstatusentry_start
+   • Status do:          $staffstatusentry_stop
+
+   • Badanie:            $dutyrosterturn_trial_name
+   • Dyżur od:           $dutyrosterturn_start
+   • Dyżur do:           $dutyrosterturn_stop
+
+   • Tytuł dyżuru:       $dutyrosterturn_title
+   • Wizyta:             $dutyrosterturn_visitscheduleitem_name
+
+Komentarz do statusu:
+
+$staffstatusentry_comment
+
+Komentarz do dyżuru:
+
+$dutyrosterturn_comment
+
+Prosimy o przygotowanie się i/lub podjęcie odpowiednich działań.
+
+Dziękujemy!
+
+Ta wiadomość e-mail została wygenerowana automatycznie przez system w dniu $generated_on i w międzyczasie mogła stać się nieaktualna. Prosimy na nią nie odpowiadać.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancja: $instance_name

@@ -1,0 +1,33 @@
+Szanowni Członkowie zespołu badania $visitscheduleitem_trial_name lub przełożeni osoby $staff_name,
+
+Niniejszym powiadamiamy o następującym zdarzeniu:
+
+   $type
+
+   • Badanie:   $visitscheduleitem_trial_name
+   • Wizyta:    $visitscheduleitem_name
+#if($visit_schedule_item_day_date)
+   • Data:      $visit_schedule_item_day_date
+#else
+   • Wizyta od: $visitscheduleitem_start
+   • Wizyta do: $visitscheduleitem_stop
+#end
+
+   • Próg:      $inactive_staff_limit
+
+Niedostępni pracownicy ($inactive_staff.size()):
+
+#foreach($employee in $inactive_staff)
+   • $employee.name
+#end
+
+Prosimy o przygotowanie się i/lub podjęcie odpowiednich działań.
+
+Dziękujemy!
+
+Ta wiadomość e-mail została wygenerowana automatycznie przez system w dniu $generated_on i w międzyczasie mogła stać się nieaktualna. Prosimy na nią nie odpowiadać.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancja: $instance_name

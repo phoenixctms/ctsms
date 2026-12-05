@@ -1,0 +1,26 @@
+Szanowni Członkowie zespołu badania $visitscheduleitem_trial_name lub pracownicy ośrodka $visitscheduleitem_trial_department,
+
+Niniejszym powiadamiamy o następującym zdarzeniu:
+
+   $type
+
+   • Badanie:   $visitscheduleitem_trial_name
+   • Wizyta:    $visitscheduleitem_name
+   • Wizyta od: $visitscheduleitem_start
+   • Wizyta do: $visitscheduleitem_stop
+#if($notification.proband)
+
+   • Uczestnik: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+#end
+
+Prosimy o przygotowanie się i/lub podjęcie odpowiednich działań.
+
+Dziękujemy!
+
+Ta wiadomość e-mail została wygenerowana automatycznie przez system w dniu $generated_on i w międzyczasie mogła stać się nieaktualna. Prosimy na nią nie odpowiadać.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancja: $instance_name

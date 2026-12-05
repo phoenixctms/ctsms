@@ -1,0 +1,27 @@
+Szanowni Pracownicy ośrodka $course_department,
+
+Niniejszym powiadamiamy o następującym zdarzeniu:
+
+   $type
+
+   • Kurs:             $course_name
+   • Tytuł kursu w CV: $course_cvtitle
+   • Ośrodek kursu:    $course_department
+   • Kategoria kursu:  $course_category
+
+   • Początek kursu:   $course_start
+   • Koniec kursu:     $course_stop
+   • Termin zgłoszeń:  $course_participationdeadline
+
+Zapisy na ten kurs:
+
+   $http_base_url/staff/upcomingCourseOverview.jsf
+
+Dziękujemy!
+
+Ta wiadomość e-mail została wygenerowana automatycznie przez system w dniu $generated_on i w międzyczasie mogła stać się nieaktualna. Prosimy na nią nie odpowiadać.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancja: $instance_name
