@@ -1,0 +1,33 @@
+Labdien, pētījuma $visitscheduleitem_trial_name komandas dalībniek vai personas $staff_name vadītāj!
+
+Šis ir paziņojums par šādu notikumu:
+
+   $type
+
+   • Pētījums:    $visitscheduleitem_trial_name
+   • Vizīte:      $visitscheduleitem_name
+#if($visit_schedule_item_day_date)
+   • Datums:      $visit_schedule_item_day_date
+#else
+   • Vizīte no:   $visitscheduleitem_start
+   • Vizīte līdz: $visitscheduleitem_stop
+#end
+
+   • Slieksnis:   $inactive_staff_limit
+
+Nepieejamie darbinieki ($inactive_staff.size()):
+
+#foreach($employee in $inactive_staff)
+   • $employee.name
+#end
+
+Lūdzu, sagatavojieties un/vai veiciet atbilstošas darbības.
+
+Paldies!
+
+Šo e-pastu sistēma automātiski izveidoja $generated_on, tāpēc tā saturs, iespējams, vairs nav aktuāls. Lūdzu, neatbildiet uz to.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instance: $instance_name

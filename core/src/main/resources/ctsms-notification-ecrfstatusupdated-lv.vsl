@@ -1,0 +1,46 @@
+Labdien, pētījuma $ecrfstatusentry_listentry_trial_name komandas dalībniek vai centra $ecrfstatusentry_listentry_trial_department darbiniek!
+
+Šis ir paziņojums par šādu notikumu:
+
+   $type
+
+   • Pētījums:             $ecrfstatusentry_listentry_trial_name
+   • Pētījuma centrs:      $ecrfstatusentry_listentry_trial_department
+   • Pētāmā persona:       #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+
+   • eCRF:                 $ecrfstatusentry_ecrf_name
+#if($notification.ecrfStatusEntry.listEntry.group)
+   • Pētāmo personu grupa: $notification.ecrfStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfStatusEntry.visit)
+   • Vizīte:               $notification.ecrfStatusEntry.visit.title
+#end
+
+   • eCRF statuss:         $ecrfstatusentry_status
+#if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
+   • Ievades validācija:   $ecrfstatusentry_validationresponsemsg
+   • Validācijas laiks:    $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
+   • $ecrfstatusentry_validationresponsemsg
+   • Laiks:                $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
+   • Ievades validācija vēl nav veikta.
+#end
+
+   • Mainīja:              #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+
+
+#if(!$notification.ecrfStatusEntry.status.done)
+Lūdzu, turpiniet ar nākamajām darbībām, lai pabeigtu eCRF datu ievadi.
+#else
+eCRF datu ievade ir pabeigta.
+#end
+
+Paldies!
+
+Šo e-pastu sistēma automātiski izveidoja $generated_on, tāpēc tā saturs, iespējams, vairs nav aktuāls. Lūdzu, neatbildiet uz to.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instance: $instance_name

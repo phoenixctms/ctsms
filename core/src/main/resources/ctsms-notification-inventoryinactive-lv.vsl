@@ -1,0 +1,31 @@
+Labdien, centra $inventorystatusentry_inventory_department darbiniek!
+
+Šis ir paziņojums par šādu notikumu:
+
+   $type
+
+   • Inventārs:            $inventorystatusentry_inventory_name
+   • Inventāra centrs:     $inventorystatusentry_inventory_department
+   • Inventāra kategorija: $inventorystatusentry_inventory_category
+
+   • Tips:                 $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Pieprasītājs:         $inventorystatusentry_originator_name
+#end
+   • No:                   $inventorystatusentry_start
+   • Līdz:                 $inventorystatusentry_stop
+
+Komentārs:
+
+$inventorystatusentry_comment
+
+Lūdzu, sagatavojieties un/vai veiciet atbilstošas darbības.
+
+Paldies!
+
+Šo e-pastu sistēma automātiski izveidoja $generated_on, tāpēc tā saturs, iespējams, vairs nav aktuāls. Lūdzu, neatbildiet uz to.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instance: $instance_name
