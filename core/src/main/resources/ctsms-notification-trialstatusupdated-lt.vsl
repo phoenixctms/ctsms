@@ -1,0 +1,30 @@
+Gerb. tyrimo „$trial_name“ komandos nary arba centro „$trial_department“ nary,
+
+Pranešame apie šį įvykį:
+
+   $type
+
+   • Tyrimo kodas:       $trial_name
+   • Tyrimo pavadinimas: $trial_title
+   • Tyrimo centras:     $trial_department
+
+   • Tyrimo būsena:      $trial_status
+#if($notification.trial.status.lockdown)
+   • Užrakinta: tyrimo ir susijusių įrašų toliau keisti negalima.
+#end
+#if(!$notification.trial.status.lockdown && $notification.trial.inquiryValueInputEnabled)
+   • Klausimyno atsakymų įvedimas įjungtas.
+#else
+   • Klausimyno atsakymų įvedimas išjungtas.
+#end
+
+Pasiruoškite ir (arba) imkitės atitinkamų veiksmų.
+
+Dėkojame!
+
+Tai sistemos automatiškai sugeneruotas el. laiškas, sukurtas $generated_on; jo turinys jau gali būti pasenęs. Neatsakykite į šį laišką.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Egzempliorius: $instance_name

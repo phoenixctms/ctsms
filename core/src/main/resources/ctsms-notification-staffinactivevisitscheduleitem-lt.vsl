@@ -1,0 +1,33 @@
+Gerb. tyrimo „$visitscheduleitem_trial_name“ komandos nary arba darbuotojo „$staff_name“ vadove,
+
+Pranešame apie šį įvykį:
+
+   $type
+
+   • Tyrimas:     $visitscheduleitem_trial_name
+   • Vizitas:     $visitscheduleitem_name
+#if($visit_schedule_item_day_date)
+   • Data:        $visit_schedule_item_day_date
+#else
+   • Vizitas nuo: $visitscheduleitem_start
+   • Vizitas iki: $visitscheduleitem_stop
+#end
+
+   • Riba:        $inactive_staff_limit
+
+Nepasiekiami darbuotojai ($inactive_staff.size()):
+
+#foreach($employee in $inactive_staff)
+   • $employee.name
+#end
+
+Pasiruoškite ir (arba) imkitės atitinkamų veiksmų.
+
+Dėkojame!
+
+Tai sistemos automatiškai sugeneruotas el. laiškas, sukurtas $generated_on; jo turinys jau gali būti pasenęs. Neatsakykite į šį laišką.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Egzempliorius: $instance_name

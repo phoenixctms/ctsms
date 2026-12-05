@@ -1,0 +1,25 @@
+Gerb. centro „$probandstatusentry_proband_department“ nary,
+
+Pranešame apie šį įvykį:
+
+   $type
+
+   • Tiriamasis:        #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+
+   • Tiriamojo centras: $probandstatusentry_proband_department
+   • Tiriamojo kat.:    $probandstatusentry_proband_category
+
+   • Tipas:             $probandstatusentry_type
+   • Nuo:               $probandstatusentry_start
+   • Iki:               $probandstatusentry_stop
+
+Pasiruoškite ir (arba) imkitės atitinkamų veiksmų.
+
+Dėkojame!
+
+Tai sistemos automatiškai sugeneruotas el. laiškas, sukurtas $generated_on; jo turinys jau gali būti pasenęs. Neatsakykite į šį laišką.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Egzempliorius: $instance_name

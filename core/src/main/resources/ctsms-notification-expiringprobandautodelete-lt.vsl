@@ -1,0 +1,29 @@
+Gerb. centro „$proband_department“ nary,
+
+Pranešame apie šį įvykį:
+
+   $type
+
+   • Tiriamasis:                  #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+   • Tiriamojo centras:           $proband_department
+   • Tiriamojo kategorija:        $proband_category
+
+   • Ištrynimas suplanuotas:      $proband_autodeletedeadline
+
+   • Paskutinį kartą pakeitė:     $proband_modifieduser_identity_name
+   • Paskutinio pakeitimo laikas: $proband_modifiedtimestamp
+
+
+Neturint tiriamojo informuoto sutikimo, įrašą privaloma pašalinti, kad būtų užtikrinta duomenų apsauga: taip saugomi jautrūs tiriamojo duomenys ir pašalinama asmenį identifikuojanti informacija. Todėl ištrynimo atšaukti negalima.
+
+Pasiruoškite ir (arba) imkitės atitinkamų veiksmų.
+
+Dėkojame!
+
+Tai sistemos automatiškai sugeneruotas el. laiškas, sukurtas $generated_on; jo turinys jau gali būti pasenęs. Neatsakykite į šį laišką.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Egzempliorius: $instance_name

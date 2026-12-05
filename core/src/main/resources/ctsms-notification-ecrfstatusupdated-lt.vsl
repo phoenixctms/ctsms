@@ -1,0 +1,46 @@
+Gerb. tyrimo „$ecrfstatusentry_listentry_trial_name“ komandos nary arba centro „$ecrfstatusentry_listentry_trial_department“ nary,
+
+Pranešame apie šį įvykį:
+
+   $type
+
+   • Tyrimas:             $ecrfstatusentry_listentry_trial_name
+   • Tyrimo centras:      $ecrfstatusentry_listentry_trial_department
+   • Tiriamasis:          #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+
+   • eCRF:                $ecrfstatusentry_ecrf_name
+#if($notification.ecrfStatusEntry.listEntry.group)
+   • Tiriamųjų grupė:     $notification.ecrfStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfStatusEntry.visit)
+   • Vizitas:             $notification.ecrfStatusEntry.visit.title
+#end
+
+   • eCRF būsena:         $ecrfstatusentry_status
+#if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
+   • Įvesties tikrinimas: $ecrfstatusentry_validationresponsemsg
+   • Tikrinimo laikas:    $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
+   • $ecrfstatusentry_validationresponsemsg
+   • Laikas:              $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
+   • Laukiama įvesties tikrinimo.
+#end
+
+   • Pakeitė:             #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+
+
+#if(!$notification.ecrfStatusEntry.status.done)
+Tęskite tolesnius veiksmus, kad užbaigtumėte eCRF duomenų įvedimą.
+#else
+eCRF duomenų įvedimas užbaigtas.
+#end
+
+Dėkojame!
+
+Tai sistemos automatiškai sugeneruotas el. laiškas, sukurtas $generated_on; jo turinys jau gali būti pasenęs. Neatsakykite į šį laišką.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Egzempliorius: $instance_name

@@ -1,0 +1,58 @@
+Gerb. tyrimo „$ecrffieldstatusentry_listentry_trial_name“ komandos nary arba centro „$ecrffieldstatusentry_listentry_trial_department“ nary,
+
+Pranešame apie šį įvykį:
+
+   $type
+
+   • Tyrimas:             $ecrffieldstatusentry_listentry_trial_name
+   • Tyrimo centras:      $ecrffieldstatusentry_listentry_trial_department
+   • Tiriamasis:          #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
+
+   • eCRF:                $ecrffieldstatusentry_ecrffield_ecrf_name
+#if($notification.ecrfFieldStatusEntry.listEntry.group)
+   • Tiriamųjų grupė:     $notification.ecrfFieldStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfFieldStatusEntry.visit)
+   • Vizitas:             $notification.ecrfFieldStatusEntry.visit.title
+#end
+   • eCRF skyrius:        $ecrffieldstatusentry_ecrffield_section
+   • Įvesties laukas:     ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
+#if($notification.ecrfFieldStatusEntry.ecrfField.series)
+   • Indeksas:            $ecrffieldstatusentry_index
+#end
+
+   • Patikslinimo būsena: $ecrffieldstatusentry_status
+
+   • Pakeitė:             #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
+
+
+Komentaras:
+
+$ecrffieldstatusentry_comment
+
+#if(${index_field_log.size()} > 0)Istorija:
+
+#foreach($log in $index_field_log)
+#if(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldStatusEntryOutVO")
+   • $log.status.name: $!log.comment
+#elseif(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO")
+   • išsaugota (#if($string_utils.isEmpty($log.reasonForChange))versija $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
+#end
+#end
+
+#end#if(!$notification.ecrfFieldStatusEntry.status.resolved)
+Patikrinkite įvestus duomenis, kad išspręstumėte duomenų patikslinimą:
+
+   $http_base_url/shared/ecrfSection.jsf?issueid=$ecrffieldstatusentry_id
+#else
+Duomenų patikslinimas uždarytas.
+#end
+
+Dėkojame!
+
+Tai sistemos automatiškai sugeneruotas el. laiškas, sukurtas $generated_on; jo turinys jau gali būti pasenęs. Neatsakykite į šį laišką.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Egzempliorius: $instance_name
