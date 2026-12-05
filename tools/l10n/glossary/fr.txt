@@ -1,0 +1,86 @@
+# English term | French term(s) | note on usage
+Phoenix CTMS | Phoenix CTMS | product name, never translate
+clinical trial / trial | étude clinique / étude | f.; "Trial" alone -> "Étude"; trial status -> statut de l'étude; never "essai" mixed in (use étude everywhere)
+proband | participant | m. (generic masculine, also for animals in the UI); pl. participants; ICH E6(R3) French wording; "Proband ID" -> "ID participant"; NEVER "proband", "probande", "sujet", "candidat"
+site | site | m.; a study site/organisational unit; "Site" -> "Site"; NEVER "département" or "service"
+staff | personnel / membre du personnel | personnel m. (collective, menus/tabs "Personnel"); one staff record -> "membre du personnel"; staff list -> liste du personnel
+person / organisation | personne / organisation | f. / f.
+user | utilisateur | m.; login account; "User" -> "Utilisateur"
+team member | membre de l'équipe | m.; pl. membres de l'équipe; trial team -> équipe de l'étude
+eCRF | eCRF | m. ("l'eCRF", "les eCRF", no -s); keep the token exactly
+eCRF field | champ eCRF | m.; pl. champs eCRF
+eCRF issue | demande de clarification eCRF | f.; pl. demandes de clarification eCRF; short "demande de clarification" when the eCRF context is clear; status of issue -> statut de la demande de clarification; NEVER "query", "problème"
+eCRF status | statut eCRF | m.
+input field | champ de saisie | m.; pl. champs de saisie; "Input field title" -> "Titre du champ de saisie"
+selection set value | valeur de sélection | f.; pl. valeurs de sélection
+inquiry | questionnaire | m.; trial-specific form outside visits; inquiry value -> réponse au questionnaire; NEVER "enquête"
+proband list | liste des participants | f.
+proband list entry | entrée de la liste des participants | f.; short in columns: "entrée"
+proband list attribute | attribut de la liste des participants | m.
+proband list status | statut dans la liste des participants | m.; status entry -> entrée de statut
+enrollment status | statut d'inclusion | m.; enroll -> inclure, enrollment -> inclusion
+visit | visite | f.; pl. visites
+visit schedule | calendrier des visites | m.
+visit schedule item | élément du calendrier des visites | m.; short: élément du calendrier
+group (proband group) | groupe | m.; trial arm/proband group; "Group \ Visit" -> "Groupe \ Visite"
+randomization | randomisation | f.; randomize -> randomiser; randomization list -> liste de randomisation
+stratification | stratification | f.
+screening | screening / pré-inclusion | m. "screening" as label (common in French CROs); verb context "screened" -> "en pré-inclusion"
+timeline / timeline event | chronologie / événement de chronologie | f. / m.
+duty roster / duty roster turn | planning des services / service | m. / m.; duty -> service
+journal / journal entry | journal / entrée de journal | m. / f.; "Journal ({0})" -> "Journal ({0})"
+audit trail | piste d'audit | f.
+mass mail | envoi groupé | m.; pl. envois groupés; recipient -> destinataire
+course / course participation | formation / participation à la formation | f. / f.; course participant -> participant à la formation (keep distinct from trial participant by context)
+lecturer | intervenant | m.
+CV (curriculum vitae) | CV | m. (le CV); "Show in CV" -> "Afficher dans le CV"
+training record | relevé de formation | m.
+inventory / booking | inventaire / réservation | m. / f.; inventory item -> élément d'inventaire
+maintenance | maintenance | f.; maintenance schedule -> planning de maintenance
+reimbursement / money transfer | indemnisation / virement | f. / m.; payments to participants, NEVER "remboursement"
+tag (proband/staff/inventory/trial tag) | détail | m.; e.g. détail du participant, détail de l'étude; NEVER "balise" or "étiquette"
+privacy consent | consentement à la protection des données | m.; privacy consent status -> statut du consentement (protection des données)
+auto-delete | suppression automatique | f.; auto-delete deadline -> échéance de suppression automatique
+permission profile | profil d'autorisations | m.; permission -> autorisation
+criteria / criterion / query | critères / critère / requête | m. / m. / f.; saved search query -> requête enregistrée (do not confuse with "query eCRF")
+job | tâche | f.; background job -> tâche en arrière-plan
+notification | notification | f.
+reminder | rappel | m.
+file / hyperlink | fichier / lien hypertexte | m. / m.; short: lien
+signature (verify signature) | signature | f.; verify -> vérifier la signature
+lockdown / locked | verrouillage / verrouillé | m.; adjective agrees with the noun (l'eCRF est verrouillé, la visite est verrouillée)
+alias | alias | m.; pseudonym of a participant
+Signup | Signup | product name, keep
+investigator / study nurse / sponsor | investigateur / infirmier de recherche / promoteur | m.; sponsor ALWAYS "promoteur"
+# --- recurring UI terms ---
+save | Enregistrer | button infinitive; status message "saved" -> "enregistré"
+delete | Supprimer | button; status "deleted" -> "supprimé(e)"; "Marked for deletion" -> "Marqué pour suppression"; "Please leave a reason for deletion." -> "Veuillez indiquer le motif de la suppression."
+add | Ajouter | button
+create | Créer | "Create new X" -> "Créer un(e) nouveau/nouvelle X"; status "created" -> "créé(e)"
+edit / update | Modifier / Mettre à jour | status "updated" -> "mis(e) à jour"; "cannot be changed" -> "ne peut pas être modifié(e)"
+open | Ouvrir | "Open eCRF as PDF" -> "Ouvrir l'eCRF en PDF"
+pick / select | Choisir / Sélectionner | pick (from a picker dialog) -> choisir; select (list/checkbox) -> sélectionner
+search / search results | Rechercher / résultats de recherche | noun "Search" -> "Recherche"; "export search results (.xls)" -> "exporter les résultats de recherche (.xls)"
+export / import | Exporter / Importer | keep format tokens (.xls, CSV, PDF)
+show / hide | Afficher / Masquer | "Show/hide table columns" -> "Afficher/masquer les colonnes"
+reset / clear / apply / load | Réinitialiser / Effacer / Appliquer / Charger | "Loading..." -> "Chargement..."
+record (noun) | fiche / enregistrement | fiche f. for a participant/staff/inventory record; enregistrement m. for a generic data row
+entry | entrée | f.
+ID / external ID | ID / ID externe | m.; keep "ID"; "Journal entry ID" -> "ID de l'entrée de journal"
+category / type / status type | catégorie / type / type de statut |
+comment / description / reason | commentaire / description / motif | "Reason" -> "Motif" (not "raison")
+title / name / value / position / section | titre / nom / valeur / position / section |
+start / stop | début / fin | for time spans (labels "Start*:" -> "Début*:"); as verbs (start a job) -> démarrer / arrêter
+timestamp / real timestamp / save timestamp | horodatage / horodatage réel / horodatage d'enregistrement | m.
+system message | message système | m.
+conflicts | conflits | m. pl.
+N/A | n.d. | non disponible/non applicable; keep capitalisation of EN as far as sensible ("N/A" -> "N.D." not needed: use "n.d.")
+gender / date of birth / zip code | sexe / date de naissance / code postal |
+animal | animal | m.; pl. animaux
+self-registration | auto-inscription | f.
+Page {0} of {1} | Page {0} sur {1} |
+optional: | facultatif: | keep the EN trailing ":" exactly, without an added space before it
+tooltip "Click this button to ..." | Cliquez sur ce bouton pour ... | always formal vous; "Please ..." -> "Veuillez ..."
+"No X/permission" | Aucun(e) X/autorisation | e.g. "No addresses/permission" -> "Aucune adresse/autorisation"
+address / contact | adresse / coordonnées | f. / f. pl.; addressee -> destinataire
+token | jeton | m.; keep "OTP", "JWT" tokens unchanged

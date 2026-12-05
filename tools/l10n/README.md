@@ -1,0 +1,82 @@
+# Translation tools
+
+Phoenix CTMS is translated directly in this repository (there is no Crowdin any more). These tools translate the UI bundles
+(`*.properties`) and the e-mail templates (`*.vsl`) of a language from the current English with AI translator agents, check the
+result and write it into the locale files. English (the root bundles) and German (`_de`) are written by hand.
+
+## What is translated
+
+- **Bundles:** every `*.properties` root bundle that has a `_fr` or `_de` file, in `core` and `web` (about 118 bundle families
+  with about 8,200 texts). English is the root bundle without suffix; a language file is `<name>_<lang>.properties`.
+- **E-mail templates:** every `core/src/main/resources/*.vsl` template that has a `-fr.vsl` file (27 notification and OTP
+  templates); a language file is `<name>-<lang>.vsl`.
+- **Languages:** the `supported_locales` setting of `core/src/main/resources/ctsms-settings.properties`.
+
+A key missing in a language falls back to English (`BundleControl.getFallbackLocale`), so a new English text is safe until it is
+translated. A *changed* English text is not: the old translation stays and says something else.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `BRIEF.md` | The translator brief: input/output format and the rules every agent follows. |
+| `glossary/en.txt` | The terms (English \| German UI term \| meaning) every language glossary covers. |
+| `glossary/<lang>.txt` | The term decisions of a language (English \| translation \| usage). Agents read it; keep it when re-translating. |
+| `extract.py <lang>` | Writes `work/<lang>/partNN.txt` (about 45 KB each: `#id [bundle\|key] MF`, `EN:`, `DE:`, `CUR:` lines) and `items.json`. |
+| `checkpart.py <lang> <partNN>` | Validates an agent's `partNN.out` (the agents run it themselves). |
+| `collect.py <lang>` | Validates all `.out` files of a language, writes `result.json` and `errors.txt` (items to redo). |
+| `build.py <lang> [--dry]` | Writes the `_<lang>.properties` files in the layout of the English files (raw UTF-8), with the state diagram image names of the language. |
+| `fiximg.py <lang>` | Keeps `<img src\=` where the committed file had it (run after `build.py` for a language that had files before). |
+| `vslcheck.py <lang> [--install]` | Checks `work/<lang>/vsl/*.vsl` against English (line count, Velocity tokens per line); `--install` copies the good ones into the repository. |
+| `VslParse.java` | Parses the templates with Velocity 1.7 and loads the bundles as UTF-8, as ctsms does. |
+| `headcheck.py [lang...]` | The query agent prompts must use the same title/description/note words as the `search_query_text_llm_*_heading` labels. |
+| `addemptynote.py <lang>...` | Adds the query agent's empty note words (`search_query_text_llm_empty_note`); add the words of a new language to the script first. |
+| `samples.py <lang> <n>` | Random changed texts: English, committed (old) and new translation, for a review. |
+| `translate-batch.js` | Claude Code workflow script that runs the agents of a batch. |
+| `props.py`, `common.py` | `.properties` reading/escaping; paths and helpers. |
+
+`work/` holds the files of a batch and is not committed (set `CTSMS_L10N_WORK` to put it elsewhere). The tools need Python 3
+and git; `VslParse.java` needs Java 11 or newer.
+
+## Translating a language
+
+Work on a branch from master, about two languages per pull request, one commit per language.
+
+1. `py tools/l10n/extract.py <lang>` (on the current master text; extract again after English texts changed).
+2. Run the agents: in Claude Code, run the workflow `tools/l10n/translate-batch.js` with
+   `{tools: "<absolute path of tools/l10n>", langs: [{code, name, parts: ["part01", ...]}]}`. Without the Workflow tool, start
+   the same prompts (glossary first, then 8 agents with 4 parts each, plus one templates agent) as separate agents. One language
+   takes about 9 agents and a large share of a 5-hour usage window; finished parts are kept when a run stops and is resumed.
+3. `py tools/l10n/collect.py <lang>`: must report 0 errors (else let an agent fix the items of `errors.txt`).
+4. `py tools/l10n/build.py <lang>`, then `py tools/l10n/fiximg.py <lang>`.
+5. `py tools/l10n/vslcheck.py <lang> --install`: must report `templates bad 0`.
+6. `java -cp <velocity classpath> tools/l10n/VslParse.java . <lang>`: must report `0 failed`. The class path needs
+   `velocity-1.7.jar`, `commons-collections-3.2.2.jar` and `commons-lang-2.6.jar` (in the local Maven repository after a build;
+   `mvn -q -f core/pom.xml dependency:build-classpath -Dmdep.outputFile=cp.txt` lists them, too).
+7. `py tools/l10n/headcheck.py <lang>` and, for a new language, `py tools/l10n/addemptynote.py <lang>`.
+8. Check the state diagram images (see below), look at `py tools/l10n/samples.py <lang> 20`, and commit only the
+   `_<lang>.properties` and `-<lang>.vsl` files (and the glossary).
+
+## Rules
+
+- **Encoding:** the root (English) and `_de` bundles are ASCII with `\uXXXX` escapes and written by hand. All other languages are
+  raw UTF-8 (`BundleControl` reads bundles as UTF-8).
+- **MessageFormat:** a text whose English has `{0}` or `''` is a MessageFormat pattern: apostrophes are doubled. The other texts
+  write a single apostrophe. `{article}` in the prompt templates is filled with the English "a"/"an" at run time and is left out
+  in translations.
+- **State diagram tooltips (#607):** the images of the web `labels_<lang>` files carry the language suffix
+  (`trial_states_<lang>.png`, `ecrf_states_<lang>.png`, `course_participation_states_*_<lang>.png`, `enrollment_states_{animal,person}_<lang>.png`,
+  `mass_mail_states_<lang>.png`, `privacy_consent_states_<lang>.png`); `digital_signature.png` and `ecrffield_{1}_states.png`
+  stay as in English. The `<img>` tag stays byte for byte, including an existing `src\=`. `build.py` and `fiximg.py` do this.
+  The status type bundles provide the node names of the rendered diagrams: short names render best.
+- **Query agent:** its prompts are translated completely. The title, description and note headings of the model's answer are
+  read by the `search_query_text_llm_*_heading` labels of all languages, so a prompt must use the heading words of its own
+  labels (`headcheck.py`).
+- **Templates:** the same number of lines as English, every Velocity construct unchanged, polite form of address.
+- **Terms:** each language has a glossary; trial participants get the regulatory term of the language (not "proband"), the
+  site is never "department", an eCRF issue is a native word for a data clarification request (not "query").
+
+## Languages done
+
+de (by hand), fr, cs, pl, es, lv, lt, it, nl. The other languages still have an older machine translation. Languages without a
+reviewing native speaker so far: ln, sw, yo, ig, ff, kg.

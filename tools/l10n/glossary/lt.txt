@@ -1,0 +1,86 @@
+Phoenix CTMS | Phoenix CTMS | product name, never translate or decline
+clinical trial / trial | klinikinis tyrimas / tyrimas | m.; pl. tyrimai; in labels just "tyrimas" (gen. tyrimo: "tyrimo kodas", "tyrimo būsena"); never "bandymas"/"studija"
+proband | tiriamasis | m. (f. tiriamoji, pl. tiriamieji, gen. pl. tiriamųjų); LT clinical trial law / GCP term (tiriamasis asmuo); never "probandas", "kandidatas", "pasiūlytojas"; "Proband ID" = "tiriamojo ID"
+site | centras (tyrimo centras) | m.; pl. centrai; owns users/staff/probands/trials; never "skyrius"/"departamentas"; "site's password" = "centro slaptažodis"
+staff | personalas | m., collective; a single staff record = "personalo įrašas" (asmuo arba organizacija)
+person / organisation | asmuo / organizacija | asmuo m., organizacija f.; "person/organisation" = "asmuo / organizacija"
+user | naudotojas | m.; VLKK term, not "vartotojas"
+team member | komandos narys | m.; "trial member" = "tyrimo komandos narys"; role = "tyrimo komandos nario vaidmuo"
+eCRF | eCRF | keep, indeclinable, used as genitive attribute before noun: "eCRF laukas", "eCRF būsena"; treat as f. (forma) when an adjective/participle is needed
+eCRF field | eCRF laukas | m.; pl. eCRF laukai
+eCRF issue | duomenų patikslinimas / eCRF patikslinimas | m.; pl. patikslinimai; data clarification request on an eCRF field value; never "query"/"užklausa"/"problema"
+eCRF status | eCRF būsena | f.; "status" always "būsena", never "statusas"
+input field | įvesties laukas | m.; pl. įvesties laukai
+selection set value | pasirinkimo reikšmė | f.; pl. pasirinkimo reikšmės (option of a single/multiple choice field)
+inquiry | klausimynas | m.; trial-specific questionnaire filled per proband outside visits; "inquiry value" = "klausimyno atsakymas/reikšmė"
+proband list | tiriamųjų sąrašas | m.
+proband list entry | tiriamųjų sąrašo įrašas | m.
+proband list attribute | tiriamųjų sąrašo atributas | m.
+proband list status | tiriamųjų sąrašo būsena | f.
+enrollment status | įtraukimo būsena | f.; enrollment = "įtraukimas (į tyrimą)", enroll = "įtraukti"
+visit | vizitas | m.; pl. vizitai
+visit schedule | vizitų planas | m.
+visit schedule item | vizitų plano įrašas | m.
+group (proband group) | grupė | f.; trial arm; "no group" = "be grupės"
+randomization | randomizacija | f.; verb "randomizuoti", "randomized" = "randomizuota(s)"
+stratification | stratifikacija | f.
+screening | atranka | f.; "screening visit" = "atrankos vizitas"; screened = "atrinktas"
+timeline / timeline event | laiko juosta / laiko juostos įvykis | f. / m.
+duty roster / duty roster turn | budėjimų grafikas / budėjimas | m. / m.; pl. budėjimai; never "pareigų sąrašas"/"užduočių sąrašas"
+journal / journal entry | žurnalas / žurnalo įrašas | m. / m.; change log and notes per record
+audit trail | audito seka | f.; GCP term
+mass mail | masinis laiškas | m.; pl. masiniai laiškai
+course / course participation | kursas / dalyvavimas kurse | m. / m.; training courses of staff
+lecturer | lektorius | m.
+CV (curriculum vitae) | gyvenimo aprašymas (CV) | m.; in short labels "CV" may stay ("Rodyti CV")
+training record | mokymų suvestinė | f.; staff training record document
+inventory / booking | inventorius / rezervacija | m. / f.; booking = reservation of rooms/devices; "inventory booking" = "inventoriaus rezervacija"
+maintenance | techninė priežiūra | f.
+reimbursement / money transfer | kompensacija / pinigų pervedimas | f. / m.; payments to probands; never "grąžinimas"
+tag (proband/staff/inventory/trial tag) | papildomas duomuo | m.; pl. papildomi duomenys; typed extra attribute value of a record; never "žyma"/"detalė"
+privacy consent | sutikimas dėl asmens duomenų tvarkymo | m.; short label "duomenų tvarkymo sutikimas"
+auto-delete | automatinis ištrynimas | m.; "pending for auto-delete" = "laukia automatinio ištrynimo"
+permission profile | teisių profilis | m.; permission = "teisė"
+criteria / criterion / query | kriterijai / kriterijus / užklausa | m. pl. / m. / f.; saved search query; "užklausa" only here, NOT for eCRF issues
+job | užduotis | f.; background task; pl. užduotys
+notification | pranešimas | m.
+reminder | priminimas | m.
+file / hyperlink | failas / saitas | m. / m.; "hyperlink" = "saitas" (VLKK), not "hipersaitas"/"nuoroda" in labels
+signature (verify signature) | parašas | m.; "verify signature" = "tikrinti parašą"
+lockdown / locked | užrakinimas / užrakinta(s) | m. / participle agreeing with noun; "unlock" = "atrakinti"
+alias | pseudonimas | m.; pseudonym of a proband
+Signup | Signup | product name of the proband self-registration portal, keep, indeclinable
+--- recurring UI terms ---
+Click this button to ... | Spustelėkite šį mygtuką, kad ... | formal "jūs" form; verb in conditional 2nd pl.: "Spustelėkite šį mygtuką, kad atidarytumėte tyrimą." / "..., kad išsaugotumėte ..." / "..., kad ištrintumėte ..."
+Save / saved | Išsaugoti / išsaugota | buttons are infinitives: "Išsaugoti", "Išsaugoti naują ..."; "Saved value" = "Išsaugota reikšmė"; "Save timestamp" = "Išsaugojimo laikas"
+Delete / deleted / deletion reason | Ištrinti / ištrinta / ištrynimo priežastis | delete data = "ištrinti"; "remove" (from list/link) = "pašalinti"
+Add | Pridėti | button infinitive; "added" = "pridėta"
+Create new ... | Sukurti naują ... | "Create new duty" = "Sukurti naują budėjimą" (accusative)
+Update | Atnaujinti | "updated" = "atnaujinta"; "update operation successful" = "atnaujinimas sėkmingas"
+Remove | Pašalinti | "removed" = "pašalinta"
+Open | Atidaryti |
+Pick | Pasirinkti | pick from a list/dialog; same verb as "Select"
+Select | Pasirinkti | "<select trial>" = "<pasirinkite tyrimą>"
+Search | Paieška / Ieškoti | noun for tabs/headers, verb for buttons
+Export | Eksportuoti / eksportas | "XLS export" = "XLS eksportas"
+Edit | Redaguoti |
+Show / Hide | Rodyti / Slėpti | "Show/hide table columns" = "Rodyti / slėpti lentelės stulpelius"; "Show in CV" = "Rodyti CV"
+Filter | Filtras / filtruoti |
+Reset | Atkurti | reset to default/empty state; not "perkrauti"
+Copy / Clone | Kopijuoti / Klonuoti |
+Refresh | Atnaujinti | same as update; use "Įkelti iš naujo" if both occur in one view
+Load / Upload / Download | Įkelti / Įkelti / Atsisiųsti | upload a file = "įkelti failą"
+Print | Spausdinti |
+Close / Cancel | Uždaryti / Atšaukti |
+record | įrašas | m.; any stored record ("proband record" = "tiriamojo įrašas")
+entry | įrašas | m.; list/journal entry; same word as record
+ID | ID | keep; "Proband ID" = "Tiriamojo ID", "Trial ID" = "Tyrimo ID"
+status | būsena | f.; never "statusas"
+title / name | pavadinimas / vardas | title of a trial/record = "pavadinimas"; person's first name = "vardas", last name = "pavardė"
+description / comment | aprašymas / komentaras | m. / m.
+modified / modified by / created by | pakeista / pakeitė / sukūrė | "Trial modified by" = "Tyrimą pakeitė"
+date of birth | gimimo data | f.
+password | slaptažodis | m.
+e-mail | el. paštas | m.; "e-mail address" = "el. pašto adresas"
+yes / no | taip / ne |
+<no ...> placeholders | <nėra ...> / <be ...> | "<no trial>" = "<nėra tyrimo>", "<no file>" = "<nėra failo>"
