@@ -1,31 +1,31 @@
-親愛なる部員の皆様。 $inventorystatusentry_inventory_department、
+実施施設 $inventorystatusentry_inventory_department の関係者の皆様、
 
-以下のイベントのお知らせです。
+次のイベントについてお知らせいたします。
 
    $type
 
-   • 在庫:       $inventorystatusentry_inventory_name
-   • 在庫部門: $inventorystatusentry_inventory_department
-   • 在庫カタログ:  $inventorystatusentry_inventory_category
+   • 備品:         $inventorystatusentry_inventory_name
+   • 備品の施設:   $inventorystatusentry_inventory_department
+   • 備品カテゴリ: $inventorystatusentry_inventory_category
 
-   • 入力:            $inventorystatusentry_type
+   • 種類:         $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • 発信者:      $inventorystatusentry_originator_name
+   • 作成者:       $inventorystatusentry_originator_name
 #end
-   • 送信者:            $inventorystatusentry_start
-   • 宛先:              $inventorystatusentry_stop
+   • 開始:         $inventorystatusentry_start
+   • 終了:         $inventorystatusentry_stop
 
-コメント：
+コメント:
 
 $inventorystatusentry_comment
 
-適切な準備や対応を行ってください。
+必要な準備および/または対応をお願いいたします。
 
-ありがとう！
+よろしくお願いいたします。
 
-これは $generated_onに作成されたシステム生成のメールです。その間に古くなっている可能性があります。 返信しないでください。
+このメールはシステムにより $generated_on に自動作成されたものです。その後に内容が変更されている場合があります。返信しないでください。
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 インスタンス: $instance_name

@@ -1,26 +1,26 @@
-$inventorybooking_onbehalfof_firstname様
+$inventorybooking_onbehalfof_firstname 様、
 
-以下のイベントのお知らせです。
+次のイベントについてお知らせいたします。
 
    $type
 
-   • 在庫:       $inventorybooking_inventory_name
-   • 在庫部門: $inventorybooking_inventory_department
-   • 在庫カタログ:  $inventorybooking_inventory_category
+   • 備品:           $inventorybooking_inventory_name
+   • 備品の施設:     $inventorybooking_inventory_department
+   • 備品カテゴリ:   $inventorybooking_inventory_category
 
-   • ステータスの種類:     $inventorystatusentry_type
+   • ステータス種類: $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • 発信者:      $inventorystatusentry_originator_name
+   • 作成者:         $inventorystatusentry_originator_name
 #end
-   • ステータス:     $inventorystatusentry_start
-   • ステータス:       $inventorystatusentry_stop
+   • ステータス開始: $inventorystatusentry_start
+   • ステータス終了: $inventorystatusentry_stop
 
-   • 予約方法:    $inventorybooking_start
-   • 予約先:      $inventorybooking_stop
+   • 予約開始:       $inventorybooking_start
+   • 予約終了:       $inventorybooking_stop
 
-   • もちろんの場合:      $inventorybooking_course_name
-   • トライアル用:       $inventorybooking_trial_name
-   • 発端者の場合: #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+   • 対象研修:       $inventorybooking_course_name
+   • 対象治験:       $inventorybooking_trial_name
+   • 対象被験者:     #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
 
 
 ステータスコメント:
@@ -31,13 +31,13 @@ $inventorystatusentry_comment
 
 $inventorybooking_comment
 
-適切な準備や対応を行ってください。
+必要な準備および/または対応をお願いいたします。
 
-ありがとう！
+よろしくお願いいたします。
 
-これは $generated_onに作成されたシステム生成のメールです。その間に古くなっている可能性があります。 返信しないでください。
+このメールはシステムにより $generated_on に自動作成されたものです。その後に内容が変更されている場合があります。返信しないでください。
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 インスタンス: $instance_name

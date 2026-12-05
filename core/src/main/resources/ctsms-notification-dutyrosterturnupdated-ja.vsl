@@ -1,40 +1,40 @@
-$staff_firstname様
+$staff_firstname 様、
 
-以下のイベントのお知らせです。
+次のイベントについてお知らせいたします。
 
    $type
 
-   • トライアル:          $dutyrosterturn_trial_name
-   • 担当者:      $dutyrosterturn_start
-   • 義務:        $dutyrosterturn_stop
+   • 治験:         $dutyrosterturn_trial_name
+   • 勤務開始:     $dutyrosterturn_start
+   • 勤務終了:     $dutyrosterturn_stop
 
-   • カレンダー:       $dutyrosterturn_calendar
-   • 職務タイトル:     $dutyrosterturn_title
-   • 訪問:          $dutyrosterturn_visitscheduleitem_name
+   • カレンダー:   $dutyrosterturn_calendar
+   • 勤務タイトル: $dutyrosterturn_title
+   • 来院:         $dutyrosterturn_visitscheduleitem_name
 
-   • スタッフ:          $dutyrosterturn_staff_name
+   • スタッフ:     $dutyrosterturn_staff_name
 #if($notification.dutyRosterTurn.selfAllocatable)
-   • 自己割り当て可能。
+   • 自己割り当て可。
 #else
-   • 自己割り当てはありません。
+   • 自己割り当て不可。
 #end
 
-   • 変更: #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+   • 更新者:       #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
 
 
-職務上のコメント:
+勤務コメント:
 
 $dutyrosterturn_comment
 
-職務の割り当ては義務であり、最終的に凍結されるまで変更される可能性があります。 最新の概要は、以下のサイトからアクセスできます。
+勤務の割り当ては必須であり、最終的に確定されるまで変更される場合があります。最新の概要は次のページで確認できます。
 
    $http_base_url/trial/dutyRosterSchedule.jsf.
 
-ありがとう！
+よろしくお願いいたします。
 
-これは $generated_onに作成されたシステム生成のメールです。その間に古くなっている可能性があります。 返信しないでください。
+このメールはシステムにより $generated_on に自動作成されたものです。その後に内容が変更されている場合があります。返信しないでください。
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 インスタンス: $instance_name
