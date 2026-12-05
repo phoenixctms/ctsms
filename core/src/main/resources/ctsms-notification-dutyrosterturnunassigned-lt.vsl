@@ -1,0 +1,40 @@
+Gerb. $staff_firstname,
+
+Pranešame apie šį įvykį:
+
+   $type
+
+   • Tyrimas:              $dutyrosterturn_trial_name
+   • Budėjimas nuo:        $dutyrosterturn_start
+   • Budėjimas iki:        $dutyrosterturn_stop
+
+   • Kalendorius:          $dutyrosterturn_calendar
+   • Budėjimo pavadinimas: $dutyrosterturn_title
+   • Vizitas:              $dutyrosterturn_visitscheduleitem_name
+
+   • Naujas personalas:    $dutyrosterturn_staff_name
+#if($notification.dutyRosterTurn.selfAllocatable)
+   • Galima pasiskirti patiems.
+#else
+   • Pasiskirti patiems negalima.
+#end
+
+   • Pakeitė:              #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+
+
+Budėjimo komentaras:
+
+$dutyrosterturn_comment
+
+Budėjimų paskyrimai yra privalomi ir gali keistis, kol bus galutinai užfiksuoti. Naujausią apžvalgą rasite šiuo adresu:
+
+   $http_base_url/trial/dutyRosterSchedule.jsf.
+
+Dėkojame!
+
+Tai sistemos automatiškai sugeneruotas el. laiškas, sukurtas $generated_on; jo turinys jau gali būti pasenęs. Neatsakykite į šį laišką.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Egzempliorius: $instance_name

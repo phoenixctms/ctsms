@@ -1,0 +1,37 @@
+Gerb. $user_identity_firstname,
+
+Jūsų ${application.abbreviation} paskyra buvo #if($new_user)sukurta#{else}pakeista#end.
+
+   • Naudotojo vardas: $user_name
+#if($local_auth_method)
+#if($new_user)
+   • Tikrąjį slaptažodį jums praneš administratorius.
+#else
+   • Slaptažodis lieka nepakeistas.
+#end
+#elseif($ldap_auth_method)
+   • Naudokite savo MUG slaptažodį.
+
+#if($new_user)
+Prisijungdami pirmą kartą, kaip privalomą „vietinį slaptažodį“ įveskite administratoriaus pateiktą slaptažodį.
+#else
+Kitą kartą prisijungdami, kaip privalomą „vietinį slaptažodį“ įveskite savo dabartinį slaptažodį.
+#end
+#end
+
+#if($new_user)
+Sistema pasiekiama šiuo adresu:
+
+   $http_base_url
+
+#end
+SVARBU: ši paskyra leidžia skaityti asmenį identifikuojančią informaciją apie tiriamuosius, kuriuos užregistravo centro „$user_department“ naudotojai. Siekiant užtikrinti duomenų apsaugą, prisijungimo duomenys turi būti laikomi paslaptyje. Jūsų niekada neprašys pateikti prisijungimo duomenų el. paštu ar kituose serveriuose nei „$http_domain_name“.
+
+Dėkojame!
+
+Tai sistemos automatiškai sugeneruotas el. laiškas, sukurtas $generated_on; jo turinys jau gali būti pasenęs. Neatsakykite į šį laišką.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Egzempliorius: $instance_name

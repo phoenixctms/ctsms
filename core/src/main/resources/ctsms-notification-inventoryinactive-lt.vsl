@@ -1,0 +1,31 @@
+Gerb. centro „$inventorystatusentry_inventory_department“ nary,
+
+Pranešame apie šį įvykį:
+
+   $type
+
+   • Inventorius:          $inventorystatusentry_inventory_name
+   • Inventoriaus centras: $inventorystatusentry_inventory_department
+   • Inventoriaus kat.:    $inventorystatusentry_inventory_category
+
+   • Tipas:                $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Iniciatorius:         $inventorystatusentry_originator_name
+#end
+   • Nuo:                  $inventorystatusentry_start
+   • Iki:                  $inventorystatusentry_stop
+
+Komentaras:
+
+$inventorystatusentry_comment
+
+Pasiruoškite ir (arba) imkitės atitinkamų veiksmų.
+
+Dėkojame!
+
+Tai sistemos automatiškai sugeneruotas el. laiškas, sukurtas $generated_on; jo turinys jau gali būti pasenęs. Neatsakykite į šį laišką.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Egzempliorius: $instance_name

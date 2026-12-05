@@ -1,0 +1,26 @@
+Gerb. tyrimo „$visitscheduleitem_trial_name“ komandos nary arba centro „$visitscheduleitem_trial_department“ nary,
+
+Pranešame apie šį įvykį:
+
+   $type
+
+   • Tyrimas:     $visitscheduleitem_trial_name
+   • Vizitas:     $visitscheduleitem_name
+   • Vizitas nuo: $visitscheduleitem_start
+   • Vizitas iki: $visitscheduleitem_stop
+#if($notification.proband)
+
+   • Tiriamasis:  #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+#end
+
+Pasiruoškite ir (arba) imkitės atitinkamų veiksmų.
+
+Dėkojame!
+
+Tai sistemos automatiškai sugeneruotas el. laiškas, sukurtas $generated_on; jo turinys jau gali būti pasenęs. Neatsakykite į šį laišką.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Egzempliorius: $instance_name

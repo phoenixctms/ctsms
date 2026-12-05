@@ -1,0 +1,43 @@
+Gerb. $inventorybooking_onbehalfof_firstname,
+
+Pranešame apie šį įvykį:
+
+   $type
+
+   • Inventorius:          $inventorybooking_inventory_name
+   • Inventoriaus centras: $inventorybooking_inventory_department
+   • Inventoriaus kat.:    $inventorybooking_inventory_category
+
+   • Būsenos tipas:        $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Iniciatorius:         $inventorystatusentry_originator_name
+#end
+   • Būsena nuo:           $inventorystatusentry_start
+   • Būsena iki:           $inventorystatusentry_stop
+
+   • Rezervacija nuo:      $inventorybooking_start
+   • Rezervacija iki:      $inventorybooking_stop
+
+   • Kursui:               $inventorybooking_course_name
+   • Tyrimui:              $inventorybooking_trial_name
+   • Tiriamajam:           #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+
+
+Būsenos komentaras:
+
+$inventorystatusentry_comment
+
+Rezervacijos komentaras:
+
+$inventorybooking_comment
+
+Pasiruoškite ir (arba) imkitės atitinkamų veiksmų.
+
+Dėkojame!
+
+Tai sistemos automatiškai sugeneruotas el. laiškas, sukurtas $generated_on; jo turinys jau gali būti pasenęs. Neatsakykite į šį laišką.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Egzempliorius: $instance_name

@@ -1,0 +1,26 @@
+Gerb. #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+
+Pranešame apie šį įvykį:
+
+   $type
+
+   • Inventorius:          $maintenancescheduleitem_inventory_name
+   • Inventoriaus centras: $maintenancescheduleitem_inventory_department
+   • Inventoriaus kat.:    $maintenancescheduleitem_inventory_category
+
+   • Pavadinimas:          '$notification.maintenanceScheduleItem.title'
+   • Tipas:                $maintenancescheduleitem_type
+   • Data:                 $maintenancescheduleitem_nextrecurrence
+
+   • Įmonės kontaktas:     $maintenancescheduleitem_companycontact_name
+
+Pasiruoškite ir (arba) imkitės atitinkamų veiksmų.
+
+Dėkojame!
+
+Tai sistemos automatiškai sugeneruotas el. laiškas, sukurtas $generated_on; jo turinys jau gali būti pasenęs. Neatsakykite į šį laišką.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Egzempliorius: $instance_name
