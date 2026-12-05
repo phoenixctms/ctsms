@@ -1,43 +1,43 @@
-Estimado $inventorybooking_onbehalfof_firstname,
+Estimado/a $inventorybooking_onbehalfof_firstname:
 
-Esta es una notificación para el siguiente evento:
+Le informamos del siguiente evento:
 
    $type
 
-   • Inventario:       $inventorybooking_inventory_name
-   • Departamento de inventario: $inventorybooking_inventory_department
-   • Cat. de inventario:  $inventorybooking_inventory_category
+   • Inventario:               $inventorybooking_inventory_name
+   • Centro del inventario:    $inventorybooking_inventory_department
+   • Categoría del inventario: $inventorybooking_inventory_category
 
-   • Tipo de estado:     $inventorystatusentry_type
+   • Tipo de estado:           $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • Originador:      $inventorystatusentry_originator_name
+   • Originador:               $inventorystatusentry_originator_name
 #end
-   • Estado de:     $inventorystatusentry_start
-   • Estado a:       $inventorystatusentry_stop
+   • Estado desde:             $inventorystatusentry_start
+   • Estado hasta:             $inventorystatusentry_stop
 
-   • Reserva desde:    $inventorybooking_start
-   • Reservando a:      $inventorybooking_stop
+   • Reserva desde:            $inventorybooking_start
+   • Reserva hasta:            $inventorybooking_stop
 
-   • Por supuesto:      $inventorybooking_course_name
-   • Para prueba:       $inventorybooking_trial_name
-   • Para probando: #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+   • Para el curso:            $inventorybooking_course_name
+   • Para el ensayo:           $inventorybooking_trial_name
+   • Para el sujeto:           #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
 
 
-Comentario de estado:
+Comentario del estado:
 
 $inventorystatusentry_comment
 
-Comentario de reserva:
+Comentario de la reserva:
 
 $inventorybooking_comment
 
-Por favor prepare y/o tome las acciones apropiadas.
+Por favor, prepárese y/o adopte las medidas oportunas.
 
-¡Gracias!
+¡Muchas gracias!
 
-Este es un correo electrónico generado por el sistema creado el $generated_on, es posible que mientras tanto esté desactualizado. No responder.
+Este es un correo electrónico generado automáticamente por el sistema el $generated_on; es posible que su contenido ya no esté actualizado. No responda a este mensaje.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instancia: $instance_name

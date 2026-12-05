@@ -1,28 +1,28 @@
-Estimado supervisor de $staffstatusentry_staff_name,
+Estimado/a supervisor/a de $staffstatusentry_staff_name:
 
-Esta es una notificación para el siguiente evento:
+Le informamos del siguiente evento:
 
    $type
 
-   • Personal:       $staffstatusentry_staff_name
-   • Departamento de personal: $staffstatusentry_staff_department
-   • Categoría personal:  $staffstatusentry_staff_category
+   • Personal:               $staffstatusentry_staff_name
+   • Centro del personal:    $staffstatusentry_staff_department
+   • Categoría del personal: $staffstatusentry_staff_category
 
-   • Tipo:        $staffstatusentry_type
-   • De:        $staffstatusentry_start
-   • Para:          $staffstatusentry_stop
+   • Tipo:                   $staffstatusentry_type
+   • Desde:                  $staffstatusentry_start
+   • Hasta:                  $staffstatusentry_stop
 
 Comentario:
 
 $staffstatusentry_comment
 
-Por favor prepare y/o tome las acciones apropiadas.
+Por favor, prepárese y/o adopte las medidas oportunas.
 
-¡Gracias!
+¡Muchas gracias!
 
-Este es un correo electrónico generado por el sistema creado el $generated_on, es posible que mientras tanto esté desactualizado. No responder.
+Este es un correo electrónico generado automáticamente por el sistema el $generated_on; es posible que su contenido ya no esté actualizado. No responda a este mensaje.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instancia: $instance_name
