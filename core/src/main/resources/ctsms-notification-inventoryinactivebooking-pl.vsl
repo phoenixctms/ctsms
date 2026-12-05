@@ -1,0 +1,43 @@
+Dzień dobry, $inventorybooking_onbehalfof_firstname,
+
+Niniejszym powiadamiamy o następującym zdarzeniu:
+
+   $type
+
+   • Pozycja inwentarza: $inventorybooking_inventory_name
+   • Ośrodek inwentarza: $inventorybooking_inventory_department
+   • Kategoria inw.:     $inventorybooking_inventory_category
+
+   • Typ statusu:        $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Zgłaszający:        $inventorystatusentry_originator_name
+#end
+   • Status od:          $inventorystatusentry_start
+   • Status do:          $inventorystatusentry_stop
+
+   • Rezerwacja od:      $inventorybooking_start
+   • Rezerwacja do:      $inventorybooking_stop
+
+   • Dla kursu:          $inventorybooking_course_name
+   • Dla badania:        $inventorybooking_trial_name
+   • Dla uczestnika:     #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+
+
+Komentarz do statusu:
+
+$inventorystatusentry_comment
+
+Komentarz do rezerwacji:
+
+$inventorybooking_comment
+
+Prosimy o przygotowanie się i/lub podjęcie odpowiednich działań.
+
+Dziękujemy!
+
+Ta wiadomość e-mail została wygenerowana automatycznie przez system w dniu $generated_on i w międzyczasie mogła stać się nieaktualna. Prosimy na nią nie odpowiadać.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancja: $instance_name

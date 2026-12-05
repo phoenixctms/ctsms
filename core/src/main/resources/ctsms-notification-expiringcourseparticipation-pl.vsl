@@ -1,0 +1,26 @@
+Dzień dobry, $courseparticipationstatusentry_staff_firstname,
+
+Niniejszym powiadamiamy o następującym zdarzeniu:
+
+   $type
+
+   • Kurs:                 $courseparticipationstatusentry_course_name
+   • Tytuł kursu w CV:     $courseparticipationstatusentry_course_cvtitle
+   • Ośrodek kursu:        $courseparticipationstatusentry_course_department
+   • Kategoria kursu:      $courseparticipationstatusentry_course_category
+
+   • Koniec kursu:         $courseparticipationstatusentry_course_stop
+   • Wygaśnięcie ważności: $courseparticipationstatusentry_course_expiration
+
+Prosimy o zapisanie się na odpowiedni kurs przypominający pod adresem:
+
+   $http_base_url/staff/expiringParticipationOverview.jsf
+
+Dziękujemy!
+
+Ta wiadomość e-mail została wygenerowana automatycznie przez system w dniu $generated_on i w międzyczasie mogła stać się nieaktualna. Prosimy na nią nie odpowiadać.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancja: $instance_name

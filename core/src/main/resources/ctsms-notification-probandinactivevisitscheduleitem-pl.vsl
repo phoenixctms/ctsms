@@ -1,0 +1,30 @@
+Szanowni Członkowie zespołu badania $visitscheduleitem_trial_name lub pracownicy ośrodka $probandstatusentry_proband_department,
+
+Niniejszym powiadamiamy o następującym zdarzeniu:
+
+   $type
+
+   • Uczestnik:          #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+
+   • Ośrodek uczestnika: $probandstatusentry_proband_department
+   • Kategoria uczestn.: $probandstatusentry_proband_category
+
+   • Typ statusu:        $probandstatusentry_type
+   • Status od:          $probandstatusentry_start
+   • Status do:          $probandstatusentry_stop
+
+   • Badanie:            $visitscheduleitem_trial_name
+   • Wizyta:             $visitscheduleitem_name
+   • Wizyta od:          $visitscheduleitem_start
+   • Wizyta do:          $visitscheduleitem_stop
+
+Prosimy o przygotowanie się i/lub podjęcie odpowiednich działań.
+
+Dziękujemy!
+
+Ta wiadomość e-mail została wygenerowana automatycznie przez system w dniu $generated_on i w międzyczasie mogła stać się nieaktualna. Prosimy na nią nie odpowiadać.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancja: $instance_name

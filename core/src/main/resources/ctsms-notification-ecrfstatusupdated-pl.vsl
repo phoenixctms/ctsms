@@ -1,0 +1,46 @@
+Szanowni Członkowie zespołu badania $ecrfstatusentry_listentry_trial_name lub pracownicy ośrodka $ecrfstatusentry_listentry_trial_department,
+
+Niniejszym powiadamiamy o następującym zdarzeniu:
+
+   $type
+
+   • Badanie:          $ecrfstatusentry_listentry_trial_name
+   • Ośrodek badania:  $ecrfstatusentry_listentry_trial_department
+   • Uczestnik:        #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+
+   • eCRF:             $ecrfstatusentry_ecrf_name
+#if($notification.ecrfStatusEntry.listEntry.group)
+   • Grupa:            $notification.ecrfStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfStatusEntry.visit)
+   • Wizyta:           $notification.ecrfStatusEntry.visit.title
+#end
+
+   • Status eCRF:      $ecrfstatusentry_status
+#if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
+   • Walidacja danych: $ecrfstatusentry_validationresponsemsg
+   • Czas walidacji:   $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
+   • $ecrfstatusentry_validationresponsemsg
+   • Znacznik czasu:   $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
+   • Walidacja danych w toku.
+#end
+
+   • Zmienione przez:  #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+
+
+#if(!$notification.ecrfStatusEntry.status.done)
+Prosimy kontynuować kolejne kroki, aby zakończyć wprowadzanie danych eCRF.
+#else
+Wprowadzanie danych eCRF zostało zakończone.
+#end
+
+Dziękujemy!
+
+Ta wiadomość e-mail została wygenerowana automatycznie przez system w dniu $generated_on i w międzyczasie mogła stać się nieaktualna. Prosimy na nią nie odpowiadać.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancja: $instance_name

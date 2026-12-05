@@ -1,0 +1,30 @@
+Szanowni Członkowie zespołu badania $trial_name lub pracownicy ośrodka $trial_department,
+
+Niniejszym powiadamiamy o następującym zdarzeniu:
+
+   $type
+
+   • Kod badania:     $trial_name
+   • Tytuł badania:   $trial_title
+   • Ośrodek badania: $trial_department
+
+   • Status badania:  $trial_status
+#if($notification.trial.status.lockdown)
+   • Blokada: dalsze modyfikacje badania i powiązanych rekordów nie są możliwe.
+#end
+#if(!$notification.trial.status.lockdown && $notification.trial.inquiryValueInputEnabled)
+   • Wprowadzanie wartości ankiet jest włączone.
+#else
+   • Wprowadzanie wartości ankiet jest wyłączone.
+#end
+
+Prosimy o przygotowanie się i/lub podjęcie odpowiednich działań.
+
+Dziękujemy!
+
+Ta wiadomość e-mail została wygenerowana automatycznie przez system w dniu $generated_on i w międzyczasie mogła stać się nieaktualna. Prosimy na nią nie odpowiadać.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancja: $instance_name
