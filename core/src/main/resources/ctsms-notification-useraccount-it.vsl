@@ -1,37 +1,37 @@
-Caro $user_identity_firstname,
+Gentile $user_identity_firstname,
 
-il tuo account ${application.abbreviation} è stato #if($new_user)creato#{else}modificato#end.
+il Suo account ${application.abbreviation} è stato #if($new_user)creato#{else}modificato#end.
 
    • Nome utente:   $user_name
 #if($local_auth_method)
 #if($new_user)
-   • Un amministratore ti informerà della password effettiva.
+   • Un amministratore Le comunicherà la password effettiva.
 #else
    • La password rimane invariata.
 #end
 #elseif($ldap_auth_method)
-   • La password da utilizzare è la password MUG.
+   • La password da utilizzare è la Sua password MUG.
 
 #if($new_user)
-Al primo accesso inserire come “password locale” obbligatoria la password fornita dall'amministratore.
+Al primo accesso, inserire come "password locale" obbligatoria la password comunicata dall'amministratore.
 #else
-Al prossimo accesso, inserisci la tua password attuale come "password locale" obbligatoria.
+Al prossimo accesso, inserire come "password locale" obbligatoria la Sua password attuale.
 #end
 #end
 
 #if($new_user)
-Il sistema è accessibile al sito seguente:
+Il sistema è accessibile alla pagina seguente:
 
    $http_base_url
 
 #end
-IMPORTANTE: L'account consente di leggere le informazioni di identificazione personale dei soggetti registrati dagli utenti del dipartimento "$user_department". Per mantenere la privacy dei dati, le credenziali dell'account devono essere mantenute segrete. Non ti verrà mai chiesto di fornire credenziali tramite email o server diversi da "$http_domain_name".
+IMPORTANTE: l'account consente di leggere informazioni di identificazione personale dei soggetti registrati dagli utenti del centro "$user_department". Per garantire la protezione dei dati, le credenziali dell'account devono essere mantenute segrete. Non Le verrà mai chiesto di fornire le credenziali via e-mail o su server diversi da "$http_domain_name".
 
 Grazie!
 
-Questa è un'e-mail generata dal sistema creata il $generated_on, nel frattempo potrebbe essere obsoleta. Non rispondere.
+Questa e-mail è stata generata automaticamente dal sistema il $generated_on; nel frattempo il contenuto potrebbe non essere più aggiornato. Non rispondere a questa e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Istanza: $instance_name

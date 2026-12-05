@@ -1,31 +1,31 @@
-Caro membro del dipartimento $inventorystatusentry_inventory_department,
+Gentile membro del centro $inventorystatusentry_inventory_department,
 
-questa è una notifica per il seguente evento:
+questa è una notifica relativa al seguente evento:
 
    $type
 
-   • Inventario:       $inventorystatusentry_inventory_name
-   • Reparto inventario: $inventorystatusentry_inventory_department
-   • Cat. inventario:  $inventorystatusentry_inventory_category
+   • Inventario:             $inventorystatusentry_inventory_name
+   • Centro dell'inventario: $inventorystatusentry_inventory_department
+   • Cat. inventario:        $inventorystatusentry_inventory_category
 
-   • Digitare:            $inventorystatusentry_type
+   • Tipo:                   $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • Origine:      $inventorystatusentry_originator_name
+   • Segnalato da:           $inventorystatusentry_originator_name
 #end
-   • Da:            $inventorystatusentry_start
-   • A:              $inventorystatusentry_stop
+   • Dal:                    $inventorystatusentry_start
+   • Al:                     $inventorystatusentry_stop
 
 Commento:
 
 $inventorystatusentry_comment
 
-Si prega di preparare e/o intraprendere azioni appropriate.
+Si prega di prepararsi e/o di adottare le misure opportune.
 
 Grazie!
 
-Questa è un'e-mail generata dal sistema creata il $generated_on, nel frattempo potrebbe essere obsoleta. Non rispondere.
+Questa e-mail è stata generata automaticamente dal sistema il $generated_on; nel frattempo il contenuto potrebbe non essere più aggiornato. Non rispondere a questa e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Istanza: $instance_name

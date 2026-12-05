@@ -1,26 +1,26 @@
-Gentile $visitscheduleitem_trial_name membro del team di prova o membro del dipartimento. $visitscheduleitem_trial_department,
+Gentile membro del team dello studio $visitscheduleitem_trial_name o membro del centro $visitscheduleitem_trial_department,
 
-questa è una notifica per il seguente evento:
+questa è una notifica relativa al seguente evento:
 
    $type
 
-   • Prova:         $visitscheduleitem_trial_name
-   • Visita:         $visitscheduleitem_name
-   • Visita da:    $visitscheduleitem_start
-   • Visita a:      $visitscheduleitem_stop
+   • Studio:     $visitscheduleitem_trial_name
+   • Visita:     $visitscheduleitem_name
+   • Visita dal: $visitscheduleitem_start
+   • Visita al:  $visitscheduleitem_stop
 #if($notification.proband)
 
-   • Probando: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Soggetto:   #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
 #end
 
-Si prega di preparare e/o intraprendere azioni appropriate.
+Si prega di prepararsi e/o di adottare le misure opportune.
 
 Grazie!
 
-Questa è un'e-mail generata dal sistema creata il $generated_on, nel frattempo potrebbe essere obsoleta. Non rispondere.
+Questa e-mail è stata generata automaticamente dal sistema il $generated_on; nel frattempo il contenuto potrebbe non essere più aggiornato. Non rispondere a questa e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Istanza: $instance_name

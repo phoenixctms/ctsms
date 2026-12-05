@@ -1,29 +1,29 @@
-Caro membro del dipartimento $proband_department,
+Gentile membro del centro $proband_department,
 
-questa è una notifica per il seguente evento:
+questa è una notifica relativa al seguente evento:
 
    $type
 
-   • Probando: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Soggetto:                 #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
-   • Dipartimento probando:     $proband_department
-   • Categoria probando:        $proband_category
+   • Centro del soggetto:      $proband_department
+   • Categoria del soggetto:   $proband_category
 
-   • Cancellazione programmata:    $proband_autodeletedeadline
+   • Eliminazione programmata: $proband_autodeletedeadline
 
-   • Ultimo utente modificato:      $proband_modifieduser_identity_name
-   • Data e ora dell'ultima modifica: $proband_modifiedtimestamp
+   • Ultima modifica da:       $proband_modifieduser_identity_name
+   • Ultima modifica il:       $proband_modifiedtimestamp
 
 
-Senza il consenso informato del probando, la rimozione del record è necessaria per implementare la privacy dei dati al fine di proteggere i dati sensibili del probando e eliminare le informazioni di identificazione personale. Pertanto non è possibile eseguire il rollback di un'eliminazione.
+In assenza del consenso informato del soggetto, l'eliminazione del record è necessaria per garantire la protezione dei dati, tutelando i dati sensibili del soggetto e rimuovendo le informazioni di identificazione personale. Pertanto un'eliminazione non può essere annullata.
 
-Si prega di preparare e/o intraprendere azioni appropriate.
+Si prega di prepararsi e/o di adottare le misure opportune.
 
 Grazie!
 
-Questa è un'e-mail generata dal sistema creata il $generated_on, nel frattempo potrebbe essere obsoleta. Non rispondere.
+Questa e-mail è stata generata automaticamente dal sistema il $generated_on; nel frattempo il contenuto potrebbe non essere più aggiornato. Non rispondere a questa e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Istanza: $instance_name

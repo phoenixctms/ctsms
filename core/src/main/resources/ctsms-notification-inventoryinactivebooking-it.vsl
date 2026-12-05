@@ -1,43 +1,43 @@
-Caro $inventorybooking_onbehalfof_firstname,
+Gentile $inventorybooking_onbehalfof_firstname,
 
-questa è una notifica per il seguente evento:
+questa è una notifica relativa al seguente evento:
 
    $type
 
-   • Inventario:       $inventorybooking_inventory_name
-   • Reparto inventario: $inventorybooking_inventory_department
-   • Cat. inventario:  $inventorybooking_inventory_category
+   • Inventario:             $inventorybooking_inventory_name
+   • Centro dell'inventario: $inventorybooking_inventory_department
+   • Cat. inventario:        $inventorybooking_inventory_category
 
-   • Tipo di stato:     $inventorystatusentry_type
+   • Tipo di stato:          $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • Origine:      $inventorystatusentry_originator_name
+   • Segnalato da:           $inventorystatusentry_originator_name
 #end
-   • Stato da:     $inventorystatusentry_start
-   • Stato a:       $inventorystatusentry_stop
+   • Stato dal:              $inventorystatusentry_start
+   • Stato al:               $inventorystatusentry_stop
 
-   • Prenotazione dal:    $inventorybooking_start
-   • Prenotazione al:      $inventorybooking_stop
+   • Prenotazione dal:       $inventorybooking_start
+   • Prenotazione al:        $inventorybooking_stop
 
-   • Ovviamente:      $inventorybooking_course_name
-   • Per la prova:       $inventorybooking_trial_name
-   • Per il probando: #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+   • Per il corso:           $inventorybooking_course_name
+   • Per lo studio:          $inventorybooking_trial_name
+   • Per il soggetto:        #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
 
 
 Commento sullo stato:
 
 $inventorystatusentry_comment
 
-Commento alla prenotazione:
+Commento sulla prenotazione:
 
 $inventorybooking_comment
 
-Si prega di preparare e/o intraprendere azioni appropriate.
+Si prega di prepararsi e/o di adottare le misure opportune.
 
 Grazie!
 
-Questa è un'e-mail generata dal sistema creata il $generated_on, nel frattempo potrebbe essere obsoleta. Non rispondere.
+Questa e-mail è stata generata automaticamente dal sistema il $generated_on; nel frattempo il contenuto potrebbe non essere più aggiornato. Non rispondere a questa e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Istanza: $instance_name

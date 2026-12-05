@@ -1,26 +1,26 @@
-Caro $courseparticipationstatusentry_staff_firstname,
+Gentile $courseparticipationstatusentry_staff_firstname,
 
-questa è una notifica per il seguente evento:
+questa è una notifica relativa al seguente evento:
 
    $type
 
-   • Rotta:              $courseparticipationstatusentry_course_name
+   • Corso:                   $courseparticipationstatusentry_course_name
    • Titolo CV del corso:     $courseparticipationstatusentry_course_cvtitle
-   • Dipartimento del corso:   $courseparticipationstatusentry_course_department
+   • Centro del corso:        $courseparticipationstatusentry_course_department
    • Categoria del corso:     $courseparticipationstatusentry_course_category
 
    • Fine del corso:          $courseparticipationstatusentry_course_stop
-   • Scadenza validità: $courseparticipationstatusentry_course_expiration
+   • Scadenza della validità: $courseparticipationstatusentry_course_expiration
 
-Per registrarsi ad un corso di aggiornamento adeguato visitare:
+Visitare la pagina seguente per iscriversi a un corso di aggiornamento adeguato:
 
    $http_base_url/staff/expiringParticipationOverview.jsf
 
 Grazie!
 
-Questa è un'e-mail generata dal sistema creata il $generated_on, nel frattempo potrebbe essere obsoleta. Non rispondere.
+Questa e-mail è stata generata automaticamente dal sistema il $generated_on; nel frattempo il contenuto potrebbe non essere più aggiornato. Non rispondere a questa e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Istanza: $instance_name

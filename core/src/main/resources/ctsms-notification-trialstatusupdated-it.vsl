@@ -1,30 +1,30 @@
-Gentile $trial_name membro del team di prova o membro del dipartimento. $trial_department,
+Gentile membro del team dello studio $trial_name o membro del centro $trial_department,
 
-questa è una notifica per il seguente evento:
+questa è una notifica relativa al seguente evento:
 
    $type
 
-   • Codice di prova:   $trial_name
-   • Titolo della prova:  $trial_title
-   • Ufficio prove:  $trial_department
+   • Codice dello studio: $trial_name
+   • Titolo dello studio: $trial_title
+   • Centro dello studio: $trial_department
 
-   • Stato della prova: $trial_status
+   • Stato dello studio:  $trial_status
 #if($notification.trial.status.lockdown)
-   • Lockdown: nessuna ulteriore modifica dello studio e dei documenti associati.
+   • Blocco: nessuna ulteriore modifica dello studio e dei record associati.
 #end
 #if(!$notification.trial.status.lockdown && $notification.trial.inquiryValueInputEnabled)
-   • Gli input del valore di richiesta sono abilitati.
+   • L'immissione dei valori dei questionari è abilitata.
 #else
-   • Gli input del valore di richiesta sono disabilitati.
+   • L'immissione dei valori dei questionari è disabilitata.
 #end
 
-Si prega di preparare e/o intraprendere azioni appropriate.
+Si prega di prepararsi e/o di adottare le misure opportune.
 
 Grazie!
 
-Questa è un'e-mail generata dal sistema creata il $generated_on, nel frattempo potrebbe essere obsoleta. Non rispondere.
+Questa e-mail è stata generata automaticamente dal sistema il $generated_on; nel frattempo il contenuto potrebbe non essere più aggiornato. Non rispondere a questa e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Istanza: $instance_name

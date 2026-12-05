@@ -1,26 +1,26 @@
 Gentile #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
 
-questa è una notifica per il seguente evento:
+questa è una notifica relativa al seguente evento:
 
    $type
 
-   • Inventario:       $maintenancescheduleitem_inventory_name
-   • Reparto inventario: $maintenancescheduleitem_inventory_department
-   • Cat. inventario:  $maintenancescheduleitem_inventory_category
+   • Inventario:             $maintenancescheduleitem_inventory_name
+   • Centro dell'inventario: $maintenancescheduleitem_inventory_department
+   • Cat. inventario:        $maintenancescheduleitem_inventory_category
 
-   • Titolo: '$notification.maintenanceScheduleItem.title'
-   • Digitare:            $maintenancescheduleitem_type
-   • Data:            $maintenancescheduleitem_nextrecurrence
+   • Titolo:                 '$notification.maintenanceScheduleItem.title'
+   • Tipo:                   $maintenancescheduleitem_type
+   • Data:                   $maintenancescheduleitem_nextrecurrence
 
-   • Contatto aziendale: $maintenancescheduleitem_companycontact_name
+   • Referente della ditta:  $maintenancescheduleitem_companycontact_name
 
-Si prega di preparare e/o intraprendere azioni appropriate.
+Si prega di prepararsi e/o di adottare le misure opportune.
 
 Grazie!
 
-Questa è un'e-mail generata dal sistema creata il $generated_on, nel frattempo potrebbe essere obsoleta. Non rispondere.
+Questa e-mail è stata generata automaticamente dal sistema il $generated_on; nel frattempo il contenuto potrebbe non essere più aggiornato. Non rispondere a questa e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Istanza: $instance_name

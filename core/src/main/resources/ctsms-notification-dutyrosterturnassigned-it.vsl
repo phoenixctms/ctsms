@@ -1,40 +1,40 @@
-Caro $staff_firstname,
+Gentile $staff_firstname,
 
-questa è una notifica per il seguente evento:
+questa è una notifica relativa al seguente evento:
 
    $type
 
-   • Prova:          $dutyrosterturn_trial_name
-   • Dazio dal:      $dutyrosterturn_start
-   • Obbligo verso:        $dutyrosterturn_stop
+   • Studio:           $dutyrosterturn_trial_name
+   • Turno dal:        $dutyrosterturn_start
+   • Turno al:         $dutyrosterturn_stop
 
    • Calendario:       $dutyrosterturn_calendar
-   • Titolo di servizio:     $dutyrosterturn_title
-   • Visita:          $dutyrosterturn_visitscheduleitem_name
+   • Titolo del turno: $dutyrosterturn_title
+   • Visita:           $dutyrosterturn_visitscheduleitem_name
 
-   • Bastone:          $dutyrosterturn_staff_name
+   • Personale:        $dutyrosterturn_staff_name
 #if($notification.dutyRosterTurn.selfAllocatable)
-   • Autoallocabile.
+   • Autoassegnazione consentita.
 #else
-   • Nessuna autoallocazione.
+   • Nessuna autoassegnazione.
 #end
 
-   • Modificato: #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+   • Modificato da:    #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
 
 
-Commento sul dovere:
+Commento sul turno:
 
 $dutyrosterturn_comment
 
-Le assegnazioni dei compiti sono obbligatorie e possono cambiare fino al loro definitivo congelamento. La panoramica aggiornata è accessibile al sito seguente:
+Le assegnazioni dei turni sono vincolanti e possono cambiare fino al loro congelamento definitivo. Il quadro aggiornato è disponibile alla pagina seguente:
 
-   $http_base_url/trial/dutyRosterSchedule.jsf.
+   $http_base_url/trial/dutyRosterSchedule.jsf
 
 Grazie!
 
-Questa è un'e-mail generata dal sistema creata il $generated_on, nel frattempo potrebbe essere obsoleta. Non rispondere.
+Questa e-mail è stata generata automaticamente dal sistema il $generated_on; nel frattempo il contenuto potrebbe non essere più aggiornato. Non rispondere a questa e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Istanza: $instance_name

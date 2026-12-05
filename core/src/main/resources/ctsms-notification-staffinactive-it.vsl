@@ -1,28 +1,28 @@
-Caro supervisore di $staffstatusentry_staff_name,
+Gentile responsabile di $staffstatusentry_staff_name,
 
-questa è una notifica per il seguente evento:
+questa è una notifica relativa al seguente evento:
 
    $type
 
-   • Bastone:       $staffstatusentry_staff_name
-   • Ufficio del personale: $staffstatusentry_staff_department
-   • Cat. personale:  $staffstatusentry_staff_category
+   • Personale:            $staffstatusentry_staff_name
+   • Centro del personale: $staffstatusentry_staff_department
+   • Cat. personale:       $staffstatusentry_staff_category
 
-   • Digitare:        $staffstatusentry_type
-   • Da:        $staffstatusentry_start
-   • A:          $staffstatusentry_stop
+   • Tipo:                 $staffstatusentry_type
+   • Dal:                  $staffstatusentry_start
+   • Al:                   $staffstatusentry_stop
 
 Commento:
 
 $staffstatusentry_comment
 
-Si prega di preparare e/o intraprendere azioni appropriate.
+Si prega di prepararsi e/o di adottare le misure opportune.
 
 Grazie!
 
-Questa è un'e-mail generata dal sistema creata il $generated_on, nel frattempo potrebbe essere obsoleta. Non rispondere.
+Questa e-mail è stata generata automaticamente dal sistema il $generated_on; nel frattempo il contenuto potrebbe non essere più aggiornato. Non rispondere a questa e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Istanza: $instance_name
