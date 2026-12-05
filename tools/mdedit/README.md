@@ -21,7 +21,7 @@ closed while a script runs, otherwise its next save overwrites the edit.
 | `diagdump.py "Diagram name"` | shapes and paths of a diagram with their geometry |
 | `xml2uml.py [ctsms.xml [ctsms.uml [out.uml]]]` | writes `ctsms.uml` from `ctsms.xml` (replaces MagicDraw's "Export > Eclipse UML2 (v2.x) XMI", see below) |
 
-The model path defaults to `../mda/src/main/uml/ctsms.xml` (relative to this folder); set `CTSMS_MODEL` for
+The model path defaults to `../../mda/src/main/uml/ctsms.xml` (relative to this folder); set `CTSMS_MODEL` for
 another file.
 
 ## Writing an edit script
