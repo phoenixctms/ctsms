@@ -1,29 +1,29 @@
-Estimado miembro del departamento. $proband_department,
+Estimado/a miembro del centro $proband_department:
 
-Esta es una notificación para el siguiente evento:
+Le informamos del siguiente evento:
 
    $type
 
-   • Proband: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Sujeto:                            #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
-   • Departamento de probandos:     $proband_department
-   • Categoría probando:        $proband_category
+   • Centro del sujeto:                 $proband_department
+   • Categoría del sujeto:              $proband_category
 
-   • Eliminación programada:    $proband_autodeletedeadline
+   • Borrado programado:                $proband_autodeletedeadline
 
-   • Último usuario modificado:      $proband_modifieduser_identity_name
-   • Última marca de tiempo modificada: $proband_modifiedtimestamp
+   • Usuario de la última modificación: $proband_modifieduser_identity_name
+   • Fecha de la última modificación:   $proband_modifiedtimestamp
 
 
-Sin el consentimiento informado del probando, se requiere la eliminación del registro para implementar la privacidad de los datos a fin de proteger los datos confidenciales del probando y eliminar información de identificación personal. Por lo tanto, una eliminación no se puede revertir.
+Sin el consentimiento informado del sujeto, la eliminación del registro es necesaria para garantizar la protección de datos, proteger los datos sensibles del sujeto y suprimir la información de identificación personal. Por ello, el borrado no se puede deshacer.
 
-Por favor prepare y/o tome las acciones apropiadas.
+Por favor, prepárese y/o adopte las medidas oportunas.
 
-¡Gracias!
+¡Muchas gracias!
 
-Este es un correo electrónico generado por el sistema creado el $generated_on, es posible que mientras tanto esté desactualizado. No responder.
+Este es un correo electrónico generado automáticamente por el sistema el $generated_on; es posible que su contenido ya no esté actualizado. No responda a este mensaje.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instancia: $instance_name
