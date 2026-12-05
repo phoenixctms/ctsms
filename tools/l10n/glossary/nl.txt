@@ -1,0 +1,86 @@
+Phoenix CTMS | Phoenix CTMS | product name, never translate
+clinical trial / trial | klinische studie / studie | de studie, pl. studies; in labels just "studie" ("Studie-ID", "studiestatus", "studiecode"); "onderzoek" only in free running text if "studie" sounds odd; never "trial", "proef" or "test"
+proband | proefpersoon | de proefpersoon, pl. proefpersonen; WMO / CCMO / ICH-GCP term for a trial subject (patient or healthy volunteer); compounds: "proefpersoon-ID", "proefpersoongegevens", "proefpersonenlijst"; never "proband", "kandidaat", "voorsteller"; "deelnemer" only for course participants
+site | centrum (onderzoekscentrum) | het centrum, pl. centra; owns users, staff, proefpersonen, studies; "site's password" = "wachtwoord van het centrum"; never "afdeling" or "departement"
+staff | personeel | het personeel (collective); a single staff record (person or organisation) = "personeelsrecord" / in running text "persoon/organisatie"; "staff member" = "medewerker"
+person / organisation | persoon / organisatie | de persoon, de organisatie; "person/organisation" = "persoon/organisatie"
+user | gebruiker | de gebruiker, pl. gebruikers; the login account
+team member | teamlid | het teamlid, pl. teamleden; "trial member" = "studieteamlid"; role = "rol van het teamlid"
+eCRF | eCRF | keep; het eCRF; Dutch hyphen in compounds with abbreviations: "eCRF-veld", "eCRF-status", "eCRF-sectie"
+eCRF field | eCRF-veld | het eCRF-veld, pl. eCRF-velden
+eCRF issue | verduidelijkingsverzoek / eCRF-verduidelijkingsverzoek | het verduidelijkingsverzoek, pl. verduidelijkingsverzoeken; data clarification request on an eCRF field value; never "query", "vraag", "probleem" or "issue"
+eCRF status | eCRF-status | de eCRF-status; "status" always "status"
+input field | invoerveld | het invoerveld, pl. invoervelden
+selection set value | keuzewaarde | de keuzewaarde, pl. keuzewaarden; one option of a single/multiple choice field
+inquiry | vragenlijst | de vragenlijst, pl. vragenlijsten; trial-specific questionnaire per proefpersoon outside visits; "inquiry value" = "antwoord op de vragenlijst" / "vragenlijstwaarde"; never "enquête" or "onderzoek"
+proband list | proefpersonenlijst | de proefpersonenlijst
+proband list entry | regel van de proefpersonenlijst / proefpersonenlijstregel | de regel; short labels: "lijstregel"
+proband list attribute | attribuut van de proefpersonenlijst | het attribuut, pl. attributen; short label "lijstattribuut"; not "kenmerk" (that is the tag)
+proband list status | status op de proefpersonenlijst / inclusiestatus | de status; enrollment status of a proefpersoon in a study
+enrollment status | inclusiestatus | de inclusiestatus; enrollment = "inclusie", enroll = "includeren", enrolled = "geïncludeerd"
+visit | visite | de visite, pl. visites; "screening visit" = "screeningsvisite"; never "bezoek"
+visit schedule | visiteschema | het visiteschema
+visit schedule item | visiteschema-item | het item, pl. visiteschema-items
+group (proband group) | groep | de groep; trial arm; "no group" = "geen groep"; "proband group" = "proefpersonengroep"
+randomization | randomisatie | de randomisatie; verb "randomiseren", "gerandomiseerd"
+stratification | stratificatie | de stratificatie
+screening | screening | de screening; "gescreend"
+timeline / timeline event | tijdlijn / tijdlijngebeurtenis | de tijdlijn / de gebeurtenis
+duty roster / duty roster turn | dienstrooster / dienst | het dienstrooster / de dienst, pl. diensten
+journal / journal entry | logboek / logboekvermelding | het logboek / de vermelding, pl. vermeldingen; change log and notes per record; never "dagboek" or "protocol"
+audit trail | audittrail | de audittrail (one word, GCP usage)
+mass mail | massamail | de massamail, pl. massamails
+course / course participation | cursus / cursusdeelname | de cursus, pl. cursussen / de deelname; participant = "deelnemer"
+lecturer | docent | de docent
+CV (curriculum vitae) | cv | het cv (Dutch writes lowercase); in sentences "curriculum vitae" only if needed
+training record | trainingsoverzicht | het trainingsoverzicht
+inventory / booking | inventaris / reservering | de inventaris / de reservering; "inventory booking" = "inventarisreservering"; an inventory item = "inventarisitem"
+maintenance | onderhoud | het onderhoud; "maintenance item" = "onderhoudstaak"
+reimbursement / money transfer | vergoeding / overboeking | de vergoeding / de overboeking; payments to proefpersonen; never "terugbetaling" or "geldtransfer"
+tag (proband/staff/inventory/trial tag) | kenmerk | het kenmerk, pl. kenmerken; typed extra attribute value of a record ("proefpersoonkenmerk", "personeelskenmerk"); never "tag", "label", "detail"
+privacy consent | toestemming voor gegevensverwerking | de toestemming; short label "privacytoestemming"
+auto-delete | automatische verwijdering | de verwijdering; "pending for auto-delete" = "in afwachting van automatische verwijdering"
+permission profile | rechtenprofiel | het rechtenprofiel; permission = "recht" (pl. rechten)
+criteria / criterion / query | criteria / criterium / zoekopdracht | saved search queries; "zoekopdracht" only here, NOT for eCRF issues
+job | taak | de taak, pl. taken; background task ("achtergrondtaak" when ambiguous); not "job"
+notification | melding | de melding, pl. meldingen
+reminder | herinnering | de herinnering
+file / hyperlink | bestand / hyperlink | het bestand / de hyperlink
+signature (verify signature) | handtekening | de (digitale) handtekening; "verify signature" = "handtekening verifiëren"
+lockdown / locked | vergrendeling / vergrendeld | de vergrendeling; "unlock" = "ontgrendelen"; a locked record = "vergrendeld"
+alias | alias | de alias; pseudonym of a proefpersoon ("pseudoniem" only in explanations)
+Signup | Signup | product name of the self-registration portal, keep
+--- recurring UI terms ---
+Click this button to ... | Klik op deze knop om ... te ... | formal tone, infinitive at the end: "Klik op deze knop om de studie te openen." / "... om de gegevens op te slaan." / "... om het record te verwijderen."
+form of address | u / uw | always formal "u", never "je/jij"; imperatives without pronoun ("Voer ... in", "Selecteer ...")
+Save / saved | Opslaan / opgeslagen | buttons infinitive: "Opslaan", "Nieuw ... opslaan"; "Saved value" = "Opgeslagen waarde"
+Delete / deleted / deletion reason | Verwijderen / verwijderd / reden van verwijdering | delete data
+Remove | Verwijderen / Ontkoppelen | remove from a list = "verwijderen uit"; unlink = "ontkoppelen"
+Add | Toevoegen | "added" = "toegevoegd"
+Create new ... | Nieuw(e) ... aanmaken | "Create new duty" = "Nieuwe dienst aanmaken"; created = "aangemaakt"
+Update / modified | Bijwerken / gewijzigd | "modified" (timestamp) = "gewijzigd"; "modified by" = "gewijzigd door"; "created" = "aangemaakt"
+Open | Openen |
+Pick | Selecteren | pick from a list/dialog; same as "Select"; "<select trial>" = "<studie selecteren>"
+Search | Zoeken | noun and verb; "search result" = "zoekresultaat"
+Export | Exporteren / export | verb on buttons, noun "export" ("XLS-export")
+Edit | Bewerken |
+Show / Hide | Tonen / Verbergen | "Show/hide table columns" = "Tabelkolommen tonen/verbergen"
+Filter | Filter / filteren | de filter
+Reset | Herstellen / Resetten | reset to default/empty = "herstellen"; "Reset" button = "Resetten" only when nothing better fits
+Apply | Toepassen |
+Copy / Clone | Kopiëren / Klonen |
+Refresh | Vernieuwen |
+Load / Upload / Download | Laden / Uploaden / Downloaden | "upload a file" = "een bestand uploaden"
+Print | Afdrukken |
+Close / Cancel | Sluiten / Annuleren |
+record | record | het record, pl. records; any stored data set ("proefpersoonrecord"); in short labels "gegevens" if more natural
+entry | regel / vermelding | list entry = "regel"; journal entry = "vermelding"; inventory/proband record entries = "record"
+comment | opmerking | de opmerking, pl. opmerkingen
+details / overview | details / overzicht |
+ID | ID | keep; hyphen in compounds: "Proefpersoon-ID", "Studie-ID"
+status | status | de status
+title / name | titel / naam | first name = "voornaam", last name = "achternaam"
+description | beschrijving | de beschrijving
+date of birth | geboortedatum |
+e-mail | e-mail | de e-mail; "e-mailadres"
+password | wachtwoord | het wachtwoord

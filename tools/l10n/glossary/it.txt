@@ -1,0 +1,87 @@
+# English term | Italian term(s) | note on usage
+# General style: formal address (Lei, Sua, La); buttons/menu items as imperative 2nd sg. like common Italian software (Salva, Elimina); tooltips/instructions impersonal with infinitive ("Fare clic su questo pulsante per ..."). MF items: double every apostrophe (dell''elenco, l''utente).
+Phoenix CTMS | Phoenix CTMS | product name, never translate
+clinical trial / trial | studio (clinico); sperimentazione clinica | m. "studio", pl. "studi"; default "studio" in labels ("Studio", "dettagli dello studio"); "sperimentazione clinica" only in formal/legal sentences. Never "prova"/"test".
+proband | soggetto | m., pl. "soggetti"; term of D.Lgs. 211/2003 and Reg. (UE) 536/2014 ("soggetto: persona che partecipa a una sperimentazione clinica"). Never "probando/proband/candidato". In proband-facing Signup texts addressing the person "partecipante" is acceptable; elsewhere always "soggetto". Note: e-mail "subject" = "oggetto" (not "soggetto").
+site | centro | m., pl. "centri" ("centro sperimentale" when ambiguous). Never "reparto/dipartimento/sito".
+staff | personale | m., uncountable ("Personale"); a single staff record = "membro del personale" or "persona/organizzazione"
+person / organisation | persona / organizzazione | f., f.
+user | utente | m., pl. "utenti" (account di accesso)
+team member | membro del team | m., pl. "membri del team"
+eCRF | eCRF | keep; m. ("l'eCRF", pl. "gli eCRF", invariable)
+eCRF field | campo eCRF | m., pl. "campi eCRF"
+eCRF issue | richiesta di chiarimento | f., pl. "richieste di chiarimento" (data clarification request, DCF); short "chiarimento" only if space is tight. Never "query/issue/problema".
+eCRF status | stato eCRF | m.
+input field | campo di immissione | m., pl. "campi di immissione"
+selection set value | valore di selezione | m., pl. "valori di selezione" (opzione di un campo a scelta singola/multipla)
+inquiry | questionario | m., pl. "questionari"; never "indagine/inchiesta"
+proband list | elenco dei soggetti | m.
+proband list entry | voce dell'elenco dei soggetti | f.; short "voce dell'elenco"
+proband list attribute | attributo dell'elenco dei soggetti | m.
+proband list status | stato nell'elenco dei soggetti | m.; status types are "stato di arruolamento" values
+enrollment status | stato di arruolamento | m.; "arruolare/arruolato" for enroll/enrolled
+visit | visita | f., pl. "visite"
+visit schedule | calendario delle visite | m.
+visit schedule item | voce del calendario delle visite | f.
+group (proband group) | gruppo | m.; trial arm = "braccio" only where EN says "arm"
+randomization | randomizzazione | f.; "randomizzare", "randomizzato"
+stratification | stratificazione | f.
+screening | screening | m., invariable; keep English
+timeline / timeline event | cronologia / evento della cronologia | f. / m.
+duty roster / duty roster turn | piano dei turni / turno (di servizio) | m. / m.
+journal / journal entry | registro / voce del registro | m. / f.; change log/notes per record
+audit trail | audit trail | m., keep English (established in Italian GCP)
+mass mail | e-mail collettiva | f., pl. "e-mail collettive" (invariable noun); "invio collettivo" for the sending
+course / course participation | corso / partecipazione al corso | m. / f.
+lecturer | docente | m./f.
+CV (curriculum vitae) | CV / curriculum vitae | m., invariable
+training record | attestazione della formazione | f.; documentation of completed trainings
+inventory / booking | inventario / prenotazione | m. / f.
+maintenance | manutenzione | f.
+reimbursement / money transfer | rimborso / bonifico | m. / m.; "pagamento" where EN says payment
+tag (proband/staff/inventory/trial tag) | dato aggiuntivo | m., pl. "dati aggiuntivi" ("dato aggiuntivo del soggetto"); not "dettaglio" (clashes with "details"), not "etichetta"
+privacy consent | consenso al trattamento dei dati personali | m.; short label "consenso privacy"
+auto-delete | eliminazione automatica | f.
+permission profile | profilo di autorizzazioni | m.
+criteria / criterion / query | criteri / criterio / interrogazione | m. / m. / f.; saved search = "ricerca salvata"; never "query" in UI text
+job | job | m., invariable, keep English (background task); "attività in background" in explanations
+notification | notifica | f., pl. "notifiche"
+reminder | promemoria | m., invariable
+file / hyperlink | file / link | m., invariable
+signature (verify signature) | firma | f.; sign = "firmare", signed = "firmato", verify signature = "verificare la firma"
+lockdown / locked | blocco / bloccato | m.; "bloccato" = cannot be changed any more
+alias | alias | m., invariable
+Signup | Signup | product name, keep
+# Recurring UI terms
+save | Salva / salvare | button "Salva"; "salvato"
+delete | Elimina / eliminare | button "Elimina"; "eliminato"; never "cancella" for records
+add | Aggiungi / aggiungere |
+create | Crea / creare | "Crea nuovo/nuova ..." (agree with gender: "Crea nuova persona")
+edit | Modifica / modificare | "Modifica persona", "Modifica dettagli dello studio"
+open | Apri / aprire |
+close | Chiudi |
+pick | Seleziona / selezionare | pick from list/dialog
+show | Mostra / mostrare | "Mostra nel CV"
+search | Cerca (button) / ricerca (noun) | f.
+export | Esporta (button) / esportazione (noun) | f.
+import | Importa / importazione | f.
+record | record | m., invariable (data record); "scheda" only for a person/inventory card
+entry | voce | f., pl. "voci" (list entry); "registrazione" for booked/logged entries
+details | dettagli | m. pl.
+ID | ID | m., invariable
+refresh / update | Aggiorna / aggiornare | both; "aggiornamento"
+clear | Svuota | empty a field/list
+reset | Reimposta |
+copy | Copia |
+remove | Rimuovi / rimuovere | remove from a list (vs. delete = Elimina)
+print | Stampa |
+send | Invia / inviare | "Invia e-mail"
+download / upload | Scarica / Carica | "caricamento" also for loading
+sender / addressee / subject | mittente / destinatario / oggetto | e-mail fields
+comment | commento | m.
+Click this button to ... | Fare clic su questo pulsante per ... | tooltip phrasing; impersonal infinitive
+Click to ... | Fare clic per ... |
+Loading... | Caricamento... |
+(none) / <select ...> | (nessuno) / <selezionare ...> | keep brackets
+yes / no | sì / no |
+created / modified by | creato / modificato da |

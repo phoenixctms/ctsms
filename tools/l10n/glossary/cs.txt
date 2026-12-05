@@ -1,0 +1,87 @@
+# English term | Czech term(s) | note on usage (gender, plural, when to keep the English word)
+# Address the user formally (Vy, 2nd person plural imperative: "Klikněte", "Zadejte", "Vyberte").
+Phoenix CTMS | Phoenix CTMS | product name, never translate or inflect
+clinical trial / trial | studie; klinické hodnocení | "studie" (f., pl. studie, gen. pl. studií) in all UI labels; "klinické hodnocení" (n.) only where EN explicitly says "clinical trial" in running text
+proband | subjekt hodnocení | m.: subjekt hodnocení, gen. subjektu hodnocení, pl. subjekty hodnocení, gen. pl. subjektů hodnocení; the regulatory Czech term (SÚKL, ICH GCP) for a trial participant; in very short labels/column headers "subjekt" alone is fine when the context is clear; NEVER "proband"
+site | pracoviště | n., pl. pracoviště, gen. pl. pracovišť; study site/centre ("místo hodnocení" only in long GCP texts); never "oddělení" (department)
+staff | personál; osoba/organizace | "personál" (m., uncountable) for the module/list; one staff record = "osoba/organizace" (or "pracovník" m. for a person in running text)
+person / organisation | osoba / organizace | both f.; pl. osoby / organizace
+user | uživatel | m., pl. uživatelé; the login account
+team member | člen týmu | m., pl. členové týmu
+eCRF | eCRF | keep "eCRF" uninflected; treat as m. ("formulář eCRF" when Czech grammar needs an inflectable noun: "formuláře eCRF")
+eCRF field | pole eCRF | n., pl. pole eCRF, gen. pl. polí eCRF
+eCRF issue | dotaz k eCRF | m.; data clarification query (pl. dotazy k eCRF); short "dotaz" when context is clear; never "problém"
+eCRF status | stav eCRF | m.; "typ stavu eCRF" for "eCRF status type"
+input field | vstupní pole | n., pl. vstupní pole, gen. pl. vstupních polí
+selection set value | hodnota výběru | f., pl. hodnoty výběru; one option of a single/multiple choice field; "volba" acceptable in tooltips
+inquiry | dotazník | m., pl. dotazníky; trial-specific form filled per proband outside visits; "inquiry value" = "hodnota dotazníku"
+proband list | seznam subjektů hodnocení | m.; short "seznam subjektů"
+proband list entry | záznam v seznamu subjektů hodnocení | m.; short "záznam" where context is clear
+proband list attribute | atribut seznamu subjektů hodnocení | m.; short "atribut seznamu subjektů"
+proband list status | stav v seznamu subjektů hodnocení | m.; "typ stavu" for "status type"
+enrollment status | stav zařazení | m.; enrollment = "zařazení (do studie)"
+visit | návštěva | f., pl. návštěvy, gen. pl. návštěv; study visit (never "vizita", which is a ward round)
+visit schedule | plán návštěv | m.
+visit schedule item | položka plánu návštěv | f.
+group (proband group) | skupina | f.; trial arm/proband group ("rameno" only where EN says "arm")
+randomization | randomizace | f.; verb "randomizovat"
+stratification | stratifikace | f.
+screening | screening | m., keep English word (gen. screeningu)
+timeline / timeline event | časová osa / událost časové osy | f. / f.
+duty roster / duty roster turn | rozpis služeb / služba | m. / f.
+journal / journal entry | deník / záznam v deníku | m. / m.; change log and notes per record
+audit trail | auditní stopa | f.
+mass mail | hromadný e-mail | m., pl. hromadné e-maily; write "e-mail" with hyphen
+course / course participation | kurz / účast na kurzu | m. / f.
+lecturer | lektor | m., pl. lektoři
+CV (curriculum vitae) | životopis | m.; keep "CV" where EN uses the abbreviation in labels
+training record | záznam o školení | m.
+inventory / booking | inventář / rezervace | m. / f. (pl. rezervace); "inventory item" = "položka inventáře"
+maintenance | údržba | f.
+reimbursement / money transfer | kompenzace / platba | f. / f.; payments to probands; "bankovní převod" only for an explicit bank transfer
+tag (proband/staff/inventory/trial tag) | údaj | m., pl. údaje; e.g. "údaj probanda", "údaj studie"; "doplňující údaj" where "údaj" alone would be ambiguous; never "štítek"
+privacy consent | souhlas se zpracováním osobních údajů | m.; short "souhlas GDPR" only in tight column headers
+auto-delete | automatické mazání | n.; "datum automatického smazání" for auto-delete deadline
+permission profile | profil oprávnění | m.; permission = "oprávnění" (n.)
+criteria / criterion / query | kritéria / kritérium / vyhledávací dotaz | n.; saved search query = "uložené vyhledávání"; keep "dotaz" without adjective for eCRF issues only
+job | úloha | f., pl. úlohy; background task
+notification | oznámení | n., pl. oznámení
+reminder | připomínka | f.; "reminder period" = "interval připomínky"
+file / hyperlink | soubor / odkaz | m. / m.; "hypertextový odkaz" only in long texts
+signature (verify signature) | podpis / ověřit podpis | m.
+lockdown / locked | uzamčení / uzamčeno (uzamčený, -á, -é) | n.; verb "uzamknout / odemknout"
+alias | alias | m.; pseudonym of a proband
+Signup | Signup | product name, keep, uninflected ("portál Signup" when inflection needed)
+# Recurring UI terms
+Save | Uložit | button; "Save timestamp" = "Čas uložení"
+Delete / deletion | Smazat / smazání | "Marked for deletion" = "Označeno ke smazání"; "Please leave a reason for deletion." = "Uveďte prosím důvod smazání."
+Add | Přidat | button
+Create new | Vytvořit nový / novou / nové | agree with the noun gender (nová studie, nový proband, nové pole)
+Open | Otevřít |
+Pick / Pick several | Vybrat / Vybrat více | picker = "výběr"; "Clear selected" = "Zrušit výběr"
+Search / Filter | Hledat / Filtr | "Filter for ..." = "Filtrovat podle ..."
+Export / Import | Exportovat / Importovat | nouns "export / import" (m.)
+Load / Error loading ... | Načíst / Chyba při načítání ... |
+Reset / Refresh | Obnovit výchozí / Obnovit |
+Cancel / Apply / Confirm | Zrušit / Použít / Potvrdit |
+Upload / Download | Nahrát / Stáhnout |
+record | záznam | m., pl. záznamy
+entry | záznam; položka | "záznam" for log/list rows, "položka" for schedule/list items
+ID | ID | keep; "ID probanda", "ID studie" (ID after the noun is fine: "ID {0}")
+Click this button to ... | Kliknutím na toto tlačítko ... | e.g. "Click this button to open the trial." = "Kliknutím na toto tlačítko otevřete studii."
+Do you want to ...? | Chcete ...? |
+Specify if ... / Optionally specify ... | Určete, zda ... / Volitelně zadejte ... |
+... required | ... je povinný/-á/-é; chybí ... | lowercase messages: "file required" = "soubor je povinný"; agree in gender
+invalid ... | neplatný/-á/-é ... | lowercase messages: "invalid visit" = "neplatná návštěva"
+comment / title / description | komentář / název / popis | all m.
+date / timestamp / due date | datum / čas / termín | "Real timestamp" = "skutečný čas"
+validity period / period | doba platnosti / období |
+status type | typ stavu | m.
+active / inactive | aktivní / neaktivní |
+system message | systémová zpráva | f.
+template / preset | šablona / předvolba | f. / f.
+first name / last name / zip code | jméno / příjmení / PSČ |
+account number / bank code | číslo účtu / kód banky | keep IBAN, BIC
+calendar / preview | kalendář / náhled | m. / m.
+Show in ... | Zobrazit v ... |
+Yes / No | Ano / Ne |

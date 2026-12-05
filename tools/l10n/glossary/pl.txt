@@ -1,0 +1,90 @@
+# English term | Polish term(s) | note on usage (gender, plural, when to keep the English word)
+# Form of address: formal and neutral. Never informal "ty" forms ("Kliknij", "Czy chcesz"). Buttons/menu items use the standard short imperative forms Polish software uses ("Zapisz", "Usuń", "Dodaj", "Otwórz"); tooltips, hints and questions use impersonal constructions ("Kliknięcie tego przycisku otwiera ...", "Czy usunąć ...?", "Proszę podać ...", "Należy wybrać ..."), or Pan/Pani only where a person must be addressed directly (notification mails: "Szanowna Pani / Szanowny Panie").
+Phoenix CTMS | Phoenix CTMS | product name, never translate or inflect
+clinical trial / trial | badanie; badanie kliniczne | "badanie" (n., pl. badania, gen. pl. badań) in all UI labels; "badanie kliniczne" only where EN explicitly says "clinical trial"; never "próba" or "test"
+proband | uczestnik badania | m., gen. uczestnika badania, pl. uczestnicy badania, gen. pl. uczestników badania; the term of the Polish clinical trials act and ICH GCP (uczestnik badania klinicznego); short "uczestnik" in column headers/short labels when context is clear; NEVER "proband", "probant", "kandydat"
+site | ośrodek | m., pl. ośrodki, gen. pl. ośrodków; study site/centre ("ośrodek badawczy" only in long texts); never "dział", "oddział" or "departament"
+staff | personel; osoba/organizacja | "personel" (m., uncountable) for the module/list; one staff record = "osoba/organizacja"; "pracownik" (m.) for a person in running text
+person / organisation | osoba / organizacja | both f.; pl. osoby / organizacje
+user | użytkownik | m., pl. użytkownicy, gen. pl. użytkowników; the login account
+team member | członek zespołu | m., pl. członkowie zespołu; staff assigned to a trial with a role
+eCRF | eCRF | keep uninflected; when grammar needs an inflectable noun use "formularz eCRF" (m., gen. formularza eCRF, pl. formularze eCRF)
+eCRF field | pole eCRF | n., pl. pola eCRF, gen. pl. pól eCRF
+eCRF issue | zapytanie wyjaśniające eCRF | n., pl. zapytania wyjaśniające eCRF; a data clarification request on an eCRF value; short "zapytanie wyjaśniające" or "zapytanie" when the eCRF context is clear; never "problem" or English "query"
+eCRF status | status eCRF | m.; "eCRF status type" = "typ statusu eCRF"
+input field | pole wejściowe | n., pl. pola wejściowe, gen. pl. pól wejściowych; reusable field definition
+selection set value | wartość wyboru | f., pl. wartości wyboru; one option of a single/multiple choice field; "opcja" acceptable in tooltips
+inquiry | ankieta | f., pl. ankiety, gen. pl. ankiet; trial-specific form filled per proband outside visits; "inquiry value" = "wartość ankiety"
+proband list | lista uczestników | f.; long form "lista uczestników badania"
+proband list entry | wpis na liście uczestników | m.; short "wpis" when context is clear
+proband list attribute | atrybut listy uczestników | m., pl. atrybuty listy uczestników
+proband list status | status na liście uczestników | m.; "status type" = "typ statusu"
+enrollment status | status włączenia | m.; enrollment = "włączenie (do badania)", enroll = "włączyć do badania"
+visit | wizyta | f., pl. wizyty, gen. pl. wizyt; study visit
+visit schedule | harmonogram wizyt | m.
+visit schedule item | pozycja harmonogramu wizyt | f., pl. pozycje harmonogramu wizyt
+group (proband group) | grupa | f.; trial arm/proband group; "ramię" (n.) only where EN says "arm"
+randomization | randomizacja | f.; verb "randomizować", adj. "zrandomizowany"
+stratification | stratyfikacja | f.
+screening | skrining | m. (gen. skriningu); established Polish spelling in clinical research
+timeline / timeline event | oś czasu / zdarzenie osi czasu | f. / n.
+duty roster / duty roster turn | grafik dyżurów / dyżur | m. / m.
+journal / journal entry | dziennik / wpis w dzienniku | m. / m.; change log and notes per record
+audit trail | ścieżka audytu | f.
+mass mail | wysyłka masowa | f., pl. wysyłki masowe; bulk e-mail to probands; write "e-mail" with hyphen
+course / course participation | kurs / udział w kursie | m. / m.
+lecturer | wykładowca | m., pl. wykładowcy
+CV (curriculum vitae) | CV; życiorys | keep "CV" (n., uninflected) where EN uses the abbreviation; "życiorys" (m.) in running text
+training record | potwierdzenie szkolenia | n., pl. potwierdzenia szkoleń
+inventory / booking | inwentarz / rezerwacja | m. / f.; "inventory item" = "pozycja inwentarza"
+maintenance | konserwacja | f.; "maintenance schedule" = "harmonogram konserwacji"
+reimbursement / money transfer | rekompensata / płatność | f. / f.; payments to probands; "przelew" (m.) only for an explicit bank transfer
+tag (proband/staff/inventory/trial tag) | szczegół | m., pl. szczegóły; e.g. "szczegóły uczestnika", "szczegół badania"; "informacja dodatkowa" only where "szczegół" alone would be ambiguous; never "tag" or "etykieta"
+privacy consent | zgoda na przetwarzanie danych osobowych | f.; short "zgoda RODO" only in tight column headers
+auto-delete | automatyczne usuwanie | n.; "auto-delete deadline" = "termin automatycznego usunięcia"
+permission profile | profil uprawnień | m.; permission = "uprawnienie" (n.)
+criteria / criterion / query | kryteria / kryterium / kwerenda | n. / n. / f.; saved search query = "zapisana kwerenda"; keep "zapytanie" for eCRF issues only
+job | zadanie | n., pl. zadania; background task
+notification | powiadomienie | n., pl. powiadomienia
+reminder | przypomnienie | n.; "reminder period" = "okres przypomnienia"
+file / hyperlink | plik / odnośnik | m. / m.; "hiperłącze" only in long texts
+signature (verify signature) | podpis / zweryfikuj podpis | m.; noun "weryfikacja podpisu"
+lockdown / locked | blokada / zablokowany (-a, -e) | f.; verbs "zablokować / odblokować"
+alias | alias | m., pl. aliasy; pseudonym of a proband
+Signup | Signup | product name, keep uninflected ("portal Signup" when inflection is needed)
+# Recurring UI terms
+Save | Zapisz | button; "Save timestamp" = "Czas zapisu"
+Delete / deletion | Usuń / usunięcie | "Marked for deletion" = "Oznaczono do usunięcia"; "Please leave a reason for deletion." = "Proszę podać powód usunięcia."
+Add | Dodaj | button
+Create new | Utwórz nowy / nową / nowe | agree with noun gender (nowe badanie, nowy uczestnik, nowa wizyta)
+Edit | Edytuj | "Create/Edit/Delete" = "Tworzenie/edycja/usuwanie" in permission names
+View | Wyświetl; przeglądanie | "View inventory" (permission) = "Przeglądanie inwentarza"
+Open | Otwórz |
+Pick / Pick several | Wybierz / Wybierz kilka | picker = "wybór"; "Clear selected" = "Wyczyść wybór"
+Search / Filter | Szukaj / Filtr | "Filter for ..." = "Filtruj według ..."
+Export / Import | Eksportuj / Importuj | nouns "eksport / import" (m.)
+Load / Error loading ... | Wczytaj / Błąd wczytywania ... |
+Reset / Refresh | Resetuj / Odśwież |
+Cancel / Apply / Confirm | Anuluj / Zastosuj / Potwierdź |
+Upload / Download | Prześlij / Pobierz |
+record | rekord | m., pl. rekordy
+entry | wpis; pozycja | "wpis" for log/list rows, "pozycja" for schedule/list items
+ID | ID | keep uninflected; "ID uczestnika", "ID badania"
+Click this button to ... | Kliknięcie tego przycisku ... | impersonal, 3rd person: "Click this button to open the trial." = "Kliknięcie tego przycisku otwiera badanie."
+Do you want to ...? | Czy ...? | impersonal infinitive: "Do you want to delete ...?" = "Czy usunąć ...?"; "Are you sure ...?" = "Czy na pewno ...?"
+Specify if ... / Optionally specify ... | Określ, czy ... / Opcjonalnie podaj ... | in long hints prefer "Należy określić, czy ..."
+... required | wymagany/-a/-e ... | lowercase messages: "file required" = "wymagany plik"; agree in gender
+invalid ... | nieprawidłowy/-a/-e ... | lowercase messages: "invalid visit" = "nieprawidłowa wizyta"
+comment / title / description | komentarz / tytuł / opis | all m.; "name" = "nazwa" (f.)
+date / timestamp / due date | data / znacznik czasu / termin | "Real timestamp" = "rzeczywisty czas"
+validity period / period | okres ważności / okres |
+status type | typ statusu | m.
+active / inactive | aktywny / nieaktywny |
+active user | aktywny użytkownik | permission names: "site of active user" = "ośrodek aktywnego użytkownika"; "all sites" = "wszystkie ośrodki"
+system message | komunikat systemowy | m.
+template / preset | szablon / ustawienie wstępne | m. / n.
+first name / last name / zip code | imię / nazwisko / kod pocztowy |
+account number / bank code | numer rachunku / kod banku | keep IBAN, BIC
+calendar / preview | kalendarz / podgląd | m. / m.
+Show in ... | Pokaż w ... |
+Yes / No | Tak / Nie |
