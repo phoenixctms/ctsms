@@ -1,33 +1,33 @@
-Cher membre de l'équipe d'essai du $visitscheduleitem_trial_name ou superviseur de $staff_name,
+Bonjour aux membres de l'équipe de l'étude $visitscheduleitem_trial_name ou au supérieur hiérarchique de $staff_name,
 
-il s'agit d'une notification pour l'événement suivant :
+voici une notification concernant l'événement suivant :
 
    $type
 
-   • Essai :      $visitscheduleitem_trial_name
-   • Visite :      $visitscheduleitem_name
+   • Étude :              $visitscheduleitem_trial_name
+   • Visite :             $visitscheduleitem_name
 #if($visit_schedule_item_day_date)
-   • Date :       $visit_schedule_item_day_date
+   • Date :               $visit_schedule_item_day_date
 #else
-   • Visite à partir de : $visitscheduleitem_start
-   • Visite à :   $visitscheduleitem_stop
+   • Début de la visite : $visitscheduleitem_start
+   • Fin de la visite :   $visitscheduleitem_stop
 #end
 
-   • Seuil :  $inactive_staff_limit
+   • Seuil :              $inactive_staff_limit
 
-$inactive_staff.size() employés N/A :
+$inactive_staff.size() membres du personnel indisponibles :
 
 #foreach($employee in $inactive_staff)
    • $employee.name
 #end
 
-Veuillez préparer et/ou prendre les mesures appropriées.
+Veuillez vous préparer et/ou prendre les mesures appropriées.
 
-Merci!
+Merci !
 
-Il s'agit d'un e-mail généré par le système créé le $generated_on, il est peut-être obsolète entre-temps. Ne pas répondre.
+Ce message a été généré automatiquement par le système le $generated_on ; son contenu peut avoir changé entre-temps. Merci de ne pas y répondre.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Instance : $instance_name
+Instance : $instance_name

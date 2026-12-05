@@ -1,32 +1,32 @@
-Cher $timelineevent_trial_name membre de l'équipe d'essai ou membre du département. $timelineevent_trial_department,
+Bonjour aux membres de l'équipe de l'étude $timelineevent_trial_name ou du site $timelineevent_trial_department,
 
-il s'agit d'une notification pour l'événement suivant :
+voici une notification concernant l'événement suivant :
 
    $type
 
-   • Code d'essai :   $timelineevent_trial_name
-   • Titre de l'essai :  $timelineevent_trial_title
-   • Service d'essai :  $timelineevent_trial_department
-   • Statut de l'essai : $timelineevent_trial_status
+   • Code de l'étude :      $timelineevent_trial_name
+   • Titre de l'étude :     $timelineevent_trial_title
+   • Site de l'étude :      $timelineevent_trial_department
+   • Statut de l'étude :    $timelineevent_trial_status
 
-   • Type d'événement :   $timelineevent_type
-   • Événement du :   $timelineevent_start
-   • Événement à :     $timelineevent_stop
+   • Type d'événement :     $timelineevent_type
+   • Début de l'événement : $timelineevent_start
+   • Fin de l'événement :   $timelineevent_stop
 
-   • Titre de l'événement : '$timelineevent_title'
-   • Importance :   $timelineevent_importance
+   • Titre de l'événement : '$timelineevent_title'
+   • Importance :           $timelineevent_importance
 
-Description:
+Description :
 
 $timelineevent_description
 
-Veuillez préparer et/ou prendre les mesures appropriées.
+Veuillez vous préparer et/ou prendre les mesures appropriées.
 
-Merci!
+Merci !
 
-Il s'agit d'un e-mail généré par le système créé le $generated_on, il est peut-être obsolète entre-temps. Ne pas répondre.
+Ce message a été généré automatiquement par le système le $generated_on ; son contenu peut avoir changé entre-temps. Merci de ne pas y répondre.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Instance : $instance_name
+Instance : $instance_name

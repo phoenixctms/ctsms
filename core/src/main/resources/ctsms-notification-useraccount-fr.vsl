@@ -1,11 +1,11 @@
-Cher $user_identity_firstname,
+Bonjour $user_identity_firstname,
 
 votre compte ${application.abbreviation} a été #if($new_user)créé#{else}modifié#end.
 
-   • Nom d'utilisateur :   $user_name
+   • Nom d'utilisateur : $user_name
 #if($local_auth_method)
 #if($new_user)
-   • Un administrateur vous informera du mot de passe réel.
+   • Un administrateur vous communiquera le mot de passe.
 #else
    • Le mot de passe reste inchangé.
 #end
@@ -13,25 +13,25 @@ votre compte ${application.abbreviation} a été #if($new_user)créé#{else}modi
    • Le mot de passe à utiliser est votre mot de passe MUG.
 
 #if($new_user)
-Lors de votre première connexion, saisissez le mot de passe fourni par l'administrateur comme « mot de passe local » obligatoire.
+Lors de votre première connexion, saisissez le mot de passe communiqué par l'administrateur comme « mot de passe local » obligatoire.
 #else
-Lors de votre prochaine connexion, entrez votre mot de passe actuel comme « mot de passe local » obligatoire.
+Lors de votre prochaine connexion, saisissez votre mot de passe actuel comme « mot de passe local » obligatoire.
 #end
 #end
 
 #if($new_user)
-Le système est accessible sur le site ci-dessous :
+Le système est accessible à l'adresse ci-dessous :
 
    $http_base_url
 
 #end
-IMPORTANT : Le compte vous permet de lire les informations personnellement identifiables des sujets enregistrés par les utilisateurs du département «$user_department». Pour préserver la confidentialité des données, les informations d’identification du compte doivent rester secrètes. Il ne vous sera jamais demandé de fournir des informations d'identification par e-mail ou sur des serveurs autres que "$http_domain_name".
+IMPORTANT : ce compte vous permet de lire des données personnelles identifiantes de participants enregistrés par les utilisateurs du site « $user_department ». Pour garantir la protection des données, les identifiants du compte doivent rester secrets. Il ne vous sera jamais demandé de communiquer vos identifiants par e-mail ou sur un serveur autre que « $http_domain_name ».
 
-Merci!
+Merci !
 
-Il s'agit d'un e-mail généré par le système créé le $generated_on, il est peut-être obsolète entre-temps. Ne pas répondre.
+Ce message a été généré automatiquement par le système le $generated_on ; son contenu peut avoir changé entre-temps. Merci de ne pas y répondre.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Instance : $instance_name
+Instance : $instance_name

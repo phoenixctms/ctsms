@@ -1,40 +1,40 @@
-Cher $staff_firstname,
+Bonjour $staff_firstname,
 
-il s'agit d'une notification pour l'événement suivant :
+voici une notification concernant l'événement suivant :
 
    $type
 
-   • Essai :          $dutyrosterturn_trial_name
-   • Service à partir de :      $dutyrosterturn_start
-   • Devoir de :        $dutyrosterturn_stop
+   • Étude :                       $dutyrosterturn_trial_name
+   • Début du service :            $dutyrosterturn_start
+   • Fin du service :              $dutyrosterturn_stop
 
-   • Calendrier :       $dutyrosterturn_calendar
-   • Titre de la fonction :     $dutyrosterturn_title
-   • Visite :          $dutyrosterturn_visitscheduleitem_name
+   • Calendrier :                  $dutyrosterturn_calendar
+   • Titre du service :            $dutyrosterturn_title
+   • Visite :                      $dutyrosterturn_visitscheduleitem_name
 
-   • Nouvel effectif :      $dutyrosterturn_staff_name
+   • Nouveau membre du personnel : $dutyrosterturn_staff_name
 #if($notification.dutyRosterTurn.selfAllocatable)
-   • Auto-attribuable.
+   • Auto-attribution possible.
 #else
-   • Pas d'auto-allocation.
+   • Pas d'auto-attribution.
 #end
 
-   • Modifié : #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+   • Modifié par :                 #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
 
 
-Commentaire de devoir :
+Commentaire du service :
 
 $dutyrosterturn_comment
 
-Les affectations de tâches sont obligatoires et peuvent évoluer jusqu'à ce qu'elles soient définitivement gelées. L’aperçu à jour est accessible sur le site ci-dessous :
+Les affectations de service sont obligatoires et peuvent changer jusqu'à leur gel définitif. La vue d'ensemble à jour est accessible à l'adresse ci-dessous :
 
    $http_base_url/trial/dutyRosterSchedule.jsf.
 
-Merci!
+Merci !
 
-Il s'agit d'un e-mail généré par le système créé le $generated_on, il est peut-être obsolète entre-temps. Ne pas répondre.
+Ce message a été généré automatiquement par le système le $generated_on ; son contenu peut avoir changé entre-temps. Merci de ne pas y répondre.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Instance : $instance_name
+Instance : $instance_name

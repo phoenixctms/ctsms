@@ -1,28 +1,28 @@
-Cher superviseur de $staffstatusentry_staff_name,
+Bonjour au supérieur hiérarchique de $staffstatusentry_staff_name,
 
-il s'agit d'une notification pour l'événement suivant :
+voici une notification concernant l'événement suivant :
 
    $type
 
-   • Personnel :       $staffstatusentry_staff_name
-   • Service du personnel : $staffstatusentry_staff_department
-   • Cat. du personnel :  $staffstatusentry_staff_category
+   • Membre du personnel :    $staffstatusentry_staff_name
+   • Site du personnel :      $staffstatusentry_staff_department
+   • Catégorie du personnel : $staffstatusentry_staff_category
 
-   • Tapez :        $staffstatusentry_type
-   • De :        $staffstatusentry_start
-   • À :          $staffstatusentry_stop
+   • Type :                   $staffstatusentry_type
+   • Début :                  $staffstatusentry_start
+   • Fin :                    $staffstatusentry_stop
 
-Commentaire:
+Commentaire :
 
 $staffstatusentry_comment
 
-Veuillez préparer et/ou prendre les mesures appropriées.
+Veuillez vous préparer et/ou prendre les mesures appropriées.
 
-Merci!
+Merci !
 
-Il s'agit d'un e-mail généré par le système créé le $generated_on, il est peut-être obsolète entre-temps. Ne pas répondre.
+Ce message a été généré automatiquement par le système le $generated_on ; son contenu peut avoir changé entre-temps. Merci de ne pas y répondre.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Instance : $instance_name
+Instance : $instance_name

@@ -1,26 +1,26 @@
-Cher #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+Bonjour #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
 
-il s'agit d'une notification pour l'événement suivant :
+voici une notification concernant l'événement suivant :
 
    $type
 
-   • Inventaire :       $maintenancescheduleitem_inventory_name
-   • Département des stocks : $maintenancescheduleitem_inventory_department
-   • Cat. d'inventaire :  $maintenancescheduleitem_inventory_category
+   • Élément d'inventaire :   $maintenancescheduleitem_inventory_name
+   • Site de l'inventaire :   $maintenancescheduleitem_inventory_department
+   • Catégorie inv. :         $maintenancescheduleitem_inventory_category
 
-   • Titre : '$notification.maintenanceScheduleItem.title'
-   • Tapez :            $maintenancescheduleitem_type
-   • Date :            $maintenancescheduleitem_nextrecurrence
+   • Titre :                  '$notification.maintenanceScheduleItem.title'
+   • Type :                   $maintenancescheduleitem_type
+   • Date :                   $maintenancescheduleitem_nextrecurrence
 
-   • Contact entreprise : $maintenancescheduleitem_companycontact_name
+   • Contact de la société :  $maintenancescheduleitem_companycontact_name
 
-Veuillez préparer et/ou prendre les mesures appropriées.
+Veuillez vous préparer et/ou prendre les mesures appropriées.
 
-Merci!
+Merci !
 
-Il s'agit d'un e-mail généré par le système créé le $generated_on, il est peut-être obsolète entre-temps. Ne pas répondre.
+Ce message a été généré automatiquement par le système le $generated_on ; son contenu peut avoir changé entre-temps. Merci de ne pas y répondre.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Instance : $instance_name
+Instance : $instance_name

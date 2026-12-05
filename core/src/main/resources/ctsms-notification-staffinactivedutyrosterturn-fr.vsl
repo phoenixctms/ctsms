@@ -1,39 +1,39 @@
-Cher membre de l'équipe d'essai du $dutyrosterturn_trial_name ou superviseur de $dutyrosterturn_staff_name,
+Bonjour aux membres de l'équipe de l'étude $dutyrosterturn_trial_name ou au supérieur hiérarchique de $dutyrosterturn_staff_name,
 
-il s'agit d'une notification pour l'événement suivant :
+voici une notification concernant l'événement suivant :
 
    $type
 
-   • Personnel :       $dutyrosterturn_staff_name
-   • Service du personnel : $dutyrosterturn_staff_department
-   • Cat. du personnel :  $dutyrosterturn_staff_category
+   • Membre du personnel :    $dutyrosterturn_staff_name
+   • Site du personnel :      $dutyrosterturn_staff_department
+   • Catégorie du personnel : $dutyrosterturn_staff_category
 
-   • Type de statut : $staffstatusentry_type
-   • Statut de : $staffstatusentry_start
-   • Statut :   $staffstatusentry_stop
+   • Type de statut :         $staffstatusentry_type
+   • Début du statut :        $staffstatusentry_start
+   • Fin du statut :          $staffstatusentry_stop
 
-   • Essai :       $dutyrosterturn_trial_name
-   • Service à partir de :   $dutyrosterturn_start
-   • Devoir de :     $dutyrosterturn_stop
+   • Étude :                  $dutyrosterturn_trial_name
+   • Début du service :       $dutyrosterturn_start
+   • Fin du service :         $dutyrosterturn_stop
 
-   • Titre de la fonction :  $dutyrosterturn_title
-   • Visite :       $dutyrosterturn_visitscheduleitem_name
+   • Titre du service :       $dutyrosterturn_title
+   • Visite :                 $dutyrosterturn_visitscheduleitem_name
 
-Commentaire d'état :
+Commentaire du statut :
 
 $staffstatusentry_comment
 
-Commentaire de devoir :
+Commentaire du service :
 
 $dutyrosterturn_comment
 
-Veuillez préparer et/ou prendre les mesures appropriées.
+Veuillez vous préparer et/ou prendre les mesures appropriées.
 
-Merci!
+Merci !
 
-Il s'agit d'un e-mail généré par le système créé le $generated_on, il est peut-être obsolète entre-temps. Ne pas répondre.
+Ce message a été généré automatiquement par le système le $generated_on ; son contenu peut avoir changé entre-temps. Merci de ne pas y répondre.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Instance : $instance_name
+Instance : $instance_name
