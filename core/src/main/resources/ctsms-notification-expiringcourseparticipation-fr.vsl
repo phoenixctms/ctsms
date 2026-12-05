@@ -1,26 +1,26 @@
-Cher $courseparticipationstatusentry_staff_firstname,
+Bonjour $courseparticipationstatusentry_staff_firstname,
 
-il s'agit d'une notification pour l'événement suivant :
+voici une notification concernant l'événement suivant :
 
    $type
 
-   • Cours :              $courseparticipationstatusentry_course_name
-   • Titre du CV du cours :     $courseparticipationstatusentry_course_cvtitle
-   • Département de cours :   $courseparticipationstatusentry_course_department
-   • Catégorie de cours :     $courseparticipationstatusentry_course_category
+   • Formation :                 $courseparticipationstatusentry_course_name
+   • Titre CV de la formation :  $courseparticipationstatusentry_course_cvtitle
+   • Site de la formation :      $courseparticipationstatusentry_course_department
+   • Catégorie de la formation : $courseparticipationstatusentry_course_category
 
-   • Fin du cours :          $courseparticipationstatusentry_course_stop
-   • Expiration de validité : $courseparticipationstatusentry_course_expiration
+   • Fin de la formation :       $courseparticipationstatusentry_course_stop
+   • Fin de validité :           $courseparticipationstatusentry_course_expiration
 
-Veuillez visiter pour vous inscrire à un cours de recyclage approprié :
+Veuillez consulter la page suivante pour vous inscrire à une formation de remise à niveau appropriée :
 
    $http_base_url/staff/expiringParticipationOverview.jsf
 
-Merci!
+Merci !
 
-Il s'agit d'un e-mail généré par le système créé le $generated_on, il est peut-être obsolète entre-temps. Ne pas répondre.
+Ce message a été généré automatiquement par le système le $generated_on ; son contenu peut avoir changé entre-temps. Merci de ne pas y répondre.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Instance : $instance_name
+Instance : $instance_name

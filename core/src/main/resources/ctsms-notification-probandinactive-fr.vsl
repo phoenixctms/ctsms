@@ -1,25 +1,25 @@
-Cher membre du département. $probandstatusentry_proband_department,
+Bonjour aux membres du site $probandstatusentry_proband_department,
 
-il s'agit d'une notification pour l'événement suivant :
+voici une notification concernant l'événement suivant :
 
    $type
 
-   • Proband : #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+   • Participant :              #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
 
-   • Département proposant : $probandstatusentry_proband_department
-   • Chat proposé :  $probandstatusentry_proband_category
+   • Site du participant :      $probandstatusentry_proband_department
+   • Catégorie du participant : $probandstatusentry_proband_category
 
-   • Tapez :          $probandstatusentry_type
-   • De :          $probandstatusentry_start
-   • À :            $probandstatusentry_stop
+   • Type :                     $probandstatusentry_type
+   • Début :                    $probandstatusentry_start
+   • Fin :                      $probandstatusentry_stop
 
-Veuillez préparer et/ou prendre les mesures appropriées.
+Veuillez vous préparer et/ou prendre les mesures appropriées.
 
-Merci!
+Merci !
 
-Il s'agit d'un e-mail généré par le système créé le $generated_on, il est peut-être obsolète entre-temps. Ne pas répondre.
+Ce message a été généré automatiquement par le système le $generated_on ; son contenu peut avoir changé entre-temps. Merci de ne pas y répondre.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Instance : $instance_name
+Instance : $instance_name

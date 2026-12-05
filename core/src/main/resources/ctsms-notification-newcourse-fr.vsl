@@ -1,27 +1,27 @@
-Cher membre du département. $course_department,
+Bonjour aux membres du site $course_department,
 
-il s'agit d'une notification pour l'événement suivant :
+voici une notification concernant l'événement suivant :
 
    $type
 
-   • Cours :                 $course_name
-   • Titre du CV du cours :        $course_cvtitle
-   • Département de cours :      $course_department
-   • Catégorie de cours :        $course_category
+   • Formation :                  $course_name
+   • Titre CV de la formation :   $course_cvtitle
+   • Site de la formation :       $course_department
+   • Catégorie de la formation :  $course_category
 
-   • Début du cours :           $course_start
-   • Fin du cours :             $course_stop
-   • Date limite de participation : $course_participationdeadline
+   • Début de la formation :      $course_start
+   • Fin de la formation :        $course_stop
+   • Date limite d'inscription :  $course_participationdeadline
 
-Inscrivez-vous à ce cours :
+Inscrivez-vous à cette formation :
 
    $http_base_url/staff/upcomingCourseOverview.jsf
 
-Merci!
+Merci !
 
-Il s'agit d'un e-mail généré par le système créé le $generated_on, il est peut-être obsolète entre-temps. Ne pas répondre.
+Ce message a été généré automatiquement par le système le $generated_on ; son contenu peut avoir changé entre-temps. Merci de ne pas y répondre.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Instance : $instance_name
+Instance : $instance_name

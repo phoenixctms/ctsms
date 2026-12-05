@@ -1,30 +1,30 @@
-Cher $trial_name membre de l'équipe d'essai ou membre du département. $trial_department,
+Bonjour aux membres de l'équipe de l'étude $trial_name ou du site $trial_department,
 
-il s'agit d'une notification pour l'événement suivant :
+voici une notification concernant l'événement suivant :
 
    $type
 
-   • Code d'essai :   $trial_name
-   • Titre de l'essai :  $trial_title
-   • Service d'essai :  $trial_department
+   • Code de l'étude :   $trial_name
+   • Titre de l'étude :  $trial_title
+   • Site de l'étude :   $trial_department
 
-   • Statut de l'essai : $trial_status
+   • Statut de l'étude : $trial_status
 #if($notification.trial.status.lockdown)
-   • Confinement : aucune autre modification de l'essai et des dossiers associés.
+   • Verrouillage : plus aucune modification de l'étude ni des enregistrements associés.
 #end
 #if(!$notification.trial.status.lockdown && $notification.trial.inquiryValueInputEnabled)
-   • Les entrées de valeur de requête sont activées.
+   • La saisie des réponses aux questionnaires est activée.
 #else
-   • Les entrées de valeur d'interrogation sont désactivées.
+   • La saisie des réponses aux questionnaires est désactivée.
 #end
 
-Veuillez préparer et/ou prendre les mesures appropriées.
+Veuillez vous préparer et/ou prendre les mesures appropriées.
 
-Merci!
+Merci !
 
-Il s'agit d'un e-mail généré par le système créé le $generated_on, il est peut-être obsolète entre-temps. Ne pas répondre.
+Ce message a été généré automatiquement par le système le $generated_on ; son contenu peut avoir changé entre-temps. Merci de ne pas y répondre.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Instance : $instance_name
+Instance : $instance_name

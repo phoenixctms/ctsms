@@ -1,29 +1,29 @@
-Cher membre du département. $proband_department,
+Bonjour aux membres du site $proband_department,
 
-il s'agit d'une notification pour l'événement suivant :
+voici une notification concernant l'événement suivant :
 
    $type
 
-   • Proband : #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Participant :                 #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
-   • Département Proband :     $proband_department
-   • Catégorie Proband :        $proband_category
+   • Site du participant :         $proband_department
+   • Catégorie du participant :    $proband_category
 
-   • Suppression programmée :    $proband_autodeletedeadline
+   • Suppression prévue :          $proband_autodeletedeadline
 
-   • Dernier utilisateur modifié :      $proband_modifieduser_identity_name
-   • Horodatage de la dernière modification : $proband_modifiedtimestamp
+   • Dernière modification par :   $proband_modifieduser_identity_name
+   • Dernière modification le :    $proband_modifiedtimestamp
 
 
-Sans le consentement éclairé du proposant, la suppression de l'enregistrement est nécessaire pour mettre en œuvre la confidentialité des données afin de protéger les données sensibles du proposant et de supprimer les informations personnellement identifiables. Une suppression ne peut donc pas être annulée.
+Sans le consentement éclairé du participant, la suppression de la fiche est requise au titre de la protection des données, afin de protéger les données sensibles du participant et d'effacer les informations permettant de l'identifier. Une suppression ne peut donc pas être annulée.
 
-Veuillez préparer et/ou prendre les mesures appropriées.
+Veuillez vous préparer et/ou prendre les mesures appropriées.
 
-Merci!
+Merci !
 
-Il s'agit d'un e-mail généré par le système créé le $generated_on, il est peut-être obsolète entre-temps. Ne pas répondre.
+Ce message a été généré automatiquement par le système le $generated_on ; son contenu peut avoir changé entre-temps. Merci de ne pas y répondre.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Instance : $instance_name
+Instance : $instance_name

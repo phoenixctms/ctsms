@@ -1,46 +1,46 @@
-Cher $ecrfstatusentry_listentry_trial_name membre de l'équipe d'essai ou membre du département. $ecrfstatusentry_listentry_trial_department,
+Bonjour aux membres de l'équipe de l'étude $ecrfstatusentry_listentry_trial_name ou du site $ecrfstatusentry_listentry_trial_department,
 
-il s'agit d'une notification pour l'événement suivant :
+voici une notification concernant l'événement suivant :
 
    $type
 
-   • Essai :                $ecrfstatusentry_listentry_trial_name
-   • Département d'essai :     $ecrfstatusentry_listentry_trial_department
-   • Proband : #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+   • Étude :                    $ecrfstatusentry_listentry_trial_name
+   • Site de l'étude :          $ecrfstatusentry_listentry_trial_department
+   • Participant :              #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
 
-   • eCRF :                 $ecrfstatusentry_ecrf_name
+   • eCRF :                     $ecrfstatusentry_ecrf_name
 #if($notification.ecrfStatusEntry.listEntry.group)
-   • Groupe de candidats :        $notification.ecrfStatusEntry.listEntry.group.title
+   • Groupe de participants :   $notification.ecrfStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfStatusEntry.visit)
-   • Visitez :                $notification.ecrfStatusEntry.visit.title
+   • Visite :                   $notification.ecrfStatusEntry.visit.title
 #end
 
-   • Statut eCRF :          $ecrfstatusentry_status
+   • Statut eCRF :              $ecrfstatusentry_status
 #if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
-   • Validation des entrées :     $ecrfstatusentry_validationresponsemsg
-   • Horodatage de validation : $ecrfstatusentry_validationtimestamp
+   • Validation de la saisie :  $ecrfstatusentry_validationresponsemsg
+   • Horodatage de validation : $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
    • $ecrfstatusentry_validationresponsemsg
-   • Horodatage :            $ecrfstatusentry_validationtimestamp
+   • Horodatage :               $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
-   • Validation des entrées en attente.
+   • Validation de la saisie en attente.
 #end
 
-   • Modifié : #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+   • Modifié par :              #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
 
 
 #if(!$notification.ecrfStatusEntry.status.done)
-Veuillez passer aux étapes suivantes pour terminer la saisie des données eCRF.
+Veuillez poursuivre avec les étapes suivantes pour compléter la saisie des données de l'eCRF.
 #else
-La saisie des données eCRF est terminée.
+La saisie des données de l'eCRF est terminée.
 #end
 
-Merci!
+Merci !
 
-Il s'agit d'un e-mail généré par le système créé le $generated_on, il est peut-être obsolète entre-temps. Ne pas répondre.
+Ce message a été généré automatiquement par le système le $generated_on ; son contenu peut avoir changé entre-temps. Merci de ne pas y répondre.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Instance : $instance_name
+Instance : $instance_name

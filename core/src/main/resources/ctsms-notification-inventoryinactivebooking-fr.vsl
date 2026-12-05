@@ -1,43 +1,43 @@
-Cher $inventorybooking_onbehalfof_firstname,
+Bonjour $inventorybooking_onbehalfof_firstname,
 
-il s'agit d'une notification pour l'événement suivant :
+voici une notification concernant l'événement suivant :
 
    $type
 
-   • Inventaire :       $inventorybooking_inventory_name
-   • Service d'inventaire : $inventorybooking_inventory_department
-   • Cat. d'inventaire :  $inventorybooking_inventory_category
+   • Élément d'inventaire :  $inventorybooking_inventory_name
+   • Site de l'inventaire :  $inventorybooking_inventory_department
+   • Catégorie inv. :        $inventorybooking_inventory_category
 
-   • Type de statut :     $inventorystatusentry_type
+   • Type de statut :        $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • Auteur :      $inventorystatusentry_originator_name
+   • Initiateur :            $inventorystatusentry_originator_name
 #end
-   • Statut de :     $inventorystatusentry_start
-   • Statut :       $inventorystatusentry_stop
+   • Début du statut :       $inventorystatusentry_start
+   • Fin du statut :         $inventorystatusentry_stop
 
-   • Réservation à partir de :    $inventorybooking_start
-   • Réservation à :      $inventorybooking_stop
+   • Début de réservation :  $inventorybooking_start
+   • Fin de réservation :    $inventorybooking_stop
 
-   • Pour le cours :      $inventorybooking_course_name
-   • Pour essai :       $inventorybooking_trial_name
-   • Pour le proposant : #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+   • Pour la formation :     $inventorybooking_course_name
+   • Pour l'étude :          $inventorybooking_trial_name
+   • Pour le participant :   #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
 
 
-Commentaire d'état :
+Commentaire du statut :
 
 $inventorystatusentry_comment
 
-Commentaire de réservation :
+Commentaire de la réservation :
 
 $inventorybooking_comment
 
-Veuillez préparer et/ou prendre les mesures appropriées.
+Veuillez vous préparer et/ou prendre les mesures appropriées.
 
-Merci!
+Merci !
 
-Il s'agit d'un e-mail généré par le système créé le $generated_on, il est peut-être obsolète entre-temps. Ne pas répondre.
+Ce message a été généré automatiquement par le système le $generated_on ; son contenu peut avoir changé entre-temps. Merci de ne pas y répondre.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Instance : $instance_name
+Instance : $instance_name
