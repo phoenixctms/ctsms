@@ -1,30 +1,70 @@
 package org.phoenixctms.ctsms.web.model.shared.search.querytext;
 
+import java.util.Iterator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.phoenixctms.ctsms.util.CommonUtil;
+import org.phoenixctms.ctsms.web.bundle.Labels;
 
 /**
- * Splits the model's final answer into the query body and an optional Note / Hinweis line.
+ * Splits the model's final answer into the query body and an optional note line.
+ * <p>
+ * The title, description and note headings are the search_query_text_llm_*_heading labels, which the prompts tell the model to write and
+ * the comments on top of a generated query show. They are recognized in every supported language, so a query text written in one UI
+ * language is still read in another.
  */
 public final class QueryTextAnswer {
 
-	private static final String[] NOTE_MARKERS = { "Note:", "Hinweis:" };
 	private static final String QUERY_SYMBOLS = "∧∨∩∪∖";
-	private static final Pattern EMPTY_NOTE = Pattern.compile("(?:none|nothing|n/?a|keine[rs]?|nichts|-+)[ .!]*", Pattern.CASE_INSENSITIVE);
 	private static final Pattern QUERY_COMPARISON = Pattern.compile("\\S\\s+(=|<>|!=|<=|>=|<|>)\\s+\\S");
+	private static final int FLAGS = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.MULTILINE;
+	// the colon after a heading, also the full-width one of Chinese and Japanese
+	private static final String COLON = "[ \\t]*[:\\uFF1A]";
 
 	/**
 	 * The indent of the text below a section heading in the comments on top of a generated query, e.g. # Title: then #   Type 1 diabetics.
 	 */
 	public static final String SECTION_INDENT = "  ";
-	// a line naming the query or describing it, also as a comment line of either format, e.g. # Title: Type 1 diabetics on a pump.
-	// group 1 is the comment prefix, group 2 the text after the colon, which is empty for a heading with the text in indented lines below
-	private static final Pattern TITLE_LINE = Pattern.compile("^[ \\t]*(#|//)?[ \\t]*(?:Title|Titel)[ \\t]*:[ \\t]*(.*?)[ \\t]*$",
-			Pattern.CASE_INSENSITIVE | Pattern.MULTILINE);
-	private static final Pattern DESCRIPTION_LINE = Pattern.compile("^[ \\t]*(#|//)?[ \\t]*(?:Description|Beschreibung)[ \\t]*:[ \\t]*(.*?)[ \\t]*$",
-			Pattern.CASE_INSENSITIVE | Pattern.MULTILINE);
+
+	// built once from the labels of all languages, on first use
+	private static final class Headings {
+
+		// a line naming the query or describing it, also as a comment line of either format, e.g. # Title: Type 1 diabetics on a pump.
+		// group 1 is the comment prefix, group 2 the text after the colon, which is empty for a heading with the text in indented lines below
+		private static final Pattern TITLE_LINE = headingLine("search_query_text_llm_title_heading");
+		private static final Pattern DESCRIPTION_LINE = headingLine("search_query_text_llm_description_heading");
+		// a note heading at the start of a line (prompt: blank line then one Note: line); mid-line it stays inside a criterion value,
+		// e.g. Text value = Patient Note: pending
+		private static final Pattern NOTE_START = Pattern.compile("^[ \\t]*" + anyOf("search_query_text_llm_note_heading", true) + COLON, FLAGS);
+		// a note that says there is nothing to note, such as Note: None.
+		private static final Pattern EMPTY_NOTE = Pattern.compile("(?:" + anyOf("search_query_text_llm_empty_note", false) + "|-+)[ .!\\u3002]*",
+				Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
+		private static Pattern headingLine(String l10nKey) {
+			return Pattern.compile("^[ \\t]*(#|//)?[ \\t]*" + anyOf(l10nKey, true) + COLON + "[ \\t]*(.*?)[ \\t]*$", FLAGS);
+		}
+
+		/**
+		 * A non-capturing group of the label's texts in all languages, taken literally: the headings without their colon, or the
+		 * |-separated words of a word list label.
+		 */
+		private static String anyOf(String l10nKey, boolean heading) {
+			StringBuilder group = new StringBuilder();
+			Iterator<String> it = Labels.getStringAllLocales(l10nKey).iterator();
+			while (it.hasNext()) {
+				String[] words = heading ? new String[] { it.next().replaceAll("[ \\t]*[:\\uFF1A][ \\t]*$", "") } : it.next().split("\\|");
+				for (int i = 0; i < words.length; i++) {
+					String word = words[i].trim();
+					if (word.length() > 0) {
+						group.append(group.length() > 0 ? "|" : "").append(Pattern.quote(word));
+					}
+				}
+			}
+			return "(?:" + group.toString() + ")";
+		}
+	}
+
 	private final String query;
 	private final String note;
 	private String title;
@@ -62,14 +102,14 @@ public final class QueryTextAnswer {
 	 * below a heading without one. Null if there is none.
 	 */
 	public static String findTitle(String text) {
-		return findLine(TITLE_LINE, text);
+		return findLine(Headings.TITLE_LINE, text);
 	}
 
 	/**
 	 * The first description of a text, like {@link #findTitle(String)}. Null if there is none.
 	 */
 	public static String findDescription(String text) {
-		return findLine(DESCRIPTION_LINE, text);
+		return findLine(Headings.DESCRIPTION_LINE, text);
 	}
 
 	private static String findLine(Pattern pattern, String text) {
@@ -134,7 +174,7 @@ public final class QueryTextAnswer {
 			empty.description = description;
 			return empty;
 		}
-		text = DESCRIPTION_LINE.matcher(TITLE_LINE.matcher(text).replaceAll("")).replaceAll("").trim();
+		text = Headings.DESCRIPTION_LINE.matcher(Headings.TITLE_LINE.matcher(text).replaceAll("")).replaceAll("").trim();
 		QueryTextAnswer result = parseQueryAndNote(text);
 		result.title = title;
 		result.description = description;
@@ -145,20 +185,12 @@ public final class QueryTextAnswer {
 		if (CommonUtil.isEmptyString(text)) {
 			return new QueryTextAnswer("", null);
 		}
-		int noteAt = -1;
-		String marker = null;
-		for (int m = 0; m < NOTE_MARKERS.length; m++) {
-			int at = indexOfLineStartMarker(text, NOTE_MARKERS[m]);
-			if (at >= 0 && (noteAt < 0 || at < noteAt)) {
-				noteAt = at;
-				marker = NOTE_MARKERS[m];
-			}
-		}
-		if (noteAt < 0) {
+		Matcher noteStart = Headings.NOTE_START.matcher(text);
+		if (!noteStart.find()) {
 			return new QueryTextAnswer(text.trim(), null);
 		}
-		String query = text.substring(0, noteAt).trim();
-		String rest = text.substring(noteAt + marker.length()).trim();
+		String query = text.substring(0, noteStart.start()).trim();
+		String rest = text.substring(noteStart.end()).trim();
 		if (query.length() == 0) {
 			// the note came first: the query starts at the first later line that looks like one, with or without a blank line before it;
 			// the lines before continue the note, so a note-only answer, also one of several paragraphs, stays note-only
@@ -176,16 +208,11 @@ public final class QueryTextAnswer {
 		}
 		String note = rest.replaceAll("\\s+", " ").trim();
 		// a note that says there is nothing to note, such as Note: None., is no note
-		return new QueryTextAnswer(query, CommonUtil.isEmptyString(note) || EMPTY_NOTE.matcher(note).matches() ? null : note);
+		return new QueryTextAnswer(query, CommonUtil.isEmptyString(note) || Headings.EMPTY_NOTE.matcher(note).matches() ? null : note);
 	}
 
 	private static boolean startsWithNoteMarker(String text) {
-		for (int m = 0; m < NOTE_MARKERS.length; m++) {
-			if (text.regionMatches(true, 0, NOTE_MARKERS[m], 0, NOTE_MARKERS[m].length())) {
-				return true;
-			}
-		}
-		return false;
+		return Headings.NOTE_START.matcher(text).lookingAt();
 	}
 
 	// a query line has a tie symbol, a comparison between spaces such as On proband list of trial = StudyA, a facet placeholder,
@@ -204,35 +231,6 @@ public final class QueryTextAnswer {
 			}
 		}
 		return QUERY_COMPARISON.matcher(text).find();
-	}
-
-	/**
-	 * Note / Hinweis only at the start of a line (prompt: blank line then one Note: line). Mid-line
-	 * markers stay inside criterion values, e.g. {@code Text value = Patient Note: pending}.
-	 */
-	private static int indexOfLineStartMarker(String text, String marker) {
-		String lower = text.toLowerCase();
-		String needle = marker.toLowerCase();
-		int from = 0;
-		while (from <= lower.length() - needle.length()) {
-			int at = lower.indexOf(needle, from);
-			if (at < 0) {
-				return -1;
-			}
-			if (isLineStart(text, at)) {
-				return at;
-			}
-			from = at + 1;
-		}
-		return -1;
-	}
-
-	private static boolean isLineStart(String text, int at) {
-		int i = at - 1;
-		while (i >= 0 && (text.charAt(i) == ' ' || text.charAt(i) == '\t')) {
-			i--;
-		}
-		return i < 0 || text.charAt(i) == '\n' || text.charAt(i) == '\r';
 	}
 
 	// reasoning models may put their thinking before the answer
@@ -260,7 +258,7 @@ public final class QueryTextAnswer {
 				block = block.substring(newline + 1);
 			}
 			// the title and description lines are taken from the whole answer, so a Note after them still counts
-			String after = DESCRIPTION_LINE.matcher(TITLE_LINE.matcher(trimmed.substring(end + 3)).replaceAll("")).replaceAll("").trim();
+			String after = Headings.DESCRIPTION_LINE.matcher(Headings.TITLE_LINE.matcher(trimmed.substring(end + 3)).replaceAll("")).replaceAll("").trim();
 			trimmed = block.trim();
 			// keep a trailing Note / Hinweis that the model put after the fence, but no other prose, which would end up in the query
 			if (!CommonUtil.isEmptyString(after) && startsWithNoteMarker(after)) {
