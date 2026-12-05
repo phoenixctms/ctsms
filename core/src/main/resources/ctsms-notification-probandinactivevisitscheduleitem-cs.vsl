@@ -1,0 +1,30 @@
+Vážení členové týmu studie $visitscheduleitem_trial_name nebo pracoviště $probandstatusentry_proband_department,
+
+zasíláme Vám oznámení o následující události:
+
+   $type
+
+   • Subjekt hodnocení:   #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+
+   • Pracoviště subjektu: $probandstatusentry_proband_department
+   • Kategorie subjektu:  $probandstatusentry_proband_category
+
+   • Typ stavu:           $probandstatusentry_type
+   • Stav od:             $probandstatusentry_start
+   • Stav do:             $probandstatusentry_stop
+
+   • Studie:              $visitscheduleitem_trial_name
+   • Návštěva:            $visitscheduleitem_name
+   • Návštěva od:         $visitscheduleitem_start
+   • Návštěva do:         $visitscheduleitem_stop
+
+Připravte se prosím, případně učiňte potřebná opatření.
+
+Děkujeme!
+
+Tento e-mail byl automaticky vygenerován systémem $generated_on, jeho obsah již nemusí být aktuální. Neodpovídejte na něj.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instance: $instance_name

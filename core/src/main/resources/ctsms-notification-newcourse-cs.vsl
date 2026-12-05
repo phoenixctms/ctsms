@@ -1,0 +1,27 @@
+Vážení členové pracoviště $course_department,
+
+zasíláme Vám oznámení o následující události:
+
+   $type
+
+   • Kurz:               $course_name
+   • Název kurzu v CV:   $course_cvtitle
+   • Pracoviště kurzu:   $course_department
+   • Kategorie kurzu:    $course_category
+
+   • Začátek kurzu:      $course_start
+   • Konec kurzu:        $course_stop
+   • Uzávěrka přihlášek: $course_participationdeadline
+
+Přihlaste se na tento kurz:
+
+   $http_base_url/staff/upcomingCourseOverview.jsf
+
+Děkujeme!
+
+Tento e-mail byl automaticky vygenerován systémem $generated_on, jeho obsah již nemusí být aktuální. Neodpovídejte na něj.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instance: $instance_name

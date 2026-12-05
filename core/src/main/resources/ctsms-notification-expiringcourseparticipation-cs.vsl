@@ -1,0 +1,26 @@
+Dobrý den, $courseparticipationstatusentry_staff_firstname,
+
+zasíláme Vám oznámení o následující události:
+
+   $type
+
+   • Kurz:             $courseparticipationstatusentry_course_name
+   • Název kurzu v CV: $courseparticipationstatusentry_course_cvtitle
+   • Pracoviště kurzu: $courseparticipationstatusentry_course_department
+   • Kategorie kurzu:  $courseparticipationstatusentry_course_category
+
+   • Konec kurzu:      $courseparticipationstatusentry_course_stop
+   • Konec platnosti:  $courseparticipationstatusentry_course_expiration
+
+Přihlaste se prosím na vhodný opakovací kurz zde:
+
+   $http_base_url/staff/expiringParticipationOverview.jsf
+
+Děkujeme!
+
+Tento e-mail byl automaticky vygenerován systémem $generated_on, jeho obsah již nemusí být aktuální. Neodpovídejte na něj.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instance: $instance_name

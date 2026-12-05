@@ -1,0 +1,26 @@
+Dobrý den, #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+
+zasíláme Vám oznámení o následující události:
+
+   $type
+
+   • Inventář:             $maintenancescheduleitem_inventory_name
+   • Pracoviště inventáře: $maintenancescheduleitem_inventory_department
+   • Kategorie inventáře:  $maintenancescheduleitem_inventory_category
+
+   • Název:                '$notification.maintenanceScheduleItem.title'
+   • Typ:                  $maintenancescheduleitem_type
+   • Datum:                $maintenancescheduleitem_nextrecurrence
+
+   • Kontakt na firmu:     $maintenancescheduleitem_companycontact_name
+
+Připravte se prosím, případně učiňte potřebná opatření.
+
+Děkujeme!
+
+Tento e-mail byl automaticky vygenerován systémem $generated_on, jeho obsah již nemusí být aktuální. Neodpovídejte na něj.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instance: $instance_name

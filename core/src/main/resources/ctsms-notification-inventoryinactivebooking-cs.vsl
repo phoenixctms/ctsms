@@ -1,0 +1,43 @@
+Dobrý den, $inventorybooking_onbehalfof_firstname,
+
+zasíláme Vám oznámení o následující události:
+
+   $type
+
+   • Inventář:             $inventorybooking_inventory_name
+   • Pracoviště inventáře: $inventorybooking_inventory_department
+   • Kategorie inventáře:  $inventorybooking_inventory_category
+
+   • Typ stavu:            $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Žadatel:              $inventorystatusentry_originator_name
+#end
+   • Stav od:              $inventorystatusentry_start
+   • Stav do:              $inventorystatusentry_stop
+
+   • Rezervace od:         $inventorybooking_start
+   • Rezervace do:         $inventorybooking_stop
+
+   • Pro kurz:             $inventorybooking_course_name
+   • Pro studii:           $inventorybooking_trial_name
+   • Pro subjekt:          #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+
+
+Komentář ke stavu:
+
+$inventorystatusentry_comment
+
+Komentář k rezervaci:
+
+$inventorybooking_comment
+
+Připravte se prosím, případně učiňte potřebná opatření.
+
+Děkujeme!
+
+Tento e-mail byl automaticky vygenerován systémem $generated_on, jeho obsah již nemusí být aktuální. Neodpovídejte na něj.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instance: $instance_name
