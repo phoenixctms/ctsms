@@ -1,25 +1,25 @@
-Caro membro del dipartimento $probandstatusentry_proband_department,
+Gentile membro del centro $probandstatusentry_proband_department,
 
-questa è una notifica per il seguente evento:
+questa è una notifica relativa al seguente evento:
 
    $type
 
-   • Probando: #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+   • Soggetto:            #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
 
-   • Dipartimento probando: $probandstatusentry_proband_department
-   • Cat. probando:  $probandstatusentry_proband_category
+   • Centro del soggetto: $probandstatusentry_proband_department
+   • Cat. soggetto:       $probandstatusentry_proband_category
 
-   • Digitare:          $probandstatusentry_type
-   • Da:          $probandstatusentry_start
-   • A:            $probandstatusentry_stop
+   • Tipo:                $probandstatusentry_type
+   • Dal:                 $probandstatusentry_start
+   • Al:                  $probandstatusentry_stop
 
-Si prega di preparare e/o intraprendere azioni appropriate.
+Si prega di prepararsi e/o di adottare le misure opportune.
 
 Grazie!
 
-Questa è un'e-mail generata dal sistema creata il $generated_on, nel frattempo potrebbe essere obsoleta. Non rispondere.
+Questa e-mail è stata generata automaticamente dal sistema il $generated_on; nel frattempo il contenuto potrebbe non essere più aggiornato. Non rispondere a questa e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Istanza: $instance_name

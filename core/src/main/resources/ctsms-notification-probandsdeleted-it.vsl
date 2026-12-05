@@ -1,17 +1,17 @@
-Caro membro del dipartimento $department,
+Gentile membro del centro $department,
 
-questa è una notifica per il seguente evento:
+questa è una notifica relativa al seguente evento:
 
    $type
 
-   • Dipartimento: $department
-   • $number_of_probands_deleted probandi eliminati.
+   • Centro: $department
+   • Soggetti eliminati: $number_of_probands_deleted.
 
-Senza il consenso informato del probando, la rimozione del record è necessaria per implementare la privacy dei dati al fine di proteggere i dati sensibili del probando e eliminare le informazioni di identificazione personale. Pertanto non è possibile eseguire il rollback di un'eliminazione.
+In assenza del consenso informato del soggetto, l'eliminazione del record è necessaria per garantire la protezione dei dati, tutelando i dati sensibili del soggetto e rimuovendo le informazioni di identificazione personale. Pertanto un'eliminazione non può essere annullata.
 
-Questa è un'e-mail generata dal sistema creata il $generated_on, nel frattempo potrebbe essere obsoleta. Non rispondere.
+Questa e-mail è stata generata automaticamente dal sistema il $generated_on; nel frattempo il contenuto potrebbe non essere più aggiornato. Non rispondere a questa e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Istanza: $instance_name

@@ -1,27 +1,27 @@
-Caro membro del dipartimento $course_department,
+Gentile membro del centro $course_department,
 
-questa è una notifica per il seguente evento:
+questa è una notifica relativa al seguente evento:
 
    $type
 
-   • Rotta:                 $course_name
-   • Titolo CV del corso:        $course_cvtitle
-   • Dipartimento del corso:      $course_department
-   • Categoria del corso:        $course_category
+   • Corso:                 $course_name
+   • Titolo CV del corso:   $course_cvtitle
+   • Centro del corso:      $course_department
+   • Categoria del corso:   $course_category
 
-   • Inizio del corso:           $course_start
-   • Fine del corso:             $course_stop
-   • Termine ultimo per la partecipazione: $course_participationdeadline
+   • Inizio del corso:      $course_start
+   • Fine del corso:        $course_stop
+   • Termine di iscrizione: $course_participationdeadline
 
-Iscriviti a questo corso:
+Iscriversi a questo corso:
 
    $http_base_url/staff/upcomingCourseOverview.jsf
 
 Grazie!
 
-Questa è un'e-mail generata dal sistema creata il $generated_on, nel frattempo potrebbe essere obsoleta. Non rispondere.
+Questa e-mail è stata generata automaticamente dal sistema il $generated_on; nel frattempo il contenuto potrebbe non essere più aggiornato. Non rispondere a questa e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Istanza: $instance_name
