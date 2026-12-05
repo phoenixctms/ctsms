@@ -343,7 +343,7 @@ public class ReimbursementsPDFBlock {
 				line5 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.RECIPIENT_ADDRESS_LINE4, PDFUtil.DEFAULT_LABEL,
 						getZipCodeCityName(), getCountryName());
 				line6 = "";
-				if (!getCountryName().equals(Settings.getString(SettingCodes.INLAND, Bundle.SETTINGS, DefaultSettings.INLAND))) {
+				if (!PDFUtil.isInland(getCountryName())) {
 					line6 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.RECIPIENT_ADDRESS_LINE5, PDFUtil.DEFAULT_LABEL,
 							getCountryName().toUpperCase());
 				}
@@ -391,7 +391,7 @@ public class ReimbursementsPDFBlock {
 				line5 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.SENDER_ADDRESS_LINE4, PDFUtil.DEFAULT_LABEL,
 						getZipCodeCityName(), getCountryName());
 				line6 = "";
-				if (!getCountryName().equals(Settings.getString(SettingCodes.INLAND, Bundle.SETTINGS, DefaultSettings.INLAND))) {
+				if (!PDFUtil.isInland(getCountryName())) {
 					line6 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.SENDER_ADDRESS_LINE5, PDFUtil.DEFAULT_LABEL,
 							getCountryName().toUpperCase());
 				}

@@ -78,6 +78,9 @@ Work on a branch from master, about two languages per pull request, one commit p
 - **Query agent:** its prompts are translated completely. The title, description and note headings of the model's answer are
   read by the `search_query_text_llm_*_heading` labels of all languages, so a prompt must use the heading words of its own
   labels (`headcheck.py`).
+- **Data, not text:** the keys in `NOT_TRANSLATED` (`common.py`) keep the English value in every language; `extract.py`
+  leaves them out. These are the country presets: they must name a country of master-data `countries.txt` (English, upper
+  case, e.g. `AUSTRIA`), like the `inland` setting the letters compare the address country with.
 - **Templates:** the same number of lines as English, every Velocity construct unchanged, polite form of address.
 - **Terms:** each language has a glossary; trial participants get the regulatory term of the language (not "proband"), the
   site is never "department", an eCRF issue is a native word for a data clarification request (not "query").

@@ -7,7 +7,7 @@ import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 public final class DefaultSettings {
 
 	public static final String ZIP_CODE_REGEXP = "^[0-9]{4}$";
-	public static final String INLAND = "";
+	public static final ArrayList<String> INLAND = new ArrayList<String>();
 	public static final boolean USE_EXTERNAL_FILE_DATA_DIR = false;
 	public static final String EXTERNAL_FILE_DATA_DIR = "";
 	public static final String EMAIL_DOMAIN_NAME = "{0}";

@@ -31,8 +31,8 @@ for st in families():
     fam_items = []
     for k in order:
         en = B[k]
-        if not re.search(r'[^\W\d_]', PH.sub('', en)):
-            continue  # nothing to translate
+        if not re.search(r'[^\W\d_]', PH.sub('', en)) or k in NOT_TRANSLATED:
+            continue  # nothing to translate, or data that keeps the English value
         iid += 1
         if flt_en and not (flt_en.search(en) or (flt_cur and flt_cur.search(CUR.get(k, '')))):
             continue

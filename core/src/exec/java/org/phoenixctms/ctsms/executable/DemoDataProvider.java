@@ -1632,7 +1632,7 @@ public class DemoDataProvider {
 		newProband.setPerson(true);
 		newProband.setBlinded(false);
 		newProband.setLastName(random.getRandomElement(GermanPersonNames.LAST_NAMES));
-		newProband.setCitizenship(random.getRandomBoolean(5) ? "Deutschland" : "österreich");
+		newProband.setCitizenship(random.getRandomBoolean(5) ? "GERMANY" : "AUSTRIA");
 		Long oldestChildDoBTime = null;
 		if (childIds != null && childIds.size() > 0) {
 			newProband.setChildIds(childIds);
@@ -1944,7 +1944,7 @@ public class DemoDataProvider {
 			newStaff.setFirstName(random.getRandomElement(GermanPersonNames.FEMALE_FIRST_NAMES));
 		}
 		newStaff.setLastName(random.getRandomElement(GermanPersonNames.LAST_NAMES));
-		newStaff.setCitizenship(random.getRandomBoolean(5) ? "Deutschland" : "österreich");
+		newStaff.setCitizenship(random.getRandomBoolean(5) ? "GERMANY" : "AUSTRIA");
 		newStaff.setDateOfBirth(random.getRandomDateOfBirth());
 		StaffOutVO staff = staffService.addStaff(auth, newStaff, null, null, null);
 		jobOutput.println("person created: " + staff.getName());

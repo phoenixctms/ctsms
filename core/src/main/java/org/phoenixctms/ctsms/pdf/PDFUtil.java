@@ -50,6 +50,23 @@ public final class PDFUtil {
 	}
 
 	public final static String DEFAULT_LABEL = "<label>";
+
+	/**
+	 * Whether an address country is the home country, so letters leave out the country line: one of the names of the inland
+	 * setting, e.g. AUSTRIA (the name of master-data countries.txt) and an older name that existing addresses still have.
+	 */
+	public static boolean isInland(String countryName) {
+		if (countryName == null) {
+			return false;
+		}
+		Iterator<String> it = Settings.getStringList(SettingCodes.INLAND, Bundle.SETTINGS, DefaultSettings.INLAND).iterator();
+		while (it.hasNext()) {
+			if (it.next().trim().equalsIgnoreCase(countryName.trim())) {
+				return true;
+			}
+		}
+		return false;
+	}
 	public final static String PDF_LINE_BREAK = "\r\n";
 	private final static String LINE_BREAK_REGEXP_PATTERN = "(" + Pattern.quote(PDF_LINE_BREAK) + ")|(\\n)|(\\r)";
 	private final static Pattern LINE_BREAK_REGEXP = Pattern.compile(LINE_BREAK_REGEXP_PATTERN);
