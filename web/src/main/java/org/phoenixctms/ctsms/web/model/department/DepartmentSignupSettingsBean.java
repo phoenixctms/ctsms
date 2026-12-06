@@ -25,6 +25,7 @@ import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.vo.SignupInstanceInVO;
 import org.phoenixctms.ctsms.vo.SignupInstanceOutVO;
 import org.phoenixctms.ctsms.web.model.ManagedBeanBase;
+import org.phoenixctms.ctsms.web.util.DateUtil;
 import org.phoenixctms.ctsms.web.util.JSValues;
 import org.phoenixctms.ctsms.web.util.MessageCodes;
 import org.phoenixctms.ctsms.web.util.Messages;
@@ -225,6 +226,46 @@ public class DepartmentSignupSettingsBean extends ManagedBeanBase {
 			return WebUtil.getModifiedAnnotation(out.getVersion(), out.getModifiedUser(), out.getModifiedTimestamp());
 		}
 		return super.getModifiedAnnotation();
+	}
+
+	/**
+	 * What the Signup web app reported on the settings it fetched last: applied or not (why not), and whether it has not fetched
+	 * the saved version yet (it fetches every ctsms_settings_refresh_secs, 300 s by default); null for a new signup instance.
+	 */
+	public String getReportStatus() {
+		if (out == null) {
+			return null;
+		}
+		if (out.getReportTimestamp() == null) {
+			return Messages.getMessage(MessageCodes.DEPARTMENT_SIGNUP_SETTINGS_NO_REPORT);
+		}
+		String reporter = out.getReporter() != null ? out.getReporter() : "";
+		String reportedVersion = out.getReportedVersion() != null ? out.getReportedVersion().toString() : "";
+		String reportTimestamp = DateUtil.getDateTimeFormat().format(out.getReportTimestamp());
+		StringBuilder result = new StringBuilder();
+		if (out.getReportMessage() == null) {
+			result.append(Messages.getMessage(MessageCodes.DEPARTMENT_SIGNUP_SETTINGS_REPORT_APPLIED, reporter, reportedVersion, reportTimestamp));
+		} else {
+			result.append(Messages.getMessage(MessageCodes.DEPARTMENT_SIGNUP_SETTINGS_REPORT_NOT_APPLIED, reporter, reportedVersion, reportTimestamp,
+					out.getReportMessage()));
+		}
+		if (out.getReportedVersion() == null || out.getReportedVersion() < out.getVersion()) {
+			result.append(" ");
+			result.append(Messages.getMessage(MessageCodes.DEPARTMENT_SIGNUP_SETTINGS_REPORT_OUTDATED, Long.toString(out.getVersion())));
+		}
+		return result.toString();
+	}
+
+	public boolean isReportWarning() {
+		return out != null && out.getReportTimestamp() != null && out.getReportMessage() != null;
+	}
+
+	/**
+	 * The site keys of the Signup web app's settings.yml, as it reported them: Ctrl-Space suggests them at the top level of the
+	 * editor (a key matching no site there is a new site, which needs credentials).
+	 */
+	public String getReportedSitesJson() {
+		return new Gson().toJson(out != null ? out.getReportedSites() : new ArrayList<String>());
 	}
 
 	/**

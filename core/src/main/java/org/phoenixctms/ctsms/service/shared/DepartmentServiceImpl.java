@@ -33,6 +33,7 @@ import org.phoenixctms.ctsms.domain.Permission;
 import org.phoenixctms.ctsms.domain.Proband;
 import org.phoenixctms.ctsms.domain.SignupInstance;
 import org.phoenixctms.ctsms.domain.SignupInstanceDao;
+import org.phoenixctms.ctsms.domain.SignupInstanceDaoImpl;
 import org.phoenixctms.ctsms.domain.Trial;
 import org.phoenixctms.ctsms.domain.TrialDao;
 import org.phoenixctms.ctsms.domain.User;
@@ -74,6 +75,7 @@ import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.PasswordPolicyVO;
 import org.phoenixctms.ctsms.vo.SignupInstanceInVO;
 import org.phoenixctms.ctsms.vo.SignupInstanceOutVO;
+import org.phoenixctms.ctsms.vo.SignupInstanceReportInVO;
 import org.phoenixctms.ctsms.vo.StaffOutVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
@@ -89,6 +91,8 @@ public class DepartmentServiceImpl
 
 	// a host name or a name like it (Signup's signup_instance_name):
 	private final static Pattern SIGNUP_INSTANCE_NAME_REGEXP = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_.:-]*");
+	// SIGNUP_INSTANCE.REPORTER CHARACTER VARYING(1024):
+	private final static int REPORTER_MAX_LENGTH = 1024;
 	private final static String SET_TRUSTED_HOSTS_TEXT_SERVICE_METHOD = DepartmentService.class.getCanonicalName() + ".setTrustedHostsText";
 
 	// the name key is a .properties key and the suffix of department specific settings (e.g. template_file_name_<key>):
@@ -525,6 +529,39 @@ public class DepartmentServiceImpl
 		SignupInstanceDao signupInstanceDao = this.getSignupInstanceDao();
 		SignupInstance signupInstance = CommonUtil.isEmptyString(name) ? null : signupInstanceDao.searchUniqueName(name.trim());
 		return signupInstance != null ? signupInstanceDao.toSignupInstanceOutVO(signupInstance) : null;
+	}
+
+	/**
+	 * The report of a Signup web app (REST, for Signup itself) on the settings it fetched last: their version, null as message
+	 * if it applied them, else why not, the site keys of its settings.yml and its host name. Not a change of the settings:
+	 * version, modified user and timestamp stay (an editor open meanwhile can still save), and nothing is journaled.
+	 */
+	@Override
+	protected SignupInstanceOutVO handleReportSignupInstance(AuthenticationVO auth, String name, SignupInstanceReportInVO report) throws Exception {
+		SignupInstanceDao signupInstanceDao = this.getSignupInstanceDao();
+		SignupInstance signupInstance = CommonUtil.isEmptyString(name) ? null : signupInstanceDao.searchUniqueName(name.trim());
+		if (signupInstance == null) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.SIGNUP_INSTANCE_NAME_NOT_FOUND, name);
+		}
+		// all columns are written: read them again under the lock, so settings saved meanwhile are not overwritten
+		Long signupInstanceId = signupInstance.getId();
+		signupInstanceDao.evict(signupInstance);
+		signupInstance = checkSignupInstanceId(signupInstanceId, LockMode.PESSIMISTIC_WRITE);
+		signupInstance.setReportedVersion(report.getReportedVersion());
+		signupInstance.setReportTimestamp(new Timestamp(System.currentTimeMillis()));
+		signupInstance.setReportMessage(clipReportText(report.getReportMessage(), L10nTextRevisions.TEXT_MAX_LENGTH));
+		signupInstance.setReportedSiteList(clipReportText(SignupInstanceDaoImpl.toReportedSiteList(report.getReportedSites()), L10nTextRevisions.TEXT_MAX_LENGTH));
+		signupInstance.setReporter(clipReportText(report.getReporter(), REPORTER_MAX_LENGTH));
+		signupInstanceDao.update(signupInstance);
+		return signupInstanceDao.toSignupInstanceOutVO(signupInstance);
+	}
+
+	private static String clipReportText(String text, int maxLength) {
+		if (CommonUtil.isEmptyString(text)) {
+			return null;
+		}
+		text = text.trim();
+		return text.length() > maxLength ? text.substring(0, maxLength) : text;
 	}
 
 	@Override

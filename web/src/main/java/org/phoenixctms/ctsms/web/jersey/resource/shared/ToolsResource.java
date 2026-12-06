@@ -10,6 +10,7 @@ import javax.ws.rs.Consumes;
 import javax.ws.rs.DefaultValue;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -35,6 +36,7 @@ import org.phoenixctms.ctsms.vo.FileStreamOutVO;
 import org.phoenixctms.ctsms.vo.PasswordOutVO;
 import org.phoenixctms.ctsms.vo.PasswordPolicyVO;
 import org.phoenixctms.ctsms.vo.SignupInstanceOutVO;
+import org.phoenixctms.ctsms.vo.SignupInstanceReportInVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
 import org.phoenixctms.ctsms.web.jersey.index.CompleteIndex;
 import org.phoenixctms.ctsms.web.jersey.index.IndexBase;
@@ -181,6 +183,20 @@ public final class ToolsResource {
 	@Path("signupsettings/{name}")
 	public SignupInstanceOutVO getSignupSettings(@PathParam("name") String name) throws AuthorisationException, ServiceException, AuthenticationException {
 		return WebUtil.getServiceLocator().getDepartmentService().getSignupInstanceByName(auth, name);
+	}
+
+	/**
+	 * Signup's report on the settings it fetched last (their version, null as message if it applied them, else why not, the
+	 * site keys of its settings.yml, its host name), shown on the signup settings tab. Requires the permission of
+	 * DepartmentService.reportSignupInstance (the signup users of Signup).
+	 */
+	@PUT
+	@Consumes({ MediaType.APPLICATION_JSON })
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("signupsettings/{name}/report")
+	public SignupInstanceOutVO reportSignupSettings(@PathParam("name") String name, SignupInstanceReportInVO in)
+			throws AuthorisationException, ServiceException, AuthenticationException {
+		return WebUtil.getServiceLocator().getDepartmentService().reportSignupInstance(auth, name, in);
 	}
 
 	@GET
