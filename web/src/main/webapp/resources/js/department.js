@@ -102,13 +102,23 @@ var signupSettingsKeyHints = {
 	namedChildren : []
 };
 
-// a line without its comment mark ("#key:" of the template counts like "key:"), its indent and its key
+// the site keys of the Signup web app's settings.yml, as it reported them (DepartmentSignupSettingsBean.getReportedSitesJson):
+// suggested at the top level
+var signupSettingsReportedSites = [];
+
+// a line without its comment mark ("#key:" of the template counts like "key:"), its indent and its key (a site key may be
+// quoted, e.g. '00_mysite')
 function _parseSignupSettingsLine(text) {
-	var match = /^#?( *)([A-Za-z0-9_]+)\s*:/.exec(text);
+	var match = /^#?( *)(['"]?)([A-Za-z0-9_.-]+)\2\s*:/.exec(text);
 	return match ? {
 		indent : match[1].length,
-		key : match[2]
+		key : match[3]
 	} : null;
+}
+
+// a site key as YAML key: quoted unless a plain name (a leading digit could make it a number)
+function _quoteSignupSettingsSite(site) {
+	return /^[A-Za-z_][A-Za-z0-9_]*$/.test(site) ? site : "'" + site.replace(/'/g, "''") + "'";
 }
 
 // the parent path of a line ("" at the top level, e.g. "*" in a site), from the key lines above it
@@ -132,23 +142,25 @@ function _getSignupSettingsParentPath(cm, lineNumber, indent) {
 function signupSettingsHint(cm) {
 	var cursor = cm.getCursor();
 	var before = cm.getLine(cursor.line).substring(0, cursor.ch);
-	var match = /^(#?)( *)([A-Za-z0-9_]*)$/.exec(before);
+	var match = /^(#?)( *)(['"]?)([A-Za-z0-9_.-]*)$/.exec(before);
 	if (match == null) {
 		return null; // not at a key
 	}
-	var keys = signupSettingsKeyHints.keys[_getSignupSettingsParentPath(cm, cursor.line, match[2].length)];
+	var parentPath = _getSignupSettingsParentPath(cm, cursor.line, match[2].length);
+	var sites = parentPath == "";
+	var keys = sites ? signupSettingsReportedSites : signupSettingsKeyHints.keys[parentPath];
 	if (keys == null) {
 		return null;
 	}
-	var list = filterHintNames(keys, match[3]);
+	var list = filterHintNames(keys, match[4]);
 	if (list.length == 0) {
 		return null;
 	}
 	for (var i = 0; i < list.length; i++) {
-		list[i] = list[i] + ": ";
+		list[i] = (sites ? _quoteSignupSettingsSite(list[i]) : list[i]) + ": ";
 	}
-	// a colon after the cursor (e.g. completing an existing key) is replaced, not doubled:
-	var after = /^[A-Za-z0-9_]*\s*:[ ]?/.exec(cm.getLine(cursor.line).substring(cursor.ch));
+	// a closing quote and a colon after the cursor (e.g. completing an existing key) are replaced, not doubled:
+	var after = /^[A-Za-z0-9_.-]*['"]?\s*:[ ]?/.exec(cm.getLine(cursor.line).substring(cursor.ch));
 	return {
 		list : list,
 		from : {

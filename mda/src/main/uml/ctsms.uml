@@ -16294,6 +16294,24 @@
               <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796293500414_811616_27753" name=""/>
             </ownedAttribute>
           </packagedElement>
+          <packagedElement xmi:type="uml:Class" xmi:id="_17_0_1_90a0291_1796579548889_148634_22179" name="SignupInstanceReportInVO">
+            <ownedAttribute xmi:id="_17_0_1_90a0291_1796579548963_340441_22181" name="reporter" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66">
+              <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796579548987_513485_22182" name="" value="1"/>
+              <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796579549035_268334_22183" name=""/>
+            </ownedAttribute>
+            <ownedAttribute xmi:id="_17_0_1_90a0291_1796579549036_447069_22184" name="reportedVersion" visibility="public" type="_9_0_1fe00f9_1119336925531_227130_59">
+              <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796579549050_263628_22185" name="" value="1"/>
+              <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796579549059_935928_22186" name=""/>
+            </ownedAttribute>
+            <ownedAttribute xmi:id="_17_0_1_90a0291_1796579549102_315180_22187" name="reportMessage" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66">
+              <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796579549139_877511_22188" name="" value="1"/>
+              <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796579549178_220516_22189" name=""/>
+            </ownedAttribute>
+            <ownedAttribute xmi:id="_17_0_1_90a0291_1796579549205_397604_22190" name="reportedSites" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66">
+              <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796579549206_884350_22191" name="" value="*"/>
+              <lowerValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796579549254_349874_22192" name=""/>
+            </ownedAttribute>
+          </packagedElement>
           <packagedElement xmi:type="uml:Class" xmi:id="_17_0_1_90a0291_1795173625477_204259_10128" name="L10nTextOutVO">
             <ownedAttribute xmi:id="_17_0_1_90a0291_1795174346622_794493_10278" name="id" visibility="public" type="_9_0_1fe00f9_1119336925531_227130_59">
               <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1795174346627_547860_10281" name="" value="1"/>
@@ -16344,6 +16362,26 @@
             <ownedAttribute xmi:id="_17_0_1_90a0291_1796293500784_189508_27768" name="modifiedTimestamp" visibility="public" type="_9_0_1fe00f9_1119336925531_195604_13">
               <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796293500829_851924_27769" name="" value="1"/>
               <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796293500875_134376_27770" name="" value="1"/>
+            </ownedAttribute>
+            <ownedAttribute xmi:id="_17_0_1_90a0291_1796579548493_921774_22164" name="reportedVersion" visibility="public" type="_9_0_1fe00f9_1119336925531_227130_59">
+              <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796579548542_755351_22165" name="" value="1"/>
+              <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796579548590_565369_22166" name=""/>
+            </ownedAttribute>
+            <ownedAttribute xmi:id="_17_0_1_90a0291_1796579548615_666734_22167" name="reportTimestamp" visibility="public" type="_9_0_1fe00f9_1119336925531_195604_13">
+              <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796579548626_248115_22168" name="" value="1"/>
+              <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796579548635_114192_22169" name=""/>
+            </ownedAttribute>
+            <ownedAttribute xmi:id="_17_0_1_90a0291_1796579548636_128919_22170" name="reportMessage" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66">
+              <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796579548657_529962_22171" name="" value="1"/>
+              <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796579548670_165136_22172" name=""/>
+            </ownedAttribute>
+            <ownedAttribute xmi:id="_17_0_1_90a0291_1796579548720_460409_22173" name="reportedSites" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66">
+              <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796579548765_406675_22174" name="" value="*"/>
+              <lowerValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796579548783_786398_22175" name=""/>
+            </ownedAttribute>
+            <ownedAttribute xmi:id="_17_0_1_90a0291_1796579548807_700610_22176" name="reporter" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66">
+              <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796579548839_847987_22177" name="" value="1"/>
+              <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796579548862_543612_22178" name=""/>
             </ownedAttribute>
             <ownedAttribute xmi:id="_17_0_1_90a0291_1796293500905_434324_27771" name="modifiedUser" visibility="public" type="_17_0_1_90a0291_1305599871838_519405_2604" association="_17_0_1_90a0291_1796293500937_646205_27774">
               <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796293500906_870039_27772" name="" value="1"/>
@@ -23031,6 +23069,21 @@
                 <ownedParameter xmi:id="_17_0_1_90a0291_1796293501632_720412_27802" name="name" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66">
                   <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796293501682_431394_27803" name="" value="1"/>
                   <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796293501684_366132_27804" name=""/>
+                </ownedParameter>
+              </ownedOperation>
+              <ownedOperation xmi:id="_17_0_1_90a0291_1796579549276_886739_22193" name="reportSignupInstance" visibility="public">
+                <ownedParameter xmi:id="_17_0_1_90a0291_1796579549279_804451_22194" name="return" visibility="public" type="_17_0_1_90a0291_1796293500447_512798_27754" direction="return"/>
+                <ownedParameter xmi:id="_17_0_1_90a0291_1796579549311_782216_22195" name="auth" visibility="public" type="_17_0_1_90a0291_1335839035622_228512_4055">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796579549343_945904_22196" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796579549378_880582_22197" name=""/>
+                </ownedParameter>
+                <ownedParameter xmi:id="_17_0_1_90a0291_1796579549421_766495_22198" name="name" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796579549470_335915_22199" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796579549500_225074_22200" name=""/>
+                </ownedParameter>
+                <ownedParameter xmi:id="_17_0_1_90a0291_1796579549540_503575_22201" name="report" visibility="public" type="_17_0_1_90a0291_1796579548889_148634_22179">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796579549573_686828_22202" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796579549596_945611_22203" name="" value="1"/>
                 </ownedParameter>
               </ownedOperation>
               <ownedOperation xmi:id="_17_0_1_90a0291_1796293501712_908602_27805" name="addSignupInstance" visibility="public">
@@ -52542,6 +52595,26 @@
               <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796293499819_920640_27731" name="" value="1"/>
               <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796293499848_332418_27732" name="" value="1"/>
             </ownedAttribute>
+            <ownedAttribute xmi:id="_17_0_1_90a0291_1796579548102_466034_22149" name="reportedVersion" visibility="public" type="_9_0_1fe00f9_1119336925531_227130_59" isUnique="false">
+              <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796579548140_438085_22150" name="" value="1"/>
+              <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796579548162_797774_22151" name=""/>
+            </ownedAttribute>
+            <ownedAttribute xmi:id="_17_0_1_90a0291_1796579548207_323711_22152" name="reportTimestamp" visibility="public" type="_9_0_1fe00f9_1119336925531_281112_48" isUnique="false">
+              <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796579548244_593473_22153" name="" value="1"/>
+              <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796579548276_200193_22154" name=""/>
+            </ownedAttribute>
+            <ownedAttribute xmi:id="_17_0_1_90a0291_1796579548299_293436_22155" name="reportMessage" visibility="public" type="_9_0_1fe00f9_1119336925531_45790_53" isUnique="false">
+              <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796579548313_632196_22156" name="" value="1"/>
+              <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796579548348_274813_22157" name=""/>
+            </ownedAttribute>
+            <ownedAttribute xmi:id="_17_0_1_90a0291_1796579548352_496105_22158" name="reportedSiteList" visibility="public" type="_9_0_1fe00f9_1119336925531_45790_53" isUnique="false">
+              <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796579548390_607921_22159" name="" value="1"/>
+              <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796579548410_277101_22160" name=""/>
+            </ownedAttribute>
+            <ownedAttribute xmi:id="_17_0_1_90a0291_1796579548435_157605_22161" name="reporter" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66" isUnique="false">
+              <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796579548458_775677_22162" name="" value="1"/>
+              <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796579548476_584156_22163" name=""/>
+            </ownedAttribute>
             <ownedAttribute xmi:id="_17_0_1_90a0291_1796293499882_292449_27733" name="modifiedUser" visibility="public" type="_17_0_1_90a0291_1305425143993_671236_3210" association="_17_0_1_90a0291_1796293499954_828758_27736">
               <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796293499907_640595_27734" name="" value="1"/>
               <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796293499934_825237_27735" name="" value="1"/>
@@ -54849,6 +54922,7 @@
   <andromdacommon:ValueObject xmi:id="_17_0_1_90a0291_1796216284464_688921_28864" base_Class="_17_0_1_90a0291_1796216284445_140136_28863"/>
   <andromdacommon:ValueObject xmi:id="_17_0_1_90a0291_1796293500077_664133_27741" base_Class="_17_0_1_90a0291_1796293500048_258934_27740"/>
   <andromdacommon:ValueObject xmi:id="_17_0_1_90a0291_1796293500457_758613_27755" base_Class="_17_0_1_90a0291_1796293500447_512798_27754"/>
+  <andromdacommon:ValueObject xmi:id="_17_0_1_90a0291_1796579548938_186293_22180" base_Class="_17_0_1_90a0291_1796579548889_148634_22179"/>
   <andromdacommon:ApplicationException xmi:id="_17_0_1_90a0291_1311343798382_269503_2730" base_Class="_17_0_1_90a0291_1311343726946_45573_2708"/>
   <andromdacommon:ApplicationException xmi:id="_17_0_1_90a0291_1311343772291_538447_2728" base_Class="_17_0_1_90a0291_1311343696906_746403_2668"/>
   <andromdacommon:ApplicationException xmi:id="_17_0_1_90a0291_1309502010396_55198_4147" base_Class="_17_0_1_90a0291_1309501989293_105330_4129"/>

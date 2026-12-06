@@ -6,6 +6,9 @@
  */
 package org.phoenixctms.ctsms.domain;
 
+import java.util.Collection;
+
+import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.vo.SignupInstanceInVO;
 import org.phoenixctms.ctsms.vo.SignupInstanceOutVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
@@ -17,6 +20,37 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
  */
 public class SignupInstanceDaoImpl
 		extends SignupInstanceDaoBase {
+
+	private static final String REPORTED_SITE_SEPARATOR = "\n";
+
+	/**
+	 * The site keys reported by Signup (the sites of its settings.yml), stored one per line.
+	 */
+	public static String toReportedSiteList(Collection<String> reportedSites) {
+		if (reportedSites == null || reportedSites.size() == 0) {
+			return null;
+		}
+		StringBuilder result = new StringBuilder();
+		for (String site : reportedSites) {
+			if (!CommonUtil.isEmptyString(site)) {
+				if (result.length() > 0) {
+					result.append(REPORTED_SITE_SEPARATOR);
+				}
+				result.append(site.trim());
+			}
+		}
+		return result.length() > 0 ? result.toString() : null;
+	}
+
+	private static void addReportedSites(String reportedSiteList, Collection<String> target) {
+		if (!CommonUtil.isEmptyString(reportedSiteList)) {
+			for (String site : reportedSiteList.split(REPORTED_SITE_SEPARATOR)) {
+				if (site.length() > 0) {
+					target.add(site);
+				}
+			}
+		}
+	}
 
 	/**
 	 * {@inheritDoc}
@@ -80,6 +114,8 @@ public class SignupInstanceDaoImpl
 			SignupInstance source,
 			SignupInstanceOutVO target) {
 		super.toSignupInstanceOutVO(source, target);
+		target.getReportedSites().clear();
+		addReportedSites(source.getReportedSiteList(), target.getReportedSites());
 		User modifiedUser = source.getModifiedUser();
 		if (modifiedUser != null) {
 			target.setModifiedUser(this.getUserDao().toUserOutVO(modifiedUser));
@@ -121,6 +157,10 @@ public class SignupInstanceDaoImpl
 			SignupInstance target,
 			boolean copyIfNull) {
 		super.signupInstanceOutVOToEntity(source, target, copyIfNull);
+		String reportedSiteList = toReportedSiteList(source.getReportedSites());
+		if (reportedSiteList != null || copyIfNull) {
+			target.setReportedSiteList(reportedSiteList);
+		}
 		UserOutVO modifiedUserVO = source.getModifiedUser();
 		if (modifiedUserVO != null) {
 			target.setModifiedUser(this.getUserDao().userOutVOToEntity(modifiedUserVO));

@@ -940,4 +940,5 @@ public interface ServiceExceptionCodes {
 	public static final String INVALID_SIGNUP_INSTANCE_ID = "invalid_signup_instance_id";
 	public static final String SIGNUP_INSTANCE_NAME_INVALID = "signup_instance_name_invalid";
 	public static final String SIGNUP_INSTANCE_NAME_ALREADY_EXISTS = "signup_instance_name_already_exists";
+	public static final String SIGNUP_INSTANCE_NAME_NOT_FOUND = "signup_instance_name_not_found";
 }

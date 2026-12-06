@@ -1470,5 +1470,18 @@ if get_database_version() < '010901032' then
 
 end if;
 
+if get_database_version() < '010901033' then
+  -- signup instance: the report of the Signup web app on the last fetched settings (version, applied or why not, the
+  -- site keys of its settings.yml, its host name):
+  alter table SIGNUP_INSTANCE add column REPORTED_VERSION BIGINT;
+  alter table SIGNUP_INSTANCE add column REPORT_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE;
+  alter table SIGNUP_INSTANCE add column REPORT_MESSAGE TEXT;
+  alter table SIGNUP_INSTANCE add column REPORTED_SITE_LIST TEXT;
+  alter table SIGNUP_INSTANCE add column REPORTER CHARACTER VARYING(1024);
+
+  perform set_database_version('010901033');
+
+end if;
+
 end
 $$;
