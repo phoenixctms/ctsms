@@ -1,28 +1,28 @@
-Spoštovani nadzornik $staffstatusentry_staff_name,
+Spoštovani nadrejeni osebe $staffstatusentry_staff_name,
 
-to je obvestilo za naslednji dogodek:
+obveščamo vas o naslednjem dogodku:
 
    $type
 
-   • Osebje:       $staffstatusentry_staff_name
-   • Oddelek osebja: $staffstatusentry_staff_department
-   • Kat. osebja:  $staffstatusentry_staff_category
+   • Oseba:            $staffstatusentry_staff_name
+   • Center osebe:     $staffstatusentry_staff_department
+   • Kategorija osebe: $staffstatusentry_staff_category
 
-   • Vrsta:        $staffstatusentry_type
-   • Od:        $staffstatusentry_start
-   • Za:          $staffstatusentry_stop
+   • Vrsta:            $staffstatusentry_type
+   • Od:               $staffstatusentry_start
+   • Do:               $staffstatusentry_stop
 
-komentar:
+Komentar:
 
 $staffstatusentry_comment
 
-Pripravite se in/ali ustrezno ukrepajte.
+Prosimo, da se pripravite in/ali ustrezno ukrepate.
 
-Hvala vam!
+Hvala!
 
-To je sistemsko ustvarjeno e-poštno sporočilo, ustvarjeno dne $generated_on, morda je medtem zastarelo. Ne odgovorite.
+To e-poštno sporočilo je sistem samodejno ustvaril dne $generated_on, zato vsebina morda ni več aktualna. Ne odgovarjajte nanj.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Primer: $instance_name
+Instanca: $instance_name

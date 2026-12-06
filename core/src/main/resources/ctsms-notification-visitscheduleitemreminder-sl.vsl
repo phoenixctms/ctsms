@@ -1,26 +1,26 @@
-Spoštovani $visitscheduleitem_trial_name član poskusne skupine ali član odd. $visitscheduleitem_trial_department,
+Spoštovani član skupine preskušanja $visitscheduleitem_trial_name oziroma član centra $visitscheduleitem_trial_department,
 
-to je obvestilo za naslednji dogodek:
+obveščamo vas o naslednjem dogodku:
 
    $type
 
-   • Preizkus:         $visitscheduleitem_trial_name
-   • Obiščite:         $visitscheduleitem_name
-   • Obisk od:    $visitscheduleitem_start
-   • Obisk:      $visitscheduleitem_stop
+   • Preskušanje:   $visitscheduleitem_trial_name
+   • Obisk:         $visitscheduleitem_name
+   • Obisk od:      $visitscheduleitem_start
+   • Obisk do:      $visitscheduleitem_stop
 #if($notification.proband)
 
-   • Proband: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Preskušanec:   #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
 #end
 
-Pripravite se in/ali ustrezno ukrepajte.
+Prosimo, da se pripravite in/ali ustrezno ukrepate.
 
-Hvala vam!
+Hvala!
 
-To je sistemsko ustvarjeno e-poštno sporočilo, ustvarjeno dne $generated_on, morda je medtem zastarelo. Ne odgovorite.
+To e-poštno sporočilo je sistem samodejno ustvaril dne $generated_on, zato vsebina morda ni več aktualna. Ne odgovarjajte nanj.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Primer: $instance_name
+Instanca: $instance_name

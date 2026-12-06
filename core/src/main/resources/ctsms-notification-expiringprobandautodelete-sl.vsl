@@ -1,29 +1,29 @@
-Spoštovana članica odd. $proband_department,
+Spoštovani član centra $proband_department,
 
-to je obvestilo za naslednji dogodek:
+obveščamo vas o naslednjem dogodku:
 
    $type
 
-   • Proband: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Preskušanec:             #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
-   • Oddelek Proband:     $proband_department
-   • Kategorija probanda:        $proband_category
+   • Center preskušanca:      $proband_department
+   • Kategorija preskušanca:  $proband_category
 
-   • Načrtovano brisanje:    $proband_autodeletedeadline
+   • Predviden izbris:        $proband_autodeletedeadline
 
-   • Zadnji spremenjeni uporabnik:      $proband_modifieduser_identity_name
-   • Časovni žig zadnje spremembe: $proband_modifiedtimestamp
+   • Nazadnje spremenil:      $proband_modifieduser_identity_name
+   • Čas zadnje spremembe:    $proband_modifiedtimestamp
 
 
-Brez obveščenega soglasja probanda je odstranitev zapisa potrebna za izvajanje zasebnosti podatkov, da se zaščitijo občutljivi podatki probanda in izpustijo osebno določljivi podatki. Zato izbrisa ni mogoče razveljaviti.
+Brez privolitve preskušanca je odstranitev zapisa potrebna zaradi varstva osebnih podatkov, da se zaščitijo občutljivi podatki preskušanca in izbrišejo podatki, ki omogočajo njegovo identifikacijo. Izbrisa zato ni mogoče razveljaviti.
 
-Pripravite se in/ali ustrezno ukrepajte.
+Prosimo, da se pripravite in/ali ustrezno ukrepate.
 
-Hvala vam!
+Hvala!
 
-To je sistemsko ustvarjeno e-poštno sporočilo, ustvarjeno dne $generated_on, morda je medtem zastarelo. Ne odgovorite.
+To e-poštno sporočilo je sistem samodejno ustvaril dne $generated_on, zato vsebina morda ni več aktualna. Ne odgovarjajte nanj.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Primer: $instance_name
+Instanca: $instance_name

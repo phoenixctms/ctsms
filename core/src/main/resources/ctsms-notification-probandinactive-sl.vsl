@@ -1,25 +1,25 @@
-Spoštovana članica odd. $probandstatusentry_proband_department,
+Spoštovani član centra $probandstatusentry_proband_department,
 
-to je obvestilo za naslednji dogodek:
+obveščamo vas o naslednjem dogodku:
 
    $type
 
-   • Proband: #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+   • Preskušanec:            #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
 
-   • Oddelek za proband: $probandstatusentry_proband_department
-   • Proband kat.:  $probandstatusentry_proband_category
+   • Center preskušanca:     $probandstatusentry_proband_department
+   • Kategorija preskušanca: $probandstatusentry_proband_category
 
-   • Vrsta:          $probandstatusentry_type
-   • Od:          $probandstatusentry_start
-   • Za:            $probandstatusentry_stop
+   • Vrsta:                  $probandstatusentry_type
+   • Od:                     $probandstatusentry_start
+   • Do:                     $probandstatusentry_stop
 
-Pripravite se in/ali ustrezno ukrepajte.
+Prosimo, da se pripravite in/ali ustrezno ukrepate.
 
-Hvala vam!
+Hvala!
 
-To je sistemsko ustvarjeno e-poštno sporočilo, ustvarjeno dne $generated_on, morda je medtem zastarelo. Ne odgovorite.
+To e-poštno sporočilo je sistem samodejno ustvaril dne $generated_on, zato vsebina morda ni več aktualna. Ne odgovarjajte nanj.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Primer: $instance_name
+Instanca: $instance_name
