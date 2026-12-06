@@ -77,12 +77,17 @@ public class JobServiceImpl extends JobServiceBase {
 	 * A copy of the job for its journal entry: the job output (up to 64 KB, twice in a "job updated" entry: before and after) is left out,
 	 * except for the end of the output of a failed run.
 	 */
+	private static boolean isFailed(JobOutVO job) {
+		// the status of the VO is a JobStatusVO, not the enum:
+		return job.getStatus() != null && JobStatus.FAILED.equals(job.getStatus().getJobStatus());
+	}
+
 	private static JobOutVO toJournalJobOutVO(JobOutVO job) {
 		if (job == null) {
 			return null;
 		}
 		JobOutVO result = new JobOutVO(job);
-		result.setJobOutput(JobStatus.FAILED.equals(job.getStatus()) ? CommonUtil.clipString(job.getJobOutput(), JOURNAL_JOB_OUTPUT_MAX_LENGTH, EllipsisPlacement.LEADING)
+		result.setJobOutput(isFailed(job) ? CommonUtil.clipString(job.getJobOutput(), JOURNAL_JOB_OUTPUT_MAX_LENGTH, EllipsisPlacement.LEADING)
 				: null);
 		return result;
 	}
@@ -439,7 +444,7 @@ public class JobServiceImpl extends JobServiceBase {
 		JobOutVO result = jobDao.toJobOutVO(job);
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
 		// a frequent job (e.g. sending mass mails every few minutes) would fill the journal with each run; only its failures and recoveries are logged:
-		boolean logStatusChange = !job.getType().isFrequent() || JobStatus.FAILED.equals(result.getStatus()) || JobStatus.FAILED.equals(original.getStatus());
+		boolean logStatusChange = !job.getType().isFrequent() || isFailed(result) || isFailed(original);
 		if (logStatusChange && !result.getStatus().equals(original.getStatus())) {
 			JobOutVO journalResult = toJournalJobOutVO(result);
 			JobOutVO journalOriginal = toJournalJobOutVO(original);
