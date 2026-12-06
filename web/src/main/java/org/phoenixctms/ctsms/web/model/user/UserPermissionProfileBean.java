@@ -73,6 +73,7 @@ public class UserPermissionProfileBean extends ManagedBeanBase {
 	private Map<String, String> inheritedPermissionProfileGroupsMap;
 	private Set<String> parentPermissionProfiles;
 	private Map<String, PermissionProfileVO> parentPermissionProfileVOMap;
+	private boolean logoutRequired;
 
 	public UserPermissionProfileBean() {
 		super();
@@ -84,7 +85,7 @@ public class UserPermissionProfileBean extends ManagedBeanBase {
 
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess, String outcome) {
-		if (UPDATE_OUTCOME.equals(outcome) && WebUtil.isPermissionProfileGroupsDescendantLoggedIn(userId)) {
+		if (UPDATE_OUTCOME.equals(outcome) && logoutRequired) {
 			WebUtil.logout();
 		} else {
 			RequestContext requestContext = RequestContext.getCurrentInstance();
@@ -211,9 +212,6 @@ public class UserPermissionProfileBean extends ManagedBeanBase {
 			}
 		}
 		if (Messages.getMessageList().isEmpty()) {
-			if (WebUtil.isPermissionProfileGroupsDescendantLoggedIn(userId)) {
-				Messages.addLocalizedMessage(FacesMessage.SEVERITY_WARN, MessageCodes.EDITING_ANCESTOR_OF_ACTIVE_USER);
-			}
 			ArrayList<String> messageCodes = new ArrayList<String>();
 			if (WebUtil.getUserAuthMessages(user, null, messageCodes)) {
 				Iterator<String> it = messageCodes.iterator();
@@ -292,9 +290,18 @@ public class UserPermissionProfileBean extends ManagedBeanBase {
 
 	@Override
 	public String updateAction() {
+		logoutRequired = false;
 		try {
+			// asked before the change, while the active user still has the permissions to ask:
+			boolean activeUserAffected = WebUtil.isPermissionProfileGroupsDescendantLoggedIn(userId);
 			userPermissionProfilesOut = WebUtil.getServiceLocator().getUserService()
 					.setPermissionProfiles(WebUtil.getAuthentication(), userPermissionProfileModel.getPermissionProfilesIn(), getInheritedPermissionProfileGroups());
+			// the permissions are checked with each service call, so the changed profiles of the active user (or the profiles
+			// inherited from a parent user) apply at once: the session reloads the user, its menus and cached lists instead of
+			// a logout. Only if the user cannot be loaded any more (e.g. its own permissions were removed), it is logged out:
+			if (activeUserAffected && !WebUtil.getSessionScopeBean().refreshLogon(false)) {
+				logoutRequired = true;
+			}
 			initIn();
 			initSets();
 			addOperationSuccessMessage(MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
