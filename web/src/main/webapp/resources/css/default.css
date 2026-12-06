@@ -1846,6 +1846,47 @@ table.ctsms-file-content-panelgrid > tbody > tr > td > .ctsms-file-input-panelgr
 	width:20%;
 }
 
+/* the module boxes are all equally high: the cells of the data grid's table (columns="5" in portal.xhtml) are laid out
+   as a CSS grid with equal rows instead of table rows, each box fills its cell, and the tag cloud takes the rest of a
+   box, so the boxes and their tag clouds end on one line */
+.ctsms-portalitems-datagrid>div>table {
+	display: block;
+	width: 100%;
+}
+
+.ctsms-portalitems-datagrid>div>table>tbody {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	grid-auto-rows: 1fr;
+}
+
+.ctsms-portalitems-datagrid>div>table>tbody>tr {
+	display: contents;
+}
+
+.ctsms-portalitems-datagrid>div>table>tbody>tr>td.ui-datagrid-column {
+	display: flex;
+	flex-direction: column;
+	width: auto;
+}
+
+.ctsms-portalitems-datagrid .ui-datagrid-column>.ui-panel {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+}
+
+.ctsms-portalitems-datagrid .ui-datagrid-column>.ui-panel>.ui-panel-content {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+}
+
+.ctsms-portalitems-datagrid .ctsms-tagcloud {
+	flex: 1 1 auto;
+	box-sizing: border-box;
+}
+
 .ctsms-signatureicon-column {
 	width: 54px !important;
 }
