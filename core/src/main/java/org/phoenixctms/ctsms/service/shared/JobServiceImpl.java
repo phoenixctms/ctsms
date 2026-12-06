@@ -68,8 +68,24 @@ import org.phoenixctms.ctsms.vo.TrialOutVO;
 public class JobServiceImpl extends JobServiceBase {
 
 	private final static int JOB_OUTPUT_MAX_LENGTH = 64 * 1024;
+	// the job output in the journal: only the end of a failed run's output, where the error is (the whole output stays on the job):
+	private final static int JOURNAL_JOB_OUTPUT_MAX_LENGTH = 4 * 1024;
 
 	private Authenticator authenticator;
+
+	/**
+	 * A copy of the job for its journal entry: the job output (up to 64 KB, twice in a "job updated" entry: before and after) is left out,
+	 * except for the end of the output of a failed run.
+	 */
+	private static JobOutVO toJournalJobOutVO(JobOutVO job) {
+		if (job == null) {
+			return null;
+		}
+		JobOutVO result = new JobOutVO(job);
+		result.setJobOutput(JobStatus.FAILED.equals(job.getStatus()) ? CommonUtil.clipString(job.getJobOutput(), JOURNAL_JOB_OUTPUT_MAX_LENGTH, EllipsisPlacement.LEADING)
+				: null);
+		return result;
+	}
 
 	private static JournalEntry logSystemMessage(Trial trial, TrialOutVO trialVO, Timestamp now, User modified, String systemMessageCode, Object result, Object original,
 			JournalEntryDao journalEntryDao) throws Exception {
@@ -369,18 +385,19 @@ public class JobServiceImpl extends JobServiceBase {
 		job = jobDao.create(job);
 		JobOutVO result = jobDao.toJobOutVO(job);
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
+		JobOutVO journalJob = toJournalJobOutVO(result);
 		switch (job.getType().getModule()) {
 			case TRIAL_JOB:
-				logSystemMessage(job.getTrial(), result.getTrial(), now, user, SystemMessageCodes.JOB_CREATED, result, null, journalEntryDao);
+				logSystemMessage(job.getTrial(), result.getTrial(), now, user, SystemMessageCodes.JOB_CREATED, journalJob, null, journalEntryDao);
 				break;
 			case PROBAND_JOB:
-				logSystemMessage(job.getProband(), result.getProband(), now, user, SystemMessageCodes.JOB_CREATED, result, null, journalEntryDao);
+				logSystemMessage(job.getProband(), result.getProband(), now, user, SystemMessageCodes.JOB_CREATED, journalJob, null, journalEntryDao);
 				break;
 			case INPUT_FIELD_JOB:
-				logSystemMessage(job.getInputField(), result.getInputField(), now, user, SystemMessageCodes.JOB_CREATED, result, null, journalEntryDao);
+				logSystemMessage(job.getInputField(), result.getInputField(), now, user, SystemMessageCodes.JOB_CREATED, journalJob, null, journalEntryDao);
 				break;
 			case DEPARTMENT_JOB:
-				ServiceUtil.logSystemMessage(job.getDepartment(), result.getDepartment(), now, user, SystemMessageCodes.JOB_CREATED, result, null, journalEntryDao);
+				ServiceUtil.logSystemMessage(job.getDepartment(), result.getDepartment(), now, user, SystemMessageCodes.JOB_CREATED, journalJob, null, journalEntryDao);
 				break;
 			case INVENTORY_CRITERIA_JOB:
 			case STAFF_CRITERIA_JOB:
@@ -391,7 +408,7 @@ public class JobServiceImpl extends JobServiceBase {
 			case USER_CRITERIA_JOB:
 			case MASS_MAIL_CRITERIA_JOB:
 			case DEPARTMENT_CRITERIA_JOB:
-				logSystemMessage(job.getCriteria(), result.getCriteria(), now, user, SystemMessageCodes.JOB_CREATED, result, null, journalEntryDao);
+				logSystemMessage(job.getCriteria(), result.getCriteria(), now, user, SystemMessageCodes.JOB_CREATED, journalJob, null, journalEntryDao);
 				break;
 			default:
 				// not supported for now...
@@ -424,18 +441,20 @@ public class JobServiceImpl extends JobServiceBase {
 		// a frequent job (e.g. sending mass mails every few minutes) would fill the journal with each run; only its failures and recoveries are logged:
 		boolean logStatusChange = !job.getType().isFrequent() || JobStatus.FAILED.equals(result.getStatus()) || JobStatus.FAILED.equals(original.getStatus());
 		if (logStatusChange && !result.getStatus().equals(original.getStatus())) {
+			JobOutVO journalResult = toJournalJobOutVO(result);
+			JobOutVO journalOriginal = toJournalJobOutVO(original);
 			switch (job.getType().getModule()) {
 				case TRIAL_JOB:
-					logSystemMessage(job.getTrial(), result.getTrial(), now, user, SystemMessageCodes.JOB_UPDATED, result, original, journalEntryDao);
+					logSystemMessage(job.getTrial(), result.getTrial(), now, user, SystemMessageCodes.JOB_UPDATED, journalResult, journalOriginal, journalEntryDao);
 					break;
 				case PROBAND_JOB:
-					logSystemMessage(job.getProband(), result.getProband(), now, user, SystemMessageCodes.JOB_UPDATED, result, original, journalEntryDao);
+					logSystemMessage(job.getProband(), result.getProband(), now, user, SystemMessageCodes.JOB_UPDATED, journalResult, journalOriginal, journalEntryDao);
 					break;
 				case INPUT_FIELD_JOB:
-					logSystemMessage(job.getInputField(), result.getInputField(), now, user, SystemMessageCodes.JOB_UPDATED, result, original, journalEntryDao);
+					logSystemMessage(job.getInputField(), result.getInputField(), now, user, SystemMessageCodes.JOB_UPDATED, journalResult, journalOriginal, journalEntryDao);
 					break;
 				case DEPARTMENT_JOB:
-					ServiceUtil.logSystemMessage(job.getDepartment(), result.getDepartment(), now, user, SystemMessageCodes.JOB_UPDATED, result, original,
+					ServiceUtil.logSystemMessage(job.getDepartment(), result.getDepartment(), now, user, SystemMessageCodes.JOB_UPDATED, journalResult, journalOriginal,
 							journalEntryDao);
 					break;
 				case INVENTORY_CRITERIA_JOB:
@@ -447,7 +466,7 @@ public class JobServiceImpl extends JobServiceBase {
 				case USER_CRITERIA_JOB:
 				case MASS_MAIL_CRITERIA_JOB:
 				case DEPARTMENT_CRITERIA_JOB:
-					logSystemMessage(job.getCriteria(), result.getCriteria(), now, user, SystemMessageCodes.JOB_UPDATED, result, original, journalEntryDao);
+					logSystemMessage(job.getCriteria(), result.getCriteria(), now, user, SystemMessageCodes.JOB_UPDATED, journalResult, journalOriginal, journalEntryDao);
 					break;
 				default:
 					// not supported for now...
@@ -466,33 +485,34 @@ public class JobServiceImpl extends JobServiceBase {
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
+		JobOutVO journalJob = toJournalJobOutVO(result);
 		switch (job.getType().getModule()) {
 			case TRIAL_JOB:
 				Trial trial = job.getTrial();
 				trial.removeJobs(job);
 				job.setTrial(null);
 				jobDao.remove(job);
-				logSystemMessage(trial, result.getTrial(), now, user, SystemMessageCodes.JOB_DELETED, result, null, journalEntryDao);
+				logSystemMessage(trial, result.getTrial(), now, user, SystemMessageCodes.JOB_DELETED, journalJob, null, journalEntryDao);
 				break;
 			case PROBAND_JOB:
 				Proband proband = job.getProband();
 				proband.removeJobs(job);
 				job.setProband(null);
 				jobDao.remove(job);
-				logSystemMessage(proband, result.getProband(), now, user, SystemMessageCodes.JOB_DELETED, result, null, journalEntryDao);
+				logSystemMessage(proband, result.getProband(), now, user, SystemMessageCodes.JOB_DELETED, journalJob, null, journalEntryDao);
 				break;
 			case INPUT_FIELD_JOB:
 				InputField inputField = job.getInputField();
 				inputField.removeJobs(job);
 				job.setInputField(null);
 				jobDao.remove(job);
-				logSystemMessage(inputField, result.getInputField(), now, user, SystemMessageCodes.JOB_DELETED, result, null, journalEntryDao);
+				logSystemMessage(inputField, result.getInputField(), now, user, SystemMessageCodes.JOB_DELETED, journalJob, null, journalEntryDao);
 				break;
 			case DEPARTMENT_JOB:
 				Department department = job.getDepartment(); // one-way: the department has no collection of its jobs
 				job.setDepartment(null);
 				jobDao.remove(job);
-				ServiceUtil.logSystemMessage(department, result.getDepartment(), now, user, SystemMessageCodes.JOB_DELETED, result, null, journalEntryDao);
+				ServiceUtil.logSystemMessage(department, result.getDepartment(), now, user, SystemMessageCodes.JOB_DELETED, journalJob, null, journalEntryDao);
 				break;
 			case INVENTORY_CRITERIA_JOB:
 			case STAFF_CRITERIA_JOB:
@@ -507,7 +527,7 @@ public class JobServiceImpl extends JobServiceBase {
 				criteria.removeJobs(job);
 				job.setCriteria(null);
 				jobDao.remove(job);
-				logSystemMessage(criteria, result.getCriteria(), now, user, SystemMessageCodes.JOB_DELETED, result, null, journalEntryDao);
+				logSystemMessage(criteria, result.getCriteria(), now, user, SystemMessageCodes.JOB_DELETED, journalJob, null, journalEntryDao);
 				break;
 			default:
 				// not supported for now...
