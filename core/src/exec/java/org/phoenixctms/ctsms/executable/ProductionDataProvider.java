@@ -3318,6 +3318,20 @@ public class ProductionDataProvider {
 				false,
 				false,
 				true);
+		// once now (started on the Jobs tab of a site), beside the weekly one:
+		createJobType(
+				JobModule.DEPARTMENT_JOB,
+				"detect_duplicate_probands_now",
+				"detect_duplicate_probands_now",
+				"{14} --task=cleanup_all --task=import_proband --task=create_duplicate --task=update_proband --task=cleanup_all -jid={5} --force",
+				true,
+				false,
+				false,
+				false,
+				false,
+				false,
+				false,
+				true);
 		// site jobs replacing the cron lines of each site (run by the job dispatcher as the site's cron user):
 		JobType sendMassMails = createJobType(
 				JobModule.DEPARTMENT_JOB,
@@ -3355,6 +3369,20 @@ public class ProductionDataProvider {
 				true,
 				false,
 				true,
+				false,
+				false,
+				false,
+				false,
+				true);
+		// once now, the items of the site only ({15}: the site's name key), e.g. to free a site of marked items:
+		createJobType(
+				JobModule.DEPARTMENT_JOB,
+				"perform_deferred_delete_all_now",
+				"perform_deferred_delete_all_now",
+				"{0} -pda -dlk \"{15}\" -jid={5} -f",
+				true,
+				false,
+				false,
 				false,
 				false,
 				false,
@@ -3403,6 +3431,20 @@ public class ProductionDataProvider {
 				false,
 				false,
 				true);
+		// once now, the probands of the site only ({15}: the site's name key):
+		createJobType(
+				JobModule.DEPARTMENT_JOB,
+				"remove_probands_now",
+				"remove_probands_now",
+				"{0} -rp -dlk \"{15}\" -jid={5} -f",
+				true,
+				false,
+				false,
+				false,
+				false,
+				false,
+				false,
+				true);
 		createJobType(
 				JobModule.DEPARTMENT_JOB,
 				"validate_all_pending_ecrfs",
@@ -3416,21 +3458,8 @@ public class ProductionDataProvider {
 				false,
 				false,
 				true);
-		// one-shot site jobs (started at once with the JWT of the user who saves them): the deferred deletes and the
-		// proband auto-delete of the site only ({15}: the site's name key), e.g. to free a site of marked items now:
-		createJobType(
-				JobModule.DEPARTMENT_JOB,
-				"perform_deferred_delete_all_now",
-				"perform_deferred_delete_all_now",
-				"{0} -pda -dlk \"{15}\" -jid={5} -f",
-				true,
-				false,
-				false,
-				false,
-				false,
-				false,
-				false,
-				true);
+		// one-shot site jobs (started at once with the JWT of the user who saves them): the deferred deletes of one kind
+		// of item, of the site only ({15}: the site's name key):
 		createJobType(
 				JobModule.DEPARTMENT_JOB,
 				"perform_inventory_deferred_delete",
@@ -3514,33 +3543,6 @@ public class ProductionDataProvider {
 				"perform_user_deferred_delete",
 				"perform_user_deferred_delete",
 				"{0} -pdudu -dlk \"{15}\" -jid={5} -f",
-				true,
-				false,
-				false,
-				false,
-				false,
-				false,
-				false,
-				true);
-		createJobType(
-				JobModule.DEPARTMENT_JOB,
-				"remove_probands_now",
-				"remove_probands_now",
-				"{0} -rp -dlk \"{15}\" -jid={5} -f",
-				true,
-				false,
-				false,
-				false,
-				false,
-				false,
-				false,
-				true);
-		// the duplicate detection once (started on the Jobs tab of a site), beside the weekly site job:
-		createJobType(
-				JobModule.DEPARTMENT_JOB,
-				"detect_duplicate_probands_now",
-				"detect_duplicate_probands_now",
-				"{14} --task=cleanup_all --task=import_proband --task=create_duplicate --task=update_proband --task=cleanup_all -jid={5} --force",
 				true,
 				false,
 				false,

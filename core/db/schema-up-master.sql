@@ -1483,5 +1483,35 @@ if get_database_version() < '010901033' then
 
 end if;
 
+if get_database_version() < '010901034' then
+  -- re-order the site job types, so a one-shot job type (now) follows its periodic one (job types are listed by id);
+  -- the jobs and the saved site search criteria (department.jobs.type.id) keep their job type:
+  alter table JOB drop constraint JOB_TYPE_FKC;
+  for r in select t.ID as OLD_ID from JOB_TYPE t left join (values
+      ('detect_duplicate_probands', 1),
+      ('detect_duplicate_probands_now', 2),
+      ('send_mass_mails', 3),
+      ('prepare_mass_mail_recipients', 4),
+      ('perform_deferred_delete_all', 5),
+      ('perform_deferred_delete_all_now', 6),
+      ('prepare_notifications', 7),
+      ('send_notifications', 8),
+      ('remove_probands', 9),
+      ('remove_probands_now', 10),
+      ('validate_all_pending_ecrfs', 11)
+    ) as o(NAME_L10N_KEY, POS) on o.NAME_L10N_KEY = t.NAME_L10N_KEY
+    where t.MODULE = 'DEPARTMENT_JOB'
+    order by coalesce(o.POS, 1000), t.ID loop
+    with u as (update JOB_TYPE set ID = nextval('hibernate_sequence') where ID = r.OLD_ID returning ID),
+      j as (update JOB set TYPE_FK = (select ID from u) where TYPE_FK = r.OLD_ID)
+      update CRITERION set LONG_VALUE = (select ID from u)
+        where PROPERTY_NAME_L10N_KEY = 'department.jobs.type.id' and LONG_VALUE = r.OLD_ID;
+  end loop;
+  alter table JOB add constraint JOB_TYPE_FKC foreign key (TYPE_FK) references JOB_TYPE (ID);
+
+  perform set_database_version('010901034');
+
+end if;
+
 end
 $$;
