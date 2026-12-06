@@ -1842,29 +1842,8 @@ table.ctsms-file-content-panelgrid > tbody > tr > td > .ctsms-file-input-panelgr
 	vertical-align: top;
 }
 
-/* the module boxes of a row are as high as the highest one (the cells of a row are; a cell with a height lets its box
-   take 100% of it), and the tag cloud takes the rest of a box, so the boxes and their tag clouds end on one line */
 .ctsms-portalitems-datagrid .ui-datagrid-column {
 	width:20%;
-	height: 1px;
-}
-
-.ctsms-portalitems-datagrid .ui-datagrid-column>.ui-panel {
-	height: 100%;
-	box-sizing: border-box;
-	display: flex;
-	flex-direction: column;
-}
-
-.ctsms-portalitems-datagrid .ui-datagrid-column>.ui-panel>.ui-panel-content {
-	flex: 1 1 auto;
-	display: flex;
-	flex-direction: column;
-}
-
-.ctsms-portalitems-datagrid .ctsms-tagcloud {
-	flex: 1 1 auto;
-	box-sizing: border-box;
 }
 
 .ctsms-signatureicon-column {
