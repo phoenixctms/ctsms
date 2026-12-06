@@ -81,6 +81,20 @@ PH = re.compile(r'\{[^{}]*\}')
 NOT_TRANSLATED = {'proband_citizenship_preset', 'proband_address_country_name_preset', 'staff_citizenship_preset',
                   'staff_address_country_name_preset'}
 
+# bundles whose values are the e-mail template files the code loads as they are (NotificationDaoImpl, OTP registration):
+# a language names its own <template>-<lang>.vsl if it exists, otherwise the English template; never translated
+TEMPLATE_BUNDLES = ('core/src/main/resources/ctsms-notificationmessagetemplates',
+                    'core/src/main/resources/ctsms-otpregistrationinfomessagetemplates')
+
+
+def template_file(en, lang):
+    """The template file a language's template bundle names for the English value, e.g. ctsms-notification-newcourse-fr.vsl."""
+    if en.endswith('.vsl'):
+        own = en[:-len('.vsl')] + '-' + lang + '.vsl'
+        if os.path.exists(os.path.join(REPO, 'core', 'src', 'main', 'resources', own)):
+            return own
+    return en
+
 
 def is_msgformat(en):
     return re.search(r'\{\d', en) is not None
