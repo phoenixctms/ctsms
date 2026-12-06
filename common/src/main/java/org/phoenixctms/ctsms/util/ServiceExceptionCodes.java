@@ -170,6 +170,7 @@ public interface ServiceExceptionCodes {
 	public final static String INVALID_PROBAND_LIST_STATUS_TYPE_ID = "invalid_proband_list_status_type_id";
 	public final static String ENTITY_ID_NOT_NULL = "entity_id_not_null";
 	public final static String ENTITY_WAS_MODIFIED_SINCE = "entity_was_modified_since";
+	public final static String ENTITY_WAS_MODIFIED_SINCE_NO_USER = "entity_was_modified_since_no_user";
 	public final static String ENTITY_VERSION_NOT_ZERO = "entity_version_not_zero";
 	public final static String INVALID_LOCALE = "invalid_locale";
 	public final static String INVALID_TIME_ZONE = "invalid_time_zone";
@@ -924,6 +925,7 @@ public interface ServiceExceptionCodes {
 	public static final String INPUT_FIELD_L10N_TEXT_INVALID = "input_field_l10n_text_invalid";
 	public static final String INPUT_FIELD_L10N_TEXT_TOO_LONG = "input_field_l10n_text_too_long";
 	public static final String INPUT_FIELD_L10N_KEY_MODIFIED_SINCE = "input_field_l10n_key_modified_since";
+	public static final String INPUT_FIELD_L10N_KEY_MODIFIED_SINCE_NO_USER = "input_field_l10n_key_modified_since_no_user";
 	public static final String INPUT_FIELD_L10N_TEXT_CREATED_MEANWHILE = "input_field_l10n_text_created_meanwhile";
 	public static final String DEPARTMENT_NAME_L10N_KEY_INVALID = "department_name_l10n_key_invalid";
 	public static final String L10N_BUNDLE_NOT_SUPPORTED = "l10n_bundle_not_supported";

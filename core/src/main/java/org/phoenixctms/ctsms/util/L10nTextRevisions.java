@@ -151,6 +151,11 @@ public final class L10nTextRevisions {
 			LinkedHashMap<String, InputFieldL10nTextUtil.Change> theirs = InputFieldL10nTextUtil.diff(originalEntries, latestEntries);
 			Set<String> conflicts = InputFieldL10nTextUtil.getConflicts(mine, theirs);
 			if (conflicts.size() > 0) {
+				if (latest.getModifiedUser() == null) {
+					// written by an upgrade script, not by a user (e.g. the site names moved from the .properties files):
+					throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_L10N_KEY_MODIFIED_SINCE_NO_USER, getTextName(bundle, locale),
+							conflicts.iterator().next());
+				}
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_L10N_KEY_MODIFIED_SINCE, getTextName(bundle, locale), conflicts.iterator().next(),
 						latest.getModifiedUser().getName());
 			}

@@ -841,7 +841,7 @@
         TEXT TEXT not null,
         VERSION BIGINT not null,
         MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
-        MODIFIED_USER_FK BIGINT not null,
+        MODIFIED_USER_FK BIGINT,
         primary key (ID),
         unique (BUNDLE, LOCALE, VERSION)
     );

@@ -715,6 +715,10 @@ public final class CoreUtil implements ApplicationContextAware {
 			long originalVersion = ((Long) original.getClass().getMethod(ENTITY_VERSION_GETTER_METHOD_NAME).invoke(original)).longValue();
 			if (modifiedVersion != originalVersion) {
 				User originalModifiedUser = (User) original.getClass().getMethod(ENTITY_MODIFIED_USER_GETTER_METHOD_NAME).invoke(original);
+				if (originalModifiedUser == null) {
+					// written by an upgrade script, not by a user (e.g. a site):
+					throw L10nUtil.initServiceException(ServiceExceptionCodes.ENTITY_WAS_MODIFIED_SINCE_NO_USER);
+				}
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.ENTITY_WAS_MODIFIED_SINCE, originalModifiedUser.getName());
 			}
 			return originalVersion + 1l;
