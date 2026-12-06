@@ -98,10 +98,11 @@
 								update=":tabView:departmentsignupsettings_form:signupsettings_input" />
 							<p:commandButton id="delete" process="@this"
 								value="#{labels.delete_button_label}"
-								onclick="signupInstanceDeleteConfirmation.show()"
-								icon="ui-icon ui-icon-trash"
+								actionListener="#{departmentSignupSettingsBean.delete}"
+								oncomplete="handleUpdateDepartmentTabTitles(xhr, status, args)"
+								icon="ui-icon ui-icon-trash" ajax="true"
 								disabled="#{!departmentSignupSettingsBean.removable}"
-								type="button" />
+								update=":tabView:departmentsignupsettings_form:signupsettings_input" />
 							<p:commandButton process="@this"
 								value="#{labels.load_button_label}"
 								actionListener="#{departmentSignupSettingsBean.load}"
@@ -116,28 +117,6 @@
 					</p:toolbar>
 				</p:panel>
 			</h:panelGrid>
-			<p:confirmDialog
-				appendToBody="false"
-				severity="alert"
-				widgetVar="signupInstanceDeleteConfirmation">
-				<f:facet name="message">
-					<h:outputText
-						value="#{departmentlabels.signup_instance_delete_confirmation_dialog_message}"
-						escape="false" />
-				</f:facet>
-				<p:commandButton
-					process="@this"
-					value="#{labels.yes_button_label}"
-					actionListener="#{departmentSignupSettingsBean.delete}"
-					onclick="signupInstanceDeleteConfirmation.hide()"
-					ajax="true"
-					oncomplete="handleUpdateDepartmentTabTitles(xhr, status, args)"
-					update=":tabView:departmentsignupsettings_form:signupsettings_input" />
-				<p:commandButton
-					value="#{labels.no_button_label}"
-					onclick="signupInstanceDeleteConfirmation.hide()"
-					type="button" />
-			</p:confirmDialog>
 		</h:form>
 	</ui:composition>
 </h:body>
