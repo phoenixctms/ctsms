@@ -1,46 +1,46 @@
-亲爱的 $ecrfstatusentry_listentry_trial_name 试验组成员或部门成员 $ecrfstatusentry_listentry_trial_department,
+尊敬的$ecrfstatusentry_listentry_trial_name试验团队成员或研究中心$ecrfstatusentry_listentry_trial_department的成员，
 
-这是针对以下事件的通知：
+这是一条关于以下事件的通知:
 
    $type
 
-   • 试用：                $ecrfstatusentry_listentry_trial_name
-   • 试用部门：     $ecrfstatusentry_listentry_trial_department
-   • 先证者：#if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+   • 试验:                 $ecrfstatusentry_listentry_trial_name
+   • 试验中心:             $ecrfstatusentry_listentry_trial_department
+   • 受试者:               #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
 
-   • eCRF：                 $ecrfstatusentry_ecrf_name
+   • eCRF:                 $ecrfstatusentry_ecrf_name
 #if($notification.ecrfStatusEntry.listEntry.group)
-   • 先证者组：        $notification.ecrfStatusEntry.listEntry.group.title
+   • 受试者组:             $notification.ecrfStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfStatusEntry.visit)
-   • 访问：                $notification.ecrfStatusEntry.visit.title
+   • 访视:                 $notification.ecrfStatusEntry.visit.title
 #end
 
-   • eCRF 状态：          $ecrfstatusentry_status
+   • eCRF状态:             $ecrfstatusentry_status
 #if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
-   • 输入验证：     $ecrfstatusentry_validationresponsemsg
-   • 验证时间戳： $ecrfstatusentry_validationtimestamp
+   • 输入验证:             $ecrfstatusentry_validationresponsemsg
+   • 验证时间:             $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
    • $ecrfstatusentry_validationresponsemsg
-   • 时间戳：            $ecrfstatusentry_validationtimestamp
+   • 时间:                 $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
    • 输入验证待处理。
 #end
 
-   • 修改：#if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+   • 修改人:               #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
 
 
 #if(!$notification.ecrfStatusEntry.status.done)
-请继续执行后续步骤以完成 eCRF 数据输入。
+请继续后续步骤以完成eCRF数据录入。
 #else
-eCRF 数据输入完成。
+eCRF数据录入已完成。
 #end
 
-谢谢你！
+谢谢！
 
-这是系统生成的电子邮件，创建于 $generated_on，同时可能已过时。 请勿回复。
+这是系统自动生成的电子邮件，生成时间为$generated_on，其内容可能已过期。请勿回复。
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-实例： $instance_name
+实例: $instance_name

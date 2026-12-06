@@ -1,33 +1,33 @@
-亲爱的 $visitscheduleitem_trial_name 试验组成员或 $staff_name的主管，
+尊敬的$visitscheduleitem_trial_name试验团队成员或$staff_name的主管，
 
-这是针对以下事件的通知：
+这是一条关于以下事件的通知:
 
    $type
 
-   • 试用：      $visitscheduleitem_trial_name
-   • 访问：      $visitscheduleitem_name
+   • 试验:       $visitscheduleitem_trial_name
+   • 访视:       $visitscheduleitem_name
 #if($visit_schedule_item_day_date)
-   • 日期：       $visit_schedule_item_day_date
+   • 日期:       $visit_schedule_item_day_date
 #else
-   • 访问时间： $visitscheduleitem_start
-   • 访问：   $visitscheduleitem_stop
+   • 访视开始:   $visitscheduleitem_start
+   • 访视结束:   $visitscheduleitem_stop
 #end
 
-   • 阈值：  $inactive_staff_limit
+   • 阈值:       $inactive_staff_limit
 
-$inactive_staff.size() 员工 不适用：
+$inactive_staff.size()名人员不可用:
 
 #foreach($employee in $inactive_staff)
    • $employee.name
 #end
 
-请准备和/或采取适当的行动。
+请做好准备和/或采取相应措施。
 
-谢谢你！
+谢谢！
 
-这是系统生成的电子邮件，创建于 $generated_on，同时可能已过时。 请勿回复。
+这是系统自动生成的电子邮件，生成时间为$generated_on，其内容可能已过期。请勿回复。
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-实例： $instance_name
+实例: $instance_name

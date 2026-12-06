@@ -1,37 +1,37 @@
-亲爱的 $user_identity_firstname，
+尊敬的$user_identity_firstname，
 
-您的 ${application.abbreviation} 帐户已 #if($new_user) 创建#{else}已更改#end。
+您的${application.abbreviation}账户已#if($new_user)创建#{else}更改#end。
 
-   • 用户名：   $user_name
+   • 用户名:     $user_name
 #if($local_auth_method)
 #if($new_user)
-   • 管理员将告知您实际的密码。
+   • 管理员将告知您实际密码。
 #else
    • 密码保持不变。
 #end
 #elseif($ldap_auth_method)
-   • 使用的密码是您的MUG 密码。
+   • 使用的密码为您的MUG密码。
 
 #if($new_user)
-首次登录时，请输入管理员给出的密码作为必填的“本地密码”。
+首次登录时，请将管理员提供的密码输入为必填的“本地密码”。
 #else
-下次登录时，请输入您当前的密码作为必填的“本地密码”。
+下次登录时，请将您当前的密码输入为必填的“本地密码”。
 #end
 #end
 
 #if($new_user)
-该系统可通过以下站点访问：
+系统可通过以下网址访问:
 
    $http_base_url
 
 #end
-重要提示：该帐户允许您读取“$user_department”部门用户注册的主题的个人身份信息。 为了维护数据隐私，帐户凭据必须保密。 除了“$http_domain_name”之外，您永远不会被要求通过电子邮件或服务器提供凭据。
+重要提示: 该账户允许您读取“$user_department”研究中心用户登记的受试者的可识别个人身份的信息。为保障数据隐私，账户凭据必须严格保密。我们绝不会通过电子邮件或“$http_domain_name”以外的服务器要求您提供凭据。
 
-谢谢你！
+谢谢！
 
-这是系统生成的电子邮件，创建于 $generated_on，同时可能已过时。 请勿回复。
+这是系统自动生成的电子邮件，生成时间为$generated_on，其内容可能已过期。请勿回复。
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-实例： $instance_name
+实例: $instance_name

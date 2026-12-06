@@ -1,0 +1,90 @@
+# English term | Chinese (Simplified) term(s) | note on usage
+Phoenix CTMS | Phoenix CTMS | product name, never translate
+clinical trial / trial | 临床试验 / 试验 | "Trial" alone -> 「试验」 in labels and columns, 「临床试验」 where a full term reads better (NMPA GCP: 临床试验); trial status -> 试验状态; NEVER 「审判」, 「试用」, 「研究」 for trial
+proband | 受试者 | NMPA GCP regulatory term; "Proband ID" -> 「受试者ID」; list of probands -> 「受试者列表」; NEVER 「先证者」, 「候选人」, 「提议者」, 「病人」
+site | 研究中心 | organisational unit (GCP: 研究中心 / 试验机构); NEVER 「部门」 or 「网站」; short column label 「中心」
+staff | 人员 | collective; one staff record -> 「人员」; staff list -> 「人员列表」; NEVER 「员工」 for generic staff
+person / organisation | 个人 / 机构 | person record -> 「个人」; organisation -> 「机构」
+user | 用户 | login account
+team member | 团队成员 | trial team -> 「试验团队」; team member role -> 「角色」
+eCRF | eCRF | keep the token exactly; in Chinese text no spaces needed around it ("eCRF填写"), keep "eCRF" before nouns
+eCRF field | eCRF字段 | 字段 for any form field; pl. same
+eCRF issue | eCRF数据质疑 | native GCP/data management term for a data clarification request (数据质疑, short 「质疑」 when the eCRF context is clear); issue status -> 「质疑状态」; NEVER 「查询」, 「问题」, 「Issue」, 「Query」
+eCRF status | eCRF状态 |
+input field | 输入字段 | reusable form field definition; "Input field title" -> 「输入字段标题」
+selection set value | 选项值 | one option of a choice field; short 「选项」
+inquiry | 问卷 | trial-specific form filled per proband outside visits; inquiry value -> 「问卷答复」; NEVER 「询问」, 「查询」
+proband list | 受试者列表 |
+proband list entry | 受试者列表条目 | short in columns: 「条目」
+proband list attribute | 受试者列表属性 |
+proband list status | 受试者列表状态 | enrollment status of a proband in a trial; status entry -> 「状态条目」
+enrollment status | 入组状态 | enroll -> 「入组」 (GCP: 受试者入组); NEVER 「注册」 for trial enrollment
+visit | 访视 | GCP term; pl. same; "visit schedule" -> 「访视计划」; "Visit" as column -> 「访视」
+visit schedule | 访视计划 |
+visit schedule item | 访视计划项 | short: 「计划项」
+group (proband group) | 组 | trial arm / proband group: 「组」 (e.g. 试验组, 受试者组); "Group \ Visit" -> 「组 \ 访视」; generic non-proband group (permission group etc.) -> 「组」 too
+randomization | 随机化 | randomize -> 「随机」 / 「随机化」; randomization list -> 「随机化列表」
+stratification | 分层 | stratify -> 「分层」
+screening | 筛选 | GCP: 筛选 (screening visit -> 「筛选访视」); screen failure -> 「筛选失败」
+timeline / timeline event | 时间线 / 时间线事件 |
+duty roster / duty roster turn | 排班表 / 班次 | duty -> 「值班」; roster turn -> 「班次」
+journal / journal entry | 日志 / 日志条目 | change log and notes per record; "system log" -> 「系统日志」 is the same word, acceptable; prefer 「记录日志」 only if ambiguity arises
+audit trail | 稽查轨迹 | NMPA GCP term (稽查轨迹); NEVER 「审计追踪」
+mass mail | 群发邮件 | recipient -> 「收件人」
+course / course participation | 培训课程 / 培训参加 | training courses of staff; participant of a course -> 「参加者」
+lecturer | 讲师 |
+CV (curriculum vitae) | 简历 | "CV" kept only where EN uses it as a token inside a file name/format
+training record | 培训记录 |
+inventory / booking | 库存 / 预约 | rooms, devices etc.; "inventory item" -> 「库存项」 or 「设备/房间」 as context; booking -> 「预约」
+maintenance | 维护 | "maintenance item" -> 「维护项」
+reimbursement / money transfer | 补偿 / 转账 | payments to probands: 「补偿」 (GCP: 受试者补偿, e.g. 交通补偿); "payment" generally -> 「付款」; money transfer -> 「转账」
+tag (proband/staff/inventory/trial tag) | 标签 | pl. same; "proband tag" -> 「受试者标签」
+privacy consent | 隐私同意书 | short label 「隐私同意」; consent in general -> 「同意」; informed consent -> 「知情同意」
+auto-delete | 自动删除 | "pending for auto-delete" -> 「待自动删除」
+permission profile | 权限配置 | permission -> 「权限」
+criteria / criterion / query | 条件 / 条件 / 查询 | saved search queries: criteria -> 「条件」 (「查询条件」); the saved search itself -> 「查询」 only here, NOT for eCRF issues
+job | 作业 | background task
+notification | 通知 | pl. same
+reminder | 提醒 | email reminder -> 「提醒邮件」; "reminder period" -> 「提醒周期」
+file / hyperlink | 文件 / 超链接 |
+signature (verify signature) | 签名 | "verify signature" -> 「验证签名」
+lockdown / locked | 锁定 / 已锁定 | "unlock" -> 「解锁」; locked record -> 「已锁定」
+alias | 别名 | pseudonym of a proband; "pseudonym" in explanations -> 「代号」
+Signup | Signup | product name of the self-registration portal, keep
+--- recurring UI terms ---
+Click this button to ... | 点击此按钮可... | tooltip pattern, always this form: 「点击此按钮可打开试验。」 / 「点击此按钮可保存数据。」 Use consistently, end with 「。」 only if EN ends with a period
+form of address | 您 | polite 您 where a pronoun is needed; avoid it when possible; imperative without 请 in buttons, 「请...」 in messages
+Save / saved | 保存 / 已保存 | buttons: 「保存」
+Delete / deleted / deletion reason | 删除 / 已删除 / 删除原因 | delete data
+Remove | 移除 | remove from a list -> 「移除」; unlink -> 「取消关联」
+Add | 添加 | "added" -> 「已添加」; "Add new ..." -> 「添加...」
+Create new ... | 新建... | "created" -> 「创建时间」 (timestamp) / 「已创建」
+Update / modified | 更新 / 修改时间 | "modified by" -> 「修改人」; "modified" timestamp -> 「修改时间」
+Open | 打开 |
+Pick | 选择 | pick from a list/dialog; same as "Select"; "<select trial>" -> 「<选择试验>」
+Search | 搜索 | noun and verb; "search result" -> 「搜索结果」
+Export | 导出 | "XLS export" -> 「XLS导出」
+Import | 导入 |
+Edit | 编辑 |
+Show / Hide | 显示 / 隐藏 | "Show/hide table columns" -> 「显示/隐藏表格列」
+Filter | 筛选 / 过滤器 | table column filter -> 「过滤」; do not confuse with 「筛选」 (screening) in the trial context
+Reset | 重置 | reset to default/empty
+Apply | 应用 |
+Copy / Clone | 复制 / 克隆 | clone -> 「克隆」
+Refresh | 刷新 | reload data
+Load / Upload / Download | 加载 / 上传 / 下载 |
+Print | 打印 |
+Close / Cancel | 关闭 / 取消 |
+record | 记录 | any stored data set ("受试者记录")
+entry | 条目 | list entry; journal entry -> 「日志条目」
+comment | 备注 / 评论 | "comment" field of a record -> 「备注」; eCRF issue comment -> 「评论」
+details / overview | 详情 / 概览 |
+ID | ID | keep; compounds without space: 「受试者ID」, 「试验ID」
+status | 状态 |
+title / name | 标题 / 名称 | first name -> 「名」, last name -> 「姓」; person name -> 「姓名」
+description | 描述 |
+date of birth | 出生日期 |
+e-mail | 电子邮件 | "e-mail address" -> 「电子邮件地址」; short in labels 「邮箱」 not used
+password | 密码 |
+date / time | 日期 / 时间 | timestamp -> 「时间」
+from / to (range) | 从 / 至 | date range -> 「开始日期」 / 「结束日期」
