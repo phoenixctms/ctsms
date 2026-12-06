@@ -33,7 +33,7 @@
 				emptyMessage="#{labels.datatable_permission_empty_message}"
 				var="job" value="#{jobBean.jobModel}" id="job_list"
 				selectionMode="single" selection="#{jobBean.selectedJob}"
-				rowStyleClass="#{jobBean.isRunning(job.vo) ? 'ctsms-job-running' : ''}">
+				rowStyleClass="#{jobBean.isRunning(job.vo) ? 'ctsms-job-running' : ''}#{job.vo.type.frequent ? ' ctsms-job-frequent' : ''}">
 				<p:ajax event="page" listener="#{jobBean.jobModel.handlePageChanged}"
 					oncomplete="updateJobListPoll()" />
 				<p:ajax event="sort" oncomplete="updateJobListPoll()" />
@@ -64,6 +64,17 @@
 					<h:outputText
 						styleClass="#{job.vo.status.jobStatus == 'FAILED' ? 'ctsms-text-red' : job.vo.status.jobStatus == 'OK' ? 'ctsms-text-green' : 'ctsms-text-bold'}"
 						value="#{job.vo.status.name}" />
+				</p:column>
+				<p:column sortBy="#{job.vo.type.frequent}"
+					filterBy="#{job.vo.type.frequent}"
+					filterOptions="#{sessionScopeBean.filterBooleans}"
+					rendered="#{!jobBean.criteriaJob}">
+					<f:facet name="header">
+						<h:outputText value="#{labels.job_job_list_frequent_column}" />
+					</f:facet>
+					<ui:include src="listBooleanIcon.xhtml">
+						<ui:param name="value" value="#{job.vo.type.frequent}" />
+					</ui:include>
 				</p:column>
 				<p:column sortBy="#{job.vo.type.daily}"
 					filterBy="#{job.vo.type.daily}"
