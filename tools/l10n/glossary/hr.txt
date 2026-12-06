@@ -1,0 +1,96 @@
+# English term | Croatian term(s) | note on usage (gender, case forms, plural, when to keep the English word)
+# Form of address: formal Vi, polite 2nd person plural imperative ("Kliknite", "Unesite", "Odaberite", "Navedite"); questions "Želite li ...?"; never informal "ti" forms ("Klikni", "Želiš li"). Buttons/menu items use the short imperative of Croatian software ("Spremi", "Izbriši", "Dodaj", "Otvori").
+# Standard Croatian (hrvatski standard), not Serbian/Bosnian variants: "pogreška" (not "greška"), "sustav" (not "sistem"), "tisuća", "tjedan", "skupina", "datoteka", "lozinka", "e-pošta".
+Phoenix CTMS | Phoenix CTMS | product name, never translate or inflect
+clinical trial / trial | ispitivanje; kliničko ispitivanje | "ispitivanje" (n., gen. ispitivanja, pl. ispitivanja, gen. pl. ispitivanja) in all UI labels; "kliničko ispitivanje" only where EN explicitly says "clinical trial" (HALMED term); never "studija" in labels, never "test" or "pokus"
+proband | ispitanik | m., gen. ispitanika, pl. ispitanici, gen. pl. ispitanika; the regulatory term (HALMED, ICH GCP) for a trial participant, covers patients and healthy volunteers; "ispitanica" (f.) only when a specific female person is meant, otherwise generic masculine; NEVER "proband", "kandidat", "predlagatelj"
+site | centar | m., gen. centra, pl. centri, gen. pl. centara; study site/centre; "mjesto ispitivanja" (n.) only in long GCP texts; NEVER "odjel" or "departman" (department)
+staff | osoblje; osoba/organizacija | "osoblje" (n., uncountable) for the module/list; one staff record = "osoba/organizacija"; "djelatnik" (m.) for a person in running text
+person / organisation | osoba / organizacija | both f.; pl. osobe / organizacije
+user | korisnik | m., gen. korisnika, pl. korisnici, gen. pl. korisnika; the login account ("korisnički račun" only where EN says "account")
+team member | član tima | m., pl. članovi tima, gen. pl. članova tima; staff assigned to a trial with a role
+eCRF | eCRF | keep the token "eCRF" unchanged and uninflected; use it as a preceding modifier ("eCRF polje", "eCRF status") or as apposition after an inflectable noun: "obrazac eCRF" (m., gen. obrasca eCRF, pl. obrasci eCRF) when grammar needs case forms; never "eCRF-a"
+eCRF field | eCRF polje | n., gen. eCRF polja, pl. eCRF polja, gen. pl. eCRF polja
+eCRF issue | upit za pojašnjenje | m., gen. upita za pojašnjenje, pl. upiti za pojašnjenje, gen. pl. upita za pojašnjenje; a data clarification request on an eCRF value ("eCRF upit za pojašnjenje" where the eCRF must be named); short "upit" when the context is clear; never English "issue"/"query", never "problem"
+eCRF status | eCRF status | m., gen. eCRF statusa; "eCRF status type" = "vrsta eCRF statusa"
+input field | polje za unos | n., gen. polja za unos, pl. polja za unos, gen. pl. polja za unos; reusable field definition
+selection set value | vrijednost odabira | f., gen. vrijednosti odabira, pl. vrijednosti odabira; one option of a single/multiple choice field; "opcija" (f.) acceptable in tooltips
+inquiry | upitnik | m., gen. upitnika, pl. upitnici, gen. pl. upitnika; trial-specific form filled per proband outside visits; "inquiry value" = "vrijednost upitnika"; do not confuse with "upit" (eCRF issue)
+proband list | popis ispitanika | m., gen. popisa ispitanika
+proband list entry | unos na popisu ispitanika | m., pl. unosi na popisu ispitanika; short "unos" when context is clear
+proband list attribute | atribut popisa ispitanika | m., pl. atributi popisa ispitanika
+proband list status | status na popisu ispitanika | m.; "status type" = "vrsta statusa"
+enrollment status | status uključenja | m.; enrollment = "uključenje (u ispitivanje)", enroll = "uključiti u ispitivanje", enrolled = "uključen"
+visit | posjet | m., gen. posjeta, pl. posjeti, gen. pl. posjeta; study visit; never "vizita" (ward round)
+visit schedule | raspored posjeta | m., gen. rasporeda posjeta
+visit schedule item | stavka rasporeda posjeta | f., pl. stavke rasporeda posjeta
+group (proband group) | skupina | f., pl. skupine; trial arm/proband group (not "grupa"); "ruka ispitivanja" (f.) only where EN says "arm"
+randomization | randomizacija | f.; verb "randomizirati", adj. "randomiziran (-a, -o)"
+stratification | stratifikacija | f.; "stratum" = "stratum" (m.)
+screening | probir | m., gen. probira; established Croatian clinical-research term ("posjet probira", "neuspjeli probir" = screening failure); never English "screening"
+timeline / timeline event | vremenska crta / događaj na vremenskoj crti | f. / m.; pl. događaji
+duty roster / duty roster turn | raspored smjena / smjena | m. / f. (pl. smjene); staff shift planning
+journal / journal entry | dnevnik / zapis u dnevniku | m. / m.; change log and notes kept per record
+audit trail | revizijski trag | m., gen. revizijskog traga
+mass mail | skupna poruka e-pošte | f., pl. skupne poruke e-pošte; short "skupna poruka" when context is clear; bulk e-mail to probands
+course / course participation | tečaj / sudjelovanje na tečaju | m. (gen. tečaja, pl. tečajevi) / n.
+lecturer | predavač | m., pl. predavači
+CV (curriculum vitae) | životopis; CV | m.; keep "CV" (uninflected) where EN uses the abbreviation in tight labels
+training record | potvrda o osposobljavanju | f., pl. potvrde o osposobljavanju; training = "osposobljavanje" (n.) / "edukacija" (f.) in running text
+inventory / booking | inventar / rezervacija | m. / f.; "inventory item" = "stavka inventara"
+maintenance | održavanje | n.; "maintenance schedule" = "raspored održavanja"
+reimbursement / money transfer | naknada / isplata | f. / f.; payments to probands; "bankovni prijenos" (m.) only for an explicit bank transfer
+tag (proband/staff/inventory/trial tag) | podatak; dodatni podatak | m., gen. podatka, pl. podaci, gen. pl. podataka; e.g. "podaci ispitanika", "podatak ispitivanja"; "dodatni podatak" where "podatak" alone would be ambiguous; never "oznaka" or "tag"
+privacy consent | privola za obradu osobnih podataka | f.; short "GDPR privola" only in tight column headers
+auto-delete | automatsko brisanje | n.; "auto-delete deadline" = "rok za automatsko brisanje"
+permission profile | profil ovlasti | m.; permission = "ovlast" (f., pl. ovlasti)
+criteria / criterion / query | kriteriji / kriterij / pretraga | m. pl. / m. / f.; saved search query = "spremljena pretraga"; keep "upit" for eCRF issues only
+job | zadatak | m., gen. zadatka, pl. zadaci, gen. pl. zadataka; background task
+notification | obavijest | f., gen. obavijesti, pl. obavijesti
+reminder | podsjetnik | m.; "reminder period" = "razdoblje podsjetnika"
+file / hyperlink | datoteka / poveznica | f. / f.; "hiperveza" never
+signature (verify signature) | potpis / provjeri potpis | m.; noun "provjera potpisa"
+lockdown / locked | zaključavanje / zaključan (-a, -o) | n.; verbs "zaključati / otključati"
+alias | alias | m., gen. aliasa, pl. aliasi; pseudonym of a proband
+Signup | Signup | product name, keep uninflected ("portal Signup" when inflection is needed)
+# Recurring UI terms
+Save | Spremi | button; "Save timestamp" = "Vrijeme spremanja"
+Delete / deletion | Izbriši / brisanje | "Marked for deletion" = "Označeno za brisanje"; "Please leave a reason for deletion." = "Navedite razlog brisanja."
+Add | Dodaj | button
+Create new | Novi / Nova / Novo | agree with noun gender (novo ispitivanje, novi ispitanik, novi posjet, nova skupina); verb "stvoriti"
+Edit | Uredi | permission names: "Create/Edit/Delete" = "Stvaranje/uređivanje/brisanje"
+View | Prikaži; pregled | "View inventory" (permission) = "Pregled inventara"
+Open | Otvori |
+Close / Back | Zatvori / Natrag |
+Pick / Pick several | Odaberi / Odaberi više | picker = "odabir"; "Clear selected" = "Poništi odabir"
+Search / Filter | Pretraži / Filtar | "Filter for ..." = "Filtriraj prema ..."; noun "pretraga" (f.)
+Export / Import | Izvezi / Uvezi | nouns "izvoz / uvoz" (m.)
+Load / Error loading ... | Učitaj / Pogreška pri učitavanju ... | always "pogreška", never "greška"
+Reset / Refresh | Vrati na zadano / Osvježi |
+Cancel / Apply / Confirm | Odustani / Primijeni / Potvrdi |
+Upload / Download | Prenesi / Preuzmi | noun "prijenos" / "preuzimanje"
+record | zapis | m., pl. zapisi
+entry | unos; stavka | "unos" (m.) for log/list rows, "stavka" (f.) for schedule/list items
+ID | ID | keep uninflected; "ID ispitanika", "ID ispitivanja"
+Click this button to ... | Kliknite ovaj gumb za ... | + verbal noun in genitive: "Click this button to open the trial." = "Kliknite ovaj gumb za otvaranje ispitivanja."; "da biste ..." where a verbal noun is awkward
+Do you want to ...? | Želite li ...? | "Are you sure ...?" = "Jeste li sigurni da ...?"
+Specify if ... / Optionally specify ... | Navedite je li ... / Po želji navedite ... |
+Please ... | polite imperative | "Please enter ..." = "Unesite ..."; "molimo" only where EN stresses "please"
+... required | ... je obavezan/-na/-no | lowercase messages: "file required" = "datoteka je obavezna"; agree in gender
+invalid ... | nevažeći/-a/-e ... | lowercase messages: "invalid visit" = "nevažeći posjet"
+comment / title / description / name | komentar / naslov / opis / naziv | all m.; "name" of a person = "ime"
+date / timestamp / due date | datum / vremenska oznaka / rok | "Real timestamp" = "stvarno vrijeme"
+validity period / period | razdoblje valjanosti / razdoblje |
+status type | vrsta statusa | f.
+active / inactive | aktivan / neaktivan (-na, -no) |
+active user | aktivni korisnik | permission names: "site of active user" = "centar aktivnog korisnika"; "all sites" = "svi centri"
+system message | poruka sustava | f.
+template / preset | predložak / unaprijed zadana postavka | m. / f.
+settings / password | postavke / lozinka | f. pl. / f.
+login / logout | prijava / odjava | verbs "prijaviti se / odjaviti se"
+e-mail / e-mail address | e-pošta / adresa e-pošte | f.; "e-mail" acceptable only in tight column headers
+first name / last name / zip code | ime / prezime / poštanski broj |
+account number / bank code | broj računa / šifra banke | keep IBAN, BIC
+calendar / preview | kalendar / pretpregled | m. / m.
+Show in ... | Prikaži u ... |
+Yes / No | Da / Ne |

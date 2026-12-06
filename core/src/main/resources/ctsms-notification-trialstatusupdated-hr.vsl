@@ -1,30 +1,30 @@
-Poštovani $trial_name članu tima za suđenje ili članu odjela. $trial_department,
+Poštovani člane tima ispitivanja $trial_name ili djelatniče centra $trial_department,
 
-ovo je obavijest za sljedeći događaj:
+ovo je obavijest o sljedećem događaju:
 
    $type
 
-   • Probni kod:   $trial_name
-   • Naslov probe:  $trial_title
-   • Sudski odjel:  $trial_department
+   • Šifra ispitivanja:  $trial_name
+   • Naziv ispitivanja:  $trial_title
+   • Centar ispitivanja: $trial_department
 
-   • Status probe: $trial_status
+   • Status ispitivanja: $trial_status
 #if($notification.trial.status.lockdown)
-   • Zaključavanje: nema daljnjih izmjena ispitivanja i povezanih zapisa.
+   • Zaključavanje: nisu moguće daljnje izmjene ispitivanja ni povezanih zapisa.
 #end
 #if(!$notification.trial.status.lockdown && $notification.trial.inquiryValueInputEnabled)
-   • Omogućeni su unosi vrijednosti upita.
+   • Unos vrijednosti upitnika je omogućen.
 #else
-   • Unosi vrijednosti upita su onemogućeni.
+   • Unos vrijednosti upitnika je onemogućen.
 #end
 
-Molimo pripremite se i/ili poduzmite odgovarajuće radnje.
+Molimo Vas da se pripremite i/ili poduzmete odgovarajuće mjere.
 
-Hvala vam!
+Hvala!
 
-Ovo je sistemski generirana e-pošta stvorena $generated_on, možda je u međuvremenu zastarjela. Ne odgovaraj.
+Ovo je automatski generirana poruka e-pošte stvorena $generated_on; u međuvremenu je možda zastarjela. Ne odgovarajte na nju.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Primjer: $instance_name
+Instanca: $instance_name
