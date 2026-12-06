@@ -174,6 +174,18 @@ public final class ExecUtil {
 	 * (the login verifies it). Null if the token cannot be read.
 	 */
 	public static String getJwtUsername(String jwt) {
+		return getJwtStringClaim(jwt, "username");
+	}
+
+	/**
+	 * The user id a JWT names (its subject claim), which stays the same when the user is renamed: not verified here (the
+	 * login verifies it). Null if the token cannot be read.
+	 */
+	public static String getJwtSubject(String jwt) {
+		return getJwtStringClaim(jwt, "sub");
+	}
+
+	private static String getJwtStringClaim(String jwt, String claim) {
 		if (jwt == null) {
 			return null;
 		}
@@ -183,7 +195,8 @@ public final class ExecUtil {
 		}
 		try {
 			String payload = new String(java.util.Base64.getUrlDecoder().decode(parts[1]), java.nio.charset.StandardCharsets.UTF_8);
-			java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("\"username\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(payload);
+			java.util.regex.Matcher matcher = java.util.regex.Pattern
+					.compile("\"" + java.util.regex.Pattern.quote(claim) + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(payload);
 			return matcher.find() ? matcher.group(1) : null;
 		} catch (IllegalArgumentException e) {
 			return null;
