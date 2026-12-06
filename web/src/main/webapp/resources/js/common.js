@@ -2005,9 +2005,14 @@ jQuery(document).ajaxComplete(function() {
 
 var JOB_LIST_POLL_INTERVAL_MS = 3000;
 var JOB_LIST_POLL_MAX_COUNT = 600; // 30 min at the 3 s poll interval
+// a list showing jobs run every few minutes by the job dispatcher (e.g. send notifications) is
+// reloaded at this slower interval, so their status and last run show without reloading the page
+var JOB_LIST_FREQUENT_POLL_INTERVAL_MS = 60000;
 var jobListPollCount = 0;
 var jobListPollTimer = null;
+var jobListPollTimerInterval = null;
 var jobListPollPending = false;
+var jobListPollPendingInterval = null;
 
 function updateJobListPoll(polled) {
 	if (typeof pollJobList !== "function") {
@@ -2015,24 +2020,35 @@ function updateJobListPoll(polled) {
 	}
 	if (polled) {
 		jobListPollPending = false;
-		jobListPollCount++;
+		// only the polls of running jobs use up their time budget
+		if (jobListPollPendingInterval == JOB_LIST_POLL_INTERVAL_MS) {
+			jobListPollCount++;
+		}
 	} else {
 		// a user action (start, load, paging, ...) gives a stuck job a fresh time budget
 		jobListPollCount = 0;
 	}
+	var interval = null;
 	if (jQuery(".ctsms-job-running").length > 0 && jobListPollCount < JOB_LIST_POLL_MAX_COUNT) {
-		// the next poll is scheduled only after the previous one completed,
-		// so polls never pile up in the ajax queue
-		if (jobListPollTimer == null && !jobListPollPending) {
-			jobListPollTimer = setTimeout(function() {
-				jobListPollTimer = null;
-				jobListPollPending = true;
-				pollJobList();
-			}, JOB_LIST_POLL_INTERVAL_MS);
-		}
-	} else if (jobListPollTimer != null) {
+		interval = JOB_LIST_POLL_INTERVAL_MS;
+	} else if (jQuery(".ctsms-job-frequent").length > 0) {
+		interval = JOB_LIST_FREQUENT_POLL_INTERVAL_MS;
+	}
+	if (jobListPollTimer != null && jobListPollTimerInterval != interval) {
+		// e.g. a job started: the slow poll is replaced by the fast one
 		clearTimeout(jobListPollTimer);
 		jobListPollTimer = null;
+	}
+	// the next poll is scheduled only after the previous one completed,
+	// so polls never pile up in the ajax queue
+	if (interval != null && jobListPollTimer == null && !jobListPollPending) {
+		jobListPollTimerInterval = interval;
+		jobListPollTimer = setTimeout(function() {
+			jobListPollTimer = null;
+			jobListPollPending = true;
+			jobListPollPendingInterval = interval;
+			pollJobList();
+		}, interval);
 	}
 }
 
