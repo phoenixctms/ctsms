@@ -40,8 +40,16 @@
 				<p:ajax event="filter" oncomplete="updateJobListPoll()" />
 				<p:ajax event="rowSelect" update="#{namingContainer}:job_input" />
 				<f:facet name="header">
-					<h:outputText
-						value="#{jobBean.jobModel.rowCount} #{labels.job_job_list_header}" />
+					<h:panelGrid columns="2" cellpadding="0"
+						columnClasses="ctsms-datatable-header-text-column,ctsms-datatable-header-button-column">
+						<h:outputText
+							value="#{jobBean.jobModel.rowCount} #{labels.job_job_list_header}" />
+						<p:commandButton type="button"
+							title="#{labels.open_table_columns_dialog_button_label}"
+							icon="ui-icon ui-icon-wrench"
+							styleClass="ctsms-list-header-button"
+							onclick="jobTableColumnsDialog.show()" />
+					</h:panelGrid>
 				</f:facet>
 				<p:column sortBy="#{job.vo.id}">
 					<f:facet name="header">
@@ -69,6 +77,7 @@
 					filterBy="#{job.vo.type.frequent}"
 					filterOptions="#{sessionScopeBean.filterBooleans}"
 					rendered="#{!jobBean.criteriaJob}">
+					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{labels.job_job_list_frequent_column}" />
 					</f:facet>
@@ -80,6 +89,7 @@
 					filterBy="#{job.vo.type.daily}"
 					filterOptions="#{sessionScopeBean.filterBooleans}"
 					rendered="#{!jobBean.criteriaJob}">
+					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{labels.job_job_list_daily_column}" />
 					</f:facet>
@@ -91,6 +101,7 @@
 					filterBy="#{job.vo.type.weekly}"
 					filterOptions="#{sessionScopeBean.filterBooleans}"
 					rendered="#{!jobBean.criteriaJob}">
+					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{labels.job_job_list_weekly_column}" />
 					</f:facet>
@@ -102,6 +113,7 @@
 					filterBy="#{job.vo.type.monthly}"
 					filterOptions="#{sessionScopeBean.filterBooleans}"
 					rendered="#{!jobBean.criteriaJob}">
+					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{labels.job_job_list_monthly_column}" />
 					</f:facet>
@@ -345,6 +357,10 @@
 				</script>
 			</p:panel>
 		</h:panelGrid>
+		<ui:include src="tableColumnsDialog.xhtml">
+			<ui:param name="tableColumnsDialog" value="jobTableColumnsDialog" />
+			<ui:param name="dataTableId" value="#{namingContainer}:job_list" />
+		</ui:include>
 	</ui:composition>
 </h:body>
 </html>
