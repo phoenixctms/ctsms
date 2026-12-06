@@ -202,12 +202,12 @@ public class JobRunner {
 		Iterator<String> it = names.iterator();
 		while (it.hasNext()) {
 			String name = it.next();
-			String cronUser = getCronUser(name);
+			String cronUser = getCronUserKey(name);
 			if (cronUser != null) {
 				String first = secretByCronUser.putIfAbsent(cronUser, name);
 				if (first != null) {
 					skipped++;
-					jobOutput.println("secret " + name + ": skipped, same cron user " + cronUser + " as secret " + first);
+					jobOutput.println("secret " + name + ": skipped, same cron " + cronUser + " as secret " + first);
 					continue;
 				}
 			}
@@ -239,13 +239,19 @@ public class JobRunner {
 	}
 
 	/**
-	 * The cron user a secret logs in as (the username claim of its JWT, or its username), null if the secret cannot be
-	 * read: the department's DBTool then reports the error.
+	 * The cron user a secret logs in as: the user id of its JWT (the subject, which stays the same when the user is renamed,
+	 * while the username claim keeps the old name), or the username of a username/password secret. A JWT and a
+	 * username/password secret of the same user give different keys, so both are started (the department lock still
+	 * skips the second one). Null if the secret cannot be read: the department's DBTool then reports the error.
 	 */
-	private static String getCronUser(String secretName) {
+	private static String getCronUserKey(String secretName) {
 		try {
 			AuthenticationVO auth = ExecUtil.getAuthenticationFromSecret(secretName);
-			return !CommonUtil.isEmptyString(auth.getJwt()) ? ExecUtil.getJwtUsername(auth.getJwt()) : auth.getUsername();
+			if (!CommonUtil.isEmptyString(auth.getJwt())) {
+				String userId = ExecUtil.getJwtSubject(auth.getJwt());
+				return userId != null ? "user id " + userId : null;
+			}
+			return !CommonUtil.isEmptyString(auth.getUsername()) ? "user " + auth.getUsername() : null;
 		} catch (IOException | RuntimeException e) {
 			return null;
 		}
