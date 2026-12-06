@@ -1461,5 +1461,14 @@ if get_database_version() < '010901031' then
 
 end if;
 
+if get_database_version() < '010901032' then
+  -- a localization text revision may have no author, like a site: written by an upgrade script (e.g. the site names moved
+  -- from the .properties files into the database) instead of a user:
+  alter table L10N_TEXT alter column MODIFIED_USER_FK drop not null;
+
+  perform set_database_version('010901032');
+
+end if;
+
 end
 $$;
