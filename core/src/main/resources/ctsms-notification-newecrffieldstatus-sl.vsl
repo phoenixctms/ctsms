@@ -1,32 +1,32 @@
-Spoštovani $ecrffieldstatusentry_listentry_trial_name član poskusne skupine ali član odd. $ecrffieldstatusentry_listentry_trial_department,
+Spoštovani član skupine preskušanja $ecrffieldstatusentry_listentry_trial_name oziroma član centra $ecrffieldstatusentry_listentry_trial_department,
 
-to je obvestilo za naslednji dogodek:
+obveščamo vas o naslednjem dogodku:
 
    $type
 
-   • Preizkus:              $ecrffieldstatusentry_listentry_trial_name
-   • Preizkusni oddelek:   $ecrffieldstatusentry_listentry_trial_department
-   • Proband: #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
+   • Preskušanje:          $ecrffieldstatusentry_listentry_trial_name
+   • Center preskušanja:   $ecrffieldstatusentry_listentry_trial_department
+   • Preskušanec:          #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
 
-   • eCRF:               $ecrffieldstatusentry_ecrffield_ecrf_name
+   • eCRF:                 $ecrffieldstatusentry_ecrffield_ecrf_name
 #if($notification.ecrfFieldStatusEntry.listEntry.group)
-   • Skupina probandov:      $notification.ecrfFieldStatusEntry.listEntry.group.title
+   • Skupina preskušancev: $notification.ecrfFieldStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfFieldStatusEntry.visit)
-   • Obiščite:              $notification.ecrfFieldStatusEntry.visit.title
+   • Obisk:                $notification.ecrfFieldStatusEntry.visit.title
 #end
-   • razdelek eCRF:       $ecrffieldstatusentry_ecrffield_section
-   • Vnosno polje:        ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
+   • Razdelek eCRF:        $ecrffieldstatusentry_ecrffield_section
+   • Vnosno polje:         ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
 #if($notification.ecrfFieldStatusEntry.ecrfField.series)
-   • Kazalo:              $ecrffieldstatusentry_index
+   • Indeks:               $ecrffieldstatusentry_index
 #end
 
-   • Stanje težave z eCRF:  $ecrffieldstatusentry_status
+   • Status zahteve:       $ecrffieldstatusentry_status
 
-   • Spremenjeno: #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
+   • Spremenil:            #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
 
 
-komentar:
+Komentar:
 
 $ecrffieldstatusentry_comment
 
@@ -36,23 +36,23 @@ $ecrffieldstatusentry_comment
 #if(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldStatusEntryOutVO")
    • $log.status.name: $!log.comment
 #elseif(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO")
-   • saved (#if($string_utils.isEmpty($log.reasonForChange))version $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
+   • shranjeno (#if($string_utils.isEmpty($log.reasonForChange))različica $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
 #end
 #end
 
 #end#if(!$notification.ecrfFieldStatusEntry.status.resolved)
-Za rešitev težave z eCRF preverite vnos podatkov:
+Preverite vnesene podatke, da razrešite zahtevo za pojasnilo eCRF:
 
    $http_base_url/shared/ecrfSection.jsf?issueid=$ecrffieldstatusentry_id
 #else
-Zadeva eCRF je zaključena.
+Zahteva za pojasnilo eCRF je zaprta.
 #end
 
-Hvala vam!
+Hvala!
 
-To je sistemsko ustvarjeno e-poštno sporočilo, ustvarjeno dne $generated_on, morda je medtem zastarelo. Ne odgovorite.
+To e-poštno sporočilo je sistem samodejno ustvaril dne $generated_on, zato vsebina morda ni več aktualna. Ne odgovarjajte nanj.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Primer: $instance_name
+Instanca: $instance_name

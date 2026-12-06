@@ -1,40 +1,40 @@
 Spoštovani $staff_firstname,
 
-to je obvestilo za naslednji dogodek:
+obveščamo vas o naslednjem dogodku:
 
    $type
 
-   • Preizkus:          $dutyrosterturn_trial_name
-   • Dajatve od:      $dutyrosterturn_start
-   • Dolžnost do:        $dutyrosterturn_stop
+   • Preskušanje:    $dutyrosterturn_trial_name
+   • Izmena od:      $dutyrosterturn_start
+   • Izmena do:      $dutyrosterturn_stop
 
-   • Koledar:       $dutyrosterturn_calendar
-   • Naziv dolžnosti:     $dutyrosterturn_title
-   • Obiščite:          $dutyrosterturn_visitscheduleitem_name
+   • Koledar:        $dutyrosterturn_calendar
+   • Naziv izmene:   $dutyrosterturn_title
+   • Obisk:          $dutyrosterturn_visitscheduleitem_name
 
-   • Osebje:          $dutyrosterturn_staff_name
+   • Oseba:          $dutyrosterturn_staff_name
 #if($notification.dutyRosterTurn.selfAllocatable)
-   • Samododelljivi.
+   • Samoprijava na izmeno je mogoča.
 #else
-   • Brez samododeljevanja.
+   • Samoprijava na izmeno ni mogoča.
 #end
 
-   • Spremenjeno: #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+   • Spremenil:      #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
 
 
-Dežurni komentar:
+Komentar izmene:
 
 $dutyrosterturn_comment
 
-Razporeditve dolžnosti so obvezne in se lahko spreminjajo, dokler niso dokončno zamrznjene. Najnovejši pregled je dostopen na spodnji strani:
+Razporeditve izmen so obvezujoče in se lahko spreminjajo, dokler niso dokončno zamrznjene. Aktualni pregled je na voljo na spodnji strani:
 
    $http_base_url/trial/dutyRosterSchedule.jsf.
 
-Hvala vam!
+Hvala!
 
-To je sistemsko ustvarjeno e-poštno sporočilo, ustvarjeno dne $generated_on, morda je medtem zastarelo. Ne odgovorite.
+To e-poštno sporočilo je sistem samodejno ustvaril dne $generated_on, zato vsebina morda ni več aktualna. Ne odgovarjajte nanj.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Primer: $instance_name
+Instanca: $instance_name

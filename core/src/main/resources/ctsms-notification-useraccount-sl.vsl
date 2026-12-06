@@ -1,21 +1,21 @@
 Spoštovani $user_identity_firstname,
 
-vaš ${application.abbreviation} račun je bil #if($new_user)ustvarjen#{else}spremenjen#end.
+vaš uporabniški račun ${application.abbreviation} je bil #if($new_user)ustvarjen#{else}spremenjen#end.
 
    • Uporabniško ime:   $user_name
 #if($local_auth_method)
 #if($new_user)
-   • Administrator vam bo sporočil dejansko geslo.
+   • Dejansko geslo vam bo sporočil skrbnik.
 #else
    • Geslo ostane nespremenjeno.
 #end
 #elseif($ldap_auth_method)
-   • Geslo za uporabo je vaše geslo MUG.
+   • Uporabite svoje geslo MUG.
 
 #if($new_user)
-Ob prvi prijavi kot obvezno "lokalno geslo" vnesite geslo, ki vam ga je dal administrator.
+Pri prvi prijavi kot obvezno "lokalno geslo" vnesite geslo, ki vam ga je sporočil skrbnik.
 #else
-Ko se naslednjič prijavite, vnesite svoje trenutno geslo kot obvezno "lokalno geslo".
+Pri naslednji prijavi kot obvezno "lokalno geslo" vnesite svoje trenutno geslo.
 #end
 #end
 
@@ -25,13 +25,13 @@ Sistem je dostopen na spodnji strani:
    $http_base_url
 
 #end
-POMEMBNO: Račun vam omogoča branje osebnih podatkov subjektov, ki so jih registrirali uporabniki oddelka »$user_department«. Da bi ohranili zasebnost podatkov, morajo biti poverilnice računa tajne. Nikoli ne boste morali vnesti poverilnic prek e-pošte ali strežnikov, razen »$http_domain_name«.
+POMEMBNO: Ta račun vam omogoča branje osebnih podatkov preskušancev, ki so jih registrirali uporabniki centra "$user_department". Zaradi varstva podatkov morate podatke za prijavo hraniti v tajnosti. Nikoli vas ne bomo prosili, da podatke za prijavo posredujete po e-pošti ali na drugem strežniku kot "$http_domain_name".
 
-Hvala vam!
+Hvala!
 
-To je sistemsko ustvarjeno e-poštno sporočilo, ustvarjeno dne $generated_on, morda je medtem zastarelo. Ne odgovorite.
+To e-poštno sporočilo je sistem samodejno ustvaril dne $generated_on, zato vsebina morda ni več aktualna. Ne odgovarjajte nanj.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Primer: $instance_name
+Instanca: $instance_name

@@ -1,46 +1,46 @@
-Spoštovani $ecrfstatusentry_listentry_trial_name član poskusne skupine ali član odd. $ecrfstatusentry_listentry_trial_department,
+Spoštovani član skupine preskušanja $ecrfstatusentry_listentry_trial_name oziroma član centra $ecrfstatusentry_listentry_trial_department,
 
-to je obvestilo za naslednji dogodek:
+obveščamo vas o naslednjem dogodku:
 
    $type
 
-   • Preizkus:                $ecrfstatusentry_listentry_trial_name
-   • Preizkusni oddelek:     $ecrfstatusentry_listentry_trial_department
-   • Proband: #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+   • Preskušanje:          $ecrfstatusentry_listentry_trial_name
+   • Center preskušanja:   $ecrfstatusentry_listentry_trial_department
+   • Preskušanec:          #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
 
    • eCRF:                 $ecrfstatusentry_ecrf_name
 #if($notification.ecrfStatusEntry.listEntry.group)
-   • Skupina probandov:        $notification.ecrfStatusEntry.listEntry.group.title
+   • Skupina preskušancev: $notification.ecrfStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfStatusEntry.visit)
-   • Obiščite:                $notification.ecrfStatusEntry.visit.title
+   • Obisk:                $notification.ecrfStatusEntry.visit.title
 #end
 
-   • Stanje eCRF:          $ecrfstatusentry_status
+   • Status eCRF:          $ecrfstatusentry_status
 #if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
-   • Preverjanje vnosa:     $ecrfstatusentry_validationresponsemsg
-   • Časovni žig potrditve: $ecrfstatusentry_validationtimestamp
+   • Preverjanje vnosa:    $ecrfstatusentry_validationresponsemsg
+   • Čas preverjanja:      $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
    • $ecrfstatusentry_validationresponsemsg
-   • Časovni žig:            $ecrfstatusentry_validationtimestamp
+   • Čas:                  $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
-   • Potrditev vnosa je v teku.
+   • Preverjanje vnosa je v teku.
 #end
 
-   • Spremenjeno: #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+   • Spremenil:            #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
 
 
 #if(!$notification.ecrfStatusEntry.status.done)
-Nadaljujte z naslednjimi koraki, da dokončate vnos podatkov eCRF.
+Nadaljujte z naslednjimi koraki, da dokončate vnos podatkov v eCRF.
 #else
-Vnos podatkov eCRF je končan.
+Vnos podatkov v eCRF je zaključen.
 #end
 
-Hvala vam!
+Hvala!
 
-To je sistemsko ustvarjeno e-poštno sporočilo, ustvarjeno dne $generated_on, morda je medtem zastarelo. Ne odgovorite.
+To e-poštno sporočilo je sistem samodejno ustvaril dne $generated_on, zato vsebina morda ni več aktualna. Ne odgovarjajte nanj.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Primer: $instance_name
+Instanca: $instance_name
