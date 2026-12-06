@@ -2,6 +2,7 @@ package org.phoenixctms.ctsms.executable;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 
@@ -195,9 +196,21 @@ public class JobRunner {
 		ArrayList<Process> processes = new ArrayList<Process>(names.size());
 		ArrayList<String> started = new ArrayList<String>(names.size());
 		int failed = 0;
+		int skipped = 0;
+		// the first secret (by name) of each cron user: a copy of a secret (e.g. cron/mysite.bak) would run the department twice
+		HashMap<String, String> secretByCronUser = new HashMap<String, String>();
 		Iterator<String> it = names.iterator();
 		while (it.hasNext()) {
 			String name = it.next();
+			String cronUser = getCronUser(name);
+			if (cronUser != null) {
+				String first = secretByCronUser.putIfAbsent(cronUser, name);
+				if (first != null) {
+					skipped++;
+					jobOutput.println("secret " + name + ": skipped, same cron user " + cronUser + " as secret " + first);
+					continue;
+				}
+			}
 			ArrayList<String> command = new ArrayList<String>(arguments);
 			command.add(name);
 			ProcessBuilder processBuilder = new ProcessBuilder(CoreUtil.getDbToolCommand(command.toArray(new String[command.size()])));
@@ -220,9 +233,22 @@ public class JobRunner {
 			}
 		}
 		if (failed > 0) {
-			throw new Exception(failed + " of " + names.size() + " departments failed");
+			throw new Exception(failed + " of " + (names.size() - skipped) + " departments failed");
 		}
-		return names.size();
+		return names.size() - skipped;
+	}
+
+	/**
+	 * The cron user a secret logs in as (the username claim of its JWT, or its username), null if the secret cannot be
+	 * read: the department's DBTool then reports the error.
+	 */
+	private static String getCronUser(String secretName) {
+		try {
+			AuthenticationVO auth = ExecUtil.getAuthenticationFromSecret(secretName);
+			return !CommonUtil.isEmptyString(auth.getJwt()) ? ExecUtil.getJwtUsername(auth.getJwt()) : auth.getUsername();
+		} catch (IOException | RuntimeException e) {
+			return null;
+		}
 	}
 
 	/**
