@@ -8,6 +8,9 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -15,7 +18,6 @@ import javax.annotation.PostConstruct;
 import javax.faces.application.FacesMessage;
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.ViewScoped;
-import javax.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
@@ -127,12 +129,13 @@ public class DepartmentSignupSettingsBean extends ManagedBeanBase {
 
 	private SignupInstanceInVO in;
 	private SignupInstanceOutVO out;
-	private ArrayList<SelectItem> signupInstances;
+	// the saved signup instances: id by name
+	private TreeMap<String, Long> signupInstanceIds;
 
 	public DepartmentSignupSettingsBean() {
 		super();
 		in = new SignupInstanceInVO();
-		signupInstances = new ArrayList<SelectItem>();
+		signupInstanceIds = new TreeMap<String, Long>();
 	}
 
 	@Override
@@ -225,14 +228,39 @@ public class DepartmentSignupSettingsBean extends ManagedBeanBase {
 	}
 
 	/**
-	 * The selected signup instance (dropdown), null for a new one.
+	 * The names of the saved signup instances containing the query (case-insensitive); a name not in the list is a new one.
 	 */
-	public Long getSignupInstanceId() {
-		return out != null ? out.getId() : null;
+	public List<String> completeSignupInstanceName(String query) {
+		ArrayList<String> result = new ArrayList<String>();
+		String lowerCaseQuery = query != null ? query.trim().toLowerCase(Locale.ROOT) : "";
+		Iterator<String> it = signupInstanceIds.keySet().iterator();
+		while (it.hasNext()) {
+			String name = it.next();
+			if (name.toLowerCase(Locale.ROOT).contains(lowerCaseQuery)) {
+				result.add(name);
+			}
+		}
+		return result;
 	}
 
-	public ArrayList<SelectItem> getSignupInstances() {
-		return signupInstances;
+	/**
+	 * The name was entered or picked: a saved signup instance of that name is loaded (to change or delete it), another name is
+	 * a new one (to add): the settings in the editor are kept, so a signup instance can be copied (or renamed: added under the
+	 * new name, the old one deleted).
+	 */
+	public void handleSignupInstanceNameChange() {
+		String name = in.getName() != null ? in.getName().trim() : null;
+		in.setName(name);
+		Long id = name != null ? signupInstanceIds.get(name) : null;
+		if (id != null) {
+			if (out == null || !id.equals(out.getId())) {
+				loadAction(id);
+			}
+		} else if (out != null) {
+			out = null;
+			in.setId(null);
+			in.setVersion(null);
+		}
 	}
 
 	@PostConstruct
@@ -278,7 +306,7 @@ public class DepartmentSignupSettingsBean extends ManagedBeanBase {
 
 	@Override
 	public String loadAction() {
-		return loadAction(getSignupInstanceId());
+		return loadAction(out != null ? out.getId() : null);
 	}
 
 	@Override
@@ -303,8 +331,7 @@ public class DepartmentSignupSettingsBean extends ManagedBeanBase {
 	}
 
 	private void loadSignupInstances() {
-		signupInstances = new ArrayList<SelectItem>();
-		signupInstances.add(new SelectItem(null, Messages.getString(MessageCodes.DEPARTMENT_SIGNUP_INSTANCE_NEW_LABEL)));
+		signupInstanceIds = new TreeMap<String, Long>();
 		Collection<SignupInstanceOutVO> list = null;
 		try {
 			list = WebUtil.getServiceLocator().getDepartmentService().getSignupInstances(WebUtil.getAuthentication());
@@ -318,7 +345,7 @@ public class DepartmentSignupSettingsBean extends ManagedBeanBase {
 			Iterator<SignupInstanceOutVO> it = list.iterator();
 			while (it.hasNext()) {
 				SignupInstanceOutVO signupInstance = it.next();
-				signupInstances.add(new SelectItem(signupInstance.getId(), signupInstance.getName()));
+				signupInstanceIds.put(signupInstance.getName(), signupInstance.getId());
 			}
 		}
 	}
@@ -328,15 +355,6 @@ public class DepartmentSignupSettingsBean extends ManagedBeanBase {
 		out = null;
 		initIn();
 		return RESET_OUTCOME;
-	}
-
-	/**
-	 * Selects a signup instance from the dropdown (null: a new one).
-	 */
-	public void setSignupInstanceId(Long signupInstanceId) {
-		if (signupInstanceId == null ? out != null : (out == null || !signupInstanceId.equals(out.getId()))) {
-			loadAction(signupInstanceId);
-		}
 	}
 
 	@Override

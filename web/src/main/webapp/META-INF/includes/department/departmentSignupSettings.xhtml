@@ -26,26 +26,30 @@
 					</f:facet>
 					<h:panelGrid columns="3" cellpadding="2"
 						columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
-						<h:outputLabel for="signupinstance" value="#{departmentlabels.signup_instance_label}" />
+						<h:outputLabel for="signupinstancename" value="#{departmentlabels.signup_instance_label}" />
 						<h:panelGroup>
-							<p:selectOneMenu id="signupinstance"
-								value="#{departmentSignupSettingsBean.signupInstanceId}"
-								styleClass="ctsms-control">
-								<f:selectItems value="#{departmentSignupSettingsBean.signupInstances}" />
-								<p:ajax process="@this"
+							<p:autoComplete id="signupinstancename"
+								value="#{departmentSignupSettingsBean.in.name}"
+								required="true" label="#{departmentlabels.signup_instance_name}"
+								styleClass="ctsms-control"
+								minQueryLength="0"
+								maxResults="#{autoCompleteMaxResultsCategory}"
+								queryDelay="#{autoCompleteQueryDelayCategory}"
+								dropdown="true"
+								global="#{autoCompleteGlobalCategory}"
+								scrollHeight="#{autoCompleteScrollHeightCategory}"
+								forceSelection="false"
+								completeMethod="#{departmentSignupSettingsBean.completeSignupInstanceName}">
+								<!-- a saved signup instance of the name is loaded, another name is a new one: -->
+								<p:ajax event="itemSelect" process="@this"
+									listener="#{departmentSignupSettingsBean.handleSignupInstanceNameChange}"
 									update=":tabView:departmentsignupsettings_form:signupsettings_input" />
-							</p:selectOneMenu>
-							<p:tooltip rendered="#{enableTooltips}" for="signupinstance">
-								<h:outputText value="#{departmentlabels.signup_instance_tooltip}" escape="false" />
-							</p:tooltip>
-						</h:panelGroup>
-						<p:message for="signupinstance" />
-						<h:outputLabel for="signupinstancename" value="#{departmentlabels.signup_instance_name_label}" />
-						<h:panelGroup>
-							<p:inputText id="signupinstancename" value="#{departmentSignupSettingsBean.in.name}"
-								required="true" label="#{departmentlabels.signup_instance_name}" styleClass="ctsms-control" />
+								<p:ajax event="change" process="@this"
+									listener="#{departmentSignupSettingsBean.handleSignupInstanceNameChange}"
+									update=":tabView:departmentsignupsettings_form:signupsettings_input" />
+							</p:autoComplete>
 							<p:tooltip rendered="#{enableTooltips}" for="signupinstancename">
-								<h:outputText value="#{departmentlabels.signup_instance_name_tooltip}" escape="false" />
+								<h:outputText value="#{departmentlabels.signup_instance_tooltip}" escape="false" />
 							</p:tooltip>
 						</h:panelGroup>
 						<p:message for="signupinstancename" />
