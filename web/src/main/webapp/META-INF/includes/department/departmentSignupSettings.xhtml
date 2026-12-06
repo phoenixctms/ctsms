@@ -52,7 +52,13 @@
 								<h:outputText value="#{departmentlabels.signup_instance_tooltip}" escape="false" />
 							</p:tooltip>
 						</h:panelGroup>
-						<p:message for="signupinstancename" />
+						<h:panelGroup>
+							<p:message for="signupinstancename" />
+							<!-- what Signup reported on the settings it fetched last: -->
+							<h:outputText rendered="#{departmentSignupSettingsBean.created}"
+								value="#{departmentSignupSettingsBean.reportStatus}"
+								styleClass="ctsms-signup-settings-report#{departmentSignupSettingsBean.reportWarning ? ' ui-state-error-text' : ''}" />
+						</h:panelGroup>
 					</h:panelGrid>
 					<h:panelGrid columns="1" cellpadding="0" styleClass="ctsms-signup-settings-panelgrid">
 						<h:outputLabel for="signupsettings" value="#{departmentlabels.signup_settings_label}" />
@@ -67,10 +73,6 @@
 								signupSettingsReportedSites = #{departmentSignupSettingsBean.reportedSitesJson};
 							</script>
 						</h:panelGroup>
-						<!-- what Signup reported on the settings it fetched last: -->
-						<h:outputText rendered="#{departmentSignupSettingsBean.created}"
-							value="#{departmentSignupSettingsBean.reportStatus}"
-							styleClass="ctsms-signup-settings-report#{departmentSignupSettingsBean.reportWarning ? ' ui-state-error-text' : ''}" />
 					</h:panelGrid>
 					<p:messages globalOnly="true" />
 					<p:toolbar>
