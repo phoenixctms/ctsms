@@ -24,8 +24,8 @@ size = 0
 iid = 0
 for st in families():
     order, B = load(st)
-    if not B:
-        continue
+    if not B or st in TEMPLATE_BUNDLES:
+        continue  # template bundles: build.py names the language's own templates
     _, DE = load(st, 'de')
     _, CUR = load(st, lang)
     fam_items = []

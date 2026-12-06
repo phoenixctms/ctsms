@@ -89,6 +89,8 @@ def build(lang, dry=False):
                 mf = is_msgformat(en) or "''" in en
                 if check(en, tr, mf):
                     bad += 1; continue
+            if st in TEMPLATE_BUNDLES:
+                tr = template_file(en, lang)  # the language's own e-mail template, never a translated name
             tr = localize_images(tr, lang)
             line = esc_key(k) + '=' + esc_value(tr, ascii_only=(lang == 'de'))
             if 'src' + BSL + '="' in text:
