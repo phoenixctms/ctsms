@@ -42,7 +42,11 @@
 .ctsms-signup-settings-editor .CodeMirror-scroll {
 	height: 480px;
 }
-/* signup settings tab: what Signup reported, next to the signup instance (a message may have several lines) */
+/* signup settings tab: what Signup reported, next to the signup instance (a message may have several lines; a long one
+   scrolls instead of pushing the editor down) */
 .ctsms-signup-settings-report {
+	display: block;
+	max-height: 4.5em;
+	overflow: auto;
 	white-space: pre-wrap;
 }

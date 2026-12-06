@@ -256,8 +256,15 @@ public class DepartmentSignupSettingsBean extends ManagedBeanBase {
 		return result.toString();
 	}
 
-	public boolean isReportWarning() {
-		return out != null && out.getReportTimestamp() != null && out.getReportMessage() != null;
+	/**
+	 * The style of the report status, like a job status: red if Signup did not apply the version it fetched, green if it did,
+	 * none without a report.
+	 */
+	public String getReportStyleClass() {
+		if (out == null || out.getReportTimestamp() == null) {
+			return "";
+		}
+		return out.getReportMessage() != null ? "ctsms-text-red" : "ctsms-text-green";
 	}
 
 	/**

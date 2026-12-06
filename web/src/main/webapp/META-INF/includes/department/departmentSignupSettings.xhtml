@@ -57,7 +57,7 @@
 							<!-- what Signup reported on the settings it fetched last: -->
 							<h:outputText rendered="#{departmentSignupSettingsBean.created}"
 								value="#{departmentSignupSettingsBean.reportStatus}"
-								styleClass="ctsms-signup-settings-report#{departmentSignupSettingsBean.reportWarning ? ' ui-state-error-text' : ''}" />
+								styleClass="ctsms-signup-settings-report #{departmentSignupSettingsBean.reportStyleClass}" />
 						</h:panelGroup>
 					</h:panelGrid>
 					<h:panelGrid columns="1" cellpadding="0" styleClass="ctsms-signup-settings-panelgrid">
