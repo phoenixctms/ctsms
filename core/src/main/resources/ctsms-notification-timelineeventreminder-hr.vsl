@@ -1,32 +1,32 @@
-Poštovani $timelineevent_trial_name članu tima za suđenje ili članu odjela. $timelineevent_trial_department,
+Poštovani člane tima ispitivanja $timelineevent_trial_name ili djelatniče centra $timelineevent_trial_department,
 
-ovo je obavijest za sljedeći događaj:
+ovo je obavijest o sljedećem događaju:
 
    $type
 
-   • Probni kod:   $timelineevent_trial_name
-   • Naslov probe:  $timelineevent_trial_title
-   • Sudski odjel:  $timelineevent_trial_department
-   • Status probe: $timelineevent_trial_status
+   • Šifra ispitivanja:  $timelineevent_trial_name
+   • Naziv ispitivanja:  $timelineevent_trial_title
+   • Centar ispitivanja: $timelineevent_trial_department
+   • Status ispitivanja: $timelineevent_trial_status
 
-   • Vrsta događaja:   $timelineevent_type
-   • Događaj od:   $timelineevent_start
-   • Događaj za:     $timelineevent_stop
+   • Vrsta događaja:     $timelineevent_type
+   • Događaj od:         $timelineevent_start
+   • Događaj do:         $timelineevent_stop
 
-   • Naslov događaja: '$timelineevent_title'
-   • Važnost:   $timelineevent_importance
+   • Naziv događaja:     '$timelineevent_title'
+   • Važnost:            $timelineevent_importance
 
 Opis:
 
 $timelineevent_description
 
-Molimo pripremite se i/ili poduzmite odgovarajuće radnje.
+Molimo Vas da se pripremite i/ili poduzmete odgovarajuće mjere.
 
-Hvala vam!
+Hvala!
 
-Ovo je sistemski generirana e-pošta stvorena $generated_on, možda je u međuvremenu zastarjela. Ne odgovaraj.
+Ovo je automatski generirana poruka e-pošte stvorena $generated_on; u međuvremenu je možda zastarjela. Ne odgovarajte na nju.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Primjer: $instance_name
+Instanca: $instance_name

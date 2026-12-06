@@ -1,37 +1,37 @@
 Poštovani $user_identity_firstname,
 
-vaš ${application.abbreviation} račun je #if($new_user)kreiran#{else}promijenjen#end.
+Vaš korisnički račun ${application.abbreviation} je #if($new_user)stvoren#{else}izmijenjen#end.
 
    • Korisničko ime:   $user_name
 #if($local_auth_method)
 #if($new_user)
-   • Administrator će vas obavijestiti o stvarnoj lozinci.
+   • Administrator će Vas obavijestiti o stvarnoj lozinki.
 #else
    • Lozinka ostaje nepromijenjena.
 #end
 #elseif($ldap_auth_method)
-   • Lozinka koju treba koristiti je vaša MUG lozinka.
+   • Koristite svoju MUG lozinku.
 
 #if($new_user)
-Prilikom prve prijave unesite lozinku koju ste dobili od administratora kao obaveznu "lokalnu lozinku".
+Pri prvoj prijavi unesite lozinku koju Vam je dao administrator kao obaveznu „lokalnu lozinku“.
 #else
-Prilikom sljedeće prijave unesite trenutnu lozinku kao obaveznu "lokalnu lozinku".
+Pri sljedećoj prijavi unesite svoju dosadašnju lozinku kao obaveznu „lokalnu lozinku“.
 #end
 #end
 
 #if($new_user)
-Sustav je dostupan na donjoj stranici:
+Sustav je dostupan na sljedećoj stranici:
 
    $http_base_url
 
 #end
-VAŽNO: Račun vam omogućuje čitanje osobnih podataka o subjektima koje su registrirali korisnici odjela "$user_department". Kako bi se održala privatnost podataka, vjerodajnice računa moraju biti tajne. Od vas se nikada neće tražiti da date vjerodajnice putem e-pošte ili drugih poslužitelja osim "$http_domain_name".
+VAŽNO: Ovaj korisnički račun omogućuje Vam čitanje osobnih podataka ispitanika koje su registrirali korisnici centra „$user_department“. Radi zaštite privatnosti podataka pristupni podaci moraju se čuvati u tajnosti. Nikada se od Vas neće tražiti da pristupne podatke pošaljete e-poštom ili ih unesete na poslužitelju koji nije „$http_domain_name“.
 
-Hvala vam!
+Hvala!
 
-Ovo je sistemski generirana e-pošta stvorena $generated_on, možda je u međuvremenu zastarjela. Ne odgovaraj.
+Ovo je automatski generirana poruka e-pošte stvorena $generated_on; u međuvremenu je možda zastarjela. Ne odgovarajte na nju.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Primjer: $instance_name
+Instanca: $instance_name

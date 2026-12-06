@@ -1,33 +1,33 @@
-Poštovani $visitscheduleitem_trial_name članu probnog tima ili nadzorniku $staff_name,
+Poštovani člane tima ispitivanja $visitscheduleitem_trial_name ili nadređeni osobe $staff_name,
 
-ovo je obavijest za sljedeći događaj:
+ovo je obavijest o sljedećem događaju:
 
    $type
 
-   • Proba:      $visitscheduleitem_trial_name
-   • Posjetite:      $visitscheduleitem_name
+   • Ispitivanje: $visitscheduleitem_trial_name
+   • Posjet:      $visitscheduleitem_name
 #if($visit_schedule_item_day_date)
    • Datum:       $visit_schedule_item_day_date
 #else
-   • Posjet od: $visitscheduleitem_start
-   • Posjetite:   $visitscheduleitem_stop
+   • Posjet od:   $visitscheduleitem_start
+   • Posjet do:   $visitscheduleitem_stop
 #end
 
-   • Prag:  $inactive_staff_limit
+   • Prag:        $inactive_staff_limit
 
-$inactive_staff.size() zaposlenici N/A:
+Nedostupni djelatnici ($inactive_staff.size()):
 
 #foreach($employee in $inactive_staff)
    • $employee.name
 #end
 
-Molimo pripremite se i/ili poduzmite odgovarajuće radnje.
+Molimo Vas da se pripremite i/ili poduzmete odgovarajuće mjere.
 
-Hvala vam!
+Hvala!
 
-Ovo je sistemski generirana e-pošta stvorena $generated_on, možda je u međuvremenu zastarjela. Ne odgovaraj.
+Ovo je automatski generirana poruka e-pošte stvorena $generated_on; u međuvremenu je možda zastarjela. Ne odgovarajte na nju.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Primjer: $instance_name
+Instanca: $instance_name

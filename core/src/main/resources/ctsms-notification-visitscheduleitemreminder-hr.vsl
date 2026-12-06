@@ -1,26 +1,26 @@
-Poštovani $visitscheduleitem_trial_name članu tima za suđenje ili članu odjela. $visitscheduleitem_trial_department,
+Poštovani člane tima ispitivanja $visitscheduleitem_trial_name ili djelatniče centra $visitscheduleitem_trial_department,
 
-ovo je obavijest za sljedeći događaj:
+ovo je obavijest o sljedećem događaju:
 
    $type
 
-   • Proba:         $visitscheduleitem_trial_name
-   • Posjetite:         $visitscheduleitem_name
-   • Posjet od:    $visitscheduleitem_start
-   • Posjetite:      $visitscheduleitem_stop
+   • Ispitivanje:   $visitscheduleitem_trial_name
+   • Posjet:        $visitscheduleitem_name
+   • Posjet od:     $visitscheduleitem_start
+   • Posjet do:     $visitscheduleitem_stop
 #if($notification.proband)
 
-   • Proband: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Ispitanik:     #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
 #end
 
-Molimo pripremite se i/ili poduzmite odgovarajuće radnje.
+Molimo Vas da se pripremite i/ili poduzmete odgovarajuće mjere.
 
-Hvala vam!
+Hvala!
 
-Ovo je sistemski generirana e-pošta stvorena $generated_on, možda je u međuvremenu zastarjela. Ne odgovaraj.
+Ovo je automatski generirana poruka e-pošte stvorena $generated_on; u međuvremenu je možda zastarjela. Ne odgovarajte na nju.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Primjer: $instance_name
+Instanca: $instance_name

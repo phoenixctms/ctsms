@@ -1,27 +1,27 @@
-Poštovani član odv. $course_department,
+Poštovani djelatniče centra $course_department,
 
-ovo je obavijest za sljedeći događaj:
+ovo je obavijest o sljedećem događaju:
 
    $type
 
-   • Tečaj:                 $course_name
-   • Naziv životopisa tečaja:        $course_cvtitle
-   • Predmetni odjel:      $course_department
-   • Kategorija tečaja:        $course_category
+   • Tečaj:              $course_name
+   • CV naziv tečaja:    $course_cvtitle
+   • Centar tečaja:      $course_department
+   • Kategorija tečaja:  $course_category
 
-   • Početak tečaja:           $course_start
-   • Završetak tečaja:             $course_stop
-   • Rok za sudjelovanje: $course_participationdeadline
+   • Početak tečaja:     $course_start
+   • Završetak tečaja:   $course_stop
+   • Rok za prijavu:     $course_participationdeadline
 
-Prijavite se za ovaj tečaj:
+Prijavite se na ovaj tečaj:
 
    $http_base_url/staff/upcomingCourseOverview.jsf
 
-Hvala vam!
+Hvala!
 
-Ovo je sistemski generirana e-pošta stvorena $generated_on, možda je u međuvremenu zastarjela. Ne odgovaraj.
+Ovo je automatski generirana poruka e-pošte stvorena $generated_on; u međuvremenu je možda zastarjela. Ne odgovarajte na nju.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Primjer: $instance_name
+Instanca: $instance_name

@@ -1,29 +1,29 @@
-Poštovani član odv. $proband_department,
+Poštovani djelatniče centra $proband_department,
 
-ovo je obavijest za sljedeći događaj:
+ovo je obavijest o sljedećem događaju:
 
    $type
 
-   • Proband: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Ispitanik:               #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
-   • Proband odjel:     $proband_department
-   • Kategorija probanda:        $proband_category
+   • Centar ispitanika:       $proband_department
+   • Kategorija ispitanika:   $proband_category
 
-   • Zakazano brisanje:    $proband_autodeletedeadline
+   • Brisanje zakazano za:    $proband_autodeletedeadline
 
-   • Zadnji izmijenjeni korisnik:      $proband_modifieduser_identity_name
-   • Vremenska oznaka zadnje izmjene: $proband_modifiedtimestamp
+   • Zadnju izmjenu izvršio:  $proband_modifieduser_identity_name
+   • Vrijeme zadnje izmjene:  $proband_modifiedtimestamp
 
 
-Bez informiranog pristanka probanda, potrebno je uklanjanje zapisa kako bi se primijenila privatnost podataka kako bi se zaštitili probandovi osjetljivi podaci i ispustili osobni podaci. Stoga se brisanje ne može vratiti.
+Bez informiranog pristanka ispitanika uklanjanje zapisa nužno je radi zaštite privatnosti podataka, kako bi se zaštitili osjetljivi podaci ispitanika i uklonili podaci na temelju kojih ga se može osobno identificirati. Stoga se brisanje ne može poništiti.
 
-Molimo pripremite se i/ili poduzmite odgovarajuće radnje.
+Molimo Vas da se pripremite i/ili poduzmete odgovarajuće mjere.
 
-Hvala vam!
+Hvala!
 
-Ovo je sistemski generirana e-pošta stvorena $generated_on, možda je u međuvremenu zastarjela. Ne odgovaraj.
+Ovo je automatski generirana poruka e-pošte stvorena $generated_on; u međuvremenu je možda zastarjela. Ne odgovarajte na nju.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Primjer: $instance_name
+Instanca: $instance_name

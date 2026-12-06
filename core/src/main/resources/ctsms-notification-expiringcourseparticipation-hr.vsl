@@ -1,26 +1,26 @@
 Poštovani $courseparticipationstatusentry_staff_firstname,
 
-ovo je obavijest za sljedeći događaj:
+ovo je obavijest o sljedećem događaju:
 
    $type
 
    • Tečaj:              $courseparticipationstatusentry_course_name
-   • Naziv životopisa tečaja:     $courseparticipationstatusentry_course_cvtitle
-   • Predmetni odjel:   $courseparticipationstatusentry_course_department
-   • Kategorija tečaja:     $courseparticipationstatusentry_course_category
+   • CV naziv tečaja:    $courseparticipationstatusentry_course_cvtitle
+   • Centar tečaja:      $courseparticipationstatusentry_course_department
+   • Kategorija tečaja:  $courseparticipationstatusentry_course_category
 
-   • Završetak tečaja:          $courseparticipationstatusentry_course_stop
-   • Istek valjanosti: $courseparticipationstatusentry_course_expiration
+   • Završetak tečaja:   $courseparticipationstatusentry_course_stop
+   • Istek valjanosti:   $courseparticipationstatusentry_course_expiration
 
-Posjetite kako biste se prijavili za odgovarajući tečaj osvježenja znanja:
+Prijavite se na odgovarajući tečaj za obnovu znanja na sljedećoj stranici:
 
    $http_base_url/staff/expiringParticipationOverview.jsf
 
-Hvala vam!
+Hvala!
 
-Ovo je sistemski generirana e-pošta stvorena $generated_on, možda je u međuvremenu zastarjela. Ne odgovaraj.
+Ovo je automatski generirana poruka e-pošte stvorena $generated_on; u međuvremenu je možda zastarjela. Ne odgovarajte na nju.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Primjer: $instance_name
+Instanca: $instance_name

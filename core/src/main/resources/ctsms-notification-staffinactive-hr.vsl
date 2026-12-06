@@ -1,28 +1,28 @@
-Poštovani nadzorniče $staffstatusentry_staff_name,
+Poštovani nadređeni osobe $staffstatusentry_staff_name,
 
-ovo je obavijest za sljedeći događaj:
+ovo je obavijest o sljedećem događaju:
 
    $type
 
-   • Osoblje:       $staffstatusentry_staff_name
-   • Odjel osoblja: $staffstatusentry_staff_department
-   • Kat. osoblja:  $staffstatusentry_staff_category
+   • Osoblje:            $staffstatusentry_staff_name
+   • Centar osoblja:     $staffstatusentry_staff_department
+   • Kategorija osoblja: $staffstatusentry_staff_category
 
-   • Tip:        $staffstatusentry_type
-   • Od:        $staffstatusentry_start
-   • Za:          $staffstatusentry_stop
+   • Vrsta:              $staffstatusentry_type
+   • Od:                 $staffstatusentry_start
+   • Do:                 $staffstatusentry_stop
 
 Komentar:
 
 $staffstatusentry_comment
 
-Molimo pripremite se i/ili poduzmite odgovarajuće radnje.
+Molimo Vas da se pripremite i/ili poduzmete odgovarajuće mjere.
 
-Hvala vam!
+Hvala!
 
-Ovo je sistemski generirana e-pošta stvorena $generated_on, možda je u međuvremenu zastarjela. Ne odgovaraj.
+Ovo je automatski generirana poruka e-pošte stvorena $generated_on; u međuvremenu je možda zastarjela. Ne odgovarajte na nju.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Primjer: $instance_name
+Instanca: $instance_name

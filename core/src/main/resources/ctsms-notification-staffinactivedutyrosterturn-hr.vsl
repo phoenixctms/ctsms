@@ -1,39 +1,39 @@
-Poštovani $dutyrosterturn_trial_name članu probnog tima ili nadzorniku $dutyrosterturn_staff_name,
+Poštovani člane tima ispitivanja $dutyrosterturn_trial_name ili nadređeni osobe $dutyrosterturn_staff_name,
 
-ovo je obavijest za sljedeći događaj:
+ovo je obavijest o sljedećem događaju:
 
    $type
 
-   • Osoblje:       $dutyrosterturn_staff_name
-   • Odjel osoblja: $dutyrosterturn_staff_department
-   • Kat. osoblja:  $dutyrosterturn_staff_category
+   • Osoblje:            $dutyrosterturn_staff_name
+   • Centar osoblja:     $dutyrosterturn_staff_department
+   • Kategorija osoblja: $dutyrosterturn_staff_category
 
-   • Vrsta statusa: $staffstatusentry_type
-   • Status od: $staffstatusentry_start
-   • Status do:   $staffstatusentry_stop
+   • Vrsta statusa:      $staffstatusentry_type
+   • Status od:          $staffstatusentry_start
+   • Status do:          $staffstatusentry_stop
 
-   • Proba:       $dutyrosterturn_trial_name
-   • Dužnost od:   $dutyrosterturn_start
-   • Dužnost prema:     $dutyrosterturn_stop
+   • Ispitivanje:        $dutyrosterturn_trial_name
+   • Smjena od:          $dutyrosterturn_start
+   • Smjena do:          $dutyrosterturn_stop
 
-   • Naziv dužnosti:  $dutyrosterturn_title
-   • Posjetite:       $dutyrosterturn_visitscheduleitem_name
+   • Naziv smjene:       $dutyrosterturn_title
+   • Posjet:             $dutyrosterturn_visitscheduleitem_name
 
 Komentar statusa:
 
 $staffstatusentry_comment
 
-Dežurni komentar:
+Komentar smjene:
 
 $dutyrosterturn_comment
 
-Molimo pripremite se i/ili poduzmite odgovarajuće radnje.
+Molimo Vas da se pripremite i/ili poduzmete odgovarajuće mjere.
 
-Hvala vam!
+Hvala!
 
-Ovo je sistemski generirana e-pošta stvorena $generated_on, možda je u međuvremenu zastarjela. Ne odgovaraj.
+Ovo je automatski generirana poruka e-pošte stvorena $generated_on; u međuvremenu je možda zastarjela. Ne odgovarajte na nju.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Primjer: $instance_name
+Instanca: $instance_name

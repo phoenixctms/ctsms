@@ -1,26 +1,26 @@
 Poštovani #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
 
-ovo je obavijest za sljedeći događaj:
+ovo je obavijest o sljedećem događaju:
 
    $type
 
-   • Inventar:       $maintenancescheduleitem_inventory_name
-   • Odjel inventara: $maintenancescheduleitem_inventory_department
-   • Inventar kat.:  $maintenancescheduleitem_inventory_category
+   • Inventar:          $maintenancescheduleitem_inventory_name
+   • Centar inventara:  $maintenancescheduleitem_inventory_department
+   • Kategorija inv.:   $maintenancescheduleitem_inventory_category
 
-   • Naslov: '$notification.maintenanceScheduleItem.title'
-   • Tip:            $maintenancescheduleitem_type
-   • Datum:            $maintenancescheduleitem_nextrecurrence
+   • Naziv:             '$notification.maintenanceScheduleItem.title'
+   • Vrsta:             $maintenancescheduleitem_type
+   • Datum:             $maintenancescheduleitem_nextrecurrence
 
-   • Kontakt za tvrtku: $maintenancescheduleitem_companycontact_name
+   • Kontakt tvrtke:    $maintenancescheduleitem_companycontact_name
 
-Molimo pripremite se i/ili poduzmite odgovarajuće radnje.
+Molimo Vas da se pripremite i/ili poduzmete odgovarajuće mjere.
 
-Hvala vam!
+Hvala!
 
-Ovo je sistemski generirana e-pošta stvorena $generated_on, možda je u međuvremenu zastarjela. Ne odgovaraj.
+Ovo je automatski generirana poruka e-pošte stvorena $generated_on; u međuvremenu je možda zastarjela. Ne odgovarajte na nju.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Primjer: $instance_name
+Instanca: $instance_name
