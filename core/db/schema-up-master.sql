@@ -1447,5 +1447,19 @@ if get_database_version() < '010901030' then
 
 end if;
 
+if get_database_version() < '010901031' then
+  -- site search permissions: users without a site search profile get "no search" (what they have without one), so their
+  -- permission tab shows it selected and can be saved (the site profile group got "no access" in 010901028, the site search
+  -- profile group nothing); users inheriting the site search profile group from their parent user are left as they are:
+  insert into USER_PERMISSION_PROFILE (ID, PROFILE, ACTIVE, VERSION, MODIFIED_TIMESTAMP, USER_FK, MODIFIED_USER_FK)
+    select nextval('hibernate_sequence'), 'DEPARTMENT_NO_SEARCH', true, 0, now(), u.ID, null from USERS u
+    where not exists (select 1 from USER_PERMISSION_PROFILE p where p.USER_FK = u.ID
+      and p.PROFILE in ('DEPARTMENT_MASTER_SEARCH', 'DEPARTMENT_SAVED_SEARCH', 'DEPARTMENT_NO_SEARCH'))
+    and coalesce(u.INHERITED_PERMISSION_PROFILE_GROUP_LIST, '') !~ '(^|,)\s*DEPARTMENT_SEARCH\s*(,|$)';
+
+  perform set_database_version('010901031');
+
+end if;
+
 end
 $$;
