@@ -1,30 +1,30 @@
-亲爱的 $trial_name 试验组成员或部门成员 $trial_department,
+尊敬的$trial_name试验团队成员或研究中心$trial_department的成员，
 
-这是针对以下事件的通知：
+这是一条关于以下事件的通知:
 
    $type
 
-   • 试用码：   $trial_name
-   • 试用标题：  $trial_title
-   • 试用部：  $trial_department
+   • 试验代码:    $trial_name
+   • 试验标题:    $trial_title
+   • 试验中心:    $trial_department
 
-   • 试用状态： $trial_status
+   • 试验状态:    $trial_status
 #if($notification.trial.status.lockdown)
-   • 锁定：不再修改试验和相关记录。
+   • 锁定: 不得再修改试验及相关记录。
 #end
 #if(!$notification.trial.status.lockdown && $notification.trial.inquiryValueInputEnabled)
-   • 启用查询值输入。
+   • 问卷答复输入已启用。
 #else
-   • 查询值输入被禁用。
+   • 问卷答复输入已禁用。
 #end
 
-请准备和/或采取适当的行动。
+请做好准备和/或采取相应措施。
 
-谢谢你！
+谢谢！
 
-这是系统生成的电子邮件，创建于 $generated_on，同时可能已过时。 请勿回复。
+这是系统自动生成的电子邮件，生成时间为$generated_on，其内容可能已过期。请勿回复。
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-实例： $instance_name
+实例: $instance_name

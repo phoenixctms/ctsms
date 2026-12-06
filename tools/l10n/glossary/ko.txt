@@ -1,0 +1,90 @@
+# English term | Korean term(s) | note on usage
+Phoenix CTMS | Phoenix CTMS | product name, never translate
+clinical trial / trial | 임상시험 | KGCP/MFDS term, written together (no space): 임상시험, NOT 임상 시험; trial status -> 임상시험 상태; NEVER 시험 alone (also means exam/test), 트라이얼, 재판
+proband | 시험대상자 | regulatory term (KGCP); "Proband ID" -> 시험대상자 ID; list of probands -> 시험대상자 목록; NEVER 프로밴드, 발의자, 후보자, 대상자 alone
+site | 시험기관 | organisational unit; KGCP term 시험기관 (also fits a centre); NEVER 부서, 사이트 (web site)
+staff | 직원 | collective; one staff record -> 직원; staff list -> 직원 목록; NEVER 스태프
+person / organisation | 개인 / 기관 | person record -> 개인; organisation -> 기관 (or 조직 where internal)
+user | 사용자 | login account
+team member | 팀원 | trial team -> 임상시험 팀
+eCRF | eCRF | keep the token exactly; Korean particles attach directly ("eCRF를", "eCRF의"), choose the particle by the pronunciation (이씨알에프: 를/는/가 variants "eCRF를", "eCRF는", "eCRF가")
+eCRF field | eCRF 항목 | 항목 for any form field
+eCRF issue | eCRF 질의 | native term for a data clarification request (자료 질의/질의서, as in "질의 관리"); short 질의 when the eCRF context is clear; issue status -> 질의 상태; NEVER 쿼리, 이슈, 문제
+eCRF status | eCRF 상태 |
+input field | 입력 항목 | reusable form field definition; "Input field title" -> 입력 항목 제목
+selection set value | 선택 값 | one option of a choice field; short 선택지
+inquiry | 설문 | trial-specific form filled per proband outside visits; inquiry value -> 설문 응답; NEVER 문의, 조회
+proband list | 시험대상자 목록 |
+proband list entry | 시험대상자 목록 항목 | short in columns: 항목
+proband list attribute | 시험대상자 목록 속성 |
+proband list status | 시험대상자 목록 상태 | enrollment status of a proband in a trial; status entry -> 상태 항목
+enrollment status | 등록 상태 | enroll -> 등록하다/등록, KGCP 시험대상자 등록
+visit | 방문 | KGCP term for a visit; "visit schedule" -> 방문 일정; Visit column -> 방문
+visit schedule | 방문 일정 |
+visit schedule item | 방문 일정 항목 |
+group (proband group) | 군 | trial arm / proband group: 시험군 / 시험대상자 군; "Group \ Visit" -> 군 \ 방문; generic group (permission group etc.) -> 그룹
+randomization | 무작위배정 | KGCP term, one word; randomize -> 무작위배정하다; randomization list -> 무작위배정 목록; NEVER 랜덤화, 무작위화
+stratification | 층화 | stratify -> 층화하다
+screening | 스크리닝 | screening visit -> 스크리닝 방문
+timeline / timeline event | 타임라인 / 타임라인 이벤트 |
+duty roster / duty roster turn | 근무표 / 근무 교대 | duty -> 근무; roster turn -> 근무 교대 (shift)
+journal / journal entry | 저널 / 저널 항목 | change log and notes per record; NEVER 일지 or 로그 (log is the system log)
+audit trail | 감사 추적 | KGCP / Part 11 term; NEVER 오디트 트레일
+mass mail | 대량 메일 | recipient -> 수신자
+course / course participation | 교육 과정 / 교육 참가 | training courses of staff; participant -> 참가자
+lecturer | 강사 |
+CV (curriculum vitae) | 이력서 | keep "CV" only as a token in file names/formats
+training record | 교육 기록 |
+inventory / booking | 자원 / 예약 | rooms, devices etc.; inventory booking -> 자원 예약; an inventory item -> 자원 (or 장비 for devices)
+maintenance | 유지보수 | maintenance item -> 유지보수 항목
+reimbursement / money transfer | 보상비 / 이체 | payments to probands: 보상비 (KGCP: 시험대상자 보상); payment generally -> 지급; money transfer -> 이체
+tag (proband/staff/inventory/trial tag) | 태그 | "proband tag" -> 시험대상자 태그; NEVER 상세
+privacy consent | 개인정보 동의 | consent in general -> 동의; informed consent -> 설명 후 동의
+auto-delete | 자동 삭제 | "pending for auto-delete" -> 자동 삭제 대기
+permission profile | 권한 프로필 | permission -> 권한
+criteria / criterion / query | 검색 조건 / 검색 조건 / 검색 쿼리 | saved search; criteria -> 검색 조건; the saved search itself -> 검색 쿼리 only here, NOT for eCRF issues
+job | 작업 | background task
+notification | 알림 |
+reminder | 알림 / 리마인더 | e-mail reminder -> 리마인더; "reminder period" -> 리마인더 기간
+file / hyperlink | 파일 / 하이퍼링크 |
+signature (verify signature) | 서명 | "verify signature" -> 서명 검증
+lockdown / locked | 잠금 / 잠김 | "unlock" -> 잠금 해제; a locked record -> 잠긴 레코드
+alias | 별칭 | pseudonym of a proband; "pseudonym" in explanations -> 가명
+Signup | Signup | product name of the self-registration portal, keep
+--- recurring UI terms ---
+Click this button to ... | 이 버튼을 클릭하여 ...합니다. | tooltip pattern, polite: "이 버튼을 클릭하여 임상시험을 엽니다." Use this single form everywhere
+form of address | 합니다/하십시오체 | polite; no 당신; instructions as "...하십시오."; labels as noun forms (저장, 삭제)
+Save / saved | 저장 / 저장됨 | buttons: 저장; "Saved value" -> 저장된 값
+Delete / deleted / deletion reason | 삭제 / 삭제됨 / 삭제 사유 | delete data
+Remove | 제거 / 해제 | remove from a list -> 목록에서 제거; unlink -> 연결 해제
+Add | 추가 | "added" -> 추가됨; "Add new ..." -> ... 추가
+Create new ... | 새 ... 만들기 | "created" -> 생성됨; creation timestamp -> 생성 일시
+Update / modified | 업데이트 / 수정 | "modified by" -> 수정자; timestamp -> 수정 일시
+Open | 열기 |
+Pick | 선택 | pick from a list/dialog; same as "Select"; "<select trial>" -> "<임상시험 선택>"
+Search | 검색 | noun and verb; search result -> 검색 결과
+Export | 내보내기 | "XLS export" -> XLS 내보내기
+Import | 가져오기 |
+Edit | 편집 |
+Show / Hide | 표시 / 숨기기 | "Show/hide table columns" -> 표 열 표시/숨기기
+Filter | 필터 |
+Reset | 초기화 | reset to default/empty
+Apply | 적용 |
+Copy / Clone | 복사 / 복제 | clone -> 복제
+Refresh | 새로 고침 | reload data; modification timestamp -> 수정 일시
+Load / Upload / Download | 불러오기 / 업로드 / 다운로드 |
+Print | 인쇄 |
+Close / Cancel | 닫기 / 취소 |
+record | 레코드 | any stored data set; in short labels 데이터 if more natural
+entry | 항목 | list entry; journal entry -> 저널 항목
+comment | 코멘트 |
+details / overview | 상세 정보 / 개요 |
+ID | ID | keep; compounds with a space: 시험대상자 ID, 임상시험 ID
+status | 상태 |
+title / name | 제목 / 이름 | first name -> 이름, last name -> 성
+description | 설명 |
+date of birth | 생년월일 |
+e-mail | 이메일 | "e-mail address" -> 이메일 주소
+password | 비밀번호 |
+date / time | 날짜 / 시간 | timestamp -> 일시
+from / to (range) | 시작 / 종료 | date range -> 시작일 / 종료일
