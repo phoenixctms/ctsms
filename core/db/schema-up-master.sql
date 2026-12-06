@@ -1434,5 +1434,18 @@ if get_database_version() < '010901029' then
 
 end if;
 
+if get_database_version() < '010901030' then
+  -- site job: detect duplicate probands once (started on the Jobs tab of a site), beside the weekly site job:
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    select nextval('hibernate_sequence'), 'DEPARTMENT_JOB', 'detect_duplicate_probands_now', 'detect_duplicate_probands_now',
+    '{14} --task=cleanup_all --task=import_proband --task=create_duplicate --task=update_proband --task=cleanup_all -jid={5} --force',
+    true, false, false, false, false, false, false, false, true, null
+    where not exists (select 1 from JOB_TYPE where NAME_L10N_KEY = 'detect_duplicate_probands_now' and MODULE = 'DEPARTMENT_JOB');
+
+  perform set_database_version('010901030');
+
+end if;
+
 end
 $$;

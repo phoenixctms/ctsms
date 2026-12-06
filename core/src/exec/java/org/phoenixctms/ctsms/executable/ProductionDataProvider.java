@@ -3535,6 +3535,20 @@ public class ProductionDataProvider {
 				false,
 				false,
 				true);
+		// the duplicate detection once (started on the Jobs tab of a site), beside the weekly site job:
+		createJobType(
+				JobModule.DEPARTMENT_JOB,
+				"detect_duplicate_probands_now",
+				"detect_duplicate_probands_now",
+				"{14} --task=cleanup_all --task=import_proband --task=create_duplicate --task=update_proband --task=cleanup_all -jid={5} --force",
+				true,
+				false,
+				false,
+				false,
+				false,
+				false,
+				false,
+				true);
 		jobOutput.println("job types created");
 	}
 
