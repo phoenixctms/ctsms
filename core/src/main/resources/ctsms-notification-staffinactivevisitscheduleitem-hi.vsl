@@ -1,33 +1,33 @@
-प्रिय $visitscheduleitem_trial_name परीक्षण टीम के सदस्य या $staff_nameके पर्यवेक्षक,
+प्रिय $visitscheduleitem_trial_name परीक्षण टीम सदस्य अथवा $staff_name के पर्यवेक्षक,
 
-यह निम्नलिखित घटना के लिए एक अधिसूचना है:
+यह निम्नलिखित घटना की अधिसूचना है:
 
    $type
 
-   • परीक्षण:      $visitscheduleitem_trial_name
-   • विजिट करें:      $visitscheduleitem_name
+   • परीक्षण:        $visitscheduleitem_trial_name
+   • विज़िट:         $visitscheduleitem_name
 #if($visit_schedule_item_day_date)
-   • दिनांक:       $visit_schedule_item_day_date
+   • तिथि:          $visit_schedule_item_day_date
 #else
-   • यहां से जाएँ: $visitscheduleitem_start
-   • यहां जाएँ:   $visitscheduleitem_stop
+   • विज़िट प्रारंभ:   $visitscheduleitem_start
+   • विज़िट समाप्ति:  $visitscheduleitem_stop
 #end
 
-   • दहलीज:  $inactive_staff_limit
+   • सीमा:          $inactive_staff_limit
 
-$inactive_staff.size() कर्मचारी एन/ए:
+$inactive_staff.size() कर्मचारी अनुपलब्ध:
 
 #foreach($employee in $inactive_staff)
    • $employee.name
 #end
 
-कृपया तैयारी करें और/या उचित कार्रवाई करें।
+कृपया आवश्यक तैयारी और/या उपयुक्त कार्रवाई करें।
 
 धन्यवाद!
 
-यह $generated_onपर बनाया गया एक सिस्टम जनरेटेड ईमेल है, यह इस बीच पुराना हो सकता है। जवाब न दें।
+यह सिस्टम द्वारा $generated_on को स्वतः बनाया गया ईमेल है; इस बीच यह जानकारी पुरानी हो सकती है। कृपया इसका उत्तर न दें।
 
--------------------------------------------------- -----------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-उदाहरण: $instance_name
+इंस्टेंस: $instance_name

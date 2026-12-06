@@ -1,25 +1,25 @@
-विभाग के प्रिय सदस्य. $probandstatusentry_proband_department,
+प्रिय $probandstatusentry_proband_department स्थल के सदस्य,
 
-यह निम्नलिखित घटना के लिए एक अधिसूचना है:
+यह निम्नलिखित घटना की अधिसूचना है:
 
    $type
 
-   • प्रोबैंड: #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+   • प्रतिभागी:          #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
 
-   • प्रोबैंड विभाग: $probandstatusentry_proband_department
-   • प्रोबैंड बिल्ली.:  $probandstatusentry_proband_category
+   • प्रतिभागी का स्थल:   $probandstatusentry_proband_department
+   • प्रतिभागी श्रेणी:     $probandstatusentry_proband_category
 
-   • प्रकार:          $probandstatusentry_type
-   • प्रेषक:          $probandstatusentry_start
-   • को:            $probandstatusentry_stop
+   • प्रकार:            $probandstatusentry_type
+   • से:               $probandstatusentry_start
+   • तक:              $probandstatusentry_stop
 
-कृपया तैयारी करें और/या उचित कार्रवाई करें।
+कृपया आवश्यक तैयारी और/या उपयुक्त कार्रवाई करें।
 
 धन्यवाद!
 
-यह $generated_onपर बनाया गया एक सिस्टम जनरेटेड ईमेल है, यह इस बीच पुराना हो सकता है। जवाब न दें।
+यह सिस्टम द्वारा $generated_on को स्वतः बनाया गया ईमेल है; इस बीच यह जानकारी पुरानी हो सकती है। कृपया इसका उत्तर न दें।
 
--------------------------------------------------- -----------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-उदाहरण: $instance_name
+इंस्टेंस: $instance_name

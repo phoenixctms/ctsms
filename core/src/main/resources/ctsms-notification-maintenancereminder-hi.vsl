@@ -1,26 +1,26 @@
 प्रिय #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
 
-यह निम्नलिखित घटना के लिए एक अधिसूचना है:
+यह निम्नलिखित घटना की अधिसूचना है:
 
    $type
 
-   • इन्वेंटरी:       $maintenancescheduleitem_inventory_name
-   • इन्वेंटरी विभाग: $maintenancescheduleitem_inventory_department
-   • इन्वेंटरी बिल्ली.:  $maintenancescheduleitem_inventory_category
+   • इन्वेंट्री:          $maintenancescheduleitem_inventory_name
+   • इन्वेंट्री का स्थल:    $maintenancescheduleitem_inventory_department
+   • इन्वेंट्री श्रेणी:     $maintenancescheduleitem_inventory_category
 
-   • शीर्षक: '$notification.maintenanceScheduleItem.title'
+   • शीर्षक:            '$notification.maintenanceScheduleItem.title'
    • प्रकार:            $maintenancescheduleitem_type
-   • दिनांक:            $maintenancescheduleitem_nextrecurrence
+   • तिथि:             $maintenancescheduleitem_nextrecurrence
 
-   • कंपनी से संपर्क: $maintenancescheduleitem_companycontact_name
+   • कंपनी संपर्क:       $maintenancescheduleitem_companycontact_name
 
-कृपया तैयारी करें और/या उचित कार्रवाई करें।
+कृपया आवश्यक तैयारी और/या उपयुक्त कार्रवाई करें।
 
 धन्यवाद!
 
-यह $generated_onपर बनाया गया एक सिस्टम जनरेटेड ईमेल है, यह इस बीच पुराना हो सकता है। जवाब न दें।
+यह सिस्टम द्वारा $generated_on को स्वतः बनाया गया ईमेल है; इस बीच यह जानकारी पुरानी हो सकती है। कृपया इसका उत्तर न दें।
 
--------------------------------------------------- -----------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-उदाहरण: $instance_name
+इंस्टेंस: $instance_name

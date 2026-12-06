@@ -1,40 +1,40 @@
 प्रिय $staff_firstname,
 
-यह निम्नलिखित घटना के लिए एक अधिसूचना है:
+यह निम्नलिखित घटना की अधिसूचना है:
 
    $type
 
-   • परीक्षण:          $dutyrosterturn_trial_name
-   • कर्तव्य से:      $dutyrosterturn_start
-   • कर्तव्य:        $dutyrosterturn_stop
+   • परीक्षण:      $dutyrosterturn_trial_name
+   • ड्यूटी प्रारंभ:  $dutyrosterturn_start
+   • ड्यूटी समाप्ति:  $dutyrosterturn_stop
 
-   • कैलेंडर:       $dutyrosterturn_calendar
-   • कर्तव्य शीर्षक:     $dutyrosterturn_title
-   • विजिट करें:          $dutyrosterturn_visitscheduleitem_name
+   • कैलेंडर:      $dutyrosterturn_calendar
+   • ड्यूटी शीर्षक:  $dutyrosterturn_title
+   • विज़िट:       $dutyrosterturn_visitscheduleitem_name
 
-   • स्टाफ:          $dutyrosterturn_staff_name
+   • स्टाफ:        $dutyrosterturn_staff_name
 #if($notification.dutyRosterTurn.selfAllocatable)
-   • स्वयं आवंटन योग्य।
+   • स्वयं आवंटन संभव।
 #else
-   • कोई स्व-आवंटन नहीं.
+   • स्वयं आवंटन संभव नहीं।
 #end
 
-   • संशोधित: #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+   • संशोधित:     #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
 
 
-कर्तव्य टिप्पणी:
+ड्यूटी टिप्पणी:
 
 $dutyrosterturn_comment
 
-ड्यूटी असाइनमेंट अनिवार्य हैं और जब तक वे अंततः स्थिर नहीं हो जाते तब तक वे बदल सकते हैं। अद्यतन अवलोकन नीचे दी गई साइट पर उपलब्ध है:
+ड्यूटी आवंटन बाध्यकारी हैं और अंतिम रूप से लॉक किए जाने तक बदल सकते हैं। नवीनतम अवलोकन नीचे दिए गए पते पर उपलब्ध है:
 
    $http_base_url/trial/dutyRosterSchedule.jsf.
 
 धन्यवाद!
 
-यह $generated_onपर बनाया गया एक सिस्टम जनरेटेड ईमेल है, यह इस बीच पुराना हो सकता है। जवाब न दें।
+यह सिस्टम द्वारा $generated_on को स्वतः बनाया गया ईमेल है; इस बीच यह जानकारी पुरानी हो सकती है। कृपया इसका उत्तर न दें।
 
--------------------------------------------------- -----------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-उदाहरण: $instance_name
+इंस्टेंस: $instance_name

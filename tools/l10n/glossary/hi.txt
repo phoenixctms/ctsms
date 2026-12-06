@@ -1,0 +1,83 @@
+# English term | Hindi term(s) | note on usage
+Phoenix CTMS | Phoenix CTMS | product name, never translate (Latin script)
+clinical trial / trial | क्लिनिकल ट्रायल / परीक्षण | "Trial" alone -> "परीक्षण"; full/formal "नैदानिक परीक्षण" is not used; Indian GCP/CDSCO usage is "क्लिनिकल ट्रायल"; use "क्लिनिकल ट्रायल" for headers where ambiguity is possible, "परीक्षण" in compounds (परीक्षण की स्थिति); NEVER "मुक़दमा", "ट्रायल" alone for court
+proband | परीक्षण प्रतिभागी | regulatory term (trial participant/subject); short in columns "प्रतिभागी"; "Proband ID" -> "प्रतिभागी ID"; NEVER "प्रोबैंड", "उम्मीदवार", "प्रस्तावक"
+site | अध्ययन स्थल | study site/centre; short label "स्थल"; NEVER "विभाग" (department) or "वेबसाइट"
+staff | स्टाफ | collective; one staff record -> "स्टाफ सदस्य" only where a person is meant; staff list -> "स्टाफ सूची"
+person / organisation | व्यक्ति / संगठन |
+user | उपयोगकर्ता | login account
+team member | टीम सदस्य | trial team -> "परीक्षण टीम"
+eCRF | eCRF | keep the token exactly, in Latin script
+eCRF field | eCRF फ़ील्ड | "फ़ील्ड" (with nukta) for any form field; plural same
+eCRF issue | eCRF डेटा स्पष्टीकरण अनुरोध | data clarification request; short "स्पष्टीकरण अनुरोध" where eCRF context is clear; issue status -> "स्पष्टीकरण अनुरोध की स्थिति"; NEVER "क्वेरी", "समस्या", "इश्यू"
+eCRF status | eCRF स्थिति |
+input field | इनपुट फ़ील्ड | reusable form field definition; "Input field title" -> "इनपुट फ़ील्ड का शीर्षक"
+selection set value | विकल्प मान | one option of a choice field; short "विकल्प"
+inquiry | प्रश्नावली | trial-specific form per participant outside visits; inquiry value -> "प्रश्नावली उत्तर"; NEVER "पूछताछ"
+proband list | प्रतिभागी सूची |
+proband list entry | प्रतिभागी सूची प्रविष्टि | short in columns "प्रविष्टि"
+proband list attribute | प्रतिभागी सूची विशेषता |
+proband list status | प्रतिभागी सूची स्थिति | enrollment status of a participant in a trial
+enrollment status | नामांकन स्थिति | "नामांकन" = enrollment (ICMR usage)
+visit | विज़िट | scheduled study visit; "विज़िट" is the common clinical usage
+visit schedule | विज़िट अनुसूची |
+visit schedule item | विज़िट अनुसूची आइटम |
+group (proband group) | समूह | trial arm / participant group; "arm" -> "आर्म" only if EN says arm
+randomization | यादृच्छिकरण | CDSCO/ICMR term; NEVER "रैंडमाइज़ेशन"
+stratification | स्तरीकरण |
+screening | स्क्रीनिंग | clinical usage keeps the English word in Devanagari
+timeline / timeline event | समयरेखा / समयरेखा घटना | trial milestones and events
+duty roster / duty roster turn | ड्यूटी रोस्टर / ड्यूटी | staff shift planning; one turn -> "ड्यूटी"
+journal / journal entry | जर्नल / जर्नल प्रविष्टि | change log/notes of a record
+audit trail | ऑडिट ट्रेल | eCRF data change history
+mass mail | सामूहिक ईमेल | bulk e-mail to participants
+course / course participation | पाठ्यक्रम / पाठ्यक्रम में भागीदारी | training courses of staff
+lecturer | व्याख्याता | trainer/lecturer of a course
+CV (curriculum vitae) | CV / बायोडाटा | keep "CV" in labels
+training record | प्रशिक्षण रिकॉर्ड |
+inventory / booking | इन्वेंट्री / बुकिंग | rooms, devices etc. and their reservations
+maintenance | रखरखाव | inventory maintenance schedule
+reimbursement / money transfer | प्रतिपूर्ति / धन अंतरण | payments to participants; "प्रतिपूर्ति" is the ICMR term for compensation/reimbursement
+tag (proband/staff/inventory/trial tag) | टैग | extra typed attribute value of a record
+privacy consent | गोपनीयता सहमति | informed consent in the trial sense is "सूचित सहमति" (use only if EN says informed consent)
+auto-delete | स्वतः हटाना | automatic deletion of participant data
+permission profile | अनुमति प्रोफ़ाइल |
+criteria / criterion / query | मानदंड / मानदंड / खोज क्वेरी | saved search; the word "क्वेरी" only here (search query), never for eCRF issues
+job | जॉब | background task
+notification | अधिसूचना |
+reminder | अनुस्मारक |
+file / hyperlink | फ़ाइल / हाइपरलिंक |
+signature (verify signature) | हस्ताक्षर | verify -> "हस्ताक्षर सत्यापित करें"
+lockdown / locked | लॉक / लॉक किया हुआ | a record that cannot be changed any more; verb "लॉक करें"
+alias | उपनाम | pseudonym of a participant
+Signup | Signup | product name of the self-registration portal, keep (Latin script)
+Save | सहेजें | button/verb; "saved" -> "सहेजा गया"; NEVER "बचाएँ"
+Delete | हटाएँ | verb; "deleted" -> "हटाया गया"; NEVER "मिटाएँ"
+Add | जोड़ें | verb; "added" -> "जोड़ा गया"
+Open | खोलें |
+Pick | चुनें | pick from a list/dialog; same as "Select"; "<select trial>" -> "<परीक्षण चुनें>"
+Search | खोजें | verb on buttons; noun "खोज"; "search result" -> "खोज परिणाम"
+Export | निर्यात करें | verb; noun "निर्यात"; "XLS export" -> "XLS निर्यात"
+Import | आयात करें | verb; noun "आयात"
+Edit | संपादित करें |
+Show / Hide | दिखाएँ / छिपाएँ | "Show/hide table columns" -> "तालिका के कॉलम दिखाएँ/छिपाएँ"
+Filter | फ़िल्टर | noun and verb ("फ़िल्टर करें")
+Reset | रीसेट करें | reset to default/empty
+Apply | लागू करें |
+Copy / Clone | कॉपी करें / क्लोन करें |
+Refresh | रीफ़्रेश करें |
+Load / Upload / Download | लोड करें / अपलोड करें / डाउनलोड करें | "upload a file" -> "फ़ाइल अपलोड करें"
+Print | प्रिंट करें |
+Close / Cancel | बंद करें / रद्द करें |
+record | रिकॉर्ड | any stored data set ("प्रतिभागी रिकॉर्ड"); NEVER "अभिलेख"
+entry | प्रविष्टि | list entry, journal entry
+comment | टिप्पणी |
+details / overview | विवरण / अवलोकन |
+ID | ID | keep in Latin script with space: "प्रतिभागी ID", "परीक्षण ID"
+status | स्थिति | "trial status" -> "परीक्षण की स्थिति"
+title / name | शीर्षक / नाम | first name -> "पहला नाम"; last name -> "उपनाम/अंतिम नाम" use "अंतिम नाम"
+description | विवरण |
+date of birth | जन्म तिथि |
+e-mail | ईमेल | "ईमेल पता"
+password | पासवर्ड |
+tooltip phrasing | इस बटन पर क्लिक करके ... | "Click this button to add X" -> "X जोड़ने के लिए इस बटन पर क्लिक करें"; always polite आप imperatives in -एँ/-ें form (करें, चुनें, दर्ज करें), never तू/तुम forms; "Enter ..." -> "... दर्ज करें"
