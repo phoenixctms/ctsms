@@ -130,6 +130,13 @@ public final class SecretStore {
 		return Files.deleteIfExists(file);
 	}
 
+	/**
+	 * @return true if a secret (a file, no matter whether it is safe to read) of the given name exists
+	 */
+	public static boolean exists(String name) throws IOException {
+		return Files.exists(getFile(name), LinkOption.NOFOLLOW_LINKS);
+	}
+
 	public static Path getDirectory() throws IOException {
 		String path = null;
 		try {

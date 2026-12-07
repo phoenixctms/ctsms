@@ -116,6 +116,15 @@ public class SecretStoreTest {
 	}
 
 	@Test
+	public void testExists() throws IOException {
+		Assert.assertFalse(SecretStore.exists("departments/site"));
+		SecretStore.setSecret("departments/site", "password");
+		Assert.assertTrue(SecretStore.exists("departments/site"));
+		Assert.assertTrue(SecretStore.delete("departments/site"));
+		Assert.assertFalse(SecretStore.exists("departments/site"));
+	}
+
+	@Test
 	public void testMissingDirectorySettingFails() {
 		System.clearProperty(SecretStore.SECRETS_PATH_VARIABLE);
 		if (System.getenv(SecretStore.SECRETS_PATH_VARIABLE) != null) {

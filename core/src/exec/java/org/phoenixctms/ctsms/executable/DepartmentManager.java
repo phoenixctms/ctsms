@@ -28,6 +28,7 @@ import org.phoenixctms.ctsms.security.PasswordPolicy;
 import org.phoenixctms.ctsms.service.shared.ToolsService;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
+import org.phoenixctms.ctsms.util.DBToolOptions;
 import org.phoenixctms.ctsms.util.ExecDefaultSettings;
 import org.phoenixctms.ctsms.util.ExecSettingCodes;
 import org.phoenixctms.ctsms.util.ExecSettings;
@@ -55,6 +56,8 @@ public class DepartmentManager {
 	private static final String PROFILE_NAME = "{0}: {1} - {2}";
 	private static final boolean DEFAULT_DEPARTMENT_VISIBLE = true;
 	private static final boolean USER_ONE_TIME_LOGON = false;
+	// the account creator's default secret name of a department password (bulk-processor: department_password_secret 'departments/%s'):
+	private static final String DEPARTMENT_PASSWORD_SECRET_PREFIX = "departments/";
 	private static final Pattern PROFILE_SEPARATOR_REGEXP = Pattern.compile(" *, *");
 
 	private static String getDefaultLocale() {
@@ -97,15 +100,56 @@ public class DepartmentManager {
 		return result;
 	}
 
-	public void changeDepartmentPassword(AuthenticationVO auth, String plainNewDepartmentPassword) throws Exception { // for password mutation job?
+	public void changeDepartmentPassword(AuthenticationVO auth, String plainNewDepartmentPassword, String secretName) throws Exception { // for password mutation job?
 		jobOutput.println("user: " + auth.getUsername());
 		authenticator.authenticate(auth, false);
 		User user = CoreUtil.getUser();
 		Department department = user.getDepartment();
-		jobOutput.println("department l10n key: " + department.getNameL10nKey());
+		String l10nKey = department.getNameL10nKey();
+		jobOutput.println("department l10n key: " + l10nKey);
 		toolsService.changeDepartmentPassword(department.getId(), plainNewDepartmentPassword, CoreUtil.getUserContext().getPlainDepartmentPassword());
 		CoreUtil.getUserContext().reset();
 		jobOutput.println("department password change successful");
+		updateDepartmentPasswordSecret(l10nKey, secretName, plainNewDepartmentPassword);
+	}
+
+	/**
+	 * After a department password change (committed): stores the new password in the secret the account creator
+	 * (bulk-processor) reads it from, so the secret does not go stale. That is the given secret (created if missing),
+	 * else departments/<l10n key> if it exists. Installations without such a secret are left alone.
+	 */
+	private void updateDepartmentPasswordSecret(String l10nKey, String secretName, String plainNewDepartmentPassword) throws Exception {
+		String name;
+		boolean exists;
+		if (!CommonUtil.isEmptyString(secretName)) {
+			name = secretName;
+			SecretStore.checkName(name);
+			exists = SecretStore.exists(name);
+		} else {
+			name = DEPARTMENT_PASSWORD_SECRET_PREFIX + l10nKey;
+			try {
+				exists = SecretStore.exists(name);
+			} catch (IOException | IllegalArgumentException e) {
+				// CTSMS_SECRETS not set, or the l10n key is no valid secret name: no secret to keep in step
+				exists = false;
+			}
+			if (!exists) {
+				jobOutput.println("no secret " + name + ", no department password secret updated");
+				return;
+			}
+		}
+		try {
+			SecretStore.setSecret(name, plainNewDepartmentPassword);
+		} catch (Exception e) {
+			throw new Exception("the department password was changed, but the secret " + name + " could not be updated (" + e.getMessage()
+					+ ") - store the new password with: dbtool -" + DBToolOptions.SET_SECRET_OPT + " " + name, e);
+		}
+		if (exists) {
+			jobOutput.println("secret " + name + " updated");
+		} else {
+			jobOutput.println("secret " + name + " created in " + SecretStore.getDirectory()
+					+ " - a job runs as the tomcat user (group ctsms): chmod 640 the file, chmod 750 the directories it was created in");
+		}
 	}
 
 	/**
@@ -121,10 +165,11 @@ public class DepartmentManager {
 		jobOutput.println("JWT stored as secret " + secretName);
 	}
 
-	public void changeDepartmentPassword(String l10nKey, String plainNewDepartmentPassword, String plainOldDepartmentPassword) throws Exception {
+	public void changeDepartmentPassword(String l10nKey, String plainNewDepartmentPassword, String plainOldDepartmentPassword, String secretName) throws Exception {
 		jobOutput.println("department l10n key: " + l10nKey);
 		toolsService.changeDepartmentPassword(ExecUtil.departmentL10nKeyToId(l10nKey, departmentDao, jobOutput), plainNewDepartmentPassword, plainOldDepartmentPassword);
 		jobOutput.println("department password change successful");
+		updateDepartmentPasswordSecret(l10nKey, secretName, plainNewDepartmentPassword);
 	}
 
 	private ArrayList<PermissionProfile> checkProfileList(String profileList) throws Exception {
@@ -230,7 +275,7 @@ public class DepartmentManager {
 		return newUser;
 	}
 
-	public void interactiveChangeDepartmentPassword() {
+	public void interactiveChangeDepartmentPassword(String secretName) {
 		Scanner in = ExecUtil.getScanner();
 		try {
 			printDepartments();
@@ -243,6 +288,7 @@ public class DepartmentManager {
 			if (ExecUtil.confirmationPrompt(in, "ready.")) {
 				toolsService.changeDepartmentPassword(departmentId, plainNewDepartmentPassword, plainOldDepartmentPassword);
 				System.out.println("department password change successful");
+				updateDepartmentPasswordSecret(departmentDao.load(departmentId).getNameL10nKey(), secretName, plainNewDepartmentPassword);
 			}
 		} catch (Exception e) {
 			logger.error("department password change failed", e);

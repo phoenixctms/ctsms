@@ -47,6 +47,7 @@ public final class DBToolOptions {
 	public static final String DEPARTMENT_PASSWORD_OPT = "dp";
 	public static final String OLD_DEPARTMENT_PASSWORD_OPT = "odp";
 	public static final String NEW_DEPARTMENT_PASSWORD_OPT = "ndp";
+	public static final String DEPARTMENT_PASSWORD_SECRET_OPT = "dps";
 	public static final String USERNAME_OPT = "u";
 	public static final String PASSWORD_OPT = "p";
 	public static final String AUTH_OPT = "auth";
@@ -214,6 +215,10 @@ public final class DBToolOptions {
 	public static final String DELETE_SECRET_OPT = "ds";
 	public static final String LIST_SECRETS_OPT = "lsc";
 	public static final String CREATE_JWT_SECRET_OPT = "cjwt";
+	// the secret the account creator (bulk-processor) reads the department password from:
+	public static final String DEFAULT_DEPARTMENT_PASSWORD_SECRET = "departments/<department l10n key>";
+	private static final String DEPARTMENT_PASSWORD_SECRET_HELP = "; then stores the new password in the secret " + DEFAULT_DEPARTMENT_PASSWORD_SECRET
+			+ " if it exists, or in the one given by -" + DEPARTMENT_PASSWORD_SECRET_OPT;
 	private final static HashMap<String, Option> taskOptionMap = new HashMap<String, Option>();
 	private final static HashMap<String, Option> optionalOptionMap = new HashMap<String, Option>();
 	private final static HashMap<String, LinkedHashSet<LockId>> taskLockIdsMap = new HashMap<String, LinkedHashSet<LockId>>();
@@ -251,11 +256,16 @@ public final class DBToolOptions {
 				registerTaskOption(IMPORT_MIME_COURSE_CERTIFICATE_OPT, "import_mime_course_certificate_file", "import course certificate file mime types from csv/text file", 1,
 						LockId.DEFAULT_LOCK_ID));
 		tasks.addOption(registerTaskOption(HELP_OPT, "help", "print help", 0));
-		tasks.addOption(registerTaskOption(CHANGE_DEPARTMENT_PASSWORD_INTERACTIVE_OPT, "change_department_password_interactive", "change department password (interactive)", 0));
+		tasks.addOption(registerTaskOption(CHANGE_DEPARTMENT_PASSWORD_INTERACTIVE_OPT, "change_department_password_interactive",
+				"change department password (interactive)" + DEPARTMENT_PASSWORD_SECRET_HELP, 0));
 		tasks.addOption(registerTaskOption(CREATE_DEPARTMENT_INTERACTIVE_OPT, "create_department_interactive", "create new department (interactive)", 0));
 		tasks.addOption(registerTaskOption(CREATE_USER_INTERACTIVE_OPT, "create_user_interactive", "create new user (interactive)", 0));
-		tasks.addOption(registerTaskOption(CHANGE_DEPARTMENT_PASSWORD_OPT, "change_department_password", "change department password", 0));
-		tasks.addOption(registerTaskOption(CHANGE_DEPARTMENT_PASSWORD_USER_OPT, "change_department_password_user", "change department password (user authentication)", 0,
+		tasks.addOption(registerTaskOption(CHANGE_DEPARTMENT_PASSWORD_OPT, "change_department_password",
+				"change the password of the department given by -" + DEPARTMENT_L10N_KEY_OPT + " (-" + OLD_DEPARTMENT_PASSWORD_OPT + "/-" + NEW_DEPARTMENT_PASSWORD_OPT
+						+ " are prompted if not given)" + DEPARTMENT_PASSWORD_SECRET_HELP,
+				0));
+		tasks.addOption(registerTaskOption(CHANGE_DEPARTMENT_PASSWORD_USER_OPT, "change_department_password_user",
+				"change department password (user authentication, -" + NEW_DEPARTMENT_PASSWORD_OPT + " is prompted if not given)" + DEPARTMENT_PASSWORD_SECRET_HELP, 0,
 				LockId.DEFAULT_LOCK_ID));
 		tasks.addOption(registerTaskOption(CREATE_DEPARTMENT_OPT, "create_department", "create new department", 0));
 		tasks.addOption(registerTaskOption(CREATE_USER_OPT, "create_user", "create new user", 0));
@@ -460,6 +470,8 @@ public final class DBToolOptions {
 		options.addOption(registerOptionalOption(DEPARTMENT_PASSWORD_OPT, "department_password", "department password", 1));
 		options.addOption(registerOptionalOption(OLD_DEPARTMENT_PASSWORD_OPT, "old_department_password", "old department password", 1));
 		options.addOption(registerOptionalOption(NEW_DEPARTMENT_PASSWORD_OPT, "new_department_password", "new department password", 1));
+		options.addOption(registerOptionalOption(DEPARTMENT_PASSWORD_SECRET_OPT, "department_password_secret",
+				"name of the secret to store the new department password in (created if missing), instead of " + DEFAULT_DEPARTMENT_PASSWORD_SECRET + " if that exists", 1));
 		options.addOption(registerOptionalOption(ALPHA_ID_REVISION_OPT, "alpha_id_revision", "alpha id catalogue revision", 1));
 		options.addOption(registerOptionalOption(ICD_SYSTEMATICS_REVISION_OPT, "icd_systematics_revision", "icd systematics catalogue revision", 1));
 		options.addOption(registerOptionalOption(SYSTEMATICS_LANG_OPT, "systematics_lang", "icd/ops systematics label language", 1));
