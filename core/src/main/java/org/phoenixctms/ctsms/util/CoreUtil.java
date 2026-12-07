@@ -1058,6 +1058,13 @@ public final class CoreUtil implements ApplicationContextAware {
 		try {
 			HashMap<String, String> environment = new HashMap<String, String>();
 			environment.put(JOB_JWT_ENVIRONMENT_VARIABLE, command.getJwt());
+			// the secret store of the server (system property or environment), so job scripts can read their secrets
+			// (e.g. department passwords) when it is given as a system property only:
+			try {
+				environment.put(SecretStore.SECRETS_PATH_VARIABLE, SecretStore.getDirectory().toString());
+			} catch (IOException e) {
+				// no secret store configured
+			}
 			return runProcess(command.getArguments(), environment, blocking);
 		} catch (Exception e) {
 			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.START_JOB_ERROR, DefaultMessages.START_JOB_ERROR,
