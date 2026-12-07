@@ -15,6 +15,8 @@ public final class DBToolOptions {
 	private enum LockId {
 
 		DEFAULT_LOCK_ID("dbtool"),
+		// department password changes one at a time, so the secret of the last change is the one stored:
+		DEPARTMENT_PASSWORD_LOCK_ID("dbtool.departmentpassword"),
 		// per user: the notifications of each department are a site job of its own
 		NOTIFICATION_LOCK_ID("dbtool.notification.{0}"),
 		MASS_MAIL_LOCK_ID("dbtool.massmail.{0}"),
@@ -217,8 +219,8 @@ public final class DBToolOptions {
 	public static final String CREATE_JWT_SECRET_OPT = "cjwt";
 	// the secret the account creator (bulk-processor) reads the department password from:
 	public static final String DEFAULT_DEPARTMENT_PASSWORD_SECRET = "departments/<department l10n key>";
-	private static final String DEPARTMENT_PASSWORD_SECRET_HELP = "; then stores the new password in the secret " + DEFAULT_DEPARTMENT_PASSWORD_SECRET
-			+ " if it exists, or in the one given by -" + DEPARTMENT_PASSWORD_SECRET_OPT;
+	private static final String DEPARTMENT_PASSWORD_SECRET_HELP = "; then stores the new password in the secret given by -" + DEPARTMENT_PASSWORD_SECRET_OPT
+			+ " (created if missing), without -" + DEPARTMENT_PASSWORD_SECRET_OPT + " in " + DEFAULT_DEPARTMENT_PASSWORD_SECRET + " if that exists";
 	private final static HashMap<String, Option> taskOptionMap = new HashMap<String, Option>();
 	private final static HashMap<String, Option> optionalOptionMap = new HashMap<String, Option>();
 	private final static HashMap<String, LinkedHashSet<LockId>> taskLockIdsMap = new HashMap<String, LinkedHashSet<LockId>>();
@@ -257,16 +259,16 @@ public final class DBToolOptions {
 						LockId.DEFAULT_LOCK_ID));
 		tasks.addOption(registerTaskOption(HELP_OPT, "help", "print help", 0));
 		tasks.addOption(registerTaskOption(CHANGE_DEPARTMENT_PASSWORD_INTERACTIVE_OPT, "change_department_password_interactive",
-				"change department password (interactive)" + DEPARTMENT_PASSWORD_SECRET_HELP, 0));
+				"change department password (interactive)" + DEPARTMENT_PASSWORD_SECRET_HELP, 0, LockId.DEPARTMENT_PASSWORD_LOCK_ID));
 		tasks.addOption(registerTaskOption(CREATE_DEPARTMENT_INTERACTIVE_OPT, "create_department_interactive", "create new department (interactive)", 0));
 		tasks.addOption(registerTaskOption(CREATE_USER_INTERACTIVE_OPT, "create_user_interactive", "create new user (interactive)", 0));
 		tasks.addOption(registerTaskOption(CHANGE_DEPARTMENT_PASSWORD_OPT, "change_department_password",
 				"change the password of the department given by -" + DEPARTMENT_L10N_KEY_OPT + " (-" + OLD_DEPARTMENT_PASSWORD_OPT + "/-" + NEW_DEPARTMENT_PASSWORD_OPT
 						+ " are prompted if not given)" + DEPARTMENT_PASSWORD_SECRET_HELP,
-				0));
+				0, LockId.DEPARTMENT_PASSWORD_LOCK_ID));
 		tasks.addOption(registerTaskOption(CHANGE_DEPARTMENT_PASSWORD_USER_OPT, "change_department_password_user",
 				"change department password (user authentication, -" + NEW_DEPARTMENT_PASSWORD_OPT + " is prompted if not given)" + DEPARTMENT_PASSWORD_SECRET_HELP, 0,
-				LockId.DEFAULT_LOCK_ID));
+				LockId.DEFAULT_LOCK_ID, LockId.DEPARTMENT_PASSWORD_LOCK_ID));
 		tasks.addOption(registerTaskOption(CREATE_DEPARTMENT_OPT, "create_department", "create new department", 0));
 		tasks.addOption(registerTaskOption(CREATE_USER_OPT, "create_user", "create new user", 0));
 		tasks.addOption(registerTaskOption(UPDATE_PROBAND_DEPARTMENT_OPT, "update_proband_depatment", "migrate a proband to another department", 0));

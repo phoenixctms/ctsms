@@ -101,6 +101,7 @@ public class DepartmentManager {
 	}
 
 	public void changeDepartmentPassword(AuthenticationVO auth, String plainNewDepartmentPassword, String secretName) throws Exception { // for password mutation job?
+		checkDepartmentPasswordSecret(secretName);
 		jobOutput.println("user: " + auth.getUsername());
 		authenticator.authenticate(auth, false);
 		User user = CoreUtil.getUser();
@@ -123,7 +124,6 @@ public class DepartmentManager {
 		boolean exists;
 		if (!CommonUtil.isEmptyString(secretName)) {
 			name = secretName;
-			SecretStore.checkName(name);
 			exists = SecretStore.exists(name);
 		} else {
 			name = DEPARTMENT_PASSWORD_SECRET_PREFIX + l10nKey;
@@ -148,7 +148,20 @@ public class DepartmentManager {
 			jobOutput.println("secret " + name + " updated");
 		} else {
 			jobOutput.println("secret " + name + " created in " + SecretStore.getDirectory()
-					+ " - a job runs as the tomcat user (group ctsms): chmod 640 the file, chmod 750 the directories it was created in");
+					+ " - a job runs as the tomcat user (group ctsms): chown ctsms:ctsms and chmod 640 the file, chown ctsms:ctsms and chmod 750 the directories it was created in");
+		}
+	}
+
+	/**
+	 * A secret given with -dps is written after the department password change: its name and the secret store are
+	 * checked before, so a change never fails afterwards for them (nothing is changed then).
+	 */
+	public void checkDepartmentPasswordSecret(String secretName) throws Exception {
+		if (!CommonUtil.isEmptyString(secretName)) {
+			SecretStore.checkName(secretName);
+			if (!java.nio.file.Files.isDirectory(SecretStore.getDirectory())) {
+				throw new IOException("secrets directory " + SecretStore.getDirectory() + " does not exist");
+			}
 		}
 	}
 
@@ -166,6 +179,7 @@ public class DepartmentManager {
 	}
 
 	public void changeDepartmentPassword(String l10nKey, String plainNewDepartmentPassword, String plainOldDepartmentPassword, String secretName) throws Exception {
+		checkDepartmentPasswordSecret(secretName);
 		jobOutput.println("department l10n key: " + l10nKey);
 		toolsService.changeDepartmentPassword(ExecUtil.departmentL10nKeyToId(l10nKey, departmentDao, jobOutput), plainNewDepartmentPassword, plainOldDepartmentPassword);
 		jobOutput.println("department password change successful");
@@ -275,7 +289,10 @@ public class DepartmentManager {
 		return newUser;
 	}
 
-	public void interactiveChangeDepartmentPassword(String secretName) {
+	public void interactiveChangeDepartmentPassword(String secretName) throws Exception {
+		checkDepartmentPasswordSecret(secretName);
+		String l10nKey = null;
+		String plainNewDepartmentPassword = null;
 		Scanner in = ExecUtil.getScanner();
 		try {
 			printDepartments();
@@ -284,16 +301,21 @@ public class DepartmentManager {
 			in.nextLine();
 			String plainOldDepartmentPassword = ExecUtil.readPassword(in, "enter current department password:");
 			printDepartmentPasswordPolicy();
-			String plainNewDepartmentPassword = readConfirmedPassword(in, "enter new department password:", "confirm new department password:");
+			String plainPassword = readConfirmedPassword(in, "enter new department password:", "confirm new department password:");
 			if (ExecUtil.confirmationPrompt(in, "ready.")) {
-				toolsService.changeDepartmentPassword(departmentId, plainNewDepartmentPassword, plainOldDepartmentPassword);
+				toolsService.changeDepartmentPassword(departmentId, plainPassword, plainOldDepartmentPassword);
 				System.out.println("department password change successful");
-				updateDepartmentPasswordSecret(departmentDao.load(departmentId).getNameL10nKey(), secretName, plainNewDepartmentPassword);
+				l10nKey = departmentDao.load(departmentId).getNameL10nKey();
+				plainNewDepartmentPassword = plainPassword;
 			}
 		} catch (Exception e) {
 			logger.error("department password change failed", e);
 		} finally {
 			in.close();
+		}
+		if (l10nKey != null) {
+			// outside the catch above: a failed secret update after the change makes dbtool fail (exit value 1)
+			updateDepartmentPasswordSecret(l10nKey, secretName, plainNewDepartmentPassword);
 		}
 	}
 
