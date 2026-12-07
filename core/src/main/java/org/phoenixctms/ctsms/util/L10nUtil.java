@@ -1016,8 +1016,15 @@ public final class L10nUtil {
 	/**
 	 * The SMS template of a notification type, or null if the type sends no SMS.
 	 */
+	/**
+	 * The SMS template of a notification type, or null if the type has none (CommonUtil.getString would return the key).
+	 */
 	public static String getNotificationSmsTemplate(Locales locale, String l10nKey) {
-		return CommonUtil.getString(l10nKey, getBundle(locale, notificationSmsTemplatesBundleBasename), null);
+		ResourceBundle bundle = getBundle(locale, notificationSmsTemplatesBundleBasename);
+		if (bundle == null || CommonUtil.isEmptyString(l10nKey) || !bundle.containsKey(l10nKey)) {
+			return null;
+		}
+		return CommonUtil.getString(l10nKey, bundle, null);
 	}
 
 	public static String getOTPMessageTemplate(Locales locale, String l10nKey) {
