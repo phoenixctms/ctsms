@@ -1,6 +1,7 @@
 package org.phoenixctms.ctsms.web.jersey.resource.user;
 
 import java.util.Collection;
+import java.util.Iterator;
 
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
@@ -24,15 +25,22 @@ import org.phoenixctms.ctsms.service.user.UserService;
 import org.phoenixctms.ctsms.util.MethodTransfilter;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.JournalEntryOutVO;
+import org.phoenixctms.ctsms.vo.PasswordOutVO;
+import org.phoenixctms.ctsms.vo.UserInVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
+import org.phoenixctms.ctsms.vo.UserPermissionProfileInVO;
+import org.phoenixctms.ctsms.vo.UserPermissionProfileOutVO;
 import org.phoenixctms.ctsms.web.jersey.index.UserListIndex;
 import org.phoenixctms.ctsms.web.jersey.resource.PSFUriPart;
 import org.phoenixctms.ctsms.web.jersey.resource.Page;
 import org.phoenixctms.ctsms.web.jersey.resource.ResourceUtils;
 import org.phoenixctms.ctsms.web.jersey.resource.ServiceResourceBase;
 import org.phoenixctms.ctsms.web.jersey.wrapper.AddUserWrapper;
+import org.phoenixctms.ctsms.web.jersey.wrapper.AdminSetPasswordWrapper;
 import org.phoenixctms.ctsms.web.jersey.wrapper.NoShortcutSerializationWrapper;
+import org.phoenixctms.ctsms.web.jersey.wrapper.SetPermissionProfilesWrapper;
 import org.phoenixctms.ctsms.web.jersey.wrapper.UpdateUserWrapper;
+import org.phoenixctms.ctsms.web.model.user.UserBean;
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
 import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
@@ -98,6 +106,57 @@ public class UserResource extends ServiceResourceBase {
 						Settings.getIntNullable(SettingCodes.API_GRAPH_MAX_USER_PARENT_DEPTH, Bundle.SETTINGS, DefaultSettings.API_GRAPH_MAX_USER_PARENT_DEPTH),
 						Settings.getIntNullable(SettingCodes.API_GRAPH_MAX_USER_CHILDREN_DEPTH, Bundle.SETTINGS, DefaultSettings.API_GRAPH_MAX_USER_CHILDREN_DEPTH))
 				.getChildren();
+	}
+
+	/**
+	 * The presets of a new user without a parent, as the user editor shows them (settings and the default language's message
+	 * bundle).
+	 */
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("defaults")
+	public UserInVO getDefaults() {
+		UserInVO result = new UserInVO();
+		UserBean.initUserDefaultValues(result, null);
+		return result;
+	}
+
+	/**
+	 * The current password of a user (its settings, not the password itself); no content if it has none.
+	 */
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("{id}/password")
+	public PasswordOutVO getPassword(@PathParam("id") Long id) throws AuthenticationException, AuthorisationException, ServiceException {
+		return WebUtil.getServiceLocator().getUserService().getPassword(auth, id);
+	}
+
+	/**
+	 * Sets a new password of a user, as an admin in the password tab.
+	 */
+	@POST
+	@Consumes({ MediaType.APPLICATION_JSON })
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("{id}/password")
+	public PasswordOutVO setPassword(@PathParam("id") Long id, AdminSetPasswordWrapper in) throws AuthenticationException, AuthorisationException, ServiceException {
+		return WebUtil.getServiceLocator().getUserService().adminSetPassword(auth, id, in.getPassword(), in.getPlainDepartmentPassword(), in.isResetOtpSecret());
+	}
+
+	/**
+	 * Adds or updates permission profiles of a user and sets the profile groups it inherits from its parent, as the permission
+	 * profiles tab.
+	 */
+	@PUT
+	@Consumes({ MediaType.APPLICATION_JSON })
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("{id}/permissionprofiles")
+	public Collection<UserPermissionProfileOutVO> setPermissionProfiles(@PathParam("id") Long id, SetPermissionProfilesWrapper in)
+			throws AuthenticationException, AuthorisationException, ServiceException {
+		Iterator<UserPermissionProfileInVO> it = in.getProfiles().iterator();
+		while (it.hasNext()) {
+			it.next().setUserId(id);
+		}
+		return WebUtil.getServiceLocator().getUserService().setPermissionProfiles(auth, in.getProfiles(), in.getInheritedPermissionProfileGroups());
 	}
 
 	@Override

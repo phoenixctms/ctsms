@@ -2784,6 +2784,20 @@ public class ProductionDataProvider {
 				false,
 				false,
 				true);
+		// staff, team members, users and passwords from a spreadsheet; the output holds the passwords: encrypted, no e-mail recipients
+		createJobType(
+				JobModule.TRIAL_JOB,
+				"create_accounts",
+				"create_accounts",
+				"{16} --task=cleanup --task=create_accounts --task=cleanup -id={1} -jid={5} -tz={6} --upload --force",
+				true,
+				false,
+				false,
+				false,
+				true,
+				true,
+				true,
+				false);
 		createJobType(
 				JobModule.TRIAL_JOB,
 				"export_ecrf_data",

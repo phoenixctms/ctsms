@@ -1122,7 +1122,8 @@ public final class CoreUtil implements ApplicationContextAware {
 					Settings.getString(SettingCodes.INQUIRY_IMPORTER_PROCESS_PL, Bundle.SETTINGS, DefaultSettings.INQUIRY_IMPORTER_PROCESS_PL),
 					Settings.getString(SettingCodes.DUPLICATES_PROCESS_PL, Bundle.SETTINGS, DefaultSettings.DUPLICATES_PROCESS_PL),
 					// the name key of the site of a site job (e.g. -dlk "{15}" for tasks that take a site):
-					job.getDepartment() != null ? job.getDepartment().getNameL10nKey() : null);
+					job.getDepartment() != null ? job.getDepartment().getNameL10nKey() : null,
+					Settings.getString(SettingCodes.ACCOUNT_CREATOR_PROCESS_PL, Bundle.SETTINGS, DefaultSettings.ACCOUNT_CREATOR_PROCESS_PL));
 			return new JobCommand(splitCommand(command, password), jwtAuth);
 		} catch (Exception e) {
 			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.START_JOB_ERROR, DefaultMessages.START_JOB_ERROR,

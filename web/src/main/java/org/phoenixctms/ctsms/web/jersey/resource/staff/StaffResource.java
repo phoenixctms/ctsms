@@ -3,6 +3,7 @@ package org.phoenixctms.ctsms.web.jersey.resource.staff;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.Collection;
+import java.util.Date;
 
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
@@ -43,6 +44,7 @@ import org.phoenixctms.ctsms.web.jersey.resource.PSFUriPart;
 import org.phoenixctms.ctsms.web.jersey.resource.Page;
 import org.phoenixctms.ctsms.web.jersey.resource.ResourceUtils;
 import org.phoenixctms.ctsms.web.jersey.resource.ServiceResourceBase;
+import org.phoenixctms.ctsms.web.jersey.resource.StringConverter;
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
 import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
@@ -121,6 +123,30 @@ public class StaffResource extends ServiceResourceBase {
 	@Override
 	protected AuthenticationVO getAuth() {
 		return auth;
+	}
+
+	/**
+	 * The persons the staff editor would show as possible duplicates of a new person (same name variants, and the same or no
+	 * date of birth), as the duplicate check of the staff editor.
+	 */
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("personduplicates")
+	public Collection<StaffOutVO> getPersonDuplicates(@QueryParam("firstName") String firstName, @QueryParam("lastName") String lastName,
+			@QueryParam("dateOfBirth") String dateOfBirth, @QueryParam("excludeId") Long excludeId, @QueryParam("limit") Integer limit) throws Exception {
+		return WebUtil.getServiceLocator().getStaffService().getPersonDuplicates(auth, firstName, lastName,
+				(Date) (CommonUtil.isEmptyString(dateOfBirth) ? null : StringConverter.getConverter(Date.class).convert(dateOfBirth)), excludeId, limit);
+	}
+
+	/**
+	 * The organisations the staff editor would show as possible duplicates of a new organisation (same name variants).
+	 */
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("organisationduplicates")
+	public Collection<StaffOutVO> getOrganisationDuplicates(@QueryParam("organisationName") String organisationName, @QueryParam("excludeId") Long excludeId,
+			@QueryParam("limit") Integer limit) throws AuthenticationException, AuthorisationException, ServiceException {
+		return WebUtil.getServiceLocator().getStaffService().getOrganisationDuplicates(auth, organisationName, excludeId, limit);
 	}
 
 	@GET

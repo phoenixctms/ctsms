@@ -1533,5 +1533,19 @@ if get_database_version() < '010901035' then
 
 end if;
 
+if get_database_version() < '010901036' then
+  -- trial job: create accounts (staff, team members, users and passwords) from a spreadsheet; the output file holds the
+  -- passwords, so it is encrypted and goes to no e-mail recipients:
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    select nextval('hibernate_sequence'), 'TRIAL_JOB', 'create_accounts', 'create_accounts',
+    '{16} --task=cleanup --task=create_accounts --task=cleanup -id={1} -jid={5} -tz={6} --upload --force',
+    true, false, false, false, false, true, true, true, false, null
+    where not exists (select 1 from JOB_TYPE where NAME_L10N_KEY = 'create_accounts' and MODULE = 'TRIAL_JOB');
+
+  perform set_database_version('010901036');
+
+end if;
+
 end
 $$;
