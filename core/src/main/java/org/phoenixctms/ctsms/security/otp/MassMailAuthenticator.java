@@ -91,7 +91,7 @@ public class MassMailAuthenticator extends OTPAuthenticator {
 		if (massMailId == null) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.OTP_MASS_MAIL_REQUIRED);
 		}
-		MassMail massMail = CheckIDUtil.checkMassMailId(massMailId, massMailDao);
+		MassMail massMail = CheckIDUtil.checkMassMailId(massMailId, massMailDao, LockMode.PESSIMISTIC_WRITE); // serialize with mass mail updates (MassMailServiceImpl.checkOtpMassMailUnused)
 		if (!isOtpMassMail(massMail, departmentId)) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.OTP_MASS_MAIL_INVALID, massMail.getName());
 		}

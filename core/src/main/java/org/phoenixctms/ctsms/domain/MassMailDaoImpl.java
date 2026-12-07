@@ -88,29 +88,6 @@ public class MassMailDaoImpl
 		return massMailCriteria.list();
 	}
 
-	/**
-	 * The mass mails of an OTP mass mail type of a department that are not marked for deletion, and the mass mail
-	 * massMailId (the one a password uses so far), sorted by name.
-	 */
-	@Override
-	protected Collection<MassMail> handleFindByOtpDepartmentId(Long departmentId, Long massMailId) throws Exception {
-		org.hibernate.Criteria massMailCriteria = createMassMailCriteria(null);
-		massMailCriteria.createAlias("type", "type0");
-		org.hibernate.criterion.Conjunction otp = Restrictions.conjunction();
-		otp.add(Restrictions.eq("type0.otp", true));
-		otp.add(Restrictions.eq("deferredDelete", false));
-		if (departmentId != null) {
-			otp.add(Restrictions.eq("department.id", departmentId.longValue()));
-		}
-		if (massMailId != null) {
-			massMailCriteria.add(Restrictions.or(otp, Restrictions.idEq(massMailId.longValue())));
-		} else {
-			massMailCriteria.add(otp);
-		}
-		massMailCriteria.addOrder(Order.asc("name"));
-		return massMailCriteria.list();
-	}
-
 	@Override
 	protected Collection<MassMail> handleFindByTrialProbandListStatusTypeLocked(Long trialId, Long probandListStatusTypeId, Set<Long> visitScheduleItemIds, Boolean locked,
 			PSFVO psf) throws Exception {
