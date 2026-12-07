@@ -2868,3 +2868,20 @@ PrimeFaces.widget.Paginator.prototype.alignSelectHeight = function() {
     });
   }
 }
+
+// PrimeFaces Extensions 0.7 codeMirror (CodeMirror 2.34): CodeMirror.fromTextArea replaces the form's submit()
+// method by a wrapper that saves the editor first and looks up textarea.form on each call. Once an ajax update
+// replaces the textarea (e.g. the query agent's editor on a search page), the wrapper fails (textarea.form is
+// null), so every non-ajax submit of the form, such as a job file download link, does nothing. The widget saves
+// the editor into its textarea on each change, and CodeMirror also saves on the form's submit event, so the
+// form keeps its own submit() method (what the later CodeMirror option leaveSubmitMethodAlone does).
+if (typeof PrimeFacesExt !== 'undefined' && PrimeFacesExt.widget && PrimeFacesExt.widget.CodeMirror) {
+  var ctsmsCodeMirrorInitialize = PrimeFacesExt.widget.CodeMirror.prototype.initialize;
+  PrimeFacesExt.widget.CodeMirror.prototype.initialize = function() {
+    ctsmsCodeMirrorInitialize.apply(this, arguments);
+    var form = this.jq[0].form;
+    if (form && Object.prototype.hasOwnProperty.call(form, 'submit')) {
+      delete form.submit;
+    }
+  };
+}

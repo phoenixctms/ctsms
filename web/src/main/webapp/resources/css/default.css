@@ -58,6 +58,16 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	border: 0 !important;
 }
 
+/*
+ * Job type grid (p:radioButton in a custom layout): the theme floats the radio box, so its .ui-radiobutton
+ * wrapper has no height and the box hangs below the middle of the label beside it. Contain the float (like the
+ * input field radios in inputField.css), so the box and the label are centered alike.
+ */
+.ctsms-job-types .ui-radiobutton {
+	display: flow-root;
+	margin: 0;
+}
+
 .ui-selectmanycheckbox,
 .ui-selectmanycheckbox tr,
 .ui-selectmanycheckbox td {
