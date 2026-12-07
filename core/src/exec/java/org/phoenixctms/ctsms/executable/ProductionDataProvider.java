@@ -3097,7 +3097,7 @@ public class ProductionDataProvider {
 				false,
 				true,
 				false,
-				false);
+				true);
 		createJobType(
 				JobModule.COURSE_CRITERIA_JOB,
 				"export_course_criteria_result",
@@ -3188,7 +3188,7 @@ public class ProductionDataProvider {
 				false,
 				true,
 				false,
-				false);
+				true);
 		createJobType(
 				JobModule.INVENTORY_CRITERIA_JOB,
 				"export_inventory_criteria_result_monthly",
@@ -3214,7 +3214,7 @@ public class ProductionDataProvider {
 				false,
 				true,
 				false,
-				false);
+				true);
 		createJobType(
 				JobModule.COURSE_CRITERIA_JOB,
 				"export_course_criteria_result_monthly",
@@ -3305,7 +3305,7 @@ public class ProductionDataProvider {
 				false,
 				true,
 				false,
-				false);
+				true);
 		// site jobs: run weekly by the job dispatcher of the site (dbtool -rwj as the site's cron user)
 		createJobType(
 				JobModule.DEPARTMENT_JOB,
