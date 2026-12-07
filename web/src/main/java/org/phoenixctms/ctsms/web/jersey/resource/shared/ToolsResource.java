@@ -3,6 +3,7 @@ package org.phoenixctms.ctsms.web.jersey.resource.shared;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Collection;
+import java.util.TreeSet;
 import java.util.regex.Pattern;
 
 import javax.servlet.http.HttpServletRequest;
@@ -33,6 +34,7 @@ import org.phoenixctms.ctsms.util.MethodTransfilter;
 import org.phoenixctms.ctsms.vo.AnnouncementVO;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.FileStreamOutVO;
+import org.phoenixctms.ctsms.vo.PasswordInVO;
 import org.phoenixctms.ctsms.vo.PasswordOutVO;
 import org.phoenixctms.ctsms.vo.PasswordPolicyVO;
 import org.phoenixctms.ctsms.vo.SignupInstanceOutVO;
@@ -164,6 +166,26 @@ public final class ToolsResource {
 	@Path("announcement")
 	public AnnouncementVO getAnnouncement() throws AuthorisationException, ServiceException, AuthenticationException {
 		return WebUtil.getServiceLocator().getToolsService().getAnnouncement();
+	}
+
+	/**
+	 * A new password with the policy and the logon limitation presets, as the Generate button of the password tab.
+	 */
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("newpassword")
+	public PasswordInVO getNewPassword() throws AuthorisationException, ServiceException, AuthenticationException {
+		return WebUtil.getServiceLocator().getToolsService().getNewPassword(auth);
+	}
+
+	/**
+	 * The names of the user properties a user can inherit from its parent (UserInVO.inheritedProperties).
+	 */
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("userinheritableproperties")
+	public Collection<String> getUserInheritableProperties() {
+		return new TreeSet<String>(CommonUtil.USER_INHERITABLE_PROPERTIES);
 	}
 
 	@GET
