@@ -2,6 +2,7 @@ package org.phoenixctms.ctsms.web.jersey.resource.staff;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.text.ParseException;
 import java.util.Collection;
 import java.util.Date;
 
@@ -148,8 +149,15 @@ public class StaffResource extends ServiceResourceBase {
 	@Path("personduplicates")
 	public Collection<StaffOutVO> getPersonDuplicates(@QueryParam("firstName") String firstName, @QueryParam("lastName") String lastName,
 			@QueryParam("dateOfBirth") String dateOfBirth, @QueryParam("excludeId") Long excludeId, @QueryParam("limit") Integer limit) throws Exception {
-		return WebUtil.getServiceLocator().getStaffService().getPersonDuplicates(auth, firstName, lastName,
-				(Date) (CommonUtil.isEmptyString(dateOfBirth) ? null : StringConverter.getConverter(Date.class).convert(dateOfBirth)), excludeId, limit);
+		Date date = null;
+		if (!CommonUtil.isEmptyString(dateOfBirth)) {
+			try {
+				date = (Date) StringConverter.getConverter(Date.class).convert(dateOfBirth);
+			} catch (ParseException e) {
+				throw new IllegalArgumentException("invalid dateOfBirth: " + dateOfBirth, e); // 400, not 500
+			}
+		}
+		return WebUtil.getServiceLocator().getStaffService().getPersonDuplicates(auth, firstName, lastName, date, excludeId, limit);
 	}
 
 	/**
