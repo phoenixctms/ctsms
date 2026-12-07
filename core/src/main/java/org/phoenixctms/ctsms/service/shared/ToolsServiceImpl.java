@@ -1366,9 +1366,12 @@ public class ToolsServiceImpl
 				try {
 					toCount = notificationEmailSender.prepareAndSend(notification, recipientStaff);
 					try {
-						// the e-mail went out already: an SMS error must not send it again
 						toCount += notificationEmailSender.sendSms(notification, recipientStaff);
 					} catch (Throwable t) {
+						if (toCount == 0) {
+							throw t; // nothing went out: keep it pending for the next run
+						}
+						// the e-mail went out already: an SMS error must not send it again
 						recipient.setErrorMessage(t.getMessage());
 					}
 					if (toCount > 0) {

@@ -842,6 +842,10 @@ public class UserServiceImpl
 		}
 		String deviceToken = null;
 		Password password = this.getPasswordDao().findLastPassword(user.getId());
+		if (password != null) {
+			// re-read under a lock: concurrent verifications cannot both use the same one-time code
+			this.getPasswordDao().refresh(password, LockMode.PESSIMISTIC_WRITE);
+		}
 		if (password != null && password.isEnable2fa()) {
 			PasswordOutVO passwordVO = this.getPasswordDao().toPasswordOutVO(password);
 			Timestamp now = new Timestamp(System.currentTimeMillis());
