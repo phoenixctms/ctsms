@@ -1605,7 +1605,7 @@ public class ProductionDataProvider {
 	}
 
 	protected MassMailType createMassMailType(String nameL10nKey, boolean visible, boolean trialRequired, boolean probandListStatusRequired, boolean visitScheduleItemsRequired,
-			boolean ecrfsRequired, boolean ecrfStatusRequired) {
+			boolean ecrfsRequired, boolean ecrfStatusRequired, boolean otp) {
 		MassMailType massMailType = MassMailType.Factory.newInstance();
 		massMailType.setNameL10nKey(nameL10nKey);
 		massMailType.setVisible(visible);
@@ -1614,18 +1614,20 @@ public class ProductionDataProvider {
 		massMailType.setVisitScheduleItemsRequired(visitScheduleItemsRequired);
 		massMailType.setEcrfsRequired(ecrfsRequired);
 		massMailType.setEcrfStatusRequired(ecrfStatusRequired);
+		massMailType.setOtp(otp);
 		massMailType = massMailTypeDao.create(massMailType);
 		return massMailType;
 	}
 
 	protected void createMassMailTypes() {
-		createMassMailType("regulatory", true, false, false, false, false, false);
-		createMassMailType("welcome", true, false, false, false, false, false);
-		createMassMailType("newsletter", true, false, false, false, false, false);
-		createMassMailType("study_specific", true, true, false, false, false, false);
-		createMassMailType("enrollment", true, true, true, false, false, false);
-		createMassMailType("visit_reminder", true, true, false, true, false, false);
-		createMassMailType("ecrf_status", true, true, false, false, true, true);
+		createMassMailType("regulatory", true, false, false, false, false, false, false);
+		createMassMailType("welcome", true, false, false, false, false, false, false);
+		createMassMailType("newsletter", true, false, false, false, false, false, false);
+		createMassMailType("study_specific", true, true, false, false, false, false, false);
+		createMassMailType("enrollment", true, true, true, false, false, false, false);
+		createMassMailType("visit_reminder", true, true, false, true, false, false, false);
+		createMassMailType("ecrf_status", true, true, false, false, true, true, false);
+		createMassMailType("otp", true, false, false, false, false, false, true);
 		jobOutput.println("mass mail types created");
 	}
 

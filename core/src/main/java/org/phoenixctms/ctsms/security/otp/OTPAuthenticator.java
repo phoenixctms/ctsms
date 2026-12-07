@@ -1,12 +1,13 @@
 package org.phoenixctms.ctsms.security.otp;
 
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.Map;
 
+import org.apache.commons.codec.binary.Base32;
 import org.apache.velocity.app.VelocityEngine;
 import org.phoenixctms.ctsms.domain.Password;
-import org.phoenixctms.ctsms.domain.User;
 import org.phoenixctms.ctsms.enumeration.OTPAuthenticatorType;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.util.CoreUtil;
@@ -27,14 +28,42 @@ public abstract class OTPAuthenticator {
 	private final static String TEMPLATE_ENCODING = "UTF-8";
 	protected VelocityEngine velocityEngine;
 
+	private static final String SECRET_RANDOM_ALGORITHM = "SHA1PRNG";
+	private static final int SECRET_LENGTH = 20;
+
+	/**
+	 * A new random secret (Base32) for the password, stored encrypted with it.
+	 */
 	public String createOtpSecret() throws Exception {
+		// 128 bits at least. we dont use scratch codes.
+		SecureRandom rand = SecureRandom.getInstance(SECRET_RANDOM_ALGORITHM);
+		byte[] secret = new byte[SECRET_LENGTH];
+		rand.nextBytes(secret);
+		Base32 codec = new Base32();
+		return codec.encodeToString(secret);
+	}
+
+	/**
+	 * Checks the code entered at a logon.
+	 *
+	 * @param otpToken what {@link #sendOtp(Password, String)} returned for this logon, if anything
+	 */
+	public abstract boolean verifyOtp(Password password, String otpSecret, String otp, String otpToken) throws Exception;
+
+	/**
+	 * Sends a one-time code at a logon, if the authenticator sends codes.
+	 *
+	 * @return a token the logon passes back to {@link #verifyOtp(Password, String, String, String)}, or null
+	 */
+	public String sendOtp(Password password, String plainDepartmentPassword) throws Exception {
 		return null;
 	}
 
-	public abstract boolean verifyOtp(String otpSecret, String otp, String otpToken) throws Exception;
-
-	public String sendOtp(User user) throws Exception {
-		return null;
+	/**
+	 * Whether the user has to register the secret (e.g. in an authenticator app) before the first logon.
+	 */
+	public boolean hasOtpRegistrationInfo() {
+		return false;
 	}
 
 	public String getOtpRegistrationInfo(Password password, String plainDepartmentPassword) throws Exception {
@@ -43,8 +72,10 @@ public abstract class OTPAuthenticator {
 
 	public final static OTPAuthenticator getInstance(OTPAuthenticatorType type) {
 		switch (type) {
-			case GOOGLE_AUTHENTICATOR:
-				return (OTPAuthenticator) CoreUtil.getApplicationContext().getBean(GoogleAuthenticator.BEAN_NAME);
+			case TOTP:
+				return (OTPAuthenticator) CoreUtil.getApplicationContext().getBean(TotpAuthenticator.BEAN_NAME);
+			case MASS_MAIL:
+				return (OTPAuthenticator) CoreUtil.getApplicationContext().getBean(MassMailAuthenticator.BEAN_NAME);
 			default:
 				throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_OTP_AUTHENTICATOR_TYPE, DefaultMessages.UNSUPPORTED_OTP_AUTHENTICATOR_TYPE, type));
 		}
@@ -123,6 +154,9 @@ public abstract class OTPAuthenticator {
 		return model;
 	}
 
-	public void checkLogonLimitations(PasswordInVO password) throws ServiceException {
+	/**
+	 * Checks the 2FA settings of a new password of a user of the department departmentId.
+	 */
+	public void checkLogonLimitations(PasswordInVO password, Long departmentId) throws ServiceException {
 	}
 }

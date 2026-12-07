@@ -130,6 +130,7 @@
 						</h:outputLink>
 
 						<h:panelGrid rendered="#{sessionScopeBean.otpRequired}" columns="1" cellpadding="2" styleClass="ctsms-input-panelgrid">
+							<h:outputText value="#{labels.login_otp_sent}" rendered="#{sessionScopeBean.otpSent}" />
 							<div id="otpRegistrationInfo"/>
 							<script>
 					            function setOtpRegistrationInfo(){

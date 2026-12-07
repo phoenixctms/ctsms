@@ -97,8 +97,16 @@
 								value="#{massMailRecipient.vo.proband.name}" />
 							<ui:param name="icon" value="ctsms-icon-encrypted" />
 							<ui:param name="rendered"
-								value="#{!massMailRecipient.vo.proband.decrypted}" />
+								value="#{not empty massMailRecipient.vo.proband and !massMailRecipient.vo.proband.decrypted}" />
 						</ui:include>
+					</p:column>
+					<p:column sortBy="#{massMailRecipient.vo.user.name}">
+						<f:attribute name="visibleDefault" value="true" />
+						<f:facet name="header">
+							<h:outputText
+								value="#{massmaillabels.mass_mail_recipient_mass_mail_recipient_list_user_column}" />
+						</f:facet>
+						<h:outputText value="#{massMailRecipient.vo.user.name}" />
 					</p:column>
 					<p:column sortBy="#{massMailRecipient.vo.proband.physician}">
 						<f:facet name="header">
@@ -120,7 +128,7 @@
 						<p:commandButton
 							title="#{massmaillabels.reset_mass_mail_recipient_button_title}"
 							icon="ui-icon ui-icon-arrowrefresh-1-e" type="button"
-							disabled="#{massMailRecipient.vo.timesProcessed == 0}"
+							disabled="#{massMailRecipient.vo.timesProcessed == 0 or empty massMailRecipient.vo.proband}"
 							onclick="resetMassMailRecipient(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('MASS_MAIL_RECIPIENT_ID')}:'#{massMailRecipient.vo.id}',#{applicationScopeBean.parameterName('VERSION')}:'#{massMailRecipient.vo.version}' }));" />
 						<p:commandButton type="button"
 							disabled="#{empty massMailRecipient.vo.proband}"

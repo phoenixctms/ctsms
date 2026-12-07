@@ -263,8 +263,10 @@ public final class DefaultSettings {
 	public static final String INQUIRY_EXPORTER_PROCESS_PL = "process";
 	public static final boolean OBFUSCATE_BROKEN_RANDOMIZATION_CODES = true;
 	public static final String ECRF_COPY_REVISION_PATTERN = "copy {0}";
-	public static final int GOOGLE_AUTHENTICATOR_WINDOW = 3;
-	public static final int GOOGLE_AUTHENTICATOR_STEP_SIZE_SECS = 30;
+	public static final int TOTP_WINDOW = 3;
+	public static final int TOTP_STEP_SIZE_SECS = 30;
+	public static final int OTP_MASS_MAIL_CODE_LENGTH = 6;
+	public static final long OTP_MASS_MAIL_VALIDITY_SECS = 300l;
 	public static final int OTP_REGISTRATION_INFO_TEMPLATE_MODEL_VO_DEPTH = 3;
 	public static final String OTP_REGISTRATION_INFO_TEMPLATE_MODEL_DATETIME_PATTERN = "yyyy-MM-dd HH:mm z";
 	public static final String OTP_REGISTRATION_INFO_TEMPLATE_MODEL_DATE_PATTERN = "yyyy-MM-dd";

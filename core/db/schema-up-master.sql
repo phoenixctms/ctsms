@@ -1513,5 +1513,30 @@ if get_database_version() < '010901034' then
 
 end if;
 
+if get_database_version() < '010901035' then
+
+  -- 2FA: TOTP (authenticator apps) and one-time codes sent by a mass mail of the new "otp" mass mail type:
+  update PASSWORD set OTP_TYPE = 'TOTP' where OTP_TYPE = 'GOOGLE_AUTHENTICATOR';
+
+  alter table PASSWORD add column OTP_MASS_MAIL_FK BIGINT;
+  alter table PASSWORD add constraint PASSWORD_OTP_MASS_MAIL_FKC foreign key (OTP_MASS_MAIL_FK) references MASS_MAIL;
+  CREATE INDEX password_otp_mass_mail_fk ON password (otp_mass_mail_fk);
+
+  alter table MASS_MAIL_RECIPIENT add column USER_FK BIGINT;
+  alter table MASS_MAIL_RECIPIENT add constraint MASS_MAIL_RECIPIENT_USER_FKC foreign key (USER_FK) references USERS;
+  CREATE INDEX mass_mail_recipient_user_fk ON mass_mail_recipient (user_fk);
+
+  alter table MASS_MAIL_TYPE add column OTP BOOLEAN;
+  update MASS_MAIL_TYPE set OTP = 'f';
+  alter table MASS_MAIL_TYPE alter OTP set not null;
+
+  insert into MASS_MAIL_TYPE
+    ("id", "name_l10n_key", "visible", "trial_required", "proband_list_status_required", "visit_schedule_items_required", "ecrfs_required", "ecrf_status_required", "otp")
+  values (nextval('hibernate_sequence'), 'otp', 't', 'f', 'f', 'f', 'f', 'f', 't');
+
+  perform set_database_version('010901035');
+
+end if;
+
 end
 $$;

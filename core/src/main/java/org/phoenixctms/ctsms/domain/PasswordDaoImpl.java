@@ -23,6 +23,7 @@ import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.util.ServiceUtil;
+import org.phoenixctms.ctsms.vo.MassMailOutVO;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.PasswordInVO;
 import org.phoenixctms.ctsms.vo.PasswordOutVO;
@@ -90,6 +91,14 @@ public class PasswordDaoImpl
 	}
 
 	@Override
+	protected Collection<Password> handleFindByOtpMassMail(Long massMailId) throws Exception {
+		org.hibernate.Criteria passwordCriteria = createPasswordCriteria(null);
+		passwordCriteria.add(Restrictions.eq("otpMassMail.id", massMailId.longValue()));
+		passwordCriteria.addOrder(Order.asc("id"));
+		return passwordCriteria.list();
+	}
+
+	@Override
 	protected long handleGetCount(Long userId) throws Exception {
 		org.hibernate.Criteria passwordCriteria = createPasswordCriteria(null);
 		passwordCriteria.add(Restrictions.eq("user.id", userId.longValue()));
@@ -133,6 +142,12 @@ public class PasswordDaoImpl
 			Password target,
 			boolean copyIfNull) {
 		super.passwordInVOToEntity(source, target, copyIfNull);
+		Long otpMassMailId = source.getOtpMassMailId();
+		if (otpMassMailId != null) {
+			target.setOtpMassMail(this.getMassMailDao().load(otpMassMailId));
+		} else if (copyIfNull) {
+			target.setOtpMassMail(null);
+		}
 	}
 
 	/**
@@ -154,6 +169,12 @@ public class PasswordDaoImpl
 			Password target,
 			boolean copyIfNull) {
 		super.passwordOutVOToEntity(source, target, copyIfNull);
+		MassMailOutVO otpMassMailVO = source.getOtpMassMail();
+		if (otpMassMailVO != null) {
+			target.setOtpMassMail(this.getMassMailDao().massMailOutVOToEntity(otpMassMailVO));
+		} else if (copyIfNull) {
+			target.setOtpMassMail(null);
+		}
 	}
 
 	/**
@@ -172,6 +193,10 @@ public class PasswordDaoImpl
 			Password source,
 			PasswordInVO target) {
 		super.toPasswordInVO(source, target);
+		MassMail otpMassMail = source.getOtpMassMail();
+		if (otpMassMail != null) {
+			target.setOtpMassMailId(otpMassMail.getId());
+		}
 	}
 
 	/**
@@ -200,6 +225,10 @@ public class PasswordDaoImpl
 			target.setExpiration(ServiceUtil.getLogonExpirationDate(source));
 		}
 		target.setOtpType(L10nUtil.createOTPAuthenticatorTypeVO(Locales.USER, source.getOtpType()));
+		MassMail otpMassMail = source.getOtpMassMail();
+		if (otpMassMail != null) {
+			target.setOtpMassMail(this.getMassMailDao().toMassMailOutVO(otpMassMail));
+		}
 		target.setHasOtpSecret(source.getEncryptedOtpSecret() != null ? source.getEncryptedOtpSecret().length > 0 : false);
 	}
 }

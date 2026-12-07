@@ -320,8 +320,10 @@ public interface SettingCodes {
 	public static final String INQUIRY_EXPORTER_PROCESS_PL = "inquiry_exporter_process_pl";
 	public static final String OBFUSCATE_BROKEN_RANDOMIZATION_CODES = "obfuscate_broken_randomization_codes";
 	public static final String ECRF_COPY_REVISION_PATTERN = "ecrf_copy_revision_pattern";
-	public static final String GOOGLE_AUTHENTICATOR_WINDOW = "google_authenticator_window";
-	public static final String GOOGLE_AUTHENTICATOR_STEP_SIZE_SECS = "google_authenticator_step_size_secs";
+	public static final String TOTP_WINDOW = "totp_window";
+	public static final String TOTP_STEP_SIZE_SECS = "totp_step_size_secs";
+	public static final String OTP_MASS_MAIL_CODE_LENGTH = "otp_mass_mail_code_length";
+	public static final String OTP_MASS_MAIL_VALIDITY_SECS = "otp_mass_mail_validity_secs";
 	public static final String OTP_REGISTRATION_INFO_TEMPLATE_MODEL_VO_DEPTH = "otp_registration_info_template_model_vo_depth";
 	public static final String OTP_REGISTRATION_INFO_TEMPLATE_MODEL_ENUMERATE_ENTITIES = "otp_registration_info_template_model_enumerate_entities";
 	public static final String OTP_REGISTRATION_INFO_TEMPLATE_MODEL_DATETIME_PATTERN = "otp_registration_info_template_model_datetime_pattern";

@@ -530,11 +530,28 @@
 	</bean>
 	
 	<bean
-		id="googleAuthenticator"
-		class="org.phoenixctms.ctsms.security.otp.GoogleAuthenticator">
+		id="totpAuthenticator"
+		class="org.phoenixctms.ctsms.security.otp.TotpAuthenticator">
 		<property
 			name="passwordDao"
 			ref="passwordDao" />
+		<property
+			name="velocityEngine"
+			ref="otpRegistrationInfoVelocityEngine" />
+	</bean>
+	
+	<bean
+		id="massMailAuthenticator"
+		class="org.phoenixctms.ctsms.security.otp.MassMailAuthenticator">
+		<property
+			name="massMailDao"
+			ref="massMailDao" />
+		<property
+			name="massMailRecipientDao"
+			ref="massMailRecipientDao" />
+		<property
+			name="massMailEmailSender"
+			ref="massMailEmailSender" />
 		<property
 			name="velocityEngine"
 			ref="otpRegistrationInfoVelocityEngine" />

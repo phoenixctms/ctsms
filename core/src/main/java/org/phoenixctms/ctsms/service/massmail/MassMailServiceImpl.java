@@ -41,6 +41,8 @@ import org.phoenixctms.ctsms.domain.MassMailRecipientDao;
 import org.phoenixctms.ctsms.domain.MassMailStatusType;
 import org.phoenixctms.ctsms.domain.MassMailStatusTypeDao;
 import org.phoenixctms.ctsms.domain.MassMailType;
+import org.phoenixctms.ctsms.domain.Password;
+import org.phoenixctms.ctsms.domain.PasswordDao;
 import org.phoenixctms.ctsms.domain.Proband;
 import org.phoenixctms.ctsms.domain.ProbandDao;
 import org.phoenixctms.ctsms.domain.ProbandListEntry;
@@ -502,6 +504,7 @@ public class MassMailServiceImpl
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
 		MassMailOutVO result;
+		unlinkOtpPasswords(massMailId);
 		if (!force && defer) {
 			MassMail originalMassMail = CheckIDUtil.checkMassMailId(massMailId, massMailDao);
 			MassMailOutVO original = massMailDao.toMassMailOutVO(originalMassMail);
@@ -581,6 +584,37 @@ public class MassMailServiceImpl
 			logSystemMessage(user, result, now, user, SystemMessageCodes.MASS_MAIL_DELETED, result, null, journalEntryDao);
 		}
 		return result;
+	}
+
+	/**
+	 * Refuses a change that would stop the mass mail from sending the one-time codes of a user (with the user's
+	 * last password).
+	 */
+	private Collection<Password> checkOtpMassMailUnused(Long massMailId) throws Exception {
+		PasswordDao passwordDao = this.getPasswordDao();
+		Collection<Password> passwords = passwordDao.findByOtpMassMail(massMailId);
+		Iterator<Password> passwordsIt = passwords.iterator();
+		while (passwordsIt.hasNext()) {
+			Password password = passwordsIt.next();
+			if (password.equals(passwordDao.findLastPassword(password.getUser().getId()))) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.MASS_MAIL_USED_FOR_OTP, password.getUser().getName());
+			}
+		}
+		return passwords;
+	}
+
+	/**
+	 * A mass mail that sends the one-time codes of a user (the user's last password) cannot be deleted or marked for
+	 * deletion; earlier passwords of users just let go of it.
+	 */
+	private void unlinkOtpPasswords(Long massMailId) throws Exception {
+		PasswordDao passwordDao = this.getPasswordDao();
+		Iterator<Password> passwordsIt = checkOtpMassMailUnused(massMailId).iterator();
+		while (passwordsIt.hasNext()) {
+			Password password = passwordsIt.next();
+			password.setOtpMassMail(null);
+			passwordDao.update(password);
+		}
 	}
 
 	@Override
@@ -1023,6 +1057,14 @@ public class MassMailServiceImpl
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
 		checkUpdateMassMailInput(originalMassMail, modifiedMassMail, now, user);
+		MassMailType type = CheckIDUtil.checkMassMailTypeId(modifiedMassMail.getTypeId(), this.getMassMailTypeDao());
+		if (originalMassMail.getType().isOtp()) {
+			if (!type.isOtp() || !originalMassMail.getDepartment().getId().equals(modifiedMassMail.getDepartmentId())) {
+				checkOtpMassMailUnused(originalMassMail.getId());
+			}
+		} else if (type.isOtp() && this.getMassMailRecipientDao().getCount(originalMassMail.getId(), null, false) > 0l) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.MASS_MAIL_OTP_NO_PROBAND_RECIPIENTS);
+		}
 		MassMailOutVO original = massMailDao.toMassMailOutVO(originalMassMail);
 		massMailDao.evict(originalMassMail);
 		MassMail massMail = massMailDao.massMailInVOToEntity(modifiedMassMail);
