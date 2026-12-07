@@ -252,7 +252,8 @@ public class DBTool {
 
 	private static String getNewDepartmentPassword(CommandLine line) throws Exception {
 		if (!line.hasOption(DBToolOptions.NEW_DEPARTMENT_PASSWORD_OPT)) {
-			throw new IllegalArgumentException("new department password required");
+			// prompted twice on a terminal, else the whole stdin:
+			return ExecUtil.readSecretInput("new department password: ", true);
 		}
 		return line.getOptionValue(DBToolOptions.NEW_DEPARTMENT_PASSWORD_OPT);
 	}
@@ -439,7 +440,7 @@ public class DBTool {
 							FileModule.MASS_MAIL_DOCUMENT, false) > 0l;
 				} else if (line.hasOption(DBToolOptions.CHANGE_DEPARTMENT_PASSWORD_INTERACTIVE_OPT)) {
 					dbTool.getJobOutput().printPrelude(getTaskAndLockProcess(DBToolOptions.CHANGE_DEPARTMENT_PASSWORD_INTERACTIVE_OPT, line));
-					dbTool.getDepartmentManager().interactiveChangeDepartmentPassword();
+					dbTool.getDepartmentManager().interactiveChangeDepartmentPassword(line.getOptionValue(DBToolOptions.DEPARTMENT_PASSWORD_SECRET_OPT));
 				} else if (line.hasOption(DBToolOptions.CREATE_DEPARTMENT_INTERACTIVE_OPT)) {
 					dbTool.getJobOutput().printPrelude(getTaskAndLockProcess(DBToolOptions.CREATE_DEPARTMENT_INTERACTIVE_OPT, line));
 					dbTool.getDepartmentManager().interactiveCreateDepartment();
@@ -449,15 +450,21 @@ public class DBTool {
 				} else if (line.hasOption(DBToolOptions.CHANGE_DEPARTMENT_PASSWORD_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.CHANGE_DEPARTMENT_PASSWORD_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);
-					if (!line.hasOption(DBToolOptions.OLD_DEPARTMENT_PASSWORD_OPT)) {
-						throw new IllegalArgumentException("old department password required");
+					String departmentL10nKey = getDepartmentL10nKeyOptionValue(line, true);
+					if (!line.hasOption(DBToolOptions.OLD_DEPARTMENT_PASSWORD_OPT) && !line.hasOption(DBToolOptions.NEW_DEPARTMENT_PASSWORD_OPT) && !ExecUtil.isTerminal()) {
+						// without a terminal the whole stdin is one value:
+						throw new IllegalArgumentException("old and new department password required: without a terminal, give -" + DBToolOptions.OLD_DEPARTMENT_PASSWORD_OPT
+								+ " or -" + DBToolOptions.NEW_DEPARTMENT_PASSWORD_OPT);
 					}
-					dbTool.getDepartmentManager().changeDepartmentPassword(getDepartmentL10nKeyOptionValue(line, true), getNewDepartmentPassword(line),
-							line.getOptionValue(DBToolOptions.OLD_DEPARTMENT_PASSWORD_OPT));
+					String oldDepartmentPassword = line.hasOption(DBToolOptions.OLD_DEPARTMENT_PASSWORD_OPT) ? line.getOptionValue(DBToolOptions.OLD_DEPARTMENT_PASSWORD_OPT)
+							: ExecUtil.readSecretInput("current password of department " + departmentL10nKey + ": ", false);
+					dbTool.getDepartmentManager().changeDepartmentPassword(departmentL10nKey, getNewDepartmentPassword(line), oldDepartmentPassword,
+							line.getOptionValue(DBToolOptions.DEPARTMENT_PASSWORD_SECRET_OPT));
 				} else if (line.hasOption(DBToolOptions.CHANGE_DEPARTMENT_PASSWORD_USER_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.CHANGE_DEPARTMENT_PASSWORD_USER_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);
-					dbTool.getDepartmentManager().changeDepartmentPassword(getAuthenticationOptionValue(line), getNewDepartmentPassword(line));
+					dbTool.getDepartmentManager().changeDepartmentPassword(getAuthenticationOptionValue(line), getNewDepartmentPassword(line),
+							line.getOptionValue(DBToolOptions.DEPARTMENT_PASSWORD_SECRET_OPT));
 				} else if (line.hasOption(DBToolOptions.CREATE_DEPARTMENT_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.CREATE_DEPARTMENT_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);

@@ -250,6 +250,13 @@ public final class ExecUtil {
 	}
 
 	/**
+	 * @return true if readSecretInput prompts on a terminal, false if it reads the whole stdin (so only one value can be read)
+	 */
+	public static boolean isTerminal() {
+		return isTerminal(System.console());
+	}
+
+	/**
 	 * Reads a secret value without echo from the console (asked twice if confirm is set). Without a
 	 * console (input piped or redirected), the whole stdin is the value, one trailing line break dropped.
 	 */
