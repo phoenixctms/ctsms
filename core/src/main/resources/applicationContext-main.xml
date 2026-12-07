@@ -541,17 +541,34 @@
 	</bean>
 	
 	<bean
-		id="massMailAuthenticator"
-		class="org.phoenixctms.ctsms.security.otp.MassMailAuthenticator">
+		id="emailCodeAuthenticator"
+		class="org.phoenixctms.ctsms.security.otp.CodeAuthenticator">
 		<property
-			name="massMailDao"
-			ref="massMailDao" />
+			name="type"
+			value="EMAIL" />
 		<property
-			name="massMailRecipientDao"
-			ref="massMailRecipientDao" />
+			name="passwordDao"
+			ref="passwordDao" />
 		<property
-			name="massMailEmailSender"
-			ref="massMailEmailSender" />
+			name="notificationEmailSender"
+			ref="notificationEmailSender" />
+		<property
+			name="velocityEngine"
+			ref="otpRegistrationInfoVelocityEngine" />
+	</bean>
+
+	<bean
+		id="smsCodeAuthenticator"
+		class="org.phoenixctms.ctsms.security.otp.CodeAuthenticator">
+		<property
+			name="type"
+			value="SMS" />
+		<property
+			name="passwordDao"
+			ref="passwordDao" />
+		<property
+			name="notificationEmailSender"
+			ref="notificationEmailSender" />
 		<property
 			name="velocityEngine"
 			ref="otpRegistrationInfoVelocityEngine" />
@@ -1158,6 +1175,12 @@
 		<property
 			name="otpRegistrationInfoMessageTemplatesBundleBasename"
 			value="ctsms-otpregistrationinfomessagetemplates" />
+		<property
+			name="otpMessageTemplatesBundleBasename"
+			value="ctsms-otpmessagetemplates" />
+		<property
+			name="notificationSmsTemplatesBundleBasename"
+			value="ctsms-notificationsmstemplates" />
 		<property
 			name="inputFieldTypeNamesBundleBasename"
 			value="ctsms-inputfieldtypenames" />

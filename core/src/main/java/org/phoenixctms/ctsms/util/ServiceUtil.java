@@ -570,7 +570,6 @@ public final class ServiceUtil {
 				password.isLimitWrongPasswordAttempts() ? lastPassword.getMaxWrongPasswordAttemptsSinceLastSuccessfulLogon() : null);
 		password.setEnable2fa(lastPassword.isEnable2fa());
 		password.setOtpType(lastPassword.getOtpType());
-		password.setOtpMassMailId(lastPassword.getOtpMassMail() != null ? lastPassword.getOtpMassMail().getId() : null);
 	}
 
 	public static void applyOneTimeLogonLimitation(PasswordInVO password) {
@@ -707,10 +706,6 @@ public final class ServiceUtil {
 		// lock the mass mail before its locked status is checked; the collision finder locked it only afterwards:
 		MassMail massMail = CheckIDUtil.checkMassMailId(massMailRecipientIn.getMassMailId(), massMailDao, LockMode.PESSIMISTIC_WRITE);
 		checkMassMailLocked(massMail);
-		if (massMail.getType().isOtp()) {
-			// a one-time code mass mail only gets the recipient rows of its sent codes
-			throw L10nUtil.initServiceException(ServiceExceptionCodes.MASS_MAIL_OTP_NO_PROBAND_RECIPIENTS);
-		}
 		Proband proband = CheckIDUtil.checkProbandId(massMailRecipientIn.getProbandId(), probandDao);
 		checkProbandLocked(proband);
 	}
@@ -1282,7 +1277,7 @@ public final class ServiceUtil {
 		}
 	}
 
-	public static void checkLogonLimitations(PasswordInVO password, Long departmentId) throws ServiceException {
+	public static void checkLogonLimitations(PasswordInVO password) throws ServiceException {
 		if (password.isExpires()) {
 			if (password.getValidityPeriod() == null) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.PASSWORD_VALIDITY_PERIOD_REQUIRED);
@@ -1314,7 +1309,7 @@ public final class ServiceUtil {
 			if (password.getOtpType() == null) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.PASSWORD_OTP_AUTHENTICATOR_REQUIRED);
 			} else {
-				OTPAuthenticator.getInstance(password.getOtpType()).checkLogonLimitations(password, departmentId);
+				OTPAuthenticator.getInstance(password.getOtpType()).checkLogonLimitations(password);
 			}
 		}
 	}
@@ -2415,11 +2410,6 @@ public final class ServiceUtil {
 		variables.add(MassMailMessageTemplateParameters.HTTP_BASE_URL);
 		variables.add(MassMailMessageTemplateParameters.HTTP_DOMAIN_NAME);
 		variables.add(MassMailMessageTemplateParameters.STRING_UTILS);
-		// one-time code mass mails:
-		variables.add(MassMailMessageTemplateParameters.OTP);
-		variables.add(MassMailMessageTemplateParameters.OTP_VALIDITY_MINUTES);
-		variables.add(MassMailMessageTemplateParameters.USER_NAME);
-		variables.add(MassMailMessageTemplateParameters.USER_STAFF_NAME);
 		return new ArrayList<String>(variables);
 	}
 
@@ -4337,8 +4327,7 @@ public final class ServiceUtil {
 
 	public static boolean isMassMailRecipientPending(MassMailRecipient recipient) {
 		if (recipient != null) {
-			if (recipient.isSent() || recipient.isCancelled() || recipient.getUser() != null) {
-				// a one-time code (user recipient) is sent at the logon or never: a late code must not go out
+			if (recipient.isSent() || recipient.isCancelled()) {
 				return false;
 			} else {
 				Long processMassMailsMax = Settings.getLongNullable(SettingCodes.EMAIL_PROCESS_MASS_MAILS_MAX, Bundle.SETTINGS, DefaultSettings.EMAIL_PROCESS_MASS_MAILS_MAX);

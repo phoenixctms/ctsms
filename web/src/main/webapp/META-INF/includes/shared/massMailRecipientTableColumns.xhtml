@@ -45,7 +45,7 @@
 				<h:outputText
 					value="#{massmaillabels.mass_mail_recipient_mass_mail_recipient_list_token_column}" />
 			</f:facet>
-			<h:outputText value="#{massMailRecipient.vo.token}" rendered="#{empty massMailRecipient.vo.user}" />
+			<h:outputText value="#{massMailRecipient.vo.token}" />
 		</p:column>
 		<p:column sortBy="#{massMailRecipient.vo.processedTimestamp}">
 			<f:facet name="header">

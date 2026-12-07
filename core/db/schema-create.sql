@@ -984,7 +984,6 @@
         TOKEN CHARACTER VARYING(1024),
         MASS_MAIL_FK BIGINT not null,
         PROBAND_FK BIGINT,
-        USER_FK BIGINT,
         MODIFIED_USER_FK BIGINT not null,
         primary key (ID)
     );
@@ -1009,7 +1008,6 @@
         VISIT_SCHEDULE_ITEMS_REQUIRED BOOLEAN not null,
         ECRFS_REQUIRED BOOLEAN not null,
         ECRF_STATUS_REQUIRED BOOLEAN not null,
-        OTP BOOLEAN not null,
         primary key (ID)
     );
 
@@ -1071,6 +1069,7 @@
         DATE DATE not null,
         SUBJECT CHARACTER VARYING(1024),
         MESSAGE TEXT,
+        SMS_MESSAGE TEXT,
         TYPE_FK BIGINT not null,
         DEPARTMENT_FK BIGINT,
         MAINTENANCE_SCHEDULE_ITEM_FK BIGINT,
@@ -1206,10 +1205,12 @@
         OTP_SECRET_IV BYTEA unique,
         ENCRYPTED_OTP_SECRET BYTEA unique,
         SHOW_OTP_REGISTRATION_INFO BOOLEAN not null,
+        OTP_CODE_TOKEN CHARACTER VARYING(1024),
+        OTP_CODE_HASH CHARACTER VARYING(1024),
+        OTP_CODE_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE,
         LAST_LOGON_ATTEMPT_HOST CHARACTER VARYING(1024),
         LAST_SUCCESSFUL_LOGON_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE,
         LAST_SUCCESSFUL_LOGON_HOST CHARACTER VARYING(1024),
-        OTP_MASS_MAIL_FK BIGINT,
         USER_FK BIGINT not null,
         PREVIOUS_PASSWORD_FK BIGINT unique,
         primary key (ID)
@@ -2985,11 +2986,6 @@
         references PROBAND;
 
     alter table MASS_MAIL_RECIPIENT 
-        add constraint MASS_MAIL_RECIPIENT_USER_FKC 
-        foreign key (USER_FK) 
-        references users;
-
-    alter table MASS_MAIL_RECIPIENT 
         add constraint MASS_MAIL_RECIPIENT_MASS_MAIL_FKC 
         foreign key (MASS_MAIL_FK) 
         references MASS_MAIL;
@@ -3178,11 +3174,6 @@
         add constraint PASSWORD_USER_FKC 
         foreign key (USER_FK) 
         references users;
-
-    alter table PASSWORD 
-        add constraint PASSWORD_OTP_MASS_MAIL_FKC 
-        foreign key (OTP_MASS_MAIL_FK) 
-        references MASS_MAIL;
 
     alter table PERSON_CONTACT_PARTICULARS 
         add constraint PERSON_CONTACT_PARTICULARS_CONTENT_TYPE_FKC 

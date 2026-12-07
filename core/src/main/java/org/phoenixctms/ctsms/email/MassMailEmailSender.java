@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.Iterator;
-import java.util.Map;
 import java.util.regex.Pattern;
 
 import javax.mail.internet.AddressException;
@@ -102,7 +101,6 @@ import org.phoenixctms.ctsms.vo.ProbandOutVO;
 import org.phoenixctms.ctsms.vo.ReimbursementsPDFVO;
 import org.phoenixctms.ctsms.vo.StaffContactDetailValueOutVO;
 import org.phoenixctms.ctsms.vo.StaffOutVO;
-import org.phoenixctms.ctsms.vo.UserOutVO;
 import org.phoenixctms.ctsms.vo.VisitScheduleExcelVO;
 import org.springframework.mail.javamail.MimeMessageHelper;
 
@@ -578,86 +576,6 @@ public class MassMailEmailSender extends EmailSender<MassMail, MassMailRecipient
 		} else {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.PROBAND_DELETED_OR_MARKED_FOR_DELETION);
 		}
-	}
-
-	/**
-	 * Sends a one-time code to the user of an OTP recipient (mass mail type "otp"), right away and without the queue.
-	 * The text and subject come from the mass mail, with the code and the user's names as template variables. The
-	 * code goes only to the user: the notify e-mail contacts of the user's identity, or its notify phone contacts
-	 * formatted by the mass mail's phone-to-email format (SMS gateway). cc, bcc, "other to", the physician and the
-	 * trial team are left out, there are no attachments, and the message is never stored.
-	 *
-	 * @return the number of "to" addresses the code was sent to (0: none, nothing sent)
-	 */
-	public int sendOtp(MassMail massMail, MassMailRecipient recipient, String otp, long validitySecs) throws Exception {
-		User user = recipient.getUser();
-		Staff identity = user != null ? user.getIdentity() : null;
-		if (identity == null) {
-			return 0;
-		}
-		if (!Settings.getBoolean(SettingCodes.SEND_MASS_MAILS, Bundle.SETTINGS, DefaultSettings.SEND_MASS_MAILS)) {
-			throw L10nUtil.initServiceException(ServiceExceptionCodes.SENDING_MASS_MAILS_DISABLED);
-		}
-		MassMailRecipientOutVO recipientVO = massMailRecipientDao.toMassMailRecipientOutVO(recipient);
-		MassMailOutVO massMailVO = recipientVO.getMassMail();
-		UserOutVO userVO = recipientVO.getUser();
-		Locales locale = L10nUtil.getLocales(massMailVO.getLocale());
-		MimeMessage mimeMessage = mailSender.createMimeMessage();
-		MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, false, getEncoding());
-		if (!CommonUtil.isEmptyString(massMail.getFromName())) {
-			mimeMessageHelper.setFrom(resolveMailAddress(null, massMail.getFromAddress(), true), massMail.getFromName());
-		} else {
-			mimeMessageHelper.setFrom(resolveMailAddress(null, massMail.getFromAddress(), true));
-		}
-		if (!CommonUtil.isEmptyString(massMail.getReplyToName())) {
-			mimeMessageHelper.setReplyTo(resolveMailAddress(null, massMail.getReplyToAddress(), true), massMail.getReplyToName());
-		} else {
-			mimeMessageHelper.setReplyTo(resolveMailAddress(null, massMail.getReplyToAddress(), true));
-		}
-		String subject = ServiceUtil.getMassMailSubject(massMailVO.getSubjectFormat(), locale, massMailVO.getMaleSalutation(), massMailVO.getFemaleSalutation(), null,
-				massMailVO.getTrial(), massMailVO.getProbandListStates(), massMailVO.getEcrfStates(), null);
-		if (!CommonUtil.isEmptyString(subject)) {
-			mimeMessageHelper.setSubject(subject);
-		}
-		Map messageParameters = CoreUtil.createEmptyTemplateModel();
-		messageParameters.put(MassMailMessageTemplateParameters.OTP, otp);
-		messageParameters.put(MassMailMessageTemplateParameters.OTP_VALIDITY_MINUTES, Long.toString((validitySecs + 59l) / 60l));
-		messageParameters.put(MassMailMessageTemplateParameters.USER_NAME, userVO.getName());
-		messageParameters.put(MassMailMessageTemplateParameters.USER_STAFF_NAME, userVO.getIdentity() != null ? userVO.getIdentity().getName() : "");
-		String message = ServiceUtil.getMassMailMessage(velocityEngine, massMailVO, null, recipient.getBeacon(), null, new Date(), messageParameters, trialTagValueDao,
-				probandListEntryDao,
-				probandListEntryTagValueDao, visitScheduleItemDao, inventoryBookingDao,
-				probandTagValueDao,
-				probandContactDetailValueDao,
-				probandAddressDao,
-				diagnosisDao,
-				procedureDao,
-				medicationDao,
-				bankAccountDao,
-				journalEntryDao,
-				eCRFDao,
-				eCRFStatusEntryDao,
-				visitDao);
-		if (CommonUtil.isEmptyString(message)) {
-			throw L10nUtil.initServiceException(ServiceExceptionCodes.EMAIL_EMPTY_MESSAGE);
-		}
-		mimeMessageHelper.setText(message, isHtml(massMail));
-		boolean sms = !CommonUtil.isEmptyString(massMail.getPhoneToEmailFormat());
-		Iterator<StaffContactDetailValue> contactsIt = identity.getContactDetailValues().iterator();
-		while (contactsIt.hasNext()) {
-			StaffContactDetailValue contact = contactsIt.next();
-			if (!contact.isNa() && contact.isNotify()) {
-				ContactDetailType contactType = contact.getType();
-				if (contactType.isEmail() && !sms) {
-					mimeMessageHelper.addTo(contact.getValue(),
-							MessageFormat.format(EMAIL_TO_PERSONAL_NAME, userVO.getIdentity().getName(),
-									L10nUtil.getContactDetailTypeName(locale, contactType.getNameL10nKey())));
-				} else if (contactType.isPhone() && sms) {
-					mimeMessageHelper.addTo(MessageFormat.format(massMail.getPhoneToEmailFormat(), contact.getValue()));
-				}
-			}
-		}
-		return send(mimeMessage);
 	}
 
 	private String resolveMailAddress(MassMailRecipient recipient, String address, boolean reply) throws Exception {

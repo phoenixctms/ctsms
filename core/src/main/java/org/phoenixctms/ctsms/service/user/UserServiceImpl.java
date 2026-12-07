@@ -29,8 +29,6 @@ import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.JournalEntry;
 import org.phoenixctms.ctsms.domain.JournalEntryDao;
 import org.phoenixctms.ctsms.domain.KeyPair;
-import org.phoenixctms.ctsms.domain.MassMailRecipient;
-import org.phoenixctms.ctsms.domain.MassMailRecipientDao;
 import org.phoenixctms.ctsms.domain.Notification;
 import org.phoenixctms.ctsms.domain.NotificationDao;
 import org.phoenixctms.ctsms.domain.NotificationRecipient;
@@ -198,7 +196,7 @@ public class UserServiceImpl
 			PasswordPolicy.USER.checkStrength(newPassword.getPassword());
 			PasswordPolicy.USER.checkHistoryDistance(newPassword.getPassword(), lastPassword, plainDepartmentPassword);
 		}
-		ServiceUtil.checkLogonLimitations(newPassword, user.getDepartment().getId());
+		ServiceUtil.checkLogonLimitations(newPassword);
 		return ServiceUtil.createPassword(true, resetOtpSecret, passwordDao.passwordInVOToEntity(newPassword), user, new Timestamp(System.currentTimeMillis()), lastPassword,
 				newPassword.getPassword(),
 				plainDepartmentPassword, passwordDao, this.getJournalEntryDao());
@@ -250,15 +248,6 @@ public class UserServiceImpl
 			}
 			user.getJournalEntries().clear();
 			checkActivityCount(userId, journalEntryDao);
-			MassMailRecipientDao massMailRecipientDao = this.getMassMailRecipientDao();
-			Iterator<MassMailRecipient> otpRecipientsIt = massMailRecipientDao.findByUser(userId).iterator();
-			while (otpRecipientsIt.hasNext()) { // the sent one-time codes
-				MassMailRecipient otpRecipient = otpRecipientsIt.next();
-				ServiceUtil.removeFromInverseCollection(otpRecipient.getMassMail().getRecipients(), otpRecipient);
-				otpRecipient.setMassMail(null);
-				otpRecipient.setUser(null);
-				massMailRecipientDao.remove(otpRecipient);
-			}
 			PasswordDao passwordDao = this.getPasswordDao();
 			TrustedDeviceDao trustedDeviceDao = this.getTrustedDeviceDao();
 			Password password = passwordDao.findLastPassword(userId);
@@ -472,7 +461,7 @@ public class UserServiceImpl
 		PasswordPolicy.USER.checkHistoryDistance(plainNewPassword, lastPassword, getPlainDepartmentPassword());
 		PasswordInVO newPassword = new PasswordInVO();
 		ServiceUtil.applyLogonLimitations(newPassword, lastPassword);
-		ServiceUtil.checkLogonLimitations(newPassword, user.getDepartment().getId());
+		ServiceUtil.checkLogonLimitations(newPassword);
 		PasswordDao passwordDao = this.getPasswordDao();
 		return ServiceUtil.createPassword(false, resetOtpSecret, passwordDao.passwordInVOToEntity(newPassword), user, new Timestamp(System.currentTimeMillis()), lastPassword,
 				plainNewPassword,
