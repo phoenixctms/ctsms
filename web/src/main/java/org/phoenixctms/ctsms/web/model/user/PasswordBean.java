@@ -2,6 +2,7 @@ package org.phoenixctms.ctsms.web.model.user;
 
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.Iterator;
 
 import javax.annotation.PostConstruct;
@@ -235,7 +236,33 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 			copyPasswordOutToIn(in, out);
 		} else {
 			initPasswordDefaultValues(in);
+			// the first password of a user: the logon limitations of the nearest ancestor user's current password, if any
+			copyPasswordOutToIn(in, getAncestorPassword());
 		}
+	}
+
+	private PasswordOutVO getAncestorPassword() {
+		HashSet<Long> visited = new HashSet<Long>();
+		Long id = userId;
+		while (id != null && visited.add(id)) {
+			UserOutVO user = WebUtil.getUser(id, 2, 1, 0); // the user and its parent
+			if (user == null || user.getParent() == null) {
+				break;
+			}
+			id = user.getParent().getId();
+			try {
+				PasswordOutVO password = WebUtil.getServiceLocator().getUserService().getPassword(WebUtil.getAuthentication(), id);
+				if (password != null) {
+					return password;
+				}
+			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+				break;
+			} catch (AuthenticationException e) {
+				WebUtil.publishException(e);
+				break;
+			}
+		}
+		return null;
 	}
 
 	private void initSets() {
