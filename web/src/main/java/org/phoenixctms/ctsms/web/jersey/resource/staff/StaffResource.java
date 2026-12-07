@@ -45,6 +45,7 @@ import org.phoenixctms.ctsms.web.jersey.resource.Page;
 import org.phoenixctms.ctsms.web.jersey.resource.ResourceUtils;
 import org.phoenixctms.ctsms.web.jersey.resource.ServiceResourceBase;
 import org.phoenixctms.ctsms.web.jersey.resource.StringConverter;
+import org.phoenixctms.ctsms.web.model.staff.StaffBean;
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
 import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
@@ -123,6 +124,19 @@ public class StaffResource extends ServiceResourceBase {
 	@Override
 	protected AuthenticationVO getAuth() {
 		return auth;
+	}
+
+	/**
+	 * The presets of a new staff (person or organisation by the settings; the caller sets person), as the staff editor shows
+	 * them, without a site.
+	 */
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("defaults")
+	public StaffInVO getDefaults() {
+		StaffInVO result = new StaffInVO();
+		StaffBean.initStaffDefaultValues(result, null);
+		return result;
 	}
 
 	/**
