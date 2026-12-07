@@ -984,6 +984,7 @@
         TOKEN CHARACTER VARYING(1024),
         MASS_MAIL_FK BIGINT not null,
         PROBAND_FK BIGINT,
+        USER_FK BIGINT,
         MODIFIED_USER_FK BIGINT not null,
         primary key (ID)
     );
@@ -1008,6 +1009,7 @@
         VISIT_SCHEDULE_ITEMS_REQUIRED BOOLEAN not null,
         ECRFS_REQUIRED BOOLEAN not null,
         ECRF_STATUS_REQUIRED BOOLEAN not null,
+        OTP BOOLEAN not null,
         primary key (ID)
     );
 
@@ -1207,6 +1209,7 @@
         LAST_LOGON_ATTEMPT_HOST CHARACTER VARYING(1024),
         LAST_SUCCESSFUL_LOGON_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE,
         LAST_SUCCESSFUL_LOGON_HOST CHARACTER VARYING(1024),
+        OTP_MASS_MAIL_FK BIGINT,
         USER_FK BIGINT not null,
         PREVIOUS_PASSWORD_FK BIGINT unique,
         primary key (ID)
@@ -2982,6 +2985,11 @@
         references PROBAND;
 
     alter table MASS_MAIL_RECIPIENT 
+        add constraint MASS_MAIL_RECIPIENT_USER_FKC 
+        foreign key (USER_FK) 
+        references users;
+
+    alter table MASS_MAIL_RECIPIENT 
         add constraint MASS_MAIL_RECIPIENT_MASS_MAIL_FKC 
         foreign key (MASS_MAIL_FK) 
         references MASS_MAIL;
@@ -3170,6 +3178,11 @@
         add constraint PASSWORD_USER_FKC 
         foreign key (USER_FK) 
         references users;
+
+    alter table PASSWORD 
+        add constraint PASSWORD_OTP_MASS_MAIL_FKC 
+        foreign key (OTP_MASS_MAIL_FK) 
+        references MASS_MAIL;
 
     alter table PERSON_CONTACT_PARTICULARS 
         add constraint PERSON_CONTACT_PARTICULARS_CONTENT_TYPE_FKC 

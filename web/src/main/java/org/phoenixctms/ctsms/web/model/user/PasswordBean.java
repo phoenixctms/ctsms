@@ -8,6 +8,7 @@ import javax.annotation.PostConstruct;
 import javax.faces.application.FacesMessage;
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.ViewScoped;
+import javax.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.enumeration.OTPAuthenticatorType;
@@ -54,6 +55,7 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 			in.setValidityPeriodDays(out.getValidityPeriodDays());
 			in.setEnable2fa(out.getEnable2fa());
 			in.setOtpType(otpTyoeVO == null ? null : otpTyoeVO.getType());
+			in.setOtpMassMailId(out.getOtpMassMail() == null ? null : out.getOtpMassMail().getId());
 		}
 	}
 
@@ -71,6 +73,7 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 			in.setValidityPeriodDays(newPassword.getValidityPeriodDays());
 			in.setEnable2fa(newPassword.getEnable2fa());
 			in.setOtpType(newPassword.getOtpType());
+			in.setOtpMassMailId(newPassword.getOtpMassMailId());
 		}
 	}
 
@@ -82,6 +85,7 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 	private VariablePeriodSelector validity;
 	private String departmentPassword;
 	private OTPAuthenticatorTypeSelector otpType;
+	private ArrayList<SelectItem> otpMassMails;
 
 	public PasswordBean() {
 		super();
@@ -240,6 +244,7 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 		departmentPassword = null;
 		now = new Date();
 		user = WebUtil.getUser(userId, null, null, null);
+		otpMassMails = WebUtil.getOtpMassMails(user != null ? user.getDepartment().getId() : null, in.getOtpMassMailId());
 		if (Messages.getMessageList().isEmpty()) {
 			if (WebUtil.isUserIdLoggedIn(userId)) {
 				Messages.addLocalizedMessage(FacesMessage.SEVERITY_WARN, MessageCodes.EDITING_ACTIVE_USER);
@@ -354,12 +359,23 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 		return otpType;
 	}
 
+	public ArrayList<SelectItem> getOtpMassMails() {
+		return otpMassMails;
+	}
+
+	public boolean isOtpMassMailEnabled() {
+		return in.getEnable2fa() && OTPAuthenticatorType.MASS_MAIL.equals(in.getOtpType());
+	}
+
 	private void sanitizeInVals() {
 		if (!in.getExpires()) {
 			in.setProlongable(false);
 		}
 		if (!isDepartmentPasswordRequired()) {
 			departmentPassword = null;
+		}
+		if (!OTPAuthenticatorType.MASS_MAIL.equals(in.getOtpType())) {
+			in.setOtpMassMailId(null);
 		}
 	}
 

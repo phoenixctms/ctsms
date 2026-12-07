@@ -941,4 +941,10 @@ public interface ServiceExceptionCodes {
 	public static final String SIGNUP_INSTANCE_NAME_INVALID = "signup_instance_name_invalid";
 	public static final String SIGNUP_INSTANCE_NAME_ALREADY_EXISTS = "signup_instance_name_already_exists";
 	public static final String SIGNUP_INSTANCE_NAME_NOT_FOUND = "signup_instance_name_not_found";
+	public final static String OTP_MASS_MAIL_REQUIRED = "otp_mass_mail_required";
+	public final static String OTP_MASS_MAIL_INVALID = "otp_mass_mail_invalid";
+	public final static String OTP_NOT_SENT = "otp_not_sent";
+	public final static String MASS_MAIL_OTP_NO_PROBAND_RECIPIENTS = "mass_mail_otp_no_proband_recipients";
+	public final static String MASS_MAIL_USED_FOR_OTP = "mass_mail_used_for_otp";
+	public final static String OTP_NO_CONTACT_DETAILS = "otp_no_contact_details";
 }

@@ -1208,6 +1208,13 @@ public class SessionScopeBean implements FilterItemsStore {
 		return otpRequired;
 	}
 
+	/**
+	 * Whether the logon sent a one-time code (2FA by mass mail) instead of asking for one of an authenticator app.
+	 */
+	public synchronized boolean isOtpSent() {
+		return logon != null && otpRequired && !CommonUtil.isEmptyString(logon.getOtpToken());
+	}
+
 	public synchronized boolean isLocalPasswordRequired() {
 		return localPasswordRequired;
 	}

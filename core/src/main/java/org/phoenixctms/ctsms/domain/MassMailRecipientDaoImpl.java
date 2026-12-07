@@ -184,6 +184,13 @@ public class MassMailRecipientDaoImpl
 	}
 
 	@Override
+	protected Collection<MassMailRecipient> handleFindByUser(Long userId) throws Exception {
+		org.hibernate.Criteria recipientCriteria = createRecipientCriteria();
+		recipientCriteria.add(Restrictions.eq("user.id", userId.longValue()));
+		return recipientCriteria.list();
+	}
+
+	@Override
 	protected Collection<MassMailRecipient> handleFindByMassMailProband(Long massMailId, Long probandId, PSFVO psf) throws Exception {
 		org.hibernate.Criteria recipientCriteria = createRecipientCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(MassMailRecipient.class, recipientCriteria);
@@ -354,6 +361,12 @@ public class MassMailRecipientDaoImpl
 		} else if (copyIfNull) {
 			target.setModifiedUser(null);
 		}
+		UserOutVO userVO = source.getUser();
+		if (userVO != null) {
+			target.setUser(this.getUserDao().userOutVOToEntity(userVO));
+		} else if (copyIfNull) {
+			target.setUser(null);
+		}
 	}
 
 	public void setMassMailEmailSender(MassMailEmailSender massMailEmailSender) {
@@ -506,6 +519,10 @@ public class MassMailRecipientDaoImpl
 		}
 		if (modifiedUser != null) {
 			target.setModifiedUser(this.getUserDao().toUserOutVO(modifiedUser));
+		}
+		User user = source.getUser();
+		if (user != null) {
+			target.setUser(this.getUserDao().toUserOutVO(user));
 		}
 		target.setHasMimeMessage(source.getMimeMessageSize() > 0l);
 		target.setPending(ServiceUtil.isMassMailRecipientPending(source));

@@ -4846,6 +4846,32 @@ public final class WebUtil {
 		return categories;
 	}
 
+	/**
+	 * The mass mails that can send the one-time codes of a password (2FA by mass mail) of a user of the department
+	 * departmentId, plus the one selected so far.
+	 */
+	public static ArrayList<SelectItem> getOtpMassMails(Long departmentId, Long massMailId) {
+		ArrayList<SelectItem> massMails;
+		Collection<MassMailOutVO> massMailVOs = null;
+		try {
+			massMailVOs = getServiceLocator().getSelectionSetService().getOtpMassMails(getAuthentication(), departmentId, massMailId);
+		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+		} catch (AuthenticationException e) {
+			publishException(e);
+		}
+		if (massMailVOs != null) {
+			massMails = new ArrayList<SelectItem>(massMailVOs.size());
+			Iterator<MassMailOutVO> it = massMailVOs.iterator();
+			while (it.hasNext()) {
+				MassMailOutVO massMailVO = it.next();
+				massMails.add(new SelectItem(Long.toString(massMailVO.getId()), massMailVO.getName()));
+			}
+		} else {
+			massMails = new ArrayList<SelectItem>();
+		}
+		return massMails;
+	}
+
 	public static ArrayList<SelectItem> getVisibleMassMailTypes(Long typeId) {
 		ArrayList<SelectItem> massMailTypes;
 		Collection<MassMailTypeVO> massMailTypeVOs = null;

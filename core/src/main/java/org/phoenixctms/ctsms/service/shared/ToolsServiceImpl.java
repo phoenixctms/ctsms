@@ -276,7 +276,7 @@ public class ToolsServiceImpl
 		if (!PasswordPolicy.USER.isAdminIgnorePolicy()) {
 			PasswordPolicy.USER.checkStrength(newPassword.getPassword());
 		}
-		ServiceUtil.checkLogonLimitations(newPassword);
+		ServiceUtil.checkLogonLimitations(newPassword, newUser.getDepartmentId());
 		PasswordDao passwordDao = this.getPasswordDao();
 		User user = userDao.userInVOToEntity(newUser);
 		Timestamp now = new Timestamp(System.currentTimeMillis());
@@ -1113,7 +1113,7 @@ public class ToolsServiceImpl
 			lastPasswordVO.setTrustedHost(userContext.isTrustedHost());
 			if (effectiveOtp) {
 				OTPAuthenticator otpAuthenticator = OTPAuthenticator.getInstance(lastPassword.getOtpType());
-				lastPasswordVO.setOtpToken(otpAuthenticator.sendOtp(user));
+				lastPasswordVO.setOtpToken(otpAuthenticator.sendOtp(lastPassword, userContext.getPlainDepartmentPassword()));
 			} else {
 				userVO = lastPasswordVO.getInheritedUser();
 				ServiceUtil.logSystemMessage(user, userVO, now, user, SystemMessageCodes.SUCCESSFUL_LOGON, lastPasswordVO, null, journalEntryDao);

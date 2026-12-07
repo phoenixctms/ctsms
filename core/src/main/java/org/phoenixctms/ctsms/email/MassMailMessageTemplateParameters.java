@@ -38,6 +38,12 @@ public interface MassMailMessageTemplateParameters {
 	public static final String MEDICATIONS = PROBAND_PREFIX + "medications";
 	public static final String BANK_ACCOUNTS = PROBAND_PREFIX + "bankaccounts";
 	public static final String PROBAND_CREATED_DATE = PROBAND_PREFIX + "create_date";
+	// one-time code mails (mass mail type "otp") to a user instead of a proband:
+	public static final String OTP = "otp";
+	public static final String OTP_VALIDITY_MINUTES = "otp_validity_minutes";
+	public static final String USER_PREFIX = "user" + TEMPLATE_MODEL_FIELD_NAME_ASSOCIATION_PATH_SEPARATOR;
+	public static final String USER_NAME = USER_PREFIX + "name";
+	public static final String USER_STAFF_NAME = USER_PREFIX + "staff_name";
 	// joins a collection/map variable and the keys of its items in the getTemplateVariables list, eg. "proband_tagvalues.tag_name"
 	public static final String TEMPLATE_VARIABLE_MEMBER_SEPARATOR = ".";
 }
