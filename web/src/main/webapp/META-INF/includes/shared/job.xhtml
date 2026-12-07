@@ -193,6 +193,7 @@
 					</p:selectOneRadio>
 
 					<p:dataGrid id="jobTypes" var="type" value="#{jobBean.types}"
+						styleClass="ctsms-job-types"
 						paginator="false" columns="4" rowIndexVar="rowIndexVar"
 						emptyMessage="#{labels.no_job_types_message}">
 						<p:column>
