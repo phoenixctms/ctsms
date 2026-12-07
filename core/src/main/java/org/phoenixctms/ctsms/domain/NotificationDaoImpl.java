@@ -314,6 +314,8 @@ public class NotificationDaoImpl
 						DefaultSettings.NOTIFICATION_TEMPLATE_MODEL_DATETIME_PATTERN, Locales.NOTIFICATION).format(today));
 		model.put(
 				NotificationMessageTemplateParameters.INSTANCE_NAME, Settings.getInstanceName());
+		model.put( // e.g. for SMS texts, which have no sender name
+				NotificationMessageTemplateParameters.APPLICATION_ABBREVIATION, Settings.getString(SettingCodes.APPLICATION_ABBREVIATION, Bundle.SETTINGS, null));
 		model.put(
 				NotificationMessageTemplateParameters.HTTP_BASE_URL, Settings.getHttpBaseUrl());
 		model.put(
@@ -328,6 +330,17 @@ public class NotificationDaoImpl
 	private String getMessage(Notification notification, Map messageParameters) throws Exception {
 		return ServiceUtil.getVslFileMessage(velocityEngine, L10nUtil.getNotificationMessageTemplate(Locales.NOTIFICATION, notification.getType().getMessageTemplateL10nKey()),
 				messageParameters, TEMPLATE_ENCODING);
+	}
+
+	/**
+	 * The SMS text, if the notification type has an SMS template (ctsms-notificationsmstemplates), else null.
+	 */
+	private String getSmsMessage(Notification notification, Map messageParameters) throws Exception {
+		String template = L10nUtil.getNotificationSmsTemplate(Locales.NOTIFICATION, notification.getType().getMessageTemplateL10nKey());
+		if (CommonUtil.isEmptyString(template)) {
+			return null;
+		}
+		return ServiceUtil.getVslFileMessage(velocityEngine, template, messageParameters, TEMPLATE_ENCODING);
 	}
 
 	private String getSubject(Notification notification, Map messageParameters) {
@@ -1194,6 +1207,7 @@ public class NotificationDaoImpl
 		Map model = createTemplateModel(newNotification, today, messageParameters);
 		newNotification.setSubject(getSubject(newNotification, model));
 		newNotification.setMessage(getMessage(newNotification, model));
+		newNotification.setSmsMessage(getSmsMessage(newNotification, model));
 		return !CommonUtil.isEmptyString(newNotification.getSubject()) && !CommonUtil.isEmptyString(newNotification.getMessage());
 	}
 

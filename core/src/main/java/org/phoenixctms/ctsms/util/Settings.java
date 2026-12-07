@@ -386,6 +386,22 @@ public final class Settings {
 				getEmailDomainName());
 	}
 
+	/**
+	 * The sender address of SMS mails (setting sms_from_address, as registered at the SMS gateway), or null for the
+	 * notification sender.
+	 */
+	public static String getSmsFromAddress() {
+		return formatEmailDomainAddress(Settings.getString(SettingCodes.SMS_FROM_ADDRESS, Bundle.SETTINGS, null));
+	}
+
+	public static String getSmsReplyToAddress() {
+		return formatEmailDomainAddress(Settings.getString(SettingCodes.SMS_REPLY_TO_ADDRESS, Bundle.SETTINGS, null));
+	}
+
+	private static String formatEmailDomainAddress(String address) {
+		return CommonUtil.isEmptyString(address) ? null : MessageFormat.format(address.trim(), getEmailDomainName());
+	}
+
 	public static String getEmailNotificationFromName() {
 		return MessageFormat
 				.format(Settings.getString(SettingCodes.EMAIL_NOTIFICATION_FROM_NAME, Bundle.SETTINGS, DefaultSettings.EMAIL_NOTIFICATION_FROM_NAME),

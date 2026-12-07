@@ -1,5 +1,6 @@
 package org.phoenixctms.ctsms.email;
 
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Iterator;
@@ -13,7 +14,13 @@ import javax.mail.internet.MimeMessage;
 import javax.mail.internet.MimeMultipart;
 import javax.mail.util.ByteArrayDataSource;
 
+import org.phoenixctms.ctsms.domain.ContactDetailType;
+import org.phoenixctms.ctsms.domain.Staff;
+import org.phoenixctms.ctsms.domain.StaffContactDetailValue;
 import org.phoenixctms.ctsms.util.CommonUtil;
+import org.phoenixctms.ctsms.util.SettingCodes;
+import org.phoenixctms.ctsms.util.Settings;
+import org.phoenixctms.ctsms.util.Settings.Bundle;
 import org.phoenixctms.ctsms.vo.EmailAttachmentVO;
 import org.springframework.mail.javamail.JavaMailSender;
 
@@ -24,6 +31,50 @@ public abstract class EmailSender<ENTITY, RECIPIENT> {
 	private static final String HTML_CONTENT_SUBTYPE = "html";
 	private static final String PLAIN_CONTENT_SUBTYPE = "plain";
 	protected JavaMailSender mailSender;
+
+	private final static String PHONE_NUMBER_SEPARATORS_REGEXP = "[\\s\\-/().]";
+
+	/**
+	 * The e-mail address format of phone numbers of the SMS gateway (setting sms_phone_to_email_format, {0}: the
+	 * number), or null if no SMS gateway is configured.
+	 */
+	public static String getSmsPhoneToEmailFormat() {
+		String format = Settings.getString(SettingCodes.SMS_PHONE_TO_EMAIL_FORMAT, Bundle.SETTINGS, null);
+		return CommonUtil.isEmptyString(format) ? null : format.trim();
+	}
+
+	public static boolean isSmsEnabled() {
+		return getSmsPhoneToEmailFormat() != null;
+	}
+
+	/**
+	 * The e-mail addresses (sms: the SMS gateway addresses of the phone numbers) of the contact details of the staff
+	 * marked for notification.
+	 */
+	public static ArrayList<String> getNotifyAddresses(Staff staff, boolean sms) {
+		ArrayList<String> result = new ArrayList<String>();
+		String smsFormat = sms ? getSmsPhoneToEmailFormat() : null;
+		if (staff == null || (sms && smsFormat == null)) {
+			return result;
+		}
+		Iterator<StaffContactDetailValue> contactsIt = staff.getContactDetailValues().iterator();
+		while (contactsIt.hasNext()) {
+			StaffContactDetailValue contact = contactsIt.next();
+			ContactDetailType contactType = contact.getType();
+			if (contact.isNa() || !contact.isNotify() || CommonUtil.isEmptyString(contact.getValue())) {
+				continue;
+			}
+			if (sms && contactType.isPhone()) {
+				String number = contact.getValue().replaceAll(PHONE_NUMBER_SEPARATORS_REGEXP, "");
+				if (number.length() > 0) {
+					result.add(MessageFormat.format(smsFormat, number));
+				}
+			} else if (!sms && contactType.isEmail()) {
+				result.add(contact.getValue().trim());
+			}
+		}
+		return result;
+	}
 
 	protected abstract void addAttachments(ENTITY entity, RECIPIENT recipient, ArrayList<EmailAttachmentVO> attachments) throws Exception;
 

@@ -30,6 +30,8 @@ public abstract class OTPAuthenticator {
 
 	private static final String SECRET_RANDOM_ALGORITHM = "SHA1PRNG";
 	private static final int SECRET_LENGTH = 20;
+	private static final String EMAIL_CODE_AUTHENTICATOR_BEAN_NAME = "emailCodeAuthenticator";
+	private static final String SMS_CODE_AUTHENTICATOR_BEAN_NAME = "smsCodeAuthenticator";
 
 	/**
 	 * A new random secret (Base32) for the password, stored encrypted with it.
@@ -74,8 +76,10 @@ public abstract class OTPAuthenticator {
 		switch (type) {
 			case TOTP:
 				return (OTPAuthenticator) CoreUtil.getApplicationContext().getBean(TotpAuthenticator.BEAN_NAME);
-			case MASS_MAIL:
-				return (OTPAuthenticator) CoreUtil.getApplicationContext().getBean(MassMailAuthenticator.BEAN_NAME);
+			case EMAIL:
+				return (OTPAuthenticator) CoreUtil.getApplicationContext().getBean(EMAIL_CODE_AUTHENTICATOR_BEAN_NAME);
+			case SMS:
+				return (OTPAuthenticator) CoreUtil.getApplicationContext().getBean(SMS_CODE_AUTHENTICATOR_BEAN_NAME);
 			default:
 				throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_OTP_AUTHENTICATOR_TYPE, DefaultMessages.UNSUPPORTED_OTP_AUTHENTICATOR_TYPE, type));
 		}
@@ -155,8 +159,8 @@ public abstract class OTPAuthenticator {
 	}
 
 	/**
-	 * Checks the 2FA settings of a new password of a user of the department departmentId.
+	 * Checks the 2FA settings of a new password.
 	 */
-	public void checkLogonLimitations(PasswordInVO password, Long departmentId) throws ServiceException {
+	public void checkLogonLimitations(PasswordInVO password) throws ServiceException {
 	}
 }

@@ -1209,7 +1209,7 @@ public class SessionScopeBean implements FilterItemsStore {
 	}
 
 	/**
-	 * Whether the logon sent a one-time code (2FA by mass mail) instead of asking for one of an authenticator app.
+	 * Whether the logon sent a one-time code (2FA by e-mail or SMS) instead of asking for one of an authenticator app.
 	 */
 	public synchronized boolean isOtpSent() {
 		return logon != null && otpRequired && !CommonUtil.isEmptyString(logon.getOtpToken());

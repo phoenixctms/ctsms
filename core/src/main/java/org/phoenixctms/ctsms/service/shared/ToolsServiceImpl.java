@@ -276,7 +276,7 @@ public class ToolsServiceImpl
 		if (!PasswordPolicy.USER.isAdminIgnorePolicy()) {
 			PasswordPolicy.USER.checkStrength(newPassword.getPassword());
 		}
-		ServiceUtil.checkLogonLimitations(newPassword, newUser.getDepartmentId());
+		ServiceUtil.checkLogonLimitations(newPassword);
 		PasswordDao passwordDao = this.getPasswordDao();
 		User user = userDao.userInVOToEntity(newUser);
 		Timestamp now = new Timestamp(System.currentTimeMillis());
@@ -1365,6 +1365,12 @@ public class ToolsServiceImpl
 			if (sendDepartmentStaffCategoryIds.contains(recipientStaff.getCategory().getId())) {
 				try {
 					toCount = notificationEmailSender.prepareAndSend(notification, recipientStaff);
+					try {
+						// the e-mail went out already: an SMS error must not send it again
+						toCount += notificationEmailSender.sendSms(notification, recipientStaff);
+					} catch (Throwable t) {
+						recipient.setErrorMessage(t.getMessage());
+					}
 					if (toCount > 0) {
 						sent = true;
 						if (delayMillis > 0) {

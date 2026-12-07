@@ -322,8 +322,11 @@ public interface SettingCodes {
 	public static final String ECRF_COPY_REVISION_PATTERN = "ecrf_copy_revision_pattern";
 	public static final String TOTP_WINDOW = "totp_window";
 	public static final String TOTP_STEP_SIZE_SECS = "totp_step_size_secs";
-	public static final String OTP_MASS_MAIL_CODE_LENGTH = "otp_mass_mail_code_length";
-	public static final String OTP_MASS_MAIL_VALIDITY_SECS = "otp_mass_mail_validity_secs";
+	public static final String OTP_CODE_LENGTH = "otp_code_length";
+	public static final String OTP_CODE_VALIDITY_SECS = "otp_code_validity_secs";
+	public static final String SMS_PHONE_TO_EMAIL_FORMAT = "sms_phone_to_email_format";
+	public static final String SMS_FROM_ADDRESS = "sms_from_address";
+	public static final String SMS_REPLY_TO_ADDRESS = "sms_reply_to_address";
 	public static final String OTP_REGISTRATION_INFO_TEMPLATE_MODEL_VO_DEPTH = "otp_registration_info_template_model_vo_depth";
 	public static final String OTP_REGISTRATION_INFO_TEMPLATE_MODEL_ENUMERATE_ENTITIES = "otp_registration_info_template_model_enumerate_entities";
 	public static final String OTP_REGISTRATION_INFO_TEMPLATE_MODEL_DATETIME_PATTERN = "otp_registration_info_template_model_datetime_pattern";

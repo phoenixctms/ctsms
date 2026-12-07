@@ -128,6 +128,8 @@ public final class L10nUtil {
 	private static String variablePeriodNamesBundleBasename;
 	private static String otpAuthenticatorTypeNamesBundleBasename;
 	private static String otpRegistrationInfoMessageTemplatesBundleBasename;
+	private static String otpMessageTemplatesBundleBasename;
+	private static String notificationSmsTemplatesBundleBasename;
 	private static String inputFieldTypeNamesBundleBasename;
 	private static String eventImportanceNamesBundleBasename;
 	private static String sexNamesBundleBasename;
@@ -1009,6 +1011,17 @@ public final class L10nUtil {
 
 	public static String getOTPRegistrationInfoMessageTemplate(Locales locale, String l10nKey) {
 		return CommonUtil.getString(l10nKey, getBundle(locale, otpRegistrationInfoMessageTemplatesBundleBasename), DefaultMessages.OTP_REGISTRATION_INFO_MESSAGE_TEMPLATE);
+	}
+
+	/**
+	 * The SMS template of a notification type, or null if the type sends no SMS.
+	 */
+	public static String getNotificationSmsTemplate(Locales locale, String l10nKey) {
+		return CommonUtil.getString(l10nKey, getBundle(locale, notificationSmsTemplatesBundleBasename), null);
+	}
+
+	public static String getOTPMessageTemplate(Locales locale, String l10nKey) {
+		return CommonUtil.getString(l10nKey, getBundle(locale, otpMessageTemplatesBundleBasename), DefaultMessages.OTP_MESSAGE_TEMPLATE);
 	}
 
 	public static String getNotificationSubject(Locales locale, String l10nKey, Object[] args) {
@@ -2087,6 +2100,18 @@ public final class L10nUtil {
 			String otpAuthenticatorTypeNamesBundleBasename) {
 		L10nUtil.otpAuthenticatorTypeNamesBundleBasename = otpAuthenticatorTypeNamesBundleBasename;
 		getBundle(Locales.DEFAULT, otpAuthenticatorTypeNamesBundleBasename);
+	}
+
+	@Autowired(required = true)
+	public void setOtpMessageTemplatesBundleBasename(String otpMessageTemplatesBundleBasename) {
+		L10nUtil.otpMessageTemplatesBundleBasename = otpMessageTemplatesBundleBasename;
+		getBundle(Locales.DEFAULT, otpMessageTemplatesBundleBasename);
+	}
+
+	@Autowired(required = true)
+	public void setNotificationSmsTemplatesBundleBasename(String notificationSmsTemplatesBundleBasename) {
+		L10nUtil.notificationSmsTemplatesBundleBasename = notificationSmsTemplatesBundleBasename;
+		getBundle(Locales.DEFAULT, notificationSmsTemplatesBundleBasename);
 	}
 
 	@Autowired(required = true)

@@ -55,7 +55,6 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 			in.setValidityPeriodDays(out.getValidityPeriodDays());
 			in.setEnable2fa(out.getEnable2fa());
 			in.setOtpType(otpTyoeVO == null ? null : otpTyoeVO.getType());
-			in.setOtpMassMailId(out.getOtpMassMail() == null ? null : out.getOtpMassMail().getId());
 		}
 	}
 
@@ -73,7 +72,6 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 			in.setValidityPeriodDays(newPassword.getValidityPeriodDays());
 			in.setEnable2fa(newPassword.getEnable2fa());
 			in.setOtpType(newPassword.getOtpType());
-			in.setOtpMassMailId(newPassword.getOtpMassMailId());
 		}
 	}
 
@@ -383,23 +381,12 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 		return otpType;
 	}
 
-	public String getOtpMassMailName() {
-		return WebUtil.massMailIdToName(in.getOtpMassMailId());
-	}
-
-	public boolean isOtpMassMailEnabled() {
-		return in.getEnable2fa() && OTPAuthenticatorType.MASS_MAIL.equals(in.getOtpType());
-	}
-
 	private void sanitizeInVals() {
 		if (!in.getExpires()) {
 			in.setProlongable(false);
 		}
 		if (!isDepartmentPasswordRequired()) {
 			departmentPassword = null;
-		}
-		if (!OTPAuthenticatorType.MASS_MAIL.equals(in.getOtpType())) {
-			in.setOtpMassMailId(null);
 		}
 	}
 

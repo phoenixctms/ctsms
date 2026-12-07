@@ -1515,24 +1515,15 @@ end if;
 
 if get_database_version() < '010901035' then
 
-  -- 2FA: TOTP (authenticator apps) and one-time codes sent by a mass mail of the new "otp" mass mail type:
+  -- 2FA: TOTP (authenticator apps), and one-time codes sent at the logon by e-mail or SMS: the pending code of a password
+  -- (token, HMAC of the code, time sent):
   update PASSWORD set OTP_TYPE = 'TOTP' where OTP_TYPE = 'GOOGLE_AUTHENTICATOR';
+  alter table PASSWORD add column OTP_CODE_TOKEN CHARACTER VARYING(1024);
+  alter table PASSWORD add column OTP_CODE_HASH CHARACTER VARYING(1024);
+  alter table PASSWORD add column OTP_CODE_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE;
 
-  alter table PASSWORD add column OTP_MASS_MAIL_FK BIGINT;
-  alter table PASSWORD add constraint PASSWORD_OTP_MASS_MAIL_FKC foreign key (OTP_MASS_MAIL_FK) references MASS_MAIL;
-  CREATE INDEX password_otp_mass_mail_fk ON password (otp_mass_mail_fk);
-
-  alter table MASS_MAIL_RECIPIENT add column USER_FK BIGINT;
-  alter table MASS_MAIL_RECIPIENT add constraint MASS_MAIL_RECIPIENT_USER_FKC foreign key (USER_FK) references USERS;
-  CREATE INDEX mass_mail_recipient_user_fk ON mass_mail_recipient (user_fk);
-
-  alter table MASS_MAIL_TYPE add column OTP BOOLEAN;
-  update MASS_MAIL_TYPE set OTP = 'f';
-  alter table MASS_MAIL_TYPE alter OTP set not null;
-
-  insert into MASS_MAIL_TYPE
-    ("id", "name_l10n_key", "visible", "trial_required", "proband_list_status_required", "visit_schedule_items_required", "ecrfs_required", "ecrf_status_required", "otp")
-  values (nextval('hibernate_sequence'), 'otp', 't', 'f', 'f', 'f', 'f', 'f', 't');
+  -- SMS text of notifications whose type has an SMS template:
+  alter table NOTIFICATION add column SMS_MESSAGE TEXT;
 
   -- e-mail recipients for the staff and user search exports, like the other search exports (not for the proband
   -- search exports, whose files would carry proband identifying data by e-mail):

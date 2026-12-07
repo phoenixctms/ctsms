@@ -369,9 +369,6 @@
         drop constraint MASS_MAIL_RECIPIENT_PROBAND_FKC;
 
     alter table MASS_MAIL_RECIPIENT 
-        drop constraint MASS_MAIL_RECIPIENT_USER_FKC;
-
-    alter table MASS_MAIL_RECIPIENT 
         drop constraint MASS_MAIL_RECIPIENT_MASS_MAIL_FKC;
 
     alter table MEDICATION 
@@ -484,9 +481,6 @@
 
     alter table PASSWORD 
         drop constraint PASSWORD_USER_FKC;
-
-    alter table PASSWORD 
-        drop constraint PASSWORD_OTP_MASS_MAIL_FKC;
 
     alter table PERSON_CONTACT_PARTICULARS 
         drop constraint PERSON_CONTACT_PARTICULARS_CONTENT_TYPE_FKC;

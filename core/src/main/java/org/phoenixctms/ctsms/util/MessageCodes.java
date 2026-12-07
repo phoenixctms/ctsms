@@ -130,6 +130,7 @@ public interface MessageCodes {
 	public static final String LOOP_PATH_USER_LABEL = "loop_path_user_label";
 	public static final String UNSUPPORTED_VISIT_SCHEDULE_DATE_MODE = "unsupported_visit_schedule_date_mode";
 	public static final String UNSUPPORTED_OTP_AUTHENTICATOR_TYPE = "unsupported_otp_authenticator_type";
+	public static final String OTP_EMAIL_SUBJECT = "otp_email_subject";
 	public final static String PROBAND_MERGED_COMMENT = "proband_merged_comment";
 	public static final String AGGREGATED_PDF_FILENAMES_FORMAT = "aggregated_pdf_filenames_format";
 	public static final String INQUIRY_SETUP_DEFERRED_DELETE_REASON = "inquiry_setup_deferred_delete_reason";

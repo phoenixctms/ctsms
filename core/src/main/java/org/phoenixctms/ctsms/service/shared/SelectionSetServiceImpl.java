@@ -120,6 +120,7 @@ import org.phoenixctms.ctsms.domain.TrialTypeDao;
 import org.phoenixctms.ctsms.domain.VisitType;
 import org.phoenixctms.ctsms.domain.VisitTypeDao;
 import org.phoenixctms.ctsms.domain.ZipDao;
+import org.phoenixctms.ctsms.email.EmailSender;
 import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.ECRFFieldStatusQueue;
@@ -1880,6 +1881,9 @@ public class SelectionSetServiceImpl
 		if (types != null) {
 			result = new ArrayList<OTPAuthenticatorTypeVO>(types.length);
 			for (int i = 0; i < types.length; i++) {
+				if (OTPAuthenticatorType.SMS.equals(types[i]) && !EmailSender.isSmsEnabled()) {
+					continue; // no SMS gateway (setting sms_phone_to_email_format): such a password could not be saved
+				}
 				result.add(L10nUtil.createOTPAuthenticatorTypeVO(Locales.USER, types[i]));
 			}
 		} else {

@@ -75,6 +75,56 @@ public class NotificationEmailSender extends EmailSender<Notification, Staff> {
 		}
 	}
 
+	/**
+	 * Sends a plain text right away, without the queue and without storing it: to the e-mail addresses of the staff
+	 * marked for notification, or (sms) to the SMS gateway addresses of its phone numbers marked for notification.
+	 *
+	 * @return the number of "to" addresses (0: none, nothing sent)
+	 */
+	public int sendText(Staff staff, boolean sms, String subject, String text) throws Exception {
+		ArrayList<String> to = getNotifyAddresses(staff, sms);
+		if (to.size() == 0) {
+			return 0;
+		}
+		MimeMessage mimeMessage = mailSender.createMimeMessage();
+		MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, false, getEncoding());
+		String smsFromAddress = sms ? Settings.getSmsFromAddress() : null;
+		if (smsFromAddress != null) {
+			mimeMessageHelper.setFrom(smsFromAddress); // the sender the SMS gateway accepts
+		} else {
+			mimeMessageHelper.setFrom(Settings.getEmailNotificationFromAddress(), Settings.getEmailNotificationFromName());
+		}
+		String smsReplyToAddress = sms ? Settings.getSmsReplyToAddress() : null;
+		if (smsReplyToAddress != null) {
+			mimeMessageHelper.setReplyTo(smsReplyToAddress);
+		}
+		if (!CommonUtil.isEmptyString(subject)) {
+			mimeMessageHelper.setSubject(subject);
+		}
+		mimeMessageHelper.setText(text, false);
+		Iterator<String> toIt = to.iterator();
+		while (toIt.hasNext()) {
+			mimeMessageHelper.addTo(toIt.next());
+		}
+		return send(mimeMessage);
+	}
+
+	/**
+	 * Sends the SMS text of a notification (of a notification type with an SMS template) to the phone numbers of the
+	 * recipient marked for notification, if an SMS gateway is configured.
+	 *
+	 * @return the number of SMS gateway addresses (0: none, nothing sent)
+	 */
+	public int sendSms(Notification notification, Staff recipient) throws Exception {
+		if (CommonUtil.isEmptyString(notification.getSmsMessage()) || !isSmsEnabled()) {
+			return 0;
+		}
+		if (!Settings.getBoolean(SettingCodes.EMAIL_NOTIFICATIONS_ENABLED, Bundle.SETTINGS, DefaultSettings.EMAIL_NOTIFICATIONS_ENABLED)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.EMAIL_NOTIFICATIONS_DISABLED);
+		}
+		return sendText(recipient, true, null, notification.getSmsMessage());
+	}
+
 	public void setStaffDao(StaffDao staffDao) {
 		this.staffDao = staffDao;
 	}

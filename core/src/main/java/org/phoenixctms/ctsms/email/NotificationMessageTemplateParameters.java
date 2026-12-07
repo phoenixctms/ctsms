@@ -14,6 +14,7 @@ public interface NotificationMessageTemplateParameters {
 	public static final String LOCAL_AUTH_METHOD = "local_auth_method";
 	public static final String LDAP_AUTH_METHOD = "ldap_auth_method";
 	public static final String INSTANCE_NAME = "instance_name";
+	public static final String APPLICATION_ABBREVIATION = "application_abbreviation";
 	public static final String HTTP_BASE_URL = "http_base_url";
 	public static final String HTTP_DOMAIN_NAME = "http_domain_name";
 	public static final String INDEX_FIELD_LOG = "index_field_log";
