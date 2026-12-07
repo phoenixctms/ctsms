@@ -152,6 +152,10 @@ public class UserResource extends ServiceResourceBase {
 	@Path("{id}/permissionprofiles")
 	public Collection<UserPermissionProfileOutVO> setPermissionProfiles(@PathParam("id") Long id, SetPermissionProfilesWrapper in)
 			throws AuthenticationException, AuthorisationException, ServiceException {
+		// the service stores the inherited groups for the users of the given profiles only:
+		if (in.getProfiles() == null || in.getProfiles().isEmpty()) {
+			throw new IllegalArgumentException("at least one profile required");
+		}
 		Iterator<UserPermissionProfileInVO> it = in.getProfiles().iterator();
 		while (it.hasNext()) {
 			it.next().setUserId(id);
