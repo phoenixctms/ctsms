@@ -8,7 +8,6 @@ import javax.annotation.PostConstruct;
 import javax.faces.application.FacesMessage;
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.ViewScoped;
-import javax.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.enumeration.OTPAuthenticatorType;
@@ -85,7 +84,6 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 	private VariablePeriodSelector validity;
 	private String departmentPassword;
 	private OTPAuthenticatorTypeSelector otpType;
-	private ArrayList<SelectItem> otpMassMails;
 
 	public PasswordBean() {
 		super();
@@ -244,7 +242,6 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 		departmentPassword = null;
 		now = new Date();
 		user = WebUtil.getUser(userId, null, null, null);
-		otpMassMails = WebUtil.getOtpMassMails(user != null ? user.getDepartment().getId() : null, in.getOtpMassMailId());
 		if (Messages.getMessageList().isEmpty()) {
 			if (WebUtil.isUserIdLoggedIn(userId)) {
 				Messages.addLocalizedMessage(FacesMessage.SEVERITY_WARN, MessageCodes.EDITING_ACTIVE_USER);
@@ -359,8 +356,8 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 		return otpType;
 	}
 
-	public ArrayList<SelectItem> getOtpMassMails() {
-		return otpMassMails;
+	public String getOtpMassMailName() {
+		return WebUtil.massMailIdToName(in.getOtpMassMailId());
 	}
 
 	public boolean isOtpMassMailEnabled() {

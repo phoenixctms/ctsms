@@ -75,7 +75,6 @@ import org.phoenixctms.ctsms.domain.LecturerCompetence;
 import org.phoenixctms.ctsms.domain.LecturerCompetenceDao;
 import org.phoenixctms.ctsms.domain.MaintenanceType;
 import org.phoenixctms.ctsms.domain.MaintenanceTypeDao;
-import org.phoenixctms.ctsms.domain.MassMailDao;
 import org.phoenixctms.ctsms.domain.MassMailStatusType;
 import org.phoenixctms.ctsms.domain.MassMailStatusTypeDao;
 import org.phoenixctms.ctsms.domain.MassMailType;
@@ -189,7 +188,6 @@ import org.phoenixctms.ctsms.vo.LightInquiryOutVO;
 import org.phoenixctms.ctsms.vo.LightProbandListEntryTagOutVO;
 import org.phoenixctms.ctsms.vo.LocaleVO;
 import org.phoenixctms.ctsms.vo.MaintenanceTypeVO;
-import org.phoenixctms.ctsms.vo.MassMailOutVO;
 import org.phoenixctms.ctsms.vo.MassMailStatusTypeVO;
 import org.phoenixctms.ctsms.vo.MassMailTypeVO;
 import org.phoenixctms.ctsms.vo.MimeTypeVO;
@@ -1379,24 +1377,6 @@ public class SelectionSetServiceImpl
 		Collection massMailTypes = massMailTypeDao.findByVisibleId(true, typeId);
 		massMailTypeDao.toMassMailTypeVOCollection(massMailTypes);
 		return massMailTypes;
-	}
-
-	/**
-	 * The mass mails a password of a user of the department departmentId can send its one-time codes with (2FA by
-	 * mass mail), plus the mass mail massMailId the password uses so far.
-	 */
-	@Override
-	protected Collection<MassMailOutVO> handleGetOtpMassMails(AuthenticationVO auth, Long departmentId, Long massMailId) throws Exception {
-		if (departmentId != null) {
-			CheckIDUtil.checkDepartmentId(departmentId, this.getDepartmentDao());
-		}
-		MassMailDao massMailDao = this.getMassMailDao();
-		if (massMailId != null) {
-			CheckIDUtil.checkMassMailId(massMailId, massMailDao);
-		}
-		Collection massMails = massMailDao.findByOtpDepartmentId(departmentId, massMailId);
-		massMailDao.toMassMailOutVOCollection(massMails);
-		return massMails;
 	}
 
 	@Override
