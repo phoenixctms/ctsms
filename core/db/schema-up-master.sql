@@ -1534,6 +1534,10 @@ if get_database_version() < '010901035' then
     ("id", "name_l10n_key", "visible", "trial_required", "proband_list_status_required", "visit_schedule_items_required", "ecrfs_required", "ecrf_status_required", "otp")
   values (nextval('hibernate_sequence'), 'otp', 't', 'f', 'f', 'f', 'f', 'f', 't');
 
+  -- e-mail recipients for the staff and user search exports, like the other search exports (not for the proband
+  -- search exports, whose files would carry proband identifying data by e-mail):
+  update JOB_TYPE set EMAIL_RECIPIENTS = 't' where MODULE in ('STAFF_CRITERIA_JOB', 'USER_CRITERIA_JOB');
+
   perform set_database_version('010901035');
 
 end if;
