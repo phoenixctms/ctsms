@@ -92,6 +92,7 @@ import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.enumeration.InputFieldL10nTarget;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
+import org.phoenixctms.ctsms.enumeration.OTPAuthenticatorType;
 import org.phoenixctms.ctsms.enumeration.PaymentMethod;
 import org.phoenixctms.ctsms.enumeration.PositionMovement;
 import org.phoenixctms.ctsms.enumeration.ProbandListStatusLogLevel;
@@ -6565,8 +6566,9 @@ public class TrialServiceImpl
 	/**
 	 * The team members of a trial as input file of the account creator (persons only, one row each): site, person, e-mail
 	 * addresses, the person's organisation (department) and its topmost parent organisation (institution), the user of the
-	 * person (several: the first unlocked one) and the team member's role and flags.
-	 * Address, mobile, OTP type and password validity stay empty, so a re-run of the file changes none of them.
+	 * person (several: the first unlocked one) with the 2FA and validity of its current password, and the team member's role
+	 * and flags. Addresses stay empty, so a re-run of the file changes none of them; the mobile column has the phone number
+	 * for SMS codes only.
 	 */
 	@Override
 	protected TeamMembersExcelVO handleExportTeamMemberAccounts(
@@ -6641,6 +6643,25 @@ public class TrialServiceImpl
 				if (user.getParent() != null) {
 					row.put(TeamMembersExcelWriter.ACCOUNTS_PARENT_USER_COLUMN, user.getParent().getName());
 				}
+				// 2FA and validity of the current password:
+				Password password = getLastPassword(user);
+				if (password != null) {
+					row.put(TeamMembersExcelWriter.ACCOUNTS_OTP_TYPE_COLUMN, password.isEnable2fa() && password.getOtpType() != null ? password.getOtpType().name()
+							: TeamMembersExcelWriter.ACCOUNTS_NO_OTP);
+					if (password.isEnable2fa() && OTPAuthenticatorType.SMS.equals(password.getOtpType())) {
+						// the phone number the codes go to (the account creator needs a mobile number for SMS codes):
+						row.put(TeamMembersExcelWriter.ACCOUNTS_MOBILE_COLUMN, getSmsPhone(staff));
+					}
+					if (!password.isExpires()) {
+						row.put(TeamMembersExcelWriter.ACCOUNTS_PASSWORD_VALIDITY_COLUMN, TeamMembersExcelWriter.ACCOUNTS_NEVER_EXPIRES);
+					} else if (VariablePeriod.EXPLICIT.equals(password.getValidityPeriod())) {
+						if (password.getValidityPeriodDays() != null) {
+							row.put(TeamMembersExcelWriter.ACCOUNTS_PASSWORD_VALIDITY_COLUMN, password.getValidityPeriodDays().toString());
+						}
+					} else if (password.getValidityPeriod() != null) {
+						row.put(TeamMembersExcelWriter.ACCOUNTS_PASSWORD_VALIDITY_COLUMN, password.getValidityPeriod().name());
+					}
+				}
 			}
 			row.put(TeamMembersExcelWriter.ACCOUNTS_ROLE_COLUMN, member.getRole().getNameL10nKey());
 			row.put(TeamMembersExcelWriter.ACCOUNTS_SIGN_COLUMN, member.isSign() ? TeamMembersExcelWriter.ACCOUNTS_YES : TeamMembersExcelWriter.ACCOUNTS_NO);
@@ -6684,6 +6705,33 @@ public class TrialServiceImpl
 			}
 		}
 		return users.size() > 0 ? users.get(0) : null;
+	}
+
+	// the first phone number of a person that gets notifications (SMS one-time codes), as EmailSender.getNotifyAddresses
+	private static String getSmsPhone(Staff staff) {
+		ArrayList<StaffContactDetailValue> phones = new ArrayList<StaffContactDetailValue>();
+		Iterator<StaffContactDetailValue> it = staff.getContactDetailValues().iterator();
+		while (it.hasNext()) {
+			StaffContactDetailValue contact = it.next();
+			if (contact.getType().isPhone() && contact.isNotify() && !contact.isNa() && !CommonUtil.isEmptyString(contact.getValue())) {
+				phones.add(contact);
+			}
+		}
+		Collections.sort(phones, new EntityIDComparator<StaffContactDetailValue>(false));
+		return phones.size() > 0 ? phones.get(0).getValue() : null;
+	}
+
+	// the current (newest) password of a user, as PasswordDao.findLastPassword
+	private static Password getLastPassword(User user) {
+		Password last = null;
+		Iterator<Password> it = user.getPasswords().iterator();
+		while (it.hasNext()) {
+			Password password = it.next();
+			if (last == null || password.getId() > last.getId()) {
+				last = password;
+			}
+		}
+		return last;
 	}
 
 	@Override
