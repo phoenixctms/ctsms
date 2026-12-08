@@ -2,6 +2,7 @@ package org.phoenixctms.ctsms.security;
 
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
+import java.security.PrivateKey;
 import java.sql.Timestamp;
 import java.util.Date;
 import java.util.HashSet;
@@ -109,6 +110,23 @@ public class Authenticator {
 		if (plainPassword == null) {
 			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.AUTHENTICATION_REQUIRED);
 		}
+		String audience = null;
+		if (CommonUtil.DUTYROSTER_ICS_REALM.equals(userContext.getRealm())
+				|| CommonUtil.QUERY_TEXT_REALM.equals(userContext.getRealm())) {
+			audience = userContext.getRealm();
+		}
+		return buildJwt(user, plainPassword, userContext.getPrivateKey(), userContext.getDepartmentKey(), validityPeriodSecs, audience);
+	}
+
+	/**
+	 * A JWT of the given user: it carries the user's password, encrypted with the user's private key, and is signed with a
+	 * key derived from the department key (both keys decrypted by the caller).
+	 *
+	 * @param validityPeriodSecs null for a JWT that does not expire
+	 * @param audience the realm the JWT is restricted to, or null
+	 */
+	public static String buildJwt(User user, String plainPassword, PrivateKey privateKey, SecretKey departmentKey, Long validityPeriodSecs, String audience)
+			throws Exception {
 		JwtBuilder jwtBuilder = Jwts.builder();
 		//prevent attacks that use signed claims as starting point:
 		jwtBuilder.setId(CommonUtil.generateUUID());
@@ -123,15 +141,14 @@ public class Authenticator {
 		}
 		//prevent using JWT across instances:
 		jwtBuilder.setIssuer(Settings.getInstanceName());
-		if (CommonUtil.DUTYROSTER_ICS_REALM.equals(userContext.getRealm())
-				|| CommonUtil.QUERY_TEXT_REALM.equals(userContext.getRealm())) {
-			jwtBuilder.setAudience(userContext.getRealm());
+		if (audience != null) {
+			jwtBuilder.setAudience(audience);
 		}
 		//encrypt the user password with the user's private key, and add it to payload:
 		jwtBuilder.setHeaderParam(JWT_PWD_HEADER_KEY,
-				Base64.encodeBase64String(CryptoUtil.encrypt(userContext.getPrivateKey(), plainPassword.getBytes(StandardCharsets.UTF_8))));
+				Base64.encodeBase64String(CryptoUtil.encrypt(privateKey, plainPassword.getBytes(StandardCharsets.UTF_8))));
 		//sign payload with a key derived from the user department's department key:
-		jwtBuilder.signWith(CryptoUtil.createJwtKey(userContext.getDepartmentKey()));
+		jwtBuilder.signWith(CryptoUtil.createJwtKey(departmentKey));
 		return jwtBuilder.compact();
 	}
 

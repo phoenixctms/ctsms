@@ -19,7 +19,24 @@
             <![CDATA[
                 <property name="notificationEmailSender" ref="notificationEmailSender"/>
                 <property name="authenticator" ref="authenticator"/>
+                <property name="credentialSecretRefresh" ref="credentialSecretRefresh"/>
                 <property name="sessionFactory" ref="sessionFactory"/>
+            ]]>
+        </to>
+    </mapping>
+	<mapping>
+        <from><![CDATA[<!-- UserService service property merge-point -->]]></from>
+        <to>
+            <![CDATA[
+                <property name="credentialSecretRefresh" ref="credentialSecretRefresh"/>
+            ]]>
+        </to>
+    </mapping>
+	<mapping>
+        <from><![CDATA[<!-- DepartmentService service property merge-point -->]]></from>
+        <to>
+            <![CDATA[
+                <property name="credentialSecretRefresh" ref="credentialSecretRefresh"/>
             ]]>
         </to>
     </mapping>

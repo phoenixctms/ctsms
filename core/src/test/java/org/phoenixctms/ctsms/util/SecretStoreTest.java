@@ -7,8 +7,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFileAttributes;
 import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.stream.Stream;
@@ -176,6 +178,65 @@ public class SecretStoreTest {
 		SecretStore.setSecret("database_password", "new");
 		Assert.assertTrue(Files.getPosixFilePermissions(file).contains(PosixFilePermission.GROUP_READ));
 		Assert.assertEquals(SecretStore.getSecret("database_password"), "new");
+	}
+
+	@Test
+	public void testGroupWriteIsKept() throws IOException {
+		if (!isPosix()) {
+			throw new SkipException("no POSIX file permissions");
+		}
+		SecretStore.setSecret("cron/mydepartment", "jwt=old\n");
+		Path file = directory.resolve("cron/mydepartment");
+		Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("rw-rw----"));
+		SecretStore.setSecret("cron/mydepartment", "jwt=new\n");
+		Assert.assertEquals(Files.getPosixFilePermissions(file), PosixFilePermissions.fromString("rw-rw----"));
+		Assert.assertEquals(SecretStore.getSecret("cron/mydepartment"), "jwt=new");
+	}
+
+	@Test
+	public void testNewSecretGetsGroupReadOfItsDirectory() throws IOException {
+		if (!isPosix()) {
+			throw new SkipException("no POSIX file permissions");
+		}
+		// like cron/ and departments/ (2770), whose secrets Tomcat updates through the group:
+		Path cron = Files.createDirectory(directory.resolve("cron"));
+		Files.setPosixFilePermissions(cron, PosixFilePermissions.fromString("rwxrwx---"));
+		SecretStore.setSecret("cron/mydepartment", "jwt=abc\n");
+		Path file = cron.resolve("mydepartment");
+		Assert.assertEquals(Files.getPosixFilePermissions(file), PosixFilePermissions.fromString("rw-r-----"));
+		Assert.assertEquals(Files.readAttributes(file, PosixFileAttributes.class).group(), Files.readAttributes(cron, PosixFileAttributes.class).group());
+	}
+
+	@Test
+	public void testListReadable() throws IOException {
+		SecretStore.setSecret("cron/mydepartment", "jwt=abc\n");
+		SecretStore.setSecret("departments/site", "password");
+		SecretStore.setSecret("future/sub/secret", "username=a\npassword=b");
+		SecretStore.setSecret("database_password", "pw");
+		ArrayList<String> unreadable = new ArrayList<String>();
+		Assert.assertEquals(SecretStore.listReadable(unreadable), Arrays.asList("cron/mydepartment", "database_password", "departments/site", "future/sub/secret"));
+		Assert.assertTrue(unreadable.isEmpty(), unreadable.toString());
+	}
+
+	@Test
+	public void testListReadableSkipsUnreadableDirectory() throws IOException {
+		if (!isPosix()) {
+			throw new SkipException("no POSIX file permissions");
+		}
+		SecretStore.setSecret("cron/mydepartment", "jwt=abc\n");
+		SecretStore.setSecret("departments/site", "password");
+		Path cron = directory.resolve("cron");
+		Files.setPosixFilePermissions(cron, PosixFilePermissions.fromString("---------"));
+		try {
+			if (Files.isReadable(cron)) {
+				throw new SkipException("running as root");
+			}
+			ArrayList<String> unreadable = new ArrayList<String>();
+			Assert.assertEquals(SecretStore.listReadable(unreadable), Arrays.asList("departments/site"));
+			Assert.assertEquals(unreadable, Arrays.asList("cron/"));
+		} finally {
+			Files.setPosixFilePermissions(cron, PosixFilePermissions.fromString("rwx------"));
+		}
 	}
 
 	private void restrict(Path... files) throws IOException {

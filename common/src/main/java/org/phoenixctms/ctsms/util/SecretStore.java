@@ -4,9 +4,12 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.FileSystemException;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileAttribute;
@@ -16,6 +19,7 @@ import java.nio.file.attribute.PosixFileAttributes;
 import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
@@ -36,6 +40,9 @@ import java.util.stream.Stream;
  * On POSIX file systems a secret file is refused if others can read or write it, and the
  * secrets directory or one of its sub-directories if others can write it (a sub-directory must not be a symbolic link).
  * Group read is allowed, so Tomcat and DBTool (running as different users) can share a secret like the database password.
+ * A secret is replaced through a new file in its directory, so a user of the group can replace it if the directory is
+ * group-writable (e.g. cron/ and departments/ 2770, whose credential secrets Tomcat updates after a password change); the
+ * replacement keeps the group and the group permissions of the secret.
  */
 public final class SecretStore {
 
@@ -226,6 +233,55 @@ public final class SecretStore {
 	}
 
 	/**
+	 * The names of all secrets below the secrets directory, in all sub-directories. Unlike {@link #list(String)}, a
+	 * sub-directory or a secret the running user cannot read is skipped (and its path added to unreadable), so one of them
+	 * does not hide the others.
+	 */
+	public static List<String> listReadable(final Collection<String> unreadable) throws IOException {
+		final Path root = getDirectory();
+		checkDirectory(root);
+		final ArrayList<String> result = new ArrayList<String>();
+		Files.walkFileTree(root, new SimpleFileVisitor<Path>() {
+
+			@Override
+			public FileVisitResult preVisitDirectory(Path directory, BasicFileAttributes attributes) {
+				if (!directory.equals(root) && !Files.isReadable(directory)) {
+					unreadable.add(root.relativize(directory).toString().replace(File.separatorChar, '/') + "/");
+					return FileVisitResult.SKIP_SUBTREE;
+				}
+				return FileVisitResult.CONTINUE;
+			}
+
+			@Override
+			public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
+				if (attributes.isRegularFile()) {
+					String name = root.relativize(file).toString().replace(File.separatorChar, '/');
+					try {
+						checkName(name);
+					} catch (IllegalArgumentException e) {
+						// temporary or hidden files
+						return FileVisitResult.CONTINUE;
+					}
+					if (Files.isReadable(file)) {
+						result.add(name);
+					} else {
+						unreadable.add(name);
+					}
+				}
+				return FileVisitResult.CONTINUE;
+			}
+
+			@Override
+			public FileVisitResult visitFileFailed(Path file, IOException e) {
+				unreadable.add(root.relativize(file).toString().replace(File.separatorChar, '/'));
+				return FileVisitResult.CONTINUE;
+			}
+		});
+		Collections.sort(result);
+		return result;
+	}
+
+	/**
 	 * Resolves "secret:<name>" to the secret's value. Any other value is returned unchanged.
 	 *
 	 * @throws IllegalStateException if the secret cannot be read
@@ -259,24 +315,34 @@ public final class SecretStore {
 		Path temp = Files.createTempFile(directory, ".secret", ".tmp", attributes);
 		try {
 			Files.write(temp, (value == null ? "" : value).getBytes(StandardCharsets.UTF_8));
-			if (posix && Files.exists(file, LinkOption.NOFOLLOW_LINKS)
-					&& Files.getPosixFilePermissions(file, LinkOption.NOFOLLOW_LINKS).contains(PosixFilePermission.GROUP_READ)) {
-				// keep a group read permission the operator granted (secrets shared by Tomcat and DBTool)
+			if (posix) {
+				// the replacement gets the group and the group permissions of the secret it replaces (e.g. ctsms:ctsms 640, replaced
+				// by Tomcat or by DBTool running as root), a new secret the group of its directory, with group read if the directory
+				// grants it (e.g. cron/ ctsms:ctsms 2770 -> 640): otherwise it would get the group of the writing user, and the
+				// group (Tomcat, DBTool) could no longer read it
+				boolean exists = Files.exists(file, LinkOption.NOFOLLOW_LINKS);
+				PosixFileAttributes template = Files.readAttributes(exists ? file : directory, PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
 				Set<PosixFilePermission> permissions = EnumSet.copyOf(SECRET_FILE_PERMISSIONS);
-				permissions.add(PosixFilePermission.GROUP_READ);
-				Files.setPosixFilePermissions(temp, permissions);
-			}
-			if (posix && Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
-				// keep the owner and the group of the secret (e.g. root:tomcat with group read, replaced by DBTool running as root):
-				// the replacement would otherwise get those of the writing user, and the group could no longer read it
-				PosixFileAttributes existing = Files.readAttributes(file, PosixFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+				if (template.permissions().contains(PosixFilePermission.GROUP_READ)) {
+					permissions.add(PosixFilePermission.GROUP_READ);
+				}
+				if (exists && template.permissions().contains(PosixFilePermission.GROUP_WRITE)) {
+					permissions.add(PosixFilePermission.GROUP_WRITE);
+				}
 				PosixFileAttributeView view = Files.getFileAttributeView(temp, PosixFileAttributeView.class, LinkOption.NOFOLLOW_LINKS);
 				PosixFileAttributes created = view.readAttributes();
-				if (!created.group().equals(existing.group())) {
-					view.setGroup(existing.group());
+				if (!created.group().equals(template.group())) {
+					// fails if the writing user is not in the group: then the secret stays as it is
+					view.setGroup(template.group());
 				}
-				if (!created.owner().equals(existing.owner())) {
-					view.setOwner(existing.owner());
+				Files.setPosixFilePermissions(temp, permissions);
+				if (exists && !created.owner().equals(template.owner())) {
+					// only root may give a file away: a secret replaced by another user of its group (e.g. Tomcat) is owned by
+					// that user then, the group keeps its access
+					try {
+						view.setOwner(template.owner());
+					} catch (FileSystemException e) {
+					}
 				}
 			}
 			try {

@@ -1298,6 +1298,23 @@
 			name="transactionManager"
 			ref="transactionManager" />
 	</bean>
+	<!-- updates the credential secrets (CTSMS_SECRETS) after a password change: -->
+	<bean
+		id="credentialSecretRefresh"
+		class="org.phoenixctms.ctsms.security.CredentialSecretRefresh">
+		<property
+			name="transactionManager"
+			ref="transactionManager" />
+		<property
+			name="journalEntryDao"
+			ref="journalEntryDao" />
+		<property
+			name="userDao"
+			ref="userDao" />
+		<property
+			name="departmentDao"
+			ref="departmentDao" />
+	</bean>
 	<bean
 		id="settings"
 		class="org.phoenixctms.ctsms.util.Settings">
