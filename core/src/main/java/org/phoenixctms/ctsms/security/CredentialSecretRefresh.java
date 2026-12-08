@@ -195,6 +195,7 @@ public class CredentialSecretRefresh {
 			});
 		} catch (Exception e) {
 			logger.error("the outcome of the credential secret updates could not be journaled", e);
+		}
 	}
 
 	public void setDepartmentDao(DepartmentDao departmentDao) {
