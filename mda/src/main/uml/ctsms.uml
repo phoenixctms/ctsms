@@ -28363,6 +28363,17 @@
                   <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1421867925825_984557_4906" name="" value="1"/>
                 </ownedParameter>
               </ownedOperation>
+              <ownedOperation xmi:id="_17_0_1_90a0291_1796756645035_651148_26625" name="exportTeamMemberAccounts" visibility="public">
+                <ownedParameter xmi:id="_17_0_1_90a0291_1796756645072_369965_26626" name="return" visibility="public" type="_17_0_1_90a0291_1421868123231_825657_4909" direction="return"/>
+                <ownedParameter xmi:id="_17_0_1_90a0291_1796756645094_557297_26627" name="auth" visibility="public" type="_17_0_1_90a0291_1335839035622_228512_4055">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796756645116_979739_26628" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796756645149_643060_26629" name=""/>
+                </ownedParameter>
+                <ownedParameter xmi:id="_17_0_1_90a0291_1796756645164_703306_26630" name="trialId" visibility="public" type="_9_0_1fe00f9_1119336925531_227130_59">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796756645168_291631_26631" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796756645210_342488_26632" name="" value="1"/>
+                </ownedParameter>
+              </ownedOperation>
               <ownedOperation xmi:id="_17_0_1_90a0291_1443978771085_550434_7279" name="getProbandListStatusEntryAtVisitScheduleItem" visibility="public">
                 <ownedParameter xmi:id="_17_0_1_90a0291_1443978771100_62855_7280" name="return" visibility="public" type="_17_0_1_90a0291_1323465921736_576_6669" direction="return"/>
                 <ownedParameter xmi:id="_17_0_1_90a0291_1443978771100_207079_7281" name="auth" visibility="public" type="_17_0_1_90a0291_1335839035622_228512_4055">

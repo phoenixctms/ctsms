@@ -287,6 +287,18 @@ public class TeamMemberBean extends ManagedBeanBase {
 		return teamMemberModel;
 	}
 
+	public StreamedContent getTeamMemberAccountsExcelStreamedContent() throws Exception {
+		try {
+			TeamMembersExcelVO excel = WebUtil.getServiceLocator().getTrialService().exportTeamMemberAccounts(WebUtil.getAuthentication(), trialId);
+			return new DefaultStreamedContent(new ByteArrayInputStream(excel.getDocumentDatas()), excel.getContentType().getMimeType(), excel.getFileName());
+		} catch (AuthenticationException e) {
+			WebUtil.publishException(e);
+			throw e;
+		} catch (AuthorisationException | ServiceException | IllegalArgumentException e) {
+			throw e;
+		}
+	}
+
 	public StreamedContent getTeamMembersExcelStreamedContent() throws Exception {
 		try {
 			TeamMembersExcelVO excel = WebUtil.getServiceLocator().getTrialService().exportTeamMembers(WebUtil.getAuthentication(), trialId);
