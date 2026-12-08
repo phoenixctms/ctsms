@@ -6567,7 +6567,7 @@ public class TrialServiceImpl
 	/**
 	 * The team members of a trial as input file of the account creator (persons only, one row each): site, person, e-mail
 	 * addresses, the person's organisation (department) and its topmost parent organisation (institution), the user of the
-	 * person (several: the first unlocked one) with the 2FA and validity of its current password (local users), and the team member's role
+	 * person (several: the first unlocked one) with the 2FA of its current password (and its validity for local users), and the team member's role
 	 * and flags. Addresses stay empty, so a re-run of the file changes none of them; the mobile column has the phone number
 	 * for SMS codes only.
 	 */
@@ -6649,10 +6649,13 @@ public class TrialServiceImpl
 					// the phone number the codes go to (the account creator needs a mobile number for SMS codes):
 					row.put(TeamMembersExcelWriter.ACCOUNTS_MOBILE_COLUMN, getSmsPhone(staff));
 				}
-				// 2FA and validity of the current password (local users only: an LDAP user gets the password presets):
-				if (password != null && AuthenticationType.LOCAL.equals(user.getAuthMethod())) {
+				// 2FA of the current password (any user) and its validity (local users only: core checks no expiry of an LDAP
+				// user's local password, the account creator gives LDAP users the password presets):
+				if (password != null) {
 					row.put(TeamMembersExcelWriter.ACCOUNTS_OTP_TYPE_COLUMN, password.isEnable2fa() && password.getOtpType() != null ? password.getOtpType().name()
 							: TeamMembersExcelWriter.ACCOUNTS_NO_OTP);
+				}
+				if (password != null && AuthenticationType.LOCAL.equals(user.getAuthMethod())) {
 					if (!password.isExpires()) {
 						row.put(TeamMembersExcelWriter.ACCOUNTS_PASSWORD_VALIDITY_COLUMN, TeamMembersExcelWriter.ACCOUNTS_NEVER_EXPIRES);
 					} else if (VariablePeriod.EXPLICIT.equals(password.getValidityPeriod())) {
