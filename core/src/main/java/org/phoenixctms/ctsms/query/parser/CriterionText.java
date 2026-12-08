@@ -982,7 +982,8 @@ final class CriterionText {
 		String field = valueField(type);
 		if (!object.has(field) || object.get(field).isJsonNull()) {
 			if (object.has("value") && !object.get("value").isJsonNull()) {
-				setRawValue(criterion, property, jsonString(object.get("value")), catalog);
+				// like a value in an expression: an entity by id, name or name key
+				setStringValue(criterion, property, jsonString(object.get("value")), catalog);
 			}
 			return;
 		}
@@ -1002,7 +1003,7 @@ final class CriterionText {
 					if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber()) {
 						criterion.setLongValue(element.getAsLong());
 					} else {
-						setRawValue(criterion, property, jsonString(element), catalog);
+						setStringValue(criterion, property, jsonString(element), catalog);
 					}
 					break;
 				case FLOAT:
