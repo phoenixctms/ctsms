@@ -12,3 +12,9 @@ tar -zxvf /ctsms/master-data.tar.gz -C /ctsms/master_data --strip-components 1
 rm /ctsms/master-data.tar.gz -f
 chown ctsms:ctsms /ctsms -R
 chmod 777 /ctsms -R
+# the secret store for the secret:<name> values of config-default (database_password=secret:database_password, the
+# database password of setup_database.sh): readable by the runner (dbtool, Selenium tests) and by Tomcat (group ctsms),
+# not by others, as SecretStore requires
+install -d -m 750 -o runner -g ctsms /ctsms/secrets
+(umask 027 && printf '%s' 'ctsms' > /ctsms/secrets/database_password)
+chown runner:ctsms /ctsms/secrets/database_password

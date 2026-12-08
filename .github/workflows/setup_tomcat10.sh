@@ -8,6 +8,7 @@ usermod --append --groups ctsms tomcat
 #sed -r -i "s/^JAVA_OPTS.+/JAVA_OPTS=\"-server -Djava.awt.headless=true -Xms$XMS -Xmx$XMX -Xss$XSS -XX:+UseParallelGC -XX:MaxGCPauseMillis=1500 -XX:GCTimeRatio=9 -XX:ReservedCodeCacheSize=$PERM\"/" /etc/default/tomcat9
 echo "CTSMS_PROPERTIES=/ctsms/properties" >>/etc/default/tomcat10
 echo "CTSMS_JAVA=/ctsms/java" >>/etc/default/tomcat10
+echo "CTSMS_SECRETS=/ctsms/secrets" >>/etc/default/tomcat10
 # Tomcat's start script only looks for Ubuntu's own JVM packages; use the JDK from actions/setup-java:
 if [ -n "$JAVA_HOME" ]; then
   echo "JAVA_HOME=$JAVA_HOME" >>/etc/default/tomcat10
