@@ -51,6 +51,15 @@ public class CredentialSecretRefresh {
 	public final static String DEPARTMENT_PASSWORD_SECRET_PREFIX = "departments/";
 	private final static Logger logger = LoggerFactory.getLogger(CredentialSecretRefresh.class);
 
+	/**
+	 * The user who changes the password, for the journal entries written after the commit: the service call clears the
+	 * user context before (AuthenticationInterceptor). Null without a logged in user (e.g. dbtool -cdp).
+	 */
+	private static Long getModifiedUserId() {
+		User user = CoreUtil.getUser();
+		return user != null ? user.getId() : null;
+	}
+
 	private static boolean isSecretStoreAvailable() {
 		try {
 			return Files.isDirectory(SecretStore.getDirectory());
@@ -84,7 +93,7 @@ public class CredentialSecretRefresh {
 		}
 		LinkedHashMap<String, String> updates = new LinkedHashMap<String, String>();
 		updates.put(name, plainNewDepartmentPassword);
-		writeAfterCommit(updates, null, department.getId());
+		writeAfterCommit(updates, null, department.getId(), getModifiedUserId());
 	}
 
 	/**
@@ -142,10 +151,10 @@ public class CredentialSecretRefresh {
 			logger.error("the credential secrets could not be checked after the password change of user " + user.getName(), e);
 			return;
 		}
-		writeAfterCommit(updates, user.getId(), null);
+		writeAfterCommit(updates, user.getId(), null, getModifiedUserId());
 	}
 
-	private void journal(final Map<String, String> outcomes, final Long userId, final Long departmentId) {
+	private void journal(final Map<String, String> outcomes, final Long userId, final Long departmentId, final Long modifiedUserId) {
 		try {
 			TransactionTemplate transactionTemplate = new TransactionTemplate(transactionManager);
 			// the transaction of the password change is committed already:
@@ -156,7 +165,7 @@ public class CredentialSecretRefresh {
 				protected void doInTransactionWithoutResult(TransactionStatus status) {
 					try {
 						Timestamp now = new Timestamp(System.currentTimeMillis());
-						User modified = CoreUtil.getUser() != null ? userDao.load(CoreUtil.getUser().getId()) : null;
+						User modified = modifiedUserId != null ? userDao.load(modifiedUserId) : null;
 						User user = null;
 						Department department = null;
 						String title;
@@ -186,7 +195,6 @@ public class CredentialSecretRefresh {
 			});
 		} catch (Exception e) {
 			logger.error("the outcome of the credential secret updates could not be journaled", e);
-		}
 	}
 
 	public void setDepartmentDao(DepartmentDao departmentDao) {
@@ -205,7 +213,7 @@ public class CredentialSecretRefresh {
 		this.userDao = userDao;
 	}
 
-	private void write(Map<String, String> updates, Long userId, Long departmentId) {
+	private void write(Map<String, String> updates, Long userId, Long departmentId, Long modifiedUserId) {
 		String owner = userId != null ? "user " + userId : "department " + departmentId;
 		LinkedHashMap<String, String> outcomes = new LinkedHashMap<String, String>();
 		Iterator<Map.Entry<String, String>> it = updates.entrySet().iterator();
@@ -222,10 +230,10 @@ public class CredentialSecretRefresh {
 				logger.error("secret {} could not be updated after the password change of {}: {}", update.getKey(), owner, cause);
 			}
 		}
-		journal(outcomes, userId, departmentId);
+		journal(outcomes, userId, departmentId, modifiedUserId);
 	}
 
-	private void writeAfterCommit(final Map<String, String> updates, final Long userId, final Long departmentId) {
+	private void writeAfterCommit(final Map<String, String> updates, final Long userId, final Long departmentId, final Long modifiedUserId) {
 		if (updates.size() == 0) {
 			return;
 		}
@@ -234,11 +242,11 @@ public class CredentialSecretRefresh {
 
 				@Override
 				public void afterCommit() {
-					write(updates, userId, departmentId);
+					write(updates, userId, departmentId, modifiedUserId);
 				}
 			});
 		} else {
-			write(updates, userId, departmentId);
+			write(updates, userId, departmentId, modifiedUserId);
 		}
 	}
 }
