@@ -97,16 +97,16 @@ public final class ExcelWriterFactory {
 		}
 	}
 
-	public static TeamMembersExcelWriter createTeamMembersExcelWriter(boolean omitFields) throws InstantiationException, IllegalAccessException, ClassNotFoundException,
+	public static TeamMembersExcelWriter createTeamMembersExcelWriter(boolean omitFields, TeamMembersExcelWriter.Styles style) throws InstantiationException, IllegalAccessException, ClassNotFoundException,
 			NoSuchMethodException, SecurityException, IllegalArgumentException, InvocationTargetException {
 		String className = Settings.getString(TeamMembersExcelSettingCodes.PAINTER_CLASS, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.PAINTER_CLASS);
 		if (CommonUtil.isEmptyString(className)) {
-			return new TeamMembersExcelWriter(omitFields);
+			return new TeamMembersExcelWriter(omitFields, style);
 		} else {
 			Constructor<?> ctor = Compile.loadClass(className,
 					Settings.getStringList(TeamMembersExcelSettingCodes.PAINTER_SOURCE_FILES, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.PAINTER_SOURCE_FILES))
-					.getDeclaredConstructor(java.lang.Boolean.TYPE);
-			return (TeamMembersExcelWriter) ctor.newInstance(omitFields);
+					.getDeclaredConstructor(java.lang.Boolean.TYPE, TeamMembersExcelWriter.Styles.class);
+			return (TeamMembersExcelWriter) ctor.newInstance(omitFields, style);
 		}
 	}
 

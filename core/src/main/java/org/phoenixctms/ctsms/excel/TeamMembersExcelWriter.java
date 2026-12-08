@@ -3,6 +3,7 @@ package org.phoenixctms.ctsms.excel;
 import java.io.File;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 
@@ -22,6 +23,81 @@ import jxl.write.WritableSheet;
 
 public class TeamMembersExcelWriter extends WorkbookWriter {
 
+	public enum Styles {
+		// the team member list
+		TEAM_MEMBERS,
+		// the input file of the account creator (bulk processor Projects/ETL/AccountCreator): one row per person, the
+		// account creator's fixed column order, the head row commented out ("#site": rows starting with "#" are skipped)
+		ACCOUNTS
+	}
+
+	public static final String ACCOUNTS_SITE_COLUMN = "#site";
+	public static final String ACCOUNTS_PREFIXED_TITLE_COLUMN = "prefixed_title";
+	public static final String ACCOUNTS_FIRST_NAME_COLUMN = "first_name";
+	public static final String ACCOUNTS_LAST_NAME_COLUMN = "last_name";
+	public static final String ACCOUNTS_POSTPOSITIONED_TITLE_COLUMN = "postpositioned_title";
+	public static final String ACCOUNTS_DATE_OF_BIRTH_COLUMN = "date_of_birth";
+	public static final String ACCOUNTS_SEX_COLUMN = "sex";
+	public static final String ACCOUNTS_CATEGORY_COLUMN = "category";
+	public static final String ACCOUNTS_EMAIL_COLUMN = "email";
+	public static final String ACCOUNTS_MOBILE_COLUMN = "mobile";
+	public static final String ACCOUNTS_INSTITUTION_COLUMN = "institution";
+	public static final String ACCOUNTS_DEPARTMENT_COLUMN = "department";
+	public static final String ACCOUNTS_TRIAL_COLUMN = "trial";
+	public static final String ACCOUNTS_USER_SITE_COLUMN = "user_site";
+	public static final String ACCOUNTS_LANGUAGE_COLUMN = "language";
+	public static final String ACCOUNTS_OTP_TYPE_COLUMN = "otp_type";
+	public static final String ACCOUNTS_PASSWORD_VALIDITY_COLUMN = "password_validity";
+	public static final String ACCOUNTS_ROLE_COLUMN = "role";
+	public static final String ACCOUNTS_USERNAME_COLUMN = "username";
+	public static final String ACCOUNTS_AUTH_METHOD_COLUMN = "auth_method";
+	public static final String ACCOUNTS_PARENT_USER_COLUMN = "parent_user";
+	public static final String ACCOUNTS_SIGN_COLUMN = "sign";
+	public static final String ACCOUNTS_VERIFY_COLUMN = "verify";
+	public static final String ACCOUNTS_YES = "yes";
+	public static final String ACCOUNTS_NO = "no";
+	public static final String ACCOUNTS_DATE_PATTERN = "yyyy-MM-dd";
+	private static final String[] ACCOUNTS_COLUMNS = new String[] {
+			ACCOUNTS_SITE_COLUMN,
+			ACCOUNTS_PREFIXED_TITLE_COLUMN,
+			ACCOUNTS_FIRST_NAME_COLUMN,
+			ACCOUNTS_LAST_NAME_COLUMN,
+			ACCOUNTS_POSTPOSITIONED_TITLE_COLUMN,
+			ACCOUNTS_DATE_OF_BIRTH_COLUMN,
+			ACCOUNTS_SEX_COLUMN,
+			ACCOUNTS_CATEGORY_COLUMN,
+			ACCOUNTS_EMAIL_COLUMN,
+			ACCOUNTS_MOBILE_COLUMN,
+			ACCOUNTS_INSTITUTION_COLUMN,
+			ACCOUNTS_DEPARTMENT_COLUMN,
+			ACCOUNTS_TRIAL_COLUMN,
+			ACCOUNTS_USER_SITE_COLUMN,
+			ACCOUNTS_LANGUAGE_COLUMN,
+			ACCOUNTS_OTP_TYPE_COLUMN,
+			ACCOUNTS_PASSWORD_VALIDITY_COLUMN,
+			ACCOUNTS_ROLE_COLUMN,
+			ACCOUNTS_USERNAME_COLUMN,
+			ACCOUNTS_AUTH_METHOD_COLUMN,
+			ACCOUNTS_PARENT_USER_COLUMN,
+			"address_for",
+			"street",
+			"house_number",
+			"entrance",
+			"door_number",
+			"zip_code",
+			"city",
+			"province",
+			"country",
+			ACCOUNTS_SIGN_COLUMN,
+			ACCOUNTS_VERIFY_COLUMN,
+	};
+	protected static final String ACCOUNTS_EXCEL_FILENAME_PREFIX = "team_member_accounts_";
+	protected static final String ACCOUNTS_SPREADSHEET_NAME = "accounts";
+
+	public static ArrayList<String> getAccountsColumnNames() {
+		return new ArrayList<String>(Arrays.asList(ACCOUNTS_COLUMNS));
+	}
+
 	public static String getCityNamesColumnName() {
 		return L10nUtil.getTeamMembersExcelLabel(Locales.USER, TeamMembersExcelLabelCodes.CITY_NAMES_HEAD, ExcelUtil.DEFAULT_LABEL);
 	}
@@ -32,6 +108,7 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 
 	protected TeamMembersExcelVO excelVO;
 	protected TrialOutVO trial;
+	protected Styles style;
 	protected static final String TEAM_MEMBERS_EXCEL_FILENAME_PREFIX = "team_members_";
 
 	public static String getEmailContactDetailsColumnName() {
@@ -58,9 +135,35 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 		super();
 	}
 
-	public TeamMembersExcelWriter(boolean omitFields) {
+	public TeamMembersExcelWriter(boolean omitFields, Styles style) {
 		super();
+		this.style = style;
 		excelVO = new TeamMembersExcelVO();
+		switch (style) {
+			case ACCOUNTS:
+				// no VO field columns: every column is a distinct column, the rows are the distinct field rows of the VOs
+				getSpreadSheetWriters()
+						.add(new SpreadSheetWriter(
+								this,
+								new HashMap<String, Integer>(),
+								0,
+								omitFields,
+								Settings.getBoolean(TeamMembersExcelSettingCodes.AUTOSIZE, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.AUTOSIZE),
+								true,
+								null,
+								null,
+								null,
+								null,
+								false,
+								Settings.getExcelCellFormat(TeamMembersExcelSettingCodes.HEAD_FORMAT, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.HEAD_FORMAT),
+								Settings.getExcelCellFormat(TeamMembersExcelSettingCodes.GROUP_LABEL_FORMAT, Bundle.TEAM_MEMBERS_EXCEL,
+										TeamMembersExcelDefaultSettings.GROUP_LABEL_FORMAT),
+								Settings.getExcelCellFormat(TeamMembersExcelSettingCodes.ROW_FORMAT, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.ROW_FORMAT)));
+				setDistinctColumnNames(getAccountsColumnNames());
+				return;
+			default:
+				break;
+		}
 		getSpreadSheetWriters()
 				.add(new SpreadSheetWriter(
 						this,
@@ -120,6 +223,9 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 
 	@Override
 	public void applySpreadsheetSettings(WritableSheet spreadSheet, int sheetIndex) throws Exception {
+		if (Styles.ACCOUNTS.equals(style)) {
+			return;
+		}
 		Integer scaleFactor = Settings.getIntNullable(TeamMembersExcelSettingCodes.SCALE_FACTOR, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.SCALE_FACTOR);
 		if (Settings.getBoolean(TeamMembersExcelSettingCodes.APPEND_HEADER_FOOTER, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.APPEND_HEADER_FOOTER)) {
 			appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
@@ -135,6 +241,9 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 
 	@Override
 	public String getColumnTitle(String l10nKey) {
+		if (Styles.ACCOUNTS.equals(style)) {
+			return l10nKey;
+		}
 		return L10nUtil.getTeamMembersExcelLabel(Locales.USER, l10nKey, ExcelUtil.DEFAULT_LABEL);
 	}
 
@@ -152,6 +261,9 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 
 	@Override
 	public String getTemplateFileName() throws Exception {
+		if (Styles.ACCOUNTS.equals(style)) {
+			return null;
+		}
 		return Settings.getString(TeamMembersExcelSettingCodes.TEMPLATE_FILE_NAME, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.TEMPLATE_FILE_NAME);
 	}
 
@@ -183,6 +295,10 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 
 	@Override
 	public void setSpreadSheetName(String spreadSheetName) {
+		if (Styles.ACCOUNTS.equals(style)) {
+			getSpreadSheetWriters().get(0).setSpreadSheetName(ACCOUNTS_SPREADSHEET_NAME);
+			return;
+		}
 		String templateSpreadSheetName = Settings.getString(TeamMembersExcelSettingCodes.SPREADSHEET_NAME, Bundle.TEAM_MEMBERS_EXCEL,
 				TeamMembersExcelDefaultSettings.SPREADSHEET_NAME);
 		if (CommonUtil.isEmptyString(templateSpreadSheetName)) {
@@ -207,7 +323,7 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 		excelVO.setContentType(CoreUtil.getExcelMimeType());
 		excelVO.setTrial(trial);
 		excelVO.setRowCount(getVOs().size());
-		StringBuilder fileName = new StringBuilder(TEAM_MEMBERS_EXCEL_FILENAME_PREFIX);
+		StringBuilder fileName = new StringBuilder(Styles.ACCOUNTS.equals(style) ? ACCOUNTS_EXCEL_FILENAME_PREFIX : TEAM_MEMBERS_EXCEL_FILENAME_PREFIX);
 		if (trial != null) {
 			fileName.append(trial.getId());
 			fileName.append("_");
