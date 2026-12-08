@@ -56,6 +56,8 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 	public static final String ACCOUNTS_VERIFY_COLUMN = "verify";
 	public static final String ACCOUNTS_YES = "yes";
 	public static final String ACCOUNTS_NO = "no";
+	public static final String ACCOUNTS_NO_OTP = "NONE";
+	public static final String ACCOUNTS_NEVER_EXPIRES = "NEVER";
 	public static final String ACCOUNTS_DATE_PATTERN = "yyyy-MM-dd";
 	private static final String[] ACCOUNTS_COLUMNS = new String[] {
 			ACCOUNTS_SITE_COLUMN,
