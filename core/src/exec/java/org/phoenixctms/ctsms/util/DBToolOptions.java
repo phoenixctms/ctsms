@@ -271,7 +271,7 @@ public final class DBToolOptions {
 				LockId.DEFAULT_LOCK_ID, LockId.DEPARTMENT_PASSWORD_LOCK_ID));
 		tasks.addOption(registerTaskOption(CREATE_DEPARTMENT_OPT, "create_department", "create new department", 0));
 		tasks.addOption(registerTaskOption(CREATE_USER_OPT, "create_user", "create new user", 0));
-		tasks.addOption(registerTaskOption(UPDATE_PROBAND_DEPARTMENT_OPT, "update_proband_depatment", "migrate a proband to another department", 0));
+		tasks.addOption(registerTaskOption(UPDATE_PROBAND_DEPARTMENT_OPT, "update_proband_department", "migrate a proband to another department", 0));
 		tasks.addOption(registerTaskOption(LOAD_DEMO_DATA_OPT, "load_demo_data", "load db with demo data records", 0, LockId.DEFAULT_LOCK_ID));
 		tasks.addOption(registerTaskOption(IMPORT_INVENTORY_DOCUMENT_FILES_OPT, "import_inventory_document_files", "import documents and files for an inventory entity", 1));
 		tasks.addOption(registerTaskOption(IMPORT_STAFF_DOCUMENT_FILES_OPT, "import_staff_documents_files", "import documents and files for a staff entity", 1));

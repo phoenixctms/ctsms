@@ -820,6 +820,14 @@
 									oncomplete="handleProbandChanged(xhr, status, args)"
 									disabled="#{!probandBean.editable}"
 									update="parent_tree,child_tree,proband_input" />
+								<p:commandButton process="@this" id="changeDepartment"
+									rendered="#{probandBean.created}"
+									value="#{probandlabels.proband_department_change_button_label}"
+									actionListener="#{probandBean.prepareDepartmentChange}"
+									icon="ui-icon ui-icon-transferthick-e-w" ajax="true"
+									disabled="#{!probandBean.editable}"
+									oncomplete="probandDepartmentChangeDialog.show()"
+									update=":tabView:probandmain_form:proband_department_change_input" />
 								<p:commandButton process="@this"
 									value="#{labels.delete_button_label}"
 									onclick="if('probandDeleteReason' in window){probandDeleteReason.setValue(#{applicationScopeBean.quoteJsString(probandBean.deferredDeleteReason)});}probandDeleteConfirmation.show()"
@@ -899,6 +907,104 @@
 				<p:commandButton value="#{labels.no_button_label}"
 					onclick="probandAddConfirmation.hide()" type="button" />
 			</p:confirmDialog>
+			<p:dialog appendToBody="false" width="600"
+				widgetVar="probandDepartmentChangeDialog"
+				header="#{probandlabels.proband_department_change_dialog_header}"
+				showEffect="#{effect}" hideEffect="#{effect}">
+				<h:panelGrid id="proband_department_change_input" columns="1"
+					cellpadding="0" styleClass="ctsms-input-panelgrid">
+					<h:outputText
+						value="#{probandlabels.proband_department_change_dialog_message}"
+						escape="false" />
+					<h:outputText
+						styleClass="#{probandBean.departmentChangeFileSizeExceeded ? 'ctsms-text-red' : ''}"
+						value="#{probandBean.departmentChangeFileSizeMessage}" />
+					<h:panelGrid columns="3" cellpadding="2"
+						columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
+						<h:outputLabel for="newDepartment"
+							value="#{probandlabels.proband_new_department_label}" />
+						<h:panelGroup>
+							<p:selectOneMenu id="newDepartment"
+								value="#{probandBean.newDepartmentId}" required="true"
+								disabled="#{!probandBean.departmentChangeable}"
+								label="#{probandlabels.proband_new_department}"
+								styleClass="ctsms-control">
+								<f:converter converterId="ctsms.ID" />
+								<f:selectItem itemLabel="#{labels.no_selection_label}"
+									itemValue="#{applicationScopeBean.noSelectionValue}" />
+								<f:selectItems value="#{probandBean.newDepartments}"
+									var="selectItem" itemLabel="#{selectItem.label}"
+									itemValue="#{selectItem.value}" />
+								<p:ajax event="change" process="@this"
+									update="proband_department_change_input" />
+							</p:selectOneMenu>
+							<p:tooltip rendered="#{enableTooltips}" for="newDepartment">
+								<h:outputText
+									value="#{probandlabels.proband_new_department_tooltip}"
+									escape="false" />
+							</p:tooltip>
+						</h:panelGroup>
+						<p:message for="newDepartment" />
+						<h:outputLabel for="newDepartmentPassword"
+							rendered="#{probandBean.newDepartmentPasswordRequired}"
+							value="#{probandlabels.proband_new_department_password_label}" />
+						<h:panelGroup
+							rendered="#{probandBean.newDepartmentPasswordRequired}">
+							<p:password id="newDepartmentPassword"
+								value="#{probandBean.newDepartmentPassword}" required="true"
+								feedback="false" redisplay="false"
+								label="#{probandlabels.proband_new_department_password}"
+								styleClass="ctsms-control" />
+							<p:tooltip rendered="#{enableTooltips}"
+								for="newDepartmentPassword">
+								<h:outputText
+									value="#{probandlabels.proband_new_department_password_tooltip}"
+									escape="false" />
+							</p:tooltip>
+						</h:panelGroup>
+						<p:message for="newDepartmentPassword"
+							rendered="#{probandBean.newDepartmentPasswordRequired}" />
+						<h:outputLabel for="oldDepartmentPassword"
+							rendered="#{probandBean.oldDepartmentPasswordRequired}"
+							value="#{probandlabels.proband_old_department_password_label}" />
+						<h:panelGroup
+							rendered="#{probandBean.oldDepartmentPasswordRequired}">
+							<p:password id="oldDepartmentPassword"
+								value="#{probandBean.oldDepartmentPassword}" required="true"
+								feedback="false" redisplay="false"
+								label="#{probandlabels.proband_old_department_password}"
+								styleClass="ctsms-control" />
+							<p:tooltip rendered="#{enableTooltips}"
+								for="oldDepartmentPassword">
+								<h:outputText
+									value="#{probandlabels.proband_old_department_password_tooltip}"
+									escape="false" />
+							</p:tooltip>
+						</h:panelGroup>
+						<p:message for="oldDepartmentPassword"
+							rendered="#{probandBean.oldDepartmentPasswordRequired}" />
+					</h:panelGrid>
+					<p:messages for="departmentChangeMessages" />
+					<p:toolbar>
+						<p:toolbarGroup align="right">
+							<p:commandButton
+								process="@this,proband_department_change_input"
+								value="#{probandlabels.proband_department_change_button_label}"
+								actionListener="#{probandBean.changeDepartment}"
+								icon="ui-icon ui-icon-transferthick-e-w" ajax="true"
+								disabled="#{!probandBean.departmentChangeable}"
+								oncomplete="if(_testFlag(args, AJAX_OPERATION_SUCCESS)){probandDepartmentChangeDialog.hide();}handleProbandChanged(xhr, status, args);"
+								update="proband_department_change_input,parent_tree,child_tree,proband_input" />
+							<p:commandButton value="#{labels.cancel_button_label}"
+								onclick="probandDepartmentChangeDialog.hide()" type="button" />
+						</p:toolbarGroup>
+						<p:separator />
+						<p:toolbarGroup align="right">
+							<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
+						</p:toolbarGroup>
+					</p:toolbar>
+				</h:panelGrid>
+			</p:dialog>
 			<ui:include src="../shared/duplicatesDialog.xhtml">
 				<ui:param name="duplicatesDialog" value="duplicateProbandsDialog" />
 				<ui:param name="duplicateItems"

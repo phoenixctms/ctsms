@@ -350,6 +350,7 @@ public interface SettingCodes {
 	public static final String INQUIRY_DEFERRED_DELETE = "inquiry_deferred_delete";
 	public static final String INVENTORY_DEFERRED_DELETE = "inventory_deferred_delete";
 	public static final String PROBAND_DEFERRED_DELETE = "proband_deferred_delete";
+	public static final String PROBAND_DEPARTMENT_CHANGE_MAX_FILE_SIZE = "proband_department_change_max_file_size";
 	public static final String CRITERIA_DEFERRED_DELETE = "criteria_deferred_delete";
 	public static final String SELECTION_SET_VALUE_DEFERRED_DELETE = "selection_set_value_deferred_delete";
 	public static final String STAFF_DEFERRED_DELETE = "staff_deferred_delete";
