@@ -244,15 +244,6 @@ public final class SecretStore {
 		Files.walkFileTree(root, new SimpleFileVisitor<Path>() {
 
 			@Override
-			public FileVisitResult preVisitDirectory(Path directory, BasicFileAttributes attributes) {
-				if (!directory.equals(root) && !Files.isReadable(directory)) {
-					unreadable.add(root.relativize(directory).toString().replace(File.separatorChar, '/') + "/");
-					return FileVisitResult.SKIP_SUBTREE;
-				}
-				return FileVisitResult.CONTINUE;
-			}
-
-			@Override
 			public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
 				if (attributes.isRegularFile()) {
 					String name = root.relativize(file).toString().replace(File.separatorChar, '/');
@@ -273,7 +264,8 @@ public final class SecretStore {
 
 			@Override
 			public FileVisitResult visitFileFailed(Path file, IOException e) {
-				unreadable.add(root.relativize(file).toString().replace(File.separatorChar, '/'));
+				// e.g. a sub-directory that cannot be opened (cron/ 700 of another user): its secrets are skipped
+				unreadable.add(root.relativize(file).toString().replace(File.separatorChar, '/') + (Files.isDirectory(file, LinkOption.NOFOLLOW_LINKS) ? "/" : ""));
 				return FileVisitResult.CONTINUE;
 			}
 		});
