@@ -42,6 +42,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * the new password;</li>
  * <li>a user rename: every secret with the old user name (username=) gets the new one (a JWT names the user by id and
  * stays valid);</li>
+ * <li>a user's move to another department: the user's JWTs, signed with a key of the department, get new ones;</li>
  * <li>a department name l10n key rename: departments/&lt;old key&gt; becomes departments/&lt;new key&gt;.</li>
  * </ul>
  * Only existing secrets are updated, none is created. The secrets are written after the change is committed,
@@ -231,10 +232,26 @@ public class CredentialSecretRefresh {
 	 *            the password of the user's department, to decrypt the keys a new JWT is built with
 	 */
 	public void afterUserPasswordChange(User user, String plainNewPassword, String plainDepartmentPassword) {
+		refreshUser(user, plainNewPassword, plainDepartmentPassword, "the password change of user " + user.getId());
+	}
+
+	/**
+	 * To be called in the transaction of a user update that moved the user to another department, after the move: the
+	 * JWTs of the user are signed with a key of the department, so they get new ones (the password stays the same).
+	 *
+	 * @param plainPassword
+	 *            the user's current password
+	 * @param plainDepartmentPassword
+	 *            the password of the user's new department
+	 */
+	public void afterUserDepartmentChange(User user, String plainPassword, String plainDepartmentPassword) {
+		refreshUser(user, plainPassword, plainDepartmentPassword, "the department change of user " + user.getId());
+	}
+
+	private void refreshUser(User user, String plainNewPassword, String plainDepartmentPassword, String reason) {
 		if (!isSecretStoreAvailable()) {
 			return;
 		}
-		String reason = "the password change of user " + user.getId();
 		LinkedHashMap<String, SecretChange> changes = new LinkedHashMap<String, SecretChange>();
 		try {
 			String userId = Long.toString(user.getId());

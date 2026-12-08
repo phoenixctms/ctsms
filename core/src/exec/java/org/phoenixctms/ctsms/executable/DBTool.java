@@ -127,7 +127,12 @@ public class DBTool {
 			if (line.hasOption(DBToolOptions.SET_SECRET_OPT)) {
 				String name = line.getOptionValue(DBToolOptions.SET_SECRET_OPT);
 				SecretStore.checkName(name);
-				SecretStore.setSecret(name, ExecUtil.readSecretInput("value of secret " + name + ": ", true));
+				String value = ExecUtil.readSecretInput("value of secret " + name + ": ", true);
+				if (value.isEmpty()) {
+					// e.g. a pipe whose input was taken by another command (sudo -S)
+					throw new IllegalArgumentException("empty value, secret " + name + " not stored");
+				}
+				SecretStore.setSecret(name, value);
 				System.out.println("secret " + name + " stored in " + SecretStore.getDirectory() + ", refer to it with " + SecretStore.SECRET_REFERENCE_PREFIX + name);
 				return true;
 			} else if (line.hasOption(DBToolOptions.DELETE_SECRET_OPT)) {

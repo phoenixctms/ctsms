@@ -702,6 +702,14 @@ public class UserServiceImpl
 		if (!oldName.equals(user.getName())) {
 			credentialSecretRefresh.afterUserRename(user, oldName);
 		}
+		if (departmentChanged) {
+			// the JWT secrets of the user are signed with a key of the old department:
+			Password lastPassword = this.getPasswordDao().findLastPassword(user.getId());
+			if (lastPassword != null) {
+				credentialSecretRefresh.afterUserDepartmentChange(user, CryptoUtil.decryptPassword(lastPassword, plainNewDepartmentPassword),
+						plainNewDepartmentPassword);
+			}
+		}
 		notifyUserAccount(user, originalUser, now);
 		UserOutVO result = userDao.toUserOutVO(user, maxInstances, maxParentDepth, maxChildrenDepth);
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
