@@ -41,6 +41,7 @@ import org.phoenixctms.ctsms.enumeration.DepartmentNameL10nKeyUsageType;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.exception.ServiceException;
+import org.phoenixctms.ctsms.security.CredentialSecretRefresh;
 import org.phoenixctms.ctsms.security.PasswordPolicy;
 import org.phoenixctms.ctsms.util.BundleControl;
 import org.phoenixctms.ctsms.util.CheckIDUtil;
@@ -88,6 +89,8 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
  */
 public class DepartmentServiceImpl
 		extends DepartmentServiceBase {
+
+	private CredentialSecretRefresh credentialSecretRefresh;
 
 	// a host name or a name like it (Signup's signup_instance_name):
 	private final static Pattern SIGNUP_INSTANCE_NAME_REGEXP = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_.:-]*");
@@ -400,6 +403,7 @@ public class DepartmentServiceImpl
 		departmentDao.update(department);
 		DepartmentOutVO result = departmentDao.toDepartmentOutVO(department);
 		ServiceUtil.logSystemMessage(department, result, now, user, SystemMessageCodes.DEPARTMENT_PASSWORD_CHANGED, result, original, this.getJournalEntryDao());
+		credentialSecretRefresh.afterDepartmentPasswordChange(department, plainNewDepartmentPassword);
 		return result;
 	}
 
@@ -731,5 +735,9 @@ public class DepartmentServiceImpl
 		Collection massMails = this.getMassMailDao().findByIdDepartment(null, departmentId, psf);
 		this.getMassMailDao().toMassMailOutVOCollection(massMails);
 		return massMails;
+	}
+
+	public void setCredentialSecretRefresh(CredentialSecretRefresh credentialSecretRefresh) {
+		this.credentialSecretRefresh = credentialSecretRefresh;
 	}
 }

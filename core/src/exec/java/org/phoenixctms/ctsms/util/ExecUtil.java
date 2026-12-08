@@ -161,67 +161,13 @@ public final class ExecUtil {
 		}
 	}
 
-	public static final String AUTH_SECRET_JWT_KEY = "jwt";
-	public static final String AUTH_SECRET_USERNAME_KEY = "username";
-	public static final String AUTH_SECRET_PASSWORD_KEY = "password";
-
 	/**
-	 * Credentials from a secret: "jwt=..." or "username=..." and "password=..." lines. Only the first
-	 * "=" separates key and value, so a password can contain "=" (no escapes, unlike .properties).
+	 * Credentials from a secret: "jwt=..." or "username=..." and "password=..." lines (see
+	 * {@link CoreUtil#getCredentialSecretValue(String, String)}).
 	 */
-	/**
-	 * The user a JWT names (its username claim), for the lock names of DBTool tasks only: the token is not verified here
-	 * (the login verifies it). Null if the token cannot be read.
-	 */
-	public static String getJwtUsername(String jwt) {
-		return getJwtStringClaim(jwt, "username");
-	}
-
-	/**
-	 * The user id a JWT names (its subject claim), which stays the same when the user is renamed: not verified here (the
-	 * login verifies it). Null if the token cannot be read.
-	 */
-	public static String getJwtSubject(String jwt) {
-		return getJwtStringClaim(jwt, "sub");
-	}
-
-	private static String getJwtStringClaim(String jwt, String claim) {
-		if (jwt == null) {
-			return null;
-		}
-		String[] parts = jwt.split("\\.");
-		if (parts.length < 2) {
-			return null;
-		}
-		try {
-			String payload = new String(java.util.Base64.getUrlDecoder().decode(parts[1]), java.nio.charset.StandardCharsets.UTF_8);
-			java.util.regex.Matcher matcher = java.util.regex.Pattern
-					.compile("\"" + java.util.regex.Pattern.quote(claim) + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(payload);
-			return matcher.find() ? matcher.group(1) : null;
-		} catch (IllegalArgumentException e) {
-			return null;
-		}
-	}
-
 	public static AuthenticationVO getAuthenticationFromSecret(String secretName) throws IOException {
-		String jwt = null;
-		String username = null;
-		String password = null;
-		String[] lines = SecretStore.getSecret(secretName).split("\r?\n");
-		for (int i = 0; i < lines.length; i++) {
-			int separator = lines[i].indexOf('=');
-			if (separator > 0) {
-				String key = lines[i].substring(0, separator).trim();
-				String value = lines[i].substring(separator + 1);
-				if (AUTH_SECRET_JWT_KEY.equals(key)) {
-					jwt = value.trim();
-				} else if (AUTH_SECRET_USERNAME_KEY.equals(key)) {
-					username = value.trim();
-				} else if (AUTH_SECRET_PASSWORD_KEY.equals(key)) {
-					password = value;
-				}
-			}
-		}
+		String secret = SecretStore.getSecret(secretName);
+		String jwt = CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_JWT_KEY);
 		if (!CommonUtil.isEmptyString(jwt)) {
 			AuthenticationVO result = new AuthenticationVO();
 			result.setHost("localhost");
@@ -229,9 +175,11 @@ public final class ExecUtil {
 			result.setJwt(jwt);
 			return result;
 		}
+		String username = CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_USERNAME_KEY);
+		String password = CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_PASSWORD_KEY);
 		if (CommonUtil.isEmptyString(username) || password == null) {
-			throw new IllegalArgumentException("secret " + secretName + " holds neither a " + AUTH_SECRET_JWT_KEY + " nor " + AUTH_SECRET_USERNAME_KEY + " and "
-					+ AUTH_SECRET_PASSWORD_KEY);
+			throw new IllegalArgumentException("secret " + secretName + " holds neither a " + CoreUtil.CREDENTIAL_SECRET_JWT_KEY + " nor "
+					+ CoreUtil.CREDENTIAL_SECRET_USERNAME_KEY + " and " + CoreUtil.CREDENTIAL_SECRET_PASSWORD_KEY);
 		}
 		return new AuthenticationVO(username, password, null, null, "localhost", CommonUtil.EXEC_REALM, null, false, null, null, null, false);
 	}

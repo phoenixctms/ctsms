@@ -48,6 +48,7 @@ import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.enumeration.PermissionProfileGroup;
 import org.phoenixctms.ctsms.exception.ServiceException;
+import org.phoenixctms.ctsms.security.CredentialSecretRefresh;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.PasswordPolicy;
 import org.phoenixctms.ctsms.security.TrustedDeviceUtil;
@@ -82,6 +83,8 @@ import org.phoenixctms.ctsms.vocycle.UserReflexionGraph;
  */
 public class UserServiceImpl
 		extends UserServiceBase {
+
+	private CredentialSecretRefresh credentialSecretRefresh;
 
 	private static void checkActivityCount(Long userId, JournalEntryDao journalEntryDao) throws ServiceException {
 		Long activityCount = journalEntryDao.getActivityCount(null, userId, null, null, false);
@@ -197,9 +200,10 @@ public class UserServiceImpl
 			PasswordPolicy.USER.checkHistoryDistance(newPassword.getPassword(), lastPassword, plainDepartmentPassword);
 		}
 		ServiceUtil.checkLogonLimitations(newPassword);
-		return ServiceUtil.createPassword(true, resetOtpSecret, passwordDao.passwordInVOToEntity(newPassword), user, new Timestamp(System.currentTimeMillis()), lastPassword,
-				newPassword.getPassword(),
-				plainDepartmentPassword, passwordDao, this.getJournalEntryDao());
+		PasswordOutVO result = ServiceUtil.createPassword(true, resetOtpSecret, passwordDao.passwordInVOToEntity(newPassword), user, new Timestamp(System.currentTimeMillis()),
+				lastPassword, newPassword.getPassword(), plainDepartmentPassword, passwordDao, this.getJournalEntryDao());
+		credentialSecretRefresh.afterUserPasswordChange(user, newPassword.getPassword(), plainDepartmentPassword);
+		return result;
 	}
 
 	@Override
@@ -463,9 +467,10 @@ public class UserServiceImpl
 		ServiceUtil.applyLogonLimitations(newPassword, lastPassword);
 		ServiceUtil.checkLogonLimitations(newPassword);
 		PasswordDao passwordDao = this.getPasswordDao();
-		return ServiceUtil.createPassword(false, resetOtpSecret, passwordDao.passwordInVOToEntity(newPassword), user, new Timestamp(System.currentTimeMillis()), lastPassword,
-				plainNewPassword,
-				getPlainDepartmentPassword(), passwordDao, this.getJournalEntryDao());
+		PasswordOutVO result = ServiceUtil.createPassword(false, resetOtpSecret, passwordDao.passwordInVOToEntity(newPassword), user, new Timestamp(System.currentTimeMillis()),
+				lastPassword, plainNewPassword, getPlainDepartmentPassword(), passwordDao, this.getJournalEntryDao());
+		credentialSecretRefresh.afterUserPasswordChange(user, plainNewPassword, getPlainDepartmentPassword());
+		return result;
 	}
 
 	@Override
@@ -972,5 +977,9 @@ public class UserServiceImpl
 		}
 		removeTrustedDevice(device, trustedDeviceDao);
 		return result;
+	}
+
+	public void setCredentialSecretRefresh(CredentialSecretRefresh credentialSecretRefresh) {
+		this.credentialSecretRefresh = credentialSecretRefresh;
 	}
 }
