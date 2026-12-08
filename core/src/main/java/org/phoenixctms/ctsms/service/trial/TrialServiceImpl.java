@@ -85,6 +85,7 @@ import org.phoenixctms.ctsms.compare.VisitScheduleItemIntervalComparator;
 import org.phoenixctms.ctsms.compare.VisitScheduleItemOutVOComparator;
 import org.phoenixctms.ctsms.domain.*;
 import org.phoenixctms.ctsms.email.NotificationMessageTemplateParameters;
+import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.enumeration.ECRFFieldStatusQueue;
 import org.phoenixctms.ctsms.enumeration.ECRFValidationStatus;
@@ -6566,7 +6567,7 @@ public class TrialServiceImpl
 	/**
 	 * The team members of a trial as input file of the account creator (persons only, one row each): site, person, e-mail
 	 * addresses, the person's organisation (department) and its topmost parent organisation (institution), the user of the
-	 * person (several: the first unlocked one) with the 2FA and validity of its current password, and the team member's role
+	 * person (several: the first unlocked one) with the 2FA and validity of its current password (local users), and the team member's role
 	 * and flags. Addresses stay empty, so a re-run of the file changes none of them; the mobile column has the phone number
 	 * for SMS codes only.
 	 */
@@ -6643,15 +6644,15 @@ public class TrialServiceImpl
 				if (user.getParent() != null) {
 					row.put(TeamMembersExcelWriter.ACCOUNTS_PARENT_USER_COLUMN, user.getParent().getName());
 				}
-				// 2FA and validity of the current password:
 				Password password = getLastPassword(user);
-				if (password != null) {
+				if (password != null && password.isEnable2fa() && OTPAuthenticatorType.SMS.equals(password.getOtpType())) {
+					// the phone number the codes go to (the account creator needs a mobile number for SMS codes):
+					row.put(TeamMembersExcelWriter.ACCOUNTS_MOBILE_COLUMN, getSmsPhone(staff));
+				}
+				// 2FA and validity of the current password (local users only: an LDAP user gets the password presets):
+				if (password != null && AuthenticationType.LOCAL.equals(user.getAuthMethod())) {
 					row.put(TeamMembersExcelWriter.ACCOUNTS_OTP_TYPE_COLUMN, password.isEnable2fa() && password.getOtpType() != null ? password.getOtpType().name()
 							: TeamMembersExcelWriter.ACCOUNTS_NO_OTP);
-					if (password.isEnable2fa() && OTPAuthenticatorType.SMS.equals(password.getOtpType())) {
-						// the phone number the codes go to (the account creator needs a mobile number for SMS codes):
-						row.put(TeamMembersExcelWriter.ACCOUNTS_MOBILE_COLUMN, getSmsPhone(staff));
-					}
 					if (!password.isExpires()) {
 						row.put(TeamMembersExcelWriter.ACCOUNTS_PASSWORD_VALIDITY_COLUMN, TeamMembersExcelWriter.ACCOUNTS_NEVER_EXPIRES);
 					} else if (VariablePeriod.EXPLICIT.equals(password.getValidityPeriod())) {
