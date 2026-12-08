@@ -17,6 +17,7 @@ public final class DefaultSettings {
 	public final static String HTTP_SCHEME = "https";
 	public final static String INSTANCE_NAME = "{0}";
 	public static final int EXTERNAL_FILE_SIZE_LIMIT = 1024 * 1024 * 30;
+	public static final Long PROBAND_DEPARTMENT_CHANGE_MAX_FILE_SIZE = 1024l * 1024l * 20l;
 	public static final int EXTERNAL_FILE_CONTENT_SIZE_LIMIT = 1024 * 1024 * 5;
 	public static final int EXTERNAL_FILE_CONTENT_STREAM_THRESHOLD = 1024 * 1024 * 10;
 	public static final int HOLIDAY_SHIFT_THRESHOLD_SECS = 6 * 60 * 60;

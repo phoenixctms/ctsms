@@ -3366,19 +3366,18 @@ public class ProbandServiceImpl
 	}
 
 	@Override
-	protected ProbandOutVO handleUpdateProband(AuthenticationVO auth, ProbandInVO modifiedProband, Integer maxInstances, Integer maxParentsDepth, Integer maxChildrenDepth)
+	protected ProbandOutVO handleUpdateProband(AuthenticationVO auth, ProbandInVO modifiedProband, String plainNewDepartmentPassword, String plainOldDepartmentPassword,
+			Integer maxInstances, Integer maxParentsDepth, Integer maxChildrenDepth)
 			throws Exception {
 		ProbandDao probandDao = this.getProbandDao();
 		User user = CoreUtil.getUser();
 		this.getUserDao().lock(user, LockMode.PESSIMISTIC_WRITE);
 		Proband originalProband = CheckIDUtil.checkProbandId(modifiedProband.getId(), probandDao, LockMode.PESSIMISTIC_WRITE);
 		ProbandOutVO original = probandDao.toProbandOutVO(originalProband, maxInstances, maxParentsDepth, maxChildrenDepth);
+		Department originalDepartment = originalProband.getDepartment();
 		if (modifiedProband.getBlinded()) {
-			if (!user.getDepartment().getId().equals(modifiedProband.getDepartmentId())) {
+			if (!user.getDepartment().getId().equals(originalDepartment.getId())) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.PROBAND_DEPARTMENT_NOT_EQUAL_TO_USER_DEPARTMENT);
-			}
-			if (!modifiedProband.getDepartmentId().equals(originalProband.getDepartment().getId())) {
-				throw L10nUtil.initServiceException(ServiceExceptionCodes.PROBAND_DEPARTMENT_CHANGED);
 			}
 		} else {
 			if (!original.isDecrypted()) {
@@ -3388,6 +3387,16 @@ public class ProbandServiceImpl
 		checkProbandInput(modifiedProband);
 		if (originalProband.isPerson() != modifiedProband.isPerson()) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.PROBAND_PERSON_FLAG_CHANGED);
+		}
+		// a site change: the fields are saved with the current site first, then the proband is re-encrypted with the new site's key (same transaction).
+		Department newDepartment = null;
+		SecretKey[] departmentKeys = null;
+		if (!originalDepartment.getId().equals(modifiedProband.getDepartmentId())) {
+			newDepartment = CheckIDUtil.checkDepartmentId(modifiedProband.getDepartmentId(), this.getDepartmentDao());
+			checkDepartmentChangeFileSize(originalProband.getId());
+			departmentKeys = checkDepartmentChange(originalDepartment, newDepartment, plainNewDepartmentPassword, plainOldDepartmentPassword);
+			modifiedProband = new ProbandInVO(modifiedProband);
+			modifiedProband.setDepartmentId(originalDepartment.getId());
 		}
 		boolean originalPrivacyConsentControl = originalProband.getCategory().isPrivacyConsentControl();
 		boolean originalPrivacyConsentStatusAutoDelete = originalProband.getPrivacyConsentStatus().isAutoDelete();
@@ -3414,6 +3423,12 @@ public class ProbandServiceImpl
 		while (parentsIt.hasNext()) {
 			ProbandOutVO parent = parentsIt.next();
 			ServiceUtil.logSystemMessage(probandDao.load(parent.getId()), result, now, user, SystemMessageCodes.PROBAND_UPDATED, result, original, journalEntryDao);
+		}
+		if (newDepartment != null) {
+			ProbandOutVO updated = result;
+			reEncryptProband(proband, newDepartment, departmentKeys[0], departmentKeys[1], now, user);
+			result = probandDao.toProbandOutVO(proband, maxInstances, maxParentsDepth, maxChildrenDepth);
+			ServiceUtil.logSystemMessage(proband, result, now, user, SystemMessageCodes.PROBAND_DEPARTMENT_UPDATED, result, updated, journalEntryDao);
 		}
 		return result;
 	}
@@ -3601,144 +3616,158 @@ public class ProbandServiceImpl
 		}
 	}
 
-	@Override
-	protected ProbandOutVO handleUpdateProbandDepartment(AuthenticationVO auth, Long probandId, Long newDepartmentId, String plainNewDepartmentPassword,
-			String plainOldDepartmentPassword) throws Exception {
-		ProbandDao probandDao = this.getProbandDao();
-		Proband proband = CheckIDUtil.checkProbandId(probandId, probandDao, LockMode.PESSIMISTIC_WRITE);
-		Department newDepartment = CheckIDUtil.checkDepartmentId(newDepartmentId, this.getDepartmentDao());
+	/**
+	 * Checks the site passwords for moving a proband from oldDepartment to newDepartment (null: the password of the user's site) and returns the keys
+	 * {old site key, new site key}.
+	 */
+	private static SecretKey[] checkDepartmentChange(Department oldDepartment, Department newDepartment, String plainNewDepartmentPassword, String plainOldDepartmentPassword)
+			throws Exception {
 		if (plainNewDepartmentPassword == null) {
 			plainNewDepartmentPassword = CoreUtil.getUserContext().getPlainDepartmentPassword();
 		}
 		if (plainOldDepartmentPassword == null) {
 			plainOldDepartmentPassword = CoreUtil.getUserContext().getPlainDepartmentPassword();
 		}
+		if (!CryptoUtil.checkDepartmentPassword(newDepartment, plainNewDepartmentPassword)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_PASSWORD_WRONG);
+		}
+		if (!CryptoUtil.checkDepartmentPassword(oldDepartment, plainOldDepartmentPassword)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.OLD_DEPARTMENT_PASSWORD_WRONG);
+		}
+		return new SecretKey[] { ReEncrypter.getDepartmenKey(oldDepartment, plainOldDepartmentPassword), ReEncrypter.getDepartmenKey(newDepartment, plainNewDepartmentPassword) };
+	}
+
+	/**
+	 * Refuses a site change while saving a proband if its files are larger than proband_department_change_max_file_size: re-encrypting them
+	 * can take longer than a request may. dbtool -upd (updateProbandDepartment) has no such limit.
+	 */
+	private void checkDepartmentChangeFileSize(Long probandId) throws Exception {
+		Long maxFileSize = Settings.getLongNullable(SettingCodes.PROBAND_DEPARTMENT_CHANGE_MAX_FILE_SIZE, Bundle.SETTINGS, DefaultSettings.PROBAND_DEPARTMENT_CHANGE_MAX_FILE_SIZE);
+		if (maxFileSize != null) {
+			long fileSize = this.getFileDao().getFileSizeSum(FileModule.PROBAND_DOCUMENT, probandId, null, true, null, null, null, null, null);
+			if (fileSize > maxFileSize) {
+				String decimalSeparator = CoreUtil.getUser().getDecimalSeparator();
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.PROBAND_DEPARTMENT_CHANGE_FILE_SIZE_EXCEEDED,
+						CommonUtil.humanReadableByteCount(fileSize, decimalSeparator), CommonUtil.humanReadableByteCount(maxFileSize, decimalSeparator));
+			}
+		}
+	}
+
+	/**
+	 * Moves the proband to newDepartment: re-encrypts it and its records with the new site's key.
+	 */
+	private void reEncryptProband(Proband proband, Department newDepartment, SecretKey oldDepartmentKey, SecretKey newDepartmentKey, Timestamp now, User user)
+			throws Exception {
+		ProbandDao probandDao = this.getProbandDao();
+		probandDao.reEncrypt(proband, oldDepartmentKey, newDepartmentKey);
+		proband.setDepartment(newDepartment);
+		CoreUtil.modifyVersion(proband, proband.getVersion(), now, user);
+		probandDao.update(proband);
+		ProbandTagValueDao probandTagValueDao = this.getProbandTagValueDao();
+		Iterator<ProbandTagValue> tagValuesIt = proband.getTagValues().iterator();
+		while (tagValuesIt.hasNext()) {
+			ProbandTagValue tagValue = tagValuesIt.next();
+			probandTagValueDao.reEncrypt(tagValue, oldDepartmentKey, newDepartmentKey);
+			CoreUtil.modifyVersion(tagValue, tagValue.getVersion(), now, user);
+			probandTagValueDao.update(tagValue);
+		}
+		ProbandContactDetailValueDao probandContactDetailValueDao = this.getProbandContactDetailValueDao();
+		Iterator<ProbandContactDetailValue> contactDetailValuesIt = proband.getContactDetailValues().iterator();
+		while (contactDetailValuesIt.hasNext()) {
+			ProbandContactDetailValue contactDetailValue = contactDetailValuesIt.next();
+			probandContactDetailValueDao.reEncrypt(contactDetailValue, oldDepartmentKey, newDepartmentKey);
+			CoreUtil.modifyVersion(contactDetailValue, contactDetailValue.getVersion(), now, user);
+			probandContactDetailValueDao.update(contactDetailValue);
+		}
+		ProbandAddressDao probandAddressDao = this.getProbandAddressDao();
+		Iterator<ProbandAddress> addressesIt = proband.getAddresses().iterator();
+		while (addressesIt.hasNext()) {
+			ProbandAddress address = addressesIt.next();
+			probandAddressDao.reEncrypt(address, oldDepartmentKey, newDepartmentKey);
+			CoreUtil.modifyVersion(address, address.getVersion(), now, user);
+			probandAddressDao.update(address);
+		}
+		ProbandStatusEntryDao probandStatusEntryDao = this.getProbandStatusEntryDao();
+		Iterator<ProbandStatusEntry> statusEntriesIt = proband.getStatusEntries().iterator();
+		while (statusEntriesIt.hasNext()) {
+			ProbandStatusEntry statusEntry = statusEntriesIt.next();
+			probandStatusEntryDao.reEncrypt(statusEntry, oldDepartmentKey, newDepartmentKey);
+			CoreUtil.modifyVersion(statusEntry, statusEntry.getVersion(), now, user);
+			probandStatusEntryDao.update(statusEntry);
+		}
+		MedicationDao medicationDao = this.getMedicationDao();
+		Iterator<Medication> medicationsIt = proband.getMedications().iterator();
+		while (medicationsIt.hasNext()) {
+			Medication medication = medicationsIt.next();
+			medicationDao.reEncrypt(medication, oldDepartmentKey, newDepartmentKey);
+			CoreUtil.modifyVersion(medication, medication.getVersion(), now, user);
+			medicationDao.update(medication);
+		}
+		DiagnosisDao diagnosisDao = this.getDiagnosisDao();
+		Iterator<Diagnosis> diagnosesIt = proband.getDiagnoses().iterator();
+		while (diagnosesIt.hasNext()) {
+			Diagnosis diagnosis = diagnosesIt.next();
+			diagnosisDao.reEncrypt(diagnosis, oldDepartmentKey, newDepartmentKey);
+			CoreUtil.modifyVersion(diagnosis, diagnosis.getVersion(), now, user);
+			diagnosisDao.update(diagnosis);
+		}
+		ProcedureDao procedureDao = this.getProcedureDao();
+		Iterator<Procedure> proceduresIt = proband.getProcedures().iterator();
+		while (proceduresIt.hasNext()) {
+			Procedure procedure = proceduresIt.next();
+			procedureDao.reEncrypt(procedure, oldDepartmentKey, newDepartmentKey);
+			CoreUtil.modifyVersion(procedure, procedure.getVersion(), now, user);
+			procedureDao.update(procedure);
+		}
+		MoneyTransferDao moneyTransferDao = this.getMoneyTransferDao();
+		Iterator<MoneyTransfer> moneyTransfersIt = proband.getMoneyTransfers().iterator();
+		while (moneyTransfersIt.hasNext()) {
+			MoneyTransfer moneyTransfer = moneyTransfersIt.next();
+			moneyTransferDao.reEncrypt(moneyTransfer, oldDepartmentKey, newDepartmentKey);
+			CoreUtil.modifyVersion(moneyTransfer, moneyTransfer.getVersion(), now, user);
+			moneyTransferDao.update(moneyTransfer);
+		}
+		BankAccountDao bankAccountDao = this.getBankAccountDao();
+		Iterator<BankAccount> bankAccountIt = proband.getBankAccounts().iterator();
+		while (bankAccountIt.hasNext()) {
+			BankAccount bankAccount = bankAccountIt.next();
+			bankAccountDao.reEncrypt(bankAccount, oldDepartmentKey, newDepartmentKey);
+			CoreUtil.modifyVersion(bankAccount, bankAccount.getVersion(), now, user);
+			bankAccountDao.update(bankAccount);
+		}
+		//no re-encryption for proband list status entries and journal entries, as those are encryted by the creating user
+		MassMailRecipientDao massMailRecipientDao = this.getMassMailRecipientDao();
+		Iterator<MassMailRecipient> massMailReceiptsIt = proband.getMassMailReceipts().iterator();
+		while (massMailReceiptsIt.hasNext()) {
+			MassMailRecipient recipient = massMailReceiptsIt.next();
+			massMailRecipientDao.reEncrypt(recipient, oldDepartmentKey, newDepartmentKey);
+			CoreUtil.modifyVersion(recipient, recipient.getVersion(), now, user);
+			massMailRecipientDao.update(recipient);
+		}
+		FileDao fileDao = this.getFileDao();
+		Iterator<File> filesIt = proband.getFiles().iterator();
+		while (filesIt.hasNext()) {
+			File file = filesIt.next();
+			fileDao.reEncrypt(file, oldDepartmentKey, newDepartmentKey);
+			CoreUtil.modifyVersion(file, file.getVersion(), now, user);
+			fileDao.update(file);
+		}
+	}
+
+	@Override
+	protected ProbandOutVO handleUpdateProbandDepartment(AuthenticationVO auth, Long probandId, Long newDepartmentId, String plainNewDepartmentPassword,
+			String plainOldDepartmentPassword) throws Exception {
+		ProbandDao probandDao = this.getProbandDao();
+		Proband proband = CheckIDUtil.checkProbandId(probandId, probandDao, LockMode.PESSIMISTIC_WRITE);
+		Department newDepartment = CheckIDUtil.checkDepartmentId(newDepartmentId, this.getDepartmentDao());
 		Department oldDepartment = proband.getDepartment();
 		if (!oldDepartment.equals(newDepartment)) {
-			if (!CryptoUtil.checkDepartmentPassword(newDepartment, plainNewDepartmentPassword)) {
-				throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_PASSWORD_WRONG);
-			}
-			if (!CryptoUtil.checkDepartmentPassword(oldDepartment, plainOldDepartmentPassword)) {
-				throw L10nUtil.initServiceException(ServiceExceptionCodes.OLD_DEPARTMENT_PASSWORD_WRONG);
-			}
+			SecretKey[] keys = checkDepartmentChange(oldDepartment, newDepartment, plainNewDepartmentPassword, plainOldDepartmentPassword);
 			Timestamp now = new Timestamp(System.currentTimeMillis());
 			User user = CoreUtil.getUser();
-			SecretKey newDepartmentKey = ReEncrypter.getDepartmenKey(newDepartment, plainNewDepartmentPassword);
-			SecretKey oldDepartmentKey = ReEncrypter.getDepartmenKey(oldDepartment, plainOldDepartmentPassword);
 			ProbandOutVO original = probandDao.toProbandOutVO(proband);
-			probandDao.reEncrypt(proband, oldDepartmentKey, newDepartmentKey);
-			proband.setDepartment(newDepartment);
-			CoreUtil.modifyVersion(proband, proband.getVersion(), now, user);
-			probandDao.update(proband);
+			reEncryptProband(proband, newDepartment, keys[0], keys[1], now, user);
 			ProbandOutVO result = probandDao.toProbandOutVO(proband);
-			ProbandTagValueDao probandTagValueDao = this.getProbandTagValueDao();
-			Iterator<ProbandTagValue> tagValuesIt = proband.getTagValues().iterator();
-			while (tagValuesIt.hasNext()) {
-				ProbandTagValue tagValue = tagValuesIt.next();
-				probandTagValueDao.reEncrypt(tagValue, oldDepartmentKey, newDepartmentKey);
-				CoreUtil.modifyVersion(tagValue, tagValue.getVersion(), now, user);
-				probandTagValueDao.update(tagValue);
-			}
-			ProbandContactDetailValueDao probandContactDetailValueDao = this.getProbandContactDetailValueDao();
-			Iterator<ProbandContactDetailValue> contactDetailValuesIt = proband.getContactDetailValues().iterator();
-			while (contactDetailValuesIt.hasNext()) {
-				ProbandContactDetailValue contactDetailValue = contactDetailValuesIt.next();
-				probandContactDetailValueDao.reEncrypt(contactDetailValue, oldDepartmentKey, newDepartmentKey);
-				CoreUtil.modifyVersion(contactDetailValue, contactDetailValue.getVersion(), now, user);
-				probandContactDetailValueDao.update(contactDetailValue);
-			}
-			ProbandAddressDao probandAddressDao = this.getProbandAddressDao();
-			Iterator<ProbandAddress> addressesIt = proband.getAddresses().iterator();
-			while (addressesIt.hasNext()) {
-				ProbandAddress address = addressesIt.next();
-				probandAddressDao.reEncrypt(address, oldDepartmentKey, newDepartmentKey);
-				CoreUtil.modifyVersion(address, address.getVersion(), now, user);
-				probandAddressDao.update(address);
-			}
-			ProbandStatusEntryDao probandStatusEntryDao = this.getProbandStatusEntryDao();
-			Iterator<ProbandStatusEntry> statusEntriesIt = proband.getStatusEntries().iterator();
-			while (statusEntriesIt.hasNext()) {
-				ProbandStatusEntry statusEntry = statusEntriesIt.next();
-				probandStatusEntryDao.reEncrypt(statusEntry, oldDepartmentKey, newDepartmentKey);
-				CoreUtil.modifyVersion(statusEntry, statusEntry.getVersion(), now, user);
-				probandStatusEntryDao.update(statusEntry);
-			}
-			MedicationDao medicationDao = this.getMedicationDao();
-			Iterator<Medication> medicationsIt = proband.getMedications().iterator();
-			while (medicationsIt.hasNext()) {
-				Medication medication = medicationsIt.next();
-				medicationDao.reEncrypt(medication, oldDepartmentKey, newDepartmentKey);
-				CoreUtil.modifyVersion(medication, medication.getVersion(), now, user);
-				medicationDao.update(medication);
-			}
-			DiagnosisDao diagnosisDao = this.getDiagnosisDao();
-			Iterator<Diagnosis> diagnosesIt = proband.getDiagnoses().iterator();
-			while (diagnosesIt.hasNext()) {
-				Diagnosis diagnosis = diagnosesIt.next();
-				diagnosisDao.reEncrypt(diagnosis, oldDepartmentKey, newDepartmentKey);
-				CoreUtil.modifyVersion(diagnosis, diagnosis.getVersion(), now, user);
-				diagnosisDao.update(diagnosis);
-			}
-			ProcedureDao procedureDao = this.getProcedureDao();
-			Iterator<Procedure> proceduresIt = proband.getProcedures().iterator();
-			while (proceduresIt.hasNext()) {
-				Procedure procedure = proceduresIt.next();
-				procedureDao.reEncrypt(procedure, oldDepartmentKey, newDepartmentKey);
-				CoreUtil.modifyVersion(procedure, procedure.getVersion(), now, user);
-				procedureDao.update(procedure);
-			}
-			MoneyTransferDao moneyTransferDao = this.getMoneyTransferDao();
-			Iterator<MoneyTransfer> moneyTransfersIt = proband.getMoneyTransfers().iterator();
-			while (moneyTransfersIt.hasNext()) {
-				MoneyTransfer moneyTransfer = moneyTransfersIt.next();
-				moneyTransferDao.reEncrypt(moneyTransfer, oldDepartmentKey, newDepartmentKey);
-				CoreUtil.modifyVersion(moneyTransfer, moneyTransfer.getVersion(), now, user);
-				moneyTransferDao.update(moneyTransfer);
-			}
-			BankAccountDao bankAccountDao = this.getBankAccountDao();
-			Iterator<BankAccount> bankAccountIt = proband.getBankAccounts().iterator();
-			while (bankAccountIt.hasNext()) {
-				BankAccount bankAccount = bankAccountIt.next();
-				bankAccountDao.reEncrypt(bankAccount, oldDepartmentKey, newDepartmentKey);
-				CoreUtil.modifyVersion(bankAccount, bankAccount.getVersion(), now, user);
-				bankAccountDao.update(bankAccount);
-			}
-			//no re-encryption for proband list status entries, as those are encryted by the creating user
-			//			Iterator<ProbandListEntry> trialParticipationsIt = proband.getTrialParticipations().iterator();
-			//			while (trialParticipationsIt.hasNext()) {
-			//				Iterator<ProbandListStatusEntry> probandListStatusEntriesIt = trialParticipationsIt.next().getStatusEntries().iterator();
-			//				while (probandListStatusEntriesIt.hasNext()) {
-			//					ProbandListStatusEntry probandListStatusEntry = probandListStatusEntriesIt.next();
-			//					probandListStatusEntryDao.reEncrypt(probandListStatusEntry, oldDepartmentKey, newDepartmentKey);
-			//					CoreUtil.modifyVersion(probandListStatusEntry,probandListStatusEntry.getVersion(), now, user);
-			//					probandListStatusEntryDao.update(probandListStatusEntry);
-			//				}
-			//			}
-			MassMailRecipientDao massMailRecipientDao = this.getMassMailRecipientDao();
-			Iterator<MassMailRecipient> massMailReceiptsIt = proband.getMassMailReceipts().iterator();
-			while (massMailReceiptsIt.hasNext()) {
-				MassMailRecipient recipient = massMailReceiptsIt.next();
-				massMailRecipientDao.reEncrypt(recipient, oldDepartmentKey, newDepartmentKey);
-				CoreUtil.modifyVersion(recipient, recipient.getVersion(), now, user);
-				massMailRecipientDao.update(recipient);
-			}
-			//no re-encryption for journal entries, as those are encryted by the creating user
-			//JournalEntryDao journalEntryDao = this.getJournalEntryDao();
-			//Iterator<JournalEntry> journalEntriesIt = proband.getJournalEntries().iterator();
-			//while (journalEntriesIt.hasNext()) {
-			//	JournalEntry journalEntry = journalEntriesIt.next();
-			//	journalEntryDao.reEncrypt(journalEntry, oldDepartmentKey, newDepartmentKey);
-			//	CoreUtil.modifyVersion(journalEntry, journalEntry.getVersion(), now, user);
-			//	journalEntryDao.update(journalEntry);
-			//}
-			FileDao fileDao = this.getFileDao();
-			Iterator<File> filesIt = proband.getFiles().iterator();
-			while (filesIt.hasNext()) {
-				File file = filesIt.next();
-				fileDao.reEncrypt(file, oldDepartmentKey, newDepartmentKey);
-				CoreUtil.modifyVersion(file, file.getVersion(), now, user);
-				fileDao.update(file);
-			}
 			ServiceUtil.logSystemMessage(proband, result, now, user, SystemMessageCodes.PROBAND_DEPARTMENT_UPDATED, result, original, this.getJournalEntryDao());
 			return result;
 		} else {

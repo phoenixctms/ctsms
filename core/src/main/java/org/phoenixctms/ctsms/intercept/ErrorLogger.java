@@ -55,6 +55,7 @@ public class ErrorLogger implements ThrowsAdvice {
 		addProtectedParameters(DepartmentService.class, "changeDepartmentPassword", 4, 2, 3);
 		addProtectedParameters(ProbandService.class, "getProbandDuplicates", 6, 1, 2, 3);
 		addProtectedParameters(ProbandService.class, "updateProbandDepartment", 5, 3, 4);
+		addProtectedParameters(ProbandService.class, "updateProband", 7, 2, 3);
 		addProtectedParameters(SearchService.class, "parseCriterionText", 5, 2);
 		addProtectedParameters(ToolsService.class, "addUser", 3, 2);
 		addProtectedParameters(ToolsService.class, "changeDepartmentPassword", 3, 1, 2);

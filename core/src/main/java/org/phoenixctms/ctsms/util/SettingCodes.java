@@ -13,6 +13,7 @@ public interface SettingCodes {
 	public final static String HTTP_SCHEME = "http_scheme";
 	public final static String INSTANCE_NAME = "instance_name";
 	public final static String EXTERNAL_FILE_SIZE_LIMIT = "external_file_size_limit";
+	public final static String PROBAND_DEPARTMENT_CHANGE_MAX_FILE_SIZE = "proband_department_change_max_file_size";
 	public final static String EXTERNAL_FILE_CONTENT_SIZE_LIMIT = "external_file_content_size_limit";
 	public final static String EXTERNAL_FILE_CONTENT_STREAM_THRESHOLD = "external_file_content_stream_threshold";
 	public static final String HOLIDAY_SHIFT_THRESHOLD_SECS = "holiday_shift_threshold_secs";
