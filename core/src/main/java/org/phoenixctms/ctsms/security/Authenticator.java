@@ -2,6 +2,7 @@ package org.phoenixctms.ctsms.security;
 
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
+import java.security.PrivateKey;
 import java.sql.Timestamp;
 import java.util.Date;
 import java.util.HashSet;
@@ -109,6 +110,88 @@ public class Authenticator {
 		if (plainPassword == null) {
 			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.AUTHENTICATION_REQUIRED);
 		}
+		String audience = null;
+		if (CommonUtil.DUTYROSTER_ICS_REALM.equals(userContext.getRealm())
+				|| CommonUtil.QUERY_TEXT_REALM.equals(userContext.getRealm())) {
+			audience = userContext.getRealm();
+		}
+		return buildJwt(user, plainPassword, userContext.getPrivateKey(), userContext.getDepartmentKey(), validityPeriodSecs, audience);
+	}
+
+	/**
+	 * The user a JWT names (its username claim), e.g. for the lock names of DBTool tasks: the token is not verified here
+	 * (the login verifies it). Null if the token cannot be read.
+	 */
+	public static String getJwtUsername(String jwt) {
+		return getJwtStringClaim(jwt, JWT_USERNAME_CLAIM);
+	}
+
+	/**
+	 * The user id a JWT names (its subject claim), which stays the same when the user is renamed: not verified here (the
+	 * login verifies it). Null if the token cannot be read.
+	 */
+	public static String getJwtSubject(String jwt) {
+		return getJwtStringClaim(jwt, "sub");
+	}
+
+	/**
+	 * The instance that issued a JWT (its issuer claim): not verified here. Null if the token cannot be read.
+	 */
+	public static String getJwtIssuer(String jwt) {
+		return getJwtStringClaim(jwt, "iss");
+	}
+
+	/**
+	 * The realm a JWT is restricted to (its audience claim, e.g. the query text or duty roster realm): not verified here.
+	 * Null if it has none or the token cannot be read.
+	 */
+	public static String getJwtAudience(String jwt) {
+		return getJwtStringClaim(jwt, "aud");
+	}
+
+	/**
+	 * Whether a JWT expires (has an expiration claim): not verified here. False if the token cannot be read.
+	 */
+	public static boolean isJwtExpiring(String jwt) {
+		com.google.gson.JsonObject payload = getJwtPayload(jwt);
+		return payload != null && payload.has("exp") && !payload.get("exp").isJsonNull();
+	}
+
+	private static com.google.gson.JsonObject getJwtPayload(String jwt) {
+		if (jwt == null) {
+			return null;
+		}
+		String[] parts = jwt.split("\\.");
+		if (parts.length < 2) {
+			return null;
+		}
+		try {
+			com.google.gson.JsonElement payload = new com.google.gson.JsonParser()
+					.parse(new String(java.util.Base64.getUrlDecoder().decode(parts[1]), java.nio.charset.StandardCharsets.UTF_8));
+			return payload.isJsonObject() ? payload.getAsJsonObject() : null;
+		} catch (IllegalArgumentException | com.google.gson.JsonParseException e) {
+			return null;
+		}
+	}
+
+	private static String getJwtStringClaim(String jwt, String claim) {
+		com.google.gson.JsonObject payload = getJwtPayload(jwt);
+		if (payload == null || !payload.has(claim)) {
+			return null;
+		}
+		com.google.gson.JsonElement value = payload.get(claim);
+		return value.isJsonPrimitive() && value.getAsJsonPrimitive().isString() ? value.getAsString() : null;
+	}
+
+	/**
+	 * A JWT of the given user: it carries the user's password, encrypted with the user's private key, and is signed with a
+	 * key derived from the department key (both keys decrypted by the caller).
+	 *
+	 * @param validityPeriodSecs null for a JWT that does not expire
+	 * @param audience the realm the JWT is restricted to, or null
+	 */
+	public static String buildJwt(User user, String plainPassword, PrivateKey privateKey, SecretKey departmentKey, Long validityPeriodSecs, String audience)
+			throws Exception {
 		JwtBuilder jwtBuilder = Jwts.builder();
 		//prevent attacks that use signed claims as starting point:
 		jwtBuilder.setId(CommonUtil.generateUUID());
@@ -123,15 +206,14 @@ public class Authenticator {
 		}
 		//prevent using JWT across instances:
 		jwtBuilder.setIssuer(Settings.getInstanceName());
-		if (CommonUtil.DUTYROSTER_ICS_REALM.equals(userContext.getRealm())
-				|| CommonUtil.QUERY_TEXT_REALM.equals(userContext.getRealm())) {
-			jwtBuilder.setAudience(userContext.getRealm());
+		if (audience != null) {
+			jwtBuilder.setAudience(audience);
 		}
 		//encrypt the user password with the user's private key, and add it to payload:
 		jwtBuilder.setHeaderParam(JWT_PWD_HEADER_KEY,
-				Base64.encodeBase64String(CryptoUtil.encrypt(userContext.getPrivateKey(), plainPassword.getBytes(StandardCharsets.UTF_8))));
+				Base64.encodeBase64String(CryptoUtil.encrypt(privateKey, plainPassword.getBytes(StandardCharsets.UTF_8))));
 		//sign payload with a key derived from the user department's department key:
-		jwtBuilder.signWith(CryptoUtil.createJwtKey(userContext.getDepartmentKey()));
+		jwtBuilder.signWith(CryptoUtil.createJwtKey(departmentKey));
 		return jwtBuilder.compact();
 	}
 

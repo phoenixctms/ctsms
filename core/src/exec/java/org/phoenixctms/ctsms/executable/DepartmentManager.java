@@ -24,6 +24,7 @@ import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.enumeration.PermissionProfile;
 import org.phoenixctms.ctsms.enumeration.PermissionProfileGroup;
 import org.phoenixctms.ctsms.security.Authenticator;
+import org.phoenixctms.ctsms.security.CredentialSecretRefresh;
 import org.phoenixctms.ctsms.security.PasswordPolicy;
 import org.phoenixctms.ctsms.service.shared.ToolsService;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -57,7 +58,6 @@ public class DepartmentManager {
 	private static final boolean DEFAULT_DEPARTMENT_VISIBLE = true;
 	private static final boolean USER_ONE_TIME_LOGON = false;
 	// the account creator's default secret name of a department password (bulk-processor: department_password_secret 'departments/%s'):
-	private static final String DEPARTMENT_PASSWORD_SECRET_PREFIX = "departments/";
 	private static final Pattern PROFILE_SEPARATOR_REGEXP = Pattern.compile(" *, *");
 
 	private static String getDefaultLocale() {
@@ -115,40 +115,57 @@ public class DepartmentManager {
 	}
 
 	/**
-	 * After a department password change (committed): stores the new password in the secret the account creator
-	 * (bulk-processor) reads it from, so the secret does not go stale. That is the given secret (created if missing),
-	 * else departments/<l10n key> if it exists. Installations without such a secret are left alone.
+	 * After a department password change (committed): core has updated departments/<l10n key> already, if it exists (the
+	 * secret the account creator of the bulk-processor reads the password from), which is checked here, so a failed update
+	 * makes DBTool fail. A secret given with -dps is written here (created if missing). Installations without such a
+	 * secret are left alone.
 	 */
 	private void updateDepartmentPasswordSecret(String l10nKey, String secretName, String plainNewDepartmentPassword) throws Exception {
-		String name;
+		String name = CredentialSecretRefresh.DEPARTMENT_PASSWORD_SECRET_PREFIX + l10nKey;
 		boolean exists;
-		if (!CommonUtil.isEmptyString(secretName)) {
-			name = secretName;
-			exists = SecretStore.exists(name);
-		} else {
-			name = DEPARTMENT_PASSWORD_SECRET_PREFIX + l10nKey;
-			try {
-				exists = SecretStore.exists(name);
-			} catch (IOException | IllegalArgumentException e) {
-				// CTSMS_SECRETS not set, or the l10n key is no valid secret name: no secret to keep in step
-				exists = false;
-			}
-			if (!exists) {
-				jobOutput.println("no secret " + name + ", no department password secret updated");
-				return;
-			}
-		}
 		try {
-			SecretStore.setSecret(name, plainNewDepartmentPassword);
-		} catch (Exception e) {
-			throw new Exception("the department password was changed, but the secret " + name + " could not be updated (" + e.getMessage()
-					+ ") - store the new password with: dbtool -" + DBToolOptions.SET_SECRET_OPT + " " + name, e);
+			exists = SecretStore.exists(name);
+		} catch (IOException | IllegalArgumentException e) {
+			// CTSMS_SECRETS not set, or the l10n key is no valid secret name: no secret to keep in step
+			exists = false;
 		}
+		String notUpdated = null;
 		if (exists) {
-			jobOutput.println("secret " + name + " updated");
-		} else {
-			jobOutput.println("secret " + name + " created in " + SecretStore.getDirectory()
-					+ " - a job runs as the tomcat user (group ctsms): chown ctsms:ctsms and chmod 640 the file, chown ctsms:ctsms and chmod 750 the directories it was created in");
+			String value;
+			try {
+				value = SecretStore.getSecret(name);
+			} catch (IOException e) {
+				value = null;
+			}
+			if (!plainNewDepartmentPassword.equals(value)) {
+				// reported after the -dps secret is written:
+				notUpdated = "the department password was changed, but the secret " + name
+						+ " was not updated (see the department journal or the log) - store the new password with: dbtool -" + DBToolOptions.SET_SECRET_OPT + " " + name;
+			} else {
+				jobOutput.println("secret " + name + " updated");
+			}
+		}
+		if (!CommonUtil.isEmptyString(secretName)) {
+			if (!(exists && name.equals(secretName))) {
+				boolean created = !SecretStore.exists(secretName);
+				try {
+					SecretStore.setSecret(secretName, plainNewDepartmentPassword);
+				} catch (Exception e) {
+					throw new Exception((notUpdated != null ? notUpdated + "; " : "") + "the department password was changed, but the secret " + secretName + " could not be updated (" + e.getMessage()
+							+ ") - store the new password with: dbtool -" + DBToolOptions.SET_SECRET_OPT + " " + secretName, e);
+				}
+				if (created) {
+					jobOutput.println("secret " + secretName + " created in " + SecretStore.getDirectory()
+							+ " - a job runs as the tomcat user (group ctsms), which reads and updates it: when DBTool runs as root, chown ctsms:ctsms the file and the directories it was created in");
+				} else {
+					jobOutput.println("secret " + secretName + " updated");
+				}
+			}
+		} else if (!exists) {
+			jobOutput.println("no secret " + name + ", no department password secret updated");
+		}
+		if (notUpdated != null) {
+			throw new Exception(notUpdated);
 		}
 	}
 
@@ -174,7 +191,7 @@ public class DepartmentManager {
 		SecretStore.checkName(secretName);
 		jobOutput.println("user: " + auth.getUsername());
 		// validity null: the JWT does not expire
-		SecretStore.setSecret(secretName, ExecUtil.AUTH_SECRET_JWT_KEY + "=" + toolsService.issueJwt(auth, null) + "\n");
+		SecretStore.setSecret(secretName, CoreUtil.CREDENTIAL_SECRET_JWT_KEY + "=" + toolsService.issueJwt(auth, null) + "\n");
 		jobOutput.println("JWT stored as secret " + secretName);
 	}
 

@@ -12,6 +12,7 @@ import org.apache.commons.cli.HelpFormatter;
 import org.apache.commons.cli.Option;
 import org.apache.commons.cli.ParseException;
 import org.apache.commons.lang3.StringUtils;
+import org.phoenixctms.ctsms.security.Authenticator;
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.JobStatus;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
@@ -103,11 +104,11 @@ public class DBTool {
 		// a JWT login locks like a login of the user it names (the cron user of a department), so the jobs of two departments
 		// do not share a lock, while two runs of a task for the same department still exclude each other:
 		if (line.hasOption(DBToolOptions.AUTH_OPT)) {
-			String jwtUsername = ExecUtil.getJwtUsername(line.getOptionValue(DBToolOptions.AUTH_OPT));
+			String jwtUsername = Authenticator.getJwtUsername(line.getOptionValue(DBToolOptions.AUTH_OPT));
 			return jwtUsername != null ? jwtUsername : "jwt";
 		}
 		if (!line.hasOption(DBToolOptions.USERNAME_OPT) && !CommonUtil.isEmptyString(getEnvironmentJwt())) {
-			String jwtUsername = ExecUtil.getJwtUsername(getEnvironmentJwt());
+			String jwtUsername = Authenticator.getJwtUsername(getEnvironmentJwt());
 			return jwtUsername != null ? jwtUsername : "jwt";
 		}
 		if (line.hasOption(DBToolOptions.USERNAME_OPT)) {
@@ -126,7 +127,12 @@ public class DBTool {
 			if (line.hasOption(DBToolOptions.SET_SECRET_OPT)) {
 				String name = line.getOptionValue(DBToolOptions.SET_SECRET_OPT);
 				SecretStore.checkName(name);
-				SecretStore.setSecret(name, ExecUtil.readSecretInput("value of secret " + name + ": ", true));
+				String value = ExecUtil.readSecretInput("value of secret " + name + ": ", true);
+				if (value.isEmpty()) {
+					// e.g. a pipe whose input was taken by another command (sudo -S)
+					throw new IllegalArgumentException("empty value, secret " + name + " not stored");
+				}
+				SecretStore.setSecret(name, value);
 				System.out.println("secret " + name + " stored in " + SecretStore.getDirectory() + ", refer to it with " + SecretStore.SECRET_REFERENCE_PREFIX + name);
 				return true;
 			} else if (line.hasOption(DBToolOptions.DELETE_SECRET_OPT)) {

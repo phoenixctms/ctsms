@@ -101,6 +101,7 @@ import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.security.Authenticator;
+import org.phoenixctms.ctsms.security.CredentialSecretRefresh;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.PasswordPolicy;
 import org.phoenixctms.ctsms.security.otp.OTPAuthenticator;
@@ -190,6 +191,7 @@ public class ToolsServiceImpl
 
 	private NotificationEmailSender notificationEmailSender;
 	private Authenticator authenticator;
+	private CredentialSecretRefresh credentialSecretRefresh;
 	private SessionFactory sessionFactory;
 
 	private void cancelExpiringCourseNotificationsNoLongerDue(Date today, Long departmentId, VariablePeriod courseReminderPeriod, Long courseReminderPeriodDays,
@@ -298,6 +300,7 @@ public class ToolsServiceImpl
 		this.getDepartmentDao().refresh(department, LockMode.PESSIMISTIC_WRITE);
 		ServiceUtil.changeDepartmentPassword(department, plainNewDepartmentPassword, plainOldDepartmentPassword, new Timestamp(System.currentTimeMillis()), null,
 				this.getDepartmentDao(), this.getUserDao(), this.getKeyPairDao(), this.getPasswordDao(), this.getJournalEntryDao());
+		credentialSecretRefresh.afterDepartmentPasswordChange(department, plainNewDepartmentPassword);
 	}
 
 	@Override
@@ -1496,6 +1499,10 @@ public class ToolsServiceImpl
 
 	public void setAuthenticator(Authenticator authenticator) {
 		this.authenticator = authenticator;
+	}
+
+	public void setCredentialSecretRefresh(CredentialSecretRefresh credentialSecretRefresh) {
+		this.credentialSecretRefresh = credentialSecretRefresh;
 	}
 
 	public void setNotificationEmailSender(NotificationEmailSender notificationEmailSender) {

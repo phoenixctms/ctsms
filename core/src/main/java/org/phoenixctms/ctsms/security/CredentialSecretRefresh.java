@@ -1,0 +1,422 @@
+package org.phoenixctms.ctsms.security;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.UnaryOperator;
+
+import org.phoenixctms.ctsms.domain.Department;
+import org.phoenixctms.ctsms.domain.DepartmentDao;
+import org.phoenixctms.ctsms.domain.JournalEntryDao;
+import org.phoenixctms.ctsms.domain.User;
+import org.phoenixctms.ctsms.domain.UserDao;
+import org.phoenixctms.ctsms.util.CommonUtil;
+import org.phoenixctms.ctsms.util.CoreUtil;
+import org.phoenixctms.ctsms.util.SecretStore;
+import org.phoenixctms.ctsms.util.Settings;
+import org.phoenixctms.ctsms.util.SystemMessageCodes;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.TransactionCallbackWithoutResult;
+import org.springframework.transaction.support.TransactionSynchronizationAdapter;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/**
+ * Keeps the credential secrets (see {@link SecretStore}) in step with a password change, so jobs reading them do not fail
+ * afterwards:
+ * <ul>
+ * <li>a user password: every secret with a non-expiring JWT of the user (jwt=, by the user id) gets a new one with the
+ * same audience (e.g. a query text JWT stays restricted), every secret with the user's name (username=) the new
+ * password (password=);</li>
+ * <li>a department password: the secret departments/&lt;department name l10n key&gt; (read by the account creator) gets
+ * the new password;</li>
+ * <li>a user rename: every secret with the old user name (username=) gets the new one (a JWT names the user by id and
+ * stays valid);</li>
+ * <li>a user's move to another department: the user's JWTs, signed with a key of the department, get new ones;</li>
+ * <li>a department name l10n key rename: departments/&lt;old key&gt; becomes departments/&lt;new key&gt;.</li>
+ * </ul>
+ * Only existing secrets are updated, none is created. The secrets are written after the change is committed,
+ * so a change that is rolled back leaves them alone; each is read again then and changed only if it still exists and
+ * still matches (e.g. not deleted or replaced meanwhile). A secret that cannot be written does not undo the change: the
+ * outcome of each secret is journaled (user or department journal) and logged, never its value. Without a secrets
+ * directory (CTSMS_SECRETS) nothing happens.
+ *
+ * Concurrent changes of the same password are not ordered: in that rare case a secret can end up with the older of the
+ * two new passwords.
+ */
+public class CredentialSecretRefresh {
+
+	public final static String DEPARTMENT_PASSWORD_SECRET_PREFIX = "departments/";
+	private final static Logger logger = LoggerFactory.getLogger(CredentialSecretRefresh.class);
+
+	/**
+	 * The user who changes the password, for the journal entries written after the commit: the service call clears the
+	 * user context before (AuthenticationInterceptor). Null without a logged in user (e.g. dbtool -cdp).
+	 */
+	private static Long getModifiedUserId() {
+		User user = CoreUtil.getUser();
+		return user != null ? user.getId() : null;
+	}
+
+	private static boolean isSecretStoreAvailable() {
+		try {
+			return Files.isDirectory(SecretStore.getDirectory());
+		} catch (IOException e) {
+			// CTSMS_SECRETS not set
+			return false;
+		}
+	}
+
+	private PlatformTransactionManager transactionManager;
+	private JournalEntryDao journalEntryDao;
+	private UserDao userDao;
+	private DepartmentDao departmentDao;
+
+	/**
+	 * A change of a secret, applied after the commit. False if it was skipped: the secret no longer exists or changed
+	 * meanwhile.
+	 */
+	private interface SecretChange {
+
+		boolean apply() throws Exception;
+	}
+
+	/**
+	 * An existing secret, rewritten from its content as it is after the commit (the operator returns null to leave it).
+	 */
+	private static SecretChange update(String name, UnaryOperator<String> operator) {
+		return () -> {
+			if (!SecretStore.exists(name)) {
+				return false;
+			}
+			String value = operator.apply(SecretStore.getSecret(name));
+			if (value == null) {
+				return false;
+			}
+			SecretStore.setSecret(name, value);
+			return true;
+		};
+	}
+
+	/**
+	 * The secrets the caller can read, by name; the others are logged.
+	 */
+	private static LinkedHashMap<String, String> readSecrets(String reason) throws IOException {
+		LinkedHashMap<String, String> secrets = new LinkedHashMap<String, String>();
+		ArrayList<String> unreadable = new ArrayList<String>();
+		List<String> names = SecretStore.listReadable(unreadable);
+		Iterator<String> it = unreadable.iterator();
+		while (it.hasNext()) {
+			logger.warn("secret {} is not readable, it was not checked after {}", it.next(), reason);
+		}
+		it = names.iterator();
+		while (it.hasNext()) {
+			String name = it.next();
+			try {
+				secrets.put(name, SecretStore.getSecret(name));
+			} catch (IOException | IllegalArgumentException e) {
+				logger.warn("secret {} could not be read, it was not checked after {}: {}", name, reason, e.getMessage());
+			}
+		}
+		return secrets;
+	}
+
+	/**
+	 * To be called in the transaction of a department password change, after the change.
+	 */
+	public void afterDepartmentPasswordChange(Department department, String plainNewDepartmentPassword) {
+		if (!isSecretStoreAvailable()) {
+			return;
+		}
+		String name = DEPARTMENT_PASSWORD_SECRET_PREFIX + department.getNameL10nKey();
+		try {
+			SecretStore.checkName(name);
+			if (!SecretStore.exists(name)) {
+				return;
+			}
+		} catch (IOException | IllegalArgumentException e) {
+			// the l10n key is no valid secret name: no secret to keep in step
+			return;
+		}
+		LinkedHashMap<String, SecretChange> changes = new LinkedHashMap<String, SecretChange>();
+		changes.put(name, update(name, current -> plainNewDepartmentPassword));
+		writeAfterCommit(changes, null, department.getId(), getModifiedUserId(), "the password change of department " + department.getId());
+	}
+
+	/**
+	 * To be called in the transaction of a department update that renamed its name l10n key: departments/&lt;old key&gt;
+	 * becomes departments/&lt;new key&gt; (not if that exists already: a failure then).
+	 */
+	public void afterDepartmentRename(Department department, String oldNameL10nKey) {
+		if (!isSecretStoreAvailable()) {
+			return;
+		}
+		String oldName = DEPARTMENT_PASSWORD_SECRET_PREFIX + oldNameL10nKey;
+		String newName = DEPARTMENT_PASSWORD_SECRET_PREFIX + department.getNameL10nKey();
+		try {
+			SecretStore.checkName(oldName);
+			SecretStore.checkName(newName);
+			if (!SecretStore.exists(oldName)) {
+				return;
+			}
+		} catch (IOException | IllegalArgumentException e) {
+			// a key that is no valid secret name (e.g. an old key with blanks): no secret to keep in step
+			return;
+		}
+		LinkedHashMap<String, SecretChange> changes = new LinkedHashMap<String, SecretChange>();
+		changes.put(oldName + " -> " + newName, () -> {
+			if (!SecretStore.exists(oldName)) {
+				return false;
+			}
+			if (SecretStore.exists(newName)) {
+				throw new IOException("secret " + newName + " exists already");
+			}
+			SecretStore.setSecret(newName, SecretStore.getSecret(oldName));
+			SecretStore.delete(oldName);
+			return true;
+		});
+		writeAfterCommit(changes, null, department.getId(), getModifiedUserId(), "the rename of department " + department.getId());
+	}
+
+	/**
+	 * To be called in the transaction of a user update that renamed the user: the username= lines with the old name get
+	 * the new one.
+	 */
+	public void afterUserRename(User user, String oldName) {
+		if (!isSecretStoreAvailable()) {
+			return;
+		}
+		String reason = "the rename of user " + user.getId();
+		String newName = user.getName();
+		LinkedHashMap<String, SecretChange> changes = new LinkedHashMap<String, SecretChange>();
+		try {
+			Iterator<Map.Entry<String, String>> secretIt = readSecrets(reason).entrySet().iterator();
+			while (secretIt.hasNext()) {
+				Map.Entry<String, String> secret = secretIt.next();
+				if (rename(secret.getValue(), oldName, newName) != null) {
+					changes.put(secret.getKey(), update(secret.getKey(), current -> rename(current, oldName, newName)));
+				}
+			}
+		} catch (Exception e) {
+			logger.error("the credential secrets could not be checked after " + reason, e);
+			return;
+		}
+		writeAfterCommit(changes, user.getId(), null, getModifiedUserId(), reason);
+	}
+
+	/**
+	 * The secret with the new user name, or null if its username= line is not the old name.
+	 */
+	private static String rename(String secret, String oldName, String newName) {
+		if (!oldName.equals(CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_USERNAME_KEY))) {
+			return null;
+		}
+		// a trailing line break, as the secret had it (dropped when read):
+		return CoreUtil.setCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_USERNAME_KEY, newName) + "\n";
+	}
+
+	/**
+	 * To be called in the transaction of a user password change, after the change.
+	 *
+	 * @param plainDepartmentPassword
+	 *            the password of the user's department, to decrypt the keys a new JWT is built with
+	 */
+	public void afterUserPasswordChange(User user, String plainNewPassword, String plainDepartmentPassword) {
+		refreshUser(user, plainNewPassword, plainDepartmentPassword, "the password change of user " + user.getId());
+	}
+
+	/**
+	 * To be called in the transaction of a user update that moved the user to another department, after the move: the
+	 * JWTs of the user are signed with a key of the department, so they get new ones (the password stays the same).
+	 *
+	 * @param plainPassword
+	 *            the user's current password
+	 * @param plainDepartmentPassword
+	 *            the password of the user's new department
+	 */
+	public void afterUserDepartmentChange(User user, String plainPassword, String plainDepartmentPassword) {
+		refreshUser(user, plainPassword, plainDepartmentPassword, "the department change of user " + user.getId());
+	}
+
+	private void refreshUser(User user, String plainNewPassword, String plainDepartmentPassword, String reason) {
+		if (!isSecretStoreAvailable()) {
+			return;
+		}
+		LinkedHashMap<String, SecretChange> changes = new LinkedHashMap<String, SecretChange>();
+		try {
+			String userId = Long.toString(user.getId());
+			String userName = user.getName();
+			String instanceName = Settings.getInstanceName();
+			LinkedHashMap<String, String> secrets = readSecrets(reason);
+			// the new JWTs, one per audience ("" for none), built here with the keys of the user:
+			HashMap<String, String> jwts = new HashMap<String, String>();
+			Iterator<String> it = secrets.values().iterator();
+			while (it.hasNext()) {
+				String secret = it.next();
+				String audience = getRefreshedJwtAudience(secret, userId, instanceName);
+				if (audience != null && !jwts.containsKey(audience)) {
+					// like DBTool -cjwt: no expiry
+					jwts.put(audience, Authenticator.buildJwt(user, plainNewPassword,
+							CryptoUtil.getPrivateKey(CryptoUtil.decryptPrivateKey(user.getKeyPair(), plainDepartmentPassword)),
+							CryptoUtil.getDepartmentKey(CryptoUtil.decryptDepartmentKey(user.getDepartment(), plainDepartmentPassword)), null,
+							audience.length() > 0 ? audience : null));
+				}
+			}
+			Iterator<Map.Entry<String, String>> secretIt = secrets.entrySet().iterator();
+			while (secretIt.hasNext()) {
+				Map.Entry<String, String> secret = secretIt.next();
+				if (refresh(secret.getValue(), userId, userName, instanceName, jwts, plainNewPassword) != null) {
+					// applied again to the secret as it is after the commit:
+					changes.put(secret.getKey(), update(secret.getKey(), current -> refresh(current, userId, userName, instanceName, jwts, plainNewPassword)));
+				}
+			}
+		} catch (Exception e) {
+			logger.error("the credential secrets could not be checked after " + reason, e);
+			return;
+		}
+		writeAfterCommit(changes, user.getId(), null, getModifiedUserId(), reason);
+	}
+
+	/**
+	 * The audience of the secret's JWT ("" for none) if it is to be replaced: a non-expiring JWT of the user, issued by
+	 * this instance. Null otherwise.
+	 */
+	private static String getRefreshedJwtAudience(String secret, String userId, String instanceName) {
+		String jwt = CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_JWT_KEY);
+		if (jwt != null && userId.equals(Authenticator.getJwtSubject(jwt)) && instanceName.equals(Authenticator.getJwtIssuer(jwt)) && !Authenticator.isJwtExpiring(jwt)) {
+			String audience = Authenticator.getJwtAudience(jwt);
+			return audience != null ? audience : "";
+		}
+		return null;
+	}
+
+	/**
+	 * The secret with the user's JWT and password replaced, or null if nothing of it is the user's.
+	 */
+	private static String refresh(String secret, String userId, String userName, String instanceName, Map<String, String> jwts, String plainNewPassword) {
+		String value = secret;
+		String audience = getRefreshedJwtAudience(secret, userId, instanceName);
+		if (audience != null && jwts.containsKey(audience)) {
+			value = CoreUtil.setCredentialSecretValue(value, CoreUtil.CREDENTIAL_SECRET_JWT_KEY, jwts.get(audience));
+		}
+		if (userName.equals(CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_USERNAME_KEY))
+				&& CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_PASSWORD_KEY) != null) {
+			value = CoreUtil.setCredentialSecretValue(value, CoreUtil.CREDENTIAL_SECRET_PASSWORD_KEY, plainNewPassword);
+		}
+		// a trailing line break, like DBTool -cjwt writes it:
+		return value.equals(secret) ? null : value + "\n";
+	}
+
+	private void journal(final Map<String, String> outcomes, final Long userId, final Long departmentId, final Long modifiedUserId) {
+		try {
+			TransactionTemplate transactionTemplate = new TransactionTemplate(transactionManager);
+			// the transaction of the password change is committed already:
+			transactionTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+			transactionTemplate.execute(new TransactionCallbackWithoutResult() {
+
+				@Override
+				protected void doInTransactionWithoutResult(TransactionStatus status) {
+					try {
+						Timestamp now = new Timestamp(System.currentTimeMillis());
+						User modified = modifiedUserId != null ? userDao.load(modifiedUserId) : null;
+						User user = null;
+						Department department = null;
+						String title;
+						if (userId != null) {
+							user = userDao.load(userId);
+							title = CommonUtil.userOutVOToString(userDao.toUserOutVO(user));
+						} else {
+							department = departmentDao.load(departmentId);
+							title = CommonUtil.departmentOutVOToString(departmentDao.toDepartmentOutVO(department));
+						}
+						Iterator<Map.Entry<String, String>> it = outcomes.entrySet().iterator();
+						while (it.hasNext()) {
+							Map.Entry<String, String> outcome = it.next();
+							String code = outcome.getValue() == null ? SystemMessageCodes.CREDENTIAL_SECRET_UPDATED : SystemMessageCodes.CREDENTIAL_SECRET_UPDATE_FAILED;
+							Object[] titleArgs = new Object[] { title, outcome.getKey() };
+							Object[] commentArgs = new Object[] { outcome.getKey(), outcome.getValue() };
+							if (user != null) {
+								journalEntryDao.addSystemMessage(user, now, modified, code, titleArgs, commentArgs);
+							} else {
+								journalEntryDao.addSystemMessage(department, now, modified, code, titleArgs, commentArgs);
+							}
+						}
+					} catch (Exception e) {
+						throw new RuntimeException(e);
+					}
+				}
+			});
+		} catch (Exception e) {
+			logger.error("the outcome of the credential secret updates could not be journaled", e);
+		}
+	}
+
+	public void setDepartmentDao(DepartmentDao departmentDao) {
+		this.departmentDao = departmentDao;
+	}
+
+	public void setJournalEntryDao(JournalEntryDao journalEntryDao) {
+		this.journalEntryDao = journalEntryDao;
+	}
+
+	public void setTransactionManager(PlatformTransactionManager transactionManager) {
+		this.transactionManager = transactionManager;
+	}
+
+	public void setUserDao(UserDao userDao) {
+		this.userDao = userDao;
+	}
+
+	private void write(Map<String, SecretChange> changes, Long userId, Long departmentId, Long modifiedUserId, String reason) {
+		LinkedHashMap<String, String> outcomes = new LinkedHashMap<String, String>();
+		Iterator<Map.Entry<String, SecretChange>> it = changes.entrySet().iterator();
+		while (it.hasNext()) {
+			Map.Entry<String, SecretChange> change = it.next();
+			try {
+				// only an existing secret that still matches is changed (none is created again):
+				if (!change.getValue().apply()) {
+					logger.info("secret {} no longer exists or changed meanwhile, not updated after {}", change.getKey(), reason);
+					continue;
+				}
+				outcomes.put(change.getKey(), null);
+				logger.info("secret {} updated after {}", change.getKey(), reason);
+			} catch (Exception e) {
+				// the message names files only, never the value:
+				String cause = e.toString();
+				outcomes.put(change.getKey(), cause);
+				logger.error("secret {} could not be updated after {}: {}", change.getKey(), reason, cause);
+			}
+		}
+		if (outcomes.size() > 0) {
+			journal(outcomes, userId, departmentId, modifiedUserId);
+		}
+	}
+
+	private void writeAfterCommit(final Map<String, SecretChange> changes, final Long userId, final Long departmentId, final Long modifiedUserId,
+			final String reason) {
+		if (changes.size() == 0) {
+			return;
+		}
+		if (TransactionSynchronizationManager.isSynchronizationActive()) {
+			TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
+
+				@Override
+				public void afterCommit() {
+					write(changes, userId, departmentId, modifiedUserId, reason);
+				}
+			});
+		} else {
+			write(changes, userId, departmentId, modifiedUserId, reason);
+		}
+	}
+}

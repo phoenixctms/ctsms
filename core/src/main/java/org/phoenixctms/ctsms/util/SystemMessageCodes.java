@@ -342,6 +342,8 @@ public interface SystemMessageCodes {
 	public final static String TRUSTED_DEVICE_REMOVED = "trusted_device_removed";
 	public final static String PASSWORD_CREATED = "password_created";
 	public final static String LOCAL_PASSWORD_CREATED = "local_password_created";
+	public final static String CREDENTIAL_SECRET_UPDATED = "credential_secret_updated";
+	public final static String CREDENTIAL_SECRET_UPDATE_FAILED = "credential_secret_update_failed";
 	public static final String PROBAND_LETTER_PDF_RENDERED = "proband_letter_pdf_rendered";
 	public static final String COURSE_CERTIFICATE_PDF_RENDERED = "course_certificate_pdf_rendered";
 	public static final String COURSE_CERTIFICATES_PDF_RENDERED = "course_certificates_pdf_rendered";

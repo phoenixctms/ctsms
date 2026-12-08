@@ -248,7 +248,7 @@ public class JobRunner {
 		try {
 			AuthenticationVO auth = ExecUtil.getAuthenticationFromSecret(secretName);
 			if (!CommonUtil.isEmptyString(auth.getJwt())) {
-				String userId = ExecUtil.getJwtSubject(auth.getJwt());
+				String userId = Authenticator.getJwtSubject(auth.getJwt());
 				return userId != null ? "user id " + userId : null;
 			}
 			return !CommonUtil.isEmptyString(auth.getUsername()) ? "user " + auth.getUsername() : null;

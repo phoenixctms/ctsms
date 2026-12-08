@@ -1278,6 +1278,73 @@ public final class CoreUtil implements ApplicationContextAware {
 		return runProcess(command, blocking);
 	}
 
+	public static final String CREDENTIAL_SECRET_JWT_KEY = "jwt";
+	public static final String CREDENTIAL_SECRET_USERNAME_KEY = "username";
+	public static final String CREDENTIAL_SECRET_PASSWORD_KEY = "password";
+	private static final Pattern CREDENTIAL_SECRET_LINE_REGEXP = Pattern.compile("(?<=\n)");
+
+	private static String getCredentialSecretLineKey(String line) {
+		int separator = line.indexOf('=');
+		return separator > 0 ? line.substring(0, separator).trim() : null;
+	}
+
+	private static String stripLineBreak(String line) {
+		if (line.endsWith("\r\n")) {
+			return line.substring(0, line.length() - 2);
+		} else if (line.endsWith("\n")) {
+			return line.substring(0, line.length() - 1);
+		}
+		return line;
+	}
+
+	/**
+	 * A value of a credential secret ("jwt=..." or "username=..." and "password=..." lines, as read by DBTool -as, the
+	 * job runner and the bulk-processor). Only the first "=" separates key and value, so a password can contain "="
+	 * (no escapes, unlike .properties). A password is taken as is, other values are trimmed. If a key occurs more than
+	 * once, the last line counts.
+	 *
+	 * @return null if the secret has no line with the key
+	 */
+	public static String getCredentialSecretValue(String secret, String key) {
+		String result = null;
+		if (secret != null) {
+			String[] lines = secret.split("\r?\n");
+			for (int i = 0; i < lines.length; i++) {
+				if (key.equals(getCredentialSecretLineKey(lines[i]))) {
+					String value = lines[i].substring(lines[i].indexOf('=') + 1);
+					result = CREDENTIAL_SECRET_PASSWORD_KEY.equals(key) ? value : value.trim();
+				}
+			}
+		}
+		return result;
+	}
+
+	/**
+	 * Replaces the value of every line of the key in a credential secret, keeping the other lines and the line breaks.
+	 *
+	 * @return the new secret, or null if it has no line with the key
+	 */
+	public static String setCredentialSecretValue(String secret, String key, String value) {
+		if (secret == null) {
+			return null;
+		}
+		StringBuilder result = new StringBuilder();
+		boolean found = false;
+		String[] lines = CREDENTIAL_SECRET_LINE_REGEXP.split(secret);
+		for (int i = 0; i < lines.length; i++) {
+			String line = stripLineBreak(lines[i]);
+			if (key.equals(getCredentialSecretLineKey(line))) {
+				result.append(line, 0, line.indexOf('=') + 1);
+				result.append(value);
+				result.append(lines[i].substring(line.length()));
+				found = true;
+			} else {
+				result.append(lines[i]);
+			}
+		}
+		return found ? result.toString() : null;
+	}
+
 	private CoreUtil() {
 	}
 

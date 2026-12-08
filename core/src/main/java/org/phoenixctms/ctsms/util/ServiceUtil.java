@@ -130,6 +130,8 @@ import org.springframework.ui.velocity.VelocityEngineUtils;
 
 public final class ServiceUtil {
 
+	private final static Pattern DEPARTMENT_NAME_L10N_KEY_REGEXP = Pattern.compile("^[A-Za-z0-9_][A-Za-z0-9_.\\-]*$");
+
 	private final static String INPUT_FIELD_VALIDATION_ERROR_MESSAGE = "{0}: {1}";
 	public final static Comparator<String> MONEY_TRANSFER_COST_TYPE_COMPARATOR = new AlphanumStringComparator(true);
 	public final static String ECRF_FIELD_VALUE_DAO_ECRF_FIELD_ALIAS = "ecrfField0";
@@ -4402,8 +4404,20 @@ public final class ServiceUtil {
 	 * A new department with a random department key, encrypted with the department password. The department key never
 	 * changes; a new department password only encrypts it again. modifiedUser is null if no user exists yet (installation).
 	 */
+	/**
+	 * Checks the syntax of a new or renamed department name key: it is a .properties key, the suffix of department
+	 * specific settings (e.g. template_file_name_<key>) and the file name of the department password secret
+	 * (departments/<key>, see SecretStore), so letters, digits, _ . - only, not starting with . or -.
+	 */
+	public static void checkDepartmentNameL10nKey(String nameL10nKey) throws ServiceException {
+		if (nameL10nKey == null || !DEPARTMENT_NAME_L10N_KEY_REGEXP.matcher(nameL10nKey).matches()) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_NAME_L10N_KEY_INVALID, nameL10nKey);
+		}
+	}
+
 	public static Department createDepartment(String nameL10nKey, boolean visible, String plainDepartmentPassword, Timestamp now, User modifiedUser,
 			DepartmentDao departmentDao) throws Exception {
+		checkDepartmentNameL10nKey(nameL10nKey);
 		Department department = Department.Factory.newInstance();
 		department.setNameL10nKey(nameL10nKey);
 		department.setVisible(visible);
