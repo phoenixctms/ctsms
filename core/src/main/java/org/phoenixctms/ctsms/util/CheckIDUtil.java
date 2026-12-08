@@ -1,5 +1,6 @@
 package org.phoenixctms.ctsms.util;
 
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 import org.hibernate.LockMode;
@@ -243,13 +244,25 @@ public final class CheckIDUtil {
 	}
 
 	public static Object checkEntityId(String entityName, Long id, Object dao) throws Exception {
-		return AssociationPath.findMethod(CHECK_ENTITY_ID_METHOD_NAME_PREFIX + entityName + CHECK_ENTITY_ID_METHOD_NAME_SUFFIX, NO_LOCK_MODE_METHOD_TRANSFILTER, false,
-				CheckIDUtil.class.getMethods()).invoke(null, id, dao);
+		return invokeCheckEntityId(AssociationPath.findMethod(CHECK_ENTITY_ID_METHOD_NAME_PREFIX + entityName + CHECK_ENTITY_ID_METHOD_NAME_SUFFIX, NO_LOCK_MODE_METHOD_TRANSFILTER, false,
+				CheckIDUtil.class.getMethods()), id, dao);
 	}
 
 	public static Object checkEntityId(String entityName, Long id, Object dao, LockMode lockMode) throws Exception {
-		return AssociationPath.findMethod(CHECK_ENTITY_ID_METHOD_NAME_PREFIX + entityName + CHECK_ENTITY_ID_METHOD_NAME_SUFFIX, LOCK_MODE_METHOD_TRANSFILTER, false,
-				CheckIDUtil.class.getMethods()).invoke(null, id, dao, lockMode);
+		return invokeCheckEntityId(AssociationPath.findMethod(CHECK_ENTITY_ID_METHOD_NAME_PREFIX + entityName + CHECK_ENTITY_ID_METHOD_NAME_SUFFIX, LOCK_MODE_METHOD_TRANSFILTER, false,
+				CheckIDUtil.class.getMethods()), id, dao, lockMode);
+	}
+
+	// a check method's ServiceException (e.g. an invalid id) is thrown as it is, not wrapped by the reflective call
+	private static Object invokeCheckEntityId(Method checkMethod, Object... args) throws Exception {
+		try {
+			return checkMethod.invoke(null, args);
+		} catch (InvocationTargetException e) {
+			if (e.getCause() instanceof Exception) {
+				throw (Exception) e.getCause();
+			}
+			throw e;
+		}
 	}
 
 	public static File checkFileId(Long fileId, FileDao fileDao) throws ServiceException {
