@@ -110,6 +110,10 @@ public interface MessageCodes {
 	public final static String BULK_ADD_OPERATION_INCOMPLETE = "bulk_add_operation_incomplete";
 	public final static String CLONE_ADD_OPERATION_SUCCESSFUL = "clone_add_operation_successful";
 	public final static String MERGE_OPERATION_SUCCESSFUL = "merge_operation_successful";
+	public final static String PROBAND_DEPARTMENT_CHANGED = "proband_department_changed";
+	public final static String PROBAND_DEPARTMENT_CHANGED_NO_ACCESS = "proband_department_changed_no_access";
+	public final static String PROBAND_DEPARTMENT_CHANGE_FILE_SIZE = "proband_department_change_file_size";
+	public final static String PROBAND_DEPARTMENT_CHANGE_FILE_SIZE_EXCEEDED = "proband_department_change_file_size_exceeded";
 	public final static String BULK_DELETE_OPERATION_INCOMPLETE = "bulk_delete_operation_incomplete";
 	public final static String BULK_DELETE_OPERATION_SUCCESSFUL = "bulk_delete_operation_successful";
 	public final static String BULK_UPDATE_OPERATION_SUCCESSFUL = "bulk_update_operation_successful";

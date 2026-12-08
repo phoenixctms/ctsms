@@ -700,6 +700,7 @@ public final class DefaultSettings {
 	public static final boolean INQUIRY_DEFERRED_DELETE = false;
 	public static final boolean INVENTORY_DEFERRED_DELETE = true;
 	public static final boolean PROBAND_DEFERRED_DELETE = true;
+	public static final Long PROBAND_DEPARTMENT_CHANGE_MAX_FILE_SIZE = 20971520l;
 	public static final boolean CRITERIA_DEFERRED_DELETE = false;
 	public static final boolean SELECTION_SET_VALUE_DEFERRED_DELETE = false;
 	public static final boolean STAFF_DEFERRED_DELETE = true;
