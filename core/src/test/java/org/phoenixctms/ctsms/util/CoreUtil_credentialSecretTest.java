@@ -57,7 +57,25 @@ public class CoreUtil_credentialSecretTest {
 		Assert.assertEquals(CoreUtil.getJwtSubject(token), "1234");
 		Assert.assertEquals(CoreUtil.getJwtUsername(token), "cron");
 		Assert.assertEquals(CoreUtil.getJwtIssuer(token), "phoenix");
+		Assert.assertNull(CoreUtil.getJwtAudience(token));
+		Assert.assertFalse(CoreUtil.isJwtExpiring(token));
 		Assert.assertNull(CoreUtil.getJwtSubject("not a token"));
 		Assert.assertNull(CoreUtil.getJwtSubject(null));
+		Assert.assertFalse(CoreUtil.isJwtExpiring(null));
+	}
+
+	@Test
+	public void testJwtAudienceAndExpiry() {
+		String token = jwt("{\"sub\":\"1234\",\"exp\":1700000000,\"aud\":\"query_text\"}");
+		Assert.assertEquals(CoreUtil.getJwtAudience(token), "query_text");
+		Assert.assertTrue(CoreUtil.isJwtExpiring(token));
+	}
+
+	@Test
+	public void testJwtClaimIsDecoded() {
+		// JSON escapes in a claim (e.g. an instance name with quotes) are decoded:
+		Assert.assertEquals(CoreUtil.getJwtIssuer(jwt("{\"iss\":\"Phoenix \\\"West\\\" \\u00e4\"}")), "Phoenix \"West\" \u00e4");
+		// a number is no string claim:
+		Assert.assertNull(CoreUtil.getJwtSubject(jwt("{\"sub\":1234}")));
 	}
 }
