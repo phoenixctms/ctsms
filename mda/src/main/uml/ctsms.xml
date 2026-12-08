@@ -79193,6 +79193,34 @@
 									</xmi:Extension>
 								</ownedParameter>
 							</ownedOperation>
+							<ownedOperation xmi:type='uml:Operation' xmi:id='_17_0_1_90a0291_1796756645035_651148_26625' name='exportTeamMemberAccounts' visibility='public'>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796756645072_369965_26626' name='return' visibility='public' direction='return' type='_17_0_1_90a0291_1421868123231_825657_4909'/>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796756645094_557297_26627' name='auth' visibility='public' type='_17_0_1_90a0291_1335839035622_228512_4055'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796756645116_979739_26628' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796756645149_643060_26629' visibility='public'/>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796756645164_703306_26630' name='trialId' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796756645168_291631_26631' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796756645210_342488_26632' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+								</ownedParameter>
+							</ownedOperation>
 							<ownedOperation xmi:type='uml:Operation' xmi:id='_17_0_1_90a0291_1443978771085_550434_7279' name='getProbandListStatusEntryAtVisitScheduleItem' visibility='public'>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1443978771100_62855_7280' name='return' visibility='public' direction='return' type='_17_0_1_90a0291_1323465921736_576_6669'/>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1443978771100_207079_7281' name='auth' visibility='public' type='_17_0_1_90a0291_1335839035622_228512_4055'>

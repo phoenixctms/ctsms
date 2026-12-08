@@ -660,6 +660,12 @@
 										<p:fileDownload
 											value="#{teamMemberBean.teamMembersExcelStreamedContent}" />
 									</p:commandButton>
+									<p:commandButton immediate="true" ajax="false"
+										value="#{triallabels.export_team_member_accounts_button_label}"
+										icon="ui-icon ui-icon-xls">
+										<p:fileDownload
+											value="#{teamMemberBean.teamMemberAccountsExcelStreamedContent}" />
+									</p:commandButton>
 								</p:toolbarGroup>
 								<p:separator />
 								<p:toolbarGroup align="right">
