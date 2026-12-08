@@ -553,16 +553,23 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 
 	private Long findEntityIdByName(String entityName, Collection entities, String value, String getNameMethodName) {
 		if (entities != null) {
+			// the stored name key first: the same in every language and installation (e.g. criteria imported from master data),
+			// so it wins over another entity whose translated name happens to be the same
 			Iterator it = entities.iterator();
 			while (it.hasNext()) {
 				Object entity = it.next();
-				Long id = entityId(entity);
+				if (value.equalsIgnoreCase(entityNameL10nKey(entity))) {
+					Long id = entityId(entity);
+					if (id != null) {
+						return id;
+					}
+				}
+			}
+			it = entities.iterator();
+			while (it.hasNext()) {
+				Long id = entityId(it.next());
 				if (id == null) {
 					continue;
-				}
-				// the stored name key matches too, the same in every language and installation (e.g. criteria imported from master data)
-				if (value.equalsIgnoreCase(entityNameL10nKey(entity))) {
-					return id;
 				}
 				try {
 					String name = getValueObjectCriterionValueString(entityName, id, getNameMethodName);
