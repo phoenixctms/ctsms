@@ -45,18 +45,19 @@ public abstract class FileReEncrypter<T> extends ReEncrypter<T> {
 				cipherStream.write(block, 0, nRead);
 				totalRead += nRead;
 			}
-			cipherStream.flush();
+			// close() writes the final cipher block: a failure there must fail the re-encryption, before the old copy is given up.
+			cipherStream.close();
 			written = true;
 		} finally {
 			try {
 				plainTextStream.close();
 			} catch (IOException e) {
 			}
-			try {
-				cipherStream.close();
-			} catch (IOException e) {
-			}
 			if (!written) {
+				try {
+					cipherStream.close();
+				} catch (IOException e) {
+				}
 				deleteExternalFile(externalFile);
 			}
 		}
