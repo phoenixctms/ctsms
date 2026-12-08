@@ -4,10 +4,12 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 
 import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.DepartmentDao;
@@ -33,13 +35,15 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Keeps the credential secrets (see {@link SecretStore}) in step with a password change, so jobs reading them do not fail
  * afterwards:
  * <ul>
- * <li>a user password: every secret with a JWT of the user (jwt=, by the user id) gets a new non-expiring JWT, every
- * secret with the user's name (username=) the new password (password=);</li>
+ * <li>a user password: every secret with a non-expiring JWT of the user (jwt=, by the user id) gets a new one with the
+ * same audience (e.g. a query text JWT stays restricted), every secret with the user's name (username=) the new
+ * password (password=);</li>
  * <li>a department password: the secret departments/&lt;department name l10n key&gt; (read by the account creator) gets
  * the new password.</li>
  * </ul>
  * Only existing secrets are updated, none is created. The secrets are written after the password change is committed,
- * so a change that is rolled back leaves them alone. A secret that cannot be written does not undo the change: the
+ * so a change that is rolled back leaves them alone; each is read again then and changed only if it still exists and
+ * still matches (e.g. not deleted or replaced meanwhile). A secret that cannot be written does not undo the change: the
  * outcome of each secret is journaled (user or department journal) and logged, never its value. Without a secrets
  * directory (CTSMS_SECRETS) nothing happens.
  *
@@ -91,8 +95,8 @@ public class CredentialSecretRefresh {
 			// the l10n key is no valid secret name: no secret to keep in step
 			return;
 		}
-		LinkedHashMap<String, String> updates = new LinkedHashMap<String, String>();
-		updates.put(name, plainNewDepartmentPassword);
+		LinkedHashMap<String, UnaryOperator<String>> updates = new LinkedHashMap<String, UnaryOperator<String>>();
+		updates.put(name, current -> plainNewDepartmentPassword);
 		writeAfterCommit(updates, null, department.getId(), getModifiedUserId());
 	}
 
@@ -106,7 +110,7 @@ public class CredentialSecretRefresh {
 		if (!isSecretStoreAvailable()) {
 			return;
 		}
-		LinkedHashMap<String, String> updates = new LinkedHashMap<String, String>();
+		LinkedHashMap<String, UnaryOperator<String>> updates = new LinkedHashMap<String, UnaryOperator<String>>();
 		try {
 			ArrayList<String> unreadable = new ArrayList<String>();
 			List<String> names = SecretStore.listReadable(unreadable);
@@ -115,8 +119,11 @@ public class CredentialSecretRefresh {
 				logger.warn("secret {} is not readable, it was not checked after the password change of user {}", it.next(), user.getName());
 			}
 			String userId = Long.toString(user.getId());
+			String userName = user.getName();
 			String instanceName = Settings.getInstanceName();
-			String jwt = null;
+			LinkedHashMap<String, String> secrets = new LinkedHashMap<String, String>();
+			// the new JWTs, one per audience ("" for none), built here with the keys of the user:
+			HashMap<String, String> jwts = new HashMap<String, String>();
 			it = names.iterator();
 			while (it.hasNext()) {
 				String name = it.next();
@@ -127,24 +134,22 @@ public class CredentialSecretRefresh {
 					logger.warn("secret {} could not be read, it was not checked after the password change of user {}: {}", name, user.getName(), e.getMessage());
 					continue;
 				}
-				String value = secret;
-				String secretJwt = CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_JWT_KEY);
-				if (secretJwt != null && userId.equals(CoreUtil.getJwtSubject(secretJwt)) && instanceName.equals(CoreUtil.getJwtIssuer(secretJwt))) {
-					if (jwt == null) {
-						// like DBTool -cjwt: no expiry, no audience
-						jwt = Authenticator.buildJwt(user, plainNewPassword,
-								CryptoUtil.getPrivateKey(CryptoUtil.decryptPrivateKey(user.getKeyPair(), plainDepartmentPassword)),
-								CryptoUtil.getDepartmentKey(CryptoUtil.decryptDepartmentKey(user.getDepartment(), plainDepartmentPassword)), null, null);
-					}
-					value = CoreUtil.setCredentialSecretValue(value, CoreUtil.CREDENTIAL_SECRET_JWT_KEY, jwt);
+				String audience = getRefreshedJwtAudience(secret, userId, instanceName);
+				if (audience != null && !jwts.containsKey(audience)) {
+					// like DBTool -cjwt: no expiry
+					jwts.put(audience, Authenticator.buildJwt(user, plainNewPassword,
+							CryptoUtil.getPrivateKey(CryptoUtil.decryptPrivateKey(user.getKeyPair(), plainDepartmentPassword)),
+							CryptoUtil.getDepartmentKey(CryptoUtil.decryptDepartmentKey(user.getDepartment(), plainDepartmentPassword)), null,
+							audience.length() > 0 ? audience : null));
 				}
-				if (user.getName().equals(CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_USERNAME_KEY))
-						&& CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_PASSWORD_KEY) != null) {
-					value = CoreUtil.setCredentialSecretValue(value, CoreUtil.CREDENTIAL_SECRET_PASSWORD_KEY, plainNewPassword);
-				}
-				if (!value.equals(secret)) {
-					// a trailing line break, like DBTool -cjwt writes it
-					updates.put(name, value + "\n");
+				secrets.put(name, secret);
+			}
+			Iterator<Map.Entry<String, String>> secretIt = secrets.entrySet().iterator();
+			while (secretIt.hasNext()) {
+				Map.Entry<String, String> secret = secretIt.next();
+				if (refresh(secret.getValue(), userId, userName, instanceName, jwts, plainNewPassword) != null) {
+					// applied again to the secret as it is after the commit:
+					updates.put(secret.getKey(), current -> refresh(current, userId, userName, instanceName, jwts, plainNewPassword));
 				}
 			}
 		} catch (Exception e) {
@@ -152,6 +157,36 @@ public class CredentialSecretRefresh {
 			return;
 		}
 		writeAfterCommit(updates, user.getId(), null, getModifiedUserId());
+	}
+
+	/**
+	 * The audience of the secret's JWT ("" for none) if it is to be replaced: a non-expiring JWT of the user, issued by
+	 * this instance. Null otherwise.
+	 */
+	private static String getRefreshedJwtAudience(String secret, String userId, String instanceName) {
+		String jwt = CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_JWT_KEY);
+		if (jwt != null && userId.equals(CoreUtil.getJwtSubject(jwt)) && instanceName.equals(CoreUtil.getJwtIssuer(jwt)) && !CoreUtil.isJwtExpiring(jwt)) {
+			String audience = CoreUtil.getJwtAudience(jwt);
+			return audience != null ? audience : "";
+		}
+		return null;
+	}
+
+	/**
+	 * The secret with the user's JWT and password replaced, or null if nothing of it is the user's.
+	 */
+	private static String refresh(String secret, String userId, String userName, String instanceName, Map<String, String> jwts, String plainNewPassword) {
+		String value = secret;
+		String audience = getRefreshedJwtAudience(secret, userId, instanceName);
+		if (audience != null && jwts.containsKey(audience)) {
+			value = CoreUtil.setCredentialSecretValue(value, CoreUtil.CREDENTIAL_SECRET_JWT_KEY, jwts.get(audience));
+		}
+		if (userName.equals(CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_USERNAME_KEY))
+				&& CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_PASSWORD_KEY) != null) {
+			value = CoreUtil.setCredentialSecretValue(value, CoreUtil.CREDENTIAL_SECRET_PASSWORD_KEY, plainNewPassword);
+		}
+		// a trailing line break, like DBTool -cjwt writes it:
+		return value.equals(secret) ? null : value + "\n";
 	}
 
 	private void journal(final Map<String, String> outcomes, final Long userId, final Long departmentId, final Long modifiedUserId) {
@@ -214,14 +249,24 @@ public class CredentialSecretRefresh {
 		this.userDao = userDao;
 	}
 
-	private void write(Map<String, String> updates, Long userId, Long departmentId, Long modifiedUserId) {
+	private void write(Map<String, UnaryOperator<String>> updates, Long userId, Long departmentId, Long modifiedUserId) {
 		String owner = userId != null ? "user " + userId : "department " + departmentId;
 		LinkedHashMap<String, String> outcomes = new LinkedHashMap<String, String>();
-		Iterator<Map.Entry<String, String>> it = updates.entrySet().iterator();
+		Iterator<Map.Entry<String, UnaryOperator<String>>> it = updates.entrySet().iterator();
 		while (it.hasNext()) {
-			Map.Entry<String, String> update = it.next();
+			Map.Entry<String, UnaryOperator<String>> update = it.next();
 			try {
-				SecretStore.setSecret(update.getKey(), update.getValue());
+				// read again: only an existing secret that still matches is updated (none is created again)
+				if (!SecretStore.exists(update.getKey())) {
+					logger.info("secret {} no longer exists, not updated after the password change of {}", update.getKey(), owner);
+					continue;
+				}
+				String value = update.getValue().apply(SecretStore.getSecret(update.getKey()));
+				if (value == null) {
+					logger.info("secret {} changed meanwhile, not updated after the password change of {}", update.getKey(), owner);
+					continue;
+				}
+				SecretStore.setSecret(update.getKey(), value);
 				outcomes.put(update.getKey(), null);
 				logger.info("secret {} updated after the password change of {}", update.getKey(), owner);
 			} catch (Exception e) {
@@ -231,10 +276,12 @@ public class CredentialSecretRefresh {
 				logger.error("secret {} could not be updated after the password change of {}: {}", update.getKey(), owner, cause);
 			}
 		}
-		journal(outcomes, userId, departmentId, modifiedUserId);
+		if (outcomes.size() > 0) {
+			journal(outcomes, userId, departmentId, modifiedUserId);
+		}
 	}
 
-	private void writeAfterCommit(final Map<String, String> updates, final Long userId, final Long departmentId, final Long modifiedUserId) {
+	private void writeAfterCommit(final Map<String, UnaryOperator<String>> updates, final Long userId, final Long departmentId, final Long modifiedUserId) {
 		if (updates.size() == 0) {
 			return;
 		}

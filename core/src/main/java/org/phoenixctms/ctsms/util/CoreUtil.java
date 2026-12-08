@@ -1368,7 +1368,23 @@ public final class CoreUtil implements ApplicationContextAware {
 		return getJwtStringClaim(jwt, "iss");
 	}
 
-	private static String getJwtStringClaim(String jwt, String claim) {
+	/**
+	 * The realm a JWT is restricted to (its audience claim, e.g. the query text or duty roster realm): not verified here.
+	 * Null if it has none or the token cannot be read.
+	 */
+	public static String getJwtAudience(String jwt) {
+		return getJwtStringClaim(jwt, "aud");
+	}
+
+	/**
+	 * Whether a JWT expires (has an expiration claim): not verified here. False if the token cannot be read.
+	 */
+	public static boolean isJwtExpiring(String jwt) {
+		com.google.gson.JsonObject payload = getJwtPayload(jwt);
+		return payload != null && payload.has("exp") && !payload.get("exp").isJsonNull();
+	}
+
+	private static com.google.gson.JsonObject getJwtPayload(String jwt) {
 		if (jwt == null) {
 			return null;
 		}
@@ -1377,12 +1393,21 @@ public final class CoreUtil implements ApplicationContextAware {
 			return null;
 		}
 		try {
-			String payload = new String(java.util.Base64.getUrlDecoder().decode(parts[1]), java.nio.charset.StandardCharsets.UTF_8);
-			java.util.regex.Matcher matcher = Pattern.compile("\"" + Pattern.quote(claim) + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(payload);
-			return matcher.find() ? matcher.group(1) : null;
-		} catch (IllegalArgumentException e) {
+			com.google.gson.JsonElement payload = new com.google.gson.JsonParser()
+					.parse(new String(java.util.Base64.getUrlDecoder().decode(parts[1]), java.nio.charset.StandardCharsets.UTF_8));
+			return payload.isJsonObject() ? payload.getAsJsonObject() : null;
+		} catch (IllegalArgumentException | com.google.gson.JsonParseException e) {
 			return null;
 		}
+	}
+
+	private static String getJwtStringClaim(String jwt, String claim) {
+		com.google.gson.JsonObject payload = getJwtPayload(jwt);
+		if (payload == null || !payload.has(claim)) {
+			return null;
+		}
+		com.google.gson.JsonElement value = payload.get(claim);
+		return value.isJsonPrimitive() && value.getAsJsonPrimitive().isString() ? value.getAsString() : null;
 	}
 
 	private CoreUtil() {

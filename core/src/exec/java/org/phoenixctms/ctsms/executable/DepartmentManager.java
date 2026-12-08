@@ -129,6 +129,7 @@ public class DepartmentManager {
 			// CTSMS_SECRETS not set, or the l10n key is no valid secret name: no secret to keep in step
 			exists = false;
 		}
+		String notUpdated = null;
 		if (exists) {
 			String value;
 			try {
@@ -137,10 +138,12 @@ public class DepartmentManager {
 				value = null;
 			}
 			if (!plainNewDepartmentPassword.equals(value)) {
-				throw new Exception("the department password was changed, but the secret " + name
-						+ " was not updated (see the department journal or the log) - store the new password with: dbtool -" + DBToolOptions.SET_SECRET_OPT + " " + name);
+				// reported after the -dps secret is written:
+				notUpdated = "the department password was changed, but the secret " + name
+						+ " was not updated (see the department journal or the log) - store the new password with: dbtool -" + DBToolOptions.SET_SECRET_OPT + " " + name;
+			} else {
+				jobOutput.println("secret " + name + " updated");
 			}
-			jobOutput.println("secret " + name + " updated");
 		}
 		if (!CommonUtil.isEmptyString(secretName)) {
 			if (!(exists && name.equals(secretName))) {
@@ -148,7 +151,7 @@ public class DepartmentManager {
 				try {
 					SecretStore.setSecret(secretName, plainNewDepartmentPassword);
 				} catch (Exception e) {
-					throw new Exception("the department password was changed, but the secret " + secretName + " could not be updated (" + e.getMessage()
+					throw new Exception((notUpdated != null ? notUpdated + "; " : "") + "the department password was changed, but the secret " + secretName + " could not be updated (" + e.getMessage()
 							+ ") - store the new password with: dbtool -" + DBToolOptions.SET_SECRET_OPT + " " + secretName, e);
 				}
 				if (created) {
@@ -160,6 +163,9 @@ public class DepartmentManager {
 			}
 		} else if (!exists) {
 			jobOutput.println("no secret " + name + ", no department password secret updated");
+		}
+		if (notUpdated != null) {
+			throw new Exception(notUpdated);
 		}
 	}
 
