@@ -555,9 +555,14 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 		if (entities != null) {
 			Iterator it = entities.iterator();
 			while (it.hasNext()) {
-				Long id = entityId(it.next());
+				Object entity = it.next();
+				Long id = entityId(entity);
 				if (id == null) {
 					continue;
+				}
+				// the stored name key matches too, the same in every language and installation (e.g. criteria imported from master data)
+				if (value.equalsIgnoreCase(entityNameL10nKey(entity))) {
+					return id;
 				}
 				try {
 					String name = getValueObjectCriterionValueString(entityName, id, getNameMethodName);
@@ -660,6 +665,15 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 		}
 		try {
 			return (Long) entity.getClass().getMethod("getId").invoke(entity);
+		} catch (Exception ignored) {
+		}
+		return null;
+	}
+
+	private static String entityNameL10nKey(Object entity) {
+		try {
+			Object key = entity.getClass().getMethod("getNameL10nKey").invoke(entity);
+			return key instanceof String ? (String) key : null;
 		} catch (Exception ignored) {
 		}
 		return null;
