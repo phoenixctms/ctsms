@@ -688,6 +688,7 @@ public class UserServiceImpl
 			}
 		}
 		UserOutVO original = userDao.toUserOutVO(originalUser, maxInstances, maxParentDepth, maxChildrenDepth);
+		String oldName = originalUser.getName();
 		userDao.evict(originalUser);
 		User user = userDao.userInVOToEntity(modifiedUser);
 		checkUserLoop(user);
@@ -698,6 +699,9 @@ public class UserServiceImpl
 		User modified = CoreUtil.getUser();
 		CoreUtil.modifyVersion(originalUser, user, now, modified);
 		userDao.update(user);
+		if (!oldName.equals(user.getName())) {
+			credentialSecretRefresh.afterUserRename(user, oldName);
+		}
 		notifyUserAccount(user, originalUser, now);
 		UserOutVO result = userDao.toUserOutVO(user, maxInstances, maxParentDepth, maxChildrenDepth);
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();

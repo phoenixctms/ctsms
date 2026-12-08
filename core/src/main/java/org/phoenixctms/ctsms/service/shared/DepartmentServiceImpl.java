@@ -98,8 +98,6 @@ public class DepartmentServiceImpl
 	private final static int REPORTER_MAX_LENGTH = 1024;
 	private final static String SET_TRUSTED_HOSTS_TEXT_SERVICE_METHOD = DepartmentService.class.getCanonicalName() + ".setTrustedHostsText";
 
-	// the name key is a .properties key and the suffix of department specific settings (e.g. template_file_name_<key>):
-	private final static Pattern NAME_L10N_KEY_REGEXP = Pattern.compile("^[A-Za-z0-9_.\\-]+$");
 	private final static String USAGE_SEPARATOR = ", ";
 
 	private static DepartmentNameL10nKeyUsageVO createUsage(DepartmentNameL10nKeyUsageType type, TrialOutVO trial, String key, String bundle) {
@@ -132,8 +130,10 @@ public class DepartmentServiceImpl
 		String nameL10nKey = departmentIn.getNameL10nKey();
 		// the syntax applies to a new or changed key; an existing one (e.g. "department abcd 1" of the demo data) stays valid
 		boolean keyChanged = original == null || !original.getNameL10nKey().equals(nameL10nKey);
-		if (nameL10nKey == null || (keyChanged && !NAME_L10N_KEY_REGEXP.matcher(nameL10nKey).matches())) {
+		if (nameL10nKey == null) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_NAME_L10N_KEY_INVALID, nameL10nKey);
+		} else if (keyChanged) {
+			ServiceUtil.checkDepartmentNameL10nKey(nameL10nKey);
 		}
 		Department existing = this.getDepartmentDao().searchUniqueNameL10nKey(nameL10nKey);
 		if (existing != null && (original == null || !existing.getId().equals(original.getId()))) {
@@ -295,6 +295,7 @@ public class DepartmentServiceImpl
 		boolean renamed = !oldNameL10nKey.equals(department.getNameL10nKey());
 		if (renamed) {
 			renameNameL10nKey(oldNameL10nKey, department.getNameL10nKey(), now, user);
+			credentialSecretRefresh.afterDepartmentRename(department, oldNameL10nKey);
 		}
 		DepartmentOutVO result = departmentDao.toDepartmentOutVO(department);
 		if (renamed && department.getNameL10nKey().equals(result.getName()) && !oldNameL10nKey.equals(original.getName())) {
