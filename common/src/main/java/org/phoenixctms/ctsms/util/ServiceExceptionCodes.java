@@ -10,6 +10,7 @@ public interface ServiceExceptionCodes {
 	public final static String CANNOT_DECRYPT_PROBAND = "cannot_decrypt_proband";
 	public final static String PROBAND_DEPARTMENT_NOT_EQUAL_TO_USER_DEPARTMENT = "proband_department_not_equal_to_user_department";
 	public final static String PROBAND_DEPARTMENT_CHANGED = "proband_department_changed";
+	public final static String PROBAND_DEPARTMENT_CHANGE_FILE_SIZE_EXCEEDED = "proband_department_change_file_size_exceeded";
 	public final static String PROBAND_DEPARTMENT_NOT_CHANGED = "proband_department_not_changed";
 	public final static String PROBAND_DEPARTMENT_MISMATCH = "proband_department_mismatch";
 	public final static String PROBAND_MERGE_SAME_RECORD = "proband_merge_same_record";

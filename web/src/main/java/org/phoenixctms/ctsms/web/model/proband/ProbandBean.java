@@ -3,6 +3,7 @@ package org.phoenixctms.ctsms.web.model.proband;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 
@@ -53,6 +54,7 @@ import org.phoenixctms.ctsms.web.util.WebUtil;
 import org.primefaces.context.RequestContext;
 import org.primefaces.event.DateSelectEvent;
 import org.primefaces.event.SelectEvent;
+import org.primefaces.event.UnselectEvent;
 import org.primefaces.model.TreeNode;
 
 @ManagedBean
@@ -189,7 +191,7 @@ public class ProbandBean extends ManagedBeanBase implements SexSelectorListener 
 	private ProbandInVO in;
 	private ProbandOutVO out;
 	private ArrayList<SelectItem> categories;
-	private ArrayList<SelectItem> departments;
+	private DepartmentVO department;
 	private SexSelector gender;
 	private ProbandCategoryVO category;
 	private TreeNode childrenRoot;
@@ -199,10 +201,8 @@ public class ProbandBean extends ManagedBeanBase implements SexSelectorListener 
 	private HashMap<String, String> tabTitleMap;
 	private Object[] inquiryValuesTotalCounts;
 	private String deferredDeleteReason;
-	private Long newDepartmentId;
 	private String newDepartmentPassword;
 	private String oldDepartmentPassword;
-	private ArrayList<SelectItem> newDepartments;
 	private Long fileSizeSum;
 
 	public ProbandBean() {
@@ -498,10 +498,6 @@ public class ProbandBean extends ManagedBeanBase implements SexSelectorListener 
 		return deferredDeleteReason;
 	}
 
-	public ArrayList<SelectItem> getDepartments() {
-		return departments;
-	}
-
 	public SexSelector getGender() {
 		return gender;
 	}
@@ -782,7 +778,7 @@ public class ProbandBean extends ManagedBeanBase implements SexSelectorListener 
 		}
 		childrenMultiPicker.setIds(in.getChildIds());
 		loadProbandCategories();
-		departments = WebUtil.getVisibleDepartments(in.getDepartmentId());
+		loadDepartment();
 		loadSelectedCategory();
 		//		try {
 		//			loadDuplicates();
@@ -1065,6 +1061,9 @@ public class ProbandBean extends ManagedBeanBase implements SexSelectorListener 
 			in.setRating(null);
 		}
 		in.setChildIds(new ArrayList<Long>(childrenMultiPicker.getSelectionIds()));
+		if (department != null) {
+			in.setDepartmentId(department.getId());
+		}
 	}
 
 	public void setDeferredDeleteReason(String deferredDeleteReason) {
@@ -1089,14 +1088,26 @@ public class ProbandBean extends ManagedBeanBase implements SexSelectorListener 
 	public String updateAction() {
 		ProbandInVO backup = new ProbandInVO(in);
 		sanitizeInVals();
+		boolean departmentChanged = isDepartmentChanged();
 		try {
 			out = WebUtil.getServiceLocator().getProbandService().updateProband(WebUtil.getAuthentication(), in,
+					isNewDepartmentPasswordRequired() ? newDepartmentPassword : null,
+					isOldDepartmentPasswordRequired() ? oldDepartmentPassword : null,
 					Settings.getIntNullable(SettingCodes.GRAPH_MAX_PROBAND_INSTANCES, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_PROBAND_INSTANCES),
 					Settings.getIntNullable(SettingCodes.GRAPH_MAX_PROBAND_PARENTS_DEPTH, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_PROBAND_PARENTS_DEPTH),
 					Settings.getIntNullable(SettingCodes.GRAPH_MAX_PROBAND_CHILDREN_DEPTH, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_PROBAND_CHILDREN_DEPTH));
-			initIn();
-			initSets();
-			addOperationSuccessMessage("inputMessages", MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
+			if (departmentChanged && !out.isBlinded() && !out.isDecrypted()) {
+				// moved to a site whose data the user cannot read
+				Long probandId = out.getId();
+				out = null;
+				initIn();
+				initSets();
+				Messages.addLocalizedMessageClientId("inputMessages", FacesMessage.SEVERITY_INFO, MessageCodes.PROBAND_DEPARTMENT_CHANGED_NO_ACCESS, Long.toString(probandId));
+			} else {
+				initIn();
+				initSets();
+				addOperationSuccessMessage("inputMessages", departmentChanged ? MessageCodes.PROBAND_DEPARTMENT_CHANGED : MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
+			}
 			return UPDATE_OUTCOME;
 		} catch (ServiceException | IllegalArgumentException | AuthorisationException e) {
 			in.copy(backup);
@@ -1105,6 +1116,9 @@ public class ProbandBean extends ManagedBeanBase implements SexSelectorListener 
 			in.copy(backup);
 			Messages.addMessageClientId("inputMessages", FacesMessage.SEVERITY_ERROR, e.getMessage());
 			WebUtil.publishException(e);
+		} finally {
+			newDepartmentPassword = null;
+			oldDepartmentPassword = null;
 		}
 		return ERROR_OUTCOME;
 	}
@@ -1114,43 +1128,93 @@ public class ProbandBean extends ManagedBeanBase implements SexSelectorListener 
 		return user == null ? null : user.getDepartment().getId();
 	}
 
-	public void prepareDepartmentChange() {
-		newDepartmentId = null;
-		newDepartmentPassword = null;
-		oldDepartmentPassword = null;
-		newDepartments = new ArrayList<SelectItem>();
+	public List<IDVO> completeDepartment(String query) {
+		HashSet<Long> departmentIds = null;
+		if (out != null && out.getDepartment() != null) {
+			departmentIds = new HashSet<Long>(1);
+			departmentIds.add(out.getDepartment().getId());
+		}
+		try {
+			Collection departmentVOs = WebUtil.getServiceLocator().getToolsService().completeDepartment(WebUtil.getAuthentication(), query, departmentIds, null);
+			IDVO.transformVoCollection(departmentVOs);
+			return (List<IDVO>) departmentVOs;
+		} catch (ClassCastException e) {
+		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+		} catch (AuthenticationException e) {
+			WebUtil.publishException(e);
+		}
+		return new ArrayList<IDVO>();
+	}
+
+	public IDVO getDepartment() {
+		if (department != null) {
+			return IDVO.transformVo(department);
+		}
+		return null;
+	}
+
+	public void setDepartment(IDVO department) {
+		if (department != null) {
+			this.department = (DepartmentVO) department.getVo();
+		} else {
+			this.department = null;
+		}
+	}
+
+	public void handleDepartmentSelect(SelectEvent event) {
+		loadFileSizeSum();
+	}
+
+	public void handleDepartmentUnselect(UnselectEvent event) {
 		fileSizeSum = null;
-		if (out != null) {
-			String departmentId = out.getDepartment().getId().toString();
-			Iterator<SelectItem> it = WebUtil.getVisibleDepartments(null).iterator();
-			while (it.hasNext()) {
-				SelectItem department = it.next();
-				if (!departmentId.equals(department.getValue())) {
-					newDepartments.add(department);
-				}
-			}
+	}
+
+	private void loadDepartment() {
+		department = WebUtil.getDepartment(in.getDepartmentId());
+		fileSizeSum = null;
+	}
+
+	private void loadFileSizeSum() {
+		fileSizeSum = null;
+		if (isDepartmentChanged()) {
 			try {
 				fileSizeSum = WebUtil.getServiceLocator().getFileService().getFolderSize(WebUtil.getAuthentication(), FileModule.PROBAND_DOCUMENT, out.getId(), null, true,
 						null, null, null);
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
-				Messages.addMessageClientId("departmentChangeMessages", FacesMessage.SEVERITY_ERROR, e.getMessage());
 			} catch (AuthenticationException e) {
-				Messages.addMessageClientId("departmentChangeMessages", FacesMessage.SEVERITY_ERROR, e.getMessage());
 				WebUtil.publishException(e);
 			}
 		}
 	}
 
-	public ArrayList<SelectItem> getNewDepartments() {
-		return newDepartments;
+	/**
+	 * A saved proband gets another site: saving re-encrypts it with the new site's key.
+	 */
+	public boolean isDepartmentChanged() {
+		return out != null && department != null && !department.getId().equals(out.getDepartment().getId());
 	}
 
-	public Long getNewDepartmentId() {
-		return newDepartmentId;
+	public boolean isNewDepartmentPasswordRequired() {
+		return isDepartmentChanged() && !department.getId().equals(getUserDepartmentId());
 	}
 
-	public void setNewDepartmentId(Long newDepartmentId) {
-		this.newDepartmentId = newDepartmentId;
+	public boolean isOldDepartmentPasswordRequired() {
+		return isDepartmentChanged() && !out.getDepartment().getId().equals(getUserDepartmentId());
+	}
+
+	public String getNewDepartmentPasswordLabel() {
+		return Messages.getMessage(MessageCodes.USER_NEW_DEPARTMENT_PASSWORD_LABEL, department != null ? department.getName() : null);
+	}
+
+	public String getOldDepartmentPasswordLabel() {
+		return Messages.getMessage(MessageCodes.USER_OLD_DEPARTMENT_PASSWORD_LABEL, out != null ? out.getDepartment().getName() : null);
+	}
+
+	public String getDepartmentChangeFileSizeMessage() {
+		if (fileSizeSum == null) {
+			return null;
+		}
+		return Messages.getMessage(MessageCodes.PROBAND_DEPARTMENT_CHANGE_FILE_SIZE, CommonUtil.humanReadableByteCount(fileSizeSum, WebUtil.getDecimalSeparator()));
 	}
 
 	public String getNewDepartmentPassword() {
@@ -1167,86 +1231,6 @@ public class ProbandBean extends ManagedBeanBase implements SexSelectorListener 
 
 	public void setOldDepartmentPassword(String oldDepartmentPassword) {
 		this.oldDepartmentPassword = oldDepartmentPassword;
-	}
-
-	public boolean isNewDepartmentPasswordRequired() {
-		return newDepartmentId != null && !newDepartmentId.equals(getUserDepartmentId());
-	}
-
-	public boolean isOldDepartmentPasswordRequired() {
-		return out != null && !out.getDepartment().getId().equals(getUserDepartmentId());
-	}
-
-	private static Long getDepartmentChangeMaxFileSize() {
-		return Settings.getLongNullable(SettingCodes.PROBAND_DEPARTMENT_CHANGE_MAX_FILE_SIZE, Bundle.SETTINGS, DefaultSettings.PROBAND_DEPARTMENT_CHANGE_MAX_FILE_SIZE);
-	}
-
-	public boolean isDepartmentChangeFileSizeExceeded() {
-		Long maxFileSize = getDepartmentChangeMaxFileSize();
-		return fileSizeSum == null || (maxFileSize != null && fileSizeSum > maxFileSize);
-	}
-
-	public String getDepartmentChangeFileSizeMessage() {
-		if (fileSizeSum == null) {
-			return null;
-		}
-		String decimalSeparator = WebUtil.getDecimalSeparator();
-		if (isDepartmentChangeFileSizeExceeded()) {
-			return Messages.getMessage(MessageCodes.PROBAND_DEPARTMENT_CHANGE_FILE_SIZE_EXCEEDED, CommonUtil.humanReadableByteCount(fileSizeSum, decimalSeparator),
-					CommonUtil.humanReadableByteCount(getDepartmentChangeMaxFileSize(), decimalSeparator));
-		}
-		return Messages.getMessage(MessageCodes.PROBAND_DEPARTMENT_CHANGE_FILE_SIZE, CommonUtil.humanReadableByteCount(fileSizeSum, decimalSeparator));
-	}
-
-	public boolean isDepartmentChangeable() {
-		return out != null && WebUtil.getModuleEnabled(DBModule.PROBAND_DB) && !isDepartmentChangeFileSizeExceeded() && newDepartments != null && newDepartments.size() > 0;
-	}
-
-	public void changeDepartment() {
-		actionPostProcess(changeDepartmentAction());
-	}
-
-	private String changeDepartmentAction() {
-		if (!isDepartmentChangeable()) {
-			return ERROR_OUTCOME;
-		}
-		Long probandId = out.getId();
-		try {
-			WebUtil.getServiceLocator().getProbandService().updateProbandDepartment(WebUtil.getAuthentication(), probandId, newDepartmentId,
-					isNewDepartmentPasswordRequired() ? newDepartmentPassword : null,
-					isOldDepartmentPasswordRequired() ? oldDepartmentPassword : null);
-		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
-			Messages.addMessageClientId("departmentChangeMessages", FacesMessage.SEVERITY_ERROR, e.getMessage());
-			return ERROR_OUTCOME;
-		} catch (AuthenticationException e) {
-			Messages.addMessageClientId("departmentChangeMessages", FacesMessage.SEVERITY_ERROR, e.getMessage());
-			WebUtil.publishException(e);
-			return ERROR_OUTCOME;
-		} finally {
-			newDepartmentPassword = null;
-			oldDepartmentPassword = null;
-		}
-		out = null;
-		try {
-			out = WebUtil.getServiceLocator().getProbandService().getProband(WebUtil.getAuthentication(), probandId,
-					Settings.getIntNullable(SettingCodes.GRAPH_MAX_PROBAND_INSTANCES, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_PROBAND_INSTANCES),
-					Settings.getIntNullable(SettingCodes.GRAPH_MAX_PROBAND_PARENTS_DEPTH, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_PROBAND_PARENTS_DEPTH),
-					Settings.getIntNullable(SettingCodes.GRAPH_MAX_PROBAND_CHILDREN_DEPTH, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_PROBAND_CHILDREN_DEPTH));
-			if (!out.isBlinded() && !out.isDecrypted()) {
-				out = null;
-				Messages.addLocalizedMessageClientId("inputMessages", FacesMessage.SEVERITY_INFO, MessageCodes.PROBAND_DEPARTMENT_CHANGED_NO_ACCESS, Long.toString(probandId));
-			} else {
-				Messages.addLocalizedMessageClientId("inputMessages", FacesMessage.SEVERITY_INFO, MessageCodes.PROBAND_DEPARTMENT_CHANGED);
-			}
-		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
-			Messages.addLocalizedMessageClientId("inputMessages", FacesMessage.SEVERITY_INFO, MessageCodes.PROBAND_DEPARTMENT_CHANGED_NO_ACCESS, Long.toString(probandId));
-		} catch (AuthenticationException e) {
-			Messages.addMessageClientId("inputMessages", FacesMessage.SEVERITY_ERROR, e.getMessage());
-			WebUtil.publishException(e);
-		}
-		initIn();
-		initSets();
-		return UPDATE_OUTCOME;
 	}
 
 	private Collection duplicates;
