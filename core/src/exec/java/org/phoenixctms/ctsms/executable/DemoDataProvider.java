@@ -2573,7 +2573,7 @@ public class DemoDataProvider {
 
 	private Object[] getDepartmentIds() {
 		ArrayList<Long> result = new ArrayList<Long>();
-		Pattern departmentNameRegExp = Pattern.compile("^department " + Pattern.quote(prefix) + " [0-9]+$");
+		Pattern departmentNameRegExp = Pattern.compile("^department_" + Pattern.quote(prefix) + "_[0-9]+$");
 		Iterator<Department> departmentIt = departmentDao.loadAll().iterator();
 		while (departmentIt.hasNext()) {
 			Department department = departmentIt.next();
@@ -2585,7 +2585,7 @@ public class DemoDataProvider {
 	}
 
 	private String getDepartmentName(int num) {
-		return String.format("department %s %d", prefix, num + 1);
+		return String.format("department_%s_%d", prefix, num + 1);
 	}
 
 	private String getDepartmentPassword(int num) {
@@ -3015,7 +3015,7 @@ public class DemoDataProvider {
 
 	private AuthenticationVO getRandomAuth(long departmentId) {
 		String departmentL10nKey = departmentDao.load(departmentId).getNameL10nKey();
-		int departmentNum = Integer.parseInt(departmentL10nKey.replaceFirst("department " + Pattern.quote(prefix) + " ", "")) - 1;
+		int departmentNum = Integer.parseInt(departmentL10nKey.replaceFirst("department_" + Pattern.quote(prefix) + "_", "")) - 1;
 		return getRandomAuth(departmentNum);
 	}
 
