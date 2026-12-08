@@ -1503,8 +1503,21 @@ div.timeline-event-content {
 	align-items: stretch;
 }
 
+/* a p:selectOneMenu adds its border outside the ctsms-control width (200px + 2px), the flex box
+   of the autocomplete cannot: the button reaches 2px past it (instead of the jQuery UI margin-right
+   of .1em), so both controls end at the same edge */
 .ui-autocomplete:has(> button.ui-button-icon-only) > button.ui-button-icon-only {
 	flex: 0 0 auto;
+	margin-right: -2px;
+}
+
+.ctsms-values-datagrid .ui-autocomplete:has(> button.ui-button-icon-only) > button.ui-button-icon-only {
+	margin-right: 0;
+}
+
+/* Chromium does not shrink the input below its width otherwise, and the button sticks out */
+.ui-autocomplete:has(> button.ui-button-icon-only) > .ui-inputfield {
+	min-width: 0;
 }
 
 .ui-autocomplete:has(> button.ui-button-icon-only) > button.ui-button-icon-only .ui-button-text {
