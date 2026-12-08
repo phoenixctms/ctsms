@@ -654,18 +654,18 @@
 										icon="ui-icon-refresh" ajax="true"
 										disabled="#{!teamMemberBean.created}"
 										update="team_member_list,team_member_input" />
-									<p:commandButton immediate="true" ajax="false"
+									<p:splitButton immediate="true" ajax="false"
 										value="#{triallabels.export_team_members_button_label}"
 										icon="ui-icon ui-icon-xls">
 										<p:fileDownload
 											value="#{teamMemberBean.teamMembersExcelStreamedContent}" />
-									</p:commandButton>
-									<p:commandButton immediate="true" ajax="false"
-										value="#{triallabels.export_team_member_accounts_button_label}"
-										icon="ui-icon ui-icon-xls">
-										<p:fileDownload
-											value="#{teamMemberBean.teamMemberAccountsExcelStreamedContent}" />
-									</p:commandButton>
+										<p:menuitem immediate="true" ajax="false"
+											value="#{triallabels.export_team_member_accounts_button_label}"
+											icon="ctsms-menubar-icon ctsms-icon-xls">
+											<p:fileDownload
+												value="#{teamMemberBean.teamMemberAccountsExcelStreamedContent}" />
+										</p:menuitem>
+									</p:splitButton>
 								</p:toolbarGroup>
 								<p:separator />
 								<p:toolbarGroup align="right">

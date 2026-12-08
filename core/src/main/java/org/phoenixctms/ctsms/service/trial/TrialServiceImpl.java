@@ -110,7 +110,6 @@ import org.phoenixctms.ctsms.excel.ExcelWriterFactory;
 import org.phoenixctms.ctsms.excel.ProbandListExcelDefaultSettings;
 import org.phoenixctms.ctsms.excel.ProbandListExcelSettingCodes;
 import org.phoenixctms.ctsms.excel.ProbandListExcelWriter;
-import org.phoenixctms.ctsms.excel.TeamMemberAccountsExcelWriter;
 import org.phoenixctms.ctsms.excel.TeamMembersExcelDefaultSettings;
 import org.phoenixctms.ctsms.excel.TeamMembersExcelSettingCodes;
 import org.phoenixctms.ctsms.excel.TeamMembersExcelWriter;
@@ -6363,7 +6362,7 @@ public class TrialServiceImpl
 		TrialDao trialDao = this.getTrialDao();
 		Trial trial = CheckIDUtil.checkTrialId(trialId, trialDao);
 		TrialOutVO trialVO = trialDao.toTrialOutVO(trial);
-		TeamMembersExcelWriter writer = ExcelWriterFactory.createTeamMembersExcelWriter(!CoreUtil.isPassDecryption());
+		TeamMembersExcelWriter writer = ExcelWriterFactory.createTeamMembersExcelWriter(!CoreUtil.isPassDecryption(), TeamMembersExcelWriter.Styles.TEAM_MEMBERS);
 		writer.setTrial(trialVO);
 		Collection<TeamMember> members = trial.getMembers();
 		boolean showAddresses = Settings.getBoolean(TeamMembersExcelSettingCodes.SHOW_ADDRESSES, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.SHOW_ADDRESSES);
@@ -6565,7 +6564,8 @@ public class TrialServiceImpl
 
 	/**
 	 * The team members of a trial as input file of the account creator (persons only, one row each): site, person, e-mail
-	 * addresses, organisations, the user of the person (several: the first unlocked one) and the team member's role and flags.
+	 * addresses, the person's organisation (department) and its topmost parent organisation (institution), the user of the
+	 * person (several: the first unlocked one) and the team member's role and flags.
 	 * Address, mobile, OTP type and password validity stay empty, so a re-run of the file changes none of them.
 	 */
 	@Override
@@ -6574,7 +6574,7 @@ public class TrialServiceImpl
 		TrialDao trialDao = this.getTrialDao();
 		Trial trial = CheckIDUtil.checkTrialId(trialId, trialDao);
 		TrialOutVO trialVO = trialDao.toTrialOutVO(trial);
-		TeamMemberAccountsExcelWriter writer = new TeamMemberAccountsExcelWriter(!CoreUtil.isPassDecryption());
+		TeamMembersExcelWriter writer = ExcelWriterFactory.createTeamMembersExcelWriter(!CoreUtil.isPassDecryption(), TeamMembersExcelWriter.Styles.ACCOUNTS);
 		writer.setTrial(trialVO);
 		TeamMemberDao teamMemberDao = this.getTeamMemberDao();
 		Collection<TeamMember> members = trial.getMembers();
@@ -6589,19 +6589,19 @@ public class TrialServiceImpl
 			}
 			PersonContactParticulars particulars = staff.getPersonParticulars();
 			HashMap<String, Object> row = new HashMap<String, Object>();
-			row.put(TeamMemberAccountsExcelWriter.SITE_COLUMN, staff.getDepartment().getNameL10nKey());
-			row.put(TeamMemberAccountsExcelWriter.PREFIXED_TITLE_COLUMN, particulars.getPrefixedTitle1());
-			row.put(TeamMemberAccountsExcelWriter.FIRST_NAME_COLUMN, particulars.getFirstName());
-			row.put(TeamMemberAccountsExcelWriter.LAST_NAME_COLUMN, particulars.getLastName());
-			row.put(TeamMemberAccountsExcelWriter.POSTPOSITIONED_TITLE_COLUMN, particulars.getPostpositionedTitle1());
+			row.put(TeamMembersExcelWriter.ACCOUNTS_SITE_COLUMN, staff.getDepartment().getNameL10nKey());
+			row.put(TeamMembersExcelWriter.ACCOUNTS_PREFIXED_TITLE_COLUMN, particulars.getPrefixedTitle1());
+			row.put(TeamMembersExcelWriter.ACCOUNTS_FIRST_NAME_COLUMN, particulars.getFirstName());
+			row.put(TeamMembersExcelWriter.ACCOUNTS_LAST_NAME_COLUMN, particulars.getLastName());
+			row.put(TeamMembersExcelWriter.ACCOUNTS_POSTPOSITIONED_TITLE_COLUMN, particulars.getPostpositionedTitle1());
 			if (particulars.getDateOfBirth() != null) {
-				row.put(TeamMemberAccountsExcelWriter.DATE_OF_BIRTH_COLUMN,
-						CommonUtil.formatDate(particulars.getDateOfBirth(), TeamMemberAccountsExcelWriter.DATE_PATTERN));
+				row.put(TeamMembersExcelWriter.ACCOUNTS_DATE_OF_BIRTH_COLUMN,
+						CommonUtil.formatDate(particulars.getDateOfBirth(), TeamMembersExcelWriter.ACCOUNTS_DATE_PATTERN));
 			}
 			if (particulars.getGender() != null) {
-				row.put(TeamMemberAccountsExcelWriter.SEX_COLUMN, particulars.getGender().name());
+				row.put(TeamMembersExcelWriter.ACCOUNTS_SEX_COLUMN, particulars.getGender().name());
 			}
-			row.put(TeamMemberAccountsExcelWriter.CATEGORY_COLUMN, staff.getCategory().getNameL10nKey());
+			row.put(TeamMembersExcelWriter.ACCOUNTS_CATEGORY_COLUMN, staff.getCategory().getNameL10nKey());
 			ArrayList<StaffContactDetailValue> emails = new ArrayList<StaffContactDetailValue>();
 			Iterator<StaffContactDetailValue> contactsIt = staff.getContactDetailValues().iterator();
 			while (contactsIt.hasNext()) {
@@ -6619,32 +6619,32 @@ public class TrialServiceImpl
 				}
 				emailList.append(emailsIt.next().getValue());
 			}
-			row.put(TeamMemberAccountsExcelWriter.EMAIL_COLUMN, emailList.toString());
-			// the person's organisation (department) and its parent (institution):
+			row.put(TeamMembersExcelWriter.ACCOUNTS_EMAIL_COLUMN, emailList.toString());
+			// the person's organisation (department) and its topmost parent organisation (institution):
 			Staff department = staff.getParent();
 			if (department != null && !department.isPerson()) {
-				row.put(TeamMemberAccountsExcelWriter.DEPARTMENT_COLUMN, department.getOrganisationParticulars().getOrganisationName());
-				Staff institution = department.getParent();
-				if (institution != null && !institution.isPerson()) {
-					row.put(TeamMemberAccountsExcelWriter.INSTITUTION_COLUMN, institution.getOrganisationParticulars().getOrganisationName());
+				row.put(TeamMembersExcelWriter.ACCOUNTS_DEPARTMENT_COLUMN, department.getOrganisationParticulars().getOrganisationName());
+				Staff institution = getTopmostOrganisation(department);
+				if (institution != null) {
+					row.put(TeamMembersExcelWriter.ACCOUNTS_INSTITUTION_COLUMN, institution.getOrganisationParticulars().getOrganisationName());
 				}
 			}
-			row.put(TeamMemberAccountsExcelWriter.TRIAL_COLUMN, trial.getName());
+			row.put(TeamMembersExcelWriter.ACCOUNTS_TRIAL_COLUMN, trial.getName());
 			User user = getAccountUser(staff);
 			if (user != null) {
 				if (!user.getDepartment().getId().equals(staff.getDepartment().getId())) {
-					row.put(TeamMemberAccountsExcelWriter.USER_SITE_COLUMN, user.getDepartment().getNameL10nKey());
+					row.put(TeamMembersExcelWriter.ACCOUNTS_USER_SITE_COLUMN, user.getDepartment().getNameL10nKey());
 				}
-				row.put(TeamMemberAccountsExcelWriter.LANGUAGE_COLUMN, user.getLocale());
-				row.put(TeamMemberAccountsExcelWriter.USERNAME_COLUMN, user.getName());
-				row.put(TeamMemberAccountsExcelWriter.AUTH_METHOD_COLUMN, user.getAuthMethod() != null ? user.getAuthMethod().name() : null);
+				row.put(TeamMembersExcelWriter.ACCOUNTS_LANGUAGE_COLUMN, user.getLocale());
+				row.put(TeamMembersExcelWriter.ACCOUNTS_USERNAME_COLUMN, user.getName());
+				row.put(TeamMembersExcelWriter.ACCOUNTS_AUTH_METHOD_COLUMN, user.getAuthMethod() != null ? user.getAuthMethod().name() : null);
 				if (user.getParent() != null) {
-					row.put(TeamMemberAccountsExcelWriter.PARENT_USER_COLUMN, user.getParent().getName());
+					row.put(TeamMembersExcelWriter.ACCOUNTS_PARENT_USER_COLUMN, user.getParent().getName());
 				}
 			}
-			row.put(TeamMemberAccountsExcelWriter.ROLE_COLUMN, member.getRole().getNameL10nKey());
-			row.put(TeamMemberAccountsExcelWriter.SIGN_COLUMN, member.isSign() ? TeamMemberAccountsExcelWriter.YES : TeamMemberAccountsExcelWriter.NO);
-			row.put(TeamMemberAccountsExcelWriter.VERIFY_COLUMN, member.isVerify() ? TeamMemberAccountsExcelWriter.YES : TeamMemberAccountsExcelWriter.NO);
+			row.put(TeamMembersExcelWriter.ACCOUNTS_ROLE_COLUMN, member.getRole().getNameL10nKey());
+			row.put(TeamMembersExcelWriter.ACCOUNTS_SIGN_COLUMN, member.isSign() ? TeamMembersExcelWriter.ACCOUNTS_YES : TeamMembersExcelWriter.ACCOUNTS_NO);
+			row.put(TeamMembersExcelWriter.ACCOUNTS_VERIFY_COLUMN, member.isVerify() ? TeamMembersExcelWriter.ACCOUNTS_YES : TeamMembersExcelWriter.ACCOUNTS_NO);
 			VOs.add(teamMemberDao.toTeamMemberOutVO(member));
 			rows.put(member.getId(), row);
 		}
@@ -6658,6 +6658,18 @@ public class TrialServiceImpl
 		ServiceUtil.logSystemMessage(trial, result.getTrial(), CommonUtil.dateToTimestamp(result.getContentTimestamp()), user, SystemMessageCodes.TEAM_MEMBERS_EXPORTED, result,
 				null, this.getJournalEntryDao());
 		return result;
+	}
+
+	// the topmost organisation above an organisation (none: it has no parent organisation)
+	private static Staff getTopmostOrganisation(Staff organisation) {
+		Staff topmost = null;
+		HashSet<Long> visited = new HashSet<Long>();
+		Staff parent = organisation.getParent();
+		while (parent != null && !parent.isPerson() && visited.add(parent.getId())) {
+			topmost = parent;
+			parent = parent.getParent();
+		}
+		return topmost;
 	}
 
 	// the user of a person for the account creator: the first unlocked one (by id), else the first one
