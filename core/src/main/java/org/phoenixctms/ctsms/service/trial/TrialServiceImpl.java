@@ -6632,7 +6632,7 @@ public class TrialServiceImpl
 			row.put(TeamMemberAccountsExcelWriter.TRIAL_COLUMN, trial.getName());
 			User user = getAccountUser(staff);
 			if (user != null) {
-				if (!user.getDepartment().equals(staff.getDepartment())) {
+				if (!user.getDepartment().getId().equals(staff.getDepartment().getId())) {
 					row.put(TeamMemberAccountsExcelWriter.USER_SITE_COLUMN, user.getDepartment().getNameL10nKey());
 				}
 				row.put(TeamMemberAccountsExcelWriter.LANGUAGE_COLUMN, user.getLocale());
