@@ -1,10 +1,12 @@
 package org.phoenixctms.ctsms.query;
 
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 
 import org.hibernate.Criteria;
 import org.hibernate.criterion.CriteriaSpecification;
+import org.hibernate.impl.CriteriaImpl;
 import org.phoenixctms.ctsms.util.AssociationPath;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
@@ -55,6 +57,23 @@ public class SubCriteriaMap {
 		}
 	}
 
+	/**
+	 * The join of an association the query already has, also if it was created without this map (Hibernate does not allow to join
+	 * it again: "duplicate association path"); null if there is none.
+	 */
+	private Criteria getJoinedCriteria(Criteria parent, String association) {
+		if (criteria instanceof CriteriaImpl) {
+			Iterator it = ((CriteriaImpl) criteria).iterateSubcriteria();
+			while (it.hasNext()) {
+				CriteriaImpl.Subcriteria joined = (CriteriaImpl.Subcriteria) it.next();
+				if (joined.getParent() == parent && joined.getPath().equals(association)) {
+					return joined;
+				}
+			}
+		}
+		return null;
+	}
+
 	private Criteria createCriteria(AssociationPath fullyQualifiedPropertyName, boolean isPropertyAssociation, int... joinTypes) {
 		return createCriteria(fullyQualifiedPropertyName, isPropertyAssociation, null, joinTypes);
 	}
@@ -70,7 +89,10 @@ public class SubCriteriaMap {
 					subCriteria = propertyPathMap.get(path);
 					propertyClass = propertyClassMap.get(path);
 				} else {
-					if (!isPropertyAssociation && alias != null && alias.length() > 0 && i == fullyQualifiedPropertyName.getPathDepth() - 1) {
+					Criteria joinedCriteria = getJoinedCriteria(subCriteria, fullyQualifiedPropertyName.getPathElement(i));
+					if (joinedCriteria != null) {
+						subCriteria = joinedCriteria;
+					} else if (!isPropertyAssociation && alias != null && alias.length() > 0 && i == fullyQualifiedPropertyName.getPathDepth() - 1) {
 						subCriteria = subCriteria.createCriteria(fullyQualifiedPropertyName.getPathElement(i), alias, getJoinType(joinTypes, i));
 					} else {
 						subCriteria = subCriteria.createCriteria(fullyQualifiedPropertyName.getPathElement(i), getJoinType(joinTypes, i));
@@ -83,7 +105,10 @@ public class SubCriteriaMap {
 			path = fullyQualifiedPropertyName.getFullQualifiedPropertyName();
 			if (isPropertyAssociation) {
 				if (!propertyPathMap.containsKey(path)) {
-					if (alias != null && alias.length() > 0) {
+					Criteria joinedCriteria = getJoinedCriteria(subCriteria, fullyQualifiedPropertyName.getPropertyName());
+					if (joinedCriteria != null) {
+						subCriteria = joinedCriteria;
+					} else if (alias != null && alias.length() > 0) {
 						subCriteria = subCriteria.createCriteria(fullyQualifiedPropertyName.getPropertyName(), alias, getJoinType(joinTypes, -1));
 					} else {
 						subCriteria = subCriteria.createCriteria(fullyQualifiedPropertyName.getPropertyName(), getJoinType(joinTypes, -1));
