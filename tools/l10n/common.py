@@ -84,7 +84,8 @@ NOT_TRANSLATED = {'proband_citizenship_preset', 'proband_address_country_name_pr
 # bundles whose values are the e-mail template files the code loads as they are (NotificationDaoImpl, OTP registration):
 # a language names its own <template>-<lang>.vsl if it exists, otherwise the English template; never translated
 TEMPLATE_BUNDLES = ('core/src/main/resources/ctsms-notificationmessagetemplates',
-                    'core/src/main/resources/ctsms-otpregistrationinfomessagetemplates')
+                    'core/src/main/resources/ctsms-otpregistrationinfomessagetemplates',
+                    'core/src/main/resources/ctsms-otpmessagetemplates')
 
 
 def template_file(en, lang):
