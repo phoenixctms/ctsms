@@ -37368,6 +37368,23 @@
 							</xmi:Extension>
 							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1470480504931_195866_6344' visibility='public'/>
 						</ownedAttribute>
+						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1796937417369_899381_26779' name='repeatable' visibility='public'>
+							<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_736816_6'>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<referenceExtension referentPath='datatype::boolean' referentType='DataType'/>
+								</xmi:Extension>
+							</type>
+							<xmi:Extension extender='MagicDraw UML 17.0'>
+								<modelExtension>
+									<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937417376_303720_26780' visibility='public' value='1'/>
+								</modelExtension>
+							</xmi:Extension>
+							<xmi:Extension extender='MagicDraw UML 17.0'>
+								<modelExtension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937417412_739579_26781' visibility='public' value='1'/>
+								</modelExtension>
+							</xmi:Extension>
+						</ownedAttribute>
 					</packagedElement>
 					<packagedElement xmi:type='uml:Class' xmi:id='_17_0_1_90a0291_1456578881494_126817_8223' name='ECRFOutVO' visibility='public'>
 						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1456579207493_420748_8349' name='id' visibility='public'>
@@ -37644,6 +37661,23 @@
 								</modelExtension>
 							</xmi:Extension>
 							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1526550500280_539816_5433' visibility='public'/>
+						</ownedAttribute>
+						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1796937417419_323808_26782' name='repeatable' visibility='public'>
+							<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_736816_6'>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<referenceExtension referentPath='datatype::boolean' referentType='DataType'/>
+								</xmi:Extension>
+							</type>
+							<xmi:Extension extender='MagicDraw UML 17.0'>
+								<modelExtension>
+									<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937417444_465939_26783' visibility='public' value='1'/>
+								</modelExtension>
+							</xmi:Extension>
+							<xmi:Extension extender='MagicDraw UML 17.0'>
+								<modelExtension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937417469_770502_26784' visibility='public' value='1'/>
+								</modelExtension>
+							</xmi:Extension>
 						</ownedAttribute>
 					</packagedElement>
 					<packagedElement xmi:type='uml:Association' xmi:id='_17_0_1_90a0291_1456579266369_189500_8377' visibility='public'>
@@ -38584,6 +38618,19 @@
 							</xmi:Extension>
 							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598133871721_601937_5438' visibility='public'/>
 						</ownedAttribute>
+						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1796937417704_389748_26794' name='repeatIndex' visibility='public'>
+							<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+								</xmi:Extension>
+							</type>
+							<xmi:Extension extender='MagicDraw UML 17.0'>
+								<modelExtension>
+									<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937417720_537750_26795' visibility='public' value='1'/>
+								</modelExtension>
+							</xmi:Extension>
+							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937417770_264965_26796' visibility='public'/>
+						</ownedAttribute>
 					</packagedElement>
 					<packagedElement xmi:type='uml:Association' xmi:id='_17_0_1_90a0291_1456596208590_388163_10346' visibility='public'>
 						<memberEnd xmi:idref='_17_0_1_90a0291_1456596208590_158019_10347'/>
@@ -38842,6 +38889,19 @@
 								</modelExtension>
 							</xmi:Extension>
 							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1793637557731_916640_11334' visibility='public'/>
+						</ownedAttribute>
+						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1796937417798_504820_26797' name='repeatIndex' visibility='public'>
+							<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+								</xmi:Extension>
+							</type>
+							<xmi:Extension extender='MagicDraw UML 17.0'>
+								<modelExtension>
+									<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937417811_537318_26798' visibility='public' value='1'/>
+								</modelExtension>
+							</xmi:Extension>
+							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937417858_302402_26799' visibility='public'/>
 						</ownedAttribute>
 					</packagedElement>
 					<packagedElement xmi:type='uml:Class' xmi:id='_17_0_1_90a0291_1456614915118_601163_10452' name='ECRFFieldValueJsonVO' visibility='public'>
@@ -39236,6 +39296,19 @@
 							</xmi:Extension>
 							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1795177869417_428036_12765' visibility='public'/>
 						</ownedAttribute>
+						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1796937417967_568771_26803' name='repeatIndex' visibility='public'>
+							<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+								</xmi:Extension>
+							</type>
+							<xmi:Extension extender='MagicDraw UML 17.0'>
+								<modelExtension>
+									<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937417987_907260_26804' visibility='public' value='1'/>
+								</modelExtension>
+							</xmi:Extension>
+							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937418017_619257_26805' visibility='public'/>
+						</ownedAttribute>
 					</packagedElement>
 					<packagedElement xmi:type='uml:Class' xmi:id='_17_0_1_90a0291_1456614930827_11726_10472' name='ECRFFieldValueOutVO' visibility='public'>
 						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1456616006339_234235_10670' name='id' visibility='public'>
@@ -39499,6 +39572,19 @@
 								</modelExtension>
 							</xmi:Extension>
 							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1793637747480_491271_11429' visibility='public'/>
+						</ownedAttribute>
+						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1796937417877_526001_26800' name='repeatIndex' visibility='public'>
+							<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+								</xmi:Extension>
+							</type>
+							<xmi:Extension extender='MagicDraw UML 17.0'>
+								<modelExtension>
+									<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937417886_328101_26801' visibility='public' value='1'/>
+								</modelExtension>
+							</xmi:Extension>
+							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937417932_813950_26802' visibility='public'/>
 						</ownedAttribute>
 					</packagedElement>
 					<packagedElement xmi:type='uml:Class' xmi:id='_17_0_1_90a0291_1456614946023_970333_10492' name='ECRFFieldValuesOutVO' visibility='public'>
@@ -40339,6 +40425,19 @@
 								</modelExtension>
 							</xmi:Extension>
 							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1778920105028_784159_4839' visibility='public'/>
+						</ownedAttribute>
+						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1796937418310_324617_26815' name='repeatIndex' visibility='public'>
+							<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+								</xmi:Extension>
+							</type>
+							<xmi:Extension extender='MagicDraw UML 17.0'>
+								<modelExtension>
+									<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937418325_437231_26816' visibility='public' value='1'/>
+								</modelExtension>
+							</xmi:Extension>
+							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937418353_963323_26817' visibility='public'/>
 						</ownedAttribute>
 					</packagedElement>
 					<packagedElement xmi:type='uml:Class' xmi:id='_17_0_1_90a0291_1470573269260_466899_5290' name='ECRFSectionProgressVO' visibility='public'>
@@ -41861,6 +41960,19 @@
 							</xmi:Extension>
 							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598007716048_672033_8886' visibility='public'/>
 						</ownedAttribute>
+						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1796937418039_590960_26806' name='repeatIndex' visibility='public'>
+							<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+								</xmi:Extension>
+							</type>
+							<xmi:Extension extender='MagicDraw UML 17.0'>
+								<modelExtension>
+									<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937418063_366711_26807' visibility='public' value='1'/>
+								</modelExtension>
+							</xmi:Extension>
+							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937418084_717079_26808' visibility='public'/>
+						</ownedAttribute>
 					</packagedElement>
 					<packagedElement xmi:type='uml:Class' xmi:id='_17_0_1_90a0291_1480022975903_87456_21171' name='ECRFFieldStatusEntryOutVO' visibility='public'>
 						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1480023233646_729514_21266' name='id' visibility='public'>
@@ -41995,6 +42107,19 @@
 								</modelExtension>
 							</xmi:Extension>
 							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598007935528_408307_10905' visibility='public'/>
+						</ownedAttribute>
+						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1796937418121_455811_26809' name='repeatIndex' visibility='public'>
+							<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+								</xmi:Extension>
+							</type>
+							<xmi:Extension extender='MagicDraw UML 17.0'>
+								<modelExtension>
+									<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937418156_411611_26810' visibility='public' value='1'/>
+								</modelExtension>
+							</xmi:Extension>
+							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937418168_906099_26811' visibility='public'/>
 						</ownedAttribute>
 					</packagedElement>
 					<packagedElement xmi:type='uml:Class' xmi:id='_17_0_1_90a0291_1480023069628_697381_21224' name='ECRFFieldStatusTypeVO' visibility='public'>
@@ -48866,6 +48991,19 @@
 								</modelExtension>
 							</xmi:Extension>
 							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598284448949_652655_7892' visibility='public'/>
+						</ownedAttribute>
+						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1796937418217_779161_26812' name='repeatIndex' visibility='public'>
+							<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+								</xmi:Extension>
+							</type>
+							<xmi:Extension extender='MagicDraw UML 17.0'>
+								<modelExtension>
+									<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937418259_549369_26813' visibility='public' value='1'/>
+								</modelExtension>
+							</xmi:Extension>
+							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937418279_786676_26814' visibility='public'/>
 						</ownedAttribute>
 					</packagedElement>
 					<packagedElement xmi:type='uml:Association' xmi:id='_17_0_1_90a0291_1598284332865_427984_7831' visibility='public'>
@@ -81237,6 +81375,19 @@
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597328858877_693579_8530' visibility='public'/>
 								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937418357_335436_26818' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937418383_773759_26819' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937418414_231907_26820' visibility='public'/>
+								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1457992818179_750326_4032' name='addSeries' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_736816_6'>
 										<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -81332,6 +81483,19 @@
 										</modelExtension>
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597319399832_946975_8431' visibility='public'/>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937418447_479996_26821' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937418448_130067_26822' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937418467_154710_26823' visibility='public'/>
 								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1457989350847_414513_3950' name='ecrfFieldId' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
@@ -81462,6 +81626,19 @@
 										</modelExtension>
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597421293443_155654_8580' visibility='public'/>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937418512_406711_26824' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937418538_964390_26825' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937418557_944784_26826' visibility='public'/>
 								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1457990759876_818627_3983' name='section' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
@@ -81608,6 +81785,19 @@
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597322669514_590060_8478' visibility='public'/>
 								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937418581_203495_26827' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937418625_196999_26828' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937418666_541367_26829' visibility='public'/>
+								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1458776485119_793821_4403' name='excludeAuditTrail' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_736816_6'>
 										<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -81688,6 +81878,19 @@
 										</modelExtension>
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597322827654_779702_8486' visibility='public'/>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937418680_930103_26830' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937418691_586045_26831' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937418706_867426_26832' visibility='public'/>
 								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1458772818734_52923_4371' name='section' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
@@ -82087,6 +82290,19 @@
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597322415135_778354_8462' visibility='public'/>
 								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937418724_870983_26833' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937418750_427306_26834' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937418794_452938_26835' visibility='public'/>
+								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1562766223157_324285_2807' name='fieldQuery' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
 										<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -82163,6 +82379,19 @@
 										</modelExtension>
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597323031051_800223_8495' visibility='public'/>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937418796_497203_26836' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937418803_928616_26837' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937418817_678827_26838' visibility='public'/>
 								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1458788491043_378669_4489' name='section' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
@@ -82663,6 +82892,19 @@
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598386074864_123724_8013' visibility='public'/>
 								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937418853_253987_26839' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937418888_673323_26840' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937418921_715805_26841' visibility='public'/>
+								</ownedParameter>
 							</ownedOperation>
 							<ownedOperation xmi:type='uml:Operation' xmi:id='_17_0_1_90a0291_1469394455892_91139_5590' name='setEcrfStatusEntry' visibility='public'>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1469394455892_623109_5591' name='return' visibility='public' direction='return' type='_17_0_1_90a0291_1456596160134_997206_10306'>
@@ -82727,6 +82969,19 @@
 										</modelExtension>
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598385982352_247501_8001' visibility='public'/>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937418931_297975_26842' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937418974_634345_26843' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937418991_831597_26844' visibility='public'/>
 								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1470008752672_966896_4111' name='version' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
@@ -82833,6 +83088,19 @@
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598450034279_80245_8051' visibility='public'/>
 								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937419009_804876_26845' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937419056_556760_26846' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937419091_676034_26847' visibility='public'/>
+								</ownedParameter>
 							</ownedOperation>
 							<ownedOperation xmi:type='uml:Operation' xmi:id='_17_0_1_90a0291_1469834131011_771812_3387' name='getEcrfSignature' visibility='public'>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1469834131011_262462_3388' name='return' visibility='public' direction='return' type='_17_0_1_90a0291_1354413143679_253705_6977'/>
@@ -82891,6 +83159,19 @@
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598449855313_638398_8042' visibility='public'/>
 								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937419128_336379_26848' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937419138_746325_26849' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937419172_615923_26850' visibility='public'/>
+								</ownedParameter>
 							</ownedOperation>
 							<ownedOperation xmi:type='uml:Operation' xmi:id='_17_0_1_90a0291_1469932737264_584142_5618' name='getEcrfStatusEntryCount' visibility='public'>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1469932737264_490868_5619' name='return' visibility='public' direction='return'>
@@ -82946,6 +83227,19 @@
 										</modelExtension>
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598385066351_292761_7951' visibility='public'/>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937419207_141222_26851' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937419222_678588_26852' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937419236_883067_26853' visibility='public'/>
 								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1469932792972_77727_5631' name='ecrfStatusTypeId' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
@@ -83228,6 +83522,19 @@
 										</modelExtension>
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598102534325_417185_11011' visibility='public'/>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937419257_243550_26854' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937419295_414273_26855' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937419296_915223_26856' visibility='public'/>
 								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1470882765122_765484_4886' name='sectionDetail' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_736816_6'>
@@ -83773,6 +84080,19 @@
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597569311523_869690_8593' visibility='public'/>
 								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937419328_868937_26857' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937419331_601894_26858' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937419344_171513_26859' visibility='public'/>
+								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1747756490359_165587_3441' name='ecrfStatusTypeId' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
 										<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -83925,6 +84245,19 @@
 										</modelExtension>
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597330462635_573146_8541' visibility='public'/>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937419377_383580_26860' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937419396_566550_26861' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937419412_563354_26862' visibility='public'/>
 								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1472436933085_133529_5493' name='section' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
@@ -84239,6 +84572,19 @@
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598021968182_169552_10956' visibility='public'/>
 								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937419442_847137_26863' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937419478_420977_26864' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937419492_317124_26865' visibility='public'/>
+								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1482199929701_49841_4277' name='ecrfFieldId' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
 										<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -84389,6 +84735,19 @@
 										</modelExtension>
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598020632728_935073_10922' visibility='public'/>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937419522_522599_26866' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937419534_762335_26867' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937419551_842395_26868' visibility='public'/>
 								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1482069671359_100977_3993' name='ecrfFieldId' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
@@ -84549,6 +84908,19 @@
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598022244789_384723_10969' visibility='public'/>
 								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937419576_748156_26869' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937419600_334042_26870' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937419627_591776_26871' visibility='public'/>
+								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1483266414452_489176_4353' name='last' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_736816_6'>
 										<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -84678,6 +85050,19 @@
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598022278869_39768_10977' visibility='public'/>
 								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937419650_633480_26872' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937419671_449997_26873' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937419677_364949_26874' visibility='public'/>
+								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1482074393573_593973_4164' name='section' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
 										<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -84799,6 +85184,19 @@
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597331811696_73428_8556' visibility='public'/>
 								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937419704_755871_26875' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937419729_643580_26876' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937419741_750455_26877' visibility='public'/>
+								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1482075857027_374459_4211' name='section' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
 										<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -84903,6 +85301,19 @@
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597331825606_335254_8564' visibility='public'/>
 								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937419742_714264_26878' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937419778_659699_26879' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937419807_967780_26880' visibility='public'/>
+								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1495678388982_437568_4460' name='sort' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_736816_6'>
 										<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -84977,6 +85388,19 @@
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598021135372_920485_10933' visibility='public'/>
 								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937419825_269864_26881' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937419831_951381_26882' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937419876_764036_26883' visibility='public'/>
+								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1482771294495_474933_5177' name='ecrfFieldId' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
 										<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -85047,6 +85471,19 @@
 										</modelExtension>
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597319256431_65917_8423' visibility='public'/>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937419921_895043_26884' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937419960_816874_26885' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937419989_214356_26886' visibility='public'/>
 								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1482938089040_405187_6848' name='ecrfFieldId' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
@@ -85179,6 +85616,19 @@
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598023023682_324475_10997' visibility='public'/>
 								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937420019_888468_26887' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937420022_497433_26888' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937420028_318642_26889' visibility='public'/>
+								</ownedParameter>
 							</ownedOperation>
 							<ownedOperation xmi:type='uml:Operation' xmi:id='_17_0_1_90a0291_1492299253213_212623_4458' name='exportAuditTrail' visibility='public'>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1492299253229_337902_4459' name='return' visibility='public' direction='return' type='_17_0_1_90a0291_1492298213768_609401_4276'/>
@@ -85241,6 +85691,19 @@
 										</modelExtension>
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597331185643_320271_8550' visibility='public'/>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937420062_944234_26890' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937420069_291420_26891' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937420107_425645_26892' visibility='public'/>
 								</ownedParameter>
 							</ownedOperation>
 							<ownedOperation xmi:type='uml:Operation' xmi:id='_17_0_1_90a0291_1492854544203_407818_4286' name='getProbandListEntryTagJsonValues' visibility='public'>
@@ -85364,6 +85827,19 @@
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597334216953_957469_8572' visibility='public'/>
 								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937420149_370411_26893' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937420168_709902_26894' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937420176_562176_26895' visibility='public'/>
+								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1493568142575_658130_4293' name='section' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
 										<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -85376,6 +85852,72 @@
 										</modelExtension>
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1493568142575_858632_4303' visibility='public'/>
+								</ownedParameter>
+							</ownedOperation>
+							<ownedOperation xmi:type='uml:Operation' xmi:id='_17_0_1_90a0291_1796937423335_923547_27017' name='getEcrfMaxRepeatIndex' visibility='public'>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937423376_856292_27018' name='return' visibility='public' direction='return'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937423402_982334_27019' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937423451_881142_27020' visibility='public'/>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937423462_453689_27021' name='auth' visibility='public' type='_17_0_1_90a0291_1335839035622_228512_4055'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937423503_826107_27022' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937423528_806205_27023' visibility='public'/>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937423562_826667_27024' name='probandListEntryId' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937423603_363228_27025' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937423652_243700_27026' visibility='public'/>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937423668_382760_27027' name='ecrfId' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937423686_903432_27028' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937423689_879519_27029' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937423696_390414_27030' name='visitId' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937423741_123631_27031' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937423773_977996_27032' visibility='public'/>
 								</ownedParameter>
 							</ownedOperation>
 							<ownedOperation xmi:type='uml:Operation' xmi:id='_17_0_1_90a0291_1494029369100_315600_4289' name='clearEcrfFieldValues' visibility='public'>
@@ -85438,6 +85980,19 @@
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597319030681_403968_8416' visibility='public'/>
 								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937420218_327488_26896' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937420259_128908_26897' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937420265_697302_26898' visibility='public'/>
+								</ownedParameter>
 							</ownedOperation>
 							<ownedOperation xmi:type='uml:Operation' xmi:id='_17_0_1_90a0291_1494029369107_105566_4290' name='clearEcrfFieldValues' visibility='public'>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1494029369126_490834_4298' name='return' visibility='public' direction='return' type='_17_0_1_90a0291_1456614930827_11726_10472'>
@@ -85498,6 +86053,19 @@
 										</modelExtension>
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597319007421_336255_8406' visibility='public'/>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937420301_963745_26899' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937420317_213917_26900' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937420319_458453_26901' visibility='public'/>
 								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1494029369129_416938_4301' name='section' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
@@ -85601,6 +86169,19 @@
 										</modelExtension>
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598021718962_887756_10941' visibility='public'/>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937420336_933929_26902' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937420349_135761_26903' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937420381_236001_26904' visibility='public'/>
 								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1495402719440_473054_4469' name='last' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_736816_6'>
@@ -85709,6 +86290,19 @@
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598021830978_379960_10948' visibility='public'/>
 								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937420426_475424_26905' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937420474_729049_26906' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937420520_901620_26907' visibility='public'/>
+								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1495403162664_437828_4501' name='section' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
 										<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -85796,6 +86390,19 @@
 										</modelExtension>
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598102217147_284458_11004' visibility='public'/>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937420541_919618_26908' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937420553_612895_26909' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937420570_553342_26910' visibility='public'/>
 								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1496154594068_499114_4084' name='section' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
@@ -87248,6 +87855,19 @@
 										</modelExtension>
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1795561183158_72714_3110' visibility='public'/>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937420613_531323_26911' name='repeatIndex' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937420651_378424_26912' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937420658_956028_26913' visibility='public'/>
 								</ownedParameter>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1795561183156_158632_3100' name='section' visibility='public'>
 									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
@@ -136412,6 +137032,23 @@
 								</modelExtension>
 							</xmi:Extension>
 						</ownedAttribute>
+						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1796937417306_624354_26776' name='repeatable' visibility='public' isUnique='false'>
+							<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_736816_6'>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<referenceExtension referentPath='datatype::boolean' referentType='DataType'/>
+								</xmi:Extension>
+							</type>
+							<xmi:Extension extender='MagicDraw UML 17.0'>
+								<modelExtension>
+									<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937417327_859365_26777' visibility='public' value='1'/>
+								</modelExtension>
+							</xmi:Extension>
+							<xmi:Extension extender='MagicDraw UML 17.0'>
+								<modelExtension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937417364_835385_26778' visibility='public' value='1'/>
+								</modelExtension>
+							</xmi:Extension>
+						</ownedAttribute>
 						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1538817607967_225645_4546' name='charge' visibility='public' isUnique='false'>
 							<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_489135_44'>
 								<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -137180,6 +137817,19 @@
 							</xmi:Extension>
 							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598133605601_930693_5383' visibility='public'/>
 						</ownedAttribute>
+						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1796937417653_370917_26791' name='repeatIndex' visibility='public' isUnique='false'>
+							<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+								</xmi:Extension>
+							</type>
+							<xmi:Extension extender='MagicDraw UML 17.0'>
+								<modelExtension>
+									<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937417665_762293_26792' visibility='public' value='1'/>
+								</modelExtension>
+							</xmi:Extension>
+							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937417700_618087_26793' visibility='public'/>
+						</ownedAttribute>
 						<ownedOperation xmi:type='uml:Operation' xmi:id='_17_0_1_90a0291_1469393347720_62563_5547' name='findByListEntryEcrfVisit' visibility='public' isStatic='true'>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1469393347720_669312_5548' name='return' visibility='public' direction='return' type='_17_0_1_90a0291_1456521760472_200925_3961'>
 								<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -137236,6 +137886,19 @@
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598352614602_432512_7912' visibility='public'/>
 							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937420669_365480_26914' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937420685_309483_26915' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937420693_351254_26916' visibility='public'/>
+							</ownedParameter>
 						</ownedOperation>
 						<ownedOperation xmi:type='uml:Operation' xmi:id='_17_0_1_90a0291_1469919115459_823212_5542' name='getCount' visibility='public' isStatic='true'>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1469919115459_447403_5543' name='return' visibility='public' direction='return'>
@@ -137283,6 +137946,19 @@
 									</modelExtension>
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598352940875_577536_7933' visibility='public'/>
+							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937420730_862794_26917' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937420768_914560_26918' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937420792_744787_26919' visibility='public'/>
 							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1469919224940_840006_5558' name='ecrfStatusTypeId' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
@@ -137419,6 +138095,19 @@
 									</modelExtension>
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598352781145_599741_7922' visibility='public'/>
+							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937420797_235319_26920' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937420844_358004_26921' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937420894_587962_26922' visibility='public'/>
 							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1492182806730_175745_4685' name='validationStatus' visibility='public' type='_17_0_1_90a0291_1482476703200_968618_6309'>
 								<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -137640,6 +138329,68 @@
 									</modelExtension>
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1598385805196_925229_7989' visibility='public'/>
+							</ownedParameter>
+						</ownedOperation>
+						<ownedOperation xmi:type='uml:Operation' xmi:id='_17_0_1_90a0291_1796937422946_699776_27004' name='getMaxRepeatIndex' visibility='public' isStatic='true'>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937422976_636117_27005' name='return' visibility='public' direction='return'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937423011_258787_27006' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937423059_922055_27007' visibility='public'/>
+							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937423071_536775_27008' name='probandListEntryId' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937423085_984850_27009' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937423132_277063_27010' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937423174_203092_27011' name='ecrfId' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937423182_327814_27012' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937423218_861391_27013' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937423249_859262_27014' name='visitId' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937423299_973692_27015' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937423312_780935_27016' visibility='public'/>
 							</ownedParameter>
 						</ownedOperation>
 					</packagedElement>
@@ -138794,6 +139545,19 @@
 							</xmi:Extension>
 							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1457994383621_165193_5159' visibility='public'/>
 						</ownedAttribute>
+						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1796937417479_754487_26785' name='repeatIndex' visibility='public' isUnique='false'>
+							<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+								</xmi:Extension>
+							</type>
+							<xmi:Extension extender='MagicDraw UML 17.0'>
+								<modelExtension>
+									<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937417511_171745_26786' visibility='public' value='1'/>
+								</modelExtension>
+							</xmi:Extension>
+							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937417559_326862_26787' visibility='public'/>
+						</ownedAttribute>
 						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1456524052282_822790_4838' name='listEntry' visibility='public' type='_17_0_1_90a0291_1322660414886_742493_3371' association='_17_0_1_90a0291_1456524052282_734967_4836'>
 							<xmi:Extension extender='MagicDraw UML 17.0'>
 								<modelExtension>
@@ -139017,6 +139781,19 @@
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597238202255_543122_7374' visibility='public'/>
 							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937420940_186482_26923' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937420952_492281_26924' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937420972_260015_26925' visibility='public'/>
+							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1457130511628_443427_4239' name='section' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
 									<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -139115,6 +139892,19 @@
 									</modelExtension>
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597237978554_718019_7365' visibility='public'/>
+							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937421011_515788_26926' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937421029_444410_26927' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937421036_612703_26928' visibility='public'/>
 							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1458381660317_784877_3645' name='excludeAuditTrail' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_736816_6'>
@@ -139217,6 +140007,19 @@
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597188920518_680833_7301' visibility='public'/>
 							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937421064_876946_26929' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937421098_538763_26930' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937421111_524449_26931' visibility='public'/>
+							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1458257364996_635476_3591' name='sort' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_736816_6'>
 									<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -139303,6 +140106,19 @@
 									</modelExtension>
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597188711846_685243_7290' visibility='public'/>
+							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937421138_400659_26932' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937421149_341106_26933' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937421169_732050_26934' visibility='public'/>
 							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1458258673173_242470_3605' name='ecrfFieldId' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
@@ -139434,6 +140250,19 @@
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597246021990_442027_7613' visibility='public'/>
 							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937421207_430158_26935' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937421232_124329_26936' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937421247_617991_26937' visibility='public'/>
+							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1458380256905_53934_3639' name='section' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
 									<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -139504,6 +140333,19 @@
 									</modelExtension>
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597189530477_292321_7326' visibility='public'/>
+							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937421270_420728_26938' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937421295_541954_26939' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937421313_712112_26940' visibility='public'/>
 							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1458411933219_936319_3672' name='section' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
@@ -139627,6 +140469,19 @@
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597245836630_768564_7606' visibility='public'/>
 							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937421344_417109_26941' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937421388_340409_26942' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937421431_763494_26943' visibility='public'/>
+							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1458520284442_771353_4824' name='ecrfFieldId' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
 									<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -139699,6 +140554,19 @@
 									</modelExtension>
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597236676341_572319_7348' visibility='public'/>
+							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937421443_489139_26944' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937421462_833256_26945' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937421490_631779_26946' visibility='public'/>
 							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1458788299066_694025_4457' name='section' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
@@ -139795,6 +140663,19 @@
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597236679781_791150_7353' visibility='public'/>
 							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937421536_765861_26947' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937421543_837512_26948' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937421564_232323_26949' visibility='public'/>
+							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1562804127259_80194_3269' name='fieldQuery' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
 									<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -139847,6 +140728,19 @@
 									</modelExtension>
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1466218767386_616244_3384' visibility='public'/>
+							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937421606_433914_26950' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937421638_846677_26951' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937421669_450111_26952' visibility='public'/>
 							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1466218767386_626521_3372' name='ecrfFieldId' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
@@ -140005,6 +140899,19 @@
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597189069492_693139_7310' visibility='public'/>
 							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937421680_644696_26953' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937421699_696801_26954' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937421711_701697_26955' visibility='public'/>
+							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1469478833069_691658_4225' name='sort' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_736816_6'>
 									<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -140088,6 +140995,19 @@
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597241205959_568858_7390' visibility='public'/>
 							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937421752_951976_26956' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937421760_371414_26957' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937421768_147817_26958' visibility='public'/>
+							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1492453309898_571612_4846' name='sort' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_736816_6'>
 									<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -140170,6 +141090,19 @@
 									</modelExtension>
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597241210979_629313_7395' visibility='public'/>
+							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937421807_974718_26959' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937421829_320617_26960' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937421833_203875_26961' visibility='public'/>
 							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1482070086569_58655_4031' name='section' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
@@ -140261,6 +141194,19 @@
 									</modelExtension>
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597189096063_425094_7316' visibility='public'/>
+							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937421837_280570_26962' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937421871_674063_26963' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937421899_163625_26964' visibility='public'/>
 							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1494030402372_561929_4708' name='section' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
@@ -140457,6 +141403,19 @@
 									</modelExtension>
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1708729839181_528234_4783' visibility='public'/>
+							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937421942_915039_26965' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937421983_480800_26966' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937422017_711918_26967' visibility='public'/>
 							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1708729839181_517671_4777' name='ecrfFieldId' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
@@ -142068,6 +143027,19 @@
 							</xmi:Extension>
 							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1479962755228_910955_20976' visibility='public'/>
 						</ownedAttribute>
+						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1796937417578_941454_26788' name='repeatIndex' visibility='public' isUnique='false'>
+							<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+								</xmi:Extension>
+							</type>
+							<xmi:Extension extender='MagicDraw UML 17.0'>
+								<modelExtension>
+									<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937417619_615407_26789' visibility='public' value='1'/>
+								</modelExtension>
+							</xmi:Extension>
+							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937417640_314055_26790' visibility='public'/>
+						</ownedAttribute>
 						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1479957471904_722096_20727' name='listEntry' visibility='public' type='_17_0_1_90a0291_1322660414886_742493_3371' association='_17_0_1_90a0291_1479957471904_365721_20726'>
 							<xmi:Extension extender='MagicDraw UML 17.0'>
 								<modelExtension>
@@ -142227,6 +143199,19 @@
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597940510821_440654_8729' visibility='public'/>
 							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937422019_518671_26968' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937422039_251978_26969' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937422044_974275_26970' visibility='public'/>
+							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1480120529971_35551_21600' name='sort' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_736816_6'>
 									<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -142330,6 +143315,19 @@
 									</modelExtension>
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597945004860_676300_8873' visibility='public'/>
+							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937422070_460459_26971' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937422112_857075_26972' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937422126_899518_26973' visibility='public'/>
 							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1483263952300_968607_3984' name='last' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_736816_6'>
@@ -142471,6 +143469,19 @@
 									</modelExtension>
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597941855499_13837_8785' visibility='public'/>
+							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937422171_694907_26974' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937422200_627404_26975' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937422210_483553_26976' visibility='public'/>
 							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1480126750983_203831_21637' name='ecrfFieldId' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
@@ -142650,6 +143661,19 @@
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597944984216_644578_8864' visibility='public'/>
 							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937422239_218510_26977' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937422273_337509_26978' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937422274_386052_26979' visibility='public'/>
+							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1482070222399_733457_4053' name='section' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
 									<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -142748,6 +143772,19 @@
 									</modelExtension>
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597940601477_32254_8738' visibility='public'/>
+							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937422291_789046_26980' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937422341_609849_26981' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937422374_489683_26982' visibility='public'/>
 							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1482073626449_682971_4086' name='ecrfFieldId' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
@@ -142861,6 +143898,19 @@
 									</modelExtension>
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597940948006_905483_8759' visibility='public'/>
+							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937422380_346198_26983' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937422408_121919_26984' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937422445_811740_26985' visibility='public'/>
 							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1482200040711_478148_4287' name='ecrfFieldId' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
@@ -143007,6 +144057,19 @@
 									</modelExtension>
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597941305345_341213_8767' visibility='public'/>
+							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937422478_667648_26986' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937422504_102766_26987' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937422517_427073_26988' visibility='public'/>
 							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1482774947414_77600_5199' name='last' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_736816_6'>
@@ -143244,6 +144307,19 @@
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597943551920_348477_8806' visibility='public'/>
 							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937422559_121447_26989' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937422570_292731_26990' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937422594_327133_26991' visibility='public'/>
+							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1492954145970_229279_4305' name='section' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
 									<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -143379,6 +144455,19 @@
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597940830917_332095_8749' visibility='public'/>
 							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937422641_220330_26992' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937422691_873856_26993' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937422695_252584_26994' visibility='public'/>
+							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1494691806618_838328_3201' name='section' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
 									<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -143499,6 +144588,19 @@
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597941740059_234209_8778' visibility='public'/>
 							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937422726_935308_26995' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937422768_744787_26996' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937422789_895719_26997' visibility='public'/>
+							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1495403790679_191705_4519' name='last' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_736816_6'>
 									<xmi:Extension extender='MagicDraw UML 17.0'>
@@ -143597,6 +144699,19 @@
 									</modelExtension>
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1597943428157_234655_8798' visibility='public'/>
+							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937422828_778097_26998' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937422832_659848_26999' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937422849_913816_27000' visibility='public'/>
 							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1495403972599_470258_4557' name='section' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_364079_66'>
@@ -143785,6 +144900,19 @@
 									</modelExtension>
 								</xmi:Extension>
 								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1708729908619_88677_4802' visibility='public'/>
+							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796937422854_238590_27001' name='repeatIndex' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1796937422887_415334_27002' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796937422931_463032_27003' visibility='public'/>
 							</ownedParameter>
 							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1708729908618_446391_4796' name='ecrfFieldId' visibility='public'>
 								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
