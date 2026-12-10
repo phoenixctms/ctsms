@@ -73,8 +73,8 @@ function _appendActivityFrame(svg, x, y, width, height) {
 // counts[day][hour], midnight at the bottom
 function _drawActivityHeatmap(root, data, id, title, label, counts, width) {
 	var margin = {
-		left : 100,
-		right : 110,
+		left : 180, // with the color bar
+		right : 20,
 		top : 8,
 		bottom : 26
 	};
@@ -134,8 +134,8 @@ function _drawActivityHeatmap(root, data, id, title, label, counts, width) {
 	}
 	_appendActivityFrame(svg, margin.left, margin.top, plotWidth, plotHeight);
 
-	// the color bar
-	var barX = right + 24;
+	// the color bar, left of the hours
+	var barX = 64;
 	var gradient = svg.append('defs').append('linearGradient').attr('id', id).attr('x1', 0).attr('x2', 0).attr('y1', 1).attr('y2', 0);
 	ACTIVITY_HEATMAP_STOPS.forEach(function(stop, i) {
 		gradient.append('stop').attr('offset', stop).attr('stop-color', ACTIVITY_HEATMAP_COLORS[i]);
@@ -145,11 +145,11 @@ function _drawActivityHeatmap(root, data, id, title, label, counts, width) {
 	var barY = d3.scaleLinear().domain([ 0, max ]).range([ bottom, margin.top ]);
 	barY.ticks(6).forEach(function(tick) {
 		if (tick % 1 == 0) {
-			_appendActivityTick(svg, barX + 20, barY(tick), barX + 24, barY(tick));
-			svg.append('text').attr('x', barX + 27).attr('y', barY(tick) + 4).text(_activityCount(tick));
+			_appendActivityTick(svg, barX - 4, barY(tick), barX, barY(tick));
+			svg.append('text').attr('x', barX - 8).attr('y', barY(tick) + 4).attr('text-anchor', 'end').text(_activityCount(tick));
 		}
 	});
-	svg.append('text').attr('transform', 'translate(' + (width - 6) + ',' + (margin.top + plotHeight / 2) + ') rotate(-90)').attr('text-anchor', 'middle').text(label);
+	svg.append('text').attr('transform', 'translate(14,' + (margin.top + plotHeight / 2) + ') rotate(-90)').attr('text-anchor', 'middle').text(label);
 
 	var marker = svg.append('rect').attr('class', 'ctsms-activity-marker').attr('width', cellWidth).attr('height', cellHeight).style('display', 'none');
 	svg.append('rect').attr('class', 'ctsms-activity-hit').attr('x', margin.left).attr('y', margin.top).attr('width', plotWidth).attr('height', plotHeight).on('mousemove',
