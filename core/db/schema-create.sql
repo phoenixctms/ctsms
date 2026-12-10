@@ -1216,6 +1216,18 @@
         primary key (ID)
     );
 
+    create table PASSWORD_UNLOCK (
+        ID BIGINT not null,
+        KEY_HASH CHARACTER VARYING(1024) not null unique,
+        CREATED TIMESTAMP WITHOUT TIME ZONE not null,
+        LAST_USED TIMESTAMP WITHOUT TIME ZONE,
+        IV BYTEA unique,
+        SALT BYTEA unique,
+        ENCRYPTED_PASSWORD BYTEA unique,
+        PASSWORD_FK BIGINT not null,
+        primary key (ID)
+    );
+
     create table PERMISSION (
         ID BIGINT not null,
         SERVICE_METHOD CHARACTER VARYING(1024) not null,
@@ -3174,6 +3186,11 @@
         add constraint PASSWORD_USER_FKC 
         foreign key (USER_FK) 
         references users;
+
+    alter table PASSWORD_UNLOCK 
+        add constraint PASSWORD_UNLOCK_PASSWORD_FKC 
+        foreign key (PASSWORD_FK) 
+        references PASSWORD;
 
     alter table PERSON_CONTACT_PARTICULARS 
         add constraint PERSON_CONTACT_PARTICULARS_CONTENT_TYPE_FKC 
