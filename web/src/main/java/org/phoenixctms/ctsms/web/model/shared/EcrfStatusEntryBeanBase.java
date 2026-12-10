@@ -787,7 +787,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 
 	public ECRFVisitVO getSelectedEcrfVisit() {
 		if (ecrf != null) {
-			return new ECRFVisitVO(ecrf, visit, repeatIndex);
+			return new ECRFVisitVO(repeatIndex, ecrf, visit);
 		} else {
 			return null;
 		}

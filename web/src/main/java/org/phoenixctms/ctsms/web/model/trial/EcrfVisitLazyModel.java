@@ -71,7 +71,7 @@ public class EcrfVisitLazyModel extends LazyDataModel<ECRFVisitVO> implements Se
 			}
 		}
 		if (ecrf != null) {
-			return new ECRFVisitVO(ecrf, visit, repeatIndex);
+			return new ECRFVisitVO(repeatIndex, ecrf, visit);
 		}
 		return null;
 	}
