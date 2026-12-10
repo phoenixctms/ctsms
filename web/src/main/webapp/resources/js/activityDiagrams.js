@@ -52,9 +52,8 @@ function _showActivityTooltip(title, lines) {
 	tooltip.style('left', Math.max(x, 0) + 'px').style('top', Math.max(y, 0) + 'px');
 }
 
-function _appendActivityDiagram(root, title) {
+function _appendActivityDiagram(root) {
 	var card = root.append('div').attr('class', 'ui-widget ctsms-activity-diagram');
-	card.append('div').attr('class', 'ctsms-activity-diagram-title').text(title);
 	return card.append('div').attr('class', 'ctsms-activity-diagram-body');
 }
 
@@ -86,7 +85,7 @@ function _drawActivityHeatmap(root, data, id, title, label, counts, width) {
 	var right = margin.left + plotWidth;
 	var bottom = margin.top + plotHeight;
 	var cellWidth = plotWidth / dayCount;
-	var svg = _appendActivitySvg(_appendActivityDiagram(root, title), title, width, bottom + margin.bottom);
+	var svg = _appendActivitySvg(_appendActivityDiagram(root), title, width, bottom + margin.bottom);
 	var max = 1;
 	for (var d = 0; d < dayCount; d++) {
 		max = Math.max(max, d3.max(counts[d]));
@@ -219,8 +218,8 @@ function _drawActivityBars(root, data, width) {
 			byIndex[row[2]].total += row[3];
 		}
 	}
-	var title = weekly ? data.texts.modulesWeekly : data.texts.modulesDaily;
-	var body = _appendActivityDiagram(root, title);
+	var title = data.texts.modules;
+	var body = _appendActivityDiagram(root);
 	var legend = body.append('div').attr('class', 'ctsms-activity-legend');
 	modules.forEach(function(module) {
 		if (module.total > 0) {
@@ -307,15 +306,20 @@ function _drawActivityBars(root, data, width) {
 	});
 }
 
-function showActivityDiagrams(containerId, data) {
+// the diagrams of the tabs, each is drawn when its tab is opened for the first time
+var _activityDiagrams = {};
+
+function showActivityDiagrams(data) {
 	_hideActivityTooltip();
-	var container = document.getElementById(containerId);
-	if (container == null || data == null) {
+	_activityDiagrams = {};
+	var ids = [ 'activity_diagram_entries', 'activity_diagram_logons', 'activity_diagram_modules' ];
+	ids.forEach(function(id) {
+		d3.select('#' + id).selectAll('*').remove();
+	});
+	jQuery('#activity_diagram_tabs').toggle(data != null);
+	if (data == null) {
 		return;
 	}
-	var root = d3.select(container);
-	root.selectAll('*').remove();
-	var width = Math.max(container.clientWidth - 18, 600); // without the padding and border of the diagram
 	var entries = [];
 	var logons = [];
 	for (var day = 0; day < data.days.length; day++) {
@@ -331,7 +335,27 @@ function showActivityDiagrams(containerId, data) {
 		entries[row[0]][row[1]] += row[3];
 		logons[row[0]][row[1]] += row[4];
 	}
-	_drawActivityHeatmap(root, data, containerId + '_entries', data.texts.entries, data.texts.entriesUnit, entries, width);
-	_drawActivityHeatmap(root, data, containerId + '_logons', data.texts.logons, data.texts.logonsUnit, logons, width);
-	_drawActivityBars(root, data, width);
+	_activityDiagrams[ids[0]] = function(root, width) {
+		_drawActivityHeatmap(root, data, ids[0], data.texts.entries, data.texts.entriesUnit, entries, width);
+	};
+	_activityDiagrams[ids[1]] = function(root, width) {
+		_drawActivityHeatmap(root, data, ids[1], data.texts.logons, data.texts.logonsUnit, logons, width);
+	};
+	_activityDiagrams[ids[2]] = function(root, width) {
+		_drawActivityBars(root, data, width);
+	};
+	drawActivityDiagrams();
+}
+
+// a hidden tab has no width
+function drawActivityDiagrams() {
+	_hideActivityTooltip();
+	Object.keys(_activityDiagrams).forEach(function(id) {
+		var container = document.getElementById(id);
+		if (container != null && container.clientWidth > 0) {
+			// without the padding and border of the diagram
+			_activityDiagrams[id](d3.select(container), Math.max(container.clientWidth - 18, 600));
+			delete _activityDiagrams[id];
+		}
+	});
 }

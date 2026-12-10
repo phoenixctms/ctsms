@@ -797,8 +797,7 @@ public interface MessageCodes {
 	public static final String ACTIVITY_DIAGRAM_ENTRIES_UNIT = "activity_diagram_entries_unit";
 	public static final String ACTIVITY_DIAGRAM_LOGONS_TITLE = "activity_diagram_logons_title";
 	public static final String ACTIVITY_DIAGRAM_LOGONS_UNIT = "activity_diagram_logons_unit";
-	public static final String ACTIVITY_DIAGRAM_MODULES_DAILY_TITLE = "activity_diagram_modules_daily_title";
-	public static final String ACTIVITY_DIAGRAM_MODULES_WEEKLY_TITLE = "activity_diagram_modules_weekly_title";
+	public static final String ACTIVITY_DIAGRAM_MODULES_TITLE = "activity_diagram_modules_title";
 	public static final String ACTIVITY_DIAGRAM_TOTAL = "activity_diagram_total";
 	public static final String ECRF_PROGRESS_OVERVIEW_MENU_ITEM_LABEL = "ecrf_progress_overview_menu_item_label";
 	public static final String RANDOMIZATION_CODE_OVERVIEW_MENU_ITEM_LABEL = "randomization_code_overview_menu_item_label";

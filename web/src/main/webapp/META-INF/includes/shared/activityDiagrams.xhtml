@@ -94,17 +94,32 @@
 					</h:panelGrid>
 				</h:panelGrid>
 			</p:panel>
-			<h:panelGroup id="activity_diagrams" layout="block"
-				styleClass="ui-datatable ui-widget ctsms-datatable">
-				<div class="ui-widget-content ui-corner-all ctsms-activity-content">
-					<p:messages globalOnly="true" />
-					<h:outputText value="#{labels.datatable_permission_empty_message}" rendered="#{activityBean.denied}" />
-					<h:outputText value="#{labels.activity_empty_message}" rendered="#{activityBean.emptyPeriod}" />
-					<div id="activity_diagrams_canvas"></div>
+			<h:panelGroup layout="block">
+				<!-- not updated, so the open tab stays open -->
+				<div id="activity_diagram_tabs" style="display: none;">
+					<p:tabView onTabShow="drawActivityDiagrams()">
+						<p:tab titleStyleClass="ctsms-tabtitle" title="#{messages.activity_diagram_entries_title}">
+							<div id="activity_diagram_entries"></div>
+						</p:tab>
+						<p:tab titleStyleClass="ctsms-tabtitle" title="#{messages.activity_diagram_logons_title}">
+							<div id="activity_diagram_logons"></div>
+						</p:tab>
+						<p:tab titleStyleClass="ctsms-tabtitle" title="#{messages.activity_diagram_modules_title}">
+							<div id="activity_diagram_modules"></div>
+						</p:tab>
+					</p:tabView>
 				</div>
-				<script type="text/javascript">
-					showActivityDiagrams('activity_diagrams_canvas', #{activityBean.json});
-				</script>
+				<h:panelGroup id="activity_diagrams" layout="block">
+					<p:messages globalOnly="true" />
+					<h:panelGroup layout="block" rendered="#{activityBean.denied or activityBean.emptyPeriod}"
+						styleClass="ui-datatable ui-widget ui-widget-content ui-corner-all ctsms-activity-content">
+						<h:outputText value="#{labels.datatable_permission_empty_message}" rendered="#{activityBean.denied}" />
+						<h:outputText value="#{labels.activity_empty_message}" rendered="#{activityBean.emptyPeriod}" />
+					</h:panelGroup>
+					<script type="text/javascript">
+						showActivityDiagrams(#{activityBean.json});
+					</script>
+				</h:panelGroup>
 			</h:panelGroup>
 		</h:panelGrid>
 	</ui:composition>
