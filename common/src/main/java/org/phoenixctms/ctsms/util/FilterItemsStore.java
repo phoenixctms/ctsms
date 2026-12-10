@@ -8,6 +8,8 @@ public interface FilterItemsStore {
 
 	public Collection getFilterAuthenticationTypes();
 
+	public Collection getFilterAuthProviders();
+
 	public Collection getFilterBooleans();
 
 	public Collection getFilterContactDetailTypes();
