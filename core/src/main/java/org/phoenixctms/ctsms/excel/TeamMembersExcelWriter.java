@@ -51,6 +51,7 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 	public static final String ACCOUNTS_ROLE_COLUMN = "role";
 	public static final String ACCOUNTS_USERNAME_COLUMN = "username";
 	public static final String ACCOUNTS_AUTH_METHOD_COLUMN = "auth_method";
+	public static final String ACCOUNTS_AUTH_PROVIDER_COLUMN = "auth_provider";
 	public static final String ACCOUNTS_PARENT_USER_COLUMN = "parent_user";
 	public static final String ACCOUNTS_SIGN_COLUMN = "sign";
 	public static final String ACCOUNTS_VERIFY_COLUMN = "verify";
@@ -92,6 +93,7 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 			"country",
 			ACCOUNTS_SIGN_COLUMN,
 			ACCOUNTS_VERIFY_COLUMN,
+			ACCOUNTS_AUTH_PROVIDER_COLUMN, // last, as the columns are read by position
 	};
 	protected static final String ACCOUNTS_EXCEL_FILENAME_PREFIX = "team_member_accounts_";
 	protected static final String ACCOUNTS_SPREADSHEET_NAME = "accounts";
