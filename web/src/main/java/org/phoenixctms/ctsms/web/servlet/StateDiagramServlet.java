@@ -25,12 +25,13 @@ import org.phoenixctms.ctsms.vo.PrivacyConsentStatusTypeVO;
 import org.phoenixctms.ctsms.vo.ProbandListStatusTypeVO;
 import org.phoenixctms.ctsms.vo.TrialStatusTypeVO;
 import org.phoenixctms.ctsms.web.model.SessionScopeBean;
+import org.phoenixctms.ctsms.web.util.GetParamNames;
 import org.phoenixctms.ctsms.web.util.StateDiagram;
 import org.phoenixctms.ctsms.web.util.StateDiagram.State;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
 /**
- * The state diagrams of the tooltips, e.g. statediagram/trial_states.svg, in the language of the user.
+ * The state diagrams of the tooltips, e.g. statediagram.jsf?name=trial_states, in the language of the user.
  */
 public class StateDiagramServlet extends HttpServlet {
 
@@ -39,7 +40,6 @@ public class StateDiagramServlet extends HttpServlet {
 		public Collection<T> get(Long id) throws Exception;
 	}
 
-	private static final String FILE_EXTENSION = ".svg";
 	private static final String CONTENT_TYPE = "image/svg+xml;charset=UTF-8";
 
 	private static <T> StateDiagram createDiagram(Collection<T> initial, StatusTypeTransitions<T> transitions, Function<T, State> toState) throws Exception {
@@ -149,11 +149,11 @@ public class StateDiagramServlet extends HttpServlet {
 			response.sendError(HttpServletResponse.SC_FORBIDDEN);
 			return;
 		}
-		String path = request.getPathInfo();
+		String name = request.getParameter(GetParamNames.STATE_DIAGRAM_NAME.toString());
 		StateDiagram diagram = null;
 		try {
-			if (path != null && path.endsWith(FILE_EXTENSION)) {
-				diagram = createDiagram(path.substring(1, path.length() - FILE_EXTENSION.length()), sessionScopeBean.getAuthentication());
+			if (name != null) {
+				diagram = createDiagram(name, sessionScopeBean.getAuthentication());
 			}
 		} catch (AuthenticationException | AuthorisationException e) {
 			response.sendError(HttpServletResponse.SC_FORBIDDEN);

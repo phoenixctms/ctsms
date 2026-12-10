@@ -28,6 +28,7 @@ public enum GetParamNames {
 	USER_ID("userid"),
 	TRIAL_ID("trialid"),
 	PROBAND_ID("probandid"),
+	STATE_DIAGRAM_NAME("name"),
 	INPUT_FIELD_ID("inputfieldid"),
 	MASS_MAIL_ID("massmailid"),
 	DEPARTMENT_ID("departmentid"),
