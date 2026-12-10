@@ -48,6 +48,7 @@ public class StateDiagram {
 		}
 	}
 
+	private static final double SCALE = 0.8; // of the image
 	private static final double RADIUS = 40.0;
 	private static final double INITIAL_STATE_RADIUS = RADIUS + 5.0;
 	private static final double LOOP_HEIGHT = 30.0;
@@ -61,7 +62,7 @@ public class StateDiagram {
 	private static final Set<String> DARK_COLORS = new HashSet<String>(Arrays.asList("black", "blue", "brown", "darkblue", "darkgreen", "darkmagenta", "darkolivegreen",
 			"darkred", "darkslateblue", "darkslategray", "darkslategrey", "firebrick", "forestgreen", "green", "indigo", "maroon", "mediumblue", "midnightblue", "navy",
 			"purple", "saddlebrown"));
-	private static final String SVG_HEADER = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%1$s\" height=\"%2$s\" viewBox=\"%3$s %4$s %1$s %2$s\">\n"
+	private static final String SVG_HEADER = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%8$s\" height=\"%9$s\" viewBox=\"%3$s %4$s %1$s %2$s\">\n"
 			+ "<defs><marker id=\"arrow\" viewBox=\"0 0 10 10\" refX=\"10\" refY=\"5\" markerWidth=\"9\" markerHeight=\"9\" orient=\"auto-start-reverse\" markerUnits=\"userSpaceOnUse\">"
 			+ "<path d=\"M0 1L10 5L0 9z\" fill=\"#333333\"/></marker></defs>\n"
 			+ "<rect x=\"%3$s\" y=\"%4$s\" width=\"%1$s\" height=\"%2$s\" fill=\"white\"/>\n" // for dark themes
@@ -299,8 +300,10 @@ public class StateDiagram {
 			appendCircle(circles, center, RADIUS, color, isFinal(state.id));
 			appendLabel(labels, center, state.name, DARK_COLORS.contains(color) ? "white" : "black");
 		}
-		return String.format(Locale.ROOT, SVG_HEADER, format(right - left + 2.0 * MARGIN), format(bottom - top + 2.0 * MARGIN), format(left - MARGIN), format(top - MARGIN),
-				arrows, circles, labels);
+		double width = right - left + 2.0 * MARGIN;
+		double height = bottom - top + 2.0 * MARGIN;
+		return String.format(Locale.ROOT, SVG_HEADER, format(width), format(height), format(left - MARGIN), format(top - MARGIN), arrows, circles, labels,
+				format(width * SCALE), format(height * SCALE));
 	}
 
 	/**
