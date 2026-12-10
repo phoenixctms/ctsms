@@ -1,6 +1,6 @@
 """build.py <lang> : write the <lang> .properties files from the English layout plus work/<lang>/result.json.
 Only items that passed collect.py are expected; aborts if any extracted item lacks a valid result."""
-import json, os, re, sys
+import json, os, sys
 from common import *
 from props import esc_value, esc_key
 from collect import dec, check, fix_ws
