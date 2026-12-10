@@ -8,6 +8,9 @@ if "%CTSMS_PROPERTIES%"=="" set CTSMS_PROPERTIES=C:\ctsms\properties
 if "%CTSMS_JAVA%"=="" set CTSMS_JAVA=C:\ctsms\java
 if "%CTSMS_TEST_BASEURL%"=="" set CTSMS_TEST_BASEURL=http://localhost:8080/ctsms-web
 
+rem not %2 %3 ..., which are split at the = of an option
+set OPTIONS=
+for /f "tokens=1,*" %%a in ("%*") do set OPTIONS=%%b
 set TESTS=
 set NAME=
 if "%1"=="unit" goto run
@@ -30,7 +33,7 @@ if errorlevel 1 (
 :run
 set SECRETS=
 if not "%CTSMS_SECRETS%"=="" set SECRETS="-DCTSMS_SECRETS=%CTSMS_SECRETS%"
-call mvn -pl core resources:testResources compiler:testCompile surefire:test --no-transfer-progress -DskipTests=false %TESTS% "-DCTSMS_PROPERTIES=%CTSMS_PROPERTIES%" "-DCTSMS_JAVA=%CTSMS_JAVA%" %SECRETS% "-Dctsms.test.baseurl=%CTSMS_TEST_BASEURL%" -Dctsms.test.windowsize=1560,900 "-Dctsms.test.directory=%CD%\core\target\selenium" "-Dctsms.test.name=%NAME%" %2 %3 %4 %5 %6 %7 %8 %9
+call mvn -pl core resources:testResources compiler:testCompile surefire:test --no-transfer-progress -DskipTests=false %TESTS% "-DCTSMS_PROPERTIES=%CTSMS_PROPERTIES%" "-DCTSMS_JAVA=%CTSMS_JAVA%" %SECRETS% "-Dctsms.test.baseurl=%CTSMS_TEST_BASEURL%" -Dctsms.test.windowsize=1560,900 "-Dctsms.test.directory=%CD%\core\target\selenium" "-Dctsms.test.name=%NAME%" %OPTIONS%
 set RESULT=%ERRORLEVEL%
 if not "%NAME%"=="" echo report: %CD%\core\target\selenium\%NAME%.html
 exit /b %RESULT%
