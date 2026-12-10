@@ -826,7 +826,7 @@ public final class DateCalc {
 	private static int toJulian(Date date) {
 		GregorianCalendar cal = new GregorianCalendar();
 		cal.setTime(date);
-		int year = cal.get(Calendar.YEAR) - 1900;
+		int year = cal.get(Calendar.YEAR);
 		int month = cal.get(Calendar.MONTH) + 1; // jan=1, feb=2,...
 		int day = cal.get(Calendar.DAY_OF_MONTH);
 		int julianYear = year;
