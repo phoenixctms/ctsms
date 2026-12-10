@@ -24,6 +24,7 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.ResponseBuilder;
 import javax.ws.rs.core.UriInfo;
 
+import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
@@ -32,6 +33,7 @@ import org.phoenixctms.ctsms.util.AssociationPath;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.MethodTransfilter;
 import org.phoenixctms.ctsms.vo.AnnouncementVO;
+import org.phoenixctms.ctsms.vo.AuthProviderVO;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.FileStreamOutVO;
 import org.phoenixctms.ctsms.vo.PasswordInVO;
@@ -186,6 +188,17 @@ public final class ToolsResource {
 	@Path("userinheritableproperties")
 	public Collection<String> getUserInheritableProperties() {
 		return new TreeSet<String>(CommonUtil.USER_INHERITABLE_PROPERTIES);
+	}
+
+	/**
+	 * The LDAP servers or OpenID providers of the settings (ldap_providers, oidc_providers), with their names.
+	 */
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("authproviders/{method}")
+	public Collection<AuthProviderVO> getAuthProviders(@PathParam("method") AuthenticationType method)
+			throws AuthorisationException, ServiceException, AuthenticationException {
+		return WebUtil.getServiceLocator().getToolsService().getAuthProviders(method);
 	}
 
 	@GET
