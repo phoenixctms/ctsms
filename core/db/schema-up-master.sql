@@ -1616,5 +1616,27 @@ if get_database_version() < '010901040' then
 
 end if;
 
+if get_database_version() < '010901041' then
+
+  -- repeatable eCRFs: an eCRF can be entered several times per subject (and visit), each entry has a repeat index (0, 1, 2...):
+  alter table ECRF add column REPEATABLE BOOLEAN;
+  update ECRF set REPEATABLE = 'f';
+  alter table ECRF alter REPEATABLE set not null;
+
+  alter table ECRF_STATUS_ENTRY add column REPEAT_INDEX BIGINT;
+  alter table ECRF_FIELD_VALUE add column REPEAT_INDEX BIGINT;
+  alter table ECRF_FIELD_STATUS_ENTRY add column REPEAT_INDEX BIGINT;
+
+  DROP INDEX IF EXISTS ecrf_status_entry_list_entry_fk_ecrf_fk_visit_fk;
+  DROP INDEX IF EXISTS ecrf_field_value_list_entry_fk_visit_fk_ecrf_field_fk_index_version;
+  DROP INDEX IF EXISTS ecrf_field_status_entry_list_entry_fk_ecrf_field_fk_index_status_fk_queue;
+  CREATE INDEX IF NOT EXISTS ecrf_status_entry_list_entry_ecrf_visit_repeat ON ecrf_status_entry (list_entry_fk,ecrf_fk,visit_fk,repeat_index);
+  CREATE INDEX IF NOT EXISTS ecrf_field_value_list_entry_visit_repeat_field_index_version ON ecrf_field_value (list_entry_fk,visit_fk,repeat_index,ecrf_field_fk,index,version);
+  CREATE INDEX IF NOT EXISTS ecrf_field_status_entry_list_entry_visit_repeat_field_index ON ecrf_field_status_entry (list_entry_fk,visit_fk,repeat_index,ecrf_field_fk,index,status_fk,queue);
+
+  perform set_database_version('010901041');
+
+end if;
+
 end
 $$;
