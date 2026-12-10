@@ -9,7 +9,7 @@
 2. Odprite aplikacijo in v njej registrirajte svoj račun $application_abbreviation (skenirajte spodnjo kodo QR).
 </td></tr>
 <tr><td align="left">
-<img src="$http_base_url/chart?chs=150x150&chld=M%7c0&cht=qr&chl=otpauth://totp/$string_utils.urlEncode($inheriteduser_name,$template_encoding)@$string_utils.urlEncode($instance_name,$template_encoding)?secret=$otp_secret&issuer=$application_abbreviation"/>
+<img src="$http_base_url/chart?chs=150x150&chld=M%7c0&cht=qr&chl=otpauth://totp/$string_utils.urlEncode($inheriteduser_name,$template_encoding)@$string_utils.urlEncode($instance_name,$template_encoding)?secret=$otp_secret%26issuer=$string_utils.urlEncode($application_abbreviation,$template_encoding)"/>
 </td></tr>
 <tr><td>
 3. Z aplikacijo ustvarite zahtevano potrditveno kodo.

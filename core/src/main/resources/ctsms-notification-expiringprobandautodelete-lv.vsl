@@ -11,8 +11,8 @@ Labdien, centra $proband_department darbiniek!
 
    • Plānotā dzēšana:             $proband_autodeletedeadline
 
-   • Pēdējo reizi mainīja:        $proband_modifieduser_identity_name
    • Pēdējo reizi mainīts:        $proband_modifiedtimestamp
+   • Pēdējo reizi mainīja:        #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
 Ja nav pētāmās personas informētas piekrišanas, ieraksta dzēšana ir nepieciešama datu privātuma nodrošināšanai, lai aizsargātu pētāmās personas sensitīvos datus un dzēstu personu identificējošu informāciju. Tāpēc dzēšanu nevar atsaukt.

@@ -11,8 +11,8 @@
 
    • 削除予定日:       $proband_autodeletedeadline
 
-   • 最終更新者:       $proband_modifieduser_identity_name
    • 最終更新日時:     $proband_modifiedtimestamp
+   • 最終更新者:       #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
 被験者から個人情報取扱いの同意が得られていない場合、被験者の機微なデータを保護し、個人を特定できる情報を破棄してデータプライバシーを確保するため、レコードの削除が必要となります。そのため、削除を元に戻すことはできません。

@@ -9,7 +9,7 @@
 2. 앱을 열어 $application_abbreviation 계정을 등록하십시오(아래 QR 코드를 스캔).
 </td></tr>
 <tr><td align="left">
-<img src="$http_base_url/chart?chs=150x150&chld=M%7c0&cht=qr&chl=otpauth://totp/$string_utils.urlEncode($inheriteduser_name,$template_encoding)@$string_utils.urlEncode($instance_name,$template_encoding)?secret=$otp_secret&issuer=$application_abbreviation"/>
+<img src="$http_base_url/chart?chs=150x150&chld=M%7c0&cht=qr&chl=otpauth://totp/$string_utils.urlEncode($inheriteduser_name,$template_encoding)@$string_utils.urlEncode($instance_name,$template_encoding)?secret=$otp_secret%26issuer=$string_utils.urlEncode($application_abbreviation,$template_encoding)"/>
 </td></tr>
 <tr><td>
 3. 앱에서 요청된 인증 코드를 생성하여 사용하십시오.

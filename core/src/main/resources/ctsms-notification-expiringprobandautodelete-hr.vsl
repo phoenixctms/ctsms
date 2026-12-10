@@ -11,8 +11,8 @@ ovo je obavijest o sljedećem događaju:
 
    • Brisanje zakazano za:    $proband_autodeletedeadline
 
-   • Zadnju izmjenu izvršio:  $proband_modifieduser_identity_name
    • Vrijeme zadnje izmjene:  $proband_modifiedtimestamp
+   • Zadnju izmjenu izvršio:  #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
 Bez informiranog pristanka ispitanika uklanjanje zapisa nužno je radi zaštite privatnosti podataka, kako bi se zaštitili osjetljivi podaci ispitanika i uklonili podaci na temelju kojih ga se može osobno identificirati. Stoga se brisanje ne može poništiti.

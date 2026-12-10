@@ -11,8 +11,8 @@ obveščamo vas o naslednjem dogodku:
 
    • Predviden izbris:        $proband_autodeletedeadline
 
-   • Nazadnje spremenil:      $proband_modifieduser_identity_name
    • Čas zadnje spremembe:    $proband_modifiedtimestamp
+   • Nazadnje spremenil:      #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
 Brez privolitve preskušanca je odstranitev zapisa potrebna zaradi varstva osebnih podatkov, da se zaščitijo občutljivi podatki preskušanca in izbrišejo podatki, ki omogočajo njegovo identifikacijo. Izbrisa zato ni mogoče razveljaviti.

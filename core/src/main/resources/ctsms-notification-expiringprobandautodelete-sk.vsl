@@ -11,8 +11,8 @@ toto je oznámenie o nasledujúcej udalosti:
 
    • Plánované vymazanie:     $proband_autodeletedeadline
 
-   • Naposledy upravil(a):    $proband_modifieduser_identity_name
    • Čas poslednej úpravy:    $proband_modifiedtimestamp
+   • Naposledy upravil(a):    #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
 Bez informovaného súhlasu účastníka je odstránenie záznamu nevyhnutné z dôvodu ochrany osobných údajov, aby sa ochránili citlivé údaje účastníka a odstránili údaje umožňujúce jeho identifikáciu. Vymazanie preto nemožno vrátiť späť.

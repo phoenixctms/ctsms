@@ -11,8 +11,8 @@
 
    • 计划删除时间:            $proband_autodeletedeadline
 
-   • 最后修改人:              $proband_modifieduser_identity_name
    • 最后修改时间:            $proband_modifiedtimestamp
+   • 最后修改人:              #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
 在受试者未给予知情同意的情况下，必须删除其记录，以落实数据隐私保护，保护受试者的敏感数据并清除可识别个人身份的信息。因此，删除无法撤销。

@@ -9,10 +9,10 @@ this is a notification for the following event:
    • Proband site:            $proband_department
    • Proband category:        $proband_category
 
-   • Deletetion scheduled:    $proband_autodeletedeadline
+   • Deletion scheduled:      $proband_autodeletedeadline
 
-   • Last modified user:      $proband_modifieduser_identity_name
    • Last modified timestamp: $proband_modifiedtimestamp
+   • Last modified user:      #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
 Without informed consent of the proband, the record removal is required to implement data privacy in order to protect the proband's sensitive data and drop personally identifiable information. Therefore a deletion cannot be rolled back.

@@ -11,8 +11,8 @@ questa è una notifica relativa al seguente evento:
 
    • Eliminazione programmata: $proband_autodeletedeadline
 
-   • Ultima modifica da:       $proband_modifieduser_identity_name
    • Ultima modifica il:       $proband_modifiedtimestamp
+   • Ultima modifica da:       #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
 In assenza del consenso informato del soggetto, l'eliminazione del record è necessaria per garantire la protezione dei dati, tutelando i dati sensibili del soggetto e rimuovendo le informazioni di identificazione personale. Pertanto un'eliminazione non può essere annullata.

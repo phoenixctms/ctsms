@@ -11,8 +11,8 @@
 
    • हटाने की निर्धारित तिथि:   $proband_autodeletedeadline
 
-   • अंतिम संशोधन करने वाला:   $proband_modifieduser_identity_name
    • अंतिम संशोधन का समय:     $proband_modifiedtimestamp
+   • अंतिम संशोधन करने वाला:   #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
 प्रतिभागी की सूचित सहमति के बिना, डेटा गोपनीयता लागू करने, प्रतिभागी के संवेदनशील डेटा की सुरक्षा करने और व्यक्तिगत पहचान योग्य जानकारी हटाने के लिए रिकॉर्ड को हटाना आवश्यक है। इसलिए हटाए गए रिकॉर्ड को वापस नहीं लाया जा सकता।
