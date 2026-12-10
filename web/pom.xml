@@ -388,6 +388,13 @@
 			<scope>runtime</scope>
 		</dependency>
 
+		<!-- layout of the state diagrams -->
+		<dependency>
+			<groupId>com.github.vlsi.mxgraph</groupId>
+			<artifactId>jgraphx</artifactId>
+			<version>4.2.2</version>
+		</dependency>
+
 		<!-- required by the jersey-core OSGi registry, the Jersey servlet does not start without it -->
 		<dependency>
 			<groupId>org.osgi</groupId>

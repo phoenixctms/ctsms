@@ -26,15 +26,6 @@ def logical_lines(raw):
         yield 'k', full, full
 
 
-STATE_IMG = re.compile(r'(tooltips/)(course_participation_states_[a-z_]+?|ecrf_states|enrollment_states_(?:animal|person)|mass_mail_states|privacy_consent_states|trial_states)(?:_[a-z]{2})?(\.png)')
-
-
-def localize_images(tr, lang):
-    # ctsms#607: state diagram tooltips show <name>_<lang>.png; digital_signature.png and
-    # ecrffield_{1}_states.png stay as in English
-    return STATE_IMG.sub(lambda m: m.group(1) + m.group(2) + '_' + lang + m.group(3), tr)
-
-
 def key_of(line):
     k = []
     j = 0
@@ -91,7 +82,6 @@ def build(lang, dry=False):
                     bad += 1; continue
             if st in TEMPLATE_BUNDLES:
                 tr = template_file(en, lang)  # the language's own e-mail template, never a translated name
-            tr = localize_images(tr, lang)
             line = esc_key(k) + '=' + esc_value(tr, ascii_only=(lang == 'de'))
             if 'src' + BSL + '="' in text:
                 line = line.replace('<img src="', '<img src' + BSL + '="')
