@@ -4993,13 +4993,13 @@ public final class ServiceUtil {
 			} else {
 				ecrfStatusEntryVOMap.put(repeatIndex, null);
 			}
-			if (ecrfVOs.add(ecrfVO)) {
-				Iterator<ECRFFieldValueOutVO> ecrfValuesIt = ecrfValues.iterator();
-				while (ecrfValuesIt.hasNext()) {
-					InputFieldOutVO field = ecrfValuesIt.next().getEcrfField().getField();
-					if (InputFieldType.SKETCH.equals(field.getFieldType().getType()) && !inputFieldImageVOMap.containsKey(field.getId())) {
-						inputFieldImageVOMap.put(field.getId(), inputFieldDao.toInputFieldImageVO(inputFieldDao.load(field.getId())));
-					}
+			ecrfVOs.add(ecrfVO);
+			// every entry is scanned: a series section can have rows (and so its sketch field) in a later entry, visit or subject only
+			Iterator<ECRFFieldValueOutVO> ecrfValuesIt = ecrfValues.iterator();
+			while (ecrfValuesIt.hasNext()) {
+				InputFieldOutVO field = ecrfValuesIt.next().getEcrfField().getField();
+				if (InputFieldType.SKETCH.equals(field.getFieldType().getType()) && !inputFieldImageVOMap.containsKey(field.getId())) {
+					inputFieldImageVOMap.put(field.getId(), inputFieldDao.toInputFieldImageVO(inputFieldDao.load(field.getId())));
 				}
 			}
 		}
@@ -6806,11 +6806,15 @@ public final class ServiceUtil {
 					.findByListEntryActiveDoneValidatedReviewVerifiedSorted(listEntry.getId(), true, ecrfStatusTypeId, valueLockdown, done, validated, review, verified, true,
 							null)
 					.iterator();
+			// a blank form is printed once per eCRF and visit, whichever of its entries match the filters
+			HashSet<String> blankForms = new HashSet<String>();
 			while (ecrfVisitIt.hasNext()) {
 				Object[] ecrfVisit = ecrfVisitIt.next();
 				Long entryRepeatIndex = (Long) ecrfVisit[2];
-				if (!blank || entryRepeatIndex == null || entryRepeatIndex.longValue() == 0l) {
+				if (!blank || entryRepeatIndex == null) {
 					result.add(ecrfVisit);
+				} else if (blankForms.add(((ECRF) ecrfVisit[0]).getId() + "/" + (ecrfVisit[1] != null ? ((Visit) ecrfVisit[1]).getId() : null))) {
+					result.add(new Object[] { ecrfVisit[0], ecrfVisit[1], Long.valueOf(0l) });
 				}
 			}
 		}
