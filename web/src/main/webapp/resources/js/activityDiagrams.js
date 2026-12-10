@@ -52,15 +52,14 @@ function _showActivityTooltip(title, lines) {
 	tooltip.style('left', Math.max(x, 0) + 'px').style('top', Math.max(y, 0) + 'px');
 }
 
-function _appendActivityDiagram(root, title, width, height) {
+function _appendActivityDiagram(root, title) {
 	var card = root.append('div').attr('class', 'ui-widget ctsms-activity-diagram');
 	card.append('div').attr('class', 'ctsms-activity-diagram-title').text(title);
-	var legend = card.append('div').attr('class', 'ctsms-activity-legend');
-	var svg = card.append('svg').attr('viewBox', '0 0 ' + width + ' ' + height).attr('width', '100%').attr('role', 'img').attr('aria-label', title);
-	return {
-		legend : legend,
-		svg : svg
-	};
+	return card.append('div').attr('class', 'ctsms-activity-diagram-body');
+}
+
+function _appendActivitySvg(body, title, width, height) {
+	return body.append('svg').attr('viewBox', '0 0 ' + width + ' ' + height).attr('role', 'img').attr('aria-label', title);
 }
 
 function _appendActivityTick(svg, x1, y1, x2, y2) {
@@ -87,7 +86,7 @@ function _drawActivityHeatmap(root, data, id, title, label, counts, width) {
 	var right = margin.left + plotWidth;
 	var bottom = margin.top + plotHeight;
 	var cellWidth = plotWidth / dayCount;
-	var svg = _appendActivityDiagram(root, title, width, bottom + margin.bottom).svg;
+	var svg = _appendActivitySvg(_appendActivityDiagram(root, title), title, width, bottom + margin.bottom);
 	var max = 1;
 	for (var d = 0; d < dayCount; d++) {
 		max = Math.max(max, d3.max(counts[d]));
@@ -180,16 +179,6 @@ function _getActivityWeek(from, n) {
 
 // days, or weeks (Monday to Sunday) of longer periods
 function _drawActivityBars(root, data, width) {
-	var margin = {
-		left : 56,
-		right : 16,
-		top : 8,
-		bottom : 76
-	};
-	var plotHeight = 280;
-	var plotWidth = width - margin.left - margin.right;
-	var right = margin.left + plotWidth;
-	var bottom = margin.top + plotHeight;
 	var weekly = data.days.length > ACTIVITY_MAX_DAILY_BARS;
 	var order = Object.keys(ACTIVITY_MODULE_COLORS);
 	var modules = data.modules.map(function(module, index) {
@@ -230,15 +219,28 @@ function _drawActivityBars(root, data, width) {
 			byIndex[row[2]].total += row[3];
 		}
 	}
-	var diagram = _appendActivityDiagram(root, weekly ? data.texts.modulesWeekly : data.texts.modulesDaily, width, bottom + margin.bottom);
-	var svg = diagram.svg;
+	var title = weekly ? data.texts.modulesWeekly : data.texts.modulesDaily;
+	var body = _appendActivityDiagram(root, title);
+	var legend = body.append('div').attr('class', 'ctsms-activity-legend');
 	modules.forEach(function(module) {
 		if (module.total > 0) {
-			var item = diagram.legend.append('span').attr('class', 'ctsms-activity-legend-label');
+			var item = legend.append('div').attr('class', 'ctsms-activity-legend-label');
 			item.append('span').attr('class', 'ctsms-activity-swatch').style('background-color', module.color);
 			item.append('span').text(module.label + ' (' + _activityCount(module.total) + ')');
 		}
 	});
+	var margin = {
+		left : 56,
+		right : 16,
+		top : 8,
+		bottom : 76
+	};
+	var plotHeight = 280;
+	width = Math.max(width - Math.ceil(legend.node().getBoundingClientRect().width), 400);
+	var plotWidth = width - margin.left - margin.right;
+	var right = margin.left + plotWidth;
+	var bottom = margin.top + plotHeight;
+	var svg = _appendActivitySvg(body, title, width, bottom + margin.bottom);
 	var max = Math.max(1, d3.max(buckets, function(bucket) {
 		return bucket.total;
 	}));

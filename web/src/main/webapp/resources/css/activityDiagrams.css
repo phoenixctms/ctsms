@@ -13,15 +13,21 @@
 	text-align: center;
 }
 
+.ctsms-activity-diagram-body {
+	display: flex;
+	align-items: flex-start;
+}
+
+/* left of the diagram */
 .ctsms-activity-legend {
-	margin: 4px 0;
+	flex: none;
+	padding-top: 8px;
 	font-size: 11px;
 }
 
 .ctsms-activity-legend-label {
-	display: inline-block;
 	white-space: nowrap;
-	margin-right: 12px;
+	line-height: 18px;
 }
 
 .ctsms-activity-swatch {
@@ -34,6 +40,8 @@
 
 .ctsms-activity-diagram svg {
 	display: block;
+	flex: 1 1 0;
+	min-width: 0;
 }
 
 .ctsms-activity-diagram svg text {
