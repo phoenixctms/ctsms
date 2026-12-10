@@ -599,7 +599,7 @@
 									<h:outputLabel
 										value="#{triallabels.ecrf_field_values_ecrf_groups_label}" />
 									<h:outputLabel
-										value="#{applicationScopeBean.probandGroupsToString(probandEcrfStatusEntryBean.ecrf.groups)}" />
+										value="#{applicationScopeBean.probandGroupsToString(trialEcrfStatusEntryBean.ecrf.groups)}" />
 									<h:outputLabel
 										value="#{triallabels.ecrf_field_values_ecrf_visits_label}" />
 									<h:outputLabel
@@ -765,7 +765,7 @@
 									icon="ctsms-menubar-icon ui-icon-trash" url="#" ajax="false" />
 							</p:splitButton>
 
-							<p:commandButton process="@this"
+							<p:commandButton process="@this" id="addEcrfEntry"
 								value="#{triallabels.add_ecrf_entry_button_label}"
 								title="#{triallabels.add_ecrf_entry_button_title}"
 								actionListener="#{trialEcrfStatusEntryBean.addEcrfEntry}"
