@@ -114,7 +114,7 @@ public class ProbandContactDetailValueDaoImpl
 			probandContactDetailValueCriteria.add(Restrictions.eq("na", na.booleanValue()));
 		}
 		if (email != null || phone != null) {
-			org.hibernate.Criteria typeCriteria = probandContactDetailValueCriteria.createCriteria("type");
+			org.hibernate.Criteria typeCriteria = criteriaMap.createCriteria("type");
 			if (email != null) {
 				typeCriteria.add(Restrictions.eq("email", email.booleanValue()));
 			}

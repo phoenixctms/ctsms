@@ -119,7 +119,7 @@ public class ECRFStatusEntryDaoImpl
 		org.hibernate.Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRFStatusEntry.class, ecrfStatusEntryCriteria);
 		if (trialId != null) {
-			org.hibernate.Criteria trialCriteria = ecrfStatusEntryCriteria.createCriteria("listEntry");
+			org.hibernate.Criteria trialCriteria = criteriaMap.createCriteria("listEntry");
 			trialCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
 		if (probandListEntryId != null) {
@@ -136,7 +136,7 @@ public class ECRFStatusEntryDaoImpl
 		org.hibernate.Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRFStatusEntry.class, ecrfStatusEntryCriteria);
 		if (trialId != null) {
-			org.hibernate.Criteria trialCriteria = ecrfStatusEntryCriteria.createCriteria("listEntry");
+			org.hibernate.Criteria trialCriteria = criteriaMap.createCriteria("listEntry");
 			trialCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
 		if (probandListEntryId != null) {

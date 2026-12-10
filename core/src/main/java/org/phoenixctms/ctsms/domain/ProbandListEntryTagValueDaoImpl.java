@@ -60,9 +60,9 @@ public class ProbandListEntryTagValueDaoImpl
 		}
 	}
 
-	private void applyProbandListEntryTagSearchCriterions(org.hibernate.Criteria listEntryTagCriteria, String fieldQuery) {
+	private org.hibernate.Criteria applyProbandListEntryTagSearchCriterions(org.hibernate.Criteria listEntryTagCriteria, String fieldQuery) {
 		if (!CommonUtil.isEmptyString(fieldQuery)) {
-			listEntryTagCriteria.createCriteria("field", "inputField0");
+			org.hibernate.Criteria fieldCriteria = listEntryTagCriteria.createCriteria("field", "inputField0");
 			Junction junction = Restrictions.disjunction();
 			junction.add(Restrictions.ilike("titleL10nKey", fieldQuery, MatchMode.ANYWHERE));
 			junction.add(Restrictions.ilike("externalId", fieldQuery, MatchMode.ANYWHERE));
@@ -79,7 +79,9 @@ public class ProbandListEntryTagValueDaoImpl
 					Restrictions.ilike("inputField0.externalId", fieldQuery, MatchMode.ANYWHERE)));
 			CriteriaUtil.addL10nFieldQueryCriterions(junction, fieldQuery);
 			listEntryTagCriteria.add(junction);
+			return fieldCriteria;
 		}
+		return null;
 	}
 
 	private org.hibernate.Criteria createListEntryTagValueCriteria() {
@@ -128,9 +130,12 @@ public class ProbandListEntryTagValueDaoImpl
 				listEntryTagCriteria.add(Restrictions.or(Restrictions.eq("jsVariableName", ""), Restrictions.isNull("jsVariableName")));
 			}
 		}
-		applyProbandListEntryTagSearchCriterions(listEntryTagCriteria, fieldQuery);
+		org.hibernate.Criteria fieldCriteria = applyProbandListEntryTagSearchCriterions(listEntryTagCriteria, fieldQuery);
 		if (psf != null) {
 			SubCriteriaMap criteriaMap = new SubCriteriaMap(ProbandListEntryTag.class, listEntryTagCriteria);
+			if (fieldCriteria != null) {
+				criteriaMap.registerCriteria("field", fieldCriteria);
+			}
 			// clear sort and filters?
 			CriteriaUtil.applyPSFVO(criteriaMap, psf);
 		}
