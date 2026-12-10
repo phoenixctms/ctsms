@@ -1568,6 +1568,11 @@ if get_database_version() < '010901038' then
     where VISIBLE_DEPARTMENT_TAB_LIST is not null and VISIBLE_DEPARTMENT_TAB_LIST <> ''
     and VISIBLE_DEPARTMENT_TAB_LIST not like '%departmentactivity%';
 
+  -- the same for the new Activity diagrams tab of users:
+  update USERS set VISIBLE_USER_TAB_LIST = VISIBLE_USER_TAB_LIST || ',useractivitydiagrams'
+    where VISIBLE_USER_TAB_LIST is not null and VISIBLE_USER_TAB_LIST <> ''
+    and VISIBLE_USER_TAB_LIST not like '%useractivitydiagrams%';
+
   perform set_database_version('010901038');
 
 end if;

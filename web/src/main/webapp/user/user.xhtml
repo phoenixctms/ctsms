@@ -17,6 +17,32 @@
 		<ui:param
 			name="windowName"
 			value="#{userBean.windowName}" />
+		<ui:define name="head">
+			<h:outputStylesheet
+				name="user.min.css"
+				library="css"
+				target="head" />
+			<h:outputStylesheet
+				name="mimetypes.min.css"
+				library="css"
+				target="head" />
+			<h:outputStylesheet
+				name="activityDiagrams.min.css"
+				library="css"
+				target="head" />
+			<h:outputScript
+				name="d3.v4.min.js"
+				library="js"
+				target="head" />
+			<h:outputScript
+				name="activityDiagrams.min.js"
+				library="js"
+				target="head" />
+			<h:outputScript
+				name="user.min.js"
+				library="js"
+				target="head" />
+		</ui:define>
 		<ui:define name="content">
 			<ui:include src="/META-INF/includes/shared/transposeTabIndexes.xhtml" >
 				<ui:param name="tabTitles" value="#{applicationScopeBean.mapToList(sessionScopeBean.userTabTitles)}" />
@@ -82,6 +108,16 @@
 						title="#{messages.user_activity_tab_label}">
 						<c:if test="#{applicationScopeBean.isTabBuilt('useractivity')}">
 							<ui:include src="/META-INF/includes/user/userActivity.xhtml" />
+						</c:if>
+					</p:tab>
+					<p:tab
+						id="useractivitydiagrams"
+						rendered="#{sessionScopeBean.userVisibleTabSet.contains('useractivitydiagrams')}"
+						disabled="#{!userBean.created}"
+						titleStyleClass="ctsms-tabtitle"
+						title="#{messages.user_activity_diagrams_tab_label}">
+						<c:if test="#{applicationScopeBean.isTabBuilt('useractivitydiagrams')}">
+							<ui:include src="/META-INF/includes/user/userActivityDiagrams.xhtml" />
 						</c:if>
 					</p:tab>
 					<p:tab

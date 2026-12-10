@@ -547,6 +547,17 @@ public class JournalServiceImpl
 		if (departmentId != null) {
 			CheckIDUtil.checkDepartmentId(departmentId, this.getDepartmentDao());
 		}
+		return getActivityCountsHelper(departmentId, null, from, to);
+	}
+
+	@Override
+	protected Collection<JournalActivityCountVO> handleGetUserActivityCounts(
+			AuthenticationVO auth, Long modifiedUserId, Date from, Date to) throws Exception {
+		CheckIDUtil.checkUserId(modifiedUserId, this.getUserDao());
+		return getActivityCountsHelper(null, modifiedUserId, from, to);
+	}
+
+	private Collection<JournalActivityCountVO> getActivityCountsHelper(Long departmentId, Long modifiedUserId, Date from, Date to) throws Exception {
 		if (from == null || to == null) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.ACTIVITY_INTERVAL_REQUIRED);
 		}
@@ -558,7 +569,7 @@ public class JournalServiceImpl
 		if (DateCalc.dateDeltaDays(start, stop) >= MAX_ACTIVITY_INTERVAL_DAYS) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.ACTIVITY_INTERVAL_TOO_LONG, Integer.toString(MAX_ACTIVITY_INTERVAL_DAYS));
 		}
-		return this.getJournalEntryDao().getActivityCounts(departmentId, CommonUtil.dateToTimestamp(start),
+		return this.getJournalEntryDao().getActivityCounts(departmentId, modifiedUserId, CommonUtil.dateToTimestamp(start),
 				CommonUtil.dateToTimestamp(DateCalc.addInterval(stop, VariablePeriod.EXPLICIT, 1l)));
 	}
 
