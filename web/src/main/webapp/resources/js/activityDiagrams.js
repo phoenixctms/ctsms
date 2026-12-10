@@ -79,9 +79,10 @@ function _drawActivityHeatmap(root, data, id, title, label, counts, width) {
 		top : 8,
 		bottom : 26
 	};
-	var cellHeight = 10;
 	var dayCount = data.days.length;
 	var plotWidth = width - margin.left - margin.right;
+	// square cells for the default period, within limits
+	var cellHeight = Math.max(5, Math.min(12, plotWidth / data.defaultDays));
 	var plotHeight = 24 * cellHeight;
 	var right = margin.left + plotWidth;
 	var bottom = margin.top + plotHeight;

@@ -37,6 +37,10 @@ import com.google.gson.Gson;
  */
 public abstract class ActivityDiagramsBeanBase extends ManagedBeanBase {
 
+	private static int getDefaultDays() {
+		return Math.max(1, Settings.getInt(SettingCodes.ACTIVITY_DAYS_PRESET, Bundle.SETTINGS, DefaultSettings.ACTIVITY_DAYS_PRESET));
+	}
+
 	private Long departmentId;
 	private Date from;
 	private Date to;
@@ -50,7 +54,7 @@ public abstract class ActivityDiagramsBeanBase extends ManagedBeanBase {
 		to = DateCalc.getStartOfDay(new Date());
 		GregorianCalendar start = new GregorianCalendar();
 		start.setTime(to);
-		start.add(Calendar.DAY_OF_MONTH, 1 - Settings.getInt(SettingCodes.ACTIVITY_DAYS_PRESET, Bundle.SETTINGS, DefaultSettings.ACTIVITY_DAYS_PRESET));
+		start.add(Calendar.DAY_OF_MONTH, 1 - getDefaultDays());
 		from = start.getTime();
 	}
 
@@ -120,6 +124,7 @@ public abstract class ActivityDiagramsBeanBase extends ManagedBeanBase {
 		LinkedHashMap<String, Object> data = new LinkedHashMap<String, Object>();
 		data.put("from", new SimpleDateFormat("yyyy-MM-dd").format(shownFrom));
 		data.put("days", days);
+		data.put("defaultDays", getDefaultDays());
 		data.put("firstWeekday", firstWeekday);
 		data.put("modules", modules);
 		data.put("counts", counts);
