@@ -612,6 +612,13 @@ public interface ServiceExceptionCodes {
 	public final static String ECRF_VISIT_ID_IS_NULL = "ecrf_visit_id_is_null";
 	public final static String ECRF_VISIT_WITH_STATUS_ENTRIES = "ecrf_visit_with_status_entries";
 	public final static String ECRF_VISIT_WITH_VALUES = "ecrf_visit_with_values";
+	public final static String ECRF_REPEAT_INDEX_REQUIRED = "ecrf_repeat_index_required";
+	public final static String ECRF_REPEAT_INDEX_INVALID = "ecrf_repeat_index_invalid";
+	public final static String ECRF_NOT_REPEATABLE = "ecrf_not_repeatable";
+	public final static String ECRF_REPEAT_INDEX_GAP = "ecrf_repeat_index_gap";
+	public final static String ECRF_REPEATABLE_CHANGED = "ecrf_repeatable_changed";
+	public final static String ECRF_FIELD_VALUE_INVALID_REPEAT_INDEX = "ecrf_field_value_invalid_repeat_index";
+	public final static String ECRF_FIELD_STATUS_ENTRY_INVALID_REPEAT_INDEX = "ecrf_field_status_entry_invalid_repeat_index";
 	public final static String ECRF_CHARGE_NEGATIVE = "ecrf_charge_negative";
 	public final static String ECRF_NAME_REVISION_NOT_UNIQUE = "ecrf_name_revision_not_unique";
 	public final static String ECRF_MALFORMED_REVISION_PATTERN = "ecrf_malformed_revision_pattern";

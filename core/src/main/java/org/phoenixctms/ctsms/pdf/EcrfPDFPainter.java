@@ -46,10 +46,10 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 	protected Collection<ProbandListEntryOutVO> listEntryVOs;
 	protected TreeSet<VisitOutVO> visitVOs;
 	protected TreeSet<ECRFOutVO> ecrfVOs;
-	protected HashMap<Long, HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>> valueVOMap;
-	protected HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, Collection>>>> logVOMap;
+	protected HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>>> valueVOMap;
+	protected HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, Collection>>>>> logVOMap;
 	protected HashMap<Long, Collection<ProbandListEntryTagValueOutVO>> listEntryTagValuesVOMap;
-	protected HashMap<Long, HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>> statusEntryVOMap;
+	protected HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>>> statusEntryVOMap;
 	protected HashMap<Long, SignatureVO> signatureVOMap;
 	protected HashMap<Long, InputFieldImageVO> inputFieldImageVOMap;
 	protected FileValueImageDataProvider fileValueImageData;
@@ -175,11 +175,19 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 		return DEFAULT_PAGE_SIZE;
 	}
 
-	protected ECRFStatusEntryVO getEcrfStatusEntry(Long listEntryId, Long ecrfId, Long visitId) {
+	protected ECRFStatusEntryVO getEcrfStatusEntry(Long listEntryId, Long ecrfId, Long visitId, Long repeatIndex) {
+		HashMap<Long, ECRFStatusEntryVO> repeatMap = getEcrfStatusEntryRepeatMap(listEntryId, ecrfId, visitId);
+		if (repeatMap != null) {
+			return repeatMap.get(repeatIndex);
+		}
+		return null;
+	}
+
+	private HashMap<Long, ECRFStatusEntryVO> getEcrfStatusEntryRepeatMap(Long listEntryId, Long ecrfId, Long visitId) {
 		if (statusEntryVOMap != null) {
-			HashMap<Long, HashMap<Long, ECRFStatusEntryVO>> ecrfStatusEntryVisitsVOMap = statusEntryVOMap.get(listEntryId);
+			HashMap<Long, HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>> ecrfStatusEntryVisitsVOMap = statusEntryVOMap.get(listEntryId);
 			if (ecrfStatusEntryVisitsVOMap != null) {
-				HashMap<Long, ECRFStatusEntryVO> visitMap = ecrfStatusEntryVisitsVOMap.get(ecrfId);
+				HashMap<Long, HashMap<Long, ECRFStatusEntryVO>> visitMap = ecrfStatusEntryVisitsVOMap.get(ecrfId);
 				if (visitMap != null) {
 					return visitMap.get(visitId);
 				}
@@ -188,30 +196,31 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 		return null;
 	}
 
-	protected Collection<ECRFFieldValueOutVO> getEcrfValues(Long listEntryId, Long ecrfId, Long visitId) {
+	/**
+	 * The entries of the eCRF to print, in the order they were added: null for an eCRF that is not repeatable, else the repeat indexes.
+	 */
+	protected Collection<Long> getEcrfRepeatIndexes(Long listEntryId, Long ecrfId, Long visitId) {
+		HashMap<Long, ECRFStatusEntryVO> repeatMap = getEcrfStatusEntryRepeatMap(listEntryId, ecrfId, visitId);
+		if (repeatMap != null) {
+			return new ArrayList<Long>(repeatMap.keySet());
+		}
+		return new ArrayList<Long>();
+	}
+
+	protected Collection<ECRFFieldValueOutVO> getEcrfValues(Long listEntryId, Long ecrfId, Long visitId, Long repeatIndex) {
 		if (valueVOMap != null) {
-			HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>> ecrfValueVisitsVOMap = valueVOMap.get(listEntryId);
+			HashMap<Long, HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>> ecrfValueVisitsVOMap = valueVOMap.get(listEntryId);
 			if (ecrfValueVisitsVOMap != null) {
-				HashMap<Long, Collection<ECRFFieldValueOutVO>> visitMap = ecrfValueVisitsVOMap.get(ecrfId);
+				HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>> visitMap = ecrfValueVisitsVOMap.get(ecrfId);
 				if (visitMap != null) {
-					return visitMap.get(visitId);
+					HashMap<Long, Collection<ECRFFieldValueOutVO>> repeatMap = visitMap.get(visitId);
+					if (repeatMap != null) {
+						return repeatMap.get(repeatIndex);
+					}
 				}
 			}
 		}
 		return null;
-	}
-
-	protected boolean ecrfStatusEntryExists(Long listEntryId, Long ecrfId, Long visitId) {
-		if (statusEntryVOMap != null && statusEntryVOMap.containsKey(listEntryId)) {
-			HashMap<Long, HashMap<Long, ECRFStatusEntryVO>> ecrfStatusEntryVisitsVOMap = statusEntryVOMap.get(listEntryId);
-			if (ecrfStatusEntryVisitsVOMap != null && ecrfStatusEntryVisitsVOMap.containsKey(ecrfId)) {
-				HashMap<Long, ECRFStatusEntryVO> visitMap = ecrfStatusEntryVisitsVOMap.get(ecrfId);
-				if (visitMap != null && visitMap.containsKey(visitId)) {
-					return true;
-				}
-			}
-		}
-		return false;
 	}
 
 	public PDFont getFontA() {
@@ -308,19 +317,21 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 
 	protected Collection getValueLog(ECRFFieldValueOutVO value) {
 		if (logVOMap != null) {
-			HashMap<Long, HashMap<Long, HashMap<Long, Collection>>> ecrfLogVisitsVOMap = logVOMap.get(value.getListEntry().getId());
+			HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, Collection>>>> ecrfLogVisitsVOMap = logVOMap.get(value.getListEntry().getId());
 			if (ecrfLogVisitsVOMap != null) {
-				HashMap<Long, HashMap<Long, Collection>> ecrfLogVOMap = ecrfLogVisitsVOMap.get(value.getVisit() != null ? value.getVisit().getId() : null);
-				if (ecrfLogVOMap != null) {
-					HashMap<Long, Collection> fieldLogVOMap = ecrfLogVOMap.get(value.getEcrfField().getId());
-					return fieldLogVOMap.get(value.getIndex());
+				HashMap<Long, HashMap<Long, HashMap<Long, Collection>>> ecrfLogRepeatsVOMap = ecrfLogVisitsVOMap.get(value.getVisit() != null ? value.getVisit().getId() : null);
+				if (ecrfLogRepeatsVOMap != null) {
+					HashMap<Long, HashMap<Long, Collection>> ecrfLogVOMap = ecrfLogRepeatsVOMap.get(value.getRepeatIndex());
+					if (ecrfLogVOMap != null) {
+						HashMap<Long, Collection> fieldLogVOMap = ecrfLogVOMap.get(value.getEcrfField().getId());
+						return fieldLogVOMap.get(value.getIndex());
+					}
 				}
 			}
 		}
 		return null;
 	}
 
-	@Override
 	public boolean hasNextBlock() {
 		return blockIndex < blocks.size();
 	}
@@ -382,15 +393,18 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 		if (inputFieldImageVOMap != null && (Settings.getBoolean(EcrfPDFSettingCodes.RENDER_SKETCH_IMAGES, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.RENDER_SKETCH_IMAGES)
 				|| Settings.getBoolean(EcrfPDFSettingCodes.RENDER_FILE_IMAGES, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.RENDER_FILE_IMAGES))) {
 			if (valueVOMap != null) {
-				Iterator<HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>> listEntryEcrfVisitValuesIt = valueVOMap.values().iterator();
+				Iterator<HashMap<Long, HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>>> listEntryEcrfVisitValuesIt = valueVOMap.values().iterator();
 				while (listEntryEcrfVisitValuesIt.hasNext()) {
-					Iterator<HashMap<Long, Collection<ECRFFieldValueOutVO>>> ecrfVisitValuesIt = listEntryEcrfVisitValuesIt.next().values().iterator();
+					Iterator<HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>> ecrfVisitValuesIt = listEntryEcrfVisitValuesIt.next().values().iterator();
 					while (ecrfVisitValuesIt.hasNext()) {
-						Iterator<Collection<ECRFFieldValueOutVO>> visitValuesIt = ecrfVisitValuesIt.next().values().iterator();
+						Iterator<HashMap<Long, Collection<ECRFFieldValueOutVO>>> visitValuesIt = ecrfVisitValuesIt.next().values().iterator();
 						while (visitValuesIt.hasNext()) {
-							Iterator<ECRFFieldValueOutVO> valuesIt = visitValuesIt.next().iterator();
-							while (valuesIt.hasNext()) {
-								putSketchImage(valuesIt.next(), doc);
+							Iterator<Collection<ECRFFieldValueOutVO>> repeatValuesIt = visitValuesIt.next().values().iterator();
+							while (repeatValuesIt.hasNext()) {
+								Iterator<ECRFFieldValueOutVO> valuesIt = repeatValuesIt.next().iterator();
+								while (valuesIt.hasNext()) {
+									putSketchImage(valuesIt.next(), doc);
+								}
 							}
 						}
 					}
@@ -449,12 +463,14 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 					Iterator<VisitOutVO> visitIt = visitVOs.iterator();
 					while (visitIt.hasNext()) {
 						VisitOutVO visitVO = visitIt.next();
-						if (ecrfStatusEntryExists(listEntryVO == null ? null : listEntryVO.getId(), ecrfVO != null ? ecrfVO.getId() : null,
-								visitVO != null ? visitVO.getId() : null)) {
+						Iterator<Long> repeatIndexIt = getEcrfRepeatIndexes(listEntryVO == null ? null : listEntryVO.getId(), ecrfVO != null ? ecrfVO.getId() : null,
+								visitVO != null ? visitVO.getId() : null).iterator();
+						while (repeatIndexIt.hasNext()) {
+							Long repeatIndex = repeatIndexIt.next();
 							ECRFStatusEntryVO statusEntryVO = getEcrfStatusEntry(listEntryVO == null ? null : listEntryVO.getId(), ecrfVO != null ? ecrfVO.getId() : null,
-									visitVO != null ? visitVO.getId() : null);
+									visitVO != null ? visitVO.getId() : null, repeatIndex);
 							SignatureVO signatureVO = ((signatureVOMap != null && statusEntryVO != null) ? signatureVOMap.get(statusEntryVO.getId()) : null);
-							blocks.add(new EcrfPDFBlock(listEntryVO, ecrfVO, visitVO, statusEntryVO, signatureVO, now, blank));
+							blocks.add(new EcrfPDFBlock(listEntryVO, ecrfVO, visitVO, repeatIndex, statusEntryVO, signatureVO, now, blank));
 							if (listEntryTagValuesVOMap != null) {
 								Collection<ProbandListEntryTagValueOutVO> tagValueVOs = listEntryTagValuesVOMap.get(listEntryVO == null ? null : listEntryVO.getId());
 								if (tagValueVOs != null) {
@@ -466,7 +482,7 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 								}
 							}
 							Collection<ECRFFieldValueOutVO> valueVOs = getEcrfValues(listEntryVO == null ? null : listEntryVO.getId(), ecrfVO != null ? ecrfVO.getId() : null,
-									visitVO != null ? visitVO.getId() : null);
+									visitVO != null ? visitVO.getId() : null, repeatIndex);
 							if (valueVOs != null && valueVOs.size() > 0) {
 								boolean first = true;
 								String previousSection = null;
@@ -690,7 +706,7 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 		this.listEntryVOs = listEntryVOs;
 	}
 
-	public void setLogVOMap(HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, Collection>>>> logVOMap) {
+	public void setLogVOMap(HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, Collection>>>>> logVOMap) {
 		this.logVOMap = logVOMap;
 	}
 
@@ -713,11 +729,11 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 		this.signatureVOMap = signatureVOMap;
 	}
 
-	public void setStatusEntryVOMap(HashMap<Long, HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>> statusEntryVOMap) {
+	public void setStatusEntryVOMap(HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>>> statusEntryVOMap) {
 		this.statusEntryVOMap = statusEntryVOMap;
 	}
 
-	public void setValueVOMap(HashMap<Long, HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>> valueVOMap) {
+	public void setValueVOMap(HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>>> valueVOMap) {
 		this.valueVOMap = valueVOMap;
 	}
 
@@ -754,15 +770,18 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 					Iterator<VisitOutVO> visitIt = visitVOs.iterator();
 					while (visitIt.hasNext()) {
 						VisitOutVO visitVO = visitIt.next();
-						if (ecrfStatusEntryExists(listEntryVO == null ? null : listEntryVO.getId(), ecrfVO != null ? ecrfVO.getId() : null,
-								visitVO != null ? visitVO.getId() : null)) {
+						Iterator<Long> repeatIndexIt = getEcrfRepeatIndexes(listEntryVO == null ? null : listEntryVO.getId(), ecrfVO != null ? ecrfVO.getId() : null,
+								visitVO != null ? visitVO.getId() : null).iterator();
+						while (repeatIndexIt.hasNext()) {
+							Long repeatIndex = repeatIndexIt.next();
 							ECRFStatusEntryVO statusEntryVO = getEcrfStatusEntry(listEntryVO == null ? null : listEntryVO.getId(), ecrfVO != null ? ecrfVO.getId() : null,
-									visitVO != null ? visitVO.getId() : null);
+									visitVO != null ? visitVO.getId() : null, repeatIndex);
 							if (statusEntryVO == null) {
 								statusEntryVO = new ECRFStatusEntryVO();
 								statusEntryVO.setEcrf(ecrfVO);
 								statusEntryVO.setListEntry(listEntryVO);
 								statusEntryVO.setVisit(visitVO);
+								statusEntryVO.setRepeatIndex(repeatIndex);
 								//no status
 								pdfVO.getStatusEntries().add(statusEntryVO);
 							} else {

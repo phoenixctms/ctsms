@@ -211,14 +211,16 @@ public abstract class EntitySignature extends GraphEnumerator {
 					if (signature.getVerified()) {
 						if (signature.getValid()) {
 							return L10nUtil.getMessage(MessageCodes.ECRF_SIGNATURE_VALID_DESCRIPTION, DefaultMessages.ECRF_SIGNATURE_VALID_DESCRIPTION,
-									ECRFDaoImpl.getUniqueEcrfName(signature.getEcrfStatusEntry().getEcrf(), signature.getEcrfStatusEntry().getVisit()),
+									ECRFDaoImpl.getUniqueEcrfName(signature.getEcrfStatusEntry().getEcrf(), signature.getEcrfStatusEntry().getVisit(),
+											signature.getEcrfStatusEntry().getRepeatIndex()),
 									showProbandName ? CommonUtil.probandOutVOToString(signature.getEcrfStatusEntry().getListEntry().getProband())
 											: Long.toString(signature.getEcrfStatusEntry().getListEntry().getProband().getId()),
 									signeeString, dateTimeFormat.format(signature.getTimestamp()), dateTimeFormat.format(signature.getVerificationTimestamp()),
 									signatureDataBase64String);
 						} else {
 							return L10nUtil.getMessage(MessageCodes.ECRF_SIGNATURE_INVALID_DESCRIPTION, DefaultMessages.ECRF_SIGNATURE_INVALID_DESCRIPTION,
-									ECRFDaoImpl.getUniqueEcrfName(signature.getEcrfStatusEntry().getEcrf(), signature.getEcrfStatusEntry().getVisit()),
+									ECRFDaoImpl.getUniqueEcrfName(signature.getEcrfStatusEntry().getEcrf(), signature.getEcrfStatusEntry().getVisit(),
+											signature.getEcrfStatusEntry().getRepeatIndex()),
 									showProbandName ? CommonUtil.probandOutVOToString(signature.getEcrfStatusEntry().getListEntry().getProband())
 											: Long.toString(signature.getEcrfStatusEntry().getListEntry().getProband().getId()),
 									signeeString,
@@ -226,7 +228,8 @@ public abstract class EntitySignature extends GraphEnumerator {
 						}
 					} else {
 						return L10nUtil.getMessage(MessageCodes.ECRF_SIGNATURE_AVAILABLE, DefaultMessages.ECRF_SIGNATURE_AVAILABLE,
-								ECRFDaoImpl.getUniqueEcrfName(signature.getEcrfStatusEntry().getEcrf(), signature.getEcrfStatusEntry().getVisit()),
+								ECRFDaoImpl.getUniqueEcrfName(signature.getEcrfStatusEntry().getEcrf(), signature.getEcrfStatusEntry().getVisit(),
+											signature.getEcrfStatusEntry().getRepeatIndex()),
 								showProbandName ? CommonUtil.probandOutVOToString(signature.getEcrfStatusEntry().getListEntry().getProband())
 										: Long.toString(signature
 												.getEcrfStatusEntry().getListEntry().getProband().getId()),

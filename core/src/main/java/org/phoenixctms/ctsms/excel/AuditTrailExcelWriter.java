@@ -44,6 +44,7 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 	protected static final String AUDIT_TRAIL_EXCEL_FILENAME_PROBAND = "proband_";
 	protected static final String AUDIT_TRAIL_EXCEL_FILENAME_ECRF = "ecrf_";
 	protected static final String AUDIT_TRAIL_EXCEL_FILENAME_VISIT = "visit_";
+	protected static final String AUDIT_TRAIL_EXCEL_FILENAME_REPEAT = "entry_";
 
 	// values of fields with "user time zone" are shown in the time zone of the user, like in the eCRF form and the eCRF PDF
 	private static DateFormat userTimeZoneFormat(DateFormat dateFormat, boolean isUserTimeZone) {
@@ -159,6 +160,7 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 	protected ProbandListEntryOutVO listEntry;
 	protected ECRFOutVO ecrf;
 	protected VisitOutVO visit;
+	protected Long repeatIndex;
 	protected LinkedHashMap<ECRFFieldStatusQueue, Integer> queueSheetIndexMap;
 
 	protected AuditTrailExcelWriter() {
@@ -242,7 +244,7 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 		header.getRight().clear();
 		if (ecrf != null) {
 			header.getRight().append(L10nUtil.getAuditTrailExcelLabel(Locales.USER, AuditTrailExcelLabelCodes.ECRF_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL,
-					CommonUtil.getEcrfVisitName(ecrf, visit)));
+					CommonUtil.getEcrfVisitName(ecrf, visit, repeatIndex)));
 		}
 		footer.getLeft().clear();
 		temp = excelVO.getFileName();
@@ -450,7 +452,7 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 
 	public void setEcrf(ECRFOutVO ecrf) {
 		this.ecrf = ecrf;
-		setSpreadSheetName(CommonUtil.getEcrfVisitName(ecrf, visit));
+		setSpreadSheetName(CommonUtil.getEcrfVisitName(ecrf, visit, repeatIndex));
 	}
 
 	public void setListEntry(ProbandListEntryOutVO listEntry) {
@@ -557,6 +559,11 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 				fileName.append(visit.getId());
 				fileName.append("_");
 			}
+			if (repeatIndex != null) {
+				fileName.append(AUDIT_TRAIL_EXCEL_FILENAME_REPEAT);
+				fileName.append(CommonUtil.getEcrfRepeatNumber(repeatIndex));
+				fileName.append("_");
+			}
 		}
 		fileName.append(CommonUtil.formatDate(now, CommonUtil.DIGITS_ONLY_DATETIME_PATTERN));
 		fileName.append(".");
@@ -572,12 +579,21 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 		return null;
 	}
 
+	public Long getRepeatIndex() {
+		return repeatIndex;
+	}
+
+	public void setRepeatIndex(Long repeatIndex) {
+		this.repeatIndex = repeatIndex;
+		setSpreadSheetName(CommonUtil.getEcrfVisitName(ecrf, visit, repeatIndex));
+	}
+
 	public VisitOutVO getVisit() {
 		return visit;
 	}
 
 	public void setVisit(VisitOutVO visit) {
 		this.visit = visit;
-		setSpreadSheetName(CommonUtil.getEcrfVisitName(ecrf, visit));
+		setSpreadSheetName(CommonUtil.getEcrfVisitName(ecrf, visit, repeatIndex));
 	}
 }

@@ -143,6 +143,7 @@ public class EcrfPDFBlock extends InputFieldPDFBlock {
 	protected ProbandListEntryOutVO listEntry;
 	protected ECRFOutVO ecrf;
 	protected VisitOutVO visit;
+	protected Long repeatIndex;
 	protected ECRFStatusEntryVO statusEntry;
 	protected SignatureVO signature;
 	protected String section;
@@ -171,6 +172,7 @@ public class EcrfPDFBlock extends InputFieldPDFBlock {
 		listEntry = block.listEntry;
 		ecrf = block.ecrf;
 		visit = block.visit;
+		repeatIndex = block.repeatIndex;
 		statusEntry = block.statusEntry;
 		signature = block.signature;
 		section = block.section;
@@ -200,11 +202,13 @@ public class EcrfPDFBlock extends InputFieldPDFBlock {
 		}
 	}
 
-	public EcrfPDFBlock(ProbandListEntryOutVO listEntry, ECRFOutVO ecrf, VisitOutVO visit, ECRFStatusEntryVO statusEntry, SignatureVO signature, Date now, boolean blank) {
+	public EcrfPDFBlock(ProbandListEntryOutVO listEntry, ECRFOutVO ecrf, VisitOutVO visit, Long repeatIndex, ECRFStatusEntryVO statusEntry, SignatureVO signature, Date now,
+			boolean blank) {
 		super();
 		this.listEntry = listEntry;
 		this.ecrf = ecrf;
 		this.visit = visit;
+		this.repeatIndex = repeatIndex;
 		this.statusEntry = statusEntry;
 		this.signature = signature;
 		this.now = now;
@@ -591,7 +595,7 @@ public class EcrfPDFBlock extends InputFieldPDFBlock {
 			case PAGE_TITLE:
 				height = PDFUtil.renderMultilineText(contentStream, cursor.getFontB(), FontSize.BIG, getTextColor(),
 						L10nUtil.getEcrfPDFLabel(Locales.ECRF_PDF, EcrfPDFLabelCodes.PAGE_TITLE, PDFUtil.DEFAULT_LABEL, listEntry.getTrial().getName(),
-								CommonUtil.getEcrfVisitName(ecrf, visit),
+								CommonUtil.getEcrfVisitName(ecrf, visit, repeatIndex),
 								Long.toString(listEntry.getProband().getId()), listEntry
 										.getProband()
 										.getInitials(),
@@ -617,7 +621,7 @@ public class EcrfPDFBlock extends InputFieldPDFBlock {
 				if (!inserted) {
 					y -= Settings.getFloat(EcrfPDFSettingCodes.Y_HEADLINE_INDENT, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.Y_HEADLINE_INDENT);
 					y -= PDFUtil.renderMultilineText(contentStream, cursor.getFontB(), FontSize.LARGE, getTextColor(),
-							ECRFDaoImpl.getUniqueEcrfName(ecrf, visit),
+							ECRFDaoImpl.getUniqueEcrfName(ecrf, visit, repeatIndex),
 							cursor.getBlockCenterX(),
 							y,
 							Alignment.TOP_CENTER,
