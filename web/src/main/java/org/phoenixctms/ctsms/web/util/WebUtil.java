@@ -1413,6 +1413,21 @@ public final class WebUtil {
 		return null;
 	}
 
+	/**
+	 * The LDAP servers and OpenID providers, with the method as they can have the same key.
+	 */
+	public static ArrayList<SelectItem> getAllAuthProviders() {
+		ArrayList<SelectItem> result = new ArrayList<SelectItem>();
+		for (AuthenticationType method : new AuthenticationType[] { AuthenticationType.LDAP, AuthenticationType.OIDC }) {
+			Iterator<AuthProviderVO> it = getAuthProviders(method).iterator();
+			while (it.hasNext()) {
+				AuthProviderVO provider = it.next();
+				result.add(new SelectItem(provider.getKey(), method.name() + ": " + provider.getName()));
+			}
+		}
+		return result;
+	}
+
 	public static Collection<AuthProviderVO> getAuthProviders(AuthenticationType method) {
 		try {
 			return getServiceLocator().getToolsService().getAuthProviders(method);
