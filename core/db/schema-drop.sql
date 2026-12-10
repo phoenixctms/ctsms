@@ -482,6 +482,9 @@
     alter table PASSWORD 
         drop constraint PASSWORD_USER_FKC;
 
+    alter table PASSWORD_UNLOCK 
+        drop constraint PASSWORD_UNLOCK_PASSWORD_FKC;
+
     alter table PERSON_CONTACT_PARTICULARS 
         drop constraint PERSON_CONTACT_PARTICULARS_CONTENT_TYPE_FKC;
 
@@ -1200,6 +1203,8 @@
     drop table ORGANISATION_CONTACT_PARTICULARS cascade;
 
     drop table PASSWORD cascade;
+
+    drop table PASSWORD_UNLOCK cascade;
 
     drop table PERMISSION cascade;
 

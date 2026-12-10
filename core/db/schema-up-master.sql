@@ -1595,9 +1595,9 @@ if get_database_version() < '010901040' then
     KEY_HASH CHARACTER VARYING(1024) not null unique,
     CREATED TIMESTAMP WITHOUT TIME ZONE not null,
     LAST_USED TIMESTAMP WITHOUT TIME ZONE,
-    IV BYTEA,
-    SALT BYTEA,
-    ENCRYPTED_PASSWORD BYTEA,
+    IV BYTEA unique,
+    SALT BYTEA unique,
+    ENCRYPTED_PASSWORD BYTEA unique,
     PASSWORD_FK BIGINT not null,
     primary key (ID)
   );
