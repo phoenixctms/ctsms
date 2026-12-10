@@ -2044,6 +2044,7 @@ public class SessionScopeBean implements FilterItemsStore {
 			departmentTabTitleMap.put("departmentsignupsettings", Messages.getString(MessageCodes.DEPARTMENT_SIGNUP_SETTINGS_TAB_TITLE));
 			departmentTabTitleMap.put("departmentassociations", Messages.getString(MessageCodes.DEPARTMENT_ASSOCIATIONS_TAB_LABEL));
 			departmentTabTitleMap.put("departmentjobs", Messages.getString(MessageCodes.DEPARTMENT_JOBS_TAB_TITLE));
+			departmentTabTitleMap.put("departmentactivity", Messages.getString(MessageCodes.DEPARTMENT_ACTIVITY_TAB_LABEL));
 			departmentTabTitleMap.put("departmentjournal", Messages.getString(MessageCodes.DEPARTMENT_JOURNAL_TAB_TITLE));
 		}
 		return departmentTabTitleMap;

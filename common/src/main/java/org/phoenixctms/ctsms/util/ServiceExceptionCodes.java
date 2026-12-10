@@ -946,4 +946,7 @@ public interface ServiceExceptionCodes {
 	public final static String OTP_NO_EMAIL_CONTACT = "otp_no_email_contact";
 	public final static String OTP_NO_PHONE_CONTACT = "otp_no_phone_contact";
 	public final static String OTP_SMS_NOT_CONFIGURED = "otp_sms_not_configured";
+	public final static String ACTIVITY_INTERVAL_REQUIRED = "activity_interval_required";
+	public final static String ACTIVITY_INTERVAL_END_BEFORE_START = "activity_interval_end_before_start";
+	public final static String ACTIVITY_INTERVAL_TOO_LONG = "activity_interval_too_long";
 }

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:h="http://java.sun.com/jsf/html">
+<h:head>
+	<title>activity overview</title>
+</h:head>
+<h:body>
+	<ui:composition template="/META-INF/templates/userHomeTemplate.xhtml">
+		<ui:param name="title"
+			value="#{userlabels.activity_overview_title}" />
+		<ui:define name="head">
+			<h:outputStylesheet
+				name="user.min.css"
+				library="css"
+				target="head" />
+			<h:outputStylesheet
+				name="activityDiagrams.min.css"
+				library="css"
+				target="head" />
+			<h:outputScript
+				name="d3.v4.min.js"
+				library="js"
+				target="head" />
+			<h:outputScript
+				name="activityDiagrams.min.js"
+				library="js"
+				target="head" />
+			<h:outputScript
+				name="user.min.js"
+				library="js"
+				target="head" />
+		</ui:define>
+		<ui:define name="content">
+			<h:form id="activityoverview_form">
+				<ui:include src="/META-INF/includes/shared/activityDiagrams.xhtml">
+					<ui:param name="activityBean" value="#{activityOverviewBean}" />
+					<ui:param name="showDepartmentFilter" value="true" />
+				</ui:include>
+			</h:form>
+		</ui:define>
+	</ui:composition>
+</h:body>
+</html>

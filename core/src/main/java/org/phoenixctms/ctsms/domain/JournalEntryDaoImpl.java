@@ -13,10 +13,13 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 
+import org.hibernate.Hibernate;
 import org.hibernate.criterion.CriteriaSpecification;
 import org.hibernate.criterion.DetachedCriteria;
 import org.hibernate.criterion.Order;
+import org.hibernate.criterion.ProjectionList;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.hibernate.criterion.Subqueries;
@@ -38,12 +41,14 @@ import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
+import org.phoenixctms.ctsms.util.SystemMessageCodes;
 import org.phoenixctms.ctsms.util.date.DateCalc;
 import org.phoenixctms.ctsms.vo.CourseOutVO;
 import org.phoenixctms.ctsms.vo.CriteriaOutVO;
 import org.phoenixctms.ctsms.vo.DepartmentOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InventoryOutVO;
+import org.phoenixctms.ctsms.vo.JournalActivityCountVO;
 import org.phoenixctms.ctsms.vo.JournalCategoryVO;
 import org.phoenixctms.ctsms.vo.JournalEntryInVO;
 import org.phoenixctms.ctsms.vo.JournalEntryOutVO;
@@ -79,6 +84,39 @@ public class JournalEntryDaoImpl
 				journalCriteria.add(Restrictions.gt("modifiedTimestamp", CommonUtil.dateToTimestamp(start)));
 			}
 		}
+	}
+
+	/**
+	 * The module an entry counts for: searches count for the module they search in, entries written by users for none.
+	 */
+	private static JournalModule getActivityModule(Boolean systemMessage, JournalModule systemMessageModule, DBModule criteriaModule) {
+		if (systemMessage == null || !systemMessage.booleanValue()) {
+			return null;
+		}
+		if (JournalModule.CRITERIA_JOURNAL.equals(systemMessageModule) && criteriaModule != null) {
+			switch (criteriaModule) {
+				case INVENTORY_DB:
+					return JournalModule.INVENTORY_JOURNAL;
+				case STAFF_DB:
+					return JournalModule.STAFF_JOURNAL;
+				case COURSE_DB:
+					return JournalModule.COURSE_JOURNAL;
+				case TRIAL_DB:
+					return JournalModule.TRIAL_JOURNAL;
+				case PROBAND_DB:
+					return JournalModule.PROBAND_JOURNAL;
+				case USER_DB:
+					return JournalModule.USER_JOURNAL;
+				case INPUT_FIELD_DB:
+					return JournalModule.INPUT_FIELD_JOURNAL;
+				case MASS_MAIL_DB:
+					return JournalModule.MASS_MAIL_JOURNAL;
+				case DEPARTMENT_DB:
+					return JournalModule.DEPARTMENT_JOURNAL;
+				default:
+			}
+		}
+		return systemMessageModule;
 	}
 
 	private static boolean setTitleComment(JournalEntry journalEntry, User modifiedUser, String titleL10nKey, Object[] titleArgs, String commentL10nKey, Object[] commentArgs) {
@@ -920,6 +958,61 @@ public class JournalEntryDaoImpl
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Journal entries and logins per hour (system time zone) and module. "from" is inclusive, "to" is exclusive.
+	 */
+	@Override
+	protected Collection<JournalActivityCountVO> handleGetActivityCounts(Long departmentId, Timestamp from, Timestamp to) throws Exception {
+		org.hibernate.Criteria journalCriteria = createJournalEntryCriteria(null);
+		if (from != null) {
+			journalCriteria.add(Restrictions.ge("modifiedTimestamp", from));
+		}
+		if (to != null) {
+			journalCriteria.add(Restrictions.lt("modifiedTimestamp", to));
+		}
+		if (departmentId != null) {
+			journalCriteria.createAlias("modifiedUser", "modifiedUser", CriteriaSpecification.INNER_JOIN)
+					.add(Restrictions.eq("modifiedUser.department.id", departmentId.longValue()));
+		}
+		journalCriteria.createAlias("criteria", "criteria", CriteriaSpecification.LEFT_JOIN);
+		ProjectionList proj = Projections.projectionList();
+		proj.add(Projections.sqlGroupProjection(
+				"date_trunc('hour', {alias}.modified_timestamp) as modifiedHour",
+				"date_trunc('hour', {alias}.modified_timestamp)",
+				new String[] { "modifiedHour" },
+				new org.hibernate.type.Type[] { Hibernate.TIMESTAMP }));
+		proj.add(Projections.groupProperty("systemMessage"));
+		proj.add(Projections.groupProperty("systemMessageModule"));
+		proj.add(Projections.groupProperty("criteria.module"));
+		proj.add(Projections.rowCount());
+		proj.add(Projections.sqlProjection(
+				"sum(case when {alias}.system_message_code = '" + SystemMessageCodes.SUCCESSFUL_LOGON + "' then 1 else 0 end) as logonCount",
+				new String[] { "logonCount" },
+				new org.hibernate.type.Type[] { Hibernate.LONG }));
+		journalCriteria.setProjection(proj);
+		LinkedHashMap<String, JournalActivityCountVO> result = new LinkedHashMap<String, JournalActivityCountVO>();
+		Iterator it = journalCriteria.list().iterator();
+		while (it.hasNext()) {
+			Object[] row = (Object[]) it.next();
+			Date hour = (Date) row[0];
+			JournalModule module = getActivityModule((Boolean) row[1], (JournalModule) row[2], (DBModule) row[3]);
+			String key = hour.getTime() + "_" + module;
+			JournalActivityCountVO activityCount = result.get(key);
+			if (activityCount == null) {
+				activityCount = new JournalActivityCountVO();
+				activityCount.setDay(DateCalc.getStartOfDay(hour));
+				activityCount.setHour(DateCalc.getHour(hour).longValue());
+				activityCount.setModule(module);
+				activityCount.setCount(0l);
+				activityCount.setLogonCount(0l);
+				result.put(key, activityCount);
+			}
+			activityCount.setCount(activityCount.getCount() + (Long) row[4]);
+			activityCount.setLogonCount(activityCount.getLogonCount() + (Long) row[5]);
+		}
+		return new ArrayList<JournalActivityCountVO>(result.values());
 	}
 
 	@Override

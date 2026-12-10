@@ -1562,5 +1562,15 @@ if get_database_version() < '010901037' then
 
 end if;
 
+if get_database_version() < '010901038' then
+  -- the new Activity tab of sites, for users with a stored tab list:
+  update USERS set VISIBLE_DEPARTMENT_TAB_LIST = VISIBLE_DEPARTMENT_TAB_LIST || ',departmentactivity'
+    where VISIBLE_DEPARTMENT_TAB_LIST is not null and VISIBLE_DEPARTMENT_TAB_LIST <> ''
+    and VISIBLE_DEPARTMENT_TAB_LIST not like '%departmentactivity%';
+
+  perform set_database_version('010901038');
+
+end if;
+
 end
 $$;

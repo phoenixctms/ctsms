@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:h="http://java.sun.com/jsf/html">
+<h:head>
+	<title>department activity</title>
+</h:head>
+<h:body>
+	<ui:composition>
+		<h:form id="departmentactivity_form">
+			<p:remoteCommand
+				process="@this"
+				name="changeDepartmentActivity"
+				actionListener="#{departmentActivityBean.change(departmentBean.in.id)}"
+				oncomplete="handleUpdateDepartmentTabTitles(xhr, status, args)"
+				update=":tabView:departmentactivity_form:activity_diagrams" />
+			<ui:include src="/META-INF/includes/shared/activityDiagrams.xhtml">
+				<ui:param name="activityBean" value="#{departmentActivityBean}" />
+				<ui:param name="showDepartmentFilter" value="false" />
+			</ui:include>
+		</h:form>
+	</ui:composition>
+</h:body>
+</html>

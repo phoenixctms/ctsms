@@ -1448,6 +1448,12 @@ function openMoneyTransferOverview() {
 
 }
 
+function openActivityOverview() {
+
+	_openHome(ACTIVITY_OVERVIEW_URL, USER_HOME_WINDOW_NAME);
+
+}
+
 function openEcrfProgressOverview() {
 
 	_openHome(ECRF_PROGRESS_OVERVIEW_URL, TRIAL_HOME_WINDOW_NAME);

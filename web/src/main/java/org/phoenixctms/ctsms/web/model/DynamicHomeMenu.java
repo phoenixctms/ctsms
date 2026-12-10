@@ -609,6 +609,20 @@ public abstract class DynamicHomeMenu extends RecentEntityMenuBase {
 		return (new DynamicHomeMenu() {
 
 			@Override
+			protected void addMenuItems(SessionScopeBean sessionScopeBean, MenuModel entityModel) {
+				if (entityModel != null) {
+					Submenu subMenu = addSubMenu(sessionScopeBean, entityModel);
+					MenuItem activityOverviewMenuItem = new MenuItem();
+					activityOverviewMenuItem.setValue(Messages.getString(MessageCodes.ACTIVITY_OVERVIEW_MENU_ITEM_LABEL));
+					activityOverviewMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-ecrfprogress");
+					activityOverviewMenuItem.setOnclick("openActivityOverview()");
+					activityOverviewMenuItem.setUrl("#");
+					activityOverviewMenuItem.setId("activityOverviewMenuItem");
+					subMenu.getChildren().add(activityOverviewMenuItem);
+				}
+			}
+
+			@Override
 			protected DBModule getDbModule() {
 				return DBModule.USER_DB;
 			}
