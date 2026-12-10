@@ -34,6 +34,7 @@ translated. A *changed* English text is not: the old translation stays and says 
 | `vslcheck.py <lang> [--install]` | Checks `work/<lang>/vsl/*.vsl` against English (line count, Velocity tokens per line); `--install` copies the good ones into the repository. |
 | `VslParse.java` | Parses the templates with Velocity 1.7 and loads the bundles as UTF-8, as ctsms does. |
 | `headcheck.py [lang...]` | The query agent prompts must use the same title/description/note words as the `search_query_text_llm_*_heading` labels. |
+| `asciicheck.py [--fix] [repository...]` | The English and German bundles must be plain ASCII: lists raw umlauts and broken characters (`--fix` escapes them). Run it in every translation run. |
 | `addemptynote.py <lang>...` | Adds the query agent's empty note words (`search_query_text_llm_empty_note`); add the words of a new language to the script first. |
 | `samples.py <lang> <n>` | Random changed texts: English, committed (old) and new translation, for a review. |
 | `batchargs.py <lang>...` | Prints the args of `translate-batch.js` (name, translator model, parts of each language). |
@@ -47,6 +48,7 @@ and git; `VslParse.java` needs Java 11 or newer.
 
 Work on a branch from master, about two languages per pull request, one commit per language.
 
+0. `py tools/l10n/asciicheck.py`: must report 0 lines (also for the config repositories, given as arguments).
 1. `py tools/l10n/extract.py <lang>` (on the current master text; extract again after English texts changed).
 2. Run the agents: in Claude Code, run the workflow `tools/l10n/translate-batch.js` with the args of
    `py tools/l10n/batchargs.py <lang>...`. Without the Workflow tool, start the same prompts (glossary first, then 8 agents with
