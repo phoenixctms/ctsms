@@ -799,7 +799,6 @@ public interface MessageCodes {
 	public static final String ACTIVITY_DIAGRAM_MODULES_DAILY_TITLE = "activity_diagram_modules_daily_title";
 	public static final String ACTIVITY_DIAGRAM_MODULES_WEEKLY_TITLE = "activity_diagram_modules_weekly_title";
 	public static final String ACTIVITY_DIAGRAM_TOTAL = "activity_diagram_total";
-	public static final String ACTIVITY_DIAGRAM_EMPTY = "activity_diagram_empty";
 	public static final String ECRF_PROGRESS_OVERVIEW_MENU_ITEM_LABEL = "ecrf_progress_overview_menu_item_label";
 	public static final String RANDOMIZATION_CODE_OVERVIEW_MENU_ITEM_LABEL = "randomization_code_overview_menu_item_label";
 	public final static String MY_COURSES_MENU_ITEM_LABEL = "my_courses_menu_item_label";

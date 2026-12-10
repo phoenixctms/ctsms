@@ -1,20 +1,22 @@
-// activity diagrams (d3): journal entries and logins per hour (heatmaps: days x hours) and entries per module (stacked bars).
-// The data comes from the bean (ActivityDiagramsBeanBase.getJson()).
+// activity diagrams (d3): journal entries and logins per hour (heatmaps: days x hours) and system messages per module (stacked
+// bars), styled like the former gnuplot images. The data comes from the bean (ActivityDiagramsBeanBase.getJson()).
 
-// a module keeps its color, whichever modules are shown. Neighbors in the stack (JournalModule order) stay apart for color blind users
+// the modules in stacking order, from bottom to top
 var ACTIVITY_MODULE_COLORS = {
-	INVENTORY_JOURNAL : '#257de0',
-	STAFF_JOURNAL : '#f47230',
-	COURSE_JOURNAL : '#00b894',
-	USER_JOURNAL : '#f2a600',
-	TRIAL_JOURNAL : '#ee7fac',
-	PROBAND_JOURNAL : '#008a17',
-	INPUT_FIELD_JOURNAL : '#6a4ce2',
-	MASS_MAIL_JOURNAL : '#ec4647'
+	INVENTORY_JOURNAL : '#4169e1',
+	STAFF_JOURNAL : '#ffbbff',
+	COURSE_JOURNAL : '#ffff00',
+	TRIAL_JOURNAL : '#00ff00',
+	PROBAND_JOURNAL : '#dcdcdc',
+	INPUT_FIELD_JOURNAL : '#ff4500',
+	USER_JOURNAL : '#b22222',
+	MASS_MAIL_JOURNAL : '#8a2be2',
+	DEPARTMENT_JOURNAL : '#00ced1',
+	CRITERIA_JOURNAL : '#808080'
 };
-var ACTIVITY_OTHER_COLOR = '#8a8a8a';
-var ACTIVITY_ENTRIES_RAMP = [ '#cce3fd', '#84b9f3', '#338ced', '#1b64be', '#0e3d7e' ];
-var ACTIVITY_LOGONS_RAMP = [ '#fddfcf', '#f9ad86', '#f47230', '#bd4a10', '#742b06' ];
+// the colors of the heatmaps at these fractions of the maximum
+var ACTIVITY_HEATMAP_STOPS = [ 0, 0.1, 0.2, 0.4, 1 ];
+var ACTIVITY_HEATMAP_COLORS = [ '#3860ff', '#00ff00', '#ffff00', '#ffa500', '#ff0000' ];
 var ACTIVITY_MAX_DAILY_BARS = 31;
 
 function _activityCount(value) {
@@ -61,72 +63,102 @@ function _appendActivityDiagram(root, title, width, height) {
 	};
 }
 
-// as many day labels as fit
-function _appendActivityDayAxis(svg, labels, x, bandWidth, y, width) {
-	var step = Math.max(1, Math.ceil(90 / bandWidth));
-	for (var i = 0; i < labels.length; i += step) {
-		svg.append('line').attr('class', 'ctsms-activity-axis').attr('x1', x(i)).attr('x2', x(i)).attr('y1', y).attr('y2', y + 5);
-		if (x(i) + 70 < width) {
-			svg.append('text').attr('x', x(i) + 3).attr('y', y + 14).text(labels[i]);
-		}
-	}
+function _appendActivityTick(svg, x1, y1, x2, y2) {
+	svg.append('line').attr('class', 'ctsms-activity-axis').attr('x1', x1).attr('x2', x2).attr('y1', y1).attr('y2', y2);
 }
 
-// counts[day][hour]
-function _drawActivityHeatmap(root, data, title, label, counts, ramp, width) {
+function _appendActivityFrame(svg, x, y, width, height) {
+	svg.append('rect').attr('class', 'ctsms-activity-frame').attr('x', x).attr('y', y).attr('width', width).attr('height', height);
+}
+
+// counts[day][hour], midnight at the bottom
+function _drawActivityHeatmap(root, data, id, title, label, counts, width) {
 	var margin = {
-		left : 46,
-		right : 16,
-		top : 4,
-		bottom : 22
+		left : 100,
+		right : 110,
+		top : 8,
+		bottom : 26
 	};
-	var cellHeight = 13;
+	var cellHeight = 10;
 	var dayCount = data.days.length;
-	var cellWidth = Math.min((width - margin.left - margin.right) / dayCount, 48);
-	var gap = cellWidth >= 5 ? 1 : 0;
-	var plotWidth = dayCount * cellWidth;
+	var plotWidth = width - margin.left - margin.right;
 	var plotHeight = 24 * cellHeight;
-	var diagram = _appendActivityDiagram(root, title, width, margin.top + plotHeight + margin.bottom);
-	var svg = diagram.svg;
-	var max = 0;
+	var right = margin.left + plotWidth;
+	var bottom = margin.top + plotHeight;
+	var cellWidth = plotWidth / dayCount;
+	var svg = _appendActivityDiagram(root, title, width, bottom + margin.bottom).svg;
+	var max = 1;
 	for (var d = 0; d < dayCount; d++) {
 		max = Math.max(max, d3.max(counts[d]));
 	}
-	// logarithmic: single busy hours (e.g. imports) would leave all others pale
-	var color = function(count) {
-		return ramp[Math.min(ramp.length - 1, Math.floor(Math.log(count) / Math.log(Math.max(max, 2)) * ramp.length))];
-	};
-	if (max > 0) {
-		diagram.legend.append('span').text(_activityCount(1));
-		for (var c = 0; c < ramp.length; c++) {
-			diagram.legend.append('span').attr('class', 'ctsms-activity-swatch').style('background-color', ramp[c]);
-		}
-		diagram.legend.append('span').text(_activityCount(max));
-	}
+	var color = d3.scaleLinear().domain(ACTIVITY_HEATMAP_STOPS.map(function(stop) {
+		return stop * max;
+	})).range(ACTIVITY_HEATMAP_COLORS);
 	var x = function(day) {
 		return margin.left + day * cellWidth;
 	};
-	svg.append('rect').attr('class', 'ctsms-activity-plot').attr('x', margin.left).attr('y', margin.top).attr('width', plotWidth).attr('height', plotHeight);
-	for (var hour = 0; hour < 24; hour++) {
-		if (hour % 3 == 0) {
-			svg.append('text').attr('x', margin.left - 6).attr('y', margin.top + hour * cellHeight + 10).attr('text-anchor', 'end').text((hour < 10 ? '0' : '') + hour + ':00');
-		}
-		for (var day = 0; day < dayCount; day++) {
+	var y = function(hour) {
+		return bottom - (hour + 1) * cellHeight;
+	};
+	svg.append('rect').attr('x', margin.left).attr('y', margin.top).attr('width', plotWidth).attr('height', plotHeight).attr('fill', color(0));
+	for (var day = 0; day < dayCount; day++) {
+		for (var hour = 0; hour < 24; hour++) {
 			if (counts[day][hour] > 0) {
-				svg.append('rect').attr('x', x(day)).attr('y', margin.top + hour * cellHeight).attr('width', cellWidth - gap).attr('height', cellHeight - 1).attr('fill',
+				svg.append('rect').attr('class', 'ctsms-activity-cell').attr('x', x(day)).attr('y', y(hour)).attr('width', cellWidth).attr('height', cellHeight).attr('fill',
 				        color(counts[day][hour]));
 			}
 		}
 	}
-	_appendActivityDayAxis(svg, data.days, x, cellWidth, margin.top + plotHeight, width);
+	for (var h = 0; h < 24; h++) {
+		var labeled = h % 6 == 0 || h == 23;
+		var tickY = y(h) + cellHeight / 2;
+		_appendActivityTick(svg, margin.left - (labeled ? 6 : 3), tickY, margin.left, tickY);
+		_appendActivityTick(svg, right, tickY, right + (labeled ? 6 : 3), tickY);
+		if (labeled) {
+			svg.append('text').attr('x', margin.left - 10).attr('y', tickY + 4).attr('text-anchor', 'end').text(
+			        d3.format('02')(h) + ':00 - ' + d3.format('02')(h + 1) + ':00');
+		}
+	}
+	// as many day labels as fit, with a small tick in between
+	var step = Math.max(1, Math.ceil(100 / cellWidth));
+	for (var t = 0; t < dayCount; t += step) {
+		var tickX = x(t) + cellWidth / 2;
+		_appendActivityTick(svg, tickX, bottom, tickX, bottom + 6);
+		_appendActivityTick(svg, tickX, margin.top - 6, tickX, margin.top);
+		svg.append('text').attr('x', tickX).attr('y', bottom + 20).attr('text-anchor', 'middle').text(data.days[t]);
+		var minor = tickX + step * cellWidth / 2;
+		if (step > 1 && minor < right) {
+			_appendActivityTick(svg, minor, bottom, minor, bottom + 3);
+			_appendActivityTick(svg, minor, margin.top - 3, minor, margin.top);
+		}
+	}
+	_appendActivityFrame(svg, margin.left, margin.top, plotWidth, plotHeight);
+
+	// the color bar
+	var barX = right + 24;
+	var gradient = svg.append('defs').append('linearGradient').attr('id', id).attr('x1', 0).attr('x2', 0).attr('y1', 1).attr('y2', 0);
+	ACTIVITY_HEATMAP_STOPS.forEach(function(stop, i) {
+		gradient.append('stop').attr('offset', stop).attr('stop-color', ACTIVITY_HEATMAP_COLORS[i]);
+	});
+	svg.append('rect').attr('x', barX).attr('y', margin.top).attr('width', 20).attr('height', plotHeight).attr('fill', 'url(#' + id + ')');
+	_appendActivityFrame(svg, barX, margin.top, 20, plotHeight);
+	var barY = d3.scaleLinear().domain([ 0, max ]).range([ bottom, margin.top ]);
+	barY.ticks(6).forEach(function(tick) {
+		if (tick % 1 == 0) {
+			_appendActivityTick(svg, barX + 20, barY(tick), barX + 24, barY(tick));
+			svg.append('text').attr('x', barX + 27).attr('y', barY(tick) + 4).text(_activityCount(tick));
+		}
+	});
+	svg.append('text').attr('transform', 'translate(' + (width - 6) + ',' + (margin.top + plotHeight / 2) + ') rotate(-90)').attr('text-anchor', 'middle').text(label);
+
 	var marker = svg.append('rect').attr('class', 'ctsms-activity-marker').attr('width', cellWidth).attr('height', cellHeight).style('display', 'none');
 	svg.append('rect').attr('class', 'ctsms-activity-hit').attr('x', margin.left).attr('y', margin.top).attr('width', plotWidth).attr('height', plotHeight).on('mousemove',
 	        function() {
 		        var position = d3.mouse(this);
 		        var day = Math.max(0, Math.min(dayCount - 1, Math.floor((position[0] - margin.left) / cellWidth)));
-		        var hour = Math.max(0, Math.min(23, Math.floor((position[1] - margin.top) / cellHeight)));
-		        marker.attr('x', x(day)).attr('y', margin.top + hour * cellHeight).style('display', null);
-		        _showActivityTooltip(data.days[day] + ', ' + hour + ':00 - ' + hour + ':59', [ {
+		        var hour = Math.max(0, Math.min(23, Math.floor((bottom - position[1]) / cellHeight)));
+		        marker.attr('x', x(day)).attr('y', y(hour)).style('display', null);
+		        _showActivityTooltip(data.days[day] + ', ' + d3.format('02')(hour) + ':00 - ' + d3.format('02')(hour + 1) + ':00', [ {
 		            value : counts[day][hour],
 		            label : label
 		        } ]);
@@ -136,22 +168,48 @@ function _drawActivityHeatmap(root, data, title, label, counts, ramp, width) {
 	});
 }
 
+// the ISO week of the n-th day of the period, e.g. 01/2026
+function _getActivityWeek(from, n) {
+	var parts = from.split('-');
+	var date = new Date(Date.UTC(parts[0], parts[1] - 1, parseInt(parts[2], 10) + n));
+	date.setUTCDate(date.getUTCDate() + 4 - (date.getUTCDay() || 7)); // the Thursday of the week
+	var year = date.getUTCFullYear();
+	return d3.format('02')(Math.ceil(((date.getTime() - Date.UTC(year, 0, 1)) / 86400000 + 1) / 7)) + '/' + year;
+}
+
 // days, or weeks (Monday to Sunday) of longer periods
 function _drawActivityBars(root, data, width) {
 	var margin = {
 		left : 56,
 		right : 16,
 		top : 8,
-		bottom : 22
+		bottom : 76
 	};
-	var plotHeight = 220;
+	var plotHeight = 280;
 	var plotWidth = width - margin.left - margin.right;
+	var right = margin.left + plotWidth;
+	var bottom = margin.top + plotHeight;
 	var weekly = data.days.length > ACTIVITY_MAX_DAILY_BARS;
+	var order = Object.keys(ACTIVITY_MODULE_COLORS);
+	var modules = data.modules.map(function(module, index) {
+		return {
+		    index : index,
+		    label : module.label,
+		    color : ACTIVITY_MODULE_COLORS[module.id] || '#808080',
+		    position : order.indexOf(module.id),
+		    total : 0
+		};
+	});
+	var byIndex = modules.slice();
+	modules.sort(function(a, b) {
+		return a.position - b.position;
+	});
 	var buckets = [];
 	var bucketOf = [];
 	for (var day = 0; day < data.days.length; day++) {
 		if (day == 0 || !weekly || (data.firstWeekday + day) % 7 == 0) {
 			buckets.push({
+			    label : weekly ? _getActivityWeek(data.from, day) : data.days[day],
 			    first : data.days[day],
 			    total : 0,
 			    counts : d3.range(data.modules.length).map(function() {
@@ -162,61 +220,61 @@ function _drawActivityBars(root, data, width) {
 		buckets[buckets.length - 1].last = data.days[day];
 		bucketOf.push(buckets.length - 1);
 	}
-	var totals = data.modules.map(function() {
-		return 0;
-	});
 	for (var i = 0; i < data.counts.length; i++) {
 		var row = data.counts[i]; // day, hour, module, entries, logins
 		if (row[2] >= 0) {
 			var counted = buckets[bucketOf[row[0]]];
 			counted.counts[row[2]] += row[3];
 			counted.total += row[3];
-			totals[row[2]] += row[3];
+			byIndex[row[2]].total += row[3];
 		}
 	}
-	var diagram = _appendActivityDiagram(root, weekly ? data.texts.modulesWeekly : data.texts.modulesDaily, width, margin.top + plotHeight + margin.bottom);
+	var diagram = _appendActivityDiagram(root, weekly ? data.texts.modulesWeekly : data.texts.modulesDaily, width, bottom + margin.bottom);
 	var svg = diagram.svg;
-	var moduleColor = function(module) {
-		return ACTIVITY_MODULE_COLORS[data.modules[module].id] || ACTIVITY_OTHER_COLOR;
-	};
-	for (var m = 0; m < totals.length; m++) {
-		if (totals[m] > 0) {
+	modules.forEach(function(module) {
+		if (module.total > 0) {
 			var item = diagram.legend.append('span').attr('class', 'ctsms-activity-legend-label');
-			item.append('span').attr('class', 'ctsms-activity-swatch').style('background-color', moduleColor(m));
-			item.append('span').text(data.modules[m].label + ' (' + _activityCount(totals[m]) + ')');
+			item.append('span').attr('class', 'ctsms-activity-swatch').style('background-color', module.color);
+			item.append('span').text(module.label + ' (' + _activityCount(module.total) + ')');
 		}
-	}
-	var max = d3.max(buckets, function(bucket) {
+	});
+	var max = Math.max(1, d3.max(buckets, function(bucket) {
 		return bucket.total;
-	});
-	var y = d3.scaleLinear().domain([ 0, Math.max(max, 1) ]).nice(4).range([ margin.top + plotHeight, margin.top ]);
-	y.ticks(4).forEach(function(tick) {
-		if (tick % 1 == 0) {
-			svg.append('line').attr('class', 'ctsms-activity-grid').attr('x1', margin.left).attr('x2', width - margin.right).attr('y1', y(tick)).attr('y2', y(tick));
-			svg.append('text').attr('x', margin.left - 6).attr('y', y(tick) + 4).attr('text-anchor', 'end').text(_activityCount(tick));
-		}
-	});
+	}));
+	var y = d3.scaleLinear().domain([ 0, max ]).nice(6).range([ bottom, margin.top ]);
 	var bandWidth = plotWidth / buckets.length;
-	var barWidth = Math.max(1, Math.min(24, bandWidth - 2));
+	var barWidth = bandWidth * 0.6;
 	var x = function(bucket) {
 		return margin.left + bucket * bandWidth;
 	};
+	y.ticks(6).forEach(function(tick) {
+		if (tick % 1 == 0) {
+			svg.append('line').attr('class', 'ctsms-activity-grid').attr('x1', margin.left).attr('x2', right).attr('y1', y(tick)).attr('y2', y(tick));
+			_appendActivityTick(svg, margin.left - 6, y(tick), margin.left, y(tick));
+			svg.append('text').attr('x', margin.left - 10).attr('y', y(tick) + 4).attr('text-anchor', 'end').text(max >= 2000 ? tick / 1000 + 'k' : tick);
+		}
+	});
+	var step = Math.max(1, Math.ceil(14 / bandWidth));
+	buckets.forEach(function(bucket, b) {
+		var center = x(b) + bandWidth / 2;
+		if (b % step == 0) {
+			svg.append('line').attr('class', 'ctsms-activity-grid').attr('x1', center).attr('x2', center).attr('y1', margin.top).attr('y2', bottom);
+			_appendActivityTick(svg, center, bottom, center, bottom + 6);
+			svg.append('text').attr('transform', 'translate(' + (center + 4) + ',' + (bottom + 10) + ') rotate(-90)').attr('text-anchor', 'end').text(bucket.label);
+		}
+	});
 	buckets.forEach(function(bucket, b) {
 		var sum = 0;
-		bucket.counts.forEach(function(count, module) {
+		modules.forEach(function(module) {
+			var count = bucket.counts[module.index];
 			if (count > 0) {
-				var bottom = y(sum);
-				// a gap below the next segment
+				svg.append('rect').attr('x', x(b) + (bandWidth - barWidth) / 2).attr('y', y(sum + count)).attr('width', barWidth).attr('height', y(sum) - y(sum + count)).attr(
+				        'fill', module.color);
 				sum += count;
-				var gap = sum < bucket.total && bottom - y(sum) > 4 ? 2 : 0;
-				svg.append('rect').attr('x', x(b) + (bandWidth - barWidth) / 2).attr('y', y(sum) + gap).attr('width', barWidth).attr('height', bottom - y(sum) - gap).attr(
-				        'fill', moduleColor(module));
 			}
 		});
 	});
-	_appendActivityDayAxis(svg, buckets.map(function(bucket) {
-		return bucket.first;
-	}), x, bandWidth, margin.top + plotHeight, width);
+	_appendActivityFrame(svg, margin.left, margin.top, plotWidth, plotHeight);
 	var marker = svg.append('rect').attr('class', 'ctsms-activity-marker').attr('y', margin.top).attr('width', bandWidth).attr('height', plotHeight).style('display', 'none');
 	svg.append('rect').attr('class', 'ctsms-activity-hit').attr('x', margin.left).attr('y', margin.top).attr('width', plotWidth).attr('height', plotHeight).on('mousemove',
 	        function() {
@@ -224,12 +282,13 @@ function _drawActivityBars(root, data, width) {
 		        marker.attr('x', x(b)).style('display', null);
 		        var lines = [];
 		        // like the stack, from top to bottom
-		        for (var module = data.modules.length - 1; module >= 0; module--) {
-			        if (buckets[b].counts[module] > 0) {
+		        for (var m = modules.length - 1; m >= 0; m--) {
+			        var count = buckets[b].counts[modules[m].index];
+			        if (count > 0) {
 				        lines.push({
-				            color : moduleColor(module),
-				            value : buckets[b].counts[module],
-				            label : data.modules[module].label
+				            color : modules[m].color,
+				            value : count,
+				            label : modules[m].label
 				        });
 			        }
 		        }
@@ -237,7 +296,8 @@ function _drawActivityBars(root, data, width) {
 		            value : buckets[b].total,
 		            label : data.texts.total
 		        });
-		        _showActivityTooltip(buckets[b].first == buckets[b].last ? buckets[b].first : buckets[b].first + ' - ' + buckets[b].last, lines);
+		        var days = buckets[b].first == buckets[b].last ? buckets[b].first : buckets[b].first + ' - ' + buckets[b].last;
+		        _showActivityTooltip(weekly ? buckets[b].label + ' (' + days + ')' : days, lines);
 	        }).on('mouseleave', function() {
 		marker.style('display', 'none');
 		_hideActivityTooltip();
@@ -252,10 +312,6 @@ function showActivityDiagrams(containerId, data) {
 	}
 	var root = d3.select(container);
 	root.selectAll('*').remove();
-	if (data.counts.length == 0) {
-		root.append('div').text(data.texts.empty);
-		return;
-	}
 	var width = Math.max(container.clientWidth - 18, 600); // without the padding and border of the diagram
 	var entries = [];
 	var logons = [];
@@ -272,7 +328,7 @@ function showActivityDiagrams(containerId, data) {
 		entries[row[0]][row[1]] += row[3];
 		logons[row[0]][row[1]] += row[4];
 	}
-	_drawActivityHeatmap(root, data, data.texts.entries, data.texts.entriesUnit, entries, ACTIVITY_ENTRIES_RAMP, width);
-	_drawActivityHeatmap(root, data, data.texts.logons, data.texts.logonsUnit, logons, ACTIVITY_LOGONS_RAMP, width);
+	_drawActivityHeatmap(root, data, containerId + '_entries', data.texts.entries, data.texts.entriesUnit, entries, width);
+	_drawActivityHeatmap(root, data, containerId + '_logons', data.texts.logons, data.texts.logonsUnit, logons, width);
 	_drawActivityBars(root, data, width);
 }

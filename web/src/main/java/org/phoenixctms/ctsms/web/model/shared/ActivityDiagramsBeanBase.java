@@ -1,6 +1,7 @@
 package org.phoenixctms.ctsms.web.model.shared;
 
 import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collection;
@@ -57,6 +58,16 @@ public abstract class ActivityDiagramsBeanBase extends ManagedBeanBase {
 		return departmentId;
 	}
 
+	public long getEntryCount() {
+		long result = 0l;
+		if (activityCounts != null) {
+			for (JournalActivityCountVO activityCount : activityCounts) {
+				result += activityCount.getCount();
+			}
+		}
+		return result;
+	}
+
 	public Date getFrom() {
 		return from;
 	}
@@ -65,7 +76,7 @@ public abstract class ActivityDiagramsBeanBase extends ManagedBeanBase {
 	 * The data of activityDiagrams.js, "null" if there is nothing to show.
 	 */
 	public String getJson() {
-		if (activityCounts == null) {
+		if (activityCounts == null || activityCounts.isEmpty()) {
 			return WebUtil.JS_NULL;
 		}
 		ArrayList<String> days = new ArrayList<String>();
@@ -106,8 +117,8 @@ public abstract class ActivityDiagramsBeanBase extends ManagedBeanBase {
 		texts.put("modulesDaily", Messages.getString(MessageCodes.ACTIVITY_DIAGRAM_MODULES_DAILY_TITLE));
 		texts.put("modulesWeekly", Messages.getString(MessageCodes.ACTIVITY_DIAGRAM_MODULES_WEEKLY_TITLE));
 		texts.put("total", Messages.getString(MessageCodes.ACTIVITY_DIAGRAM_TOTAL));
-		texts.put("empty", Messages.getString(MessageCodes.ACTIVITY_DIAGRAM_EMPTY));
 		LinkedHashMap<String, Object> data = new LinkedHashMap<String, Object>();
+		data.put("from", new SimpleDateFormat("yyyy-MM-dd").format(shownFrom));
 		data.put("days", days);
 		data.put("firstWeekday", firstWeekday);
 		data.put("modules", modules);
@@ -134,6 +145,10 @@ public abstract class ActivityDiagramsBeanBase extends ManagedBeanBase {
 	 */
 	public boolean isDenied() {
 		return denied;
+	}
+
+	public boolean isEmpty() {
+		return activityCounts != null && activityCounts.isEmpty();
 	}
 
 	protected boolean isLoadable() {
