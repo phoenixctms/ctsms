@@ -1546,6 +1546,22 @@ div.timeline-event-content {
 	min-width: 0;
 }
 
+/* a field with a message: the 100% width of the input column above would push the message to the
+   right edge, so the table gets as wide as its content and the message is next to the input */
+.ctsms-values-datagrid .ctsms-input-row > td > table:has(> tbody > tr > td > div[class^="ui-message-"]) {
+	width: auto;
+	max-width: 100%;
+}
+
+.ctsms-values-datagrid .ctsms-input-row > td > table > tbody > tr:has(> td > div[class^="ui-message-"]) > td:not(:first-child) {
+	width: auto;
+}
+
+/* the 300px of ctsms-control-larger (its 100% width does not widen the column), shrinking in a narrow card */
+.ctsms-values-datagrid .ctsms-input-row > td > table > tbody > tr:has(> td > div[class^="ui-message-"]) > td:not(:first-child):has(> .ctsms-control-larger) {
+	width: 300px;
+}
+
 .ctsms-pages-row {
 	width: 100%;
 }
