@@ -25,6 +25,7 @@ import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.CriteriaInVO;
 import org.phoenixctms.ctsms.vo.CriterionInVO;
+import org.phoenixctms.ctsms.vo.OidcRequestVO;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -120,6 +121,26 @@ public class ErrorLoggerTest {
 		Assert.assertEquals(args[1], "newSecret");
 		String xml = CoreUtil.toXML(logArgs, true);
 		Assert.assertFalse(xml.contains(">secret<") || xml.contains("Secret<") || xml.contains("eyJ") || xml.contains(">device<"), xml);
+	}
+
+	@Test
+	public void testOidcMasked() throws Exception {
+		Method method = ToolsService.class.getMethod("getOidcToken", OidcRequestVO.class, String.class);
+		OidcRequestVO request = new OidcRequestVO();
+		request.setUrl("https://idp/?state=secretState");
+		request.setRedirectUri("https://ctsms/oidc.jsf");
+		request.setState("secretState");
+		request.setNonce("secretNonce");
+		request.setCodeVerifier("secretVerifier");
+		String xml = CoreUtil.toXML(new ErrorLogger().getLogArguments(method, new Object[] { request, "secretCode" }), true);
+		Assert.assertFalse(xml.contains("secret"), xml);
+		Assert.assertTrue(xml.contains("https://ctsms/oidc.jsf"), xml);
+		Assert.assertEquals(request.getState(), "secretState");
+		AuthenticationVO auth = new AuthenticationVO();
+		auth.setIdToken("secretToken");
+		auth.setUnlockKey("secretKey");
+		xml = CoreUtil.toXML(new ErrorLogger().getLogArguments(null, new Object[] { auth }), true);
+		Assert.assertFalse(xml.contains("secret"), xml);
 	}
 
 	@Test
