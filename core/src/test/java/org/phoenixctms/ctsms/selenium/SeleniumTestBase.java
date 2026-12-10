@@ -2,8 +2,12 @@ package org.phoenixctms.ctsms.selenium;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.nio.file.Files;
 import java.text.MessageFormat;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -50,11 +54,14 @@ import org.testng.ITestContext;
 import org.testng.ITestListener;
 import org.testng.ITestResult;
 import org.testng.Reporter;
+import org.testng.SkipException;
 import org.testng.TestNG;
 import org.testng.TestRunner;
+import org.testng.annotations.AfterClass;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.AfterTest;
 import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.BeforeTest;
 
 public class SeleniumTestBase implements OutputLogger, ITestListener {
@@ -63,14 +70,17 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 
 		protected abstract void entry();
 
-		protected abstract void paginate();
+		/** @return false if there is no next page */
+		protected abstract boolean paginate();
 
 		public void enter() {
 			try {
 				entry();
 			} catch (org.openqa.selenium.NoSuchElementException e) {
 				info("item not found, trying on next page ...");
-				paginate();
+				if (!paginate()) {
+					throw e;
+				}
 				enter();
 			}
 		}
@@ -78,16 +88,15 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 
 	protected abstract class InquiryFormFieldEntry extends RetryEntryBase {
 
-		protected void paginate() {
+		protected boolean paginate() {
 			clickButton("tabView:inquiryvalue_form:update");
 			if (waitForUpdateOperationSuccessful("tabView:inquiryvalue_form")) {
 				info("inquiry values page saved");
 				createScreenshot();
-				clickDatagridNextPage("tabView:inquiryvalue_form:inquiry_input_grid");
-			} else {
-				testFailed("saving inquiry values failed");
-				//return;
+				return clickDatagridNextPage("tabView:inquiryvalue_form:inquiry_input_grid");
 			}
+			testFailed("saving inquiry values failed");
+			return false;
 		}
 	}
 
@@ -116,16 +125,15 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 			}
 		}
 
-		protected void paginate() {
+		protected boolean paginate() {
 			clickButton(getFormId() + ":update");
 			if (waitForUpdateOperationSuccessful(getFormId())) {
 				info("eCRF values page saved");
 				createScreenshot();
-				clickDatagridNextPage(getFormId() + ":ecrffield_input_grid");
-			} else {
-				testFailed("saving eCRF values failed");
-				//return;
+				return clickDatagridNextPage(getFormId() + ":ecrffield_input_grid");
 			}
+			testFailed("saving eCRF values failed");
+			return false;
 		}
 	}
 
@@ -140,8 +148,8 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 
 		protected abstract String getDatatableId();
 
-		protected void paginate() {
-			clickDatatableNextPage(getDatatableId());
+		protected boolean paginate() {
+			return clickDatatableNextPage(getDatatableId());
 		}
 	}
 
@@ -174,6 +182,10 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 		Runtime.getRuntime().addShutdownHook(new Thread() {
 
 			public void run() {
+				if (CommonUtil.isEmptyString(ReportEmailSender.getEmailRecipients()) && CommonUtil.isEmptyString(System.getProperty("ftp.host"))) {
+					// a local run: the report stays in the test directory
+					return;
+				}
 				try {
 					SeleniumTestBase t = (new SeleniumTestBase() {
 					});
@@ -232,7 +244,15 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 	}
 
 	protected static String getTestDirectory() {
-		return System.getProperty("ctsms.test.directory");
+		String testDirectory = System.getProperty("ctsms.test.directory");
+		File directory = new File(CommonUtil.isEmptyString(testDirectory) ? "target/selenium" : testDirectory);
+		directory.mkdirs();
+		try {
+			// chrome's download directory has to be an absolute path with the separators of the platform:
+			return directory.getCanonicalPath();
+		} catch (IOException e) {
+			return directory.getAbsolutePath();
+		}
 	}
 
 	protected static String getUrl(String urlPath) {
@@ -313,22 +333,23 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 	//		return screenRecorder;
 	//	}
 
-	protected void finalize() throws Throwable {
+	@AfterClass(alwaysRun = true)
+	public void tearDown() {
 		if (driver != null) {
-			Iterator<String> it = driver.getWindowHandles().iterator();
-			while (it.hasNext()) {
-				closeWindow(it.next());
+			try {
+				// closes all browser windows and ends the chromedriver process:
+				driver.quit();
+			} catch (RuntimeException e) {
+				debug("closing the browser failed: " + e.getMessage());
 			}
 			driver = null;
 		}
 		if (applicationContext != null) {
+			testDataProvider = null;
+			reportEmailSender = null;
 			((ClassPathXmlApplicationContext) applicationContext).close();
+			applicationContext = null;
 		}
-		if (logger != null) {
-			logger.info("finalize");
-			logger = null;
-		}
-		super.finalize();
 	}
 
 	protected void createScreenshot() {
@@ -336,39 +357,43 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 	}
 
 	protected void createScreenshot(String name) {
+		if (driver == null) {
+			// failed before the browser was started
+			return;
+		}
 		try {
 			Thread.sleep(2000);//finish UI fade effects 
 		} catch (InterruptedException e) {
 		}
-		File screenshot = getChromeDriver().getScreenshotAs(OutputType.FILE);
-		if (!CommonUtil.isEmptyString(getTestDirectory())) {
-			File dest;
-			if (CommonUtil.isEmptyString(name)) {
-				screenshotCount += 1;
-				dest = new File(getTestDirectory(), String.format("%s_%03d_%s.png", this.getClass().getSimpleName(), screenshotCount, getTimestamp()));
-			} else {
-				dest = new File(getTestDirectory(), String.format("%s_%s_%s.png", this.getClass().getSimpleName(), name, getTimestamp()));
-			}
-			if (screenshot.renameTo(dest)) {
-				info("screenshot created: " + dest.getName());
-				Reporter.setEscapeHtml(false);
-				//Reporter.log("screenshot created: <a href=\"file:///" + dest.getName() + "\">" + dest.getName() + "</a>");
-				Reporter.log("<img src=\"" + dest.getName() + "\">");
-				return;
-			}
+		File dest;
+		if (CommonUtil.isEmptyString(name)) {
+			screenshotCount += 1;
+			dest = new File(getTestDirectory(), String.format("%s_%03d_%s.png", this.getClass().getSimpleName(), screenshotCount, getTimestamp()));
+		} else {
+			dest = new File(getTestDirectory(), String.format("%s_%s_%s.png", this.getClass().getSimpleName(), name, getTimestamp()));
 		}
-		info("screenshot created: " + screenshot.getAbsolutePath());
+		try {
+			// not renameTo, which does not move between drives:
+			Files.write(dest.toPath(), driver.getScreenshotAs(OutputType.BYTES));
+		} catch (IOException | RuntimeException e) {
+			// e.g. the browser crashed. the test's own failure is what counts
+			debug("creating screenshot failed: " + e.getMessage());
+			return;
+		}
+		info("screenshot created: " + dest.getName());
 		Reporter.setEscapeHtml(false);
-		//Reporter.log("screenshot created: <a href=\"file:///" + screenshot.getName() + "\">" + screenshot.getName() + "</a>");
-		Reporter.log("<img src=\"" + screenshot.getName() + "\">");
+		Reporter.log("<img src=\"" + dest.getName() + "\">");
 	}
 
 	protected ChromeDriver getChromeDriver() {
 		if (driver == null) {
-			//String pathToChromeDriver = "C:\\chromedriver_win32\\chromedriver.exe";
-			//System.setProperty("webdriver.chrome.driver", "/usr/bin/chromedriver");
+			// selenium finds (or downloads) the chromedriver matching the installed chrome, unless webdriver.chrome.driver is set
 			ChromeOptions chromeOptions = new ChromeOptions();
-			chromeOptions.addArguments("--headless");
+			if (!"false".equals(System.getProperty("ctsms.test.headless"))) {
+				chromeOptions.addArguments("--headless");
+			}
+			// test instances have self-signed certificates:
+			chromeOptions.setAcceptInsecureCerts(true);
 			chromeOptions.addArguments("--no-sandbox");
 			String windowSize = System.getProperty("ctsms.test.windowsize");
 			if (!CommonUtil.isEmptyString(windowSize)) {
@@ -381,6 +406,8 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 			HashMap<String, Object> chromePrefs = new HashMap<String, Object>();
 			chromePrefs.put("profile.default_content_settings.popups", 0);
 			chromePrefs.put("download.default_directory", getTestDirectory());
+			// the tests look for the english labels and messages:
+			chromePrefs.put("intl.accept_languages", "en,en_US");
 			chromeOptions.setExperimentalOption("prefs", chromePrefs);
 			driver = new ChromeDriver(chromeOptions);
 			info("chrome driver created");
@@ -681,7 +708,19 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 	//	}
 
 	protected static String getResourceFilePath(String fileName) throws IOException {
-		return (new File(System.getProperty("ctsms.test.resourcepath"), fileName)).getCanonicalPath();
+		String resourcePath = System.getProperty("ctsms.test.resourcepath");
+		if (!CommonUtil.isEmptyString(resourcePath)) {
+			return (new File(resourcePath, fileName)).getCanonicalPath();
+		}
+		URL resource = SeleniumTestBase.class.getResource("/" + fileName);
+		if (resource == null) {
+			throw new FileNotFoundException(fileName);
+		}
+		try {
+			return (new File(resource.toURI())).getCanonicalPath();
+		} catch (URISyntaxException e) {
+			throw new IOException(e);
+		}
 	}
 
 	protected void uploadFile(String id, String fileName) {
@@ -798,9 +837,13 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 	private boolean onTestFailedButWithinSuccessPercentage = true;
 	//private boolean onFinish = true;
 	private boolean skipScreenshot = false;
+	private String failedStep = null;
 
 	@AfterMethod(alwaysRun = true)
-	public void resetITestResultEvents() {
+	public void resetITestResultEvents(ITestResult result) {
+		if (failedStep == null && result.getStatus() == ITestResult.FAILURE) {
+			failedStep = result.getName();
+		}
 		onTestStart = true;
 		onTestSuccess = true;
 		onTestFailure = true;
@@ -836,6 +879,14 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 			if (!((SeleniumTestBase) result.getInstance()).skipScreenshot) {
 				((SeleniumTestBase) result.getInstance()).createScreenshot(result.getName());
 			}
+		}
+	}
+
+	@BeforeMethod(alwaysRun = true)
+	public void skipAfterFailure() {
+		// the test methods of a class are the steps of one scenario:
+		if (failedStep != null) {
+			throw new SkipException("skipped, since '" + failedStep + "' failed");
 		}
 	}
 
