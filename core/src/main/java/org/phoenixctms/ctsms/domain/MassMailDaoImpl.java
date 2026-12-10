@@ -101,7 +101,7 @@ public class MassMailDaoImpl
 			criteriaMap.createCriteria("probandListStates", CriteriaSpecification.INNER_JOIN).add(Restrictions.idEq(probandListStatusTypeId.longValue()));
 		}
 		if (visitScheduleItemIds != null && visitScheduleItemIds.size() > 0) {
-			massMailCriteria.createCriteria("visitScheduleItems", CriteriaSpecification.INNER_JOIN).add(Restrictions.in("id", visitScheduleItemIds));
+			criteriaMap.createCriteria("visitScheduleItems", CriteriaSpecification.INNER_JOIN).add(Restrictions.in("id", visitScheduleItemIds));
 		} else if (visitScheduleItemIds != null) {
 			massMailCriteria.add(Restrictions.isEmpty("visitScheduleItems"));
 		}

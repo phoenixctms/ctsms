@@ -190,14 +190,18 @@ public class VisitScheduleItemDaoImpl
 
 	private static LinkedHashMap<String, Projection> applyExpandDateModeCriterions(org.hibernate.Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId,
 			Timestamp from, Timestamp to,
-			org.hibernate.criterion.Criterion or) {
+			org.hibernate.criterion.Criterion or, SubCriteriaMap criteriaMap) {
 		// cartesian product <visitscheduleitems> x <start tag values> x <stop tag values>
-		org.hibernate.Criteria startTagValuesCriteria = visitScheduleItemCriteria.createCriteria("startTag", CriteriaSpecification.LEFT_JOIN)
-				.createCriteria("tagValues", "startTagValues", CriteriaSpecification.LEFT_JOIN);
+		org.hibernate.Criteria startTagCriteria = visitScheduleItemCriteria.createCriteria("startTag", CriteriaSpecification.LEFT_JOIN);
+		org.hibernate.Criteria startTagValuesCriteria = startTagCriteria.createCriteria("tagValues", "startTagValues", CriteriaSpecification.LEFT_JOIN);
 		org.hibernate.Criteria startTagValuesValueCriteria = startTagValuesCriteria.createCriteria("value",
 				CriteriaSpecification.LEFT_JOIN);
-		org.hibernate.Criteria stopTagValuesCriteria = visitScheduleItemCriteria.createCriteria("stopTag", CriteriaSpecification.LEFT_JOIN).createCriteria("tagValues",
-				"stopTagValues", CriteriaSpecification.LEFT_JOIN);
+		org.hibernate.Criteria stopTagCriteria = visitScheduleItemCriteria.createCriteria("stopTag", CriteriaSpecification.LEFT_JOIN);
+		org.hibernate.Criteria stopTagValuesCriteria = stopTagCriteria.createCriteria("tagValues", "stopTagValues", CriteriaSpecification.LEFT_JOIN);
+		if (criteriaMap != null) {
+			criteriaMap.registerCriteria("startTag", startTagCriteria);
+			criteriaMap.registerCriteria("stopTag", stopTagCriteria);
+		}
 		org.hibernate.Criteria stopTagValuesValueCriteria = stopTagValuesCriteria.createCriteria("value", CriteriaSpecification.LEFT_JOIN);
 		// from the cross product, remove those with start+stop values of different probands. also include rows without existing stop tag values
 		visitScheduleItemCriteria.add(CriteriaUtil.applyOr(
@@ -340,7 +344,7 @@ public class VisitScheduleItemDaoImpl
 			Timestamp to,
 			org.hibernate.criterion.Criterion or, SubCriteriaMap criteriaMap, PSFVO psf, boolean distinct) throws Exception {
 		// projection to avoid multiplebagexception and get calculated dates	
-		LinkedHashMap<String, Projection> sqlColumns = applyExpandDateModeCriterions(visitScheduleItemCriteria, probandId, probandDepartmentId, from, to, or);
+		LinkedHashMap<String, Projection> sqlColumns = applyExpandDateModeCriterions(visitScheduleItemCriteria, probandId, probandDepartmentId, from, to, or, criteriaMap);
 		ProjectionList proj = Projections.projectionList();
 		proj.add(Projections.id());
 		Iterator<Projection> sqlColumnsIt = sqlColumns.values().iterator();
@@ -413,7 +417,7 @@ public class VisitScheduleItemDaoImpl
 	private ArrayList<Object[]> listExpandDateModeProband(org.hibernate.Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId, Timestamp from, Timestamp to,
 			SubCriteriaMap criteriaMap, PSFVO psf)
 			throws Exception {
-		LinkedHashMap<String, Projection> sqlColumns = applyExpandDateModeCriterions(visitScheduleItemCriteria, probandId, probandDepartmentId, from, to, null);
+		LinkedHashMap<String, Projection> sqlColumns = applyExpandDateModeCriterions(visitScheduleItemCriteria, probandId, probandDepartmentId, from, to, null, criteriaMap);
 		ProjectionList proj = Projections.projectionList();
 		proj.add(Projections.id());
 		Iterator<Projection> sqlColumnsIt = sqlColumns.values().iterator();
@@ -457,7 +461,7 @@ public class VisitScheduleItemDaoImpl
 			throws Exception {
 		ProjectionList proj = Projections.projectionList();
 		proj.add(Projections.id());
-		Iterator<Projection> sqlColumnsIt = applyExpandDateModeCriterions(visitScheduleItemCriteria, probandId, probandDepartmentId, from, to, null).values().iterator();
+		Iterator<Projection> sqlColumnsIt = applyExpandDateModeCriterions(visitScheduleItemCriteria, probandId, probandDepartmentId, from, to, null, null).values().iterator();
 		while (sqlColumnsIt.hasNext()) {
 			proj.add(sqlColumnsIt.next());
 		}
@@ -486,7 +490,7 @@ public class VisitScheduleItemDaoImpl
 
 	private static long countExpandDateMode(org.hibernate.Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId, Timestamp from, Timestamp to,
 			org.hibernate.criterion.Criterion or) {
-		applyExpandDateModeCriterions(visitScheduleItemCriteria, probandId, probandDepartmentId, from, to, or);
+		applyExpandDateModeCriterions(visitScheduleItemCriteria, probandId, probandDepartmentId, from, to, or, null);
 		return (Long) visitScheduleItemCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
 
@@ -497,7 +501,7 @@ public class VisitScheduleItemDaoImpl
 	private static Timestamp maxStopExpandDateMode(org.hibernate.Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId, Timestamp from, Timestamp to,
 			org.hibernate.criterion.Criterion or) throws Exception {
 		ProjectionList proj = Projections.projectionList();
-		LinkedHashMap<String, Projection> sqlColumns = applyExpandDateModeCriterions(visitScheduleItemCriteria, probandId, probandDepartmentId, from, to, or);
+		LinkedHashMap<String, Projection> sqlColumns = applyExpandDateModeCriterions(visitScheduleItemCriteria, probandId, probandDepartmentId, from, to, or, null);
 		proj.add(Projections.sqlProjection(
 				"greatest(max({alias}.stop), max(" + ((SQLProjection) sqlColumns.get("tagStop")).getSql() + "), max(" + ((SQLProjection) sqlColumns.get("durationStop")).getSql()
 						+ ")) as maxStop",
@@ -514,7 +518,7 @@ public class VisitScheduleItemDaoImpl
 	private static Timestamp minStartExpandDateMode(org.hibernate.Criteria visitScheduleItemCriteria, Long probandId, Long probandDepartmentId, Timestamp from, Timestamp to,
 			org.hibernate.criterion.Criterion or) throws Exception {
 		ProjectionList proj = Projections.projectionList();
-		LinkedHashMap<String, Projection> sqlColumns = applyExpandDateModeCriterions(visitScheduleItemCriteria, probandId, probandDepartmentId, from, to, or);
+		LinkedHashMap<String, Projection> sqlColumns = applyExpandDateModeCriterions(visitScheduleItemCriteria, probandId, probandDepartmentId, from, to, or, null);
 		proj.add(Projections.sqlProjection(
 				"least(min({alias}.start), min(" + ((SQLProjection) sqlColumns.get("tagStart")).getSql() + ")) as minStart",
 				new String[] { "minStart" },
@@ -672,9 +676,9 @@ public class VisitScheduleItemDaoImpl
 		CriteriaUtil.applyPSFVO(criteriaMap, psf); // proband has only one probandlistentry, and listentry has only one group, but left joins
 		if (sort) {
 			visitScheduleItemCriteria.addOrder(Order.asc("trial"));
-			org.hibernate.Criteria visitCriteria = visitScheduleItemCriteria.createCriteria("visit", CriteriaSpecification.LEFT_JOIN);
+			org.hibernate.Criteria visitCriteria = criteriaMap.createCriteria("visit", CriteriaSpecification.LEFT_JOIN);
 			visitCriteria.addOrder(Order.asc("token"));
-			org.hibernate.Criteria groupCriteria = visitScheduleItemCriteria.createCriteria("group", CriteriaSpecification.LEFT_JOIN);
+			org.hibernate.Criteria groupCriteria = criteriaMap.createCriteria("group", CriteriaSpecification.LEFT_JOIN);
 			groupCriteria.addOrder(Order.asc("token"));
 			visitScheduleItemCriteria.addOrder(Order.asc("token"));
 		}

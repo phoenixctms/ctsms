@@ -132,9 +132,9 @@ public class ECRFFieldValueDaoImpl
 		}
 	}
 
-	private void applyEcrfFieldSearchCriterions(org.hibernate.Criteria ecrfFieldCriteria, String fieldQuery) {
+	private org.hibernate.Criteria applyEcrfFieldSearchCriterions(org.hibernate.Criteria ecrfFieldCriteria, String fieldQuery) {
 		if (!CommonUtil.isEmptyString(fieldQuery)) {
-			ecrfFieldCriteria.createCriteria("field", "inputField0");
+			org.hibernate.Criteria fieldCriteria = ecrfFieldCriteria.createCriteria("field", "inputField0");
 			Junction junction = Restrictions.disjunction();
 			junction.add(Restrictions.ilike("titleL10nKey", fieldQuery, MatchMode.ANYWHERE));
 			junction.add(Restrictions.ilike("externalId", fieldQuery, MatchMode.ANYWHERE));
@@ -151,7 +151,9 @@ public class ECRFFieldValueDaoImpl
 					Restrictions.ilike("inputField0.externalId", fieldQuery, MatchMode.ANYWHERE)));
 			CriteriaUtil.addL10nFieldQueryCriterions(junction, fieldQuery);
 			ecrfFieldCriteria.add(junction);
+			return fieldCriteria;
 		}
+		return null;
 	}
 
 	private static DetachedCriteria createEcrfFieldValueDetachedCriteria(org.hibernate.Criteria ecrfFieldValueCriteria, org.hibernate.Criteria probandListEntryCriteria,
@@ -472,6 +474,7 @@ public class ECRFFieldValueDaoImpl
 			ecrfFieldValueCriteria.add(Restrictions.isNull("visit.id"));
 		}
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRFFieldValue.class, ecrfFieldValueCriteria);
+		criteriaMap.registerCriteria("ecrfField", ecrfFieldCriteria);
 		CriteriaUtil.applyPSFVO(criteriaMap, psf);
 		if (sort) {
 			applySortOrders(false, null, ecrfFieldCriteria, ecrfFieldValueCriteria);
@@ -525,9 +528,12 @@ public class ECRFFieldValueDaoImpl
 				ecrfFieldCriteria.add(Restrictions.or(Restrictions.eq("jsVariableName", ""), Restrictions.isNull("jsVariableName")));
 			}
 		}
-		applyEcrfFieldSearchCriterions(ecrfFieldCriteria, fieldQuery);
+		org.hibernate.Criteria fieldCriteria = applyEcrfFieldSearchCriterions(ecrfFieldCriteria, fieldQuery);
 		if (psf != null) {
 			SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRFField.class, ecrfFieldCriteria);
+			if (fieldCriteria != null) {
+				criteriaMap.registerCriteria("field", fieldCriteria);
+			}
 			// clear sort and filters?
 			CriteriaUtil.applyPSFVO(criteriaMap, psf);
 		}
@@ -556,6 +562,7 @@ public class ECRFFieldValueDaoImpl
 			ecrfFieldCriteria.add(Restrictions.or(Restrictions.eq("section", ""), Restrictions.isNull("section")));
 		}
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRFFieldValue.class, ecrfFieldValueCriteria);
+		criteriaMap.registerCriteria("ecrfField", ecrfFieldCriteria);
 		CriteriaUtil.applyPSFVO(criteriaMap, psf);
 		if (sort) {
 			applySortOrders(false, null, ecrfFieldCriteria, ecrfFieldValueCriteria);
@@ -580,7 +587,7 @@ public class ECRFFieldValueDaoImpl
 		if (index != null) {
 			ecrfFieldValueCriteria.add(Restrictions.eq("index", index.longValue()));
 		}
-		applyEcrfFieldSearchCriterions(ecrfFieldCriteria, fieldQuery);
+		org.hibernate.Criteria fieldCriteria = applyEcrfFieldSearchCriterions(ecrfFieldCriteria, fieldQuery);
 		if (js != null) {
 			if (js) {
 				ecrfFieldCriteria.add(Restrictions.and(Restrictions.ne("jsVariableName", ""), Restrictions.isNotNull("jsVariableName")));
@@ -590,6 +597,9 @@ public class ECRFFieldValueDaoImpl
 		}
 		if (psf != null) {
 			SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRFField.class, ecrfFieldCriteria);
+			if (fieldCriteria != null) {
+				criteriaMap.registerCriteria("field", fieldCriteria);
+			}
 			// clear sort and filters?
 			CriteriaUtil.applyPSFVO(criteriaMap, psf);
 		}

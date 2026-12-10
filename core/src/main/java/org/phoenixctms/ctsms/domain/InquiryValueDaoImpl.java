@@ -62,9 +62,9 @@ public class InquiryValueDaoImpl
 		}
 	}
 
-	private void applyInquirySearchCriterions(org.hibernate.Criteria inquiryCriteria, String fieldQuery) {
+	private org.hibernate.Criteria applyInquirySearchCriterions(org.hibernate.Criteria inquiryCriteria, String fieldQuery) {
 		if (!CommonUtil.isEmptyString(fieldQuery)) {
-			inquiryCriteria.createCriteria("field", "inputField0");
+			org.hibernate.Criteria fieldCriteria = inquiryCriteria.createCriteria("field", "inputField0");
 			Junction junction = Restrictions.disjunction();
 			junction.add(Restrictions.ilike("titleL10nKey", fieldQuery, MatchMode.ANYWHERE));
 			junction.add(Restrictions.ilike("externalId", fieldQuery, MatchMode.ANYWHERE));
@@ -81,7 +81,9 @@ public class InquiryValueDaoImpl
 					Restrictions.ilike("inputField0.externalId", fieldQuery, MatchMode.ANYWHERE)));
 			CriteriaUtil.addL10nFieldQueryCriterions(junction, fieldQuery);
 			inquiryCriteria.add(junction);
+			return fieldCriteria;
 		}
+		return null;
 	}
 
 	private org.hibernate.Criteria createInquiryCriteria(Long probandId, Long trialId) {
@@ -134,9 +136,12 @@ public class InquiryValueDaoImpl
 				inquiryCriteria.add(Restrictions.or(Restrictions.eq("jsVariableName", ""), Restrictions.isNull("jsVariableName")));
 			}
 		}
-		applyInquirySearchCriterions(inquiryCriteria, fieldQuery);
+		org.hibernate.Criteria fieldCriteria = applyInquirySearchCriterions(inquiryCriteria, fieldQuery);
 		if (psf != null) {
 			SubCriteriaMap criteriaMap = new SubCriteriaMap(Inquiry.class, inquiryCriteria);
+			if (fieldCriteria != null) {
+				criteriaMap.registerCriteria("field", fieldCriteria);
+			}
 			// clear sort and filters?
 			CriteriaUtil.applyPSFVO(criteriaMap, psf);
 		}
@@ -175,9 +180,12 @@ public class InquiryValueDaoImpl
 				inquiryCriteria.add(Restrictions.or(Restrictions.eq("jsVariableName", ""), Restrictions.isNull("jsVariableName")));
 			}
 		}
-		applyInquirySearchCriterions(inquiryCriteria, fieldQuery);
+		org.hibernate.Criteria fieldCriteria = applyInquirySearchCriterions(inquiryCriteria, fieldQuery);
 		if (psf != null) {
 			SubCriteriaMap criteriaMap = new SubCriteriaMap(Inquiry.class, inquiryCriteria);
+			if (fieldCriteria != null) {
+				criteriaMap.registerCriteria("field", fieldCriteria);
+			}
 			// clear sort and filters?
 			CriteriaUtil.applyPSFVO(criteriaMap, psf);
 		}

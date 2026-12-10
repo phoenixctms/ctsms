@@ -202,12 +202,14 @@ public class JournalEntryDaoImpl
 		return RE_ENCRYPTERS;
 	}
 
-	private void applyJournalCriterion(org.hibernate.Criteria journalCriteria, JournalModule module, Long id) throws Exception {
+	private org.hibernate.Criteria applyJournalCriterion(org.hibernate.Criteria journalCriteria, JournalModule module, Long id) throws Exception {
+		org.hibernate.Criteria categoryCriteria = null;
 		if (module != null) {
 			journalCriteria.add(Restrictions.or(
 					Restrictions.eq("systemMessage", false),
 					Restrictions.and(Restrictions.eq("systemMessage", true), Restrictions.eq("systemMessageModule", module))));
-			journalCriteria.createCriteria("category", CriteriaSpecification.LEFT_JOIN).add(Restrictions.or(Restrictions.eq("module", module), Restrictions.isNull("module")));
+			categoryCriteria = journalCriteria.createCriteria("category", CriteriaSpecification.LEFT_JOIN);
+			categoryCriteria.add(Restrictions.or(Restrictions.eq("module", module), Restrictions.isNull("module")));
 			if (id != null) {
 				switch (module) {
 					case INVENTORY_JOURNAL:
@@ -244,6 +246,7 @@ public class JournalEntryDaoImpl
 				}
 			}
 		}
+		return categoryCriteria;
 	}
 
 	private org.hibernate.Criteria createJournalEntryCriteria(String alias) {
@@ -536,7 +539,10 @@ public class JournalEntryDaoImpl
 			Long id, PSFVO psf) throws Exception {
 		org.hibernate.Criteria journalCriteria = createJournalEntryCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(JournalEntry.class, journalCriteria);
-		applyJournalCriterion(journalCriteria, module, id);
+		org.hibernate.Criteria categoryCriteria = applyJournalCriterion(journalCriteria, module, id);
+		if (categoryCriteria != null) {
+			criteriaMap.registerCriteria("category", categoryCriteria);
+		}
 		CriteriaUtil.applyPSFVO(criteriaMap, psf);
 		return journalCriteria.list();
 	}
@@ -795,7 +801,10 @@ public class JournalEntryDaoImpl
 			Long id, String systemMessageCode, PSFVO psf) throws Exception {
 		org.hibernate.Criteria journalCriteria = createJournalEntryCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(JournalEntry.class, journalCriteria);
-		applyJournalCriterion(journalCriteria, module, id);
+		org.hibernate.Criteria categoryCriteria = applyJournalCriterion(journalCriteria, module, id);
+		if (categoryCriteria != null) {
+			criteriaMap.registerCriteria("category", categoryCriteria);
+		}
 		journalCriteria.add(Restrictions.eq("systemMessage", true));
 		journalCriteria.add(Restrictions.eq("systemMessageCode", systemMessageCode));
 		CriteriaUtil.applyPSFVO(criteriaMap, psf);

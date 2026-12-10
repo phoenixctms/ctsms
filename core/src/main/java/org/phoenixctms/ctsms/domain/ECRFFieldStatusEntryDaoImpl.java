@@ -320,6 +320,7 @@ public class ECRFFieldStatusEntryDaoImpl
 			ecrfFieldStatusEntryCriteria.add(Restrictions.isNull("visit.id"));
 		}
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRFFieldStatusEntry.class, ecrfFieldStatusEntryCriteria);
+		criteriaMap.registerCriteria("ecrfField", ecrfFieldCriteria);
 		CriteriaUtil.applyPSFVO(criteriaMap, psf);
 		if (sort) {
 			applySortOrders(false, null, ecrfFieldCriteria, ecrfFieldStatusEntryCriteria);
@@ -379,6 +380,7 @@ public class ECRFFieldStatusEntryDaoImpl
 			ecrfFieldCriteria.add(Restrictions.or(Restrictions.eq("section", ""), Restrictions.isNull("section")));
 		}
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRFFieldStatusEntry.class, ecrfFieldStatusEntryCriteria);
+		criteriaMap.registerCriteria("ecrfField", ecrfFieldCriteria);
 		CriteriaUtil.applyPSFVO(criteriaMap, psf);
 		if (sort) {
 			applySortOrders(false, null, ecrfFieldCriteria, ecrfFieldStatusEntryCriteria);
@@ -752,8 +754,9 @@ public class ECRFFieldStatusEntryDaoImpl
 		if (probandListEntryId != null) {
 			listEntryCriteria.add(Restrictions.idEq(probandListEntryId.longValue()));
 		}
+		org.hibernate.Criteria probandCriteria = null;
 		if (departmentId != null) {
-			org.hibernate.Criteria probandCriteria = listEntryCriteria.createCriteria("proband");
+			probandCriteria = listEntryCriteria.createCriteria("proband");
 			probandCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
 		}
 		org.hibernate.Criteria ecrfFieldCriteria = ecrfFieldStatusEntryCriteria.createCriteria("ecrfField", "ecrfField0");
@@ -780,6 +783,9 @@ public class ECRFFieldStatusEntryDaoImpl
 		}
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRFFieldStatusEntry.class, ecrfFieldStatusEntryCriteria);
 		criteriaMap.registerCriteria("listEntry", listEntryCriteria);
+		if (probandCriteria != null) {
+			criteriaMap.registerCriteria("listEntry.proband", probandCriteria);
+		}
 		criteriaMap.registerCriteria("ecrfField", ecrfFieldCriteria);
 		if (visitCriteria != null) {
 			criteriaMap.registerCriteria("visit", visitCriteria);
@@ -807,8 +813,9 @@ public class ECRFFieldStatusEntryDaoImpl
 		if (probandListEntryId != null) {
 			listEntryCriteria.add(Restrictions.idEq(probandListEntryId.longValue()));
 		}
+		org.hibernate.Criteria probandCriteria = null;
 		if (departmentId != null) {
-			org.hibernate.Criteria probandCriteria = listEntryCriteria.createCriteria("proband");
+			probandCriteria = listEntryCriteria.createCriteria("proband");
 			probandCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
 		}
 		org.hibernate.Criteria ecrfFieldCriteria = ecrfFieldStatusEntryCriteria.createCriteria("ecrfField", "ecrfField0");
@@ -840,6 +847,9 @@ public class ECRFFieldStatusEntryDaoImpl
 		}
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRFFieldStatusEntry.class, ecrfFieldStatusEntryCriteria);
 		criteriaMap.registerCriteria("listEntry", listEntryCriteria);
+		if (probandCriteria != null) {
+			criteriaMap.registerCriteria("listEntry.proband", probandCriteria);
+		}
 		criteriaMap.registerCriteria("ecrfField", ecrfFieldCriteria);
 		if (visitCriteria != null) {
 			criteriaMap.registerCriteria("visit", visitCriteria);

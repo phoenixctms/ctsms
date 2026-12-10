@@ -62,7 +62,7 @@ public class FileDaoImpl
 
 	private final static VOIDComparator DEPARTMENT_ID_COMPARATOR = new VOIDComparator<DepartmentVO>(false);
 
-	private final static void applyContentTypeCriterions(org.hibernate.Criteria criteria, Boolean image, String mimeType) {
+	private final static org.hibernate.Criteria applyContentTypeCriterions(org.hibernate.Criteria criteria, Boolean image, String mimeType) {
 		if (image != null || (mimeType != null && mimeType.length() > 0)) {
 			org.hibernate.Criteria contentTypeCriteria = criteria.createCriteria("contentType");
 			if (image != null) {
@@ -71,7 +71,9 @@ public class FileDaoImpl
 			if (mimeType != null && mimeType.length() > 0) {
 				contentTypeCriteria.add(Restrictions.eq("mimeType", mimeType));
 			}
+			return contentTypeCriteria;
 		}
+		return null;
 	}
 
 	private final static void applyModuleIdCriterions(org.hibernate.Criteria criteria, FileModule module, Long id) {
@@ -819,7 +821,10 @@ public class FileDaoImpl
 			if (publicFile != null) {
 				fileCriteria.add(Restrictions.eq("publicFile", publicFile.booleanValue()));
 			}
-			applyContentTypeCriterions(fileCriteria, image, null);
+			org.hibernate.Criteria contentTypeCriteria = applyContentTypeCriterions(fileCriteria, image, null);
+			if (contentTypeCriteria != null) {
+				criteriaMap.registerCriteria("contentType", contentTypeCriteria);
+			}
 			CriteriaUtil.applyPSFVO(criteriaMap, f);
 			fileCriteria.setProjection(Projections.distinct(Projections.property("logicalPath")));
 			Iterator<String> fileFolderIt = fileCriteria.list().iterator();
@@ -851,7 +856,10 @@ public class FileDaoImpl
 		if (publicFile != null) {
 			fileCriteria.add(Restrictions.eq("publicFile", publicFile.booleanValue()));
 		}
-		applyContentTypeCriterions(fileCriteria, image, mimeType);
+		org.hibernate.Criteria contentTypeCriteria = applyContentTypeCriterions(fileCriteria, image, mimeType);
+		if (contentTypeCriteria != null) {
+			criteriaMap.registerCriteria("contentType", contentTypeCriteria);
+		}
 		CriteriaUtil.applyPSFVO(criteriaMap, psf);
 		return fileCriteria.list();
 	}

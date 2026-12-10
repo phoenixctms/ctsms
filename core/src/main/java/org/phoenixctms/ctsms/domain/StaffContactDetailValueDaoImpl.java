@@ -46,7 +46,7 @@ public class StaffContactDetailValueDaoImpl
 			staffContactDetailValueCriteria.add(Restrictions.eq("na", na.booleanValue()));
 		}
 		if (email != null || phone != null) {
-			org.hibernate.Criteria typeCriteria = staffContactDetailValueCriteria.createCriteria("type");
+			org.hibernate.Criteria typeCriteria = criteriaMap.createCriteria("type");
 			if (email != null) {
 				typeCriteria.add(Restrictions.eq("email", email.booleanValue()));
 			}

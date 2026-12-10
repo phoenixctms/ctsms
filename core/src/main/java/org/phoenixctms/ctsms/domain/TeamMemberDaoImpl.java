@@ -43,7 +43,7 @@ public class TeamMemberDaoImpl
 			teamMemberCriteria.add(Restrictions.eq("staff.id", staffId.longValue()));
 		}
 		if (allocatable != null) {
-			org.hibernate.Criteria staffCriteria = teamMemberCriteria.createCriteria("staff");
+			org.hibernate.Criteria staffCriteria = criteriaMap.createCriteria("staff");
 			staffCriteria.add(Restrictions.eq("allocatable", allocatable.booleanValue()));
 		}
 		if (roleId != null) {

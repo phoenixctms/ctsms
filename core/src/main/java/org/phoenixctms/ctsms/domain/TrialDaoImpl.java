@@ -199,7 +199,7 @@ public class TrialDaoImpl
 		if (departmentId != null) {
 			trialCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
 		}
-		org.hibernate.Criteria statusCriteria = trialCriteria.createCriteria("status", "trialStatus", CriteriaSpecification.INNER_JOIN);
+		org.hibernate.Criteria statusCriteria = criteriaMap.createCriteria("status", "trialStatus", CriteriaSpecification.INNER_JOIN);
 		statusCriteria.add(Restrictions.eq("lockdown", false));
 		DetachedCriteria subQuery = DetachedCriteria.forClass(InquiryImpl.class, "inquiry"); // IMPL!!!!
 		subQuery.setProjection(Projections.id());
