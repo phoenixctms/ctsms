@@ -636,7 +636,7 @@ public class ECRFFieldDaoImpl
 		if (modifiedUser != null) {
 			target.setModifiedUser(this.getUserDao().toUserOutVO(modifiedUser));
 		}
-		target.setUniqueName(CommonUtil.getUniqueECRFFieldName(target, null));
+		target.setUniqueName(CommonUtil.getUniqueECRFFieldName(target, null, null));
 	}
 
 	@Override
