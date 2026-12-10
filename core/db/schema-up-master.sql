@@ -1577,5 +1577,15 @@ if get_database_version() < '010901038' then
 
 end if;
 
+if get_database_version() < '010901039' then
+  -- the job to create accounts sends the account mails itself:
+  update JOB_TYPE set COMMAND_FORMAT = replace(COMMAND_FORMAT,'--task=create_accounts','--task=create_accounts --task=send_mail')
+    where MODULE = 'TRIAL_JOB' and NAME_L10N_KEY = 'create_accounts'
+    and COMMAND_FORMAT not like '%--task=send_mail%';
+
+  perform set_database_version('010901039');
+
+end if;
+
 end
 $$;
