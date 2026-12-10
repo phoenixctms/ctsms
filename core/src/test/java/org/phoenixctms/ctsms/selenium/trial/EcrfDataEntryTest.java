@@ -33,6 +33,7 @@ import java.util.zip.ZipInputStream;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.phoenixctms.ctsms.enumeration.AuthenticationType;
@@ -656,7 +657,7 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		clickDatatableRow("tabView:trialecrfstatusentry_form:trialecrfstatus_proband_list", 0);
 		// without an entry the repeatable eCRF has one (blank) row:
 		filterDatatable(ECRF_LIST_ID, "Name", REPEATABLE_ECRF_NAME);
-		Assert.assertEquals(getDatatableColumnValues(ECRF_LIST_ID, "Entry").toString(), "[1]", "eCRF list rows without an entry:");
+		Assert.assertEquals(getEcrfListEntryNumbers().toString(), "[1]", "eCRF list rows without an entry:");
 		int rowNum = 0;
 		clickDatatableRow(ECRF_LIST_ID, rowNum);
 		Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "eCRF name"), REPEATABLE_ECRF_NAME, "eCRF name of row " + rowNum + ":");
@@ -664,20 +665,38 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		if (!saveRepeatableEcrfValue(REPEATABLE_ECRF_VALUES[0])) {
 			return;
 		}
-		Assert.assertEquals(getDatatableColumnValues(ECRF_LIST_ID, "Entry").toString(), "[1]", "eCRF list rows with one entry:");
+		Assert.assertEquals(getEcrfListEntryNumbers().toString(), "[1]", "eCRF list rows with one entry:");
 		clickButton("tabView:trialecrfstatusentry_form:addEcrfEntry");
 		Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "Entry"), "2", "entry number of the second entry:");
 		Assert.assertEquals(getRepeatableEcrfValue(), "", "value of the new entry:");
 		if (!saveRepeatableEcrfValue(REPEATABLE_ECRF_VALUES[1])) {
 			return;
 		}
-		Assert.assertEquals(getDatatableColumnValues(ECRF_LIST_ID, "Entry").toString(), "[1, 2]", "eCRF list rows with two entries:");
+		Assert.assertEquals(getEcrfListEntryNumbers().toString(), "[1, 2]", "eCRF list rows with two entries:");
 		for (int i = 0; i < REPEATABLE_ECRF_VALUES.length; i++) {
 			clickDatatableRow(ECRF_LIST_ID, rowNum + i);
 			Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "Entry"), Integer.toString(i + 1), "entry number of row " + (rowNum + i) + ":");
 			Assert.assertEquals(getRepeatableEcrfValue(), REPEATABLE_ECRF_VALUES[i], "value of entry " + (i + 1) + ":");
 		}
 		testOK(REPEATABLE_ECRF_VALUES.length + " entries of eCRF " + REPEATABLE_ECRF_NAME + " saved");
+	}
+
+	/**
+	 * The "Entry" column of the rows shown in the eCRF list.
+	 */
+	private ArrayList<String> getEcrfListEntryNumbers() {
+		ArrayList<String> result = new ArrayList<String>();
+		int index = 0;
+		Iterator<WebElement> it = getChromeDriver().findElements(By.xpath("//div[@id='" + ECRF_LIST_ID + "']//thead//tr[@role='row']//th")).iterator();
+		while (it.hasNext() && !"Entry".equals(it.next().getText())) {
+			index++;
+		}
+		it = getChromeDriver().findElements(By.xpath("//tbody[@id='" + ECRF_LIST_ID + "_data']/tr[@data-ri]")).iterator();
+		while (it.hasNext()) {
+			result.add(it.next().findElements(By.xpath("./td")).get(index).getText());
+		}
+		info("entries in the eCRF list: " + result.toString());
+		return result;
 	}
 
 	private String getRepeatableEcrfFieldId() {
