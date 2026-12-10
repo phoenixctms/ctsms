@@ -147,7 +147,7 @@ public abstract class ActivityDiagramsBeanBase extends ManagedBeanBase {
 		return denied;
 	}
 
-	public boolean isEmpty() {
+	public boolean isEmptyPeriod() {
 		return activityCounts != null && activityCounts.isEmpty();
 	}
 
