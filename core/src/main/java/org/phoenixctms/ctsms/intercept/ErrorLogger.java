@@ -33,6 +33,7 @@ import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.CriterionInVO;
+import org.phoenixctms.ctsms.vo.OidcRequestVO;
 import org.phoenixctms.ctsms.vo.PasswordInVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,7 +60,7 @@ public class ErrorLogger implements ThrowsAdvice {
 		addProtectedParameters(SearchService.class, "parseCriterionText", 5, 2);
 		addProtectedParameters(ToolsService.class, "addUser", 3, 2);
 		addProtectedParameters(ToolsService.class, "changeDepartmentPassword", 3, 1, 2);
-		addProtectedParameters(ToolsService.class, "getOidcToken", 2, 0, 1);
+		addProtectedParameters(ToolsService.class, "getOidcToken", 2, 1);
 		addProtectedParameters(ToolsService.class, "verifyJwt", 1, 0);
 		addProtectedParameters(UserService.class, "addUser", 6, 2);
 		addProtectedParameters(UserService.class, "adminSetPassword", 5, 3);
@@ -194,6 +195,14 @@ public class ErrorLogger implements ThrowsAdvice {
 				PasswordInVO password = new PasswordInVO((PasswordInVO) result[i]);
 				password.setPassword(mask(password.getPassword()));
 				result[i] = password;
+			} else if (result[i] instanceof OidcRequestVO) {
+				// the url holds the state and nonce too
+				OidcRequestVO request = new OidcRequestVO((OidcRequestVO) result[i]);
+				request.setUrl(mask(request.getUrl()));
+				request.setState(mask(request.getState()));
+				request.setNonce(mask(request.getNonce()));
+				request.setCodeVerifier(mask(request.getCodeVerifier()));
+				result[i] = request;
 			} else if (result[i] instanceof CriterionInVO) {
 				if (protectedPropertyIds == null) {
 					protectedPropertyIds = getProtectedCriterionPropertyIds();
