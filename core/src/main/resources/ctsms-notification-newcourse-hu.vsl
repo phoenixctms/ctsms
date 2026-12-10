@@ -1,27 +1,27 @@
-Kedves Osztályi Tag! $course_department,
+Kedves $course_department vizsgálóhely munkatársa!
 
-ez egy értesítés a következő eseményről:
+Értesítjük a következő eseményről:
 
    $type
 
-   • Tanfolyam:                 $course_name
-   • A kurzus önéletrajzának címe:        $course_cvtitle
-   • Tanfolyami osztály:      $course_department
-   • Tanfolyam kategória:        $course_category
+   • Tanfolyam:                $course_name
+   • Cím az önéletrajzban:     $course_cvtitle
+   • Tanfolyam vizsgálóhelye:  $course_department
+   • Tanfolyam kategóriája:    $course_category
 
-   • A tanfolyam kezdete:           $course_start
-   • Tanfolyam vége:             $course_stop
-   • Részvételi határidő: $course_participationdeadline
+   • Tanfolyam kezdete:        $course_start
+   • Tanfolyam vége:           $course_stop
+   • Jelentkezési határidő:    $course_participationdeadline
 
-Regisztráljon erre a tanfolyamra:
+Jelentkezés erre a tanfolyamra:
 
    $http_base_url/staff/upcomingCourseOverview.jsf
 
-Köszönöm!
+Köszönjük!
 
-Ez egy rendszer által generált e-mail, amelyet a $generated_on napon hoztak létre, és időközben elavult lehet. Ne válaszolj.
+Ezt az e-mailt a rendszer automatikusan állította elő, időpont: $generated_on; tartalma azóta elavulhatott. Kérjük, ne válaszoljon rá.
 
--------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Példa: $instance_name
+Példány: $instance_name

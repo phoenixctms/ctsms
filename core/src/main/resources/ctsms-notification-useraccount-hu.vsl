@@ -1,21 +1,21 @@
 Kedves $user_identity_firstname!
 
-${application.abbreviation} fiókod #if($new_user)létrehozva#{else}megváltozott #end.
+Az Ön ${application.abbreviation} felhasználói fiókja #if($new_user)létrejött#{else}módosult#end.
 
    • Felhasználónév:   $user_name
 #if($local_auth_method)
 #if($new_user)
-   • A rendszergazda tájékoztatja Önt a tényleges jelszóról.
+   • A tényleges jelszóról egy rendszergazda tájékoztatja Önt.
 #else
    • A jelszó változatlan marad.
 #end
 #elseif($ldap_auth_method)
-   • A használandó jelszó a MUG-jelszó.
+   • A használandó jelszó az Ön MUG-jelszava.
 
 #if($new_user)
-Az első bejelentkezéskor kötelező „helyi jelszóként” adja meg a rendszergazda által megadott jelszót.
+Az első bejelentkezéskor kötelező „helyi jelszóként” a rendszergazdától kapott jelszót adja meg.
 #else
-A következő bejelentkezéskor kötelező "helyi jelszóként" adja meg jelenlegi jelszavát.
+A következő bejelentkezéskor kötelező „helyi jelszóként” jelenlegi jelszavát adja meg.
 #end
 #end
 
@@ -25,13 +25,13 @@ A rendszer az alábbi oldalon érhető el:
    $http_base_url
 
 #end
-FONTOS: A fiók lehetővé teszi a "$user_department" osztály felhasználói által regisztrált alanyok személyazonosításra alkalmas adatainak olvasását. Az adatok titkosságának megőrzése érdekében a fiók hitelesítő adatait titokban kell tartani. Soha nem kell hitelesítő adatokat megadnia e-mailben vagy más szervereken, mint a „$http_domain_name”.
+FONTOS: A fiókkal olvashatók a(z) „$user_department” vizsgálóhely felhasználói által regisztrált vizsgálati alanyok személyazonosításra alkalmas adatai. Az adatvédelem érdekében a fiók belépési adatait titokban kell tartani. Soha nem fogjuk kérni, hogy belépési adatait e-mailben vagy a(z) „$http_domain_name” szerveren kívül más szerveren adja meg.
 
-Köszönöm!
+Köszönjük!
 
-Ez egy rendszer által generált e-mail, amelyet a $generated_on napon hoztak létre, és időközben elavult lehet. Ne válaszolj.
+Ezt az e-mailt a rendszer automatikusan állította elő, időpont: $generated_on; tartalma azóta elavulhatott. Kérjük, ne válaszoljon rá.
 
--------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Példa: $instance_name
+Példány: $instance_name

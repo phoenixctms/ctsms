@@ -1,25 +1,25 @@
-Kedves Osztályi Tag! $probandstatusentry_proband_department,
+Kedves $probandstatusentry_proband_department vizsgálóhely munkatársa!
 
-ez egy értesítés a következő eseményről:
+Értesítjük a következő eseményről:
 
    $type
 
-   • Proband: #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+   • Vizsgálati alany:     #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
 
-   • Proband oszt.: $probandstatusentry_proband_department
-   • Proband kat.:  $probandstatusentry_proband_category
+   • Alany vizsgálóhelye:  $probandstatusentry_proband_department
+   • Alany kategóriája:    $probandstatusentry_proband_category
 
-   • Típus:          $probandstatusentry_type
-   • Feladó:          $probandstatusentry_start
-   • Címzett:            $probandstatusentry_stop
+   • Típus:                $probandstatusentry_type
+   • Kezdete:              $probandstatusentry_start
+   • Vége:                 $probandstatusentry_stop
 
-Kérjük, készüljön fel és/vagy tegye meg a megfelelő intézkedéseket.
+Kérjük, készüljön fel, illetve tegye meg a szükséges intézkedéseket.
 
-Köszönöm!
+Köszönjük!
 
-Ez egy rendszer által generált e-mail, amelyet a $generated_on napon hoztak létre, és időközben elavult lehet. Ne válaszolj.
+Ezt az e-mailt a rendszer automatikusan állította elő, időpont: $generated_on; tartalma azóta elavulhatott. Kérjük, ne válaszoljon rá.
 
--------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Példa: $instance_name
+Példány: $instance_name

@@ -1,0 +1,94 @@
+# English term | Hungarian term(s) | note on usage (suffixes, vowel harmony, plural)
+# Address the user formally (Ön, formal imperative / 3rd person singular: "Kattintson", "Adja meg", "Válassza ki", "Kérjük, ...").
+# Placeholders: never attach a case suffix directly to {0}; Hungarian cannot know the vowel harmony or the a/az article of the value.
+#   Put an inflected noun next to the placeholder instead: "a(z) {0} vizsgálat" -> better "{0} vizsgálat" / "vizsgálat: {0}"; "a vizsgálatban ({0})"; "{0} nevű vizsgálati alany"; "{0} azonosítójú ...".
+#   Do not write "{0}-ban/-ben", "{0}-t"; if unavoidable, use the "a(z)" article form and a suffix-free structure ("{0} értéke", "{0} esetén").
+#   Numbers: "{0} db", "{0} vizsgálati alany" (noun stays singular after a number: "3 vizit", not "3 vizitek").
+# Abbreviations take suffixes with a hyphen, by pronunciation: eCRF-et, eCRF-ben, eCRF-hez; ID: azonosító (word) preferred; PDF-et, XLS-be, CSV-fájl.
+Phoenix CTMS | Phoenix CTMS | product name, never translate or inflect; "a Phoenix CTMS-ben" only if unavoidable
+clinical trial / trial | vizsgálat; klinikai vizsgálat | back vowels: vizsgálatot, vizsgálatban, vizsgálathoz, pl. vizsgálatok; "vizsgálat" in all labels ("vizsgálat neve", "vizsgálat állapota"); "klinikai vizsgálat" only where EN says "clinical trial"; never "próba", "kísérlet", "teszt"
+proband | vizsgálati alany | OGYÉI / GCP term: vizsgálati alanyt, alanyhoz, alanynál, pl. vizsgálati alanyok (gen. "vizsgálati alanyok listája"); short labels/column headers: "alany" when context is clear; never "proband", "résztvevő" (that is for course participants), "jelölt"
+site | vizsgálóhely | front-back mixed, last vowel e: vizsgálóhelyet, vizsgálóhelyen, vizsgálóhelyhez, pl. vizsgálóhelyek; "site's password" = "a vizsgálóhely jelszava"; never "osztály" or "részleg" (department)
+staff | személyzet; személy/szervezet; munkatárs | "személyzet" (személyzetet, személyzetben) for the module/list; one staff record = "személy/szervezet"; "staff member" = "munkatárs" (munkatársat, pl. munkatársak)
+person / organisation | személy / szervezet | személyt, pl. személyek / szervezetet, pl. szervezetek
+user | felhasználó | felhasználót, felhasználóhoz, pl. felhasználók; the login account ("felhasználói fiók" when the account is meant)
+team member | csapattag | csapattagot, pl. csapattagok; "a vizsgálati csapat tagja" in running text; role = "a csapattag szerepköre"
+eCRF | eCRF | keep; suffix with hyphen (pronounced ...ef): eCRF-et, eCRF-ben, eCRF-hez, pl. eCRF-ek; compounds with hyphen: eCRF-mező, eCRF-szakasz
+eCRF field | eCRF-mező | eCRF-mezőt, eCRF-mezőben, pl. eCRF-mezők
+eCRF issue | adattisztázási kérés; tisztázási kérés | kérést, kéréshez, pl. (adat)tisztázási kérések; a data clarification request on an eCRF field value; short "tisztázási kérés" in labels; never "query", "probléma", "hiba"
+eCRF status | eCRF-állapot | állapotot, pl. állapotok; "eCRF status type" = "eCRF-állapottípus"; "status" is always "állapot"
+input field | beviteli mező | mezőt, mezőben, pl. beviteli mezők
+selection set value | választható érték | értéket, pl. választható értékek; one option of a single/multiple choice field; "opció" acceptable in tooltips
+inquiry | kérdőív | kérdőívet, kérdőívben, pl. kérdőívek; trial-specific form per vizsgálati alany outside visits; "inquiry value" = "kérdőívválasz" / "kérdőív értéke"; never "megkeresés", "érdeklődés"
+proband list | vizsgálati alanyok listája; alanylista | listát, listában (back vowels); short label "alanylista"
+proband list entry | alanylista-bejegyzés | bejegyzést, pl. bejegyzések; short "bejegyzés" when context is clear
+proband list attribute | alanylista-attribútum | attribútumot, pl. attribútumok; not "jellemző" (that is reserved for tag)
+proband list status | alanylista-állapot; bevonási állapot | állapotot; "status type" = "állapottípus"
+enrollment status | bevonási állapot | enrollment = "bevonás (a vizsgálatba)", enroll = "bevon", enrolled = "bevont"; inclusion/exclusion criteria = "beválasztási/kizárási kritériumok"
+visit | vizit | vizitet, viziten, vizithez, pl. vizitek (front vowels); "screening visit" = "szűrővizit"; never "látogatás"
+visit schedule | vizitütemterv | ütemtervet, ütemtervben, pl. vizitütemtervek
+visit schedule item | vizitütemterv-tétel | tételt, pl. tételek
+group (proband group) | csoport | csoportot, csoportban, pl. csoportok; trial arm = "kar" (kart, pl. karok) only where EN says "arm"; "no group" = "nincs csoport"
+randomization | randomizáció; randomizálás | randomizációt; verb "randomizál", "randomizált"
+stratification | rétegzés | rétegzést; "stratification tag" = "rétegzési adat"; "stratum" = "réteg"
+screening | szűrés | szűrést, szűrésen; "screened" = "szűrt / szűrésen átesett"; "screening visit" = "szűrővizit"
+timeline / timeline event | idővonal / idővonal-esemény | idővonalat, idővonalon / eseményt, pl. események
+duty roster / duty roster turn | szolgálati beosztás / szolgálat | beosztást / szolgálatot, pl. szolgálatok; "műszak" acceptable for a shift
+journal / journal entry | napló / naplóbejegyzés | naplót, naplóban / bejegyzést, pl. naplóbejegyzések; change log and notes per record; never "jegyzőkönyv" or "protokoll"
+audit trail | auditnapló | auditnaplót, auditnaplóban; eCRF data change history; never "audit trail"
+mass mail | tömeges e-mail | e-mailt, pl. tömeges e-mailek; write "e-mail" with hyphen
+course / course participation | tanfolyam / tanfolyami részvétel | tanfolyamot, pl. tanfolyamok / részvételt; participant = "résztvevő"
+lecturer | előadó | előadót, pl. előadók
+CV (curriculum vitae) | önéletrajz | önéletrajzot; keep "CV" only where EN uses the abbreviation in a tight label
+training record | képzési igazolás | igazolást, pl. képzési igazolások
+inventory / booking | eszköznyilvántartás; eszköz / foglalás | module "eszköznyilvántartás"; an inventory item = "eszköz" (eszközt, pl. eszközök); booking = "foglalás" (foglalást, pl. foglalások); "inventory booking" = "eszközfoglalás"
+maintenance | karbantartás | karbantartást; "maintenance item" = "karbantartási tétel"
+reimbursement / money transfer | költségtérítés / átutalás | költségtérítést / átutalást, pl. átutalások; payments to vizsgálati alanyok; "kifizetés" for a payment in general; never "visszatérítés"
+tag (proband/staff/inventory/trial tag) | kiegészítő adat; adat | adatot, pl. (kiegészítő) adatok; typed extra attribute value of a record: "vizsgálati alany kiegészítő adata", "vizsgálati adat"; never "címke", "tag", "részlet"
+privacy consent | adatkezelési hozzájárulás | hozzájárulást; short label "adatkezelési hozzájárulás" (no shorter form)
+auto-delete | automatikus törlés | törlést; "auto-delete deadline" = "automatikus törlés határideje"; "pending for auto-delete" = "automatikus törlésre vár"
+permission profile | jogosultsági profil | profilt, pl. profilok; permission = "jogosultság" (jogosultságot, pl. jogosultságok)
+criteria / criterion / query | feltételek / feltétel / lekérdezés | feltételt / lekérdezést; saved search queries = "mentett keresések/lekérdezések"; "lekérdezés" only here, NOT for eCRF issues
+job | feladat; háttérfeladat | feladatot, pl. feladatok; "háttérfeladat" when ambiguous; never "job" or "munka"
+notification | értesítés | értesítést, pl. értesítések
+reminder | emlékeztető | emlékeztetőt, pl. emlékeztetők; "reminder period" = "emlékeztetési időköz"
+file / hyperlink | fájl / hivatkozás | fájlt, fájlban, pl. fájlok / hivatkozást, pl. hivatkozások ("link" acceptable in very tight labels)
+signature (verify signature) | aláírás / aláírás ellenőrzése | aláírást; "Verify signature" button = "Aláírás ellenőrzése"
+lockdown / locked | zárolás / zárolt | zárolást; verb "zárol / felold" ("unlock" = "zárolás feloldása"); a locked record = "zárolt"
+alias | álnév | álnevet (stem change: álnév -> álnevet, álneve), pl. álnevek; pseudonym of a vizsgálati alany
+Signup | Signup | product name of the self-registration portal, keep; inflect via a noun: "a Signup portálon", "a Signup portálra"
+# Recurring UI terms
+Click this button to ... | Erre a gombra kattintva ... | 2nd person formal verb with -hat/-het: "Click this button to open the trial." = "Erre a gombra kattintva megnyithatja a vizsgálatot."; "... to save the data." = "... mentheti az adatokat."
+Do you want to ...? / Are you sure ...? | Biztosan ...? / Szeretné ...? | "Do you really want to delete this record?" = "Biztosan törli ezt a rekordot?"
+Please enter / select ... | Adja meg ... / Válassza ki ... | formal imperative; "Kérjük, adja meg ..." in messages
+Save / saved | Mentés / mentve, mentett | buttons as nouns ("Mentés"); "Saved value" = "Mentett érték"; "Save timestamp" = "Mentés időpontja"
+Delete / deleted / deletion reason | Törlés / törölve, törölt / törlés oka | "Marked for deletion" = "Törlésre megjelölve"; "Please leave a reason for deletion." = "Kérjük, adja meg a törlés okát."
+Remove | Eltávolítás | remove from a list = "eltávolítás ... -ból/-ből" (inflect the noun, not a placeholder)
+Add / added | Hozzáadás / hozzáadva | button "Hozzáadás"
+Create new ... | Új ... létrehozása | "Create new trial" = "Új vizsgálat létrehozása"; created = "létrehozva"; "created by" = "létrehozta"
+Edit / Update / modified | Szerkesztés / Frissítés / módosítva | "modified by" = "módosította"; "modified" (timestamp) = "módosítás időpontja"
+Open | Megnyitás | verb "megnyit"
+Pick / Pick several / Select | Kiválasztás / Több kiválasztása / Kiválasztás | "<select trial>" = "<vizsgálat kiválasztása>"; "Clear selected" = "Kijelölés törlése"
+Search / Filter | Keresés / Szűrő, szűrés | "search result" = "keresési találat"; "Filter for ..." = "Szűrés: ..."; note "szűrés" also means screening: prefer "szűrő" for the UI filter where ambiguous
+Export / Import | Exportálás / Importálás | nouns "export / import"; "XLS export" = "XLS-exportálás"
+Load / Error loading ... | Betöltés / Hiba a(z) ... betöltésekor | prefer "Hiba a vizsgálatok betöltésekor"
+Upload / Download | Feltöltés / Letöltés | verbs "feltölt / letölt"
+Reset / Refresh | Alaphelyzetbe állítás / Frissítés |
+Cancel / Apply / Confirm / Close | Mégse / Alkalmaz / Megerősítés / Bezárás |
+Copy / Clone | Másolás / Klónozás |
+Print | Nyomtatás |
+Show / Hide | Megjelenítés / Elrejtés | "Show/hide table columns" = "Táblázatoszlopok megjelenítése/elrejtése"
+record | rekord | rekordot, pl. rekordok; any stored data set; "adatok" in short labels if more natural
+entry | bejegyzés; tétel | "bejegyzés" for log/list rows (bejegyzést), "tétel" for schedule/inventory items
+ID | azonosító | azonosítót; "Trial ID" = "Vizsgálat azonosítója" / "vizsgálatazonosító"; keep "ID" only in tight column headers; "{0} azonosítójú" for "with ID {0}"
+comment / title / name / description | megjegyzés / cím / név / leírás | név -> nevet, neve; first name = "utónév", last name = "vezetéknév"; zip code = "irányítószám"
+date / timestamp / due date | dátum / időpont / határidő | "Real timestamp" = "tényleges időpont"; date of birth = "születési dátum"
+period / validity period | időszak / érvényességi idő |
+status / status type | állapot / állapottípus |
+active / inactive | aktív / inaktív |
+... required / invalid ... | ... megadása kötelező / érvénytelen ... | lowercase messages: "file required" = "fájl megadása kötelező"; "invalid visit" = "érvénytelen vizit"
+template / preset | sablon / előbeállítás |
+system message | rendszerüzenet |
+e-mail / password | e-mail / jelszó | e-mail-cím; jelszót
+calendar / preview | naptár / előnézet |
+Yes / No | Igen / Nem |

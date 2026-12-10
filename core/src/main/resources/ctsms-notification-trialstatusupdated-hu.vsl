@@ -1,30 +1,30 @@
-Kedves $trial_name próbacsapat vagy osztálytag! $trial_department,
+Kedves $trial_name vizsgálat csapattagja vagy $trial_department vizsgálóhely munkatársa!
 
-ez egy értesítés a következő eseményről:
+Értesítjük a következő eseményről:
 
    $type
 
-   • Próbakód:   $trial_name
-   • Próbacím:  $trial_title
-   • Próbaosztály:  $trial_department
+   • Vizsgálat kódja:         $trial_name
+   • Vizsgálat címe:          $trial_title
+   • Vizsgálat vizsgálóhelye: $trial_department
 
-   • Próbaállapot: $trial_status
+   • Vizsgálat állapota:      $trial_status
 #if($notification.trial.status.lockdown)
-   • Lezárás: nincs további módosítás a próbaverzión és a kapcsolódó rekordokon.
+   • Zárolás: a vizsgálat és a hozzá tartozó rekordok a továbbiakban nem módosíthatók.
 #end
 #if(!$notification.trial.status.lockdown && $notification.trial.inquiryValueInputEnabled)
-   • A lekérdezési érték bevitele engedélyezett.
+   • A kérdőívválaszok bevitele engedélyezett.
 #else
-   • A lekérdezési érték bevitele le van tiltva.
+   • A kérdőívválaszok bevitele nem engedélyezett.
 #end
 
-Kérjük, készüljön fel és/vagy tegye meg a megfelelő intézkedéseket.
+Kérjük, készüljön fel, illetve tegye meg a szükséges intézkedéseket.
 
-Köszönöm!
+Köszönjük!
 
-Ez egy rendszer által generált e-mail, amelyet a $generated_on napon hoztak létre, és időközben elavult lehet. Ne válaszolj.
+Ezt az e-mailt a rendszer automatikusan állította elő, időpont: $generated_on; tartalma azóta elavulhatott. Kérjük, ne válaszoljon rá.
 
--------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Példa: $instance_name
+Példány: $instance_name

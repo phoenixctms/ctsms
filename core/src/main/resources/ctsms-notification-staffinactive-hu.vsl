@@ -1,28 +1,28 @@
-Tisztelt $staffstatusentry_staff_name felügyelő!
+Kedves $staffstatusentry_staff_name felettese!
 
-ez egy értesítés a következő eseményről:
+Értesítjük a következő eseményről:
 
    $type
 
-   • Személyzet:       $staffstatusentry_staff_name
-   • Személyzeti osztály: $staffstatusentry_staff_department
-   • Személyzeti kat.:  $staffstatusentry_staff_category
+   • Munkatárs:               $staffstatusentry_staff_name
+   • Munkatárs vizsgálóhelye: $staffstatusentry_staff_department
+   • Munkatárs kategóriája:   $staffstatusentry_staff_category
 
-   • Típus:        $staffstatusentry_type
-   • Feladó:        $staffstatusentry_start
-   • Címzett:          $staffstatusentry_stop
+   • Típus:                   $staffstatusentry_type
+   • Kezdete:                 $staffstatusentry_start
+   • Vége:                    $staffstatusentry_stop
 
 Megjegyzés:
 
 $staffstatusentry_comment
 
-Kérjük, készüljön fel és/vagy tegye meg a megfelelő intézkedéseket.
+Kérjük, készüljön fel, illetve tegye meg a szükséges intézkedéseket.
 
-Köszönöm!
+Köszönjük!
 
-Ez egy rendszer által generált e-mail, amelyet a $generated_on napon hoztak létre, és időközben elavult lehet. Ne válaszolj.
+Ezt az e-mailt a rendszer automatikusan állította elő, időpont: $generated_on; tartalma azóta elavulhatott. Kérjük, ne válaszoljon rá.
 
--------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Példa: $instance_name
+Példány: $instance_name

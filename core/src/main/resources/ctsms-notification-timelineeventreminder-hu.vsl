@@ -1,32 +1,32 @@
-Kedves $timelineevent_trial_name próbacsapat vagy osztálytag! $timelineevent_trial_department,
+Kedves $timelineevent_trial_name vizsgálat csapattagja vagy $timelineevent_trial_department vizsgálóhely munkatársa!
 
-ez egy értesítés a következő eseményről:
+Értesítjük a következő eseményről:
 
    $type
 
-   • Próbakód:   $timelineevent_trial_name
-   • Próbacím:  $timelineevent_trial_title
-   • Próbaosztály:  $timelineevent_trial_department
-   • Próbaállapot: $timelineevent_trial_status
+   • Vizsgálat kódja:         $timelineevent_trial_name
+   • Vizsgálat címe:          $timelineevent_trial_title
+   • Vizsgálat vizsgálóhelye: $timelineevent_trial_department
+   • Vizsgálat állapota:      $timelineevent_trial_status
 
-   • Esemény típusa:   $timelineevent_type
-   • Esemény innen:   $timelineevent_start
-   • Esemény ide:     $timelineevent_stop
+   • Esemény típusa:          $timelineevent_type
+   • Esemény kezdete:         $timelineevent_start
+   • Esemény vége:            $timelineevent_stop
 
-   • Esemény címe: '$timelineevent_title'
-   • Fontosság:   $timelineevent_importance
+   • Esemény címe:            '$timelineevent_title'
+   • Fontosság:               $timelineevent_importance
 
 Leírás:
 
 $timelineevent_description
 
-Kérjük, készüljön fel és/vagy tegye meg a megfelelő intézkedéseket.
+Kérjük, készüljön fel, illetve tegye meg a szükséges intézkedéseket.
 
-Köszönöm!
+Köszönjük!
 
-Ez egy rendszer által generált e-mail, amelyet a $generated_on napon hoztak létre, és időközben elavult lehet. Ne válaszolj.
+Ezt az e-mailt a rendszer automatikusan állította elő, időpont: $generated_on; tartalma azóta elavulhatott. Kérjük, ne válaszoljon rá.
 
--------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Példa: $instance_name
+Példány: $instance_name
