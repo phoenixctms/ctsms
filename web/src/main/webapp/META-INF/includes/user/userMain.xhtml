@@ -156,9 +156,38 @@
 									</p:tooltip>
 								</h:panelGroup>
 								<p:message for="authMethod" />
-								<h:outputLabel />
-								<h:outputText value="" />
-								<h:outputLabel />
+								<h:outputLabel
+									rendered="#{userBean.authProviderRequired}"
+									for="authProvider"
+									value="#{userlabels.user_auth_provider_label}" />
+								<h:panelGroup rendered="#{userBean.authProviderRequired}">
+									<p:selectOneMenu
+										id="authProvider"
+										value="#{userBean.in.authProvider}"
+										required="true"
+										label="#{userlabels.user_auth_provider}"
+										styleClass="ctsms-control">
+										<f:selectItems value="#{userBean.authProviders}" />
+										<p:ajax
+											listener="#{userBean.handleAuthProviderChange}"
+											update=":tabView:usermain_form:user_input" />
+									</p:selectOneMenu>
+									<p:tooltip
+										rendered="#{enableTooltips}"
+										for="authProvider">
+										<h:outputText
+											value="#{userlabels.user_auth_provider_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message
+									rendered="#{userBean.authProviderRequired}"
+									for="authProvider" />
+								<h:outputLabel rendered="#{!userBean.authProviderRequired}" />
+								<h:outputText
+									rendered="#{!userBean.authProviderRequired}"
+									value="" />
+								<h:outputLabel rendered="#{!userBean.authProviderRequired}" />
 								
 								<h:outputLabel />
 								<h:outputLabel
@@ -189,15 +218,15 @@
 								</h:panelGroup>
 								<p:message for="username" />
 								<h:outputLabel
-									rendered="#{userBean.ldap1}"
-									for="ldapEntry1"
-									value="#{userlabels.user_ldapentry1_label}" />
-								<h:panelGroup rendered="#{userBean.ldap1}">
+									rendered="#{userBean.ldap}"
+									for="ldapEntry"
+									value="#{userlabels.user_ldapentry_label}" />
+								<h:panelGroup rendered="#{userBean.ldap}">
 									<p:autoComplete
-										id="ldapEntry1"
+										id="ldapEntry"
 										required="false"
-										value="#{userBean.ldapEntry1}"
-										label="#{userlabels.user_ldapentry1}"
+										value="#{userBean.ldapEntry}"
+										label="#{userlabels.user_ldapentry}"
 										styleClass="ctsms-control-larger"
 										minQueryLength="#{autoCompleteMinQueryLengthLdapEntry}"
 										maxResults="#{autoCompleteMaxResultsLdapEntry}"
@@ -205,14 +234,15 @@
 										dropdown="#{autoCompleteDropdownLdapEntry}"
 										global="#{autoCompleteGlobalLdapEntry}"
 										scrollHeight="#{autoCompleteScrollHeightLdapEntry}"
-										completeMethod="#{userBean.completeLdapEntry1}"
+										completeMethod="#{userBean.completeLdapEntry}"
 										forceSelection="true"
 										var="ldapEntry"
 										itemValue="#{ldapEntry}"
 										itemLabel="#{ldapEntry.username}"
-										converter="ctsms.LdapEntry1">
+										converter="ctsms.LdapEntry">
+										<f:attribute name="provider" value="#{userBean.in.authProvider}" />
 										<p:ajax
-											listener="#{userBean.handleLdapEntry1Select}"
+											listener="#{userBean.handleLdapEntrySelect}"
 											event="itemSelect"
 											process="@this"
 											update="username,remoteUserMessage" />
@@ -242,83 +272,20 @@
 									</p:autoComplete>
 									<p:tooltip
 										rendered="#{enableTooltips}"
-										for="ldapEntry1">
+										for="ldapEntry">
 										<h:outputText
-											value="#{userlabels.user_ldapentry1_tooltip}"
+											value="#{userlabels.user_ldapentry_tooltip}"
 											escape="false" />
 									</p:tooltip>
 								</h:panelGroup>
 								<p:message
-									rendered="#{userBean.ldap1}"
-									for="ldapEntry1" />
-								<h:outputLabel
-									rendered="#{userBean.ldap2}"
-									for="ldapEntry2"
-									value="#{userlabels.user_ldapentry2_label}" />
-								<h:panelGroup rendered="#{userBean.ldap2}">
-									<p:autoComplete
-										id="ldapEntry2"
-										required="false"
-										value="#{userBean.ldapEntry2}"
-										label="#{userlabels.user_ldapentry2}"
-										styleClass="ctsms-control-larger"
-										minQueryLength="#{autoCompleteMinQueryLengthLdapEntry}"
-										maxResults="#{autoCompleteMaxResultsLdapEntry}"
-										queryDelay="#{autoCompleteQueryDelayLdapEntry}"
-										dropdown="#{autoCompleteDropdownLdapEntry}"
-										global="#{autoCompleteGlobalLdapEntry}"
-										scrollHeight="#{autoCompleteScrollHeightLdapEntry}"
-										completeMethod="#{userBean.completeLdapEntry2}"
-										forceSelection="true"
-										var="ldapEntry"
-										itemValue="#{ldapEntry}"
-										itemLabel="#{ldapEntry.username}"
-										converter="ctsms.LdapEntry2">
-										<p:ajax
-											listener="#{userBean.handleLdapEntry2Select}"
-											event="itemSelect"
-											process="@this"
-											update="username,remoteUserMessage" />
-										<p:column>
-											<h:outputText value="#{ldapEntry.username}" />
-										</p:column>
-										<p:column>
-											<h:outputText value="#{applicationScopeBean.clipStringTrailing(ldapEntry.attributes['fullName'],128)}" />
-										</p:column>
-										<f:facet name="itemtip">
-											<h:panelGrid
-												columns="1"
-												cellpadding="0"
-												styleClass="ctsms-ldapentry-itemtip-panelgrid">
-												<h:outputText value="#{applicationScopeBean.clipStringTrailing(ldapEntry.absoluteDn,96)}" />
-												<h:panelGroup>
-													<ul>
-														<ui:repeat
-															value="#{applicationScopeBean.mapToList(ldapEntry.attributes)}"
-															var="attribute">
-															<li><h:outputText value="#{applicationScopeBean.clipStringTrailing(attribute.value,96)}" /></li>
-														</ui:repeat>
-													</ul>
-												</h:panelGroup>
-											</h:panelGrid>
-										</f:facet>
-									</p:autoComplete>
-									<p:tooltip
-										rendered="#{enableTooltips}"
-										for="ldapEntry2">
-										<h:outputText
-											value="#{userlabels.user_ldapentry2_tooltip}"
-											escape="false" />
-									</p:tooltip>
-								</h:panelGroup>
-								<p:message
-									rendered="#{userBean.ldap2}"
-									for="ldapEntry2" />
-								<h:outputLabel rendered="#{!userBean.ldap1 and !userBean.ldap2}" />
+									rendered="#{userBean.ldap}"
+									for="ldapEntry" />
+								<h:outputLabel rendered="#{!userBean.ldap}" />
 								<h:outputText
-									rendered="#{!userBean.ldap1 and !userBean.ldap2}"
+									rendered="#{!userBean.ldap}"
 									value="" />
-								<h:outputLabel rendered="#{!userBean.ldap1 and !userBean.ldap2}" />
+								<h:outputLabel rendered="#{!userBean.ldap}" />
 								
 								<h:outputLabel />
 								<h:outputLabel />

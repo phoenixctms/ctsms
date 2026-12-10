@@ -6640,7 +6640,7 @@ public class TrialServiceImpl
 				}
 				row.put(TeamMembersExcelWriter.ACCOUNTS_LANGUAGE_COLUMN, user.getLocale());
 				row.put(TeamMembersExcelWriter.ACCOUNTS_USERNAME_COLUMN, user.getName());
-				row.put(TeamMembersExcelWriter.ACCOUNTS_AUTH_METHOD_COLUMN, user.getAuthMethod() != null ? user.getAuthMethod().name() : null);
+				row.put(TeamMembersExcelWriter.ACCOUNTS_AUTH_METHOD_COLUMN, getAccountAuthMethod(user));
 				if (user.getParent() != null) {
 					row.put(TeamMembersExcelWriter.ACCOUNTS_PARENT_USER_COLUMN, user.getParent().getName());
 				}
@@ -6698,6 +6698,16 @@ public class TrialServiceImpl
 	}
 
 	// the user of a person for the account creator: the first unlocked one (by id), else the first one
+	/**
+	 * LOCAL, or the method and the provider, e.g. LDAP:1
+	 */
+	private static String getAccountAuthMethod(User user) {
+		if (user.getAuthMethod() == null) {
+			return null;
+		}
+		return user.getAuthMethod().name() + (CommonUtil.isEmptyString(user.getAuthProvider()) ? "" : ":" + user.getAuthProvider());
+	}
+
 	private static User getAccountUser(Staff staff) {
 		ArrayList<User> users = new ArrayList<User>(staff.getAccounts());
 		Collections.sort(users, new EntityIDComparator<User>(false));

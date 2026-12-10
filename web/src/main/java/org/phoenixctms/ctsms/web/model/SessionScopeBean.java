@@ -30,6 +30,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 
 import org.apache.commons.codec.binary.Base64;
+import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
@@ -39,6 +40,7 @@ import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CommonUtil.EllipsisPlacement;
 import org.phoenixctms.ctsms.util.FilterItemsStore;
 import org.phoenixctms.ctsms.util.MaxSizeHashMap;
+import org.phoenixctms.ctsms.vo.AuthProviderVO;
 import org.phoenixctms.ctsms.vo.AnnouncementVO;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.OidcRequestVO;
@@ -1561,24 +1563,23 @@ public class SessionScopeBean implements FilterItemsStore {
 	}
 
 	/**
-	 * The label of the single sign-on button, null if there is none.
+	 * The single sign-on (OpenID Connect) providers, each with a button on the login page.
 	 */
-	public String getOidcLoginLabel() {
-		try {
-			String name = WebUtil.getServiceLocator().getToolsService().getOidcName();
-			return CommonUtil.isEmptyString(name) ? null : Messages.getMessage(MessageCodes.OIDC_LOGIN_LABEL, name);
-		} catch (ServiceException | AuthenticationException | AuthorisationException | IllegalArgumentException e) {
-			return null;
-		}
+	public Collection<AuthProviderVO> getOidcProviders() {
+		return WebUtil.getAuthProviders(AuthenticationType.OIDC);
+	}
+
+	public String getOidcLoginLabel(AuthProviderVO provider) {
+		return Messages.getMessage(MessageCodes.OIDC_LOGIN_LABEL, provider.getName());
 	}
 
 	/**
 	 * Sends the browser to the single sign-on (OpenID Connect) provider, it returns to the OidcServlet.
 	 */
-	public synchronized String startOidcLogin() {
+	public synchronized String startOidcLogin(String provider) {
 		resetLoginInputs();
 		try {
-			oidcRequest = WebUtil.getServiceLocator().getToolsService().createOidcRequest(WebUtil.getHttpBaseUrl() + Urls.OIDC.value());
+			oidcRequest = WebUtil.getServiceLocator().getToolsService().createOidcRequest(provider, WebUtil.getHttpBaseUrl() + Urls.OIDC.value());
 			oidcRefererBase64 = WebUtil.getParamValue(GetParamNames.REFERER);
 			FacesContext.getCurrentInstance().getExternalContext().redirect(oidcRequest.getUrl());
 			return null;

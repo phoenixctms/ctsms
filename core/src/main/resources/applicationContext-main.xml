@@ -289,99 +289,9 @@
 			name="strictEmailAddresses"
 			value="${mass_mail_strict_email_addresses}" />
 	</bean>
-	<!-- http://docs.spring.io/spring-ldap/docs/1.3.x/reference/html/introduction.html -->
 	<bean
-		id="ldapContextSource1"
-		class="org.springframework.ldap.core.support.LdapContextSource">
-		<property
-			name="url"
-			value="${ldap_context_source_1_url}" />
-		<property
-			name="base"
-			value="${ldap_context_source_1_base}" />
-		<property
-			name="userDn"
-			value="${ldap_context_source_1_user_dn}" />
-		<property
-			name="password"
-			value="${ldap_context_source_1_password}" />
-		<property
-			name="anonymousReadOnly"
-			value="${ldap_context_source_1_anonymous_read_only}" />
-		<property
-			name="pooled"
-			value="${ldap_context_source_1_pooled}" />
-	</bean>
-	<bean
-		id="ldapTemplate1"
-		class="org.springframework.ldap.core.LdapTemplate">
-		<constructor-arg ref="ldapContextSource1" />
-	</bean>
-	<bean
-		id="ldapService1"
-		class="org.phoenixctms.ctsms.security.LdapService">
-		<property
-			name="ldapTemplate"
-			ref="ldapTemplate1" />
-		<property
-			name="baseFormat"
-			value="${ldap_service_1_base_format}" />
-		<property
-			name="authFilterFormat"
-			value="${ldap_service_1_auth_filter_format}" />
-		<property
-			name="searchFilterFormat"
-			value="${ldap_service_1_search_filter_format}" />
-		<property
-			name="searchResultAttributes"
-			value="${ldap_service_1_search_result_attributes}" /> <!-- cn,givenName,sn, -->
-	</bean>
-	<bean
-		id="ldapContextSource2"
-		class="org.springframework.ldap.core.support.LdapContextSource">
-		<property
-			name="url"
-			value="${ldap_context_source_2_url}" />
-		<property
-			name="base"
-			value="${ldap_context_source_2_base}" />
-		<property
-			name="userDn"
-			value="${ldap_context_source_2_user_dn}" />
-		<property
-			name="password"
-			value="${ldap_context_source_2_password}" />
-		<property
-			name="anonymousReadOnly"
-			value="${ldap_context_source_2_anonymous_read_only}" />
-		<property
-			name="pooled"
-			value="${ldap_context_source_2_pooled}" />
-	</bean>
-	<bean
-		id="ldapTemplate2"
-		class="org.springframework.ldap.core.LdapTemplate">
-		<constructor-arg ref="ldapContextSource2" />
-	</bean>
-	<bean
-		id="ldapService2"
-		class="org.phoenixctms.ctsms.security.LdapService">
-		<property
-			name="ldapTemplate"
-			ref="ldapTemplate2" />
-		<property
-			name="baseFormat"
-			value="${ldap_service_2_base_format}" />
-		<property
-			name="authFilterFormat"
-			value="${ldap_service_2_auth_filter_format}" />
-		<property
-			name="searchFilterFormat"
-			value="${ldap_service_2_search_filter_format}" />
-		<property
-			name="searchResultAttributes"
-			value="${ldap_service_2_search_result_attributes}" /> <!-- cn,givenName,sn -->
-	</bean>
+		id="ldapService"
+		class="org.phoenixctms.ctsms.security.LdapService" />
 	<bean
 		id="oidcService"
 		class="org.phoenixctms.ctsms.security.OidcService" />
@@ -396,11 +306,8 @@
 		id="authenticator"
 		class="org.phoenixctms.ctsms.security.Authenticator">
 		<property
-			name="ldapService1"
-			ref="ldapService1" />
-		<property
-			name="ldapService2"
-			ref="ldapService2" />
+			name="ldapService"
+			ref="ldapService" />
 		<property
 			name="oidcService"
 			ref="oidcService" />

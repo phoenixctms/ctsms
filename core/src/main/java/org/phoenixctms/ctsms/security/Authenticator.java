@@ -67,8 +67,7 @@ public class Authenticator {
 	private TrustedDeviceDao trustedDeviceDao;
 	private UserDao userDao;
 	private JournalEntryDao journalEntryDao;
-	private LdapService ldapService1;
-	private LdapService ldapService2;
+	private LdapService ldapService;
 	private OidcService oidcService;
 	private PasswordUnlocker passwordUnlocker;
 	private final static String JWT_PWD_HEADER_KEY = "pwd";
@@ -352,8 +351,7 @@ public class Authenticator {
 				case LOCAL:
 					lastPassword = authenticateLocal(auth, user, logon);
 					break;
-				case LDAP1:
-				case LDAP2:
+				case LDAP:
 					lastPassword = authenticateLdap(auth, user, logon);
 					break;
 				case OIDC:
@@ -385,7 +383,7 @@ public class Authenticator {
 		if (logon && !ldapFailover) {
 			try {
 				// http://docs.spring.io/spring-ldap/docs/1.3.x/reference/html/user-authentication.html
-				remoteAuthenticated = getLdapService(user.getAuthMethod()).authenticate(auth);
+				remoteAuthenticated = ldapService.authenticate(user.getAuthProvider(), auth);
 			} catch (Exception e) {
 				ldapFailover = Settings.getBoolean(SettingCodes.LDAP_FAILOVER, Bundle.SETTINGS, DefaultSettings.LDAP_FAILOVER);
 				if (!ldapFailover) {
@@ -450,7 +448,7 @@ public class Authenticator {
 			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.NO_LOCAL_PASSWORD_SET, auth.getUsername());
 		}
 		setLogonAttempt(lastPassword, auth, now);
-		OidcService.Identity identity = oidcService.verifyIdToken(auth.getIdToken(), auth.getIdTokenNonce());
+		OidcService.Identity identity = oidcService.verifyIdToken(user.getAuthProvider(), auth.getIdToken(), auth.getIdTokenNonce());
 		if (!user.getName().equals(identity.getUsername())) {
 			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.OIDC_LOGIN_FAILED);
 		}
@@ -560,36 +558,20 @@ public class Authenticator {
 		}
 	}
 
-	private LdapService getLdapService(AuthenticationType authMethod) {
-		switch (authMethod) {
-			case LDAP1:
-				return ldapService1;
-			case LDAP2:
-				return ldapService2;
-			default:
-				throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNKNOWN_LDAP_SERVICE, DefaultMessages.UNKNOWN_LDAP_SERVICE,
-						new Object[] { authMethod.toString() }));
-		}
+	public List<LdapEntryVO> search(String provider, Integer limit, String... filterArgs) {
+		return ldapService.search(provider, limit, filterArgs);
 	}
 
-	public List<LdapEntryVO> search(AuthenticationType authMethod, Integer limit, String... filterArgs) {
-		return getLdapService(authMethod).search(limit, filterArgs);
-	}
-
-	public List<LdapEntryVO> searchAuth(AuthenticationType authMethod, String username) {
-		return getLdapService(authMethod).searchAuth(username);
+	public List<LdapEntryVO> searchAuth(String provider, String username) {
+		return ldapService.searchAuth(provider, username);
 	}
 
 	public void setJournalEntryDao(JournalEntryDao journalEntryDao) {
 		this.journalEntryDao = journalEntryDao;
 	}
 
-	public void setLdapService1(LdapService ldapService1) {
-		this.ldapService1 = ldapService1;
-	}
-
-	public void setLdapService2(LdapService ldapService2) {
-		this.ldapService2 = ldapService2;
+	public void setLdapService(LdapService ldapService) {
+		this.ldapService = ldapService;
 	}
 
 	private void setLogonAttempt(Password lastPassword, AuthenticationVO auth, Timestamp now) {

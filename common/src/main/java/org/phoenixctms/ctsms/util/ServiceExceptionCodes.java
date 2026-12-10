@@ -821,6 +821,8 @@ public interface ServiceExceptionCodes {
 	public static final String TRIAL_RANDOMIZATION_LOCKED_RANDOMIZATION_NOT_DEFINED = "trial_randomization_locked_randomization_not_defined";
 	public static final String TRIAL_RANDOMIZATION_LIST_REQUIRED = "trial_randomization_list_required";
 	public static final String PROBAND_LIST_ENTRY_PROBAND_BLOCKED = "proband_list_entry_proband_blocked";
+	public static final String AUTH_PROVIDER_REQUIRED = "auth_provider_required";
+	public static final String UNKNOWN_AUTH_PROVIDER = "unknown_auth_provider";
 	public static final String ZERO_LDAP_USERS = "zero_ldap_users";
 	public static final String MULTIPLE_LDAP_USERS = "multiple_ldap_users";
 	public static final String SIGNEE_NO_ACTIVE_IDENTITY = "signee_no_active_identity";

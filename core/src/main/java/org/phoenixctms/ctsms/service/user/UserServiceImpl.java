@@ -738,7 +738,7 @@ public class UserServiceImpl
 		Map messageParameters = CoreUtil.createEmptyTemplateModel();
 		messageParameters.put(NotificationMessageTemplateParameters.PASSWORD_CHANGED_BY_ADMIN, byAdmin);
 		messageParameters.put(NotificationMessageTemplateParameters.LDAP_AUTH_METHOD,
-				AuthenticationType.LDAP1.equals(user.getAuthMethod()) || AuthenticationType.LDAP2.equals(user.getAuthMethod()));
+				AuthenticationType.LDAP.equals(user.getAuthMethod()));
 		messageParameters.put(NotificationMessageTemplateParameters.OTP_RESET,
 				hadOtp && password.isEnable2fa() && (resetOtpSecret || !password.getOtpType().equals(lastPassword.getOtpType())));
 		messageParameters.put(NotificationMessageTemplateParameters.OTP_DISABLED, hadOtp && !password.isEnable2fa());
@@ -753,7 +753,7 @@ public class UserServiceImpl
 			messageParameters.put(NotificationMessageTemplateParameters.NEW_USER, originalUser == null || passwordCount == 0);
 			messageParameters.put(NotificationMessageTemplateParameters.LOCAL_AUTH_METHOD, AuthenticationType.LOCAL.equals(user.getAuthMethod()));
 			messageParameters.put(NotificationMessageTemplateParameters.LDAP_AUTH_METHOD,
-					AuthenticationType.LDAP1.equals(user.getAuthMethod()) || AuthenticationType.LDAP2.equals(user.getAuthMethod()));
+					AuthenticationType.LDAP.equals(user.getAuthMethod()));
 			this.getNotificationDao().addNotification(user, now, messageParameters);
 		} else {
 			ServiceUtil.cancelNotifications(user.getNotifications(), this.getNotificationDao(), org.phoenixctms.ctsms.enumeration.NotificationType.USER_ACCOUNT);
