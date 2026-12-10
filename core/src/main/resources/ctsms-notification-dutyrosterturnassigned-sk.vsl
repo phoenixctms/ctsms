@@ -1,40 +1,40 @@
-Vážený $staff_firstname,
+Dobrý deň, $staff_firstname,
 
-toto je upozornenie na nasledujúcu udalosť:
+toto je oznámenie o nasledujúcej udalosti:
 
    $type
 
-   • Skúška:          $dutyrosterturn_trial_name
-   • Povinnosť od:      $dutyrosterturn_start
-   • Povinnosť:        $dutyrosterturn_stop
+   • Štúdia:         $dutyrosterturn_trial_name
+   • Služba od:      $dutyrosterturn_start
+   • Služba do:      $dutyrosterturn_stop
 
    • Kalendár:       $dutyrosterturn_calendar
-   • Názov povinnosti:     $dutyrosterturn_title
-   • Navštívte:          $dutyrosterturn_visitscheduleitem_name
+   • Názov služby:   $dutyrosterturn_title
+   • Návšteva:       $dutyrosterturn_visitscheduleitem_name
 
-   • Personál:          $dutyrosterturn_staff_name
+   • Pracovník:      $dutyrosterturn_staff_name
 #if($notification.dutyRosterTurn.selfAllocatable)
-   • Samostatne prideľovateľné.
+   • Možné samostatné prihlásenie na službu.
 #else
-   • Žiadne vlastné prideľovanie.
+   • Bez možnosti samostatného prihlásenia na službu.
 #end
 
-   • Upravené: #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+   • Upravil(a):     #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
 
 
-Povinný komentár:
+Komentár k službe:
 
 $dutyrosterturn_comment
 
-Pridelenie povinností je povinné a môže sa meniť, kým nebudú definitívne zmrazené. Aktuálny prehľad je dostupný na nižšie uvedenej stránke:
+Pridelené služby sú záväzné a môžu sa meniť, kým nie sú definitívne uzavreté. Aktuálny prehľad nájdete na tejto stránke:
 
    $http_base_url/trial/dutyRosterSchedule.jsf.
 
-Ďakujem!
+Ďakujeme!
 
-Toto je e-mail vygenerovaný systémom, ktorý bol vytvorený dňa $generated_on, môže byť medzičasom zastaraný. Neodpovedaj.
+Tento e-mail bol automaticky vygenerovaný systémom $generated_on, jeho obsah už nemusí byť aktuálny. Neodpovedajte naň.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Príklad: $instance_name
+Inštancia: $instance_name

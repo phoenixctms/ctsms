@@ -1,37 +1,37 @@
-Vážený $user_identity_firstname,
+Dobrý deň, $user_identity_firstname,
 
-váš ${application.abbreviation} účet bol #if($new_user)vytvorený#{else}zmenený#end.
+Váš používateľský účet ${application.abbreviation} bol #if($new_user)vytvorený#{else}zmenený#end.
 
-   • Používateľské meno:   $user_name
+   • Používateľské meno: $user_name
 #if($local_auth_method)
 #if($new_user)
-   • Správca vás bude informovať o aktuálnom hesle.
+   • Heslo Vám oznámi administrátor.
 #else
    • Heslo zostáva nezmenené.
 #end
 #elseif($ldap_auth_method)
-   • Heslo na použitie je vaše heslo do hrnčeka.
+   • Použite svoje heslo MUG.
 
 #if($new_user)
-Pri prvom prihlásení zadajte heslo dané administrátorom ako povinné „miestne heslo“.
+Pri prvom prihlásení zadajte ako povinné „lokálne heslo“ heslo, ktoré Vám oznámil administrátor.
 #else
-Pri ďalšom prihlásení zadajte svoje aktuálne heslo ako povinné „miestne heslo“.
+Pri ďalšom prihlásení zadajte ako povinné „lokálne heslo“ svoje doterajšie heslo.
 #end
 #end
 
 #if($new_user)
-Systém je dostupný na nižšie uvedenej stránke:
+Systém je dostupný na tejto stránke:
 
    $http_base_url
 
 #end
-DÔLEŽITÉ: Účet vám umožňuje čítať osobné údaje subjektov zaregistrovaných používateľmi oddelenia "$user_department". Ak chcete zachovať súkromie údajov, poverenia účtu musia zostať v tajnosti. Nikdy nebudete požiadaní o poskytnutie poverení prostredníctvom e-mailu alebo iných serverov ako „$http_domain_name“.
+DÔLEŽITÉ: Tento účet Vám umožňuje čítať osobné údaje účastníkov, ktorých zaregistrovali používatelia pracoviska „$user_department“. V záujme ochrany osobných údajov musíte svoje prihlasovacie údaje uchovávať v tajnosti. Nikdy Vás nebudeme žiadať, aby ste ich poskytli e-mailom alebo zadali na inom serveri než „$http_domain_name“.
 
-Ďakujem!
+Ďakujeme!
 
-Toto je e-mail vygenerovaný systémom, ktorý bol vytvorený dňa $generated_on, môže byť medzičasom zastaraný. Neodpovedaj.
+Tento e-mail bol automaticky vygenerovaný systémom $generated_on, jeho obsah už nemusí byť aktuálny. Neodpovedajte naň.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Príklad: $instance_name
+Inštancia: $instance_name

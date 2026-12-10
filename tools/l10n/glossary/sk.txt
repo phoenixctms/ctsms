@@ -1,0 +1,90 @@
+# English term | Slovak term(s) | note on usage (gender, case forms, plural, when to keep the English word)
+# Address the user formally (Vy, 2nd person plural imperative: "Kliknite", "Zadajte", "Vyberte", "Určite").
+# Trailing colons stay ASCII ":"; write "e-mail" with hyphen.
+Phoenix CTMS | Phoenix CTMS | product name, never translate or inflect
+clinical trial / trial | štúdia; klinické skúšanie | "štúdia" (f., gen. štúdie, pl. štúdie, gen. pl. štúdií) in all UI labels; "klinické skúšanie" (n., gen. klinického skúšania) only where EN explicitly says "clinical trial" in running text
+proband | účastník štúdie; účastník klinického skúšania | m., gen. účastníka, pl. účastníci, gen. pl. účastníkov; regulatory Slovak term (zákon 362/2011, EU CTR sk: "účastník"); full "účastník klinického skúšania" in formal/long texts, "účastník štúdie" in normal UI, "účastník" alone in short labels/column headers; "skúšaná osoba" only in quoted legal texts; NEVER "proband", "kandidát", "navrhovateľ"
+site | pracovisko | n., gen. pracoviska, pl. pracoviská, gen. pl. pracovísk; study site/centre ("skúšajúce centrum" only in long GCP texts); never "oddelenie" (department)
+staff | personál; osoba/organizácia | "personál" (m., uncountable) for the module/list; one staff record = "osoba/organizácia" (or "pracovník" m., pl. pracovníci, for a person in running text)
+person / organisation | osoba / organizácia | both f.; pl. osoby / organizácie, gen. pl. osôb / organizácií
+user | používateľ | m., gen. používateľa, pl. používatelia, gen. pl. používateľov; the login account
+team member | člen tímu | m., pl. členovia tímu, gen. pl. členov tímu
+eCRF | eCRF | keep "eCRF" uninflected; treat as m. ("formulár eCRF" when grammar needs an inflectable noun: "formulára eCRF", pl. "formuláre eCRF")
+eCRF field | pole eCRF | n., gen. poľa eCRF, pl. polia eCRF, gen. pl. polí eCRF
+eCRF issue | dopyt k eCRF | m., gen. dopytu, pl. dopyty, gen. pl. dopytov; data clarification request on an eCRF field value; short "dopyt" when context is clear; never "problém", "issue", "query"; "dopyt" without adjective is reserved for eCRF issues
+eCRF status | stav eCRF | m.; "typ stavu eCRF" for "eCRF status type"
+input field | vstupné pole | n., gen. vstupného poľa, pl. vstupné polia, gen. pl. vstupných polí
+selection set value | hodnota výberu | f., pl. hodnoty výberu, gen. pl. hodnôt výberu; one option of a single/multiple choice field; "možnosť" (f.) acceptable in tooltips
+inquiry | dotazník | m., gen. dotazníka, pl. dotazníky; trial-specific form filled per proband outside visits; "inquiry value" = "hodnota dotazníka"
+proband list | zoznam účastníkov | m., gen. zoznamu účastníkov; full "zoznam účastníkov štúdie" where needed
+proband list entry | záznam v zozname účastníkov | m.; short "záznam" where context is clear
+proband list attribute | atribút zoznamu účastníkov | m., pl. atribúty
+proband list status | stav v zozname účastníkov | m.; "typ stavu" for "status type"
+enrollment status | stav zaradenia | m.; enrollment = "zaradenie (do štúdie)" (n.), verb "zaradiť"
+visit | návšteva | f., gen. návštevy, pl. návštevy, gen. pl. návštev; study visit (never "vizita", which is a ward round)
+visit schedule | plán návštev | m.
+visit schedule item | položka plánu návštev | f., pl. položky
+group (proband group) | skupina | f.; trial arm/proband group ("rameno" n. only where EN says "arm")
+randomization | randomizácia | f.; verb "randomizovať", adj. "randomizovaný"
+stratification | stratifikácia | f.
+screening | skríning | m., gen. skríningu; Slovak medical spelling
+timeline / timeline event | časová os / udalosť časovej osi | f. (gen. časovej osi) / f. (pl. udalosti)
+duty roster / duty roster turn | rozpis služieb / služba | m. / f.
+journal / journal entry | denník / záznam v denníku | m. / m.; change log and notes per record
+audit trail | auditná stopa | f., gen. auditnej stopy
+mass mail | hromadný e-mail | m., pl. hromadné e-maily
+course / course participation | kurz / účasť na kurze | m. (gen. kurzu) / f.; course participant = "účastník kurzu" (keep "kurzu" so it is not confused with a trial participant)
+lecturer | lektor | m., pl. lektori
+CV (curriculum vitae) | životopis | m.; keep "CV" where EN uses the abbreviation in labels
+training record | záznam o školení | m.
+inventory / booking | inventár / rezervácia | m. / f. (pl. rezervácie); "inventory item" = "položka inventára"
+maintenance | údržba | f.
+reimbursement / money transfer | kompenzácia / platba | f. / f.; payments to probands; "bankový prevod" only for an explicit bank transfer
+tag (proband/staff/inventory/trial tag) | údaj | m., pl. údaje; e.g. "údaj účastníka", "údaj štúdie"; "doplňujúci údaj" where "údaj" alone would be ambiguous; never "štítok", "tag"
+privacy consent | súhlas so spracúvaním osobných údajov | m.; Slovak legal term uses "spracúvanie"; short "súhlas GDPR" only in tight column headers
+auto-delete | automatické vymazanie | n.; "dátum automatického vymazania" for auto-delete deadline
+permission profile | profil oprávnení | m.; permission = "oprávnenie" (n., pl. oprávnenia)
+criteria / criterion / query | kritériá / kritérium / vyhľadávací dopyt | n.; saved search query = "uložené vyhľadávanie"; plain "dopyt" stays for eCRF issues
+job | úloha | f., pl. úlohy; background task
+notification | oznámenie | n., pl. oznámenia
+reminder | pripomienka | f.; "reminder period" = "interval pripomienky"
+file / hyperlink | súbor / odkaz | m. / m.; "hypertextový odkaz" only in long texts
+signature (verify signature) | podpis / overiť podpis | m.
+lockdown / locked | uzamknutie / uzamknuté (uzamknutý, -á, -é) | n.; verbs "uzamknúť / odomknúť"
+alias | alias | m., gen. aliasu; pseudonym of a proband
+Signup | Signup | product name, keep, uninflected ("portál Signup" when inflection needed)
+# Recurring UI terms
+Save | Uložiť | button; "Save timestamp" = "Čas uloženia"
+Delete / deletion | Odstrániť / odstránenie | "Marked for deletion" = "Označené na odstránenie"; "Please leave a reason for deletion." = "Uveďte, prosím, dôvod odstránenia."; "vymazanie" only for auto-delete / erasure of personal data
+Add | Pridať | button
+Create new | Vytvoriť nový / novú / nové | agree with the noun gender (nová štúdia, nový účastník, nové pole)
+Edit / Close | Upraviť / Zavrieť |
+Open | Otvoriť |
+Pick / Pick several | Vybrať / Vybrať viac | picker = "výber"; "Clear selected" = "Zrušiť výber"
+Search / Filter | Hľadať / Filter | "Filter for ..." = "Filtrovať podľa ..."; search (noun) = "vyhľadávanie"
+Export / Import | Exportovať / Importovať | nouns "export / import" (m.)
+Load / Error loading ... | Načítať / Chyba pri načítaní ... |
+Reset / Refresh | Obnoviť predvolené / Obnoviť |
+Cancel / Apply / Confirm | Zrušiť / Použiť / Potvrdiť |
+Upload / Download | Nahrať / Stiahnuť |
+record | záznam | m., pl. záznamy, gen. pl. záznamov
+entry | záznam; položka | "záznam" for log/list rows, "položka" for schedule/list items
+ID | ID | keep, uninflected; "ID účastníka", "ID štúdie" ("ID {0}")
+Click this button to ... | Kliknutím na toto tlačidlo ... | e.g. "Click this button to open the trial." = "Kliknutím na toto tlačidlo otvoríte štúdiu."
+Do you want to ...? | Chcete ...? |
+Specify if ... / Optionally specify ... | Určite, či ... / Voliteľne zadajte ... |
+... required | ... je povinný/-á/-é; chýba ... | lowercase messages: "file required" = "súbor je povinný"; agree in gender
+invalid ... | neplatný/-á/-é ... | lowercase messages: "invalid visit" = "neplatná návšteva"
+... not found | ... sa nenašiel/-la/-lo | lowercase messages: "trial not found" = "štúdia sa nenašla"
+comment / title / description | komentár / názov / popis | all m.
+date / timestamp / due date | dátum / čas / termín | "Real timestamp" = "skutočný čas"
+validity period / period | doba platnosti / obdobie |
+status type | typ stavu | m.
+active / inactive | aktívny / neaktívny |
+system message | systémová správa | f.
+template / preset | šablóna / predvoľba | f. / f.
+first name / last name / zip code | meno / priezvisko / PSČ |
+account number / bank code | číslo účtu / kód banky | keep IBAN, BIC
+calendar / preview | kalendár / náhľad | m. / m.
+Show in ... | Zobraziť v ... |
+Yes / No | Áno / Nie |

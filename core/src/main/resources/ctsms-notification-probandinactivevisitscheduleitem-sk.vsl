@@ -1,30 +1,30 @@
-Vážený $visitscheduleitem_trial_name člen skúšobného tímu alebo člen odd. $probandstatusentry_proband_department,
+Dobrý deň, člen tímu štúdie $visitscheduleitem_trial_name alebo pracoviska $probandstatusentry_proband_department,
 
-toto je upozornenie na nasledujúcu udalosť:
+toto je oznámenie o nasledujúcej udalosti:
 
    $type
 
-   • Proband: #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+   • Účastník:             #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
 
-   • Proband odd.: $probandstatusentry_proband_department
-   • Proband kat.:  $probandstatusentry_proband_category
+   • Pracovisko účastníka: $probandstatusentry_proband_department
+   • Kategória účastníka:  $probandstatusentry_proband_category
 
-   • Typ stavu:   $probandstatusentry_type
-   • Stav od:   $probandstatusentry_start
-   • Stav do:     $probandstatusentry_stop
+   • Typ stavu:            $probandstatusentry_type
+   • Stav od:              $probandstatusentry_start
+   • Stav do:              $probandstatusentry_stop
 
-   • Skúška:         $visitscheduleitem_trial_name
-   • Navštívte:         $visitscheduleitem_name
-   • Návšteva z:    $visitscheduleitem_start
-   • Navštívte:      $visitscheduleitem_stop
+   • Štúdia:               $visitscheduleitem_trial_name
+   • Návšteva:             $visitscheduleitem_name
+   • Návšteva od:          $visitscheduleitem_start
+   • Návšteva do:          $visitscheduleitem_stop
 
-Pripravte sa a/alebo vykonajte príslušné kroky.
+Pripravte sa, prosím, a/alebo vykonajte potrebné opatrenia.
 
-Ďakujem!
+Ďakujeme!
 
-Toto je e-mail vygenerovaný systémom, ktorý bol vytvorený dňa $generated_on, môže byť medzičasom zastaraný. Neodpovedaj.
+Tento e-mail bol automaticky vygenerovaný systémom $generated_on, jeho obsah už nemusí byť aktuálny. Neodpovedajte naň.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Príklad: $instance_name
+Inštancia: $instance_name

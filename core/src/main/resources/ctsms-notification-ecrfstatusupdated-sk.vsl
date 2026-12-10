@@ -1,46 +1,46 @@
-Vážený $ecrfstatusentry_listentry_trial_name člen skúšobného tímu alebo člen odd. $ecrfstatusentry_listentry_trial_department,
+Dobrý deň, člen tímu štúdie $ecrfstatusentry_listentry_trial_name alebo pracoviska $ecrfstatusentry_listentry_trial_department,
 
-toto je upozornenie na nasledujúcu udalosť:
+toto je oznámenie o nasledujúcej udalosti:
 
    $type
 
-   • Skúška:                $ecrfstatusentry_listentry_trial_name
-   • Skúšobné oddelenie:     $ecrfstatusentry_listentry_trial_department
-   • Proband: #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+   • Štúdia:               $ecrfstatusentry_listentry_trial_name
+   • Pracovisko štúdie:    $ecrfstatusentry_listentry_trial_department
+   • Účastník:             #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
 
    • eCRF:                 $ecrfstatusentry_ecrf_name
 #if($notification.ecrfStatusEntry.listEntry.group)
-   • Skupina probandov:        $notification.ecrfStatusEntry.listEntry.group.title
+   • Skupina:              $notification.ecrfStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfStatusEntry.visit)
-   • Navštívte:                $notification.ecrfStatusEntry.visit.title
+   • Návšteva:             $notification.ecrfStatusEntry.visit.title
 #end
 
-   • Stav eCRF:          $ecrfstatusentry_status
+   • Stav eCRF:            $ecrfstatusentry_status
 #if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
-   • Overenie vstupu:     $ecrfstatusentry_validationresponsemsg
-   • Časová pečiatka overenia: $ecrfstatusentry_validationtimestamp
+   • Validácia vstupu:     $ecrfstatusentry_validationresponsemsg
+   • Čas validácie:        $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
    • $ecrfstatusentry_validationresponsemsg
-   • Časová pečiatka:            $ecrfstatusentry_validationtimestamp
+   • Čas:                  $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
-   • Čaká sa na overenie vstupu.
+   • Validácia vstupu čaká na spracovanie.
 #end
 
-   • Upravené: #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+   • Upravil(a):           #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
 
 
 #if(!$notification.ecrfStatusEntry.status.done)
-Pokračujte ďalšími krokmi na dokončenie zadávania údajov eCRF.
+Pokračujte, prosím, ďalšími krokmi na dokončenie zadávania údajov do eCRF.
 #else
-Zadávanie údajov eCRF je dokončené.
+Zadávanie údajov do eCRF je dokončené.
 #end
 
-Ďakujem!
+Ďakujeme!
 
-Toto je e-mail vygenerovaný systémom, ktorý bol vytvorený dňa $generated_on, môže byť medzičasom zastaraný. Neodpovedaj.
+Tento e-mail bol automaticky vygenerovaný systémom $generated_on, jeho obsah už nemusí byť aktuálny. Neodpovedajte naň.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Príklad: $instance_name
+Inštancia: $instance_name
