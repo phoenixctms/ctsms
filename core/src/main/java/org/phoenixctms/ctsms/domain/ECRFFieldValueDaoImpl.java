@@ -1177,7 +1177,7 @@ public class ECRFFieldValueDaoImpl
 		if (listEntry != null && ecrfField != null) {
 			ECRFFieldStatusQueue[] queues = ECRFFieldStatusQueue.values();
 			for (int i = 0; i < queues.length; i++) {
-				ECRFFieldStatusEntry lastStatus = this.getECRFFieldStatusEntryDao().findLastStatus(queues[i], listEntry.getId(), visit != null ? visit.getId() : null,
+				ECRFFieldStatusEntry lastStatus = this.getECRFFieldStatusEntryDao().findLastStatus(queues[i], listEntry.getId(), visit != null ? visit.getId() : null, source.getRepeatIndex(),
 						ecrfField.getId(), source.getIndex());
 				if (lastStatus != null) {
 					target.getLastFieldStatuses().add(this.getECRFFieldStatusTypeDao().toECRFFieldStatusTypeVO(lastStatus.getStatus()));

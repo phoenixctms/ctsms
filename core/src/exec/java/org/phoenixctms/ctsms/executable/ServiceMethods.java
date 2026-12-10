@@ -824,7 +824,7 @@ public class ServiceMethods {
 		while (it.hasNext()) {
 			ECRFStatusEntryVO statusEntry = it.next();
 			jobOutput.println("proband ID " + Long.toString(statusEntry.getListEntry().getProband().getId()) + " / "
-					+ ECRFDaoImpl.getUniqueEcrfName(statusEntry.getEcrf(), statusEntry.getVisit()) + ": "
+					+ ECRFDaoImpl.getUniqueEcrfName(statusEntry.getEcrf(), statusEntry.getVisit(), statusEntry.getRepeatIndex()) + ": "
 					+ statusEntry.getValidationResponseMsg());
 		}
 		return statusEntries.size();
