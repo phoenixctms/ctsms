@@ -8,6 +8,10 @@ public interface AuthenticationExceptionCodes {
 	public final static String NO_PASSWORD_SET = "no_password_set";
 	public final static String PASSWORD_EXPIRED = "password_expired";
 	public final static String SUCCESSFUL_LOGON_LIMIT_EXCEEDED = "successful_logon_limit_exceeded";
+	public final static String OIDC_LOGIN_REQUIRED = "oidc_login_required";
+	public final static String OIDC_LOGIN_FAILED = "oidc_login_failed";
+	public final static String OIDC_LOCAL_PASSWORD_REQUIRED = "oidc_local_password_required";
+	public final static String NOT_OIDC_USER = "not_oidc_user";
 	public final static String UNKNOWN_USER = "unknown_user";
 	public final static String USER_MARKED_FOR_DELETION = "user_marked_for_deletion";
 	public final static String USER_LOCKED = "user_locked";

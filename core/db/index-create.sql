@@ -5,6 +5,7 @@ CREATE INDEX user_permission_profile_user_fk_active_profile ON user_permission_p
 
 -- remembered devices:
 CREATE INDEX trusted_device_password_fk ON trusted_device (password_fk);
+CREATE INDEX password_unlock_password_fk ON password_unlock (password_fk);
 
 -- criteria:
 CREATE INDEX criterion_property_module_property ON criterion_property (module,property);

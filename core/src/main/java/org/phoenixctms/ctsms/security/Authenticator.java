@@ -69,6 +69,8 @@ public class Authenticator {
 	private JournalEntryDao journalEntryDao;
 	private LdapService ldapService1;
 	private LdapService ldapService2;
+	private OidcService oidcService;
+	private PasswordUnlocker passwordUnlocker;
 	private final static String JWT_PWD_HEADER_KEY = "pwd";
 	private final static String JWT_USERNAME_CLAIM = "username";
 	private final static HashSet<String> DUTYROSTER_ICS_METHODS = new HashSet<String>();
@@ -342,6 +344,9 @@ public class Authenticator {
 					throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.API_2FA_NOT_SUPPORTED);
 				}
 			}
+			if (!CommonUtil.isEmptyString(auth.getIdToken()) && !AuthenticationType.OIDC.equals(user.getAuthMethod())) {
+				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.NOT_OIDC_USER, auth.getUsername());
+			}
 			Password lastPassword;
 			switch (user.getAuthMethod()) {
 				case LOCAL:
@@ -350,6 +355,14 @@ public class Authenticator {
 				case LDAP1:
 				case LDAP2:
 					lastPassword = authenticateLdap(auth, user, logon);
+					break;
+				case OIDC:
+					// a new JWT is no new login: the provider is not asked again
+					if (logon && !CoreUtil.getServiceMethodName(ToolsService.class, "issueJwt").equals(methodName)) {
+						lastPassword = authenticateOidc(auth, user);
+					} else {
+						lastPassword = authenticateLocal(auth, user, logon);
+					}
 					break;
 				default:
 					throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_AUTHENTICATION_TYPE, DefaultMessages.UNSUPPORTED_AUTHENTICATION_TYPE,
@@ -424,6 +437,47 @@ public class Authenticator {
 		}
 	}
 
+	/**
+	 * Login at the OpenID provider: the ID token tells who the user is, the local password needed to decrypt is stored with
+	 * an unlock key (see PasswordUnlocker) or asked for. All other calls only check the local password.
+	 */
+	private Password authenticateOidc(AuthenticationVO auth, User user) throws Exception {
+		UserContext userContext = CoreUtil.getUserContext();
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		Password lastPassword = passwordDao.findLastPassword(user.getId());
+		userContext.setLastPassword(lastPassword);
+		if (lastPassword == null) {
+			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.NO_LOCAL_PASSWORD_SET, auth.getUsername());
+		}
+		setLogonAttempt(lastPassword, auth, now);
+		OidcService.Identity identity = oidcService.verifyIdToken(auth.getIdToken(), auth.getIdTokenNonce());
+		if (!user.getName().equals(identity.getUsername())) {
+			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.OIDC_LOGIN_FAILED);
+		}
+		checkLogonLimitations(lastPassword, true);
+		String plainPassword;
+		String unlockKey = identity.getUnlockKey() != null ? identity.getUnlockKey() : auth.getUnlockKey();
+		if (!CommonUtil.isEmptyString(auth.getLocalPassword())) {
+			plainPassword = auth.getLocalPassword();
+			if (!ckeckLocalPassword(lastPassword, plainPassword)) {
+				lastPassword.setWrongPasswordAttemptsSinceLastSuccessfulLogon(lastPassword.getWrongPasswordAttemptsSinceLastSuccessfulLogon() + 1);
+				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.WRONG_LOCAL_PASSWORD, obfuscateWrongPassword(plainPassword));
+			}
+			unlockKey = passwordUnlocker.store(lastPassword, identity.getUnlockKey(), plainPassword, now);
+		} else {
+			plainPassword = passwordUnlocker.unlock(lastPassword, unlockKey, now);
+			if (plainPassword == null) {
+				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.OIDC_LOCAL_PASSWORD_REQUIRED);
+			}
+		}
+		// for the further calls of the session; only a key of the browser is handed out:
+		auth.setPassword(plainPassword);
+		auth.setUnlockKey(identity.getUnlockKey() == null ? unlockKey : null);
+		userContext.setPlainPassword(plainPassword);
+		setSuccessfullLogon(lastPassword, auth, now);
+		return lastPassword;
+	}
+
 	private Password authenticateLocal(AuthenticationVO auth, User user, boolean logon) throws Exception {
 		UserContext userContext = CoreUtil.getUserContext();
 		Timestamp now = new Timestamp(System.currentTimeMillis());
@@ -435,23 +489,7 @@ public class Authenticator {
 		if (logon) {
 			setLogonAttempt(lastPassword, auth, now);
 		}
-		if (lastPassword.isLimitLogons() && (lastPassword.getSuccessfulLogons() - (logon ? 0 : 1)) >= lastPassword.getMaxSuccessfulLogons()) {
-			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.SUCCESSFUL_LOGON_LIMIT_EXCEEDED, lastPassword.getSuccessfulLogons(),
-					lastPassword.getMaxSuccessfulLogons());
-		}
-		if (lastPassword.isLimitWrongPasswordAttempts()
-				&& (lastPassword.getWrongPasswordAttemptsSinceLastSuccessfulLogon() - (logon ? 0 : 1)) >= lastPassword.getMaxWrongPasswordAttemptsSinceLastSuccessfulLogon()) {
-			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.WRONG_PASSWORD_ATTEMPT_LIMIT_EXCEEDED,
-					lastPassword.getWrongPasswordAttemptsSinceLastSuccessfulLogon(), lastPassword.getMaxWrongPasswordAttemptsSinceLastSuccessfulLogon());
-		}
-		if (lastPassword.isExpires()) {
-			Date expiration = ServiceUtil.getLogonExpirationDate(lastPassword);
-			if ((new Date()).compareTo(expiration) >= 0) {
-				AuthenticationException exception = L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.PASSWORD_EXPIRED);
-				exception.setData(expiration);
-				throw exception;
-			}
-		}
+		checkLogonLimitations(lastPassword, logon);
 		boolean passwordValid = false;
 		try {
 			passwordValid = CryptoUtil.checkPassword(lastPassword, auth.getPassword());
@@ -469,6 +507,29 @@ public class Authenticator {
 			setSuccessfullLogon(lastPassword, auth, now);
 		}
 		return lastPassword;
+	}
+
+	/**
+	 * Logons left, wrong password attempts and expiry of the local password.
+	 */
+	private static void checkLogonLimitations(Password lastPassword, boolean logon) throws AuthenticationException {
+		if (lastPassword.isLimitLogons() && (lastPassword.getSuccessfulLogons() - (logon ? 0 : 1)) >= lastPassword.getMaxSuccessfulLogons()) {
+			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.SUCCESSFUL_LOGON_LIMIT_EXCEEDED, lastPassword.getSuccessfulLogons(),
+					lastPassword.getMaxSuccessfulLogons());
+		}
+		if (lastPassword.isLimitWrongPasswordAttempts()
+				&& (lastPassword.getWrongPasswordAttemptsSinceLastSuccessfulLogon() - (logon ? 0 : 1)) >= lastPassword.getMaxWrongPasswordAttemptsSinceLastSuccessfulLogon()) {
+			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.WRONG_PASSWORD_ATTEMPT_LIMIT_EXCEEDED,
+					lastPassword.getWrongPasswordAttemptsSinceLastSuccessfulLogon(), lastPassword.getMaxWrongPasswordAttemptsSinceLastSuccessfulLogon());
+		}
+		if (lastPassword.isExpires()) {
+			Date expiration = ServiceUtil.getLogonExpirationDate(lastPassword);
+			if ((new Date()).compareTo(expiration) >= 0) {
+				AuthenticationException exception = L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.PASSWORD_EXPIRED);
+				exception.setData(expiration);
+				throw exception;
+			}
+		}
 	}
 
 	/**
@@ -534,6 +595,14 @@ public class Authenticator {
 	private void setLogonAttempt(Password lastPassword, AuthenticationVO auth, Timestamp now) {
 		lastPassword.setLastLogonAttemptHost(auth.getHost());
 		lastPassword.setLastLogonAttemptTimestamp(now);
+	}
+
+	public void setOidcService(OidcService oidcService) {
+		this.oidcService = oidcService;
+	}
+
+	public void setPasswordUnlocker(PasswordUnlocker passwordUnlocker) {
+		this.passwordUnlocker = passwordUnlocker;
 	}
 
 	public void setPasswordDao(PasswordDao passwordDao) {

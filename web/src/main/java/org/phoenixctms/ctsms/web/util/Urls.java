@@ -28,6 +28,7 @@ public enum Urls {
 	MASS_MAIL("/massmail/massMail.jsf"),
 	DEPARTMENT("/department/department.jsf"),
 	LOGIN("/login.jsf"),
+	OIDC("/oidc.jsf"),
 	PORTAL("/portal.jsf"),
 	ERROR("/error.jsf"),
 	UNSUBSCRIBE("/unsubscribe.jsf"),

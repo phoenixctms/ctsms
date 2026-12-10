@@ -189,6 +189,11 @@
 		<servlet-class>org.phoenixctms.ctsms.web.servlet.StateDiagramServlet</servlet-class>
 		<load-on-startup>6</load-on-startup>
 	</servlet>
+	<servlet>
+		<servlet-name>oidcServlet</servlet-name>
+		<servlet-class>org.phoenixctms.ctsms.web.servlet.OidcServlet</servlet-class>
+		<load-on-startup>7</load-on-startup>
+	</servlet>
 	<!-- overlapping mappings -->
 	<!-- http://www.roguewave.com/portals/0/products/hydraexpress/docs/3.5.0/html/rwsfservletug/4-3.html -->
 	<servlet-mapping>
@@ -219,6 +224,10 @@
 		<!-- .jsf: web servers in front of tomcat pass these addresses on -->
 		<servlet-name>stateDiagramServlet</servlet-name>
 		<url-pattern>/statediagram.jsf</url-pattern>
+	</servlet-mapping>
+	<servlet-mapping>
+		<servlet-name>oidcServlet</servlet-name>
+		<url-pattern>/oidc.jsf</url-pattern>
 	</servlet-mapping>	
 	<context-param>
 		<param-name>javax.faces.VALIDATE_EMPTY_FIELDS</param-name>

@@ -36,6 +36,14 @@ public interface SettingCodes {
 	public static final String SQL_COLUMN_MATCHES_REGEX_OPERATOR_NOT = "sql_column_matches_regex_operator_not";
 	public static final String SQL_COLUMN_MATCHES_REGEX_OPERATOR_CASE_INSENSITIVE_NOT = "sql_column_matches_regex_operator_case_insensitive_not";
 	public static final String LDAP_FAILOVER = "ldap_failover";
+	public static final String OIDC_NAME = "oidc_name";
+	public static final String OIDC_ISSUER = "oidc_issuer";
+	public static final String OIDC_CLIENT_ID = "oidc_client_id";
+	public static final String OIDC_CLIENT_SECRET = "oidc_client_secret";
+	public static final String OIDC_SCOPES = "oidc_scopes";
+	public static final String OIDC_USERNAME_CLAIM = "oidc_username_claim";
+	public static final String OIDC_UNLOCK_KEY_CLAIM = "oidc_unlock_key_claim";
+	public static final String PASSWORD_UNLOCK_DAYS = "password_unlock_days";
 	public static final String PASSWORD_MIN_LENGTH = "password_min_length";
 	public static final String PASSWORD_MAX_LENGTH = "password_max_length";
 	public static final String PASSWORD_ALLOW_SMALL_LETTERS = "password_allow_small_letters";

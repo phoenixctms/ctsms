@@ -59,6 +59,7 @@ public class ErrorLogger implements ThrowsAdvice {
 		addProtectedParameters(SearchService.class, "parseCriterionText", 5, 2);
 		addProtectedParameters(ToolsService.class, "addUser", 3, 2);
 		addProtectedParameters(ToolsService.class, "changeDepartmentPassword", 3, 1, 2);
+		addProtectedParameters(ToolsService.class, "getOidcToken", 2, 0, 1);
 		addProtectedParameters(ToolsService.class, "verifyJwt", 1, 0);
 		addProtectedParameters(UserService.class, "addUser", 6, 2);
 		addProtectedParameters(UserService.class, "adminSetPassword", 5, 3);
@@ -186,6 +187,8 @@ public class ErrorLogger implements ThrowsAdvice {
 				auth.setOtp(mask(auth.getOtp()));
 				auth.setJwt(mask(auth.getJwt()));
 				auth.setDeviceToken(mask(auth.getDeviceToken()));
+				auth.setIdToken(mask(auth.getIdToken()));
+				auth.setUnlockKey(mask(auth.getUnlockKey()));
 				result[i] = auth;
 			} else if (result[i] instanceof PasswordInVO) {
 				PasswordInVO password = new PasswordInVO((PasswordInVO) result[i]);
