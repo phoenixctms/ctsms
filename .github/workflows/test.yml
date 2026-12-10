@@ -21,6 +21,10 @@ jobs:
         with:
           fetch-depth: 0  # Shallow clones should be disabled for a better relevancy of analysis
           persist-credentials: false
+      # English and German .properties must be ASCII with unicode escapes: raw umlauts saved in another
+      # encoding than UTF-8 show up broken in the app. Fix: python3 tools/l10n/asciicheck.py --fix
+      - name: Check the English and German bundles for raw umlauts
+        run: python3 tools/l10n/asciicheck.py
       # Temurin from the runner's tool cache or GitHub's CDN instead of apt's default-jdk: the
       # Ubuntu mirror sometimes serves the 154 MB of default-jdk at ~60 kB/s (40+ minutes).
       - name: Set up JDK
