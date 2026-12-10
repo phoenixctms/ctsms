@@ -108,8 +108,7 @@ public abstract class ActivityDiagramsBeanBase extends ManagedBeanBase {
 		texts.put("entriesUnit", Messages.getString(MessageCodes.ACTIVITY_DIAGRAM_ENTRIES_UNIT));
 		texts.put("logons", Messages.getString(MessageCodes.ACTIVITY_DIAGRAM_LOGONS_TITLE));
 		texts.put("logonsUnit", Messages.getString(MessageCodes.ACTIVITY_DIAGRAM_LOGONS_UNIT));
-		texts.put("modulesDaily", Messages.getString(MessageCodes.ACTIVITY_DIAGRAM_MODULES_DAILY_TITLE));
-		texts.put("modulesWeekly", Messages.getString(MessageCodes.ACTIVITY_DIAGRAM_MODULES_WEEKLY_TITLE));
+		texts.put("modules", Messages.getString(MessageCodes.ACTIVITY_DIAGRAM_MODULES_TITLE));
 		texts.put("total", Messages.getString(MessageCodes.ACTIVITY_DIAGRAM_TOTAL));
 		LinkedHashMap<String, Object> data = new LinkedHashMap<String, Object>();
 		data.put("from", new SimpleDateFormat("yyyy-MM-dd").format(shownFrom));
