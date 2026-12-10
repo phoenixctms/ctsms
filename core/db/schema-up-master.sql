@@ -1634,11 +1634,6 @@ if get_database_version() < '010901041' then
   CREATE INDEX IF NOT EXISTS ecrf_field_value_list_entry_visit_repeat_field_index_version ON ecrf_field_value (list_entry_fk,visit_fk,repeat_index,ecrf_field_fk,index,version);
   CREATE INDEX IF NOT EXISTS ecrf_field_status_entry_list_entry_visit_repeat_field_index ON ecrf_field_status_entry (list_entry_fk,visit_fk,repeat_index,ecrf_field_fk,index,status_fk,queue);
 
-  -- version of the signed fields of a signature (2: eCRF signatures include the time value):
-  alter table SIGNATURE add column FORMAT_VERSION BIGINT;
-  update SIGNATURE set FORMAT_VERSION = 1;
-  alter table SIGNATURE alter FORMAT_VERSION set not null;
-
   perform set_database_version('010901041');
 
 end if;

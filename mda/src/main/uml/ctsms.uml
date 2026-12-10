@@ -46209,10 +46209,6 @@
               <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1456595836314_194501_8918" name="" value="1"/>
               <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1456595836314_287315_8917" name=""/>
             </ownedAttribute>
-            <ownedAttribute xmi:id="_17_0_1_90a0291_1796945112600_874238_20595" name="formatVersion" visibility="public" type="_9_0_1fe00f9_1119336925531_238790_9" isUnique="false">
-              <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796945112611_274917_20596" name="" value="1"/>
-              <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796945112660_701339_20597" name="" value="1"/>
-            </ownedAttribute>
             <ownedOperation xmi:id="_17_0_1_90a0291_1354411325496_990596_5318" name="findRecentSignature" visibility="public" isStatic="true">
               <ownedParameter xmi:id="_17_0_1_90a0291_1354411349598_443329_5322" name="return" visibility="public" type="_17_0_1_90a0291_1323214201324_483648_4486" direction="return"/>
               <ownedParameter xmi:id="_17_0_1_90a0291_1354411468907_759101_5323" name="module" visibility="public" type="_17_0_1_90a0291_1323214471981_341420_4507">
@@ -54218,6 +54214,7 @@
           <packagedElement xmi:type="uml:Class" xmi:id="_17_0_1_90a0291_1323214471981_341420_4507" name="SignatureModule">
             <ownedAttribute xmi:id="_17_0_1_90a0291_1323214503884_744768_4526" name="TRIAL_SIGNATURE" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66"/>
             <ownedAttribute xmi:id="_17_0_1_90a0291_1456595942770_906625_8923" name="ECRF_SIGNATURE" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66"/>
+            <ownedAttribute xmi:id="_17_0_1_90a0291_1796945549413_966601_27040" name="ECRF_SIGNATURE_V2" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66"/>
           </packagedElement>
           <packagedElement xmi:type="uml:Class" xmi:id="_17_0_1_90a0291_1323349671679_58847_3680" name="JobStatus">
             <ownedAttribute xmi:id="_17_0_1_90a0291_1323349694592_536555_3698" name="CREATED" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66"/>
