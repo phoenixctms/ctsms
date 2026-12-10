@@ -654,8 +654,10 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		clickTab("tabView:trialecrfstatusentries");
 		filterDatatable("tabView:trialecrfstatusentry_form:trialecrfstatus_proband_list", "Proband ID", probandId.toString());
 		clickDatatableRow("tabView:trialecrfstatusentry_form:trialecrfstatus_proband_list", 0);
-		// the repeatable eCRF was added last: without an entry it has one (blank) row at the end of the list
-		int rowNum = getCountFromDatatableHead(ECRF_LIST_ID).intValue() - 1;
+		// without an entry the repeatable eCRF has one (blank) row:
+		filterDatatable(ECRF_LIST_ID, "Name", REPEATABLE_ECRF_NAME);
+		Assert.assertEquals(getCountFromDatatableHead(ECRF_LIST_ID).intValue(), 1, "eCRF list rows without an entry:");
+		int rowNum = 0;
 		clickDatatableRow(ECRF_LIST_ID, rowNum);
 		Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "eCRF name"), REPEATABLE_ECRF_NAME, "eCRF name of row " + rowNum + ":");
 		Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "Entry"), "1", "entry number of the first entry:");
