@@ -62,6 +62,7 @@ public final class AuthProviders {
 			vo.setMethod(method);
 			vo.setKey(provider);
 			vo.setName(getSetting(method, provider, SettingCodes.AUTH_PROVIDER_NAME, provider));
+			vo.setIcon(getSetting(method, provider, SettingCodes.AUTH_PROVIDER_ICON, null));
 			result.add(vo);
 		}
 		return result;

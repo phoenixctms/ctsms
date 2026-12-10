@@ -42,6 +42,7 @@ public interface SettingCodes {
 	public static final String LDAP_PROVIDER_PREFIX = "ldap_";
 	public static final String OIDC_PROVIDER_PREFIX = "oidc_";
 	public static final String AUTH_PROVIDER_NAME = "name";
+	public static final String AUTH_PROVIDER_ICON = "icon";
 	public static final String LDAP_URL = "url";
 	public static final String LDAP_BASE = "base";
 	public static final String LDAP_USER_DN = "user_dn";
