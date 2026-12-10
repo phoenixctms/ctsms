@@ -29,7 +29,7 @@ translated. A *changed* English text is not: the old translation stays and says 
 | `extract.py <lang>` | Writes `work/<lang>/partNN.txt` (about 45 KB each: `#id [bundle\|key] MF`, `EN:`, `DE:`, `CUR:` lines) and `items.json`. |
 | `checkpart.py <lang> <partNN>` | Validates an agent's `partNN.out` (the agents run it themselves). |
 | `collect.py <lang>` | Validates all `.out` files of a language, writes `result.json` and `errors.txt` (items to redo). |
-| `build.py <lang> [--dry]` | Writes the `_<lang>.properties` files in the layout of the English files (raw UTF-8), with the state diagram image names of the language. |
+| `build.py <lang> [--dry]` | Writes the `_<lang>.properties` files in the layout of the English files (raw UTF-8). |
 | `fiximg.py <lang>` | Keeps `<img src\=` where the committed file had it (run after `build.py` for a language that had files before). |
 | `vslcheck.py <lang> [--install]` | Checks `work/<lang>/vsl/*.vsl` against English (line count, Velocity tokens per line); `--install` copies the good ones into the repository. |
 | `VslParse.java` | Parses the templates with Velocity 1.7 and loads the bundles as UTF-8, as ctsms does. |
@@ -62,7 +62,7 @@ Work on a branch from master, about two languages per pull request, one commit p
    `velocity-1.7.jar`, `commons-collections-3.2.2.jar` and `commons-lang-2.6.jar` (in the local Maven repository after a build;
    `mvn -q -f core/pom.xml dependency:build-classpath -Dmdep.outputFile=cp.txt` lists them, too).
 7. `py tools/l10n/headcheck.py <lang>` and, for a new language, `py tools/l10n/addemptynote.py <lang>`.
-8. Check the state diagram images (see below), look at `py tools/l10n/samples.py <lang> 20`, and commit only the
+8. Look at `py tools/l10n/samples.py <lang> 20`, and commit only the
    `_<lang>.properties` and `-<lang>.vsl` files (and the glossary).
 
 ## Rules
@@ -72,11 +72,9 @@ Work on a branch from master, about two languages per pull request, one commit p
 - **MessageFormat:** a text whose English has `{0}` or `''` is a MessageFormat pattern: apostrophes are doubled. The other texts
   write a single apostrophe. `{article}` in the prompt templates is filled with the English "a"/"an" at run time and is left out
   in translations.
-- **State diagram tooltips (#607):** the images of the web `labels_<lang>` files carry the language suffix
-  (`trial_states_<lang>.png`, `ecrf_states_<lang>.png`, `course_participation_states_*_<lang>.png`, `enrollment_states_{animal,person}_<lang>.png`,
-  `mass_mail_states_<lang>.png`, `privacy_consent_states_<lang>.png`); `digital_signature.png` and `ecrffield_{1}_states.png`
-  stay as in English. The `<img>` tag stays byte for byte, including an existing `src\=`. `build.py` and `fiximg.py` do this.
-  The status type bundles provide the node names of the rendered diagrams: short names render best.
+- **State diagram tooltips:** the images (`../statediagram/<name>.svg`) are drawn by `StateDiagramServlet` in the language of the user, so
+  their address is the same in all languages. The `<img>` tag stays byte for byte, including an existing `src\=` (`fiximg.py`).
+  The status type bundles provide the state names of the diagrams: short names look best.
 - **Query agent:** its prompts are translated completely. The title, description and note headings of the model's answer are
   read by the `search_query_text_llm_*_heading` labels of all languages, so a prompt must use the heading words of its own
   labels (`headcheck.py`).
