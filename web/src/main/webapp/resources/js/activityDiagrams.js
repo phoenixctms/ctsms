@@ -336,10 +336,10 @@ function showActivityDiagrams(data) {
 		logons[row[0]][row[1]] += row[4];
 	}
 	_activityDiagrams[ids[0]] = function(root, width) {
-		_drawActivityHeatmap(root, data, ids[0], data.texts.entries, data.texts.entriesUnit, entries, width);
+		_drawActivityHeatmap(root, data, 'activity_gradient_entries', data.texts.entries, data.texts.entriesUnit, entries, width);
 	};
 	_activityDiagrams[ids[1]] = function(root, width) {
-		_drawActivityHeatmap(root, data, ids[1], data.texts.logons, data.texts.logonsUnit, logons, width);
+		_drawActivityHeatmap(root, data, 'activity_gradient_logons', data.texts.logons, data.texts.logonsUnit, logons, width);
 	};
 	_activityDiagrams[ids[2]] = function(root, width) {
 		_drawActivityBars(root, data, width);
