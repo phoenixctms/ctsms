@@ -54,6 +54,24 @@ public class EcrfSignature extends EntitySignature {
 		}
 	}
 
+	// version of the signed fields, stored with each signature: a change of the fields below needs a new version,
+	// signatures are verified with the fields of their version.
+	// 1: the time value of a field is not signed
+	// 2: with the time value
+	public final static long FORMAT_VERSION = 2l;
+
+	public static class Format1 extends EcrfSignature {
+
+		@Override
+		protected boolean isFieldOmitted(Class graph, String field) {
+			return super.isFieldOmitted(graph, field) || fieldMapContains(FORMAT_1_OMITTED_FIELDS_MAP, graph, field);
+		}
+	}
+
+	private final static HashMap<Class, HashSet<String>> FORMAT_1_OMITTED_FIELDS_MAP = new HashMap<Class, HashSet<String>>();
+	static {
+		addFieldToMap(FORMAT_1_OMITTED_FIELDS_MAP, InputFieldValue.class, "timeValue");
+	}
 	private final static HashMap<Class, HashSet<String>> FIELDS_WHITELIST_MAP = new HashMap<Class, HashSet<String>>();
 	static {
 		addFieldToMap(FIELDS_WHITELIST_MAP, EcrfFieldValues.class, "values");
@@ -74,6 +92,7 @@ public class EcrfSignature extends EntitySignature {
 		addFieldToMap(FIELDS_WHITELIST_MAP, InputFieldValue.class, "floatValue");
 		addFieldToMap(FIELDS_WHITELIST_MAP, InputFieldValue.class, "dateValue");
 		addFieldToMap(FIELDS_WHITELIST_MAP, InputFieldValue.class, "timestampValue");
+		addFieldToMap(FIELDS_WHITELIST_MAP, InputFieldValue.class, "timeValue");
 		addFieldToMap(FIELDS_WHITELIST_MAP, InputFieldValue.class, "inkValue");
 		addFieldToMap(FIELDS_WHITELIST_MAP, InputFieldValue.class, "selectionValues");
 		addFieldToMap(FIELDS_WHITELIST_MAP, InputFieldSelectionSetValue.class, "value");
@@ -94,6 +113,15 @@ public class EcrfSignature extends EntitySignature {
 						statusEntry.getVisit() != null ? statusEntry.getVisit().getId() : null, statusEntry.getRepeatIndex(), true, null));
 	}
 
+	private static Class getSignatureClass(long formatVersion) {
+		if (formatVersion == FORMAT_VERSION) {
+			return EcrfSignature.class;
+		} else if (formatVersion == 1l) {
+			return Format1.class;
+		}
+		throw new IllegalArgumentException("unknown eCRF signature format version " + formatVersion);
+	}
+
 	public static byte[] sign(ECRFStatusEntry statusEntry, Timestamp now, StringBuilder comment, ECRFFieldValueDao ecrfFieldValueDao,
 			ECRFFieldStatusEntryDao ecrfFieldStatusEntryDao) throws Exception {
 		return sign(EcrfSignature.class, getEntity(statusEntry, ecrfFieldValueDao, ecrfFieldStatusEntryDao), now,
@@ -102,7 +130,7 @@ public class EcrfSignature extends EntitySignature {
 
 	public static boolean verify(Signature signature, StringBuilder comment, ECRFFieldValueDao ecrfFieldValueDao, ECRFFieldStatusEntryDao ecrfFieldStatusEntryDao)
 			throws Exception {
-		return verify(EcrfSignature.class, signature.getSignatureData(), getEntity(signature.getEcrfStatusEntry(), ecrfFieldValueDao, ecrfFieldStatusEntryDao),
+		return verify(getSignatureClass(signature.getFormatVersion()), signature.getSignatureData(), getEntity(signature.getEcrfStatusEntry(), ecrfFieldValueDao, ecrfFieldStatusEntryDao),
 				signature.getSignee(), signature.getTimestamp(),
 				Settings.getInt(SettingCodes.ECRF_SIGNATURE_ENTITY_DEPTH, Bundle.SETTINGS, DefaultSettings.ECRF_SIGNATURE_ENTITY_DEPTH), comment);
 	}

@@ -31,6 +31,7 @@ public class SignatureDaoImpl
 			throws Exception {
 		Signature signature = Signature.Factory.newInstance();
 		signature.setModule(SignatureModule.ECRF_SIGNATURE);
+		signature.setFormatVersion(EcrfSignature.FORMAT_VERSION);
 		signature.setSignee(CoreUtil.getUser());
 		signature.setTimestamp(now);
 		signature.setSignatureData(EcrfSignature.sign(ecrfStatusEntry, now, null, this.getECRFFieldValueDao(), this.getECRFFieldStatusEntryDao()));
@@ -44,6 +45,7 @@ public class SignatureDaoImpl
 			throws Exception {
 		Signature signature = Signature.Factory.newInstance();
 		signature.setModule(SignatureModule.TRIAL_SIGNATURE);
+		signature.setFormatVersion(TrialSignature.FORMAT_VERSION);
 		signature.setSignee(CoreUtil.getUser());
 		signature.setTimestamp(now);
 		signature.setSignatureData(TrialSignature.sign(trial, now, null));
