@@ -181,8 +181,9 @@ function _drawActivityBars(root, data, width) {
 	};
 	for (var m = 0; m < totals.length; m++) {
 		if (totals[m] > 0) {
-			diagram.legend.append('span').attr('class', 'ctsms-activity-swatch').style('background-color', moduleColor(m));
-			diagram.legend.append('span').attr('class', 'ctsms-activity-legend-label').text(data.modules[m].label + ' (' + _activityCount(totals[m]) + ')');
+			var item = diagram.legend.append('span').attr('class', 'ctsms-activity-legend-label');
+			item.append('span').attr('class', 'ctsms-activity-swatch').style('background-color', moduleColor(m));
+			item.append('span').text(data.modules[m].label + ' (' + _activityCount(totals[m]) + ')');
 		}
 	}
 	var max = d3.max(buckets, function(bucket) {
