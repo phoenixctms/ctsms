@@ -11,8 +11,8 @@
 
    • 삭제 예정:           $proband_autodeletedeadline
 
-   • 마지막 수정자:       $proband_modifieduser_identity_name
    • 마지막 수정 일시:    $proband_modifiedtimestamp
+   • 마지막 수정자:       #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
 시험대상자의 설명 후 동의가 없는 경우, 시험대상자의 민감한 데이터를 보호하고 개인 식별 정보를 제거하는 개인정보 보호를 이행하기 위해 레코드를 삭제해야 합니다. 따라서 삭제는 되돌릴 수 없습니다.

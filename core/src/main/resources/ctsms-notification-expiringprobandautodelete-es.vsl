@@ -11,8 +11,8 @@ Le informamos del siguiente evento:
 
    • Borrado programado:                $proband_autodeletedeadline
 
-   • Usuario de la última modificación: $proband_modifieduser_identity_name
    • Fecha de la última modificación:   $proband_modifiedtimestamp
+   • Usuario de la última modificación: #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
 Sin el consentimiento informado del sujeto, la eliminación del registro es necesaria para garantizar la protección de datos, proteger los datos sensibles del sujeto y suprimir la información de identificación personal. Por ello, el borrado no se puede deshacer.

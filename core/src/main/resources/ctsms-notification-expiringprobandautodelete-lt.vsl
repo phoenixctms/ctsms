@@ -11,8 +11,8 @@ Pranešame apie šį įvykį:
 
    • Ištrynimas suplanuotas:      $proband_autodeletedeadline
 
-   • Paskutinį kartą pakeitė:     $proband_modifieduser_identity_name
    • Paskutinio pakeitimo laikas: $proband_modifiedtimestamp
+   • Paskutinį kartą pakeitė:     #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
 Neturint tiriamojo informuoto sutikimo, įrašą privaloma pašalinti, kad būtų užtikrinta duomenų apsauga: taip saugomi jautrūs tiriamojo duomenys ir pašalinama asmenį identifikuojanti informacija. Todėl ištrynimo atšaukti negalima.

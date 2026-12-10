@@ -11,8 +11,8 @@ zasíláme Vám oznámení o následující události:
 
    • Plánované smazání:   $proband_autodeletedeadline
 
-   • Naposledy upravil:   $proband_modifieduser_identity_name
    • Čas poslední úpravy: $proband_modifiedtimestamp
+   • Naposledy upravil:   #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
 Bez informovaného souhlasu subjektu hodnocení je odstranění záznamu nutné z důvodu ochrany osobních údajů, aby byla chráněna citlivá data subjektu hodnocení a odstraněny osobní identifikační údaje. Smazání proto nelze vrátit zpět.

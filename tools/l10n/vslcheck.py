@@ -3,11 +3,12 @@
 import os, re, sys, shutil
 from common import *
 
-TOK = re.compile(r'\$!?\{[^}]*\}|\$!?[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*(?:\([^()]*\))?)*|#\{?(?:if|elseif|else|end|set|foreach|break|stop|macro|parse|include)\}?(?:\s*\((?:[^()]|\([^()]*\))*\))?|##.*$|#\*|\*#')
+# a Velocity name can contain '-': $x-suffix is another variable, it has to be ${x}-suffix
+TOK = re.compile(r'\$!?\{[^}]*\}|\$!?[A-Za-z][A-Za-z0-9_-]*(?:\.[A-Za-z][A-Za-z0-9_-]*(?:\([^()]*\))?)*|#\{?(?:if|elseif|else|end|set|foreach|break|stop|macro|parse|include)\}?(?:\s*\((?:[^()]|\([^()]*\))*\))?|##.*$|#\*|\*#')
 
 
 def toks(line):
-    t = TOK.findall(line)
+    t = [re.sub(r'^(\$!?)\{(.*)\}$', r'\1\2', x) for x in TOK.findall(line)]  # ${x} is the same as $x
     return [x for x in t if x.startswith('#')] + sorted(x for x in t if not x.startswith('#'))
 
 

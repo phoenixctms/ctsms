@@ -11,8 +11,8 @@ Niniejszym powiadamiamy o następującym zdarzeniu:
 
    • Zaplanowane usunięcie:    $proband_autodeletedeadline
 
-   • Ostatnio zmienione przez: $proband_modifieduser_identity_name
    • Czas ostatniej zmiany:    $proband_modifiedtimestamp
+   • Ostatnio zmienione przez: #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
 Bez świadomej zgody uczestnika badania usunięcie rekordu jest wymagane w celu zapewnienia ochrony danych osobowych, aby chronić wrażliwe dane uczestnika i usunąć informacje umożliwiające jego identyfikację. Dlatego usunięcia nie można cofnąć.

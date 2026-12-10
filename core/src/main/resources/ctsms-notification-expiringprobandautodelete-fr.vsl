@@ -11,8 +11,8 @@ voici une notification concernant l'événement suivant :
 
    • Suppression prévue :          $proband_autodeletedeadline
 
-   • Dernière modification par :   $proband_modifieduser_identity_name
    • Dernière modification le :    $proband_modifiedtimestamp
+   • Dernière modification par :   #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
 Sans le consentement éclairé du participant, la suppression de la fiche est requise au titre de la protection des données, afin de protéger les données sensibles du participant et d'effacer les informations permettant de l'identifier. Une suppression ne peut donc pas être annulée.

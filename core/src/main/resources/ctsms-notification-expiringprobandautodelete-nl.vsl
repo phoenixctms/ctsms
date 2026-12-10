@@ -11,8 +11,8 @@ Dit is een melding voor de volgende gebeurtenis:
 
    • Verwijdering gepland:   $proband_autodeletedeadline
 
-   • Laatst gewijzigd door:  $proband_modifieduser_identity_name
    • Laatst gewijzigd op:    $proband_modifiedtimestamp
+   • Laatst gewijzigd door:  #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
 Zonder geïnformeerde toestemming van de proefpersoon moet het record worden verwijderd om de gegevensbescherming te waarborgen, de gevoelige gegevens van de proefpersoon te beschermen en persoonlijk identificeerbare informatie te wissen. Een verwijdering kan daarom niet ongedaan worden gemaakt.
