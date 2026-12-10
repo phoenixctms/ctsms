@@ -13,91 +13,90 @@
 		<h:panelGrid columns="1" cellpadding="0"
 			styleClass="ctsms-content-panelgrid">
 			<p:panel>
-				<h:panelGrid columns="#{showDepartmentFilter ? 9 : 6}" cellpadding="2"
-					columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column,ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column,ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
-					<h:outputLabel for="activity_department" value="#{labels.activity_department_label}"
-						rendered="#{showDepartmentFilter}" />
-					<h:panelGroup rendered="#{showDepartmentFilter}">
-						<p:selectOneMenu id="activity_department"
-							value="#{activityBean.departmentId}"
-							required="false"
-							label="#{labels.activity_department}"
-							styleClass="ctsms-control">
-							<f:converter converterId="ctsms.ID" />
-							<f:selectItem itemLabel="#{labels.no_selection_label}"
-								itemValue="#{applicationScopeBean.noSelectionValue}" />
-							<f:selectItems value="#{activityBean.departments}"
-								var="selectItem" itemLabel="#{selectItem.label}"
-								itemValue="#{selectItem.value}" />
-							<p:ajax process="@this"
-								listener="#{activityBean.handleFilterChange}"
-								update="activity_diagrams" />
-						</p:selectOneMenu>
-						<p:tooltip rendered="#{enableTooltips}" for="activity_department">
-							<h:outputText value="#{labels.activity_department_tooltip}" escape="false" />
-						</p:tooltip>
-					</h:panelGroup>
-					<p:message for="activity_department" rendered="#{showDepartmentFilter}" />
-					<h:outputLabel for="activity_from" value="#{labels.activity_from_label}" />
-					<h:panelGroup>
-						<p:calendar id="activity_from"
-							value="#{activityBean.from}" required="true"
-							label="#{labels.activity_from}"
-							pattern="#{sessionScopeBean.inputDatePattern}"
-							yearRange="#{applicationScopeBean.calendarYearRange}"
-							showWeek="true" navigator="true"
-							locale="#{sessionScopeBean.locale}"
-							styleClass="ctsms-calendar-date">
-							<f:converter converterId="ctsms.Date" />
-							<f:attribute name="timeZone" value="#{applicationScopeBean.defaultTimeZone}" />
-							<p:ajax event="dateSelect" process="@this"
-								listener="#{activityBean.handleFilterChange}"
-								update="activity_from_message,activity_diagrams" />
-						</p:calendar>
-						<p:tooltip rendered="#{enableTooltips}" for="activity_from">
-							<h:outputText value="#{labels.activity_from_tooltip}" escape="false" />
-						</p:tooltip>
-					</h:panelGroup>
-					<p:message id="activity_from_message" for="activity_from" />
-					<h:outputLabel for="activity_to" value="#{labels.activity_to_label}" />
-					<h:panelGroup>
-						<p:calendar id="activity_to"
-							value="#{activityBean.to}" required="true"
-							label="#{labels.activity_to}"
-							pattern="#{sessionScopeBean.inputDatePattern}"
-							yearRange="#{applicationScopeBean.calendarYearRange}"
-							showWeek="true" navigator="true"
-							locale="#{sessionScopeBean.locale}"
-							styleClass="ctsms-calendar-date">
-							<f:converter converterId="ctsms.Date" />
-							<f:attribute name="timeZone" value="#{applicationScopeBean.defaultTimeZone}" />
-							<p:ajax event="dateSelect" process="@this"
-								listener="#{activityBean.handleFilterChange}"
-								update="activity_to_message,activity_diagrams" />
-						</p:calendar>
-						<p:tooltip rendered="#{enableTooltips}" for="activity_to">
-							<h:outputText value="#{labels.activity_to_tooltip}" escape="false" />
-						</p:tooltip>
-					</h:panelGroup>
-					<p:message id="activity_to_message" for="activity_to" />
-				</h:panelGrid>
-			</p:panel>
-			<!-- looks like a list: header with the refresh button, content below -->
-			<h:panelGroup id="activity_diagrams" layout="block"
-				styleClass="ui-datatable ui-widget ctsms-datatable">
-				<div class="ui-datatable-header ui-widget-header ui-corner-tl ui-corner-tr">
-					<h:panelGrid columns="3" cellpadding="0"
-						columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-						<h:outputText value="#{activityBean.entryCount} #{labels.activity_list_header}" />
+				<h:panelGrid columns="2" styleClass="ctsms-content-panelgrid" cellpadding="0"
+					columnClasses=",ctsms-activity-refresh-column">
+					<h:panelGrid columns="#{showDepartmentFilter ? 9 : 6}" cellpadding="2"
+						columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-input-column,ctsms-label-for-column,ctsms-input-column,ctsms-input-column,ctsms-label-for-column,ctsms-input-column,ctsms-input-column">
+						<h:outputLabel for="activity_department" value="#{labels.activity_department_label}"
+							rendered="#{showDepartmentFilter}" />
+						<h:panelGroup rendered="#{showDepartmentFilter}">
+							<p:selectOneMenu id="activity_department"
+								value="#{activityBean.departmentId}"
+								required="false"
+								label="#{labels.activity_department}"
+								styleClass="ctsms-control">
+								<f:converter converterId="ctsms.ID" />
+								<f:selectItem itemLabel="#{labels.no_selection_label}"
+									itemValue="#{applicationScopeBean.noSelectionValue}" />
+								<f:selectItems value="#{activityBean.departments}"
+									var="selectItem" itemLabel="#{selectItem.label}"
+									itemValue="#{selectItem.value}" />
+								<p:ajax process="@this"
+									listener="#{activityBean.handleFilterChange}"
+									update="activity_diagrams" />
+							</p:selectOneMenu>
+							<p:tooltip rendered="#{enableTooltips}" for="activity_department">
+								<h:outputText value="#{labels.activity_department_tooltip}" escape="false" />
+							</p:tooltip>
+						</h:panelGroup>
+						<p:message for="activity_department" rendered="#{showDepartmentFilter}" />
+						<h:outputLabel for="activity_from" value="#{labels.activity_from_label}" />
+						<h:panelGroup>
+							<p:calendar id="activity_from"
+								value="#{activityBean.from}" required="true"
+								label="#{labels.activity_from}"
+								pattern="#{sessionScopeBean.inputDatePattern}"
+								yearRange="#{applicationScopeBean.calendarYearRange}"
+								showWeek="true" navigator="true"
+								locale="#{sessionScopeBean.locale}"
+								styleClass="ctsms-calendar-date">
+								<f:converter converterId="ctsms.Date" />
+								<f:attribute name="timeZone" value="#{applicationScopeBean.defaultTimeZone}" />
+								<p:ajax event="dateSelect" process="@this"
+									listener="#{activityBean.handleFilterChange}"
+									update="activity_from_message,activity_diagrams" />
+							</p:calendar>
+							<p:tooltip rendered="#{enableTooltips}" for="activity_from">
+								<h:outputText value="#{labels.activity_from_tooltip}" escape="false" />
+							</p:tooltip>
+						</h:panelGroup>
+						<p:message id="activity_from_message" for="activity_from" />
+						<h:outputLabel for="activity_to" value="#{labels.activity_to_label}" />
+						<h:panelGroup>
+							<p:calendar id="activity_to"
+								value="#{activityBean.to}" required="true"
+								label="#{labels.activity_to}"
+								pattern="#{sessionScopeBean.inputDatePattern}"
+								yearRange="#{applicationScopeBean.calendarYearRange}"
+								showWeek="true" navigator="true"
+								locale="#{sessionScopeBean.locale}"
+								styleClass="ctsms-calendar-date">
+								<f:converter converterId="ctsms.Date" />
+								<f:attribute name="timeZone" value="#{applicationScopeBean.defaultTimeZone}" />
+								<p:ajax event="dateSelect" process="@this"
+									listener="#{activityBean.handleFilterChange}"
+									update="activity_to_message,activity_diagrams" />
+							</p:calendar>
+							<p:tooltip rendered="#{enableTooltips}" for="activity_to">
+								<h:outputText value="#{labels.activity_to_tooltip}" escape="false" />
+							</p:tooltip>
+						</h:panelGroup>
+						<p:message id="activity_to_message" for="activity_to" />
+					</h:panelGrid>
+					<h:panelGrid columns="2" cellpadding="2"
+						columnClasses="ctsms-ajaxstatus-column,ctsms-filters-button-column">
 						<ui:include src="/META-INF/includes/shared/ajaxStatus.xhtml" />
 						<p:commandButton process="@form"
 							actionListener="#{activityBean.handleFilterChange}"
 							title="#{labels.activity_refresh_button_title}"
-							icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+							icon="ui-icon-refresh"
 							update="activity_from_message,activity_to_message,activity_diagrams" />
 					</h:panelGrid>
-				</div>
-				<div class="ui-widget-content ctsms-activity-content">
+				</h:panelGrid>
+			</p:panel>
+			<h:panelGroup id="activity_diagrams" layout="block"
+				styleClass="ui-datatable ui-widget ctsms-datatable">
+				<div class="ui-widget-content ui-corner-all ctsms-activity-content">
 					<p:messages globalOnly="true" />
 					<h:outputText value="#{labels.datatable_permission_empty_message}" rendered="#{activityBean.denied}" />
 					<h:outputText value="#{labels.activity_empty_message}" rendered="#{activityBean.emptyPeriod}" />

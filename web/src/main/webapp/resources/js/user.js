@@ -21,6 +21,9 @@ function handleUserTabChange(index) {
 			refreshUser();
 			break;
 		case 5:
+			refreshUser();
+			break;
+		case 6:
 			changeUserByJournalEntry();
 			break;
 
@@ -45,6 +48,10 @@ function handleUserTabChange(index) {
 		break;
 
 	case 5:
+		changeUserActivityDiagrams();
+		break;
+
+	case 6:
 		changeUserJournalEntry();
 		break;
 
@@ -98,8 +105,8 @@ function handleUpdateUserTabTitles(xhr, status, args) {
 	}
 
 	if (_testPropertyExists(args, AJAX_USER_JOURNAL_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_USER_JOURNAL_ENTRY_COUNT)) {
-		userTabView.setTabTitle(reverseTabIndex(5), decodeBase64(args[AJAX_USER_JOURNAL_TAB_TITLE_BASE64]));
-		userTabView.emphasizeTab(reverseTabIndex(5), args[AJAX_USER_JOURNAL_ENTRY_COUNT] == 0);
+		userTabView.setTabTitle(reverseTabIndex(6), decodeBase64(args[AJAX_USER_JOURNAL_TAB_TITLE_BASE64]));
+		userTabView.emphasizeTab(reverseTabIndex(6), args[AJAX_USER_JOURNAL_ENTRY_COUNT] == 0);
 	}
 
 }

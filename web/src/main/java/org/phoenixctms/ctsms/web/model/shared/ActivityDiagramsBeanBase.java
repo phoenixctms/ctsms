@@ -32,7 +32,7 @@ import org.phoenixctms.ctsms.web.util.WebUtil;
 import com.google.gson.Gson;
 
 /**
- * The activity diagrams (journal entries and logins per hour, entries per module) of the users of a site, or of all sites.
+ * The activity diagrams (journal entries and logins per hour, entries per module) of the users of a site, of all sites, or of a single user.
  * No string concatenation and lambdas (invokedynamic), see JsfAnnotationScanCheck.
  */
 public abstract class ActivityDiagramsBeanBase extends ManagedBeanBase {
@@ -60,16 +60,6 @@ public abstract class ActivityDiagramsBeanBase extends ManagedBeanBase {
 
 	public Long getDepartmentId() {
 		return departmentId;
-	}
-
-	public long getEntryCount() {
-		long result = 0l;
-		if (activityCounts != null) {
-			for (JournalActivityCountVO activityCount : activityCounts) {
-				result += activityCount.getCount();
-			}
-		}
-		return result;
 	}
 
 	public Date getFrom() {
@@ -167,7 +157,7 @@ public abstract class ActivityDiagramsBeanBase extends ManagedBeanBase {
 			return;
 		}
 		try {
-			activityCounts = WebUtil.getServiceLocator().getJournalService().getActivityCounts(WebUtil.getAuthentication(), departmentId, from, to);
+			activityCounts = queryActivityCounts();
 			shownFrom = from;
 			shownTo = to;
 		} catch (AuthorisationException e) {
@@ -178,6 +168,10 @@ public abstract class ActivityDiagramsBeanBase extends ManagedBeanBase {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
 			WebUtil.publishException(e);
 		}
+	}
+
+	protected Collection<JournalActivityCountVO> queryActivityCounts() throws AuthenticationException, AuthorisationException, ServiceException {
+		return WebUtil.getServiceLocator().getJournalService().getActivityCounts(WebUtil.getAuthentication(), departmentId, from, to);
 	}
 
 	public void setDepartmentId(Long departmentId) {

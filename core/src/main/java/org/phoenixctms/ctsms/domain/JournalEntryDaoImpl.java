@@ -964,7 +964,7 @@ public class JournalEntryDaoImpl
 	 * Journal entries and logins per hour (system time zone) and module. "from" is inclusive, "to" is exclusive.
 	 */
 	@Override
-	protected Collection<JournalActivityCountVO> handleGetActivityCounts(Long departmentId, Timestamp from, Timestamp to) throws Exception {
+	protected Collection<JournalActivityCountVO> handleGetActivityCounts(Long departmentId, Long modifiedUserId, Timestamp from, Timestamp to) throws Exception {
 		org.hibernate.Criteria journalCriteria = createJournalEntryCriteria(null);
 		if (from != null) {
 			journalCriteria.add(Restrictions.ge("modifiedTimestamp", from));
@@ -975,6 +975,9 @@ public class JournalEntryDaoImpl
 		if (departmentId != null) {
 			journalCriteria.createAlias("modifiedUser", "modifiedUser", CriteriaSpecification.INNER_JOIN)
 					.add(Restrictions.eq("modifiedUser.department.id", departmentId.longValue()));
+		}
+		if (modifiedUserId != null) {
+			journalCriteria.add(Restrictions.eq("modifiedUser.id", modifiedUserId.longValue()));
 		}
 		journalCriteria.createAlias("criteria", "criteria", CriteriaSpecification.LEFT_JOIN);
 		ProjectionList proj = Projections.projectionList();
