@@ -1,14 +1,14 @@
 // activity diagrams (d3): journal entries and logins per hour (heatmaps: days x hours) and entries per module (stacked bars).
 // The data comes from the bean (ActivityDiagramsBeanBase.getJson()).
 
-// a module keeps its color, whichever modules are shown
+// a module keeps its color, whichever modules are shown. Neighbors in the stack (JournalModule order) stay apart for color blind users
 var ACTIVITY_MODULE_COLORS = {
 	INVENTORY_JOURNAL : '#257de0',
 	STAFF_JOURNAL : '#f47230',
 	COURSE_JOURNAL : '#00b894',
-	TRIAL_JOURNAL : '#f2a600',
-	PROBAND_JOURNAL : '#ee7fac',
-	USER_JOURNAL : '#008a17',
+	USER_JOURNAL : '#f2a600',
+	TRIAL_JOURNAL : '#ee7fac',
+	PROBAND_JOURNAL : '#008a17',
 	INPUT_FIELD_JOURNAL : '#6a4ce2',
 	MASS_MAIL_JOURNAL : '#ec4647'
 };
@@ -29,7 +29,7 @@ function _hideActivityTooltip() {
 function _showActivityTooltip(title, lines) {
 	var tooltip = d3.select('.ctsms-activity-tooltip');
 	if (tooltip.empty()) {
-		tooltip = d3.select('body').append('div').attr('class', 'ctsms-activity-tooltip');
+		tooltip = d3.select('body').append('div').attr('class', 'ui-widget ctsms-activity-tooltip');
 	}
 	tooltip.selectAll('*').remove();
 	tooltip.append('div').text(title);
@@ -51,7 +51,7 @@ function _showActivityTooltip(title, lines) {
 }
 
 function _appendActivityDiagram(root, title, width, height) {
-	var card = root.append('div').attr('class', 'ctsms-activity-diagram');
+	var card = root.append('div').attr('class', 'ui-widget ctsms-activity-diagram');
 	card.append('div').attr('class', 'ctsms-activity-diagram-title').text(title);
 	var legend = card.append('div').attr('class', 'ctsms-activity-legend');
 	var svg = card.append('svg').attr('viewBox', '0 0 ' + width + ' ' + height).attr('width', '100%').attr('role', 'img').attr('aria-label', title);
@@ -92,9 +92,9 @@ function _drawActivityHeatmap(root, data, title, label, counts, ramp, width) {
 	for (var d = 0; d < dayCount; d++) {
 		max = Math.max(max, d3.max(counts[d]));
 	}
-	// square root: single busy hours (e.g. imports) would leave all others pale
+	// logarithmic: single busy hours (e.g. imports) would leave all others pale
 	var color = function(count) {
-		return ramp[Math.min(ramp.length - 1, Math.floor(Math.sqrt((count - 1) / Math.max(max - 1, 1)) * ramp.length))];
+		return ramp[Math.min(ramp.length - 1, Math.floor(Math.log(count) / Math.log(Math.max(max, 2)) * ramp.length))];
 	};
 	if (max > 0) {
 		diagram.legend.append('span').text(_activityCount(1));
