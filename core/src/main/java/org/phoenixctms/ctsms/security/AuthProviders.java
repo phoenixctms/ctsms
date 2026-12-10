@@ -52,6 +52,13 @@ public final class AuthProviders {
 		return (AuthenticationType.LDAP.equals(method) ? SettingCodes.LDAP_PROVIDER_PREFIX : SettingCodes.OIDC_PROVIDER_PREFIX) + provider + "_" + name;
 	}
 
+	/**
+	 * The name shown to the users.
+	 */
+	public static String getName(AuthenticationType method, String provider) {
+		return getSetting(method, provider, SettingCodes.AUTH_PROVIDER_NAME, provider);
+	}
+
 	public static List<AuthProviderVO> getProviderVOs(AuthenticationType method) {
 		List<String> providers = getProviders(method);
 		ArrayList<AuthProviderVO> result = new ArrayList<AuthProviderVO>(providers.size());
@@ -61,7 +68,7 @@ public final class AuthProviders {
 			AuthProviderVO vo = new AuthProviderVO();
 			vo.setMethod(method);
 			vo.setKey(provider);
-			vo.setName(getSetting(method, provider, SettingCodes.AUTH_PROVIDER_NAME, provider));
+			vo.setName(getName(method, provider));
 			vo.setIcon(getSetting(method, provider, SettingCodes.AUTH_PROVIDER_ICON, null));
 			result.add(vo);
 		}

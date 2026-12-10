@@ -9,8 +9,12 @@ Uw ${application.abbreviation}-account is #if($new_user)aangemaakt#{else}gewijzi
 #else
    • Het wachtwoord blijft ongewijzigd.
 #end
-#elseif($ldap_auth_method)
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
    • Het te gebruiken wachtwoord is uw MUG-wachtwoord.
+#else
+   • Meld u op de aanmeldpagina aan met "$auth_provider_name".
+#end
 
 #if($new_user)
 Voer bij de eerste aanmelding het door de beheerder verstrekte wachtwoord in als verplicht "lokaal wachtwoord".
@@ -25,7 +29,7 @@ Het systeem is bereikbaar via het onderstaande adres:
    $http_base_url
 
 #end
-BELANGRIJK: Met dit account kunt u persoonsgegevens inzien van proefpersonen die zijn geregistreerd door gebruikers van het centrum "$user_department". Om de privacy te waarborgen, moeten de inloggegevens geheim worden gehouden. Er wordt u nooit gevraagd om inloggegevens per e-mail te verstrekken of op een andere server dan "$http_domain_name" in te voeren.
+BELANGRIJK: Met dit account kunt u persoonsgegevens inzien van proefpersonen die zijn geregistreerd door gebruikers van het centrum "$user_department". Om de privacy te waarborgen, moeten de inloggegevens geheim worden gehouden. Er wordt u nooit gevraagd om inloggegevens per e-mail te verstrekken of op een andere server dan "$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end" in te voeren.
 
 Hartelijk dank!
 

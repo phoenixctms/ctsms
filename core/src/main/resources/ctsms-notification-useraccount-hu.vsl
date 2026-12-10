@@ -9,8 +9,12 @@ Az Ön ${application.abbreviation} felhasználói fiókja #if($new_user)létrej�
 #else
    • A jelszó változatlan marad.
 #end
-#elseif($ldap_auth_method)
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
    • A használandó jelszó az Ön MUG-jelszava.
+#else
+   • A bejelentkezési oldalon a(z) „$auth_provider_name” segítségével jelentkezzen be.
+#end
 
 #if($new_user)
 Az első bejelentkezéskor kötelező „helyi jelszóként” a rendszergazdától kapott jelszót adja meg.
@@ -25,7 +29,7 @@ A rendszer az alábbi oldalon érhető el:
    $http_base_url
 
 #end
-FONTOS: A fiókkal olvashatók a(z) „$user_department” vizsgálóhely felhasználói által regisztrált vizsgálati alanyok személyazonosításra alkalmas adatai. Az adatvédelem érdekében a fiók belépési adatait titokban kell tartani. Soha nem fogjuk kérni, hogy belépési adatait e-mailben vagy a(z) „$http_domain_name” szerveren kívül más szerveren adja meg.
+FONTOS: A fiókkal olvashatók a(z) „$user_department” vizsgálóhely felhasználói által regisztrált vizsgálati alanyok személyazonosításra alkalmas adatai. Az adatvédelem érdekében a fiók belépési adatait titokban kell tartani. Soha nem fogjuk kérni, hogy belépési adatait e-mailben vagy a(z) „$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end” szerveren kívül más szerveren adja meg.
 
 Köszönjük!
 

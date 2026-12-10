@@ -9,8 +9,12 @@ Jūsų ${application.abbreviation} paskyra buvo #if($new_user)sukurta#{else}pake
 #else
    • Slaptažodis lieka nepakeistas.
 #end
-#elseif($ldap_auth_method)
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
    • Naudokite savo MUG slaptažodį.
+#else
+   • Prisijungimo puslapyje prisijunkite per „$auth_provider_name“.
+#end
 
 #if($new_user)
 Prisijungdami pirmą kartą, kaip privalomą „vietinį slaptažodį“ įveskite administratoriaus pateiktą slaptažodį.
@@ -25,7 +29,7 @@ Sistema pasiekiama šiuo adresu:
    $http_base_url
 
 #end
-SVARBU: ši paskyra leidžia skaityti asmenį identifikuojančią informaciją apie tiriamuosius, kuriuos užregistravo centro „$user_department“ naudotojai. Siekiant užtikrinti duomenų apsaugą, prisijungimo duomenys turi būti laikomi paslaptyje. Jūsų niekada neprašys pateikti prisijungimo duomenų el. paštu ar kituose serveriuose nei „$http_domain_name“.
+SVARBU: ši paskyra leidžia skaityti asmenį identifikuojančią informaciją apie tiriamuosius, kuriuos užregistravo centro „$user_department“ naudotojai. Siekiant užtikrinti duomenų apsaugą, prisijungimo duomenys turi būti laikomi paslaptyje. Jūsų niekada neprašys pateikti prisijungimo duomenų el. paštu ar kituose serveriuose nei „$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end“.
 
 Dėkojame!
 

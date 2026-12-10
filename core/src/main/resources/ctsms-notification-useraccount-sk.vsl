@@ -9,8 +9,12 @@ Váš používateľský účet ${application.abbreviation} bol #if($new_user)vyt
 #else
    • Heslo zostáva nezmenené.
 #end
-#elseif($ldap_auth_method)
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
    • Použite svoje heslo MUG.
+#else
+   • Na prihlasovacej stránke sa prihláste cez „$auth_provider_name“.
+#end
 
 #if($new_user)
 Pri prvom prihlásení zadajte ako povinné „lokálne heslo“ heslo, ktoré Vám oznámil administrátor.
@@ -25,7 +29,7 @@ Systém je dostupný na tejto stránke:
    $http_base_url
 
 #end
-DÔLEŽITÉ: Tento účet Vám umožňuje čítať osobné údaje účastníkov, ktorých zaregistrovali používatelia pracoviska „$user_department“. V záujme ochrany osobných údajov musíte svoje prihlasovacie údaje uchovávať v tajnosti. Nikdy Vás nebudeme žiadať, aby ste ich poskytli e-mailom alebo zadali na inom serveri než „$http_domain_name“.
+DÔLEŽITÉ: Tento účet Vám umožňuje čítať osobné údaje účastníkov, ktorých zaregistrovali používatelia pracoviska „$user_department“. V záujme ochrany osobných údajov musíte svoje prihlasovacie údaje uchovávať v tajnosti. Nikdy Vás nebudeme žiadať, aby ste ich poskytli e-mailom alebo zadali na inom serveri než „$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end“.
 
 Ďakujeme!
 

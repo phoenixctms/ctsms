@@ -100,7 +100,8 @@ public class OidcService {
 				post = contains(methods.getAsJsonArray(), "client_secret_post");
 			}
 			secretInBody = post && !basic;
-			keys = JWKSourceBuilder.create(URI.create(getRequired(metadata, "jwks_uri")).toURL()).build();
+			// the keys are cached, but not refreshed by a background thread that would have to be shut down
+			keys = JWKSourceBuilder.create(URI.create(getRequired(metadata, "jwks_uri")).toURL()).refreshAheadCache(false).build();
 		}
 
 		private static boolean contains(JsonArray values, String value) {
@@ -196,7 +197,12 @@ public class OidcService {
 		if (response.statusCode() != 200) {
 			throw new IOException("HTTP status " + response.statusCode() + " from " + request.uri());
 		}
-		return new JsonParser().parse(response.body()).getAsJsonObject();
+		JsonElement result = new JsonParser().parse(response.body());
+		if (!result.isJsonObject()) {
+			// getAsJsonObject() would put the response, which can contain tokens, into the exception
+			throw new IOException("no JSON object from " + request.uri());
+		}
+		return result.getAsJsonObject();
 	}
 
 	private Provider getProvider(String providerKey) throws AuthenticationException {

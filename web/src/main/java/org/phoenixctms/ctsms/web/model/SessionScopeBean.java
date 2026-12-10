@@ -1627,6 +1627,7 @@ public class SessionScopeBean implements FilterItemsStore {
 	}
 
 	private void clearOidc() {
+		oidcRequest = null;
 		auth.setIdToken(null);
 		auth.setIdTokenNonce(null);
 		auth.setUnlockKey(null);

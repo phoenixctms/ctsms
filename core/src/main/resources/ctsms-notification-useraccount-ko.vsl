@@ -9,8 +9,12 @@ $user_identity_firstname 님께,
 #else
    • 비밀번호는 변경되지 않습니다.
 #end
-#elseif($ldap_auth_method)
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
    • 사용할 비밀번호는 MUG 비밀번호입니다.
+#else
+   • 로그인 페이지에서 "$auth_provider_name"(으)로 로그인하십시오.
+#end
 
 #if($new_user)
 처음 로그인할 때는 관리자가 알려 준 비밀번호를 필수 항목인 "로컬 비밀번호"로 입력하십시오.
@@ -25,7 +29,7 @@ $user_identity_firstname 님께,
    $http_base_url
 
 #end
-중요: 이 계정으로 "$user_department" 시험기관의 사용자가 등록한 시험대상자의 개인 식별 정보를 열람할 수 있습니다. 개인정보를 보호하기 위해 계정 정보는 반드시 비밀로 유지해야 합니다. 이메일이나 "$http_domain_name" 이외의 서버를 통해 계정 정보를 요구하는 일은 결코 없습니다.
+중요: 이 계정으로 "$user_department" 시험기관의 사용자가 등록한 시험대상자의 개인 식별 정보를 열람할 수 있습니다. 개인정보를 보호하기 위해 계정 정보는 반드시 비밀로 유지해야 합니다. 이메일이나 "$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end" 이외의 서버를 통해 계정 정보를 요구하는 일은 결코 없습니다.
 
 감사합니다.
 
