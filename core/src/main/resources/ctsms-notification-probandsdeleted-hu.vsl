@@ -1,17 +1,17 @@
-Kedves Osztályi Tag! $department,
+Kedves $department vizsgálóhely munkatársa!
 
-ez egy értesítés a következő eseményről:
+Értesítjük a következő eseményről:
 
    $type
 
-   • Osztály: $department
-   • $number_of_probands_deleted proband(ok) törölve.
+   • Vizsgálóhely: $department
+   • Törölt vizsgálati alanyok száma: $number_of_probands_deleted
 
-A nyomozó tájékozott hozzájárulása nélkül a rekord eltávolítása az adatvédelem megvalósítása érdekében szükséges a vizsgáló érzékeny adatainak védelme és a személyazonosításra alkalmas adatok eldobása érdekében. Ezért a törlést nem lehet visszaállítani.
+A vizsgálati alany tájékoztatáson alapuló beleegyezése hiányában az adatvédelem érdekében a rekordot törölni kell, hogy a vizsgálati alany érzékeny adatai védve legyenek, és a személyazonosításra alkalmas adatok megszűnjenek. Ezért a törlés nem vonható vissza.
 
-Ez egy rendszer által generált e-mail, amelyet a $generated_on napon hoztak létre, és időközben elavult lehet. Ne válaszolj.
+Ezt az e-mailt a rendszer automatikusan állította elő, időpont: $generated_on; tartalma azóta elavulhatott. Kérjük, ne válaszoljon rá.
 
--------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Példa: $instance_name
+Példány: $instance_name

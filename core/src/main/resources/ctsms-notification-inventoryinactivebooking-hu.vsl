@@ -1,43 +1,43 @@
 Kedves $inventorybooking_onbehalfof_firstname!
 
-ez egy értesítés a következő eseményről:
+Értesítjük a következő eseményről:
 
    $type
 
-   • Készlet:       $inventorybooking_inventory_name
-   • Leltári részleg: $inventorybooking_inventory_department
-   • Leltári kat.:  $inventorybooking_inventory_category
+   • Eszköz:                $inventorybooking_inventory_name
+   • Eszköz vizsgálóhelye:  $inventorybooking_inventory_department
+   • Eszköz kategóriája:    $inventorybooking_inventory_category
 
-   • Állapot típusa:     $inventorystatusentry_type
+   • Állapottípus:          $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • Kezdeményező:      $inventorystatusentry_originator_name
+   • Kezdeményező:          $inventorystatusentry_originator_name
 #end
-   • Állapot innen:     $inventorystatusentry_start
-   • Állapot:       $inventorystatusentry_stop
+   • Állapot kezdete:       $inventorystatusentry_start
+   • Állapot vége:          $inventorystatusentry_stop
 
-   • Foglalás innen:    $inventorybooking_start
-   • Foglalás:      $inventorybooking_stop
+   • Foglalás kezdete:      $inventorybooking_start
+   • Foglalás vége:         $inventorybooking_stop
 
-   • Tanfolyamhoz:      $inventorybooking_course_name
-   • Kipróbáláshoz:       $inventorybooking_trial_name
-   • Proband esetén: #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+   • Tanfolyam:             $inventorybooking_course_name
+   • Vizsgálat:             $inventorybooking_trial_name
+   • Vizsgálati alany:      #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
 
 
-Állapot megjegyzés:
+Megjegyzés az állapothoz:
 
 $inventorystatusentry_comment
 
-Foglalási megjegyzés:
+Megjegyzés a foglaláshoz:
 
 $inventorybooking_comment
 
-Kérjük, készüljön fel és/vagy tegye meg a megfelelő intézkedéseket.
+Kérjük, készüljön fel, illetve tegye meg a szükséges intézkedéseket.
 
-Köszönöm!
+Köszönjük!
 
-Ez egy rendszer által generált e-mail, amelyet a $generated_on napon hoztak létre, és időközben elavult lehet. Ne válaszolj.
+Ezt az e-mailt a rendszer automatikusan állította elő, időpont: $generated_on; tartalma azóta elavulhatott. Kérjük, ne válaszoljon rá.
 
--------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Példa: $instance_name
+Példány: $instance_name

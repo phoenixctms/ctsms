@@ -1,31 +1,31 @@
-Kedves Osztályi Tag! $inventorystatusentry_inventory_department,
+Kedves $inventorystatusentry_inventory_department vizsgálóhely munkatársa!
 
-ez egy értesítés a következő eseményről:
+Értesítjük a következő eseményről:
 
    $type
 
-   • Készlet:       $inventorystatusentry_inventory_name
-   • Leltári részleg: $inventorystatusentry_inventory_department
-   • Leltári kat.:  $inventorystatusentry_inventory_category
+   • Eszköz:                $inventorystatusentry_inventory_name
+   • Eszköz vizsgálóhelye:  $inventorystatusentry_inventory_department
+   • Eszköz kategóriája:    $inventorystatusentry_inventory_category
 
-   • Típus:            $inventorystatusentry_type
+   • Típus:                 $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • Kezdeményező:      $inventorystatusentry_originator_name
+   • Kezdeményező:          $inventorystatusentry_originator_name
 #end
-   • Feladó:            $inventorystatusentry_start
-   • Címzett:              $inventorystatusentry_stop
+   • Kezdete:               $inventorystatusentry_start
+   • Vége:                  $inventorystatusentry_stop
 
 Megjegyzés:
 
 $inventorystatusentry_comment
 
-Kérjük, készüljön fel és/vagy tegye meg a megfelelő intézkedéseket.
+Kérjük, készüljön fel, illetve tegye meg a szükséges intézkedéseket.
 
-Köszönöm!
+Köszönjük!
 
-Ez egy rendszer által generált e-mail, amelyet a $generated_on napon hoztak létre, és időközben elavult lehet. Ne válaszolj.
+Ezt az e-mailt a rendszer automatikusan állította elő, időpont: $generated_on; tartalma azóta elavulhatott. Kérjük, ne válaszoljon rá.
 
--------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Példa: $instance_name
+Példány: $instance_name

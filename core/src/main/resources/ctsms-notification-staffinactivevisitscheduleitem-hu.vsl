@@ -1,33 +1,33 @@
-Kedves $visitscheduleitem_trial_name próbacsapat tagja vagy a $staff_name felügyelője!
+Kedves $visitscheduleitem_trial_name vizsgálat csapattagja vagy $staff_name felettese!
 
-ez egy értesítés a következő eseményről:
+Értesítjük a következő eseményről:
 
    $type
 
-   • Próba:      $visitscheduleitem_trial_name
-   • Látogassa meg:      $visitscheduleitem_name
+   • Vizsgálat:     $visitscheduleitem_trial_name
+   • Vizit:         $visitscheduleitem_name
 #if($visit_schedule_item_day_date)
-   • Dátum:       $visit_schedule_item_day_date
+   • Dátum:         $visit_schedule_item_day_date
 #else
-   • Látogatás innen: $visitscheduleitem_start
-   • Látogassa meg:   $visitscheduleitem_stop
+   • Vizit kezdete: $visitscheduleitem_start
+   • Vizit vége:    $visitscheduleitem_stop
 #end
 
-   • Küszöb:  $inactive_staff_limit
+   • Küszöbérték:   $inactive_staff_limit
 
-$inactive_staff.size() alkalmazottak N/A:
+$inactive_staff.size() munkatárs nem elérhető:
 
 #foreach($employee in $inactive_staff)
    • $employee.name
 #end
 
-Kérjük, készüljön fel és/vagy tegye meg a megfelelő intézkedéseket.
+Kérjük, készüljön fel, illetve tegye meg a szükséges intézkedéseket.
 
-Köszönöm!
+Köszönjük!
 
-Ez egy rendszer által generált e-mail, amelyet a $generated_on napon hoztak létre, és időközben elavult lehet. Ne válaszolj.
+Ezt az e-mailt a rendszer automatikusan állította elő, időpont: $generated_on; tartalma azóta elavulhatott. Kérjük, ne válaszoljon rá.
 
--------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Példa: $instance_name
+Példány: $instance_name

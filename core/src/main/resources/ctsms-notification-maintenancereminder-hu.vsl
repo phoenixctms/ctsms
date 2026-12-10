@@ -1,26 +1,26 @@
 Kedves #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end!
 
-ez egy értesítés a következő eseményről:
+Értesítjük a következő eseményről:
 
    $type
 
-   • Készlet:       $maintenancescheduleitem_inventory_name
-   • Leltári részleg: $maintenancescheduleitem_inventory_department
-   • Leltári kat.:  $maintenancescheduleitem_inventory_category
+   • Eszköz:                 $maintenancescheduleitem_inventory_name
+   • Eszköz vizsgálóhelye:   $maintenancescheduleitem_inventory_department
+   • Eszköz kategóriája:     $maintenancescheduleitem_inventory_category
 
-   • Cím: '$notification.maintenanceScheduleItem.title'
-   • Típus:            $maintenancescheduleitem_type
-   • Dátum:            $maintenancescheduleitem_nextrecurrence
+   • Cím:                    '$notification.maintenanceScheduleItem.title'
+   • Típus:                  $maintenancescheduleitem_type
+   • Dátum:                  $maintenancescheduleitem_nextrecurrence
 
-   • A cég elérhetősége: $maintenancescheduleitem_companycontact_name
+   • Cég kapcsolattartója:   $maintenancescheduleitem_companycontact_name
 
-Kérjük, készüljön fel és/vagy tegye meg a megfelelő intézkedéseket.
+Kérjük, készüljön fel, illetve tegye meg a szükséges intézkedéseket.
 
-Köszönöm!
+Köszönjük!
 
-Ez egy rendszer által generált e-mail, amelyet a $generated_on napon hoztak létre, és időközben elavult lehet. Ne válaszolj.
+Ezt az e-mailt a rendszer automatikusan állította elő, időpont: $generated_on; tartalma azóta elavulhatott. Kérjük, ne válaszoljon rá.
 
--------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Példa: $instance_name
+Példány: $instance_name

@@ -1,24 +1,24 @@
-Kedves $course_name előadó vagy tanszéki tag! $course_department,
+Kedves $course_name tanfolyam előadója vagy $course_department vizsgálóhely munkatársa!
 
-ez egy értesítés a következő eseményről:
+Értesítjük a következő eseményről:
 
    $type
 
-   • Tanfolyam:              $course_name
-   • A kurzus önéletrajzának címe:     $course_cvtitle
-   • Tanfolyami osztály:   $course_department
-   • Tanfolyam kategória:     $course_category
+   • Tanfolyam:                $course_name
+   • Cím az önéletrajzban:     $course_cvtitle
+   • Tanfolyam vizsgálóhelye:  $course_department
+   • Tanfolyam kategóriája:    $course_category
 
-   • Tanfolyam vége:          $course_stop
-   • Érvényességi lejárat: $course_expiration
+   • Tanfolyam vége:           $course_stop
+   • Érvényesség lejárta:      $course_expiration
 
-Kérjük, készüljön fel és/vagy tegye meg a megfelelő intézkedéseket.
+Kérjük, készüljön fel, illetve tegye meg a szükséges intézkedéseket.
 
-Köszönöm!
+Köszönjük!
 
-Ez egy rendszer által generált e-mail, amelyet a $generated_on napon hoztak létre, és időközben elavult lehet. Ne válaszolj.
+Ezt az e-mailt a rendszer automatikusan állította elő, időpont: $generated_on; tartalma azóta elavulhatott. Kérjük, ne válaszoljon rá.
 
--------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Példa: $instance_name
+Példány: $instance_name
