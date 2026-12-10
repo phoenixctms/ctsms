@@ -124,7 +124,8 @@ public final class WebUtil {
 	private final static String USER_AGENT_HEADER_NAME = "User-Agent";
 	private final static String FORWARDED_PROTO_HEADER_NAME = "X-Forwarded-Proto";
 	private final static String TRUSTED_DEVICE_COOKIE_NAME_PREFIX = "ctsms_device_";
-	private final static int TRUSTED_DEVICE_COOKIE_MAX_AGE = 400 * 24 * 60 * 60; // browsers cap cookies at 400 days
+	private final static String UNLOCK_KEY_COOKIE_NAME_PREFIX = "ctsms_unlock_";
+	private final static int USER_COOKIE_MAX_AGE = 400 * 24 * 60 * 60; // browsers cap cookies at 400 days
 	private final static String HTTP_GET_METHOD = "GET";
 	public final static String EVENT_CONTEXT_VIEW_ID = "viewId";
 	public final static String FILE_TITLE_PSF_PROPERTY_NAME = "title";
@@ -3831,24 +3832,21 @@ public final class WebUtil {
 	/**
 	 * One cookie per user, so several users can share a browser; the name does not reveal the username.
 	 */
-	private static String getTrustedDeviceCookieName(String username) {
+	private static String getUserCookieName(String prefix, String username) {
 		try {
 			byte[] hash = MessageDigest.getInstance("SHA-256").digest(username.getBytes(StandardCharsets.UTF_8));
-			return TRUSTED_DEVICE_COOKIE_NAME_PREFIX + HexFormat.of().formatHex(hash, 0, 8);
+			return prefix + HexFormat.of().formatHex(hash, 0, 8);
 		} catch (NoSuchAlgorithmException e) {
 			throw new IllegalStateException(e);
 		}
 	}
 
-	/**
-	 * The token of the device cookie of a user (see core TrustedDeviceUtil), or null.
-	 */
-	public static String getTrustedDeviceToken(String username) {
+	private static String getUserCookie(String prefix, String username) {
 		FacesContext context = FacesContext.getCurrentInstance();
 		if (context != null && !CommonUtil.isEmptyString(username)) {
 			Cookie[] cookies = ((HttpServletRequest) context.getExternalContext().getRequest()).getCookies();
 			if (cookies != null) {
-				String name = getTrustedDeviceCookieName(username);
+				String name = getUserCookieName(prefix, username);
 				for (int i = 0; i < cookies.length; i++) {
 					if (name.equals(cookies[i].getName())) {
 						return cookies[i].getValue();
@@ -3860,17 +3858,17 @@ public final class WebUtil {
 	}
 
 	/**
-	 * Remembers the device of a user: HttpOnly, SameSite=Strict and (on https) Secure. The core checks the expiration
-	 * (trusted_device_days), the cookie itself is kept for the browser's maximum.
+	 * HttpOnly, SameSite=Strict and (on https) Secure.
 	 */
-	public static void clearTrustedDeviceToken(String username) {
+	private static void setUserCookie(String prefix, String username, String value, int maxAge) {
 		FacesContext context = FacesContext.getCurrentInstance();
 		if (context != null && !CommonUtil.isEmptyString(username)) {
 			HttpServletRequest request = (HttpServletRequest) context.getExternalContext().getRequest();
 			HttpServletResponse response = (HttpServletResponse) context.getExternalContext().getResponse();
 			String path = request.getContextPath();
-			StringBuilder cookie = new StringBuilder(getTrustedDeviceCookieName(username));
-			cookie.append("=; Max-Age=0");
+			StringBuilder cookie = new StringBuilder(getUserCookieName(prefix, username));
+			cookie.append('=').append(value);
+			cookie.append("; Max-Age=").append(maxAge);
 			cookie.append("; Path=").append(CommonUtil.isEmptyString(path) ? "/" : path);
 			cookie.append("; HttpOnly; SameSite=Strict");
 			if (request.isSecure() || "https".equalsIgnoreCase(request.getHeader(FORWARDED_PROTO_HEADER_NAME))) {
@@ -3880,21 +3878,37 @@ public final class WebUtil {
 		}
 	}
 
+	/**
+	 * The token of the device cookie of a user (see core TrustedDeviceUtil), or null.
+	 */
+	public static String getTrustedDeviceToken(String username) {
+		return getUserCookie(TRUSTED_DEVICE_COOKIE_NAME_PREFIX, username);
+	}
+
+	public static void clearTrustedDeviceToken(String username) {
+		setUserCookie(TRUSTED_DEVICE_COOKIE_NAME_PREFIX, username, "", 0);
+	}
+
+	/**
+	 * Remembers the device of a user. The core checks the expiration (trusted_device_days), the cookie itself is kept for
+	 * the browser's maximum.
+	 */
 	public static void setTrustedDeviceToken(String username, String token) {
-		FacesContext context = FacesContext.getCurrentInstance();
-		if (context != null && !CommonUtil.isEmptyString(username) && !CommonUtil.isEmptyString(token)) {
-			HttpServletRequest request = (HttpServletRequest) context.getExternalContext().getRequest();
-			HttpServletResponse response = (HttpServletResponse) context.getExternalContext().getResponse();
-			String path = request.getContextPath();
-			StringBuilder cookie = new StringBuilder(getTrustedDeviceCookieName(username));
-			cookie.append('=').append(token);
-			cookie.append("; Max-Age=").append(TRUSTED_DEVICE_COOKIE_MAX_AGE);
-			cookie.append("; Path=").append(CommonUtil.isEmptyString(path) ? "/" : path);
-			cookie.append("; HttpOnly; SameSite=Strict");
-			if (request.isSecure() || "https".equalsIgnoreCase(request.getHeader(FORWARDED_PROTO_HEADER_NAME))) {
-				cookie.append("; Secure");
-			}
-			response.addHeader("Set-Cookie", cookie.toString());
+		if (!CommonUtil.isEmptyString(token)) {
+			setUserCookie(TRUSTED_DEVICE_COOKIE_NAME_PREFIX, username, token, USER_COOKIE_MAX_AGE);
+		}
+	}
+
+	/**
+	 * The key the local password of a single sign-on user is stored with (see core PasswordUnlocker), or null.
+	 */
+	public static String getUnlockKey(String username) {
+		return getUserCookie(UNLOCK_KEY_COOKIE_NAME_PREFIX, username);
+	}
+
+	public static void setUnlockKey(String username, String unlockKey) {
+		if (!CommonUtil.isEmptyString(unlockKey)) {
+			setUserCookie(UNLOCK_KEY_COOKIE_NAME_PREFIX, username, unlockKey, USER_COOKIE_MAX_AGE);
 		}
 	}
 
@@ -4563,6 +4577,7 @@ public final class WebUtil {
 		}
 		switch (user.getAuthMethod().getMethod()) {
 			case LOCAL:
+			case OIDC:
 				if (password == null) {
 					messageCodes.add(AuthenticationExceptionCodes.NO_PASSWORD_SET);
 					warning = true;
@@ -4583,7 +4598,7 @@ public final class WebUtil {
 					warning = true;
 				}
 				if (!warning) {
-					messageCodes.add(MessageCodes.LOCAL_USER_CAN_LOGIN);
+					messageCodes.add(AuthenticationType.LOCAL.equals(user.getAuthMethod().getMethod()) ? MessageCodes.LOCAL_USER_CAN_LOGIN : MessageCodes.LDAP_USER_CAN_LOGIN);
 				}
 				break;
 			case LDAP1:
@@ -5145,9 +5160,12 @@ public final class WebUtil {
 		return true;
 	}
 
+	/**
+	 * Users whose local password has an expiry and logon limits, and who can change it: also those of a single sign-on.
+	 */
 	public static Boolean isLocalAuthMethod(UserOutVO user) {
 		if (user != null) {
-			return AuthenticationType.LOCAL.equals(user.getAuthMethod().getMethod());
+			return AuthenticationType.LOCAL.equals(user.getAuthMethod().getMethod()) || AuthenticationType.OIDC.equals(user.getAuthMethod().getMethod());
 		}
 		return null;
 	}

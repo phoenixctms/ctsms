@@ -103,6 +103,7 @@ import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.security.Authenticator;
 import org.phoenixctms.ctsms.security.CredentialSecretRefresh;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.OidcService;
 import org.phoenixctms.ctsms.security.PasswordPolicy;
 import org.phoenixctms.ctsms.security.otp.OTPAuthenticator;
 import org.phoenixctms.ctsms.util.CheckIDUtil;
@@ -143,6 +144,8 @@ import org.phoenixctms.ctsms.vo.LightECRFFieldOutVO;
 import org.phoenixctms.ctsms.vo.LightInputFieldSelectionSetValueOutVO;
 import org.phoenixctms.ctsms.vo.LightInquiryOutVO;
 import org.phoenixctms.ctsms.vo.LightProbandListEntryTagOutVO;
+import org.phoenixctms.ctsms.vo.OidcRequestVO;
+import org.phoenixctms.ctsms.vo.OidcTokenVO;
 import org.phoenixctms.ctsms.vo.OpsCodeVO;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.PasswordInVO;
@@ -191,6 +194,7 @@ public class ToolsServiceImpl
 
 	private NotificationEmailSender notificationEmailSender;
 	private Authenticator authenticator;
+	private OidcService oidcService;
 	private CredentialSecretRefresh credentialSecretRefresh;
 	private SessionFactory sessionFactory;
 
@@ -966,6 +970,21 @@ public class ToolsServiceImpl
 	}
 
 	@Override
+	protected String handleGetOidcName() throws Exception {
+		return oidcService.getName();
+	}
+
+	@Override
+	protected OidcRequestVO handleCreateOidcRequest(String redirectUri) throws Exception {
+		return oidcService.createRequest(redirectUri);
+	}
+
+	@Override
+	protected OidcTokenVO handleGetOidcToken(OidcRequestVO request, String code) throws Exception {
+		return oidcService.getToken(request, code);
+	}
+
+	@Override
 	protected String handleGetInstanceName() throws Exception {
 		return Settings.getInstanceName();
 	}
@@ -1326,8 +1345,11 @@ public class ToolsServiceImpl
 				DefaultSettings.NOTIFICATION_EXPIRING_PASSWORD_REMINDER_PERIOD);
 		Long expiringPasswordReminderPeriodDays = Settings.getLongNullable(SettingCodes.NOTIFICATION_EXPIRING_PASSWORD_REMINDER_PERIOD_DAYS, Settings.Bundle.SETTINGS,
 				DefaultSettings.NOTIFICATION_EXPIRING_PASSWORD_REMINDER_PERIOD_DAYS);
-		Iterator<Password> expiringPasswordIt = this.getPasswordDao()
-				.findExpiring(today, departmentId, AuthenticationType.LOCAL, expiringPasswordReminderPeriod, expiringPasswordReminderPeriodDays, true, false, null).iterator();
+		ArrayList<Password> expiringPasswords = new ArrayList<Password>(this.getPasswordDao()
+				.findExpiring(today, departmentId, AuthenticationType.LOCAL, expiringPasswordReminderPeriod, expiringPasswordReminderPeriodDays, true, false, null));
+		expiringPasswords.addAll(this.getPasswordDao()
+				.findExpiring(today, departmentId, AuthenticationType.OIDC, expiringPasswordReminderPeriod, expiringPasswordReminderPeriodDays, true, false, null));
+		Iterator<Password> expiringPasswordIt = expiringPasswords.iterator();
 		while (expiringPasswordIt.hasNext()) {
 			Password password = expiringPasswordIt.next();
 			if (!ServiceUtil.testNotificationExists(password.getNotifications(), org.phoenixctms.ctsms.enumeration.NotificationType.EXPIRING_PASSWORD, false)) {
@@ -1495,6 +1517,10 @@ public class ToolsServiceImpl
 	@Override
 	protected boolean handleIsDecryptFromUntrustedHosts() throws Exception {
 		return Settings.getBoolean(SettingCodes.DECRYPT_FROM_UNTRUSTED_HOSTS, Bundle.SETTINGS, DefaultSettings.DECRYPT_FROM_UNTRUSTED_HOSTS);
+	}
+
+	public void setOidcService(OidcService oidcService) {
+		this.oidcService = oidcService;
 	}
 
 	public void setAuthenticator(Authenticator authenticator) {

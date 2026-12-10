@@ -63,7 +63,7 @@ public final class ExecUtil {
 
 	public static AuthenticationVO authenticationPrompt(Scanner in) throws IOException {
 		System.out.print("username:");
-		return new AuthenticationVO(in.nextLine(), readPassword(in, "password:"), null, null, "localhost", CommonUtil.EXEC_REALM, null, false, null, null, null, false);
+		return new AuthenticationVO(in.nextLine(), readPassword(in, "password:"), null, null, "localhost", CommonUtil.EXEC_REALM, null, false, null, null, null, false, null, null, null);
 	}
 
 	public static boolean confirmationPrompt(Scanner in, String msg) {
@@ -181,7 +181,7 @@ public final class ExecUtil {
 			throw new IllegalArgumentException("secret " + secretName + " holds neither a " + CoreUtil.CREDENTIAL_SECRET_JWT_KEY + " nor "
 					+ CoreUtil.CREDENTIAL_SECRET_USERNAME_KEY + " and " + CoreUtil.CREDENTIAL_SECRET_PASSWORD_KEY);
 		}
-		return new AuthenticationVO(username, password, null, null, "localhost", CommonUtil.EXEC_REALM, null, false, null, null, null, false);
+		return new AuthenticationVO(username, password, null, null, "localhost", CommonUtil.EXEC_REALM, null, false, null, null, null, false, null, null, null);
 	}
 
 	// Since Java 22 System.console() is not null also when stdin is piped; Console.isTerminal() (Java 22+)

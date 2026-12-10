@@ -83,7 +83,7 @@ public class DBTool {
 			throw new IllegalArgumentException("password required");
 		}
 		return new AuthenticationVO(line.getOptionValue(DBToolOptions.USERNAME_OPT), line.getOptionValue(DBToolOptions.PASSWORD_OPT), null, null, "localhost",
-				CommonUtil.EXEC_REALM, null, false, null, null, null, false);
+				CommonUtil.EXEC_REALM, null, false, null, null, null, false, null, null, null);
 	}
 
 	private static String getEnvironmentJwt() {
@@ -985,7 +985,7 @@ public class DBTool {
 					String password = line.hasOption(DBToolOptions.PASSWORD_OPT) ? line.getOptionValue(DBToolOptions.PASSWORD_OPT)
 							: ExecUtil.readSecretInput("password of " + line.getOptionValue(DBToolOptions.USERNAME_OPT) + ": ", false);
 					dbTool.getDepartmentManager().createJwtSecret(new AuthenticationVO(line.getOptionValue(DBToolOptions.USERNAME_OPT), password, null, null, "localhost",
-							CommonUtil.EXEC_REALM, null, false, null, null, null, false), line.getOptionValue(DBToolOptions.CREATE_JWT_SECRET_OPT));
+							CommonUtil.EXEC_REALM, null, false, null, null, null, false, null, null, null), line.getOptionValue(DBToolOptions.CREATE_JWT_SECRET_OPT));
 				} else if (line.hasOption(DBToolOptions.LIST_ANNOUNCEMENTS_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.LIST_ANNOUNCEMENTS_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);

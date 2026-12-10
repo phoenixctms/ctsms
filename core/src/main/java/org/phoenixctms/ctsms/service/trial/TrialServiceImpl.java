@@ -6649,13 +6649,13 @@ public class TrialServiceImpl
 					// the phone number the codes go to (the account creator needs a mobile number for SMS codes):
 					row.put(TeamMembersExcelWriter.ACCOUNTS_MOBILE_COLUMN, getSmsPhone(staff));
 				}
-				// 2FA of the current password (any user) and its validity (local users only: core checks no expiry of an LDAP
+				// 2FA of the current password (any user) and its validity (local and OIDC users only: core checks no expiry of an LDAP
 				// user's local password, the account creator gives LDAP users the password presets):
 				if (password != null) {
 					row.put(TeamMembersExcelWriter.ACCOUNTS_OTP_TYPE_COLUMN, password.isEnable2fa() && password.getOtpType() != null ? password.getOtpType().name()
 							: TeamMembersExcelWriter.ACCOUNTS_NO_OTP);
 				}
-				if (password != null && AuthenticationType.LOCAL.equals(user.getAuthMethod())) {
+				if (password != null && (AuthenticationType.LOCAL.equals(user.getAuthMethod()) || AuthenticationType.OIDC.equals(user.getAuthMethod()))) {
 					if (!password.isExpires()) {
 						row.put(TeamMembersExcelWriter.ACCOUNTS_PASSWORD_VALIDITY_COLUMN, TeamMembersExcelWriter.ACCOUNTS_NEVER_EXPIRES);
 					} else if (VariablePeriod.EXPLICIT.equals(password.getValidityPeriod())) {

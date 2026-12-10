@@ -51,6 +51,7 @@ import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.security.CredentialSecretRefresh;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.PasswordPolicy;
+import org.phoenixctms.ctsms.security.PasswordUnlocker;
 import org.phoenixctms.ctsms.security.TrustedDeviceUtil;
 import org.phoenixctms.ctsms.security.otp.OTPAuthenticator;
 import org.phoenixctms.ctsms.util.AuthenticationExceptionCodes;
@@ -264,6 +265,7 @@ public class UserServiceImpl
 				while (trustedDevicesIt.hasNext()) {
 					removeTrustedDevice(trustedDevicesIt.next(), trustedDeviceDao);
 				}
+				PasswordUnlocker.remove(password.getPasswordUnlocks(), this.getPasswordUnlockDao());
 				passwordDao.remove(password);
 				password = previousPassword;
 			}
@@ -456,7 +458,7 @@ public class UserServiceImpl
 		this.getUserDao().lock(user, LockMode.PESSIMISTIC_WRITE);
 		// read the last password under the lock, like adminSetPassword, not the one of the logon, so concurrent password changes are checked and chained in turn:
 		Password lastPassword = this.getPasswordDao().findLastPassword(user.getId());
-		if (!AuthenticationType.LOCAL.equals(user.getAuthMethod())) {
+		if (!AuthenticationType.LOCAL.equals(user.getAuthMethod()) && !AuthenticationType.OIDC.equals(user.getAuthMethod())) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.AUTHENTICATION_TYPE_NOT_LOCAL);
 		}
 		if (!CryptoUtil.checkPassword(lastPassword, plainOldPassword)) {
@@ -735,7 +737,8 @@ public class UserServiceImpl
 		boolean hadOtp = lastPassword.isEnable2fa();
 		Map messageParameters = CoreUtil.createEmptyTemplateModel();
 		messageParameters.put(NotificationMessageTemplateParameters.PASSWORD_CHANGED_BY_ADMIN, byAdmin);
-		messageParameters.put(NotificationMessageTemplateParameters.LDAP_AUTH_METHOD, !AuthenticationType.LOCAL.equals(user.getAuthMethod()));
+		messageParameters.put(NotificationMessageTemplateParameters.LDAP_AUTH_METHOD,
+				AuthenticationType.LDAP1.equals(user.getAuthMethod()) || AuthenticationType.LDAP2.equals(user.getAuthMethod()));
 		messageParameters.put(NotificationMessageTemplateParameters.OTP_RESET,
 				hadOtp && password.isEnable2fa() && (resetOtpSecret || !password.getOtpType().equals(lastPassword.getOtpType())));
 		messageParameters.put(NotificationMessageTemplateParameters.OTP_DISABLED, hadOtp && !password.isEnable2fa());

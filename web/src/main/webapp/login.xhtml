@@ -65,9 +65,14 @@
 						<h:panelGrid columns="3" cellpadding="2"
 						    rendered="#{!sessionScopeBean.otpRequired}"
 							columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
-							<h:outputLabel for="username"
+							<h:outputText rendered="#{sessionScopeBean.oidcPending}"
 								value="#{labels.login_username_label}" />
-							<h:panelGroup>
+							<h:outputText rendered="#{sessionScopeBean.oidcPending}"
+								value="#{sessionScopeBean.username}" />
+							<h:outputText rendered="#{sessionScopeBean.oidcPending}" />
+							<h:outputLabel rendered="#{!sessionScopeBean.oidcPending}" for="username"
+								value="#{labels.login_username_label}" />
+							<h:panelGroup rendered="#{!sessionScopeBean.oidcPending}">
 								<p:inputText id="username" value="#{sessionScopeBean.username}"
 									required="true" label="#{labels.login_username}"
 									autocomplete="username"
@@ -77,10 +82,10 @@
 										escape="false" />
 								</p:tooltip>
 							</h:panelGroup>
-							<p:message for="username" />
-							<h:outputLabel for="password"
+							<p:message rendered="#{!sessionScopeBean.oidcPending}" for="username" />
+							<h:outputLabel rendered="#{!sessionScopeBean.oidcPending}" for="password"
 								value="#{labels.login_password_label}" />
-							<h:panelGroup>
+							<h:panelGroup rendered="#{!sessionScopeBean.oidcPending}">
 								<p:password id="password" value="#{sessionScopeBean.password}"
 									required="false" feedback="false"
 									autocomplete="current-password"
@@ -91,7 +96,7 @@
 										escape="false" />
 								</p:tooltip>
 							</h:panelGroup>
-							<p:message for="password" />
+							<p:message rendered="#{!sessionScopeBean.oidcPending}" for="password" />
 							<h:outputLabel
 								style="#{sessionScopeBean.localPasswordRequired ? '' : 'display:none;'}"
 								for="localPassword" value="#{labels.login_local_password_label}" />
@@ -103,7 +108,7 @@
 									feedback="false" redisplay="false"
 									label="#{labels.login_local_password}"
 									styleClass="ctsms-password" />
-								<p:tooltip rendered="true" for="localPassword">
+								<p:tooltip rendered="#{!sessionScopeBean.oidcPending}" for="localPassword">
 									<h:outputText value="#{labels.login_local_password_tooltip}"
 										escape="false" />
 								</p:tooltip>
@@ -168,7 +173,7 @@
 						<h:outputText rendered="#{!sessionScopeBean.authenticationFailed}" />
 						<p:toolbar>
 							<p:toolbarGroup align="right">
-								<p:commandButton value="#{labels.login_button_label}"
+								<p:commandButton id="login_button" value="#{labels.login_button_label}"
 									action="#{sessionScopeBean.login}"
 									rendered="#{!sessionScopeBean.otpRequired}"
 									icon="ui-icon ui-icon-arrowreturnthick-1-e" ajax="false"
@@ -188,6 +193,16 @@
 										value="#{refererBase64 == null ? '' : refererBase64}" />
 								</p:commandButton>
 								
+								<p:commandButton value="#{sessionScopeBean.oidcLoginLabel}"
+									action="#{sessionScopeBean.startOidcLogin}"
+									rendered="#{!sessionScopeBean.otpRequired and !sessionScopeBean.oidcPending and sessionScopeBean.oidcLoginLabel != null}"
+									icon="ui-icon ui-icon-extlink" immediate="true" ajax="false"
+									disabled="false">
+									<f:param
+										name="#{applicationScopeBean.parameterName('REFERER')}"
+										value="#{refererBase64 == null ? '' : refererBase64}" />
+								</p:commandButton>
+
 								<p:commandButton value="#{labels.reset_button_label}"
 									action="#{sessionScopeBean.resetLoginInputs}"
 									icon="ui-icon ui-icon-close" immediate="true" ajax="false"
@@ -204,6 +219,13 @@
 							</p:toolbarGroup>
 						</p:toolbar>
 					</h:panelGrid>
+					<h:panelGroup rendered="#{sessionScopeBean.oidcSubmit}">
+						<script>
+							jQuery(function() {
+								document.getElementById('login_form:login_button').click();
+							});
+						</script>
+					</h:panelGroup>
 					<h:panelGrid rendered="#{sessionScopeBean.loggedIn}" columns="1"
 						cellpadding="0" styleClass="ctsms-login-panelgrid"
 						rowClasses="ctsms-login-notification-row">

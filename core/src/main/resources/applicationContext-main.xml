@@ -383,6 +383,16 @@
 			value="${ldap_service_2_search_result_attributes}" /> <!-- cn,givenName,sn -->
 	</bean>
 	<bean
+		id="oidcService"
+		class="org.phoenixctms.ctsms.security.OidcService" />
+	<bean
+		id="passwordUnlocker"
+		class="org.phoenixctms.ctsms.security.PasswordUnlocker">
+		<property
+			name="passwordUnlockDao"
+			ref="passwordUnlockDao" />
+	</bean>
+	<bean
 		id="authenticator"
 		class="org.phoenixctms.ctsms.security.Authenticator">
 		<property
@@ -391,6 +401,12 @@
 		<property
 			name="ldapService2"
 			ref="ldapService2" />
+		<property
+			name="oidcService"
+			ref="oidcService" />
+		<property
+			name="passwordUnlocker"
+			ref="passwordUnlocker" />
 		<property
 			name="passwordDao"
 			ref="passwordDao" />

@@ -41,6 +41,8 @@ import org.phoenixctms.ctsms.util.FilterItemsStore;
 import org.phoenixctms.ctsms.util.MaxSizeHashMap;
 import org.phoenixctms.ctsms.vo.AnnouncementVO;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
+import org.phoenixctms.ctsms.vo.OidcRequestVO;
+import org.phoenixctms.ctsms.vo.OidcTokenVO;
 import org.phoenixctms.ctsms.vo.LocaleVO;
 import org.phoenixctms.ctsms.vo.PasswordOutVO;
 import org.phoenixctms.ctsms.vo.PasswordPolicyVO;
@@ -223,6 +225,9 @@ public class SessionScopeBean implements FilterItemsStore {
 	private int failedAttempts;
 	private boolean authenticationFailed;
 	private boolean localPasswordRequired;
+	private OidcRequestVO oidcRequest;
+	private String oidcRefererBase64;
+	private boolean oidcSubmit;
 	private boolean otpRequired;
 	private String authenticationFailedMessage;
 	private MenuModel userMenuModel;
@@ -1216,7 +1221,7 @@ public class SessionScopeBean implements FilterItemsStore {
 	}
 
 	public synchronized boolean isLocalPasswordRequired() {
-		return localPasswordRequired;
+		return localPasswordRequired || (isOidcPending() && !isOidcSubmit());
 	}
 
 	public synchronized boolean isLoggedIn() {
@@ -1481,6 +1486,11 @@ public class SessionScopeBean implements FilterItemsStore {
 		logon = null;
 		otpRequired = false;
 		auth.setJwt(null);
+		oidcSubmit = false;
+		if (isOidcPending()) {
+			auth.setPassword(null);
+			auth.setUnlockKey(WebUtil.getUnlockKey(auth.getUsername()));
+		}
 		auth.setHost(WebUtil.getRemoteHost());
 		String outcome;
 		try {
@@ -1493,6 +1503,8 @@ public class SessionScopeBean implements FilterItemsStore {
 			logon = WebUtil.getServiceLocator().getToolsService().logon(auth, true, WebUtil.getRestApiJwtValidityPeriodSecs());
 			auth.setLocalPassword(null);
 			auth.setJwt(logon.getJwt());
+			WebUtil.setUnlockKey(auth.getUsername(), auth.getUnlockKey());
+			clearOidc();
 			clearAuthenticationFailedMessage();
 			if (logon.getOtpRequired()) {
 				otpRequired = true;
@@ -1511,7 +1523,15 @@ public class SessionScopeBean implements FilterItemsStore {
 			outcome = getLoginOutcome(false);
 		} catch (AuthenticationException e) {
 			authenticationFailed = true;
-			if (AuthenticationExceptionCodes.LOCAL_PASSWORD_REQUIRED.equals(e.getErrorCode())) {
+			if (isOidcPending()) {
+				auth.setLocalPassword(null);
+				if (!AuthenticationExceptionCodes.OIDC_LOCAL_PASSWORD_REQUIRED.equals(e.getErrorCode())
+						&& !AuthenticationExceptionCodes.WRONG_LOCAL_PASSWORD.equals(e.getErrorCode())) {
+					clearOidc();
+				}
+			}
+			if (AuthenticationExceptionCodes.LOCAL_PASSWORD_REQUIRED.equals(e.getErrorCode())
+					|| AuthenticationExceptionCodes.OIDC_LOCAL_PASSWORD_REQUIRED.equals(e.getErrorCode())) {
 				failedAttempts = 0;
 				localPasswordRequired = true;
 				authenticationFailedMessage = e.getMessage();
@@ -1538,6 +1558,92 @@ public class SessionScopeBean implements FilterItemsStore {
 			initSets();
 		}
 		return outcome;
+	}
+
+	/**
+	 * The label of the single sign-on button, null if there is none.
+	 */
+	public String getOidcLoginLabel() {
+		try {
+			String name = WebUtil.getServiceLocator().getToolsService().getOidcName();
+			return CommonUtil.isEmptyString(name) ? null : Messages.getMessage(MessageCodes.OIDC_LOGIN_LABEL, name);
+		} catch (ServiceException | AuthenticationException | AuthorisationException | IllegalArgumentException e) {
+			return null;
+		}
+	}
+
+	/**
+	 * Sends the browser to the single sign-on (OpenID Connect) provider, it returns to the OidcServlet.
+	 */
+	public synchronized String startOidcLogin() {
+		resetLoginInputs();
+		try {
+			oidcRequest = WebUtil.getServiceLocator().getToolsService().createOidcRequest(WebUtil.getHttpBaseUrl() + Urls.OIDC.value());
+			oidcRefererBase64 = WebUtil.getParamValue(GetParamNames.REFERER);
+			FacesContext.getCurrentInstance().getExternalContext().redirect(oidcRequest.getUrl());
+			return null;
+		} catch (ServiceException | AuthenticationException | AuthorisationException | IllegalArgumentException | IOException e) {
+			setOidcFailed(e);
+		}
+		return getLoginOutcome(false);
+	}
+
+	/**
+	 * The browser is back from the single sign-on provider. The login page submits itself then (login()), a direct login
+	 * would miss the SameSite cookies.
+	 *
+	 * @return the referer parameter for the login page
+	 */
+	public synchronized String completeOidcLogin(String state, String code) {
+		OidcRequestVO request = oidcRequest;
+		oidcRequest = null; // works once
+		if (!isLoggedIn()) {
+			resetLogin();
+			try {
+				if (request == null || !request.getState().equals(state) || CommonUtil.isEmptyString(code)) {
+					setOidcFailed(null);
+				} else {
+					OidcTokenVO token = WebUtil.getServiceLocator().getToolsService().getOidcToken(request, code);
+					auth.setUsername(token.getUsername());
+					auth.setIdToken(token.getIdToken());
+					auth.setIdTokenNonce(request.getNonce());
+					oidcSubmit = true;
+				}
+			} catch (ServiceException | AuthenticationException | AuthorisationException | IllegalArgumentException e) {
+				setOidcFailed(e);
+			}
+		}
+		return oidcRefererBase64;
+	}
+
+	private void setOidcFailed(Exception e) {
+		if (e != null) {
+			logger.warn("single sign-on failed: {}", e.toString());
+		}
+		clearOidc();
+		authenticationFailed = true;
+		authenticationFailedMessage = e instanceof AuthenticationException ? e.getMessage() : Messages.getString(MessageCodes.OPAQUE_AUTHENTICATION_ERROR_MESSAGE);
+	}
+
+	private void clearOidc() {
+		auth.setIdToken(null);
+		auth.setIdTokenNonce(null);
+		auth.setUnlockKey(null);
+		oidcSubmit = false;
+	}
+
+	/**
+	 * Logged in at the single sign-on provider, but not yet here.
+	 */
+	public synchronized boolean isOidcPending() {
+		return !CommonUtil.isEmptyString(auth.getIdToken());
+	}
+
+	/**
+	 * The login page submits itself: back from the single sign-on provider, and no captcha to solve.
+	 */
+	public synchronized boolean isOidcSubmit() {
+		return isOidcPending() && oidcSubmit && !isCaptchaRequired();
 	}
 
 	public synchronized String getOtpRegistrationInfo() {
@@ -1666,6 +1772,12 @@ public class SessionScopeBean implements FilterItemsStore {
 	}
 
 	public synchronized String resetLoginInputs() {
+		resetLogin();
+		return getLoginOutcome(false);
+	}
+
+	private void resetLogin() {
+		clearOidc();
 		logon = null;
 		otpRequired = false;
 		auth.setUsername(null);
@@ -1675,7 +1787,6 @@ public class SessionScopeBean implements FilterItemsStore {
 		auth.setJwt(null);
 		clearAuthenticationFailedMessage();
 		initSets();
-		return getLoginOutcome(false);
 	}
 
 	public synchronized boolean setFilterMap(String id, Map<String, String> filterMap) {

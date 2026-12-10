@@ -1587,5 +1587,29 @@ if get_database_version() < '010901039' then
 
 end if;
 
+if get_database_version() < '010901040' then
+
+  -- local passwords of users who log in at an OpenID provider, encrypted with a key in a cookie or claim (the hash of the key):
+  create table PASSWORD_UNLOCK (
+    ID BIGINT not null,
+    KEY_HASH CHARACTER VARYING(1024) not null unique,
+    CREATED TIMESTAMP WITHOUT TIME ZONE not null,
+    LAST_USED TIMESTAMP WITHOUT TIME ZONE,
+    IV BYTEA,
+    SALT BYTEA,
+    ENCRYPTED_PASSWORD BYTEA,
+    PASSWORD_FK BIGINT not null,
+    primary key (ID)
+  );
+  alter table PASSWORD_UNLOCK
+    add constraint PASSWORD_UNLOCK_PASSWORD_FKC
+    foreign key (PASSWORD_FK)
+    references PASSWORD;
+  CREATE INDEX password_unlock_password_fk ON password_unlock (password_fk);
+
+  perform set_database_version('010901040');
+
+end if;
+
 end
 $$;
