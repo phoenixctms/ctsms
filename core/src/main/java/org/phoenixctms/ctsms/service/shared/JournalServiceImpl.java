@@ -11,6 +11,7 @@ package org.phoenixctms.ctsms.service.shared;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.Iterator;
 
