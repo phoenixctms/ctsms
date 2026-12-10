@@ -503,7 +503,7 @@
 						<!-- Spring's and Hibernate's proxies define classes reflectively (Java 17+) -->
 						<argLine>--add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.sql/java.sql=ALL-UNNAMED</argLine>
 						<!-- mvn -pl core surefire:test -DskipTests=false runs the unit tests. the selenium tests
-							(tools/selenium/run.sh, run.cmd) need a running instance and are selected by -Dtest. -->
+							(tools/selenium/run.sh, run.bat) need a running instance and are selected by -Dtest. -->
 						<excludes>
 							<exclude>**/selenium/**</exclude>
 							<exclude>**/domain/test/**</exclude>
