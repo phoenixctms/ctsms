@@ -7605,7 +7605,8 @@ public class TrialServiceImpl
 			CheckIDUtil.checkProbandListEntryId(probandListEntryId, this.getProbandListEntryDao());
 		}
 		CheckIDUtil.checkEcrfId(ecrfId, this.getECRFDao());
-		checkEcrfRepeatIndex(this.getECRFDao().load(ecrfId), repeatIndex, true);
+		// over all subjects (no list entry) also over all entries, if no entry is given:
+		checkEcrfRepeatIndex(this.getECRFDao().load(ecrfId), repeatIndex, probandListEntryId != null);
 		if (visitId != null) {
 			CheckIDUtil.checkVisitId(visitId, this.getVisitDao());
 		}
