@@ -64,8 +64,7 @@ public class StateDiagram {
 	private static final String SVG_HEADER = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%1$s\" height=\"%2$s\" viewBox=\"%3$s %4$s %1$s %2$s\">\n"
 			+ "<defs><marker id=\"arrow\" viewBox=\"0 0 10 10\" refX=\"10\" refY=\"5\" markerWidth=\"9\" markerHeight=\"9\" orient=\"auto-start-reverse\" markerUnits=\"userSpaceOnUse\">"
 			+ "<path d=\"M0 1L10 5L0 9z\" fill=\"#333333\"/></marker></defs>\n"
-			+ "<rect x=\"%3$s\" y=\"%4$s\" width=\"%1$s\" height=\"%2$s\" fill=\"white\"/>
-" // for dark themes
+			+ "<rect x=\"%3$s\" y=\"%4$s\" width=\"%1$s\" height=\"%2$s\" fill=\"white\"/>\n" // for dark themes
 			+ "<g fill=\"none\" stroke=\"#333333\" stroke-width=\"1.2\">\n%5$s</g>\n"
 			+ "<g stroke=\"#000000\">\n%6$s</g>\n"
 			+ "<g font-family=\"Helvetica,Arial,sans-serif\" text-anchor=\"middle\">\n%7$s</g>\n</svg>\n";
