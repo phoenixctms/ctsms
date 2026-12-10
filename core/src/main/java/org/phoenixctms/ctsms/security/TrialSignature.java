@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 
 import org.phoenixctms.ctsms.domain.DutyRosterTurn;
+import org.phoenixctms.ctsms.domain.ECRFFieldStatusEntry;
 import org.phoenixctms.ctsms.domain.ECRFFieldValue;
 import org.phoenixctms.ctsms.domain.ECRFStatusEntry;
 import org.phoenixctms.ctsms.domain.JournalEntry;
@@ -26,6 +27,8 @@ public class TrialSignature extends EntitySignature {
 		addFieldToMap(FIELDS_BLACKLIST_MAP, DutyRosterTurn.class, null);
 		addFieldToMap(FIELDS_BLACKLIST_MAP, ECRFFieldValue.class, null);
 		addFieldToMap(FIELDS_BLACKLIST_MAP, ECRFStatusEntry.class, null);
+		// every other attribute within the depth is signed, so a new one changes the signed fields of existing signatures: new attributes are listed here
+		addFieldToMap(FIELDS_BLACKLIST_MAP, ECRFFieldStatusEntry.class, "repeatIndex");
 	}
 
 	public static byte[] sign(Trial trial, Timestamp now, StringBuilder comment) throws Exception {
