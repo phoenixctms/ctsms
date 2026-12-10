@@ -2794,7 +2794,7 @@ public class ProductionDataProvider {
 				JobModule.TRIAL_JOB,
 				"create_accounts",
 				"create_accounts",
-				"{16} --task=cleanup --task=create_accounts --task=cleanup -id={1} -jid={5} -tz={6} --upload --force",
+				"{16} --task=cleanup --task=create_accounts --task=send_mail --task=cleanup -id={1} -jid={5} -tz={6} --upload --force",
 				true,
 				false,
 				false,
