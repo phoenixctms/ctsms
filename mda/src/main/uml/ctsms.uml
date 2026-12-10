@@ -46921,6 +46921,15 @@
                 <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1347142111835_686046_8676" name=""/>
               </ownedParameter>
             </ownedOperation>
+            <ownedOperation xmi:id="_17_0_1_90a0291_1796897488512_368771_24747" name="addPasswordChangedNotification" visibility="public" isStatic="true">
+              <ownedParameter xmi:id="_17_0_1_90a0291_1796897488527_601250_24748" name="return" visibility="public" type="_17_0_1_90a0291_1346503423078_577681_2926" direction="return"/>
+              <ownedParameter xmi:id="_17_0_1_90a0291_1796897488572_627893_24749" name="password" visibility="public" type="_17_0_1_90a0291_1335295751966_898522_3139"/>
+              <ownedParameter xmi:id="_17_0_1_90a0291_1796897488601_960218_24750" name="today" visibility="public" type="_9_0_1fe00f9_1119336925531_195604_13"/>
+              <ownedParameter xmi:id="_17_0_1_90a0291_1796897488632_580330_24751" name="messageParameters" visibility="public" type="_9_0_1fe00f9_1119336925531_817948_60">
+                <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796897488666_697644_24752" name="" value="1"/>
+                <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796897488669_875309_24753" name=""/>
+              </ownedParameter>
+            </ownedOperation>
             <ownedOperation xmi:id="_17_0_1_90a0291_1346683394968_83902_5036" name="addNotification" visibility="public" isStatic="true">
               <ownedParameter xmi:id="_17_0_1_90a0291_1346683394968_187354_5037" name="return" visibility="public" type="_17_0_1_90a0291_1346503423078_577681_2926" direction="return"/>
               <ownedParameter xmi:id="_17_0_1_90a0291_1346683394968_842211_5038" name="courseParticipationStatusEntry" visibility="public" type="_17_0_1_90a0291_1314674231341_608202_5330"/>
@@ -53684,6 +53693,7 @@
             <ownedAttribute xmi:id="_17_0_1_90a0291_1485220280995_946843_4009" name="VISIT_SCHEDULE_ITEM_REMINDER" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66"/>
             <ownedAttribute xmi:id="_17_0_1_90a0291_1494622299645_98291_8161" name="NEW_ECRF_FIELD_STATUS" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66"/>
             <ownedAttribute xmi:id="_17_0_1_90a0291_1516566219078_156459_3469" name="STAFF_INACTIVE_VISIT_SCHEDULE_ITEM" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66"/>
+            <ownedAttribute xmi:id="_17_0_1_90a0291_1796897488489_139730_24746" name="PASSWORD_CHANGED" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66"/>
           </packagedElement>
           <packagedElement xmi:type="uml:Class" xmi:id="_17_0_1_90a0291_1350029261337_597478_3417" name="ServiceMethodParameterRestriction">
             <ownedAttribute xmi:id="_17_0_1_90a0291_1350829152493_27331_3388" name="NOT_NULL" visibility="public" type="_9_0_1fe00f9_1119336925531_364079_66"/>

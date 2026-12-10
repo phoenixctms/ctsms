@@ -1547,5 +1547,20 @@ if get_database_version() < '010901036' then
 
 end if;
 
+if get_database_version() < '010901037' then
+  -- notification of a user about a changed password:
+  insert into NOTIFICATION_TYPE (ID, TYPE, SEND, SHOW, COLOR, NODE_STYLE_CLASS, NAME_L10N_KEY, SUBJECT_L10N_KEY, MESSAGE_TEMPLATE_L10N_KEY)
+    select nextval('hibernate_sequence'), 'PASSWORD_CHANGED', true, true, 'BEIGE', 'ctsms-icon-key', 'PASSWORD_CHANGED', 'PASSWORD_CHANGED', 'PASSWORD_CHANGED'
+    where not exists (select 1 from NOTIFICATION_TYPE where TYPE = 'PASSWORD_CHANGED');
+  insert into SEND_DEPARTMENT_STAFF_CATEGORY (SEND_DEPARTMENT_NOTIFICATION_TYPES_FK, SEND_DEPARTMENT_STAFF_CATEGORIES_FK)
+    select t.ID, c.SEND_DEPARTMENT_STAFF_CATEGORIES_FK
+    from NOTIFICATION_TYPE t, NOTIFICATION_TYPE e join SEND_DEPARTMENT_STAFF_CATEGORY c on c.SEND_DEPARTMENT_NOTIFICATION_TYPES_FK = e.ID
+    where t.TYPE = 'PASSWORD_CHANGED' and e.TYPE = 'EXPIRING_PASSWORD'
+    and not exists (select 1 from SEND_DEPARTMENT_STAFF_CATEGORY x where x.SEND_DEPARTMENT_NOTIFICATION_TYPES_FK = t.ID);
+
+  perform set_database_version('010901037');
+
+end if;
+
 end
 $$;

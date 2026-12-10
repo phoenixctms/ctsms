@@ -202,6 +202,7 @@ public class UserServiceImpl
 		ServiceUtil.checkLogonLimitations(newPassword);
 		PasswordOutVO result = ServiceUtil.createPassword(true, resetOtpSecret, passwordDao.passwordInVOToEntity(newPassword), user, new Timestamp(System.currentTimeMillis()),
 				lastPassword, newPassword.getPassword(), plainDepartmentPassword, passwordDao, this.getJournalEntryDao());
+		notifyPasswordChanged(passwordDao.load(result.getId()), lastPassword, !user.equals(CoreUtil.getUser()), resetOtpSecret);
 		credentialSecretRefresh.afterUserPasswordChange(user, newPassword.getPassword(), plainDepartmentPassword);
 		return result;
 	}
@@ -469,6 +470,7 @@ public class UserServiceImpl
 		PasswordDao passwordDao = this.getPasswordDao();
 		PasswordOutVO result = ServiceUtil.createPassword(false, resetOtpSecret, passwordDao.passwordInVOToEntity(newPassword), user, new Timestamp(System.currentTimeMillis()),
 				lastPassword, plainNewPassword, getPlainDepartmentPassword(), passwordDao, this.getJournalEntryDao());
+		notifyPasswordChanged(passwordDao.load(result.getId()), lastPassword, false, resetOtpSecret);
 		credentialSecretRefresh.afterUserPasswordChange(user, plainNewPassword, getPlainDepartmentPassword());
 		return result;
 	}
@@ -723,6 +725,21 @@ public class UserServiceImpl
 
 	private void checkUserLoop(User user) throws ServiceException {
 		(new UserReflexionGraph(this.getUserDao())).checkGraphLoop(user, true, false);
+	}
+
+	private void notifyPasswordChanged(Password password, Password lastPassword, boolean byAdmin, boolean resetOtpSecret) throws Exception {
+		if (lastPassword == null) {
+			return; // the user's first password: see the user account notification
+		}
+		User user = password.getUser();
+		boolean hadOtp = lastPassword.isEnable2fa();
+		Map messageParameters = CoreUtil.createEmptyTemplateModel();
+		messageParameters.put(NotificationMessageTemplateParameters.PASSWORD_CHANGED_BY_ADMIN, byAdmin);
+		messageParameters.put(NotificationMessageTemplateParameters.LDAP_AUTH_METHOD, !AuthenticationType.LOCAL.equals(user.getAuthMethod()));
+		messageParameters.put(NotificationMessageTemplateParameters.OTP_RESET,
+				hadOtp && password.isEnable2fa() && (resetOtpSecret || !password.getOtpType().equals(lastPassword.getOtpType())));
+		messageParameters.put(NotificationMessageTemplateParameters.OTP_DISABLED, hadOtp && !password.isEnable2fa());
+		this.getNotificationDao().addPasswordChangedNotification(password, new Date(), messageParameters);
 	}
 
 	private void notifyUserAccount(User user, User originalUser, Date now) throws Exception {

@@ -8,6 +8,9 @@ public interface NotificationMessageTemplateParameters {
 	public static final String NOTIFICATION = "notification";
 	public static final String PROBAND_AUTO_DELETE_DAYS_LEFT = "proband_auto_delete_days_left";
 	public static final String PASSWORD_EXPIRATION_DAYS_LEFT = "password_expiration_days_left";
+	public static final String PASSWORD_CHANGED_BY_ADMIN = "password_changed_by_admin";
+	public static final String OTP_RESET = "otp_reset";
+	public static final String OTP_DISABLED = "otp_disabled";
 	public static final String COURSE_EXPIRATION_DAYS_LEFT = "course_expiration_days_left";
 	public static final String GENERATED_ON = "generated_on";
 	public static final String NEW_USER = "new_user";
