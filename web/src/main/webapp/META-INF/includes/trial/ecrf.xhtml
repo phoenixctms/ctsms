@@ -70,6 +70,7 @@
 						<ui:param name="showCharge" value="true" />
 						<ui:param name="showExternalId" value="true" />
 						<ui:param name="showEnableBrowserFieldCalculation" value="true" />
+						<ui:param name="showRepeatable" value="true" />
 						<ui:param name="showFieldCount" value="true" />
 					</ui:include>
 				</p:dataTable>
@@ -363,6 +364,20 @@
 									</p:tooltip>
 								</h:panelGroup>
 								<p:message for="ecrfEnableBrowserFieldCalculation" />
+
+								<h:outputLabel for="ecrfRepeatable"
+									value="#{triallabels.ecrf_repeatable_label}" />
+								<h:panelGroup>
+									<p:selectBooleanCheckbox id="ecrfRepeatable"
+										value="#{ecrfBean.in.repeatable}" />
+									<p:tooltip rendered="#{enableTooltips}"
+										for="ecrfRepeatable">
+										<h:outputText
+											value="#{triallabels.ecrf_repeatable_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message for="ecrfRepeatable" />
 
 							</h:panelGrid>
 							<h:panelGrid rendered="#{ecrfBean.inputVisible}" columns="1"

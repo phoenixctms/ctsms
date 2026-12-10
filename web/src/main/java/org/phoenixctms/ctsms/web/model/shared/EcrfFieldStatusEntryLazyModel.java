@@ -17,6 +17,7 @@ public class EcrfFieldStatusEntryLazyModel extends LazyDataModelBase<ECRFFieldSt
 	private Long listEntryId;
 	private Long ecrfFieldId;
 	private Long visitId;
+	private Long repeatIndex;
 	private Long index;
 	private ECRFFieldStatusQueue queue;
 
@@ -37,7 +38,7 @@ public class EcrfFieldStatusEntryLazyModel extends LazyDataModelBase<ECRFFieldSt
 	protected Collection<ECRFFieldStatusEntryOutVO> getLazyResult(PSFVO psf) {
 		if (listEntryId != null && ecrfFieldId != null) {
 			try {
-				return WebUtil.getServiceLocator().getTrialService().getEcrfFieldStatusEntryList(WebUtil.getAuthentication(), queue, listEntryId, visitId, ecrfFieldId, index,
+				return WebUtil.getServiceLocator().getTrialService().getEcrfFieldStatusEntryList(WebUtil.getAuthentication(), queue, listEntryId, visitId, repeatIndex, ecrfFieldId, index,
 						false, false,
 						psf);
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
@@ -84,5 +85,13 @@ public class EcrfFieldStatusEntryLazyModel extends LazyDataModelBase<ECRFFieldSt
 	@Override
 	public boolean isStorePage() {
 		return false;
+	}
+
+	public Long getRepeatIndex() {
+		return repeatIndex;
+	}
+
+	public void setRepeatIndex(Long repeatIndex) {
+		this.repeatIndex = repeatIndex;
 	}
 }

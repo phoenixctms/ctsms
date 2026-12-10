@@ -20,6 +20,7 @@ public abstract class EcrfDataEntryBeanBase extends ManagedBeanBase {
 
 	protected ECRFOutVO ecrf;
 	protected VisitOutVO visit;
+	protected Long repeatIndex;
 	protected ProbandListEntryOutVO probandListEntry;
 	protected ECRFStatusEntryVO ecrfStatus;
 	protected EcrfFieldValueBean ecrfFieldValueBean;
@@ -61,24 +62,29 @@ public abstract class EcrfDataEntryBeanBase extends ManagedBeanBase {
 	public void changeAuditTrail() {
 		Long listEntryId = WebUtil.getLongParamValue(GetParamNames.PROBAND_LIST_ENTRY_ID);
 		Long visitId = WebUtil.getLongParamValue(GetParamNames.VISIT_ID);
+		Long auditTrailRepeatIndex = WebUtil.getLongParamValue(GetParamNames.REPEAT_INDEX);
 		Long ecrfFieldId = WebUtil.getLongParamValue(GetParamNames.ECRF_FIELD_ID);
 		Long seriesIndex = WebUtil.getLongParamValue(GetParamNames.SERIES_INDEX);
 		ecrfFieldValueAuditTrailModel.setListEntryId(listEntryId);
 		ecrfFieldValueAuditTrailModel.setVisitId(visitId);
+		ecrfFieldValueAuditTrailModel.setRepeatIndex(auditTrailRepeatIndex);
 		ecrfFieldValueAuditTrailModel.setEcrfFieldId(ecrfFieldId);
 		ecrfFieldValueAuditTrailModel.setIndex(seriesIndex);
 		ecrfFieldValueAuditTrailModel.updateRowCount();
 		ecrfFieldAnnotationStatusEntryBean.setListEntryId(listEntryId);
 		ecrfFieldAnnotationStatusEntryBean.setIndex(seriesIndex);
 		ecrfFieldAnnotationStatusEntryBean.setVisitId(visitId);
+		ecrfFieldAnnotationStatusEntryBean.setRepeatIndex(auditTrailRepeatIndex);
 		ecrfFieldAnnotationStatusEntryBean.changeRootEntity(ecrfFieldId);
 		ecrfFieldValidationStatusEntryBean.setListEntryId(listEntryId);
 		ecrfFieldValidationStatusEntryBean.setIndex(seriesIndex);
 		ecrfFieldValidationStatusEntryBean.setVisitId(visitId);
+		ecrfFieldValidationStatusEntryBean.setRepeatIndex(auditTrailRepeatIndex);
 		ecrfFieldValidationStatusEntryBean.changeRootEntity(ecrfFieldId);
 		ecrfFieldQueryStatusEntryBean.setListEntryId(listEntryId);
 		ecrfFieldQueryStatusEntryBean.setIndex(seriesIndex);
 		ecrfFieldQueryStatusEntryBean.setVisitId(visitId);
+		ecrfFieldQueryStatusEntryBean.setRepeatIndex(auditTrailRepeatIndex);
 		ecrfFieldQueryStatusEntryBean.changeRootEntity(ecrfFieldId);
 		auditTrialEcrfField = WebUtil.getEcrfField(ecrfFieldId);
 	}
@@ -89,7 +95,7 @@ public abstract class EcrfDataEntryBeanBase extends ManagedBeanBase {
 
 	public String getAuditTrailFieldLabel() {
 		if (auditTrialEcrfField != null) {
-			return getAuditTrailFieldLabel(CommonUtil.getUniqueECRFFieldName(auditTrialEcrfField, visit));
+			return getAuditTrailFieldLabel(CommonUtil.getUniqueECRFFieldName(auditTrialEcrfField, visit, ecrfFieldValueAuditTrailModel.getRepeatIndex()));
 		}
 		return null;
 	}
@@ -133,6 +139,11 @@ public abstract class EcrfDataEntryBeanBase extends ManagedBeanBase {
 	public VisitOutVO getVisit() {
 		return visit;
 	}
+
+	public Long getRepeatIndex() {
+		return repeatIndex;
+	}
+
 
 	public EcrfFieldStatusEntryBean getEcrfFieldAnnotationStatusEntryBean() {
 		return ecrfFieldAnnotationStatusEntryBean;
@@ -198,20 +209,24 @@ public abstract class EcrfDataEntryBeanBase extends ManagedBeanBase {
 		Long listEntryId = probandListEntry == null ? null : probandListEntry.getId();
 		ecrfFieldValueAuditTrailModel.setListEntryId(listEntryId);
 		ecrfFieldValueAuditTrailModel.setVisitId(null);
+		ecrfFieldValueAuditTrailModel.setRepeatIndex(null);
 		ecrfFieldValueAuditTrailModel.setEcrfFieldId(null);
 		ecrfFieldValueAuditTrailModel.setIndex(null);
 		ecrfFieldValueAuditTrailModel.updateRowCount();
 		ecrfFieldAnnotationStatusEntryBean.setListEntryId(listEntryId);
 		ecrfFieldAnnotationStatusEntryBean.setIndex(null);
 		ecrfFieldAnnotationStatusEntryBean.setVisitId(null);
+		ecrfFieldAnnotationStatusEntryBean.setRepeatIndex(null);
 		ecrfFieldAnnotationStatusEntryBean.changeRootEntity(null);
 		ecrfFieldValidationStatusEntryBean.setListEntryId(listEntryId);
 		ecrfFieldValidationStatusEntryBean.setIndex(null);
 		ecrfFieldValidationStatusEntryBean.setVisitId(null);
+		ecrfFieldValidationStatusEntryBean.setRepeatIndex(null);
 		ecrfFieldValidationStatusEntryBean.changeRootEntity(null);
 		ecrfFieldQueryStatusEntryBean.setListEntryId(listEntryId);
 		ecrfFieldQueryStatusEntryBean.setIndex(null);
 		ecrfFieldQueryStatusEntryBean.setVisitId(null);
+		ecrfFieldQueryStatusEntryBean.setRepeatIndex(null);
 		ecrfFieldQueryStatusEntryBean.changeRootEntity(null);
 		auditTrialEcrfField = null;
 	}

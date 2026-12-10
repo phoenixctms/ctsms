@@ -124,7 +124,7 @@
 					<p:commandButton type="button"
 						title="#{labels.audit_trail_button_title}"
 						icon="ui-icon ui-icon-flag"
-						onclick="openEcrfAuditTrail(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('PROBAND_LIST_ENTRY_ID')}:#{ecrfFieldStatusEntry.vo.listEntry.id},#{applicationScopeBean.parameterName('VISIT_ID')}:#{empty ecrfFieldStatusEntry.vo.visit ? 'null' : ecrfFieldStatusEntry.vo.visit.id},#{applicationScopeBean.parameterName('ECRF_FIELD_ID')}:#{ecrfFieldStatusEntry.vo.ecrfField.id},#{applicationScopeBean.parameterName('SERIES_INDEX')}:#{empty ecrfFieldStatusEntry.vo.index ? 'null' : ecrfFieldStatusEntry.vo.index}}));" />
+						onclick="openEcrfAuditTrail(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('PROBAND_LIST_ENTRY_ID')}:#{ecrfFieldStatusEntry.vo.listEntry.id},#{applicationScopeBean.parameterName('VISIT_ID')}:#{empty ecrfFieldStatusEntry.vo.visit ? 'null' : ecrfFieldStatusEntry.vo.visit.id},#{applicationScopeBean.parameterName('REPEAT_INDEX')}:#{empty ecrfFieldStatusEntry.vo.repeatIndex ? 'null' : ecrfFieldStatusEntry.vo.repeatIndex},#{applicationScopeBean.parameterName('ECRF_FIELD_ID')}:#{ecrfFieldStatusEntry.vo.ecrfField.id},#{applicationScopeBean.parameterName('SERIES_INDEX')}:#{empty ecrfFieldStatusEntry.vo.index ? 'null' : ecrfFieldStatusEntry.vo.index}}));" />
 				</p:column>
 
 			</p:dataTable>

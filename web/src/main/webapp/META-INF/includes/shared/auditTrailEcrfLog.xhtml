@@ -14,7 +14,7 @@
 			<ui:include src="ecrfFieldValueLogTab.xhtml">
 				<ui:param
 					name="auditTrailLogEagerModel"
-					value="#{ecrfStatusEntryBean.getEcrfAuditTrailLogModel(ecrf,visit)}" />
+					value="#{ecrfStatusEntryBean.getEcrfAuditTrailLogModel(ecrfVisit)}" />
 				<ui:param
 					name="showFieldDetails"
 					value="true" />					
@@ -25,10 +25,10 @@
 					value="true" />	
 				<ui:param
 					name="fieldStatusLogEagerModel"
-					value="#{ecrfStatusEntryBean.getFieldStatusEntryLogModel(ecrf,visit,'VALIDATION')}" />							
+					value="#{ecrfStatusEntryBean.getFieldStatusEntryLogModel(ecrfVisit,'VALIDATION')}" />							
 				<ui:param
 					name="tabTitle"
-					value="#{ecrfStatusEntryBean.getFieldStatusEntryLogTabTitle(ecrf,visit,'VALIDATION')}" />
+					value="#{ecrfStatusEntryBean.getFieldStatusEntryLogTabTitle(ecrfVisit,'VALIDATION')}" />
 				<ui:param 
 					name="id_prefix"
 					value="trialecrfstatus_ecrf_#{ecrfStatusEntryBean.convertToQueue('VALIDATION').value}" />
@@ -39,10 +39,10 @@
 					value="true" />
 				<ui:param
 					name="fieldStatusLogEagerModel"
-					value="#{ecrfStatusEntryBean.getFieldStatusEntryLogModel(ecrf,visit,'QUERY')}" />					
+					value="#{ecrfStatusEntryBean.getFieldStatusEntryLogModel(ecrfVisit,'QUERY')}" />					
 				<ui:param
 					name="tabTitle"
-					value="#{ecrfStatusEntryBean.getFieldStatusEntryLogTabTitle(ecrf,visit,'QUERY')}" />	
+					value="#{ecrfStatusEntryBean.getFieldStatusEntryLogTabTitle(ecrfVisit,'QUERY')}" />	
 				<ui:param 
 					name="id_prefix"
 					value="trialecrfstatus_ecrf_#{ecrfStatusEntryBean.convertToQueue('QUERY').value}" />

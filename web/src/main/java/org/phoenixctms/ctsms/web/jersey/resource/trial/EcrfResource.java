@@ -61,9 +61,17 @@ public class EcrfResource {
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("{id}/ecrffieldvalues/maxindex")
 	public Long getEcrfFieldValuesSectionMaxIndex(@PathParam("id") Long id,
-			@QueryParam("visit_id") Long visitId, @QueryParam("section") String section)
+			@QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex, @QueryParam("section") String section)
 			throws AuthenticationException, AuthorisationException, ServiceException {
-		return WebUtil.getServiceLocator().getTrialService().getEcrfFieldValuesSectionMaxIndex(auth, null, id, visitId, section);
+		return WebUtil.getServiceLocator().getTrialService().getEcrfFieldValuesSectionMaxIndex(auth, null, id, visitId, repeatIndex, section);
+	}
+
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("{id}/maxrepeatindex")
+	public Long getEcrfMaxRepeatIndex(@PathParam("id") Long id, @QueryParam("visit_id") Long visitId)
+			throws AuthenticationException, AuthorisationException, ServiceException {
+		return WebUtil.getServiceLocator().getTrialService().getEcrfMaxRepeatIndex(auth, null, id, visitId);
 	}
 
 	@PUT

@@ -39,6 +39,7 @@ public abstract class EcrfFieldStatusEntryBeanBase extends ManagedBeanBase {
 			in.setListEntryId(listEntryVO == null ? null : listEntryVO.getId());
 			in.setEcrfFieldId(ecrfFieldVO == null ? null : ecrfFieldVO.getId());
 			in.setVisitId(visitVO == null ? null : visitVO.getId());
+			in.setRepeatIndex(out.getRepeatIndex());
 			in.setIndex(out.getIndex());
 			in.setComment(out.getComment());
 			in.setStatusId(statusVO == null ? null : statusVO.getId());
@@ -46,11 +47,12 @@ public abstract class EcrfFieldStatusEntryBeanBase extends ManagedBeanBase {
 		}
 	}
 
-	protected static void initEcrfFieldStatusEntryDefaultValues(ECRFFieldStatusEntryInVO in, Long probandListEntryId, Long visitId, Long ecrfFieldId, Long index) {
+	protected static void initEcrfFieldStatusEntryDefaultValues(ECRFFieldStatusEntryInVO in, Long probandListEntryId, Long visitId, Long repeatIndex, Long ecrfFieldId, Long index) {
 		if (in != null) {
 			in.setId(null);
 			in.setListEntryId(probandListEntryId);
 			in.setVisitId(visitId);
+			in.setRepeatIndex(repeatIndex);
 			in.setEcrfFieldId(ecrfFieldId);
 			in.setIndex(index);
 			in.setComment(Messages.getString(MessageCodes.ECRF_FIELD_STATUS_ENTRY_COMMENT_PRESET));
@@ -66,6 +68,7 @@ public abstract class EcrfFieldStatusEntryBeanBase extends ManagedBeanBase {
 	private ECRFStatusEntryVO ecrfStatus;
 	protected Long ecrfFieldId;
 	protected Long visitId;
+	protected Long repeatIndex;
 	protected ECRFFieldOutVO ecrfField;
 	protected Long index;
 	protected VisitOutVO visit;
@@ -226,10 +229,11 @@ public abstract class EcrfFieldStatusEntryBeanBase extends ManagedBeanBase {
 			copyEcrfFieldStatusEntryOutToIn(in, out);
 			listEntryId = in.getListEntryId();
 			visitId = in.getVisitId();
+			repeatIndex = in.getRepeatIndex();
 			ecrfFieldId = in.getEcrfFieldId();
 			index = in.getIndex();
 		} else {
-			initEcrfFieldStatusEntryDefaultValues(in, listEntryId, visitId, ecrfFieldId, index);
+			initEcrfFieldStatusEntryDefaultValues(in, listEntryId, visitId, repeatIndex, ecrfFieldId, index);
 		}
 	}
 
@@ -240,7 +244,7 @@ public abstract class EcrfFieldStatusEntryBeanBase extends ManagedBeanBase {
 		if (getQueue() != null && in.getListEntryId() != null && in.getEcrfFieldId() != null) {
 			try {
 				lastStatus = WebUtil.getServiceLocator().getTrialService()
-						.getLastEcrfFieldStatusEntry(WebUtil.getAuthentication(), getQueue(), in.getListEntryId(), in.getVisitId(), in.getEcrfFieldId(), in.getIndex());
+						.getLastEcrfFieldStatusEntry(WebUtil.getAuthentication(), getQueue(), in.getListEntryId(), in.getVisitId(), in.getRepeatIndex(), in.getEcrfFieldId(), in.getIndex());
 				if (out != null && lastStatus != null) {
 					isLastStatus = (out.getId() == lastStatus.getId());
 				}
@@ -283,7 +287,7 @@ public abstract class EcrfFieldStatusEntryBeanBase extends ManagedBeanBase {
 		if (in.getListEntryId() != null && in.getEcrfFieldId() != null) {
 			try {
 				value = WebUtil.getServiceLocator().getTrialService()
-						.getEcrfFieldValue(WebUtil.getAuthentication(), in.getListEntryId(), in.getVisitId(), in.getEcrfFieldId(), in.getIndex()).getPageValues().iterator().next();
+						.getEcrfFieldValue(WebUtil.getAuthentication(), in.getListEntryId(), in.getVisitId(), in.getRepeatIndex(), in.getEcrfFieldId(), in.getIndex()).getPageValues().iterator().next();
 			} catch (NoSuchElementException e) {
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			} catch (AuthenticationException e) {
@@ -299,7 +303,7 @@ public abstract class EcrfFieldStatusEntryBeanBase extends ManagedBeanBase {
 			ecrfField = WebUtil.getEcrfField(in.getEcrfFieldId());
 			visit = WebUtil.getVisit(in.getVisitId());
 		}
-		ecrfStatus = WebUtil.getEcrfStatusEntry(in.getListEntryId(), ecrfField != null ? ecrfField.getEcrf().getId() : null, in.getVisitId());
+		ecrfStatus = WebUtil.getEcrfStatusEntry(in.getListEntryId(), ecrfField != null ? ecrfField.getEcrf().getId() : null, in.getVisitId(), in.getRepeatIndex());
 		addMessages();
 	}
 

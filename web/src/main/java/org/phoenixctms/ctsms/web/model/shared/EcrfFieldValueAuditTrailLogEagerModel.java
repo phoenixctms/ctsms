@@ -23,35 +23,37 @@ public class EcrfFieldValueAuditTrailLogEagerModel extends EagerDataModelBase<EC
 		INITIAL_PSF.setSortOrder(false);
 	}
 
-	public static EcrfFieldValueAuditTrailLogEagerModel getCachedAuditTrailLogModel(ProbandListEntryOutVO listEntry, ECRFOutVO ecrf, VisitOutVO visitVO,
-			HashMap<Long, HashMap<Long, HashMap<Long, EcrfFieldValueAuditTrailLogEagerModel>>> auditTrailLogModelCache) {
+	public static EcrfFieldValueAuditTrailLogEagerModel getCachedAuditTrailLogModel(ProbandListEntryOutVO listEntry, ECRFOutVO ecrf, VisitOutVO visitVO, Long repeatIndex,
+			HashMap<Long, HashMap<Long, HashMap<String, EcrfFieldValueAuditTrailLogEagerModel>>> auditTrailLogModelCache) {
 		EcrfFieldValueAuditTrailLogEagerModel model;
 		if (listEntry != null && ecrf != null && auditTrailLogModelCache != null) {
 			long listEntryId = listEntry.getId();
 			long ecrfId = ecrf.getId();
 			Long visitId = visitVO != null ? visitVO.getId() : null;
-			HashMap<Long, HashMap<Long, EcrfFieldValueAuditTrailLogEagerModel>> ecrfVisitMap;
+			String entryKey = WebUtil.getEcrfEntryKey(visitId, repeatIndex);
+			HashMap<Long, HashMap<String, EcrfFieldValueAuditTrailLogEagerModel>> ecrfVisitMap;
 			if (auditTrailLogModelCache.containsKey(listEntryId)) {
 				ecrfVisitMap = auditTrailLogModelCache.get(listEntryId);
 			} else {
-				ecrfVisitMap = new HashMap<Long, HashMap<Long, EcrfFieldValueAuditTrailLogEagerModel>>();
+				ecrfVisitMap = new HashMap<Long, HashMap<String, EcrfFieldValueAuditTrailLogEagerModel>>();
 				auditTrailLogModelCache.put(listEntryId, ecrfVisitMap);
 			}
-			HashMap<Long, EcrfFieldValueAuditTrailLogEagerModel> ecrfMap;
+			HashMap<String, EcrfFieldValueAuditTrailLogEagerModel> ecrfMap;
 			if (ecrfVisitMap.containsKey(ecrfId)) {
 				ecrfMap = ecrfVisitMap.get(ecrfId);
 			} else {
-				ecrfMap = new HashMap<Long, EcrfFieldValueAuditTrailLogEagerModel>();
+				ecrfMap = new HashMap<String, EcrfFieldValueAuditTrailLogEagerModel>();
 				ecrfVisitMap.put(ecrfId, ecrfMap);
 			}
-			if (ecrfMap.containsKey(visitId)) {
-				model = ecrfMap.get(visitId);
+			if (ecrfMap.containsKey(entryKey)) {
+				model = ecrfMap.get(entryKey);
 			} else {
 				model = new EcrfFieldValueAuditTrailLogEagerModel();
 				model.setListEntryId(listEntryId);
 				model.setEcrfId(ecrfId);
 				model.setVisitId(visitId);
-				ecrfMap.put(visitId, model);
+				model.setRepeatIndex(repeatIndex);
+				ecrfMap.put(entryKey, model);
 			}
 		} else {
 			model = new EcrfFieldValueAuditTrailLogEagerModel();
@@ -80,6 +82,7 @@ public class EcrfFieldValueAuditTrailLogEagerModel extends EagerDataModelBase<EC
 	private Long listEntryId;
 	private Long ecrfId;
 	private Long visitId;
+	private Long repeatIndex;
 
 	public EcrfFieldValueAuditTrailLogEagerModel() {
 		super();
@@ -90,7 +93,7 @@ public class EcrfFieldValueAuditTrailLogEagerModel extends EagerDataModelBase<EC
 	protected Collection<ECRFFieldValueOutVO> getEagerResult(PSFVO psf) {
 		if (listEntryId != null) {
 			try {
-				return WebUtil.getServiceLocator().getTrialService().getEcrfFieldValueLog(WebUtil.getAuthentication(), null, listEntryId, ecrfId, visitId, false,
+				return WebUtil.getServiceLocator().getTrialService().getEcrfFieldValueLog(WebUtil.getAuthentication(), null, listEntryId, ecrfId, visitId, repeatIndex, false,
 						new PSFVO(INITIAL_PSF));
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			} catch (AuthenticationException e) {
@@ -127,5 +130,13 @@ public class EcrfFieldValueAuditTrailLogEagerModel extends EagerDataModelBase<EC
 
 	public void setVisitId(Long visitId) {
 		this.visitId = visitId;
+	}
+
+	public Long getRepeatIndex() {
+		return repeatIndex;
+	}
+
+	public void setRepeatIndex(Long repeatIndex) {
+		this.repeatIndex = repeatIndex;
 	}
 }
