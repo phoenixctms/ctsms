@@ -103,6 +103,7 @@ import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.security.Authenticator;
 import org.phoenixctms.ctsms.security.CredentialSecretRefresh;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.AuthProviders;
 import org.phoenixctms.ctsms.security.OidcService;
 import org.phoenixctms.ctsms.security.PasswordPolicy;
 import org.phoenixctms.ctsms.security.otp.OTPAuthenticator;
@@ -126,6 +127,7 @@ import org.phoenixctms.ctsms.vo.AnnouncementVO;
 import org.phoenixctms.ctsms.vo.AspSubstanceVO;
 import org.phoenixctms.ctsms.vo.AspVO;
 import org.phoenixctms.ctsms.vo.AuthenticationTypeVO;
+import org.phoenixctms.ctsms.vo.AuthProviderVO;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.CalendarWeekVO;
 import org.phoenixctms.ctsms.vo.DBModuleVO;
@@ -228,11 +230,10 @@ public class ToolsServiceImpl
 		}
 	}
 
-	private Collection<LdapEntryVO> completeLdapEntry(String nameInfix,
-			AuthenticationType authMethod, Integer limit) throws Exception {
-		if (!CommonUtil.isEmptyString(nameInfix) && authMethod != null) {
+	private Collection<LdapEntryVO> findLdapEntries(String provider, String nameInfix, Integer limit) throws Exception {
+		if (!CommonUtil.isEmptyString(nameInfix) && !CommonUtil.isEmptyString(provider)) {
 			try {
-				return authenticator.search(authMethod, limit, nameInfix);
+				return authenticator.search(provider, limit, nameInfix);
 			} catch (Exception e) {
 				throw new ServiceException(e.getMessage());
 			}
@@ -240,12 +241,12 @@ public class ToolsServiceImpl
 		return new ArrayList<LdapEntryVO>();
 	}
 
-	private LdapEntryVO getLdapEntry(AuthenticationVO auth, String username, AuthenticationType authMethod) throws Exception {
-		if (username != null && username.length() > 0 && authMethod != null) {
+	private LdapEntryVO findLdapEntry(AuthenticationVO auth, String provider, String username) throws Exception {
+		if (!CommonUtil.isEmptyString(username) && !CommonUtil.isEmptyString(provider)) {
 			CoreUtil.setUser(auth, this.getUserDao()); // exception message localization
 			List<LdapEntryVO> ldapEntries = null;
 			try {
-				ldapEntries = authenticator.searchAuth(authMethod, username);
+				ldapEntries = authenticator.searchAuth(provider, username);
 			} catch (Exception e) {
 				throw new ServiceException(e.getMessage());
 			}
@@ -574,15 +575,9 @@ public class ToolsServiceImpl
 	}
 
 	@Override
-	protected Collection<LdapEntryVO> handleCompleteLdapEntry1(AuthenticationVO auth, String nameInfix, Integer limit) throws Exception {
+	protected Collection<LdapEntryVO> handleCompleteLdapEntry(AuthenticationVO auth, String provider, String nameInfix, Integer limit) throws Exception {
 		CoreUtil.setUser(auth, this.getUserDao());
-		return completeLdapEntry(nameInfix, AuthenticationType.LDAP1, limit);
-	}
-
-	@Override
-	protected Collection<LdapEntryVO> handleCompleteLdapEntry2(AuthenticationVO auth, String nameInfix, Integer limit) throws Exception {
-		CoreUtil.setUser(auth, this.getUserDao());
-		return completeLdapEntry(nameInfix, AuthenticationType.LDAP2, limit);
+		return findLdapEntries(provider, nameInfix, limit);
 	}
 
 	@Override
@@ -970,13 +965,13 @@ public class ToolsServiceImpl
 	}
 
 	@Override
-	protected String handleGetOidcName() throws Exception {
-		return oidcService.getName();
+	protected Collection<AuthProviderVO> handleGetAuthProviders(AuthenticationType method) throws Exception {
+		return AuthProviders.getProviderVOs(method);
 	}
 
 	@Override
-	protected OidcRequestVO handleCreateOidcRequest(String redirectUri) throws Exception {
-		return oidcService.createRequest(redirectUri);
+	protected OidcRequestVO handleCreateOidcRequest(String provider, String redirectUri) throws Exception {
+		return oidcService.createRequest(provider, redirectUri);
 	}
 
 	@Override
@@ -990,13 +985,8 @@ public class ToolsServiceImpl
 	}
 
 	@Override
-	protected LdapEntryVO handleGetLdapEntry1(AuthenticationVO auth, String username) throws Exception {
-		return getLdapEntry(auth, username, AuthenticationType.LDAP1);
-	}
-
-	@Override
-	protected LdapEntryVO handleGetLdapEntry2(AuthenticationVO auth, String username) throws Exception {
-		return getLdapEntry(auth, username, AuthenticationType.LDAP2);
+	protected LdapEntryVO handleGetLdapEntry(AuthenticationVO auth, String provider, String username) throws Exception {
+		return findLdapEntry(auth, provider, username);
 	}
 
 	@Override

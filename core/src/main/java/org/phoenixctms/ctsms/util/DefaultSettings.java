@@ -40,13 +40,11 @@ public final class DefaultSettings {
 	public static final VariablePeriod MASS_MAIL_VISIT_SCHEDULE_ITEM_REMINDER_PERIOD = VariablePeriod.EXPLICIT;
 	public static final Long MASS_MAIL_VISIT_SCHEDULE_ITEM_REMINDER_PERIOD_DAYS = 10l;
 	public static final boolean LDAP_FAILOVER = false;
-	public static final String OIDC_NAME = "OpenID Connect";
-	public static final String OIDC_ISSUER = null; // no OpenID Connect login
-	public static final String OIDC_CLIENT_ID = null;
-	public static final String OIDC_CLIENT_SECRET = null;
+	public static final String LDAP_BASE_FORMAT = "";
+	public static final boolean LDAP_ANONYMOUS_READ_ONLY = false;
+	public static final boolean LDAP_POOLED = false;
 	public static final String OIDC_SCOPES = "openid profile";
 	public static final String OIDC_USERNAME_CLAIM = "preferred_username";
-	public static final String OIDC_UNLOCK_KEY_CLAIM = null;
 	public static final long PASSWORD_UNLOCK_DAYS = 90l; // since the last login. 0: always ask for the local password
 	public static final boolean ADMIN_IGNORE_POLICY = false;
 	public static final int DISTANCE_PASSWORD_HISTORY = 0;

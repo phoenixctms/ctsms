@@ -1413,6 +1413,16 @@ public final class WebUtil {
 		return null;
 	}
 
+	public static Collection<AuthProviderVO> getAuthProviders(AuthenticationType method) {
+		try {
+			return getServiceLocator().getToolsService().getAuthProviders(method);
+		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+		} catch (AuthenticationException e) {
+			publishException(e);
+		}
+		return new ArrayList<AuthProviderVO>();
+	}
+
 	public static ArrayList<SelectItem> getAuthenticationTypes() {
 		ArrayList<SelectItem> methods;
 		Collection<AuthenticationTypeVO> methodVOs = null;
@@ -4601,8 +4611,7 @@ public final class WebUtil {
 					messageCodes.add(AuthenticationType.LOCAL.equals(user.getAuthMethod().getMethod()) ? MessageCodes.LOCAL_USER_CAN_LOGIN : MessageCodes.LDAP_USER_CAN_LOGIN);
 				}
 				break;
-			case LDAP1:
-			case LDAP2:
+			case LDAP:
 				if (password == null) {
 					messageCodes.add(AuthenticationExceptionCodes.NO_LOCAL_PASSWORD_SET);
 					warning = true;

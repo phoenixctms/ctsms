@@ -16,15 +16,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
+import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.util.AuthenticationExceptionCodes;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.SettingCodes;
-import org.phoenixctms.ctsms.util.Settings;
-import org.phoenixctms.ctsms.util.Settings.Bundle;
 import org.phoenixctms.ctsms.vo.OidcRequestVO;
 import org.phoenixctms.ctsms.vo.OidcTokenVO;
 import org.slf4j.Logger;
@@ -44,7 +44,7 @@ import com.nimbusds.jwt.proc.DefaultJWTClaimsVerifier;
 import com.nimbusds.jwt.proc.DefaultJWTProcessor;
 
 /**
- * Login at an OpenID Connect provider (oidc_* settings): authorization code flow with PKCE. The provider only confirms who
+ * Login at an OpenID Connect provider (see AuthProviders): authorization code flow with PKCE. The provider only confirms who
  * the user is, the local password is still needed to decrypt (see Authenticator).
  */
 public class OidcService {
@@ -150,18 +150,14 @@ public class OidcService {
 		return URLEncoder.encode(value, StandardCharsets.UTF_8);
 	}
 
-	private static String getSetting(String code, String defaultValue) {
-		return Settings.getString(code, Bundle.SETTINGS, defaultValue);
+	private static String getSetting(String providerKey, String name, String defaultValue) {
+		return AuthProviders.getSetting(AuthenticationType.OIDC, providerKey, name, defaultValue);
 	}
 
-	private static String getIssuer() {
-		return getSetting(SettingCodes.OIDC_ISSUER, DefaultSettings.OIDC_ISSUER);
-	}
-
-	private static String getClientId() throws IOException {
-		String result = getSetting(SettingCodes.OIDC_CLIENT_ID, DefaultSettings.OIDC_CLIENT_ID);
-		if (CommonUtil.isEmptyString(result)) {
-			throw new IOException("the setting " + SettingCodes.OIDC_CLIENT_ID + " is missing");
+	private static String getClientId(String providerKey) throws IOException {
+		String result = getSetting(providerKey, SettingCodes.OIDC_CLIENT_ID, null);
+		if (result == null) {
+			throw new IOException("the setting " + AuthProviders.getSettingCode(AuthenticationType.OIDC, providerKey, SettingCodes.OIDC_CLIENT_ID) + " is missing");
 		}
 		return result;
 	}
@@ -176,9 +172,9 @@ public class OidcService {
 		return result;
 	}
 
-	private static String getUnlockKey(JWTClaimsSet claims) throws Exception {
-		String claim = getSetting(SettingCodes.OIDC_UNLOCK_KEY_CLAIM, DefaultSettings.OIDC_UNLOCK_KEY_CLAIM);
-		if (CommonUtil.isEmptyString(claim)) {
+	private static String getUnlockKey(String providerKey, JWTClaimsSet claims) throws Exception {
+		String claim = getSetting(providerKey, SettingCodes.OIDC_UNLOCK_KEY_CLAIM, null);
+		if (claim == null) {
 			return null;
 		}
 		String result = claims.getStringClaim(claim);
@@ -193,18 +189,7 @@ public class OidcService {
 	}
 
 	private final HttpClient httpClient = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
-	private volatile Provider provider;
-
-	public boolean isEnabled() {
-		return !CommonUtil.isEmptyString(getIssuer());
-	}
-
-	/**
-	 * The provider's name on the login page, null if this login is not configured.
-	 */
-	public String getName() {
-		return isEnabled() ? getSetting(SettingCodes.OIDC_NAME, DefaultSettings.OIDC_NAME) : null;
-	}
+	private final ConcurrentHashMap<String, Provider> providers = new ConcurrentHashMap<String, Provider>();
 
 	private JsonObject send(HttpRequest request) throws IOException, InterruptedException {
 		HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
@@ -214,12 +199,12 @@ public class OidcService {
 		return new JsonParser().parse(response.body()).getAsJsonObject();
 	}
 
-	private Provider getProvider() throws AuthenticationException {
-		String issuer = getIssuer();
-		if (CommonUtil.isEmptyString(issuer)) {
-			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.OIDC_LOGIN_FAILED);
+	private Provider getProvider(String providerKey) throws AuthenticationException {
+		String issuer = AuthProviders.isConfigured(AuthenticationType.OIDC, providerKey) ? getSetting(providerKey, SettingCodes.OIDC_ISSUER, null) : null;
+		if (issuer == null) {
+			throw failed("the OpenID login is not configured", new IOException("no OpenID provider " + providerKey + " with an issuer"));
 		}
-		Provider result = provider;
+		Provider result = providers.get(providerKey);
 		if (result == null || !result.issuerSetting.equals(issuer)) {
 			try {
 				result = new Provider(issuer,
@@ -227,7 +212,7 @@ public class OidcService {
 			} catch (Exception e) {
 				throw failed("the OpenID provider's configuration cannot be read", e);
 			}
-			provider = result;
+			providers.put(providerKey, result);
 		}
 		return result;
 	}
@@ -235,9 +220,10 @@ public class OidcService {
 	/**
 	 * The address to send the browser to, and the values the login is completed with (kept in the session).
 	 */
-	public OidcRequestVO createRequest(String redirectUri) throws Exception {
-		Provider oidcProvider = getProvider();
+	public OidcRequestVO createRequest(String providerKey, String redirectUri) throws Exception {
+		Provider oidcProvider = getProvider(providerKey);
 		OidcRequestVO result = new OidcRequestVO();
+		result.setProvider(providerKey);
 		result.setRedirectUri(redirectUri);
 		result.setState(TrustedDeviceUtil.createToken());
 		result.setNonce(TrustedDeviceUtil.createToken());
@@ -245,12 +231,12 @@ public class OidcService {
 		LinkedHashMap<String, String> params = new LinkedHashMap<String, String>();
 		params.put("response_type", "code");
 		try {
-			params.put("client_id", getClientId());
+			params.put("client_id", getClientId(providerKey));
 		} catch (IOException e) {
 			throw failed("the OpenID login is not configured", e);
 		}
 		params.put("redirect_uri", redirectUri);
-		params.put("scope", getSetting(SettingCodes.OIDC_SCOPES, DefaultSettings.OIDC_SCOPES));
+		params.put("scope", getSetting(providerKey, SettingCodes.OIDC_SCOPES, DefaultSettings.OIDC_SCOPES));
 		params.put("state", result.getState());
 		params.put("nonce", result.getNonce());
 		params.put("code_challenge", Base64.getUrlEncoder().withoutPadding()
@@ -264,7 +250,8 @@ public class OidcService {
 	 * Exchanges the code the browser came back with for the ID token.
 	 */
 	public OidcTokenVO getToken(OidcRequestVO request, String code) throws Exception {
-		Provider oidcProvider = getProvider();
+		String providerKey = request.getProvider();
+		Provider oidcProvider = getProvider(providerKey);
 		String idToken;
 		try {
 			LinkedHashMap<String, String> params = new LinkedHashMap<String, String>();
@@ -274,8 +261,8 @@ public class OidcService {
 			params.put("code_verifier", request.getCodeVerifier());
 			HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(oidcProvider.tokenEndpoint)).timeout(TIMEOUT)
 					.header("Content-Type", "application/x-www-form-urlencoded").header("Accept", "application/json");
-			String clientId = getClientId();
-			String clientSecret = getSetting(SettingCodes.OIDC_CLIENT_SECRET, DefaultSettings.OIDC_CLIENT_SECRET);
+			String clientId = getClientId(providerKey);
+			String clientSecret = getSetting(providerKey, SettingCodes.OIDC_CLIENT_SECRET, null);
 			if (CommonUtil.isEmptyString(clientSecret)) {
 				params.put("client_id", clientId);
 			} else if (oidcProvider.secretInBody) {
@@ -291,20 +278,20 @@ public class OidcService {
 		}
 		OidcTokenVO result = new OidcTokenVO();
 		result.setIdToken(idToken);
-		result.setUsername(verifyIdToken(idToken, request.getNonce()).getUsername());
+		result.setUsername(verifyIdToken(providerKey, idToken, request.getNonce()).getUsername());
 		return result;
 	}
 
 	/**
 	 * Verifies an ID token (signature, issuer, audience, expiry, nonce).
 	 */
-	public Identity verifyIdToken(String idToken, String nonce) throws AuthenticationException {
+	public Identity verifyIdToken(String providerKey, String idToken, String nonce) throws AuthenticationException {
 		if (CommonUtil.isEmptyString(idToken) || CommonUtil.isEmptyString(nonce)) {
 			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.OIDC_LOGIN_REQUIRED);
 		}
-		Provider oidcProvider = getProvider();
+		Provider oidcProvider = getProvider(providerKey);
 		try {
-			String clientId = getClientId();
+			String clientId = getClientId(providerKey);
 			DefaultJWTClaimsVerifier<SecurityContext> claimsVerifier = new DefaultJWTClaimsVerifier<SecurityContext>(clientId,
 					new JWTClaimsSet.Builder().issuer(oidcProvider.issuer).claim("nonce", nonce).build(),
 					new HashSet<String>(Arrays.asList("sub", "iat", "exp")));
@@ -318,12 +305,12 @@ public class OidcService {
 			if (authorizedParty != null ? !authorizedParty.equals(clientId) : audience.size() > 1) {
 				throw new IOException("the ID token was issued to another client");
 			}
-			String usernameClaim = getSetting(SettingCodes.OIDC_USERNAME_CLAIM, DefaultSettings.OIDC_USERNAME_CLAIM);
+			String usernameClaim = getSetting(providerKey, SettingCodes.OIDC_USERNAME_CLAIM, DefaultSettings.OIDC_USERNAME_CLAIM);
 			String username = claims.getStringClaim(usernameClaim);
 			if (CommonUtil.isEmptyString(username)) {
 				throw new IOException("the ID token has no claim " + usernameClaim);
 			}
-			return new Identity(username, getUnlockKey(claims));
+			return new Identity(username, getUnlockKey(providerKey, claims));
 		} catch (Exception e) {
 			throw failed("ID token rejected", e);
 		}

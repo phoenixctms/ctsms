@@ -3,18 +3,30 @@ package org.phoenixctms.ctsms.web.conversion;
 import javax.faces.component.UIComponent;
 import javax.faces.context.FacesContext;
 import javax.faces.convert.Converter;
+import javax.faces.convert.FacesConverter;
 
+import org.phoenixctms.ctsms.exception.AuthenticationException;
+import org.phoenixctms.ctsms.exception.AuthorisationException;
+import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.vo.LdapEntryVO;
+import org.phoenixctms.ctsms.web.util.WebUtil;
 
-public abstract class LdapEntryConverter implements Converter {
+/**
+ * The LDAP server is the component's attribute "provider".
+ */
+@FacesConverter(value = LdapEntryConverter.CONVERTER_ID)
+public class LdapEntryConverter implements Converter {
+
+	public static final String CONVERTER_ID = "ctsms.LdapEntry";
+	private static final String PROVIDER_ATTRIBUTE = "provider";
 
 	@Override
 	public Object getAsObject(FacesContext facesContext, UIComponent component, String submittedValue) {
 		if (submittedValue.trim().equals(CommonUtil.NO_SELECTION_VALUE)) {
 			return null;
 		} else {
-			return getLdapEntry(submittedValue);
+			return getLdapEntry((String) component.getAttributes().get(PROVIDER_ATTRIBUTE), submittedValue);
 		}
 	}
 
@@ -35,5 +47,13 @@ public abstract class LdapEntryConverter implements Converter {
 		}
 	}
 
-	protected abstract Object getLdapEntry(String username);
+	private static Object getLdapEntry(String provider, String username) {
+		try {
+			return WebUtil.getServiceLocator().getToolsService().getLdapEntry(WebUtil.getAuthentication(), provider, username);
+		} catch (AuthenticationException e) {
+			WebUtil.publishException(e);
+		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+		}
+		return null;
+	}
 }

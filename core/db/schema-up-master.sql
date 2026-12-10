@@ -1607,6 +1607,11 @@ if get_database_version() < '010901040' then
     references PASSWORD;
   CREATE INDEX password_unlock_password_fk ON password_unlock (password_fk);
 
+  alter table USERS add column AUTH_PROVIDER CHARACTER VARYING(1024);
+  -- LDAP1, LDAP2 -> LDAP with the providers 1, 2 (settings ldap_providers=1,2 and ldap_1_..., ldap_2_...)
+  update USERS set AUTH_PROVIDER = substring(AUTH_METHOD from 5), AUTH_METHOD = 'LDAP' where AUTH_METHOD in ('LDAP1', 'LDAP2');
+  update CRITERION set STRING_VALUE = 'LDAP' where PROPERTY_NAME_L10N_KEY = 'user.authMethod' and STRING_VALUE in ('LDAP1', 'LDAP2');
+
   perform set_database_version('010901040');
 
 end if;

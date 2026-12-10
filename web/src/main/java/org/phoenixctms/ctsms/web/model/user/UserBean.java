@@ -5,9 +5,11 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.Objects;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
+import javax.faces.model.SelectItem;
 import javax.faces.application.FacesMessage;
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.ViewScoped;
@@ -20,6 +22,7 @@ import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.js.JsUtil;
 import org.phoenixctms.ctsms.util.CommonUtil;
+import org.phoenixctms.ctsms.vo.AuthProviderVO;
 import org.phoenixctms.ctsms.vo.AuthenticationTypeVO;
 import org.phoenixctms.ctsms.vo.DepartmentVO;
 import org.phoenixctms.ctsms.vo.LdapEntryVO;
@@ -92,6 +95,7 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 			in.setEnableDepartmentModule(out.getEnableDepartmentModule());
 			in.setVisibleDepartmentTabList(out.getVisibleDepartmentTabList());
 			in.setAuthMethod(methodVO == null ? null : methodVO.getMethod());
+			in.setAuthProvider(out.getAuthProvider());
 			in.setName(out.getName());
 			in.setParentId(parentVO == null ? null : parentVO.getId());
 			in.setTimeZone(out.getTimeZone());
@@ -130,6 +134,7 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 			result.setName(in.getName());
 			result.setName(CommonUtil.getUserName(result));
 			result.setAuthMethod(authMethodVO);
+			result.setAuthProvider(in.getAuthProvider());
 			result.setLocale(in.getLocale());
 			result.setShowTooltips(in.getShowTooltips());
 			result.setLocked(in.getLocked());
@@ -208,6 +213,8 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 			in.setVisibleDepartmentTabList(Settings.getString(SettingCodes.VISIBLE_DEPARTMENT_TAB_LIST_PRESET, Bundle.SETTINGS,
 					DefaultSettings.VISIBLE_DEPARTMENT_TAB_LIST_PRESET));
 			in.setAuthMethod(Settings.getAuthenticationType(SettingCodes.USER_AUTH_METHOD_PRESET, Bundle.SETTINGS, DefaultSettings.USER_AUTH_METHOD_PRESET));
+			Iterator<AuthProviderVO> providersIt = WebUtil.getAuthProviders(in.getAuthMethod()).iterator();
+			in.setAuthProvider(providersIt.hasNext() ? providersIt.next().getKey() : null);
 			in.setName(Messages.getString(MessageCodes.USER_NAME_PRESET));
 			in.setTimeZone(Settings.getString(SettingCodes.USER_TIME_ZONE_PRESET, Bundle.SETTINGS, DefaultSettings.USER_TIME_ZONE_PRESET));
 			in.setDateFormat(Messages.getString(MessageCodes.USER_DATE_FORMAT_PRESET));
@@ -228,8 +235,7 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 	private UserOutVO out;
 	private String remoteUserMessage;
 	private Boolean remoteUserOk;
-	private LdapEntryVO ldapEntry1;
-	private LdapEntryVO ldapEntry2;
+	private LdapEntryVO ldapEntry;
 	private DepartmentVO department;
 	private AuthenticationTypeSelector authMethod;
 	private HashMap<String, Object> tabCountMap;
@@ -249,8 +255,7 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 		setAuthMethod(new AuthenticationTypeSelector(this, AUTH_METHOD_PROPERTY_ID));
 		remoteUserMessage = null;
 		remoteUserOk = null;
-		ldapEntry1 = null;
-		ldapEntry2 = null;
+		ldapEntry = null;
 		decryptFromUntrustedHosts = false;
 		DefaultTreeNode userRoot = new DefaultTreeNode("user_root", null);
 		userRoot.setExpanded(true);
@@ -353,19 +358,9 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 		return CHANGE_OUTCOME;
 	}
 
-	public List<LdapEntryVO> completeLdapEntry1(String query) {
+	public List<LdapEntryVO> completeLdapEntry(String query) {
 		try {
-			return (List<LdapEntryVO>) WebUtil.getServiceLocator().getToolsService().completeLdapEntry1(WebUtil.getAuthentication(), query, null);
-		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
-		} catch (AuthenticationException e) {
-			WebUtil.publishException(e);
-		}
-		return new ArrayList<LdapEntryVO>();
-	}
-
-	public List<LdapEntryVO> completeLdapEntry2(String query) {
-		try {
-			return (List<LdapEntryVO>) WebUtil.getServiceLocator().getToolsService().completeLdapEntry2(WebUtil.getAuthentication(), query, null);
+			return (List<LdapEntryVO>) WebUtil.getServiceLocator().getToolsService().completeLdapEntry(WebUtil.getAuthentication(), in.getAuthProvider(), query, null);
 		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 		} catch (AuthenticationException e) {
 			WebUtil.publishException(e);
@@ -545,12 +540,40 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 		return in;
 	}
 
-	public LdapEntryVO getLdapEntry1() {
-		return ldapEntry1;
+	public LdapEntryVO getLdapEntry() {
+		return ldapEntry;
 	}
 
-	public LdapEntryVO getLdapEntry2() {
-		return ldapEntry2;
+	/**
+	 * The LDAP servers or OpenID providers of the selected authentication method, and the user's own one if it is no longer
+	 * configured.
+	 */
+	public ArrayList<SelectItem> getAuthProviders() {
+		ArrayList<SelectItem> result = new ArrayList<SelectItem>();
+		boolean found = false;
+		Iterator<AuthProviderVO> it = WebUtil.getAuthProviders(in.getAuthMethod()).iterator();
+		while (it.hasNext()) {
+			AuthProviderVO provider = it.next();
+			result.add(new SelectItem(provider.getKey(), provider.getName()));
+			found |= provider.getKey().equals(in.getAuthProvider());
+		}
+		if (!found && !CommonUtil.isEmptyString(in.getAuthProvider())) {
+			result.add(new SelectItem(in.getAuthProvider(), in.getAuthProvider()));
+		}
+		return result;
+	}
+
+	private void resetAuthProvider() {
+		// a provider of another method makes no sense: the one the user has with this method, or the first one
+		String provider = null;
+		if (out != null && out.getAuthMethod() != null && out.getAuthMethod().getMethod().equals(in.getAuthMethod())) {
+			provider = out.getAuthProvider();
+		}
+		if (CommonUtil.isEmptyString(provider)) {
+			Iterator<AuthProviderVO> it = WebUtil.getAuthProviders(in.getAuthMethod()).iterator();
+			provider = it.hasNext() ? it.next().getKey() : null;
+		}
+		in.setAuthProvider(provider);
 	}
 
 	public TreeNode getUserRoot() {
@@ -643,21 +666,18 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 	}
 
 	public void handleAuthMethodChange() {
-		loadRemoteUserInfo();
-		ldapEntry1 = null;
-		ldapEntry2 = null;
+		resetAuthProvider();
+		handleAuthProviderChange();
 	}
 
-	public void handleLdapEntry1Select() {
-		if (ldapEntry1 != null) {
-			in.setName(ldapEntry1.getUsername());
-		}
+	public void handleAuthProviderChange() {
 		loadRemoteUserInfo();
+		ldapEntry = null;
 	}
 
-	public void handleLdapEntry2Select() {
-		if (ldapEntry2 != null) {
-			in.setName(ldapEntry2.getUsername());
+	public void handleLdapEntrySelect() {
+		if (ldapEntry != null) {
+			in.setName(ldapEntry.getUsername());
 		}
 		loadRemoteUserInfo();
 	}
@@ -752,8 +772,7 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 			IDVOTreeNode loose = new IDVOTreeNode(createUserOutFromIn(in), userRoot);
 			loose.setType(WebUtil.LEAF_NODE_TYPE);
 		}
-		ldapEntry1 = null;
-		ldapEntry2 = null;
+		ldapEntry = null;
 		loadRemoteUserInfo();
 		loadDepartment();
 		if (WebUtil.isUserIdLoggedIn(in.getId())) {
@@ -844,12 +863,12 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 		return WebUtil.getModuleEnabled(DBModule.USER_DB) && super.isEditable();
 	}
 
-	public boolean isLdap1() {
-		return AuthenticationType.LDAP1.equals(in.getAuthMethod());
+	public boolean isLdap() {
+		return AuthenticationType.LDAP.equals(in.getAuthMethod());
 	}
 
-	public boolean isLdap2() {
-		return AuthenticationType.LDAP2.equals(in.getAuthMethod());
+	public boolean isAuthProviderRequired() {
+		return isLdap() || AuthenticationType.OIDC.equals(in.getAuthMethod());
 	}
 
 	@Override
@@ -894,15 +913,9 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 			switch (in.getAuthMethod()) {
 				case LOCAL:
 					break;
-				case LDAP1:
-				case LDAP2:
+				case LDAP:
 					try {
-						LdapEntryVO ldapEntry = null;
-						if (AuthenticationType.LDAP1.equals(in.getAuthMethod())) {
-							ldapEntry = WebUtil.getServiceLocator().getToolsService().getLdapEntry1(WebUtil.getAuthentication(), in.getName());
-						} else if (AuthenticationType.LDAP2.equals(in.getAuthMethod())) {
-							ldapEntry = WebUtil.getServiceLocator().getToolsService().getLdapEntry2(WebUtil.getAuthentication(), in.getName());
-						}
+						LdapEntryVO ldapEntry = WebUtil.getServiceLocator().getToolsService().getLdapEntry(WebUtil.getAuthentication(), in.getAuthProvider(), in.getName());
 						if (ldapEntry != null) {
 							remoteUserMessage = Messages.getMessage(MessageCodes.LDAP_ENTRY_FOUND, ldapEntry.getAbsoluteDn());
 							remoteUserOk = true;
@@ -948,12 +961,8 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 		this.deferredDeleteReason = deferredDeleteReason;
 	}
 
-	public void setLdapEntry1(LdapEntryVO ldapEntry) {
-		this.ldapEntry1 = ldapEntry;
-	}
-
-	public void setLdapEntry2(LdapEntryVO ldapEntry) {
-		this.ldapEntry2 = ldapEntry;
+	public void setLdapEntry(LdapEntryVO ldapEntry) {
+		this.ldapEntry = ldapEntry;
 	}
 
 	public void setRemoteUserMessage(String remoteUserMessage) {
@@ -970,6 +979,9 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 			return true;
 		}
 		if (!original.getAuthMethod().getMethod().equals(user.getAuthMethod().getMethod())) {
+			return true;
+		}
+		if (!Objects.equals(original.getAuthProvider(), user.getAuthProvider())) {
 			return true;
 		}
 		return !original.getDepartment().getId().equals(user.getDepartment().getId());

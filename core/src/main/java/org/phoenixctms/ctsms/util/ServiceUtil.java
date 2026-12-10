@@ -105,6 +105,7 @@ import org.phoenixctms.ctsms.pdf.ReimbursementsPDFPainter;
 import org.phoenixctms.ctsms.pdf.TrainingRecordPDFDefaultSettings;
 import org.phoenixctms.ctsms.pdf.TrainingRecordPDFPainter;
 import org.phoenixctms.ctsms.pdf.TrainingRecordPDFSettingCodes;
+import org.phoenixctms.ctsms.security.AuthProviders;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.PasswordPolicy;
@@ -1426,6 +1427,7 @@ public final class ServiceUtil {
 		if (userIn.getDecryptUntrusted() && !userIn.getDecrypt()) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.DECRYPT_FLAG_NOT_SET);
 		}
+		checkAuthProvider(userIn, originalUser);
 		checkUserSettingsInput(userIn.getLocale(), userIn.getTimeZone(), userIn.getDecimalSeparator(), userIn.getDateFormat(), originalUser);
 		Iterator<String> it = userIn.getInheritedProperties().iterator();
 		while (it.hasNext()) {
@@ -1434,6 +1436,19 @@ public final class ServiceUtil {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.INVALID_INHERITED_USER_PROPERTY,
 						inheritedProperty);
 			}
+		}
+	}
+
+	private static void checkAuthProvider(UserInVO userIn, User originalUser) throws ServiceException {
+		String provider = userIn.getAuthProvider();
+		if (CommonUtil.isEmptyString(provider)) {
+			if (AuthProviders.isRequired(userIn.getAuthMethod())) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.AUTH_PROVIDER_REQUIRED, L10nUtil.getAuthenticationTypeName(Locales.USER, userIn.getAuthMethod().name()));
+			}
+		} else if (!AuthProviders.isConfigured(userIn.getAuthMethod(), provider)
+				&& (originalUser == null || !userIn.getAuthMethod().equals(originalUser.getAuthMethod()) || !provider.equals(originalUser.getAuthProvider()))) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.UNKNOWN_AUTH_PROVIDER, provider,
+					L10nUtil.getAuthenticationTypeName(Locales.USER, userIn.getAuthMethod().name()));
 		}
 	}
 

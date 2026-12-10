@@ -4,13 +4,18 @@ import java.text.MessageFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.naming.NamingException;
 import javax.naming.directory.Attribute;
 import javax.naming.directory.Attributes;
 import javax.naming.directory.SearchControls;
 
+import org.phoenixctms.ctsms.enumeration.AuthenticationType;
+import org.phoenixctms.ctsms.util.DefaultMessages;
 import org.phoenixctms.ctsms.util.DefaultSettings;
+import org.phoenixctms.ctsms.util.L10nUtil;
+import org.phoenixctms.ctsms.util.MessageCodes;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
@@ -19,40 +24,70 @@ import org.phoenixctms.ctsms.vo.LdapEntryVO;
 import org.springframework.ldap.core.AttributesMapper;
 import org.springframework.ldap.core.DistinguishedName;
 import org.springframework.ldap.core.LdapTemplate;
+import org.springframework.ldap.core.support.LdapContextSource;
 
+/**
+ * The LDAP servers (see AuthProviders).
+ */
 public class LdapService {
 
 	private final static String USERNAME_ATTRIBUTE_ID = "cn";
-	private LdapTemplate ldapTemplate;
-	private String baseFormat;
-	private String authFilterFormat;
-	private String searchFilterFormat;
-	private String[] searchResultAttributes;
+	private final ConcurrentHashMap<String, LdapTemplate> ldapTemplates = new ConcurrentHashMap<String, LdapTemplate>();
 
-	public LdapService() {
+	private static String getSetting(String provider, String name, String defaultValue) {
+		return AuthProviders.getSetting(AuthenticationType.LDAP, provider, name, defaultValue);
 	}
 
-	public boolean authenticate(AuthenticationVO auth) {
-		return ldapTemplate.authenticate(getBase(), getAuthFilter(auth.getUsername()), auth.getPassword());
+	private static String getRequiredSetting(String provider, String name) {
+		String result = getSetting(provider, name, null);
+		if (result == null) {
+			throw new IllegalStateException("the setting " + AuthProviders.getSettingCode(AuthenticationType.LDAP, provider, name) + " is missing");
+		}
+		return result;
 	}
 
-	private AttributesMapper getAttributeMapper(final Object... baseArgs) {
+	private static LdapTemplate createLdapTemplate(String provider) {
+		LdapContextSource contextSource = new LdapContextSource();
+		contextSource.setUrl(getRequiredSetting(provider, SettingCodes.LDAP_URL));
+		contextSource.setBase(getSetting(provider, SettingCodes.LDAP_BASE, ""));
+		contextSource.setUserDn(getSetting(provider, SettingCodes.LDAP_USER_DN, ""));
+		contextSource.setPassword(getSetting(provider, SettingCodes.LDAP_PASSWORD, ""));
+		contextSource.setAnonymousReadOnly(Settings.getBoolean(AuthProviders.getSettingCode(AuthenticationType.LDAP, provider, SettingCodes.LDAP_ANONYMOUS_READ_ONLY),
+				Bundle.SETTINGS, DefaultSettings.LDAP_ANONYMOUS_READ_ONLY));
+		contextSource.setPooled(Settings.getBoolean(AuthProviders.getSettingCode(AuthenticationType.LDAP, provider, SettingCodes.LDAP_POOLED),
+				Bundle.SETTINGS, DefaultSettings.LDAP_POOLED));
+		contextSource.afterPropertiesSet();
+		return new LdapTemplate(contextSource);
+	}
+
+	private LdapTemplate getLdapTemplate(String provider) {
+		if (!AuthProviders.isConfigured(AuthenticationType.LDAP, provider)) {
+			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNKNOWN_LDAP_SERVICE, DefaultMessages.UNKNOWN_LDAP_SERVICE, new Object[] { provider }));
+		}
+		return ldapTemplates.computeIfAbsent(provider, LdapService::createLdapTemplate);
+	}
+
+	public boolean authenticate(String provider, AuthenticationVO auth) {
+		return getLdapTemplate(provider).authenticate(getBase(provider), getAuthFilter(provider, auth.getUsername()), auth.getPassword());
+	}
+
+	private AttributesMapper getAttributeMapper(final String provider) {
+		final List<String> searchResultAttributes = Settings
+				.getStringList(AuthProviders.getSettingCode(AuthenticationType.LDAP, provider, SettingCodes.LDAP_SEARCH_RESULT_ATTRIBUTES), Bundle.SETTINGS, null);
 		return new AttributesMapper() {
 
 			@Override
 			public Object mapFromAttributes(Attributes attrs) throws NamingException {
 				LdapEntryVO entry = new LdapEntryVO();
 				entry.setUsername((String) attrs.get(USERNAME_ATTRIBUTE_ID).get());
-				DistinguishedName dn = new DistinguishedName(getBase(baseArgs));
+				DistinguishedName dn = new DistinguishedName(getBase(provider));
 				dn.add(USERNAME_ATTRIBUTE_ID, entry.getUsername());
 				entry.setAbsoluteDn(dn.encode());
 				Map<String, Object> attributes = new LinkedHashMap<String, Object>();
-				if (searchResultAttributes != null) {
-					for (int i = 0; i < searchResultAttributes.length; i++) {
-						Attribute attr = attrs.get(searchResultAttributes[i]);
-						if (attr != null) {
-							attributes.put(searchResultAttributes[i], attr.get());
-						}
+				for (String searchResultAttribute : searchResultAttributes) {
+					Attribute attr = attrs.get(searchResultAttribute.trim());
+					if (attr != null) {
+						attributes.put(searchResultAttribute.trim(), attr.get());
 					}
 				}
 				entry.setAttributes(attributes);
@@ -61,19 +96,19 @@ public class LdapService {
 		};
 	}
 
-	private String getAuthFilter(Object... args) {
-		return MessageFormat.format(authFilterFormat, args);
+	private static String getAuthFilter(String provider, Object... args) {
+		return MessageFormat.format(getRequiredSetting(provider, SettingCodes.LDAP_AUTH_FILTER_FORMAT), args);
 	}
 
-	private String getBase(Object... args) {
-		return MessageFormat.format(baseFormat, args);
+	private static String getBase(String provider) {
+		return MessageFormat.format(getSetting(provider, SettingCodes.LDAP_BASE_FORMAT, DefaultSettings.LDAP_BASE_FORMAT), new Object[0]);
 	}
 
-	private String getSearchFilter(Object... args) {
-		return MessageFormat.format(searchFilterFormat, args);
+	private static String getSearchFilter(String provider, Object... args) {
+		return MessageFormat.format(getRequiredSetting(provider, SettingCodes.LDAP_SEARCH_FILTER_FORMAT), args);
 	}
 
-	public List<LdapEntryVO> search(final Integer limit, String... filterArgs) {
+	public List<LdapEntryVO> search(String provider, final Integer limit, String... filterArgs) {
 		SearchControls searchControls = new SearchControls();
 		Integer defaultLimit;
 		if (limit != null) {
@@ -92,30 +127,10 @@ public class LdapService {
 		} else {
 			searchControls.setCountLimit(0l);
 		}
-		return ldapTemplate.search(getBase(), getSearchFilter(filterArgs), searchControls, getAttributeMapper());
+		return getLdapTemplate(provider).search(getBase(provider), getSearchFilter(provider, (Object[]) filterArgs), searchControls, getAttributeMapper(provider));
 	}
 
-	public List<LdapEntryVO> searchAuth(String username) {
-		return ldapTemplate.search(getBase(), getAuthFilter(username), getAttributeMapper());
-	}
-
-	public void setAuthFilterFormat(String authFilterFormat) {
-		this.authFilterFormat = authFilterFormat;
-	}
-
-	public void setBaseFormat(String baseFormat) {
-		this.baseFormat = baseFormat;
-	}
-
-	public void setLdapTemplate(LdapTemplate ldapTemplate) {
-		this.ldapTemplate = ldapTemplate;
-	}
-
-	public void setSearchFilterFormat(String searchFilterFormat) {
-		this.searchFilterFormat = searchFilterFormat;
-	}
-
-	public void setSearchResultAttributes(String[] searchResultAttributes) {
-		this.searchResultAttributes = searchResultAttributes;
+	public List<LdapEntryVO> searchAuth(String provider, String username) {
+		return getLdapTemplate(provider).search(getBase(provider), getAuthFilter(provider, username), getAttributeMapper(provider));
 	}
 }
