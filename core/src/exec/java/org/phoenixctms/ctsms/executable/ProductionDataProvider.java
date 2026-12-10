@@ -1730,6 +1730,11 @@ public class ProductionDataProvider {
 				"ctsms-icon-key",
 				true, true,
 				allStaffCategories);
+		createNotificationType(org.phoenixctms.ctsms.enumeration.NotificationType.PASSWORD_CHANGED,
+				org.phoenixctms.ctsms.enumeration.Color.BEIGE,
+				"ctsms-icon-key",
+				true, true,
+				allStaffCategories);
 		createNotificationType(org.phoenixctms.ctsms.enumeration.NotificationType.TRIAL_STATUS_UPDATED,
 				org.phoenixctms.ctsms.enumeration.Color.FLORALWHITE,
 				null,

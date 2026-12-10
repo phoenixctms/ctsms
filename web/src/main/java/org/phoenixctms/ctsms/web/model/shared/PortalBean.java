@@ -84,6 +84,7 @@ public class PortalBean extends ManagedBeanBase {
 						case EXPIRING_PROBAND_AUTO_DELETE:
 							return notification.getProband().isDecrypted() ? notification.getProband().getCategory().getNodeStyleClass() : "ctsms-icon-encrypted";
 						case EXPIRING_PASSWORD:
+						case PASSWORD_CHANGED:
 							return "";
 						case TRIAL_STATUS_UPDATED:
 							return notification.getTrial().getStatus().getNodeStyleClass();
@@ -191,6 +192,7 @@ public class PortalBean extends ManagedBeanBase {
 				case EXPIRING_PROBAND_AUTO_DELETE:
 					return "openProband(" + Long.toString(notification.getProband().getId()) + ")";
 				case EXPIRING_PASSWORD:
+				case PASSWORD_CHANGED:
 					return "openUser(" + Long.toString(notification.getPassword().getInheritedUser().getId()) + ")";
 				case TRIAL_STATUS_UPDATED:
 					return "openTrial(" + Long.toString(notification.getTrial().getId()) + ")";

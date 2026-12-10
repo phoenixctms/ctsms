@@ -443,6 +443,10 @@ public class NotificationDaoImpl
 						messageParameters.get("password_inheriteduser_name"),
 						messageParameters.get(NotificationMessageTemplateParameters.PASSWORD_EXPIRATION_DAYS_LEFT)
 				});
+			case PASSWORD_CHANGED:
+				return L10nUtil.getNotificationSubject(Locales.NOTIFICATION, type.getSubjectL10nKey(), new Object[] {
+						messageParameters.get("password_inheriteduser_name")
+				});
 			case TRIAL_STATUS_UPDATED:
 				return L10nUtil.getNotificationSubject(Locales.NOTIFICATION, type.getSubjectL10nKey(), new Object[] {
 						messageParameters.get("trial_name"),
@@ -528,6 +532,26 @@ public class NotificationDaoImpl
 			return notification;
 		} else {
 			course.removeNotifications(notification);
+			return null;
+		}
+	}
+
+	@Override
+	protected Notification handleAddPasswordChangedNotification(Password password, Date today, Map messageParameters)
+			throws Exception {
+		Staff identity = password.getUser().getIdentity();
+		if (identity == null) {
+			return null; // only the user itself is notified, not the site
+		}
+		Notification notification = Notification.Factory.newInstance();
+		notification.setPassword(password);
+		password.addNotifications(notification);
+		if (setRemainingFields(notification, today, org.phoenixctms.ctsms.enumeration.NotificationType.PASSWORD_CHANGED, messageParameters)) {
+			notification = this.create(notification);
+			createNotificationRecipient(notification, identity);
+			return notification;
+		} else {
+			password.removeNotifications(notification);
 			return null;
 		}
 	}
