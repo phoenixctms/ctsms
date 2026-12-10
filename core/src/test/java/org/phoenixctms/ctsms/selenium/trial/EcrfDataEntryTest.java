@@ -67,6 +67,7 @@ import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.UserInVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
 import org.testng.Assert;
+import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
@@ -294,7 +295,9 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		return connection;
 	}
 
-	protected void finalize() throws Throwable {
+	@Override
+	@AfterClass(alwaysRun = true)
+	public void tearDown() {
 		if (connection != null) {
 			try {
 				connection.close();
@@ -302,7 +305,9 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 			} catch (SQLException ex) {
 				debug(ex.getMessage());
 			}
+			connection = null;
 		}
+		super.tearDown();
 	}
 
 	@Test(description = "Verify the files of the exported FILE values in the zip file uploaded by the eCRF data export, with the file names and MD5s found in the SQLite database.")
@@ -794,7 +799,8 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 
 	private UserOutVO createUser(String name, String password, long departmentId, String departmentPassword) throws Exception {
 		UserInVO newUser = new UserInVO();
-		newUser.setLocale(CommonUtil.localeToString(Locale.getDefault()));
+		// the tests look for the english labels and messages:
+		newUser.setLocale(CommonUtil.localeToString(Locale.ENGLISH));
 		newUser.setTimeZone(CommonUtil.timeZoneToString(TimeZone.getDefault()));
 		newUser.setDateFormat(null);
 		newUser.setDecimalSeparator(null);

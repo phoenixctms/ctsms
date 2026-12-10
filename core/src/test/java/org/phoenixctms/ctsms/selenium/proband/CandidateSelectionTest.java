@@ -48,7 +48,8 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 	private String userPassword;
 	private TrialOutVO trial;
 	private String criteriaCategory;
-	private final static int PROBAND_COUNT = 10;
+	// less probands for a quicker local run:
+	private final static int PROBAND_COUNT = Integer.getInteger("ctsms.test.probandcount", 10);
 	private final static String INQUIRY_FILE = "inquiries.xls";
 	private final static long INQUIRY_COUNT = 36l;
 	private Set<Long> probandIds = new LinkedHashSet<Long>(PROBAND_COUNT);
@@ -731,7 +732,6 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 		actualProbandIds.clear();
 		do {
 			actualProbandIds.addAll(getDatatableRowIds("search_form:proband_result_list"));
-			break;
 		} while (clickDatatableNextPage("search_form:proband_result_list"));
 		LinkedHashSet<Long> diff = new LinkedHashSet<Long>();
 		diff.addAll(getExpectedProbandIds(criteria));
@@ -821,7 +821,8 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 
 	private UserOutVO createUser(String name, String password, long departmentId, String departmentPassword) throws Exception {
 		UserInVO newUser = new UserInVO();
-		newUser.setLocale(CommonUtil.localeToString(Locale.getDefault()));
+		// the tests look for the english labels and messages:
+		newUser.setLocale(CommonUtil.localeToString(Locale.ENGLISH));
 		newUser.setTimeZone(CommonUtil.timeZoneToString(TimeZone.getDefault()));
 		newUser.setDateFormat(null);
 		newUser.setDecimalSeparator(null);

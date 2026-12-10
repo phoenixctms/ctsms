@@ -375,17 +375,14 @@
 			<dependency>
 				<groupId>org.testng</groupId>
 				<artifactId>testng</artifactId>
-				<!-- <version>5.14.6</version> -->
-				<!-- <version>7.6.1</version> -->
-				<version>6.14.3</version>
+				<version>7.12.0</version>
 				<scope>test</scope>
 			</dependency>
 		
 			<dependency>
 			    <groupId>org.seleniumhq.selenium</groupId>
 			    <artifactId>selenium-chrome-driver</artifactId>
-			    <!-- <version>3.141.59</version> -->
-			    <version>4.4.0</version>
+			    <version>4.54.0</version>
 			    <scope>test</scope>
 			</dependency>
 			
@@ -399,8 +396,7 @@
 			<dependency>
 				<groupId>org.seleniumhq.selenium</groupId>
 				<artifactId>selenium-support</artifactId>
-				<!-- <version>3.141.59</version> -->
-				<version>4.4.0</version>
+				<version>4.54.0</version>
 				<scope>test</scope>
 			</dependency>
 
@@ -502,7 +498,18 @@
 				</plugin>
 				<plugin>
 					<artifactId>maven-surefire-plugin</artifactId>
-					<version>2.8</version>
+					<version>3.5.6</version>
+					<configuration>
+						<!-- Spring's and Hibernate's proxies define classes reflectively (Java 17+) -->
+						<argLine>--add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.sql/java.sql=ALL-UNNAMED</argLine>
+						<!-- mvn -pl core surefire:test -DskipTests=false runs the unit tests. the selenium tests
+							(tools/selenium/run.sh, run.cmd) need a running instance and are selected by -Dtest. -->
+						<excludes>
+							<exclude>**/selenium/**</exclude>
+							<exclude>**/domain/test/**</exclude>
+							<exclude>**/service/*/test/**</exclude>
+						</excludes>
+					</configuration>
 				</plugin>
 				<plugin>
 					<artifactId>maven-jar-plugin</artifactId>
@@ -789,7 +796,6 @@
 						</plugin>
 						<plugin>
 							<artifactId>maven-surefire-plugin</artifactId>
-							<version>2.8</version>
 							<configuration>
 								<skipTests>${skipTests}</skipTests>
 								<failIfNoTests>false</failIfNoTests>

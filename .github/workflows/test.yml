@@ -68,6 +68,8 @@ jobs:
           UUID+=$(cat /proc/sys/kernel/random/uuid)
           sed -r -i "s/<application.uuid><\/application.uuid>/<application.uuid>$UUID<\/application.uuid>/" /home/runner/work/ctsms/ctsms/pom.xml
           mvn install -DskipTests --no-transfer-progress -c
+      - name: Run unit tests
+        run: mvn -pl core surefire:test -DskipTests=false --no-transfer-progress
       # The Ubuntu mirror sometimes serves packages very slowly. Keep the downloaded .debs between runs
       # (restored below, saved after the last apt install), so most runs only fetch the package index.
       # apt's own retries plus apt_install.sh (retries the whole install after a minute) ride out mirror
@@ -252,8 +254,8 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_PATH: ${{ secrets.FTP_PATH }}
         run: |
-          /home/runner/work/ctsms/ctsms/.github/workflows/run_selenium_test.sh org.phoenixctms.ctsms.selenium.proband.* "Proband Tests" git@phoenixctms.org
-          /home/runner/work/ctsms/ctsms/.github/workflows/run_selenium_test.sh org.phoenixctms.ctsms.selenium.trial.* "Trial Tests" git@phoenixctms.org
+          /home/runner/work/ctsms/ctsms/.github/workflows/run_selenium_test.sh '**/selenium/proband/*Test' "Proband Tests" git@phoenixctms.org
+          /home/runner/work/ctsms/ctsms/.github/workflows/run_selenium_test.sh '**/selenium/trial/*Test' "Trial Tests" git@phoenixctms.org
 #      - name: test perl selenium remote
 #        run: |
 #          perl /home/runner/work/ctsms/ctsms/.github/workflows/seleniumtest.pl
