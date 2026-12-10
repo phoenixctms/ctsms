@@ -36,6 +36,7 @@ public enum GetParamNames {
 	HYPERLINK_ID("hyperlinkid"),
 	JOURNAL_ENTRY_ID("journalentryid"),
 	SERIES_INDEX("seriesindex"),
+	REPEAT_INDEX("repeatindex"),
 	FILE_ID("fileid"),
 	LOGICAL_PATH("logicalpath"),
 	STAFF_TAG_VALUE_ID("stafftagvalueid"),

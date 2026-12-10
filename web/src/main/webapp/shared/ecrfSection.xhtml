@@ -118,6 +118,10 @@
 										value="#{triallabels.ecrf_field_values_visit_label}" />
 									<h:outputLabel
 										value="#{ecrfSectionBean.visit.title}" />
+									<h:outputLabel rendered="#{not empty ecrfSectionBean.repeatIndex}"
+										value="#{triallabels.ecrf_field_values_repeat_number_label}" />
+									<h:outputLabel rendered="#{not empty ecrfSectionBean.repeatIndex}"
+										value="#{ecrfSectionBean.repeatIndex + 1}" />
 								</h:panelGrid>
 							</h:panelGrid>
 						</p:panel>

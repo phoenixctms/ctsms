@@ -43,9 +43,9 @@ public class EcrfStatusEntryResource {
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("{listEntryId}/{ecrfId}/ecrffieldvalues")
 	public Collection<ECRFFieldValueOutVO> clearEcrfFieldValues(@PathParam("listEntryId") Long listEntryId,
-			@PathParam("ecrfId") Long ecrfId, @QueryParam("visit_id") Long visitId, @QueryParam("section") String section)
+			@PathParam("ecrfId") Long ecrfId, @QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex, @QueryParam("section") String section)
 			throws AuthenticationException, AuthorisationException, ServiceException {
-		return WebUtil.getServiceLocator().getTrialService().clearEcrfFieldValues(auth, listEntryId, ecrfId, visitId, section);
+		return WebUtil.getServiceLocator().getTrialService().clearEcrfFieldValues(auth, listEntryId, ecrfId, visitId, repeatIndex, section);
 	}
 	//@GET
 	//@Produces({ MediaType.APPLICATION_JSON })
@@ -63,9 +63,9 @@ public class EcrfStatusEntryResource {
 	@Path("{listEntryId}/ecrffieldvalue/{ecrfFieldId}") ///{index}")
 	public JsValuesOutVOPage<ECRFFieldValueOutVO, ECRFFieldValueJsonVO> getEcrfFieldValue(
 			@PathParam("listEntryId") Long listEntryId, @PathParam("ecrfFieldId") Long ecrfFieldId,
-			@QueryParam("visit_id") Long visitId, @QueryParam("index") Long index)
+			@QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex, @QueryParam("index") Long index)
 			throws AuthenticationException, AuthorisationException, ServiceException {
-		ECRFFieldValuesOutVO values = WebUtil.getServiceLocator().getTrialService().getEcrfFieldValue(auth, listEntryId, visitId, ecrfFieldId, index);
+		ECRFFieldValuesOutVO values = WebUtil.getServiceLocator().getTrialService().getEcrfFieldValue(auth, listEntryId, visitId, repeatIndex, ecrfFieldId, index);
 		return new JsValuesOutVOPage<ECRFFieldValueOutVO, ECRFFieldValueJsonVO>(values.getPageValues(), values.getJsValues(), null);
 	}
 
@@ -73,10 +73,10 @@ public class EcrfStatusEntryResource {
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("{listEntryId}/{ecrfId}/ecrffieldvalues")
 	public JsValuesOutVOPage<ECRFFieldValueOutVO, ECRFFieldValueJsonVO> getEcrfFieldValues(@PathParam("listEntryId") Long listEntryId, @PathParam("ecrfId") Long ecrfId,
-			@QueryParam("visit_id") Long visitId, @QueryParam("load_all_js_values") Boolean loadAllJsValues, @QueryParam("query") String query, @Context UriInfo uriInfo)
+			@QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex, @QueryParam("load_all_js_values") Boolean loadAllJsValues, @QueryParam("query") String query, @Context UriInfo uriInfo)
 			throws AuthenticationException, AuthorisationException, ServiceException {
-		PSFUriPart psf = new PSFUriPart(uriInfo, "visit_id", "load_all_js_values", "query");
-		ECRFFieldValuesOutVO values = WebUtil.getServiceLocator().getTrialService().getEcrfFieldValues(auth, listEntryId, ecrfId, visitId, true, loadAllJsValues, query, psf);
+		PSFUriPart psf = new PSFUriPart(uriInfo, "visit_id", "repeat_index", "load_all_js_values", "query");
+		ECRFFieldValuesOutVO values = WebUtil.getServiceLocator().getTrialService().getEcrfFieldValues(auth, listEntryId, ecrfId, visitId, repeatIndex, true, loadAllJsValues, query, psf);
 		return new JsValuesOutVOPage<ECRFFieldValueOutVO, ECRFFieldValueJsonVO>(values.getPageValues(), values.getJsValues(), psf);
 	}
 
@@ -84,26 +84,35 @@ public class EcrfStatusEntryResource {
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("{listEntryId}/{ecrfId}/ecrffieldvalues/maxindex")
 	public Long getEcrfFieldValuesSectionMaxIndex(@PathParam("listEntryId") Long listEntryId, @PathParam("ecrfId") Long ecrfId,
-			@QueryParam("visit_id") Long visitId, @QueryParam("section") String section)
+			@QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex, @QueryParam("section") String section)
 			throws AuthenticationException, AuthorisationException, ServiceException {
-		return WebUtil.getServiceLocator().getTrialService().getEcrfFieldValuesSectionMaxIndex(auth, listEntryId, ecrfId, visitId, section);
+		return WebUtil.getServiceLocator().getTrialService().getEcrfFieldValuesSectionMaxIndex(auth, listEntryId, ecrfId, visitId, repeatIndex, section);
+	}
+
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("{listEntryId}/{ecrfId}/maxrepeatindex")
+	public Long getEcrfMaxRepeatIndex(@PathParam("listEntryId") Long listEntryId, @PathParam("ecrfId") Long ecrfId,
+			@QueryParam("visit_id") Long visitId)
+			throws AuthenticationException, AuthorisationException, ServiceException {
+		return WebUtil.getServiceLocator().getTrialService().getEcrfMaxRepeatIndex(auth, listEntryId, ecrfId, visitId);
 	}
 
 	@GET
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("{listEntryId}/{ecrfId}")
 	public ECRFStatusEntryVO getEcrfStatusEntry(@PathParam("listEntryId") Long listEntryId,
-			@PathParam("ecrfId") Long ecrfId, @QueryParam("visit_id") Long visitId)
+			@PathParam("ecrfId") Long ecrfId, @QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex)
 			throws AuthenticationException, AuthorisationException, ServiceException {
-		return WebUtil.getServiceLocator().getTrialService().getEcrfStatusEntry(auth, listEntryId, ecrfId, visitId);
+		return WebUtil.getServiceLocator().getTrialService().getEcrfStatusEntry(auth, listEntryId, ecrfId, visitId, repeatIndex);
 	}
 
 	@GET
 	@Path("{listEntryId}/ecrfpdf/{ecrfId}")
 	public Response renderEcrf(@PathParam("listEntryId") Long listEntryId, @PathParam("ecrfId") Long ecrfId,
-			@QueryParam("visit_id") Long visitId, @QueryParam("blank") Boolean blank) throws AuthenticationException,
+			@QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex, @QueryParam("blank") Boolean blank) throws AuthenticationException,
 			AuthorisationException, ServiceException {
-		ECRFPDFVO vo = WebUtil.getServiceLocator().getTrialService().renderEcrf(auth, listEntryId, ecrfId, visitId, null, blank);
+		ECRFPDFVO vo = WebUtil.getServiceLocator().getTrialService().renderEcrf(auth, listEntryId, ecrfId, visitId, repeatIndex, null, blank);
 		// http://stackoverflow.com/questions/9204287/how-to-return-a-png-image-from-jersey-rest-service-method-to-the-browser
 		// non-streamed
 		ResponseBuilder response = Response.ok(vo.getDocumentDatas(), vo.getContentType().getMimeType());
@@ -115,8 +124,8 @@ public class EcrfStatusEntryResource {
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("{listEntryId}/ecrfpdf/{ecrfId}")
 	public ECRFPDFVO renderEcrfHead(@PathParam("listEntryId") Long listEntryId, @PathParam("ecrfId") Long ecrfId,
-			@QueryParam("visit_id") Long visitId, @QueryParam("blank") Boolean blank) throws AuthenticationException, AuthorisationException, ServiceException {
-		ECRFPDFVO result = WebUtil.getServiceLocator().getTrialService().renderEcrf(auth, listEntryId, ecrfId, visitId, null, blank);
+			@QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex, @QueryParam("blank") Boolean blank) throws AuthenticationException, AuthorisationException, ServiceException {
+		ECRFPDFVO result = WebUtil.getServiceLocator().getTrialService().renderEcrf(auth, listEntryId, ecrfId, visitId, repeatIndex, null, blank);
 		result.setDocumentDatas(null);
 		return result;
 	}
@@ -125,8 +134,8 @@ public class EcrfStatusEntryResource {
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("{listEntryId}/ecrfpdf/{ecrfId}/head")
 	public ECRFPDFVO renderEcrfVO(@PathParam("listEntryId") Long listEntryId, @PathParam("ecrfId") Long ecrfId,
-			@QueryParam("visit_id") Long visitId, @QueryParam("blank") Boolean blank) throws AuthenticationException, AuthorisationException, ServiceException {
-		ECRFPDFVO result = WebUtil.getServiceLocator().getTrialService().renderEcrf(auth, listEntryId, ecrfId, visitId, null, blank);
+			@QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex, @QueryParam("blank") Boolean blank) throws AuthenticationException, AuthorisationException, ServiceException {
+		ECRFPDFVO result = WebUtil.getServiceLocator().getTrialService().renderEcrf(auth, listEntryId, ecrfId, visitId, repeatIndex, null, blank);
 		result.setDocumentDatas(null);
 		return result;
 	}
@@ -135,7 +144,7 @@ public class EcrfStatusEntryResource {
 	@Path("{listEntryId}/ecrfpdf")
 	public Response renderEcrfs(@PathParam("listEntryId") Long listEntryId,
 			@QueryParam("done") Boolean done, @QueryParam("blank") Boolean blank) throws AuthenticationException, AuthorisationException, ServiceException {
-		ECRFPDFVO vo = WebUtil.getServiceLocator().getTrialService().renderEcrfs(auth, null, listEntryId, null, null, null, null, done, null, null, null, blank);
+		ECRFPDFVO vo = WebUtil.getServiceLocator().getTrialService().renderEcrfs(auth, null, listEntryId, null, null, null, null, null, done, null, null, null, blank);
 		// http://stackoverflow.com/questions/9204287/how-to-return-a-png-image-from-jersey-rest-service-method-to-the-browser
 		// non-streamed
 		ResponseBuilder response = Response.ok(vo.getDocumentDatas(), vo.getContentType().getMimeType());
@@ -148,7 +157,7 @@ public class EcrfStatusEntryResource {
 	@Path("{listEntryId}/ecrfpdf")
 	public ECRFPDFVO renderEcrfsHead(@PathParam("listEntryId") Long listEntryId,
 			@QueryParam("done") Boolean done, @QueryParam("blank") Boolean blank) throws AuthenticationException, AuthorisationException, ServiceException {
-		ECRFPDFVO result = WebUtil.getServiceLocator().getTrialService().renderEcrfs(auth, null, listEntryId, null, null, null, null, done, null, null, null, blank);
+		ECRFPDFVO result = WebUtil.getServiceLocator().getTrialService().renderEcrfs(auth, null, listEntryId, null, null, null, null, null, done, null, null, null, blank);
 		result.setDocumentDatas(null);
 		return result;
 	}
@@ -158,7 +167,7 @@ public class EcrfStatusEntryResource {
 	@Path("{listEntryId}/ecrfpdf/head")
 	public ECRFPDFVO renderEcrfsVO(@PathParam("listEntryId") Long listEntryId,
 			@QueryParam("done") Boolean done, @QueryParam("blank") Boolean blank) throws AuthenticationException, AuthorisationException, ServiceException {
-		ECRFPDFVO result = WebUtil.getServiceLocator().getTrialService().renderEcrfs(auth, null, listEntryId, null, null, null, null, done, null, null, null, blank);
+		ECRFPDFVO result = WebUtil.getServiceLocator().getTrialService().renderEcrfs(auth, null, listEntryId, null, null, null, null, null, done, null, null, null, blank);
 		result.setDocumentDatas(null);
 		return result;
 	}
@@ -167,9 +176,9 @@ public class EcrfStatusEntryResource {
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("{listEntryId}/{ecrfId}")
 	public ECRFStatusEntryVO setEcrfStatusEntry(@PathParam("listEntryId") Long listEntryId, @PathParam("ecrfId") Long ecrfId,
-			@QueryParam("visit_id") Long visitId, @QueryParam("version") Long version, @QueryParam("ecrf_status_type_id") Long ecrfStatusTypeId,
+			@QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex, @QueryParam("version") Long version, @QueryParam("ecrf_status_type_id") Long ecrfStatusTypeId,
 			@QueryParam("proband_list_status_entry_id") Long probandListStatusEntryId)
 			throws AuthenticationException, AuthorisationException, ServiceException {
-		return WebUtil.getServiceLocator().getTrialService().setEcrfStatusEntry(auth, listEntryId, ecrfId, visitId, version, ecrfStatusTypeId, probandListStatusEntryId);
+		return WebUtil.getServiceLocator().getTrialService().setEcrfStatusEntry(auth, listEntryId, ecrfId, visitId, repeatIndex, version, ecrfStatusTypeId, probandListStatusEntryId);
 	}
 }

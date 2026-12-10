@@ -80,6 +80,7 @@ public class EcrfFieldStatusEntryBean extends EcrfFieldStatusEntryBeanBase {
 	protected void initSpecificSets() {
 		ecrfFieldStatusEntryModel.setListEntryId(in.getListEntryId());
 		ecrfFieldStatusEntryModel.setVisitId(in.getVisitId());
+		ecrfFieldStatusEntryModel.setRepeatIndex(in.getRepeatIndex());
 		ecrfFieldStatusEntryModel.setEcrfFieldId(in.getEcrfFieldId());
 		ecrfFieldStatusEntryModel.setIndex(in.getIndex());
 		ecrfFieldStatusEntryModel.updateRowCount();
@@ -95,5 +96,9 @@ public class EcrfFieldStatusEntryBean extends EcrfFieldStatusEntryBeanBase {
 
 	public void setVisitId(Long visitId) {
 		this.visitId = visitId;
+	}
+
+	public void setRepeatIndex(Long repeatIndex) {
+		this.repeatIndex = repeatIndex;
 	}
 }

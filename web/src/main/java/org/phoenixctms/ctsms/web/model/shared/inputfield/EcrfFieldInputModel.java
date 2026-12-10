@@ -428,7 +428,7 @@ public class EcrfFieldInputModel extends InputModel {
 			setLastFieldStatus(null);
 			try {
 				ECRFFieldValuesOutVO values = WebUtil.getServiceLocator().getTrialService()
-						.getEcrfFieldValue(WebUtil.getAuthentication(), ecrfFieldValue.getListEntryId(), ecrfFieldValue.getVisitId(), ecrfFieldValue.getEcrfFieldId(),
+						.getEcrfFieldValue(WebUtil.getAuthentication(), ecrfFieldValue.getListEntryId(), ecrfFieldValue.getVisitId(), ecrfFieldValue.getRepeatIndex(), ecrfFieldValue.getEcrfFieldId(),
 								ecrfFieldValue.getIndex());
 				ECRFFieldValueOutVO out = values.getPageValues().iterator().next();
 				EcrfFieldValueBean.copyEcrfFieldValueOutToIn(ecrfFieldValue, out);

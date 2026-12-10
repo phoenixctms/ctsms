@@ -44,6 +44,12 @@
 			</f:facet>
 			<h:outputText value="#{visit.vo.title}" />
 		</p:column>
+		<p:column rendered="#{showVisit}">
+			<f:facet name="header">
+				<h:outputText value="#{triallabels.ecrf_list_repeat_number_column}" />
+			</f:facet>
+			<h:outputText value="#{repeatNumber}" />
+		</p:column>
 		<p:column rendered="#{showVisits}" filterBy="#{ecrf.vo.visits.title}">
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.ecrf_list_visits_title_column}" />
@@ -106,6 +112,17 @@
 			<ui:include src="listBooleanIcon.xhtml">
 				<ui:param name="value"
 					value="#{ecrf.vo.enableBrowserFieldCalculation}" />
+			</ui:include>
+		</p:column>
+		<p:column rendered="#{showRepeatable}"
+			sortBy="#{ecrf.vo.repeatable}">
+			<f:facet name="header">
+				<h:outputText
+					value="#{triallabels.ecrf_list_repeatable_column}" />
+			</f:facet>
+			<ui:include src="listBooleanIcon.xhtml">
+				<ui:param name="value"
+					value="#{ecrf.vo.repeatable}" />
 			</ui:include>
 		</p:column>
 

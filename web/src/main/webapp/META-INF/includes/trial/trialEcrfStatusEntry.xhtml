@@ -308,7 +308,7 @@
 					var="ecrfVisit" value="#{trialEcrfStatusEntryBean.ecrfVisitModel}"
 					id="trialecrfstatus_ecrf_list" selectionMode="single"
 					selection="#{trialEcrfStatusEntryBean.selectedEcrfVisit}"
-					rowStyleClass="#{ecrfVisit.ecrf.deferredDelete ? 'ctsms-strikethrough' : ''} #{applicationScopeBean.ecrfStatusEntryToColor(trialEcrfStatusEntryBean.getEcrfStatusEntry(ecrfVisit.ecrf,ecrfVisit.visit))}#{rowBgColorAlpha}">
+					rowStyleClass="#{ecrfVisit.ecrf.deferredDelete ? 'ctsms-strikethrough' : ''} #{applicationScopeBean.ecrfStatusEntryToColor(trialEcrfStatusEntryBean.getEcrfStatusEntry(ecrfVisit))}#{rowBgColorAlpha}">
 					<p:ajax event="page" listener="#{trialEcrfStatusEntryBean.ecrfVisitModel.handlePageChanged}" />
 					<p:ajax event="rowSelect"
 						update=":tabView:trialecrfstatusentry_form:ecrf_header,:tabView:trialecrfstatusentry_form:ecrffield_input_grid"
@@ -335,6 +335,7 @@
 					<ui:include src="../shared/ecrfTableColumns.xhtml">
 						<ui:param name="ecrf" value="#{trialEcrfStatusEntryBean.ecrfVisitModel.ecrfToVo(ecrfVisit.ecrf)}" />
 						<ui:param name="visit" value="#{trialEcrfStatusEntryBean.ecrfVisitModel.visitToVo(ecrfVisit.visit)}" />					
+						<ui:param name="repeatNumber" value="#{empty ecrfVisit.repeatIndex ? '' : ecrfVisit.repeatIndex + 1}" />
 						<ui:param name="ecrfSelectionBean"
 							value="#{trialEcrfStatusEntryBean}" />
 						<ui:param name="showRevision" value="true" />
@@ -359,13 +360,13 @@
 						<f:attribute name="visibleDefault" value="false" />
 						<ui:include src="../shared/listEcrfFieldStatusIcons.xhtml">
 							<ui:param name="validationStatus"
-								value="#{trialEcrfStatusEntryBean.getEcrfStatusEntry(ecrfVisit.ecrf,ecrfVisit.visit).validationStatus}" />
+								value="#{trialEcrfStatusEntryBean.getEcrfStatusEntry(ecrfVisit).validationStatus}" />
 							<ui:param name="showNew" value="true" />
 							<ui:param name="showUpdate" value="true" />
 							<ui:param name="showProposed" value="true" />
 							<ui:param name="showResolved" value="true" />
 							<ui:param name="value"
-								value="#{trialEcrfStatusEntryBean.getEcrfFieldStatusCount(ecrfVisit.ecrf,ecrfVisit.visit,'VALIDATION')}" />
+								value="#{trialEcrfStatusEntryBean.getEcrfFieldStatusCount(ecrfVisit,'VALIDATION')}" />
 							<ui:param name="idSuffix" value="validation" />
 						</ui:include>
 					</p:column>
@@ -379,9 +380,9 @@
 						<f:attribute name="visibleDefault" value="false" />
 						<ui:include src="../shared/listEcrfValidationTimestamp.xhtml">
 							<ui:param name="validationStatus"
-								value="#{trialEcrfStatusEntryBean.getEcrfStatusEntry(ecrfVisit.ecrf,ecrfVisit.visit).validationStatus}" />
+								value="#{trialEcrfStatusEntryBean.getEcrfStatusEntry(ecrfVisit).validationStatus}" />
 							<ui:param name="value"
-								value="#{trialEcrfStatusEntryBean.getEcrfStatusEntry(ecrfVisit.ecrf,ecrfVisit.visit).validationTimestamp}" />
+								value="#{trialEcrfStatusEntryBean.getEcrfStatusEntry(ecrfVisit).validationTimestamp}" />
 						</ui:include>
 					</p:column>
 
@@ -395,13 +396,13 @@
 						<f:attribute name="visibleDefault" value="false" />
 						<ui:include src="../shared/listEcrfFieldStatusIcons.xhtml">
 							<ui:param name="validationStatus"
-								value="#{trialEcrfStatusEntryBean.getEcrfStatusEntry(ecrfVisit.ecrf,ecrfVisit.visit).validationStatus}" />
+								value="#{trialEcrfStatusEntryBean.getEcrfStatusEntry(ecrfVisit).validationStatus}" />
 							<ui:param name="showNew" value="true" />
 							<ui:param name="showUpdate" value="true" />
 							<ui:param name="showProposed" value="true" />
 							<ui:param name="showResolved" value="true" />
 							<ui:param name="value"
-								value="#{trialEcrfStatusEntryBean.getEcrfFieldStatusCount(ecrfVisit.ecrf,ecrfVisit.visit,'QUERY')}" />
+								value="#{trialEcrfStatusEntryBean.getEcrfFieldStatusCount(ecrfVisit,'QUERY')}" />
 							<ui:param name="idSuffix" value="query" />
 						</ui:include>
 					</p:column>
@@ -415,8 +416,8 @@
 						</f:facet>
 						<f:attribute name="visibleDefault" value="false" />
 						<h:outputText
-							rendered="#{trialEcrfStatusEntryBean.getEcrfFieldStatusCount(ecrfVisit.ecrf,ecrfVisit.visit,'ANNOTATION').total > 0}"
-							value="#{trialEcrfStatusEntryBean.getEcrfFieldStatusCount(ecrfVisit.ecrf,ecrfVisit.visit,'ANNOTATION').total}" />
+							rendered="#{trialEcrfStatusEntryBean.getEcrfFieldStatusCount(ecrfVisit,'ANNOTATION').total > 0}"
+							value="#{trialEcrfStatusEntryBean.getEcrfFieldStatusCount(ecrfVisit,'ANNOTATION').total}" />
 					</p:column>
 
 					<p:column>
@@ -426,13 +427,13 @@
 						</f:facet>
 						<ui:include src="../shared/listEcrfFieldStatusIcons.xhtml">
 							<ui:param name="validationStatus"
-								value="#{trialEcrfStatusEntryBean.getEcrfStatusEntry(ecrfVisit.ecrf,ecrfVisit.visit).validationStatus}" />
+								value="#{trialEcrfStatusEntryBean.getEcrfStatusEntry(ecrfVisit).validationStatus}" />
 							<ui:param name="showNew" value="true" />
 							<ui:param name="showUpdate" value="true" />
 							<ui:param name="showProposed" value="true" />
 							<ui:param name="showResolved" value="true" />
 							<ui:param name="value"
-								value="#{trialEcrfStatusEntryBean.getEcrfFieldStatusCount(ecrfVisit.ecrf,ecrfVisit.visit,'VALIDATION, QUERY')}" />
+								value="#{trialEcrfStatusEntryBean.getEcrfFieldStatusCount(ecrfVisit,'VALIDATION, QUERY')}" />
 							<ui:param name="idSuffix" value="ecrfTotal" />
 						</ui:include>
 					</p:column>
@@ -445,9 +446,9 @@
 						</f:facet>
 						<ui:include src="../shared/listIcon.xhtml">
 							<ui:param name="label"
-								value="#{trialEcrfStatusEntryBean.getEcrfStatusTypeLabel(trialEcrfStatusEntryBean.getEcrfStatusEntry(ecrfVisit.ecrf,ecrfVisit.visit).status)}" />
+								value="#{trialEcrfStatusEntryBean.getEcrfStatusTypeLabel(trialEcrfStatusEntryBean.getEcrfStatusEntry(ecrfVisit).status)}" />
 							<ui:param name="icon"
-								value="#{trialEcrfStatusEntryBean.getEcrfStatusEntry(ecrfVisit.ecrf,ecrfVisit.visit).status.nodeStyleClass}" />
+								value="#{trialEcrfStatusEntryBean.getEcrfStatusEntry(ecrfVisit).status.nodeStyleClass}" />
 							<ui:param name="rendered" value="true" />
 							<ui:param name="uiicon" value="true" />
 						</ui:include>
@@ -459,7 +460,7 @@
 								value="#{triallabels.trialecrfstatus_ecrf_list_ecrf_status_modified_user_column}" />
 						</f:facet>
 						<h:outputText
-							value="#{applicationScopeBean.getIdentityString(trialEcrfStatusEntryBean.getEcrfStatusEntry(ecrfVisit.ecrf,ecrfVisit.visit).modifiedUser)}" />
+							value="#{applicationScopeBean.getIdentityString(trialEcrfStatusEntryBean.getEcrfStatusEntry(ecrfVisit).modifiedUser)}" />
 					</p:column>
 					<p:column>
 						<f:facet name="header">
@@ -467,7 +468,7 @@
 								value="#{triallabels.trialecrfstatus_ecrf_list_ecrf_status_modified_timestamp_column}" />
 						</f:facet>
 						<h:outputText
-							value="#{trialEcrfStatusEntryBean.getEcrfStatusEntry(ecrfVisit.ecrf,ecrfVisit.visit).modifiedTimestamp}">
+							value="#{trialEcrfStatusEntryBean.getEcrfStatusEntry(ecrfVisit).modifiedTimestamp}">
 							<f:converter converterId="ctsms.DateTime" />
 							<f:attribute name="timeZone"
 								value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
@@ -481,18 +482,17 @@
 								value="#{triallabels.trialecrfstatus_ecrf_list_ecrf_progress_column}" />
 						</f:facet>
 						<p:progressBar
-							widgetVar="progressBar_#{trialEcrfStatusEntryBean.selectedProbandListEntry.id}_#{ecrfVisit.ecrf.id}#{empty ecrfVisit.visit ? '' : '_'}#{empty ecrfVisit.visit ? '' : ecrfVisit.visit.id}"
+							widgetVar="progressBar_#{trialEcrfStatusEntryBean.selectedProbandListEntry.id}_#{ecrfVisit.ecrf.id}#{empty ecrfVisit.visit ? '' : '_'}#{empty ecrfVisit.visit ? '' : ecrfVisit.visit.id}#{empty ecrfVisit.repeatIndex ? '' : '_r'}#{ecrfVisit.repeatIndex}"
 							ajax="false"
-							labelTemplate="#{trialEcrfStatusEntryBean.getEcrfProgressLabel(ecrfVisit.ecrf,ecrfVisit.visit)}"
-							value="#{trialEcrfStatusEntryBean.getEcrfProgressValue(ecrfVisit.ecrf,ecrfVisit.visit)}" />
+							labelTemplate="#{trialEcrfStatusEntryBean.getEcrfProgressLabel(ecrfVisit)}"
+							value="#{trialEcrfStatusEntryBean.getEcrfProgressValue(ecrfVisit)}" />
 					</p:column>
 
 					<p:rowExpansion rendered="#{sessionScopeBean.columnManager.getVisibleMap(':tabView:trialecrfstatusentry_form:trialecrfstatus_ecrf_list')['triallabels.trialecrfstatus_ecrf_list_rowexpansion_column']}">
 						<ui:include src="../shared/auditTrailEcrfLog.xhtml">
 							<ui:param name="ecrfStatusEntryBean"
 								value="#{trialEcrfStatusEntryBean}" />
-							<ui:param name="ecrf" value="#{ecrfVisit.ecrf}" />
-							<ui:param name="visit" value="#{ecrfVisit.visit}" />
+							<ui:param name="ecrfVisit" value="#{ecrfVisit}" />
 						</ui:include>
 					</p:rowExpansion>
 
@@ -620,6 +620,10 @@
 										value="#{triallabels.ecrf_field_values_visit_label}" />
 									<h:outputLabel
 										value="#{trialEcrfStatusEntryBean.visit.title}" />
+									<h:outputLabel rendered="#{trialEcrfStatusEntryBean.ecrfRepeatable}"
+										value="#{triallabels.ecrf_field_values_repeat_number_label}" />
+									<h:outputLabel rendered="#{trialEcrfStatusEntryBean.ecrfRepeatable}"
+										value="#{trialEcrfStatusEntryBean.ecrfRepeatNumber}" />
 								</h:panelGrid>
 							</h:panelGrid>
 						</h:panelGrid>
@@ -761,6 +765,15 @@
 									icon="ctsms-menubar-icon ui-icon-trash" url="#" ajax="false" />
 							</p:splitButton>
 
+							<p:commandButton process="@this"
+								value="#{triallabels.add_ecrf_entry_button_label}"
+								title="#{triallabels.add_ecrf_entry_button_title}"
+								actionListener="#{trialEcrfStatusEntryBean.addEcrfEntry}"
+								oncomplete="FieldCalculation.handleInitInputFieldVariables(xhr, status, args)"
+								icon="ui-icon ui-icon-plusthick" ajax="true"
+								rendered="#{trialEcrfStatusEntryBean.ecrfRepeatable}"
+								disabled="#{!trialEcrfStatusEntryBean.addEcrfEntryEnabled}"
+								update="trialecrfstatus_ecrf_list,section_filter,ecrf_detail,ecrf_title,ecrffield_input_grid" />
 							<p:commandButton process="@this"
 								value="#{labels.load_button_label}"
 								actionListener="#{trialEcrfStatusEntryBean.load}"

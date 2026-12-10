@@ -2191,16 +2191,29 @@ public final class WebUtil {
 		return null;
 	}
 
-	public static Long getEcrfFieldStatusEntryCount(ECRFFieldStatusQueue queue, Long trialId, Long probandListEntryId, Long ecrfId, Long visitId, boolean last) {
+	public static Long getEcrfFieldStatusEntryCount(ECRFFieldStatusQueue queue, Long trialId, Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, boolean last) {
 		if (trialId != null || probandListEntryId != null || ecrfId != null) {
 			try {
-				return getServiceLocator().getTrialService().getEcrfFieldStatusEntryCount(getAuthentication(), queue, trialId, null, probandListEntryId, ecrfId, visitId, last);
+				return getServiceLocator().getTrialService().getEcrfFieldStatusEntryCount(getAuthentication(), queue, trialId, null, probandListEntryId, ecrfId, visitId, repeatIndex, last);
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			} catch (AuthenticationException e) {
 				publishException(e);
 			}
 		}
 		return null;
+	}
+
+	public static String getEcrfEntryKey(Long visitId, Long repeatIndex) {
+		// an entry of an eCRF is identified by the visit and the repeat index (both optional)
+		StringBuilder sb = new StringBuilder();
+		if (visitId != null) {
+			sb.append(Long.toString(visitId));
+		}
+		sb.append(ID_SEPARATOR_STRING);
+		if (repeatIndex != null) {
+			sb.append(Long.toString(repeatIndex));
+		}
+		return sb.toString();
 	}
 
 	public static String getEcrfFieldStatusQueueName(ECRFFieldStatusQueue queue) {
@@ -2242,10 +2255,10 @@ public final class WebUtil {
 		return null;
 	}
 
-	public static ECRFProgressVO getEcrfProgress(Long listEntryId, Long ecrfId, Long visitId, boolean sectionDetail) {
+	public static ECRFProgressVO getEcrfProgress(Long listEntryId, Long ecrfId, Long visitId, Long repeatIndex, boolean sectionDetail) {
 		if (listEntryId != null && ecrfId != null) {
 			try {
-				return getServiceLocator().getTrialService().getEcrfProgress(getAuthentication(), listEntryId, ecrfId, visitId, sectionDetail);
+				return getServiceLocator().getTrialService().getEcrfProgress(getAuthentication(), listEntryId, ecrfId, visitId, repeatIndex, sectionDetail);
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			} catch (AuthenticationException e) {
 				publishException(e);
@@ -2272,6 +2285,7 @@ public final class WebUtil {
 					.append(ecrfFieldStatusEntry.getListEntry().getId())
 					.append(ecrfFieldStatusEntry.getEcrfField().getEcrf().getId())
 					.append(ecrfFieldStatusEntry.getVisit() != null ? ecrfFieldStatusEntry.getVisit().getId() : null)
+					.append(ecrfFieldStatusEntry.getRepeatIndex())
 					.append(ecrfFieldStatusEntry.getEcrfField().getSection())
 					.append(ecrfFieldStatusEntry.getIndex())
 					.toHashCode();
@@ -2283,10 +2297,10 @@ public final class WebUtil {
 		return getEcrfSectionHashCode(getEcrfFieldStatusEntry(ecrfFieldStatusEntryId));
 	}
 
-	public static ECRFStatusEntryVO getEcrfStatusEntry(Long listEntryId, Long ecrfId, Long visitId) {
+	public static ECRFStatusEntryVO getEcrfStatusEntry(Long listEntryId, Long ecrfId, Long visitId, Long repeatIndex) {
 		if (ecrfId != null && listEntryId != null) {
 			try {
-				return getServiceLocator().getTrialService().getEcrfStatusEntry(getAuthentication(), listEntryId, ecrfId, visitId);
+				return getServiceLocator().getTrialService().getEcrfStatusEntry(getAuthentication(), listEntryId, ecrfId, visitId, repeatIndex);
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			} catch (AuthenticationException e) {
 				publishException(e);

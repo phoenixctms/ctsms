@@ -57,17 +57,21 @@ public class EcrfVisitLazyModel extends LazyDataModel<ECRFVisitVO> implements Se
 	public ECRFVisitVO getRowData(String key) {
 		ECRFOutVO ecrf = null;
 		VisitOutVO visit = null;
+		Long repeatIndex = null;
 		if (key != null && key.length() > 0) {
-			String[] ids = WebUtil.ID_SEPARATOR_REGEXP.split(key, 2);
+			String[] ids = WebUtil.ID_SEPARATOR_REGEXP.split(key, 3);
 			if (ids.length > 0) {
 				ecrf = WebUtil.getEcrf(WebUtil.stringToLong(ids[0]));
 			}
 			if (ids.length > 1) {
 				visit = WebUtil.getVisit(WebUtil.stringToLong(ids[1]));
 			}
+			if (ids.length > 2) {
+				repeatIndex = WebUtil.stringToLong(ids[2]);
+			}
 		}
 		if (ecrf != null) {
-			return new ECRFVisitVO(ecrf, visit);
+			return new ECRFVisitVO(ecrf, visit, repeatIndex);
 		}
 		return null;
 	}
@@ -78,6 +82,10 @@ public class EcrfVisitLazyModel extends LazyDataModel<ECRFVisitVO> implements Se
 		sb.append(WebUtil.ID_SEPARATOR_STRING);
 		if (element.getVisit() != null) {
 			sb.append(Long.toString(element.getVisit().getId()));
+		}
+		sb.append(WebUtil.ID_SEPARATOR_STRING);
+		if (element.getRepeatIndex() != null) {
+			sb.append(Long.toString(element.getRepeatIndex()));
 		}
 		return sb.toString();
 	}
