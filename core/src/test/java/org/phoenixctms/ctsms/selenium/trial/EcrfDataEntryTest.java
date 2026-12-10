@@ -656,7 +656,7 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		clickDatatableRow("tabView:trialecrfstatusentry_form:trialecrfstatus_proband_list", 0);
 		// without an entry the repeatable eCRF has one (blank) row:
 		filterDatatable(ECRF_LIST_ID, "Name", REPEATABLE_ECRF_NAME);
-		Assert.assertEquals(getCountFromDatatableHead(ECRF_LIST_ID).intValue(), 1, "eCRF list rows without an entry:");
+		Assert.assertEquals(getDatatableColumnValues(ECRF_LIST_ID, "Entry").toString(), "[1]", "eCRF list rows without an entry:");
 		int rowNum = 0;
 		clickDatatableRow(ECRF_LIST_ID, rowNum);
 		Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "eCRF name"), REPEATABLE_ECRF_NAME, "eCRF name of row " + rowNum + ":");
@@ -664,14 +664,14 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		if (!saveRepeatableEcrfValue(REPEATABLE_ECRF_VALUES[0])) {
 			return;
 		}
-		Assert.assertEquals(getCountFromDatatableHead(ECRF_LIST_ID).intValue(), rowNum + 1, "eCRF list rows with one entry:");
+		Assert.assertEquals(getDatatableColumnValues(ECRF_LIST_ID, "Entry").toString(), "[1]", "eCRF list rows with one entry:");
 		clickButton("tabView:trialecrfstatusentry_form:addEcrfEntry");
 		Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "Entry"), "2", "entry number of the second entry:");
 		Assert.assertEquals(getRepeatableEcrfValue(), "", "value of the new entry:");
 		if (!saveRepeatableEcrfValue(REPEATABLE_ECRF_VALUES[1])) {
 			return;
 		}
-		Assert.assertEquals(getCountFromDatatableHead(ECRF_LIST_ID).intValue(), rowNum + 2, "eCRF list rows with two entries:");
+		Assert.assertEquals(getDatatableColumnValues(ECRF_LIST_ID, "Entry").toString(), "[1, 2]", "eCRF list rows with two entries:");
 		for (int i = 0; i < REPEATABLE_ECRF_VALUES.length; i++) {
 			clickDatatableRow(ECRF_LIST_ID, rowNum + i);
 			Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "Entry"), Integer.toString(i + 1), "entry number of row " + (rowNum + i) + ":");
