@@ -219,6 +219,7 @@ public abstract class EntitySignature extends GraphEnumerator {
 								CommonUtil.trialOutVOToString(signature.getTrial()), dateTimeFormat.format(signature.getTimestamp()));
 					}
 				case ECRF_SIGNATURE:
+				case ECRF_SIGNATURE_V2:
 					if (signature.getVerified()) {
 						if (signature.getValid()) {
 							return L10nUtil.getMessage(MessageCodes.ECRF_SIGNATURE_VALID_DESCRIPTION, DefaultMessages.ECRF_SIGNATURE_VALID_DESCRIPTION,

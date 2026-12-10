@@ -18,7 +18,6 @@ import org.phoenixctms.ctsms.util.Settings.Bundle;
 
 public class TrialSignature extends EntitySignature {
 
-	public final static long FORMAT_VERSION = 1l;
 	private final static HashMap<Class, HashSet<String>> FIELDS_BLACKLIST_MAP = new HashMap<Class, HashSet<String>>();
 	static {
 		addFieldToMap(FIELDS_BLACKLIST_MAP, Signature.class, null);

@@ -16,6 +16,7 @@ import org.phoenixctms.ctsms.domain.InputFieldSelectionSetValue;
 import org.phoenixctms.ctsms.domain.InputFieldValue;
 import org.phoenixctms.ctsms.domain.Proband;
 import org.phoenixctms.ctsms.domain.Signature;
+import org.phoenixctms.ctsms.enumeration.SignatureModule;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
@@ -54,23 +55,23 @@ public class EcrfSignature extends EntitySignature {
 		}
 	}
 
-	// version of the signed fields, stored with each signature: a change of the fields below needs a new version,
-	// signatures are verified with the fields of their version.
-	// 1: the time value of a field is not signed
-	// 2: with the time value
-	public final static long FORMAT_VERSION = 2l;
+	// the signed fields are fixed per signature module: a change of the fields below needs a new module literal
+	// (the field names and values of every field value are signed, also empty ones), signatures are verified with the fields of their module.
+	// ECRF_SIGNATURE: the time value of a field is not signed
+	// ECRF_SIGNATURE_V2: with the time value
+	public final static SignatureModule MODULE = SignatureModule.ECRF_SIGNATURE_V2;
 
-	public static class Format1 extends EcrfSignature {
+	public static class V1 extends EcrfSignature {
 
 		@Override
 		protected boolean isFieldOmitted(Class graph, String field) {
-			return super.isFieldOmitted(graph, field) || fieldMapContains(FORMAT_1_OMITTED_FIELDS_MAP, graph, field);
+			return super.isFieldOmitted(graph, field) || fieldMapContains(V1_OMITTED_FIELDS_MAP, graph, field);
 		}
 	}
 
-	private final static HashMap<Class, HashSet<String>> FORMAT_1_OMITTED_FIELDS_MAP = new HashMap<Class, HashSet<String>>();
+	private final static HashMap<Class, HashSet<String>> V1_OMITTED_FIELDS_MAP = new HashMap<Class, HashSet<String>>();
 	static {
-		addFieldToMap(FORMAT_1_OMITTED_FIELDS_MAP, InputFieldValue.class, "timeValue");
+		addFieldToMap(V1_OMITTED_FIELDS_MAP, InputFieldValue.class, "timeValue");
 	}
 	private final static HashMap<Class, HashSet<String>> FIELDS_WHITELIST_MAP = new HashMap<Class, HashSet<String>>();
 	static {
@@ -113,13 +114,19 @@ public class EcrfSignature extends EntitySignature {
 						statusEntry.getVisit() != null ? statusEntry.getVisit().getId() : null, statusEntry.getRepeatIndex(), true, null));
 	}
 
-	private static Class getSignatureClass(long formatVersion) {
-		if (formatVersion == FORMAT_VERSION) {
-			return EcrfSignature.class;
-		} else if (formatVersion == 1l) {
-			return Format1.class;
+	private static Class getSignatureClass(SignatureModule module) {
+		switch (module) {
+			case ECRF_SIGNATURE:
+				return V1.class;
+			case ECRF_SIGNATURE_V2:
+				return EcrfSignature.class;
+			default:
+				throw new IllegalArgumentException("no eCRF signature: " + module);
 		}
-		throw new IllegalArgumentException("unknown eCRF signature format version " + formatVersion);
+	}
+
+	public static boolean isEcrfSignature(SignatureModule module) {
+		return SignatureModule.ECRF_SIGNATURE.equals(module) || SignatureModule.ECRF_SIGNATURE_V2.equals(module);
 	}
 
 	public static byte[] sign(ECRFStatusEntry statusEntry, Timestamp now, StringBuilder comment, ECRFFieldValueDao ecrfFieldValueDao,
@@ -130,7 +137,7 @@ public class EcrfSignature extends EntitySignature {
 
 	public static boolean verify(Signature signature, StringBuilder comment, ECRFFieldValueDao ecrfFieldValueDao, ECRFFieldStatusEntryDao ecrfFieldStatusEntryDao)
 			throws Exception {
-		return verify(getSignatureClass(signature.getFormatVersion()), signature.getSignatureData(), getEntity(signature.getEcrfStatusEntry(), ecrfFieldValueDao, ecrfFieldStatusEntryDao),
+		return verify(getSignatureClass(signature.getModule()), signature.getSignatureData(), getEntity(signature.getEcrfStatusEntry(), ecrfFieldValueDao, ecrfFieldStatusEntryDao),
 				signature.getSignee(), signature.getTimestamp(),
 				Settings.getInt(SettingCodes.ECRF_SIGNATURE_ENTITY_DEPTH, Bundle.SETTINGS, DefaultSettings.ECRF_SIGNATURE_ENTITY_DEPTH), comment);
 	}
