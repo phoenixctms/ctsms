@@ -81,6 +81,7 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 			ACCOUNTS_ROLE_COLUMN,
 			ACCOUNTS_USERNAME_COLUMN,
 			ACCOUNTS_AUTH_METHOD_COLUMN,
+			ACCOUNTS_AUTH_PROVIDER_COLUMN,
 			ACCOUNTS_PARENT_USER_COLUMN,
 			"address_for",
 			"street",
@@ -93,7 +94,6 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 			"country",
 			ACCOUNTS_SIGN_COLUMN,
 			ACCOUNTS_VERIFY_COLUMN,
-			ACCOUNTS_AUTH_PROVIDER_COLUMN, // last, as the columns are read by position
 	};
 	protected static final String ACCOUNTS_EXCEL_FILENAME_PREFIX = "team_member_accounts_";
 	protected static final String ACCOUNTS_SPREADSHEET_NAME = "accounts";
