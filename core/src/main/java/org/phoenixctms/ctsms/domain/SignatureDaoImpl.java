@@ -43,7 +43,7 @@ public class SignatureDaoImpl
 	protected Signature handleAddTrialSignature(Trial trial, Timestamp now)
 			throws Exception {
 		Signature signature = Signature.Factory.newInstance();
-		signature.setModule(SignatureModule.TRIAL_SIGNATURE);
+		signature.setModule(TrialSignature.MODULE);
 		signature.setSignee(CoreUtil.getUser());
 		signature.setTimestamp(now);
 		signature.setSignatureData(TrialSignature.sign(trial, now, null));
@@ -59,22 +59,19 @@ public class SignatureDaoImpl
 	protected Signature handleFindRecentSignature(SignatureModule module, Long id) {
 		org.hibernate.Criteria signatureCriteria = this.getSession().createCriteria(Signature.class);
 		if (module != null) {
+			// the modules of a kind differ in the signed fields only
 			if (EcrfSignature.isEcrfSignature(module)) {
-				// the eCRF signature modules differ in the signed fields only
 				signatureCriteria.add(Restrictions.in("module", new Object[] { SignatureModule.ECRF_SIGNATURE, SignatureModule.ECRF_SIGNATURE_V2 }));
 				if (id != null) {
 					signatureCriteria.add(Restrictions.eq("ecrfStatusEntry.id", id.longValue()));
 				}
+			} else if (TrialSignature.isTrialSignature(module)) {
+				signatureCriteria.add(Restrictions.in("module", new Object[] { SignatureModule.TRIAL_SIGNATURE, SignatureModule.TRIAL_SIGNATURE_V2 }));
+				if (id != null) {
+					signatureCriteria.add(Restrictions.eq("trial.id", id.longValue()));
+				}
 			} else {
 				signatureCriteria.add(Restrictions.eq("module", module));
-				if (id != null) {
-					switch (module) {
-						case TRIAL_SIGNATURE:
-							signatureCriteria.add(Restrictions.eq("trial.id", id.longValue()));
-							break;
-						default:
-					}
-				}
 			}
 		}
 		signatureCriteria.addOrder(Order.desc("id"));
