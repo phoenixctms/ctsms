@@ -31,7 +31,7 @@ public interface ServiceExceptionCodes {
 	public final static String INVALID_PARENT_TIMELINE_EVENT_ID = "invalid_parent_timeline_event_id";
 	public final static String TIMELINE_EVENT_PARENT_WRONG_TRIAL = "timeline_event_parent_wrong_trial";
 	public final static String STAFF_TAG_NOT_FOR_PERSON_ENTRIES = "staff_tag_not_for_person_entries";
-	public final static String STAFF_TAG_NOT_FOR_ORGANISATION_ENTRIES = "staff_tag_not_for_organiastion_entries";
+	public final static String STAFF_TAG_NOT_FOR_ORGANISATION_ENTRIES = "staff_tag_not_for_organisation_entries";
 	public final static String TAG_MAX_NUMBER_EXCEEDED = "tag_max_number_exceeded";
 	public final static String TAG_INVALID_REGEXP_PATTERN = "tag_invalid_regexp_pattern";
 	public final static String TAG_VALUE_INVALID = "tag_value_invalid";
