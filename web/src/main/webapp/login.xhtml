@@ -197,8 +197,8 @@
 									<p:commandButton value="#{sessionScopeBean.getOidcLoginLabel(oidcProvider)}"
 										action="#{sessionScopeBean.startOidcLogin(oidcProvider.key)}"
 										rendered="#{!sessionScopeBean.otpRequired and !sessionScopeBean.oidcPending}"
-										icon="ui-icon ui-icon-extlink" immediate="true" ajax="false"
-										disabled="false">
+										icon="#{empty oidcProvider.icon ? 'ui-icon ui-icon-extlink' : oidcProvider.icon}"
+										immediate="true" ajax="false" disabled="false">
 										<f:param
 											name="#{applicationScopeBean.parameterName('REFERER')}"
 											value="#{refererBase64 == null ? '' : refererBase64}" />
