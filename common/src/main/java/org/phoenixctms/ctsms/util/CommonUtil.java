@@ -410,6 +410,7 @@ public final class CommonUtil {
 	public static final String LOCAL_HOST_ADDRESS = getLocalHostAddress();
 	private static final String ECRF_NAME = "{0}";
 	private static final String ECRF_VISIT_NAME = "{0}@{1}";
+	private static final String ECRF_REPEAT_NAME = "{0} #{1}";
 	public static Set<String> USER_INHERITABLE_PROPERTIES = new HashSet<String>();
 	public static Set<String> USER_SETTINGS_INHERITABLE_PROPERTIES = new HashSet<String>();
 	static {
@@ -484,19 +485,35 @@ public final class CommonUtil {
 		}
 	}
 
-	public static String getEcrfVisitName(ECRFOutVO ecrfVO, VisitOutVO visitVO) {
-		return getEcrfVisitName(ecrfVO != null ? ecrfVO.getName() : null, visitVO != null ? visitVO.getToken() : null, ecrfVO != null ? ecrfVO.getVisits().size() : null);
+	public static String getEcrfVisitName(ECRFOutVO ecrfVO, VisitOutVO visitVO, Long repeatIndex) {
+		return getEcrfVisitName(ecrfVO != null ? ecrfVO.getName() : null, visitVO != null ? visitVO.getToken() : null, ecrfVO != null ? ecrfVO.getVisits().size() : null,
+				repeatIndex);
 	}
 
-	public static String getEcrfVisitName(String ecrfName, String visitToken, Integer visits) {
+	/**
+	 * The name of an eCRF, with the visit if it has several, and with the number of the entry ("#2") if it is repeatable.
+	 */
+	public static String getEcrfVisitName(String ecrfName, String visitToken, Integer visits, Long repeatIndex) {
 		if (!isEmptyString(ecrfName)) {
+			String name;
 			if (visits != null && visits > 1 && !isEmptyString(visitToken)) {
-				return MessageFormat.format(ECRF_VISIT_NAME, ecrfName, visitToken);
+				name = MessageFormat.format(ECRF_VISIT_NAME, ecrfName, visitToken);
 			} else {
-				return MessageFormat.format(ECRF_NAME, ecrfName);
+				name = MessageFormat.format(ECRF_NAME, ecrfName);
 			}
+			if (repeatIndex != null) {
+				return MessageFormat.format(ECRF_REPEAT_NAME, name, getEcrfRepeatNumber(repeatIndex));
+			}
+			return name;
 		}
 		return "";
+	}
+
+	/**
+	 * The number shown for an entry of a repeatable eCRF: the repeat index starts with 0, the number with 1.
+	 */
+	public static String getEcrfRepeatNumber(Long repeatIndex) {
+		return repeatIndex != null ? Long.toString(repeatIndex.longValue() + 1l) : "";
 	}
 
 	public static final String UNIQUE_ECRF_NAME_SECTION_ECRF_FIELD_NAME = "{0} - {1} - {2} - {3}. {4}";
@@ -504,27 +521,27 @@ public final class CommonUtil {
 	public static final String UNIQUE_ECRF_NAME_REVISION_SECTION_ECRF_FIELD_NAME = "{0} - {1} ({2}) - {3} - {4}. {5}";
 	public static final String UNIQUE_ECRF_NAME_REVISION_ECRF_FIELD_NAME = "{0} - {1} ({2}) - {3}. {4}";
 
-	public static String getUniqueECRFFieldName(ECRFFieldOutVO ecrfFieldVO, VisitOutVO visit) {
+	public static String getUniqueECRFFieldName(ECRFFieldOutVO ecrfFieldVO, VisitOutVO visit, Long repeatIndex) {
 		if (ecrfFieldVO != null && ecrfFieldVO.getTrial() != null && ecrfFieldVO.getField() != null && ecrfFieldVO.getEcrf() != null) {
 			String section = ecrfFieldVO.getSection();
 			String revision = ecrfFieldVO.getEcrf().getRevision();
 			if (section != null && section.length() > 0) {
 				if (revision != null && revision.length() > 0) {
-					return MessageFormat.format(UNIQUE_ECRF_NAME_REVISION_SECTION_ECRF_FIELD_NAME, ecrfFieldVO.getTrial().getName(), getEcrfVisitName(ecrfFieldVO.getEcrf(), visit),
+					return MessageFormat.format(UNIQUE_ECRF_NAME_REVISION_SECTION_ECRF_FIELD_NAME, ecrfFieldVO.getTrial().getName(), getEcrfVisitName(ecrfFieldVO.getEcrf(), visit, repeatIndex),
 							revision,
 							section,
 							Long.toString(ecrfFieldVO.getPosition()), ecrfFieldVO.getField().getName());
 				} else {
-					return MessageFormat.format(UNIQUE_ECRF_NAME_SECTION_ECRF_FIELD_NAME, ecrfFieldVO.getTrial().getName(), getEcrfVisitName(ecrfFieldVO.getEcrf(), visit), section,
+					return MessageFormat.format(UNIQUE_ECRF_NAME_SECTION_ECRF_FIELD_NAME, ecrfFieldVO.getTrial().getName(), getEcrfVisitName(ecrfFieldVO.getEcrf(), visit, repeatIndex), section,
 							Long.toString(ecrfFieldVO.getPosition()), ecrfFieldVO.getField().getName());
 				}
 			} else {
 				if (revision != null && revision.length() > 0) {
-					return MessageFormat.format(UNIQUE_ECRF_NAME_REVISION_ECRF_FIELD_NAME, ecrfFieldVO.getTrial().getName(), getEcrfVisitName(ecrfFieldVO.getEcrf(), visit),
+					return MessageFormat.format(UNIQUE_ECRF_NAME_REVISION_ECRF_FIELD_NAME, ecrfFieldVO.getTrial().getName(), getEcrfVisitName(ecrfFieldVO.getEcrf(), visit, repeatIndex),
 							revision,
 							Long.toString(ecrfFieldVO.getPosition()), ecrfFieldVO.getField().getName());
 				} else {
-					return MessageFormat.format(UNIQUE_ECRF_NAME_ECRF_FIELD_NAME, ecrfFieldVO.getTrial().getName(), getEcrfVisitName(ecrfFieldVO.getEcrf(), visit),
+					return MessageFormat.format(UNIQUE_ECRF_NAME_ECRF_FIELD_NAME, ecrfFieldVO.getTrial().getName(), getEcrfVisitName(ecrfFieldVO.getEcrf(), visit, repeatIndex),
 							Long.toString(ecrfFieldVO.getPosition()), ecrfFieldVO.getField().getName());
 				}
 			}

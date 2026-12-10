@@ -940,6 +940,43 @@ public final class CriteriaUtil {
 		return result;
 	}
 
+	public final static String REPEAT_INDEX_PROPERTY = "repeatIndex";
+
+	public static org.hibernate.criterion.Criterion getRepeatIndexCriterion(String propertyName, Long repeatIndex) {
+		if (repeatIndex != null) {
+			return Restrictions.eq(propertyName, repeatIndex.longValue());
+		} else {
+			return Restrictions.isNull(propertyName);
+		}
+	}
+
+	/**
+	 * Restricts to one entry of an eCRF: the given repeat index, or no repeat index (eCRF not repeatable).
+	 */
+	public static void applyRepeatIndex(Criteria criteria, Long repeatIndex) {
+		criteria.add(getRepeatIndexCriterion(REPEAT_INDEX_PROPERTY, repeatIndex));
+	}
+
+	public static void applyRepeatIndex(DetachedCriteria criteria, Long repeatIndex) {
+		criteria.add(getRepeatIndexCriterion(REPEAT_INDEX_PROPERTY, repeatIndex));
+	}
+
+	/**
+	 * Restricts to the given repeat index only if there is one (all entries otherwise).
+	 */
+	public static void applyOptionalRepeatIndex(Criteria criteria, Long repeatIndex) {
+		if (repeatIndex != null) {
+			criteria.add(Restrictions.eq(REPEAT_INDEX_PROPERTY, repeatIndex.longValue()));
+		}
+	}
+
+	/**
+	 * Restricts a subquery to the repeat index of the outer row.
+	 */
+	public static void correlateRepeatIndex(DetachedCriteria subQuery, String outerPropertyName) {
+		subQuery.add(Restrictions.or(Restrictions.isNull(REPEAT_INDEX_PROPERTY), Restrictions.eqProperty(REPEAT_INDEX_PROPERTY, outerPropertyName)));
+	}
+
 	public static void applyPSFVO(SubCriteriaMap criteriaMap, PSFVO psf) throws Exception {
 		applyPSFVO(criteriaMap, psf, false, null);
 	}

@@ -458,7 +458,7 @@ public class NotificationDaoImpl
 						messageParameters.get("ecrfstatusentry_listentry_proband_id"),
 						CommonUtil.getEcrfVisitName((String) messageParameters.get("ecrfstatusentry_ecrf_name"),
 								(String) messageParameters.get("ecrfstatusentry_visit_token"),
-								notification.getEcrfStatusEntry().getEcrf().getVisits().size()),
+								notification.getEcrfStatusEntry().getEcrf().getVisits().size(), notification.getEcrfStatusEntry().getRepeatIndex()),
 						messageParameters.get("ecrfstatusentry_status")
 				});
 			case NEW_ECRF_FIELD_STATUS:
@@ -467,7 +467,8 @@ public class NotificationDaoImpl
 						messageParameters.get("ecrffieldstatusentry_listentry_proband_id"),
 						CommonUtil.getEcrfVisitName((String) messageParameters.get("ecrffieldstatusentry_ecrffield_ecrf_name"),
 								(String) messageParameters.get("ecrffieldstatusentry_visit_token"),
-								notification.getEcrfFieldStatusEntry().getEcrfField().getEcrf().getVisits().size()),
+								notification.getEcrfFieldStatusEntry().getEcrfField().getEcrf().getVisits().size(),
+								notification.getEcrfFieldStatusEntry().getRepeatIndex()),
 						messageParameters.get("ecrffieldstatusentry_status")
 				});
 			case PROBANDS_DELETED:

@@ -43,6 +43,7 @@ public class EcrfRowProcessor extends RowProcessor {
 	private final static int DESCRIPTION_COLUMN_INDEX = 9;
 	private final static int ENROLLMENT_STATUS_COLUMN_INDEX = 10;
 	private final static int CHARGE_COLUMN_INDEX = 11;
+	private final static int REPEATABLE_COLUMN_INDEX = 12;
 	private int nameColumnIndex;
 	private int revisionColumnIndex;
 	private int probandGroupsColumnIndex;
@@ -55,6 +56,7 @@ public class EcrfRowProcessor extends RowProcessor {
 	private int descriptionColumnIndex;
 	private int enrollmentStatusColumnIndex;
 	private int chargeColumnIndex;
+	private int repeatableColumnIndex;
 	private HashMap<String, Long> probandGroupIdMap;
 	private HashMap<String, Long> visitIdMap;
 	private HashMap<String, Long> probandListStatusTypeIdMap;
@@ -89,6 +91,10 @@ public class EcrfRowProcessor extends RowProcessor {
 
 	private String getCharge(String[] values) {
 		return getColumnValue(values, chargeColumnIndex);
+	}
+
+	private String getRepeatable(String[] values) {
+		return getColumnValue(values, repeatableColumnIndex);
 	}
 
 	private String getDescription(String[] values) {
@@ -224,6 +230,7 @@ public class EcrfRowProcessor extends RowProcessor {
 		descriptionColumnIndex = DESCRIPTION_COLUMN_INDEX;
 		enrollmentStatusColumnIndex = ENROLLMENT_STATUS_COLUMN_INDEX;
 		chargeColumnIndex = CHARGE_COLUMN_INDEX;
+		repeatableColumnIndex = REPEATABLE_COLUMN_INDEX;
 		defaultVisitType = visitTypeDao.searchUniqueNameL10nKey(DEFAULT_VISIT_TYPE_NAME_L10N_KEY);
 		probandGroupIdMap.clear();
 		visitIdMap.clear();
@@ -246,6 +253,7 @@ public class EcrfRowProcessor extends RowProcessor {
 				.append(getDescription(values))
 				.append(getEnrollmentStatus(values))
 				.append(getCharge(values))
+				.append(getRepeatable(values))
 				.toHashCode();
 	}
 
@@ -294,6 +302,8 @@ public class EcrfRowProcessor extends RowProcessor {
 		ecrfIn.setTitle(getTitle(values));
 		ecrfIn.setDescription(getDescription(values));
 		ecrfIn.setProbandListStatusId(getProbandListStatusTypeId(getEnrollmentStatus(values)));
+		// sheets written before the column was there: not repeatable
+		ecrfIn.setRepeatable(Boolean.parseBoolean(getRepeatable(values)));
 		ecrfIn.setCharge(CommonUtil.isEmptyString(getCharge(values)) ? 0.0f : Float.parseFloat(getCharge(values)));
 		ECRFOutVO ecrfVO = trialService.addUpdateEcrf(context.getAuth(), ecrfIn,
 				((XlsImporter) context.getImporter()).getEcrfFieldRowProcessor().getEcrfFields(name, revision));

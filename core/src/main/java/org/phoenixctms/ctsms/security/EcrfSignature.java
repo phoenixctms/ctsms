@@ -85,12 +85,13 @@ public class EcrfSignature extends EntitySignature {
 		addFieldToMap(FIELDS_WHITELIST_MAP, ECRFFieldStatusEntry.class, "comment");
 	}
 
+	// the values and field status of one entry; the repeat index itself is not signed (as the visit), so earlier signatures stay valid
 	private static EcrfFieldValues getEntity(ECRFStatusEntry statusEntry, ECRFFieldValueDao ecrfFieldValueDao, ECRFFieldStatusEntryDao ecrfFieldStatusEntryDao) {
 		return new EcrfFieldValues(statusEntry.getEcrf(), statusEntry.getListEntry().getProband(),
 				ecrfFieldValueDao.findByListEntryEcrfVisit(statusEntry.getListEntry().getId(), statusEntry.getEcrf().getId(),
-						statusEntry.getVisit() != null ? statusEntry.getVisit().getId() : null, true, null),
+						statusEntry.getVisit() != null ? statusEntry.getVisit().getId() : null, statusEntry.getRepeatIndex(), true, null),
 				ecrfFieldStatusEntryDao.findByListEntryEcrfVisit(statusEntry.getListEntry().getId(), statusEntry.getEcrf().getId(),
-						statusEntry.getVisit() != null ? statusEntry.getVisit().getId() : null, true, null));
+						statusEntry.getVisit() != null ? statusEntry.getVisit().getId() : null, statusEntry.getRepeatIndex(), true, null));
 	}
 
 	public static byte[] sign(ECRFStatusEntry statusEntry, Timestamp now, StringBuilder comment, ECRFFieldValueDao ecrfFieldValueDao,

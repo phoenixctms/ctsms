@@ -26,6 +26,7 @@ public class EcrfRowWriter extends RowWriter {
 	private final static int DESCRIPTION_COLUMN_INDEX = 9;
 	private final static int ENROLLMENT_STATUS_COLUMN_INDEX = 10;
 	private final static int CHARGE_COLUMN_INDEX = 11;
+	private final static int REPEATABLE_COLUMN_INDEX = 12;
 	private int nameColumnIndex;
 	private int revisionColumnIndex;
 	private int probandGroupsColumnIndex;
@@ -38,6 +39,7 @@ public class EcrfRowWriter extends RowWriter {
 	private int descriptionColumnIndex;
 	private int enrollmentStatusColumnIndex;
 	private int chargeColumnIndex;
+	private int repeatableColumnIndex;
 	private int maxColumnIndex;
 	@Autowired
 	protected TrialService trialService;
@@ -80,6 +82,8 @@ public class EcrfRowWriter extends RowWriter {
 		maxColumnIndex = Math.max(enrollmentStatusColumnIndex, maxColumnIndex);
 		chargeColumnIndex = CHARGE_COLUMN_INDEX;
 		maxColumnIndex = Math.max(chargeColumnIndex, maxColumnIndex);
+		repeatableColumnIndex = REPEATABLE_COLUMN_INDEX;
+		maxColumnIndex = Math.max(repeatableColumnIndex, maxColumnIndex);
 		((XlsExporter) context.getExporter()).getEcrfFieldRowWriter().init();
 		context.getSpreadSheet(this);
 	}
@@ -104,6 +108,7 @@ public class EcrfRowWriter extends RowWriter {
 		values[descriptionColumnIndex] = "description";
 		values[enrollmentStatusColumnIndex] = "enrollment status to switch to";
 		values[chargeColumnIndex] = "charge";
+		values[repeatableColumnIndex] = "repeatable";
 		printRow(values, true);
 		((XlsExporter) context.getExporter()).getEcrfFieldRowWriter().printHeaderRow();
 		((XlsExporter) context.getExporter()).getInputFieldRowWriter().printHeaderRow();
@@ -145,6 +150,7 @@ public class EcrfRowWriter extends RowWriter {
 			values[descriptionColumnIndex] = ecrf.getDescription();
 			values[enrollmentStatusColumnIndex] = (ecrf.getProbandListStatus() != null ? ecrf.getProbandListStatus().getNameL10nKey() : null);
 			values[chargeColumnIndex] = Float.toString(ecrf.getCharge());
+			values[repeatableColumnIndex] = Boolean.toString(ecrf.getRepeatable());
 			printRow(values);
 		}
 	}

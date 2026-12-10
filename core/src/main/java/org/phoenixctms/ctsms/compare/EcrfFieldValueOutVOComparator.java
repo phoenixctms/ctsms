@@ -36,6 +36,18 @@ public class EcrfFieldValueOutVOComparator implements Comparator<ECRFFieldValueO
 						} else if (visitA != null && visitB == null) {
 							return 1;
 						}
+						Long repeatIndexA = a.getRepeatIndex();
+						Long repeatIndexB = b.getRepeatIndex();
+						if (repeatIndexA != null && repeatIndexB != null) {
+							int repeatIndexComparison = repeatIndexA.compareTo(repeatIndexB);
+							if (repeatIndexComparison != 0) {
+								return repeatIndexComparison;
+							}
+						} else if (repeatIndexA == null && repeatIndexB != null) {
+							return -1;
+						} else if (repeatIndexA != null && repeatIndexB == null) {
+							return 1;
+						}
 						String sectionA = ecrfFieldA.getSection();
 						String sectionB = ecrfFieldB.getSection();
 						if (sectionA != null && sectionB != null) {
