@@ -2350,7 +2350,10 @@ table.ctsms-changecomment-frame td {
 .ctsms-icon-keycloak,
 .ctsms-icon-okta,
 .ctsms-icon-auth0,
-.ctsms-icon-gitlab {
+.ctsms-icon-gitlab,
+.ctsms-icon-github,
+.ctsms-icon-duo,
+.ctsms-icon-medunigraz {
 	background-position: 0 50% !important;
 	background-repeat: no-repeat !important;
 	background-size: 13px 13px !important;
@@ -2378,6 +2381,18 @@ table.ctsms-changecomment-frame td {
 
 .ctsms-icon-gitlab {
 	background-image: url(../resources/images/css/gitlab.svg) !important;
+}
+
+.ctsms-icon-github {
+	background-image: url(../resources/images/css/github.svg) !important;
+}
+
+.ctsms-icon-duo {
+	background-image: url(../resources/images/css/duo.svg) !important;
+}
+
+.ctsms-icon-medunigraz {
+	background-image: url(../resources/images/css/medunigraz.svg) !important;
 }
 
 .ctsms-icon-encryption {
