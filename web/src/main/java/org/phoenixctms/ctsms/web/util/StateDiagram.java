@@ -277,7 +277,7 @@ public class StateDiagram {
 			List<mxPoint> bends = edge.getGeometry().getPoints();
 			if (bends != null) {
 				for (mxPoint bend : bends) {
-					points.add(bend.getPoint2());
+					points.add(new Point2D.Double(bend.getX(), bend.getY()));
 					left = Math.min(left, bend.getX());
 					top = Math.min(top, bend.getY());
 					right = Math.max(right, bend.getX());
