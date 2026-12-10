@@ -216,8 +216,9 @@
 		<url-pattern>/chart</url-pattern>
 	</servlet-mapping>
 	<servlet-mapping>
+		<!-- .jsf: web servers in front of tomcat pass these addresses on -->
 		<servlet-name>stateDiagramServlet</servlet-name>
-		<url-pattern>/statediagram/*</url-pattern>
+		<url-pattern>/statediagram.jsf</url-pattern>
 	</servlet-mapping>	
 	<context-param>
 		<param-name>javax.faces.VALIDATE_EMPTY_FIELDS</param-name>

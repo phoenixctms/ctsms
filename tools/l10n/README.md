@@ -72,7 +72,7 @@ Work on a branch from master, about two languages per pull request, one commit p
 - **MessageFormat:** a text whose English has `{0}` or `''` is a MessageFormat pattern: apostrophes are doubled. The other texts
   write a single apostrophe. `{article}` in the prompt templates is filled with the English "a"/"an" at run time and is left out
   in translations.
-- **State diagram tooltips:** the images (`../statediagram/<name>.svg`) are drawn by `StateDiagramServlet` in the language of the user, so
+- **State diagram tooltips:** the images (`../statediagram.jsf?name=<name>`) are drawn by `StateDiagramServlet` in the language of the user, so
   their address is the same in all languages. The `<img>` tag stays byte for byte, including an existing `src\=` (`fiximg.py`).
   The status type bundles provide the state names of the diagrams: short names look best.
 - **Query agent:** its prompts are translated completely. The title, description and note headings of the model's answer are
