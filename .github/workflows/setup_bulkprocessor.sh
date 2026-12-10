@@ -78,5 +78,3 @@ chmod 755 /ctsms/ecrfdataimport.sh
 wget --no-verbose --tries=5 --waitretry=10 --retry-on-http-error=429,500,502,503,504 https://raw.githubusercontent.com/phoenixctms/install-debian/master/inquirydataexport.sh -O /ctsms/inquirydataexport.sh
 chown ctsms:ctsms /ctsms/inquirydataexport.sh
 chmod 755 /ctsms/inquirydataexport.sh
-
-echo "publish_public_file: 1" >>/ctsms/bulk_processor/CTSMS/BulkProcessor/Projects/ETL/EcrfExporter/settings.yml

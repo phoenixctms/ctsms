@@ -4,7 +4,12 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -13,6 +18,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -98,7 +104,7 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 	private final static String ECRF_FIELD_TITLE = "sketch title";
 	private final static String ECRF_FIELD_COMMENT = "sketch comment";
 	private final static Pattern FILE_NAME_ID_REGEXP = Pattern.compile("'([0-9a-z._-]+)' \\(file ID (\\d+)\\)");
-	private final static long FILE_DOWNLOAD_TIMEOUT_MS = 60_000L;
+	private final static int FILE_DOWNLOAD_TIMEOUT_MS = 60_000;
 	private final static String EXPORT_FILES_FILE_NAME_PREFIX = "ecrf_files_";
 	// exported FILE values are "<zip entry path> (<md5>)", the entry path being "<proband id>/<column name>/<file name>":
 	private final static Pattern EXPORTED_FILE_VALUE_REGEXP = Pattern.compile("^(.+) \\(([0-9a-fA-F]{32})\\)$");
@@ -235,11 +241,8 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 						info("skipping non-export file '" + fileName + "' (file ID " + fileId + ")");
 						continue;
 					}
-					String url = getUrl("file?fileid=" + fileId);
 					File file = new File(getTestDirectory(), fileName);
-					getChromeDriver().get(url);
-					waitForDownloadedFile(file);
-					info(fileName + " saved");
+					downloadFile(fileId, file);
 					if (CommonUtil.getMimeType(file).equals("application/x-sqlite3")) {
 						exportFile = file.getCanonicalPath();
 					} else if (fileName.startsWith(EXPORT_FILES_FILE_NAME_PREFIX) && fileName.endsWith(".zip")) {
@@ -261,13 +264,21 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		return lower.endsWith(".db") || lower.endsWith(".csv") || lower.endsWith(".xlsx") || lower.endsWith(".xls") || lower.endsWith(".zip");
 	}
 
-	private void waitForDownloadedFile(File file) throws InterruptedException {
-		long deadline = System.currentTimeMillis() + FILE_DOWNLOAD_TIMEOUT_MS;
-		while (!file.exists()) {
-			if (System.currentTimeMillis() >= deadline) {
-				testFailed("timeout waiting for download of " + file.getName());
-			}
-			Thread.sleep(200);
+	/**
+	 * Downloads a file of the trial as the test user. The exported files are public (file servlet) only if the bulk processor is
+	 * configured so.
+	 */
+	private void downloadFile(String fileId, File file) throws IOException {
+		HttpURLConnection connection = (HttpURLConnection) (new URL(getUrl("rest/file/" + fileId))).openConnection();
+		connection.setRequestProperty("Authorization",
+				"Basic " + Base64.getEncoder().encodeToString((userName + ":" + userPassword).getBytes(StandardCharsets.UTF_8)));
+		connection.setConnectTimeout(FILE_DOWNLOAD_TIMEOUT_MS);
+		connection.setReadTimeout(FILE_DOWNLOAD_TIMEOUT_MS);
+		if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {
+			testFailed("download of " + file.getName() + " failed: HTTP " + connection.getResponseCode());
+		}
+		try (InputStream in = connection.getInputStream()) {
+			Files.copy(in, file.toPath(), StandardCopyOption.REPLACE_EXISTING);
 		}
 	}
 

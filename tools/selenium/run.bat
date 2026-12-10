@@ -1,6 +1,6 @@
 @echo off
 rem Runs the tests of a built source tree (mvn install -DskipTests), see README.md:
-rem   tools\selenium\run.cmd unit^|proband^|trial^|all [mvn options]
+rem   tools\selenium\run.bat unit^|proband^|trial^|all [mvn options]
 setlocal
 cd /d "%~dp0..\.."
 
