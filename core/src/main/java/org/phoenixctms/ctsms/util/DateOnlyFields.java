@@ -24,6 +24,7 @@ import org.phoenixctms.ctsms.vo.InputFieldValueVO;
 import org.phoenixctms.ctsms.vo.InquiryValueInVO;
 import org.phoenixctms.ctsms.vo.InquiryValueJsonVO;
 import org.phoenixctms.ctsms.vo.InquiryValueOutVO;
+import org.phoenixctms.ctsms.vo.JournalActivityCountVO;
 import org.phoenixctms.ctsms.vo.MaintenanceScheduleItemInVO;
 import org.phoenixctms.ctsms.vo.MaintenanceScheduleItemOutVO;
 import org.phoenixctms.ctsms.vo.NotificationVO;
@@ -68,6 +69,7 @@ public final class DateOnlyFields {
 		addDateOnlyFields(InquiryValueInVO.class, "dateValue");
 		addDateOnlyFields(InquiryValueJsonVO.class, "dateValue");
 		addDateOnlyFields(InquiryValueOutVO.class, "dateValue");
+		addDateOnlyFields(JournalActivityCountVO.class, "day");
 		addDateOnlyFields(MaintenanceScheduleItemInVO.class, "date");
 		addDateOnlyFields(MaintenanceScheduleItemOutVO.class, "date", "nextRecurrence", "reminderStart");
 		addDateOnlyFields(NotificationVO.class, "date");

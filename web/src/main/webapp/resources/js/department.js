@@ -8,7 +8,7 @@ function handleDepartmentTabChange(index) {
 		switch (oldDepartmentTabIndex) {
 		case 0:
 			break;
-		case 7:
+		case 8:
 			changeDepartmentByJournalEntry();
 			break;
 		default:
@@ -44,6 +44,10 @@ function handleDepartmentTabChange(index) {
 		break;
 
 	case 7:
+		changeDepartmentActivity();
+		break;
+
+	case 8:
 		changeDepartmentJournalEntry();
 		break;
 
@@ -89,8 +93,8 @@ function handleUpdateDepartmentTabTitles(xhr, status, args) {
 	}
 
 	if (_testPropertyExists(args, AJAX_DEPARTMENT_JOURNAL_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_DEPARTMENT_JOURNAL_ENTRY_COUNT)) {
-		departmentTabView.setTabTitle(reverseTabIndex(7), decodeBase64(args[AJAX_DEPARTMENT_JOURNAL_TAB_TITLE_BASE64]));
-		departmentTabView.emphasizeTab(reverseTabIndex(7), args[AJAX_DEPARTMENT_JOURNAL_ENTRY_COUNT] == 0);
+		departmentTabView.setTabTitle(reverseTabIndex(8), decodeBase64(args[AJAX_DEPARTMENT_JOURNAL_TAB_TITLE_BASE64]));
+		departmentTabView.emphasizeTab(reverseTabIndex(8), args[AJAX_DEPARTMENT_JOURNAL_ENTRY_COUNT] == 0);
 	}
 
 }

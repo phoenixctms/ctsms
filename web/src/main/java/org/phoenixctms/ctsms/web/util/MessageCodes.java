@@ -790,6 +790,16 @@ public interface MessageCodes {
 	public static final String STAFF_AVAILABILITY_STATUS_MENU_ITEM_LABEL = "staff_availability_status_menu_item_label";
 	public static final String STAFF_SHIFT_SUMMARY_OVERVIEW_MENU_ITEM_LABEL = "staff_shift_summary_overview_menu_item_label";
 	public static final String MONEY_TRANSFER_OVERVIEW_MENU_ITEM_LABEL = "money_transfer_overview_menu_item_label";
+	public static final String ACTIVITY_OVERVIEW_MENU_ITEM_LABEL = "activity_overview_menu_item_label";
+	public static final String DEPARTMENT_ACTIVITY_TAB_LABEL = "department_activity_tab_label";
+	public static final String ACTIVITY_DIAGRAM_ENTRIES_TITLE = "activity_diagram_entries_title";
+	public static final String ACTIVITY_DIAGRAM_ENTRIES_UNIT = "activity_diagram_entries_unit";
+	public static final String ACTIVITY_DIAGRAM_LOGONS_TITLE = "activity_diagram_logons_title";
+	public static final String ACTIVITY_DIAGRAM_LOGONS_UNIT = "activity_diagram_logons_unit";
+	public static final String ACTIVITY_DIAGRAM_MODULES_DAILY_TITLE = "activity_diagram_modules_daily_title";
+	public static final String ACTIVITY_DIAGRAM_MODULES_WEEKLY_TITLE = "activity_diagram_modules_weekly_title";
+	public static final String ACTIVITY_DIAGRAM_TOTAL = "activity_diagram_total";
+	public static final String ACTIVITY_DIAGRAM_EMPTY = "activity_diagram_empty";
 	public static final String ECRF_PROGRESS_OVERVIEW_MENU_ITEM_LABEL = "ecrf_progress_overview_menu_item_label";
 	public static final String RANDOMIZATION_CODE_OVERVIEW_MENU_ITEM_LABEL = "randomization_code_overview_menu_item_label";
 	public final static String MY_COURSES_MENU_ITEM_LABEL = "my_courses_menu_item_label";

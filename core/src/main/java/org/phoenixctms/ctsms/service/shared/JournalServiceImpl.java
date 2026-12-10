@@ -29,6 +29,7 @@ import org.phoenixctms.ctsms.domain.Trial;
 import org.phoenixctms.ctsms.domain.User;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
+import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.excel.ExcelExporter;
 import org.phoenixctms.ctsms.excel.ExcelWriterFactory;
 import org.phoenixctms.ctsms.excel.JournalExcelWriter;
@@ -42,6 +43,7 @@ import org.phoenixctms.ctsms.util.MessageCodes;
 import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
 import org.phoenixctms.ctsms.util.ServiceUtil;
 import org.phoenixctms.ctsms.util.SystemMessageCodes;
+import org.phoenixctms.ctsms.util.date.DateCalc;
 import org.phoenixctms.ctsms.util.diff_match_patch;
 import org.phoenixctms.ctsms.vo.ActivityTagVO;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
@@ -49,6 +51,7 @@ import org.phoenixctms.ctsms.vo.CourseOutVO;
 import org.phoenixctms.ctsms.vo.CriteriaOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InventoryOutVO;
+import org.phoenixctms.ctsms.vo.JournalActivityCountVO;
 import org.phoenixctms.ctsms.vo.JournalEntryInVO;
 import org.phoenixctms.ctsms.vo.JournalEntryOutVO;
 import org.phoenixctms.ctsms.vo.JournalExcelVO;
@@ -61,6 +64,8 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
  */
 public class JournalServiceImpl
 		extends JournalServiceBase {
+
+	private final static int MAX_ACTIVITY_INTERVAL_DAYS = 366;
 
 	private final static HashSet<String> ECRF_TRIAL_JOURNAL_ENTRY_SYSTEM_MESSAGE_CODES = new HashSet<String>();
 	private final static HashSet<String> ECRF_INPUT_FIELD_JOURNAL_ENTRY_SYSTEM_MESSAGE_CODES = new HashSet<String>();
@@ -533,6 +538,27 @@ public class JournalServiceImpl
 		Collection journalEntries = journalEntryDao.findActivity(module, modifiedUserId, criteriaModule, entityDepartmentId, limit, psf);
 		journalEntryDao.toJournalEntryOutVOCollection(journalEntries);
 		return journalEntries;
+	}
+
+	@Override
+	protected Collection<JournalActivityCountVO> handleGetActivityCounts(
+			AuthenticationVO auth, Long departmentId, Date from, Date to) throws Exception {
+		if (departmentId != null) {
+			CheckIDUtil.checkDepartmentId(departmentId, this.getDepartmentDao());
+		}
+		if (from == null || to == null) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.ACTIVITY_INTERVAL_REQUIRED);
+		}
+		Date start = DateCalc.getStartOfDay(from);
+		Date stop = DateCalc.getStartOfDay(to);
+		if (start.after(stop)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.ACTIVITY_INTERVAL_END_BEFORE_START);
+		}
+		if (DateCalc.dateDeltaDays(start, stop) >= MAX_ACTIVITY_INTERVAL_DAYS) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.ACTIVITY_INTERVAL_TOO_LONG, Integer.toString(MAX_ACTIVITY_INTERVAL_DAYS));
+		}
+		return this.getJournalEntryDao().getActivityCounts(departmentId, CommonUtil.dateToTimestamp(start),
+				CommonUtil.dateToTimestamp(DateCalc.addInterval(stop, VariablePeriod.EXPLICIT, 1l)));
 	}
 
 	@Override

@@ -1,0 +1,82 @@
+/* the diagrams keep a white background in all themes: their colors are chosen for it */
+.ctsms-activity-diagram {
+	background-color: #ffffff;
+	color: #191919;
+	border: 1px solid #dcdcdc;
+	border-radius: 4px;
+	padding: 8px;
+	margin-top: 8px;
+	box-sizing: border-box;
+}
+
+.ctsms-activity-diagram-title {
+	font-weight: bold;
+}
+
+.ctsms-activity-legend {
+	margin: 4px 0;
+	min-height: 16px;
+	font-size: 11px;
+}
+
+.ctsms-activity-legend-label {
+	margin-right: 12px;
+}
+
+.ctsms-activity-swatch {
+	display: inline-block;
+	width: 12px;
+	height: 12px;
+	margin: 0 4px;
+	vertical-align: middle;
+}
+
+.ctsms-activity-diagram svg {
+	display: block;
+}
+
+.ctsms-activity-diagram svg text {
+	font-size: 11px;
+	fill: #666666;
+}
+
+.ctsms-activity-plot {
+	fill: #f5f5f5;
+}
+
+.ctsms-activity-grid, .ctsms-activity-axis {
+	stroke: #dcdcdc;
+	stroke-width: 1px;
+}
+
+.ctsms-activity-marker {
+	fill: #191919;
+	fill-opacity: 0.1;
+	stroke: #191919;
+	stroke-width: 1px;
+}
+
+.ctsms-activity-hit {
+	fill: none;
+	pointer-events: all;
+}
+
+.ctsms-activity-tooltip {
+	position: fixed;
+	z-index: 100000;
+	pointer-events: none;
+	background-color: #ffffff;
+	color: #191919;
+	border: 1px solid #a0a0a0;
+	border-radius: 4px;
+	padding: 4px 8px;
+	font-size: 12px;
+}
+
+.ctsms-activity-key {
+	display: inline-block;
+	width: 12px;
+	height: 3px;
+	margin-right: 4px;
+	vertical-align: middle;
+}

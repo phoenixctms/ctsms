@@ -17,6 +17,28 @@
 		<ui:param
 			name="windowName"
 			value="#{departmentBean.windowName}" />
+		<ui:define name="head">
+			<h:outputStylesheet
+				name="department.min.css"
+				library="css"
+				target="head" />
+			<h:outputStylesheet
+				name="activityDiagrams.min.css"
+				library="css"
+				target="head" />
+			<h:outputScript
+				name="d3.v4.min.js"
+				library="js"
+				target="head" />
+			<h:outputScript
+				name="activityDiagrams.min.js"
+				library="js"
+				target="head" />
+			<h:outputScript
+				name="department.min.js"
+				library="js"
+				target="head" />
+		</ui:define>
 		<ui:define name="content">
 			<script type="text/javascript">
 			//<![CDATA[
@@ -107,6 +129,16 @@
 						title="#{departmentBean.getTabTitle(applicationScopeBean.jsValue('AJAX_DEPARTMENT_JOB_COUNT'))}">
 						<c:if test="#{applicationScopeBean.isTabBuilt('departmentjobs')}">
 							<ui:include src="/META-INF/includes/department/departmentJob.xhtml" />
+						</c:if>
+					</p:tab>
+					<p:tab
+						id="departmentactivity"
+						rendered="#{sessionScopeBean.departmentVisibleTabSet.contains('departmentactivity')}"
+						disabled="#{!departmentBean.created}"
+						titleStyleClass="ctsms-tabtitle"
+						title="#{sessionScopeBean.departmentTabTitles['departmentactivity']}">
+						<c:if test="#{applicationScopeBean.isTabBuilt('departmentactivity')}">
+							<ui:include src="/META-INF/includes/department/departmentActivity.xhtml" />
 						</c:if>
 					</p:tab>
 					<p:tab

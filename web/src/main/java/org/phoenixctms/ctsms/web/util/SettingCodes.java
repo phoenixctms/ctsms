@@ -651,5 +651,6 @@ public interface SettingCodes {
 	public final static String TAB_TITLE_LIST_CLIP_MAX_LENGTH = "tab_title_list_clip_max_length";
 	public static final String TRUSTED_HOST_2FA_REQUIRED = "trusted_host_2fa_required";
 	public static final String API_TRUSTED_HOST_2FA_REQUIRED = "api_trusted_host_2fa_required";
+	public static final String ACTIVITY_DAYS_PRESET = "activity_days_preset";
 	public static final String ECRF_PROGRESS_SUMMARY_SHOW_DUE_DETAIL_PRESET = "ecrf_progress_summary_show_due_detail_preset";
 }
