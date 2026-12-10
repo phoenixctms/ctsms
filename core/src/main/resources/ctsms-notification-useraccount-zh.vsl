@@ -9,8 +9,12 @@
 #else
    • 密码保持不变。
 #end
-#elseif($ldap_auth_method)
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
    • 使用的密码为您的MUG密码。
+#else
+   • 请在登录页面使用“$auth_provider_name”登录。
+#end
 
 #if($new_user)
 首次登录时，请将管理员提供的密码输入为必填的“本地密码”。
@@ -25,7 +29,7 @@
    $http_base_url
 
 #end
-重要提示: 该账户允许您读取“$user_department”研究中心用户登记的受试者的可识别个人身份的信息。为保障数据隐私，账户凭据必须严格保密。我们绝不会通过电子邮件或“$http_domain_name”以外的服务器要求您提供凭据。
+重要提示: 该账户允许您读取“$user_department”研究中心用户登记的受试者的可识别个人身份的信息。为保障数据隐私，账户凭据必须严格保密。我们绝不会通过电子邮件或“$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end”以外的服务器要求您提供凭据。
 
 谢谢！
 

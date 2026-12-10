@@ -9,8 +9,12 @@ Su cuenta de ${application.abbreviation} ha sido #if($new_user)creada#{else}modi
 #else
    • La contraseña se mantiene sin cambios.
 #end
-#elseif($ldap_auth_method)
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
    • La contraseña que debe utilizar es su contraseña MUG.
+#else
+   • Inicie sesión con «$auth_provider_name» en la página de inicio de sesión.
+#end
 
 #if($new_user)
 Al iniciar sesión por primera vez, introduzca la contraseña facilitada por el administrador como «contraseña local» obligatoria.
@@ -25,7 +29,7 @@ El sistema está disponible en la siguiente dirección:
    $http_base_url
 
 #end
-IMPORTANTE: Esta cuenta le permite leer información de identificación personal de sujetos registrados por usuarios del centro «$user_department». Para garantizar la protección de datos, las credenciales de la cuenta deben mantenerse en secreto. Nunca se le pedirá que facilite sus credenciales por correo electrónico ni en servidores distintos de «$http_domain_name».
+IMPORTANTE: Esta cuenta le permite leer información de identificación personal de sujetos registrados por usuarios del centro «$user_department». Para garantizar la protección de datos, las credenciales de la cuenta deben mantenerse en secreto. Nunca se le pedirá que facilite sus credenciales por correo electrónico ni en servidores distintos de «$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end».
 
 ¡Muchas gracias!
 

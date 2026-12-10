@@ -9,8 +9,12 @@ $user_identity_firstname 様、
 #else
    • パスワードは変更されていません。
 #end
-#elseif($ldap_auth_method)
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
    • 使用するパスワードは MUG のパスワードです。
+#else
+   • ログインページで「$auth_provider_name」を使用してログインしてください。
+#end
 
 #if($new_user)
 初めてログインするときは、必須項目の「ローカルパスワード」に、管理者から通知されたパスワードを入力してください。
@@ -25,7 +29,7 @@ $user_identity_firstname 様、
    $http_base_url
 
 #end
-重要: このアカウントでは、「$user_department」施設のユーザーが登録した被験者の個人を特定できる情報を閲覧できます。データプライバシーを守るため、アカウント情報は秘密にしてください。メールや「$http_domain_name」以外のサーバーでアカウント情報の提供を求められることはありません。
+重要: このアカウントでは、「$user_department」施設のユーザーが登録した被験者の個人を特定できる情報を閲覧できます。データプライバシーを守るため、アカウント情報は秘密にしてください。メールや「$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end」以外のサーバーでアカウント情報の提供を求められることはありません。
 
 よろしくお願いいたします。
 

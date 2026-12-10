@@ -9,8 +9,12 @@ Jūsu ${application.abbreviation} konts tika #if($new_user)izveidots#{else}main�
 #else
    • Parole paliek nemainīga.
 #end
-#elseif($ldap_auth_method)
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
    • Izmantojiet savu MUG paroli.
+#else
+   • Pieteikšanās lapā piesakieties ar „$auth_provider_name”.
+#end
 
 #if($new_user)
 Pirmajā pieteikšanās reizē kā obligāto „lokālo paroli” ievadiet administratora paziņoto paroli.
@@ -25,7 +29,7 @@ Sistēma ir pieejama šajā vietnē:
    $http_base_url
 
 #end
-SVARĪGI: Ar šo kontu Jūs varat skatīt to pētāmo personu identificējošos datus, kuras reģistrējuši centra „$user_department” lietotāji. Lai nodrošinātu datu privātumu, konta piekļuves dati ir jātur noslēpumā. Jums nekad netiks lūgts norādīt piekļuves datus e-pastā vai citā serverī, kas nav „$http_domain_name”.
+SVARĪGI: Ar šo kontu Jūs varat skatīt to pētāmo personu identificējošos datus, kuras reģistrējuši centra „$user_department” lietotāji. Lai nodrošinātu datu privātumu, konta piekļuves dati ir jātur noslēpumā. Jums nekad netiks lūgts norādīt piekļuves datus e-pastā vai citā serverī, kas nav „$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end”.
 
 Paldies!
 

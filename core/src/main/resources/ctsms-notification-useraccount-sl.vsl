@@ -9,8 +9,12 @@ vaš uporabniški račun ${application.abbreviation} je bil #if($new_user)ustvar
 #else
    • Geslo ostane nespremenjeno.
 #end
-#elseif($ldap_auth_method)
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
    • Uporabite svoje geslo MUG.
+#else
+   • Na prijavni strani se prijavite z "$auth_provider_name".
+#end
 
 #if($new_user)
 Pri prvi prijavi kot obvezno "lokalno geslo" vnesite geslo, ki vam ga je sporočil skrbnik.
@@ -25,7 +29,7 @@ Sistem je dostopen na spodnji strani:
    $http_base_url
 
 #end
-POMEMBNO: Ta račun vam omogoča branje osebnih podatkov preskušancev, ki so jih registrirali uporabniki centra "$user_department". Zaradi varstva podatkov morate podatke za prijavo hraniti v tajnosti. Nikoli vas ne bomo prosili, da podatke za prijavo posredujete po e-pošti ali na drugem strežniku kot "$http_domain_name".
+POMEMBNO: Ta račun vam omogoča branje osebnih podatkov preskušancev, ki so jih registrirali uporabniki centra "$user_department". Zaradi varstva podatkov morate podatke za prijavo hraniti v tajnosti. Nikoli vas ne bomo prosili, da podatke za prijavo posredujete po e-pošti ali na drugem strežniku kot "$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end".
 
 Hvala!
 

@@ -9,8 +9,12 @@ Pani/Pana konto ${application.abbreviation} zostało #if($new_user)utworzone#{el
 #else
    • Hasło pozostaje bez zmian.
 #end
-#elseif($ldap_auth_method)
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
    • Należy używać hasła MUG.
+#else
+   • Na stronie logowania zaloguj się przez „$auth_provider_name”.
+#end
 
 #if($new_user)
 Przy pierwszym logowaniu należy wpisać hasło otrzymane od administratora jako obowiązkowe „hasło lokalne”.
@@ -25,7 +29,7 @@ System jest dostępny pod poniższym adresem:
    $http_base_url
 
 #end
-WAŻNE: Konto umożliwia odczyt danych osobowych pozwalających na identyfikację osób zarejestrowanych przez użytkowników ośrodka „$user_department”. W celu ochrony danych osobowych dane logowania należy zachować w tajemnicy. Nigdy nie zostanie Pani/Pan poproszona/poproszony o podanie danych logowania przez e-mail ani na serwerach innych niż „$http_domain_name”.
+WAŻNE: Konto umożliwia odczyt danych osobowych pozwalających na identyfikację osób zarejestrowanych przez użytkowników ośrodka „$user_department”. W celu ochrony danych osobowych dane logowania należy zachować w tajemnicy. Nigdy nie zostanie Pani/Pan poproszona/poproszony o podanie danych logowania przez e-mail ani na serwerach innych niż „$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end”.
 
 Dziękujemy!
 

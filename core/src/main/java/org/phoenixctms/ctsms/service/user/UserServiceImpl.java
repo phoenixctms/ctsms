@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -48,6 +49,7 @@ import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.enumeration.PermissionProfileGroup;
 import org.phoenixctms.ctsms.exception.ServiceException;
+import org.phoenixctms.ctsms.security.AuthProviders;
 import org.phoenixctms.ctsms.security.CredentialSecretRefresh;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.PasswordPolicy;
@@ -748,12 +750,16 @@ public class UserServiceImpl
 	private void notifyUserAccount(User user, User originalUser, Date now) throws Exception {
 		Long passwordCount;
 		if (!user.isLocked() && user.getIdentity() != null &&
-				((passwordCount = this.getPasswordDao().getCount(user.getId())) == 0 || originalUser == null || !user.getAuthMethod().equals(originalUser.getAuthMethod()))) {
+				((passwordCount = this.getPasswordDao().getCount(user.getId())) == 0 || originalUser == null || !user.getAuthMethod().equals(originalUser.getAuthMethod())
+						|| !Objects.equals(user.getAuthProvider(), originalUser.getAuthProvider()))) {
 			Map messageParameters = CoreUtil.createEmptyTemplateModel();
 			messageParameters.put(NotificationMessageTemplateParameters.NEW_USER, originalUser == null || passwordCount == 0);
 			messageParameters.put(NotificationMessageTemplateParameters.LOCAL_AUTH_METHOD, AuthenticationType.LOCAL.equals(user.getAuthMethod()));
 			messageParameters.put(NotificationMessageTemplateParameters.LDAP_AUTH_METHOD,
 					AuthenticationType.LDAP.equals(user.getAuthMethod()));
+			messageParameters.put(NotificationMessageTemplateParameters.OIDC_AUTH_METHOD, AuthenticationType.OIDC.equals(user.getAuthMethod()));
+			messageParameters.put(NotificationMessageTemplateParameters.AUTH_PROVIDER_NAME,
+					AuthProviders.isRequired(user.getAuthMethod()) ? AuthProviders.getName(user.getAuthMethod(), user.getAuthProvider()) : "");
 			this.getNotificationDao().addNotification(user, now, messageParameters);
 		} else {
 			ServiceUtil.cancelNotifications(user.getNotifications(), this.getNotificationDao(), org.phoenixctms.ctsms.enumeration.NotificationType.USER_ACCOUNT);

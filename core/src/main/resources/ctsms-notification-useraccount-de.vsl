@@ -9,8 +9,12 @@ dein ${application.abbreviation} Benutzerkonto wurde #if($new_user)erstellt#{els
 #else
    • Das Passwort bleibt unverändert.
 #end
-#elseif($ldap_auth_method)
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
    • Das Passwort entspricht dem MUG-Passwort.
+#else
+   • Die Anmeldung erfolgt auf der Anmeldeseite mit "$auth_provider_name".
+#end
 
 #if($new_user)
 Bei der ersten Anmeldung muss als "lokales Passwort" zusätzlich das vom Administrator mitgeteilte Passwort eingegeben werden.
@@ -25,7 +29,7 @@ Die Anmeldung am System erfolgt auf folgender Seite:
    $http_base_url
 
 #end
-WICHTIG: Mit diesem Benutzerkonto können direkt personenbezogene Daten von Probanden gelesen werden, die von Benutzern der Site "$user_department" registriert wurden. Um den Datenschutz zu gewährleisten, müssen die Zugangsdaten geheim gehalten werden. Es wird niemals dazu aufgefordert, Zugangsdaten per Email bekanntzugeben oder sich bei einem anderen Server als "$http_domain_name" anzumelden!
+WICHTIG: Mit diesem Benutzerkonto können direkt personenbezogene Daten von Probanden gelesen werden, die von Benutzern der Site "$user_department" registriert wurden. Um den Datenschutz zu gewährleisten, müssen die Zugangsdaten geheim gehalten werden. Es wird niemals dazu aufgefordert, Zugangsdaten per Email bekanntzugeben oder sich bei einem anderen Server als "$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end" anzumelden!
 
 Vielen Dank!
 

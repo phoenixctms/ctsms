@@ -9,8 +9,12 @@ Vaš korisnički račun ${application.abbreviation} je #if($new_user)stvoren#{el
 #else
    • Lozinka ostaje nepromijenjena.
 #end
-#elseif($ldap_auth_method)
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
    • Koristite svoju MUG lozinku.
+#else
+   • Na stranici za prijavu prijavite se putem „$auth_provider_name“.
+#end
 
 #if($new_user)
 Pri prvoj prijavi unesite lozinku koju Vam je dao administrator kao obaveznu „lokalnu lozinku“.
@@ -25,7 +29,7 @@ Sustav je dostupan na sljedećoj stranici:
    $http_base_url
 
 #end
-VAŽNO: Ovaj korisnički račun omogućuje Vam čitanje osobnih podataka ispitanika koje su registrirali korisnici centra „$user_department“. Radi zaštite privatnosti podataka pristupni podaci moraju se čuvati u tajnosti. Nikada se od Vas neće tražiti da pristupne podatke pošaljete e-poštom ili ih unesete na poslužitelju koji nije „$http_domain_name“.
+VAŽNO: Ovaj korisnički račun omogućuje Vam čitanje osobnih podataka ispitanika koje su registrirali korisnici centra „$user_department“. Radi zaštite privatnosti podataka pristupni podaci moraju se čuvati u tajnosti. Nikada se od Vas neće tražiti da pristupne podatke pošaljete e-poštom ili ih unesete na poslužitelju koji nije „$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end“.
 
 Hvala!
 
