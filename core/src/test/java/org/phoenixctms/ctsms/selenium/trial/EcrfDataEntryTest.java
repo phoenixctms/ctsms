@@ -59,6 +59,7 @@ import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.DepartmentVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldInVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldOutVO;
+import org.phoenixctms.ctsms.vo.ECRFInVO;
 import org.phoenixctms.ctsms.vo.ECRFOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldImageVO;
 import org.phoenixctms.ctsms.vo.InputFieldInVO;
@@ -118,6 +119,13 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 	private AuthenticationVO auth;
 	private InputFieldOutVO sketchField;
 	private String exportSetupFile;
+	// a repeatable eCRF, entered twice:
+	private final static String REPEATABLE_ECRF_NAME = "repeatable ecrf";
+	private final static String REPEATABLE_ECRF_SECTION = "repeated section";
+	private final static String[] REPEATABLE_ECRF_VALUES = { "first entry", "second entry" };
+	private final static String ECRF_LIST_ID = "tabView:trialecrfstatusentry_form:trialecrfstatus_ecrf_list";
+	private ECRFOutVO repeatableEcrf;
+	private ECRFFieldOutVO repeatableEcrfField;
 
 	private XlsImporter getXlsImporter() {
 		if (xlsImporter == null) {
@@ -227,6 +235,15 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 	@Test(description = "Execute trial job for exporting eCRF data as SQLite database.")
 	public void test_06_export_ecrf_data_job() throws Throwable {
 		setSkipScreenshot(true);
+		exportEcrfData();
+	}
+
+	/**
+	 * Runs the eCRF data export job of the trial and downloads the exported files.
+	 */
+	private void exportEcrfData() throws Throwable {
+		closeSqliteConnection();
+		exportFile = null;
 		clickTab("tabView:trialjobs");
 		String job = "export eCRF data";
 		clickJobTypeSelectOneRadio("tabView:trialjob_form", job);
@@ -309,6 +326,11 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 	@Override
 	@AfterClass(alwaysRun = true)
 	public void tearDown() {
+		closeSqliteConnection();
+		super.tearDown();
+	}
+
+	private void closeSqliteConnection() {
 		if (connection != null) {
 			try {
 				connection.close();
@@ -318,7 +340,6 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 			}
 			connection = null;
 		}
-		super.tearDown();
 	}
 
 	@Test(description = "Verify the files of the exported FILE values in the zip file uploaded by the eCRF data export, with the file names and MD5s found in the SQLite database.")
@@ -388,6 +409,38 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		Assert.assertEquals(getSectionText(""), sectionText, "default text of section " + L10N_SECTION + ":");
 		Assert.assertEquals(getSectionText(L10N_LOCALE), sectionTextLocalized, L10N_LOCALE + " text of section " + L10N_SECTION + ":");
 		testOK("eCRF field " + ecrfField.getUniqueName() + " with sketch background image added, section texts saved");
+	}
+
+	@Test(description = "Add a repeatable eCRF with a text field to the trial. The eCRF setup export and import have to carry its 'repeatable' flag.")
+	public void test_09a_add_repeatable_ecrf() throws Throwable {
+		setSkipScreenshot(true);
+		InputFieldOutVO textField = getTestDataProvider().createSingleLineTextField("repeatable-" + getTestId(), "import test", "text of a repeatable eCRF", null, null,
+				null, null);
+		TrialService trialService = getApplicationContext().getBean("trialService", TrialService.class);
+		ECRFInVO newEcrf = new ECRFInVO();
+		newEcrf.setTrialId(trial.getId());
+		newEcrf.setName(REPEATABLE_ECRF_NAME);
+		newEcrf.setRevision("v1");
+		newEcrf.setTitle(REPEATABLE_ECRF_NAME);
+		newEcrf.setDescription(null);
+		newEcrf.setActive(true);
+		newEcrf.setDisabled(false);
+		newEcrf.setEnableBrowserFieldCalculation(true);
+		newEcrf.setRepeatable(true);
+		newEcrf.setCharge(0.0f);
+		repeatableEcrf = trialService.addEcrf(auth, newEcrf);
+		Assert.assertTrue(repeatableEcrf.getRepeatable(), "eCRF " + repeatableEcrf.getUniqueName() + " repeatable:");
+		ECRFFieldInVO newEcrfField = new ECRFFieldInVO();
+		newEcrfField.setTrialId(trial.getId());
+		newEcrfField.setEcrfId(repeatableEcrf.getId());
+		newEcrfField.setFieldId(textField.getId());
+		newEcrfField.setSection(REPEATABLE_ECRF_SECTION);
+		newEcrfField.setPosition(1l);
+		newEcrfField.setRef(CommonUtil.generateShortUUID());
+		newEcrfField.setOptional(true);
+		newEcrfField.setAuditTrail(true);
+		repeatableEcrfField = trialService.addEcrfField(auth, newEcrfField);
+		testOK("repeatable eCRF " + repeatableEcrf.getUniqueName() + " with eCRF field " + repeatableEcrfField.getUniqueName() + " added");
 	}
 
 	@Test(description = "Execute trial job for exporting the eCRF setup. With the sketch background image, it has to be a zip archive containing the .xls and the image.")
@@ -576,6 +629,16 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 					count++;
 				}
 				Assert.assertEquals(count, exportedEcrfFields.size(), "number of imported eCRF fields:");
+				// only the repeatable eCRF is repeatable in the second trial, too:
+				Iterator<ECRFOutVO> ecrfsIt = trialService.getEcrfList(auth, trial2.getId(), null, true, null).iterator();
+				boolean repeatableEcrfFound = false;
+				while (ecrfsIt.hasNext()) {
+					ECRFOutVO ecrf = ecrfsIt.next();
+					boolean repeatable = REPEATABLE_ECRF_NAME.equals(ecrf.getName());
+					repeatableEcrfFound |= repeatable;
+					Assert.assertEquals(ecrf.getRepeatable(), repeatable, "imported eCRF " + ecrf.getUniqueName() + " repeatable:");
+				}
+				Assert.assertTrue(repeatableEcrfFound, "eCRF " + REPEATABLE_ECRF_NAME + " imported:");
 				Assert.assertEquals(getSectionText(""), sectionText, "imported default text of section " + L10N_SECTION + ":");
 				Assert.assertEquals(getSectionText(L10N_LOCALE), sectionTextLocalized, "imported " + L10N_LOCALE + " text of section " + L10N_SECTION + ":");
 				testOK("eCRF setup zip archive imported, sketch background image and section texts restored");
@@ -583,6 +646,86 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 			}
 		}
 		testFailed(job + " failed");
+	}
+
+	@Test(description = "Enter two entries of the repeatable eCRF: the first one by selecting the eCRF, the second one with 'Add another entry'. Each entry has to keep its own value.")
+	public void test_12_enter_repeatable_ecrf_entries() throws Throwable {
+		load(getUrl("/trial/trial.jsf?trialid=" + trial.getId()));
+		clickTab("tabView:trialecrfstatusentries");
+		filterDatatable("tabView:trialecrfstatusentry_form:trialecrfstatus_proband_list", "Proband ID", probandId.toString());
+		clickDatatableRow("tabView:trialecrfstatusentry_form:trialecrfstatus_proband_list", 0);
+		// the repeatable eCRF was added last: without an entry it has one (blank) row at the end of the list
+		int rowNum = getCountFromDatatableHead(ECRF_LIST_ID).intValue() - 1;
+		clickDatatableRow(ECRF_LIST_ID, rowNum);
+		Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "eCRF name"), REPEATABLE_ECRF_NAME, "eCRF name of row " + rowNum + ":");
+		Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "Entry"), "1", "entry number of the first entry:");
+		if (!saveRepeatableEcrfValue(REPEATABLE_ECRF_VALUES[0])) {
+			return;
+		}
+		Assert.assertEquals(getCountFromDatatableHead(ECRF_LIST_ID).intValue(), rowNum + 1, "eCRF list rows with one entry:");
+		clickButton("tabView:trialecrfstatusentry_form:addEcrfEntry");
+		Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "Entry"), "2", "entry number of the second entry:");
+		Assert.assertEquals(getRepeatableEcrfValue(), "", "value of the new entry:");
+		if (!saveRepeatableEcrfValue(REPEATABLE_ECRF_VALUES[1])) {
+			return;
+		}
+		Assert.assertEquals(getCountFromDatatableHead(ECRF_LIST_ID).intValue(), rowNum + 2, "eCRF list rows with two entries:");
+		for (int i = 0; i < REPEATABLE_ECRF_VALUES.length; i++) {
+			clickDatatableRow(ECRF_LIST_ID, rowNum + i);
+			Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "Entry"), Integer.toString(i + 1), "entry number of row " + (rowNum + i) + ":");
+			Assert.assertEquals(getRepeatableEcrfValue(), REPEATABLE_ECRF_VALUES[i], "value of entry " + (i + 1) + ":");
+		}
+		testOK(REPEATABLE_ECRF_VALUES.length + " entries of eCRF " + REPEATABLE_ECRF_NAME + " saved");
+	}
+
+	private String getRepeatableEcrfFieldId() {
+		return getFieldIdBySectionPositionName(REPEATABLE_ECRF_SECTION, repeatableEcrfField.getPosition(), repeatableEcrfField.getField().getName());
+	}
+
+	private String getRepeatableEcrfValue() {
+		return getChromeDriver().findElement(By.id(getRepeatableEcrfFieldId())).getAttribute("value");
+	}
+
+	private boolean saveRepeatableEcrfValue(String value) {
+		sendKeys(getRepeatableEcrfFieldId(), value);
+		clickButton("tabView:trialecrfstatusentry_form:update");
+		if (!waitForUpdateOperationSuccessful("tabView:trialecrfstatusentry_form")) {
+			testFailed("saving eCRF value '" + value + "' failed");
+			return false;
+		}
+		return true;
+	}
+
+	@Test(description = "Execute trial job for exporting eCRF data again. The SQLite database has to contain one value per entry of the repeatable eCRF, with its repeat index.")
+	public void test_13_verify_exported_repeatable_ecrf_values() throws Throwable {
+		setSkipScreenshot(true);
+		exportEcrfData();
+		if (CommonUtil.isEmptyString(exportFile)) {
+			return;
+		}
+		PreparedStatement ps = getSqliteConnection()
+				.prepareStatement("select repeat_index, value from ecrf_data_vertical where ecrf_field_id = ? order by (repeat_index + 0)");
+		ps.setString(1, Long.toString(repeatableEcrfField.getId()));
+		ResultSet rs = ps.executeQuery();
+		int count = 0;
+		while (rs.next()) {
+			Assert.assertTrue(count < REPEATABLE_ECRF_VALUES.length, "exported entries of eCRF " + REPEATABLE_ECRF_NAME + ":");
+			Assert.assertEquals(Integer.parseInt(rs.getString("repeat_index")), count, "exported repeat index of entry " + (count + 1) + ":");
+			Assert.assertEquals(rs.getString("value"), REPEATABLE_ECRF_VALUES[count], "exported value of entry " + (count + 1) + ":");
+			count++;
+		}
+		rs.close();
+		ps.close();
+		Assert.assertEquals(count, REPEATABLE_ECRF_VALUES.length, "exported entries of eCRF " + REPEATABLE_ECRF_NAME + ":");
+		// the other eCRFs have no repeat index:
+		ps = getSqliteConnection().prepareStatement("select count(*) from ecrf_data_vertical where ecrf_id <> ? and repeat_index is not null and repeat_index <> ''");
+		ps.setString(1, Long.toString(repeatableEcrf.getId()));
+		rs = ps.executeQuery();
+		rs.next();
+		Assert.assertEquals(rs.getInt(1), 0, "exported values of other eCRFs with a repeat index:");
+		rs.close();
+		ps.close();
+		testOK(count + " exported entries of eCRF " + REPEATABLE_ECRF_NAME + " OK");
 	}
 
 	/**
