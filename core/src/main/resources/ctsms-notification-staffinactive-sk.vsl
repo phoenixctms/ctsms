@@ -1,28 +1,28 @@
-Vážený dozorca $staffstatusentry_staff_name,
+Dobrý deň, nadriadený pracovníka $staffstatusentry_staff_name,
 
-toto je upozornenie na nasledujúcu udalosť:
+toto je oznámenie o nasledujúcej udalosti:
 
    $type
 
-   • Personál:       $staffstatusentry_staff_name
-   • Personálne oddelenie: $staffstatusentry_staff_department
-   • Kat. zamestnancov:  $staffstatusentry_staff_category
+   • Pracovník:             $staffstatusentry_staff_name
+   • Pracovisko pracovníka: $staffstatusentry_staff_department
+   • Kategória pracovníka:  $staffstatusentry_staff_category
 
-   • Napíšte:        $staffstatusentry_type
-   • Od:        $staffstatusentry_start
-   • Komu:          $staffstatusentry_stop
+   • Typ:                   $staffstatusentry_type
+   • Od:                    $staffstatusentry_start
+   • Do:                    $staffstatusentry_stop
 
-komentár:
+Komentár:
 
 $staffstatusentry_comment
 
-Pripravte sa a/alebo vykonajte príslušné kroky.
+Pripravte sa, prosím, a/alebo vykonajte potrebné opatrenia.
 
-Ďakujem!
+Ďakujeme!
 
-Toto je e-mail vygenerovaný systémom, ktorý bol vytvorený dňa $generated_on, môže byť medzičasom zastaraný. Neodpovedaj.
+Tento e-mail bol automaticky vygenerovaný systémom $generated_on, jeho obsah už nemusí byť aktuálny. Neodpovedajte naň.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Príklad: $instance_name
+Inštancia: $instance_name

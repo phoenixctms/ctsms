@@ -1,26 +1,26 @@
-Vážený $visitscheduleitem_trial_name člen skúšobného tímu alebo člen odd. $visitscheduleitem_trial_department,
+Dobrý deň, člen tímu štúdie $visitscheduleitem_trial_name alebo pracoviska $visitscheduleitem_trial_department,
 
-toto je upozornenie na nasledujúcu udalosť:
+toto je oznámenie o nasledujúcej udalosti:
 
    $type
 
-   • Skúška:         $visitscheduleitem_trial_name
-   • Navštívte:         $visitscheduleitem_name
-   • Návšteva z:    $visitscheduleitem_start
-   • Navštívte:      $visitscheduleitem_stop
+   • Štúdia:        $visitscheduleitem_trial_name
+   • Návšteva:      $visitscheduleitem_name
+   • Návšteva od:   $visitscheduleitem_start
+   • Návšteva do:   $visitscheduleitem_stop
 #if($notification.proband)
 
-   • Proband: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Účastník:      #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
 #end
 
-Pripravte sa a/alebo vykonajte príslušné kroky.
+Pripravte sa, prosím, a/alebo vykonajte potrebné opatrenia.
 
-Ďakujem!
+Ďakujeme!
 
-Toto je e-mail vygenerovaný systémom, ktorý bol vytvorený dňa $generated_on, môže byť medzičasom zastaraný. Neodpovedaj.
+Tento e-mail bol automaticky vygenerovaný systémom $generated_on, jeho obsah už nemusí byť aktuálny. Neodpovedajte naň.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Príklad: $instance_name
+Inštancia: $instance_name
