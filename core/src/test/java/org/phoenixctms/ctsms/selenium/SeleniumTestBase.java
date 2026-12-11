@@ -521,7 +521,7 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 		if (!successful) {
 			// tells a job that did not finish from a status line that was not refreshed any more:
 			try {
-				info("job list: " + getChromeDriver().findElement(By.xpath("//tbody[@id='" + formId + ":job_list_data']")).getText().replaceAll("\s+", " "));
+				info("job list: " + getChromeDriver().findElement(By.xpath("//tbody[@id='" + formId + ":job_list_data']")).getText().replaceAll("\\s+", " "));
 				Iterator<LogEntry> it = getChromeDriver().manage().logs().get(LogType.BROWSER).iterator();
 				while (it.hasNext()) {
 					info("browser console: " + it.next().toString());
