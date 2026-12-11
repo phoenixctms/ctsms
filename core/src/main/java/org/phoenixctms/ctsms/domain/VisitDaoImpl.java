@@ -146,7 +146,7 @@ public class VisitDaoImpl
 		if (trialId != null) {
 			visitCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
-		DetachedCriteria subQuery = DetachedCriteria.forClass(Inquiry.class, "inquiry0");
+		DetachedCriteria subQuery = DetachedCriteria.forClass(InquiryImpl.class, "inquiry0");
 		if (active != null) {
 			subQuery.add(Restrictions.eq("active", active.booleanValue()));
 		}
