@@ -2881,7 +2881,11 @@ public final class CommonUtil {
 	 */
 	public static String getInquirySignupUrl(String inquirySignupUrl, Long visitId) {
 		if (visitId != null && !isEmptyString(inquirySignupUrl)) {
-			return inquirySignupUrl + (inquirySignupUrl.indexOf('?') >= 0 ? "&" : "?") + INQUIRY_SIGNUP_URL_VISIT_PARAMETER + "=" + visitId;
+			// the parameter goes before a fragment (#...), if there is one:
+			int fragmentIndex = inquirySignupUrl.indexOf('#');
+			String url = fragmentIndex >= 0 ? inquirySignupUrl.substring(0, fragmentIndex) : inquirySignupUrl;
+			return url + (url.indexOf('?') >= 0 ? "&" : "?") + INQUIRY_SIGNUP_URL_VISIT_PARAMETER + "=" + visitId
+					+ (fragmentIndex >= 0 ? inquirySignupUrl.substring(fragmentIndex) : "");
 		}
 		return inquirySignupUrl;
 	}

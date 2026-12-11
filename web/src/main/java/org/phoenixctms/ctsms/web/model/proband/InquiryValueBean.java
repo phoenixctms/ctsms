@@ -281,7 +281,15 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 				Collection<VisitOutVO> scheduledVisits = WebUtil.getServiceLocator().getProbandService().getScheduledInquiryVisits(WebUtil.getAuthentication(), trialId,
 						probandId);
 				if (scheduledVisits.size() == 1) {
-					visitId = scheduledVisits.iterator().next().getId();
+					String scheduledVisitId = Long.toString(scheduledVisits.iterator().next().getId());
+					Iterator<SelectItem> it = visits.iterator();
+					while (it.hasNext()) {
+						// only a visit of the menu:
+						if (scheduledVisitId.equals(it.next().getValue())) {
+							visitId = Long.valueOf(scheduledVisitId);
+							break;
+						}
+					}
 				}
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			} catch (AuthenticationException e) {
@@ -397,7 +405,15 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 		loadProband();
 		loadProbandListEntry();
 		probandAddresses = loadProbandAddresses();
+		Long selectedVisitId = visitId;
 		loadVisits();
+		if (selectedVisitId != null && visitId == null) {
+			// the selected visit lost its inquiries meanwhile: show the inquiries without visit
+			inquiryValuesOut = null;
+			jsInquiryValuesOut = null;
+			paginator.initPages(true, trialId);
+			initIn(true, false);
+		}
 		trialsWithoutInquiryValuesCount = WebUtil.getTrialsFromInquiryValues(probandId, true, null, trials, totalCounts);
 		loadInquiryValuesCount();
 		if (WebUtil.isProbandLocked(proband)) {

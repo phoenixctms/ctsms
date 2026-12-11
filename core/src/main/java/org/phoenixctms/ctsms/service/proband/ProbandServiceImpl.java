@@ -2339,7 +2339,8 @@ public class ProbandServiceImpl
 		ArrayList<VisitOutVO> result = new ArrayList<VisitOutVO>();
 		ProbandListEntry listEntry = this.getProbandListEntryDao().findByTrialProband(trialId, probandId);
 		if (listEntry != null) {
-			Collection<Visit> inquiryVisits = visitDao.findByInquiries(trialId, null, null);
+			// visits of active inquiries, as the inquiry form offers them:
+			Collection<Visit> inquiryVisits = visitDao.findByInquiries(trialId, true, null);
 			if (inquiryVisits.size() > 0) {
 				ProbandGroup group = listEntry.getGroup();
 				Date today = new Date();
