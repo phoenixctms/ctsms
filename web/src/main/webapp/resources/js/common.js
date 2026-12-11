@@ -2035,6 +2035,8 @@ function updateJobListPoll(polled) {
 		jobListPollCount = 0;
 	}
 	var interval = null;
+	// running list rows, or the status of the shown job: a poll reads the shown job before the list, so a job that finishes in
+	// between is "successful" in the list, but still "processing" in the status, which the next poll updates
 	if (jQuery(".ctsms-job-running").length > 0 && jobListPollCount < JOB_LIST_POLL_MAX_COUNT) {
 		interval = JOB_LIST_POLL_INTERVAL_MS;
 	} else if (jQuery(".ctsms-job-frequent").length > 0) {

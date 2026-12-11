@@ -246,7 +246,7 @@
 
 						<h:outputLabel value="#{labels.job_status_label}" />
 						<h:outputText
-							styleClass="#{jobBean.out.status.jobStatus == 'FAILED' ? 'ctsms-text-red' : jobBean.out.status.jobStatus == 'OK' ? 'ctsms-text-green' : 'ctsms-text-bold'}"
+							styleClass="#{jobBean.out.status.jobStatus == 'FAILED' ? 'ctsms-text-red' : jobBean.out.status.jobStatus == 'OK' ? 'ctsms-text-green' : 'ctsms-text-bold'}#{jobBean.isRunning(jobBean.out) ? ' ctsms-job-running' : ''}"
 							value="#{jobBean.out.status.name}" />
 
 
