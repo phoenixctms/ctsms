@@ -27,7 +27,7 @@ public class EcrfMatrixDiagramBean extends TrialDiagramBeanBase {
 		}
 		ArrayList<LinkedHashMap<String, Object>> statuses = new ArrayList<LinkedHashMap<String, Object>>();
 		HashMap<Long, Integer> statusIndexes = new HashMap<Long, Integer>();
-		Iterator<ECRFStatusTypeVO> statusIt = WebUtil.getEcrfStatusTypes().iterator();
+		Iterator<ECRFStatusTypeVO> statusIt = WebUtil.getServiceLocator().getSelectionSetService().getAllEcrfStatusTypes(WebUtil.getAuthentication()).iterator();
 		while (statusIt.hasNext()) {
 			ECRFStatusTypeVO statusType = statusIt.next();
 			LinkedHashMap<String, Object> status = new LinkedHashMap<String, Object>();

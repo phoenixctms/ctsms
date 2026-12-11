@@ -11030,7 +11030,7 @@ public class TrialServiceImpl
 						Iterator<Object[]> formIt = forms.iterator();
 						while (formIt.hasNext()) {
 							Object[] form = formIt.next();
-							if (shown == null || Boolean.TRUE.equals(shown[6]) && (!Boolean.TRUE.equals(form[6]) || ((Date) form[7]).after((Date) shown[7]))) {
+							if (shown == null || isMatrixFormShownInstead(form, shown)) {
 								shown = form;
 							}
 						}
@@ -11101,6 +11101,18 @@ public class TrialServiceImpl
 			}
 		}
 		return result;
+	}
+
+	// the first form that is not done (lowest repeat index), else the last one modified
+	private static boolean isMatrixFormShownInstead(Object[] form, Object[] shown) {
+		boolean formDone = Boolean.TRUE.equals(form[6]);
+		boolean shownDone = Boolean.TRUE.equals(shown[6]);
+		if (formDone != shownDone) {
+			return !formDone;
+		} else if (!formDone) {
+			return form[8] != null && shown[8] != null && toLongValue(form[8]) < toLongValue(shown[8]);
+		}
+		return ((Date) form[7]).after((Date) shown[7]);
 	}
 
 	private static Date getMonday(Date date) {
