@@ -833,6 +833,29 @@ public final class DefaultSettings {
 	public static final int ACTIVITY_DAYS_PRESET = 180;
 	public static final boolean ECRF_PROGRESS_SUMMARY_SHOW_DUE_DETAIL_PRESET = false;
 
+	public static final ArrayList<String> RECRUITMENT_CONSENT_STATUSES = new ArrayList<String>();
+	public static final ArrayList<String> RECRUITMENT_SCREENED_STATUSES = new ArrayList<String>();
+	public static final ArrayList<String> RECRUITMENT_SCREENING_FAILURE_STATUSES = new ArrayList<String>();
+	public static final ArrayList<String> RECRUITMENT_ENROLLED_STATUSES = new ArrayList<String>();
+	public static final ArrayList<String> RECRUITMENT_COMPLETED_STATUSES = new ArrayList<String>();
+	public static final ArrayList<String> RECRUITMENT_DROPPED_OUT_STATUSES = new ArrayList<String>();
+	static {
+		RECRUITMENT_CONSENT_STATUSES.add("ic_signed");
+		RECRUITMENT_CONSENT_STATUSES.add("ic_signed_re_screening");
+		RECRUITMENT_SCREENED_STATUSES.add("screening_result_pending");
+		RECRUITMENT_SCREENED_STATUSES.add("re_screening_result_pending");
+		RECRUITMENT_SCREENED_STATUSES.add("screening_ok");
+		RECRUITMENT_SCREENED_STATUSES.add("re_screening");
+		RECRUITMENT_SCREENING_FAILURE_STATUSES.add("screening_failure");
+		RECRUITMENT_ENROLLED_STATUSES.add("ongoing");
+		RECRUITMENT_ENROLLED_STATUSES.add("ongoing_randomized");
+		RECRUITMENT_ENROLLED_STATUSES.add("animal_under_test");
+		RECRUITMENT_COMPLETED_STATUSES.add("completed");
+		RECRUITMENT_COMPLETED_STATUSES.add("animal_completed");
+		RECRUITMENT_DROPPED_OUT_STATUSES.add("dropped_out");
+		RECRUITMENT_DROPPED_OUT_STATUSES.add("animal_dropped_out");
+	}
+
 	private DefaultSettings() {
 	}
 }

@@ -653,4 +653,10 @@ public interface SettingCodes {
 	public static final String API_TRUSTED_HOST_2FA_REQUIRED = "api_trusted_host_2fa_required";
 	public static final String ACTIVITY_DAYS_PRESET = "activity_days_preset";
 	public static final String ECRF_PROGRESS_SUMMARY_SHOW_DUE_DETAIL_PRESET = "ecrf_progress_summary_show_due_detail_preset";
+	public static final String RECRUITMENT_CONSENT_STATUSES = "recruitment_consent_statuses";
+	public static final String RECRUITMENT_SCREENED_STATUSES = "recruitment_screened_statuses";
+	public static final String RECRUITMENT_SCREENING_FAILURE_STATUSES = "recruitment_screening_failure_statuses";
+	public static final String RECRUITMENT_ENROLLED_STATUSES = "recruitment_enrolled_statuses";
+	public static final String RECRUITMENT_COMPLETED_STATUSES = "recruitment_completed_statuses";
+	public static final String RECRUITMENT_DROPPED_OUT_STATUSES = "recruitment_dropped_out_statuses";
 }
