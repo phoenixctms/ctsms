@@ -3,6 +3,7 @@ package org.phoenixctms.ctsms.web.model.trial;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -24,8 +25,10 @@ import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InquiryInVO;
 import org.phoenixctms.ctsms.vo.InquiryOutVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
+import org.phoenixctms.ctsms.vo.VisitOutVO;
 import org.phoenixctms.ctsms.web.component.datatable.DataTable;
 import org.phoenixctms.ctsms.web.model.IDVO;
+import org.phoenixctms.ctsms.web.model.IDVOList;
 import org.phoenixctms.ctsms.web.model.ManagedBeanBase;
 import org.phoenixctms.ctsms.web.model.shared.InputFieldMultiPickerModel;
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
@@ -39,6 +42,7 @@ import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 import org.primefaces.context.RequestContext;
 import org.primefaces.event.SelectEvent;
+import org.primefaces.event.UnselectEvent;
 
 @ManagedBean
 @ViewScoped
@@ -48,6 +52,11 @@ public class InquiryBean extends ManagedBeanBase {
 		if (in != null && out != null) {
 			InputFieldOutVO fieldVO = out.getField();
 			TrialOutVO trialVO = out.getTrial();
+			in.getVisitIds().clear();
+			Iterator it = out.getVisits().iterator();
+			while (it.hasNext()) {
+				in.getVisitIds().add(((VisitOutVO) it.next()).getId());
+			}
 			in.setActive(out.getActive());
 			in.setActiveSignup(out.getActiveSignup());
 			in.setCategory(out.getCategory());
@@ -94,6 +103,7 @@ public class InquiryBean extends ManagedBeanBase {
 			in.setExcelDate(Settings.getBoolean(SettingCodes.INQUIRY_EXCEL_PRESET, Bundle.SETTINGS, DefaultSettings.INQUIRY_EXCEL_PRESET));
 			in.setPosition(position == null ? CommonUtil.LIST_INITIAL_POSITION : position + 1L);
 			in.setTrialId(trialId);
+			in.getVisitIds().clear();
 			in.setComment(Messages.getString(MessageCodes.INQUIRY_COMMENT_PRESET));
 			in.setVersion(null);
 			in.setJsVariableName(Messages.getString(MessageCodes.INQUIRY_JS_VARIABLE_NAME_PRESET));
@@ -118,9 +128,11 @@ public class InquiryBean extends ManagedBeanBase {
 	private boolean bulkAddActiveSignup;
 	private String deferredDeleteReason;
 	private String jsVariableNamesJson;
+	private List<VisitOutVO> visits;
 
 	public InquiryBean() {
 		super();
+		visits = new ArrayList<VisitOutVO>();
 		inquiryModel = new InquiryLazyModel();
 		inputFieldMultiPicker = new InputFieldMultiPickerModel();
 	}
@@ -130,6 +142,7 @@ public class InquiryBean extends ManagedBeanBase {
 		InquiryInVO backup = new InquiryInVO(in);
 		in.setId(null);
 		in.setVersion(null);
+		sanitizeInVals();
 		try {
 			out = WebUtil.getServiceLocator().getTrialService().addInquiry(WebUtil.getAuthentication(), in);
 			initIn();
@@ -408,6 +421,7 @@ public class InquiryBean extends ManagedBeanBase {
 	private void initSets() {
 		jsVariableNamesJson = null;
 		initInquiryModel();
+		loadVisits();
 		trial = WebUtil.getTrial(this.in.getTrialId());
 		if (WebUtil.isTrialLocked(trial)) {
 			Messages.addLocalizedMessage(FacesMessage.SEVERITY_WARN, MessageCodes.TRIAL_LOCKED);
@@ -615,6 +629,8 @@ public class InquiryBean extends ManagedBeanBase {
 
 	@Override
 	public String updateAction() {
+		InquiryInVO backup = new InquiryInVO(in);
+		sanitizeInVals();
 		try {
 			out = WebUtil.getServiceLocator().getTrialService().updateInquiry(WebUtil.getAuthentication(), in);
 			initIn();
@@ -622,11 +638,76 @@ public class InquiryBean extends ManagedBeanBase {
 			addOperationSuccessMessage(MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
 			return UPDATE_OUTCOME;
 		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			in.copy(backup);
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
 		} catch (AuthenticationException e) {
+			in.copy(backup);
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
 			WebUtil.publishException(e);
 		}
 		return ERROR_OUTCOME;
+	}
+
+	public List<IDVO> completeVisit(String query) {
+		try {
+			Collection visitVOs = WebUtil.getServiceLocator().getToolsService().completeVisit(WebUtil.getAuthentication(), query, query, trialId, null);
+			IDVO.transformVoCollection(visitVOs);
+			return (List<IDVO>) visitVOs;
+		} catch (ClassCastException e) {
+		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+		} catch (AuthenticationException e) {
+			WebUtil.publishException(e);
+		}
+		return new ArrayList<IDVO>();
+	}
+
+	public List<IDVO> getVisits() {
+		return new IDVOList(visits);
+	}
+
+	public void handleVisitSelect(SelectEvent event) {
+	}
+
+	public void handleVisitUnselect(UnselectEvent event) {
+	}
+
+	private void loadVisits() {
+		visits.clear();
+		Iterator<Long> it = in.getVisitIds().iterator();
+		while (it.hasNext()) {
+			VisitOutVO visit = WebUtil.getVisit(it.next());
+			if (visit != null) {
+				visits.add(visit);
+			}
+		}
+	}
+
+	public void setVisits(List<IDVO> visits) {
+		if (visits != null) {
+			ArrayList<VisitOutVO> visitsCopy = new ArrayList<VisitOutVO>(visits.size());
+			Iterator<IDVO> it = visits.iterator();
+			while (it.hasNext()) {
+				IDVO idVo = it.next();
+				if (idVo != null) {
+					visitsCopy.add((VisitOutVO) idVo.getVo());
+				}
+			}
+			this.visits.clear();
+			this.visits.addAll(visitsCopy);
+		} else {
+			this.visits.clear();
+		}
+	}
+
+	private void sanitizeInVals() {
+		LinkedHashSet<Long> visitIds = new LinkedHashSet<Long>(visits.size()); //force unique items to prevent confusion when unselecting a duplicate item
+		Iterator<VisitOutVO> it = visits.iterator();
+		while (it.hasNext()) {
+			VisitOutVO visit = it.next();
+			if (visit != null) {
+				visitIds.add(visit.getId());
+			}
+		}
+		in.setVisitIds(new ArrayList<Long>(visitIds));
 	}
 }

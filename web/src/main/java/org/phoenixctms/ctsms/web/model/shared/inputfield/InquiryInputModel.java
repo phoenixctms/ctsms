@@ -408,7 +408,7 @@ public class InquiryInputModel extends InputModel {
 			setErrorMessage(null);
 			try {
 				InquiryValuesOutVO values = WebUtil.getServiceLocator().getProbandService()
-						.getInquiryValue(WebUtil.getAuthentication(), inquiryValue.getProbandId(), inquiryValue.getInquiryId());
+						.getInquiryValue(WebUtil.getAuthentication(), inquiryValue.getProbandId(), inquiryValue.getInquiryId(), inquiryValue.getVisitId());
 				InquiryValueOutVO out = values.getPageValues().iterator().next();
 				InquiryValueBeanBase.copyInquiryValueOutToIn(inquiryValue, out);
 				InquiryValueInVO savedValue = new InquiryValueInVO();

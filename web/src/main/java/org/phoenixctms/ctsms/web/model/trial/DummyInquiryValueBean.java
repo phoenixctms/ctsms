@@ -176,6 +176,11 @@ public class DummyInquiryValueBean extends InquiryValueBeanBase {
 	}
 
 	@Override
+	protected boolean isAllVisits() {
+		return true;
+	}
+
+	@Override
 	protected boolean isSignup() {
 		return SIGNUP_FORM;
 	}

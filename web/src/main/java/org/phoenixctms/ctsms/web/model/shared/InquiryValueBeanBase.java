@@ -46,6 +46,7 @@ public abstract class InquiryValueBeanBase extends ManagedBeanBase {
 			in.setTimeValue(out.getTimeValue());
 			in.setFloatValue(out.getFloatValue());
 			in.setId(out.getId());
+			in.setVisitId(out.getVisit() != null ? out.getVisit().getId() : null);
 			in.setProbandId(probandVO == null ? null : probandVO.getId());
 			in.setLongValue(out.getLongValue());
 			ArrayList<Long> selectionValueIds = new ArrayList<Long>(inquiryValueVOs.size());
@@ -117,6 +118,7 @@ public abstract class InquiryValueBeanBase extends ManagedBeanBase {
 
 	protected Long trialId;
 	protected TrialOutVO trial;
+	protected Long visitId;
 	protected Paginator paginator;
 	protected ArrayList<InquiryValueInVO> inquiryValuesIn;
 	protected Collection<InquiryValueOutVO> inquiryValuesOut;
@@ -146,18 +148,22 @@ public abstract class InquiryValueBeanBase extends ManagedBeanBase {
 				if (!CommonUtil.isEmptyString(query) && proband != null && ids[0] != null) {
 					try {
 						if (valueBean.isSignup()) {
-							return WebUtil.getServiceLocator().getProbandService().getInquiryValueCount(WebUtil.getAuthentication(), ids[0], null, true, proband.getId(), query);
+							return WebUtil.getServiceLocator().getProbandService().getInquiryValueCount(WebUtil.getAuthentication(), ids[0], valueBean.getVisitId(), null, true,
+									proband.getId(), query);
 						} else {
-							return WebUtil.getServiceLocator().getProbandService().getInquiryValueCount(WebUtil.getAuthentication(), ids[0], true, null, proband.getId(), query);
+							return WebUtil.getServiceLocator().getProbandService().getInquiryValueCount(WebUtil.getAuthentication(), ids[0], valueBean.getVisitId(), true, null,
+									proband.getId(), query);
 						}
 					} catch (Exception e) {
 						return null;
 					}
 				}
-				if (valueBean.isSignup()) {
-					return WebUtil.getInquiryCount(ids[0], null, true);
+				if (valueBean.isAllVisits()) {
+					return WebUtil.getInquiryTotalCount(ids[0], valueBean.isSignup() ? null : true, valueBean.isSignup() ? true : null, false);
+				} else if (valueBean.isSignup()) {
+					return WebUtil.getInquiryCount(ids[0], valueBean.getVisitId(), null, true);
 				} else {
-					return WebUtil.getInquiryCount(ids[0], true, null);
+					return WebUtil.getInquiryCount(ids[0], valueBean.getVisitId(), true, null);
 				}
 			}
 
@@ -296,6 +302,24 @@ public abstract class InquiryValueBeanBase extends ManagedBeanBase {
 
 	public void setFieldQuery(String fieldQuery) {
 		this.fieldQuery = fieldQuery;
+	}
+
+	/**
+	 * The visit whose inquiries are shown; without, the inquiries that are not assigned to visits.
+	 */
+	public Long getVisitId() {
+		return visitId;
+	}
+
+	public void setVisitId(Long visitId) {
+		this.visitId = visitId;
+	}
+
+	/**
+	 * @return true if the inquiries are shown regardless of their visits (form preview)
+	 */
+	protected boolean isAllVisits() {
+		return false;
 	}
 
 	public void handleFieldQueryChange() {

@@ -392,7 +392,7 @@
 								</h:outputLink>
 							    <p:tooltip rendered="#{enableTooltips}" for="publicfilelinksignup">
 								    <h:outputFormat value="#{labels.file_public_link_signup_tooltip}" escape="false">
-								        <f:param value="#{fileBean.publicFileSignupUrl}" />
+								        <f:param value="#{applicationScopeBean.urlEncode(fileBean.publicFileSignupUrl)}" />
 									</h:outputFormat>
 								</p:tooltip>
 							</h:panelGroup>
@@ -412,7 +412,7 @@
 								</h:outputLink>
 								<p:tooltip rendered="#{enableTooltips}" for="publicfilelink">
 								    <h:outputFormat value="#{labels.file_public_link_tooltip}" escape="false">
-								        <f:param value="#{fileBean.publicFileUrl}" />
+								        <f:param value="#{applicationScopeBean.urlEncode(fileBean.publicFileUrl)}" />
 									</h:outputFormat>
 								</p:tooltip>
 							</h:panelGroup>
