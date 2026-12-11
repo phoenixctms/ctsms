@@ -5,12 +5,14 @@ import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -237,6 +239,26 @@ public class SessionScopeBean implements FilterItemsStore {
 	private final ColumnManagementBean columnManager;
 	// increases whenever the settings of the logged in user change, so pages rendered with the old settings are reloaded (SettingsVersionPhaseListener):
 	private long settingsVersion;
+	// requests that change something must carry it (CsrfFilter); the pages get it as form field and as JS variable:
+	private volatile String csrfToken = createCsrfToken();
+
+	private static String createCsrfToken() {
+		byte[] token = new byte[32];
+		new SecureRandom().nextBytes(token);
+		return HexFormat.of().formatHex(token);
+	}
+
+	public String getCsrfToken() {
+		return csrfToken;
+	}
+
+	/**
+	 * A session id and a CSRF token known from before the login must not work after it.
+	 */
+	private void renewSession() {
+		((HttpServletRequest) FacesContext.getCurrentInstance().getExternalContext().getRequest()).changeSessionId();
+		csrfToken = createCsrfToken();
+	}
 
 	public SessionScopeBean() {
 		auth = new AuthenticationVO();
@@ -1513,6 +1535,7 @@ public class SessionScopeBean implements FilterItemsStore {
 			auth.setDeviceToken(trustedHost2faRequired ? null : WebUtil.getTrustedDeviceToken(auth.getUsername()));
 			auth.setUserAgent(WebUtil.getUserAgent());
 			logon = WebUtil.getServiceLocator().getToolsService().logon(auth, true, WebUtil.getRestApiJwtValidityPeriodSecs());
+			renewSession();
 			auth.setLocalPassword(null);
 			auth.setJwt(logon.getJwt());
 			WebUtil.setUnlockKey(auth.getUsername(), auth.getUnlockKey());
@@ -1676,6 +1699,7 @@ public class SessionScopeBean implements FilterItemsStore {
 		if (logon != null && otpRequired) {
 			try {
 				String deviceToken = WebUtil.getServiceLocator().getUserService().verifyOTP(auth, logon.getInheritedUser().getId(), logon.getOtpToken(), null);
+				renewSession();
 				if (deviceToken != null) {
 					// remember this browser; the rest of the session already counts as a trusted device:
 					WebUtil.setTrustedDeviceToken(auth.getUsername(), deviceToken);

@@ -418,6 +418,7 @@ public enum JSValues {
 	REFERER(GetParamNames.REFERER.toString()),
 	TAB(GetParamNames.TAB.toString()),
 	BUILD_TAB(GetParamNames.BUILD_TAB.toString()),
+	CSRF_TOKEN_HEADER_NAME(WebUtil.CSRF_TOKEN_HEADER_NAME),
 	AJAX_KEEP_ALIVE_JS_CALLBACK("ajaxKeepAliveJsCallback"),
 	AJAX_KEEP_ALIVE_JS_CALLBACK_ARGS("ajaxKeepAliveJsCallbackArgs"),
 	AJAX_TIMELINE_RANGE_START("timelineRangeStart"),

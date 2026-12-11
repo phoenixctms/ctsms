@@ -130,6 +130,15 @@
 		<filter-name>PrimeFaces FileUpload Filter</filter-name>
 		<servlet-name>Faces Servlet</servlet-name>
 	</filter-mapping>
+	<!-- after the file upload filter, it makes the form fields of multipart requests readable: -->
+	<filter>
+		<filter-name>CsrfFilter</filter-name>
+		<filter-class>org.phoenixctms.ctsms.web.CsrfFilter</filter-class>
+	</filter>
+	<filter-mapping>
+		<filter-name>CsrfFilter</filter-name>
+		<servlet-name>Faces Servlet</servlet-name>
+	</filter-mapping>
 	<servlet>
 		<servlet-name>Faces Servlet</servlet-name>
 		<servlet-class>javax.faces.webapp.FacesServlet</servlet-class>

@@ -91,6 +91,13 @@
 	</factory>
 	<render-kit>
 		<renderer>
+			<component-family>javax.faces.Form</component-family>
+			<renderer-type>javax.faces.Form</renderer-type>
+			<renderer-class>org.phoenixctms.ctsms.web.CsrfFormRenderer</renderer-class>
+		</renderer>
+	</render-kit>
+	<render-kit>
+		<renderer>
 			<component-family>org.primefaces.component</component-family>
 			<renderer-type>org.primefaces.component.DataTableRenderer</renderer-type>
 			<renderer-class>org.phoenixctms.ctsms.web.component.datatable.DataTableRenderer</renderer-class>
