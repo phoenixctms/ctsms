@@ -43,7 +43,9 @@ CREATE INDEX bank_identification_bank_name ON bank_identification (bank_name);
 CREATE INDEX proband_list_entry_tag_value_list_entry_fk_tag_fk ON proband_list_entry_tag_value (list_entry_fk,tag_fk);
 
 -- inquiry values:
-CREATE INDEX inquiry_value_proband_fk_inquiry_fk ON inquiry_value (proband_fk,inquiry_fk);
+CREATE INDEX inquiry_value_proband_fk_inquiry_fk_visit_fk ON inquiry_value (proband_fk,inquiry_fk,visit_fk);
+CREATE INDEX inquiry_visit_inquiries_fk ON inquiry_visit (inquiries_fk);
+CREATE INDEX inquiry_visit_visits_fk ON inquiry_visit (visits_fk);
 
 -- ecrf status, field values, field status
 CREATE INDEX ecrf_status_entry_list_entry_ecrf_visit_repeat ON ecrf_status_entry (list_entry_fk,ecrf_fk,visit_fk,repeat_index);

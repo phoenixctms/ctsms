@@ -10,14 +10,19 @@ import java.text.MessageFormat;
 import java.util.Collection;
 
 import org.hibernate.Criteria;
+import org.hibernate.Hibernate;
 import org.hibernate.criterion.CriteriaSpecification;
+import org.hibernate.criterion.DetachedCriteria;
+import org.hibernate.criterion.Junction;
 import org.hibernate.criterion.MatchMode;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
+import org.hibernate.criterion.Subqueries;
 import org.phoenixctms.ctsms.query.CategoryCriterion;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
@@ -100,6 +105,58 @@ public class VisitDaoImpl
 		visitCriteria.addOrder(Order.asc("token"));
 		CriteriaUtil.applyLimit(limit, Settings.getIntNullable(SettingCodes.VISIT_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, Bundle.SETTINGS,
 				DefaultSettings.VISIT_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT), visitCriteria);
+		return visitCriteria.list();
+	}
+
+	private static void addUniqueVisitNameMatchRestriction(Junction junction, String nameInfix) {
+		// the unique name shown in the search: trial name - title
+		junction.add(Restrictions.sqlRestriction("lower(concat((select t.name from trial t where t.id = {alias}.trial_fk), ' - ', {alias}.title)) like ?",
+				MatchMode.ANYWHERE.toMatchString(nameInfix.toLowerCase()),
+				Hibernate.STRING));
+	}
+
+	/**
+	 * For the search criterion editor: visits of all trials by token, title, trial name or unique name.
+	 */
+	@Override
+	protected Collection<Visit> handleFindVisits(String nameInfix, Integer limit) throws Exception {
+		Criteria visitCriteria = createVisitCriteria();
+		visitCriteria.createCriteria("trial", "trial0", CriteriaSpecification.INNER_JOIN);
+		if (!CommonUtil.isEmptyString(nameInfix)) {
+			Junction junction = Restrictions.disjunction();
+			junction.add((new CategoryCriterion(nameInfix, "token", MatchMode.ANYWHERE)).getRestriction());
+			junction.add((new CategoryCriterion(nameInfix, "title", MatchMode.ANYWHERE)).getRestriction());
+			junction.add((new CategoryCriterion(nameInfix, "trial0.name", MatchMode.ANYWHERE)).getRestriction());
+			addUniqueVisitNameMatchRestriction(junction, nameInfix);
+			visitCriteria.add(junction);
+		}
+		visitCriteria.addOrder(Order.asc("trial0.name"));
+		visitCriteria.addOrder(Order.asc("token"));
+		CriteriaUtil.applyLimit(limit, Settings.getIntNullable(SettingCodes.VISIT_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, Bundle.SETTINGS,
+				DefaultSettings.VISIT_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT), visitCriteria);
+		return visitCriteria.list();
+	}
+
+	/**
+	 * The visits that inquiries of the trial are assigned to.
+	 */
+	@Override
+	protected Collection<Visit> handleFindByInquiries(Long trialId, Boolean active, Boolean activeSignup) throws Exception {
+		org.hibernate.Criteria visitCriteria = createVisitCriteria();
+		if (trialId != null) {
+			visitCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
+		}
+		DetachedCriteria subQuery = DetachedCriteria.forClass(Inquiry.class, "inquiry0");
+		if (active != null) {
+			subQuery.add(Restrictions.eq("active", active.booleanValue()));
+		}
+		if (activeSignup != null) {
+			subQuery.add(Restrictions.eq("activeSignup", activeSignup.booleanValue()));
+		}
+		subQuery.createCriteria("visits", "inquiryVisits0", CriteriaSpecification.INNER_JOIN);
+		subQuery.setProjection(Projections.property("inquiryVisits0.id"));
+		visitCriteria.add(Subqueries.propertyIn("id", subQuery));
+		visitCriteria.addOrder(Order.asc("id"));
 		return visitCriteria.list();
 	}
 

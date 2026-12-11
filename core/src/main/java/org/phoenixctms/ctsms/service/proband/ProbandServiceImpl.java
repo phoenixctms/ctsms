@@ -112,6 +112,8 @@ import org.phoenixctms.ctsms.domain.Staff;
 import org.phoenixctms.ctsms.domain.Trial;
 import org.phoenixctms.ctsms.domain.TrialDao;
 import org.phoenixctms.ctsms.domain.User;
+import org.phoenixctms.ctsms.domain.Visit;
+import org.phoenixctms.ctsms.domain.VisitDao;
 import org.phoenixctms.ctsms.domain.VisitScheduleItem;
 import org.phoenixctms.ctsms.domain.VisitScheduleItemDao;
 import org.phoenixctms.ctsms.enumeration.FileModule;
@@ -183,6 +185,7 @@ import org.phoenixctms.ctsms.vo.ProcedureOutVO;
 import org.phoenixctms.ctsms.vo.ReimbursementsExcelVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.VisitScheduleExcelVO;
+import org.phoenixctms.ctsms.vo.VisitOutVO;
 import org.phoenixctms.ctsms.vo.VisitScheduleItemOutVO;
 import org.phoenixctms.ctsms.vocycle.ProbandReflexionGraph;
 
@@ -215,6 +218,7 @@ public class ProbandServiceImpl
 		InquiryValueOutVO result = null;
 		InquiryValueJsonVO resultJs = null;
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
+		checkInquiryValueVisit(inquiryValueIn, inquiry);
 		if (id == null) {
 			// override disabled values with preset:
 			//if (inquiry.isDisabled()) {
@@ -244,7 +248,8 @@ public class ProbandServiceImpl
 				ServiceUtil.logSystemMessage(inquiry.getTrial(), result.getProband(), now, user, SystemMessageCodes.INQUIRY_VALUE_CREATED, result, null, journalEntryDao);
 			}
 		} else {
-			InquiryValue originalInquiryValue = CheckIDUtil.checkInquiryValueOfProbandAndInquiry(id, proband.getId(), inquiry.getId(), inquiryValueDao);
+			InquiryValue originalInquiryValue = CheckIDUtil.checkInquiryValueOfProbandAndInquiry(id, proband.getId(), inquiry.getId(), inquiryValueIn.getVisitId(),
+					inquiryValueDao);
 			if (//!inquiry.isDisabled()
 				//	&& 
 			!ServiceUtil.inquiryValueEquals(inquiryValueIn, originalInquiryValue.getValue(), force)) {
@@ -373,6 +378,24 @@ public class ProbandServiceImpl
 		}
 		if ((new DiagnosisCollisionFinder(probandDao, this.getDiagnosisDao())).collides(diagnosisIn)) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.DIAGNOSIS_OVERLAPPING);
+		}
+	}
+
+	/**
+	 * An inquiry without visits has one value per subject (no visit), an inquiry with visits one per assigned visit.
+	 */
+	private void checkInquiryValueVisit(InquiryValueInVO inquiryValueIn, Inquiry inquiry) throws ServiceException {
+		Long visitId = inquiryValueIn.getVisitId();
+		if (visitId == null) {
+			if (inquiry.getVisits().size() > 0) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.INQUIRY_VALUE_VISIT_REQUIRED, this.getInquiryDao().toInquiryOutVO(inquiry).getUniqueName());
+			}
+		} else {
+			Visit visit = CheckIDUtil.checkVisitId(visitId, this.getVisitDao());
+			if (!inquiry.getVisits().contains(visit)) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.INQUIRY_VALUE_VISIT_NOT_ASSIGNED, this.getInquiryDao().toInquiryOutVO(inquiry).getUniqueName(),
+						visit.getTitle());
+			}
 		}
 	}
 
@@ -1430,17 +1453,20 @@ public class ProbandServiceImpl
 		}
 	}
 
-	private InquiryValuesOutVO getInquiryValues(Trial trial, String category, ProbandOutVO probandVO, Boolean active, Boolean activeSignup, boolean jsValues,
+	private InquiryValuesOutVO getInquiryValues(Trial trial, String category, VisitOutVO visitVO, ProbandOutVO probandVO, Boolean active, Boolean activeSignup,
+			boolean jsValues,
 			boolean loadAllJsValues, boolean sort, String fieldQuery, PSFVO psf) throws Exception {
 		InquiryValueDao inquiryValueDao = this.getInquiryValueDao();
 		InquiryValuesOutVO result = new InquiryValuesOutVO();
-		Collection<Map> inquiryValues = inquiryValueDao.findByProbandTrialCategoryActiveJsField(probandVO.getId(), trial.getId(), category, active, activeSignup, sort, null,
+		Long visitId = visitVO != null ? visitVO.getId() : null;
+		Collection<Map> inquiryValues = inquiryValueDao.findByProbandTrialCategoryActiveJsField(probandVO.getId(), trial.getId(), category, visitId, active, activeSignup, sort,
+				null,
 				fieldQuery, psf);
-		result.setPageValues(ServiceUtil.getInquiryValues(probandVO, inquiryValues, null, this.getInquiryDao(), inquiryValueDao));
+		result.setPageValues(ServiceUtil.getInquiryValues(probandVO, visitVO, inquiryValues, null, this.getInquiryDao(), inquiryValueDao));
 		if (jsValues) {
 			if (loadAllJsValues) {
 				result.setJsValues(ServiceUtil.getInquiryJsonValues(
-						inquiryValueDao.findByProbandTrialActiveJsField(probandVO.getId(), trial.getId(), active, activeSignup, sort, true, null, null),
+						inquiryValueDao.findByProbandTrialActiveJsField(probandVO.getId(), trial.getId(), visitId, active, activeSignup, sort, true, null, null),
 						false, inquiryValueDao, this.getInputFieldSelectionSetValueDao()));
 			} else {
 				result.setJsValues(ServiceUtil.getInquiryJsonValues(inquiryValues,
@@ -2262,20 +2288,93 @@ public class ProbandServiceImpl
 	}
 
 	@Override
-	protected long handleGetInquiryCount(AuthenticationVO auth, Long trialId, Boolean active, Boolean activeSignup) throws Exception {
-		if (trialId != null) {
-			CheckIDUtil.checkTrialId(trialId, this.getTrialDao());
-		}
-		return this.getInquiryDao().getCount(trialId, active, activeSignup);
+	protected long handleGetInquiryCount(AuthenticationVO auth, Long trialId, Long visitId, Boolean active, Boolean activeSignup) throws Exception {
+		Trial trial = CheckIDUtil.checkTrialId(trialId, this.getTrialDao());
+		ServiceUtil.checkInquiryVisit(visitId, trial, this.getVisitDao(), this.getTrialDao());
+		return this.getInquiryDao().getCountByVisit(trialId, visitId, active, activeSignup);
 	}
 
 	@Override
 	protected long handleGetInquiryCount(AuthenticationVO auth, Long trialId,
-			String category, Boolean active, Boolean activeSignup) throws Exception {
+			String category, Long visitId, Boolean active, Boolean activeSignup) throws Exception {
+		Trial trial = CheckIDUtil.checkTrialId(trialId, this.getTrialDao());
+		ServiceUtil.checkInquiryVisit(visitId, trial, this.getVisitDao(), this.getTrialDao());
+		return this.getInquiryDao().getCountByVisit(trialId, category, visitId, active, activeSignup);
+	}
+
+	/**
+	 * The inquiries of a trial (or all), or with perVisit the values a subject can have: an inquiry then counts once per
+	 * assigned visit.
+	 */
+	@Override
+	protected long handleGetInquiryTotalCount(AuthenticationVO auth, Long trialId, Boolean active, Boolean activeSignup, boolean perVisit) throws Exception {
 		if (trialId != null) {
 			CheckIDUtil.checkTrialId(trialId, this.getTrialDao());
 		}
-		return this.getInquiryDao().getCount(trialId, category, active, activeSignup);
+		if (perVisit) {
+			return this.getInquiryDao().getVisitSlotCount(trialId, active, activeSignup);
+		}
+		return this.getInquiryDao().getCount(trialId, active, activeSignup);
+	}
+
+	/**
+	 * The subject's values of a trial, of all visits.
+	 */
+	@Override
+	protected long handleGetInquiryValueTotalCount(AuthenticationVO auth, Long trialId, Boolean active, Boolean activeSignup, Long probandId) throws Exception {
+		CheckIDUtil.checkTrialId(trialId, this.getTrialDao());
+		CheckIDUtil.checkProbandId(probandId, this.getProbandDao());
+		return this.getInquiryValueDao().getCount(trialId, active, activeSignup, probandId);
+	}
+
+	/**
+	 * The inquiry visits the subject is scheduled for today: those of the subject's visit schedule items of the trial
+	 * whose period includes today. Used to preselect the visit of the inquiry form.
+	 */
+	@Override
+	protected Collection<VisitOutVO> handleGetScheduledInquiryVisits(AuthenticationVO auth, Long trialId, Long probandId) throws Exception {
+		CheckIDUtil.checkTrialId(trialId, this.getTrialDao());
+		CheckIDUtil.checkProbandId(probandId, this.getProbandDao());
+		VisitDao visitDao = this.getVisitDao();
+		ArrayList<VisitOutVO> result = new ArrayList<VisitOutVO>();
+		ProbandListEntry listEntry = this.getProbandListEntryDao().findByTrialProband(trialId, probandId);
+		if (listEntry != null) {
+			Collection<Visit> inquiryVisits = visitDao.findByInquiries(trialId, null, null);
+			if (inquiryVisits.size() > 0) {
+				ProbandGroup group = listEntry.getGroup();
+				Date today = new Date();
+				HashSet<Visit> scheduledVisits = new HashSet<Visit>();
+				Iterator<VisitScheduleItem> visitScheduleItemsIt = this.getVisitScheduleItemDao().findByInterval(trialId, group != null ? group.getId() : null, probandId, null,
+						CommonUtil.dateToTimestamp(DateCalc.getStartOfDay(today)), CommonUtil.dateToTimestamp(DateCalc.getEndOfDay(today))).iterator();
+				while (visitScheduleItemsIt.hasNext()) {
+					VisitScheduleItem visitScheduleItem = visitScheduleItemsIt.next();
+					// without a group, only the visit schedule items for all groups apply:
+					if (visitScheduleItem.getVisit() != null && (group != null || visitScheduleItem.getGroup() == null)) {
+						scheduledVisits.add(visitScheduleItem.getVisit());
+					}
+				}
+				Iterator<Visit> inquiryVisitsIt = inquiryVisits.iterator();
+				while (inquiryVisitsIt.hasNext()) {
+					Visit visit = inquiryVisitsIt.next();
+					if (scheduledVisits.contains(visit)) {
+						result.add(visitDao.toVisitOutVO(visit));
+					}
+				}
+			}
+		}
+		return result;
+	}
+
+	/**
+	 * The visits that inquiries of the trial are assigned to.
+	 */
+	@Override
+	protected Collection<VisitOutVO> handleGetInquiryVisits(AuthenticationVO auth, Long trialId, Boolean active, Boolean activeSignup) throws Exception {
+		CheckIDUtil.checkTrialId(trialId, this.getTrialDao());
+		VisitDao visitDao = this.getVisitDao();
+		Collection visits = visitDao.findByInquiries(trialId, active, activeSignup);
+		visitDao.toVisitOutVOCollection(visits);
+		return visits;
 	}
 
 	@Override
@@ -2304,14 +2403,15 @@ public class ProbandServiceImpl
 
 	@Override
 	protected InquiryValuesOutVO handleGetInquiryValue(AuthenticationVO auth, Long probandId,
-			Long inquiryId) throws Exception {
+			Long inquiryId, Long visitId) throws Exception {
 		ProbandDao probandDao = this.getProbandDao();
 		Proband proband = CheckIDUtil.checkProbandId(probandId, probandDao);
 		InquiryDao inquiryDao = this.getInquiryDao();
 		Inquiry inquiry = CheckIDUtil.checkInquiryId(inquiryId, inquiryDao);
 		InquiryValueDao inquiryValueDao = this.getInquiryValueDao();
 		InquiryValuesOutVO result = new InquiryValuesOutVO();
-		Iterator<InquiryValue> it = inquiryValueDao.findByProbandInquiry(probandId, inquiryId).iterator();
+		Visit visit = ServiceUtil.checkInquiryVisit(visitId, inquiry.getTrial(), this.getVisitDao(), this.getTrialDao());
+		Iterator<InquiryValue> it = inquiryValueDao.findByProbandInquiry(probandId, inquiryId, visitId).iterator();
 		if (it.hasNext()) {
 			InquiryValue inquiryValue = it.next();
 			result.getPageValues().add(inquiryValueDao.toInquiryValueOutVO(inquiryValue));
@@ -2322,7 +2422,8 @@ public class ProbandServiceImpl
 			}
 		} else {
 			result.getPageValues().add(
-					ServiceUtil.createPresetInquiryOutValue(probandDao.toProbandOutVO(proband), inquiryDao.toInquiryOutVO(inquiry), null));
+					ServiceUtil.createPresetInquiryOutValue(probandDao.toProbandOutVO(proband), inquiryDao.toInquiryOutVO(inquiry),
+							visit != null ? this.getVisitDao().toVisitOutVO(visit) : null, null));
 			if (!CommonUtil.isEmptyString(inquiry.getJsVariableName()) && Settings.getBoolean(SettingCodes.INQUIRY_VALUES_ENABLE_BROWSER_FIELD_CALCULATION, Bundle.SETTINGS,
 					DefaultSettings.INQUIRY_VALUES_ENABLE_BROWSER_FIELD_CALCULATION)) {
 				result.getJsValues().add(ServiceUtil.createPresetInquiryJsonValue(inquiry, this.getInputFieldSelectionSetValueDao()));
@@ -2350,35 +2451,38 @@ public class ProbandServiceImpl
 	}
 
 	@Override
-	protected long handleGetInquiryValueCount(AuthenticationVO auth, Long trialId, Boolean active, Boolean activeSignup,
+	protected long handleGetInquiryValueCount(AuthenticationVO auth, Long trialId, Long visitId, Boolean active, Boolean activeSignup,
 			Long probandId, String fieldQuery) throws Exception {
-		CheckIDUtil.checkTrialId(trialId, this.getTrialDao());
+		Trial trial = CheckIDUtil.checkTrialId(trialId, this.getTrialDao());
+		ServiceUtil.checkInquiryVisit(visitId, trial, this.getVisitDao(), this.getTrialDao());
 		CheckIDUtil.checkProbandId(probandId, this.getProbandDao());
 		if (CommonUtil.isEmptyString(fieldQuery)) {
-			return this.getInquiryValueDao().getCount(trialId, active, activeSignup, probandId);
+			return this.getInquiryValueDao().getCountByVisit(trialId, visitId, active, activeSignup, probandId);
 		}
-		return this.getInquiryValueDao().getCountField(trialId, active, activeSignup, probandId, fieldQuery);
+		return this.getInquiryValueDao().getCountField(trialId, visitId, active, activeSignup, probandId, fieldQuery);
 	}
 
 	@Override
-	protected long handleGetInquiryValueCount(AuthenticationVO auth, Long trialId, String category,
+	protected long handleGetInquiryValueCount(AuthenticationVO auth, Long trialId, String category, Long visitId,
 			Boolean active, Boolean activeSignup, Long probandId, String fieldQuery) throws Exception {
-		CheckIDUtil.checkTrialId(trialId, this.getTrialDao());
+		Trial trial = CheckIDUtil.checkTrialId(trialId, this.getTrialDao());
+		ServiceUtil.checkInquiryVisit(visitId, trial, this.getVisitDao(), this.getTrialDao());
 		CheckIDUtil.checkProbandId(probandId, this.getProbandDao());
 		if (CommonUtil.isEmptyString(fieldQuery)) {
-			return this.getInquiryValueDao().getCount(trialId, category, active, activeSignup, probandId);
+			return this.getInquiryValueDao().getCountByVisit(trialId, category, visitId, active, activeSignup, probandId);
 		}
-		return this.getInquiryValueDao().getCountField(trialId, category, active, activeSignup, probandId, fieldQuery);
+		return this.getInquiryValueDao().getCountField(trialId, category, visitId, active, activeSignup, probandId, fieldQuery);
 	}
 
 	@Override
 	protected InquiryValuesOutVO handleGetInquiryValues(
-			AuthenticationVO auth, Long trialId, Boolean active, Boolean activeSignup, Long probandId,
+			AuthenticationVO auth, Long trialId, Long visitId, Boolean active, Boolean activeSignup, Long probandId,
 			boolean sort, boolean loadAllJsValues, String fieldQuery, PSFVO psf) throws Exception {
 		Trial trial = CheckIDUtil.checkTrialId(trialId, this.getTrialDao());
+		Visit visit = ServiceUtil.checkInquiryVisit(visitId, trial, this.getVisitDao(), this.getTrialDao());
 		ProbandDao probandDao = this.getProbandDao();
 		ProbandOutVO probandVO = probandDao.toProbandOutVO(CheckIDUtil.checkProbandId(probandId, probandDao));
-		return ServiceUtil.getInquiryValues(trial, probandVO, active, activeSignup,
+		return ServiceUtil.getInquiryValues(trial, probandVO, visit != null ? this.getVisitDao().toVisitOutVO(visit) : null, active, activeSignup,
 				Settings.getBoolean(SettingCodes.INQUIRY_VALUES_ENABLE_BROWSER_FIELD_CALCULATION, Bundle.SETTINGS,
 						DefaultSettings.INQUIRY_VALUES_ENABLE_BROWSER_FIELD_CALCULATION),
 				loadAllJsValues, sort, fieldQuery, psf, this.getInquiryDao(), this.getInquiryValueDao(), this.getInputFieldSelectionSetValueDao());
@@ -2386,35 +2490,40 @@ public class ProbandServiceImpl
 
 	@Override
 	protected InquiryValuesOutVO handleGetInquiryValues(
-			AuthenticationVO auth, Long trialId, String category, Boolean active, Boolean activeSignup, Long probandId,
+			AuthenticationVO auth, Long trialId, String category, Long visitId, Boolean active, Boolean activeSignup, Long probandId,
 			boolean sort, boolean loadAllJsValues, String fieldQuery, PSFVO psf) throws Exception {
 		Trial trial = CheckIDUtil.checkTrialId(trialId, this.getTrialDao());
+		Visit visit = ServiceUtil.checkInquiryVisit(visitId, trial, this.getVisitDao(), this.getTrialDao());
 		ProbandDao probandDao = this.getProbandDao();
 		ProbandOutVO probandVO = probandDao.toProbandOutVO(CheckIDUtil.checkProbandId(probandId, probandDao));
-		return getInquiryValues(trial, category, probandVO, active, activeSignup, Settings.getBoolean(SettingCodes.INQUIRY_VALUES_ENABLE_BROWSER_FIELD_CALCULATION,
+		return getInquiryValues(trial, category, visit != null ? this.getVisitDao().toVisitOutVO(visit) : null, probandVO, active, activeSignup, Settings.getBoolean(SettingCodes.INQUIRY_VALUES_ENABLE_BROWSER_FIELD_CALCULATION,
 				Bundle.SETTINGS, DefaultSettings.INQUIRY_VALUES_ENABLE_BROWSER_FIELD_CALCULATION), loadAllJsValues, sort, fieldQuery, psf);
 	}
 
 	@Override
-	protected Collection<InquiryValueOutVO> handleClearInquiryValues(AuthenticationVO auth, Long trialId, String category, Long probandId) throws Exception {
+	protected Collection<InquiryValueOutVO> handleClearInquiryValues(AuthenticationVO auth, Long trialId, String category, Long visitId, Long probandId) throws Exception {
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
 		Object[] locked = checkClearInquiryValues(trialId, probandId);
 		Trial trial = (Trial) locked[0];
 		Proband proband = (Proband) locked[1];
+		ServiceUtil.checkInquiryVisit(visitId, trial, this.getVisitDao(), this.getTrialDao());
 		return clearInquiryValues(trial, proband,
-				ServiceUtil.getInquiryValues(this.getInquiryValueDao().findByProbandTrialCategoryActiveJs(probandId, trialId, category, null, null, true, null, null)), now, user);
+				ServiceUtil.getInquiryValues(
+						this.getInquiryValueDao().findByProbandTrialCategoryActiveJs(probandId, trialId, category, visitId, null, null, true, null, null)),
+				now, user);
 	}
 
 	@Override
-	protected Collection<InquiryValueOutVO> handleClearInquiryValues(AuthenticationVO auth, Long trialId, Long probandId) throws Exception {
+	protected Collection<InquiryValueOutVO> handleClearInquiryValues(AuthenticationVO auth, Long trialId, Long visitId, Long probandId) throws Exception {
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
 		Object[] locked = checkClearInquiryValues(trialId, probandId);
 		Trial trial = (Trial) locked[0];
 		Proband proband = (Proband) locked[1];
+		ServiceUtil.checkInquiryVisit(visitId, trial, this.getVisitDao(), this.getTrialDao());
 		return clearInquiryValues(trial, proband,
-				ServiceUtil.getInquiryValues(this.getInquiryValueDao().findByProbandTrialActiveJs(probandId, trialId, null, null, true, null, null)), now, user);
+				ServiceUtil.getInquiryValues(this.getInquiryValueDao().findByProbandTrialActiveJs(probandId, trialId, visitId, null, null, true, null, null)), now, user);
 	}
 
 	private Object[] checkClearInquiryValues(Long trialId, Long probandId) throws Exception {
@@ -2465,12 +2574,14 @@ public class ProbandServiceImpl
 	}
 
 	@Override
-	protected Collection<InquiryValueJsonVO> handleGetInquiryJsonValues(AuthenticationVO auth, Long trialId, Long probandId, boolean sort, PSFVO psf)
+	protected Collection<InquiryValueJsonVO> handleGetInquiryJsonValues(AuthenticationVO auth, Long trialId, Long visitId, Long probandId, boolean sort, PSFVO psf)
 			throws Exception {
 		Trial trial = CheckIDUtil.checkTrialId(trialId, this.getTrialDao());
+		ServiceUtil.checkInquiryVisit(visitId, trial, this.getVisitDao(), this.getTrialDao());
 		Proband proband = CheckIDUtil.checkProbandId(probandId, this.getProbandDao());
 		InquiryValueDao inquiryValueDao = this.getInquiryValueDao();
-		return ServiceUtil.getInquiryJsonValues(inquiryValueDao.findByProbandTrialActiveJs(proband.getId(), trial.getId(), null, null, sort, null, null), false, inquiryValueDao,
+		return ServiceUtil.getInquiryJsonValues(inquiryValueDao.findByProbandTrialActiveJs(proband.getId(), trial.getId(), visitId, null, null, sort, null, null), false,
+				inquiryValueDao,
 				this.getInputFieldSelectionSetValueDao());
 	}
 
@@ -2854,7 +2965,7 @@ public class ProbandServiceImpl
 				trials, active,
 				activeSignup, blank, this.getTrialDao(), this.getProbandListEntryDao(), this.getInquiryDao(), this.getInquiryValueDao(), this.getInputFieldDao(),
 				this.getInputFieldSelectionSetValueDao(),
-				this.getUserDao(), this.getFileDao());
+				this.getUserDao(), this.getFileDao(), this.getVisitDao());
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
 		if (trial != null) {
 			ServiceUtil.logSystemMessage(trial, probandVO, CommonUtil.dateToTimestamp(result.getContentTimestamp()), CoreUtil.getUser(), SystemMessageCodes.INQUIRY_PDF_RENDERED,
@@ -2897,7 +3008,7 @@ public class ProbandServiceImpl
 				trials,
 				null, activeSignup, false, this.getTrialDao(), this.getProbandListEntryDao(), this.getInquiryDao(), inquiryValueDao, this.getInputFieldDao(),
 				this.getInputFieldSelectionSetValueDao(),
-				this.getUserDao(), this.getFileDao());
+				this.getUserDao(), this.getFileDao(), this.getVisitDao());
 		ServiceUtil.logSystemMessage(proband, (TrialOutVO) null, CommonUtil.dateToTimestamp(result.getContentTimestamp()), CoreUtil.getUser(),
 				SystemMessageCodes.INQUIRIES_SIGNUP_PDF_RENDERED,
 				result, null,
@@ -2920,7 +3031,7 @@ public class ProbandServiceImpl
 				trials, active,
 				activeSignup, blank, this.getTrialDao(), this.getProbandListEntryDao(), this.getInquiryDao(), this.getInquiryValueDao(), this.getInputFieldDao(),
 				this.getInputFieldSelectionSetValueDao(),
-				this.getUserDao(), this.getFileDao());
+				this.getUserDao(), this.getFileDao(), this.getVisitDao());
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
 		ServiceUtil.logSystemMessage(trial, probandVO, CommonUtil.dateToTimestamp(result.getContentTimestamp()), CoreUtil.getUser(), SystemMessageCodes.INQUIRY_PDF_RENDERED,
 				result, null, journalEntryDao);

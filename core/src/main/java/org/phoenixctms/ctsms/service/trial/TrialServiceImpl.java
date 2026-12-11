@@ -1338,6 +1338,49 @@ public class TrialServiceImpl
 		ServiceUtil.checkTrialLocked(trial);
 		InputField field = CheckIDUtil.checkInputFieldId(inquiryIn.getFieldId(), this.getInputFieldDao(), LockMode.PESSIMISTIC_WRITE);
 		checkInquiryInput(inquiryIn, checkDeferredConstraints);
+		checkInquiryVisits(inquiryIn, trial, null);
+	}
+
+	/**
+	 * The visits of an inquiry: a subject has one value per assigned visit, or one without visit if there are none. So a
+	 * visit cannot be removed while there are values for it, and the first visit cannot be assigned while there are
+	 * values without visit. Value saves hold the lock of the inquiry's input field, which the caller has taken.
+	 */
+	private void checkInquiryVisits(InquiryInVO inquiryIn, Trial trial, Inquiry originalInquiry) throws ServiceException {
+		HashSet<Visit> visits = new HashSet<Visit>();
+		Collection<Long> visitIds = inquiryIn.getVisitIds();
+		if (visitIds != null && visitIds.size() > 0) {
+			Iterator<Long> it = visitIds.iterator();
+			while (it.hasNext()) {
+				Long id = it.next();
+				if (id == null) {
+					throw L10nUtil.initServiceException(ServiceExceptionCodes.INQUIRY_VISIT_ID_IS_NULL);
+				}
+				Visit visit = CheckIDUtil.checkVisitId(id, this.getVisitDao());
+				if (!visits.add(visit)) {
+					throw L10nUtil.initServiceException(ServiceExceptionCodes.INQUIRY_DUPLICATE_VISIT, visit.getTitle());
+				}
+				if (!trial.equals(visit.getTrial())) {
+					throw L10nUtil.initServiceException(ServiceExceptionCodes.INQUIRY_WRONG_VISIT, visit.getTitle(),
+							CommonUtil.trialOutVOToString(this.getTrialDao().toTrialOutVO(trial)));
+				}
+			}
+		}
+		if (originalInquiry != null) {
+			InquiryValueDao inquiryValueDao = this.getInquiryValueDao();
+			Iterator<Visit> originalVisitsIt = originalInquiry.getVisits().iterator();
+			while (originalVisitsIt.hasNext()) {
+				Visit originalVisit = originalVisitsIt.next();
+				if (!visits.contains(originalVisit) && inquiryValueDao.getCountByInquiryVisit(originalInquiry.getId(), originalVisit.getId()) > 0) {
+					throw L10nUtil.initServiceException(ServiceExceptionCodes.INQUIRY_VISIT_WITH_VALUES,
+							this.getInquiryDao().toInquiryOutVO(originalInquiry).getUniqueName(), originalVisit.getTitle());
+				}
+			}
+			if (visits.size() > 0 && originalInquiry.getVisits().size() == 0 && inquiryValueDao.getCountByInquiryVisit(originalInquiry.getId(), null) > 0) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.INQUIRY_VALUES_WITHOUT_VISIT,
+						this.getInquiryDao().toInquiryOutVO(originalInquiry).getUniqueName());
+			}
+		}
 	}
 
 	private void checkAddProbandListEntryTagInput(ProbandListEntryTagInVO listTagIn, boolean checkDeferredConstraints) throws ServiceException {
@@ -2476,6 +2519,7 @@ public class TrialServiceImpl
 		if (!field.equals(originalInquiry.getField()) && this.getInquiryValueDao().getCount(originalInquiry.getId()) > 0) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.INQUIRY_INPUT_FIELD_CHANGED);
 		}
+		checkInquiryVisits(inquiryIn, trial, originalInquiry);
 	}
 
 	private void checkUpdateProbandListEntryTagInput(ProbandListEntryTag originalProbandListEntryTag, ProbandListEntryTagInVO listTagIn, boolean checkDeferredConstraints)
@@ -5159,6 +5203,30 @@ public class TrialServiceImpl
 			ServiceUtil.logSystemMessage(trial, result.getTrial(), now, user, SystemMessageCodes.VISIT_DELETED_ECRF_UPDATED, ecrfVO, original, journalEntryDao);
 		}
 		visit.getEcrfs().clear();
+		// inquiries: the visit is detached, unless there are values for it. value saves hold the locks of the input fields:
+		InquiryDao inquiryDao = this.getInquiryDao();
+		InquiryValueDao inquiryValueDao = this.getInquiryValueDao();
+		ArrayList<Inquiry> inquiries = new ArrayList<Inquiry>(visit.getInquiries());
+		ArrayList<InputField> inquiryInputFields = new ArrayList<InputField>(inquiries.size());
+		Iterator<Inquiry> inquiriesIt = inquiries.iterator();
+		while (inquiriesIt.hasNext()) {
+			inquiryInputFields.add(inquiriesIt.next().getField());
+		}
+		ServiceUtil.lockInputFields(inquiryInputFields, this.getInputFieldDao());
+		inquiriesIt = inquiries.iterator();
+		while (inquiriesIt.hasNext()) {
+			Inquiry inquiry = inquiriesIt.next();
+			InquiryOutVO original = inquiryDao.toInquiryOutVO(inquiry);
+			if (inquiryValueDao.getCountByInquiryVisit(inquiry.getId(), visitId) > 0) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.INQUIRY_VISIT_WITH_VALUES, original.getUniqueName(), visit.getTitle());
+			}
+			inquiry.removeVisits(visit);
+			CoreUtil.modifyVersion(inquiry, inquiry.getVersion(), now, user);
+			inquiryDao.update(inquiry);
+			InquiryOutVO inquiryVO = inquiryDao.toInquiryOutVO(inquiry);
+			ServiceUtil.logSystemMessage(trial, result.getTrial(), now, user, SystemMessageCodes.INQUIRY_UPDATED, inquiryVO, original, journalEntryDao);
+		}
+		visit.getInquiries().clear();
 		VisitScheduleItemDao visitScheduleItemDao = this.getVisitScheduleItemDao();
 		DutyRosterTurnDao dutyRosterTurnDao = this.getDutyRosterTurnDao();
 		MassMailDao massMailDao = this.getMassMailDao();
@@ -5979,11 +6047,17 @@ public class TrialServiceImpl
 		Iterator<InquiryOutVO> inquiriesIt = inquiries.iterator();
 		while (inquiriesIt.hasNext()) {
 			InquiryOutVO inquiryVO = inquiriesIt.next();
-			if (showAllInquiries || inquiryVO.isExcelValue()) {
-				distinctColumnNames.add(ProbandListExcelWriter.getInquiryColumnName(inquiryVO));
-			}
-			if (showAllInquiryDates || inquiryVO.isExcelDate()) {
-				distinctColumnNames.add(ProbandListExcelWriter.getInquiryDateColumnName(inquiryVO));
+			// one value per visit the inquiry is assigned to, one if it has no visits:
+			Iterator<VisitOutVO> inquiryVisitsIt = ServiceUtil.getInquiryVisitSlots(inquiryVO).iterator();
+			while (inquiryVisitsIt.hasNext()) {
+				VisitOutVO inquiryVisitVO = inquiryVisitsIt.next();
+				String inquiryVisitKey = ServiceUtil.getInquiryVisitKey(inquiryVO.getId(), inquiryVisitVO != null ? inquiryVisitVO.getId() : null);
+				if (showAllInquiries || inquiryVO.isExcelValue()) {
+					distinctColumnNames.add(ProbandListExcelWriter.getInquiryColumnName(inquiryVO, inquiryVisitVO));
+				}
+				if (showAllInquiryDates || inquiryVO.isExcelDate()) {
+					distinctColumnNames.add(ProbandListExcelWriter.getInquiryDateColumnName(inquiryVO, inquiryVisitVO));
+				}
 			}
 		}
 		InquiryValueDao inquiryValueDao = this.getInquiryValueDao();
@@ -6184,16 +6258,16 @@ public class TrialServiceImpl
 					}
 				}
 			}
-			HashMap<Long, InquiryValue> inquiryValueMap;
+			HashMap<String, InquiryValue> inquiryValueMap;
 			if (showInquiries) {
 				Collection<InquiryValue> inquiryValues = inquiryValueDao.findByTrialActiveProbandField(probandListEntryVO.getTrial().getId(), null, null, probandListEntryVO
 						.getProband()
 						.getId(), null);
-				inquiryValueMap = new HashMap<Long, InquiryValue>(inquiryValues.size());
+				inquiryValueMap = new HashMap<String, InquiryValue>(inquiryValues.size());
 				Iterator<InquiryValue> inquiryValuesIt = inquiryValues.iterator();
 				while (inquiryValuesIt.hasNext()) {
 					InquiryValue inquiryValue = inquiryValuesIt.next();
-					inquiryValueMap.put(inquiryValue.getInquiry().getId(), inquiryValue);
+					inquiryValueMap.put(ServiceUtil.getInquiryVisitKey(inquiryValue), inquiryValue);
 				}
 			} else {
 				inquiryValueMap = null;
@@ -6201,80 +6275,86 @@ public class TrialServiceImpl
 			inquiriesIt = inquiries.iterator();
 			while (inquiriesIt.hasNext()) {
 				InquiryOutVO inquiryVO = inquiriesIt.next();
-				InquiryValueOutVO inquiryValueVO;
-				if (inquiryValueMap.containsKey(inquiryVO.getId())) {
-					inquiryValueVO = inquiryValueDao.toInquiryValueOutVO(inquiryValueMap.get(inquiryVO.getId()));
-				} else {
-					inquiryValueVO = ServiceUtil.createPresetInquiryOutValue(probandListEntryVO.getProband(), inquiryVO, null);
-				}
-				if (showAllInquiries || inquiryVO.isExcelValue()) {
-					Object fieldValue = null;
-					InputFieldTypeVO fieldTypeVO = inquiryVO.getField().getFieldType();
-					if (fieldTypeVO != null) {
-						InputFieldType fieldType = fieldTypeVO.getType();
-						if (fieldType != null) {
-							switch (fieldType) {
-								case SINGLE_LINE_TEXT:
-									fieldValue = inquiryValueVO.getTextValue();
-									break;
-								case MULTI_LINE_TEXT:
-									fieldValue = inquiryValueVO.getTextValue();
-									break;
-								case SELECT_ONE_DROPDOWN:
-								case SELECT_ONE_RADIO_H:
-								case SELECT_ONE_RADIO_V:
-									fieldValue = ExcelUtil.selectionSetValuesToString(inquiryValueVO.getSelectionValues());
-									break;
-								case AUTOCOMPLETE:
-									fieldValue = inquiryValueVO.getTextValue();
-									break;
-								case SELECT_MANY_H:
-								case SELECT_MANY_V:
-								case SELECT_MATRIX_ONE:
-								case SELECT_MATRIX_MANY:
-									fieldValue = ExcelUtil.selectionSetValuesToString(inquiryValueVO.getSelectionValues());
-									break;
-								case CHECKBOX:
-									fieldValue = inquiryValueVO.getBooleanValue();
-									break;
-								case INTEGER:
-									fieldValue = inquiryValueVO.getLongValue();
-									break;
-								case FLOAT:
-									fieldValue = inquiryValueVO.getFloatValue();
-									break;
-								case DATE:
-									fieldValue = inquiryValueVO.getDateValue();
-									break;
-								case TIME:
-									fieldValue = inquiryValueVO.getTimeValue();
-									break;
-								case TIMESTAMP:
-									fieldValue = inquiryValueVO.getTimestampValue();
-									if (inquiryVO.getField().isUserTimeZone()) {
-										fieldValue = ExcelUtil.toUserWallClock((Date) fieldValue); // written as a wall clock time
-									}
-									break;
-								case SKETCH:
-									fieldValue = ExcelUtil.selectionSetValuesToString(inquiryValueVO.getSelectionValues());
-									break;
-								case FILE:
-									fieldValue = ExcelUtil.fileValueToString(inquiryValueVO.getFileValue());
-									break;
-								default:
+				// one value per visit the inquiry is assigned to, one if it has no visits:
+				Iterator<VisitOutVO> inquiryVisitsIt = ServiceUtil.getInquiryVisitSlots(inquiryVO).iterator();
+				while (inquiryVisitsIt.hasNext()) {
+					VisitOutVO inquiryVisitVO = inquiryVisitsIt.next();
+					String inquiryVisitKey = ServiceUtil.getInquiryVisitKey(inquiryVO.getId(), inquiryVisitVO != null ? inquiryVisitVO.getId() : null);
+					InquiryValueOutVO inquiryValueVO;
+					if (inquiryValueMap.containsKey(inquiryVisitKey)) {
+						inquiryValueVO = inquiryValueDao.toInquiryValueOutVO(inquiryValueMap.get(inquiryVisitKey));
+					} else {
+						inquiryValueVO = ServiceUtil.createPresetInquiryOutValue(probandListEntryVO.getProband(), inquiryVO, inquiryVisitVO, null);
+					}
+					if (showAllInquiries || inquiryVO.isExcelValue()) {
+						Object fieldValue = null;
+						InputFieldTypeVO fieldTypeVO = inquiryVO.getField().getFieldType();
+						if (fieldTypeVO != null) {
+							InputFieldType fieldType = fieldTypeVO.getType();
+							if (fieldType != null) {
+								switch (fieldType) {
+									case SINGLE_LINE_TEXT:
+										fieldValue = inquiryValueVO.getTextValue();
+										break;
+									case MULTI_LINE_TEXT:
+										fieldValue = inquiryValueVO.getTextValue();
+										break;
+									case SELECT_ONE_DROPDOWN:
+									case SELECT_ONE_RADIO_H:
+									case SELECT_ONE_RADIO_V:
+										fieldValue = ExcelUtil.selectionSetValuesToString(inquiryValueVO.getSelectionValues());
+										break;
+									case AUTOCOMPLETE:
+										fieldValue = inquiryValueVO.getTextValue();
+										break;
+									case SELECT_MANY_H:
+									case SELECT_MANY_V:
+									case SELECT_MATRIX_ONE:
+									case SELECT_MATRIX_MANY:
+										fieldValue = ExcelUtil.selectionSetValuesToString(inquiryValueVO.getSelectionValues());
+										break;
+									case CHECKBOX:
+										fieldValue = inquiryValueVO.getBooleanValue();
+										break;
+									case INTEGER:
+										fieldValue = inquiryValueVO.getLongValue();
+										break;
+									case FLOAT:
+										fieldValue = inquiryValueVO.getFloatValue();
+										break;
+									case DATE:
+										fieldValue = inquiryValueVO.getDateValue();
+										break;
+									case TIME:
+										fieldValue = inquiryValueVO.getTimeValue();
+										break;
+									case TIMESTAMP:
+										fieldValue = inquiryValueVO.getTimestampValue();
+										if (inquiryVO.getField().isUserTimeZone()) {
+											fieldValue = ExcelUtil.toUserWallClock((Date) fieldValue); // written as a wall clock time
+										}
+										break;
+									case SKETCH:
+										fieldValue = ExcelUtil.selectionSetValuesToString(inquiryValueVO.getSelectionValues());
+										break;
+									case FILE:
+										fieldValue = ExcelUtil.fileValueToString(inquiryValueVO.getFileValue());
+										break;
+									default:
+								}
 							}
 						}
+						fieldKey = ProbandListExcelWriter.getInquiryColumnName(inquiryVO, inquiryVisitVO);
+						fieldRow.put(fieldKey, fieldValue);
 					}
-					fieldKey = ProbandListExcelWriter.getInquiryColumnName(inquiryVO);
-					fieldRow.put(fieldKey, fieldValue);
-				}
-				if (showAllInquiryDates || inquiryVO.isExcelDate()) {
-					fieldKey = ProbandListExcelWriter.getInquiryDateColumnName(inquiryVO);
-					Date date = inquiryValueVO.getModifiedTimestamp();
-					if (rowCellFormat != null && rowCellFormat.isDateTimeUserTimezone()) {
-						date = DateCalc.convertTimezone(date, TimeZone.getDefault(), CoreUtil.getUserContext().getTimeZone());
+					if (showAllInquiryDates || inquiryVO.isExcelDate()) {
+						fieldKey = ProbandListExcelWriter.getInquiryDateColumnName(inquiryVO, inquiryVisitVO);
+						Date date = inquiryValueVO.getModifiedTimestamp();
+						if (rowCellFormat != null && rowCellFormat.isDateTimeUserTimezone()) {
+							date = DateCalc.convertTimezone(date, TimeZone.getDefault(), CoreUtil.getUserContext().getTimeZone());
+						}
+						fieldRow.put(fieldKey, DateCalc.getStartOfDay(date));
 					}
-					fieldRow.put(fieldKey, DateCalc.getStartOfDay(date));
 				}
 			}
 			if (passDecryption) {
@@ -7872,7 +7952,7 @@ public class TrialServiceImpl
 		Iterator<Inquiry> inquiriesIt = inquiryDao.findByTrialActiveJs(trialId, active, signupActive, sort, null, psf).iterator();
 		while (inquiriesIt.hasNext()) {
 			Inquiry inquiry = inquiriesIt.next();
-			result.getPageValues().add(ServiceUtil.createPresetInquiryOutValue(null, inquiryDao.toInquiryOutVO(inquiry), null));
+			result.getPageValues().add(ServiceUtil.createPresetInquiryOutValue(null, inquiryDao.toInquiryOutVO(inquiry), null, null));
 			if (!loadAllJsValues && !CommonUtil.isEmptyString(inquiry.getJsVariableName())
 					&& Settings.getBoolean(SettingCodes.INQUIRY_VALUES_ENABLE_BROWSER_FIELD_CALCULATION, Bundle.SETTINGS,
 							DefaultSettings.INQUIRY_VALUES_ENABLE_BROWSER_FIELD_CALCULATION)) {
@@ -7901,7 +7981,7 @@ public class TrialServiceImpl
 		Iterator<Inquiry> inquiriesIt = inquiryDao.findByTrialCategoryActiveJs(trialId, category, active, signupActive, sort, null, psf).iterator();
 		while (inquiriesIt.hasNext()) {
 			Inquiry inquiry = inquiriesIt.next();
-			result.getPageValues().add(ServiceUtil.createPresetInquiryOutValue(null, inquiryDao.toInquiryOutVO(inquiry), null));
+			result.getPageValues().add(ServiceUtil.createPresetInquiryOutValue(null, inquiryDao.toInquiryOutVO(inquiry), null, null));
 			if (!loadAllJsValues && !CommonUtil.isEmptyString(inquiry.getJsVariableName())
 					&& Settings.getBoolean(SettingCodes.INQUIRY_VALUES_ENABLE_BROWSER_FIELD_CALCULATION, Bundle.SETTINGS,
 							DefaultSettings.INQUIRY_VALUES_ENABLE_BROWSER_FIELD_CALCULATION)) {

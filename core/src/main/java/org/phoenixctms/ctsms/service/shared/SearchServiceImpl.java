@@ -166,6 +166,7 @@ import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.TrialTagVO;
 import org.phoenixctms.ctsms.vo.TrialTagValueOutVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
+import org.phoenixctms.ctsms.vo.VisitOutVO;
 
 /**
  * @see org.phoenixctms.ctsms.service.shared.SearchService
@@ -1650,7 +1651,7 @@ public class SearchServiceImpl
 			}
 		}
 		Iterator<InquiryOutVO> inquiriesIt;
-		HashMap<Long, Long> inquiryValueCountMap = new HashMap<Long, Long>(inquiries.size());
+		HashMap<String, Long> inquiryValueCountMap = new HashMap<String, Long>(inquiries.size());
 		ProbandTagValueDao probandTagValueDao = this.getProbandTagValueDao();
 		ProbandContactDetailValueDao probandContactDetailValueDao = this.getProbandContactDetailValueDao();
 		ProbandAddressDao probandAddressDao = this.getProbandAddressDao();
@@ -1694,21 +1695,21 @@ public class SearchServiceImpl
 					SearchResultExcelWriter.getProvincesColumnName(),
 					SearchResultExcelWriter.getZipCodesColumnName(),
 					SearchResultExcelWriter.getCityNamesColumnName());
-			HashMap<Long, InquiryValue> inquiryValueMap;
+			HashMap<String, InquiryValue> inquiryValueMap;
 			if (showInquiries) {
 				Collection<InquiryValue> inquiryValues = inquiryValueDao.findByTrialActiveProbandField(null, null, null, probandVO.getId(), null);
-				inquiryValueMap = new HashMap<Long, InquiryValue>(inquiryValues.size());
+				inquiryValueMap = new HashMap<String, InquiryValue>(inquiryValues.size());
 				Iterator<InquiryValue> inquiryValuesIt = inquiryValues.iterator();
 				while (inquiryValuesIt.hasNext()) {
 					InquiryValue inquiryValue = inquiryValuesIt.next();
-					inquiryValueMap.put(inquiryValue.getInquiry().getId(), inquiryValue);
+					inquiryValueMap.put(ServiceUtil.getInquiryVisitKey(inquiryValue), inquiryValue);
 					long count;
-					if (inquiryValueCountMap.containsKey(inquiryValue.getInquiry().getId())) {
-						count = inquiryValueCountMap.get(inquiryValue.getInquiry().getId());
+					if (inquiryValueCountMap.containsKey(ServiceUtil.getInquiryVisitKey(inquiryValue))) {
+						count = inquiryValueCountMap.get(ServiceUtil.getInquiryVisitKey(inquiryValue));
 					} else {
 						count = 0l;
 					}
-					inquiryValueCountMap.put(inquiryValue.getInquiry().getId(), count + 1l);
+					inquiryValueCountMap.put(ServiceUtil.getInquiryVisitKey(inquiryValue), count + 1l);
 				}
 			} else {
 				inquiryValueMap = null;
@@ -1716,80 +1717,86 @@ public class SearchServiceImpl
 			inquiriesIt = inquiries.iterator();
 			while (inquiriesIt.hasNext()) {
 				InquiryOutVO inquiryVO = inquiriesIt.next();
-				InquiryValueOutVO inquiryValueVO;
-				if (inquiryValueMap.containsKey(inquiryVO.getId())) {
-					inquiryValueVO = inquiryValueDao.toInquiryValueOutVO(inquiryValueMap.get(inquiryVO.getId()));
-				} else {
-					inquiryValueVO = ServiceUtil.createPresetInquiryOutValue(probandVO, inquiryVO, null);
-				}
-				if (showAllInquiries || inquiryVO.isExcelValue()) {
-					Object fieldValue = null;
-					InputFieldTypeVO fieldTypeVO = inquiryVO.getField().getFieldType();
-					if (fieldTypeVO != null) {
-						InputFieldType fieldType = fieldTypeVO.getType();
-						if (fieldType != null) {
-							switch (fieldType) {
-								case SINGLE_LINE_TEXT:
-									fieldValue = inquiryValueVO.getTextValue();
-									break;
-								case MULTI_LINE_TEXT:
-									fieldValue = inquiryValueVO.getTextValue();
-									break;
-								case SELECT_ONE_DROPDOWN:
-								case SELECT_ONE_RADIO_H:
-								case SELECT_ONE_RADIO_V:
-									fieldValue = ExcelUtil.selectionSetValuesToString(inquiryValueVO.getSelectionValues());
-									break;
-								case AUTOCOMPLETE:
-									fieldValue = inquiryValueVO.getTextValue();
-									break;
-								case SELECT_MANY_H:
-								case SELECT_MANY_V:
-								case SELECT_MATRIX_ONE:
-								case SELECT_MATRIX_MANY:
-									fieldValue = ExcelUtil.selectionSetValuesToString(inquiryValueVO.getSelectionValues());
-									break;
-								case CHECKBOX:
-									fieldValue = inquiryValueVO.getBooleanValue();
-									break;
-								case INTEGER:
-									fieldValue = inquiryValueVO.getLongValue();
-									break;
-								case FLOAT:
-									fieldValue = inquiryValueVO.getFloatValue();
-									break;
-								case DATE:
-									fieldValue = inquiryValueVO.getDateValue();
-									break;
-								case TIME:
-									fieldValue = inquiryValueVO.getTimeValue();
-									break;
-								case TIMESTAMP:
-									fieldValue = inquiryValueVO.getTimestampValue();
-									if (inquiryVO.getField().isUserTimeZone()) {
-										fieldValue = ExcelUtil.toUserWallClock((Date) fieldValue); // written as a wall clock time
-									}
-									break;
-								case SKETCH:
-									fieldValue = ExcelUtil.selectionSetValuesToString(inquiryValueVO.getSelectionValues());
-									break;
-								case FILE:
-									fieldValue = ExcelUtil.fileValueToString(inquiryValueVO.getFileValue());
-									break;
-								default:
+				// one value per visit the inquiry is assigned to, one if it has no visits:
+				Iterator<VisitOutVO> inquiryVisitsIt = ServiceUtil.getInquiryVisitSlots(inquiryVO).iterator();
+				while (inquiryVisitsIt.hasNext()) {
+					VisitOutVO inquiryVisitVO = inquiryVisitsIt.next();
+					String inquiryVisitKey = ServiceUtil.getInquiryVisitKey(inquiryVO.getId(), inquiryVisitVO != null ? inquiryVisitVO.getId() : null);
+					InquiryValueOutVO inquiryValueVO;
+					if (inquiryValueMap.containsKey(inquiryVisitKey)) {
+						inquiryValueVO = inquiryValueDao.toInquiryValueOutVO(inquiryValueMap.get(inquiryVisitKey));
+					} else {
+						inquiryValueVO = ServiceUtil.createPresetInquiryOutValue(probandVO, inquiryVO, inquiryVisitVO, null);
+					}
+					if (showAllInquiries || inquiryVO.isExcelValue()) {
+						Object fieldValue = null;
+						InputFieldTypeVO fieldTypeVO = inquiryVO.getField().getFieldType();
+						if (fieldTypeVO != null) {
+							InputFieldType fieldType = fieldTypeVO.getType();
+							if (fieldType != null) {
+								switch (fieldType) {
+									case SINGLE_LINE_TEXT:
+										fieldValue = inquiryValueVO.getTextValue();
+										break;
+									case MULTI_LINE_TEXT:
+										fieldValue = inquiryValueVO.getTextValue();
+										break;
+									case SELECT_ONE_DROPDOWN:
+									case SELECT_ONE_RADIO_H:
+									case SELECT_ONE_RADIO_V:
+										fieldValue = ExcelUtil.selectionSetValuesToString(inquiryValueVO.getSelectionValues());
+										break;
+									case AUTOCOMPLETE:
+										fieldValue = inquiryValueVO.getTextValue();
+										break;
+									case SELECT_MANY_H:
+									case SELECT_MANY_V:
+									case SELECT_MATRIX_ONE:
+									case SELECT_MATRIX_MANY:
+										fieldValue = ExcelUtil.selectionSetValuesToString(inquiryValueVO.getSelectionValues());
+										break;
+									case CHECKBOX:
+										fieldValue = inquiryValueVO.getBooleanValue();
+										break;
+									case INTEGER:
+										fieldValue = inquiryValueVO.getLongValue();
+										break;
+									case FLOAT:
+										fieldValue = inquiryValueVO.getFloatValue();
+										break;
+									case DATE:
+										fieldValue = inquiryValueVO.getDateValue();
+										break;
+									case TIME:
+										fieldValue = inquiryValueVO.getTimeValue();
+										break;
+									case TIMESTAMP:
+										fieldValue = inquiryValueVO.getTimestampValue();
+										if (inquiryVO.getField().isUserTimeZone()) {
+											fieldValue = ExcelUtil.toUserWallClock((Date) fieldValue); // written as a wall clock time
+										}
+										break;
+									case SKETCH:
+										fieldValue = ExcelUtil.selectionSetValuesToString(inquiryValueVO.getSelectionValues());
+										break;
+									case FILE:
+										fieldValue = ExcelUtil.fileValueToString(inquiryValueVO.getFileValue());
+										break;
+									default:
+								}
 							}
 						}
+						fieldKey = SearchResultExcelWriter.getInquiryColumnName(inquiryVO, inquiryVisitVO);
+						fieldRow.put(fieldKey, fieldValue);
 					}
-					fieldKey = SearchResultExcelWriter.getInquiryColumnName(inquiryVO);
-					fieldRow.put(fieldKey, fieldValue);
-				}
-				if (showAllInquiryDates || inquiryVO.isExcelDate()) {
-					fieldKey = SearchResultExcelWriter.getInquiryDateColumnName(inquiryVO);
-					Date date = inquiryValueVO.getModifiedTimestamp();
-					if (rowCellFormat != null && rowCellFormat.isDateTimeUserTimezone()) {
-						date = DateCalc.convertTimezone(date, TimeZone.getDefault(), CoreUtil.getUserContext().getTimeZone());
+					if (showAllInquiryDates || inquiryVO.isExcelDate()) {
+						fieldKey = SearchResultExcelWriter.getInquiryDateColumnName(inquiryVO, inquiryVisitVO);
+						Date date = inquiryValueVO.getModifiedTimestamp();
+						if (rowCellFormat != null && rowCellFormat.isDateTimeUserTimezone()) {
+							date = DateCalc.convertTimezone(date, TimeZone.getDefault(), CoreUtil.getUserContext().getTimeZone());
+						}
+						fieldRow.put(fieldKey, DateCalc.getStartOfDay(date));
 					}
-					fieldRow.put(fieldKey, DateCalc.getStartOfDay(date));
 				}
 			}
 			distinctFieldRows.put(probandVO.getId(), fieldRow);
@@ -1797,12 +1804,18 @@ public class SearchServiceImpl
 		inquiriesIt = inquiries.iterator();
 		while (inquiriesIt.hasNext()) {
 			InquiryOutVO inquiryVO = inquiriesIt.next();
-			if (showEmptyInquiryColumns || (inquiryValueCountMap.containsKey(inquiryVO.getId()) && inquiryValueCountMap.get(inquiryVO.getId()) > 0l)) {
-				if (showAllInquiries || inquiryVO.isExcelValue()) {
-					distinctColumnNames.add(SearchResultExcelWriter.getInquiryColumnName(inquiryVO));
-				}
-				if (showAllInquiryDates || inquiryVO.isExcelDate()) {
-					distinctColumnNames.add(SearchResultExcelWriter.getInquiryDateColumnName(inquiryVO));
+			// one value per visit the inquiry is assigned to, one if it has no visits:
+			Iterator<VisitOutVO> inquiryVisitsIt = ServiceUtil.getInquiryVisitSlots(inquiryVO).iterator();
+			while (inquiryVisitsIt.hasNext()) {
+				VisitOutVO inquiryVisitVO = inquiryVisitsIt.next();
+				String inquiryVisitKey = ServiceUtil.getInquiryVisitKey(inquiryVO.getId(), inquiryVisitVO != null ? inquiryVisitVO.getId() : null);
+				if (showEmptyInquiryColumns || (inquiryValueCountMap.containsKey(inquiryVisitKey) && inquiryValueCountMap.get(inquiryVisitKey) > 0l)) {
+					if (showAllInquiries || inquiryVO.isExcelValue()) {
+						distinctColumnNames.add(SearchResultExcelWriter.getInquiryColumnName(inquiryVO, inquiryVisitVO));
+					}
+					if (showAllInquiryDates || inquiryVO.isExcelDate()) {
+						distinctColumnNames.add(SearchResultExcelWriter.getInquiryDateColumnName(inquiryVO, inquiryVisitVO));
+					}
 				}
 			}
 		}

@@ -10,7 +10,9 @@ import java.text.MessageFormat;
 import java.util.Collection;
 
 import org.hibernate.Criteria;
+import org.hibernate.Hibernate;
 import org.hibernate.criterion.CriteriaSpecification;
+import org.hibernate.criterion.Junction;
 import org.hibernate.criterion.MatchMode;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Projections;
@@ -18,6 +20,7 @@ import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.query.CategoryCriterion;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
+import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
@@ -58,6 +61,35 @@ public class ProbandGroupDaoImpl
 		CategoryCriterion.applyOr(probandGroupCriteria,
 				new CategoryCriterion(tokenInfix, "token", MatchMode.ANYWHERE),
 				new CategoryCriterion(titleInfix, "title", MatchMode.ANYWHERE));
+		probandGroupCriteria.addOrder(Order.asc("token"));
+		CriteriaUtil.applyLimit(limit, Settings.getIntNullable(SettingCodes.PROBAND_GROUP_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, Bundle.SETTINGS,
+				DefaultSettings.PROBAND_GROUP_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT), probandGroupCriteria);
+		return probandGroupCriteria.list();
+	}
+
+	private static void addUniqueProbandGroupNameMatchRestriction(Junction junction, String nameInfix) {
+		// the unique name shown in the search: trial name - title
+		junction.add(Restrictions.sqlRestriction("lower(concat((select t.name from trial t where t.id = {alias}.trial_fk), ' - ', {alias}.title)) like ?",
+				MatchMode.ANYWHERE.toMatchString(nameInfix.toLowerCase()),
+				Hibernate.STRING));
+	}
+
+	/**
+	 * For the search criterion editor: proband groups of all trials by token, title, trial name or unique name.
+	 */
+	@Override
+	protected Collection<ProbandGroup> handleFindProbandGroups(String nameInfix, Integer limit) throws Exception {
+		Criteria probandGroupCriteria = createProbandGroupCriteria();
+		probandGroupCriteria.createCriteria("trial", "trial0", CriteriaSpecification.INNER_JOIN);
+		if (!CommonUtil.isEmptyString(nameInfix)) {
+			Junction junction = Restrictions.disjunction();
+			junction.add((new CategoryCriterion(nameInfix, "token", MatchMode.ANYWHERE)).getRestriction());
+			junction.add((new CategoryCriterion(nameInfix, "title", MatchMode.ANYWHERE)).getRestriction());
+			junction.add((new CategoryCriterion(nameInfix, "trial0.name", MatchMode.ANYWHERE)).getRestriction());
+			addUniqueProbandGroupNameMatchRestriction(junction, nameInfix);
+			probandGroupCriteria.add(junction);
+		}
+		probandGroupCriteria.addOrder(Order.asc("trial0.name"));
 		probandGroupCriteria.addOrder(Order.asc("token"));
 		CriteriaUtil.applyLimit(limit, Settings.getIntNullable(SettingCodes.PROBAND_GROUP_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, Bundle.SETTINGS,
 				DefaultSettings.PROBAND_GROUP_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT), probandGroupCriteria);

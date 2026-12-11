@@ -340,10 +340,12 @@ public final class CheckIDUtil {
 
 	// the authorisation interceptor checks the proband ID of the inquiry value input, so a referenced inquiry value has to belong to it.
 	// not named check...Id, since checkEntityId looks up the two argument methods by name:
-	public static InquiryValue checkInquiryValueOfProbandAndInquiry(Long inquiryValueId, Long probandId, Long inquiryId, InquiryValueDao inquiryValueDao)
+	public static InquiryValue checkInquiryValueOfProbandAndInquiry(Long inquiryValueId, Long probandId, Long inquiryId, Long visitId, InquiryValueDao inquiryValueDao)
 			throws ServiceException {
 		InquiryValue inquiryValue = checkInquiryValueId(inquiryValueId, inquiryValueDao);
-		if (!inquiryValue.getProband().getId().equals(probandId) || !inquiryValue.getInquiry().getId().equals(inquiryId)) {
+		Long valueVisitId = inquiryValue.getVisit() != null ? inquiryValue.getVisit().getId() : null;
+		if (!inquiryValue.getProband().getId().equals(probandId) || !inquiryValue.getInquiry().getId().equals(inquiryId)
+				|| (visitId == null ? valueVisitId != null : !visitId.equals(valueVisitId))) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.INQUIRY_VALUE_ID_MISMATCH, inquiryValueId.toString());
 		}
 		return inquiryValue;

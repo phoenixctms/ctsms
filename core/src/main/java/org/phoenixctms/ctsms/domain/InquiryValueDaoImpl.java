@@ -44,6 +44,7 @@ import org.phoenixctms.ctsms.vo.InquiryValueOutVO;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.ProbandOutVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
+import org.phoenixctms.ctsms.vo.VisitOutVO;
 
 /**
  * @see InquiryValue
@@ -86,12 +87,19 @@ public class InquiryValueDaoImpl
 		return null;
 	}
 
-	private org.hibernate.Criteria createInquiryCriteria(Long probandId, Long trialId) {
+	/**
+	 * The inquiries of one view (those of the visit, or those without visits if there is no visit), each with the
+	 * subject's value of that view, if any.
+	 */
+	private org.hibernate.Criteria createInquiryCriteria(Long probandId, Long trialId, Long visitId) {
 		org.hibernate.Criteria inquiryCriteria = this.getSession().createCriteria(Inquiry.class, ServiceUtil.INQUIRY_VALUE_DAO_INQUIRY_ALIAS);
 		inquiryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
+		InquiryDaoImpl.applyVisitCriterion(inquiryCriteria, visitId);
 		org.hibernate.Criteria inquiryValueCriteria = inquiryCriteria.createCriteria("inquiryValues", ServiceUtil.INQUIRY_VALUE_DAO_INQUIRY_VALUE_ALIAS,
 				CriteriaSpecification.LEFT_JOIN,
-				Restrictions.eq(ServiceUtil.INQUIRY_VALUE_DAO_INQUIRY_VALUE_ALIAS + ".proband.id", probandId.longValue()));
+				Restrictions.and(Restrictions.eq(ServiceUtil.INQUIRY_VALUE_DAO_INQUIRY_VALUE_ALIAS + ".proband.id", probandId.longValue()),
+						visitId != null ? Restrictions.eq(ServiceUtil.INQUIRY_VALUE_DAO_INQUIRY_VALUE_ALIAS + ".visit.id", visitId.longValue())
+								: Restrictions.isNull(ServiceUtil.INQUIRY_VALUE_DAO_INQUIRY_VALUE_ALIAS + ".visit.id")));
 		return inquiryCriteria;
 	}
 
@@ -102,7 +110,7 @@ public class InquiryValueDaoImpl
 
 	@Override
 	protected Collection<InquiryValue> handleFindByProbandInquiry(
-			Long probandId, Long inquiryId) throws Exception {
+			Long probandId, Long inquiryId, Long visitId) throws Exception {
 		org.hibernate.Criteria inquiryValueCriteria = createInquiryValueCriteria();
 		if (probandId != null) {
 			inquiryValueCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
@@ -110,19 +118,24 @@ public class InquiryValueDaoImpl
 		if (inquiryId != null) {
 			inquiryValueCriteria.add(Restrictions.eq("inquiry.id", inquiryId.longValue()));
 		}
+		if (visitId != null) {
+			inquiryValueCriteria.add(Restrictions.eq("visit.id", visitId.longValue()));
+		} else {
+			inquiryValueCriteria.add(Restrictions.isNull("visit.id"));
+		}
 		return inquiryValueCriteria.list();
 	}
 
 	@Override
-	protected Collection<Map> handleFindByProbandTrialActiveJs(Long probandId, Long trialId, Boolean active, Boolean activeSignup, boolean sort, Boolean js, PSFVO psf)
+	protected Collection<Map> handleFindByProbandTrialActiveJs(Long probandId, Long trialId, Long visitId, Boolean active, Boolean activeSignup, boolean sort, Boolean js, PSFVO psf)
 			throws Exception {
-		return handleFindByProbandTrialActiveJsField(probandId, trialId, active, activeSignup, sort, js, null, psf);
+		return handleFindByProbandTrialActiveJsField(probandId, trialId, visitId, active, activeSignup, sort, js, null, psf);
 	}
 
 	@Override
-	protected Collection<Map> handleFindByProbandTrialActiveJsField(Long probandId, Long trialId, Boolean active, Boolean activeSignup, boolean sort, Boolean js,
+	protected Collection<Map> handleFindByProbandTrialActiveJsField(Long probandId, Long trialId, Long visitId, Boolean active, Boolean activeSignup, boolean sort, Boolean js,
 			String fieldQuery, PSFVO psf) throws Exception {
-		org.hibernate.Criteria inquiryCriteria = createInquiryCriteria(probandId, trialId);
+		org.hibernate.Criteria inquiryCriteria = createInquiryCriteria(probandId, trialId, visitId);
 		if (active != null) {
 			inquiryCriteria.add(Restrictions.eq("active", active.booleanValue()));
 		}
@@ -153,15 +166,15 @@ public class InquiryValueDaoImpl
 	}
 
 	@Override
-	protected Collection<Map> handleFindByProbandTrialCategoryActiveJs(Long probandId, Long trialId, String category, Boolean active, Boolean activeSignup, boolean sort,
+	protected Collection<Map> handleFindByProbandTrialCategoryActiveJs(Long probandId, Long trialId, String category, Long visitId, Boolean active, Boolean activeSignup, boolean sort,
 			Boolean js, PSFVO psf) throws Exception {
-		return handleFindByProbandTrialCategoryActiveJsField(probandId, trialId, category, active, activeSignup, sort, js, null, psf);
+		return handleFindByProbandTrialCategoryActiveJsField(probandId, trialId, category, visitId, active, activeSignup, sort, js, null, psf);
 	}
 
 	@Override
-	protected Collection<Map> handleFindByProbandTrialCategoryActiveJsField(Long probandId, Long trialId, String category, Boolean active, Boolean activeSignup, boolean sort,
+	protected Collection<Map> handleFindByProbandTrialCategoryActiveJsField(Long probandId, Long trialId, String category, Long visitId, Boolean active, Boolean activeSignup, boolean sort,
 			Boolean js, String fieldQuery, PSFVO psf) throws Exception {
-		org.hibernate.Criteria inquiryCriteria = createInquiryCriteria(probandId, trialId);
+		org.hibernate.Criteria inquiryCriteria = createInquiryCriteria(probandId, trialId, visitId);
 		if (active != null) {
 			inquiryCriteria.add(Restrictions.eq("active", active.booleanValue()));
 		}
@@ -252,8 +265,77 @@ public class InquiryValueDaoImpl
 	}
 
 	@Override
-	protected long handleGetCountField(Long trialId, Boolean active, Boolean activeSignup, Long probandId, String fieldQuery) throws Exception {
-		org.hibernate.Criteria inquiryCriteria = createInquiryCriteria(probandId, trialId);
+	protected long handleGetCountByInquiryVisit(Long inquiryId, Long visitId) throws Exception {
+		org.hibernate.Criteria inquiryValueCriteria = createInquiryValueCriteria();
+		if (inquiryId != null) {
+			inquiryValueCriteria.add(Restrictions.eq("inquiry.id", inquiryId.longValue()));
+		}
+		if (visitId != null) {
+			inquiryValueCriteria.add(Restrictions.eq("visit.id", visitId.longValue()));
+		} else {
+			inquiryValueCriteria.add(Restrictions.isNull("visit.id"));
+		}
+		return (Long) inquiryValueCriteria.setProjection(Projections.rowCount()).uniqueResult();
+	}
+
+	@Override
+	protected long handleGetCountByVisit(Long trialId, Long visitId, Boolean active, Boolean activeSignup, Long probandId) throws Exception {
+		org.hibernate.Criteria inquiryValueCriteria = createInquiryValueCriteria();
+		if (probandId != null) {
+			inquiryValueCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
+		}
+		if (visitId != null) {
+			inquiryValueCriteria.add(Restrictions.eq("visit.id", visitId.longValue()));
+		} else {
+			inquiryValueCriteria.add(Restrictions.isNull("visit.id"));
+		}
+		if (trialId != null || active != null || activeSignup != null) {
+			org.hibernate.Criteria inquiryCriteria = inquiryValueCriteria.createCriteria("inquiry", CriteriaSpecification.INNER_JOIN);
+			if (trialId != null) {
+				inquiryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
+			}
+			if (active != null) {
+				inquiryCriteria.add(Restrictions.eq("active", active.booleanValue()));
+			}
+			if (activeSignup != null) {
+				inquiryCriteria.add(Restrictions.eq("activeSignup", activeSignup.booleanValue()));
+			}
+		}
+		return (Long) inquiryValueCriteria.setProjection(Projections.rowCount()).uniqueResult();
+	}
+
+	@Override
+	protected long handleGetCountByVisit(Long trialId, String category, Long visitId, Boolean active, Boolean activeSignup, Long probandId) throws Exception {
+		org.hibernate.Criteria inquiryValueCriteria = createInquiryValueCriteria();
+		if (probandId != null) {
+			inquiryValueCriteria.add(Restrictions.eq("proband.id", probandId.longValue()));
+		}
+		if (visitId != null) {
+			inquiryValueCriteria.add(Restrictions.eq("visit.id", visitId.longValue()));
+		} else {
+			inquiryValueCriteria.add(Restrictions.isNull("visit.id"));
+		}
+		org.hibernate.Criteria inquiryCriteria = inquiryValueCriteria.createCriteria("inquiry", CriteriaSpecification.INNER_JOIN);
+		if (trialId != null) {
+			inquiryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
+		}
+		if (active != null) {
+			inquiryCriteria.add(Restrictions.eq("active", active.booleanValue()));
+		}
+		if (activeSignup != null) {
+			inquiryCriteria.add(Restrictions.eq("activeSignup", activeSignup.booleanValue()));
+		}
+		if (category != null && category.length() > 0) {
+			inquiryCriteria.add(Restrictions.eq("category", category));
+		} else {
+			inquiryCriteria.add(Restrictions.or(Restrictions.eq("category", ""), Restrictions.isNull("category")));
+		}
+		return (Long) inquiryValueCriteria.setProjection(Projections.rowCount()).uniqueResult();
+	}
+
+	@Override
+	protected long handleGetCountField(Long trialId, Long visitId, Boolean active, Boolean activeSignup, Long probandId, String fieldQuery) throws Exception {
+		org.hibernate.Criteria inquiryCriteria = createInquiryCriteria(probandId, trialId, visitId);
 		if (active != null) {
 			inquiryCriteria.add(Restrictions.eq("active", active.booleanValue()));
 		}
@@ -289,8 +371,8 @@ public class InquiryValueDaoImpl
 	}
 
 	@Override
-	protected long handleGetCountField(Long trialId, String category, Boolean active, Boolean activeSignup, Long probandId, String fieldQuery) throws Exception {
-		org.hibernate.Criteria inquiryCriteria = createInquiryCriteria(probandId, trialId);
+	protected long handleGetCountField(Long trialId, String category, Long visitId, Boolean active, Boolean activeSignup, Long probandId, String fieldQuery) throws Exception {
+		org.hibernate.Criteria inquiryCriteria = createInquiryCriteria(probandId, trialId, visitId);
 		if (active != null) {
 			inquiryCriteria.add(Restrictions.eq("active", active.booleanValue()));
 		}
@@ -357,6 +439,18 @@ public class InquiryValueDaoImpl
 			target.setInquiry(null);
 			if (inquiry != null) {
 				inquiry.removeInquiryValues(target);
+			}
+		}
+		Long visitId = source.getVisitId();
+		if (visitId != null) {
+			Visit visit = this.getVisitDao().load(visitId);
+			target.setVisit(visit);
+			visit.addInquiryValues(target);
+		} else if (copyIfNull) {
+			Visit visit = target.getVisit();
+			target.setVisit(null);
+			if (visit != null) {
+				visit.removeInquiryValues(target);
 			}
 		}
 		InputFieldValue value = target.getValue();
@@ -469,6 +563,18 @@ public class InquiryValueDaoImpl
 			target.setModifiedUser(this.getUserDao().userOutVOToEntity(modifiedUserVO));
 		} else if (copyIfNull) {
 			target.setModifiedUser(null);
+		}
+		VisitOutVO visitVO = source.getVisit();
+		if (visitVO != null) {
+			Visit visit = this.getVisitDao().visitOutVOToEntity(visitVO);
+			target.setVisit(visit);
+			visit.addInquiryValues(target);
+		} else if (copyIfNull) {
+			Visit visit = target.getVisit();
+			target.setVisit(null);
+			if (visit != null) {
+				visit.removeInquiryValues(target);
+			}
 		}
 		InputFieldValue value = target.getValue();
 		if (value == null) {
@@ -610,6 +716,8 @@ public class InquiryValueDaoImpl
 		if (inquiry != null) {
 			target.setInquiryId(inquiry.getId());
 		}
+		Visit visit = source.getVisit();
+		target.setVisitId(visit != null ? visit.getId() : null);
 		InputFieldValue value = source.getValue();
 		if (value != null) {
 			target.setTextValue(value.getStringValue());
@@ -714,6 +822,10 @@ public class InquiryValueDaoImpl
 		}
 		if (inquiry != null) {
 			target.setInquiry(this.getInquiryDao().toInquiryOutVO(inquiry));
+		}
+		Visit visit = source.getVisit();
+		if (visit != null) {
+			target.setVisit(this.getVisitDao().toVisitOutVO(visit));
 		}
 		if (modifiedUser != null) {
 			target.setModifiedUser(this.getUserDao().toUserOutVO(modifiedUser));
