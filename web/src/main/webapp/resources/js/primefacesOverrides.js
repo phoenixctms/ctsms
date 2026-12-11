@@ -2078,7 +2078,8 @@ PrimeFaces.widget.LineChart = PrimeFaces.widget.BaseWidget.extend({
       this.cfg.axes.xaxis.tickRenderer = $.jqplot.CanvasAxisTickRenderer;
       this.cfg.axes.xaxis.tickOptions = {
           angle : -30,
-          formatString : JQPLOT_DATE_PATTERN,
+          // style classes of the chart choose the tick formats (the component has no attributes for them)
+          formatString : this.jq.hasClass('ctsms-chart-time') ? '%H:%M' : (this.jq.hasClass('ctsms-chart-datetime') ? JQPLOT_DATE_PATTERN + ' %H:%M' : JQPLOT_DATE_PATTERN),
       };
       this.cfg.axes.yaxis.tickRenderer = $.jqplot.CanvasAxisTickRenderer;
       this.cfg.axes.yaxis.tickOptions = {

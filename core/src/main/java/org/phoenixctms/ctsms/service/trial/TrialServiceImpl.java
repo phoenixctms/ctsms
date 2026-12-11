@@ -9427,7 +9427,8 @@ public class TrialServiceImpl
 	}
 
 	private final static InputFieldType[] ECRF_CHART_DATE_FIELD_TYPES = { InputFieldType.DATE, InputFieldType.TIMESTAMP };
-	private final static InputFieldType[] ECRF_CHART_TIME_FIELD_TYPES = { InputFieldType.TIME };
+	// a time of day is often entered as text ("09:15"), eg. in series sections
+	private final static InputFieldType[] ECRF_CHART_TIME_FIELD_TYPES = { InputFieldType.TIME, InputFieldType.SINGLE_LINE_TEXT };
 	private final static InputFieldType[] ECRF_CHART_VALUE_FIELD_TYPES = { InputFieldType.INTEGER, InputFieldType.FLOAT };
 	private final static InputFieldType[] ECRF_CHART_LABEL_FIELD_TYPES = { InputFieldType.SINGLE_LINE_TEXT, InputFieldType.MULTI_LINE_TEXT, InputFieldType.AUTOCOMPLETE,
 			InputFieldType.SELECT_ONE_DROPDOWN, InputFieldType.SELECT_ONE_RADIO_H, InputFieldType.SELECT_ONE_RADIO_V, InputFieldType.SELECT_MANY_H, InputFieldType.SELECT_MANY_V,
@@ -9487,7 +9488,7 @@ public class TrialServiceImpl
 			definition.getValueFieldIds().clear();
 			definition.setLinePer(null);
 		} else {
-			if (definition.getDateFieldId() == null) {
+			if (definition.getDateFieldId() == null && definition.getTimeFieldId() == null) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_CHART_DATE_FIELD_REQUIRED);
 			}
 			if (definition.getValueFieldIds().size() == 0) {

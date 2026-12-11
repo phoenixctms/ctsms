@@ -69,7 +69,7 @@
 							</pe:timeline>
 							<p:lineChart rendered="#{chart.line}" value="#{chart.lineModel}"
 								legendPosition="e"
-								styleClass="ctsms-chart #{chart.decimal ? 'ctsms-chart-decimal' : ''}"
+								styleClass="#{chart.styleClass}"
 								minX="#{chart.minX}" maxX="#{chart.maxX}" minY="#{chart.minY}"
 								maxY="#{chart.maxY}" seriesColors="#{chart.seriesColors}" />
 							<p:toolbar>
@@ -301,7 +301,7 @@
 								<h:panelGroup>
 									<p:selectOneMenu id="ecrfChartDateField"
 										value="#{probandEcrfChartsBean.definition.dateFieldId}"
-										required="true"
+										required="false"
 										label="#{probandlabels.ecrf_chart_date_field}"
 										styleClass="ctsms-control-larger">
 										<f:converter converterId="ctsms.ID" />
