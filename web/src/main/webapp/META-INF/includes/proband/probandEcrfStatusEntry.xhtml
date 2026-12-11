@@ -644,30 +644,25 @@
 									update="probandecrfstatus_ecrf_list,section_filter,ecrf_detail,ecrf_title,ecrffield_input_grid">
 									<f:param name="includeDisabled" value="true" />
 								</p:menuitem>
-							</p:splitButton>
-
-
-
-							<p:commandButton
-								value="#{probandlabels.clear_ecrf_section_button_label}"
-								onclick="ecrfClearSectionConfirmation.show();"
-								rendered="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.editable and !probandEcrfStatusEntryBean.ecrfFieldValueBean.filterSeriesSection}"
-								disabled="#{!probandEcrfStatusEntryBean.ecrfFieldValueBean.filterSectionClearable}"
-								icon="ui-icon ui-icon-trash" type="button" />
-
-							<p:splitButton
-								rendered="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.editable and probandEcrfStatusEntryBean.ecrfFieldValueBean.filterSeriesSection}"
-								disabled="#{!probandEcrfStatusEntryBean.ecrfFieldValueBean.filterSeriesSectionClearable}"
-								value="#{probandlabels.clear_ecrf_section_button_label}"
-								onclick="ecrfClearWholeSectionConfirmation.show();return false;"
-								icon="ui-icon ui-icon-trash">
+								<p:menuitem
+									value="#{probandlabels.clear_ecrf_section_button_label}"
+									rendered="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.editable and !probandEcrfStatusEntryBean.ecrfFieldValueBean.filterSeriesSection}"
+									disabled="#{!probandEcrfStatusEntryBean.ecrfFieldValueBean.filterSectionClearable}"
+									onclick="ecrfClearSectionConfirmation.show();"
+									icon="ctsms-menubar-icon ui-icon-trash" url="#" ajax="false" />
+								<p:menuitem
+									value="#{probandlabels.clear_ecrf_section_button_label}"
+									rendered="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.editable and probandEcrfStatusEntryBean.ecrfFieldValueBean.filterSeriesSection}"
+									disabled="#{!probandEcrfStatusEntryBean.ecrfFieldValueBean.filterSeriesSectionClearable}"
+									onclick="ecrfClearWholeSectionConfirmation.show();"
+									icon="ctsms-menubar-icon ui-icon-trash" url="#" ajax="false" />
 								<p:menuitem
 									value="#{probandlabels.clear_ecrf_section_index_button_label}"
+									rendered="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.editable and probandEcrfStatusEntryBean.ecrfFieldValueBean.filterSeriesSection}"
 									disabled="#{!probandEcrfStatusEntryBean.ecrfFieldValueBean.filterSectionClearable}"
 									onclick="ecrfClearSectionConfirmation.show();"
 									icon="ctsms-menubar-icon ui-icon-trash" url="#" ajax="false" />
 							</p:splitButton>
-
 							<p:splitButton process="@this" id="addEcrfEntry"
 								value="#{probandlabels.add_ecrf_entry_button_label}"
 								title="#{probandlabels.add_ecrf_entry_button_title}"
