@@ -510,7 +510,7 @@ public class TrialBean extends GenerateRandomListBean implements VariablePeriodS
 		tabCountMap.put(JSValues.AJAX_STRATIFICATION_RANDOMIZATION_LIST_COUNT.toString(), count);
 		tabTitleMap.put(JSValues.AJAX_STRATIFICATION_RANDOMIZATION_LIST_COUNT.toString(),
 				WebUtil.getTabTitleString(MessageCodes.STRATIFICATION_RANDOMIZATION_LISTS_TAB_TITLE, MessageCodes.STRATIFICATION_RANDOMIZATION_LISTS_TAB_TITLE_WITH_COUNT, count));
-		count = (out == null ? null : WebUtil.getInquiryCount(in.getId(), null, null));
+		count = (out == null ? null : WebUtil.getInquiryTotalCount(in.getId(), null, null, false));
 		tabCountMap.put(JSValues.AJAX_INQUIRY_COUNT.toString(), count);
 		tabTitleMap.put(JSValues.AJAX_INQUIRY_COUNT.toString(), WebUtil.getTabTitleString(MessageCodes.INQUIRIES_TAB_TITLE, MessageCodes.INQUIRIES_TAB_TITLE_WITH_COUNT, count));
 		count = (out == null ? null : WebUtil.getProbandListEntryCount(in.getId(), null, true));

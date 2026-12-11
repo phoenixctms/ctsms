@@ -570,7 +570,7 @@ public class ProbandListEntryTagValueBean extends ManagedBeanBase {
 		if (listEntry != null) {
 			try {
 				return WebUtil.getServiceLocator().getProbandService().getInquiryJsonValues(WebUtil.getAuthentication(), listEntry.getTrial().getId(),
-						listEntry.getProband().getId(), true, null);
+						null, listEntry.getProband().getId(), true, null); // the inquiries without visit
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			} catch (AuthenticationException e) {
 				WebUtil.publishException(e);

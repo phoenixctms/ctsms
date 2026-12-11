@@ -234,6 +234,14 @@
 							</f:facet>
 							<h:outputText value="#{inquiryBean.inquiryModel.getL10nKeyLocales('INQUIRY_CATEGORIES', inquiry)}" />
 						</p:column>
+						<p:column filterBy="#{inquiry.vo.visits.title}">
+							<f:facet name="header">
+								<h:outputText
+									value="#{triallabels.inquiry_inquiry_list_visits_column}" />
+							</f:facet>
+							<h:outputText
+								value="#{applicationScopeBean.clipStringMid(applicationScopeBean.visitsToString(inquiry.vo.visits))}" />
+						</p:column>
 						<p:column sortBy="#{inquiry.vo.position}">
 							<f:facet name="header">
 								<h:outputText
@@ -682,6 +690,40 @@
 										disabled="#{!inquiryBean.createable and !inquiryBean.editable}" update="inquiryRef" />
 								</h:panelGrid>
 								<p:message for="inquiryRef" />
+
+								<h:outputLabel for="inquiryvisits"
+									value="#{triallabels.inquiry_visits_label}" />
+								<h:panelGroup>
+									<p:autoComplete id="inquiryvisits" required="false"
+										value="#{inquiryBean.visits}"
+										label="#{triallabels.inquiry_visits}"
+										styleClass="ctsms-control-larger"
+										minQueryLength="#{autoCompleteMinQueryLengthVisit}"
+										maxResults="#{autoCompleteMaxResultsVisit}"
+										queryDelay="#{autoCompleteQueryDelayVisit}"
+										global="#{autoCompleteGlobalVisit}"
+										scrollHeight="#{autoCompleteScrollHeightVisit}"
+										completeMethod="#{inquiryBean.completeVisit}"
+										multiple="true" var="visit" itemValue="#{visit}"
+										itemLabel="#{visit.vo.token}" converter="ctsms.Visit">
+										<p:ajax process="@this" event="itemSelect"
+											listener="#{inquiryBean.handleVisitSelect}" />
+										<p:ajax process="@this" event="itemUnselect"
+											listener="#{inquiryBean.handleVisitUnselect}" />
+										<p:column>
+											<h:outputText value="#{visit.vo.token}" />
+										</p:column>
+										<p:column>
+											<h:outputText
+												value="#{applicationScopeBean.clipStringTrailing(visit.vo.title,96)}" />
+										</p:column>
+									</p:autoComplete>
+									<p:tooltip rendered="#{enableTooltips}" for="inquiryvisits">
+										<h:outputText value="#{triallabels.inquiry_visits_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message for="inquiryvisits" />
 
 
 							</h:panelGrid>

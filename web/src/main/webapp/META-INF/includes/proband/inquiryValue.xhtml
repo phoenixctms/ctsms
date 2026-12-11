@@ -13,7 +13,7 @@
 			<p:remoteCommand process="@this" name="changeInquiryValue"
 				actionListener="#{inquiryValueBean.change(probandBean.in.id)}"
 				oncomplete="handleUpdateProbandTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args)"
-				update=":tabView:inquiryvalue_form:inquiriestrial,:tabView:inquiryvalue_form:inquiry_input_grid" />
+				update=":tabView:inquiryvalue_form:inquiriestrial,:tabView:inquiryvalue_form:inquiriesvisitlabel,:tabView:inquiryvalue_form:inquiriesvisit,:tabView:inquiryvalue_form:inquiriessignup,:tabView:inquiryvalue_form:inquiry_input_grid" />
 
 			<h:panelGrid columns="1" cellpadding="0"
 				styleClass="ctsms-content-panelgrid">
@@ -33,7 +33,7 @@
 								<f:selectItems value="#{inquiryValueBean.trials}"
 									var="selectItem" itemLabel="#{selectItem.label}"
 									itemValue="#{selectItem.value}" />
-								<p:ajax update="inquiriessignup,inquiry_input_grid"
+								<p:ajax update="inquiriesvisitlabel,inquiriesvisit,inquiriessignup,inquiry_input_grid"
 									listener="#{inquiryValueBean.handleTrialChange}"
 									oncomplete="FieldCalculation.handleInitInputFieldVariables(xhr, status, args)" />
 							</p:selectOneMenu>
@@ -49,33 +49,65 @@
 							value="#{probandlabels.inquiry_signup_link_label}" />
 						<h:panelGroup id="inquiriessignup">
 							<h:outputLink
-								rendered="#{not empty inquiryValueBean.probandListEntry.inquirySignupUrl}"
+								rendered="#{not empty inquiryValueBean.inquirySignupUrl}"
 								id="inquirysignuplink"
-								value="#{inquiryValueBean.probandListEntry.inquirySignupUrl}"
+								value="#{inquiryValueBean.inquirySignupUrl}"
 								target="_blank">
 								<h:outputText
-									value="#{inquiryValueBean.probandListEntry.inquirySignupUrl}" />
+									value="#{inquiryValueBean.inquirySignupUrl}" />
 							</h:outputLink>
 							<p:tooltip
-								rendered="#{enableTooltips and not empty inquiryValueBean.probandListEntry.inquirySignupUrl}"
+								rendered="#{enableTooltips and not empty inquiryValueBean.inquirySignupUrl}"
 								for="inquirysignuplink">
 								<h:outputFormat
 									value="#{probandlabels.inquiry_signup_link_tooltip}"
 									escape="false">
 									<f:param
-										value="#{inquiryValueBean.probandListEntry.inquirySignupUrl}" />
+										value="#{applicationScopeBean.urlEncode(inquiryValueBean.inquirySignupUrl)}" />
 								</h:outputFormat>
 							</p:tooltip>
 							<h:outputFormat
-								rendered="#{empty inquiryValueBean.probandListEntry.inquirySignupUrl}"
+								rendered="#{empty inquiryValueBean.inquirySignupUrl}"
 								styleClass="ui-state-disabled"
 								value="#{empty inquiryValueBean.trial ? probandlabels.inquiry_signup_link_select_trial_label : empty inquiryValueBean.probandListEntry ? probandlabels.inquiry_signup_link_not_participant_label : probandlabels.inquiry_signup_link_not_configured_label}">
 								<f:param value="#{inquiryValueBean.trial.name}" />
 							</h:outputFormat>
 						</h:panelGroup>
 						<p:message
-							rendered="#{not empty inquiryValueBean.probandListEntry.inquirySignupUrl}"
+							rendered="#{not empty inquiryValueBean.inquirySignupUrl}"
 							for="inquirysignuplink" />
+
+						<h:panelGroup id="inquiriesvisitlabel">
+							<h:outputLabel rendered="#{not empty inquiryValueBean.visits}"
+								for="inquiriesvisitmenu"
+								value="#{probandlabels.inquiry_value_inquiries_visit_label}" />
+						</h:panelGroup>
+						<h:panelGroup id="inquiriesvisit">
+							<p:selectOneMenu rendered="#{not empty inquiryValueBean.visits}"
+								id="inquiriesvisitmenu" value="#{inquiryValueBean.visitId}"
+								required="false"
+								label="#{probandlabels.inquiry_value_inquiries_visit}"
+								styleClass="ctsms-control-larger">
+								<f:converter converterId="ctsms.ID" />
+								<f:selectItem
+									itemLabel="#{probandlabels.inquiry_value_inquiries_no_visit_label}"
+									itemValue="#{applicationScopeBean.noSelectionValue}" />
+								<f:selectItems value="#{inquiryValueBean.visits}"
+									var="selectItem" itemLabel="#{selectItem.label}"
+									itemValue="#{selectItem.value}" />
+								<p:ajax update="inquiriessignup,inquiry_input_grid"
+									listener="#{inquiryValueBean.handleVisitChange}"
+									oncomplete="FieldCalculation.handleInitInputFieldVariables(xhr, status, args)" />
+							</p:selectOneMenu>
+							<p:tooltip
+								rendered="#{enableTooltips and not empty inquiryValueBean.visits}"
+								for="inquiriesvisitmenu">
+								<h:outputText
+									value="#{probandlabels.inquiry_value_inquiries_visit_tooltip}"
+									escape="false" />
+							</p:tooltip>
+						</h:panelGroup>
+						<h:panelGroup />
 
 					</h:panelGrid>
 				</p:panel>
@@ -88,7 +120,7 @@
 						<ui:param name="showFieldQuery" value="#{true}" />
 						<ui:param name="filterFieldsName" value="filterInquiryFields" />
 						<ui:param name="update"
-							value=":tabView:inquiryvalue_form:inquiriestrial,:tabView:inquiryvalue_form:inquiriessignup,:tabView:inquiryvalue_form:inquiry_input_grid" />
+							value=":tabView:inquiryvalue_form:inquiriestrial,:tabView:inquiryvalue_form:inquiriesvisitlabel,:tabView:inquiryvalue_form:inquiriesvisit,:tabView:inquiryvalue_form:inquiriessignup,:tabView:inquiryvalue_form:inquiry_input_grid" />
 					</ui:include>
 					<p:dataGrid var="category" value="#{inquiryValueBean.categories}"
 						paginator="false"
@@ -105,7 +137,7 @@
 									<ui:param name="namingContainer"
 										value=":tabView:inquiryvalue_form" />
 									<ui:param name="update"
-										value=":tabView:inquiryvalue_form:inquiriestrial,:tabView:inquiryvalue_form:inquiriessignup" />
+										value=":tabView:inquiryvalue_form:inquiriestrial,:tabView:inquiryvalue_form:inquiriesvisitlabel,:tabView:inquiryvalue_form:inquiriesvisit,:tabView:inquiryvalue_form:inquiriessignup" />
 									<ui:param name="enabled" value="#{inquiryValueBean.editable}" />
 								</ui:include>
 
@@ -126,14 +158,14 @@
 								actionListener="#{inquiryValueBean.reset}"
 								oncomplete="handleUpdateProbandTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args)"
 								icon="ui-icon ui-icon-close" ajax="true" disabled="false"
-								update="inquiriestrial,inquiriessignup,inquiry_input_grid" />
+								update="inquiriestrial,inquiriesvisitlabel,inquiriesvisit,inquiriessignup,inquiry_input_grid" />
 							<p:splitButton process="@this,inquiry_inputs" id="update"
 								value="#{labels.update_page_button_label}"
 								actionListener="#{inquiryValueBean.update}"
 								oncomplete="handleUpdateProbandTabTitles(xhr, status, args);FieldCalculation.handleUpdateInputFieldVariables(xhr, status, args)"
 								icon="ui-icon ui-icon-disk" ajax="true"
 								disabled="#{!inquiryValueBean.editable and !inquiryValueBean.draftsSaveable}"
-								update="inquiriestrial,inquiriessignup,inquiry_input_grid">
+								update="inquiriestrial,inquiriesvisitlabel,inquiriesvisit,inquiriessignup,inquiry_input_grid">
 								<f:param name="includeDisabled" value="true" />	
 								<p:menuitem process="@this,inquiry_inputs"
 									value="#{labels.update_page_drafts_button_label} (#{inquiryValueBean.hiddenDraftCount})"
@@ -141,7 +173,7 @@
 									oncomplete="handleUpdateProbandTabTitles(xhr, status, args);FieldCalculation.handleUpdateInputFieldVariables(xhr, status, args)"
 									icon="ui-icon ui-icon-disk" ajax="true"
 									disabled="#{!inquiryValueBean.draftsSaveable}"
-									update="inquiriestrial,inquiriessignup,inquiry_input_grid">
+									update="inquiriestrial,inquiriesvisitlabel,inquiriesvisit,inquiriessignup,inquiry_input_grid">
 									<f:param name="includeDisabled" value="true" />
 								</p:menuitem>
 							</p:splitButton>
@@ -158,7 +190,7 @@
 								oncomplete="handleUpdateProbandTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args)"
 								icon="ui-icon-refresh" ajax="true"
 								disabled="#{!inquiryValueBean.created}"
-								update="inquiriestrial,inquiriessignup,inquiry_input_grid" />
+								update="inquiriestrial,inquiriesvisitlabel,inquiriesvisit,inquiriessignup,inquiry_input_grid" />
 
 							<p:splitButton immediate="true" ajax="false"
 								disabled="#{empty inquiryValueBean.trials}"
@@ -206,7 +238,7 @@
 						<ui:param name="showAjaxStatus" value="false" />
 						<ui:param name="showFieldQuery" value="#{false}" />
 						<ui:param name="update"
-							value=":tabView:inquiryvalue_form:inquiriestrial,:tabView:inquiryvalue_form:inquiriessignup,:tabView:inquiryvalue_form:inquiry_input_grid" />
+							value=":tabView:inquiryvalue_form:inquiriestrial,:tabView:inquiryvalue_form:inquiriesvisitlabel,:tabView:inquiryvalue_form:inquiriesvisit,:tabView:inquiryvalue_form:inquiriessignup,:tabView:inquiryvalue_form:inquiry_input_grid" />
 					</ui:include>
 				</h:panelGrid>
 			</h:panelGrid>
@@ -225,7 +257,7 @@
 					onstart="inquiryClearConfirmation.hide();"
 					oncomplete="handleUpdateProbandTabTitles(xhr, status, args);FieldCalculation.handleUpdateInputFieldVariables(xhr, status, args)"
 					icon="ui-icon ui-icon-trash" ajax="true"
-					update=":tabView:inquiryvalue_form:inquiriestrial,:tabView:inquiryvalue_form:inquiriessignup,:tabView:inquiryvalue_form:inquiry_input_grid" />
+					update=":tabView:inquiryvalue_form:inquiriestrial,:tabView:inquiryvalue_form:inquiriesvisitlabel,:tabView:inquiryvalue_form:inquiriesvisit,:tabView:inquiryvalue_form:inquiriessignup,:tabView:inquiryvalue_form:inquiry_input_grid" />
 
 				<p:commandButton value="#{labels.no_button_label}"
 					onclick="inquiryClearConfirmation.hide();" type="button" />

@@ -26,6 +26,7 @@ import org.phoenixctms.ctsms.vo.ProbandListEntryOutVO;
 import org.phoenixctms.ctsms.vo.ProbandOutVO;
 import org.phoenixctms.ctsms.vo.TrialStatusTypeVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
+import org.phoenixctms.ctsms.vo.VisitOutVO;
 import org.phoenixctms.ctsms.web.model.shared.InputValueDrafts;
 import org.phoenixctms.ctsms.web.model.shared.InquiryValueBeanBase;
 import org.phoenixctms.ctsms.web.model.shared.inputfield.InquiryInputModel;
@@ -54,6 +55,7 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 	private Long trialsWithoutInquiryValuesCount;
 	private Long inquiryValuesCount;
 	private Object[] totalCounts;
+	private ArrayList<SelectItem> visits;
 
 	public InquiryValueBean() {
 		super();
@@ -64,6 +66,7 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 		inquiryValuesCount = null;
 		totalCounts = new Object[3];
 		trials = new ArrayList<SelectItem>();
+		visits = new ArrayList<SelectItem>();
 	}
 
 	@Override
@@ -101,6 +104,7 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 		inquiryValuesOut = null;
 		jsInquiryValuesOut = null;
 		this.trialId = null;
+		this.visitId = null;
 		this.probandId = id;
 		setFieldQuery(null);
 		paginator.initPages(true, trialId);
@@ -226,10 +230,85 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 		return trials;
 	}
 
+	/**
+	 * The visits that inquiries of the selected trial are assigned to. Empty if the trial's inquiries have no visits.
+	 */
+	public ArrayList<SelectItem> getVisits() {
+		return visits;
+	}
+
+	/**
+	 * The Signup link of the selected visit's inquiries (without visit: of the inquiries that have no visits).
+	 */
+	public String getInquirySignupUrl() {
+		return probandListEntry != null ? CommonUtil.getInquirySignupUrl(probandListEntry.getInquirySignupUrl(), visitId) : null;
+	}
+
+	private void loadVisits() {
+		visits.clear();
+		if (trialId != null) {
+			try {
+				Iterator<VisitOutVO> it = WebUtil.getServiceLocator().getProbandService().getInquiryVisits(WebUtil.getAuthentication(), trialId, true, null).iterator();
+				while (it.hasNext()) {
+					VisitOutVO visit = it.next();
+					visits.add(new SelectItem(Long.toString(visit.getId()), visit.getTitle()));
+				}
+			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			} catch (AuthenticationException e) {
+				WebUtil.publishException(e);
+			}
+		}
+		if (visitId != null) {
+			// the selected visit has no inquiries any more:
+			boolean found = false;
+			Iterator<SelectItem> it = visits.iterator();
+			while (it.hasNext() && !found) {
+				found = Long.toString(visitId).equals(it.next().getValue());
+			}
+			if (!found) {
+				visitId = null;
+			}
+		}
+	}
+
+	/**
+	 * The visit the subject is scheduled for today is preselected, if it is exactly one.
+	 */
+	private void preselectVisit() {
+		visitId = null;
+		if (trialId != null && probandId != null && visits.size() > 0) {
+			try {
+				Collection<VisitOutVO> scheduledVisits = WebUtil.getServiceLocator().getProbandService().getScheduledInquiryVisits(WebUtil.getAuthentication(), trialId,
+						probandId);
+				if (scheduledVisits.size() == 1) {
+					visitId = scheduledVisits.iterator().next().getId();
+				}
+			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			} catch (AuthenticationException e) {
+				WebUtil.publishException(e);
+			}
+		}
+	}
+
+	public void handleVisitChange() {
+		drafts.clear();
+		inquiryValuesOut = null;
+		jsInquiryValuesOut = null;
+		paginator.initPages(true, trialId);
+		initIn(true, false);
+		loadInquiryValuesCount();
+		updateInputModelsMap();
+		updateInputModelModifiedAnnotations();
+		appendRequestContextCallbackInputModelValuesOutArgs(true);
+	}
+
 	public void handleTrialChange() {
 		drafts.clear();
 		inquiryValuesOut = null;
 		jsInquiryValuesOut = null;
+		visitId = null;
+		loadVisits();
+		preselectVisit();
 		paginator.initPages(true, trialId);
 		initIn(true, false);
 		loadTrial();
@@ -258,7 +337,8 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 		inquiryValuesCount = null;
 		if (trialId != null) {
 			try {
-				inquiryValuesCount = WebUtil.getServiceLocator().getProbandService().getInquiryValueCount(WebUtil.getAuthentication(), trialId, null, null, probandId, null);
+				inquiryValuesCount = WebUtil.getServiceLocator().getProbandService().getInquiryValueCount(WebUtil.getAuthentication(), trialId, visitId, null, null, probandId,
+						null);
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			} catch (AuthenticationException e) {
 				WebUtil.publishException(e);
@@ -294,7 +374,7 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 			if (inquiryValuesOut == null || jsInquiryValuesOut == null) {
 				try {
 					portionInquiryValues(WebUtil.getServiceLocator().getProbandService()
-							.getInquiryValues(WebUtil.getAuthentication(), trialId, true, null, probandId, true, loadAllJsValues, getFieldQuery(), paginator.getPsf()));
+							.getInquiryValues(WebUtil.getAuthentication(), trialId, visitId, true, null, probandId, true, loadAllJsValues, getFieldQuery(), paginator.getPsf()));
 				} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 				} catch (AuthenticationException e) {
 					WebUtil.publishException(e);
@@ -317,6 +397,7 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 		loadProband();
 		loadProbandListEntry();
 		probandAddresses = loadProbandAddresses();
+		loadVisits();
 		trialsWithoutInquiryValuesCount = WebUtil.getTrialsFromInquiryValues(probandId, true, null, trials, totalCounts);
 		loadInquiryValuesCount();
 		if (WebUtil.isProbandLocked(proband)) {
@@ -372,7 +453,7 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 		jsInquiryValuesOut = null;
 		try {
 			portionInquiryValues(WebUtil.getServiceLocator().getProbandService()
-					.getInquiryValues(WebUtil.getAuthentication(), trialId, true, null, probandId, true, true, getFieldQuery(), paginator.getPsf()));
+					.getInquiryValues(WebUtil.getAuthentication(), trialId, visitId, true, null, probandId, true, true, getFieldQuery(), paginator.getPsf()));
 			return LOAD_OUTCOME;
 		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
@@ -462,7 +543,7 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 		try {
 			Long trialId = trial == null ? null : trial.getId();
 			Long probandId = proband == null ? null : proband.getId();
-			WebUtil.getServiceLocator().getProbandService().clearInquiryValues(WebUtil.getAuthentication(), trialId, probandId);
+			WebUtil.getServiceLocator().getProbandService().clearInquiryValues(WebUtil.getAuthentication(), trialId, visitId, probandId);
 			portionInquiryValues(null);
 			drafts.clear();
 			initIn(true, false);

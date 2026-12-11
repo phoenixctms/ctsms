@@ -27,6 +27,7 @@ import org.phoenixctms.ctsms.vo.ProbandListEntryTagOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryTagValueOutVO;
 import org.phoenixctms.ctsms.vo.ProbandOutVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
+import org.phoenixctms.ctsms.vo.VisitOutVO;
 import org.phoenixctms.ctsms.web.adapt.InquiryValueOutVOStringAdapter;
 import org.phoenixctms.ctsms.web.adapt.ProbandListEntryTagValueOutVOStringAdapter;
 import org.phoenixctms.ctsms.web.model.IDVO;
@@ -136,7 +137,7 @@ public class ProbandListEntryModel extends LazyDataModelBase<ProbandListEntryOut
 	private boolean showInquiryColumn;
 	private boolean total;
 	private HashMap<Long, HashMap<Long, HashMap<Long, Collection<InquiryValueOutVO>>>> inquiryValuesCache;
-	private HashMap<Long, HashMap<Long, InquiryValueOutVO>> inquiryValueCache;
+	private HashMap<Long, HashMap<String, InquiryValueOutVO>> inquiryValueCache;
 	private HashMap<Long, HashMap<Long, Collection<ProbandListEntryTagValueOutVO>>> probandListEntryTagValuesCache;
 	private HashMap<Long, HashMap<Long, ProbandListEntryTagValueOutVO>> probandListEntryTagValueCache;
 
@@ -147,7 +148,7 @@ public class ProbandListEntryModel extends LazyDataModelBase<ProbandListEntryOut
 		this.total = total;
 		payOffSummaryCache = new HashMap<Long, MoneyTransferSummaryVO>();
 		inquiryValuesCache = new HashMap<Long, HashMap<Long, HashMap<Long, Collection<InquiryValueOutVO>>>>();
-		inquiryValueCache = new HashMap<Long, HashMap<Long, InquiryValueOutVO>>();
+		inquiryValueCache = new HashMap<Long, HashMap<String, InquiryValueOutVO>>();
 		probandListEntryTagValuesCache = new HashMap<Long, HashMap<Long, Collection<ProbandListEntryTagValueOutVO>>>();
 		probandListEntryTagValueCache = new HashMap<Long, HashMap<Long, ProbandListEntryTagValueOutVO>>();
 		resetRows();
@@ -161,7 +162,7 @@ public class ProbandListEntryModel extends LazyDataModelBase<ProbandListEntryOut
 		this.total = total;
 		payOffSummaryCache = new HashMap<Long, MoneyTransferSummaryVO>();
 		inquiryValuesCache = new HashMap<Long, HashMap<Long, HashMap<Long, Collection<InquiryValueOutVO>>>>();
-		inquiryValueCache = new HashMap<Long, HashMap<Long, InquiryValueOutVO>>();
+		inquiryValueCache = new HashMap<Long, HashMap<String, InquiryValueOutVO>>();
 		probandListEntryTagValuesCache = new HashMap<Long, HashMap<Long, Collection<ProbandListEntryTagValueOutVO>>>();
 		probandListEntryTagValueCache = new HashMap<Long, HashMap<Long, ProbandListEntryTagValueOutVO>>();
 		resetRows();
@@ -328,25 +329,26 @@ public class ProbandListEntryModel extends LazyDataModelBase<ProbandListEntryOut
 	}
 
 	public InquiryValueOutVO getInquiryValue(ProbandListEntryOutVO listEntry) {
-		return getInquiryValueCached(listEntry, columnInquiryId);
+		return getInquiryValueCached(listEntry, columnInquiryId, null);
 	}
 
-	private InquiryValueOutVO getInquiryValueCached(ProbandListEntryOutVO listEntry, Long columnInquiryId) {
+	private InquiryValueOutVO getInquiryValueCached(ProbandListEntryOutVO listEntry, Long columnInquiryId, Long visitId) {
 		ProbandOutVO proband;
 		if (columnInquiryId != null && listEntry != null && (proband = listEntry.getProband()) != null) {
-			HashMap<Long, InquiryValueOutVO> inquiryMap;
+			HashMap<String, InquiryValueOutVO> inquiryMap;
 			if (inquiryValueCache.containsKey(proband.getId())) {
 				inquiryMap = inquiryValueCache.get(proband.getId());
 			} else {
-				inquiryMap = new HashMap<Long, InquiryValueOutVO>();
+				inquiryMap = new HashMap<String, InquiryValueOutVO>();
 				inquiryValueCache.put(proband.getId(), inquiryMap);
 			}
-			if (inquiryMap.containsKey(columnInquiryId)) {
-				return inquiryMap.get(columnInquiryId);
+			String key = visitId != null ? columnInquiryId + "_" + visitId : columnInquiryId.toString();
+			if (inquiryMap.containsKey(key)) {
+				return inquiryMap.get(key);
 			} else {
 				InquiryValueOutVO result = null;
 				try {
-					result = WebUtil.getServiceLocator().getProbandService().getInquiryValue(WebUtil.getAuthentication(), proband.getId(), columnInquiryId)
+					result = WebUtil.getServiceLocator().getProbandService().getInquiryValue(WebUtil.getAuthentication(), proband.getId(), columnInquiryId, visitId)
 							.getPageValues().iterator()
 							.next();
 				} catch (NoSuchElementException e) {
@@ -354,7 +356,7 @@ public class ProbandListEntryModel extends LazyDataModelBase<ProbandListEntryOut
 				} catch (AuthenticationException e) {
 					WebUtil.publishException(e);
 				}
-				inquiryMap.put(columnInquiryId, result);
+				inquiryMap.put(key, result);
 				return result;
 			}
 		}
@@ -362,7 +364,28 @@ public class ProbandListEntryModel extends LazyDataModelBase<ProbandListEntryOut
 	}
 
 	public String getInquiryValueString(ProbandListEntryOutVO listEntry) {
-		return inquiryValueToString(getInquiryValueCached(listEntry, columnInquiryId));
+		if (isColumnInquiryWithVisits()) {
+			// the values of all visits, each with the visit token:
+			StringBuilder sb = new StringBuilder();
+			Iterator<VisitOutVO> it = columnInquiry.getVisits().iterator();
+			while (it.hasNext()) {
+				VisitOutVO visit = it.next();
+				InquiryValueOutVO inquiryValue = getInquiryValueCached(listEntry, columnInquiryId, visit.getId());
+				if (inquiryValue != null && inquiryValue.getId() != null) {
+					String value = inquiryValueToString(inquiryValue);
+					if (sb.length() > 0) {
+						sb.append("; ");
+					}
+					sb.append(visit.getToken()).append(": ").append(value != null ? value : "");
+				}
+			}
+			return sb.toString();
+		}
+		return inquiryValueToString(getInquiryValueCached(listEntry, columnInquiryId, null));
+	}
+
+	private boolean isColumnInquiryWithVisits() {
+		return columnInquiry != null && columnInquiry.getVisits().size() > 0;
 	}
 
 	@Override
@@ -604,6 +627,9 @@ public class ProbandListEntryModel extends LazyDataModelBase<ProbandListEntryOut
 	}
 
 	public boolean isInquiryBoolean(ProbandListEntryOutVO listEntry) {
+		if (isColumnInquiryWithVisits()) {
+			return false; // shown as text, one value per visit
+		}
 		if (columnInquiry != null) {
 			return isFieldTypeBoolean(columnInquiry.getField().getFieldType());
 		}

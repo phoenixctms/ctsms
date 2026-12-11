@@ -43,6 +43,7 @@ import org.phoenixctms.ctsms.vo.ProbandImageInVO;
 import org.phoenixctms.ctsms.vo.ProbandImageOutVO;
 import org.phoenixctms.ctsms.vo.ProbandInVO;
 import org.phoenixctms.ctsms.vo.ProbandOutVO;
+import org.phoenixctms.ctsms.vo.VisitOutVO;
 import org.phoenixctms.ctsms.web.jersey.index.ProbandListIndex;
 import org.phoenixctms.ctsms.web.jersey.resource.PSFUriPart;
 import org.phoenixctms.ctsms.web.jersey.resource.Page;
@@ -168,9 +169,10 @@ public final class ProbandResource extends ServiceResourceBase {
 	@GET
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("{id}/inquiryvalue/{inquiryId}")
-	public JsValuesOutVOPage<InquiryValueOutVO, InquiryValueJsonVO> getInquiryValue(@PathParam("id") Long id, @PathParam("inquiryId") Long inquiryId)
+	public JsValuesOutVOPage<InquiryValueOutVO, InquiryValueJsonVO> getInquiryValue(@PathParam("id") Long id, @PathParam("inquiryId") Long inquiryId,
+			@QueryParam("visit_id") Long visitId)
 			throws AuthenticationException, AuthorisationException, ServiceException {
-		InquiryValuesOutVO values = WebUtil.getServiceLocator().getProbandService().getInquiryValue(auth, id, inquiryId);
+		InquiryValuesOutVO values = WebUtil.getServiceLocator().getProbandService().getInquiryValue(auth, id, inquiryId, visitId);
 		return new JsValuesOutVOPage<InquiryValueOutVO, InquiryValueJsonVO>(values.getPageValues(), values.getJsValues(), null);
 	}
 
@@ -178,20 +180,35 @@ public final class ProbandResource extends ServiceResourceBase {
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("{id}/inquiryvalues/{trialId}")
 	public JsValuesOutVOPage<InquiryValueOutVO, InquiryValueJsonVO> getInquiryValues(@PathParam("id") Long id, @PathParam("trialId") Long trialId,
+			@QueryParam("visit_id") Long visitId,
 			@QueryParam("active") Boolean active, @QueryParam("active_signup") Boolean activeSignup, @QueryParam("sort") Boolean sort,
 			@QueryParam("load_all_js_values") Boolean loadAllJsValues, @QueryParam("query") String query, @Context UriInfo uriInfo)
 			throws AuthenticationException, AuthorisationException, ServiceException {
-		PSFUriPart psf = new PSFUriPart(uriInfo, "active", "active_signup", "sort", "load_all_js_values", "query");
-		InquiryValuesOutVO values = WebUtil.getServiceLocator().getProbandService().getInquiryValues(auth, trialId, active, activeSignup, id, sort, loadAllJsValues, query, psf);
+		PSFUriPart psf = new PSFUriPart(uriInfo, "visit_id", "active", "active_signup", "sort", "load_all_js_values", "query");
+		InquiryValuesOutVO values = WebUtil.getServiceLocator().getProbandService().getInquiryValues(auth, trialId, visitId, active, activeSignup, id, sort, loadAllJsValues,
+				query, psf);
 		return new JsValuesOutVOPage<InquiryValueOutVO, InquiryValueJsonVO>(values.getPageValues(), values.getJsValues(), psf);
 	}
 
 	@DELETE
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("{id}/inquiryvalues/{trialId}")
-	public Collection<InquiryValueOutVO> clearInquiryValues(@PathParam("id") Long id, @PathParam("trialId") Long trialId, @QueryParam("category") String category)
+	public Collection<InquiryValueOutVO> clearInquiryValues(@PathParam("id") Long id, @PathParam("trialId") Long trialId, @QueryParam("category") String category,
+			@QueryParam("visit_id") Long visitId)
 			throws AuthenticationException, AuthorisationException, ServiceException {
-		return WebUtil.getServiceLocator().getProbandService().clearInquiryValues(auth, trialId, category, id);
+		return WebUtil.getServiceLocator().getProbandService().clearInquiryValues(auth, trialId, category, visitId, id);
+	}
+
+	/**
+	 * The visits that inquiries of the trial are assigned to.
+	 */
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("{id}/inquiryvisits/{trialId}")
+	public Collection<VisitOutVO> getInquiryVisits(@PathParam("id") Long id, @PathParam("trialId") Long trialId,
+			@QueryParam("active") Boolean active, @QueryParam("active_signup") Boolean activeSignup)
+			throws AuthenticationException, AuthorisationException, ServiceException {
+		return WebUtil.getServiceLocator().getProbandService().getInquiryVisits(auth, trialId, active, activeSignup);
 	}
 
 	@GET

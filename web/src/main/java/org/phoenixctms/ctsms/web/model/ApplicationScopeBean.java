@@ -228,6 +228,10 @@ public class ApplicationScopeBean {
 		return JsUtil.encodeBase64(string, false);
 	}
 
+	public String urlEncode(String string) {
+		return WebUtil.urlEncodeUtf8(string);
+	}
+
 	public String escapeHtml(String string) { // workaround for pf datagrid
 		return WebUtil.escapeHtml(string);
 	}

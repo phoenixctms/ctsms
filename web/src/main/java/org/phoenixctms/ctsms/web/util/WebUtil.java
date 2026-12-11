@@ -2575,10 +2575,28 @@ public final class WebUtil {
 		return null;
 	}
 
-	public static Long getInquiryCount(Long trialId, Boolean active, Boolean signupActive) {
+	/**
+	 * The inquiries of one view: those of the visit, or (no visit) those without visits.
+	 */
+	public static Long getInquiryCount(Long trialId, Long visitId, Boolean active, Boolean signupActive) {
 		if (trialId != null) {
 			try {
-				return getServiceLocator().getProbandService().getInquiryCount(getAuthentication(), trialId, active, signupActive);
+				return getServiceLocator().getProbandService().getInquiryCount(getAuthentication(), trialId, visitId, active, signupActive);
+			} catch (AuthenticationException e) {
+				publishException(e);
+			} catch (AuthorisationException | ServiceException | IllegalArgumentException e) {
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * The inquiries of a trial, or with perVisit the values a subject can have (an inquiry counts once per assigned visit).
+	 */
+	public static Long getInquiryTotalCount(Long trialId, Boolean active, Boolean signupActive, boolean perVisit) {
+		if (trialId != null) {
+			try {
+				return getServiceLocator().getProbandService().getInquiryTotalCount(getAuthentication(), trialId, active, signupActive, perVisit);
 			} catch (AuthenticationException e) {
 				publishException(e);
 			} catch (AuthorisationException | ServiceException | IllegalArgumentException e) {
@@ -4486,7 +4504,8 @@ public final class WebUtil {
 				TrialOutVO trialVO = it.next();
 				Long inquiryValueCount = 0L;
 				try {
-					inquiryValueCount = getServiceLocator().getProbandService().getInquiryValueCount(getAuthentication(), trialVO.getId(), active, activeSignup, probandId, null);
+					// the values and fields of all visits:
+					inquiryValueCount = getServiceLocator().getProbandService().getInquiryValueTotalCount(getAuthentication(), trialVO.getId(), active, activeSignup, probandId);
 					totalInquiryValueCount += inquiryValueCount;
 				} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 				} catch (AuthenticationException e) {
@@ -4495,7 +4514,7 @@ public final class WebUtil {
 				if (inquiryValueCount > 0 || (!trialVO.getStatus().getLockdown() && trialVO.getInquiryValueInputEnabled())) {
 					Long inquiryCount = 0L;
 					try {
-						inquiryCount = getServiceLocator().getProbandService().getInquiryCount(getAuthentication(), trialVO.getId(), active, activeSignup);
+						inquiryCount = getServiceLocator().getProbandService().getInquiryTotalCount(getAuthentication(), trialVO.getId(), active, activeSignup, true);
 						totalInquiryCount += inquiryCount;
 					} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 					} catch (AuthenticationException e) {
@@ -4735,7 +4754,10 @@ public final class WebUtil {
 		return null;
 	}
 
-	private static String urlEncodeUtf8(String value) {
+	public static String urlEncodeUtf8(String value) {
+		if (value == null) {
+			return null;
+		}
 		try {
 			return URLEncoder.encode(value, "UTF-8");
 		} catch (UnsupportedEncodingException e) {

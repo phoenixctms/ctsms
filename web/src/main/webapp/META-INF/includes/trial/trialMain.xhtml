@@ -620,7 +620,7 @@
 										</h:outputLink>
 									    <p:tooltip rendered="#{enableTooltips}" for="trialsignuplink">
 									        <h:outputFormat value="#{triallabels.trial_signup_link_tooltip}" escape="false">
-												<f:param value="#{trialBean.trialSignupUrl}" />
+												<f:param value="#{applicationScopeBean.urlEncode(trialBean.trialSignupUrl)}" />
 											</h:outputFormat>
 										</p:tooltip>
 									</h:panelGroup>
