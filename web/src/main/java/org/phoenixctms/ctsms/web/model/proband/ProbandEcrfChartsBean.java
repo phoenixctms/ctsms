@@ -212,6 +212,8 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 	private final static long RANGE_MIN_MARGIN_MILLIS = 60l * 1000l;
 	// the line chart widget draws seven ticks at its height (see .ctsms-chart)
 	private final static double Y_AXIS_INTERVALS = 6.0d;
+	private final static double Y_AXIS_EPSILON = 1.0e-6d;
+	private final static double[] Y_AXIS_STEP_FACTORS = { 1.0d, 1.5d, 2.0d, 2.5d, 3.0d, 4.0d, 5.0d, 6.0d, 8.0d, 10.0d, 20.0d };
 	private final static Color[] SERIES_COLORS = { Color.STEELBLUE, Color.DARKORANGE, Color.SEAGREEN, Color.CRIMSON, Color.MEDIUMPURPLE, Color.GOLDENROD, Color.TEAL,
 			Color.SADDLEBROWN };
 	private final static InputFieldType[] DATE_FIELD_TYPES = { InputFieldType.DATE, InputFieldType.TIMESTAMP };
@@ -795,17 +797,20 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		}
 		chart.setRange(first, last);
 		// the y axis gets Y_AXIS_INTERVALS intervals of a round step, so the tick labels are round values
-		double step = Math.pow(10.0d, Math.floor(Math.log10(Math.max((max - min) / Y_AXIS_INTERVALS, decimal ? 0.01d : 1.0d))));
-		double factor = 1.0d;
-		while (true) {
-			chart.minY = Math.floor(min / (step * factor)) * step * factor;
-			chart.maxY = chart.minY + Y_AXIS_INTERVALS * step * factor;
-			if (chart.maxY >= max) {
+		double base = Math.pow(10.0d, Math.floor(Math.log10(Math.max((max - min) / Y_AXIS_INTERVALS, decimal ? 0.1d : 1.0d))));
+		double step = base;
+		for (int i = 0; i < Y_AXIS_STEP_FACTORS.length; i++) {
+			step = base * Y_AXIS_STEP_FACTORS[i];
+			if (Math.abs(step * 10.0d - Math.rint(step * 10.0d)) > Y_AXIS_EPSILON) {
+				continue; // more decimal places than the tick labels show
+			}
+			chart.minY = Math.floor(min / step) * step;
+			chart.maxY = chart.minY + Y_AXIS_INTERVALS * step;
+			if (chart.maxY + Y_AXIS_EPSILON >= max) {
 				break;
 			}
-			factor = factor < 2.0d ? 2.0d : (factor < 5.0d ? 5.0d : factor * 2.0d);
 		}
-		chart.decimal = step * factor < 1.0d;
+		chart.decimal = Math.abs(step - Math.rint(step)) > Y_AXIS_EPSILON;
 	}
 
 	private void loadListEntries() {
