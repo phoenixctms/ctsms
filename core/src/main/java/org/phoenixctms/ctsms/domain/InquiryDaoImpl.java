@@ -249,10 +249,12 @@ public class InquiryDaoImpl
 				inquiryCriteria.add(Restrictions.or(Restrictions.eq("jsVariableName", ""), Restrictions.isNull("jsVariableName")));
 			}
 		}
-		CriteriaUtil.applyPSFVO(criteriaMap, psf);
-		if (sort) {
-			applySortOrders(inquiryCriteria);
+		if (!sort) {
+			// the inquiry list: its visits filter joins a row per visit
+			return CriteriaUtil.listDistinctRootPSFVO(criteriaMap, psf, this);
 		}
+		CriteriaUtil.applyPSFVO(criteriaMap, psf);
+		applySortOrders(inquiryCriteria);
 		return inquiryCriteria.list();
 	}
 
