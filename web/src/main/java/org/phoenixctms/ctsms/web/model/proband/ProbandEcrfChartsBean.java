@@ -11,6 +11,8 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map.Entry;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.annotation.PostConstruct;
 import javax.faces.application.FacesMessage;
@@ -68,6 +70,8 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		private Integer minY;
 		private Integer maxY;
 		private boolean decimal;
+		private boolean days = true;
+		private boolean timeOfDay = true;
 
 		private Chart(ECRFChartOutVO vo) {
 			this.vo = vo;
@@ -124,6 +128,23 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 			return decimal;
 		}
 
+		/**
+		 * Style classes read by the line chart widget: the y axis with decimal places, the x axis with the time (points
+		 * within a day) or with the time only (points without a date).
+		 */
+		public String getStyleClass() {
+			StringBuilder result = new StringBuilder("ctsms-chart");
+			if (decimal) {
+				result.append(" ctsms-chart-decimal");
+			}
+			if (timeOfDay) {
+				result.append(" ctsms-chart-time");
+			} else if (!days) {
+				result.append(" ctsms-chart-datetime");
+			}
+			return result.toString();
+		}
+
 		public boolean isLine() {
 			return message == null && lineModel != null;
 		}
@@ -133,7 +154,8 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		}
 
 		private void setRange(Date first, Date last) {
-			long margin = Math.max((last.getTime() - first.getTime()) / 20l, RANGE_MIN_MARGIN_MILLIS);
+			long span = last.getTime() - first.getTime();
+			long margin = span == 0l ? RANGE_SINGLE_MARGIN_MILLIS : Math.max(span / 20l, RANGE_MIN_MARGIN_MILLIS);
 			rangeStart = new Date(first.getTime() - margin);
 			rangeEnd = new Date(last.getTime() + margin);
 		}
@@ -170,11 +192,13 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		private Date date;
 		private boolean instant;
 		private boolean day;
+		private boolean timeOfDay;
 
-		private Moment(Date date, boolean instant, boolean day) {
+		private Moment(Date date, boolean instant, boolean day, boolean timeOfDay) {
 			this.date = date;
 			this.instant = instant;
 			this.day = day;
+			this.timeOfDay = timeOfDay;
 		}
 
 		/**
@@ -192,11 +216,13 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		}
 	}
 
-	private final static long RANGE_MIN_MARGIN_MILLIS = 24l * 60l * 60l * 1000l;
+	private final static long RANGE_SINGLE_MARGIN_MILLIS = 12l * 60l * 60l * 1000l;
+	private final static long RANGE_MIN_MARGIN_MILLIS = 60l * 1000l;
 	private final static Color[] SERIES_COLORS = { Color.STEELBLUE, Color.DARKORANGE, Color.SEAGREEN, Color.CRIMSON, Color.MEDIUMPURPLE, Color.GOLDENROD, Color.TEAL,
 			Color.SADDLEBROWN };
 	private final static InputFieldType[] DATE_FIELD_TYPES = { InputFieldType.DATE, InputFieldType.TIMESTAMP };
-	private final static InputFieldType[] TIME_FIELD_TYPES = { InputFieldType.TIME };
+	private final static InputFieldType[] TIME_FIELD_TYPES = { InputFieldType.TIME, InputFieldType.SINGLE_LINE_TEXT };
+	private final static Pattern TIME_OF_DAY_REGEXP = Pattern.compile("^\\s*(\\d{1,2})[:.](\\d{2})(?:[:.](\\d{2}))?\\s*$");
 	private final static InputFieldType[] VALUE_FIELD_TYPES = { InputFieldType.INTEGER, InputFieldType.FLOAT };
 	private final static InputFieldType[] LABEL_FIELD_TYPES = { InputFieldType.SINGLE_LINE_TEXT, InputFieldType.MULTI_LINE_TEXT, InputFieldType.AUTOCOMPLETE,
 			InputFieldType.SELECT_ONE_DROPDOWN, InputFieldType.SELECT_ONE_RADIO_H, InputFieldType.SELECT_ONE_RADIO_V, InputFieldType.SELECT_MANY_H, InputFieldType.SELECT_MANY_V,
@@ -221,25 +247,58 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		return null;
 	}
 
+	/**
+	 * Without a date, the time of day is put on the first day of the epoch: such a chart shows the course of a day.
+	 */
 	private static Moment getMoment(ECRFFieldChartValueVO date, ECRFFieldChartValueVO time) {
+		int[] timeOfDay = getTimeOfDay(time);
 		if (date != null) {
 			if (date.getTimestampValue() != null) {
-				return new Moment(date.getTimestampValue(), true, false);
+				return new Moment(date.getTimestampValue(), true, false, false);
 			} else if (date.getDateValue() != null) {
-				if (time != null && time.getTimeValue() != null) {
-					GregorianCalendar timeOfDay = new GregorianCalendar();
-					timeOfDay.setTime(time.getTimeValue());
-					GregorianCalendar result = new GregorianCalendar();
-					result.setTime(date.getDateValue());
-					result.set(Calendar.HOUR_OF_DAY, timeOfDay.get(Calendar.HOUR_OF_DAY));
-					result.set(Calendar.MINUTE, timeOfDay.get(Calendar.MINUTE));
-					result.set(Calendar.SECOND, timeOfDay.get(Calendar.SECOND));
-					return new Moment(result.getTime(), false, false);
+				if (timeOfDay != null) {
+					return new Moment(setTimeOfDay(date.getDateValue(), timeOfDay), false, false, false);
 				}
-				return new Moment(date.getDateValue(), false, true);
+				return new Moment(date.getDateValue(), false, true, false);
+			}
+		} else if (timeOfDay != null) {
+			return new Moment(setTimeOfDay(new Date(0l), timeOfDay), false, false, true);
+		}
+		return null;
+	}
+
+	/**
+	 * Hours, minutes and seconds of a time field, or of a text field with a time like "9:15" or "09.15".
+	 */
+	private static int[] getTimeOfDay(ECRFFieldChartValueVO time) {
+		if (time != null) {
+			if (time.getTimeValue() != null) {
+				GregorianCalendar cal = new GregorianCalendar();
+				cal.setTime(time.getTimeValue());
+				return new int[] { cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), cal.get(Calendar.SECOND) };
+			} else if (time.getTextValue() != null) {
+				Matcher matcher = TIME_OF_DAY_REGEXP.matcher(time.getTextValue());
+				if (matcher.find()) {
+					int hours = Integer.parseInt(matcher.group(1));
+					int minutes = Integer.parseInt(matcher.group(2));
+					int seconds = matcher.group(3) != null ? Integer.parseInt(matcher.group(3)) : 0;
+					if (hours < 24 && minutes < 60 && seconds < 60) {
+						return new int[] { hours, minutes, seconds };
+					}
+				}
 			}
 		}
 		return null;
+	}
+
+	private static Date setTimeOfDay(Date day, int[] timeOfDay) {
+		GregorianCalendar result = new GregorianCalendar();
+		result.setTime(day);
+		result.set(Calendar.HOUR_OF_DAY, timeOfDay[0]);
+		result.set(Calendar.MINUTE, timeOfDay[1]);
+		result.set(Calendar.SECOND, timeOfDay[2]);
+		result.set(Calendar.MILLISECOND, 0);
+		return result.getTime();
 	}
 
 	private static String getPosition(ECRFFieldChartValueVO value) {
@@ -704,6 +763,8 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 				min = min == null ? y.doubleValue() : Math.min(min, y.doubleValue());
 				max = max == null ? y.doubleValue() : Math.max(max, y.doubleValue());
 				decimal |= y.doubleValue() != Math.rint(y.doubleValue());
+				chart.days &= x.day;
+				chart.timeOfDay &= x.timeOfDay;
 			}
 		}
 		if (first == null) {
