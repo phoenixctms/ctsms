@@ -153,6 +153,7 @@ public interface SystemMessageCodes {
 	public final static String ECRF_FIELD_MARKED_FOR_DELETION = "ecrf_field_marked_for_deletion";
 	public final static String ECRF_STATUS_ENTRY_CREATED = "ecrf_status_entry_created";
 	public final static String ECRF_STATUS_ENTRY_UPDATED = "ecrf_status_entry_updated";
+	public final static String ECRF_STATUS_ENTRY_DELETED = "ecrf_status_entry_deleted";
 	public final static String ECRF_VALIDATED = "ecrf_validated";
 	public final static String ECRF_PDF_RENDERED = "ecrf_pdf_rendered";
 	public final static String ECRFS_PDF_RENDERED = "ecrfs_pdf_rendered";

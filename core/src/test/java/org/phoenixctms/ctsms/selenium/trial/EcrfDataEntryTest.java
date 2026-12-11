@@ -665,7 +665,7 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 			return;
 		}
 		Assert.assertEquals(getEcrfListEntryNumbers().toString(), "[#1]", "eCRF list rows with one entry:");
-		clickButton("tabView:trialecrfstatusentry_form:addEcrfEntry");
+		clickButton("tabView:trialecrfstatusentry_form:addEcrfEntry_button");
 		Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "eCRF name"), REPEATABLE_ECRF_NAME + " #2", "eCRF name of the second form:");
 		Assert.assertEquals(getRepeatableEcrfValue(), "", "value of the new entry:");
 		if (!saveRepeatableEcrfValue(REPEATABLE_ECRF_VALUES[1])) {

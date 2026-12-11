@@ -4090,6 +4090,47 @@ public class TrialServiceImpl
 		return result;
 	}
 
+	/**
+	 * Deletes a form of a repeatable eCRF of a subject with its values, eCRF issues and signatures.
+	 * Only the last form can be deleted, so the form numbers have no gaps.
+	 */
+	@Override
+	protected ECRFStatusEntryVO handleDeleteEcrfStatusEntry(AuthenticationVO auth, Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex)
+			throws Exception {
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		User user = CoreUtil.getUser();
+		ECRF ecrf = CheckIDUtil.checkEcrfId(ecrfId, this.getECRFDao());
+		if (!ecrf.isRepeatable()) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_NOT_REPEATABLE, ecrf.getName());
+		}
+		ECRFStatusEntryDao ecrfStatusEntryDao = this.getECRFStatusEntryDao();
+		if (repeatIndex == null || ecrfStatusEntryDao.findByListEntryEcrfVisit(probandListEntryId, ecrfId, visitId, repeatIndex) == null) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_FORM_NOT_FOUND, ecrf.getName(), CommonUtil.getEcrfRepeatNumber(repeatIndex));
+		}
+		// the checks and locks (list entry, eCRF) for clearing the values of the form:
+		ProbandListEntry listEntry = checkClearEcrfFieldValues(probandListEntryId, ecrfId, visitId, repeatIndex, now, user);
+		ECRFStatusEntry statusEntry = ecrfStatusEntryDao.findByListEntryEcrfVisit(probandListEntryId, ecrfId, visitId, repeatIndex);
+		Long maxRepeatIndex = ecrfStatusEntryDao.getMaxRepeatIndex(probandListEntryId, ecrfId, visitId);
+		if (!repeatIndex.equals(maxRepeatIndex)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_FORM_NOT_LAST, CommonUtil.getEcrfRepeatNumber(repeatIndex),
+					CommonUtil.getEcrfRepeatNumber(maxRepeatIndex));
+		}
+		clearEcrfFieldStatusEntries(listEntry,
+				this.getECRFFieldStatusEntryDao().findByListEntryEcrfVisit(probandListEntryId, ecrfId, visitId, repeatIndex, true, null), now, user);
+		clearEcrfFieldValues(listEntry,
+				this.getECRFFieldValueDao().findByListEntryEcrfVisit(probandListEntryId, ecrfId, visitId, repeatIndex, true, null), now, user);
+		ECRFStatusEntryVO result = ecrfStatusEntryDao.toECRFStatusEntryVO(statusEntry);
+		ServiceUtil.removeFromInverseCollection(listEntry.getEcrfStatusEntries(), statusEntry);
+		ServiceUtil.removeFromInverseCollection(ecrf.getEcrfStatusEntries(), statusEntry);
+		ServiceUtil.removeEcrfStatusEntry(statusEntry, true, this.getSignatureDao(), ecrfStatusEntryDao, this.getNotificationDao(), this.getNotificationRecipientDao());
+		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
+		ServiceUtil.logSystemMessage(listEntry.getTrial(), result.getListEntry().getProband(), now, user, SystemMessageCodes.ECRF_STATUS_ENTRY_DELETED, result, null,
+				journalEntryDao);
+		ServiceUtil.logSystemMessage(listEntry.getProband(), result.getListEntry().getTrial(), now, user, SystemMessageCodes.ECRF_STATUS_ENTRY_DELETED, result, null,
+				journalEntryDao);
+		return result;
+	}
+
 	@Override
 	protected Collection<ECRFFieldValueOutVO> handleClearEcrfFieldValues(AuthenticationVO auth, Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex)
 			throws Exception {

@@ -181,6 +181,9 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	private Collection<ECRFStatusTypeVO> statusTypes;
 	private Collection<ECRFStatusTypeVO> allStatusTypes;
 	private ArrayList<SelectItem> filterSections;
+	// the highest repeat index of the shown repeatable eCRF, to enable deleting the last form:
+	private Long ecrfMaxRepeatIndex;
+	private boolean ecrfMaxRepeatIndexLoaded;
 	private ECRFProgressVO filterEcrfProgress;
 	private SignatureVO signature;
 	private HashMap<Long, HashMap<Long, HashMap<String, ECRFStatusEntryVO>>> ecrfStatusCache;
@@ -228,6 +231,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	protected abstract void changeSpecific(Long id);
 
 	private void clearCaches() {
+		ecrfMaxRepeatIndexLoaded = false;
 		ecrfStatusCache.clear();
 		ecrfProgressSummaryCache.clear();
 		ecrfProgressCache.clear();
@@ -236,6 +240,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	}
 
 	private void clearFromCache(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO, Long repeatIndex) {
+		ecrfMaxRepeatIndexLoaded = false;
 		clearFromEcrfStatusCache(listEntryVO, ecrfVO, visitVO, repeatIndex);
 		clearFromEcrfProgressSummaryCache(listEntryVO);
 		clearFromEcrfProgressCache(listEntryVO, ecrfVO, visitVO, repeatIndex);
@@ -406,6 +411,51 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 
 	public boolean isEcrfRepeatable() {
 		return ecrf != null && ecrf.getRepeatable();
+	}
+
+	public final void deleteEcrfEntry() {
+		actionPostProcess(deleteEcrfEntryAction());
+	}
+
+	public String deleteEcrfEntryAction() {
+		// the last form of a repeatable eCRF is deleted with its data; the form before is shown then
+		if (isDeleteEcrfEntryEnabled()) {
+			try {
+				WebUtil.getServiceLocator().getTrialService().deleteEcrfStatusEntry(WebUtil.getAuthentication(), probandListEntry.getId(), ecrf.getId(),
+						visit != null ? visit.getId() : null, repeatIndex);
+				repeatIndex = Math.max(0l, repeatIndex - 1l);
+				ecrfVisitModel.updateRowCount();
+				ecrfFieldValueBean.setFieldQuery(null);
+				initSets(SET_FIRST_FILTER_SECTION);
+				addOperationSuccessMessage(MessageCodes.DELETE_OPERATION_SUCCESSFUL);
+				return DELETE_OUTCOME;
+			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+			} catch (AuthenticationException e) {
+				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+				WebUtil.publishException(e);
+			}
+		}
+		return ERROR_OUTCOME;
+	}
+
+	public boolean isDeleteEcrfEntryEnabled() {
+		// no gaps: only the last form can be deleted
+		if (ecrf != null && ecrf.getRepeatable() && ecrfStatus != null && repeatIndex != null && isEditable()) {
+			if (!ecrfMaxRepeatIndexLoaded) {
+				ecrfMaxRepeatIndex = null;
+				try {
+					ecrfMaxRepeatIndex = WebUtil.getServiceLocator().getTrialService().getEcrfMaxRepeatIndex(WebUtil.getAuthentication(), probandListEntry.getId(), ecrf.getId(),
+							visit != null ? visit.getId() : null);
+				} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+				} catch (AuthenticationException e) {
+					WebUtil.publishException(e);
+				}
+				ecrfMaxRepeatIndexLoaded = true;
+			}
+			return repeatIndex.equals(ecrfMaxRepeatIndex);
+		}
+		return false;
 	}
 
 	public String getEcrfRepeatName() {
