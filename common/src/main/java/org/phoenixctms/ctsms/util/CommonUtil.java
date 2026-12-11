@@ -502,11 +502,21 @@ public final class CommonUtil {
 				name = MessageFormat.format(ECRF_NAME, ecrfName);
 			}
 			if (repeatIndex != null) {
-				return MessageFormat.format(ECRF_REPEAT_NAME, name, getEcrfRepeatNumber(repeatIndex));
+				return getEcrfRepeatName(name, repeatIndex);
 			}
 			return name;
 		}
 		return "";
+	}
+
+	/**
+	 * A name or title with the number of the form ("AE #2"), if the eCRF is repeatable.
+	 */
+	public static String getEcrfRepeatName(String name, Long repeatIndex) {
+		if (repeatIndex != null && !isEmptyString(name)) {
+			return MessageFormat.format(ECRF_REPEAT_NAME, name, getEcrfRepeatNumber(repeatIndex));
+		}
+		return name;
 	}
 
 	/**

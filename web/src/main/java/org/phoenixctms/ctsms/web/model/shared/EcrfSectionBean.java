@@ -173,4 +173,12 @@ public class EcrfSectionBean extends EcrfDataEntryBeanBase {
 		addMessages();
 		return UPDATE_OUTCOME;
 	}
+
+	public String getEcrfRepeatName() {
+		return ecrf != null ? CommonUtil.getEcrfRepeatName(ecrf.getName(), repeatIndex) : null;
+	}
+
+	public String getEcrfRepeatTitle() {
+		return ecrf != null ? CommonUtil.getEcrfRepeatName(ecrf.getTitle(), repeatIndex) : null;
+	}
 }
