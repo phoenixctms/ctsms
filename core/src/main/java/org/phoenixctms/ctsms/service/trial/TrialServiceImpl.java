@@ -3235,7 +3235,7 @@ public class TrialServiceImpl
 
 	@Override
 	protected Collection<InquiryOutVO> handleAddInquiries(
-			AuthenticationVO auth, Long trialId, String category, boolean optional, boolean excelValue, boolean excelDate, boolean activeSignup, Set<Long> inputFieldIds)
+			AuthenticationVO auth, Long trialId, String category, boolean optional, boolean excelValue, boolean excelDate, boolean activeSignup, Set<Long> visitIds, Set<Long> inputFieldIds)
 			throws Exception {
 		// lock before reading the next position, which the per inquiry checks would lock only afterwards:
 		Trial trial = CheckIDUtil.checkTrialId(trialId, this.getTrialDao(), LockMode.PESSIMISTIC_WRITE);
@@ -3262,6 +3262,9 @@ public class TrialServiceImpl
 				newInquiry.setActive(true);
 				newInquiry.setActiveSignup(activeSignup);
 				newInquiry.setTrialId(trial.getId());
+				if (visitIds != null) {
+					newInquiry.setVisitIds(new ArrayList<Long>(visitIds));
+				}
 				try {
 					result.add(addInquiry(newInquiry, now, user));
 				} catch (ServiceException e) {

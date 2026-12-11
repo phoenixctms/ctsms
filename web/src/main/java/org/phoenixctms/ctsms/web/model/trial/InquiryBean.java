@@ -126,6 +126,7 @@ public class InquiryBean extends ManagedBeanBase {
 	private boolean bulkAddExcelValue;
 	private boolean bulkAddExcelDate;
 	private boolean bulkAddActiveSignup;
+	private List<VisitOutVO> bulkAddVisits;
 	private String deferredDeleteReason;
 	private String jsVariableNamesJson;
 	private List<VisitOutVO> visits;
@@ -133,6 +134,7 @@ public class InquiryBean extends ManagedBeanBase {
 	public InquiryBean() {
 		super();
 		visits = new ArrayList<VisitOutVO>();
+		bulkAddVisits = new ArrayList<VisitOutVO>();
 		inquiryModel = new InquiryLazyModel();
 		inputFieldMultiPicker = new InputFieldMultiPickerModel();
 	}
@@ -169,7 +171,7 @@ public class InquiryBean extends ManagedBeanBase {
 			if (bulkAddCategory != null && bulkAddCategory.length() > 0) {
 				Set<Long> ids = this.inputFieldMultiPicker.getSelectionIds();
 				Iterator<InquiryOutVO> it = WebUtil.getServiceLocator().getTrialService()
-						.addInquiries(WebUtil.getAuthentication(), trialId, bulkAddCategory, bulkAddOptional, bulkAddExcelValue, bulkAddExcelDate, bulkAddActiveSignup, ids)
+						.addInquiries(WebUtil.getAuthentication(), trialId, bulkAddCategory, bulkAddOptional, bulkAddExcelValue, bulkAddExcelDate, bulkAddActiveSignup, getVisitIds(bulkAddVisits), ids)
 						.iterator();
 				while (it.hasNext()) {
 					this.inputFieldMultiPicker.removeId(it.next().getField().getId());
@@ -216,6 +218,7 @@ public class InquiryBean extends ManagedBeanBase {
 		bulkAddExcelValue = Settings.getBoolean(SettingCodes.INQUIRY_EXCEL_PRESET, Bundle.SETTINGS, DefaultSettings.INQUIRY_EXCEL_PRESET);
 		bulkAddExcelDate = Settings.getBoolean(SettingCodes.INQUIRY_EXCEL_PRESET, Bundle.SETTINGS, DefaultSettings.INQUIRY_EXCEL_PRESET);
 		bulkAddActiveSignup = Settings.getBoolean(SettingCodes.INQUIRY_ACTIVE_SIGNUP_PRESET, Bundle.SETTINGS, DefaultSettings.INQUIRY_ACTIVE_SIGNUP_PRESET);
+		bulkAddVisits.clear();
 		initIn();
 		initSets();
 		return CHANGE_OUTCOME;
@@ -665,6 +668,10 @@ public class InquiryBean extends ManagedBeanBase {
 		return new IDVOList(visits);
 	}
 
+	public List<IDVO> getBulkAddVisits() {
+		return new IDVOList(bulkAddVisits);
+	}
+
 	public void handleVisitSelect(SelectEvent event) {
 	}
 
@@ -683,8 +690,16 @@ public class InquiryBean extends ManagedBeanBase {
 	}
 
 	public void setVisits(List<IDVO> visits) {
+		setVisits(this.visits, visits);
+	}
+
+	public void setBulkAddVisits(List<IDVO> visits) {
+		setVisits(bulkAddVisits, visits);
+	}
+
+	private static void setVisits(List<VisitOutVO> target, List<IDVO> visits) {
+		ArrayList<VisitOutVO> visitsCopy = new ArrayList<VisitOutVO>();
 		if (visits != null) {
-			ArrayList<VisitOutVO> visitsCopy = new ArrayList<VisitOutVO>(visits.size());
 			Iterator<IDVO> it = visits.iterator();
 			while (it.hasNext()) {
 				IDVO idVo = it.next();
@@ -692,14 +707,12 @@ public class InquiryBean extends ManagedBeanBase {
 					visitsCopy.add((VisitOutVO) idVo.getVo());
 				}
 			}
-			this.visits.clear();
-			this.visits.addAll(visitsCopy);
-		} else {
-			this.visits.clear();
 		}
+		target.clear();
+		target.addAll(visitsCopy);
 	}
 
-	private void sanitizeInVals() {
+	private static LinkedHashSet<Long> getVisitIds(List<VisitOutVO> visits) {
 		LinkedHashSet<Long> visitIds = new LinkedHashSet<Long>(visits.size()); //force unique items to prevent confusion when unselecting a duplicate item
 		Iterator<VisitOutVO> it = visits.iterator();
 		while (it.hasNext()) {
@@ -708,6 +721,10 @@ public class InquiryBean extends ManagedBeanBase {
 				visitIds.add(visit.getId());
 			}
 		}
-		in.setVisitIds(new ArrayList<Long>(visitIds));
+		return visitIds;
+	}
+
+	private void sanitizeInVals() {
+		in.setVisitIds(new ArrayList<Long>(getVisitIds(visits)));
 	}
 }
