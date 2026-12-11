@@ -1142,7 +1142,8 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		Long visitId = visit != null ? visit.getId() : null;
 		// slow?:
 		// filterSections = WebUtil.getEcrfFilterSections(null, ecrfId, WebUtil.getEcrfProgress(ecrfId, listEntryId, true)); // getCachedEcrfProgress(ecrf, probandListEntry));
-		filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, repeatIndex, true);
+		// hidden unsaved values of other sections were saved too: the progress of all sections is loaded
+		filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, repeatIndex, !ecrfFieldValueBean.isIncludeDrafts());
 		// a new index of a series section may have been saved: select its entry of the new list
 		keepFilterSectionSelection(selectedSection, selectedIndex);
 		if (ecrfStatus == null) {

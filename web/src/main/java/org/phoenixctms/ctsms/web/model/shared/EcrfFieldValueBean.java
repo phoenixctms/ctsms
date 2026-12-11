@@ -488,6 +488,10 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 		drafts.remove(sectionDrafts);
 	}
 
+	public boolean isIncludeDrafts() {
+		return includeDrafts;
+	}
+
 	public void setIncludeDrafts(boolean includeDrafts) {
 		this.includeDrafts = includeDrafts;
 	}
