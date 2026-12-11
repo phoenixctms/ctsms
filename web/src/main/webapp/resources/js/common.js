@@ -2165,13 +2165,18 @@ function markUnsavedInputField(fieldset) {
 }
 
 // provide the theme's active color (the border color of ui-state-active, as of the bar of unsaved
-// field rows) to CSS as --ctsms-active-color, e.g. for the frame of a selected datatable row:
+// field rows) to CSS as --ctsms-active-color, e.g. for the frame of a selected datatable row,
+// and its background color (as of the legend of unsaved field rows) as --ctsms-active-background:
 function setThemeActiveColor() {
 	var probe = jQuery('<div class="ui-widget-content" style="position:absolute;visibility:hidden;"><span class="ui-state-active"></span></div>').appendTo("body");
 	var color = probe.children().css("border-top-color");
+	var background = probe.children().css("background-color");
 	probe.remove();
 	if (color) {
 		document.documentElement.style.setProperty("--ctsms-active-color", color);
+	}
+	if (background) {
+		document.documentElement.style.setProperty("--ctsms-active-background", background);
 	}
 }
 
