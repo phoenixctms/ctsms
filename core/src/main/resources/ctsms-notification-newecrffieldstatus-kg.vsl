@@ -8,7 +8,7 @@ this is a notification for the following event:
    • Trial department:   $ecrffieldstatusentry_listentry_trial_department
    • Proband:            #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
 
-   • eCRF:               $ecrffieldstatusentry_ecrffield_ecrf_name
+   • eCRF:               $ecrf_repeat_name
 #if($notification.ecrfFieldStatusEntry.listEntry.group)
    • Proband group:      $notification.ecrfFieldStatusEntry.listEntry.group.title
 #end

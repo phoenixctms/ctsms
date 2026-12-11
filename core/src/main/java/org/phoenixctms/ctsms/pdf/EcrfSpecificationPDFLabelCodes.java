@@ -23,6 +23,8 @@ public interface EcrfSpecificationPDFLabelCodes {
 	public static final String ECRF_REVISION = "ecrf_revision";
 	public static final String ECRF_VISITS = "ecrf_visits";
 	public static final String ECRF_GROUPS = "ecrf_groups";
+	public static final String ECRF_REPEATABLE = "ecrf_repeatable";
+	public static final String ECRF_REPEATABLE_VALUE = "ecrf_repeatable_value";
 	public static final String SELECTION_SET_VALUE = "selection_set_value";
 	public static final String SELECTION_MATRIX_SET_VALUE = "selection_matrix_set_value";
 	//	public final static String COURSE_VALIDITY = "course_validity";
