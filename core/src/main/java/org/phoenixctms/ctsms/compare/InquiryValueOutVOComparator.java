@@ -8,6 +8,8 @@ import org.phoenixctms.ctsms.vo.TrialOutVO;
 
 public class InquiryValueOutVOComparator implements Comparator<InquiryValueOutVO> {
 
+	private final static VisitOutVOTokenComparator VISIT_COMPARATOR = new VisitOutVOTokenComparator();
+
 	@Override
 	public int compare(InquiryValueOutVO a, InquiryValueOutVO b) {
 		if (a != null && b != null) {
@@ -38,7 +40,8 @@ public class InquiryValueOutVOComparator implements Comparator<InquiryValueOutVO
 					} else if (inquiryA.getPosition() > inquiryB.getPosition()) {
 						return 1;
 					} else {
-						return 0;
+						// the values of an inquiry with visits, by visit:
+						return VISIT_COMPARATOR.compare(a.getVisit(), b.getVisit());
 					}
 				}
 			} else if (inquiryA == null && inquiryB != null) {
