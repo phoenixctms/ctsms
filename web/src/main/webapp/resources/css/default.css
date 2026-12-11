@@ -582,6 +582,21 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	white-space: nowrap;
 }
 
+.ctsms-ecrf-section-filter-panel .ui-selectonemenu-items td:has(.ctsms-ecrf-section-drafts) {
+	width: 1%;
+	box-sizing: border-box;
+	white-space: nowrap;
+}
+
+.ctsms-ecrf-section-drafts {
+	white-space: nowrap;
+}
+
+.ctsms-ecrf-section-drafts .ui-icon {
+	display: inline-block;
+	vertical-align: middle;
+}
+
 .ctsms-section-progress {
 	position: relative;
 	width: 60px;

@@ -418,7 +418,7 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 	}
 
 	/**
-	 * @return keys of the shown values a page save leaves out (new series sections)
+	 * @return keys of the shown values a page save leaves out (new series sections without input)
 	 */
 	private HashSet<String> getNotSaveableDraftKeys() {
 		HashSet<String> saveableKeys = new HashSet<String>();
@@ -631,7 +631,8 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 				EcrfFieldSection ecrfFieldSection = sectionsIt.next();
 				if (!ecrfFieldSection.isSeries()) {
 					in.addAll(inputModelsMap.get(ecrfFieldSection).getEcrfFieldValues());
-				} else if (sectionCreatedMap.get(ecrfFieldSection)) {
+				} else if (sectionCreatedMap.get(ecrfFieldSection) || isSectionUnsaved(ecrfFieldSection)) {
+					// a new index of a series section is left out, unless something was entered
 					in.addAll(inputModelsMap.get(ecrfFieldSection).getEcrfFieldValues());
 				}
 			}
@@ -639,6 +640,19 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 			in = new HashSet<ECRFFieldValueInVO>(ecrfFieldValuesIn);
 		}
 		return in;
+	}
+
+	/**
+	 * @return true if a shown value of the section differs from the value as loaded
+	 */
+	private boolean isSectionUnsaved(EcrfFieldSection section) {
+		Iterator<ECRFFieldValueInVO> it = inputModelsMap.get(section).getEcrfFieldValues().iterator();
+		while (it.hasNext()) {
+			if (drafts.isUnsaved(it.next())) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private Set<ECRFFieldValueInVO> getEcrfFieldInValues(EcrfFieldSection section) {
@@ -1214,7 +1228,7 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 				}
 				paginator.initPages(psf, false);
 				if (withDrafts) {
-					// drafts of new series sections were not saved and stay:
+					// drafts that were not saved stay:
 					drafts.remove(hiddenDrafts);
 				}
 				initIn(false, false);

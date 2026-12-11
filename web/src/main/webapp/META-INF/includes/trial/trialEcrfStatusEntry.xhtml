@@ -544,20 +544,19 @@
 												itemValue="#{selectItem.value}" />
 
 											<p:column>
-												<!-- hidden unsaved values of the section -->
-												<h:panelGroup
-													rendered="#{trialEcrfStatusEntryBean.ecrfFieldValueBean.getSectionHiddenDraftCount(sectionProgress) gt 0}">
-													<span class="ui-icon ui-icon-pencil"
-														style="display: inline-block; vertical-align: middle;"></span>
-													<h:outputText
-														value="#{trialEcrfStatusEntryBean.ecrfFieldValueBean.getSectionHiddenDraftCount(sectionProgress)}" />
-												</h:panelGroup>
-											</p:column>
-											<p:column>
 												<h:outputText value="#{sectionProgress.sectionLocalized}" />
 											</p:column>
 											<p:column>
 												<h:outputText styleClass="ctsms-ecrf-section-index" value="#{trialEcrfStatusEntryBean.getFilterSectionIndexLabel(sectionProgress)}" />
+											</p:column>
+											<p:column>
+												<!-- hidden unsaved values of the section -->
+												<h:panelGroup styleClass="ctsms-ecrf-section-drafts"
+													rendered="#{trialEcrfStatusEntryBean.ecrfFieldValueBean.getSectionHiddenDraftCount(sectionProgress) gt 0}">
+													<span class="ui-icon ui-icon-pencil"></span>
+													<h:outputText
+														value="#{trialEcrfStatusEntryBean.ecrfFieldValueBean.getSectionHiddenDraftCount(sectionProgress)}" />
+												</h:panelGroup>
 											</p:column>
 											<p:column>
 												<div class="ui-progressbar ui-widget ui-widget-content ui-corner-all ctsms-section-progress">
