@@ -1669,5 +1669,16 @@ if get_database_version() < '010901042' then
 
 end if;
 
+if get_database_version() < '010901043' then
+
+  -- recruitment plan of a trial (trial diagrams):
+  alter table TRIAL add column RECRUITMENT_TARGET BIGINT;
+  alter table TRIAL add column RECRUITMENT_START DATE;
+  alter table TRIAL add column RECRUITMENT_END DATE;
+
+  perform set_database_version('010901043');
+
+end if;
+
 end
 $$;

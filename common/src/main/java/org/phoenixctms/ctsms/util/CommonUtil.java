@@ -814,6 +814,9 @@ public final class CommonUtil {
 			in.setEcrfValueInputEnabled(out.getEcrfValueInputEnabled());
 			in.setInquiryValueInputEnabled(out.getInquiryValueInputEnabled());
 			in.setRandomizationLocked(out.getRandomizationLocked());
+			in.setRecruitmentTarget(out.getRecruitmentTarget());
+			in.setRecruitmentStart(out.getRecruitmentStart());
+			in.setRecruitmentEnd(out.getRecruitmentEnd());
 			in.setProbandAliasFormat(out.getProbandAliasFormat());
 			in.setBlockingPeriod(blockingPeriodVO == null ? null : blockingPeriodVO.getPeriod());
 			in.setBlockingPeriodDays(out.getBlockingPeriodDays());
