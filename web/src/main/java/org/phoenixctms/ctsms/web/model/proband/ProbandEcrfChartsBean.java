@@ -4,13 +4,15 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map.Entry;
-import java.util.TreeMap;
+import java.util.TimeZone;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -30,6 +32,7 @@ import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.EcrfChartDefinition;
 import org.phoenixctms.ctsms.util.EcrfChartDefinition.LinePer;
+import org.phoenixctms.ctsms.util.date.DateCalc;
 import org.phoenixctms.ctsms.vo.ECRFChartInVO;
 import org.phoenixctms.ctsms.vo.ECRFChartOutVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldChartValueVO;
@@ -177,7 +180,8 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 
 	/**
 	 * A point in time of an eCRF value: a timestamp is an instant, a date (with or without a time field) is a wall clock time
-	 * that is shown as it was entered, whatever the time zone of the user is.
+	 * that is shown as it was entered, whatever the time zone of the user is. A wall clock time is kept as that time in
+	 * UTC, which has no daylight saving time: every entered time of day exists there.
 	 */
 	private static class Moment {
 
@@ -197,16 +201,62 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		 * The date the browser shows at the entered day and time.
 		 */
 		private Date getClientDate() {
-			return instant ? date : DateUtil.systemDayToClient(date);
+			return getClientDate(0);
+		}
+
+		/**
+		 * The date the browser shows at the entered time, the given number of days after the entered day.
+		 */
+		private Date getClientDate(int days) {
+			if (instant) {
+				return days != 0 ? DateUtil.addDayMinuteDelta(date, days, 0) : date;
+			}
+			GregorianCalendar cal = new GregorianCalendar(WALL_CLOCK_TIME_ZONE);
+			cal.setTime(date);
+			cal.add(Calendar.DATE, days);
+			return DateCalc.convertTimezone(cal.getTime(), DateUtil.getClientTimeZone(), WALL_CLOCK_TIME_ZONE);
 		}
 
 		private String getJqPlotDate() {
 			if (instant) {
 				return DateUtil.getJqPlotJsDateFormat().format(date);
 			}
-			return new SimpleDateFormat(DateUtil.JQPLOT_JS_DATE_PATTERN).format(date);
+			SimpleDateFormat dateFormat = new SimpleDateFormat(DateUtil.JQPLOT_JS_DATE_PATTERN);
+			dateFormat.setTimeZone(WALL_CLOCK_TIME_ZONE);
+			return dateFormat.format(date);
 		}
 	}
+
+	/**
+	 * A point of a line: the x value as the renderer writes it, the y value. Used as the key of the series data, which is
+	 * a map: every point is its own key, so two values at the same date are both drawn.
+	 */
+	private static class Point {
+
+		private Date date;
+		private String x;
+		private Number y;
+
+		private Point(Date date, String x, Number y) {
+			this.date = date;
+			this.x = x;
+			this.y = y;
+		}
+
+		@Override
+		public String toString() {
+			return x;
+		}
+	}
+
+	private final static TimeZone WALL_CLOCK_TIME_ZONE = TimeZone.getTimeZone("UTC");
+	private final static Comparator<Point> POINT_DATE_COMPARATOR = new Comparator<Point>() {
+
+		@Override
+		public int compare(Point a, Point b) {
+			return a.date.compareTo(b.date);
+		}
+	};
 
 	private final static long RANGE_SINGLE_MARGIN_MILLIS = 12l * 60l * 60l * 1000l;
 	private final static long RANGE_MIN_MARGIN_MILLIS = 60l * 1000l;
@@ -265,12 +315,15 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		if (date != null) {
 			if (date.getTimestampValue() != null) {
 				// a timestamp is an instant only if its field is entered in the time zone of the user
-				return new Moment(date.getTimestampValue(), ecrfFields.get(date.getEcrfFieldId()).getField().isUserTimeZone(), false, false);
+				if (ecrfFields.get(date.getEcrfFieldId()).getField().isUserTimeZone()) {
+					return new Moment(date.getTimestampValue(), true, false, false);
+				}
+				return new Moment(getWallClock(date.getTimestampValue()), false, false, false);
 			} else if (date.getDateValue() != null) {
 				if (timeOfDay != null) {
-					return new Moment(setTimeOfDay(date.getDateValue(), timeOfDay), false, false, false);
+					return new Moment(setTimeOfDay(getWallClock(date.getDateValue()), timeOfDay), false, false, false);
 				}
-				return new Moment(date.getDateValue(), false, true, false);
+				return new Moment(getWallClock(date.getDateValue()), false, true, false);
 			}
 		} else if (timeOfDay != null) {
 			return new Moment(setTimeOfDay(new Date(0l), timeOfDay), false, false, true);
@@ -302,8 +355,15 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		return null;
 	}
 
+	/**
+	 * The day and time of a date of the system time zone, as the same day and time in the time zone of wall clock times.
+	 */
+	private static Date getWallClock(Date date) {
+		return DateCalc.convertTimezone(date, WALL_CLOCK_TIME_ZONE, TimeZone.getDefault());
+	}
+
 	private static Date setTimeOfDay(Date day, int[] timeOfDay) {
-		GregorianCalendar result = new GregorianCalendar();
+		GregorianCalendar result = new GregorianCalendar(WALL_CLOCK_TIME_ZONE);
 		result.setTime(day);
 		result.set(Calendar.HOUR_OF_DAY, timeOfDay[0]);
 		result.set(Calendar.MINUTE, timeOfDay[1]);
@@ -348,6 +408,8 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 	private ArrayList<SelectItem> listEntries;
 	private ArrayList<Chart> charts;
 	private HashMap<Long, LinkedHashMap<Long, ECRFFieldOutVO>> ecrfFieldCache;
+	private HashMap<Long, String> ecrfFieldErrors;
+	private boolean listEntriesLoaded;
 	private ECRFChartInVO in;
 	private ECRFChartOutVO out;
 	private EcrfChartDefinition definition;
@@ -363,6 +425,7 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		listEntries = new ArrayList<SelectItem>();
 		charts = new ArrayList<Chart>();
 		ecrfFieldCache = new HashMap<Long, LinkedHashMap<Long, ECRFFieldOutVO>>();
+		ecrfFieldErrors = new HashMap<Long, String>();
 		ecrfs = new ArrayList<SelectItem>();
 		dateFields = new ArrayList<SelectItem>();
 		timeFields = new ArrayList<SelectItem>();
@@ -395,9 +458,11 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 
 	@Override
 	protected String changeAction(Long id) {
+		if (id == null || !id.equals(probandId)) {
+			listEntryId = null;
+		}
 		probandId = id;
 		out = null;
-		listEntryId = null;
 		loadListEntries();
 		initIn();
 		initSets();
@@ -414,6 +479,10 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		} catch (RuntimeException e) {
 			chartDefinition = null;
 			ecrfFields = null;
+		}
+		if (chartDefinition != null && ecrfFieldErrors.containsKey(chartDefinition.getEcrfId())) {
+			chart.message = ecrfFieldErrors.get(chartDefinition.getEcrfId());
+			return chart;
 		}
 		if (chartDefinition == null || ecrfFields == null || !ecrfFields.keySet().containsAll(chartDefinition.getFieldIds())) {
 			chart.message = Messages.getString(MessageCodes.ECRF_CHART_DEFINITION_OUTDATED);
@@ -488,7 +557,8 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 	}
 
 	/**
-	 * The eCRF fields of an eCRF of the trial by id, null if there is no such eCRF (any more).
+	 * The eCRF fields of an eCRF of the trial by id, null if there is no such eCRF (any more) or if the user may not read
+	 * them (see ecrfFieldErrors).
 	 */
 	private LinkedHashMap<Long, ECRFFieldOutVO> getEcrfFields(Long ecrfId) {
 		if (ecrfId == null || getTrialId() == null) {
@@ -505,8 +575,15 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 					ECRFFieldOutVO ecrfField = it.next();
 					ecrfFields.put(ecrfField.getId(), ecrfField);
 				}
-			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			} catch (ServiceException | IllegalArgumentException e) {
+				// no such eCRF
+				ecrfFields = null;
+			} catch (AuthorisationException e) {
+				ecrfFields = null;
+				ecrfFieldErrors.put(ecrfId, e.getMessage());
 			} catch (AuthenticationException e) {
+				ecrfFields = null;
+				ecrfFieldErrors.put(ecrfId, e.getMessage());
 				WebUtil.publishException(e);
 			}
 			ecrfFieldCache.put(ecrfId, ecrfFields);
@@ -593,6 +670,14 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		initSets();
 	}
 
+	/**
+	 * Reads the trial participations again too: the proband may have been added to a trial meanwhile.
+	 */
+	public void refresh() {
+		loadListEntries();
+		handleListEntryChange();
+	}
+
 	public void handleTypeChange() {
 	}
 
@@ -658,6 +743,7 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 
 	private void initSets() {
 		ecrfFieldCache.clear();
+		ecrfFieldErrors.clear();
 		charts.clear();
 		ecrfs.clear();
 		Long trialId = getTrialId();
@@ -680,10 +766,12 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 					ecrfs.add(new SelectItem(Long.toString(ecrf.getId()), ecrf.getUniqueName()));
 				}
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
 			} catch (AuthenticationException e) {
+				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
 				WebUtil.publishException(e);
 			}
-		} else if (probandId != null) {
+		} else if (probandId != null && listEntriesLoaded) {
 			Messages.addLocalizedMessage(FacesMessage.SEVERITY_INFO, MessageCodes.ECRF_CHART_NO_TRIAL_PARTICIPATION);
 		}
 		initFields();
@@ -735,7 +823,9 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 	 */
 	private void loadLines(Chart chart, EcrfChartDefinition chartDefinition, HashMap<Long, LinkedHashMap<String, ECRFFieldChartValueVO>> values,
 			LinkedHashMap<Long, ECRFFieldOutVO> ecrfFields) {
-		LinkedHashMap<String, TreeMap<Date, Object[]>> lines = new LinkedHashMap<String, TreeMap<Date, Object[]>>();
+		// by eCRF field and visit or form: two fields may have the same title
+		LinkedHashMap<String, ArrayList<Point>> lines = new LinkedHashMap<String, ArrayList<Point>>();
+		HashMap<String, String> labels = new HashMap<String, String>();
 		Date first = null;
 		Date last = null;
 		Double min = null;
@@ -756,19 +846,24 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 				if (y == null || x == null) {
 					continue;
 				}
+				String key = Long.toString(valueFieldId);
 				String label = getFieldTitle(ecrfFields.get(valueFieldId));
 				if (LinePer.VISIT.equals(chartDefinition.getLinePer()) && value.getVisitToken() != null) {
+					key += ":" + value.getVisitId();
 					label += " - " + Messages.getMessage(MessageCodes.ECRF_CHART_VISIT_LABEL, value.getVisitToken());
 				} else if (LinePer.FORM.equals(chartDefinition.getLinePer()) && value.getRepeatIndex() != null) {
+					key += ":" + value.getRepeatIndex();
 					label += " - " + Messages.getMessage(MessageCodes.ECRF_CHART_FORM_LABEL, Long.toString(value.getRepeatIndex() + 1l));
 				}
-				TreeMap<Date, Object[]> line = lines.get(label);
+				ArrayList<Point> line = lines.get(key);
 				if (line == null) {
-					line = new TreeMap<Date, Object[]>();
-					lines.put(label, line);
+					line = new ArrayList<Point>();
+					lines.put(key, line);
+					labels.put(key, label);
 				}
 				Date clientDate = x.getClientDate();
-				line.put(clientDate, new Object[] { x.getJqPlotDate(), y });
+				// the renderer writes the x value into a javascript array as it is
+				line.add(new Point(clientDate, WebUtil.quoteJSString(x.getJqPlotDate(), true), y));
 				first = first == null || clientDate.before(first) ? clientDate : first;
 				last = last == null || clientDate.after(last) ? clientDate : last;
 				min = min == null ? y.doubleValue() : Math.min(min, y.doubleValue());
@@ -783,16 +878,18 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		}
 		chart.lineModel = new CartesianChartModel();
 		Iterator<Color> colorsIt = CommonUtil.getCircularIterator(java.util.Arrays.asList(SERIES_COLORS));
-		Iterator<Entry<String, TreeMap<Date, Object[]>>> linesIt = lines.entrySet().iterator();
+		Iterator<Entry<String, ArrayList<Point>>> linesIt = lines.entrySet().iterator();
 		while (linesIt.hasNext()) {
-			Entry<String, TreeMap<Date, Object[]>> line = linesIt.next();
+			Entry<String, ArrayList<Point>> line = linesIt.next();
 			ChartSeries series = new ChartSeries();
 			// the renderer writes the label into a javascript string as it is
-			series.setLabel(WebUtil.quoteJSString(line.getKey(), false));
-			Iterator<Object[]> pointsIt = line.getValue().values().iterator();
+			series.setLabel(WebUtil.quoteJSString(labels.get(line.getKey()), false));
+			// in the order of the dates; values at the same date stay in the order of visit, form and index
+			Collections.sort(line.getValue(), POINT_DATE_COMPARATOR);
+			Iterator<Point> pointsIt = line.getValue().iterator();
 			while (pointsIt.hasNext()) {
-				Object[] point = pointsIt.next();
-				series.set(WebUtil.quoteJSString((String) point[0], true), (Number) point[1]);
+				Point point = pointsIt.next();
+				series.set(point, point.y);
 			}
 			chart.lineModel.addSeries(series);
 			chart.seriesColors.add(colorsIt.next());
@@ -815,9 +912,14 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		chart.decimal = Math.abs(step - Math.rint(step)) > Y_AXIS_EPSILON;
 	}
 
+	/**
+	 * The trial participations of the proband. The selected one is kept if the proband still has it, otherwise the first
+	 * one is selected.
+	 */
 	private void loadListEntries() {
 		listEntryMap.clear();
 		listEntries.clear();
+		listEntriesLoaded = false;
 		if (probandId != null) {
 			try {
 				Iterator<ProbandListEntryOutVO> it = WebUtil.getServiceLocator().getTrialService()
@@ -832,14 +934,17 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 											group.getToken())
 									: Messages.getMessage(MessageCodes.ECRF_CHART_LIST_ENTRY_LABEL, listEntry.getTrial().getName(),
 											listEntry.getTrial().getDepartment().getName())));
-					if (listEntryId == null) {
-						listEntryId = listEntry.getId();
-					}
 				}
+				listEntriesLoaded = true;
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
 			} catch (AuthenticationException e) {
+				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
 				WebUtil.publishException(e);
 			}
+		}
+		if (!listEntryMap.containsKey(listEntryId)) {
+			listEntryId = listEntryMap.isEmpty() ? null : listEntryMap.keySet().iterator().next();
 		}
 	}
 
@@ -866,11 +971,9 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 			Moment stop = getMoment(lookup(values, chartDefinition.getStopDateFieldId(), startValue), lookup(values, chartDefinition.getStopTimeFieldId(), startValue), ecrfFields);
 			Date startDate = start.getClientDate();
 			Date stopDate = null;
-			if (stop != null) {
-				stopDate = stop.getClientDate();
-				if (stop.day) {
-					stopDate = DateUtil.addDayMinuteDelta(stopDate, 1, 0);
-				}
+			// a stop time without a stop date is no stop
+			if (stop != null && !stop.timeOfDay) {
+				stopDate = stop.getClientDate(stop.day ? 1 : 0);
 				if (!stopDate.after(startDate)) {
 					stopDate = null;
 				}
@@ -924,11 +1027,10 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 
 	private void move(Long id, PositionMovement movement) {
 		try {
-			WebUtil.getServiceLocator().getTrialService().moveEcrfChart(WebUtil.getAuthentication(), id, movement);
-			if (out != null && id.equals(out.getId())) {
-				out = WebUtil.getServiceLocator().getTrialService().getEcrfChart(WebUtil.getAuthentication(), id);
-				initIn();
-			}
+			// the moved chart is loaded (as for the other lists with positions): the move changes the version of both
+			// swapped charts, so a chart that was loaded before could not be saved any more
+			out = WebUtil.getServiceLocator().getTrialService().moveEcrfChart(WebUtil.getAuthentication(), id, movement);
+			initIn();
 			initSets();
 		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
