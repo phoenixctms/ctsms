@@ -376,4 +376,9 @@ public interface SystemMessageCodes {
 	public static final String SIGNUP_INSTANCE_CREATED = "signup_instance_created";
 	public static final String SIGNUP_INSTANCE_UPDATED = "signup_instance_updated";
 	public static final String SIGNUP_INSTANCE_DELETED = "signup_instance_deleted";
+	public static final String ECRF_CHART_CREATED = "ecrf_chart_created";
+	public static final String ECRF_CHART_UPDATED = "ecrf_chart_updated";
+	public static final String ECRF_CHART_DELETED = "ecrf_chart_deleted";
+	public static final String ECRF_CHART_MOVED = "ecrf_chart_moved";
+	public static final String ECRF_CHART_POSITIONS_UPDATED = "ecrf_chart_positions_updated";
 }

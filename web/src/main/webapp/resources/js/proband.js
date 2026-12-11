@@ -58,20 +58,23 @@ function handleProbandTabChange(index) {
 
 			break;
 		case 15:
-			changeProbandByBankAccount();
+
 			break;
 		case 16:
+			changeProbandByBankAccount();
+			break;
+		case 17:
 			changeProbandByMoneyTransfer();
 			break;
 
 
-		case 17:
+		case 18:
 			changeProbandByJob();
 			break;
-		case 18:
+		case 19:
 			changeProbandByFile();
 			break;
-		case 19:
+		case 20:
 			changeProbandByJournalEntry();
 			break;
 
@@ -126,20 +129,24 @@ function handleProbandTabChange(index) {
 		break;
 
 	case 15:
+		changeProbandEcrfCharts();
+		break;
+
+	case 16:
 		changeBankAccount();
 		break;
-	case 16:
+	case 17:
 		changeMoneyTransfer();
 		break;
 
-	case 17:
+	case 18:
 		changeProbandJob();
 		break;
-	case 18:
+	case 19:
 		changeProbandFile();
 		break;
 
-	case 19:
+	case 20:
 		changeProbandJournalEntry();
 		break;
 
@@ -240,27 +247,27 @@ function handleUpdateProbandTabTitles(xhr, status, args) {
 
 
 	if (_testPropertyExists(args, AJAX_BANK_ACCOUNT_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_BANK_ACCOUNT_COUNT)) {
-		probandTabView.setTabTitle(reverseTabIndex(15), decodeBase64(args[AJAX_BANK_ACCOUNT_TAB_TITLE_BASE64]));
-		probandTabView.emphasizeTab(reverseTabIndex(15), args[AJAX_BANK_ACCOUNT_COUNT] == 0);
+		probandTabView.setTabTitle(reverseTabIndex(16), decodeBase64(args[AJAX_BANK_ACCOUNT_TAB_TITLE_BASE64]));
+		probandTabView.emphasizeTab(reverseTabIndex(16), args[AJAX_BANK_ACCOUNT_COUNT] == 0);
 	}
 
 	if (_testPropertyExists(args, AJAX_MONEY_TRANSFER_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_MONEY_TRANSFER_COUNT)) {
-		probandTabView.setTabTitle(reverseTabIndex(16), decodeBase64(args[AJAX_MONEY_TRANSFER_TAB_TITLE_BASE64]));
-		probandTabView.emphasizeTab(reverseTabIndex(16), args[AJAX_MONEY_TRANSFER_COUNT] == 0);
+		probandTabView.setTabTitle(reverseTabIndex(17), decodeBase64(args[AJAX_MONEY_TRANSFER_TAB_TITLE_BASE64]));
+		probandTabView.emphasizeTab(reverseTabIndex(17), args[AJAX_MONEY_TRANSFER_COUNT] == 0);
 	}
 
 
 	if (_testPropertyExists(args, AJAX_PROBAND_JOB_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_PROBAND_JOB_COUNT)) {
-		probandTabView.setTabTitle(reverseTabIndex(17), decodeBase64(args[AJAX_PROBAND_JOB_TAB_TITLE_BASE64]));
-		probandTabView.emphasizeTab(reverseTabIndex(17), args[AJAX_PROBAND_JOB_COUNT] == 0);
+		probandTabView.setTabTitle(reverseTabIndex(18), decodeBase64(args[AJAX_PROBAND_JOB_TAB_TITLE_BASE64]));
+		probandTabView.emphasizeTab(reverseTabIndex(18), args[AJAX_PROBAND_JOB_COUNT] == 0);
 	}
 	if (_testPropertyExists(args, AJAX_PROBAND_FILE_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_PROBAND_FILE_COUNT)) {
-		probandTabView.setTabTitle(reverseTabIndex(18), decodeBase64(args[AJAX_PROBAND_FILE_TAB_TITLE_BASE64]));
-		probandTabView.emphasizeTab(reverseTabIndex(18), args[AJAX_PROBAND_FILE_COUNT] == 0);
+		probandTabView.setTabTitle(reverseTabIndex(19), decodeBase64(args[AJAX_PROBAND_FILE_TAB_TITLE_BASE64]));
+		probandTabView.emphasizeTab(reverseTabIndex(19), args[AJAX_PROBAND_FILE_COUNT] == 0);
 	}
 	if (_testPropertyExists(args, AJAX_PROBAND_JOURNAL_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_PROBAND_JOURNAL_ENTRY_COUNT)) {
-		probandTabView.setTabTitle(reverseTabIndex(19), decodeBase64(args[AJAX_PROBAND_JOURNAL_TAB_TITLE_BASE64]));
-		probandTabView.emphasizeTab(reverseTabIndex(19), args[AJAX_PROBAND_JOURNAL_ENTRY_COUNT] == 0);
+		probandTabView.setTabTitle(reverseTabIndex(20), decodeBase64(args[AJAX_PROBAND_JOURNAL_TAB_TITLE_BASE64]));
+		probandTabView.emphasizeTab(reverseTabIndex(20), args[AJAX_PROBAND_JOURNAL_ENTRY_COUNT] == 0);
 	}
 
 }

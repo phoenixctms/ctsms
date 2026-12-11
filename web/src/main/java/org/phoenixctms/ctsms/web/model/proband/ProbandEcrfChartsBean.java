@@ -1,0 +1,911 @@
+package org.phoenixctms.ctsms.web.model.proband;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Collection;
+import java.util.Date;
+import java.util.GregorianCalendar;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.Map.Entry;
+import java.util.TreeMap;
+
+import javax.annotation.PostConstruct;
+import javax.faces.application.FacesMessage;
+import javax.faces.bean.ManagedBean;
+import javax.faces.bean.ViewScoped;
+import javax.faces.model.SelectItem;
+
+import org.phoenixctms.ctsms.enumeration.Color;
+import org.phoenixctms.ctsms.enumeration.ECRFChartType;
+import org.phoenixctms.ctsms.enumeration.InputFieldType;
+import org.phoenixctms.ctsms.enumeration.PositionMovement;
+import org.phoenixctms.ctsms.exception.AuthenticationException;
+import org.phoenixctms.ctsms.exception.AuthorisationException;
+import org.phoenixctms.ctsms.exception.ServiceException;
+import org.phoenixctms.ctsms.util.CommonUtil;
+import org.phoenixctms.ctsms.util.EcrfChartDefinition;
+import org.phoenixctms.ctsms.util.EcrfChartDefinition.LinePer;
+import org.phoenixctms.ctsms.vo.ECRFChartInVO;
+import org.phoenixctms.ctsms.vo.ECRFChartOutVO;
+import org.phoenixctms.ctsms.vo.ECRFFieldChartValueVO;
+import org.phoenixctms.ctsms.vo.ECRFFieldOutVO;
+import org.phoenixctms.ctsms.vo.ECRFOutVO;
+import org.phoenixctms.ctsms.vo.ProbandGroupOutVO;
+import org.phoenixctms.ctsms.vo.ProbandListEntryOutVO;
+import org.phoenixctms.ctsms.web.model.CartesianChartModel;
+import org.phoenixctms.ctsms.web.model.ManagedBeanBase;
+import org.phoenixctms.ctsms.web.util.DateUtil;
+import org.phoenixctms.ctsms.web.util.MessageCodes;
+import org.phoenixctms.ctsms.web.util.Messages;
+import org.phoenixctms.ctsms.web.util.WebUtil;
+import org.primefaces.extensions.model.timeline.TimelineEvent;
+import org.primefaces.extensions.model.timeline.TimelineModel;
+import org.primefaces.model.chart.ChartSeries;
+
+/**
+ * The eCRF charts of a proband: the charts are defined per trial (ECRFChart) and drawn with the eCRF values of the selected
+ * trial participation of the proband, as a timeline (start/stop date fields) or as a line chart (value fields over a date field).
+ */
+@ManagedBean
+@ViewScoped
+public class ProbandEcrfChartsBean extends ManagedBeanBase {
+
+	/**
+	 * A chart with the values of the selected trial participation.
+	 */
+	public static class Chart {
+
+		private ECRFChartOutVO vo;
+		private String message;
+		private TimelineModel timelineModel;
+		private Date rangeStart;
+		private Date rangeEnd;
+		private CartesianChartModel lineModel;
+		private ArrayList<Color> seriesColors = new ArrayList<Color>();
+		private Integer minY;
+		private Integer maxY;
+		private boolean decimal;
+
+		private Chart(ECRFChartOutVO vo) {
+			this.vo = vo;
+		}
+
+		public CartesianChartModel getLineModel() {
+			return lineModel;
+		}
+
+		public long getMaxX() {
+			return rangeEnd.getTime();
+		}
+
+		public Integer getMaxY() {
+			return maxY;
+		}
+
+		public String getMessage() {
+			return message;
+		}
+
+		public long getMinX() {
+			return rangeStart.getTime();
+		}
+
+		public Integer getMinY() {
+			return minY;
+		}
+
+		public Date getRangeEnd() {
+			return rangeEnd;
+		}
+
+		public Date getRangeStart() {
+			return rangeStart;
+		}
+
+		public String getSeriesColors() {
+			return WebUtil.getSeriesColors(seriesColors);
+		}
+
+		public TimelineModel getTimelineModel() {
+			return timelineModel;
+		}
+
+		public ECRFChartOutVO getVo() {
+			return vo;
+		}
+
+		/**
+		 * Values with decimal places: the y axis then shows decimal places too.
+		 */
+		public boolean isDecimal() {
+			return decimal;
+		}
+
+		public boolean isLine() {
+			return message == null && lineModel != null;
+		}
+
+		public boolean isTimeline() {
+			return message == null && timelineModel != null;
+		}
+
+		private void setRange(Date first, Date last) {
+			long margin = Math.max((last.getTime() - first.getTime()) / 20l, RANGE_MIN_MARGIN_MILLIS);
+			rangeStart = new Date(first.getTime() - margin);
+			rangeEnd = new Date(last.getTime() + margin);
+		}
+	}
+
+	/**
+	 * What a bar of the timeline shows.
+	 */
+	public static class ChartEvent {
+
+		private String label;
+		private String tooltip;
+
+		private ChartEvent(String label, String tooltip) {
+			this.label = label;
+			this.tooltip = tooltip;
+		}
+
+		public String getLabel() {
+			return label;
+		}
+
+		public String getTooltip() {
+			return tooltip;
+		}
+	}
+
+	/**
+	 * A point in time of an eCRF value: a timestamp is an instant, a date (with or without a time field) is a wall clock time
+	 * that is shown as it was entered, whatever the time zone of the user is.
+	 */
+	private static class Moment {
+
+		private Date date;
+		private boolean instant;
+		private boolean day;
+
+		private Moment(Date date, boolean instant, boolean day) {
+			this.date = date;
+			this.instant = instant;
+			this.day = day;
+		}
+
+		/**
+		 * The date the browser shows at the entered day and time.
+		 */
+		private Date getClientDate() {
+			return instant ? date : DateUtil.systemDayToClient(date);
+		}
+
+		private String getJqPlotDate() {
+			if (instant) {
+				return DateUtil.getJqPlotJsDateFormat().format(date);
+			}
+			return new SimpleDateFormat(DateUtil.JQPLOT_JS_DATE_PATTERN).format(date);
+		}
+	}
+
+	private final static long RANGE_MIN_MARGIN_MILLIS = 24l * 60l * 60l * 1000l;
+	private final static Color[] SERIES_COLORS = { Color.STEELBLUE, Color.DARKORANGE, Color.SEAGREEN, Color.CRIMSON, Color.MEDIUMPURPLE, Color.GOLDENROD, Color.TEAL,
+			Color.SADDLEBROWN };
+	private final static InputFieldType[] DATE_FIELD_TYPES = { InputFieldType.DATE, InputFieldType.TIMESTAMP };
+	private final static InputFieldType[] TIME_FIELD_TYPES = { InputFieldType.TIME };
+	private final static InputFieldType[] VALUE_FIELD_TYPES = { InputFieldType.INTEGER, InputFieldType.FLOAT };
+	private final static InputFieldType[] LABEL_FIELD_TYPES = { InputFieldType.SINGLE_LINE_TEXT, InputFieldType.MULTI_LINE_TEXT, InputFieldType.AUTOCOMPLETE,
+			InputFieldType.SELECT_ONE_DROPDOWN, InputFieldType.SELECT_ONE_RADIO_H, InputFieldType.SELECT_ONE_RADIO_V, InputFieldType.SELECT_MANY_H, InputFieldType.SELECT_MANY_V,
+			InputFieldType.INTEGER, InputFieldType.FLOAT };
+
+	private static String getKey(Long visitId, Long repeatIndex, Long index) {
+		return visitId + ":" + repeatIndex + ":" + index;
+	}
+
+	private static String getLabel(ECRFFieldChartValueVO value) {
+		if (value != null) {
+			if (!CommonUtil.isEmptyString(value.getSelectionValueNames())) {
+				return value.getSelectionValueNames();
+			} else if (!CommonUtil.isEmptyString(value.getTextValue())) {
+				return value.getTextValue();
+			} else if (value.getFloatValue() != null) {
+				return value.getFloatValue().toString();
+			} else if (value.getLongValue() != null) {
+				return value.getLongValue().toString();
+			}
+		}
+		return null;
+	}
+
+	private static Moment getMoment(ECRFFieldChartValueVO date, ECRFFieldChartValueVO time) {
+		if (date != null) {
+			if (date.getTimestampValue() != null) {
+				return new Moment(date.getTimestampValue(), true, false);
+			} else if (date.getDateValue() != null) {
+				if (time != null && time.getTimeValue() != null) {
+					GregorianCalendar timeOfDay = new GregorianCalendar();
+					timeOfDay.setTime(time.getTimeValue());
+					GregorianCalendar result = new GregorianCalendar();
+					result.setTime(date.getDateValue());
+					result.set(Calendar.HOUR_OF_DAY, timeOfDay.get(Calendar.HOUR_OF_DAY));
+					result.set(Calendar.MINUTE, timeOfDay.get(Calendar.MINUTE));
+					result.set(Calendar.SECOND, timeOfDay.get(Calendar.SECOND));
+					return new Moment(result.getTime(), false, false);
+				}
+				return new Moment(date.getDateValue(), false, true);
+			}
+		}
+		return null;
+	}
+
+	private static String getPosition(ECRFFieldChartValueVO value) {
+		StringBuilder result = new StringBuilder();
+		if (value.getVisitToken() != null) {
+			result.append(Messages.getMessage(MessageCodes.ECRF_CHART_VISIT_LABEL, value.getVisitToken()));
+		}
+		if (value.getRepeatIndex() != null) {
+			if (result.length() > 0) {
+				result.append(", ");
+			}
+			result.append(Messages.getMessage(MessageCodes.ECRF_CHART_FORM_LABEL, Long.toString(value.getRepeatIndex() + 1l)));
+		}
+		if (value.getIndex() != null) {
+			if (result.length() > 0) {
+				result.append(", ");
+			}
+			result.append(Messages.getMessage(MessageCodes.ECRF_CHART_INDEX_LABEL, Long.toString(value.getIndex() + 1l)));
+		}
+		return result.toString();
+	}
+
+	private static boolean isType(ECRFFieldOutVO ecrfField, InputFieldType[] types) {
+		InputFieldType type = ecrfField.getField().getFieldType().getType();
+		for (int i = 0; i < types.length; i++) {
+			if (types[i].equals(type)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private Long probandId;
+	private Long listEntryId;
+	private LinkedHashMap<Long, ProbandListEntryOutVO> listEntryMap;
+	private ArrayList<SelectItem> listEntries;
+	private ArrayList<Chart> charts;
+	private HashMap<Long, LinkedHashMap<Long, ECRFFieldOutVO>> ecrfFieldCache;
+	private ECRFChartInVO in;
+	private ECRFChartOutVO out;
+	private EcrfChartDefinition definition;
+	private ArrayList<SelectItem> ecrfs;
+	private ArrayList<SelectItem> dateFields;
+	private ArrayList<SelectItem> timeFields;
+	private ArrayList<SelectItem> valueFields;
+	private ArrayList<SelectItem> labelFields;
+
+	public ProbandEcrfChartsBean() {
+		super();
+		listEntryMap = new LinkedHashMap<Long, ProbandListEntryOutVO>();
+		listEntries = new ArrayList<SelectItem>();
+		charts = new ArrayList<Chart>();
+		ecrfFieldCache = new HashMap<Long, LinkedHashMap<Long, ECRFFieldOutVO>>();
+		ecrfs = new ArrayList<SelectItem>();
+		dateFields = new ArrayList<SelectItem>();
+		timeFields = new ArrayList<SelectItem>();
+		valueFields = new ArrayList<SelectItem>();
+		labelFields = new ArrayList<SelectItem>();
+	}
+
+	@Override
+	public String addAction() {
+		ECRFChartInVO backup = new ECRFChartInVO(in);
+		in.setId(null);
+		in.setVersion(null);
+		in.setDefinition(definition.toJson());
+		try {
+			out = WebUtil.getServiceLocator().getTrialService().addEcrfChart(WebUtil.getAuthentication(), in);
+			initIn();
+			initSets();
+			addOperationSuccessMessage(MessageCodes.ADD_OPERATION_SUCCESSFUL);
+			return ADD_OUTCOME;
+		} catch (ServiceException | IllegalArgumentException | AuthorisationException e) {
+			in.copy(backup);
+			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+		} catch (AuthenticationException e) {
+			in.copy(backup);
+			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+			WebUtil.publishException(e);
+		}
+		return ERROR_OUTCOME;
+	}
+
+	@Override
+	protected String changeAction(Long id) {
+		probandId = id;
+		out = null;
+		listEntryId = null;
+		loadListEntries();
+		initIn();
+		initSets();
+		return CHANGE_OUTCOME;
+	}
+
+	private Chart createChart(ECRFChartOutVO vo) {
+		Chart chart = new Chart(vo);
+		EcrfChartDefinition chartDefinition;
+		LinkedHashMap<Long, ECRFFieldOutVO> ecrfFields;
+		try {
+			chartDefinition = EcrfChartDefinition.fromJson(vo.getDefinition());
+			ecrfFields = getEcrfFields(chartDefinition.getEcrfId());
+		} catch (RuntimeException e) {
+			chartDefinition = null;
+			ecrfFields = null;
+		}
+		if (chartDefinition == null || ecrfFields == null || !ecrfFields.keySet().containsAll(chartDefinition.getFieldIds())) {
+			chart.message = Messages.getString(MessageCodes.ECRF_CHART_DEFINITION_OUTDATED);
+			return chart;
+		}
+		// the values by eCRF field, then by visit, form and index
+		HashMap<Long, LinkedHashMap<String, ECRFFieldChartValueVO>> values = new HashMap<Long, LinkedHashMap<String, ECRFFieldChartValueVO>>();
+		try {
+			Iterator<ECRFFieldChartValueVO> it = WebUtil.getServiceLocator().getTrialService()
+					.getEcrfFieldChartValues(WebUtil.getAuthentication(), listEntryId, chartDefinition.getFieldIds()).iterator();
+			while (it.hasNext()) {
+				ECRFFieldChartValueVO value = it.next();
+				LinkedHashMap<String, ECRFFieldChartValueVO> fieldValues = values.get(value.getEcrfFieldId());
+				if (fieldValues == null) {
+					fieldValues = new LinkedHashMap<String, ECRFFieldChartValueVO>();
+					values.put(value.getEcrfFieldId(), fieldValues);
+				}
+				fieldValues.put(getKey(value.getVisitId(), value.getRepeatIndex(), value.getIndex()), value);
+			}
+		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			chart.message = e.getMessage();
+			return chart;
+		} catch (AuthenticationException e) {
+			chart.message = e.getMessage();
+			WebUtil.publishException(e);
+			return chart;
+		}
+		if (ECRFChartType.TIMELINE.equals(vo.getType())) {
+			loadTimeline(chart, chartDefinition, values);
+		} else {
+			loadLines(chart, chartDefinition, values, ecrfFields);
+		}
+		if (chart.rangeStart == null) {
+			chart.message = Messages.getString(MessageCodes.ECRF_CHART_NO_VALUES);
+		}
+		return chart;
+	}
+
+	@Override
+	public String deleteAction() {
+		return deleteAction(in.getId());
+	}
+
+	@Override
+	public String deleteAction(Long id) {
+		try {
+			WebUtil.getServiceLocator().getTrialService().deleteEcrfChart(WebUtil.getAuthentication(), id);
+			out = null;
+			initIn();
+			initSets();
+			addOperationSuccessMessage(MessageCodes.DELETE_OPERATION_SUCCESSFUL);
+			return DELETE_OUTCOME;
+		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+		} catch (AuthenticationException e) {
+			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+			WebUtil.publishException(e);
+		}
+		return ERROR_OUTCOME;
+	}
+
+	public ArrayList<Chart> getCharts() {
+		return charts;
+	}
+
+	public ArrayList<SelectItem> getDateFields() {
+		return dateFields;
+	}
+
+	public EcrfChartDefinition getDefinition() {
+		return definition;
+	}
+
+	/**
+	 * The eCRF fields of an eCRF of the trial by id, null if there is no such eCRF (any more).
+	 */
+	private LinkedHashMap<Long, ECRFFieldOutVO> getEcrfFields(Long ecrfId) {
+		if (ecrfId == null || getTrialId() == null) {
+			return null;
+		}
+		if (!ecrfFieldCache.containsKey(ecrfId)) {
+			LinkedHashMap<Long, ECRFFieldOutVO> ecrfFields = null;
+			try {
+				Collection<ECRFFieldOutVO> ecrfFieldVOs = WebUtil.getServiceLocator().getTrialService()
+						.getEcrfFieldList(WebUtil.getAuthentication(), getTrialId(), ecrfId, true, null);
+				ecrfFields = new LinkedHashMap<Long, ECRFFieldOutVO>();
+				Iterator<ECRFFieldOutVO> it = ecrfFieldVOs.iterator();
+				while (it.hasNext()) {
+					ECRFFieldOutVO ecrfField = it.next();
+					ecrfFields.put(ecrfField.getId(), ecrfField);
+				}
+			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			} catch (AuthenticationException e) {
+				WebUtil.publishException(e);
+			}
+			ecrfFieldCache.put(ecrfId, ecrfFields);
+		}
+		return ecrfFieldCache.get(ecrfId);
+	}
+
+	public ArrayList<SelectItem> getEcrfs() {
+		return ecrfs;
+	}
+
+	public ECRFChartInVO getIn() {
+		return in;
+	}
+
+	public ArrayList<SelectItem> getLabelFields() {
+		return labelFields;
+	}
+
+	public String getLinePer() {
+		return definition.getLinePer().name();
+	}
+
+	public ArrayList<SelectItem> getListEntries() {
+		return listEntries;
+	}
+
+	public Long getListEntryId() {
+		return listEntryId;
+	}
+
+	@Override
+	public String getModifiedAnnotation() {
+		if (out != null) {
+			return WebUtil.getModifiedAnnotation(out.getVersion(), out.getModifiedUser(), out.getModifiedTimestamp());
+		} else {
+			return super.getModifiedAnnotation();
+		}
+	}
+
+	public ECRFChartOutVO getOut() {
+		return out;
+	}
+
+	public ArrayList<SelectItem> getTimeFields() {
+		return timeFields;
+	}
+
+	@Override
+	public String getTitle() {
+		if (out != null) {
+			return Messages.getMessage(MessageCodes.ECRF_CHART_TITLE, Long.toString(out.getId()), out.getTitle());
+		} else {
+			return Messages.getString(MessageCodes.CREATE_NEW_ECRF_CHART);
+		}
+	}
+
+	private Long getTrialId() {
+		ProbandListEntryOutVO listEntry = listEntryMap.get(listEntryId);
+		return listEntry != null ? listEntry.getTrial().getId() : null;
+	}
+
+	public String getType() {
+		return in.getType().name();
+	}
+
+	public ArrayList<SelectItem> getValueFields() {
+		return valueFields;
+	}
+
+	/**
+	 * Another eCRF was selected: its fields are offered, the selected fields of the previous eCRF are dropped.
+	 */
+	public void handleEcrfChange() {
+		Long ecrfId = definition.getEcrfId();
+		definition = new EcrfChartDefinition();
+		definition.setEcrfId(ecrfId);
+		initFields();
+	}
+
+	public void handleListEntryChange() {
+		out = null;
+		initIn();
+		initSets();
+	}
+
+	public void handleTypeChange() {
+	}
+
+	@PostConstruct
+	private void init() {
+		initIn();
+		initSets();
+	}
+
+	private void initFields() {
+		dateFields.clear();
+		timeFields.clear();
+		valueFields.clear();
+		labelFields.clear();
+		LinkedHashMap<Long, ECRFFieldOutVO> ecrfFields = getEcrfFields(definition.getEcrfId());
+		if (ecrfFields != null) {
+			Iterator<ECRFFieldOutVO> it = ecrfFields.values().iterator();
+			while (it.hasNext()) {
+				ECRFFieldOutVO ecrfField = it.next();
+				SelectItem item = new SelectItem(Long.toString(ecrfField.getId()),
+						Messages.getMessage(MessageCodes.ECRF_CHART_FIELD_LABEL, ecrfField.getField().getName(), ecrfField.getSection()));
+				if (isType(ecrfField, DATE_FIELD_TYPES)) {
+					dateFields.add(item);
+				}
+				if (isType(ecrfField, TIME_FIELD_TYPES)) {
+					timeFields.add(item);
+				}
+				if (isType(ecrfField, VALUE_FIELD_TYPES)) {
+					valueFields.add(item);
+				}
+				if (isType(ecrfField, LABEL_FIELD_TYPES)) {
+					labelFields.add(item);
+				}
+			}
+		}
+	}
+
+	private void initIn() {
+		if (in == null) {
+			in = new ECRFChartInVO();
+		}
+		if (out != null) {
+			in.setId(out.getId());
+			in.setVersion(out.getVersion());
+			in.setTrialId(out.getTrial().getId());
+			in.setTitle(out.getTitle());
+			in.setType(out.getType());
+			in.setDefinition(out.getDefinition());
+		} else {
+			in.setId(null);
+			in.setVersion(null);
+			in.setTrialId(getTrialId());
+			in.setTitle(null);
+			in.setType(ECRFChartType.TIMELINE);
+			in.setDefinition(null);
+		}
+		try {
+			definition = EcrfChartDefinition.fromJson(in.getDefinition());
+		} catch (RuntimeException e) {
+			definition = new EcrfChartDefinition();
+		}
+	}
+
+	private void initSets() {
+		ecrfFieldCache.clear();
+		charts.clear();
+		ecrfs.clear();
+		Long trialId = getTrialId();
+		if (trialId != null) {
+			try {
+				Iterator<ECRFChartOutVO> it = WebUtil.getServiceLocator().getTrialService().getEcrfChartList(WebUtil.getAuthentication(), trialId).iterator();
+				while (it.hasNext()) {
+					charts.add(createChart(it.next()));
+				}
+			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+			} catch (AuthenticationException e) {
+				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+				WebUtil.publishException(e);
+			}
+			try {
+				Iterator<ECRFOutVO> it = WebUtil.getServiceLocator().getTrialService().getEcrfList(WebUtil.getAuthentication(), trialId, null, true, null).iterator();
+				while (it.hasNext()) {
+					ECRFOutVO ecrf = it.next();
+					ecrfs.add(new SelectItem(Long.toString(ecrf.getId()), ecrf.getUniqueName()));
+				}
+			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			} catch (AuthenticationException e) {
+				WebUtil.publishException(e);
+			}
+		} else if (probandId != null) {
+			Messages.addLocalizedMessage(FacesMessage.SEVERITY_INFO, MessageCodes.ECRF_CHART_NO_TRIAL_PARTICIPATION);
+		}
+		initFields();
+	}
+
+	@Override
+	public boolean isCreateable() {
+		return getTrialId() != null;
+	}
+
+	@Override
+	public boolean isCreated() {
+		return out != null;
+	}
+
+	public boolean isLineType() {
+		return ECRFChartType.LINE.equals(in.getType());
+	}
+
+	public boolean isTimelineType() {
+		return ECRFChartType.TIMELINE.equals(in.getType());
+	}
+
+	@Override
+	public String loadAction() {
+		return loadAction(in.getId());
+	}
+
+	@Override
+	public String loadAction(Long id) {
+		out = null;
+		try {
+			out = WebUtil.getServiceLocator().getTrialService().getEcrfChart(WebUtil.getAuthentication(), id);
+			return LOAD_OUTCOME;
+		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+		} catch (AuthenticationException e) {
+			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+			WebUtil.publishException(e);
+		} finally {
+			initIn();
+			initSets();
+		}
+		return ERROR_OUTCOME;
+	}
+
+	/**
+	 * One line per value field (and per visit or form, if the chart splits them), the points in the order of their date.
+	 */
+	private void loadLines(Chart chart, EcrfChartDefinition chartDefinition, HashMap<Long, LinkedHashMap<String, ECRFFieldChartValueVO>> values,
+			LinkedHashMap<Long, ECRFFieldOutVO> ecrfFields) {
+		LinkedHashMap<String, TreeMap<Date, Object[]>> lines = new LinkedHashMap<String, TreeMap<Date, Object[]>>();
+		Date first = null;
+		Date last = null;
+		Double min = null;
+		Double max = null;
+		boolean decimal = false;
+		Iterator<Long> valueFieldIdsIt = chartDefinition.getValueFieldIds().iterator();
+		while (valueFieldIdsIt.hasNext()) {
+			Long valueFieldId = valueFieldIdsIt.next();
+			LinkedHashMap<String, ECRFFieldChartValueVO> fieldValues = values.get(valueFieldId);
+			if (fieldValues == null) {
+				continue;
+			}
+			Iterator<ECRFFieldChartValueVO> it = fieldValues.values().iterator();
+			while (it.hasNext()) {
+				ECRFFieldChartValueVO value = it.next();
+				Number y = value.getFloatValue() != null ? (Number) value.getFloatValue() : (Number) value.getLongValue();
+				Moment x = getMoment(lookup(values, chartDefinition.getDateFieldId(), value), lookup(values, chartDefinition.getTimeFieldId(), value));
+				if (y == null || x == null) {
+					continue;
+				}
+				String label = ecrfFields.get(valueFieldId).getField().getName();
+				if (LinePer.VISIT.equals(chartDefinition.getLinePer()) && value.getVisitToken() != null) {
+					label += " - " + Messages.getMessage(MessageCodes.ECRF_CHART_VISIT_LABEL, value.getVisitToken());
+				} else if (LinePer.FORM.equals(chartDefinition.getLinePer()) && value.getRepeatIndex() != null) {
+					label += " - " + Messages.getMessage(MessageCodes.ECRF_CHART_FORM_LABEL, Long.toString(value.getRepeatIndex() + 1l));
+				}
+				TreeMap<Date, Object[]> line = lines.get(label);
+				if (line == null) {
+					line = new TreeMap<Date, Object[]>();
+					lines.put(label, line);
+				}
+				Date clientDate = x.getClientDate();
+				line.put(clientDate, new Object[] { x.getJqPlotDate(), y });
+				first = first == null || clientDate.before(first) ? clientDate : first;
+				last = last == null || clientDate.after(last) ? clientDate : last;
+				min = min == null ? y.doubleValue() : Math.min(min, y.doubleValue());
+				max = max == null ? y.doubleValue() : Math.max(max, y.doubleValue());
+				decimal |= y.doubleValue() != Math.rint(y.doubleValue());
+			}
+		}
+		if (first == null) {
+			return;
+		}
+		chart.lineModel = new CartesianChartModel();
+		Iterator<Color> colorsIt = CommonUtil.getCircularIterator(java.util.Arrays.asList(SERIES_COLORS));
+		Iterator<Entry<String, TreeMap<Date, Object[]>>> linesIt = lines.entrySet().iterator();
+		while (linesIt.hasNext()) {
+			Entry<String, TreeMap<Date, Object[]>> line = linesIt.next();
+			ChartSeries series = new ChartSeries();
+			// the renderer writes the label into a javascript string as it is
+			series.setLabel(WebUtil.quoteJSString(line.getKey(), false));
+			Iterator<Object[]> pointsIt = line.getValue().values().iterator();
+			while (pointsIt.hasNext()) {
+				Object[] point = pointsIt.next();
+				series.set(WebUtil.quoteJSString((String) point[0], true), (Number) point[1]);
+			}
+			chart.lineModel.addSeries(series);
+			chart.seriesColors.add(colorsIt.next());
+		}
+		chart.setRange(first, last);
+		chart.decimal = decimal;
+		chart.minY = (int) Math.floor(min);
+		chart.maxY = (int) Math.ceil(max);
+		if (chart.maxY.equals(chart.minY)) {
+			chart.maxY = chart.maxY + 1;
+		}
+	}
+
+	private void loadListEntries() {
+		listEntryMap.clear();
+		listEntries.clear();
+		if (probandId != null) {
+			try {
+				Iterator<ProbandListEntryOutVO> it = WebUtil.getServiceLocator().getTrialService()
+						.getProbandListEntryList(WebUtil.getAuthentication(), null, null, null, probandId, true, null).iterator();
+				while (it.hasNext()) {
+					ProbandListEntryOutVO listEntry = it.next();
+					listEntryMap.put(listEntry.getId(), listEntry);
+					ProbandGroupOutVO group = listEntry.getGroup();
+					listEntries.add(new SelectItem(Long.toString(listEntry.getId()),
+							group != null
+									? Messages.getMessage(MessageCodes.ECRF_CHART_LIST_ENTRY_GROUP_LABEL, listEntry.getTrial().getName(), listEntry.getTrial().getDepartment().getName(),
+											group.getToken())
+									: Messages.getMessage(MessageCodes.ECRF_CHART_LIST_ENTRY_LABEL, listEntry.getTrial().getName(),
+											listEntry.getTrial().getDepartment().getName())));
+					if (listEntryId == null) {
+						listEntryId = listEntry.getId();
+					}
+				}
+			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			} catch (AuthenticationException e) {
+				WebUtil.publishException(e);
+			}
+		}
+	}
+
+	/**
+	 * One bar per start date: from the start to the stop date (to the end of the stop day, if it has no time), a point without
+	 * a stop date.
+	 */
+	private void loadTimeline(Chart chart, EcrfChartDefinition chartDefinition, HashMap<Long, LinkedHashMap<String, ECRFFieldChartValueVO>> values) {
+		LinkedHashMap<String, ECRFFieldChartValueVO> startValues = values.get(chartDefinition.getStartDateFieldId());
+		if (startValues == null) {
+			return;
+		}
+		TimelineModel timelineModel = new TimelineModel();
+		Date first = null;
+		Date last = null;
+		Iterator<ECRFFieldChartValueVO> it = startValues.values().iterator();
+		while (it.hasNext()) {
+			ECRFFieldChartValueVO startValue = it.next();
+			Moment start = getMoment(startValue, lookup(values, chartDefinition.getStartTimeFieldId(), startValue));
+			if (start == null) {
+				continue;
+			}
+			Moment stop = getMoment(lookup(values, chartDefinition.getStopDateFieldId(), startValue), lookup(values, chartDefinition.getStopTimeFieldId(), startValue));
+			Date startDate = start.getClientDate();
+			Date stopDate = null;
+			if (stop != null) {
+				stopDate = stop.getClientDate();
+				if (stop.day) {
+					stopDate = DateUtil.addDayMinuteDelta(stopDate, 1, 0);
+				}
+				if (!stopDate.after(startDate)) {
+					stopDate = null;
+				}
+			}
+			String position = getPosition(startValue);
+			String label = getLabel(lookup(values, chartDefinition.getLabelFieldId(), startValue));
+			if (CommonUtil.isEmptyString(label)) {
+				label = CommonUtil.isEmptyString(position) ? chart.vo.getTitle() : position;
+			}
+			StringBuilder tooltip = new StringBuilder(label);
+			if (!CommonUtil.isEmptyString(position) && !position.equals(label)) {
+				tooltip.append(" (").append(position).append(")");
+			}
+			TimelineEvent event = new TimelineEvent();
+			event.setData(new ChartEvent(label, tooltip.toString()));
+			event.setStartDate(startDate);
+			if (stopDate != null) {
+				event.setEndDate(stopDate);
+			}
+			event.setEditable(false);
+			timelineModel.add(event);
+			Date end = stopDate != null ? stopDate : startDate;
+			first = first == null || startDate.before(first) ? startDate : first;
+			last = last == null || end.after(last) ? end : last;
+		}
+		if (first != null) {
+			chart.timelineModel = timelineModel;
+			chart.setRange(first, last);
+		}
+	}
+
+	/**
+	 * The value of another field that belongs to the given value: the one of the same visit, form and index, or the one of
+	 * the same visit and form if the other field is not in a series section.
+	 */
+	private ECRFFieldChartValueVO lookup(HashMap<Long, LinkedHashMap<String, ECRFFieldChartValueVO>> values, Long ecrfFieldId, ECRFFieldChartValueVO value) {
+		if (ecrfFieldId == null) {
+			return null;
+		}
+		LinkedHashMap<String, ECRFFieldChartValueVO> fieldValues = values.get(ecrfFieldId);
+		if (fieldValues == null) {
+			return null;
+		}
+		ECRFFieldChartValueVO result = fieldValues.get(getKey(value.getVisitId(), value.getRepeatIndex(), value.getIndex()));
+		if (result == null && value.getIndex() != null) {
+			result = fieldValues.get(getKey(value.getVisitId(), value.getRepeatIndex(), null));
+		}
+		return result;
+	}
+
+	private void move(Long id, PositionMovement movement) {
+		try {
+			WebUtil.getServiceLocator().getTrialService().moveEcrfChart(WebUtil.getAuthentication(), id, movement);
+			if (out != null && id.equals(out.getId())) {
+				out = WebUtil.getServiceLocator().getTrialService().getEcrfChart(WebUtil.getAuthentication(), id);
+				initIn();
+			}
+			initSets();
+		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+		} catch (AuthenticationException e) {
+			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+			WebUtil.publishException(e);
+		}
+	}
+
+	/**
+	 * Towards the end of the list.
+	 */
+	public void moveDown(Long id) {
+		move(id, PositionMovement.UP);
+	}
+
+	/**
+	 * Towards the start of the list (the lower position).
+	 */
+	public void moveUp(Long id) {
+		move(id, PositionMovement.DOWN);
+	}
+
+	@Override
+	public String resetAction() {
+		out = null;
+		initIn();
+		initSets();
+		return RESET_OUTCOME;
+	}
+
+	public void setLinePer(String linePer) {
+		definition.setLinePer(CommonUtil.isEmptyString(linePer) ? null : LinePer.valueOf(linePer));
+	}
+
+	public void setListEntryId(Long listEntryId) {
+		this.listEntryId = listEntryId;
+	}
+
+	public void setType(String type) {
+		if (!CommonUtil.isEmptyString(type)) {
+			in.setType(ECRFChartType.valueOf(type));
+		}
+	}
+
+	@Override
+	public String updateAction() {
+		in.setDefinition(definition.toJson());
+		try {
+			out = WebUtil.getServiceLocator().getTrialService().updateEcrfChart(WebUtil.getAuthentication(), in);
+			initIn();
+			initSets();
+			addOperationSuccessMessage(MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
+			return UPDATE_OUTCOME;
+		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+		} catch (AuthenticationException e) {
+			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+			WebUtil.publishException(e);
+		}
+		return ERROR_OUTCOME;
+	}
+}

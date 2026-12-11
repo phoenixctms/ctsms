@@ -2082,7 +2082,7 @@ PrimeFaces.widget.LineChart = PrimeFaces.widget.BaseWidget.extend({
       };
       this.cfg.axes.yaxis.tickRenderer = $.jqplot.CanvasAxisTickRenderer;
       this.cfg.axes.yaxis.tickOptions = {
-        formatString : '%d',
+        formatString : this.jq.hasClass('ctsms-chart-decimal') ? '%.1f' : '%d',
       };
 
       if (this.cfg.breakOnNull) {

@@ -191,6 +191,17 @@
 					</p:tab>
 
 					<p:tab
+						id="probandecrfcharts"
+						rendered="#{sessionScopeBean.probandVisibleTabSet.contains('probandecrfcharts')}"
+						disabled="#{!probandBean.created}"
+						titleStyleClass="ctsms-tabtitle"
+						title="#{messages.probandecrfcharts_tab_label}">
+						<c:if test="#{applicationScopeBean.isTabBuilt('probandecrfcharts')}">
+							<ui:include src="/META-INF/includes/proband/probandEcrfCharts.xhtml" />
+						</c:if>
+					</p:tab>
+
+					<p:tab
 						id="bankaccounts"
 						rendered="#{sessionScopeBean.probandVisibleTabSet.contains('bankaccounts')}"
 						disabled="#{!probandBean.created}"

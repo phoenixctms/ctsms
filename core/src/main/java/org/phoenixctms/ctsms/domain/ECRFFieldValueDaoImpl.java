@@ -19,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TimeZone;
 
 import org.hibernate.criterion.CriteriaSpecification;
@@ -486,6 +487,22 @@ public class ECRFFieldValueDaoImpl
 		if (sort) {
 			applySortOrders(false, null, ecrfFieldCriteria, ecrfFieldValueCriteria);
 		}
+		return ecrfFieldValueCriteria.list();
+	}
+
+	/**
+	 * The values of the given eCRF fields of a proband, for all visits, forms and series indexes, oldest first (so with an
+	 * audit trail the last one of a visit, form and index is the current value).
+	 */
+	@Override
+	protected Collection<ECRFFieldValue> handleFindByListEntryEcrfFields(Long probandListEntryId, Set<Long> ecrfFieldIds) throws Exception {
+		if (ecrfFieldIds == null || ecrfFieldIds.size() == 0) {
+			return new ArrayList<ECRFFieldValue>();
+		}
+		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria(null);
+		ecrfFieldValueCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
+		ecrfFieldValueCriteria.add(Restrictions.in("ecrfField.id", ecrfFieldIds));
+		ecrfFieldValueCriteria.addOrder(Order.asc("id"));
 		return ecrfFieldValueCriteria.list();
 	}
 

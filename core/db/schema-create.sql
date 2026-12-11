@@ -2100,6 +2100,19 @@
         primary key (ID)
     );
 
+    create table ecrf_chart (
+        ID BIGINT not null,
+        TITLE CHARACTER VARYING(1024) not null,
+        TYPE CHARACTER VARYING(1024) not null,
+        DEFINITION TEXT not null,
+        POSITION BIGINT not null,
+        VERSION BIGINT not null,
+        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
+        TRIAL_FK BIGINT not null,
+        MODIFIED_USER_FK BIGINT not null,
+        primary key (ID)
+    );
+
     create table ecrf_field (
         ID BIGINT not null,
         SECTION CHARACTER VARYING(1024),
@@ -3793,6 +3806,16 @@
 
     alter table ecrf 
         add constraint ecrf_TRIAL_FKC 
+        foreign key (TRIAL_FK) 
+        references TRIAL;
+
+    alter table ecrf_chart 
+        add constraint ecrf_chart_MODIFIED_USER_FKC 
+        foreign key (MODIFIED_USER_FK) 
+        references users;
+
+    alter table ecrf_chart 
+        add constraint ecrf_chart_TRIAL_FKC 
         foreign key (TRIAL_FK) 
         references TRIAL;
 
