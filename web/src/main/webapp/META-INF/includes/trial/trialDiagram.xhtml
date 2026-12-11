@@ -12,16 +12,9 @@
 	<ui:composition>
 		<h:panelGrid columns="1" cellpadding="0"
 			styleClass="ctsms-content-panelgrid">
-			<p:panel>
-				<h:panelGroup id="#{diagramId}" layout="block">
-					<div id="trial_#{diagramId}" class="ctsms-trial-diagram"></div>
-					<script type="text/javascript">
-						showTrialDiagram('#{diagramId}', #{diagramBean.json});
-					</script>
-				</h:panelGroup>
-			</p:panel>
-			<p:toolbar>
-				<p:toolbarGroup align="left" rendered="#{showDepartmentFilter}">
+			<p:panel rendered="#{showDepartmentFilter}">
+				<h:panelGrid columns="2" cellpadding="2"
+					columnClasses="ctsms-label-for-column,ctsms-input-column">
 					<h:outputLabel for="#{diagramId}_department" value="#{triallabels.trial_diagram_department_label}" />
 					<p:selectOneMenu id="#{diagramId}_department"
 						value="#{diagramBean.departmentId}" required="false"
@@ -36,7 +29,17 @@
 						<p:ajax process="@this" listener="#{diagramBean.loadDiagram}"
 							update="#{diagramId}" />
 					</p:selectOneMenu>
-				</p:toolbarGroup>
+				</h:panelGrid>
+			</p:panel>
+			<p:panel>
+				<h:panelGroup id="#{diagramId}" layout="block">
+					<div id="trial_#{diagramId}" class="ctsms-trial-diagram"></div>
+					<script type="text/javascript">
+						showTrialDiagram('#{diagramId}', #{diagramBean.json});
+					</script>
+				</h:panelGroup>
+			</p:panel>
+			<p:toolbar>
 				<p:toolbarGroup align="right">
 					<p:commandButton process="@this"
 						actionListener="#{diagramBean.loadDiagram}"

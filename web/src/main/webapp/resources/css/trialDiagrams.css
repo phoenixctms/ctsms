@@ -9,18 +9,6 @@
 	text-align: center;
 }
 
-.ctsms-trial-diagram-legend {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
-	margin: 4px 0;
-	font-size: 11px;
-}
-
-.ctsms-trial-diagram-legend .ctsms-activity-legend-label {
-	margin-right: 12px;
-}
-
 .ctsms-trial-diagram-swatch {
 	background-color: #ffffff;
 	border: 1px solid #a0a0a0;
@@ -57,15 +45,9 @@
 /* scrolls in both directions, below the column labels */
 .ctsms-trial-matrix {
 	overflow: auto;
-	width: fit-content;
-	max-width: 100%;
+	min-width: 0;
 	max-height: 600px;
-	margin: 0 auto;
 	padding-right: 20px; /* for the scroll bar */
-	box-sizing: border-box;
-	background-color: #ffffff;
-	border: 1px solid #dcdcdc;
-	border-radius: 4px;
 }
 
 .ctsms-trial-matrix canvas {
