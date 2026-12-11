@@ -56,6 +56,7 @@ public abstract class TrialDiagramBeanBase extends ManagedBeanBase {
 	protected static class Enrollments {
 
 		private final LinkedHashMap<Long, Enrollment> probands = new LinkedHashMap<Long, Enrollment>();
+		private final long listed;
 		private final Set<String> consentStatuses = getStatuses(SettingCodes.RECRUITMENT_CONSENT_STATUSES, DefaultSettings.RECRUITMENT_CONSENT_STATUSES);
 		private final Set<String> screenedStatuses = getStatuses(SettingCodes.RECRUITMENT_SCREENED_STATUSES, DefaultSettings.RECRUITMENT_SCREENED_STATUSES);
 		private final Set<String> screeningFailureStatuses = getStatuses(SettingCodes.RECRUITMENT_SCREENING_FAILURE_STATUSES,
@@ -74,6 +75,8 @@ public abstract class TrialDiagramBeanBase extends ManagedBeanBase {
 		}
 
 		protected Enrollments(Long trialId) throws AuthenticationException, AuthorisationException, ServiceException {
+			// also probands whose enrollment statuses were all deleted
+			listed = WebUtil.getServiceLocator().getTrialService().getProbandListEntryCount(WebUtil.getAuthentication(), trialId, null, null, null, true);
 			HashMap<Long, String> statusTypes = new HashMap<Long, String>();
 			Iterator<ProbandListStatusTypeVO> typeIt = WebUtil.getServiceLocator().getSelectionSetService().getAllProbandListStatusTypes(WebUtil.getAuthentication(), null).iterator();
 			while (typeIt.hasNext()) {
@@ -127,7 +130,6 @@ public abstract class TrialDiagramBeanBase extends ManagedBeanBase {
 				boolean enrolled = proband.enrolled != null;
 				boolean screened = enrolled || proband.isAny(screenedStatuses) || proband.isAny(screeningFailureStatuses);
 				boolean consent = screened || proband.isAny(consentStatuses);
-				result[0]++;
 				result[1] += consent ? 1 : 0;
 				result[2] += screened ? 1 : 0;
 				result[3] += !enrolled && screeningFailureStatuses.contains(proband.lastStatus) ? 1 : 0;
@@ -135,6 +137,7 @@ public abstract class TrialDiagramBeanBase extends ManagedBeanBase {
 				result[5] += enrolled && droppedOutStatuses.contains(proband.lastStatus) ? 1 : 0;
 				result[6] += completed ? 1 : 0;
 			}
+			result[0] = (int) Math.max(listed, probands.size());
 			return result;
 		}
 	}

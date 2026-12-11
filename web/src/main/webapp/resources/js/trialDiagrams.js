@@ -96,14 +96,19 @@ function _drawTrialBars(root, title, bars, legend, width) {
 	};
 	var height = 24;
 	var svg = _appendActivitySvg(body, title, width, margin.top + bars.length * height + margin.bottom).style('max-width', width + 'px');
-	var max = d3.max(bars, function(bar) {
-		return bar.value;
-	}) || 1;
-	var x = d3.scaleLinear().domain([ 0, max ]).range([ 0, width - margin.left - margin.right ]);
+	// amounts can be negative
+	var values = [ 0 ];
+	bars.forEach(function(bar) {
+		values.push(bar.value);
+		if (bar.part != null) {
+			values.push(bar.part);
+		}
+	});
+	var x = d3.scaleLinear().domain([ d3.min(values), Math.max(d3.max(values), 1) ]).range([ margin.left, width - margin.right ]);
 	bars.forEach(function(bar, i) {
 		var y = margin.top + i * height;
 		var append = function(value, color) {
-			svg.append('rect').attr('x', margin.left).attr('y', y + 3).attr('width', Math.max(0, x(value))).attr('height', height - 6).attr('fill', color);
+			svg.append('rect').attr('x', Math.min(x(0), x(value))).attr('y', y + 3).attr('width', Math.abs(x(value) - x(0))).attr('height', height - 6).attr('fill', color);
 		};
 		svg.append('text').attr('x', margin.left - 8).attr('y', y + 16).attr('text-anchor', 'end').text(_clipTrialLabel(bar.label, 42)).append('title').text(bar.label);
 		if (bar.part != null) {
@@ -112,9 +117,9 @@ function _drawTrialBars(root, title, bars, legend, width) {
 		} else {
 			append(bar.value, TRIAL_DIAGRAM_COLOR);
 		}
-		svg.append('text').attr('x', margin.left + Math.max(0, x(bar.value)) + 6).attr('y', y + 16).text(bar.text);
+		svg.append('text').attr('x', Math.max(x(0), x(bar.value)) + 6).attr('y', y + 16).text(bar.text);
 	});
-	_appendActivityTick(svg, margin.left, margin.top, margin.left, margin.top + bars.length * height);
+	_appendActivityTick(svg, x(0), margin.top, x(0), margin.top + bars.length * height);
 }
 
 function _drawRecruitmentDiagram(root, data, width) {
@@ -161,7 +166,7 @@ function _drawRecruitmentProgress(root, data, width) {
 		    time : Math.min(end, today),
 		    month : month,
 		    count : enrolled.filter(function(day) {
-			    return day < end;
+			    return day < end && day <= today;
 		    }).length
 		});
 	}
