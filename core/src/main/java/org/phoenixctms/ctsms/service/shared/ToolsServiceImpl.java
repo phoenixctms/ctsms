@@ -542,6 +542,30 @@ public class ToolsServiceImpl
 		return probandGroups;
 	}
 
+	/**
+	 * Visits of all trials, for the search criterion editor.
+	 */
+	@Override
+	protected Collection<VisitOutVO> handleCompleteVisit(AuthenticationVO auth, String nameInfix, Integer limit) throws Exception {
+		CoreUtil.setUser(auth, this.getUserDao());
+		VisitDao visitDao = this.getVisitDao();
+		Collection visits = visitDao.findVisits(nameInfix, limit);
+		visitDao.toVisitOutVOCollection(visits);
+		return visits;
+	}
+
+	/**
+	 * Proband groups of all trials, for the search criterion editor.
+	 */
+	@Override
+	protected Collection<ProbandGroupOutVO> handleCompleteProbandGroup(AuthenticationVO auth, String nameInfix, Integer limit) throws Exception {
+		CoreUtil.setUser(auth, this.getUserDao());
+		ProbandGroupDao probandGroupDao = this.getProbandGroupDao();
+		Collection probandGroups = probandGroupDao.findProbandGroups(nameInfix, limit);
+		probandGroupDao.toProbandGroupOutVOCollection(probandGroups);
+		return probandGroups;
+	}
+
 	@Override
 	protected Collection<VisitOutVO> handleCompleteVisit(AuthenticationVO auth, String tokenInfix, String titleInfix, Long trialId, Integer limit)
 			throws Exception {
