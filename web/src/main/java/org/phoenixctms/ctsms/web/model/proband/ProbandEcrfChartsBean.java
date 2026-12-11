@@ -67,8 +67,8 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		private Date rangeEnd;
 		private CartesianChartModel lineModel;
 		private ArrayList<Color> seriesColors = new ArrayList<Color>();
-		private Integer minY;
-		private Integer maxY;
+		private Double minY;
+		private Double maxY;
 		private boolean decimal;
 		private boolean days = true;
 		private boolean timeOfDay = true;
@@ -81,11 +81,7 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 			return lineModel;
 		}
 
-		public long getMaxX() {
-			return rangeEnd.getTime();
-		}
-
-		public Integer getMaxY() {
+		public Double getMaxY() {
 			return maxY;
 		}
 
@@ -93,11 +89,7 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 			return message;
 		}
 
-		public long getMinX() {
-			return rangeStart.getTime();
-		}
-
-		public Integer getMinY() {
+		public Double getMinY() {
 			return minY;
 		}
 
@@ -218,6 +210,8 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 
 	private final static long RANGE_SINGLE_MARGIN_MILLIS = 12l * 60l * 60l * 1000l;
 	private final static long RANGE_MIN_MARGIN_MILLIS = 60l * 1000l;
+	// the line chart widget draws seven ticks at its height (see .ctsms-chart)
+	private final static double Y_AXIS_INTERVALS = 6.0d;
 	private final static Color[] SERIES_COLORS = { Color.STEELBLUE, Color.DARKORANGE, Color.SEAGREEN, Color.CRIMSON, Color.MEDIUMPURPLE, Color.GOLDENROD, Color.TEAL,
 			Color.SADDLEBROWN };
 	private final static InputFieldType[] DATE_FIELD_TYPES = { InputFieldType.DATE, InputFieldType.TIMESTAMP };
@@ -227,6 +221,18 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 	private final static InputFieldType[] LABEL_FIELD_TYPES = { InputFieldType.SINGLE_LINE_TEXT, InputFieldType.MULTI_LINE_TEXT, InputFieldType.AUTOCOMPLETE,
 			InputFieldType.SELECT_ONE_DROPDOWN, InputFieldType.SELECT_ONE_RADIO_H, InputFieldType.SELECT_ONE_RADIO_V, InputFieldType.SELECT_MANY_H, InputFieldType.SELECT_MANY_V,
 			InputFieldType.INTEGER, InputFieldType.FLOAT };
+
+	/**
+	 * The title shown in the eCRF, or the name of the input field.
+	 */
+	private static String getFieldTitle(ECRFFieldOutVO ecrfField) {
+		if (!CommonUtil.isEmptyString(ecrfField.getTitle())) {
+			return ecrfField.getTitle();
+		} else if (!CommonUtil.isEmptyString(ecrfField.getField().getTitle())) {
+			return ecrfField.getField().getTitle();
+		}
+		return ecrfField.getField().getName();
+	}
 
 	private static String getKey(Long visitId, Long repeatIndex, Long index) {
 		return visitId + ":" + repeatIndex + ":" + index;
@@ -250,11 +256,12 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 	/**
 	 * Without a date, the time of day is put on the first day of the epoch: such a chart shows the course of a day.
 	 */
-	private static Moment getMoment(ECRFFieldChartValueVO date, ECRFFieldChartValueVO time) {
+	private static Moment getMoment(ECRFFieldChartValueVO date, ECRFFieldChartValueVO time, LinkedHashMap<Long, ECRFFieldOutVO> ecrfFields) {
 		int[] timeOfDay = getTimeOfDay(time);
 		if (date != null) {
 			if (date.getTimestampValue() != null) {
-				return new Moment(date.getTimestampValue(), true, false, false);
+				// a timestamp is an instant only if its field is entered in the time zone of the user
+				return new Moment(date.getTimestampValue(), ecrfFields.get(date.getEcrfFieldId()).getField().isUserTimeZone(), false, false);
 			} else if (date.getDateValue() != null) {
 				if (timeOfDay != null) {
 					return new Moment(setTimeOfDay(date.getDateValue(), timeOfDay), false, false, false);
@@ -431,7 +438,7 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 			return chart;
 		}
 		if (ECRFChartType.TIMELINE.equals(vo.getType())) {
-			loadTimeline(chart, chartDefinition, values);
+			loadTimeline(chart, chartDefinition, values, ecrfFields);
 		} else {
 			loadLines(chart, chartDefinition, values, ecrfFields);
 		}
@@ -741,11 +748,11 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 			while (it.hasNext()) {
 				ECRFFieldChartValueVO value = it.next();
 				Number y = value.getFloatValue() != null ? (Number) value.getFloatValue() : (Number) value.getLongValue();
-				Moment x = getMoment(lookup(values, chartDefinition.getDateFieldId(), value), lookup(values, chartDefinition.getTimeFieldId(), value));
+				Moment x = getMoment(lookup(values, chartDefinition.getDateFieldId(), value), lookup(values, chartDefinition.getTimeFieldId(), value), ecrfFields);
 				if (y == null || x == null) {
 					continue;
 				}
-				String label = ecrfFields.get(valueFieldId).getField().getName();
+				String label = getFieldTitle(ecrfFields.get(valueFieldId));
 				if (LinePer.VISIT.equals(chartDefinition.getLinePer()) && value.getVisitToken() != null) {
 					label += " - " + Messages.getMessage(MessageCodes.ECRF_CHART_VISIT_LABEL, value.getVisitToken());
 				} else if (LinePer.FORM.equals(chartDefinition.getLinePer()) && value.getRepeatIndex() != null) {
@@ -787,12 +794,18 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 			chart.seriesColors.add(colorsIt.next());
 		}
 		chart.setRange(first, last);
-		chart.decimal = decimal;
-		chart.minY = (int) Math.floor(min);
-		chart.maxY = (int) Math.ceil(max);
-		if (chart.maxY.equals(chart.minY)) {
-			chart.maxY = chart.maxY + 1;
+		// the y axis gets Y_AXIS_INTERVALS intervals of a round step, so the tick labels are round values
+		double step = Math.pow(10.0d, Math.floor(Math.log10(Math.max((max - min) / Y_AXIS_INTERVALS, decimal ? 0.01d : 1.0d))));
+		double factor = 1.0d;
+		while (true) {
+			chart.minY = Math.floor(min / (step * factor)) * step * factor;
+			chart.maxY = chart.minY + Y_AXIS_INTERVALS * step * factor;
+			if (chart.maxY >= max) {
+				break;
+			}
+			factor = factor < 2.0d ? 2.0d : (factor < 5.0d ? 5.0d : factor * 2.0d);
 		}
+		chart.decimal = step * factor < 1.0d;
 	}
 
 	private void loadListEntries() {
@@ -827,7 +840,8 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 	 * One bar per start date: from the start to the stop date (to the end of the stop day, if it has no time), a point without
 	 * a stop date.
 	 */
-	private void loadTimeline(Chart chart, EcrfChartDefinition chartDefinition, HashMap<Long, LinkedHashMap<String, ECRFFieldChartValueVO>> values) {
+	private void loadTimeline(Chart chart, EcrfChartDefinition chartDefinition, HashMap<Long, LinkedHashMap<String, ECRFFieldChartValueVO>> values,
+			LinkedHashMap<Long, ECRFFieldOutVO> ecrfFields) {
 		LinkedHashMap<String, ECRFFieldChartValueVO> startValues = values.get(chartDefinition.getStartDateFieldId());
 		if (startValues == null) {
 			return;
@@ -838,11 +852,11 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		Iterator<ECRFFieldChartValueVO> it = startValues.values().iterator();
 		while (it.hasNext()) {
 			ECRFFieldChartValueVO startValue = it.next();
-			Moment start = getMoment(startValue, lookup(values, chartDefinition.getStartTimeFieldId(), startValue));
+			Moment start = getMoment(startValue, lookup(values, chartDefinition.getStartTimeFieldId(), startValue), ecrfFields);
 			if (start == null) {
 				continue;
 			}
-			Moment stop = getMoment(lookup(values, chartDefinition.getStopDateFieldId(), startValue), lookup(values, chartDefinition.getStopTimeFieldId(), startValue));
+			Moment stop = getMoment(lookup(values, chartDefinition.getStopDateFieldId(), startValue), lookup(values, chartDefinition.getStopTimeFieldId(), startValue), ecrfFields);
 			Date startDate = start.getClientDate();
 			Date stopDate = null;
 			if (stop != null) {

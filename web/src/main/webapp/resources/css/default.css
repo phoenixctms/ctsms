@@ -1341,6 +1341,16 @@ div.timeline-event-content {
 	height: 400px !important;
 }
 
+/* blocks instead of a table: a timeline in a table cell widens the cell beyond the window */
+.ctsms-ecrf-charts>.ui-panel {
+	margin: 2px;
+}
+
+.ctsms-ecrf-chart-message {
+	display: block;
+	padding: 4px;
+}
+
 .ctsms-ecrf-section-series {
 	border-style: dashed;
 }
