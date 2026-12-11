@@ -145,9 +145,9 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 			return message == null && timelineModel != null;
 		}
 
-		private void setRange(Date first, Date last) {
+		private void setRange(Date first, Date last, long marginDivisor) {
 			long span = last.getTime() - first.getTime();
-			long margin = span == 0l ? RANGE_SINGLE_MARGIN_MILLIS : Math.max(span / 20l, RANGE_MIN_MARGIN_MILLIS);
+			long margin = span == 0l ? RANGE_SINGLE_MARGIN_MILLIS : Math.max(span / marginDivisor, RANGE_MIN_MARGIN_MILLIS);
 			rangeStart = new Date(first.getTime() - margin);
 			rangeEnd = new Date(last.getTime() + margin);
 		}
@@ -210,6 +210,8 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 
 	private final static long RANGE_SINGLE_MARGIN_MILLIS = 12l * 60l * 60l * 1000l;
 	private final static long RANGE_MIN_MARGIN_MILLIS = 60l * 1000l;
+	private final static long LINE_RANGE_MARGIN_DIVISOR = 20l;
+	private final static long TIMELINE_RANGE_MARGIN_DIVISOR = 8l;
 	// the line chart widget draws seven ticks at its height (see .ctsms-chart)
 	private final static double Y_AXIS_INTERVALS = 6.0d;
 	private final static double Y_AXIS_EPSILON = 1.0e-6d;
@@ -795,7 +797,7 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 			chart.lineModel.addSeries(series);
 			chart.seriesColors.add(colorsIt.next());
 		}
-		chart.setRange(first, last);
+		chart.setRange(first, last, LINE_RANGE_MARGIN_DIVISOR);
 		// the y axis gets Y_AXIS_INTERVALS intervals of a round step, so the tick labels are round values
 		double base = Math.pow(10.0d, Math.floor(Math.log10(Math.max((max - min) / Y_AXIS_INTERVALS, decimal ? 0.1d : 1.0d))));
 		double step = base;
@@ -896,7 +898,8 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		}
 		if (first != null) {
 			chart.timelineModel = timelineModel;
-			chart.setRange(first, last);
+			// wider than for a line chart: the navigation buttons of the timeline cover its right edge
+			chart.setRange(first, last, TIMELINE_RANGE_MARGIN_DIVISOR);
 		}
 	}
 
