@@ -649,7 +649,7 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		testFailed(job + " failed");
 	}
 
-	@Test(description = "Enter two entries of the repeatable eCRF: the first one by selecting the eCRF, the second one with 'Add another entry'. Each entry has to keep its own value.")
+	@Test(description = "Enter two entries of the repeatable eCRF: the first one by selecting the eCRF, the second one with 'Add another form'. Each entry has to keep its own value.")
 	public void test_12_enter_repeatable_ecrf_entries() throws Throwable {
 		load(getUrl("/trial/trial.jsf?trialid=" + trial.getId()));
 		clickTab("tabView:trialecrfstatusentries");
@@ -661,13 +661,13 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		int rowNum = 0;
 		clickDatatableRow(ECRF_LIST_ID, rowNum);
 		Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "eCRF name"), REPEATABLE_ECRF_NAME, "eCRF name of row " + rowNum + ":");
-		Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "Entry"), "1", "entry number of the first entry:");
+		Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "Form"), "1", "entry number of the first entry:");
 		if (!saveRepeatableEcrfValue(REPEATABLE_ECRF_VALUES[0])) {
 			return;
 		}
 		Assert.assertEquals(getEcrfListEntryNumbers().toString(), "[1]", "eCRF list rows with one entry:");
 		clickButton("tabView:trialecrfstatusentry_form:addEcrfEntry");
-		Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "Entry"), "2", "entry number of the second entry:");
+		Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "Form"), "2", "entry number of the second entry:");
 		Assert.assertEquals(getRepeatableEcrfValue(), "", "value of the new entry:");
 		if (!saveRepeatableEcrfValue(REPEATABLE_ECRF_VALUES[1])) {
 			return;
@@ -675,20 +675,20 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		Assert.assertEquals(getEcrfListEntryNumbers().toString(), "[1, 2]", "eCRF list rows with two entries:");
 		for (int i = 0; i < REPEATABLE_ECRF_VALUES.length; i++) {
 			clickDatatableRow(ECRF_LIST_ID, rowNum + i);
-			Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "Entry"), Integer.toString(i + 1), "entry number of row " + (rowNum + i) + ":");
+			Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "Form"), Integer.toString(i + 1), "entry number of row " + (rowNum + i) + ":");
 			Assert.assertEquals(getRepeatableEcrfValue(), REPEATABLE_ECRF_VALUES[i], "value of entry " + (i + 1) + ":");
 		}
 		testOK(REPEATABLE_ECRF_VALUES.length + " entries of eCRF " + REPEATABLE_ECRF_NAME + " saved");
 	}
 
 	/**
-	 * The "Entry" column of the rows shown in the eCRF list.
+	 * The "Form" column of the rows shown in the eCRF list.
 	 */
 	private ArrayList<String> getEcrfListEntryNumbers() {
 		ArrayList<String> result = new ArrayList<String>();
 		int index = 0;
 		Iterator<WebElement> it = getChromeDriver().findElements(By.xpath("//div[@id='" + ECRF_LIST_ID + "']//thead//tr[@role='row']//th")).iterator();
-		while (it.hasNext() && !"Entry".equals(it.next().getText())) {
+		while (it.hasNext() && !"Form".equals(it.next().getText())) {
 			index++;
 		}
 		it = getChromeDriver().findElements(By.xpath("//tbody[@id='" + ECRF_LIST_ID + "_data']/tr[@data-ri]")).iterator();
