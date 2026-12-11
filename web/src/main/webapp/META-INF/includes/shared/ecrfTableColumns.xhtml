@@ -48,7 +48,7 @@
 			<f:facet name="header">
 				<h:outputText value="#{triallabels.ecrf_list_repeat_number_column}" />
 			</f:facet>
-			<h:outputText value="#{repeatNumber}" />
+			<h:outputText value="##{repeatNumber}" rendered="#{not empty repeatNumber}" />
 		</p:column>
 		<p:column rendered="#{showVisits}" filterBy="#{ecrf.vo.visits.title}">
 			<f:facet name="header">

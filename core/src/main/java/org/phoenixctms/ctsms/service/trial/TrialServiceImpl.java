@@ -9342,8 +9342,15 @@ public class TrialServiceImpl
 		HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>>> statusEntryVOMap = new HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>>>();
 		HashMap<Long, SignatureVO> signatureVOMap = new HashMap<Long, SignatureVO>();
 		HashMap<Long, InputFieldImageVO> inputFieldImageVOMap = new HashMap<Long, InputFieldImageVO>();
+		// no section given: the whole form
 		ServiceUtil.populateEcrfPDFVOMaps(listEntryVO, ecrfVO, visitVO, repeatIndex, blank,
-				getEcrfFieldValues(listEntryVO, ecrfVO, visitVO, repeatIndex, section, null, blank, false, false, null, null).getPageValues(),
+				(CommonUtil.isEmptyString(section) ? ServiceUtil.getEcrfFieldValues(listEntryVO, ecrfVO, visitVO, repeatIndex, blank, false, false, null, null,
+						this.getECRFFieldDao(),
+						this.getECRFFieldValueDao(),
+						this.getInputFieldSelectionSetValueDao(),
+						this.getECRFFieldStatusEntryDao(),
+						this.getECRFFieldStatusTypeDao())
+						: getEcrfFieldValues(listEntryVO, ecrfVO, visitVO, repeatIndex, section, null, blank, false, false, null, null)).getPageValues(),
 				listEntryVOs, ecrfVOs, visitVOs, valueVOMap, logVOMap, listEntryTagValuesVOMap, statusEntryVOMap, signatureVOMap, inputFieldImageVOMap,
 				this.getInputFieldDao(),
 				this.getECRFFieldValueDao(),
