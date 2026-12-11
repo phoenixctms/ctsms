@@ -184,7 +184,8 @@ public final class ProbandResource extends ServiceResourceBase {
 			@QueryParam("load_all_js_values") Boolean loadAllJsValues, @QueryParam("query") String query, @Context UriInfo uriInfo)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		PSFUriPart psf = new PSFUriPart(uriInfo, "visit_id", "active", "active_signup", "sort", "load_all_js_values", "query");
-		InquiryValuesOutVO values = WebUtil.getServiceLocator().getProbandService().getInquiryValues(auth, trialId, visitId, active, activeSignup, id, sort, loadAllJsValues,
+		InquiryValuesOutVO values = WebUtil.getServiceLocator().getProbandService().getInquiryValues(auth, trialId, visitId, active, activeSignup, id,
+				sort == null ? true : sort.booleanValue(), loadAllJsValues == null ? false : loadAllJsValues.booleanValue(),
 				query, psf);
 		return new JsValuesOutVOPage<InquiryValueOutVO, InquiryValueJsonVO>(values.getPageValues(), values.getJsValues(), psf);
 	}
