@@ -34,6 +34,7 @@ import org.phoenixctms.ctsms.domain.MassMailTypeDao;
 import org.phoenixctms.ctsms.domain.PrivacyConsentStatusTypeDao;
 import org.phoenixctms.ctsms.domain.ProbandCategoryDao;
 import org.phoenixctms.ctsms.domain.ProbandDao;
+import org.phoenixctms.ctsms.domain.ProbandGroupDao;
 import org.phoenixctms.ctsms.domain.ProbandListEntryTagDao;
 import org.phoenixctms.ctsms.domain.ProbandTagDao;
 import org.phoenixctms.ctsms.domain.SponsoringTypeDao;
@@ -48,6 +49,7 @@ import org.phoenixctms.ctsms.domain.TrialStatusTypeDao;
 import org.phoenixctms.ctsms.domain.TrialTagDao;
 import org.phoenixctms.ctsms.domain.TrialTypeDao;
 import org.phoenixctms.ctsms.domain.UserDao;
+import org.phoenixctms.ctsms.domain.VisitDao;
 import org.phoenixctms.ctsms.domain.VisitScheduleItemDao;
 import org.phoenixctms.ctsms.enumeration.CriterionValueType;
 import org.phoenixctms.ctsms.enumeration.DBModule;
@@ -183,6 +185,8 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 	private MassMailStatusTypeDao massMailStatusTypeDao;
 	private MassMailTypeDao massMailTypeDao;
 	private VisitScheduleItemDao visitScheduleItemDao;
+	private VisitDao visitDao;
+	private ProbandGroupDao probandGroupDao;
 
 	protected CriterionParser() {
 	}
@@ -1169,6 +1173,22 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 			unfolded = new ArrayList<CriterionInstantVO>();
 		}
 		return unfolded;
+	}
+
+	public VisitDao getVisitDao() {
+		return visitDao;
+	}
+
+	public void setVisitDao(VisitDao visitDao) {
+		this.visitDao = visitDao;
+	}
+
+	public ProbandGroupDao getProbandGroupDao() {
+		return probandGroupDao;
+	}
+
+	public void setProbandGroupDao(ProbandGroupDao probandGroupDao) {
+		this.probandGroupDao = probandGroupDao;
 	}
 
 	public VisitScheduleItemDao getVisitScheduleItemDao() {
