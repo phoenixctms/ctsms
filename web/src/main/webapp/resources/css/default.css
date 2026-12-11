@@ -594,8 +594,7 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 
 /* section list: like a selected datatable row, the selected section is framed in the theme's active colour
    (--ctsms-active-color, see common.js) instead of the theme highlight; sections with hidden unsaved values
-   have a light shade of the theme's active background (--ctsms-active-background, the colour of the legend
-   of unsaved field values) */
+   have a light shade of the theme's active background (the look of the legend of unsaved field values) */
 .ctsms-ecrf-section-filter-panel .ui-selectonemenu-items tr.ui-state-highlight {
 	background: none;
 	color: inherit;
@@ -618,7 +617,10 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 }
 
 .ctsms-ecrf-section-filter-panel .ui-selectonemenu-items tr:has(.ctsms-ecrf-section-drafts) {
-	background: color-mix(in srgb, var(--ctsms-active-background, transparent) 45%, transparent);
+	/* the active background of the theme (colour or image), half covered with the content background */
+	--ctsms-section-drafts-cover: color-mix(in srgb, var(--ctsms-content-background, #ffffff) 50%, transparent);
+	background: linear-gradient(var(--ctsms-section-drafts-cover), var(--ctsms-section-drafts-cover)),
+		var(--ctsms-active-background-image, none) 50% 50% repeat-x var(--ctsms-active-background, transparent);
 }
 
 .ctsms-ecrf-section-drafts .ui-icon {
