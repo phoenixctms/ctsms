@@ -544,6 +544,16 @@
 												itemValue="#{selectItem.value}" />
 
 											<p:column>
+												<!-- hidden unsaved values of the section -->
+												<h:panelGroup
+													rendered="#{trialEcrfStatusEntryBean.ecrfFieldValueBean.getSectionHiddenDraftCount(sectionProgress) gt 0}">
+													<span class="ui-icon ui-icon-pencil"
+														style="display: inline-block; vertical-align: middle;"></span>
+													<h:outputText
+														value="#{trialEcrfStatusEntryBean.ecrfFieldValueBean.getSectionHiddenDraftCount(sectionProgress)}" />
+												</h:panelGroup>
+											</p:column>
+											<p:column>
 												<h:outputText value="#{sectionProgress.sectionLocalized}" />
 											</p:column>
 											<p:column>
@@ -574,7 +584,7 @@
 
 
 											<p:ajax
-												update=":tabView:trialecrfstatusentry_form:ecrffield_input_grid,:tabView:trialecrfstatusentry_form:clear_section_message"
+												update=":tabView:trialecrfstatusentry_form:section_filter,:tabView:trialecrfstatusentry_form:ecrffield_input_grid,:tabView:trialecrfstatusentry_form:clear_section_message"
 												oncomplete="FieldCalculation.handleInitInputFieldVariables(xhr, status, args)"
 												listener="#{trialEcrfStatusEntryBean.handleFilterSectionChange}" />
 										</p:selectOneMenu>

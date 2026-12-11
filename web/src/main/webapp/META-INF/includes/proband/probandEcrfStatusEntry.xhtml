@@ -445,6 +445,16 @@
 												itemValue="#{selectItem.value}" />
 
 											<p:column>
+												<!-- hidden unsaved values of the section -->
+												<h:panelGroup
+													rendered="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.getSectionHiddenDraftCount(sectionProgress) gt 0}">
+													<span class="ui-icon ui-icon-pencil"
+														style="display: inline-block; vertical-align: middle;"></span>
+													<h:outputText
+														value="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.getSectionHiddenDraftCount(sectionProgress)}" />
+												</h:panelGroup>
+											</p:column>
+											<p:column>
 												<h:outputText value="#{sectionProgress.sectionLocalized}" />
 											</p:column>
 											<p:column>
@@ -474,7 +484,7 @@
 											</p:column>
 
 											<p:ajax
-												update=":tabView:probandecrfstatusentry_form:ecrffield_input_grid,:tabView:probandecrfstatusentry_form:clear_section_message"
+												update=":tabView:probandecrfstatusentry_form:section_filter,:tabView:probandecrfstatusentry_form:ecrffield_input_grid,:tabView:probandecrfstatusentry_form:clear_section_message"
 												oncomplete="FieldCalculation.handleInitInputFieldVariables(xhr, status, args)"
 												listener="#{probandEcrfStatusEntryBean.handleFilterSectionChange}" />
 										</p:selectOneMenu>

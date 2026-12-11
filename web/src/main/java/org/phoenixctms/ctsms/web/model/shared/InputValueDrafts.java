@@ -15,7 +15,7 @@ import org.phoenixctms.ctsms.util.CommonUtil;
 
 /**
  * Keeps the entered but not yet saved input values of a value form (tags, inquiries, eCRF fields)
- * while the form shows only a page or a Find fields result of all fields.
+ * while the form shows only a page, a Find fields result or (eCRF) a section of all fields.
  *
  * @param <K> key of a value, e.g. the tag id
  * @param <V> the input value VO
@@ -76,6 +76,13 @@ public abstract class InputValueDrafts<K, V> {
 	public void clear() {
 		drafts.clear();
 		notSaveableKeys.clear();
+	}
+
+	/**
+	 * @return all drafts, shown or not, saveable or not
+	 */
+	public ArrayList<V> getDrafts() {
+		return new ArrayList<V>(drafts.values());
 	}
 
 	public int getHiddenDraftCount(Collection<V> shownValues) {

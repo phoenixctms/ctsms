@@ -873,8 +873,8 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	}
 
 	public void handleFilterSectionChange() {
-		//ecrfFieldValueBean.setVisit(visit != null ? visit.getId() : null);
-		ecrfFieldValueBean.changeRootEntity(ecrf == null ? null : ecrf.getId());
+		// unsaved values of the section left are kept as drafts
+		ecrfFieldValueBean.handleFilterSectionChange();
 		addMessages();
 	}
 
@@ -1277,7 +1277,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 			ecrfFieldValueBean.setFilterSectionProgress(match);
 			Long matchIndex = match.getSelectionIndex();
 			if (selectionIndex == null ? matchIndex != null : !selectionIndex.equals(matchIndex)) {
-				ecrfFieldValueBean.changeRootEntity(ecrf == null ? null : ecrf.getId());
+				ecrfFieldValueBean.handleFilterSectionChange();
 			}
 		}
 	}
