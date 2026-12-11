@@ -1680,5 +1680,39 @@ if get_database_version() < '010901043' then
 
 end if;
 
+if get_database_version() < '010901044' then
+
+  -- charts of eCRF field values, defined per trial and shown for each of its probands (proband eCRF charts tab):
+  create table ecrf_chart (
+    ID BIGINT not null,
+    TITLE CHARACTER VARYING(1024) not null,
+    TYPE CHARACTER VARYING(1024) not null,
+    DEFINITION TEXT not null,
+    POSITION BIGINT not null,
+    VERSION BIGINT not null,
+    MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
+    TRIAL_FK BIGINT not null,
+    MODIFIED_USER_FK BIGINT not null,
+    primary key (ID)
+  );
+  alter table ecrf_chart
+    add constraint ecrf_chart_TRIAL_FKC
+    foreign key (TRIAL_FK)
+    references TRIAL;
+  alter table ecrf_chart
+    add constraint ecrf_chart_MODIFIED_USER_FKC
+    foreign key (MODIFIED_USER_FK)
+    references USERS;
+  create index ecrf_chart_trial_fk on ecrf_chart (trial_fk);
+
+  -- show the new proband tab for existing users:
+  update USERS set VISIBLE_PROBAND_TAB_LIST = replace(VISIBLE_PROBAND_TAB_LIST, 'probandecrfstatusentries', 'probandecrfstatusentries,probandecrfcharts')
+    where VISIBLE_PROBAND_TAB_LIST like '%probandecrfstatusentries%'
+    and VISIBLE_PROBAND_TAB_LIST not like '%probandecrfcharts%';
+
+  perform set_database_version('010901044');
+
+end if;
+
 end
 $$;

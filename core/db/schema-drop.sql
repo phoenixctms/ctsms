@@ -839,6 +839,12 @@
     alter table ecrf 
         drop constraint ecrf_TRIAL_FKC;
 
+    alter table ecrf_chart 
+        drop constraint ecrf_chart_MODIFIED_USER_FKC;
+
+    alter table ecrf_chart 
+        drop constraint ecrf_chart_TRIAL_FKC;
+
     alter table ecrf_field 
         drop constraint ecrf_field_MODIFIED_USER_FKC;
 
@@ -1338,6 +1344,8 @@
     drop table course_renewal cascade;
 
     drop table ecrf cascade;
+
+    drop table ecrf_chart cascade;
 
     drop table ecrf_field cascade;
 

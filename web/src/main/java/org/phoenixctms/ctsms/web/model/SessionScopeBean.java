@@ -2151,6 +2151,7 @@ public class SessionScopeBean implements FilterItemsStore {
 			probandTabTitleMap.put("trialparticipations", Messages.getString(MessageCodes.TRIAL_PARTICIPATIONS_TAB_TITLE));
 			probandTabTitleMap.put("probandvisitschedule", Messages.getString(MessageCodes.PROBAND_VISIT_SCHEDULE_TAB_TITLE));
 			probandTabTitleMap.put("probandecrfstatusentries", Messages.getString(MessageCodes.PROBANDECRFSTATUSENTRIES_TAB_LABEL));
+			probandTabTitleMap.put("probandecrfcharts", Messages.getString(MessageCodes.PROBANDECRFCHARTS_TAB_LABEL));
 			probandTabTitleMap.put("bankaccounts", Messages.getString(MessageCodes.BANK_ACCOUNTS_TAB_TITLE));
 			probandTabTitleMap.put("moneytransfers", Messages.getString(MessageCodes.MONEY_TRANSFERS_TAB_TITLE));
 			probandTabTitleMap.put("probandjobs", Messages.getString(MessageCodes.PROBAND_JOBS_TAB_TITLE));

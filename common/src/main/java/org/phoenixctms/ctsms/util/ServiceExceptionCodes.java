@@ -969,4 +969,16 @@ public interface ServiceExceptionCodes {
 	public final static String ACTIVITY_INTERVAL_REQUIRED = "activity_interval_required";
 	public final static String ACTIVITY_INTERVAL_END_BEFORE_START = "activity_interval_end_before_start";
 	public final static String ACTIVITY_INTERVAL_TOO_LONG = "activity_interval_too_long";
+	public final static String INVALID_ECRF_CHART_ID = "invalid_ecrf_chart_id";
+	public final static String ECRF_CHART_TITLE_REQUIRED = "ecrf_chart_title_required";
+	public final static String ECRF_CHART_TRIAL_CHANGED = "ecrf_chart_trial_changed";
+	public final static String ECRF_CHART_DEFINITION_INVALID = "ecrf_chart_definition_invalid";
+	public final static String ECRF_CHART_ECRF_REQUIRED = "ecrf_chart_ecrf_required";
+	public final static String ECRF_CHART_WRONG_ECRF = "ecrf_chart_wrong_ecrf";
+	public final static String ECRF_CHART_FIELD_WRONG_ECRF = "ecrf_chart_field_wrong_ecrf";
+	public final static String ECRF_CHART_FIELD_TYPE_NOT_ALLOWED = "ecrf_chart_field_type_not_allowed";
+	public final static String ECRF_CHART_START_DATE_FIELD_REQUIRED = "ecrf_chart_start_date_field_required";
+	public final static String ECRF_CHART_DATE_FIELD_REQUIRED = "ecrf_chart_date_field_required";
+	public final static String ECRF_CHART_VALUE_FIELD_REQUIRED = "ecrf_chart_value_field_required";
+	public final static String ECRF_CHART_VALUES_FIELD_WRONG_TRIAL = "ecrf_chart_values_field_wrong_trial";
 }

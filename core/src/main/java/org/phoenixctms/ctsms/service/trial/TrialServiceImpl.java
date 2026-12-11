@@ -41,6 +41,7 @@ import java.util.regex.Pattern;
 import org.hibernate.LockMode;
 import org.phoenixctms.ctsms.adapt.EcrfFieldJsVariableNameCollisionFinder;
 import org.phoenixctms.ctsms.adapt.EcrfFieldMoveAdapter;
+import org.phoenixctms.ctsms.adapt.EcrfChartMoveAdapter;
 import org.phoenixctms.ctsms.adapt.EcrfFieldPositionCollisionFinder;
 import org.phoenixctms.ctsms.adapt.EcrfFieldRefCollisionFinder;
 import org.phoenixctms.ctsms.adapt.EcrfFieldSeriesCollisionFinder;
@@ -90,6 +91,7 @@ import org.phoenixctms.ctsms.email.NotificationMessageTemplateParameters;
 import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.enumeration.ECRFFieldStatusQueue;
+import org.phoenixctms.ctsms.enumeration.ECRFChartType;
 import org.phoenixctms.ctsms.enumeration.ECRFValidationStatus;
 import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.enumeration.InputFieldL10nTarget;
@@ -135,6 +137,7 @@ import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DefaultMessages;
 import org.phoenixctms.ctsms.util.DefaultProbandListStatusReasons;
 import org.phoenixctms.ctsms.util.DefaultSettings;
+import org.phoenixctms.ctsms.util.EcrfChartDefinition;
 import org.phoenixctms.ctsms.util.InputFieldL10nKeyUsage;
 import org.phoenixctms.ctsms.util.InputFieldL10nTextUtil;
 import org.phoenixctms.ctsms.util.JavaScriptCompressor;
@@ -163,6 +166,9 @@ import org.phoenixctms.ctsms.vo.CourseOutVO;
 import org.phoenixctms.ctsms.vo.DepartmentVO;
 import org.phoenixctms.ctsms.vo.DutyRosterTurnOutVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldInVO;
+import org.phoenixctms.ctsms.vo.ECRFChartInVO;
+import org.phoenixctms.ctsms.vo.ECRFChartOutVO;
+import org.phoenixctms.ctsms.vo.ECRFFieldChartValueVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldL10nTextChangeVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldOutVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldStatusEntryInVO;
@@ -5187,6 +5193,11 @@ public class TrialServiceImpl
 				logSystemMessage(course, result, now, user, SystemMessageCodes.TRIAL_DELETED_COURSE_UPDATED, courseVO, original, journalEntryDao);
 			}
 			trial.getCourses().clear();
+			ECRFChartDao ecrfChartDao = this.getECRFChartDao();
+			Iterator<ECRFChart> ecrfChartsIt = ecrfChartDao.findByTrial(trial.getId()).iterator();
+			while (ecrfChartsIt.hasNext()) {
+				ecrfChartDao.remove(ecrfChartsIt.next());
+			}
 			ServiceUtil.removeNotifications(trial.getNotifications(), notificationDao, notificationRecipientDao);
 			trialDao.remove(trial);
 			logSystemMessage(user, result, now, user, SystemMessageCodes.TRIAL_DELETED, result, null, journalEntryDao);
@@ -9413,6 +9424,225 @@ public class TrialServiceImpl
 			AuthenticationVO auth, Long probandListEntryTagId, PositionMovement movement)
 			throws Exception {
 		return (new ProbandListEntryTagMoveAdapter(this.getJournalEntryDao(), this.getProbandListEntryTagDao(), this.getTrialDao())).move(probandListEntryTagId, movement);
+	}
+
+	private final static InputFieldType[] ECRF_CHART_DATE_FIELD_TYPES = { InputFieldType.DATE, InputFieldType.TIMESTAMP };
+	private final static InputFieldType[] ECRF_CHART_TIME_FIELD_TYPES = { InputFieldType.TIME };
+	private final static InputFieldType[] ECRF_CHART_VALUE_FIELD_TYPES = { InputFieldType.INTEGER, InputFieldType.FLOAT };
+	private final static InputFieldType[] ECRF_CHART_LABEL_FIELD_TYPES = { InputFieldType.SINGLE_LINE_TEXT, InputFieldType.MULTI_LINE_TEXT, InputFieldType.AUTOCOMPLETE,
+			InputFieldType.SELECT_ONE_DROPDOWN, InputFieldType.SELECT_ONE_RADIO_H, InputFieldType.SELECT_ONE_RADIO_V, InputFieldType.SELECT_MANY_H, InputFieldType.SELECT_MANY_V,
+			InputFieldType.INTEGER, InputFieldType.FLOAT };
+
+	private void checkEcrfChartField(Long ecrfFieldId, ECRF ecrf, InputFieldType[] allowedTypes) throws ServiceException {
+		if (ecrfFieldId != null) {
+			ECRFFieldDao ecrfFieldDao = this.getECRFFieldDao();
+			ECRFField ecrfField = CheckIDUtil.checkEcrfFieldId(ecrfFieldId, ecrfFieldDao);
+			if (!ecrf.equals(ecrfField.getEcrf())) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_CHART_FIELD_WRONG_ECRF, ecrfFieldDao.toECRFFieldOutVO(ecrfField).getUniqueName(),
+						this.getECRFDao().toECRFOutVO(ecrf).getUniqueName());
+			}
+			InputFieldType fieldType = ecrfField.getField().getFieldType();
+			for (int i = 0; i < allowedTypes.length; i++) {
+				if (allowedTypes[i].equals(fieldType)) {
+					return;
+				}
+			}
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_CHART_FIELD_TYPE_NOT_ALLOWED, ecrfFieldDao.toECRFFieldOutVO(ecrfField).getUniqueName(),
+					L10nUtil.getInputFieldTypeName(Locales.USER, fieldType.name()));
+		}
+	}
+
+	/**
+	 * Checks the chart top-down (trial, eCRF, eCRF fields) and writes the definition back in normalized form, without the
+	 * fields the chart type does not use.
+	 */
+	private void checkEcrfChartInput(ECRFChartInVO chartIn, Trial trial) throws ServiceException {
+		if (CommonUtil.isEmptyString(chartIn.getTitle())) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_CHART_TITLE_REQUIRED);
+		}
+		EcrfChartDefinition definition;
+		try {
+			definition = EcrfChartDefinition.fromJson(chartIn.getDefinition());
+		} catch (RuntimeException e) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_CHART_DEFINITION_INVALID, e.getMessage());
+		}
+		if (definition.getEcrfId() == null) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_CHART_ECRF_REQUIRED);
+		}
+		ECRF ecrf = CheckIDUtil.checkEcrfId(definition.getEcrfId(), this.getECRFDao());
+		if (!trial.equals(ecrf.getTrial())) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_CHART_WRONG_ECRF, CommonUtil.trialOutVOToString(this.getTrialDao().toTrialOutVO(trial)));
+		}
+		if (ECRFChartType.TIMELINE.equals(chartIn.getType())) {
+			if (definition.getStartDateFieldId() == null) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_CHART_START_DATE_FIELD_REQUIRED);
+			}
+			checkEcrfChartField(definition.getStartDateFieldId(), ecrf, ECRF_CHART_DATE_FIELD_TYPES);
+			checkEcrfChartField(definition.getStartTimeFieldId(), ecrf, ECRF_CHART_TIME_FIELD_TYPES);
+			checkEcrfChartField(definition.getStopDateFieldId(), ecrf, ECRF_CHART_DATE_FIELD_TYPES);
+			checkEcrfChartField(definition.getStopTimeFieldId(), ecrf, ECRF_CHART_TIME_FIELD_TYPES);
+			checkEcrfChartField(definition.getLabelFieldId(), ecrf, ECRF_CHART_LABEL_FIELD_TYPES);
+			definition.setDateFieldId(null);
+			definition.setTimeFieldId(null);
+			definition.getValueFieldIds().clear();
+			definition.setLinePer(null);
+		} else {
+			if (definition.getDateFieldId() == null) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_CHART_DATE_FIELD_REQUIRED);
+			}
+			if (definition.getValueFieldIds().size() == 0) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_CHART_VALUE_FIELD_REQUIRED);
+			}
+			checkEcrfChartField(definition.getDateFieldId(), ecrf, ECRF_CHART_DATE_FIELD_TYPES);
+			checkEcrfChartField(definition.getTimeFieldId(), ecrf, ECRF_CHART_TIME_FIELD_TYPES);
+			Iterator<Long> valueFieldIdsIt = definition.getValueFieldIds().iterator();
+			while (valueFieldIdsIt.hasNext()) {
+				checkEcrfChartField(valueFieldIdsIt.next(), ecrf, ECRF_CHART_VALUE_FIELD_TYPES);
+			}
+			definition.setStartDateFieldId(null);
+			definition.setStartTimeFieldId(null);
+			definition.setStopDateFieldId(null);
+			definition.setStopTimeFieldId(null);
+			definition.setLabelFieldId(null);
+		}
+		chartIn.setDefinition(definition.toJson());
+	}
+
+	@Override
+	protected ECRFChartOutVO handleAddEcrfChart(AuthenticationVO auth, ECRFChartInVO newEcrfChart) throws Exception {
+		// lock the trial before reading the next position:
+		Trial trial = CheckIDUtil.checkTrialId(newEcrfChart.getTrialId(), this.getTrialDao(), LockMode.PESSIMISTIC_WRITE);
+		checkEcrfChartInput(newEcrfChart, trial);
+		ECRFChartDao ecrfChartDao = this.getECRFChartDao();
+		ECRFChart ecrfChart = ecrfChartDao.eCRFChartInVOToEntity(newEcrfChart);
+		Long maxPosition = ecrfChartDao.findMaxPosition(trial.getId());
+		ecrfChart.setPosition(maxPosition == null ? CommonUtil.LIST_INITIAL_POSITION : maxPosition.longValue() + 1l);
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		User user = CoreUtil.getUser();
+		CoreUtil.modifyVersion(ecrfChart, now, user);
+		ecrfChart = ecrfChartDao.create(ecrfChart);
+		ECRFChartOutVO result = ecrfChartDao.toECRFChartOutVO(ecrfChart);
+		ServiceUtil.logSystemMessage(trial, result.getTrial(), now, user, SystemMessageCodes.ECRF_CHART_CREATED, result, null, this.getJournalEntryDao());
+		return result;
+	}
+
+	@Override
+	protected ECRFChartOutVO handleDeleteEcrfChart(AuthenticationVO auth, Long ecrfChartId) throws Exception {
+		ECRFChartDao ecrfChartDao = this.getECRFChartDao();
+		ECRFChart ecrfChart = CheckIDUtil.checkEcrfChartId(ecrfChartId, ecrfChartDao);
+		Trial trial = ecrfChart.getTrial();
+		ECRFChartOutVO result = ecrfChartDao.toECRFChartOutVO(ecrfChart);
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		User user = CoreUtil.getUser();
+		ecrfChartDao.remove(ecrfChart);
+		ServiceUtil.logSystemMessage(trial, result.getTrial(), now, user, SystemMessageCodes.ECRF_CHART_DELETED, result, null, this.getJournalEntryDao());
+		return result;
+	}
+
+	@Override
+	protected ECRFChartOutVO handleGetEcrfChart(AuthenticationVO auth, Long ecrfChartId) throws Exception {
+		ECRFChartDao ecrfChartDao = this.getECRFChartDao();
+		return ecrfChartDao.toECRFChartOutVO(CheckIDUtil.checkEcrfChartId(ecrfChartId, ecrfChartDao));
+	}
+
+	@Override
+	protected Collection<ECRFChartOutVO> handleGetEcrfChartList(AuthenticationVO auth, Long trialId) throws Exception {
+		CheckIDUtil.checkTrialId(trialId, this.getTrialDao());
+		ECRFChartDao ecrfChartDao = this.getECRFChartDao();
+		Collection ecrfCharts = ecrfChartDao.findByTrial(trialId);
+		ecrfChartDao.toECRFChartOutVOCollection(ecrfCharts);
+		return ecrfCharts;
+	}
+
+	/**
+	 * The current values of the given eCRF fields of a proband, for all visits, forms (repeat index) and series indexes.
+	 */
+	@Override
+	protected Collection<ECRFFieldChartValueVO> handleGetEcrfFieldChartValues(AuthenticationVO auth, Long probandListEntryId, Set<Long> ecrfFieldIds) throws Exception {
+		ProbandListEntry listEntry = CheckIDUtil.checkProbandListEntryId(probandListEntryId, this.getProbandListEntryDao());
+		ECRFFieldDao ecrfFieldDao = this.getECRFFieldDao();
+		HashSet<Long> checkedEcrfFieldIds = new HashSet<Long>();
+		if (ecrfFieldIds != null) {
+			Iterator<Long> ecrfFieldIdsIt = ecrfFieldIds.iterator();
+			while (ecrfFieldIdsIt.hasNext()) {
+				Long ecrfFieldId = ecrfFieldIdsIt.next();
+				if (ecrfFieldId != null) {
+					ECRFField ecrfField = CheckIDUtil.checkEcrfFieldId(ecrfFieldId, ecrfFieldDao);
+					if (!listEntry.getTrial().equals(ecrfField.getTrial())) {
+						throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_CHART_VALUES_FIELD_WRONG_TRIAL, ecrfFieldId.toString());
+					}
+					checkedEcrfFieldIds.add(ecrfFieldId);
+				}
+			}
+		}
+		// oldest first: with an audit trail, the last value of a field, visit, form and index is the current one
+		LinkedHashMap<String, ECRFFieldChartValueVO> result = new LinkedHashMap<String, ECRFFieldChartValueVO>();
+		Iterator<ECRFFieldValue> it = this.getECRFFieldValueDao().findByListEntryEcrfFields(probandListEntryId, checkedEcrfFieldIds).iterator();
+		while (it.hasNext()) {
+			ECRFFieldValue ecrfFieldValue = it.next();
+			ECRFFieldChartValueVO chartValue = new ECRFFieldChartValueVO();
+			chartValue.setEcrfFieldId(ecrfFieldValue.getEcrfField().getId());
+			Visit visit = ecrfFieldValue.getVisit();
+			if (visit != null) {
+				chartValue.setVisitId(visit.getId());
+				chartValue.setVisitToken(visit.getToken());
+			}
+			chartValue.setRepeatIndex(ecrfFieldValue.getRepeatIndex());
+			chartValue.setIndex(ecrfFieldValue.getIndex());
+			InputFieldValue value = ecrfFieldValue.getValue();
+			if (value != null) {
+				chartValue.setTextValue(value.getStringValue());
+				chartValue.setLongValue(value.getLongValue());
+				chartValue.setFloatValue(value.getFloatValue());
+				chartValue.setDateValue(value.getDateValue());
+				chartValue.setTimeValue(value.getTimeValue());
+				chartValue.setTimestampValue(value.getTimestampValue());
+				StringBuilder selectionValueNames = new StringBuilder();
+				Iterator<InputFieldSelectionSetValue> selectionValuesIt = value.getSelectionValues().iterator();
+				while (selectionValuesIt.hasNext()) {
+					InputFieldSelectionSetValue selectionValue = selectionValuesIt.next();
+					if (selectionValueNames.length() > 0) {
+						selectionValueNames.append(", ");
+					}
+					selectionValueNames.append(selectionValue.isLocalized() ? L10nUtil.getInputFieldSelectionSetValueName(Locales.USER, selectionValue.getNameL10nKey())
+							: selectionValue.getNameL10nKey());
+				}
+				if (selectionValueNames.length() > 0) {
+					chartValue.setSelectionValueNames(selectionValueNames.toString());
+				}
+			}
+			String key = chartValue.getEcrfFieldId() + ":" + chartValue.getVisitId() + ":" + chartValue.getRepeatIndex() + ":" + chartValue.getIndex();
+			result.remove(key);
+			result.put(key, chartValue);
+		}
+		return new ArrayList<ECRFFieldChartValueVO>(result.values());
+	}
+
+	@Override
+	protected ECRFChartOutVO handleMoveEcrfChart(AuthenticationVO auth, Long ecrfChartId, PositionMovement movement) throws Exception {
+		return (new EcrfChartMoveAdapter(this.getJournalEntryDao(), this.getECRFChartDao(), this.getTrialDao())).move(ecrfChartId, movement);
+	}
+
+	@Override
+	protected ECRFChartOutVO handleUpdateEcrfChart(AuthenticationVO auth, ECRFChartInVO modifiedEcrfChart) throws Exception {
+		// the trial is locked first, like when adding or moving a chart:
+		Trial trial = CheckIDUtil.checkTrialId(modifiedEcrfChart.getTrialId(), this.getTrialDao(), LockMode.PESSIMISTIC_WRITE);
+		ECRFChartDao ecrfChartDao = this.getECRFChartDao();
+		ECRFChart originalEcrfChart = CheckIDUtil.checkEcrfChartId(modifiedEcrfChart.getId(), ecrfChartDao);
+		if (!trial.equals(originalEcrfChart.getTrial())) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_CHART_TRIAL_CHANGED);
+		}
+		checkEcrfChartInput(modifiedEcrfChart, trial);
+		ECRFChartOutVO original = ecrfChartDao.toECRFChartOutVO(originalEcrfChart);
+		ecrfChartDao.evict(originalEcrfChart);
+		ECRFChart ecrfChart = ecrfChartDao.eCRFChartInVOToEntity(modifiedEcrfChart);
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		User user = CoreUtil.getUser();
+		CoreUtil.modifyVersion(originalEcrfChart, ecrfChart, now, user);
+		ecrfChartDao.update(ecrfChart);
+		ECRFChartOutVO result = ecrfChartDao.toECRFChartOutVO(ecrfChart);
+		ServiceUtil.logSystemMessage(trial, result.getTrial(), now, user, SystemMessageCodes.ECRF_CHART_UPDATED, result, original, this.getJournalEntryDao());
+		return result;
 	}
 
 	@Override

@@ -186,6 +186,14 @@ public final class CheckIDUtil {
 		return dutyRosterTurn;
 	}
 
+	public static ECRFChart checkEcrfChartId(Long ecrfChartId, ECRFChartDao ecrfChartDao) throws ServiceException {
+		ECRFChart ecrfChart = ecrfChartDao.load(ecrfChartId);
+		if (ecrfChart == null) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INVALID_ECRF_CHART_ID, ecrfChartId == null ? null : ecrfChartId.toString());
+		}
+		return ecrfChart;
+	}
+
 	public static ECRFField checkEcrfFieldId(Long ecrfFieldId, ECRFFieldDao ecrfFieldDao) throws ServiceException {
 		ECRFField ecrfField = ecrfFieldDao.load(ecrfFieldId);
 		if (ecrfField == null) {
