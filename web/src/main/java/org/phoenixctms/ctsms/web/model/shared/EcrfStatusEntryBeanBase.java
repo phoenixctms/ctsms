@@ -1131,6 +1131,8 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 
 	@Override
 	public String updateAction() {
+		String selectedSection = ecrfFieldValueBean.getFilterSection();
+		Long selectedIndex = selectionIndex(ecrfFieldValueBean.getFilterSectionProgress());
 		ecrfFieldValueBean.update();
 		initSpecificSets();
 		password = null;
@@ -1141,6 +1143,8 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		// slow?:
 		// filterSections = WebUtil.getEcrfFilterSections(null, ecrfId, WebUtil.getEcrfProgress(ecrfId, listEntryId, true)); // getCachedEcrfProgress(ecrf, probandListEntry));
 		filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, repeatIndex, true);
+		// a new index of a series section may have been saved: select its entry of the new list
+		keepFilterSectionSelection(selectedSection, selectedIndex);
 		if (ecrfStatus == null) {
 			ecrfStatus = WebUtil.getEcrfStatusEntry(listEntryId, ecrfId, visitId, repeatIndex);
 			statusTypes = loadEcrfStatusTypes();
