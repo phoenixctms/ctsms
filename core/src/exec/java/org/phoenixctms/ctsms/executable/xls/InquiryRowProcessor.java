@@ -1,6 +1,7 @@
 package org.phoenixctms.ctsms.executable.xls;
 
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
@@ -10,16 +11,25 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.phoenixctms.ctsms.domain.InputField;
 import org.phoenixctms.ctsms.domain.Inquiry;
 import org.phoenixctms.ctsms.domain.InquiryDao;
+import org.phoenixctms.ctsms.domain.VisitDao;
+import org.phoenixctms.ctsms.domain.VisitType;
+import org.phoenixctms.ctsms.domain.VisitTypeDao;
 import org.phoenixctms.ctsms.fileprocessors.xls.RowProcessor;
 import org.phoenixctms.ctsms.service.trial.TrialService;
 import org.phoenixctms.ctsms.util.CommonUtil;
+import org.phoenixctms.ctsms.util.ServiceUtil;
 import org.phoenixctms.ctsms.vo.InquiryInVO;
 import org.phoenixctms.ctsms.vo.InquiryOutVO;
+import org.phoenixctms.ctsms.vo.VisitInVO;
+import org.phoenixctms.ctsms.vo.VisitOutVO;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class InquiryRowProcessor extends RowProcessor {
 
 	private final static String SHEET_NAME = "inquiries";
+	private final static String DEFAULT_VISIT_TYPE_NAME_L10N_KEY = "screening";
+	private final static float DEFAULT_VISIT_REIMBURSEMENT = 0.0f;
+	private final static String DEFAULT_VISIT_DESCRIPTION = "";
 	// a skipped row removes its inquiry on import (it is missing in the sheet's set), so rows with data but
 	// without position or input field name could be rejected instead of skipped (blank/commented rows are always ignored):
 	private final static boolean REJECT_INCOMPLETE_ROWS = false;
@@ -39,6 +49,7 @@ public class InquiryRowProcessor extends RowProcessor {
 	private final static int JS_VARIABLE_NAME_COLUMN_INDEX = 13;
 	private final static int JS_VALUE_EXPRESSION_COLUMN_INDEX = 14;
 	private final static int JS_OUTPUT_EXPRESSION_COLUMN_INDEX = 15;
+	private final static int VISITS_COLUMN_INDEX = 16;
 	private int refColumnIndex;
 	private int categoryColumnIndex;
 	private int positionColumnIndex;
@@ -55,11 +66,18 @@ public class InquiryRowProcessor extends RowProcessor {
 	private int jsVariableNameColumnIndex;
 	private int jsValueExpressionColumnIndex;
 	private int jsOutputExpressionColumnIndex;
+	private int visitsColumnIndex;
 	private boolean noRefs;
 	private LinkedHashSet<InquiryInVO> inquiries;
 	private HashSet<Long> matchedInquiryIds;
+	private HashMap<String, Long> visitIdMap;
+	private VisitType defaultVisitType;
 	@Autowired
 	protected InquiryDao inquiryDao;
+	@Autowired
+	protected VisitDao visitDao;
+	@Autowired
+	protected VisitTypeDao visitTypeDao;
 	@Autowired
 	protected TrialService trialService;
 
@@ -70,6 +88,7 @@ public class InquiryRowProcessor extends RowProcessor {
 		noRefs = true;
 		inquiries = new LinkedHashSet<InquiryInVO>();
 		matchedInquiryIds = new HashSet<Long>();
+		visitIdMap = new HashMap<String, Long>();
 	}
 
 	/**
@@ -177,6 +196,40 @@ public class InquiryRowProcessor extends RowProcessor {
 		return getColumnValue(values, titleColumnIndex);
 	}
 
+	private String getVisits(String[] values) {
+		return getColumnValue(values, visitsColumnIndex);
+	}
+
+	private Long getVisitId(String visitToken) throws Exception {
+		Long visitId = null;
+		if (!CommonUtil.isEmptyString(visitToken)) {
+			if (!visitIdMap.containsKey(visitToken)) {
+				try {
+					visitId = visitDao.findByTrialTitleToken(context.getEntityId(), null, visitToken).iterator().next().getId();
+				} catch (NoSuchElementException e) {
+					VisitOutVO visitVO = createVisit(visitToken);
+					visitId = visitVO.getId();
+					jobOutput.println("visit '" + visitVO.getUniqueName() + "' created");
+				}
+				visitIdMap.put(visitToken, visitId);
+			} else {
+				visitId = visitIdMap.get(visitToken);
+			}
+		}
+		return visitId;
+	}
+
+	private VisitOutVO createVisit(String visitToken) throws Exception {
+		VisitInVO newVisit = new VisitInVO();
+		newVisit.setToken(visitToken);
+		newVisit.setTitle(visitToken);
+		newVisit.setTrialId(context.getEntityId());
+		newVisit.setTypeId(defaultVisitType != null ? defaultVisitType.getId() : null);
+		newVisit.setReimbursement(DEFAULT_VISIT_REIMBURSEMENT);
+		newVisit.setDescription(DEFAULT_VISIT_DESCRIPTION);
+		return trialService.addVisit(context.getAuth(), newVisit);
+	}
+
 	@Override
 	public void init() throws Throwable {
 		super.init();
@@ -196,6 +249,9 @@ public class InquiryRowProcessor extends RowProcessor {
 		jsVariableNameColumnIndex = JS_VARIABLE_NAME_COLUMN_INDEX;
 		jsValueExpressionColumnIndex = JS_VALUE_EXPRESSION_COLUMN_INDEX;
 		jsOutputExpressionColumnIndex = JS_OUTPUT_EXPRESSION_COLUMN_INDEX;
+		visitsColumnIndex = VISITS_COLUMN_INDEX;
+		defaultVisitType = visitTypeDao.searchUniqueNameL10nKey(DEFAULT_VISIT_TYPE_NAME_L10N_KEY);
+		visitIdMap.clear();
 		noRefs = true;
 		inquiries.clear();
 		matchedInquiryIds.clear();
@@ -221,6 +277,7 @@ public class InquiryRowProcessor extends RowProcessor {
 				.append(getJsVariableName(values))
 				.append(getJsValueExpression(values))
 				.append(getJsOutputExpression(values))
+				.append(getVisits(values))
 				.toHashCode();
 	}
 
@@ -275,6 +332,21 @@ public class InquiryRowProcessor extends RowProcessor {
 		inquiryIn.setJsVariableName(clearJs ? null : jsVariableName);
 		inquiryIn.setJsValueExpression(clearJs ? null : getJsValueExpression(values));
 		inquiryIn.setJsOutputExpression(clearJs ? null : getJsOutputExpression(values));
+		String[] tokens;
+		try {
+			tokens = getVisits(values).split(ServiceUtil.GROUP_VISIT_SPLIT_REGEX_PATTERN);
+		} catch (Exception e) {
+			tokens = new String[] {};
+		}
+		for (int i = 0; i < tokens.length; i++) {
+			String token = tokens[i].trim();
+			if (token != null && token.length() > 0) {
+				Long visitId = getVisitId(token);
+				if (!inquiryIn.getVisitIds().contains(visitId)) {
+					inquiryIn.getVisitIds().add(visitId);
+				}
+			}
+		}
 		String label = "inquiry category " + category + ", position " + position + ", field '" + inputFieldName + "'";
 		if (inquiry != null && !matchedInquiryIds.add(inquiry.getId())) {
 			throw new IllegalArgumentException(label + ": " + (noRefs ? "category and position" : "ref " + ref) + " matched more than once");

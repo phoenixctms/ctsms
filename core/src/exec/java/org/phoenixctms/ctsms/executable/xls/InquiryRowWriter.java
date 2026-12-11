@@ -6,7 +6,9 @@ import java.util.Iterator;
 
 import org.phoenixctms.ctsms.fileprocessors.xls.RowWriter;
 import org.phoenixctms.ctsms.service.trial.TrialService;
+import org.phoenixctms.ctsms.util.ServiceUtil;
 import org.phoenixctms.ctsms.vo.InquiryOutVO;
+import org.phoenixctms.ctsms.vo.VisitOutVO;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class InquiryRowWriter extends RowWriter {
@@ -28,6 +30,7 @@ public class InquiryRowWriter extends RowWriter {
 	private final static int JS_VARIABLE_NAME_COLUMN_INDEX = 13;
 	private final static int JS_VALUE_EXPRESSION_COLUMN_INDEX = 14;
 	private final static int JS_OUTPUT_EXPRESSION_COLUMN_INDEX = 15;
+	private final static int VISITS_COLUMN_INDEX = 16;
 	private int refColumnIndex;
 	private int categoryColumnIndex;
 	private int positionColumnIndex;
@@ -44,6 +47,7 @@ public class InquiryRowWriter extends RowWriter {
 	private int jsVariableNameColumnIndex;
 	private int jsValueExpressionColumnIndex;
 	private int jsOutputExpressionColumnIndex;
+	private int visitsColumnIndex;
 	private int maxColumnIndex;
 	private HashSet<Long> inputFieldIds;
 	@Autowired
@@ -96,6 +100,8 @@ public class InquiryRowWriter extends RowWriter {
 		maxColumnIndex = Math.max(jsValueExpressionColumnIndex, maxColumnIndex);
 		jsOutputExpressionColumnIndex = JS_OUTPUT_EXPRESSION_COLUMN_INDEX;
 		maxColumnIndex = Math.max(jsOutputExpressionColumnIndex, maxColumnIndex);
+		visitsColumnIndex = VISITS_COLUMN_INDEX;
+		maxColumnIndex = Math.max(visitsColumnIndex, maxColumnIndex);
 		inputFieldIds.clear();
 		((XlsExporter) context.getExporter()).getInputFieldRowWriter().init();
 		context.getSpreadSheet(this);
@@ -125,6 +131,7 @@ public class InquiryRowWriter extends RowWriter {
 		values[jsVariableNameColumnIndex] = "variable name";
 		values[jsValueExpressionColumnIndex] = "value expression";
 		values[jsOutputExpressionColumnIndex] = "output expression";
+		values[visitsColumnIndex] = "visits";
 		printRow(values, true);
 		((XlsExporter) context.getExporter()).getInputFieldRowWriter().printHeaderRow();
 		((XlsExporter) context.getExporter()).getSelectionSetValueRowWriter().printHeaderRow();
@@ -158,6 +165,15 @@ public class InquiryRowWriter extends RowWriter {
 			values[jsVariableNameColumnIndex] = inquiry.getJsVariableName();
 			values[jsValueExpressionColumnIndex] = inquiry.getJsValueExpression();
 			values[jsOutputExpressionColumnIndex] = inquiry.getJsOutputExpression();
+			StringBuilder sb = new StringBuilder();
+			Iterator<VisitOutVO> visitsIt = inquiry.getVisits().iterator();
+			while (visitsIt.hasNext()) {
+				if (sb.length() > 0) {
+					sb.append(ServiceUtil.GROUP_VISIT_SPLIT_SEPARATOR);
+				}
+				sb.append(visitsIt.next().getToken());
+			}
+			values[visitsColumnIndex] = sb.toString();
 			printRow(values);
 		}
 	}

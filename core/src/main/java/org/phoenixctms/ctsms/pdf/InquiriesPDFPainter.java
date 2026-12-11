@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -28,6 +29,7 @@ import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InquiriesPDFVO;
 import org.phoenixctms.ctsms.vo.InquiryValueOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryOutVO;
+import org.phoenixctms.ctsms.vo.VisitOutVO;
 import org.phoenixctms.ctsms.vo.ProbandOutVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
 
@@ -37,7 +39,7 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 	protected ArrayList<InquiriesPDFBlock> blocks;
 	protected InquiriesPDFBlockCursor cursor;
 	protected HashMap<Long, HashMap<Long, PDFJpeg>> inputFieldSketchImages;
-	protected HashMap<Long, HashMap<Long, PDFJpeg>> qrCodeImages;
+	protected HashMap<Long, HashMap<Long, HashMap<Long, PDFJpeg>>> qrCodeImages; // by proband, trial and visit (null: inquiries without visit)
 	protected InquiriesPDFVO pdfVO;
 	protected Collection<ProbandOutVO> probandVOs;
 	protected HashMap<Long, Collection<TrialOutVO>> trialVOMap;
@@ -68,7 +70,7 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 		super();
 		blocks = new ArrayList<InquiriesPDFBlock>();
 		inputFieldSketchImages = new HashMap<Long, HashMap<Long, PDFJpeg>>();
-		qrCodeImages = new HashMap<Long, HashMap<Long, PDFJpeg>>();
+		qrCodeImages = new HashMap<Long, HashMap<Long, HashMap<Long, PDFJpeg>>>();
 		pdfVO = new InquiriesPDFVO();
 		cursor = new InquiriesPDFBlockCursor(this);
 		setDrawPageNumbers(Settings.getBoolean(InquiriesPDFSettingCodes.SHOW_PAGE_NUMBERS, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.SHOW_PAGE_NUMBERS));
@@ -324,33 +326,41 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 					Iterator<TrialOutVO> trialIt = trialVOs.iterator();
 					while (trialIt.hasNext()) {
 						TrialOutVO trialVO = trialIt.next();
-						blocks.add(new InquiriesPDFBlock(probandVO, trialVO,
-								qrCodeImages.get(probandVO.getId()) != null ? qrCodeImages.get(probandVO.getId()).get(trialVO.getId()) : null, now, blank));
 						HashMap<Long, Collection<InquiryValueOutVO>> inquiryValueVOMap = valueVOMap.get(probandVO == null ? null : probandVO.getId());
-						if (inquiryValueVOMap != null) {
-							Collection<InquiryValueOutVO> valueVOs = inquiryValueVOMap.get(trialVO.getId());
-							if (valueVOs != null && valueVOs.size() > 0) {
-								boolean first = true;
-								String previousCategory = null;
-								Iterator<InquiryValueOutVO> valueIt = valueVOs.iterator();
-								while (valueIt.hasNext()) {
-									InquiryValueOutVO valueVO = valueIt.next();
-									String category = valueVO.getInquiry().getCategory();
-									if (first) {
-										blocks.add(new InquiriesPDFBlock(category));
-										first = false;
-									} else {
-										if (previousCategory == null ? category == null : previousCategory.equals(category)) {
-										} else {
-											blocks.add(new InquiriesPDFBlock(BlockType.END_OF_CATEGORY, false));
-											blocks.add(new InquiriesPDFBlock(category));
-										}
+						Collection<InquiryValueOutVO> valueVOs = inquiryValueVOMap != null ? inquiryValueVOMap.get(trialVO.getId()) : null;
+						if (valueVOs == null || valueVOs.size() == 0) {
+							blocks.add(new InquiriesPDFBlock(probandVO, trialVO, null, getQRCodeImage(probandVO, trialVO, null), now, blank));
+						} else {
+							// the values come view by view (without visit, then visit by visit), each view starts
+							// a new page with its own head and QR code:
+							boolean first = true;
+							Long previousVisitId = null;
+							String previousCategory = null;
+							Iterator<InquiryValueOutVO> valueIt = valueVOs.iterator();
+							while (valueIt.hasNext()) {
+								InquiryValueOutVO valueVO = valueIt.next();
+								VisitOutVO visitVO = valueVO.getVisit();
+								Long visitId = visitVO != null ? visitVO.getId() : null;
+								String category = valueVO.getInquiry().getCategory();
+								if (first || !(previousVisitId == null ? visitId == null : previousVisitId.equals(visitId))) {
+									if (!first) {
+										blocks.add(new InquiriesPDFBlock(BlockType.END_OF_CATEGORY, false));
 									}
-									blocks.add(new InquiriesPDFBlock(valueVO, getSketchImage(valueVO), blank));
-									previousCategory = category;
+									blocks.add(new InquiriesPDFBlock(probandVO, trialVO, visitVO, getQRCodeImage(probandVO, trialVO, visitId), now, blank));
+									blocks.add(new InquiriesPDFBlock(category));
+									first = false;
+								} else {
+									if (previousCategory == null ? category == null : previousCategory.equals(category)) {
+									} else {
+										blocks.add(new InquiriesPDFBlock(BlockType.END_OF_CATEGORY, false));
+										blocks.add(new InquiriesPDFBlock(category));
+									}
 								}
-								blocks.add(new InquiriesPDFBlock(BlockType.END_OF_CATEGORY, false));
+								blocks.add(new InquiriesPDFBlock(valueVO, getSketchImage(valueVO), blank));
+								previousCategory = category;
+								previousVisitId = visitId;
 							}
+							blocks.add(new InquiriesPDFBlock(BlockType.END_OF_CATEGORY, false));
 						}
 					}
 				}
@@ -422,27 +432,64 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 		return false;
 	}
 
+	protected PDFJpeg getQRCodeImage(ProbandOutVO probandVO, TrialOutVO trialVO, Long visitId) {
+		HashMap<Long, HashMap<Long, PDFJpeg>> probandQrCodeImages = qrCodeImages.get(probandVO.getId());
+		if (probandQrCodeImages != null) {
+			HashMap<Long, PDFJpeg> listEntryQrCodeImages = probandQrCodeImages.get(trialVO.getId());
+			if (listEntryQrCodeImages != null) {
+				return listEntryQrCodeImages.get(visitId);
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * The visits of the proband's inquiry values of the trial (null: inquiries without visit).
+	 */
+	private LinkedHashSet<Long> getVisitIds(ProbandListEntryOutVO listEntry) {
+		LinkedHashSet<Long> result = new LinkedHashSet<Long>();
+		HashMap<Long, Collection<InquiryValueOutVO>> inquiryValueVOMap = valueVOMap != null ? valueVOMap.get(listEntry.getProband().getId()) : null;
+		Collection<InquiryValueOutVO> valueVOs = inquiryValueVOMap != null ? inquiryValueVOMap.get(listEntry.getTrial().getId()) : null;
+		if (valueVOs != null) {
+			Iterator<InquiryValueOutVO> it = valueVOs.iterator();
+			while (it.hasNext()) {
+				VisitOutVO visitVO = it.next().getVisit();
+				result.add(visitVO != null ? visitVO.getId() : null);
+			}
+		}
+		if (result.size() == 0) {
+			result.add(null);
+		}
+		return result;
+	}
+
 	protected boolean putQRCodeImage(ProbandListEntryOutVO listEntry, PDDocument doc) throws Exception {
 		if (listEntry != null && !CommonUtil.isEmptyString(listEntry.getInquirySignupUrl())) {
-			HashMap<Long, PDFJpeg> listEntryQrCodeImages;
+			HashMap<Long, HashMap<Long, PDFJpeg>> probandQrCodeImages;
 			if (qrCodeImages.containsKey(listEntry.getProband().getId())) {
-				listEntryQrCodeImages = qrCodeImages.get(listEntry.getProband().getId());
+				probandQrCodeImages = qrCodeImages.get(listEntry.getProband().getId());
 			} else {
-				listEntryQrCodeImages = new HashMap<Long, PDFJpeg>();
-				qrCodeImages.put(listEntry.getProband().getId(), listEntryQrCodeImages);
+				probandQrCodeImages = new HashMap<Long, HashMap<Long, PDFJpeg>>();
+				qrCodeImages.put(listEntry.getProband().getId(), probandQrCodeImages);
 			}
+			HashMap<Long, PDFJpeg> listEntryQrCodeImages = new HashMap<Long, PDFJpeg>();
+			probandQrCodeImages.put(listEntry.getTrial().getId(), listEntryQrCodeImages);
 			int quality = Settings.getInt(InquiriesPDFSettingCodes.QRCODE_IMAGE_QUALITY, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.QRCODE_IMAGE_QUALITY);
 			int dpi = Settings.getInt(InquiriesPDFSettingCodes.QRCODE_IMAGE_DPI, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.QRCODE_IMAGE_DPI);
 			Color bgColor = Settings.getColor(InquiriesPDFSettingCodes.QRCODE_IMAGE_BG_COLOR, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.QRCODE_IMAGE_BG_COLOR);
 			Color fgColor = Settings.getColor(InquiriesPDFSettingCodes.QRCODE_COLOR, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.QRCODE_COLOR);
-			listEntryQrCodeImages.put(listEntry.getTrial().getId(),
-					PDFJpeg.prepareQRCodeImage(
-							doc,
-							listEntry.getInquirySignupUrl(),
-							Settings.getInt(InquiriesPDFSettingCodes.QRCODE_IMAGE_WIDTH, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.QRCODE_IMAGE_WIDTH),
-							Settings.getInt(InquiriesPDFSettingCodes.QRCODE_IMAGE_HEIGHT, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.QRCODE_IMAGE_HEIGHT),
-							Settings.getInt(InquiriesPDFSettingCodes.QRCODE_IMAGE_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.QRCODE_IMAGE_MARGIN),
-							quality, dpi, bgColor, fgColor));
+			Iterator<Long> visitIdsIt = getVisitIds(listEntry).iterator();
+			while (visitIdsIt.hasNext()) {
+				Long visitId = visitIdsIt.next();
+				listEntryQrCodeImages.put(visitId,
+						PDFJpeg.prepareQRCodeImage(
+								doc,
+								CommonUtil.getInquirySignupUrl(listEntry.getInquirySignupUrl(), visitId),
+								Settings.getInt(InquiriesPDFSettingCodes.QRCODE_IMAGE_WIDTH, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.QRCODE_IMAGE_WIDTH),
+								Settings.getInt(InquiriesPDFSettingCodes.QRCODE_IMAGE_HEIGHT, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.QRCODE_IMAGE_HEIGHT),
+								Settings.getInt(InquiriesPDFSettingCodes.QRCODE_IMAGE_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.QRCODE_IMAGE_MARGIN),
+								quality, dpi, bgColor, fgColor));
+			}
 			return true;
 		}
 		return false;
