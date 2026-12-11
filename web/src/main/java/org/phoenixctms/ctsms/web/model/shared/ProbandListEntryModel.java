@@ -47,6 +47,7 @@ public class ProbandListEntryModel extends LazyDataModelBase<ProbandListEntryOut
 	private static final String CATEGORY_INQUIRY_LABEL = "{0} - {1}.";
 	private static final String INQUIRY_LABEL_WITH_FIELD_NAME = "{0}. {1}";
 	private static final String INQUIRY_LABEL = "{0}.";
+	private static final String INQUIRY_VISIT_LABEL = "{0} ({1})";
 	private static final String CATEGORY_INQUIRY_LABEL_WITH_TRIAL_NAME = "{0} - {1} - {2}.";
 	private static final String INQUIRY_LABEL_WITH_TRIAL_NAME = "{0} - {1}.";
 	private static final String CATEGORY_INQUIRY_TITLE_LABEL_WITH_TRIAL_NAME = "{0} - {1} - {2}. {3}";
@@ -203,7 +204,16 @@ public class ProbandListEntryModel extends LazyDataModelBase<ProbandListEntryOut
 	}
 
 	public String getAllTrialsInquiryValueLabel(InquiryValueOutVO inquiryValue, boolean allTrials) {
-		InquiryOutVO inquiry = inquiryValue == null ? null : inquiryValue.getInquiry();
+		String label = getAllTrialsInquiryLabel(inquiryValue == null ? null : inquiryValue.getInquiry(), allTrials);
+		VisitOutVO visit = inquiryValue == null ? null : inquiryValue.getVisit();
+		if (visit != null) {
+			// an inquiry with visits has a value per visit:
+			return MessageFormat.format(INQUIRY_VISIT_LABEL, label, visit.getToken());
+		}
+		return label;
+	}
+
+	private static String getAllTrialsInquiryLabel(InquiryOutVO inquiry, boolean allTrials) {
 		if (inquiry != null) {
 			String category = inquiry.getCategory();
 			if (CommonUtil.isEmptyString(inquiry.getTitle())) {

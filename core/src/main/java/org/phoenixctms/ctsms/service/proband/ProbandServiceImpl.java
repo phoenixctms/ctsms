@@ -2388,8 +2388,13 @@ public class ProbandServiceImpl
 		CheckIDUtil.checkProbandId(probandId, this.getProbandDao());
 		CheckIDUtil.checkInputFieldId(inputFieldId, this.getInputFieldDao());
 		InquiryValueDao inquiryValueDao = this.getInquiryValueDao();
-		Collection inquiryFieldValues = inquiryValueDao.findByTrialActiveProbandField(trialId, active, activeSignup, probandId, inputFieldId);
-		inquiryValueDao.toInquiryValueOutVOCollection(inquiryFieldValues);
+		ArrayList<InquiryValueOutVO> inquiryFieldValues = new ArrayList<InquiryValueOutVO>();
+		Iterator<InquiryValue> it = inquiryValueDao.findByTrialActiveProbandField(trialId, active, activeSignup, probandId, inputFieldId).iterator();
+		while (it.hasNext()) {
+			inquiryFieldValues.add(inquiryValueDao.toInquiryValueOutVO(it.next()));
+		}
+		// by inquiry and visit:
+		Collections.sort(inquiryFieldValues, new InquiryValueOutVOComparator());
 		return inquiryFieldValues;
 	}
 
