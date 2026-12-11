@@ -20,6 +20,7 @@ import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
 import org.phoenixctms.ctsms.vo.InquiryValueOutVO;
 import org.phoenixctms.ctsms.vo.ProbandOutVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
+import org.phoenixctms.ctsms.vo.VisitOutVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
 
 public class InquiriesPDFBlock extends InputFieldPDFBlock {
@@ -35,6 +36,7 @@ public class InquiriesPDFBlock extends InputFieldPDFBlock {
 	protected InquiryValueOutVO value;
 	protected ProbandOutVO proband;
 	protected TrialOutVO trial;
+	protected VisitOutVO visit;
 	protected String category;
 	protected BlockType type;
 	protected boolean inserted = false;
@@ -56,6 +58,7 @@ public class InquiriesPDFBlock extends InputFieldPDFBlock {
 		value = block.value;
 		proband = block.proband;
 		trial = block.trial;
+		visit = block.visit;
 		category = block.category;
 		this.type = type;
 		now = block.now;
@@ -72,10 +75,11 @@ public class InquiriesPDFBlock extends InputFieldPDFBlock {
 		this.type = BlockType.INPUT_FIELD;
 	}
 
-	public InquiriesPDFBlock(ProbandOutVO proband, TrialOutVO trial, PDFJpeg ximage, Date now, boolean blank) {
+	public InquiriesPDFBlock(ProbandOutVO proband, TrialOutVO trial, VisitOutVO visit, PDFJpeg ximage, Date now, boolean blank) {
 		super();
 		this.proband = proband;
 		this.trial = trial;
+		this.visit = visit;
 		this.ximage = ximage;
 		this.now = now;
 		this.blank = blank;
@@ -329,6 +333,17 @@ public class InquiriesPDFBlock extends InputFieldPDFBlock {
 		return trial;
 	}
 
+	public VisitOutVO getVisit() {
+		return visit;
+	}
+
+	/**
+	 * The trial name, for the inquiries of a visit the visit's name (it contains the trial name).
+	 */
+	protected String getTrialVisitName() {
+		return visit != null ? visit.getUniqueName() : trial.getName();
+	}
+
 	public BlockType getType() {
 		return type;
 	}
@@ -437,7 +452,7 @@ public class InquiriesPDFBlock extends InputFieldPDFBlock {
 			case PAGE_TITLE:
 				height = PDFUtil.renderMultilineText(contentStream, cursor.getFontB(), FontSize.BIG, getTextColor(),
 						L10nUtil.getInquiriesPDFLabel(Locales.INQUIRIES_PDF, InquiriesPDFLabelCodes.PAGE_TITLE, PDFUtil.DEFAULT_LABEL,
-								trial.getName(),
+								getTrialVisitName(),
 								Long.toString(proband.getId()), proband.getInitials(), proband.getName(),
 								proband.getDateOfBirth() != null ? Settings.getSimpleDateFormat(
 										InquiriesPDFSettingCodes.PROBAND_DATE_OF_BIRTH_DATE_PATTERN,
@@ -462,7 +477,7 @@ public class InquiriesPDFBlock extends InputFieldPDFBlock {
 					y -= Settings.getFloat(InquiriesPDFSettingCodes.Y_HEADLINE_INDENT, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.Y_HEADLINE_INDENT);
 					y -= PDFUtil.renderMultilineText(contentStream, cursor.getFontB(), FontSize.LARGE, getTextColor(),
 							L10nUtil.getInquiriesPDFLabel(Locales.INQUIRIES_PDF, InquiriesPDFLabelCodes.HEADLINE, PDFUtil.DEFAULT_LABEL,
-									trial.getName(),
+									getTrialVisitName(),
 									Long.toString(proband.getId()), proband.getInitials(), proband.getName(),
 									proband.getDateOfBirth() != null ? Settings.getSimpleDateFormat(
 											InquiriesPDFSettingCodes.PROBAND_DATE_OF_BIRTH_DATE_PATTERN,
