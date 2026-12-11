@@ -182,6 +182,14 @@
 						<h:outputText
 							value="#{fieldStatusEntry.vo.visit.title}" />
 					</p:column>
+					<p:column sortBy="#{fieldStatusEntry.vo.repeatIndex}">
+						<f:facet name="header">
+							<h:outputText
+								value="#{labels.ecrffieldstatus_repeat_number_column}" />
+						</f:facet>
+						<h:outputText
+							value="#{empty fieldStatusEntry.vo.repeatIndex ? '' : fieldStatusEntry.vo.repeatIndex + 1}" />
+					</p:column>
 					<p:column sortBy="#{fieldStatusEntry.vo.ecrfField.sectionLocalized}"
 						filterBy="#{fieldStatusEntry.vo.ecrfField.section}">
 						<f:facet name="header">
