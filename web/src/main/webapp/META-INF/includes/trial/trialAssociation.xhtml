@@ -45,6 +45,22 @@
 				actionListener="#{trialAssociationBean.handleStratificationChartChange}"
 				update=":tabView:trialassociation_form:association_lists:stratificationChart" />
 
+			<p:remoteCommand process="@this" name="changeRecruitmentDiagram"
+				actionListener="#{trialAssociationBean.handleRecruitmentDiagramChange}"
+				update=":tabView:trialassociation_form:association_lists:recruitmentDiagram" />
+			<p:remoteCommand process="@this" name="changeEcrfMatrixDiagram"
+				actionListener="#{trialAssociationBean.handleEcrfMatrixDiagramChange}"
+				update=":tabView:trialassociation_form:association_lists:ecrfMatrixDiagram" />
+			<p:remoteCommand process="@this" name="changeEcrfIssuesDiagram"
+				actionListener="#{trialAssociationBean.handleEcrfIssuesDiagramChange}"
+				update=":tabView:trialassociation_form:association_lists:ecrfIssuesDiagram" />
+			<p:remoteCommand process="@this" name="changeProbandAttributesDiagram"
+				actionListener="#{trialAssociationBean.handleProbandAttributesDiagramChange}"
+				update=":tabView:trialassociation_form:association_lists:probandAttributesDiagram" />
+			<p:remoteCommand process="@this" name="changeCostsDiagram"
+				actionListener="#{trialAssociationBean.handleCostsDiagramChange}"
+				update=":tabView:trialassociation_form:association_lists:costsDiagram" />
+
 			<h:panelGrid columns="1" cellpadding="0"
 				styleClass="ctsms-content-panelgrid">
 				<p:tabView onTabChange="handleTrialAssociationTabChange(index)"
@@ -633,6 +649,46 @@
 						</h:panelGrid>
 					</p:tab>
 
+
+					<p:tab title="#{triallabels.trial_association_recruitment_diagram_tab_label}">
+						<ui:include src="trialDiagram.xhtml">
+							<ui:param name="diagramId" value="recruitmentDiagram" />
+							<ui:param name="diagramBean" value="#{trialAssociationBean.recruitmentDiagramBean}" />
+							<ui:param name="showDepartmentFilter" value="#{false}" />
+						</ui:include>
+					</p:tab>
+
+					<p:tab title="#{triallabels.trial_association_ecrf_matrix_diagram_tab_label}">
+						<ui:include src="trialDiagram.xhtml">
+							<ui:param name="diagramId" value="ecrfMatrixDiagram" />
+							<ui:param name="diagramBean" value="#{trialAssociationBean.ecrfMatrixDiagramBean}" />
+							<ui:param name="showDepartmentFilter" value="#{true}" />
+						</ui:include>
+					</p:tab>
+
+					<p:tab title="#{triallabels.trial_association_ecrf_issues_diagram_tab_label}">
+						<ui:include src="trialDiagram.xhtml">
+							<ui:param name="diagramId" value="ecrfIssuesDiagram" />
+							<ui:param name="diagramBean" value="#{trialAssociationBean.ecrfIssuesDiagramBean}" />
+							<ui:param name="showDepartmentFilter" value="#{true}" />
+						</ui:include>
+					</p:tab>
+
+					<p:tab title="#{triallabels.trial_association_proband_attributes_diagram_tab_label}">
+						<ui:include src="trialDiagram.xhtml">
+							<ui:param name="diagramId" value="probandAttributesDiagram" />
+							<ui:param name="diagramBean" value="#{trialAssociationBean.probandAttributesDiagramBean}" />
+							<ui:param name="showDepartmentFilter" value="#{false}" />
+						</ui:include>
+					</p:tab>
+
+					<p:tab title="#{triallabels.trial_association_costs_diagram_tab_label}">
+						<ui:include src="trialDiagram.xhtml">
+							<ui:param name="diagramId" value="costsDiagram" />
+							<ui:param name="diagramBean" value="#{trialAssociationBean.costsDiagramBean}" />
+							<ui:param name="showDepartmentFilter" value="#{false}" />
+						</ui:include>
+					</p:tab>
 
 					<p:tab
 						title="#{triallabels.trial_association_randomization_list_codes_tab_label}">

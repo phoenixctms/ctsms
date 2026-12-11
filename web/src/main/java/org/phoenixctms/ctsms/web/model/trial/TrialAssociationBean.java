@@ -34,6 +34,11 @@ public class TrialAssociationBean extends ManagedBeanBase {
 	private EnrollmentChartBean enrollmentChartBean;
 	private DepartmentChartBean departmentChartBean;
 	private StratificationChartBean stratificationChartBean;
+	private RecruitmentDiagramBean recruitmentDiagramBean;
+	private EcrfMatrixDiagramBean ecrfMatrixDiagramBean;
+	private EcrfIssuesDiagramBean ecrfIssuesDiagramBean;
+	private ProbandAttributesDiagramBean probandAttributesDiagramBean;
+	private CostsDiagramBean costsDiagramBean;
 	private RandomizationListCodeLazyModel randomizationListCodeModel;
 
 	public TrialAssociationBean() {
@@ -46,6 +51,11 @@ public class TrialAssociationBean extends ManagedBeanBase {
 		enrollmentChartBean = new EnrollmentChartBean();
 		departmentChartBean = new DepartmentChartBean();
 		stratificationChartBean = new StratificationChartBean();
+		recruitmentDiagramBean = new RecruitmentDiagramBean();
+		ecrfMatrixDiagramBean = new EcrfMatrixDiagramBean();
+		ecrfIssuesDiagramBean = new EcrfIssuesDiagramBean();
+		probandAttributesDiagramBean = new ProbandAttributesDiagramBean();
+		costsDiagramBean = new CostsDiagramBean();
 		randomizationListCodeModel = new RandomizationListCodeLazyModel();
 	}
 
@@ -110,6 +120,26 @@ public class TrialAssociationBean extends ManagedBeanBase {
 		return stratificationChartBean;
 	}
 
+	public RecruitmentDiagramBean getRecruitmentDiagramBean() {
+		return recruitmentDiagramBean;
+	}
+
+	public EcrfMatrixDiagramBean getEcrfMatrixDiagramBean() {
+		return ecrfMatrixDiagramBean;
+	}
+
+	public EcrfIssuesDiagramBean getEcrfIssuesDiagramBean() {
+		return ecrfIssuesDiagramBean;
+	}
+
+	public ProbandAttributesDiagramBean getProbandAttributesDiagramBean() {
+		return probandAttributesDiagramBean;
+	}
+
+	public CostsDiagramBean getCostsDiagramBean() {
+		return costsDiagramBean;
+	}
+
 	public void handleBookingDurationSummaryChange() {
 		now = new Date();
 		bookingDurationModel.reset(now, BookingDurationSummaryType.TRIAL, trialId);
@@ -125,6 +155,26 @@ public class TrialAssociationBean extends ManagedBeanBase {
 
 	public void handleStratificationChartChange() {
 		stratificationChartBean.changeRootEntity(trialId);
+	}
+
+	public void handleRecruitmentDiagramChange() {
+		recruitmentDiagramBean.changeRootEntity(trialId);
+	}
+
+	public void handleEcrfMatrixDiagramChange() {
+		ecrfMatrixDiagramBean.changeRootEntity(trialId);
+	}
+
+	public void handleEcrfIssuesDiagramChange() {
+		ecrfIssuesDiagramBean.changeRootEntity(trialId);
+	}
+
+	public void handleProbandAttributesDiagramChange() {
+		probandAttributesDiagramBean.changeRootEntity(trialId);
+	}
+
+	public void handleCostsDiagramChange() {
+		costsDiagramBean.changeRootEntity(trialId);
 	}
 
 	public void handleShiftDurationSummaryChange() {
@@ -169,6 +219,11 @@ public class TrialAssociationBean extends ManagedBeanBase {
 		enrollmentChartBean.changeRootEntity(null);
 		departmentChartBean.changeRootEntity(null);
 		stratificationChartBean.changeRootEntity(null);
+		recruitmentDiagramBean.changeRootEntity(null);
+		ecrfMatrixDiagramBean.changeRootEntity(null);
+		ecrfIssuesDiagramBean.changeRootEntity(null);
+		probandAttributesDiagramBean.changeRootEntity(null);
+		costsDiagramBean.changeRootEntity(null);
 	}
 
 	@Override

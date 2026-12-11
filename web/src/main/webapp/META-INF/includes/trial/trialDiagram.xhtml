@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:h="http://java.sun.com/jsf/html">
+<h:head>
+	<title>trial diagram</title>
+</h:head>
+<h:body>
+	<!-- parameters: diagramId, diagramBean (TrialDiagramBeanBase), showDepartmentFilter -->
+	<ui:composition>
+		<h:panelGrid columns="1" cellpadding="0"
+			styleClass="ctsms-content-panelgrid">
+			<p:panel>
+				<h:panelGroup id="#{diagramId}" layout="block">
+					<div id="trial_#{diagramId}"></div>
+					<script type="text/javascript">
+						showTrialDiagram('#{diagramId}', #{diagramBean.json});
+					</script>
+				</h:panelGroup>
+			</p:panel>
+			<p:toolbar>
+				<p:toolbarGroup align="left" rendered="#{showDepartmentFilter}">
+					<h:outputLabel for="#{diagramId}_department" value="#{triallabels.trial_diagram_department_label}" />
+					<p:selectOneMenu id="#{diagramId}_department"
+						value="#{diagramBean.departmentId}" required="false"
+						label="#{triallabels.trial_diagram_department}"
+						styleClass="ctsms-control">
+						<f:converter converterId="ctsms.ID" />
+						<f:selectItem itemLabel="#{labels.no_selection_label}"
+							itemValue="#{applicationScopeBean.noSelectionValue}" />
+						<f:selectItems value="#{diagramBean.departments}"
+							var="selectItem" itemLabel="#{selectItem.label}"
+							itemValue="#{selectItem.value}" />
+						<p:ajax process="@this" listener="#{diagramBean.loadDiagram}"
+							update="#{diagramId}" />
+					</p:selectOneMenu>
+				</p:toolbarGroup>
+				<p:toolbarGroup align="right">
+					<p:commandButton process="@this"
+						actionListener="#{diagramBean.loadDiagram}"
+						value="#{labels.update_chart_button_label}"
+						icon="ui-icon-refresh" ajax="true" update="#{diagramId}" />
+				</p:toolbarGroup>
+				<p:separator />
+				<p:toolbarGroup align="right">
+					<ui:include src="/META-INF/includes/shared/toolbarAjaxStatus.xhtml" />
+				</p:toolbarGroup>
+			</p:toolbar>
+		</h:panelGrid>
+	</ui:composition>
+</h:body>
+</html>

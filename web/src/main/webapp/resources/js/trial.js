@@ -496,6 +496,21 @@ function handleTrialAssociationTabChange(index) {
 		changeStratificationChart();
 		break;		
 	case 7:
+		changeRecruitmentDiagram();
+		break;
+	case 8:
+		changeEcrfMatrixDiagram();
+		break;
+	case 9:
+		changeEcrfIssuesDiagram();
+		break;
+	case 10:
+		changeProbandAttributesDiagram();
+		break;
+	case 11:
+		changeCostsDiagram();
+		break;
+	case 12:
 		changeRandomizationListCodes();
 		break;
 
