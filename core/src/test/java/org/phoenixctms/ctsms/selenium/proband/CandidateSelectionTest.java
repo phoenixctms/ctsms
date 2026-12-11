@@ -1,7 +1,11 @@
 package org.phoenixctms.ctsms.selenium.proband;
 
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.sql.Connection;
@@ -9,6 +13,7 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -32,7 +37,6 @@ import org.phoenixctms.ctsms.enumeration.JobModule;
 import org.phoenixctms.ctsms.enumeration.PermissionProfile;
 import org.phoenixctms.ctsms.selenium.SeleniumTestBase;
 import org.phoenixctms.ctsms.service.proband.ProbandService;
-import org.phoenixctms.ctsms.service.shared.FileService;
 import org.phoenixctms.ctsms.service.shared.JobService;
 import org.phoenixctms.ctsms.service.shared.SearchService;
 import org.phoenixctms.ctsms.service.shared.SelectionSetService;
@@ -49,7 +53,6 @@ import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.CriteriaInVO;
 import org.phoenixctms.ctsms.vo.CriteriaOutVO;
 import org.phoenixctms.ctsms.vo.DepartmentVO;
-import org.phoenixctms.ctsms.vo.FileStreamOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InquiryInVO;
 import org.phoenixctms.ctsms.vo.InquiryOutVO;
@@ -85,6 +88,7 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 	private final static String PLAIN_INQUIRY_CATEGORY = "01 - no visit";
 	private final static String[] VISIT_TOKENS = { "V1", "V2" };
 	private final static String[] VISIT_VALUES = { "11", "22" };
+	private final static int FILE_DOWNLOAD_TIMEOUT_MS = 60_000;
 	private final static Pattern FILE_NAME_ID_REGEXP = Pattern.compile("'([0-9a-z._-]+)' \\(file ID (\\d+)\\)");
 	private VisitOutVO[] visits = new VisitOutVO[VISIT_TOKENS.length];
 	private InputFieldOutVO visitInquiryField;
@@ -1060,16 +1064,12 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 		clickButton("tabView:trialjob_form:addJob");
 		if (waitForAddOperationSuccessful("tabView:trialjob_form")) {
 			if (waitForJobSuccessful("tabView:trialjob_form", 120l)) {
-				FileService fileService = getApplicationContext().getBean("fileService", FileService.class);
 				File exportFile = null;
 				Matcher matcher = FILE_NAME_ID_REGEXP.matcher(getJobOutput("tabView:trialjob_form"));
 				while (matcher.find()) {
 					if (matcher.group(1).toLowerCase().endsWith(".db")) {
-						FileStreamOutVO stream = fileService.getFileStream(auth, Long.parseLong(matcher.group(2)));
 						exportFile = new File(getTestDirectory(), matcher.group(1));
-						try (InputStream in = stream.getStream()) {
-							Files.copy(in, exportFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
-						}
+						downloadFile(matcher.group(2), exportFile);
 					}
 				}
 				Assert.assertNotNull(exportFile, "SQLite export file downloaded:");
@@ -1111,6 +1111,23 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 			}
 		}
 		testFailed(job + " failed");
+	}
+
+	/**
+	 * Downloads a file of the trial as the test user (the test process cannot read the files of the server).
+	 */
+	private void downloadFile(String fileId, File file) throws IOException {
+		HttpURLConnection connection = (HttpURLConnection) (new URL(getUrl("rest/file/" + fileId))).openConnection();
+		connection.setRequestProperty("Authorization",
+				"Basic " + Base64.getEncoder().encodeToString((userName + ":" + userPassword).getBytes(StandardCharsets.UTF_8)));
+		connection.setConnectTimeout(FILE_DOWNLOAD_TIMEOUT_MS);
+		connection.setReadTimeout(FILE_DOWNLOAD_TIMEOUT_MS);
+		if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {
+			testFailed("download of " + file.getName() + " failed: HTTP " + connection.getResponseCode());
+		}
+		try (InputStream in = connection.getInputStream()) {
+			Files.copy(in, file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+		}
 	}
 
 	private Set<Long> searchVisitValue(VisitOutVO visit, String value) throws Throwable {
