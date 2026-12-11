@@ -262,7 +262,7 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 		waitForUploadSuccessful("tabView:trialjob_form");
 		clickButton("tabView:trialjob_form:addJob");
 		if (waitForAddOperationSuccessful("tabView:trialjob_form")) {
-			if (waitForJobSuccessful("tabView:trialjob_form", 60l, 5l)) {
+			if (waitForJobSuccessful("tabView:trialjob_form", 60l)) {
 				long inquiryCount = getTestDataProvider().getInquiryCount(trial);
 				if (inquiryCount == INQUIRY_COUNT) {
 					testOK(inquiryCount + " inquiries imported");
