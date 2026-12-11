@@ -34,11 +34,11 @@ function _appendTrialTitle(root, title) {
 	root.append('div').attr('class', 'ui-widget ctsms-trial-diagram-title').text(title);
 }
 
-// entries: [ { color or styleClass, label } ]
-function _appendTrialLegend(root, entries) {
-	var legend = root.append('div').attr('class', 'ui-widget ctsms-trial-diagram-legend');
+// right of the diagram, entries: [ { color or styleClass, label } ]. Returns its width.
+function _appendTrialLegend(body, entries) {
+	var legend = body.append('div').attr('class', 'ctsms-activity-legend');
 	entries.forEach(function(entry) {
-		var item = legend.append('span').attr('class', 'ctsms-activity-legend-label');
+		var item = legend.append('div').attr('class', 'ctsms-activity-legend-label');
 		var swatch = item.append('span').attr('class', 'ctsms-activity-swatch ctsms-trial-diagram-swatch');
 		if (entry.color) {
 			swatch.style('background-color', entry.color);
@@ -47,6 +47,7 @@ function _appendTrialLegend(root, entries) {
 		}
 		item.append('span').text(entry.label);
 	});
+	return Math.ceil(legend.node().getBoundingClientRect().width);
 }
 
 function _clipTrialLabel(label, length) {
@@ -83,9 +84,10 @@ function _appendTrialCountAxis(svg, y, left, right) {
 }
 
 // horizontal bars: [ { label, value, part, text } ], the part is drawn over the bar
-function _drawTrialBars(root, title, bars, width) {
+function _drawTrialBars(root, title, bars, legend, width) {
 	_appendTrialTitle(root, title);
-	width = Math.min(width, 1000);
+	var body = _appendActivityDiagram(root);
+	width = Math.max(Math.min(width - _appendTrialLegend(body, legend), 1000), 600);
 	var margin = {
 	    left : 260,
 	    right : 200,
@@ -93,7 +95,7 @@ function _drawTrialBars(root, title, bars, width) {
 	    bottom : 8
 	};
 	var height = 24;
-	var svg = _appendActivitySvg(_appendActivityDiagram(root), title, width, margin.top + bars.length * height + margin.bottom).style('max-width', width + 'px');
+	var svg = _appendActivitySvg(body, title, width, margin.top + bars.length * height + margin.bottom).style('max-width', width + 'px');
 	var max = d3.max(bars, function(bar) {
 		return bar.value;
 	}) || 1;
@@ -123,7 +125,7 @@ function _drawRecruitmentDiagram(root, data, width) {
 		    value : stage.count,
 		    text : _activityCount(stage.count) + (stage.of > 0 ? ' (' + _getTrialPercentage(stage.count, stage.of) + ')' : '')
 		};
-	}), width);
+	}), [], width);
 	_appendTrialTitle(root, data.texts.rates);
 	var rates = _appendActivityDiagram(root);
 	data.rates.forEach(function(rate) {
@@ -174,7 +176,8 @@ function _drawRecruitmentProgress(root, data, width) {
 		    label : data.texts.plan
 		});
 	}
-	_appendTrialLegend(root, legend);
+	var body = _appendActivityDiagram(root);
+	width = Math.max(width - _appendTrialLegend(body, legend), 400);
 	var margin = {
 	    left : 56,
 	    right : 28,
@@ -184,7 +187,7 @@ function _drawRecruitmentProgress(root, data, width) {
 	var plotHeight = 260;
 	var right = width - margin.right;
 	var bottom = margin.top + plotHeight;
-	var svg = _appendActivitySvg(_appendActivityDiagram(root), data.texts.progress, width, bottom + margin.bottom);
+	var svg = _appendActivitySvg(body, data.texts.progress, width, bottom + margin.bottom);
 	var x = d3.scaleUtc().domain([ first, last ]).range([ margin.left, right ]);
 	var y = d3.scaleLinear().domain([ 0, Math.max(target || 0, enrolled.length, 1) ]).nice(6).range([ bottom, margin.top ]);
 	_appendTrialCountAxis(svg, y, margin.left, right);
@@ -301,7 +304,8 @@ function _drawEcrfMatrixDiagram(root, data, width) {
 		    label : data.texts.notApplicable
 		});
 	}
-	_appendTrialLegend(root, legend);
+	var body = _appendActivityDiagram(root);
+	width -= _appendTrialLegend(body, legend);
 	var labelWidth = 110;
 	var headerHeight = 150;
 	var cellWidth = Math.max(16, Math.min(40, Math.floor((width - labelWidth - 20) / data.columns.length)));
@@ -309,7 +313,7 @@ function _drawEcrfMatrixDiagram(root, data, width) {
 	var rowLabelStep = Math.ceil(12 / cellHeight);
 	var matrixWidth = labelWidth + data.columns.length * cellWidth + 1;
 	var gap = cellHeight > 4 ? 1 : 0;
-	var scroll = root.append('div').attr('class', 'ui-widget ctsms-trial-matrix');
+	var scroll = body.append('div').attr('class', 'ui-widget ctsms-trial-matrix');
 	var header = _createTrialCanvas(scroll.append('div').attr('class', 'ctsms-trial-matrix-header').style('width', matrixWidth + 'px'), matrixWidth, headerHeight).context;
 	header.fillStyle = '#191919';
 	data.columns.forEach(function(column, c) {
@@ -319,8 +323,8 @@ function _drawEcrfMatrixDiagram(root, data, width) {
 		header.fillText(_clipTrialCanvasText(header, _getEcrfMatrixColumnLabel(column), headerHeight - 8), 0, 0);
 		header.restore();
 	});
-	var body = _createTrialCanvas(scroll, matrixWidth, data.rows.length * cellHeight + 1);
-	var context = body.context;
+	var matrix = _createTrialCanvas(scroll, matrixWidth, data.rows.length * cellHeight + 1);
+	var context = matrix.context;
 	data.rows.forEach(function(row, r) { // position, proband id
 		var y = r * cellHeight;
 		if (r % rowLabelStep == 0) {
@@ -350,7 +354,7 @@ function _drawEcrfMatrixDiagram(root, data, width) {
 			}
 		});
 	});
-	body.canvas.on('mousemove', function() {
+	matrix.canvas.on('mousemove', function() {
 		var position = d3.mouse(this);
 		var r = Math.floor(position[1] / cellHeight);
 		var c = Math.floor((position[0] - labelWidth) / cellWidth);
@@ -370,7 +374,15 @@ function _drawEcrfMatrixDiagram(root, data, width) {
 
 // per queue: opened (up) and resolved (down) issues of each week, and the open ones
 function _drawEcrfIssuesDiagram(root, data, width) {
-	_appendTrialLegend(root, [ {
+	data.queues.forEach(function(queue) {
+		_drawEcrfIssuesQueue(root, data, queue, width);
+	});
+}
+
+function _drawEcrfIssuesQueue(root, data, queue, width) {
+	_appendTrialTitle(root, queue.label);
+	var body = _appendActivityDiagram(root);
+	width = Math.max(width - _appendTrialLegend(body, [ {
 	    color : TRIAL_DIAGRAM_OPENED_COLOR,
 	    label : data.texts.opened
 	}, {
@@ -379,14 +391,7 @@ function _drawEcrfIssuesDiagram(root, data, width) {
 	}, {
 	    color : TRIAL_DIAGRAM_COLOR,
 	    label : data.texts.open
-	} ]);
-	data.queues.forEach(function(queue) {
-		_drawEcrfIssuesQueue(root, data, queue, width);
-	});
-}
-
-function _drawEcrfIssuesQueue(root, data, queue, width) {
-	_appendTrialTitle(root, queue.label);
+	} ]), 400);
 	var margin = {
 	    left : 56,
 	    right : 16,
@@ -396,7 +401,7 @@ function _drawEcrfIssuesQueue(root, data, queue, width) {
 	var plotHeight = 200;
 	var right = width - margin.right;
 	var bottom = margin.top + plotHeight;
-	var svg = _appendActivitySvg(_appendActivityDiagram(root), queue.label, width, bottom + margin.bottom);
+	var svg = _appendActivitySvg(body, queue.label, width, bottom + margin.bottom);
 	var counts = queue.counts; // opened, resolved, open
 	var max = d3.max(counts, function(count) {
 		return Math.max(count[0], count[2]);
@@ -458,13 +463,13 @@ function _drawEcrfIssuesQueue(root, data, queue, width) {
 }
 
 function _drawProbandAttributesDiagram(root, data, width) {
-	_appendTrialLegend(root, [ {
+	var legend = [ {
 	    color : TRIAL_DIAGRAM_LIGHT_COLOR,
 	    label : data.texts.listed
 	}, {
 	    color : TRIAL_DIAGRAM_COLOR,
 	    label : data.texts.enrolled
-	} ]);
+	} ];
 	data.tags.forEach(function(tag) {
 		_drawTrialBars(root, tag.label, tag.values.map(function(value) {
 			return {
@@ -473,7 +478,7 @@ function _drawProbandAttributesDiagram(root, data, width) {
 			    part : value.enrolled,
 			    text : _activityCount(value.count) + ' / ' + _activityCount(value.enrolled)
 			};
-		}), width);
+		}), legend, width);
 	});
 }
 
@@ -489,13 +494,13 @@ function _drawCostsDiagram(root, data, width) {
 			return costType[key];
 		});
 	};
-	_appendTrialLegend(root, [ {
+	var legend = [ {
 	    color : TRIAL_DIAGRAM_LIGHT_COLOR,
 	    label : data.texts.total + ' (' + format(sum('total')) + ')'
 	}, {
 	    color : TRIAL_DIAGRAM_COLOR,
 	    label : data.texts.paid + ' (' + format(sum('paid')) + ')'
-	} ]);
+	} ];
 	_drawTrialBars(root, data.texts.title, data.costTypes.map(function(costType) {
 		return {
 		    label : costType.label,
@@ -503,5 +508,5 @@ function _drawCostsDiagram(root, data, width) {
 		    part : costType.paid,
 		    text : format(costType.total) + ' / ' + format(costType.paid)
 		};
-	}), width);
+	}), legend, width);
 }
