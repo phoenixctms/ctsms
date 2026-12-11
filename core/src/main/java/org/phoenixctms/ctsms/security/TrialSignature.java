@@ -8,10 +8,13 @@ import org.phoenixctms.ctsms.domain.DutyRosterTurn;
 import org.phoenixctms.ctsms.domain.ECRFFieldStatusEntry;
 import org.phoenixctms.ctsms.domain.ECRFFieldValue;
 import org.phoenixctms.ctsms.domain.ECRFStatusEntry;
+import org.phoenixctms.ctsms.domain.Inquiry;
+import org.phoenixctms.ctsms.domain.InquiryValue;
 import org.phoenixctms.ctsms.domain.JournalEntry;
 import org.phoenixctms.ctsms.domain.Notification;
 import org.phoenixctms.ctsms.domain.Signature;
 import org.phoenixctms.ctsms.domain.Trial;
+import org.phoenixctms.ctsms.domain.Visit;
 import org.phoenixctms.ctsms.enumeration.SignatureModule;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.SettingCodes;
@@ -25,9 +28,18 @@ public class TrialSignature extends EntitySignature {
 	// the previous literal has to omit it. Signatures are verified with the fields of their module.
 	// TRIAL_SIGNATURE: without the repeat index of eCRF field status entries
 	// TRIAL_SIGNATURE_V2: with it
-	public final static SignatureModule MODULE = SignatureModule.TRIAL_SIGNATURE_V2;
+	// TRIAL_SIGNATURE_V3: with the visits of inquiries and the visit of inquiry values
+	public final static SignatureModule MODULE = SignatureModule.TRIAL_SIGNATURE_V3;
 
-	public static class V1 extends TrialSignature {
+	public static class V2 extends TrialSignature {
+
+		@Override
+		protected boolean isFieldOmitted(Class graph, String field) {
+			return super.isFieldOmitted(graph, field) || fieldMapContains(V2_OMITTED_FIELDS_MAP, graph, field);
+		}
+	}
+
+	public static class V1 extends V2 {
 
 		@Override
 		protected boolean isFieldOmitted(Class graph, String field) {
@@ -38,6 +50,13 @@ public class TrialSignature extends EntitySignature {
 	private final static HashMap<Class, HashSet<String>> V1_OMITTED_FIELDS_MAP = new HashMap<Class, HashSet<String>>();
 	static {
 		addFieldToMap(V1_OMITTED_FIELDS_MAP, ECRFFieldStatusEntry.class, "repeatIndex");
+	}
+	private final static HashMap<Class, HashSet<String>> V2_OMITTED_FIELDS_MAP = new HashMap<Class, HashSet<String>>();
+	static {
+		addFieldToMap(V2_OMITTED_FIELDS_MAP, Inquiry.class, "visits");
+		addFieldToMap(V2_OMITTED_FIELDS_MAP, Visit.class, "inquiries");
+		addFieldToMap(V2_OMITTED_FIELDS_MAP, Visit.class, "inquiryValues");
+		addFieldToMap(V2_OMITTED_FIELDS_MAP, InquiryValue.class, "visit");
 	}
 	private final static HashMap<Class, HashSet<String>> FIELDS_BLACKLIST_MAP = new HashMap<Class, HashSet<String>>();
 	static {
@@ -54,6 +73,8 @@ public class TrialSignature extends EntitySignature {
 			case TRIAL_SIGNATURE:
 				return V1.class;
 			case TRIAL_SIGNATURE_V2:
+				return V2.class;
+			case TRIAL_SIGNATURE_V3:
 				return TrialSignature.class;
 			default:
 				throw new IllegalArgumentException("no trial signature: " + module);
@@ -61,7 +82,7 @@ public class TrialSignature extends EntitySignature {
 	}
 
 	public static boolean isTrialSignature(SignatureModule module) {
-		return SignatureModule.TRIAL_SIGNATURE.equals(module) || SignatureModule.TRIAL_SIGNATURE_V2.equals(module);
+		return SignatureModule.TRIAL_SIGNATURE.equals(module) || SignatureModule.TRIAL_SIGNATURE_V2.equals(module) || SignatureModule.TRIAL_SIGNATURE_V3.equals(module);
 	}
 
 	public static byte[] sign(Trial trial, Timestamp now, StringBuilder comment) throws Exception {

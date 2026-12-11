@@ -66,7 +66,7 @@ public class SignatureDaoImpl
 					signatureCriteria.add(Restrictions.eq("ecrfStatusEntry.id", id.longValue()));
 				}
 			} else if (TrialSignature.isTrialSignature(module)) {
-				signatureCriteria.add(Restrictions.in("module", new Object[] { SignatureModule.TRIAL_SIGNATURE, SignatureModule.TRIAL_SIGNATURE_V2 }));
+				signatureCriteria.add(Restrictions.in("module", new Object[] { SignatureModule.TRIAL_SIGNATURE, SignatureModule.TRIAL_SIGNATURE_V2, SignatureModule.TRIAL_SIGNATURE_V3 }));
 				if (id != null) {
 					signatureCriteria.add(Restrictions.eq("trial.id", id.longValue()));
 				}
