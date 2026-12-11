@@ -782,6 +782,7 @@
 								disabled="#{!trialEcrfStatusEntryBean.ecrfFieldValueBean.created}"
 								update="trialecrfstatus_proband_list,trialecrfstatus_ecrf_list,section_filter,ecrf_detail,ecrf_title,ecrffield_input_grid" />
 							<p:commandButton process="@this"
+								rendered="#{!trialEcrfStatusEntryBean.signEcrfsVisible}"
 								value="#{labels.verify_signature_button_label}"
 								actionListener="#{trialEcrfStatusEntryBean.verifySignature}"
 								icon="ui-icon ui-icon-signature" ajax="true"
@@ -792,6 +793,12 @@
 							<p:menuButton
 								rendered="#{trialEcrfStatusEntryBean.signEcrfsVisible}"
 								value="#{triallabels.sign_ecrfs_button_label}">
+								<p:menuitem process="@this"
+									value="#{labels.verify_signature_button_label}"
+									actionListener="#{trialEcrfStatusEntryBean.verifySignature}"
+									icon="ctsms-menubar-icon ctsms-icon-signature" ajax="true"
+									disabled="#{empty trialEcrfStatusEntryBean.signature}"
+									update="signature" />
 								<p:menuitem
 									value="#{triallabels.sign_verified_ecrfs_button_label}"
 									disabled="#{!trialEcrfStatusEntryBean.signVerifiedEcrfsEnabled}"

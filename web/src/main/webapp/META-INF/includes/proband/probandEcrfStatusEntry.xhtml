@@ -680,6 +680,7 @@
 								disabled="#{!probandEcrfStatusEntryBean.ecrfFieldValueBean.created}"
 								update="probandecrfstatus_proband_list,probandecrfstatus_ecrf_list,section_filter,ecrf_detail,ecrf_title,ecrffield_input_grid" />
 							<p:commandButton process="@this"
+								rendered="#{!probandEcrfStatusEntryBean.signEcrfsVisible}"
 								value="#{labels.verify_signature_button_label}"
 								actionListener="#{probandEcrfStatusEntryBean.verifySignature}"
 								icon="ui-icon ui-icon-signature" ajax="true"
@@ -689,6 +690,12 @@
 							<p:menuButton
 								rendered="#{probandEcrfStatusEntryBean.signEcrfsVisible}"
 								value="#{probandlabels.sign_ecrfs_button_label}">
+								<p:menuitem process="@this"
+									value="#{labels.verify_signature_button_label}"
+									actionListener="#{probandEcrfStatusEntryBean.verifySignature}"
+									icon="ctsms-menubar-icon ctsms-icon-signature" ajax="true"
+									disabled="#{empty probandEcrfStatusEntryBean.signature}"
+									update="signature" />
 								<p:menuitem
 									value="#{probandlabels.sign_verified_ecrfs_button_label}"
 									disabled="#{!probandEcrfStatusEntryBean.signVerifiedEcrfsEnabled}"
