@@ -1341,9 +1341,18 @@ div.timeline-event-content {
 	height: 400px !important;
 }
 
-/* blocks instead of a table: a timeline in a table cell widens the cell beyond the window */
+/* the charts are drawn in pixels: a zero minimum width keeps them from widening the tab beyond the window (eg. when the vertical scrollbar appears) */
+.ctsms-ecrf-charts {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+}
+
 .ctsms-ecrf-charts>.ui-panel {
 	margin: 2px;
+}
+
+.ctsms-ecrf-chart-panel>.ui-panel-content {
+	overflow: hidden;
 }
 
 .ctsms-ecrf-chart-message {
