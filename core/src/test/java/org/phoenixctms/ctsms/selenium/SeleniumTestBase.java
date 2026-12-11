@@ -679,12 +679,22 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 	}
 
 	/**
-	 * Clicks an item of an opened dropdown panel. A long list scrolls, and a mouse click at the item's position was seen to be
-	 * intercepted by, or to select, a neighbour item. So the click event is sent to the item itself, without a mouse position.
+	 * Clicks an item of an opened dropdown panel. While the panel opens, jQuery UI keeps it in a wrapper element for the time of
+	 * the effect (400 ms) and puts it back afterwards, which resets the scroll position of a long list: a click in that time is
+	 * intercepted by, or selects, another item. So wait until the wrapper is gone, then scroll the item into the visible part
+	 * of the panel and click it once it is the element at its position.
 	 */
 	private void clickSelectOneMenuItem(By item) {
 		WebElement element = new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT).until(ExpectedConditions.visibilityOfElementLocated(item));
-		getChromeDriver().executeScript("arguments[0].click();", element);
+		new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT).until(d -> (Boolean) getChromeDriver().executeScript(
+				"return jQuery('.ui-effects-wrapper').length == 0;"));
+		getChromeDriver().executeScript("arguments[0].scrollIntoView({ block: 'nearest' });", element);
+		new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT).until(d -> (Boolean) getChromeDriver().executeScript(
+				"var r = arguments[0].getBoundingClientRect();"
+						+ "var e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);"
+						+ "return e != null && (e === arguments[0] || arguments[0].contains(e));",
+				element));
+		element.click();
 	}
 
 	protected void clickCheckbox(String id) {

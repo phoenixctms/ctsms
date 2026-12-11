@@ -334,6 +334,17 @@ function _highlightText(jq) {
 
 }
 
+// While a dropdown opens, jQuery UI keeps its panel in a wrapper element ("ui-effects-wrapper") for the time of the effect.
+// The widget of a re-rendered dropdown looks for the old panel among the children of body only, so a re-render in that time
+// left the old panel in the page (hidden, with the same id as the new one).
+(function() {
+  var init = PrimeFaces.widget.SelectOneMenu.prototype.init;
+  PrimeFaces.widget.SelectOneMenu.prototype.init = function(cfg) {
+    jQuery(document.body).children('.ui-effects-wrapper').has(PrimeFaces.escapeClientId(cfg.id + '_panel')).remove();
+    init.call(this, cfg);
+  };
+})();
+
 PrimeFaces.widget.Spinner.prototype.spin = function(step) {
   var newValue = this.value;
   if(jQuery.trim(newValue) == '') {
