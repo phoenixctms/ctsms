@@ -450,6 +450,12 @@
 		<property
 			name="visitScheduleItemDao"
 			ref="visitScheduleItemDao" />			
+		<property
+			name="visitDao"
+			ref="visitDao" />
+		<property
+			name="probandGroupDao"
+			ref="probandGroupDao" />
 	</bean>
 	
 	<bean
@@ -617,6 +623,12 @@
 		<property
 			name="ecrfFieldDao"
 			ref="eCRFFieldDao" />
+		<property
+			name="visitDao"
+			ref="visitDao" />
+		<property
+			name="probandGroupDao"
+			ref="probandGroupDao" />
 	</bean>
 	<bean
 		id="org.phoenixctms.ctsms.intercept.ErrorLogger"
