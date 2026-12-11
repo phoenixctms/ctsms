@@ -442,17 +442,22 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 	}
 
 	/**
-	 * @return the number of hidden drafts in a section (of an index of a series section), or of the whole form if no section is given
+	 * @return the number of hidden drafts in a section (of an index of a series section), or of the whole form if no section is given.
+	 *         Unlike {@link #getHiddenDraftCount()}, this includes the drafts of a new series index, which a page save leaves out.
 	 */
 	public int getSectionHiddenDraftCount(ECRFSectionProgressVO sectionProgress) {
-		if (sectionProgress == null || CommonUtil.isEmptyString(sectionProgress.getSection())) {
-			return getHiddenDraftCount();
-		}
+		String section = sectionProgress != null ? sectionProgress.getSection() : null;
 		Long index = sectionProgress instanceof EcrfSectionProgressItemValue ? ((EcrfSectionProgressItemValue) sectionProgress).getSelectionIndex() : null;
-		int result = 0;
-		Iterator<ECRFFieldValueInVO> it = drafts.getHiddenDrafts(ecrfFieldValuesIn).iterator();
+		HashSet<String> shownKeys = new HashSet<String>();
+		Iterator<ECRFFieldValueInVO> it = ecrfFieldValuesIn.iterator();
 		while (it.hasNext()) {
-			if (isSectionDraft(it.next(), sectionProgress.getSection(), index)) {
+			shownKeys.add(getDraftKey(it.next()));
+		}
+		int result = 0;
+		it = drafts.getDrafts().iterator();
+		while (it.hasNext()) {
+			ECRFFieldValueInVO draft = it.next();
+			if (!shownKeys.contains(getDraftKey(draft)) && (CommonUtil.isEmptyString(section) || isSectionDraft(draft, section, index))) {
 				result++;
 			}
 		}
