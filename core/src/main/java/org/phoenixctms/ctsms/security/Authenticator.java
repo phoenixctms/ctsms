@@ -94,6 +94,9 @@ public class Authenticator {
 		QUERY_TEXT_METHODS.add(CoreUtil.getServiceMethodName(SelectionSetService.class, "getCriterionProperties"));
 		QUERY_TEXT_METHODS.add(CoreUtil.getServiceMethodName(ToolsService.class, "completeInputFieldSelectionSetValue"));
 		QUERY_TEXT_METHODS.add(CoreUtil.getServiceMethodName(ToolsService.class, "completeInputFieldTextValue"));
+		// the visits and proband groups of the visit and group criteria
+		QUERY_TEXT_METHODS.add(CoreUtil.getServiceMethodName(ToolsService.class, "completeTrialVisit"));
+		QUERY_TEXT_METHODS.add(CoreUtil.getServiceMethodName(ToolsService.class, "completeTrialProbandGroup"));
 		QUERY_TEXT_METHODS.add(CoreUtil.getServiceMethodName(SearchService.class, "formatCriterionText"));
 	}
 
