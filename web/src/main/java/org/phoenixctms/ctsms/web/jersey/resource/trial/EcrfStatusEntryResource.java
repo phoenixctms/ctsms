@@ -76,7 +76,8 @@ public class EcrfStatusEntryResource {
 			@QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex, @QueryParam("load_all_js_values") Boolean loadAllJsValues, @QueryParam("query") String query, @Context UriInfo uriInfo)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		PSFUriPart psf = new PSFUriPart(uriInfo, "visit_id", "repeat_index", "load_all_js_values", "query");
-		ECRFFieldValuesOutVO values = WebUtil.getServiceLocator().getTrialService().getEcrfFieldValues(auth, listEntryId, ecrfId, visitId, repeatIndex, true, loadAllJsValues, query, psf);
+		ECRFFieldValuesOutVO values = WebUtil.getServiceLocator().getTrialService().getEcrfFieldValues(auth, listEntryId, ecrfId, visitId, repeatIndex, true,
+				loadAllJsValues == null ? false : loadAllJsValues.booleanValue(), query, psf);
 		return new JsValuesOutVOPage<ECRFFieldValueOutVO, ECRFFieldValueJsonVO>(values.getPageValues(), values.getJsValues(), psf);
 	}
 

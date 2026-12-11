@@ -108,7 +108,7 @@ public class ProbandListEntryResource {
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		PSFUriPart psf = new PSFUriPart(uriInfo, "sort", "load_all_js_values", "query");
 		ProbandListEntryTagValuesOutVO values = WebUtil.getServiceLocator().getTrialService()
-				.getProbandListEntryTagValues(auth, id, sort, loadAllJsValues, query, psf);
+				.getProbandListEntryTagValues(auth, id, sort == null ? true : sort.booleanValue(), loadAllJsValues == null ? false : loadAllJsValues.booleanValue(), query, psf);
 		return new JsValuesOutVOPage<ProbandListEntryTagValueOutVO, ProbandListEntryTagValueJsonVO>(values.getPageValues(), values.getJsValues(), psf);
 	}
 
