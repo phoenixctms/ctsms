@@ -73,9 +73,12 @@
 								<f:param value="#{inquiryValueBean.trial.name}" />
 							</h:outputFormat>
 						</h:panelGroup>
-						<p:message
-							rendered="#{not empty inquiryValueBean.inquirySignupUrl}"
-							for="inquirysignuplink" />
+						<h:panelGroup>
+							<!-- always a cell, so the visit below starts a new row -->
+							<p:message
+								rendered="#{not empty inquiryValueBean.inquirySignupUrl}"
+								for="inquirysignuplink" />
+						</h:panelGroup>
 
 						<h:panelGroup id="inquiriesvisitlabel">
 							<h:outputLabel rendered="#{not empty inquiryValueBean.visits}"
