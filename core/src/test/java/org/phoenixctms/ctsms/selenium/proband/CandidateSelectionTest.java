@@ -82,12 +82,17 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 	private AuthenticationVO auth;
 	// an inquiry assigned to two visits: a subject has one value per visit
 	private final static String VISIT_INQUIRY_CATEGORY = "99 - visits";
+	private final static String PLAIN_INQUIRY_CATEGORY = "01 - no visit";
 	private final static String[] VISIT_TOKENS = { "V1", "V2" };
 	private final static String[] VISIT_VALUES = { "11", "22" };
 	private final static Pattern FILE_NAME_ID_REGEXP = Pattern.compile("'([0-9a-z._-]+)' \\(file ID (\\d+)\\)");
 	private VisitOutVO[] visits = new VisitOutVO[VISIT_TOKENS.length];
 	private InputFieldOutVO visitInquiryField;
 	private InquiryOutVO visitInquiry;
+	private TrialOutVO visitTrial;
+	private InputFieldOutVO plainInquiryField;
+	private InquiryOutVO plainInquiry;
+	private final static String PLAIN_VALUE = "33";
 	private String exportInquirySetupFile;
 	// less probands for a quicker local run:
 	private final static int PROBAND_COUNT = Integer.getInteger("ctsms.test.probandcount", 10);
@@ -866,11 +871,13 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 		setSkipScreenshot(true);
 		TrialService trialService = getApplicationContext().getBean("trialService", TrialService.class);
 		SelectionSetService selectionSetService = getApplicationContext().getBean("selectionSetService", SelectionSetService.class);
+		// the visit steps use a trial of their own: the data export of the large inquiry form is not needed here
+		visitTrial = createTrial("visit trial " + getTestId(), department.getId());
 		Long visitTypeId = selectionSetService.getAllVisitTypes(auth).iterator().next().getId();
 		ArrayList<Long> visitIds = new ArrayList<Long>();
 		for (int i = 0; i < VISIT_TOKENS.length; i++) {
 			VisitInVO newVisit = new VisitInVO();
-			newVisit.setTrialId(trial.getId());
+			newVisit.setTrialId(visitTrial.getId());
 			newVisit.setToken(VISIT_TOKENS[i]);
 			newVisit.setTitle("visit " + VISIT_TOKENS[i] + " " + getTestId());
 			newVisit.setTypeId(visitTypeId);
@@ -880,7 +887,7 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 		}
 		visitInquiryField = getTestDataProvider().createIntegerField("visit-value-" + getTestId(), "value per visit " + getTestId());
 		InquiryInVO newInquiry = new InquiryInVO();
-		newInquiry.setTrialId(trial.getId());
+		newInquiry.setTrialId(visitTrial.getId());
 		newInquiry.setFieldId(visitInquiryField.getId());
 		newInquiry.setCategory(VISIT_INQUIRY_CATEGORY);
 		newInquiry.setPosition(1l);
@@ -893,6 +900,13 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 		newInquiry.setExcelDate(false);
 		newInquiry.setVisitIds(visitIds);
 		visitInquiry = trialService.addInquiry(auth, newInquiry);
+		plainInquiryField = getTestDataProvider().createIntegerField("plain-value-" + getTestId(), "value without visit " + getTestId());
+		newInquiry.setFieldId(plainInquiryField.getId());
+		newInquiry.setCategory(PLAIN_INQUIRY_CATEGORY);
+		newInquiry.setRef(CommonUtil.generateShortUUID());
+		newInquiry.setVisitIds(new ArrayList<Long>());
+		plainInquiry = trialService.addInquiry(auth, newInquiry);
+		Assert.assertEquals(getVisitTokens(plainInquiry), "", "visits of inquiry " + plainInquiry.getUniqueName() + ":");
 		Assert.assertEquals(getVisitTokens(visitInquiry), String.join(",", VISIT_TOKENS), "visits of inquiry " + visitInquiry.getUniqueName() + ":");
 		testOK("inquiry " + visitInquiry.getUniqueName() + " assigned to visits " + getVisitTokens(visitInquiry));
 	}
@@ -910,7 +924,7 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 	}
 
 	private void openTrialJobs() {
-		load(getUrl("/trial/trial.jsf?trialid=" + trial.getId()));
+		load(getUrl("/trial/trial.jsf?trialid=" + visitTrial.getId()));
 		clickTab("tabView:trialjobs");
 	}
 
@@ -924,7 +938,7 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 			if (waitForJobSuccessful("tabView:trialjob_form", 60l)) {
 				JobService jobService = getApplicationContext().getBean("jobService", JobService.class);
 				JobOutVO lastJob = null;
-				Iterator<JobOutVO> it = jobService.getJobs(auth, JobModule.TRIAL_JOB, trial.getId(), null).iterator();
+				Iterator<JobOutVO> it = jobService.getJobs(auth, JobModule.TRIAL_JOB, visitTrial.getId(), null).iterator();
 				while (it.hasNext()) {
 					JobOutVO trialJob = it.next();
 					if (lastJob == null || trialJob.getId() > lastJob.getId()) {
@@ -954,7 +968,7 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 		InquiryInVO modifiedInquiry = new InquiryInVO();
 		modifiedInquiry.setId(visitInquiry.getId());
 		modifiedInquiry.setVersion(visitInquiry.getVersion());
-		modifiedInquiry.setTrialId(trial.getId());
+		modifiedInquiry.setTrialId(visitTrial.getId());
 		modifiedInquiry.setFieldId(visitInquiryField.getId());
 		modifiedInquiry.setCategory(visitInquiry.getCategory());
 		modifiedInquiry.setPosition(visitInquiry.getPosition());
@@ -980,7 +994,7 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 				toolsService.clearHibernateCache();
 				visitInquiry = trialService.getInquiry(auth, visitInquiry.getId());
 				Assert.assertEquals(getVisitTokens(visitInquiry), String.join(",", VISIT_TOKENS), "visits of imported inquiry " + visitInquiry.getUniqueName() + ":");
-				Assert.assertEquals(getTestDataProvider().getInquiryCount(trial), INQUIRY_COUNT + 1l, "number of inquiries after the import:");
+				Assert.assertEquals(getTestDataProvider().getInquiryCount(visitTrial), 2l, "number of inquiries after the import:");
 				testOK("inquiry setup imported, inquiry " + visitInquiry.getUniqueName() + " assigned to visits " + getVisitTokens(visitInquiry));
 				return;
 			}
@@ -995,14 +1009,22 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 		ProbandService probandService = getApplicationContext().getBean("probandService", ProbandService.class);
 		// the ePRO link is shown for subjects of the trial's subject list:
 		ProbandListEntryInVO newListEntry = new ProbandListEntryInVO();
-		newListEntry.setTrialId(trial.getId());
+		newListEntry.setTrialId(visitTrial.getId());
 		newListEntry.setProbandId(probandId);
-		Long maxPosition = trialService.getProbandListEntryMaxPosition(auth, trial.getId());
+		Long maxPosition = trialService.getProbandListEntryMaxPosition(auth, visitTrial.getId());
 		newListEntry.setPosition(maxPosition != null ? maxPosition + 1l : 1l);
 		trialService.addProbandListEntry(auth, false, false, false, newListEntry);
 		load(getUrl("/proband/proband.jsf?probandid=" + probandId));
 		clickTab("tabView:inquiryvalues");
-		clickSelectOneMenu(formId + ":inquiriestrial", trial.getName());
+		clickSelectOneMenu(formId + ":inquiriestrial", visitTrial.getName());
+		// no visit is scheduled, so the form starts with the inquiries without visit:
+		sendKeys(getFieldIdByLabel(formId, plainInquiryField.getTitle()), PLAIN_VALUE);
+		clickButton(formId + ":update");
+		if (!waitForUpdateOperationSuccessful(formId)) {
+			testFailed("saving the inquiry value without visit failed");
+			return;
+		}
+		createScreenshot();
 		for (int i = 0; i < visits.length; i++) {
 			clickSelectOneMenu(formId + ":inquiriesvisitmenu", visits[i].getTitle());
 			sendKeys(getFieldIdByLabel(formId, visitInquiryField.getTitle()), VISIT_VALUES[i]);
@@ -1022,6 +1044,11 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 			Assert.assertEquals(value.getLongValue(), Long.valueOf(VISIT_VALUES[i]), "value of visit " + visits[i].getToken() + ":");
 			Assert.assertEquals(value.getVisit().getId(), visits[i].getId(), "visit of the value:");
 		}
+		Collection<InquiryValueOutVO> plainValues = probandService.getInquiryValue(auth, probandId, plainInquiry.getId(), null).getPageValues();
+		Assert.assertEquals(plainValues.size(), 1, "number of values without visit:");
+		InquiryValueOutVO plainValue = plainValues.iterator().next();
+		Assert.assertEquals(plainValue.getLongValue(), Long.valueOf(PLAIN_VALUE), "value without visit:");
+		Assert.assertNull(plainValue.getVisit(), "visit of the value without visit:");
 		testOK("inquiry values entered for visits " + String.join(",", VISIT_TOKENS));
 	}
 
@@ -1066,6 +1093,16 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 						try (ResultSet rs = statement.executeQuery()) {
 							rs.next();
 							Assert.assertEquals(rs.getLong(1), 0l, "exported values of other inquiries with a visit:");
+						}
+					}
+					try (PreparedStatement statement = connection
+							.prepareStatement("select value from inquiry_data_vertical where proband_id = ? and inquiry_id = ?")) {
+						statement.setLong(1, probandId);
+						statement.setLong(2, plainInquiry.getId());
+						try (ResultSet rs = statement.executeQuery()) {
+							Assert.assertTrue(rs.next(), "exported value without visit exists:");
+							Assert.assertEquals(rs.getString(1), PLAIN_VALUE, "exported value without visit:");
+							Assert.assertFalse(rs.next(), "no more exported values of the inquiry without visit:");
 						}
 					}
 				}
