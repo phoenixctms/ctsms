@@ -11,6 +11,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Set;
 
 import org.hibernate.Criteria;
@@ -59,6 +60,27 @@ public class ProbandListEntryDaoImpl
 	private org.hibernate.Criteria createListEntryCriteria() {
 		org.hibernate.Criteria listEntryCriteria = this.getSession().createCriteria(ProbandListEntry.class);
 		return listEntryCriteria;
+	}
+
+	/**
+	 * The proband list of the trial, sorted by position: list entry id, position, proband id, proband group id.
+	 */
+	@SuppressWarnings("unchecked")
+	public List<Object[]> findTrialRows(Long trialId, Long probandDepartmentId) {
+		org.hibernate.Criteria listEntryCriteria = createListEntryCriteria();
+		if (trialId != null) {
+			listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
+		}
+		if (probandDepartmentId != null) {
+			listEntryCriteria.createCriteria("proband", CriteriaSpecification.INNER_JOIN).add(Restrictions.eq("department.id", probandDepartmentId.longValue()));
+		}
+		listEntryCriteria.setProjection(Projections.projectionList()
+				.add(Projections.property("id"))
+				.add(Projections.property("position"))
+				.add(Projections.property("proband.id"))
+				.add(Projections.property("group.id")));
+		listEntryCriteria.addOrder(Order.asc("position"));
+		return listEntryCriteria.list();
 	}
 
 	@Override

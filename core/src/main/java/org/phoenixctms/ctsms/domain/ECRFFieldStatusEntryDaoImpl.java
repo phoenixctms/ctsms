@@ -957,6 +957,34 @@ public class ECRFFieldStatusEntryDaoImpl
 	}
 
 	/**
+	 * All field status entries of the trial, in the order they were added: list entry id, eCRF field id, visit id, index, repeat index,
+	 * queue, resolved, modified timestamp.
+	 */
+	@SuppressWarnings("unchecked")
+	public List<Object[]> findTrialTrendRows(Long trialId, Long probandDepartmentId) {
+		org.hibernate.Criteria criteria = createEcrfFieldStatusEntryCriteria("ecrfFieldStatusEntry0");
+		org.hibernate.Criteria listEntryCriteria = criteria.createCriteria("listEntry", "probandListEntry0", CriteriaSpecification.INNER_JOIN);
+		if (trialId != null) {
+			listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
+		}
+		if (probandDepartmentId != null) {
+			listEntryCriteria.createCriteria("proband", CriteriaSpecification.INNER_JOIN).add(Restrictions.eq("department.id", probandDepartmentId.longValue()));
+		}
+		criteria.createCriteria("status", "fieldStatus", CriteriaSpecification.INNER_JOIN);
+		criteria.setProjection(Projections.projectionList()
+				.add(Projections.property("listEntry.id"))
+				.add(Projections.property("ecrfField.id"))
+				.add(Projections.property("visit.id"))
+				.add(Projections.property("index"))
+				.add(Projections.property(CriteriaUtil.REPEAT_INDEX_PROPERTY))
+				.add(Projections.property("queue"))
+				.add(Projections.property("fieldStatus.resolved"))
+				.add(Projections.property("modifiedTimestamp")));
+		criteria.addOrder(Order.asc("id"));
+		return criteria.list();
+	}
+
+	/**
 	 * Field-status row counts per queue for probands on the trial who already have an eCRF status entry.
 	 * Returns queue, count.
 	 */
