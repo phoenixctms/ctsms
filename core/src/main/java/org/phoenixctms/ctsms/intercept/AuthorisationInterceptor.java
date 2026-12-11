@@ -30,6 +30,7 @@ import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.DepartmentDao;
 import org.phoenixctms.ctsms.domain.DiagnosisDao;
 import org.phoenixctms.ctsms.domain.DutyRosterTurnDao;
+import org.phoenixctms.ctsms.domain.ECRFChartDao;
 import org.phoenixctms.ctsms.domain.ECRFDao;
 import org.phoenixctms.ctsms.domain.ECRFFieldDao;
 import org.phoenixctms.ctsms.domain.ECRFFieldStatusEntryDao;
@@ -308,6 +309,7 @@ public class AuthorisationInterceptor implements MethodBeforeAdvice {
 	private ECRFFieldDao ecrfFieldDao;
 	private VisitScheduleItemDao visitScheduleItemDao;
 	private ProbandListEntryTagDao probandListEntryTagDao;
+	private ECRFChartDao ecrfChartDao;
 	private InquiryDao inquiryDao;
 	private ProbandListEntryDao probandListEntryDao;
 	private ProbandListStatusEntryDao probandListStatusEntryDao;
@@ -1115,6 +1117,10 @@ public class AuthorisationInterceptor implements MethodBeforeAdvice {
 		this.ecrfDao = ecrfDao;
 	}
 
+	public void setEcrfChartDao(ECRFChartDao ecrfChartDao) {
+		this.ecrfChartDao = ecrfChartDao;
+	}
+
 	public void setEcrfFieldDao(ECRFFieldDao ecrfFieldDao) {
 		this.ecrfFieldDao = ecrfFieldDao;
 	}
@@ -1438,6 +1444,8 @@ public class AuthorisationInterceptor implements MethodBeforeAdvice {
 					return parameterValue == null ? null : CheckIDUtil.checkVisitScheduleItemId((Long) parameterValue, visitScheduleItemDao).getTrial().getId();
 				case PROBAND_LIST_ENTRY_TAG_ID_TO_TRIAL_ID:
 					return parameterValue == null ? null : CheckIDUtil.checkProbandListEntryTagId((Long) parameterValue, probandListEntryTagDao).getTrial().getId();
+				case ECRF_CHART_ID_TO_TRIAL_ID:
+					return parameterValue == null ? null : CheckIDUtil.checkEcrfChartId((Long) parameterValue, ecrfChartDao).getTrial().getId();
 				case INQUIRY_ID_TO_TRIAL_ID:
 					return parameterValue == null ? null : CheckIDUtil.checkInquiryId((Long) parameterValue, inquiryDao).getTrial().getId();
 				case PROBAND_LIST_ENTRY_ID_TO_TRIAL_ID:
