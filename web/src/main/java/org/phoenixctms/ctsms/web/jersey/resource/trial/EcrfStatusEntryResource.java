@@ -173,6 +173,15 @@ public class EcrfStatusEntryResource {
 		return result;
 	}
 
+	@DELETE
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("{listEntryId}/{ecrfId}")
+	public ECRFStatusEntryVO deleteEcrfStatusEntry(@PathParam("listEntryId") Long listEntryId, @PathParam("ecrfId") Long ecrfId,
+			@QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex)
+			throws AuthenticationException, AuthorisationException, ServiceException {
+		return WebUtil.getServiceLocator().getTrialService().deleteEcrfStatusEntry(auth, listEntryId, ecrfId, visitId, repeatIndex);
+	}
+
 	@POST
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("{listEntryId}/{ecrfId}")

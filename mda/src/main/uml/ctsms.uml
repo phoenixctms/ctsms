@@ -29766,6 +29766,32 @@
                   <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1469488320881_929545_4954" name=""/>
                 </ownedParameter>
               </ownedOperation>
+              <ownedOperation xmi:id="_17_0_1_90a0291_1797005954218_337386_24376" name="deleteEcrfStatusEntry" visibility="public">
+                <ownedParameter xmi:id="_17_0_1_90a0291_1797005954221_967230_24377" name="return" visibility="public" type="_17_0_1_90a0291_1456596160134_997206_10306" direction="return">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1797005954234_975959_24378" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1797005954260_130533_24379" name=""/>
+                </ownedParameter>
+                <ownedParameter xmi:id="_17_0_1_90a0291_1797005954305_150694_24380" name="auth" visibility="public" type="_17_0_1_90a0291_1335839035622_228512_4055">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1797005954340_805823_24381" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1797005954383_624071_24382" name=""/>
+                </ownedParameter>
+                <ownedParameter xmi:id="_17_0_1_90a0291_1797005954409_597935_24383" name="probandListEntryId" visibility="public" type="_9_0_1fe00f9_1119336925531_227130_59">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1797005954410_727799_24384" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1797005954460_738905_24385" name="" value="1"/>
+                </ownedParameter>
+                <ownedParameter xmi:id="_17_0_1_90a0291_1797005954468_556283_24386" name="ecrfId" visibility="public" type="_9_0_1fe00f9_1119336925531_227130_59">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1797005954470_438498_24387" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1797005954516_948213_24388" name="" value="1"/>
+                </ownedParameter>
+                <ownedParameter xmi:id="_17_0_1_90a0291_1797005954557_885129_24389" name="visitId" visibility="public" type="_9_0_1fe00f9_1119336925531_227130_59">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1797005954589_820450_24390" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1797005954603_298650_24391" name=""/>
+                </ownedParameter>
+                <ownedParameter xmi:id="_17_0_1_90a0291_1797005954627_412738_24392" name="repeatIndex" visibility="public" type="_9_0_1fe00f9_1119336925531_227130_59">
+                  <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1797005954676_176273_24393" name="" value="1"/>
+                  <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1797005954696_871102_24394" name=""/>
+                </ownedParameter>
+              </ownedOperation>
               <ownedOperation xmi:id="_17_0_1_90a0291_1469488766186_92282_4956" name="verifyEcrfSignature" visibility="public">
                 <ownedParameter xmi:id="_17_0_1_90a0291_1469488766186_837619_4957" name="return" visibility="public" type="_17_0_1_90a0291_1354413143679_253705_6977" direction="return"/>
                 <ownedParameter xmi:id="_17_0_1_90a0291_1469488766202_1243_4958" name="auth" visibility="public" type="_17_0_1_90a0291_1335839035622_228512_4055">
