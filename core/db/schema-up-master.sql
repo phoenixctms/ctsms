@@ -1638,5 +1638,36 @@ if get_database_version() < '010901041' then
 
 end if;
 
+if get_database_version() < '010901042' then
+
+  -- inquiries with visits: an inquiry can be assigned to visits, a subject then has one value per inquiry and visit:
+  create table inquiry_visit (
+    INQUIRIES_FK BIGINT not null,
+    VISITS_FK BIGINT not null
+  );
+  alter table inquiry_visit
+    add constraint INQUIRY_VISITS_FKC
+    foreign key (VISITS_FK)
+    references VISIT;
+  alter table inquiry_visit
+    add constraint VISIT_INQUIRIES_FKC
+    foreign key (INQUIRIES_FK)
+    references INQUIRY;
+  CREATE INDEX IF NOT EXISTS inquiry_visit_inquiries_fk ON inquiry_visit (inquiries_fk);
+  CREATE INDEX IF NOT EXISTS inquiry_visit_visits_fk ON inquiry_visit (visits_fk);
+
+  alter table INQUIRY_VALUE add column VISIT_FK BIGINT;
+  alter table INQUIRY_VALUE
+    add constraint INQUIRY_VALUE_VISIT_FKC
+    foreign key (VISIT_FK)
+    references VISIT;
+
+  DROP INDEX IF EXISTS inquiry_value_proband_fk_inquiry_fk;
+  CREATE INDEX IF NOT EXISTS inquiry_value_proband_fk_inquiry_fk_visit_fk ON inquiry_value (proband_fk,inquiry_fk,visit_fk);
+
+  perform set_database_version('010901042');
+
+end if;
+
 end
 $$;

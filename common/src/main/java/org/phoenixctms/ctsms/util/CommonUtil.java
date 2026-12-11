@@ -2874,6 +2874,18 @@ public final class CommonUtil {
 		}
 	}
 
+	public final static String INQUIRY_SIGNUP_URL_VISIT_PARAMETER = "visit";
+
+	/**
+	 * The Signup link of a list entry's inquiries for one visit: Signup then shows the inquiries of that visit only.
+	 */
+	public static String getInquirySignupUrl(String inquirySignupUrl, Long visitId) {
+		if (visitId != null && !isEmptyString(inquirySignupUrl)) {
+			return inquirySignupUrl + (inquirySignupUrl.indexOf('?') >= 0 ? "&" : "?") + INQUIRY_SIGNUP_URL_VISIT_PARAMETER + "=" + visitId;
+		}
+		return inquirySignupUrl;
+	}
+
 	public static String trialOutVOToString(TrialOutVO trial) {
 		if (trial != null) {
 			return trial.getName();

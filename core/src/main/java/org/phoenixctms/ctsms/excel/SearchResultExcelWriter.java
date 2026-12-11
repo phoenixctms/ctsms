@@ -16,6 +16,7 @@ import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
 import org.phoenixctms.ctsms.vo.CriteriaInstantVO;
 import org.phoenixctms.ctsms.vo.InquiryOutVO;
+import org.phoenixctms.ctsms.vo.VisitOutVO;
 import org.phoenixctms.ctsms.vo.SearchResultExcelVO;
 import org.phoenixctms.ctsms.vo.TimelineEventOutVO;
 
@@ -23,6 +24,19 @@ import jxl.WorkbookSettings;
 import jxl.write.WritableSheet;
 
 public class SearchResultExcelWriter extends WorkbookWriter {
+
+	// the columns of an inquiry with visits carry the visit token:
+	private static String appendInquiryVisit(String columnName, VisitOutVO visit) {
+		return visit != null ? columnName + " (" + visit.getToken() + ")" : columnName;
+	}
+
+	public static String getInquiryColumnName(InquiryOutVO inquiry, VisitOutVO visit) {
+		return appendInquiryVisit(getInquiryColumnName(inquiry), visit);
+	}
+
+	public static String getInquiryDateColumnName(InquiryOutVO inquiry, VisitOutVO visit) {
+		return appendInquiryVisit(getInquiryDateColumnName(inquiry), visit);
+	}
 
 	public static String getInquiryColumnName(InquiryOutVO inquiry) {
 		return L10nUtil.getSearchResultExcelLabel(Locales.USER, SearchResultExcelLabelCodes.INQUIRY_HEAD, ExcelUtil.DEFAULT_LABEL, inquiry == null ? null : inquiry.getUniqueName(),

@@ -637,6 +637,7 @@
         PROBAND_FK BIGINT not null,
         MODIFIED_USER_FK BIGINT not null,
         INQUIRY_FK BIGINT not null,
+        VISIT_FK BIGINT,
         primary key (ID)
     );
 
@@ -2253,6 +2254,11 @@
         ALLOWED_MIME_TYPES_FK BIGINT not null
     );
 
+    create table inquiry_visit (
+        INQUIRIES_FK BIGINT not null,
+        VISITS_FK BIGINT not null
+    );
+
     create table input_field_value_selection (
         INPUT_FIELD_VALUES_FK BIGINT not null,
         SELECTION_VALUES_FK BIGINT not null
@@ -2710,6 +2716,21 @@
     alter table INQUIRY_VALUE 
         add constraint INQUIRY_VALUE_INQUIRY_FKC 
         foreign key (INQUIRY_FK) 
+        references INQUIRY;
+
+    alter table INQUIRY_VALUE 
+        add constraint INQUIRY_VALUE_VISIT_FKC 
+        foreign key (VISIT_FK) 
+        references VISIT;
+
+    alter table inquiry_visit 
+        add constraint INQUIRY_VISITS_FKC 
+        foreign key (VISITS_FK) 
+        references VISIT;
+
+    alter table inquiry_visit 
+        add constraint VISIT_INQUIRIES_FKC 
+        foreign key (INQUIRIES_FK) 
         references INQUIRY;
 
     alter table INVENTORY 

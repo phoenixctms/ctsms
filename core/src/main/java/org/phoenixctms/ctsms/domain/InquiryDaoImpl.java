@@ -7,9 +7,13 @@
 package org.phoenixctms.ctsms.domain;
 
 import java.text.MessageFormat;
+import java.util.ArrayList;
 import java.util.Collection;
-
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.Set;
+
 import org.hibernate.Hibernate;
 import org.hibernate.criterion.CriteriaSpecification;
 import org.hibernate.criterion.Criterion;
@@ -18,6 +22,7 @@ import org.hibernate.criterion.MatchMode;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
+import org.phoenixctms.ctsms.compare.VOIDComparator;
 import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.query.CategoryCriterion;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
@@ -36,6 +41,7 @@ import org.phoenixctms.ctsms.vo.LightInquiryOutVO;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
+import org.phoenixctms.ctsms.vo.VisitOutVO;
 
 /**
  * @see Inquiry
@@ -45,6 +51,7 @@ public class InquiryDaoImpl
 
 	private static final String UNIQUE_CATEGORY_INQUIRY_NAME = "{0} - {1} - {2}. {3}";
 	private static final String UNIQUE_INQUIRY_NAME = "{0} - {1}. {2}";
+	private final static VOIDComparator VISIT_ID_COMPARATOR = new VOIDComparator<VisitOutVO>(false);
 
 	private static void applySortOrders(org.hibernate.Criteria inquiryCriteria) {
 		if (inquiryCriteria != null) {
@@ -410,6 +417,74 @@ public class InquiryDaoImpl
 		return (Long) inquiryCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
 
+	/**
+	 * The inquiries of one view: those assigned to the visit, or (no visit) those without any visit.
+	 */
+	static void applyVisitCriterion(org.hibernate.Criteria inquiryCriteria, Long visitId) {
+		if (visitId != null) {
+			inquiryCriteria.createCriteria("visits", "inquiryVisits", CriteriaSpecification.INNER_JOIN).add(Restrictions.idEq(visitId.longValue()));
+		} else {
+			inquiryCriteria.add(Restrictions.isEmpty("visits"));
+		}
+	}
+
+	@Override
+	protected long handleGetCountByVisit(Long trialId, Long visitId, Boolean active, Boolean activeSignup) throws Exception {
+		org.hibernate.Criteria inquiryCriteria = createInquiryCriteria();
+		if (trialId != null) {
+			inquiryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
+		}
+		applyVisitCriterion(inquiryCriteria, visitId);
+		if (active != null) {
+			inquiryCriteria.add(Restrictions.eq("active", active.booleanValue()));
+		}
+		if (activeSignup != null) {
+			inquiryCriteria.add(Restrictions.eq("activeSignup", activeSignup.booleanValue()));
+		}
+		return (Long) inquiryCriteria.setProjection(Projections.rowCount()).uniqueResult();
+	}
+
+	@Override
+	protected long handleGetCountByVisit(Long trialId, String category, Long visitId, Boolean active, Boolean activeSignup) throws Exception {
+		org.hibernate.Criteria inquiryCriteria = createInquiryCriteria();
+		if (trialId != null) {
+			inquiryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
+		}
+		applyVisitCriterion(inquiryCriteria, visitId);
+		if (active != null) {
+			inquiryCriteria.add(Restrictions.eq("active", active.booleanValue()));
+		}
+		if (activeSignup != null) {
+			inquiryCriteria.add(Restrictions.eq("activeSignup", activeSignup.booleanValue()));
+		}
+		if (category != null && category.length() > 0) {
+			inquiryCriteria.add(Restrictions.eq("category", category));
+		} else {
+			inquiryCriteria.add(Restrictions.or(Restrictions.eq("category", ""), Restrictions.isNull("category")));
+		}
+		return (Long) inquiryCriteria.setProjection(Projections.rowCount()).uniqueResult();
+	}
+
+	/**
+	 * The number of values a subject can have: an inquiry counts once per assigned visit, once if it has no visits.
+	 */
+	@Override
+	protected long handleGetVisitSlotCount(Long trialId, Boolean active, Boolean activeSignup) throws Exception {
+		org.hibernate.Criteria inquiryCriteria = createInquiryCriteria();
+		if (trialId != null) {
+			inquiryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
+		}
+		if (active != null) {
+			inquiryCriteria.add(Restrictions.eq("active", active.booleanValue()));
+		}
+		if (activeSignup != null) {
+			inquiryCriteria.add(Restrictions.eq("activeSignup", activeSignup.booleanValue()));
+		}
+		// the left join gives one row per visit, and one row for an inquiry without visits:
+		inquiryCriteria.createCriteria("visits", "inquiryVisits", CriteriaSpecification.LEFT_JOIN);
+		return (Long) inquiryCriteria.setProjection(Projections.rowCount()).uniqueResult();
+	}
+
 	@Override
 	protected long handleGetCountByField(Long inputFieldId) throws Exception {
 		org.hibernate.Criteria inquiryCriteria = createInquiryCriteria();
@@ -464,6 +539,41 @@ public class InquiryDaoImpl
 				trial.removeInquiries(target);
 			}
 		}
+		Collection visitIds;
+		if ((visitIds = source.getVisitIds()).size() > 0 || copyIfNull) {
+			target.setVisits(toVisitSet(visitIds));
+		}
+	}
+
+	private HashSet<Visit> toVisitSet(Collection<Long> visitIds) { // lazyload persistentset prevention
+		VisitDao visitDao = this.getVisitDao();
+		HashSet<Visit> result = new HashSet<Visit>(visitIds.size());
+		Iterator<Long> it = visitIds.iterator();
+		while (it.hasNext()) {
+			result.add(visitDao.load(it.next()));
+		}
+		return result;
+	}
+
+	private ArrayList<VisitOutVO> toVisitOutVOCollection(Collection<Visit> visits) { // lazyload persistentset prevention
+		VisitDao visitDao = this.getVisitDao();
+		ArrayList<VisitOutVO> result = new ArrayList<VisitOutVO>(visits.size());
+		Iterator<Visit> it = visits.iterator();
+		while (it.hasNext()) {
+			result.add(visitDao.toVisitOutVO(it.next()));
+		}
+		Collections.sort(result, VISIT_ID_COMPARATOR);
+		return result;
+	}
+
+	private static ArrayList<Long> toVisitIdCollection(Collection<Visit> visits) { // lazyload persistentset prevention
+		ArrayList<Long> result = new ArrayList<Long>(visits.size());
+		Iterator<Visit> it = visits.iterator();
+		while (it.hasNext()) {
+			result.add(it.next().getId());
+		}
+		Collections.sort(result); // InVO ID sorting
+		return result;
 	}
 
 	/**
@@ -514,6 +624,14 @@ public class InquiryDaoImpl
 			target.setModifiedUser(this.getUserDao().userOutVOToEntity(modifiedUserVO));
 		} else if (copyIfNull) {
 			target.setModifiedUser(null);
+		}
+		Collection visits = source.getVisits();
+		if (visits.size() > 0) {
+			visits = new ArrayList(visits); //prevent changing VO
+			this.getVisitDao().visitOutVOToEntityCollection(visits);
+			target.setVisits(visits); // hashset-exception!!!
+		} else if (copyIfNull) {
+			target.getVisits().clear();
 		}
 	}
 
@@ -607,6 +725,7 @@ public class InquiryDaoImpl
 		if (field != null) {
 			target.setFieldId(field.getId());
 		}
+		target.setVisitIds(toVisitIdCollection(source.getVisits()));
 	}
 
 	/**
@@ -644,6 +763,7 @@ public class InquiryDaoImpl
 			}
 		}
 		target.setCategoryLocalized(L10nUtil.getInquiryCategory(Locales.USER, source.getCategory()));
+		target.setVisits(toVisitOutVOCollection(source.getVisits()));
 		if (modifiedUser != null) {
 			target.setModifiedUser(this.getUserDao().toUserOutVO(modifiedUser));
 		}

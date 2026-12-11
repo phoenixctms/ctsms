@@ -194,6 +194,15 @@
     alter table INQUIRY_VALUE 
         drop constraint INQUIRY_VALUE_INQUIRY_FKC;
 
+    alter table INQUIRY_VALUE 
+        drop constraint INQUIRY_VALUE_VISIT_FKC;
+
+    alter table inquiry_visit 
+        drop constraint INQUIRY_VISITS_FKC;
+
+    alter table inquiry_visit 
+        drop constraint VISIT_INQUIRIES_FKC;
+
     alter table INVENTORY 
         drop constraint INVENTORY_MODIFIED_USER_FKC;
 
@@ -1353,6 +1362,8 @@
     drop table ecrf_status_type_action cascade;
 
     drop table ecrf_visit cascade;
+
+    drop table inquiry_visit cascade;
 
     drop table file_department cascade;
 

@@ -22,6 +22,7 @@ import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
 import org.phoenixctms.ctsms.util.date.DateCalc;
 import org.phoenixctms.ctsms.vo.InquiryOutVO;
+import org.phoenixctms.ctsms.vo.VisitOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryTagOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListExcelVO;
@@ -154,6 +155,19 @@ public class ProbandListExcelWriter extends WorkbookWriter {
 
 	public static String getICAgeColumnName() {
 		return L10nUtil.getProbandListExcelLabel(Locales.USER, ProbandListExcelLabelCodes.IC_AGE_HEAD, ExcelUtil.DEFAULT_LABEL);
+	}
+
+	// the columns of an inquiry with visits carry the visit token:
+	private static String appendInquiryVisit(String columnName, VisitOutVO visit) {
+		return visit != null ? columnName + " (" + visit.getToken() + ")" : columnName;
+	}
+
+	public static String getInquiryColumnName(InquiryOutVO inquiry, VisitOutVO visit) {
+		return appendInquiryVisit(getInquiryColumnName(inquiry), visit);
+	}
+
+	public static String getInquiryDateColumnName(InquiryOutVO inquiry, VisitOutVO visit) {
+		return appendInquiryVisit(getInquiryDateColumnName(inquiry), visit);
 	}
 
 	public static String getInquiryColumnName(InquiryOutVO inquiry) {

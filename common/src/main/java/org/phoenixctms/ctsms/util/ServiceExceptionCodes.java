@@ -455,6 +455,13 @@ public interface ServiceExceptionCodes {
 	public final static String INVALID_INQUIRY_VALUE_ID = "invalid_inquiry_value_id";
 	public final static String INQUIRY_VALUE_ID_MISMATCH = "inquiry_value_id_mismatch";
 	public final static String INQUIRY_VALUES_FOR_DIFFERENT_PROBANDS = "inquiry_values_for_different_probands";
+	public final static String INQUIRY_WRONG_VISIT = "inquiry_wrong_visit";
+	public final static String INQUIRY_DUPLICATE_VISIT = "inquiry_duplicate_visit";
+	public final static String INQUIRY_VISIT_ID_IS_NULL = "inquiry_visit_id_is_null";
+	public final static String INQUIRY_VISIT_WITH_VALUES = "inquiry_visit_with_values";
+	public final static String INQUIRY_VALUES_WITHOUT_VISIT = "inquiry_values_without_visit";
+	public final static String INQUIRY_VALUE_VISIT_REQUIRED = "inquiry_value_visit_required";
+	public final static String INQUIRY_VALUE_VISIT_NOT_ASSIGNED = "inquiry_value_visit_not_assigned";
 	public static final String PROBAND_LETTER_NOT_FOR_ANIMAL_ENTRIES = "proband_letter_not_for_animal_entries";
 	public final static String INVALID_NEW_PRIVACY_CONSENT_STATUS_TYPE = "invalid_new_privacy_consent_status_type";
 	public final static String INVALID_PRIVACY_CONSENT_STATUS_TYPE_ID = "invalid_privacy_consent_status_type_id";

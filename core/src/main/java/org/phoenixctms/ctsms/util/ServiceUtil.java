@@ -2767,7 +2767,7 @@ public final class ServiceUtil {
 		return inquiryValueVO;
 	}
 
-	public static InquiryValueOutVO createPresetInquiryOutValue(ProbandOutVO probandVO, InquiryOutVO inquiryVO, Locales locale) {
+	public static InquiryValueOutVO createPresetInquiryOutValue(ProbandOutVO probandVO, InquiryOutVO inquiryVO, VisitOutVO visitVO, Locales locale) {
 		InquiryValueOutVO inquiryValueVO = new InquiryValueOutVO();
 		InputFieldOutVO inputField = inquiryVO.getField();
 		if (locale != null && inputField.getLocalized()) {
@@ -2800,6 +2800,7 @@ public final class ServiceUtil {
 		}
 		inquiryValueVO.setInquiry(inquiryVO);
 		inquiryValueVO.setProband(probandVO);
+		inquiryValueVO.setVisit(visitVO);
 		inquiryValueVO.setBooleanValue(inputField.getBooleanPreset());
 		inquiryValueVO.setDateValue(inputField.getDatePreset());
 		inquiryValueVO.setTimeValue(inputField.getTimePreset());
@@ -3792,7 +3793,7 @@ public final class ServiceUtil {
 		return result;
 	}
 
-	public static Collection<InquiryValueOutVO> getInquiryValues(ProbandOutVO probandVO, Collection<Map> inquiryValues, Locales locale,
+	public static Collection<InquiryValueOutVO> getInquiryValues(ProbandOutVO probandVO, VisitOutVO visitVO, Collection<Map> inquiryValues, Locales locale,
 			InquiryDao inquiryDao, InquiryValueDao inquiryValueDao) throws Exception {
 		ArrayList<InquiryValueOutVO> result = new ArrayList<InquiryValueOutVO>(inquiryValues.size());
 		Iterator<Map> inquiryValuesIt = inquiryValues.iterator();
@@ -3804,7 +3805,7 @@ public final class ServiceUtil {
 				inquiryValueVO = inquiryValueDao.toInquiryValueOutVO(inquiryValue);
 			} else {
 				InquiryOutVO inquiryVO = inquiryDao.toInquiryOutVO((Inquiry) entities.get(INQUIRY_VALUE_DAO_INQUIRY_ALIAS));
-				inquiryValueVO = createPresetInquiryOutValue(probandVO, inquiryVO, locale);
+				inquiryValueVO = createPresetInquiryOutValue(probandVO, inquiryVO, visitVO, locale);
 			}
 			result.add(inquiryValueVO);
 		}
@@ -3824,23 +3825,77 @@ public final class ServiceUtil {
 		return result;
 	}
 
-	public static InquiryValuesOutVO getInquiryValues(Trial trial, ProbandOutVO probandVO, Boolean active, Boolean activeSignup, boolean jsValues, boolean loadAllJsValues,
-			boolean sort,
-			PSFVO psf, InquiryDao inquiryDao, InquiryValueDao inquiryValueDao, InputFieldSelectionSetValueDao inputFieldSelectionSetValueDao) throws Exception {
-		return getInquiryValues(trial, probandVO, active, activeSignup, jsValues, loadAllJsValues, sort, null, psf, inquiryDao, inquiryValueDao, inputFieldSelectionSetValueDao);
+	/**
+	 * The views of a trial's inquiries: no visit (null, if there are inquiries without visits or none with visits),
+	 * then the visits that inquiries are assigned to. A subject's values are read, counted and shown per view.
+	 */
+	public static ArrayList<Visit> getInquiryVisitViews(Trial trial, Boolean active, Boolean activeSignup, InquiryDao inquiryDao, VisitDao visitDao) {
+		Collection<Visit> visits = visitDao.findByInquiries(trial.getId(), active, activeSignup);
+		ArrayList<Visit> result = new ArrayList<Visit>(visits.size() + 1);
+		if (visits.size() == 0 || inquiryDao.getCountByVisit(trial.getId(), (Long) null, active, activeSignup) > 0) {
+			result.add(null);
+		}
+		result.addAll(visits);
+		return result;
 	}
 
-	public static InquiryValuesOutVO getInquiryValues(Trial trial, ProbandOutVO probandVO, Boolean active, Boolean activeSignup, boolean jsValues, boolean loadAllJsValues,
+	/**
+	 * The visits a subject has a value of the inquiry for: the assigned visits, or one null entry if there are none.
+	 */
+	public static Collection<VisitOutVO> getInquiryVisitSlots(InquiryOutVO inquiryVO) {
+		if (inquiryVO.getVisits().size() > 0) {
+			return inquiryVO.getVisits();
+		}
+		ArrayList<VisitOutVO> result = new ArrayList<VisitOutVO>(1);
+		result.add(null);
+		return result;
+	}
+
+	public static String getInquiryVisitKey(Long inquiryId, Long visitId) {
+		return visitId != null ? inquiryId + "_" + visitId : inquiryId.toString();
+	}
+
+	public static String getInquiryVisitKey(InquiryValue inquiryValue) {
+		return getInquiryVisitKey(inquiryValue.getInquiry().getId(), inquiryValue.getVisit() != null ? inquiryValue.getVisit().getId() : null);
+	}
+
+	/**
+	 * The visit of an inquiry view: null, or a visit of the trial.
+	 */
+	public static Visit checkInquiryVisit(Long visitId, Trial trial, VisitDao visitDao, TrialDao trialDao) throws ServiceException {
+		if (visitId == null) {
+			return null;
+		}
+		Visit visit = CheckIDUtil.checkVisitId(visitId, visitDao);
+		if (!trial.equals(visit.getTrial())) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INQUIRY_WRONG_VISIT, visit.getTitle(),
+					CommonUtil.trialOutVOToString(trialDao.toTrialOutVO(trial)));
+		}
+		return visit;
+	}
+
+	public static InquiryValuesOutVO getInquiryValues(Trial trial, ProbandOutVO probandVO, VisitOutVO visitVO, Boolean active, Boolean activeSignup, boolean jsValues,
+			boolean loadAllJsValues,
+			boolean sort,
+			PSFVO psf, InquiryDao inquiryDao, InquiryValueDao inquiryValueDao, InputFieldSelectionSetValueDao inputFieldSelectionSetValueDao) throws Exception {
+		return getInquiryValues(trial, probandVO, visitVO, active, activeSignup, jsValues, loadAllJsValues, sort, null, psf, inquiryDao, inquiryValueDao,
+				inputFieldSelectionSetValueDao);
+	}
+
+	public static InquiryValuesOutVO getInquiryValues(Trial trial, ProbandOutVO probandVO, VisitOutVO visitVO, Boolean active, Boolean activeSignup, boolean jsValues,
+			boolean loadAllJsValues,
 			boolean sort, String fieldQuery,
 			PSFVO psf, InquiryDao inquiryDao, InquiryValueDao inquiryValueDao, InputFieldSelectionSetValueDao inputFieldSelectionSetValueDao) throws Exception {
 		InquiryValuesOutVO result = new InquiryValuesOutVO();
-		Collection<Map> inquiryValues = inquiryValueDao.findByProbandTrialActiveJsField(probandVO.getId(), trial.getId(), active, activeSignup, sort, null, fieldQuery, psf);
-		result.setPageValues(getInquiryValues(probandVO, inquiryValues, null,
+		Long visitId = visitVO != null ? visitVO.getId() : null;
+		Collection<Map> inquiryValues = inquiryValueDao.findByProbandTrialActiveJsField(probandVO.getId(), trial.getId(), visitId, active, activeSignup, sort, null, fieldQuery,
+				psf);
+		result.setPageValues(getInquiryValues(probandVO, visitVO, inquiryValues, null,
 				inquiryDao, inquiryValueDao));
 		if (jsValues) {
 			if (loadAllJsValues) {
 				result.setJsValues(getInquiryJsonValues(
-						inquiryValueDao.findByProbandTrialActiveJsField(probandVO.getId(), trial.getId(), active, activeSignup, sort, true, null, null),
+						inquiryValueDao.findByProbandTrialActiveJsField(probandVO.getId(), trial.getId(), visitId, active, activeSignup, sort, true, null, null),
 						false, inquiryValueDao, inputFieldSelectionSetValueDao));
 			} else {
 				result.setJsValues(getInquiryJsonValues(inquiryValues,
@@ -6912,7 +6967,7 @@ public final class ServiceUtil {
 	public static InquiriesPDFVO renderInquiries(Proband proband, ProbandOutVO probandVO, Collection<Trial> trials, Boolean active, Boolean activeSignup, boolean blank,
 			TrialDao trialDao, ProbandListEntryDao listEntrydao, InquiryDao inquiryDao, InquiryValueDao inquiryValueDao, InputFieldDao inputFieldDao,
 			InputFieldSelectionSetValueDao inputFieldSelectionSetValueDao,
-			UserDao userDao, FileDao fileDao) throws Exception {
+			UserDao userDao, FileDao fileDao, VisitDao visitDao) throws Exception {
 		ArrayList<ProbandOutVO> probandVOs = new ArrayList<ProbandOutVO>();
 		HashMap<Long, Collection<TrialOutVO>> trialVOMap = new HashMap<Long, Collection<TrialOutVO>>();
 		HashMap<Long, HashMap<Long, Collection<InquiryValueOutVO>>> valueVOMap = new HashMap<Long, HashMap<Long, Collection<InquiryValueOutVO>>>();
@@ -6923,9 +6978,16 @@ public final class ServiceUtil {
 		while (trialIt.hasNext()) {
 			Trial trial = trialIt.next();
 			TrialOutVO trialVO = trialDao.toTrialOutVO(trial);
+			// the fields without visit, then those of each visit:
+			ArrayList<InquiryValueOutVO> inquiryValues = new ArrayList<InquiryValueOutVO>();
+			Iterator<Visit> visitIt = getInquiryVisitViews(trial, active, activeSignup, inquiryDao, visitDao).iterator();
+			while (visitIt.hasNext()) {
+				Visit visit = visitIt.next();
+				inquiryValues.addAll(getInquiryValues(trial, probandVO, visit != null ? visitDao.toVisitOutVO(visit) : null, active, activeSignup, false, false, true, null,
+						inquiryDao, inquiryValueDao, inputFieldSelectionSetValueDao).getPageValues());
+			}
 			populateInquiriesPDFVOMaps(proband, probandVO, trial, trialVO,
-					getInquiryValues(trial, probandVO, active, activeSignup, false, false, true, null, inquiryDao, inquiryValueDao, inputFieldSelectionSetValueDao)
-							.getPageValues(),
+					inquiryValues,
 					probandVOs, trialVOMap, listEntryVOs, valueVOMap, inputFieldImageVOMap, trialIds, listEntrydao, inputFieldDao);
 		}
 		InquiriesPDFPainter painter = PDFPainterFactory.createInquiriesPDFPainter();

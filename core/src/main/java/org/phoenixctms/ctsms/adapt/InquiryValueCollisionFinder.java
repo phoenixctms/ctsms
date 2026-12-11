@@ -37,7 +37,7 @@ public class InquiryValueCollisionFinder extends CollisionFinder<InquiryValueInV
 	@Override
 	protected Collection<InquiryValue> getCollidingItems(
 			InquiryValueInVO in, Proband root) {
-		return inquiryValueDao.findByProbandInquiry(in.getProbandId(), in.getInquiryId());
+		return inquiryValueDao.findByProbandInquiry(in.getProbandId(), in.getInquiryId(), in.getVisitId());
 	}
 
 	@Override
