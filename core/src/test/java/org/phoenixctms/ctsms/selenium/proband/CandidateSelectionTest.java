@@ -1,6 +1,15 @@
 package org.phoenixctms.ctsms.selenium.proband;
 
+import java.io.File;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
@@ -9,15 +18,26 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.TimeZone;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.phoenixctms.ctsms.domain.InputFieldSelectionSetValue;
 import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.enumeration.CriterionRestriction;
 import org.phoenixctms.ctsms.enumeration.CriterionTie;
 import org.phoenixctms.ctsms.enumeration.DBModule;
+import org.phoenixctms.ctsms.enumeration.JobModule;
 import org.phoenixctms.ctsms.enumeration.PermissionProfile;
 import org.phoenixctms.ctsms.selenium.SeleniumTestBase;
+import org.phoenixctms.ctsms.service.proband.ProbandService;
+import org.phoenixctms.ctsms.service.shared.FileService;
+import org.phoenixctms.ctsms.service.shared.JobService;
+import org.phoenixctms.ctsms.service.shared.SearchService;
+import org.phoenixctms.ctsms.service.shared.SelectionSetService;
+import org.phoenixctms.ctsms.service.shared.ToolsService;
+import org.phoenixctms.ctsms.service.trial.TrialService;
 import org.phoenixctms.ctsms.test.InputFieldValuesEnum;
 import org.phoenixctms.ctsms.test.InputFieldsEnum;
 import org.phoenixctms.ctsms.test.Random;
@@ -25,16 +45,27 @@ import org.phoenixctms.ctsms.test.SearchCriteriaEnum;
 import org.phoenixctms.ctsms.test.SearchCriterion;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.ServiceUtil;
+import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.CriteriaInVO;
 import org.phoenixctms.ctsms.vo.CriteriaOutVO;
 import org.phoenixctms.ctsms.vo.DepartmentVO;
+import org.phoenixctms.ctsms.vo.FileStreamOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
+import org.phoenixctms.ctsms.vo.InquiryInVO;
 import org.phoenixctms.ctsms.vo.InquiryOutVO;
+import org.phoenixctms.ctsms.vo.InquiryValueOutVO;
+import org.phoenixctms.ctsms.vo.JobFileVO;
+import org.phoenixctms.ctsms.vo.JobOutVO;
 import org.phoenixctms.ctsms.vo.PasswordInVO;
+import org.phoenixctms.ctsms.vo.ProbandListEntryInVO;
+import org.phoenixctms.ctsms.vo.ProbandOutVO;
 import org.phoenixctms.ctsms.vo.TrialInVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.UserInVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
+import org.phoenixctms.ctsms.vo.VisitInVO;
+import org.phoenixctms.ctsms.vo.VisitOutVO;
+import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
@@ -48,6 +79,16 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 	private String userPassword;
 	private TrialOutVO trial;
 	private String criteriaCategory;
+	private AuthenticationVO auth;
+	// an inquiry assigned to two visits: a subject has one value per visit
+	private final static String VISIT_INQUIRY_CATEGORY = "99 - visits";
+	private final static String[] VISIT_TOKENS = { "V1", "V2" };
+	private final static String[] VISIT_VALUES = { "11", "22" };
+	private final static Pattern FILE_NAME_ID_REGEXP = Pattern.compile("'([0-9a-z._-]+)' \\(file ID (\\d+)\\)");
+	private VisitOutVO[] visits = new VisitOutVO[VISIT_TOKENS.length];
+	private InputFieldOutVO visitInquiryField;
+	private InquiryOutVO visitInquiry;
+	private String exportInquirySetupFile;
 	// less probands for a quicker local run:
 	private final static int PROBAND_COUNT = Integer.getInteger("ctsms.test.probandcount", 10);
 	private final static String INQUIRY_FILE = "inquiries.xls";
@@ -235,6 +276,7 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 		userPassword = userName;
 		UserOutVO user = createUser(userName, userPassword, department.getId(), departmentPassword);
 		setProviderAuth(userName, userPassword);
+		auth = createAuth(userName, userPassword);
 	}
 
 	@BeforeClass(description = "Create a test trial.")
@@ -817,6 +859,260 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 	@Test(description = "List subjects with a particular disease and particular therapy - check if no unexpected subjects are listed")
 	public void test_21_search_DISEASE_THERAPY_no_unexpected_probands() throws Throwable {
 		checkSearchNoUnexpectedProbands(SearchCriteria.DISEASE_THERAPY);
+	}
+
+	@Test(description = "Add two visits and an inquiry assigned to both to the trial.")
+	public void test_22_add_inquiry_with_visits() throws Throwable {
+		setSkipScreenshot(true);
+		TrialService trialService = getApplicationContext().getBean("trialService", TrialService.class);
+		SelectionSetService selectionSetService = getApplicationContext().getBean("selectionSetService", SelectionSetService.class);
+		Long visitTypeId = selectionSetService.getAllVisitTypes(auth).iterator().next().getId();
+		ArrayList<Long> visitIds = new ArrayList<Long>();
+		for (int i = 0; i < VISIT_TOKENS.length; i++) {
+			VisitInVO newVisit = new VisitInVO();
+			newVisit.setTrialId(trial.getId());
+			newVisit.setToken(VISIT_TOKENS[i]);
+			newVisit.setTitle("visit " + VISIT_TOKENS[i] + " " + getTestId());
+			newVisit.setTypeId(visitTypeId);
+			newVisit.setReimbursement(0.0f);
+			visits[i] = trialService.addVisit(auth, newVisit);
+			visitIds.add(visits[i].getId());
+		}
+		visitInquiryField = getTestDataProvider().createIntegerField("visit-value-" + getTestId(), "value per visit " + getTestId());
+		InquiryInVO newInquiry = new InquiryInVO();
+		newInquiry.setTrialId(trial.getId());
+		newInquiry.setFieldId(visitInquiryField.getId());
+		newInquiry.setCategory(VISIT_INQUIRY_CATEGORY);
+		newInquiry.setPosition(1l);
+		newInquiry.setRef(CommonUtil.generateShortUUID());
+		newInquiry.setActive(true);
+		newInquiry.setActiveSignup(true);
+		newInquiry.setOptional(true);
+		newInquiry.setDisabled(false);
+		newInquiry.setExcelValue(true);
+		newInquiry.setExcelDate(false);
+		newInquiry.setVisitIds(visitIds);
+		visitInquiry = trialService.addInquiry(auth, newInquiry);
+		Assert.assertEquals(getVisitTokens(visitInquiry), String.join(",", VISIT_TOKENS), "visits of inquiry " + visitInquiry.getUniqueName() + ":");
+		testOK("inquiry " + visitInquiry.getUniqueName() + " assigned to visits " + getVisitTokens(visitInquiry));
+	}
+
+	private static String getVisitTokens(InquiryOutVO inquiry) {
+		StringBuilder sb = new StringBuilder();
+		Iterator<VisitOutVO> it = inquiry.getVisits().iterator();
+		while (it.hasNext()) {
+			if (sb.length() > 0) {
+				sb.append(",");
+			}
+			sb.append(it.next().getToken());
+		}
+		return sb.toString();
+	}
+
+	private void openTrialJobs() {
+		load(getUrl("/trial/trial.jsf?trialid=" + trial.getId()));
+		clickTab("tabView:trialjobs");
+	}
+
+	@Test(description = "Execute trial job for exporting the inquiry form setup.")
+	public void test_23_export_inquiry_setup_job() throws Throwable {
+		openTrialJobs();
+		String job = "export inquiry setup";
+		clickJobTypeSelectOneRadio("tabView:trialjob_form", job);
+		clickButton("tabView:trialjob_form:addJob");
+		if (waitForAddOperationSuccessful("tabView:trialjob_form")) {
+			if (waitForJobSuccessful("tabView:trialjob_form", 60l)) {
+				JobService jobService = getApplicationContext().getBean("jobService", JobService.class);
+				JobOutVO lastJob = null;
+				Iterator<JobOutVO> it = jobService.getJobs(auth, JobModule.TRIAL_JOB, trial.getId(), null).iterator();
+				while (it.hasNext()) {
+					JobOutVO trialJob = it.next();
+					if (lastJob == null || trialJob.getId() > lastJob.getId()) {
+						lastJob = trialJob;
+					}
+				}
+				JobFileVO jobFile = jobService.getJobFile(auth, lastJob.getId());
+				File file = new File(getTestDirectory(), jobFile.getFileName());
+				Files.write(file.toPath(), jobFile.getDatas());
+				exportInquirySetupFile = file.getCanonicalPath();
+				testOK("inquiry setup exported to " + exportInquirySetupFile);
+				return;
+			}
+		}
+		testFailed(job + " failed");
+	}
+
+	@Test(description = "Remove the visits from the inquiry, then execute trial job for importing the exported inquiry form setup. It has to assign the visits again.")
+	public void test_24_import_inquiry_setup_with_visits_job() throws Throwable {
+		if (CommonUtil.isEmptyString(exportInquirySetupFile)) {
+			testFailed("inquiry setup not exported");
+			return;
+		}
+		TrialService trialService = getApplicationContext().getBean("trialService", TrialService.class);
+		ToolsService toolsService = getApplicationContext().getBean("toolsService", ToolsService.class);
+		visitInquiry = trialService.getInquiry(auth, visitInquiry.getId());
+		InquiryInVO modifiedInquiry = new InquiryInVO();
+		modifiedInquiry.setId(visitInquiry.getId());
+		modifiedInquiry.setVersion(visitInquiry.getVersion());
+		modifiedInquiry.setTrialId(trial.getId());
+		modifiedInquiry.setFieldId(visitInquiryField.getId());
+		modifiedInquiry.setCategory(visitInquiry.getCategory());
+		modifiedInquiry.setPosition(visitInquiry.getPosition());
+		modifiedInquiry.setRef(visitInquiry.getRef());
+		modifiedInquiry.setActive(visitInquiry.getActive());
+		modifiedInquiry.setActiveSignup(visitInquiry.getActiveSignup());
+		modifiedInquiry.setOptional(visitInquiry.getOptional());
+		modifiedInquiry.setDisabled(visitInquiry.getDisabled());
+		modifiedInquiry.setExcelValue(visitInquiry.getExcelValue());
+		modifiedInquiry.setExcelDate(visitInquiry.getExcelDate());
+		modifiedInquiry.setVisitIds(new ArrayList<Long>());
+		visitInquiry = trialService.updateInquiry(auth, modifiedInquiry);
+		Assert.assertEquals(getVisitTokens(visitInquiry), "", "visits of inquiry " + visitInquiry.getUniqueName() + " removed:");
+		openTrialJobs();
+		String job = "import inquiry setup";
+		clickJobTypeSelectOneRadio("tabView:trialjob_form", job);
+		uploadFile("tabView:trialjob_form:jobFileUpload", exportInquirySetupFile);
+		waitForUploadSuccessful("tabView:trialjob_form");
+		clickButton("tabView:trialjob_form:addJob");
+		if (waitForAddOperationSuccessful("tabView:trialjob_form")) {
+			if (waitForJobSuccessful("tabView:trialjob_form", 60l)) {
+				// the job updated the inquiry in another process, so drop the stale entity of this process' 2nd level cache:
+				toolsService.clearHibernateCache();
+				visitInquiry = trialService.getInquiry(auth, visitInquiry.getId());
+				Assert.assertEquals(getVisitTokens(visitInquiry), String.join(",", VISIT_TOKENS), "visits of imported inquiry " + visitInquiry.getUniqueName() + ":");
+				Assert.assertEquals(getTestDataProvider().getInquiryCount(trial), INQUIRY_COUNT + 1l, "number of inquiries after the import:");
+				testOK("inquiry setup imported, inquiry " + visitInquiry.getUniqueName() + " assigned to visits " + getVisitTokens(visitInquiry));
+				return;
+			}
+		}
+		testFailed(job + " failed");
+	}
+
+	@Test(description = "Enter a value of the inquiry for each of its visits, selected by the 'Visit' dropdown of the inquiry form. Each visit has to keep its own value, and the ePRO link has to carry the selected visit.")
+	public void test_25_enter_inquiry_values_per_visit() throws Throwable {
+		String formId = "tabView:inquiryvalue_form";
+		TrialService trialService = getApplicationContext().getBean("trialService", TrialService.class);
+		ProbandService probandService = getApplicationContext().getBean("probandService", ProbandService.class);
+		// the ePRO link is shown for subjects of the trial's subject list:
+		ProbandListEntryInVO newListEntry = new ProbandListEntryInVO();
+		newListEntry.setTrialId(trial.getId());
+		newListEntry.setProbandId(probandId);
+		Long maxPosition = trialService.getProbandListEntryMaxPosition(auth, trial.getId());
+		newListEntry.setPosition(maxPosition != null ? maxPosition + 1l : 1l);
+		trialService.addProbandListEntry(auth, false, false, false, newListEntry);
+		load(getUrl("/proband/proband.jsf?probandid=" + probandId));
+		clickTab("tabView:inquiryvalues");
+		clickSelectOneMenu(formId + ":inquiriestrial", trial.getName());
+		for (int i = 0; i < visits.length; i++) {
+			clickSelectOneMenu(formId + ":inquiriesvisitmenu", visits[i].getTitle());
+			sendKeys(getFieldIdByLabel(formId, visitInquiryField.getTitle()), VISIT_VALUES[i]);
+			clickButton(formId + ":update");
+			if (!waitForUpdateOperationSuccessful(formId)) {
+				testFailed("saving the inquiry value of visit " + visits[i].getToken() + " failed");
+				return;
+			}
+			String link = getChromeDriver().findElement(By.id(formId + ":inquirysignuplink")).getAttribute("href");
+			Assert.assertTrue(link.endsWith("&visit=" + visits[i].getId()), "ePRO link " + link + " of visit " + visits[i].getToken() + " ends with the visit ID " + visits[i].getId() + ":");
+			createScreenshot();
+		}
+		for (int i = 0; i < visits.length; i++) {
+			Collection<InquiryValueOutVO> values = probandService.getInquiryValue(auth, probandId, visitInquiry.getId(), visits[i].getId()).getPageValues();
+			Assert.assertEquals(values.size(), 1, "number of values of visit " + visits[i].getToken() + ":");
+			InquiryValueOutVO value = values.iterator().next();
+			Assert.assertEquals(value.getLongValue(), Long.valueOf(VISIT_VALUES[i]), "value of visit " + visits[i].getToken() + ":");
+			Assert.assertEquals(value.getVisit().getId(), visits[i].getId(), "visit of the value:");
+		}
+		testOK("inquiry values entered for visits " + String.join(",", VISIT_TOKENS));
+	}
+
+	@Test(description = "Execute trial job for exporting inquiry data. The SQLite database has to contain one value per visit of the inquiry, and no visit for the other inquiries.")
+	public void test_26_export_inquiry_data_per_visit_job() throws Throwable {
+		openTrialJobs();
+		String job = "export inquiry data";
+		clickJobTypeSelectOneRadio("tabView:trialjob_form", job);
+		clickButton("tabView:trialjob_form:addJob");
+		if (waitForAddOperationSuccessful("tabView:trialjob_form")) {
+			if (waitForJobSuccessful("tabView:trialjob_form", 120l)) {
+				FileService fileService = getApplicationContext().getBean("fileService", FileService.class);
+				File exportFile = null;
+				Matcher matcher = FILE_NAME_ID_REGEXP.matcher(getJobOutput("tabView:trialjob_form"));
+				while (matcher.find()) {
+					if (matcher.group(1).toLowerCase().endsWith(".db")) {
+						FileStreamOutVO stream = fileService.getFileStream(auth, Long.parseLong(matcher.group(2)));
+						exportFile = new File(getTestDirectory(), matcher.group(1));
+						try (InputStream in = stream.getStream()) {
+							Files.copy(in, exportFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+						}
+					}
+				}
+				Assert.assertNotNull(exportFile, "SQLite export file downloaded:");
+				try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + exportFile.getCanonicalPath())) {
+					try (PreparedStatement statement = connection
+							.prepareStatement("select visit, value from inquiry_data_vertical where proband_id = ? and inquiry_id = ? order by visit")) {
+						statement.setLong(1, probandId);
+						statement.setLong(2, visitInquiry.getId());
+						try (ResultSet rs = statement.executeQuery()) {
+							for (int i = 0; i < visits.length; i++) {
+								Assert.assertTrue(rs.next(), "exported value of visit " + visits[i].getToken() + " exists:");
+								Assert.assertEquals(rs.getString(1), visits[i].getToken(), "visit of exported value " + (i + 1) + ":");
+								Assert.assertEquals(rs.getString(2), VISIT_VALUES[i], "exported value of visit " + visits[i].getToken() + ":");
+							}
+							Assert.assertFalse(rs.next(), "no more exported values of the inquiry:");
+						}
+					}
+					try (PreparedStatement statement = connection
+							.prepareStatement("select count(*) from inquiry_data_vertical where inquiry_id <> ? and visit is not null and visit <> ''")) {
+						statement.setLong(1, visitInquiry.getId());
+						try (ResultSet rs = statement.executeQuery()) {
+							rs.next();
+							Assert.assertEquals(rs.getLong(1), 0l, "exported values of other inquiries with a visit:");
+						}
+					}
+				}
+				testOK("inquiry data exported to " + exportFile.getCanonicalPath() + " with one value per visit");
+				return;
+			}
+		}
+		testFailed(job + " failed");
+	}
+
+	private Set<Long> searchVisitValue(VisitOutVO visit, String value) throws Throwable {
+		CriteriaInVO newCriteria = new CriteriaInVO();
+		newCriteria.setLabel("visit " + visit.getToken() + " value " + value);
+		newCriteria.setCategory(criteriaCategory);
+		newCriteria.setModule(DBModule.PROBAND_DB);
+		CriteriaOutVO criteria = getTestDataProvider().createCriteria(newCriteria,
+				new ArrayList<SearchCriterion>() {
+
+					{
+						add(new SearchCriterion(null, "proband.inquiryValues.inquiry.id", CriterionRestriction.EQ, visitInquiry.getId()));
+						add(new SearchCriterion(CriterionTie.AND, "proband.inquiryValues.visit.id", CriterionRestriction.EQ, visit.getId()));
+						add(new SearchCriterion(CriterionTie.AND, "proband.inquiryValues.value.longValue", CriterionRestriction.EQ, Long.valueOf(value)));
+					}
+				});
+		SearchService searchService = getApplicationContext().getBean("searchService", SearchService.class);
+		LinkedHashSet<Long> result = new LinkedHashSet<Long>();
+		Iterator<ProbandOutVO> it = searchService.searchProbandByCriteria(auth, criteria.getId(), null, null).iterator();
+		while (it.hasNext()) {
+			result.add(it.next().getId());
+		}
+		return result;
+	}
+
+	@Test(description = "Search subjects by inquiry, visit and value. The value of a visit must not match on another visit.")
+	public void test_27_search_inquiry_value_of_visit() throws Throwable {
+		setSkipScreenshot(true);
+		for (int i = 0; i < visits.length; i++) {
+			for (int j = 0; j < VISIT_VALUES.length; j++) {
+				Set<Long> result = searchVisitValue(visits[i], VISIT_VALUES[j]);
+				LinkedHashSet<Long> expected = new LinkedHashSet<Long>();
+				if (i == j) {
+					expected.add(probandId);
+				}
+				Assert.assertEquals(result, expected, "subjects with value " + VISIT_VALUES[j] + " at visit " + visits[i].getToken() + ":");
+			}
+		}
+		testOK("the visit criterion matches the value of its visit only");
 	}
 
 	private UserOutVO createUser(String name, String password, long departmentId, String departmentPassword) throws Exception {
