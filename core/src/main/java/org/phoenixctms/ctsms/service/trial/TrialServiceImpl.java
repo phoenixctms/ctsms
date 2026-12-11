@@ -2878,7 +2878,7 @@ public class TrialServiceImpl
 				case CREATE_PROBAND_LIST_STATUS_ENTRY:
 					try {
 						ServiceUtil.addProbandListStatusEntry(listEntry, null, ProbandListStatusReasonCodes.ECRF_STATUS, new Object[] {
-								this.getECRFDao().toECRFOutVO(ecrf).getUniqueName(),
+								ECRFDaoImpl.getUniqueEcrfName(this.getECRFDao().toECRFOutVO(ecrf), this.getVisitDao().toVisitOutVO(visit), repeatIndex), // the form: visit, repeat index
 								L10nUtil.getEcrfStatusTypeName(Locales.PROBAND_LIST_STATUS_ENTRY_REASON, newState.getNameL10nKey())
 						}, now, probandListStatusTypeId, ecrf, newState, now, user,
 								this.getProbandDao(),

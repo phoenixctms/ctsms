@@ -807,6 +807,15 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 						fileName.append("_");
 					}
 				}
+				// a single form of a repeatable eCRF: its repeat index
+				if (!blank && pdfVO.getStatusEntries().size() == 1) {
+					Long repeatIndex = pdfVO.getStatusEntries().iterator().next().getRepeatIndex();
+					if (repeatIndex != null) {
+						fileName.append("r");
+						fileName.append(repeatIndex);
+						fileName.append("_");
+					}
+				}
 			}
 			if (blank) {
 				fileName.append("blank");

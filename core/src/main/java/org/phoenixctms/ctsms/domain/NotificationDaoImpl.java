@@ -724,6 +724,8 @@ public class NotificationDaoImpl
 			messageParameters = CoreUtil.createEmptyTemplateModel();
 		}
 		messageParameters.put(NotificationMessageTemplateParameters.ECRF_INPUT_FIELD_VALUE_ADAPTER, ECRF_INPUT_FIELD_VALUE_ADAPTER);
+		messageParameters.put(NotificationMessageTemplateParameters.ECRF_REPEAT_NAME,
+				CommonUtil.getEcrfRepeatName(ecrfFieldStatusEntry.getEcrfField().getEcrf().getName(), ecrfFieldStatusEntry.getRepeatIndex()));
 		if (setRemainingFields(notification, today, notificationType, messageParameters)) {
 			notification = this.create(notification);
 			createNotificationRecipients(notification, trialMembers);
@@ -751,6 +753,10 @@ public class NotificationDaoImpl
 		}
 		notification.setEcrfStatusEntry(ecrfStatusEntry);
 		ecrfStatusEntry.addNotifications(notification);
+		if (messageParameters == null) {
+			messageParameters = CoreUtil.createEmptyTemplateModel();
+		}
+		messageParameters.put(NotificationMessageTemplateParameters.ECRF_REPEAT_NAME, CommonUtil.getEcrfRepeatName(ecrfStatusEntry.getEcrf().getName(), ecrfStatusEntry.getRepeatIndex()));
 		if (setRemainingFields(notification, today, notificationType, messageParameters)) {
 			notification = this.create(notification);
 			createNotificationRecipients(notification, trialMembers);

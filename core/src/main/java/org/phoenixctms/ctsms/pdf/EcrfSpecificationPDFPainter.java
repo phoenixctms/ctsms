@@ -192,6 +192,9 @@ public class EcrfSpecificationPDFPainter extends PDFPainterBase implements PDFOu
 					blocks.add(new EcrfSpecificationPDFBlock());
 					blocks.add(new EcrfSpecificationPDFBlock(ecrfVO, BlockType.ECRF_VISITS));
 					blocks.add(new EcrfSpecificationPDFBlock(ecrfVO, BlockType.ECRF_GROUPS));
+					if (ecrfVO.getRepeatable()) {
+						blocks.add(new EcrfSpecificationPDFBlock(ecrfVO, BlockType.ECRF_REPEATABLE));
+					}
 					blocks.add(new EcrfSpecificationPDFBlock());
 					blocks.add(new EcrfSpecificationPDFBlock(BlockType.SPECIFICATION_TABLE_HEAD));
 					Collection<ECRFFieldOutVO> ecrfFieldVOs = ecrfFieldVOMap.get(ecrfVO.getId());

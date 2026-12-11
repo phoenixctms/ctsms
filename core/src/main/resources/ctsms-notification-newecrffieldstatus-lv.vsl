@@ -8,7 +8,7 @@ Labdien, pētījuma $ecrffieldstatusentry_listentry_trial_name komandas dalībni
    • Pētījuma centrs:      $ecrffieldstatusentry_listentry_trial_department
    • Pētāmā persona:       #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
 
-   • eCRF:                 $ecrffieldstatusentry_ecrffield_ecrf_name
+   • eCRF:                 $ecrf_repeat_name
 #if($notification.ecrfFieldStatusEntry.listEntry.group)
    • Pētāmo personu grupa: $notification.ecrfFieldStatusEntry.listEntry.group.title
 #end

@@ -36,6 +36,7 @@ public class EcrfSpecificationPDFBlock {
 		ECRF_REVISION,
 		ECRF_VISITS,
 		ECRF_GROUPS,
+		ECRF_REPEATABLE,
 		SPECIFICATION_TABLE_HEAD,
 		SPECIFICATION_TABLE_ROW
 	}
@@ -494,6 +495,7 @@ public class EcrfSpecificationPDFBlock {
 				height = cursor.getBlockY() - Math.min(y1, y2);
 				break;
 			case ECRF_REVISION:
+			case ECRF_REPEATABLE:
 				y1 = cursor.getBlockY()
 						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
 								EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
@@ -502,7 +504,8 @@ public class EcrfSpecificationPDFBlock {
 								EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT);
 				y1 -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM,
 						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
-						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFLabelCodes.ECRF_REVISION, PDFUtil.DEFAULT_LABEL),
+						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF,
+								BlockType.ECRF_REPEATABLE.equals(type) ? EcrfSpecificationPDFLabelCodes.ECRF_REPEATABLE : EcrfSpecificationPDFLabelCodes.ECRF_REVISION, PDFUtil.DEFAULT_LABEL),
 						x, y1, PDFUtil.Alignment.TOP_LEFT);
 				y1 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
 						EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
@@ -516,7 +519,9 @@ public class EcrfSpecificationPDFBlock {
 								EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT);
 				y2 -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM,
 						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
-						getEcrfRevision(), x, y2, PDFUtil.Alignment.TOP_LEFT);
+						BlockType.ECRF_REPEATABLE.equals(type) ? L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF,
+								EcrfSpecificationPDFLabelCodes.ECRF_REPEATABLE_VALUE, PDFUtil.DEFAULT_LABEL) : getEcrfRevision(),
+						x, y2, PDFUtil.Alignment.TOP_LEFT);
 				y2 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
 						EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				height = cursor.getBlockY() - Math.min(y1, y2);
