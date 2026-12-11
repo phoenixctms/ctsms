@@ -43,7 +43,6 @@ import org.phoenixctms.ctsms.vo.ProbandImageInVO;
 import org.phoenixctms.ctsms.vo.ProbandImageOutVO;
 import org.phoenixctms.ctsms.vo.ProbandInVO;
 import org.phoenixctms.ctsms.vo.ProbandOutVO;
-import org.phoenixctms.ctsms.vo.VisitOutVO;
 import org.phoenixctms.ctsms.web.jersey.index.ProbandListIndex;
 import org.phoenixctms.ctsms.web.jersey.resource.PSFUriPart;
 import org.phoenixctms.ctsms.web.jersey.resource.Page;
@@ -197,18 +196,6 @@ public final class ProbandResource extends ServiceResourceBase {
 			@QueryParam("visit_id") Long visitId)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		return WebUtil.getServiceLocator().getProbandService().clearInquiryValues(auth, trialId, category, visitId, id);
-	}
-
-	/**
-	 * The visits that inquiries of the trial are assigned to.
-	 */
-	@GET
-	@Produces({ MediaType.APPLICATION_JSON })
-	@Path("{id}/inquiryvisits/{trialId}")
-	public Collection<VisitOutVO> getInquiryVisits(@PathParam("id") Long id, @PathParam("trialId") Long trialId,
-			@QueryParam("active") Boolean active, @QueryParam("active_signup") Boolean activeSignup)
-			throws AuthenticationException, AuthorisationException, ServiceException {
-		return WebUtil.getServiceLocator().getProbandService().getInquiryVisits(auth, trialId, active, activeSignup);
 	}
 
 	@GET

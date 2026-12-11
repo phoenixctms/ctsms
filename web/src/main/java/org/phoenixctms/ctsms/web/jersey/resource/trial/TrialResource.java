@@ -1,5 +1,7 @@
 package org.phoenixctms.ctsms.web.jersey.resource.trial;
 
+import java.util.Collection;
+
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
@@ -33,6 +35,7 @@ import org.phoenixctms.ctsms.vo.JobOutVO;
 import org.phoenixctms.ctsms.vo.JournalEntryOutVO;
 import org.phoenixctms.ctsms.vo.TrialInVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
+import org.phoenixctms.ctsms.vo.VisitOutVO;
 import org.phoenixctms.ctsms.web.jersey.index.TrialListIndex;
 import org.phoenixctms.ctsms.web.jersey.resource.PSFUriPart;
 import org.phoenixctms.ctsms.web.jersey.resource.Page;
@@ -113,6 +116,30 @@ public class TrialResource extends ServiceResourceBase {
 	public long getEcrfFieldMaxSelectionSetValueCount(@PathParam("id") Long id)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		return WebUtil.getServiceLocator().getInputFieldService().getEcrfFieldMaxSelectionSetValueCount(auth, id);
+	}
+
+	/**
+	 * The number of inquiries of one view: those assigned to the visit, without visit those that are not assigned to visits.
+	 */
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("{id}/inquirycount")
+	public long getInquiryCount(@PathParam("id") Long id, @QueryParam("visit_id") Long visitId,
+			@QueryParam("active") Boolean active, @QueryParam("active_signup") Boolean activeSignup)
+			throws AuthenticationException, AuthorisationException, ServiceException {
+		return WebUtil.getServiceLocator().getProbandService().getInquiryCount(auth, id, visitId, active, activeSignup);
+	}
+
+	/**
+	 * The visits that inquiries of the trial are assigned to.
+	 */
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("{id}/inquiryvisits")
+	public Collection<VisitOutVO> getInquiryVisits(@PathParam("id") Long id,
+			@QueryParam("active") Boolean active, @QueryParam("active_signup") Boolean activeSignup)
+			throws AuthenticationException, AuthorisationException, ServiceException {
+		return WebUtil.getServiceLocator().getProbandService().getInquiryVisits(auth, id, active, activeSignup);
 	}
 
 	@GET
