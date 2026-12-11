@@ -34,6 +34,8 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.logging.LogEntry;
+import org.openqa.selenium.logging.LogType;
 import org.openqa.selenium.support.ui.ExpectedCondition;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -516,6 +518,18 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 		}
 		msg = getChromeDriver().findElements(By.xpath("//table[@id='" + formId + ":filelink']//tr")).iterator().next().getText();
 		info(msg);
+		if (!successful) {
+			// tells a job that did not finish from a status line that was not refreshed any more:
+			try {
+				info("job list: " + getChromeDriver().findElement(By.xpath("//tbody[@id='" + formId + ":job_list_data']")).getText().replaceAll("\s+", " "));
+				Iterator<LogEntry> it = getChromeDriver().manage().logs().get(LogType.BROWSER).iterator();
+				while (it.hasNext()) {
+					info("browser console: " + it.next().toString());
+				}
+			} catch (Exception e) {
+				info("no job list or browser console: " + e.getMessage());
+			}
+		}
 		return successful;
 	}
 
@@ -651,6 +665,8 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 				.until(ExpectedConditions.elementToBeClickable(By.xpath("//div[@id='" + id + "']/div[contains(@class, 'ui-selectonemenu-trigger')]"))).click();
 		clickSelectOneMenuItem(By.xpath("//div[@id='" + id + "_panel']/ul/li[contains(text(), '" + itemLabel + "')]"));
 		waitForAjax();
+		// the menu has to show the item, not another one:
+		new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT).until(ExpectedConditions.textToBePresentInElementLocated(By.id(id + "_label"), itemLabel));
 		info("selectonemenu option '" + itemLabel + "' selected: " + id);
 	}
 
@@ -663,18 +679,12 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 	}
 
 	/**
-	 * Clicks an item of an opened dropdown panel. A long list scrolls, so the item is scrolled into the visible part of the
-	 * panel first, and clicked once it is the element at its position (the panel does not move any more).
+	 * Clicks an item of an opened dropdown panel. A long list scrolls, and a mouse click at the item's position was seen to be
+	 * intercepted by, or to select, a neighbour item. So the click event is sent to the item itself, without a mouse position.
 	 */
 	private void clickSelectOneMenuItem(By item) {
 		WebElement element = new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT).until(ExpectedConditions.visibilityOfElementLocated(item));
-		getChromeDriver().executeScript("arguments[0].scrollIntoView({ block: 'nearest' });", element);
-		new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT).until(d -> (Boolean) getChromeDriver().executeScript(
-				"var r = arguments[0].getBoundingClientRect();"
-						+ "var e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);"
-						+ "return e != null && (e === arguments[0] || arguments[0].contains(e));",
-				element));
-		element.click();
+		getChromeDriver().executeScript("arguments[0].click();", element);
 	}
 
 	protected void clickCheckbox(String id) {
