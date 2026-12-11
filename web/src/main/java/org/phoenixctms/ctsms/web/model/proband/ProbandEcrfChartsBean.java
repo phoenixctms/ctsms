@@ -9,6 +9,7 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map.Entry;
@@ -229,7 +230,8 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 
 	/**
 	 * A point of a line: the x value as the renderer writes it, the y value. Used as the key of the series data, which is
-	 * a map: every point is its own key, so two values at the same date are both drawn.
+	 * a map: every point is its own key, so two values at the same date are both drawn. The points of a line are sorted
+	 * by the entered date (not by the date in the time zone of the browser, where a time of day may not exist).
 	 */
 	private static class Point {
 
@@ -409,6 +411,8 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 	private ArrayList<Chart> charts;
 	private HashMap<Long, LinkedHashMap<Long, ECRFFieldOutVO>> ecrfFieldCache;
 	private HashMap<Long, String> ecrfFieldErrors;
+	private HashSet<Long> ecrfIds;
+	private boolean ecrfsLoaded;
 	private boolean listEntriesLoaded;
 	private ECRFChartInVO in;
 	private ECRFChartOutVO out;
@@ -426,6 +430,7 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		charts = new ArrayList<Chart>();
 		ecrfFieldCache = new HashMap<Long, LinkedHashMap<Long, ECRFFieldOutVO>>();
 		ecrfFieldErrors = new HashMap<Long, String>();
+		ecrfIds = new HashSet<Long>();
 		ecrfs = new ArrayList<SelectItem>();
 		dateFields = new ArrayList<SelectItem>();
 		timeFields = new ArrayList<SelectItem>();
@@ -557,11 +562,14 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 	}
 
 	/**
-	 * The eCRF fields of an eCRF of the trial by id, null if there is no such eCRF (any more) or if the user may not read
-	 * them (see ecrfFieldErrors).
+	 * The eCRF fields of an eCRF of the trial by id, null if the trial has no such eCRF (any more) or if they could not
+	 * be read (see ecrfFieldErrors).
 	 */
 	private LinkedHashMap<Long, ECRFFieldOutVO> getEcrfFields(Long ecrfId) {
 		if (ecrfId == null || getTrialId() == null) {
+			return null;
+		}
+		if (ecrfsLoaded && !ecrfIds.contains(ecrfId)) {
 			return null;
 		}
 		if (!ecrfFieldCache.containsKey(ecrfId)) {
@@ -575,10 +583,7 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 					ECRFFieldOutVO ecrfField = it.next();
 					ecrfFields.put(ecrfField.getId(), ecrfField);
 				}
-			} catch (ServiceException | IllegalArgumentException e) {
-				// no such eCRF
-				ecrfFields = null;
-			} catch (AuthorisationException e) {
+			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 				ecrfFields = null;
 				ecrfFieldErrors.put(ecrfId, e.getMessage());
 			} catch (AuthenticationException e) {
@@ -746,13 +751,19 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		ecrfFieldErrors.clear();
 		charts.clear();
 		ecrfs.clear();
+		ecrfIds.clear();
+		ecrfsLoaded = false;
 		Long trialId = getTrialId();
 		if (trialId != null) {
+			// the eCRFs first: a chart of an eCRF that is not among them is outdated
 			try {
-				Iterator<ECRFChartOutVO> it = WebUtil.getServiceLocator().getTrialService().getEcrfChartList(WebUtil.getAuthentication(), trialId).iterator();
+				Iterator<ECRFOutVO> it = WebUtil.getServiceLocator().getTrialService().getEcrfList(WebUtil.getAuthentication(), trialId, null, true, null).iterator();
 				while (it.hasNext()) {
-					charts.add(createChart(it.next()));
+					ECRFOutVO ecrf = it.next();
+					ecrfs.add(new SelectItem(Long.toString(ecrf.getId()), ecrf.getUniqueName()));
+					ecrfIds.add(ecrf.getId());
 				}
+				ecrfsLoaded = true;
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
 			} catch (AuthenticationException e) {
@@ -760,10 +771,9 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 				WebUtil.publishException(e);
 			}
 			try {
-				Iterator<ECRFOutVO> it = WebUtil.getServiceLocator().getTrialService().getEcrfList(WebUtil.getAuthentication(), trialId, null, true, null).iterator();
+				Iterator<ECRFChartOutVO> it = WebUtil.getServiceLocator().getTrialService().getEcrfChartList(WebUtil.getAuthentication(), trialId).iterator();
 				while (it.hasNext()) {
-					ECRFOutVO ecrf = it.next();
-					ecrfs.add(new SelectItem(Long.toString(ecrf.getId()), ecrf.getUniqueName()));
+					charts.add(createChart(it.next()));
 				}
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
@@ -812,8 +822,9 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
 			WebUtil.publishException(e);
 		} finally {
+			// the charts are not read again: loading a chart for editing does not change them
 			initIn();
-			initSets();
+			initFields();
 		}
 		return ERROR_OUTCOME;
 	}
@@ -863,7 +874,7 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 				}
 				Date clientDate = x.getClientDate();
 				// the renderer writes the x value into a javascript array as it is
-				line.add(new Point(clientDate, WebUtil.quoteJSString(x.getJqPlotDate(), true), y));
+				line.add(new Point(x.date, WebUtil.quoteJSString(x.getJqPlotDate(), true), y));
 				first = first == null || clientDate.before(first) ? clientDate : first;
 				last = last == null || clientDate.after(last) ? clientDate : last;
 				min = min == null ? y.doubleValue() : Math.min(min, y.doubleValue());

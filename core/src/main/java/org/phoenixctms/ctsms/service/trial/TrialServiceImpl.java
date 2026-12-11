@@ -9576,9 +9576,20 @@ public class TrialServiceImpl
 				}
 			}
 		}
-		// oldest first: with an audit trail, the last value of a field, visit, form and index is the current one
-		LinkedHashMap<String, ECRFFieldChartValueVO> result = new LinkedHashMap<String, ECRFFieldChartValueVO>();
+		// oldest first: with an audit trail, the last value of a field, visit, form and index is the current one.
+		// only the current ones are converted, the values of the older ones are not loaded
+		LinkedHashMap<String, ECRFFieldValue> currentValues = new LinkedHashMap<String, ECRFFieldValue>();
 		Iterator<ECRFFieldValue> it = this.getECRFFieldValueDao().findByListEntryEcrfFields(probandListEntryId, checkedEcrfFieldIds).iterator();
+		while (it.hasNext()) {
+			ECRFFieldValue ecrfFieldValue = it.next();
+			Visit visit = ecrfFieldValue.getVisit();
+			String key = ecrfFieldValue.getEcrfField().getId() + ":" + (visit != null ? visit.getId() : null) + ":" + ecrfFieldValue.getRepeatIndex() + ":"
+					+ ecrfFieldValue.getIndex();
+			currentValues.remove(key);
+			currentValues.put(key, ecrfFieldValue);
+		}
+		ArrayList<ECRFFieldChartValueVO> result = new ArrayList<ECRFFieldChartValueVO>(currentValues.size());
+		it = currentValues.values().iterator();
 		while (it.hasNext()) {
 			ECRFFieldValue ecrfFieldValue = it.next();
 			ECRFFieldChartValueVO chartValue = new ECRFFieldChartValueVO();
@@ -9612,11 +9623,9 @@ public class TrialServiceImpl
 					chartValue.setSelectionValueNames(selectionValueNames.toString());
 				}
 			}
-			String key = chartValue.getEcrfFieldId() + ":" + chartValue.getVisitId() + ":" + chartValue.getRepeatIndex() + ":" + chartValue.getIndex();
-			result.remove(key);
-			result.put(key, chartValue);
+			result.add(chartValue);
 		}
-		return new ArrayList<ECRFFieldChartValueVO>(result.values());
+		return result;
 	}
 
 	@Override
