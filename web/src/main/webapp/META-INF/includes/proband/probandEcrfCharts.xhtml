@@ -15,8 +15,7 @@
 				actionListener="#{probandEcrfChartsBean.change(probandBean.in.id)}"
 				update=":tabView:probandecrfcharts_form:ecrfcharts_content" />
 			<h:panelGroup id="ecrfcharts_content" layout="block">
-				<h:panelGrid columns="1" cellpadding="0"
-					styleClass="ctsms-content-panelgrid">
+				<h:panelGroup layout="block" styleClass="ctsms-ecrf-charts">
 					<p:panel>
 						<h:panelGrid columns="3" cellpadding="2"
 							columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
@@ -70,8 +69,8 @@
 							<p:lineChart rendered="#{chart.line}" value="#{chart.lineModel}"
 								legendPosition="e"
 								styleClass="#{chart.styleClass}"
-								minX="#{chart.minX}" maxX="#{chart.maxX}" minY="#{chart.minY}"
-								maxY="#{chart.maxY}" seriesColors="#{chart.seriesColors}" />
+								minY="#{chart.minY}" maxY="#{chart.maxY}"
+								seriesColors="#{chart.seriesColors}" />
 							<p:toolbar>
 								<p:toolbarGroup align="right">
 									<p:commandButton process="@this"
@@ -431,7 +430,7 @@
 							</p:toolbar>
 						</h:panelGrid>
 					</p:panel>
-				</h:panelGrid>
+				</h:panelGroup>
 			</h:panelGroup>
 		</h:form>
 	</ui:composition>
