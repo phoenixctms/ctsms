@@ -649,15 +649,7 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 	protected void clickSelectOneMenu(String id, String itemLabel) {
 		new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT)
 				.until(ExpectedConditions.elementToBeClickable(By.xpath("//div[@id='" + id + "']/div[contains(@class, 'ui-selectonemenu-trigger')]"))).click();
-		//		try {
-		//			((ChromeDriver) driver).executeScript(
-		//					"arguments[0].scrollIntoView(true);", new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT)
-		//							.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//div[@id='" + id + "_panel']/ul/li[contains(text(), '" + itemLabel + "')]"))));
-		//		} catch (Exception e) {
-		//			error("scrollIntoView: " + e.getMessage());
-		//		}
-		new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT)
-				.until(ExpectedConditions.elementToBeClickable(By.xpath("//div[@id='" + id + "_panel']/ul/li[contains(text(), '" + itemLabel + "')]"))).click();
+		clickSelectOneMenuItem(By.xpath("//div[@id='" + id + "_panel']/ul/li[contains(text(), '" + itemLabel + "')]"));
 		waitForAjax();
 		info("selectonemenu option '" + itemLabel + "' selected: " + id);
 	}
@@ -665,10 +657,24 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 	protected void clickSelectOneMenu(String id, int index) {
 		new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT)
 				.until(ExpectedConditions.elementToBeClickable(By.xpath("//div[@id='" + id + "']/div[contains(@class, 'ui-selectonemenu-trigger')]"))).click();
-		new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT)
-				.until(ExpectedConditions.elementToBeClickable(By.xpath("//div[@id='" + id + "_panel']/table//tr[" + Integer.toString(index + 1) + "]"))).click();
+		clickSelectOneMenuItem(By.xpath("//div[@id='" + id + "_panel']/table//tr[" + Integer.toString(index + 1) + "]"));
 		waitForAjax();
 		info("selectonemenu option index " + Integer.toString(index) + " selected: " + id);
+	}
+
+	/**
+	 * Clicks an item of an opened dropdown panel. A long list scrolls, so the item is scrolled into the visible part of the
+	 * panel first, and clicked once it is the element at its position (the panel does not move any more).
+	 */
+	private void clickSelectOneMenuItem(By item) {
+		WebElement element = new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT).until(ExpectedConditions.visibilityOfElementLocated(item));
+		getChromeDriver().executeScript("arguments[0].scrollIntoView({ block: 'nearest' });", element);
+		new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT).until(d -> (Boolean) getChromeDriver().executeScript(
+				"var r = arguments[0].getBoundingClientRect();"
+						+ "var e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);"
+						+ "return e != null && (e === arguments[0] || arguments[0].contains(e));",
+				element));
+		element.click();
 	}
 
 	protected void clickCheckbox(String id) {
