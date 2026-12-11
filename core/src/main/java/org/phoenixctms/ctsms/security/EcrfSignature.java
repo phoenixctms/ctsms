@@ -16,6 +16,7 @@ import org.phoenixctms.ctsms.domain.InputFieldSelectionSetValue;
 import org.phoenixctms.ctsms.domain.InputFieldValue;
 import org.phoenixctms.ctsms.domain.Proband;
 import org.phoenixctms.ctsms.domain.Signature;
+import org.phoenixctms.ctsms.enumeration.SignatureModule;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
@@ -54,6 +55,24 @@ public class EcrfSignature extends EntitySignature {
 		}
 	}
 
+	// the signed fields are fixed per signature module: a change of the fields below needs a new module literal
+	// (the field names and values of every field value are signed, also empty ones), signatures are verified with the fields of their module.
+	// ECRF_SIGNATURE: the time value of a field is not signed
+	// ECRF_SIGNATURE_V2: with the time value
+	public final static SignatureModule MODULE = SignatureModule.ECRF_SIGNATURE_V2;
+
+	public static class V1 extends EcrfSignature {
+
+		@Override
+		protected boolean isFieldOmitted(Class graph, String field) {
+			return super.isFieldOmitted(graph, field) || fieldMapContains(V1_OMITTED_FIELDS_MAP, graph, field);
+		}
+	}
+
+	private final static HashMap<Class, HashSet<String>> V1_OMITTED_FIELDS_MAP = new HashMap<Class, HashSet<String>>();
+	static {
+		addFieldToMap(V1_OMITTED_FIELDS_MAP, InputFieldValue.class, "timeValue");
+	}
 	private final static HashMap<Class, HashSet<String>> FIELDS_WHITELIST_MAP = new HashMap<Class, HashSet<String>>();
 	static {
 		addFieldToMap(FIELDS_WHITELIST_MAP, EcrfFieldValues.class, "values");
@@ -74,6 +93,7 @@ public class EcrfSignature extends EntitySignature {
 		addFieldToMap(FIELDS_WHITELIST_MAP, InputFieldValue.class, "floatValue");
 		addFieldToMap(FIELDS_WHITELIST_MAP, InputFieldValue.class, "dateValue");
 		addFieldToMap(FIELDS_WHITELIST_MAP, InputFieldValue.class, "timestampValue");
+		addFieldToMap(FIELDS_WHITELIST_MAP, InputFieldValue.class, "timeValue");
 		addFieldToMap(FIELDS_WHITELIST_MAP, InputFieldValue.class, "inkValue");
 		addFieldToMap(FIELDS_WHITELIST_MAP, InputFieldValue.class, "selectionValues");
 		addFieldToMap(FIELDS_WHITELIST_MAP, InputFieldSelectionSetValue.class, "value");
@@ -85,12 +105,28 @@ public class EcrfSignature extends EntitySignature {
 		addFieldToMap(FIELDS_WHITELIST_MAP, ECRFFieldStatusEntry.class, "comment");
 	}
 
+	// the values and field status of one entry; the repeat index itself is not signed (as the visit), so earlier signatures stay valid
 	private static EcrfFieldValues getEntity(ECRFStatusEntry statusEntry, ECRFFieldValueDao ecrfFieldValueDao, ECRFFieldStatusEntryDao ecrfFieldStatusEntryDao) {
 		return new EcrfFieldValues(statusEntry.getEcrf(), statusEntry.getListEntry().getProband(),
 				ecrfFieldValueDao.findByListEntryEcrfVisit(statusEntry.getListEntry().getId(), statusEntry.getEcrf().getId(),
-						statusEntry.getVisit() != null ? statusEntry.getVisit().getId() : null, true, null),
+						statusEntry.getVisit() != null ? statusEntry.getVisit().getId() : null, statusEntry.getRepeatIndex(), true, null),
 				ecrfFieldStatusEntryDao.findByListEntryEcrfVisit(statusEntry.getListEntry().getId(), statusEntry.getEcrf().getId(),
-						statusEntry.getVisit() != null ? statusEntry.getVisit().getId() : null, true, null));
+						statusEntry.getVisit() != null ? statusEntry.getVisit().getId() : null, statusEntry.getRepeatIndex(), true, null));
+	}
+
+	private static Class getSignatureClass(SignatureModule module) {
+		switch (module) {
+			case ECRF_SIGNATURE:
+				return V1.class;
+			case ECRF_SIGNATURE_V2:
+				return EcrfSignature.class;
+			default:
+				throw new IllegalArgumentException("no eCRF signature: " + module);
+		}
+	}
+
+	public static boolean isEcrfSignature(SignatureModule module) {
+		return SignatureModule.ECRF_SIGNATURE.equals(module) || SignatureModule.ECRF_SIGNATURE_V2.equals(module);
 	}
 
 	public static byte[] sign(ECRFStatusEntry statusEntry, Timestamp now, StringBuilder comment, ECRFFieldValueDao ecrfFieldValueDao,
@@ -101,7 +137,7 @@ public class EcrfSignature extends EntitySignature {
 
 	public static boolean verify(Signature signature, StringBuilder comment, ECRFFieldValueDao ecrfFieldValueDao, ECRFFieldStatusEntryDao ecrfFieldStatusEntryDao)
 			throws Exception {
-		return verify(EcrfSignature.class, signature.getSignatureData(), getEntity(signature.getEcrfStatusEntry(), ecrfFieldValueDao, ecrfFieldStatusEntryDao),
+		return verify(getSignatureClass(signature.getModule()), signature.getSignatureData(), getEntity(signature.getEcrfStatusEntry(), ecrfFieldValueDao, ecrfFieldStatusEntryDao),
 				signature.getSignee(), signature.getTimestamp(),
 				Settings.getInt(SettingCodes.ECRF_SIGNATURE_ENTITY_DEPTH, Bundle.SETTINGS, DefaultSettings.ECRF_SIGNATURE_ENTITY_DEPTH), comment);
 	}

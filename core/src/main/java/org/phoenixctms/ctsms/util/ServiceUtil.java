@@ -408,7 +408,7 @@ public final class ServiceUtil {
 		Proband proband = listEntry.getProband();
 		ECRFOutVO ecrfVO = ecrfDao.toECRFOutVO(statusEntry.getEcrf());
 		VisitOutVO visitVO = statusEntry.getVisit() != null ? visitDao.toVisitOutVO(statusEntry.getVisit()) : null;
-		String token = ECRFDaoImpl.getUniqueEcrfName(ecrfVO, visitVO);
+		String token = ECRFDaoImpl.getUniqueEcrfName(ecrfVO, visitVO, statusEntry.getRepeatIndex());
 		Iterator<MassMail> massMailsIt = statusEntry.getEcrf().getMassMails().iterator();
 		while (massMailsIt.hasNext()) {
 			MassMail massMail = massMailsIt.next();
@@ -992,19 +992,22 @@ public final class ServiceUtil {
 	}
 
 	public static void setEcrfPDFFileValueImageDataMap(EcrfPDFPainter painter,
-			HashMap<Long, HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>> valueVOMap,
+			HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>>> valueVOMap,
 			HashMap<Long, Collection<ProbandListEntryTagValueOutVO>> listEntryTagValuesVOMap, boolean blank, FileDao fileDao) throws Exception {
 		if (!blank && Settings.getBoolean(EcrfPDFSettingCodes.RENDER_FILE_IMAGES, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.RENDER_FILE_IMAGES)) {
 			FileValueImageDataProvider fileValueImageData = new FileValueImageDataProvider(fileDao);
-			Iterator<HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>> listEntryEcrfVisitValuesIt = valueVOMap.values().iterator();
+			Iterator<HashMap<Long, HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>>> listEntryEcrfVisitValuesIt = valueVOMap.values().iterator();
 			while (listEntryEcrfVisitValuesIt.hasNext()) {
-				Iterator<HashMap<Long, Collection<ECRFFieldValueOutVO>>> ecrfVisitValuesIt = listEntryEcrfVisitValuesIt.next().values().iterator();
+				Iterator<HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>> ecrfVisitValuesIt = listEntryEcrfVisitValuesIt.next().values().iterator();
 				while (ecrfVisitValuesIt.hasNext()) {
-					Iterator<Collection<ECRFFieldValueOutVO>> visitValuesIt = ecrfVisitValuesIt.next().values().iterator();
+					Iterator<HashMap<Long, Collection<ECRFFieldValueOutVO>>> visitValuesIt = ecrfVisitValuesIt.next().values().iterator();
 					while (visitValuesIt.hasNext()) {
-						Iterator<ECRFFieldValueOutVO> valuesIt = visitValuesIt.next().iterator();
-						while (valuesIt.hasNext()) {
-							fileValueImageData.add(valuesIt.next().getFileValue());
+						Iterator<Collection<ECRFFieldValueOutVO>> repeatValuesIt = visitValuesIt.next().values().iterator();
+						while (repeatValuesIt.hasNext()) {
+							Iterator<ECRFFieldValueOutVO> valuesIt = repeatValuesIt.next().iterator();
+							while (valuesIt.hasNext()) {
+								fileValueImageData.add(valuesIt.next().getFileValue());
+							}
 						}
 					}
 				}
@@ -1273,9 +1276,9 @@ public final class ServiceUtil {
 	}
 
 	public static void checkLockedEcrfs(ECRF ecrf, Visit visit, ECRFStatusEntryDao ecrfStatusEntryDao, ECRFDao ecrfDao, VisitDao visitDao) throws ServiceException {
-		long valuesLockedEcrfCount = ecrfStatusEntryDao.getCount(null, ecrf.getId(), visit != null ? visit.getId() : null, null, true, null, null, null, null); // row lock order
+		long valuesLockedEcrfCount = ecrfStatusEntryDao.getCount(null, ecrf.getId(), visit != null ? visit.getId() : null, null, null, true, null, null, null, null); // row lock order
 		if (valuesLockedEcrfCount > 0) {
-			throw L10nUtil.initServiceException(ServiceExceptionCodes.LOCKED_ECRFS, ECRFDaoImpl.getUniqueEcrfName(ecrfDao.toECRFOutVO(ecrf), visitDao.toVisitOutVO(visit)),
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.LOCKED_ECRFS, ECRFDaoImpl.getUniqueEcrfName(ecrfDao.toECRFOutVO(ecrf), visitDao.toVisitOutVO(visit), null),
 					valuesLockedEcrfCount);
 		}
 	}
@@ -1675,7 +1678,7 @@ public final class ServiceUtil {
 		return painter;
 	}
 
-	public static ECRFProgressVO createEcrfProgress(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO, boolean dueDetail, boolean signatureDetail,
+	public static ECRFProgressVO createEcrfProgress(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO, Long repeatIndex, boolean dueDetail, boolean signatureDetail,
 			Date from, Date to,
 			ECRFStatusEntryDao ecrfStatusEntryDao,
 			//ECRFStatusTypeDao ecrfStatusTypeDao,
@@ -1709,11 +1712,12 @@ public final class ServiceUtil {
 		result.setEcrf(ecrfVO);
 		result.setListEntry(listEntryVO);
 		result.setVisit(visitVO);
+		result.setRepeatIndex(repeatIndex);
 		result.setStatusEntry(null);
 		result.setSignature(null);
 		result.setCharge(0.0f);
 		result.setOverdue(false);
-		ECRFStatusEntry statusEntry = ecrfStatusEntryDao.findByListEntryEcrfVisit(listEntryVO.getId(), ecrfVO.getId(), visitVO != null ? visitVO.getId() : null);
+		ECRFStatusEntry statusEntry = ecrfStatusEntryDao.findByListEntryEcrfVisit(listEntryVO.getId(), ecrfVO.getId(), visitVO != null ? visitVO.getId() : null, repeatIndex);
 		if (statusEntry != null) {
 			result.setStatusEntry(ecrfStatusEntryDao.toECRFStatusEntryVO(statusEntry));
 			if (result.getStatusEntry().getStatus().isDone()) {
@@ -2230,13 +2234,21 @@ public final class ServiceUtil {
 						while (!ecrfStatusEntryFound && ecrfIt.hasNext()) {
 							ECRF ecrf = (ECRF) ecrfIt.next();
 							ECRFOutVO ecrfVO = ecrfDao.toECRFOutVO(ecrf);
-							Iterator<Visit> visitIt = ecrf.getVisits().iterator();
-							if (visitIt.hasNext()) {
-								while (!ecrfStatusEntryFound && visitIt.hasNext()) {
-									Visit visit = visitIt.next();
-									VisitOutVO visitVO = visitDao.toVisitOutVO(visit);
-									if (token.equals(ECRFDaoImpl.getUniqueEcrfName(ecrfVO, visitVO))) {
-										ECRFStatusEntry statusEntry = ecrfStatusEntryDao.findByListEntryEcrfVisit(probandListEntry.getId(), ecrf.getId(), visit.getId());
+							ArrayList<Visit> visits = new ArrayList<Visit>(ecrf.getVisits());
+							if (visits.size() == 0) {
+								visits.add(null);
+							}
+							Iterator<Visit> visitIt = visits.iterator();
+							while (!ecrfStatusEntryFound && visitIt.hasNext()) {
+								Visit visit = visitIt.next();
+								VisitOutVO visitVO = visitDao.toVisitOutVO(visit);
+								Iterator<Long> repeatIndexIt = getEcrfRepeatIndexes(ecrf, probandListEntry.getId(), visit != null ? visit.getId() : null, null, false,
+										ecrfStatusEntryDao).iterator();
+								while (!ecrfStatusEntryFound && repeatIndexIt.hasNext()) {
+									Long repeatIndex = repeatIndexIt.next();
+									if (token.equals(ECRFDaoImpl.getUniqueEcrfName(ecrfVO, visitVO, repeatIndex))) {
+										ECRFStatusEntry statusEntry = ecrfStatusEntryDao.findByListEntryEcrfVisit(probandListEntry.getId(), ecrf.getId(),
+												visit != null ? visit.getId() : null, repeatIndex);
 										if (statusEntry != null) {
 											ECRFStatusEntryVO statusEntryVO = ecrfStatusEntryDao.toECRFStatusEntryVO(statusEntry);
 											Map ecrfStatusEntryModel = CoreUtil.createEmptyTemplateModel();
@@ -2255,25 +2267,6 @@ public final class ServiceUtil {
 											ecrfStatusEntryFound = true;
 										}
 									}
-								}
-							} else if (token.equals(ECRFDaoImpl.getUniqueEcrfName(ecrfVO, null))) {
-								ECRFStatusEntry statusEntry = ecrfStatusEntryDao.findByListEntryEcrfVisit(probandListEntry.getId(), ecrf.getId(), null);
-								if (statusEntry != null) {
-									ECRFStatusEntryVO statusEntryVO = ecrfStatusEntryDao.toECRFStatusEntryVO(statusEntry);
-									Map ecrfStatusEntryModel = CoreUtil.createEmptyTemplateModel();
-									voFieldIt = getMassMailTemplateModelKeyValueIterator(ECRFStatusEntryVO.class, enumerateEntities, excludeEncryptedFields);
-									while (voFieldIt.hasNext()) {
-										KeyValueString keyValuePair = voFieldIt.next();
-										Iterator<ArrayList<Object>> indexesKeysIt = keyValuePair.getIndexesKeys(statusEntryVO).iterator();
-										while (indexesKeysIt.hasNext()) {
-											ArrayList<Object> indexesKeys = indexesKeysIt.next();
-											ecrfStatusEntryModel.put(keyValuePair.getKey(indexesKeys),
-													keyValuePair.getValue(locale, statusEntryVO, indexesKeys, datetimePattern, datePattern, timePattern, enumerateEntities,
-															excludeEncryptedFields));
-										}
-									}
-									model.put(MassMailMessageTemplateParameters.ECRF_STATUS_ENTRY, ecrfStatusEntryModel);
-									ecrfStatusEntryFound = true;
 								}
 							}
 						}
@@ -2482,7 +2475,7 @@ public final class ServiceUtil {
 		return result;
 	}
 
-	public static ECRFFieldValueInVO createPresetEcrfFieldInValue(ECRFField ecrfField, long listEntryId, Long visitId, Long index,
+	public static ECRFFieldValueInVO createPresetEcrfFieldInValue(ECRFField ecrfField, long listEntryId, Long visitId, Long repeatIndex, Long index,
 			InputFieldSelectionSetValueDao inputFieldSelectionSetValueDao) {
 		ECRFFieldValueInVO ecrfFieldValueIn = new ECRFFieldValueInVO();
 		InputField inputField = ecrfField.getField();
@@ -2493,6 +2486,7 @@ public final class ServiceUtil {
 		}
 		ecrfFieldValueIn.setEcrfFieldId(ecrfField.getId());
 		ecrfFieldValueIn.setVisitId(visitId);
+		ecrfFieldValueIn.setRepeatIndex(repeatIndex);
 		ecrfFieldValueIn.setListEntryId(listEntryId);
 		ecrfFieldValueIn.setReasonForChange(null);
 		Boolean booleanPreset = inputField.getBooleanPreset();
@@ -2521,20 +2515,20 @@ public final class ServiceUtil {
 		return ecrfFieldValueIn;
 	}
 
-	public static ArrayList<ECRFFieldValueInVO> createPresetEcrfFieldInValues(long listEntryId, long ecrfId, Long visitId, String section, Long index, ECRFFieldDao ecrfFieldDao,
+	public static ArrayList<ECRFFieldValueInVO> createPresetEcrfFieldInValues(long listEntryId, long ecrfId, Long visitId, Long repeatIndex, String section, Long index, ECRFFieldDao ecrfFieldDao,
 			ECRFFieldValueDao ecrfFieldValueDao, InputFieldSelectionSetValueDao inputFieldSelectionSetValueDao) {
 		ArrayList<ECRFFieldValueInVO> result = new ArrayList<ECRFFieldValueInVO>();
 		Iterator<ECRFField> ecrfFieldIt = ecrfFieldDao.findByEcrfSectionPosition(ecrfId, section, null).iterator();
 		while (ecrfFieldIt.hasNext()) {
 			ECRFField ecrfField = ecrfFieldIt.next();
-			if (ecrfFieldValueDao.getByListEntryVisitEcrfFieldIndex(listEntryId, visitId, ecrfField.getId(), index) == null) {
-				result.add(createPresetEcrfFieldInValue(ecrfField, listEntryId, visitId, index, inputFieldSelectionSetValueDao));
+			if (ecrfFieldValueDao.getByListEntryVisitEcrfFieldIndex(listEntryId, visitId, repeatIndex, ecrfField.getId(), index) == null) {
+				result.add(createPresetEcrfFieldInValue(ecrfField, listEntryId, visitId, repeatIndex, index, inputFieldSelectionSetValueDao));
 			}
 		}
 		return result;
 	}
 
-	public static ECRFFieldValueJsonVO createPresetEcrfFieldJsonValue(ECRFField ecrfField, Long visitId, Long index,
+	public static ECRFFieldValueJsonVO createPresetEcrfFieldJsonValue(ECRFField ecrfField, Long visitId, Long repeatIndex, Long index,
 			InputFieldSelectionSetValueDao inputFieldSelectionSetValueDao) {
 		ECRFFieldValueJsonVO ecrfFieldValueVO = new ECRFFieldValueJsonVO();
 		InputField inputField = ecrfField.getField();
@@ -2547,6 +2541,7 @@ public final class ServiceUtil {
 		}
 		ecrfFieldValueVO.setEcrfFieldId(ecrfField.getId());
 		ecrfFieldValueVO.setVisitId(visitId);
+		ecrfFieldValueVO.setRepeatIndex(repeatIndex);
 		ecrfFieldValueVO.setPosition(ecrfField.getPosition());
 		ecrfFieldValueVO.setJsVariableName(ecrfField.getJsVariableName());
 		ecrfFieldValueVO.setJsValueExpression(ecrfField.getJsValueExpression());
@@ -2611,7 +2606,7 @@ public final class ServiceUtil {
 		return ecrfFieldValueVO;
 	}
 
-	public static ECRFFieldValueOutVO createPresetEcrfFieldOutValue(ProbandListEntryOutVO listEntryVO, VisitOutVO visitVO, ECRFFieldOutVO ecrfFieldVO, Long index, Locales locale,
+	public static ECRFFieldValueOutVO createPresetEcrfFieldOutValue(ProbandListEntryOutVO listEntryVO, VisitOutVO visitVO, Long repeatIndex, ECRFFieldOutVO ecrfFieldVO, Long index, Locales locale,
 			ECRFFieldStatusEntryDao ecrfFieldStatusEntryDao, ECRFFieldStatusTypeDao ecrfFieldStatusTypeDao) {
 		ECRFFieldValueOutVO ecrfFieldValueVO = new ECRFFieldValueOutVO();
 		if (ecrfFieldVO.getSeries()) {
@@ -2650,6 +2645,7 @@ public final class ServiceUtil {
 		}
 		ecrfFieldValueVO.setEcrfField(ecrfFieldVO);
 		ecrfFieldValueVO.setVisit(visitVO);
+		ecrfFieldValueVO.setRepeatIndex(repeatIndex);
 		ecrfFieldValueVO.setListEntry(listEntryVO);
 		ecrfFieldValueVO.setBooleanValue(inputField.getBooleanPreset());
 		ecrfFieldValueVO.setDateValue(inputField.getDatePreset());
@@ -2675,7 +2671,7 @@ public final class ServiceUtil {
 		if (listEntryVO != null && ecrfFieldVO != null) {
 			ECRFFieldStatusQueue[] queues = ECRFFieldStatusQueue.values();
 			for (int i = 0; i < queues.length; i++) {
-				ECRFFieldStatusEntry lastStatus = ecrfFieldStatusEntryDao.findLastStatus(queues[i], listEntryVO.getId(), visitVO != null ? visitVO.getId() : null,
+				ECRFFieldStatusEntry lastStatus = ecrfFieldStatusEntryDao.findLastStatus(queues[i], listEntryVO.getId(), visitVO != null ? visitVO.getId() : null, repeatIndex,
 						ecrfFieldVO.getId(), ecrfFieldValueVO.getIndex());
 				if (lastStatus != null) {
 					ecrfFieldValueVO.getLastFieldStatuses().add(ecrfFieldStatusTypeDao.toECRFFieldStatusTypeVO(lastStatus.getStatus()));
@@ -3546,7 +3542,7 @@ public final class ServiceUtil {
 		return result.toString();
 	}
 
-	public static Collection<ECRFFieldValueJsonVO> getEcrfFieldJsonValues(Long visitId, Collection<Map> ecrfFieldValues, HashMap<String, Long> maxSeriesIndexMap,
+	public static Collection<ECRFFieldValueJsonVO> getEcrfFieldJsonValues(Long visitId, Long repeatIndex, Collection<Map> ecrfFieldValues, HashMap<String, Long> maxSeriesIndexMap,
 			HashMap<String, Long> fieldMaxPositionMap, HashMap<String, Long> fieldMinPositionMap,
 			HashMap<String, Set<ECRFField>> seriesEcrfFieldMap, boolean filterJsValues, ECRFFieldValueDao ecrfFieldValueDao,
 			InputFieldSelectionSetValueDao inputFieldSelectionSetValueDao) throws Exception {
@@ -3574,7 +3570,7 @@ public final class ServiceUtil {
 						Iterator<ECRFField> seriesEcrfFieldsIt = seriesEcrfFields.iterator();
 						while (seriesEcrfFieldsIt.hasNext()) {
 							ECRFField seriesEcrfField = seriesEcrfFieldsIt.next();
-							result.add(createPresetEcrfFieldJsonValue(seriesEcrfField, visitId, maxSeriesIndex + 1l, inputFieldSelectionSetValueDao));
+							result.add(createPresetEcrfFieldJsonValue(seriesEcrfField, visitId, repeatIndex, maxSeriesIndex + 1l, inputFieldSelectionSetValueDao));
 						}
 					}
 				}
@@ -3591,11 +3587,11 @@ public final class ServiceUtil {
 							Iterator<ECRFField> seriesEcrfFieldsIt = seriesEcrfFields.iterator();
 							while (seriesEcrfFieldsIt.hasNext()) {
 								ECRFField seriesEcrfField = seriesEcrfFieldsIt.next();
-								result.add(createPresetEcrfFieldJsonValue(seriesEcrfField, visitId, 0l, inputFieldSelectionSetValueDao));
+								result.add(createPresetEcrfFieldJsonValue(seriesEcrfField, visitId, repeatIndex, 0l, inputFieldSelectionSetValueDao));
 							}
 						}
 					} else {
-						result.add(createPresetEcrfFieldJsonValue(ecrfField, visitId, null, inputFieldSelectionSetValueDao));
+						result.add(createPresetEcrfFieldJsonValue(ecrfField, visitId, repeatIndex, null, inputFieldSelectionSetValueDao));
 					}
 				}
 			}
@@ -3603,7 +3599,7 @@ public final class ServiceUtil {
 		return result;
 	}
 
-	public static ECRFFieldValuesOutVO getEcrfFieldValues(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO, boolean addSeries, boolean jsValues,
+	public static ECRFFieldValuesOutVO getEcrfFieldValues(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO, Long repeatIndex, boolean addSeries, boolean jsValues,
 			boolean loadAllJsValues,
 			String fieldQuery, PSFVO psf,
 			ECRFFieldDao ecrfFieldDao,
@@ -3614,7 +3610,7 @@ public final class ServiceUtil {
 			throws Exception {
 		ECRFFieldValuesOutVO result = new ECRFFieldValuesOutVO();
 		if (listEntryVO != null && ecrfVO != null) {
-			Collection<Map> ecrfFieldValues = ecrfFieldValueDao.findByListEntryEcrfVisitJsField(listEntryVO.getId(), ecrfVO.getId(), visitVO != null ? visitVO.getId() : null, true,
+			Collection<Map> ecrfFieldValues = ecrfFieldValueDao.findByListEntryEcrfVisitJsField(listEntryVO.getId(), ecrfVO.getId(), visitVO != null ? visitVO.getId() : null, repeatIndex, true,
 					null,
 					fieldQuery, psf);
 			HashMap<String, Long> maxSeriesIndexMap = null;
@@ -3631,13 +3627,14 @@ public final class ServiceUtil {
 						listEntryVO.getId(),
 						ecrfVO.getId(),
 						visitVO != null ? visitVO.getId() : null,
+						repeatIndex,
 						maxSeriesIndexMap,
 						fieldMaxPositionMap,
 						fieldMinPositionMap,
 						seriesEcrfFieldMap,
 						ecrfFieldValueDao);
 			}
-			result.setPageValues(getEcrfFieldValues(listEntryVO, visitVO, ecrfFieldValues, maxSeriesIndexMap, fieldMaxPositionMap, fieldMinPositionMap, seriesEcrfFieldMap,
+			result.setPageValues(getEcrfFieldValues(listEntryVO, visitVO, repeatIndex, ecrfFieldValues, maxSeriesIndexMap, fieldMaxPositionMap, fieldMinPositionMap, seriesEcrfFieldMap,
 					null,
 					ecrfFieldDao,
 					ecrfFieldValueDao,
@@ -3654,6 +3651,7 @@ public final class ServiceUtil {
 							listEntryVO.getId(),
 							ecrfVO.getId(),
 							visitVO != null ? visitVO.getId() : null,
+							repeatIndex,
 							maxSeriesIndexMap,
 							fieldMaxPositionMap,
 							fieldMinPositionMap,
@@ -3661,14 +3659,14 @@ public final class ServiceUtil {
 							ecrfFieldValueDao);
 				}
 				if (loadAllJsValues) {
-					result.setJsValues(getEcrfFieldJsonValues(visitVO != null ? visitVO.getId() : null,
-							ecrfFieldValueDao.findByListEntryEcrfVisitJsField(listEntryVO.getId(), ecrfVO.getId(), visitVO != null ? visitVO.getId() : null, true, true, null,
+					result.setJsValues(getEcrfFieldJsonValues(visitVO != null ? visitVO.getId() : null, repeatIndex,
+							ecrfFieldValueDao.findByListEntryEcrfVisitJsField(listEntryVO.getId(), ecrfVO.getId(), visitVO != null ? visitVO.getId() : null, repeatIndex, true, true, null,
 									null),
 							maxSeriesIndexMap, fieldMaxPositionMap, fieldMinPositionMap, seriesEcrfFieldMap,
 							false, ecrfFieldValueDao,
 							inputFieldSelectionSetValueDao));
 				} else {
-					result.setJsValues(getEcrfFieldJsonValues(visitVO != null ? visitVO.getId() : null, ecrfFieldValues, maxSeriesIndexMap, fieldMaxPositionMap,
+					result.setJsValues(getEcrfFieldJsonValues(visitVO != null ? visitVO.getId() : null, repeatIndex, ecrfFieldValues, maxSeriesIndexMap, fieldMaxPositionMap,
 							fieldMinPositionMap, seriesEcrfFieldMap,
 							true, ecrfFieldValueDao,
 							inputFieldSelectionSetValueDao));
@@ -3678,7 +3676,7 @@ public final class ServiceUtil {
 		return result;
 	}
 
-	public static Collection<ECRFFieldValueOutVO> getEcrfFieldValues(ProbandListEntryOutVO listEntryVO, VisitOutVO visitVO, Collection<Map> ecrfFieldValues,
+	public static Collection<ECRFFieldValueOutVO> getEcrfFieldValues(ProbandListEntryOutVO listEntryVO, VisitOutVO visitVO, Long repeatIndex, Collection<Map> ecrfFieldValues,
 			HashMap<String, Long> maxSeriesIndexMap,
 			HashMap<String, Long> fieldMaxPositionMap, HashMap<String, Long> fieldMinPositionMap,
 			HashMap<String, Set<ECRFField>> seriesEcrfFieldMap, Locales locale, ECRFFieldDao ecrfFieldDao, ECRFFieldValueDao ecrfFieldValueDao,
@@ -3709,7 +3707,7 @@ public final class ServiceUtil {
 						// if (pageSize != null && result.size() >= pageSize) {
 						// break;// new section will be incomplete, so dont use unless fields are optional..
 						// } else {
-						result.add(createPresetEcrfFieldOutValue(listEntryVO, visitVO, ecrfFieldDao.toECRFFieldOutVO(seriesEcrfField), maxSeriesIndex + 1l, locale,
+						result.add(createPresetEcrfFieldOutValue(listEntryVO, visitVO, repeatIndex, ecrfFieldDao.toECRFFieldOutVO(seriesEcrfField), maxSeriesIndex + 1l, locale,
 								ecrfFieldStatusEntryDao,
 								ecrfFieldStatusTypeDao));
 					}
@@ -3726,12 +3724,12 @@ public final class ServiceUtil {
 						Iterator<ECRFField> seriesEcrfFieldsIt = seriesEcrfFields.iterator();
 						while (seriesEcrfFieldsIt.hasNext()) {
 							ECRFField seriesEcrfField = seriesEcrfFieldsIt.next();
-							result.add(createPresetEcrfFieldOutValue(listEntryVO, visitVO, ecrfFieldDao.toECRFFieldOutVO(seriesEcrfField), 0l, locale, ecrfFieldStatusEntryDao,
+							result.add(createPresetEcrfFieldOutValue(listEntryVO, visitVO, repeatIndex, ecrfFieldDao.toECRFFieldOutVO(seriesEcrfField), 0l, locale, ecrfFieldStatusEntryDao,
 									ecrfFieldStatusTypeDao));
 						}
 					}
 				} else {
-					result.add(createPresetEcrfFieldOutValue(listEntryVO, visitVO, ecrfFieldDao.toECRFFieldOutVO(ecrfField), null, locale, ecrfFieldStatusEntryDao,
+					result.add(createPresetEcrfFieldOutValue(listEntryVO, visitVO, repeatIndex, ecrfFieldDao.toECRFFieldOutVO(ecrfField), null, locale, ecrfFieldStatusEntryDao,
 							ecrfFieldStatusTypeDao));
 				}
 			}
@@ -3739,7 +3737,7 @@ public final class ServiceUtil {
 		return result;
 	}
 
-	public static ArrayList getIndexFieldLog(long listEntryId, Long visitId, long ecrfFieldId, Long index, boolean blank, boolean auditTrail, boolean skipMostRecentValue,
+	public static ArrayList getIndexFieldLog(long listEntryId, Long visitId, Long repeatIndex, long ecrfFieldId, Long index, boolean blank, boolean auditTrail, boolean skipMostRecentValue,
 			boolean skipMostRecentStatus, ECRFFieldStatusQueue[] queues,
 			ECRFFieldValueDao ecrfFieldValueDao,
 			ECRFFieldStatusEntryDao ecrfFieldStatusEntryDao) throws Exception {
@@ -3747,7 +3745,7 @@ public final class ServiceUtil {
 		ArrayList indexFieldLog = new ArrayList();
 		Collection log;
 		if (!blank && auditTrail) {
-			log = ecrfFieldValueDao.findByListEntryVisitEcrfFieldIndex(listEntryId, visitId, ecrfFieldId, index, true, true, null);
+			log = ecrfFieldValueDao.findByListEntryVisitEcrfFieldIndex(listEntryId, visitId, repeatIndex, ecrfFieldId, index, true, true, null);
 			Iterator logIt = log.iterator();
 			if (skipMostRecentValue && logIt.hasNext()) {
 				logIt.next();
@@ -3758,7 +3756,7 @@ public final class ServiceUtil {
 		}
 		if (!blank && queues != null) {
 			for (int i = 0; i < queues.length; i++) {
-				log = ecrfFieldStatusEntryDao.findByListEntryVisitEcrfFieldIndex(queues[i], listEntryId, visitId, ecrfFieldId, index, false, true, null);
+				log = ecrfFieldStatusEntryDao.findByListEntryVisitEcrfFieldIndex(queues[i], listEntryId, visitId, repeatIndex, ecrfFieldId, index, false, true, null);
 				Iterator logIt = log.iterator();
 				if (skipMostRecentStatus && logIt.hasNext()) {
 					logIt.next();
@@ -4225,7 +4223,7 @@ public final class ServiceUtil {
 		return map;
 	}
 
-	public static void initSeriesEcrfFieldMaps(Collection<ECRFField> seriesEcrfFields, long probandListEntryId, long ecrfId, Long visitId, HashMap<String, Long> maxSeriesIndexMap,
+	public static void initSeriesEcrfFieldMaps(Collection<ECRFField> seriesEcrfFields, long probandListEntryId, long ecrfId, Long visitId, Long repeatIndex, HashMap<String, Long> maxSeriesIndexMap,
 			HashMap<String, Long> fieldMaxPositionMap, HashMap<String, Long> fieldMinPositionMap, HashMap<String, Set<ECRFField>> seriesEcrfFieldMap,
 			ECRFFieldValueDao ecrfFieldValueDao) {
 		Iterator<ECRFField> it = seriesEcrfFields.iterator();
@@ -4233,7 +4231,7 @@ public final class ServiceUtil {
 			ECRFField seriesEcrfField = it.next();
 			String section = seriesEcrfField.getSection();
 			if (!maxSeriesIndexMap.containsKey(section)) {
-				maxSeriesIndexMap.put(section, ecrfFieldValueDao.getMaxIndex(probandListEntryId, ecrfId, visitId, section));
+				maxSeriesIndexMap.put(section, ecrfFieldValueDao.getMaxIndex(probandListEntryId, ecrfId, visitId, repeatIndex, section));
 			}
 			if (!fieldMaxPositionMap.containsKey(section)) {
 				fieldMaxPositionMap.put(section, seriesEcrfField.getPosition());
@@ -4776,7 +4774,7 @@ public final class ServiceUtil {
 		}
 	}
 
-	private static void populateEcrfFieldStatusEntryCount(Collection<ECRFFieldStatusQueueCountVO> counts, Long listEntryId, Long ecrfId, Long visitId,
+	private static void populateEcrfFieldStatusEntryCount(Collection<ECRFFieldStatusQueueCountVO> counts, Long listEntryId, Long ecrfId, Long visitId, Long repeatIndex,
 			ECRFFieldStatusEntryDao ecrfFieldStatusEntryDao) {
 		if (counts != null) {
 			counts.clear();
@@ -4785,19 +4783,19 @@ public final class ServiceUtil {
 				for (int i = 0; i < queues.length; i++) {
 					ECRFFieldStatusQueueCountVO count = new ECRFFieldStatusQueueCountVO();
 					count.setQueue(queues[i]);
-					count.setTotal(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, false, null, null, null, null));
-					count.setInitial(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, true, true, null, null, false));
-					count.setUpdated(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, true, null, true, null, null));
-					count.setProposed(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, true, null, null, true, null));
-					count.setResolved(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, true, null, null, null, true));
-					count.setUnresolved(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, true, null, null, null, false));
+					count.setTotal(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, repeatIndex, false, null, null, null, null));
+					count.setInitial(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, repeatIndex, true, true, null, null, false));
+					count.setUpdated(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, repeatIndex, true, null, true, null, null));
+					count.setProposed(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, repeatIndex, true, null, null, true, null));
+					count.setResolved(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, repeatIndex, true, null, null, null, true));
+					count.setUnresolved(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, repeatIndex, true, null, null, null, false));
 					counts.add(count);
 				}
 			}
 		}
 	}
 
-	public static void populateEcrfFieldStatusEntryCount(Collection<ECRFFieldStatusQueueCountVO> counts, Long listEntryId, Long visitId, Long ecrfFieldId, Long index,
+	public static void populateEcrfFieldStatusEntryCount(Collection<ECRFFieldStatusQueueCountVO> counts, Long listEntryId, Long visitId, Long repeatIndex, Long ecrfFieldId, Long index,
 			ECRFFieldStatusEntryDao ecrfFieldStatusEntryDao) {
 		if (counts != null) {
 			counts.clear();
@@ -4806,19 +4804,19 @@ public final class ServiceUtil {
 				for (int i = 0; i < queues.length; i++) {
 					ECRFFieldStatusQueueCountVO count = new ECRFFieldStatusQueueCountVO();
 					count.setQueue(queues[i]);
-					count.setTotal(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, visitId, ecrfFieldId, index, false, null, null, null, null));
-					count.setInitial(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, visitId, ecrfFieldId, index, true, true, null, null, false));
-					count.setUpdated(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, visitId, ecrfFieldId, index, true, null, true, null, null));
-					count.setProposed(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, visitId, ecrfFieldId, index, true, null, null, true, null));
-					count.setResolved(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, visitId, ecrfFieldId, index, true, null, null, null, true));
-					count.setUnresolved(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, visitId, ecrfFieldId, index, true, null, null, null, false));
+					count.setTotal(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, visitId, repeatIndex, ecrfFieldId, index, false, null, null, null, null));
+					count.setInitial(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, visitId, repeatIndex, ecrfFieldId, index, true, true, null, null, false));
+					count.setUpdated(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, visitId, repeatIndex, ecrfFieldId, index, true, null, true, null, null));
+					count.setProposed(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, visitId, repeatIndex, ecrfFieldId, index, true, null, null, true, null));
+					count.setResolved(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, visitId, repeatIndex, ecrfFieldId, index, true, null, null, null, true));
+					count.setUnresolved(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, visitId, repeatIndex, ecrfFieldId, index, true, null, null, null, false));
 					counts.add(count);
 				}
 			}
 		}
 	}
 
-	private static void populateEcrfFieldStatusEntryCount(Collection<ECRFFieldStatusQueueCountVO> counts, Long listEntryId, Long ecrfId, Long visitId, String section,
+	private static void populateEcrfFieldStatusEntryCount(Collection<ECRFFieldStatusQueueCountVO> counts, Long listEntryId, Long ecrfId, Long visitId, Long repeatIndex, String section,
 			ECRFFieldStatusEntryDao ecrfFieldStatusEntryDao) {
 		if (counts != null) {
 			counts.clear();
@@ -4827,12 +4825,12 @@ public final class ServiceUtil {
 				for (int i = 0; i < queues.length; i++) {
 					ECRFFieldStatusQueueCountVO count = new ECRFFieldStatusQueueCountVO();
 					count.setQueue(queues[i]);
-					count.setTotal(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, section, false, null, null, null, null));
-					count.setInitial(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, section, true, true, null, null, false));
-					count.setUpdated(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, section, true, null, true, null, null));
-					count.setProposed(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, section, true, null, null, true, null));
-					count.setResolved(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, section, true, null, null, null, true));
-					count.setUnresolved(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, section, true, null, null, null, false));
+					count.setTotal(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, repeatIndex, section, false, null, null, null, null));
+					count.setInitial(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, repeatIndex, section, true, true, null, null, false));
+					count.setUpdated(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, repeatIndex, section, true, null, true, null, null));
+					count.setProposed(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, repeatIndex, section, true, null, null, true, null));
+					count.setResolved(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, repeatIndex, section, true, null, null, null, true));
+					count.setUnresolved(ecrfFieldStatusEntryDao.getCount(queues[i], listEntryId, ecrfId, visitId, repeatIndex, section, true, null, null, null, false));
 					counts.add(count);
 				}
 			}
@@ -4843,15 +4841,16 @@ public final class ServiceUtil {
 			ProbandListEntryOutVO listEntryVO,
 			ECRFOutVO ecrfVO,
 			VisitOutVO visitVO,
+			Long repeatIndex,
 			boolean blank,
 			Collection<ECRFFieldValueOutVO> ecrfValues,
 			LinkedHashSet<ProbandListEntryOutVO> listEntryVOs,
 			TreeSet<ECRFOutVO> ecrfVOs,
 			TreeSet<VisitOutVO> visitVOs,
-			HashMap<Long, HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>> valueVOMap,
-			HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, Collection>>>> logVOMap,
+			HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>>> valueVOMap,
+			HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, Collection>>>>> logVOMap,
 			HashMap<Long, Collection<ProbandListEntryTagValueOutVO>> listEntryTagValuesVOMap,
-			HashMap<Long, HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>> statusEntryVOMap,
+			HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>>> statusEntryVOMap,
 			HashMap<Long, SignatureVO> signatureVOMap,
 			HashMap<Long, InputFieldImageVO> inputFieldImageVOMap,
 			InputFieldDao inputFieldDao,
@@ -4899,34 +4898,49 @@ public final class ServiceUtil {
 					}
 				}
 			}
-			HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>> ecrfValueVisitsVOMap;
+			// maps are keyed by list entry, eCRF, visit and repeat index (entries of a repeatable eCRF, in the order they are added):
+			HashMap<Long, HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>> ecrfValueVisitsVOMap;
 			if (valueVOMap.containsKey(listEntryVO.getId())) {
 				ecrfValueVisitsVOMap = valueVOMap.get(listEntryVO.getId());
 			} else {
-				ecrfValueVisitsVOMap = new HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>();
+				ecrfValueVisitsVOMap = new HashMap<Long, HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>>();
 				valueVOMap.put(listEntryVO.getId(), ecrfValueVisitsVOMap);
 			}
-			HashMap<Long, Collection<ECRFFieldValueOutVO>> ecrfValueVOMap;
+			HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>> ecrfValueRepeatsVOMap;
 			if (ecrfValueVisitsVOMap.containsKey(ecrfVO.getId())) {
-				ecrfValueVOMap = ecrfValueVisitsVOMap.get(ecrfVO.getId());
+				ecrfValueRepeatsVOMap = ecrfValueVisitsVOMap.get(ecrfVO.getId());
 			} else {
-				ecrfValueVOMap = new HashMap<Long, Collection<ECRFFieldValueOutVO>>();
-				ecrfValueVisitsVOMap.put(ecrfVO.getId(), ecrfValueVOMap);
+				ecrfValueRepeatsVOMap = new HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>();
+				ecrfValueVisitsVOMap.put(ecrfVO.getId(), ecrfValueRepeatsVOMap);
 			}
-			ecrfValueVOMap.put(visitId, ecrfValues);
-			HashMap<Long, HashMap<Long, HashMap<Long, Collection>>> ecrfLogVisitsVOMap;
+			HashMap<Long, Collection<ECRFFieldValueOutVO>> ecrfValueVOMap;
+			if (ecrfValueRepeatsVOMap.containsKey(visitId)) {
+				ecrfValueVOMap = ecrfValueRepeatsVOMap.get(visitId);
+			} else {
+				ecrfValueVOMap = new LinkedHashMap<Long, Collection<ECRFFieldValueOutVO>>();
+				ecrfValueRepeatsVOMap.put(visitId, ecrfValueVOMap);
+			}
+			ecrfValueVOMap.put(repeatIndex, ecrfValues);
+			HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, Collection>>>> ecrfLogVisitsVOMap;
 			if (logVOMap.containsKey(listEntryVO.getId())) {
 				ecrfLogVisitsVOMap = logVOMap.get(listEntryVO.getId());
 			} else {
-				ecrfLogVisitsVOMap = new HashMap<Long, HashMap<Long, HashMap<Long, Collection>>>();
+				ecrfLogVisitsVOMap = new HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, Collection>>>>();
 				logVOMap.put(listEntryVO.getId(), ecrfLogVisitsVOMap);
 			}
-			HashMap<Long, HashMap<Long, Collection>> ecrfLogVOMap;
+			HashMap<Long, HashMap<Long, HashMap<Long, Collection>>> ecrfLogRepeatsVOMap;
 			if (ecrfLogVisitsVOMap.containsKey(visitId)) {
-				ecrfLogVOMap = ecrfLogVisitsVOMap.get(visitId);
+				ecrfLogRepeatsVOMap = ecrfLogVisitsVOMap.get(visitId);
+			} else {
+				ecrfLogRepeatsVOMap = new HashMap<Long, HashMap<Long, HashMap<Long, Collection>>>();
+				ecrfLogVisitsVOMap.put(visitId, ecrfLogRepeatsVOMap);
+			}
+			HashMap<Long, HashMap<Long, Collection>> ecrfLogVOMap;
+			if (ecrfLogRepeatsVOMap.containsKey(repeatIndex)) {
+				ecrfLogVOMap = ecrfLogRepeatsVOMap.get(repeatIndex);
 			} else {
 				ecrfLogVOMap = new HashMap<Long, HashMap<Long, Collection>>();
-				ecrfLogVisitsVOMap.put(visitId, ecrfLogVOMap);
+				ecrfLogRepeatsVOMap.put(repeatIndex, ecrfLogVOMap);
 			}
 			Iterator<ECRFFieldValueOutVO> it = ecrfValues.iterator();
 			while (it.hasNext()) {
@@ -4938,28 +4952,35 @@ public final class ServiceUtil {
 					fieldLogVOMap = new HashMap<Long, Collection>();
 					ecrfLogVOMap.put(value.getEcrfField().getId(), fieldLogVOMap);
 				}
-				fieldLogVOMap.put(value.getIndex(), getIndexFieldLog(listEntryVO.getId(), visitId,
+				fieldLogVOMap.put(value.getIndex(), getIndexFieldLog(listEntryVO.getId(), visitId, repeatIndex,
 						value.getEcrfField().getId(), value.getIndex(), blank, auditTrail, true, false, queues,
 						ecrfFieldValueDao,
 						ecrfFieldStatusEntryDao));
 			}
-			HashMap<Long, HashMap<Long, ECRFStatusEntryVO>> ecrfStatusEntryVisitsVOMap;
+			HashMap<Long, HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>> ecrfStatusEntryVisitsVOMap;
 			if (statusEntryVOMap.containsKey(listEntryVO.getId())) {
 				ecrfStatusEntryVisitsVOMap = statusEntryVOMap.get(listEntryVO.getId());
 			} else {
-				ecrfStatusEntryVisitsVOMap = new HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>();
+				ecrfStatusEntryVisitsVOMap = new HashMap<Long, HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>>();
 				statusEntryVOMap.put(listEntryVO.getId(), ecrfStatusEntryVisitsVOMap);
 			}
-			HashMap<Long, ECRFStatusEntryVO> ecrfStatusEntryVOMap;
+			HashMap<Long, HashMap<Long, ECRFStatusEntryVO>> ecrfStatusEntryRepeatsVOMap;
 			if (ecrfStatusEntryVisitsVOMap.containsKey(ecrfVO.getId())) {
-				ecrfStatusEntryVOMap = ecrfStatusEntryVisitsVOMap.get(ecrfVO.getId());
+				ecrfStatusEntryRepeatsVOMap = ecrfStatusEntryVisitsVOMap.get(ecrfVO.getId());
 			} else {
-				ecrfStatusEntryVOMap = new HashMap<Long, ECRFStatusEntryVO>();
-				ecrfStatusEntryVisitsVOMap.put(ecrfVO.getId(), ecrfStatusEntryVOMap);
+				ecrfStatusEntryRepeatsVOMap = new HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>();
+				ecrfStatusEntryVisitsVOMap.put(ecrfVO.getId(), ecrfStatusEntryRepeatsVOMap);
 			}
-			ECRFStatusEntry statusEntry = ecrfStatusEntryDao.findByListEntryEcrfVisit(listEntryVO.getId(), ecrfVO.getId(), visitId);
+			HashMap<Long, ECRFStatusEntryVO> ecrfStatusEntryVOMap;
+			if (ecrfStatusEntryRepeatsVOMap.containsKey(visitId)) {
+				ecrfStatusEntryVOMap = ecrfStatusEntryRepeatsVOMap.get(visitId);
+			} else {
+				ecrfStatusEntryVOMap = new LinkedHashMap<Long, ECRFStatusEntryVO>();
+				ecrfStatusEntryRepeatsVOMap.put(visitId, ecrfStatusEntryVOMap);
+			}
+			ECRFStatusEntry statusEntry = ecrfStatusEntryDao.findByListEntryEcrfVisit(listEntryVO.getId(), ecrfVO.getId(), visitId, repeatIndex);
 			if (statusEntry != null) {
-				ecrfStatusEntryVOMap.put(visitId, ecrfStatusEntryDao.toECRFStatusEntryVO(statusEntry));
+				ecrfStatusEntryVOMap.put(repeatIndex, ecrfStatusEntryDao.toECRFStatusEntryVO(statusEntry));
 				Signature signature = signatureDao.findRecentSignature(SignatureModule.ECRF_SIGNATURE, statusEntry.getId());
 				if (!blank && signature != null) {
 					signatureVOMap.put(statusEntry.getId(), getVerifiedEcrfSignatureVO(signature,
@@ -4970,71 +4991,71 @@ public final class ServiceUtil {
 					signatureVOMap.put(statusEntry.getId(), null);
 				}
 			} else {
-				ecrfStatusEntryVOMap.put(visitId, null);
+				ecrfStatusEntryVOMap.put(repeatIndex, null);
 			}
-			if (ecrfVOs.add(ecrfVO)) {
-				Iterator<ECRFFieldValueOutVO> ecrfValuesIt = ecrfValues.iterator();
-				while (ecrfValuesIt.hasNext()) {
-					InputFieldOutVO field = ecrfValuesIt.next().getEcrfField().getField();
-					if (InputFieldType.SKETCH.equals(field.getFieldType().getType()) && !inputFieldImageVOMap.containsKey(field.getId())) {
-						inputFieldImageVOMap.put(field.getId(), inputFieldDao.toInputFieldImageVO(inputFieldDao.load(field.getId())));
-					}
+			ecrfVOs.add(ecrfVO);
+			// every entry is scanned: a series section can have rows (and so its sketch field) in a later entry, visit or subject only
+			Iterator<ECRFFieldValueOutVO> ecrfValuesIt = ecrfValues.iterator();
+			while (ecrfValuesIt.hasNext()) {
+				InputFieldOutVO field = ecrfValuesIt.next().getEcrfField().getField();
+				if (InputFieldType.SKETCH.equals(field.getFieldType().getType()) && !inputFieldImageVOMap.containsKey(field.getId())) {
+					inputFieldImageVOMap.put(field.getId(), inputFieldDao.toInputFieldImageVO(inputFieldDao.load(field.getId())));
 				}
 			}
 		}
 	}
 
-	public static ECRFProgressVO populateEcrfProgress(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO, boolean dueDetail, boolean signatureDetail,
+	public static ECRFProgressVO populateEcrfProgress(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO, Long repeatIndex, boolean dueDetail, boolean signatureDetail,
 			boolean sectionDetail, boolean seriesIndexDetail, Date from,
 			Date to,
 			ECRFStatusEntryDao ecrfStatusEntryDao, //ECRFStatusTypeDao ecrfStatusTypeDao,
 			SignatureDao signatureDao,
 			ECRFFieldDao ecrfFieldDao, ECRFFieldValueDao ecrfFieldValueDao, ECRFFieldStatusEntryDao ecrfFieldStatusEntryDao, VisitScheduleItemDao visitScheduleItemDao)
 			throws Exception {
-		ECRFProgressVO result = createEcrfProgress(listEntryVO, ecrfVO, visitVO, dueDetail, signatureDetail, from, to, ecrfStatusEntryDao, signatureDao, ecrfFieldValueDao,
+		ECRFProgressVO result = createEcrfProgress(listEntryVO, ecrfVO, visitVO, repeatIndex, dueDetail, signatureDetail, from, to, ecrfStatusEntryDao, signatureDao, ecrfFieldValueDao,
 				ecrfFieldStatusEntryDao,
 				visitScheduleItemDao);
 		if (result != null) {
 			if (sectionDetail) {
-				populateEcrfSectionProgress(ecrfFieldDao.findByTrialEcrfSeriesJs(null, ecrfVO.getId(), true, null, null, null), listEntryVO, ecrfVO, visitVO, result, true, seriesIndexDetail,
+				populateEcrfSectionProgress(ecrfFieldDao.findByTrialEcrfSeriesJs(null, ecrfVO.getId(), true, null, null, null), listEntryVO, ecrfVO, visitVO, repeatIndex, result, true, seriesIndexDetail,
 						ecrfFieldValueDao,
 						ecrfFieldStatusEntryDao);
 			} else {
-				populateEcrfProgress(listEntryVO, ecrfVO, visitVO, result, ecrfFieldDao, ecrfFieldValueDao, ecrfFieldStatusEntryDao);
+				populateEcrfProgress(listEntryVO, ecrfVO, visitVO, repeatIndex, result, ecrfFieldDao, ecrfFieldValueDao, ecrfFieldStatusEntryDao);
 			}
 		}
 		return result;
 	}
 
-	public static ECRFProgressVO populateEcrfProgress(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO, boolean dueDetail, boolean signatureDetail,
+	public static ECRFProgressVO populateEcrfProgress(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO, Long repeatIndex, boolean dueDetail, boolean signatureDetail,
 			Date from, Date to,
 			String section, boolean seriesIndexDetail,
 			ECRFStatusEntryDao ecrfStatusEntryDao, SignatureDao signatureDao, // ECRFStatusTypeDao ecrfStatusTypeDao,
 			ECRFFieldDao ecrfFieldDao, ECRFFieldValueDao ecrfFieldValueDao, ECRFFieldStatusEntryDao ecrfFieldStatusEntryDao, VisitScheduleItemDao visitScheduleItemDao)
 			throws Exception {
-		ECRFProgressVO result = createEcrfProgress(listEntryVO, ecrfVO, visitVO, dueDetail, signatureDetail, from, to, ecrfStatusEntryDao, signatureDao, ecrfFieldValueDao,
+		ECRFProgressVO result = createEcrfProgress(listEntryVO, ecrfVO, visitVO, repeatIndex, dueDetail, signatureDetail, from, to, ecrfStatusEntryDao, signatureDao, ecrfFieldValueDao,
 				ecrfFieldStatusEntryDao,
 				visitScheduleItemDao);
 		if (result != null) {
-			populateEcrfSectionProgress(ecrfFieldDao.findByTrialEcrfSectionSeriesJs(null, ecrfVO.getId(), section, true, null, null, null), listEntryVO, ecrfVO, visitVO, result,
+			populateEcrfSectionProgress(ecrfFieldDao.findByTrialEcrfSectionSeriesJs(null, ecrfVO.getId(), section, true, null, null, null), listEntryVO, ecrfVO, visitVO, repeatIndex, result,
 					false, seriesIndexDetail,
 					ecrfFieldValueDao, ecrfFieldStatusEntryDao);
-			populateEcrfProgress(listEntryVO, ecrfVO, visitVO, result, ecrfFieldDao, ecrfFieldValueDao, ecrfFieldStatusEntryDao);
+			populateEcrfProgress(listEntryVO, ecrfVO, visitVO, repeatIndex, result, ecrfFieldDao, ecrfFieldValueDao, ecrfFieldStatusEntryDao);
 		}
 		return result;
 	}
 
-	private static void populateEcrfProgress(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO, ECRFProgressVO result,
+	private static void populateEcrfProgress(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO, Long repeatIndex, ECRFProgressVO result,
 			ECRFFieldDao ecrfFieldDao, ECRFFieldValueDao ecrfFieldValueDao, ECRFFieldStatusEntryDao ecrfFieldStatusEntryDao) throws Exception {
 		result.setFieldCount(ecrfFieldDao.getCount(null, ecrfVO.getId(), false, null));
-		result.setSavedValueCount(ecrfFieldValueDao.getCount(listEntryVO.getId(), ecrfVO.getId(), visitVO != null ? visitVO.getId() : null, true, false, null));
+		result.setSavedValueCount(ecrfFieldValueDao.getCount(listEntryVO.getId(), ecrfVO.getId(), visitVO != null ? visitVO.getId() : null, repeatIndex, true, false, null));
 		result.setMandatoryFieldCount(ecrfFieldDao.getCount(null, ecrfVO.getId(), false, false));
-		result.setMandatorySavedValueCount(ecrfFieldValueDao.getCount(listEntryVO.getId(), ecrfVO.getId(), visitVO != null ? visitVO.getId() : null, true, false, false));
-		populateEcrfFieldStatusEntryCount(result.getEcrfFieldStatusQueueCounts(), listEntryVO.getId(), ecrfVO.getId(), visitVO != null ? visitVO.getId() : null,
+		result.setMandatorySavedValueCount(ecrfFieldValueDao.getCount(listEntryVO.getId(), ecrfVO.getId(), visitVO != null ? visitVO.getId() : null, repeatIndex, true, false, false));
+		populateEcrfFieldStatusEntryCount(result.getEcrfFieldStatusQueueCounts(), listEntryVO.getId(), ecrfVO.getId(), visitVO != null ? visitVO.getId() : null, repeatIndex,
 				ecrfFieldStatusEntryDao);
 	}
 
-	private static void populateEcrfSectionProgress(Collection<ECRFField> ecrfFields, ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO,
+	private static void populateEcrfSectionProgress(Collection<ECRFField> ecrfFields, ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO, Long repeatIndex,
 			ECRFProgressVO result,
 			boolean increment, boolean seriesIndexDetail,
 			ECRFFieldValueDao ecrfFieldValueDao, ECRFFieldStatusEntryDao ecrfFieldStatusEntryDao) throws Exception {
@@ -5058,15 +5079,15 @@ public final class ServiceUtil {
 				sectionProgress = new ECRFSectionProgressVO();
 				sectionProgress.setSection(section);
 				sectionProgress.setSectionLocalized(L10nUtil.getEcrfFieldSection(Locales.USER, section));
-				populateEcrfFieldStatusEntryCount(sectionProgress.getEcrfFieldStatusQueueCounts(), listEntryVO.getId(), ecrfVO.getId(), visitVO != null ? visitVO.getId() : null,
+				populateEcrfFieldStatusEntryCount(sectionProgress.getEcrfFieldStatusQueueCounts(), listEntryVO.getId(), ecrfVO.getId(), visitVO != null ? visitVO.getId() : null, repeatIndex,
 						section, ecrfFieldStatusEntryDao);
 				result.setEcrfFieldStatusQueueCounts(addEcrfFieldStatusEntryCounts(result.getEcrfFieldStatusQueueCounts(),
 						sectionProgress.getEcrfFieldStatusQueueCounts()));
 				sectionProgress.setFieldCount(1l);
 				sectionProgress.setMandatoryFieldCount(ecrfField.isOptional() ? 0l : 1l);
-				sectionProgress.setSavedValueCount(ecrfFieldValueDao.getCount(listEntryVO.getId(), ecrfVO.getId(), visitVO != null ? visitVO.getId() : null, section, true, null));
+				sectionProgress.setSavedValueCount(ecrfFieldValueDao.getCount(listEntryVO.getId(), ecrfVO.getId(), visitVO != null ? visitVO.getId() : null, repeatIndex, section, true, null));
 				sectionProgress.setMandatorySavedValueCount(
-						ecrfFieldValueDao.getCount(listEntryVO.getId(), ecrfVO.getId(), visitVO != null ? visitVO.getId() : null, section, true, false));
+						ecrfFieldValueDao.getCount(listEntryVO.getId(), ecrfVO.getId(), visitVO != null ? visitVO.getId() : null, repeatIndex, section, true, false));
 				if (!ecrfField.isSeries()) {
 					if (increment) {
 						result.setSavedValueCount(result.getSavedValueCount() + sectionProgress.getSavedValueCount());
@@ -5075,7 +5096,7 @@ public final class ServiceUtil {
 					sectionProgress.setIndex(null);
 					sectionProgress.setSeries(false);
 				} else {
-					sectionProgress.setIndex(ecrfFieldValueDao.getMaxIndex(listEntryVO.getId(), ecrfVO.getId(), visitVO != null ? visitVO.getId() : null, section));
+					sectionProgress.setIndex(ecrfFieldValueDao.getMaxIndex(listEntryVO.getId(), ecrfVO.getId(), visitVO != null ? visitVO.getId() : null, repeatIndex, section));
 					sectionProgress.setSeries(true);
 				}
 				sectionProgressMap.put(section, sectionProgress);
@@ -5088,7 +5109,7 @@ public final class ServiceUtil {
 		}
 		if (seriesIndexDetail) {
 			// per series section: the section summary row, followed by one row per index (0..max index):
-			appendSeriesIndexProgress(result, listEntryVO, ecrfVO, visitVO, ecrfFieldValueDao, ecrfFieldStatusEntryDao);
+			appendSeriesIndexProgress(result, listEntryVO, ecrfVO, visitVO, repeatIndex, ecrfFieldValueDao, ecrfFieldStatusEntryDao);
 		}
 	}
 
@@ -5106,7 +5127,7 @@ public final class ServiceUtil {
 		return type.cast(dao);
 	}
 
-	private static void appendSeriesIndexProgress(ECRFProgressVO result, ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO,
+	private static void appendSeriesIndexProgress(ECRFProgressVO result, ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO, Long repeatIndex,
 			ECRFFieldValueDao ecrfFieldValueDao, ECRFFieldStatusEntryDao ecrfFieldStatusEntryDao) {
 		ArrayList<ECRFSectionProgressVO> summaries = new ArrayList<ECRFSectionProgressVO>(result.getSections());
 		Iterator<ECRFSectionProgressVO> it = summaries.iterator();
@@ -5121,10 +5142,10 @@ public final class ServiceUtil {
 			Long visitId = visitVO != null ? visitVO.getId() : null;
 			ECRFFieldValueDaoImpl valueDao = unwrapDao(ecrfFieldValueDao, ECRFFieldValueDaoImpl.class);
 			ECRFFieldStatusEntryDaoImpl statusDao = unwrapDao(ecrfFieldStatusEntryDao, ECRFFieldStatusEntryDaoImpl.class);
-			Map<Long, Long> savedCounts = valueDao.getSavedValueCountByIndex(listEntryId, ecrfId, visitId, summary.getSection(), null);
-			Map<Long, Long> mandatorySavedCounts = valueDao.getSavedValueCountByIndex(listEntryId, ecrfId, visitId, summary.getSection(), Boolean.FALSE);
-			Map<Long, ArrayList<ECRFFieldStatusQueueCountVO>> statusCounts = statusDao.getSectionIndexStatusCounts(listEntryId, ecrfId, visitId, summary.getSection());
-			Map<Long, String> valueSummaries = valueDao.getSeriesIndexValueSummaries(listEntryId, ecrfId, visitId, summary.getSection());
+			Map<Long, Long> savedCounts = valueDao.getSavedValueCountByIndex(listEntryId, ecrfId, visitId, repeatIndex, summary.getSection(), null);
+			Map<Long, Long> mandatorySavedCounts = valueDao.getSavedValueCountByIndex(listEntryId, ecrfId, visitId, repeatIndex, summary.getSection(), Boolean.FALSE);
+			Map<Long, ArrayList<ECRFFieldStatusQueueCountVO>> statusCounts = statusDao.getSectionIndexStatusCounts(listEntryId, ecrfId, visitId, repeatIndex, summary.getSection());
+			Map<Long, String> valueSummaries = valueDao.getSeriesIndexValueSummaries(listEntryId, ecrfId, visitId, repeatIndex, summary.getSection());
 			for (long i = 0l; i <= maxIndex.longValue(); i++) {
 				Long index = Long.valueOf(i);
 				ECRFSectionProgressVO indexProgress = new ECRFSectionProgressVO();
@@ -6737,7 +6758,70 @@ public final class ServiceUtil {
 		stratificationRandomizationListDao.remove(randomizationList);
 	}
 
-	public static ECRFPDFVO renderEcrfs(ProbandListEntry listEntry, Trial trial, ECRF ecrf, Visit visit, Long ecrfStatusTypeId, Boolean valueLockdown, Boolean done,
+		/**
+	 * The entries (repeat indexes) of an eCRF of a subject: null for an eCRF that is not repeatable,
+	 * the given one, or else those which exist (0 .. highest index).
+	 *
+	 * @param first
+	 *            with no entry yet, give the first one (0)
+	 */
+	public static ArrayList<Long> getEcrfRepeatIndexes(ECRF ecrf, Long listEntryId, Long visitId, Long repeatIndex, boolean first, ECRFStatusEntryDao ecrfStatusEntryDao) {
+		ArrayList<Long> result = new ArrayList<Long>();
+		if (!ecrf.isRepeatable()) {
+			result.add(null);
+		} else if (repeatIndex != null) {
+			result.add(repeatIndex);
+		} else {
+			Long maxRepeatIndex = ecrfStatusEntryDao.getMaxRepeatIndex(listEntryId, ecrf.getId(), visitId);
+			if (maxRepeatIndex != null) {
+				for (long i = 0l; i <= maxRepeatIndex.longValue(); i++) {
+					result.add(i);
+				}
+			} else if (first) {
+				result.add(0l);
+			}
+		}
+		return result;
+	}
+
+	/**
+	 * The forms to print for a subject, as eCRF, visit and repeat index: those of the given eCRF, or all of the subject.
+	 * A blank form is printed once only.
+	 */
+	private static Collection<Object[]> getEcrfPDFEntries(ProbandListEntry listEntry, ECRF ecrf, Visit visit, Long repeatIndex, Long ecrfStatusTypeId, Boolean valueLockdown,
+			Boolean done, Boolean validated, Boolean review, Boolean verified, boolean blank, ECRFDao ecrfDao, ECRFStatusEntryDao ecrfStatusEntryDao) throws Exception {
+		ArrayList<Object[]> result = new ArrayList<Object[]>();
+		if (ecrf != null) {
+			Iterator<Long> repeatIndexIt;
+			if (blank && ecrf.isRepeatable()) {
+				repeatIndexIt = Collections.singletonList(repeatIndex != null ? repeatIndex : Long.valueOf(0l)).iterator();
+			} else {
+				repeatIndexIt = getEcrfRepeatIndexes(ecrf, listEntry.getId(), visit != null ? visit.getId() : null, repeatIndex, true, ecrfStatusEntryDao).iterator();
+			}
+			while (repeatIndexIt.hasNext()) {
+				result.add(new Object[] { ecrf, visit, repeatIndexIt.next() });
+			}
+		} else {
+			Iterator<Object[]> ecrfVisitIt = ecrfDao
+					.findByListEntryActiveDoneValidatedReviewVerifiedSorted(listEntry.getId(), true, ecrfStatusTypeId, valueLockdown, done, validated, review, verified, true,
+							null)
+					.iterator();
+			// a blank form is printed once per eCRF and visit, whichever of its entries match the filters
+			HashSet<String> blankForms = new HashSet<String>();
+			while (ecrfVisitIt.hasNext()) {
+				Object[] ecrfVisit = ecrfVisitIt.next();
+				Long entryRepeatIndex = (Long) ecrfVisit[2];
+				if (!blank || entryRepeatIndex == null) {
+					result.add(ecrfVisit);
+				} else if (blankForms.add(((ECRF) ecrfVisit[0]).getId() + "/" + (ecrfVisit[1] != null ? ((Visit) ecrfVisit[1]).getId() : null))) {
+					result.add(new Object[] { ecrfVisit[0], ecrfVisit[1], Long.valueOf(0l) });
+				}
+			}
+		}
+		return result;
+	}
+
+	public static ECRFPDFVO renderEcrfs(ProbandListEntry listEntry, Trial trial, ECRF ecrf, Visit visit, Long repeatIndex, Long ecrfStatusTypeId, Boolean valueLockdown, Boolean done,
 			Boolean validated,
 			Boolean review, Boolean verified, boolean blank, LinkedHashSet<ProbandListEntryOutVO> listEntryVOs,
 			ProbandListEntryDao probandListEntryDao,
@@ -6754,27 +6838,45 @@ public final class ServiceUtil {
 			ProbandListEntryTagValueDao probandListEntryTagValueDao,
 			SignatureDao signatureDao,
 			UserDao userDao, FileDao fileDao) throws Exception {
-		ProbandListEntryOutVO listEntryVO;
-		ECRFOutVO ecrfVO = null;
-		VisitOutVO visitVO = null;
 		if (listEntryVOs == null) {
 			listEntryVOs = new LinkedHashSet<ProbandListEntryOutVO>();
 		}
 		TreeSet<ECRFOutVO> ecrfVOs = new TreeSet<ECRFOutVO>(new EcrfOutVONameComparator());
 		TreeSet<VisitOutVO> visitVOs = new TreeSet<VisitOutVO>(new VisitOutVOTokenComparator());
-		HashMap<Long, HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>> valueVOMap = new HashMap<Long, HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>>();
-		HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, Collection>>>> logVOMap = new HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, Collection>>>>();
+		HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>>> valueVOMap = new HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>>>();
+		HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, Collection>>>>> logVOMap = new HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, Collection>>>>>();
 		HashMap<Long, Collection<ProbandListEntryTagValueOutVO>> listEntryTagValuesVOMap = new HashMap<Long, Collection<ProbandListEntryTagValueOutVO>>();
-		HashMap<Long, HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>> statusEntryVOMap = new HashMap<Long, HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>>();
+		HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>>> statusEntryVOMap = new HashMap<Long, HashMap<Long, HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>>>();
 		HashMap<Long, SignatureVO> signatureVOMap = new HashMap<Long, SignatureVO>();
 		HashMap<Long, InputFieldImageVO> inputFieldImageVOMap = new HashMap<Long, InputFieldImageVO>();
+		Collection<ProbandListEntry> listEntries;
 		if (listEntry != null) {
-			listEntryVO = probandListEntryDao.toProbandListEntryOutVO(listEntry);
-			if (ecrf != null) {
-				ecrfVO = ecrfDao.toECRFOutVO(ecrf);
-				visitVO = visitDao.toVisitOutVO(visit);
-				populateEcrfPDFVOMaps(listEntryVO, ecrfVO, visitVO, blank,
-						getEcrfFieldValues(listEntryVO, ecrfVO, visitVO, blank, false, false, null, null, ecrfFieldDao,
+			listEntries = Collections.singletonList(listEntry);
+		} else if (trial != null) {
+			listEntries = probandListEntryDao.findByTrialProbandSorted(trial.getId(), null);
+		} else {
+			listEntries = new ArrayList<ProbandListEntry>();
+		}
+		HashMap<Long, ECRFOutVO> ecrfVOCache = new HashMap<Long, ECRFOutVO>();
+		Iterator<ProbandListEntry> listEntryIt = listEntries.iterator();
+		while (listEntryIt.hasNext()) {
+			ProbandListEntry probandListEntry = listEntryIt.next();
+			ProbandListEntryOutVO listEntryVO = probandListEntryDao.toProbandListEntryOutVO(probandListEntry);
+			Iterator<Object[]> entryIt = getEcrfPDFEntries(probandListEntry, ecrf, visit, repeatIndex, ecrfStatusTypeId, valueLockdown, done, validated, review, verified, blank,
+					ecrfDao, ecrfStatusEntryDao).iterator();
+			while (entryIt.hasNext()) {
+				Object[] entry = entryIt.next();
+				ECRF entryEcrf = (ECRF) entry[0];
+				ECRFOutVO ecrfVO = ecrfVOCache.get(entryEcrf.getId());
+				if (ecrfVO == null) {
+					ecrfVO = ecrfDao.toECRFOutVO(entryEcrf);
+					ecrfVOCache.put(entryEcrf.getId(), ecrfVO);
+				}
+				VisitOutVO visitVO = visitDao.toVisitOutVO((Visit) entry[1]);
+				Long entryRepeatIndex = (Long) entry[2];
+				populateEcrfPDFVOMaps(listEntryVO, ecrfVO, visitVO, entryRepeatIndex, blank,
+						getEcrfFieldValues(listEntryVO, ecrfVO, visitVO, entryRepeatIndex, blank, false, false, null, null,
+								ecrfFieldDao,
 								ecrfFieldValueDao,
 								inputFieldSelectionSetValueDao,
 								ecrfFieldStatusEntryDao,
@@ -6787,90 +6889,7 @@ public final class ServiceUtil {
 						probandListEntryTagDao,
 						probandListEntryTagValueDao,
 						signatureDao);
-			} else {
-				Iterator<Object[]> ecrfVisitIt = ecrfDao
-						.findByListEntryActiveDoneValidatedReviewVerifiedSorted(listEntry.getId(), true, ecrfStatusTypeId, valueLockdown, done, validated, review, verified, true,
-								null)
-						.iterator();
-				while (ecrfVisitIt.hasNext()) {
-					Object[] ecrfVisit = ecrfVisitIt.next();
-					ecrf = (ECRF) ecrfVisit[0];
-					ecrfVO = ecrfDao.toECRFOutVO(ecrf);
-					visit = (Visit) ecrfVisit[1];
-					visitVO = visitDao.toVisitOutVO(visit);
-					populateEcrfPDFVOMaps(listEntryVO, ecrfVO, visitVO, blank,
-							getEcrfFieldValues(listEntryVO, ecrfVO, visitVO, blank, false, false, null, null,
-									ecrfFieldDao,
-									ecrfFieldValueDao,
-									inputFieldSelectionSetValueDao,
-									ecrfFieldStatusEntryDao,
-									ecrfFieldStatusTypeDao).getPageValues(),
-							listEntryVOs, ecrfVOs, visitVOs, valueVOMap, logVOMap, listEntryTagValuesVOMap, statusEntryVOMap, signatureVOMap, inputFieldImageVOMap,
-							inputFieldDao,
-							ecrfFieldValueDao,
-							ecrfStatusEntryDao,
-							ecrfFieldStatusEntryDao,
-							probandListEntryTagDao,
-							probandListEntryTagValueDao,
-							signatureDao);
-				}
 			}
-		} else if (trial != null) {
-			Iterator<ProbandListEntry> listEntryIt = probandListEntryDao.findByTrialProbandSorted(trial.getId(), null).iterator();
-			if (ecrf != null) {
-				ecrfVO = ecrfDao.toECRFOutVO(ecrf);
-			}
-			while (listEntryIt.hasNext()) {
-				listEntry = listEntryIt.next();
-				listEntryVO = probandListEntryDao.toProbandListEntryOutVO(listEntry);
-				if (ecrf != null) {
-					visitVO = visitDao.toVisitOutVO(visit);
-					populateEcrfPDFVOMaps(listEntryVO, ecrfVO, visitVO, blank,
-							getEcrfFieldValues(listEntryVO, ecrfVO, visitVO, blank, false, false, null, null,
-									ecrfFieldDao,
-									ecrfFieldValueDao,
-									inputFieldSelectionSetValueDao,
-									ecrfFieldStatusEntryDao,
-									ecrfFieldStatusTypeDao).getPageValues(),
-							listEntryVOs, ecrfVOs, visitVOs, valueVOMap, logVOMap, listEntryTagValuesVOMap, statusEntryVOMap, signatureVOMap, inputFieldImageVOMap,
-							inputFieldDao,
-							ecrfFieldValueDao,
-							ecrfStatusEntryDao,
-							ecrfFieldStatusEntryDao,
-							probandListEntryTagDao,
-							probandListEntryTagValueDao,
-							signatureDao);
-				} else {
-					Iterator<Object[]> ecrfVisitIt = ecrfDao
-							.findByListEntryActiveDoneValidatedReviewVerifiedSorted(listEntry.getId(), true, ecrfStatusTypeId, valueLockdown, done, validated, review, verified,
-									true, null)
-							.iterator();
-					while (ecrfVisitIt.hasNext()) {
-						Object[] ecrfVisit = ecrfVisitIt.next();
-						ecrf = (ECRF) ecrfVisit[0];
-						ecrfVO = ecrfDao.toECRFOutVO(ecrf);
-						visit = (Visit) ecrfVisit[1];
-						visitVO = visitDao.toVisitOutVO(visit);
-						populateEcrfPDFVOMaps(listEntryVO, ecrfVO, visitVO, blank,
-								getEcrfFieldValues(listEntryVO, ecrfVO, visitVO, blank, false, false, null, null,
-										ecrfFieldDao,
-										ecrfFieldValueDao,
-										inputFieldSelectionSetValueDao,
-										ecrfFieldStatusEntryDao,
-										ecrfFieldStatusTypeDao).getPageValues(),
-								listEntryVOs, ecrfVOs, visitVOs, valueVOMap, logVOMap, listEntryTagValuesVOMap, statusEntryVOMap, signatureVOMap, inputFieldImageVOMap,
-								inputFieldDao,
-								ecrfFieldValueDao,
-								ecrfStatusEntryDao,
-								ecrfFieldStatusEntryDao,
-								probandListEntryTagDao,
-								probandListEntryTagValueDao,
-								signatureDao);
-					}
-					ecrf = null;
-				}
-			}
-			listEntry = null;
 		}
 		EcrfPDFPainter painter = PDFPainterFactory.createEcrfPDFPainter();
 		painter.setListEntryVOs(listEntryVOs);

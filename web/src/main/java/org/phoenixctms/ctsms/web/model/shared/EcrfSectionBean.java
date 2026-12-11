@@ -102,19 +102,21 @@ public class EcrfSectionBean extends EcrfDataEntryBeanBase {
 		probandListEntry = null;
 		ecrf = null;
 		visit = null;
+		repeatIndex = null;
 		String section = null;
 		Long index = null;
 		if (fieldStatusEntry != null) {
 			probandListEntry = fieldStatusEntry.getListEntry();
 			ecrf = fieldStatusEntry.getEcrfField().getEcrf();
 			visit = fieldStatusEntry.getVisit();
+			repeatIndex = fieldStatusEntry.getRepeatIndex();
 			section = fieldStatusEntry.getEcrfField().getSection();
 			index = fieldStatusEntry.getIndex();
 		}
 		Long listEntryId = probandListEntry == null ? null : probandListEntry.getId();
 		Long ecrfId = ecrf == null ? null : ecrf.getId();
 		Long visitId = visit != null ? visit.getId() : null;
-		ecrfStatus = WebUtil.getEcrfStatusEntry(listEntryId, ecrfId, visitId);
+		ecrfStatus = WebUtil.getEcrfStatusEntry(listEntryId, ecrfId, visitId, repeatIndex);
 		ecrfFieldValueBean.setEcrfStatus(ecrfStatus);
 		if (ecrfStatus != null) {
 			ecrf = ecrfStatus.getEcrf();
@@ -122,6 +124,7 @@ public class EcrfSectionBean extends EcrfDataEntryBeanBase {
 			probandListEntry = ecrfStatus.getListEntry();
 		}
 		ecrfFieldValueBean.setVisit(visit);
+		ecrfFieldValueBean.setRepeatIndex(repeatIndex);
 		ecrfFieldValueBean.setProbandListEntry(probandListEntry);
 		ecrfFieldValueBean.setFilterSection(section);
 		//ecrfFieldValueBean.setFilterSection(null);
@@ -156,7 +159,7 @@ public class EcrfSectionBean extends EcrfDataEntryBeanBase {
 		Long ecrfId = ecrf == null ? null : ecrf.getId();
 		Long visitId = visit != null ? visit.getId() : null;
 		if (ecrfStatus == null) {
-			ecrfStatus = WebUtil.getEcrfStatusEntry(listEntryId, ecrfId, visitId);
+			ecrfStatus = WebUtil.getEcrfStatusEntry(listEntryId, ecrfId, visitId, repeatIndex);
 			ecrfFieldValueBean.setEcrfStatus(ecrfStatus);
 			if (ecrfStatus != null) {
 				ecrf = ecrfStatus.getEcrf();
@@ -169,5 +172,13 @@ public class EcrfSectionBean extends EcrfDataEntryBeanBase {
 		}
 		addMessages();
 		return UPDATE_OUTCOME;
+	}
+
+	public String getEcrfRepeatName() {
+		return ecrf != null ? CommonUtil.getEcrfRepeatName(ecrf.getName(), repeatIndex) : null;
+	}
+
+	public String getEcrfRepeatTitle() {
+		return ecrf != null ? CommonUtil.getEcrfRepeatName(ecrf.getTitle(), repeatIndex) : null;
 	}
 }

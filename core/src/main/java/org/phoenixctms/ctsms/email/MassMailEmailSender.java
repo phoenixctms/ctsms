@@ -288,7 +288,7 @@ public class MassMailEmailSender extends EmailSender<MassMail, MassMailRecipient
 				while (trialsIt.hasNext()) {
 					Trial trial = trialsIt.next();
 					ProbandListEntry listEntry = probandListEntryDao.findByTrialProband(trial.getId(), recipient.getProband().getId());
-					ECRFPDFVO ecrfsPDF = ServiceUtil.renderEcrfs(listEntry, trial, null, null, null, null, ECRFS_DONE, null, null, null, ECRFS_BLANK, null,
+					ECRFPDFVO ecrfsPDF = ServiceUtil.renderEcrfs(listEntry, trial, null, null, null, null, null, ECRFS_DONE, null, null, null, ECRFS_BLANK, null,
 							probandListEntryDao, eCRFDao, visitDao, eCRFFieldDao, eCRFFieldValueDao,
 							inputFieldDao, inputFieldSelectionSetValueDao, eCRFStatusEntryDao, eCRFFieldStatusEntryDao, eCRFFieldStatusTypeDao,
 							probandListEntryTagDao, probandListEntryTagValueDao, signatureDao, userDao, fileDao);

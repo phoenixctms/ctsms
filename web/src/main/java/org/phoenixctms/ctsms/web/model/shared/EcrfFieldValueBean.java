@@ -75,6 +75,7 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 							.getString(MessageCodes.ECRF_FIELD_VALUE_REASON_FOR_CHANGE_PRESET));
 			in.setListEntryId(listEntryVO == null ? null : listEntryVO.getId());
 			in.setVisitId(visitVO != null ? visitVO.getId() : null);
+			in.setRepeatIndex(out.getRepeatIndex());
 			in.setLongValue(out.getLongValue());
 			ArrayList<Long> selectionValueIds = new ArrayList<Long>(ecrfFieldValueVOs.size());
 			Iterator<InputFieldSelectionSetValueOutVO> ecrfFieldValueVOsIt = ecrfFieldValueVOs.iterator();
@@ -154,6 +155,7 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 	private ProbandListEntryOutVO probandListEntry;
 	private ECRFOutVO ecrf;
 	private VisitOutVO visit;
+	private Long repeatIndex;
 	private ECRFStatusEntryVO ecrfStatus;
 	private Collection<VisitScheduleItemOutVO> visitScheduleItems;
 	private Collection<ProbandGroupOutVO> probandGroups;
@@ -196,6 +198,7 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 		probandListEntry = null;
 		ecrf = null;
 		visit = null;
+		repeatIndex = null;
 		ecrfStatus = null;
 		sections = new ArrayList<EcrfFieldSection>();
 		inputModelsMap = new HashMap<EcrfFieldSection, EcrfFieldInputModelList>();
@@ -216,7 +219,7 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 					if (CommonUtil.isEmptyString(((EcrfFieldValueBean) bean).getFilterSection())) {
 						try {
 							return WebUtil.getServiceLocator().getTrialService().getEcrfFieldValueCount(
-									WebUtil.getAuthentication(), ids[0], ids[1], ids[2],
+									WebUtil.getAuthentication(), ids[0], ids[1], ids[2], ids[3],
 									((EcrfFieldValueBean) bean).getFieldQuery());
 						} catch (AuthenticationException e) {
 							WebUtil.publishException(e);
@@ -225,7 +228,7 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 					} else {
 						try {
 							return WebUtil.getServiceLocator().getTrialService()
-									.getEcrfFieldValueCount(WebUtil.getAuthentication(), ids[0], ids[1], ids[2], ((EcrfFieldValueBean) bean).getFilterSection(),
+									.getEcrfFieldValueCount(WebUtil.getAuthentication(), ids[0], ids[1], ids[2], ids[3], ((EcrfFieldValueBean) bean).getFilterSection(),
 											((EcrfFieldValueBean) bean).getFilterIndex(), ((EcrfFieldValueBean) bean).getFieldQuery());
 						} catch (AuthenticationException e) {
 							WebUtil.publishException(e);
@@ -517,11 +520,11 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 			Long ecrfId = ecrf == null ? null : ecrf.getId();
 			Long visitId = visit != null ? visit.getId() : null;
 			if (CommonUtil.isEmptyString(filterSection)) {
-				WebUtil.getServiceLocator().getTrialService().clearEcrfFieldValues(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId);
+				WebUtil.getServiceLocator().getTrialService().clearEcrfFieldValues(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, repeatIndex);
 			} else if (!wholeSection && filterIndex != null) {
-				WebUtil.getServiceLocator().getTrialService().clearEcrfFieldValues(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, filterSection, filterIndex);
+				WebUtil.getServiceLocator().getTrialService().clearEcrfFieldValues(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, repeatIndex, filterSection, filterIndex);
 			} else {
-				WebUtil.getServiceLocator().getTrialService().clearEcrfFieldValues(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, filterSection);
+				WebUtil.getServiceLocator().getTrialService().clearEcrfFieldValues(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, repeatIndex, filterSection);
 			}
 			if (!CommonUtil.isEmptyString(filterSection) && filterIndex != null) {
 				// the cleared index is gone: load the previous one (the section's empty index 0 after clearing it all),
@@ -549,7 +552,7 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 			Long listEntryId = probandListEntry == null ? null : probandListEntry.getId();
 			Long ecrfId = ecrf == null ? null : ecrf.getId();
 			Long visitId = visit != null ? visit.getId() : null;
-			AuditTrailExcelVO auditTrailExcel = WebUtil.getServiceLocator().getTrialService().exportAuditTrail(WebUtil.getAuthentication(), null, listEntryId, ecrfId, visitId);
+			AuditTrailExcelVO auditTrailExcel = WebUtil.getServiceLocator().getTrialService().exportAuditTrail(WebUtil.getAuthentication(), null, listEntryId, ecrfId, visitId, repeatIndex);
 			return new DefaultStreamedContent(new ByteArrayInputStream(auditTrailExcel.getDocumentDatas()), auditTrailExcel.getContentType().getMimeType(),
 					auditTrailExcel.getFileName());
 		} catch (AuthenticationException e) {
@@ -594,10 +597,10 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 			Long visitId = visit != null ? visit.getId() : null;
 			ECRFPDFVO ecrfPdf;
 			if (!section || CommonUtil.isEmptyString(filterSection)) {
-				ecrfPdf = WebUtil.getServiceLocator().getTrialService().renderEcrfs(WebUtil.getAuthentication(), null, listEntryId, ecrfId, visitId, null, null, true, null, null,
+				ecrfPdf = WebUtil.getServiceLocator().getTrialService().renderEcrfs(WebUtil.getAuthentication(), null, listEntryId, ecrfId, visitId, repeatIndex, null, null, true, null, null,
 						null, false);
 			} else {
-				ecrfPdf = WebUtil.getServiceLocator().getTrialService().renderEcrf(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, filterSection, false);
+				ecrfPdf = WebUtil.getServiceLocator().getTrialService().renderEcrf(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, repeatIndex, filterSection, false);
 			}
 			return new DefaultStreamedContent(new ByteArrayInputStream(ecrfPdf.getDocumentDatas()), ecrfPdf.getContentType().getMimeType(), ecrfPdf.getFileName());
 		} catch (AuthenticationException e) {
@@ -615,10 +618,10 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 			Long visitId = visit != null ? visit.getId() : null;
 			ECRFPDFVO ecrfPdf;
 			if (!section || CommonUtil.isEmptyString(filterSection)) {
-				ecrfPdf = WebUtil.getServiceLocator().getTrialService().renderEcrfs(WebUtil.getAuthentication(), null, listEntryId, ecrfId, visitId, null, null, null, null, null,
+				ecrfPdf = WebUtil.getServiceLocator().getTrialService().renderEcrfs(WebUtil.getAuthentication(), null, listEntryId, ecrfId, visitId, repeatIndex, null, null, null, null, null,
 						null, blank);
 			} else {
-				ecrfPdf = WebUtil.getServiceLocator().getTrialService().renderEcrf(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, filterSection, blank);
+				ecrfPdf = WebUtil.getServiceLocator().getTrialService().renderEcrf(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, repeatIndex, filterSection, blank);
 			}
 			return new DefaultStreamedContent(new ByteArrayInputStream(ecrfPdf.getDocumentDatas()), ecrfPdf.getContentType().getMimeType(), ecrfPdf.getFileName());
 		} catch (AuthenticationException e) {
@@ -820,11 +823,11 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 		try {
 			if (CommonUtil.isEmptyString(filterSection)) {
 				portionEcrfFieldValues(WebUtil.getServiceLocator().getTrialService()
-						.getEcrfFieldValues(WebUtil.getAuthentication(), probandListEntry.getId(), ecrf.getId(), visit != null ? visit.getId() : null, true,
+						.getEcrfFieldValues(WebUtil.getAuthentication(), probandListEntry.getId(), ecrf.getId(), visit != null ? visit.getId() : null, repeatIndex, true,
 								loadAllJsValues && ecrf.getEnableBrowserFieldCalculation(), fieldQuery, paginator.getPsf()));
 			} else {
 				portionEcrfFieldValues(WebUtil.getServiceLocator().getTrialService()
-						.getEcrfFieldValues(WebUtil.getAuthentication(), probandListEntry.getId(), ecrf.getId(), visit != null ? visit.getId() : null, filterSection,
+						.getEcrfFieldValues(WebUtil.getAuthentication(), probandListEntry.getId(), ecrf.getId(), visit != null ? visit.getId() : null, repeatIndex, filterSection,
 								filterIndex, true,
 								loadAllJsValues && ecrf.getEnableBrowserFieldCalculation(), fieldQuery, paginator.getPsf()));
 			}
@@ -853,7 +856,8 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 		paginator.initPages(resetSelectedPage,
 				probandListEntry == null ? null : probandListEntry.getId(),
 				ecrf == null ? null : ecrf.getId(),
-				visit != null ? visit.getId() : null);
+				visit != null ? visit.getId() : null,
+				repeatIndex);
 	}
 
 	private void initSets() {
@@ -924,10 +928,10 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 			Long visitId = visit != null ? visit.getId() : null;
 			if (CommonUtil.isEmptyString(filterSection)) {
 				portionEcrfFieldValues(WebUtil.getServiceLocator().getTrialService()
-						.getEcrfFieldValues(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, true, true, fieldQuery, psf));
+						.getEcrfFieldValues(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, repeatIndex, true, true, fieldQuery, psf));
 			} else {
 				portionEcrfFieldValues(WebUtil.getServiceLocator().getTrialService()
-						.getEcrfFieldValues(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, filterSection, filterIndex, true, true,
+						.getEcrfFieldValues(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, repeatIndex, filterSection, filterIndex, true, true,
 								fieldQuery, psf));
 			}
 			paginator.initPages(psf, false);
@@ -1043,6 +1047,14 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 
 	public void setVisit(VisitOutVO visit) {
 		this.visit = visit;
+	}
+
+	public Long getRepeatIndex() {
+		return repeatIndex;
+	}
+
+	public void setRepeatIndex(Long repeatIndex) {
+		this.repeatIndex = repeatIndex;
 	}
 
 	public void setEcrfStatus(ECRFStatusEntryVO ecrfStatus) {
@@ -1314,7 +1326,7 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 				if (filterSectionProgress != null && filterSectionProgress.getSeries()) {
 					try {
 						refreshFilterSectionProgress(WebUtil.getServiceLocator().getTrialService()
-								.getEcrfProgress(WebUtil.getAuthentication(), probandListEntry.getId(), ecrf.getId(), visit != null ? visit.getId() : null, filterSection)
+								.getEcrfProgress(WebUtil.getAuthentication(), probandListEntry.getId(), ecrf.getId(), visit != null ? visit.getId() : null, repeatIndex, filterSection)
 								.getSections());
 					} catch (Exception e) {
 					}

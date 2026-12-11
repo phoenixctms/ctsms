@@ -24,42 +24,44 @@ public class EcrfFieldStatusEntryLogEagerModel extends EagerDataModelBase<ECRFFi
 		INITIAL_PSF.setSortOrder(false);
 	}
 
-	public static EcrfFieldStatusEntryLogEagerModel getCachedFieldStatusEntryLogModel(ECRFFieldStatusQueue queue, ProbandListEntryOutVO listEntry, ECRFOutVO ecrf, VisitOutVO visit,
-			HashMap<ECRFFieldStatusQueue, HashMap<Long, HashMap<Long, HashMap<Long, EcrfFieldStatusEntryLogEagerModel>>>> fieldStatusEntryLogModelCache) {
+	public static EcrfFieldStatusEntryLogEagerModel getCachedFieldStatusEntryLogModel(ECRFFieldStatusQueue queue, ProbandListEntryOutVO listEntry, ECRFOutVO ecrf, VisitOutVO visit, Long repeatIndex,
+			HashMap<ECRFFieldStatusQueue, HashMap<Long, HashMap<Long, HashMap<String, EcrfFieldStatusEntryLogEagerModel>>>> fieldStatusEntryLogModelCache) {
 		EcrfFieldStatusEntryLogEagerModel model;
 		if (queue != null && listEntry != null && ecrf != null && fieldStatusEntryLogModelCache != null) {
 			long listEntryId = listEntry.getId();
 			long ecrfId = ecrf.getId();
 			Long visitId = visit != null ? visit.getId() : null;
-			HashMap<Long, HashMap<Long, HashMap<Long, EcrfFieldStatusEntryLogEagerModel>>> queueEcrfVisitMap;
+			String entryKey = WebUtil.getEcrfEntryKey(visitId, repeatIndex);
+			HashMap<Long, HashMap<Long, HashMap<String, EcrfFieldStatusEntryLogEagerModel>>> queueEcrfVisitMap;
 			if (fieldStatusEntryLogModelCache.containsKey(queue)) {
 				queueEcrfVisitMap = fieldStatusEntryLogModelCache.get(queue);
 			} else {
-				queueEcrfVisitMap = new HashMap<Long, HashMap<Long, HashMap<Long, EcrfFieldStatusEntryLogEagerModel>>>();
+				queueEcrfVisitMap = new HashMap<Long, HashMap<Long, HashMap<String, EcrfFieldStatusEntryLogEagerModel>>>();
 				fieldStatusEntryLogModelCache.put(queue, queueEcrfVisitMap);
 			}
-			HashMap<Long, HashMap<Long, EcrfFieldStatusEntryLogEagerModel>> ecrfVisitMap;
+			HashMap<Long, HashMap<String, EcrfFieldStatusEntryLogEagerModel>> ecrfVisitMap;
 			if (queueEcrfVisitMap.containsKey(listEntryId)) {
 				ecrfVisitMap = queueEcrfVisitMap.get(listEntryId);
 			} else {
-				ecrfVisitMap = new HashMap<Long, HashMap<Long, EcrfFieldStatusEntryLogEagerModel>>();
+				ecrfVisitMap = new HashMap<Long, HashMap<String, EcrfFieldStatusEntryLogEagerModel>>();
 				queueEcrfVisitMap.put(listEntryId, ecrfVisitMap);
 			}
-			HashMap<Long, EcrfFieldStatusEntryLogEagerModel> ecrfMap;
+			HashMap<String, EcrfFieldStatusEntryLogEagerModel> ecrfMap;
 			if (ecrfVisitMap.containsKey(ecrfId)) {
 				ecrfMap = ecrfVisitMap.get(ecrfId);
 			} else {
-				ecrfMap = new HashMap<Long, EcrfFieldStatusEntryLogEagerModel>();
+				ecrfMap = new HashMap<String, EcrfFieldStatusEntryLogEagerModel>();
 				ecrfVisitMap.put(ecrfId, ecrfMap);
 			}
-			if (ecrfMap.containsKey(visitId)) {
-				model = ecrfMap.get(visitId);
+			if (ecrfMap.containsKey(entryKey)) {
+				model = ecrfMap.get(entryKey);
 			} else {
 				model = new EcrfFieldStatusEntryLogEagerModel(queue);
 				model.setListEntryId(listEntryId);
 				model.setEcrfId(ecrfId);
 				model.setVisitId(visitId);
-				ecrfMap.put(visitId, model);
+				model.setRepeatIndex(repeatIndex);
+				ecrfMap.put(entryKey, model);
 			}
 		} else {
 			model = new EcrfFieldStatusEntryLogEagerModel(queue);
@@ -95,6 +97,7 @@ public class EcrfFieldStatusEntryLogEagerModel extends EagerDataModelBase<ECRFFi
 	private Long listEntryId;
 	private Long ecrfId;
 	private Long visitId;
+	private Long repeatIndex;
 	private ECRFFieldStatusQueue queue;
 
 	public EcrfFieldStatusEntryLogEagerModel(ECRFFieldStatusQueue queue) {
@@ -108,7 +111,7 @@ public class EcrfFieldStatusEntryLogEagerModel extends EagerDataModelBase<ECRFFi
 		if (listEntryId != null) {
 			try {
 				return WebUtil.getServiceLocator().getTrialService()
-						.getEcrfFieldStatusEntryLog(WebUtil.getAuthentication(), queue, null, null, listEntryId, ecrfId, visitId, true, false, new PSFVO(INITIAL_PSF));
+						.getEcrfFieldStatusEntryLog(WebUtil.getAuthentication(), queue, null, null, listEntryId, ecrfId, visitId, repeatIndex, true, false, new PSFVO(INITIAL_PSF));
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			} catch (AuthenticationException e) {
 				WebUtil.publishException(e);
@@ -148,5 +151,13 @@ public class EcrfFieldStatusEntryLogEagerModel extends EagerDataModelBase<ECRFFi
 
 	public void setVisitId(Long visitId) {
 		this.visitId = visitId;
+	}
+
+	public Long getRepeatIndex() {
+		return repeatIndex;
+	}
+
+	public void setRepeatIndex(Long repeatIndex) {
+		this.repeatIndex = repeatIndex;
 	}
 }

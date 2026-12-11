@@ -1052,6 +1052,7 @@ public class DemoDataProvider {
 		newEcrf.setDescription(description);
 		newEcrf.setDisabled(disabled);
 		newEcrf.setEnableBrowserFieldCalculation(enableBrowserFieldCalculation);
+		newEcrf.setRepeatable(false);
 		newEcrf.setCharge(charge);
 		if (probandGroupId != null) {
 			newEcrf.getGroupIds().add(probandGroupId);

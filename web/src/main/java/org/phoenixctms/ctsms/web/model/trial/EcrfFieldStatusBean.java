@@ -36,7 +36,7 @@ public class EcrfFieldStatusBean extends EcrfFieldStatusEntryBeanBase {
 	private EcrfFieldStatusEntryLogLazyModel ecrfFieldStatusEntryModel;
 	private HashMap<Long, EcrfFieldValueAuditTrailEagerModel> ecrfFieldAuditTrailLogModelCache;
 	private HashMap<Long, EcrfFieldStatusEntryEagerModel> fieldStatusEntryLogModelCache;
-	private HashMap<Long, HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>> ecrfStatusCache;
+	private HashMap<Long, HashMap<Long, HashMap<String, ECRFStatusEntryVO>>> ecrfStatusCache;
 	private TrialOutVO trial;
 
 	public EcrfFieldStatusBean() {
@@ -44,7 +44,7 @@ public class EcrfFieldStatusBean extends EcrfFieldStatusEntryBeanBase {
 		ecrfFieldStatusEntryModel = new EcrfFieldStatusEntryLogLazyModel();
 		ecrfFieldAuditTrailLogModelCache = new HashMap<Long, EcrfFieldValueAuditTrailEagerModel>();
 		fieldStatusEntryLogModelCache = new HashMap<Long, EcrfFieldStatusEntryEagerModel>();
-		ecrfStatusCache = new HashMap<Long, HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>>();
+		ecrfStatusCache = new HashMap<Long, HashMap<Long, HashMap<String, ECRFStatusEntryVO>>>();
 	}
 
 	@Override
@@ -120,29 +120,30 @@ public class EcrfFieldStatusBean extends EcrfFieldStatusEntryBeanBase {
 		return null;
 	}
 
-	private ECRFStatusEntryVO getCachedEcrfStatusEntry(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO) {
+	private ECRFStatusEntryVO getCachedEcrfStatusEntry(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO, Long repeatIndex) {
 		if (ecrfVO != null && listEntryVO != null) {
-			HashMap<Long, HashMap<Long, ECRFStatusEntryVO>> ecrfVisitMap;
+			HashMap<Long, HashMap<String, ECRFStatusEntryVO>> ecrfVisitMap;
 			if (ecrfStatusCache.containsKey(listEntryVO.getId())) {
 				ecrfVisitMap = ecrfStatusCache.get(listEntryVO.getId());
 			} else {
-				ecrfVisitMap = new HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>();
+				ecrfVisitMap = new HashMap<Long, HashMap<String, ECRFStatusEntryVO>>();
 				ecrfStatusCache.put(listEntryVO.getId(), ecrfVisitMap);
 			}
-			HashMap<Long, ECRFStatusEntryVO> ecrfMap;
+			HashMap<String, ECRFStatusEntryVO> ecrfMap;
 			if (ecrfVisitMap.containsKey(ecrfVO.getId())) {
 				ecrfMap = ecrfVisitMap.get(ecrfVO.getId());
 			} else {
-				ecrfMap = new HashMap<Long, ECRFStatusEntryVO>();
+				ecrfMap = new HashMap<String, ECRFStatusEntryVO>();
 				ecrfVisitMap.put(ecrfVO.getId(), ecrfMap);
 			}
 			Long visitId = visitVO != null ? visitVO.getId() : null;
+			String entryKey = WebUtil.getEcrfEntryKey(visitId, repeatIndex);
 			ECRFStatusEntryVO statusEntryVO;
-			if (ecrfMap.containsKey(visitId)) {
-				statusEntryVO = ecrfMap.get(visitId);
+			if (ecrfMap.containsKey(entryKey)) {
+				statusEntryVO = ecrfMap.get(entryKey);
 			} else {
-				statusEntryVO = WebUtil.getEcrfStatusEntry(listEntryVO.getId(), ecrfVO.getId(), visitId);
-				ecrfMap.put(visitId, statusEntryVO);
+				statusEntryVO = WebUtil.getEcrfStatusEntry(listEntryVO.getId(), ecrfVO.getId(), visitId, repeatIndex);
+				ecrfMap.put(entryKey, statusEntryVO);
 			}
 			return statusEntryVO;
 		}
@@ -160,7 +161,7 @@ public class EcrfFieldStatusBean extends EcrfFieldStatusEntryBeanBase {
 	public ECRFStatusEntryVO getEcrfStatusEntry(ECRFFieldStatusEntryOutVO statusVO) {
 		if (statusVO != null) {
 			return getCachedEcrfStatusEntry(
-					statusVO.getListEntry(), statusVO.getEcrfField().getEcrf(), statusVO.getVisit());
+					statusVO.getListEntry(), statusVO.getEcrfField().getEcrf(), statusVO.getVisit(), statusVO.getRepeatIndex());
 		}
 		return null;
 	}

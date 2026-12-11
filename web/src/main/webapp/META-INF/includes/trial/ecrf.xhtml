@@ -70,6 +70,7 @@
 						<ui:param name="showCharge" value="true" />
 						<ui:param name="showExternalId" value="true" />
 						<ui:param name="showEnableBrowserFieldCalculation" value="true" />
+						<ui:param name="showRepeatable" value="true" />
 						<ui:param name="showFieldCount" value="true" />
 					</ui:include>
 				</p:dataTable>
@@ -296,27 +297,19 @@
 								<p:message for="ecrfDisabled" />
 
 
-								<h:outputLabel for="probandListStatus"
-									value="#{triallabels.ecrf_proband_list_status_label}" />
+								<h:outputLabel for="ecrfRepeatable"
+									value="#{triallabels.ecrf_repeatable_label}" />
 								<h:panelGroup>
-									<p:selectOneMenu id="probandListStatus"
-										value="#{ecrfBean.in.probandListStatusId}" required="false"
-										label="#{triallabels.ecrf_proband_list_status}"
-										styleClass="ctsms-control">
-										<f:converter converterId="ctsms.ID" />
-										<f:selectItem itemLabel="#{labels.no_selection_label}"
-											itemValue="#{applicationScopeBean.noSelectionValue}" />
-										<f:selectItems value="#{ecrfBean.probandListStatusTypes}"
-											var="selectItem" itemLabel="#{selectItem.label}"
-											itemValue="#{selectItem.value}" />
-									</p:selectOneMenu>
-									<p:tooltip rendered="#{enableTooltips}" for="probandListStatus">
+									<p:selectBooleanCheckbox id="ecrfRepeatable"
+										value="#{ecrfBean.in.repeatable}" />
+									<p:tooltip rendered="#{enableTooltips}"
+										for="ecrfRepeatable">
 										<h:outputText
-											value="#{triallabels.ecrf_proband_list_status_tooltip}"
+											value="#{triallabels.ecrf_repeatable_tooltip}"
 											escape="false" />
 									</p:tooltip>
 								</h:panelGroup>
-								<p:message for="probandListStatus" />
+								<p:message for="ecrfRepeatable" />
 
 								<h:outputLabel for="charge"
 									value="#{triallabels.ecrf_charge_label}" />
@@ -363,6 +356,28 @@
 									</p:tooltip>
 								</h:panelGroup>
 								<p:message for="ecrfEnableBrowserFieldCalculation" />
+
+								<h:outputLabel for="probandListStatus"
+									value="#{triallabels.ecrf_proband_list_status_label}" />
+								<h:panelGroup>
+									<p:selectOneMenu id="probandListStatus"
+										value="#{ecrfBean.in.probandListStatusId}" required="false"
+										label="#{triallabels.ecrf_proband_list_status}"
+										styleClass="ctsms-control">
+										<f:converter converterId="ctsms.ID" />
+										<f:selectItem itemLabel="#{labels.no_selection_label}"
+											itemValue="#{applicationScopeBean.noSelectionValue}" />
+										<f:selectItems value="#{ecrfBean.probandListStatusTypes}"
+											var="selectItem" itemLabel="#{selectItem.label}"
+											itemValue="#{selectItem.value}" />
+									</p:selectOneMenu>
+									<p:tooltip rendered="#{enableTooltips}" for="probandListStatus">
+										<h:outputText
+											value="#{triallabels.ecrf_proband_list_status_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message for="probandListStatus" />
 
 							</h:panelGrid>
 							<h:panelGrid rendered="#{ecrfBean.inputVisible}" columns="1"

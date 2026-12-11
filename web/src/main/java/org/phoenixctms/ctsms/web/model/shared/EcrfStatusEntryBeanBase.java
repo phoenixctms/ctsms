@@ -176,28 +176,28 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 
 	protected ProbandListEntryModel probandListEntryModel;
 	protected EcrfVisitLazyModel ecrfVisitModel;
-	private HashMap<Long, HashMap<Long, HashMap<Long, EcrfFieldValueAuditTrailLogEagerModel>>> ecrfAuditTrailLogModelCache;
-	private HashMap<ECRFFieldStatusQueue, HashMap<Long, HashMap<Long, HashMap<Long, EcrfFieldStatusEntryLogEagerModel>>>> fieldStatusEntryLogModelCache;
+	private HashMap<Long, HashMap<Long, HashMap<String, EcrfFieldValueAuditTrailLogEagerModel>>> ecrfAuditTrailLogModelCache;
+	private HashMap<ECRFFieldStatusQueue, HashMap<Long, HashMap<Long, HashMap<String, EcrfFieldStatusEntryLogEagerModel>>>> fieldStatusEntryLogModelCache;
 	private Collection<ECRFStatusTypeVO> statusTypes;
 	private Collection<ECRFStatusTypeVO> allStatusTypes;
 	private ArrayList<SelectItem> filterSections;
 	private ECRFProgressVO filterEcrfProgress;
 	private SignatureVO signature;
-	private HashMap<Long, HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>> ecrfStatusCache;
+	private HashMap<Long, HashMap<Long, HashMap<String, ECRFStatusEntryVO>>> ecrfStatusCache;
 	private HashMap<Long, ECRFProgressSummaryVO> ecrfProgressSummaryCache;
-	private HashMap<Long, HashMap<Long, HashMap<Long, ECRFProgressVO>>> ecrfProgressCache;
+	private HashMap<Long, HashMap<Long, HashMap<String, ECRFProgressVO>>> ecrfProgressCache;
 	private String password;
 
 	public EcrfStatusEntryBeanBase() {
 		super();
-		ecrfStatusCache = new HashMap<Long, HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>>();
+		ecrfStatusCache = new HashMap<Long, HashMap<Long, HashMap<String, ECRFStatusEntryVO>>>();
 		ecrfProgressSummaryCache = new HashMap<Long, ECRFProgressSummaryVO>();
-		ecrfProgressCache = new HashMap<Long, HashMap<Long, HashMap<Long, ECRFProgressVO>>>();
+		ecrfProgressCache = new HashMap<Long, HashMap<Long, HashMap<String, ECRFProgressVO>>>();
 		filterEcrfProgress = null;
 		probandListEntryModel = createProbandListEntryModel();
 		ecrfVisitModel = new EcrfVisitLazyModel();
-		ecrfAuditTrailLogModelCache = new HashMap<Long, HashMap<Long, HashMap<Long, EcrfFieldValueAuditTrailLogEagerModel>>>();
-		fieldStatusEntryLogModelCache = new HashMap<ECRFFieldStatusQueue, HashMap<Long, HashMap<Long, HashMap<Long, EcrfFieldStatusEntryLogEagerModel>>>>();
+		ecrfAuditTrailLogModelCache = new HashMap<Long, HashMap<Long, HashMap<String, EcrfFieldValueAuditTrailLogEagerModel>>>();
+		fieldStatusEntryLogModelCache = new HashMap<ECRFFieldStatusQueue, HashMap<Long, HashMap<Long, HashMap<String, EcrfFieldStatusEntryLogEagerModel>>>>();
 		filterSections = new ArrayList<SelectItem>();
 		statusTypes = new ArrayList<ECRFStatusTypeVO>();
 		allStatusTypes = WebUtil.getEcrfStatusTypes();
@@ -210,6 +210,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		DataTable.clearFilters(getEcrfDataTableId());
 		ecrf = null;
 		visit = null;
+		repeatIndex = null;
 		probandListEntry = null;
 		ecrfStatus = null;
 		probandListEntryModel.clearSelectedColumns();
@@ -234,26 +235,27 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		fieldStatusEntryLogModelCache.clear();
 	}
 
-	private void clearFromCache(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO) {
-		clearFromEcrfStatusCache(listEntryVO, ecrfVO, visitVO);
+	private void clearFromCache(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO, Long repeatIndex) {
+		clearFromEcrfStatusCache(listEntryVO, ecrfVO, visitVO, repeatIndex);
 		clearFromEcrfProgressSummaryCache(listEntryVO);
-		clearFromEcrfProgressCache(listEntryVO, ecrfVO, visitVO);
-		clearFromEcrfAuditTrailLogModelCache(listEntryVO, ecrfVO, visitVO);
+		clearFromEcrfProgressCache(listEntryVO, ecrfVO, visitVO, repeatIndex);
+		clearFromEcrfAuditTrailLogModelCache(listEntryVO, ecrfVO, visitVO, repeatIndex);
 		ECRFFieldStatusQueue[] queues = ECRFFieldStatusQueue.values();
 		for (int i = 0; i < queues.length; i++) {
-			clearFromFieldStatusEntryLogModelCache(queues[i], listEntryVO, ecrfVO, visitVO);
+			clearFromFieldStatusEntryLogModelCache(queues[i], listEntryVO, ecrfVO, visitVO, repeatIndex);
 		}
 	}
 
-	private EcrfFieldValueAuditTrailLogEagerModel clearFromEcrfAuditTrailLogModelCache(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO) {
+	private EcrfFieldValueAuditTrailLogEagerModel clearFromEcrfAuditTrailLogModelCache(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO, Long repeatIndex) {
 		if (listEntryVO != null && ecrfVO != null) {
 			if (ecrfAuditTrailLogModelCache.containsKey(listEntryVO.getId())) {
-				HashMap<Long, HashMap<Long, EcrfFieldValueAuditTrailLogEagerModel>> visitEcrfMap = ecrfAuditTrailLogModelCache.get(listEntryVO.getId());
+				HashMap<Long, HashMap<String, EcrfFieldValueAuditTrailLogEagerModel>> visitEcrfMap = ecrfAuditTrailLogModelCache.get(listEntryVO.getId());
 				if (visitEcrfMap != null && visitEcrfMap.containsKey(ecrfVO.getId())) {
-					HashMap<Long, EcrfFieldValueAuditTrailLogEagerModel> ecrfMap = visitEcrfMap.get(ecrfVO.getId());
+					HashMap<String, EcrfFieldValueAuditTrailLogEagerModel> ecrfMap = visitEcrfMap.get(ecrfVO.getId());
 					Long visitId = visitVO != null ? visitVO.getId() : null;
-					if (ecrfMap != null && ecrfMap.containsKey(visitId)) {
-						return ecrfMap.remove(visitId);
+					String entryKey = WebUtil.getEcrfEntryKey(visitId, repeatIndex);
+					if (ecrfMap != null && ecrfMap.containsKey(entryKey)) {
+						return ecrfMap.remove(entryKey);
 					}
 				}
 			}
@@ -261,15 +263,16 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		return null;
 	}
 
-	private ECRFProgressVO clearFromEcrfProgressCache(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO) {
+	private ECRFProgressVO clearFromEcrfProgressCache(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO, Long repeatIndex) {
 		if (listEntryVO != null && ecrfVO != null) {
 			if (ecrfProgressCache.containsKey(listEntryVO.getId())) {
-				HashMap<Long, HashMap<Long, ECRFProgressVO>> visitEcrfMap = ecrfProgressCache.get(listEntryVO.getId());
+				HashMap<Long, HashMap<String, ECRFProgressVO>> visitEcrfMap = ecrfProgressCache.get(listEntryVO.getId());
 				if (visitEcrfMap != null && visitEcrfMap.containsKey(ecrfVO.getId())) {
-					HashMap<Long, ECRFProgressVO> ecrfMap = visitEcrfMap.get(ecrfVO.getId());
+					HashMap<String, ECRFProgressVO> ecrfMap = visitEcrfMap.get(ecrfVO.getId());
 					Long visitId = visitVO != null ? visitVO.getId() : null;
-					if (ecrfMap != null && ecrfMap.containsKey(visitId)) {
-						return ecrfMap.remove(visitId);
+					String entryKey = WebUtil.getEcrfEntryKey(visitId, repeatIndex);
+					if (ecrfMap != null && ecrfMap.containsKey(entryKey)) {
+						return ecrfMap.remove(entryKey);
 					}
 				}
 			}
@@ -286,15 +289,16 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		return null;
 	}
 
-	private ECRFStatusEntryVO clearFromEcrfStatusCache(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO) {
+	private ECRFStatusEntryVO clearFromEcrfStatusCache(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO, Long repeatIndex) {
 		if (listEntryVO != null && ecrfVO != null) {
 			if (ecrfStatusCache.containsKey(listEntryVO.getId())) {
-				HashMap<Long, HashMap<Long, ECRFStatusEntryVO>> visitEcrfMap = ecrfStatusCache.get(listEntryVO.getId());
+				HashMap<Long, HashMap<String, ECRFStatusEntryVO>> visitEcrfMap = ecrfStatusCache.get(listEntryVO.getId());
 				if (visitEcrfMap != null && visitEcrfMap.containsKey(ecrfVO.getId())) {
-					HashMap<Long, ECRFStatusEntryVO> ecrfMap = visitEcrfMap.get(ecrfVO.getId());
+					HashMap<String, ECRFStatusEntryVO> ecrfMap = visitEcrfMap.get(ecrfVO.getId());
 					Long visitId = visitVO != null ? visitVO.getId() : null;
-					if (ecrfMap != null && ecrfMap.containsKey(visitId)) {
-						return ecrfMap.remove(visitId);
+					String entryKey = WebUtil.getEcrfEntryKey(visitId, repeatIndex);
+					if (ecrfMap != null && ecrfMap.containsKey(entryKey)) {
+						return ecrfMap.remove(entryKey);
 					}
 				}
 			}
@@ -303,17 +307,18 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	}
 
 	private EcrfFieldStatusEntryLogEagerModel clearFromFieldStatusEntryLogModelCache(ECRFFieldStatusQueue queue, ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO,
-			VisitOutVO visitVO) {
+			VisitOutVO visitVO, Long repeatIndex) {
 		if (queue != null && listEntryVO != null && ecrfVO != null) {
 			if (fieldStatusEntryLogModelCache.containsKey(queue)) {
-				HashMap<Long, HashMap<Long, HashMap<Long, EcrfFieldStatusEntryLogEagerModel>>> queueVisitEcrfMap = fieldStatusEntryLogModelCache.get(queue);
+				HashMap<Long, HashMap<Long, HashMap<String, EcrfFieldStatusEntryLogEagerModel>>> queueVisitEcrfMap = fieldStatusEntryLogModelCache.get(queue);
 				if (queueVisitEcrfMap != null && queueVisitEcrfMap.containsKey(listEntryVO.getId())) {
-					HashMap<Long, HashMap<Long, EcrfFieldStatusEntryLogEagerModel>> visitEcrfMap = queueVisitEcrfMap.get(listEntryVO.getId());
+					HashMap<Long, HashMap<String, EcrfFieldStatusEntryLogEagerModel>> visitEcrfMap = queueVisitEcrfMap.get(listEntryVO.getId());
 					if (visitEcrfMap != null && visitEcrfMap.containsKey(ecrfVO.getId())) {
-						HashMap<Long, EcrfFieldStatusEntryLogEagerModel> ecrfMap = visitEcrfMap.get(ecrfVO.getId());
+						HashMap<String, EcrfFieldStatusEntryLogEagerModel> ecrfMap = visitEcrfMap.get(ecrfVO.getId());
 						Long visitId = visitVO != null ? visitVO.getId() : null;
-						if (ecrfMap != null && ecrfMap.containsKey(visitId)) {
-							return ecrfMap.remove(visitId);
+						String entryKey = WebUtil.getEcrfEntryKey(visitId, repeatIndex);
+						if (ecrfMap != null && ecrfMap.containsKey(entryKey)) {
+							return ecrfMap.remove(entryKey);
 						}
 					}
 				}
@@ -344,28 +349,71 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		Long selectedIndex = ecrfFieldValueBean.getFilterIndex(); // the index the value bean loaded after the clear
 		initSpecificSets();
 		password = null;
-		clearFromCache(probandListEntry, ecrf, visit);
+		clearFromCache(probandListEntry, ecrf, visit, repeatIndex);
 		Long listEntryId = probandListEntry == null ? null : probandListEntry.getId();
 		Long ecrfId = ecrf == null ? null : ecrf.getId();
 		Long visitId = visit != null ? visit.getId() : null;
-		filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, true);
+		filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, repeatIndex, true);
 		reselectFilterSection(selectedSection, selectedIndex);
 		if (ecrfStatus == null) {
-			ecrfStatus = WebUtil.getEcrfStatusEntry(listEntryId, ecrfId, visitId);
+			ecrfStatus = WebUtil.getEcrfStatusEntry(listEntryId, ecrfId, visitId, repeatIndex);
 			statusTypes = loadEcrfStatusTypes();
 			ecrfFieldValueBean.setEcrfStatus(ecrfStatus);
 			if (ecrfStatus != null) {
+				ecrfVisitModel.updateRowCount(); // a new entry is a new row of the list
 				ecrf = ecrfStatus.getEcrf();
 				ecrfFieldValueBean.setEcrf(ecrf);
 				probandListEntry = ecrfStatus.getListEntry();
 				ecrfFieldValueBean.setProbandListEntry(probandListEntry);
 				visit = ecrfStatus.getVisit();
 				ecrfFieldValueBean.setVisit(visit);
+				ecrfFieldValueBean.setRepeatIndex(repeatIndex);
 			}
 		}
 		signature = loadSignature();
 		addMessages();
 		return UPDATE_OUTCOME;
+	}
+
+	public final void addEcrfEntry() {
+		actionPostProcess(addEcrfEntryAction());
+	}
+
+	public String addEcrfEntryAction() {
+		// a further entry of a repeatable eCRF: the blank form with the next repeat index, the entry is created when it is saved
+		if (isAddEcrfEntryEnabled()) {
+			try {
+				Long maxRepeatIndex = WebUtil.getServiceLocator().getTrialService().getEcrfMaxRepeatIndex(WebUtil.getAuthentication(), probandListEntry.getId(), ecrf.getId(),
+						visit != null ? visit.getId() : null);
+				repeatIndex = (maxRepeatIndex != null ? maxRepeatIndex + 1l : 0l);
+				ecrfFieldValueBean.setFieldQuery(null);
+				initSets(SET_FIRST_FILTER_SECTION);
+				return CHANGE_OUTCOME;
+			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+			} catch (AuthenticationException e) {
+				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+				WebUtil.publishException(e);
+			}
+		}
+		return ERROR_OUTCOME;
+	}
+
+	public boolean isAddEcrfEntryEnabled() {
+		// no gaps: the shown entry has to exist before the next one can be opened
+		return ecrf != null && ecrf.getRepeatable() && ecrfStatus != null && isEditable();
+	}
+
+	public boolean isEcrfRepeatable() {
+		return ecrf != null && ecrf.getRepeatable();
+	}
+
+	public String getEcrfRepeatName() {
+		return ecrf != null ? CommonUtil.getEcrfRepeatName(ecrf.getName(), repeatIndex) : null;
+	}
+
+	public String getEcrfRepeatTitle() {
+		return ecrf != null ? CommonUtil.getEcrfRepeatName(ecrf.getTitle(), repeatIndex) : null;
 	}
 
 	protected abstract ProbandListEntryModel createProbandListEntryModel();
@@ -378,7 +426,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		if (listEntry != null) {
 			try {
 				AuditTrailExcelVO auditTrailExcel = WebUtil.getServiceLocator().getTrialService().exportAuditTrail(WebUtil.getAuthentication(), null, listEntry.getId(), null,
-						null);
+						null, null);
 				return new DefaultStreamedContent(new ByteArrayInputStream(auditTrailExcel.getDocumentDatas()), auditTrailExcel.getContentType().getMimeType(),
 						auditTrailExcel.getFileName());
 			} catch (AuthenticationException e) {
@@ -391,29 +439,30 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		return null;
 	}
 
-	private ECRFProgressVO getCachedEcrfProgress(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO) {
+	private ECRFProgressVO getCachedEcrfProgress(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO, Long repeatIndex) {
 		if (listEntryVO != null && ecrfVO != null) {
-			HashMap<Long, HashMap<Long, ECRFProgressVO>> ecrfVisitMap;
+			HashMap<Long, HashMap<String, ECRFProgressVO>> ecrfVisitMap;
 			if (ecrfProgressCache.containsKey(listEntryVO.getId())) {
 				ecrfVisitMap = ecrfProgressCache.get(listEntryVO.getId());
 			} else {
-				ecrfVisitMap = new HashMap<Long, HashMap<Long, ECRFProgressVO>>();
+				ecrfVisitMap = new HashMap<Long, HashMap<String, ECRFProgressVO>>();
 				ecrfProgressCache.put(listEntryVO.getId(), ecrfVisitMap);
 			}
-			HashMap<Long, ECRFProgressVO> ecrfMap;
+			HashMap<String, ECRFProgressVO> ecrfMap;
 			if (ecrfVisitMap.containsKey(ecrfVO.getId())) {
 				ecrfMap = ecrfVisitMap.get(ecrfVO.getId());
 			} else {
-				ecrfMap = new HashMap<Long, ECRFProgressVO>();
+				ecrfMap = new HashMap<String, ECRFProgressVO>();
 				ecrfVisitMap.put(ecrfVO.getId(), ecrfMap);
 			}
 			ECRFProgressVO ecrfProgressVO;
 			Long visitId = visitVO != null ? visitVO.getId() : null;
-			if (ecrfMap.containsKey(visitId)) {
-				ecrfProgressVO = ecrfMap.get(visitId);
+			String entryKey = WebUtil.getEcrfEntryKey(visitId, repeatIndex);
+			if (ecrfMap.containsKey(entryKey)) {
+				ecrfProgressVO = ecrfMap.get(entryKey);
 			} else {
-				ecrfProgressVO = WebUtil.getEcrfProgress(listEntryVO.getId(), ecrfVO.getId(), visitId, false);
-				ecrfMap.put(visitId, ecrfProgressVO);
+				ecrfProgressVO = WebUtil.getEcrfProgress(listEntryVO.getId(), ecrfVO.getId(), visitId, repeatIndex, false);
+				ecrfMap.put(entryKey, ecrfProgressVO);
 			}
 			return ecrfProgressVO;
 		}
@@ -434,29 +483,30 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		return null;
 	}
 
-	private ECRFStatusEntryVO getCachedEcrfStatusEntry(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO) {
+	private ECRFStatusEntryVO getCachedEcrfStatusEntry(ProbandListEntryOutVO listEntryVO, ECRFOutVO ecrfVO, VisitOutVO visitVO, Long repeatIndex) {
 		if (ecrfVO != null && listEntryVO != null) {
-			HashMap<Long, HashMap<Long, ECRFStatusEntryVO>> ecrfVisitMap;
+			HashMap<Long, HashMap<String, ECRFStatusEntryVO>> ecrfVisitMap;
 			if (ecrfStatusCache.containsKey(listEntryVO.getId())) {
 				ecrfVisitMap = ecrfStatusCache.get(listEntryVO.getId());
 			} else {
-				ecrfVisitMap = new HashMap<Long, HashMap<Long, ECRFStatusEntryVO>>();
+				ecrfVisitMap = new HashMap<Long, HashMap<String, ECRFStatusEntryVO>>();
 				ecrfStatusCache.put(listEntryVO.getId(), ecrfVisitMap);
 			}
-			HashMap<Long, ECRFStatusEntryVO> ecrfMap;
+			HashMap<String, ECRFStatusEntryVO> ecrfMap;
 			if (ecrfVisitMap.containsKey(ecrfVO.getId())) {
 				ecrfMap = ecrfVisitMap.get(ecrfVO.getId());
 			} else {
-				ecrfMap = new HashMap<Long, ECRFStatusEntryVO>();
+				ecrfMap = new HashMap<String, ECRFStatusEntryVO>();
 				ecrfVisitMap.put(ecrfVO.getId(), ecrfMap);
 			}
 			ECRFStatusEntryVO statusEntryVO;
 			Long visitId = visitVO != null ? visitVO.getId() : null;
-			if (ecrfMap.containsKey(visitId)) {
-				statusEntryVO = ecrfMap.get(visitId);
+			String entryKey = WebUtil.getEcrfEntryKey(visitId, repeatIndex);
+			if (ecrfMap.containsKey(entryKey)) {
+				statusEntryVO = ecrfMap.get(entryKey);
 			} else {
-				statusEntryVO = WebUtil.getEcrfStatusEntry(listEntryVO.getId(), ecrfVO.getId(), visitId);
-				ecrfMap.put(visitId, statusEntryVO);
+				statusEntryVO = WebUtil.getEcrfStatusEntry(listEntryVO.getId(), ecrfVO.getId(), visitId, repeatIndex);
+				ecrfMap.put(entryKey, statusEntryVO);
 			}
 			return statusEntryVO;
 		}
@@ -466,7 +516,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	private long getDoneEcrfCount() {
 		if (probandListEntry != null) {
 			try {
-				return WebUtil.getServiceLocator().getTrialService().getEcrfStatusEntryCount(WebUtil.getAuthentication(), probandListEntry.getId(), null, null, null, null, true,
+				return WebUtil.getServiceLocator().getTrialService().getEcrfStatusEntryCount(WebUtil.getAuthentication(), probandListEntry.getId(), null, null, null, null, null, true,
 						null,
 						null, null);
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
@@ -477,14 +527,15 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		return 0l;
 	}
 
-	public EcrfFieldValueAuditTrailLogEagerModel getEcrfAuditTrailLogModel(ECRFOutVO ecrfVO, VisitOutVO visitVO) {
-		return EcrfFieldValueAuditTrailLogEagerModel.getCachedAuditTrailLogModel(probandListEntry, ecrfVO, visitVO, ecrfAuditTrailLogModelCache);
+	public EcrfFieldValueAuditTrailLogEagerModel getEcrfAuditTrailLogModel(ECRFVisitVO ecrfVisit) {
+		return EcrfFieldValueAuditTrailLogEagerModel.getCachedAuditTrailLogModel(probandListEntry, ecrfVisit.getEcrf(), ecrfVisit.getVisit(), ecrfVisit.getRepeatIndex(),
+				ecrfAuditTrailLogModelCache);
 	}
 
 	protected abstract String getEcrfDataTableId();
 
-	public ECRFFieldStatusQueueCountVO getEcrfFieldStatusCount(ECRFOutVO ecrfVO, VisitOutVO visitVO, String queues) {
-		ECRFProgressVO ecrfProgress = getCachedEcrfProgress(probandListEntry, ecrfVO, visitVO);
+	public ECRFFieldStatusQueueCountVO getEcrfFieldStatusCount(ECRFVisitVO ecrfVisit, String queues) {
+		ECRFProgressVO ecrfProgress = getCachedEcrfProgress(probandListEntry, ecrfVisit.getEcrf(), ecrfVisit.getVisit(), ecrfVisit.getRepeatIndex());
 		ECRFFieldStatusQueueCountVO result = null;
 		if (ecrfProgress != null && ecrfProgress.getStatusEntry() != null) {
 			ArrayList<Enum<ECRFFieldStatusQueue>> queuesToInclude = WebUtil.getEnumList(queues, ECRFFieldStatusQueue.class);
@@ -505,12 +556,12 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		return result;
 	}
 
-	private ArrayList<SelectItem> getEcrfFilterSections(Long listEntryId, Long ecrfId, Long visitId, boolean update) {
+	private ArrayList<SelectItem> getEcrfFilterSections(Long listEntryId, Long ecrfId, Long visitId, Long repeatIndex, boolean update) {
 		ECRFProgressVO sectionEcrfProgress = null;
 		if (update && filterEcrfProgress != null) {
 			if (!CommonUtil.isEmptyString(ecrfFieldValueBean.getFilterSection())) {
 				try {
-					sectionEcrfProgress = WebUtil.getServiceLocator().getTrialService().getEcrfProgress(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId,
+					sectionEcrfProgress = WebUtil.getServiceLocator().getTrialService().getEcrfProgress(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, repeatIndex,
 							ecrfFieldValueBean.getFilterSection());
 				} catch (AuthenticationException e) {
 					WebUtil.publishException(e);
@@ -519,10 +570,10 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 				} catch (IllegalArgumentException e) {
 				}
 			} else {
-				filterEcrfProgress = WebUtil.getEcrfProgress(listEntryId, ecrfId, visitId, true);
+				filterEcrfProgress = WebUtil.getEcrfProgress(listEntryId, ecrfId, visitId, repeatIndex, true);
 			}
 		} else {
-			filterEcrfProgress = WebUtil.getEcrfProgress(listEntryId, ecrfId, visitId, true);
+			filterEcrfProgress = WebUtil.getEcrfProgress(listEntryId, ecrfId, visitId, repeatIndex, true);
 		}
 		return mergeEcrfFilterSections(filterEcrfProgress, sectionEcrfProgress);
 	}
@@ -535,10 +586,10 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		if (ecrf != null) {
 			if (blank) {
 				return Messages.getMessage(MessageCodes.BLANK_ECRF_PDF_BUTTON_LABEL,
-						CommonUtil.getEcrfVisitName(ecrf, visit));
+						CommonUtil.getEcrfVisitName(ecrf, visit, repeatIndex));
 			} else {
 				return Messages.getMessage(MessageCodes.ECRF_PDF_BUTTON_LABEL,
-						CommonUtil.getEcrfVisitName(ecrf, visit));
+						CommonUtil.getEcrfVisitName(ecrf, visit, repeatIndex));
 			}
 		}
 		return "";
@@ -547,7 +598,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	public StreamedContent getEcrfPdfStreamedContent(ProbandListEntryOutVO listEntry, boolean blank) throws Exception {
 		if (listEntry != null) {
 			try {
-				ECRFPDFVO ecrfPdf = WebUtil.getServiceLocator().getTrialService().renderEcrfs(WebUtil.getAuthentication(), null, listEntry.getId(), null, null, null, null, null,
+				ECRFPDFVO ecrfPdf = WebUtil.getServiceLocator().getTrialService().renderEcrfs(WebUtil.getAuthentication(), null, listEntry.getId(), null, null, null, null, null, null,
 						null, null, null, blank);
 				return new DefaultStreamedContent(new ByteArrayInputStream(ecrfPdf.getDocumentDatas()), ecrfPdf.getContentType().getMimeType(), ecrfPdf.getFileName());
 			} catch (AuthenticationException e) {
@@ -563,7 +614,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	public StreamedContent getDoneEcrfPdfStreamedContent(ProbandListEntryOutVO listEntry) throws Exception {
 		if (listEntry != null) {
 			try {
-				ECRFPDFVO ecrfPdf = WebUtil.getServiceLocator().getTrialService().renderEcrfs(WebUtil.getAuthentication(), null, listEntry.getId(), null, null, null, null, true,
+				ECRFPDFVO ecrfPdf = WebUtil.getServiceLocator().getTrialService().renderEcrfs(WebUtil.getAuthentication(), null, listEntry.getId(), null, null, null, null, null, true,
 						null, null, null, false);
 				return new DefaultStreamedContent(new ByteArrayInputStream(ecrfPdf.getDocumentDatas()), ecrfPdf.getContentType().getMimeType(), ecrfPdf.getFileName());
 			} catch (AuthenticationException e) {
@@ -576,8 +627,8 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		return null;
 	}
 
-	public String getEcrfProgressLabel(ECRFOutVO ecrfVO, VisitOutVO visitVO) {
-		ECRFProgressVO ecrfProgress = getCachedEcrfProgress(probandListEntry, ecrfVO, visitVO);
+	public String getEcrfProgressLabel(ECRFVisitVO ecrfVisit) {
+		ECRFProgressVO ecrfProgress = getCachedEcrfProgress(probandListEntry, ecrfVisit.getEcrf(), ecrfVisit.getVisit(), ecrfVisit.getRepeatIndex());
 		if (ecrfProgress != null && ecrfProgress.getFieldCount() > 0l) {
 			return Messages.getMessage(MessageCodes.ECRF_PROGRESS_LABEL, ecrfProgress.getSavedValueCount(), ecrfProgress.getFieldCount());
 		}
@@ -605,8 +656,8 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		return 0;
 	}
 
-	public int getEcrfProgressValue(ECRFOutVO ecrfVO, VisitOutVO visitVO) {
-		ECRFProgressVO ecrfProgress = getCachedEcrfProgress(probandListEntry, ecrfVO, visitVO);
+	public int getEcrfProgressValue(ECRFVisitVO ecrfVisit) {
+		ECRFProgressVO ecrfProgress = getCachedEcrfProgress(probandListEntry, ecrfVisit.getEcrf(), ecrfVisit.getVisit(), ecrfVisit.getRepeatIndex());
 		if (ecrfProgress != null && ecrfProgress.getFieldCount() > 0l) {
 			return Math.round(((float) Settings.getInt(SettingCodes.PROGRESS_BAR_MAX_VALUE, Bundle.SETTINGS, DefaultSettings.PROGRESS_BAR_MAX_VALUE) * ecrfProgress
 					.getSavedValueCount()) / (ecrfProgress.getFieldCount()));
@@ -666,8 +717,8 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		return section + "\u001f" + index;
 	}
 
-	public ECRFStatusEntryVO getEcrfStatusEntry(ECRFOutVO ecrfVO, VisitOutVO visitVO) {
-		return getCachedEcrfStatusEntry(probandListEntry, ecrfVO, visitVO);
+	public ECRFStatusEntryVO getEcrfStatusEntry(ECRFVisitVO ecrfVisit) {
+		return getCachedEcrfStatusEntry(probandListEntry, ecrfVisit.getEcrf(), ecrfVisit.getVisit(), ecrfVisit.getRepeatIndex());
 	}
 
 	public String getEcrfStatusTypeButtonLabel(ECRFStatusTypeVO statusType) {
@@ -687,13 +738,15 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		}
 	}
 
-	public EcrfFieldStatusEntryLogEagerModel getFieldStatusEntryLogModel(ECRFOutVO ecrfVO, VisitOutVO visitVO, ECRFFieldStatusQueue queue) {
-		return EcrfFieldStatusEntryLogEagerModel.getCachedFieldStatusEntryLogModel(queue, probandListEntry, ecrfVO, visitVO, fieldStatusEntryLogModelCache);
+	public EcrfFieldStatusEntryLogEagerModel getFieldStatusEntryLogModel(ECRFVisitVO ecrfVisit, ECRFFieldStatusQueue queue) {
+		return EcrfFieldStatusEntryLogEagerModel.getCachedFieldStatusEntryLogModel(queue, probandListEntry, ecrfVisit.getEcrf(), ecrfVisit.getVisit(), ecrfVisit.getRepeatIndex(),
+				fieldStatusEntryLogModelCache);
 	}
 
-	public String getFieldStatusEntryLogTabTitle(ECRFOutVO ecrfVO, VisitOutVO visitVO, ECRFFieldStatusQueue queue) {
+	public String getFieldStatusEntryLogTabTitle(ECRFVisitVO ecrfVisit, ECRFFieldStatusQueue queue) {
 		return WebUtil.getTabTitleString(MessageCodes.ECRF_FIELD_STATUS_ENTRY_TAB_TITLE, MessageCodes.ECRF_FIELD_STATUS_ENTRY_TAB_TITLE_WITH_COUNT,
-				new Long(EcrfFieldStatusEntryLogEagerModel.getCachedFieldStatusEntryLogModel(queue, probandListEntry, ecrfVO, visitVO, fieldStatusEntryLogModelCache)
+				new Long(EcrfFieldStatusEntryLogEagerModel.getCachedFieldStatusEntryLogModel(queue, probandListEntry, ecrfVisit.getEcrf(), ecrfVisit.getVisit(), ecrfVisit.getRepeatIndex(),
+				fieldStatusEntryLogModelCache)
 						.getAllRowCount()),
 				WebUtil.getEcrfFieldStatusQueueName(queue));
 	}
@@ -738,7 +791,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 
 	public ECRFVisitVO getSelectedEcrfVisit() {
 		if (ecrf != null) {
-			return new ECRFVisitVO(ecrf, visit);
+			return new ECRFVisitVO(repeatIndex, ecrf, visit);
 		} else {
 			return null;
 		}
@@ -808,7 +861,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	private long getVerfiedEcrfCount() {
 		if (probandListEntry != null) {
 			try {
-				return WebUtil.getServiceLocator().getTrialService().getEcrfStatusEntryCount(WebUtil.getAuthentication(), probandListEntry.getId(), null, null, null, null, null,
+				return WebUtil.getServiceLocator().getTrialService().getEcrfStatusEntryCount(WebUtil.getAuthentication(), probandListEntry.getId(), null, null, null, null, null, null,
 						null,
 						null, true);
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
@@ -832,7 +885,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		Long listEntryId = probandListEntry == null ? null : probandListEntry.getId();
 		Long ecrfId = ecrf == null ? null : ecrf.getId();
 		Long visitId = visit != null ? visit.getId() : null;
-		ecrfStatus = WebUtil.getEcrfStatusEntry(listEntryId, ecrfId, visitId);
+		ecrfStatus = WebUtil.getEcrfStatusEntry(listEntryId, ecrfId, visitId, repeatIndex);
 		statusTypes = loadEcrfStatusTypes();
 		ecrfFieldValueBean.setEcrfStatus(ecrfStatus);
 		if (ecrfStatus != null) {
@@ -842,9 +895,10 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		}
 		ecrfFieldValueBean.setProbandListEntry(probandListEntry);
 		ecrfFieldValueBean.setVisit(visit);
+		ecrfFieldValueBean.setRepeatIndex(repeatIndex);
 		ecrfFieldValueBean.setFilterSectionProgress(null);
 		ecrfFieldValueBean.setFilterIndex(null);
-		filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, false);
+		filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, repeatIndex, false);
 		if (setFirstSection) {
 			setFirstFilterSection();
 		}
@@ -870,12 +924,12 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	public String loadAction() {
 		initSpecificSets();
 		password = null;
-		clearFromCache(probandListEntry, ecrf, visit);
+		clearFromCache(probandListEntry, ecrf, visit, repeatIndex);
 		Long listEntryId = probandListEntry == null ? null : probandListEntry.getId();
 		Long ecrfId = ecrf == null ? null : ecrf.getId();
 		Long visitId = visit != null ? visit.getId() : null;
-		filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, false);
-		ecrfStatus = WebUtil.getEcrfStatusEntry(listEntryId, ecrfId, visitId);
+		filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, repeatIndex, false);
+		ecrfStatus = WebUtil.getEcrfStatusEntry(listEntryId, ecrfId, visitId, repeatIndex);
 		statusTypes = loadEcrfStatusTypes();
 		ecrfFieldValueBean.setEcrfStatus(ecrfStatus);
 		if (ecrfStatus != null) {
@@ -883,6 +937,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 			ecrfFieldValueBean.setEcrf(ecrf);
 			visit = ecrfStatus.getVisit();
 			ecrfFieldValueBean.setVisit(visit);
+			ecrfFieldValueBean.setRepeatIndex(repeatIndex);
 			probandListEntry = ecrfStatus.getListEntry();
 			ecrfFieldValueBean.setProbandListEntry(probandListEntry);
 		}
@@ -911,7 +966,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		if (probandListEntry != null && ecrf != null) {
 			try {
 				return WebUtil.getServiceLocator().getTrialService().getEcrfSignature(WebUtil.getAuthentication(), probandListEntry.getId(), ecrf.getId(),
-						visit != null ? visit.getId() : null);
+						visit != null ? visit.getId() : null, repeatIndex);
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			} catch (AuthenticationException e) {
 				WebUtil.publishException(e);
@@ -921,11 +976,11 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	}
 
 	public void refreshEcrfProgress() {
-		clearFromCache(probandListEntry, ecrf, visit);
+		clearFromCache(probandListEntry, ecrf, visit, repeatIndex);
 		Long listEntryId = probandListEntry == null ? null : probandListEntry.getId();
 		Long ecrfId = ecrf == null ? null : ecrf.getId();
 		Long visitId = visit != null ? visit.getId() : null;
-		filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, true);
+		filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, repeatIndex, true);
 		appendRequestContextCallbackArgs(true);
 	}
 
@@ -957,6 +1012,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		if (ecrfVisit != null) {
 			this.ecrf = ecrfVisit.getEcrf();
 			this.visit = ecrfVisit.getVisit();
+			this.repeatIndex = ecrfVisit.getRepeatIndex();
 			ecrfFieldValueBean.setFieldQuery(null);
 			initSets(SET_FIRST_FILTER_SECTION);
 		}
@@ -971,6 +1027,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		}
 		ecrf = null;
 		visit = null;
+		repeatIndex = null;
 		if (this.probandListEntry != null) {
 			ecrfVisitModel.setProbandListEntryId(probandListEntry.getId());
 		} else {
@@ -1008,10 +1065,11 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 						if (listEntryId != null && updatedEcrfStatus.getListEntry().getId() == listEntryId
 								&& ecrfId != null && updatedEcrfStatus.getEcrf().getId() == ecrfId
 								&& ((visitId != null && updatedEcrfStatus.getVisit() != null && updatedEcrfStatus.getVisit().getId() == visitId)
-										|| (visitId == null && updatedEcrfStatus.getVisit() == null))) {
+										|| (visitId == null && updatedEcrfStatus.getVisit() == null))
+								&& (repeatIndex != null ? repeatIndex.equals(updatedEcrfStatus.getRepeatIndex()) : updatedEcrfStatus.getRepeatIndex() == null)) {
 							ecrfStatus = updatedEcrfStatus;
 						}
-						clearFromCache(updatedEcrfStatus.getListEntry(), updatedEcrfStatus.getEcrf(), updatedEcrfStatus.getVisit());
+						clearFromCache(updatedEcrfStatus.getListEntry(), updatedEcrfStatus.getEcrf(), updatedEcrfStatus.getVisit(), updatedEcrfStatus.getRepeatIndex());
 					}
 					if (ecrfStatus != null) {
 						statusTypes = loadEcrfStatusTypes();
@@ -1020,11 +1078,12 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 						ecrfFieldValueBean.setEcrf(ecrf);
 						visit = ecrfStatus.getVisit();
 						ecrfFieldValueBean.setVisit(visit);
+						ecrfFieldValueBean.setRepeatIndex(repeatIndex);
 						probandListEntry = ecrfStatus.getListEntry();
 						listEntryId = probandListEntry == null ? null : probandListEntry.getId();
 						ecrfId = ecrf == null ? null : ecrf.getId();
 						visitId = visit != null ? visit.getId() : null;
-						filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, false);
+						filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, repeatIndex, false);
 						ecrfFieldValueBean.setProbandListEntry(probandListEntry);
 						ecrfFieldValueBean.getPaginator().setToFirstPage();
 						ecrfFieldValueBean.getPaginator().updatePSF();
@@ -1075,22 +1134,24 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		ecrfFieldValueBean.update();
 		initSpecificSets();
 		password = null;
-		clearFromCache(probandListEntry, ecrf, visit);
+		clearFromCache(probandListEntry, ecrf, visit, repeatIndex);
 		Long listEntryId = probandListEntry == null ? null : probandListEntry.getId();
 		Long ecrfId = ecrf == null ? null : ecrf.getId();
 		Long visitId = visit != null ? visit.getId() : null;
 		// slow?:
 		// filterSections = WebUtil.getEcrfFilterSections(null, ecrfId, WebUtil.getEcrfProgress(ecrfId, listEntryId, true)); // getCachedEcrfProgress(ecrf, probandListEntry));
-		filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, true);
+		filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, repeatIndex, true);
 		if (ecrfStatus == null) {
-			ecrfStatus = WebUtil.getEcrfStatusEntry(listEntryId, ecrfId, visitId);
+			ecrfStatus = WebUtil.getEcrfStatusEntry(listEntryId, ecrfId, visitId, repeatIndex);
 			statusTypes = loadEcrfStatusTypes();
 			ecrfFieldValueBean.setEcrfStatus(ecrfStatus);
 			if (ecrfStatus != null) {
+				ecrfVisitModel.updateRowCount(); // a new entry is a new row of the list
 				ecrf = ecrfStatus.getEcrf();
 				ecrfFieldValueBean.setEcrf(ecrf);
 				visit = ecrfStatus.getVisit();
 				ecrfFieldValueBean.setVisit(visit);
+				ecrfFieldValueBean.setRepeatIndex(repeatIndex);
 				probandListEntry = ecrfStatus.getListEntry();
 				ecrfFieldValueBean.setProbandListEntry(probandListEntry);
 			}
@@ -1115,20 +1176,22 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 			Long visitId = visit != null ? visit.getId() : null;
 			ecrfStatus = WebUtil.getServiceLocator().getTrialService()
 					.setEcrfStatusEntry(WebUtil.getAuthentication(),
-							listEntryId, ecrfId, visitId, ecrfStatus == null ? 0l : ecrfStatus.getVersion(), ecrfStatusTypeId, null);
+							listEntryId, ecrfId, visitId, repeatIndex, ecrfStatus == null ? 0l : ecrfStatus.getVersion(), ecrfStatusTypeId, null);
+			ecrfVisitModel.updateRowCount(); // a new entry is a new row of the list
 			initSpecificSets();
-			clearFromCache(probandListEntry, ecrf, visit);
+			clearFromCache(probandListEntry, ecrf, visit, repeatIndex);
 			statusTypes = loadEcrfStatusTypes();
 			ecrfFieldValueBean.setEcrfStatus(ecrfStatus);
 			ecrf = ecrfStatus.getEcrf();
 			ecrfFieldValueBean.setEcrf(ecrf);
 			visit = ecrfStatus.getVisit();
 			ecrfFieldValueBean.setVisit(visit);
+			ecrfFieldValueBean.setRepeatIndex(repeatIndex);
 			probandListEntry = ecrfStatus.getListEntry();
 			listEntryId = probandListEntry == null ? null : probandListEntry.getId();
 			ecrfId = ecrf == null ? null : ecrf.getId();
 			visitId = visit != null ? visit.getId() : null;
-			filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, false);
+			filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, repeatIndex, false);
 			ecrfFieldValueBean.setProbandListEntry(probandListEntry);
 			ecrfFieldValueBean.getPaginator().setToFirstPage();
 			ecrfFieldValueBean.getPaginator().updatePSF();
@@ -1225,21 +1288,23 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		ecrfFieldValueBean.updateSection(section);
 		initSpecificSets();
 		password = null;
-		clearFromCache(probandListEntry, ecrf, visit);
+		clearFromCache(probandListEntry, ecrf, visit, repeatIndex);
 		Long listEntryId = probandListEntry == null ? null : probandListEntry.getId();
 		Long ecrfId = ecrf == null ? null : ecrf.getId();
 		Long visitId = visit != null ? visit.getId() : null;
-		filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, true);
+		filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, repeatIndex, true);
 		keepFilterSectionSelection(selectedSection, selectedIndex);
 		if (ecrfStatus == null) {
-			ecrfStatus = WebUtil.getEcrfStatusEntry(listEntryId, ecrfId, visitId);
+			ecrfStatus = WebUtil.getEcrfStatusEntry(listEntryId, ecrfId, visitId, repeatIndex);
 			statusTypes = loadEcrfStatusTypes();
 			ecrfFieldValueBean.setEcrfStatus(ecrfStatus);
 			if (ecrfStatus != null) {
+				ecrfVisitModel.updateRowCount(); // a new entry is a new row of the list
 				ecrf = ecrfStatus.getEcrf();
 				ecrfFieldValueBean.setEcrf(ecrf);
 				visit = ecrfStatus.getVisit();
 				ecrfFieldValueBean.setVisit(visit);
+				ecrfFieldValueBean.setRepeatIndex(repeatIndex);
 				probandListEntry = ecrfStatus.getListEntry();
 				ecrfFieldValueBean.setProbandListEntry(probandListEntry);
 			}
@@ -1253,7 +1318,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		try {
 			signature = WebUtil.getServiceLocator().getTrialService()
 					.verifyEcrfSignature(WebUtil.getAuthentication(), probandListEntry == null ? null : probandListEntry.getId(), ecrf == null ? null : ecrf.getId(),
-							visit != null ? visit.getId() : null);
+							visit != null ? visit.getId() : null, repeatIndex);
 		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
 		} catch (AuthenticationException e) {

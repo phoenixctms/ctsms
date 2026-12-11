@@ -78,6 +78,15 @@ public abstract class EntitySignature extends GraphEnumerator {
 		}
 	}
 
+	// a date just saved is still a java.util.Date in the entity (also when the entity comes from the second level cache).
+	// loaded from the database it is a java.sql.Timestamp, which gives other serialized bytes: always sign the latter
+	private static Date toSignedDate(Date date) {
+		if (date != null && Date.class.equals(date.getClass())) {
+			return new Timestamp(date.getTime());
+		}
+		return date;
+	}
+
 	private static Serializable entityToSerializable(Class entityClass, Object entity) {
 		if (entityClass != null && entity != null) {
 			if (Inventory.class.isAssignableFrom(entityClass)) {
@@ -87,7 +96,7 @@ public abstract class EntitySignature extends GraphEnumerator {
 				Staff staff = ((Staff) entity);
 				if (staff.isPerson()) {
 					PersonContactParticulars personparticulars = staff.getPersonParticulars();
-					return new Serializable[] { staff.getId(), personparticulars.getFirstName(), personparticulars.getLastName(), personparticulars.getDateOfBirth() };
+					return new Serializable[] { staff.getId(), personparticulars.getFirstName(), personparticulars.getLastName(), toSignedDate(personparticulars.getDateOfBirth()) };
 				} else {
 					OrganisationContactParticulars organisationParticulars = staff.getOrganisationParticulars();
 					return new Serializable[] { staff.getId(), organisationParticulars.getOrganisationName() };
@@ -118,7 +127,7 @@ public abstract class EntitySignature extends GraphEnumerator {
 						if (proband.isBlinded()) {
 							return new Serializable[] { proband.getId(), animalParticulars.getAlias() };
 						} else {
-							return new Serializable[] { proband.getId(), animalParticulars.getAnimalName(), animalParticulars.getDateOfBirth() };
+							return new Serializable[] { proband.getId(), animalParticulars.getAnimalName(), toSignedDate(animalParticulars.getDateOfBirth()) };
 						}
 					} else {
 						return new Serializable[] { proband.getId() };
@@ -146,6 +155,8 @@ public abstract class EntitySignature extends GraphEnumerator {
 			} else if (Department.class.isAssignableFrom(entityClass)) {
 				Department department = ((Department) entity);
 				return new Serializable[] { department.getId(), department.getNameL10nKey() };
+			} else if (Date.class.equals(entity.getClass())) {
+				return toSignedDate((Date) entity);
 			} else if (Serializable.class.isAssignableFrom(entityClass)) {
 				return (Serializable) entity;
 			} else if (isTerminal(entityClass)) {
@@ -193,6 +204,7 @@ public abstract class EntitySignature extends GraphEnumerator {
 			}
 			switch (signature.getModule()) {
 				case TRIAL_SIGNATURE:
+				case TRIAL_SIGNATURE_V2:
 					if (signature.getVerified()) {
 						if (signature.getValid()) {
 							return L10nUtil.getMessage(MessageCodes.TRIAL_SIGNATURE_VALID_DESCRIPTION, DefaultMessages.TRIAL_SIGNATURE_VALID_DESCRIPTION,
@@ -208,17 +220,20 @@ public abstract class EntitySignature extends GraphEnumerator {
 								CommonUtil.trialOutVOToString(signature.getTrial()), dateTimeFormat.format(signature.getTimestamp()));
 					}
 				case ECRF_SIGNATURE:
+				case ECRF_SIGNATURE_V2:
 					if (signature.getVerified()) {
 						if (signature.getValid()) {
 							return L10nUtil.getMessage(MessageCodes.ECRF_SIGNATURE_VALID_DESCRIPTION, DefaultMessages.ECRF_SIGNATURE_VALID_DESCRIPTION,
-									ECRFDaoImpl.getUniqueEcrfName(signature.getEcrfStatusEntry().getEcrf(), signature.getEcrfStatusEntry().getVisit()),
+									ECRFDaoImpl.getUniqueEcrfName(signature.getEcrfStatusEntry().getEcrf(), signature.getEcrfStatusEntry().getVisit(),
+											signature.getEcrfStatusEntry().getRepeatIndex()),
 									showProbandName ? CommonUtil.probandOutVOToString(signature.getEcrfStatusEntry().getListEntry().getProband())
 											: Long.toString(signature.getEcrfStatusEntry().getListEntry().getProband().getId()),
 									signeeString, dateTimeFormat.format(signature.getTimestamp()), dateTimeFormat.format(signature.getVerificationTimestamp()),
 									signatureDataBase64String);
 						} else {
 							return L10nUtil.getMessage(MessageCodes.ECRF_SIGNATURE_INVALID_DESCRIPTION, DefaultMessages.ECRF_SIGNATURE_INVALID_DESCRIPTION,
-									ECRFDaoImpl.getUniqueEcrfName(signature.getEcrfStatusEntry().getEcrf(), signature.getEcrfStatusEntry().getVisit()),
+									ECRFDaoImpl.getUniqueEcrfName(signature.getEcrfStatusEntry().getEcrf(), signature.getEcrfStatusEntry().getVisit(),
+											signature.getEcrfStatusEntry().getRepeatIndex()),
 									showProbandName ? CommonUtil.probandOutVOToString(signature.getEcrfStatusEntry().getListEntry().getProband())
 											: Long.toString(signature.getEcrfStatusEntry().getListEntry().getProband().getId()),
 									signeeString,
@@ -226,7 +241,8 @@ public abstract class EntitySignature extends GraphEnumerator {
 						}
 					} else {
 						return L10nUtil.getMessage(MessageCodes.ECRF_SIGNATURE_AVAILABLE, DefaultMessages.ECRF_SIGNATURE_AVAILABLE,
-								ECRFDaoImpl.getUniqueEcrfName(signature.getEcrfStatusEntry().getEcrf(), signature.getEcrfStatusEntry().getVisit()),
+								ECRFDaoImpl.getUniqueEcrfName(signature.getEcrfStatusEntry().getEcrf(), signature.getEcrfStatusEntry().getVisit(),
+											signature.getEcrfStatusEntry().getRepeatIndex()),
 								showProbandName ? CommonUtil.probandOutVOToString(signature.getEcrfStatusEntry().getListEntry().getProband())
 										: Long.toString(signature
 												.getEcrfStatusEntry().getListEntry().getProband().getId()),

@@ -56,19 +56,21 @@ public class ECRFDaoImpl
 	private static final String UNIQUE_ECRF_NAME_REVISION = "{0} - {1} ({2})";
 	EcrfRevisionComparator ECRF_REVISION_COMPARATOR = new EcrfRevisionComparator();
 
-	public static String getUniqueEcrfName(ECRFOutVO ecrfVO, VisitOutVO visitVO) {
+	private final static String LIST_ENTRY_STATUS_ENTRY_ALIAS = "listEntryStatusEntry";
+
+	public static String getUniqueEcrfName(ECRFOutVO ecrfVO, VisitOutVO visitVO, Long repeatIndex) {
 		if (ecrfVO != null && ecrfVO.getTrial() != null) {
 			if (ecrfVO.getRevision() != null && ecrfVO.getRevision().length() > 0) {
-				return MessageFormat.format(UNIQUE_ECRF_NAME_REVISION, ecrfVO.getTrial().getName(), CommonUtil.getEcrfVisitName(ecrfVO, visitVO), ecrfVO.getRevision());
+				return MessageFormat.format(UNIQUE_ECRF_NAME_REVISION, ecrfVO.getTrial().getName(), CommonUtil.getEcrfVisitName(ecrfVO, visitVO, repeatIndex), ecrfVO.getRevision());
 			} else {
-				return MessageFormat.format(UNIQUE_ECRF_NAME, ecrfVO.getTrial().getName(), CommonUtil.getEcrfVisitName(ecrfVO, visitVO));
+				return MessageFormat.format(UNIQUE_ECRF_NAME, ecrfVO.getTrial().getName(), CommonUtil.getEcrfVisitName(ecrfVO, visitVO, repeatIndex));
 			}
 		}
 		return null;
 	}
 
 	private static String getUniqueEcrfName(ECRFOutVO ecrfVO) {
-		return getUniqueEcrfName(ecrfVO, null);
+		return getUniqueEcrfName(ecrfVO, null, null);
 	}
 
 	private static String buildUniqueEcrfNameSql() {
@@ -370,6 +372,12 @@ public class ECRFDaoImpl
 			conjunction.add(Restrictions.isNull("probandGroups.id"));
 		}
 		Criteria visitCriteria = criteriaMap.createCriteria("visits", "ecrfVisits", CriteriaSpecification.LEFT_JOIN);
+		// one row per entry of this subject (repeatable eCRFs can have several per visit), one row if there is none yet:
+		ecrfCriteria.createCriteria("ecrfStatusEntries", LIST_ENTRY_STATUS_ENTRY_ALIAS, CriteriaSpecification.LEFT_JOIN,
+				Restrictions.and(Restrictions.eq(LIST_ENTRY_STATUS_ENTRY_ALIAS + ".listEntry.id", probandListEntryId.longValue()),
+						Restrictions.or(
+								Restrictions.and(Restrictions.isNull(LIST_ENTRY_STATUS_ENTRY_ALIAS + ".visit.id"), Restrictions.isNull(visitCriteria.getAlias() + ".id")),
+								Restrictions.eqProperty(LIST_ENTRY_STATUS_ENTRY_ALIAS + ".visit.id", visitCriteria.getAlias() + ".id"))));
 		DetachedCriteria subQuery = DetachedCriteria.forClass(ECRFStatusEntryImpl.class, "ecrfStatusEntry"); // IMPL!!!!
 		subQuery.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
 		subQuery.add(Restrictions.eqProperty("ecrf.id", ecrfCriteria.getAlias() + ".id"));
@@ -387,7 +395,8 @@ public class ECRFDaoImpl
 		if (ecrfStatusTypeId != null || valueLockdown != null || done != null || validated != null || review != null || verified != null) {
 			subQuery = DetachedCriteria.forClass(ECRFStatusEntryImpl.class, "ecrfStatusEntry"); // IMPL!!!!
 			subQuery.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
-			subQuery.add(Restrictions.eqProperty("ecrf.id", ecrfCriteria.getAlias() + ".id"));
+			// the status of the row's entry (not of any entry of the eCRF):
+			subQuery.add(Restrictions.eqProperty("ecrfStatusEntry.id", LIST_ENTRY_STATUS_ENTRY_ALIAS + ".id"));
 			DetachedCriteria ecrfStatusTypeCriteria = subQuery.createCriteria("status");
 			if (ecrfStatusTypeId != null) {
 				ecrfStatusTypeCriteria.add(Restrictions.idEq(ecrfStatusTypeId.longValue()));
@@ -424,12 +433,14 @@ public class ECRFDaoImpl
 		ProjectionList proj = Projections.projectionList();
 		proj.add(Projections.id());
 		proj.add(Projections.property(visitCriteria.getAlias() + ".id"));
+		proj.add(Projections.property(LIST_ENTRY_STATUS_ENTRY_ALIAS + "." + CriteriaUtil.REPEAT_INDEX_PROPERTY));
 		if (projectioncriteria != null) {
 			//projectioncriteria
 			//		.addOrder(psf.getSortOrder() ? Order.asc(sortFieldAssociationPath.getPropertyName()) : Order.desc(sortFieldAssociationPath.getPropertyName()));
 			proj.add(Projections.property(sortFieldAssociationPath.getFullQualifiedPropertyName()));
 			proj.add(Projections.property(visitCriteria.getAlias() + ".token"));
 			visitCriteria.addOrder(Order.asc("token"));
+			ecrfCriteria.addOrder(Order.asc(LIST_ENTRY_STATUS_ENTRY_ALIAS + "." + CriteriaUtil.REPEAT_INDEX_PROPERTY));
 		}
 		ecrfCriteria.setProjection(Projections.distinct(proj));
 		//ecrfCriteria.setProjection(proj);
@@ -438,9 +449,16 @@ public class ECRFDaoImpl
 		while (it.hasNext()) {
 			Object[] row = (Object[]) it.next();
 			Long visitId = (Long) row[1];
+			ECRF ecrf = this.load((Long) (row)[0]);
+			Long repeatIndex = (Long) row[2];
+			if (repeatIndex == null && ecrf.isRepeatable()) {
+				// no entry yet: the row is the first one
+				repeatIndex = 0l;
+			}
 			result.add(new Object[] {
-					this.load((Long) (row)[0]),
-					visitId != null ? this.getVisitDao().load(visitId) : null
+					ecrf,
+					visitId != null ? this.getVisitDao().load(visitId) : null,
+					repeatIndex
 			});
 		}
 		return result;

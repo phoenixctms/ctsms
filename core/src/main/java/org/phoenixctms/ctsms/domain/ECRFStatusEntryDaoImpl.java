@@ -100,7 +100,7 @@ public class ECRFStatusEntryDaoImpl
 	}
 
 	@Override
-	protected ECRFStatusEntry handleFindByListEntryEcrfVisit(Long probandListEntryId, Long ecrfId, Long visitId) throws Exception {
+	protected ECRFStatusEntry handleFindByListEntryEcrfVisit(Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex) throws Exception {
 		org.hibernate.Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
 		ecrfStatusEntryCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
 		if (visitId != null) {
@@ -108,6 +108,7 @@ public class ECRFStatusEntryDaoImpl
 		} else {
 			ecrfStatusEntryCriteria.add(Restrictions.isNull("visit.id"));
 		}
+		CriteriaUtil.applyRepeatIndex(ecrfStatusEntryCriteria, repeatIndex);
 		ecrfStatusEntryCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
 		ecrfStatusEntryCriteria.setMaxResults(1);
 		return (ECRFStatusEntry) ecrfStatusEntryCriteria.uniqueResult();
@@ -131,7 +132,7 @@ public class ECRFStatusEntryDaoImpl
 	}
 
 	@Override
-	protected Collection<ECRFStatusEntry> handleFindByTrialListEntryEcrfVisitValidationStatus(Long trialId, Long probandListEntryId, Long ecrfId, Long visitId,
+	protected Collection<ECRFStatusEntry> handleFindByTrialListEntryEcrfVisitValidationStatus(Long trialId, Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex,
 			ECRFValidationStatus validationStatus, PSFVO psf) throws Exception {
 		org.hibernate.Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRFStatusEntry.class, ecrfStatusEntryCriteria);
@@ -149,6 +150,7 @@ public class ECRFStatusEntryDaoImpl
 			} else {
 				ecrfStatusEntryCriteria.add(Restrictions.isNull("visit.id"));
 			}
+			CriteriaUtil.applyOptionalRepeatIndex(ecrfStatusEntryCriteria, repeatIndex);
 		}
 		if (validationStatus != null) {
 			ecrfStatusEntryCriteria.add(Restrictions.eq("validationStatus", validationStatus));
@@ -158,7 +160,7 @@ public class ECRFStatusEntryDaoImpl
 	}
 
 	@Override
-	protected long handleGetCount(Long probandListEntryId, Long ecrfId, Long visitId, Long ecrfStatusTypeId, Boolean valueLockdown, Boolean done, Boolean validated,
+	protected long handleGetCount(Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, Long ecrfStatusTypeId, Boolean valueLockdown, Boolean done, Boolean validated,
 			Boolean review, Boolean verified)
 			throws Exception {
 		org.hibernate.Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
@@ -172,6 +174,7 @@ public class ECRFStatusEntryDaoImpl
 			} else {
 				ecrfStatusEntryCriteria.add(Restrictions.isNull("visit.id"));
 			}
+			CriteriaUtil.applyOptionalRepeatIndex(ecrfStatusEntryCriteria, repeatIndex);
 		}
 		applyEcrfStatusTypeCriterions(ecrfStatusEntryCriteria, ecrfStatusTypeId, valueLockdown, done, validated, review, verified);
 		return (Long) ecrfStatusEntryCriteria.setProjection(Projections.rowCount()).uniqueResult();
@@ -218,6 +221,21 @@ public class ECRFStatusEntryDaoImpl
 		return (Long) ecrfStatusEntryCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
 
+	@Override
+	protected Long handleGetMaxRepeatIndex(Long probandListEntryId, Long ecrfId, Long visitId) throws Exception {
+		org.hibernate.Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
+		if (probandListEntryId != null) {
+			ecrfStatusEntryCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
+		}
+		ecrfStatusEntryCriteria.add(Restrictions.eq("ecrf.id", ecrfId.longValue()));
+		if (visitId != null) {
+			ecrfStatusEntryCriteria.add(Restrictions.eq("visit.id", visitId.longValue()));
+		} else {
+			ecrfStatusEntryCriteria.add(Restrictions.isNull("visit.id"));
+		}
+		return (Long) ecrfStatusEntryCriteria.setProjection(Projections.max(CriteriaUtil.REPEAT_INDEX_PROPERTY)).uniqueResult();
+	}
+
 	/**
 	 * Retrieves the entity object that is associated with the specified value object
 	 * from the object store. If no such entity object exists in the object store,
@@ -233,7 +251,7 @@ public class ECRFStatusEntryDaoImpl
 
 	/**
 	 * One row per eCRF status entry of probands on the trial who already have a status entry:
-	 * list entry id, proband group id, proband id, eCRF id, visit id, status type id, done, modified timestamp.
+	 * list entry id, proband group id, proband id, eCRF id, visit id, status type id, done, modified timestamp, repeat index.
 	 * Visit and proband group are left joined, so a missing visit or group stays null.
 	 */
 	@SuppressWarnings("unchecked")
@@ -261,6 +279,7 @@ public class ECRFStatusEntryDaoImpl
 		projection.add(Projections.property("statusType.id"));
 		projection.add(Projections.property("statusType.done"));
 		projection.add(Projections.property("statusEntry.modifiedTimestamp"));
+		projection.add(Projections.property("statusEntry." + CriteriaUtil.REPEAT_INDEX_PROPERTY));
 		criteria.setProjection(projection);
 		return criteria.list();
 	}

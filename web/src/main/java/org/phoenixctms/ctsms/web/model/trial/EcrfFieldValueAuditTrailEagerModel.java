@@ -51,7 +51,7 @@ public class EcrfFieldValueAuditTrailEagerModel extends EagerDataModelBase<ECRFF
 		if (status != null) {
 			try {
 				return WebUtil.getServiceLocator().getTrialService()
-						.getEcrfFieldValue(WebUtil.getAuthentication(), status.getListEntry().getId(), status.getVisit() != null ? status.getVisit().getId() : null,
+						.getEcrfFieldValue(WebUtil.getAuthentication(), status.getListEntry().getId(), status.getVisit() != null ? status.getVisit().getId() : null, status.getRepeatIndex(),
 								status.getEcrfField().getId(), status.getIndex(), true, false,
 								new PSFVO(INITIAL_PSF))
 						.getPageValues();
