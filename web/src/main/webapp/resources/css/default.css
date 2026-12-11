@@ -592,6 +592,19 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	white-space: nowrap;
 }
 
+/* section list: the selected section in the theme's active colour (--ctsms-active-color, see common.js) instead of
+   the highlight colour, sections with hidden unsaved values in a lighter shade of it (the colour that marks
+   unsaved field values) */
+.ctsms-ecrf-section-filter-panel .ui-selectonemenu-items tr.ui-state-highlight {
+	background: color-mix(in srgb, var(--ctsms-active-color, transparent) 40%, transparent);
+	border-color: var(--ctsms-active-color, currentColor);
+	color: inherit;
+}
+
+.ctsms-ecrf-section-filter-panel .ui-selectonemenu-items tr:has(.ctsms-ecrf-section-drafts):not(.ui-state-highlight) {
+	background: color-mix(in srgb, var(--ctsms-active-color, transparent) 15%, transparent);
+}
+
 .ctsms-ecrf-section-drafts .ui-icon {
 	display: inline-block;
 	vertical-align: middle;
