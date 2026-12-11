@@ -21,7 +21,8 @@
 			<script type="text/javascript">
 	    	<ui:repeat value="#{applicationScopeBean.mapToList(applicationScopeBean.jsValues)}" var="jsvalue">
 	    	var #{jsvalue.key} = #{jsvalue.value};</ui:repeat>
-	    	
+	    	var CSRF_TOKEN = '#{sessionScopeBean.csrfToken}';
+
 	    	<ui:insert name="javascript"></ui:insert>
 			</script>
 		</f:facet>

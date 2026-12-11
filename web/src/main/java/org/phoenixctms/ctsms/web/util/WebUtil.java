@@ -122,6 +122,8 @@ public final class WebUtil {
 	public final static int FACES_INITIAL_ROW_INDEX = 0;
 	private final static String REFERER_HEADER_NAME = "Referer";
 	private final static String USER_AGENT_HEADER_NAME = "User-Agent";
+	public final static String CSRF_TOKEN_HEADER_NAME = "X-CSRF-Token";
+	public final static String CSRF_TOKEN_PARAM_NAME = "csrftoken";
 	private final static String FORWARDED_PROTO_HEADER_NAME = "X-Forwarded-Proto";
 	private final static String TRUSTED_DEVICE_COOKIE_NAME_PREFIX = "ctsms_device_";
 	private final static String UNLOCK_KEY_COOKIE_NAME_PREFIX = "ctsms_unlock_";
@@ -4016,6 +4018,22 @@ public final class WebUtil {
 			return (SessionScopeBean) session.getAttribute("sessionScopeBean");
 		}
 		return null;
+	}
+
+	/**
+	 * The request carries the CSRF token of the session, as header (ajax) or as form field.
+	 */
+	public static boolean isCsrfTokenValid(HttpServletRequest request, SessionScopeBean sessionScopeBean) {
+		if (request != null && sessionScopeBean != null) {
+			String token = request.getHeader(CSRF_TOKEN_HEADER_NAME);
+			if (CommonUtil.isEmptyString(token)) {
+				token = request.getParameter(CSRF_TOKEN_PARAM_NAME);
+			}
+			if (!CommonUtil.isEmptyString(token)) {
+				return MessageDigest.isEqual(token.getBytes(StandardCharsets.UTF_8), sessionScopeBean.getCsrfToken().getBytes(StandardCharsets.UTF_8));
+			}
+		}
+		return false;
 	}
 
 	public static String getLabelEmphasized(String label) {

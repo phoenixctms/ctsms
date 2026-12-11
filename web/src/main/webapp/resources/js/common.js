@@ -1568,6 +1568,13 @@ function storeTabIndexParam(index) {
 	}
 }
 
+// requests that change something carry the CSRF token of the session (CsrfFilter), never to another host:
+jQuery.ajaxPrefilter(function(options, originalOptions, jqXHR) {
+	if (!options.crossDomain && options.type && options.type.toUpperCase() == 'POST') {
+		jqXHR.setRequestHeader(CSRF_TOKEN_HEADER_NAME, CSRF_TOKEN);
+	}
+});
+
 var _buildTabWidgetVar = null;
 var _sendingBuildTab = null;
 
