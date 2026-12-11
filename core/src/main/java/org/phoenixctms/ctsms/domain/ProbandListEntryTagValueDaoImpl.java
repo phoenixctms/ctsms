@@ -12,6 +12,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 
 import org.hibernate.criterion.CriteriaSpecification;
@@ -82,6 +83,29 @@ public class ProbandListEntryTagValueDaoImpl
 			return fieldCriteria;
 		}
 		return null;
+	}
+
+	/**
+	 * The selected values of the trial's proband list attributes: tag id, selection set value id, proband id.
+	 */
+	@SuppressWarnings("unchecked")
+	public List<Object[]> findTrialSelectionRows(Long trialId) {
+		org.hibernate.Criteria listEntryTagValueCriteria = createListEntryTagValueCriteria();
+		listEntryTagValueCriteria.createAlias("listEntry", "listEntry", CriteriaSpecification.INNER_JOIN);
+		listEntryTagValueCriteria.createAlias("tag", "tag", CriteriaSpecification.INNER_JOIN);
+		listEntryTagValueCriteria.createAlias("value", "inputFieldValue", CriteriaSpecification.INNER_JOIN);
+		listEntryTagValueCriteria.createAlias("inputFieldValue.selectionValues", "selectionValue", CriteriaSpecification.INNER_JOIN);
+		if (trialId != null) {
+			listEntryTagValueCriteria.add(Restrictions.eq("listEntry.trial.id", trialId.longValue()));
+		}
+		listEntryTagValueCriteria.setProjection(Projections.projectionList()
+				.add(Projections.property("tag.id"))
+				.add(Projections.property("selectionValue.id"))
+				.add(Projections.property("listEntry.proband.id")));
+		listEntryTagValueCriteria.addOrder(Order.asc("tag.position"));
+		listEntryTagValueCriteria.addOrder(Order.asc("selectionValue.id"));
+		listEntryTagValueCriteria.addOrder(Order.asc("listEntry.id"));
+		return listEntryTagValueCriteria.list();
 	}
 
 	private org.hibernate.Criteria createListEntryTagValueCriteria() {

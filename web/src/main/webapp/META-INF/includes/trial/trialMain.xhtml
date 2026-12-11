@@ -440,6 +440,64 @@
 								</p:tooltip>
 							</h:panelGroup>
 							<p:message for="blockingPeriodDays" />
+							<h:outputLabel for="recruitmentTarget"
+								value="#{triallabels.trial_recruitment_target_label}" />
+							<h:panelGroup>
+								<p:spinner id="recruitmentTarget"
+									value="#{trialBean.in.recruitmentTarget}"
+									styleClass="ctsms-spinner" required="false" min="1"
+									label="#{triallabels.trial_recruitment_target}">
+								</p:spinner>
+								<p:tooltip rendered="#{enableTooltips}" for="recruitmentTarget">
+									<h:outputText
+										value="#{triallabels.trial_recruitment_target_tooltip}"
+										escape="false" />
+								</p:tooltip>
+							</h:panelGroup>
+							<p:message for="recruitmentTarget" />
+							<h:outputLabel />
+							<h:outputText value="" />
+							<h:outputLabel />
+							<h:outputLabel for="recruitmentStart"
+								value="#{triallabels.trial_recruitment_start_label}" />
+							<h:panelGroup>
+								<p:calendar id="recruitmentStart"
+									value="#{trialBean.in.recruitmentStart}" required="false"
+									label="#{triallabels.trial_recruitment_start}"
+									pattern="#{sessionScopeBean.inputDatePattern}"
+									yearRange="#{applicationScopeBean.calendarYearRange}"
+									showWeek="true" navigator="true"
+									locale="#{sessionScopeBean.locale}"
+									styleClass="ctsms-calendar-date">
+									<f:converter converterId="ctsms.Date" />
+									<f:attribute name="timeZone" value="#{applicationScopeBean.defaultTimeZone}" />
+								</p:calendar>
+								<p:tooltip rendered="#{enableTooltips}" for="recruitmentStart">
+									<h:outputText value="#{triallabels.trial_recruitment_start_tooltip}"
+										escape="false" />
+								</p:tooltip>
+							</h:panelGroup>
+							<p:message for="recruitmentStart" />
+							<h:outputLabel for="recruitmentEnd"
+								value="#{triallabels.trial_recruitment_end_label}" />
+							<h:panelGroup>
+								<p:calendar id="recruitmentEnd"
+									value="#{trialBean.in.recruitmentEnd}" required="false"
+									label="#{triallabels.trial_recruitment_end}"
+									pattern="#{sessionScopeBean.inputDatePattern}"
+									yearRange="#{applicationScopeBean.calendarYearRange}"
+									showWeek="true" navigator="true"
+									locale="#{sessionScopeBean.locale}"
+									styleClass="ctsms-calendar-date">
+									<f:converter converterId="ctsms.Date" />
+									<f:attribute name="timeZone" value="#{applicationScopeBean.defaultTimeZone}" />
+								</p:calendar>
+								<p:tooltip rendered="#{enableTooltips}" for="recruitmentEnd">
+									<h:outputText value="#{triallabels.trial_recruitment_end_tooltip}"
+										escape="false" />
+								</p:tooltip>
+							</h:panelGroup>
+							<p:message for="recruitmentEnd" />
 						</h:panelGrid>
 						<h:panelGrid columns="1" cellpadding="0"
 							styleClass="ctsms-input-panelgrid"

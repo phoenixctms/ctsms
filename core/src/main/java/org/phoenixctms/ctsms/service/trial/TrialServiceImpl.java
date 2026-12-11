@@ -16,10 +16,12 @@ import java.text.MessageFormat;
 import java.text.ParsePosition;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -166,6 +168,8 @@ import org.phoenixctms.ctsms.vo.ECRFFieldOutVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldStatusEntryInVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldStatusEntryOutVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldStatusQueueCountVO;
+import org.phoenixctms.ctsms.vo.ECRFFieldStatusTrendVO;
+import org.phoenixctms.ctsms.vo.ECRFMatrixCellVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldValueInVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldValueJsonVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO;
@@ -204,6 +208,7 @@ import org.phoenixctms.ctsms.vo.ProbandListEntryInVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryTagInVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryTagOutVO;
+import org.phoenixctms.ctsms.vo.ProbandListEntryTagSelectionVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryTagValueInVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryTagValueJsonVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryTagValueOutVO;
@@ -2102,6 +2107,12 @@ public class TrialServiceImpl
 					throw L10nUtil.initServiceException(ServiceExceptionCodes.TRIAL_BLOCKING_PERIOD_EXPLICIT_DAYS_LESS_THAN_ONE);
 				}
 			}
+		}
+		if (trialIn.getRecruitmentTarget() != null && trialIn.getRecruitmentTarget() < 1) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.TRIAL_RECRUITMENT_TARGET_LESS_THAN_ONE);
+		}
+		if (trialIn.getRecruitmentStart() != null && trialIn.getRecruitmentEnd() != null && trialIn.getRecruitmentEnd().compareTo(trialIn.getRecruitmentStart()) <= 0) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.TRIAL_RECRUITMENT_END_BEFORE_START);
 		}
 		if (!CommonUtil.isEmptyString(trialIn.getProbandAliasFormat())) {
 			try {
@@ -10951,6 +10962,195 @@ public class TrialServiceImpl
 		} catch (ServiceException e) {
 			// already end state
 		}
+	}
+
+	/**
+	 * One cell per proband, eCRF and visit that is expected for the proband's group. Repeatable eCRFs: the status of the first
+	 * form not done yet, else of the last one, and the number of forms.
+	 */
+	@Override
+	protected Collection<ECRFMatrixCellVO> handleGetEcrfMatrix(AuthenticationVO auth, Long trialId, Long probandDepartmentId) throws Exception {
+		CheckIDUtil.checkTrialId(trialId, this.getTrialDao());
+		if (probandDepartmentId != null) {
+			CheckIDUtil.checkDepartmentId(probandDepartmentId, this.getDepartmentDao());
+		}
+		HashMap<String, List<Object[]>> statusRows = new HashMap<String, List<Object[]>>();
+		Iterator<Object[]> statusIt = ServiceUtil.unwrapDao(this.getECRFStatusEntryDao(), ECRFStatusEntryDaoImpl.class).findTrialProgressStatusRows(trialId, probandDepartmentId)
+				.iterator();
+		while (statusIt.hasNext()) {
+			Object[] row = statusIt.next();
+			String key = toLongValue(row[0]) + ":" + toLongValue(row[3]) + ":" + toLong(row[4]);
+			List<Object[]> forms = statusRows.get(key);
+			if (forms == null) {
+				forms = new ArrayList<Object[]>();
+				statusRows.put(key, forms);
+			}
+			forms.add(row);
+		}
+		ArrayList<ECRF> ecrfs = new ArrayList<ECRF>();
+		HashMap<Long, List<Visit>> ecrfVisits = new HashMap<Long, List<Visit>>();
+		Iterator ecrfIt = this.getECRFDao().findByTrialGroupVisitActiveSorted(trialId, null, null, true, true, null).iterator();
+		while (ecrfIt.hasNext()) {
+			ECRF ecrf = (ECRF) ecrfIt.next();
+			ecrfs.add(ecrf);
+			ArrayList<Visit> visits = new ArrayList<Visit>(ecrf.getVisits());
+			if (visits.isEmpty()) {
+				visits.add(null);
+			} else {
+				Collections.sort(visits, new EntityIDComparator<Visit>(false));
+			}
+			ecrfVisits.put(ecrf.getId(), visits);
+		}
+		ArrayList<ECRFMatrixCellVO> result = new ArrayList<ECRFMatrixCellVO>();
+		Iterator<Object[]> listEntryIt = ServiceUtil.unwrapDao(this.getProbandListEntryDao(), ProbandListEntryDaoImpl.class).findTrialRows(trialId, probandDepartmentId).iterator();
+		while (listEntryIt.hasNext()) {
+			Object[] listEntry = listEntryIt.next();
+			Iterator<ECRF> it = ecrfs.iterator();
+			while (it.hasNext()) {
+				ECRF ecrf = it.next();
+				if (!ecrfAppliesToListEntryGroup(ecrf, toLong(listEntry[3]))) {
+					continue;
+				}
+				Iterator<Visit> visitIt = ecrfVisits.get(ecrf.getId()).iterator();
+				while (visitIt.hasNext()) {
+					Visit visit = visitIt.next();
+					ECRFMatrixCellVO cell = new ECRFMatrixCellVO();
+					cell.setListEntryId(toLongValue(listEntry[0]));
+					cell.setPosition(toLongValue(listEntry[1]));
+					cell.setProbandId(toLongValue(listEntry[2]));
+					cell.setEcrfId(ecrf.getId());
+					cell.setEcrfName(ecrf.getName());
+					cell.setVisitId(visit != null ? visit.getId() : null);
+					cell.setVisitToken(visit != null ? visit.getToken() : null);
+					cell.setFormCount(0l);
+					List<Object[]> forms = statusRows.get(toLongValue(listEntry[0]) + ":" + ecrf.getId() + ":" + cell.getVisitId());
+					if (forms != null) {
+						cell.setFormCount(forms.size());
+						Object[] shown = null;
+						Iterator<Object[]> formIt = forms.iterator();
+						while (formIt.hasNext()) {
+							Object[] form = formIt.next();
+							if (shown == null || isMatrixFormShownInstead(form, shown)) {
+								shown = form;
+							}
+						}
+						cell.setStatusId(toLong(shown[5]));
+					}
+					result.add(cell);
+				}
+			}
+		}
+		return result;
+	}
+
+	/**
+	 * Per queue and week (its Monday), without gaps until the current week: issues opened, issues resolved and issues open at the end of
+	 * the week. An issue is open while the last status of the field (form, visit, index) is not a resolved one. Status entries without an
+	 * issue (annotations, successful validations) do not count.
+	 */
+	@Override
+	protected Collection<ECRFFieldStatusTrendVO> handleGetEcrfFieldStatusTrend(AuthenticationVO auth, Long trialId, Long probandDepartmentId) throws Exception {
+		CheckIDUtil.checkTrialId(trialId, this.getTrialDao());
+		if (probandDepartmentId != null) {
+			CheckIDUtil.checkDepartmentId(probandDepartmentId, this.getDepartmentDao());
+		}
+		HashSet<String> open = new HashSet<String>();
+		TreeMap<ECRFFieldStatusQueue, TreeMap<Date, long[]>> changes = new TreeMap<ECRFFieldStatusQueue, TreeMap<Date, long[]>>();
+		Iterator<Object[]> it = ServiceUtil.unwrapDao(this.getECRFFieldStatusEntryDao(), ECRFFieldStatusEntryDaoImpl.class).findTrialTrendRows(trialId, probandDepartmentId)
+				.iterator();
+		while (it.hasNext()) {
+			Object[] row = it.next();
+			ECRFFieldStatusQueue queue = (ECRFFieldStatusQueue) row[5];
+			boolean resolved = Boolean.TRUE.equals(row[6]);
+			String key = row[0] + ":" + row[1] + ":" + row[2] + ":" + row[3] + ":" + row[4] + ":" + queue;
+			if (resolved ? !open.remove(key) : !open.add(key)) {
+				continue; // neither opened nor resolved
+			}
+			TreeMap<Date, long[]> weeks = changes.get(queue);
+			if (weeks == null) {
+				weeks = new TreeMap<Date, long[]>();
+				changes.put(queue, weeks);
+			}
+			Date week = getMonday((Date) row[7]);
+			long[] counts = weeks.get(week);
+			if (counts == null) {
+				counts = new long[2];
+				weeks.put(week, counts);
+			}
+			counts[resolved ? 1 : 0]++;
+		}
+		Date currentWeek = getMonday(new Date());
+		ArrayList<ECRFFieldStatusTrendVO> result = new ArrayList<ECRFFieldStatusTrendVO>();
+		Iterator<Entry<ECRFFieldStatusQueue, TreeMap<Date, long[]>>> queueIt = changes.entrySet().iterator();
+		while (queueIt.hasNext()) {
+			Entry<ECRFFieldStatusQueue, TreeMap<Date, long[]>> queueWeeks = queueIt.next();
+			GregorianCalendar week = new GregorianCalendar();
+			week.setTime(queueWeeks.getValue().firstKey());
+			long openCount = 0l;
+			while (!week.getTime().after(currentWeek)) {
+				long[] counts = queueWeeks.getValue().get(week.getTime());
+				ECRFFieldStatusTrendVO trend = new ECRFFieldStatusTrendVO();
+				trend.setQueue(queueWeeks.getKey());
+				trend.setWeek(week.getTime());
+				trend.setOpened(counts != null ? counts[0] : 0l);
+				trend.setResolved(counts != null ? counts[1] : 0l);
+				openCount += trend.getOpened() - trend.getResolved();
+				trend.setOpen(openCount);
+				result.add(trend);
+				week.add(Calendar.DAY_OF_MONTH, 7);
+			}
+		}
+		return result;
+	}
+
+	// the first form that is not done (lowest repeat index), else the last one modified
+	private static boolean isMatrixFormShownInstead(Object[] form, Object[] shown) {
+		boolean formDone = Boolean.TRUE.equals(form[6]);
+		boolean shownDone = Boolean.TRUE.equals(shown[6]);
+		if (formDone != shownDone) {
+			return !formDone;
+		} else if (!formDone) {
+			return form[8] != null && shown[8] != null && toLongValue(form[8]) < toLongValue(shown[8]);
+		}
+		return ((Date) form[7]).after((Date) shown[7]);
+	}
+
+	private static Date getMonday(Date date) {
+		GregorianCalendar monday = new GregorianCalendar();
+		monday.setTime(DateCalc.getStartOfDay(date));
+		monday.add(Calendar.DAY_OF_MONTH, -((monday.get(Calendar.DAY_OF_WEEK) + 5) % 7));
+		return monday.getTime();
+	}
+
+	@Override
+	protected Collection<ProbandListEntryTagSelectionVO> handleGetProbandListEntryTagSelections(AuthenticationVO auth, Long trialId) throws Exception {
+		CheckIDUtil.checkTrialId(trialId, this.getTrialDao());
+		ProbandListEntryTagDao probandListEntryTagDao = this.getProbandListEntryTagDao();
+		InputFieldSelectionSetValueDao inputFieldSelectionSetValueDao = this.getInputFieldSelectionSetValueDao();
+		HashMap<Long, String> tagNames = new HashMap<Long, String>();
+		HashMap<Long, String> valueNames = new HashMap<Long, String>();
+		ArrayList<ProbandListEntryTagSelectionVO> result = new ArrayList<ProbandListEntryTagSelectionVO>();
+		Iterator<Object[]> it = ServiceUtil.unwrapDao(this.getProbandListEntryTagValueDao(), ProbandListEntryTagValueDaoImpl.class).findTrialSelectionRows(trialId).iterator();
+		while (it.hasNext()) {
+			Object[] row = it.next();
+			Long tagId = toLong(row[0]);
+			Long valueId = toLong(row[1]);
+			if (!tagNames.containsKey(tagId)) {
+				ProbandListEntryTagOutVO tagVO = probandListEntryTagDao.toProbandListEntryTagOutVO(probandListEntryTagDao.load(tagId));
+				tagNames.put(tagId, CommonUtil.isEmptyString(tagVO.getTitle()) ? tagVO.getField().getName() : tagVO.getTitle());
+			}
+			if (!valueNames.containsKey(valueId)) {
+				valueNames.put(valueId, inputFieldSelectionSetValueDao.toInputFieldSelectionSetValueOutVO(inputFieldSelectionSetValueDao.load(valueId)).getName());
+			}
+			ProbandListEntryTagSelectionVO selection = new ProbandListEntryTagSelectionVO();
+			selection.setTagId(tagId);
+			selection.setTagName(tagNames.get(tagId));
+			selection.setValueId(valueId);
+			selection.setValueName(valueNames.get(valueId));
+			selection.setProbandId(toLongValue(row[2]));
+			result.add(selection);
+		}
+		return result;
 	}
 
 	@Override

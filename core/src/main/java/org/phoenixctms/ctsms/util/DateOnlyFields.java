@@ -14,6 +14,7 @@ import org.phoenixctms.ctsms.vo.CvPositionInVO;
 import org.phoenixctms.ctsms.vo.CvPositionOutVO;
 import org.phoenixctms.ctsms.vo.CvPositionPDFVO;
 import org.phoenixctms.ctsms.vo.DateCountVO;
+import org.phoenixctms.ctsms.vo.ECRFFieldStatusTrendVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldValueInVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldValueJsonVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO;
@@ -37,6 +38,8 @@ import org.phoenixctms.ctsms.vo.StaffInVO;
 import org.phoenixctms.ctsms.vo.StaffOutVO;
 import org.phoenixctms.ctsms.vo.TimelineEventInVO;
 import org.phoenixctms.ctsms.vo.TimelineEventOutVO;
+import org.phoenixctms.ctsms.vo.TrialInVO;
+import org.phoenixctms.ctsms.vo.TrialOutVO;
 
 /**
  * VO properties holding date-only values (calendar days): DATE columns and days computed by the services.
@@ -59,6 +62,7 @@ public final class DateOnlyFields {
 		addDateOnlyFields(CvPositionOutVO.class, "start", "stop");
 		addDateOnlyFields(CvPositionPDFVO.class, "start", "stop");
 		addDateOnlyFields(DateCountVO.class, "date");
+		addDateOnlyFields(ECRFFieldStatusTrendVO.class, "week");
 		addDateOnlyFields(ECRFFieldValueInVO.class, "dateValue");
 		addDateOnlyFields(ECRFFieldValueJsonVO.class, "dateValue");
 		addDateOnlyFields(ECRFFieldValueOutVO.class, "dateValue");
@@ -82,6 +86,8 @@ public final class DateOnlyFields {
 		addDateOnlyFields(StaffOutVO.class, "dateOfBirth");
 		addDateOnlyFields(TimelineEventInVO.class, "start", "stop");
 		addDateOnlyFields(TimelineEventOutVO.class, "start", "stop", "reminderStart");
+		addDateOnlyFields(TrialInVO.class, "recruitmentStart", "recruitmentEnd");
+		addDateOnlyFields(TrialOutVO.class, "recruitmentStart", "recruitmentEnd");
 	}
 
 	private static void addDateOnlyFields(Class vo, String... fieldNames) {

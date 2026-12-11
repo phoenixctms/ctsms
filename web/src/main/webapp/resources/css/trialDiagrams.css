@@ -1,0 +1,63 @@
+/* in addition to activityDiagrams.css */
+.ctsms-trial-diagram .ctsms-activity-diagram-body {
+	justify-content: center;
+}
+
+.ctsms-trial-diagram-title {
+	margin: 10px 0 4px 0;
+	font-weight: bold;
+	text-align: center;
+}
+
+.ctsms-trial-diagram-swatch {
+	background-color: #ffffff;
+	border: 1px solid #a0a0a0;
+	box-sizing: border-box;
+}
+
+.ctsms-trial-diagram-hatched {
+	background-image: linear-gradient(to top left, #ffffff 44%, #a0a0a0 45%, #a0a0a0 55%, #ffffff 56%);
+}
+
+.ctsms-trial-diagram-line {
+	fill: none;
+	stroke-width: 2px;
+}
+
+.ctsms-trial-diagram-plan {
+	fill: none;
+	stroke: #808080;
+	stroke-width: 2px;
+	stroke-dasharray: 6, 4;
+}
+
+.ctsms-trial-diagram-rate {
+	min-width: 150px;
+	padding: 4px 24px 4px 4px;
+	font-size: 11px;
+}
+
+.ctsms-trial-diagram-rate-value {
+	font-size: 20px;
+	font-weight: bold;
+}
+
+/* scrolls in both directions, below the column labels */
+.ctsms-trial-matrix {
+	overflow: auto;
+	min-width: 0;
+	max-height: 600px;
+	padding-right: 20px; /* for the scroll bar */
+}
+
+.ctsms-trial-matrix canvas {
+	display: block;
+}
+
+.ctsms-trial-matrix-header {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background-color: #ffffff;
+	border-bottom: 1px solid #191919;
+}

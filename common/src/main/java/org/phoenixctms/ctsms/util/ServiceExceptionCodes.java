@@ -826,6 +826,8 @@ public interface ServiceExceptionCodes {
 	public static final String STRATIFICATION_PROBAND_LIST_ENTRY_TAG_VALUE_REQUIRED = "stratification_proband_list_entry_tag_value_required";
 	public static final String MISSING_STRATIFICATION_RANDOMIZATION_LIST = "missing_stratification_randomization_list";
 	public static final String RANDOMIZATION_PROBAND_LIST_ENTRY_REQUIRED = "randomization_proband_list_entry_required";
+	public static final String TRIAL_RECRUITMENT_TARGET_LESS_THAN_ONE = "trial_recruitment_target_less_than_one";
+	public static final String TRIAL_RECRUITMENT_END_BEFORE_START = "trial_recruitment_end_before_start";
 	public static final String TRIAL_BLOCKING_PERIOD_REQUIRED = "trial_blocking_period_required";
 	public static final String TRIAL_BLOCKING_PERIOD_EXPLICIT_DAYS_REQUIRED = "trial_blocking_period_explicit_days_required";
 	public static final String TRIAL_BLOCKING_PERIOD_EXPLICIT_DAYS_LESS_THAN_ONE = "trial_blocking_period_explicit_days_less_than_one";

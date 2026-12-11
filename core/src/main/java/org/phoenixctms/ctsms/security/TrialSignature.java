@@ -66,6 +66,11 @@ public class TrialSignature extends EntitySignature {
 		addFieldToMap(FIELDS_BLACKLIST_MAP, DutyRosterTurn.class, null);
 		addFieldToMap(FIELDS_BLACKLIST_MAP, ECRFFieldValue.class, null);
 		addFieldToMap(FIELDS_BLACKLIST_MAP, ECRFStatusEntry.class, null);
+		// the recruitment plan is not signed, so signatures made before it existed can still be verified (saving the trial changes
+		// its version anyway, like any other change)
+		addFieldToMap(FIELDS_BLACKLIST_MAP, Trial.class, "recruitmentTarget");
+		addFieldToMap(FIELDS_BLACKLIST_MAP, Trial.class, "recruitmentStart");
+		addFieldToMap(FIELDS_BLACKLIST_MAP, Trial.class, "recruitmentEnd");
 	}
 
 	private static Class getSignatureClass(SignatureModule module) {

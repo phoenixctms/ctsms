@@ -80,6 +80,9 @@ public class TrialBean extends GenerateRandomListBean implements VariablePeriodS
 			in.setExclusiveProbands(Settings.getBoolean(SettingCodes.TRIAL_EXCLUSIVE_PROBANDS_PRESET, Bundle.SETTINGS, DefaultSettings.TRIAL_EXCLUSIVE_PROBANDS_PRESET));
 			in.setBlockingPeriod(Settings.getVariablePeriod(SettingCodes.TRIAL_BLOCKING_PERIOD_PRESET, Bundle.SETTINGS, DefaultSettings.TRIAL_BLOCKING_PERIOD_PRESET));
 			in.setBlockingPeriodDays(Settings.getLongNullable(SettingCodes.TRIAL_BLOCKING_PERIOD_DAYS_PRESET, Bundle.SETTINGS, DefaultSettings.TRIAL_BLOCKING_PERIOD_DAYS_PRESET));
+			in.setRecruitmentTarget(null);
+			in.setRecruitmentStart(null);
+			in.setRecruitmentEnd(null);
 			in.setDutySelfAllocationLocked(Settings.getBoolean(SettingCodes.TRIAL_DUTY_SELF_ALLOCATION_LOCKED_PRESET, Bundle.SETTINGS,
 					DefaultSettings.TRIAL_DUTY_SELF_ALLOCATION_LOCKED_PRESET));
 			in.setDutySelfAllocationLockedUntil(null);
