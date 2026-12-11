@@ -506,7 +506,7 @@
 
 								<ui:include src="../shared/multiLineOutputText.xhtml">
 									<ui:param name="multiLineText"
-										value="#{trialEcrfStatusEntryBean.ecrf.title}" />
+										value="#{trialEcrfStatusEntryBean.ecrfRepeatTitle}" />
 									<ui:param name="rendered" value="true" />
 									<ui:param name="multiLineTextClass"
 										value="ctsms-multilinetext-bold-large" />
@@ -592,7 +592,7 @@
 									columnClasses="ctsms-label-for-column,ctsms-text-column-bold,ctsms-label-for-column,ctsms-text-column-bold,ctsms-label-for-column,ctsms-text-column-bold,ctsms-label-for-column,ctsms-text-column-bold">
 									<h:outputLabel
 										value="#{triallabels.ecrf_field_values_ecrf_name_label}" />
-									<h:outputLabel value="#{trialEcrfStatusEntryBean.ecrf.name}" />
+									<h:outputLabel value="#{trialEcrfStatusEntryBean.ecrfRepeatName}" />
 									<h:outputLabel
 										value="#{triallabels.ecrf_field_values_ecrf_revision_label}" />
 									<h:outputLabel value="#{trialEcrfStatusEntryBean.ecrf.revision}" />
@@ -620,10 +620,6 @@
 										value="#{triallabels.ecrf_field_values_visit_label}" />
 									<h:outputLabel
 										value="#{trialEcrfStatusEntryBean.visit.title}" />
-									<h:outputLabel rendered="#{trialEcrfStatusEntryBean.ecrfRepeatable}"
-										value="#{triallabels.ecrf_field_values_repeat_number_label}" />
-									<h:outputLabel rendered="#{trialEcrfStatusEntryBean.ecrfRepeatable}"
-										value="#{trialEcrfStatusEntryBean.ecrfRepeatNumber}" />
 								</h:panelGrid>
 							</h:panelGrid>
 						</h:panelGrid>

@@ -408,8 +408,12 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		return ecrf != null && ecrf.getRepeatable();
 	}
 
-	public String getEcrfRepeatNumber() {
-		return CommonUtil.getEcrfRepeatNumber(repeatIndex);
+	public String getEcrfRepeatName() {
+		return ecrf != null ? CommonUtil.getEcrfRepeatName(ecrf.getName(), repeatIndex) : null;
+	}
+
+	public String getEcrfRepeatTitle() {
+		return ecrf != null ? CommonUtil.getEcrfRepeatName(ecrf.getTitle(), repeatIndex) : null;
 	}
 
 	protected abstract ProbandListEntryModel createProbandListEntryModel();

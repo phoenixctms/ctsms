@@ -660,14 +660,13 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		Assert.assertEquals(getEcrfListEntryNumbers().toString(), "[1]", "eCRF list rows without an entry:");
 		int rowNum = 0;
 		clickDatatableRow(ECRF_LIST_ID, rowNum);
-		Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "eCRF name"), REPEATABLE_ECRF_NAME, "eCRF name of row " + rowNum + ":");
-		Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "Form"), "1", "entry number of the first entry:");
+		Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "eCRF name"), REPEATABLE_ECRF_NAME + " #1", "eCRF name of row " + rowNum + ":");
 		if (!saveRepeatableEcrfValue(REPEATABLE_ECRF_VALUES[0])) {
 			return;
 		}
 		Assert.assertEquals(getEcrfListEntryNumbers().toString(), "[1]", "eCRF list rows with one entry:");
 		clickButton("tabView:trialecrfstatusentry_form:addEcrfEntry");
-		Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "Form"), "2", "entry number of the second entry:");
+		Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "eCRF name"), REPEATABLE_ECRF_NAME + " #2", "eCRF name of the second form:");
 		Assert.assertEquals(getRepeatableEcrfValue(), "", "value of the new entry:");
 		if (!saveRepeatableEcrfValue(REPEATABLE_ECRF_VALUES[1])) {
 			return;
@@ -675,7 +674,7 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		Assert.assertEquals(getEcrfListEntryNumbers().toString(), "[1, 2]", "eCRF list rows with two entries:");
 		for (int i = 0; i < REPEATABLE_ECRF_VALUES.length; i++) {
 			clickDatatableRow(ECRF_LIST_ID, rowNum + i);
-			Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "Form"), Integer.toString(i + 1), "entry number of row " + (rowNum + i) + ":");
+			Assert.assertEquals(getTdLabelValue("tabView:trialecrfstatusentry_form:ecrf_detail", "eCRF name"), REPEATABLE_ECRF_NAME + " #" + (i + 1), "eCRF name of row " + (rowNum + i) + ":");
 			Assert.assertEquals(getRepeatableEcrfValue(), REPEATABLE_ECRF_VALUES[i], "value of entry " + (i + 1) + ":");
 		}
 		testOK(REPEATABLE_ECRF_VALUES.length + " entries of eCRF " + REPEATABLE_ECRF_NAME + " saved");

@@ -408,7 +408,7 @@
 
 								<ui:include src="../shared/multiLineOutputText.xhtml">
 									<ui:param name="multiLineText"
-										value="#{probandEcrfStatusEntryBean.ecrf.title}" />
+										value="#{probandEcrfStatusEntryBean.ecrfRepeatTitle}" />
 									<ui:param name="rendered" value="true" />
 									<ui:param name="multiLineTextClass"
 										value="ctsms-multilinetext-bold-large" />
@@ -491,7 +491,7 @@
 									columnClasses="ctsms-label-for-column,ctsms-text-column-bold,ctsms-label-for-column,ctsms-text-column-bold,ctsms-label-for-column,ctsms-text-column-bold,ctsms-label-for-column,ctsms-text-column-bold">
 									<h:outputLabel
 										value="#{probandlabels.ecrf_field_values_ecrf_name_label}" />
-									<h:outputLabel value="#{probandEcrfStatusEntryBean.ecrf.name}" />
+									<h:outputLabel value="#{probandEcrfStatusEntryBean.ecrfRepeatName}" />
 									<h:outputLabel
 										value="#{probandlabels.ecrf_field_values_ecrf_revision_label}" />
 									<h:outputLabel value="#{probandEcrfStatusEntryBean.ecrf.revision}" />
@@ -519,10 +519,6 @@
 										value="#{probandlabels.ecrf_field_values_visit_label}" />
 									<h:outputLabel
 										value="#{probandEcrfStatusEntryBean.visit.title}" />
-									<h:outputLabel rendered="#{probandEcrfStatusEntryBean.ecrfRepeatable}"
-										value="#{probandlabels.ecrf_field_values_repeat_number_label}" />
-									<h:outputLabel rendered="#{probandEcrfStatusEntryBean.ecrfRepeatable}"
-										value="#{probandEcrfStatusEntryBean.ecrfRepeatNumber}" />
 								</h:panelGrid>
 							</h:panelGrid>
 						</h:panelGrid>
