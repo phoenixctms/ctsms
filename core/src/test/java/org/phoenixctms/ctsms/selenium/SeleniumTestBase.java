@@ -29,6 +29,7 @@ import org.apache.log4j.PropertyConfigurator;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.OutputType;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -154,6 +155,7 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 	}
 
 	protected final static Duration WEB_DRIVER_WAIT = Duration.ofSeconds(60l);
+	private final static long JOB_STATUS_CHECK_INTERVAL_MS = 1000l;
 	private final static String ADD_OPERATION_SUCCESSFUL_MESSAGE = "create operation successful";
 	private final static String UPDATE_OPERATION_SUCCESSFUL_MESSAGE = "update operation successful";
 	private final static String UPLOAD_SUCCESSFUL_MESSAGE = "upload successful";
@@ -480,24 +482,30 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 		return value;
 	}
 
-	protected boolean waitForJobSuccessful(String formId, long timeout, long sleep) throws InterruptedException {
+	/**
+	 * Waits until the job shown in the job tab finished. No "Reload" clicks: the tab polls the status of a running job itself.
+	 */
+	protected boolean waitForJobSuccessful(String formId, long timeout) throws InterruptedException {
 		Long start = System.currentTimeMillis();
 		boolean successful = false;
 		String msg = null;
-		String reloadButtonId = null;
-		while ((System.currentTimeMillis() - start) < (timeout * 1000l)
-				&& !(successful = getChromeDriver().findElements(By.xpath("//table[@id='" + formId + ":filelink']//span[contains(text(), 'successful')]")).size() > 0)) {
-			msg = getChromeDriver().findElements(By.xpath("//table[@id='" + formId + ":filelink']//tr")).iterator().next().getText();
-			debug(msg);
-			if (msg.toLowerCase().contains("error occurred")) {
-				break;
+		while ((System.currentTimeMillis() - start) < (timeout * 1000l)) {
+			try {
+				if (successful = getChromeDriver().findElements(By.xpath("//table[@id='" + formId + ":filelink']//span[contains(text(), 'successful')]")).size() > 0) {
+					break;
+				}
+				String status = getChromeDriver().findElements(By.xpath("//table[@id='" + formId + ":filelink']//tr")).iterator().next().getText();
+				if (!status.equals(msg)) {
+					msg = status;
+					debug(msg);
+				}
+				if (msg.toLowerCase().contains("error occurred")) {
+					break;
+				}
+			} catch (StaleElementReferenceException e) {
+				// the poll re-rendered the status line just now
 			}
-			if (reloadButtonId == null) {
-				reloadButtonId = getButtonIdByLabel(formId, "Reload");
-			} else {
-				Thread.sleep(sleep * 1000l);
-			}
-			clickButton(reloadButtonId);
+			Thread.sleep(JOB_STATUS_CHECK_INTERVAL_MS);
 		}
 		try {
 			String[] jobOutput = getJobOutput(formId).split("\n+");

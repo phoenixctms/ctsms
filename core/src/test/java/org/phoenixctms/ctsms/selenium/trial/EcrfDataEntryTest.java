@@ -178,7 +178,7 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		waitForUploadSuccessful("tabView:trialjob_form");
 		clickButton("tabView:trialjob_form:addJob");
 		if (waitForAddOperationSuccessful("tabView:trialjob_form")) {
-			if (waitForJobSuccessful("tabView:trialjob_form", 60l, 5l)) {
+			if (waitForJobSuccessful("tabView:trialjob_form", 60l)) {
 				info("loading eCRF validation test data from " + getResourceFilePath(ECRF_FILE));
 				getXlsImporter().loadEcrfValidationVectors(getResourceFilePath(ECRF_FILE), ECRF_FILE_ENCODING, trial.getId());
 				return;
@@ -250,7 +250,7 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		clickJobTypeSelectOneRadio("tabView:trialjob_form", job);
 		clickButton("tabView:trialjob_form:addJob");
 		if (waitForAddOperationSuccessful("tabView:trialjob_form")) {
-			if (waitForJobSuccessful("tabView:trialjob_form", 60l, 5l)) {
+			if (waitForJobSuccessful("tabView:trialjob_form", 60l)) {
 				Matcher matcher = FILE_NAME_ID_REGEXP.matcher(getJobOutput("tabView:trialjob_form"));
 				while (matcher.find()) {
 					String fileName = matcher.group(1);
@@ -451,7 +451,7 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		clickJobTypeSelectOneRadio("tabView:trialjob_form", job);
 		clickButton("tabView:trialjob_form:addJob");
 		if (waitForAddOperationSuccessful("tabView:trialjob_form")) {
-			if (waitForJobSuccessful("tabView:trialjob_form", 60l, 5l)) {
+			if (waitForJobSuccessful("tabView:trialjob_form", 60l)) {
 				JobService jobService = getApplicationContext().getBean("jobService", JobService.class);
 				JobOutVO lastJob = null;
 				Iterator<JobOutVO> it = jobService.getJobs(auth, JobModule.TRIAL_JOB, trial.getId(), null).iterator();
@@ -587,7 +587,7 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		waitForUploadSuccessful("tabView:trialjob_form");
 		clickButton("tabView:trialjob_form:addJob");
 		if (waitForAddOperationSuccessful("tabView:trialjob_form")) {
-			if (waitForJobSuccessful("tabView:trialjob_form", 60l, 5l)) {
+			if (waitForJobSuccessful("tabView:trialjob_form", 60l)) {
 				// the job updated the input field in another process, so drop the stale (image cleared) entity of this
 				// process' 2nd level cache:
 				toolsService.clearHibernateCache();
