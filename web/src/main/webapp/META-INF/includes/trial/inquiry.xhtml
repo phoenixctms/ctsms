@@ -637,32 +637,30 @@
 									</p:tooltip>
 								</h:panelGroup>
 								<p:message for="inquiryvisits" />
-								<h:outputLabel for="inquiryExternalId"
-									value="#{triallabels.inquiry_externalid_label}" />
+								<h:outputLabel for="inquiryExcelValue"
+									value="#{triallabels.inquiry_excel_value_label}" />
 								<h:panelGroup>
-									<p:inputText id="inquiryExternalId"
-										value="#{inquiryBean.in.externalId}" required="false"
-										label="#{triallabels.inquiry_externalid}"
-										styleClass="ctsms-control">
-									</p:inputText>
-									<p:tooltip rendered="#{enableTooltips}" for="inquiryExternalId">
+									<p:selectBooleanCheckbox id="inquiryExcelValue"
+										value="#{inquiryBean.in.excelValue}" />
+									<p:tooltip rendered="#{enableTooltips}" for="inquiryExcelValue">
 										<h:outputText
-											value="#{triallabels.inquiry_externalid_tooltip}"
+											value="#{triallabels.inquiry_excel_value_tooltip}"
 											escape="false" />
 									</p:tooltip>
 								</h:panelGroup>
-								<p:message for="inquiryExternalId" />
-								<h:outputLabel for="inquiryActive"
-									value="#{triallabels.inquiry_active_label}" />
+								<p:message for="inquiryExcelValue" />
+								<h:outputLabel for="inquiryExcelDate"
+									value="#{triallabels.inquiry_excel_date_label}" />
 								<h:panelGroup>
-									<p:selectBooleanCheckbox id="inquiryActive"
-										value="#{inquiryBean.in.active}" />
-									<p:tooltip rendered="#{enableTooltips}" for="inquiryActive">
-										<h:outputText value="#{triallabels.inquiry_active_tooltip}"
+									<p:selectBooleanCheckbox id="inquiryExcelDate"
+										value="#{inquiryBean.in.excelDate}" />
+									<p:tooltip rendered="#{enableTooltips}" for="inquiryExcelDate">
+										<h:outputText
+											value="#{triallabels.inquiry_excel_date_tooltip}"
 											escape="false" />
 									</p:tooltip>
 								</h:panelGroup>
-								<p:message for="inquiryActive" />
+								<p:message for="inquiryExcelDate" />
 
 								<h:outputLabel for="jsVariableName"
 									value="#{triallabels.inquiry_js_variable_name_label}" />
@@ -678,18 +676,6 @@
 									</p:tooltip>
 								</h:panelGroup>
 								<p:message for="jsVariableName" />
-								<h:outputLabel for="inquiryExcelValue"
-									value="#{triallabels.inquiry_excel_value_label}" />
-								<h:panelGroup>
-									<p:selectBooleanCheckbox id="inquiryExcelValue"
-										value="#{inquiryBean.in.excelValue}" />
-									<p:tooltip rendered="#{enableTooltips}" for="inquiryExcelValue">
-										<h:outputText
-											value="#{triallabels.inquiry_excel_value_tooltip}"
-											escape="false" />
-									</p:tooltip>
-								</h:panelGroup>
-								<p:message for="inquiryExcelValue" />
 								<h:outputLabel for="inquiryActiveSignup"
 									value="#{triallabels.inquiry_active_signup_label}" />
 								<h:panelGroup>
@@ -703,6 +689,17 @@
 									</p:tooltip>
 								</h:panelGroup>
 								<p:message for="inquiryActiveSignup" />
+								<h:outputLabel for="inquiryActive"
+									value="#{triallabels.inquiry_active_label}" />
+								<h:panelGroup>
+									<p:selectBooleanCheckbox id="inquiryActive"
+										value="#{inquiryBean.in.active}" />
+									<p:tooltip rendered="#{enableTooltips}" for="inquiryActive">
+										<h:outputText value="#{triallabels.inquiry_active_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message for="inquiryActive" />
 
 								<h:outputLabel for="inquiryRef"
 									value="#{triallabels.inquiry_ref_label}" />
@@ -724,18 +721,21 @@
 										disabled="#{!inquiryBean.createable and !inquiryBean.editable}" update="inquiryRef" />
 								</h:panelGrid>
 								<p:message for="inquiryRef" />
-								<h:outputLabel for="inquiryExcelDate"
-									value="#{triallabels.inquiry_excel_date_label}" />
+								<h:outputLabel for="inquiryExternalId"
+									value="#{triallabels.inquiry_externalid_label}" />
 								<h:panelGroup>
-									<p:selectBooleanCheckbox id="inquiryExcelDate"
-										value="#{inquiryBean.in.excelDate}" />
-									<p:tooltip rendered="#{enableTooltips}" for="inquiryExcelDate">
+									<p:inputText id="inquiryExternalId"
+										value="#{inquiryBean.in.externalId}" required="false"
+										label="#{triallabels.inquiry_externalid}"
+										styleClass="ctsms-control">
+									</p:inputText>
+									<p:tooltip rendered="#{enableTooltips}" for="inquiryExternalId">
 										<h:outputText
-											value="#{triallabels.inquiry_excel_date_tooltip}"
+											value="#{triallabels.inquiry_externalid_tooltip}"
 											escape="false" />
 									</p:tooltip>
 								</h:panelGroup>
-								<p:message for="inquiryExcelDate" />
+								<p:message for="inquiryExternalId" />
 
 
 							</h:panelGrid>
