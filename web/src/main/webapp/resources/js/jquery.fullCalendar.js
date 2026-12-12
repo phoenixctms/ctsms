@@ -801,7 +801,7 @@ function Header(calendar, options) {
 								"<span class='fc-button fc-button-" + buttonName + " " + tm + "-state-default'>" +
 									(icon ?
 										"<span class='fc-icon-wrap'>" +
-											"<span class='ui-icon ui-icon-" + icon + "'/>" +
+											"<span class='ui-icon ui-icon-" + icon + "'></span>" +
 										"</span>" :
 										text
 										) +
