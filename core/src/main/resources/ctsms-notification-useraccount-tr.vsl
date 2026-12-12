@@ -1,37 +1,41 @@
-Sevgili $user_identity_firstname,
+Sayın $user_identity_firstname,
 
-${application.abbreviation} hesabınız #if($new_user)oluşturuldu#{else}değiştirildi#end.
+${application.abbreviation} kullanıcı hesabınız #if($new_user)oluşturuldu#{else}değiştirildi#end.
 
-   • Kullanıcı adı:   $user_name
+   • Kullanıcı adı: $user_name
 #if($local_auth_method)
 #if($new_user)
-   • Bir yönetici size gerçek şifreyi bildirecektir.
+   • Gerçek parolanız size bir yönetici tarafından bildirilecektir.
 #else
-   • Şifre değişmeden kalır.
+   • Parolanız değişmedi.
 #end
-#elseif($ldap_auth_method)
-   • Kullanılacak şifre MUG şifrenizdir.
-
-#if($new_user)
-İlk kez oturum açarken zorunlu "yerel şifre" olarak yönetici tarafından verilen şifreyi girin.
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
+   • Kullanmanız gereken parola MUG parolanızdır.
 #else
-Bir sonraki oturum açışınızda zorunlu "yerel şifre" olarak mevcut şifrenizi girin.
-#end
+   • Giriş sayfasında “$auth_provider_name” ile oturum açın.
 #end
 
 #if($new_user)
-Sisteme aşağıdaki siteden ulaşılabilir:
+İlk kez oturum açarken, yöneticinin verdiği parolayı zorunlu “yerel parola” olarak girin.
+#else
+Bir sonraki oturum açışınızda, mevcut parolanızı zorunlu “yerel parola” olarak girin.
+#end
+#end
+
+#if($new_user)
+Sisteme aşağıdaki adresten erişebilirsiniz:
 
    $http_base_url
 
 #end
-ÖNEMLİ: Hesap, "$user_department" bölümünün kullanıcıları tarafından kaydedilen kişilerin kişisel olarak tanımlanabilir bilgilerini okumanıza olanak tanır. Veri gizliliğini korumak için hesap kimlik bilgilerinin gizli tutulması gerekir. Hiçbir zaman e-posta veya "$http_domain_name" dışındaki sunucular aracılığıyla kimlik bilgileri sağlamanız istenmeyecektir.
+ÖNEMLİ: Bu hesap, “$user_department” merkezinin kullanıcıları tarafından kaydedilen gönüllülerin kişisel olarak tanımlayıcı bilgilerini okumanıza olanak tanır. Veri gizliliğini korumak için hesap bilgileriniz gizli tutulmalıdır. Hesap bilgilerinizi e-posta yoluyla ya da “$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end” dışındaki sunucularda vermeniz asla istenmeyecektir.
 
-Teşekkür ederim!
+Teşekkür ederiz!
 
-Bu $generated_on tarihinde oluşturulan, sistem tarafından oluşturulan bir e-postadır, bu arada güncelliğini yitirmiş olabilir. Cevap yok.
+Bu e-posta $generated_on tarihinde sistem tarafından otomatik olarak oluşturulmuştur, içeriği bu arada güncelliğini yitirmiş olabilir. Lütfen yanıtlamayın.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Örnek: $instance_name
+Kurulum: $instance_name

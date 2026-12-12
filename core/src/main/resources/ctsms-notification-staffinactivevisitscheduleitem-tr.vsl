@@ -1,33 +1,33 @@
-Sayın $visitscheduleitem_trial_name deneme ekibi üyesi veya $staff_name süpervizörü,
+Sayın $visitscheduleitem_trial_name araştırma ekibi üyesi veya $staff_name adlı kişinin yöneticisi,
 
-bu, aşağıdaki etkinlik için bir bildirimdir:
+bu e-posta aşağıdaki olayla ilgili bir bildirimdir:
 
    $type
 
-   • Deneme:      $visitscheduleitem_trial_name
-   • Ziyaret edin:      $visitscheduleitem_name
+   • Araştırma:        $visitscheduleitem_trial_name
+   • Vizit:            $visitscheduleitem_name
 #if($visit_schedule_item_day_date)
-   • Tarih:       $visit_schedule_item_day_date
+   • Tarih:            $visit_schedule_item_day_date
 #else
-   • Ziyaret yeri: $visitscheduleitem_start
-   • Şurayı ziyaret edin:   $visitscheduleitem_stop
+   • Vizit başlangıcı: $visitscheduleitem_start
+   • Vizit bitişi:     $visitscheduleitem_stop
 #end
 
-   • Eşik:  $inactive_staff_limit
+   • Eşik değeri:      $inactive_staff_limit
 
-$inactive_staff.size() çalışanları Yok:
+$inactive_staff.size() çalışan mevcut değil:
 
 #foreach($employee in $inactive_staff)
    • $employee.name
 #end
 
-Lütfen gerekli önlemleri alın ve/veya hazırlayın.
+Lütfen gerekli hazırlıkları yapın ve/veya uygun önlemleri alın.
 
-Teşekkür ederim!
+Teşekkür ederiz!
 
-Bu $generated_on tarihinde oluşturulan, sistem tarafından oluşturulan bir e-postadır, bu arada güncelliğini yitirmiş olabilir. Cevap yok.
+Bu e-posta $generated_on tarihinde sistem tarafından otomatik olarak oluşturulmuştur, içeriği bu arada güncelliğini yitirmiş olabilir. Lütfen yanıtlamayın.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Örnek: $instance_name
+Kurulum: $instance_name

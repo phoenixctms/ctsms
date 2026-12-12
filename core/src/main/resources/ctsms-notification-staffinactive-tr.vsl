@@ -1,28 +1,28 @@
-Sayın $staffstatusentry_staff_name yöneticisi,
+Sayın $staffstatusentry_staff_name adlı kişinin yöneticisi,
 
-bu, aşağıdaki etkinlik için bir bildirimdir:
+bu e-posta aşağıdaki olayla ilgili bir bildirimdir:
 
    $type
 
-   • Personel:       $staffstatusentry_staff_name
-   • Personel departmanı: $staffstatusentry_staff_department
-   • Personel kategorisi:  $staffstatusentry_staff_category
+   • Personel:            $staffstatusentry_staff_name
+   • Personelin merkezi:  $staffstatusentry_staff_department
+   • Personel kategorisi: $staffstatusentry_staff_category
 
-   • Tür:        $staffstatusentry_type
-   • Gönderen:        $staffstatusentry_start
-   • Kime:          $staffstatusentry_stop
+   • Tür:                 $staffstatusentry_type
+   • Başlangıç:           $staffstatusentry_start
+   • Bitiş:               $staffstatusentry_stop
 
 Yorum:
 
 $staffstatusentry_comment
 
-Lütfen gerekli önlemleri alın ve/veya hazırlayın.
+Lütfen gerekli hazırlıkları yapın ve/veya uygun önlemleri alın.
 
-Teşekkür ederim!
+Teşekkür ederiz!
 
-Bu $generated_on tarihinde oluşturulan, sistem tarafından oluşturulan bir e-postadır, bu arada güncelliğini yitirmiş olabilir. Cevap yok.
+Bu e-posta $generated_on tarihinde sistem tarafından otomatik olarak oluşturulmuştur, içeriği bu arada güncelliğini yitirmiş olabilir. Lütfen yanıtlamayın.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Örnek: $instance_name
+Kurulum: $instance_name

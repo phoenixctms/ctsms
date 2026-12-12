@@ -1,26 +1,26 @@
-Sevgili #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+Sayın #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
 
-bu, aşağıdaki etkinlik için bir bildirimdir:
+bu e-posta aşağıdaki olayla ilgili bir bildirimdir:
 
    $type
 
-   • Envanter:       $maintenancescheduleitem_inventory_name
-   • Envanter bölümü: $maintenancescheduleitem_inventory_department
-   • Envanter kataloğu:  $maintenancescheduleitem_inventory_category
+   • Envanter:              $maintenancescheduleitem_inventory_name
+   • Envanterin merkezi:    $maintenancescheduleitem_inventory_department
+   • Envanter kategorisi:   $maintenancescheduleitem_inventory_category
 
-   • Başlık: '$notification.maintenanceScheduleItem.title'
-   • Tür:            $maintenancescheduleitem_type
-   • Tarih:            $maintenancescheduleitem_nextrecurrence
+   • Başlık:                '$notification.maintenanceScheduleItem.title'
+   • Tür:                   $maintenancescheduleitem_type
+   • Tarih:                 $maintenancescheduleitem_nextrecurrence
 
-   • Şirket iletişim bilgileri: $maintenancescheduleitem_companycontact_name
+   • Firma irtibat kişisi:  $maintenancescheduleitem_companycontact_name
 
-Lütfen gerekli önlemleri alın ve/veya hazırlayın.
+Lütfen gerekli hazırlıkları yapın ve/veya uygun önlemleri alın.
 
-Teşekkür ederim!
+Teşekkür ederiz!
 
-Bu $generated_on tarihinde oluşturulan, sistem tarafından oluşturulan bir e-postadır, bu arada güncelliğini yitirmiş olabilir. Cevap yok.
+Bu e-posta $generated_on tarihinde sistem tarafından otomatik olarak oluşturulmuştur, içeriği bu arada güncelliğini yitirmiş olabilir. Lütfen yanıtlamayın.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Örnek: $instance_name
+Kurulum: $instance_name
