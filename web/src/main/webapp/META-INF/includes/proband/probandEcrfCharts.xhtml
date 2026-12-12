@@ -47,7 +47,34 @@
 						varStatus="chartStatus">
 						<p:panel id="ecrfchart_panel" styleClass="ctsms-ecrf-chart-panel">
 							<f:facet name="header">
-								<h:outputText value="#{chart.vo.title}" />
+								<h:panelGroup layout="block" styleClass="ctsms-ecrf-chart-header">
+									<h:outputText value="#{chart.vo.title}" />
+									<h:panelGroup styleClass="ctsms-ecrf-chart-header-buttons">
+										<p:commandButton process="@this"
+											title="#{chart.collapsed ? probandlabels.ecrf_chart_expand_button_title : probandlabels.ecrf_chart_collapse_button_title}"
+											actionListener="#{probandEcrfChartsBean.toggle(chart.vo.id)}"
+											icon="ui-icon #{chart.collapsed ? 'ui-icon-plusthick' : 'ui-icon-minusthick'}"
+											ajax="true" update="ecrfchart_panel" />
+										<p:commandButton process="@this"
+											title="#{probandlabels.ecrf_chart_move_up_button_title}"
+											actionListener="#{probandEcrfChartsBean.moveUp(chart.vo.id)}"
+											icon="ui-icon ui-icon-arrowthick-1-n" ajax="true"
+											disabled="#{chartStatus.first}"
+											update=":tabView:probandecrfcharts_form:ecrfcharts_content" />
+										<p:commandButton process="@this"
+											title="#{probandlabels.ecrf_chart_move_down_button_title}"
+											actionListener="#{probandEcrfChartsBean.moveDown(chart.vo.id)}"
+											icon="ui-icon ui-icon-arrowthick-1-s" ajax="true"
+											disabled="#{chartStatus.last}"
+											update=":tabView:probandecrfcharts_form:ecrfcharts_content" />
+										<p:commandButton process="@this"
+											value="#{probandlabels.ecrf_chart_edit_button_label}"
+											actionListener="#{probandEcrfChartsBean.load(chart.vo.id)}"
+											icon="ui-icon ui-icon-pencil" ajax="true"
+											update=":tabView:probandecrfcharts_form:ecrfcharts_content" />
+								
+									</h:panelGroup>
+								</h:panelGroup>
 							</f:facet>
 							<h:outputText
 								rendered="#{not empty chart.message and !chart.collapsed}"
@@ -72,32 +99,6 @@
 								styleClass="#{chart.styleClass}"
 								minY="#{chart.minY}" maxY="#{chart.maxY}"
 								seriesColors="#{chart.seriesColors}" />
-							<p:toolbar>
-								<p:toolbarGroup align="right">
-									<p:commandButton process="@this"
-										title="#{chart.collapsed ? probandlabels.ecrf_chart_expand_button_title : probandlabels.ecrf_chart_collapse_button_title}"
-										actionListener="#{probandEcrfChartsBean.toggle(chart.vo.id)}"
-										icon="ui-icon #{chart.collapsed ? 'ui-icon-plusthick' : 'ui-icon-minusthick'}"
-										ajax="true" update="ecrfchart_panel" />
-									<p:commandButton process="@this"
-										title="#{probandlabels.ecrf_chart_move_up_button_title}"
-										actionListener="#{probandEcrfChartsBean.moveUp(chart.vo.id)}"
-										icon="ui-icon ui-icon-arrowthick-1-n" ajax="true"
-										disabled="#{chartStatus.first}"
-										update=":tabView:probandecrfcharts_form:ecrfcharts_content" />
-									<p:commandButton process="@this"
-										title="#{probandlabels.ecrf_chart_move_down_button_title}"
-										actionListener="#{probandEcrfChartsBean.moveDown(chart.vo.id)}"
-										icon="ui-icon ui-icon-arrowthick-1-s" ajax="true"
-										disabled="#{chartStatus.last}"
-										update=":tabView:probandecrfcharts_form:ecrfcharts_content" />
-									<p:commandButton process="@this"
-										value="#{probandlabels.ecrf_chart_edit_button_label}"
-										actionListener="#{probandEcrfChartsBean.load(chart.vo.id)}"
-										icon="ui-icon ui-icon-pencil" ajax="true"
-										update=":tabView:probandecrfcharts_form:ecrfcharts_content" />
-								</p:toolbarGroup>
-							</p:toolbar>
 						</p:panel>
 					</ui:repeat>
 					<p:panel id="ecrfchart_input">
