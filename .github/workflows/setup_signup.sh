@@ -1,0 +1,25 @@
+#!/bin/bash
+set -e
+
+# Serves the Signup web app of the bulk-processor like an installed instance (install-debian + config-default):
+# Apache with mod_fcgid at https://127.0.0.1/signup/, sessions in Redis. Static files and their response headers
+# come from Apache there, so the ZAP scan has to go through it. Run as root, after setup_bulkprocessor.sh and
+# setup_tomcat10.sh (group tomcat); /ctsms holds config-default (download_masterdata.sh), with its Signup
+# configuration and install/apache files.
+
+bash "$(dirname "$0")/apt_install.sh" apache2 libapache2-mod-jk libapache2-mod-fcgid redis-server
+cpanm --notest Dancer::Session::Redis
+
+# redis as in install-debian (install.sh): unix socket only, readable by apache
+sed -i 's/^port .*/port 0/' /etc/redis/redis.conf
+sed -i 's/^# unixsocket \/.*$/unixsocket \/var\/run\/redis\/redis-server.sock/' /etc/redis/redis.conf
+sed -i 's/^# unixsocketperm .*$/unixsocketperm 770/' /etc/redis/redis.conf
+usermod -aG redis www-data
+systemctl restart redis-server
+
+# the secrets of the signup users (written by dbtool as runner, read by apache through the ctsms group)
+install -d -m 2770 -o runner -g ctsms /ctsms/secrets/signup
+
+# apache as the installer sets it up (the packages are installed already)
+TAG=master bash /ctsms/install/install_apache.sh
+systemctl restart apache2
