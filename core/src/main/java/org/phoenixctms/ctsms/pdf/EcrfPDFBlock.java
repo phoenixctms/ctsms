@@ -159,8 +159,8 @@ public class EcrfPDFBlock extends InputFieldPDFBlock {
 		this.inserted = inserted;
 	}
 
-	public EcrfPDFBlock(ECRFFieldValueOutVO value, PDFJpeg ximage, boolean blank, boolean hasNext) {
-		super(value.getEcrfField().getField(), ximage, blank);
+	public EcrfPDFBlock(ECRFFieldValueOutVO value, PDFJpeg ximage, PDFJpeg illustration, boolean blank, boolean hasNext) {
+		super(value.getEcrfField().getField(), ximage, illustration, blank);
 		this.value = value;
 		this.hasNext = hasNext;
 		this.type = BlockType.INPUT_FIELD;
@@ -216,9 +216,10 @@ public class EcrfPDFBlock extends InputFieldPDFBlock {
 		this.type = BlockType.NEW_ECRF;
 	}
 
-	public EcrfPDFBlock(ProbandListEntryTagValueOutVO listEntryTagValuesVO, PDFJpeg ximage, boolean blank, boolean hasNext) {
+	public EcrfPDFBlock(ProbandListEntryTagValueOutVO listEntryTagValuesVO, PDFJpeg ximage, PDFJpeg illustration, boolean blank, boolean hasNext) {
 		super();
 		this.ximage = ximage;
+		this.illustration = illustration;
 		this.blank = blank;
 		this.hasNext = hasNext;
 		this.listEntryTagValuesVO = listEntryTagValuesVO;
@@ -938,7 +939,7 @@ public class EcrfPDFBlock extends InputFieldPDFBlock {
 										.getFloat(EcrfPDFSettingCodes.Y_BOX_FRAME_INDENT, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.Y_BOX_FRAME_INDENT));
 				break;
 			case LIST_ENTRY_TAG_VALUE:
-				height = (new ProbandListEntryTagsPDFBlock(listEntryTagValuesVO, this.ximage, blank)).renderInputFieldBlock(contentStream, cursor) +
+				height = (new ProbandListEntryTagsPDFBlock(listEntryTagValuesVO, this.ximage, this.illustration, blank)).renderInputFieldBlock(contentStream, cursor) +
 						(hasNext ? Settings.getFloat(EcrfPDFSettingCodes.Y_BOX_FRAME_INDENT, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.Y_BOX_FRAME_INDENT)
 								: Settings
 										.getFloat(EcrfPDFSettingCodes.Y_HEADLINE_INDENT, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.Y_HEADLINE_INDENT));

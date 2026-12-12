@@ -39,6 +39,7 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 	protected ArrayList<InquiriesPDFBlock> blocks;
 	protected InquiriesPDFBlockCursor cursor;
 	protected HashMap<Long, HashMap<Long, PDFJpeg>> inputFieldSketchImages;
+	protected HashMap<Long, PDFJpeg> inputFieldIllustrationImages;
 	protected HashMap<Long, HashMap<Long, HashMap<Long, PDFJpeg>>> qrCodeImages; // by proband, trial and visit (null: inquiries without visit)
 	protected InquiriesPDFVO pdfVO;
 	protected Collection<ProbandOutVO> probandVOs;
@@ -70,6 +71,7 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 		super();
 		blocks = new ArrayList<InquiriesPDFBlock>();
 		inputFieldSketchImages = new HashMap<Long, HashMap<Long, PDFJpeg>>();
+		inputFieldIllustrationImages = new HashMap<Long, PDFJpeg>();
 		qrCodeImages = new HashMap<Long, HashMap<Long, HashMap<Long, PDFJpeg>>>();
 		pdfVO = new InquiriesPDFVO();
 		cursor = new InquiriesPDFBlockCursor(this);
@@ -274,9 +276,7 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 		selectboxUncheckedImage = PDFJpeg.prepareScaledImage(doc,
 				PDFUtil.loadImage(Settings.getImageFilename(InquiriesPDFSettingCodes.SELECTBOX_UNCHECKED_IMAGE_FILE_NAME, Bundle.INQUIRIES_PDF, null)),
 				selectionItemImageWidth, selectionItemImageHeight, quality, dpi, bgColor);
-		if (valueVOMap != null && inputFieldImageVOMap != null
-				&& (Settings.getBoolean(InquiriesPDFSettingCodes.RENDER_SKETCH_IMAGES, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.RENDER_SKETCH_IMAGES)
-				|| Settings.getBoolean(InquiriesPDFSettingCodes.RENDER_FILE_IMAGES, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.RENDER_FILE_IMAGES))) {
+		if (valueVOMap != null && inputFieldImageVOMap != null) {
 			Iterator<HashMap<Long, Collection<InquiryValueOutVO>>> probandMapIt = valueVOMap.values().iterator();
 			while (probandMapIt.hasNext()) {
 				Iterator<Collection<InquiryValueOutVO>> trialMapIt = probandMapIt.next().values().iterator();
@@ -356,7 +356,7 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 										blocks.add(new InquiriesPDFBlock(category));
 									}
 								}
-								blocks.add(new InquiriesPDFBlock(valueVO, getSketchImage(valueVO), blank));
+								blocks.add(new InquiriesPDFBlock(valueVO, getSketchImage(valueVO), getIllustrationImage(valueVO.getInquiry().getField()), blank));
 								previousCategory = category;
 								previousVisitId = visitId;
 							}
@@ -395,8 +395,32 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 		return false;
 	}
 
+	// the image of a field type other than sketch (prepared once per field, also for blank forms):
+	protected void putIllustrationImage(InputFieldOutVO field, PDDocument doc) throws Exception {
+		if (InputFieldType.SKETCH.equals(field.getFieldType().getType()) || inputFieldIllustrationImages.containsKey(field.getId())) {
+			return;
+		}
+		InputFieldImageVO inputFieldImage = inputFieldImageVOMap.get(field.getId());
+		PDFJpeg illustration = null;
+		if (inputFieldImage != null && inputFieldImage.getHasImage()) {
+			int quality = Settings.getInt(InquiriesPDFSettingCodes.SKETCH_IMAGE_QUALITY, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.SKETCH_IMAGE_QUALITY);
+			int dpi = Settings.getInt(InquiriesPDFSettingCodes.SKETCH_IMAGE_DPI, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.SKETCH_IMAGE_DPI);
+			Color bgColor = Settings.getColor(InquiriesPDFSettingCodes.SKETCH_IMAGE_BG_COLOR, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.SKETCH_IMAGE_BG_COLOR);
+			// keep a margin to the field frame:
+			illustration = PDFJpeg.prepareFileImage(doc, inputFieldImage.getDatas(),
+					cursor.getBlockIndentedWidth(false) - 2.0f * Settings.getFloat(InquiriesPDFSettingCodes.X_FRAME_INDENT, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.X_FRAME_INDENT),
+					Settings.getFloat(InquiriesPDFSettingCodes.FILE_IMAGE_MAX_HEIGHT, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.FILE_IMAGE_MAX_HEIGHT), quality, dpi, bgColor);
+		}
+		inputFieldIllustrationImages.put(field.getId(), illustration);
+	}
+
+	protected PDFJpeg getIllustrationImage(InputFieldOutVO field) {
+		return inputFieldIllustrationImages.get(field.getId());
+	}
+
 	protected boolean putSketchImage(InquiryValueOutVO value, PDDocument doc) throws Exception {
 		InputFieldOutVO field = value.getInquiry().getField();
+		putIllustrationImage(field, doc);
 		if (InputFieldType.FILE.equals(field.getFieldType().getType())) {
 			return putFileImage(field, value.getId(), value.getFileValue(), doc);
 		}
@@ -522,6 +546,7 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 		selectboxCheckedPresetImage = null;
 		selectboxUncheckedImage = null;
 		inputFieldSketchImages.clear();
+		inputFieldIllustrationImages.clear();
 		qrCodeImages.clear();
 		updateInquiriesPDFVO();
 	}

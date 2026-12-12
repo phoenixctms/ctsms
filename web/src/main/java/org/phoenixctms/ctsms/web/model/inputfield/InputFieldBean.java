@@ -330,11 +330,9 @@ public class InputFieldBean extends ManagedBeanBase implements InputFieldTypeSel
 			in.setUserTimeZone(false);
 		}
 		if (!(InputFieldType.SKETCH.equals(fieldType))) {
+			// the image stays: for other field types it is the illustration
 			in.setWidth(null);
 			in.setHeight(null);
-			in.setFileName(null);
-			in.setMimeType(null);
-			in.setDatas(null);
 		}
 		if (!(InputFieldType.FILE.equals(fieldType))) {
 			in.setPhoto(false);
@@ -607,8 +605,11 @@ public class InputFieldBean extends ManagedBeanBase implements InputFieldTypeSel
 		in.setFileName(uploadedFile.getFileName());
 		in.setMimeType(uploadedFile.getContentType());
 		in.setDatas(uploadedFile.getContents());
-		in.setWidth(null);
-		in.setHeight(null);
+		if (InputFieldType.SKETCH.equals(in.getFieldType())) {
+			// the canvas size follows the new image
+			in.setWidth(null);
+			in.setHeight(null);
+		}
 		addOperationSuccessMessage(MessageCodes.UPLOAD_OPERATION_SUCCESSFUL);
 	}
 

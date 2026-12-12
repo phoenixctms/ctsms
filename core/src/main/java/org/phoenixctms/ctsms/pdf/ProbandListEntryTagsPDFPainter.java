@@ -36,6 +36,7 @@ public class ProbandListEntryTagsPDFPainter extends PDFPainterBase implements PD
 	protected ArrayList<ProbandListEntryTagsPDFBlock> blocks;
 	protected ProbandListEntryTagsPDFBlockCursor cursor;
 	protected HashMap<Long, HashMap<Long, PDFJpeg>> inputFieldSketchImages;
+	protected HashMap<Long, PDFJpeg> inputFieldIllustrationImages;
 	protected ProbandListEntryTagsPDFVO pdfVO;
 	protected Collection<ProbandListEntryOutVO> listEntryVOs;
 	protected HashMap<Long, Collection<ProbandListEntryTagValueOutVO>> valueVOMap;
@@ -64,6 +65,7 @@ public class ProbandListEntryTagsPDFPainter extends PDFPainterBase implements PD
 		super();
 		blocks = new ArrayList<ProbandListEntryTagsPDFBlock>();
 		inputFieldSketchImages = new HashMap<Long, HashMap<Long, PDFJpeg>>();
+		inputFieldIllustrationImages = new HashMap<Long, PDFJpeg>();
 		pdfVO = new ProbandListEntryTagsPDFVO();
 		cursor = new ProbandListEntryTagsPDFBlockCursor(this);
 		setDrawPageNumbers(Settings.getBoolean(ProbandListEntryTagsPDFSettingCodes.SHOW_PAGE_NUMBERS, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF,
@@ -264,9 +266,7 @@ public class ProbandListEntryTagsPDFPainter extends PDFPainterBase implements PD
 				PDFUtil.loadImage(Settings.getImageFilename(ProbandListEntryTagsPDFSettingCodes.SELECTBOX_UNCHECKED_IMAGE_FILE_NAME, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, null)),
 				selectionItemImageWidth, selectionItemImageHeight, quality, dpi, bgColor);
 		if (valueVOMap != null
-				&& inputFieldImageVOMap != null
-				&& (Settings.getBoolean(ProbandListEntryTagsPDFSettingCodes.RENDER_SKETCH_IMAGES, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, ProbandListEntryTagsPDFDefaultSettings.RENDER_SKETCH_IMAGES)
-				|| Settings.getBoolean(ProbandListEntryTagsPDFSettingCodes.RENDER_FILE_IMAGES, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, ProbandListEntryTagsPDFDefaultSettings.RENDER_FILE_IMAGES))) {
+				&& inputFieldImageVOMap != null) {
 			Iterator<Collection<ProbandListEntryTagValueOutVO>> listEntryMapIt = valueVOMap.values().iterator();
 			while (listEntryMapIt.hasNext()) {
 				Iterator<ProbandListEntryTagValueOutVO> valuesIt = listEntryMapIt.next().iterator();
@@ -302,7 +302,7 @@ public class ProbandListEntryTagsPDFPainter extends PDFPainterBase implements PD
 					Iterator<ProbandListEntryTagValueOutVO> valueIt = valueVOs.iterator();
 					while (valueIt.hasNext()) {
 						ProbandListEntryTagValueOutVO valueVO = valueIt.next();
-						blocks.add(new ProbandListEntryTagsPDFBlock(valueVO, getSketchImage(valueVO), blank));
+						blocks.add(new ProbandListEntryTagsPDFBlock(valueVO, getSketchImage(valueVO), getIllustrationImage(valueVO.getTag().getField()), blank));
 					}
 				}
 			}
@@ -336,8 +336,32 @@ public class ProbandListEntryTagsPDFPainter extends PDFPainterBase implements PD
 		return false;
 	}
 
+	// the image of a field type other than sketch (prepared once per field, also for blank forms):
+	protected void putIllustrationImage(InputFieldOutVO field, PDDocument doc) throws Exception {
+		if (InputFieldType.SKETCH.equals(field.getFieldType().getType()) || inputFieldIllustrationImages.containsKey(field.getId())) {
+			return;
+		}
+		InputFieldImageVO inputFieldImage = inputFieldImageVOMap.get(field.getId());
+		PDFJpeg illustration = null;
+		if (inputFieldImage != null && inputFieldImage.getHasImage()) {
+			int quality = Settings.getInt(ProbandListEntryTagsPDFSettingCodes.SKETCH_IMAGE_QUALITY, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, ProbandListEntryTagsPDFDefaultSettings.SKETCH_IMAGE_QUALITY);
+			int dpi = Settings.getInt(ProbandListEntryTagsPDFSettingCodes.SKETCH_IMAGE_DPI, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, ProbandListEntryTagsPDFDefaultSettings.SKETCH_IMAGE_DPI);
+			Color bgColor = Settings.getColor(ProbandListEntryTagsPDFSettingCodes.SKETCH_IMAGE_BG_COLOR, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, ProbandListEntryTagsPDFDefaultSettings.SKETCH_IMAGE_BG_COLOR);
+			// keep a margin to the field frame:
+			illustration = PDFJpeg.prepareFileImage(doc, inputFieldImage.getDatas(),
+					cursor.getBlockIndentedWidth(false) - 2.0f * Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.X_FRAME_INDENT, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, ProbandListEntryTagsPDFDefaultSettings.X_FRAME_INDENT),
+					Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.FILE_IMAGE_MAX_HEIGHT, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, ProbandListEntryTagsPDFDefaultSettings.FILE_IMAGE_MAX_HEIGHT), quality, dpi, bgColor);
+		}
+		inputFieldIllustrationImages.put(field.getId(), illustration);
+	}
+
+	protected PDFJpeg getIllustrationImage(InputFieldOutVO field) {
+		return inputFieldIllustrationImages.get(field.getId());
+	}
+
 	protected boolean putSketchImage(ProbandListEntryTagValueOutVO value, PDDocument doc) throws Exception {
 		InputFieldOutVO field = value.getTag().getField();
+		putIllustrationImage(field, doc);
 		if (InputFieldType.FILE.equals(field.getFieldType().getType())) {
 			return putFileImage(field, value.getId(), value.getFileValue(), doc);
 		}
@@ -409,6 +433,7 @@ public class ProbandListEntryTagsPDFPainter extends PDFPainterBase implements PD
 		selectboxCheckedPresetImage = null;
 		selectboxUncheckedImage = null;
 		inputFieldSketchImages.clear();
+		inputFieldIllustrationImages.clear();
 		updateProbandListEntryTagsPDFVO();
 	}
 

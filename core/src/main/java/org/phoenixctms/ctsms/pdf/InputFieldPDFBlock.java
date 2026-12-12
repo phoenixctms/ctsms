@@ -40,22 +40,27 @@ public abstract class InputFieldPDFBlock {
 	private InputFieldOutVO inputField;
 	protected boolean blank;
 	protected PDFJpeg ximage;
+	// the image of a field type other than sketch, rendered below the top comment:
+	protected PDFJpeg illustration;
 
 	protected InputFieldPDFBlock() {
 		this.inputField = null;
 		this.ximage = null;
+		this.illustration = null;
 		this.blank = false;
 	}
 
-	protected InputFieldPDFBlock(InputFieldOutVO inputField, PDFJpeg ximage, boolean blank) {
+	protected InputFieldPDFBlock(InputFieldOutVO inputField, PDFJpeg ximage, PDFJpeg illustration, boolean blank) {
 		this.inputField = inputField;
 		this.ximage = ximage;
+		this.illustration = illustration;
 		this.blank = blank;
 	}
 
 	protected InputFieldPDFBlock(InputFieldPDFBlock block) {
 		this.inputField = block.inputField;
 		this.ximage = block.ximage;
+		this.illustration = block.illustration;
 		this.blank = block.blank;
 	}
 
@@ -641,6 +646,7 @@ public abstract class InputFieldPDFBlock {
 				x = cursor.getBlockIndentedX();
 				y = cursor.getBlockY() - getYFrameIndent();
 				y -= renderTopComment(x, y, contentStream, cursor);
+				y -= renderIllustration(y, contentStream, cursor);
 				if (isInputFieldLongTitle()) {
 					y -= renderTitle(x, y, contentStream, cursor) + getYFrameIndent();
 					y -= renderTextValue(x + getXFieldColumnIndent() + getXFrameIndent(), y, fieldType, contentStream, cursor) + getYFrameIndent();
@@ -663,6 +669,7 @@ public abstract class InputFieldPDFBlock {
 				x = cursor.getBlockIndentedX();
 				y = cursor.getBlockY() - getYFrameIndent();
 				y -= renderTopComment(x, y, contentStream, cursor);
+				y -= renderIllustration(y, contentStream, cursor);
 				if (isInputFieldLongTitle()) {
 					y -= renderTitle(x, y, contentStream, cursor) + getYFrameIndent();
 					y -= renderFormattedValue(x + getXFieldColumnIndent() + getXFrameIndent(), y, fieldType, contentStream, cursor) + getYFrameIndent();
@@ -685,6 +692,7 @@ public abstract class InputFieldPDFBlock {
 				x = cursor.getBlockIndentedX();
 				y = cursor.getBlockY() - getYFrameIndent();
 				y -= renderTopComment(x, y, contentStream, cursor);
+				y -= renderIllustration(y, contentStream, cursor);
 				if (isInputFieldLongTitle()) {
 					y -= renderTitle(x, y, contentStream, cursor) + getYFrameIndent();
 					y -= renderSelectionValue(x + getXFieldColumnIndent() + getXFrameIndent(), y, fieldType, contentStream, cursor) + getYFrameIndent();
@@ -704,6 +712,7 @@ public abstract class InputFieldPDFBlock {
 				x = cursor.getBlockIndentedX();
 				y = cursor.getBlockY() - getYFrameIndent();
 				y -= renderTopComment(x, y, contentStream, cursor);
+				y -= renderIllustration(y, contentStream, cursor);
 				y -= renderTitle(x, y, contentStream, cursor) + getYFrameIndent();
 				y -= renderSelectionMatrix(x + getXFrameIndent(), y, fieldType, contentStream, cursor) + getYFrameIndent();
 				y -= renderComments(x, y, contentStream, cursor);
@@ -714,6 +723,7 @@ public abstract class InputFieldPDFBlock {
 				x = cursor.getBlockIndentedX();
 				y = cursor.getBlockY() - getYFrameIndent();
 				y -= renderTopComment(x, y, contentStream, cursor);
+				y -= renderIllustration(y, contentStream, cursor);
 				if (isInputFieldLongTitle()) {
 					y -= renderTitle(x, y, contentStream, cursor) + getYFrameIndent();
 					y -= renderBooleanValue(x + getXFieldColumnIndent() + getXFrameIndent(), y, contentStream, cursor) + getYFrameIndent();
@@ -754,6 +764,7 @@ public abstract class InputFieldPDFBlock {
 				x = cursor.getBlockIndentedX();
 				y = cursor.getBlockY() - getYFrameIndent();
 				y -= renderTopComment(x, y, contentStream, cursor);
+				y -= renderIllustration(y, contentStream, cursor);
 				if (isInputFieldLongTitle()) {
 					y -= renderTitle(x, y, contentStream, cursor) + getYFrameIndent();
 					y -= renderFormattedValue(x + getXFieldColumnIndent() + getXFrameIndent(), y, fieldType, contentStream, cursor) + getYFrameIndent();
@@ -1041,6 +1052,14 @@ public abstract class InputFieldPDFBlock {
 		}
 		lines.add(line.toString());
 		return lines;
+	}
+
+	private float renderIllustration(float y, PDPageContentStream contentStream, InputFieldPDFBlockCursor cursor) throws Exception {
+		if (illustration != null) {
+			PDFUtil.renderImage(contentStream, illustration, cursor.getBlockIndentedCenterX(), y, Alignment.TOP_CENTER);
+			return illustration.getHeightPoints() + getYFrameIndent();
+		}
+		return 0.0f;
 	}
 
 	private float renderSketchImage(float x, float y, PDPageContentStream contentStream, InputFieldPDFBlockCursor cursor) throws Exception {

@@ -65,8 +65,8 @@ public class ProbandListEntryTagsPDFBlock extends InputFieldPDFBlock {
 		this(block, block.type, inserted);
 	}
 
-	public ProbandListEntryTagsPDFBlock(ProbandListEntryTagValueOutVO value, PDFJpeg ximage, boolean blank) {
-		super(value.getTag().getField(), ximage, blank);
+	public ProbandListEntryTagsPDFBlock(ProbandListEntryTagValueOutVO value, PDFJpeg ximage, PDFJpeg illustration, boolean blank) {
+		super(value.getTag().getField(), ximage, illustration, blank);
 		this.value = value;
 		this.type = BlockType.INPUT_FIELD;
 	}

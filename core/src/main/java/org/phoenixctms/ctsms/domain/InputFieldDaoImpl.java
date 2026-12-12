@@ -313,7 +313,8 @@ public class InputFieldDaoImpl
 			target.setData(source.getDatas());
 			target.setFileSize((long) source.getDatas().length);
 			target.setContentType(this.getMimeTypeDao().findByMimeTypeModule(source.getMimeType(), FileModule.INPUT_FIELD_IMAGE).iterator().next());
-			if (source.getWidth() == null || source.getHeight() == null) {
+			// the image size is the canvas size of a sketch only, an illustration has no width/height:
+			if (InputFieldType.SKETCH.equals(source.getFieldType()) && (source.getWidth() == null || source.getHeight() == null)) {
 				Dimension imageDimension = CoreUtil.getImageDimension(source.getDatas());
 				if (imageDimension != null) {
 					if (source.getWidth() == null) {
