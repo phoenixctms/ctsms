@@ -103,20 +103,6 @@
 							rowClasses="ctsms-input-row,ctsms-message-row,ctsms-toolbar-row">
 							<h:panelGrid columns="6" cellpadding="2"
 								columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column,ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
-								<h:outputLabel for="ecrfChartTitle"
-									value="#{probandlabels.ecrf_chart_title_label}" />
-								<h:panelGroup>
-									<p:inputText id="ecrfChartTitle"
-										value="#{probandEcrfChartsBean.in.title}" required="true"
-										label="#{probandlabels.ecrf_chart_title}"
-										styleClass="ctsms-control-larger" />
-									<p:tooltip rendered="#{enableTooltips}" for="ecrfChartTitle">
-										<h:outputText
-											value="#{probandlabels.ecrf_chart_title_tooltip}"
-											escape="false" />
-									</p:tooltip>
-								</h:panelGroup>
-								<p:message for="ecrfChartTitle" />
 								<h:outputLabel for="ecrfChartType"
 									value="#{probandlabels.ecrf_chart_type_label}" />
 								<h:panelGroup>
@@ -132,7 +118,7 @@
 											itemValue="LINE" />
 										<p:ajax process="@this"
 											listener="#{probandEcrfChartsBean.handleTypeChange}"
-											update="ecrfchart_fields" />
+											update="ecrfchart_input" />
 									</p:selectOneMenu>
 									<p:tooltip rendered="#{enableTooltips}" for="ecrfChartType">
 										<h:outputText
@@ -156,7 +142,7 @@
 											itemValue="#{selectItem.value}" />
 										<p:ajax process="@this"
 											listener="#{probandEcrfChartsBean.handleEcrfChange}"
-											update="ecrfchart_fields" />
+											update="ecrfchart_input" />
 									</p:selectOneMenu>
 									<p:tooltip rendered="#{enableTooltips}" for="ecrfChartEcrf">
 										<h:outputText
@@ -165,230 +151,231 @@
 									</p:tooltip>
 								</h:panelGroup>
 								<p:message for="ecrfChartEcrf" />
-								<h:outputLabel />
-								<h:outputLabel />
-								<h:outputLabel />
+								<h:outputLabel for="ecrfChartTitle"
+									value="#{probandlabels.ecrf_chart_title_label}" />
+								<h:panelGroup>
+									<p:inputText id="ecrfChartTitle"
+										value="#{probandEcrfChartsBean.in.title}" required="true"
+										label="#{probandlabels.ecrf_chart_title}"
+										styleClass="ctsms-control-larger" />
+									<p:tooltip rendered="#{enableTooltips}" for="ecrfChartTitle">
+										<h:outputText
+											value="#{probandlabels.ecrf_chart_title_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message for="ecrfChartTitle" />
+								<h:outputLabel rendered="#{probandEcrfChartsBean.timelineType}" for="ecrfChartLabelField"
+									value="#{probandlabels.ecrf_chart_label_field_label}" />
+								<h:panelGroup rendered="#{probandEcrfChartsBean.timelineType}">
+									<p:selectOneMenu id="ecrfChartLabelField"
+										value="#{probandEcrfChartsBean.definition.labelFieldId}"
+										required="false"
+										label="#{probandlabels.ecrf_chart_label_field}"
+										styleClass="ctsms-control-larger">
+										<f:converter converterId="ctsms.ID" />
+										<f:selectItem itemLabel="#{labels.no_selection_label}"
+											itemValue="#{applicationScopeBean.noSelectionValue}" />
+										<f:selectItems value="#{probandEcrfChartsBean.labelFields}"
+											var="selectItem" itemLabel="#{selectItem.label}"
+											itemValue="#{selectItem.value}" />
+									</p:selectOneMenu>
+									<p:tooltip rendered="#{enableTooltips}"
+										for="ecrfChartLabelField">
+										<h:outputText
+											value="#{probandlabels.ecrf_chart_label_field_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message rendered="#{probandEcrfChartsBean.timelineType}" for="ecrfChartLabelField" />
+								<h:outputLabel rendered="#{probandEcrfChartsBean.lineType}" for="ecrfChartValueFields"
+									value="#{probandlabels.ecrf_chart_value_fields_label}" />
+								<h:panelGroup rendered="#{probandEcrfChartsBean.lineType}">
+									<p:selectCheckboxMenu id="ecrfChartValueFields"
+										value="#{probandEcrfChartsBean.definition.valueFieldIds}"
+										required="true"
+										label="#{probandlabels.ecrf_chart_value_fields}"
+										styleClass="ctsms-control-larger">
+										<f:converter converterId="ctsms.ID" />
+										<f:selectItems value="#{probandEcrfChartsBean.valueFields}"
+											var="selectItem" itemLabel="#{selectItem.label}"
+											itemValue="#{selectItem.value}" />
+									</p:selectCheckboxMenu>
+									<p:tooltip rendered="#{enableTooltips}"
+										for="ecrfChartValueFields">
+										<h:outputText
+											value="#{probandlabels.ecrf_chart_value_fields_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message rendered="#{probandEcrfChartsBean.lineType}" for="ecrfChartValueFields" />
+								<h:outputLabel rendered="#{probandEcrfChartsBean.timelineType}" for="ecrfChartStartDateField"
+									value="#{probandlabels.ecrf_chart_start_date_field_label}" />
+								<h:panelGroup rendered="#{probandEcrfChartsBean.timelineType}">
+									<p:selectOneMenu id="ecrfChartStartDateField"
+										value="#{probandEcrfChartsBean.definition.startDateFieldId}"
+										required="true"
+										label="#{probandlabels.ecrf_chart_start_date_field}"
+										styleClass="ctsms-control-larger">
+										<f:converter converterId="ctsms.ID" />
+										<f:selectItem itemLabel="#{labels.no_selection_label}"
+											itemValue="#{applicationScopeBean.noSelectionValue}" />
+										<f:selectItems value="#{probandEcrfChartsBean.dateFields}"
+											var="selectItem" itemLabel="#{selectItem.label}"
+											itemValue="#{selectItem.value}" />
+									</p:selectOneMenu>
+									<p:tooltip rendered="#{enableTooltips}"
+										for="ecrfChartStartDateField">
+										<h:outputText
+											value="#{probandlabels.ecrf_chart_start_date_field_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message rendered="#{probandEcrfChartsBean.timelineType}" for="ecrfChartStartDateField" />
+								<h:outputLabel rendered="#{probandEcrfChartsBean.timelineType}" for="ecrfChartStartTimeField"
+									value="#{probandlabels.ecrf_chart_start_time_field_label}" />
+								<h:panelGroup rendered="#{probandEcrfChartsBean.timelineType}">
+									<p:selectOneMenu id="ecrfChartStartTimeField"
+										value="#{probandEcrfChartsBean.definition.startTimeFieldId}"
+										required="false"
+										label="#{probandlabels.ecrf_chart_start_time_field}"
+										styleClass="ctsms-control-larger">
+										<f:converter converterId="ctsms.ID" />
+										<f:selectItem itemLabel="#{labels.no_selection_label}"
+											itemValue="#{applicationScopeBean.noSelectionValue}" />
+										<f:selectItems value="#{probandEcrfChartsBean.timeFields}"
+											var="selectItem" itemLabel="#{selectItem.label}"
+											itemValue="#{selectItem.value}" />
+									</p:selectOneMenu>
+									<p:tooltip rendered="#{enableTooltips}"
+										for="ecrfChartStartTimeField">
+										<h:outputText
+											value="#{probandlabels.ecrf_chart_time_field_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message rendered="#{probandEcrfChartsBean.timelineType}" for="ecrfChartStartTimeField" />
+								<h:outputLabel rendered="#{probandEcrfChartsBean.timelineType}" for="ecrfChartStopDateField"
+									value="#{probandlabels.ecrf_chart_stop_date_field_label}" />
+								<h:panelGroup rendered="#{probandEcrfChartsBean.timelineType}">
+									<p:selectOneMenu id="ecrfChartStopDateField"
+										value="#{probandEcrfChartsBean.definition.stopDateFieldId}"
+										required="false"
+										label="#{probandlabels.ecrf_chart_stop_date_field}"
+										styleClass="ctsms-control-larger">
+										<f:converter converterId="ctsms.ID" />
+										<f:selectItem itemLabel="#{labels.no_selection_label}"
+											itemValue="#{applicationScopeBean.noSelectionValue}" />
+										<f:selectItems value="#{probandEcrfChartsBean.dateFields}"
+											var="selectItem" itemLabel="#{selectItem.label}"
+											itemValue="#{selectItem.value}" />
+									</p:selectOneMenu>
+									<p:tooltip rendered="#{enableTooltips}"
+										for="ecrfChartStopDateField">
+										<h:outputText
+											value="#{probandlabels.ecrf_chart_stop_date_field_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message rendered="#{probandEcrfChartsBean.timelineType}" for="ecrfChartStopDateField" />
+								<h:outputLabel rendered="#{probandEcrfChartsBean.timelineType}" for="ecrfChartStopTimeField"
+									value="#{probandlabels.ecrf_chart_stop_time_field_label}" />
+								<h:panelGroup rendered="#{probandEcrfChartsBean.timelineType}">
+									<p:selectOneMenu id="ecrfChartStopTimeField"
+										value="#{probandEcrfChartsBean.definition.stopTimeFieldId}"
+										required="false"
+										label="#{probandlabels.ecrf_chart_stop_time_field}"
+										styleClass="ctsms-control-larger">
+										<f:converter converterId="ctsms.ID" />
+										<f:selectItem itemLabel="#{labels.no_selection_label}"
+											itemValue="#{applicationScopeBean.noSelectionValue}" />
+										<f:selectItems value="#{probandEcrfChartsBean.timeFields}"
+											var="selectItem" itemLabel="#{selectItem.label}"
+											itemValue="#{selectItem.value}" />
+									</p:selectOneMenu>
+									<p:tooltip rendered="#{enableTooltips}"
+										for="ecrfChartStopTimeField">
+										<h:outputText
+											value="#{probandlabels.ecrf_chart_time_field_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message rendered="#{probandEcrfChartsBean.timelineType}" for="ecrfChartStopTimeField" />
+								<h:outputLabel rendered="#{probandEcrfChartsBean.lineType}" for="ecrfChartDateField"
+									value="#{probandlabels.ecrf_chart_date_field_label}" />
+								<h:panelGroup rendered="#{probandEcrfChartsBean.lineType}">
+									<p:selectOneMenu id="ecrfChartDateField"
+										value="#{probandEcrfChartsBean.definition.dateFieldId}"
+										required="false"
+										label="#{probandlabels.ecrf_chart_date_field}"
+										styleClass="ctsms-control-larger">
+										<f:converter converterId="ctsms.ID" />
+										<f:selectItem itemLabel="#{labels.no_selection_label}"
+											itemValue="#{applicationScopeBean.noSelectionValue}" />
+										<f:selectItems value="#{probandEcrfChartsBean.dateFields}"
+											var="selectItem" itemLabel="#{selectItem.label}"
+											itemValue="#{selectItem.value}" />
+									</p:selectOneMenu>
+									<p:tooltip rendered="#{enableTooltips}"
+										for="ecrfChartDateField">
+										<h:outputText
+											value="#{probandlabels.ecrf_chart_date_field_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message rendered="#{probandEcrfChartsBean.lineType}" for="ecrfChartDateField" />
+								<h:outputLabel rendered="#{probandEcrfChartsBean.lineType}" for="ecrfChartTimeField"
+									value="#{probandlabels.ecrf_chart_time_field_label}" />
+								<h:panelGroup rendered="#{probandEcrfChartsBean.lineType}">
+									<p:selectOneMenu id="ecrfChartTimeField"
+										value="#{probandEcrfChartsBean.definition.timeFieldId}"
+										required="false"
+										label="#{probandlabels.ecrf_chart_time_field}"
+										styleClass="ctsms-control-larger">
+										<f:converter converterId="ctsms.ID" />
+										<f:selectItem itemLabel="#{labels.no_selection_label}"
+											itemValue="#{applicationScopeBean.noSelectionValue}" />
+										<f:selectItems value="#{probandEcrfChartsBean.timeFields}"
+											var="selectItem" itemLabel="#{selectItem.label}"
+											itemValue="#{selectItem.value}" />
+									</p:selectOneMenu>
+									<p:tooltip rendered="#{enableTooltips}"
+										for="ecrfChartTimeField">
+										<h:outputText
+											value="#{probandlabels.ecrf_chart_time_field_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message rendered="#{probandEcrfChartsBean.lineType}" for="ecrfChartTimeField" />
+								<h:outputLabel rendered="#{probandEcrfChartsBean.lineType}" for="ecrfChartLinePer"
+									value="#{probandlabels.ecrf_chart_line_per_label}" />
+								<h:panelGroup rendered="#{probandEcrfChartsBean.lineType}">
+									<p:selectOneMenu id="ecrfChartLinePer"
+										value="#{probandEcrfChartsBean.linePer}" required="true"
+										label="#{probandlabels.ecrf_chart_line_per}"
+										styleClass="ctsms-control">
+										<f:selectItem
+											itemLabel="#{probandlabels.ecrf_chart_line_per_none}"
+											itemValue="NONE" />
+										<f:selectItem
+											itemLabel="#{probandlabels.ecrf_chart_line_per_visit}"
+											itemValue="VISIT" />
+										<f:selectItem
+											itemLabel="#{probandlabels.ecrf_chart_line_per_form}"
+											itemValue="FORM" />
+									</p:selectOneMenu>
+									<p:tooltip rendered="#{enableTooltips}" for="ecrfChartLinePer">
+										<h:outputText
+											value="#{probandlabels.ecrf_chart_line_per_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message rendered="#{probandEcrfChartsBean.lineType}" for="ecrfChartLinePer" />
+								<h:outputLabel rendered="#{probandEcrfChartsBean.lineType}" />
+								<h:outputLabel rendered="#{probandEcrfChartsBean.lineType}" />
+								<h:outputLabel rendered="#{probandEcrfChartsBean.lineType}" />
 							</h:panelGrid>
 							<p:messages />
-							<h:panelGroup id="ecrfchart_fields" layout="block">
-								<h:panelGrid rendered="#{probandEcrfChartsBean.timelineType}"
-									columns="6" cellpadding="2"
-									columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column,ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
-									<h:outputLabel for="ecrfChartStartDateField"
-										value="#{probandlabels.ecrf_chart_start_date_field_label}" />
-									<h:panelGroup>
-										<p:selectOneMenu id="ecrfChartStartDateField"
-											value="#{probandEcrfChartsBean.definition.startDateFieldId}"
-											required="true"
-											label="#{probandlabels.ecrf_chart_start_date_field}"
-											styleClass="ctsms-control-larger">
-											<f:converter converterId="ctsms.ID" />
-											<f:selectItem itemLabel="#{labels.no_selection_label}"
-												itemValue="#{applicationScopeBean.noSelectionValue}" />
-											<f:selectItems value="#{probandEcrfChartsBean.dateFields}"
-												var="selectItem" itemLabel="#{selectItem.label}"
-												itemValue="#{selectItem.value}" />
-										</p:selectOneMenu>
-										<p:tooltip rendered="#{enableTooltips}"
-											for="ecrfChartStartDateField">
-											<h:outputText
-												value="#{probandlabels.ecrf_chart_start_date_field_tooltip}"
-												escape="false" />
-										</p:tooltip>
-									</h:panelGroup>
-									<p:message for="ecrfChartStartDateField" />
-									<h:outputLabel for="ecrfChartStartTimeField"
-										value="#{probandlabels.ecrf_chart_start_time_field_label}" />
-									<h:panelGroup>
-										<p:selectOneMenu id="ecrfChartStartTimeField"
-											value="#{probandEcrfChartsBean.definition.startTimeFieldId}"
-											required="false"
-											label="#{probandlabels.ecrf_chart_start_time_field}"
-											styleClass="ctsms-control-larger">
-											<f:converter converterId="ctsms.ID" />
-											<f:selectItem itemLabel="#{labels.no_selection_label}"
-												itemValue="#{applicationScopeBean.noSelectionValue}" />
-											<f:selectItems value="#{probandEcrfChartsBean.timeFields}"
-												var="selectItem" itemLabel="#{selectItem.label}"
-												itemValue="#{selectItem.value}" />
-										</p:selectOneMenu>
-										<p:tooltip rendered="#{enableTooltips}"
-											for="ecrfChartStartTimeField">
-											<h:outputText
-												value="#{probandlabels.ecrf_chart_time_field_tooltip}"
-												escape="false" />
-										</p:tooltip>
-									</h:panelGroup>
-									<p:message for="ecrfChartStartTimeField" />
-									<h:outputLabel for="ecrfChartStopDateField"
-										value="#{probandlabels.ecrf_chart_stop_date_field_label}" />
-									<h:panelGroup>
-										<p:selectOneMenu id="ecrfChartStopDateField"
-											value="#{probandEcrfChartsBean.definition.stopDateFieldId}"
-											required="false"
-											label="#{probandlabels.ecrf_chart_stop_date_field}"
-											styleClass="ctsms-control-larger">
-											<f:converter converterId="ctsms.ID" />
-											<f:selectItem itemLabel="#{labels.no_selection_label}"
-												itemValue="#{applicationScopeBean.noSelectionValue}" />
-											<f:selectItems value="#{probandEcrfChartsBean.dateFields}"
-												var="selectItem" itemLabel="#{selectItem.label}"
-												itemValue="#{selectItem.value}" />
-										</p:selectOneMenu>
-										<p:tooltip rendered="#{enableTooltips}"
-											for="ecrfChartStopDateField">
-											<h:outputText
-												value="#{probandlabels.ecrf_chart_stop_date_field_tooltip}"
-												escape="false" />
-										</p:tooltip>
-									</h:panelGroup>
-									<p:message for="ecrfChartStopDateField" />
-									<h:outputLabel for="ecrfChartStopTimeField"
-										value="#{probandlabels.ecrf_chart_stop_time_field_label}" />
-									<h:panelGroup>
-										<p:selectOneMenu id="ecrfChartStopTimeField"
-											value="#{probandEcrfChartsBean.definition.stopTimeFieldId}"
-											required="false"
-											label="#{probandlabels.ecrf_chart_stop_time_field}"
-											styleClass="ctsms-control-larger">
-											<f:converter converterId="ctsms.ID" />
-											<f:selectItem itemLabel="#{labels.no_selection_label}"
-												itemValue="#{applicationScopeBean.noSelectionValue}" />
-											<f:selectItems value="#{probandEcrfChartsBean.timeFields}"
-												var="selectItem" itemLabel="#{selectItem.label}"
-												itemValue="#{selectItem.value}" />
-										</p:selectOneMenu>
-										<p:tooltip rendered="#{enableTooltips}"
-											for="ecrfChartStopTimeField">
-											<h:outputText
-												value="#{probandlabels.ecrf_chart_time_field_tooltip}"
-												escape="false" />
-										</p:tooltip>
-									</h:panelGroup>
-									<p:message for="ecrfChartStopTimeField" />
-									<h:outputLabel for="ecrfChartLabelField"
-										value="#{probandlabels.ecrf_chart_label_field_label}" />
-									<h:panelGroup>
-										<p:selectOneMenu id="ecrfChartLabelField"
-											value="#{probandEcrfChartsBean.definition.labelFieldId}"
-											required="false"
-											label="#{probandlabels.ecrf_chart_label_field}"
-											styleClass="ctsms-control-larger">
-											<f:converter converterId="ctsms.ID" />
-											<f:selectItem itemLabel="#{labels.no_selection_label}"
-												itemValue="#{applicationScopeBean.noSelectionValue}" />
-											<f:selectItems value="#{probandEcrfChartsBean.labelFields}"
-												var="selectItem" itemLabel="#{selectItem.label}"
-												itemValue="#{selectItem.value}" />
-										</p:selectOneMenu>
-										<p:tooltip rendered="#{enableTooltips}"
-											for="ecrfChartLabelField">
-											<h:outputText
-												value="#{probandlabels.ecrf_chart_label_field_tooltip}"
-												escape="false" />
-										</p:tooltip>
-									</h:panelGroup>
-									<p:message for="ecrfChartLabelField" />
-									<h:outputLabel />
-									<h:outputLabel />
-									<h:outputLabel />
-								</h:panelGrid>
-								<h:panelGrid rendered="#{probandEcrfChartsBean.lineType}"
-									columns="6" cellpadding="2"
-									columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column,ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
-									<h:outputLabel for="ecrfChartDateField"
-										value="#{probandlabels.ecrf_chart_date_field_label}" />
-									<h:panelGroup>
-										<p:selectOneMenu id="ecrfChartDateField"
-											value="#{probandEcrfChartsBean.definition.dateFieldId}"
-											required="false"
-											label="#{probandlabels.ecrf_chart_date_field}"
-											styleClass="ctsms-control-larger">
-											<f:converter converterId="ctsms.ID" />
-											<f:selectItem itemLabel="#{labels.no_selection_label}"
-												itemValue="#{applicationScopeBean.noSelectionValue}" />
-											<f:selectItems value="#{probandEcrfChartsBean.dateFields}"
-												var="selectItem" itemLabel="#{selectItem.label}"
-												itemValue="#{selectItem.value}" />
-										</p:selectOneMenu>
-										<p:tooltip rendered="#{enableTooltips}"
-											for="ecrfChartDateField">
-											<h:outputText
-												value="#{probandlabels.ecrf_chart_date_field_tooltip}"
-												escape="false" />
-										</p:tooltip>
-									</h:panelGroup>
-									<p:message for="ecrfChartDateField" />
-									<h:outputLabel for="ecrfChartTimeField"
-										value="#{probandlabels.ecrf_chart_time_field_label}" />
-									<h:panelGroup>
-										<p:selectOneMenu id="ecrfChartTimeField"
-											value="#{probandEcrfChartsBean.definition.timeFieldId}"
-											required="false"
-											label="#{probandlabels.ecrf_chart_time_field}"
-											styleClass="ctsms-control-larger">
-											<f:converter converterId="ctsms.ID" />
-											<f:selectItem itemLabel="#{labels.no_selection_label}"
-												itemValue="#{applicationScopeBean.noSelectionValue}" />
-											<f:selectItems value="#{probandEcrfChartsBean.timeFields}"
-												var="selectItem" itemLabel="#{selectItem.label}"
-												itemValue="#{selectItem.value}" />
-										</p:selectOneMenu>
-										<p:tooltip rendered="#{enableTooltips}"
-											for="ecrfChartTimeField">
-											<h:outputText
-												value="#{probandlabels.ecrf_chart_time_field_tooltip}"
-												escape="false" />
-										</p:tooltip>
-									</h:panelGroup>
-									<p:message for="ecrfChartTimeField" />
-									<h:outputLabel for="ecrfChartValueFields"
-										value="#{probandlabels.ecrf_chart_value_fields_label}" />
-									<h:panelGroup>
-										<p:selectCheckboxMenu id="ecrfChartValueFields"
-											value="#{probandEcrfChartsBean.definition.valueFieldIds}"
-											required="true"
-											label="#{probandlabels.ecrf_chart_value_fields}"
-											styleClass="ctsms-control-larger">
-											<f:converter converterId="ctsms.ID" />
-											<f:selectItems value="#{probandEcrfChartsBean.valueFields}"
-												var="selectItem" itemLabel="#{selectItem.label}"
-												itemValue="#{selectItem.value}" />
-										</p:selectCheckboxMenu>
-										<p:tooltip rendered="#{enableTooltips}"
-											for="ecrfChartValueFields">
-											<h:outputText
-												value="#{probandlabels.ecrf_chart_value_fields_tooltip}"
-												escape="false" />
-										</p:tooltip>
-									</h:panelGroup>
-									<p:message for="ecrfChartValueFields" />
-									<h:outputLabel for="ecrfChartLinePer"
-										value="#{probandlabels.ecrf_chart_line_per_label}" />
-									<h:panelGroup>
-										<p:selectOneMenu id="ecrfChartLinePer"
-											value="#{probandEcrfChartsBean.linePer}" required="true"
-											label="#{probandlabels.ecrf_chart_line_per}"
-											styleClass="ctsms-control">
-											<f:selectItem
-												itemLabel="#{probandlabels.ecrf_chart_line_per_none}"
-												itemValue="NONE" />
-											<f:selectItem
-												itemLabel="#{probandlabels.ecrf_chart_line_per_visit}"
-												itemValue="VISIT" />
-											<f:selectItem
-												itemLabel="#{probandlabels.ecrf_chart_line_per_form}"
-												itemValue="FORM" />
-										</p:selectOneMenu>
-										<p:tooltip rendered="#{enableTooltips}" for="ecrfChartLinePer">
-											<h:outputText
-												value="#{probandlabels.ecrf_chart_line_per_tooltip}"
-												escape="false" />
-										</p:tooltip>
-									</h:panelGroup>
-									<p:message for="ecrfChartLinePer" />
-								</h:panelGrid>
-							</h:panelGroup>
 							<p:toolbar>
 								<p:toolbarGroup align="left">
 									<h:outputText styleClass="ctsms-toolbar-text"
