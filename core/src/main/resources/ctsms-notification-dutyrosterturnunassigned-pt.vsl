@@ -1,40 +1,40 @@
-Caro $staff_firstname,
+Caro(a) $staff_firstname,
 
-esta é uma notificação para o seguinte evento:
+esta é uma notificação relativa ao seguinte evento:
 
    $type
 
-   • Teste:          $dutyrosterturn_trial_name
-   • Dever de:      $dutyrosterturn_start
-   • Dever de:        $dutyrosterturn_stop
+   • Ensaio:                 $dutyrosterturn_trial_name
+   • Início do turno:        $dutyrosterturn_start
+   • Fim do turno:           $dutyrosterturn_stop
 
-   • Calendário:       $dutyrosterturn_calendar
-   • Título do dever:     $dutyrosterturn_title
-   • Visite:          $dutyrosterturn_visitscheduleitem_name
+   • Calendário:             $dutyrosterturn_calendar
+   • Título do turno:        $dutyrosterturn_title
+   • Visita:                 $dutyrosterturn_visitscheduleitem_name
 
-   • Nova equipe:      $dutyrosterturn_staff_name
+   • Novo membro do pessoal: $dutyrosterturn_staff_name
 #if($notification.dutyRosterTurn.selfAllocatable)
-   • Autoalocável.
+   • Autoatribuição possível.
 #else
-   • Sem auto-alocação.
+   • Sem autoatribuição.
 #end
 
-   • Modificado: #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+   • Modificado por:         #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
 
 
-Comentário de dever:
+Comentário do turno:
 
 $dutyrosterturn_comment
 
-A atribuição de funções é obrigatória e pode sofrer alterações até serem finalmente congeladas. A visão geral atualizada está acessível no site abaixo:
+As atribuições de turnos são obrigatórias e podem mudar até serem definitivamente fixadas. A visão geral atualizada está disponível na seguinte página:
 
    $http_base_url/trial/dutyRosterSchedule.jsf.
 
 Obrigado!
 
-Este é um e-mail gerado pelo sistema criado em $generated_on, pode estar desatualizado entretanto. Não responda.
+Este é um e-mail gerado automaticamente pelo sistema em $generated_on; o conteúdo pode entretanto estar desatualizado. Não responda a este e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instância: $instance_name

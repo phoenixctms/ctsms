@@ -1,26 +1,26 @@
-Caro $courseparticipationstatusentry_staff_firstname,
+Caro(a) $courseparticipationstatusentry_staff_firstname,
 
-esta é uma notificação para o seguinte evento:
+esta é uma notificação relativa ao seguinte evento:
 
    $type
 
-   • Curso:              $courseparticipationstatusentry_course_name
-   • Título do currículo do curso:     $courseparticipationstatusentry_course_cvtitle
-   • Departamento de curso:   $courseparticipationstatusentry_course_department
-   • Categoria do curso:     $courseparticipationstatusentry_course_category
+   • Curso:                 $courseparticipationstatusentry_course_name
+   • Título do CV do curso: $courseparticipationstatusentry_course_cvtitle
+   • Centro do curso:       $courseparticipationstatusentry_course_department
+   • Categoria do curso:    $courseparticipationstatusentry_course_category
 
    • Fim do curso:          $courseparticipationstatusentry_course_stop
-   • Expiração de validade: $courseparticipationstatusentry_course_expiration
+   • Expiração da validade: $courseparticipationstatusentry_course_expiration
 
-Visite para se inscrever em um curso de atualização adequado:
+Visite a seguinte página para se inscrever num curso de atualização adequado:
 
    $http_base_url/staff/expiringParticipationOverview.jsf
 
 Obrigado!
 
-Este é um e-mail gerado pelo sistema criado em $generated_on, pode estar desatualizado entretanto. Não responda.
+Este é um e-mail gerado automaticamente pelo sistema em $generated_on; o conteúdo pode entretanto estar desatualizado. Não responda a este e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instância: $instance_name

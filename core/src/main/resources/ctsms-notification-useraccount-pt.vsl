@@ -1,37 +1,41 @@
-Caro $user_identity_firstname,
+Caro(a) $user_identity_firstname,
 
-sua conta ${application.abbreviation} foi #if($new_user)criada#{else}alterada#end.
+a sua conta ${application.abbreviation} foi #if($new_user)criada#{else}alterada#end.
 
-   • Nome de usuário:   $user_name
+   • Nome de utilizador: $user_name
 #if($local_auth_method)
 #if($new_user)
-   • Um administrador informará a senha real.
+   • Um administrador irá comunicar-lhe a palavra-passe.
 #else
-   • A senha permanece inalterada.
+   • A palavra-passe mantém-se inalterada.
 #end
-#elseif($ldap_auth_method)
-   • A senha a ser usada é sua senha MUG.
-
-#if($new_user)
-Ao fazer login pela primeira vez, digite a senha fornecida pelo administrador como “senha local obrigatória”.
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
+   • A palavra-passe a utilizar é a sua palavra-passe MUG.
 #else
-Na próxima vez que fizer login, digite sua senha atual como a "senha local" obrigatória.
-#end
+   • Inicie sessão com "$auth_provider_name" na página de início de sessão.
 #end
 
 #if($new_user)
-O sistema está acessível no site abaixo:
+Ao iniciar sessão pela primeira vez, introduza a palavra-passe fornecida pelo administrador como "palavra-passe local" obrigatória.
+#else
+Ao iniciar sessão da próxima vez, introduza a sua palavra-passe atual como "palavra-passe local" obrigatória.
+#end
+#end
+
+#if($new_user)
+O sistema está acessível na seguinte página:
 
    $http_base_url
 
 #end
-IMPORTANTE: A conta permite a leitura de informações de identificação pessoal de sujeitos cadastrados por usuários do departamento "$user_department". Para manter a privacidade dos dados, as credenciais da conta devem ser mantidas em sigilo. Você nunca será solicitado a fornecer credenciais por e-mail ou servidores que não sejam "$http_domain_name".
+IMPORTANTE: esta conta permite-lhe ler dados pessoais identificáveis de sujeitos registados por utilizadores do centro "$user_department". Para garantir a proteção de dados, as credenciais da conta devem ser mantidas em segredo. Nunca lhe será pedido que forneça credenciais por e-mail ou em servidores que não sejam "$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end".
 
 Obrigado!
 
-Este é um e-mail gerado pelo sistema criado em $generated_on, pode estar desatualizado entretanto. Não responda.
+Este é um e-mail gerado automaticamente pelo sistema em $generated_on; o conteúdo pode entretanto estar desatualizado. Não responda a este e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instância: $instance_name

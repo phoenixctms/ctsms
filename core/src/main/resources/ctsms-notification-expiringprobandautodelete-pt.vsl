@@ -1,29 +1,29 @@
-Prezado membro do dep. $proband_department,
+Caro(a) membro do centro $proband_department,
 
-esta é uma notificação para o seguinte evento:
+esta é uma notificação relativa ao seguinte evento:
 
    $type
 
-   • Proband: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Sujeito:              #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
-   • Departamento de Proband:     $proband_department
-   • Categoria de probando:        $proband_category
+   • Centro do sujeito:    $proband_department
+   • Categoria do sujeito: $proband_category
 
-   • Exclusão agendada:    $proband_autodeletedeadline
+   • Eliminação agendada:  $proband_autodeletedeadline
 
-   • Último usuário modificado:      $proband_modifieduser_identity_name
-   • Carimbo de data/hora da última modificação: $proband_modifiedtimestamp
+   • Última modificação:   $proband_modifiedtimestamp
+   • Modificado por:       #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
-Sem o consentimento informado do probando, a remoção do registro é necessária para implementar a privacidade dos dados, a fim de proteger os dados confidenciais do probando e eliminar informações de identificação pessoal. Portanto, uma exclusão não pode ser revertida.
+Sem o consentimento informado do sujeito, a eliminação do registo é necessária para garantir a proteção de dados, protegendo os dados sensíveis do sujeito e removendo as informações que permitem a sua identificação. Por isso, uma eliminação não pode ser revertida.
 
-Prepare-se e/ou tome as medidas apropriadas.
+Prepare-se e/ou tome as medidas adequadas.
 
 Obrigado!
 
-Este é um e-mail gerado pelo sistema criado em $generated_on, pode estar desatualizado entretanto. Não responda.
+Este é um e-mail gerado automaticamente pelo sistema em $generated_on; o conteúdo pode entretanto estar desatualizado. Não responda a este e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instância: $instance_name

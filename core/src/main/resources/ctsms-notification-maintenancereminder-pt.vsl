@@ -1,26 +1,26 @@
-Caro #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+Caro(a) #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
 
-esta é uma notificação para o seguinte evento:
+esta é uma notificação relativa ao seguinte evento:
 
    $type
 
-   • Inventário:       $maintenancescheduleitem_inventory_name
-   • Departamento de estoque: $maintenancescheduleitem_inventory_department
-   • Catálogo do inventário:  $maintenancescheduleitem_inventory_category
+   • Inventário:           $maintenancescheduleitem_inventory_name
+   • Centro do inventário: $maintenancescheduleitem_inventory_department
+   • Categ. do inventário: $maintenancescheduleitem_inventory_category
 
-   • Título: '$notification.maintenanceScheduleItem.title'
-   • Tipo:            $maintenancescheduleitem_type
-   • Data:            $maintenancescheduleitem_nextrecurrence
+   • Título:               '$notification.maintenanceScheduleItem.title'
+   • Tipo:                 $maintenancescheduleitem_type
+   • Data:                 $maintenancescheduleitem_nextrecurrence
 
-   • Contato da empresa: $maintenancescheduleitem_companycontact_name
+   • Contacto da empresa:  $maintenancescheduleitem_companycontact_name
 
-Prepare-se e/ou tome as medidas apropriadas.
+Prepare-se e/ou tome as medidas adequadas.
 
 Obrigado!
 
-Este é um e-mail gerado pelo sistema criado em $generated_on, pode estar desatualizado entretanto. Não responda.
+Este é um e-mail gerado automaticamente pelo sistema em $generated_on; o conteúdo pode entretanto estar desatualizado. Não responda a este e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instância: $instance_name

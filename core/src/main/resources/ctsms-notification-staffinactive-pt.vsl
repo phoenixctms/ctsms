@@ -1,28 +1,28 @@
-Caro supervisor de $staffstatusentry_staff_name,
+Caro(a) supervisor(a) de $staffstatusentry_staff_name,
 
-esta é uma notificação para o seguinte evento:
+esta é uma notificação relativa ao seguinte evento:
 
    $type
 
-   • Equipe:       $staffstatusentry_staff_name
-   • Departamento de pessoal: $staffstatusentry_staff_department
-   • Cat. da equipe:  $staffstatusentry_staff_category
+   • Membro do pessoal: $staffstatusentry_staff_name
+   • Centro do pessoal: $staffstatusentry_staff_department
+   • Categ. do pessoal: $staffstatusentry_staff_category
 
-   • Tipo:        $staffstatusentry_type
-   • De:        $staffstatusentry_start
-   • Para:          $staffstatusentry_stop
+   • Tipo:              $staffstatusentry_type
+   • De:                $staffstatusentry_start
+   • Até:               $staffstatusentry_stop
 
-Comente:
+Comentário:
 
 $staffstatusentry_comment
 
-Prepare-se e/ou tome as medidas apropriadas.
+Prepare-se e/ou tome as medidas adequadas.
 
 Obrigado!
 
-Este é um e-mail gerado pelo sistema criado em $generated_on, pode estar desatualizado entretanto. Não responda.
+Este é um e-mail gerado automaticamente pelo sistema em $generated_on; o conteúdo pode entretanto estar desatualizado. Não responda a este e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instância: $instance_name
