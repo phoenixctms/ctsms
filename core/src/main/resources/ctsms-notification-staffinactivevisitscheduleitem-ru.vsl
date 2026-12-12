@@ -1,33 +1,33 @@
-Уважаемый член испытательной группы $visitscheduleitem_trial_name или руководитель $staff_name,
+Здравствуйте, члены команды исследования $visitscheduleitem_trial_name или руководитель сотрудника $staff_name!
 
-это уведомление о следующем событии:
+Это уведомление о следующем событии:
 
    $type
 
-   • Пробная версия:      $visitscheduleitem_trial_name
-   • Посетите:      $visitscheduleitem_name
+   • Исследование: $visitscheduleitem_trial_name
+   • Визит:        $visitscheduleitem_name
 #if($visit_schedule_item_day_date)
-   • Дата:       $visit_schedule_item_day_date
+   • Дата:         $visit_schedule_item_day_date
 #else
-   • Посетитель: $visitscheduleitem_start
-   • Посещение:   $visitscheduleitem_stop
+   • Визит с:      $visitscheduleitem_start
+   • Визит до:     $visitscheduleitem_stop
 #end
 
-   • Порог:  $inactive_staff_limit
+   • Порог:        $inactive_staff_limit
 
-$inactive_staff.size() сотрудники Н/Д:
+Недоступные сотрудники ($inactive_staff.size()):
 
 #foreach($employee in $inactive_staff)
    • $employee.name
 #end
 
-Пожалуйста, подготовьтесь и/или примите соответствующие меры.
+Подготовьтесь и/или примите необходимые меры.
 
 Спасибо!
 
-Это сгенерированное системой электронное письмо, созданное $generated_on, оно может устареть. Не отвечай.
+Это письмо создано системой автоматически $generated_on, его содержание могло за это время устареть. Не отвечайте на него.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Экземпляр: $instance_name

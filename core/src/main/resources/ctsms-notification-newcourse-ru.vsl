@@ -1,27 +1,27 @@
-Уважаемый сотрудник отд. $course_department,
+Здравствуйте, сотрудники центра $course_department!
 
-это уведомление о следующем событии:
+Это уведомление о следующем событии:
 
    $type
 
-   • Курс:                 $course_name
-   • Название резюме курса:        $course_cvtitle
-   • Отдел курса:      $course_department
-   • Категория курса:        $course_category
+   • Курс:                $course_name
+   • Название курса в CV: $course_cvtitle
+   • Центр курса:         $course_department
+   • Категория курса:     $course_category
 
-   • Начало курса:           $course_start
-   • Конец курса:             $course_stop
-   • Срок участия: $course_participationdeadline
+   • Начало курса:        $course_start
+   • Окончание курса:     $course_stop
+   • Запись до:           $course_participationdeadline
 
-Зарегистрируйтесь на этот курс:
+Записаться на этот курс:
 
    $http_base_url/staff/upcomingCourseOverview.jsf
 
 Спасибо!
 
-Это сгенерированное системой электронное письмо, созданное $generated_on, оно может устареть. Не отвечай.
+Это письмо создано системой автоматически $generated_on, его содержание могло за это время устареть. Не отвечайте на него.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Экземпляр: $instance_name

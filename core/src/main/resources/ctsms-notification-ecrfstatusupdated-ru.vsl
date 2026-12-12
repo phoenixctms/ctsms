@@ -1,46 +1,46 @@
-Дорогой $ecrfstatusentry_listentry_trial_name член испытательной группы или сотрудник отдела. $ecrfstatusentry_listentry_trial_department,
+Здравствуйте, члены команды исследования $ecrfstatusentry_listentry_trial_name и сотрудники центра $ecrfstatusentry_listentry_trial_department!
 
-это уведомление о следующем событии:
+Это уведомление о следующем событии:
 
    $type
 
-   • Пробная версия:                $ecrfstatusentry_listentry_trial_name
-   • Судебный отдел:     $ecrfstatusentry_listentry_trial_department
-   • Пробанд: #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+   • Исследование:       $ecrfstatusentry_listentry_trial_name
+   • Центр исследования: $ecrfstatusentry_listentry_trial_department
+   • Субъект:            #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
 
-   • eCRF:                 $ecrf_repeat_name
+   • eCRF:               $ecrf_repeat_name
 #if($notification.ecrfStatusEntry.listEntry.group)
-   • Группа пробандов:        $notification.ecrfStatusEntry.listEntry.group.title.
+   • Группа субъектов:   $notification.ecrfStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfStatusEntry.visit)
-   • Посетите:                $notification.ecrfStatusEntry.visit.title.
+   • Визит:              $notification.ecrfStatusEntry.visit.title
 #end
 
-   • Статус eCRF:          $ecrfstatusentry_status
+   • Статус eCRF:        $ecrfstatusentry_status
 #if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
    • Проверка ввода:     $ecrfstatusentry_validationresponsemsg
-   • Временная метка проверки: $ecrfstatusentry_validationtimestamp.
+   • Время проверки:     $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
    • $ecrfstatusentry_validationresponsemsg
-   • Временная метка:            $ecrfstatusentry_validationtimestamp
+   • Отметка времени:    $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
-   • Ожидается проверка ввода.
+   • Проверка ввода ожидает выполнения.
 #end
 
-   • Изменено: #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+   • Изменено:           #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
 
 
 #if(!$notification.ecrfStatusEntry.status.done)
-Пожалуйста, перейдите к следующим шагам, чтобы завершить ввод данных в eCRF.
+Выполните следующие шаги, чтобы завершить ввод данных eCRF.
 #else
 Ввод данных eCRF завершен.
 #end
 
 Спасибо!
 
-Это сгенерированное системой электронное письмо, созданное $generated_on, оно может устареть. Не отвечай.
+Это письмо создано системой автоматически $generated_on, его содержание могло за это время устареть. Не отвечайте на него.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Экземпляр: $instance_name

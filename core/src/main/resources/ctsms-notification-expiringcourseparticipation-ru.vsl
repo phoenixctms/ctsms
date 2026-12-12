@@ -1,26 +1,26 @@
-Дорогой $courseparticipationstatusentry_staff_firstname,
+Здравствуйте, $courseparticipationstatusentry_staff_firstname!
 
-это уведомление о следующем событии:
+Это уведомление о следующем событии:
 
    $type
 
-   • Курс:              $courseparticipationstatusentry_course_name
-   • Название резюме курса:     $courseparticipationstatusentry_course_cvtitle
-   • Отдел курса:   $courseparticipationstatusentry_course_department
+   • Курс:                $courseparticipationstatusentry_course_name
+   • Название курса в CV: $courseparticipationstatusentry_course_cvtitle
+   • Центр курса:         $courseparticipationstatusentry_course_department
    • Категория курса:     $courseparticipationstatusentry_course_category
 
-   • Конец курса:          $courseparticipationstatusentry_course_stop
-   • Срок действия: $courseparticipationstatusentry_course_expiration
+   • Окончание курса:     $courseparticipationstatusentry_course_stop
+   • Срок действия до:    $courseparticipationstatusentry_course_expiration
 
-Пожалуйста, посетите, чтобы зарегистрироваться на подходящий курс повышения квалификации:
+Чтобы записаться на подходящий курс повышения квалификации, перейдите по ссылке:
 
    $http_base_url/staff/expiringParticipationOverview.jsf
 
 Спасибо!
 
-Это сгенерированное системой электронное письмо, созданное $generated_on, оно может устареть. Не отвечай.
+Это письмо создано системой автоматически $generated_on, его содержание могло за это время устареть. Не отвечайте на него.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Экземпляр: $instance_name

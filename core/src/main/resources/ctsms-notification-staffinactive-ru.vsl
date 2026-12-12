@@ -1,28 +1,28 @@
-Дорогой руководитель $staffstatusentry_staff_name,
+Здравствуйте, руководитель сотрудника $staffstatusentry_staff_name!
 
-это уведомление о следующем событии:
+Это уведомление о следующем событии:
 
    $type
 
-   • Посох:       $staffstatusentry_staff_name
-   • Отдел персонала: $staffstatusentry_staff_department
-   • Категория персонала:  $staffstatusentry_staff_category
+   • Сотрудник:            $staffstatusentry_staff_name
+   • Центр сотрудника:     $staffstatusentry_staff_department
+   • Категория сотрудника: $staffstatusentry_staff_category
 
-   • Введите:        $staffstatusentry_type
-   • От:        $staffstatusentry_start
-   • Кому:          $staffstatusentry_stop
+   • Тип:                  $staffstatusentry_type
+   • С:                    $staffstatusentry_start
+   • До:                   $staffstatusentry_stop
 
 Комментарий:
 
 $staffstatusentry_comment
 
-Пожалуйста, подготовьтесь и/или примите соответствующие меры.
+Подготовьтесь и/или примите необходимые меры.
 
 Спасибо!
 
-Это сгенерированное системой электронное письмо, созданное $generated_on, оно может устареть. Не отвечай.
+Это письмо создано системой автоматически $generated_on, его содержание могло за это время устареть. Не отвечайте на него.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Экземпляр: $instance_name
