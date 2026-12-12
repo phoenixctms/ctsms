@@ -1,46 +1,46 @@
-Bästa $ecrfstatusentry_listentry_trial_name testteammedlem eller medlem av avd. $ecrfstatusentry_listentry_trial_department,
+Hej medlem i prövningsteamet för $ecrfstatusentry_listentry_trial_name eller medarbetare vid prövningsstället $ecrfstatusentry_listentry_trial_department,
 
-detta är ett meddelande för följande händelse:
+Det här är en avisering om följande händelse:
 
    $type
 
-   • Provperiod:                $ecrfstatusentry_listentry_trial_name
-   • Provavdelning:     $ecrfstatusentry_listentry_trial_department
-   • Proband: #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+   • Prövning:                   $ecrfstatusentry_listentry_trial_name
+   • Prövningsställe:            $ecrfstatusentry_listentry_trial_department
+   • Försöksperson:              #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
 
-   • eCRF:                 $ecrf_repeat_name
+   • eCRF:                       $ecrf_repeat_name
 #if($notification.ecrfStatusEntry.listEntry.group)
-   • Probandgrupp:        $notification.ecrfStatusEntry.listEntry.group.title
+   • Försökspersonsgrupp:        $notification.ecrfStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfStatusEntry.visit)
-   • Besök:                $notification.ecrfStatusEntry.visit.title
+   • Besök:                      $notification.ecrfStatusEntry.visit.title
 #end
 
-   • eCRF-status:          $ecrfstatusentry_status
+   • eCRF-status:                $ecrfstatusentry_status
 #if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
-   • Ingångsvalidering:     $ecrfstatusentry_validationresponsemsg
-   • Valideringstidsstämpel: $ecrfstatusentry_validationtimestamp
+   • Validering av inmatning:    $ecrfstatusentry_validationresponsemsg
+   • Tidsstämpel för validering: $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
    • $ecrfstatusentry_validationresponsemsg
-   • Tidsstämpel:            $ecrfstatusentry_validationtimestamp
+   • Tidsstämpel:                $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
-   • Ingångsvalidering väntar.
+   • Validering av inmatning väntar.
 #end
 
-   • Ändrad: #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+   • Ändrad:                     #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
 
 
 #if(!$notification.ecrfStatusEntry.status.done)
-Fortsätt med nästa steg för att slutföra eCRF-datainmatningen.
+Fortsätt med nästa steg för att slutföra datainmatningen i eCRF:et.
 #else
-eCRF-datainmatningen är klar.
+Datainmatningen i eCRF:et är slutförd.
 #end
 
 Tack!
 
-Detta är ett systemgenererat e-postmeddelande skapat på $generated_on, det kan vara inaktuellt under tiden. Svara inte.
+Detta är ett systemgenererat e-postmeddelande som skapades $generated_on; uppgifterna kan ha ändrats sedan dess. Svara inte på meddelandet.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Exempel: $instance_name
+Instans: $instance_name

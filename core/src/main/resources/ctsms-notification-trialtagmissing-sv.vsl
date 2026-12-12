@@ -1,23 +1,23 @@
-Bästa $trial_name testteammedlem eller medlem av avd. $trial_department,
+Hej medlem i prövningsteamet för $trial_name eller medarbetare vid prövningsstället $trial_department,
 
-detta är ett meddelande för följande händelse:
+Det här är en avisering om följande händelse:
 
    $type
 
-   • Provkod:        $trial_name
-   • Provtitel:       $trial_title
-   • Provavdelning:  $trial_department
-   • Provstatus:      $trial_status
+   • Prövningskod:           $trial_name
+   • Prövningens titel:      $trial_title
+   • Prövningsställe:        $trial_department
+   • Prövningsstatus:        $trial_status
 
-   • Provtagg saknas: $trialtag
+   • Saknad tilläggsuppgift: $trialtag
 
 Förbered och/eller vidta lämpliga åtgärder.
 
 Tack!
 
-Detta är ett systemgenererat e-postmeddelande skapat på $generated_on, det kan vara inaktuellt under tiden. Svara inte.
+Detta är ett systemgenererat e-postmeddelande som skapades $generated_on; uppgifterna kan ha ändrats sedan dess. Svara inte på meddelandet.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Exempel: $instance_name
+Instans: $instance_name

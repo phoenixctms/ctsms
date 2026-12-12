@@ -1,26 +1,26 @@
-Bästa $courseparticipationstatusentry_staff_firstname,
+Hej $courseparticipationstatusentry_staff_firstname,
 
-detta är ett meddelande för följande händelse:
+Det här är en avisering om följande händelse:
 
    $type
 
-   • Kurs:              $courseparticipationstatusentry_course_name
-   • Kursens CV titel:     $courseparticipationstatusentry_course_cvtitle
-   • Kursavdelning:   $courseparticipationstatusentry_course_department
-   • Kurskategori:     $courseparticipationstatusentry_course_category
+   • Kurs:                    $courseparticipationstatusentry_course_name
+   • Kursens cv-titel:        $courseparticipationstatusentry_course_cvtitle
+   • Kursens prövningsställe: $courseparticipationstatusentry_course_department
+   • Kurskategori:            $courseparticipationstatusentry_course_category
 
-   • Kursslut:          $courseparticipationstatusentry_course_stop
-   • Giltighetsutgång: $courseparticipationstatusentry_course_expiration
+   • Kursslut:                $courseparticipationstatusentry_course_stop
+   • Giltighet upphör:        $courseparticipationstatusentry_course_expiration
 
-Besök gärna för att anmäla dig till en lämplig repetitionskurs:
+Anmäl dig till en lämplig repetitionskurs här:
 
    $http_base_url/staff/expiringParticipationOverview.jsf
 
 Tack!
 
-Detta är ett systemgenererat e-postmeddelande skapat på $generated_on, det kan vara inaktuellt under tiden. Svara inte.
+Detta är ett systemgenererat e-postmeddelande som skapades $generated_on; uppgifterna kan ha ändrats sedan dess. Svara inte på meddelandet.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Exempel: $instance_name
+Instans: $instance_name

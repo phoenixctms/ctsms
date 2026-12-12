@@ -1,40 +1,40 @@
-Bästa $staff_firstname,
+Hej $staff_firstname,
 
-detta är ett meddelande för följande händelse:
+Det här är en avisering om följande händelse:
 
    $type
 
-   • Provperiod:          $dutyrosterturn_trial_name
-   • Plikt från:      $dutyrosterturn_start
-   • Skyldighet att:        $dutyrosterturn_stop
+   • Prövning:       $dutyrosterturn_trial_name
+   • Pass från:      $dutyrosterturn_start
+   • Pass till:      $dutyrosterturn_stop
 
    • Kalender:       $dutyrosterturn_calendar
-   • Tjänstetitel:     $dutyrosterturn_title
+   • Passets titel:  $dutyrosterturn_title
    • Besök:          $dutyrosterturn_visitscheduleitem_name
 
-   • Ny personal:      $dutyrosterturn_staff_name
+   • Ny personal:    $dutyrosterturn_staff_name
 #if($notification.dutyRosterTurn.selfAllocatable)
-   • Självtilldelningsbar.
+   • Kan väljas av medarbetaren själv.
 #else
-   • Ingen egentilldelning.
+   • Kan inte väljas av medarbetaren själv.
 #end
 
-   • Ändrad: #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+   • Ändrad:         #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
 
 
-Pliktkommentar:
+Kommentar till passet:
 
 $dutyrosterturn_comment
 
-Tjänstgöring är obligatoriskt och kan ändras tills de slutligen fryses. Den uppdaterade översikten är tillgänglig på webbplatsen nedan:
+Tilldelade pass är bindande och kan ändras tills de slutligen har låsts. Den aktuella översikten finns på följande adress:
 
    $http_base_url/trial/dutyRosterSchedule.jsf.
 
 Tack!
 
-Detta är ett systemgenererat e-postmeddelande skapat på $generated_on, det kan vara inaktuellt under tiden. Svara inte.
+Detta är ett systemgenererat e-postmeddelande som skapades $generated_on; uppgifterna kan ha ändrats sedan dess. Svara inte på meddelandet.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Exempel: $instance_name
+Instans: $instance_name

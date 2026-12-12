@@ -1,0 +1,119 @@
+# English term | Swedish term(s) | note on usage
+# General style: modern Swedish software/authority style: address the user with "du" (never "Ni"); prefer imperatives without pronoun ("Ange ...", "Välj ..."). Buttons/menu commands in the infinitive (Spara, Ta bort, Lägg till, Öppna). Swedish sentence case, no English Title Case. Compounds are written as one word; with abbreviations use a hyphen ("eCRF-fält", "försökspersons-ID"). Quotation marks ”...” (U+201D both sides). Trailing colons stay ASCII ":" without a space before. Decimal comma in running text only; keep number formats in placeholders verbatim. MF items: double every apostrophe (rare in Swedish).
+Phoenix CTMS | Phoenix CTMS | product name, never translate
+clinical trial / trial | klinisk prövning / prövning | en; def. "prövningen", pl. "prövningar", def. pl. "prövningarna"; Läkemedelsverket term; compounds "prövnings-ID", "prövningsstatus", "prövningskod", "prövningsteam"; "studie" only in free running text where "prövning" sounds odd; never "test/försök/rättegång"
+proband | försöksperson | en; def. "försökspersonen", pl. "försökspersoner", def. pl. "försökspersonerna"; Swedish GCP / Läkemedelsverket term for a trial subject (patient or healthy volunteer); compounds with -s-: "försökspersons-ID", "försökspersonsdata", "försökspersonslista", "försökspersonsgrupp"; "deltagare" only for course participants and in Signup texts addressing the person; never "proband/kandidat/förslagsställare"
+site | prövningsställe | ett; def. "prövningsstället", pl. "prövningsställen", def. pl. "prövningsställena"; owns users, staff, försökspersoner, prövningar; "site's password" = "prövningsställets lösenord"; never "avdelning/sajt/webbplats"
+staff | personal | en (collective, no plural): "personalen"; one staff record (person or organisation) = "personalpost" or in running text "person/organisation"; staff member = "medarbetare" (en, pl. medarbetare); staff list = "personallista"
+employee | anställd | en; def. "den anställda", pl. "anställda"; "employee ID" = "anställningsnummer"; distinct from "medarbetare" (staff member)
+person / organisation | person / organisation | en / en; pl. "personer / organisationer"
+user | användare | en; def. "användaren", pl. "användare", def. pl. "användarna"; the login account ("användarkonto")
+team member | teammedlem | en; def. "teammedlemmen", pl. "teammedlemmar"; trial team = "prövningsteam"
+investigator / study nurse / sponsor | prövare / forskningssjuksköterska / sponsor | en; principal investigator = "huvudprövare"; sponsor pl. "sponsorer"
+eCRF | eCRF | keep; ett ("eCRF:et", pl. "eCRF:er"; prefer bare "eCRF" in labels); compounds with hyphen: "eCRF-fält", "eCRF-status", "eCRF-avsnitt"
+eCRF field | eCRF-fält | ett; def. "eCRF-fältet", pl. "eCRF-fält", def. pl. "eCRF-fälten"
+eCRF issue | eCRF-förtydligande | ett; def. "eCRF-förtydligandet", pl. "eCRF-förtydliganden", def. pl. "eCRF-förtydligandena"; every EN "eCRF issue(s)" incl. column headers; bare EN "issue" -> "förtydligande"; raise = "skapa", resolve = "lösa/avsluta"; review decision: no "dataförtydligande" (one term only); never "query/fråga/problem/ärende/issue"
+Queries (eCRF issue type/column/queue, DE Rückfragen) | datafråga | en; pl. "datafrågor"; column/queue/sheet "Datafrågor"; status types "ny datafråga", "datafråga uppdaterad", "lösning av datafråga", "datafråga - korrigerad", "datafråga - data ej tillgängliga", "datafråga avslutad"; distinct from eCRF-förtydligande (the umbrella term: "eCRF-förtydliganden (t.ex. validering av inmatning, datafrågor)"); "Input validation" = "Validering av inmatning"; "Annotations" = "Anteckningar"
+eCRF status | eCRF-status | en; "status" (en, pl. "statusar") throughout
+casebook | eCRF-bok | en; def. "eCRF-boken", pl. "eCRF-böcker"; all eCRFs of one försöksperson ("försökspersonens eCRF-bok"); never "fallbok/casebook"
+input field | inmatningsfält | ett; def. "inmatningsfältet", pl. "inmatningsfält", def. pl. "inmatningsfälten"
+selection set value | valalternativ | ett; def. "valalternativet", pl. "valalternativ"; one option of a single/multiple choice field
+inquiry | frågeformulär | ett; def. "frågeformuläret", pl. "frågeformulär", def. pl. "frågeformulären"; trial-specific questionnaire per försöksperson outside visits; inquiry value = "svar i frågeformuläret"; never "förfrågan/undersökning/enkät"
+proband list | försökspersonslista | en; def. "försökspersonslistan", pl. "-listor"
+proband list entry | post i försökspersonslistan | en ("posten", pl. "poster"); short label "listpost"
+proband list attribute | attribut i försökspersonslistan | ett ("attributet", pl. "attribut"); short label "listattribut"; not "tilläggsuppgift" (that is the tag)
+proband list status | status i försökspersonslistan / inklusionsstatus | en
+enrollment status | inklusionsstatus | en; enrollment = "inklusion", enroll = "inkludera", enrolled = "inkluderad"; never "registrering/inskrivning"
+visit | besök | ett; def. "besöket", pl. "besök", def. pl. "besöken"; screening visit = "screeningbesök"; "Group \ Visit" -> "Grupp \ Besök"
+visit schedule | besöksschema | ett; def. "besöksschemat", pl. "besöksscheman"
+visit schedule item | post i besöksschemat | en ("posten", pl. "poster"); short "schemapost"
+group (proband group) | grupp | en; def. "gruppen", pl. "grupper"; trial arm = "arm" (pl. "armar") only where EN says "arm"; proband group = "försökspersonsgrupp"; "no group" = "ingen grupp"
+token (visit / proband group / visit schedule item token, DE Kürzel) | förkortning | en; def. "förkortningen", pl. "förkortningar"; column/label "Förkortning"; never "kod/token" (codes are randomization/trial codes); the mass mail recipient token and LLM tokens stay "token" (ett, pl. "token")
+randomization | randomisering | en; "randomisera", "randomiserad"; randomization list = "randomiseringslista"
+stratification | stratifiering | en; stratified randomization list = "stratifierad randomiseringslista"
+unblinding / unblinded / code break | avblindning / avblindad / kodbrytning | en; "Orsak till avblindning", "Avblindad av"; code break = "kodbrytning"; never "avkodning/öppning"
+blinded (proband) | pseudonymiserad | försöksperson record without names (alias/ID only), same as EN "pseudonymous"; "<blinded>" -> "<pseudonymiserad>"; blinding of randomization data stays "blindning/blindad"
+screening | screening | en, keep; "screenad", "i screening"
+timeline / timeline event | tidslinje / händelse på tidslinjen | en / en (pl. "händelser"); short "tidslinjehändelse"
+duty roster / duty roster turn | tjänstgöringsschema / pass | ett / ett (def. "passet", pl. "pass", def. pl. "passen"); duty and shift = "pass" too; never "tjänst/skift/plikt"
+journal / journal entry | logg / loggpost | en / en (pl. "loggposter"); change log and notes per record; never "journal/dagbok" (journal = patient chart in Swedish)
+audit trail | verifieringskedja | en; def. "verifieringskedjan"; Swedish GCP / EU regulation term; never "revisionsspår/granskningslogg"
+mass mail | massutskick | ett; def. "massutskicket", pl. "massutskick"; recipient = "mottagare"
+course / course participation | kurs / kursdeltagande | en (pl. "kurser") / ett (pl. "kursdeltaganden"); participant = "deltagare"
+lecturer | föreläsare | en; pl. "föreläsare"
+CV (curriculum vitae) | cv | ett; "cv:t", pl. "cv:n"; lowercase as in Swedish; "Show in CV" -> "Visa i cv"
+training record | utbildningsintyg | ett; pl. "utbildningsintyg"; training = "utbildning"
+inventory / booking | inventarier / bokning | inventory module = "Inventarier"; inventory item = "inventarie" (en, pl. "inventarier"); booking = "bokning" (en, pl. "bokningar"); inventory booking = "inventariebokning"
+maintenance | underhåll | ett; maintenance schedule = "underhållsschema"; maintenance item = "underhållspost"
+reimbursement / money transfer | ersättning / överföring | en (pl. "ersättningar") / en (pl. "överföringar"); payments to försökspersoner; bank transfer = "banköverföring"; "utbetalning" where EN says payment; never "återbetalning/pengaöverföring"
+booked / open (reimbursement) | bokförd / ej bokförd | "Totalt bokfört+ej bokfört", "ej bokförd ersättning"; never "betald/öppen/bokad" for these states
+asset / cost type (reimbursement, DE Posten) | kostnadstyp | en; def. "kostnadstypen", pl. "kostnadstyper"; "<no asset>" -> "<ingen kostnadstyp>"; never "tillgång/post"
+tag (proband/staff/inventory/trial tag) | tilläggsuppgift | en; def. "tilläggsuppgiften", pl. "tilläggsuppgifter" ("försökspersonens tilläggsuppgift", "personaltilläggsuppgift"); typed extra attribute value of a record; never "tagg/etikett/detalj"
+privacy consent | samtycke till personuppgiftsbehandling | ett; short label "integritetssamtycke"
+auto-delete | automatisk radering | en; auto-delete deadline = "tidsgräns för automatisk radering"; "pending for auto-delete" = "väntar på automatisk radering"
+permission profile | behörighetsprofil | en; pl. "behörighetsprofiler"; permission = "behörighet"
+criteria / criterion / query | kriterier / kriterium / sökfråga | ett kriterium, pl. "kriterier"; saved search query = "sparad sökfråga" (en, pl. "sökfrågor"); only here, NOT for eCRF issues
+job | jobb | ett; def. "jobbet", pl. "jobb"; background job = "bakgrundsjobb"
+notification | avisering | en; def. "aviseringen", pl. "aviseringar"
+reminder | påminnelse | en; pl. "påminnelser"
+file / hyperlink | fil / länk | en (pl. "filer") / en (pl. "länkar"); "hyperlänk" only where EN stresses hyperlink
+signature (verify signature) | signatur | en; pl. "signaturer"; sign = "signera", signed = "signerad", verify signature = "verifiera signatur"
+lockdown / locked | låsning / låst | en; "låsa", "lås upp"; adjective agrees ("låst eCRF", "låst besök", "låsta poster")
+alias | alias | ett; pl. "alias"; pseudonym of a försöksperson
+Signup | Signup | product name of the self-registration portal, keep; EN "Sign-Up"/"sign-up" is the same product: "Signup", "Signup-webbplatsen", "Signup/ePRO", "Signup-registrering"; never "Sign-Up/anmälan"
+self-registration | självregistrering | en
+host | värd | en; def. "värden", pl. "värdar"; hostname = "värdnamn"; server host in running text "värddator" if clearer
+timestamp | tidsstämpel | en; def. "tidsstämpeln", pl. "tidsstämplar"
+start / stop | start / slut | for time spans ("Start", "Slut", "startdatum", "slutdatum"); as verbs (start/stop a job) "starta / stoppa"
+N/A | ej tillgänglig | in ctsms N/A means NOT AVAILABLE (absent, e.g. "Proband N/A" = "Försöksperson ej tillgänglig", "Staff N/A", "Inventory N/A"; a contact or bank account marked N/A = not available); never "e.t."/"ej tillämpligt"
+enrollment status names (quoted) | kandidat, kontaktad, tackat ja, prövning pågår, screening OK, screening misslyckad, avslutad, ... | a status quoted in a description or tooltip uses exactly the name of ctsms-probandliststatustypes ("acceptance" = ”tackat ja”, not "accepterad")
+query terms (criterion text) | termer i sökfrågan | "At most {0} query terms" = "Högst {0} termer i sökfrågan"; compound "sökfrågetermer"; not "sökvillkor"
+conjunction / tie (criterion) | koppling / logisk koppling | label "Koppling", prompts "Kopplingar"; messages "logisk koppling"; never "konjunktion"
+like / not like (criterion restriction) | som / inte som | restriction names "som (ej skiftlägeskänsligt)" etc.; query agent prompts quote them exactly (”som (ej skiftlägeskänsligt)”), never English "like" in Swedish text
+value properties in query agent prompts | decimalvärde, heltalsvärde, ja/nej-värde, textvärde, val - värde, filvärde, filvärde - filnamn | as the criterion labels ("Val - värde (frågeformulär)", "Filvärde - filnamn (eCRF-fält)"); "On proband list of trial" = "I försökspersonslistan för prövning"; "Inquiry/eCRF field/Proband list attribute of a certain trial" = "Frågeformulär i en viss prövning" / "eCRF-fält i en viss prövning" / "Attribut i försökspersonslistan för en viss prövning"; not "valinmatning"
+input field limits/presets | nedre/övre heltalsgräns, nedre/övre decimalgräns, minsta/högsta datum/tidsstämpel, förinställt heltal/decimaltal/datum | same in criterion labels and input field forms; "Maximum" = "Högsta" (not "Största"); "Preset" = "Förinställt ..." (not "... förval")
+blocking period (trial) | karenstid | en; "karenstid i dagar"; never "spärrperiod"
+validity period (course) | giltighetstid | en; "giltighetstid i dagar"; not "giltighetsperiod"
+repeatable (eCRF/section) | repeterbar | "repeterbart eCRF", "repeterbar grupp"; not "upprepningsbar"
+checked / unchecked (checkbox value) | markerad / ej markerad | not "ikryssad/omarkerad"
+web beacon (mass mail) | spårningspixel | label "Spårningspixel"; technical beacon IDs in error messages stay "beacon"
+undeliverable (address) | obeställbar | label "Obeställbar"
+shift summary | passöversikt | "Passöversikt per anställd/prövning"
+status timestamp / start timestamp | tidsstämpel för status / starttidsstämpel, sluttidsstämpel | "Starttidsstämpeln krävs."
+on behalf of / originator | på uppdrag av / uppdragsgivare |
+certificate (course) / rating (proband) / revision (eCRF) / voucher / utilisation | certifikat / betyg / revision / värdekupong / beläggning |
+# Recurring UI terms
+Click this button to ... | Klicka på den här knappen för att ... | tooltip phrasing, infinitive: "Klicka på den här knappen för att spara posten."; "Please ..." -> "Ange/Välj ..." (imperative), "Var vänlig" not used
+Click to ... | Klicka för att ... |
+Save / saved | Spara / sparad | "Spara som ny", status "sparad/sparat"; "Saved value" = "Sparat värde"
+Delete / deleted / deletion reason | Ta bort / borttagen / orsak till borttagning | delete data; "radera" only for auto-delete and irreversible data erasure; deleted = "borttagen/borttaget"
+Remove | Ta bort | remove from a list = "ta bort från"; unlink = "koppla bort"
+Add / added | Lägg till / tillagd | "tillagd/tillagt"
+Create new ... | Skapa ny(tt) ... | "Skapa nytt pass", "Skapa ny person"; created = "skapad/skapat"
+Edit / Update / modified | Redigera / Uppdatera / ändrad | "modified by" = "ändrad av"; "cannot be changed" -> "kan inte ändras"
+Open | Öppna | "Öppna eCRF som PDF"
+Close / Cancel | Stäng / Avbryt |
+Pick / Select | Välj | pick from a list/dialog = "välja"; "<select trial>" -> "<välj prövning>"
+Show / Hide | Visa / Dölj | "Visa/dölj tabellkolumner"
+Search / search results | Sök / sökresultat | noun "sökning" (en); "sökresultat" (ett, pl. -)
+Filter | Filtrera / filter | ett filter
+Export / Import | Exportera / Importera | nouns "export / import" (en); keep format tokens (XLS, CSV, PDF)
+Reset / Clear / Apply / Load | Återställ / Rensa / Använd / Läs in | "Loading..." -> "Läser in..."
+Refresh | Uppdatera |
+Copy / Clone | Kopiera / Klona |
+Print / Send | Skriv ut / Skicka | "Skicka e-post"
+Download / Upload | Ladda ned / Ladda upp | "ladda upp en fil"
+record | post | en; def. "posten", pl. "poster"; any stored data set ("försökspersonspost", "personalpost"); in short labels "uppgifter" if more natural
+entry | post / rad | list/journal entry = "post"; table row = "rad"
+ID / external ID | ID / externt ID | ett, invariable; compounds with hyphen: "försökspersons-ID", "prövnings-ID", "användar-ID"
+details / overview | detaljer / översikt | "uppgifter" where EN "details" means data of a record
+comment / description / reason | kommentar / beskrivning / orsak | en / en / en
+title / name | titel / namn | first name = "förnamn", last name = "efternamn"
+gender / date of birth / zip code | kön / födelsedatum / postnummer |
+e-mail / password | e-post / lösenord | "e-postadress"; sender = "avsändare", addressee = "mottagare", subject = "ämne"
+status | status | en; pl. "statusar"
+Page {0} of {1} | Sida {0} av {1} |
+optional: | valfritt: | keep the EN trailing ":" exactly
+(none) / <select ...> | (ingen/inget) / <välj ...> | keep brackets
+yes / no | ja / nej |
+created / modified by | skapad / ändrad av |
