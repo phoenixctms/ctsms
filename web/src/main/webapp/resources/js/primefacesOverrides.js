@@ -778,6 +778,17 @@ PrimeFaces.widget.Tooltip.prototype.refresh = function(cfg) {
 
 var ctsmsTooltipInit = PrimeFaces.widget.Tooltip.prototype.init;
 PrimeFaces.widget.Tooltip.prototype.init = function(cfg) {
+  // A tooltip without content shows the title of its target. PrimeFaces inserts that title as HTML
+  // (CVE-2020-10544), here it is inserted as text before, so PrimeFaces finds a content already.
+  var jqId = PrimeFaces.escapeClientId(cfg.id);
+  $(document.body).children(jqId).remove(); // the tip of a previous rendering, as PrimeFaces removes it
+  var tip = $(jqId);
+  if ($.trim(tip.html()) == '') {
+    var title = $(PrimeFaces.escapeClientId(cfg.target)).attr('title');
+    if (title) {
+      tip.text(title);
+    }
+  }
   ctsmsTooltipInit.apply(this, arguments);
   this.jq.data('ctsmsTooltip', this);
 }
