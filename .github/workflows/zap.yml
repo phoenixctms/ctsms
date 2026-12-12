@@ -5,6 +5,10 @@ on:
     branches:
       - master
   workflow_dispatch:
+    inputs:
+      bulk_processor_ref:
+        description: bulk-processor branch or tag to install (Signup web app)
+        default: master
 
 permissions:
   contents: read
@@ -102,7 +106,9 @@ jobs:
         run: |
           sudo chmod 755 /home/runner/work/ctsms/ctsms/.github/workflows/setup_bulkprocessor.sh
           # sudo-rs on Ubuntu 26.04 ignores -E/--preserve-env; this script needs no caller env
-          sudo /home/runner/work/ctsms/ctsms/.github/workflows/setup_bulkprocessor.sh
+          sudo /home/runner/work/ctsms/ctsms/.github/workflows/setup_bulkprocessor.sh "$BULK_PROCESSOR_REF"
+        env:
+          BULK_PROCESSOR_REF: ${{ inputs.bulk_processor_ref || 'master' }}
       - name: Setup dbtool.sh
         env:
           MAIL_SENDER_HOST: ${{ secrets.MAIL_SENDER_HOST }}
@@ -144,6 +150,24 @@ jobs:
           sudo chmod 755 /home/runner/work/ctsms/ctsms/.github/workflows/setup_tomcat10.sh
           # sudo-rs on Ubuntu 26.04 ignores -E/--preserve-env; pass VERSION and JAVA_HOME explicitly
           sudo VERSION="$VERSION" JAVA_HOME="$JAVA_HOME" /home/runner/work/ctsms/ctsms/.github/workflows/setup_tomcat10.sh
+      # the Signup web app behind Apache + mod_fcgid, as on an installed instance
+      - name: Setup Signup
+        timeout-minutes: 20
+        run: |
+          sudo chmod 755 /home/runner/work/ctsms/ctsms/.github/workflows/setup_signup.sh
+          sudo /home/runner/work/ctsms/ctsms/.github/workflows/setup_signup.sh
+      # a site and its Signup user (English only), as config-default's init_database.sh creates them for every language
+      - name: Create Signup site and user
+        run: |
+          DEPARTMENT_PASSWORD=$(tr -dc 'a-zA-Z0-9' < /dev/urandom | head -c 32)
+          SIGNUP_PASSWORD=$(tr -dc 'a-zA-Z0-9' < /dev/urandom | head -c 32)
+          SIGNUP_PROFILES=$(grep -m1 -- '-u "$SIGNUP_USER"' /ctsms/install/init_database.sh | sed -r 's/.* -pp "([^"]+)".*/\1/')
+          test -n "$SIGNUP_PROFILES"
+          /ctsms/dbtool.sh -cd -dlk my_department -dp "$DEPARTMENT_PASSWORD"
+          /ctsms/dbtool.sh -cu -dlk my_department -dp "$DEPARTMENT_PASSWORD" -u my_department_signup_en -p "$SIGNUP_PASSWORD" -ul en -pp "$SIGNUP_PROFILES"
+          printf 'username=%s\npassword=%s\n' my_department_signup_en "$SIGNUP_PASSWORD" | /ctsms/dbtool.sh -ss signup/my_department_signup_en
+          sudo sed -r -i "s|^( +)password: 'my_department_signup_([a-z]+)'|\\1secret: 'signup/my_department_signup_\\2'|" /ctsms/bulk_processor/CTSMS/BulkProcessor/Projects/WebApps/Signup/settings.yml
+          sudo systemctl restart apache2
       # after the last apt install; only when the restore missed (new runner image or package list),
       # dropping .debs of superseded versions first so the cache does not grow from run to run
       - name: Clean apt packages
@@ -169,6 +193,20 @@ jobs:
           done
           echo "Tomcat did not respond on port 8080"
           exit 1
+      - name: Wait for Signup
+        run: |
+          for i in $(seq 1 24); do
+            code=$(curl -sk -o /dev/null -w "%{http_code}" --max-time 20 https://127.0.0.1/signup/ || true)
+            if [ "$code" = "200" ]; then
+              echo "Signup responded with HTTP 200"
+              exit 0
+            fi
+            echo "Signup: HTTP $code"
+            sleep 5
+          done
+          curl -sk --max-time 20 https://127.0.0.1/signup/ | head -c 2000 || true
+          sudo tail -n 50 /var/log/apache2/error.log || true
+          exit 1
       - name: OWASP ZAP baseline
         continue-on-error: true
         run: |
@@ -178,6 +216,17 @@ jobs:
             -v "${{ github.workspace }}/zap-wrk:/zap/wrk:rw" \
             ghcr.io/zaproxy/zaproxy:stable \
             zap-baseline.py -t http://127.0.0.1:8080/ -I -m 5 -r zap-report.html
+      # the public Signup web app (bulk-processor), through Apache as browsers get it
+      - name: OWASP ZAP baseline (Signup)
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p zap-wrk
+          chmod 777 zap-wrk
+          docker run --rm --network host \
+            -v "${{ github.workspace }}/zap-wrk:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t https://127.0.0.1/signup/ -I -m 5 -r zap-signup-report.html -J zap-signup-report.json
       - name: Make ZAP report readable
         if: always()
         run: sudo chmod -R a+rX zap-wrk || true
@@ -187,4 +236,13 @@ jobs:
         with:
           name: zap-baseline-report
           path: zap-wrk/zap-report.html
+          if-no-files-found: warn
+      - name: Upload ZAP report artifact (Signup)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: zap-signup-report
+          path: |
+            zap-wrk/zap-signup-report.html
+            zap-wrk/zap-signup-report.json
           if-no-files-found: warn
