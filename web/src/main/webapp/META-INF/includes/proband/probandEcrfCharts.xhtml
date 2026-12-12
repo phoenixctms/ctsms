@@ -45,11 +45,12 @@
 					</p:panel>
 					<ui:repeat value="#{probandEcrfChartsBean.charts}" var="chart"
 						varStatus="chartStatus">
-						<p:panel styleClass="ctsms-ecrf-chart-panel">
+						<p:panel id="ecrfchart_panel" styleClass="ctsms-ecrf-chart-panel">
 							<f:facet name="header">
 								<h:outputText value="#{chart.vo.title}" />
 							</f:facet>
-							<h:outputText rendered="#{not empty chart.message}"
+							<h:outputText
+								rendered="#{not empty chart.message and !chart.collapsed}"
 								styleClass="ctsms-ecrf-chart-message" value="#{chart.message}" />
 							<pe:timeline rendered="#{chart.timeline}"
 								value="#{chart.timelineModel}" height="auto"
@@ -73,6 +74,11 @@
 								seriesColors="#{chart.seriesColors}" />
 							<p:toolbar>
 								<p:toolbarGroup align="right">
+									<p:commandButton process="@this"
+										title="#{chart.collapsed ? probandlabels.ecrf_chart_expand_button_title : probandlabels.ecrf_chart_collapse_button_title}"
+										actionListener="#{probandEcrfChartsBean.toggle(chart.vo.id)}"
+										icon="ui-icon #{chart.collapsed ? 'ui-icon-plusthick' : 'ui-icon-minusthick'}"
+										ajax="true" update="ecrfchart_panel" />
 									<p:commandButton process="@this"
 										title="#{probandlabels.ecrf_chart_move_up_button_title}"
 										actionListener="#{probandEcrfChartsBean.moveUp(chart.vo.id)}"
