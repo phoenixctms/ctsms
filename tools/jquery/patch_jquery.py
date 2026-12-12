@@ -5,7 +5,11 @@ PrimeFaces 3.3.1 bundles jQuery 1.7.2 and jQuery UI 1.8.20 in one file
 (META-INF/resources/primefaces/jquery/jquery.js). Newer jQuery versions do not work with it,
 so the fixes of the known vulnerabilities are applied to that file. The result is written to
 web/src/main/webapp/resources/primefaces/jquery/jquery.js, which JSF serves instead of the
-file of the jar.
+file of the jar: resources of the web application come before resources of jars with the same
+library ("primefaces") and name ("jquery/jquery.js").
+
+With a PrimeFaces upgrade that file has to be removed (or written again from the new jar), otherwise
+it keeps replacing the jQuery of the new PrimeFaces version.
 
 Usage: py tools/jquery/patch_jquery.py [path of primefaces-3.3.1.jar]
 
