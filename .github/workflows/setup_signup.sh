@@ -20,6 +20,12 @@ systemctl restart redis-server
 # the secrets of the signup users (written by dbtool as runner, read by apache through the ctsms group)
 install -d -m 2770 -o runner -g ctsms /ctsms/secrets/signup
 
+# the mod_jk workers file the installer's jk.conf names (install-debian's install.sh puts it there). Tomcat keeps its
+# own server.xml here, without the AJP connector: the JSF UI is scanned on port 8080, only Signup through Apache.
+wget --no-verbose --tries=5 --waitretry=10 https://raw.githubusercontent.com/phoenixctms/install-debian/master/tomcat/workers.properties -O /etc/tomcat10/workers.properties
+chown root:tomcat /etc/tomcat10/workers.properties
+chmod 640 /etc/tomcat10/workers.properties
+
 # apache as the installer sets it up (the packages are installed already). The script ends with a reload, which
 # fails on the runner, where apache is installed but not running; the restart below is the check.
 TAG=master bash /ctsms/install/install_apache.sh || true
