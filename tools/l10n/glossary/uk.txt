@@ -139,12 +139,12 @@ optional: | необов’язково: | keep the EN trailing ":"
 (none) / <select ...> | (немає) / <виберіть ...> | keep the brackets
 yes / no | так / ні |
 # Review decisions
-count label after a number ("course(s)", "proband list entries", list headers) | genitive plural without number ending | "курсів", "бронювань інвентарю", "записів у списку досліджуваних"; same as search_result_*_item_label; with the label first use "({label}: {count})": "Результат {0} ({2}: {1})"
+count label printed after a number ("N course(s)", "N proband list entries", list headers, "N participant(s) picked:") | noun phrase in parentheses, nominative plural, EN trailing punctuation kept outside | "(курси)", "(бронювання інвентарю)", "(записи у списку досліджуваних)", "(вибрані учасники):", "(дослідження), період:", "(сповіщення)."; exceptions: search_result_*_item_label stay genitive plural (used label-first: "Результат пошуку ({0}: {1})", "Результат {0} ({2}: {1})"); "#" count columns stay "#Учасників"; a number placeholder inside the text uses "label: {0}" ("Днів: {0}") or an abbreviation
 enrollment status names quoted in other texts | exact status names | «потенційний учасник», «згода на участь», «скринінг OK», «IC підписано», «дослідження триває»; EN 'IC accepted' is quoted as «IC підписано»
 candidate (Signup texts) | потенційний учасник | same as the status name; never "кандидат"
 eCRF status 'complete' quoted | «заповнена» | as in the eCRF status names
 root language label | за замовчуванням / англійська | also "default" locale = "за замовчуванням"
-medication | медикація | never "медикаментозне лікування"; "#Medications" = "#Медикації"; count label "записів медикації"
+medication | медикація | never "медикаментозне лікування"; "#Medications" = "#Медикації"; count label "(записи медикації)"
 effective date | дата набрання чинності | never "набуття чинності"
 file name | ім’я файлу | never "назва файлу"
 title (group, visit, input field, chart) | заголовок | trial title = "назва дослідження" (trial name = "код дослідження"); course CV title = "Назва для CV"
