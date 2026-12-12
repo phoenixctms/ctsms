@@ -33,13 +33,18 @@
 				update="row#{index}" />
 			<h:panelGrid columns="1" cellpadding="0"
 				styleClass="ctsms-input-panelgrid"
-				rowClasses="#{!fieldInput.topCommentEmpty ? 'ctsms-inputfield-comment-row,' : ''}#{fieldInput.multiLineText ? 'ctsms-textarea-row' : (fieldInput.sketch ? 'ctsms-sketchpad-row' : 'ctsms-input-row')},#{fieldInput.hasOutput ? 'ctsms-inputfield-output-row,' : ''}#{!fieldInput.bottomCommentEmpty ? 'ctsms-inputfield-comment-row,' : ''}#{!fieldInput.commentEmpty ? 'ctsms-inputfield-comment-row,' : ''}#{!fieldInput.statusCommentEmpty ? 'ctsms-inputfield-statuscomment-row,' : ''}#{((not (!enabled)) and fieldInput.reasonForChangeRequired and reasonForChangeRequired) ? 'ctsms-inputfield-reasonforchange-row,' : ''}ctsms-toolbar-row">
+				rowClasses="#{!fieldInput.topCommentEmpty ? 'ctsms-inputfield-comment-row,' : ''}#{fieldInput.illustration ? 'ctsms-inputfield-illustration-row,' : ''}#{fieldInput.multiLineText ? 'ctsms-textarea-row' : (fieldInput.sketch ? 'ctsms-sketchpad-row' : 'ctsms-input-row')},#{fieldInput.hasOutput ? 'ctsms-inputfield-output-row,' : ''}#{!fieldInput.bottomCommentEmpty ? 'ctsms-inputfield-comment-row,' : ''}#{!fieldInput.commentEmpty ? 'ctsms-inputfield-comment-row,' : ''}#{!fieldInput.statusCommentEmpty ? 'ctsms-inputfield-statuscomment-row,' : ''}#{((not (!enabled)) and fieldInput.reasonForChangeRequired and reasonForChangeRequired) ? 'ctsms-inputfield-reasonforchange-row,' : ''}ctsms-toolbar-row">
 				<ui:include src="multiLineOutputText.xhtml">
 					<ui:param name="multiLineText" value="#{fieldInput.topComment}" />
 					<ui:param name="rendered" value="#{!fieldInput.topCommentEmpty}" />
 					<ui:param name="multiLineTextClass" value="" />
 					<ui:param name="escapeHtml" value="true" />
 				</ui:include>
+				<h:graphicImage
+					rendered="#{fieldInput.illustration}"
+					styleClass="ctsms-inputfield-illustration"
+					alt=""
+					url="/inputfieldimage?#{applicationScopeBean.parameterName('INPUT_FIELD_ID')}=#{fieldInput.inputField.id}" />
 				<h:panelGrid
 					rendered="#{!(fieldInput.multiLineText or fieldInput.sketch or fieldInput.file or fieldInput.selectMatrix)}"
 					columns="#{fieldInput.longTitle ? 1 : 4}"

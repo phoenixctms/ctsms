@@ -4948,7 +4948,7 @@ public final class ServiceUtil {
 					}
 					listEntryTagValueVOs.add(listEntryTagValueVO);
 					InputFieldOutVO field = listEntryTagValueVO.getTag().getField();
-					if (InputFieldType.SKETCH.equals(field.getFieldType().getType()) && !inputFieldImageVOMap.containsKey(field.getId())) {
+					if ((InputFieldType.SKETCH.equals(field.getFieldType().getType()) || field.getHasImage()) && !inputFieldImageVOMap.containsKey(field.getId())) {
 						inputFieldImageVOMap.put(field.getId(), inputFieldDao.toInputFieldImageVO(inputFieldDao.load(field.getId())));
 					}
 				}
@@ -5053,7 +5053,7 @@ public final class ServiceUtil {
 			Iterator<ECRFFieldValueOutVO> ecrfValuesIt = ecrfValues.iterator();
 			while (ecrfValuesIt.hasNext()) {
 				InputFieldOutVO field = ecrfValuesIt.next().getEcrfField().getField();
-				if (InputFieldType.SKETCH.equals(field.getFieldType().getType()) && !inputFieldImageVOMap.containsKey(field.getId())) {
+				if ((InputFieldType.SKETCH.equals(field.getFieldType().getType()) || field.getHasImage()) && !inputFieldImageVOMap.containsKey(field.getId())) {
 					inputFieldImageVOMap.put(field.getId(), inputFieldDao.toInputFieldImageVO(inputFieldDao.load(field.getId())));
 				}
 			}
@@ -5263,7 +5263,7 @@ public final class ServiceUtil {
 				Iterator<InquiryValueOutVO> inquiryValuesIt = inquiryValues.iterator();
 				while (inquiryValuesIt.hasNext()) {
 					InputFieldOutVO field = inquiryValuesIt.next().getInquiry().getField();
-					if (InputFieldType.SKETCH.equals(field.getFieldType().getType()) && !inputFieldImageVOMap.containsKey(field.getId())) {
+					if ((InputFieldType.SKETCH.equals(field.getFieldType().getType()) || field.getHasImage()) && !inputFieldImageVOMap.containsKey(field.getId())) {
 						inputFieldImageVOMap.put(field.getId(), inputFieldDao.toInputFieldImageVO(inputFieldDao.load(field.getId())));
 					}
 				}
@@ -5546,7 +5546,7 @@ public final class ServiceUtil {
 				Iterator<ProbandListEntryTagValueOutVO> probandListEntryTagValuesIt = probandListEntryTagValues.iterator();
 				while (probandListEntryTagValuesIt.hasNext()) {
 					InputFieldOutVO field = probandListEntryTagValuesIt.next().getTag().getField();
-					if (InputFieldType.SKETCH.equals(field.getFieldType().getType()) && !inputFieldImageVOMap.containsKey(field.getId())) {
+					if ((InputFieldType.SKETCH.equals(field.getFieldType().getType()) || field.getHasImage()) && !inputFieldImageVOMap.containsKey(field.getId())) {
 						inputFieldImageVOMap.put(field.getId(), inputFieldDao.toInputFieldImageVO(inputFieldDao.load(field.getId())));
 					}
 				}

@@ -384,12 +384,12 @@ public class InputFieldServiceImpl
 				inputFieldIn.getUserTimeZone() == true)) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_TIMESTAMP_LIMITS_OR_PRESET_NOT_NULL);
 		}
+		// every field type can carry an image (an illustration, for a sketch the drawing canvas), only the canvas size is sketch specific:
 		if (!(InputFieldType.SKETCH.equals(fieldType)) && (inputFieldIn.getWidth() != null ||
-				inputFieldIn.getHeight() != null ||
-				inputFieldIn.getFileName() != null ||
-				inputFieldIn.getDatas() != null)) {
+				inputFieldIn.getHeight() != null)) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_SKETCH_PARAMETERS_NOT_NULL);
 		}
+		checkInputFieldImage(inputFieldIn);
 		if (!(InputFieldType.FILE.equals(fieldType))) {
 			if (inputFieldIn.isPhoto()) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_PHOTO_NOT_FALSE);
@@ -668,15 +668,8 @@ public class InputFieldServiceImpl
 		}
 	}
 
-	private void checkSketchParameters(InputFieldInVO inputFieldIn) throws ServiceException {
-		if (inputFieldIn.getDatas() == null || inputFieldIn.getDatas().length == 0) {
-			if (inputFieldIn.getWidth() == null) {
-				throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_SKETCH_WIDTH_REQUIRED);
-			}
-			if (inputFieldIn.getHeight() == null) {
-				throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_SKETCH_HEIGHT_REQUIRED);
-			}
-		} else {
+	private void checkInputFieldImage(InputFieldInVO inputFieldIn) throws ServiceException {
+		if (inputFieldIn.getDatas() != null && inputFieldIn.getDatas().length > 0) {
 			Integer inputFieldInputSizeLimit = Settings.getIntNullable(SettingCodes.INPUT_FIELD_IMAGE_SIZE_LIMIT, Bundle.SETTINGS, DefaultSettings.INPUT_FIELD_IMAGE_SIZE_LIMIT);
 			if (inputFieldInputSizeLimit != null && inputFieldIn.getDatas().length > inputFieldInputSizeLimit) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_IMAGE_SIZE_LIMIT_EXCEEDED,
@@ -695,6 +688,17 @@ public class InputFieldServiceImpl
 			Dimension imageDimension = CoreUtil.getImageDimension(inputFieldIn.getDatas());
 			if (imageDimension == null) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_IMAGE_CANNOT_READ_DIMENSIONS);
+			}
+		}
+	}
+
+	private void checkSketchParameters(InputFieldInVO inputFieldIn) throws ServiceException {
+		if (inputFieldIn.getDatas() == null || inputFieldIn.getDatas().length == 0) {
+			if (inputFieldIn.getWidth() == null) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_SKETCH_WIDTH_REQUIRED);
+			}
+			if (inputFieldIn.getHeight() == null) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_SKETCH_HEIGHT_REQUIRED);
 			}
 		}
 		if (inputFieldIn.getWidth() != null && inputFieldIn.getWidth() <= 0l) {

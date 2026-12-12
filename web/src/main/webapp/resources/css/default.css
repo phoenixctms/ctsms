@@ -1298,6 +1298,18 @@ td.ctsms-sidepanel-collapsed .ctsms-sidepanel .ctsms-sidepanel-toggler {
 	height: 100%;
 }
 
+.ctsms-inputfield-illustration-row {
+	vertical-align: top;
+}
+
+/* the illustration of an input field: natural size, never wider than the field */
+.ctsms-inputfield-illustration {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	margin: 4px 0px;
+}
+
 .ctsms-filters-button-column {
 	width: 32px;
 }

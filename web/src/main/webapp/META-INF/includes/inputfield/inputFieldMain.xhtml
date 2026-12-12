@@ -1022,13 +1022,11 @@
 								for="height"
 								rendered="#{inputFieldBean.config.sketch}" />
 							<h:outputLabel
-								rendered="#{inputFieldBean.config.sketch}"
 								value="#{inputfieldlabels.input_field_image_label}" />
 							<p:commandLink
 								immediate="true"
 								id="filedownload"
 								ajax="false"
-								rendered="#{inputFieldBean.config.sketch}"
 								disabled="#{!inputFieldBean.hasImage}"
 								title="#{labels.file_download_tooltip} #{inputFieldBean.fileDownloadLinkLabel}">
 								<h:outputText value="#{inputFieldBean.fileDownloadLinkLabel}" />
@@ -1040,7 +1038,6 @@
 							cellpadding="0"
 							styleClass="ctsms-input-panelgrid">
 							<p:fileUpload
-								rendered="#{inputFieldBean.config.sketch}"
 								id="imageUpload"
 								fileUploadListener="#{inputFieldBean.handleFileUpload}"
 								mode="advanced"
@@ -1051,7 +1048,6 @@
 								styleClass="ctsms-upload-control"
 								sizeLimit="#{inputFieldBean.getUploadSizeLimit()}"
 								allowTypes="#{inputFieldBean.allowTypes}" />
-							<h:outputLabel rendered="#{!inputFieldBean.config.sketch}" />
 						</h:panelGrid>
 						<h:panelGrid
 							columns="1"
@@ -1151,7 +1147,6 @@
 									icon="ui-icon ui-icon-close"
 									ajax="true"
 									disabled="#{!inputFieldBean.hasImage}"
-									rendered="#{inputFieldBean.config.sketch}"
 									update="filedownload" />
 								<p:commandButton
 									process="@this"

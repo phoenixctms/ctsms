@@ -508,7 +508,6 @@ public class InputFieldRowProcessor extends RowProcessor {
 			case SKETCH:
 				inputFieldIn.setWidth(CommonUtil.isEmptyString(getWidth(values)) ? null : Long.parseLong(getWidth(values)));
 				inputFieldIn.setHeight(CommonUtil.isEmptyString(getHeight(values)) ? null : Long.parseLong(getHeight(values)));
-				loadFile(inputFieldIn, getFileName(values));
 				// no break
 			case SELECT_MANY_H:
 			case SELECT_MANY_V:
@@ -518,6 +517,8 @@ public class InputFieldRowProcessor extends RowProcessor {
 			default:
 				break;
 		}
+		// param5: the image of any field type (the drawing canvas of a sketch, the illustration of all other types)
+		loadFile(inputFieldIn, getFileName(values));
 		inputFieldIn.setTopComment(getTopComment(values));
 		inputFieldIn.setBottomComment(getBottomComment(values));
 		inputFieldIn.setValidationErrorMsg(CommonUtil.isEmptyString(getValidationErrorMsg(values)) ? null : getValidationErrorMsg(values));

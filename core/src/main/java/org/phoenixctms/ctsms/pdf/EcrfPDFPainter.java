@@ -42,6 +42,7 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 	protected ArrayList<EcrfPDFBlock> blocks;
 	protected EcrfPDFBlockCursor cursor;
 	protected HashMap<Long, HashMap<Long, PDFJpeg>> inputFieldSketchImages;
+	protected HashMap<Long, PDFJpeg> inputFieldIllustrationImages;
 	protected ECRFPDFVO pdfVO;
 	protected Collection<ProbandListEntryOutVO> listEntryVOs;
 	protected TreeSet<VisitOutVO> visitVOs;
@@ -79,6 +80,7 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 		super();
 		blocks = new ArrayList<EcrfPDFBlock>();
 		inputFieldSketchImages = new HashMap<Long, HashMap<Long, PDFJpeg>>();
+		inputFieldIllustrationImages = new HashMap<Long, PDFJpeg>();
 		pdfVO = new ECRFPDFVO();
 		cursor = new EcrfPDFBlockCursor(this);
 		setDrawPageNumbers(Settings.getBoolean(EcrfPDFSettingCodes.SHOW_PAGE_NUMBERS, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.SHOW_PAGE_NUMBERS));
@@ -390,8 +392,7 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 		signatureAvailableImage = PDFJpeg.prepareScaledImage(doc,
 				PDFUtil.loadImage(Settings.getImageFilename(EcrfPDFSettingCodes.SIGNATURE_AVAILABLE_IMAGE_FILE_NAME, Bundle.ECRF_PDF, null)),
 				signatureImageWidth, signatureImageHeight, quality, dpi, bgColor);
-		if (inputFieldImageVOMap != null && (Settings.getBoolean(EcrfPDFSettingCodes.RENDER_SKETCH_IMAGES, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.RENDER_SKETCH_IMAGES)
-				|| Settings.getBoolean(EcrfPDFSettingCodes.RENDER_FILE_IMAGES, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.RENDER_FILE_IMAGES))) {
+		if (inputFieldImageVOMap != null) {
 			if (valueVOMap != null) {
 				Iterator<HashMap<Long, HashMap<Long, HashMap<Long, Collection<ECRFFieldValueOutVO>>>>> listEntryEcrfVisitValuesIt = valueVOMap.values().iterator();
 				while (listEntryEcrfVisitValuesIt.hasNext()) {
@@ -477,7 +478,7 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 									Iterator<ProbandListEntryTagValueOutVO> tagValueVOsIt = tagValueVOs.iterator();
 									while (tagValueVOsIt.hasNext()) {
 										ProbandListEntryTagValueOutVO tagValueVO = tagValueVOsIt.next();
-										blocks.add(new EcrfPDFBlock(tagValueVO, getSketchImage(tagValueVO), blank, tagValueVOsIt.hasNext()));
+										blocks.add(new EcrfPDFBlock(tagValueVO, getSketchImage(tagValueVO), getIllustrationImage(tagValueVO.getTag().getField()), blank, tagValueVOsIt.hasNext()));
 									}
 								}
 							}
@@ -516,7 +517,7 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 									}
 									Collection valueLog = getValueLog(valueVO);
 									boolean hasLog = (valueLog != null && valueLog.size() > 0);
-									blocks.add(new EcrfPDFBlock(valueVO, getSketchImage(valueVO), blank, hasLog));
+									blocks.add(new EcrfPDFBlock(valueVO, getSketchImage(valueVO), getIllustrationImage(valueVO.getEcrfField().getField()), blank, hasLog));
 									if (valueLog != null && valueLog.size() > 0) {
 										Iterator valueLogIt = valueLog.iterator();
 										while (valueLogIt.hasNext()) {
@@ -563,8 +564,32 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 		return false;
 	}
 
+	// the image of a field type other than sketch (prepared once per field, also for blank forms):
+	protected void putIllustrationImage(InputFieldOutVO field, PDDocument doc) throws Exception {
+		if (InputFieldType.SKETCH.equals(field.getFieldType().getType()) || inputFieldIllustrationImages.containsKey(field.getId())) {
+			return;
+		}
+		InputFieldImageVO inputFieldImage = inputFieldImageVOMap.get(field.getId());
+		PDFJpeg illustration = null;
+		if (inputFieldImage != null && inputFieldImage.getHasImage()) {
+			int quality = Settings.getInt(EcrfPDFSettingCodes.SKETCH_IMAGE_QUALITY, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.SKETCH_IMAGE_QUALITY);
+			int dpi = Settings.getInt(EcrfPDFSettingCodes.SKETCH_IMAGE_DPI, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.SKETCH_IMAGE_DPI);
+			Color bgColor = Settings.getColor(EcrfPDFSettingCodes.SKETCH_IMAGE_BG_COLOR, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.SKETCH_IMAGE_BG_COLOR);
+			// keep a margin to the field frame:
+			illustration = PDFJpeg.prepareFileImage(doc, inputFieldImage.getDatas(),
+					cursor.getBlockIndentedWidth(false) - 2.0f * Settings.getFloat(EcrfPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.X_FRAME_INDENT),
+					Settings.getFloat(EcrfPDFSettingCodes.FILE_IMAGE_MAX_HEIGHT, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.FILE_IMAGE_MAX_HEIGHT), quality, dpi, bgColor);
+		}
+		inputFieldIllustrationImages.put(field.getId(), illustration);
+	}
+
+	protected PDFJpeg getIllustrationImage(InputFieldOutVO field) {
+		return inputFieldIllustrationImages.get(field.getId());
+	}
+
 	protected boolean putSketchImage(ECRFFieldValueOutVO value, PDDocument doc) throws Exception {
 		InputFieldOutVO field = value.getEcrfField().getField();
+		putIllustrationImage(field, doc);
 		if (InputFieldType.FILE.equals(field.getFieldType().getType())) {
 			return putFileImage(field, value.getId(), value.getFileValue(), doc);
 		}
@@ -602,6 +627,7 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 
 	protected boolean putSketchImage(ProbandListEntryTagValueOutVO value, PDDocument doc) throws Exception {
 		InputFieldOutVO field = value.getTag().getField();
+		putIllustrationImage(field, doc);
 		if (InputFieldType.FILE.equals(field.getFieldType().getType())) {
 			return putFileImage(field, value.getId(), value.getFileValue(), doc);
 		}
@@ -666,6 +692,7 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 		signatureInvalidImage = null;
 		signatureAvailableImage = null;
 		inputFieldSketchImages.clear();
+		inputFieldIllustrationImages.clear();
 		updateECRFPDFVO();
 	}
 

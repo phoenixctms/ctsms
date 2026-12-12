@@ -69,8 +69,8 @@ public class InquiriesPDFBlock extends InputFieldPDFBlock {
 		this(block, block.type, inserted);
 	}
 
-	public InquiriesPDFBlock(InquiryValueOutVO value, PDFJpeg ximage, boolean blank) {
-		super(value.getInquiry().getField(), ximage, blank);
+	public InquiriesPDFBlock(InquiryValueOutVO value, PDFJpeg ximage, PDFJpeg illustration, boolean blank) {
+		super(value.getInquiry().getField(), ximage, illustration, blank);
 		this.value = value;
 		this.type = BlockType.INPUT_FIELD;
 	}

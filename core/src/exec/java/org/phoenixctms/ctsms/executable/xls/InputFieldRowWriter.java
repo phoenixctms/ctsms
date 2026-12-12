@@ -248,7 +248,7 @@ public class InputFieldRowWriter extends RowWriter {
 		values[param2ColumnIndex] = "param2 (upper limit/max selections/strict/allowed mime types)";
 		values[param3ColumnIndex] = "param3 (in user timezone/sketch width/matrix transposed)";
 		values[param4ColumnIndex] = "param4 (sketch height)";
-		values[param5ColumnIndex] = "param5 (sketch bg filename)";
+		values[param5ColumnIndex] = "param5 (sketch bg filename/illustration filename)";
 		printRow(values, true);
 	}
 
@@ -310,14 +310,6 @@ public class InputFieldRowWriter extends RowWriter {
 			case SKETCH:
 				values[widthColumnIndex] = (inputField.getWidth() != null ? Long.toString(inputField.getWidth()) : null);
 				values[heightColumnIndex] = (inputField.getHeight() != null ? Long.toString(inputField.getHeight()) : null);
-				if (inputField.getHasImage()) {
-					try {
-						values[fileNameColumnIndex] = addFile(inputField);
-					} catch (Exception e) {
-						jobOutput.println("failed to export background image of input field " + inputField.getName() + ": " + e.getMessage());
-						values[fileNameColumnIndex] = null;
-					}
-				}
 				// no break
 			case SELECT_MANY_H:
 			case SELECT_MANY_V:
@@ -337,6 +329,15 @@ public class InputFieldRowWriter extends RowWriter {
 				break;
 			default:
 				break;
+		}
+		// param5: the image of any field type (the drawing canvas of a sketch, the illustration of all other types)
+		if (inputField.getHasImage()) {
+			try {
+				values[fileNameColumnIndex] = addFile(inputField);
+			} catch (Exception e) {
+				jobOutput.println("failed to export image of input field " + inputField.getName() + ": " + e.getMessage());
+				values[fileNameColumnIndex] = null;
+			}
 		}
 		values[topCommentColumnIndex] = inputField.getTopCommentL10nKey();
 		values[bottomCommentColumnIndex] = inputField.getBottomCommentL10nKey();
@@ -358,7 +359,7 @@ public class InputFieldRowWriter extends RowWriter {
 
 	private String addFile(InputFieldOutVO inputField) throws Throwable {
 		InputFieldImageVO inputFieldImage = toolsService.getInputFieldImage(inputField.getId());
-		// the background image goes into the zip archive along with the spreadsheet:
+		// the image goes into the zip archive along with the spreadsheet:
 		return context.addFile(XlsArchive.IMAGES_FOLDER, inputFieldImage.getFileName(), inputFieldImage.getDatas());
 	}
 }

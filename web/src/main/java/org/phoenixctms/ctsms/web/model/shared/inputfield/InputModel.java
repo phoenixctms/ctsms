@@ -743,6 +743,11 @@ public abstract class InputModel extends InputFieldOutVOConfigBase {
 		return false;
 	}
 
+	// the image of a sketch is its drawing canvas, of all other field types a display-only illustration
+	public final boolean isIllustration() {
+		return inputField != null && inputField.getHasImage() && !isSketch();
+	}
+
 	public final boolean isTopCommentEmpty() {
 		return CommonUtil.isEmptyString(getTopComment());
 	}
