@@ -519,10 +519,10 @@ public abstract class InputModel extends InputFieldOutVOConfigBase {
 	public final String getLabel() {
 		String title = getInputTitle();
 		if (CommonUtil.isEmptyString(title)) {
-			return super.getFieldTitle();
-		} else {
-			return title;
+			title = super.getFieldTitle();
 		}
+		// the title is optional: no "null" label
+		return title == null ? "" : title;
 	}
 
 	protected abstract String getInputExternalId();
