@@ -2908,3 +2908,29 @@ if (typeof PrimeFacesExt !== 'undefined' && PrimeFacesExt.widget && PrimeFacesEx
     }
   };
 }
+
+// As PrimeFaces, but the image span has an end tag: PrimeFaces writes it as '<span ... />' and relies on jQuery
+// rewriting that to '<span ...></span>'. The patched jQuery (resources/primefaces/jquery/jquery.js) inserts html
+// as it is (CVE-2020-11022), the message would then end up inside the image span.
+PrimeFaces.widget.Growl.prototype.renderMessage = function(msg) {
+  var markup = '<div class="ui-growl-item-container ui-state-highlight ui-corner-all ui-helper-hidden ui-shadow">';
+  markup += '<div class="ui-growl-item">';
+  markup += '<div class="ui-growl-icon-close ui-icon ui-icon-closethick" style="display:none"></div>';
+  markup += '<span class="ui-growl-image ui-growl-image-' + msg.severity + '"></span>';
+  markup += '<div class="ui-growl-message">';
+  markup += '<span class="ui-growl-title"></span>';
+  markup += '<p></p>';
+  markup += '</div><div style="clear: both;"></div></div></div>';
+
+  var message = $(markup), summaryEL = message.find('span.ui-growl-title'), detailEL = summaryEL.next();
+  if (this.cfg.escape) {
+    summaryEL.text(msg.summary);
+    detailEL.text(msg.detail);
+  } else {
+    summaryEL.html(msg.summary);
+    detailEL.html(msg.detail);
+  }
+
+  this.bindEvents(message);
+  message.appendTo(this.jq).fadeIn();
+}
