@@ -34,6 +34,7 @@ translated. A *changed* English text is not: the old translation stays and says 
 | `vslcheck.py <lang> [--install]` | Checks `work/<lang>/vsl/*.vsl` against English (line count, Velocity tokens per line); `--install` copies the good ones into the repository. |
 | `VslParse.java` | Parses the templates with Velocity 1.7 and loads the bundles as UTF-8, as ctsms does. |
 | `headcheck.py [lang...]` | The query agent prompts must use the same title/description/note words as the `search_query_text_llm_*_heading` labels. |
+| `gaps.py [lang...] [--write]` | Update run: per language, the keys that are missing or whose English changed after the language's translation commit (git), and stale e-mail templates; `--write` prepares `work/<lang>` with only those items (the rest kept with `=`). |
 | `asciicheck.py [--fix] [repository...]` | The English and German bundles must be plain ASCII: lists raw umlauts and broken characters (`--fix` escapes them). Run it in every translation run. |
 | `addemptynote.py <lang>...` | Adds the query agent's empty note words (`search_query_text_llm_empty_note`); add the words of a new language to the script first. |
 | `samples.py <lang> <n>` | Random changed texts: English, committed (old) and new translation, for a review. |
