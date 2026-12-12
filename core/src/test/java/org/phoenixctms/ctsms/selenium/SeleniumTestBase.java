@@ -31,6 +31,7 @@ import org.openqa.selenium.Keys;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebDriverException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
@@ -719,7 +720,13 @@ public class SeleniumTestBase implements OutputLogger, ITestListener {
 	}
 
 	protected void switchToWindow(String windowName) {
-		getChromeDriver().switchTo().window(windowName);
+		// a window just opened by a menu item is still loading its page: Chrome rejects a switch during that
+		// navigation ("aborted by navigation"), so wait until the switch succeeds and the page has loaded
+		new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT).ignoring(WebDriverException.class).until(d -> {
+			d.switchTo().window(windowName);
+			return !"about:blank".equals(d.getCurrentUrl())
+					&& "complete".equals(getChromeDriver().executeScript("return document.readyState"));
+		});
 		info("switched to browser window: " + windowName);
 	}
 
