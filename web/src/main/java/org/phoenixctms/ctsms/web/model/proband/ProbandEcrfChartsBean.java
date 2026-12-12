@@ -76,9 +76,17 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		private boolean decimal;
 		private boolean days = true;
 		private boolean timeOfDay = true;
+		private boolean collapsed;
 
 		private Chart(ECRFChartOutVO vo) {
 			this.vo = vo;
+		}
+
+		/**
+		 * A collapsed chart shows its title and buttons only.
+		 */
+		public boolean isCollapsed() {
+			return collapsed;
 		}
 
 		public CartesianChartModel getLineModel() {
@@ -142,11 +150,11 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		}
 
 		public boolean isLine() {
-			return message == null && lineModel != null;
+			return !collapsed && message == null && lineModel != null;
 		}
 
 		public boolean isTimeline() {
-			return message == null && timelineModel != null;
+			return !collapsed && message == null && timelineModel != null;
 		}
 
 		private void setRange(Date first, Date last, long marginDivisor) {
@@ -409,6 +417,8 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 	private LinkedHashMap<Long, ProbandListEntryOutVO> listEntryMap;
 	private ArrayList<SelectItem> listEntries;
 	private ArrayList<Chart> charts;
+	// kept while the page is open, so charts stay collapsed when the list is read again
+	private HashSet<Long> collapsedChartIds;
 	private HashMap<Long, LinkedHashMap<Long, ECRFFieldOutVO>> ecrfFieldCache;
 	private HashMap<Long, String> ecrfFieldErrors;
 	private HashSet<Long> ecrfIds;
@@ -428,6 +438,7 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		listEntryMap = new LinkedHashMap<Long, ProbandListEntryOutVO>();
 		listEntries = new ArrayList<SelectItem>();
 		charts = new ArrayList<Chart>();
+		collapsedChartIds = new HashSet<Long>();
 		ecrfFieldCache = new HashMap<Long, LinkedHashMap<Long, ECRFFieldOutVO>>();
 		ecrfFieldErrors = new HashMap<Long, String>();
 		ecrfIds = new HashSet<Long>();
@@ -476,6 +487,7 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 
 	private Chart createChart(ECRFChartOutVO vo) {
 		Chart chart = new Chart(vo);
+		chart.collapsed = collapsedChartIds.contains(vo.getId());
 		EcrfChartDefinition chartDefinition;
 		LinkedHashMap<Long, ECRFFieldOutVO> ecrfFields;
 		try {
@@ -1048,6 +1060,24 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		} catch (AuthenticationException e) {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
 			WebUtil.publishException(e);
+		}
+	}
+
+	/**
+	 * Collapses or expands a chart. Its values are not read again.
+	 */
+	public void toggle(Long id) {
+		Iterator<Chart> it = charts.iterator();
+		while (it.hasNext()) {
+			Chart chart = it.next();
+			if (id != null && id.longValue() == chart.vo.getId()) {
+				chart.collapsed = !chart.collapsed;
+				if (chart.collapsed) {
+					collapsedChartIds.add(id);
+				} else {
+					collapsedChartIds.remove(id);
+				}
+			}
 		}
 	}
 
