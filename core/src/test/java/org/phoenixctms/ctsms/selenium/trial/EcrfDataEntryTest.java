@@ -119,6 +119,8 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 	private final static int INPUT_FIELD_SKETCH_BACKGROUND_COLUMN_INDEX = 14;
 	private AuthenticationVO auth;
 	private InputFieldOutVO sketchField;
+	// a field type other than sketch with an image (illustration):
+	private InputFieldOutVO illustratedField;
 	private String exportSetupFile;
 	// a repeatable eCRF, entered twice:
 	private final static String REPEATABLE_ECRF_NAME = "repeatable ecrf";
@@ -412,6 +414,34 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		testOK("eCRF field " + ecrfField.getUniqueName() + " with sketch background image added, section texts saved");
 	}
 
+	@Test(description = "Add a text field with an illustration image (sketch_background.png) to the trial's first eCRF. Every field type can carry an image.")
+	public void test_09b_add_illustrated_field() throws Throwable {
+		setSkipScreenshot(true);
+		InputFieldService inputFieldService = getApplicationContext().getBean("inputFieldService", InputFieldService.class);
+		illustratedField = inputFieldService.addInputField(auth, getIllustratedField(null, null, "illustrated-" + getTestId(), true));
+		Assert.assertTrue(illustratedField.getHasImage(), "input field " + illustratedField.getName() + " has an image:");
+		// an illustration has no canvas size:
+		Assert.assertNull(illustratedField.getWidth(), "width of input field " + illustratedField.getName() + ":");
+		Assert.assertNull(illustratedField.getHeight(), "height of input field " + illustratedField.getName() + ":");
+		TrialService trialService = getApplicationContext().getBean("trialService", TrialService.class);
+		ECRFOutVO ecrf = trialService.getEcrfList(auth, trial.getId(), null, true, null).iterator().next();
+		long position = 1l;
+		Iterator<ECRFFieldOutVO> it = trialService.getEcrfFieldList(auth, trial.getId(), ecrf.getId(), false, null).iterator();
+		while (it.hasNext()) {
+			position = Math.max(position, it.next().getPosition() + 1l);
+		}
+		ECRFFieldInVO newEcrfField = new ECRFFieldInVO();
+		newEcrfField.setTrialId(trial.getId());
+		newEcrfField.setEcrfId(ecrf.getId());
+		newEcrfField.setFieldId(illustratedField.getId());
+		newEcrfField.setSection("illustration");
+		newEcrfField.setPosition(position);
+		newEcrfField.setRef(CommonUtil.generateShortUUID());
+		newEcrfField.setOptional(true);
+		ECRFFieldOutVO ecrfField = trialService.addEcrfField(auth, newEcrfField);
+		testOK("eCRF field " + ecrfField.getUniqueName() + " with illustration image added");
+	}
+
 	@Test(description = "Add a repeatable eCRF with a text field to the trial. The eCRF setup export and import have to carry its 'repeatable' flag.")
 	public void test_09a_add_repeatable_ecrf() throws Throwable {
 		setSkipScreenshot(true);
@@ -472,6 +502,12 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 				Assert.assertNotNull(background, "zip entry " + backgroundPath + " exists:");
 				Assert.assertEquals(getMd5(background), getMd5(Files.readAllBytes(new File(getResourceFilePath(SKETCH_BACKGROUND_FILE)).toPath())),
 						"zip entry " + backgroundPath + " MD5:");
+				String illustrationPath = getSketchBackgroundPath(archive.getXlsData(), illustratedField.getName());
+				Assert.assertNotNull(illustrationPath, "illustration file name (param5) of input field " + illustratedField.getName() + ":");
+				byte[] illustration = archive.getFile(illustrationPath);
+				Assert.assertNotNull(illustration, "zip entry " + illustrationPath + " exists:");
+				Assert.assertEquals(getMd5(illustration), getMd5(Files.readAllBytes(new File(getResourceFilePath(SKETCH_BACKGROUND_FILE)).toPath())),
+						"zip entry " + illustrationPath + " MD5:");
 				String[] sectionTexts = getExportedSectionTexts(archive.getXlsData());
 				Assert.assertNotNull(sectionTexts, "row of section " + L10N_SECTION + " in sheet " + L10N_SECTIONS_SHEET + ":");
 				Assert.assertEquals(sectionTexts[0], sectionText, "exported default text of section " + L10N_SECTION + ":");
@@ -575,6 +611,9 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		ToolsService toolsService = getApplicationContext().getBean("toolsService", ToolsService.class);
 		inputFieldService.updateInputField(auth, getSketchFieldWithoutImage(inputFieldService.getInputField(auth, sketchField.getId())));
 		Assert.assertFalse(toolsService.getInputFieldImage(sketchField.getId()).getHasImage(), "sketch background image cleared:");
+		InputFieldOutVO illustratedFieldCleared = inputFieldService.updateInputField(auth,
+				getIllustratedField(illustratedField.getId(), inputFieldService.getInputField(auth, illustratedField.getId()).getVersion(), illustratedField.getNameL10nKey(), false));
+		Assert.assertFalse(illustratedFieldCleared.getHasImage(), "illustration image cleared:");
 		// the import has to restore the exported section texts:
 		setSectionText("", L10N_CHANGED_TEXT);
 		setSectionText(L10N_LOCALE, L10N_CHANGED_TEXT);
@@ -597,6 +636,12 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 				Assert.assertEquals(image.getFileName(), SKETCH_BACKGROUND_FILE, "sketch background image file name:");
 				Assert.assertEquals(getMd5(image.getDatas()), getMd5(Files.readAllBytes(new File(getResourceFilePath(SKETCH_BACKGROUND_FILE)).toPath())),
 						"sketch background image MD5:");
+				InputFieldImageVO illustration = toolsService.getInputFieldImage(illustratedField.getId());
+				Assert.assertTrue(illustration.getHasImage(), "illustration image restored:");
+				Assert.assertEquals(illustration.getFileName(), SKETCH_BACKGROUND_FILE, "illustration image file name:");
+				Assert.assertEquals(getMd5(illustration.getDatas()), getMd5(Files.readAllBytes(new File(getResourceFilePath(SKETCH_BACKGROUND_FILE)).toPath())),
+						"illustration image MD5:");
+				Assert.assertNull(illustration.getWidth(), "width of the restored illustration:");
 				boolean found = false;
 				TrialService trialService = getApplicationContext().getBean("trialService", TrialService.class);
 				Iterator<ECRFFieldOutVO> it = trialService.getEcrfFieldList(auth, trial2.getId(), null, false, null).iterator();
@@ -642,7 +687,7 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 				Assert.assertTrue(repeatableEcrfFound, "eCRF " + REPEATABLE_ECRF_NAME + " imported:");
 				Assert.assertEquals(getSectionText(""), sectionText, "imported default text of section " + L10N_SECTION + ":");
 				Assert.assertEquals(getSectionText(L10N_LOCALE), sectionTextLocalized, "imported " + L10N_LOCALE + " text of section " + L10N_SECTION + ":");
-				testOK("eCRF setup zip archive imported, sketch background image and section texts restored");
+				testOK("eCRF setup zip archive imported, sketch background image, illustration image and section texts restored");
 				return;
 			}
 		}
@@ -761,6 +806,23 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 	 */
 	private static String emptyIfNull(String value) {
 		return value != null ? value : "";
+	}
+
+	private InputFieldInVO getIllustratedField(Long id, Long version, String name, boolean withImage) throws Exception {
+		InputFieldInVO result = new InputFieldInVO();
+		result.setId(id);
+		result.setVersion(version);
+		result.setFieldType(InputFieldType.SINGLE_LINE_TEXT);
+		result.setName(name);
+		result.setTitle("text with illustration");
+		result.setCategory("import test");
+		if (withImage) {
+			byte[] data = Files.readAllBytes(new File(getResourceFilePath(SKETCH_BACKGROUND_FILE)).toPath());
+			result.setDatas(data);
+			result.setMimeType(CommonUtil.getMimeType(data, SKETCH_BACKGROUND_FILE));
+			result.setFileName(SKETCH_BACKGROUND_FILE);
+		}
+		return result;
 	}
 
 	private static InputFieldInVO getSketchFieldWithoutImage(InputFieldOutVO inputField) {
