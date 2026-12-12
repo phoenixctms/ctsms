@@ -1,33 +1,33 @@
-عزيزي $ecrfstatusentry_listentry_trial_name عضو فريق التجربة أو عضو القسم. $ecrfstatusentry_listentry_trial_department,
+السيد/السيدة عضو فريق الدراسة $ecrfstatusentry_listentry_trial_name أو عضو الموقع $ecrfstatusentry_listentry_trial_department،
 
-هذا إشعار للحدث التالي:
+هذا إشعار بالحدث التالي:
 
    $type
 
-   • المحاكمة:                $ecrfstatusentry_listentry_trial_name
-   • قسم المحاكمة:     $ecrfstatusentry_listentry_trial_department
-   • Proband: #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+   • الدراسة:              $ecrfstatusentry_listentry_trial_name
+   • موقع الدراسة:         $ecrfstatusentry_listentry_trial_department
+   • المشارك:              #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
 
    • eCRF:                 $ecrf_repeat_name
 #if($notification.ecrfStatusEntry.listEntry.group)
-   • مجموعة Proband:        $notification.ecrfStatusEntry.listEntry.group.title
+   • مجموعة المشارك:       $notification.ecrfStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfStatusEntry.visit)
-   • قم بزيارة:                $notification.ecrfStatusEntry.visit.title
+   • الزيارة:              $notification.ecrfStatusEntry.visit.title
 #end
 
-   • حالة eCRF:          $ecrfstatusentry_status
+   • حالة eCRF:            $ecrfstatusentry_status
 #if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
-   • التحقق من صحة الإدخال:     $ecrfstatusentry_validationresponsemsg
+   • التحقق من الإدخال:    $ecrfstatusentry_validationresponsemsg
    • الطابع الزمني للتحقق: $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
    • $ecrfstatusentry_validationresponsemsg
-   • الطابع الزمني:            $ecrfstatusentry_validationtimestamp
+   • الطابع الزمني:        $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
-   • التحقق من صحة الإدخال معلق.
+   • التحقق من الإدخال قيد الانتظار.
 #end
 
-   • تم التعديل: #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+   • عُدِّل بواسطة:        #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
 
 
 #if(!$notification.ecrfStatusEntry.status.done)
@@ -36,11 +36,11 @@
 اكتمل إدخال بيانات eCRF.
 #end
 
-شكرًا لك!
+شكرًا لكم!
 
-هذا بريد إلكتروني تم إنشاؤه بواسطة النظام وتم إنشاؤه في $generated_on، وقد يكون قديمًا في هذه الأثناء. لا ترد.
+هذه رسالة بريد إلكتروني أُنشئت تلقائيًا بواسطة النظام في $generated_on، وقد لا تكون محدّثة عند قراءتها. يرجى عدم الرد عليها.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 المثيل: $instance_name

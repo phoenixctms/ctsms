@@ -1,0 +1,157 @@
+# English term | Arabic term(s) | note on usage (gender, plural, when to keep the English word)
+# Form of address: formal, neutral Modern Standard Arabic (الفصحى). Buttons/menu items use the standard short software imperatives ("حفظ", "حذف", "إضافة", "فتح", "بحث", "تصدير"; masculine singular imperative or verbal noun, no pronoun). Tooltips and hints use impersonal/verbal-noun constructions: "النقر على هذا الزر يفتح ..." or "انقر لفتح ..." is NOT used; write "يفتح هذا الزر ..." (This button opens ...). Questions: "هل تريد حذف ...؟" is avoided; use impersonal "هل يجب حذف ...؟" or "هل تريد ..." only where a user must be addressed. Notification mails: "السيد/السيدة" style salutations ("عزيزي المستخدم" is acceptable).
+# Grammar: Arabic is written right to left. Keep placeholders ({0}, {name}), HTML tags, URLs, IDs and Latin terms (eCRF, ID, Signup, Phoenix CTMS, ICD-10, PDF, XLS, CSV) unchanged and in place. Never attach a prefix/suffix (و, ب, ل, ال, ـه, ـها) directly to a placeholder like {0} or $variable (the inserted value cannot carry it): rephrase, e.g. put the noun before the placeholder ("المشارك {0}", "الدراسة: {0}", not "للمشارك{0}"). Never attach prefixes (ال, ب, ل, و) to Latin terms: write "نموذج eCRF", "حقل eCRF", "بوابة Signup", not "الـeCRF" or "بـSignup".
+# Digits: Western digits (0-9) as in the source, never Arabic-Indic digits. Punctuation: ASCII ":" for trailing colons (keep the EN trailing ":" exactly); the Arabic comma "،" and "؟" only in running Arabic text (sentences); in lists of codes/labels keep the source punctuation. Quotation marks: keep the source quotes (''{0}'' stays as in EN) or use « » (no apostrophe doubling needed there).
+# Terminology source: Arab/Gulf clinical trial guidelines (Saudi FDA, Egyptian EDA, ICH GCP Arabic edition). Gender: UI nouns are mostly masculine singular; adjectives and "مطلوب/غير صالح" agree with the noun ("مطلوب" masc., "مطلوبة" fem.). Dual forms are not used in the UI: after a count use the plural noun.
+# Fixed rules: "Signup" / "Sign-Up" is a product/site name: keep it exactly as the English text spells it, never translate it. In the query agent prompts, checkbox values stay the literals true / false (the parser only reads those). Short codes and CSV column lists (e.g. "listEntry.proband.id,...") stay unchanged.
+Phoenix CTMS | Phoenix CTMS | product name, never translate
+clinical trial / trial | دراسة سريرية / دراسة | "دراسة" (f., pl. دراسات) in all UI labels and compounds; "دراسة سريرية" only where EN says "clinical trial"; never "تجربة" for the module (use "تجربة سريرية" only in formal legal phrases of long texts), never "اختبار"
+proband | مشارك | m., pl. مشاركون (gen./acc. مشاركين); the regulatory term of the Arab clinical trial guidelines and ICH GCP Arabic edition is "المشارك في الدراسة" (subject/participant): short "مشارك" in labels and column headers, "المشارك في الدراسة" in long texts; "مشارك" is also used for volunteers; NEVER "بروباند", "مرشح", "مقترح", "مريض" (patient) alone
+site | موقع | m., pl. مواقع; study site/centre ("موقع الدراسة" only in long texts); never "قسم", "إدارة" or "دائرة" (department)
+staff | الموظفون; الكوادر | "الموظفون" for the module/list; one staff record = "شخص/منظمة"; "موظف" (m.) for a person in running text
+person / organisation | شخص / منظمة | m. / f.; pl. أشخاص / منظمات
+user | مستخدم | m., pl. مستخدمون (gen. مستخدمين); the login account
+team member | عضو الفريق | m., pl. أعضاء الفريق; staff assigned to a trial with a role
+eCRF | eCRF | keep Latin and without prefixes; with a noun: "نموذج eCRF" (m., pl. نماذج eCRF); "eCRF field" = "حقل eCRF"
+eCRF field | حقل eCRF | m., pl. حقول eCRF
+eCRF issue | طلب توضيح بيانات eCRF | m., pl. طلبات توضيح بيانات eCRF; the data clarification request on an eCRF value (ICH GCP "data clarification"); short "طلب توضيح" when the eCRF context is clear; never "مشكلة" (problem) and never "استعلام" (kept for saved searches)
+eCRF issue type "Queries" | استفسارات | the issue type "Queries" (in "eCRF issues (e.g. input validation, queries)" = "طلبات توضيح بيانات eCRF (مثل التحقق من صحة الإدخال، الاستفسارات)"); singular "استفسار" (m.); distinct from the eCRF issue term and from the search "query" (استعلام)
+eCRF status | حالة eCRF | f.; "eCRF status type" = "نوع حالة eCRF"
+input field | حقل إدخال | m., pl. حقول إدخال; reusable field definition
+selection set value | قيمة الاختيار | f., pl. قيم الاختيار; one option of a single/multiple choice field; "خيار" acceptable in tooltips
+inquiry | استبيان | m., pl. استبيانات; trial-specific form filled per proband outside visits (ePRO); "inquiry value" = "قيمة الاستبيان"; never "استفسار" (that is the eCRF issue type)
+proband list | قائمة المشاركين | f.; long form "قائمة المشاركين في الدراسة"
+proband list entry | إدخال قائمة المشاركين | m.; short "إدخال" when the context is clear
+proband list attribute | سمة قائمة المشاركين | f., pl. سمات قائمة المشاركين
+proband list status | حالة قائمة المشاركين | f.; "status type" = "نوع الحالة"
+enrollment status | حالة التسجيل في الدراسة | f.; enrollment = "تسجيل (في الدراسة)", enroll = "تسجيل في الدراسة"; short "حالة التسجيل"
+visit | زيارة | f., pl. زيارات; study visit
+visit schedule | جدول الزيارات | m.
+visit schedule item | عنصر جدول الزيارات | m., pl. عناصر جدول الزيارات
+group (proband group) | مجموعة | f.; trial arm/proband group; "ذراع الدراسة" only where EN says "arm"
+randomization | التوزيع العشوائي | m.; verb "توزيع عشوائي", adj. "موزَّع عشوائيًا"; "randomization list" = "قائمة التوزيع العشوائي"
+stratification | التصنيف الطبقي | m.; "stratum" = "طبقة"
+screening | الفحص التمهيدي (فرز) | m.; established term in Arab guidelines "الفحص الأولي"; use "فحص أولي" consistently
+timeline / timeline event | الجدول الزمني / حدث الجدول الزمني | m. / m.; trial milestones and events
+duty roster / duty roster turn | جدول المناوبات / مناوبة | m. / f., pl. مناوبات; shift planning of staff; "duty" = "مناوبة"; never "واجب"
+journal / journal entry | السجل / إدخال السجل | m. / m.; change log and notes per record
+audit trail | مسار التدقيق | m.
+mass mail | بريد جماعي | m.; bulk e-mail to probands; "e-mail" = "البريد الإلكتروني"
+course / course participation | دورة / المشاركة في الدورة | f. / f.; training courses of staff; pl. دورات
+lecturer | محاضر | m., pl. محاضرون
+CV (curriculum vitae) | السيرة الذاتية (CV) | f.; keep "CV" in column headers where EN uses the abbreviation
+training record | سجل التدريب | m., pl. سجلات التدريب
+inventory / booking | المخزون / حجز | m. / m.; rooms, devices etc. and their reservations; "inventory item" = "عنصر المخزون"; "booking" pl. حجوزات
+maintenance | الصيانة | f.; "maintenance schedule" = "جدول الصيانة"
+reimbursement / money transfer | تعويض / تحويل مالي | m. / m.; payments to probands; "تعويض" for the trial participant reimbursement
+tag (proband/staff/inventory/trial tag) | تفصيل | m., pl. تفاصيل; e.g. "تفاصيل المشارك"; never "وسم" or "علامة" (the German UI says "Detail")
+privacy consent | الموافقة على الخصوصية | f.; short for consent to data processing "الموافقة على معالجة البيانات الشخصية" in long texts
+auto-delete | الحذف التلقائي | m.; "auto-delete deadline" = "موعد الحذف التلقائي"
+permission profile | ملف الصلاحيات | m.; permission = "صلاحية" (f., pl. صلاحيات)
+criteria / criterion / query | معايير / معيار / استعلام | pl. / m. / m.; saved search query = "استعلام محفوظ"; "Query Builder" = "منشئ الاستعلامات", "query designer" = "مصمم الاستعلامات", "Query Agent" = "وكيل الاستعلامات"; never "استفسار" for these
+criterion property | خاصية المعيار | f., pl. خصائص المعيار; the field a criterion refers to
+tie (conjunction) | رابط | m.; the logical connection of criteria (AND/OR): "الرابط (و / أو)"; "AND/OR" shown as in EN
+restriction (comparison operator) | عامل المقارنة | m., pl. عوامل المقارنة; e.g. "يساوي", "أكبر من"; never "قيد" in this sense
+job | مهمة | f., pl. مهام; background task
+notification | إشعار | m., pl. إشعارات
+reminder | تذكير | m., pl. تذكيرات; "reminder period" = "فترة التذكير"
+file / hyperlink | ملف / رابط تشعبي | m. / m.; pl. ملفات / روابط تشعبية; "الرابط" alone in short labels
+signature (verify signature) | توقيع / التحقق من التوقيع | m.; "sign" = "توقيع", "signee" = "الموقِّع"
+lockdown / locked | قفل / مقفل | m.; verbs "قفل / فتح القفل"; "locked" fem. "مقفلة"
+alias | اسم مستعار | m., pl. أسماء مستعارة; pseudonym of a proband
+Signup | Signup | product name of the proband self-registration portal, keep exactly as the English text spells it ("Signup" or "Sign-Up"); "بوابة Signup" when a noun is needed
+N/A | غير متاح | = NOT AVAILABLE (absent): "Proband N/A" = "المشارك: غير متاح", "Staff N/A", "Inventory N/A" in the duty roster and lists; never "غير قابل للتطبيق" (not applicable)
+# Settled decisions (parallel translators diverged on these elsewhere)
+token (short code of visit/group) | رمز مختصر | m.; "visit token" = "الرمز المختصر للزيارة", "proband group token" = "الرمز المختصر للمجموعة"; a short unique code, NOT a security token; for the security/login token (JWT, OTP) use "رمز" + the Latin abbreviation ("رمز JWT", "رمز التحقق" for one-time codes)
+unblinding / blinded | كشف التعمية / مُعمّى | "randomization unblinded - {0}" = "تم كشف التعمية عن التوزيع العشوائي - {0}"; "blinded proband" = "مشارك مُعمّى" = pseudonymised entry without names ("بدون أسماء"); "blinded" = "مُعمّى", "unblinded" = "مكشوف التعمية"; never "أعمى"
+duty roster | جدول المناوبات | see above; "roster" alone = "جدول المناوبات"; "shift" = "مناوبة"; "holiday shifts" = "مناوبات العطلات"
+booked / open (reimbursement payments) | مسجَّل / مفتوح | booked = a payment already posted ("تم تسجيله"), open = not yet paid out; "booked+open" = "مسجَّل + مفتوح"; "Overall booked" = "إجمالي المسجَّل"; "reimbursement booked - {0}" = "تم تسجيل التعويض - {0}"; never "محجوز"
+asset | أصل | m., pl. أصول; the inventory/asset (device, equipment) in the reimbursement and cost context
+cost type | نوع التكلفة | m., pl. أنواع التكلفة; "charge" = "تكلفة" (inventory maintenance), "total charge" (eCRF) = "إجمالي الرسوم"
+casebook | سجل الحالة | m., pl. سجلات الحالة; the set of all eCRFs of a proband ("eCRF casebook" = "سجل حالة eCRF"); never "كتاب"
+timestamp | الطابع الزمني | m., pl. الطوابع الزمنية; "Save timestamp" = "الطابع الزمني للحفظ"; "start timestamp" = "الطابع الزمني للبداية"; date-and-time fields in short labels may use "التاريخ والوقت"
+start / stop | البداية / النهاية | f. / f.; "start" column of visit schedule items = "البداية", "stop" = "النهاية"; not "إيقاف"
+preset | إعداد مسبق | m., pl. إعدادات مسبقة; "preset" of an input field/dialog = "الإعداد المسبق"
+conflicts (collisions filter/column) | التداخلات | f.; time overlaps of bookings/duties, not "تعارضات"; "collision" = "تداخل"
+parent (inventory/staff/user/timeline event) | الأعلى | "المخزون الأعلى", "المستخدم الأعلى"; column "Parent" = "الأعلى"; never "الأب", "الأم", "الأصل" (children = "الأدنى")
+pay-off | تسوية | f., pl. تسويات; "Open pay-off" = "فتح التسوية"; a pay-off record (money transfer) = "دفعة"
+voucher | قسيمة | f., pl. قسائم; "voucher code/number" = "رمز/رقم القسيمة"; never "كوبون", "بطاقة هدايا"
+sponsoring (type) | الرعاية / نوع الرعاية | f.; "sponsor" = "الراعي" (m.), the study sponsor; never "تمويل" alone
+beacon | معرّف التتبع (beacon) | m.; label "معرّف التتبع"; the tracking identifier of a mass mail/proband entry: "unknown proband beacon {0}" = "معرّف تتبع المشارك غير معروف {0}"
+proxy (responsible person) | النائب | m.; "responsible person (proxy)" = "الشخص المسؤول (النائب)"; never "وكيل" (agent)
+originator (inventory status, DE Auftraggeber) | الجهة الطالبة | f.; the requesting party; never "المرسل" (sender) or "الراعي" (sponsor)
+verify (eCRF) / confirm | تحقق، تم التحقق / تأكيد | eCRF verification and "sign-up (verified)" = "تحقق" ("تم التحقق"); password/registration/e-mail confirmation = "تأكيد"; "Verify signature" = "التحقق من التوقيع"
+count labels "(s)" | noun in parentheses / label-colon form | Arabic number agreement differs for 1, 2, 3-10 and 11+, so no single plural is right after every number. A label the UI prints after a number ("#{rowCount} #{label}", "{0} course(s)") = the definite plural in parentheses: "(الدورات)", "(المشاركون المحددون):", "(الدراسات)، الفترة:". A number placeholder inside a sentence = label-colon form: "عدد الدورات: {0}". Never attach a prefix or suffix to a placeholder.
+holidays | العطلات الرسمية | f.; holiday names are the usual Arabic names of the Austrian/German holidays ("عيد الميلاد", "رأس السنة", "عيد الفصح" ...)
+status item | إدخال الحالة | m.; "inventory status item" = "إدخال حالة المخزون", "participation status" = "حالة المشاركة"
+category | فئة | f., pl. فئات; all record/query/inquiry categories
+certificate (course) | شهادة | f.; "course certificate" = "شهادة الدورة"; distinct from "سجل التدريب" (training record)
+allocable (staff) | قابل للتخصيص | never "قابل للتوزيع"
+rating | تقييم | m.
+multiple occupancy | إشغال متعدد | m.; inventory and staff
+prefixed / postpositioned titles | الألقاب السابقة للاسم / الألقاب اللاحقة للاسم | titles before/after the name; never "بادئة/لاحقة"
+form (of a repeatable eCRF, inquiry form) | نموذج | m.; "إضافة نموذج"
+mode (visit schedule) | نمط | m.; "randomization mode" = "نمط التوزيع العشوائي"
+true / false in query agent prompts | true / false | literal values, keep Latin: the parser reads only true/false; never "صحيح/خطأ"
+# Recurring UI terms
+Save | حفظ | button; "Save timestamp" = "الطابع الزمني للحفظ"; "Saved" = "تم الحفظ"
+Delete / deletion | حذف | "Marked for deletion" = "محدد للحذف"; "Please leave a reason for deletion." = "يرجى ذكر سبب الحذف."
+Add | إضافة | button; "Add new" = "إضافة جديد"
+Create new | إنشاء جديد | "Create new trial" = "إنشاء دراسة جديدة"; agree with noun gender (دراسة جديدة, مشارك جديد, زيارة جديدة)
+Edit / Update | تعديل / تحديث | "Create/Edit/Delete" = "إنشاء/تعديل/حذف" in permission names
+View | عرض | "View inventory" (permission) = "عرض المخزون"
+Open | فتح | "Open eCRF as PDF" = "فتح eCRF بصيغة PDF"
+Pick / Pick several / Clear selected | اختيار / اختيار عدة عناصر / مسح الاختيار | "<select trial>" = "<اختر دراسة>"; picker dialogs "اختيار"
+Search / Filter | بحث / تصفية | "Filter for ..." = "تصفية حسب ..."; "search results" = "نتائج البحث"
+Export / Import | تصدير / استيراد | keep format tokens ("تصدير XLS", "استيراد CSV")
+Load / Error loading ... | تحميل / خطأ في تحميل ... | "Loading..." = "جارٍ التحميل..."
+Upload / Download | رفع / تنزيل | "Upload file" = "رفع ملف"; "Download" = "تنزيل"
+Reset / Refresh / Clear | إعادة تعيين / تحديث / مسح | refresh a view = "تحديث"
+Cancel / Apply / Confirm / Close | إلغاء / تطبيق / تأكيد / إغلاق |
+Show / Hide | عرض / إخفاء | "Show/hide table columns" = "عرض/إخفاء أعمدة الجدول"
+record | سجل | m., pl. سجلات; any stored data set; "journal" is also "سجل": use "السجل" for the journal and "سجل" for a data record (context decides)
+entry | إدخال | m., pl. إدخالات; list/log rows; "عنصر" for schedule/list items
+ID | ID | keep Latin and uninflected: "ID المشارك", "ID الدراسة" (noun before, Latin ID after); "external ID" = "ID خارجي"
+Click this button to ... | يتيح هذا الزر ... / يفتح هذا الزر ... | impersonal 3rd person: "Click this button to open the trial." = "يفتح هذا الزر الدراسة."; "Click here to ..." = "انقر هنا لـ..." is avoided; use "يمكن ... بالنقر على هذا الزر" only if the verb has no direct 3rd-person form
+Do you want to ...? / Are you sure ...? | هل تريد ...؟ / هل أنت متأكد ...؟ | formal, short: "Do you want to delete ...?" = "هل تريد حذف ...؟"; "Are you sure ...?" = "هل أنت متأكد من ...؟"
+Please enter ... / Specify ... | يرجى إدخال ... / حدد ... | long hints: "يجب تحديد ..."; "Optionally specify ..." = "يمكن تحديد ... اختياريًا"
+... required | ... مطلوب | lowercase messages stay without capital (Arabic has none): "file required" = "الملف مطلوب"; agree in gender: "الزيارة مطلوبة"
+invalid ... | ... غير صالح | "invalid visit" = "زيارة غير صالحة"; agree in gender
+details | تفاصيل | "Trial details" = "تفاصيل الدراسة"
+comment / title / name / description / reason | تعليق / عنوان / اسم / وصف / سبب | first name = "الاسم الأول", last name = "اسم العائلة", zip code = "الرمز البريدي", date of birth = "تاريخ الميلاد", gender = "الجنس"
+date / due date / period / validity period | تاريخ / تاريخ الاستحقاق / فترة / فترة الصلاحية |
+status / status type | حالة / نوع الحالة |
+active / inactive | نشط / غير نشط | fem. "نشطة / غير نشطة"
+template | قالب | m., pl. قوالب
+sender / addressee / subject (e-mail) | المرسل / المستلم / الموضوع | e-mail fields
+e-mail / password | البريد الإلكتروني / كلمة المرور | e-mail address = "عنوان البريد الإلكتروني"
+calendar / preview | التقويم / معاينة | m. / f.
+Page {0} of {1} | الصفحة {0} من {1} | keep both placeholders
+yes / no | نعم / لا |
+(none) / <select ...> | (لا شيء) / <اختر ...> | keep the brackets
+tooltip: "Specifies ..." / "Enter ..." | يحدد ... / أدخل ... | tooltips use the 3rd-person present "يحدد", "يعرض", "يفتح" (masculine, impersonal); never mix with imperative in one text
+# Review decisions (consistency review of the parallel translation)
+Review: recruitment | الاستقطاب | never "التوظيف" (hiring) or "التجنيد" (conscription): "هدف الاستقطاب", "مخطط الاستقطاب", phase "الاستقطاب"
+Review: course participant | المتدرب | m., pl. المتدربون; the staff member attending a course, distinct from the proband "المشارك": "قائمة المتدربين" (course list, not "قائمة المشاركين" = proband list), "الحد الأقصى لعدد المتدربين"; "participation" stays "المشاركة" (حالة المشاركة)
+Review: enrollment status "acceptance" | قبول | status name 1754, quoted without article in other texts ("قبول"); "screening OK" = "نجاح الفحص الأولي", "screening failure" = "فشل الفحص الأولي", "trial ongoing" = "الدراسة جارية", "completed" = "مكتمل", "candidate" = "مرشح", "IC signed" = "تم توقيع IC" (the example 'IC accepted' in tooltips quotes this status)
+Review: eCRF issue type "Queries" | الاستفسارات | sheet, queue and column all "الاستفسارات"; "Annotations" = "الملاحظات" (never "الشروح"); "resolve eCRF issues" = "حل طلبات توضيح بيانات eCRF" (never "إغلاق"); search "query" stays "استعلام"
+Review: Query Builder / Query Agent / query designer | منشئ الاستعلامات / وكيل الاستعلامات / مصمم الاستعلامات | one rendering each; criterion = معيار, criterion property = خاصية المعيار, tie = رابط, restriction = عامل المقارنة (in the JSON prompt: "عامل المقارنة (restriction)")
+Review: query agent prompts | wording of the criterion labels | quoted names use exactly the criterion property / restriction texts: "استبيان لدراسة محددة", "حقل eCRF لدراسة محددة", "سمة قائمة المشاركين لدراسة محددة", "في قائمة المشاركين للدراسة", "قيمة عشرية", "قيمة عددية صحيحة", "قيمة نعم/لا", "قيمة نصية", "إدخال اختيار - القيمة", "قيمة ملف - اسم الملف", "مثل (غير حساس لحالة الأحرف)"; true / false stay literal; headings "العنوان:" "الوصف:" "الملاحظة:" equal the search_query_text_llm_*_heading items
+Review: care of | عناية | never "بعناية" (both address forms)
+Review: dismissed | مغلق / تم إغلاق | "dismissed" column = "مغلق", messages "تم إغلاق ..."
+Review: invalid_new_ecrf_status_type | الجديد | "invalid new eCRF status type" = "نوع حالة eCRF الجديد ... غير صالح" (the target status, not "الأولي")
+Review: sign-up / signup spelling | as the English text | "sign-up" lowercase where EN has it, "Sign-Up" where EN has it, "signup" / "Signup" likewise; signup instance = "نسخة signup" / "نسخة Signup" (never "مثيل")
+Review: survey status (customer survey) | حالة الاستطلاع | distinct from inquiry (استبيان); never "حالة المسح"
+Review: asset | الأصل | with article in labels and filters ("الأصل:"), "<بدون أصل>"; "Overall booked+open" = "إجمالي المسجَّل + المفتوح"
+Review: N/A | غير متاح | "الموظف: غير متاح" (singular), "المشارك: غير متاح", "المخزون: غير متاح"; plural only for counts ("الموظفون: غير متاح ({0})")
+Review: conflicts | التداخلات | "التداخلات الزمنية", never "التعارضات"
+Review: participation deadline | الموعد النهائي للمشاركة | never "آخر موعد"
+Review: validated vs verified | التحقق من الصحة / التحقق | "Validate" (input validation) = "التحقق من صحة ...", "Verify" (eCRF verification, signature) = "التحقق من ..."; confirm = "تأكيد"
+Review: show in CV / training record | إظهار في السيرة الذاتية / إظهار في سجل التدريب | never "عرض في ..."; quoted preset names in messages use the same wording without "ال"
+Review: reminder / validity period days | فترة التذكير بالأيام / فترة الصلاحية بالأيام | not "أيام فترة ..."
+Review: bank account / payment type | الحساب البنكي / نوع الدفع | "bank code number" = "رقم رمز البنك"
+Review: count labels "(s)" | (definite plural) | list headers and picked labels print after a number: "(حجوزات المخزون)", "(إدخالات حالة المشاركة)", "(رسائل البريد الجماعي)", "(المتدربون المحددون):", "{0} (الأيام)"; never "حجز (حجوزات) ..." and never a suffix on a placeholder
+Review: on behalf of | بالنيابة عن | never "نيابة عن"
+Review: real timestamp | الطابع الزمني الفعلي | never "الحقيقي"
+Review: clear file | مسح الملف | "Clear" = مسح
+Review: country name | اسم البلد | never "اسم الدولة"
