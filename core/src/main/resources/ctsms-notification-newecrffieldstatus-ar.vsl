@@ -1,58 +1,58 @@
-عزيزي $ecrffieldstatusentry_listentry_trial_name عضو فريق التجربة أو عضو القسم. $ecrffieldstatusentry_listentry_trial_department,
+السيد/السيدة عضو فريق الدراسة $ecrffieldstatusentry_listentry_trial_name أو عضو الموقع $ecrffieldstatusentry_listentry_trial_department،
 
-هذا إشعار للحدث التالي:
+هذا إشعار بالحدث التالي:
 
    $type
 
-   • المحاكمة:              $ecrffieldstatusentry_listentry_trial_name
-   • قسم المحاكمة:   $ecrffieldstatusentry_listentry_trial_department
-   • Proband: #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
+   • الدراسة:             $ecrffieldstatusentry_listentry_trial_name
+   • موقع الدراسة:        $ecrffieldstatusentry_listentry_trial_department
+   • المشارك:             #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
 
-   • eCRF:               $ecrf_repeat_name
+   • eCRF:                $ecrf_repeat_name
 #if($notification.ecrfFieldStatusEntry.listEntry.group)
-   • مجموعة Proband:      $notification.ecrfFieldStatusEntry.listEntry.group.title
+   • مجموعة المشارك:      $notification.ecrfFieldStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfFieldStatusEntry.visit)
-   • قم بزيارة:              $notification.ecrfFieldStatusEntry.visit.title
+   • الزيارة:             $notification.ecrfFieldStatusEntry.visit.title
 #end
-   • قسم eCRF:       $ecrffieldstatusentry_ecrffield_section
-   • حقل الإدخال:        ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
+   • قسم eCRF:            $ecrffieldstatusentry_ecrffield_section
+   • حقل الإدخال:         ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
 #if($notification.ecrfFieldStatusEntry.ecrfField.series)
    • الفهرس:              $ecrffieldstatusentry_index
 #end
 
-   • حالة مشكلة eCRF:  $ecrffieldstatusentry_status
+   • حالة طلب توضيح eCRF: $ecrffieldstatusentry_status
 
-   • تم التعديل: #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
+   • عُدِّل بواسطة:       #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
 
 
-تعليق:
+التعليق:
 
 $ecrffieldstatusentry_comment
 
-#if(${index_field_log.size()} > 0) التاريخ:
+#if(${index_field_log.size()} > 0)السجل التاريخي:
 
 #foreach($log in $index_field_log)
 #if(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldStatusEntryOutVO")
    • $log.status.name: $!log.comment
 #elseif(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO")
-   • saved (#if($string_utils.isEmpty($log.reasonForChange))version $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
+   • تم الحفظ (#if($string_utils.isEmpty($log.reasonForChange))الإصدار $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
 #end
 #end
 
 #end#if(!$notification.ecrfFieldStatusEntry.status.resolved)
-يرجى التحقق من إدخال البيانات لحل مشكلة eCRF:
+يرجى مراجعة إدخال البيانات لحل طلب توضيح بيانات eCRF:
 
    $http_base_url/shared/ecrfSection.jsf?issueid=$ecrffieldstatusentry_id
 #else
-تم إغلاق قضية eCRF.
+تم إغلاق طلب توضيح بيانات eCRF.
 #end
 
-شكرًا لك!
+شكرًا لكم!
 
-هذا بريد إلكتروني تم إنشاؤه بواسطة النظام وتم إنشاؤه في $generated_on، وقد يكون قديمًا في هذه الأثناء. لا ترد.
+هذه رسالة بريد إلكتروني أُنشئت تلقائيًا بواسطة النظام في $generated_on، وقد لا تكون محدّثة عند قراءتها. يرجى عدم الرد عليها.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 المثيل: $instance_name

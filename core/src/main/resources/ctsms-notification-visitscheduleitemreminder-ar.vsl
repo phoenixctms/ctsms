@@ -1,26 +1,26 @@
-عزيزي $visitscheduleitem_trial_name عضو فريق التجربة أو عضو القسم. $visitscheduleitem_trial_department,
+السيد/السيدة عضو فريق الدراسة $visitscheduleitem_trial_name أو عضو الموقع $visitscheduleitem_trial_department،
 
-هذا إشعار للحدث التالي:
+هذا إشعار بالحدث التالي:
 
    $type
 
-   • المحاكمة:         $visitscheduleitem_trial_name
-   • زيارة:         $visitscheduleitem_name
-   • الزيارة من:    $visitscheduleitem_start
-   • زيارة إلى:      $visitscheduleitem_stop
+   • الدراسة:     $visitscheduleitem_trial_name
+   • الزيارة:     $visitscheduleitem_name
+   • الزيارة من:  $visitscheduleitem_start
+   • الزيارة حتى: $visitscheduleitem_stop
 #if($notification.proband)
 
-   • Proband: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • المشارك:     #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
 #end
 
 يرجى الاستعداد و/أو اتخاذ الإجراءات المناسبة.
 
-شكرًا لك!
+شكرًا لكم!
 
-هذا بريد إلكتروني تم إنشاؤه بواسطة النظام وتم إنشاؤه في $generated_on، وقد يكون قديمًا في هذه الأثناء. لا ترد.
+هذه رسالة بريد إلكتروني أُنشئت تلقائيًا بواسطة النظام في $generated_on، وقد لا تكون محدّثة عند قراءتها. يرجى عدم الرد عليها.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 المثيل: $instance_name

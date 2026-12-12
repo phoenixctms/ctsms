@@ -1,31 +1,31 @@
-عزيزي عضو القسم $inventorystatusentry_inventory_department,
+السيد/السيدة عضو الموقع $inventorystatusentry_inventory_department،
 
-هذا إشعار للحدث التالي:
+هذا إشعار بالحدث التالي:
 
    $type
 
    • المخزون:       $inventorystatusentry_inventory_name
-   • قسم الجرد: $inventorystatusentry_inventory_department
-   • قطة الجرد.:  $inventorystatusentry_inventory_category
+   • موقع المخزون:  $inventorystatusentry_inventory_department
+   • فئة المخزون:   $inventorystatusentry_inventory_category
 
-   • النوع:            $inventorystatusentry_type
+   • النوع:         $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • المنشئ:      $inventorystatusentry_originator_name
+   • الجهة الطالبة: $inventorystatusentry_originator_name
 #end
    • من:            $inventorystatusentry_start
-   • إلى:              $inventorystatusentry_stop
+   • إلى:           $inventorystatusentry_stop
 
-تعليق:
+التعليق:
 
 $inventorystatusentry_comment
 
 يرجى الاستعداد و/أو اتخاذ الإجراءات المناسبة.
 
-شكرًا لك!
+شكرًا لكم!
 
-هذا بريد إلكتروني تم إنشاؤه بواسطة النظام وتم إنشاؤه في $generated_on، وقد يكون قديمًا في هذه الأثناء. لا ترد.
+هذه رسالة بريد إلكتروني أُنشئت تلقائيًا بواسطة النظام في $generated_on، وقد لا تكون محدّثة عند قراءتها. يرجى عدم الرد عليها.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 المثيل: $instance_name

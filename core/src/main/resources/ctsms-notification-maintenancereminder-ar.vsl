@@ -1,26 +1,26 @@
-عزيزي #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+السيد/السيدة #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end،
 
-هذا إشعار للحدث التالي:
+هذا إشعار بالحدث التالي:
 
    $type
 
-   • المخزون:       $maintenancescheduleitem_inventory_name
-   • قسم الجرد: $maintenancescheduleitem_inventory_department
-   • قطة الجرد.:  $maintenancescheduleitem_inventory_category
+   • المخزون:               $maintenancescheduleitem_inventory_name
+   • موقع المخزون:          $maintenancescheduleitem_inventory_department
+   • فئة المخزون:           $maintenancescheduleitem_inventory_category
 
-   • العنوان: '$notification.maintenanceScheduleItem.title'
-   • النوع:            $maintenancescheduleitem_type
-   • التاريخ:            $maintenancescheduleitem_nextrecurrence
+   • العنوان:               '$notification.maintenanceScheduleItem.title'
+   • النوع:                 $maintenancescheduleitem_type
+   • التاريخ:               $maintenancescheduleitem_nextrecurrence
 
-   • جهة الاتصال بالشركة: $maintenancescheduleitem_companycontact_name
+   • جهة الاتصال في الشركة: $maintenancescheduleitem_companycontact_name
 
 يرجى الاستعداد و/أو اتخاذ الإجراءات المناسبة.
 
-شكرًا لك!
+شكرًا لكم!
 
-هذا بريد إلكتروني تم إنشاؤه بواسطة النظام وتم إنشاؤه في $generated_on، وقد يكون قديمًا في هذه الأثناء. لا ترد.
+هذه رسالة بريد إلكتروني أُنشئت تلقائيًا بواسطة النظام في $generated_on، وقد لا تكون محدّثة عند قراءتها. يرجى عدم الرد عليها.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 المثيل: $instance_name
