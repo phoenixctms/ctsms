@@ -20,6 +20,7 @@ systemctl restart redis-server
 # the secrets of the signup users (written by dbtool as runner, read by apache through the ctsms group)
 install -d -m 2770 -o runner -g ctsms /ctsms/secrets/signup
 
-# apache as the installer sets it up (the packages are installed already)
-TAG=master bash /ctsms/install/install_apache.sh
+# apache as the installer sets it up (the packages are installed already). The script ends with a reload, which
+# fails on the runner, where apache is installed but not running; the restart below is the check.
+TAG=master bash /ctsms/install/install_apache.sh || true
 systemctl restart apache2
