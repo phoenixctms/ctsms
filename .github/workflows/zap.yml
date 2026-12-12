@@ -9,6 +9,9 @@ on:
       bulk_processor_ref:
         description: bulk-processor branch or tag to install (Signup web app)
         default: master
+      config_default_ref:
+        description: config-default branch or tag to install (Signup settings, web server configuration)
+        default: master
 
 permissions:
   contents: read
@@ -100,7 +103,9 @@ jobs:
       - name: Download master data
         run: |
           sudo chmod 755 /home/runner/work/ctsms/ctsms/.github/workflows/download_masterdata.sh
-          sudo /home/runner/work/ctsms/ctsms/.github/workflows/download_masterdata.sh
+          sudo /home/runner/work/ctsms/ctsms/.github/workflows/download_masterdata.sh "$CONFIG_DEFAULT_REF"
+        env:
+          CONFIG_DEFAULT_REF: ${{ inputs.config_default_ref || 'master' }}
       - name: Setup BulkProcessor
         timeout-minutes: 20
         run: |
