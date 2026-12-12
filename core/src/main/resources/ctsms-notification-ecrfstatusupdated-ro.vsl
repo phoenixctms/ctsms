@@ -1,46 +1,46 @@
-Stimate $ecrfstatusentry_listentry_trial_name membru al echipei de încercare sau membru al departamentului. $ecrfstatusentry_listentry_trial_department,
+Stimate membru al echipei studiului $ecrfstatusentry_listentry_trial_name sau al centrului $ecrfstatusentry_listentry_trial_department,
 
-aceasta este o notificare pentru următorul eveniment:
+aceasta este o notificare privind următorul eveniment:
 
    $type
 
-   • Proba:                $ecrfstatusentry_listentry_trial_name
-   • Compartiment Trial:     $ecrfstatusentry_listentry_trial_department
-   • Proband: #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+   • Studiu:                   $ecrfstatusentry_listentry_trial_name
+   • Centrul studiului:        $ecrfstatusentry_listentry_trial_department
+   • Subiect:                  #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
 
-   • eCRF:                 $ecrf_repeat_name
+   • eCRF:                     $ecrf_repeat_name
 #if($notification.ecrfStatusEntry.listEntry.group)
-   • Grup Proband:        $notification.ecrfStatusEntry.listEntry.group.title
+   • Grup de subiecți:         $notification.ecrfStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfStatusEntry.visit)
-   • Vizitați:                $notification.ecrfStatusEntry.visit.title
+   • Vizită:                   $notification.ecrfStatusEntry.visit.title
 #end
 
-   • Stare eCRF:          $ecrfstatusentry_status
+   • Stare eCRF:               $ecrfstatusentry_status
 #if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
-   • Validarea intrării:     $ecrfstatusentry_validationresponsemsg
-   • Marcaj temporal de validare: $ecrfstatusentry_validationtimestamp
+   • Validarea datelor:        $ecrfstatusentry_validationresponsemsg
+   • Marcaj temporal validare: $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
    • $ecrfstatusentry_validationresponsemsg
-   • Marcaj temporal:            $ecrfstatusentry_validationtimestamp
+   • Marcaj temporal:          $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
-   • Validarea intrărilor în așteptare.
+   • Validarea datelor este în așteptare.
 #end
 
-   • Modificat: #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+   • Modificat:                #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
 
 
 #if(!$notification.ecrfStatusEntry.status.done)
-Continuați cu pașii următori pentru a finaliza introducerea datelor eCRF.
+Vă rugăm să continuați cu pașii următori pentru a finaliza introducerea datelor în eCRF.
 #else
-Introducerea datelor eCRF este finalizată.
+Introducerea datelor în eCRF este finalizată.
 #end
 
-Mulțumesc!
+Vă mulțumim!
 
-Acesta este un e-mail generat de sistem creat pe $generated_on, este posibil să fie depășit între timp. Nu răspunde.
+Acesta este un e-mail generat automat de sistem la $generated_on; între timp, conținutul poate să nu mai fie actual. Vă rugăm să nu răspundeți.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instanță: $instance_name

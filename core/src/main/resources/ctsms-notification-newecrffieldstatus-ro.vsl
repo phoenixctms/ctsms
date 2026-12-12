@@ -1,32 +1,32 @@
-Stimate $ecrffieldstatusentry_listentry_trial_name membru al echipei de încercare sau membru al departamentului. $ecrffieldstatusentry_listentry_trial_department,
+Stimate membru al echipei studiului $ecrffieldstatusentry_listentry_trial_name sau al centrului $ecrffieldstatusentry_listentry_trial_department,
 
-aceasta este o notificare pentru următorul eveniment:
+aceasta este o notificare privind următorul eveniment:
 
    $type
 
-   • Proba:              $ecrffieldstatusentry_listentry_trial_name
-   • Departamentul de probă:   $ecrffieldstatusentry_listentry_trial_department
-   • Proband: #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
+   • Studiu:                      $ecrffieldstatusentry_listentry_trial_name
+   • Centrul studiului:           $ecrffieldstatusentry_listentry_trial_department
+   • Subiect:                     #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
 
-   • eCRF:               $ecrf_repeat_name
+   • eCRF:                        $ecrf_repeat_name
 #if($notification.ecrfFieldStatusEntry.listEntry.group)
-   • Grup Proband:      $notification.ecrfFieldStatusEntry.listEntry.group.title
+   • Grup de subiecți:            $notification.ecrfFieldStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfFieldStatusEntry.visit)
-   • Vizitați:              $notification.ecrfFieldStatusEntry.visit.title
+   • Vizită:                      $notification.ecrfFieldStatusEntry.visit.title
 #end
-   • secțiunea eCRF:       $ecrffieldstatusentry_ecrffield_section
-   • Câmp de introducere:        ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
+   • Secțiune eCRF:               $ecrffieldstatusentry_ecrffield_section
+   • Câmp de introducere:         ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
 #if($notification.ecrfFieldStatusEntry.ecrfField.series)
-   • Index:              $ecrffieldstatusentry_index
+   • Index:                       $ecrffieldstatusentry_index
 #end
 
-   • Starea problemei eCRF:  $ecrffieldstatusentry_status
+   • Stare cerere de clarificare: $ecrffieldstatusentry_status
 
-   • Modificat: #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
+   • Modificat:                   #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
 
 
-Cometariu:
+Comentariu:
 
 $ecrffieldstatusentry_comment
 
@@ -36,23 +36,23 @@ $ecrffieldstatusentry_comment
 #if(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldStatusEntryOutVO")
    • $log.status.name: $!log.comment
 #elseif(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO")
-   • saved (#if($string_utils.isEmpty($log.reasonForChange))version $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
+   • salvat (#if($string_utils.isEmpty($log.reasonForChange))versiunea $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
 #end
 #end
 
 #end#if(!$notification.ecrfFieldStatusEntry.status.resolved)
-Verificați introducerea datelor pentru a rezolva problema eCRF:
+Vă rugăm să verificați datele introduse pentru a rezolva cererea de clarificare eCRF:
 
    $http_base_url/shared/ecrfSection.jsf?issueid=$ecrffieldstatusentry_id
 #else
-Problema eCRF este închisă.
+Cererea de clarificare eCRF este închisă.
 #end
 
-Mulțumesc!
+Vă mulțumim!
 
-Acesta este un e-mail generat de sistem creat pe $generated_on, este posibil să fie depășit între timp. Nu răspunde.
+Acesta este un e-mail generat automat de sistem la $generated_on; între timp, conținutul poate să nu mai fie actual. Vă rugăm să nu răspundeți.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instanță: $instance_name

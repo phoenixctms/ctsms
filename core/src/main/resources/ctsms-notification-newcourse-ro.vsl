@@ -1,27 +1,27 @@
-Dragă membru al site $course_department,
+Stimate membru al centrului $course_department,
 
-aceasta este o notificare pentru următorul eveniment:
+aceasta este o notificare privind următorul eveniment:
 
    $type
 
-   • Curs:                 $course_name
-   • Titlul CV al cursului:        $course_cvtitle
-   • Departamentul de curs:      $course_department
-   • Categoria cursului:        $course_category
+   • Curs:                       $course_name
+   • Titlu CV curs:              $course_cvtitle
+   • Centrul cursului:           $course_department
+   • Categoria cursului:         $course_category
 
-   • Începutul cursului:           $course_start
-   • Sfârșitul cursului:             $course_stop
-   • Termen limită de participare: $course_participationdeadline
+   • Începutul cursului:         $course_start
+   • Sfârșitul cursului:         $course_stop
+   • Termen-limită de înscriere: $course_participationdeadline
 
-Inregistreaza-te la acest curs:
+Înscrieți-vă la acest curs:
 
    $http_base_url/staff/upcomingCourseOverview.jsf
 
-Mulțumesc!
+Vă mulțumim!
 
-Acesta este un e-mail generat de sistem creat pe $generated_on, este posibil să fie depășit între timp. Nu răspunde.
+Acesta este un e-mail generat automat de sistem la $generated_on; între timp, conținutul poate să nu mai fie actual. Vă rugăm să nu răspundeți.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instanță: $instance_name

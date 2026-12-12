@@ -1,29 +1,29 @@
-Dragă $inventorybooking_onbehalfof_firstname,
+Bună ziua, $inventorybooking_onbehalfof_firstname,
 
-aceasta este o notificare pentru următorul eveniment:
+aceasta este o notificare privind următorul eveniment:
 
    $type
 
-   • Inventar:       $inventorybooking_inventory_name
-   • Departamentul de inventariere: $inventorybooking_inventory_department
-   • Cat. de inventar:  $inventorybooking_inventory_category
+   • Inventar:             $inventorybooking_inventory_name
+   • Centrul inventarului: $inventorybooking_inventory_department
+   • Categ. inventar:      $inventorybooking_inventory_category
 
-   • Tip stare:     $inventorystatusentry_type
+   • Tip stare:            $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • Inițiator:      $inventorystatusentry_originator_name
+   • Inițiator:            $inventorystatusentry_originator_name
 #end
-   • Stare de la:     $inventorystatusentry_start
-   • Stare la:       $inventorystatusentry_stop
+   • Stare de la:          $inventorystatusentry_start
+   • Stare până la:        $inventorystatusentry_stop
 
-   • Rezervare de la:    $inventorybooking_start
-   • Rezervare la:      $inventorybooking_stop
+   • Rezervare de la:      $inventorybooking_start
+   • Rezervare până la:    $inventorybooking_stop
 
-   • Pentru curs:      $inventorybooking_course_name
-   • Pentru încercare:       $inventorybooking_trial_name
-   • Pentru proband: #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+   • Pentru curs:          $inventorybooking_course_name
+   • Pentru studiu:        $inventorybooking_trial_name
+   • Pentru subiect:       #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
 
 
-Comentariu de stare:
+Comentariu stare:
 
 $inventorystatusentry_comment
 
@@ -31,13 +31,13 @@ Comentariu rezervare:
 
 $inventorybooking_comment
 
-Vă rugăm să pregătiți și/sau să luați măsurile adecvate.
+Vă rugăm să vă pregătiți și/sau să luați măsurile corespunzătoare.
 
-Mulțumesc!
+Vă mulțumim!
 
-Acesta este un e-mail generat de sistem creat pe $generated_on, este posibil să fie depășit între timp. Nu răspunde.
+Acesta este un e-mail generat automat de sistem la $generated_on; între timp, conținutul poate să nu mai fie actual. Vă rugăm să nu răspundeți.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instanță: $instance_name

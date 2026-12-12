@@ -1,28 +1,28 @@
-Stimate supraveghetor al $staffstatusentry_staff_name,
+Stimate superior al persoanei $staffstatusentry_staff_name,
 
-aceasta este o notificare pentru următorul eveniment:
+aceasta este o notificare privind următorul eveniment:
 
    $type
 
-   • Personal:       $staffstatusentry_staff_name
-   • Departamentul personal: $staffstatusentry_staff_department
-   • Cat. personal:  $staffstatusentry_staff_category
+   • Personal:               $staffstatusentry_staff_name
+   • Centrul personalului:   $staffstatusentry_staff_department
+   • Categoria personalului: $staffstatusentry_staff_category
 
-   • Tip:        $staffstatusentry_type
-   • De la:        $staffstatusentry_start
-   • Către:          $staffstatusentry_stop
+   • Tip:                    $staffstatusentry_type
+   • De la:                  $staffstatusentry_start
+   • Până la:                $staffstatusentry_stop
 
-Cometariu:
+Comentariu:
 
 $staffstatusentry_comment
 
-Vă rugăm să pregătiți și/sau să luați măsurile adecvate.
+Vă rugăm să vă pregătiți și/sau să luați măsurile corespunzătoare.
 
-Mulțumesc!
+Vă mulțumim!
 
-Acesta este un e-mail generat de sistem creat pe $generated_on, este posibil să fie depășit între timp. Nu răspunde.
+Acesta este un e-mail generat automat de sistem la $generated_on; între timp, conținutul poate să nu mai fie actual. Vă rugăm să nu răspundeți.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instanță: $instance_name
