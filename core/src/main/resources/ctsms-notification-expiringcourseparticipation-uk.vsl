@@ -1,26 +1,26 @@
-Шановний $courseparticipationstatusentry_staff_firstname,
+Шановний(-а) $courseparticipationstatusentry_staff_firstname,
 
-це сповіщення про наступну подію:
+це сповіщення про таку подію:
 
    $type
 
-   • Курс:              $courseparticipationstatusentry_course_name
-   • Назва CV курсу:     $courseparticipationstatusentry_course_cvtitle
-   • Курсове відділення:   $courseparticipationstatusentry_course_department
-   • Категорія курсу:     $courseparticipationstatusentry_course_category
+   • Курс:                   $courseparticipationstatusentry_course_name
+   • Назва курсу в CV:       $courseparticipationstatusentry_course_cvtitle
+   • Центр курсу:            $courseparticipationstatusentry_course_department
+   • Категорія курсу:        $courseparticipationstatusentry_course_category
 
-   • Кінець курсу:          $courseparticipationstatusentry_course_stop
-   • Термін дії: $courseparticipationstatusentry_course_expiration
+   • Завершення курсу:       $courseparticipationstatusentry_course_stop
+   • Закінчення терміну дії: $courseparticipationstatusentry_course_expiration
 
-Перейдіть, щоб зареєструватися на відповідний курс підвищення кваліфікації:
+Будь ласка, зареєструйтеся на відповідний курс для оновлення знань за посиланням:
 
    $http_base_url/staff/expiringParticipationOverview.jsf
 
-Дякую тобі!
+Дякуємо!
 
-Це створений системою електронний лист, створений $generated_on, тим часом він може бути застарілим. Не відповідай.
+Цей лист автоматично створений системою (дата створення: $generated_on), його вміст міг застаріти. Не відповідайте на нього.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Примірник: $instance_name
+Екземпляр: $instance_name

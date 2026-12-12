@@ -1,27 +1,27 @@
-Шановний член каф. $course_department,
+Шановні співробітники центру $course_department,
 
-це сповіщення про наступну подію:
+це сповіщення про таку подію:
 
    $type
 
-   • Курс:                 $course_name
-   • Назва CV курсу:        $course_cvtitle
-   • Курсове відділення:      $course_department
-   • Категорія курсу:        $course_category
+   • Курс:                       $course_name
+   • Назва курсу в CV:           $course_cvtitle
+   • Центр курсу:                $course_department
+   • Категорія курсу:            $course_category
 
-   • Початок курсу:           $course_start
-   • Кінець курсу:             $course_stop
-   • Дедлайн участі: $course_participationdeadline
+   • Початок курсу:              $course_start
+   • Завершення курсу:           $course_stop
+   • Кінцевий термін реєстрації: $course_participationdeadline
 
 Зареєструйтеся на цей курс:
 
    $http_base_url/staff/upcomingCourseOverview.jsf
 
-Дякую тобі!
+Дякуємо!
 
-Це створений системою електронний лист, створений $generated_on, тим часом він може бути застарілим. Не відповідай.
+Цей лист автоматично створений системою (дата створення: $generated_on), його вміст міг застаріти. Не відповідайте на нього.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Примірник: $instance_name
+Екземпляр: $instance_name

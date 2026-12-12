@@ -1,0 +1,180 @@
+# English term | Ukrainian term(s) | note on usage (gender, cases: gen. / dat. / loc. / pl. / gen.pl.)
+# Address: formal "ви" (plural polite) only. Never "ти" forms ("натисни", "введи"). Buttons and menu commands use the infinitive, as in Ukrainian software ("Зберегти", "Видалити", "Додати", "Відкрити", "Скасувати"). Tooltips and hints use the polite imperative ("Натисніть цю кнопку, щоб відкрити дослідження.", "Виберіть ...", "Введіть ...") or impersonal statements ("Поле є обов’язковим."). Questions: "Видалити запис?", "Дійсно видалити ...?". Notification mails: "Шановний(-а) ..." / "Шановні ...". "Please ..." = polite imperative without "будь ласка" in short prompts; "будь ласка" only in mail texts.
+# Orthography: current Ukrainian orthography (2019) and the terminology of the Ministry of Health (order No. 690 on clinical trials, Ukrainian GCP guideline СТ-Н МОЗУ 42-7.0). Never Russian words or russisms ("пробанд", "сбой", "приймати участь" -> "брати участь", "слідуючий" -> "наступний", "на протязі" -> "протягом", "співпадати" -> "збігатися", "вірний" -> "правильний", "являється" -> "є", "згідно з" not "згідно").
+# Apostrophe inside Ukrainian words (ім’я, об’єкт, зв’язок, обов’язковий, пам’ять, з’явитися): ALWAYS the typographic apostrophe ’ (U+2019), NEVER the ASCII ' (an ASCII ' would break MF patterns unless doubled). Do not double ’.
+# Quotation marks: «...». In MF items EN ''{0}'' may become «{0}» (no doubling needed). Trailing colons stay ASCII ":" with no space before; keep EN "*:" etc.
+# Placeholders: NEVER attach a case ending or suffix to {0} or $variable ({0}-у, {0}а, $trial.nameу are forbidden). Put the inflected noun BEFORE the placeholder, the value stays in the nominative: "у дослідженні {0}", "дослідження {0} не знайдено", "користувачу {0}", "досліджуваного {0}" ("{0}'s visits" = "візити досліджуваного {0}"), or a label form "дослідження: {0}", "{0} (дослідження)". Adjectives before a placeholder are fine.
+# Numbers: Ukrainian plural depends on the number (1 візит, 2 візити, 5 візитів), so with a {0} number use a label construction with gen.pl. before the colon: "{0} course(s)" -> "курсів: {0}", "{0} item(s) picked" -> "вибрано елементів: {0}"; in choice patterns write the real forms: {1,choice,0#немає кроків|1#1 крок|1<кроків: {1,number,integer}}. Never write "курс(и)" style brackets.
+# Lowercase EN messages stay lowercase; title-cased EN headers become normal Ukrainian sentence case ("Trial Details" = "Відомості про дослідження").
+# Abbreviations stay unchanged and uninflected; inflect through a noun: "у форматі PDF", "файл CSV", "форма eCRF", "портал Signup". Keep ID, PDF, CSV, XLS, JSON, REST, JWT, OTP, LDAP, SMTP, ICD-10, OPS, ATC as in EN.
+Phoenix CTMS | Phoenix CTMS | product name, never translate or inflect ("у системі Phoenix CTMS")
+clinical trial / trial | дослідження; клінічне випробування | "дослідження" (n., gen. дослідження, pl. дослідження, gen.pl. досліджень) in all UI labels; "клінічне випробування" (MoH regulatory term) only where EN explicitly says "clinical trial"; never "тест", "спроба", "проба"
+proband | досліджуваний | the term of MoH order No. 690 / Ukrainian GCP ("досліджуваний (пацієнт або здоровий доброволець)"); substantivized adjective, masculine generic: gen. досліджуваного, dat. досліджуваному, pl. досліджувані, gen.pl. досліджуваних; "Proband ID" = "ID досліджуваного"; NEVER "пробанд", "кандидат", "суб’єкт"; "пацієнт" only where EN says patient; course participants are "учасник"
+site | центр; дослідницький центр | m., gen. центру, loc. у центрі, pl. центри, gen.pl. центрів; "дослідницький центр" in long texts; "site's password" = "пароль центру"; never "відділ", "відділення", "департамент", "сайт"
+staff | персонал; особа/організація; співробітник | "персонал" (m., uncountable) for the module/list; one staff record = "особа/організація"; "staff member" = "співробітник" (pl. співробітники)
+person / organisation | особа / організація | both f.; pl. особи / організації
+user | користувач | m., gen. користувача, pl. користувачі, gen.pl. користувачів; account = "обліковий запис"
+team member | член команди | m., pl. члени команди; trial team = "команда дослідження"; role = "роль" (f.); never "член групи" (група is the proband group)
+investigator / principal investigator / study nurse / sponsor | дослідник / відповідальний дослідник / дослідницька медсестра / спонсор | MoH terms; sponsor stays "спонсор"
+employee | працівник | where EN says employee (staff flag); pl. працівники
+eCRF | eCRF | keep uninflected; when grammar needs a noun: "форма eCRF" (f., gen. форми eCRF, pl. форми eCRF)
+eCRF field | поле eCRF | n., pl. поля eCRF, gen.pl. полів eCRF
+eCRF section | розділ eCRF | m., pl. розділи
+eCRF issue | уточнення; уточнення eCRF | data clarification request on an eCRF value (n., indeclinable in sg.: gen. уточнення, pl. уточнення, gen.pl. уточнень); "eCRF issues" = "Уточнення eCRF"; "запит на уточнення" acceptable in long texts; never "проблема", "питання", "query", bare "запит" (that is the search query)
+Queries (eCRF issue type/column/queue, DE Rückfragen) | Запитання; запитання | the query issue type, its states ("нове запитання", "запитання закрито"), columns and queues; n., gen.pl. запитань; distinct from umbrella "уточнення": "eCRF issues (e.g. input validation, queries)" = "Уточнення eCRF (напр., перевірка введення, запитання)"; input validation = "Перевірка введення"; annotation = "Примітка"
+eCRF status | статус eCRF | m.; status type = "тип статусу"; status always "статус"
+casebook / eCRF casebook | комплект eCRF | all eCRFs of a досліджуваний; m., gen. комплекту eCRF, pl. комплекти eCRF; "Casebook" header = "Комплект eCRF"; never "casebook", "книга випадків"
+verify (eCRF) / confirm | верифікувати, верифіковано, верифікація / підтвердити, підтверджено, підтвердження | eCRF verification and "sign-up (verified)" = верифікація; password/registration/e-mail confirmation = підтвердження; "Verify signature" = "Перевірити підпис"
+input field | поле введення | n., pl. поля введення, gen.pl. полів введення; reusable field definition
+selection set value | варіант вибору | m., pl. варіанти вибору; one option of a single/multiple choice field
+inquiry | анкета | f., gen. анкети, pl. анкети, gen.pl. анкет; trial-specific form per досліджуваний outside visits; inquiry value = "відповідь анкети"; NOT used for search queries
+proband list | список досліджуваних | m., loc. у списку досліджуваних
+proband list entry | запис у списку досліджуваних | m.; short "запис" when context is clear
+proband list attribute | атрибут списку досліджуваних | m., pl. атрибути; not "характеристика" (reserved for tag)
+proband list status / enrollment status | статус включення | enroll = "включити в дослідження", enrolled = "включений", enrollment = "включення"; inclusion/exclusion criteria = "критерії включення/виключення"
+visit | візит | m., gen. візиту, loc. на візиті, pl. візити, gen.pl. візитів; screening visit = "скринінговий візит"; never "відвідування"
+visit schedule | графік візитів | m., loc. у графіку візитів
+visit schedule item | пункт графіка візитів | m., pl. пункти; short "пункт"
+group (proband group) | група | f., pl. групи, gen.pl. груп; "рукав" only where EN says arm; "no group" = "без групи"; "Group \ Visit" = "Група \ Візит"
+token (visit / group / visit schedule item token, DE Kürzel) | скорочення | n., pl. скорочення; label "Скорочення"; short code of a visit/group, NOT a security token; never "токен", "код", "мітка" here; mass mail recipient token = "токен одержувача", LLM tokens = "токени"; OTP/JWT unchanged
+randomization | рандомізація | f.; randomize = "рандомізувати", randomized = "рандомізований"; randomization list = "рандомізаційний список"; randomization code = "код рандомізації"
+stratification | стратифікація | f.; stratum = "страта"; stratified randomization list = "стратифікований рандомізаційний список"
+unblinding / unblinded / code break | розкриття сліпого коду / сліпий код розкрито / розкриття коду | "Unblinding reason" = "Причина розкриття сліпого коду"; "Unblind (code break)" = "Розкрити сліпий код (розкриття коду)"; blinding of trial data = "засліплення" / "сліпий метод"; never "розшифрування"
+blinded (proband) | псевдонімізований | досліджуваний record without names (alias/ID only), same as EN "pseudonymous"; "<blinded>" = "<псевдонімізований>"; never "засліплений" here
+screening | скринінг | m., gen. скринінгу; screened = "пройшов скринінг"
+timeline / timeline event | часова шкала / подія часової шкали | f. / f., pl. події
+duty roster / duty roster turn | графік чергувань / чергування | m. / n. (pl. чергування, gen.pl. чергувань); duty and shift both "чергування"; shift summary = "підсумок чергувань"; never "обов’язок", "служба"
+duty assigned / unassigned / self-allocation | чергування призначено / призначення скасовано / самопризначення | "Assign duty to active person" = "Призначити чергування активній особі"
+journal / journal entry | журнал / запис журналу | m. / m.; change log and notes per record; never "щоденник", "протокол"
+audit trail | аудиторський слід | m., gen. аудиторського сліду (Ukrainian GCP term); never "audit trail"
+mass mail | масова розсилка | f., pl. масові розсилки; e-mail = "електронна пошта", one mail = "лист"; recipient = "одержувач"; sending = "надсилання"
+course / course participation | курс / участь у курсі | m. / f.; participant = "учасник"; participation status = "статус участі"
+lecturer | лектор | m., pl. лектори
+CV (curriculum vitae) | CV; резюме | keep "CV" in labels ("Показувати в CV"); "резюме" in running text
+training record | документ про навчання | m., pl. документи про навчання; training = "навчання"; course certificate = "сертифікат"
+inventory / booking | інвентар / бронювання | m. / n.; inventory item = "об’єкт інвентарю" (pl. об’єкти); booking pl. бронювання, gen.pl. бронювань
+maintenance | технічне обслуговування | n.; maintenance schedule = "графік технічного обслуговування"; short "обслуговування"
+reimbursement / money transfer | компенсація / виплата | f. / f.; payments to досліджувані; "переказ" only for an explicit bank transfer; never "відшкодування збитків", "повернення"
+booked / open (reimbursement) | проведено / не проведено | accounting states of payments; "Total booked+open" = "Усього проведено+не проведено"; "open reimbursement" = "непроведена компенсація"; never "заброньовано", "відкрито", "сплачено"
+asset / cost type (reimbursement, DE Posten) | стаття витрат | f., pl. статті витрат; "<no asset>" = "<без статті витрат>"; never "актив", "майно"
+pay-off | розрахунок | m., pl. розрахунки; "Open pay-off" = "Відкрити розрахунок"
+voucher | ваучер | m., pl. ваучери; never "купон"
+sponsoring (type) | фінансування / тип фінансування | n.
+charge | витрати (maintenance) / плата (eCRF) | "Total charge" (eCRF) = "Плата загалом"; amount = "сума"; "(in {0})" = "(валюта: {0})"
+tag (proband/staff/inventory/trial tag) | характеристика | f., pl. характеристики; "характеристика досліджуваного", "характеристика дослідження"; never "тег", "мітка", "деталь"
+privacy consent | згода на обробку персональних даних | f.; short "згода на обробку даних" in tight labels
+auto-delete | автоматичне видалення | n.; deadline = "термін автоматичного видалення"; "pending for auto-delete" = "очікує автоматичного видалення"
+permission profile | профіль дозволів | m.; permission = "дозвіл" (m., pl. дозволи)
+criteria / criterion / query (search sense) | критерії / критерій / запит | saved search criteria; criterion m., pl. критерії; search query = "запит" (m., pl. запити) or "пошуковий запит"; saved query = "збережений запит"; never "анкета" or "уточнення"
+Query Builder / query designer / Query Agent | Конструктор запитів / конструктор запитів / Агент запитів | "Apply to query builder" = "Перенести в конструктор запитів"; query label = "назва запиту"
+tie (conjunction) / restriction (comparison operator) | зв’язка / оператор порівняння | AND/OR between criteria; a database join in agent prompts = "з’єднання (join)", never "зв’язка"
+property (criterion property) | властивість | f., pl. властивості
+preset | попереднє налаштування | n., pl. попередні налаштування; "Integer preset" = "Попереднє налаштування цілого числа"; "Show in CV preset" = "попереднє налаштування «Показувати в CV»"
+conflicts (collisions filter/column) | накладання | time overlaps; n.; tooltip "Увімкнути обчислення накладань у часі (довший час відповіді)."; never "конфлікти"
+parent (inventory/staff/user/timeline event) | батьківський | "Батьківський об’єкт інвентарю", "Батьківський користувач"; column "Parent" = "Батьківський елемент"
+originator (inventory status, DE Auftraggeber) | замовник | never "відправник" or "спонсор"
+proxy (responsible person) | заступник | "Відповідальна особа (заступник)"; never "проксі" here (network proxy = "проксі-сервер")
+beacon | маячок | m.; label "Маячок (beacon)" where first introduced, then "маячок"
+job | завдання | n., pl. завдання, gen.pl. завдань; background task = "фонове завдання"; never "робота", "джоб"
+notification | сповіщення | n., pl. сповіщення
+reminder | нагадування | n.; reminder period = "період нагадування"
+file / hyperlink | файл / посилання | m. / n.
+signature (verify signature) | підпис | m.; sign = "підписати", signed = "підписано"; button "Перевірити підпис"
+lockdown / locked | блокування / заблоковано (заблокований) | n.; lock = "заблокувати", unlock = "розблокувати"
+alias | псевдонім | m., pl. псевдоніми; pseudonym of a досліджуваний
+host / trusted hosts | хост / довірені хости | "Locked (any host)" = "Заблоковано (будь-який хост)"; server = "сервер" only where EN says server
+Signup / Sign-Up | Signup / Sign-Up | product/site name: keep exactly as EN spells it, never translate or inflect; inflect via a noun: "портал Signup", "у порталі Sign-Up"
+self-registration | самореєстрація | f.
+timestamp | мітка часу | f., pl. мітки часу; "Real timestamp" = "Фактична мітка часу"; "Save timestamp" = "Мітка часу збереження"; start timestamp = "мітка часу початку"
+start / stop | початок / кінець | time-span labels "Start*:" = "Початок*:", "Stop:" = "Кінець:"; start/stop date = "дата початку / дата завершення"; as verbs (job) "запустити / зупинити"
+N/A | недоступний / недоступно | NOT AVAILABLE (absent): "Proband N/A" = "Досліджуваний недоступний", "Inventory N/A" = "Інвентар недоступний"; status item "недоступно"; never "не застосовно" / "н/з"; tight cells "–"
+status item | запис статусу | m.; "запис статусу інвентарю", "запис статусу участі"
+holidays / holiday shifts | святкові дні / святкові чергування |
+prefixed / postpositioned titles | титули перед іменем / титули після імені |
+category | категорія | f.; ICD-10/OPS code categories also "категорія"
+form (repeatable eCRF, inquiry/proband list form) | форма | f.; "Додати форму", "форма анкети"
+mode | режим | m.; randomization mode = "режим рандомізації"
+multiple occupancy | багаторазове бронювання | inventory and staff
+allocable (staff) | доступний для призначення | never "алокований"
+identity provider / authentication method | постачальник ідентифікації / метод автентифікації | "автентифікація", never "аутентифікація"
+CC / BCC | Копія / Прихована копія |
+true / false in query agent prompts | true / false | literal checkbox values, the parser reads only true/false ("true або false"); never "так/ні", "істина/хибність" there
+trailing colon | : | ASCII ":" exactly as in EN, no space before
+# Recurring UI terms
+Click this button to ... | Натисніть цю кнопку, щоб ... | "Click this button to open the trial." = "Натисніть цю кнопку, щоб відкрити дослідження."; "Click to ..." = "Натисніть, щоб ..."
+Do you want to ...? / Are you sure ...? | ...? / Дійсно ...? | infinitive question: "Do you want to delete this record?" = "Видалити цей запис?"; "Are you sure ...?" = "Дійсно ...?"
+Please enter / select ... | Введіть ... / Виберіть ... | "Please leave a reason for deletion." = "Вкажіть причину видалення."
+save / saved | Зберегти / збережено | saving = "збереження"; "Saved value" = "Збережене значення"
+delete / deleted / deletion reason | Видалити / видалено / причина видалення | "Marked for deletion" = "Позначено для видалення"
+remove | Вилучити | remove from a list (vs. delete a record)
+add / added | Додати / додано |
+create / created | Створити / створено | "Create new trial" = "Створити нове дослідження"; "created by" = "створив(-ла)" -> prefer "автор"; created timestamp = "створено"
+edit / update / modified | Редагувати / Оновити / змінено | "modified by" = "змінив" -> prefer label "Змінено:"; "cannot be changed" = "не можна змінити"
+view (permission) | перегляд | "View inventory" = "Перегляд інвентарю"; "Create/Edit/Delete" = "Створення/редагування/видалення"
+open | Відкрити | "Open eCRF as PDF" = "Відкрити eCRF у форматі PDF"
+close / cancel / apply / confirm | Закрити / Скасувати / Застосувати / Підтвердити |
+pick / pick several / select | Вибрати / Вибрати кілька / Вибрати | picker = "вибір"; "<select trial>" = "<виберіть дослідження>"; "Clear selected" = "Очистити вибір"
+show / hide | Показати / Приховати | "Show in CV" = "Показувати в CV"
+search / search results / filter | Шукати / результати пошуку / фільтр | search noun = "пошук"; "Filter for ..." = "Фільтр: ..."
+export / import | Експортувати / Імпортувати | nouns "експорт / імпорт" ("експорт XLS", "імпорт CSV")
+load / loading | Завантажити / завантаження... | "Loading..." = "Завантаження..."; "Error loading trials" = "Помилка завантаження досліджень"
+upload / download | Вивантажити / Завантажити | "Upload file" = "Вивантажити файл"
+reset / refresh / clear | Скинути / Оновити / Очистити |
+copy / clone / print / send | Копіювати / Клонувати / Друкувати / Надіслати | "Send e-mail" = "Надіслати лист"
+record (noun) | запис | m., pl. записи, gen.pl. записів; any stored data set
+entry | запис; пункт | "запис" for log/list rows, "пункт" for schedule items
+ID / external ID | ID / зовнішній ID | keep "ID" uninflected: "ID досліджуваного", "з ID {0}"
+details | відомості | "Trial details" = "Відомості про дослідження"
+comment / title / name / description / reason | коментар / заголовок / назва (ім’я for persons) / опис / причина | first name = "ім’я", last name = "прізвище"; zip code = "поштовий індекс"; date of birth = "дата народження"; gender = "стать"
+date / due date / period / validity period | дата / термін / період / термін дії |
+status / status type | статус / тип статусу |
+active / inactive | активний / неактивний | active user = "активний користувач"
+... required / invalid ... | ... обов’язковий / недійсний ... | lowercase messages: "file required" = "файл обов’язковий"; "invalid visit" = "недійсний візит"; agree in gender
+template | шаблон | m.
+sender / addressee / subject | відправник / одержувач / тема | e-mail fields ("subject" of a mail = "тема", never "досліджуваний")
+e-mail / password | електронна пошта / пароль | e-mail address = "адреса електронної пошти"
+calendar / preview | календар / попередній перегляд |
+Page {0} of {1} | Сторінка {0} з {1} |
+optional: | необов’язково: | keep the EN trailing ":"
+(none) / <select ...> | (немає) / <виберіть ...> | keep the brackets
+yes / no | так / ні |
+# Review decisions
+count label after a number ("course(s)", "proband list entries", list headers) | genitive plural without number ending | "курсів", "бронювань інвентарю", "записів у списку досліджуваних"; same as search_result_*_item_label; with the label first use "({label}: {count})": "Результат {0} ({2}: {1})"
+enrollment status names quoted in other texts | exact status names | «потенційний учасник», «згода на участь», «скринінг OK», «IC підписано», «дослідження триває»; EN 'IC accepted' is quoted as «IC підписано»
+candidate (Signup texts) | потенційний учасник | same as the status name; never "кандидат"
+eCRF status 'complete' quoted | «заповнена» | as in the eCRF status names
+root language label | за замовчуванням / англійська | also "default" locale = "за замовчуванням"
+medication | медикація | never "медикаментозне лікування"; "#Medications" = "#Медикації"; count label "записів медикації"
+effective date | дата набрання чинності | never "набуття чинності"
+file name | ім’я файлу | never "назва файлу"
+title (group, visit, input field, chart) | заголовок | trial title = "назва дослідження" (trial name = "код дослідження"); course CV title = "Назва для CV"
+eCRF revision | редакція eCRF | never "ревізія", "версія" (EN version stays "версія")
+payment type | тип оплати |
+pay-off ID | ID розрахунку | pay-off = розрахунок also in "payoff took place"
+booked/open with a placeholder | "{0}: проведено", "{0}, проведено: {1}" | costs diagram "paid" = "проведено"
+Decrypt PII | Розшифровувати персональні дані |
+blinded information (randomization import) | засліплення |
+captcha not verified | не перевірено | verify = верифікувати only for eCRFs and sign-up
+blocking period days / validity period days | Період блокування (днів) / Термін дії (днів) |
+query restriction in agent prompts | label text of ctsms-criterionrestrictions | "like (not case-sensitive)" = «схоже на (без урахування регістру)», "like operators" = "оператори «схоже на»"; JSON key "restriction" = "оператор порівняння (restriction)"
+property names in agent prompts | label text of ctsms-criterionproperties | "selection input - value" = "вибір - значення", "file value" = "файл", "file value - file name" = "файл - ім’я файлу", "yes/no" = "значення так/ні", "text" = "текстове значення", "On proband list of trial" = "У списку досліджуваних дослідження"
+Note line in agent prompts | рядок «Примітка:» | headings equal search_query_text_llm_*_heading: Заголовок:, Опис:, Примітка:
+query designer mismatch | неможливо відкрити запит «{0}» у конструкторі запитів «{1}» |
+All/Signed eCRFs (casebook) | Усі / Підписані форми eCRF (комплект eCRF) | also "Sign verified eCRFs" = "Підписати верифіковані форми eCRF"
+shift token | скорочення чергування | shift = чергування
+parent inventory | Батьківський об’єкт інвентарю | proband "parent removed" = "зв’язок із батьками вилучено"
+N/A status item quoted | «недоступно» |
+Bookable / Pieces | Доступно для бронювання / Кількість штук |
+State (address) | Регіон |
+City name | Місто |
+Institution | Установа |
+Rating (proband) | Оцінка |
+Recruitment | Набір |
+Visit appointments | Терміни візитів |
+Summary (overview pages) | Огляд | "Огляд компенсацій", "Огляд прогресу eCRF"
+Attachments | Вкладення |
+Exclusive participation | Виключна участь |
+Participation deadline | Кінцевий термін участі |
+substances (inventory category) | діючі речовини |
+Internet link (Sign-Up) | Посилання в Інтернеті (Sign-Up) |
+index section | індексований розділ | "section index" stays "індекс розділу"

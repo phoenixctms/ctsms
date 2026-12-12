@@ -1,33 +1,33 @@
-Шановний $visitscheduleitem_trial_name член команди випробувань або керівник $staff_name,
+Шановні члени команди дослідження $visitscheduleitem_trial_name та керівники співробітника $staff_name,
 
-це сповіщення про наступну подію:
+це сповіщення про таку подію:
 
    $type
 
-   • Випробування:      $visitscheduleitem_trial_name
-   • Відвідайте:      $visitscheduleitem_name
+   • Дослідження:       $visitscheduleitem_trial_name
+   • Візит:             $visitscheduleitem_name
 #if($visit_schedule_item_day_date)
-   • Дата:       $visit_schedule_item_day_date
+   • Дата:              $visit_schedule_item_day_date
 #else
-   • Відвідайте з: $visitscheduleitem_start
-   • Відвідайте:   $visitscheduleitem_stop
+   • Візит з:           $visitscheduleitem_start
+   • Візит до:          $visitscheduleitem_stop
 #end
 
-   • Поріг:  $inactive_staff_limit
+   • Порогове значення: $inactive_staff_limit
 
-$inactive_staff.size() співробітників Н/Д:
+Недоступні працівники ($inactive_staff.size()):
 
 #foreach($employee in $inactive_staff)
    • $employee.name
 #end
 
-Будь ласка, підготуйтеся та/або зробіть відповідні дії.
+Будь ласка, підготуйтеся та/або вживіть відповідних заходів.
 
-Дякую тобі!
+Дякуємо!
 
-Це створений системою електронний лист, створений $generated_on, тим часом він може бути застарілим. Не відповідай.
+Цей лист автоматично створений системою (дата створення: $generated_on), його вміст міг застаріти. Не відповідайте на нього.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Примірник: $instance_name
+Екземпляр: $instance_name

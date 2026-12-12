@@ -1,26 +1,26 @@
-Шановний #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+Шановний(-а) #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
 
-це сповіщення про наступну подію:
+це сповіщення про таку подію:
 
    $type
 
-   • Інвентар:       $maintenancescheduleitem_inventory_name
-   • Відділ інвентаризації: $maintenancescheduleitem_inventory_department
-   • Кат. інвентарю:  $maintenancescheduleitem_inventory_category
+   • Інвентар:                 $maintenancescheduleitem_inventory_name
+   • Центр інвентарю:          $maintenancescheduleitem_inventory_department
+   • Категорія інвентарю:      $maintenancescheduleitem_inventory_category
 
-   • Назва: '$notification.maintenanceScheduleItem.title'
-   • Тип:            $maintenancescheduleitem_type
-   • Дата:            $maintenancescheduleitem_nextrecurrence
+   • Назва:                    «$notification.maintenanceScheduleItem.title»
+   • Тип:                      $maintenancescheduleitem_type
+   • Дата:                     $maintenancescheduleitem_nextrecurrence
 
    • Контактна особа компанії: $maintenancescheduleitem_companycontact_name
 
-Будь ласка, підготуйтеся та/або зробіть відповідні дії.
+Будь ласка, підготуйтеся та/або вживіть відповідних заходів.
 
-Дякую тобі!
+Дякуємо!
 
-Це створений системою електронний лист, створений $generated_on, тим часом він може бути застарілим. Не відповідай.
+Цей лист автоматично створений системою (дата створення: $generated_on), його вміст міг застаріти. Не відповідайте на нього.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Примірник: $instance_name
+Екземпляр: $instance_name

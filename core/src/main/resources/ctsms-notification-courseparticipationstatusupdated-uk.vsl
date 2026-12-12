@@ -1,31 +1,31 @@
-Шановний викладач $courseparticipationstatusentry_staff_firstname або $courseparticipationstatusentry_course_name ,
+Шановний(-а) $courseparticipationstatusentry_staff_firstname / шановні лектори курсу $courseparticipationstatusentry_course_name,
 
-це сповіщення про наступну подію:
+це сповіщення про таку подію:
 
    $type
 
    • Курс:               $courseparticipationstatusentry_course_name
-   • Назва CV курсу:      $courseparticipationstatusentry_course_cvtitle
-   • Курсова кафедра:    $courseparticipationstatusentry_course_department
-   • Категорія курсу:      $courseparticipationstatusentry_course_category
+   • Назва курсу в CV:   $courseparticipationstatusentry_course_cvtitle
+   • Центр курсу:        $courseparticipationstatusentry_course_department
+   • Категорія курсу:    $courseparticipationstatusentry_course_category
 
-   • Учасник:          $courseparticipationstatusentry_staff_name
-   • Відділ учасників:    $courseparticipationstatusentry_staff_department
+   • Учасник:            $courseparticipationstatusentry_staff_name
+   • Центр учасника:     $courseparticipationstatusentry_staff_department
    • Категорія учасника: $courseparticipationstatusentry_staff_category
 
-   • Статус участі: $courseparticipationstatusentry_status
+   • Статус участі:      $courseparticipationstatusentry_status
 
-коментар:
+Коментар:
 
 $courseparticipationstatusentry_comment
 
-Будь ласка, підготуйтеся та/або зробіть відповідні дії.
+Будь ласка, підготуйтеся та/або вживіть відповідних заходів.
 
-Дякую тобі!
+Дякуємо!
 
-Це створений системою електронний лист, створений $generated_on, тим часом він може бути застарілим. Не відповідай.
+Цей лист автоматично створений системою (дата створення: $generated_on), його вміст міг застаріти. Не відповідайте на нього.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Примірник: $instance_name
+Екземпляр: $instance_name

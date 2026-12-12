@@ -1,32 +1,32 @@
-Шановний $ecrffieldstatusentry_listentry_trial_name член судової групи або член відділу. $ecrffieldstatusentry_listentry_trial_department,
+Шановні члени команди дослідження $ecrffieldstatusentry_listentry_trial_name та співробітники центру $ecrffieldstatusentry_listentry_trial_department,
 
-це сповіщення про наступну подію:
+це сповіщення про таку подію:
 
    $type
 
-   • Випробування:              $ecrffieldstatusentry_listentry_trial_name
-   • Пробний відділ:   $ecrffieldstatusentry_listentry_trial_department
-   • Пробанд: #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
+   • Дослідження:           $ecrffieldstatusentry_listentry_trial_name
+   • Центр дослідження:     $ecrffieldstatusentry_listentry_trial_department
+   • Досліджуваний:         #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
 
-   • eCRF:               $ecrf_repeat_name
+   • eCRF:                  $ecrf_repeat_name
 #if($notification.ecrfFieldStatusEntry.listEntry.group)
-   • Група пробандів:      $notification.ecrfFieldStatusEntry.listEntry.group.title
+   • Група досліджуваних:   $notification.ecrfFieldStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfFieldStatusEntry.visit)
-   • Відвідайте:              $notification.ecrfFieldStatusEntry.visit.title
+   • Візит:                 $notification.ecrfFieldStatusEntry.visit.title
 #end
-   • розділ eCRF:       $ecrffieldstatusentry_ecrffield_section
-   • Поле введення:        ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
+   • Розділ eCRF:           $ecrffieldstatusentry_ecrffield_section
+   • Поле введення:         ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
 #if($notification.ecrfFieldStatusEntry.ecrfField.series)
-   • Індекс:              $ecrffieldstatusentry_index
+   • Індекс:                $ecrffieldstatusentry_index
 #end
 
-   • Статус проблеми eCRF:  $ecrffieldstatusentry_status
+   • Статус уточнення eCRF: $ecrffieldstatusentry_status
 
-   • Змінено: #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
+   • Змінено:               #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
 
 
-коментар:
+Коментар:
 
 $ecrffieldstatusentry_comment
 
@@ -36,23 +36,23 @@ $ecrffieldstatusentry_comment
 #if(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldStatusEntryOutVO")
    • $log.status.name: $!log.comment
 #elseif(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO")
-   • saved (#if($string_utils.isEmpty($log.reasonForChange))version $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
+   • збережено (#if($string_utils.isEmpty($log.reasonForChange))версія $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
 #end
 #end
 
 #end#if(!$notification.ecrfFieldStatusEntry.status.resolved)
-Перевірте введені дані, щоб вирішити проблему з eCRF:
+Будь ласка, перевірте введені дані, щоб вирішити уточнення eCRF:
 
    $http_base_url/shared/ecrfSection.jsf?issueid=$ecrffieldstatusentry_id
 #else
-Питання eCRF закрито.
+Уточнення eCRF закрито.
 #end
 
-Дякую тобі!
+Дякуємо!
 
-Це створений системою електронний лист, створений $generated_on, тим часом він може бути застарілим. Не відповідай.
+Цей лист автоматично створений системою (дата створення: $generated_on), його вміст міг застаріти. Не відповідайте на нього.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Примірник: $instance_name
+Екземпляр: $instance_name

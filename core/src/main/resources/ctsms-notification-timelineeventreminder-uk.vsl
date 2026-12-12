@@ -1,32 +1,32 @@
-Шановний $timelineevent_trial_name член судової групи або член відділу. $timelineevent_trial_department,
+Шановні члени команди дослідження $timelineevent_trial_name та співробітники центру $timelineevent_trial_department,
 
-це сповіщення про наступну подію:
+це сповіщення про таку подію:
 
    $type
 
-   • Пробний код:   $timelineevent_trial_name
-   • Пробна назва:  $timelineevent_trial_title
-   • Судовий відділ:  $timelineevent_trial_department
-   • Статус випробування: $timelineevent_trial_status
+   • Код дослідження:    $timelineevent_trial_name
+   • Назва дослідження:  $timelineevent_trial_title
+   • Центр дослідження:  $timelineevent_trial_department
+   • Статус дослідження: $timelineevent_trial_status
 
-   • Тип події:   $timelineevent_type
-   • Подія від:   $timelineevent_start
-   • Подія до:     $timelineevent_stop
+   • Тип події:          $timelineevent_type
+   • Подія з:            $timelineevent_start
+   • Подія до:           $timelineevent_stop
 
-   • Назва події: '$timelineevent_title'
-   • Важливість:   $timelineevent_importance
+   • Назва події:        «$timelineevent_title»
+   • Важливість:         $timelineevent_importance
 
-опис:
+Опис:
 
 $timelineevent_description
 
-Будь ласка, підготуйтеся та/або зробіть відповідні дії.
+Будь ласка, підготуйтеся та/або вживіть відповідних заходів.
 
-Дякую тобі!
+Дякуємо!
 
-Це створений системою електронний лист, створений $generated_on, тим часом він може бути застарілим. Не відповідай.
+Цей лист автоматично створений системою (дата створення: $generated_on), його вміст міг застаріти. Не відповідайте на нього.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Примірник: $instance_name
+Екземпляр: $instance_name
