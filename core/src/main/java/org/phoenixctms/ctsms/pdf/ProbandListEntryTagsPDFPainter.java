@@ -365,6 +365,10 @@ public class ProbandListEntryTagsPDFPainter extends PDFPainterBase implements PD
 		if (InputFieldType.FILE.equals(field.getFieldType().getType())) {
 			return putFileImage(field, value.getId(), value.getFileValue(), doc);
 		}
+		if (!InputFieldType.SKETCH.equals(field.getFieldType().getType())) {
+			// the image of another field type is an illustration (putIllustrationImage)
+			return false;
+		}
 		if (!Settings.getBoolean(ProbandListEntryTagsPDFSettingCodes.RENDER_SKETCH_IMAGES, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, ProbandListEntryTagsPDFDefaultSettings.RENDER_SKETCH_IMAGES)) {
 			return false;
 		}

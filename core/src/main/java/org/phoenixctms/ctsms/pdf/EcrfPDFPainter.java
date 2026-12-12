@@ -593,6 +593,10 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 		if (InputFieldType.FILE.equals(field.getFieldType().getType())) {
 			return putFileImage(field, value.getId(), value.getFileValue(), doc);
 		}
+		if (!InputFieldType.SKETCH.equals(field.getFieldType().getType())) {
+			// the image of another field type is an illustration (putIllustrationImage)
+			return false;
+		}
 		if (!Settings.getBoolean(EcrfPDFSettingCodes.RENDER_SKETCH_IMAGES, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.RENDER_SKETCH_IMAGES)) {
 			return false;
 		}
@@ -630,6 +634,10 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 		putIllustrationImage(field, doc);
 		if (InputFieldType.FILE.equals(field.getFieldType().getType())) {
 			return putFileImage(field, value.getId(), value.getFileValue(), doc);
+		}
+		if (!InputFieldType.SKETCH.equals(field.getFieldType().getType())) {
+			// the image of another field type is an illustration (putIllustrationImage)
+			return false;
 		}
 		if (!Settings.getBoolean(EcrfPDFSettingCodes.RENDER_SKETCH_IMAGES, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.RENDER_SKETCH_IMAGES)) {
 			return false;
