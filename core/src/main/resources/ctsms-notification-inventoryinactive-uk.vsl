@@ -1,31 +1,31 @@
-Шановний член каф. $inventorystatusentry_inventory_department,
+Шановні співробітники центру $inventorystatusentry_inventory_department,
 
-це сповіщення про наступну подію:
+це сповіщення про таку подію:
 
    $type
 
-   • Інвентар:       $inventorystatusentry_inventory_name
-   • Відділ інвентаризації: $inventorystatusentry_inventory_department
-   • Кат. інвентарю:  $inventorystatusentry_inventory_category
+   • Інвентар:            $inventorystatusentry_inventory_name
+   • Центр інвентарю:     $inventorystatusentry_inventory_department
+   • Категорія інвентарю: $inventorystatusentry_inventory_category
 
-   • Тип:            $inventorystatusentry_type
+   • Тип:                 $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • Автор:      $inventorystatusentry_originator_name
+   • Замовник:            $inventorystatusentry_originator_name
 #end
-   • Від:            $inventorystatusentry_start
-   • Кому:              $inventorystatusentry_stop
+   • З:                   $inventorystatusentry_start
+   • До:                  $inventorystatusentry_stop
 
-коментар:
+Коментар:
 
 $inventorystatusentry_comment
 
-Будь ласка, підготуйтеся та/або зробіть відповідні дії.
+Будь ласка, підготуйтеся та/або вживіть відповідних заходів.
 
-Дякую тобі!
+Дякуємо!
 
-Це створений системою електронний лист, створений $generated_on, тим часом він може бути застарілим. Не відповідай.
+Цей лист автоматично створений системою (дата створення: $generated_on), його вміст міг застаріти. Не відповідайте на нього.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Примірник: $instance_name
+Екземпляр: $instance_name

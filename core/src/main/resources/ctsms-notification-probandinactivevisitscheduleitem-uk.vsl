@@ -1,30 +1,30 @@
-Шановний $visitscheduleitem_trial_name член судової групи або член відділу. $probandstatusentry_proband_department,
+Шановні члени команди дослідження $visitscheduleitem_trial_name та співробітники центру $probandstatusentry_proband_department,
 
-це сповіщення про наступну подію:
+це сповіщення про таку подію:
 
    $type
 
-   • Пробанд: #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+   • Досліджуваний:            #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
 
-   • Відділ пробанд: $probandstatusentry_proband_department
-   • Пробанд кат.:  $probandstatusentry_proband_category
+   • Центр досліджуваного:     $probandstatusentry_proband_department
+   • Категорія досліджуваного: $probandstatusentry_proband_category
 
-   • Тип статусу:   $probandstatusentry_type
-   • Статус від:   $probandstatusentry_start
-   • Статус:     $probandstatusentry_stop
+   • Тип статусу:              $probandstatusentry_type
+   • Статус з:                 $probandstatusentry_start
+   • Статус до:                $probandstatusentry_stop
 
-   • Випробування:         $visitscheduleitem_trial_name
-   • Відвідайте:         $visitscheduleitem_name
-   • Відвідайте з:    $visitscheduleitem_start
-   • Відвідайте:      $visitscheduleitem_stop
+   • Дослідження:              $visitscheduleitem_trial_name
+   • Візит:                    $visitscheduleitem_name
+   • Візит з:                  $visitscheduleitem_start
+   • Візит до:                 $visitscheduleitem_stop
 
-Будь ласка, підготуйтеся та/або зробіть відповідні дії.
+Будь ласка, підготуйтеся та/або вживіть відповідних заходів.
 
-Дякую тобі!
+Дякуємо!
 
-Це створений системою електронний лист, створений $generated_on, тим часом він може бути застарілим. Не відповідай.
+Цей лист автоматично створений системою (дата створення: $generated_on), його вміст міг застаріти. Не відповідайте на нього.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Примірник: $instance_name
+Екземпляр: $instance_name

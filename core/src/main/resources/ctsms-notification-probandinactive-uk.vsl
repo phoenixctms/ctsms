@@ -1,25 +1,25 @@
-Шановний член каф. $probandstatusentry_proband_department,
+Шановні співробітники центру $probandstatusentry_proband_department,
 
-це сповіщення про наступну подію:
+це сповіщення про таку подію:
 
    $type
 
-   • Пробанд: #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+   • Досліджуваний:            #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
 
-   • Відділ пробанд: $probandstatusentry_proband_department
-   • Пробанд кат.:  $probandstatusentry_proband_category
+   • Центр досліджуваного:     $probandstatusentry_proband_department
+   • Категорія досліджуваного: $probandstatusentry_proband_category
 
-   • Тип:          $probandstatusentry_type
-   • Від:          $probandstatusentry_start
-   • Кому:            $probandstatusentry_stop
+   • Тип:                      $probandstatusentry_type
+   • З:                        $probandstatusentry_start
+   • До:                       $probandstatusentry_stop
 
-Будь ласка, підготуйтеся та/або зробіть відповідні дії.
+Будь ласка, підготуйтеся та/або вживіть відповідних заходів.
 
-Дякую тобі!
+Дякуємо!
 
-Це створений системою електронний лист, створений $generated_on, тим часом він може бути застарілим. Не відповідай.
+Цей лист автоматично створений системою (дата створення: $generated_on), його вміст міг застаріти. Не відповідайте на нього.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Примірник: $instance_name
+Екземпляр: $instance_name

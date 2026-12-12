@@ -1,39 +1,39 @@
-Шановний $dutyrosterturn_trial_name член команди випробувань або керівник $dutyrosterturn_staff_name,
+Шановні члени команди дослідження $dutyrosterturn_trial_name та керівники співробітника $dutyrosterturn_staff_name,
 
-це сповіщення про наступну подію:
+це сповіщення про таку подію:
 
    $type
 
-   • Персонал:       $dutyrosterturn_staff_name
-   • Відділ персоналу: $dutyrosterturn_staff_department
-   • Штатний кат.:  $dutyrosterturn_staff_category
+   • Співробітник:            $dutyrosterturn_staff_name
+   • Центр співробітника:     $dutyrosterturn_staff_department
+   • Категорія співробітника: $dutyrosterturn_staff_category
 
-   • Тип статусу: $staffstatusentry_type
-   • Статус від: $staffstatusentry_start
-   • Статус:   $staffstatusentry_stop
+   • Тип статусу:             $staffstatusentry_type
+   • Статус з:                $staffstatusentry_start
+   • Статус до:               $staffstatusentry_stop
 
-   • Випробування:       $dutyrosterturn_trial_name
-   • Мито від:   $dutyrosterturn_start
-   • Обов'язок:     $dutyrosterturn_stop
+   • Дослідження:             $dutyrosterturn_trial_name
+   • Чергування з:            $dutyrosterturn_start
+   • Чергування до:           $dutyrosterturn_stop
 
-   • Назва посади:  $dutyrosterturn_title
-   • Відвідайте:       $dutyrosterturn_visitscheduleitem_name
+   • Назва чергування:        $dutyrosterturn_title
+   • Візит:                   $dutyrosterturn_visitscheduleitem_name
 
-Коментар статусу:
+Коментар до статусу:
 
 $staffstatusentry_comment
 
-Обов'язковий коментар:
+Коментар до чергування:
 
 $dutyrosterturn_comment
 
-Будь ласка, підготуйтеся та/або зробіть відповідні дії.
+Будь ласка, підготуйтеся та/або вживіть відповідних заходів.
 
-Дякую тобі!
+Дякуємо!
 
-Це створений системою електронний лист, створений $generated_on, тим часом він може бути застарілим. Не відповідай.
+Цей лист автоматично створений системою (дата створення: $generated_on), його вміст міг застаріти. Не відповідайте на нього.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Примірник: $instance_name
+Екземпляр: $instance_name

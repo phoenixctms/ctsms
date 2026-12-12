@@ -1,28 +1,28 @@
-Шановний керівник $staffstatusentry_staff_name,
+Шановний(-а) керівнику співробітника $staffstatusentry_staff_name,
 
-це сповіщення про наступну подію:
+це сповіщення про таку подію:
 
    $type
 
-   • Персонал:       $staffstatusentry_staff_name
-   • Відділ персоналу: $staffstatusentry_staff_department
-   • Штатний кат.:  $staffstatusentry_staff_category
+   • Співробітник:            $staffstatusentry_staff_name
+   • Центр співробітника:     $staffstatusentry_staff_department
+   • Категорія співробітника: $staffstatusentry_staff_category
 
-   • Тип:        $staffstatusentry_type
-   • Від:        $staffstatusentry_start
-   • Кому:          $staffstatusentry_stop
+   • Тип:                     $staffstatusentry_type
+   • З:                       $staffstatusentry_start
+   • До:                      $staffstatusentry_stop
 
-коментар:
+Коментар:
 
 $staffstatusentry_comment
 
-Будь ласка, підготуйтеся та/або зробіть відповідні дії.
+Будь ласка, підготуйтеся та/або вживіть відповідних заходів.
 
-Дякую тобі!
+Дякуємо!
 
-Це створений системою електронний лист, створений $generated_on, тим часом він може бути застарілим. Не відповідай.
+Цей лист автоматично створений системою (дата створення: $generated_on), його вміст міг застаріти. Не відповідайте на нього.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Примірник: $instance_name
+Екземпляр: $instance_name

@@ -1,26 +1,26 @@
-Шановний $visitscheduleitem_trial_name член судової групи або член відділу. $visitscheduleitem_trial_department,
+Шановні члени команди дослідження $visitscheduleitem_trial_name та співробітники центру $visitscheduleitem_trial_department,
 
-це сповіщення про наступну подію:
+це сповіщення про таку подію:
 
    $type
 
-   • Випробування:         $visitscheduleitem_trial_name
-   • Відвідайте:         $visitscheduleitem_name
-   • Відвідайте з:    $visitscheduleitem_start
-   • Відвідайте:      $visitscheduleitem_stop
+   • Дослідження:   $visitscheduleitem_trial_name
+   • Візит:         $visitscheduleitem_name
+   • Візит з:       $visitscheduleitem_start
+   • Візит до:      $visitscheduleitem_stop
 #if($notification.proband)
 
-   • Пробанд: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Досліджуваний: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
 #end
 
-Будь ласка, підготуйтеся та/або зробіть відповідні дії.
+Будь ласка, підготуйтеся та/або вживіть відповідних заходів.
 
-Дякую тобі!
+Дякуємо!
 
-Це створений системою електронний лист, створений $generated_on, тим часом він може бути застарілим. Не відповідай.
+Цей лист автоматично створений системою (дата створення: $generated_on), його вміст міг застаріти. Не відповідайте на нього.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Примірник: $instance_name
+Екземпляр: $instance_name

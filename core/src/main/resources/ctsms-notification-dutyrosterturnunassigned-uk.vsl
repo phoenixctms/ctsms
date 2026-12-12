@@ -1,40 +1,40 @@
-Шановний $staff_firstname,
+Шановний(-а) $staff_firstname,
 
-це сповіщення про наступну подію:
+це сповіщення про таку подію:
 
    $type
 
-   • Випробування:          $dutyrosterturn_trial_name
-   • Мито від:      $dutyrosterturn_start
-   • Обов'язок:        $dutyrosterturn_stop
+   • Дослідження:        $dutyrosterturn_trial_name
+   • Чергування з:       $dutyrosterturn_start
+   • Чергування до:      $dutyrosterturn_stop
 
-   • Календар:       $dutyrosterturn_calendar
-   • Назва посади:     $dutyrosterturn_title
-   • Відвідайте:          $dutyrosterturn_visitscheduleitem_name
+   • Календар:           $dutyrosterturn_calendar
+   • Назва чергування:   $dutyrosterturn_title
+   • Візит:              $dutyrosterturn_visitscheduleitem_name
 
-   • Новий персонал:      $dutyrosterturn_staff_name
+   • Новий співробітник: $dutyrosterturn_staff_name
 #if($notification.dutyRosterTurn.selfAllocatable)
-   • Саморозподіл.
+   • Самопризначення можливе.
 #else
-   • Немає самостійного розподілу.
+   • Самопризначення неможливе.
 #end
 
-   • Змінено: #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+   • Змінено:            #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
 
 
-Обов'язковий коментар:
+Коментар до чергування:
 
 $dutyrosterturn_comment
 
-Призначення обов'язкових і може змінюватися до їх остаточного заморожування. Актуальний огляд доступний на сайті нижче:
+Призначення чергувань є обов’язковими і можуть змінюватися, доки їх остаточно не зафіксують. Актуальний огляд доступний на сторінці нижче:
 
-   $http_base_url/trial/dutyRosterSchedule.jsf.
+   $http_base_url/trial/dutyRosterSchedule.jsf
 
-Дякую тобі!
+Дякуємо!
 
-Це створений системою електронний лист, створений $generated_on, тим часом він може бути застарілим. Не відповідай.
+Цей лист автоматично створений системою (дата створення: $generated_on), його вміст міг застаріти. Не відповідайте на нього.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Примірник: $instance_name
+Екземпляр: $instance_name

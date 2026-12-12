@@ -1,43 +1,43 @@
-Шановний $inventorybooking_onbehalfof_firstname,
+Шановний(-а) $inventorybooking_onbehalfof_firstname,
 
-це сповіщення про наступну подію:
+це сповіщення про таку подію:
 
    $type
 
-   • Інвентар:       $inventorybooking_inventory_name
-   • Відділ інвентаризації: $inventorybooking_inventory_department
-   • Кат. інвентарю:  $inventorybooking_inventory_category
+   • Інвентар:            $inventorybooking_inventory_name
+   • Центр інвентарю:     $inventorybooking_inventory_department
+   • Категорія інвентарю: $inventorybooking_inventory_category
 
-   • Тип статусу:     $inventorystatusentry_type
+   • Тип статусу:         $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • Автор:      $inventorystatusentry_originator_name
+   • Замовник:            $inventorystatusentry_originator_name
 #end
-   • Статус від:     $inventorystatusentry_start
-   • Статус:       $inventorystatusentry_stop
+   • Статус з:            $inventorystatusentry_start
+   • Статус до:           $inventorystatusentry_stop
 
-   • Бронювання від:    $inventorybooking_start
-   • Бронювання до:      $inventorybooking_stop
+   • Бронювання з:        $inventorybooking_start
+   • Бронювання до:       $inventorybooking_stop
 
-   • Для курсу:      $inventorybooking_course_name
-   • Для випробування:       $inventorybooking_trial_name
-   • Для пробанда: #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+   • Для курсу:           $inventorybooking_course_name
+   • Для дослідження:     $inventorybooking_trial_name
+   • Для досліджуваного:  #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
 
 
-Коментар статусу:
+Коментар до статусу:
 
 $inventorystatusentry_comment
 
-Коментар бронювання:
+Коментар до бронювання:
 
 $inventorybooking_comment
 
-Будь ласка, підготуйтеся та/або зробіть відповідні дії.
+Будь ласка, підготуйтеся та/або вживіть відповідних заходів.
 
-Дякую тобі!
+Дякуємо!
 
-Це створений системою електронний лист, створений $generated_on, тим часом він може бути застарілим. Не відповідай.
+Цей лист автоматично створений системою (дата створення: $generated_on), його вміст міг застаріти. Не відповідайте на нього.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Примірник: $instance_name
+Екземпляр: $instance_name
