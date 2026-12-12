@@ -1,30 +1,30 @@
-Prezado $trial_name membro da equipe de teste ou membro do departamento. $trial_department,
+Caro(a) membro da equipa do ensaio $trial_name ou do centro $trial_department,
 
-esta é uma notificação para o seguinte evento:
+esta é uma notificação relativa ao seguinte evento:
 
    $type
 
-   • Código de teste:   $trial_name
-   • Título do teste:  $trial_title
-   • Departamento de testes:  $trial_department
+   • Código do ensaio: $trial_name
+   • Título do ensaio: $trial_title
+   • Centro do ensaio: $trial_department
 
-   • Status do teste: $trial_status
+   • Estado do ensaio: $trial_status
 #if($notification.trial.status.lockdown)
-   • Bloqueio: nenhuma modificação adicional do estudo e dos registros associados.
+   • Bloqueio: não são possíveis mais modificações do ensaio nem dos registos associados.
 #end
 #if(!$notification.trial.status.lockdown && $notification.trial.inquiryValueInputEnabled)
-   • As entradas de valores de consulta estão habilitadas.
+   • A introdução de respostas aos questionários está ativada.
 #else
-   • As entradas de valores de consulta estão desabilitadas.
+   • A introdução de respostas aos questionários está desativada.
 #end
 
-Prepare-se e/ou tome as medidas apropriadas.
+Prepare-se e/ou tome as medidas adequadas.
 
 Obrigado!
 
-Este é um e-mail gerado pelo sistema criado em $generated_on, pode estar desatualizado entretanto. Não responda.
+Este é um e-mail gerado automaticamente pelo sistema em $generated_on; o conteúdo pode entretanto estar desatualizado. Não responda a este e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instância: $instance_name

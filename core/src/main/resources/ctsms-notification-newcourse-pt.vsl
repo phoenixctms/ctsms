@@ -1,17 +1,17 @@
-Prezado membro do dep. $course_department,
+Caro(a) membro do centro $course_department,
 
-esta é uma notificação para o seguinte evento:
+esta é uma notificação relativa ao seguinte evento:
 
    $type
 
    • Curso:                 $course_name
-   • Título do currículo do curso:        $course_cvtitle
-   • Departamento de curso:      $course_department
-   • Categoria do curso:        $course_category
+   • Título do CV do curso: $course_cvtitle
+   • Centro do curso:       $course_department
+   • Categoria do curso:    $course_category
 
-   • Início do curso:           $course_start
-   • Fim do curso:             $course_stop
-   • Prazo de participação: $course_participationdeadline
+   • Início do curso:       $course_start
+   • Fim do curso:          $course_stop
+   • Prazo de inscrição:    $course_participationdeadline
 
 Inscreva-se neste curso:
 
@@ -19,9 +19,9 @@ Inscreva-se neste curso:
 
 Obrigado!
 
-Este é um e-mail gerado pelo sistema criado em $generated_on, pode estar desatualizado entretanto. Não responda.
+Este é um e-mail gerado automaticamente pelo sistema em $generated_on; o conteúdo pode entretanto estar desatualizado. Não responda a este e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instância: $instance_name

@@ -1,26 +1,26 @@
-Prezado $visitscheduleitem_trial_name membro da equipe de teste ou membro do departamento. $visitscheduleitem_trial_department,
+Caro(a) membro da equipa do ensaio $visitscheduleitem_trial_name ou do centro $visitscheduleitem_trial_department,
 
-esta é uma notificação para o seguinte evento:
+esta é uma notificação relativa ao seguinte evento:
 
    $type
 
-   • Teste:         $visitscheduleitem_trial_name
-   • Visite:         $visitscheduleitem_name
-   • Visita de:    $visitscheduleitem_start
-   • Visita a:      $visitscheduleitem_stop
+   • Ensaio:     $visitscheduleitem_trial_name
+   • Visita:     $visitscheduleitem_name
+   • Visita de:  $visitscheduleitem_start
+   • Visita até: $visitscheduleitem_stop
 #if($notification.proband)
 
-   • Proband: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Sujeito:    #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
 #end
 
-Prepare-se e/ou tome as medidas apropriadas.
+Prepare-se e/ou tome as medidas adequadas.
 
 Obrigado!
 
-Este é um e-mail gerado pelo sistema criado em $generated_on, pode estar desatualizado entretanto. Não responda.
+Este é um e-mail gerado automaticamente pelo sistema em $generated_on; o conteúdo pode entretanto estar desatualizado. Não responda a este e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instância: $instance_name

@@ -1,33 +1,33 @@
-Prezado $visitscheduleitem_trial_name membro da equipe de teste ou supervisor de $staff_name,
+Caro(a) membro da equipa do ensaio $visitscheduleitem_trial_name ou supervisor(a) de $staff_name,
 
-esta é uma notificação para o seguinte evento:
+esta é uma notificação relativa ao seguinte evento:
 
    $type
 
-   • Teste:      $visitscheduleitem_trial_name
-   • Visite:      $visitscheduleitem_name
+   • Ensaio:     $visitscheduleitem_trial_name
+   • Visita:     $visitscheduleitem_name
 #if($visit_schedule_item_day_date)
    • Data:       $visit_schedule_item_day_date
 #else
-   • Visita de: $visitscheduleitem_start
-   • Visita a:   $visitscheduleitem_stop
+   • Visita de:  $visitscheduleitem_start
+   • Visita até: $visitscheduleitem_stop
 #end
 
-   • Limite:  $inactive_staff_limit
+   • Limite:     $inactive_staff_limit
 
-$inactive_staff.size() funcionários N/A:
+$inactive_staff.size() membros do pessoal indisponíveis:
 
 #foreach($employee in $inactive_staff)
    • $employee.name
 #end
 
-Prepare-se e/ou tome as medidas apropriadas.
+Prepare-se e/ou tome as medidas adequadas.
 
 Obrigado!
 
-Este é um e-mail gerado pelo sistema criado em $generated_on, pode estar desatualizado entretanto. Não responda.
+Este é um e-mail gerado automaticamente pelo sistema em $generated_on; o conteúdo pode entretanto estar desatualizado. Não responda a este e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instância: $instance_name

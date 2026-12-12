@@ -1,0 +1,108 @@
+# English term | Portuguese term(s) | note on usage
+# General style: European Portuguese (pt-PT), spelling of the Acordo Ortográfico 1990 as used in Portugal (ação, seleção, direção, ótimo; but pt-PT forms "contacto", "facto", "receção", "ecrã"). Formal, impersonal UI style: buttons/menu items as infinitive ("Guardar", "Eliminar"); instructions and tooltips with the formal imperative ("Clique neste botão para ...", "Introduza ...", "Selecione ..."); never "você/tu". pt-PT, not pt-BR: utilizador (not usuário), ficheiro (not arquivo), registo (not registro), ecrã (not tela), palavra-passe (not senha), equipa (not time/equipe), "a carregar" (a + infinitive, not gerund "carregando"). Existing CUR texts are largely pt-BR and must be converted. MF items: double every apostrophe (rare in Portuguese). Trailing colons stay ASCII ":".
+Phoenix CTMS | Phoenix CTMS | product name, never translate
+clinical trial / trial | ensaio clínico / ensaio | m., pl. "ensaios"; term of Reg. (UE) 536/2014 (pt) and Lei 21/2014 (Lei da Investigação Clínica); "ensaio" in labels ("Ensaio", "dados do ensaio"), "ensaio clínico" where EN says "clinical trial"; "estudo" only where EN says "study"; never "teste/prova/julgamento"
+proband | sujeito do ensaio / sujeito | m., pl. "sujeitos"; regulatory term of Reg. (UE) 536/2014 pt ("sujeito do ensaio: pessoa que participa num ensaio clínico") and ICH-GCP pt; short "sujeito" in labels ("ID do sujeito", "lista de sujeitos"); never "probando/proponente/candidato"; "participante" (Lei 21/2014) only in Signup/public texts addressing the person, because "participante" is reserved for course participants
+site | centro | m., pl. "centros"; study site/centre ("centro de ensaio" if ambiguous); never "departamento/sítio/local/site"
+staff | pessoal | m., uncountable ("Pessoal"); one staff record = "pessoa/organização"; "staff member" = "membro do pessoal"
+person / organisation | pessoa / organização | f. / f.
+user | utilizador | m., pl. "utilizadores" (login account); pt-PT, never "usuário"
+team member | membro da equipa | m., pl. "membros da equipa"; "trial team" = "equipa do ensaio" (pt-PT "equipa", not "equipe")
+eCRF | eCRF | m., invariable ("o eCRF", pl. "os eCRF"); keep the abbreviation
+eCRF field | campo do eCRF | m., pl. "campos do eCRF"
+eCRF issue | pedido de esclarecimento | m., pl. "pedidos de esclarecimento"; native term for a data clarification request (DCF); short "esclarecimento" only when space is tight; never "query/consulta/problema/questão"
+eCRF status | estado do eCRF | m.
+input field | campo de entrada | m., pl. "campos de entrada"
+selection set value | valor de seleção | m., pl. "valores de seleção"; one option of a single/multiple choice field
+inquiry | questionário | m., pl. "questionários"; trial-specific form outside visits; never "inquérito/consulta/investigação"
+proband list | lista de sujeitos | f.
+proband list entry | entrada da lista de sujeitos | f.; short "entrada da lista"
+proband list attribute | atributo da lista de sujeitos | m.
+proband list status | estado na lista de sujeitos | m.; its status types are "estado de inclusão" values
+enrollment status | estado de inclusão | m.; enrol/enrolled/enrollment = incluir/incluído/inclusão; "recruitment" = "recrutamento"
+visit | visita | f., pl. "visitas"
+visit schedule | calendário de visitas | m.
+visit schedule item | item do calendário de visitas | m., pl. "itens"
+group (proband group) | grupo | m.; trial arm = "braço" only where EN says "arm"
+randomization | aleatorização | f.; verb "aleatorizar", "aleatorizado"; term used by INFARMED/CEIC; avoid "randomização"
+stratification | estratificação | f.; "estrato" (m.) for stratum
+screening | triagem | f.; "screening failure" = "falha na triagem", "screening visit" = "visita de triagem"; not "seleção" (clashes with selection values); keep "screening" only in technical identifiers
+timeline / timeline event | cronologia / evento da cronologia | f. / m.
+duty roster / duty roster turn | escala de serviço / turno | f. / m.
+journal / journal entry | diário / entrada do diário | m. / f.; change log/notes per record; not "registo" (reserved for "record")
+audit trail | registo de auditoria | m.; pt-PT "registo"
+mass mail | e-mail em massa | m., pl. "e-mails em massa"; "envio em massa" for the sending
+course / course participation | curso / participação no curso | m. / f.; course participant = "participante" (m./f.)
+lecturer | formador | m., f. "formadora"; "orador" only for a talk/presentation
+CV (curriculum vitae) | CV / currículo | m.; keep "CV" where EN uses "CV"
+training record | registo de formação | m.
+inventory / booking | inventário / reserva | m. / f.; "book" = "reservar"
+maintenance | manutenção | f.
+reimbursement / money transfer | compensação / transferência bancária | f. / f.; payments to subjects = "compensação" (Lei 21/2014); "pagamento" where EN says payment; short "transferência"
+tag (proband/staff/inventory/trial tag) | atributo | m., pl. "atributos" ("atributo do sujeito"); never "etiqueta/marcador" (UI label meaning)
+privacy consent | consentimento de proteção de dados | m.; RGPD context; never "privacidade" alone
+auto-delete | eliminação automática | f.; verb "eliminar automaticamente"
+permission profile | perfil de permissões | m.
+criteria / criterion / query | critérios / critério / consulta | m. / m. / f.; saved search queries ONLY ("consulta" is never used for eCRF issues); "saved search" = "pesquisa guardada"
+job | tarefa | f., pl. "tarefas"; background task; "tarefa em segundo plano" in explanations
+notification | notificação | f.
+reminder | lembrete | m.
+file / hyperlink | ficheiro / hiperligação | m. / f.; pt-PT, never "arquivo/link" ("ligação" acceptable for short labels)
+signature (verify signature) | assinatura (verificar assinatura) | f.; sign = "assinar", signed = "assinado"
+token (visit / proband group / visit schedule item token) | sigla | f. ("Sigla", "sigla da visita", "sigla do grupo"); not "código" (reserved for codes, e.g. randomization codes, trial code); a mass mail recipient token stays "Token"
+unblinding / unblind / blinded | quebra da ocultação / quebrar a ocultação / ocultado | f.; "unblinded" = "ocultação quebrada"; "Unblind (code break)" = "Quebrar a ocultação (quebra do código)"; never "levantamento da ocultação" or "revelar código"
+casebook / eCRF casebook | caderno de casos / caderno de casos eCRF | m., pl. "cadernos de casos (eCRF)"; never "casebook" or "cadernos de eCRF"
+Queries (eCRF issue queue/column/sheet) | Esclarecimentos | m. pl.; the query queue of eCRF issues; status types keep "pedido de esclarecimento"; never "Perguntas"
+pay-off / payoff (reimbursement document) | liquidação | f., pl. "liquidações" ("Abrir liquidação", "documento de liquidação"); not "pagamento/compensação"
+duty / shift / shift summary | turno / turno / resumo de turnos | m.; "duty roster" stays "escala de serviço"; never "resumo de horas"
+host / trusted hosts / untrusted hosts | anfitrião / anfitriões de confiança / anfitriões não fidedignos | m.; "Locked (any host)" = "Bloqueado (qualquer anfitrião)"; never "computador"
+Decrypt PII | Desencriptar PII | keep "PII"
+employee | funcionário | m., pl. "funcionários"; never "colaborador" or "membro do pessoal" where EN says employee
+reminder period | período de lembrete | m.; "Reminder period days" = "Período de lembrete em dias"; never "antecedência do lembrete"
+rating (proband) | classificação | f.; never "avaliação"
+eCRF design | conceção do eCRF | f.; also "eCRF design specification" = "especificação da conceção do eCRF"; trial phase "design" = "conceção"
+N/A (inventory / staff / proband not available) | N/D | "Inventário N/D", "Pessoal N/D", "Sujeito N/D"; never "indisponível/indisp." in these labels
+state (address) | estado/distrito | m.; address field and sheet headers
+... preset (input field) | ... predefinido | "Número inteiro predefinido", "Número decimal predefinido", "Data predefinida", "Data/hora predefinida", "Texto predefinido", "Sim/não predefinido"
+terminal state | estado final | m.
+index section (eCRF) | secção de índice | f.
+default / English (root language label) | predefinido / inglês | lower case; also "predefinido" alone for the default locale
+lockdown / locked | bloqueio / bloqueado | m. / adj. (agree: "bloqueada")
+alias | alias | m., invariable; pseudonym of a subject
+Signup | Signup | product name, keep
+# Recurring UI terms
+save | guardar | button "Guardar"; "guardado"; never "salvar" (pt-BR)
+delete | eliminar | button "Eliminar"; "eliminado/a"; never "apagar/excluir" for records
+add | adicionar | button "Adicionar"
+create | criar | "Criar"; "criado"
+edit / modify | editar / modificar | "modified" = "modificado"; "last modified" = "última modificação"
+open / close | abrir / fechar |
+pick / select | selecionar | "Pick ..." label = "Selecionar ..."; instruction "Select ..." = "Selecione ..."; pt-PT spelling "selecionar" (AO90)
+search | pesquisar / pesquisa | verb "Pesquisar", noun "pesquisa" (f.); never "buscar/busca" (pt-BR)
+export / import | exportar / importar | nouns "exportação" / "importação" (f.)
+reset / clear | repor / limpar | "Repor" (reset); "Limpar" a field/list
+refresh / reload / update | atualizar / recarregar | pt-PT AO90 "atualizar" (not "actualizar")
+copy / remove | copiar / remover | remove from a list = "remover" (vs. delete = "eliminar")
+download / upload | transferir / carregar | pt-PT "transferir" (Microsoft pt-PT); upload a file = "carregar"; never "baixar/fazer upload"
+print / send | imprimir / enviar | "Enviar e-mail"
+show / hide | mostrar / ocultar |
+preview | pré-visualização | f.
+record | registo | m., pl. "registos"; a data record; pt-PT, never "registro"
+entry | entrada | f., pl. "entradas"
+details | dados / detalhes | m. pl.; "trial details" = "dados do ensaio"
+ID | ID | m., invariable ("o ID", "ID do sujeito")
+comment | comentário | m.
+title / name / description | título / nome / descrição |
+category / type / value | categoria / tipo / valor |
+due date / start / stop | data-limite / início / fim | f. / m. / m.
+required / optional / invalid | obrigatório / opcional / inválido | agree in gender ("obrigatória", "inválida")
+password / login / logout | palavra-passe / iniciar sessão / terminar sessão | pt-PT; never "senha" in UI; "login" (noun, account name) = "nome de utilizador"
+e-mail / sender / addressee / subject | e-mail / remetente / destinatário / assunto | m.; "e-mail address" = "endereço de e-mail"; e-mail subject = "assunto" (no clash with "sujeito")
+phone / mobile / contact | telefone / telemóvel / contacto | pt-PT forms
+screen / settings | ecrã / definições | pt-PT; never "tela/configurações"
+tooltip "Click this button to ..." | "Clique neste botão para ..." | formal imperative throughout; "Click to ..." = "Clique para ..."; "Enter ..." = "Introduza ..." (never "Digite")
+Loading... | A carregar... | pt-PT "a + infinitive" instead of the gerund (also "A processar...", "A enviar...")
+(none) / <select ...> | (nenhum) / <selecionar ...> | keep brackets; agree in gender "(nenhuma)"
+yes / no | sim / não |
+created / modified by | criado / modificado por |
+# count prefix | # | keep the leading "#" as is (e.g. "#visitas")

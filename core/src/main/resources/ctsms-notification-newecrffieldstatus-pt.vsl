@@ -1,32 +1,32 @@
-Prezado $ecrffieldstatusentry_listentry_trial_name membro da equipe de teste ou membro do departamento. $ecrffieldstatusentry_listentry_trial_department,
+Caro(a) membro da equipa do ensaio $ecrffieldstatusentry_listentry_trial_name ou do centro $ecrffieldstatusentry_listentry_trial_department,
 
-esta é uma notificação para o seguinte evento:
+esta é uma notificação relativa ao seguinte evento:
 
    $type
 
-   • Teste:              $ecrffieldstatusentry_listentry_trial_name
-   • Departamento de testes:   $ecrffieldstatusentry_listentry_trial_department
-   • Proband: #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
+   • Ensaio:                   $ecrffieldstatusentry_listentry_trial_name
+   • Centro do ensaio:         $ecrffieldstatusentry_listentry_trial_department
+   • Sujeito:                  #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
 
-   • eCRF:               $ecrf_repeat_name
+   • eCRF:                     $ecrf_repeat_name
 #if($notification.ecrfFieldStatusEntry.listEntry.group)
-   • Grupo Proband:      $notification.ecrfFieldStatusEntry.listEntry.group.title
+   • Grupo de sujeitos:        $notification.ecrfFieldStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfFieldStatusEntry.visit)
-   • Visite:              $notification.ecrfFieldStatusEntry.visit.title
+   • Visita:                   $notification.ecrfFieldStatusEntry.visit.title
 #end
-   • seção eCRF:       $ecrffieldstatusentry_ecrffield_section
-   • Campo de entrada:        ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
+   • Secção do eCRF:           $ecrffieldstatusentry_ecrffield_section
+   • Campo de entrada:         ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
 #if($notification.ecrfFieldStatusEntry.ecrfField.series)
-   • Índice:              $ecrffieldstatusentry_index
+   • Índice:                   $ecrffieldstatusentry_index
 #end
 
-   • Status do problema da eCRF:  $ecrffieldstatusentry_status
+   • Estado do esclarecimento: $ecrffieldstatusentry_status
 
-   • Modificado: #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
+   • Modificado por:           #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
 
 
-Comente:
+Comentário:
 
 $ecrffieldstatusentry_comment
 
@@ -36,23 +36,23 @@ $ecrffieldstatusentry_comment
 #if(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldStatusEntryOutVO")
    • $log.status.name: $!log.comment
 #elseif(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO")
-   • saved (#if($string_utils.isEmpty($log.reasonForChange))version $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
+   • guardado (#if($string_utils.isEmpty($log.reasonForChange))versão $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
 #end
 #end
 
 #end#if(!$notification.ecrfFieldStatusEntry.status.resolved)
-Verifique a entrada de dados para resolver o problema do eCRF:
+Verifique a introdução de dados para resolver o pedido de esclarecimento:
 
    $http_base_url/shared/ecrfSection.jsf?issueid=$ecrffieldstatusentry_id
 #else
-A questão do eCRF está encerrada.
+O pedido de esclarecimento está encerrado.
 #end
 
 Obrigado!
 
-Este é um e-mail gerado pelo sistema criado em $generated_on, pode estar desatualizado entretanto. Não responda.
+Este é um e-mail gerado automaticamente pelo sistema em $generated_on; o conteúdo pode entretanto estar desatualizado. Não responda a este e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instância: $instance_name

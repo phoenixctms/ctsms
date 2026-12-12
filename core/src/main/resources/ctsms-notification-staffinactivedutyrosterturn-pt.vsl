@@ -1,39 +1,39 @@
-Prezado $dutyrosterturn_trial_name membro da equipe de teste ou supervisor de $dutyrosterturn_staff_name,
+Caro(a) membro da equipa do ensaio $dutyrosterturn_trial_name ou supervisor(a) de $dutyrosterturn_staff_name,
 
-esta é uma notificação para o seguinte evento:
+esta é uma notificação relativa ao seguinte evento:
 
    $type
 
-   • Equipe:       $dutyrosterturn_staff_name
-   • Departamento de pessoal: $dutyrosterturn_staff_department
-   • Cat. da equipe:  $dutyrosterturn_staff_category
+   • Membro do pessoal: $dutyrosterturn_staff_name
+   • Centro do pessoal: $dutyrosterturn_staff_department
+   • Categ. do pessoal: $dutyrosterturn_staff_category
 
-   • Tipo de status: $staffstatusentry_type
-   • Status de: $staffstatusentry_start
-   • Status para:   $staffstatusentry_stop
+   • Tipo de estado:    $staffstatusentry_type
+   • Estado de:         $staffstatusentry_start
+   • Estado até:        $staffstatusentry_stop
 
-   • Teste:       $dutyrosterturn_trial_name
-   • Dever de:   $dutyrosterturn_start
-   • Dever de:     $dutyrosterturn_stop
+   • Ensaio:            $dutyrosterturn_trial_name
+   • Início do turno:   $dutyrosterturn_start
+   • Fim do turno:      $dutyrosterturn_stop
 
-   • Título do dever:  $dutyrosterturn_title
-   • Visite:       $dutyrosterturn_visitscheduleitem_name
+   • Título do turno:   $dutyrosterturn_title
+   • Visita:            $dutyrosterturn_visitscheduleitem_name
 
-Comentário de status:
+Comentário do estado:
 
 $staffstatusentry_comment
 
-Comentário de dever:
+Comentário do turno:
 
 $dutyrosterturn_comment
 
-Prepare-se e/ou tome as medidas apropriadas.
+Prepare-se e/ou tome as medidas adequadas.
 
 Obrigado!
 
-Este é um e-mail gerado pelo sistema criado em $generated_on, pode estar desatualizado entretanto. Não responda.
+Este é um e-mail gerado automaticamente pelo sistema em $generated_on; o conteúdo pode entretanto estar desatualizado. Não responda a este e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instância: $instance_name
