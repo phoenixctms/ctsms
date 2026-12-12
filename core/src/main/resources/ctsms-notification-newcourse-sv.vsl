@@ -1,27 +1,27 @@
-Bäste medlem i avd. $course_department,
+Hej medarbetare vid prövningsstället $course_department,
 
-detta är ett meddelande för följande händelse:
+Det här är en avisering om följande händelse:
 
    $type
 
-   • Kurs:                 $course_name
-   • Kursens CV titel:        $course_cvtitle
-   • Kursavdelning:      $course_department
-   • Kurskategori:        $course_category
+   • Kurs:                    $course_name
+   • Kursens cv-titel:        $course_cvtitle
+   • Kursens prövningsställe: $course_department
+   • Kurskategori:            $course_category
 
-   • Kursstart:           $course_start
-   • Kursslut:             $course_stop
-   • Sista datum för deltagande: $course_participationdeadline
+   • Kursstart:               $course_start
+   • Kursslut:                $course_stop
+   • Sista anmälningsdag:     $course_participationdeadline
 
-Anmäl dig till denna kurs:
+Anmäl dig till kursen:
 
-   $http_base_url/personal/comingCourseOverview.jsf
+   $http_base_url/staff/upcomingCourseOverview.jsf
 
 Tack!
 
-Detta är ett systemgenererat e-postmeddelande skapat på $generated_on, det kan vara inaktuellt under tiden. Svara inte.
+Detta är ett systemgenererat e-postmeddelande som skapades $generated_on; uppgifterna kan ha ändrats sedan dess. Svara inte på meddelandet.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Exempel: $instance_name
+Instans: $instance_name

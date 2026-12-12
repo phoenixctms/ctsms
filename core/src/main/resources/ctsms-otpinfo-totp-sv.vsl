@@ -6,12 +6,12 @@
 <a target="_blank" href="https://apps.apple.com/us/app/google-authenticator/id388497605?itsct=apps_box_badge&itscg=30200"><img src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=140x34&releaseDate=1284940800&h=7fc6b39acc8ae5a42ad4b87ff8c7f88d" alt="Download on the App Store" style="border-radius: 10px; width: 140px; height: 34px; padding:8px;"></a>
 </td></tr>
 <tr><td>
-2. Öppna appen för att registrera ditt $application_abbreviation -konto (skanna QR-koden nedan).
+2. Öppna appen och registrera ditt konto för $application_abbreviation (skanna QR-koden nedan).
 </td></tr>
 <tr><td align="left">
-<img src="$http_base_url/chart?chs=150x150&chld=M%7c0&cht=qr&chl=otpauth://totp/$string_utils.urlEncode($inheriteduser_name,$template_encoding)@$string_utils.urlEncode($instance_name,$template_encoding)?secret=$otp_secret"/>
+<img src="$http_base_url/chart?chs=150x150&chld=M%7c0&cht=qr&chl=otpauth://totp/$string_utils.urlEncode($inheriteduser_name,$template_encoding)@$string_utils.urlEncode($instance_name,$template_encoding)?secret=$otp_secret%26issuer=$string_utils.urlEncode($application_abbreviation,$template_encoding)"/>
 </td></tr>
 <tr><td>
-3. Använd appen för att generera den begärda verifieringskoden.
+3. Generera den begärda verifieringskoden med appen.
 </td></tr>
 </tbody></table>

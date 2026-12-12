@@ -1,17 +1,17 @@
-Bäste medlem i avd. $department,
+Hej medarbetare vid prövningsstället $department,
 
-detta är ett meddelande för följande händelse:
+Det här är en avisering om följande händelse:
 
    $type
 
-   • Avdelning: $department
-   • $number_of_probands_deleted proband(er) raderade.
+   • Prövningsställe: $department
+   • $number_of_probands_deleted försöksperson(er) raderade.
 
-Utan informerat samtycke från probanden krävs att posten tas bort för att implementera datasekretess för att skydda probandens känsliga data och släppa personlig identifierbar information. Därför kan en radering inte återställas.
+Utan försökspersonens informerade samtycke måste posten raderas för att säkerställa dataskyddet, skydda försökspersonens känsliga uppgifter och ta bort personligt identifierbar information. En radering kan därför inte ångras.
 
-Detta är ett systemgenererat e-postmeddelande skapat på $generated_on, det kan vara inaktuellt under tiden. Svara inte.
+Detta är ett systemgenererat e-postmeddelande som skapades $generated_on; uppgifterna kan ha ändrats sedan dess. Svara inte på meddelandet.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Exempel: $instance_name
+Instans: $instance_name

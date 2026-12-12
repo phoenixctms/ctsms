@@ -1,19 +1,19 @@
-Bäste medlem i avd. $inventorystatusentry_inventory_department,
+Hej medarbetare vid prövningsstället $inventorystatusentry_inventory_department,
 
-detta är ett meddelande för följande händelse:
+Det här är en avisering om följande händelse:
 
    $type
 
-   • Inventering:       $inventorystatusentry_inventory_name
-   • Inventeringsavdelning: $inventorystatusentry_inventory_department
-   • Inventariekatalog:  $inventorystatusentry_inventory_category
+   • Inventarie:                   $inventorystatusentry_inventory_name
+   • Inventariens prövningsställe: $inventorystatusentry_inventory_department
+   • Inventariekategori:           $inventorystatusentry_inventory_category
 
-   • Typ:            $inventorystatusentry_type
+   • Typ:                          $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • Upphovsman:      $inventorystatusentry_originator_name
+   • Rapporterad av:               $inventorystatusentry_originator_name
 #end
-   • Från:            $inventorystatusentry_start
-   • Till:              $inventorystatusentry_stop
+   • Från:                         $inventorystatusentry_start
+   • Till:                         $inventorystatusentry_stop
 
 Kommentar:
 
@@ -23,9 +23,9 @@ Förbered och/eller vidta lämpliga åtgärder.
 
 Tack!
 
-Detta är ett systemgenererat e-postmeddelande skapat på $generated_on, det kan vara inaktuellt under tiden. Svara inte.
+Detta är ett systemgenererat e-postmeddelande som skapades $generated_on; uppgifterna kan ha ändrats sedan dess. Svara inte på meddelandet.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Exempel: $instance_name
+Instans: $instance_name

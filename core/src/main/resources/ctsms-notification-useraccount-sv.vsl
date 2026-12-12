@@ -1,37 +1,41 @@
-Bästa $user_identity_firstname,
+Hej $user_identity_firstname,
 
-ditt ${application.abbreviation} -konto #if($new_user)skapades#{else}ändrades#end.
+Ditt ${application.abbreviation}-konto har #if($new_user)skapats#{else}ändrats#end.
 
-   • Användarnamn:   $user_name
+   • Användarnamn: $user_name
 #if($local_auth_method)
 #if($new_user)
-   • En administratör kommer att informera dig om det faktiska lösenordet.
+   • En administratör meddelar dig det faktiska lösenordet.
 #else
-   • Lösenordet förblir oförändrat.
+   • Lösenordet är oförändrat.
 #end
-#elseif($ldap_auth_method)
-   • Lösenordet som ska användas är ditt MUG-lösenord.
-
-#if($new_user)
-När du loggar in för första gången, skriv in lösenordet som administratören gett som det obligatoriska "lokala lösenordet".
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
+   • Använd ditt MUG-lösenord som lösenord.
 #else
-När du loggar in nästa gång anger du ditt nuvarande lösenord som det obligatoriska "lokala lösenordet".
-#end
+   • Logga in med ”$auth_provider_name” på inloggningssidan.
 #end
 
 #if($new_user)
-Systemet är tillgängligt på webbplatsen nedan:
+När du loggar in första gången anger du lösenordet som du har fått av administratören som det obligatoriska ”lokala lösenordet”.
+#else
+När du loggar in nästa gång anger du ditt nuvarande lösenord som det obligatoriska ”lokala lösenordet”.
+#end
+#end
+
+#if($new_user)
+Systemet nås på följande adress:
 
    $http_base_url
 
 #end
-VIKTIGT: Kontot låter dig läsa personligt identifierbar information om ämnen som registrerats av användare av "$user_department"-avdelningen. För att upprätthålla datasekretessen måste kontouppgifterna hållas hemliga. Du kommer aldrig att bli ombedd att tillhandahålla referenser via e-post eller andra servrar än "$http_domain_name".
+VIKTIGT: Kontot ger dig åtkomst till personligt identifierbar information om försökspersoner som har registrerats av användare vid prövningsstället ”$user_department”. För att skydda personuppgifterna måste inloggningsuppgifterna hållas hemliga. Du kommer aldrig att ombes lämna inloggningsuppgifter via e-post eller på andra servrar än ”$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end”.
 
 Tack!
 
-Detta är ett systemgenererat e-postmeddelande skapat på $generated_on, det kan vara inaktuellt under tiden. Svara inte.
+Detta är ett systemgenererat e-postmeddelande som skapades $generated_on; uppgifterna kan ha ändrats sedan dess. Svara inte på meddelandet.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Exempel: $instance_name
+Instans: $instance_name

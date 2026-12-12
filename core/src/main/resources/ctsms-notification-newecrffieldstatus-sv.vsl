@@ -1,29 +1,29 @@
-Bästa $ecrffieldstatusentry_listentry_trial_name testteammedlem eller medlem av avd. $ecrffieldstatusentry_listentry_trial_department,
+Hej medlem i prövningsteamet för $ecrffieldstatusentry_listentry_trial_name eller medarbetare vid prövningsstället $ecrffieldstatusentry_listentry_trial_department,
 
-detta är ett meddelande för följande händelse:
+Det här är en avisering om följande händelse:
 
    $type
 
-   • Provperiod:              $ecrffieldstatusentry_listentry_trial_name
-   • Provavdelning:   $ecrffieldstatusentry_listentry_trial_department
-   • Proband: #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
+   • Prövning:            $ecrffieldstatusentry_listentry_trial_name
+   • Prövningsställe:     $ecrffieldstatusentry_listentry_trial_department
+   • Försöksperson:       #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
 
-   • eCRF:               $ecrf_repeat_name
+   • eCRF:                $ecrf_repeat_name
 #if($notification.ecrfFieldStatusEntry.listEntry.group)
-   • Probandgrupp:      $notification.ecrfFieldStatusEntry.listEntry.group.title
+   • Försökspersonsgrupp: $notification.ecrfFieldStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfFieldStatusEntry.visit)
-   • Besök:              $notification.ecrfFieldStatusEntry.visit.title
+   • Besök:               $notification.ecrfFieldStatusEntry.visit.title
 #end
-   • eCRF-sektion:       $ecrffieldstatusentry_ecrffield_section
-   • Inmatningsfält:        ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
+   • eCRF-avsnitt:        $ecrffieldstatusentry_ecrffield_section
+   • Inmatningsfält:      ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
 #if($notification.ecrfFieldStatusEntry.ecrfField.series)
-   • Index:              $ecrffieldstatusentry_index
+   • Index:               $ecrffieldstatusentry_index
 #end
 
-   • eCRF ärendestatus:  $ecrffieldstatusentry_status
+   • Förtydligandestatus: $ecrffieldstatusentry_status
 
-   • Ändrad: #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
+   • Ändrad:              #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
 
 
 Kommentar:
@@ -36,23 +36,23 @@ $ecrffieldstatusentry_comment
 #if(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldStatusEntryOutVO")
    • $log.status.name: $!log.comment
 #elseif(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO")
-   • saved (#if($string_utils.isEmpty($log.reasonForChange))version $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
+   • sparat (#if($string_utils.isEmpty($log.reasonForChange))version $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
 #end
 #end
 
 #end#if(!$notification.ecrfFieldStatusEntry.status.resolved)
-Kontrollera datainmatningen för att lösa eCRF-problemet:
+Kontrollera datainmatningen för att lösa eCRF-förtydligandet:
 
    $http_base_url/shared/ecrfSection.jsf?issueid=$ecrffieldstatusentry_id
 #else
-eCRF-frågan är avslutad.
+eCRF-förtydligandet är avslutat.
 #end
 
 Tack!
 
-Detta är ett systemgenererat e-postmeddelande skapat på $generated_on, det kan vara inaktuellt under tiden. Svara inte.
+Detta är ett systemgenererat e-postmeddelande som skapades $generated_on; uppgifterna kan ha ändrats sedan dess. Svara inte på meddelandet.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Exempel: $instance_name
+Instans: $instance_name

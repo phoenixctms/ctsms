@@ -1,16 +1,16 @@
-Bästa handledare för $staffstatusentry_staff_name,
+Hej chef för $staffstatusentry_staff_name,
 
-detta är ett meddelande för följande händelse:
+Det här är en avisering om följande händelse:
 
    $type
 
-   • Personal:       $staffstatusentry_staff_name
-   • Personalavdelning: $staffstatusentry_staff_department
-   • Personalkat.:  $staffstatusentry_staff_category
+   • Personal:                    $staffstatusentry_staff_name
+   • Personalens prövningsställe: $staffstatusentry_staff_department
+   • Personalkategori:            $staffstatusentry_staff_category
 
-   • Typ:        $staffstatusentry_type
-   • Från:        $staffstatusentry_start
-   • Till:          $staffstatusentry_stop
+   • Typ:                         $staffstatusentry_type
+   • Från:                        $staffstatusentry_start
+   • Till:                        $staffstatusentry_stop
 
 Kommentar:
 
@@ -20,9 +20,9 @@ Förbered och/eller vidta lämpliga åtgärder.
 
 Tack!
 
-Detta är ett systemgenererat e-postmeddelande skapat på $generated_on, det kan vara inaktuellt under tiden. Svara inte.
+Detta är ett systemgenererat e-postmeddelande som skapades $generated_on; uppgifterna kan ha ändrats sedan dess. Svara inte på meddelandet.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Exempel: $instance_name
+Instans: $instance_name
