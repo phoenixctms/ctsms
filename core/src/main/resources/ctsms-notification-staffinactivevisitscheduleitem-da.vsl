@@ -1,33 +1,33 @@
-Kære $visitscheduleitem_trial_name prøveteammedlem eller supervisor for $staff_name,
+Kære medlem af forsøgsteamet for $visitscheduleitem_trial_name eller overordnede for $staff_name,
 
-dette er en notifikation for følgende begivenhed:
+dette er en notifikation om følgende hændelse:
 
    $type
 
-   • Prøveversion:      $visitscheduleitem_trial_name
+   • Forsøg:     $visitscheduleitem_trial_name
    • Besøg:      $visitscheduleitem_name
 #if($visit_schedule_item_day_date)
    • Dato:       $visit_schedule_item_day_date
 #else
-   • Besøg fra: $visitscheduleitem_start
-   • Besøg på:   $visitscheduleitem_stop
+   • Besøg fra:  $visitscheduleitem_start
+   • Besøg til:  $visitscheduleitem_stop
 #end
 
-   • Tærskel:  $inactive_staff_limit
+   • Tærskel:    $inactive_staff_limit
 
-$inactive_staff.size() medarbejdere N/A:
+$inactive_staff.size() ansatte ikke tilgængelige:
 
 #foreach($employee in $inactive_staff)
    • $employee.name
 #end
 
-Forbered venligst og/eller tag passende handlinger.
+Forbered venligst og/eller træf passende foranstaltninger.
 
-Tak skal du have!
+Tak!
 
-Dette er en systemgenereret e-mail oprettet den $generated_on, den kan være forældet i mellemtiden. Svar ikke.
+Dette er en systemgenereret e-mail oprettet $generated_on, og indholdet kan være forældet. Svar ikke på denne e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Forekomst: $instance_name
+Instans: $instance_name

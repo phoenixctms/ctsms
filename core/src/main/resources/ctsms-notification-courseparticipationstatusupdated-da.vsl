@@ -1,31 +1,31 @@
-Kære $courseparticipationstatusentry_staff_firstname eller $courseparticipationstatusentry_course_name underviser,
+Kære $courseparticipationstatusentry_staff_firstname eller underviser på $courseparticipationstatusentry_course_name,
 
-dette er en notifikation for følgende begivenhed:
+dette er en notifikation om følgende hændelse:
 
    $type
 
-   • Kursus:               $courseparticipationstatusentry_course_name
-   • Kursus CV titel:      $courseparticipationstatusentry_course_cvtitle
-   • Kursusafdeling:    $courseparticipationstatusentry_course_department
-   • Kursuskategori:      $courseparticipationstatusentry_course_category
+   • Kursus:                $courseparticipationstatusentry_course_name
+   • Kursets CV-titel:      $courseparticipationstatusentry_course_cvtitle
+   • Kursets forsøgssted:   $courseparticipationstatusentry_course_department
+   • Kursuskategori:        $courseparticipationstatusentry_course_category
 
-   • Deltager:          $courseparticipationstatusentry_staff_name
-   • Deltager afd.:    $courseparticipationstatusentry_staff_department
-   • Deltagerkategori: $courseparticipationstatusentry_staff_category
+   • Deltager:              $courseparticipationstatusentry_staff_name
+   • Deltagers forsøgssted: $courseparticipationstatusentry_staff_department
+   • Deltagerkategori:      $courseparticipationstatusentry_staff_category
 
-   • Deltagelsesstatus: $courseparticipationstatusentry_status
+   • Deltagelsesstatus:     $courseparticipationstatusentry_status
 
 Kommentar:
 
 $courseparticipationstatusentry_comment
 
-Forbered venligst og/eller tag passende handlinger.
+Forbered venligst og/eller træf passende foranstaltninger.
 
-Tak skal du have!
+Tak!
 
-Dette er en systemgenereret e-mail oprettet den $generated_on, den kan være forældet i mellemtiden. Svar ikke.
+Dette er en systemgenereret e-mail oprettet $generated_on, og indholdet kan være forældet. Svar ikke på denne e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Forekomst: $instance_name
+Instans: $instance_name

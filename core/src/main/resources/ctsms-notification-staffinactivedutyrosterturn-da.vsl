@@ -1,39 +1,39 @@
-Kære $dutyrosterturn_trial_name prøveteammedlem eller supervisor for $dutyrosterturn_staff_name,
+Kære medlem af forsøgsteamet for $dutyrosterturn_trial_name eller overordnede for $dutyrosterturn_staff_name,
 
-dette er en notifikation for følgende begivenhed:
+dette er en notifikation om følgende hændelse:
 
    $type
 
-   • Personale:       $dutyrosterturn_staff_name
-   • Personaleafdeling: $dutyrosterturn_staff_department
-   • Personalekat.:  $dutyrosterturn_staff_category
+   • Personale:   $dutyrosterturn_staff_name
+   • Forsøgssted: $dutyrosterturn_staff_department
+   • Kategori:    $dutyrosterturn_staff_category
 
-   • Statustype: $staffstatusentry_type
-   • Status fra: $staffstatusentry_start
-   • Status til:   $staffstatusentry_stop
+   • Statustype:  $staffstatusentry_type
+   • Status fra:  $staffstatusentry_start
+   • Status til:  $staffstatusentry_stop
 
-   • Prøveversion:       $dutyrosterturn_trial_name
-   • Pligt fra:   $dutyrosterturn_start
-   • Pligt til:     $dutyrosterturn_stop
+   • Forsøg:      $dutyrosterturn_trial_name
+   • Vagt fra:    $dutyrosterturn_start
+   • Vagt til:    $dutyrosterturn_stop
 
-   • Stillingsbetegnelse:  $dutyrosterturn_title
+   • Vagttitel:   $dutyrosterturn_title
    • Besøg:       $dutyrosterturn_visitscheduleitem_name
 
-Statuskommentar:
+Kommentar til status:
 
 $staffstatusentry_comment
 
-Pligtkommentar:
+Kommentar til vagten:
 
 $dutyrosterturn_comment
 
-Forbered venligst og/eller tag passende handlinger.
+Forbered venligst og/eller træf passende foranstaltninger.
 
-Tak skal du have!
+Tak!
 
-Dette er en systemgenereret e-mail oprettet den $generated_on, den kan være forældet i mellemtiden. Svar ikke.
+Dette er en systemgenereret e-mail oprettet $generated_on, og indholdet kan være forældet. Svar ikke på denne e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Forekomst: $instance_name
+Instans: $instance_name

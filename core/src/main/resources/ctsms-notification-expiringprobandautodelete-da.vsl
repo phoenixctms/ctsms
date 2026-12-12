@@ -1,29 +1,29 @@
-Kære medlem af afd. $proband_department,
+Kære medlem af forsøgsstedet $proband_department,
 
-dette er en notifikation for følgende begivenhed:
+dette er en notifikation om følgende hændelse:
 
    $type
 
-   • Proband: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Forsøgsperson:         #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
-   • Proband-afdeling:     $proband_department
-   • Proband kategori:        $proband_category
+   • Forsøgssted:           $proband_department
+   • Forsøgspersonkategori: $proband_category
 
-   • Planlagt sletning:    $proband_autodeletedeadline
+   • Sletning planlagt:     $proband_autodeletedeadline
 
-   • Sidst ændrede bruger:      $proband_modifieduser_identity_name
-   • Sidst ændrede tidsstempel: $proband_modifiedtimestamp
+   • Senest ændret:         $proband_modifiedtimestamp
+   • Senest ændret af:      #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
-Uden informeret samtykke fra probanden, er registreringsfjernelsen påkrævet for at implementere databeskyttelse for at beskytte probandens følsomme data og droppe personligt identificerbare oplysninger. Derfor kan en sletning ikke rulles tilbage.
+Uden forsøgspersonens informerede samtykke skal posten slettes af hensyn til databeskyttelsen, så forsøgspersonens følsomme data beskyttes og personhenførbare oplysninger fjernes. En sletning kan derfor ikke fortrydes.
 
-Forbered venligst og/eller tag passende handlinger.
+Forbered venligst og/eller træf passende foranstaltninger.
 
-Tak skal du have!
+Tak!
 
-Dette er en systemgenereret e-mail oprettet den $generated_on, den kan være forældet i mellemtiden. Svar ikke.
+Dette er en systemgenereret e-mail oprettet $generated_on, og indholdet kan være forældet. Svar ikke på denne e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Forekomst: $instance_name
+Instans: $instance_name

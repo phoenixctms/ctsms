@@ -1,26 +1,26 @@
 Kære #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
 
-dette er en notifikation for følgende begivenhed:
+dette er en notifikation om følgende hændelse:
 
    $type
 
-   • Beholdning:       $maintenancescheduleitem_inventory_name
-   • Inventarafdeling: $maintenancescheduleitem_inventory_department
-   • Inventar kat.:  $maintenancescheduleitem_inventory_category
+   • Inventar:         $maintenancescheduleitem_inventory_name
+   • Forsøgssted:      $maintenancescheduleitem_inventory_department
+   • Inventarkategori: $maintenancescheduleitem_inventory_category
 
-   • Titel: '$notification.maintenanceScheduleItem.title'
-   • Type:            $maintenancescheduleitem_type
-   • Dato:            $maintenancescheduleitem_nextrecurrence
+   • Titel:            '$notification.maintenanceScheduleItem.title'
+   • Type:             $maintenancescheduleitem_type
+   • Dato:             $maintenancescheduleitem_nextrecurrence
 
-   • Firmakontakt: $maintenancescheduleitem_companycontact_name
+   • Firmakontakt:     $maintenancescheduleitem_companycontact_name
 
-Forbered venligst og/eller tag passende handlinger.
+Forbered venligst og/eller træf passende foranstaltninger.
 
-Tak skal du have!
+Tak!
 
-Dette er en systemgenereret e-mail oprettet den $generated_on, den kan være forældet i mellemtiden. Svar ikke.
+Dette er en systemgenereret e-mail oprettet $generated_on, og indholdet kan være forældet. Svar ikke på denne e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Forekomst: $instance_name
+Instans: $instance_name

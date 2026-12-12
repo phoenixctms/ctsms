@@ -1,30 +1,30 @@
-Kære $trial_name prøveteammedlem eller medlem af afd. $trial_department,
+Kære medlem af forsøgsteamet for $trial_name eller af forsøgsstedet $trial_department,
 
-dette er en notifikation for følgende begivenhed:
+dette er en notifikation om følgende hændelse:
 
    $type
 
-   • Prøvekode:   $trial_name
-   • Prøvetitel:  $trial_title
-   • Forsøgsafdeling:  $trial_department
+   • Forsøgskode:   $trial_name
+   • Forsøgstitel:  $trial_title
+   • Forsøgssted:   $trial_department
 
-   • Prøvestatus: $trial_status
+   • Forsøgsstatus: $trial_status
 #if($notification.trial.status.lockdown)
-   • Lockdown: ingen yderligere ændring af prøveperioden og tilhørende registreringer.
+   • Låsning: ingen yderligere ændringer af forsøget og tilknyttede poster.
 #end
 #if(!$notification.trial.status.lockdown && $notification.trial.inquiryValueInputEnabled)
-   • Forespørgselsværdiinput er aktiveret.
+   • Indtastning af spørgeskemasvar er aktiveret.
 #else
-   • Indtastning af forespørgselsværdier er deaktiveret.
+   • Indtastning af spørgeskemasvar er deaktiveret.
 #end
 
-Forbered venligst og/eller tag passende handlinger.
+Forbered venligst og/eller træf passende foranstaltninger.
 
-Tak skal du have!
+Tak!
 
-Dette er en systemgenereret e-mail oprettet den $generated_on, den kan være forældet i mellemtiden. Svar ikke.
+Dette er en systemgenereret e-mail oprettet $generated_on, og indholdet kan være forældet. Svar ikke på denne e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Forekomst: $instance_name
+Instans: $instance_name

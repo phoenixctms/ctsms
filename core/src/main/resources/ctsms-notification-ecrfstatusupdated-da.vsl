@@ -1,46 +1,46 @@
-Kære $ecrfstatusentry_listentry_trial_name prøveteammedlem eller medlem af afd. $ecrfstatusentry_listentry_trial_department,
+Kære medlem af forsøgsteamet for $ecrfstatusentry_listentry_trial_name eller af forsøgsstedet $ecrfstatusentry_listentry_trial_department,
 
-dette er en notifikation for følgende begivenhed:
+dette er en notifikation om følgende hændelse:
 
    $type
 
-   • Prøveversion:                $ecrfstatusentry_listentry_trial_name
-   • Prøveafdeling:     $ecrfstatusentry_listentry_trial_department
-   • Proband: #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+   • Forsøg:                    $ecrfstatusentry_listentry_trial_name
+   • Forsøgssted:               $ecrfstatusentry_listentry_trial_department
+   • Forsøgsperson:             #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
 
-   • eCRF:                 $ecrf_repeat_name
+   • eCRF:                      $ecrf_repeat_name
 #if($notification.ecrfStatusEntry.listEntry.group)
-   • Probandgruppe:        $notification.ecrfStatusEntry.listEntry.group.title
+   • Forsøgspersongruppe:       $notification.ecrfStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfStatusEntry.visit)
-   • Besøg:                $notification.ecrfStatusEntry.visit.title
+   • Besøg:                     $notification.ecrfStatusEntry.visit.title
 #end
 
-   • eCRF-status:          $ecrfstatusentry_status
+   • eCRF-status:               $ecrfstatusentry_status
 #if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
-   • Inputvalidering:     $ecrfstatusentry_validationresponsemsg
-   • Tidsstempel for validering: $ecrfstatusentry_validationtimestamp
+   • Validering af indtastning: $ecrfstatusentry_validationresponsemsg
+   • Valideringstidsstempel:    $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
    • $ecrfstatusentry_validationresponsemsg
-   • Tidsstempel:            $ecrfstatusentry_validationtimestamp
+   • Tidsstempel:               $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
-   • Inputvalidering afventer.
+   • Validering af indtastning afventer.
 #end
 
-   • Ændret: #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+   • Ændret:                    #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
 
 
 #if(!$notification.ecrfStatusEntry.status.done)
-Fortsæt venligst med de næste trin for at fuldføre eCRF-dataindtastningen.
+Fortsæt venligst med de næste trin for at fuldføre dataindtastningen i eCRF'et.
 #else
-eCRF-dataindtastningen er fuldført.
+Dataindtastningen i eCRF'et er fuldført.
 #end
 
-Tak skal du have!
+Tak!
 
-Dette er en systemgenereret e-mail oprettet den $generated_on, den kan være forældet i mellemtiden. Svar ikke.
+Dette er en systemgenereret e-mail oprettet $generated_on, og indholdet kan være forældet. Svar ikke på denne e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Forekomst: $instance_name
+Instans: $instance_name
