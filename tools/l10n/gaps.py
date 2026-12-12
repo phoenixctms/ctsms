@@ -22,7 +22,7 @@ def at(rev, path):
 
 
 def last_change(path):
-    return git('log', '-1', '--format=%H', 'origin/master', '--', path).decode().strip()
+    return git('log', '-1', '--format=%H', 'HEAD', '--', path).decode().strip()
 
 
 langs = args or [l for l, (n, m, note) in LANGUAGES.items() if m != 'manual']
@@ -30,7 +30,7 @@ summary = []
 for lang in langs:
     name = LANG_NAMES[lang]
     base = []
-    for line in git('log', '--format=%H %ad %s', '--date=short', 'origin/master').decode('utf-8').split('\n'):
+    for line in git('log', '--format=%H %ad %s', '--date=short', 'HEAD').decode('utf-8').split('\n'):
         if ': all UI and notification' in line and name in line.split(': all UI')[0]:
             base = line.split()[:2]
             break
@@ -59,8 +59,8 @@ for lang in langs:
         own = t + '-' + lang + '.vsl'
         if not os.path.exists(os.path.join(REPO, own)):
             vsl.append(os.path.basename(t))
-        elif git('log', '-1', '--format=%H', rev + '..origin/master', '--', t + '.vsl').strip() and \
-                not git('log', '-1', '--format=%H', rev + '..origin/master', '--', own).strip():
+        elif git('log', '-1', '--format=%H', rev + '..HEAD', '--', t + '.vsl').strip() and \
+                not git('log', '-1', '--format=%H', rev + '..HEAD', '--', own).strip():
             vsl.append(os.path.basename(t))
     summary.append((lang, day, missing, stale, vsl))
     if write and (delta or vsl):
