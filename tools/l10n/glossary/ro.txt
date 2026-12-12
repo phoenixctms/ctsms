@@ -1,0 +1,97 @@
+# English term | Romanian term(s) | note on usage
+# General style: formal address (dumneavoastră; imperative 2nd pl.: "Faceți clic", "Introduceți", "Vă rugăm să ..."). Buttons/menu commands as nouns like common Romanian software (Salvare, Ștergere, Adăugare). Diacritics always with comma below: ș/Ș (U+0219/U+0218), ț/Ț (U+021B/U+021A), never cedilla ş/ţ; also ă, â, î. Quotation marks „...”. Trailing colons stay ASCII ":" without a space before. MF items: double every apostrophe (rare in Romanian).
+Phoenix CTMS | Phoenix CTMS | product name, never translate
+clinical trial / trial | studiu clinic / studiu | n., pl. "studii (clinice)"; art. "studiul", "studiile"; gen. "studiului" ("detaliile studiului"); Reg. (UE) 536/2014 RO wording; never "test/probă/proces/încercare"
+proband | subiect | m., pl. "subiecți"; art. "subiectul", "subiecții"; gen. "subiectului"; Reg. (UE) 536/2014 RO: „subiect” = persoană care participă la un studiu clinic; "Proband ID" -> "ID subiect"; in proband-facing Signup texts addressing the person "participant" is acceptable; never "proband/probant/candidat"; e-mail "subject" = "subiect" too, but use "Subiect (e-mail)" only where ambiguous
+site | centru | n., pl. "centre"; art. "centrul"; "centru de studiu" when ambiguous; never "departament/secție/site"
+staff | personal | n., uncountable ("Personal"); one staff record = "membru al personalului" or "persoană/organizație"; staff list = "lista personalului"
+person / organisation | persoană / organizație | f., pl. "persoane / organizații"
+user | utilizator | m., pl. "utilizatori"; art. "utilizatorul" (cont de autentificare)
+team member | membru al echipei | m., pl. "membri ai echipei"; trial team = "echipa studiului"
+eCRF | eCRF | keep; n., invariable ("eCRF-ul", pl. "eCRF-urile"; prefer unarticulated "eCRF" in labels)
+eCRF field | câmp eCRF | n., pl. "câmpuri eCRF"
+eCRF issue | cerere de clarificare | f., pl. "cereri de clarificare"; art. "cererea de clarificare"; data clarification request (DCF); "eCRF issue" -> "cerere de clarificare eCRF"; short "clarificare" only when space is tight; never "query/interogare/problemă/issue"
+Queries (eCRF issue type/column, DE Rückfragen) | Cereri de clarificare | the query issue type and its columns/queues; never "Întrebări/Clarificări"; "Input validation" = "Validarea datelor introduse"
+eCRF status | stare eCRF | f., pl. "stări eCRF"; status = "stare" throughout
+input field | câmp de introducere | n., pl. "câmpuri de introducere"; art. "câmpul de introducere"
+selection set value | valoare de selecție | f., pl. "valori de selecție" (opțiune a unui câmp cu selecție simplă/multiplă)
+inquiry | chestionar | n., pl. "chestionare"; art. "chestionarul"; inquiry value = "răspuns la chestionar"; never "anchetă/investigație/interogare"
+proband list | lista subiecților | f.; unarticulated "listă de subiecți"
+proband list entry | intrare în lista subiecților | f., pl. "intrări"; short "intrare"
+proband list attribute | atribut al listei subiecților | n., pl. "atribute"
+proband list status | stare în lista subiecților | f.; status types are "stare de înrolare" values
+enrollment status | stare de înrolare | f.; enroll = "a înrola", enrolled = "înrolat", enrollment = "înrolare"
+visit | vizită | f., pl. "vizite"; art. "vizita", gen. "vizitei"
+visit schedule | program de vizite | n.; art. "programul de vizite"
+visit schedule item | element al programului de vizite | n., pl. "elemente"; short "element din program"
+group (proband group) | grup | n., pl. "grupuri"; trial arm = "braț" (pl. "brațe") only where EN says "arm"; "Group \ Visit" -> "Grup \ Vizită"
+query agent prompts | (criterion labels verbatim) | names of criteria, value properties and restrictions are quoted exactly as in ctsms-criterionproperties/-restrictions: "În lista subiecților studiului", "Valoare zecimală", "Selecție - valoare", "Valoare fișier - nume fișier", "like (fără distincție majuscule/minuscule)", "#Diagnostice"
+randomization | randomizare | f.; "a randomiza", "randomizat"; randomization list = "listă de randomizare"
+stratification | stratificare | f.; stratification randomization list = "listă de randomizare stratificată" (not "pe straturi")
+unblinding / unblinded / code break | deconspirare / deconspirat | f.; "Motivul deconspirării", "Utilizator deconspirare", "Deconspirare (deschiderea codului)"; never "decodificare/deschiderea orbului"
+blinded (proband) | pseudonimizat | subject record without names (alias/ID only), same as EN "pseudonymous"; "<blinded>" -> "<pseudonimizat>"; never "mascat/orb/în regim orb"; blinding of randomization data stays "orbire"
+token (visit / proband group / visit schedule item token, DE Kürzel) | abreviere | f., pl. "abrevieri"; art. "abrevierea"; column/label "Abreviere"; never "cod" (codes are randomization/trial codes); the mass mail recipient token and LLM tokens stay "token"/"tokeni"
+screening | screening | n., invariable, keep English (established in Romanian clinical research); "screenat" avoided: "în screening"
+timeline / timeline event | cronologie / eveniment din cronologie | f. / n. (pl. "evenimente")
+duty roster / duty roster turn | grafic de ture / tură | n. / f. (pl. "ture"); duty and shift = "tură" too (art. "tura", gen. "turei", pl. "turele"), never "serviciu"
+journal / journal entry | jurnal / intrare în jurnal | n. / f.; change log/notes per record
+audit trail | pistă de audit | f.; art. "pista de audit" (term of Reg. 536/2014 RO / GCP)
+mass mail | e-mail colectiv | n., pl. "e-mailuri colective"; sending = "trimitere colectivă"; recipient = "destinatar"
+course / course participation | curs / participare la curs | n. (pl. "cursuri") / f.
+lecturer | lector | m., pl. "lectori"
+CV (curriculum vitae) | CV | n., invariable ("CV-ul"); "Show in CV" -> "Afișare în CV"
+training record | atestare a instruirii | f., pl. "atestări ale instruirii"; training = "instruire"
+inventory / booking | inventar / rezervare | n. / f.; inventory item = "element de inventar"
+maintenance | întreținere | f.; maintenance schedule = "program de întreținere"
+reimbursement / money transfer | compensație / transfer bancar | f. (pl. "compensații") / n. (pl. "transferuri bancare"); payments to subjects; "plată" where EN says payment; never "rambursare"
+booked / open (reimbursement) | contabilizat / necontabilizat | "Total contabilizat+necontabilizat", "compensație necontabilizată"; never "plătit/deschis/înregistrat" for these states
+asset / cost type (reimbursement, DE Posten) | tip de cost | n., pl. "tipuri de cost"; "<no asset>" -> "<niciun tip de cost>"; never "post/element/poziție de cost"
+tag (proband/staff/inventory/trial tag) | informație suplimentară | f., pl. "informații suplimentare" ("informație suplimentară a subiectului"); not "detaliu" (clashes with details), not "etichetă/tag"
+privacy consent | consimțământ privind protecția datelor | n.; short label "consimțământ (protecția datelor)"
+auto-delete | ștergere automată | f.; auto-delete deadline = "termen de ștergere automată"
+permission profile | profil de permisiuni | n., pl. "profiluri de permisiuni"; permission = "permisiune"
+criteria / criterion / query | criterii / criteriu / interogare | n. pl. / n. / f.; saved search query = "interogare salvată" (distinct from "cerere de clarificare")
+job | sarcină | f., pl. "sarcini"; background job = "sarcină în fundal"
+notification | notificare | f., pl. "notificări"
+reminder | memento | n., pl. "mementouri"
+file / hyperlink | fișier / link | n. (pl. "fișiere") / n. (pl. "linkuri")
+signature (verify signature) | semnătură | f., pl. "semnături"; sign = "a semna", signed = "semnat", verify signature = "verificare semnătură"
+lockdown / locked | blocare / blocat | f.; adjective agrees ("eCRF blocat", "vizită blocată")
+alias | alias | n., pl. "aliasuri"
+Signup | Signup | product name, keep
+investigator / study nurse / sponsor | investigator / asistent de cercetare clinică / sponsor | m.; principal investigator = "investigator principal"
+# Recurring UI terms
+save | Salvare / a salva | button "Salvare"; status "salvat"
+delete | Ștergere / a șterge | button "Ștergere"; status "șters/ștearsă"; reason for deletion = "motivul ștergerii"
+add | Adăugare / a adăuga | "adăugat"
+create | Creare / a crea | "Creare persoană nouă"; status "creat/creată"
+edit / update | Editare / Actualizare | "modificat", "actualizat"; "cannot be changed" -> "nu poate fi modificat(ă)"
+open | Deschidere / a deschide | "Deschidere eCRF ca PDF"
+close | Închidere |
+pick / select | Alegere / Selectare | pick from a picker dialog = "a alege"; select in a list = "a selecta"
+show / hide | Afișare / Ascundere |
+search / search results | Căutare / rezultatele căutării | f.
+export / import | Export / Import | n.; verbs "a exporta / a importa"; keep format tokens (.xls, CSV, PDF)
+record (noun) | fișă / înregistrare | fișă f. for a subject/staff/inventory record; înregistrare f. for a generic data row
+entry | intrare | f., pl. "intrări" (list/journal entry)
+details | detalii | n. pl.
+ID / external ID | ID / ID extern | n., invariable; "ID subiect"
+refresh | Reîmprospătare |
+reset / clear / apply / load | Resetare / Golire / Aplicare / Încărcare | "Loading..." -> "Se încarcă..."
+copy / remove | Copiere / Eliminare | remove from a list = "eliminare" (vs. delete = "ștergere")
+print / send | Tipărire / Trimitere | "Trimitere e-mail"
+download / upload | Descărcare / Încărcare |
+sender / addressee / subject | expeditor / destinatar / subiect | e-mail fields
+comment / description / reason | comentariu / descriere / motiv |
+start / stop | început / sfârșit | for time spans; as verbs (start a job) "pornire / oprire"
+timestamp | marcaj temporal | n.
+gender / date of birth / zip code | sex / data nașterii / cod poștal |
+self-registration | autoînregistrare | f.
+Page {0} of {1} | Pagina {0} din {1} |
+optional: | opțional: | keep the EN trailing ":" exactly
+N/A | n/a | "nu este cazul / nedisponibil" in sentences
+Click this button to ... | Faceți clic pe acest buton pentru a ... | tooltip phrasing, formal imperative; "Please ..." -> "Vă rugăm să ..."
+Click to ... | Faceți clic pentru a ... |
+(none) / <select ...> | (niciunul/niciuna) / <selectați ...> | keep brackets
+yes / no | da / nu |
+created / modified by | creat / modificat de |

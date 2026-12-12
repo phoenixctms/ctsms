@@ -1,33 +1,33 @@
-Stimate $visitscheduleitem_trial_name membru al echipei de încercare sau supervizor al $staff_name,
+Stimate membru al echipei studiului $visitscheduleitem_trial_name sau superior al persoanei $staff_name,
 
-aceasta este o notificare pentru următorul eveniment:
+aceasta este o notificare privind următorul eveniment:
 
    $type
 
-   • Proba:      $visitscheduleitem_trial_name
-   • Vizită:      $visitscheduleitem_name
+   • Studiu:         $visitscheduleitem_trial_name
+   • Vizită:         $visitscheduleitem_name
 #if($visit_schedule_item_day_date)
-   • Data:       $visit_schedule_item_day_date
+   • Dată:           $visit_schedule_item_day_date
 #else
-   • Vizită de la: $visitscheduleitem_start
-   • Vizită la:   $visitscheduleitem_stop
+   • Vizită de la:   $visitscheduleitem_start
+   • Vizită până la: $visitscheduleitem_stop
 #end
 
-   • Prag:  $inactive_staff_limit
+   • Prag:           $inactive_staff_limit
 
-$inactive_staff.size() angajați N/A:
+$inactive_staff.size() angajați indisponibili:
 
 #foreach($employee in $inactive_staff)
    • $employee.name
 #end
 
-Vă rugăm să pregătiți și/sau să luați măsurile adecvate.
+Vă rugăm să vă pregătiți și/sau să luați măsurile corespunzătoare.
 
-Mulțumesc!
+Vă mulțumim!
 
-Acesta este un e-mail generat de sistem creat pe $generated_on, este posibil să fie depășit între timp. Nu răspunde.
+Acesta este un e-mail generat automat de sistem la $generated_on; între timp, conținutul poate să nu mai fie actual. Vă rugăm să nu răspundeți.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instanță: $instance_name

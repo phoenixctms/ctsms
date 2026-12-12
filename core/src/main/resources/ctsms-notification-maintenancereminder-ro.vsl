@@ -1,26 +1,26 @@
-Stimate #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+Bună ziua, #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
 
-aceasta este o notificare pentru următorul eveniment:
+aceasta este o notificare privind următorul eveniment:
 
    $type
 
-   • Inventar:       $maintenancescheduleitem_inventory_name
-   • Departamentul de inventariere: $maintenancescheduleitem_inventory_department
-   • Cat. de inventar:  $maintenancescheduleitem_inventory_category
+   • Inventar:             $maintenancescheduleitem_inventory_name
+   • Centrul inventarului: $maintenancescheduleitem_inventory_department
+   • Categ. inventar:      $maintenancescheduleitem_inventory_category
 
-   • Titlu: „$notification.maintenanceScheduleItem.title”
-   • Tip:            $maintenancescheduleitem_type
-   • Data:            $maintenancescheduleitem_nextrecurrence
+   • Titlu:                „$notification.maintenanceScheduleItem.title”
+   • Tip:                  $maintenancescheduleitem_type
+   • Dată:                 $maintenancescheduleitem_nextrecurrence
 
-   • Contact companie: $maintenancescheduleitem_companycontact_name
+   • Contact companie:     $maintenancescheduleitem_companycontact_name
 
-Vă rugăm să pregătiți și/sau să luați măsurile adecvate.
+Vă rugăm să vă pregătiți și/sau să luați măsurile corespunzătoare.
 
-Mulțumesc!
+Vă mulțumim!
 
-Acesta este un e-mail generat de sistem creat pe $generated_on, este posibil să fie depășit între timp. Nu răspunde.
+Acesta este un e-mail generat automat de sistem la $generated_on; între timp, conținutul poate să nu mai fie actual. Vă rugăm să nu răspundeți.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instanță: $instance_name

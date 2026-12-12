@@ -1,40 +1,40 @@
-Dragă $staff_firstname,
+Bună ziua, $staff_firstname,
 
-aceasta este o notificare pentru următorul eveniment:
+aceasta este o notificare privind următorul eveniment:
 
    $type
 
-   • Proba:          $dutyrosterturn_trial_name
-   • Taxa de la:      $dutyrosterturn_start
-   • Obligație față de:        $dutyrosterturn_stop
+   • Studiu:         $dutyrosterturn_trial_name
+   • Tură de la:     $dutyrosterturn_start
+   • Tură până la:   $dutyrosterturn_stop
 
    • Calendar:       $dutyrosterturn_calendar
-   • Titlul sarcinii:     $dutyrosterturn_title
-   • Vizită:          $dutyrosterturn_visitscheduleitem_name
+   • Titlul turei:   $dutyrosterturn_title
+   • Vizită:         $dutyrosterturn_visitscheduleitem_name
 
-   • Personal:          $dutyrosterturn_staff_name
+   • Personal:       $dutyrosterturn_staff_name
 #if($notification.dutyRosterTurn.selfAllocatable)
-   • Auto-alocabil.
+   • Autoalocare posibilă.
 #else
    • Fără autoalocare.
 #end
 
-   • Modificat: #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+   • Modificat:      #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
 
 
-Comentariu de datorie:
+Comentariu tură:
 
 $dutyrosterturn_comment
 
-Atribuirea sarcinilor este obligatorie și se poate modifica până la înghețare definitivă. Prezentarea generală actualizată este accesibilă pe site-ul de mai jos:
+Repartizările pe ture sunt obligatorii și se pot modifica până la fixarea lor definitivă. Prezentarea actualizată este disponibilă la adresa de mai jos:
 
    $http_base_url/trial/dutyRosterSchedule.jsf.
 
-Mulțumesc!
+Vă mulțumim!
 
-Acesta este un e-mail generat de sistem creat pe $generated_on, este posibil să fie depășit între timp. Nu răspunde.
+Acesta este un e-mail generat automat de sistem la $generated_on; între timp, conținutul poate să nu mai fie actual. Vă rugăm să nu răspundeți.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instanță: $instance_name

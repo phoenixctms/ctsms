@@ -1,30 +1,30 @@
-Stimate $trial_name membru al echipei de încercare sau membru al departamentului. $trial_department,
+Stimate membru al echipei studiului $trial_name sau al centrului $trial_department,
 
-aceasta este o notificare pentru următorul eveniment:
+aceasta este o notificare privind următorul eveniment:
 
    $type
 
-   • Cod de încercare:   $trial_name
-   • Titlul procesului:  $trial_title
-   • Departamentul proces:  $trial_department
+   • Cod studiu:        $trial_name
+   • Titlu studiu:      $trial_title
+   • Centrul studiului: $trial_department
 
-   • Starea de încercare: $trial_status
+   • Starea studiului:  $trial_status
 #if($notification.trial.status.lockdown)
-   • Blocare: nicio modificare ulterioară a procesului și a înregistrărilor asociate.
+   • Blocare: nu mai sunt posibile modificări ale studiului și ale înregistrărilor asociate.
 #end
 #if(!$notification.trial.status.lockdown && $notification.trial.inquiryValueInputEnabled)
-   • Intrările valorii de interogare sunt activate.
+   • Introducerea răspunsurilor la chestionare este activată.
 #else
-   • Intrările valorii de interogare sunt dezactivate.
+   • Introducerea răspunsurilor la chestionare este dezactivată.
 #end
 
-Vă rugăm să pregătiți și/sau să luați măsurile adecvate.
+Vă rugăm să vă pregătiți și/sau să luați măsurile corespunzătoare.
 
-Mulțumesc!
+Vă mulțumim!
 
-Acesta este un e-mail generat de sistem creat pe $generated_on, este posibil să fie depășit între timp. Nu răspunde.
+Acesta este un e-mail generat automat de sistem la $generated_on; între timp, conținutul poate să nu mai fie actual. Vă rugăm să nu răspundeți.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instanță: $instance_name

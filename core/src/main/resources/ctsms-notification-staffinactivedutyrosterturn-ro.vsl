@@ -1,39 +1,39 @@
-Stimate $dutyrosterturn_trial_name membru al echipei de încercare sau supervizor al $dutyrosterturn_staff_name,
+Stimate membru al echipei studiului $dutyrosterturn_trial_name sau superior al persoanei $dutyrosterturn_staff_name,
 
-aceasta este o notificare pentru următorul eveniment:
+aceasta este o notificare privind următorul eveniment:
 
    $type
 
-   • Personal:       $dutyrosterturn_staff_name
-   • Departamentul personal: $dutyrosterturn_staff_department
-   • Cat. personal:  $dutyrosterturn_staff_category
+   • Personal:               $dutyrosterturn_staff_name
+   • Centrul personalului:   $dutyrosterturn_staff_department
+   • Categoria personalului: $dutyrosterturn_staff_category
 
-   • Tip stare: $staffstatusentry_type
-   • Stare de la: $staffstatusentry_start
-   • Stare la:   $staffstatusentry_stop
+   • Tip stare:              $staffstatusentry_type
+   • Stare de la:            $staffstatusentry_start
+   • Stare până la:          $staffstatusentry_stop
 
-   • Proba:       $dutyrosterturn_trial_name
-   • Taxa de la:   $dutyrosterturn_start
-   • Obligație față de:     $dutyrosterturn_stop
+   • Studiu:                 $dutyrosterturn_trial_name
+   • Tură de la:             $dutyrosterturn_start
+   • Tură până la:           $dutyrosterturn_stop
 
-   • Titlul sarcinii:  $dutyrosterturn_title
-   • Vizită:       $dutyrosterturn_visitscheduleitem_name
+   • Titlul turei:           $dutyrosterturn_title
+   • Vizită:                 $dutyrosterturn_visitscheduleitem_name
 
-Comentariu de stare:
+Comentariu stare:
 
 $staffstatusentry_comment
 
-Comentariu de datorie:
+Comentariu tură:
 
 $dutyrosterturn_comment
 
-Vă rugăm să pregătiți și/sau să luați măsurile adecvate.
+Vă rugăm să vă pregătiți și/sau să luați măsurile corespunzătoare.
 
-Mulțumesc!
+Vă mulțumim!
 
-Acesta este un e-mail generat de sistem creat pe $generated_on, este posibil să fie depășit între timp. Nu răspunde.
+Acesta este un e-mail generat automat de sistem la $generated_on; între timp, conținutul poate să nu mai fie actual. Vă rugăm să nu răspundeți.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instanță: $instance_name

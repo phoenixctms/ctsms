@@ -1,37 +1,41 @@
-Dragă $user_identity_firstname,
+Bună ziua, $user_identity_firstname,
 
-contul dvs. ${application.abbreviation} a fost #if($new_user)creat#{else}schimbat#end.
+contul dumneavoastră ${application.abbreviation} a fost #if($new_user)creat#{else}modificat#end.
 
-   • Nume de utilizator:   $user_name
+   • Nume de utilizator: $user_name
 #if($local_auth_method)
 #if($new_user)
-   • Un administrator vă va informa despre parola reală.
+   • Un administrator vă va comunica parola efectivă.
 #else
    • Parola rămâne neschimbată.
 #end
-#elseif($ldap_auth_method)
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
    • Parola de utilizat este parola dumneavoastră MUG.
-
-#if($new_user)
-Când vă conectați pentru prima dată, introduceți parola dată de administrator ca „parolă locală” obligatorie.
 #else
-Când vă conectați data viitoare, introduceți parola curentă ca „parolă locală” obligatorie.
+   • Autentificați-vă cu „$auth_provider_name” pe pagina de autentificare.
+#end
+
+#if($new_user)
+La prima autentificare, introduceți parola primită de la administrator ca „parolă locală” obligatorie.
+#else
+La următoarea autentificare, introduceți parola dumneavoastră actuală ca „parolă locală” obligatorie.
 #end
 #end
 
 #if($new_user)
-Sistemul este accesibil pe site-ul de mai jos:
+Sistemul este accesibil la adresa de mai jos:
 
    $http_base_url
 
 #end
-IMPORTANT: Contul vă permite să citiți informații de identificare personală ale subiecților înregistrați de utilizatorii departamentului „$user_department”. Pentru a menține confidențialitatea datelor, acreditările contului trebuie păstrate secrete. Nu vi se va cere niciodată să furnizați acreditări prin e-mail sau alte servere decât „$http_domain_name”.
+IMPORTANT: Contul vă permite să citiți informații de identificare personală ale subiecților înregistrați de utilizatorii centrului „$user_department”. Pentru protecția datelor, datele de autentificare trebuie păstrate secrete. Nu vi se vor cere niciodată datele de autentificare prin e-mail sau pe alte servere decât „$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end”.
 
-Mulțumesc!
+Vă mulțumim!
 
-Acesta este un e-mail generat de sistem creat pe $generated_on, este posibil să fie depășit între timp. Nu răspunde.
+Acesta este un e-mail generat automat de sistem la $generated_on; între timp, conținutul poate să nu mai fie actual. Vă rugăm să nu răspundeți.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instanță: $instance_name

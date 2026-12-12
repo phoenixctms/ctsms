@@ -1,29 +1,29 @@
-Dragă membru al site $proband_department,
+Stimate membru al centrului $proband_department,
 
-aceasta este o notificare pentru următorul eveniment:
+aceasta este o notificare privind următorul eveniment:
 
    $type
 
-   • Proband: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Subiect:                   #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
-   • Departamentul Proband:     $proband_department
-   • Categoria Proband:        $proband_category
+   • Centrul subiectului:       $proband_department
+   • Categoria subiectului:     $proband_category
 
-   • Ștergerea programată:    $proband_autodeletedeadline
+   • Ștergere programată:       $proband_autodeletedeadline
 
-   • Ultimul utilizator modificat:      $proband_modifieduser_identity_name
-   • Ultima modificare temporală: $proband_modifiedtimestamp
+   • Data ultimei modificări:   $proband_modifiedtimestamp
+   • Modificat ultima dată de:  #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
-Fără consimțământul informat al probandului, eliminarea înregistrării este necesară pentru a implementa confidențialitatea datelor, pentru a proteja datele sensibile ale probei și pentru a elimina informațiile de identificare personală. Prin urmare, o ștergere nu poate fi anulată.
+Fără consimțământul informat al subiectului, ștergerea fișei este necesară pentru asigurarea protecției datelor, în scopul protejării datelor sensibile ale subiectului și al eliminării informațiilor de identificare personală. Prin urmare, o ștergere nu poate fi anulată.
 
-Vă rugăm să pregătiți și/sau să luați măsurile adecvate.
+Vă rugăm să vă pregătiți și/sau să luați măsurile corespunzătoare.
 
-Mulțumesc!
+Vă mulțumim!
 
-Acesta este un e-mail generat de sistem creat pe $generated_on, este posibil să fie depășit între timp. Nu răspunde.
+Acesta este un e-mail generat automat de sistem la $generated_on; între timp, conținutul poate să nu mai fie actual. Vă rugăm să nu răspundeți.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Instanță: $instance_name
