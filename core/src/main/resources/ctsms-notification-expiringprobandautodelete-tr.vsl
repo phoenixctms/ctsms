@@ -1,29 +1,29 @@
-Değerli daire üyemiz. $proband_department,
+Sayın $proband_department merkezi personeli,
 
-bu, aşağıdaki etkinlik için bir bildirimdir:
+bu e-posta aşağıdaki olayla ilgili bir bildirimdir:
 
    $type
 
-   • Proband: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Gönüllü:                   #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
-   • Proband departmanı:     $proband_department
-   • Proband kategorisi:        $proband_category
+   • Gönüllünün merkezi:        $proband_department
+   • Gönüllünün kategorisi:     $proband_category
 
-   • Silme planlandı:    $proband_autodeletedeadline
+   • Planlanan silme tarihi:    $proband_autodeletedeadline
 
-   • Son değiştirilen kullanıcı:      $proband_modifieduser_identity_name
-   • Son değiştirilme zaman damgası: $proband_modifiedtimestamp
+   • Son değişiklik zamanı:     $proband_modifiedtimestamp
+   • Son değiştiren kullanıcı:  #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
-Probandın bilgilendirilmiş onayı olmadan, probandın hassas verilerini korumak ve kişisel olarak tanımlanabilir bilgileri bırakmak amacıyla veri gizliliğini uygulamak için kaydın kaldırılması gerekir. Bu nedenle silme işlemi geri alınamaz.
+Gönüllünün bilgilendirilmiş onamı bulunmadığından, gönüllünün hassas verilerini korumak ve kişisel olarak tanımlayıcı bilgileri silmek için veri gizliliği gereği kaydın kaldırılması zorunludur. Bu nedenle silme işlemi geri alınamaz.
 
-Lütfen gerekli önlemleri alın ve/veya hazırlayın.
+Lütfen gerekli hazırlıkları yapın ve/veya uygun önlemleri alın.
 
-Teşekkür ederim!
+Teşekkür ederiz!
 
-Bu $generated_on tarihinde oluşturulan, sistem tarafından oluşturulan bir e-postadır, bu arada güncelliğini yitirmiş olabilir. Cevap yok.
+Bu e-posta $generated_on tarihinde sistem tarafından otomatik olarak oluşturulmuştur, içeriği bu arada güncelliğini yitirmiş olabilir. Lütfen yanıtlamayın.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Örnek: $instance_name
+Kurulum: $instance_name

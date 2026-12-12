@@ -1,39 +1,39 @@
-Sayın $dutyrosterturn_trial_name deneme ekibi üyesi veya $dutyrosterturn_staff_name süpervizörü,
+Sayın $dutyrosterturn_trial_name araştırma ekibi üyesi veya $dutyrosterturn_staff_name adlı kişinin yöneticisi,
 
-bu, aşağıdaki etkinlik için bir bildirimdir:
+bu e-posta aşağıdaki olayla ilgili bir bildirimdir:
 
    $type
 
-   • Personel:       $dutyrosterturn_staff_name
-   • Personel departmanı: $dutyrosterturn_staff_department
-   • Personel kategorisi:  $dutyrosterturn_staff_category
+   • Personel:            $dutyrosterturn_staff_name
+   • Personelin merkezi:  $dutyrosterturn_staff_department
+   • Personel kategorisi: $dutyrosterturn_staff_category
 
-   • Durum türü: $staffstatusentry_type
-   • Durum: $staffstatusentry_start
-   • Durum:   $staffstatusentry_stop
+   • Durum türü:          $staffstatusentry_type
+   • Durum başlangıcı:    $staffstatusentry_start
+   • Durum bitişi:        $staffstatusentry_stop
 
-   • Deneme:       $dutyrosterturn_trial_name
-   • Görev başlangıcı:   $dutyrosterturn_start
-   • Görev:     $dutyrosterturn_stop
+   • Araştırma:           $dutyrosterturn_trial_name
+   • Vardiya başlangıcı:  $dutyrosterturn_start
+   • Vardiya bitişi:      $dutyrosterturn_stop
 
-   • Görev unvanı:  $dutyrosterturn_title
-   • Ziyaret edin:       $dutyrosterturn_visitscheduleitem_name
+   • Vardiya başlığı:     $dutyrosterturn_title
+   • Vizit:               $dutyrosterturn_visitscheduleitem_name
 
 Durum yorumu:
 
 $staffstatusentry_comment
 
-Görev yorumu:
+Vardiya yorumu:
 
 $dutyrosterturn_comment
 
-Lütfen gerekli önlemleri alın ve/veya hazırlayın.
+Lütfen gerekli hazırlıkları yapın ve/veya uygun önlemleri alın.
 
-Teşekkür ederim!
+Teşekkür ederiz!
 
-Bu $generated_on tarihinde oluşturulan, sistem tarafından oluşturulan bir e-postadır, bu arada güncelliğini yitirmiş olabilir. Cevap yok.
+Bu e-posta $generated_on tarihinde sistem tarafından otomatik olarak oluşturulmuştur, içeriği bu arada güncelliğini yitirmiş olabilir. Lütfen yanıtlamayın.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Örnek: $instance_name
+Kurulum: $instance_name

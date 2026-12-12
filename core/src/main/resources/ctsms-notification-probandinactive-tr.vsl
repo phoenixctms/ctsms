@@ -1,25 +1,25 @@
-Değerli daire üyemiz. $probandstatusentry_proband_department,
+Sayın $probandstatusentry_proband_department merkezi personeli,
 
-bu, aşağıdaki etkinlik için bir bildirimdir:
+bu e-posta aşağıdaki olayla ilgili bir bildirimdir:
 
    $type
 
-   • Proband: #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+   • Gönüllü:            #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
 
-   • Proband bölümü: $probandstatusentry_proband_department
-   • Proband kataloğu:  $probandstatusentry_proband_category
+   • Gönüllünün merkezi: $probandstatusentry_proband_department
+   • Gönüllü kategorisi: $probandstatusentry_proband_category
 
-   • Tür:          $probandstatusentry_type
-   • Gönderen:          $probandstatusentry_start
-   • Kime:            $probandstatusentry_stop
+   • Tür:                $probandstatusentry_type
+   • Başlangıç:          $probandstatusentry_start
+   • Bitiş:              $probandstatusentry_stop
 
-Lütfen gerekli önlemleri alın ve/veya hazırlayın.
+Lütfen gerekli hazırlıkları yapın ve/veya uygun önlemleri alın.
 
-Teşekkür ederim!
+Teşekkür ederiz!
 
-Bu $generated_on tarihinde oluşturulan, sistem tarafından oluşturulan bir e-postadır, bu arada güncelliğini yitirmiş olabilir. Cevap yok.
+Bu e-posta $generated_on tarihinde sistem tarafından otomatik olarak oluşturulmuştur, içeriği bu arada güncelliğini yitirmiş olabilir. Lütfen yanıtlamayın.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Örnek: $instance_name
+Kurulum: $instance_name

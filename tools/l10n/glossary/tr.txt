@@ -1,0 +1,158 @@
+# English term | Turkish term(s) | note on usage (suffixes, plural, when to keep the English word)
+# Address: formal "siz" throughout, never "sen" forms. Buttons and menu commands use the bare imperative stem as in Turkish software ("Kaydet", "Sil", "Ekle", "Aç", "Ara", "Kapat", "İptal"). Prompts and messages use the polite -(y)In form: "Parolayı girin.", "Lütfen bir araştırma seçin." (keep "Lütfen" short and rare). Questions: "... silmek istediğinizden emin misiniz?" / "... silinsin mi?". Tooltips: "Araştırmayı açmak için bu düğmeye tıklayın."
+# Quotation marks: “...” (U+201C/U+201D). Trailing colons stay ASCII ":" with no space before; keep the EN "*:" exactly.
+# MF items: Turkish writes an apostrophe before suffixes on proper nouns and abbreviations (eCRF'in, PDF'e, ID'si). In MF items EVERY such apostrophe must be doubled (eCRF''in, PDF''e, ID''si). Where possible avoid it with a noun: "eCRF formu", "PDF dosyası", "kimlik numarası".
+# Placeholders: NEVER attach a suffix or apostrophe+suffix to {0}, {name} or $variable ({0}'ı, {0}'da, {0}'nin, {0}ye are forbidden): the inserted value cannot carry it and its vowel harmony is unknown. Rephrase with a noun that carries the case:
+#   "{0} adlı araştırma", "{0} adlı araştırmada", "{0} kimlik numaralı gönüllü", "araştırma: {0}", "{0} (araştırma)", "şu araştırmada: {0}". "{0}'s ..." -> "... (gönüllü {0})" or "{0} adlı gönüllünün ...".
+#   Numbers: Turkish uses the SINGULAR after a number and after "kaç/birçok": "3 vizit", "{0} kayıt", never "{0} vizitler". So EN count labels "N item(s)" / "visit(s)" become the plain singular: "{0} öğe", "Seçilen gönüllü:". In choice patterns: {1,choice,0#adım yok|1#1 adım|1<{1,number,integer} adım}.
+# Abbreviation suffixes follow the letter pronunciation (after an apostrophe): eCRF'in, eCRF'i, eCRF'e, eCRF'te, eCRF'ler; PDF'in, PDF'e, PDF'te; CSV'nin, CSV'ye; XLS'nin; ID'si, ID'nin; JSON'un. Compounds without hyphen: "eCRF alanı", "PDF dosyası", "CSV dışa aktarma".
+# Capitalization: Turkish dotted/dotless i: İ/i and I/ı (İptal, İndir, Işık); lowercase EN messages stay lowercase. Headers in sentence case, no English Title Case.
+# Fixed rules: "Signup" / "Sign-Up" is a product/site name: keep it exactly as EN spells it, never translate; inflect via a noun ("Signup portalında", "Sign-Up sayfasında"), never "Signup'ta". In query agent prompts checkbox values stay the literals true / false ("true veya false"), never "doğru/yanlış".
+Phoenix CTMS | Phoenix CTMS | product name, never translate; inflect via a noun ("Phoenix CTMS sisteminde")
+clinical trial / trial | klinik araştırma / araştırma | "araştırma" in all labels (pl. araştırmalar, gen. araştırmanın, loc. araştırmada); "klinik araştırma" where EN says clinical trial; term of the Turkish clinical trial regulation (Klinik Araştırmalar Hakkında Yönetmelik); never "deneme", "çalışma" only where EN says study, never "test"
+proband | gönüllü | the regulatory term of Turkish clinical trial law ("araştırmaya katılan gönüllü"); pl. gönüllüler, gen. gönüllünün, dat. gönüllüye; "Proband ID" = "Gönüllü kimliği"; never "denek", "aday", "katılımcı" (course participants are "katılımcı"), "hasta" only where EN says patient
+site | merkez / araştırma merkezi | gen. merkezin, loc. merkezde; "araştırma merkezi" in running text, "merkez" in labels; "site's password" = "merkez parolası"; never "bölüm", "departman", "site"
+staff | personel; kişi/kuruluş; personel üyesi | module/list "personel" (uncountable); one staff record = "kişi/kuruluş"; staff member = "personel üyesi"
+person / organisation | kişi / kuruluş | pl. kişiler / kuruluşlar
+user | kullanıcı | pl. kullanıcılar, gen. kullanıcının; account = "kullanıcı hesabı"
+team member | ekip üyesi | pl. ekip üyeleri; trial team = "araştırma ekibi"; role = "rol"; never "grup üyesi" (grup is the proband group)
+investigator / principal investigator / study nurse / sponsor | araştırmacı / sorumlu araştırmacı / araştırma hemşiresi / destekleyici | regulatory terms; sponsor = "destekleyici", never "sponsor"
+employee | çalışan | where EN says employee (staff flag)
+eCRF | eCRF | keep; suffixes after apostrophe: eCRF'in, eCRF'i, eCRF'e, eCRF'te, eCRF'ler (doubled apostrophe in MF); or "eCRF formu"
+eCRF field | eCRF alanı | pl. eCRF alanları, gen. eCRF alanının
+eCRF section | eCRF bölümü | pl. eCRF bölümleri
+eCRF issue | veri açıklama talebi; açıklama talebi | data clarification request (umbrella for validation, queries, annotations); pl. açıklama talepleri; short "açıklama talebi" when the eCRF context is clear; never "sorun", "sorgu", "query", "issue"
+Queries (eCRF issue type/column/queue, DE Rückfragen) | Sorular; veri sorusu | the query issue type, its states ("yeni soru", "soru kapatıldı", "soru yanıtlandı"), columns and queues; "veri sorusu" where ambiguous; distinct from the umbrella "açıklama talebi" and from the search "sorgu": "eCRF issues (e.g. input validation, queries)" = "açıklama talepleri (ör. giriş kontrolü, sorular)"; input validation = "Giriş kontrolü"; annotation = "Not"
+eCRF status | eCRF durumu | status is always "durum" (gen. durumun, pl. durumlar); status type = "durum türü"
+casebook / eCRF casebook | olgu dosyası / eCRF olgu dosyası | all eCRFs of a gönüllü (from "olgu rapor formu"); pl. olgu dosyaları; never "casebook", "vaka kitabı"
+input field | giriş alanı | pl. giriş alanları; reusable field definition
+selection set value | seçim değeri | pl. seçim değerleri; "seçenek" acceptable in tooltips
+inquiry | anket | trial-specific form per gönüllü outside visits; pl. anketler; inquiry value = "anket yanıtı"; "anket formu" where the form is stressed; NOT used for saved search queries
+proband list | gönüllü listesi | gen. gönüllü listesinin, loc. gönüllü listesinde
+proband list entry | gönüllü listesi kaydı | short "liste kaydı" or "kayıt" (pl. kayıtlar)
+proband list attribute | gönüllü listesi niteliği | pl. nitelikleri; not "ek bilgi" (reserved for tag)
+proband list status / enrollment status | dahil edilme durumu | enroll = "araştırmaya dahil etmek", enrolled = "dahil edilmiş", enrollment = "dahil etme"; inclusion/exclusion criteria = "dahil etme/hariç tutma ölçütleri"
+visit | vizit | established Turkish clinical-research term; pl. vizitler, gen. vizitin, acc. viziti; screening visit = "tarama viziti"; never "ziyaret"
+visit schedule | vizit planı | gen. vizit planının, loc. vizit planında
+visit schedule item | vizit planı öğesi | short "öğe" (pl. öğeler)
+group (proband group) | grup | pl. gruplar; trial arm = "kol" only where EN says arm; "no group" = "grup yok"; "Group \ Visit" = "Grup \ Vizit"
+token (visit / group / visit schedule item token, DE Kürzel) | kısaltma | short code of a visit/group; label "Kısaltma"; never "belirteç", "jeton", "kod" (codes are randomization/trial codes); the mass mail recipient token = "alıcı belirteci", LLM tokens = "token"; OTP/JWT unchanged
+randomization | randomizasyon | randomize = "randomize etmek", randomized = "randomize edilmiş"; randomization list = "randomizasyon listesi"; randomization code = "randomizasyon kodu"
+stratification | tabakalandırma | stratum = "tabaka"; stratified randomization list = "tabakalı randomizasyon listesi"; stratification tag = "tabakalandırma ek bilgisi"
+unblinding / unblinded / code break | körlemenin açılması / körleme açıldı / kod kırma | "Unblinding reason" = "Körlemenin açılma nedeni"; "Unblind (code break)" = "Körlemeyi aç (kod kırma)"; never "şifre çözme", "ifşa"
+blinded (proband) | takma adlı | a gönüllü record without names (alias/ID only), same as EN "pseudonymous"; "<blinded>" = "<takma adlı>"; never "kör"/"körlenmiş" here; blinding of randomization data stays "körleme"
+screening | tarama | screened = "taranmış"; screening visit = "tarama viziti"
+timeline / timeline event | zaman çizelgesi / zaman çizelgesi olayı | pl. olaylar
+duty roster / duty roster turn | vardiya çizelgesi / vardiya | duty and shift are both "vardiya" (pl. vardiyalar); shift summary = "vardiya özeti"; never "görev", "nöbet" for these
+journal / journal entry | günlük / günlük kaydı | change log and notes per record (as in "Olay Günlüğü"); pl. günlük kayıtları; never "dergi", "protokol"
+audit trail | denetim izi | eCRF data change history (GCP term); never "audit trail"
+mass mail | toplu e-posta | pl. toplu e-postalar; e-mail = "e-posta"; recipient = "alıcı"; sending = "gönderim"
+course / course participation | kurs / kurs katılımı | participant = "katılımcı"
+lecturer | eğitmen | pl. eğitmenler
+CV (curriculum vitae) | CV / özgeçmiş | "CV" in labels ("CV'de göster"; MF: "CV''de"); "özgeçmiş" in running text
+training record | eğitim kaydı | pl. eğitim kayıtları; training = "eğitim"
+inventory / booking | envanter / rezervasyon | inventory item = "envanter öğesi"; booking pl. rezervasyonlar
+maintenance | bakım | maintenance schedule = "bakım planı"; maintenance item = "bakım öğesi"
+reimbursement / money transfer | ödeme / havale | payments to gönüllüler; "gönüllü ödemesi" where needed; money transfer = "havale" (pl. havaleler); never "iade", "tazminat"
+booked / open (reimbursement) | işlenmiş / işlenmemiş | "Total booked+open" = "Toplam işlenmiş+işlenmemiş"; "open reimbursement" = "işlenmemiş ödeme"; never "ödenmiş/açık/rezerve" for these states
+asset / cost type (reimbursement, DE Posten) | masraf türü | pl. masraf türleri; "<no asset>" = "<masraf türü yok>"; never "varlık", "kalem"
+tag (proband/staff/inventory/trial tag) | ek bilgi | pl. ek bilgiler; "gönüllü ek bilgisi", "araştırma ek bilgisi"; never "etiket", "detay"
+privacy consent | gizlilik onamı | "onam" as in informed consent ("bilgilendirilmiş onam"); privacy consent status = "gizlilik onamı durumu"
+auto-delete | otomatik silme | deadline = "otomatik silme son tarihi"; "pending for auto-delete" = "otomatik silme bekliyor"
+permission profile | yetki profili | permission = "yetki" (pl. yetkiler)
+criteria / criterion / query (search) | ölçütler / ölçüt / sorgu | saved search criteria = "kayıtlı sorgu"; criterion property = "ölçüt özelliği"; "sorgu" is ONLY the search query, never the eCRF issue or the inquiry
+criterion / tie (conjunction) / restriction (comparison operator) | ölçüt / bağlaç / karşılaştırma işleci | a database join in the agent prompts = "birleştirme (join)", joined row = "birleştirilmiş satır" (never "bağlaç")
+Query Builder / query designer / Query Agent | Sorgu Oluşturucu / sorgu tasarımcısı / Sorgu Asistanı | "Apply to query builder" = "Sorgu Oluşturucuya aktar"; query label = "sorgu adı"
+job | iş; arka plan işi | pl. işler; "arka plan işi" where ambiguous; never "görev", "job"
+notification | bildirim | pl. bildirimler
+reminder | hatırlatma | pl. hatırlatmalar; reminder period = "hatırlatma aralığı"
+file / hyperlink | dosya / bağlantı | pl. dosyalar / bağlantılar
+signature (verify signature) | imza | sign = "imzalamak", signed = "imzalı"; button "İmzayı kontrol et"
+verify (eCRF) / confirm | doğrula, doğrulanmış / onayla, onaylanmış | eCRF source data verification and "sign-up (verified)" = doğrulanmış; password/registration/e-mail confirmation = onay ("E-posta onayı"); input validation = "giriş kontrolü" (not "doğrulama")
+lockdown / locked | kilit / kilitli | lock = "kilitle", unlock = "kilidi aç"
+alias | takma ad | pl. takma adlar; pseudonym of a gönüllü
+host / trusted hosts | ana bilgisayar / güvenilir ana bilgisayarlar | "Locked (any host)" = "Kilitli (herhangi bir ana bilgisayar)"; server = "sunucu" only where EN says server
+self-registration | kendi kendine kayıt |
+timestamp | zaman damgası | pl. zaman damgaları; "Real timestamp" = "Gerçek zaman damgası"; "Save timestamp" = "Kaydetme zaman damgası"
+start / stop | başlangıç / bitiş | time-span labels "Start*:" = "Başlangıç*:", "Stop:" = "Bitiş:"; as verbs (start a job) "Başlat / Durdur"
+N/A | mevcut değil | NOT AVAILABLE: "Proband N/A" = "Gönüllü mevcut değil", "Inventory N/A" = "Envanter mevcut değil"; never "uygulanamaz", "geçerli değil"; tight cells "–"
+preset (input field, dialogs) | ön ayar | "Tamsayı ön ayarı"; "Show in CV preset" = "“CV'de göster” ön ayarı"
+Conflicts (collisions filter/column) | Çakışmalar | time overlaps of bookings/shifts; never "Anlaşmazlıklar"
+parent (inventory/staff/user/timeline event) | üst | "Üst envanter öğesi", "Üst kullanıcı", "Üst personel"; column "Parent" = "Üst"; never "ebeveyn"
+pay-off | hesap kesimi | "Open pay-off" = "Hesap kesimini aç"; a payoff record (money transfer) = "ödeme"
+voucher | değer çeki | never "kupon", "hediye kartı"
+sponsoring (type) | finansman / finansman türü | sponsor itself = "destekleyici"
+beacon | işaretçi (beacon) | label "Beacon"; web beacon in tooltips "web işaretçisi (beacon)"
+proxy (responsible person) | vekil | "Sorumlu kişi (vekil)"
+originator (inventory status, DE Auftraggeber) | talep eden | never "gönderen" (sender) or "destekleyici" (sponsor)
+count labels "(s)" | singular | Turkish uses the singular after a number: "{0} kurs", "Seçilen gönüllü:"; never "(ler)" or plural after a count
+duty assigned / unassigned / self-allocation | vardiya atandı / vardiya ataması kaldırıldı / kendi kendine atama |
+status item | durum kaydı | "envanter durum kaydı", "katılım durum kaydı"
+holidays / holiday shifts | resmî tatiller / tatil vardiyaları |
+category | kategori | all record/query/inquiry categories; ICD-10/OPS code categories "sınıf"
+form (repeatable eCRF, inquiry/proband list form) | form | "Form ekle", "anket formu"
+mode (visit schedule) | mod | randomization mode = "randomizasyon modu"
+prefixed / postpositioned titles | ad önü unvanları / ad sonu unvanları |
+certificate (course) | sertifika | "kurs sertifikası"; distinct from eğitim kaydı
+identity provider / authentication method | kimlik sağlayıcı / kimlik doğrulama yöntemi |
+CC / BCC | Bilgi / Gizli bilgi |
+# Recurring UI terms
+Click this button to ... | ... için bu düğmeye tıklayın. | "Click this button to open the trial." = "Araştırmayı açmak için bu düğmeye tıklayın."; "Click to ..." = "... için tıklayın."
+Are you sure ...? / Do you want to ...? | ... emin misiniz? / ... istiyor musunuz? | "Do you really want to delete this record?" = "Bu kaydı silmek istediğinizden emin misiniz?"
+Please enter / select ... | ... girin / ... seçin | "Please leave a reason for deletion." = "Silme nedenini girin."
+save / saved | Kaydet / kaydedildi | saving = "kaydetme"; "Saved value" = "Kaydedilen değer"
+delete / deleted / deletion reason | Sil / silindi / silme nedeni | "Marked for deletion" = "Silinmek üzere işaretlendi"
+remove | Kaldır | remove from a list (vs. delete a record)
+add / added | Ekle / eklendi |
+create / created | Oluştur / oluşturuldu | "Create new trial" = "Yeni araştırma oluştur"; "created by" = "oluşturan"
+edit / update / modified | Düzenle / Güncelle / değiştirildi | "modified by" = "değiştiren"; "cannot be changed" = "değiştirilemez"
+open | Aç | "Open eCRF as PDF" = "eCRF formunu PDF olarak aç"
+close / cancel / apply / confirm | Kapat / İptal / Uygula / Onayla |
+pick / pick several / select | Seç / Birden çok seç / Seç | "<select trial>" = "<araştırma seçin>"; "Clear selected" = "Seçimi temizle"
+show / hide | Göster / Gizle | "Show/hide table columns" = "Tablo sütunlarını göster/gizle"
+search / search results / filter | Ara / arama sonuçları / filtre | search (noun) = "arama"
+export / import | Dışa aktar / İçe aktar | nouns "dışa aktarma / içe aktarma" ("XLS dışa aktarma")
+load / loading | Yükle / yükleniyor | "Loading..." = "Yükleniyor..."
+upload / download | Karşıya yükle / İndir | "Upload file" = "Dosya yükle"
+reset / refresh / clear | Sıfırla / Yenile / Temizle |
+copy / clone / print / send | Kopyala / Klonla / Yazdır / Gönder |
+record (noun) | kayıt | pl. kayıtlar, acc. kaydı; any stored data set ("gönüllü kaydı")
+entry | kayıt; girdi | list/log entries "kayıt"; a typed value "girdi"
+ID / external ID | kimlik / harici kimlik | "Trial ID" = "Araştırma kimliği"; keep "ID" in tight column headers (ID'si; MF ID''si); "with ID {0}" = "kimliği {0} olan"
+details | ayrıntılar | "Trial details" = "Araştırma ayrıntıları"
+comment / title / name / description / reason | yorum / başlık / ad / açıklama / neden | first name = "ad", last name = "soyadı"; date of birth = "doğum tarihi"; gender = "cinsiyet"
+date / due date / period | tarih / son tarih / dönem |
+status / status type / type | durum / durum türü / tür |
+active / inactive | etkin / devre dışı |
+... required / invalid ... | ... zorunlu / geçersiz ... | lowercase messages stay lowercase: "file required" = "dosya zorunlu"; "invalid visit" = "geçersiz vizit"
+template | şablon |
+sender / addressee / subject | gönderen / alıcı / konu | e-mail "subject" = "konu"
+e-mail / password | e-posta / parola | e-mail address = "e-posta adresi"
+Page {0} of {1} | Sayfa {0}/{1} |
+optional: | isteğe bağlı: | keep the EN trailing ":"
+(none) / <select ...> | (yok) / <... seçin> | keep brackets
+yes / no | evet / hayır |
+# Review decisions (consistency pass)
+survey status (trial, DE Kundenbefragung) | müşteri anketi durumu | "Survey status" = "Müşteri anketi durumu", type = "müşteri anketi durumu türü"; never "Anket durumu"/"Memnuniyet anketi durumu" (anket = inquiry)
+blocking period | bekleme süresi | "Blocking period (days)" = "Bekleme süresi (gün)"; never "engelleme süresi"
+recruitment | gönüllü alımı | "Recruitment start" = "Gönüllü alımı başlangıcı", recruitment diagram = "gönüllü alımı grafiği"; never "gönüllü toplama"
+signup instance | signup kurulumu | "Signup instance:" = "Signup kurulumu:", "signup instance {0} created" = "{0} adlı signup kurulumu oluşturuldu", instance name = "kurulum adı"; never "örnek"
+utilisation (booking summary) | kullanım oranı | "Inventory Utilisation" = "Envanter kullanım oranı"; never "Doluluk"
+availability / available (inventory, proband, staff status) | kullanılabilirlik / mevcut | "Proband availability:" = "Gönüllü kullanılabilirliği:", column "Available" = "Mevcut", "The proband is not available." = "Gönüllü mevcut değil."; never "uygunluk"/"uygun" (clashes with eligibility "uygun değil")
+charge (eCRF, maintenance) | ücret | "Charge*:" = "Ücret*:"; never "maliyet"
+originator / drop out | talep eden / ayrılma | as in the status names: "drop out" = "ayrılma", "drop-out" in diagrams = "ayrılma"
+enrollment status names quoted in other texts | as the status type names | "trial ongoing" = “araştırma devam ediyor”, "screening OK"/"screening failure" = “tarama başarılı”/“tarama başarısız”, "candidate" = “aday”, "acceptance" = “kabul”, "completed" = “tamamlandı”; EN 'IC accepted' (no such status) = “IC imzalandı”
+count headers of lists and search results ("proband list entries", "duties", "inquiries", "journal entries", "remembered browsers", "course(s)") | singular | they follow a number: "gönüllü listesi kaydı", "vardiya", "anket", "günlük kaydı", "hatırlanan tarayıcı", "kurs"
+visit schedule (exports) / travel | vizit planı / seyahat | "visit schedule (travels)" = "vizit planı (seyahatler)", "Travel" = "Seyahat"; never "vizit takvimi", "yolculuk"; travel expenses stay "yol masrafları"
+surgery/procedure / medication | ameliyat/girişim / ilaç tedavisi | criteria too ("Ameliyat/Girişim OPS kodu"); "medication created" = "ilaç tedavisi oluşturuldu"; never "işlem", bare "ilaç" for the record
+effective date / Stop/Effective date | geçerlilik tarihi / Bitiş/Geçerlilik tarihi | never "yürürlük tarihi"
+min./max. date (input field) | en erken tarih / en geç tarih | also "En erken/En geç zaman damgası"
+duty self-allocation | vardiyalara kendi kendine atama | "Duty self-allocation locked" = "Vardiyalara kendi kendine atama kilitli"; "Duties fixed until/from" = "Vardiyalar şu tarihe kadar/şu tarihten itibaren sabit"
+Bookable / Rating / Position / State (address) / Care of / Deliver | Rezerve edilebilir / Değerlendirme / Pozisyon / Eyalet / Eliyle (c/o) / Teslim et | one rendering each
+Decrypt PII | Kişisel verilerin (PII) şifresini çöz |
+index (eCRF section index) | indeks | "Delete index" = "İndeksi sil"; never "dizin"
+eCRF plural | eCRF'ler | "All eCRFs (casebook)" = "Tüm eCRF'ler (olgu dosyası)"; suffixes eCRF'i, eCRF'in (never eCRF'yi, eCRF'nin)
+Sign-Up / sign-up / Signup | as EN spells it | lowercase "sign-up" in running text where EN has it ("sign-up web sitesinde", "sign-up devre dışı")
+query agent prompts | criterion/restriction labels verbatim | "On proband list of trial" = "Araştırmanın gönüllü listesinde", "selection input - value" = "seçim girişi - değer", "file value - file name" = "dosya değeri - dosya adı", "like (not case-sensitive)" = "benzer (büyük/küçük harfe duyarsız)", "the like operators" = "benzer işleçleri", "integer" = "tamsayı", "restriction" = "karşılaştırma işleci"; checkbox values true / false; headings Başlık: / Açıklama: / Not:
+checkbox tooltips "Show ...", "Filter for ...", "Enable calculating time overlaps/conflicts" | polite imperative | "Kursları gösterin.", "... göre filtreleyin.", "Zaman çakışmalarının hesaplanmasını etkinleştirin (yanıt süreleri uzar)."
+quotation marks | “...” | also for examples ("ör. “V1”") and list separators (“;”); no ASCII "..." or '...' outside code

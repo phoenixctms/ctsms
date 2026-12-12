@@ -1,33 +1,33 @@
-Sayın $ecrfstatusentry_listentry_trial_name deneme ekibi üyesi veya bölüm üyesi. $ecrfstatusentry_listentry_trial_department,
+Sayın $ecrfstatusentry_listentry_trial_name araştırma ekibi üyesi veya $ecrfstatusentry_listentry_trial_department merkezi personeli,
 
-bu, aşağıdaki etkinlik için bir bildirimdir:
+bu e-posta aşağıdaki olayla ilgili bir bildirimdir:
 
    $type
 
-   • Deneme:                $ecrfstatusentry_listentry_trial_name
-   • Deneme departmanı:     $ecrfstatusentry_listentry_trial_department
-   • Proband: #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+   • Araştırma:             $ecrfstatusentry_listentry_trial_name
+   • Araştırma merkezi:     $ecrfstatusentry_listentry_trial_department
+   • Gönüllü:               #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
 
-   • eCRF:                 $ecrf_repeat_name
+   • eCRF:                  $ecrf_repeat_name
 #if($notification.ecrfStatusEntry.listEntry.group)
-   • Proband grubu:        $notification.ecrfStatusEntry.listEntry.group.title
+   • Gönüllü grubu:         $notification.ecrfStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfStatusEntry.visit)
-   • Ziyaret edin:                $notification.ecrfStatusEntry.visit.title
+   • Vizit:                 $notification.ecrfStatusEntry.visit.title
 #end
 
-   • eCRF durumu:          $ecrfstatusentry_status
+   • eCRF durumu:           $ecrfstatusentry_status
 #if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
-   • Giriş doğrulaması:     $ecrfstatusentry_validationresponsemsg
-   • Doğrulama zaman damgası: $ecrfstatusentry_validationtimestamp
+   • Giriş kontrolü:        $ecrfstatusentry_validationresponsemsg
+   • Kontrol zaman damgası: $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
    • $ecrfstatusentry_validationresponsemsg
-   • Zaman damgası:            $ecrfstatusentry_validationtimestamp
+   • Zaman damgası:         $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
-   • Giriş doğrulaması bekleniyor.
+   • Giriş kontrolü bekliyor.
 #end
 
-   • Değiştirildi: #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+   • Değiştiren:            #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
 
 
 #if(!$notification.ecrfStatusEntry.status.done)
@@ -36,11 +36,11 @@ eCRF veri girişini tamamlamak için lütfen sonraki adımlarla devam edin.
 eCRF veri girişi tamamlandı.
 #end
 
-Teşekkür ederim!
+Teşekkür ederiz!
 
-Bu $generated_on tarihinde oluşturulan, sistem tarafından oluşturulan bir e-postadır, bu arada güncelliğini yitirmiş olabilir. Cevap yok.
+Bu e-posta $generated_on tarihinde sistem tarafından otomatik olarak oluşturulmuştur, içeriği bu arada güncelliğini yitirmiş olabilir. Lütfen yanıtlamayın.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Örnek: $instance_name
+Kurulum: $instance_name

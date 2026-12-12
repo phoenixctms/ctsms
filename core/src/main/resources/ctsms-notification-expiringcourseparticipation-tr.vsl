@@ -1,26 +1,26 @@
-Sevgili $courseparticipationstatusentry_staff_firstname,
+Sayın $courseparticipationstatusentry_staff_firstname,
 
-bu, aşağıdaki etkinlik için bir bildirimdir:
+bu e-posta aşağıdaki olayla ilgili bir bildirimdir:
 
    $type
 
    • Kurs:              $courseparticipationstatusentry_course_name
-   • Kurs CV başlığı:     $courseparticipationstatusentry_course_cvtitle
-   • Kurs departmanı:   $courseparticipationstatusentry_course_department
-   • Kurs kategorisi:     $courseparticipationstatusentry_course_category
+   • Kursun CV başlığı: $courseparticipationstatusentry_course_cvtitle
+   • Kursun merkezi:    $courseparticipationstatusentry_course_department
+   • Kursun kategorisi: $courseparticipationstatusentry_course_category
 
-   • Kurs sonu:          $courseparticipationstatusentry_course_stop
-   • Geçerlilik süresinin dolması: $courseparticipationstatusentry_course_expiration
+   • Kurs bitişi:       $courseparticipationstatusentry_course_stop
+   • Geçerlilik sonu:   $courseparticipationstatusentry_course_expiration
 
-Uygun bir tazeleme kursuna kaydolmak için lütfen şu adresi ziyaret edin:
+Uygun bir tazeleme kursuna kaydolmak için lütfen şu sayfayı ziyaret edin:
 
    $http_base_url/staff/expiringParticipationOverview.jsf
 
-Teşekkür ederim!
+Teşekkür ederiz!
 
-Bu $generated_on tarihinde oluşturulan, sistem tarafından oluşturulan bir e-postadır, bu arada güncelliğini yitirmiş olabilir. Cevap yok.
+Bu e-posta $generated_on tarihinde sistem tarafından otomatik olarak oluşturulmuştur, içeriği bu arada güncelliğini yitirmiş olabilir. Lütfen yanıtlamayın.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Örnek: $instance_name
+Kurulum: $instance_name

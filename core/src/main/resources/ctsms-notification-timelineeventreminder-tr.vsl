@@ -1,32 +1,32 @@
-Sayın $timelineevent_trial_name deneme ekibi üyesi veya bölüm üyesi. $timelineevent_trial_department,
+Sayın $timelineevent_trial_name araştırma ekibi üyesi veya $timelineevent_trial_department merkezi personeli,
 
-bu, aşağıdaki etkinlik için bir bildirimdir:
+bu e-posta aşağıdaki olayla ilgili bir bildirimdir:
 
    $type
 
-   • Deneme kodu:   $timelineevent_trial_name
-   • Deneme başlığı:  $timelineevent_trial_title
-   • Deneme bölümü:  $timelineevent_trial_department
-   • Deneme durumu: $timelineevent_trial_status
+   • Araştırma kodu:    $timelineevent_trial_name
+   • Araştırma başlığı: $timelineevent_trial_title
+   • Araştırma merkezi: $timelineevent_trial_department
+   • Araştırma durumu:  $timelineevent_trial_status
 
-   • Etkinlik türü:   $timelineevent_type
-   • Etkinlik kaynağı:   $timelineevent_start
-   • Etkinlik için:     $timelineevent_stop
+   • Olay türü:         $timelineevent_type
+   • Olay başlangıcı:   $timelineevent_start
+   • Olay bitişi:       $timelineevent_stop
 
-   • Etkinlik başlığı: '$timelineevent_title'
-   • Önemi:   $timelineevent_importance
+   • Olay başlığı:      '$timelineevent_title'
+   • Önem derecesi:     $timelineevent_importance
 
-Tanım:
+Açıklama:
 
 $timelineevent_description
 
-Lütfen gerekli önlemleri alın ve/veya hazırlayın.
+Lütfen gerekli hazırlıkları yapın ve/veya uygun önlemleri alın.
 
-Teşekkür ederim!
+Teşekkür ederiz!
 
-Bu $generated_on tarihinde oluşturulan, sistem tarafından oluşturulan bir e-postadır, bu arada güncelliğini yitirmiş olabilir. Cevap yok.
+Bu e-posta $generated_on tarihinde sistem tarafından otomatik olarak oluşturulmuştur, içeriği bu arada güncelliğini yitirmiş olabilir. Lütfen yanıtlamayın.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Örnek: $instance_name
+Kurulum: $instance_name
