@@ -1,33 +1,33 @@
-Hyvä $visitscheduleitem_trial_name kokeilutiimin jäsen tai $staff_name valvoja,
+Hyvä tutkimustiimin jäsen (tutkimus: $visitscheduleitem_trial_name) tai henkilön $staff_name esihenkilö,
 
 tämä on ilmoitus seuraavasta tapahtumasta:
 
    $type
 
-   • Kokeilu:      $visitscheduleitem_trial_name
-   • Käy:      $visitscheduleitem_name
+   • Tutkimus:       $visitscheduleitem_trial_name
+   • Käynti:         $visitscheduleitem_name
 #if($visit_schedule_item_day_date)
-   • Päivämäärä:       $visit_schedule_item_day_date
+   • Päivämäärä:     $visit_schedule_item_day_date
 #else
-   • Vierailu alkaen: $visitscheduleitem_start
-   • Vierailu osoitteessa:   $visitscheduleitem_stop
+   • Käynti alkaa:   $visitscheduleitem_start
+   • Käynti päättyy: $visitscheduleitem_stop
 #end
 
-   • Kynnys:  $inactive_staff_limit
+   • Kynnysarvo:     $inactive_staff_limit
 
-$inactive_staff.size() työntekijää N/A:
+Työntekijät, jotka eivät ole saatavilla ($inactive_staff.size()):
 
 #foreach($employee in $inactive_staff)
    • $employee.name
 #end
 
-Valmistaudu ja/tai ryhdy tarvittaviin toimiin.
+Asiaan tulee valmistautua ja/tai ryhtyä tarvittaviin toimenpiteisiin.
 
 Kiitos!
 
-Tämä on järjestelmän luoma sähköposti, joka on luotu $generated_on, ja se voi olla vanhentunut sillä välin. Älä vastaa.
+Tämä on järjestelmän automaattisesti luoma sähköposti (luotu: $generated_on), ja sen tiedot voivat olla jo vanhentuneita. Tähän viestiin ei voi vastata.
 
---------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Esimerkki: $instance_name
+Instanssi: $instance_name

@@ -1,30 +1,30 @@
-Hyvä $trial_name kokeilutiimin jäsen tai osaston jäsen. $trial_department,
+Hyvä tutkimustiimin jäsen (tutkimus: $trial_name) tai tutkimuskeskuksen $trial_department jäsen,
 
 tämä on ilmoitus seuraavasta tapahtumasta:
 
    $type
 
-   • Kokeilukoodi:   $trial_name
-   • Kokeilun nimi:  $trial_title
-   • Kokeiluosasto:  $trial_department
+   • Tutkimuksen koodi:   $trial_name
+   • Tutkimuksen otsikko: $trial_title
+   • Tutkimuskeskus:      $trial_department
 
-   • Kokeilutila: $trial_status
+   • Tutkimuksen tila:    $trial_status
 #if($notification.trial.status.lockdown)
-   • Lukitus: kokeilua ja siihen liittyviä tietueita ei tehdä enempää.
+   • Lukitus: tutkimusta ja siihen liittyviä tietueita ei voi enää muokata.
 #end
 #if(!$notification.trial.status.lockdown && $notification.trial.inquiryValueInputEnabled)
-   • Kyselyarvojen syötteet ovat käytössä.
+   • Kyselyn vastausten syöttö on käytössä.
 #else
-   • Kyselyarvojen syötteet eivät ole käytössä.
+   • Kyselyn vastausten syöttö ei ole käytössä.
 #end
 
-Valmistaudu ja/tai ryhdy tarvittaviin toimiin.
+Asiaan tulee valmistautua ja/tai ryhtyä tarvittaviin toimenpiteisiin.
 
 Kiitos!
 
-Tämä on järjestelmän luoma sähköposti, joka on luotu $generated_on, ja se voi olla vanhentunut sillä välin. Älä vastaa.
+Tämä on järjestelmän automaattisesti luoma sähköposti (luotu: $generated_on), ja sen tiedot voivat olla jo vanhentuneita. Tähän viestiin ei voi vastata.
 
---------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Esimerkki: $instance_name
+Instanssi: $instance_name

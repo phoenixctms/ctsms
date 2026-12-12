@@ -4,23 +4,23 @@ tämä on ilmoitus seuraavasta tapahtumasta:
 
    $type
 
-   • Varasto:       $maintenancescheduleitem_inventory_name
-   • Varastoosasto: $maintenancescheduleitem_inventory_department
-   • Varastoluettelo:  $maintenancescheduleitem_inventory_category
+   • Inventaariokohde:        $maintenancescheduleitem_inventory_name
+   • Kohteen tutkimuskeskus:  $maintenancescheduleitem_inventory_department
+   • Kohteen luokka:          $maintenancescheduleitem_inventory_category
 
-   • Otsikko: '$notification.maintenanceScheduleItem.title'
-   • Tyyppi:            $maintenancescheduleitem_type
-   • Päivämäärä:            $maintenancescheduleitem_nextrecurrence
+   • Otsikko:                 '$notification.maintenanceScheduleItem.title'
+   • Tyyppi:                  $maintenancescheduleitem_type
+   • Päivämäärä:              $maintenancescheduleitem_nextrecurrence
 
-   • Yrityksen yhteystiedot: $maintenancescheduleitem_companycontact_name
+   • Yrityksen yhteyshenkilö: $maintenancescheduleitem_companycontact_name
 
-Valmistaudu ja/tai ryhdy tarvittaviin toimiin.
+Asiaan tulee valmistautua ja/tai ryhtyä tarvittaviin toimenpiteisiin.
 
 Kiitos!
 
-Tämä on järjestelmän luoma sähköposti, joka on luotu $generated_on, ja se voi olla vanhentunut sillä välin. Älä vastaa.
+Tämä on järjestelmän automaattisesti luoma sähköposti (luotu: $generated_on), ja sen tiedot voivat olla jo vanhentuneita. Tähän viestiin ei voi vastata.
 
---------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Esimerkki: $instance_name
+Instanssi: $instance_name

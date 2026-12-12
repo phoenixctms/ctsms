@@ -1,37 +1,41 @@
 Hyvä $user_identity_firstname,
 
-${application.abbreviation} tilisi #if($new_user)luodin#{else}muutettiin #end.
+${application.abbreviation}-käyttäjätili on #if($new_user)luotu#{else}muutettu#end.
 
-   • Käyttäjätunnus:   $user_name
+   • Käyttäjätunnus: $user_name
 #if($local_auth_method)
 #if($new_user)
-   • Järjestelmänvalvoja ilmoittaa sinulle todellisen salasanan.
+   • Ylläpitäjä ilmoittaa varsinaisen salasanan.
 #else
-   • Salasana pysyy muuttumattomana.
+   • Salasana pysyy ennallaan.
 #end
-#elseif($ldap_auth_method)
-   • Käytettävä salasana on MUG-salasanasi.
-
-#if($new_user)
-Kun kirjaudut sisään ensimmäistä kertaa, syötä pakolliseksi "paikalliseksi salasanaksi" ylläpitäjän antama salasana.
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
+   • Käytettävä salasana on MUG-salasana.
 #else
-Kun kirjaudut sisään seuraavan kerran, kirjoita nykyinen salasanasi pakolliseksi "paikalliseksi salasanaksi".
-#end
+   • Kirjautuminen tehdään kirjautumissivulla valinnalla ”$auth_provider_name”.
 #end
 
 #if($new_user)
-Järjestelmään pääsee alla olevasta sivustosta:
+Ensimmäisellä kirjautumiskerralla pakolliseksi ”paikalliseksi salasanaksi” annetaan ylläpitäjän ilmoittama salasana.
+#else
+Seuraavalla kirjautumiskerralla pakolliseksi ”paikalliseksi salasanaksi” annetaan nykyinen salasana.
+#end
+#end
+
+#if($new_user)
+Järjestelmä on käytettävissä seuraavassa osoitteessa:
 
    $http_base_url
 
 #end
-TÄRKEÄÄ: Tilin avulla voit lukea "$user_department" -osaston käyttäjien rekisteröimien aiheiden henkilökohtaisia tunnistetietoja. Tietosuojan säilyttämiseksi tilin tunnistetiedot on pidettävä salassa. Sinua ei koskaan pyydetä antamaan tunnistetietoja sähköpostitse tai muilla palvelimilla kuin "$http_domain_name".
+TÄRKEÄÄ: Käyttäjätilillä voi lukea niiden tutkittavien henkilötietoja, jotka tutkimuskeskuksen ”$user_department” käyttäjät ovat rekisteröineet. Tietosuojan turvaamiseksi käyttäjätilin tunnistetiedot on pidettävä salassa. Tunnistetietoja ei koskaan pyydetä sähköpostitse eikä muilla palvelimilla kuin ”$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end”.
 
 Kiitos!
 
-Tämä on järjestelmän luoma sähköposti, joka on luotu $generated_on, ja se voi olla vanhentunut sillä välin. Älä vastaa.
+Tämä on järjestelmän automaattisesti luoma sähköposti (luotu: $generated_on), ja sen tiedot voivat olla jo vanhentuneita. Tähän viestiin ei voi vastata.
 
---------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Esimerkki: $instance_name
+Instanssi: $instance_name
