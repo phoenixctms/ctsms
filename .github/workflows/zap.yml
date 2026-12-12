@@ -166,7 +166,9 @@ jobs:
           /ctsms/dbtool.sh -cd -dlk my_department -dp "$DEPARTMENT_PASSWORD"
           /ctsms/dbtool.sh -cu -dlk my_department -dp "$DEPARTMENT_PASSWORD" -u my_department_signup_en -p "$SIGNUP_PASSWORD" -ul en -pp "$SIGNUP_PROFILES"
           printf 'username=%s\npassword=%s\n' my_department_signup_en "$SIGNUP_PASSWORD" | /ctsms/dbtool.sh -ss signup/my_department_signup_en
-          sudo sed -r -i "s|^( +)password: 'my_department_signup_([a-z]+)'|\\1secret: 'signup/my_department_signup_\\2'|" /ctsms/bulk_processor/CTSMS/BulkProcessor/Projects/WebApps/Signup/settings.yml
+          # the settings name one user per language; for the scan every language uses the one user created here
+          sudo sed -r -i "s|^( +)password: 'my_department_signup_[a-z]+'|\\1secret: 'signup/my_department_signup_en'|" /ctsms/bulk_processor/CTSMS/BulkProcessor/Projects/WebApps/Signup/settings.yml
+          grep -c "secret: 'signup/my_department_signup_en'" /ctsms/bulk_processor/CTSMS/BulkProcessor/Projects/WebApps/Signup/settings.yml
           sudo systemctl restart apache2
       # after the last apt install; only when the restore missed (new runner image or package list),
       # dropping .debs of superseded versions first so the cache does not grow from run to run
