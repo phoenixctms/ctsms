@@ -1355,6 +1355,22 @@ div.timeline-event-content {
 	overflow: hidden;
 }
 
+/* title left, buttons right in the title bar of a chart */
+.ctsms-ecrf-chart-panel > .ui-panel-titlebar > .ui-panel-title {
+	display: block;
+}
+
+.ctsms-ecrf-chart-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.ctsms-ecrf-chart-header-buttons {
+	white-space: nowrap;
+	font-weight: normal;
+}
+
 .ctsms-ecrf-chart-message {
 	display: block;
 	padding: 4px;
