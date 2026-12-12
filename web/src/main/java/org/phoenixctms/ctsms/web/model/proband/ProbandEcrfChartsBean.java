@@ -710,6 +710,9 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		valueFields.clear();
 		labelFields.clear();
 		LinkedHashMap<Long, ECRFFieldOutVO> ecrfFields = getEcrfFields(definition.getEcrfId());
+		if (ecrfFieldErrors.containsKey(definition.getEcrfId())) {
+			Messages.addMessage(FacesMessage.SEVERITY_ERROR, ecrfFieldErrors.get(definition.getEcrfId()));
+		}
 		if (ecrfFields != null) {
 			Iterator<ECRFFieldOutVO> it = ecrfFields.values().iterator();
 			while (it.hasNext()) {
@@ -875,8 +878,13 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 					key += ":" + value.getVisitId();
 					label += " - " + Messages.getMessage(MessageCodes.ECRF_CHART_VISIT_LABEL, value.getVisitToken());
 				} else if (LinePer.FORM.equals(chartDefinition.getLinePer()) && value.getRepeatIndex() != null) {
-					key += ":" + value.getRepeatIndex();
-					label += " - " + Messages.getMessage(MessageCodes.ECRF_CHART_FORM_LABEL, Long.toString(value.getRepeatIndex() + 1l));
+					// the forms of a repeatable eCRF are counted per visit
+					key += ":" + value.getVisitId() + ":" + value.getRepeatIndex();
+					label += " - ";
+					if (value.getVisitToken() != null) {
+						label += Messages.getMessage(MessageCodes.ECRF_CHART_VISIT_LABEL, value.getVisitToken()) + ", ";
+					}
+					label += Messages.getMessage(MessageCodes.ECRF_CHART_FORM_LABEL, Long.toString(value.getRepeatIndex() + 1l));
 				}
 				ArrayList<Point> line = lines.get(key);
 				if (line == null) {
