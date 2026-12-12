@@ -424,6 +424,10 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 		if (InputFieldType.FILE.equals(field.getFieldType().getType())) {
 			return putFileImage(field, value.getId(), value.getFileValue(), doc);
 		}
+		if (!InputFieldType.SKETCH.equals(field.getFieldType().getType())) {
+			// the image of another field type is an illustration (putIllustrationImage)
+			return false;
+		}
 		if (!Settings.getBoolean(InquiriesPDFSettingCodes.RENDER_SKETCH_IMAGES, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.RENDER_SKETCH_IMAGES)) {
 			return false;
 		}
