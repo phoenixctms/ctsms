@@ -48,8 +48,12 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.m2
-          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
-          restore-keys: ${{ runner.os }}-m2
+          # own key: the build and ZAP workflows save ~/.m2 without the surefire TestNG provider, and with a shared key
+          # this job never saved its cache and fetched the provider from Maven Central each run (HTTP 429 failures)
+          key: ${{ runner.os }}-m2-test-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-m2-test-
+            ${{ runner.os }}-m2-
       - name: Build
         run: |
           VERSION=$(grep -oP '<application.version>\K[^<]+' /home/runner/work/ctsms/ctsms/pom.xml)
