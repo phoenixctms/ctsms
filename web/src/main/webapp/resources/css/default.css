@@ -1366,6 +1366,11 @@ div.timeline-event-content {
 	justify-content: space-between;
 }
 
+/* a collapsed chart is its title bar only */
+.ctsms-ecrf-chart-collapsed > .ui-panel-content {
+	display: none;
+}
+
 .ctsms-ecrf-chart-header-buttons {
 	white-space: nowrap;
 	font-weight: normal;

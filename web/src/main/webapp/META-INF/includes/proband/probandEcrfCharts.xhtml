@@ -45,7 +45,8 @@
 					</p:panel>
 					<ui:repeat value="#{probandEcrfChartsBean.charts}" var="chart"
 						varStatus="chartStatus">
-						<p:panel id="ecrfchart_panel" styleClass="ctsms-ecrf-chart-panel">
+						<p:panel id="ecrfchart_panel"
+							styleClass="ctsms-ecrf-chart-panel #{chart.collapsed ? 'ctsms-ecrf-chart-collapsed' : ''}">
 							<f:facet name="header">
 								<h:panelGroup layout="block" styleClass="ctsms-ecrf-chart-header">
 									<h:outputText value="#{chart.vo.title}" />
