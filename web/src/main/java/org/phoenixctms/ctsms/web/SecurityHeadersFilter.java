@@ -9,6 +9,7 @@ import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpServletResponseWrapper;
 
 /**
  * Response headers for every response of the application: nothing may be shown in a frame (clickjacking), no plugin
@@ -33,10 +34,22 @@ public class SecurityHeadersFilter implements Filter {
 			throws IOException, ServletException {
 		// before the chain: a committed response takes no more headers
 		HttpServletResponse response = (HttpServletResponse) res;
+		setHeaders(response);
+		chain.doFilter(req, new HttpServletResponseWrapper(response) {
+
+			// the file servlets reset the response before they stream a file
+			@Override
+			public void reset() {
+				super.reset();
+				setHeaders((HttpServletResponse) getResponse());
+			}
+		});
+	}
+
+	private static void setHeaders(HttpServletResponse response) {
 		response.setHeader(X_FRAME_OPTIONS, X_FRAME_OPTIONS_DENY);
 		response.setHeader(CONTENT_SECURITY_POLICY, CONTENT_SECURITY_POLICY_VALUE);
 		response.setHeader(X_CONTENT_TYPE_OPTIONS, X_CONTENT_TYPE_OPTIONS_NOSNIFF);
-		chain.doFilter(req, res);
 	}
 
 	@Override
