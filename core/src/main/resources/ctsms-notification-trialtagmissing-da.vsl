@@ -1,23 +1,23 @@
-Kære $trial_name prøveteammedlem eller medlem af afd. $trial_department,
+Kære medlem af forsøgsteamet for $trial_name eller af forsøgsstedet $trial_department,
 
-dette er en notifikation for følgende begivenhed:
+dette er en notifikation om følgende hændelse:
 
    $type
 
-   • Prøvekode:        $trial_name
-   • Prøvetitel:       $trial_title
-   • Prøveafdeling:  $trial_department
-   • Prøvestatus:      $trial_status
+   • Forsøgskode:               $trial_name
+   • Forsøgstitel:              $trial_title
+   • Forsøgssted:               $trial_department
+   • Forsøgsstatus:             $trial_status
 
-   • Manglende prøvekode: $trialtag
+   • Manglende forsøgsegenskab: $trialtag
 
-Forbered venligst og/eller tag passende handlinger.
+Forbered venligst og/eller træf passende foranstaltninger.
 
-Tak skal du have!
+Tak!
 
-Dette er en systemgenereret e-mail oprettet den $generated_on, den kan være forældet i mellemtiden. Svar ikke.
+Dette er en systemgenereret e-mail oprettet $generated_on, og indholdet kan være forældet. Svar ikke på denne e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Forekomst: $instance_name
+Instans: $instance_name

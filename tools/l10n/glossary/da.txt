@@ -1,0 +1,124 @@
+# English term | Danish term(s) | note on usage (gender en/et, definite and plural forms)
+# General style: modern Danish software style. Imperatives without pronoun ("Klik", "Angiv", "Vælg"); where a pronoun is unavoidable use "du/din" (the formal "De" is archaic in Danish and not used in hospital software). Buttons as infinitive/imperative verbs (Gem, Slet, Tilføj). Compounds with abbreviations take a hyphen: "eCRF-felt", "forsøgsperson-ID", "CSV-fil". Quotation marks "..." or »...«. Trailing colons stay ASCII ":" without a space before. MF items: double every apostrophe (rare in Danish). Lowercase nouns (no German capitalisation); sentence case in headers.
+Phoenix CTMS | Phoenix CTMS | product name, never translate
+clinical trial / trial | klinisk forsøg / forsøg | et forsøg, forsøget, pl. forsøg, forsøgene; Lægemiddelstyrelsen / Danish GCP term ("kliniske forsøg med lægemidler"); compounds "forsøgs-ID", "forsøgsstatus", "forsøgskode"; never "studie" in labels (only "undersøgelse" in free text if needed), never "test/prøve/retssag"
+proband | forsøgsperson | en forsøgsperson, forsøgspersonen, pl. forsøgspersoner, forsøgspersonerne; Danish GCP / komitélov term for a trial subject (patient or healthy volunteer); "Proband ID" -> "Forsøgsperson-ID"; "proband data" -> "forsøgspersondata"; never "proband/kandidat/forslagsstiller"; "deltager" only for course participants and in proband-facing Signup texts
+site | forsøgssted | et forsøgssted, forsøgsstedet, pl. forsøgssteder, forsøgsstederne; the unit that owns users, staff, forsøgspersoner, forsøg; "site's password" -> "forsøgsstedets adgangskode"; never "afdeling"
+staff | personale | et personale, personalet (collective, no plural); one staff record (person or organisation) = "personalepost" / in running text "person/organisation"; staff member = "medarbejder" (en, pl. medarbejdere)
+person / organisation | person / organisation | en person, personen, pl. personer; en organisation, organisationen, pl. organisationer
+user | bruger | en bruger, brugeren, pl. brugere, brugerne; the login account ("brugerkonto")
+team member | teammedlem | et teammedlem, teammedlemmet, pl. teammedlemmer; trial team = "forsøgsteam"; role = "rolle"
+employee (staff flag) | ansat | en ansat, pl. ansatte; "employee" = person employed at the site; "employee of the site" -> "ansat på forsøgsstedet"; distinct from "medarbejder" (any staff member)
+investigator / study nurse / sponsor | investigator / projektsygeplejerske / sponsor | en investigator, pl. investigatorer; principal investigator = "ansvarlig investigator"; en projektsygeplejerske, pl. -sygeplejersker; en sponsor, pl. sponsorer
+eCRF | eCRF | keep; et eCRF, eCRF'et (prefer unarticulated in labels), pl. eCRF'er (MF: eCRF''er); compounds with hyphen "eCRF-felt", "eCRF-status", "eCRF-sektion"
+eCRF field | eCRF-felt | et eCRF-felt, eCRF-feltet, pl. eCRF-felter
+eCRF issue | afklaringsanmodning | en afklaringsanmodning, -en, pl. afklaringsanmodninger, -erne; data clarification request on an eCRF field value; "eCRF issue" -> "afklaringsanmodning (eCRF)" or "eCRF-afklaringsanmodning" where the eCRF must be named; short "afklaring" only when space is tight; never "query/forespørgsel/problem/issue"
+Queries (eCRF issue type/column, DE Rückfragen) | Dataforespørgsler | en dataforespørgsel, pl. dataforespørgsler; the query issue type, its columns/queues/spreadsheet and status names ("new query" -> "ny dataforespørgsel", "query closed" -> "dataforespørgsel lukket"); distinct from the umbrella term "afklaringsanmodning" (eCRF issue) so "afklaringsanmodninger (f.eks. validering af indtastning, dataforespørgsler)" makes sense; never plain "forespørgsel/Spørgsmål/Queries"; "Annotations" = "Annoteringer"; "Input validation" = "Validering af indtastning"; "eCRF issues" column = "eCRF-afklaringsanmodninger"
+eCRF status | eCRF-status | en status, statussen, pl. statusser; "status" stays "status" throughout
+casebook | eCRF-samling | en samling, samlingen, pl. samlinger; all eCRFs of one forsøgsperson ("casebook PDF" -> "eCRF-samling som PDF"); never "casebook/sagsbog"
+input field | indtastningsfelt | et indtastningsfelt, -feltet, pl. -felter; reusable form field definition
+selection set value | valgmulighed | en valgmulighed, -en, pl. valgmuligheder; one option of a single/multiple choice field; "selection set" = "sæt af valgmuligheder"
+inquiry | spørgeskema | et spørgeskema, -et, pl. spørgeskemaer; trial-specific questionnaire per forsøgsperson outside visits; inquiry value = "spørgeskemasvar"; never "forespørgsel/undersøgelse/enquete"
+proband list | forsøgspersonliste | en forsøgspersonliste, -listen, pl. -lister
+proband list entry | post på forsøgspersonlisten | en post, posten, pl. poster; short label "listepost"
+proband list attribute | listeattribut | en attribut, attributten, pl. attributter; "attribut på forsøgspersonlisten" in running text; not "egenskab" (that is the tag)
+proband list status | status på forsøgspersonlisten | enrollment status of a forsøgsperson in a trial (values are inklusionsstatusser)
+enrollment status | inklusionsstatus | en status; enroll = "inkludere", enrolled = "inkluderet", enrollment = "inklusion"
+visit | besøg | et besøg, besøget, pl. besøg, besøgene; screening visit = "screeningsbesøg"; never "visit/visitation"
+visit schedule | besøgsplan | en besøgsplan, -planen, pl. -planer
+visit schedule item | post i besøgsplanen | en post, pl. poster; short label "besøgsplanpost"
+group (proband group) | gruppe | en gruppe, gruppen, pl. grupper; trial arm = "arm" only where EN says "arm"; proband group = "forsøgspersongruppe"; "Group \ Visit" -> "Gruppe \ Besøg"
+token (visit / proband group / visit schedule item token, DE Kürzel) | forkortelse | en forkortelse, -n, pl. forkortelser; column/label "Forkortelse"; never "kode" (codes are randomization/trial codes) or "token"; the mass mail recipient token and LLM tokens stay "token" (et token, pl. tokens)
+randomization | randomisering | en randomisering; "randomisere", "randomiseret"; randomization list = "randomiseringsliste"
+stratification | stratificering | en stratificering; stratification randomization list = "stratificeret randomiseringsliste"
+unblinding / unblinded / code break | afblinding / afblindet | en afblinding; "Reason for unblinding" -> "Årsag til afblinding", "Unblinding user" -> "Afblindet af (bruger)"; code break = "kodebrud"; never "afkodning/åbning af blinding"
+blinded (proband) | pseudonymiseret | forsøgsperson record without names (alias/ID only), same as EN "pseudonymous"; "<blinded>" -> "<pseudonymiseret>"; never "blindet/maskeret" for this; blinding of randomization data stays "blinding/blindet"
+screening | screening | en screening, screeningen; "screenet"
+timeline / timeline event | tidslinje / tidslinjebegivenhed | en tidslinje, pl. tidslinjer; en begivenhed, pl. begivenheder
+duty roster / duty roster turn | vagtplan / vagt | en vagtplan, pl. vagtplaner; en vagt, vagten, pl. vagter, vagterne; duty AND shift = "vagt" throughout; never "tjeneste"
+journal / journal entry | logbog / logbogsnotat | en logbog, logbogen, pl. logbøger; et notat, notatet, pl. notater; change log and notes per record; never "journal" (in Danish that is the patient's medical record) nor "dagbog/protokol"
+audit trail | audit trail | en audit trail (GCP usage in Denmark), definite "audit trailen"; prefer unarticulated in labels; in running text "ændringshistorik" is acceptable
+mass mail | masse-e-mail | en masse-e-mail, -en, pl. masse-e-mails; sending = "masseudsendelse"; recipient = "modtager"
+course / course participation | kursus / kursusdeltagelse | et kursus, kurset, pl. kurser, kurserne; en deltagelse; participant = "deltager"
+lecturer | underviser | en underviser, pl. undervisere
+CV (curriculum vitae) | CV | et CV, CV'et (MF: CV''et), pl. CV'er; "Show in CV" -> "Vis i CV"
+training record | uddannelsesdokumentation | en dokumentation (uncountable); "training" = "uddannelse/oplæring"
+inventory / booking | inventar / booking | et inventar, inventaret (collective); inventory item = "inventarpost"; en booking, bookingen, pl. bookinger; book = "booke"
+maintenance | vedligeholdelse | en vedligeholdelse; maintenance schedule = "vedligeholdelsesplan"; maintenance item / maintenance reminder = "vedligeholdelsespåmindelse" (pl. -påmindelser; never "påmindelse om vedligeholdelse"); dismiss a reminder = "luk", dismissed = "lukket"
+reimbursement / money transfer | godtgørelse / pengeoverførsel | en godtgørelse, pl. godtgørelser; en overførsel, pl. overførsler; payments to forsøgspersoner; never "refusion/tilbagebetaling"; bank transfer = "bankoverførsel"
+booked / open (reimbursement) | bogført / ikke bogført | "Total booked+open" -> "I alt bogført+ikke bogført"; "open reimbursement" -> "ikke bogført godtgørelse"; never "betalt/åben/booket" for these states
+asset / cost type (reimbursement, DE Posten) | omkostningstype | en omkostningstype, -n, pl. omkostningstyper; "<no asset>" -> "<ingen omkostningstype>"; never "aktiv/post/udgiftspost"
+tag (proband/staff/inventory/trial tag) | egenskab | en egenskab, -en, pl. egenskaber; typed extra attribute value of a record ("forsøgspersonegenskab", "personaleegenskab"); never "tag/mærke/detalje"
+privacy consent | samtykke til databehandling | et samtykke, samtykket; short label "databehandlingssamtykke"
+auto-delete | automatisk sletning | en sletning; auto-delete deadline = "frist for automatisk sletning"; "pending for auto-delete" = "afventer automatisk sletning"
+permission profile | rettighedsprofil | en profil, profilen, pl. profiler; permission = "rettighed" (pl. rettigheder)
+criteria / criterion / query | kriterier / kriterium / søgning | et kriterium, pl. kriterier; saved search query = "gemt søgning" (en søgning, pl. søgninger); distinct from "afklaringsanmodning"
+job | job | et job, jobbet, pl. job, jobbene; background job = "baggrundsjob"
+notification | notifikation | en notifikation, pl. notifikationer
+reminder | påmindelse | en påmindelse, pl. påmindelser
+file / hyperlink | fil / link | en fil, filen, pl. filer; et link, linket, pl. links; "hyperlink" acceptable where EN stresses it
+signature (verify signature) | signatur | en signatur, pl. signaturer; sign = "signere", signed = "signeret", verify signature = "verificer signatur"
+lockdown / locked | låsning / låst | en låsning; "unlock" = "låse op", "unlocked" = "låst op/ulåst"; "eCRF låst", "besøg låst"
+alias | alias | et alias, aliasset, pl. aliaser; pseudonym of a forsøgsperson
+Signup | Signup | product name of the self-registration portal, keep
+host | vært | en vært, værten; SMTP host = "SMTP-vært"; host name = "værtsnavn"
+timestamp | tidsstempel | et tidsstempel, tidsstemplet, pl. tidsstempler
+start / stop | start / slut | time spans: "start/slut", "starttidspunkt/sluttidspunkt"; as verbs (start/stop a job) "start / stop" (imperative), "startet / stoppet"
+N/A | ikke tilgængelig | in ctsms N/A means NOT AVAILABLE (absent, e.g. "Proband N/A" = "Forsøgsperson ikke tilgængelig", "Staff N/A", "Inventory N/A"; a contact or bank account marked N/A = not available); never "i/r"/"ikke relevant"
+# Recurring UI terms
+save | Gem / gemme | button "Gem"; status "gemt"
+delete | Slet / slette | button "Slet"; status "slettet"; reason for deletion = "årsag til sletning"
+add | Tilføj / tilføje | "tilføjet"
+create | Opret / oprette | "Opret ny person"; status "oprettet"
+edit / update | Rediger / Opdater | "ændret", "opdateret"; "cannot be changed" -> "kan ikke ændres"
+open | Åbn / åbne | "Åbn eCRF som PDF"
+close / cancel | Luk / Annuller |
+pick / select | Vælg / vælge | pick from a picker dialog and select in a list both "vælg"; "<select trial>" -> "<vælg forsøg>"
+show / hide | Vis / Skjul | "Show/hide table columns" -> "Vis/skjul tabelkolonner"
+search / search results | Søg / søgeresultater | en søgning; et søgeresultat, pl. søgeresultater
+export / import | Eksporter / Importer | nouns "eksport / import" ("XLS-eksport"); keep format tokens (.xls, CSV, PDF)
+record (noun) | post / data | en post, pl. poster for a forsøgsperson/staff/inventory record ("forsøgspersonpost"); "data" (pl.) in short labels if more natural; never "optegnelse/journal"
+entry | post | en post, pl. poster (list entry); journal entry = "logbogsnotat"
+details | detaljer | pl.
+ID / external ID | ID / eksternt ID | et ID, pl. ID'er; "forsøgsperson-ID"
+refresh | Opdater |
+reset / clear / apply / load | Nulstil / Ryd / Anvend / Indlæs | "Loading..." -> "Indlæser..."
+copy / clone / remove | Kopier / Klon / Fjern | remove from a list = "fjern" (vs. delete = "slet")
+print / send | Udskriv / Send | "Send e-mail"
+download / upload | Download / Upload | "hent" acceptable in running text
+sender / addressee / subject | afsender / modtager / emne | e-mail fields ("subject" of a mail = "emne", never "forsøgsperson")
+comment / description / reason | kommentar / beskrivelse / årsag |
+title / name / first name / last name | titel / navn / fornavn / efternavn |
+gender / date of birth / zip code | køn / fødselsdato / postnummer |
+e-mail / password | e-mail / adgangskode | en e-mail, pl. e-mails; "e-mailadresse"; never "kodeord/password"
+self-registration | selvregistrering | en selvregistrering
+Page {0} of {1} | Side {0} af {1} |
+optional: | valgfri: | keep the EN trailing ":" exactly
+Click this button to ... | Klik på denne knap for at ... | tooltip phrasing, infinitive after "for at": "Klik på denne knap for at gemme data." / "... for at åbne forsøget."; "Please ..." -> "Angiv venligst ..." / "... venligst"
+Click to ... | Klik for at ... |
+(none) / <select ...> | (ingen) / <vælg ...> | keep brackets
+yes / no | ja / nej |
+created / modified by | oprettet / ændret af |
+# Consistency review decisions
+criterion property (search criterion, DE Eigenschaft) | parameter | en parameter, parameteren, pl. parametre, parametrene; column "Parameter", "Ukendt parameter ''{0}''", "kriteriets parameter", prompts "Parametre:", "parameternavn", "feltparameteren", "værdiparameteren"; never "egenskab" (that is the tag)
+criterion conjunction / tie (DE Verknüpfung) | sammenkædning | en sammenkædning, pl. sammenkædninger; column "Sammenkædning", "sammenkædning forventet", prompts "Sammenkædninger:"; never "forbindelse/konjunktion"
+comparison operator / restriction | sammenligningsoperator | the like restrictions are "ligner (...)", so prompts write "ligner (ingen forskel på store/små bogstaver)" and "ligner-operatorerne"
+query agent prompts | criterion names as in ctsms-criterionproperties | "På forsøgspersonlisten for forsøg", "Spørgeskema/eCRF-felt/Listeattribut i et bestemt forsøg", value properties "decimalværdi, heltalsværdi, ja/nej-værdi, tekstværdi, valg - værdi, filværdi, filværdi - filnavn"
+eCRF(s) / count labels | eCRF'er (MF: eCRF''er) | plain plural, no "(''er)"; course(s) = "kursus/kurser", renewal course(s) = "genopfriskningskursus/-kurser"; "calendar(s)" = "kalendere"
+enrollment status names quoted elsewhere | exactly the ctsms-probandliststatustypes names | "forsøg igangværende", "screening OK", "screening ikke bestået", "kandidat", "tilsagn", "afsluttet"
+start / stop timestamp | starttidspunkt / sluttidspunkt | also in messages and tooltips ("sluttidspunktet skal være efter starttidspunktet"); "real timestamp" = "faktisk tidspunkt"; other timestamps "tidsstempel"
+preset (input field, course, title) | forudindstillet / forudindstilling | "Forudindstillet heltal", criterion "Heltal - forudindstilling", course 'Forudindstilling "Vis i CV"'; never "forvalg/forvalgt"
+minimum / maximum date, time, timestamp | tidligste / seneste | "Tidligste dato", "Seneste tidsstempel"; counts keep "min./maks."
+CV section / training record section | CV-sektion / sektion i uddannelsesdokumentation | never "CV-afsnit"
+CV position | CV-post | en post, pl. poster ("CV-poster", "Opret ny CV-post"); never "CV-stilling/CV-position"
+preceding course / renewal course | forudgående kursus / genopfriskningskursus | never "foregående kursus/fornyelseskursus"
+rating (proband, list entry) | bedømmelse | "Maks. bedømmelse", "maksimum for bedømmelse"; never "vurdering"
+blocking period | karensperiode | also "Karensperiode i dage"; never "spærreperiode"
+reminder period | påmindelsesperiode | never "påmindelsesfrist"
+notify (checkbox/column) | Underret | never "Giv besked/notificer"
+dismiss (timeline event / maintenance reminder) | Luk / lukket | never "afvis/afslut"
+checked / unchecked (checkbox value) | afkrydset / ikke afkrydset |
+inherited user property | brugerindstilling |
+address state / street name | delstat / gadenavn |
+survey status | status for spørgeundersøgelse |
+Sign-Up website | Sign-Up-websitet |

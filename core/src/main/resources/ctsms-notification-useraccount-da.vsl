@@ -1,37 +1,41 @@
 Kære $user_identity_firstname,
 
-din ${application.abbreviation} konto blev #if($new_user)oprettet#{else}ændret#end.
+din ${application.abbreviation}-brugerkonto blev #if($new_user)oprettet#{else}ændret#end.
 
-   • Brugernavn:   $user_name
+   • Brugernavn: $user_name
 #if($local_auth_method)
 #if($new_user)
-   • En administrator vil informere dig om den faktiske adgangskode.
+   • En administrator vil oplyse dig om den egentlige adgangskode.
 #else
-   • Adgangskoden forbliver uændret.
+   • Adgangskoden er uændret.
 #end
-#elseif($ldap_auth_method)
-   • Adgangskoden, der skal bruges, er din MUG-adgangskode.
-
-#if($new_user)
-Når du logger på første gang, skal du indtaste den adgangskode, som administratoren har givet som den obligatoriske "lokale adgangskode".
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
+   • Den adgangskode, du skal bruge, er din MUG-adgangskode.
 #else
-Når du logger ind næste gang, skal du indtaste din nuværende adgangskode som den obligatoriske "lokale adgangskode".
-#end
+   • Log ind med "$auth_provider_name" på login-siden.
 #end
 
 #if($new_user)
-Systemet er tilgængeligt på nedenstående websted:
+Ved første login skal du angive den adgangskode, som administratoren har givet dig, som den obligatoriske "lokale adgangskode".
+#else
+Ved næste login skal du angive din nuværende adgangskode som den obligatoriske "lokale adgangskode".
+#end
+#end
+
+#if($new_user)
+Systemet er tilgængeligt på nedenstående side:
 
    $http_base_url
 
 #end
-VIGTIGT: Kontoen giver dig mulighed for at læse personligt identificerbare oplysninger om emner, der er registreret af brugere af "$user_department"-afdelingen. For at bevare databeskyttelsen skal kontooplysningerne holdes hemmelige. Du vil aldrig blive bedt om at give legitimationsoplysninger via e-mail eller andre servere end "$http_domain_name".
+VIGTIGT: Kontoen giver dig adgang til at læse personhenførbare oplysninger om forsøgspersoner, der er registreret af brugere på forsøgsstedet "$user_department". Af hensyn til databeskyttelsen skal loginoplysningerne holdes hemmelige. Du vil aldrig blive bedt om at oplyse loginoplysninger via e-mail eller på andre servere end "$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end".
 
-Tak skal du have!
+Tak!
 
-Dette er en systemgenereret e-mail oprettet den $generated_on, den kan være forældet i mellemtiden. Svar ikke.
+Dette er en systemgenereret e-mail oprettet $generated_on, og indholdet kan være forældet. Svar ikke på denne e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Forekomst: $instance_name
+Instans: $instance_name

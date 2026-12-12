@@ -1,28 +1,28 @@
-Kære vejleder for $staffstatusentry_staff_name,
+Kære overordnede for $staffstatusentry_staff_name,
 
-dette er en notifikation for følgende begivenhed:
+dette er en notifikation om følgende hændelse:
 
    $type
 
-   • Personale:       $staffstatusentry_staff_name
-   • Personaleafdeling: $staffstatusentry_staff_department
-   • Personalekat.:  $staffstatusentry_staff_category
+   • Personale:   $staffstatusentry_staff_name
+   • Forsøgssted: $staffstatusentry_staff_department
+   • Kategori:    $staffstatusentry_staff_category
 
    • Type:        $staffstatusentry_type
-   • Fra:        $staffstatusentry_start
-   • Til:          $staffstatusentry_stop
+   • Fra:         $staffstatusentry_start
+   • Til:         $staffstatusentry_stop
 
 Kommentar:
 
 $staffstatusentry_comment
 
-Forbered venligst og/eller tag passende handlinger.
+Forbered venligst og/eller træf passende foranstaltninger.
 
-Tak skal du have!
+Tak!
 
-Dette er en systemgenereret e-mail oprettet den $generated_on, den kan være forældet i mellemtiden. Svar ikke.
+Dette er en systemgenereret e-mail oprettet $generated_on, og indholdet kan være forældet. Svar ikke på denne e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Forekomst: $instance_name
+Instans: $instance_name

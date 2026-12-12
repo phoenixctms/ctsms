@@ -1,26 +1,26 @@
 Kære $courseparticipationstatusentry_staff_firstname,
 
-dette er en notifikation for følgende begivenhed:
+dette er en notifikation om følgende hændelse:
 
    $type
 
    • Kursus:              $courseparticipationstatusentry_course_name
-   • Kursus CV titel:     $courseparticipationstatusentry_course_cvtitle
-   • Kursusafdeling:   $courseparticipationstatusentry_course_department
-   • Kursuskategori:     $courseparticipationstatusentry_course_category
+   • Kursets CV-titel:    $courseparticipationstatusentry_course_cvtitle
+   • Kursets forsøgssted: $courseparticipationstatusentry_course_department
+   • Kursuskategori:      $courseparticipationstatusentry_course_category
 
-   • Kursusafslutning:          $courseparticipationstatusentry_course_stop
-   • Gyldighedsudløb: $courseparticipationstatusentry_course_expiration
+   • Kursusafslutning:    $courseparticipationstatusentry_course_stop
+   • Gyldighed udløber:   $courseparticipationstatusentry_course_expiration
 
-Besøg venligst for at tilmelde dig et passende genopfriskningskursus:
+Tilmeld dig et passende genopfriskningskursus her:
 
    $http_base_url/staff/expiringParticipationOverview.jsf
 
-Tak skal du have!
+Tak!
 
-Dette er en systemgenereret e-mail oprettet den $generated_on, den kan være forældet i mellemtiden. Svar ikke.
+Dette er en systemgenereret e-mail oprettet $generated_on, og indholdet kan være forældet. Svar ikke på denne e-mail.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Forekomst: $instance_name
+Instans: $instance_name
