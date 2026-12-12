@@ -808,7 +808,7 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		return value != null ? value : "";
 	}
 
-	private InputFieldInVO getIllustratedField(Long id, Long version, String name, boolean withImage) throws Exception {
+	private InputFieldInVO getIllustratedField(Long id, Long version, String name, boolean withImage) throws Throwable {
 		InputFieldInVO result = new InputFieldInVO();
 		result.setId(id);
 		result.setVersion(version);
