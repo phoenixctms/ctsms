@@ -1,17 +1,17 @@
-Arvoisa osaston jäsen. $department,
+Hyvä tutkimuskeskuksen $department jäsen,
 
 tämä on ilmoitus seuraavasta tapahtumasta:
 
    $type
 
-   • Osasto: $department
-   • $number_of_probands_deleted koetin(t) poistettu.
+   • Tutkimuskeskus:          $department
+   • Poistettuja tutkittavia: $number_of_probands_deleted
 
-Ilman tutkijan tietoista suostumusta tietueen poisto on pakollinen tietosuojan toteuttamiseksi tutkittavan arkaluonteisten tietojen suojaamiseksi ja henkilötietojen poistamiseksi. Siksi poistoa ei voi peruuttaa.
+Ilman tutkittavan tietoon perustuvaa suostumusta tietueen poistaminen on tietosuojan edellyttämää, jotta tutkittavan arkaluonteiset tiedot suojataan ja henkilön tunnistettavat tiedot hävitetään. Siksi poistoa ei voi perua.
 
-Tämä on järjestelmän luoma sähköposti, joka on luotu $generated_on, ja se voi olla vanhentunut sillä välin. Älä vastaa.
+Tämä on järjestelmän automaattisesti luoma sähköposti (luotu: $generated_on), ja sen tiedot voivat olla jo vanhentuneita. Tähän viestiin ei voi vastata.
 
---------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Esimerkki: $instance_name
+Instanssi: $instance_name

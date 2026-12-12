@@ -4,40 +4,40 @@ tämä on ilmoitus seuraavasta tapahtumasta:
 
    $type
 
-   • Varasto:       $inventorybooking_inventory_name
-   • Varastoosasto: $inventorybooking_inventory_department
-   • Varastoluettelo:  $inventorybooking_inventory_category
+   • Inventaariokohde:       $inventorybooking_inventory_name
+   • Kohteen tutkimuskeskus: $inventorybooking_inventory_department
+   • Kohteen luokka:         $inventorybooking_inventory_category
 
-   • Tilatyyppi:     $inventorystatusentry_type
+   • Tilatyyppi:             $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • Alkuperäinen:      $inventorystatusentry_originator_name
+   • Pyytäjä:                $inventorystatusentry_originator_name
 #end
-   • Tila alkaen:     $inventorystatusentry_start
-   • Tila:       $inventorystatusentry_stop
+   • Tila alkaa:             $inventorystatusentry_start
+   • Tila päättyy:           $inventorystatusentry_stop
 
-   • Varaus alkaen:    $inventorybooking_start
-   • Varaus:      $inventorybooking_stop
+   • Varaus alkaa:           $inventorybooking_start
+   • Varaus päättyy:         $inventorybooking_stop
 
-   • Kurssille:      $inventorybooking_course_name
-   • Kokeilu:       $inventorybooking_trial_name
-   • Probandille: #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+   • Varattu kurssille:      $inventorybooking_course_name
+   • Varattu tutkimukselle:  $inventorybooking_trial_name
+   • Varattu tutkittavalle:  #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
 
 
-Tilakommentti:
+Tilan kommentti:
 
 $inventorystatusentry_comment
 
-Varauskommentti:
+Varauksen kommentti:
 
 $inventorybooking_comment
 
-Valmistaudu ja/tai ryhdy tarvittaviin toimiin.
+Asiaan tulee valmistautua ja/tai ryhtyä tarvittaviin toimenpiteisiin.
 
 Kiitos!
 
-Tämä on järjestelmän luoma sähköposti, joka on luotu $generated_on, ja se voi olla vanhentunut sillä välin. Älä vastaa.
+Tämä on järjestelmän automaattisesti luoma sähköposti (luotu: $generated_on), ja sen tiedot voivat olla jo vanhentuneita. Tähän viestiin ei voi vastata.
 
---------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Esimerkki: $instance_name
+Instanssi: $instance_name

@@ -1,28 +1,28 @@
-Hyvä $staffstatusentry_staff_name:n valvoja,
+Hyvä henkilön $staffstatusentry_staff_name esihenkilö,
 
 tämä on ilmoitus seuraavasta tapahtumasta:
 
    $type
 
-   • Henkilökunta:       $staffstatusentry_staff_name
-   • Henkilökuntaosasto: $staffstatusentry_staff_department
-   • Henkilökunta:  $staffstatusentry_staff_category
+   • Henkilö:                 $staffstatusentry_staff_name
+   • Henkilön tutkimuskeskus: $staffstatusentry_staff_department
+   • Henkilön luokka:         $staffstatusentry_staff_category
 
-   • Tyyppi:        $staffstatusentry_type
-   • Alkaen:        $staffstatusentry_start
-   • Vastaanottaja:          $staffstatusentry_stop
+   • Tyyppi:                  $staffstatusentry_type
+   • Alku:                    $staffstatusentry_start
+   • Loppu:                   $staffstatusentry_stop
 
 Kommentti:
 
 $staffstatusentry_comment
 
-Valmistaudu ja/tai ryhdy tarvittaviin toimiin.
+Asiaan tulee valmistautua ja/tai ryhtyä tarvittaviin toimenpiteisiin.
 
 Kiitos!
 
-Tämä on järjestelmän luoma sähköposti, joka on luotu $generated_on, ja se voi olla vanhentunut sillä välin. Älä vastaa.
+Tämä on järjestelmän automaattisesti luoma sähköposti (luotu: $generated_on), ja sen tiedot voivat olla jo vanhentuneita. Tähän viestiin ei voi vastata.
 
---------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Esimerkki: $instance_name
+Instanssi: $instance_name

@@ -1,0 +1,152 @@
+# English term | Finnish term(s) | note on usage (case forms: gen. / part. / iness. / pl.)
+# Address: no "sinä"/"te" forms in running text where avoidable. Buttons and menu commands use the short imperative as in Finnish software ("Tallenna", "Poista", "Lisää", "Avaa"). Tooltips, questions and messages use the passive: "Tällä painikkeella avataan tutkimus.", "Poistetaanko tietue?", "Anna salasana." is acceptable for short prompts. "Please ..." = "Anna ..." / "Valitse ..." (no "olkaa hyvä").
+# Quotation marks: ”...” (U+201D on both sides). Trailing colons stay ASCII ":" with no space before. MF items: double every apostrophe (rare in Finnish).
+# Placeholders: NEVER attach a case ending or a colon-ending to {0} ({0}:n, {0}:ssa, {0}:aa, {0}-ssa are forbidden): the inserted value cannot carry one and its vowel harmony is unknown.
+#   Put an inflected noun before the placeholder instead: "tutkimuksessa {0}", "tutkimusta {0} ei löydy", "käyttäjälle {0}", or use a label construction: "tutkimus: {0}", "tunnus: {0}", "{0} (tutkimus)".
+#   "{0}'s ..." -> "... (tutkittava {0})" or "tutkittavan {0} ..." only where the noun takes the case: "tutkittavan {0} käynnit" is fine (the case is on "tutkittavan").
+#   Numbers: after a number > 1 Finnish uses the partitive singular ("3 käyntiä"); with a {0} number prefer "{0} kpl", "käyntejä: {0}" or "{0} käynti(ä)" only in choice patterns: {1,choice,0#ei vaiheita|1#1 vaihe|1<{1,number,integer} vaihetta}.
+# Abbreviations take endings after a colon, by pronunciation: eCRF:n, eCRF:ää, eCRF:ssä, eCRF:t; PDF:n, PDF:ksi, CSV:nä, XLS:ään, ID:n. Compounds with a hyphen: eCRF-kenttä, PDF-tiedosto, CSV-vienti.
+Phoenix CTMS | Phoenix CTMS | product name, never translate; inflect via a noun ("Phoenix CTMS -järjestelmässä") or with colon only if unavoidable
+clinical trial / trial | kliininen tutkimus / tutkimus | gen. tutkimuksen, part. tutkimusta, iness. tutkimuksessa, pl. tutkimukset, gen.pl. tutkimusten; "tutkimus" in all labels ("tutkimuksen nimi", "tutkimuksen tila"); "kliininen lääketutkimus" only where drug trials are meant; never "koe", "testi", "kokeilu"
+proband | tutkittava | Fimea / Finnish GCP term; gen. tutkittavan, part. tutkittavaa, pl. tutkittavat, gen.pl. tutkittavien, ill. tutkittavalle; "Proband ID" = "tutkittavan tunnus"; never "proband(i)", "koehenkilö", "kohde", "potilas" (patient only where EN says patient); course participants are "osallistuja"
+site | tutkimuskeskus | gen. tutkimuskeskuksen, part. tutkimuskeskusta, iness. tutkimuskeskuksessa, pl. tutkimuskeskukset; short "keskus" in tight labels; "site's password" = "tutkimuskeskuksen salasana"; never "osasto", "yksikkö", "sivusto"
+staff | henkilökunta; henkilö/organisaatio; henkilökunnan jäsen | module/list "henkilökunta" (gen. henkilökunnan); one staff record = "henkilö/organisaatio"; "staff member" = "henkilökunnan jäsen"
+person / organisation | henkilö / organisaatio | henkilön, henkilöä, pl. henkilöt / organisaation, organisaatiota, pl. organisaatiot
+user | käyttäjä | gen. käyttäjän, part. käyttäjää, pl. käyttäjät; account = "käyttäjätili"
+team member | tiimin jäsen | gen. tiimin jäsenen, pl. tiimin jäsenet; trial team = "tutkimustiimi"; role = "rooli"; never "ryhmän jäsen" (ryhmä is the proband group)
+investigator / study nurse / sponsor | tutkija / tutkimushoitaja / toimeksiantaja | principal investigator = "vastuullinen tutkija" (Finnish legal term); sponsor = "toimeksiantaja", never "sponsori"
+employee | työntekijä | gen. työntekijän, part. työntekijää, pl. työntekijät; where EN says employee (staff flag); never "henkilökunnan jäsen" there
+eCRF | eCRF | keep; endings after colon: eCRF:n, eCRF:ää, eCRF:ssä, eCRF:ään, pl. eCRF:t, eCRF:ien; compounds: eCRF-kenttä, eCRF-osio, eCRF-tila
+eCRF field | eCRF-kenttä | gen. eCRF-kentän, part. eCRF-kenttää, iness. eCRF-kentässä, pl. eCRF-kentät
+eCRF section | eCRF-osio | gen. osion, pl. osiot
+eCRF issue | selvityspyyntö; eCRF-selvityspyyntö | data clarification request; gen. selvityspyynnön, part. selvityspyyntöä, pl. selvityspyynnöt, gen.pl. selvityspyyntöjen; never "kysely", "kysymys", "ongelma", "query"
+Queries (eCRF issue type/column/queue, DE Rückfragen) | Tarkennuspyynnöt; tarkennuspyyntö | the query issue type, its states ("uusi tarkennuspyyntö", "tarkennuspyyntö suljettu"), columns and queues; distinct from the umbrella term selvityspyyntö (eCRF issue); never "Kyselyt"/"Kysymykset"; input validation = "Syötteen tarkistus"; annotation = "Huomautus"
+eCRF status | eCRF-tila | status is always "tila" (gen. tilan, part. tilaa, pl. tilat); status type = "tilatyyppi"
+casebook / eCRF casebook | lomakkeisto / eCRF-lomakkeisto | all eCRFs of a tutkittava; gen. lomakkeiston, part. lomakkeistoa, pl. lomakkeistot; never "casebook", "tapauskirja"
+input field | syöttökenttä | gen. syöttökentän, part. syöttökenttää, pl. syöttökentät
+selection set value | valinta-arvo | gen. valinta-arvon, pl. valinta-arvot; one option of a single/multiple choice field; "vaihtoehto" acceptable in tooltips
+inquiry | kysely | trial-specific form per tutkittava outside visits; gen. kyselyn, part. kyselyä, pl. kyselyt; inquiry value = "kyselyn vastaus"; "kyselylomake" where the form itself is stressed; never "tiedustelu"; NOT used for saved search queries
+proband list | tutkittavaluettelo | gen. tutkittavaluettelon, iness. tutkittavaluettelossa; "tutkittavien luettelo" in running text if smoother
+proband list entry | tutkittavaluettelon merkintä | short "merkintä" (gen. merkinnän, part. merkintää, pl. merkinnät)
+proband list attribute | tutkittavaluettelon määrite | gen. määritteen, part. määritettä, pl. määritteet; not "lisätieto" (reserved for tag)
+proband list status / enrollment status | mukaanoton tila | enroll = "ottaa tutkimukseen", enrolled = "tutkimukseen otettu", enrollment = "tutkimukseen otto / mukaanotto"; status types are "mukaanoton tilat"; inclusion/exclusion criteria = "sisäänotto-/poissulkukriteerit"
+visit | käynti | gen. käynnin, part. käyntiä, iness. käynnillä, pl. käynnit, gen.pl. käyntien; screening visit = "seulontakäynti"; never "vierailu"
+visit schedule | käyntiaikataulu | gen. käyntiaikataulun, iness. käyntiaikataulussa
+visit schedule item | käyntiaikataulun kohta | short "kohta" (gen. kohdan, part. kohtaa, pl. kohdat)
+group (proband group) | ryhmä | gen. ryhmän, part. ryhmää, pl. ryhmät; trial arm = "haara" (tutkimushaara) only where EN says arm; "no group" = "ei ryhmää"; "Group \ Visit" = "Ryhmä \ Käynti"
+token (visit / group / visit schedule item token, DE Kürzel) | lyhenne | gen. lyhenteen, part. lyhennettä, pl. lyhenteet; label "Lyhenne"; never "koodi" (codes are randomization/trial codes) or "tunnus"; the mass mail recipient token = "vastaanottajatunniste", LLM tokens = "tokenit"; OTP/JWT unchanged
+randomization | satunnaistaminen | gen. satunnaistamisen, part. satunnaistamista; randomize = "satunnaistaa", randomized = "satunnaistettu"; randomization list = "satunnaistamislista"; randomization code = "satunnaistamiskoodi"
+stratification | ositus | gen. osituksen; stratified randomization list = "ositettu satunnaistamislista"; stratum = "osite"; stratification tag = "osituksen lisätieto"
+unblinding / unblinded / code break | sokkoutuksen purku / sokkoutus purettu / koodin avaus | gen. sokkoutuksen purun; "Unblinding reason" = "Sokkoutuksen purun syy"; "Unblind (code break)" = "Pura sokkoutus (koodin avaus)"; never "paljastus", "salauksen purku"
+blinded (proband) | pseudonymisoitu | tutkittava record without names (alias/ID only), same as EN "pseudonymous"; "<blinded>" = "<pseudonymisoitu>"; never "sokkoutettu" here; blinding of randomization data stays "sokkoutus"
+screening | seulonta | gen. seulonnan, part. seulontaa, iness. seulonnassa; screened = "seulottu"; screening visit = "seulontakäynti"
+timeline / timeline event | aikajana / aikajanan tapahtuma | aikajanan, aikajanalla / tapahtuman, pl. tapahtumat
+duty roster / duty roster turn | työvuorolista / työvuoro | työvuorolistan / työvuoron, part. työvuoroa, pl. työvuorot; duty and shift are both "työvuoro"; shift summary = "työvuoroyhteenveto"; never "velvollisuus", "palvelus"
+journal / journal entry | loki / lokimerkintä | lokin, lokissa / lokimerkinnän, pl. lokimerkinnät; change log and notes per record; never "päiväkirja", "pöytäkirja", "protokolla"
+audit trail | kirjausketju | gen. kirjausketjun, iness. kirjausketjussa; eCRF data change history (GCP term); never "audit trail"
+mass mail | joukkosähköposti | gen. joukkosähköpostin, pl. joukkosähköpostit; e-mail = "sähköposti"; recipient = "vastaanottaja"; sending = "lähetys"
+course / course participation | kurssi / kurssille osallistuminen | kurssin, kurssia, pl. kurssit / osallistumisen, pl. osallistumiset; participant = "osallistuja"
+lecturer | luennoitsija | gen. luennoitsijan, pl. luennoitsijat
+CV (curriculum vitae) | CV / ansioluettelo | "CV" in labels (CV:n, CV:ssä); "Show in CV" = "Näytä CV:ssä"
+training record | koulutustodistus | gen. koulutustodistuksen, pl. koulutustodistukset; training = "koulutus"
+inventory / booking | inventaario / varaus | module "inventaario" (gen. inventaarion); an inventory item = "inventaariokohde" (gen. -kohteen, pl. -kohteet); booking = "varaus" (gen. varauksen, part. varausta, pl. varaukset)
+maintenance | huolto | gen. huollon; maintenance schedule = "huoltoaikataulu"; maintenance item = "huoltokohde"
+reimbursement / money transfer | korvaus / tilisiirto | korvauksen, korvausta, pl. korvaukset / tilisiirron, pl. tilisiirrot; payments to tutkittavat; "maksu" where EN says payment; never "hyvitys", "palautus"
+booked / open (reimbursement) | kirjattu / kirjaamaton | "Total booked+open" = "Yhteensä kirjattu+kirjaamaton"; "open reimbursement" = "kirjaamaton korvaus"; never "maksettu/avoin/varattu" for these states
+asset / cost type (reimbursement, DE Posten) | kululaji | gen. kululajin, part. kululajia, pl. kululajit; "<no asset>" = "<ei kululajia>"; never "omaisuus", "erä", "nimike"
+tag (proband/staff/inventory/trial tag) | lisätieto | gen. lisätiedon, part. lisätietoa, pl. lisätiedot; "tutkittavan lisätieto", "tutkimuksen lisätieto"; never "tunniste", "tagi", "yksityiskohta"
+privacy consent | tietosuojasuostumus | gen. tietosuojasuostumuksen, part. tietosuojasuostumusta
+auto-delete | automaattinen poisto | gen. automaattisen poiston; deadline = "automaattisen poiston määräaika"; "pending for auto-delete" = "odottaa automaattista poistoa"
+permission profile | käyttöoikeusprofiili | gen. -profiilin, pl. -profiilit; permission = "käyttöoikeus" (gen. käyttöoikeuden, pl. käyttöoikeudet)
+criteria / criterion / query | hakuehdot / hakuehto / haku | hakuehdon, pl. hakuehdot / haun, part. hakua, pl. haut; saved search query = "tallennettu haku"; never "kysely" (that is the inquiry) nor "selvityspyyntö"
+job | tehtävä; taustatehtävä | gen. tehtävän, part. tehtävää, pl. tehtävät; "taustatehtävä" where ambiguous; never "työ", "job"
+notification | ilmoitus | gen. ilmoituksen, part. ilmoitusta, pl. ilmoitukset
+reminder | muistutus | gen. muistutuksen, pl. muistutukset; reminder period = "muistutusväli"
+file / hyperlink | tiedosto / linkki | tiedoston, tiedostoa, pl. tiedostot / linkin, linkkiä, pl. linkit
+signature (verify signature) | allekirjoitus | gen. allekirjoituksen; sign = "allekirjoittaa", signed = "allekirjoitettu"; button "Tarkista allekirjoitus"
+lockdown / locked | lukitus / lukittu | gen. lukituksen; lock = "lukita", unlock = "avata lukitus"; adjective "lukittu" (pl. lukitut)
+alias | alias | gen. aliaksen, part. aliasta, pl. aliakset; pseudonym of a tutkittava
+host / trusted hosts | isäntäkone / luotetut isäntäkoneet | gen. isäntäkoneen, pl. isäntäkoneet; "Locked (any host)" = "Lukittu (mikä tahansa isäntäkone)"; never "isäntä", "palvelin" (server = "palvelin" only where EN says server)
+Signup | Signup | product name, keep; inflect via a noun: "Signup-portaalissa", "Signup-portaaliin"
+self-registration | itserekisteröinti | gen. itserekisteröinnin
+timestamp | aikaleima | gen. aikaleiman, pl. aikaleimat; "Real timestamp" = "Todellinen aikaleima"; "Save timestamp" = "Tallennuksen aikaleima"
+start / stop | alku / loppu | time-span labels "Start*:" = "Alku*:", "Stop:" = "Loppu:"; start/stop date = "alkupäivä / loppupäivä"; as verbs (start a job) "käynnistä / pysäytä"
+N/A | ei saatavilla | not available ("Inventory N/A" = "Inventaario ei saatavilla"); "ei sovellu" only where EN means not applicable; tight column cells "–"
+# Recurring UI terms
+Click this button to ... | Tällä painikkeella ... (passive) | "Click this button to open the trial." = "Tällä painikkeella avataan tutkimus."; "Click to ..." = "Napsauttamalla ..." ("Napsauttamalla avataan kalenteri."); never "Napsauta tätä painiketta avataksesi"
+Are you sure ...? / Do you want to ...? | ...-ko/-kö? (passive question) | "Do you really want to delete this record?" = "Poistetaanko tietue varmasti?"
+Please enter / select ... | Anna ... / Valitse ... | short imperative in prompts; "Please leave a reason for deletion." = "Anna poiston syy."
+save / saved | Tallenna / tallennettu | button "Tallenna"; "Saved value" = "Tallennettu arvo"; saving = "tallennus"
+delete / deleted / deletion reason | Poista / poistettu / poiston syy | "Marked for deletion" = "Merkitty poistettavaksi"
+remove | Poista (luettelosta) | remove from a list (vs. delete a record); "poistettu luettelosta"
+add / added | Lisää / lisätty |
+create / created | Luo / luotu | "Create new trial" = "Luo uusi tutkimus"; "created by" = "luonut"; "created" timestamp = "luotu"
+edit / update / modified | Muokkaa / Päivitä / muokattu | "modified by" = "muokannut"; "cannot be changed" = "ei voi muuttaa"
+open | Avaa | "Open eCRF as PDF" = "Avaa eCRF PDF-tiedostona"
+close / cancel / apply / confirm | Sulje / Peruuta / Käytä / Vahvista |
+pick / pick several / select | Valitse / Valitse useita / Valitse | "<select trial>" = "<valitse tutkimus>"; "Clear selected" = "Tyhjennä valinta"
+show / hide | Näytä / Piilota | "Show/hide table columns" = "Näytä/piilota taulukon sarakkeet"
+search / search results / filter | Hae / hakutulokset / suodatin | search (noun) = "haku"; "Filter for ..." = "Suodata: ..."
+export / import | Vie / Tuo | nouns "vienti / tuonti" ("XLS-vienti", "CSV-tuonti"); keep format tokens
+load / loading | Lataa / ladataan | "Loading..." = "Ladataan..."; "Error loading trials" = "Virhe tutkimusten latauksessa"
+upload / download | Lataa palvelimelle / Lataa | nouns "lähetys / lataus"; "Upload file" = "Lähetä tiedosto"
+reset / refresh / clear | Palauta / Päivitä / Tyhjennä | refresh a view = "Päivitä"
+copy / clone / print / send | Kopioi / Kloonaa / Tulosta / Lähetä | "Send e-mail" = "Lähetä sähköposti"
+record (noun) | tietue | gen. tietueen, part. tietuetta, pl. tietueet; any stored data set ("tutkittavan tietue"); "tiedot" in short labels if more natural
+entry | merkintä | gen. merkinnän, part. merkintää, pl. merkinnät (list/log entries); "kohta" for schedule items
+ID / external ID | tunnus / ulkoinen tunnus | gen. tunnuksen; "Trial ID" = "tutkimuksen tunnus"; keep "ID" only in tight column headers (ID:n); "with ID {0}" = "tunnuksella {0}"
+details | tiedot | "Trial details" = "Tutkimuksen tiedot"
+comment / title / name / description / reason | kommentti / otsikko / nimi / kuvaus / syy | first name = "etunimi", last name = "sukunimi"; zip code = "postinumero"; date of birth = "syntymäaika"; gender = "sukupuoli"
+date / due date / period / validity period | päivämäärä / eräpäivä / ajanjakso / voimassaoloaika |
+status / status type | tila / tilatyyppi |
+active / inactive | aktiivinen / ei aktiivinen |
+... required / invalid ... | ... on pakollinen / virheellinen ... | lowercase messages stay lowercase: "file required" = "tiedosto on pakollinen"; "invalid visit" = "virheellinen käynti"
+template / preset | malli / esiasetus |
+sender / addressee / subject | lähettäjä / vastaanottaja / aihe | e-mail fields ("subject" of a mail = "aihe", never "tutkittava")
+e-mail / password | sähköposti / salasana | e-mail address = "sähköpostiosoite"
+calendar / preview | kalenteri / esikatselu |
+Page {0} of {1} | Sivu {0}/{1} |
+optional: | valinnainen: | keep the EN trailing ":" exactly
+(none) / <select ...> | (ei mitään) / <valitse ...> | keep brackets
+yes / no | kyllä / ei |
+# Review decisions (consistency pass)
+Conflicts (collisions filter/column) | Päällekkäisyydet | time overlaps; tooltip "Ottaa käyttöön ajallisten päällekkäisyyksien laskennan (pidemmät vasteajat)."; never "Ristiriidat"
+Sign-Up / sign-up vs. Signup | Sign-Up / Signup | follow the EN spelling: EN "Sign-Up"/"sign-up" -> "Sign-Up" ("Sign-Up-kuvaus", "Sign-Up-portaali" for sign-up website); EN "Signup"/"signup" -> "Signup" ("Signup-instanssi", "Signup-asetukset")
+Query Builder / query designer / Query Agent | Haun muodostin / haun muodostin / Hakuagentti | "Apply to query builder" = "Siirrä haun muodostimeen"; query label = "haun nimi"
+criterion / conjunction (tie) / comparison operator (restriction) | hakuehto / liitos / vertailuoperaattori | a database join in the agent prompts = "kytkentä (join)", joined row = "kytketty rivi" (never "liitos", that is the tie)
+originator (inventory status, DE Auftraggeber) | tilaaja | never "lähettäjä" (sender) or "toimeksiantaja" (sponsor)
+proxy (responsible person) | varahenkilö | "Vastuuhenkilö (varahenkilö)"; never "sijainen"
+beacon | beacon-tunniste | label "Beacon-tunniste"; web beacon in tooltips "beacon-tunniste (verkkomajakka)"
+voucher | arvoseteli | gen. arvosetelin; never "kuponki", "lahjakortti"
+sponsoring (type) | rahoitus / rahoitustyyppi |
+charge | kustannukset (maintenance) / veloitus (eCRF) | "Total charge" (eCRF) = "Veloitus yhteensä"; amount = "summa", "(in {0})" = "(yksikkö: {0})"
+pay-off | tilitys | pl. tilitykset; "Open pay-off" = "Avaa tilitys"; a payoff record (money transfer) = "maksu"/"korvaus"
+holidays / holiday shifts | pyhäpäivät / pyhäpäivävuorot |
+status item | tilamerkintä | "inventaarion tilamerkintä", "osallistumisen tilamerkintä"; N/A status item = "”ei saatavilla” -tilamerkintä"
+prefixed / postpositioned titles | nimeä edeltävät tittelit / nimen jälkeiset tittelit | also in exception messages; never "etuliitetyt/jälkiliitetyt"
+parent (inventory/staff/user/timeline event) | ylempi | "Ylempi inventaariokohde", "Ylempi käyttäjä", "ylemmältä käyttäjältä"; column "Parent" = "Ylempi"; never "ylätason", "yläkohde", "yläkäyttäjä"
+form (of a repeatable eCRF, inquiry/proband list form) | lomake | "Lisää lomake", "kyselylomake", "tutkittavaluettelon lomake"
+mode (visit schedule) | tapa | "päivämäärätapa"; randomization mode = "satunnaistamistapa"
+count labels after a number ("N item(s)", list headers, "picked") | singular + partitive ending in brackets | "kurssi(a)", "inventaariovaraus(ta)", "tutkittavan tilamerkintä(ä)", "tutkittava(a) valittu:"; never plural nominative ("kurssit") after a count, never an ending on a placeholder
+duty assigned / unassigned / self-allocation | työvuoro jaettu / työvuoron jako peruttu / itsevaraus | "Assign duty to active person" = "Jaa työvuoro aktiiviselle henkilölle"; never "osoitettu", "omavalinta"
+verify (eCRF) / confirm | varmenna, varmennettu / vahvista, vahvistettu | eCRF verification and "sign-up (verified)" = varmennettu; password/registration/e-mail confirmation = vahvistus; "Verify signature" stays "Tarkista allekirjoitus"
+category | kategoria | gen. kategorian; all record/query/inquiry categories; only ICD-10/OPS code categories stay "luokka"
+certificate (course) | sertifikaatti | "kurssisertifikaatti"; keeps it apart from koulutustodistus (training record)
+visit appointments | käyntien ajanvaraukset | appointment = "ajanvaraus"; visit type = "käyntityyppi"
+preset (input field, dialogs) | esiasetus | "Kokonaisluvun esiasetus"; dialogs "Käytetäänkö ... esiasetusta?"; "Show in CV preset" = "”Näytä CV:ssä” -esiasetus"
+city name / street name / country name | postitoimipaikka / kadunnimi / maa | street = "katu"
+min./max. date, timestamp (input field) | vähimmäis-/enimmäispäivämäärä, vähimmäis-/enimmäisaikaleima |
+start timestamp | alkuaikaleima | "Alkuaikaleima on pakollinen."
+multiple occupancy | monivaraus | inventory and staff
+participation status | osallistumisen tila |
+allocable (staff) | varattavissa | never "allokoitavissa"
+rating | arvio |
+trial title | tutkimuksen otsikko | trial name/code = "tutkimuskoodi"/"tutkimuksen nimi" as EN says
+eCRF title / description / revision / status labels | eCRF-otsikko / eCRF-kuvaus / eCRF-versio / eCRF-tila | hyphen compounds in labels
+validation error message | tarkistuksen virheilmoitus |
+progress (eCRF, sending) | edistyminen | "eCRF-edistyminen", "Lähetyksen edistyminen"
+identity provider / authentication method | tunnistuspalvelu / todennusmenetelmä |
+CC / BCC | Kopio / Piilokopio |
+MIME type | MIME-tyyppi | upper case
+subject identification code list (SICL) | tutkittavien tunnistuskoodiluettelo |
+true / false in query agent prompts | true / false | literal values, the query parser reads only true/false ("true tai false"); never "tosi/epätosi" there

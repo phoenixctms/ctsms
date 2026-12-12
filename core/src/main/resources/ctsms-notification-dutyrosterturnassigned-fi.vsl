@@ -4,37 +4,37 @@ tämä on ilmoitus seuraavasta tapahtumasta:
 
    $type
 
-   • Kokeilu:          $dutyrosterturn_trial_name
-   • Tehtävä alkaen:      $dutyrosterturn_start
-   • Velvollisuus:        $dutyrosterturn_stop
+   • Tutkimus:          $dutyrosterturn_trial_name
+   • Työvuoro alkaa:    $dutyrosterturn_start
+   • Työvuoro päättyy:  $dutyrosterturn_stop
 
-   • Kalenteri:       $dutyrosterturn_calendar
-   • Tehtävänimike:     $dutyrosterturn_title
-   • Käy:          $dutyrosterturn_visitscheduleitem_name
+   • Kalenteri:         $dutyrosterturn_calendar
+   • Työvuoron otsikko: $dutyrosterturn_title
+   • Käynti:            $dutyrosterturn_visitscheduleitem_name
 
-   • Henkilökunta:          $dutyrosterturn_staff_name
+   • Henkilö:           $dutyrosterturn_staff_name
 #if($notification.dutyRosterTurn.selfAllocatable)
-   • Itse allokoitavissa.
+   • Itse varattavissa.
 #else
-   • Ei itsevarausta.
+   • Ei itse varattavissa.
 #end
 
-   • Muokattu: #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+   • Muokannut:         #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
 
 
-Tehtäväkommentti:
+Työvuoron kommentti:
 
 $dutyrosterturn_comment
 
-Tehtävämääräykset ovat pakollisia ja voivat muuttua, kunnes ne lopullisesti jäädytetään. Ajantasainen yleiskatsaus on saatavilla alla olevasta sivustosta:
+Työvuorojaot ovat sitovia, ja ne voivat muuttua, kunnes ne lukitaan lopullisesti. Ajantasainen yleiskatsaus on saatavilla seuraavassa osoitteessa:
 
    $http_base_url/trial/dutyRosterSchedule.jsf.
 
 Kiitos!
 
-Tämä on järjestelmän luoma sähköposti, joka on luotu $generated_on, ja se voi olla vanhentunut sillä välin. Älä vastaa.
+Tämä on järjestelmän automaattisesti luoma sähköposti (luotu: $generated_on), ja sen tiedot voivat olla jo vanhentuneita. Tähän viestiin ei voi vastata.
 
---------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Esimerkki: $instance_name
+Instanssi: $instance_name

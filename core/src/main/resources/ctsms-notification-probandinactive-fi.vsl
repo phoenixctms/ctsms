@@ -1,25 +1,25 @@
-Arvoisa osaston jäsen. $probandstatusentry_proband_department,
+Hyvä tutkimuskeskuksen $probandstatusentry_proband_department jäsen,
 
 tämä on ilmoitus seuraavasta tapahtumasta:
 
    $type
 
-   • Proband: #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+   • Tutkittava:                 #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
 
-   • Proband osasto: $probandstatusentry_proband_department
-   • Proband cat.:  $probandstatusentry_proband_category
+   • Tutkittavan tutkimuskeskus: $probandstatusentry_proband_department
+   • Tutkittavan luokka:         $probandstatusentry_proband_category
 
-   • Tyyppi:          $probandstatusentry_type
-   • Alkaen:          $probandstatusentry_start
-   • Vastaanottaja:            $probandstatusentry_stop
+   • Tyyppi:                     $probandstatusentry_type
+   • Alku:                       $probandstatusentry_start
+   • Loppu:                      $probandstatusentry_stop
 
-Valmistaudu ja/tai ryhdy tarvittaviin toimiin.
+Asiaan tulee valmistautua ja/tai ryhtyä tarvittaviin toimenpiteisiin.
 
 Kiitos!
 
-Tämä on järjestelmän luoma sähköposti, joka on luotu $generated_on, ja se voi olla vanhentunut sillä välin. Älä vastaa.
+Tämä on järjestelmän automaattisesti luoma sähköposti (luotu: $generated_on), ja sen tiedot voivat olla jo vanhentuneita. Tähän viestiin ei voi vastata.
 
---------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Esimerkki: $instance_name
+Instanssi: $instance_name

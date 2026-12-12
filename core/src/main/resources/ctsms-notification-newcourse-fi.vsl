@@ -1,27 +1,27 @@
-Arvoisa osaston jäsen. $course_department,
+Hyvä tutkimuskeskuksen $course_department jäsen,
 
 tämä on ilmoitus seuraavasta tapahtumasta:
 
    $type
 
-   • Kurssi:                 $course_name
-   • Kurssin CV:n nimi:        $course_cvtitle
-   • Kurssiosasto:      $course_department
-   • Kurssin luokka:        $course_category
+   • Kurssi:                     $course_name
+   • Kurssin CV-otsikko:         $course_cvtitle
+   • Kurssin tutkimuskeskus:     $course_department
+   • Kurssin luokka:             $course_category
 
-   • Kurssin alku:           $course_start
-   • Kurssin loppu:             $course_stop
-   • Osallistumisaika: $course_participationdeadline
+   • Kurssin alku:               $course_start
+   • Kurssin loppu:              $course_stop
+   • Ilmoittautumisen määräaika: $course_participationdeadline
 
-Ilmoittaudu tälle kurssille:
+Kurssille voi ilmoittautua osoitteessa:
 
    $http_base_url/staff/upcomingCourseOverview.jsf
 
 Kiitos!
 
-Tämä on järjestelmän luoma sähköposti, joka on luotu $generated_on, ja se voi olla vanhentunut sillä välin. Älä vastaa.
+Tämä on järjestelmän automaattisesti luoma sähköposti (luotu: $generated_on), ja sen tiedot voivat olla jo vanhentuneita. Tähän viestiin ei voi vastata.
 
---------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Esimerkki: $instance_name
+Instanssi: $instance_name

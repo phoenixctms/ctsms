@@ -1,31 +1,31 @@
-Arvoisa osaston jäsen. $inventorystatusentry_inventory_department,
+Hyvä tutkimuskeskuksen $inventorystatusentry_inventory_department jäsen,
 
 tämä on ilmoitus seuraavasta tapahtumasta:
 
    $type
 
-   • Varasto:       $inventorystatusentry_inventory_name
-   • Varastoosasto: $inventorystatusentry_inventory_department
-   • Varastoluettelo:  $inventorystatusentry_inventory_category
+   • Inventaariokohde:       $inventorystatusentry_inventory_name
+   • Kohteen tutkimuskeskus: $inventorystatusentry_inventory_department
+   • Kohteen luokka:         $inventorystatusentry_inventory_category
 
-   • Tyyppi:            $inventorystatusentry_type
+   • Tyyppi:                 $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • Alkuperäinen:      $inventorystatusentry_originator_name
+   • Pyytäjä:                $inventorystatusentry_originator_name
 #end
-   • Alkaen:            $inventorystatusentry_start
-   • Vastaanottaja:              $inventorystatusentry_stop
+   • Alku:                   $inventorystatusentry_start
+   • Loppu:                  $inventorystatusentry_stop
 
 Kommentti:
 
 $inventorystatusentry_comment
 
-Valmistaudu ja/tai ryhdy tarvittaviin toimiin.
+Asiaan tulee valmistautua ja/tai ryhtyä tarvittaviin toimenpiteisiin.
 
 Kiitos!
 
-Tämä on järjestelmän luoma sähköposti, joka on luotu $generated_on, ja se voi olla vanhentunut sillä välin. Älä vastaa.
+Tämä on järjestelmän automaattisesti luoma sähköposti (luotu: $generated_on), ja sen tiedot voivat olla jo vanhentuneita. Tähän viestiin ei voi vastata.
 
---------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Esimerkki: $instance_name
+Instanssi: $instance_name

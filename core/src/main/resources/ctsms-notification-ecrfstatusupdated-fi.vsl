@@ -1,46 +1,46 @@
-Hyvä $ecrfstatusentry_listentry_trial_name kokeilutiimin jäsen tai osaston jäsen. $ecrfstatusentry_listentry_trial_department,
+Hyvä tutkimustiimin jäsen (tutkimus: $ecrfstatusentry_listentry_trial_name) tai tutkimuskeskuksen $ecrfstatusentry_listentry_trial_department jäsen,
 
 tämä on ilmoitus seuraavasta tapahtumasta:
 
    $type
 
-   • Kokeilu:                $ecrfstatusentry_listentry_trial_name
-   • Kokeiluosasto:     $ecrfstatusentry_listentry_trial_department
-   • Proband: #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+   • Tutkimus:              $ecrfstatusentry_listentry_trial_name
+   • Tutkimuskeskus:        $ecrfstatusentry_listentry_trial_department
+   • Tutkittava:            #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
 
-   • eCRF:                 $ecrf_repeat_name
+   • eCRF:                  $ecrf_repeat_name
 #if($notification.ecrfStatusEntry.listEntry.group)
-   • Proband-ryhmä:        $notification.ecrfStatusEntry.listEntry.group.title
+   • Ryhmä:                 $notification.ecrfStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfStatusEntry.visit)
-   • Käy:                $notification.ecrfStatusEntry.visit.title
+   • Käynti:                $notification.ecrfStatusEntry.visit.title
 #end
 
-   • eCRF-tila:          $ecrfstatusentry_status
+   • eCRF-tila:             $ecrfstatusentry_status
 #if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
-   • Syötteen vahvistus:     $ecrfstatusentry_validationresponsemsg
-   • Vahvistuksen aikaleima: $ecrfstatusentry_validationtimestamp
+   • Syötteen tarkistus:    $ecrfstatusentry_validationresponsemsg
+   • Tarkistusaika:         $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
    • $ecrfstatusentry_validationresponsemsg
-   • Aikaleima:            $ecrfstatusentry_validationtimestamp
+   • Aikaleima:             $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
-   • Syötteen vahvistus odottaa.
+   • Syötteen tarkistus odottaa.
 #end
 
-   • Muokattu: #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+   • Muokannut:             #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
 
 
 #if(!$notification.ecrfStatusEntry.status.done)
-Jatka seuraaviin vaiheisiin eCRF-tietojen syöttämisen viimeistelemiseksi.
+eCRF-tietojen syöttöä tulee jatkaa seuraavilla vaiheilla, jotta se saadaan valmiiksi.
 #else
 eCRF-tietojen syöttö on valmis.
 #end
 
 Kiitos!
 
-Tämä on järjestelmän luoma sähköposti, joka on luotu $generated_on, ja se voi olla vanhentunut sillä välin. Älä vastaa.
+Tämä on järjestelmän automaattisesti luoma sähköposti (luotu: $generated_on), ja sen tiedot voivat olla jo vanhentuneita. Tähän viestiin ei voi vastata.
 
---------------------------------------------------- -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Esimerkki: $instance_name
+Instanssi: $instance_name
