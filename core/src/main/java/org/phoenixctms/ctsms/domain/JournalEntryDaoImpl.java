@@ -973,8 +973,26 @@ public class JournalEntryDaoImpl
 			journalCriteria.add(Restrictions.lt("modifiedTimestamp", to));
 		}
 		if (departmentId != null) {
-			journalCriteria.createAlias("modifiedUser", "modifiedUser", CriteriaSpecification.INNER_JOIN)
-					.add(Restrictions.eq("modifiedUser.department.id", departmentId.longValue()));
+			// the activity of a site: entries written by its users, and entries on its records, whoever wrote them
+			journalCriteria.createAlias("modifiedUser", "modifiedUser", CriteriaSpecification.INNER_JOIN);
+			journalCriteria.createAlias("trial", "trial", CriteriaSpecification.LEFT_JOIN);
+			journalCriteria.createAlias("proband", "proband", CriteriaSpecification.LEFT_JOIN);
+			journalCriteria.createAlias("staff", "staff", CriteriaSpecification.LEFT_JOIN);
+			journalCriteria.createAlias("course", "course", CriteriaSpecification.LEFT_JOIN);
+			journalCriteria.createAlias("inventory", "inventory", CriteriaSpecification.LEFT_JOIN);
+			journalCriteria.createAlias("user", "user", CriteriaSpecification.LEFT_JOIN);
+			journalCriteria.createAlias("massMail", "massMail", CriteriaSpecification.LEFT_JOIN);
+			long id = departmentId.longValue();
+			journalCriteria.add(Restrictions.disjunction()
+					.add(Restrictions.eq("modifiedUser.department.id", id))
+					.add(Restrictions.eq("trial.department.id", id))
+					.add(Restrictions.eq("proband.department.id", id))
+					.add(Restrictions.eq("staff.department.id", id))
+					.add(Restrictions.eq("course.department.id", id))
+					.add(Restrictions.eq("inventory.department.id", id))
+					.add(Restrictions.eq("user.department.id", id))
+					.add(Restrictions.eq("massMail.department.id", id))
+					.add(Restrictions.eq("department.id", id)));
 		}
 		if (modifiedUserId != null) {
 			journalCriteria.add(Restrictions.eq("modifiedUser.id", modifiedUserId.longValue()));
