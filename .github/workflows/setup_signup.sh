@@ -23,4 +23,9 @@ install -d -m 2770 -o runner -g ctsms /ctsms/secrets/signup
 # apache as the installer sets it up (the packages are installed already). The script ends with a reload, which
 # fails on the runner, where apache is installed but not running; the restart below is the check.
 TAG=master bash /ctsms/install/install_apache.sh || true
-systemctl restart apache2
+if ! systemctl restart apache2; then
+  apache2ctl configtest || true
+  journalctl -u apache2 --no-pager -n 40 || true
+  ss -ltnp | grep -E ':(80|443) ' || true
+  exit 1
+fi
