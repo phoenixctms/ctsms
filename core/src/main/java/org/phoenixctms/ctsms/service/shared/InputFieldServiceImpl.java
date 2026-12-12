@@ -731,8 +731,8 @@ public class InputFieldServiceImpl
 		checkInputFieldInput(modifiedInputField);
 		checkInputFieldInputFieldTypeChanged(modifiedInputField.getId(), originalInputField.getFieldType(), modifiedInputField.getFieldType(), checkSelectionSetValues);
 		checkInputFieldUserTimeZoneChanged(modifiedInputField.getId(), originalInputField.isUserTimeZone(), modifiedInputField.getUserTimeZone());
-		if (!originalInputField.getNameL10nKey().equals(modifiedInputField.getName())
-				|| !originalInputField.getTitleL10nKey().equals(modifiedInputField.getTitle())) {
+		if (!Objects.equals(originalInputField.getNameL10nKey(), modifiedInputField.getName())
+				|| !Objects.equals(originalInputField.getTitleL10nKey(), modifiedInputField.getTitle())) {
 			boolean checkProbandTrialLocked = Settings.getBoolean(SettingCodes.UPDATE_INPUT_FIELD_CHECK_PROBAND_TRIAL_LOCKED, Bundle.SETTINGS,
 					DefaultSettings.UPDATE_INPUT_FIELD_CHECK_PROBAND_TRIAL_LOCKED);
 			if (checkProbandTrialLocked) {

@@ -202,6 +202,9 @@ public abstract class InputFieldPDFBlock {
 				title = inputField.getTitleL10nKey();
 			}
 		}
+		if (title == null) {
+			title = "";
+		}
 		if (isOptional()) {
 			return getInputFieldTitleOptionalLabel(title, Long.toString(getPosition()));
 		} else {
