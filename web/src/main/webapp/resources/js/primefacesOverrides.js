@@ -345,6 +345,14 @@ function _highlightText(jq) {
   };
 })();
 
+// Selecting a button unchecked the previous one with a "change" event, so the ajax behaviour sent a first request without
+// any value ("" for the page number of the paginator, a NullPointerException on the int setter), before the request with
+// the new value. Uncheck the previous button silently and fire "change" for the selected one only.
+PrimeFaces.widget.SelectOneButton.prototype.select = function(button) {
+  this.buttons.filter('.ui-state-active').removeClass('ui-state-active ui-state-hover').children(':radio').removeAttr('checked');
+  button.addClass('ui-state-active').children(':radio').attr('checked', 'checked').change();
+};
+
 PrimeFaces.widget.Spinner.prototype.spin = function(step) {
   var newValue = this.value;
   if(jQuery.trim(newValue) == '') {
