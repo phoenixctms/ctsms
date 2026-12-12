@@ -1,0 +1,175 @@
+# English term | Russian term(s) | note on usage (gender, plural, cases, when to keep the English word)
+# Terminology basis: the Russian GCP standard GOST R 52379 ("Надлежащая клиническая практика") and the Eurasian Economic Union GCP rules (субъект исследования, исследователь, спонсор, исследовательский центр, информированное согласие, индивидуальная регистрационная карта). Neutral standard Russian, no region-specific words.
+# Form of address: polite plural "вы" (lowercase in UI texts; capitalized "Вы" only in notification e-mails addressed to one person). Never "ты" forms.
+# Buttons and menu commands: infinitive, as in Russian software ("Сохранить", "Удалить", "Добавить", "Открыть", "Отмена" for Cancel, "Закрыть"). Tooltips: polite imperative ("Нажмите эту кнопку, чтобы открыть исследование."). Questions: infinitive question ("Удалить запись?", "Вы действительно хотите удалить ...?"). Prompts: "Укажите ...", "Выберите ...", "Введите ..." (no "пожалуйста" in short prompts; allowed in full sentences).
+# Spelling: write "е" instead of "ё" everywhere (сохраненный, расчет, отмеченный) for consistency. Sentence case: no English Title Case in headers ("Список субъектов исследования", not "Список Субъектов Исследования").
+# Quotation marks: «...», nested „...“; they need no doubling in MF items. MF items: double every ASCII apostrophe (rare in Russian). Trailing colons are the ASCII ":" with no space before it; keep "*:" and "..." exactly.
+# Lowercase exception/status messages stay lowercase ("требуется файл", "недопустимый визит").
+# Placeholders: NEVER attach a case ending or suffix to {0}, {name} or a $variable ({0}-а, {0}ом, $trial.nameе are forbidden): the inserted value cannot be declined. Put the declined noun before the placeholder and leave the value in the nominative: "в исследовании {0}", "субъекту исследования {0}", "исследование {0} не найдено", or a label construction: "исследование: {0}", "ID: {0}", "удалено: {0}".
+#   Past-tense verbs agreeing with a placeholder of unknown gender: rephrase with a noun or with "Удалено: {0}" / "{0} — удалено" constructions; never guess the gender of {0}.
+#   Numbers: Russian needs 3 plural forms (1 визит, 2 визита, 5 визитов). With a number placeholder use a label construction "Визитов: {0}", "Выбрано субъектов: {0}" or "{0} шт.". In choice patterns keep the selectors and use: {1,choice,0#нет шагов|1#1 шаг|1<шагов: {1,number,integer}}.
+#   Count labels with "(s)" in EN ("Course(s)", "Bank account(s)", "N item(s)"): no "(ы)"/"(и)" bracket endings; use the plural ("Курсы", "Банковские реквизиты"), or the label construction above when a number follows.
+# Signup / Sign-Up is a product/site name: keep it exactly as EN spells it (EN "Sign-Up" -> "Sign-Up", EN "Signup" -> "Signup"), never translate or decline it; decline a noun before it: "портал Signup", "на портале Sign-Up", "экземпляр Signup".
+# Query agent prompts (*_prompt_template): checkbox values stay the literals true / false ("true или false"); never "истина/ложь" or "да/нет" there; keep every {name} and symbol.
+# Abbreviations and tokens (eCRF, PDF, CSV, XLS, ID, OTP, JWT, REST, LDAP, SMTP, ICD-10, OPS, ATC) stay unchanged and are not declined; decline a noun before them: "в формате PDF", "файл CSV", "форма eCRF".
+Phoenix CTMS | Phoenix CTMS | product name, never translate or decline; "в системе Phoenix CTMS"
+clinical trial / trial | клиническое исследование / исследование | n., gen. исследования, pl. исследования, gen. pl. исследований; "исследование" in all labels ("название исследования", "статус исследования"); "клиническое исследование" only where EN says clinical trial; never "испытание", "проба", "пробная версия", "суд", "тест"
+proband | субъект исследования | m., gen. субъекта исследования, pl. субъекты исследования, gen. pl. субъектов исследования; GOST R 52379 / EAEU GCP term; short "субъект" in tight labels and when the trial context is clear ("ID субъекта", "список субъектов"); never "пробанд", "испытуемый", "кандидат", "пациент" (patient only where EN says patient); course participants are "участник"
+site | исследовательский центр; центр | m., gen. центра, pl. центры; "центр" in labels ("центр активного пользователя", "все центры"), "исследовательский центр" in long texts; never "отдел", "отделение", "департамент", "сайт"
+staff | персонал; лицо/организация; сотрудник | module/list "персонал" (m., uncountable); one staff record = "лицо/организация"; staff member = "сотрудник" (m.); employee (staff flag) = "штатный сотрудник"
+person / organisation | лицо / организация | n. / f.; pl. лица / организации; "person/organisation" = "лицо/организация"; never "человек", "персона"
+user | пользователь | m., gen. пользователя, pl. пользователи; account = "учетная запись"
+team member | член команды | m., pl. члены команды; trial team = "команда исследования"; role = "роль"; never "член группы" (группа is the proband group)
+investigator / study nurse / sponsor | исследователь / исследовательская медсестра / спонсор | principal investigator = "главный исследователь"; sponsor = "спонсор" (GOST term), but "sponsoring" see below
+eCRF | eCRF | keep, not declined; when grammar needs an agreeing noun use "форма eCRF" (f., gen. формы eCRF, pl. формы eCRF); compounds: "поле eCRF", "раздел eCRF", "статус eCRF"; never "ИРК", "эИРК", "CRF"
+eCRF field | поле eCRF | n., gen. поля eCRF, pl. поля eCRF, gen. pl. полей eCRF
+eCRF section | раздел eCRF | m., pl. разделы eCRF
+eCRF issue | запрос на уточнение; запрос на уточнение данных eCRF | m., gen. запроса на уточнение, pl. запросы на уточнение, gen. pl. запросов на уточнение; data clarification request (umbrella term for validation findings, queries, annotations); in eCRF context never shortened to bare "запрос"; never "проблема", "вопрос", "query", "issue"
+Queries (eCRF issue type/column/queue, DE Rückfragen) | Вопросы; вопрос | m., pl. вопросы, gen. pl. вопросов; the query issue type, its states ("новый вопрос", "вопрос закрыт"), columns and queues; "eCRF issues (e.g. input validation, queries)" = "запросы на уточнение eCRF (напр. проверка ввода, вопросы)"; input validation = "проверка ввода"; annotation = "примечание"; never "запросы" here (that is the search query)
+eCRF status | статус eCRF | m.; status type = "тип статуса"
+casebook / eCRF casebook | комплект eCRF | m., gen. комплекта eCRF, pl. комплекты eCRF; all eCRFs of one субъект; "signed eCRF casebooks" = "подписанные комплекты eCRF"; never "книга дел", "кейсбук", "casebook"
+input field | поле ввода | n., gen. поля ввода, pl. поля ввода, gen. pl. полей ввода; reusable field definition
+selection set value | вариант выбора | m., pl. варианты выбора; one option of a single/multiple choice field; "вариант" in tooltips
+inquiry | анкета | f., gen. анкеты, pl. анкеты, gen. pl. анкет; trial-specific form per субъект outside visits; inquiry value = "ответ анкеты"; never "запрос", "опрос" (and never used for search queries)
+proband list | список субъектов | m., long "список субъектов исследования"
+proband list entry | запись списка субъектов | f.; short "запись" when context is clear
+proband list attribute | атрибут списка субъектов | m., pl. атрибуты списка субъектов; not "характеристика" (reserved for tag)
+proband list status / enrollment status | статус включения | m.; enroll = "включить в исследование", enrolled = "включенный в исследование", enrollment = "включение"; inclusion/exclusion criteria = "критерии включения/исключения"; informed consent (IC) = "информированное согласие"
+visit | визит | m., gen. визита, pl. визиты, gen. pl. визитов; screening visit = "скрининговый визит"; never "посещение"
+visit schedule | график визитов | m.
+visit schedule item | пункт графика визитов | m., short "пункт"
+group (proband group) | группа | f., pl. группы, gen. pl. групп; trial arm = "ветвь исследования" only where EN says arm; "no group" = "без группы"; "Group \ Visit" = "Группа \ Визит"
+token (visit / group / visit schedule item token, DE Kürzel) | обозначение; краткое обозначение | n., pl. обозначения; label "Обозначение"; "token already exists" = "обозначение уже существует"; never "токен", "код" (codes are randomization/trial codes), "маркер"; mass mail recipient token = "идентификатор получателя"; LLM tokens = "токены"; OTP/JWT unchanged
+randomization | рандомизация | f.; randomize = "рандомизировать", randomized = "рандомизированный"; randomization list = "список рандомизации"; randomization code = "код рандомизации"; randomization mode = "режим рандомизации"
+stratification | стратификация | f.; stratum = "страта"; stratified randomization list = "стратифицированный список рандомизации"; stratification tag = "характеристика для стратификации"
+unblinding / unblinded / code break | раскрытие кода рандомизации / код раскрыт / раскрытие кода | n.; "Unblinding" = "Раскрытие кода"; "Unblinding reason" = "Причина раскрытия кода"; "randomization unblinded" = "код рандомизации раскрыт"; "Unblind (code break)" = "Раскрыть код рандомизации"; never "ослепление", "неслепой", "расслепление"
+blinded (proband) | псевдонимизированный | субъект record without names (alias/ID only), same as EN "pseudonymous"; "<blinded>" = "<псевдонимизирован>"; "blinded information" in randomization list import = "данные о заслепленном назначении"; never "ослепленный", "скрытый" for the proband
+screening | скрининг | m., gen. скрининга; screened = "прошедший скрининг"
+timeline / timeline event | временная шкала / событие временной шкалы | f. / n., pl. события
+duty roster / duty roster turn | график дежурств / дежурство | m. / n., pl. дежурства, gen. pl. дежурств; duty and shift are both "дежурство"; shift summary = "сводка дежурств"; never "обязанность", "долг", "смена" (except where EN explicitly says shift work)
+duty assigned / unassigned / self-allocation | дежурство назначено / назначение дежурства отменено / самостоятельная запись на дежурство | "Assign duty to active person" = "Назначить дежурство активному лицу"; "self-allocation locked" = "самостоятельная запись заблокирована"
+journal / journal entry | журнал / запись журнала | m. / f.; change log and notes per record; never "дневник", "протокол"
+audit trail | аудиторский след | m., gen. аудиторского следа; eCRF data change history; never "журнал аудита" (журнал is the journal), never "audit trail"
+mass mail | массовая рассылка | f., pl. массовые рассылки; e-mail = "электронное письмо"/"письмо"; recipient = "получатель"; sending = "отправка"
+course / course participation | курс / участие в курсе | m. / n.; participant = "участник"; refresher course = "курс повышения квалификации"
+lecturer | лектор | m., pl. лекторы
+CV (curriculum vitae) | CV; резюме | keep "CV" in labels (not declined); "Show in CV" = "Показывать в CV"; "резюме" in running text
+training record | подтверждение обучения | n., pl. подтверждения обучения; training = "обучение"
+certificate (course) | сертификат | m.; course certificate = "сертификат курса"
+inventory / booking | инвентарь / бронирование | m. (module, uncountable) / n.; inventory item = "объект инвентаря" (m., pl. объекты инвентаря); booking = "бронирование" (pl. бронирования); never "склад", "запас"
+maintenance | техническое обслуживание | n.; short "обслуживание"; maintenance schedule = "график обслуживания"; maintenance item = "пункт обслуживания"
+reimbursement / money transfer | компенсация / выплата | f. / f.; payments to субъекты; "банковский перевод" only for an explicit bank transfer; never "возмещение", "возврат"
+booked / open (reimbursement) | проведено / не проведено | accounting states: "Overall booked+open" = "Всего проведено+не проведено"; "open reimbursement" = "непроведенная компенсация"; never "забронировано/открыто", "оплачено"
+asset / cost type (reimbursement, DE Posten) | статья расходов | f., gen. статьи расходов, pl. статьи расходов; "Asset: {0}" = "Статья расходов: {0}"; "<no asset>" = "<без статьи расходов>"; never "актив", "объект", "имущество"
+pay-off | расчет | m., pl. расчеты; "Open pay-off" = "Открыть расчет"; "Pay-off exported" = "Расчет экспортирован"; never "плата", "выплата" here
+voucher | ваучер | m., pl. ваучеры; voucher code = "код ваучера"; never "купон", "подарочная карта"
+sponsoring (type) | финансирование / тип финансирования | n.; never "спонсорство"
+tag (proband/staff/inventory/trial tag) | характеристика | f., pl. характеристики; "характеристики субъекта", "характеристика исследования"; never "тег", "метка", "ярлык", "деталь"
+privacy consent | согласие на обработку персональных данных | n.; short "согласие на обработку ПДн" only in tight column headers
+auto-delete | автоматическое удаление | n.; short "автоудаление" in labels; deadline = "срок автоматического удаления"; "pending for auto-delete" = "ожидает автоматического удаления"
+permission profile | профиль прав доступа | m.; permission = "право доступа" (pl. права доступа)
+criteria / criterion / query (saved search) | критерии / критерий / запрос | m.; saved search query = "сохраненный запрос"; "Saved queries" = "Сохраненные запросы"; "query" in data export/autocomplete sense = "поисковые запросы"; never "анкета" (inquiry) or "запрос на уточнение"/"вопрос" (eCRF issues)
+Query Builder / query designer / Query Agent | Конструктор запросов / конструктор запросов / Агент запросов | "Apply to query builder" = "Перенести в конструктор запросов"; query label = "название запроса"
+criterion property / tie (conjunction) / restriction (comparison operator) | свойство критерия / связка / оператор сравнения | "связка" (f.) = AND/OR and parentheses ("связка И/ИЛИ"); restriction = "оператор сравнения" (m.), never "ограничение" in the query sense; a database join in the agent prompts = "соединение (join)", joined row = "присоединенная строка" (never "связка"); service method parameter restriction (security) stays "ограничение"
+job | задание; фоновое задание | n., pl. задания; "фоновое задание" where ambiguous; never "работа", "джоб"
+notification | уведомление | n., pl. уведомления
+reminder | напоминание | n.; reminder period = "период напоминания"
+file / hyperlink | файл / гиперссылка | m. / f.; short "ссылка" in labels
+signature (verify signature) | подпись | f.; sign = "подписать", signed = "подписанный"; button "Проверить подпись"
+verify (eCRF) / confirm | верифицировать, верифицировано / подтвердить, подтверждено | eCRF verification (SDV) and "sign-up (verified)" = "верификация/верифицировано"; password/registration/e-mail confirmation = "подтверждение"; "Verify signature" stays "Проверить подпись"; verification code (OTP) = "код подтверждения"
+lockdown / locked | блокировка / заблокирован (-а, -о, -ы) | f.; lock = "заблокировать", unlock = "разблокировать"
+alias | псевдоним | m., pl. псевдонимы; pseudonym of a субъект
+host / trusted hosts | хост / доверенные хосты | m.; "Locked (any host)" = "Заблокировано (любой хост)"; server = "сервер" only where EN says server
+Signup / Sign-Up | Signup / Sign-Up | see header rule: follow the EN spelling, never translate
+self-registration | самостоятельная регистрация | f.
+timestamp | отметка времени | f., pl. отметки времени; "Real timestamp" = "Фактическая отметка времени"; "Save timestamp" = "Время сохранения"; min./max. timestamp = "мин./макс. отметка времени"; start timestamp = "отметка времени начала"; never "временная метка", "штамп", "таймстамп"
+start / stop | начало / окончание | time-span labels "Start*:" = "Начало*:", "Stop:" = "Окончание:"; start/stop date = "дата начала / дата окончания"; as verbs (start a job) "запустить / остановить"
+N/A | недоступен (-на, -но, -ны) | NOT AVAILABLE, agree with the noun: "Proband N/A" = "Субъект недоступен", "Staff N/A" = "Персонал недоступен", "Inventory N/A" = "Инвентарь недоступен", "Contact detail N/A" = "Контакт недоступен"; "data n/a" = "данные недоступны"; never "Н/Д", "неприменимо", "не применяется"; tight column cells "—"
+preset | значение по умолчанию (input field) / предустановка (other) | input field presets: "Integer preset" = "Целое число по умолчанию", "Show in CV preset" = "«Показывать в CV» по умолчанию", dialogs "Использовать значение по умолчанию ...?"; other presets (settings, filters, dialogs) = "предустановка" (f.); never "пресет"
+conflicts (collisions filter/column) | пересечения | n., pl.; time overlaps of bookings/duties; "Conflicts:" = "Пересечения:"; tooltip "Включает расчет временных пересечений (увеличивает время отклика)."; never "конфликты"
+parent (inventory/staff/user/timeline event) | вышестоящий (-ая, -ее) | "вышестоящий объект инвентаря", "вышестоящее лицо/организация", "вышестоящий пользователь"; column "Parent" = "Вышестоящий"; "Parent (max. {0} levels):" = "Вышестоящие (макс. уровней: {0}):"; never "родитель", "родительский"
+originator (inventory status, DE Auftraggeber) | заказчик | m.; never "отправитель", "создатель", "спонсор"
+proxy (responsible person) | заместитель | m.; "responsible person (proxy)" = "ответственное лицо (заместитель)"; never "прокси", "доверенное лицо"
+beacon | маяк; веб-маяк | m.; label "Маяк"; tooltips "веб-маяк" (tracking beacon in mails/links); "unknown proband beacon {0}" = "неизвестный маяк субъекта: {0}"; never "бакен", "beacon"
+charge | стоимость (maintenance) / плата (eCRF) | "Total charge" (eCRF) = "Плата всего"; amount = "сумма"; "(in {0})" = "(в единицах: {0})"
+holidays / holiday shifts | праздничные дни / праздничные дежурства |
+status item | запись статуса | f.; "запись статуса инвентаря", "запись статуса участия"
+prefixed / postpositioned titles | титулы перед именем / титулы после имени | also in exception messages
+form (of a repeatable eCRF, inquiry/proband list form) | форма | f.; "Добавить форму"
+mode (visit schedule, randomization) | режим | m.; "режим даты"
+multiple occupancy | множественная занятость | inventory and staff
+participation status | статус участия | m.
+allocable (staff) | доступен для назначения | never "аллоцируемый"
+rating | оценка | f.
+category | категория | f.; ICD-10/OPS code categories also "категория"
+visit appointments | запланированные визиты | appointment = "запланированный визит"/"время визита"; visit type = "тип визита"
+trial title / trial name | полное название исследования / название исследования | follow EN: title of other records = "заголовок"
+progress (eCRF, sending) | ход выполнения | "ход заполнения eCRF", "ход отправки"
+validation error message | сообщение об ошибке проверки |
+identity provider / authentication method | поставщик удостоверений / способ аутентификации |
+subject identification code list (SICL) | список идентификационных кодов субъектов | GCP term
+MIME type | тип MIME |
+CC / BCC | Копия / Скрытая копия |
+city / street / country / zip code | населенный пункт / улица / страна / почтовый индекс | first name = "имя", last name = "фамилия", date of birth = "дата рождения", gender = "пол"
+account number / bank code | номер счета / код банка | keep IBAN, BIC
+# Recurring UI terms
+Click this button to ... | Нажмите эту кнопку, чтобы ... | "Click this button to open the trial." = "Нажмите эту кнопку, чтобы открыть исследование."; "Click to ..." = "Нажмите, чтобы ..."
+Are you sure ...? / Do you want to ...? | Вы уверены ...? / infinitive question | "Do you really want to delete this record?" = "Вы действительно хотите удалить эту запись?"; short "Delete ...?" = "Удалить ...?"
+Please enter / select ... | Введите ... / Укажите ... / Выберите ... | "Please leave a reason for deletion." = "Укажите причину удаления."
+Specify if ... / Optionally specify ... | Укажите, ... / Необязательно: укажите ... | "Specify if the trial is ..." = "Укажите, является ли исследование ..."
+save / saved | Сохранить / сохранено, сохраненный | button "Сохранить"; "Saved value" = "Сохраненное значение"; saving = "сохранение"
+delete / deleted / deletion reason | Удалить / удален(-а, -о) / причина удаления | "Marked for deletion" = "Отмечено для удаления"
+remove | Убрать; Удалить из списка | remove from a list (vs. delete a record)
+add / added | Добавить / добавлен(-а, -о) |
+create / created | Создать / создан(-а, -о) | "Create new trial" = "Создать исследование"; "created by" = "создано пользователем"; created timestamp = "создано"
+edit / update / modified | Изменить / Обновить / изменено | "modified by" = "изменено пользователем"; "cannot be changed" = "нельзя изменить"; permissions "Create/Edit/Delete" = "Создание/изменение/удаление"
+view | Просмотр | permission "View inventory" = "Просмотр инвентаря"
+open | Открыть | "Open eCRF as PDF" = "Открыть eCRF в формате PDF"
+close / cancel / apply / confirm | Закрыть / Отмена / Применить / Подтвердить |
+pick / pick several / select | Выбрать / Выбрать несколько / Выбрать | picker = "выбор"; "<select trial>" = "<выберите исследование>"; "Clear selected" = "Очистить выбор"; "Pick users of the current page" = "Выбрать пользователей текущей страницы"
+show / hide | Показать / Скрыть | "Show/hide table columns" = "Показать/скрыть столбцы таблицы"; "Show in ..." = "Показывать в ..."
+search / search results / filter | Найти, поиск / результаты поиска / фильтр | "Filter for ..." = "Фильтр: ..."
+export / import | Экспортировать / Импортировать | nouns "экспорт / импорт" ("экспорт XLS", "импорт CSV")
+load / loading | Загрузить / загрузка | "Loading..." = "Загрузка..."; "Error loading trials" = "Ошибка загрузки исследований"
+upload / download | Загрузить (на сервер) / Скачать | "Upload file" = "Загрузить файл"; download = "скачивание"
+reset / refresh / clear | Сбросить / Обновить / Очистить |
+copy / clone / print / send | Копировать / Клонировать / Печать / Отправить | "Send e-mail" = "Отправить письмо"
+record (noun) | запись | f., pl. записи, gen. pl. записей; any stored data set ("запись субъекта"); "данные" in short labels if more natural
+entry | запись | f. (list/log entries); "пункт" for schedule items
+ID / external ID | ID / внешний ID | keep "ID", not declined: "ID субъекта", "ID исследования", "with ID {0}" = "с ID {0}"; never "идентификатор" in labels (fine in running text)
+details | сведения | "Trial details" = "Сведения об исследовании"
+comment / title / name / description / reason | комментарий / заголовок / название (things), имя (persons) / описание / причина |
+date / due date / period / validity period | дата / срок / период / срок действия |
+status / status type | статус / тип статуса | m.
+active / inactive | активный / неактивный | "active user" = "активный пользователь"; "site of active user" = "центр активного пользователя"; "all sites" = "все центры"
+... required / invalid ... / ... not found | требуется ... / недопустимый (-ая, -ое) ... / ... не найден(-а, -о) | lowercase messages: "file required" = "требуется файл"; "invalid visit" = "недопустимый визит"; "trial not found" = "исследование не найдено"
+template | шаблон | m.
+system message | системное сообщение | n.
+sender / addressee / subject | отправитель / получатель / тема | e-mail fields (subject of a mail = "тема", never "субъект")
+e-mail / password | электронная почта / пароль | e-mail address = "адрес электронной почты"; short label "Эл. почта"
+calendar / preview | календарь / предварительный просмотр | short "просмотр" in tight labels
+Page {0} of {1} | Страница {0} из {1} |
+optional: | необязательно: | keep the EN trailing ":" exactly
+(none) / <select ...> | (нет) / <выберите ...> | keep brackets
+yes / no | да / нет |
+# Review decisions (consistency pass)
+count headers after a number ("{n} course(s)", list headers, "N item(s) picked:", "trial(s), timespan:", "notification(s).") | (курсы) | the number is printed before the text, so the noun phrase goes in parentheses (nominative plural) and stays correct for every number: "(курсы)", "(выбранные участники):", "(исследования), период:", "(уведомления)."; never a bare plural ("5 курсы") or a genitive ("1 курсов")
+count with a placeholder ("{0} item(s)", "in {1} day(s)") | Элементов: {0} / через {1} дн. | label-colon form with gen. pl. before the colon, or the abbreviation "дн."; never an ending on the placeholder
+"#" count columns ("#Participants", "#Probands") | #Участников / #Субъектов | gen. pl. after "#" (= number of); criterion properties "#Diagnoses" etc. keep the nominative plural ("#Диагнозы", they name the collection and are quoted in the query agent prompts)
+medication | лекарственное назначение | n., pl. лекарственные назначения, gen. pl. лекарственных назначений; tab "Лекарственные назначения"; criterion properties "Лекарственное назначение: ...", "Начало/Окончание лекарственного назначения"; never "медикамент", "лекарственная терапия"
+drug (of a medication) | препарат | "Drug:" = "Препарат:"; inventory category "drugs" stays "лекарственные препараты"
+IC (enrollment status names, quoted statuses) | ИС | quoted statuses use the real status names: 'IC accepted' = «ИС подписано», "acceptance" = «согласие», "trial ongoing" = «исследование продолжается»
+Queries (eCRF issue type) | Вопросы / вопрос | distinct from "запрос на уточнение" (eCRF issue) and "запрос" (search query)
+recruitment | набор субъектов | "Recruitment target/start/end" = "Цель/Начало/Окончание набора субъектов"; recruited (auto-delete list) = "включенные"
+preset | ... по умолчанию / предустановка | "... по умолчанию" for input field presets AND course CV/training record presets copied into participations ("Раздел CV по умолчанию", "Применить значение по умолчанию для «Показывать в CV»?"); "предустановка" for title/notify/deliver/timeline event/calendar filter presets
+title of visit / group / course CV title | заголовок | "Заголовок визита", "Заголовок группы", "Заголовок для CV"; name = "название"
+eCRF revision | редакция | "Редакция eCRF", "название eCRF {0} и редакция {1} не уникальны"; never "версия" for revision
+ICD-10 / OPS label | название ICD-10 / название OPS | never "наименование"
+booked / open with a placeholder | {0}: проведено | "{0} booked+open" = "{0}: проведено+не проведено"
+blocking period | период блокировки | "Blocking period (days)" = "Период блокировки (в днях)", "Blocking period days" = "Период блокировки в днях"
+marked for deletion | отмечен(-а, -о) для удаления | never "помечен"
+survey status (customer survey) | статус опроса | distinct from inquiry ("анкета")
+validated / verified / confirm | проверено / верифицировано / подтверждено | input validation = "проверка ввода"; eCRF verification = "верификация"; "Verify signature" = "Проверить подпись"
+query agent prompts | criterion and restriction names exactly as their labels | "On proband list of trial" = "В списке субъектов исследования", "selection input - value" = "Выбор - значение", "file value - file name" = "Файл - имя файла", "like (not case-sensitive)" = "похоже на (без учета регистра)", "the like operators" = "операторы «похоже на»"; headings Title:/Description:/Note: = "Заголовок:"/"Описание:"/"Примечание:"; request = "задание"; checkbox values true / false
+cannot open a {0} query in {1} query designer | запрос модуля {0} нельзя открыть в конструкторе запросов модуля {1} | same text in exception and web message
+sign-up (proband category / status value) | sign-up | lowercase value names stay "sign-up" ("регистрация через sign-up"); the website/product follows the EN spelling Sign-Up / Signup

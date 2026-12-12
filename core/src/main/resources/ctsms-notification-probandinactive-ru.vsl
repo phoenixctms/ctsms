@@ -1,25 +1,25 @@
-Уважаемый сотрудник отд. $probandstatusentry_proband_department,
+Здравствуйте, сотрудники центра $probandstatusentry_proband_department!
 
-это уведомление о следующем событии:
+Это уведомление о следующем событии:
 
    $type
 
-   • Пробанд: #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+   • Субъект:            #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
 
-   • Отдел пробандов: $probandstatusentry_proband_department
-   • Кот пробанда:  $probandstatusentry_proband_category
+   • Центр субъекта:     $probandstatusentry_proband_department
+   • Категория субъекта: $probandstatusentry_proband_category
 
-   • Введите:          $probandstatusentry_type
-   • От:          $probandstatusentry_start
-   • Кому:            $probandstatusentry_stop
+   • Тип:                $probandstatusentry_type
+   • С:                  $probandstatusentry_start
+   • До:                 $probandstatusentry_stop
 
-Пожалуйста, подготовьтесь и/или примите соответствующие меры.
+Подготовьтесь и/или примите необходимые меры.
 
 Спасибо!
 
-Это сгенерированное системой электронное письмо, созданное $generated_on, оно может устареть. Не отвечай.
+Это письмо создано системой автоматически $generated_on, его содержание могло за это время устареть. Не отвечайте на него.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Экземпляр: $instance_name

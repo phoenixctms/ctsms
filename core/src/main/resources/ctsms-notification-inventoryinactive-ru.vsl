@@ -1,31 +1,31 @@
-Уважаемый сотрудник отд. $inventorystatusentry_inventory_department,
+Здравствуйте, сотрудники центра $inventorystatusentry_inventory_department!
 
-это уведомление о следующем событии:
+Это уведомление о следующем событии:
 
    $type
 
-   • Инвентарь:       $inventorystatusentry_inventory_name
-   • Отдел инвентаря: $inventorystatusentry_inventory_department
-   • Инвентарь:  $inventorystatusentry_inventory_category
+   • Объект инвентаря:  $inventorystatusentry_inventory_name
+   • Центр объекта:     $inventorystatusentry_inventory_department
+   • Категория объекта: $inventorystatusentry_inventory_category
 
-   • Введите:            $inventorystatusentry_type
+   • Тип:               $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • Создатель:      $inventorystatusentry_originator_name
+   • Заказчик:          $inventorystatusentry_originator_name
 #end
-   • От:            $inventorystatusentry_start
-   • Кому:              $inventorystatusentry_stop
+   • С:                 $inventorystatusentry_start
+   • До:                $inventorystatusentry_stop
 
 Комментарий:
 
 $inventorystatusentry_comment
 
-Пожалуйста, подготовьтесь и/или примите соответствующие меры.
+Подготовьтесь и/или примите необходимые меры.
 
 Спасибо!
 
-Это сгенерированное системой электронное письмо, созданное $generated_on, оно может устареть. Не отвечай.
+Это письмо создано системой автоматически $generated_on, его содержание могло за это время устареть. Не отвечайте на него.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Экземпляр: $instance_name

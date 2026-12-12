@@ -1,39 +1,39 @@
-Уважаемый член испытательной группы $dutyrosterturn_trial_name или руководитель $dutyrosterturn_staff_name,
+Здравствуйте, члены команды исследования $dutyrosterturn_trial_name или руководитель сотрудника $dutyrosterturn_staff_name!
 
-это уведомление о следующем событии:
+Это уведомление о следующем событии:
 
    $type
 
-   • Посох:       $dutyrosterturn_staff_name
-   • Отдел персонала: $dutyrosterturn_staff_department
-   • Категория персонала:  $dutyrosterturn_staff_category
+   • Сотрудник:            $dutyrosterturn_staff_name
+   • Центр сотрудника:     $dutyrosterturn_staff_department
+   • Категория сотрудника: $dutyrosterturn_staff_category
 
-   • Тип статуса: $staffstatusentry_type
-   • Статус: $staffstatusentry_start
-   • Статус:   $staffstatusentry_stop
+   • Тип статуса:          $staffstatusentry_type
+   • Статус с:             $staffstatusentry_start
+   • Статус до:            $staffstatusentry_stop
 
-   • Пробная версия:       $dutyrosterturn_trial_name
-   • Дежурство от:   $dutyrosterturn_start
-   • Обязанности:     $dutyrosterturn_stop
+   • Исследование:         $dutyrosterturn_trial_name
+   • Дежурство с:          $dutyrosterturn_start
+   • Дежурство до:         $dutyrosterturn_stop
 
-   • Должность:  $dutyrosterturn_title
-   • Посетите:       $dutyrosterturn_visitscheduleitem_name
+   • Название дежурства:   $dutyrosterturn_title
+   • Визит:                $dutyrosterturn_visitscheduleitem_name
 
 Комментарий к статусу:
 
 $staffstatusentry_comment
 
-Комментарий к обязанностям:
+Комментарий к дежурству:
 
 $dutyrosterturn_comment
 
-Пожалуйста, подготовьтесь и/или примите соответствующие меры.
+Подготовьтесь и/или примите необходимые меры.
 
 Спасибо!
 
-Это сгенерированное системой электронное письмо, созданное $generated_on, оно может устареть. Не отвечай.
+Это письмо создано системой автоматически $generated_on, его содержание могло за это время устареть. Не отвечайте на него.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Экземпляр: $instance_name

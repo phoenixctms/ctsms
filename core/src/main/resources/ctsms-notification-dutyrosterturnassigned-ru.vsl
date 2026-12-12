@@ -1,40 +1,40 @@
-Дорогой $staff_firstname,
+Здравствуйте, $staff_firstname!
 
-это уведомление о следующем событии:
+Это уведомление о следующем событии:
 
    $type
 
-   • Пробная версия:          $dutyrosterturn_trial_name
-   • Дежурство от:      $dutyrosterturn_start
-   • Обязанности:        $dutyrosterturn_stop
+   • Исследование:       $dutyrosterturn_trial_name
+   • Дежурство с:        $dutyrosterturn_start
+   • Дежурство до:       $dutyrosterturn_stop
 
-   • Календарь:       $dutyrosterturn_calendar
-   • Должность:     $dutyrosterturn_title
-   • Посетите:          $dutyrosterturn_visitscheduleitem_name
+   • Календарь:          $dutyrosterturn_calendar
+   • Название дежурства: $dutyrosterturn_title
+   • Визит:              $dutyrosterturn_visitscheduleitem_name
 
-   • Посох:          $dutyrosterturn_staff_name
+   • Сотрудник:          $dutyrosterturn_staff_name
 #if($notification.dutyRosterTurn.selfAllocatable)
-   • Самораспределяемый.
+   • Самостоятельная запись на дежурство возможна.
 #else
-   • Никакого самораспределения.
+   • Самостоятельная запись на дежурство невозможна.
 #end
 
-   • Изменено: #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+   • Изменено:           #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
 
 
-Комментарий к обязанностям:
+Комментарий к дежурству:
 
 $dutyrosterturn_comment
 
-Распределение обязанностей является обязательным и может меняться до момента их окончательного замораживания. Актуальный обзор доступен на сайте ниже:
+Назначения на дежурства обязательны и могут меняться до их окончательного утверждения. Актуальный обзор доступен на странице:
 
    $http_base_url/trial/dutyRosterSchedule.jsf.
 
 Спасибо!
 
-Это сгенерированное системой электронное письмо, созданное $generated_on, оно может устареть. Не отвечай.
+Это письмо создано системой автоматически $generated_on, его содержание могло за это время устареть. Не отвечайте на него.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Экземпляр: $instance_name

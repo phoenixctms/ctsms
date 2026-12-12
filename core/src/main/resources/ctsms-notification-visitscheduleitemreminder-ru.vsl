@@ -1,26 +1,26 @@
-Уважаемый $visitscheduleitem_trial_name член испытательной группы или сотрудник отдела. $visitscheduleitem_trial_department,
+Здравствуйте, члены команды исследования $visitscheduleitem_trial_name и сотрудники центра $visitscheduleitem_trial_department!
 
-это уведомление о следующем событии:
+Это уведомление о следующем событии:
 
    $type
 
-   • Пробная версия:         $visitscheduleitem_trial_name
-   • Посетите:         $visitscheduleitem_name
-   • Посетитель:    $visitscheduleitem_start
-   • Посещение:      $visitscheduleitem_stop
+   • Исследование: $visitscheduleitem_trial_name
+   • Визит:        $visitscheduleitem_name
+   • Визит с:      $visitscheduleitem_start
+   • Визит до:     $visitscheduleitem_stop
 #if($notification.proband)
 
-   • Пробанд: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Субъект:      #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
 #end
 
-Пожалуйста, подготовьтесь и/или примите соответствующие меры.
+Подготовьтесь и/или примите необходимые меры.
 
 Спасибо!
 
-Это сгенерированное системой электронное письмо, созданное $generated_on, оно может устареть. Не отвечай.
+Это письмо создано системой автоматически $generated_on, его содержание могло за это время устареть. Не отвечайте на него.
 
--------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
 Экземпляр: $instance_name
