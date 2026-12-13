@@ -69,7 +69,7 @@
 							<h:outputFormat
 								rendered="#{empty inquiryValueBean.inquirySignupUrl}"
 								styleClass="ui-state-disabled"
-								value="#{empty inquiryValueBean.trial ? probandlabels.inquiry_signup_link_select_trial_label : empty inquiryValueBean.probandListEntry ? probandlabels.inquiry_signup_link_not_participant_label : probandlabels.inquiry_signup_link_not_configured_label}">
+								value="#{empty inquiryValueBean.trial ? probandlabels.inquiry_signup_link_select_trial_label : empty inquiryValueBean.probandListEntry ? probandlabels.inquiry_signup_link_not_participant_label : empty inquiryValueBean.probandListEntry.inquirySignupUrl ? probandlabels.inquiry_signup_link_not_configured_label : probandlabels.inquiry_signup_link_no_inquiries_label}">
 								<f:param value="#{inquiryValueBean.trial.name}" />
 							</h:outputFormat>
 						</h:panelGroup>
