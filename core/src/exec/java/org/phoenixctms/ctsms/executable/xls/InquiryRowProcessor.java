@@ -320,6 +320,9 @@ public class InquiryRowProcessor extends RowProcessor {
 		inquiryIn.setFieldId(getInputFieldId(inputFieldName));
 		inquiryIn.setTitle(getTitle(values));
 		inquiryIn.setComment(getComment(values));
+		context.addPdfText(this, rowNumber, "category", inquiryIn.getCategory());
+		context.addPdfText(this, rowNumber, "title", inquiryIn.getTitle());
+		context.addPdfText(this, rowNumber, "comment", inquiryIn.getComment());
 		inquiryIn.setActive(Boolean.parseBoolean(getActive(values)));
 		inquiryIn.setActiveSignup(Boolean.parseBoolean(getActiveSignup(values)));
 		inquiryIn.setOptional(Boolean.parseBoolean(getOptional(values)));

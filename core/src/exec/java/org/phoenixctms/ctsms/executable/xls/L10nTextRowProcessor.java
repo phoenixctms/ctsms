@@ -130,6 +130,7 @@ public class L10nTextRowProcessor extends RowProcessor {
 					texts.put(locale, localeTexts);
 				}
 				localeTexts.put(key, text);
+				context.addPdfText(this, rowNumber, key + " (" + locale + ")", text);
 				count = 1;
 			}
 		}

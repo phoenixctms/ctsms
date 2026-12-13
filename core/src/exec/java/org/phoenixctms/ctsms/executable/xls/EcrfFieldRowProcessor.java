@@ -300,6 +300,9 @@ public class EcrfFieldRowProcessor extends RowProcessor {
 		ecrfFieldIn.setFieldId(getInputFieldId(inputFieldName));
 		ecrfFieldIn.setTitle(getTitle(values));
 		ecrfFieldIn.setComment(getComment(values));
+		context.addPdfText(this, rowNumber, "section", ecrfFieldIn.getSection());
+		context.addPdfText(this, rowNumber, "title", ecrfFieldIn.getTitle());
+		context.addPdfText(this, rowNumber, "comment", ecrfFieldIn.getComment());
 		ecrfFieldIn.setSeries(Boolean.parseBoolean(getSeries(values)));
 		ecrfFieldIn.setOptional(Boolean.parseBoolean(getOptional(values)));
 		ecrfFieldIn.setDisabled(Boolean.parseBoolean(getDisabled(values)));

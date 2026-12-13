@@ -301,6 +301,9 @@ public class EcrfRowProcessor extends RowProcessor {
 		ecrfIn.setExternalId(getExternalId(values));
 		ecrfIn.setTitle(getTitle(values));
 		ecrfIn.setDescription(getDescription(values));
+		context.addPdfText(this, rowNumber, "name", ecrfIn.getName());
+		context.addPdfText(this, rowNumber, "title", ecrfIn.getTitle());
+		context.addPdfText(this, rowNumber, "description", ecrfIn.getDescription());
 		ecrfIn.setProbandListStatusId(getProbandListStatusTypeId(getEnrollmentStatus(values)));
 		// sheets written before the column was there: not repeatable
 		ecrfIn.setRepeatable(Boolean.parseBoolean(getRepeatable(values)));

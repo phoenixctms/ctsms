@@ -522,6 +522,12 @@ public class InputFieldRowProcessor extends RowProcessor {
 		inputFieldIn.setTopComment(getTopComment(values));
 		inputFieldIn.setBottomComment(getBottomComment(values));
 		inputFieldIn.setValidationErrorMsg(CommonUtil.isEmptyString(getValidationErrorMsg(values)) ? null : getValidationErrorMsg(values));
+		context.addPdfText(this, rowNumber, "name", inputFieldIn.getName());
+		context.addPdfText(this, rowNumber, "title", inputFieldIn.getTitle());
+		context.addPdfText(this, rowNumber, "top comment", inputFieldIn.getTopComment());
+		context.addPdfText(this, rowNumber, "bottom comment", inputFieldIn.getBottomComment());
+		context.addPdfText(this, rowNumber, "text preset", inputFieldIn.getTextPreset());
+		context.addPdfText(this, rowNumber, "validation error message", inputFieldIn.getValidationErrorMsg());
 		InputFieldOutVO inputFieldVO = inputFieldService.addUpdateInputField(context.getAuth(), inputFieldIn,
 				((XlsImporter) context.getImporter()).getSelectionSetValueRowProcessor().getSelectionSetValues(name, fieldType));
 		jobOutput.println("input field '" + inputFieldVO.getName() + "' " + (inputFieldVO.getVersion() > 0l ? "updated" : "created"));

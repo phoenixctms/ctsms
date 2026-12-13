@@ -473,6 +473,10 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 			} else {
 				addOperationSuccessMessage(getUnchangedMessageCode());
 			}
+			// characters of the saved texts that the PDFs of input fields cannot print (the texts are saved anyway):
+			if (out != null && out.getMissingPdfGlyphs() != null && out.getMissingPdfGlyphs().size() > 0) {
+				Messages.addLocalizedMessage(FacesMessage.SEVERITY_WARN, MessageCodes.INPUT_FIELD_L10N_TEXT_MISSING_PDF_GLYPHS, String.join("; ", out.getMissingPdfGlyphs()));
+			}
 			loadMissingKeys();
 			keepMissingKeysPageInRange();
 			return UPDATE_OUTCOME;

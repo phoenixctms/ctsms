@@ -174,6 +174,13 @@ public final class PDFFonts {
 		}
 	}
 
+	/**
+	 * Whether the font can print the character, without reporting it.
+	 */
+	public static boolean hasGlyph(PDFont font, int codePoint) {
+		return hasGlyph(font, codePoint, false);
+	}
+
 	private static boolean hasGlyph(PDFont font, int codePoint, boolean report) {
 		Map<Integer, Boolean> fontGlyphs;
 		synchronized (glyphs) {

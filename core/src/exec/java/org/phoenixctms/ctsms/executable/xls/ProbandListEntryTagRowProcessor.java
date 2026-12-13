@@ -257,6 +257,8 @@ public class ProbandListEntryTagRowProcessor extends RowProcessor {
 		listEntryTagIn.setFieldId(getInputFieldId(inputFieldName));
 		listEntryTagIn.setTitle(getTitle(values));
 		listEntryTagIn.setComment(getComment(values));
+		context.addPdfText(this, rowNumber, "title", listEntryTagIn.getTitle());
+		context.addPdfText(this, rowNumber, "comment", listEntryTagIn.getComment());
 		listEntryTagIn.setOptional(Boolean.parseBoolean(getOptional(values)));
 		listEntryTagIn.setDisabled(Boolean.parseBoolean(getDisabled(values)));
 		listEntryTagIn.setExcelValue(Boolean.parseBoolean(getExcelValue(values)));

@@ -8,6 +8,7 @@ import java.io.InputStream;
 import java.lang.reflect.Method;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.Set;
 
 import org.phoenixctms.ctsms.Search;
@@ -21,6 +22,7 @@ import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.fileprocessors.xls.RowProcessor;
 import org.phoenixctms.ctsms.fileprocessors.xls.XlsImporterBase;
 import org.phoenixctms.ctsms.fileprocessors.xls.XlsImporterContext;
+import org.phoenixctms.ctsms.pdf.PDFGlyphCheck;
 import org.phoenixctms.ctsms.service.shared.FileService;
 import org.phoenixctms.ctsms.service.shared.InputFieldService;
 import org.phoenixctms.ctsms.util.ChunkedRemoveAll;
@@ -75,6 +77,21 @@ public class XlsImporter extends XlsImporterBase {
 			L10nTextRowProcessor processor = new L10nTextRowProcessor(bundle, inputFieldService);
 			setContext(processor, context, false);
 			readRows(context, context.getEncoding(), processor);
+		}
+	}
+
+	/**
+	 * Lists the characters of the imported texts that the fonts of the eCRF, inquiry and proband list attribute PDFs cannot
+	 * print (they print as a placeholder there). The import itself is not affected.
+	 */
+	protected void checkPdfGlyphs(XlsImporterContext context) {
+		Collection<PDFGlyphCheck.MissingGlyph> missing = PDFGlyphCheck.check(context.getPdfTexts());
+		if (missing.size() > 0) {
+			jobOutput.println("WARNING: " + missing.size() + " character(s) of the imported texts cannot be printed in PDFs with the configured fonts:");
+			Iterator<String> it = PDFGlyphCheck.toStrings(missing).iterator();
+			while (it.hasNext()) {
+				jobOutput.println(it.next());
+			}
 		}
 	}
 
@@ -135,6 +152,7 @@ public class XlsImporter extends XlsImporterBase {
 		context.setEntityId(trialId);
 		long rowCount = readRows(context, encoding, ecrfRowProcessor);
 		loadL10nTexts(context);
+		checkPdfGlyphs(context);
 		return rowCount;
 	}
 
@@ -145,6 +163,7 @@ public class XlsImporter extends XlsImporterBase {
 		long rowCount = readRows(context, encoding, inquiryRowProcessor);
 		inquiryRowProcessor.addUpdateInquiries();
 		loadL10nTexts(context);
+		checkPdfGlyphs(context);
 		return rowCount;
 	}
 
@@ -155,6 +174,7 @@ public class XlsImporter extends XlsImporterBase {
 		long rowCount = readRows(context, encoding, probandListEntryTagRowProcessor);
 		probandListEntryTagRowProcessor.addUpdateProbandListEntryTags();
 		loadL10nTexts(context);
+		checkPdfGlyphs(context);
 		return rowCount;
 	}
 
@@ -163,6 +183,7 @@ public class XlsImporter extends XlsImporterBase {
 		context.setAuth(auth);
 		long rowCount = readRows(context, encoding, inputFieldRowProcessor);
 		loadL10nTexts(context);
+		checkPdfGlyphs(context);
 		return rowCount;
 	}
 
