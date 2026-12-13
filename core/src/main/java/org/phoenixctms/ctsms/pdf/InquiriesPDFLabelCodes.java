@@ -26,5 +26,7 @@ public interface InquiriesPDFLabelCodes {
 	public static final String TRIAL_STATUS_TYPE_BLANK = "trial_status_type_blank";
 	public static final String CONTENT_TIMESTAMP_LABEL = "content_timestamp_label";
 	public static final String CONTENT_TIMESTAMP = "content_timestamp";
+	public static final String VISIT_TITLE_LABEL = "visit_title_label";
+	public static final String VISIT_TITLE = "visit_title";
 	public static final String MODIFIED_LABEL = "modified_label";
 }
