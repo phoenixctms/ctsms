@@ -2689,6 +2689,11 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 					console.log(resource + ': ' + textStatus + ((errorThrown != null && errorThrown.toString().length > 0) ? ' - ' + errorThrown.toString() : ''));
 				}
 				error = resource + ': ' + textStatus + ((errorThrown != null && errorThrown.toString().length > 0) ? ' - ' + errorThrown.toString() : '');
+				// a plain text response tells why the file was not found
+				if (jqXHR != null && jqXHR.responseText != null && jqXHR.responseText.length > 0
+						&& /^text\/plain/i.test(jqXHR.getResponseHeader('Content-Type') || '')) {
+					error = jqXHR.responseText;
+				}
 		    },
 		    success: function(data, textStatus, jqXHR) { 
 				if (FIELD_CALCULATION_DEBUG_LEVEL >= 1) {
