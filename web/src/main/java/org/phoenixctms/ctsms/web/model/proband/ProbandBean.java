@@ -1240,6 +1240,11 @@ public class ProbandBean extends ManagedBeanBase implements SexSelectorListener 
 	}
 
 	public void loadDuplicatesAjax() {
+		if (in.getPerson() && in.getBlinded()) {
+			// pseudonymous probands: aliases repeat across trials (site + number), so the dialog does not pop up by itself;
+			// the duplicates button still lists alias matches.
+			return;
+		}
 		RequestContext requestContext = RequestContext.getCurrentInstance();
 		try {
 			loadDuplicates();
