@@ -65,10 +65,12 @@ cpanm --notest DateTime::Format::Excel
 wget --no-verbose --tries=5 --waitretry=10 --retry-on-http-error=429,500,502,503,504 --no-check-certificate --content-disposition "https://github.com/phoenixctms/bulk-processor/archive/${1:-master}.tar.gz" -O /ctsms/bulk-processor.tar.gz
 tar -zxvf /ctsms/bulk-processor.tar.gz -C /ctsms/bulk_processor --strip-components 1
 perl /ctsms/bulk_processor/CTSMS/BulkProcessor/Projects/WebApps/minify.pl --folder=/ctsms/bulk_processor/CTSMS/BulkProcessor/Projects/WebApps/Signup
-mkdir /ctsms/bulk_processor/output
 chown ctsms:ctsms /ctsms/bulk_processor -R
 chmod 755 /ctsms/bulk_processor -R
-chmod 777 /ctsms/bulk_processor/output -R
+# the working folders of the bulk-processor projects (working_path of the config-default configs), outside /ctsms like install-debian:
+mkdir -p /var/lib/ctsms/bulk_processor
+chown ctsms:ctsms /var/lib/ctsms /var/lib/ctsms/bulk_processor
+chmod 777 /var/lib/ctsms/bulk_processor
 rm /ctsms/bulk-processor.tar.gz -f
 wget --no-verbose --tries=5 --waitretry=10 --retry-on-http-error=429,500,502,503,504 https://raw.githubusercontent.com/phoenixctms/install-debian/master/ecrfdataexport.sh -O /ctsms/ecrfdataexport.sh
 chown ctsms:ctsms /ctsms/ecrfdataexport.sh
