@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -299,23 +300,41 @@ public final class PDFGlyphCheck {
 	}
 
 	/**
-	 * The distinct fonts of the input field PDFs, by setting value (a standard font name or the file name of a TrueType font).
+	 * The distinct fonts of the input field PDFs (a standard font name, or the canonical path of a TrueType font file), by display name: the
+	 * standard font name or the file name, the path only if two different files have the same name.
 	 */
 	private static TreeMap<String, PDFont> loadFonts(PDDocument doc) throws Exception {
-		TreeMap<String, PDFont> fonts = new TreeMap<String, PDFont>();
+		LinkedHashMap<String, PDFont> fontsByName = new LinkedHashMap<String, PDFont>();
+		HashMap<String, Integer> fileNameCounts = new HashMap<String, Integer>();
 		Iterator<Entry<Bundle, String[]>> it = PDF_FONT_SETTINGS.entrySet().iterator();
 		while (it.hasNext()) {
 			Entry<Bundle, String[]> pdf = it.next();
 			for (int f = 0; f < pdf.getValue().length; f++) {
-				String fontName = Settings.getPDFFontName(pdf.getValue()[f], pdf.getKey(), null);
+				String fontName = Settings.getPDFFontName(pdf.getValue()[f], pdf.getKey(), null); // a file: its canonical path
 				if (CommonUtil.isEmptyString(fontName)) {
 					fontName = PDFPainterBase.DEFAULT_BASE_FONT;
 				}
-				String displayName = PDFFonts.isStandardFontName(fontName) ? fontName : new File(fontName).getName();
-				if (!fonts.containsKey(displayName)) {
-					fonts.put(displayName, PDFFonts.loadFont(fontName, doc, PDFPainterBase.DEFAULT_BASE_FONT));
+				if (!fontsByName.containsKey(fontName)) {
+					fontsByName.put(fontName, PDFFonts.loadFont(fontName, doc, PDFPainterBase.DEFAULT_BASE_FONT));
+					if (!PDFFonts.isStandardFontName(fontName)) {
+						String fileName = new File(fontName).getName();
+						fileNameCounts.put(fileName, fileNameCounts.containsKey(fileName) ? fileNameCounts.get(fileName) + 1 : 1);
+					}
 				}
 			}
+		}
+		TreeMap<String, PDFont> fonts = new TreeMap<String, PDFont>();
+		Iterator<Entry<String, PDFont>> fontIt = fontsByName.entrySet().iterator();
+		while (fontIt.hasNext()) {
+			Entry<String, PDFont> font = fontIt.next();
+			String displayName = font.getKey();
+			if (!PDFFonts.isStandardFontName(displayName)) {
+				String fileName = new File(displayName).getName();
+				if (fileNameCounts.get(fileName) == 1) {
+					displayName = fileName;
+				}
+			}
+			fonts.put(displayName, font.getValue());
 		}
 		return fonts;
 	}
