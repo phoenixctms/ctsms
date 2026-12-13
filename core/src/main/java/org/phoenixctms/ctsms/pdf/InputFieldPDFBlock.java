@@ -147,7 +147,7 @@ public abstract class InputFieldPDFBlock {
 	private String getInputFieldTopComment() {
 		String comment;
 		if (inputField.getLocalized()) {
-			comment = L10nUtil.getInputFieldComment(getLabelLocale(), inputField.getTopCommentL10nKey());
+			comment = CommonUtil.isEmptyString(inputField.getTopCommentL10nKey()) ? "" : L10nUtil.getInputFieldComment(getLabelLocale(), inputField.getTopCommentL10nKey());
 		} else {
 			comment = inputField.getTopCommentL10nKey();
 		}
@@ -162,7 +162,8 @@ public abstract class InputFieldPDFBlock {
 	private String getInputFieldBottomComment() {
 		String comment;
 		if (inputField.getLocalized()) {
-			comment = L10nUtil.getInputFieldComment(getLabelLocale(), inputField.getBottomCommentL10nKey());
+			comment = CommonUtil.isEmptyString(inputField.getBottomCommentL10nKey()) ? ""
+					: L10nUtil.getInputFieldComment(getLabelLocale(), inputField.getBottomCommentL10nKey());
 		} else {
 			comment = inputField.getBottomCommentL10nKey();
 		}
@@ -177,7 +178,7 @@ public abstract class InputFieldPDFBlock {
 	private String getInputFieldName() {
 		String name;
 		if (inputField.getLocalized()) {
-			name = L10nUtil.getInputFieldName(getLabelLocale(), inputField.getNameL10nKey());
+			name = CommonUtil.isEmptyString(inputField.getNameL10nKey()) ? "" : L10nUtil.getInputFieldName(getLabelLocale(), inputField.getNameL10nKey());
 		} else {
 			name = inputField.getNameL10nKey();
 		}
@@ -191,13 +192,14 @@ public abstract class InputFieldPDFBlock {
 	protected String getInputFieldTitle() {
 		String title;
 		if (inputField.getLocalized()) {
-			title = L10nUtil.getInputFieldTitle(getLabelLocale(), getTitleL10nKey());
+			// an empty key (e.g. no title of its own for the eCRF field) has no text, so the input field's title is used:
+			title = CommonUtil.isEmptyString(getTitleL10nKey()) ? "" : L10nUtil.getInputFieldTitle(getLabelLocale(), getTitleL10nKey());
 		} else {
 			title = getTitleL10nKey();
 		}
 		if (CommonUtil.isEmptyString(title)) {
 			if (inputField.getLocalized()) {
-				title = L10nUtil.getInputFieldTitle(getLabelLocale(), inputField.getTitleL10nKey());
+				title = CommonUtil.isEmptyString(inputField.getTitleL10nKey()) ? "" : L10nUtil.getInputFieldTitle(getLabelLocale(), inputField.getTitleL10nKey());
 			} else {
 				title = inputField.getTitleL10nKey();
 			}
@@ -219,7 +221,8 @@ public abstract class InputFieldPDFBlock {
 	private String getInputFieldValidationErrorMessage() {
 		String validationErrorMessage;
 		if (inputField.getLocalized()) {
-			validationErrorMessage = L10nUtil.getInputFieldValidationErrorMsg(getLabelLocale(), inputField.getValidationErrorMsgL10nKey());
+			validationErrorMessage = CommonUtil.isEmptyString(inputField.getValidationErrorMsgL10nKey()) ? ""
+					: L10nUtil.getInputFieldValidationErrorMsg(getLabelLocale(), inputField.getValidationErrorMsgL10nKey());
 		} else {
 			validationErrorMessage = inputField.getValidationErrorMsgL10nKey();
 		}
@@ -356,7 +359,8 @@ public abstract class InputFieldPDFBlock {
 					return inputField.getTextPreset();
 				} else {
 					if (inputField.isLocalized()) {
-						return L10nUtil.getInputFieldTextPreset(getLabelLocale(), inputField.getTextPresetL10nKey());
+						return CommonUtil.isEmptyString(inputField.getTextPresetL10nKey()) ? ""
+								: L10nUtil.getInputFieldTextPreset(getLabelLocale(), inputField.getTextPresetL10nKey());
 					} else {
 						return inputField.getTextPresetL10nKey();
 					}
