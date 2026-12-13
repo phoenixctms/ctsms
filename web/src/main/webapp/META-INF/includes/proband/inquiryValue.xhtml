@@ -95,7 +95,8 @@
 								<!-- "without visit" only if the trial has inquiries without visits -->
 								<f:selectItems value="#{inquiryValueBean.noVisitItems}"
 									var="noVisit" itemValue="#{noVisit}"
-									itemLabel="#{probandlabels.inquiry_value_inquiries_no_visit_label}" />
+									itemLabel="#{probandlabels.inquiry_value_inquiries_no_visit_label}"
+									itemLabelEscaped="true" />
 								<f:selectItems value="#{inquiryValueBean.visits}"
 									var="selectItem" itemLabel="#{selectItem.label}"
 									itemValue="#{selectItem.value}" />
