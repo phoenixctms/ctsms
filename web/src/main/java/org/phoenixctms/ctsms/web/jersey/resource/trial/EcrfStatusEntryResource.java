@@ -113,7 +113,7 @@ public class EcrfStatusEntryResource {
 	public Response renderEcrf(@PathParam("listEntryId") Long listEntryId, @PathParam("ecrfId") Long ecrfId,
 			@QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex, @QueryParam("blank") Boolean blank) throws AuthenticationException,
 			AuthorisationException, ServiceException {
-		ECRFPDFVO vo = WebUtil.getServiceLocator().getTrialService().renderEcrf(auth, listEntryId, ecrfId, visitId, repeatIndex, null, blank);
+		ECRFPDFVO vo = WebUtil.getServiceLocator().getTrialService().renderEcrf(auth, listEntryId, ecrfId, visitId, repeatIndex, null, blank != null && blank.booleanValue());
 		// http://stackoverflow.com/questions/9204287/how-to-return-a-png-image-from-jersey-rest-service-method-to-the-browser
 		// non-streamed
 		ResponseBuilder response = Response.ok(vo.getDocumentDatas(), vo.getContentType().getMimeType());
@@ -126,7 +126,7 @@ public class EcrfStatusEntryResource {
 	@Path("{listEntryId}/ecrfpdf/{ecrfId}")
 	public ECRFPDFVO renderEcrfHead(@PathParam("listEntryId") Long listEntryId, @PathParam("ecrfId") Long ecrfId,
 			@QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex, @QueryParam("blank") Boolean blank) throws AuthenticationException, AuthorisationException, ServiceException {
-		ECRFPDFVO result = WebUtil.getServiceLocator().getTrialService().renderEcrf(auth, listEntryId, ecrfId, visitId, repeatIndex, null, blank);
+		ECRFPDFVO result = WebUtil.getServiceLocator().getTrialService().renderEcrf(auth, listEntryId, ecrfId, visitId, repeatIndex, null, blank != null && blank.booleanValue());
 		result.setDocumentDatas(null);
 		return result;
 	}
@@ -136,7 +136,7 @@ public class EcrfStatusEntryResource {
 	@Path("{listEntryId}/ecrfpdf/{ecrfId}/head")
 	public ECRFPDFVO renderEcrfVO(@PathParam("listEntryId") Long listEntryId, @PathParam("ecrfId") Long ecrfId,
 			@QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex, @QueryParam("blank") Boolean blank) throws AuthenticationException, AuthorisationException, ServiceException {
-		ECRFPDFVO result = WebUtil.getServiceLocator().getTrialService().renderEcrf(auth, listEntryId, ecrfId, visitId, repeatIndex, null, blank);
+		ECRFPDFVO result = WebUtil.getServiceLocator().getTrialService().renderEcrf(auth, listEntryId, ecrfId, visitId, repeatIndex, null, blank != null && blank.booleanValue());
 		result.setDocumentDatas(null);
 		return result;
 	}
@@ -145,7 +145,7 @@ public class EcrfStatusEntryResource {
 	@Path("{listEntryId}/ecrfpdf")
 	public Response renderEcrfs(@PathParam("listEntryId") Long listEntryId,
 			@QueryParam("done") Boolean done, @QueryParam("blank") Boolean blank) throws AuthenticationException, AuthorisationException, ServiceException {
-		ECRFPDFVO vo = WebUtil.getServiceLocator().getTrialService().renderEcrfs(auth, null, listEntryId, null, null, null, null, null, done, null, null, null, blank);
+		ECRFPDFVO vo = WebUtil.getServiceLocator().getTrialService().renderEcrfs(auth, null, listEntryId, null, null, null, null, null, done, null, null, null, blank != null && blank.booleanValue());
 		// http://stackoverflow.com/questions/9204287/how-to-return-a-png-image-from-jersey-rest-service-method-to-the-browser
 		// non-streamed
 		ResponseBuilder response = Response.ok(vo.getDocumentDatas(), vo.getContentType().getMimeType());
@@ -158,7 +158,7 @@ public class EcrfStatusEntryResource {
 	@Path("{listEntryId}/ecrfpdf")
 	public ECRFPDFVO renderEcrfsHead(@PathParam("listEntryId") Long listEntryId,
 			@QueryParam("done") Boolean done, @QueryParam("blank") Boolean blank) throws AuthenticationException, AuthorisationException, ServiceException {
-		ECRFPDFVO result = WebUtil.getServiceLocator().getTrialService().renderEcrfs(auth, null, listEntryId, null, null, null, null, null, done, null, null, null, blank);
+		ECRFPDFVO result = WebUtil.getServiceLocator().getTrialService().renderEcrfs(auth, null, listEntryId, null, null, null, null, null, done, null, null, null, blank != null && blank.booleanValue());
 		result.setDocumentDatas(null);
 		return result;
 	}
@@ -168,7 +168,7 @@ public class EcrfStatusEntryResource {
 	@Path("{listEntryId}/ecrfpdf/head")
 	public ECRFPDFVO renderEcrfsVO(@PathParam("listEntryId") Long listEntryId,
 			@QueryParam("done") Boolean done, @QueryParam("blank") Boolean blank) throws AuthenticationException, AuthorisationException, ServiceException {
-		ECRFPDFVO result = WebUtil.getServiceLocator().getTrialService().renderEcrfs(auth, null, listEntryId, null, null, null, null, null, done, null, null, null, blank);
+		ECRFPDFVO result = WebUtil.getServiceLocator().getTrialService().renderEcrfs(auth, null, listEntryId, null, null, null, null, null, done, null, null, null, blank != null && blank.booleanValue());
 		result.setDocumentDatas(null);
 		return result;
 	}
