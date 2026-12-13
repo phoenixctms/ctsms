@@ -332,6 +332,24 @@ public class JobBean extends ManagedBeanBase {
 		return null;
 	}
 
+	public StreamedContent getJobFileStreamedContent(JobOutVO job) throws Exception {
+		if (job != null && job.getHasFile()) {
+			try {
+				JobFileVO file = WebUtil.getServiceLocator().getJobService().getJobFile(WebUtil.getAuthentication(), job.getId());
+				if (file.isDecrypted() && file.getDatas() != null) {
+					MimeTypeVO contentType = file.getContentType();
+					return new DefaultStreamedContent(new ByteArrayInputStream(file.getDatas()), contentType == null ? null : contentType.getMimeType(), file.getFileName());
+				}
+			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+				throw e;
+			} catch (AuthenticationException e) {
+				WebUtil.publishException(e);
+				throw e;
+			}
+		}
+		return null;
+	}
+
 	public Integer getUploadSizeLimit() {
 		return uploadSizeLimit;
 	}

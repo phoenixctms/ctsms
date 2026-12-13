@@ -141,6 +141,17 @@
 					</ui:include>
 				</p:column>
 
+				<p:column style="white-space:nowrap;">
+					<p:commandLink immediate="true" ajax="false"
+						rendered="#{job.vo.hasFile}"
+						styleClass="ctsms-field-icon ctsms-mimetype-unknown"
+						title="#{labels.file_download_tooltip}">
+						<h:outputText value="#{labels.download_link_label}" />
+						<p:fileDownload
+							value="#{jobBean.getJobFileStreamedContent(job.vo)}" />
+					</p:commandLink>
+				</p:column>
+
 				<p:column sortBy="#{job.vo.modifiedTimestamp}"
 					filterBy="#{job.vo.modifiedTimestamp}">
 					<f:facet name="header">
