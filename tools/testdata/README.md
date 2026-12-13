@@ -16,13 +16,14 @@ never committed. Scratch output goes to `work/` (git-ignored).
 | `pdf_unicode_values.py <trial> <department> <proband category>` | Adds a (fictitious) proband to that trial and fills every eCRF field, inquiry and proband list attribute with Czech, Latvian, Lithuanian and German text. |
 | `fetch_pdfs.py <out> --list-entries ... --probands ...` | Downloads the eCRF, inquiry and proband list attribute PDFs, filled and blank. |
 | `ComparePdfs.java <folder A> <folder B>` | Compares the PDFs of two folders: page counts and the text lines of each page (lines that differ only in digits, like print timestamps, count as equal). |
+| `PdfToPng.java <file.pdf> [dpi] [folder]` | Renders the pages of a PDF to PNG files, to look at an export. |
 | `XlsDump.java <file.xls> [rows]` | Prints the sheets of an .xls file, e.g. to check a generated or exported setup sheet. |
 
 ## Class paths
 
 - jxl (`PdfUnicodeSetup.java`, `XlsDump.java`): `~/.m2/repository/net/sourceforge/jexcelapi/jxl/2.6.12/jxl-2.6.12.jar`. Write
   .xls files with jxl's default `WorkbookSettings`: with `Cp1252` settings jxl fails in `WriteAccessRecord`.
-- PDFBox (`ComparePdfs.java`): `mvn -q -f core/pom.xml dependency:build-classpath -Dmdep.outputFile=work/cp.txt`, then
+- PDFBox (`ComparePdfs.java`, `PdfToPng.java`): `mvn -q -f core/pom.xml dependency:build-classpath -Dmdep.outputFile=work/cp.txt`, then
   `java -cp "$(cat work/cp.txt)" ComparePdfs.java ...`.
 
 ## Example: PDF test trial
