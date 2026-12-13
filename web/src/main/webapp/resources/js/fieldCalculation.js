@@ -2654,7 +2654,11 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 	// loads a public file of the trial by its logical path and file name (eg. "/scripts/utils.js"), so the
 	// expression needs no file ID and keeps working in a copy of the trial
 	function _loadExpressionUtilsByPath(mask, logicalPath) {
+		// inquiry forms hold the trial, eCRF and proband list attribute forms the proband list entry
 		var trial = mask["$trial"];
+		if (trial == null && mask["$listEntry"] != null) {
+			trial = mask["$listEntry"].trial;
+		}
 		if (trial == null) {
 			throw 'loadExpressionUtilsByPath(' + logicalPath + '): no trial';
 		}
