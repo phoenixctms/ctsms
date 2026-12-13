@@ -8,6 +8,12 @@
 	vertical-align: top;
 }
 
+/* new-site form: the password requirements span the password rows; the cell takes the right part of the width, so the
+   requirements start where they do on the password tab (there the right column of a two column grid) */
+.ctsms-department-requirements-cell {
+	width: 45%;
+}
+
 .ctsms-department-name-l10n-key-usages {
 	color: #868686;
 }
