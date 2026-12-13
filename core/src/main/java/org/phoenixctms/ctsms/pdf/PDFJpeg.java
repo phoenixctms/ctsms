@@ -148,12 +148,13 @@ public class PDFJpeg {
 			} catch (Exception e) {
 			}
 			// scale down to fit the max width and height, keeping the aspect ratio (the ink is drawn already):
-			float width = pixelToPoints(image.getImage().getWidth(), dpi);
-			float height = pixelToPoints(image.getImage().getHeight(), dpi);
-			if (width > 0.0f && height > 0.0f) {
-				float factor = Math.min(maxWidth != null && maxWidth > 0.0f ? maxWidth / width : 1.0f, maxHeight != null && maxHeight > 0.0f ? maxHeight / height : 1.0f);
+			float widthPoints = pixelToPoints(image.getImage().getWidth(), dpi);
+			float heightPoints = pixelToPoints(image.getImage().getHeight(), dpi);
+			if (widthPoints > 0.0f && heightPoints > 0.0f) {
+				float factor = Math.min(maxWidth != null && maxWidth > 0.0f ? maxWidth / widthPoints : 1.0f,
+						maxHeight != null && maxHeight > 0.0f ? maxHeight / heightPoints : 1.0f);
 				if (factor < 1.0f) {
-					scaleImage(image, width * factor, height * factor, dpi);
+					scaleImage(image, widthPoints * factor, heightPoints * factor, dpi);
 				}
 			}
 		}
