@@ -97,7 +97,8 @@ public class PDFImprinter {
 	}
 
 	private PDPageContentStream openContentStream(PDPage page, boolean setPageSize, boolean applyPageOrientation) throws IOException {
-		contentStream = new PDPageContentStream(doc, page, AppendMode.APPEND, false);
+		// reset the graphics state: a template page may leave e.g. a character spacing (Tc) set, which the text would inherit
+		contentStream = new PDPageContentStream(doc, page, AppendMode.APPEND, false, true);
 		if (painter != null) {
 			PDRectangle pageSize = page.getMediaBox();
 			if (PageOrientation.LANDSCAPE.equals(painter.getPageOrientation())) {
