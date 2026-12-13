@@ -148,6 +148,7 @@ public class EcrfFieldBean extends ManagedBeanBase {
 			initIn();
 			initSets();
 			addOperationSuccessMessage("ecrfFieldInputMessages", MessageCodes.ADD_OPERATION_SUCCESSFUL);
+			WebUtil.addMissingPdfGlyphsMessage("ecrfFieldInputMessages", out.getMissingPdfGlyphs());
 			return ADD_OUTCOME;
 		} catch (AuthorisationException | ServiceException | IllegalArgumentException e) {
 			in.copy(backup);
@@ -751,6 +752,7 @@ public class EcrfFieldBean extends ManagedBeanBase {
 			initIn();
 			initSets();
 			addOperationSuccessMessage("ecrfFieldInputMessages", MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
+			WebUtil.addMissingPdfGlyphsMessage("ecrfFieldInputMessages", out.getMissingPdfGlyphs());
 			return UPDATE_OUTCOME;
 		} catch (AuthorisationException | ServiceException | IllegalArgumentException e) {
 			in.copy(backup);

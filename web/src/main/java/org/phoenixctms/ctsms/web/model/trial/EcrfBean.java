@@ -198,6 +198,7 @@ public class EcrfBean extends ManagedBeanBase {
 			initSets();
 			matrix.loadMatrix();
 			addOperationSuccessMessage(MessageCodes.ADD_OPERATION_SUCCESSFUL);
+			WebUtil.addMissingPdfGlyphsMessage(out.getMissingPdfGlyphs());
 			return ADD_OUTCOME;
 		} catch (ServiceException | IllegalArgumentException | AuthorisationException e) {
 			in.copy(backup);
@@ -494,6 +495,7 @@ public class EcrfBean extends ManagedBeanBase {
 			initSets();
 			matrix.loadMatrix();
 			addOperationSuccessMessage(MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
+			WebUtil.addMissingPdfGlyphsMessage(out.getMissingPdfGlyphs());
 			return UPDATE_OUTCOME;
 		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			in.copy(backup);

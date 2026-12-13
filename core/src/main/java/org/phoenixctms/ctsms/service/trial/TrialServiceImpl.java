@@ -125,6 +125,7 @@ import org.phoenixctms.ctsms.js.FieldCalculation;
 import org.phoenixctms.ctsms.js.ValidationError;
 import org.phoenixctms.ctsms.pdf.EcrfPDFPainter;
 import org.phoenixctms.ctsms.pdf.EcrfSpecificationPDFPainter;
+import org.phoenixctms.ctsms.pdf.PDFGlyphCheck;
 import org.phoenixctms.ctsms.pdf.PDFImprinter;
 import org.phoenixctms.ctsms.pdf.PDFPainterFactory;
 import org.phoenixctms.ctsms.security.CipherText;
@@ -3187,6 +3188,8 @@ public class TrialServiceImpl
 		ecrf = ecrfDao.create(ecrf);
 		ECRFOutVO result = ecrfDao.toECRFOutVO(ecrf);
 		ServiceUtil.logSystemMessage(ecrf.getTrial(), result.getTrial(), now, user, SystemMessageCodes.ECRF_CREATED, result, null, this.getJournalEntryDao());
+		// characters the eCRF, inquiry and proband list attribute PDFs cannot print (a warning, the change is saved):
+		result.setMissingPdfGlyphs(PDFGlyphCheck.getMissingCharacters(newEcrf.getName(), newEcrf.getTitle(), newEcrf.getDescription()));
 		return result;
 	}
 
@@ -3194,7 +3197,10 @@ public class TrialServiceImpl
 	protected ECRFFieldOutVO handleAddEcrfField(AuthenticationVO auth, ECRFFieldInVO newEcrfField) throws Exception {
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
-		return addEcrfField(newEcrfField, now, user);
+		ECRFFieldOutVO result = addEcrfField(newEcrfField, now, user);
+		// characters the eCRF, inquiry and proband list attribute PDFs cannot print (a warning, the change is saved):
+		result.setMissingPdfGlyphs(PDFGlyphCheck.getMissingCharacters(newEcrfField.getSection(), newEcrfField.getTitle(), newEcrfField.getComment()));
+		return result;
 	}
 
 	@Override
@@ -3298,7 +3304,10 @@ public class TrialServiceImpl
 			throws Exception {
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
-		return addInquiry(newInquiry, now, user);
+		InquiryOutVO result = addInquiry(newInquiry, now, user);
+		// characters the eCRF, inquiry and proband list attribute PDFs cannot print (a warning, the change is saved):
+		result.setMissingPdfGlyphs(PDFGlyphCheck.getMissingCharacters(newInquiry.getCategory(), newInquiry.getTitle(), newInquiry.getComment()));
+		return result;
 	}
 
 	@Override
@@ -3388,7 +3397,10 @@ public class TrialServiceImpl
 			AuthenticationVO auth, ProbandListEntryTagInVO newProbandListEntryTag) throws Exception {
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
-		return addProbandListEntryTag(newProbandListEntryTag, now, user);
+		ProbandListEntryTagOutVO result = addProbandListEntryTag(newProbandListEntryTag, now, user);
+		// characters the eCRF, inquiry and proband list attribute PDFs cannot print (a warning, the change is saved):
+		result.setMissingPdfGlyphs(PDFGlyphCheck.getMissingCharacters(newProbandListEntryTag.getTitle(), newProbandListEntryTag.getComment()));
+		return result;
 	}
 
 	@Override
@@ -10144,6 +10156,8 @@ public class TrialServiceImpl
 		ecrfDao.update(ecrf);
 		ECRFOutVO result = ecrfDao.toECRFOutVO(ecrf);
 		ServiceUtil.logSystemMessage(ecrf.getTrial(), result.getTrial(), now, user, SystemMessageCodes.ECRF_UPDATED, result, original, this.getJournalEntryDao());
+		// characters the eCRF, inquiry and proband list attribute PDFs cannot print (a warning, the change is saved):
+		result.setMissingPdfGlyphs(PDFGlyphCheck.getMissingCharacters(modifiedEcrf.getName(), modifiedEcrf.getTitle(), modifiedEcrf.getDescription()));
 		return result;
 	}
 
@@ -10161,6 +10175,8 @@ public class TrialServiceImpl
 		ecrfFieldDao.update(ecrfField);
 		ECRFFieldOutVO result = ecrfFieldDao.toECRFFieldOutVO(ecrfField);
 		ServiceUtil.logSystemMessage(ecrfField.getTrial(), result.getTrial(), now, user, SystemMessageCodes.ECRF_FIELD_UPDATED, result, original, this.getJournalEntryDao());
+		// characters the eCRF, inquiry and proband list attribute PDFs cannot print (a warning, the change is saved):
+		result.setMissingPdfGlyphs(PDFGlyphCheck.getMissingCharacters(modifiedEcrfField.getSection(), modifiedEcrfField.getTitle(), modifiedEcrfField.getComment()));
 		return result;
 	}
 
@@ -10245,6 +10261,8 @@ public class TrialServiceImpl
 		inquiryDao.update(inquiry);
 		InquiryOutVO result = inquiryDao.toInquiryOutVO(inquiry);
 		ServiceUtil.logSystemMessage(inquiry.getTrial(), result.getTrial(), now, user, SystemMessageCodes.INQUIRY_UPDATED, result, original, this.getJournalEntryDao());
+		// characters the eCRF, inquiry and proband list attribute PDFs cannot print (a warning, the change is saved):
+		result.setMissingPdfGlyphs(PDFGlyphCheck.getMissingCharacters(modifiedInquiry.getCategory(), modifiedInquiry.getTitle(), modifiedInquiry.getComment()));
 		return result;
 	}
 
@@ -10374,6 +10392,8 @@ public class TrialServiceImpl
 		ProbandListEntryTagOutVO result = probandListEntryTagDao.toProbandListEntryTagOutVO(probandListEntryTag);
 		ServiceUtil.logSystemMessage(probandListEntryTag.getTrial(), result.getTrial(), now, user, SystemMessageCodes.PROBAND_LIST_ENTRY_TAG_UPDATED, result, original,
 				this.getJournalEntryDao());
+		// characters the eCRF, inquiry and proband list attribute PDFs cannot print (a warning, the change is saved):
+		result.setMissingPdfGlyphs(PDFGlyphCheck.getMissingCharacters(modifiedProbandListEntryTag.getTitle(), modifiedProbandListEntryTag.getComment()));
 		return result;
 	}
 

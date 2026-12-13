@@ -31,6 +31,7 @@ import java.util.TimeZone;
 import java.util.regex.Pattern;
 
 import javax.faces.FacesException;
+import javax.faces.application.FacesMessage;
 import javax.faces.component.UIComponent;
 import javax.faces.context.FacesContext;
 import javax.faces.convert.Converter;
@@ -5524,6 +5525,27 @@ public final class WebUtil {
 			return result;
 		} else {
 			return getNoProbandPickedMessage();
+		}
+	}
+
+	/**
+	 * A warning for the characters of a saved text that the eCRF, inquiry and proband list attribute PDFs cannot print
+	 * (missingPdfGlyphs of the save result); nothing if there are none.
+	 */
+	public static void addMissingPdfGlyphsMessage(Collection<String> missingPdfGlyphs) {
+		addMissingPdfGlyphsMessage(null, missingPdfGlyphs);
+	}
+
+	/**
+	 * The same for an editor whose messages go to a messages component (clientId), like its success message.
+	 */
+	public static void addMissingPdfGlyphsMessage(String clientId, Collection<String> missingPdfGlyphs) {
+		if (missingPdfGlyphs != null && missingPdfGlyphs.size() > 0) {
+			if (clientId != null) {
+				Messages.addLocalizedMessageClientId(clientId, FacesMessage.SEVERITY_WARN, MessageCodes.MISSING_PDF_GLYPHS, String.join("; ", missingPdfGlyphs));
+			} else {
+				Messages.addLocalizedMessage(FacesMessage.SEVERITY_WARN, MessageCodes.MISSING_PDF_GLYPHS, String.join("; ", missingPdfGlyphs));
+			}
 		}
 	}
 

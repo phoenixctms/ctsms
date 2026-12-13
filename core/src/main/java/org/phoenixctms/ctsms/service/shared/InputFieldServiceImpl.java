@@ -1026,6 +1026,8 @@ public class InputFieldServiceImpl
 		inputField = inputFieldDao.create(inputField);
 		InputFieldOutVO result = inputFieldDao.toInputFieldOutVO(inputField);
 		ServiceUtil.logSystemMessage(inputField, result, now, user, SystemMessageCodes.INPUT_FIELD_CREATED, result, null, this.getJournalEntryDao());
+		// characters the eCRF, inquiry and proband list attribute PDFs cannot print (a warning, the change is saved):
+		result.setMissingPdfGlyphs(PDFGlyphCheck.getMissingCharacters(newInputField.getName(), newInputField.getTitle(), newInputField.getTopComment(), newInputField.getBottomComment(), newInputField.getTextPreset(), newInputField.getValidationErrorMsg()));
 		return result;
 	}
 
@@ -1045,6 +1047,8 @@ public class InputFieldServiceImpl
 		InputFieldSelectionSetValueOutVO result = selectionSetValueDao.toInputFieldSelectionSetValueOutVO(selectionSetValue);
 		ServiceUtil.logSystemMessage(selectionSetValue.getField(), result.getField(), now, user, SystemMessageCodes.SELECTION_SET_VALUE_CREATED, result, null,
 				this.getJournalEntryDao());
+		// characters the eCRF, inquiry and proband list attribute PDFs cannot print (a warning, the change is saved):
+		result.setMissingPdfGlyphs(PDFGlyphCheck.getMissingCharacters(newSelectionSetValue.getName(), newSelectionSetValue.getRow(), newSelectionSetValue.getColumn()));
 		return result;
 	}
 
@@ -1604,6 +1608,8 @@ public class InputFieldServiceImpl
 		inputFieldDao.update(inputField);
 		InputFieldOutVO result = inputFieldDao.toInputFieldOutVO(inputField);
 		ServiceUtil.logSystemMessage(inputField, result, now, user, SystemMessageCodes.INPUT_FIELD_UPDATED, result, original, this.getJournalEntryDao());
+		// characters the eCRF, inquiry and proband list attribute PDFs cannot print (a warning, the change is saved):
+		result.setMissingPdfGlyphs(PDFGlyphCheck.getMissingCharacters(modifiedInputField.getName(), modifiedInputField.getTitle(), modifiedInputField.getTopComment(), modifiedInputField.getBottomComment(), modifiedInputField.getTextPreset(), modifiedInputField.getValidationErrorMsg()));
 		return result;
 	}
 
@@ -1629,6 +1635,8 @@ public class InputFieldServiceImpl
 		InputFieldSelectionSetValueOutVO result = selectionSetValueDao.toInputFieldSelectionSetValueOutVO(selectionSetValue);
 		ServiceUtil.logSystemMessage(selectionSetValue.getField(), result.getField(), now, user, SystemMessageCodes.SELECTION_SET_VALUE_UPDATED, result, original,
 				this.getJournalEntryDao());
+		// characters the eCRF, inquiry and proband list attribute PDFs cannot print (a warning, the change is saved):
+		result.setMissingPdfGlyphs(PDFGlyphCheck.getMissingCharacters(modifiedSelectionSetValue.getName(), modifiedSelectionSetValue.getRow(), modifiedSelectionSetValue.getColumn()));
 		return result;
 	}
 
