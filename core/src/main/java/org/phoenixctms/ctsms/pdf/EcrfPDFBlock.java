@@ -3,10 +3,12 @@ package org.phoenixctms.ctsms.pdf;
 import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.font.PDFont;
 import org.phoenixctms.ctsms.adapt.InputFieldValueStringAdapterBase;
 import org.phoenixctms.ctsms.domain.ECRFDaoImpl;
 import org.phoenixctms.ctsms.enumeration.Color;
@@ -320,6 +322,8 @@ public class EcrfPDFBlock extends InputFieldPDFBlock {
 			return getListEntryTagValueBlock().getPartUnitCount(cursor);
 		} else if (BlockType.INPUT_FIELD.equals(type)) {
 			return super.getPartUnitCount(cursor);
+		} else if (BlockType.AUDIT_TRAIL_VALUE.equals(type) || BlockType.FIELD_STATUS_ENTRY.equals(type)) {
+			return PDFUtil.wrapText(getLogTextFont(cursor), PDFUtil.FontSize.SMALL, getLogText(), getLogTextWidth(cursor)).size();
 		}
 		return 0;
 	}
@@ -333,8 +337,43 @@ public class EcrfPDFBlock extends InputFieldPDFBlock {
 		if (to != null && BlockType.INPUT_FIELD.equals(type)) {
 			// the audit trail follows the last part only
 			part.hasNext = false;
+		} else if (to != null && (BlockType.AUDIT_TRAIL_VALUE.equals(type) || BlockType.FIELD_STATUS_ENTRY.equals(type))) {
+			// the entry goes on with its next part
+			part.hasNext = true;
 		}
 		return part;
+	}
+
+	/**
+	 * The old value of an audit trail entry, or the comment of a field status entry.
+	 */
+	private String getLogText() {
+		if (BlockType.AUDIT_TRAIL_VALUE.equals(type)) {
+			return INPUT_FIELD_VALUE_ADAPTER.toString(auditTrailValue);
+		} else if (BlockType.FIELD_STATUS_ENTRY.equals(type)) {
+			return fieldStatusEntry.getComment();
+		}
+		return null;
+	}
+
+	private PDFont getLogTextFont(InputFieldPDFBlockCursor cursor) {
+		return BlockType.FIELD_STATUS_ENTRY.equals(type) ? cursor.getFontC() : cursor.getFontA();
+	}
+
+	private float getLogTextWidth(InputFieldPDFBlockCursor cursor) throws Exception {
+		float x = cursor.getBlockIndentedX() + getXFieldColumnIndent() + getXFrameIndent();
+		return cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - x - getXFrameIndent();
+	}
+
+	/**
+	 * The lines of the old value or comment in this part of a log entry split across pages.
+	 */
+	private String getLogTextPart(String text, InputFieldPDFBlockCursor cursor) throws Exception {
+		if (isFirstPart() && isLastPart()) {
+			return text;
+		}
+		ArrayList<String> lines = PDFUtil.wrapText(getLogTextFont(cursor), PDFUtil.FontSize.SMALL, text, getLogTextWidth(cursor));
+		return PDFUtil.getLinesText(lines.subList(Math.min(partFrom, lines.size()), partTo == null ? lines.size() : Math.min(partTo, lines.size())));
 	}
 
 	@Override
@@ -991,14 +1030,15 @@ public class EcrfPDFBlock extends InputFieldPDFBlock {
 								cursor.getFontA(),
 								PDFUtil.FontSize.SMALL,
 								getTextColor(),
-								INPUT_FIELD_VALUE_ADAPTER.toString(auditTrailValue),
+								getLogTextPart(getLogText(), cursor),
 								x + getXFieldColumnIndent() + getXFrameIndent(),
 								y,
 								PDFUtil.Alignment.TOP_LEFT,
-								cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - (x + getXFieldColumnIndent() + getXFrameIndent()) - getXFrameIndent(),
+								getLogTextWidth(cursor),
 								TextDecoration.STRIKE_THROUGH))
 						+ getYFrameIndent();
-				y -= Math.max(PDFUtil.renderMultilineText(
+				// the user and the reason for change on the last part of an entry split across pages:
+				y -= !isLastPart() ? 0.0f : Math.max(PDFUtil.renderMultilineText(
 						contentStream,
 						cursor.getFontA(),
 						PDFUtil.FontSize.TINY,
@@ -1047,13 +1087,13 @@ public class EcrfPDFBlock extends InputFieldPDFBlock {
 								cursor.getFontC(),
 								PDFUtil.FontSize.SMALL,
 								getTextColor(),
-								fieldStatusEntry.getComment(),
+								getLogTextPart(getLogText(), cursor),
 								x + getXFieldColumnIndent() + getXFrameIndent(),
 								y,
 								PDFUtil.Alignment.TOP_LEFT,
-								cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - (x + getXFieldColumnIndent() + getXFrameIndent()) - getXFrameIndent()))
+								getLogTextWidth(cursor)))
 						+ getYFrameIndent();
-				y -= PDFUtil.renderTextLine(
+				y -= !isLastPart() ? 0.0f : PDFUtil.renderTextLine(
 						contentStream,
 						cursor.getFontA(),
 						PDFUtil.FontSize.TINY,

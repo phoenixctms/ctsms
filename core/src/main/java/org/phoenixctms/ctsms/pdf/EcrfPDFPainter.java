@@ -459,12 +459,20 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 	}
 
 	/**
+	 * Fields and their audit trail and status entries can be split across pages.
+	 */
+	private static boolean isSplittable(EcrfPDFBlock block) {
+		return BlockType.INPUT_FIELD.equals(block.getType()) || BlockType.LIST_ENTRY_TAG_VALUE.equals(block.getType())
+				|| BlockType.AUDIT_TRAIL_VALUE.equals(block.getType()) || BlockType.FIELD_STATUS_ENTRY.equals(block.getType());
+	}
+
+	/**
 	 * The height available for a field block on an empty page, below the headers drawPageBreakNewPage repeats.
 	 */
 	private float getEmptyPageCapacity(EcrfPDFBlock block) throws Exception {
 		float pageCapacity = pageHeight - Settings.getFloat(EcrfPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.BLOCKS_UPPER_MARGIN)
 				- Settings.getFloat(EcrfPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
-		if (BlockType.INPUT_FIELD.equals(block.getType())) {
+		if (!BlockType.LIST_ENTRY_TAG_VALUE.equals(block.getType())) {
 			EcrfPDFBlock[] headers = new EcrfPDFBlock[] { cursor.getEcrfBlock(), cursor.getSectionBlock(), cursor.getIndexBlock() };
 			for (int i = 0; i < headers.length; i++) {
 				if (headers[i] != null) {
@@ -481,8 +489,7 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 	 */
 	private float getKeepWithHeight(EcrfPDFBlock block) throws Exception {
 		float height = block.getHeight(cursor);
-		if ((BlockType.INPUT_FIELD.equals(block.getType()) || BlockType.LIST_ENTRY_TAG_VALUE.equals(block.getType()))
-				&& block.getPartUnitCount(cursor) - block.getPartFrom() > 1 && height >= getEmptyPageCapacity(block)) {
+		if (isSplittable(block) && block.getPartUnitCount(cursor) - block.getPartFrom() > 1 && height >= getEmptyPageCapacity(block)) {
 			return block.getPart(block.getPartFrom(), block.getPartFrom() + 1).getHeight(cursor);
 		}
 		return height;
@@ -491,7 +498,7 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 	@Override
 	public void splitNextBlock() throws Exception {
 		final EcrfPDFBlock block = blocks.get(blockIndex);
-		if (!BlockType.INPUT_FIELD.equals(block.getType()) && !BlockType.LIST_ENTRY_TAG_VALUE.equals(block.getType())) {
+		if (!isSplittable(block)) {
 			return;
 		}
 		int count = block.getPartUnitCount(cursor);
