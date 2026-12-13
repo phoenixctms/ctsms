@@ -37,9 +37,11 @@
 #  ## another ctsms REST API of the site (default: the one of config.cfg), and its realm
 #  uri: ''
 #  realm: ''
-#  ## the signup users per language. secret: a file on the Signup host with username= and password= lines, read with
-#  ## each request, which ctsms updates after a password change of the user (instead of password, or secret:<name>)
+#  ## the signup users per language, with their password. Instead of password (not both), secret: a file in
+#  ## /ctsms/secrets of the Signup host with username= and password= lines, read with each request, which ctsms
+#  ## updates after a password change of the user (Signup on the ctsms host only)
 #  credentials:
 #    en: # name
 #      username: 'my_site_signup_en'
+#      password: ''
 #      secret: 'signup/my_site_signup_en'
