@@ -43,8 +43,9 @@ def main():
     proband = call('POST', 'proband', {'person': True, 'blinded': False, 'firstName': 'Žaneta', 'lastName': 'Čermáková-Ķēniņa',
                                        'dateOfBirth': '1980-05-17 00:00:00', 'gender': 'FEMALE', 'departmentId': department_id,
                                        'categoryId': category_id, 'comment': 'PDF Unicode test proband (fictitious)'})
-    entries = rows(call('GET', 'trial/%d/list/probandlistentry' % trial_id))
-    entry = call('POST', 'probandlistentry', {'trialId': trial_id, 'probandId': proband['id'], 'position': len(entries) + 1})
+    # total=true: all list entries of the trial (the parameter is required)
+    entries = call('GET', 'trial/%d/list/probandlistentry?total=true' % trial_id)
+    entry = call('POST', 'probandlistentry', {'trialId': trial_id, 'probandId': proband['id'], 'position': entries['psf']['totalCount'] + 1})
     print('proband %d, list entry %d' % (proband['id'], entry['id']))
 
     values = []
