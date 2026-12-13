@@ -345,6 +345,44 @@ function _highlightText(jq) {
   };
 })();
 
+// A widget inside a hidden container (e.g. a collapsed fieldset) is rendered when the container is shown, by an onshow handler
+// of the container's widget. But the widgets of a page part are created in document order, the container's own widget last,
+// so after an ajax update the html editor of a collapsed fieldset found no fieldset widget and was never rendered.
+// Handlers for a container without widget wait on its element, and the container's widget takes them over.
+function addHiddenContainerOnshowHandler(jq, handler) {
+  var hiddenParent = jq.parents('.ui-hidden-container:first'), hiddenParentWidget = hiddenParent.data('widget');
+  if (hiddenParentWidget) {
+    hiddenParentWidget.addOnshowHandler(handler);
+  } else {
+    hiddenParent.data('pendingOnshowHandlers', (hiddenParent.data('pendingOnshowHandlers') || []).concat([ handler ]));
+  }
+}
+
+(function() {
+  var init = PrimeFaces.widget.Fieldset.prototype.init;
+  PrimeFaces.widget.Fieldset.prototype.init = function(cfg) {
+    init.call(this, cfg);
+    var pending = this.jq.data('pendingOnshowHandlers');
+    if (pending) {
+      this.jq.removeData('pendingOnshowHandlers');
+      this.onshowHandlers = this.onshowHandlers.concat(pending);
+    }
+  };
+})();
+
+PrimeFaces.widget.Editor.prototype.init = function(cfg) {
+  PrimeFaces.widget.BaseWidget.prototype.init.call(this, cfg);
+  this.jqInput = $(this.jqId + '_input');
+  var _self = this;
+  if (this.jq.is(':visible')) {
+    this.render();
+  } else {
+    addHiddenContainerOnshowHandler(this.jq, function() {
+      return _self.render();
+    });
+  }
+};
+
 // Selecting a button unchecked the previous one with a "change" event, so the ajax behaviour sent a first request without
 // any value ("" for the page number of the paginator, a NullPointerException on the int setter), before the request with
 // the new value. Uncheck the previous button silently and fire "change" for the selected one only.
