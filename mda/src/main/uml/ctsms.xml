@@ -69994,6 +69994,19 @@
 										</modelExtension>
 									</xmi:Extension>
 								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1797180097416_687475_29603' name='signupSecret' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_877505_40'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Boolean' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1797180097431_806766_29604' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1797180097460_524566_29605' visibility='public'/>
+								</ownedParameter>
 							</ownedOperation>
 							<ownedOperation xmi:type='uml:Operation' xmi:id='_17_0_1_90a0291_1335812003787_702655_3666' name='setPassword' visibility='public'>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1335881139538_746194_7290' name='return' visibility='public' direction='return' type='_17_0_1_90a0291_1336475218944_248242_9129'/>
