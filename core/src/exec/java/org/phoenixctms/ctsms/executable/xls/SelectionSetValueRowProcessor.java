@@ -1,6 +1,7 @@
 package org.phoenixctms.ctsms.executable.xls;
 
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.NoSuchElementException;
@@ -36,6 +37,8 @@ public class SelectionSetValueRowProcessor extends RowProcessor {
 	private int inkRegionsColumnIndex;
 	private HashMap<String, InputField> inputFieldMap;
 	private HashMap<String, Set<InputFieldSelectionSetValueInVO>> selectionSetValueMap;
+	// the rows of the selection set values read, for the texts the PDFs print (checked when the value is imported with its field)
+	private IdentityHashMap<InputFieldSelectionSetValueInVO, Long> rowNumbers;
 	@Autowired
 	protected InputFieldDao inputFieldDao;
 	@Autowired
@@ -47,6 +50,7 @@ public class SelectionSetValueRowProcessor extends RowProcessor {
 		acceptCommentsIndex = 0;
 		inputFieldMap = new HashMap<String, InputField>();
 		selectionSetValueMap = new HashMap<String, Set<InputFieldSelectionSetValueInVO>>();
+		rowNumbers = new IdentityHashMap<InputFieldSelectionSetValueInVO, Long>();
 	}
 
 	public void clearInputField(String fieldName) {
@@ -96,7 +100,8 @@ public class SelectionSetValueRowProcessor extends RowProcessor {
 		LinkedHashSet<InputFieldSelectionSetValueInVO> result = new LinkedHashSet<InputFieldSelectionSetValueInVO>(selectionSetValues.size());
 		Iterator<InputFieldSelectionSetValueInVO> it = selectionSetValues.iterator();
 		while (it.hasNext()) {
-			InputFieldSelectionSetValueInVO selectionSetValueIn = new InputFieldSelectionSetValueInVO(it.next());
+			InputFieldSelectionSetValueInVO read = it.next();
+			InputFieldSelectionSetValueInVO selectionSetValueIn = new InputFieldSelectionSetValueInVO(read);
 			if (InputFieldType.SKETCH.equals(fieldType)) {
 				String inkRegions = selectionSetValueIn.getColumn();
 				selectionSetValueIn.setInkRegions(CommonUtil.isEmptyString(inkRegions) ? null : CommonUtil.stringToInkValue(inkRegions));
@@ -107,6 +112,12 @@ public class SelectionSetValueRowProcessor extends RowProcessor {
 				selectionSetValueIn.setInkRegions(null);
 			}
 			result.add(selectionSetValueIn);
+			Long rowNumber = rowNumbers.get(read);
+			if (rowNumber != null) {
+				context.addPdfText(this, rowNumber, "name", selectionSetValueIn.getName());
+				context.addPdfText(this, rowNumber, "row", selectionSetValueIn.getRow());
+				context.addPdfText(this, rowNumber, "column", selectionSetValueIn.getColumn());
+			}
 		}
 		return result;
 	}
@@ -136,6 +147,7 @@ public class SelectionSetValueRowProcessor extends RowProcessor {
 		inkRegionsColumnIndex = INK_REGIONS_COLUMN_INDEX;
 		inputFieldMap.clear();
 		selectionSetValueMap.clear();
+		rowNumbers.clear();
 	}
 
 	@Override
@@ -186,9 +198,6 @@ public class SelectionSetValueRowProcessor extends RowProcessor {
 		selectionSetValueIn.setStrokesId(strokesIdOrRow);
 		selectionSetValueIn.setRow(strokesIdOrRow);
 		selectionSetValueIn.setColumn(inkRegionsOrColumn);
-		context.addPdfText(this, rowNumber, "name", selectionSetValueIn.getName());
-		context.addPdfText(this, rowNumber, "row", selectionSetValueIn.getRow());
-		context.addPdfText(this, rowNumber, "column", selectionSetValueIn.getColumn());
 		selectionSetValueIn.setInkRegions(null);
 		Set<InputFieldSelectionSetValueInVO> selectionSetValues;
 		if (selectionSetValueMap.containsKey(fieldName)) {
@@ -198,6 +207,7 @@ public class SelectionSetValueRowProcessor extends RowProcessor {
 			selectionSetValueMap.put(fieldName, selectionSetValues);
 		}
 		if (selectionSetValues.add(selectionSetValueIn)) {
+			rowNumbers.put(selectionSetValueIn, rowNumber);
 			jobOutput.println("selection set value for field '" + fieldName + "' read: " + value);
 			return 1;
 		} else {

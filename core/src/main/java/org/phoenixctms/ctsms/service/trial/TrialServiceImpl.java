@@ -3189,7 +3189,7 @@ public class TrialServiceImpl
 		ECRFOutVO result = ecrfDao.toECRFOutVO(ecrf);
 		ServiceUtil.logSystemMessage(ecrf.getTrial(), result.getTrial(), now, user, SystemMessageCodes.ECRF_CREATED, result, null, this.getJournalEntryDao());
 		// characters the eCRF, inquiry and proband list attribute PDFs cannot print (a warning, the change is saved):
-		result.setMissingPdfGlyphs(PDFGlyphCheck.getMissingCharacters(newEcrf.getName(), newEcrf.getTitle(), newEcrf.getDescription()));
+		result.setMissingPdfGlyphs(PDFGlyphCheck.getMissingCharacters(newEcrf.getName(), newEcrf.getTitle(), newEcrf.getDescription(), newEcrf.getRevision()));
 		return result;
 	}
 
@@ -10157,7 +10157,7 @@ public class TrialServiceImpl
 		ECRFOutVO result = ecrfDao.toECRFOutVO(ecrf);
 		ServiceUtil.logSystemMessage(ecrf.getTrial(), result.getTrial(), now, user, SystemMessageCodes.ECRF_UPDATED, result, original, this.getJournalEntryDao());
 		// characters the eCRF, inquiry and proband list attribute PDFs cannot print (a warning, the change is saved):
-		result.setMissingPdfGlyphs(PDFGlyphCheck.getMissingCharacters(modifiedEcrf.getName(), modifiedEcrf.getTitle(), modifiedEcrf.getDescription()));
+		result.setMissingPdfGlyphs(PDFGlyphCheck.getMissingCharacters(modifiedEcrf.getName(), modifiedEcrf.getTitle(), modifiedEcrf.getDescription(), modifiedEcrf.getRevision()));
 		return result;
 	}
 

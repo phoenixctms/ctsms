@@ -3,7 +3,15 @@
 //
 package org.phoenixctms.ctsms.pdf;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
 import java.lang.reflect.Constructor;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -144,5 +152,43 @@ public class PDFGlyphCheckTest {
 		}
 		Assert.assertEquals(check("a", PRINTABLE, "b", MISSING), expected);
 		Assert.assertEquals(PDFGlyphCheck.getFontLoads(), loads + 2);
+	}
+
+	@Test
+	public void testFontFilesWithTheSameName() throws Exception {
+		// two different TrueType fonts configured by path, with the same file name: both are checked, listed by their paths
+		File dir = Files.createTempDirectory("pdfglyphchecktest").toFile();
+		dir.deleteOnExit(); // registered first, deleted last
+		File a = copyFont("LiberationSans-Regular.ttf", new File(dir, "a"));
+		File b = copyFont("LiberationMono-Bold.ttf", new File(dir, "b"));
+		File testClasses = new File(PDFGlyphCheckTest.class.getResource("/pdfglyphchecktest.properties").toURI()).getParentFile();
+		File bundle = new File(testClasses, "pdfglyphchecktest-files.properties");
+		Writer writer = new OutputStreamWriter(new FileOutputStream(bundle), StandardCharsets.ISO_8859_1);
+		try {
+			writer.write("font_a=" + a.getCanonicalPath().replace("\\", "/") + "\nfont_b=" + b.getCanonicalPath().replace("\\", "/") + "\n");
+		} finally {
+			writer.close();
+		}
+		try {
+			setFontSettings(settings, "pdfglyphchecktest-files");
+			Assert.assertEquals(check("b", "\u10E5"), Arrays.asList(line("\u10E5 (U+10E5)", a.getCanonicalPath() + ", " + b.getCanonicalPath() + ", Helvetica", "b")));
+		} finally {
+			setFontSettings(settings, "pdfglyphchecktest");
+			bundle.delete();
+		}
+	}
+
+	private static File copyFont(String fileName, File dir) throws Exception {
+		dir.mkdirs();
+		dir.deleteOnExit();
+		File file = new File(dir, "same.ttf");
+		InputStream is = PDFFonts.class.getResourceAsStream("/org/phoenixctms/ctsms/pdf/fonts/" + fileName);
+		try {
+			Files.copy(is, file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+		} finally {
+			is.close();
+		}
+		file.deleteOnExit();
+		return file;
 	}
 }
