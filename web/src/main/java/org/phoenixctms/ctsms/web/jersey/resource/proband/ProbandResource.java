@@ -318,7 +318,7 @@ public final class ProbandResource extends ServiceResourceBase {
 	public InquiriesPDFVO renderInquiriesHead(@PathParam("id") Long id, @QueryParam("active") Boolean active, @QueryParam("active_signup") Boolean activeSignup,
 			@QueryParam("blank") Boolean blank)
 			throws AuthenticationException, AuthorisationException, ServiceException {
-		InquiriesPDFVO result = WebUtil.getServiceLocator().getProbandService().renderInquiries(auth, null, id, active, activeSignup, blank);
+		InquiriesPDFVO result = WebUtil.getServiceLocator().getProbandService().renderInquiries(auth, null, id, active, activeSignup, blank != null && blank.booleanValue());
 		result.setDocumentDatas(null);
 		return result;
 	}
@@ -329,7 +329,7 @@ public final class ProbandResource extends ServiceResourceBase {
 	public InquiriesPDFVO renderInquiriesHead(@PathParam("id") Long id, @PathParam("trialId") Long trialId, @QueryParam("active") Boolean active,
 			@QueryParam("active_signup") Boolean activeSignup, @QueryParam("blank") Boolean blank)
 			throws AuthenticationException, AuthorisationException, ServiceException {
-		InquiriesPDFVO result = WebUtil.getServiceLocator().getProbandService().renderInquiries(auth, trialId, id, active, activeSignup, blank);
+		InquiriesPDFVO result = WebUtil.getServiceLocator().getProbandService().renderInquiries(auth, trialId, id, active, activeSignup, blank != null && blank.booleanValue());
 		result.setDocumentDatas(null);
 		return result;
 	}
