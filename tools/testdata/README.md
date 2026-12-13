@@ -23,7 +23,8 @@ never committed. Scratch output goes to `work/` (git-ignored).
 
 - jxl (`PdfUnicodeSetup.java`, `XlsDump.java`): `~/.m2/repository/net/sourceforge/jexcelapi/jxl/2.6.12/jxl-2.6.12.jar`. Write
   .xls files with jxl's default `WorkbookSettings`: with `Cp1252` settings jxl fails in `WriteAccessRecord`.
-- PDFBox (`ComparePdfs.java`, `PdfToPng.java`): `mvn -q -f core/pom.xml dependency:build-classpath -Dmdep.outputFile=work/cp.txt`, then
+- PDFBox (`ComparePdfs.java`, `PdfToPng.java`), run in `tools/testdata`:
+  `mvn -q -f ../../core/pom.xml dependency:build-classpath -Dmdep.outputFile="$PWD/work/cp.txt"`, then
   `java -cp "$(cat work/cp.txt)" ComparePdfs.java ...`.
 
 ## Example: PDF test trial

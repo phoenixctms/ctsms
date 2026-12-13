@@ -43,9 +43,11 @@ def main():
     proband = call('POST', 'proband', {'person': True, 'blinded': False, 'firstName': 'Žaneta', 'lastName': 'Čermáková-Ķēniņa',
                                        'dateOfBirth': '1980-05-17 00:00:00', 'gender': 'FEMALE', 'departmentId': department_id,
                                        'categoryId': category_id, 'comment': 'PDF Unicode test proband (fictitious)'})
+    # after the last position (positions can have gaps, so not the entry count): the entry with the highest position;
     # total=true: all list entries of the trial (the parameter is required)
-    entries = call('GET', 'trial/%d/list/probandlistentry?total=true' % trial_id)
-    entry = call('POST', 'probandlistentry', {'trialId': trial_id, 'probandId': proband['id'], 'position': entries['psf']['totalCount'] + 1})
+    last = rows(call('GET', 'trial/%d/list/probandlistentry?total=true&d=position&s=1' % trial_id))
+    position = (last[0]['position'] if last else 0) + 1
+    entry = call('POST', 'probandlistentry', {'trialId': trial_id, 'probandId': proband['id'], 'position': position})
     print('proband %d, list entry %d' % (proband['id'], entry['id']))
 
     values = []

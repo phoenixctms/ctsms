@@ -191,11 +191,12 @@ public final class PDFFonts {
 					result = true;
 				} catch (IllegalArgumentException | IOException e) {
 					result = false;
-					if (report) {
-						reportMissingGlyph(font, codePoint);
-					}
 				}
 				fontGlyphs.put(codePoint, result);
+			}
+			// also when the result was cached by a probe that did not report (the placeholder itself); repeats are suppressed there
+			if (report && !result) {
+				reportMissingGlyph(font, codePoint);
 			}
 			return result;
 		}
