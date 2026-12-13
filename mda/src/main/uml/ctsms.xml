@@ -66690,6 +66690,19 @@
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796217458763_138821_22143' visibility='public'/>
 								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1797181951872_901366_24202' name='passwordSecret' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_877505_40'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Boolean' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1797181951881_460930_24203' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1797181951929_385376_24204' visibility='public'/>
+								</ownedParameter>
 							</ownedOperation>
 							<ownedOperation xmi:type='uml:Operation' xmi:id='_17_0_1_90a0291_1796217458773_955534_22144' name='updateDepartment' visibility='public'>
 								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1796217458782_705206_22145' name='return' visibility='public' direction='return' type='_17_0_1_90a0291_1796216284287_124345_28857'/>
@@ -66846,6 +66859,19 @@
 										</modelExtension>
 									</xmi:Extension>
 									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1796217459872_127191_22192' visibility='public'/>
+								</ownedParameter>
+								<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1797181951970_518348_24205' name='passwordSecret' visibility='public'>
+									<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_877505_40'>
+										<xmi:Extension extender='MagicDraw UML 17.0'>
+											<referenceExtension referentPath='datatype::Boolean' referentType='DataType'/>
+										</xmi:Extension>
+									</type>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<modelExtension>
+											<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1797181951997_487165_24206' visibility='public' value='1'/>
+										</modelExtension>
+									</xmi:Extension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1797181952013_720847_24207' visibility='public'/>
 								</ownedParameter>
 							</ownedOperation>
 							<ownedOperation xmi:type='uml:Operation' xmi:id='_17_0_1_90a0291_1796217459900_728173_22193' name='getDepartmentPasswordPolicy' visibility='public'>

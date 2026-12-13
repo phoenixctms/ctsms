@@ -52,8 +52,8 @@ public class ErrorLogger implements ThrowsAdvice {
 	// (the fields of value objects are masked by OmittedFields). ErrorLoggerTest checks that the methods exist.
 	final static HashMap<String, int[]> PROTECTED_PARAMETERS = new HashMap<String, int[]>();
 	static {
-		addProtectedParameters(DepartmentService.class, "addDepartment", 3, 2);
-		addProtectedParameters(DepartmentService.class, "changeDepartmentPassword", 4, 2, 3);
+		addProtectedParameters(DepartmentService.class, "addDepartment", 4, 2);
+		addProtectedParameters(DepartmentService.class, "changeDepartmentPassword", 5, 2, 3);
 		addProtectedParameters(ProbandService.class, "getProbandDuplicates", 6, 1, 2, 3);
 		addProtectedParameters(ProbandService.class, "updateProbandDepartment", 5, 3, 4);
 		addProtectedParameters(ProbandService.class, "updateProband", 7, 2, 3);

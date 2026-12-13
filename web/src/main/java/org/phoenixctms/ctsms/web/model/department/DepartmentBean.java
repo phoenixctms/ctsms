@@ -17,6 +17,7 @@ import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.js.JsUtil;
+import org.phoenixctms.ctsms.security.CredentialSecretRefresh;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.vo.DepartmentAssociationCountsVO;
 import org.phoenixctms.ctsms.vo.DepartmentInVO;
@@ -73,6 +74,7 @@ public class DepartmentBean extends ManagedBeanBase {
 	private DepartmentOutVO out;
 	private String newPassword;
 	private String passwordConfirmation;
+	private boolean passwordSecret;
 	private PasswordPolicyVO passwordPolicy;
 	private ArrayList<String> nameL10nKeyUsages;
 	private HashMap<String, Object> tabCountMap;
@@ -95,7 +97,8 @@ public class DepartmentBean extends ManagedBeanBase {
 			return ERROR_OUTCOME;
 		}
 		try {
-			out = WebUtil.getServiceLocator().getDepartmentService().addDepartment(WebUtil.getAuthentication(), in, newPassword);
+			out = WebUtil.getServiceLocator().getDepartmentService().addDepartment(WebUtil.getAuthentication(), in, newPassword,
+					isPasswordSecretAvailable() && passwordSecret ? Boolean.TRUE : null);
 			clearPasswords();
 			initIn();
 			initSets();
@@ -151,6 +154,28 @@ public class DepartmentBean extends ManagedBeanBase {
 	private void clearPasswords() {
 		newPassword = null;
 		passwordConfirmation = null;
+		passwordSecret = false;
+	}
+
+	/**
+	 * A new site's password can be written to the secret departments/&lt;name l10n key&gt;: the ctsms host has a secrets
+	 * directory.
+	 */
+	public boolean isPasswordSecretAvailable() {
+		return CredentialSecretRefresh.isSecretStoreAvailable();
+	}
+
+	public String getPasswordSecretName() {
+		String name = CredentialSecretRefresh.getDepartmentPasswordSecretName(in != null ? in.getNameL10nKey() : null);
+		return name != null ? name : CredentialSecretRefresh.DEPARTMENT_PASSWORD_SECRET_PREFIX + "...";
+	}
+
+	public boolean isPasswordSecret() {
+		return passwordSecret;
+	}
+
+	public void setPasswordSecret(boolean passwordSecret) {
+		this.passwordSecret = passwordSecret;
 	}
 
 	@Override

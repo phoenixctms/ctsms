@@ -305,7 +305,7 @@ public class ToolsServiceImpl
 		this.getDepartmentDao().refresh(department, LockMode.PESSIMISTIC_WRITE);
 		ServiceUtil.changeDepartmentPassword(department, plainNewDepartmentPassword, plainOldDepartmentPassword, new Timestamp(System.currentTimeMillis()), null,
 				this.getDepartmentDao(), this.getUserDao(), this.getKeyPairDao(), this.getPasswordDao(), this.getJournalEntryDao());
-		credentialSecretRefresh.afterDepartmentPasswordChange(department, plainNewDepartmentPassword);
+		credentialSecretRefresh.afterDepartmentPasswordChange(department, plainNewDepartmentPassword, null);
 	}
 
 	@Override

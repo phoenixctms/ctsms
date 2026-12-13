@@ -8,6 +8,7 @@ import javax.faces.bean.ViewScoped;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
+import org.phoenixctms.ctsms.security.CredentialSecretRefresh;
 import org.phoenixctms.ctsms.vo.DepartmentOutVO;
 import org.phoenixctms.ctsms.vo.PasswordPolicyVO;
 import org.phoenixctms.ctsms.web.model.ManagedBeanBase;
@@ -31,6 +32,8 @@ public class DepartmentPasswordBean extends ManagedBeanBase {
 	private String oldPassword;
 	private String newPassword;
 	private String passwordConfirmation;
+	private String nameL10nKey;
+	private boolean passwordSecret;
 	private PasswordPolicyVO passwordPolicy;
 
 	public DepartmentPasswordBean() {
@@ -49,6 +52,8 @@ public class DepartmentPasswordBean extends ManagedBeanBase {
 	protected String changeAction(Long id) {
 		departmentId = id;
 		out = null;
+		DepartmentOutVO department = id != null ? WebUtil.getDepartmentOut(id) : null;
+		nameL10nKey = department != null ? department.getNameL10nKey() : null;
 		clearPasswords();
 		return CHANGE_OUTCOME;
 	}
@@ -57,6 +62,27 @@ public class DepartmentPasswordBean extends ManagedBeanBase {
 		oldPassword = null;
 		newPassword = null;
 		passwordConfirmation = null;
+		passwordSecret = CredentialSecretRefresh.isDepartmentPasswordSecretExisting(nameL10nKey);
+	}
+
+	/**
+	 * The password secret departments/&lt;name l10n key&gt; can be written: the ctsms host has a secrets directory and the
+	 * name l10n key is a valid secret name.
+	 */
+	public boolean isPasswordSecretAvailable() {
+		return getPasswordSecretName() != null && CredentialSecretRefresh.isSecretStoreAvailable();
+	}
+
+	public String getPasswordSecretName() {
+		return CredentialSecretRefresh.getDepartmentPasswordSecretName(nameL10nKey);
+	}
+
+	public boolean isPasswordSecret() {
+		return passwordSecret;
+	}
+
+	public void setPasswordSecret(boolean passwordSecret) {
+		this.passwordSecret = passwordSecret;
 	}
 
 	public String getNewPassword() {
@@ -136,7 +162,8 @@ public class DepartmentPasswordBean extends ManagedBeanBase {
 			return ERROR_OUTCOME;
 		}
 		try {
-			out = WebUtil.getServiceLocator().getDepartmentService().changeDepartmentPassword(WebUtil.getAuthentication(), departmentId, newPassword, oldPassword);
+			out = WebUtil.getServiceLocator().getDepartmentService().changeDepartmentPassword(WebUtil.getAuthentication(), departmentId, newPassword, oldPassword,
+					isPasswordSecretAvailable() ? passwordSecret : null);
 			clearPasswords();
 			addOperationSuccessMessage(MessageCodes.DEPARTMENT_PASSWORD_CHANGED);
 			return UPDATE_OUTCOME;

@@ -46,8 +46,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <li>a department name l10n key rename: departments/&lt;old key&gt; becomes departments/&lt;new key&gt;.</li>
  * </ul>
  * Only existing secrets are updated, none is created, except the Signup secret signup/&lt;user name&gt; (username= and
- * password= lines, read by a Signup on this host): an admin setting a user's password chooses to write it (created or
- * overwritten) or to delete it. The secrets are written after the change is committed,
+ * password= lines, read by a Signup on this host) and the department password secret departments/&lt;name l10n key&gt;:
+ * an admin setting the password chooses to write it (created or overwritten) or to delete it. The secrets are written after the change is committed,
  * so a change that is rolled back leaves them alone; each is read again then and changed only if it still exists and
  * still matches (e.g. not deleted or replaced meanwhile). A secret that cannot be written does not undo the change: the
  * outcome of each secret is journaled (user or department journal) and logged, never its value. Without a secrets
@@ -75,31 +75,14 @@ public class CredentialSecretRefresh {
 	 * The name of the Signup secret of a user, signup/&lt;user name&gt;, or null if the user name is no valid secret name.
 	 */
 	public static String getSignupSecretName(String userName) {
-		if (userName == null) {
-			return null;
-		}
-		String name = SIGNUP_SECRET_PREFIX + userName;
-		try {
-			SecretStore.checkName(name);
-		} catch (IllegalArgumentException e) {
-			return null;
-		}
-		return name;
+		return getSecretName(SIGNUP_SECRET_PREFIX, userName);
 	}
 
 	/**
 	 * @return true if the Signup secret signup/&lt;user name&gt; exists
 	 */
 	public static boolean isSignupSecretExisting(String userName) {
-		String name = getSignupSecretName(userName);
-		if (name == null || !isSecretStoreAvailable()) {
-			return false;
-		}
-		try {
-			return SecretStore.exists(name);
-		} catch (IOException e) {
-			return false;
-		}
+		return isSecretExisting(getSignupSecretName(userName));
 	}
 
 	public static boolean isSecretStoreAvailable() {
@@ -157,6 +140,63 @@ public class CredentialSecretRefresh {
 	}
 
 	/**
+	 * A secret written with the given value, created or overwritten.
+	 */
+	private static SecretChange writeSecret(String name, String value) {
+		return () -> {
+			String code = SecretStore.exists(name) ? SystemMessageCodes.CREDENTIAL_SECRET_UPDATED : SystemMessageCodes.CREDENTIAL_SECRET_WRITTEN;
+			SecretStore.setSecret(name, value);
+			return code;
+		};
+	}
+
+	/**
+	 * A secret deleted if it exists.
+	 */
+	private static SecretChange deleteSecret(String name) {
+		return () -> SecretStore.delete(name) ? SystemMessageCodes.CREDENTIAL_SECRET_DELETED : null;
+	}
+
+	/**
+	 * The name of the password secret of a department, departments/&lt;name l10n key&gt; (read by the account creator),
+	 * or null if the key is no valid secret name.
+	 */
+	public static String getDepartmentPasswordSecretName(String nameL10nKey) {
+		return getSecretName(DEPARTMENT_PASSWORD_SECRET_PREFIX, nameL10nKey);
+	}
+
+	/**
+	 * @return true if the password secret departments/&lt;name l10n key&gt; exists
+	 */
+	public static boolean isDepartmentPasswordSecretExisting(String nameL10nKey) {
+		return isSecretExisting(getDepartmentPasswordSecretName(nameL10nKey));
+	}
+
+	private static String getSecretName(String prefix, String suffix) {
+		if (suffix == null) {
+			return null;
+		}
+		String name = prefix + suffix;
+		try {
+			SecretStore.checkName(name);
+		} catch (IllegalArgumentException e) {
+			return null;
+		}
+		return name;
+	}
+
+	private static boolean isSecretExisting(String name) {
+		if (name == null || !isSecretStoreAvailable()) {
+			return false;
+		}
+		try {
+			return SecretStore.exists(name);
+		} catch (IOException e) {
+			return false;
+		}
+	}
+
+	/**
 	 * The secrets the caller can read, by name; the others are logged.
 	 */
 	private static LinkedHashMap<String, String> readSecrets(String reason) throws IOException {
@@ -180,24 +220,58 @@ public class CredentialSecretRefresh {
 	}
 
 	/**
-	 * To be called in the transaction of a department password change, after the change.
+	 * To be called in the transaction that created a department.
+	 *
+	 * @param passwordSecret
+	 *            true: the password secret departments/&lt;name l10n key&gt; is written with the department password
+	 *            (created or overwritten), otherwise nothing happens
 	 */
-	public void afterDepartmentPasswordChange(Department department, String plainNewDepartmentPassword) {
+	public void afterDepartmentCreate(Department department, String plainDepartmentPassword, Boolean passwordSecret) {
+		if (passwordSecret == null || !passwordSecret || !isSecretStoreAvailable()) {
+			return;
+		}
+		String name = getDepartmentPasswordSecretName(department.getNameL10nKey());
+		if (name == null) {
+			logger.warn("name l10n key {} is no valid secret name, no department password secret written after the creation of department {}", department.getNameL10nKey(),
+					department.getId());
+			return;
+		}
+		LinkedHashMap<String, SecretChange> changes = new LinkedHashMap<String, SecretChange>();
+		changes.put(name, writeSecret(name, plainDepartmentPassword));
+		writeAfterCommit(changes, null, department.getId(), getModifiedUserId(), "the creation of department " + department.getId());
+	}
+
+	/**
+	 * To be called in the transaction of a department password change, after the change.
+	 *
+	 * @param passwordSecret
+	 *            true: the password secret departments/&lt;name l10n key&gt; is written with the new password (created or
+	 *            overwritten), false: it is deleted if it exists, null: it is updated if it exists
+	 */
+	public void afterDepartmentPasswordChange(Department department, String plainNewDepartmentPassword, Boolean passwordSecret) {
 		if (!isSecretStoreAvailable()) {
 			return;
 		}
-		String name = DEPARTMENT_PASSWORD_SECRET_PREFIX + department.getNameL10nKey();
-		try {
-			SecretStore.checkName(name);
-			if (!SecretStore.exists(name)) {
-				return;
-			}
-		} catch (IOException | IllegalArgumentException e) {
+		String name = getDepartmentPasswordSecretName(department.getNameL10nKey());
+		if (name == null) {
 			// the l10n key is no valid secret name: no secret to keep in step
 			return;
 		}
 		LinkedHashMap<String, SecretChange> changes = new LinkedHashMap<String, SecretChange>();
-		changes.put(name, update(name, current -> plainNewDepartmentPassword));
+		if (passwordSecret == null) {
+			try {
+				if (!SecretStore.exists(name)) {
+					return;
+				}
+			} catch (IOException e) {
+				return;
+			}
+			changes.put(name, update(name, current -> plainNewDepartmentPassword));
+		} else if (passwordSecret) {
+			changes.put(name, writeSecret(name, plainNewDepartmentPassword));
+		} else {
+			changes.put(name, deleteSecret(name));
+		}
 		writeAfterCommit(changes, null, department.getId(), getModifiedUserId(), "the password change of department " + department.getId());
 	}
 
@@ -346,16 +420,11 @@ public class CredentialSecretRefresh {
 		}
 		if (signupSecretName != null) {
 			if (signupSecret) {
-				String userName = user.getName();
-				changes.put(signupSecretName, () -> {
-					String code = SecretStore.exists(signupSecretName) ? SystemMessageCodes.CREDENTIAL_SECRET_UPDATED : SystemMessageCodes.CREDENTIAL_SECRET_WRITTEN;
-					// two lines without a trailing line break, like the Signup secrets written with DBTool -ss:
-					SecretStore.setSecret(signupSecretName, CoreUtil.CREDENTIAL_SECRET_USERNAME_KEY + "=" + userName + "\n"
-							+ CoreUtil.CREDENTIAL_SECRET_PASSWORD_KEY + "=" + plainNewPassword);
-					return code;
-				});
+				// two lines without a trailing line break, like the Signup secrets written with DBTool -ss:
+				changes.put(signupSecretName, writeSecret(signupSecretName, CoreUtil.CREDENTIAL_SECRET_USERNAME_KEY + "=" + user.getName() + "\n"
+						+ CoreUtil.CREDENTIAL_SECRET_PASSWORD_KEY + "=" + plainNewPassword));
 			} else {
-				changes.put(signupSecretName, () -> SecretStore.delete(signupSecretName) ? SystemMessageCodes.CREDENTIAL_SECRET_DELETED : null);
+				changes.put(signupSecretName, deleteSecret(signupSecretName));
 			}
 		}
 		writeAfterCommit(changes, user.getId(), null, getModifiedUserId(), reason);
