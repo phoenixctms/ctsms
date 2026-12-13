@@ -92,9 +92,10 @@
 								label="#{probandlabels.inquiry_value_inquiries_visit}"
 								styleClass="ctsms-control-larger">
 								<f:converter converterId="ctsms.ID" />
-								<f:selectItem
-									itemLabel="#{probandlabels.inquiry_value_inquiries_no_visit_label}"
-									itemValue="#{applicationScopeBean.noSelectionValue}" />
+								<!-- "without visit" only if the trial has inquiries without visits -->
+								<f:selectItems value="#{inquiryValueBean.noVisitItems}"
+									var="noVisit" itemValue="#{noVisit}"
+									itemLabel="#{probandlabels.inquiry_value_inquiries_no_visit_label}" />
 								<f:selectItems value="#{inquiryValueBean.visits}"
 									var="selectItem" itemLabel="#{selectItem.label}"
 									itemValue="#{selectItem.value}" />

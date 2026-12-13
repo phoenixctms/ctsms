@@ -3,9 +3,11 @@ package org.phoenixctms.ctsms.web.model.proband;
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 
 import javax.annotation.PostConstruct;
 import javax.faces.application.FacesMessage;
@@ -56,6 +58,7 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 	private Long inquiryValuesCount;
 	private Object[] totalCounts;
 	private ArrayList<SelectItem> visits;
+	private boolean inquiriesWithoutVisit;
 
 	public InquiryValueBean() {
 		super();
@@ -67,6 +70,7 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 		totalCounts = new Object[3];
 		trials = new ArrayList<SelectItem>();
 		visits = new ArrayList<SelectItem>();
+		inquiriesWithoutVisit = true;
 	}
 
 	@Override
@@ -244,14 +248,25 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 		return probandListEntry != null ? CommonUtil.getInquirySignupUrl(probandListEntry.getInquirySignupUrl(), visitId) : null;
 	}
 
+	/**
+	 * The "without visit" item of the visit menu: only if the selected trial has inquiries without visits.
+	 */
+	public List<String> getNoVisitItems() {
+		return inquiriesWithoutVisit ? Collections.singletonList(CommonUtil.NO_SELECTION_VALUE) : Collections.<String> emptyList();
+	}
+
 	private void loadVisits() {
 		visits.clear();
+		inquiriesWithoutVisit = true;
 		if (trialId != null) {
 			try {
 				Iterator<VisitOutVO> it = WebUtil.getServiceLocator().getProbandService().getInquiryVisits(WebUtil.getAuthentication(), trialId, true, null).iterator();
 				while (it.hasNext()) {
 					VisitOutVO visit = it.next();
 					visits.add(new SelectItem(Long.toString(visit.getId()), visit.getTitle()));
+				}
+				if (visits.size() > 0) {
+					inquiriesWithoutVisit = WebUtil.getServiceLocator().getProbandService().getInquiryCount(WebUtil.getAuthentication(), trialId, (Long) null, true, null) > 0l;
 				}
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			} catch (AuthenticationException e) {
@@ -269,13 +284,17 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 				visitId = null;
 			}
 		}
+		if (visitId == null && !inquiriesWithoutVisit && visits.size() > 0) {
+			// all inquiries have visits: the first visit instead of an empty form (and a Signup link without inquiries)
+			visitId = Long.valueOf((String) visits.get(0).getValue());
+		}
 	}
 
 	/**
-	 * The visit the subject is scheduled for today is preselected, if it is exactly one.
+	 * The visit the subject is scheduled for today is preselected, if it is exactly one. Else the visit stays the one
+	 * loadVisits chose (none, or the first if all inquiries have visits).
 	 */
 	private void preselectVisit() {
-		visitId = null;
 		if (trialId != null && probandId != null && visits.size() > 0) {
 			try {
 				Collection<VisitOutVO> scheduledVisits = WebUtil.getServiceLocator().getProbandService().getScheduledInquiryVisits(WebUtil.getAuthentication(), trialId,
@@ -407,8 +426,9 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 		probandAddresses = loadProbandAddresses();
 		Long selectedVisitId = visitId;
 		loadVisits();
-		if (selectedVisitId != null && visitId == null) {
-			// the selected visit lost its inquiries meanwhile: show the inquiries without visit
+		if (selectedVisitId == null ? visitId != null : !selectedVisitId.equals(visitId)) {
+			// the selected visit lost its inquiries meanwhile, or the inquiries without visit are gone: show the inquiries of
+			// the visit loadVisits chose
 			inquiryValuesOut = null;
 			jsInquiryValuesOut = null;
 			paginator.initPages(true, trialId);
