@@ -4155,6 +4155,35 @@ public final class ServiceUtil {
 		return result;
 	}
 
+	/**
+	 * The active public file of the trial with the given logical path and file name (eg. "/scripts/utils.js"),
+	 * so that a field calculation can load a script without knowing the file ID.
+	 */
+	public static File getPublicTrialFile(Long trialId, String logicalPath, TrialDao trialDao, FileDao fileDao) throws ServiceException {
+		Trial trial = CheckIDUtil.checkTrialId(trialId, trialDao);
+		String path = CommonUtil.fixLogicalPathFolderName(logicalPath, false);
+		int separatorIndex = path.lastIndexOf(CommonUtil.LOGICAL_PATH_SEPARATOR);
+		String folder = path.substring(0, separatorIndex + 1);
+		String fileName = path.substring(separatorIndex + 1);
+		File result = null;
+		if (fileName.length() > 0) {
+			Iterator<File> filesIt = fileDao.findFiles(FileModule.TRIAL_DOCUMENT, trial.getId(), folder, false, null, true, true, null, null, null).iterator();
+			while (filesIt.hasNext()) {
+				File file = filesIt.next();
+				if (fileName.equals(file.getFileName())) {
+					if (result != null) {
+						throw L10nUtil.initServiceException(ServiceExceptionCodes.PUBLIC_FILE_PATH_AMBIGUOUS, path, trial.getName());
+					}
+					result = file;
+				}
+			}
+		}
+		if (result == null) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.PUBLIC_FILE_PATH_NOT_FOUND, path, trial.getName());
+		}
+		return result;
+	}
+
 	public static ProbandListEntryTagValuesOutVO getProbandListEntryTagValues(ProbandListEntryOutVO listEntryVO, boolean jsValues, boolean loadAllJsValues, boolean sort, PSFVO psf,
 			ProbandListEntryTagDao probandListEntryTagDao, ProbandListEntryTagValueDao probandListEntryTagValueDao, InputFieldSelectionSetValueDao inputFieldSelectionSetValueDao)
 			throws Exception {
