@@ -72,10 +72,20 @@ public class ComparePdfs {
 		File a = new File(args[0]);
 		File b = new File(args[1]);
 		boolean verbose = args.length > 2 && "--verbose".equals(args[2]);
+		// a PDF in only one folder (e.g. its download failed) counts as a difference
 		TreeSet<String> names = new TreeSet<String>();
-		for (String name : a.list()) {
-			if (name.endsWith(".pdf") && new File(b, name).isFile()) {
-				names.add(name);
+		int missing = 0;
+		for (File folder : new File[] { a, b }) {
+			for (String name : folder.list()) {
+				if (name.endsWith(".pdf") && !names.contains(name)) {
+					File other = new File(folder == a ? b : a, name);
+					if (other.isFile()) {
+						names.add(name);
+					} else {
+						missing++;
+						System.out.println(name + ": only in " + folder);
+					}
+				}
 			}
 		}
 		int same = 0;
@@ -129,6 +139,6 @@ public class ComparePdfs {
 			}
 		}
 		System.out.println(names.size() + " compared: " + same + " same (" + expectedFiles + " of them with changed lines beyond cp1252), " + pageCountDiffs + " with other page counts, " + layoutDiffs
-				+ " with other line positions or glyph counts, " + textDiffs + " with other text");
+				+ " with other line positions or glyph counts, " + textDiffs + " with other text, " + missing + " in one folder only");
 	}
 }

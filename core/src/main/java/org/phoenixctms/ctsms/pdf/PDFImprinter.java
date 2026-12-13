@@ -93,7 +93,8 @@ public class PDFImprinter {
 	}
 
 	public PDPageContentStream openContentStream(PDPage page) throws IOException {
-		return openContentStream(page, true, false);
+		// the page's earlier content is wrapped in q/Q (graphics state reset), so the landscape transform has to be applied again
+		return openContentStream(page, true, true);
 	}
 
 	private PDPageContentStream openContentStream(PDPage page, boolean setPageSize, boolean applyPageOrientation) throws IOException {

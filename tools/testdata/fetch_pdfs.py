@@ -37,12 +37,18 @@ def main():
     start = time.time()
     for name, path in jobs:
         status, data = request('GET', path, accept='application/pdf')
+        pdf_file = os.path.join(args.out, name)
+        err_file = pdf_file + '.err'
+        # remove the result of an earlier run, so a stale PDF is not compared as this run's
+        for stale in (pdf_file, err_file):
+            if os.path.exists(stale):
+                os.remove(stale)
         if status >= 400:
             errors += 1
-            with open(os.path.join(args.out, name + '.err'), 'w', encoding='utf-8') as f:
+            with open(err_file, 'w', encoding='utf-8') as f:
                 f.write('%s %s' % (status, data.decode('utf-8', 'replace')[:500]))
         else:
-            with open(os.path.join(args.out, name), 'wb') as f:
+            with open(pdf_file, 'wb') as f:
                 f.write(data)
     print('%d PDFs, %d errors, %.0f s' % (len(jobs), errors, time.time() - start))
 
