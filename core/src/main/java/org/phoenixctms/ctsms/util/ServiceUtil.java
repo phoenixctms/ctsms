@@ -2630,7 +2630,9 @@ public final class ServiceUtil {
 			ECRFFieldOutVO localizedEcrfFieldVO = new ECRFFieldOutVO();
 			localizedEcrfFieldVO.copy(ecrfFieldVO);
 			localizedEcrfFieldVO.setField(localizedInputField);
-			localizedEcrfFieldVO.setTitle(L10nUtil.getInputFieldTitle(locale, localizedEcrfFieldVO.getTitleL10nKey()));
+			if (!CommonUtil.isEmptyString(localizedEcrfFieldVO.getTitleL10nKey())) {
+				localizedEcrfFieldVO.setTitle(L10nUtil.getInputFieldTitle(locale, localizedEcrfFieldVO.getTitleL10nKey()));
+			}
 			if (!CommonUtil.isEmptyString(localizedEcrfFieldVO.getCommentL10nKey())) {
 				localizedEcrfFieldVO.setComment(L10nUtil.getInputFieldComment(locale, localizedEcrfFieldVO.getCommentL10nKey()));
 			}
@@ -2785,7 +2787,9 @@ public final class ServiceUtil {
 			InquiryOutVO localizedInquiryVO = new InquiryOutVO();
 			localizedInquiryVO.copy(inquiryVO);
 			localizedInquiryVO.setField(localizedInputField);
-			localizedInquiryVO.setTitle(L10nUtil.getInputFieldTitle(locale, localizedInquiryVO.getTitleL10nKey()));
+			if (!CommonUtil.isEmptyString(localizedInquiryVO.getTitleL10nKey())) {
+				localizedInquiryVO.setTitle(L10nUtil.getInputFieldTitle(locale, localizedInquiryVO.getTitleL10nKey()));
+			}
 			if (!CommonUtil.isEmptyString(localizedInquiryVO.getCommentL10nKey())) {
 				localizedInquiryVO.setComment(L10nUtil.getInputFieldComment(locale, localizedInquiryVO.getCommentL10nKey()));
 			}
@@ -2924,7 +2928,9 @@ public final class ServiceUtil {
 			ProbandListEntryTagOutVO localizedListEntryTagVO = new ProbandListEntryTagOutVO();
 			localizedListEntryTagVO.copy(listEntryTagVO);
 			localizedListEntryTagVO.setField(localizedInputField);
-			localizedListEntryTagVO.setTitle(L10nUtil.getInputFieldTitle(locale, localizedListEntryTagVO.getTitleL10nKey()));
+			if (!CommonUtil.isEmptyString(localizedListEntryTagVO.getTitleL10nKey())) {
+				localizedListEntryTagVO.setTitle(L10nUtil.getInputFieldTitle(locale, localizedListEntryTagVO.getTitleL10nKey()));
+			}
 			if (!CommonUtil.isEmptyString(localizedListEntryTagVO.getCommentL10nKey())) {
 				localizedListEntryTagVO.setComment(L10nUtil.getInputFieldComment(locale, localizedListEntryTagVO.getCommentL10nKey()));
 			}
