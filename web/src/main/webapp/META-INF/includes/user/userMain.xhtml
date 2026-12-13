@@ -821,9 +821,36 @@
 					<h:outputText
 						value="#{userlabels.user_add_confirmation_dialog_message}"
 						escape="false" />
+					<h:panelGrid
+						columns="1"
+						cellpadding="0"
+						styleClass="ctsms-input-panelgrid"
+						rowClasses="ctsms-input-row">
+						<h:panelGrid
+							columns="3"
+							cellpadding="2"
+							columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
+							<h:outputLabel
+								for="copyPermissionProfilesAdd"
+								value="#{userlabels.user_copy_permission_profiles_label}" />
+							<h:panelGroup>
+								<p:selectBooleanCheckbox
+									id="copyPermissionProfilesAdd"
+									value="#{userBean.copyPermissionProfiles}" />
+								<p:tooltip
+									rendered="#{enableTooltips}"
+									for="copyPermissionProfilesAdd">
+									<h:outputText
+										value="#{userlabels.user_copy_permission_profiles_tooltip}"
+										escape="false" />
+								</p:tooltip>
+							</h:panelGroup>
+							<p:message for="copyPermissionProfilesAdd" />
+						</h:panelGrid>
+					</h:panelGrid>
 				</f:facet>
 				<p:commandButton
-					process="@this,user_input"
+					process="@this,user_input,copyPermissionProfilesAdd"
 					id="addConfirmed"
 					value="#{labels.yes_button_label}"
 					actionListener="#{userBean.add}"
@@ -846,6 +873,34 @@
 					<h:outputText
 						value="#{userBean.created ? userlabels.user_add_confirmation_dialog_message : ''}#{userBean.created ? labels.br : ''}#{userlabels.user_department_password_prompt_dialog_message}"
 						escape="false" />
+					<h:panelGrid
+						rendered="#{userBean.created}"
+						columns="1"
+						cellpadding="0"
+						styleClass="ctsms-input-panelgrid"
+						rowClasses="ctsms-input-row">
+						<h:panelGrid
+							columns="3"
+							cellpadding="2"
+							columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
+							<h:outputLabel
+								for="copyPermissionProfilesPassword"
+								value="#{userlabels.user_copy_permission_profiles_label}" />
+							<h:panelGroup>
+								<p:selectBooleanCheckbox
+									id="copyPermissionProfilesPassword"
+									value="#{userBean.copyPermissionProfiles}" />
+								<p:tooltip
+									rendered="#{enableTooltips}"
+									for="copyPermissionProfilesPassword">
+									<h:outputText
+										value="#{userlabels.user_copy_permission_profiles_tooltip}"
+										escape="false" />
+								</p:tooltip>
+							</h:panelGroup>
+							<p:message for="copyPermissionProfilesPassword" />
+						</h:panelGrid>
+					</h:panelGrid>
 					
 					<h:panelGrid
 						columns="1"
@@ -882,7 +937,7 @@
 					</h:panelGrid>
 				</f:facet>
 				<p:commandButton
-					process="@this,user_input"
+					process="@this,user_input#{userBean.created ? ',copyPermissionProfilesPassword' : ''}"
 					id="addPassword"
 					value="#{userBean.created ? labels.yes_button_label : labels.ok_button_label}"
 					actionListener="#{userBean.add}"
