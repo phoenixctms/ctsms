@@ -626,10 +626,7 @@ public class ECRFFieldDaoImpl
 		if (field != null) {
 			target.setField(this.getInputFieldDao().toInputFieldOutVO(field));
 			if (field.isLocalized()) {
-				// an empty key is no title of its own: the input field's title applies
-				if (!CommonUtil.isEmptyString(source.getTitleL10nKey())) {
-					target.setTitle(L10nUtil.getInputFieldTitle(Locales.USER, source.getTitleL10nKey()));
-				}
+				target.setTitle(L10nUtil.getInputFieldTitle(Locales.USER, source.getTitleL10nKey()));
 				if (!CommonUtil.isEmptyString(source.getCommentL10nKey())) {
 					target.setComment(L10nUtil.getInputFieldComment(Locales.USER, source.getCommentL10nKey()));
 				}

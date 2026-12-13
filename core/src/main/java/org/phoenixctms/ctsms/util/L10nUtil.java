@@ -834,8 +834,20 @@ public final class L10nUtil {
 		return keys;
 	}
 
+	/**
+	 * An input field's title, comments, text preset, validation error message and matrix row/column are optional: an empty key
+	 * stays empty, as for a field that is not localized. The placeholder default (e.g. "<input field title>") is only for a key
+	 * that is set; for an empty key it showed up in forms, PDFs and REST output, and as the text value of new values.
+	 */
+	private static String getOptionalInputFieldText(Locales locale, String l10nKey, String bundleBasename, String defaultText) {
+		if (CommonUtil.isEmptyString(l10nKey)) {
+			return l10nKey;
+		}
+		return CommonUtil.getString(l10nKey, getBundle(locale, bundleBasename), defaultText);
+	}
+
 	public static String getInputFieldComment(Locales locale, String l10nKey) {
-		return CommonUtil.getString(l10nKey, getBundle(locale, inputFieldCommentsBundleBasename), DefaultMessages.INPUT_FIELD_COMMENT);
+		return getOptionalInputFieldText(locale, l10nKey, inputFieldCommentsBundleBasename, DefaultMessages.INPUT_FIELD_COMMENT);
 	}
 
 	public static String getInputFieldName(Locales locale, String l10nKey) {
@@ -847,19 +859,19 @@ public final class L10nUtil {
 	}
 
 	public static String getInputFieldSelectionSetValueRow(Locales locale, String l10nKey) {
-		return CommonUtil.getString(l10nKey, getBundle(locale, inputFieldSelectionSetValueRowsBundleBasename), DefaultMessages.INPUT_FIELD_SELECTEION_SET_VALUE_ROW);
+		return getOptionalInputFieldText(locale, l10nKey, inputFieldSelectionSetValueRowsBundleBasename, DefaultMessages.INPUT_FIELD_SELECTEION_SET_VALUE_ROW);
 	}
 
 	public static String getInputFieldSelectionSetValueColumn(Locales locale, String l10nKey) {
-		return CommonUtil.getString(l10nKey, getBundle(locale, inputFieldSelectionSetValueColumnsBundleBasename), DefaultMessages.INPUT_FIELD_SELECTEION_SET_VALUE_COLUMN);
+		return getOptionalInputFieldText(locale, l10nKey, inputFieldSelectionSetValueColumnsBundleBasename, DefaultMessages.INPUT_FIELD_SELECTEION_SET_VALUE_COLUMN);
 	}
 
 	public static String getInputFieldTextPreset(Locales locale, String l10nKey) {
-		return CommonUtil.getString(l10nKey, getBundle(locale, inputFieldTextPresetsBundleBasename), DefaultMessages.INPUT_FIELD_TEXT_PRESET);
+		return getOptionalInputFieldText(locale, l10nKey, inputFieldTextPresetsBundleBasename, DefaultMessages.INPUT_FIELD_TEXT_PRESET);
 	}
 
 	public static String getInputFieldTitle(Locales locale, String l10nKey) {
-		return CommonUtil.getString(l10nKey, getBundle(locale, inputFieldTitlesBundleBasename), DefaultMessages.INPUT_FIELD_TITLE);
+		return getOptionalInputFieldText(locale, l10nKey, inputFieldTitlesBundleBasename, DefaultMessages.INPUT_FIELD_TITLE);
 	}
 
 	public static String getInputFieldL10nTargetName(Locales locale, String l10nKey) {
@@ -871,7 +883,7 @@ public final class L10nUtil {
 	}
 
 	public static String getInputFieldValidationErrorMsg(Locales locale, String l10nKey) {
-		return CommonUtil.getString(l10nKey, getBundle(locale, inputFieldValidationErrorMsgsBundleBasename), DefaultMessages.INPUT_FIELD_VALIDATION_ERROR_MSG);
+		return getOptionalInputFieldText(locale, l10nKey, inputFieldValidationErrorMsgsBundleBasename, DefaultMessages.INPUT_FIELD_VALIDATION_ERROR_MSG);
 	}
 
 	public static String getInquiriesPDFLabel(Locales locale, String l10nKey, String defaultName, Object... args) {
