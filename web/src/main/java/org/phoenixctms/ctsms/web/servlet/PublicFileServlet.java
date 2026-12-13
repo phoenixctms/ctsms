@@ -24,14 +24,23 @@ public class PublicFileServlet extends FileServletBase {
 		// instead of the file ID: a public file of a trial by its logical path and file name
 		Long trialId = WebUtil.stringToLong(request.getParameter(GetParamNames.TRIAL_ID.toString()));
 		String logicalPath = request.getParameter(GetParamNames.LOGICAL_PATH.toString());
+		boolean byPath = (fileId == null && trialId != null && logicalPath != null);
 		FileStreamOutVO stream = null;
 		try {
-			if (fileId == null && trialId != null && logicalPath != null) {
+			if (byPath) {
 				stream = WebUtil.getServiceLocator().getToolsService().getPublicTrialFileStream(trialId, logicalPath);
 			} else {
 				stream = WebUtil.getServiceLocator().getToolsService().getPublicFileStream(fileId);
 			}
 		} catch (ServiceException | IllegalArgumentException e) {
+			if (byPath) {
+				// the field calculation shows why the script was not loaded (no such file, more than one)
+				response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+				response.setContentType("text/plain");
+				response.setCharacterEncoding("UTF-8");
+				response.getWriter().write(e.getMessage());
+				return null;
+			}
 		} catch (AuthenticationException e) {
 			response.sendError(HttpServletResponse.SC_FORBIDDEN);
 			return null;
