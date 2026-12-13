@@ -23,6 +23,7 @@ import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
 import org.phoenixctms.ctsms.enumeration.JobModule;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
+import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
@@ -35,6 +36,8 @@ import org.phoenixctms.ctsms.vo.InputFieldInVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.JobOutVO;
 import org.phoenixctms.ctsms.vo.JournalEntryOutVO;
+import org.phoenixctms.ctsms.vo.L10nTextInVO;
+import org.phoenixctms.ctsms.vo.L10nTextOutVO;
 import org.phoenixctms.ctsms.web.jersey.index.InputFieldListIndex;
 import org.phoenixctms.ctsms.web.jersey.resource.PSFUriPart;
 import org.phoenixctms.ctsms.web.jersey.resource.Page;
@@ -121,6 +124,30 @@ public final class InputFieldResource extends ServiceResourceBase {
 	@Path("{id}")
 	public InputFieldOutVO getInputField(@PathParam("id") Long id) throws AuthenticationException, AuthorisationException, ServiceException {
 		return WebUtil.getServiceLocator().getInputFieldService().getInputField(auth, id);
+	}
+
+	/**
+	 * The latest revision of a localization text of input fields (a .properties text), as the input field localization editor
+	 * shows it. Without locale: the root ("default / English") text.
+	 */
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("l10ntext/{bundle}")
+	public L10nTextOutVO getInputFieldL10nText(@PathParam("bundle") L10nBundle bundle, @QueryParam("locale") String locale)
+			throws AuthenticationException, AuthorisationException, ServiceException {
+		return WebUtil.getServiceLocator().getInputFieldService().getInputFieldL10nText(auth, bundle, locale);
+	}
+
+	/**
+	 * Saves a localization text of input fields, like the input field localization editor: originalText is the text the edit
+	 * started from, so a save based on an older revision merges only its changed keys.
+	 */
+	@PUT
+	@Consumes({ MediaType.APPLICATION_JSON })
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("l10ntext")
+	public L10nTextOutVO setInputFieldL10nText(L10nTextInVO in) throws AuthenticationException, AuthorisationException, ServiceException {
+		return WebUtil.getServiceLocator().getInputFieldService().setInputFieldL10nText(auth, in);
 	}
 
 	@GET
