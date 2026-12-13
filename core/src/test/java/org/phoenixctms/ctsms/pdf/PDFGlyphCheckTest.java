@@ -120,4 +120,29 @@ public class PDFGlyphCheckTest {
 			executor.shutdownNow();
 		}
 	}
+
+	@Test
+	public void testFontsLoadedOnce() {
+		List<String> expected = check("a", PRINTABLE, "b", MISSING);
+		int loads = PDFGlyphCheck.getFontLoads();
+		for (int i = 0; i < 10; i++) {
+			Assert.assertEquals(check("a", PRINTABLE, "b", MISSING), expected);
+		}
+		Assert.assertEquals(PDFGlyphCheck.getFontLoads(), loads, "fonts loaded again");
+		try {
+			// the settings changed (reloaded): the fonts are loaded again, once
+			setFontSettings(settings, "pdfglyphchecktest-courier");
+			Assert.assertEquals(check("b", "\u10E5"), Arrays.asList(line("\u10E5 (U+10E5)", "Courier, Helvetica", "b")));
+			Assert.assertEquals(check("b", "\u10E5"), Arrays.asList(line("\u10E5 (U+10E5)", "Courier, Helvetica", "b")));
+			Assert.assertEquals(PDFGlyphCheck.getFontLoads(), loads + 1);
+			// a font that cannot be loaded: nothing is reported, the check does not fail
+			setFontSettings(settings, "pdfglyphchecktest-missing");
+			Assert.assertEquals(check("b", MISSING), new ArrayList<String>());
+			Assert.assertNull(PDFGlyphCheck.getMissingCharacters(MISSING));
+		} finally {
+			setFontSettings(settings, "pdfglyphchecktest");
+		}
+		Assert.assertEquals(check("a", PRINTABLE, "b", MISSING), expected);
+		Assert.assertEquals(PDFGlyphCheck.getFontLoads(), loads + 2);
+	}
 }

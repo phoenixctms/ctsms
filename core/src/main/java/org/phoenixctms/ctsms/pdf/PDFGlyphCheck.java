@@ -8,6 +8,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.TreeMap;
@@ -25,6 +26,11 @@ import org.slf4j.LoggerFactory;
  * print them: eCRF, eCRF specification, inquiry and proband list attribute PDFs. A character none of these fonts has a
  * glyph for prints as a placeholder (□) in them, so setup imports and the localization editor report it when the text comes
  * in, not only when a PDF is rendered.
+ * <p>
+ * The fonts are loaded once and kept for the next checks, so the glyphs already probed (cached by PDFFonts per font) are not probed again. They are
+ * loaded again when a font setting changes (the settings bundles can be reloaded at runtime) or a font file configured by path is replaced. The
+ * document they are loaded into is only a holder for them (PDType0Font registers its TrueType font there for closing): nothing is added to it, it is
+ * never saved, and the fonts are never handed to a PDF that is rendered. A font's encode(), which probes a glyph, uses only its character maps.
  */
 public final class PDFGlyphCheck {
 
@@ -37,7 +43,10 @@ public final class PDFGlyphCheck {
 
 		private final int codePoint;
 		private final LinkedHashSet<String> fonts = new LinkedHashSet<String>();
-		private final LinkedHashSet<String> texts = new LinkedHashSet<String>();
+		// the first texts that contain the character (the ones that are listed) and the number of the others
+		private final ArrayList<String> texts = new ArrayList<String>(MAX_LISTED);
+		private int otherTexts = 0;
+		private String lastText = null;
 
 		private MissingGlyph(int codePoint) {
 			this.codePoint = codePoint;
@@ -58,15 +67,31 @@ public final class PDFGlyphCheck {
 			return fonts;
 		}
 
+		/**
+		 * The first texts that contain the character, at most as many as are listed.
+		 */
 		public Collection<String> getTexts() {
 			return texts;
+		}
+
+		// the occurrences of the character in a text are added one after the other (each text is checked as a whole), so a text is new
+		// when it is not the last one added
+		private void addText(String text) {
+			if (!text.equals(lastText)) {
+				lastText = text;
+				if (texts.size() < MAX_LISTED) {
+					texts.add(text);
+				} else {
+					otherTexts++;
+				}
+			}
 		}
 
 		/**
 		 * The character and the texts that contain it, e.g. "ქ (U+10E5): pu.text.title, pu.area.title", for a message in the UI.
 		 */
 		public String getCharacterTexts() {
-			return getCharacter() + ": " + join(texts, MAX_LISTED);
+			return getCharacter() + ": " + join(texts, MAX_LISTED, otherTexts);
 		}
 
 		/**
@@ -74,8 +99,8 @@ public final class PDFGlyphCheck {
 		 */
 		@Override
 		public String toString() {
-			return getCharacter() + ": no glyph in PDF font " + join(fonts, MAX_LISTED) + ", prints as " + PDFFonts.MISSING_GLYPH_PLACEHOLDER + " - in "
-					+ join(texts, MAX_LISTED);
+			return getCharacter() + ": no glyph in PDF font " + join(fonts, MAX_LISTED, 0) + ", prints as " + PDFFonts.MISSING_GLYPH_PLACEHOLDER + " - in "
+					+ join(texts, MAX_LISTED, otherTexts);
 		}
 	}
 
@@ -91,6 +116,13 @@ public final class PDFGlyphCheck {
 		PDF_FONT_SETTINGS.put(Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, new String[] { ProbandListEntryTagsPDFSettingCodes.FONT_A,
 				ProbandListEntryTagsPDFSettingCodes.FONT_B, ProbandListEntryTagsPDFSettingCodes.FONT_C, ProbandListEntryTagsPDFSettingCodes.FONT_D });
 	}
+	// the loaded fonts, by the font settings they were loaded for; the lock also covers the probing, so a document is not closed while its fonts
+	// are in use:
+	private final static Object fontsLock = new Object();
+	private static List<String> fontSettings = null;
+	private static PDDocument fontsDoc = null;
+	private static TreeMap<String, PDFont> loadedFonts = null;
+	private static int fontLoads = 0;
 
 	/**
 	 * The characters of the texts that a font of the input field PDFs cannot print, in the order of their first occurrence.
@@ -104,11 +136,10 @@ public final class PDFGlyphCheck {
 		if (texts == null || texts.size() == 0) {
 			return missing.values();
 		}
-		PDDocument doc = new PDDocument();
-		try {
+		synchronized (fontsLock) {
 			TreeMap<String, PDFont> fonts;
 			try {
-				fonts = loadFonts(doc);
+				fonts = getFonts();
 			} catch (Exception e) {
 				logger.warn("PDF fonts could not be loaded to check texts: " + e.getMessage(), e);
 				return missing.values();
@@ -137,15 +168,10 @@ public final class PDFGlyphCheck {
 								missing.put(codePoint, missingGlyph);
 							}
 							missingGlyph.fonts.add(font.getKey());
-							missingGlyph.texts.add(text.getKey());
+							missingGlyph.addText(text.getKey());
 						}
 					}
 				}
-			}
-		} finally {
-			try {
-				doc.close();
-			} catch (IOException e) {
 			}
 		}
 		return missing.values();
@@ -186,7 +212,7 @@ public final class PDFGlyphCheck {
 		return result;
 	}
 
-	private static String join(Collection<String> items, int max) {
+	private static String join(Collection<String> items, int max, int others) {
 		StringBuilder sb = new StringBuilder();
 		Iterator<String> it = items.iterator();
 		int count = 0;
@@ -197,10 +223,79 @@ public final class PDFGlyphCheck {
 			sb.append(it.next());
 			count++;
 		}
-		if (items.size() > max) {
-			sb.append(" (+").append(items.size() - max).append(")");
+		others += Math.max(0, items.size() - max);
+		if (others > 0) {
+			sb.append(" (+").append(others).append(")");
 		}
 		return sb.toString();
+	}
+
+	/**
+	 * The fonts of the input field PDFs, loaded again only if a font setting or a font file changed. Call with the lock held.
+	 */
+	private static TreeMap<String, PDFont> getFonts() throws Exception {
+		List<String> settings = getFontSettings();
+		if (loadedFonts != null && settings.equals(fontSettings)) {
+			return loadedFonts;
+		}
+		closeFonts();
+		PDDocument doc = new PDDocument();
+		try {
+			loadedFonts = loadFonts(doc);
+		} catch (Exception e) {
+			closeDocument(doc);
+			throw e;
+		}
+		fontsDoc = doc;
+		fontSettings = settings;
+		fontLoads++;
+		return loadedFonts;
+	}
+
+	// call with the lock held
+	private static void closeFonts() {
+		if (fontsDoc != null) {
+			closeDocument(fontsDoc);
+		}
+		fontsDoc = null;
+		loadedFonts = null;
+		fontSettings = null;
+	}
+
+	private static void closeDocument(PDDocument doc) {
+		try {
+			doc.close();
+		} catch (IOException e) {
+		}
+	}
+
+	/**
+	 * The values of the font settings as they are, with the time and size of a font file configured by path, to tell whether the fonts must be loaded again.
+	 */
+	private static List<String> getFontSettings() {
+		ArrayList<String> settings = new ArrayList<String>();
+		Iterator<Entry<Bundle, String[]>> it = PDF_FONT_SETTINGS.entrySet().iterator();
+		while (it.hasNext()) {
+			Entry<Bundle, String[]> pdf = it.next();
+			for (int f = 0; f < pdf.getValue().length; f++) {
+				String fontName = Settings.getString(pdf.getValue()[f], pdf.getKey(), null);
+				if (!CommonUtil.isEmptyString(fontName) && !PDFFonts.isStandardFontName(fontName)) {
+					File file = new File(fontName);
+					fontName += " " + file.lastModified() + " " + file.length();
+				}
+				settings.add(fontName);
+			}
+		}
+		return settings;
+	}
+
+	/**
+	 * How often the fonts were loaded, for the test.
+	 */
+	static int getFontLoads() {
+		synchronized (fontsLock) {
+			return fontLoads;
+		}
 	}
 
 	/**
