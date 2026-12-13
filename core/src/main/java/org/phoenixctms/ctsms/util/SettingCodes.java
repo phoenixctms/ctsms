@@ -275,7 +275,6 @@ public interface SettingCodes {
 	public static final String PROBAND_IMAGE_SIZE_LIMIT = "proband_image_size_limit";
 	public static final String PROBAND_IMAGE_MIN_WIDTH = "proband_image_min_width";
 	public static final String PROBAND_IMAGE_MIN_HEIGHT = "proband_image_min_height";
-	public static final String PDFBOX_PUSH_BACK_SIZE = "pdfbox_push_back_size";
 	public static final String LOG_SEARCH_FILTERED = "log_search_filtered";
 	public static final String LOG_ECRF_FIELD_VALUE_PROBAND = "log_ecrf_field_value_proband";
 	public static final String LOG_ECRF_FIELD_VALUE_TRIAL = "log_ecrf_field_value_trial";

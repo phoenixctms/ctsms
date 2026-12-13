@@ -1,14 +1,12 @@
 package org.phoenixctms.ctsms.pdf;
 
-import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Iterator;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.pdmodel.common.PDStream;
-import org.apache.pdfbox.pdmodel.graphics.xobject.PDJpeg;
+import org.apache.pdfbox.pdmodel.graphics.image.JPEGFactory;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.Image;
@@ -18,7 +16,10 @@ import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
 
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
 
-public class PDFJpeg extends PDJpeg {
+/**
+ * A JPEG image of a PDF document, with the resolution its size in points is computed from.
+ */
+public class PDFJpeg {
 
 	private static final int DEFAULT_USER_SPACE_UNIT_DPI = 72;
 	private final static Color IMAGE_BG_COLOR = Color.WHITE;
@@ -188,43 +189,23 @@ public class PDFJpeg extends PDJpeg {
 		return image;
 	}
 
-	private int dpi;
+	private final PDImageXObject image;
+	private final int dpi;
 
-	private PDFJpeg(PDDocument doc, BufferedImage bi) throws IOException {
-		super(doc, bi);
-	}
-
-	private PDFJpeg(PDDocument doc, BufferedImage bi, float compressionQuality) throws IOException {
-		super(doc, bi, compressionQuality);
-	}
-
-	private PDFJpeg(PDDocument doc, Image image, float compressionQuality, int dpi)
-			throws IOException {
-		this(doc, image.getImage(), compressionQuality);
+	private PDFJpeg(PDDocument doc, Image image, float compressionQuality, int dpi) throws IOException {
+		this.image = JPEGFactory.createFromImage(doc, image.getImage(), compressionQuality);
 		this.dpi = dpi <= 0 ? DEFAULT_USER_SPACE_UNIT_DPI : dpi;
 	}
 
-	private PDFJpeg(PDDocument doc, InputStream is) throws IOException {
-		super(doc, is);
-	}
-
-	private PDFJpeg(PDStream jpeg) {
-		super(jpeg);
+	public PDImageXObject getImage() {
+		return image;
 	}
 
 	public float getHeightPoints() {
-		return pixelToPoints(getHeight(), dpi);
+		return pixelToPoints(image.getHeight(), dpi);
 	}
 
 	public float getWidthPoints() {
-		return pixelToPoints(getWidth(), dpi);
-	}
-
-	public void setHeightPoints(float height) {
-		setHeight(pointsToPixel(height, dpi));
-	}
-
-	public void setWidthPoints(float width) {
-		setWidth(pointsToPixel(width, dpi));
+		return pixelToPoints(image.getWidth(), dpi);
 	}
 }

@@ -195,7 +195,6 @@ public final class DefaultSettings {
 	public static final Integer PROBAND_IMAGE_SIZE_LIMIT = 5 * 1024 * 1024;
 	public static final Integer PROBAND_IMAGE_MIN_WIDTH = 320;
 	public static final Integer PROBAND_IMAGE_MIN_HEIGHT = 240;
-	public static final int PDFBOX_PUSH_BACK_SIZE = 131072;
 	public static final boolean LOG_SEARCH_FILTERED = false;
 	public final static boolean LOG_ECRF_FIELD_VALUE_PROBAND = false;
 	public final static boolean LOG_ECRF_FIELD_VALUE_TRIAL = false;

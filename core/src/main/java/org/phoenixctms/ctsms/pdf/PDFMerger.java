@@ -21,14 +21,12 @@ public class PDFMerger implements PDFOutput {
 
 	public PDFMerger(FileDao fileDao) {
 		merger = new PDFMergerUtility();
-		merger.setIgnoreAcroFormErrors(true);
 		this.fileDao = fileDao;
 	}
 
 	@Override
 	public boolean save(ByteArrayOutputStream pdfStream) throws Exception {
-		merger.setDestinationStream(pdfStream);
-		merger.mergeDocuments();
+		merger.mergeDocuments(pdfStream);
 		return true;
 	}
 

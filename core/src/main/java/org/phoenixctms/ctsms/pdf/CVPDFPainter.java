@@ -11,7 +11,7 @@ import java.util.Iterator;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
-import org.apache.pdfbox.pdmodel.edit.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.font.PDFont;
 import org.phoenixctms.ctsms.pdf.CVPDFBlock.BlockType;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -44,7 +44,7 @@ public class CVPDFPainter extends PDFPainterBase implements PDFOutput {
 	protected PDFont fontA;
 	protected PDFont fontB;
 	protected PDFont fontC;
-	protected final static PDRectangle DEFAULT_PAGE_SIZE = PDPage.PAGE_SIZE_A4;
+	protected final static PDRectangle DEFAULT_PAGE_SIZE = PDRectangle.A4;
 	protected static final String CV_PDF_FILENAME_PREFIX = "cv_";
 
 	public CVPDFPainter() {

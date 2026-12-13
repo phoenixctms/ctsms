@@ -3,7 +3,7 @@ package org.phoenixctms.ctsms.pdf;
 import java.util.Date;
 import java.util.Iterator;
 
-import org.apache.pdfbox.pdmodel.edit.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.phoenixctms.ctsms.pdf.PDFUtil.Alignment;
 import org.phoenixctms.ctsms.pdf.PDFUtil.FontSize;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;

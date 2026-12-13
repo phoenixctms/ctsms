@@ -12,7 +12,7 @@ import java.util.LinkedHashMap;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
-import org.apache.pdfbox.pdmodel.edit.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.font.PDFont;
 import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.pdf.TrainingRecordPDFBlock.BlockType;
@@ -49,7 +49,7 @@ public class TrainingRecordPDFPainter extends PDFPainterBase implements PDFOutpu
 	protected PDFont fontC;
 	protected PDFJpeg checkboxCheckedImage;
 	protected PDFJpeg checkboxUncheckedImage;
-	protected final static PDRectangle DEFAULT_PAGE_SIZE = PDPage.PAGE_SIZE_A4;
+	protected final static PDRectangle DEFAULT_PAGE_SIZE = PDRectangle.A4;
 	protected static final String TRAINING_RECORD_PDF_FILENAME_PREFIX = "training_record_";
 
 	public TrainingRecordPDFPainter() {
