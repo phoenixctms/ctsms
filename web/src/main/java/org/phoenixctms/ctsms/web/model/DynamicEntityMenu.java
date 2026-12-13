@@ -649,15 +649,15 @@ public abstract class DynamicEntityMenu extends RecentEntityMenuBase {
 			entityHomeMenuItem.setUrl("#");
 			entityHomeMenuItem.setId(ENTITY_HOME_MENU_ITEM_PREFIX + moduleValue);
 			entityModel.addMenuItem(entityHomeMenuItem);
-		} else {
-			MenuItem portalMenuItem = new MenuItem();
-			portalMenuItem.setValue(Messages.getString(MessageCodes.PORTAL_MENU_ITEM_LABEL));
-			portalMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-home");
-			portalMenuItem.setOnclick("openPortal()");
-			portalMenuItem.setUrl("#");
-			portalMenuItem.setId(RecentEntityMenuBase.PORTAL_MENU_ITEM_ID_PREFIX + moduleValue);
-			entityModel.addMenuItem(portalMenuItem);
 		}
+		// "Start" on every entity page too, as on the module home pages (DynamicHomeMenu):
+		MenuItem portalMenuItem = new MenuItem();
+		portalMenuItem.setValue(Messages.getString(MessageCodes.PORTAL_MENU_ITEM_LABEL));
+		portalMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-home");
+		portalMenuItem.setOnclick("openPortal()");
+		portalMenuItem.setUrl("#");
+		portalMenuItem.setId(RecentEntityMenuBase.PORTAL_MENU_ITEM_ID_PREFIX + moduleValue);
+		entityModel.addMenuItem(portalMenuItem);
 		return entityModel;
 	}
 
