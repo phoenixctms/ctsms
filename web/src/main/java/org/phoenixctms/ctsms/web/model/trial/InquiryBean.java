@@ -150,6 +150,7 @@ public class InquiryBean extends ManagedBeanBase {
 			initIn();
 			initSets();
 			addOperationSuccessMessage(MessageCodes.ADD_OPERATION_SUCCESSFUL);
+			WebUtil.addMissingPdfGlyphsMessage(out.getMissingPdfGlyphs());
 			return ADD_OUTCOME;
 		} catch (ServiceException | IllegalArgumentException | AuthorisationException e) {
 			in.copy(backup);
@@ -639,6 +640,7 @@ public class InquiryBean extends ManagedBeanBase {
 			initIn();
 			initSets();
 			addOperationSuccessMessage(MessageCodes.UPDATE_OPERATION_SUCCESSFUL);
+			WebUtil.addMissingPdfGlyphsMessage(out.getMissingPdfGlyphs());
 			return UPDATE_OUTCOME;
 		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			in.copy(backup);

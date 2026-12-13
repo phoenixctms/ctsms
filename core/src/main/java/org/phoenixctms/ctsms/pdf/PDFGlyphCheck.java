@@ -152,6 +152,29 @@ public final class PDFGlyphCheck {
 	}
 
 	/**
+	 * The characters of the texts that the fonts of the input field PDFs cannot print, e.g. "(U+10E5)" with the character before it, for the result of a
+	 * save in an editor (the user just typed the texts); null if there are none.
+	 */
+	public static ArrayList<String> getMissingCharacters(String... texts) {
+		LinkedHashMap<String, String> textMap = new LinkedHashMap<String, String>();
+		for (int i = 0; i < texts.length; i++) {
+			if (!CommonUtil.isEmptyString(texts[i])) {
+				textMap.put(Integer.toString(i), texts[i]);
+			}
+		}
+		Collection<MissingGlyph> missing = check(textMap);
+		if (missing.size() == 0) {
+			return null;
+		}
+		ArrayList<String> result = new ArrayList<String>(missing.size());
+		Iterator<MissingGlyph> it = missing.iterator();
+		while (it.hasNext()) {
+			result.add(it.next().getCharacter());
+		}
+		return result;
+	}
+
+	/**
 	 * The lines for a job output or a message list: one per character, the texts listed up to a limit.
 	 */
 	public static ArrayList<String> toStrings(Collection<MissingGlyph> missing) {
