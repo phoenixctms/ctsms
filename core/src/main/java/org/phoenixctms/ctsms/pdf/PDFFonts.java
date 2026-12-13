@@ -35,10 +35,11 @@ import org.slf4j.LoggerFactory;
  * is embedded the same way. Only the glyphs used are embedded (subset), with Identity-H encoding.
  *
  * A character the font has no glyph for is printed as {@link #MISSING_GLYPH_PLACEHOLDER} (or "?" if the font has no glyph for that
- * either, like the standard Type1 fonts) and logged as a warning (once per font and character in a document), so it is never
- * replaced silently by a wrong glyph. A job (dbtool) also prints it to its job output, once per font and character.
- * Scripts like Chinese, Japanese or Korean need a font file with these glyphs in the font settings. Scripts that need glyph
- * shaping or right-to-left order (Arabic, Hindi) are not supported by the PDF exports.
+ * either, like the standard Type1 fonts; left out if it has neither) and logged as a warning, so it is never replaced silently by
+ * a wrong glyph. The warning is logged once per font and character while the application (or a dbtool job) runs; a job also prints
+ * it to its job output. Scripts like Chinese, Japanese or Korean need a font file with these glyphs in the font settings, one that
+ * also has the Latin glyphs (a font setting names one font, there is no fallback to another font). Scripts that need glyph shaping
+ * or right-to-left order (Arabic, Hindi) are not supported by the PDF exports.
  */
 public final class PDFFonts {
 
@@ -59,8 +60,8 @@ public final class PDFFonts {
 	// per font: whether it has a glyph for a code point:
 	private final static Map<PDFont, Map<Integer, Boolean>> glyphs = Collections.synchronizedMap(new WeakHashMap<PDFont, Map<Integer, Boolean>>());
 	private static volatile ProcessorJobOutput jobOutput = null;
-	// font name and code point of the missing glyphs printed to the job output:
-	private final static Set<String> jobOutputMissingGlyphs = new HashSet<String>();
+	// font name and code point of the missing glyphs reported so far:
+	private final static Set<String> reportedMissingGlyphs = new HashSet<String>();
 
 	private static byte[] getBundledFontData(String fileName) throws IOException {
 		synchronized (bundledFontData) {
@@ -158,16 +159,16 @@ public final class PDFFonts {
 	}
 
 	private static void reportMissingGlyph(PDFont font, int codePoint) {
-		String message = String.format("PDF font %s has no glyph for character U+%04X ('%s'), it is printed as a placeholder", font.getName(), codePoint,
-				new String(Character.toChars(codePoint)));
-		logger.warn(message);
-		ProcessorJobOutput output = jobOutput;
-		if (output != null) {
-			boolean first;
-			synchronized (jobOutputMissingGlyphs) {
-				first = jobOutputMissingGlyphs.add(font.getName() + " " + codePoint);
-			}
-			if (first) {
+		boolean first;
+		synchronized (reportedMissingGlyphs) {
+			first = reportedMissingGlyphs.add(font.getName() + " " + codePoint);
+		}
+		if (first) {
+			String message = String.format("PDF font %s has no glyph for character U+%04X ('%s'), it is printed as a placeholder", font.getName(), codePoint,
+					new String(Character.toChars(codePoint)));
+			logger.warn(message);
+			ProcessorJobOutput output = jobOutput;
+			if (output != null) {
 				output.println(message);
 			}
 		}
@@ -223,9 +224,9 @@ public final class PDFFonts {
 				sb.appendCodePoint(codePoint);
 			} else if (hasGlyph(font, MISSING_GLYPH_PLACEHOLDER.codePointAt(0), false)) {
 				sb.append(MISSING_GLYPH_PLACEHOLDER);
-			} else {
+			} else if (hasGlyph(font, MISSING_GLYPH_PLACEHOLDER_FALLBACK.codePointAt(0), false)) {
 				sb.append(MISSING_GLYPH_PLACEHOLDER_FALLBACK);
-			}
+			} // else a font without either (e.g. a CJK font without Latin glyphs): the character is left out
 		}
 		return sb.toString();
 	}
