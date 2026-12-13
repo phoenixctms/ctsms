@@ -1213,7 +1213,7 @@ public abstract class InputFieldPDFBlock {
 		return ximage.getHeightPoints();
 	}
 
-	private float getTextValueWidth(float x, InputFieldPDFBlockCursor cursor) {
+	private float getTextValueWidth(float x, InputFieldPDFBlockCursor cursor) throws Exception {
 		return cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - x - getXFrameIndent();
 	}
 
