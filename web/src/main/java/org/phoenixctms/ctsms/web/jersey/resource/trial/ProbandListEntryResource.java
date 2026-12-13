@@ -10,7 +10,10 @@ import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.Context;
+import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.Response.ResponseBuilder;
 import javax.ws.rs.core.UriInfo;
 
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -22,6 +25,7 @@ import org.phoenixctms.ctsms.vo.ProbandListEntryOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryTagValueJsonVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryTagValueOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryTagValuesOutVO;
+import org.phoenixctms.ctsms.vo.ProbandListEntryTagsPDFVO;
 import org.phoenixctms.ctsms.vo.ProbandListStatusEntryOutVO;
 import org.phoenixctms.ctsms.web.jersey.resource.PSFUriPart;
 import org.phoenixctms.ctsms.web.jersey.resource.Page;
@@ -110,6 +114,33 @@ public class ProbandListEntryResource {
 		ProbandListEntryTagValuesOutVO values = WebUtil.getServiceLocator().getTrialService()
 				.getProbandListEntryTagValues(auth, id, sort == null ? true : sort.booleanValue(), loadAllJsValues == null ? false : loadAllJsValues.booleanValue(), query, psf);
 		return new JsValuesOutVOPage<ProbandListEntryTagValueOutVO, ProbandListEntryTagValueJsonVO>(values.getPageValues(), values.getJsValues(), psf);
+	}
+
+	@GET
+	@Path("{id}/tagvalues/pdf")
+	public Response renderProbandListEntryTags(@PathParam("id") Long id, @QueryParam("blank") Boolean blank)
+			throws AuthenticationException, AuthorisationException, ServiceException {
+		ProbandListEntryTagsPDFVO vo = renderProbandListEntryTagsPDF(id, blank);
+		// non-streamed
+		ResponseBuilder response = Response.ok(vo.getDocumentDatas(), vo.getContentType().getMimeType());
+		response.header(HttpHeaders.CONTENT_LENGTH, vo.getSize());
+		return response.build();
+	}
+
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("{id}/tagvalues/pdf/head")
+	public ProbandListEntryTagsPDFVO renderProbandListEntryTagsHead(@PathParam("id") Long id, @QueryParam("blank") Boolean blank)
+			throws AuthenticationException, AuthorisationException, ServiceException {
+		ProbandListEntryTagsPDFVO result = renderProbandListEntryTagsPDF(id, blank);
+		result.setDocumentDatas(null);
+		return result;
+	}
+
+	private ProbandListEntryTagsPDFVO renderProbandListEntryTagsPDF(Long id, Boolean blank) throws AuthenticationException, AuthorisationException, ServiceException {
+		ProbandListEntryOutVO listEntry = WebUtil.getServiceLocator().getTrialService().getProbandListEntry(auth, id);
+		return WebUtil.getServiceLocator().getTrialService().renderProbandListEntryTags(auth, listEntry.getTrial().getId(), listEntry.getProband().getId(),
+				blank != null && blank.booleanValue());
 	}
 
 	@GET
