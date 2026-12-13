@@ -1,6 +1,7 @@
 package org.phoenixctms.ctsms.fileprocessors.xls;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 
@@ -14,6 +15,8 @@ public class XlsImporterContext {
 	private HashMap<RowProcessor, Boolean> mandatoryMap;
 	private byte[] workbookData;
 	private XlsArchive archive;
+	// the texts of the imported rows that PDFs print, by where they come from (checked against the PDF fonts after the import):
+	private LinkedHashMap<String, String> pdfTexts;
 
 	public XlsImporterContext(XlsImporterBase importer, String fileName, String encoding) {
 		this.importer = importer;
@@ -22,6 +25,20 @@ public class XlsImporterContext {
 		this.auth = null;
 		this.entityId = null;
 		mandatoryMap = new HashMap<RowProcessor, Boolean>();
+		pdfTexts = new LinkedHashMap<String, String>();
+	}
+
+	/**
+	 * Notes a text of an imported row that PDFs print (empty texts are ignored), e.g. an eCRF field title.
+	 */
+	public void addPdfText(RowProcessor processor, long rowNumber, String column, String text) {
+		if (text != null && text.trim().length() > 0) {
+			pdfTexts.put(processor.getSheetName() + " row " + rowNumber + " " + column, text);
+		}
+	}
+
+	public LinkedHashMap<String, String> getPdfTexts() {
+		return pdfTexts;
 	}
 
 	public AuthenticationVO getAuth() {

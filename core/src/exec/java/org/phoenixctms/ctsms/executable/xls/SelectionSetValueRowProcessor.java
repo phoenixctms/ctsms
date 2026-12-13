@@ -186,6 +186,9 @@ public class SelectionSetValueRowProcessor extends RowProcessor {
 		selectionSetValueIn.setStrokesId(strokesIdOrRow);
 		selectionSetValueIn.setRow(strokesIdOrRow);
 		selectionSetValueIn.setColumn(inkRegionsOrColumn);
+		context.addPdfText(this, rowNumber, "name", selectionSetValueIn.getName());
+		context.addPdfText(this, rowNumber, "row", selectionSetValueIn.getRow());
+		context.addPdfText(this, rowNumber, "column", selectionSetValueIn.getColumn());
 		selectionSetValueIn.setInkRegions(null);
 		Set<InputFieldSelectionSetValueInVO> selectionSetValues;
 		if (selectionSetValueMap.containsKey(fieldName)) {

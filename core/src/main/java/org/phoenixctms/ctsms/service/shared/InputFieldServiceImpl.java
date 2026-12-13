@@ -83,6 +83,7 @@ import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.exception.ServiceException;
+import org.phoenixctms.ctsms.pdf.PDFGlyphCheck;
 import org.phoenixctms.ctsms.util.CheckIDUtil;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
@@ -1850,7 +1851,23 @@ public class InputFieldServiceImpl
 						new Object[] { L10nTextRevisions.getChangesComment(fieldChanges.getValue()) });
 			}
 		}
-		return saved.getRevision() != null ? l10nTextDao.toL10nTextOutVO(saved.getRevision()) : null;
+		L10nTextOutVO result = saved.getRevision() != null ? l10nTextDao.toL10nTextOutVO(saved.getRevision()) : null;
+		if (result != null && changes.size() > 0) {
+			// characters of the changed texts that the eCRF, inquiry and proband list attribute PDFs cannot print (a warning, the texts are saved):
+			LinkedHashMap<String, String> texts = new LinkedHashMap<String, String>();
+			Iterator<Entry<String, InputFieldL10nTextUtil.Change>> changeIt = changes.entrySet().iterator();
+			while (changeIt.hasNext()) {
+				Entry<String, InputFieldL10nTextUtil.Change> change = changeIt.next();
+				texts.put(change.getKey(), change.getValue().getNewValue());
+			}
+			ArrayList<String> missingPdfGlyphs = new ArrayList<String>();
+			Iterator<PDFGlyphCheck.MissingGlyph> missingIt = PDFGlyphCheck.check(texts).iterator();
+			while (missingIt.hasNext()) {
+				missingPdfGlyphs.add(missingIt.next().getCharacterTexts());
+			}
+			result.setMissingPdfGlyphs(missingPdfGlyphs);
+		}
+		return result;
 	}
 
 }
