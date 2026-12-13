@@ -145,6 +145,15 @@ public class ProbandListEntryTagsPDFBlock extends InputFieldPDFBlock {
 		return renderBlock(null, cursor);
 	}
 
+	/**
+	 * A part of a field split across pages: the units [from, to) of it, to null for the last part.
+	 */
+	public ProbandListEntryTagsPDFBlock getPart(int from, Integer to) {
+		ProbandListEntryTagsPDFBlock part = new ProbandListEntryTagsPDFBlock(this, false);
+		part.setPart(from, to);
+		return part;
+	}
+
 	@Override
 	protected Float getHorizontalSelectionItemWidth() {
 		return Settings.getFloatNullable(ProbandListEntryTagsPDFSettingCodes.HORIZONTAL_SELECTION_ITEM_WIDTH, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF,

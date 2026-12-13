@@ -68,6 +68,8 @@ public final class ProbandListEntryTagsPDFDefaultSettings {
 	public static final boolean RENDER_SKETCH_IMAGES = true;
 	public static final boolean RENDER_FILE_IMAGES = true;
 	public static final float FILE_IMAGE_MAX_HEIGHT = 300.0f;
+	// null: a part of the printable page height (PDFPainterBase.getSketchImageMaxHeight)
+	public static final Float SKETCH_IMAGE_MAX_HEIGHT = null;
 	public static final boolean SHOW_SKETCH_REGIONS = false;
 	public static final int LONG_TITLE_LENGTH = 36;
 	public static final boolean SHOW_MODIFIED_LABEL = false;
