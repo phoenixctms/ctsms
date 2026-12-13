@@ -59,6 +59,7 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 	private Object[] totalCounts;
 	private ArrayList<SelectItem> visits;
 	private boolean inquiriesWithoutVisit;
+	private Long signupInquiryCount;
 
 	public InquiryValueBean() {
 		super();
@@ -242,10 +243,13 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 	}
 
 	/**
-	 * The Signup link of the selected visit's inquiries (without visit: of the inquiries that have no visits).
+	 * The Signup link of the selected visit's inquiries (without visit: of the inquiries that have no visits). None if
+	 * none of these inquiries is shown in Signup/ePRO: Signup would only answer that there are no inquiries.
 	 */
 	public String getInquirySignupUrl() {
-		return probandListEntry != null ? CommonUtil.getInquirySignupUrl(probandListEntry.getInquirySignupUrl(), visitId) : null;
+		return probandListEntry != null && signupInquiryCount != null && signupInquiryCount > 0l
+				? CommonUtil.getInquirySignupUrl(probandListEntry.getInquirySignupUrl(), visitId)
+				: null;
 	}
 
 	/**
@@ -362,10 +366,13 @@ public class InquiryValueBean extends InquiryValueBeanBase {
 
 	protected void loadInquiryValuesCount() {
 		inquiryValuesCount = null;
+		signupInquiryCount = null;
 		if (trialId != null) {
 			try {
 				inquiryValuesCount = WebUtil.getServiceLocator().getProbandService().getInquiryValueCount(WebUtil.getAuthentication(), trialId, visitId, null, null, probandId,
 						null);
+				// the inquiries of the selected visit (or without visit) that Signup shows, as Signup counts them:
+				signupInquiryCount = WebUtil.getServiceLocator().getProbandService().getInquiryCount(WebUtil.getAuthentication(), trialId, visitId, null, true);
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			} catch (AuthenticationException e) {
 				WebUtil.publishException(e);
