@@ -565,14 +565,18 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	vertical-align: middle;
 }
 
-/* the three narrow columns (section index, hidden unsaved values, progress) have the same width in every row,
-   picked by position, as the index and draft cells are empty in most rows; 84px fits the 62px progress bar
-   plus the cell padding and borders */
+/* the section index and hidden unsaved values columns have the same width in every row, picked by position,
+   as their cells are empty in most rows; the progress column is as wide as its bar */
 .ctsms-ecrf-section-filter-panel .ui-selectonemenu-items td:nth-child(2),
-.ctsms-ecrf-section-filter-panel .ui-selectonemenu-items td:nth-child(3),
+.ctsms-ecrf-section-filter-panel .ui-selectonemenu-items td:nth-child(3) {
+	width: 52px;
+	min-width: 52px;
+	box-sizing: border-box;
+	white-space: nowrap;
+}
+
 .ctsms-ecrf-section-filter-panel .ui-selectonemenu-items td:nth-child(4) {
-	width: 84px;
-	min-width: 84px;
+	width: 1%;
 	box-sizing: border-box;
 	white-space: nowrap;
 }
