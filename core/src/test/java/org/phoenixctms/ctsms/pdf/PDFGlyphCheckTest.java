@@ -26,16 +26,19 @@ public class PDFGlyphCheckTest {
 
 	private final static String FONTS = "Courier-Bold, Helvetica, Helvetica-Bold, Helvetica-Oblique";
 	// Georgian, Chinese, a check mark: no glyph in the Liberation fonts
-	private final static String MISSING = "Title ქ and 中 ✓";
+	private final static String MISSING = "Title \u10E5 and \u4E2D \u2713";
 	// Czech, Latvian, Lithuanian, German, a relation sign, a decomposed c with caron (NFC: one character), a tab
-	private final static String PRINTABLE = "Žluťoučký kůň āķą äß ≥ 5 č\tx";
+	private final static String PRINTABLE = "\u017Dlu\u0165ou\u010Dk\u00FD k\u016F\u0148 \u0101\u0137\u0105 \u00E4\u00DF \u2265 5 c\u030C\tx";
+
+	private Settings settings;
 
 	@BeforeClass
 	public void setUp() throws Exception {
 		// the bundles of the PDF settings, set by Spring in the application
 		Constructor<Settings> constructor = Settings.class.getDeclaredConstructor();
 		constructor.setAccessible(true);
-		setFontSettings(constructor.newInstance(), "pdfglyphchecktest");
+		settings = constructor.newInstance();
+		setFontSettings(settings, "pdfglyphchecktest");
 	}
 
 	static void setFontSettings(Settings settings, String bundleBasename) {
@@ -54,18 +57,22 @@ public class PDFGlyphCheckTest {
 	}
 
 	private static String line(String character, String texts) {
-		return character + ": no glyph in PDF font " + FONTS + ", prints as □ - in " + texts;
+		return line(character, FONTS, texts);
+	}
+
+	private static String line(String character, String fonts, String texts) {
+		return character + ": no glyph in PDF font " + fonts + ", prints as \u25A1 - in " + texts;
 	}
 
 	@Test
 	public void testMissingAndPrintable() {
 		Assert.assertEquals(check("a", PRINTABLE), new ArrayList<String>());
-		Assert.assertEquals(check("a", PRINTABLE, "b", MISSING, "c", "", "d", null, "e", "✓ ქ"), Arrays.asList(
-				line("ქ (U+10E5)", "b, e"),
-				line("中 (U+4E2D)", "b"),
-				line("✓ (U+2713)", "b, e")));
+		Assert.assertEquals(check("a", PRINTABLE, "b", MISSING, "c", "", "d", null, "e", "\u2713 \u10E5"), Arrays.asList(
+				line("\u10E5 (U+10E5)", "b, e"),
+				line("\u4E2D (U+4E2D)", "b"),
+				line("\u2713 (U+2713)", "b, e")));
 		Assert.assertNull(PDFGlyphCheck.getMissingCharacters(PRINTABLE, null, ""));
-		Assert.assertEquals(PDFGlyphCheck.getMissingCharacters(PRINTABLE, MISSING), Arrays.asList("ქ (U+10E5)", "中 (U+4E2D)", "✓ (U+2713)"));
+		Assert.assertEquals(PDFGlyphCheck.getMissingCharacters(PRINTABLE, MISSING), Arrays.asList("\u10E5 (U+10E5)", "\u4E2D (U+4E2D)", "\u2713 (U+2713)"));
 	}
 
 	@Test
@@ -73,9 +80,9 @@ public class PDFGlyphCheckTest {
 		String[] keysAndTexts = new String[16];
 		for (int i = 0; i < 8; i++) {
 			keysAndTexts[2 * i] = "pu.t" + i + ".title";
-			keysAndTexts[2 * i + 1] = "ქქ ქ"; // repeated in a text: the text is listed once
+			keysAndTexts[2 * i + 1] = "\u10E5\u10E5 \u10E5"; // repeated in a text: the text is listed once
 		}
-		Assert.assertEquals(check(keysAndTexts), Arrays.asList(line("ქ (U+10E5)", "pu.t0.title, pu.t1.title, pu.t2.title, pu.t3.title, pu.t4.title (+3)")));
+		Assert.assertEquals(check(keysAndTexts), Arrays.asList(line("\u10E5 (U+10E5)", "pu.t0.title, pu.t1.title, pu.t2.title, pu.t3.title, pu.t4.title (+3)")));
 		Collection<PDFGlyphCheck.MissingGlyph> missing = PDFGlyphCheck.check(new LinkedHashMap<String, String>() {
 
 			{
@@ -83,7 +90,7 @@ public class PDFGlyphCheckTest {
 			}
 		});
 		PDFGlyphCheck.MissingGlyph first = missing.iterator().next();
-		Assert.assertEquals(first.getCharacterTexts(), "ქ (U+10E5): x");
+		Assert.assertEquals(first.getCharacterTexts(), "\u10E5 (U+10E5): x");
 		Assert.assertEquals(first.getCodePoint(), 0x10E5);
 	}
 
