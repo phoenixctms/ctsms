@@ -289,6 +289,34 @@ public class ProbandListEntryTagsPDFPainter extends PDFPainterBase implements PD
 		}
 	}
 
+	private float getSketchImageMaxHeight() {
+		return getSketchImageMaxHeight(Settings.getFloatNullable(ProbandListEntryTagsPDFSettingCodes.SKETCH_IMAGE_MAX_HEIGHT, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, ProbandListEntryTagsPDFDefaultSettings.SKETCH_IMAGE_MAX_HEIGHT),
+				DEFAULT_PAGE_SIZE, PageOrientation.LANDSCAPE.equals(getPageOrientation()),
+				Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, ProbandListEntryTagsPDFDefaultSettings.BLOCKS_UPPER_MARGIN),
+				Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, ProbandListEntryTagsPDFDefaultSettings.BLOCKS_LOWER_MARGIN));
+	}
+
+	@Override
+	public void splitNextBlock() throws Exception {
+		final ProbandListEntryTagsPDFBlock block = blocks.get(blockIndex);
+		if (!BlockType.INPUT_FIELD.equals(block.getType())) {
+			return;
+		}
+		int count = block.getPartUnitCount(cursor);
+		if (count - block.getPartFrom() < 2) {
+			return;
+		}
+		float lowerMargin = Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, ProbandListEntryTagsPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
+		float pageCapacity = pageHeight - Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, ProbandListEntryTagsPDFDefaultSettings.BLOCKS_UPPER_MARGIN)
+				- lowerMargin;
+		Integer end = InputFieldPDFBlock.getSplitPartEnd(block.getPartFrom(), count, cursor.getBlockY() - lowerMargin, pageCapacity,
+				(from, to) -> block.getPart(from, to).getHeight(cursor));
+		if (end != null) {
+			blocks.add(blockIndex, block.getPart(block.getPartFrom(), end));
+			block.setPart(end, block.getPartTo());
+		}
+	}
+
 	@Override
 	public void populateBlocks() {
 		blocks.clear();
@@ -398,6 +426,7 @@ public class ProbandListEntryTagsPDFPainter extends PDFPainterBase implements PD
 										ProbandListEntryTagsPDFDefaultSettings.SHOW_SKETCH_REGIONS),
 								!blank,
 								cursor.getBlockIndentedWidth(false),
+								getSketchImageMaxHeight(),
 								quality, dpi, bgColor));
 				return true;
 			}

@@ -14,6 +14,7 @@ import org.apache.pdfbox.pdmodel.PDDocumentInformation;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDMetadata;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.xmpbox.XMPMetadata;
 import org.apache.xmpbox.schema.AdobePDFSchema;
 import org.apache.xmpbox.schema.DublinCoreSchema;
@@ -139,6 +140,19 @@ public abstract class PDFPainterBase implements PDFContentPainter {
 
 	public Collection<byte[]> getAppendDocuments() {
 		return null;
+	}
+
+	private final static float SKETCH_IMAGE_MAX_HEIGHT_RATIO = 0.75f;
+
+	/**
+	 * The height a sketch image is scaled down to, so a sketch field fits on a page together with the page headers:
+	 * the configured height, else a part of the printable height of the page.
+	 */
+	protected static float getSketchImageMaxHeight(Float maxHeight, PDRectangle pageSize, boolean landscape, float upperMargin, float lowerMargin) {
+		if (maxHeight != null) {
+			return maxHeight;
+		}
+		return SKETCH_IMAGE_MAX_HEIGHT_RATIO * ((landscape ? pageSize.getWidth() : pageSize.getHeight()) - upperMargin - lowerMargin);
 	}
 
 	public void startNewPages(int pageCount) {

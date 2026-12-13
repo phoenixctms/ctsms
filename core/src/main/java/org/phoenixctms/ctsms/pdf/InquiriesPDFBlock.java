@@ -167,6 +167,15 @@ public class InquiriesPDFBlock extends InputFieldPDFBlock {
 		return renderBlock(null, cursor);
 	}
 
+	/**
+	 * A part of a field split across pages: the units [from, to) of it, to null for the last part.
+	 */
+	public InquiriesPDFBlock getPart(int from, Integer to) {
+		InquiriesPDFBlock part = new InquiriesPDFBlock(this, false);
+		part.setPart(from, to);
+		return part;
+	}
+
 	@Override
 	protected Float getHorizontalSelectionItemWidth() {
 		return Settings.getFloatNullable(InquiriesPDFSettingCodes.HORIZONTAL_SELECTION_ITEM_WIDTH, Bundle.INQUIRIES_PDF,

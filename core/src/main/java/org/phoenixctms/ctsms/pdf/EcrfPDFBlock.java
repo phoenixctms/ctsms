@@ -308,6 +308,35 @@ public class EcrfPDFBlock extends InputFieldPDFBlock {
 		return renderBlock(null, cursor);
 	}
 
+	private ProbandListEntryTagsPDFBlock getListEntryTagValueBlock() {
+		ProbandListEntryTagsPDFBlock block = new ProbandListEntryTagsPDFBlock(listEntryTagValuesVO, this.ximage, this.illustration, blank);
+		block.setPart(partFrom, partTo);
+		return block;
+	}
+
+	@Override
+	public int getPartUnitCount(InputFieldPDFBlockCursor cursor) throws Exception {
+		if (BlockType.LIST_ENTRY_TAG_VALUE.equals(type)) {
+			return getListEntryTagValueBlock().getPartUnitCount(cursor);
+		} else if (BlockType.INPUT_FIELD.equals(type)) {
+			return super.getPartUnitCount(cursor);
+		}
+		return 0;
+	}
+
+	/**
+	 * A part of a field split across pages: the units [from, to) of it, to null for the last part.
+	 */
+	public EcrfPDFBlock getPart(int from, Integer to) {
+		EcrfPDFBlock part = new EcrfPDFBlock(this, false);
+		part.setPart(from, to);
+		if (to != null && BlockType.INPUT_FIELD.equals(type)) {
+			// the audit trail follows the last part only
+			part.hasNext = false;
+		}
+		return part;
+	}
+
 	@Override
 	protected Float getHorizontalSelectionItemWidth() {
 		return Settings.getFloatNullable(EcrfPDFSettingCodes.HORIZONTAL_SELECTION_ITEM_WIDTH, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.HORIZONTAL_SELECTION_ITEM_WIDTH);
@@ -939,7 +968,7 @@ public class EcrfPDFBlock extends InputFieldPDFBlock {
 										.getFloat(EcrfPDFSettingCodes.Y_BOX_FRAME_INDENT, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.Y_BOX_FRAME_INDENT));
 				break;
 			case LIST_ENTRY_TAG_VALUE:
-				height = (new ProbandListEntryTagsPDFBlock(listEntryTagValuesVO, this.ximage, this.illustration, blank)).renderInputFieldBlock(contentStream, cursor) +
+				height = getListEntryTagValueBlock().renderInputFieldBlock(contentStream, cursor) +
 						(hasNext ? Settings.getFloat(EcrfPDFSettingCodes.Y_BOX_FRAME_INDENT, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.Y_BOX_FRAME_INDENT)
 								: Settings
 										.getFloat(EcrfPDFSettingCodes.Y_HEADLINE_INDENT, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.Y_HEADLINE_INDENT));

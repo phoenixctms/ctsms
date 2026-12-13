@@ -42,12 +42,26 @@ public abstract class InputFieldPDFBlock {
 	protected PDFJpeg ximage;
 	// the image of a field type other than sketch, rendered below the top comment:
 	protected PDFJpeg illustration;
+	// a field taller than a page is rendered in parts: the units (matrix lines, selection options or text lines)
+	// [partFrom, partTo) of it, partTo null for the last part. the first part has the top comment, the last the comments.
+	protected int partFrom;
+	protected Integer partTo;
+
+	/**
+	 * Measures the height of a part of a field: the units [from, to) of it, to null for the last part.
+	 */
+	public interface PartHeight {
+
+		public float getHeight(int from, Integer to) throws Exception;
+	}
 
 	protected InputFieldPDFBlock() {
 		this.inputField = null;
 		this.ximage = null;
 		this.illustration = null;
 		this.blank = false;
+		this.partFrom = 0;
+		this.partTo = null;
 	}
 
 	protected InputFieldPDFBlock(InputFieldOutVO inputField, PDFJpeg ximage, PDFJpeg illustration, boolean blank) {
@@ -55,6 +69,8 @@ public abstract class InputFieldPDFBlock {
 		this.ximage = ximage;
 		this.illustration = illustration;
 		this.blank = blank;
+		this.partFrom = 0;
+		this.partTo = null;
 	}
 
 	protected InputFieldPDFBlock(InputFieldPDFBlock block) {
@@ -62,6 +78,105 @@ public abstract class InputFieldPDFBlock {
 		this.ximage = block.ximage;
 		this.illustration = block.illustration;
 		this.blank = block.blank;
+		this.partFrom = block.partFrom;
+		this.partTo = block.partTo;
+	}
+
+	/**
+	 * Where to cut a field that does not fit on an empty page: the end (exclusive) of the units of its next part, so
+	 * that the part fills the space left on the page, or else an empty page. null if the field is not split.
+	 *
+	 * @param from
+	 *            the first unit of the field left to render
+	 * @param count
+	 *            the number of units of the whole field
+	 * @param available
+	 *            the height left on the current page
+	 * @param pageCapacity
+	 *            the height available on an empty page
+	 */
+	public static Integer getSplitPartEnd(int from, int count, float available, float pageCapacity, PartHeight partHeight) throws Exception {
+		if (count - from < 2 || partHeight.getHeight(from, null) < pageCapacity) {
+			return null;
+		}
+		Integer end = getFittingPartEnd(from, count, available, partHeight);
+		if (end == null) {
+			end = getFittingPartEnd(from, count, pageCapacity, partHeight);
+		}
+		return end;
+	}
+
+	private static Integer getFittingPartEnd(int from, int count, float height, PartHeight partHeight) throws Exception {
+		// the height of a part grows with its units: find the most units [from, end) that fit, at least one, never all.
+		int low = from + 1;
+		int high = count - 1;
+		if (partHeight.getHeight(from, low) >= height) {
+			return null;
+		}
+		while (low < high) {
+			int mid = (low + high + 1) / 2;
+			if (partHeight.getHeight(from, mid) < height) {
+				low = mid;
+			} else {
+				high = mid - 1;
+			}
+		}
+		return low;
+	}
+
+	public int getPartFrom() {
+		return partFrom;
+	}
+
+	public Integer getPartTo() {
+		return partTo;
+	}
+
+	public void setPart(int from, Integer to) {
+		this.partFrom = from;
+		this.partTo = to;
+	}
+
+	protected boolean isFirstPart() {
+		return partFrom <= 0;
+	}
+
+	protected boolean isLastPart() {
+		return partTo == null;
+	}
+
+	private int getPartEnd(int count) {
+		return partTo == null ? count : Math.min(partTo, count);
+	}
+
+	/**
+	 * The number of units a field can be split into across pages: matrix lines, selection options or text lines
+	 * of the value. 0 if the field cannot be split.
+	 */
+	public int getPartUnitCount(InputFieldPDFBlockCursor cursor) throws Exception {
+		if (inputField == null) {
+			return 0;
+		}
+		switch (inputField.getFieldType().getType()) {
+			case SELECT_MATRIX_ONE:
+			case SELECT_MATRIX_MANY:
+				return getSelectionMatrixLineLabels(createSelectionMatrix()).size();
+			case SELECT_ONE_DROPDOWN:
+			case SELECT_ONE_RADIO_H:
+			case SELECT_ONE_RADIO_V:
+			case SELECT_MANY_H:
+			case SELECT_MANY_V:
+				return inputField.getSelectionSetValues().size();
+			case SKETCH:
+				return getRenderSketchImages() ? 0 : inputField.getSelectionSetValues().size();
+			case AUTOCOMPLETE:
+			case SINGLE_LINE_TEXT:
+			case MULTI_LINE_TEXT:
+				return PDFUtil.wrapText(cursor.getFontB(), PDFUtil.FontSize.MEDIUM, getTextValue(blank),
+						getTextValueWidth(cursor.getBlockIndentedX() + getXFieldColumnIndent() + getXFrameIndent(), cursor)).size();
+			default:
+				return 0;
+		}
 	}
 
 	protected abstract boolean getBooleanValue();
@@ -456,6 +571,9 @@ public abstract class InputFieldPDFBlock {
 	}
 
 	private float renderTopComment(float x, float y, PDPageContentStream contentStream, InputFieldPDFBlockCursor cursor) throws Exception {
+		if (!isFirstPart()) {
+			return 0.0f;
+		}
 		float y1 = y;
 		String inputFieldTopComment = getInputFieldTopComment();
 		if (!CommonUtil.isEmptyString(inputFieldTopComment)) {
@@ -475,6 +593,9 @@ public abstract class InputFieldPDFBlock {
 	}
 
 	private float renderComments(float x, float y, PDPageContentStream contentStream, InputFieldPDFBlockCursor cursor) throws Exception {
+		if (!isLastPart()) {
+			return 0.0f;
+		}
 		float y1 = y;
 		if (blank) {
 			String validationErrorMessage = getInputFieldValidationErrorMessage();
@@ -804,13 +925,21 @@ public abstract class InputFieldPDFBlock {
 		Float horizontalSelectionItemWidth = getHorizontalSelectionItemWidth();
 		boolean isPresetColor = isPreset() || blank;
 		Set<Long> selectionSetValueIds = getSelectionValueIds(blank);
-		Iterator<Entry<Long, String>> it = getSelectionSetValueMap().entrySet().iterator();
+		Map<Long, String> selectionSetValueMap = getSelectionSetValueMap();
+		int end = getPartEnd(selectionSetValueMap.size());
+		int index = -1;
+		Iterator<Entry<Long, String>> it = selectionSetValueMap.entrySet().iterator();
 		while (it.hasNext()) {
 			Entry<Long, String> selectionSetValue = it.next();
+			index++;
+			if (index < partFrom || index >= end) {
+				// option of another part of a field split across pages
+				continue;
+			}
 			Long id = selectionSetValue.getKey();
 			String string = selectionSetValue.getValue();
 			boolean horizontal = false;
-			boolean last = !it.hasNext();
+			boolean last = (index == end - 1);
 			PDFJpeg ximage;
 			switch (fieldType) {
 				case SELECT_ONE_RADIO_H:
@@ -899,17 +1028,25 @@ public abstract class InputFieldPDFBlock {
 		return y - y1;
 	}
 
-	private float renderSelectionMatrix(float x, float y, InputFieldType fieldType, PDPageContentStream contentStream, InputFieldPDFBlockCursor cursor) throws Exception {
-		SelectionMatrix matrix = new SelectionMatrix(inputField.getSelectionSetValues(),
+	private SelectionMatrix createSelectionMatrix() {
+		return new SelectionMatrix(inputField.getSelectionSetValues(),
 				selectionValue -> (selectionValue.getLocalized() && selectionValue.getRowL10nKey() != null)
 						? L10nUtil.getInputFieldSelectionSetValueRow(getLabelLocale(), selectionValue.getRowL10nKey())
 						: selectionValue.getRow(),
 				selectionValue -> (selectionValue.getLocalized() && selectionValue.getColumnL10nKey() != null)
 						? L10nUtil.getInputFieldSelectionSetValueColumn(getLabelLocale(), selectionValue.getColumnL10nKey())
 						: selectionValue.getColumn());
+	}
+
+	private List<String> getSelectionMatrixLineLabels(SelectionMatrix matrix) {
+		return inputField.getMatrixTransposed() ? matrix.getColumnLabels() : matrix.getRowLabels();
+	}
+
+	private float renderSelectionMatrix(float x, float y, InputFieldType fieldType, PDPageContentStream contentStream, InputFieldPDFBlockCursor cursor) throws Exception {
+		SelectionMatrix matrix = createSelectionMatrix();
 		boolean transposed = inputField.getMatrixTransposed();
 		List<String> headLabels = transposed ? matrix.getRowLabels() : matrix.getColumnLabels();
-		List<String> lineLabels = transposed ? matrix.getColumnLabels() : matrix.getRowLabels();
+		List<String> lineLabels = getSelectionMatrixLineLabels(matrix);
 		if (headLabels.size() == 0 || lineLabels.size() == 0) {
 			return 0.0f;
 		}
@@ -982,7 +1119,9 @@ public abstract class InputFieldPDFBlock {
 			}
 		}
 		y1 -= headHeight + getYSelectionItemIndent();
-		for (int r = 0; r < lineLabels.size(); r++) {
+		// a field split across pages repeats the head on every part, followed by its lines:
+		int end = getPartEnd(lineLabels.size());
+		for (int r = partFrom; r < end; r++) {
 			float lineHeight = PDFUtil.renderMultilineText(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM, getTextColor(),
 					lineLabels.get(r), x, y1 - getYSelectionItemImageLabelOffset(), PDFUtil.Alignment.TOP_LEFT, labelWidth - getXSelectionItemIndent())
 					+ getYSelectionItemImageLabelOffset();
@@ -1008,7 +1147,7 @@ public abstract class InputFieldPDFBlock {
 				}
 			}
 			y1 -= lineHeight;
-			if (r < lineLabels.size() - 1) {
+			if (r < end - 1) {
 				y1 -= getYSelectionItemIndent();
 			}
 		}
@@ -1062,7 +1201,7 @@ public abstract class InputFieldPDFBlock {
 	}
 
 	private float renderIllustration(float y, PDPageContentStream contentStream, InputFieldPDFBlockCursor cursor) throws Exception {
-		if (illustration != null) {
+		if (illustration != null && isFirstPart()) {
 			PDFUtil.renderImage(contentStream, illustration, cursor.getBlockIndentedCenterX(), y, Alignment.TOP_CENTER);
 			return illustration.getHeightPoints() + getYFrameIndent();
 		}
@@ -1074,18 +1213,28 @@ public abstract class InputFieldPDFBlock {
 		return ximage.getHeightPoints();
 	}
 
+	private float getTextValueWidth(float x, InputFieldPDFBlockCursor cursor) {
+		return cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - x - getXFrameIndent();
+	}
+
 	private float renderTextValue(float x, float y, InputFieldType fieldType, PDPageContentStream contentStream, InputFieldPDFBlockCursor cursor) throws Exception {
-		float width = cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - x - getXFrameIndent();
+		float width = getTextValueWidth(x, cursor);
+		String text = getTextValue(blank);
+		if (!isFirstPart() || !isLastPart()) {
+			// the text lines of this part of a field split across pages:
+			ArrayList<String> lines = PDFUtil.wrapText(cursor.getFontB(), PDFUtil.FontSize.MEDIUM, text, width);
+			text = PDFUtil.getLinesText(lines.subList(Math.min(partFrom, lines.size()), getPartEnd(lines.size())));
+		}
 		float height = Math.max(PDFUtil.renderMultilineText(
 				contentStream,
 				cursor.getFontB(),
 				PDFUtil.FontSize.MEDIUM,
 				isPreset() || blank ? getPresetTextColor() : getTextColor(),
-				getTextValue(blank),
+				text,
 				x,
 				y,
 				PDFUtil.Alignment.TOP_LEFT,
-				width), InputFieldType.MULTI_LINE_TEXT.equals(fieldType) ? getMultiLineTextMinHeight() : 0.0f);
+				width), InputFieldType.MULTI_LINE_TEXT.equals(fieldType) && isLastPart() ? getMultiLineTextMinHeight() : 0.0f);
 		PDFUtil.renderFrame(contentStream, getFrameColor(),
 				x - getXValueFrameIndent(),
 				y + getYValueFrameIndent(),

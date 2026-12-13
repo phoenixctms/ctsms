@@ -314,6 +314,41 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 		}
 	}
 
+	private float getSketchImageMaxHeight() {
+		return getSketchImageMaxHeight(Settings.getFloatNullable(InquiriesPDFSettingCodes.SKETCH_IMAGE_MAX_HEIGHT, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.SKETCH_IMAGE_MAX_HEIGHT),
+				DEFAULT_PAGE_SIZE, PageOrientation.LANDSCAPE.equals(getPageOrientation()),
+				Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_UPPER_MARGIN),
+				Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_LOWER_MARGIN));
+	}
+
+	@Override
+	public void splitNextBlock() throws Exception {
+		final InquiriesPDFBlock block = blocks.get(blockIndex);
+		if (!BlockType.INPUT_FIELD.equals(block.getType())) {
+			return;
+		}
+		int count = block.getPartUnitCount(cursor);
+		if (count - block.getPartFrom() < 2) {
+			return;
+		}
+		float lowerMargin = Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
+		float pageCapacity = pageHeight - Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_UPPER_MARGIN)
+				- lowerMargin;
+		// the headers drawPageBreakNewPage repeats on the next page:
+		InquiriesPDFBlock[] headers = new InquiriesPDFBlock[] { cursor.getProbandTrialBlock(), cursor.getCategoryBlock() };
+		for (int i = 0; i < headers.length; i++) {
+			if (headers[i] != null) {
+				pageCapacity -= new InquiriesPDFBlock(headers[i], true).getHeight(cursor);
+			}
+		}
+		Integer end = InputFieldPDFBlock.getSplitPartEnd(block.getPartFrom(), count, cursor.getBlockY() - lowerMargin, pageCapacity,
+				(from, to) -> block.getPart(from, to).getHeight(cursor));
+		if (end != null) {
+			blocks.add(blockIndex, block.getPart(block.getPartFrom(), end));
+			block.setPart(end, block.getPartTo());
+		}
+	}
+
 	@Override
 	public void populateBlocks() {
 		blocks.clear();
@@ -453,6 +488,7 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 								Settings.getBoolean(InquiriesPDFSettingCodes.SHOW_SKETCH_REGIONS, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.SHOW_SKETCH_REGIONS),
 								!blank,
 								cursor.getBlockIndentedWidth(false),
+								getSketchImageMaxHeight(),
 								quality, dpi, bgColor));
 				return true;
 			}

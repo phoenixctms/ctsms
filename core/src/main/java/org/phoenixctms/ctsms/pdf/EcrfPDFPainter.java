@@ -451,6 +451,43 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 		}
 	}
 
+	private float getSketchImageMaxHeight() {
+		return getSketchImageMaxHeight(Settings.getFloatNullable(EcrfPDFSettingCodes.SKETCH_IMAGE_MAX_HEIGHT, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.SKETCH_IMAGE_MAX_HEIGHT),
+				DEFAULT_PAGE_SIZE, PageOrientation.LANDSCAPE.equals(getPageOrientation()),
+				Settings.getFloat(EcrfPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.BLOCKS_UPPER_MARGIN),
+				Settings.getFloat(EcrfPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.BLOCKS_LOWER_MARGIN));
+	}
+
+	@Override
+	public void splitNextBlock() throws Exception {
+		final EcrfPDFBlock block = blocks.get(blockIndex);
+		if (!BlockType.INPUT_FIELD.equals(block.getType()) && !BlockType.LIST_ENTRY_TAG_VALUE.equals(block.getType())) {
+			return;
+		}
+		int count = block.getPartUnitCount(cursor);
+		if (count - block.getPartFrom() < 2) {
+			return;
+		}
+		float lowerMargin = Settings.getFloat(EcrfPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
+		float pageCapacity = pageHeight - Settings.getFloat(EcrfPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.BLOCKS_UPPER_MARGIN)
+				- lowerMargin;
+		if (BlockType.INPUT_FIELD.equals(block.getType())) {
+			// the headers drawPageBreakNewPage repeats on the next page:
+			EcrfPDFBlock[] headers = new EcrfPDFBlock[] { cursor.getEcrfBlock(), cursor.getSectionBlock(), cursor.getIndexBlock() };
+			for (int i = 0; i < headers.length; i++) {
+				if (headers[i] != null) {
+					pageCapacity -= new EcrfPDFBlock(headers[i], true).getHeight(cursor);
+				}
+			}
+		}
+		Integer end = InputFieldPDFBlock.getSplitPartEnd(block.getPartFrom(), count, cursor.getBlockY() - lowerMargin, pageCapacity,
+				(from, to) -> block.getPart(from, to).getHeight(cursor));
+		if (end != null) {
+			blocks.add(blockIndex, block.getPart(block.getPartFrom(), end));
+			block.setPart(end, block.getPartTo());
+		}
+	}
+
 	@Override
 	public void populateBlocks() {
 		blocks.clear();
@@ -622,6 +659,7 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 								Settings.getBoolean(EcrfPDFSettingCodes.SHOW_SKETCH_REGIONS, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.SHOW_SKETCH_REGIONS),
 								!blank,
 								cursor.getBlockIndentedWidth(false),
+								getSketchImageMaxHeight(),
 								quality, dpi, bgColor));
 				return true;
 			}
@@ -664,6 +702,7 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 								Settings.getBoolean(EcrfPDFSettingCodes.SHOW_SKETCH_REGIONS, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.SHOW_SKETCH_REGIONS),
 								!blank,
 								cursor.getBlockIndentedWidth(false),
+								getSketchImageMaxHeight(),
 								quality, dpi, bgColor));
 				return true;
 			}

@@ -353,8 +353,11 @@ public final class PDFUtil {
 		}
 	}
 
-	public static float renderMultilineText(PDPageContentStream contentStream, PDFont font, FontSize fontSize, org.phoenixctms.ctsms.enumeration.Color color, String text, float x,
-			float y, Alignment align, float textBlockWidth, TextDecoration decoration) throws IOException {
+	/**
+	 * The lines a text is rendered in by renderMultilineText: split at line breaks, and wrapped at word boundaries
+	 * when a textBlockWidth greater than 0 is given.
+	 */
+	public static ArrayList<String> wrapText(PDFont font, FontSize fontSize, String text, float textBlockWidth) throws IOException {
 		String[] lines;
 		if (text != null) {
 			lines = LINE_BREAK_REGEXP.split(text, -1);
@@ -366,15 +369,7 @@ public final class PDFUtil {
 			lines[0] = "";
 		}
 		ArrayList<String> wrappedLines = new ArrayList<String>(lines.length);
-		float maxWidth;
-		boolean wrapLines;
-		if (textBlockWidth > 0.0f) {
-			maxWidth = textBlockWidth;
-			wrapLines = true;
-		} else {
-			maxWidth = 0.0f;
-			wrapLines = false;
-		}
+		boolean wrapLines = textBlockWidth > 0.0f;
 		float size = getFontSize(fontSize);
 		for (int i = 0; i < lines.length; i++) {
 			float width = glyphUnitsToPoints(font.getStringWidth(lines[i]), size);
@@ -417,7 +412,22 @@ public final class PDFUtil {
 				}
 			} else {
 				wrappedLines.add(lines[i]);
-				maxWidth = Math.max(maxWidth, width);
+			}
+		}
+		return wrappedLines;
+	}
+
+	public static float renderMultilineText(PDPageContentStream contentStream, PDFont font, FontSize fontSize, org.phoenixctms.ctsms.enumeration.Color color, String text, float x,
+			float y, Alignment align, float textBlockWidth, TextDecoration decoration) throws IOException {
+		ArrayList<String> wrappedLines = wrapText(font, fontSize, text, textBlockWidth);
+		float size = getFontSize(fontSize);
+		float maxWidth;
+		if (textBlockWidth > 0.0f) {
+			maxWidth = textBlockWidth;
+		} else {
+			maxWidth = 0.0f;
+			for (int i = 0; i < wrappedLines.size(); i++) {
+				maxWidth = Math.max(maxWidth, glyphUnitsToPoints(font.getStringWidth(wrappedLines.get(i)), size));
 			}
 		}
 		float lineSpacing = getLineSpacing(fontSize);

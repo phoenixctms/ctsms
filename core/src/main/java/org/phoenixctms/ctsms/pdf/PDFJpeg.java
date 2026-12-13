@@ -117,7 +117,7 @@ public class PDFJpeg {
 			byte[] inkValue,
 			boolean renderRegions,
 			boolean renderValue,
-			Float maxWidth, int compressionQualityPercent, int dpi, org.phoenixctms.ctsms.enumeration.Color bgColor) {
+			Float maxWidth, Float maxHeight, int compressionQualityPercent, int dpi, org.phoenixctms.ctsms.enumeration.Color bgColor) {
 		Image image;
 		int width = CommonUtil.safeLongToInt(inputFieldImage.getWidth());
 		int height = CommonUtil.safeLongToInt(inputFieldImage.getHeight());
@@ -147,8 +147,14 @@ public class PDFJpeg {
 				image.crop(width, height);
 			} catch (Exception e) {
 			}
-			if (maxWidth != null && pixelToPoints(image.getImage().getWidth(), dpi) > maxWidth) {
-				scaleImage(image, maxWidth, 0.0f, dpi);
+			// scale down to fit the max width and height, keeping the aspect ratio (the ink is drawn already):
+			float width = pixelToPoints(image.getImage().getWidth(), dpi);
+			float height = pixelToPoints(image.getImage().getHeight(), dpi);
+			if (width > 0.0f && height > 0.0f) {
+				float factor = Math.min(maxWidth != null && maxWidth > 0.0f ? maxWidth / width : 1.0f, maxHeight != null && maxHeight > 0.0f ? maxHeight / height : 1.0f);
+				if (factor < 1.0f) {
+					scaleImage(image, width * factor, height * factor, dpi);
+				}
 			}
 		}
 		return prepareImage(doc, image, compressionQualityPercent, dpi);
