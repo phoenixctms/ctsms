@@ -959,6 +959,7 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 			mask["console"] = null;
 		}
 		mask["loadExpressionUtils"] = function(resource, fileId) { return _loadExpressionUtils(mask, resource, fileId); };
+		mask["loadExpressionUtilsByPath"] = function(logicalPath) { return _loadExpressionUtilsByPath(mask, logicalPath); };
 	}
 
 	function _empty(input) {
@@ -2629,6 +2630,29 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 		}
 		eval("with(mask){(\n" + js + "\n)(mask);}");
 	}
+
+	// loads a public file of the trial by its logical path and file name (eg. "/scripts/utils.js"), so the
+	// expression needs no file ID and keeps working in a copy of the trial
+	function _loadExpressionUtilsByPath(mask, logicalPath) {
+		var trial = mask["$trial"];
+		if (trial == null) {
+			throw 'loadExpressionUtilsByPath(' + logicalPath + '): no trial';
+		}
+		var js;
+		var key = 'trial ' + trial.id + ': ' + logicalPath;
+		if (key in expressionUtilsCache) {
+			js = expressionUtilsCache[key];
+		} else {
+			js = FieldCalculation.getScriptByPath(trial.id, logicalPath);
+			expressionUtilsCache[key] = js;
+		}
+		eval("with(mask){(\n" + js + "\n)(mask);}");
+	}
+
+	function _getScriptByPathAjax(trialId, logicalPath) {
+		return _getScriptAjax((typeof CONTEXT_PATH !== 'undefined' && CONTEXT_PATH != null ? CONTEXT_PATH : '')
+				+ '/file?trialid=' + trialId + '&logicalpath=' + encodeURIComponent(logicalPath), null);
+	}
 	
 	function _getScriptAjax(resource, fileId) {
 		var js;
@@ -2694,6 +2718,7 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 
 	FieldCalculation.getScriptAjax = _getScriptAjax;
 	FieldCalculation.getScript = _getScriptAjax;
+	FieldCalculation.getScriptByPath = _getScriptByPathAjax;
 
 	_exportExpressionUtils(FieldCalculation);
 

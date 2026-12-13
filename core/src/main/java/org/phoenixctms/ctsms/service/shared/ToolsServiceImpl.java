@@ -1099,6 +1099,14 @@ public class ToolsServiceImpl
 	}
 
 	@Override
+	protected FileStreamOutVO handleGetPublicTrialFileStream(Long trialId, String logicalPath)
+			throws Exception {
+		CoreUtil.getUserContext().voMapClear(); // unauthenticated: no interceptor resets vos cached on this thread by a previous request
+		FileDao fileDao = this.getFileDao();
+		return fileDao.toFileStreamOutVO(ServiceUtil.getPublicTrialFile(trialId, logicalPath, this.getTrialDao(), fileDao));
+	}
+
+	@Override
 	protected Integer handleGetStaffImageUploadSizeLimit()
 			throws Exception {
 		return Settings.getIntNullable(SettingCodes.STAFF_IMAGE_SIZE_LIMIT, Bundle.SETTINGS, DefaultSettings.STAFF_IMAGE_SIZE_LIMIT);

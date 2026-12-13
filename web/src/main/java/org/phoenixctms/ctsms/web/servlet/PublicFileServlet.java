@@ -21,9 +21,16 @@ public class PublicFileServlet extends FileServletBase {
 	@Override
 	protected FileStream createFileStream(HttpServletRequest request, HttpServletResponse response) throws IOException {
 		Long fileId = WebUtil.stringToLong(request.getParameter(GetParamNames.FILE_ID.toString()));
+		// instead of the file ID: a public file of a trial by its logical path and file name
+		Long trialId = WebUtil.stringToLong(request.getParameter(GetParamNames.TRIAL_ID.toString()));
+		String logicalPath = request.getParameter(GetParamNames.LOGICAL_PATH.toString());
 		FileStreamOutVO stream = null;
 		try {
-			stream = WebUtil.getServiceLocator().getToolsService().getPublicFileStream(fileId);
+			if (fileId == null && trialId != null && logicalPath != null) {
+				stream = WebUtil.getServiceLocator().getToolsService().getPublicTrialFileStream(trialId, logicalPath);
+			} else {
+				stream = WebUtil.getServiceLocator().getToolsService().getPublicFileStream(fileId);
+			}
 		} catch (ServiceException | IllegalArgumentException e) {
 		} catch (AuthenticationException e) {
 			response.sendError(HttpServletResponse.SC_FORBIDDEN);

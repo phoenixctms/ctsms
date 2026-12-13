@@ -250,6 +250,20 @@ public final class ToolsResource {
 		return response.build();
 	}
 
+	/**
+	 * A public file of a trial by its logical path and file name (eg. "/scripts/utils.js"), as loaded by the field
+	 * calculation function loadExpressionUtilsByPath.
+	 */
+	@GET
+	@Path("trial/{id}/file")
+	public Response getPublicTrialFileStream(@PathParam("id") Long id, @QueryParam("logical_path") String logicalPath)
+			throws AuthenticationException, AuthorisationException, ServiceException {
+		FileStreamOutVO stream = WebUtil.getServiceLocator().getToolsService().getPublicTrialFileStream(id, logicalPath);
+		ResponseBuilder response = javax.ws.rs.core.Response.ok(stream.getStream(), stream.getContentType().getMimeType());
+		response.header(HttpHeaders.CONTENT_LENGTH, stream.getSize());
+		return response.build();
+	}
+
 	@GET
 	@Produces(MediaType.APPLICATION_JSON)
 	public ResourceIndex index(@Context Application application,

@@ -967,7 +967,7 @@ public class TrialServiceImpl
 				ecrfFieldValueDao.findByListEntryEcrfVisitJsField(listEntry.getId(), ecrf.getId(), visit != null ? visit.getId() : null, repeatIndex, true, true, null, null),
 				maxSeriesIndexMap, fieldMaxPositionMap, fieldMinPositionMap, seriesEcrfFieldMap,
 				false, ecrfFieldValueDao, inputFieldSelectionSetValueDao);
-		FieldCalculation fieldCalculation = new FieldCalculation(this.getFileDao());
+		FieldCalculation fieldCalculation = new FieldCalculation(this.getFileDao(), this.getTrialDao());
 		fieldCalculation.setProbandListEntry(listEntryVO);
 		fieldCalculation.setActiveUser(userVO);
 		fieldCalculation.setLocale(Locales.AUDIT_TRAIL);

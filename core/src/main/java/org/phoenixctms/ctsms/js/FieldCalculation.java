@@ -15,6 +15,7 @@ import javax.script.ScriptException;
 import org.openjdk.nashorn.api.scripting.JSObject;
 import org.phoenixctms.ctsms.domain.File;
 import org.phoenixctms.ctsms.domain.FileDao;
+import org.phoenixctms.ctsms.domain.TrialDao;
 import org.phoenixctms.ctsms.util.CheckIDUtil;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
@@ -22,6 +23,7 @@ import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
+import org.phoenixctms.ctsms.util.ServiceUtil;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
@@ -69,6 +71,7 @@ public class FieldCalculation {
 	private final static String UPDATE_INPUT_FIELD_VARIABLES = "updateInputFieldVariables";
 	private final static String SCRIPT_CHARSET = "UTF8";
 	private FileDao fileDao;
+	private TrialDao trialDao;
 
 	private static Invocable createEngine(FieldCalculation fieldCalculation) throws ScriptException, IOException {
 		ScriptEngine engine = CoreUtil.getJsEngine();
@@ -135,6 +138,7 @@ public class FieldCalculation {
 		engine.put("JavaFieldCalculation", fieldCalculation);
 		StringBuilder sb = new StringBuilder();
 		sb.append("FieldCalculation.getScript = function(resource, fileId) { return JavaFieldCalculation.getScript(resource, fileId); };");
+		sb.append("FieldCalculation.getScriptByPath = function(trialId, logicalPath) { return JavaFieldCalculation.getScriptByPath(trialId, logicalPath); };");
 		//sb.append("window.FieldCalculation.getScript = JavaFieldCalculation.getScript;");
 		//sb.append("FieldCalculation.getScript('123');");
 		engine.eval(sb.toString());
@@ -143,9 +147,10 @@ public class FieldCalculation {
 	private Invocable invocable;
 	private HashMap<String, Object> args;
 
-	public FieldCalculation(FileDao fileDao) throws ScriptException, IOException {
+	public FieldCalculation(FileDao fileDao, TrialDao trialDao) throws ScriptException, IOException {
 		args = new HashMap<String, Object>();
 		this.fileDao = fileDao;
+		this.trialDao = trialDao;
 		invocable = createEngine(this);
 		reset();
 	}
@@ -229,6 +234,15 @@ public class FieldCalculation {
 		if (!file.isPublicFile()) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.FILE_NOT_PUBLIC, fileId.toString());
 		}
+		FileContentOutVO result = fileDao.toFileContentOutVO(file);
+		return new String(result.getDatas(), SCRIPT_CHARSET);
+	}
+
+	/**
+	 * The script of a public file of the trial, given by its logical path and file name (eg. "/scripts/utils.js").
+	 */
+	public String getScriptByPath(Long trialId, String logicalPath) throws Exception {
+		File file = ServiceUtil.getPublicTrialFile(trialId, logicalPath, trialDao, fileDao);
 		FileContentOutVO result = fileDao.toFileContentOutVO(file);
 		return new String(result.getDatas(), SCRIPT_CHARSET);
 	}
