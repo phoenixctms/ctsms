@@ -305,7 +305,7 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 		} else {
 			float height = block.getHeight(cursor);
 			if (BlockType.NEW_CATEGORY.equals(block.getType())) {
-				height += blocks.get(blockIndex + 1).getHeight(cursor);
+				height += getKeepWithHeight(blocks.get(blockIndex + 1));
 			} else if (BlockType.END_OF_CATEGORY.equals(block.getType())) {
 				return true;
 			}
@@ -321,6 +321,33 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 				Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_LOWER_MARGIN));
 	}
 
+	/**
+	 * The height available for a field block on an empty page, below the headers drawPageBreakNewPage repeats.
+	 */
+	private float getEmptyPageCapacity() throws Exception {
+		float pageCapacity = pageHeight - Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_UPPER_MARGIN)
+				- Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
+		InquiriesPDFBlock[] headers = new InquiriesPDFBlock[] { cursor.getProbandTrialBlock(), cursor.getCategoryBlock() };
+		for (int i = 0; i < headers.length; i++) {
+			if (headers[i] != null) {
+				pageCapacity -= new InquiriesPDFBlock(headers[i], true).getHeight(cursor);
+			}
+		}
+		return pageCapacity;
+	}
+
+	/**
+	 * The height of the field block a category heading is kept on the page with: of its first part (one unit) if it
+	 * is split across pages, so the heading is not moved to a page of its own.
+	 */
+	private float getKeepWithHeight(InquiriesPDFBlock block) throws Exception {
+		float height = block.getHeight(cursor);
+		if (BlockType.INPUT_FIELD.equals(block.getType()) && block.getPartUnitCount(cursor) - block.getPartFrom() > 1 && height >= getEmptyPageCapacity()) {
+			return block.getPart(block.getPartFrom(), block.getPartFrom() + 1).getHeight(cursor);
+		}
+		return height;
+	}
+
 	@Override
 	public void splitNextBlock() throws Exception {
 		final InquiriesPDFBlock block = blocks.get(blockIndex);
@@ -332,16 +359,7 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 			return;
 		}
 		float lowerMargin = Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
-		float pageCapacity = pageHeight - Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_UPPER_MARGIN)
-				- lowerMargin;
-		// the headers drawPageBreakNewPage repeats on the next page:
-		InquiriesPDFBlock[] headers = new InquiriesPDFBlock[] { cursor.getProbandTrialBlock(), cursor.getCategoryBlock() };
-		for (int i = 0; i < headers.length; i++) {
-			if (headers[i] != null) {
-				pageCapacity -= new InquiriesPDFBlock(headers[i], true).getHeight(cursor);
-			}
-		}
-		Integer end = InputFieldPDFBlock.getSplitPartEnd(block.getPartFrom(), count, cursor.getBlockY() - lowerMargin, pageCapacity,
+		Integer end = InputFieldPDFBlock.getSplitPartEnd(block.getPartFrom(), count, cursor.getBlockY() - lowerMargin, getEmptyPageCapacity(),
 				(from, to) -> block.getPart(from, to).getHeight(cursor));
 		if (end != null) {
 			blocks.add(blockIndex, block.getPart(block.getPartFrom(), end));

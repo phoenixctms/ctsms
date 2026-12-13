@@ -434,12 +434,12 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 				if (cursor.getBlockY() > Settings.getFloat(EcrfPDFSettingCodes.SECTION_PAGE_BREAK_LOWER_MARGIN, Bundle.ECRF_PDF,
 						EcrfPDFDefaultSettings.SECTION_PAGE_BREAK_LOWER_MARGIN)) {
 					height += blocks.get(blockIndex + 1).getHeight(cursor);
-					height += blocks.get(blockIndex + 2).getHeight(cursor);
+					height += getKeepWithHeight(blocks.get(blockIndex + 2));
 				} else {
 					return false;
 				}
 			} else if (BlockType.NEW_INDEX.equals(block.getType())) {
-				height += blocks.get(blockIndex + 1).getHeight(cursor);
+				height += getKeepWithHeight(blocks.get(blockIndex + 1));
 			} else if (BlockType.END_OF_INDEX.equals(block.getType())) {
 				return true;
 			} else if (BlockType.END_OF_SECTION.equals(block.getType())) {
@@ -458,6 +458,36 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 				Settings.getFloat(EcrfPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.BLOCKS_LOWER_MARGIN));
 	}
 
+	/**
+	 * The height available for a field block on an empty page, below the headers drawPageBreakNewPage repeats.
+	 */
+	private float getEmptyPageCapacity(EcrfPDFBlock block) throws Exception {
+		float pageCapacity = pageHeight - Settings.getFloat(EcrfPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.BLOCKS_UPPER_MARGIN)
+				- Settings.getFloat(EcrfPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
+		if (BlockType.INPUT_FIELD.equals(block.getType())) {
+			EcrfPDFBlock[] headers = new EcrfPDFBlock[] { cursor.getEcrfBlock(), cursor.getSectionBlock(), cursor.getIndexBlock() };
+			for (int i = 0; i < headers.length; i++) {
+				if (headers[i] != null) {
+					pageCapacity -= new EcrfPDFBlock(headers[i], true).getHeight(cursor);
+				}
+			}
+		}
+		return pageCapacity;
+	}
+
+	/**
+	 * The height of the field block a section or index heading is kept on the page with: of its first part (one unit)
+	 * if it is split across pages, so the heading is not moved to a page of its own.
+	 */
+	private float getKeepWithHeight(EcrfPDFBlock block) throws Exception {
+		float height = block.getHeight(cursor);
+		if ((BlockType.INPUT_FIELD.equals(block.getType()) || BlockType.LIST_ENTRY_TAG_VALUE.equals(block.getType()))
+				&& block.getPartUnitCount(cursor) - block.getPartFrom() > 1 && height >= getEmptyPageCapacity(block)) {
+			return block.getPart(block.getPartFrom(), block.getPartFrom() + 1).getHeight(cursor);
+		}
+		return height;
+	}
+
 	@Override
 	public void splitNextBlock() throws Exception {
 		final EcrfPDFBlock block = blocks.get(blockIndex);
@@ -469,18 +499,7 @@ public class EcrfPDFPainter extends PDFPainterBase implements PDFOutput {
 			return;
 		}
 		float lowerMargin = Settings.getFloat(EcrfPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
-		float pageCapacity = pageHeight - Settings.getFloat(EcrfPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.BLOCKS_UPPER_MARGIN)
-				- lowerMargin;
-		if (BlockType.INPUT_FIELD.equals(block.getType())) {
-			// the headers drawPageBreakNewPage repeats on the next page:
-			EcrfPDFBlock[] headers = new EcrfPDFBlock[] { cursor.getEcrfBlock(), cursor.getSectionBlock(), cursor.getIndexBlock() };
-			for (int i = 0; i < headers.length; i++) {
-				if (headers[i] != null) {
-					pageCapacity -= new EcrfPDFBlock(headers[i], true).getHeight(cursor);
-				}
-			}
-		}
-		Integer end = InputFieldPDFBlock.getSplitPartEnd(block.getPartFrom(), count, cursor.getBlockY() - lowerMargin, pageCapacity,
+		Integer end = InputFieldPDFBlock.getSplitPartEnd(block.getPartFrom(), count, cursor.getBlockY() - lowerMargin, getEmptyPageCapacity(block),
 				(from, to) -> block.getPart(from, to).getHeight(cursor));
 		if (end != null) {
 			blocks.add(blockIndex, block.getPart(block.getPartFrom(), end));
