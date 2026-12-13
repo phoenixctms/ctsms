@@ -49,6 +49,8 @@ import org.phoenixctms.ctsms.web.util.WebUtil;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.phoenixctms.ctsms.enumeration.PaymentMethod;
+import org.phoenixctms.ctsms.vo.ReimbursementsPDFVO;
 
 @Api(value = "trial")
 @Path("/trial")
@@ -91,6 +93,27 @@ public class TrialResource extends ServiceResourceBase {
 	public FilePDFVO aggregatePDFFilesHead(@PathParam("id") Long id, @Context UriInfo uriInfo)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		FilePDFVO result = WebUtil.getServiceLocator().getFileService().aggregatePDFFiles(auth, fileModule, id, null, false, WebUtil.getFileApproval(fileModule), null, null, new PSFUriPart(uriInfo));
+		result.setDocumentDatas(null);
+		return result;
+	}
+
+	@GET
+	@Path("{id}/reimbursements/pdf")
+	public Response renderReimbursements(@PathParam("id") Long id, @QueryParam("proband_id") Long probandId, @QueryParam("method") PaymentMethod method,
+			@QueryParam("paid") Boolean paid) throws AuthenticationException, AuthorisationException, ServiceException {
+		ReimbursementsPDFVO vo = WebUtil.getServiceLocator().getTrialService().renderReimbursements(auth, id, probandId, method, paid);
+		// non-streamed
+		ResponseBuilder response = Response.ok(vo.getDocumentDatas(), vo.getContentType().getMimeType());
+		response.header(HttpHeaders.CONTENT_LENGTH, vo.getSize());
+		return response.build();
+	}
+
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("{id}/reimbursements/pdf/head")
+	public ReimbursementsPDFVO renderReimbursementsHead(@PathParam("id") Long id, @QueryParam("proband_id") Long probandId, @QueryParam("method") PaymentMethod method,
+			@QueryParam("paid") Boolean paid) throws AuthenticationException, AuthorisationException, ServiceException {
+		ReimbursementsPDFVO result = WebUtil.getServiceLocator().getTrialService().renderReimbursements(auth, id, probandId, method, paid);
 		result.setDocumentDatas(null);
 		return result;
 	}

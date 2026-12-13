@@ -62,6 +62,8 @@ import com.sun.jersey.multipart.FormDataParam;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import org.phoenixctms.ctsms.enumeration.PaymentMethod;
+import org.phoenixctms.ctsms.vo.ReimbursementsPDFVO;
 
 @Api(value = "proband")
 @Path("/proband")
@@ -284,6 +286,27 @@ public final class ProbandResource extends ServiceResourceBase {
 	@ApiOperation(value = "list", hidden = true)
 	public ProbandListIndex listIndex() throws Exception {
 		return LIST_INDEX;
+	}
+
+	@GET
+	@Path("{id}/reimbursements/pdf")
+	public Response renderReimbursements(@PathParam("id") Long id, @QueryParam("trial_id") Long trialId, @QueryParam("method") PaymentMethod method,
+			@QueryParam("paid") Boolean paid) throws AuthenticationException, AuthorisationException, ServiceException {
+		ReimbursementsPDFVO vo = WebUtil.getServiceLocator().getTrialService().renderReimbursements(auth, trialId, id, method, paid);
+		// non-streamed
+		ResponseBuilder response = Response.ok(vo.getDocumentDatas(), vo.getContentType().getMimeType());
+		response.header(HttpHeaders.CONTENT_LENGTH, vo.getSize());
+		return response.build();
+	}
+
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("{id}/reimbursements/pdf/head")
+	public ReimbursementsPDFVO renderReimbursementsHead(@PathParam("id") Long id, @QueryParam("trial_id") Long trialId, @QueryParam("method") PaymentMethod method,
+			@QueryParam("paid") Boolean paid) throws AuthenticationException, AuthorisationException, ServiceException {
+		ReimbursementsPDFVO result = WebUtil.getServiceLocator().getTrialService().renderReimbursements(auth, trialId, id, method, paid);
+		result.setDocumentDatas(null);
+		return result;
 	}
 
 	@GET
