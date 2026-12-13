@@ -266,7 +266,8 @@ public class DepartmentServiceImpl
 	}
 
 	@Override
-	protected DepartmentOutVO handleAddDepartment(AuthenticationVO auth, DepartmentInVO newDepartment, String plainNewDepartmentPassword) throws Exception {
+	protected DepartmentOutVO handleAddDepartment(AuthenticationVO auth, DepartmentInVO newDepartment, String plainNewDepartmentPassword, Boolean passwordSecret)
+			throws Exception {
 		checkDepartmentInput(newDepartment, null);
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
@@ -276,6 +277,7 @@ public class DepartmentServiceImpl
 				departmentDao);
 		DepartmentOutVO result = departmentDao.toDepartmentOutVO(department);
 		ServiceUtil.logSystemMessage(department, result, now, user, SystemMessageCodes.DEPARTMENT_CREATED, result, null, this.getJournalEntryDao());
+		credentialSecretRefresh.afterDepartmentCreate(department, plainNewDepartmentPassword, passwordSecret);
 		return result;
 	}
 
@@ -391,7 +393,7 @@ public class DepartmentServiceImpl
 
 	@Override
 	protected DepartmentOutVO handleChangeDepartmentPassword(AuthenticationVO auth, Long departmentId, String plainNewDepartmentPassword,
-			String plainOldDepartmentPassword) throws Exception {
+			String plainOldDepartmentPassword, Boolean passwordSecret) throws Exception {
 		DepartmentDao departmentDao = this.getDepartmentDao();
 		// lock the department before its users, so concurrent changes cannot both pass the old password check:
 		Department department = CheckIDUtil.checkDepartmentId(departmentId, departmentDao, LockMode.PESSIMISTIC_WRITE);
@@ -404,7 +406,7 @@ public class DepartmentServiceImpl
 		departmentDao.update(department);
 		DepartmentOutVO result = departmentDao.toDepartmentOutVO(department);
 		ServiceUtil.logSystemMessage(department, result, now, user, SystemMessageCodes.DEPARTMENT_PASSWORD_CHANGED, result, original, this.getJournalEntryDao());
-		credentialSecretRefresh.afterDepartmentPasswordChange(department, plainNewDepartmentPassword);
+		credentialSecretRefresh.afterDepartmentPasswordChange(department, plainNewDepartmentPassword, passwordSecret);
 		return result;
 	}
 

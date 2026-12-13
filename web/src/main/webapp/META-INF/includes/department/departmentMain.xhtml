@@ -40,7 +40,10 @@
 									<p:inputText id="namel10nkey"
 										value="#{departmentBean.in.nameL10nKey}" required="true"
 										label="#{departmentlabels.department_name_l10n_key}"
-										styleClass="ctsms-control" />
+										styleClass="ctsms-control">
+										<p:ajax event="change" process="@this" update="passwordSecretLabel"
+											disabled="#{departmentBean.created or !departmentBean.passwordSecretAvailable}" />
+									</p:inputText>
 									<p:tooltip rendered="#{enableTooltips}" for="namel10nkey">
 										<h:outputText
 											value="#{departmentlabels.department_name_l10n_key_tooltip}"
@@ -120,6 +123,24 @@
 									</p:tooltip>
 								</h:panelGroup>
 								<p:message for="passwordConfirmation" rendered="#{!departmentBean.created}" />
+
+								<h:outputLabel id="passwordSecretLabel" for="passwordSecret"
+									rendered="#{!departmentBean.created and departmentBean.passwordSecretAvailable}">
+									<h:outputFormat value="#{departmentlabels.department_password_secret_label}">
+										<f:param value="#{departmentBean.passwordSecretName}" />
+									</h:outputFormat>
+								</h:outputLabel>
+								<h:panelGroup rendered="#{!departmentBean.created and departmentBean.passwordSecretAvailable}">
+									<p:selectBooleanCheckbox id="passwordSecret"
+										value="#{departmentBean.passwordSecret}" />
+									<p:tooltip rendered="#{enableTooltips}" for="passwordSecret">
+										<h:outputText
+											value="#{departmentlabels.department_new_password_secret_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message for="passwordSecret"
+									rendered="#{!departmentBean.created and departmentBean.passwordSecretAvailable}" />
 							</h:panelGrid>
 							<h:panelGroup>
 								<h:panelGrid columns="2" cellpadding="2" rendered="#{!departmentBean.created}"
