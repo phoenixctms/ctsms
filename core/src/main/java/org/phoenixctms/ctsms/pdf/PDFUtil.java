@@ -8,14 +8,10 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.regex.Pattern;
 
-import org.apache.pdfbox.cos.COSName;
-import org.apache.pdfbox.encoding.Encoding;
-import org.apache.pdfbox.encoding.EncodingManager;
 import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.pdmodel.edit.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.font.PDFont;
-import org.apache.pdfbox.pdmodel.font.PDTrueTypeFont;
-import org.apache.pdfbox.pdmodel.font.PDType1Font;
+import org.apache.pdfbox.util.Matrix;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.SettingCodes;
@@ -23,11 +19,6 @@ import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
 
 public final class PDFUtil {
-
-	static {
-		System.setProperty("org.apache.pdfbox.baseParser.pushBackSize",
-				Integer.toString(Settings.getInt(SettingCodes.PDFBOX_PUSH_BACK_SIZE, Bundle.SETTINGS, DefaultSettings.PDFBOX_PUSH_BACK_SIZE)));
-	}
 
 	public enum Alignment {
 		TOP_LEFT, TOP_CENTER, TOP_RIGHT, MIDDLE_LEFT, MIDDLE_CENTER, MIDDLE_RIGHT, BOTTOM_LEFT, BOTTOM_CENTER, BOTTOM_RIGHT
@@ -107,30 +98,12 @@ public final class PDFUtil {
 		// WORD_BOUNDARY_CHARS.add('.');
 	}
 
+	/**
+	 * Draws a text that went through {@link PDFFonts#getPrintableText(PDFont, String)}: the font encodes it.
+	 */
 	private static void drawString(PDPageContentStream contentStream, String text) throws IOException {
 		if (contentStream != null && text != null && text.length() > 0) {
-			char[] tc = text.toCharArray();
-			StringBuilder sb = new StringBuilder();
-			Encoding encoding = EncodingManager.INSTANCE.getEncoding(COSName.WIN_ANSI_ENCODING);
-			for (int i = 0; i < tc.length; i++) {
-				Character c = tc[i];
-				String charName = null;
-				try {
-					charName = encoding.getNameFromCharacter(c);
-					sb.appendCodePoint(encoding.getCode(charName));
-				} catch (IOException e1) {
-					if (charName != null) {
-						try {
-							sb.appendCodePoint(encoding.getCode(CommonUtil.capitalizeFirstChar(charName, true)));
-						} catch (IOException e2) {
-							sb.append(c);
-						}
-					} else {
-						sb.append(c);
-					}
-				}
-			}
-			contentStream.drawString(sb.toString());
+			contentStream.showText(text);
 		}
 	}
 
@@ -162,6 +135,7 @@ public final class PDFUtil {
 
 	private static float getLineHeight(PDFont font, FontSize fontSize) {
 		float size = getFontSize(fontSize);
+		font = PDFFonts.getMetricsFont(font);
 		return Math.min(glyphUnitsToPoints(font.getFontDescriptor().getCapHeight(), size), glyphUnitsToPoints(font.getFontDescriptor().getFontBoundingBox().getHeight(), size));
 	}
 
@@ -192,7 +166,7 @@ public final class PDFUtil {
 	}
 
 	public static float getStringWidth(String string, PDFont font, FontSize fontSize) throws IOException {
-		return glyphUnitsToPoints(font.getStringWidth(string), getFontSize(fontSize));
+		return glyphUnitsToPoints(font.getStringWidth(PDFFonts.getPrintableText(font, string)), getFontSize(fontSize));
 	}
 
 	private static float getTextDecorationLineWidth(FontSize lineWidth) {
@@ -225,18 +199,8 @@ public final class PDFUtil {
 		return glyphUnits * fontSize / 1000.0f;
 	}
 
-	public static PDFont loadFont(String fontFileName, PDDocument doc, PDFont defaultBaseFont) throws IOException {
-		PDFont font = null;
-		if (fontFileName != null && fontFileName.length() > 0) {
-			font = PDType1Font.getStandardFont(fontFileName);
-			if (font == null) {
-				font = PDTrueTypeFont.loadTTF(doc, fontFileName);
-				// http://stackoverflow.com/questions/5570225/workaround-for-pdfbox-pdtruetypefont-bad-widths-bug
-			}
-		} else {
-			font = defaultBaseFont;
-		}
-		return font;
+	public static PDFont loadFont(String fontName, PDDocument doc, String defaultFontName) throws IOException {
+		return PDFFonts.loadFont(fontName, doc, defaultFontName);
 	}
 
 	public static byte[] loadImage(String fileName) throws Exception {
@@ -345,7 +309,7 @@ public final class PDFUtil {
 				}
 			}
 			// http://stackoverflow.com/questions/15789954/pdfbox-pdjpeg-gets-drawn-in-wrong-colors-when-resized-adobe-reader-window
-			contentStream.drawXObject(ximage, left, bottom, imageWidth, imageHeight);
+			contentStream.drawImage(ximage.getImage(), left, bottom, imageWidth, imageHeight);
 		}
 	}
 
@@ -362,7 +326,8 @@ public final class PDFUtil {
 			contentStream.setStrokingColor(CommonUtil.convertColor(color));
 			setLineDashPattern(contentStream, lineStyle);
 			contentStream.setLineWidth(lineWidth);
-			contentStream.addLine(xStart, yStart, xEnd, yEnd);
+			contentStream.moveTo(xStart, yStart);
+			contentStream.lineTo(xEnd, yEnd);
 			contentStream.closeAndStroke();
 		}
 	}
@@ -395,6 +360,9 @@ public final class PDFUtil {
 		String[] lines;
 		if (text != null) {
 			lines = LINE_BREAK_REGEXP.split(text, -1);
+			for (int i = 0; i < lines.length; i++) {
+				lines[i] = PDFFonts.getPrintableText(font, lines[i]);
+			}
 		} else {
 			lines = new String[1];
 			lines[0] = "";
@@ -500,7 +468,7 @@ public final class PDFUtil {
 			contentStream.beginText();
 			contentStream.setFont(font, size);
 			contentStream.setNonStrokingColor(CommonUtil.convertColor(color));
-			contentStream.moveTextPositionByAmount(left, bottom);
+			contentStream.newLineAtOffset(left, bottom);
 			float l = left;
 			float b = bottom;
 			ArrayList<Float[]> decorationLines = new ArrayList<Float[]>(wrappedLines.size());
@@ -528,26 +496,26 @@ public final class PDFUtil {
 						case MIDDLE_CENTER:
 						case BOTTOM_CENTER:
 							xOffset = (maxWidth - width) / 2.0f;
-							contentStream.moveTextPositionByAmount(xOffset, 0);
+							contentStream.newLineAtOffset(xOffset, 0);
 							l += xOffset;
 							drawString(contentStream, line);
 							if (decorationLineOffset != null) {
 								decorationLines.add(new Float[] { l, b + lineHeight * decorationLineOffset, l + width, b + lineHeight * decorationLineOffset });
 							}
-							contentStream.moveTextPositionByAmount(-1.0f * xOffset, 0);
+							contentStream.newLineAtOffset(-1.0f * xOffset, 0);
 							l -= xOffset;
 							break;
 						case TOP_RIGHT:
 						case MIDDLE_RIGHT:
 						case BOTTOM_RIGHT:
 							xOffset = (maxWidth - width);
-							contentStream.moveTextPositionByAmount(xOffset, 0);
+							contentStream.newLineAtOffset(xOffset, 0);
 							l += xOffset;
 							drawString(contentStream, line);
 							if (decorationLineOffset != null) {
 								decorationLines.add(new Float[] { l, b + lineHeight * decorationLineOffset, l + width, b + lineHeight * decorationLineOffset });
 							}
-							contentStream.moveTextPositionByAmount(-1.0f * xOffset, 0);
+							contentStream.newLineAtOffset(-1.0f * xOffset, 0);
 							l -= xOffset;
 							break;
 						case TOP_LEFT:
@@ -566,7 +534,7 @@ public final class PDFUtil {
 						decorationLines.add(new Float[] { l, b + lineHeight * decorationLineOffset, l + width, b + lineHeight * decorationLineOffset });
 					}
 				}
-				contentStream.moveTextPositionByAmount(0, -1.0f * (lineHeight + lineSpacing));
+				contentStream.newLineAtOffset(0, -1.0f * (lineHeight + lineSpacing));
 				b -= (lineHeight + lineSpacing);
 			}
 			contentStream.endText();
@@ -577,7 +545,9 @@ public final class PDFUtil {
 				Iterator<Float[]> decorationLinesIt = decorationLines.iterator();
 				while (decorationLinesIt.hasNext()) {
 					Float[] decorationLine = decorationLinesIt.next();
-					contentStream.drawLine(decorationLine[0], decorationLine[1], decorationLine[2], decorationLine[3]);
+					contentStream.moveTo(decorationLine[0], decorationLine[1]);
+					contentStream.lineTo(decorationLine[2], decorationLine[3]);
+					contentStream.stroke();
 				}
 			}
 		}
@@ -605,7 +575,7 @@ public final class PDFUtil {
 		if (contentStream != null) {
 			String line;
 			if (text != null) {
-				line = text.replaceAll(LINE_BREAK_REGEXP_PATTERN, " ");
+				line = PDFFonts.getPrintableText(font, text.replaceAll(LINE_BREAK_REGEXP_PATTERN, " "));
 			} else {
 				line = "";
 			}
@@ -652,7 +622,7 @@ public final class PDFUtil {
 			contentStream.beginText();
 			contentStream.setFont(font, size);
 			contentStream.setNonStrokingColor(CommonUtil.convertColor(color));
-			contentStream.moveTextPositionByAmount(left, bottom);
+			contentStream.newLineAtOffset(left, bottom);
 			float l = left;
 			float b = bottom;
 			ArrayList<Float[]> decorationLines = new ArrayList<Float[]>(1);
@@ -672,14 +642,14 @@ public final class PDFUtil {
 			if (rotate != null) {
 				switch (rotate) {
 					case CW90:
-						contentStream.setTextRotation(Math.PI / -2.0, x, y);
+						contentStream.setTextMatrix(Matrix.getRotateInstance(Math.PI / -2.0, x, y));
 						if (decorationLineOffset != null) {
 							decorationLines.add(new Float[] { l + lineHeight * decorationLineOffset, b, l + lineHeight * decorationLineOffset, b - width });
 						}
 						break;
 					case VERTICAL:
 					case CCW90:
-						contentStream.setTextRotation(Math.PI / 2.0, x, y);
+						contentStream.setTextMatrix(Matrix.getRotateInstance(Math.PI / 2.0, x, y));
 						if (decorationLineOffset != null) {
 							decorationLines.add(new Float[] { l - lineHeight * decorationLineOffset, b, l - lineHeight * decorationLineOffset, b + width });
 						}
@@ -700,7 +670,9 @@ public final class PDFUtil {
 				Iterator<Float[]> decorationLinesIt = decorationLines.iterator();
 				while (decorationLinesIt.hasNext()) {
 					Float[] decorationLine = decorationLinesIt.next();
-					contentStream.drawLine(decorationLine[0], decorationLine[1], decorationLine[2], decorationLine[3]);
+					contentStream.moveTo(decorationLine[0], decorationLine[1]);
+					contentStream.lineTo(decorationLine[2], decorationLine[3]);
+					contentStream.stroke();
 				}
 			}
 		}

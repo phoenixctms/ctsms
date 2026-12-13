@@ -74,3 +74,8 @@ For a classic single-host appliance (or production-style Debian install):
    ```bash
    sudo -u ctsms /ctsms/dbtool.sh --load_demo_data
    ```
+
+Third-party fonts
+-----
+
+The PDF exports embed the [Liberation fonts](https://github.com/liberationfonts/liberation-fonts) 2.1.5 (Liberation Sans Regular, Bold and Italic, Liberation Mono Bold), licensed under the SIL Open Font License 1.1: see [`core/src/main/resources/org/phoenixctms/ctsms/pdf/fonts/LICENSE-Liberation-Fonts.txt`](core/src/main/resources/org/phoenixctms/ctsms/pdf/fonts/LICENSE-Liberation-Fonts.txt). They print the standard font names of the PDF settings (Helvetica, Helvetica-Bold, Helvetica-Oblique, Courier-Bold) with the same widths, and cover Latin, Cyrillic and Greek. For Chinese, Japanese or Korean, set the `font_*` settings of a PDF export to the path of a TrueType font file with these glyphs; Arabic and Hindi are not supported in the PDF exports. A character the font has no glyph for is printed as a placeholder and logged as a warning.

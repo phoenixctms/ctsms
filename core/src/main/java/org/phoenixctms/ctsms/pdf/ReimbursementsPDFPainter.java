@@ -12,7 +12,7 @@ import java.util.NoSuchElementException;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
-import org.apache.pdfbox.pdmodel.edit.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.font.PDFont;
 import org.phoenixctms.ctsms.enumeration.PaymentMethod;
 import org.phoenixctms.ctsms.pdf.ReimbursementsPDFBlock.BlockType;
@@ -171,7 +171,7 @@ public class ReimbursementsPDFPainter extends PDFPainterBase implements PDFOutpu
 	protected PDFont fontD;
 	protected PDFont fontE;
 	protected PDFont fontF;
-	protected final static PDRectangle DEFAULT_PAGE_SIZE = PDPage.PAGE_SIZE_A4;
+	protected final static PDRectangle DEFAULT_PAGE_SIZE = PDRectangle.A4;
 	protected static final String REIMBURSEMENTS_PDF_FILENAME_PREFIX = "reimbursements_";
 	protected static final String REIMBURSEMENTS_PDF_FILENAME_TRIAL = "trial_";
 	protected static final String REIMBURSEMENTS_PDF_FILENAME_PROBAND = "proband_";

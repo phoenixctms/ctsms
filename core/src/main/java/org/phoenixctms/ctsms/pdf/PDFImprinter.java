@@ -1,18 +1,21 @@
 package org.phoenixctms.ctsms.pdf;
 
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
-import java.util.List;
 
-import org.apache.pdfbox.pdfwriter.COSWriter;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.multipdf.PDFMergerUtility;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.PDPageContentStream.AppendMode;
+import org.apache.pdfbox.pdmodel.PDPageTree;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
-import org.apache.pdfbox.pdmodel.edit.PDPageContentStream;
-import org.apache.pdfbox.util.PDFMergerUtility;
+import org.apache.pdfbox.util.Matrix;
 import org.phoenixctms.ctsms.pdf.PDFContentPainter.PageOrientation;
 
 public class PDFImprinter {
@@ -25,8 +28,8 @@ public class PDFImprinter {
 	private PDPage page;
 	private PDPageContentStream contentStream;
 	private PDDocument templateDoc;
-	private List templatePages;
-	private COSWriter docWriter;
+	private PDPageTree templatePages;
+	private ArrayList<PDDocument> appendedDocs;
 
 	public PDFImprinter() {
 	}
@@ -49,15 +52,15 @@ public class PDFImprinter {
 		}
 		if (templateFileName != null && templateFileName.length() > 0) {
 			if (templateDoc == null) {
-				templateDoc = PDDocument.load(templateFileName);
-				templatePages = templateDoc.getDocumentCatalog().getAllPages();
+				templateDoc = Loader.loadPDF(new File(templateFileName));
+				templatePages = templateDoc.getPages();
 			}
-			if (pageNum > templatePages.size()) {
-				page = doc.importPage((PDPage) templatePages.get(templatePages.size() - 1));
+			if (pageNum > templatePages.getCount()) {
+				page = doc.importPage(templatePages.get(templatePages.getCount() - 1));
 			} else if (pageNum > 0) {
-				page = doc.importPage((PDPage) templatePages.get(pageNum - 1));
+				page = doc.importPage(templatePages.get(pageNum - 1));
 			} else {
-				page = new PDPage(PDPage.PAGE_SIZE_A4);
+				page = new PDPage(PDRectangle.A4);
 				doc.addPage(page);
 			}
 		} else {
@@ -67,7 +70,7 @@ public class PDFImprinter {
 					page.setRotation(90);
 				}
 			} else {
-				page = new PDPage(PDPage.PAGE_SIZE_A4);
+				page = new PDPage(PDRectangle.A4);
 			}
 			doc.addPage(page);
 		}
@@ -94,16 +97,16 @@ public class PDFImprinter {
 	}
 
 	private PDPageContentStream openContentStream(PDPage page, boolean setPageSize, boolean applyPageOrientation) throws IOException {
-		contentStream = new PDPageContentStream(doc, page, true, false);
+		contentStream = new PDPageContentStream(doc, page, AppendMode.APPEND, false);
 		if (painter != null) {
-			PDRectangle pageSize = page.findMediaBox();
+			PDRectangle pageSize = page.getMediaBox();
 			if (PageOrientation.LANDSCAPE.equals(painter.getPageOrientation())) {
 				if (setPageSize) {
 					painter.setPageHeight(pageSize.getWidth());
 					painter.setPageWidth(pageSize.getHeight());
 				}
 				if (applyPageOrientation) {
-					contentStream.concatenate2CTM(0, 1, -1, 0, pageSize.getWidth(), 0); // cos(theta) sin(theta) -sin(theta) cos(theta) 0 0 cm
+					contentStream.transform(new Matrix(0, 1, -1, 0, pageSize.getWidth(), 0)); // cos(theta) sin(theta) -sin(theta) cos(theta) 0 0 cm
 				}
 			} else {
 				if (setPageSize) {
@@ -118,6 +121,7 @@ public class PDFImprinter {
 	public boolean render() throws Exception {
 		templateDoc = null;
 		templatePages = null;
+		appendedDocs = new ArrayList<PDDocument>();
 		doc = null;
 		appender = null;
 		page = null;
@@ -163,8 +167,7 @@ public class PDFImprinter {
 				painter.drawPageNumbers(this);
 			}
 			pdfStream = new ByteArrayOutputStream();
-			docWriter = new COSWriter(pdfStream);
-			docWriter.write(doc);
+			doc.save(pdfStream);
 			if (output != null) {
 				return output.save(pdfStream);
 			} else {
@@ -180,13 +183,15 @@ public class PDFImprinter {
 				doc.close();
 				doc = null;
 			}
+			if (appendedDocs != null) {
+				for (PDDocument appendedDoc : appendedDocs) {
+					appendedDoc.close();
+				}
+				appendedDocs = null;
+			}
 			if (pdfStream != null) {
 				pdfStream.close();
 				pdfStream = null;
-			}
-			if (docWriter != null) {
-				docWriter.close();
-				docWriter = null;
 			}
 		}
 	}
@@ -213,18 +218,11 @@ public class PDFImprinter {
 			if (documentDatas != null) {
 				Iterator<byte[]> it = documentDatas.iterator();
 				while (it.hasNext()) {
-					ByteArrayInputStream documentStream = new ByteArrayInputStream(it.next());
-					PDDocument document = null;
-					try {
-						document = PDDocument.load(documentStream);
-						getAppender().appendDocument(doc, document);
-						painter.startNewPages(document.getNumberOfPages());
-					} finally {
-						if (document != null) {
-							document.close();
-						}
-					}
-					documentStream.close();
+					PDDocument document = Loader.loadPDF(it.next());
+					// appended documents must stay open until the document is saved:
+					appendedDocs.add(document);
+					getAppender().appendDocument(doc, document);
+					painter.startNewPages(document.getNumberOfPages());
 				}
 			}
 		}

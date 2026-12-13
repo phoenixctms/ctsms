@@ -1,19 +1,19 @@
 package org.phoenixctms.ctsms.pdf;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
-import org.apache.pdfbox.exceptions.COSVisitorException;
-import org.apache.pdfbox.io.RandomAccess;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.io.RandomAccessReadBuffer;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.PDPageContentStream.AppendMode;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
-import org.apache.pdfbox.pdmodel.edit.PDPageContentStream;
-import org.apache.pdfbox.pdmodel.font.PDType1Font;
+import org.apache.pdfbox.pdmodel.font.PDFont;
 import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.DefaultMessages;
@@ -21,101 +21,77 @@ import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.MessageCodes;
 
 /**
- * Custom PDFMergerUtility that supports stamping a filename onto the merged pages.
+ * Merges PDF documents into one and stamps the file name of each source onto its pages.
+ *
+ * The file names are stamped onto the merged document, so its font is embedded (as a subset) only once.
  */
-public class PDFMergerUtility extends org.apache.pdfbox.util.PDFMergerUtility {
+public class PDFMergerUtility {
 
-	// Parallel list to keep track of filenames for the merged sources
+	private final static String FILE_NAME_FONT = "Helvetica";
+	private final List<InputStream> sources = new ArrayList<InputStream>();
 	private final List<String> fileNames = new ArrayList<String>();
-	// Tracks our iteration progress during the merge process
-	private int currentSourceIndex = 0;
 
 	public PDFMergerUtility() {
-		super();
 	}
 
 	/**
-	 * Custom method: Add an InputStream source and associate it with a specific filename.
-	 *
-	 * @param stream   The document stream to merge
-	 * @param fileName The text/filename to render on this document's pages
+	 * Adds a source document and the file name to render on its pages (none if null).
 	 */
 	public void addSource(InputStream stream, String fileName) {
-		super.addSource(stream);
+		sources.add(stream);
 		fileNames.add(fileName);
 	}
-	/* * OVERRIDES: We must override all other addSource methods so that documents
-	 * added without a filename inject a 'null' into our parallel tracking list.
-	 * This prevents IndexOutOfBounds exceptions.
-	 */
 
-	@Override
-	public void addSource(File source) {
-		super.addSource(source);
-		fileNames.add(null);
-	}
-
-	@Override
-	public void addSource(InputStream source) {
-		super.addSource(source);
-		fileNames.add(null);
-	}
-
-	@Override
-	public void addSources(List<InputStream> sourcesList) {
-		super.addSources(sourcesList);
-		for (int i = 0; i < sourcesList.size(); i++) {
-			fileNames.add(null);
-		}
-	}
-	// Note: addSource(String) isn't overridden because the base class implementation 
-	// calls this.addSource(new File(String)), which routes into our overridden method above.
-
-	@Override
-	public void mergeDocuments() throws IOException, COSVisitorException {
-		// Reset our index counter right before the merging process starts
-		this.currentSourceIndex = 0;
-		super.mergeDocuments();
-	}
-
-	@Override
-	public void mergeDocumentsNonSeq(RandomAccess scratchFile) throws IOException, COSVisitorException {
-		// Reset our index counter right before the merging process starts
-		this.currentSourceIndex = 0;
-		super.mergeDocumentsNonSeq(scratchFile);
-	}
-
-	@Override
-	public void appendDocument(PDDocument destination, PDDocument source) throws IOException {
-		// Retrieve the filename mapped to the document currently being appended
-		String fileName = fileNames.get(currentSourceIndex++);
-		if (fileName != null) {
-			stampFileNameOnPages(source, fileName);
-		}
-		// Let the parent class handle the actual page copying and form merging
-		super.appendDocument(destination, source);
-	}
-
-	/**
-	 * Renders the given filename onto every page of the provided document.
-	 */
-	private void stampFileNameOnPages(PDDocument document, String fileName) throws IOException {
-		@SuppressWarnings("unchecked")
-		String fileNameLabel = L10nUtil.getMessage(MessageCodes.AGGREGATED_PDF_FILENAMES_FORMAT, DefaultMessages.AGGREGATED_PDF_FILENAMES_FORMAT, fileName);
-		if (!CommonUtil.isEmptyString(fileNameLabel)) {
-			Iterator pagesIt = document.getDocumentCatalog().getAllPages().iterator();
-			while (pagesIt.hasNext()) {
-				PDPage page = (PDPage) pagesIt.next();
-				// The 5-argument constructor ensures the graphics state is reset.
-				// This prevents existing page transformations (like scaling or rotation) 
-				// from ruining our text placement.
-				PDPageContentStream contentStream = new PDPageContentStream(document, page, true, true, true);
-				PDRectangle mediaBox = page.findMediaBox();
-				float x = 5.0f;
-				float y = mediaBox.getHeight() - 10.0f;
-				PDFUtil.renderTextLine(contentStream, PDType1Font.HELVETICA, PDFUtil.FontSize.MEDIUM, Color.BLACK, fileNameLabel, x, y, PDFUtil.Alignment.TOP_LEFT);
-				contentStream.close();
+	public void mergeDocuments(OutputStream destinationStream) throws IOException {
+		PDDocument destination = new PDDocument();
+		ArrayList<PDDocument> sourceDocuments = new ArrayList<PDDocument>(sources.size());
+		try {
+			org.apache.pdfbox.multipdf.PDFMergerUtility appender = new org.apache.pdfbox.multipdf.PDFMergerUtility();
+			appender.setIgnoreAcroFormErrors(true);
+			PDFont font = null;
+			for (int i = 0; i < sources.size(); i++) {
+				PDDocument source;
+				InputStream stream = sources.get(i);
+				try {
+					source = Loader.loadPDF(new RandomAccessReadBuffer(stream));
+				} finally {
+					stream.close();
+				}
+				// the sources must stay open until the merged document is saved:
+				sourceDocuments.add(source);
+				int firstPage = destination.getNumberOfPages();
+				appender.appendDocument(destination, source);
+				String fileNameLabel = fileNames.get(i) != null
+						? L10nUtil.getMessage(MessageCodes.AGGREGATED_PDF_FILENAMES_FORMAT, DefaultMessages.AGGREGATED_PDF_FILENAMES_FORMAT, fileNames.get(i))
+						: null;
+				if (!CommonUtil.isEmptyString(fileNameLabel)) {
+					if (font == null) {
+						font = PDFFonts.loadFont(FILE_NAME_FONT, destination, null);
+					}
+					for (int p = firstPage; p < destination.getNumberOfPages(); p++) {
+						stampFileName(destination, destination.getPage(p), font, fileNameLabel);
+					}
+				}
 			}
+			destination.save(destinationStream);
+		} finally {
+			destination.close();
+			for (PDDocument source : sourceDocuments) {
+				source.close();
+			}
+		}
+	}
+
+	private static void stampFileName(PDDocument document, PDPage page, PDFont font, String fileNameLabel) throws IOException {
+		// reset the graphics state, so existing page transformations (like scaling or rotation) do not move the text:
+		PDPageContentStream contentStream = new PDPageContentStream(document, page, AppendMode.APPEND, true, true);
+		try {
+			PDRectangle mediaBox = page.getMediaBox();
+			float x = 5.0f;
+			float y = mediaBox.getHeight() - 10.0f;
+			PDFUtil.renderTextLine(contentStream, font, PDFUtil.FontSize.MEDIUM, Color.BLACK, fileNameLabel, x, y, PDFUtil.Alignment.TOP_LEFT);
+		} finally {
+			contentStream.close();
 		}
 	}
 }

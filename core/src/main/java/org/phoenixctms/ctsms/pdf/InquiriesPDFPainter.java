@@ -12,7 +12,7 @@ import java.util.LinkedHashSet;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
-import org.apache.pdfbox.pdmodel.edit.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.font.PDFont;
 import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
@@ -64,7 +64,7 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 	protected PDFJpeg checkboxCheckedPresetImage;
 	protected PDFJpeg radioOnPresetImage;
 	protected PDFJpeg selectboxCheckedPresetImage;
-	protected final static PDRectangle DEFAULT_PAGE_SIZE = PDPage.PAGE_SIZE_A4;
+	protected final static PDRectangle DEFAULT_PAGE_SIZE = PDRectangle.A4;
 	protected static final String INQUIRIES_PDF_FILENAME_PREFIX = "inquiries_";
 
 	public InquiriesPDFPainter() {

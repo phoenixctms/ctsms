@@ -20,17 +20,17 @@ import java.util.regex.PatternSyntaxException;
 import javax.imageio.ImageIO;
 import javax.script.ScriptException;
 
+import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
-import org.apache.pdfbox.pdmodel.edit.PDPageContentStream;
-import org.apache.pdfbox.pdmodel.font.PDFont;
-import org.apache.pdfbox.pdmodel.font.PDTrueTypeFont;
-import org.apache.pdfbox.pdmodel.font.PDType1Font;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.PDPageContentStream.AppendMode;
 import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.enumeration.ECRFFieldStatusQueue;
 import org.phoenixctms.ctsms.enumeration.OTPAuthenticatorType;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.excel.ExcelCellFormat;
+import org.phoenixctms.ctsms.pdf.PDFFonts;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -181,25 +181,19 @@ public final class Settings {
 	private static String checkPDFFontName(String fontName, String label, String path) throws IOException, IllegalArgumentException {
 		String font;
 		if (fontName != null && fontName.length() > 0) {
-			if (PDType1Font.getStandardFont(fontName) != null) {
+			if (PDFFonts.isStandardFontName(fontName)) {
 				font = fontName;
 			} else {
 				File file = new File(fontName);
 				if (file.exists()) {
 					if (file.isFile()) {
 						if (file.canRead()) {
-							PDDocument doc = null;
 							try {
-								doc = new PDDocument();
-								PDFont ttfFont = PDTrueTypeFont.loadTTF(doc, file);
+								PDFFonts.checkFontFile(file);
 								font = file.getCanonicalPath();
 							} catch (Exception e) {
 								throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.TTF_INVALID_TTF_ERROR, DefaultMessages.TTF_INVALID_TTF_ERROR, label, fontName),
 										e);
-							} finally {
-								if (doc != null) {
-									doc.close();
-								}
 							}
 						} else {
 							throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.TTF_FILE_ACCESS_ERROR, DefaultMessages.TTF_FILE_ACCESS_ERROR, label, fontName));
@@ -227,9 +221,9 @@ public final class Settings {
 					if (file.canRead()) {
 						PDDocument doc = null;
 						try {
-							doc = PDDocument.load(file);
-							PDPage page = (PDPage) doc.getDocumentCatalog().getAllPages().get(0);
-							PDPageContentStream contentStream = new PDPageContentStream(doc, page, true, true);
+							doc = Loader.loadPDF(file);
+							PDPage page = doc.getPage(0);
+							PDPageContentStream contentStream = new PDPageContentStream(doc, page, AppendMode.APPEND, true);
 							contentStream.close();
 							template = file.getCanonicalPath();
 						} catch (Exception e) {

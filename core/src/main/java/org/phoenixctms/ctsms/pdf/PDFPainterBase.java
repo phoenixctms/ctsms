@@ -1,5 +1,6 @@
 package org.phoenixctms.ctsms.pdf;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -7,18 +8,17 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.Iterator;
 
-import org.apache.jempbox.xmp.XMPMetadata;
-import org.apache.jempbox.xmp.XMPSchemaBasic;
-import org.apache.jempbox.xmp.XMPSchemaDublinCore;
-import org.apache.jempbox.xmp.XMPSchemaPDF;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDDocumentCatalog;
 import org.apache.pdfbox.pdmodel.PDDocumentInformation;
 import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDMetadata;
-import org.apache.pdfbox.pdmodel.edit.PDPageContentStream;
-import org.apache.pdfbox.pdmodel.font.PDFont;
-import org.apache.pdfbox.pdmodel.font.PDType1Font;
+import org.apache.xmpbox.XMPMetadata;
+import org.apache.xmpbox.schema.AdobePDFSchema;
+import org.apache.xmpbox.schema.DublinCoreSchema;
+import org.apache.xmpbox.schema.XMPBasicSchema;
+import org.apache.xmpbox.xml.XmpSerializer;
 
 public abstract class PDFPainterBase implements PDFContentPainter {
 
@@ -27,7 +27,7 @@ public abstract class PDFPainterBase implements PDFContentPainter {
 	private int pageNum;
 	private int templatePageNum;
 	private boolean drawPageNumbers;
-	protected final static PDFont DEFAULT_BASE_FONT = PDType1Font.HELVETICA;
+	protected final static String DEFAULT_BASE_FONT = "Helvetica";
 
 	protected PDFPainterBase() {
 		now = new Date();
@@ -54,10 +54,10 @@ public abstract class PDFPainterBase implements PDFContentPainter {
 		if (drawPageNumbers) {
 			int i = 1;
 			int j = 0;
-			Iterator it = writer.getDocument().getDocumentCatalog().getAllPages().iterator();
+			Iterator<PDPage> it = writer.getDocument().getPages().iterator();
 			while (it.hasNext()) {
 				int totalPages = totalPageCounts.get(j);
-				drawPageNumber(writer, (PDPage) it.next(), i, totalPages);
+				drawPageNumber(writer, it.next(), i, totalPages);
 				i++;
 				if (i > totalPages) {
 					j++;
@@ -89,21 +89,33 @@ public abstract class PDFPainterBase implements PDFContentPainter {
 		PDDocumentInformation info = doc.getDocumentInformation();
 		GregorianCalendar cal = new GregorianCalendar();
 		cal.setTime(now);
-		XMPMetadata metadata = new XMPMetadata();
-		XMPSchemaPDF pdfSchema = metadata.addPDFSchema();
-		pdfSchema.setKeywords(info.getKeywords());
-		pdfSchema.setProducer(info.getProducer());
-		XMPSchemaBasic basicSchema = metadata.addBasicSchema();
+		XMPMetadata metadata = XMPMetadata.createXMPMetadata();
+		AdobePDFSchema pdfSchema = metadata.createAndAddAdobePDFSchema();
+		if (info.getKeywords() != null) {
+			pdfSchema.setKeywords(info.getKeywords());
+		}
+		if (info.getProducer() != null) {
+			pdfSchema.setProducer(info.getProducer());
+		}
+		XMPBasicSchema basicSchema = metadata.createAndAddXMPBasicSchema();
 		basicSchema.setModifyDate(cal);
 		basicSchema.setCreateDate(cal);
-		basicSchema.setCreatorTool(info.getCreator());
+		if (info.getCreator() != null) {
+			basicSchema.setCreatorTool(info.getCreator());
+		}
 		basicSchema.setMetadataDate(cal);
-		XMPSchemaDublinCore dcSchema = metadata.addDublinCoreSchema();
-		dcSchema.setTitle(info.getTitle());
+		DublinCoreSchema dcSchema = metadata.createAndAddDublinCoreSchema();
+		if (info.getTitle() != null) {
+			dcSchema.setTitle(info.getTitle());
+		}
 		dcSchema.addCreator("PDFBox");
-		dcSchema.setDescription(info.getSubject());
+		if (info.getSubject() != null) {
+			dcSchema.setDescription(info.getSubject());
+		}
+		ByteArrayOutputStream xmp = new ByteArrayOutputStream();
+		new XmpSerializer().serialize(metadata, xmp, true);
 		PDMetadata metadataStream = new PDMetadata(doc);
-		metadataStream.importXMPMetadata(metadata);
+		metadataStream.importXMPMetadata(xmp.toByteArray());
 		catalog.setMetadata(metadataStream);
 	}
 
