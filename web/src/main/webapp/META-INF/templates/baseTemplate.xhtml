@@ -61,6 +61,11 @@
 			library="js" target="head" />
 		<h:outputScript rendered="#{applicationScopeBean.highlightTextInput}"
 			name="jquery.highlighttextarea.min.js" library="js" target="head" />
+		<!-- the html editor widget, loaded here (not on demand) so primefacesOverrides can change it -->
+		<h:outputStylesheet library="primefaces" name="editor/editor.css"
+			target="head" />
+		<h:outputScript library="primefaces" name="editor/editor.js"
+			target="head" />
 		<h:outputScript name="primefacesOverrides.min.js" library="js"
 			target="head" />
 		<h:outputScript name="jquery.base64.min.js" library="js" target="head" />
