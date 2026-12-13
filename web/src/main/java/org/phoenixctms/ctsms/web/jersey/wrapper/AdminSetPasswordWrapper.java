@@ -12,6 +12,11 @@ public class AdminSetPasswordWrapper implements Serializable {
 	private PasswordInVO password;
 	private String plainDepartmentPassword;
 	private boolean resetOtpSecret;
+	/**
+	 * true: write the Signup secret file signup/&lt;user name&gt; (username= and the new password), false: delete it,
+	 * null (left out): leave it as it is (an existing one gets the new password like any credential secret).
+	 */
+	private Boolean signupSecret;
 
 	public PasswordInVO getPassword() {
 		return password;
@@ -25,6 +30,10 @@ public class AdminSetPasswordWrapper implements Serializable {
 		return resetOtpSecret;
 	}
 
+	public Boolean getSignupSecret() {
+		return signupSecret;
+	}
+
 	public void setPassword(PasswordInVO password) {
 		this.password = password;
 	}
@@ -35,5 +44,9 @@ public class AdminSetPasswordWrapper implements Serializable {
 
 	public void setResetOtpSecret(boolean resetOtpSecret) {
 		this.resetOtpSecret = resetOtpSecret;
+	}
+
+	public void setSignupSecret(Boolean signupSecret) {
+		this.signupSecret = signupSecret;
 	}
 }

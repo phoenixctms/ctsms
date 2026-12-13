@@ -139,7 +139,8 @@ public class UserResource extends ServiceResourceBase {
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("{id}/password")
 	public PasswordOutVO setPassword(@PathParam("id") Long id, AdminSetPasswordWrapper in) throws AuthenticationException, AuthorisationException, ServiceException {
-		return WebUtil.getServiceLocator().getUserService().adminSetPassword(auth, id, in.getPassword(), in.getPlainDepartmentPassword(), in.isResetOtpSecret());
+		return WebUtil.getServiceLocator().getUserService().adminSetPassword(auth, id, in.getPassword(), in.getPlainDepartmentPassword(), in.isResetOtpSecret(),
+				in.getSignupSecret());
 	}
 
 	/**

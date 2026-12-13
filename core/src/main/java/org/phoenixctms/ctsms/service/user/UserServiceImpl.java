@@ -188,7 +188,7 @@ public class UserServiceImpl
 
 	@Override
 	protected PasswordOutVO handleAdminSetPassword(AuthenticationVO auth, Long userId,
-			PasswordInVO newPassword, String plainDepartmentPassword, boolean resetOtpSecret) throws Exception {
+			PasswordInVO newPassword, String plainDepartmentPassword, boolean resetOtpSecret, Boolean signupSecret) throws Exception {
 		User user = CheckIDUtil.checkUserId(userId, this.getUserDao(), LockMode.PESSIMISTIC_WRITE);
 		if (plainDepartmentPassword == null) {
 			plainDepartmentPassword = getPlainDepartmentPassword();
@@ -206,7 +206,7 @@ public class UserServiceImpl
 		PasswordOutVO result = ServiceUtil.createPassword(true, resetOtpSecret, passwordDao.passwordInVOToEntity(newPassword), user, new Timestamp(System.currentTimeMillis()),
 				lastPassword, newPassword.getPassword(), plainDepartmentPassword, passwordDao, this.getJournalEntryDao());
 		notifyPasswordChanged(passwordDao.load(result.getId()), lastPassword, !user.equals(CoreUtil.getUser()), resetOtpSecret);
-		credentialSecretRefresh.afterUserPasswordChange(user, newPassword.getPassword(), plainDepartmentPassword);
+		credentialSecretRefresh.afterUserPasswordChange(user, newPassword.getPassword(), plainDepartmentPassword, signupSecret);
 		return result;
 	}
 
@@ -475,7 +475,7 @@ public class UserServiceImpl
 		PasswordOutVO result = ServiceUtil.createPassword(false, resetOtpSecret, passwordDao.passwordInVOToEntity(newPassword), user, new Timestamp(System.currentTimeMillis()),
 				lastPassword, plainNewPassword, getPlainDepartmentPassword(), passwordDao, this.getJournalEntryDao());
 		notifyPasswordChanged(passwordDao.load(result.getId()), lastPassword, false, resetOtpSecret);
-		credentialSecretRefresh.afterUserPasswordChange(user, plainNewPassword, getPlainDepartmentPassword());
+		credentialSecretRefresh.afterUserPasswordChange(user, plainNewPassword, getPlainDepartmentPassword(), null);
 		return result;
 	}
 

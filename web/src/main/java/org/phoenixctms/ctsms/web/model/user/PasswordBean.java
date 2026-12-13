@@ -16,6 +16,7 @@ import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
+import org.phoenixctms.ctsms.security.CredentialSecretRefresh;
 import org.phoenixctms.ctsms.vo.OTPAuthenticatorTypeVO;
 import org.phoenixctms.ctsms.vo.PasswordInVO;
 import org.phoenixctms.ctsms.vo.PasswordOutVO;
@@ -83,6 +84,7 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 	private VariablePeriodSelector validity;
 	private String departmentPassword;
 	private OTPAuthenticatorTypeSelector otpType;
+	private boolean signupSecret;
 
 	public PasswordBean() {
 		super();
@@ -93,7 +95,8 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 	public String addAction(boolean resetOtpSecret) {
 		sanitizeInVals();
 		try {
-			out = WebUtil.getServiceLocator().getUserService().adminSetPassword(WebUtil.getAuthentication(), userId, in, departmentPassword, resetOtpSecret);
+			out = WebUtil.getServiceLocator().getUserService().adminSetPassword(WebUtil.getAuthentication(), userId, in, departmentPassword, resetOtpSecret,
+					isSignupSecretAvailable() ? signupSecret : null);
 			initIn();
 			initSets();
 			addOperationSuccessMessage(MessageCodes.ADD_OPERATION_SUCCESSFUL);
@@ -267,6 +270,7 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 		departmentPassword = null;
 		now = new Date();
 		user = WebUtil.getUser(userId, null, null, null);
+		signupSecret = user != null && CredentialSecretRefresh.isSignupSecretExisting(user.getName());
 		if (Messages.getMessageList().isEmpty()) {
 			if (WebUtil.isUserIdLoggedIn(userId)) {
 				Messages.addLocalizedMessage(FacesMessage.SEVERITY_WARN, MessageCodes.EDITING_ACTIVE_USER);
@@ -405,6 +409,26 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 
 	public void setDepartmentPassword(String departmentPassword) {
 		this.departmentPassword = departmentPassword;
+	}
+
+	/**
+	 * The Signup secret file signup/&lt;user name&gt; can be written: the ctsms host has a secrets directory and the user name
+	 * is a valid secret name.
+	 */
+	public boolean isSignupSecretAvailable() {
+		return user != null && CredentialSecretRefresh.getSignupSecretName(user.getName()) != null && CredentialSecretRefresh.isSecretStoreAvailable();
+	}
+
+	public String getSignupSecretName() {
+		return user != null ? CredentialSecretRefresh.getSignupSecretName(user.getName()) : null;
+	}
+
+	public boolean isSignupSecret() {
+		return signupSecret;
+	}
+
+	public void setSignupSecret(boolean signupSecret) {
+		this.signupSecret = signupSecret;
 	}
 
 	@Override
