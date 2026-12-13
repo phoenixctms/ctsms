@@ -301,7 +301,7 @@ public final class PDFGlyphCheck {
 
 	/**
 	 * The distinct fonts of the input field PDFs (a standard font name, or the canonical path of a TrueType font file), by display name: the
-	 * standard font name or the file name, the path only if two different files have the same name.
+	 * standard font name or the file name, the path if two different files have the same name or a file is named like a standard font.
 	 */
 	private static TreeMap<String, PDFont> loadFonts(PDDocument doc) throws Exception {
 		LinkedHashMap<String, PDFont> fontsByName = new LinkedHashMap<String, PDFont>();
@@ -330,7 +330,7 @@ public final class PDFGlyphCheck {
 			String displayName = font.getKey();
 			if (!PDFFonts.isStandardFontName(displayName)) {
 				String fileName = new File(displayName).getName();
-				if (fileNameCounts.get(fileName) == 1) {
+				if (fileNameCounts.get(fileName) == 1 && !PDFFonts.isStandardFontName(fileName)) {
 					displayName = fileName;
 				}
 			}
