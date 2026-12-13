@@ -23,6 +23,7 @@ import org.phoenixctms.ctsms.enumeration.HyperlinkModule;
 import org.phoenixctms.ctsms.enumeration.JobModule;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.enumeration.PaymentMethod;
+import org.phoenixctms.ctsms.enumeration.RandomizationMode;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
@@ -139,6 +140,18 @@ public class TrialResource extends ServiceResourceBase {
 	public long getEcrfFieldMaxSelectionSetValueCount(@PathParam("id") Long id)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		return WebUtil.getServiceLocator().getInputFieldService().getEcrfFieldMaxSelectionSetValueCount(auth, id);
+	}
+
+	/**
+	 * A new randomization list from the built-in generator (permuted blocks of all groups or tag values, fresh seed), like the generate
+	 * dialog of the trial's randomization tabs. Nothing is saved: the text goes to the trial or a stratification randomization list.
+	 */
+	@GET
+	@Produces({ MediaType.TEXT_PLAIN })
+	@Path("{id}/randomizationlist/generate")
+	public String generateRandomizationList(@PathParam("id") Long id, @QueryParam("mode") RandomizationMode mode, @QueryParam("n") Integer n)
+			throws AuthenticationException, AuthorisationException, ServiceException {
+		return WebUtil.getServiceLocator().getTrialService().generateRandomizationList(auth, id, mode, n);
 	}
 
 	/**
