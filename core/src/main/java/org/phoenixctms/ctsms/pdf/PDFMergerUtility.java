@@ -45,11 +45,12 @@ public class PDFMergerUtility {
 	public void mergeDocuments(OutputStream destinationStream) throws IOException {
 		PDDocument destination = new PDDocument();
 		ArrayList<PDDocument> sourceDocuments = new ArrayList<PDDocument>(sources.size());
+		int i = 0;
 		try {
 			org.apache.pdfbox.multipdf.PDFMergerUtility appender = new org.apache.pdfbox.multipdf.PDFMergerUtility();
 			appender.setIgnoreAcroFormErrors(true);
 			PDFont font = null;
-			for (int i = 0; i < sources.size(); i++) {
+			while (i < sources.size()) {
 				PDDocument source;
 				InputStream stream = sources.get(i);
 				try {
@@ -72,12 +73,17 @@ public class PDFMergerUtility {
 						stampFileName(destination, destination.getPage(p), font, fileNameLabel);
 					}
 				}
+				i++;
 			}
 			destination.save(destinationStream);
 		} finally {
 			destination.close();
 			for (PDDocument source : sourceDocuments) {
 				source.close();
+			}
+			// the streams of the sources not loaded (after an error):
+			for (int j = i + 1; j < sources.size(); j++) {
+				sources.get(j).close();
 			}
 		}
 	}
