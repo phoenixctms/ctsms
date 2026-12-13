@@ -934,6 +934,10 @@ public final class L10nUtil {
 		return CommonUtil.getString(l10nKey, getBundle(locale, lecturerCompetencesBundleBasename), DefaultMessages.LECTURER_COMPETENCE_NAME);
 	}
 
+	private static Locale getPdfLocaleOrUserLocale(Locale pdfLocale) {
+		return pdfLocale != null ? pdfLocale : CoreUtil.getUserContext().getLocale();
+	}
+
 	public static Locale getLocale(Locales locale) {
 		switch (locale) {
 			case USER:
@@ -955,17 +959,17 @@ public final class L10nUtil {
 			case COURSE_PARTICIPANT_LIST_PDF:
 				return courseParticipantListPdfLocale;
 			case ECRF_SPECIFICATION_PDF:
-				return ecrfSpecificationPdfLocale;
+				return getPdfLocaleOrUserLocale(ecrfSpecificationPdfLocale);
 			case PROBAND_LETTER_PDF:
 				return probandLetterPdfLocale;
 			case COURSE_CERTIFICATE_PDF:
 				return courseCertificatePdfLocale;
 			case ECRF_PDF:
-				return ecrfPdfLocale;
+				return getPdfLocaleOrUserLocale(ecrfPdfLocale);
 			case INQUIRIES_PDF:
-				return inquiriesPdfLocale;
+				return getPdfLocaleOrUserLocale(inquiriesPdfLocale);
 			case PROBAND_LIST_ENTRY_TAGS_PDF:
-				return probandListEntryTagsPdfLocale;
+				return getPdfLocaleOrUserLocale(probandListEntryTagsPdfLocale);
 			case DE:
 				return Locale.GERMAN;
 			case EN:
@@ -1285,6 +1289,17 @@ public final class L10nUtil {
 	private L10nUtil() {
 	}
 
+	/**
+	 * For the PDFs that print input fields (their texts are localized for the user):
+	 * an empty setting gives null, the PDF then follows the locale of the user.
+	 */
+	private Locale getLocaleFromStringOrUser(String locale) {
+		if (CommonUtil.isEmptyString(locale)) {
+			return null;
+		}
+		return getLocaleFromString(locale);
+	}
+
 	private Locale getLocaleFromString(String locale) {
 		if (CoreUtil.checkSystemLocale(locale)) {
 			return CommonUtil.localeFromString(locale);
@@ -1391,7 +1406,7 @@ public final class L10nUtil {
 	@Autowired(required = true)
 	public void setEcrfSpecificationPdfLocale(
 			String ecrfSpecificationPdfLocale) {
-		L10nUtil.ecrfSpecificationPdfLocale = getLocaleFromString(ecrfSpecificationPdfLocale);
+		L10nUtil.ecrfSpecificationPdfLocale = getLocaleFromStringOrUser(ecrfSpecificationPdfLocale);
 	}
 
 	@Autowired(required = true)
@@ -1520,7 +1535,7 @@ public final class L10nUtil {
 	@Autowired(required = true)
 	public void setEcrfPdfLocale(
 			String ecrfPdfLocale) {
-		L10nUtil.ecrfPdfLocale = getLocaleFromString(ecrfPdfLocale);
+		L10nUtil.ecrfPdfLocale = getLocaleFromStringOrUser(ecrfPdfLocale);
 	}
 
 	@Autowired(required = true)
@@ -1701,7 +1716,7 @@ public final class L10nUtil {
 	@Autowired(required = true)
 	public void setInquiriesPdfLocale(
 			String inquiriesPdfLocale) {
-		L10nUtil.inquiriesPdfLocale = getLocaleFromString(inquiriesPdfLocale);
+		L10nUtil.inquiriesPdfLocale = getLocaleFromStringOrUser(inquiriesPdfLocale);
 	}
 
 	@Autowired(required = true)
@@ -1900,7 +1915,7 @@ public final class L10nUtil {
 	@Autowired(required = true)
 	public void setProbandListEntryTagsPdfLocale(
 			String probandListEntryTagsPdfLocale) {
-		L10nUtil.probandListEntryTagsPdfLocale = getLocaleFromString(probandListEntryTagsPdfLocale);
+		L10nUtil.probandListEntryTagsPdfLocale = getLocaleFromStringOrUser(probandListEntryTagsPdfLocale);
 	}
 
 	@Autowired(required = true)

@@ -731,7 +731,12 @@ public abstract class InputFieldPDFBlock {
 			case FILE:
 				string = blank ? null : getFileValueString();
 				isPresetColor = false;
-				width = PDFUtil.getStringWidth(string != null ? string : "", cursor.getFontD(), PDFUtil.FontSize.MEDIUM);
+				if (string != null) {
+					width = PDFUtil.getStringWidth(string, cursor.getFontD(), PDFUtil.FontSize.MEDIUM);
+				} else {
+					// no file: empty frame over the value column, like an empty text field
+					width = cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - x - getXFrameIndent();
+				}
 				break;
 			default:
 				return 0.0f;

@@ -95,6 +95,7 @@ public final class PDFUtil {
 		WORD_BOUNDARY_CHARS.add('-');
 		WORD_BOUNDARY_CHARS.add(',');
 		WORD_BOUNDARY_CHARS.add(';');
+		WORD_BOUNDARY_CHARS.add('_');
 		// WORD_BOUNDARY_CHARS.add('.');
 	}
 
@@ -353,6 +354,38 @@ public final class PDFUtil {
 		}
 	}
 
+	private static void wrapLine(String text, PDFont font, float size, float textBlockWidth, ArrayList<String> wrappedLines) throws IOException {
+		char[] chars = text.toCharArray();
+		StringBuilder line = new StringBuilder();
+		StringBuilder word = new StringBuilder();
+		for (int k = 0; k < chars.length; k++) {
+			word.append(chars[k]);
+			if (WORD_BOUNDARY_CHARS.contains(chars[k]) || k == chars.length - 1) {
+				if (line.length() > 0 && glyphUnitsToPoints(font.getStringWidth(line.toString() + word.toString()), size) > textBlockWidth) {
+					wrappedLines.add(line.toString());
+					line.setLength(0);
+				}
+				// a word wider than the block cannot be wrapped: break it between characters
+				while (word.length() > 1 && glyphUnitsToPoints(font.getStringWidth(word.toString()), size) > textBlockWidth) {
+					int end = 1;
+					while (end < word.length() && glyphUnitsToPoints(font.getStringWidth(word.substring(0, end + 1)), size) <= textBlockWidth) {
+						end++;
+					}
+					if (end < word.length() && Character.isLowSurrogate(word.charAt(end)) && Character.isHighSurrogate(word.charAt(end - 1))) {
+						end = end > 1 ? end - 1 : end + 1;
+					}
+					wrappedLines.add(word.substring(0, end));
+					word.delete(0, end);
+				}
+				line.append(word);
+				word.setLength(0);
+			}
+		}
+		if (line.length() > 0) {
+			wrappedLines.add(line.toString());
+		}
+	}
+
 	/**
 	 * The lines a text is rendered in by renderMultilineText: split at line breaks, and wrapped at word boundaries
 	 * when a textBlockWidth greater than 0 is given.
@@ -376,34 +409,7 @@ public final class PDFUtil {
 			if (wrapLines) {
 				if (lines[i].length() > 0) {
 					if (width > textBlockWidth) {
-						char[] chars = lines[i].toCharArray();
-						StringBuffer line = new StringBuffer();
-						StringBuffer word = new StringBuffer();
-						for (int k = 0; k < chars.length; k++) {
-							word.append(chars[k]);
-							if (WORD_BOUNDARY_CHARS.contains(chars[k])) {
-								if ((glyphUnitsToPoints(font.getStringWidth(line.toString()), size)
-										+ glyphUnitsToPoints(font.getStringWidth(word.toString()), size)) > textBlockWidth) {
-									wrappedLines.add(line.toString());
-									line.delete(0, line.length());
-								}
-								line.append(word);
-								word.delete(0, word.length());
-							}
-						}
-						// handle any extra chars in current word
-						if (word.length() > 0) {
-							if ((glyphUnitsToPoints(font.getStringWidth(line.toString()), size)
-									+ glyphUnitsToPoints(font.getStringWidth(word.toString()), size)) > textBlockWidth) {
-								wrappedLines.add(line.toString());
-								line.delete(0, line.length());
-							}
-							line.append(word);
-						}
-						// handle extra line
-						if (line.length() > 0) {
-							wrappedLines.add(line.toString());
-						}
+						wrapLine(lines[i], font, size, textBlockWidth, wrappedLines);
 					} else {
 						wrappedLines.add(lines[i]);
 					}

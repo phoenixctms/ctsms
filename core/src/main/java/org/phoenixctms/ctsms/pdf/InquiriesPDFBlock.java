@@ -566,7 +566,8 @@ public class InquiriesPDFBlock extends InputFieldPDFBlock {
 				x = cursor.getBlockX();
 				y -= Math.max(height1, height2) + getYFrameIndent();
 				height1 = PDFUtil.renderMultilineText(contentStream, cursor.getFontA(), FontSize.MEDIUM, getTextColor(),
-						L10nUtil.getInquiriesPDFLabel(Locales.INQUIRIES_PDF, InquiriesPDFLabelCodes.TRIAL_STATUS_TYPE_LABEL, PDFUtil.DEFAULT_LABEL),
+						L10nUtil.getInquiriesPDFLabel(Locales.INQUIRIES_PDF,
+								visit != null ? InquiriesPDFLabelCodes.VISIT_TITLE_LABEL : InquiriesPDFLabelCodes.TRIAL_STATUS_TYPE_LABEL, PDFUtil.DEFAULT_LABEL),
 						x + getXFrameIndent(),
 						y,
 						Alignment.TOP_LEFT,
@@ -574,8 +575,11 @@ public class InquiriesPDFBlock extends InputFieldPDFBlock {
 								- getXFrameIndent());
 				x += Settings.getFloat(InquiriesPDFSettingCodes.X_HEAD_COLUMN_INDENT, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.X_HEAD_COLUMN_INDENT);
 				height1 = Math.max(PDFUtil.renderMultilineText(contentStream, cursor.getFontA(), FontSize.MEDIUM, getTextColor(),
-						blank ? L10nUtil.getInquiriesPDFLabel(Locales.INQUIRIES_PDF, InquiriesPDFLabelCodes.TRIAL_STATUS_TYPE_BLANK, PDFUtil.DEFAULT_LABEL, getStatusTypeName())
-								: L10nUtil.getInquiriesPDFLabel(Locales.INQUIRIES_PDF, InquiriesPDFLabelCodes.TRIAL_STATUS_TYPE, PDFUtil.DEFAULT_LABEL, getStatusTypeName()),
+						// the inquiries of a visit show the visit in place of the trial status
+						visit != null ? L10nUtil.getInquiriesPDFLabel(Locales.INQUIRIES_PDF, InquiriesPDFLabelCodes.VISIT_TITLE, PDFUtil.DEFAULT_LABEL,
+								visit.getToken(), CommonUtil.isEmptyString(visit.getTitle()) ? visit.getToken() : visit.getTitle())
+								: (blank ? L10nUtil.getInquiriesPDFLabel(Locales.INQUIRIES_PDF, InquiriesPDFLabelCodes.TRIAL_STATUS_TYPE_BLANK, PDFUtil.DEFAULT_LABEL, getStatusTypeName())
+										: L10nUtil.getInquiriesPDFLabel(Locales.INQUIRIES_PDF, InquiriesPDFLabelCodes.TRIAL_STATUS_TYPE, PDFUtil.DEFAULT_LABEL, getStatusTypeName())),
 						x + getXFrameIndent(),
 						y,
 						Alignment.TOP_LEFT,
