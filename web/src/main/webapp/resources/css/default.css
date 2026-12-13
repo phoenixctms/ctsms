@@ -565,26 +565,18 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	vertical-align: middle;
 }
 
-.ctsms-ecrf-section-filter-panel .ui-selectonemenu-items td:has(.ctsms-ecrf-section-index) {
-	width: 1%;
-	max-width: 64px;
+/* the three narrow columns (section index, hidden unsaved values, progress) have the same width in every row:
+   by position, as the index and draft cells are empty in most rows */
+.ctsms-ecrf-section-filter-panel .ui-selectonemenu-items td:nth-child(2),
+.ctsms-ecrf-section-filter-panel .ui-selectonemenu-items td:nth-child(3),
+.ctsms-ecrf-section-filter-panel .ui-selectonemenu-items td:nth-child(4) {
+	width: 80px;
+	min-width: 80px;
 	box-sizing: border-box;
 	white-space: nowrap;
-}
-
-.ctsms-ecrf-section-filter-panel .ui-selectonemenu-items td:has(.ctsms-section-progress) {
-	width: 1%;
-	max-width: 82px;
-	box-sizing: border-box;
 }
 
 .ctsms-ecrf-section-index {
-	white-space: nowrap;
-}
-
-.ctsms-ecrf-section-filter-panel .ui-selectonemenu-items td:has(.ctsms-ecrf-section-drafts) {
-	width: 1%;
-	box-sizing: border-box;
 	white-space: nowrap;
 }
 
