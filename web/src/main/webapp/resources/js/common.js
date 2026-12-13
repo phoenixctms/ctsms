@@ -350,14 +350,37 @@ function _broadcastSettingsVersion(settingsVersion) {
 	}
 }
 
+function _getLogoutStorageKey() {
+	return 'ctsms_logout' + (typeof CONTEXT_PATH !== 'undefined' && CONTEXT_PATH != null ? CONTEXT_PATH : '');
+}
+
+function _broadcastLogout() {
+	// the login page is shown logged out: the session all windows share has no logon (any more),
+	// so the other windows still showing a logged-in page go to the login page too:
+	try {
+		window.localStorage.setItem(_getLogoutStorageKey(), '' + new Date().getTime());
+	} catch (e) {
+		// no local storage: the other windows go to the login page with their next request
+	}
+}
+
+function _isLoggedInWindow() {
+	return typeof SETTINGS_VERSION !== 'undefined' && SETTINGS_VERSION != null;
+}
+
 (function() {
 	try {
 		window.addEventListener('storage', function(event) {
 			if (event.key === _getSettingsVersionStorageKey() && event.newValue != null
-					&& typeof SETTINGS_VERSION !== 'undefined' && SETTINGS_VERSION != null
+					&& _isLoggedInWindow()
 					&& +event.newValue > SETTINGS_VERSION) {
 				SETTINGS_VERSION = +event.newValue;
 				location.reload(true);
+			} else if (event.key === _getLogoutStorageKey() && event.newValue != null
+					&& _isLoggedInWindow()) {
+				// as SessionScopeBean.logout(): this page is restored after the next login
+				SETTINGS_VERSION = null;
+				_redirect(LOGIN_URL + '?' + REFERER + '=' + encodeBase64(location.href, true));
 			}
 		});
 	} catch (e) {
@@ -1521,6 +1544,9 @@ function _prependSlash(pathname) { // IE ...
 }
 
 function openReferer(open, windowMessage, popupMessage) {
+	if (!open) {
+		_broadcastLogout();
+	}
 	if (open && REFERER_URL_BASE64.length > 0) {
 		if (window.name.indexOf(pickerWindowNamePrefix) == 0) {
 			if (popupMessage != null && popupMessage.length > 0) {
