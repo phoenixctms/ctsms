@@ -35,6 +35,7 @@ import org.phoenixctms.ctsms.executable.migration.ProbandListStatusEntryReasonDe
 import org.phoenixctms.ctsms.executable.migration.ProbandNameNormalizedInitializer;
 import org.phoenixctms.ctsms.executable.xls.XlsExporter;
 import org.phoenixctms.ctsms.executable.xls.XlsImporter;
+import org.phoenixctms.ctsms.pdf.PDFFonts;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.Compile;
 import org.phoenixctms.ctsms.util.CoreUtil;
@@ -1470,6 +1471,8 @@ public class DBTool {
 	private JobOutput getJobOutput() {
 		if (jobOutput == null) {
 			jobOutput = context.getBean(JobOutput.class);
+			// characters a PDF font has no glyph for:
+			PDFFonts.setJobOutput(jobOutput);
 		}
 		return jobOutput;
 	}

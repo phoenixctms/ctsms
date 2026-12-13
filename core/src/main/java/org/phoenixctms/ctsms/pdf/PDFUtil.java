@@ -134,9 +134,7 @@ public final class PDFUtil {
 	}
 
 	private static float getLineHeight(PDFont font, FontSize fontSize) {
-		float size = getFontSize(fontSize);
-		font = PDFFonts.getMetricsFont(font);
-		return Math.min(glyphUnitsToPoints(font.getFontDescriptor().getCapHeight(), size), glyphUnitsToPoints(font.getFontDescriptor().getFontBoundingBox().getHeight(), size));
+		return glyphUnitsToPoints(PDFFonts.getLineHeight(font), getFontSize(fontSize));
 	}
 
 	private static float getLineSpacing(FontSize lineSpacing) {

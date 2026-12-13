@@ -7,14 +7,19 @@ import java.io.InputStream;
 import java.text.Normalizer;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 
+import org.apache.fontbox.afm.FontMetrics;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.font.PDFont;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
+import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts.FontName;
+import org.phoenixctms.ctsms.fileprocessors.ProcessorJobOutput;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,9 +36,9 @@ import org.slf4j.LoggerFactory;
  *
  * A character the font has no glyph for is printed as {@link #MISSING_GLYPH_PLACEHOLDER} (or "?" if the font has no glyph for that
  * either, like the standard Type1 fonts) and logged as a warning (once per font and character in a document), so it is never
- * replaced silently by a wrong glyph. Scripts like Chinese, Japanese or Korean need
- * a font file with these glyphs in the font settings. Scripts that need glyph shaping or right-to-left order (Arabic, Hindi) are
- * not supported by the PDF exports.
+ * replaced silently by a wrong glyph. A job (dbtool) also prints it to its job output, once per font and character.
+ * Scripts like Chinese, Japanese or Korean need a font file with these glyphs in the font settings. Scripts that need glyph
+ * shaping or right-to-left order (Arabic, Hindi) are not supported by the PDF exports.
  */
 public final class PDFFonts {
 
@@ -49,10 +54,13 @@ public final class PDFFonts {
 		BUNDLED_FONTS.put(FontName.COURIER_BOLD, "LiberationMono-Bold.ttf");
 	}
 	private final static Map<String, byte[]> bundledFontData = new HashMap<String, byte[]>();
-	// the standard font whose metrics (line height) a bundled font keeps:
-	private final static Map<PDFont, PDFont> metricsFonts = Collections.synchronizedMap(new WeakHashMap<PDFont, PDFont>());
+	// the line height (glyph units) of a bundled font: that of the standard font it replaces:
+	private final static Map<PDFont, Float> lineHeights = Collections.synchronizedMap(new WeakHashMap<PDFont, Float>());
 	// per font: whether it has a glyph for a code point:
 	private final static Map<PDFont, Map<Integer, Boolean>> glyphs = Collections.synchronizedMap(new WeakHashMap<PDFont, Map<Integer, Boolean>>());
+	private static volatile ProcessorJobOutput jobOutput = null;
+	// font name and code point of the missing glyphs printed to the job output:
+	private final static Set<String> jobOutputMissingGlyphs = new HashSet<String>();
 
 	private static byte[] getBundledFontData(String fileName) throws IOException {
 		synchronized (bundledFontData) {
@@ -107,7 +115,10 @@ public final class PDFFonts {
 			String bundledFont = BUNDLED_FONTS.get(standardFontName);
 			if (bundledFont != null) {
 				PDFont font = PDType0Font.load(doc, new ByteArrayInputStream(getBundledFontData(bundledFont)));
-				metricsFonts.put(font, new PDType1Font(standardFontName));
+				// the metrics of the standard font come from its AFM file: a PDType1Font instance would look for a system font to
+				// render it with, and PDFBox scans all system fonts for that once per JVM
+				FontMetrics metrics = Standard14Fonts.getAFM(standardFontName.getName());
+				lineHeights.put(font, Math.min(metrics.getCapHeight(), metrics.getFontBBox().getHeight()));
 				return font;
 			}
 			return new PDType1Font(standardFontName);
@@ -128,11 +139,38 @@ public final class PDFFonts {
 	}
 
 	/**
-	 * The font whose metrics are used for the line height: the standard font a bundled font replaces, else the font itself.
+	 * The line height of a font in glyph units: that of the standard font a bundled font replaces, so line and page breaks stay
+	 * where they were, else the cap height of the font (at most its bounding box height).
 	 */
-	public static PDFont getMetricsFont(PDFont font) {
-		PDFont metricsFont = metricsFonts.get(font);
-		return metricsFont != null ? metricsFont : font;
+	public static float getLineHeight(PDFont font) {
+		Float lineHeight = lineHeights.get(font);
+		if (lineHeight != null) {
+			return lineHeight;
+		}
+		return Math.min(font.getFontDescriptor().getCapHeight(), font.getFontDescriptor().getFontBoundingBox().getHeight());
+	}
+
+	/**
+	 * The job output (of dbtool) that missing glyphs are printed to, or null.
+	 */
+	public static void setJobOutput(ProcessorJobOutput output) {
+		jobOutput = output;
+	}
+
+	private static void reportMissingGlyph(PDFont font, int codePoint) {
+		String message = String.format("PDF font %s has no glyph for character U+%04X ('%s'), it is printed as a placeholder", font.getName(), codePoint,
+				new String(Character.toChars(codePoint)));
+		logger.warn(message);
+		ProcessorJobOutput output = jobOutput;
+		if (output != null) {
+			boolean first;
+			synchronized (jobOutputMissingGlyphs) {
+				first = jobOutputMissingGlyphs.add(font.getName() + " " + codePoint);
+			}
+			if (first) {
+				output.println(message);
+			}
+		}
 	}
 
 	private static boolean hasGlyph(PDFont font, int codePoint, boolean report) {
@@ -153,8 +191,7 @@ public final class PDFFonts {
 				} catch (IllegalArgumentException | IOException e) {
 					result = false;
 					if (report) {
-						logger.warn("PDF font {} has no glyph for character U+{} ('{}'), it is printed as a placeholder", font.getName(),
-								String.format("%04X", codePoint), new String(Character.toChars(codePoint)));
+						reportMissingGlyph(font, codePoint);
 					}
 				}
 				fontGlyphs.put(codePoint, result);
@@ -164,8 +201,8 @@ public final class PDFFonts {
 	}
 
 	/**
-	 * The text as the font can print it: composed (NFC), without control characters, and with characters the font has no glyph
-	 * for replaced by the placeholder.
+	 * The text as the font can print it: composed (NFC), tabs as spaces, without other control characters, and with characters the
+	 * font has no glyph for replaced by the placeholder.
 	 */
 	public static String getPrintableText(PDFont font, String text) {
 		if (text == null || text.length() == 0) {
@@ -177,7 +214,9 @@ public final class PDFFonts {
 		while (i < normalized.length()) {
 			int codePoint = normalized.codePointAt(i);
 			i += Character.charCount(codePoint);
-			if (Character.isISOControl(codePoint)) {
+			if (codePoint == '\t') {
+				codePoint = ' ';
+			} else if (Character.isISOControl(codePoint)) {
 				continue;
 			}
 			if (hasGlyph(font, codePoint, true)) {
