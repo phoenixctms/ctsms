@@ -17,6 +17,7 @@ import javax.faces.bean.ViewScoped;
 import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
+import org.phoenixctms.ctsms.enumeration.PermissionProfileGroup;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
@@ -30,6 +31,7 @@ import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.StaffOutVO;
 import org.phoenixctms.ctsms.vo.UserInVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
+import org.phoenixctms.ctsms.vo.UserPermissionProfileInVO;
 import org.phoenixctms.ctsms.vo.UserPermissionProfileOutVO;
 import org.phoenixctms.ctsms.web.model.AuthenticationTypeSelector;
 import org.phoenixctms.ctsms.web.model.AuthenticationTypeSelectorListener;
@@ -247,6 +249,7 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 	private String oldDepartmentPassword;
 	private boolean decryptFromUntrustedHosts;
 	private TreeNode userRoot;
+	private boolean copyPermissionProfiles;
 
 	public UserBean() {
 		super();
@@ -257,6 +260,7 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 		remoteUserOk = null;
 		ldapEntry = null;
 		decryptFromUntrustedHosts = false;
+		copyPermissionProfiles = true;
 		DefaultTreeNode userRoot = new DefaultTreeNode("user_root", null);
 		userRoot.setExpanded(true);
 		userRoot.setType(WebUtil.PARENT_NODE_TYPE);
@@ -276,6 +280,8 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 	@Override
 	public String addAction() {
 		UserInVO backup = new UserInVO(in);
+		// the user opened before, whose permission profiles the new user gets:
+		Long sourceUserId = copyPermissionProfiles ? in.getId() : null;
 		in.setId(null);
 		in.setVersion(null);
 		sanitizeInVals();
@@ -284,9 +290,14 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 					Settings.getIntNullable(SettingCodes.GRAPH_MAX_USER_INSTANCES, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_USER_INSTANCES),
 					Settings.getIntNullable(SettingCodes.GRAPH_MAX_USER_PARENT_DEPTH, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_USER_PARENT_DEPTH),
 					Settings.getIntNullable(SettingCodes.GRAPH_MAX_USER_CHILDREN_DEPTH, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_USER_CHILDREN_DEPTH));
+			String copyPermissionProfilesError = copyPermissionProfiles(sourceUserId);
 			initIn();
 			initSets();
 			addOperationSuccessMessage(MessageCodes.ADD_OPERATION_SUCCESSFUL);
+			if (copyPermissionProfilesError != null) {
+				// the user is created, only its permission profiles are missing:
+				Messages.addMessage(FacesMessage.SEVERITY_ERROR, copyPermissionProfilesError);
+			}
 			return ADD_OUTCOME;
 		} catch (ServiceException | IllegalArgumentException | AuthorisationException e) {
 			in.copy(backup);
@@ -300,6 +311,32 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 			oldDepartmentPassword = null;
 		}
 		return ERROR_OUTCOME;
+	}
+
+	private String copyPermissionProfiles(Long sourceUserId) throws AuthenticationException {
+		if (sourceUserId == null || out == null) {
+			return null;
+		}
+		try {
+			Collection<UserPermissionProfileOutVO> sourceProfiles = WebUtil.getServiceLocator().getUserService()
+					.getPermissionProfiles(WebUtil.getAuthentication(), sourceUserId, null, null, false);
+			if (sourceProfiles != null && sourceProfiles.size() > 0) {
+				HashSet<UserPermissionProfileInVO> profilesIn = new HashSet<UserPermissionProfileInVO>(sourceProfiles.size());
+				Iterator<UserPermissionProfileOutVO> it = sourceProfiles.iterator();
+				while (it.hasNext()) {
+					UserPermissionProfileOutVO sourceProfile = it.next();
+					UserPermissionProfileInVO profileIn = new UserPermissionProfileInVO();
+					UserPermissionProfileBean.initUserPermissionProfileDefaultValues(profileIn, out.getId(), sourceProfile.getProfile().getProfile());
+					profileIn.setActive(sourceProfile.getActive());
+					profilesIn.add(profileIn);
+				}
+				WebUtil.getServiceLocator().getUserService().setPermissionProfiles(WebUtil.getAuthentication(), profilesIn,
+						new HashSet<PermissionProfileGroup>(out.getInheritedPermissionProfileGroups()));
+			}
+		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			return e.getMessage();
+		}
+		return null;
 	}
 
 	@Override
@@ -1129,6 +1166,14 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 		if (in != null) {
 			in.setShowTooltips(showTooltips);
 		}
+	}
+
+	public boolean isCopyPermissionProfiles() {
+		return copyPermissionProfiles;
+	}
+
+	public void setCopyPermissionProfiles(boolean copyPermissionProfiles) {
+		this.copyPermissionProfiles = copyPermissionProfiles;
 	}
 
 	public String getNewDepartmentPassword() {
