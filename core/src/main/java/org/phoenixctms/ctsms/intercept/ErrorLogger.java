@@ -63,7 +63,7 @@ public class ErrorLogger implements ThrowsAdvice {
 		addProtectedParameters(ToolsService.class, "getOidcToken", 2, 1);
 		addProtectedParameters(ToolsService.class, "verifyJwt", 1, 0);
 		addProtectedParameters(UserService.class, "addUser", 6, 2);
-		addProtectedParameters(UserService.class, "adminSetPassword", 5, 3);
+		addProtectedParameters(UserService.class, "adminSetPassword", 6, 3);
 		addProtectedParameters(UserService.class, "getOTPRegistrationInfo", 3, 2);
 		addProtectedParameters(UserService.class, "setPassword", 4, 1, 2);
 		addProtectedParameters(UserService.class, "updateUser", 7, 2, 3);
