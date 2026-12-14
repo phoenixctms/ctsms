@@ -2,7 +2,7 @@
 # Starts the headless browser for run.sh, detached (it stays until stopped): edge.sh        stop: edge.sh stop
 # The browser resolves the names in HB_MAP to the test VM and nothing else, see conf.sh.
 . "$(dirname "$0")/conf.sh"
-[ -n "$HB_MAP" ] || { echo "set HB_MAP, e.g. HB_MAP=\"phoenix.example.org=192.168.1.161\"" >&2; exit 2; }
+[ -n "$HB_MAP" ] || { echo "set HB_MAP, e.g. HB_MAP=\"phoenix.example.org=10.0.0.5\"" >&2; exit 2; }
 if [ "$1" = stop ]; then
 	powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='msedge.exe'\" | Where-Object { \$_.CommandLine -like '*hb-edge-$HB_PORT*' -and \$_.CommandLine -notlike '*--type=*' } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force; 'stopped ' + \$_.ProcessId }"
 	exit 0
