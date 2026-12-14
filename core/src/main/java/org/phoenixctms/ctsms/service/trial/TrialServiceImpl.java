@@ -6831,6 +6831,7 @@ public class TrialServiceImpl
 			}
 			row.put(TeamMembersExcelWriter.ACCOUNTS_ROLE_COLUMN, member.getRole().getNameL10nKey());
 			row.put(TeamMembersExcelWriter.ACCOUNTS_SIGN_COLUMN, member.isSign() ? TeamMembersExcelWriter.ACCOUNTS_YES : TeamMembersExcelWriter.ACCOUNTS_NO);
+			row.put(TeamMembersExcelWriter.ACCOUNTS_RESOLVE_COLUMN, member.isResolve() ? TeamMembersExcelWriter.ACCOUNTS_YES : TeamMembersExcelWriter.ACCOUNTS_NO);
 			row.put(TeamMembersExcelWriter.ACCOUNTS_VERIFY_COLUMN, member.isVerify() ? TeamMembersExcelWriter.ACCOUNTS_YES : TeamMembersExcelWriter.ACCOUNTS_NO);
 			VOs.add(teamMemberDao.toTeamMemberOutVO(member));
 			rows.put(member.getId(), row);
