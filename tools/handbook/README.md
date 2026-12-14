@@ -30,6 +30,22 @@ for `totp.sh`.
 - **Passwords**: nowhere in files. Step files write `${HB_PASSWORD}` (any `${HB_...}` is replaced by the
   environment variable of that name).
 
+## Ask first
+
+A handbook covers what the users of this trial do, not everything the application can. Settle before
+starting:
+
+- **Who** reads it (site staff, monitors, investigators), which parent user and profiles they have, and
+  which sites and UI languages are involved (translations wanted?).
+- **Which parts of the trial are used**: proband creation and randomization (stratified?), enrollment
+  status, list attributes (visit appointments?), eCRFs (repeatable forms, photos, sketches, calculated
+  fields?), eCRF status up to signing, eCRF issues/monitoring.
+- **ePRO / Signup**: do probands fill in questionnaires themselves, and through which Signup site? Without
+  ePRO the chapter, the Signup setup on the test system and its test users are skipped.
+- **Accounts**: how users get them (account e-mail, two-factor logon), whom to name as contact.
+- **Where it is published**, and whether search engines may index it.
+- Whether a fresh production backup may be taken and which test VM gets it.
+
 ## Procedure
 
 ### 1. Test system with the real setup
@@ -118,8 +134,10 @@ Copy `template/index.html`. Rules that worked:
   request of its own; do not describe a workaround for a bug.
 - Use the exact addresses of the production system as links (the trial page with its id, the settings and
   password pages): the test system is a copy, so ids are the same, and the reader can click instead of
-  searching. A link to a page behind the login leads there after the login. Try each link on the test
-  system first.
+  searching. A link to a page behind the login leads there after the login. `&tab=<number>` opens a tab
+  (`trial.jsf?trialid=123&tab=15`); the number counts all tabs of the page, not only the visible ones, so
+  it is the same for every user. Click the tab on the test system and read the number from the address.
+  Try each link on the test system first.
 - Give a contact, and say that personal data of probands is never sent by e-mail.
 
 ### 5. Verify
