@@ -1,0 +1,140 @@
+# English term | Igbo term(s) | note on usage (gender, plural, cases, when to keep the English word)
+# Language: standard Igbo (Igbo Izugbe) with the dotted vowels ị ọ ụ and ṅ everywhere (ị not i, ọ not o, ụ not u, ṅ not n where it is meant). Tone marks are not written.
+# Address: Igbo has no T-V distinction; use a neutral, polite register without familiar particles. Buttons and menu commands use the short imperative as in Igbo software ("Chekwaa", "Hichapụ", "Tinye", "Meghee", "Họrọ", "Chọọ"). Tooltips use "Pịa bọtịnụ a iji ..." ("Click this button to ..."). Questions: "Ị chọrọ ịhichapụ ...?" is avoided as too long; use "Hichapụ ...?" for confirmations.
+# "Please ..." = "Biko ..." only in longer sentences; in short prompts use the bare imperative ("Tinye ...", "Họrọ ...").
+# Grammar: nouns do not inflect; plural is shown by "ndị" (people) or context, by "ọtụtụ"/numbers or not at all. The genitive linker "nke" / "n'" is used sparingly; compounds are written with a space ("aha nnyocha", "ụdị ọrụ"). Do not add "-s". Count labels "(s)": give the singular noun with no plural mark ("nnyocha"), because Igbo nouns are number-neutral; keep a trailing "(s)" out.
+# Placeholders: NEVER attach a suffix, particle or hyphen directly to {0} or $variable ("{0}-ụ" is forbidden); put the noun before the placeholder ("nnyocha {0}", "onye ọrụ {0}", "ID: {0}") or use a label with colon.
+# Quotation marks: "..." (straight or typographic double quotes, same as EN). Trailing colons stay ASCII ":" with no space before. MF items: double every apostrophe; note that Igbo writes the elision apostrophe ("n'ime", "n'ihi") so in MF items it must be doubled ("n''ime", "n''ihi"). Prefer the unelided form where it is natural ("n ime" is wrong; write "n''ime" in MF, "n'ime" otherwise).
+# "Signup" / "Sign-Up" is a product/site name: keep it exactly as the English text spells it, never translate it.
+# In the query agent prompts, checkbox values stay the literals true / false (the parser only reads those).
+# Keep established English technical terms where an Igbo coinage would be unclear: eCRF, ID, PDF, CSV, XLS, JSON, OTP, REST, JWT, LDAP, SMTP, ICD-10, OPS, ATC, CV, IP, URL, e-mail ("ozi e-mail" / "e-mail"). Use them consistently.
+# Words of English origin accepted in Igbo software (not translated): "file" is "faịlụ", "link" is "njikọ", "e-mail" is "e-mail".
+Phoenix CTMS | Phoenix CTMS | product name, never translate
+clinical trial / trial | nnwale ọgwụ / nnyocha ahụike / nnwale | label "nnyocha" or "nnwale" is NOT mixed: use "nnyocha" (study) for the object everywhere ("aha nnyocha", "ọnọdụ nnyocha", "koodu nnyocha"); "nnwale ahụike" (clinical trial) only where EN says "clinical trial" explicitly; never "ule", "ọnwụnwa"
+proband | onye sonyere | trial participant (ICH GCP "subject/participant"); plural "ndị sonyere"; "Proband ID" = "ID onye sonyere"; never "onye nwụnwa", "onye a họpụtara", the genetics term, "onye ọrịa" (patient only where EN says patient); course participants are "onye sonyere n'ọzụzụ" or just "onye sonyere" with context
+site | ebe nnyocha | study site / centre; short "ebe" in tight labels; "site's password" = "paswọọdụ ebe nnyocha"; never "ngalaba" (department), "weebụsaịtị"
+staff | ndị ọrụ | module/list "ndị ọrụ"; one staff record = "onye ọrụ ma ọ bụ ụlọ ọrụ" (person or organisation)
+person / organisation | mmadụ / ụlọ ọrụ | "mmadụ" for a natural person; "ụlọ ọrụ" for an organisation
+user | onye ọrụ ngwa | login account holder (plural "ndị ọrụ ngwa"); account = "akaụntụ"; to separate from staff "ndị ọrụ", always "onye ọrụ ngwa" for a user account
+team member | onye otu | member of the trial team; trial team = "otu nnyocha"; role = "ọrụ" (role) / "ọkwa" where EN says position; never "onye otu" for a proband group member
+investigator / study nurse / sponsor | onye nyocha / nọọsụ nnyocha / onye nkwado ego | principal investigator = "onye isi nyocha"; sponsor = "onye na-akwado nnyocha" (short "onye nkwado")
+employee | onye ọrụ | where EN says employee (staff flag)
+eCRF | eCRF | keep; compounds "ngalaba eCRF", "ọnọdụ eCRF", "ubi eCRF"
+eCRF field | ubi eCRF | plural by context
+eCRF section | ngalaba eCRF | section of an eCRF
+eCRF issue | arịrịọ nkọwa data | data clarification request (umbrella term for all eCRF issue types); short "arịrịọ nkọwa"; never "ajụjụ" (that is the query type), "nsogbu", "query"
+Queries (eCRF issue type/column/queue, DE Rückfragen) | ajụjụ | the query issue type, its states ("ajụjụ ọhụrụ", "ajụjụ emechiri"), columns and queues; distinct from the umbrella "arịrịọ nkọwa data" (eCRF issue); so "eCRF issues (e.g. input validation, queries)" = "arịrịọ nkọwa data eCRF (dịka nyocha ntinye, ajụjụ)"; input validation = "nyocha ntinye"; annotation = "ndetu"
+eCRF status | ọnọdụ eCRF | status is always "ọnọdụ"; status type = "ụdị ọnọdụ"
+casebook / eCRF casebook | akwụkwọ eCRF niile | all eCRFs of a proband ("akwụkwọ eCRF niile nke onye sonyere"); short "ọgbakọ eCRF"; use "akwụkwọ eCRF" consistently; never "akwụkwọ ikpe"
+input field | ubi ntinye | a reusable form field definition
+selection set value | uru nhọrọ | one option of a single/multiple choice field; "nhọrọ" acceptable in tooltips
+inquiry | ajụjụ ọnụ ọgụgụ / ndepụta ajụjụ | trial-specific questionnaire per proband outside visits; use "ndepụta ajụjụ" (questionnaire); inquiry value = "azịza ajụjụ"; NOT used for saved search queries or the eCRF query type
+proband list | ndepụta ndị sonyere | list of probands in a trial
+proband list entry | ntinye ndepụta ndị sonyere | short "ntinye" (entry)
+proband list attribute | njirimara ndepụta ndị sonyere | extra per-entry field; short "njirimara"
+proband list status / enrollment status | ọnọdụ ndebanye aha | enroll = "debanye aha", enrolled = "edebanyere aha", enrollment = "ndebanye aha"; inclusion/exclusion criteria = "ụkpụrụ ịbanye / ụkpụrụ ịpụ"
+visit | nleta | gen. by context; screening visit = "nleta nyocha mbụ"; never "ọbịbịa"
+visit schedule | nhazi nleta | schedule of visits
+visit schedule item | ihe nhazi nleta | short "ihe"
+group (proband group) | otu | trial arm = "ogwe nnyocha" only where EN says arm; "no group" = "enweghị otu"; "Group \ Visit" = "Otu \ Nleta"
+token (visit / group / visit schedule item token, DE Kürzel) | mkpụrụ ederede | short code of a visit/group, NOT a security token; label "Mkpụrụ ederede"; never "ngosipụta" or "token" for this; the mass mail recipient token = "akara onye natara"; LLM tokens = "token"; OTP/JWT unchanged
+randomization | nhọpụta enweghị usoro | randomize = "họpụta enweghị usoro", randomized = "ahọpụtara enweghị usoro"; randomization list = "ndepụta nhọpụta enweghị usoro"; randomization code = "koodu nhọpụta enweghị usoro"
+stratification | nkewa n'ọnọdụ | stratified = "kewara n'ọnọdụ"; stratum = "ọnọdụ nkewa"; stratification tag = "njirimara nkewa"
+unblinding / unblinded / code break | imeghe nzuzo / emeghere nzuzo / imeghe koodu | "Unblinding reason" = "Ihe kpatara imeghe nzuzo"; "Unblind (code break)" = "Meghee nzuzo (imeghe koodu)"; never "ngosipụta"
+blinded (proband) | edoghi aha | pseudonymised entry without names (alias/ID only); "<blinded>" = "<edoghi aha>"; never the randomization "nzuzo" here; blinding of randomization data stays "nzuzo"
+screening | nyocha mbụ | screened = "enyochara mbụ"; screening visit = "nleta nyocha mbụ"
+timeline / timeline event | usoro oge / ihe omume n'usoro oge | trial milestones and events
+duty roster / duty roster turn | nhazi ọrụ / oge ọrụ | staff shift planning; duty and shift are both "oge ọrụ"; shift summary = "nchịkọta oge ọrụ"; never "ọrụ" alone
+journal / journal entry | ndekọ / ntinye ndekọ | change log and notes per record; never "akwụkwọ ọgụgụ", "protocol"
+audit trail | ndekọ nyocha mgbanwe | eCRF data change history (GCP term); short "ndekọ nyocha"; never "audit trail" untranslated
+mass mail | ozi e-mail ọtụtụ | bulk e-mail to probands; "ozi e-mail" = e-mail; recipient = "onye natara"; sending = "izipu"
+course / course participation | ọzụzụ / isonye n'ọzụzụ | training course of staff; participant = "onye sonyere n'ọzụzụ"
+lecturer | onye nkuzi | plural "ndị nkuzi"
+CV (curriculum vitae) | CV | keep "CV" in labels; "Show in CV" = "Gosi na CV"
+training record | akwụkwọ ọzụzụ | training certificate/record; training = "ọzụzụ"
+inventory / booking | ngwa ndekọ / ndebanye oge | module "ngwa ndekọ" (inventory); an inventory item = "ihe ngwa ndekọ"; booking = "ndebanye oge" (reservation)
+maintenance | mmezi | maintenance schedule = "nhazi mmezi"; maintenance item = "ihe mmezi"
+reimbursement / money transfer | nkwụghachi / nnyefe ego | payments to probands; "ịkwụ ụgwọ" where EN says payment
+booked / open (reimbursement) | edebere / emeghe | "Total booked+open" = "Ngụkọta edebere+emeghe"; never "akwụọla/emeghee" for these states
+asset / cost type (reimbursement, DE Posten) | ụdị ọnụ ahịa | "<no asset>" = "<enweghị ụdị ọnụ ahịa>"; never "akụ" (asset), "ngwaahịa"
+tag (proband/staff/inventory/trial tag) | nkọwa agbakwunyere | an extra typed attribute value of a record; short "ntụpọ nkọwa"; use "nkọwa agbakwunyere" consistently; never "akara" (that is token/mark)
+privacy consent | nkwenye nzuzo data | privacy/data protection consent
+auto-delete | hichapụ n'onwe ya | automatic deletion of proband data; deadline = "oge ikpeazụ nke ihichapụ n'onwe ya"; "pending for auto-delete" = "na-eche ihichapụ n'onwe ya"
+permission profile | profaịlụ ikike | permission = "ikike"
+criteria / criterion / query | ụkpụrụ nchọta / ụkpụrụ / nchọta | saved search; "saved query" = "nchọta echekwara"; never "ajụjụ" (eCRF queries) nor "arịrịọ nkọwa"
+job | ọrụ azụ | background task ("ọrụ azụ"); never "ọrụ" alone where ambiguous with duty
+notification | ọkwa | plural by context; never "ozi" alone
+reminder | ncheta | reminder period = "oge ncheta"
+file / hyperlink | faịlụ / njikọ | njikọ = link
+signature (verify signature) | mbinye aka | sign = "binye aka", signed = "ebinyere aka"; "Verify signature" = "Nyochaa mbinye aka"
+lockdown / locked | mkpọchi / akpọchiri | lock = "kpọchie", unlock = "meghee mkpọchi"
+alias | aha ọzọ | pseudonym of a proband; keep "alias" in technical labels where EN uses it
+host / trusted hosts | kọmputa nnabata / kọmputa a tụkwasịrị obi | "host"; server = "sava" only where EN says server
+Signup | Signup | product name, keep exactly as the English spells it
+self-registration | ndebanye aha onwe onye | self-registration portal = Signup
+timestamp | akara oge | "Save timestamp" = "Akara oge nchekwa"; start timestamp = "akara oge mmalite"; never "stampụ"
+start / stop | mmalite / njedebe | time-span labels "Start*:" = "Mmalite*:", "Stop:" = "Njedebe:"; as verbs (start a job) "bido" / "kwụsị"
+N/A | enweghị | NOT AVAILABLE (absent): "Inventory N/A" = "Ngwa ndekọ adịghị"; "N/A" is read as "adịghị" (not available); never "adịghị metụtara" (not applicable); in tight cells "–"
+# Settled terms (parallel translators diverged on these in earlier languages)
+unblinding vs. blinded proband | see above | unblinding = "imeghe nzuzo" (randomization code break); blinded proband = "onye sonyere edoghi aha" (pseudonymised, no names); never mix the two
+duty roster | nhazi ọrụ | "Duty roster turn" = "Oge ọrụ"; "duty assigned" = "enyela ọrụ"; "self-allocation" = "ịkenye onwe ọrụ"
+booked / open | edebere / emeghe | reimbursement payments; "open pay-off" = "Meghee nkwụghachi"
+casebook | akwụkwọ eCRF niile | all eCRFs of a proband
+query in search sense | nchọta | saved search criteria = "ụkpụrụ nchọta"; Query Builder = "Onye na-ewu nchọta"; Query Agent = "Onye nchọta ọgụgụ isi"; apply to query builder = "Tinye n'onye na-ewu nchọta"
+eCRF issue type "Queries" | ajụjụ | distinct from "arịrịọ nkọwa data"
+criterion property | njirimara ụkpụrụ | property of a criterion
+tie (conjunction) | njikọ mgbe niile | AND/OR connector between criteria: "njikọ"; never the DB "join" word
+restriction (comparison operator) | oke / nkwuputa nhọrọ | comparison operator = "onye ọrụ nkọwa nha" (operator); in labels "Nkwukọrịta" is not used; use "oke nhatanha" ("equals/greater than ...")
+preset | nhazi mbụ | "Show in CV preset" = "Nhazi mbụ nke Gosi na CV"; dialogs "Jiri nhazi mbụ ...?"
+conflicts | esemokwu oge | time overlaps; never "nsogbu" (issue)
+parent (parent inventory/user/staff) | nna | "Parent" column = "Nna"; "parent inventory" = "ngwa ndekọ nna"; "parent user" = "onye ọrụ nna"
+pay-off | nkwụghachi ikpeazụ | pl. by context; a payoff record (money transfer) = "nnyefe ego"
+voucher | nkwenye ịzụ ahịa | voucher; never "kupọn" only
+sponsoring | nkwado ego | sponsoring type = "ụdị nkwado ego"
+beacon | beacon | label "Beacon"; web beacon in tooltips "beacon (ihe nsochi weebụ)"
+proxy | onye nnọchi | "Responsible person (proxy)" = "Onye ọrụ (onye nnọchi)"; never "onye nnọchi" for sponsor
+originator (inventory status) | onye malitere | never "onye zipụrụ" (sender) or sponsor
+verify (eCRF) vs. confirm | nyochaa / kwenye | eCRF verification and sign-up (verified) = "enyochara"/"nyocha"; password/registration/e-mail confirmation = "nkwenye" ("kwenye" as verb, "akwenyela")
+count labels "(s)" | singular noun | Igbo nouns are number-neutral: "(s)" is dropped ("nleta", "ọzụzụ"); "N item(s)" = "ihe N"; never a plural mark or "(s)"; "# " (leading hash = count of) is kept as "#"
+form (of a repeatable eCRF) | ụdị akwụkwọ | "Add form" = "Tinye akwụkwọ"
+category | ụdị | all record categories
+certificate (course) | asambodo | "course certificate" = "asambodo ọzụzụ" (keeps apart from training record "akwụkwọ ọzụzụ")
+true / false in query agent prompts | true / false | literal values, the parser reads only true/false; never "eziokwu/ụgha" there
+# Recurring UI terms
+save | Chekwaa | button; saved = "echekwara"; "Save timestamp" = "Akara oge nchekwa"
+delete | Hichapụ | button; deleted = "ehichapụrụ"; "Please leave a reason for deletion." = "Biko dee ihe kpatara ihichapụ."
+add / new | Tinye / Ọhụrụ | "Add form" = "Tinye akwụkwọ"; "new" = "ọhụrụ" (follows the noun: "nnyocha ọhụrụ")
+open | Meghee | button; "Open eCRF as PDF" = "Meghee eCRF dị ka PDF"
+close / cancel | Mechie / Kagbuo | cancel = "Kagbuo"; dialog close = "Mechie"
+pick / select | Họrọ | "Please select ..." = "Họrọ ..."; selected = "ahọrọla"
+search | Chọọ | button; search result = "nsonaazụ nchọta"; filter = "nzacha"
+export | Wepụta | "Export eCRF audit trail" = "Wepụta ndekọ nyocha eCRF"; import = "Bubata"
+record | ndekọ | a database record (n.); "tutkimus" style: "ndekọ" for a row; to record = "dekọọ"
+entry | ntinye | a single entered row/value
+ID | ID | keep "ID"; "Proband ID" = "ID onye sonyere"
+name | aha | "aha nnyocha" = trial name
+description | nkọwa | gen. by context
+comment | nkọwa / ihe a kwuru | "Comment" = "Nkọwa"; keep "nkọwa" for comment, "nkọwa data" for clarification
+Click this button to ... | Pịa bọtịnụ a iji ... | "Click this button to open the trial." = "Pịa bọtịnụ a iji meghee nnyocha."; "Click to ..." = "Pịa iji ..."
+Are you sure ...? / Do you want to ...? | ...? (short question) | "Do you really want to delete this record?" = "Ị kwenyere ihichapụ ndekọ a?"; avoid long forms
+Please enter / select ... | Tinye ... / Họrọ ... | short imperative in prompts; "Biko" only in full sentences
+tooltip phrasing "Shows ..." / "Displays ..." | Na-egosi ... | "Shows the list of probands." = "Na-egosi ndepụta ndị sonyere."
+yes / no | Ee / Mba | never "Ee/Eeh"; checkbox values in query agent prompts stay true/false
+required field | ubi achọrọ | marked with "*"; "is required" = "dị mkpa" / "achọrọ"
+# Review decisions (consistency pass over all parts)
+title (not name) | isiokwu | "Title" = "Isiokwu" everywhere (trial, visit, group, file, hyperlink, chart, journal, CV title = "Isiokwu CV"); "name" stays "aha"; "aha ngosi" only means label/display name; academic/prefixed title = "aha ùgwù"/"aha ọkwa"
+revision / version | nsụgharị | eCRF revision = "nsụgharị eCRF"; never "mmegharị" (that is renewal) nor "mgbanwe"/"mbipụta"
+offset (visit schedule) | mgbanwe oge | "Offset" = "Mgbanwe oge"; never "mgbagha"
+responsible person / proxy | onye na-ahụ maka ya / onye nnọchi | "Responsible person (proxy)" = "Onye na-ahụ maka ya (onye nnọchi)"; "onye ọrụ" is not used for it (replaces the line above)
+comparison operator / restriction | oke nhatanha | "Comparison operator" = "Oke nhatanha"; never "onye ọrụ nkọwa nha"; in agent prompts "like operators" = "oke nhatanha like"; set operator (∪ ∩ ∖) = "ọrụ nchịkọta set"
+survey status (customer survey) | ọnọdụ nyocha echiche | never "nyocha ajụjụ"/"nyocha ọnụ" (inquiry is "ndepụta ajụjụ")
+decimal / integer | ọnụọgụ nwere ebe iri / ọnụọgụ zuru ezu | one rendering in labels, errors and agent prompts; never "ọnụọgụ nkeji", "ọnụọgụgụ dị ntụpọ", "ọnụọgụgụ zuru ezu"
+validated (eCRF status) | nyocha ntinye emechara | input validation done; verified stays "enyochara"
+casebook | akwụkwọ eCRF niile | also in the trial buttons ("Akwụkwọ eCRF niile", "- efu" for blank), never "eCRF niile (akwụkwọ eCRF niile)"
+set booked (button) | tọọ ... dị ka edebere | same verb in proband and trial
+N/A | adịghị | also in criterion labels ("Nkọwa kọntaktị adịghị") and trial type/sponsoring type/survey status "N/A" items ("adịghị")
+token (mass mail recipient too) | mkpụrụ ederede | the recipient token column uses the same term as visit/group tokens
+portal (Signup/ePRO) | ọnụ ụzọ | never the loan word "portal" in exception texts
+Signup spelling | as EN | "Sign-Up" where EN has "Sign-Up", "sign-up"/"signup" lowercase where EN has it lowercase
+root language label | ndabara / Bekee | #5778 and the quote in #4781 are identical, lowercase
+agent prompts | criterion labels | quoted names use the criterion label text ("Na ndepụta ndị sonyere nke nnyocha", "ntinye nhọrọ - uru", "uru faịlụ - aha faịlụ", "dị ka (enweghị nhọrọ mkpụrụedemede ukwu/obere)", "Ndepụta ajụjụ, Ubi eCRF, Njirimara ndepụta ndị sonyere"); headings "Isiokwu:", "Nkọwa:", "Ndetu:" equal the llm heading items

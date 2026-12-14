@@ -1,58 +1,58 @@
-Ezigbo $ecrffieldstatusentry_listentry_trial_name onye otu ikpe ma ọ bụ onye otu site $ecrffieldstatusentry_listentry_trial_department,
+Ezigbo onye otu nnyocha $ecrffieldstatusentry_listentry_trial_name ma ọ bụ onye ebe nnyocha $ecrffieldstatusentry_listentry_trial_department,
 
-Nke a bụ ọkwa maka mmemme a:
+nke a bụ ọkwa maka ihe omume na-esonụ:
 
    $type
 
-   • Ọnwụnwa:              $ecrffieldstatusentry_listentry_trial_name
-   • Ngalaba ikpe:   $ecrffieldstatusentry_listentry_trial_department
-   • Proband:            #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
+   • Nnyocha:            $ecrffieldstatusentry_listentry_trial_name
+   • Ebe nnyocha:        $ecrffieldstatusentry_listentry_trial_department
+   • Onye sonyere:       #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
 
    • eCRF:               $ecrf_repeat_name
 #if($notification.ecrfFieldStatusEntry.listEntry.group)
-   • Ndị otu:      $notification.ecrfFieldStatusEntry.listEntry.group.title
+   • Otu:                $notification.ecrfFieldStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfFieldStatusEntry.visit)
-   • Gaa na:              $notification.ecrfFieldStatusEntry.visit.title.
+   • Nleta:              $notification.ecrfFieldStatusEntry.visit.title
 #end
-   • ngalaba eCRF:       $ecrffieldstatusentry_ecrffield_section
-   • Oghere ntinye:        ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
+   • Ngalaba eCRF:       $ecrffieldstatusentry_ecrffield_section
+   • Ubi ntinye:         ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
 #if($notification.ecrfFieldStatusEntry.ecrfField.series)
-   • Ndekọ:              $ecrffieldstatusentry_index
+   • Ndeksi:             $ecrffieldstatusentry_index
 #end
 
-   • Ọnọdụ mbipụta eCRF:  $ecrffieldstatusentry_status
+   • Ọnọdụ arịrịọ nkọwa: $ecrffieldstatusentry_status
 
-   • gbanwetụrụ: #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
+   • Onye gbanwere:      #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
 
 
-Okwu:
+Nkọwa:
 
 $ecrffieldstatusentry_comment
 
-#if(${index_field_log.size()} > 0) Akụkọ:
+#if(${index_field_log.size()} > 0)Akụkọ:
 
 #foreach($log in $index_field_log)
 #if(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldStatusEntryOutVO")
    • $log.status.name: $!log.comment
 #elseif(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO")
-   • saved (#if($string_utils.isEmpty($log.reasonForChange))version $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
+   • echekwara (#if($string_utils.isEmpty($log.reasonForChange))mbipụta $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
 #end
 #end
 
 #end#if(!$notification.ecrfFieldStatusEntry.status.resolved)
-Biko lelee ntinye data iji dozie okwu eCRF:
+Biko lelee ntinye data iji dozie arịrịọ nkọwa data eCRF:
 
    $http_base_url/shared/ecrfSection.jsf?issueid=$ecrffieldstatusentry_id
 #else
-Okwu eCRF mechiri.
+Arịrịọ nkọwa data eCRF emechiri.
 #end
 
 Daalụ!
 
-Nke a bụ usoro ewepụtara email emebere na $generated_on, ọ nwere ike bụrụ ihe ochie ugbu a. azaghachila.
+Nke a bụ e-mail e mepụtara n'onwe ya na $generated_on; ọ nwere ike ịdị ochie n'oge a. Ejila zaghachi.
 
-------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Ihe atụ: $instance_name
+Instance: $instance_name
