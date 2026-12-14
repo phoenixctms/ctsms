@@ -111,7 +111,10 @@ eval H.unmark()
 Traps met so far:
 
 - A port that is already used by another browser without the host mapping sends every click to the real
-  server. `edge.sh` refuses a used port and `run.sh` checks the owner of the port; do not bypass them.
+  server, and the browser of another session (another work folder) on the same port would get this
+  session's clicks. `edge.sh` refuses a used port, and `run.sh` runs only in a browser that was started
+  with the profile folder of `HB_WORK` and with the host mapping; do not bypass them. When `edge.sh`
+  fails, do not go on to `run.sh` in the same command.
 - In `--host-resolver-rules` an `EXCLUDE <name>` cancels the `MAP` of that name.
 - Menu items of a split button exist only after its arrow was clicked; several menus can be open in the
   page, so pick the item by exact text or id.

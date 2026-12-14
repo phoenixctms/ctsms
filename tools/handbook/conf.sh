@@ -16,6 +16,10 @@ HB_JAVA=${HB_JAVA:-java}
 HB_EDGE=${HB_EDGE:-C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe}
 HB_WORK=$(cygpath -m "$HB_WORK" 2>/dev/null || echo "$HB_WORK")
 HB_PROFILE="$HB_WORK/hb-edge-$HB_PORT"
+# the profile folder as the command line of the browser names it, for a PowerShell '...' string: a browser
+# belongs to this work folder only if its command line holds this path (the port number alone can be the
+# browser of another session with another work folder)
+HB_PROFILE_PS=$(cygpath -w "$HB_PROFILE" 2>/dev/null || echo "$HB_PROFILE"); HB_PROFILE_PS=${HB_PROFILE_PS//\'/\'\'}
 export HB_GUARD HB_BASEURL HB_WORK
 hb_rules() {
 	# host-resolver-rules: the mapped names go to the VM, everything else is not resolved
