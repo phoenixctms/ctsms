@@ -68,6 +68,8 @@ lockdown / locked | lukitus / lukittu | gen. lukituksen; lock = "lukita", unlock
 alias | alias | gen. aliaksen, part. aliasta, pl. aliakset; pseudonym of a tutkittava
 host / trusted hosts | isäntäkone / luotetut isäntäkoneet | gen. isäntäkoneen, pl. isäntäkoneet; "Locked (any host)" = "Lukittu (mikä tahansa isäntäkone)"; never "isäntä", "palvelin" (server = "palvelin" only where EN says server)
 Signup | Signup | product name, keep; inflect via a noun: "Signup-portaalissa", "Signup-portaaliin"
+Signup/ePRO portal = Signup/ePRO-portaali | gen. -portaalin, part. -portaalia, pl. -portaalit; replaces "Signup-instanssi"; "Signup/ePRO" kept literally
+Signup/ePRO settings = Signup/ePRO-asetukset | iness. -asetuksissa, part. -asetuksia; technical names (signup_instance_name, settings.yml, "Signup web app" = Signup-verkkosovellus) kept
 self-registration | itserekisteröinti | gen. itserekisteröinnin
 timestamp | aikaleima | gen. aikaleiman, pl. aikaleimat; "Real timestamp" = "Todellinen aikaleima"; "Save timestamp" = "Tallennuksen aikaleima"
 start / stop | alku / loppu | time-span labels "Start*:" = "Alku*:", "Stop:" = "Loppu:"; start/stop date = "alkupäivä / loppupäivä"; as verbs (start a job) "käynnistä / pysäytä"
@@ -111,7 +113,7 @@ optional: | valinnainen: | keep the EN trailing ":" exactly
 yes / no | kyllä / ei |
 # Review decisions (consistency pass)
 Conflicts (collisions filter/column) | Päällekkäisyydet | time overlaps; tooltip "Ottaa käyttöön ajallisten päällekkäisyyksien laskennan (pidemmät vasteajat)."; never "Ristiriidat"
-Sign-Up / sign-up vs. Signup | Sign-Up / Signup | follow the EN spelling: EN "Sign-Up"/"sign-up" -> "Sign-Up" ("Sign-Up-kuvaus", "Sign-Up-portaali" for sign-up website); EN "Signup"/"signup" -> "Signup" ("Signup-instanssi", "Signup-asetukset")
+Sign-Up / sign-up vs. Signup | Sign-Up / Signup | follow the EN spelling: EN "Sign-Up"/"sign-up" -> "Sign-Up" ("Sign-Up-kuvaus", "Sign-Up-portaali" for sign-up website); EN "Signup"/"signup" -> "Signup" ("Signup/ePRO-portaali", "Signup/ePRO-asetukset")
 Query Builder / query designer / Query Agent | Haun muodostin / haun muodostin / Hakuagentti | "Apply to query builder" = "Siirrä haun muodostimeen"; query label = "haun nimi"
 criterion / conjunction (tie) / comparison operator (restriction) | hakuehto / liitos / vertailuoperaattori | a database join in the agent prompts = "kytkentä (join)", joined row = "kytketty rivi" (never "liitos", that is the tie)
 originator (inventory status, DE Auftraggeber) | tilaaja | never "lähettäjä" (sender) or "toimeksiantaja" (sponsor)

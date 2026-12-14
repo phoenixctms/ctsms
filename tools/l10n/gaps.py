@@ -21,10 +21,6 @@ def at(rev, path):
     return parse_text(b.decode('utf-8'))[1] if b else {}
 
 
-def last_change(path):
-    return git('log', '-1', '--format=%H', 'HEAD', '--', path).decode().strip()
-
-
 langs = args or [l for l, (n, m, note) in LANGUAGES.items() if m != 'manual']
 summary = []
 for lang in langs:
@@ -47,12 +43,25 @@ for lang in langs:
         _, tr_now = load(st, lang)
         en_then = at(rev, st + '.properties')
         tr_then = at(rev, st + '_' + lang + '.properties')
+        # per key: the commit that last changed its translation since the translation commit (a key added to all
+        # languages later, a fix of one text); the English as of that commit is what the translation was made from
+        tr_path = st + '_' + lang + '.properties'
+        en_base = {}
+        prev = tr_then
+        for c in git('log', '--reverse', '--format=%H', rev + '..HEAD', '--', tr_path).decode().split():
+            cur = at(c, tr_path)
+            changed = [k for k in cur if cur.get(k) != prev.get(k)]
+            if changed:
+                en_c = at(c, st + '.properties')
+                for k in changed:
+                    en_base[k] = en_c.get(k)
+            prev = cur
         for k, v in en_now.items():
             if k in NOT_TRANSLATED or not re.search(r'[^\W\d_]', PH.sub('', v)):
                 continue
             if k not in tr_now:
                 delta.add((st, k)); missing += 1
-            elif en_then.get(k) != v and tr_then.get(k) == tr_now.get(k):
+            elif en_base.get(k, en_then.get(k)) != v:
                 delta.add((st, k)); stale += 1
     vsl = []
     for t in templates():
