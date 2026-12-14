@@ -367,12 +367,17 @@ public final class PDFUtil {
 				}
 				// a word wider than the block cannot be wrapped: break it between characters
 				while (word.length() > 1 && glyphUnitsToPoints(font.getStringWidth(word.toString()), size) > textBlockWidth) {
-					int end = 1;
-					while (end < word.length() && glyphUnitsToPoints(font.getStringWidth(word.substring(0, end + 1)), size) <= textBlockWidth) {
-						end++;
+					// by code points, so a surrogate pair is neither measured nor cut in half; at least one per line
+					int end = word.offsetByCodePoints(0, 1);
+					while (end < word.length()) {
+						int next = word.offsetByCodePoints(end, 1);
+						if (glyphUnitsToPoints(font.getStringWidth(word.substring(0, next)), size) > textBlockWidth) {
+							break;
+						}
+						end = next;
 					}
-					if (end < word.length() && Character.isLowSurrogate(word.charAt(end)) && Character.isHighSurrogate(word.charAt(end - 1))) {
-						end = end > 1 ? end - 1 : end + 1;
+					if (end >= word.length()) {
+						break;
 					}
 					wrappedLines.add(word.substring(0, end));
 					word.delete(0, end);
