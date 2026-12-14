@@ -333,8 +333,10 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 			var msg = { ecrfFieldId: inputFieldVariable.value.ecrfFieldId, inquiryId: inputFieldVariable.value.inquiryId, tagId: inputFieldVariable.value.tagId, series: inputFieldVariable.value.series, index: inputFieldVariable.value.index, output: null };
 			if (inputFieldVariable.valueErrorMessage != null && inputFieldVariable.valueErrorMessage.length > 0) {
 				msg.output = inputFieldVariable.valueErrorMessage;
+				msg.error = true; // plain text, not HTML as an output
 			} else if (inputFieldVariable.outputErrorMessage != null && inputFieldVariable.outputErrorMessage.length > 0) {
 				msg.output = inputFieldVariable.outputErrorMessage;
+				msg.error = true;
 			} else if (inputFieldVariable.output != null && inputFieldVariable.output.length > 0) {
 				msg.output = inputFieldVariable.output;
 			}
