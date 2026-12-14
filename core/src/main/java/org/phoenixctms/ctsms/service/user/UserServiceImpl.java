@@ -418,8 +418,10 @@ public class UserServiceImpl
 			userPermissionProfiles = new ArrayList<UserPermissionProfile>();
 			HashMap<Long, HashSet<PermissionProfileGroup>> inheritPermissionProfileGroupMap = new HashMap<Long, HashSet<PermissionProfileGroup>>();
 			for (int i = 0; i < PermissionProfileGroup.values().length; i++) {
-				userPermissionProfiles.addAll(ServiceUtil.getInheritedUserPermissionProfiles(user, PermissionProfileGroup.values()[i],
-						active, inheritPermissionProfileGroupMap, userPermissionProfileDao));
+				if (profileGroup == null || profileGroup.equals(PermissionProfileGroup.values()[i])) {
+					userPermissionProfiles.addAll(ServiceUtil.getInheritedUserPermissionProfiles(user, PermissionProfileGroup.values()[i],
+							active, inheritPermissionProfileGroupMap, userPermissionProfileDao));
+				}
 			}
 		} else {
 			userPermissionProfiles = userPermissionProfileDao.findByUserProfileGroup(user.getId(), null, profileGroup, active);
