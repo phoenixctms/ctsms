@@ -116,6 +116,10 @@ Copy `template/index.html`. Rules that worked:
 - Write down what really happened on the test system, including what a user may not do and the message
   they get. Where the handbook and the application disagree, read the code and fix the cause in a pull
   request of its own; do not describe a workaround for a bug.
+- Use the exact addresses of the production system as links (the trial page with its id, the settings and
+  password pages): the test system is a copy, so ids are the same, and the reader can click instead of
+  searching. A link to a page behind the login leads there after the login. Try each link on the test
+  system first.
 - Give a contact, and say that personal data of probands is never sent by e-mail.
 
 ### 5. Verify
