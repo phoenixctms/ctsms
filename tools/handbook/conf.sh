@@ -4,6 +4,9 @@
 #   HB_PORT     DevTools port of the browser (default 9533); use another port per session and per user
 #   HB_MAP      "name=ip name=ip ...": host names the browser resolves to the test VM; every other name
 #               is blocked, so the browser cannot reach the production server or anything else
+#   HB_ALLOW    "name name ...": other hosts the browser may reach as they are, for pictures of a page that
+#               loads something from them (e.g. the app store badges of the two-factor logon); never a
+#               name of HB_MAP or of the production system
 #   HB_BASEURL  address of the application as its users type it, e.g. https://phoenix.example.org
 #   HB_GUARD    comma separated texts that must never be on a page (e.g. the production host name the
 #               page footer shows); the run aborts when one is found
@@ -25,5 +28,10 @@ hb_rules() {
 	# host-resolver-rules: the mapped names go to the VM, everything else is not resolved
 	r=""; x=""
 	for m in $HB_MAP; do r="${r}MAP ${m%%=*} ${m#*=}, "; x="$x, EXCLUDE ${m#*=}"; done
+	# an EXCLUDE of a mapped name would cancel its MAP: the name would lead to the real server
+	for a in $HB_ALLOW; do
+		for m in $HB_MAP; do [ "$a" != "${m%%=*}" ] || { echo "HB_ALLOW must not name the mapped host $a" >&2; exit 4; }; done
+		x="$x, EXCLUDE $a"
+	done
 	echo "${r}MAP * ~NOTFOUND$x, EXCLUDE localhost, EXCLUDE 127.0.0.1"
 }
