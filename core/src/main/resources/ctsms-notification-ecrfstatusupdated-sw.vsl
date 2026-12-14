@@ -1,46 +1,46 @@
-Mpendwa $ecrfstatusentry_listentry_trial_name mwanachama wa timu ya majaribio au mwanachama wa idara. $ecrfstatusentry_listentry_trial_department,
+Mpendwa mwanachama wa timu ya utafiti $ecrfstatusentry_listentry_trial_name au mwanachama wa kituo $ecrfstatusentry_listentry_trial_department,
 
-hii ni arifa ya tukio lifuatalo:
+huu ni ujumbe wa arifa kuhusu tukio lifuatalo:
 
    $type
 
-   • Jaribio:                $ecrfstatusentry_listentry_trial_name
-   • Idara ya majaribio:     $ecrfstatusentry_listentry_trial_department
-   • Proband: #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+   • Utafiti:                         $ecrfstatusentry_listentry_trial_name
+   • Kituo cha utafiti:               $ecrfstatusentry_listentry_trial_department
+   • Mshiriki:                        #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
 
-   • eCRF:                 $ecrf_repeat_name
+   • eCRF:                            $ecrf_repeat_name
 #if($notification.ecrfStatusEntry.listEntry.group)
-   • Kikundi cha proband:        $notification.ecrfStatusEntry.listEntry.group.title
+   • Kikundi cha washiriki:           $notification.ecrfStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfStatusEntry.visit)
-   • Tembelea:                $notification.ecrfStatusEntry.visit.title
+   • Ziara:                           $notification.ecrfStatusEntry.visit.title
 #end
 
-   • hali ya eCRF:          $ecrfstatusentry_status
+   • Hali ya eCRF:                    $ecrfstatusentry_status
 #if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
-   • Uthibitishaji wa ingizo:     $ecrfstatusentry_validationresponsemsg
+   • Uthibitishaji wa ingizo:         $ecrfstatusentry_validationresponsemsg
    • Muhuri wa muda wa uthibitishaji: $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
    • $ecrfstatusentry_validationresponsemsg
-   • Muhuri wa saa:            $ecrfstatusentry_validationtimestamp
+   • Muhuri wa muda:                  $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
-   • Uthibitishaji wa ingizo unasubiri.
+   • Uthibitishaji wa ingizo unasubiriwa.
 #end
 
-   • Iliyorekebishwa: #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+   • Imebadilishwa:                   #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
 
 
 #if(!$notification.ecrfStatusEntry.status.done)
-Tafadhali endelea na hatua zinazofuata ili kukamilisha uwekaji data wa eCRF.
+Tafadhali endelea na hatua zinazofuata ili kukamilisha uingizaji wa data ya eCRF.
 #else
-Uingizaji wa data wa eCRF umekamilika.
+Uingizaji wa data ya eCRF umekamilika.
 #end
 
 Asante!
 
-Hii ni barua pepe iliyotokana na mfumo iliyoundwa tarehe $generated_on, inaweza kuwa imepitwa na wakati kwa sasa. Usijibu.
+Hii ni barua pepe iliyotolewa na mfumo mnamo $generated_on; inaweza kuwa imepitwa na wakati. Tafadhali usijibu.
 
------------------------------------------------ -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Mfano: $instance_name
+Mfano wa mfumo: $instance_name

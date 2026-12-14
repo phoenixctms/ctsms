@@ -1,29 +1,29 @@
-Mpendwa $ecrffieldstatusentry_listentry_trial_name mwanachama wa timu ya majaribio au mwanachama wa idara. $ecrffieldstatusentry_listentry_trial_department,
+Mpendwa mwanachama wa timu ya utafiti $ecrffieldstatusentry_listentry_trial_name au mwanachama wa kituo $ecrffieldstatusentry_listentry_trial_department,
 
-hii ni arifa ya tukio lifuatalo:
+huu ni ujumbe wa arifa kuhusu tukio lifuatalo:
 
    $type
 
-   • Jaribio:              $ecrffieldstatusentry_listentry_trial_name
-   • Idara ya majaribio:   $ecrffieldstatusentry_listentry_trial_department
-   • Proband: #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
+   • Utafiti:                   $ecrffieldstatusentry_listentry_trial_name
+   • Kituo cha utafiti:         $ecrffieldstatusentry_listentry_trial_department
+   • Mshiriki:                  #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
 
-   • eCRF:               $ecrf_repeat_name
+   • eCRF:                      $ecrf_repeat_name
 #if($notification.ecrfFieldStatusEntry.listEntry.group)
-   • Kikundi cha proband:      $notification.ecrfFieldStatusEntry.listEntry.group.title
+   • Kikundi cha washiriki:     $notification.ecrfFieldStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfFieldStatusEntry.visit)
-   • Tembelea:              $notification.ecrfFieldStatusEntry.visit.title
+   • Ziara:                     $notification.ecrfFieldStatusEntry.visit.title
 #end
-   • sehemu ya eCRF:       $ecrffieldstatusentry_ecrffield_section
-   • Sehemu ya ingizo:        ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
+   • Kifungu cha eCRF:          $ecrffieldstatusentry_ecrffield_section
+   • Sehemu ya ingizo:          ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
 #if($notification.ecrfFieldStatusEntry.ecrfField.series)
-   • Kielezo:              $ecrffieldstatusentry_index
+   • Fahirisi:                  $ecrffieldstatusentry_index
 #end
 
-   • Hali ya Tatizo la eCRF:  $ecrffieldstatusentry_status
+   • Hali ya ombi la ufafanuzi: $ecrffieldstatusentry_status
 
-   • Iliyorekebishwa: #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
+   • Imebadilishwa:             #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
 
 
 Maoni:
@@ -36,23 +36,23 @@ $ecrffieldstatusentry_comment
 #if(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldStatusEntryOutVO")
    • $log.status.name: $!log.comment
 #elseif(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO")
-   • saved (#if($string_utils.isEmpty($log.reasonForChange))version $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
+   • imehifadhiwa (#if($string_utils.isEmpty($log.reasonForChange))toleo $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
 #end
 #end
 
 #end#if(!$notification.ecrfFieldStatusEntry.status.resolved)
-Tafadhali angalia ingizo la data ili kutatua suala la eCRF:
+Tafadhali kagua uingizaji wa data ili kutatua ombi la ufafanuzi la eCRF:
 
    $http_base_url/shared/ecrfSection.jsf?issueid=$ecrffieldstatusentry_id
 #else
-Suala la eCRF limefungwa.
+Ombi la ufafanuzi la eCRF limefungwa.
 #end
 
 Asante!
 
-Hii ni barua pepe iliyotokana na mfumo iliyoundwa tarehe $generated_on, inaweza kuwa imepitwa na wakati kwa sasa. Usijibu.
+Hii ni barua pepe iliyotolewa na mfumo mnamo $generated_on; inaweza kuwa imepitwa na wakati. Tafadhali usijibu.
 
------------------------------------------------ -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Mfano: $instance_name
+Mfano wa mfumo: $instance_name

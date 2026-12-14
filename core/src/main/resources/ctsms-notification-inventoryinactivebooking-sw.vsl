@@ -1,43 +1,43 @@
 Mpendwa $inventorybooking_onbehalfof_firstname,
 
-hii ni arifa ya tukio lifuatalo:
+huu ni ujumbe wa arifa kuhusu tukio lifuatalo:
 
    $type
 
-   • Malipo:       $inventorybooking_inventory_name
-   • Idara ya mali: $inventorybooking_inventory_department
-   • Paka wa orodha.:  $inventorybooking_inventory_category
+   • Kipengee cha hesabu: $inventorybooking_inventory_name
+   • Kituo cha hesabu:    $inventorybooking_inventory_department
+   • Kategoria ya hesabu: $inventorybooking_inventory_category
 
-   • Aina ya hali:     $inventorystatusentry_type
+   • Aina ya hali:        $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • Mwanzilishi:      $inventorystatusentry_originator_name
+   • Mwombaji:            $inventorystatusentry_originator_name
 #end
-   • Hali kutoka:     $inventorystatusentry_start
-   • Hali ya:       $inventorystatusentry_stop
+   • Hali kuanzia:        $inventorystatusentry_start
+   • Hali hadi:           $inventorystatusentry_stop
 
-   • Hifadhi kutoka:    $inventorybooking_start
-   • Hifadhi kwa:      $inventorybooking_stop
+   • Nafasi kuanzia:      $inventorybooking_start
+   • Nafasi hadi:         $inventorybooking_stop
 
-   • Kwa kweli:      $inventorybooking_course_name
-   • Kwa majaribio:       $inventorybooking_trial_name
-   • Kwa proband: #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+   • Kwa kozi:            $inventorybooking_course_name
+   • Kwa utafiti:         $inventorybooking_trial_name
+   • Kwa mshiriki:        #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
 
 
 Maoni ya hali:
 
 $inventorystatusentry_comment
 
-Maoni ya kuhifadhi:
+Maoni ya uwekaji nafasi:
 
 $inventorybooking_comment
 
-Tafadhali jitayarishe na/au chukua hatua zinazofaa.
+Tafadhali jiandae na/au uchukue hatua zinazofaa.
 
 Asante!
 
-Hii ni barua pepe iliyotokana na mfumo iliyoundwa tarehe $generated_on, inaweza kuwa imepitwa na wakati kwa sasa. Usijibu.
+Hii ni barua pepe iliyotolewa na mfumo mnamo $generated_on; inaweza kuwa imepitwa na wakati. Tafadhali usijibu.
 
------------------------------------------------ -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Mfano: $instance_name
+Mfano wa mfumo: $instance_name

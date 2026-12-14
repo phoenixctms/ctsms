@@ -1,26 +1,26 @@
-Mpendwa $visitscheduleitem_trial_name mwanachama wa timu ya majaribio au mwanachama wa idara. $visitscheduleitem_trial_department,
+Mpendwa mwanachama wa timu ya utafiti $visitscheduleitem_trial_name au mwanachama wa kituo $visitscheduleitem_trial_department,
 
-hii ni arifa ya tukio lifuatalo:
+huu ni ujumbe wa arifa kuhusu tukio lifuatalo:
 
    $type
 
-   • Jaribio:         $visitscheduleitem_trial_name
-   • Tembelea:         $visitscheduleitem_name
-   • Tembelea kutoka:    $visitscheduleitem_start
-   • Tembelea:      $visitscheduleitem_stop
+   • Utafiti:       $visitscheduleitem_trial_name
+   • Ziara:         $visitscheduleitem_name
+   • Ziara kuanzia: $visitscheduleitem_start
+   • Ziara hadi:    $visitscheduleitem_stop
 #if($notification.proband)
 
-   • Proband: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Mshiriki:      #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
 #end
 
-Tafadhali jitayarishe na/au chukua hatua zinazofaa.
+Tafadhali jiandae na/au uchukue hatua zinazofaa.
 
 Asante!
 
-Hii ni barua pepe iliyotokana na mfumo iliyoundwa tarehe $generated_on, inaweza kuwa imepitwa na wakati kwa sasa. Usijibu.
+Hii ni barua pepe iliyotolewa na mfumo mnamo $generated_on; inaweza kuwa imepitwa na wakati. Tafadhali usijibu.
 
------------------------------------------------ -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Mfano: $instance_name
+Mfano wa mfumo: $instance_name

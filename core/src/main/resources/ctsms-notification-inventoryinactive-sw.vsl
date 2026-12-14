@@ -1,31 +1,31 @@
-Ndugu mwanachama wa dept. $inventorystatusentry_inventory_department,
+Mpendwa mwanachama wa kituo $inventorystatusentry_inventory_department,
 
-hii ni arifa ya tukio lifuatalo:
+huu ni ujumbe wa arifa kuhusu tukio lifuatalo:
 
    $type
 
-   • Malipo:       $inventorystatusentry_inventory_name
-   • Idara ya mali: $inventorystatusentry_inventory_department
-   • Paka wa orodha.:  $inventorystatusentry_inventory_category
+   • Kipengee cha hesabu: $inventorystatusentry_inventory_name
+   • Kituo cha hesabu:    $inventorystatusentry_inventory_department
+   • Kategoria ya hesabu: $inventorystatusentry_inventory_category
 
-   • Aina:            $inventorystatusentry_type
+   • Aina:                $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • Mwanzilishi:      $inventorystatusentry_originator_name
+   • Mwombaji:            $inventorystatusentry_originator_name
 #end
-   • Kutoka:            $inventorystatusentry_start
-   • Kwa:              $inventorystatusentry_stop
+   • Kuanzia:             $inventorystatusentry_start
+   • Hadi:                $inventorystatusentry_stop
 
 Maoni:
 
 $inventorystatusentry_comment
 
-Tafadhali jitayarishe na/au chukua hatua zinazofaa.
+Tafadhali jiandae na/au uchukue hatua zinazofaa.
 
 Asante!
 
-Hii ni barua pepe iliyotokana na mfumo iliyoundwa tarehe $generated_on, inaweza kuwa imepitwa na wakati kwa sasa. Usijibu.
+Hii ni barua pepe iliyotolewa na mfumo mnamo $generated_on; inaweza kuwa imepitwa na wakati. Tafadhali usijibu.
 
------------------------------------------------ -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Mfano: $instance_name
+Mfano wa mfumo: $instance_name

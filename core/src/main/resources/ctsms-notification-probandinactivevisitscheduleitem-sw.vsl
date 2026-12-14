@@ -1,30 +1,30 @@
-Mpendwa $visitscheduleitem_trial_name mwanachama wa timu ya majaribio au mwanachama wa idara. $probandstatusentry_proband_department,
+Mpendwa mwanachama wa timu ya utafiti $visitscheduleitem_trial_name au mwanachama wa kituo $probandstatusentry_proband_department,
 
-hii ni arifa ya tukio lifuatalo:
+huu ni ujumbe wa arifa kuhusu tukio lifuatalo:
 
    $type
 
-   • Proband: #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+   • Mshiriki:              #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
 
-   • Idara ya Proband.: $probandstatusentry_proband_department
-   • Proband paka.:  $probandstatusentry_proband_category
+   • Kituo cha mshiriki:    $probandstatusentry_proband_department
+   • Kategoria ya mshiriki: $probandstatusentry_proband_category
 
-   • Aina ya hali:   $probandstatusentry_type
-   • Hali kutoka:   $probandstatusentry_start
-   • Hali ya:     $probandstatusentry_stop
+   • Aina ya hali:          $probandstatusentry_type
+   • Hali kuanzia:          $probandstatusentry_start
+   • Hali hadi:             $probandstatusentry_stop
 
-   • Jaribio:         $visitscheduleitem_trial_name
-   • Tembelea:         $visitscheduleitem_name
-   • Tembelea kutoka:    $visitscheduleitem_start
-   • Tembelea:      $visitscheduleitem_stop
+   • Utafiti:               $visitscheduleitem_trial_name
+   • Ziara:                 $visitscheduleitem_name
+   • Ziara kuanzia:         $visitscheduleitem_start
+   • Ziara hadi:            $visitscheduleitem_stop
 
-Tafadhali jitayarishe na/au chukua hatua zinazofaa.
+Tafadhali jiandae na/au uchukue hatua zinazofaa.
 
 Asante!
 
-Hii ni barua pepe iliyotokana na mfumo iliyoundwa tarehe $generated_on, inaweza kuwa imepitwa na wakati kwa sasa. Usijibu.
+Hii ni barua pepe iliyotolewa na mfumo mnamo $generated_on; inaweza kuwa imepitwa na wakati. Tafadhali usijibu.
 
------------------------------------------------ -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Mfano: $instance_name
+Mfano wa mfumo: $instance_name
