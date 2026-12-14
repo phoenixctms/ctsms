@@ -2433,8 +2433,9 @@ public final class ServiceUtil {
 		} else {
 			password.setShowOtpRegistrationInfo(false);
 		}
-		if (!resetOtpSecret && password.getOtpType() != null && lastPassword != null) {
-			if (lastPassword.getEncryptedOtpSecret() != null && lastPassword.getEncryptedOtpSecret().length > 0) {
+		if (!resetOtpSecret && password.getOtpType() != null) {
+			// no secret to take over (first password, or the last one had none): a new one, also without the reset flag
+			if (lastPassword != null && lastPassword.getEncryptedOtpSecret() != null && lastPassword.getEncryptedOtpSecret().length > 0) {
 				resetOtpSecret = !password.getOtpType().equals(lastPassword.getOtpType());
 			} else {
 				resetOtpSecret = true;
