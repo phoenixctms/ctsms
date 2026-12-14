@@ -18,6 +18,7 @@ import javax.ws.rs.core.UriInfo;
 
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
+import org.phoenixctms.ctsms.enumeration.PermissionProfileGroup;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
@@ -141,6 +142,20 @@ public class UserResource extends ServiceResourceBase {
 	public PasswordOutVO setPassword(@PathParam("id") Long id, AdminSetPasswordWrapper in) throws AuthenticationException, AuthorisationException, ServiceException {
 		return WebUtil.getServiceLocator().getUserService().adminSetPassword(auth, id, in.getPassword(), in.getPlainDepartmentPassword(), in.isResetOtpSecret(),
 				in.getSignupSecret());
+	}
+
+	/**
+	 * The permission profiles of a user, as the permission profiles tab lists them: its own profile records (id and version as
+	 * needed to set them). With "effective", the records in effect instead: for each profile group the user inherits, those of
+	 * the parent it inherits them from (so their userId is the parent's), its own for the other groups.
+	 */
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("{id}/permissionprofiles")
+	public Collection<UserPermissionProfileOutVO> getPermissionProfiles(@PathParam("id") Long id, @QueryParam("profile_group") PermissionProfileGroup profileGroup,
+			@QueryParam("active") Boolean active, @QueryParam("effective") Boolean effective)
+			throws AuthenticationException, AuthorisationException, ServiceException {
+		return WebUtil.getServiceLocator().getUserService().getPermissionProfiles(auth, id, profileGroup, active, effective != null ? effective : false);
 	}
 
 	/**
