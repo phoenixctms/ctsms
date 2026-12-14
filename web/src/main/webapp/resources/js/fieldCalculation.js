@@ -354,10 +354,10 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 			if (outputElement != null) {
 				outputElement.removeClass('ctsms-inputfield-output-valueerror ctsms-inputfield-output-outputerror ctsms-inputfield-output-delta ctsms-inputfield-output-nodelta ctsms-inputfield-output');
 				if (inputFieldVariable.valueErrorMessage != null && inputFieldVariable.valueErrorMessage.length > 0) {
-					outputElement.html(inputFieldVariable.valueErrorMessage);
+					outputElement.text(inputFieldVariable.valueErrorMessage);
 					outputElement.addClass('ctsms-inputfield-output-valueerror');
 				} else if (inputFieldVariable.outputErrorMessage != null && inputFieldVariable.outputErrorMessage.length > 0) {
-					outputElement.html(inputFieldVariable.outputErrorMessage);
+					outputElement.text(inputFieldVariable.outputErrorMessage);
 					if (!outputElement.hasClass('ctsms-inputfield-output-disabled')) {
 						outputElement.addClass('ctsms-inputfield-output-outputerror');
 					}
@@ -365,7 +365,7 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 					try  {
 						outputElement.html(inputFieldVariable.output);
 					} catch (e) {
-						outputElement.html(e.message);
+						outputElement.text(e.message);
 						if (!outputElement.hasClass('ctsms-inputfield-output-disabled')) {
 							outputElement.addClass('ctsms-inputfield-output-outputerror');
 						}
