@@ -1,0 +1,16 @@
+#!/bin/bash
+# Starts the headless browser for run.sh, detached (it stays until stopped): edge.sh        stop: edge.sh stop
+# The browser resolves the names in HB_MAP to the test VM and nothing else, see conf.sh.
+. "$(dirname "$0")/conf.sh"
+[ -n "$HB_MAP" ] || { echo "set HB_MAP, e.g. HB_MAP=\"phoenix.example.org=192.168.1.161\"" >&2; exit 2; }
+if [ "$1" = stop ]; then
+	powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='msedge.exe'\" | Where-Object { \$_.CommandLine -like '*hb-edge-$HB_PORT*' -and \$_.CommandLine -notlike '*--type=*' } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force; 'stopped ' + \$_.ProcessId }"
+	exit 0
+fi
+BUSY=$(powershell -NoProfile -Command "@(Get-NetTCPConnection -LocalPort $HB_PORT -ErrorAction SilentlyContinue).Count" | tr -d '\r')
+[ "$BUSY" = 0 ] || { echo "port $HB_PORT is in use (another session?): choose another HB_PORT" >&2; exit 3; }
+mkdir -p "$HB_WORK"
+PROFILE=$(cygpath -w "$HB_PROFILE" 2>/dev/null || echo "$HB_PROFILE")
+powershell -NoProfile -Command "Start-Process -FilePath '$HB_EDGE' -ArgumentList @('--headless=new','--remote-debugging-port=$HB_PORT','\"--user-data-dir=$PROFILE\"','--ignore-certificate-errors','--no-first-run','--disable-popup-blocking','--window-size=1400,900','--lang=en-US','--accept-lang=en-US,en','\"--host-resolver-rules=$(hb_rules)\"','about:blank')"
+sleep 4
+curl -s -m 5 "http://127.0.0.1:$HB_PORT/json/version" | head -3
