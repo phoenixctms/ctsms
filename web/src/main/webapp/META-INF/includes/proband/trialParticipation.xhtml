@@ -42,7 +42,7 @@
 					<f:facet name="header">
 						<h:panelGrid columns="2" cellpadding="0"
 							columnClasses="ctsms-datatable-header-text-column,ctsms-datatable-header-button-column">
-							<h:outputText
+							<h:outputText id="trialparticipation_list_header_text"
 								value="#{trialParticipationBean.probandListEntryModel.rowCount} #{probandlabels.trial_participation_trialparticipation_list_header}" />
 							<p:commandButton type="button"
 								title="#{labels.open_table_columns_dialog_button_label}"
@@ -171,7 +171,7 @@
 											oncomplete="handleUpdateProbandTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);trialParticipationList.unselectAllRows();trialParticipationList.filter()"
 											icon="ui-icon ui-icon-plusthick" ajax="true"
 											disabled="#{!trialParticipationBean.createable}"
-											update=":tabView:trialparticipation_form:trialParticipationListTabView" />
+											update=":tabView:trialparticipation_form:trialparticipation_list:trialparticipation_list_header_text,:tabView:trialparticipation_form:trialParticipationListTabView" />
 
 										<p:splitButton ajax="true"
 											rendered="#{trialParticipationBean.randomization}"
@@ -180,7 +180,7 @@
 											actionListener="#{trialParticipationBean.add}"
 											oncomplete="handleUpdateProbandTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);trialParticipationList.unselectAllRows();trialParticipationList.filter()"
 											disabled="#{!trialParticipationBean.createable}"
-											update=":tabView:trialparticipation_form:trialParticipationListTabView"
+											update=":tabView:trialparticipation_form:trialparticipation_list:trialparticipation_list_header_text,:tabView:trialparticipation_form:trialParticipationListTabView"
 											value="#{labels.add_button_label}"
 											icon="ui-icon ui-icon-plusthick">
 											<p:menuitem ajax="true"
@@ -189,7 +189,7 @@
 												actionListener="#{trialParticipationBean.addRandomized}"
 												oncomplete="handleUpdateProbandTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);trialParticipationList.unselectAllRows();trialParticipationList.filter()"
 												disabled="#{!trialParticipationBean.createable}"
-												update=":tabView:trialparticipation_form:trialParticipationListTabView"
+												update=":tabView:trialparticipation_form:trialparticipation_list:trialparticipation_list_header_text,:tabView:trialparticipation_form:trialParticipationListTabView"
 												value="#{labels.add_randomize_button_label}"
 												icon="ctsms-menubar-icon ui-icon-gear">
 											</p:menuitem>
@@ -203,7 +203,7 @@
 											oncomplete="handleUpdateProbandTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);trialParticipationList.unselectAllRows();trialParticipationList.filter()"
 											icon="ui-icon ui-icon-disk" ajax="true"
 											disabled="#{!trialParticipationBean.editable}"
-											update=":tabView:trialparticipation_form:trialParticipationListTabView" />
+											update=":tabView:trialparticipation_form:trialparticipation_list:trialparticipation_list_header_text,:tabView:trialparticipation_form:trialParticipationListTabView" />
 
 										<p:splitButton ajax="true"
 											rendered="#{trialParticipationBean.randomization}"
@@ -212,7 +212,7 @@
 											actionListener="#{trialParticipationBean.update}"
 											oncomplete="handleUpdateProbandTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);trialParticipationList.unselectAllRows();trialParticipationList.filter()"
 											disabled="#{!trialParticipationBean.editable}"
-											update=":tabView:trialparticipation_form:trialParticipationListTabView"
+											update=":tabView:trialparticipation_form:trialparticipation_list:trialparticipation_list_header_text,:tabView:trialparticipation_form:trialParticipationListTabView"
 											value="#{labels.update_button_label}"
 											icon="ui-icon ui-icon-disk">
 											<p:menuitem ajax="true"
@@ -221,7 +221,7 @@
 												actionListener="#{trialParticipationBean.updateRandomized}"
 												oncomplete="handleUpdateProbandTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);trialParticipationList.unselectAllRows();trialParticipationList.filter()"
 												disabled="#{!trialParticipationBean.updateRandomizedEnabled}"
-												update=":tabView:trialparticipation_form:trialParticipationListTabView"
+												update=":tabView:trialparticipation_form:trialparticipation_list:trialparticipation_list_header_text,:tabView:trialparticipation_form:trialParticipationListTabView"
 												value="#{trialParticipationBean.randomized ? labels.update_rerandomize_button_label : labels.update_randomize_button_label}"
 												icon="ctsms-menubar-icon ui-icon-gear">
 											</p:menuitem>
@@ -238,7 +238,7 @@
 											oncomplete="handleUpdateProbandTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);trialParticipationList.unselectAllRows();trialParticipationList.filter()"
 											icon="ui-icon-refresh" ajax="true"
 											disabled="#{!trialParticipationBean.created}"
-											update=":tabView:trialparticipation_form:trialParticipationListTabView" />
+											update=":tabView:trialparticipation_form:trialparticipation_list:trialparticipation_list_header_text,:tabView:trialparticipation_form:trialParticipationListTabView" />
 									</p:toolbarGroup>
 									<p:separator />
 									<p:toolbarGroup align="right">
@@ -451,7 +451,7 @@
 					actionListener="#{trialParticipationBean.delete}"
 					oncomplete="handleUpdateProbandTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);trialParticipationList.unselectAllRows();trialParticipationList.filter()"
 					onclick="probandListEntryDeleteConfirmation.hide()" ajax="true"
-					update=":tabView:trialparticipation_form:trialParticipationListTabView" />
+					update=":tabView:trialparticipation_form:trialparticipation_list:trialparticipation_list_header_text,:tabView:trialparticipation_form:trialParticipationListTabView" />
 				<p:commandButton value="#{labels.no_button_label}"
 					onclick="probandListEntryDeleteConfirmation.hide()" type="button" />
 			</p:confirmDialog>

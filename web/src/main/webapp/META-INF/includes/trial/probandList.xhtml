@@ -51,7 +51,7 @@
 
 							<h:panelGrid columns="2" cellpadding="0"
 								columnClasses="ctsms-datatable-header-text-column,ctsms-datatable-header-button-column">
-								<h:outputText
+								<h:outputText id="proband_list_header_text"
 									value="#{probandListEntryBean.probandListEntryModel.rowCount} #{triallabels.proband_list_proband_list_header}" />
 								<p:commandButton type="button"
 									title="#{labels.open_table_columns_dialog_button_label}"
@@ -668,7 +668,7 @@
 												oncomplete="handleUpdateTrialTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);probandList.unselectAllRows();probandList.filter()"
 												icon="ui-icon ui-icon-plusthick" ajax="true"
 												disabled="#{!probandListEntryBean.createable}"
-												update=":tabView:probandlist_form:probandListTabView" />
+												update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView" />
 
 											<p:splitButton ajax="true"
 												rendered="#{probandListEntryBean.randomization}"
@@ -677,7 +677,7 @@
 												actionListener="#{probandListEntryBean.add}"
 												oncomplete="handleUpdateTrialTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);probandList.unselectAllRows();probandList.filter()"
 												disabled="#{!probandListEntryBean.createable}"
-												update=":tabView:probandlist_form:probandListTabView"
+												update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView"
 												value="#{labels.add_button_label}"
 												icon="ui-icon ui-icon-plusthick">
 												<p:menuitem ajax="true"
@@ -686,7 +686,7 @@
 													actionListener="#{probandListEntryBean.addRandomized}"
 													oncomplete="handleUpdateTrialTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);probandList.unselectAllRows();probandList.filter()"
 													disabled="#{!probandListEntryBean.createable}"
-													update=":tabView:probandlist_form:probandListTabView"
+													update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView"
 													value="#{labels.add_randomize_button_label}"
 													icon="ctsms-menubar-icon ui-icon-gear">
 												</p:menuitem>
@@ -700,7 +700,7 @@
 												oncomplete="handleUpdateTrialTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);probandList.unselectAllRows();probandList.filter()"
 												icon="ui-icon ui-icon-plusthick" ajax="true"
 												disabled="#{!probandListEntryBean.createable}"
-												update=":tabView:probandlist_form:probandListTabView" />
+												update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView" />
 
 											<p:splitButton ajax="true"
 												rendered="#{probandListEntryBean.createProband and probandListEntryBean.randomization}"
@@ -709,7 +709,7 @@
 												actionListener="#{probandListEntryBean.addCreateProband}"
 												oncomplete="handleUpdateTrialTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);probandList.unselectAllRows();probandList.filter()"
 												disabled="#{!probandListEntryBean.createable}"
-												update=":tabView:probandlist_form:probandListTabView"
+												update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView"
 												value="#{labels.add_create_button_label}"
 												icon="ui-icon ui-icon-plusthick">
 												<p:menuitem ajax="true"
@@ -718,7 +718,7 @@
 													actionListener="#{probandListEntryBean.addCreateProbandRandomized}"
 													oncomplete="handleUpdateTrialTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);probandList.unselectAllRows();probandList.filter()"
 													disabled="#{!probandListEntryBean.createable}"
-													update=":tabView:probandlist_form:probandListTabView"
+													update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView"
 													value="#{labels.add_create_randomize_button_label}"
 													icon="ctsms-menubar-icon ui-icon-gear">
 												</p:menuitem>
@@ -733,7 +733,7 @@
 												oncomplete="handleUpdateTrialTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);probandList.unselectAllRows();probandList.filter()"
 												icon="ui-icon ui-icon-disk" ajax="true"
 												disabled="#{!probandListEntryBean.editable}"
-												update=":tabView:probandlist_form:probandListTabView" />
+												update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView" />
 
 											<p:splitButton ajax="true"
 												rendered="#{probandListEntryBean.randomization}"
@@ -742,7 +742,7 @@
 												actionListener="#{probandListEntryBean.update}"
 												oncomplete="handleUpdateTrialTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);probandList.unselectAllRows();probandList.filter()"
 												disabled="#{!probandListEntryBean.editable}"
-												update=":tabView:probandlist_form:probandListTabView"
+												update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView"
 												value="#{labels.update_button_label}"
 												icon="ui-icon ui-icon-disk">
 												<p:menuitem ajax="true"
@@ -751,7 +751,7 @@
 													actionListener="#{probandListEntryBean.updateRandomized}"
 													oncomplete="handleUpdateTrialTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);probandList.unselectAllRows();probandList.filter()"
 													disabled="#{!probandListEntryBean.updateRandomizedEnabled}"
-													update=":tabView:probandlist_form:probandListTabView"
+													update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView"
 													value="#{probandListEntryBean.randomized ? labels.update_rerandomize_button_label : labels.update_randomize_button_label}"
 													icon="ctsms-menubar-icon ui-icon-gear">
 												</p:menuitem>
@@ -764,7 +764,7 @@
 												oncomplete="handleUpdateTrialTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);probandList.unselectAllRows();probandList.filter()"
 												icon="ui-icon ui-icon-link" ajax="true"
 												disabled="#{!probandListEntryBean.createable}"
-												update=":tabView:probandlist_form:probandListTabView" />
+												update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView" />
 											<p:commandButton process="@this"
 												value="#{labels.delete_button_label}"
 												onclick="probandListEntryDeleteConfirmation.show()"
@@ -776,7 +776,7 @@
 												oncomplete="handleUpdateTrialTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);probandList.unselectAllRows();probandList.filter()"
 												icon="ui-icon-refresh" ajax="true"
 												disabled="#{!probandListEntryBean.created}"
-												update=":tabView:probandlist_form:probandListTabView" />
+												update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView" />
 											<p:commandButton
 												disabled="#{!probandListEntryBean.enableExports}"
 												immediate="true" ajax="false"
@@ -979,7 +979,7 @@
 					actionListener="#{probandListEntryBean.delete}"
 					oncomplete="handleUpdateTrialTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args);probandList.unselectAllRows();probandList.filter()"
 					onclick="probandListEntryDeleteConfirmation.hide()" ajax="true"
-					update=":tabView:probandlist_form:probandListTabView" />
+					update=":tabView:probandlist_form:proband_list:proband_list_header_text,:tabView:probandlist_form:probandListTabView" />
 				<p:commandButton value="#{labels.no_button_label}"
 					onclick="probandListEntryDeleteConfirmation.hide()" type="button" />
 			</p:confirmDialog>
