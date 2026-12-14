@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRIAL Phoenix handbook</title>
+<style>
+:root {
+  /* layout: fixed chapter list on the left, one reading column, screenshots break out to the column width */
+  --paper: #f7f8f7;
+  --surface: #ffffff;
+  --ink: #1c2622;
+  --muted: #5a6964;
+  --line: #d5dcd8;
+  --accent: #0b6b52;
+  --accent-soft: #e2f1ec;
+  --marker: #d6157a;
+  --warn-bg: #fff4d6;
+  --warn-line: #d9a514;
+  --body-font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono-font: Consolas, "Cascadia Mono", "Liberation Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #151b19; --surface: #1d2523; --ink: #e6ecea; --muted: #a0aeaa; --line: #34403c;
+    --accent: #5fc7a8; --accent-soft: #1f3a32; --marker: #ff5fae; --warn-bg: #3a3011; --warn-line: #c79a1e;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #151b19; --surface: #1d2523; --ink: #e6ecea; --muted: #a0aeaa; --line: #34403c;
+  --accent: #5fc7a8; --accent-soft: #1f3a32; --marker: #ff5fae; --warn-bg: #3a3011; --warn-line: #c79a1e;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--body-font); }
+a { color: var(--accent); }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); max-width: 1320px; margin: 0 auto; }
+nav.toc { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 24px 16px 24px 24px; border-right: 1px solid var(--line); font-size: 14px; }
+nav.toc .brand { font-weight: 700; font-size: 16px; line-height: 1.25; margin: 0 0 4px; }
+nav.toc .sub { color: var(--muted); margin: 0 0 16px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+nav.toc ol ol { margin: 2px 0 6px 28px; font-size: 13px; }
+nav.toc a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+nav.toc a:hover { background: var(--accent-soft); }
+nav.toc ol ol a { color: var(--muted); padding: 2px 8px; }
+nav.toc .num { display: inline-block; width: 22px; color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+main { padding: 32px 40px 80px; min-width: 0; }
+main > header, main > section { max-width: 980px; }
+h1 { font-size: 34px; line-height: 1.15; margin: 0 0 8px; text-wrap: balance; }
+.lead { font-size: 18px; color: var(--muted); max-width: 68ch; margin: 0 0 8px; }
+.meta { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
+h2 { font-size: 26px; line-height: 1.2; margin: 64px 0 12px; padding-top: 20px; border-top: 3px solid var(--accent); text-wrap: balance; }
+h2 .num { color: var(--accent); margin-right: 10px; font-variant-numeric: tabular-nums; }
+h3 { font-size: 19px; margin: 36px 0 8px; text-wrap: balance; }
+p, ul, ol, table, .note, .warn { max-width: 72ch; }
+ol.steps { padding-left: 0; list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: 8px; }
+ol.steps > li { counter-increment: step; position: relative; padding-left: 40px; }
+ol.steps > li::before { content: counter(step); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--surface); font-weight: 700; font-size: 14px; display: grid; place-items: center; }
+li > ul { margin-top: 4px; }
+.ui { font-weight: 600; white-space: nowrap; }
+code, .msg { font-family: var(--mono-font); font-size: 14px; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.pin { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--marker); color: #fff; font-size: 12px; font-weight: 700; vertical-align: 1px; }
+figure { margin: 18px 0 26px; }
+figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; max-width: 72ch; }
+.note, .warn { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 14px 0; }
+.warn { border-left-color: var(--warn-line); background: var(--warn-bg); }
+.note strong:first-child, .warn strong:first-child { display: block; }
+.tablewrap { overflow-x: auto; max-width: 980px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border: 1px solid var(--line); }
+th { background: var(--accent-soft); }
+.swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); vertical-align: -2px; margin-right: 6px; }
+.placeholder { border: 2px dashed var(--warn-line); background: var(--warn-bg); padding: 12px 14px; border-radius: 6px; max-width: 72ch; }
+footer { margin-top: 64px; color: var(--muted); font-size: 14px; max-width: 72ch; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  nav.toc { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 16px; }
+  nav.toc ol ol { display: none; }
+  main { padding: 20px 16px 60px; }
+  h1 { font-size: 28px; }
+}
+@media print {
+  .pdf-link { display: none; }
+  :root { --paper: #fff; --surface: #fff; --ink: #000; --muted: #444; --line: #bbb; --accent: #0b6b52; --accent-soft: #eef5f2; --warn-bg: #fff7e0; }
+  .layout { display: block; max-width: none; }
+  nav.toc { position: static; max-height: none; border: 0; padding: 0 0 12px; page-break-after: always; }
+  nav.toc ol ol { display: none; }
+  main { padding: 0; }
+  body { font-size: 11pt; }
+  h2 { page-break-before: always; margin-top: 0; }
+  h3 { page-break-after: avoid; }
+  figure, .note, .warn, tr, ol.steps > li { page-break-inside: avoid; }
+  figure img { max-height: 150mm; width: auto; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Chapters">
+  <p class="brand">TRIAL<br>Phoenix handbook</p>
+  <p class="sub">For site staff</p>
+  <ol>
+    <li><a href="#first-steps"><span class="num">1</span>First steps</a>
+      <ol>
+        <li><a href="#login">Log in</a></li>
+      </ol>
+    </li>
+  </ol>
+</nav>
+<main>
+<header>
+  <h1>Working with Phoenix in the TRIAL trial</h1>
+  <p class="lead">One sentence: for whom, and from which first step to which last one.</p>
+  <p class="meta">Phoenix CTMS VERSION · as of MONTH YEAR · all persons and probands in the pictures are invented<span class="pdf-link"> · <a href="TRIAL-phoenix-handbook.pdf">PDF version</a></span></p>
+</header>
+
+<section id="first-steps">
+<h2><span class="num">1</span>First steps</h2>
+
+<h3 id="login">Log in</h3>
+<ol class="steps">
+  <li>Open the address from your account e-mail.</li>
+  <li>Type your user name and password and click <span class="ui">Login</span> <span class="pin">1</span>.</li>
+</ol>
+<figure><img src="img/01-login.png" alt="Login page with user name and password filled in"><figcaption>The login page.</figcaption></figure>
+<div class="note"><strong>Title of a hint</strong>
+Text of the hint.</div>
+<div class="warn"><strong>Title of a warning</strong>
+Text of the warning. A message of the application: <span class="msg">text as shown</span>.</div>
+</section>
+
+<section id="reference">
+<h2><span class="num">2</span>Quick reference</h2>
+<div class="tablewrap"><table>
+  <tr><th>I want to</th><th>Where</th></tr>
+  <tr><td>enter visit data</td><td>Trial → <span class="ui">eCRF Data Entry</span> → proband → eCRF</td></tr>
+</table></div>
+
+<h3 id="contact">Contact</h3>
+<p>Whom to write to, and what to name (user name, trial, text of the message). Never send personal data of a proband; the alias is enough.</p>
+
+<footer>
+  <p>Phoenix CTMS is open source software: <a href="https://www.phoenixctms.org">www.phoenixctms.org</a>.</p>
+</footer>
+</section>
+</main>
+</div>
+</body>
+</html>

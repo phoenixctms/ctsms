@@ -1,0 +1,25 @@
+# Sourced by the scripts in this folder. Settings come from the environment or from the file named by
+# HB_CONF (default: ./handbook.conf in the current directory), a shell file with lines like HB_WORK=...
+#   HB_WORK     work folder outside every repository (step files, pictures, browser profile); required
+#   HB_PORT     DevTools port of the browser (default 9533); use another port per session and per user
+#   HB_MAP      "name=ip name=ip ...": host names the browser resolves to the test VM; every other name
+#               is blocked, so the browser cannot reach the production server or anything else
+#   HB_BASEURL  address of the application as its users type it, e.g. https://phoenix.example.org
+#   HB_GUARD    comma separated texts that must never be on a page (e.g. the production host name the
+#               page footer shows); the run aborts when one is found
+#   HB_JAVA     java (11 or later) for Cdp.java (default: java)
+#   HB_EDGE     path of msedge.exe or chrome
+[ -f "${HB_CONF:-./handbook.conf}" ] && . "${HB_CONF:-./handbook.conf}"
+: "${HB_WORK:?set HB_WORK (work folder) in the environment or in handbook.conf}"
+HB_PORT=${HB_PORT:-9533}
+HB_JAVA=${HB_JAVA:-java}
+HB_EDGE=${HB_EDGE:-C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe}
+HB_WORK=$(cygpath -m "$HB_WORK" 2>/dev/null || echo "$HB_WORK")
+HB_PROFILE="$HB_WORK/hb-edge-$HB_PORT"
+export HB_GUARD HB_BASEURL HB_WORK
+hb_rules() {
+	# host-resolver-rules: the mapped names go to the VM, everything else is not resolved
+	r=""; x=""
+	for m in $HB_MAP; do r="${r}MAP ${m%%=*} ${m#*=}, "; x="$x, EXCLUDE ${m#*=}"; done
+	echo "${r}MAP * ~NOTFOUND$x, EXCLUDE localhost, EXCLUDE 127.0.0.1"
+}
