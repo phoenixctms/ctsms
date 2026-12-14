@@ -124,6 +124,9 @@ public class Cdp {
 		}).get();
 		send("Page.enable", "{}");
 		send("Runtime.enable", "{}");
+		// no scroll bar: it takes 15 px of the width, and a region screenshot (captureBeyondViewport) lays the page out
+		// without it, so right-aligned elements moved away from a marker drawn before
+		send("Emulation.setScrollbarsHidden", "{\"hidden\":true}");
 		if (System.getenv("HB_LIB") != null) {
 			lib = Files.readString(Path.of(System.getenv("HB_LIB")));
 		}
