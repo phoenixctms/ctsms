@@ -138,6 +138,14 @@ tools/handbook/pdf.sh <handbook folder> <handbook folder>/<trial>-phoenix-handbo
 Then commit to the configuration repository and upload the folder with the upload script kept there.
 Rebuild the PDF after every change of the page.
 
+Finally add the address of the published handbook to the trial as a hyperlink (trial tab "Hyperlinks",
+or `POST /rest/link` with `trialId`, `categoryId`, `title`, `url`, `active`, `departmentIds`), so its users
+find it where they work. Two things decide whether a site user sees it:
+
+- the hyperlink has to be approved (`active`) **and** released for the user's site: list every site of the
+  trial in `departmentIds`. Without them only users with an "all sites" trial profile see the link;
+- the tab `trialhyperlinks` has to be in the visible trial tabs of the users (or of their parent user).
+
 ### Translations
 
 One folder per language. Take every button, tab and message name from the language bundles of the
