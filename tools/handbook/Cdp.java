@@ -254,7 +254,7 @@ public class Cdp {
 						System.out.println("file: no element " + abbreviate(obj));
 						break;
 					}
-					System.out.println("file -> " + abbreviate(send("DOM.setFileInputFiles", "{\"objectId\":\"" + om.group(1) + "\",\"files\":[" + q(path) + "]}")));
+					System.out.println("file -> " + abbreviate(send("DOM.setFileInputFiles", "{\"objectId\":\"" + om.group(1) + "\",\"files\":[" + q(file(path).toAbsolutePath().toString()) + "]}")));
 					break;
 				}
 				case "click": {
