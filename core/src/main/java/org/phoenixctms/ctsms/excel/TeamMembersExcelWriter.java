@@ -54,6 +54,7 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 	public static final String ACCOUNTS_AUTH_PROVIDER_COLUMN = "auth_provider";
 	public static final String ACCOUNTS_PARENT_USER_COLUMN = "parent_user";
 	public static final String ACCOUNTS_SIGN_COLUMN = "sign";
+	public static final String ACCOUNTS_RESOLVE_COLUMN = "resolve";
 	public static final String ACCOUNTS_VERIFY_COLUMN = "verify";
 	public static final String ACCOUNTS_YES = "yes";
 	public static final String ACCOUNTS_NO = "no";
@@ -93,6 +94,7 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 			"province",
 			"country",
 			ACCOUNTS_SIGN_COLUMN,
+			ACCOUNTS_RESOLVE_COLUMN,
 			ACCOUNTS_VERIFY_COLUMN,
 	};
 	protected static final String ACCOUNTS_EXCEL_FILENAME_PREFIX = "team_member_accounts_";
