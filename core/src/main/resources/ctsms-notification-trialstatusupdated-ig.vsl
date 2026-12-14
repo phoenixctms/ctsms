@@ -1,30 +1,30 @@
-Ezigbo $trial_name onye otu ikpe ma ọ bụ onye otu site $trial_department,
+Ezigbo onye otu nnyocha $trial_name ma ọ bụ onye ebe nnyocha $trial_department,
 
-Nke a bụ ọkwa maka mmemme a:
+nke a bụ ọkwa maka ihe omume na-esonụ:
 
    $type
 
-   • Koodu ikpe:   $trial_name
-   • Aha ikpe:  $trial_title
-   • Ngalaba ikpe:  $trial_department
+   • Koodu nnyocha:   $trial_name
+   • Isiokwu nnyocha: $trial_title
+   • Ebe nnyocha:     $trial_department
 
-   • Ọkwa nnwale: $trial_status
+   • Ọnọdụ nnyocha:   $trial_status
 #if($notification.trial.status.lockdown)
-   • Mkpọchi: enweghị mgbanwe ọzọ nke nnwale na ndekọ emetụtara.
+   • Mkpọchi:     enweghị mgbanwe ọzọ nke nnyocha na ndekọ jikọtara ya.
 #end
 #if(!$notification.trial.status.lockdown && $notification.trial.inquiryValueInputEnabled)
-   • Agbanyere ntinye uru ajụjụ.
+   • Ntinye azịza ajụjụ enyere ike.
 #else
-   • Agbanyụrụ ntinye uru ajụjụ.
+   • Ntinye azịza ajụjụ enyeghị ike.
 #end
 
-Biko kwadebe na/ma ọ bụ mee ihe kwesịrị ekwesị.
+Biko kwadebe ma ọ bụ were usoro kwesịrị ekwesị.
 
 Daalụ!
 
-Nke a bụ usoro ewepụtara email emebere na $generated_on, ọ nwere ike bụrụ ihe ochie ugbu a. azaghachila.
+Nke a bụ e-mail e mepụtara n'onwe ya na $generated_on; ọ nwere ike ịdị ochie n'oge a. Ejila zaghachi.
 
-------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Ihe atụ: $instance_name
+Instance: $instance_name

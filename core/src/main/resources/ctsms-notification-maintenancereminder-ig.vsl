@@ -1,26 +1,26 @@
 Ezigbo #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
 
-Nke a bụ ọkwa maka mmemme a:
+nke a bụ ọkwa maka ihe omume na-esonụ:
 
    $type
 
-   • Ndepụta Ngwaahịa:       $maintenancescheduleitem_inventory_name
-   • Ngalaba Ndepụta Ngwaahịa: $maintenancescheduleitem_inventory_department
-   • Nwamba ngwa ahịa.:  $maintenancescheduleitem_inventory_category
+   • Ngwa ndekọ:            $maintenancescheduleitem_inventory_name
+   • Ebe ngwa ndekọ:        $maintenancescheduleitem_inventory_department
+   • Ụdị ngwa ndekọ:        $maintenancescheduleitem_inventory_category
 
-   • Aha: '$notification.maintenanceScheduleItem.title'
-   • Ụdị:            $maintenancescheduleitem_type
-   • Ụbọchị:            $maintenancescheduleitem_nextrecurrence
+   • Aha:                   '$notification.maintenanceScheduleItem.title'
+   • Ụdị:                   $maintenancescheduleitem_type
+   • Ụbọchị:                $maintenancescheduleitem_nextrecurrence
 
-   • kọntaktị ụlọ ọrụ: $maintenancescheduleitem_companycontact_name
+   • Onye kọntaktị ụlọ ọrụ: $maintenancescheduleitem_companycontact_name
 
-Biko kwadebe na/ma ọ bụ mee ihe kwesịrị ekwesị.
+Biko kwadebe ma ọ bụ were usoro kwesịrị ekwesị.
 
 Daalụ!
 
-Nke a bụ usoro ewepụtara email emebere na $generated_on, ọ nwere ike bụrụ ihe ochie ugbu a. azaghachila.
+Nke a bụ e-mail e mepụtara n'onwe ya na $generated_on; ọ nwere ike ịdị ochie n'oge a. Ejila zaghachi.
 
-------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Ihe atụ: $instance_name
+Instance: $instance_name

@@ -1,29 +1,29 @@
-Ezigbo onye otu site $proband_department,
+Ezigbo onye ebe nnyocha $proband_department,
 
-Nke a bụ ọkwa maka mmemme a:
+nke a bụ ọkwa maka ihe omume na-esonụ:
 
    $type
 
-   • Proband:                 #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Onye sonyere:              #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
-   • Ngalaba Proband:     $proband_department
-   • ngalaba proband:        $proband_category
+   • Ebe onye sonyere:          $proband_department
+   • Ụdị onye sonyere:          $proband_category
 
-   • Ahaziri ihichapụ:    $proband_autodeletedeadline
+   • Oge ihichapụ ahaziri:      $proband_autodeletedeadline
 
-   • Onye ọrụ emezigharịrị ikpeazụ:      $proband_modifieduser_identity_name
-   • Oge ikpeazụ gbanwetụrụ: $proband_modifiedtimestamp
+   • Akara oge mgbanwe ikpeazụ: $proband_modifiedtimestamp
+   • Onye gbanwere ikpeazụ:     #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
-Na-enweghị nkwenye ọmụma nke proband, a chọrọ iwepụ ndekọ ahụ iji mejuputa nzuzo data iji chekwaa data nwere mmetụta nke proband wee dobe ozi enwere ike ịmata onwe ya. Ya mere enweghị ike ịweghachi ihichapụ.
+Na-enweghị nkwenye amamihe nke onye sonyere, a chọrọ iwepụ ndekọ iji mezuo nzuzo data, chebe data dị mkpa nke onye sonyere ma hichapụ ozi nwere ike ịmata onye ahụ. Ya mere, enweghị ike ịkagbu ihichapụ.
 
-Biko kwadebe na/ma ọ bụ mee ihe kwesịrị ekwesị.
+Biko kwadebe ma ọ bụ were usoro kwesịrị ekwesị.
 
 Daalụ!
 
-Nke a bụ usoro ewepụtara email emebere na $generated_on, ọ nwere ike bụrụ ihe ochie ugbu a. azaghachila.
+Nke a bụ e-mail e mepụtara n'onwe ya na $generated_on; ọ nwere ike ịdị ochie n'oge a. Ejila zaghachi.
 
-------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Ihe atụ: $instance_name
+Instance: $instance_name

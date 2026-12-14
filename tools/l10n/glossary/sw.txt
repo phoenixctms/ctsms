@@ -1,0 +1,198 @@
+# English term | Swahili term(s) | note on usage (noun class, plural, when to keep the English word)
+# Address: standard Kiswahili sanifu as used in Tanzanian and Kenyan clinical research (TMDA, PPB) and in Swahili software localisations. Polite but impersonal. Buttons and menu commands use the bare imperative stem (singular): "Hifadhi", "Futa", "Ongeza", "Fungua", "Chagua", "Tafuta", "Funga", "Ghairi". Tooltips: "Bofya kitufe hiki ili kufungua utafiti." Questions: "Je, unataka kufuta rekodi hii?" is avoided where an impersonal form works: "Futa rekodi hii?" / "Una uhakika wa kufuta ...?". "Please ..." = "Tafadhali weka ..." / "Tafadhali chagua ..." (one "tafadhali", singular imperative; no "wewe/ninyi").
+# Messages that start lowercase in EN (exception and status texts composed into sentences) stay lowercase, as an infinitive or a noun phrase: "faili inahitajika", "ziara si sahihi".
+# Quotation marks: "..." (plain ASCII double quotes) around inserted values unless EN uses ''{0}'' (then keep the EN form). Trailing colons stay ASCII ":" with no space before. MF items: double every apostrophe (Swahili uses few: "ng'" is written ng''  in MF items, e.g. ng''ombe; avoid such words).
+# Placeholders: NEVER attach a prefix or suffix to {0}, {1}, $variable (no "wa{0}", "kwa{0}", "ya{0}", "ni{0}"). The Swahili genitive connector (wa, la, ya, cha, vya, za, pa, kwa) is a separate word: "kitambulisho cha {0}", "utafiti wa {0}", "kwa mshiriki {0}". Put the noun before the placeholder: "mshiriki {0}", "utafiti {0}", "mtumiaji {0}".
+# Noun class agreement: the connector follows the class of the head noun. Class 1/2 (m-/wa-: mshiriki/washiriki, mtumiaji/watumiaji, mtafiti/watafiti): wa / wa. Class 3/4 (m-/mi-: mpango, mtihani/mitihani): wa / ya. Class 5/6 (ji-/ma-: jalada/majalada, jaribio/majaribio, dodoso/dodoso, swali/maswali, ombi/maombi, faili/faili): la / ya. Class 7/8 (ki-/vi-: kitambulisho/vitambulisho, kituo/vituo, kigezo/vigezo, kikundi/vikundi, kipengee/vipengee): cha / vya. Class 9/10 (n-: ziara, kozi, saini, orodha, ratiba, tarehe, hali, ridhaa, barua pepe, rekodi; same form in plural): ya / za. Class 11 (u-: utafiti/tafiti, ufadhili, ulipaji, uhifadhi): wa / za (utafiti plural: tafiti, connector za).
+# Numbers and counts: "{0} item(s)" style labels use the plural noun without brackets ("vituo {0}", "washiriki: {0}"); where a single count must read naturally use "idadi ya washiriki: {0}". In choice patterns write real singular/plural words: {1,choice,0#hakuna hatua|1#hatua 1|1<hatua {1,number,integer}}. Do not write "(s)" or "(vi)".
+# Keep established English technical terms where Swahili software keeps them: eCRF, ID (only in tight column headers; otherwise "kitambulisho"), PDF, CSV, XLS, JSON, e-mail address formats; "barua pepe" is the usual word for e-mail.
+# Fixed: "Signup" / "Sign-Up" is a product/site name: keep exactly as the English text spells it (Signup/ePRO, Sign-Up), never translate or inflect it; put a noun before it ("tovuti ya Signup", "lango la Signup").
+# Fixed: in the query agent prompts checkbox values stay the literals true / false (the parser reads only those); never "kweli/si kweli" there.
+Phoenix CTMS | Phoenix CTMS | product name, never translate
+clinical trial / trial | utafiti wa kimatibabu / utafiti (wingi: tafiti) | "utafiti" in all labels ("jina la utafiti", "hali ya utafiti", "tafiti zote"); "jaribio la kliniki" (TMDA term, pl. majaribio ya kliniki) only where EN stresses a clinical (drug/device) trial; never "jaribio" alone for plain "trial", "mtihani", "kesi"
+proband | mshiriki wa utafiti (wingi: washiriki wa utafiti) | Swahili GCP/TMDA term for a trial participant; short "mshiriki" only in tight labels where the context is clear; "Proband ID" = "kitambulisho cha mshiriki"; never "proband", "mgonjwa" (patient only where EN says patient), "mhusika", "mpendekezaji", "mgombea"; course participants are "mshiriki wa kozi" (always with "wa kozi" in lists where both occur); team members are "mwanachama wa timu"
+site | kituo cha utafiti (wingi: vituo vya utafiti) | class 7/8; short "kituo" in tight labels; "site's password" = "nenosiri la kituo"; never "idara", "tovuti" (website), "eneo"
+staff | wafanyakazi; mtu/shirika | module/list "wafanyakazi" (genitive: wa wafanyakazi); one staff record = "mtu/shirika"; "staff member" = "mfanyakazi"
+person / organisation | mtu / shirika | watu / mashirika; shirika class 5/6 (la / ya)
+user | mtumiaji (wingi: watumiaji) | class 1/2; account = "akaunti"; login = "ingia", logout = "toka"
+team member | mwanachama wa timu (wingi: wanachama wa timu) | trial team = "timu ya utafiti"; role = "jukumu" (majukumu); never "mshiriki wa timu" (mshiriki is the participant), "kikundi" (that is the proband group)
+investigator / study nurse / sponsor | mtafiti / muuguzi wa utafiti / mdhamini | principal investigator = "mtafiti mkuu"; sponsor = "mdhamini" (class 1/2, wadhamini); never "mfadhili"
+employee | mwajiriwa (waajiriwa) | where EN says employee (staff flag); not "mfanyakazi" there
+eCRF | eCRF | keep; plural "eCRF" unchanged; connector follows the head noun, not eCRF: "fomu za eCRF", "sehemu ya eCRF", "hali ya eCRF"
+eCRF field | sehemu ya eCRF (wingi: sehemu za eCRF) | class 9/10; the field of an eCRF; eCRF section = "kifungu cha eCRF" (vifungu vya eCRF); never "uga"
+eCRF issue | ombi la ufafanuzi la eCRF; ombi la ufafanuzi | data clarification request; class 5/6 (la / ya), plural "maombi ya ufafanuzi"; umbrella term for input validation, queries, annotations; never "tatizo", "swali", "hoja", "query"
+Queries (eCRF issue type/column/queue, DE Rückfragen) | Maswali ya data; swali la data | the query issue type, its states ("swali jipya la data", "swali la data limefungwa"), columns and queues; distinct from the umbrella "ombi la ufafanuzi" (eCRF issue); input validation = "Uthibitishaji wa ingizo"; annotation = "Maelezo ya ziada"; never "Maombi ya ufafanuzi" for the type
+eCRF status | hali ya eCRF | status is always "hali" (class 9/10: hali ya / hali za); status type = "aina ya hali"
+casebook / eCRF casebook | jalada la eCRF (wingi: majalada ya eCRF) | all eCRFs of one participant; class 5/6; never "casebook", "kitabu cha kesi"
+input field | sehemu ya ingizo (wingi: sehemu za ingizo) | a reusable form field definition; "ingizo" = input; plural "sehemu za ingizo"
+selection set value | thamani ya uteuzi (wingi: thamani za uteuzi) | one option of a single/multiple choice field; "chaguo" (machaguo) acceptable in tooltips
+inquiry | dodoso (wingi: madodoso) | trial-specific questionnaire filled per participant outside the visits; class 5/6 (la / ya; same form in plural); inquiry value = "jibu la dodoso"; NOT used for saved search queries; never "swali", "uchunguzi"
+proband list | orodha ya washiriki | list of participants enrolled/screened in a trial
+proband list entry | ingizo la orodha ya washiriki | short "ingizo" (maingizo); class 5/6
+proband list attribute | sifa ya orodha ya washiriki | "sifa" (class 9/10: sifa za); not "kitambulisho/lebo" (reserved for tag)
+proband list status / enrollment status | hali ya orodha ya washiriki / hali ya usajili | enroll = "sajili katika utafiti", enrolled = "amesajiliwa", enrollment = "usajili katika utafiti"; inclusion/exclusion criteria = "vigezo vya kujumuisha / kutojumuisha"
+visit | ziara (wingi: ziara) | class 9/10, same form in plural: "ziara ya", "ziara za"; screening visit = "ziara ya uchunguzi wa awali"; never "kutembelea", "tembelea" as noun
+visit schedule | ratiba ya ziara | class 9/10
+visit schedule item | kipengee cha ratiba ya ziara | class 7/8; short "kipengee" (vipengee)
+group (proband group) | kikundi (wingi: vikundi) | class 7/8; trial arm = "tawi la utafiti" only where EN says arm; "no group" = "hakuna kikundi"; "Group \ Visit" = "Kikundi \ Ziara"
+token (visit / group / visit schedule item token, DE Kürzel) | kifupi (wingi: vifupi) | short code of a visit/group; label "Kifupi"; never "tokeni" (security token), "msimbo" (codes are randomization/trial codes); the mass mail recipient token = "tokeni ya mpokeaji", LLM tokens = "tokeni"; OTP/JWT unchanged
+randomization | uteuzi nasibu | "uteuzi nasibu wa washiriki"; randomize = "teua nasibu", randomized = "iliyoteuliwa nasibu"; randomization list = "orodha ya uteuzi nasibu"; randomization code = "msimbo wa uteuzi nasibu"
+stratification | upangaji kwa tabaka | stratum = "tabaka" (matabaka); stratified randomization list = "orodha ya uteuzi nasibu kwa tabaka"; stratification tag = "lebo ya tabaka"
+unblinding / unblinded / code break | kuondoa ufichaji / ufichaji umeondolewa / kuvunja msimbo | "Unblinding reason" = "Sababu ya kuondoa ufichaji"; "Unblind (code break)" = "Ondoa ufichaji (kuvunja msimbo)"; never "kufichua" (disclose) and never "pseudonimu" here
+blinded (proband) | mwenye jina bandia | participant record without names (alias/ID only), same as EN "pseudonymous"; "<blinded>" = "<mwenye jina bandia>"; never "aliyefichwa" for this (blinding of randomization data stays "ufichaji")
+screening | uchunguzi wa awali | "uchunguzi wa awali" (class 11); screened = "aliyechunguzwa awali"; never "skrini"
+timeline / timeline event | rekodi ya matukio / tukio la rekodi ya matukio | "mwenendo wa wakati" avoided; event = "tukio" (matukio)
+duty roster / duty roster turn | ratiba ya zamu / zamu | "zamu" (class 9/10) is both duty and shift; shift summary = "muhtasari wa zamu"; never "wajibu", "jukumu" for duty
+journal / journal entry | jarida la mabadiliko / ingizo la jarida | change log and notes per record; "jarida" (majarida) class 5/6; never "shajara", "itifaki"
+audit trail | rekodi ya ukaguzi | eCRF data change history (GCP term); "njia ya ukaguzi" acceptable in running text; never "audit trail"
+mass mail | barua pepe ya wingi | class 9/10 (barua pepe ya / za); recipient = "mpokeaji" (wapokeaji); sending = "kutuma"
+course / course participation | kozi / ushiriki katika kozi | "kozi" class 9/10 (kozi ya / za); participation = "ushiriki"; participant = "mshiriki wa kozi"
+lecturer | mhadhiri (wahadhiri) | class 1/2
+CV (curriculum vitae) | CV / wasifu | "CV" in labels; "Show in CV" = "Onyesha kwenye CV"
+training record | rekodi ya mafunzo | training = "mafunzo"; certificate of training = "cheti cha mafunzo"
+inventory / booking | hesabu ya vifaa / uhifadhi nafasi | module "Hesabu ya vifaa" (or "Mali"); an inventory item = "kipengee cha hesabu" (vipengee vya hesabu); booking = "uhifadhi wa nafasi" / "kuweka nafasi" (never "Hifadhi", the Save button)
+maintenance | matengenezo | "matengenezo ya vifaa"; maintenance schedule = "ratiba ya matengenezo"; maintenance item = "kipengee cha matengenezo"
+reimbursement / money transfer | fidia ya gharama / uhamisho wa fedha | payments to participants; "fidia" class 9/10; payment = "malipo"; never "marejesho", "urejeshaji"
+booked / open (reimbursement) | iliyorekodiwa / isiyorekodiwa | "Total booked+open" = "Jumla iliyorekodiwa+isiyorekodiwa"; "open reimbursement" = "fidia isiyorekodiwa"; never "iliyohifadhiwa/wazi" for these states
+asset / cost type (reimbursement, DE Posten) | aina ya gharama | "<no asset>" = "<hakuna aina ya gharama>"; never "mali", "kipengee"
+tag (proband/staff/inventory/trial tag) | lebo (wingi: lebo) | class 9/10 (lebo ya / za); "lebo ya mshiriki", "lebo ya utafiti"; never "tagi", "kitambulisho", "maelezo"
+privacy consent | ridhaa ya faragha ya data | class 9/10 (ridhaa ya)
+auto-delete | ufutaji wa kiotomatiki | deadline = "tarehe ya mwisho ya ufutaji wa kiotomatiki"; "pending for auto-delete" = "inasubiri ufutaji wa kiotomatiki"
+permission profile | wasifu wa ruhusa | permission = "ruhusa" (class 9/10: ruhusa ya / za)
+criteria / criterion / query | vigezo / kigezo / utafutaji uliohifadhiwa | saved search query = "utafutaji uliohifadhiwa"; criterion class 7/8 (kigezo cha / vigezo vya); never "hoja", "swali", "dodoso" (that is the inquiry) nor "ombi la ufafanuzi"
+job | kazi ya usuli (wingi: kazi za usuli) | background task; "kazi" class 9/10
+notification | arifa (wingi: arifa) | class 9/10 (arifa ya / za)
+reminder | kikumbusho (wingi: vikumbusho) | class 7/8; reminder period = "kipindi cha kikumbusho"
+file / hyperlink | faili / kiungo | "faili" class 5/6 (la / ya, same form in plural); "kiungo" (viungo) class 7/8
+signature (verify signature) | saini | class 9/10 (saini ya / za); sign = "saini", signed = "imesainiwa"; button "Hakiki saini"
+lockdown / locked | kufunga / imefungwa | lock = "funga", unlock = "fungua"; locked = "imefungwa" (agrees with the noun: "umefungwa", "limefungwa", "kimefungwa"); "Funga" also means Close in dialogs: use "Funga" for dialog Close and "Zuia kuhariri" only if both occur next to each other
+alias | jina bandia (wingi: majina bandia) | pseudonym of a participant; "alias" acceptable in column headers
+host / trusted hosts | seva pangishi / seva pangishi zinazoaminika | "Locked (any host)" = "Imefungwa (seva pangishi yoyote)"; never "mwenyeji"
+Signup | Signup | product name, keep; put a noun before it: "tovuti ya Signup", "lango la Signup"
+Signup/ePRO portal | lango la Signup/ePRO | "Signup/ePRO" kept literally; class 5/6 (lango: la / ya, plural malango)
+Signup/ePRO settings | mipangilio ya Signup/ePRO | "mipangilio" (class 4) = settings; technical names (signup_instance_name, settings.yml) kept
+self-registration | kujisajili | gen. "wa kujisajili"
+timestamp | muhuri wa muda (wingi: mihuri ya muda) | class 3/4; "Real timestamp" = "Muhuri wa muda halisi"; "Save timestamp" = "Muhuri wa muda wa kuhifadhi"
+start / stop | mwanzo / mwisho | time-span labels "Start*:" = "Mwanzo*:", "Stop:" = "Mwisho:"; start/stop date = "tarehe ya mwanzo / tarehe ya mwisho"; as verbs (start a job) "anza / simamisha"
+N/A | haipatikani | NOT AVAILABLE; agree with the noun ("Hesabu ya vifaa haipatikani", "Mshiriki hapatikani"); never "haitumiki" (not applicable); tight column cells "-"
+# Recurring UI terms
+Click this button to ... | Bofya kitufe hiki ili ... | "Click this button to open the trial." = "Bofya kitufe hiki ili kufungua utafiti."; "Click to ..." = "Bofya ili ..."; never "Gonga" (touch screens only)
+Are you sure ...? / Do you want to ...? | Una uhakika ...? | "Do you really want to delete this record?" = "Una uhakika wa kufuta rekodi hii?"
+Please enter / select ... | Tafadhali weka ... / Tafadhali chagua ... | single "tafadhali" + singular imperative; "Please leave a reason for deletion." = "Tafadhali andika sababu ya kufuta."
+save / saved | Hifadhi / imehifadhiwa | button "Hifadhi"; "Saved value" = "Thamani iliyohifadhiwa"; saving = "kuhifadhi"
+delete / deleted / deletion reason | Futa / imefutwa / sababu ya kufuta | "Marked for deletion" = "Imewekwa alama ya kufutwa"
+remove | Ondoa | remove from a list (vs. delete a record); "imeondolewa kwenye orodha"
+add / added | Ongeza / imeongezwa |
+create / created | Unda / imeundwa | "Create new trial" = "Unda utafiti mpya"; "created by" = "imeundwa na"
+edit / update / modified | Hariri / Sasisha / imebadilishwa | "modified by" = "imebadilishwa na"; "cannot be changed" = "haiwezi kubadilishwa"
+open | Fungua | "Open eCRF as PDF" = "Fungua eCRF kama PDF"
+close / cancel / apply / confirm | Funga / Ghairi / Tumia / Kubali | confirm = "Kubali" for dialog buttons; password/registration/e-mail confirmation = "uthibitisho"
+pick / pick several / select | Chagua / Chagua kadhaa / Chagua | "<select trial>" = "<chagua utafiti>"; "Clear selected" = "Futa uteuzi"
+show / hide | Onyesha / Ficha | "Show/hide table columns" = "Onyesha/ficha safu za jedwali"
+search / search results / filter | Tafuta / matokeo ya utafutaji / kichujio | search (noun) = "utafutaji"; "Filter for ..." = "Chuja: ..."
+export / import | Hamisha nje / Leta ndani | nouns "uhamishaji nje / uletaji ndani" ("uhamishaji nje wa XLS", "uletaji ndani wa CSV"); keep format tokens
+load / loading | Pakia / inapakia | "Loading..." = "Inapakia..."; "Error loading trials" = "Hitilafu ya kupakia tafiti"
+upload / download | Pakia (juu) / Pakua | "Upload file" = "Pakia faili"
+reset / refresh / clear | Weka upya / Onyesha upya / Futa | refresh a view = "Onyesha upya"
+copy / clone / print / send | Nakili / Rudufu / Chapisha / Tuma | "Send e-mail" = "Tuma barua pepe"
+record (noun) | rekodi | class 9/10 (rekodi ya / za); any stored data set ("rekodi ya mshiriki")
+entry | ingizo (wingi: maingizo) | class 5/6 (list/log entries); "kipengee" for schedule items
+ID / external ID | kitambulisho / kitambulisho cha nje | "Trial ID" = "kitambulisho cha utafiti"; keep "ID" only in tight column headers; "with ID {0}" = "yenye kitambulisho {0}"
+details | maelezo | "Trial details" = "Maelezo ya utafiti"
+comment / title / name / description / reason | maoni / kichwa / jina / maelezo / sababu | first name = "jina la kwanza", last name = "jina la ukoo", zip code = "msimbo wa posta", date of birth = "tarehe ya kuzaliwa", gender = "jinsia"
+date / due date / period / validity period | tarehe / tarehe ya mwisho / kipindi / kipindi cha uhalali |
+status / status type | hali / aina ya hali |
+active / inactive | inatumika / haitumiki | agrees with the noun ("hai" for people); "isiyotumika"
+... required / invalid ... | ... inahitajika / ... si sahihi | lowercase messages stay lowercase: "file required" = "faili inahitajika"; "invalid visit" = "ziara si sahihi"
+template / preset | kiolezo / mpangilio wa awali | see preset below
+sender / addressee / subject | mtumaji / mpokeaji / mada | e-mail fields ("subject" of a mail = "mada", never "mshiriki")
+e-mail / password | barua pepe / nenosiri | e-mail address = "anwani ya barua pepe"
+calendar / preview | kalenda / hakikisho | "hakikisho" = preview (class 5/6)
+Page {0} of {1} | Ukurasa {0} kati ya {1} |
+optional: | hiari: | keep the EN trailing ":" exactly
+(none) / <select ...> | (hakuna) / <chagua ...> | keep brackets
+yes / no | ndiyo / hapana |
+# Review decisions (settled up front)
+Conflicts (collisions filter/column) | Migongano | time overlaps; tooltip about computing temporal overlaps; never "Migogoro"
+Sign-Up / sign-up vs. Signup | Sign-Up / Signup | follow the EN spelling exactly: EN "Sign-Up" -> "Sign-Up", EN "Signup" -> "Signup"
+Query Builder / query designer / Query Agent | Kijenzi cha utafutaji / kibuni cha utafutaji / Wakala wa utafutaji | query label = "jina la utafutaji"; "Apply to query builder" = "Tumia kwenye kijenzi cha utafutaji"; never "Hoja" for these
+criterion property | sifa ya kigezo | class 9/10 (sifa ya / za)
+criterion / conjunction (tie) / comparison operator (restriction) | kigezo / kiunganishi / opereta ya ulinganisho | a database join in the agent prompts = "muunganisho wa jedwali (join)", joined row = "safu iliyounganishwa" (never "kiunganishi", that is the tie)
+originator (inventory status, DE Auftraggeber) | mwombaji | never "mtumaji" (sender) or "mdhamini" (sponsor)
+proxy (responsible person) | mwakilishi | "Mhusika anayewajibika (mwakilishi)"; never "mbadala"
+beacon | beacon | keep "beacon" as a technical term; label "Beacon"; web beacon in tooltips "beacon (kifuatiliaji cha wavuti)"
+voucher | vocha | class 9/10 (vocha ya / za); never "kuponi", "tikiti"
+sponsoring (type) | ufadhili / aina ya ufadhili | class 11 (ufadhili wa / za)
+charge | gharama (matengenezo) / ada (eCRF) | "Total charge" (eCRF) = "Ada ya jumla"; amount = "kiasi", "(in {0})" = "(kwa {0})" with a space before the placeholder
+pay-off | ulipaji wa mwisho | "Open pay-off" = "Fungua ulipaji wa mwisho"; a payoff record (money transfer) = "malipo"/"fidia"
+holidays / holiday shifts | sikukuu / zamu za sikukuu | "sikukuu" class 9/10
+status item | kipengee cha hali | "kipengee cha hali ya hesabu", "kipengee cha hali ya ushiriki"; N/A status item = "kipengee cha hali ""haipatikani"""
+prefixed / postpositioned titles | vyeo vya kabla ya jina / vyeo vya baada ya jina | also in exception messages
+parent (inventory/staff/user/timeline event) | wa juu | "Kipengee cha hesabu cha juu", "Mtumiaji wa juu", "kutoka kwa mtumiaji wa juu"; column "Parent" = "Wa juu"; never "mzazi", "baba"
+form (of a repeatable eCRF, inquiry/proband list form) | fomu | class 9/10 (fomu ya / za); "Ongeza fomu", "fomu ya dodoso"
+mode (visit schedule) | hali ya uendeshaji / njia | "njia ya tarehe"; randomization mode = "njia ya uteuzi nasibu"
+count labels after a number ("N item(s)", list headers, "picked") | plural noun after or before the number, no brackets | "kozi 3", "washiriki waliochaguliwa: {0}"; never "(s)", never a prefix on the placeholder
+duty assigned / unassigned / self-allocation | zamu imepangiwa / zamu imeondolewa / kujipangia zamu | "Assign duty to active person" = "Mpangie mtu aliye hai zamu"; never "wajibu"
+verify (eCRF) / confirm | thibitisha, imethibitishwa / kubali, kuthibitisha | eCRF verification and "sign-up (verified)" = imethibitishwa; password/registration/e-mail confirmation = uthibitisho; dialog button confirm = "Kubali"; "Verify signature" stays "Hakiki saini"
+category | kategoria | all record/query/inquiry categories; ICD-10/OPS code categories "kundi"
+certificate (course) | cheti | "cheti cha kozi"; keeps it apart from the training record (rekodi ya mafunzo)
+visit appointments | miadi ya ziara | appointment = "miadi" (class 9/10); visit type = "aina ya ziara"
+preset (input field, dialogs) | mpangilio wa awali | "Mpangilio wa awali wa nambari kamili"; dialogs "Tumia mpangilio wa awali wa ...?"; "Show in CV preset" = "Mpangilio wa awali wa ""Onyesha kwenye CV"""
+city name / street name / country name | jina la jiji / jina la mtaa / jina la nchi |
+min./max. date, timestamp (input field) | tarehe ya chini zaidi/ya juu zaidi, muhuri wa muda wa chini zaidi/wa juu zaidi |
+start timestamp | muhuri wa muda wa mwanzo | "Muhuri wa muda wa mwanzo unahitajika."
+multiple occupancy | matumizi ya pamoja | inventory and staff
+participation status | hali ya ushiriki |
+allocable (staff) | anaweza kupangiwa | never "anaweza kugawiwa"
+rating | tathmini |
+trial title | kichwa cha utafiti | trial name/code = "jina la utafiti"/"msimbo wa utafiti" as EN says
+eCRF title / description / revision / status labels | kichwa cha eCRF / maelezo ya eCRF / toleo la eCRF / hali ya eCRF |
+validation error message | ujumbe wa hitilafu ya uthibitishaji |
+progress (eCRF, sending) | maendeleo | "maendeleo ya eCRF", "maendeleo ya kutuma"
+identity provider / authentication method | mtoa utambulisho / njia ya uthibitishaji | "uthibitishaji" = authentication; "uthibitisho" = confirmation
+CC / BCC | Nakala / Nakala fiche |
+MIME type | aina ya MIME | upper case
+subject identification code list (SICL) | orodha ya misimbo ya utambulisho wa washiriki |
+true / false in query agent prompts | true / false | literal values, the query parser reads only true/false; never "kweli/si kweli" there
+# Review decisions (cross-part consistency review)
+recruitment (trial) | uandikishaji (wa washiriki) | distinct from enrollment ("usajili"); "Recruitment target" = "Lengo la uandikishaji", "Future recr." = "Uandikishaji wa baadaye", "recently recruited" = "walioandikishwa hivi karibuni"; never "kuajiri/uajiri" (hiring)
+enrollment status "acceptance" | kukubaliwa | status type name and every quote of it ("hali ya ""kukubaliwa""")
+pre-screening | uchunguzi wa mapema | distinct from screening = "uchunguzi wa awali"; never "kabla ya awali"
+log (export log, enrollment/screening/pre-screening log) | rekodi ya ... | "Rekodi ya usajili", "Rekodi ya uchunguzi wa awali"; not "kumbukumbu" (that is archive: "imehifadhiwa kwenye kumbukumbu")
+survey status (customer survey) | hali ya uchunguzi wa maoni | never "kura ya maoni" (poll), never plain "uchunguzi" (screening)
+blocking period | kipindi cha kuzuia | never "muda wa kuzuia"
+javascript variable | kigeu (wingi: vigeu) | never "kigeugeu"
+output (expression, calculation and output) | pato | "usemi wa pato", "Hesabu ya thamani ya sehemu na pato"; never "towe", "matokeo"
+effective date (course/CV/training entry) | tarehe ya kuanza kutumika | "Mwisho/tarehe ya kuanza kutumika"; never "tarehe ya kuhitimu"
+validated (eCRF input validation done) | imehakikiwa | "haijahakikiwa" = not validated; "uthibitishaji wa ingizo" = input validation; verified = "imethibitishwa"; never mix the two
+Staff N/A | Mfanyakazi hapatikani | N/A status labels agree with the single record; Employee N/A = "Mwajiriwa hapatikani"
+not applicable | haihusiki | only where EN says "not applicable" (not N/A)
+Conflicts tooltip | Washa ukokotoaji wa mwingiliano wa muda/migongano (muda wa majibu huongezeka). | one sentence in all parts
+2-factor authentication | uthibitishaji wa hatua mbili | never "vipengele viwili"; single sign-on is kept as "single sign-on"
+logout (button text) | toka | "na toka"
+query term (one criterion, tie or parenthesis) | kipengee cha utafutaji (wingi: vipengee) | never "kitengo", never "kigezo" (criterion)
+facet group (query agent) | fungu (wingi: mafungu) | never "kundi" (code category) or "kikundi" (proband group)
+placeholder | kishika nafasi (wingi: vishika nafasi) | never "kishikilia nafasi"
+wildcard (% and _) | kibambo mbadala (wingi: vibambo mbadala) | never "wildcard"
+restriction (comparison operator) | opereta ya ulinganisho | in prompts and JSON hint too, never "kizuizi" or "kiendeshaji"; set operator (tie) in prompts = "kiunganishi"
+criterion property labels in query agent prompts | exactly the ctsms-criterionproperties wording | "Kwenye orodha ya washiriki ya utafiti", "Dodoso la utafiti fulani", "Sehemu ya eCRF ya utafiti fulani", "Sifa ya orodha ya washiriki ya utafiti fulani", "uteuzi - thamani", "thamani ya faili - jina la faili", "thamani ya desimali", "thamani kamili", "thamani ya ndiyo/hapana", "thamani ya maandishi"
+like restriction in prompts | kama (herufi kubwa/ndogo hazizingatiwi) | the restriction label "like (not case-sensitive)"; never "like (bila kujali ...)"
+Title: / Description: / Note: headings in prompts | Kichwa: / Maelezo: / Kumbuka: | equal to search_query_text_llm_*_heading; "Note" column also "Kumbuka"; never "Dokezo"
+Query (journal module) | Utafutaji uliohifadhiwa | saved search query, like the other query labels
+inventory booking | uhifadhi wa nafasi wa hesabu ya vifaa | short "uhifadhi wa nafasi"; never "uwekaji nafasi", never "uhifadhi wa nafasi ya vifaa"; "bookable" = "inaweza kuwekewa nafasi"
+CV title / CV section | kichwa cha CV / kifungu cha CV | training record section = "kifungu cha rekodi ya mafunzo"; "sehemu" is the field, never section
+renewal course | kozi ya kuhuisha | never "kusasisha", "kuburudisha"
+default (preset, option) | chaguo-msingi | with hyphen everywhere
+internet link (ePRO, Sign-Up) | kiungo cha mtandaoni | never "kiungo cha intaneti"
+eCRF data entry | uingizaji wa data ya eCRF | never "ingizo la data la eCRF"
+eCRF audit trail | rekodi ya ukaguzi wa eCRF | "ukaguzi" is class 11: wa; export = "Hamisha nje rekodi ya ukaguzi wa eCRF"
+pay-off | ulipaji wa mwisho | also "payoff ID", "pay-off document", "All pay-offs" = "Ulipaji wote wa mwisho"; never plain "malipo"/"ulipaji"
+Google Calendar | Google Calendar | product name kept; subscribe = "Jiandikishe kwa ..."
+apartment / entrance (address) | fleti / mlango | never "ghorofa", "mlango wa kuingilia"
+rating | tathmini | never "ukadiriaji"
+participation deadline | tarehe ya mwisho ya ushiriki | never "usajili"
+checked / unchecked (checkbox) | imetiwa alama / haijatiwa alama | never "tiki"
+repeatable | inayojirudia | never "inayorudiwa"
+visit plan (PDF) | mpango wa ziara | distinct from visit schedule = "ratiba ya ziara"
+unblinding user / timestamp / reason (labels) | Mtumiaji aliyeondoa ufichaji / Muhuri wa muda wa kuondoa ufichaji / Sababu ya kuondoa ufichaji | sentence case, no title case anywhere (also parts 31/32 tab and header labels)
+parent of a proband (proband tree) | mzazi (wazazi) | only for the family relation; "wa juu" for parent inventory/staff/user/timeline event

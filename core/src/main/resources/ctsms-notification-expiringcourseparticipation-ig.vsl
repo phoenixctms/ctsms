@@ -1,26 +1,26 @@
 Ezigbo $courseparticipationstatusentry_staff_firstname,
 
-Nke a bụ ọkwa maka mmemme a:
+nke a bụ ọkwa maka ihe omume na-esonụ:
 
    $type
 
-   • Agụmakwụkwọ:              $courseparticipationstatusentry_course_name
-   • Aha akwụkwọ CV:     $courseparticipationstatusentry_course_cvtitle
-   • ngalaba nkuzi:   $courseparticipationstatusentry_course_department
-   • ngalaba nkuzi:     $courseparticipationstatusentry_course_category
+   • Ọzụzụ:               $courseparticipationstatusentry_course_name
+   • Aha CV ọzụzụ:        $courseparticipationstatusentry_course_cvtitle
+   • Ebe ọzụzụ:           $courseparticipationstatusentry_course_department
+   • Ụdị ọzụzụ:           $courseparticipationstatusentry_course_category
 
-   • Ọgwụgwụ nkuzi:          $courseparticipationstatusentry_course_stop
-   • Nkwụsị nkwado: $courseparticipationstatusentry_course_expiration
+   • Njedebe ọzụzụ:       $courseparticipationstatusentry_course_stop
+   • Njedebe ịdị irè:     $courseparticipationstatusentry_course_expiration
 
-Biko gaa na ịdebanye aha maka nkuzi ume ọhụrụ dabara adaba:
+Gaa na saịtị a iji debanye aha n'ọzụzụ ncheghari kwesịrị ekwesị:
 
    $http_base_url/staff/expiringParticipationOverview.jsf
 
 Daalụ!
 
-Nke a bụ usoro ewepụtara email emebere na $generated_on, ọ nwere ike bụrụ ihe ochie ugbu a. azaghachila.
+Nke a bụ e-mail e mepụtara n'onwe ya na $generated_on; ọ nwere ike ịdị ochie n'oge a. Ejila zaghachi.
 
-------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Ihe atụ: $instance_name
+Instance: $instance_name

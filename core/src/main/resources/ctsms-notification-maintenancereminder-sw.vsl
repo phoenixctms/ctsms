@@ -1,26 +1,26 @@
 Mpendwa #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
 
-hii ni arifa ya tukio lifuatalo:
+huu ni ujumbe wa arifa kuhusu tukio lifuatalo:
 
    $type
 
-   • Malipo:       $maintenancescheduleitem_inventory_name
-   • Idara ya mali: $maintenancescheduleitem_inventory_department
-   • Paka wa orodha.:  $maintenancescheduleitem_inventory_category
+   • Kipengee cha hesabu:   $maintenancescheduleitem_inventory_name
+   • Kituo cha hesabu:      $maintenancescheduleitem_inventory_department
+   • Kategoria ya hesabu:   $maintenancescheduleitem_inventory_category
 
-   • Kichwa: '$notification.maintenanceScheduleItem.title'
-   • Aina:            $maintenancescheduleitem_type
-   • Tarehe:            $maintenancescheduleitem_nextrecurrence
+   • Kichwa:                '$notification.maintenanceScheduleItem.title'
+   • Aina:                  $maintenancescheduleitem_type
+   • Tarehe:                $maintenancescheduleitem_nextrecurrence
 
-   • Anwani ya kampuni: $maintenancescheduleitem_companycontact_name
+   • Mwasiliani wa kampuni: $maintenancescheduleitem_companycontact_name
 
-Tafadhali jitayarishe na/au chukua hatua zinazofaa.
+Tafadhali jiandae na/au uchukue hatua zinazofaa.
 
 Asante!
 
-Hii ni barua pepe iliyotokana na mfumo iliyoundwa tarehe $generated_on, inaweza kuwa imepitwa na wakati kwa sasa. Usijibu.
+Hii ni barua pepe iliyotolewa na mfumo mnamo $generated_on; inaweza kuwa imepitwa na wakati. Tafadhali usijibu.
 
------------------------------------------------ -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Mfano: $instance_name
+Mfano wa mfumo: $instance_name

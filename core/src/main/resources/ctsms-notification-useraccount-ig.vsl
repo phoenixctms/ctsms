@@ -1,37 +1,41 @@
 Ezigbo $user_identity_firstname,
 
-Akaụntụ gị ${application.abbreviation} bụ #if($new_user) emepụta#{else}gbanwere#end.
+Akaụntụ gị ${application.abbreviation} #if($new_user)e mepụtara#{else}agbanwere#end.
 
-   • Aha njirimara:   $user_name
+   • Aha onye ọrụ ngwa: $user_name
 #if($local_auth_method)
 #if($new_user)
-   • Onye nchịkwa ga-agwa gị maka paswọọdụ n'ezie.
+   • Onye nchịkwa ga-agwa gị paswọọdụ ahụ.
 #else
-   • Okwuntughe agaghị agbanwe agbanwe.
+   • Paswọọdụ anaghị agbanwe.
 #end
-#elseif($ldap_auth_method)
-   • Okwuntughe ị ga-eji bụ MUG-paswọọdụ gị.
-
-#if($new_user)
-Mgbe ị na-abanye na nke mbụ, tinye paswọọdụ nke onye nchịkwa nyere dị ka "paswọọdụ mpaghara" amanyere iwu.
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
+   • Paswọọdụ ị ga-eji bụ paswọọdụ MUG gị.
 #else
-Mgbe ị na-abanye na oge ọzọ, tinye paswọọdụ gị ugbu a dị ka "paswọọdụ mpaghara" amanyere iwu.
-#end
+   • Banye site na "$auth_provider_name" na peeji nbanye.
 #end
 
 #if($new_user)
-Enwere ike ịnweta sistemụ ahụ na saịtị dị n'okpuru:
+Mgbe ị na-abanye nke mbụ, tinye paswọọdụ onye nchịkwa nyere dịka "paswọọdụ mpaghara" achọrọ.
+#else
+Mgbe ị na-abanye ọzọ, tinye paswọọdụ gị dị ugbu a dịka "paswọọdụ mpaghara" achọrọ.
+#end
+#end
+
+#if($new_user)
+Enwere ike ịbanye na sistemụ na saịtị a:
 
    $http_base_url
 
 #end
-DỊ MKPA: Akaụntụ ahụ na-enye gị ohere ịgụ ozi nke isiokwu ndị ọrụ nke ngalaba "$user_department" debanyere aha n'onwe gị. Iji dokwaa nzuzo data, ekwesịrị idobe nzere akaụntụ na nzuzo. Agaghị arịọ gị ka ịnye nzere site na email ma ọ bụ sava ndị ọzọ karịa "$http_domain_name".
+MKPA: Akaụntụ a na-enye gị ohere ịgụ ozi nwere ike ịmata ndị sonyere nke ndị ọrụ ngwa ebe nnyocha "$user_department" debanyere. Iji chebe nzuzo data, a ga-edebe ikike nbanye akaụntụ n'ezoghị ọnụ. A gaghị arịọ gị ikike nbanye site na e-mail ma ọ bụ site na sava ọzọ ma e wezụga "$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end".
 
 Daalụ!
 
-Nke a bụ usoro ewepụtara email emebere na $generated_on, ọ nwere ike bụrụ ihe ochie ugbu a. azaghachila.
+Nke a bụ e-mail e mepụtara n'onwe ya na $generated_on; ọ nwere ike ịdị ochie n'oge a. Ejila zaghachi.
 
-------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Ihe atụ: $instance_name
+Instance: $instance_name

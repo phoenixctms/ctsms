@@ -1,29 +1,29 @@
-Ndugu mwanachama wa site $proband_department,
+Mpendwa mwanachama wa kituo $proband_department,
 
-hii ni arifa ya tukio lifuatalo:
+huu ni ujumbe wa arifa kuhusu tukio lifuatalo:
 
    $type
 
-   • Proband: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Mshiriki:                               #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
-   • Idara ya Proband:     $proband_department
-   • Aina ya proband:        $proband_category
+   • Kituo cha mshiriki:                     $proband_department
+   • Kategoria ya mshiriki:                  $proband_category
 
-   • Ufutaji umeratibiwa:    $proband_autodeletedeadline
+   • Ufutaji umepangwa:                      $proband_autodeletedeadline
 
-   • Mtumiaji aliyerekebishwa mwisho:      $proband_modifieduser_identity_name
-   • Muhuri wa muda uliorekebishwa mwisho: $proband_modifiedtimestamp
+   • Muhuri wa muda wa mabadiliko ya mwisho: $proband_modifiedtimestamp
+   • Mtumiaji wa mabadiliko ya mwisho:       #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
-Bila idhini iliyoarifiwa ya proband, uondoaji wa rekodi unahitajika ili kutekeleza ufaragha wa data ili kulinda data nyeti ya proband na kudondosha taarifa zinazoweza kumtambulisha mtu binafsi. Kwa hivyo ufutaji hauwezi kurejeshwa.
+Bila ridhaa ya mshiriki wa utafiti iliyotolewa kwa ufahamu, kuondolewa kwa rekodi kunahitajika ili kutekeleza faragha ya data, kulinda data nyeti ya mshiriki na kuondoa taarifa zinazomtambulisha mtu binafsi. Kwa hivyo ufutaji hauwezi kurudishwa nyuma.
 
-Tafadhali jitayarishe na/au chukua hatua zinazofaa.
+Tafadhali jiandae na/au uchukue hatua zinazofaa.
 
 Asante!
 
-Hii ni barua pepe iliyotokana na mfumo iliyoundwa tarehe $generated_on, inaweza kuwa imepitwa na wakati kwa sasa. Usijibu.
+Hii ni barua pepe iliyotolewa na mfumo mnamo $generated_on; inaweza kuwa imepitwa na wakati. Tafadhali usijibu.
 
------------------------------------------------ -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Mfano: $instance_name
+Mfano wa mfumo: $instance_name

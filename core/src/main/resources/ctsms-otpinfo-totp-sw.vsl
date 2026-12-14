@@ -6,12 +6,12 @@
 <a target="_blank" href="https://apps.apple.com/app/google-authenticator/id388497605"><img src="https://toolbox.marketingtools.apple.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Download on the App Store" style="height: 40px; margin-left: 10px; vertical-align: middle;"></a>
 </td></tr>
 <tr><td>
-2. Fungua programu ili kusajili akaunti yako $application_abbreviation (changanua msimbo wa QR hapa chini).
+2. Fungua programu ili kusajili akaunti yako ya $application_abbreviation (changanua msimbo wa QR hapa chini).
 </td></tr>
 <tr><td align="left">
-<img src="$http_base_url/chart?chs=150x150&chld=M%7c0&cht=qr&chl=otpauth://totp/$string_utils.urlEncode($inheriteduser_name,$template_encoding)@$string_utils.urlEncode($instance_name,$template_encoding)?secret=$otp_secret"/>
+<img src="$http_base_url/chart?chs=150x150&chld=M%7c0&cht=qr&chl=otpauth://totp/$string_utils.urlEncode($inheriteduser_name,$template_encoding)@$string_utils.urlEncode($instance_name,$template_encoding)?secret=$otp_secret%26issuer=$string_utils.urlEncode($application_abbreviation,$template_encoding)"/>
 </td></tr>
 <tr><td>
-3. Tumia programu kutengeneza nambari ya kuthibitisha iliyoombwa.
+3. Tumia programu kutengeneza msimbo wa uthibitishaji unaohitajika.
 </td></tr>
 </tbody></table>

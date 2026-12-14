@@ -1,43 +1,43 @@
 Ezigbo $inventorybooking_onbehalfof_firstname,
 
-Nke a bụ ọkwa maka mmemme a:
+nke a bụ ọkwa maka ihe omume na-esonụ:
 
    $type
 
-   • Ndepụta Ngwaahịa:       $inventorybooking_inventory_name
-   • Ngalaba Ndepụta Ngwaahịa: $inventorybooking_inventory_department
-   • Nwamba ngwa ahịa.:  $inventorybooking_inventory_category
+   • Ngwa ndekọ:        $inventorybooking_inventory_name
+   • Ebe ngwa ndekọ:    $inventorybooking_inventory_department
+   • Ụdị ngwa ndekọ:    $inventorybooking_inventory_category
 
-   • Ụdị ọnọdụ:     $inventorystatusentry_type
+   • Ụdị ọnọdụ:         $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • Onye malitere:      $inventorystatusentry_originator_name
+   • Onye malitere:     $inventorystatusentry_originator_name
 #end
-   • Ọnọdụ si:     $inventorystatusentry_start
-   • Ọnọdụ ka:       $inventorystatusentry_stop
+   • Ọnọdụ site na:     $inventorystatusentry_start
+   • Ọnọdụ ruo:         $inventorystatusentry_stop
 
-   • Ndokwa site na:    $inventorybooking_start
-   • Ịde akwụkwọ na:      $inventorybooking_stop
+   • Ndebanye site na:  $inventorybooking_start
+   • Ndebanye ruo:      $inventorybooking_stop
 
-   • N'ezie:      $inventorybooking_course_name
-   • Maka ikpe:       $inventorybooking_trial_name
-   • For proband:     #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+   • Maka ọzụzụ:        $inventorybooking_course_name
+   • Maka nnyocha:      $inventorybooking_trial_name
+   • Maka onye sonyere: #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
 
 
-Nkwupụta ọnọdụ:
+Nkọwa ọnọdụ:
 
 $inventorystatusentry_comment
 
-Nkwupụta ntinye akwụkwọ:
+Nkọwa ndebanye oge:
 
 $inventorybooking_comment
 
-Biko kwadebe na/ma ọ bụ mee ihe kwesịrị ekwesị.
+Biko kwadebe ma ọ bụ were usoro kwesịrị ekwesị.
 
 Daalụ!
 
-Nke a bụ usoro ewepụtara email emebere na $generated_on, ọ nwere ike bụrụ ihe ochie ugbu a. azaghachila.
+Nke a bụ e-mail e mepụtara n'onwe ya na $generated_on; ọ nwere ike ịdị ochie n'oge a. Ejila zaghachi.
 
-------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Ihe atụ: $instance_name
+Instance: $instance_name

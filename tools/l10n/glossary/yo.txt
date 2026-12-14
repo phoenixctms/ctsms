@@ -1,0 +1,159 @@
+# English term | Yoruba term(s) | note on usage (gender, plural, cases, when to keep the English word)
+# Address: formal and polite, neutral. Yoruba has no grammatical gender and no case endings. Buttons and menu commands use the short bare verb as in Yoruba software ("Fipamọ́", "Parẹ́", "Fikún", "Ṣí"), without a subject pronoun. Tooltips: "Tẹ bọtìnì yìí láti ṣí ìwádìí." (Click this button to open the trial.). Questions: "Ṣé o fẹ́ ... ?" is replaced by the polite plural-respect "Ṣé ẹ fẹ́ ...?" only where a sentence needs a subject; otherwise impersonal ("Ṣé kí a pa ìwé yìí rẹ́?"). "Please ..." = "Jọ̀wọ́ ..." ("Jọ̀wọ́ yan ...", "Jọ̀wọ́ tẹ ... sí").
+# Orthography: standard Yoruba with full tone marks and under-dots everywhere (ẹ, ọ, ṣ, and the accents á à â ... as in NCDC/NAFDAC Yoruba health materials); never strip the marks in labels, never mix marked and unmarked spellings of one term. Trailing colons stay the ASCII ":" with no space before. Quotation marks: “...” (MF items: double every apostrophe, rare in Yoruba).
+# Plural: nouns do not inflect. A plural is shown by "àwọn" before the noun ("àwọn olùkópa") or just by the count ("olùkópa 3"). After a number the noun stays singular and follows it in lists; "(s)" count labels are written WITHOUT the "(s)": "{0} ọjọ́", "ìbẹ̀wò", "olùkópa"; never "ọjọ́(s)".
+# Placeholders: NEVER attach a particle, tone-changing suffix or hyphen directly to {0}, {1}, {root}, $variable (the inserted value cannot carry it). Put the noun before the placeholder: "olùlò {0}", "ìwádìí {0} kò sí", "ìdámọ̀ {0}", or use a label construction: "olùkópa: {0}". Do not write "{0}ti", "{0} ni" only where it needs no change to {0}; the genitive is made by word order, so "ìbẹ̀wò olùkópa {0}" is fine.
+# Possessive/genitive: Yoruba puts the owner after the possessed noun without a particle ("orúkọ ìwádìí" = trial name, "ipò olùkópa" = proband status); use "ti" only for the standalone possessive ("ti olùkópa").
+# Keep established English technical terms where a coinage is unclear: eCRF, ID, PDF, XLS, CSV, JSON, OTP, JWT, LDAP, REST, SMTP, CV, Signup / Sign-Up (product/site name: keep exactly as the English text spells it, never translate, never inflect), Phoenix CTMS. Use them consistently, as nouns in compounds ("fọ́ọ̀mù eCRF", "faili PDF", "ID olùkópa").
+# In the query agent prompts, checkbox values stay the literals true / false (the parser only reads those); never "òótọ́/èké" there.
+Phoenix CTMS | Phoenix CTMS | product name, never translate
+clinical trial / trial | ìwádìí; ìdánwò ìṣègùn | "ìwádìí" in all UI labels ("orúkọ ìwádìí", "ipò ìwádìí"); "ìdánwò ìṣègùn" (clinical trial) only where EN says "clinical trial" in full; never bare "ìdánwò" (= test/exam) and never "ẹjọ́"
+proband | olùkópa nínú ìwádìí; olùkópa | regulatory/ICH GCP/NAFDAC term "olùkópa nínú ìwádìí" (trial participant); short "olùkópa" in column headers and tight labels; "Proband ID" = "ID olùkópa"; never "proband", "olùdíje", "olùdámọ̀ràn", "aláìsàn" (patient only where EN says patient = "aláìsàn"); course participants are "olùkópa ẹ̀kọ́" (kept apart where needed)
+site | ibùdó ìwádìí; ibùdó | study site/centre; short "ibùdó" in tight labels; "site password" = "ọ̀rọ̀ aṣínà ibùdó"; never "ẹ̀ka" (department), "ilé-iṣẹ́ ìjọba"
+staff | òṣìṣẹ́ | module/list "àwọn òṣìṣẹ́"; one staff record = "ènìyàn/àjọ"; a staff member = "òṣìṣẹ́"
+person / organisation | ènìyàn / àjọ | "ènìyàn/àjọ" for the record type; never "ẹgbẹ́" (= group/association) for organisation
+user | olùlò | login account = "àkọọ́lẹ̀ olùlò" (user account); never "oníbàárà"
+team member | ọmọ ẹgbẹ́ ìwádìí | staff assigned to a trial with a role ("ipa"); trial team = "ẹgbẹ́ ìwádìí"; never "ọmọ ẹgbẹ́" alone for a proband group member
+investigator / study nurse / sponsor | olùṣèwádìí / nọ́ọ̀sì ìwádìí / olùṣàtìlẹ́yìn | principal investigator = "olùṣèwádìí àgbà"; sponsor = "olùṣàtìlẹ́yìn" (not "olùdámọ̀ràn")
+eCRF | eCRF | keep; compounds "fọ́ọ̀mù eCRF", "pápá eCRF", "ipò eCRF"
+eCRF field | pápá eCRF | "pápá" = field
+eCRF section | abala eCRF | "abala" = section
+eCRF issue | ìbéèrè ìṣàlàyé eCRF; ìbéèrè ìṣàlàyé | a data clarification request on an eCRF value; the umbrella term of all issue types; never English "query", never "ìṣòro" (problem)
+Queries (eCRF issue type/column/queue) | Ìbéèrè fún ìdáhùn; ìbéèrè fún ìdáhùn | the query issue type, its states and column; distinct from the umbrella "ìbéèrè ìṣàlàyé" so "eCRF issues (e.g. input validation, queries)" = "ìbéèrè ìṣàlàyé eCRF (fún àpẹẹrẹ ìmúdájú ìtẹ̀síwájú, ìbéèrè fún ìdáhùn)"; input validation = "Àyẹ̀wò ìtẹ̀síwájú dátà"; annotation = "Àkíyèsí"
+eCRF status | ipò eCRF | status is always "ipò"; status type = "irú ipò"
+casebook / eCRF casebook | àkójọ fọ́ọ̀mù eCRF | all eCRFs of a proband; "eCRF casebook" = "àkójọ fọ́ọ̀mù eCRF"; never "ìwé ọ̀rọ̀ ẹjọ́", "casebook"
+input field | pápá ìtẹ̀síwájú; pápá ìsọ̀rọ̀ | reusable form field definition; use "pápá ìgbékalẹ̀" is NOT used; chosen term: "pápá ìtẹ̀síwájú"; never "pápá ìwọlé" mixed in
+selection set value | iye àṣàyàn | one option of a single/multiple choice field; "àṣàyàn" acceptable in tooltips
+inquiry | ìbéèrè-ìkójọ; fọ́ọ̀mù ìbéèrè | a trial-specific form per proband outside visits; label "fọ́ọ̀mù ìbéèrè"; inquiry value = "ìdáhùn ìbéèrè"; never the search term "àwárí"
+proband list | àtòjọ olùkópa | "àtòjọ àwọn olùkópa" in running text
+proband list entry | àkọsílẹ̀ àtòjọ olùkópa | short "àkọsílẹ̀" (entry/record)
+proband list attribute | ànímọ́ àtòjọ olùkópa | "ànímọ́" = attribute/property
+proband list status / enrollment status | ipò àtòjọ olùkópa / ipò ìforúkọsílẹ̀ | enroll = "forúkọ sílẹ̀ sínú ìwádìí", enrolled = "tí a ti forúkọ sílẹ̀", enrollment = "ìforúkọsílẹ̀"; inclusion/exclusion criteria = "ìlànà ìfàmọ́ra / ìlànà ìyọkúrò"
+visit | ìbẹ̀wò | scheduled study visit; never "àbẹ̀wò" for the noun; screening visit = "ìbẹ̀wò ìṣàyẹ̀wò àkọ́kọ́"
+visit schedule | àkókò ìbẹ̀wò | "àtòjọ àkókò ìbẹ̀wò" in long form
+visit schedule item | ohun àkókò ìbẹ̀wò | short "ohun" (item)
+group (proband group) | ẹgbẹ́ | trial arm/proband group; "ẹ̀ka" only where EN says arm; "no group" = "kò sí ẹgbẹ́"; "Group \ Visit" = "Ẹgbẹ́ \ Ìbẹ̀wò"
+token (short code of a visit/group/visit schedule item, DE Kürzel) | ìkékúrú | label "Ìkékúrú" (abbreviation); never "àmì ààbò", "tókìn", "kóòdù"; mass mail recipient token = "àmì olùgbà"; LLM tokens = "tókìn" (only there); OTP/JWT unchanged
+randomization | ìṣàdédé yíyàn | verb "yan lọ́nà àdédé", randomized = "tí a yàn lọ́nà àdédé"; randomization list = "àtòjọ ìṣàdédé yíyàn"; randomization code = "kóòdù ìṣàdédé yíyàn"; never "ìṣètò"
+stratification | ìpín sí ìpele | stratum = "ìpele"; stratified list = "àtòjọ tí a pín sí ìpele"; stratification tag = "àmì ìpín ìpele"
+unblinding / unblinded / code break | ṣíṣí ojú (unblinding); tí a ṣí ojú rẹ̀; ìṣí kóòdù | "Unblinding reason" = "Ìdí ṣíṣí ojú"; blinding of randomization data = "dídì ojú" (blinding); never "ìṣípayá"
+blinded (proband) | aláàmì-orúkọ | proband record shown without names (alias/ID only) = pseudonymised; "<blinded>" = "<aláàmì-orúkọ>"; never "dídì ojú" for this meaning
+screening | ìṣàyẹ̀wò àkọ́kọ́ | "screened" = "tí a ti ṣàyẹ̀wò àkọ́kọ́"; never "ìṣàfihàn"
+timeline / timeline event | ìlà àkókò / ìṣẹ̀lẹ̀ ìlà àkókò | milestones and events of a trial
+duty roster / duty roster turn | àtòjọ ìgbà iṣẹ́ / ìgbà iṣẹ́ | staff shift planning; duty and shift are both "ìgbà iṣẹ́"; shift summary = "àkópọ̀ ìgbà iṣẹ́"; never "ojúṣe" (duty = obligation)
+journal / journal entry | ìwé àkọsílẹ̀ / àkọsílẹ̀ ìwé | the change log and notes kept per record; never "ìwé ìrántí", "ìwé ìròyìn"
+audit trail | ipa ìṣàyẹ̀wò | eCRF data change history; alternatively "ìtọ́pa ìyípadà dátà" in tooltips only
+mass mail | ímeèlì lọ́pọ̀lọpọ̀ | bulk e-mail to probands; e-mail = "ímeèlì"; recipient = "olùgbà"; sending = "fífiránṣẹ́"
+course / course participation | ẹ̀kọ́ / ìkópa nínú ẹ̀kọ́ | training courses of staff; "kọ́ọ̀sì" accepted only where EN keeps "course" as a title; participant = "olùkópa ẹ̀kọ́"
+lecturer | olùkọ́ni | lecturer of a course
+CV (curriculum vitae) | CV | keep "CV" in labels; running text "ìwé ìtàn ìgbésí ayé"; "Show in CV" = "Fihàn nínú CV"
+training record | ìwé ẹ̀rí ìkẹ́kọ̀ọ́ | proof of training; training = "ìkẹ́kọ̀ọ́"
+inventory / booking | àkójọ ohun-èlò / ìgbàsílẹ̀ | rooms, devices and reservations; an inventory item = "ohun-èlò"; booking = "ìgbàsílẹ̀" (reservation); never "ìwé-ọjà"
+maintenance | ìtọ́jú ohun-èlò | maintenance schedule = "àkókò ìtọ́jú"; maintenance item = "ohun ìtọ́jú"
+reimbursement / money transfer | ìsanpadà / ìfiranṣẹ́ owó | payments to probands; "payment" = "ìsanwó"; never "ẹ̀bùn"
+booked / open (reimbursement payments) | tí a ti kọ sílẹ̀ / tí kò tíì kọ sílẹ̀ | "Total booked+open" = "Àpapọ̀ tí a ti kọ sílẹ̀ + tí kò tíì kọ sílẹ̀"; never "gbà/ṣí" for these states
+asset / cost type (reimbursement, DE Posten) | irú ìnáwó | "<no asset>" = "<kò sí irú ìnáwó>"; never "ohun-ìní" (property)
+tag (proband/staff/inventory/trial tag) | àmì àfikún | an extra typed attribute value of a record; "àmì àfikún olùkópa", "àmì àfikún ìwádìí"; never "tagì"
+privacy consent | ìfọwọ́sí ìpamọ́ ìkọ̀kọ̀ | data protection consent; never "ìfohùnṣọ̀kan"
+auto-delete | ìparẹ́ àdáṣe | deadline = "ọjọ́ ìparí ìparẹ́ àdáṣe"; "pending for auto-delete" = "ń dúró fún ìparẹ́ àdáṣe"
+permission profile | àkójọ ìyọ̀ǹda | permission = "ìyọ̀ǹda"; "not permitted" = "kò gbà láyè"
+criteria / criterion / query (search sense) | àwọn ìlànà / ìlànà ìwá / àwárí | saved search criteria; saved query = "àwárí tí a fipamọ́"; never "ìbéèrè" for these (that is the eCRF issue)
+job | iṣẹ́ ẹ̀yìn | background task; "iṣẹ́ àdáṣe"; never "iṣẹ́" alone where ambiguous
+notification | ìkéde | message to a user; never "ìkìlọ̀" (warning)
+reminder | ìrántí | reminder period = "àkókò ìrántí"
+file / hyperlink | faili / ìsopọ̀ | "faili" for files; "ìsopọ̀" (link) for hyperlink; a tie (conjunction) uses a different word, see below
+signature (verify signature) | ìbuwọ́lù | sign = "buwọ́lù", signed = "tí a ti buwọ́lù"; button "Ṣàyẹ̀wò ìbuwọ́lù"
+lockdown / locked | ìdádúró ìyípadà / títìpa | lock = "tì pa", unlock = "ṣí sílẹ̀"; adjective "tí a ti tì pa"
+alias | orúkọ àmì | pseudonym of a proband; never "ọ̀rọ̀ àmì"
+Signup | Signup | product/site name, keep exactly; never inflect ("ojú-ìwé Signup")
+Sign-Up | Sign-Up | follow the EN spelling ("Sign-Up" vs "Signup"); never translate
+N/A | kò sí | NOT AVAILABLE (absent): "Proband N/A", "Staff N/A", "Inventory N/A"; never "kò kan" (not applicable); tight column cells "–"
+timestamp | àmì àkókò | "Real timestamp" = "Àmì àkókò gidi"; "Save timestamp" = "Àmì àkókò ìfipamọ́"; never "àkókò" alone
+start / stop | ìbẹ̀rẹ̀ / ìparí | time-span labels "Start*:" = "Ìbẹ̀rẹ̀*:", "Stop:" = "Ìparí:"; start/stop date = "ọjọ́ ìbẹ̀rẹ̀ / ọjọ́ ìparí"; as verbs (start a job) "bẹ̀rẹ̀ / dáwọ́ dúró"
+conflicts (collisions) | ìkọlù | time overlaps; never "ìjà" (fight)
+preset | ìtò àtìbẹ̀rẹ̀ | default value; "Show in CV preset" = "Ìtò àtìbẹ̀rẹ̀ “Fihàn nínú CV”"
+parent (inventory/user/staff/timeline event) | òbí | "Òbí ohun-èlò", "olùlò òbí"; column "Parent" = "Òbí"; never "ọ̀gá"
+pay-off | ìsanwó ìparí | "Open pay-off" = "Ṣí ìsanwó ìparí"; a payoff record = "ìsanwó"
+voucher | ìwé ẹ̀rí ìsanwó | never "tíkẹ́ẹ̀tì"
+sponsoring (type) | ìṣàtìlẹ́yìn owó | sponsoring type = "irú ìṣàtìlẹ́yìn"; never "ìpolówó"
+beacon | àmì ìtọ́pa (beacon) | label "Beacon"; tooltip "àmì ìtọ́pa (beacon)"
+proxy (responsible person) | olùdípò | "Ẹni tó ń bójú tó (olùdípò)"; never "aṣojú" (that is agent)
+originator (inventory status, DE Auftraggeber) | olùpilẹ̀ṣẹ̀ | never "olùfiránṣẹ́" (sender) or "olùṣàtìlẹ́yìn" (sponsor)
+criterion property / tie (conjunction) / restriction (comparison operator) | ànímọ́ ìlànà / ìsopọ̀ ìlànà / ìdíwọ̀n ìfiwéra | tie = "ìsopọ̀ ìlànà" (and/or); restriction = comparison operator "ìdíwọ̀n"; a database join in agent prompts = "ìdàpọ̀ tábìlì (join)"
+Query Builder / Query Agent | Olùkọ́ àwárí / Aṣojú àwárí | "Apply to query builder" = "Gbé lọ sí olùkọ́ àwárí"; query label = "orúkọ àwárí"
+verify (eCRF) / confirm | jẹ́rìí sí / fìdí múlẹ̀ | eCRF verification and "verified" = "tí a jẹ́rìí sí"; password/registration/e-mail confirmation = "ìmúdájú"; "Verify signature" stays "Ṣàyẹ̀wò ìbuwọ́lù"
+status item | ohun ipò | "ohun ipò ohun-èlò", "ohun ipò ìkópa"
+holidays | àwọn ọjọ́ ìsinmi | holiday shifts = "ìgbà iṣẹ́ ọjọ́ ìsinmi"
+# Recurring UI terms
+Click this button to ... | Tẹ bọtìnì yìí láti ... | "Click this button to open the trial." = "Tẹ bọtìnì yìí láti ṣí ìwádìí."; "Click to ..." = "Tẹ láti ..."
+Are you sure ...? | Ṣé ó dá yín lójú ...? | "Do you really want to delete this record?" = "Ṣé ẹ fẹ́ pa àkọsílẹ̀ yìí rẹ́ nítòótọ́?"
+Please enter / select ... | Jọ̀wọ́ tẹ ... sí / Jọ̀wọ́ yan ... | "Please leave a reason for deletion." = "Jọ̀wọ́ fi ìdí ìparẹ́ sílẹ̀."
+save / saved | Fipamọ́ / tí a ti fipamọ́ | "Saved value" = "Iye tí a fipamọ́"; saving = "ìfipamọ́"
+delete / deleted / deletion reason | Parẹ́ / tí a ti parẹ́ / ìdí ìparẹ́ | "Marked for deletion" = "Tí a ṣàmì sí fún ìparẹ́"
+remove | Yọkúrò | remove from a list (vs. delete a record = "Parẹ́")
+add / added | Fikún / tí a fikún |
+create / created | Ṣẹ̀dá / tí a ṣẹ̀dá | "Create new trial" = "Ṣẹ̀dá ìwádìí tuntun"; "created by" = "ẹni tó ṣẹ̀dá"
+edit / update / modified | Ṣàtúnṣe / Ṣe ìmúdójúìwọ̀n / tí a ṣàtúnṣe | "modified by" = "ẹni tó ṣàtúnṣe"; "cannot be changed" = "kò ṣeé yí padà"
+open | Ṣí | "Open eCRF as PDF" = "Ṣí eCRF gẹ́gẹ́ bí PDF"
+close / cancel / apply / confirm | Pa dé / Fagilé / Lò / Fìdí múlẹ̀ |
+pick / pick several / select | Yan / Yan púpọ̀ / Yan | "<select trial>" = "<yan ìwádìí>"; "Clear selected" = "Mú yíyàn kúrò"
+show / hide | Fihàn / Fi pamọ́ | "Show/hide table columns" = "Fihàn/fi àwọn ọ̀wọ́n tábìlì pamọ́"
+search / search results / filter | Wá / àbájáde àwárí / àlẹ̀mọ́ | search (noun) = "àwárí"; "Filter for ..." = "Ṣàlẹ̀mọ́ fún ..."
+export / import | Kó jáde / Kó wọlé | nouns "ìkójáde / ìkówọlé" ("ìkójáde XLS", "ìkówọlé CSV"); keep format tokens
+load / loading | Gbé wọlé / ń gbé wọlé | "Loading..." = "Ń gbé wọlé..."; "Error loading trials" = "Àṣìṣe nígbà tí a ń gbé àwọn ìwádìí wọlé"
+upload / download | Gbé sókè / Gbà sílẹ̀ | "Upload file" = "Gbé faili sókè"
+reset / refresh / clear | Tún ṣètò / Sọ di tuntun / Fọ́ mọ́ |
+copy / clone / print / send | Dà kọ / Ṣe àfọwọ́kọ / Tẹ̀ jáde / Fi ránṣẹ́ | "Send e-mail" = "Fi ímeèlì ránṣẹ́"
+record (noun) | àkọsílẹ̀ | any stored data set ("àkọsílẹ̀ olùkópa"); "ìwífún" in short labels if more natural
+entry | àkọsílẹ̀; ohun | list/log entries = "àkọsílẹ̀"; schedule items = "ohun"
+ID / external ID | ID / ID ìta | keep "ID"; "Trial ID" = "ID ìwádìí"; "with ID {0}" = "pẹ̀lú ID {0}"
+details | àlàyé | "Trial details" = "Àlàyé ìwádìí"
+comment / title / name / description / reason | ọ̀rọ̀ àkíyèsí / àkọlé / orúkọ / àpèjúwe / ìdí | first name = "orúkọ àkọ́kọ́", last name = "orúkọ ìdílé"; zip code = "kóòdù ìfìwé"; date of birth = "ọjọ́ ìbí"; gender = "akọ-abo"
+date / due date / period / validity period | ọjọ́ / ọjọ́ ìparí / àkókò / àkókò ìwúlò |
+status / status type | ipò / irú ipò |
+active / inactive | ń ṣiṣẹ́ / kò ṣiṣẹ́ |
+... required / invalid ... | ... pọn dandan / ... tí kò tọ́ | lowercase messages stay lowercase: "file required" = "faili pọn dandan"; "invalid visit" = "ìbẹ̀wò tí kò tọ́"
+template | àwòṣe |
+sender / addressee / subject | olùfiránṣẹ́ / olùgbà / kókó ọ̀rọ̀ | e-mail fields
+e-mail / password | ímeèlì / ọ̀rọ̀ aṣínà | e-mail address = "àdírẹ́sì ímeèlì"; never "ọ̀rọ̀ìgbaniwọlé" spelled in one word
+calendar / preview | kàlẹ́ńdà / àyẹ̀wò àkọ́kọ́ |
+Page {0} of {1} | Ojú ìwé {0} nínú {1} | page counter
+optional: | àṣàyàn: | keep the EN trailing ":" exactly
+(none) / <select ...> | (kò sí) / <yan ...> | keep brackets
+yes / no | bẹ́ẹ̀ ni / rárá |
+# Review decisions (consistency review of all parts)
+decimal / float | eléemẹ́wàá | one term everywhere ("Iye eléemẹ́wàá", "Ààlà ìsàlẹ̀ eléemẹ́wàá"); never "eléwà" (beautiful one), never "nọ́ńbà oní-ìdá"
+integer | odidi | "Iye odidi", "Ààlà ìsàlẹ̀ odidi"; spelling of number = "nọ́ńbà" (not "nọ́mbà")
+time (time of day) | àkókò | "Iye àkókò", never "wákàtí" (= hour) for the value type; (hour/minute) = (wákàtí/ìṣẹ́jú)
+(window) in search criteria labels | (ààlà àkókò) | a time range; never "(fèrèsé)" (glass window); "fèrèsé" only for a browser/application window
+candidate (pre-screening status) | olùkópa tó ṣeé ṣe | status "candidate" and "candidate registration" = "ìforúkọsílẹ̀ olùkópa tó ṣeé ṣe"; never "olùfẹ́ ìkópa"
+enrollment status names quoted in other texts | as in ctsms-probandliststatustypes | "acceptance" = "ìtẹ́wọ́gbà", "IC signed" = "IC tí a ti buwọ́lù", "trial ongoing" = "ìwádìí ń lọ lọ́wọ́"
+host | agbàlejò | "àdírẹ́sì agbàlejò", "Agbàlejò", "agbàlejò èyíkéyìí" (any host); never "ẹ̀rọ olùgbàlejò" or English "Host"; provider (course) = "olùpèsè"
+trusted / untrusted (hosts) | tí a fọkàn tán / tí a kò fọkàn tán | never "gbẹ́kẹ̀lé", "fọkàn sí"
+browser | aṣàwákiri | never "aṣàwárí" (= searcher/query)
+server | olupin | not "olùpèsè" (= provider, e.g. identity provider "olùpèsè ìdánimọ̀")
+diagnosis | ìdámọ̀ àìsàn | never "ìdánimọ̀ àrùn" / "ìdámọ̀ àrùn"
+recruitment | ìgbaṣẹ́ | "Àfojúsùn ìgbaṣẹ́", "Ìparí ìgbaṣẹ́"; never "ìkójọ olùkópa"
+inquiry | fọ́ọ̀mù ìbéèrè | everywhere, also in lists/tooltips; inquiry value = "ìdáhùn ìbéèrè" (kept); never bare "ìbéèrè" for inquiry (clash with the eCRF issue term)
+eCRF issue types: queries | ìbéèrè fún ìdáhùn | stays distinct from the umbrella "ìbéèrè ìṣàlàyé eCRF"; status names "... ìbéèrè fún ìdáhùn tuntun / ìmúdójúìwọ̀n / ìyanjú / tí a ṣàtúnṣe / dátà kò sí / ti pa dé"
+query (search) / Query Builder / Query Agent | àwárí / Olùkọ́ àwárí / Aṣojú àwárí | "olùkọ́ àwárí" also in "query designer"; query label = "orúkọ àwárí" ("Orúkọ àwárí", Label = "Orúkọ")
+criterion / criterion property / tie / restriction | ìlànà / ànímọ́ ìlànà / ìsopọ̀ ìlànà / ìdíwọ̀n ìfiwéra | restriction also for service method parameters ("ìdíwọ̀n pàrámítà"); "like" operators = "bíi (kò ṣe ìyàtọ̀ lẹ́tà ńlá/kékeré)"
+query agent prompts | wording of the criterion labels | "Fọ́ọ̀mù ìbéèrè / Pápá eCRF / Ànímọ́ àtòjọ olùkópa (ti ìwádìí kan)", "àṣàyàn - iye", "iye faili - orúkọ faili", "bíi (kò ṣe ìyàtọ̀ lẹ́tà ńlá/kékeré)", "Lórí àtòjọ olùkópa ti ìwádìí"; headings "Àkọlé:", "Àpèjúwe:", "Ìkíyèsí:" = search_query_text_llm_*_heading; checkbox values stay true / false
+authentication | ìfàṣẹsí | "ìfàṣẹsí onípele méjì" (2FA), "ọ̀nà ìfàṣẹsí"; never "ìfọwọ́sí ìdánimọ̀", "ìfìdímúlẹ̀", "ìmúdájú ìdánimọ̀"
+decrypt (PII) | yọ ìfọ̀rọ̀pamọ́ ... kúrò | "Yọ ìfọ̀rọ̀pamọ́ PII kúrò", never "ṣí PII sílẹ̀"
+survey status (customer survey) | ipò ìkànìyàn | distinct from inquiry; never "ìwádìí èrò", "ìfọ̀rọ̀wánilẹ́nuwò"
+blocking period | àkókò ìdíwọ́ | never "àkókò ìdènà"
+validated / verified / confirmed | tí a ti ṣe ìmúdájú / tí a jẹ́rìí sí / tí a fìdí múlẹ̀ | validated = input validation done; verified = eCRF verification; confirmation (noun) = "ìmúdájú"
+conflicts / time overlap | ìkọlù / ìbòmọ́ra | "ìbòmọ́ra/ìkọlù àkókò"; never "ìbáradọ́gba", "ìhàpọ̀"
+renewal (course) | ìmúdọ̀tun | "ẹ̀kọ́ ìmúdọ̀tun"; never "ìtúnṣe", "àtúnsọ"
+revision (eCRF) | ẹ̀dà | distinct from "Àtúnyẹ̀wò" (review status)
+rating | ìdíyelé | never "ìdíwọ̀n" (restriction)
+category | ìsọ̀rí | never "ẹ̀ka" for category (ẹ̀ka = arm/branch/legal department)
+self-allocation (duty) | ìpín fúnra ẹni | "Ìpín ìgbà iṣẹ́ fúnra ẹni"; "duties fixed" = "ìgbà iṣẹ́ tí a dá dúró"
+self-registration | ìforúkọsílẹ̀ ara ẹni |
+token (mass mail recipient) | àmì olùgbà | also in the subject format placeholder list; short code of visit/group = "ìkékúrú" (unchanged)
+Signup / sign-up | as the English text spells it | lowercase "sign-up" / "signup" in lowercase EN texts, "Sign-Up" only where EN has it
+count labels "(s)" | bare noun | no leading "àwọn" and no ending: "olùkópa", "ẹ̀kọ́", "ìwádìí"
+root language label (#5778) | àtìbẹ̀rẹ̀ / gẹ̀ẹ́sì | lowercase; l10n_locales_column_tooltip quotes it
+progress | ìlọsíwájú | "Ìlọsíwájú eCRF", "Ìlọsíwájú fífiránṣẹ́"; "ìtẹ̀síwájú" = input
+bank / account | báǹkì / àkáǹtì / olùní àkáǹtì | spelling fixed across parts; time zone = "agbègbè àkókò"; citizenship = "ọmọ orílẹ̀-èdè"; age = "ọjọ́ orí"; max/min = "tó pọ̀ jù / tó kéré jù"

@@ -1,37 +1,41 @@
 Mpendwa $user_identity_firstname,
 
-akaunti yako ya ${application.abbreviation} iliundwa #if($new_user)iliundwa#{else}ilibadilishwa#end.
+akaunti yako ya ${application.abbreviation} #if($new_user)imeundwa#{else}imebadilishwa#end.
 
-   • Jina la mtumiaji:   $user_name
+   • Jina la mtumiaji: $user_name
 #if($local_auth_method)
 #if($new_user)
-   • Msimamizi atakujulisha kuhusu nenosiri halisi.
+   • Msimamizi atakujulisha nenosiri halisi.
 #else
-   • Nenosiri husalia bila kubadilika.
+   • Nenosiri halijabadilishwa.
 #end
-#elseif($ldap_auth_method)
-   • Nenosiri la kutumia ni MUG-nenosiri lako.
-
-#if($new_user)
-Unapoingia kwa mara ya kwanza, ingiza nenosiri ulilopewa na msimamizi kama "nenosiri la ndani" la lazima.
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
+   • Nenosiri la kutumia ni nenosiri lako la MUG.
 #else
-Unapoingia wakati ujao, weka nenosiri lako la sasa kama "nenosiri la ndani" la lazima.
-#end
+   • Ingia kwa "$auth_provider_name" kwenye ukurasa wa kuingia.
 #end
 
 #if($new_user)
-Mfumo huo unapatikana kwenye tovuti hapa chini:
+Unapoingia kwa mara ya kwanza, weka nenosiri ulilopewa na msimamizi kama "nenosiri la ndani" linalohitajika.
+#else
+Utakapoingia tena, weka nenosiri lako la sasa kama "nenosiri la ndani" linalohitajika.
+#end
+#end
+
+#if($new_user)
+Mfumo unapatikana kwenye tovuti ifuatayo:
 
    $http_base_url
 
 #end
-MUHIMU: Akaunti hukuruhusu kusoma taarifa zinazoweza kumtambulisha mtu binafsi za masomo yaliyosajiliwa na watumiaji wa idara ya "$user_department". Ili kudumisha faragha ya data, vitambulisho vya akaunti vinapaswa kufichwa. Hutawahi kuulizwa kutoa kitambulisho kupitia barua pepe au seva zaidi ya "$http_domain_name".
+MUHIMU: Akaunti hii inakuruhusu kusoma taarifa zinazomtambulisha mtu binafsi za washiriki waliosajiliwa na watumiaji wa kituo "$user_department". Ili kulinda faragha ya data, siri za akaunti lazima zihifadhiwe kwa usiri. Hutaombwa kamwe kutoa siri za akaunti kupitia barua pepe au seva nyingine zaidi ya "$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end".
 
 Asante!
 
-Hii ni barua pepe iliyotokana na mfumo iliyoundwa tarehe $generated_on, inaweza kuwa imepitwa na wakati kwa sasa. Usijibu.
+Hii ni barua pepe iliyotolewa na mfumo mnamo $generated_on; inaweza kuwa imepitwa na wakati. Tafadhali usijibu.
 
------------------------------------------------ -------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Mfano: $instance_name
+Mfano wa mfumo: $instance_name

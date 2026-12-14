@@ -1,40 +1,40 @@
 Ezigbo $staff_firstname,
 
-Nke a bụ ọkwa maka mmemme a:
+nke a bụ ọkwa maka ihe omume na-esonụ:
 
    $type
 
-   • Ọnwụnwa:          $dutyrosterturn_trial_name
-   • Ọrụ sitere na:      $dutyrosterturn_start
-   • Ọrụ na:        $dutyrosterturn_stop
+   • Nnyocha:         $dutyrosterturn_trial_name
+   • Oge ọrụ site na: $dutyrosterturn_start
+   • Oge ọrụ ruo:     $dutyrosterturn_stop
 
-   • kalenda:       $dutyrosterturn_calendar
-   • Aha ọrụ:     $dutyrosterturn_title
-   • Gaa na:          $dutyrosterturn_visitscheduleitem_name
+   • Kalenda:         $dutyrosterturn_calendar
+   • Aha oge ọrụ:     $dutyrosterturn_title
+   • Nleta:           $dutyrosterturn_visitscheduleitem_name
 
-   • Ndị ọrụ:          $dutyrosterturn_staff_name
+   • Onye ọrụ:        $dutyrosterturn_staff_name
 #if($notification.dutyRosterTurn.selfAllocatable)
-   • ikenye onwe ya.
+   • Onye ọrụ nwere ike ịkenye onwe ya.
 #else
-   • Enweghị oke nke onwe.
+   • Enweghị ịkenye onwe ọrụ.
 #end
 
-   • gbanwetụrụ: #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+   • Gbanwere:        #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
 
 
-Okwu ọrụ:
+Nkọwa oge ọrụ:
 
 $dutyrosterturn_comment
 
-Ihe omume dị mkpa ma nwee ike ịgbanwe ruo mgbe oyi gwụchara. Enwere ike nweta nlebanya ọhụrụ na saịtị dị n'okpuru:
+Ọrụ enyere bụ iwu, ọ nwere ike ịgbanwe ruo mgbe emechiri ya kpam kpam. Nchịkọta nke ọhụrụ kacha dị na saịtị a:
 
    $http_base_url/trial/dutyRosterSchedule.jsf
 
 Daalụ!
 
-Nke a bụ usoro ewepụtara email emebere na $generated_on, ọ nwere ike bụrụ ihe ochie ugbu a. azaghachila.
+Nke a bụ e-mail e mepụtara n'onwe ya na $generated_on; ọ nwere ike ịdị ochie n'oge a. Ejila zaghachi.
 
-------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Ihe atụ: $instance_name
+Instance: $instance_name

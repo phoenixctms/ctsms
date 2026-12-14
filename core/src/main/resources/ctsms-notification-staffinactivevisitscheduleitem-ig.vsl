@@ -1,33 +1,33 @@
-Ezigbo $visitscheduleitem_trial_name onye otu ikpe ma ọ bụ onye nlekọta nke $staff_name,
+Ezigbo onye otu nnyocha $visitscheduleitem_trial_name ma ọ bụ onye na-elekọta $staff_name,
 
-Nke a bụ ọkwa maka mmemme a:
+nke a bụ ọkwa maka ihe omume na-esonụ:
 
    $type
 
-   • Ọnwụnwa:      $visitscheduleitem_trial_name
-   • Gaa na:      $visitscheduleitem_name
+   • Nnyocha:       $visitscheduleitem_trial_name
+   • Nleta:         $visitscheduleitem_name
 #if($visit_schedule_item_day_date)
-   • Ụbọchị:       $visit_schedule_item_day_date
+   • Ụbọchị:        $visit_schedule_item_day_date
 #else
-   • Gaa na: $visitscheduleitem_start
-   • Gaa na:   $visitscheduleitem_stop
+   • Nleta site na: $visitscheduleitem_start
+   • Nleta ruo:     $visitscheduleitem_stop
 #end
 
-   • Ọnụ ụzọ:  $inactive_staff_limit
+   • Oke:           $inactive_staff_limit
 
-$inactive_staff.size() ndị ọrụ N/A:
+$inactive_staff.size() ndị ọrụ adịghị:
 
 #foreach($employee in $inactive_staff)
    • $employee.name
 #end
 
-Biko kwadebe na/ma ọ bụ mee ihe kwesịrị ekwesị.
+Biko kwadebe ma ọ bụ were usoro kwesịrị ekwesị.
 
 Daalụ!
 
-Nke a bụ usoro ewepụtara email emebere na $generated_on, ọ nwere ike bụrụ ihe ochie ugbu a. azaghachila.
+Nke a bụ e-mail e mepụtara n'onwe ya na $generated_on; ọ nwere ike ịdị ochie n'oge a. Ejila zaghachi.
 
-------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Ihe atụ: $instance_name
+Instance: $instance_name
