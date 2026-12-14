@@ -6860,10 +6860,11 @@ public class TrialServiceImpl
 		return topmost;
 	}
 
-	// the user of a person for the account creator: the first unlocked one (by id), else the first one
+	// the user of a person for the account creator: the newest unlocked one (highest id, an older account is often left
+	// over, e.g. a local one before an LDAP one), else the newest one
 	private static User getAccountUser(Staff staff) {
 		ArrayList<User> users = new ArrayList<User>(staff.getAccounts());
-		Collections.sort(users, new EntityIDComparator<User>(false));
+		Collections.sort(users, new EntityIDComparator<User>(true));
 		Iterator<User> it = users.iterator();
 		while (it.hasNext()) {
 			User user = it.next();
