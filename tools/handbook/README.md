@@ -153,6 +153,9 @@ Copy `template/index.html`. Rules that worked:
 tools/handbook/pdf.sh <handbook folder> <handbook folder>/<trial>-phoenix-handbook.pdf
 ```
 
+A page that holds several languages (see Translations) is printed once per language:
+`pdf.sh <handbook folder> <handbook folder>/<lang>/<file>.pdf <lang>`.
+
 Then commit to the configuration repository and upload the folder with the upload script kept there.
 Rebuild the PDF after every change of the page.
 
@@ -166,7 +169,9 @@ find it where they work. Two things decide whether a site user sees it:
 
 ### Translations
 
-One folder per language. Take every button, tab and message name from the language bundles of the
+One address for all languages: the page holds every language, shows the browser language by default
+and has a language dropdown (in `config-medunigraz`: one source page per language in `src/`, pictures in
+`<lang>/img`, `handbooks/build.py` builds the page). Take every button, tab and message name from the language bundles of the
 application, not from a free translation, and retake the pictures with the test user switched to that
 language (the step files work unchanged if they find elements by id). Field titles and questionnaires
 are only translated if the trial setup has translations for them.
