@@ -1,30 +1,30 @@
-Eyin $trial_name omo egbe idanwo tabi omo egbe Dept. $trial_department,
+Olùfẹ́ ọ̀wọ́n ọmọ ẹgbẹ́ ìwádìí $trial_name tàbí ọmọ ẹgbẹ́ ibùdó $trial_department,
 
-eyi jẹ iwifunni fun iṣẹlẹ atẹle:
+èyí ni ìkéde fún ìṣẹ̀lẹ̀ tó tẹ̀lé yìí:
 
    $type
 
-   • Koodu idanwo:   $trial_name
-   • Akọle idanwo:  $trial_title
-   • Ẹka iwadii:  $trial_department
+   • Kóòdù ìwádìí: $trial_name
+   • Àkọlé ìwádìí: $trial_title
+   • Ibùdó ìwádìí: $trial_department
 
-   • Ipo idanwo: $trial_status
+   • Ipò ìwádìí:   $trial_status
 #if($notification.trial.status.lockdown)
-   • Titiipa: ko si iyipada siwaju sii ti idanwo ati awọn igbasilẹ ti o somọ.
+   • Ìdádúró ìyípadà: kò sí àtúnṣe mọ́ sí ìwádìí àti àwọn àkọsílẹ̀ tó so mọ́ ọn.
 #end
 #if(!$notification.trial.status.lockdown && $notification.trial.inquiryValueInputEnabled)
-   • Awọn igbewọle iye ibeere ti ṣiṣẹ.
+   • A ti mú ìtẹ̀ ìdáhùn ìbéèrè ṣiṣẹ́.
 #else
-   • Awọn igbewọle iye ibeere jẹ alaabo.
+   • A ti dá ìtẹ̀ ìdáhùn ìbéèrè dúró.
 #end
 
-Jọwọ mura ati/tabi ṣe awọn iṣe ti o yẹ.
+Jọ̀wọ́ ṣe ìmúrasílẹ̀ àti/tàbí gbé ìgbésẹ̀ tó yẹ.
 
-E dupe!
+Ẹ ṣé!
 
-Eyi jẹ imeeli ti ipilẹṣẹ eto ti a ṣẹda lori $generated_on, o le jẹ ti igba atijọ ni asiko yii. Maṣe dahun.
+Ímeèlì tí ẹ̀rọ ṣẹ̀dá ni èyí ní $generated_on; ó lè ti di ògbólógbòó láàrín àkókò yìí. Ẹ má ṣe dáhùn.
 
-------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Apeere: $instance_name
+Ìgbékalẹ̀: $instance_name

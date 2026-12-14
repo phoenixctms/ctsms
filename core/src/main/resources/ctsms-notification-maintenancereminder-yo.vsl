@@ -1,26 +1,26 @@
-Eyin #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+Olùfẹ́ ọ̀wọ́n #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
 
-eyi jẹ iwifunni fun iṣẹlẹ atẹle:
+èyí ni ìkéde fún ìṣẹ̀lẹ̀ tó tẹ̀lé yìí:
 
    $type
 
-   • Oja:       $maintenancescheduleitem_inventory_name
-   • Ẹka Oja: $maintenancescheduleitem_inventory_department
-   • Ologbo oja .:  $maintenancescheduleitem_inventory_category
+   • Ohun-èlò:           $maintenancescheduleitem_inventory_name
+   • Ibùdó ohun-èlò:     $maintenancescheduleitem_inventory_department
+   • Ìsọ̀rí ohun-èlò:     $maintenancescheduleitem_inventory_category
 
-   • Akọle: '$notification.maintenanceScheduleItem.title'
-   • Iru:            $maintenancescheduleitem_type
-   • Ọjọ:            $maintenancescheduleitem_nextrecurrence
+   • Àkọlé:              '$notification.maintenanceScheduleItem.title'
+   • Irú:                $maintenancescheduleitem_type
+   • Ọjọ́:                $maintenancescheduleitem_nextrecurrence
 
-   • Olubasọrọ ile-iṣẹ: $maintenancescheduleitem_companycontact_name
+   • Olùbáṣepọ̀ ilé-iṣẹ́: $maintenancescheduleitem_companycontact_name
 
-Jọwọ mura ati/tabi ṣe awọn iṣe ti o yẹ.
+Jọ̀wọ́ ṣe ìmúrasílẹ̀ àti/tàbí gbé ìgbésẹ̀ tó yẹ.
 
-E dupe!
+Ẹ ṣé!
 
-Eyi jẹ imeeli ti ipilẹṣẹ eto ti a ṣẹda lori $generated_on, o le jẹ ti igba atijọ ni asiko yii. Maṣe dahun.
+Ímeèlì tí ẹ̀rọ ṣẹ̀dá ni èyí ní $generated_on; ó lè ti di ògbólógbòó láàrín àkókò yìí. Ẹ má ṣe dáhùn.
 
-------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Apeere: $instance_name
+Ìgbékalẹ̀: $instance_name

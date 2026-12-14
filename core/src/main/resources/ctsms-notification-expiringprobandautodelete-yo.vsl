@@ -1,29 +1,29 @@
-Eyin egbe ti Dept. $proband_department,
+Olùfẹ́ ọ̀wọ́n ọmọ ẹgbẹ́ ibùdó $proband_department,
 
-eyi jẹ iwifunni fun iṣẹlẹ atẹle:
+èyí ni ìkéde fún ìṣẹ̀lẹ̀ tó tẹ̀lé yìí:
 
    $type
 
-   • Proband: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Olùkópa:                 #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
-   • Ẹka ile-iṣẹ Proband:     $proband_department
-   • Ẹka Proband:        $proband_category
+   • Ibùdó olùkópa:           $proband_department
+   • Ìsọ̀rí olùkópa:           $proband_category
 
-   • Ti ṣeto piparẹ:    $proband_autodeletedeadline
+   • Ìparẹ́ tí a ṣètò:         $proband_autodeletedeadline
 
-   • Olumulo ti o kẹhin:      $proband_modifieduser_identity_name
-   • Igba ti a ṣe atunṣe kẹhin: $proband_modifiedtimestamp
+   • Àmì àkókò àtúnṣe ìkẹ́yìn: $proband_modifiedtimestamp
+   • Olùlò àtúnṣe ìkẹ́yìn:     #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
-Laisi ifọwọsi ifitonileti ti proband, yiyọ igbasilẹ naa nilo lati ṣe imuse aṣiri data lati le daabobo data ifura ti proband ati ju alaye idanimọ tikalararẹ silẹ. Nitorina piparẹ ko le ṣe yiyi pada.
+Láìsí ìfọwọ́sí tí a ṣàlàyé fún olùkópa, yíyọ àkọsílẹ̀ kúrò pọn dandan láti mú ìpamọ́ ìkọ̀kọ̀ dátà ṣẹ, kí a lè dáàbò bo dátà ìkọ̀kọ̀ olùkópa àti láti pa ìwífún tó lè dá ènìyàn mọ̀ rẹ́. Nítorí náà, a kò lè dá ìparẹ́ yìí padà.
 
-Jọwọ mura ati/tabi ṣe awọn iṣe ti o yẹ.
+Jọ̀wọ́ ṣe ìmúrasílẹ̀ àti/tàbí gbé ìgbésẹ̀ tó yẹ.
 
-E dupe!
+Ẹ ṣé!
 
-Eyi jẹ imeeli ti ipilẹṣẹ eto ti a ṣẹda lori $generated_on, o le jẹ ti igba atijọ ni asiko yii. Maṣe dahun.
+Ímeèlì tí ẹ̀rọ ṣẹ̀dá ni èyí ní $generated_on; ó lè ti di ògbólógbòó láàrín àkókò yìí. Ẹ má ṣe dáhùn.
 
-------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Apeere: $instance_name
+Ìgbékalẹ̀: $instance_name

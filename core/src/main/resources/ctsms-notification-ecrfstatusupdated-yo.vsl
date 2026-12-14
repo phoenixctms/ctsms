@@ -1,46 +1,46 @@
-Eyin $ecrfstatusentry_listentry_trial_name omo egbe idanwo tabi omo egbe Dept. $ecrfstatusentry_listentry_trial_department,
+Olùfẹ́ ọ̀wọ́n ọmọ ẹgbẹ́ ìwádìí $ecrfstatusentry_listentry_trial_name tàbí ọmọ ẹgbẹ́ ibùdó $ecrfstatusentry_listentry_trial_department,
 
-eyi jẹ iwifunni fun iṣẹlẹ atẹle:
+èyí ni ìkéde fún ìṣẹ̀lẹ̀ tó tẹ̀lé yìí:
 
    $type
 
-   • Idanwo:                $ecrfstatusentry_listentry_trial_name
-   • Ẹka idanwo:     $ecrfstatusentry_listentry_trial_department
-   • Proband: #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+   • Ìwádìí:               $ecrfstatusentry_listentry_trial_name
+   • Ibùdó ìwádìí:         $ecrfstatusentry_listentry_trial_department
+   • Olùkópa:              #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
 
    • eCRF:                 $ecrf_repeat_name
 #if($notification.ecrfStatusEntry.listEntry.group)
-   • Ẹgbẹ Proband:        $notification.ecrfStatusEntry.listEntry.group.title
+   • Ẹgbẹ́ olùkópa:         $notification.ecrfStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfStatusEntry.visit)
-   • Ṣabẹwo:                $notification.ecrfStatusEntry.visit.title
+   • Ìbẹ̀wò:                $notification.ecrfStatusEntry.visit.title
 #end
 
-   • ipo eCRF:          $ecrfstatusentry_status
+   • Ipò eCRF:             $ecrfstatusentry_status
 #if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
-   • Afọwọsi igbewọle:     $ecrfstatusentry_validationresponsemsg
-   • Aago Ifọwọsi: $ecrfstatusentry_validationtimestamp
+   • Àyẹ̀wò ìtẹ̀síwájú dátà: $ecrfstatusentry_validationresponsemsg
+   • Àmì àkókò àyẹ̀wò:      $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
    • $ecrfstatusentry_validationresponsemsg
-   • Aami akoko:            $ecrfstatusentry_validationtimestamp
+   • Àmì àkókò:            $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
-   • Ifọwọsi igbewọle ni isunmọtosi.
+   • Àyẹ̀wò ìtẹ̀síwájú dátà ń dúró.
 #end
 
-   • Títúnṣe: #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+   • Ìṣàtúnṣe:             #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
 
 
 #if(!$notification.ecrfStatusEntry.status.done)
-Jọwọ tẹsiwaju pẹlu awọn igbesẹ atẹle lati pari titẹsi data eCRF.
+Jọ̀wọ́ tẹ̀síwájú pẹ̀lú àwọn ìgbésẹ̀ tó kàn láti parí ìtẹ̀ dátà eCRF sínú ètò.
 #else
-Akọsilẹ data eCRF ti pari.
+Ìtẹ̀ dátà eCRF sínú ètò ti parí.
 #end
 
-E dupe!
+Ẹ ṣé!
 
-Eyi jẹ imeeli ti ipilẹṣẹ eto ti a ṣẹda lori $generated_on, o le jẹ ti igba atijọ ni asiko yii. Maṣe dahun.
+Ímeèlì tí ẹ̀rọ ṣẹ̀dá ni èyí ní $generated_on; ó lè ti di ògbólógbòó láàrín àkókò yìí. Ẹ má ṣe dáhùn.
 
-------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Apeere: $instance_name
+Ìgbékalẹ̀: $instance_name

@@ -1,26 +1,26 @@
-Eyin $visitscheduleitem_trial_name omo egbe idanwo tabi omo egbe Dept. $visitscheduleitem_trial_department,
+Olùfẹ́ ọ̀wọ́n ọmọ ẹgbẹ́ ìwádìí $visitscheduleitem_trial_name tàbí ọmọ ẹgbẹ́ ibùdó $visitscheduleitem_trial_department,
 
-eyi jẹ iwifunni fun iṣẹlẹ atẹle:
+èyí ni ìkéde fún ìṣẹ̀lẹ̀ tó tẹ̀lé yìí:
 
    $type
 
-   • Idanwo:         $visitscheduleitem_trial_name
-   • Ṣabẹwo:         $visitscheduleitem_name
-   • Ṣabẹwo lati:    $visitscheduleitem_start
-   • Ṣabẹwo si:      $visitscheduleitem_stop
+   • Ìwádìí:      $visitscheduleitem_trial_name
+   • Ìbẹ̀wò:       $visitscheduleitem_name
+   • Ìbẹ̀wò láti: $visitscheduleitem_start
+   • Ìbẹ̀wò dé:    $visitscheduleitem_stop
 #if($notification.proband)
 
-   • Proband: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Olùkópa:     #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
 #end
 
-Jọwọ mura ati/tabi ṣe awọn iṣe ti o yẹ.
+Jọ̀wọ́ ṣe ìmúrasílẹ̀ àti/tàbí gbé ìgbésẹ̀ tó yẹ.
 
-E dupe!
+Ẹ ṣé!
 
-Eyi jẹ imeeli ti ipilẹṣẹ eto ti a ṣẹda lori $generated_on, o le jẹ ti igba atijọ ni asiko yii. Maṣe dahun.
+Ímeèlì tí ẹ̀rọ ṣẹ̀dá ni èyí ní $generated_on; ó lè ti di ògbólógbòó láàrín àkókò yìí. Ẹ má ṣe dáhùn.
 
-------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Apeere: $instance_name
+Ìgbékalẹ̀: $instance_name

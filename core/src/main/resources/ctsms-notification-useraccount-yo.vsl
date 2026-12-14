@@ -1,37 +1,41 @@
-Eyin $user_identity_firstname,
+Olùfẹ́ ọ̀wọ́n $user_identity_firstname,
 
-akọọlẹ ${application.abbreviation} rẹ ti jẹ #if($new_user)da#{else}yi pada#end.
+A ti #if($new_user)ṣẹ̀dá#{else}ṣàtúnṣe#end àkọọ́lẹ̀ ${application.abbreviation} yín.
 
-   • Orukọ olumulo:   $user_name
+   • Orúkọ olùlò: $user_name
 #if($local_auth_method)
 #if($new_user)
-   • Alakoso yoo sọ fun ọ nipa ọrọ igbaniwọle gangan.
+   • Alábòójútó yóò sọ ọ̀rọ̀ aṣínà gidi fún yín.
 #else
-   • Ọrọigbaniwọle ko yipada.
+   • Ọ̀rọ̀ aṣínà kò yí padà.
 #end
-#elseif($ldap_auth_method)
-   • Ọrọigbaniwọle lati lo jẹ ọrọ igbaniwọle MUG rẹ.
-
-#if($new_user)
-Nigbati o ba wọle fun igba akọkọ, tẹ ọrọ igbaniwọle ti a fun nipasẹ alabojuto gẹgẹbi “ọrọ igbaniwọle agbegbe” dandan.
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
+   • Ọ̀rọ̀ aṣínà tí ẹ ó lò ni ọ̀rọ̀ aṣínà MUG yín.
 #else
-Nigbati o ba wọle ni akoko atẹle, tẹ ọrọ igbaniwọle lọwọlọwọ rẹ sii bi “ọrọ igbaniwọle agbegbe” ti o jẹ dandan.
-#end
+   • Wọlé pẹ̀lú "$auth_provider_name" ní ojú-ìwé ìwọlé.
 #end
 
 #if($new_user)
-Eto naa wa ni aaye ni isalẹ:
+Nígbà ìwọlé àkọ́kọ́, ẹ tẹ ọ̀rọ̀ aṣínà tí alábòójútó fún yín sí "ọ̀rọ̀ aṣínà àdúgbò" tó pọn dandan.
+#else
+Nígbà ìwọlé tó kàn, ẹ tẹ ọ̀rọ̀ aṣínà yín lọ́wọ́lọ́wọ́ sí "ọ̀rọ̀ aṣínà àdúgbò" tó pọn dandan.
+#end
+#end
+
+#if($new_user)
+Ètò náà wà ní ojú-ìwé tó wà nísàlẹ̀ yìí:
 
    $http_base_url
 
 #end
-PATAKI: Apamọ naa n gba ọ laaye lati ka alaye idanimọ ti ara ẹni ti awọn koko-ọrọ ti a forukọsilẹ nipasẹ awọn olumulo ti ẹka "$user_department". Lati ṣetọju aṣiri data, awọn iwe-ẹri akọọlẹ ni lati tọju ni ikọkọ. A ko ni beere lọwọ rẹ lati pese awọn iwe-ẹri nipasẹ imeeli tabi olupin yatọ si "$http_domain_name".
+PÀTÀKÌ: Àkọọ́lẹ̀ yìí jẹ́ kí ẹ lè ka ìwífún tó lè dá ènìyàn mọ̀ ti àwọn olùkópa tí àwọn olùlò ibùdó "$user_department" forúkọ sílẹ̀. Láti dáàbò bo ìpamọ́ ìkọ̀kọ̀ dátà, ẹ gbọ́dọ̀ pa ìwé ẹ̀rí àkọọ́lẹ̀ mọ́ ní ìkọ̀kọ̀. A kò ní béèrè ìwé ẹ̀rí yín láéláé nípasẹ̀ ímeèlì tàbí ẹ̀rọ olùpèsè mìíràn yàtọ̀ sí "$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end".
 
-E dupe!
+Ẹ ṣé!
 
-Eyi jẹ imeeli ti ipilẹṣẹ eto ti a ṣẹda lori $generated_on, o le jẹ ti igba atijọ ni asiko yii. Maṣe dahun.
+Ímeèlì tí ẹ̀rọ ṣẹ̀dá ni èyí ní $generated_on; ó lè ti di ògbólógbòó láàrín àkókò yìí. Ẹ má ṣe dáhùn.
 
-------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Apeere: $instance_name
+Ìgbékalẹ̀: $instance_name

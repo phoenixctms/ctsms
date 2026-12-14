@@ -1,30 +1,30 @@
-Eyin $visitscheduleitem_trial_name omo egbe idanwo tabi omo egbe Dept. $probandstatusentry_proband_department,
+Olùfẹ́ ọ̀wọ́n ọmọ ẹgbẹ́ ìwádìí $visitscheduleitem_trial_name tàbí ọmọ ẹgbẹ́ ibùdó $probandstatusentry_proband_department,
 
-eyi jẹ iwifunni fun iṣẹlẹ atẹle:
+èyí ni ìkéde fún ìṣẹ̀lẹ̀ tó tẹ̀lé yìí:
 
    $type
 
-   • Proband: #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+   • Olùkópa:        #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
 
-   • Dept.: $probandstatusentry_proband_department
-   • Ologbo Proband.:  $probandstatusentry_proband_category
+   • Ibùdó olùkópa: $probandstatusentry_proband_department
+   • Ìsọ̀rí olùkópa: $probandstatusentry_proband_category
 
-   • Iru ipo:   $probandstatusentry_type
-   • Ipo lati:   $probandstatusentry_start
-   • Ipo si:     $probandstatusentry_stop
+   • Irú ipò:        $probandstatusentry_type
+   • Ipò láti:       $probandstatusentry_start
+   • Ipò dé:         $probandstatusentry_stop
 
-   • Idanwo:         $visitscheduleitem_trial_name
-   • Ṣabẹwo:         $visitscheduleitem_name
-   • Ṣabẹwo lati:    $visitscheduleitem_start
-   • Ṣabẹwo si:      $visitscheduleitem_stop
+   • Ìwádìí:        $visitscheduleitem_trial_name
+   • Ìbẹ̀wò:         $visitscheduleitem_name
+   • Ìbẹ̀wò láti:    $visitscheduleitem_start
+   • Ìbẹ̀wò dé:      $visitscheduleitem_stop
 
-Jọwọ mura ati/tabi ṣe awọn iṣe ti o yẹ.
+Jọ̀wọ́ ṣe ìmúrasílẹ̀ àti/tàbí gbé ìgbésẹ̀ tó yẹ.
 
-E dupe!
+Ẹ ṣé!
 
-Eyi jẹ imeeli ti ipilẹṣẹ eto ti a ṣẹda lori $generated_on, o le jẹ ti igba atijọ ni asiko yii. Maṣe dahun.
+Ímeèlì tí ẹ̀rọ ṣẹ̀dá ni èyí ní $generated_on; ó lè ti di ògbólógbòó láàrín àkókò yìí. Ẹ má ṣe dáhùn.
 
-------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Apeere: $instance_name
+Ìgbékalẹ̀: $instance_name
