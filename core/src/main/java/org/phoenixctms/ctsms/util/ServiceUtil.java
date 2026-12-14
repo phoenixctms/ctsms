@@ -4172,14 +4172,14 @@ public final class ServiceUtil {
 				File file = filesIt.next();
 				if (fileName.equals(file.getFileName())) {
 					if (result != null) {
-						throw L10nUtil.initServiceException(ServiceExceptionCodes.PUBLIC_FILE_PATH_AMBIGUOUS, path, trial.getName());
+						throw L10nUtil.initServiceException(ServiceExceptionCodes.PUBLIC_FILE_PATH_AMBIGUOUS, path, Long.toString(trial.getId()));
 					}
 					result = file;
 				}
 			}
 		}
 		if (result == null) {
-			throw L10nUtil.initServiceException(ServiceExceptionCodes.PUBLIC_FILE_PATH_NOT_FOUND, path, trial.getName());
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.PUBLIC_FILE_PATH_NOT_FOUND, path, Long.toString(trial.getId()));
 		}
 		return result;
 	}
