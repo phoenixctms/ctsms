@@ -102,6 +102,8 @@ eval H.unmark()
 - Explore with `eval` steps that print what is on the page (`H.btns()`, `H.inputs()`, `H.tabs()`,
   `H.msgs()`, `H.rows(tableId)`, `H.text()`), then write the step file of the picture.
 - `H.mark(element, '1')` draws the numbered marker the text refers to as `<span class="pin">1</span>`.
+  The page is shown without a scroll bar, so a marker stays on its element in a region screenshot; still
+  check on every picture that each box encloses its whole target.
 - `shotel` cuts a region (a form, a dialog) instead of the whole window; pictures of 1400 px width or less
   stay readable in the PDF.
 - One browser per user who is logged in at the same time (another `HB_PORT`), e.g. site user and monitor.
