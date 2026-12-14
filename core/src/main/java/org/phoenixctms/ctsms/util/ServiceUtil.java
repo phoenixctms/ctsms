@@ -2466,6 +2466,25 @@ public final class ServiceUtil {
 		return passwordDao.create(password);
 	}
 
+	/**
+	 * A password with an OTP type but without an authenticator secret gets one. For passwords from before
+	 * {@link #createPassword} made sure of it: they stayed without a secret until the next password change, so a logon
+	 * from an untrusted host asked for a code that could not match. Called at the logon, where the plain password
+	 * (the key of the secret) is known. The caller saves the password.
+	 *
+	 * @return true if a secret was created
+	 */
+	public static boolean createMissingOtpSecret(Password password, String plainPassword) throws Exception {
+		if (password == null || password.getOtpType() == null || plainPassword == null
+				|| (password.getEncryptedOtpSecret() != null && password.getEncryptedOtpSecret().length > 0)) {
+			return false;
+		}
+		OTPAuthenticator otpAuthenticator = OTPAuthenticator.getInstance(password.getOtpType());
+		CryptoUtil.encryptOtpSecret(password, plainPassword, otpAuthenticator.createOtpSecret());
+		password.setShowOtpRegistrationInfo(otpAuthenticator.hasOtpRegistrationInfo());
+		return true;
+	}
+
 	public static PasswordOutVO createPassword(boolean resetLogons, boolean resetOtpSecret, Password password, User user, Timestamp timestamp, Password lastPassword,
 			String plainNewPassword,
 			String plainDepartmentPassword,

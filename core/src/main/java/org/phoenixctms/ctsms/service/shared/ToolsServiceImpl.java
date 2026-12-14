@@ -171,6 +171,8 @@ import org.phoenixctms.ctsms.vo.VisitScheduleItemOutVO;
 public class ToolsServiceImpl
 		extends ToolsServiceBase {
 
+	private final static org.slf4j.Logger logger = org.slf4j.LoggerFactory.getLogger(ToolsServiceImpl.class);
+
 	private static HashSet<Long> createSendDepartmentStaffCategorySet(NotificationType notificationType) {
 		Collection<StaffCategory> sendDepartmentStaffCategories = notificationType.getSendDepartmentStaffCategories();
 		HashSet<Long> result = new HashSet<Long>(sendDepartmentStaffCategories.size());
@@ -1149,8 +1151,12 @@ public class ToolsServiceImpl
 			lastPassword = authenticator.authenticate(auth, true, CoreUtil.getServiceMethodName(ToolsService.class, "logon"));
 			user = lastPassword.getUser();
 			now = lastPassword.getLastSuccessfulLogonTimestamp();
-			lastPasswordVO = passwordDao.toPasswordOutVO(lastPassword);
 			UserContext userContext = CoreUtil.getUserContext();
+			// an old password without authenticator secret gets it now (saved below):
+			if (ServiceUtil.createMissingOtpSecret(lastPassword, userContext.getPlainPassword())) {
+				logger.info("authenticator secret created for the password of user {} (it had none)", user.getName());
+			}
+			lastPasswordVO = passwordDao.toPasswordOutVO(lastPassword);
 			// a remembered device of the user needs no 2FA:
 			boolean effectiveOtp = lastPassword.isEnable2fa() && auth.isOtpRequired() && !userContext.isTrustedDevice();
 			lastPasswordVO.setOtpRequired(effectiveOtp);

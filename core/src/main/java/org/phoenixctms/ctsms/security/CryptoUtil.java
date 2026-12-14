@@ -307,9 +307,16 @@ public final class CryptoUtil {
 		password.setPasswordIv(cipherText.getIv());
 		password.setPasswordSalt(salt);
 		password.setEncryptedPassword(cipherText.getCipherText());
+		encryptOtpSecret(password, plainPassword, otpSecret);
+	}
+
+	/**
+	 * The authenticator secret of a password, encrypted with the password (null: none).
+	 */
+	public static void encryptOtpSecret(Password password, String plainPassword, String otpSecret) throws Exception {
 		if (otpSecret != null) {
-			salt = createSalt();
-			cipherText = encryptValue(salt, plainPassword, otpSecret);
+			byte[] salt = createSalt();
+			CipherText cipherText = encryptValue(salt, plainPassword, otpSecret);
 			password.setOtpSecretIv(cipherText.getIv());
 			password.setOtpSecretSalt(salt);
 			password.setEncryptedOtpSecret(cipherText.getCipherText());
