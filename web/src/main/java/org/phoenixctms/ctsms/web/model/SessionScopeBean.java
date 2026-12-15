@@ -235,7 +235,6 @@ public class SessionScopeBean implements FilterItemsStore {
 	private boolean oidcSubmit;
 	private boolean otpRequired;
 	private String authenticationFailedMessage;
-	private MenuModel userMenuModel;
 	private final ColumnManagementBean columnManager;
 	// increases whenever the settings of the logged in user change, so pages rendered with the old settings are reloaded (SettingsVersionPhaseListener):
 	private long settingsVersion;
@@ -1111,7 +1110,7 @@ public class SessionScopeBean implements FilterItemsStore {
 	}
 
 	public synchronized MenuModel getUserMenuModel() {
-		return userMenuModel;
+		return createUserMenuModel();
 	}
 
 	public synchronized String getUsername() {
@@ -1142,7 +1141,6 @@ public class SessionScopeBean implements FilterItemsStore {
 
 	private void initSets() {
 		resetChangePasswordInputs();
-		loadUserMenuModel();
 		filterBooleans = null;
 		filterInverseBooleans = null;
 		filterInputFieldTypes = null;
@@ -1332,8 +1330,12 @@ public class SessionScopeBean implements FilterItemsStore {
 		return true;
 	}
 
-	private void loadUserMenuModel() {
-		userMenuModel = new DefaultMenuModel();
+	/**
+	 * A new model for each menu bar: its menu items are components of the view that shows them, so one view must not get the items of another
+	 * (two windows of a session rendering at the same time moved them between their menu bars: IndexOutOfBoundsException).
+	 */
+	private MenuModel createUserMenuModel() {
+		MenuModel userMenuModel = new DefaultMenuModel();
 		if (logon != null && !otpRequired) {
 			int menuItemLabelClipMaxLength = Settings.getInt(SettingCodes.MENU_ITEM_LABEL_CLIP_MAX_LENGTH, Bundle.SETTINGS, DefaultSettings.MENU_ITEM_LABEL_CLIP_MAX_LENGTH);
 			Submenu userMenu = new Submenu();
@@ -1502,6 +1504,7 @@ public class SessionScopeBean implements FilterItemsStore {
 			logoutMenuItem.setId("logoutMenuItem");
 			userMenu.getChildren().add(logoutMenuItem);
 		}
+		return userMenuModel;
 	}
 
 	private static String currentSessionId() {
