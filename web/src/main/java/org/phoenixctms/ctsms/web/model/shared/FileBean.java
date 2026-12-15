@@ -80,6 +80,7 @@ public class FileBean extends ManagedBeanBase {
 			MassMailOutVO massMailVO = out.getMassMail();
 			ProbandOutVO probandVO = out.getProband();
 			in.setActive(out.getActive());
+			in.setAllDepartments(out.getAllDepartments());
 			in.getDepartmentIds().clear();
 			Iterator it = out.getDepartments().iterator();
 			while (it.hasNext()) {
@@ -111,6 +112,7 @@ public class FileBean extends ManagedBeanBase {
 	public static void initFileDefaultValues(FileInVO in, Long entityId, FileModule module) {
 		if (in != null) {
 			in.setActive(Settings.getBoolean(SettingCodes.FILE_ACTIVE_PRESET, Bundle.SETTINGS, DefaultSettings.FILE_ACTIVE_PRESET));
+			in.setAllDepartments(false);
 			in.getDepartmentIds().clear();
 			in.setPublicFile(Settings.getBoolean(SettingCodes.FILE_PUBLIC_PRESET, Bundle.SETTINGS, DefaultSettings.FILE_PUBLIC_PRESET));
 			in.setComment(Messages.getString(MessageCodes.FILE_COMMENT_PRESET));

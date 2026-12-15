@@ -322,6 +322,10 @@ public class FileServiceImpl
 		}
 	}
 
+	private static boolean isVisibleToDepartment(File file, User user) {
+		return file.isAllDepartments() || file.getDepartments().contains(user.getDepartment());
+	}
+
 	private void checkActivePermission(File file) throws ServiceException {
 		//if (!file.isActive()) {
 		User user = CoreUtil.getUser();
@@ -334,7 +338,7 @@ public class FileServiceImpl
 							PermissionProfile.INVENTORY_MASTER_ALL_DEPARTMENTS,
 							PermissionProfile.INVENTORY_DETAIL_ALL_DEPARTMENTS,
 							PermissionProfile.INVENTORY_VIEW_ALL_DEPARTMENTS)) {
-						if (!file.isActive() || !file.getDepartments().contains(user.getDepartment())) {
+						if (!file.isActive() || !isVisibleToDepartment(file, user)) {
 							throw L10nUtil.initServiceException(ServiceExceptionCodes.FILE_NOT_ACTIVE, file.getId().toString());
 						}
 					}
@@ -344,7 +348,7 @@ public class FileServiceImpl
 							PermissionProfile.STAFF_MASTER_ALL_DEPARTMENTS,
 							PermissionProfile.STAFF_DETAIL_ALL_DEPARTMENTS,
 							PermissionProfile.STAFF_VIEW_ALL_DEPARTMENTS)) {
-						if (!file.isActive() || !file.getDepartments().contains(user.getDepartment())) {
+						if (!file.isActive() || !isVisibleToDepartment(file, user)) {
 							throw L10nUtil.initServiceException(ServiceExceptionCodes.FILE_NOT_ACTIVE, file.getId().toString());
 						}
 					}
@@ -354,7 +358,7 @@ public class FileServiceImpl
 							PermissionProfile.COURSE_MASTER_ALL_DEPARTMENTS,
 							PermissionProfile.COURSE_DETAIL_ALL_DEPARTMENTS,
 							PermissionProfile.COURSE_VIEW_ALL_DEPARTMENTS)) {
-						if (!file.isActive() || !file.getDepartments().contains(user.getDepartment())) {
+						if (!file.isActive() || !isVisibleToDepartment(file, user)) {
 							throw L10nUtil.initServiceException(ServiceExceptionCodes.FILE_NOT_ACTIVE, file.getId().toString());
 						}
 					}
@@ -364,7 +368,7 @@ public class FileServiceImpl
 							PermissionProfile.TRIAL_MASTER_ALL_DEPARTMENTS,
 							PermissionProfile.TRIAL_DETAIL_ALL_DEPARTMENTS,
 							PermissionProfile.TRIAL_VIEW_ALL_DEPARTMENTS)) {
-						if (!file.isActive() || !file.getDepartments().contains(user.getDepartment())) {
+						if (!file.isActive() || !isVisibleToDepartment(file, user)) {
 							throw L10nUtil.initServiceException(ServiceExceptionCodes.FILE_NOT_ACTIVE, file.getId().toString());
 						}
 					}
@@ -374,7 +378,7 @@ public class FileServiceImpl
 							PermissionProfile.PROBAND_MASTER_ALL_DEPARTMENTS,
 							PermissionProfile.PROBAND_DETAIL_ALL_DEPARTMENTS,
 							PermissionProfile.PROBAND_VIEW_ALL_DEPARTMENTS)) {
-						if (!file.isActive() || !file.getDepartments().contains(user.getDepartment())) {
+						if (!file.isActive() || !isVisibleToDepartment(file, user)) {
 							throw L10nUtil.initServiceException(ServiceExceptionCodes.FILE_NOT_ACTIVE, file.getId().toString());
 						}
 					}
@@ -384,7 +388,7 @@ public class FileServiceImpl
 							PermissionProfile.MASS_MAIL_MASTER_ALL_DEPARTMENTS,
 							PermissionProfile.MASS_MAIL_DETAIL_ALL_DEPARTMENTS,
 							PermissionProfile.MASS_MAIL_VIEW_ALL_DEPARTMENTS)) {
-						if (!file.isActive() || !file.getDepartments().contains(user.getDepartment())) {
+						if (!file.isActive() || !isVisibleToDepartment(file, user)) {
 							throw L10nUtil.initServiceException(ServiceExceptionCodes.FILE_NOT_ACTIVE, file.getId().toString());
 						}
 					}

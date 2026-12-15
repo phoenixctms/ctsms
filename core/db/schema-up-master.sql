@@ -1714,5 +1714,18 @@ if get_database_version() < '010901044' then
 
 end if;
 
+if get_database_version() < '010901045' then
+
+  -- hyperlinks and files shown to all sites, also to sites created later (the site list is then ignored);
+  -- existing ones keep their site lists:
+  alter table HYPERLINK add column ALL_DEPARTMENTS BOOLEAN not null default false;
+  alter table HYPERLINK alter ALL_DEPARTMENTS drop default;
+  alter table FILE add column ALL_DEPARTMENTS BOOLEAN not null default false;
+  alter table FILE alter ALL_DEPARTMENTS drop default;
+
+  perform set_database_version('010901045');
+
+end if;
+
 end
 $$;
