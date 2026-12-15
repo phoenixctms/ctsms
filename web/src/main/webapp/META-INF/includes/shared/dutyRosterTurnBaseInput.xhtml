@@ -30,7 +30,6 @@
 				completeMethod="#{dutyRosterTurnBean.completeCalendar}">
 				<p:ajax
 					onstart="setSupressWait()"
-					listener="#{dutyRosterTurnBean.handleCalendarSelect}"
 					event="itemSelect"
 					process="@this" />
 				<p:ajax
@@ -67,7 +66,6 @@
 				completeMethod="#{dutyRosterTurnBean.completeTitle}">
 				<p:ajax
 					onstart="setSupressWait()"
-					listener="#{dutyRosterTurnBean.handleTitleSelect}"
 					event="itemSelect"
 					process="@this" />
 				<p:ajax

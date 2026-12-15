@@ -24,8 +24,7 @@
 				global="#{autoCompleteGlobalCostType}"
 				scrollHeight="#{autoCompleteScrollHeightCostType}"
 				completeMethod="#{reimbursementBean.completeCostType}">
-				<p:ajax listener="#{reimbursementBean.handleCostTypeSelect}"
-					event="itemSelect" process="@this" />
+				<p:ajax event="itemSelect" process="@this" />
 				<p:ajax event="blur" process="@this" />
 			</p:autoComplete>
 			<p:tooltip rendered="#{enableTooltips}" for="costtype">

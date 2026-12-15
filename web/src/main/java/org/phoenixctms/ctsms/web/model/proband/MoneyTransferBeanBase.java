@@ -25,7 +25,6 @@ import org.phoenixctms.ctsms.web.model.PaymentMethodSelectorListener;
 import org.phoenixctms.ctsms.web.util.MessageCodes;
 import org.phoenixctms.ctsms.web.util.Messages;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.event.SelectEvent;
 
 public abstract class MoneyTransferBeanBase extends ManagedBeanBase implements PaymentMethodSelectorListener {
 
@@ -155,10 +154,6 @@ public abstract class MoneyTransferBeanBase extends ManagedBeanBase implements P
 		} else {
 			return Messages.getString(MessageCodes.CREATE_NEW_MONEY_TRANSFER);
 		}
-	}
-
-	public void handleCostTypeSelect(SelectEvent event) {
-		in.setCostType((String) event.getObject());
 	}
 
 	public void handleMethodChange() {
