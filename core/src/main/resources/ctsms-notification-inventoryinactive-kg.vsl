@@ -1,29 +1,29 @@
-Dear member of dept. $inventorystatusentry_inventory_department,
+Mbote, nsadi ya kisika $inventorystatusentry_inventory_department,
 
-this is a notification for the following event:
+yai kele nsangu sambu na kisalu yai:
 
    $type
 
-   • Inventory:       $inventorystatusentry_inventory_name
-   • Inventory dept.: $inventorystatusentry_inventory_department
-   • Inventory cat.:  $inventorystatusentry_inventory_category
+   • Inventaire:             $inventorystatusentry_inventory_name
+   • Kisika ya inventaire:   $inventorystatusentry_inventory_department
+   • Kategori ya inventaire: $inventorystatusentry_inventory_category
 
-   • Type:            $inventorystatusentry_type
+   • Mutindu:                $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • Originator:      $inventorystatusentry_originator_name
+   • Mutindisi:              $inventorystatusentry_originator_name
 #end
-   • From:            $inventorystatusentry_start
-   • To:              $inventorystatusentry_stop
+   • Kuyantika:              $inventorystatusentry_start
+   • Kumana:                 $inventorystatusentry_stop
 
-Comment:
+Ntendo:
 
 $inventorystatusentry_comment
 
-Please prepare and/or take appropriate actions.
+Yidika mpe/to sala bisalu ya mfunu.
 
-Thank you!
+Matondo!
 
-This is a system generated email created on $generated_on, it may be outdated in meantime. Do not reply.
+Yai kele e-mail ya sistemu ya salamama na $generated_on; lenda kuvanda ya ntama ntangu yai. Tinda mvutu ve.
 
 --------------------------------------------------------------
 ${application.abbreviation} ${application.version}

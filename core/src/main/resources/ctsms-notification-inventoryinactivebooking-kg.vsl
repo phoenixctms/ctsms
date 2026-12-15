@@ -1,41 +1,41 @@
-Dear $inventorybooking_onbehalfof_firstname,
+Mbote, $inventorybooking_onbehalfof_firstname,
 
-this is a notification for the following event:
+yai kele nsangu sambu na kisalu yai:
 
    $type
 
-   • Inventory:       $inventorybooking_inventory_name
-   • Inventory site: $inventorybooking_inventory_department
-   • Inventory cat.:  $inventorybooking_inventory_category
+   • Inventaire:             $inventorybooking_inventory_name
+   • Kisika ya inventaire:   $inventorybooking_inventory_department
+   • Kategori ya inventaire: $inventorybooking_inventory_category
 
-   • Status type:     $inventorystatusentry_type
+   • Mutindu ya mbanza:      $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • Originator:      $inventorystatusentry_originator_name
+   • Mutindisi:              $inventorystatusentry_originator_name
 #end
-   • Status from:     $inventorystatusentry_start
-   • Status to:       $inventorystatusentry_stop
+   • Mbanza, kuyantika:      $inventorystatusentry_start
+   • Mbanza, kumana:         $inventorystatusentry_stop
 
-   • Booking from:    $inventorybooking_start
-   • Booking to:      $inventorybooking_stop
+   • Kuvukisa, kuyantika:    $inventorybooking_start
+   • Kuvukisa, kumana:       $inventorybooking_stop
 
-   • For course:      $inventorybooking_course_name
-   • For trial:       $inventorybooking_trial_name
-   • For proband:     #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+   • Sambu na kursi:         $inventorybooking_course_name
+   • Sambu na ntadilu:       $inventorybooking_trial_name
+   • Sambu na muntu:         #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
 
 
-Status comment:
+Ntendo ya mbanza:
 
 $inventorystatusentry_comment
 
-Booking comment:
+Ntendo ya kuvukisa:
 
 $inventorybooking_comment
 
-Please prepare and/or take appropriate actions.
+Yidika mpe/to sala bisalu ya mfunu.
 
-Thank you!
+Matondo!
 
-This is a system generated email created on $generated_on, it may be outdated in meantime. Do not reply.
+Yai kele e-mail ya sistemu ya salamama na $generated_on; lenda kuvanda ya ntama ntangu yai. Tinda mvutu ve.
 
 --------------------------------------------------------------
 ${application.abbreviation} ${application.version}

@@ -1,24 +1,24 @@
-Dear #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+Mbote, #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
 
-this is a notification for the following event:
+yai kele nsangu sambu na kisalu yai:
 
    $type
 
-   • Inventory:       $maintenancescheduleitem_inventory_name
-   • Inventory site: $maintenancescheduleitem_inventory_department
-   • Inventory cat.:  $maintenancescheduleitem_inventory_category
+   • Inventaire:             $maintenancescheduleitem_inventory_name
+   • Kisika ya inventaire:   $maintenancescheduleitem_inventory_department
+   • Kategori ya inventaire: $maintenancescheduleitem_inventory_category
 
-   • Title:           '$notification.maintenanceScheduleItem.title'
-   • Type:            $maintenancescheduleitem_type
-   • Date:            $maintenancescheduleitem_nextrecurrence
+   • Zina:                   '$notification.maintenanceScheduleItem.title'
+   • Mutindu:                $maintenancescheduleitem_type
+   • Dati:                   $maintenancescheduleitem_nextrecurrence
 
-   • Company contact: $maintenancescheduleitem_companycontact_name
+   • Muntu ya kampani:       $maintenancescheduleitem_companycontact_name
 
-Please prepare and/or take appropriate actions.
+Yidika mpe/to sala bisalu ya mfunu.
 
-Thank you!
+Matondo!
 
-This is a system generated email created on $generated_on, it may be outdated in meantime. Do not reply.
+Yai kele e-mail ya sistemu ya salamama na $generated_on; lenda kuvanda ya ntama ntangu yai. Tinda mvutu ve.
 
 --------------------------------------------------------------
 ${application.abbreviation} ${application.version}

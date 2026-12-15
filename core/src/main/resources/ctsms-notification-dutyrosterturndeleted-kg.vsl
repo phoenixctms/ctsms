@@ -1,38 +1,38 @@
-Dear $staff_firstname,
+Mbote, $staff_firstname,
 
-this is a notification for the following event:
+yai kele nsangu sambu na kisalu yai:
 
    $type
 
-   • Trial:          $dutyrosterturn_trial_name
-   • Duty from:      $dutyrosterturn_start
-   • Duty to:        $dutyrosterturn_stop
+   • Ntadilu:          $dutyrosterturn_trial_name
+   • Kuyantika kisalu: $dutyrosterturn_start
+   • Kumana kisalu:    $dutyrosterturn_stop
 
-   • Calendar:       $dutyrosterturn_calendar
-   • Duty title:     $dutyrosterturn_title
-   • Visit:          $dutyrosterturn_visitscheduleitem_name
+   • Kalandriye:       $dutyrosterturn_calendar
+   • Zina ya kisalu:   $dutyrosterturn_title
+   • Visite:           $dutyrosterturn_visitscheduleitem_name
 
-   • Staff:          $dutyrosterturn_staff_name
+   • Nsadi:            $dutyrosterturn_staff_name
 #if($notification.dutyRosterTurn.selfAllocatable)
-   • Self allocable.
+   • Kupesa na yandi mosi lenda salama.
 #else
-   • No self allocation.
+   • Kupesa na yandi mosi ve.
 #end
 
-   • Modified:       #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+   • Sobama na:        #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
 
 
-Duty comment:
+Ntendo ya kisalu:
 
 $dutyrosterturn_comment
 
-Duty assignment are obligatory and may change until they are finally frozen. The up-to-date overview is accessible at the site below:
+Kupesa bisalu kele ya kukangisa mpe lenda soba tii yo kangama na nsuka. Kutala ya ntangu yai kele na adrese ya nsi:
 
    $http_base_url/trial/dutyRosterSchedule.jsf
 
-Thank you!
+Matondo!
 
-This is a system generated email created on $generated_on, it may be outdated in meantime. Do not reply.
+Yai kele e-mail ya sistemu ya salamama na $generated_on; lenda kuvanda ya ntama ntangu yai. Tinda mvutu ve.
 
 --------------------------------------------------------------
 ${application.abbreviation} ${application.version}
