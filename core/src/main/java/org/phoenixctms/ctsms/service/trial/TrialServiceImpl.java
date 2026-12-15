@@ -6896,9 +6896,6 @@ public class TrialServiceImpl
 		}
 		return last;
 	}
-		}
-		return users.size() > 0 ? users.get(0) : null;
-	}
 
 	// the first phone number of a person that gets notifications (SMS one-time codes), as EmailSender.getNotifyAddresses
 	private static String getSmsPhone(Staff staff) {
