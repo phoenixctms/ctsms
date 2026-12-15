@@ -1,0 +1,163 @@
+# English term | Lingala term(s) | note on usage (noun class, plural, when to keep the English/French word)
+# Language: standard Lingala as written in Kinshasa/Brazzaville, Latin script with the open vowels e-open and o-open (U+025B, U+0254), no tone marks and no diacritics except in loanwords. Established French/English technical terms stay where Lingala software and health texts keep them (eCRF, ID, PDF, CSV, XLS, e-mail, randomisation, inventaire, formation, fichier) and are then used consistently.
+# Address: polite plural "bino" is the formal form; never the familiar "yo" forms ("olingi", "ozali"). Buttons and menu commands use the bare imperative stem as in Lingala software: "Bomba" (Save), "Longola" (Delete), "Bakisa" (Add), "Fungola" (Open), "Pona" (Pick), "Luka" (Search), "Bimisa" (Export), "Kotisa" (Import), "Kanga" (Close), "Boya" (Cancel). Tooltips: "Fina bouton oyo mpo na kofungola boyekoli." Questions: "Bolingi kolongola ...?" or short "Kolongola ...?"; "Are you sure" = "Ondimi solo?" is avoided, use "Bondimi solo ete ...?". "Please ..." = "Bótya ..." / "Bópona ..." (one polite imperative, no extra "tosɛngi").
+# Messages that start lowercase in EN (exception and status texts composed into sentences) stay lowercase: "fichier esengami", "botali ezali malamu te".
+# Noun classes: mo-/ba- persons (mosaleli/basali, mosangani/basangani, molakisi/balakisi); mo-/mi- (motuna/mituna, motuya/mituya); e-/bi- (etuluku/bituluku, esika/bisika, ekomami/bikomami, elanga/bilanga); li-/ma- (lisanga/masanga, lisiti/malisiti); bo- (botali, bopimi, bofuti, bolongoli: the plural is identical, so with a count write "botali {0}"); loanwords take ba- in the plural ("ba-fichier", "ba-garde"). The connector "ya" is a separate word and is the same for all classes; never write "ya{0}" or "na{0}" glued to a placeholder. Put the noun before the placeholder: "mosangani {0}", "boyekoli {0}", "mosaleli {0}".
+# Placeholders: NEVER attach a prefix, suffix or concord to {0}, {1}, $variable. Rephrase with a noun first ("ID ya mosangani: {0}", "mosaleli {0} ayebani te").
+# Counts: no "(s)" or "(ba)" style brackets. After a count use the plural noun without brackets ("masanga {0}", "basangani: {0}"); in choice patterns write real singular/plural words: {1,choice,0#eteni moko te|1#eteni 1|1<biteni {1,number,integer}}.
+# Quotation marks: "..." (plain ASCII double quotes) around inserted values unless EN uses ''{0}'' (then keep the EN form). Trailing colons stay ASCII ":" with no space before. MF items: double every apostrophe (Lingala uses few; avoid words with an apostrophe).
+# Fixed: "Signup" / "Sign-Up" is a product/site name: keep exactly as the English text spells it (Signup/ePRO, Sign-Up), never translate it; put a noun before it ("site ya Signup", "portail ya Signup/ePRO").
+# Fixed: in the query agent prompts checkbox values stay the literals true / false (the parser reads only those); never "solo / lokuta" there.
+# Fixed: N/A means NOT AVAILABLE ("ezali te"), never "not applicable". Do not translate "proband" as "moto ya genetique", "mokandidat" or "mopesi"; the term is "mosangani ya boyekoli".
+Phoenix CTMS | Phoenix CTMS | product name, never translate
+clinical trial / trial | boyekoli ya kliniki / boyekoli | "boyekoli" (bo-, pl. same: "boyekoli {0}") in all labels ("nkombo ya boyekoli", "ezalela ya boyekoli"); "boyekoli ya kliniki" only where EN says clinical trial; never "bomeki", "bosambisi", "essai"
+proband | mosangani ya boyekoli; mosangani | mo-/ba-, pl. basangani ya boyekoli; the participant of a clinical trial (term of ICH GCP: "mosangani ya boyekoli ya kliniki"); short "mosangani" in column headers and short labels when the context is clear; course participants are also "mosangani" (with "ya formation"); never "proband", "moto oyo atuni", "mokandidat", "patient" (only where EN says patient: "pasiyan")
+site | site; esika ya boyekoli | e-/bi- ("esika ya boyekoli", pl. "bisika ya boyekoli") for the study centre; short and in tight labels "site" (loan, ba-site); never "departema", "kelasi", "biro", "service"
+staff | basali; moto/ebongiseli | "basali" (pl. of mosali) for the module/list and "mosali" for a person in running text; one staff record = "moto/ebongiseli"
+person / organisation | moto / ebongiseli | moto (mo-/ba-, pl. bato) / ebongiseli (e-/bi-, pl. bibongiseli)
+user | mosaleli | mo-/ba-, pl. basali ya logiciel only where basali (staff) could be confused, otherwise "basaleli"; the login account = "compte ya mosaleli"; never "mosali"
+team member | mosali ya lisanga | mo-/ba-, "lisanga ya boyekoli" = trial team (li-/ma-); role = "mokumba" (mo-/mi-); never "etuluku" (that is the proband group)
+investigator / study nurse / sponsor | mopimi ya boyekoli / infirmier(e) ya boyekoli / mosungi ya mbongo | principal investigator = "mopimi monene"; sponsor of the trial = "mosungi ya mbongo" (never "sponsor" alone for sponsoring type)
+employee | mosali | where EN says employee (staff flag)
+eCRF | eCRF | keep, never inflect or translate; grammar helper: "formulaire ya eCRF"; "ba-eCRF" pl. only if unavoidable, normally "eCRF" plus a counted noun
+eCRF field | elanga ya eCRF | e-/bi-, pl. bilanga ya eCRF; "elanga" = field in general
+eCRF section | eteni ya eCRF | e-/bi-, pl. biteni ya eCRF
+eCRF issue | bosengi ya ndimbola ya eCRF | bo-, data clarification request on an eCRF value; short "bosengi ya ndimbola" when the context is clear; never "likambo", "problème" or "query"
+Queries (eCRF issue type/column/queue, DE Rueckfragen) | motuna / mituna | mo-/mi-; the query issue type, its states and columns; distinct from the umbrella "bosengi ya ndimbola" (eCRF issue); "motuna" is used for nothing else (inquiries are "ankɛti"); input validation = "botali ya kokotisa"; annotation = "ndimbola ya mokomi" in short "ndimbola"
+eCRF status | ezalela ya eCRF | status is always "ezalela" (e-/bi-, pl. bizalela); status type = "lolenge ya ezalela"
+casebook / eCRF casebook | liboke ya ba-eCRF | li-/ma-, all eCRFs of a mosangani; "liboke ya ba-eCRF ya mosangani"; never "casebook", "buku"
+input field | elanga ya kokotisa | e-/bi-, pl. bilanga ya kokotisa; reusable field definition
+selection set value | motuya ya kopona | mo-/mi-, pl. mituya ya kopona; one option of a single/multiple choice field; "eponami" in tooltips is wrong (means "chosen")
+inquiry | ankɛti | loan from French enquete, ba-ankɛti; trial-specific form filled per mosangani outside visits; "inquiry value" = "motuya ya ankɛti"; NOT used for saved search queries
+proband list | liste ya basangani | loan "liste", pl. ba-liste; long "liste ya basangani ya boyekoli"
+proband list entry | ekomami ya liste ya basangani | e-/bi-; short "ekomami" when the context is clear
+proband list attribute | propriété ya liste ya basangani | loan "propriété", ba-propriété; never "elembo"
+proband list status / enrollment status | ezalela ya bokotisi | enroll = "kokotisa na boyekoli", enrolled = "akotisami na boyekoli", enrollment = "bokotisi"; inclusion/exclusion criteria = "kritɛrɛ ya bokotisi / bolongoli"
+visit | botali | bo-, plural identical ("botali {0}"); study visit; screening visit = "botali ya bopimi"; never "bomeki", "bokɛngi"
+visit schedule | programe ya botali | loan "programe", ba-programe
+visit schedule item | eteni ya programe ya botali | e-/bi-
+group (proband group) | etuluku | e-/bi-, pl. bituluku; trial arm/proband group; "ramo" is not used; "Group \ Visit" = "Etuluku \ Botali"; "no group" = "etuluku moko te"
+token (visit / group / visit schedule item token, DE Kuerzel) | kodi mokuse | short code, never a security token; label "Kodi mokuse"; never "elembo", "nkombo ya sɛkirite"; the mass mail recipient token = "kodi ya mozwi"; LLM tokens = "ba-token"; OTP/JWT unchanged
+randomization | randomisation | loan, never translated; verb "kosala randomisation", randomized = "erandomisami"; randomization list = "liste ya randomisation"; randomization code = "kodi ya randomisation"
+stratification | stratification | loan; stratum = "strate"; stratified randomization list = "liste ya randomisation ya stratification"
+unblinding / unblinded / code break | kofungola bobombi / bobombi efungwami / kofungola kodi | "bobombi" (bo-) = blinding; "Unblinding reason" = "Ntina ya kofungola bobombi"; never "kolakisa", "kolongola kodi"
+blinded (proband) | pseudonyme | a mosangani record without names (alias/ID only), same as EN "pseudonymous"; "<blinded>" = "<pseudonyme>"; never "ebombami" here; blinding of randomization data stays "bobombi"
+screening | bopimi | bo-; screened = "apimami"; screening visit = "botali ya bopimi"
+timeline / timeline event | nzela ya ntango / likambo ya nzela ya ntango | nzela (class 9/10, same plural) / likambo (li-/ma-, pl. makambo)
+duty roster / duty roster turn | lisiti ya ba-garde / garde | li-/ma- / loan "garde" (ba-garde); duty and shift are both "garde"; shift summary = "bokabuli ya ba-garde"; never "mokumba", "mosala" alone
+journal / journal entry | journal / ekomami ya journal | loan, ba-journal / e-/bi-; change log and notes per record; never "mokanda", "protocole"
+audit trail | nzela ya audit | eCRF data change history; never "audit trail"
+mass mail | e-mail ya bato mingi | bulk e-mail to probands; write "e-mail" with hyphen; recipient = "mozwi" (mo-/ba-), sending = "botindi"
+course / course participation | formation / bosangani na formation | loan "formation" (ba-formation) for the staff course; "kelasi" only in running text; participant = "mosangani"
+lecturer | molakisi | mo-/ba-, pl. balakisi
+CV (curriculum vitae) | CV | keep "CV" uninflected; "Show in CV" = "Lakisa na CV"
+training record | relevé ya formation | loan "relevé", ba-relevé (own term, distinct from the certificate "satifika"); training = "formation"
+inventory / booking | inventaire / réservation | loans (ba-inventaire, ba-réservation); "inventory item" = "eloko ya inventaire" (e-/bi-, pl. biloko)
+maintenance | bobateli | bo-; "maintenance schedule" = "programe ya bobateli"; maintenance item = "eteni ya bobateli"; never "bobongisi"
+reimbursement / money transfer | bozongisi mbongo / botindi mbongo | bo-; payments to basangani; "virement" only for an explicit bank transfer
+booked / open (reimbursement) | ekotisami / ekotisami te | "Total booked+open" = "Mobimba ekotisami+ekotisami te"; "open reimbursement" = "bozongisi mbongo ekotisami te"; never "efutami", "efungwami", "ebombami" for these states
+asset / cost type (reimbursement, DE Posten) | lolenge ya frais | "lolenge ya frais" (lo-/bi-... plural "ba-lolenge"); "<no asset>" = "<lolenge ya frais moko te>"; never "biloko", "nkita"
+tag (proband/staff/inventory/trial tag) | etikɛti | e-/bi-, pl. bitikɛti; "etikɛti ya mosangani", "etikɛti ya boyekoli"; never "elembo", "etiquette", "makambo ya mike"
+privacy consent | bondimi ya bobateli ya makambo ya moto | bo-; short "bondimi RGPD" only in tight column headers
+auto-delete | bolongoli ya otomatiki | bo-; "auto-delete deadline" = "ntango ya suka ya bolongoli ya otomatiki"
+permission profile | profil ya ndingisa | loan "profil", ba-profil; permission = "ndingisa" (class 9/10)
+criteria / criterion / query | kritɛrɛ / kritɛrɛ / boluki | loan "kritɛrɛ" (ba-kritɛrɛ) / "boluki" (bo-, from koluka); saved search query = "boluki ebombami"; never "motuna" (that is the eCRF issue type)
+job | mosala | mo-/mi-, pl. misala; "mosala ya sima" (background task) where ambiguous
+notification | boyebisi | bo-; reminder = "bokanisi" (bo-); "reminder period" = "eleko ya bokanisi"
+file / hyperlink | fichier / lien | loans (ba-fichier, ba-lien)
+signature (verify signature) | sinyatili / tala sinyatili | loan "sinyatili" (ba-sinyatili); button "Tala sinyatili"; sign = "kosinya", signed = "asinyami"; never "elembo"
+lockdown / locked | bokangi / ekangami | bo-; lock = "kokanga", unlock = "kofungola"; adjective "ekangami"
+alias | alias | keep (ba-alias); pseudonym of a mosangani
+Signup | Signup | product name, keep uninflected ("portail ya Signup")
+Signup/ePRO portal | portail ya Signup/ePRO | loan "portail" (ba-portail); never "instance"
+Signup/ePRO settings | ba-paramɛtrɛ ya Signup/ePRO | loan "paramɛtrɛ"
+self-registration | bokomisi nkombo ya moto moko | bo-
+# Recurring UI terms
+Save | Bomba | button; "Save timestamp" = "Elembo ya ntango ya bobombi"; saved = "ebombami"; "Saved value" = "Motuya oyo ebombami"
+Delete / deletion | Longola / bolongoli | "Marked for deletion" = "Etyami elembo mpo na kolongolama"; "Please leave a reason for deletion." = "Bótya ntina ya bolongoli."; remove from a list = "Longola na liste"
+Add | Bakisa | button; added = "ebakisami"
+Create new | Salá oyo ya sika | agree with noun: "Salá boyekoli ya sika", "Salá mosangani ya sika"; created = "esalami"
+Edit / Update | Bongisa / Sala sika | modified = "ebongisami"; "modified by" = "abongisi"; "cannot be changed" = "ekoki kobongisama te"
+View | Tala | permission "View ..." = "Kotala ..."; "Create/Edit/Delete" in permission names = "Kosala/Kobongisa/Kolongola"
+Open | Fungola | "Open eCRF as PDF" = "Fungola eCRF lokola PDF"
+Pick / Pick several | Pona / Pona mingi | picker = "bopono"; "Clear selected" = "Longola bopono"; "<select trial>" = "<pona boyekoli>"
+Search / Filter | Luka / Filtre | search (noun) = "boluki"; "Filter for ..." = "Filtre mpo na ..."; search results = "mbuma ya boluki"
+Export / Import | Bimisa / Kotisa | nouns "bobimisi / bokotisi"; keep format tokens (XLS, CSV)
+Load / Error loading ... | Bofunda / Libunga na bofunda ya ... | "Loading..." = "Ezali kofunda..."
+Reset / Refresh | Zongisa / Pesa sika | "Pesa sika" refreshes a view
+Cancel / Apply / Confirm | Boya / Salela / Ndimisa | confirmed = "endimisami"
+Upload / Download | Tinda fichier / Kamata | "Upload file" = "Tinda fichier"
+record | dosiye | loan, ba-dosiye; any stored data set ("dosiye ya mosangani")
+entry | ekomami | e-/bi-, pl. bikomami; log and list rows
+ID / external ID | ID / ID ya libanda | keep "ID" uninflected: "ID ya mosangani", "ID ya boyekoli"; "with ID {0}" = "na ID {0}"
+Click this button to ... | Fina bouton oyo mpo na ... | "Click this button to open the trial." = "Fina bouton oyo mpo na kofungola boyekoli."; "Click to ..." = "Fina mpo na ..."
+Do you want to ...? / Are you sure ...? | Bolingi ...? / Bondimi solo ete ...? | "Do you want to delete ...?" = "Bolingi kolongola ...?"
+... required / invalid ... | ... esengami / ... ezali malamu te | lowercase messages: "file required" = "fichier esengami"; "invalid visit" = "botali ezali malamu te"
+comment / title / name / description | ndimbola / ntina ya mokanda / nkombo / ndimbola | "comment" = "komentɛrɛ" where EN means a free comment; name = "nkombo"; first name = "nkombo ya liboso"; last name = "nkombo ya libota"; zip code = "kodi postale"
+date / timestamp / due date | mokolo / elembo ya ntango / mokolo ya suka | "Real timestamp" = "Elembo ya ntango ya solo"; min./max. timestamp = "elembo ya ntango ya mike / monene"
+start / stop | ebandeli / nsuka | time-span labels "Start*:" = "Ebandeli*:", "Stop:" = "Nsuka:"; verbs (start a job) = "kobanda / kotelema"
+validity period / period | eleko ya kokoma na ntina / eleko | eleko = class 5/6? (e-/bi-: bileko)
+status type | lolenge ya ezalela |
+active / inactive | ezali na mosala / ezali na mosala te | "active user" = "mosaleli oyo azali na mosala"
+system message | nsango ya système | class 9/10
+template / preset | modèle / ndenge ya liboso | loan "modèle" (ba-modèle); preset = default value of a field
+e-mail / password | e-mail / mot de passe | loans; e-mail address = "adresse ya e-mail"
+calendar / preview | kalandriye / botali ya liboso | loan "kalandriye"
+Yes / No | Iyo / Te |
+# Review decisions (settled up front)
+Conflicts (collisions filter/column) | ba-conflit | time overlaps; tooltip "Ebimisi kotalela ba-conflit ya ntango"; never "bitumbu", "bokabwani"
+Query Builder / query designer / Query Agent | Mobongisi ya boluki / mobongisi ya boluki / Ajan ya boluki | "Apply to query builder" = "Salela na mobongisi ya boluki"; query label = "nkombo ya boluki"
+criterion / criterion property / tie (conjunction) / restriction (comparison operator) | kritɛrɛ / propriété ya kritɛrɛ / bokangani / opérateur ya kokokanisa | tie = AND/OR link between criteria ("bokangani"); restriction = comparison operator (equal, greater ...); a database join in agent prompts = "jointure", never "bokangani"
+originator (inventory status, DE Auftraggeber) | mobandi | mo-/ba-; never "mosungi" (sponsor), "mokomi"
+proxy (responsible person) | mosalisi ya esika | "Mokambi (mosalisi ya esika)"; never "mopesi"
+beacon | beacon | label "Beacon"; web beacon = "beacon (elembo ya web)"
+voucher | bon | loan, ba-bon; never "tikɛ", "kupɔ"
+sponsoring (type) | bosungi ya mbongo / lolenge ya bosungi | bo-
+charge | frais / mbongo | maintenance: "frais"; "Total charge" (eCRF) = "Frais ya mobimba"; amount = "motuya"; "(in {0})" = "(na {0})"
+pay-off | bofuti | bo-; "Open pay-off" = "Fungola bofuti"; a payoff record (money transfer) = "bozongisi mbongo"
+holidays / holiday shifts | mikolo ya kopema / ba-garde ya mikolo ya kopema |
+status item | ekomami ya ezalela | "ekomami ya ezalela ya inventaire"; N/A status item = "ekomami ya ezalela "ezali te""
+parent (inventory/staff/user/timeline event) | ya likolo | "Inventaire ya likolo", "Mosaleli ya likolo"; column "Parent" = "Ya likolo"; never "tata", "mobotisi", "moboti"
+form (of a repeatable eCRF, inquiry/proband list form) | formulaire | loan, ba-formulaire; "Bakisa formulaire", "formulaire ya ankɛti"
+mode (visit schedule) | ndenge | "ndenge ya mokolo"; randomization mode = "ndenge ya randomisation"
+count labels after a number ("N item(s)", list headers, "picked") | plural noun, no brackets | "masanga {0}", "basangani: {0}"; never "(s)" or "(ba)"
+duty assigned / unassigned / self-allocation | garde epesami / garde epesami te / bomipesi ya garde | self-allocation = "bomipesi" (komipesa, to assign oneself); "Assign duty to active person" = "Pesa garde na moto oyo azali na mosala"
+verify (eCRF) / confirm | kotalola, etalolami / kondimisa, endimisami | eCRF verification and "sign-up (verified)" = etalolami; password/registration/e-mail confirmation = bondimisi; "Verify signature" stays "Tala sinyatili"
+category | lolenge | all record/query/inquiry categories; only ICD-10/OPS code categories stay "groupe"
+certificate (course) | satifika ya kosilisa formation | short "satifika" where EN says just "Certificate"; never "satifika ya formation" (that was the training record, now "relevé ya formation")
+visit appointments | bokaboli ya ba-botali | appointment = "bokaboli"; visit type = "lolenge ya botali"
+preset (input field, dialogs) | ndenge ya liboso | "Ndenge ya liboso ya motango mobimba"; dialogs "Kosalela ndenge ya liboso ...?"
+multiple occupancy | bosalelami ya mingi | inventory and staff
+participation status | ezalela ya bosangani |
+allocable (staff) | akoki kopesama | never "akoki kokabolama"
+rating | nota | loan "nota" (score); max. rating = "nota ya likolo"; never "bosambisi" (judgement)
+trial title | ntina ya boyekoli | trial name/code = "nkombo / kodi ya boyekoli" as EN says
+validation error message | nsango ya libunga ya botali |
+progress (eCRF, sending, enrollment) | bokendi liboso | bo-; "eCRF progress" = "Bokendi liboso ya eCRF" (never "ntango"); "send progress" = "Bokendi liboso ya botindi"; never "bokɛngi" (that is authentication)
+identity provider / authentication method | mopesi ya bokɛngi ya moto / ndenge ya bokɛngi |
+CC / BCC | CC / BCC | keep
+MIME type | lolenge ya MIME | MIME upper case
+subject identification code list (SICL) | liste ya ba-kodi ya basangani |
+true / false in query agent prompts | true / false | literal values, the query parser reads only true/false; never "solo / lokuta"
+# Review decisions (consistency review of the parallel translation)
+2-factor authentication (2FA) | bokɛngi ya mbala mibale (2FA) | also in the e-mail templates; never "bokɛngi na bandambo 2", "bokɛngi ya mitambo 2", "2 facteur"
+validate / input validation | kosala botali ya kokotisa / botali ya kokotisa | never the bare visit word "botali" for "Validate"; validated = "botali ya kokotisa esalemi"; not validated = "botali ya kokotisa esalemi te"; "kotalola" is only for verify (eCRF verification)
+series (eCRF section series, series flag) | serie | loan, ba-serie; "elembo ya serie", "eteni ya serie"; never "molongo"/"milongo" (those are row/rows)
+row / column / line | molongo (pl. milongo) / kolona / molongo | never "ligne", "colonne", "molɔngɔ"; multi-line text = "makomi ya milongo mingi"
+revision (eCRF, code lists) | revision | never "Version", "Révision"
+effective date | mokolo ya kokoma na ntina | same family as the validity period "eleko ya kokoma na ntina"; never "mokolo ya kosala/kosalema/bosalelami"
+state/province | provɛnsi | "Eteni ya provɛnsi ya adrɛsi ya posita"
+Are you sure? (end of a confirmation dialog) | Bondimi solo ete bolingi kokoba? | one wording in every dialog, never bare "Bondimi solo?"
+"IC signed" and other quoted enrollment status names | exactly the status type name | ic_signed = "IC esinyami", completed = "esili", acceptance = "bondimi", candidate = "akoki kokotisama"; eCRF status complete = "mobimba"
+survey status (customer survey of the trial) | ezalela ya sondage | distinct from inquiry ("ankɛti")
+blocking period | eleko ya bopekisi | never "bokangi" (that is lockdown)
+question (input field title, inquiry question) | question / ba-question | never "motuna" (that is the eCRF issue type "Queries")
+title | ntina ya mokanda | also for X title: "ntina ya mokanda ya boyekoli / CV / eCRF / elanga ya kokotisa / etuluku / botali"; "Titre" only for the academic title
+N/A | ezali te | literal "N/A" only where EN keeps a technical token; types "N/A" = "ezali te"; "N/A status item" = ekomami ya ezalela "ezali te"
+conflicts tooltip | Pesa nzela na kotanga ba-conflit/bokokani ya ntango (ntango ya eyano ekoli molai). | one wording for "Enable calculating time overlaps/conflicts (increased response times)."
+confirm identity with the password | Bótya mot de passe ya bino mpo na kondimisa bomoto na bino. | signing dialogs
+Language name "English" | Lingɛlɛsa | "ya liboso / Lingɛlɛsa" = "default / English", quoted exactly in the l10n locales tooltip
+loans with ba- | ba-données, ba-dosiye, ba-informations, ba-mot de passe | always with hyphen, never "ba données"
+decimal | décimale | "motuya ya décimale"
+Signup / sign-up | as the English text spells it | "Signup" vs "Sign-Up" vs "sign-up" copied from EN
+query agent prompts | polite "bino", criterion names quoted exactly | e.g. "Na liste ya basangani ya boyekoli", "Kopona - motuya", "Motuya ya fichier - nkombo ya fichier", "lokola (ba-majuscule/minuscule ezali na ntina te)"; headings Ntina ya mokanda: / Ndimbola: / Likanisi: equal the search_query_text_llm_*_heading items

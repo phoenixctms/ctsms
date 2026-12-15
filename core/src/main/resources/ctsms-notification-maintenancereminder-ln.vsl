@@ -1,26 +1,26 @@
-Ndeko #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+Mbote #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
 
-oyo ezali liyebisi mpo na likambo oyo elandi:
+oyo ezali boyebisi mpo na likambo oyo elandi:
 
    $type
 
-   • Inventaire:       $maintenancescheduleitem_inventory_name
-   • Departema ya inventaire: $maintenancescheduleitem_inventory_department
-   • Inventaire cat.:  $maintenancescheduleitem_inventory_category
+   • Inventaire:            $maintenancescheduleitem_inventory_name
+   • Site ya inventaire:    $maintenancescheduleitem_inventory_department
+   • Lolenge ya inventaire: $maintenancescheduleitem_inventory_category
 
-   • Titre: '$notification.maintenanceScheduleItem.title'
-   • Lolenge:            $maintenancescheduleitem_type
-   • Mokolo:            $maintenancescheduleitem_nextrecurrence
+   • Ntina:   '$notification.maintenanceScheduleItem.title'
+   • Lolenge: $maintenancescheduleitem_type
+   • Mokolo:  $maintenancescheduleitem_nextrecurrence
 
-   • Contact ya entreprise: $maintenancescheduleitem_companycontact_name
+   • Contact ya société: $maintenancescheduleitem_companycontact_name
 
-Tosɛngi yo omibongisa mpe/to osala makambo oyo ebongi.
+Bólengela mpe/to bósala makambo oyo esengeli.
 
-Matondi!
+Matondi mingi!
 
-Oyo ezali email oyo esalemi na système oyo esalemi na $generated_on, ekoki kozala dépassé entre temps. Koyanola te.
+Oyo ezali e-mail oyo système esali na $generated_on, ekoki kozala ya kala na ntango oyo. Bópesa eyano te.
 
--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Ndakisa: $instance_name
+Instance: $instance_name

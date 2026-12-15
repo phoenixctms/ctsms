@@ -1,26 +1,26 @@
-Ndeko $courseparticipationstatusentry_staff_firstname,
+Mbote $courseparticipationstatusentry_staff_firstname,
 
-oyo ezali liyebisi mpo na likambo oyo elandi:
+oyo ezali boyebisi mpo na likambo oyo elandi:
 
    $type
 
-   • Liteya:              $courseparticipationstatusentry_course_name
-   • Titre ya CV ya cours:     $courseparticipationstatusentry_course_cvtitle
-   • Departema ya mateya:   $courseparticipationstatusentry_course_department
-   • Lolenge ya mateya:     $courseparticipationstatusentry_course_category
+   • Formation:                $courseparticipationstatusentry_course_name
+   • Ntina ya formation na CV: $courseparticipationstatusentry_course_cvtitle
+   • Site ya formation:        $courseparticipationstatusentry_course_department
+   • Lolenge ya formation:     $courseparticipationstatusentry_course_category
 
-   • Nsuka ya mateya:          $courseparticipationstatusentry_course_stop
-   • Bosilisi ya bosolo: $courseparticipationstatusentry_course_expiration
+   • Nsuka ya formation:                $courseparticipationstatusentry_course_stop
+   • Nsuka ya eleko ya kokoma na ntina: $courseparticipationstatusentry_course_expiration
 
-Tosɛngi yo okende mpo na kokomisa nkombo mpo na cours ya kozongisa sika oyo ebongi:
+Bókota awa mpo na komikomisa na formation ya kozongela oyo ebongi:
 
-   $http_base_url/basali/ezali kosilaBolakisi ya bosangani.jsf
+   $http_base_url/staff/expiringParticipationOverview.jsf
 
-Matondi!
+Matondi mingi!
 
-Oyo ezali email oyo esalemi na système oyo esalemi na $generated_on, ekoki kozala dépassé entre temps. Koyanola te.
+Oyo ezali e-mail oyo système esali na $generated_on, ekoki kozala ya kala na ntango oyo. Bópesa eyano te.
 
--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Ndakisa: $instance_name
+Instance: $instance_name

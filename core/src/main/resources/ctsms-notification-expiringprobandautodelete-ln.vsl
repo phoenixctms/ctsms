@@ -1,29 +1,29 @@
-Ndeko mosangani ya site $proband_department, .
+Mbote, mosali ya site $proband_department,
 
-oyo ezali liyebisi mpo na likambo oyo elandi:
+oyo ezali boyebisi mpo na likambo oyo elandi:
 
    $type
 
-   • Proband: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Mosangani: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
-   • Departema ya Proband:     $proband_department
-   • Catégorie ya proband:        $proband_category
+   • Site ya mosangani:    $proband_department
+   • Lolenge ya mosangani: $proband_category
 
-   • Kolongolama oyo ebongisami:    $proband_autodeletedeadline
+   • Bolongoli etyami: $proband_autodeletedeadline
 
-   • Mosaleli ya nsuka oyo abongolamaki:      $proband_modifieduser_identity_name
-   • Elembo ya ngonga oyo ebongwani ya nsuka: $proband_modifiedtimestamp
+   • Elembo ya ntango ya bobongisi ya suka: $proband_modifiedtimestamp
+   • Mosaleli abongisi na suka:             #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
-Kozanga ndingisa ya proband oyo eyebisami, kolongola dossier esengeli mpo na kosalela bomoto ya ba données mpo na kobatela ba données sensibles ya proband mpe kobwaka ba informations oyo ekoki koyeba moto. Yango wana suppression moko ekoki kozongisama sima te.
+Soki mosangani ya boyekoli apesi bondimi te, bolongoli ya dosiye esengeli mpo na kobatela makambo ya moto, kobatela makambo ya mosangani oyo ezali na ntina makasi mpe kolongola makambo oyo ekoki kolakisa moto. Yango wana bolongoli ekoki kozongisama te.
 
-Tosɛngi yo omibongisa mpe/to osala makambo oyo ebongi.
+Bólengela mpe/to bósala makambo oyo esengeli.
 
-Matondi!
+Matondi mingi!
 
-Oyo ezali email oyo esalemi na système oyo esalemi na $generated_on, ekoki kozala dépassé entre temps. Koyanola te.
+Oyo ezali e-mail oyo système esali na $generated_on, ekoki kozala ya kala na ntango oyo. Bópesa eyano te.
 
--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Ndakisa: $instance_name
+Instance: $instance_name

@@ -1,26 +1,26 @@
-Ndeko $visitscheduleitem_trial_name membre ya équipe ya procès to membre ya site $visitscheduleitem_trial_department, .
+Mbote, mosali ya lisanga ya boyekoli $visitscheduleitem_trial_name to mosali ya site $visitscheduleitem_trial_department,
 
-oyo ezali liyebisi mpo na likambo oyo elandi:
+oyo ezali boyebisi mpo na likambo oyo elandi:
 
    $type
 
-   • Kosambisa:         $visitscheduleitem_trial_name
-   • Kotala:         $visitscheduleitem_name
-   • Kotala uta na:    $visitscheduleitem_start
-   • Kotala na:      $visitscheduleitem_stop
+   • Boyekoli:   $visitscheduleitem_trial_name
+   • Botali:     $visitscheduleitem_name
+   • Botali uta: $visitscheduleitem_start
+   • Botali tii: $visitscheduleitem_stop
 #if($notification.proband)
 
-   • Proband: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Mosangani: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
 #end
 
-Tosɛngi yo omibongisa mpe/to osala makambo oyo ebongi.
+Bólengela mpe/to bósala makambo oyo esengeli.
 
-Matondi!
+Matondi mingi!
 
-Oyo ezali email oyo esalemi na système oyo esalemi na $generated_on, ekoki kozala dépassé entre temps. Koyanola te.
+Oyo ezali e-mail oyo système esali na $generated_on, ekoki kozala ya kala na ntango oyo. Bópesa eyano te.
 
--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Ndakisa: $instance_name
+Instance: $instance_name

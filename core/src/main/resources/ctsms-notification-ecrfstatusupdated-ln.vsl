@@ -1,46 +1,46 @@
-Ndeko $ecrfstatusentry_listentry_trial_name membre ya équipe ya procès to membre ya site $ecrfstatusentry_listentry_trial_department, .
+Mbote, mosali ya lisanga ya boyekoli $ecrfstatusentry_listentry_trial_name to mosali ya site $ecrfstatusentry_listentry_trial_department,
 
-oyo ezali liyebisi mpo na likambo oyo elandi:
+oyo ezali boyebisi mpo na likambo oyo elandi:
 
    $type
 
-   • Kosambisa:                $ecrfstatusentry_listentry_trial_name
-   • Departema ya bosambisami:     $ecrfstatusentry_listentry_trial_department
-   • Proband: #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+   • Boyekoli:         $ecrfstatusentry_listentry_trial_name
+   • Site ya boyekoli: $ecrfstatusentry_listentry_trial_department
+   • Mosangani:        #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
 
    • eCRF:                 $ecrf_repeat_name
 #if($notification.ecrfStatusEntry.listEntry.group)
-   • Lisanga ya Proband:        $notification.ecrfStatusEntry.listEntry.group.title
+   • Etuluku ya mosangani: $notification.ecrfStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfStatusEntry.visit)
-   • Kotala:                $notification.ecrfStatusEntry.visit.title
+   • Botali:               $notification.ecrfStatusEntry.visit.title
 #end
 
-   • Ezalela ya eCRF:          $ecrfstatusentry_status
+   • Ezalela ya eCRF:            $ecrfstatusentry_status
 #if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
-   • Bondimi ya bokotisi:     $ecrfstatusentry_validationresponsemsg
-   • Elembo ya ntango ya bondimi: $ecrfstatusentry_validationtimestamp
+   • Botali ya kokotisa:         $ecrfstatusentry_validationresponsemsg
+   • Elembo ya ntango ya botali: $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
    • $ecrfstatusentry_validationresponsemsg
-   • Elembo ya ngonga:            $ecrfstatusentry_validationtimestamp
+   • Elembo ya ntango:           $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
-   • Validation ya entrée ezali kozela.
+   • Botali ya kokotisa ezali kozela.
 #end
 
-   • Ebongwani: #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+   • Abongisi: #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
 
 
 #if(!$notification.ecrfStatusEntry.status.done)
-Svp koba na ba étapes oyo elandi pona kosilisa bokotisi ya ba données ya eCRF.
+Bókoba na matambe oyo elandi mpo na kosilisa bokotisi ya makambo ya eCRF.
 #else
-Bokotisi ya ba données ya eCRF esili.
+Bokotisi ya makambo ya eCRF esilaki.
 #end
 
-Matondi!
+Matondi mingi!
 
-Oyo ezali email oyo esalemi na système oyo esalemi na $generated_on, ekoki kozala dépassé entre temps. Koyanola te.
+Oyo ezali e-mail oyo système esali na $generated_on, ekoki kozala ya kala na ntango oyo. Bópesa eyano te.
 
--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Ndakisa: $instance_name
+Instance: $instance_name
