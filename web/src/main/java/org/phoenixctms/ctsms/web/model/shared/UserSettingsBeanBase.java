@@ -29,7 +29,6 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.event.SelectEvent;
 import org.primefaces.event.UnselectEvent;
 
 public abstract class UserSettingsBeanBase extends ManagedBeanBase {
@@ -73,12 +72,6 @@ public abstract class UserSettingsBeanBase extends ManagedBeanBase {
 
 	public TimeZoneVO getTimeZone() {
 		return timeZone;
-	}
-
-	public void handleTimeZoneSelect(SelectEvent event) {
-	}
-
-	public void handleTimeZoneUnselect(UnselectEvent event) {
 	}
 
 	protected abstract void initSpecificSets();

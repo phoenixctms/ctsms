@@ -69,10 +69,8 @@
 				var="timezone" itemValue="#{timezone}" itemLabel="#{timezone.name}"
 				converter="ctsms.TimeZone">
 
-				<p:ajax process="@this" event="itemSelect"
-					listener="#{bean.handleTimeZoneSelect}" />
-				<p:ajax process="@this" event="itemUnselect"
-					listener="#{bean.handleTimeZoneUnselect}" />
+				<p:ajax process="@this" event="itemSelect" />
+				<p:ajax process="@this" event="itemUnselect" />
 			</p:autoComplete>
 
 

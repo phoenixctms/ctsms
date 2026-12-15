@@ -25,7 +25,6 @@ import org.phoenixctms.ctsms.web.util.DateUtil;
 import org.phoenixctms.ctsms.web.util.MessageCodes;
 import org.phoenixctms.ctsms.web.util.Messages;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.event.SelectEvent;
 
 public abstract class InventoryBookingBeanBase extends ManagedBeanBase {
 
@@ -213,10 +212,6 @@ public abstract class InventoryBookingBeanBase extends ManagedBeanBase {
 
 	public String getTrialName() {
 		return WebUtil.trialIdToName(in.getTrialId());
-	}
-
-	public void handleCalendarSelect(SelectEvent event) {
-		in.setCalendar((String) event.getObject());
 	}
 
 	protected abstract void initIn();

@@ -28,8 +28,6 @@ import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 import org.primefaces.context.RequestContext;
-import org.primefaces.event.SelectEvent;
-import org.primefaces.event.UnselectEvent;
 
 public abstract class ProbandListEntryBeanBase extends ManagedBeanBase {
 
@@ -396,12 +394,6 @@ public abstract class ProbandListEntryBeanBase extends ManagedBeanBase {
 		} else {
 			this.group = null;
 		}
-	}
-
-	public void handleGroupSelect(SelectEvent event) {
-	}
-
-	public void handleGroupUnselect(UnselectEvent event) {
 	}
 
 	private void loadProbandGroup() {

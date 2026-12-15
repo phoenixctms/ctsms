@@ -121,10 +121,8 @@
 					itemValue="#{group}"
 					itemLabel="#{group.vo.token}"
 					converter="ctsms.ProbandGroup">
-					<p:ajax process="@this" event="itemSelect"
-						listener="#{probandListBean.handleGroupSelect}" />
-					<p:ajax process="@this" event="itemUnselect"
-						listener="#{probandListBean.handleGroupUnselect}" />
+					<p:ajax process="@this" event="itemSelect" />
+					<p:ajax process="@this" event="itemUnselect" />
 					<p:column>
 						<h:outputText
 							value="#{group.vo.token}" />

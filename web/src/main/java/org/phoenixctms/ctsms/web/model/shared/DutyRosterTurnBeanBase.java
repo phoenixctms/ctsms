@@ -32,7 +32,6 @@ import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
 import org.phoenixctms.ctsms.web.util.WebUtil;
-import org.primefaces.event.SelectEvent;
 
 public abstract class DutyRosterTurnBeanBase extends ManagedBeanBase {
 
@@ -316,14 +315,6 @@ public abstract class DutyRosterTurnBeanBase extends ManagedBeanBase {
 			visitScheduleItems = new ArrayList<SelectItem>();
 		}
 		return visitScheduleItems;
-	}
-
-	public void handleCalendarSelect(SelectEvent event) {
-		in.setCalendar((String) event.getObject());
-	}
-
-	public void handleTitleSelect(SelectEvent event) {
-		in.setTitle((String) event.getObject());
 	}
 
 	public void handleVisitScheduleItemChange() {
