@@ -1,46 +1,46 @@
-Dear $ecrfstatusentry_listentry_trial_name trial team member or member of site $ecrfstatusentry_listentry_trial_department,
+Jaaraama wonɗo nder ekip ndaarirgol $ecrfstatusentry_listentry_trial_name malla wonɗo nder wuro $ecrfstatusentry_listentry_trial_department,
 
-this is a notification for the following event:
+ɗum habaru ngam ko waɗi nii:
 
    $type
 
-   • Trial:                $ecrfstatusentry_listentry_trial_name
-   • Trial department:     $ecrfstatusentry_listentry_trial_department
-   • Proband:              #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+   • Ndaarirgol:             $ecrfstatusentry_listentry_trial_name
+   • Wuro ndaarirgol:        $ecrfstatusentry_listentry_trial_department
+   • Nastiiɗo:               #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
 
-   • eCRF:                 $ecrf_repeat_name
+   • eCRF:                   $ecrf_repeat_name
 #if($notification.ecrfStatusEntry.listEntry.group)
-   • Proband group:        $notification.ecrfStatusEntry.listEntry.group.title
+   • Fedde nastiiɓe:         $notification.ecrfStatusEntry.listEntry.group.title
 #end
 #if($notification.ecrfStatusEntry.visit)
-   • Visit:                $notification.ecrfStatusEntry.visit.title
+   • Yahdu:                  $notification.ecrfStatusEntry.visit.title
 #end
 
-   • eCRF status:          $ecrfstatusentry_status
+   • Gollal eCRF:            $ecrfstatusentry_status
 #if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
-   • Input validation:     $ecrfstatusentry_validationresponsemsg
-   • Validation timestamp: $ecrfstatusentry_validationtimestamp
+   • Ƴeewtol anndinaaɗum:    $ecrfstatusentry_validationresponsemsg
+   • Maande wakkati ƴeewtol: $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
    • $ecrfstatusentry_validationresponsemsg
-   • Timestamp:            $ecrfstatusentry_validationtimestamp
+   • Maande wakkati:         $ecrfstatusentry_validationtimestamp
 #elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
-   • Input validation pending.
+   • Ƴeewtol anndinaaɗum ena reeni.
 #end
 
-   • Modified:             #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+   • Sanjaama ko:            #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
 
 
 #if(!$notification.ecrfStatusEntry.status.done)
-Please continue with next steps to complete the eCRF data entry.
+Tokkee e njahdi gaddaaɗi ngam timminde winndugol anndinaaɗum eCRF.
 #else
-The eCRF data entry is completed.
+Winndugol anndinaaɗum eCRF timmi.
 #end
 
-Thank you!
+A jaaraama!
 
-This is a system generated email created on $generated_on, it may be outdated in meantime. Do not reply.
+ɗum e-mail sistem waɗaama ñalnde $generated_on, ɗum waawi wonde ko sanjaama nder ɗuum wakkati. Taa jaabee.
 
 --------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Instance: $instance_name
+Instaans: $instance_name

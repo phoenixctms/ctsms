@@ -1,43 +1,43 @@
-Ndeko $inventorybooking_onbehalfof_firstname,
+Mbote $inventorybooking_onbehalfof_firstname,
 
-oyo ezali liyebisi mpo na likambo oyo elandi:
+oyo ezali boyebisi mpo na likambo oyo elandi:
 
    $type
 
-   • Inventaire:       $inventorybooking_inventory_name
-   • Departema ya inventaire: $inventorybooking_inventory_department
-   • Inventaire cat.:  $inventorybooking_inventory_category
+   • Inventaire:            $inventorybooking_inventory_name
+   • Site ya inventaire:    $inventorybooking_inventory_department
+   • Lolenge ya inventaire: $inventorybooking_inventory_category
 
-   • Lolenge ya ezalela:     $inventorystatusentry_type
+   • Lolenge ya ezalela: $inventorystatusentry_type
 #if($notification.inventoryStatusEntry.originator)
-   • Mobandisi:      $inventorystatusentry_originator_name
+   • Mobandi:            $inventorystatusentry_originator_name
 #end
-   • Ezalela uta:     $inventorystatusentry_start
-   • Ezalela na:       $inventorystatusentry_stop
+   • Ezalela uta:        $inventorystatusentry_start
+   • Ezalela tii:        $inventorystatusentry_stop
 
-   • Kosala réservation kobanda na:    $inventorybooking_start
-   • Kosala réservation na:      $inventorybooking_stop
+   • Réservation uta: $inventorybooking_start
+   • Réservation tii: $inventorybooking_stop
 
-   • Mpo na ya solo:      $inventorybooking_course_name
-   • Mpo na kosambisa:       $inventorybooking_trial_name
-   • Mpo na proband: #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+   • Mpo na formation: $inventorybooking_course_name
+   • Mpo na boyekoli:  $inventorybooking_trial_name
+   • Mpo na mosangani: #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
 
 
-Commentaire ya état:
+Komentɛrɛ ya ezalela:
 
 $inventorystatusentry_comment
 
-Commentaire ya réservation:
+Komentɛrɛ ya réservation:
 
 $inventorybooking_comment
 
-Tosɛngi yo omibongisa mpe/to osala makambo oyo ebongi.
+Bólengela mpe/to bósala makambo oyo esengeli.
 
-Matondi!
+Matondi mingi!
 
-Oyo ezali email oyo esalemi na système oyo esalemi na $generated_on, ekoki kozala dépassé entre temps. Koyanola te.
+Oyo ezali e-mail oyo système esali na $generated_on, ekoki kozala ya kala na ntango oyo. Bópesa eyano te.
 
--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Ndakisa: $instance_name
+Instance: $instance_name

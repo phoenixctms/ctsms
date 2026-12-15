@@ -1,26 +1,26 @@
-Dear $visitscheduleitem_trial_name trial team member or member of site $visitscheduleitem_trial_department,
+Jaaraama wonɗo nder ekip ndaarirgol $visitscheduleitem_trial_name malla wonɗo nder wuro $visitscheduleitem_trial_department,
 
-this is a notification for the following event:
+ɗum habaru ngam ko waɗi nii:
 
    $type
 
-   • Trial:         $visitscheduleitem_trial_name
-   • Visit:         $visitscheduleitem_name
-   • Visit from:    $visitscheduleitem_start
-   • Visit to:      $visitscheduleitem_stop
+   • Ndaarirgol:    $visitscheduleitem_trial_name
+   • Yahdu:         $visitscheduleitem_name
+   • Yahdu diga:    $visitscheduleitem_start
+   • Yahdu haa:     $visitscheduleitem_stop
 #if($notification.proband)
 
-   • Proband:       #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Nastiiɗo:      #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
 #end
 
-Please prepare and/or take appropriate actions.
+Taaskee e / malla ngaɗee ko haani.
 
-Thank you!
+A jaaraama!
 
-This is a system generated email created on $generated_on, it may be outdated in meantime. Do not reply.
+ɗum e-mail sistem waɗaama ñalnde $generated_on, ɗum waawi wonde ko sanjaama nder ɗuum wakkati. Taa jaabee.
 
 --------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Instance: $instance_name
+Instaans: $instance_name

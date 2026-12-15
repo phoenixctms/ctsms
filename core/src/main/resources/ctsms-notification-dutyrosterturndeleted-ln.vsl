@@ -1,40 +1,40 @@
-Ndeko $staff_firstname,
+Mbote $staff_firstname,
 
-oyo ezali liyebisi mpo na likambo oyo elandi:
+oyo ezali boyebisi mpo na likambo oyo elandi:
 
    $type
 
-   • Kosambisa:          $dutyrosterturn_trial_name
-   • Mosala uta:      $dutyrosterturn_start
-   • Mosala ya:        $dutyrosterturn_stop
+   • Boyekoli:  $dutyrosterturn_trial_name
+   • Garde uta: $dutyrosterturn_start
+   • Garde tii: $dutyrosterturn_stop
 
-   • Manáka:       $dutyrosterturn_calendar
-   • Titre ya mosala:     $dutyrosterturn_title
-   • Kotala:          $dutyrosterturn_visitscheduleitem_name
+   • Kalandriye:     $dutyrosterturn_calendar
+   • Ntina ya garde: $dutyrosterturn_title
+   • Botali:         $dutyrosterturn_visitscheduleitem_name
 
-   • Basali:          $dutyrosterturn_staff_name
+   • Mosali: $dutyrosterturn_staff_name
 #if($notification.dutyRosterTurn.selfAllocatable)
-   • Ekoki kokabola yango moko.
+   • Bopesi ya moko ekoki.
 #else
-   • Komikabola te.
+   • Bopesi ya moko te.
 #end
 
-   • Ebongwani: #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+   • Abongisi: #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
 
 
-Commentaire ya mosala:
+Komentɛrɛ ya garde:
 
 $dutyrosterturn_comment
 
-Kopesa mosala ezali obligatoire mpe ekoki kobongwana kino na nsuka bakokangama na congelé. Botali ya sika ekoki kozwama na site oyo ezali awa na nse:
+Bopesi ya ba-garde esengeli kolanda mpe ekoki kobongwana tii ekangami mpenza. Botali ya sika ezali na adresse oyo ya nse:
 
-   $http_base_url/mosambisi/mosalaSchedule ya Roster.jsf.
+   $http_base_url/trial/dutyRosterSchedule.jsf
 
-Matondi!
+Matondi mingi!
 
-Oyo ezali email oyo esalemi na système oyo esalemi na $generated_on, ekoki kozala dépassé entre temps. Koyanola te.
+Oyo ezali e-mail oyo système esali na $generated_on, ekoki kozala ya kala na ntango oyo. Bópesa eyano te.
 
--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- ------------
+--------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Ndakisa: $instance_name
+Instance: $instance_name

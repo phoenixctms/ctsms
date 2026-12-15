@@ -1,24 +1,24 @@
-Dear $visitscheduleitem_trial_name trial team member or member of site $visitscheduleitem_trial_department,
+Mbote, nsadi ya kimvuka ya ntadilu $visitscheduleitem_trial_name to nsadi ya kisika $visitscheduleitem_trial_department,
 
-this is a notification for the following event:
+yai kele nsangu sambu na kisalu yai:
 
    $type
 
-   • Trial:         $visitscheduleitem_trial_name
-   • Visit:         $visitscheduleitem_name
-   • Visit from:    $visitscheduleitem_start
-   • Visit to:      $visitscheduleitem_stop
+   • Ntadilu:           $visitscheduleitem_trial_name
+   • Visite:            $visitscheduleitem_name
+   • Visite, kuyantika: $visitscheduleitem_start
+   • Visite, kumana:    $visitscheduleitem_stop
 #if($notification.proband)
 
-   • Proband:       #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Muntu ya ntadilu:  #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
 #end
 
-Please prepare and/or take appropriate actions.
+Yidika mpe/to sala bisalu ya mfunu.
 
-Thank you!
+Matondo!
 
-This is a system generated email created on $generated_on, it may be outdated in meantime. Do not reply.
+Yai kele e-mail ya sistemu ya salamama na $generated_on; lenda kuvanda ya ntama ntangu yai. Tinda mvutu ve.
 
 --------------------------------------------------------------
 ${application.abbreviation} ${application.version}

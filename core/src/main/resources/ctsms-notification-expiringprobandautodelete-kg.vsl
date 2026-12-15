@@ -1,27 +1,27 @@
-Dear member of site $proband_department,
+Mbote, nsadi ya kisika $proband_department,
 
-this is a notification for the following event:
+yai kele nsangu sambu na kisalu yai:
 
    $type
 
-   • Proband:                 #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Muntu ya ntadilu:            #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
-   • Proband deptartment:     $proband_department
-   • Proband category:        $proband_category
+   • Kisika ya muntu:             $proband_department
+   • Kategori ya muntu:           $proband_category
 
-   • Deletetion scheduled:    $proband_autodeletedeadline
+   • Kuzimbisa kubandama:         $proband_autodeletedeadline
 
-   • Last modified user:      $proband_modifieduser_identity_name
-   • Last modified timestamp: $proband_modifiedtimestamp
+   • Ntangu ya kusoba ya nsuka:   $proband_modifiedtimestamp
+   • Musadilu ya kusoba ya nsuka: #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
-Without informed consent of the proband, the record removal is required to implement data privacy in order to protect the proband's sensitive data and drop personally identifiable information. Therefore a deletion cannot be rolled back.
+Kana kuyamba ya kukinga nsangu ve na muntu ya ntadilu, kukatula kitini kele mfunu sambu na kukinga nsangu ya muntu ya ntadilu mpe kukatula nsangu yonso ya kuzabisa yandi. Yo yina, kuzimbisa lenda vutuka ve.
 
-Please prepare and/or take appropriate actions.
+Yidika mpe/to sala bisalu ya mfunu.
 
-Thank you!
+Matondo!
 
-This is a system generated email created on $generated_on, it may be outdated in meantime. Do not reply.
+Yai kele e-mail ya sistemu ya salamama na $generated_on; lenda kuvanda ya ntama ntangu yai. Tinda mvutu ve.
 
 --------------------------------------------------------------
 ${application.abbreviation} ${application.version}

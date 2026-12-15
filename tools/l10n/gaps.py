@@ -31,6 +31,10 @@ for lang in langs:
             base = line.split()[:2]
             break
     if not base:
+        # no such subject (squash merge): the commit that added the language's glossary
+        base = git('log', '--diff-filter=A', '--format=%H %ad', '--date=short', 'HEAD', '--',
+                   'tools/l10n/glossary/' + lang + '.txt').decode().split()[:2]
+    if not base:
         summary.append((lang, None, None, None, None))
         continue
     rev, day = base

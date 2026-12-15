@@ -1,0 +1,179 @@
+# English term | Kikongo (Kongo) term(s) | note on usage (class, plural, connective, when to keep the English word)
+# Language: Kikongo (Kongo, ISO 639-1 kg; Kikongo ya leta of DR Congo / Angola), NOT Kituba (Munukutuba). Standard Latin orthography without tone marks, no special letters (ng, nk, mp, mb, nd, ny, ns as usual). Established French/English technical terms are kept where a Kikongo coinage would be unclear (eCRF, ID, PDF, e-mail, CSV, XLS).
+# Address: formal/polite, impersonal. Buttons and menu commands use the bare imperative stem ("Bumba", "Zimbisa", "Tula", "Zibula"). Tooltips: "Pindula kibuti beni sambu na ..." is too long; use "Pindula awa sambu na ..." ("Click here to ..."). Questions: "Nge zola ...?" is avoided; use the impersonal "Zimbisa ... ?" / "Nge kele ya ke zola ...?" only in confirmation dialogs. "Please ..." = "Kuhanda ..." is NOT used; write the bare imperative ("Sonika ...", "Pona ...").
+# Grammar: the connective "ya" is used for every noun class (invariant), as in Kikongo ya leta writing: "ntadilu ya nkisi", "bantu ya kisika". Plural prefix of the noun class is written on the head noun (muntu/bantu, kisika/bisika, mukanda/bamukanda, ntadilu/bantadilu, nsadi/basadi); in tight labels the singular is used without number marking. Modifiers follow the noun. Negation "ve" at the end ("ke ... ve") in messages; lowercase status/exception messages stay lowercase.
+# Count labels after a number ("N item(s)", list headers): singular noun followed by "(ba)" is avoided; write the noun with the plural prefix in brackets form "muntu(bantu)" ONLY where EN has "(s)": use "ntadilu(ba)" pattern -> noun + "(ba)": e.g. "kisika(bisika)" is too long, so write the singular + "(ba)" = "visite(ba)". Never attach an ending or prefix to a placeholder.
+# Placeholders: NEVER attach a suffix, prefix, connective hyphen or case marker directly to {0}, {1}, $variable. Put a noun before the placeholder with a space: "ntadilu {0}", "ID ya muntu: {0}", "{0} (ntadilu)". "Ya" is written as a separate word before the placeholder: "mukanda ya {0}" is allowed because "ya" is a separate word, but never "ya{0}" or "{0}-ya".
+# Quotation marks: "..." (ASCII double quotes) or the typographic pair as in EN; MF items: double every apostrophe. Trailing colons are the ASCII ":" with no space before; keep the EN trailing ":", "*:", "..." exactly.
+# Product names are never translated: Phoenix CTMS; "Signup" / "Sign-Up" is a product/site name: keep it exactly as the English text spells it ("Sign-Up" for the sign-up website, "Signup" for the portal), never translate it. Inflect via a noun: "portale ya Signup".
+# In the query agent prompts, checkbox values stay the literals true / false (the parser only reads those).
+# Technical tokens stay unchanged: eCRF, ID, PDF, CSV, XLS, JSON, OTP, JWT, REST, LDAP, SMTP, ICD-10, OPS, ATC.
+Phoenix CTMS | Phoenix CTMS | product name, never translate
+clinical trial / trial | ntadilu ya nkisi / ntadilu | "ntadilu" (examination, observation, from kutadila) in all labels: "zina ya ntadilu", "kimpwanza ya ntadilu"; plural bantadilu; "ntadilu ya nkisi" (drug trial) only where EN says clinical trial / drug; never "ndinga" (word), "kisalu" (work)
+proband | muntu ya ntadilu | the trial participant (ICH GCP "subject"/"participant"); plural bantu ya ntadilu; short "muntu" in tight labels ("ID ya muntu" = Proband ID); never "patient" translation "mpasi", never the genetics term, never "mpikudi" (proposer)
+site | kisika | study site/centre; plural bisika; "kisika ya ntadilu" where unclear; never "dipartema"/"nzo ya kisalu" (department)
+staff | basadi | the staff of a site; one record = "muntu/organizasio" (person/organisation); "staff member" = "nsadi" (pl. basadi); module "Basadi"
+person / organisation | muntu / organizasio | pl. bantu / baorganizasio
+user | musadilu | login account; plural basadilu; account = "konte ya musadilu"; distinct from staff (basadi)
+team member | nsadi ya kimvuka | staff assigned to a trial with a role; "kimvuka ya ntadilu" = trial team; role = "kisalu" (role/duty); never "kimvuka" alone for proband group
+investigator / study nurse / sponsor | nganga ya ntadilu / munesi ya ntadilu / mpfumu ya mbongo | "principal investigator" = "nganga-mfumu ya ntadilu"; sponsor = "mpfumu ya mbongo" only where EN says sponsor; "nganga" is the established word for doctor/expert
+employee | nsadi | gen. staff flag; pl. basadi
+eCRF | eCRF | keep as written; "eCRF ya {0}" style with a separate word "ya"
+eCRF field | kisika ya eCRF | label "Kisika (eCRF)"; better "nkaka ya eCRF" is avoided; use "kisika ya eCRF" for the field everywhere (pl. "bisika ya eCRF"); the loan "fild" is no longer used
+eCRF section | kitini ya eCRF | pl. bitini ya eCRF
+eCRF issue | ntuma ya eCRF / ntuma ya kuvutula nsangu | data clarification request raised on an eCRF field value; "ntuma ya eCRF" in labels; never the English word "query" and never "kiuvu" (question) alone
+Queries (eCRF issue type/column/queue, DE Rueckfragen) | Bikiuvu ya eCRF | the query issue type, its states ("kiuvu ya mpa", "kiuvu kangama"), columns and queues; distinct from the umbrella term "ntuma ya eCRF" (eCRF issue); so "eCRF issues (e.g. input validation, queries)" = "Bantuma ya eCRF (kikalulu ya kusonika, bikiuvu ya eCRF)"; input validation = "Kikalulu ya kusonika"; annotation = "Ntendo"
+eCRF status | kimpwanza ya eCRF / mbanza ya eCRF | status is always "mbanza" (pl. mbanza; state/condition); status type = "kiyindula ya mbanza"
+casebook / eCRF casebook | kitini ya eCRF yonso ya muntu | all eCRFs of a proband; short "Casebook" is kept in headers only if the label is a menu name ("Casebook (eCRF yonso)"); in running text use the descriptive phrase
+input field | kisika ya kusonika | reusable form field definition; pl. bisika ya kusonika; never plain "kisika" (site)
+selection set value | ntalu ya kupona | one option of a single/multiple choice field; pl. bantalu ya kupona; "kupona" = to choose
+inquiry | nkanda ya muntu | trial-specific questionnaire per proband outside visits; pl. banganda ya muntu; label "Nkanda"; NOT the eCRF query type (bikiuvu ya eCRF) and not the saved search query
+proband list | lisiti ya bantu ya ntadilu | the list of probands enrolled/screened in a trial; "lisiti" (loan from French "liste") is the standard word
+proband list entry | kitini ya lisiti | short "kitini" (entry); pl. bitini
+proband list attribute | kiyindula ya lisiti | extra per-entry field; pl. biyindula; not "tag"
+proband list status / enrollment status | mbanza ya kukotisa | enroll = "kukotisa na ntadilu", enrolled = "kukotisama", enrollment = "kukotisa"; inclusion/exclusion criteria = "bimenga ya kukota / bimenga ya kubasika"
+visit | visite | French loan "visite" (pl. bavisite); the Kikongo coinage is unclear, so keep "visite"; screening visit = "visite ya kutala (screening)"; visit schedule = "mbandu ya bavisite"
+visit schedule | mbandu ya bavisite | "mbandu" = plan/programme; "mbandu ya visite"
+visit schedule item | kitini ya mbandu | short "kitini"; pl. bitini
+group (proband group) | kimvuka | trial arm / proband group; pl. bimvuka; trial arm = "kisanga" only where EN says arm; "no group" = "kimvuka ve"; "Group \ Visit" = "Kimvuka \ Visite"
+token (visit / group / visit schedule item token, DE Kürzel) | kidimbu | the short code of a visit/group, NOT a security token; label "Kidimbu"; pl. bidimbu; LLM tokens and OTP/JWT stay "token"/unchanged; the mass mail recipient token = "kidimbu ya muntu ya kutambula"
+randomization | randomisation | keep the loan form "randomisation"; randomize = "randomisa", randomized = "randomisama"; randomization list = "lisiti ya randomisation"; randomization code = "kodi ya randomisation"
+stratification | stratification | loan; "stratifikasio" avoided; stratum = "strate"; stratification tag = "detay ya stratification"
+unblinding / unblinded / code break | kubikula kibumbu / kibikulama / kubuka kodi | "Unblinding reason" = "Zina ya kubikula kibumbu"; "Unblind (code break)" = "Bikula kibumbu (kubuka kodi)"; never "kuvukisa"
+blinded (proband) | pseudonimisama | proband record without names (alias/ID only), same as EN "pseudonymous"; "<blinded>" = "<pseudonimisama>"; never "kibumbu" here (blinding of randomization data stays "kibumbu")
+screening | kutala (screening) | in labels "screening" is kept as the loan "screening" because "kutala" is too generic; screened = "screeningama"
+timeline / timeline event | nzila ya ntangu / kisalu ya nzila ya ntangu | "ntangu" = time; event = "kisalu" (pl. bisalu)
+duty roster / duty roster turn | mbandu ya kisalu / kisalu | duty and shift are both "kisalu" (turn, pl. bisalu); shift summary = "mvutu ya bisalu"; never "mbongo"
+journal / journal entry | jurnal / kitini ya jurnal | change log and notes per record; loan "jurnal"; never "nkanda ya mukonda"
+audit trail | audit trail / nzila ya kuzaba | eCRF data change history: keep the English "Audit Trail" in headers, "nzila ya kuzaba" (trace of changes) in running text
+mass mail | e-mail ya mingi | bulk e-mail to probands; pl. biemail ya mingi; recipient = "mutambuli"; sending = "kutinda"
+course / course participation | kursi / kuvwanda na kursi | training courses of staff; pl. bakursi; participant = "mutambuli ya kursi"; never "ntadilu"
+lecturer | nganga ya kunsansula | pl. banganga; "mfundisi" avoided
+CV (curriculum vitae) | CV | keep "CV"; "Show in CV" = "Monisa na CV"
+training record | mukanda ya kufundisa | pl. bamukanda; training = "kufundisa"
+inventory / booking | inventaire / kuvukisa kisika | module "Inventaire"; an inventory item = "kitini ya inventaire"; booking = "kuvukisa" (reservation; pl. bikuvukisa); never "buku"
+maintenance | kuyidika | pl. bikuyidika; maintenance schedule = "mbandu ya kuyidika"; maintenance item = "kitini ya kuyidika"
+reimbursement / money transfer | kufutisa / kutinda mbongo | payments to probands; "kufutisa" = reimbursement (pl. bikufutisa), "kutinda mbongo" = money transfer; "maluta" avoided
+booked / open (reimbursement) | kusonikama / kuzibuka | "Total booked+open" = "Yonso kusonikama+kuzibuka"; "open reimbursement" = "kufutisa ya kuzibuka"; never "kuvukisa" (booking)
+asset / cost type (reimbursement, DE Posten) | mutindu ya mbongo | pl. mitindu ya mbongo; "<no asset>" = "<mutindu ve>"; never "kitini ya mbongo", "mali"
+tag (proband/staff/inventory/trial tag) | detay | loan "detay" (an extra typed attribute value); pl. badetay; "detay ya muntu", "detay ya ntadilu"; never "kidimbu" (that is the token)
+privacy consent | kuyamba ya kukinga nsangu | gen. "kuyamba ya kukinga nsangu ya muntu"; "kukinga nsangu" = data protection
+auto-delete | kuzimbisa ya yawu mosi | deadline = "ntangu ya kuzimbisa ya yawu mosi"; "pending for auto-delete" = "kuvingila kuzimbisa ya yawu mosi"
+permission profile | profil ya mbasi | permission = "mbasi" (pl. mbasi) ; profile = "profil"
+criteria / criterion / query | bimenga / kimenga / kutala | the saved search criteria: "bimenga ya kusosa"; a saved search query = "kusosa ya kubumbama"; never "kiuvu" (inquiry) nor "ntuma" (eCRF issue)
+job | kisalu ya nima / job | background task; keep "job" in tight headers; pl. bijob
+notification | nsangu / kutuma nsangu | "nsangu" (message, news); pl. nsangu; never "mukanda"
+reminder | kukikumisa | pl. bikukikumisa; reminder period = "ntangu ya kukikumisa"
+file / hyperlink | mukanda / lien | file = "fichier" is avoided: use "mukanda" (pl. bamukanda); hyperlink = "lien"
+signature (verify signature) | kitini ya kusonika / signature | sign = "sonika signature", signed = "sonikama"; button "Tala signature"; keep loan "signature"
+lockdown / locked | kukanga / kangama | lock = "kanga", unlock = "zibula" (open) or "bikula"; adjective "kangama"
+alias | alias | pseudonym of a proband; pl. bialias
+host / trusted hosts | ordinatere / bordinatere ya kuyamba | "Locked (any host)" = "Kangama (ordinatere yonso)"; never "mfumu"
+Signup | Signup | product name, keep exactly; inflect via a noun: "portale ya Signup"
+self-registration | kusonika na yandi mosi | gen. self-registration of a proband
+timestamp | ntangu ya kusonikama | "Real timestamp" = "Ntangu ya kusonikama ya kyeleka"; "Save timestamp" = "Ntangu ya kubumba"; pl. ntangu; never "kidimbu"
+start / stop | kuyantika / kumana | time-span labels "Start*:" = "Kuyantika*:", "Stop:" = "Kumana:"; start/stop date = "dati ya kuyantika / dati ya kumana"; as verbs (start a job) "yantika / mana"
+N/A | kuvwanda ve | NOT AVAILABLE (absent): "Proband N/A" = "Muntu ya ntadilu: kuvwanda ve"; "Inventaire N/A" = "Inventaire: kuvwanda ve"; never "not applicable" ("ke ya kulandila ve"); tight cells "-"
+# Recurring UI terms
+Click this button to ... | Pindula awa sambu na ... | "Click this button to open the trial." = "Pindula awa sambu na kuzibula ntadilu."; infinitive with ku- after "sambu na"
+Click to ... | Pindula sambu na ... | "Click to open the calendar" = "Pindula sambu na kuzibula kalandriye."
+Are you sure ...? / Do you want to ...? | Nge zola ... ve? | "Do you really want to delete this record?" = "Nge zola kuzimbisa kitini yai?" (impersonal alternative "Zimbisa kitini yai?")
+Please enter / select ... | Sonika ... / Pona ... | bare imperative; "Please leave a reason for deletion." = "Sonika zina ya kuzimbisa."
+save / saved | Bumba / bumbama | button "Bumba"; "Saved value" = "Ntalu ya kubumbama"; saving = "kubumba"
+delete / deleted / deletion reason | Zimbisa / zimbisama / zina ya kuzimbisa | "Marked for deletion" = "Dimbama sambu na kuzimbisa"
+remove | Katula | remove from a list (vs. delete a record); "katulama"
+add / added | Tula / tulama | also "Tula mpa" for "Add new"
+create / created | Salisa / salamama | "Create new trial" = "Salisa ntadilu ya mpa"; "created by" = "salisama na"; created timestamp = "salamama"
+edit / update / modified | Soba / Yidika / sobama | "modified by" = "sobama na"; "cannot be changed" = "ke kusobama ve"
+open | Zibula | "Open eCRF as PDF" = "Zibula eCRF na PDF"
+close / cancel / apply / confirm | Kanga / Vutula / Sadila / Yamba | "Cancel" = "Vutula", "Confirm" = "Yamba" (distinct from verify)
+pick / pick several / select | Pona / Pona mingi / Pona | "<select trial>" = "<pona ntadilu>"; "Clear selected" = "Katula kupona"
+show / hide | Monisa / Fwika | "Show/hide table columns" = "Monisa/Fwika bikolone ya tablo"
+search / search results / filter | Sosa / mvutu ya kusosa / filtre | search (noun) = "kusosa"; "Filter for ..." = "Filtre ya ..."
+export / import | Basika / Kotisa | nouns "kubasika / kukotisa" ("kubasika XLS", "kukotisa CSV"); keep format tokens
+load / loading | Tula / kutula | "Loading..." = "Ke tulama..."; "Error loading trials" = "Kifuti na kutula bantadilu"
+upload / download | Tinda na server / Tula | "Upload file" = "Tinda mukanda"; "Download" = "Telecharge"
+reset / refresh / clear | Vutula na ntete / Yidika / Katula | refresh a view = "Yidika"
+copy / clone / print / send | Kopi / Klone / Pirinte / Tinda | "Send e-mail" = "Tinda e-mail"
+record (noun) | kitini | stored data set; pl. bitini; "kitini ya muntu"; "nsangu" in short labels if more natural
+entry | kitini | list/log entries; pl. bitini; "lignes" avoided
+ID / external ID | ID / ID ya luyantiku | "Trial ID" = "ID ya ntadilu"; keep "ID"; "with ID {0}" = "na ID {0}"
+details | nsangu ya mvimba | "Trial details" = "Nsangu ya ntadilu"
+comment / title / name / description / reason | ntendo / zina ya mukanda / zina / ndimbudulu / zina | first name = "zina ya ntete", last name = "zina ya nsuka"; zip code = "kodi postale"; date of birth = "dati ya kuvuka"; gender = "kikala/kingudi" -> "sexe"
+date / due date / period / validity period | dati / dati ya nsuka / ntangu / ntangu ya kuvanda | "dati" loan
+status / status type | mbanza / kiyindula ya mbanza |
+active / inactive | kele na kisalu / kele na kisalu ve | "aktif / ke aktif ve"
+... required / invalid ... | ... ke na mfunu / ... ke ya mbote ve | lowercase messages stay lowercase: "file required" = "mukanda ke na mfunu"; "invalid visit" = "visite ya mbote ve"
+template / preset | modele / preset | "preset" = see Review decisions
+sender / addressee / subject | mutindi / mutambuli / ntu ya mukanda | e-mail fields; never "ntadilu"
+e-mail / password | e-mail / mot de passe -> "kodi ya kukota" | e-mail address = "adrese ya e-mail"
+calendar / preview | kalandriye / kutala ntete |
+Page {0} of {1} | Lutangu {0} na {1} | "Pagina {0} na {1}" is also acceptable; keep the placeholders as separate words
+optional: | ya kuyamba ve: | keep the EN trailing ":" exactly
+(none) / <select ...> | (ve) / <pona ...> | keep brackets
+yes / no | ee / ve |
+# Review decisions (consistency pass)
+Conflicts (collisions filter/column) | Kuvwandana | time overlaps; never "Mavuvu"
+Sign-Up / sign-up vs. Signup | Sign-Up / Signup | follow the EN spelling exactly and never translate
+Query Builder / query designer / Query Agent | Mutedi ya kusosa / Mutedi ya kusosa / Ngenda ya kusosa | "Apply to query builder" = "Sadila na mutedi ya kusosa"
+criterion / conjunction (tie) / comparison operator (restriction) | kimenga / kikanga / kiyindula ya kulandisa | tie (conjunction) = "kikanga" (AND/OR); restriction (comparison operator) = "kiyindula ya kulandisa"; a database join in the agent prompts = "join"
+originator (inventory status, DE Auftraggeber) | mutindisi | never "mutindi" (sender) or "mpfumu ya mbongo" (sponsor)
+proxy (responsible person) | mutambuli | "Muntu ya kuzaba (mutambuli)"; never "mutindi", never "mutambuli ya kisika"
+beacon | beacon | keep "beacon"; "web beacon" in tooltips = "beacon (web)"
+voucher | bon | loan "bon"; pl. babon
+sponsoring (type) | kubaka mbongo / mutindu ya kubaka mbongo |
+charge | mbongo | maintenance cost = "mbongo ya kuyidika"; eCRF "Total charge" = "Mbongo yonso"; amount = "mvimba", "(in {0})" = "(na {0})"
+pay-off | kufuta | pl. bikufuta; "Open pay-off" = "Zibula kufuta"
+holidays / holiday shifts | bilumbu ya kuvuna / bisalu ya bilumbu ya kuvuna |
+status item | kitini ya mbanza | "kitini ya mbanza ya inventaire"; N/A status item = "kitini ya mbanza "kuvwanda ve""
+prefixed / postpositioned titles | bititre ya ntete / bititre ya nsuka | also in exception messages
+parent (inventory/staff/user/timeline event) | mfumu | "Inventaire ya mfumu", "Musadilu ya mfumu"; column "Parent" = "Mfumu"; never "tata"
+form (of a repeatable eCRF, inquiry/proband list form) | formulaire | "Tula formulaire"
+mode (visit schedule) | mutindu | "mutindu ya dati"; randomization mode = "mutindu ya randomisation"
+count labels after a number ("N item(s)", list headers, "picked") | singular + "(ba)" | write the singular noun followed by "(ba)": "kursi(ba)", "visite(ba)"; never a prefix or suffix on a placeholder
+duty assigned / unassigned / self-allocation | kisalu kupesama / kisalu kukatulama / kupesa na yandi mosi | "Assign duty to active person" = "Pesa kisalu na muntu ya aktif"
+verify (eCRF) / confirm | tala mbote / yamba | eCRF verification and "sign-up (verified)" = "kutala mbote / talama mbote"; password/registration/e-mail confirmation = "kuyamba"; "Verify signature" = "Tala signature"
+category | kategori | pl. bakategori; all record/query/inquiry categories; ICD-10/OPS code categories keep "kategori" too
+certificate (course) | sertifika | "sertifika ya kursi"; distinct from "mukanda ya kufundisa" (training record)
+visit appointments | bukandi ya bavisite | appointment = "bukandi"; visit type = "mutindu ya visite"
+preset (input field, dialogs) | preset | "Preset ya ntalu ya mvimba"; dialogs "Sadila preset ...?"
+city name / street name / country name | zina ya mbanza / zina ya nzila / zina ya nsi | "mbanza" is city, distinct from status "mbanza" -> in tight headers city = "Vile"; I choose "vile" for city: "zina ya vile"
+min./max. date, timestamp (input field) | dati ya nsuka ya nkadi / dati ya nsuka ya nene | min = "ya nkadi", max = "ya nene"; timestamp min/max = "ntangu ya nkadi / ntangu ya nene"
+start timestamp | ntangu ya kuyantika | "Ntangu ya kuyantika ke na mfunu."
+multiple occupancy | kuvanda mingi | inventory and staff
+participation status | mbanza ya kuvwanda |
+allocable (staff) | ya kupesa | never "kupesama"
+rating | ntalu |
+trial title | zina ya ntadilu | trial name/code = "zina ya ntadilu"/"kodi ya ntadilu" as EN says
+eCRF title / description / revision / status labels | zina ya eCRF / ndimbudulu ya eCRF / revision ya eCRF / mbanza ya eCRF |
+validation error message | nsangu ya kifuti ya kikalulu |
+progress (eCRF, sending) | kuvuka | "kuvuka ya eCRF", "kuvuka ya kutinda"
+identity provider / authentication method | mpfumu ya kuzaba / mutindu ya kuzaba |
+CC / BCC | CC / BCC | keep
+MIME type | mutindu ya MIME | upper case MIME
+subject identification code list (SICL) | lisiti ya bakodi ya muntu ya ntadilu |
+true / false in query agent prompts | true / false | literal values, the query parser reads only true/false; never translate them
+# Review decisions (Kikongo consistency review)
+year / age | mvu / mvu | "mvu" everywhere (never "mbula" = random, "mvula" = rain): "Mvu ya kuvuka" (year of birth), "Mvu" (age), "Mvu 2" (2 years)
+owner | mwini | never "mwine", "mwinidi"
+minute / hour | minite / ora | "minite" (never "minute")
+IC signed (enrollment status, also when quoted in tooltips) | IC sonikama | exactly the ic_signed name; never "IC kusonikama"; candidate = "kandida" (pl. bakandida); acceptance = "kuyamba"
+default / English (root language label, lowercase) | standard / Kingelezi | #5778 and the quote in #4781 are identical
+eCRF issue type Queries | Bikiuvu ya eCRF | statuses "kiuvu ya mpa", "kiuvu kuyidikama", "mvutu ya kiuvu", "kiuvu - kusobama", "kiuvu - nsangu kuvwanda ve", "kiuvu kangama"; umbrella "ntuma ya eCRF"
+query agent prompts quote | exact labels | "Na lisiti ya bantu ya ntadilu", "kupona - ntalu", "ntalu ya mukanda - zina ya mukanda", "bonso (nene/nkadi ke na mfunu ve)", "Nkanda ya ntadilu mosi", "Kisika ya eCRF ya ntadilu mosi", "Kiyindula ya lisiti ya ntadilu mosi", "#Bandiagnose"; headings "Zina:", "Ndimbudulu:", "Ntendo:"
+criterion property | propriete | pl. bipropriete
+title (of a record) / title (of a person) / name / subject | zina ya mukanda / titre / zina / ntu ya mukanda | "Title" columns and labels = "Zina ya mukanda"; "titre" only for person titles (bititre ya ntete/nsuka, titre ya CV); e-mail subject = "ntu ya mukanda"
+count labels "(s)" | noun(ba) | all patterns "kursi(ba)", "kitini(ba)", "kisika(ba) ya eCRF", never "kitini(bitini)"
+inquiry plural | banganda | "nkanda ya muntu", pl. "banganda ya muntu" (never "bankanda")
+N/A (staff) | Basadi: kuvwanda ve | "Staff N/A" = "Basadi: ...", "Employee N/A" = "Nsadi: ..."
+survey status | mbanza ya enquete | customer survey, distinct from inquiry (nkanda)
+verification code | kodi ya kutala mbote | "tala mbote" = verify everywhere; validated = "kikalulama", validation = "kikalulu"
+Signup/ePRO settings | bisobisa | "bisobisa ya Signup/ePRO"
+casebook | casebook / bacasebook | "eCRF yonso (casebook)", "eCRF ya sonikama (casebook)", "Sonika signature ya casebook"; blank = "mpamba"
+shift summary / duty fixed | mvutu ya bisalu sambu na ... / bisalu kangama | "Bisalu kangama tii", "Bisalu kangama kuyantika na", "Kupesa kisalu na yandi mosi kangama"
+proxy | mutambuli | never "mutambuli ya kisika"
+bank | banke | never "banki"; mass mails = "biemail ya mingi"; bookings = "bikuvukisa"
+decimal / integer | desimale / nimero mvimba | never "dezimale", "numero", "ntalu mvimba"
+min./max. date | dati ya nsuka ya nkadi / dati ya nsuka ya nene | in every context
+postal address / state / text | adrese ya posta / provensi / texte | never "postale" for the address; institution = "institisio"
+enabled / disabled / completed / resolved / expires / notify | aktif / ke aktif ve / manisama / kumanisama / kumana / tuma nsangu |

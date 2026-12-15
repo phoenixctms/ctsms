@@ -1,24 +1,24 @@
-Dear $courseparticipationstatusentry_staff_firstname,
+Mbote, $courseparticipationstatusentry_staff_firstname,
 
-this is a notification for the following event:
+yai kele nsangu sambu na kisalu yai:
 
    $type
 
-   • Course:              $courseparticipationstatusentry_course_name
-   • Course CV title:     $courseparticipationstatusentry_course_cvtitle
-   • Course department:   $courseparticipationstatusentry_course_department
-   • Course category:     $courseparticipationstatusentry_course_category
+   • Kursi:               $courseparticipationstatusentry_course_name
+   • Zina ya CV ya kursi: $courseparticipationstatusentry_course_cvtitle
+   • Kisika ya kursi:     $courseparticipationstatusentry_course_department
+   • Kategori ya kursi:   $courseparticipationstatusentry_course_category
 
-   • Course end:          $courseparticipationstatusentry_course_stop
-   • Validity expiration: $courseparticipationstatusentry_course_expiration
+   • Kumana ya kursi:     $courseparticipationstatusentry_course_stop
+   • Nsuka ya kuvanda:    $courseparticipationstatusentry_course_expiration
 
-Please visit to register for a suitable refresher course:
+Kwenda na adrese yai sambu na kusonika na kursi ya kufundisa mpa ya mbote:
 
    $http_base_url/staff/expiringParticipationOverview.jsf
 
-Thank you!
+Matondo!
 
-This is a system generated email created on $generated_on, it may be outdated in meantime. Do not reply.
+Yai kele e-mail ya sistemu ya salamama na $generated_on; lenda kuvanda ya ntama ntangu yai. Tinda mvutu ve.
 
 --------------------------------------------------------------
 ${application.abbreviation} ${application.version}
