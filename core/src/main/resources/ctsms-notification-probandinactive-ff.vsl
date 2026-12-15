@@ -1,25 +1,25 @@
-Dear member of dept. $probandstatusentry_proband_department,
+Jaaraama wonɗo nder wuro $probandstatusentry_proband_department,
 
-this is a notification for the following event:
+ɗum habaru ngam ko waɗi nii:
 
    $type
 
-   • Proband:       #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+   • Nastiiɗo:       #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
 
-   • Proband dept.: $probandstatusentry_proband_department
-   • Proband cat.:  $probandstatusentry_proband_category
+   • Wuro nastiiɗo:  $probandstatusentry_proband_department
+   • Sifaa nastiiɗo: $probandstatusentry_proband_category
 
-   • Type:          $probandstatusentry_type
-   • From:          $probandstatusentry_start
-   • To:            $probandstatusentry_stop
+   • Sifaa:          $probandstatusentry_type
+   • Diga:           $probandstatusentry_start
+   • Haa:            $probandstatusentry_stop
 
-Please prepare and/or take appropriate actions.
+Taaskee e / malla ngaɗee ko haani.
 
-Thank you!
+A jaaraama!
 
-This is a system generated email created on $generated_on, it may be outdated in meantime. Do not reply.
+ɗum e-mail sistem waɗaama ñalnde $generated_on, ɗum waawi wonde ko sanjaama nder ɗuum wakkati. Taa jaabee.
 
 --------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Instance: $instance_name
+Instaans: $instance_name

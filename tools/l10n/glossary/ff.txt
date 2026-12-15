@@ -1,0 +1,157 @@
+# English term | Fula (Fulfulde) term(s) | note on usage (noun class, plural, when to keep the English/French word)
+# Variety: Fulfulde in the standard Latin orthography (Nigeria/Cameroon, Adamawa-based, broadly understood), with the hooked letters ɓ ɗ ŋ ɲ ƴ and doubled letters for long vowels (aa, ee, ii, oo, uu). Keep to this variety; no Pulaar (Senegal/Guinea) spellings (no "ñ" variants other than ɲ/ny as in the terms below). Where no established Fulfulde coinage is clear, a French/English loan is kept and used consistently (eCRF, ID, PDF, fayl, dosiye, etiket, konflit, bon, wakiil, sinyatiir).
+# Address: formal/polite. Prompts, tooltips and messages use the polite plural imperative in -ee ("Suɓee ndaarirgol.", "Winndee ..."), questions with "on" forms are avoided; use impersonal wording where possible. Buttons and menu commands use the short imperative stem as in software ("Reeni", "Ittu", "Ɓeydu", "Udditu"). "Please ..." = plain polite imperative in -ee, no extra word.
+# Click this button to ... = "Dooɓu ɗum ngam ..." in tooltips; "Click to ..." = "Dooɓee ngam ...". Never write the long English-like form.
+# Quotation marks: "..." (ASCII double quotes) or the quotes of EN; trailing colons are the ASCII ":" with no space before. MF items: double every apostrophe (the glottal letter is never written as an apostrophe; write the hooked letters instead).
+# Placeholders: NEVER attach a suffix, article or class marker to {0} or $variable (the inserted value cannot carry it). Put the noun first and the placeholder after it: "ndaarirgol {0}", "nastiiɗo {0}", "ID: {0}", or "{0} (ndaarirgol)". Do not write "{0}-ɗum", "{0}ji".
+# Grammar: nouns carry a class suffix (-ɗo/-ɓe persons, -gol/-ɗe verbal nouns, -ngal/-ɗe, -ol/-ɗe, -ru/-ji, -re/-ɗe, -nde/-ɗe). Give the plural only where a list or count needs it. Genitive is by juxtaposition with the head noun first ("limgal nastiiɓe" = list of probands); do not add a linking particle in labels. The adjective "locked/marked" follows the noun. Labels use the noun, messages that start lowercase in EN start lowercase.
+# Keep technical tokens untouched: eCRF, ID, PDF, XLS, CSV, JSON, OTP, JWT, LDAP, REST, SMTP, ICD-10, OPS, ATC, Signup, Sign-Up, Phoenix CTMS.
+# Signup / Sign-Up is a product/site name: keep it exactly as the English text spells it ("Signup", "Sign-Up"), never translate or hyphenate differently.
+# Count labels after a number ("N item(s)", list headers): singular noun with the plural ending in brackets, e.g. "yahdu(di)", "nastiiɗo(ɓe)", "ndaarirgol(ɗe)"; never an ending on a placeholder.
+# N/A always means NOT AVAILABLE (absent), "walaa", never "not applicable".
+# In the query agent prompts, checkbox values stay the literals true / false (the parser reads only those).
+Phoenix CTMS | Phoenix CTMS | product name, never translate
+clinical trial / trial | ndaarirgol safaara / ndaarirgol | pl. ndaarirɗe; "ndaarirgol" in all labels ("innde ndaarirgol", "ɓeydaare ndaarirgol"); "ndaarirgol safaara" only where drug/clinical trial is stressed; never "ndaarugol" (test), "jaŋde" (study/learning)
+proband | nastiiɗo ndaarirgol | the person taking part in a trial (regulatory sense of subject/participant); pl. nastiiɓe ndaarirgol; short "nastiiɗo" (pl. nastiiɓe) in tight labels; "Proband ID" = "ID nastiiɗo"; never the genetics sense, never "kaɓɗo/ɗaɓɓoowo" (candidate/proposer); "patient" (only where EN says so) = "ɗiggoowo"; course participant = "wonɗo nder jannde" (not nastiiɗo)
+site | wuro ndaarirgol | study site/centre of users, staff, probands, trials; pl. wuuro ndaarirgol; short "wuro" in tight labels; "site's password" = "paltirgel wuro ndaarirgol"; never "departmaa", "sanndugo"
+staff | gollooɓe | module/list; one staff record = "gollooɗo" (person) or "mooɓgol" (organisation); pl. gollooɓe
+person / organisation | neɗɗo / mooɓgol | pl. ɓeen / mooɓgolle; "person/organisation" = "neɗɗo/mooɓgol"
+user | huutinoowo | pl. huutinooɓe; account = "konti huutinoowo"
+team member | wonɗo nder ekip | trial team = "ekip ndaarirgol"; role = "kuugal" (job role); never "wonɗo ɗerewol"
+investigator / study nurse / sponsor | ndaarinoowo / ɗiggoowo ndaarirgol / wallitoowo | principal investigator = "ndaarinoowo mawɗo"; sponsor = "wallitoowo"
+employee | gollooɗo | pl. gollooɓe; where EN says employee (staff flag)
+eCRF | eCRF | keep; compounds: "eCRF" before the noun ("hoore eCRF", "tiimɗe eCRF")
+eCRF field | hoore eCRF | pl. hooreeji eCRF; section = "pattol eCRF" (pl. pattoleeji)
+eCRF issue | ɗaɓɓitaare firtaago | data clarification request; pl. ɗaɓɓitaaji firtaago; NEVER the English word "query", never "ɲaamndal" for this umbrella term
+Queries (eCRF issue type/column/queue, DE Rueckfragen) | naamndal (pl. naamɗe) | the query issue type, its states ("naamndal hesere", "naamndal uddaama"), columns and queues; distinct from the umbrella "ɗaɓɓitaare firtaago" (eCRF issue), so "eCRF issues (e.g. input validation, queries)" = "ɗaɓɓitaaji firtaago eCRF (misaalu: ƴeewtol anndinaaɗum, naamɗe)"; input validation = "ƴeewtol anndinaaɗum"; annotation = "ɗerewol-maande" (note on a value)
+eCRF status | gollal eCRF | status is always "gollal" (pl. goleeji); status type = "sifaa gollal"
+casebook / eCRF casebook | deftere eCRF nastiiɗo | all eCRFs of a proband; short "deftere eCRF"; never "kaas-buk"
+input field | hoore winndugo | a reusable form field definition; pl. hooreeji winndugo
+selection set value | cuɓal | one option of a single/multiple choice field; pl. cuɓaaji; "cuɓol" acceptable in tooltips
+inquiry | ɲaamɗal | a trial-specific questionnaire per proband outside the visits; pl. ɲaamɗaaji; value = "jawaabu ɲaamɗal"; never the search sense; never "naamndal" (eCRF query)
+proband list | limgal nastiiɓe | list of probands of a trial
+proband list entry | binndol limgal nastiiɓe | short "binndol" (pl. binndi)
+proband list attribute | sifaa limgal nastiiɓe | extra per-entry field; pl. sifaaji
+proband list status / enrollment status | gollal nastugol | status types = "sifaa gollal nastugol"; enroll = "nastin", enrolled = "nastinaama", enrollment = "nastugol"; inclusion/exclusion criteria = "sartiiji nastugol / sartiiji ittugol"
+visit | yahdu | a scheduled visit of a proband; pl. yahdi; screening visit = "yahdu ƴeewtugol"; never "yeewtere"
+visit schedule | pellital yahdi | pl. pellitaaji yahdi
+visit schedule item | binndol pellital yahdi | short "binndol"
+group (proband group) | fedde | pl. feddeeji; trial arm = "bannge ndaarirgol" only where EN says arm; "no group" = "fedde walaa"; "Group \ Visit" = "Fedde \ Yahdu"
+token (visit / group / visit schedule item token, DE Kuerzel) | maande | short code of a visit/group, NOT a security token; pl. maaɗe; label "Maande"; never "koode" (randomization/trial codes) or "ID"; the mass mail recipient token = "maande jaɓoowo"; LLM tokens = "toke" ; OTP/JWT unchanged
+tag (proband/staff/inventory/trial tag) | etiket | extra typed attribute value of a record; pl. etiketji; "etiket nastiiɗo", "etiket ndaarirgol"; never "maande" (that is token)
+randomization | suɓgol nasiibu | randomize = "suɓu nasiibu"; randomized = "suɓaama nasiibu"; randomization list = "limgal suɓgol nasiibu"; randomization code = "koode suɓgol nasiibu"
+stratification | ceertugol | stratified = "ceertaaɗum"; stratum = "ceertirgel"; stratification tag = "etiket ceertugol"
+unblinding / unblinded / code break | udditugol suɓgol / udditaama / udditugol koode | "Unblinding reason" = "Sabaabu udditugol"; "Unblind (code break)" = "Udditu (udditugol koode)"; never "ɓesdugo"
+blinded (proband) | suuɗaaɗo (innde) | proband record WITHOUT names (alias/ID only, pseudonymised); "<blinded>" = "<suuɗaaɗo>"; never use the randomization unblinding word for it; blinding of randomization data = "suuɗugol"
+screening | ƴeewtugol | screened = "ƴeewtaama"; screening visit = "yahdu ƴeewtugol"
+timeline / timeline event | laawol wakkati / ko waɗi | pl. ko ngaɗi; event = "ko waɗi"; timeline event = "ko waɗi nder laawol wakkati"
+duty roster / duty roster turn | limgal wakkati kuugal / wakkati kuugal | duty and shift are both "wakkati kuugal" (pl. wakkatiiji kuugal); shift summary = "tokkindirgol wakkatiiji kuugal"; never "waajibu"
+journal / journal entry | deftere binndol / binndol | change log and notes per record; never "jaaɓi" (diary)
+audit trail | laawol ndaarangol | eCRF data change history (GCP term); never "audit trail" in English
+mass mail | e-mail ɗuuɗɓe | pl. e-mailji ɗuuɗɓe; e-mail = "e-mail"; recipient = "jaɓoowo"; sending = "neldugol"
+course / course participation | jaŋde / nastugol nder jaŋde | pl. jaŋdeeji; participant = "wonɗo nder jaŋde"
+lecturer | jannginoowo | pl. jannginooɓe
+CV (curriculum vitae) | CV | keep "CV"; "Show in CV" = "Hollu nder CV"
+training record | ɗerewol jaŋde | pl. ɗerewolji jaŋde; training = "jaŋde"
+inventory / booking | limgal jawle / ƴamtugol | inventory item = "jawal" (pl. jawle); booking = "ƴamtugol" (pl. ƴamtugi); never "ɓeydugol"
+maintenance | hesɗitinol | maintenance schedule = "pellital hesɗitinol"; maintenance item = "binndol hesɗitinol"
+reimbursement / money transfer | yoɓgol / neldugol kaalis | payments to probands; "payment" = "yoɓgol"; never "yeeɓgol" (selling)
+booked / open (reimbursement) | winndaama / winndaaka | "Total booked+open" = "Fuu winndaama+winndaaka"; never "yoɓaama/udditaama" for these states
+asset / cost type (reimbursement, DE Posten) | sifaa nafaqa | pl. sifaaji nafaqa; "<no asset>" = "<sifaa nafaqa walaa>"; never "jawle" (inventory)
+privacy consent | jaɓgol suuɗaare keɓal | consent to the use of personal data
+auto-delete | ittugol hoore-mum | automatic deletion of proband data; deadline = "ɓoggol ittugol hoore-mum"; "pending for auto-delete" = "ɗon tiimi ittugol hoore-mum"
+permission profile | profil yamiroore | permission = "yamiroore" (pl. yamirooji)
+criteria / criterion / query (search sense) | sartiiji ɗaɓɓol / sarti ɗaɓɓol / ɗaɓɓol | saved search query = "ɗaɓɓol reeniraama"; never "naamndal" (eCRF query) nor "ɲaamɗal" (inquiry)
+job | kuugal ɓoyngal | background task; short "kuugal" where clear
+notification | habaru | pl. habaruuji; sent notification = "habaru neldaama"
+reminder | siftinirgol | pl. siftinirɗe; reminder period = "wakkati siftinirgol"
+file / hyperlink | fayl / lien | pl. fayluuji / lienji
+signature (verify signature) | sinyatiir | sign = "sinyatu", signed = "sinyataama"; button "Ƴeewtu sinyatiir"
+lockdown / locked | maɓɓugol / maɓɓaama | lock = "Maɓɓu", unlock = "Udditu maɓɓugol"; locked = "maɓɓaama"
+alias | innde suuɗaaɗe | pseudonym of a proband; short "alias" acceptable in tight labels
+host / trusted hosts | kompiyuta / kompiyuteeji ɓooyaaɗi | "Locked (any host)" = "Maɓɓaama (kompiyuta fuu)"; server only where EN says server = "serwer"
+Signup | Signup | product name of the proband self-registration portal, keep as written; inflect via a head noun ("portaal Signup")
+Sign-Up | Sign-Up | keep as written in EN ("Sign-Up", "sign-up"); never translate
+Signup/ePRO portal | portaal Signup/ePRO | "Signup/ePRO" kept literally; settings = "teelte Signup/ePRO"
+self-registration | winndugol hoore-maaɗa | self-registration of probands
+timestamp | maande wakkati | pl. maaɗe wakkati; "Real timestamp" = "Maande wakkati goɗɗum"; "Save timestamp" = "Maande wakkati reenugol"; compound start timestamp = "maande wakkati fuɗɗoode"
+start / stop | fuɗɗoode / timmoode | time-span labels "Start*:" = "Fuɗɗoode*:", "Stop:" = "Timmoode:"; start/stop date = "ñalnde fuɗɗoode / ñalnde timmoode"; as verbs (start a job) "Fuɗɗu / Dartin"
+N/A | walaa | NOT AVAILABLE (absent): "Proband N/A" = "Nastiiɗo walaa", "Inventory N/A" = "Limgal jawle walaa"; never "ɗum jeyaaka" (not applicable); tight column cells "-"
+Query Builder / query designer / Query Agent | Waɗoowo ɗaɓɓol / ƴamoowo ɗaɓɓol / Ballooɗo ɗaɓɓol | "Apply to query builder" = "Naat nder waɗoowo ɗaɓɓol"; query label = "innde ɗaɓɓol"; the query sense is always "ɗaɓɓol", the eCRF issue type is "naamndal"
+criterion property | sifaa sarti | pl. sifaaji sarti
+tie (conjunction of criteria) | haɓɓol | "and/or" = "e / malla"; never "lien" (hyperlink)
+restriction (comparison operator) | maande yeertugol | pl. maaɗe yeertugol; e.g. "=" "<" ">"; a database join in the agent prompts = "hawtugol (join)"
+preset | fuɗɗoode | preset value of an input field/dialog; "Show in CV preset" = "Fuɗɗoode "Hollu nder CV""
+conflicts (collisions filter/column) | konflit | time overlaps; pl. konflije; never "ɗaɓɓitaare"
+parent (inventory/user/staff/timeline event) | dow | column "Parent" = "Dow"; "parent inventory" = "jawal dow", "parent user" = "huutinoowo dow"
+pay-off | yoɓtugol | settlement of open reimbursements; "Open pay-off" = "Udditu yoɓtugol"; a payoff record (money transfer) = "yoɓgol"
+voucher | bon | pl. bonji; never "kaayeeje"
+sponsoring (type) | wallitugol | sponsoring type = "sifaa wallitugol"
+beacon | beacon | keep the English word as a label ("Beacon"); explanation "maande kompiyuta web" only in tooltips
+proxy (responsible person) | wakiil | "Neɗɗo jeyɗo (wakiil)"; pl. wakilɓe; never "ɗawtoowo"
+originator (inventory status, DE Auftraggeber) | ɗaɓɓitoowo | never "neldoowo" (sender) nor "wallitoowo" (sponsor)
+verify (eCRF) / confirm | ƴeewtu / tabitin | verify an eCRF/signature = "ƴeewtu", verified = "ƴeewtaama"; confirm (password/registration/e-mail) = "tabitin", confirmed = "tabitinaama"; never mixed
+status item | binndol gollal | "binndol gollal limgal jawle"; N/A status item = ""walaa" binndol gollal"
+charge | ceede | "Total charge" (eCRF) = "Ceede fuu"; amount = "limngal"; "(in {0})" = "(nder {0})"
+holidays / holiday shifts | ñalɗi sellaaji / wakkatiiji kuugal ñalɗi sellaaji | pl.
+# Recurring UI terms
+save / saved | Reeni / reenaama | button "Reeni"; "Saved value" = "Cuɓal reenaama"; saving = "reenugol"
+delete / deleted / deletion reason | Ittu / ittaama / sabaabu ittugol | "Marked for deletion" = "Maandaama ngam ittugol"
+remove (from a list) | Wurtin | remove from a list (vs. delete a record); "wurtinaama"
+add / added | Ɓeydu / ɓeydaama |
+create / created | Waɗu / waɗaama | "Create new trial" = "Waɗu ndaarirgol heyre"; "created by" = "waɗaama ko"; "created" timestamp = "waɗaama"
+edit / update / modified | Sanji / Hesɗitin / sanjaama | "modified by" = "sanjaama ko"; "cannot be changed" = "ɗum sanjaaka"
+open | Udditu | "Open eCRF as PDF" = "Udditu eCRF nder PDF"
+close / cancel / apply / confirm | Uddu / Dartu / Huutin / Tabitin | close a dialog = "Uddu"; cancel an action = "Dartu"
+pick / pick several / select | Suɓu / Suɓu ɗuuɗɗum / Suɓu | "<select trial>" = "<suɓu ndaarirgol>"; "Clear selected" = "Wilu cuɓaaji"
+show / hide | Hollu / Suuɗu | "Show/hide table columns" = "Hollu/Suuɗu tiimɗe tabloo"
+search / search results / filter | Ɗaɓɓu / ko ɗaɓɓaama / sulɓaare | search (noun) = "ɗaɓɓugol"; "Filter for ..." = "Sulɓu ...:"
+export / import | Wurtin / Naatin | nouns "wurtingol / naatingol" ("wurtingol XLS", "naatingol CSV"); keep format tokens
+load / loading | Ɗaɓɓu fayl / Ɗon ɗaɓɓoo | "Loading..." = "Ɗon waɗa..."; "Error loading trials" = "Juumre nder waɗugol ndaarirɗe"
+upload / download | Nelu / Jippin | nouns "neldugol / jippingol"; "Upload file" = "Nelu fayl"
+reset / refresh / clear | Fuɗɗitu / Hesɗitin / Wilu | refresh a view = "Hesɗitin"
+copy / clone / print / send | Kopiyu / Klonu / Printu / Nelu | "Send e-mail" = "Nelu e-mail"
+record (noun) | dosiye | any stored data set ("dosiye nastiiɗo"); pl. dosiyeeji; "ko winndaa" in short labels if more natural
+entry | binndol | list/log entries; pl. binndi; "binndol" also for schedule items
+ID / external ID | ID / ID bannge | keep "ID" ("ID ndaarirgol", "ID nastiiɗo"); "with ID {0}" = "e ID {0}"
+details | tiimɗe | "Trial details" = "Tiimɗe ndaarirgol"
+comment / title / name / description / reason | ciftol / hoore-winndol / innde / limtol / sabaabu | first name = "innde dow", last name = "innde yiilirde", zip code = "koode postaal", date of birth = "ñalnde danyeede", gender = "ɓaawo"; (gender = "sexe" acceptable)
+date / due date / period / validity period | ñalnde / ñalnde timmoode / wakkati / wakkati keɓal |
+status / status type | gollal / sifaa gollal |
+active / inactive | wuurɗo / walaa wuurɗo | "aktiif / non-aktiif" acceptable only if the coinage is unclear
+... required / invalid ... | ... ɗon ɗaɓɓitee / ... wooɗaaka | lowercase messages stay lowercase: "file required" = "fayl ɗon ɗaɓɓitee"; "invalid visit" = "yahdu wooɗaaka"
+template / preset | tawtoreeji / fuɗɗoode | template = "modeel"
+sender / addressee / subject | neldoowo / jaɓoowo / ko ngoni | e-mail fields ("subject" of a mail = "ko ngoni", never "nastiiɗo")
+e-mail / password | e-mail / paltirgel | e-mail address = "ndeeɗiiru e-mail"; "paltirgel" = password
+calendar / preview | kalandiriye / ndaaragol-doole | preview = "ndaaragol"
+Page {0} of {1} | Hello {0} nder {1} | keep placeholders exactly
+optional: | ɗaɓɓitaaka: | keep the EN trailing ":" exactly
+(none) / <select ...> | (walaa) / <suɓu ...> | keep brackets
+yes / no | ee / alaa |
+count labels after a number | singular + plural ending in brackets | "yahdu(di)", "nastiiɗo(ɓe)", "ndaarirgol(ɗe)"; never an ending on a placeholder
+# Review decisions (consistency pass over parts 01-32)
+hour / minute | sahaa (pl. sahaaji) / minti | never saa, oora, miniti, minit; time of day = sahaa
+time zone | ɓanngal wakkati | one term everywhere
+medication / drug / substance | medikasiyoŋ / lekki / sustaas | medication record = medikasiyoŋ (pl. medikasiyoŋji); drug product = lekki; safaara only as clinical/medical adjective in ndaarirgol safaara, never for medication
+row / column | sira (pl. siraaji) / tiimre (pl. tiimɗe) | lewru is only month; no kolon, rewre, gasa, sattirgel; line of text = sira
+image | suure | nano only means left
+limit | danngal | not dammugal, ɓoggol
+logon / login | hawtugol (verb hawtu) | nastugol is only enrollment, naatugol only access
+travel | yahugol | not jahaangal, dillugol
+allocable / allocation | tokkintaare (person tokkintaaɗo) / tokkingol; self-allocation = tokkingol hoore-maaɗa
+distance | ɓoyngol | njaajeendi is width
+blank (empty form) | weeɗɗum | not gaasa, wiɗɗi, ɓolɗo, ɗum walaa
+form (eCRF, inquiry, proband list) | ɗerewol | not nuunal, foormaa
+survey status | gollal sorwee | distinct from inquiry ɲaamɗal
+candidate (sign-up) | kandida | same as status type kandida; never ɗaɓɓoowo, kaɓɗo
+pre-screening | ƴeewtugol artungol
+validated / verified | hoolaama / ƴeewtaama | NOT_VALIDATED = hoolaaka; validate pending eCRFs = waɗ ƴeewtol anndinaaɗum eCRF
+effective date | ñalnde keɓal
+amount | limngal (money contexts) | list stays limgal (one n)
+casebook | deftere eCRF everywhere (also short forms)
+history | taariha
+originator | ɗaɓɓitoowo (capitalized at the start of a label)
+conflicts | konflije | one explanation text for the calculation switch
+default / English | fuɗɗoode / Engele | #5778 and #4781 identical, language = Engele
+status quotes | status names in other texts quote the real names: IC sinyataama, jaɓgol, ndaarirgol ɗon yaha, kandida
+query agent prompts | criterion names quoted as in the criterion labels: Nder limgal nastiiɓe ndaarirgol, Suɓgol - cuɓal, Cuɓal fayl - innde fayl, nanndi (mawɗum/ceede ɗum ɗaɓɓitaaka); headings Hoore-winndol: / Limtol: / Ciftol:; restrictions = maaɗe yeertugol

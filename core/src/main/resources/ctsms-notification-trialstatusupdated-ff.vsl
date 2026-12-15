@@ -1,30 +1,30 @@
-Dear $trial_name trial team member or member of site $trial_department,
+Jaaraama wonɗo nder ekip ndaarirgol $trial_name malla wonɗo nder wuro $trial_department,
 
-this is a notification for the following event:
+ɗum habaru ngam ko waɗi nii:
 
    $type
 
-   • Trial code:   $trial_name
-   • Trial title:  $trial_title
-   • Trial site:  $trial_department
+   • Innde ndaarirgol:  $trial_name
+   • Hoore ndaarirgol:  $trial_title
+   • Wuro ndaarirgol:   $trial_department
 
-   • Trial status: $trial_status
+   • Gollal ndaarirgol: $trial_status
 #if($notification.trial.status.lockdown)
-   • Lockdown: no further modification of the trial and associated records.
+   • Maɓɓugol: sanjugol ndaarirgol e dosiyeeji hawtaaɗi ena waawaa fahin.
 #end
 #if(!$notification.trial.status.lockdown && $notification.trial.inquiryValueInputEnabled)
-   • Inquiry value inputs are enabled.
+   • Winndugol jawaabu ɲaamɗaaji ena udditaama.
 #else
-   • Inquiry value inputs are disabled.
+   • Winndugol jawaabu ɲaamɗaaji ena maɓɓaama.
 #end
 
-Please prepare and/or take appropriate actions.
+Taaskee e / malla ngaɗee ko haani.
 
-Thank you!
+A jaaraama!
 
-This is a system generated email created on $generated_on, it may be outdated in meantime. Do not reply.
+ɗum e-mail sistem waɗaama ñalnde $generated_on, ɗum waawi wonde ko sanjaama nder ɗuum wakkati. Taa jaabee.
 
 --------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Instance: $instance_name
+Instaans: $instance_name

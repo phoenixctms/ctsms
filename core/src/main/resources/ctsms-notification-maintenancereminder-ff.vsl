@@ -1,26 +1,26 @@
-Dear #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+Jaaraama #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
 
-this is a notification for the following event:
+ɗum habaru ngam ko waɗi nii:
 
    $type
 
-   • Inventory:       $maintenancescheduleitem_inventory_name
-   • Inventory site: $maintenancescheduleitem_inventory_department
-   • Inventory cat.:  $maintenancescheduleitem_inventory_category
+   • Jawal:          $maintenancescheduleitem_inventory_name
+   • Wuro jawal:     $maintenancescheduleitem_inventory_department
+   • Sifaa jawal:    $maintenancescheduleitem_inventory_category
 
-   • Title:           '$notification.maintenanceScheduleItem.title'
-   • Type:            $maintenancescheduleitem_type
-   • Date:            $maintenancescheduleitem_nextrecurrence
+   • Hoore-winndol:  '$notification.maintenanceScheduleItem.title'
+   • Sifaa:          $maintenancescheduleitem_type
+   • Ñalnde:         $maintenancescheduleitem_nextrecurrence
 
-   • Company contact: $maintenancescheduleitem_companycontact_name
+   • Neɗɗo kampani:  $maintenancescheduleitem_companycontact_name
 
-Please prepare and/or take appropriate actions.
+Taaskee e / malla ngaɗee ko haani.
 
-Thank you!
+A jaaraama!
 
-This is a system generated email created on $generated_on, it may be outdated in meantime. Do not reply.
+ɗum e-mail sistem waɗaama ñalnde $generated_on, ɗum waawi wonde ko sanjaama nder ɗuum wakkati. Taa jaabee.
 
 --------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Instance: $instance_name
+Instaans: $instance_name

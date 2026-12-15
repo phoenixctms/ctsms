@@ -1,29 +1,29 @@
-Dear member of site $proband_department,
+Jaaraama wonɗo nder wuro $proband_department,
 
-this is a notification for the following event:
+ɗum habaru ngam ko waɗi nii:
 
    $type
 
-   • Proband:                 #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+   • Nastiiɗo:               #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
 
-   • Proband deptartment:     $proband_department
-   • Proband category:        $proband_category
+   • Wuro nastiiɗo:          $proband_department
+   • Sifaa nastiiɗo:         $proband_category
 
-   • Deletetion scheduled:    $proband_autodeletedeadline
+   • Ittugol pellaama:       $proband_autodeletedeadline
 
-   • Last modified user:      $proband_modifieduser_identity_name
-   • Last modified timestamp: $proband_modifiedtimestamp
+   • Sanjugol cakkitiire:    $proband_modifiedtimestamp
+   • Sanjaama ko cakkitiire: #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
 
 
-Without informed consent of the proband, the record removal is required to implement data privacy in order to protect the proband's sensitive data and drop personally identifiable information. Therefore a deletion cannot be rolled back.
+Ko nastiiɗo jaɓaaki ɗum anndi, ittugol dosiye ɗum ɗaɓɓitaaɗum ngam laatinde suuɗaare keɓal, kisinde keɓal nastiiɗo ɗum tiiɗi e ittude anndinaaɗum ɗum anndiraa neɗɗo. Ngam ɗuum, ittugol ɗum waawaa hoɗɗinteeki.
 
-Please prepare and/or take appropriate actions.
+Taaskee e / malla ngaɗee ko haani.
 
-Thank you!
+A jaaraama!
 
-This is a system generated email created on $generated_on, it may be outdated in meantime. Do not reply.
+ɗum e-mail sistem waɗaama ñalnde $generated_on, ɗum waawi wonde ko sanjaama nder ɗuum wakkati. Taa jaabee.
 
 --------------------------------------------------------------
 ${application.abbreviation} ${application.version}
 
-Instance: $instance_name
+Instaans: $instance_name
