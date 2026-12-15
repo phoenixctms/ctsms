@@ -162,6 +162,10 @@ public class HyperlinkServiceImpl
 		}
 	}
 
+	private static boolean isVisibleToDepartment(Hyperlink hyperlink, User user) {
+		return hyperlink.isAllDepartments() || hyperlink.getDepartments().contains(user.getDepartment());
+	}
+
 	private void checkActivePermission(Hyperlink hyperlink) throws ServiceException {
 		//if (!hyperlink.isActive()) {
 		User user = CoreUtil.getUser();
@@ -173,7 +177,7 @@ public class HyperlinkServiceImpl
 							PermissionProfile.INVENTORY_MASTER_ALL_DEPARTMENTS,
 							PermissionProfile.INVENTORY_DETAIL_ALL_DEPARTMENTS,
 							PermissionProfile.INVENTORY_VIEW_ALL_DEPARTMENTS)) {
-						if (!hyperlink.isActive() || !hyperlink.getDepartments().contains(user.getDepartment())) {
+						if (!hyperlink.isActive() || !isVisibleToDepartment(hyperlink, user)) {
 							throw L10nUtil.initServiceException(ServiceExceptionCodes.HYPERLINK_NOT_ACTIVE, hyperlink.getId().toString());
 						}
 					}
@@ -183,7 +187,7 @@ public class HyperlinkServiceImpl
 							PermissionProfile.STAFF_MASTER_ALL_DEPARTMENTS,
 							PermissionProfile.STAFF_DETAIL_ALL_DEPARTMENTS,
 							PermissionProfile.STAFF_VIEW_ALL_DEPARTMENTS)) {
-						if (!hyperlink.isActive() || !hyperlink.getDepartments().contains(user.getDepartment())) {
+						if (!hyperlink.isActive() || !isVisibleToDepartment(hyperlink, user)) {
 							throw L10nUtil.initServiceException(ServiceExceptionCodes.HYPERLINK_NOT_ACTIVE, hyperlink.getId().toString());
 						}
 					}
@@ -193,7 +197,7 @@ public class HyperlinkServiceImpl
 							PermissionProfile.COURSE_MASTER_ALL_DEPARTMENTS,
 							PermissionProfile.COURSE_DETAIL_ALL_DEPARTMENTS,
 							PermissionProfile.COURSE_VIEW_ALL_DEPARTMENTS)) {
-						if (!hyperlink.isActive() || !hyperlink.getDepartments().contains(user.getDepartment())) {
+						if (!hyperlink.isActive() || !isVisibleToDepartment(hyperlink, user)) {
 							throw L10nUtil.initServiceException(ServiceExceptionCodes.HYPERLINK_NOT_ACTIVE, hyperlink.getId().toString());
 						}
 					}
@@ -203,7 +207,7 @@ public class HyperlinkServiceImpl
 							PermissionProfile.TRIAL_MASTER_ALL_DEPARTMENTS,
 							PermissionProfile.TRIAL_DETAIL_ALL_DEPARTMENTS,
 							PermissionProfile.TRIAL_VIEW_ALL_DEPARTMENTS)) {
-						if (!hyperlink.isActive() || !hyperlink.getDepartments().contains(user.getDepartment())) {
+						if (!hyperlink.isActive() || !isVisibleToDepartment(hyperlink, user)) {
 							throw L10nUtil.initServiceException(ServiceExceptionCodes.HYPERLINK_NOT_ACTIVE, hyperlink.getId().toString());
 						}
 					}

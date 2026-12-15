@@ -57,6 +57,7 @@ public class HyperlinkBean extends ManagedBeanBase {
 			CourseOutVO courseVO = out.getCourse();
 			TrialOutVO trialVO = out.getTrial();
 			in.setActive(out.getActive());
+			in.setAllDepartments(out.getAllDepartments());
 			in.getDepartmentIds().clear();
 			Iterator it = out.getDepartments().iterator();
 			while (it.hasNext()) {
@@ -77,6 +78,7 @@ public class HyperlinkBean extends ManagedBeanBase {
 	public static void initHyperlinkDefaultValues(HyperlinkInVO in, Long entityId, HyperlinkModule module) {
 		if (in != null) {
 			in.setActive(Settings.getBoolean(SettingCodes.HYPERLINK_ACTIVE_PRESET, Bundle.SETTINGS, DefaultSettings.HYPERLINK_ACTIVE_PRESET));
+			in.setAllDepartments(false);
 			in.getDepartmentIds().clear();
 			in.setCategoryId(null);
 			in.setCourseId(HyperlinkModule.COURSE_HYPERLINK.equals(module) ? entityId : null);

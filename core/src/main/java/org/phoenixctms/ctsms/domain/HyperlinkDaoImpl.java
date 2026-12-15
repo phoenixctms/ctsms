@@ -86,7 +86,9 @@ public class HyperlinkDaoImpl
 					criteria.add(Restrictions.or(
 							Restrictions.and(
 									Restrictions.eq("active", true),
-									Subqueries.exists(subQuery)),
+									Restrictions.or(
+											Restrictions.eq("allDepartments", true),
+											Subqueries.exists(subQuery))),
 							Restrictions.eq("modifiedUser.id", user.getId().longValue())));
 				} else {
 					criteria.add(Restrictions.or(

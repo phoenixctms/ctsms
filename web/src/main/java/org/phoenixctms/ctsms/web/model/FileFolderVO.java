@@ -105,6 +105,10 @@ public class FileFolderVO {
 		return null;
 	}
 
+	public Boolean getAllDepartments() {
+		return null;
+	}
+
 	public List<DepartmentVO> getDepartments() {
 		return null;
 	}

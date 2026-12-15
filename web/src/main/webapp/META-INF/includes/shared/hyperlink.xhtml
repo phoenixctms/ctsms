@@ -90,7 +90,7 @@
 							value="#{labels.hyperlink_hyperlink_list_departments_column}" />
 					</f:facet>
 					<h:outputText
-						value="#{applicationScopeBean.clipStringMid(applicationScopeBean.departmentsToString(hyperlink.vo.departments))}" />
+						value="#{hyperlink.vo.allDepartments ? labels.hyperlink_hyperlink_list_all_departments : applicationScopeBean.clipStringMid(applicationScopeBean.departmentsToString(hyperlink.vo.departments))}" />
 				</p:column>
 			</p:dataTable>
 			<p:panel id="hyperlink_input">
@@ -163,9 +163,24 @@
 						<p:message rendered="#{hyperlinkBean.approval}"
 							for="hyperlinkactive" />
 						<h:outputLabel rendered="#{hyperlinkBean.approval}"
+							for="hyperlinkalldepartments" value="#{labels.hyperlink_all_departments_label}" />
+						<h:panelGroup rendered="#{hyperlinkBean.approval}">
+							<p:selectBooleanCheckbox id="hyperlinkalldepartments"
+								value="#{hyperlinkBean.in.allDepartments}">
+								<p:ajax process="@this" update="departments" />
+							</p:selectBooleanCheckbox>
+							<p:tooltip rendered="#{enableTooltips}" for="hyperlinkalldepartments">
+								<h:outputText value="#{labels.hyperlink_all_departments_tooltip}"
+									escape="false" />
+							</p:tooltip>
+						</h:panelGroup>
+						<p:message rendered="#{hyperlinkBean.approval}"
+							for="hyperlinkalldepartments" />
+						<h:outputLabel rendered="#{hyperlinkBean.approval}"
 							for="departments" value="#{labels.hyperlink_departments_label}" />
 						<h:panelGroup rendered="#{hyperlinkBean.approval}">
 							<p:autoComplete id="departments" required="false"
+								disabled="#{hyperlinkBean.in.allDepartments}"
 								value="#{hyperlinkBean.departments}"
 								label="#{labels.hyperlink_departments}"
 								styleClass="ctsms-control-larger"

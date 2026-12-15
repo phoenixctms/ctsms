@@ -196,7 +196,7 @@
 								<h:outputText value="#{labels.file_treetable_departments_column}" />
 							</f:facet>
 							<h:outputText
-								value="#{applicationScopeBean.clipStringMid(applicationScopeBean.departmentsToString(filefolder.departments))}" />
+								value="#{filefolder.allDepartments ? labels.file_treetable_all_departments : applicationScopeBean.clipStringMid(applicationScopeBean.departmentsToString(filefolder.departments))}" />
 						</p:column>
 						<p:column style="width:32px;">
 							<f:facet name="header">
@@ -333,10 +333,24 @@
 								</p:tooltip>
 							</h:panelGroup>
 							<p:message rendered="#{fileBean.approval}" for="fileactive" />
+							<h:outputLabel rendered="#{fileBean.approval}" for="filealldepartments"
+								value="#{labels.file_all_departments_label}" />
+							<h:panelGroup rendered="#{fileBean.approval}">
+								<p:selectBooleanCheckbox id="filealldepartments"
+									value="#{fileBean.in.allDepartments}">
+									<p:ajax process="@this" update="departments" />
+								</p:selectBooleanCheckbox>
+								<p:tooltip rendered="#{enableTooltips}" for="filealldepartments">
+									<h:outputText value="#{labels.file_all_departments_tooltip}"
+										escape="false" />
+								</p:tooltip>
+							</h:panelGroup>
+							<p:message rendered="#{fileBean.approval}" for="filealldepartments" />
 							<h:outputLabel rendered="#{fileBean.approval}" for="departments"
 								value="#{labels.file_departments_label}" />
 							<h:panelGroup rendered="#{fileBean.approval}">
 								<p:autoComplete id="departments" required="false"
+									disabled="#{fileBean.in.allDepartments}"
 									value="#{fileBean.departments}"
 									label="#{labels.file_departments}"
 									styleClass="ctsms-control-larger"

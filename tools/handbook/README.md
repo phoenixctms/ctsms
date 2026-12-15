@@ -165,11 +165,12 @@ Then commit to the configuration repository and upload the folder with the uploa
 Rebuild the PDF after every change of the page.
 
 Finally add the address of the published handbook to the trial as a hyperlink (trial tab "Hyperlinks",
-or `POST /rest/link` with `trialId`, `categoryId`, `title`, `url`, `active`, `departmentIds`), so its users
+or `POST /rest/link` with `trialId`, `categoryId`, `title`, `url`, `active`, `allDepartments`, `departmentIds`), so its users
 find it where they work. Two things decide whether a site user sees it:
 
-- the hyperlink has to be approved (`active`) **and** released for the user's site: list every site of the
-  trial in `departmentIds`. Without them only users with an "all sites" trial profile see the link;
+- the hyperlink has to be approved (`active`) **and** released for the user's site: tick "All sites"
+  (`allDepartments`, also covers sites created later) or list every site of the trial in `departmentIds`.
+  Without them only users with an "all sites" trial profile see the link;
 - the tab `trialhyperlinks` has to be in the visible trial tabs of the users (or of their parent user).
 
 ### Translations
