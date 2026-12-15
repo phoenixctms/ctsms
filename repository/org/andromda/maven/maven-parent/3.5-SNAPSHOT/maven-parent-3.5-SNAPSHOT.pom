@@ -561,20 +561,6 @@
           </plugin>
         </plugins>
     </build>
-    <repositories>
-        <repository>
-            <id>sonatype</id>
-            <name>Sonatype AndroMDA Repository</name>
-            <url>https://oss.sonatype.org/content/groups/public</url>
-        </repository>
-    </repositories>
-    <pluginRepositories>
-        <pluginRepository>
-            <id>sonatype</id>
-            <name>Sonatype AndroMDA Repository</name>
-            <url>https://oss.sonatype.org/content/groups/public</url>
-        </pluginRepository>
-    </pluginRepositories>
     <prerequisites>
         <!-- Maven runtime version. Lots of problems prior to 2.0.10 with dependency management -->
         <maven>${require.maven.version}</maven>

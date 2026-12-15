@@ -44,8 +44,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.m2
-          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
-          restore-keys: ${{ runner.os }}-m2
+          key: ${{ runner.os }}-m2v2-${{ hashFiles('**/pom.xml') }}
+          restore-keys: ${{ runner.os }}-m2v2
       - name: Build
         timeout-minutes: 30
         run: |
