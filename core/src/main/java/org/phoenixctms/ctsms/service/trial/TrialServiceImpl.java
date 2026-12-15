@@ -6860,17 +6860,42 @@ public class TrialServiceImpl
 		return topmost;
 	}
 
-	// the user of a person for the account creator: the newest unlocked one (highest id, an older account is often left
-	// over, e.g. a local one before an LDAP one), else the newest one
+	// the user of a person for the account creator: the unlocked one with the latest successful logon (an older account is
+	// often left over, e.g. a local one before an LDAP one, but the newer one is not always the one in use), users without a
+	// logon after those with one, then the newest (highest id); all locked: the newest one
 	private static User getAccountUser(Staff staff) {
 		ArrayList<User> users = new ArrayList<User>(staff.getAccounts());
 		Collections.sort(users, new EntityIDComparator<User>(true));
+		User account = null;
+		Date accountLogon = null;
 		Iterator<User> it = users.iterator();
 		while (it.hasNext()) {
 			User user = it.next();
 			if (!user.isLocked()) {
-				return user;
+				Date logon = getLastSuccessfulLogon(user);
+				if (account == null || (logon != null && (accountLogon == null || logon.compareTo(accountLogon) > 0))) {
+					account = user;
+					accountLogon = logon;
+				}
 			}
+		}
+		if (account != null) {
+			return account;
+		}
+		return users.size() > 0 ? users.get(0) : null;
+	}
+
+	private static Date getLastSuccessfulLogon(User user) {
+		Date last = null;
+		Iterator<Password> it = user.getPasswords().iterator();
+		while (it.hasNext()) {
+			Date logon = it.next().getLastSuccessfulLogonTimestamp();
+			if (logon != null && (last == null || logon.compareTo(last) > 0)) {
+				last = logon;
+			}
+		}
+		return last;
+	}
 		}
 		return users.size() > 0 ? users.get(0) : null;
 	}
