@@ -830,6 +830,10 @@
 			<id>maven-repo</id>
 			<name>repo1 maven.org</name>
 			<url>https://repo1.maven.org/maven2</url>
+			<!-- AndroMDA 3.5-SNAPSHOT is only in the file repositories above. -->
+			<snapshots>
+				<enabled>false</enabled>
+			</snapshots>
 		</pluginRepository>
 	</pluginRepositories>
 	<!-- Comment to disable project reporting using default maven plugins -->
