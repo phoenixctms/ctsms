@@ -29,10 +29,8 @@ public class QueryTextRun {
 	private final String naturalLanguageRequest;
 	private volatile Status status = Status.RUNNING;
 	private volatile long endMillis;
-	private volatile String answer;
-	private volatile String title;
-	private volatile String description;
-	private volatile String note;
+	private volatile QueryTextAnswer answer;
+	private volatile boolean continued;
 	private volatile String lastValidText;
 	private volatile Collection<CriterionInVO> lastValidCriterions;
 	private volatile String error;
@@ -214,17 +212,14 @@ public class QueryTextRun {
 		}
 	}
 
-	synchronized void done(String answer, String title, String description, String note, String lastValidText, Collection<CriterionInVO> lastValidCriterions) {
+	synchronized void done(QueryTextAnswer answer, String lastValidText, Collection<CriterionInVO> lastValidCriterions) {
 		if (status == Status.RUNNING) {
 			this.answer = answer;
-			this.title = title;
-			this.description = description;
-			this.note = note;
 			this.lastValidText = lastValidText;
 			this.lastValidCriterions = lastValidCriterions;
 			endMillis = System.currentTimeMillis();
 			// a run that ran out of tokens without a query ends with that round, not with a done line; an answer of only a title is no query
-			String query = QueryTextAnswer.parse(answer).getQuery();
+			String query = answer.getQuery();
 			if (!truncated || (query != null && query.trim().length() > 0) || lastValidText != null) {
 				synchronized (steps) {
 					addStep(QueryTextStep.Kind.DONE, false, null, "search_query_text_step_done", QueryTextStep.formatDuration(endMillis - startMillis),
@@ -243,7 +238,7 @@ public class QueryTextRun {
 		}
 	}
 
-	public String getAnswer() {
+	public QueryTextAnswer getAnswer() {
 		return answer;
 	}
 
@@ -251,15 +246,15 @@ public class QueryTextRun {
 	 * Short model note about omitted criteria or why the query is empty, if any.
 	 */
 	public String getNote() {
-		return note;
+		return answer == null ? null : answer.getNote();
 	}
 
 	public String getTitle() {
-		return title;
+		return answer == null ? null : answer.getTitle();
 	}
 
 	public String getDescription() {
-		return description;
+		return answer == null ? null : answer.getDescription();
 	}
 
 	public long getElapsedMillis() {
@@ -305,6 +300,17 @@ public class QueryTextRun {
 	 */
 	public boolean isTruncated() {
 		return truncated;
+	}
+
+	/**
+	 * Whether the model had to be asked to go on, as it ended without an answer.
+	 */
+	public boolean isContinued() {
+		return continued;
+	}
+
+	void setContinued(boolean continued) {
+		this.continued = continued;
 	}
 
 	void setTruncated(boolean truncated) {

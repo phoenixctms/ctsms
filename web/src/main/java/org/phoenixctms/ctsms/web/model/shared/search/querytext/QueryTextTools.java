@@ -1,5 +1,6 @@
 package org.phoenixctms.ctsms.web.model.shared.search.querytext;
 
+import java.io.IOException;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -42,8 +43,10 @@ import org.phoenixctms.ctsms.web.util.WebUtil;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
 
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
@@ -822,6 +825,58 @@ public class QueryTextTools {
 	}
 
 	/**
+	 * What the model gets for the call of a tool it does not have.
+	 */
+	String unknownToolError(String toolName) {
+		String error = "there is no tool " + toolName + " in this search. Use only the tools you were given";
+		if (reportSteps) {
+			// a made up name has no label
+			pendingStep = new QueryTextStep(QueryTextStep.Kind.TOOL, true, null, "search_query_text_step_tool_error", toolName, error);
+		}
+		return ERROR_PREFIX + error;
+	}
+
+	/**
+	 * Whether the search has properties whose values the model looks up.
+	 */
+	public boolean hasLookupProperties() {
+		return isAvailable(SEARCH_PROPERTY_VALUES);
+	}
+
+	/**
+	 * Whether a line starts with a criterion in the expression format: a property name, then one of its operators.
+	 */
+	boolean isCriterion(String line) {
+		if (properties == null || line == null) {
+			return false;
+		}
+		Iterator<CriterionPropertyVO> it = properties.iterator();
+		while (it.hasNext()) {
+			CriterionPropertyVO propertyVO = it.next();
+			String name = propertyVO.getName();
+			if (CommonUtil.isEmptyString(name) || !line.regionMatches(true, 0, name, 0, name.length()) || propertyVO.getValidRestrictions() == null) {
+				continue;
+			}
+			String rest = line.substring(name.length());
+			String operator = rest.trim();
+			if (rest.equals(operator)) {
+				// no blank after the name: the line goes on with another word
+				continue;
+			}
+			Iterator<CriterionRestrictionVO> restrictionIt = propertyVO.getValidRestrictions().iterator();
+			while (restrictionIt.hasNext()) {
+				CriterionRestrictionVO restrictionVO = restrictionIt.next();
+				String restriction = restrictionVO == null ? null : restrictionVO.getName();
+				if (!CommonUtil.isEmptyString(restriction) && operator.regionMatches(true, 0, restriction, 0, restriction.length())
+						&& (operator.length() == restriction.length() || Character.isWhitespace(operator.charAt(restriction.length())))) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * The names of the properties with values to look up, those containing the given text (case-insensitive) or all of them.
 	 */
 	private ArrayList<String> lookupPropertyNames(String containing) {
@@ -1320,7 +1375,13 @@ public class QueryTextTools {
 					+ " -B2 -B5} to leave out branches that do not mean the requested answer and say so in the Note. parseQuery and the answer expand it.");
 		} else {
 			appendLine(result, "group " + facet.label + ", copy it into the query as a whole; leave out a branch only if it does not mean the requested answer, and say so in the Note:");
-			appendLine(result, facet.text);
+			if (json) {
+				// the positions of several groups in one query would collide
+				appendLine(result, "the array order counts, so give no positions");
+				appendLine(result, printWithoutPositions(JsonParser.parseString(facet.text).getAsJsonArray()));
+			} else {
+				appendLine(result, facet.text);
+			}
 		}
 		return result.toString();
 	}
@@ -1389,6 +1450,18 @@ public class QueryTextTools {
 		return null;
 	}
 
+	private static boolean hasTextAfterArray(String text) {
+		try {
+			JsonReader reader = new JsonReader(new StringReader(text == null ? "" : text));
+			reader.setLenient(true);
+			JsonElement root = JsonParser.parseReader(reader);
+			return root != null && root.isJsonArray() && reader.peek() != JsonToken.END_DOCUMENT;
+		} catch (IOException | JsonParseException e) {
+			// the parser reports what is wrong
+			return false;
+		}
+	}
+
 	/**
 	 * Puts the criteria of each group in place of its placeholder element. The positions are dropped, so the parser takes the array order,
 	 * as the groups bring their own numbering. Returns the text unchanged if it is no JSON array or holds no placeholder.
@@ -1399,7 +1472,8 @@ public class QueryTextTools {
 			// the editor's leading comment lines
 			reader.setLenient(true);
 			JsonElement root = JsonParser.parseReader(reader);
-			if (root == null || !root.isJsonArray()) {
+			// text after the array, such as a Note: line, is left to the parser to report
+			if (root == null || !root.isJsonArray() || reader.peek() != JsonToken.END_DOCUMENT) {
 				return text;
 			}
 			JsonArray expanded = new JsonArray();
@@ -1424,18 +1498,23 @@ public class QueryTextTools {
 			if (!placeholders) {
 				return text;
 			}
-			Iterator<JsonElement> objectIt = expanded.iterator();
-			while (objectIt.hasNext()) {
-				JsonElement element = objectIt.next();
-				if (element != null && element.isJsonObject()) {
-					element.getAsJsonObject().remove("position");
-				}
-			}
-			return new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(expanded);
+			return printWithoutPositions(expanded);
 		} catch (Exception e) {
 			// not JSON the expansion understands: the parser reports what is wrong
 			return text;
 		}
+	}
+
+	// the parser takes the array order then
+	private static String printWithoutPositions(JsonArray criterions) {
+		Iterator<JsonElement> it = criterions.iterator();
+		while (it.hasNext()) {
+			JsonElement element = it.next();
+			if (element != null && element.isJsonObject()) {
+				element.getAsJsonObject().remove("position");
+			}
+		}
+		return new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(criterions);
 	}
 
 	// the group without the branches named like -B2 -B5, null if none is left
@@ -1460,6 +1539,9 @@ public class QueryTextTools {
 			+ "After ok, it lists the branches of collected facets that the query does not contain.")
 	public String parseQuery(@P(name = "text", value = "the complete query text") String text) {
 		try {
+			if (json && hasTextAfterArray(text)) {
+				return reportError(PARSE_QUERY, ERROR_PREFIX + "there is text after the JSON array: pass only the array, without Title, Description and Note");
+			}
 			String expanded = expandFacets(text == null ? "" : text);
 			Collection<CriterionInVO> criterions = WebUtil.getServiceLocator().getSearchService().parseCriterionText(auth, module, expanded, true, maxCriterions);
 			lastValidText = expanded;
