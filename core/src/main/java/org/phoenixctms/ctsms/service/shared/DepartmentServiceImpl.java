@@ -96,6 +96,7 @@ public class DepartmentServiceImpl
 	private final static Pattern SIGNUP_INSTANCE_NAME_REGEXP = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_.:-]*");
 	// SIGNUP_INSTANCE.REPORTER CHARACTER VARYING(1024):
 	private final static int REPORTER_MAX_LENGTH = 1024;
+	private final static String UNKNOWN_REPORT_MESSAGE = "?";
 	private final static String SET_TRUSTED_HOSTS_TEXT_SERVICE_METHOD = DepartmentService.class.getCanonicalName() + ".setTrustedHostsText";
 
 	private final static String USAGE_SEPARATOR = ", ";
@@ -550,13 +551,25 @@ public class DepartmentServiceImpl
 		if (signupInstance == null) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.SIGNUP_INSTANCE_NAME_NOT_FOUND, name);
 		}
+		if (report == null || report.getReportedVersion() == null) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.SIGNUP_INSTANCE_REPORT_VERSION_REQUIRED);
+		}
 		// all columns are written: read them again under the lock, so settings saved meanwhile are not overwritten
 		Long signupInstanceId = signupInstance.getId();
 		signupInstanceDao.evict(signupInstance);
 		signupInstance = checkSignupInstanceId(signupInstanceId, LockMode.PESSIMISTIC_WRITE);
+		if (signupInstance.getReportedVersion() != null && report.getReportedVersion() < signupInstance.getReportedVersion()) {
+			// a slower Signup process reports an older version than another one already did
+			return signupInstanceDao.toSignupInstanceOutVO(signupInstance);
+		}
+		String reportMessage = clipReportText(report.getReportMessage(), L10nTextRevisions.TEXT_MAX_LENGTH);
+		if (reportMessage == null && report.getReportMessage() != null) {
+			// not applied, for an unknown reason: no message would mean applied
+			reportMessage = UNKNOWN_REPORT_MESSAGE;
+		}
 		signupInstance.setReportedVersion(report.getReportedVersion());
 		signupInstance.setReportTimestamp(new Timestamp(System.currentTimeMillis()));
-		signupInstance.setReportMessage(clipReportText(report.getReportMessage(), L10nTextRevisions.TEXT_MAX_LENGTH));
+		signupInstance.setReportMessage(reportMessage);
 		signupInstance.setReportedSiteList(clipReportText(SignupInstanceDaoImpl.toReportedSiteList(report.getReportedSites()), L10nTextRevisions.TEXT_MAX_LENGTH));
 		signupInstance.setReporter(clipReportText(report.getReporter(), REPORTER_MAX_LENGTH));
 		signupInstanceDao.update(signupInstance);
@@ -596,6 +609,14 @@ public class DepartmentServiceImpl
 		String originalSettings = originalSignupInstance.getSettings();
 		signupInstanceDao.evict(originalSignupInstance);
 		SignupInstance signupInstance = signupInstanceDao.signupInstanceInVOToEntity(modifiedSignupInstance);
+		if (!originalName.equals(signupInstance.getName())) {
+			// the report is the one of the Signup web app with the old name
+			signupInstance.setReportedVersion(null);
+			signupInstance.setReportTimestamp(null);
+			signupInstance.setReportMessage(null);
+			signupInstance.setReportedSiteList(null);
+			signupInstance.setReporter(null);
+		}
 		CoreUtil.modifyVersion(originalSignupInstance, signupInstance, now, user);
 		signupInstanceDao.update(signupInstance);
 		SignupInstanceOutVO result = signupInstanceDao.toSignupInstanceOutVO(signupInstance);
