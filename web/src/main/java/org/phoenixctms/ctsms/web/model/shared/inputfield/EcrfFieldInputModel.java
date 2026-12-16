@@ -511,7 +511,7 @@ public class EcrfFieldInputModel extends InputModel {
 			}
 			setErrorMessage(errorMessage != null && errorMessage.length() > 0 ? errorMessage : exceptionMessage);
 		} else {
-			setErrorMessage(null);
+			setErrorMessage(exceptionMessage); // refused for another reason than the value
 		}
 	}
 

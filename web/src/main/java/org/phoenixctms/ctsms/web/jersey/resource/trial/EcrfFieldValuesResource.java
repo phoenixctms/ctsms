@@ -29,7 +29,7 @@ import org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldValuesOutVO;
 import org.phoenixctms.ctsms.web.jersey.resource.InputFieldValueFileParts;
 import org.phoenixctms.ctsms.web.jersey.resource.ResourceUtils;
-import org.phoenixctms.ctsms.web.jersey.wrapper.JsValuesOutVOPage;
+import org.phoenixctms.ctsms.web.jersey.wrapper.EcrfFieldValuesOutVOPage;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
 import com.sun.jersey.multipart.FormDataMultiPart;
@@ -85,23 +85,23 @@ public class EcrfFieldValuesResource {
 	@PUT
 	@Consumes({ MediaType.APPLICATION_JSON })
 	@Produces({ MediaType.APPLICATION_JSON })
-	public JsValuesOutVOPage<ECRFFieldValueOutVO, ECRFFieldValueJsonVO> setEcrfFieldValues(Collection<ECRFFieldValueInVO> in, @QueryParam("force") Boolean force,
+	public EcrfFieldValuesOutVOPage<ECRFFieldValueOutVO, ECRFFieldValueJsonVO> setEcrfFieldValues(Collection<ECRFFieldValueInVO> in, @QueryParam("force") Boolean force,
 			@QueryParam("ecrf_status_entry_id") Long ecrfStatusEntryId)
 			throws AuthenticationException, AuthorisationException,
 			ServiceException {
 		ECRFFieldValuesOutVO values = WebUtil.getServiceLocator().getTrialService().setEcrfFieldValues(auth, new LinkedHashSet<ECRFFieldValueInVO>(in), ecrfStatusEntryId, null,
 				force != null ? force : false, null, null);
-		return new JsValuesOutVOPage<ECRFFieldValueOutVO, ECRFFieldValueJsonVO>(values.getPageValues(), values.getJsValues(), null);
+		return new EcrfFieldValuesOutVOPage<ECRFFieldValueOutVO, ECRFFieldValueJsonVO>(values.getPageValues(), values.getJsValues(), values.getEcrfStatusEntryId());
 	}
 
 	@PUT
 	@Consumes(MediaType.MULTIPART_FORM_DATA)
 	@Produces({ MediaType.APPLICATION_JSON })
-	public JsValuesOutVOPage<ECRFFieldValueOutVO, ECRFFieldValueJsonVO> setEcrfFieldValuesMultipart(FormDataMultiPart multiPart, @QueryParam("force") Boolean force,
+	public EcrfFieldValuesOutVOPage<ECRFFieldValueOutVO, ECRFFieldValueJsonVO> setEcrfFieldValuesMultipart(FormDataMultiPart multiPart, @QueryParam("force") Boolean force,
 			@QueryParam("ecrf_status_entry_id") Long ecrfStatusEntryId) throws Exception {
 		ArrayList<ECRFFieldValueInVO> in = InputFieldValueFileParts.getValues(multiPart, ECRFFieldValueInVO[].class, FILE_VALUE_ACCESSOR);
 		ECRFFieldValuesOutVO values = WebUtil.getServiceLocator().getTrialService().setEcrfFieldValues(auth, new LinkedHashSet<ECRFFieldValueInVO>(in), ecrfStatusEntryId, null,
 				force != null ? force : false, null, null);
-		return new JsValuesOutVOPage<ECRFFieldValueOutVO, ECRFFieldValueJsonVO>(values.getPageValues(), values.getJsValues(), null);
+		return new EcrfFieldValuesOutVOPage<ECRFFieldValueOutVO, ECRFFieldValueJsonVO>(values.getPageValues(), values.getJsValues(), values.getEcrfStatusEntryId());
 	}
 }
