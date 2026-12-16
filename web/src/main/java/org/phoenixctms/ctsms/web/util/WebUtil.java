@@ -1417,16 +1417,23 @@ public final class WebUtil {
 	}
 
 	/**
-	 * The LDAP servers and OpenID providers, with the method as they can have the same key.
+	 * The LDAP servers and OpenID providers by key. An LDAP server and an OpenID provider with the same key are one item: the
+	 * search compares the key only (the method is a criterion of its own).
 	 */
 	public static ArrayList<SelectItem> getAllAuthProviders() {
-		ArrayList<SelectItem> result = new ArrayList<SelectItem>();
+		LinkedHashMap<String, String> labels = new LinkedHashMap<String, String>();
 		for (AuthenticationType method : new AuthenticationType[] { AuthenticationType.LDAP, AuthenticationType.OIDC }) {
 			Iterator<AuthProviderVO> it = getAuthProviders(method).iterator();
 			while (it.hasNext()) {
 				AuthProviderVO provider = it.next();
-				result.add(new SelectItem(provider.getKey(), method.name() + ": " + provider.getName()));
+				labels.merge(provider.getKey(), method.name() + ": " + provider.getName(), (first, second) -> first + " / " + second);
 			}
+		}
+		ArrayList<SelectItem> result = new ArrayList<SelectItem>(labels.size());
+		Iterator<Map.Entry<String, String>> labelsIt = labels.entrySet().iterator();
+		while (labelsIt.hasNext()) {
+			Map.Entry<String, String> label = labelsIt.next();
+			result.add(new SelectItem(label.getKey(), label.getValue()));
 		}
 		return result;
 	}
