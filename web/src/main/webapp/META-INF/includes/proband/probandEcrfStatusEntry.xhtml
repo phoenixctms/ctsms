@@ -648,20 +648,29 @@
 									value="#{probandlabels.clear_ecrf_section_button_label}"
 									rendered="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.editable and !probandEcrfStatusEntryBean.ecrfFieldValueBean.filterSeriesSection}"
 									disabled="#{!probandEcrfStatusEntryBean.ecrfFieldValueBean.filterSectionClearable}"
-									onclick="ecrfClearSectionConfirmation.show();"
-									icon="ctsms-menubar-icon ui-icon-trash" url="#" ajax="false" />
+									process="@this"
+									actionListener="#{probandEcrfStatusEntryBean.confirmClearValues}"
+									oncomplete="ecrfClearSectionConfirmation.show();"
+									icon="ctsms-menubar-icon ui-icon-trash" ajax="true"
+									update=":tabView:probandecrfstatusentry_form:clear_section_message" />
 								<p:menuitem
 									value="#{probandlabels.clear_ecrf_section_button_label}"
 									rendered="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.editable and probandEcrfStatusEntryBean.ecrfFieldValueBean.filterSeriesSection}"
 									disabled="#{!probandEcrfStatusEntryBean.ecrfFieldValueBean.filterSeriesSectionClearable}"
-									onclick="ecrfClearWholeSectionConfirmation.show();"
-									icon="ctsms-menubar-icon ui-icon-trash" url="#" ajax="false" />
+									process="@this"
+									actionListener="#{probandEcrfStatusEntryBean.confirmClearValues}"
+									oncomplete="ecrfClearWholeSectionConfirmation.show();"
+									icon="ctsms-menubar-icon ui-icon-trash" ajax="true"
+									update=":tabView:probandecrfstatusentry_form:clear_section_message" />
 								<p:menuitem
 									value="#{probandlabels.clear_ecrf_section_index_button_label}"
 									rendered="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.editable and probandEcrfStatusEntryBean.ecrfFieldValueBean.filterSeriesSection}"
 									disabled="#{!probandEcrfStatusEntryBean.ecrfFieldValueBean.filterSectionClearable}"
-									onclick="ecrfClearSectionConfirmation.show();"
-									icon="ctsms-menubar-icon ui-icon-trash" url="#" ajax="false" />
+									process="@this"
+									actionListener="#{probandEcrfStatusEntryBean.confirmClearValues}"
+									oncomplete="ecrfClearSectionConfirmation.show();"
+									icon="ctsms-menubar-icon ui-icon-trash" ajax="true"
+									update=":tabView:probandecrfstatusentry_form:clear_section_message" />
 							</p:splitButton>
 							<p:splitButton process="@this" id="addEcrfEntry"
 								value="#{probandlabels.add_ecrf_entry_button_label}"

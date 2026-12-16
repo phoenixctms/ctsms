@@ -749,20 +749,29 @@
 									value="#{triallabels.clear_ecrf_section_button_label}"
 									rendered="#{trialEcrfStatusEntryBean.ecrfFieldValueBean.editable and !trialEcrfStatusEntryBean.ecrfFieldValueBean.filterSeriesSection}"
 									disabled="#{!trialEcrfStatusEntryBean.ecrfFieldValueBean.filterSectionClearable}"
-									onclick="ecrfClearSectionConfirmation.show();"
-									icon="ctsms-menubar-icon ui-icon-trash" url="#" ajax="false" />
+									process="@this"
+									actionListener="#{trialEcrfStatusEntryBean.confirmClearValues}"
+									oncomplete="ecrfClearSectionConfirmation.show();"
+									icon="ctsms-menubar-icon ui-icon-trash" ajax="true"
+									update=":tabView:trialecrfstatusentry_form:clear_section_message" />
 								<p:menuitem
 									value="#{triallabels.clear_ecrf_section_button_label}"
 									rendered="#{trialEcrfStatusEntryBean.ecrfFieldValueBean.editable and trialEcrfStatusEntryBean.ecrfFieldValueBean.filterSeriesSection}"
 									disabled="#{!trialEcrfStatusEntryBean.ecrfFieldValueBean.filterSeriesSectionClearable}"
-									onclick="ecrfClearWholeSectionConfirmation.show();"
-									icon="ctsms-menubar-icon ui-icon-trash" url="#" ajax="false" />
+									process="@this"
+									actionListener="#{trialEcrfStatusEntryBean.confirmClearValues}"
+									oncomplete="ecrfClearWholeSectionConfirmation.show();"
+									icon="ctsms-menubar-icon ui-icon-trash" ajax="true"
+									update=":tabView:trialecrfstatusentry_form:clear_section_message" />
 								<p:menuitem
 									value="#{triallabels.clear_ecrf_section_index_button_label}"
 									rendered="#{trialEcrfStatusEntryBean.ecrfFieldValueBean.editable and trialEcrfStatusEntryBean.ecrfFieldValueBean.filterSeriesSection}"
 									disabled="#{!trialEcrfStatusEntryBean.ecrfFieldValueBean.filterSectionClearable}"
-									onclick="ecrfClearSectionConfirmation.show();"
-									icon="ctsms-menubar-icon ui-icon-trash" url="#" ajax="false" />
+									process="@this"
+									actionListener="#{trialEcrfStatusEntryBean.confirmClearValues}"
+									oncomplete="ecrfClearSectionConfirmation.show();"
+									icon="ctsms-menubar-icon ui-icon-trash" ajax="true"
+									update=":tabView:trialecrfstatusentry_form:clear_section_message" />
 							</p:splitButton>
 							<p:splitButton process="@this" id="addEcrfEntry"
 								value="#{triallabels.add_ecrf_entry_button_label}"

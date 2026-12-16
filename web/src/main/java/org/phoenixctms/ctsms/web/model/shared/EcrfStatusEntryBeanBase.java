@@ -184,6 +184,8 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	// the highest repeat index of the shown repeatable eCRF, to enable deleting the last form:
 	private Long ecrfMaxRepeatIndex;
 	private boolean ecrfMaxRepeatIndexLoaded;
+	// a confirmation dialog stays clickable while it fades out: each time it is shown allows one clear or delete only
+	private boolean clearValuesConfirmable;
 	private Long deleteEcrfStatusEntryId;
 	private ECRFProgressVO filterEcrfProgress;
 	private SignatureVO signature;
@@ -333,16 +335,31 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		return null;
 	}
 
+	public void confirmClearValues() {
+		clearValuesConfirmable = true;
+	}
+
 	public final void clearValues() {
-		actionPostProcess(clearValuesAction());
+		clearConfirmedValues(false);
 	}
 
 	public final void clearSectionValues() {
-		actionPostProcess(clearValuesAction(true));
+		clearConfirmedValues(true);
 	}
 
-	public String clearValuesAction() {
-		return clearValuesAction(false);
+	private void clearConfirmedValues(boolean wholeSection) {
+		if (clearValuesConfirmable) {
+			clearValuesConfirmable = false;
+			actionPostProcess(clearValuesAction(wholeSection));
+		} else {
+			ignoreRepeatedConfirmation();
+		}
+	}
+
+	private void ignoreRepeatedConfirmation() {
+		// nothing changed, the page is shown again
+		ecrfFieldValueBean.appendRequestContextCallbackArgs(true);
+		appendRequestContextCallbackArgs(true);
 	}
 
 	private String clearValuesAction(boolean wholeSection) {
@@ -401,7 +418,11 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	}
 
 	public final void deleteEcrfEntry() {
-		actionPostProcess(deleteEcrfEntryAction());
+		if (deleteEcrfStatusEntryId != null) {
+			actionPostProcess(deleteEcrfEntryAction());
+		} else {
+			ignoreRepeatedConfirmation();
+		}
 	}
 
 	public void confirmDeleteEcrfEntry() {
