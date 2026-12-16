@@ -52,6 +52,33 @@ var hasTouchSupport = "ontouchstart" in document.documentElement || (/iphone|ipa
 	// Current version.
 	Raphael.sketchpad.VERSION = '0.5.2';
 
+	// Convert an SVG path string into absolute segments: ["M", x, y], ["L", x, y] and ["Z"]. Horizontal and vertical
+	// lines become "L"; curves stay as they are.
+	var string_to_svg_path = Raphael.sketchpad.parsePath = function(str) {
+		var segments = Raphael._pathToAbsolute(str);
+		var path = [];
+		var start = [0, 0];
+		var current = start;
+		for (var i = 0, n = segments.length; i < n; i++) {
+			var segment = segments[i].slice(0);
+			if (segment[0] == "H") {
+				segment = ["L", segment[1], current[1]];
+			} else if (segment[0] == "V") {
+				segment = ["L", current[0], segment[1]];
+			}
+			if (segment[0] == "Z") {
+				current = start;
+			} else {
+				current = segment.slice(-2);
+				if (segment[0] == "M") {
+					start = current;
+				}
+			}
+			path.push(segment);
+		}
+		return path;
+	};
+
 	/**
 	 * The Sketchpad object.
 	 */
@@ -138,50 +165,10 @@ var hasTouchSupport = "ontouchstart" in document.documentElement || (/iphone|ipa
 			var str = "";
 			for (var i = 0, n = path.length; i < n; i++) {
 				var point = path[i];
-				if (point.length == 3) {
-					str += point[0] + point[1] + "," + point[2];
-				} else {
-					str += point[0];
-				}
+				str += point[0] + point.slice(1).join(",");
 			}
 			return str;
 		}
-
-		// Convert a string into an SVG path. This reverses the above code.
-		function string_to_svg_path(str) {
-			var path = [];
-			var tokens = str.split("L");
-
-			if (tokens.length > 0) {
-				var token = tokens[0].replace("M", "");
-				var point = token.split(",");
-				path.push(["M", parseInt(point[0]), parseInt(point[1])]);
-
-				for (var i = 1, n = tokens.length; i < n - 1; i++) {
-					token = tokens[i];
-					point = token.split(",");
-					path.push(["L", parseInt(point[0]), parseInt(point[1])]);
-				}
-
-				token = tokens[tokens.length - 1];
-				if (tokens.length >= 2) {
-					var closePath = false;
-					if (token.indexOf("Z") == (token.length - 1)) {
-						token = token.substring(0,token.length - 1);
-						closePath = true;
-					}
-					point = token.split(",");
-					path.push(["L", parseInt(point[0]), parseInt(point[1])]);
-					if (closePath) {
-						path.push(["Z"]);
-					}
-				}
-			}
-
-			return path;
-		}
-
-
 
 		self.json = function(value) {
 			if (value === undefined) {
@@ -210,6 +197,9 @@ var hasTouchSupport = "ontouchstart" in document.documentElement || (/iphone|ipa
 					var stroke = _strokes[i];
 					if (typeof stroke.path == "string") {
 						stroke.path = string_to_svg_path(stroke.path);
+					}
+					if (!stroke.type) {
+						stroke.type = "path";
 					}
 				}
 

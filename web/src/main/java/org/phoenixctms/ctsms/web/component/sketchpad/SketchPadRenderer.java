@@ -176,8 +176,8 @@ public class SketchPadRenderer extends Renderer {
 		String widgetVar = sketchPad.getWidgetVar();
 		writer.write(MessageFormat.format(
 				(widgetVar != null && widgetVar.length() > 0 ? "window[''" + widgetVar + "''] = " : "")
-						+ "Sketch.initSketch(''{0}'', ''{1}'', ''{2}'', {3}, {4},{5}, {6}, {7}, {8}{9});",
-				value == null ? "" : value.toString(),
+						+ "Sketch.initSketch({0}, ''{1}'', ''{2}'', {3}, {4},{5}, {6}, {7}, {8}{9});",
+				value == null ? "''" : WebUtil.quoteJSString(value.toString(), true),
 				getInputId(sketchPad, context),
 				getDivId(sketchPad, context),
 				Integer.toString(sketchPad.getWidth()),

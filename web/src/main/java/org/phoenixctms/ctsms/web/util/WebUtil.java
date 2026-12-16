@@ -232,6 +232,14 @@ public final class WebUtil {
 		return null;
 	}
 
+	public static boolean equalsJson(String json, String other) {
+		try {
+			return JSON_PARSER.parse(json).equals(JSON_PARSER.parse(other));
+		} catch (JsonSyntaxException e) {
+			return false;
+		}
+	}
+
 	public static String beautifyJson(String json) {
 		try {
 			JsonElement je = JSON_PARSER.parse(json);

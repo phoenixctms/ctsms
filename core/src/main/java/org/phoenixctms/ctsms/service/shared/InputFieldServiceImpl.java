@@ -9,6 +9,7 @@
 package org.phoenixctms.ctsms.service.shared;
 
 import java.awt.Dimension;
+import java.io.UnsupportedEncodingException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -122,12 +123,17 @@ import org.phoenixctms.ctsms.vo.ProbandListEntryTagOutVO;
 import org.phoenixctms.ctsms.vo.StratificationRandomizationListOutVO;
 import org.springframework.dao.DataIntegrityViolationException;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+
 /**
  * @see org.phoenixctms.ctsms.service.shared.InputFieldService
  */
 public class InputFieldServiceImpl
 		extends InputFieldServiceBase {
 
+	private final static String STROKES_ID_JSON_KEY = "strokes-id";
 	private final static HashMap<InputFieldType, HashSet<InputFieldType>> FIELD_TYPE_TRANSITION_MAP = new HashMap<InputFieldType, HashSet<InputFieldType>>();
 	static {
 		FIELD_TYPE_TRANSITION_MAP.put(InputFieldType.SINGLE_LINE_TEXT, new HashSet<InputFieldType>(Arrays.asList(
@@ -623,11 +629,31 @@ public class InputFieldServiceImpl
 				if (inkRegions == null || inkRegions.length == 0) {
 					throw L10nUtil.initServiceException(ServiceExceptionCodes.SELECTION_SET_VALUE_INK_REGION_REQUIRED);
 				}
+				if (!isStrokesOf(inkRegions, strokesId)) {
+					throw L10nUtil.initServiceException(ServiceExceptionCodes.SELECTION_SET_VALUE_INK_REGION_INVALID, strokesId);
+				}
 				break;
 			default:
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.SELECTION_SET_VALUES_ALLOWED_FOR_SELECTION_INPUTS_ONLY);
 		}
 		Randomization.checkInputFieldSelectionSetValueInput(selectionSetValueIn, this.getProbandListEntryTagDao());
+	}
+
+	/**
+	 * A drawing selects the value whose "strokes-id" the region it hits carries, so a region with the id of another value would select that one.
+	 */
+	private static boolean isStrokesOf(byte[] inkRegions, String strokesId) {
+		try {
+			for (JsonElement stroke : new JsonParser().parse(CommonUtil.inkValueToString(inkRegions)).getAsJsonArray()) {
+				JsonElement id = stroke.getAsJsonObject().get(STROKES_ID_JSON_KEY);
+				if (id == null || !strokesId.equals(id.getAsString())) {
+					return false;
+				}
+			}
+			return true;
+		} catch (UnsupportedEncodingException | JsonParseException | IllegalStateException | UnsupportedOperationException e) {
+			return false;
+		}
 	}
 
 	private void checkSelectionSetValueInputDeferredConstraints(InputField inputField, InputFieldSelectionSetValueInVO selectionSetValueIn) throws ServiceException {

@@ -200,6 +200,7 @@ public interface MessageCodes {
 	public static final String INPUT_FIELD_TITLE_PRESET = "input_field_title_preset";
 	public static final String INPUT_FIELD_VALIDATION_ERROR_MSG_PRESET = "input_field_validation_error_msg_preset";
 	public static final String INPUT_FIELD_NOT_SELECT = "input_field_not_select";
+	public static final String INPUT_FIELD_SELECTION_SET_VALUE_REGIONS_JSON_INVALID = "input_field_selection_set_value_regions_json_invalid";
 	public static final String INPUT_FIELD_NOT_CREATED = "input_field_not_created";
 	public static final String INPUT_FIELD_SELECTION_SET_VALUE_NAME_PRESET = "input_field_selection_set_value_name_preset";
 	public static final String INPUT_FIELD_SELECTION_SET_VALUE_VALUE_PRESET = "input_field_selection_set_value_value_preset";
