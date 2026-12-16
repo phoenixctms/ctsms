@@ -114,10 +114,18 @@ var signupSettingsReportedSites = [];
 // quoted, e.g. '00_mysite')
 function _parseSignupSettingsLine(text) {
 	var match = /^#?( *)(?:'((?:[^']|'')+)'|"([^"]+)"|([A-Za-z0-9_.-]+))\s*:/.exec(text);
-	return match ? {
+	if (match == null) {
+		// an unquoted key with other characters (spaces, umlauts), not in comments
+		match = /^( *)([^\s'"#-][^:#]*?)\s*:(?:\s|$)/.exec(text);
+		return match ? {
+			indent : match[1].length,
+			key : match[2]
+		} : null;
+	}
+	return {
 		indent : match[1].length,
 		key : match[2] != null ? match[2].replace(/''/g, "'") : (match[3] != null ? match[3] : match[4])
-	} : null;
+	};
 }
 
 // a site key as YAML key: quoted unless a plain name (a leading digit could make it a number)
