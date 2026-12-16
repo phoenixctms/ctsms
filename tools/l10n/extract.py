@@ -1,7 +1,9 @@
 """extract.py <lang> [budget_chars]
 Writes work/<lang>/partNN.txt (bundle items) and work/<lang>/items.json (id -> (stem, key)).
-Items whose English has no letters are copied verbatim (not extracted)."""
-import json, os, re, sys
+Items whose English has no letters are copied verbatim (not extracted).
+The files of an earlier extraction are moved to work/<lang>/previous: the ids count the current texts, so an old result
+belongs to another text after a key was added."""
+import json, os, re, shutil, sys
 from common import *
 
 lang = sys.argv[1]
@@ -31,7 +33,7 @@ for st in families():
     fam_items = []
     for k in order:
         en = B[k]
-        if not re.search(r'[^\W\d_]', PH.sub('', en)) or k in NOT_TRANSLATED:
+        if not is_text(k, en):
             continue  # nothing to translate, or data that keeps the English value
         iid += 1
         if flt_en and not (flt_en.search(en) or (flt_cur and flt_cur.search(CUR.get(k, '')))):
@@ -55,6 +57,14 @@ for st in families():
         size += len(block)
 if cur_part:
     parts.append(cur_part)
+old = r'(%s\d+\.(txt|out)%s)$' % (re.escape(prefix), '' if flt_en else r'|fix\d+\.(txt|out)|result\.json|errors\.txt')
+old = [f for f in os.listdir(wd) if re.match(old, f)]
+if old:
+    previous = os.path.join(wd, 'previous')
+    shutil.rmtree(previous, ignore_errors=True)
+    os.makedirs(previous)
+    for f in old:
+        shutil.move(os.path.join(wd, f), os.path.join(previous, f))
 for i, p in enumerate(parts, 1):
     with open(os.path.join(wd, prefix + '%02d.txt' % i), 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(p))
