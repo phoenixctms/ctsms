@@ -840,7 +840,8 @@ public abstract class InputModel extends InputFieldOutVOConfigBase {
 				}
 				StringWriter inkValue = new StringWriter();
 				inkValueJson.write(inkValue);
-				setInkValue(inkValue.toString());
+				// an untouched empty sketch stays without value ("[]" would be an unsaved change):
+				setInkValue(inkValueJson.length() == 0 && CommonUtil.isEmptyString(getInkValue()) ? null : inkValue.toString());
 				ArrayList<String> selectionSetValueIds = new ArrayList<String>();
 				HashMap<String, String> selectionSetValueStrokesIdToIdMap = getSelectionSetValueStrokesIdToIdMap();
 				if (strokesIdsString != null && strokesIdsString.length() > 0) {

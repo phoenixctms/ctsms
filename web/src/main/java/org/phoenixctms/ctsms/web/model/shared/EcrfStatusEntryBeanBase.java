@@ -1105,11 +1105,27 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	}
 
 	public void signAllEcrfs() {
-		actionPostProcess(signAllEcrfsAction());
+		if (checkHiddenDrafts()) {
+			actionPostProcess(signAllEcrfsAction());
+		}
 	}
 
 	public String signAllEcrfsAction() {
 		return signEcrfsAction(true);
+	}
+
+	private boolean checkHiddenDrafts() {
+		// the form is loaded again after a status change, the unsaved values of other sections and pages would be lost:
+		int hiddenDraftCount = ecrfFieldValueBean.getSectionHiddenDraftCount(null);
+		if (hiddenDraftCount > 0) {
+			Messages.addLocalizedMessage(FacesMessage.SEVERITY_ERROR, MessageCodes.ECRF_HIDDEN_UNSAVED_VALUES, hiddenDraftCount);
+			password = null;
+			// the page is as before, so are the variables of the field calculation:
+			ecrfFieldValueBean.appendRequestContextCallbackArgs(true);
+			appendRequestContextCallbackArgs(true);
+			return false;
+		}
+		return true;
 	}
 
 	private String signEcrfsAction(boolean signAll) {
@@ -1128,9 +1144,9 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 					Iterator<ECRFStatusEntryVO> it = ecrfStatusEntries.iterator();
 					while (it.hasNext()) {
 						ECRFStatusEntryVO updatedEcrfStatus = it.next();
-						if (listEntryId != null && updatedEcrfStatus.getListEntry().getId() == listEntryId
-								&& ecrfId != null && updatedEcrfStatus.getEcrf().getId() == ecrfId
-								&& ((visitId != null && updatedEcrfStatus.getVisit() != null && updatedEcrfStatus.getVisit().getId() == visitId)
+						if (listEntryId != null && listEntryId.equals(updatedEcrfStatus.getListEntry().getId())
+								&& ecrfId != null && ecrfId.equals(updatedEcrfStatus.getEcrf().getId())
+								&& ((visitId != null && updatedEcrfStatus.getVisit() != null && visitId.equals(updatedEcrfStatus.getVisit().getId()))
 										|| (visitId == null && updatedEcrfStatus.getVisit() == null))
 								&& (repeatIndex != null ? repeatIndex.equals(updatedEcrfStatus.getRepeatIndex()) : updatedEcrfStatus.getRepeatIndex() == null)) {
 							ecrfStatus = updatedEcrfStatus;
@@ -1179,7 +1195,9 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	}
 
 	public void signVerifiedEcrfs() {
-		actionPostProcess(signVerifiedEcrfsAction());
+		if (checkHiddenDrafts()) {
+			actionPostProcess(signVerifiedEcrfsAction());
+		}
 	}
 
 	public String signVerifiedEcrfsAction() {
@@ -1219,7 +1237,9 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	}
 
 	public void updateEcrfStatus() {
-		actionPostProcess(updateEcrfStatusAction());
+		if (checkHiddenDrafts()) {
+			actionPostProcess(updateEcrfStatusAction());
+		}
 	}
 
 	public String updateEcrfStatusAction() {
