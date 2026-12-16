@@ -157,6 +157,8 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 	private VisitOutVO visit;
 	private Long repeatIndex;
 	private ECRFStatusEntryVO ecrfStatus;
+	// the form the shown values belong to, sent with each change: 0 if it does not exist yet, null if not known (no check)
+	private Long ecrfStatusEntryId;
 	private Collection<VisitScheduleItemOutVO> visitScheduleItems;
 	private Collection<ProbandGroupOutVO> probandGroups;
 	private Collection<ProbandListEntryTagValueJsonVO> probandListEntryTagValues;
@@ -574,11 +576,15 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 			Long visitId = visit != null ? visit.getId() : null;
 			Long clearedIndex = wholeSection ? null : filterIndex;
 			if (CommonUtil.isEmptyString(filterSection)) {
-				WebUtil.getServiceLocator().getTrialService().clearEcrfFieldValues(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, repeatIndex);
+				WebUtil.getServiceLocator().getTrialService().clearEcrfFieldValues(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, repeatIndex, ecrfStatusEntryId);
 			} else if (!wholeSection && filterIndex != null) {
-				WebUtil.getServiceLocator().getTrialService().clearEcrfFieldValues(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, repeatIndex, filterSection, filterIndex);
+				WebUtil.getServiceLocator().getTrialService().clearEcrfFieldValues(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, repeatIndex, ecrfStatusEntryId, filterSection,
+						filterIndex);
 			} else {
-				WebUtil.getServiceLocator().getTrialService().clearEcrfFieldValues(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, repeatIndex, filterSection);
+				WebUtil.getServiceLocator().getTrialService().clearEcrfFieldValues(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, repeatIndex, ecrfStatusEntryId, filterSection);
+			}
+			if (ecrfStatusEntryId != null && ecrfStatusEntryId.longValue() == 0l) {
+				ecrfStatusEntryId = null; // the clear created the form
 			}
 			if (!CommonUtil.isEmptyString(filterSection) && filterIndex != null) {
 				// the cleared index is gone: load the previous one (the section's empty index 0 after clearing it all),
@@ -1097,6 +1103,9 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 		if (ecrfFieldValues != null) {
 			ecrfFieldValuesOut = ecrfFieldValues.getPageValues();
 			jsEcrfFieldValuesOut = ecrfFieldValues.getJsValues();
+			if (ecrfFieldValues.getEcrfStatusEntryId() != null) {
+				ecrfStatusEntryId = ecrfFieldValues.getEcrfStatusEntryId(); // saved
+			}
 			if (ecrfFieldValuesOut != null) {
 				Iterator<ECRFFieldValueOutVO> it = ecrfFieldValuesOut.iterator();
 				while (it.hasNext()) {
@@ -1154,6 +1163,15 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 
 	public void setEcrfStatus(ECRFStatusEntryVO ecrfStatus) {
 		this.ecrfStatus = ecrfStatus;
+		ecrfStatusEntryId = ecrfStatus != null ? ecrfStatus.getId() : 0l;
+	}
+
+	public Long getEcrfStatusEntryId() {
+		return ecrfStatusEntryId;
+	}
+
+	public void setEcrfStatusEntryId(Long ecrfStatusEntryId) {
+		this.ecrfStatusEntryId = ecrfStatusEntryId;
 	}
 
 	public void setFilterIndex(Long filterIndex) {
@@ -1225,10 +1243,10 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 				PSFVO psf = paginator.getPsfCopy(true);
 				if (CommonUtil.isEmptyString(filterSection)) {
 					portionEcrfFieldValues(WebUtil.getServiceLocator().getTrialService()
-							.setEcrfFieldValues(WebUtil.getAuthentication(), inValues, true, false, fieldQuery, psf));
+							.setEcrfFieldValues(WebUtil.getAuthentication(), inValues, ecrfStatusEntryId, true, false, fieldQuery, psf));
 				} else {
 					portionEcrfFieldValues(WebUtil.getServiceLocator().getTrialService()
-							.setEcrfFieldValues(WebUtil.getAuthentication(), inValues, filterSection, filterIndex, true, false, fieldQuery, psf));
+							.setEcrfFieldValues(WebUtil.getAuthentication(), inValues, ecrfStatusEntryId, filterSection, filterIndex, true, false, fieldQuery, psf));
 				}
 				paginator.initPages(psf, false);
 				if (withDrafts) {
@@ -1364,6 +1382,7 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 				while (modelsIt.hasNext()) {
 					EcrfFieldInputModel model = modelsIt.next();
 					model.setDrafts(drafts);
+					model.setEcrfFieldValueBean(this);
 					model.setLastFieldStatus(ecrfFieldValuesOutMap.get(model.getEcrfFieldValue().getEcrfFieldId()).get(index));
 					collapsed = collapsed && model.isCollapsed();
 					created = created && model.isCreated();
@@ -1414,10 +1433,10 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 			PSFVO psf = paginator.getPsfCopy(true);
 			if (CommonUtil.isEmptyString(filterSection)) {
 				portionEcrfFieldValues(WebUtil.getServiceLocator().getTrialService()
-						.setEcrfFieldValues(WebUtil.getAuthentication(), getEcrfFieldInValues(section), true, false, fieldQuery, psf));
+						.setEcrfFieldValues(WebUtil.getAuthentication(), getEcrfFieldInValues(section), ecrfStatusEntryId, true, false, fieldQuery, psf));
 			} else {
 				portionEcrfFieldValues(WebUtil.getServiceLocator().getTrialService()
-						.setEcrfFieldValues(WebUtil.getAuthentication(), getEcrfFieldInValues(section), filterSection, filterIndex, true, false, fieldQuery, psf));
+						.setEcrfFieldValues(WebUtil.getAuthentication(), getEcrfFieldInValues(section), ecrfStatusEntryId, filterSection, filterIndex, true, false, fieldQuery, psf));
 				if (filterSectionProgress != null && filterSectionProgress.getSeries()) {
 					try {
 						refreshFilterSectionProgress(WebUtil.getServiceLocator().getTrialService()

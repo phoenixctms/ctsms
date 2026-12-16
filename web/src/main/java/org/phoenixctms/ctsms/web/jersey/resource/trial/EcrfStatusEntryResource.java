@@ -43,9 +43,10 @@ public class EcrfStatusEntryResource {
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("{listEntryId}/{ecrfId}/ecrffieldvalues")
 	public Collection<ECRFFieldValueOutVO> clearEcrfFieldValues(@PathParam("listEntryId") Long listEntryId,
-			@PathParam("ecrfId") Long ecrfId, @QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex, @QueryParam("section") String section)
+			@PathParam("ecrfId") Long ecrfId, @QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex,
+			@QueryParam("ecrf_status_entry_id") Long ecrfStatusEntryId, @QueryParam("section") String section)
 			throws AuthenticationException, AuthorisationException, ServiceException {
-		return WebUtil.getServiceLocator().getTrialService().clearEcrfFieldValues(auth, listEntryId, ecrfId, visitId, repeatIndex, section);
+		return WebUtil.getServiceLocator().getTrialService().clearEcrfFieldValues(auth, listEntryId, ecrfId, visitId, repeatIndex, ecrfStatusEntryId, section);
 	}
 	//@GET
 	//@Produces({ MediaType.APPLICATION_JSON })
@@ -177,18 +178,19 @@ public class EcrfStatusEntryResource {
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("{listEntryId}/{ecrfId}")
 	public ECRFStatusEntryVO deleteEcrfStatusEntry(@PathParam("listEntryId") Long listEntryId, @PathParam("ecrfId") Long ecrfId,
-			@QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex)
+			@QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex, @QueryParam("ecrf_status_entry_id") Long ecrfStatusEntryId)
 			throws AuthenticationException, AuthorisationException, ServiceException {
-		return WebUtil.getServiceLocator().getTrialService().deleteEcrfStatusEntry(auth, listEntryId, ecrfId, visitId, repeatIndex);
+		return WebUtil.getServiceLocator().getTrialService().deleteEcrfStatusEntry(auth, listEntryId, ecrfId, visitId, repeatIndex, ecrfStatusEntryId);
 	}
 
 	@POST
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("{listEntryId}/{ecrfId}")
 	public ECRFStatusEntryVO setEcrfStatusEntry(@PathParam("listEntryId") Long listEntryId, @PathParam("ecrfId") Long ecrfId,
-			@QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex, @QueryParam("version") Long version, @QueryParam("ecrf_status_type_id") Long ecrfStatusTypeId,
+			@QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex, @QueryParam("ecrf_status_entry_id") Long ecrfStatusEntryId,
+			@QueryParam("version") Long version, @QueryParam("ecrf_status_type_id") Long ecrfStatusTypeId,
 			@QueryParam("proband_list_status_entry_id") Long probandListStatusEntryId)
 			throws AuthenticationException, AuthorisationException, ServiceException {
-		return WebUtil.getServiceLocator().getTrialService().setEcrfStatusEntry(auth, listEntryId, ecrfId, visitId, repeatIndex, version, ecrfStatusTypeId, probandListStatusEntryId);
+		return WebUtil.getServiceLocator().getTrialService().setEcrfStatusEntry(auth, listEntryId, ecrfId, visitId, repeatIndex, ecrfStatusEntryId, version, ecrfStatusTypeId, probandListStatusEntryId);
 	}
 }

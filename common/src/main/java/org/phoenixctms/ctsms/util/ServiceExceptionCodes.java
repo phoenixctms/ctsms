@@ -626,6 +626,7 @@ public interface ServiceExceptionCodes {
 	public final static String ECRF_REPEAT_INDEX_GAP = "ecrf_repeat_index_gap";
 	public final static String ECRF_FORM_NOT_FOUND = "ecrf_form_not_found";
 	public final static String ECRF_FORM_NOT_LAST = "ecrf_form_not_last";
+	public final static String ECRF_FORM_CHANGED = "ecrf_form_changed";
 	public final static String ECRF_REPEATABLE_CHANGED = "ecrf_repeatable_changed";
 	public final static String ECRF_FIELD_VALUE_INVALID_REPEAT_INDEX = "ecrf_field_value_invalid_repeat_index";
 	public final static String ECRF_FIELD_STATUS_ENTRY_INVALID_REPEAT_INDEX = "ecrf_field_status_entry_invalid_repeat_index";

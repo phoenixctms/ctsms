@@ -1425,7 +1425,34 @@ public class TrialServiceImpl
 				this.getRandomizationListCodeDao());
 	}
 
-	private ProbandListEntry checkClearEcrfFieldValues(Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, Timestamp now, User user) throws Exception {
+	/**
+	 * Refuses a change meant for another form than the stored one: a form of a repeatable eCRF can be deleted and added again
+	 * with the same repeat index while a page shows it, or two users add the same form.
+	 * ecrfStatusEntryId: the status entry of the form the change was made for, 0 if there was none yet, null for no check.
+	 */
+	private void checkEcrfStatusEntryId(ECRFStatusEntry statusEntry, Long ecrfStatusEntryId, ProbandListEntry listEntry, ECRF ecrf, Visit visit, Long repeatIndex)
+			throws Exception {
+		if (ecrfStatusEntryId == null) {
+			return;
+		}
+		boolean valid;
+		if (ecrfStatusEntryId.longValue() != 0l) {
+			valid = statusEntry != null && ecrfStatusEntryId.equals(statusEntry.getId());
+		} else {
+			// the users of a visit's only form can save their first values at the same time, and an eCRF issue creates the status entry too:
+			valid = statusEntry == null || !ecrf.isRepeatable()
+					|| this.getECRFFieldValueDao().getCount(listEntry.getId(), ecrf.getId(), visit != null ? visit.getId() : null, repeatIndex, true, null, null) == 0l;
+		}
+		if (!valid) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_FORM_CHANGED, CommonUtil.getEcrfRepeatName(ecrf.getName(), repeatIndex));
+		}
+	}
+
+	/**
+	 * Checks and locks (list entry, eCRF) for clearing values of a form. Returns its status entry, or null if it has none and createStatusEntry is not set.
+	 */
+	private ECRFStatusEntry checkClearEcrfFieldValues(Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, Long ecrfStatusEntryId, boolean createStatusEntry,
+			Timestamp now, User user) throws Exception {
 		ECRF ecrf = CheckIDUtil.checkEcrfId(ecrfId, this.getECRFDao());
 		checkEcrfRepeatIndex(ecrf, repeatIndex, true);
 		Visit visit = null;
@@ -1449,7 +1476,11 @@ public class TrialServiceImpl
 		}
 		ServiceUtil.checkProbandLocked(listEntry.getProband());
 		ECRFStatusEntry statusEntry = this.getECRFStatusEntryDao().findByListEntryEcrfVisit(listEntry.getId(), ecrf.getId(), visit != null ? visit.getId() : null, repeatIndex);
+		checkEcrfStatusEntryId(statusEntry, ecrfStatusEntryId, listEntry, ecrf, visit, repeatIndex);
 		if (statusEntry == null) {
+			if (!createStatusEntry) {
+				return null;
+			}
 			ECRFStatusType statusType = this.getECRFStatusTypeDao().findInitialStates().iterator().next();
 			Object[] resultItems = addEcrfStatusEntry(listEntry, ecrf, visit, repeatIndex, statusType, null, now, user);
 			statusEntry = (ECRFStatusEntry) resultItems[0];
@@ -1462,7 +1493,7 @@ public class TrialServiceImpl
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_FIELD_VALUE_INPUT_DISABLED_FOR_PROBAND_LIST_STATUS,
 					L10nUtil.getProbandListStatusTypeName(Locales.USER, listEntry.getLastStatus().getStatus().getNameL10nKey()));
 		}
-		return listEntry;
+		return statusEntry;
 	}
 
 	private void checkEcrfFieldInput(ECRFFieldInVO ecrfFieldIn, boolean checkDeferredConstraints) throws ServiceException {
@@ -4124,7 +4155,7 @@ public class TrialServiceImpl
 	 * Only the last form can be deleted, so the form numbers have no gaps.
 	 */
 	@Override
-	protected ECRFStatusEntryVO handleDeleteEcrfStatusEntry(AuthenticationVO auth, Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex)
+	protected ECRFStatusEntryVO handleDeleteEcrfStatusEntry(AuthenticationVO auth, Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, Long ecrfStatusEntryId)
 			throws Exception {
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
@@ -4133,12 +4164,14 @@ public class TrialServiceImpl
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_NOT_REPEATABLE, ecrf.getName());
 		}
 		ECRFStatusEntryDao ecrfStatusEntryDao = this.getECRFStatusEntryDao();
-		if (repeatIndex == null || ecrfStatusEntryDao.findByListEntryEcrfVisit(probandListEntryId, ecrfId, visitId, repeatIndex) == null) {
+		// the status entry is read after the locks only: one read before would keep its old status (lockdown) in the session
+		ECRFStatusEntry statusEntry = repeatIndex != null
+				? checkClearEcrfFieldValues(probandListEntryId, ecrfId, visitId, repeatIndex, ecrfStatusEntryId, false, now, user)
+				: null;
+		if (statusEntry == null) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_FORM_NOT_FOUND, ecrf.getName(), CommonUtil.getEcrfRepeatNumber(repeatIndex));
 		}
-		// the checks and locks (list entry, eCRF) for clearing the values of the form:
-		ProbandListEntry listEntry = checkClearEcrfFieldValues(probandListEntryId, ecrfId, visitId, repeatIndex, now, user);
-		ECRFStatusEntry statusEntry = ecrfStatusEntryDao.findByListEntryEcrfVisit(probandListEntryId, ecrfId, visitId, repeatIndex);
+		ProbandListEntry listEntry = statusEntry.getListEntry();
 		Long maxRepeatIndex = ecrfStatusEntryDao.getMaxRepeatIndex(probandListEntryId, ecrfId, visitId);
 		if (!repeatIndex.equals(maxRepeatIndex)) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_FORM_NOT_LAST, CommonUtil.getEcrfRepeatNumber(repeatIndex),
@@ -4161,11 +4194,11 @@ public class TrialServiceImpl
 	}
 
 	@Override
-	protected Collection<ECRFFieldValueOutVO> handleClearEcrfFieldValues(AuthenticationVO auth, Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex)
+	protected Collection<ECRFFieldValueOutVO> handleClearEcrfFieldValues(AuthenticationVO auth, Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, Long ecrfStatusEntryId)
 			throws Exception {
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
-		ProbandListEntry listEntry = checkClearEcrfFieldValues(probandListEntryId, ecrfId, visitId, repeatIndex, now, user);
+		ProbandListEntry listEntry = checkClearEcrfFieldValues(probandListEntryId, ecrfId, visitId, repeatIndex, ecrfStatusEntryId, true, now, user).getListEntry();
 		clearEcrfFieldStatusEntries(listEntry,
 				this.getECRFFieldStatusEntryDao().findByListEntryEcrfVisit(probandListEntryId, ecrfId, visitId, repeatIndex, true, null), now, user);
 		return clearEcrfFieldValues(listEntry,
@@ -4173,21 +4206,22 @@ public class TrialServiceImpl
 	}
 
 	@Override
-	protected Collection<ECRFFieldValueOutVO> handleClearEcrfFieldValues(AuthenticationVO auth, Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, String section)
+	protected Collection<ECRFFieldValueOutVO> handleClearEcrfFieldValues(AuthenticationVO auth, Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, Long ecrfStatusEntryId, String section)
 			throws Exception {
-		return clearEcrfFieldValues(probandListEntryId, ecrfId, visitId, repeatIndex, section, null);
+		return clearEcrfFieldValues(probandListEntryId, ecrfId, visitId, repeatIndex, ecrfStatusEntryId, section, null);
 	}
 
 	@Override
-	protected Collection<ECRFFieldValueOutVO> handleClearEcrfFieldValues(AuthenticationVO auth, Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, String section, Long index)
+	protected Collection<ECRFFieldValueOutVO> handleClearEcrfFieldValues(AuthenticationVO auth, Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, Long ecrfStatusEntryId, String section, Long index)
 			throws Exception {
-		return clearEcrfFieldValues(probandListEntryId, ecrfId, visitId, repeatIndex, section, index);
+		return clearEcrfFieldValues(probandListEntryId, ecrfId, visitId, repeatIndex, ecrfStatusEntryId, section, index);
 	}
 
-	private Collection<ECRFFieldValueOutVO> clearEcrfFieldValues(Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, String section, Long index) throws Exception {
+	private Collection<ECRFFieldValueOutVO> clearEcrfFieldValues(Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, Long ecrfStatusEntryId, String section, Long index)
+			throws Exception {
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
-		ProbandListEntry listEntry = checkClearEcrfFieldValues(probandListEntryId, ecrfId, visitId, repeatIndex, now, user);
+		ProbandListEntry listEntry = checkClearEcrfFieldValues(probandListEntryId, ecrfId, visitId, repeatIndex, ecrfStatusEntryId, true, now, user).getListEntry();
 		if (index != null) {
 			checkClearEcrfFieldValuesIndex(probandListEntryId, ecrfId, visitId, repeatIndex, section, index);
 		}
@@ -9941,11 +9975,11 @@ public class TrialServiceImpl
 	}
 
 	@Override
-	protected ECRFFieldValuesOutVO handleSetEcrfFieldValues(AuthenticationVO auth, Set<ECRFFieldValueInVO> ecrfFieldValuesIns, Boolean addSeries, boolean force, String fieldQuery,
+	protected ECRFFieldValuesOutVO handleSetEcrfFieldValues(AuthenticationVO auth, Set<ECRFFieldValueInVO> ecrfFieldValuesIns, Long ecrfStatusEntryId, Boolean addSeries, boolean force, String fieldQuery,
 			PSFVO psf)
 			throws Exception {
 		boolean loadPageResult = addSeries != null && psf != null;
-		Object[] resultItems = setEcrfFieldValues(ecrfFieldValuesIns, loadPageResult, force);
+		Object[] resultItems = setEcrfFieldValues(ecrfFieldValuesIns, ecrfStatusEntryId, loadPageResult, force);
 		ECRFFieldValuesOutVO result;
 		if (loadPageResult) {
 			result = ServiceUtil.getEcrfFieldValues((ProbandListEntryOutVO) resultItems[1], (ECRFOutVO) resultItems[2], (VisitOutVO) resultItems[3], (Long) resultItems[4], addSeries, false, false,
@@ -9955,6 +9989,7 @@ public class TrialServiceImpl
 					this.getECRFFieldValueDao(), this.getInputFieldSelectionSetValueDao(), this.getECRFFieldStatusEntryDao(),
 					this.getECRFFieldStatusTypeDao());
 			result.setJsValues(((ECRFFieldValuesOutVO) resultItems[0]).getJsValues());
+			result.setEcrfStatusEntryId(((ECRFFieldValuesOutVO) resultItems[0]).getEcrfStatusEntryId());
 		} else {
 			result = (ECRFFieldValuesOutVO) resultItems[0];
 		}
@@ -9962,17 +9997,18 @@ public class TrialServiceImpl
 	}
 
 	@Override
-	protected ECRFFieldValuesOutVO handleSetEcrfFieldValues(AuthenticationVO auth, Set<ECRFFieldValueInVO> ecrfFieldValuesIns, String section, Long index,
+	protected ECRFFieldValuesOutVO handleSetEcrfFieldValues(AuthenticationVO auth, Set<ECRFFieldValueInVO> ecrfFieldValuesIns, Long ecrfStatusEntryId, String section, Long index,
 			Boolean addSeries, boolean force, String fieldQuery, PSFVO psf)
 			throws Exception {
 		boolean loadPageResult = addSeries != null && psf != null;
-		Object[] resultItems = setEcrfFieldValues(ecrfFieldValuesIns, loadPageResult, force);
+		Object[] resultItems = setEcrfFieldValues(ecrfFieldValuesIns, ecrfStatusEntryId, loadPageResult, force);
 		ECRFFieldValuesOutVO result;
 		if (loadPageResult) {
 			result = getEcrfFieldValues((ProbandListEntryOutVO) resultItems[1], (ECRFOutVO) resultItems[2], (VisitOutVO) resultItems[3], (Long) resultItems[4], section, index, addSeries, false, false,
 					fieldQuery,
 					psf);
 			result.setJsValues(((ECRFFieldValuesOutVO) resultItems[0]).getJsValues());
+			result.setEcrfStatusEntryId(((ECRFFieldValuesOutVO) resultItems[0]).getEcrfStatusEntryId());
 		} else {
 			return (ECRFFieldValuesOutVO) resultItems[0];
 		}
@@ -9980,8 +10016,8 @@ public class TrialServiceImpl
 	}
 
 	@Override
-	protected ECRFStatusEntryVO handleSetEcrfStatusEntry(AuthenticationVO auth, Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, Long version, Long ecrfStatusTypeId,
-			Long probandListStatusTypeId)
+	protected ECRFStatusEntryVO handleSetEcrfStatusEntry(AuthenticationVO auth, Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, Long ecrfStatusEntryId,
+			Long version, Long ecrfStatusTypeId, Long probandListStatusTypeId)
 			throws Exception {
 		ProbandListEntry listEntry = CheckIDUtil.checkProbandListEntryId(probandListEntryId, this.getProbandListEntryDao(), LockMode.PESSIMISTIC_WRITE);
 		ECRF ecrf = CheckIDUtil.checkEcrfId(ecrfId, this.getECRFDao(), LockMode.PESSIMISTIC_WRITE); // lock order, field updates
@@ -9993,6 +10029,7 @@ public class TrialServiceImpl
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
 		ECRFStatusEntry originalStatusEntry = this.getECRFStatusEntryDao().findByListEntryEcrfVisit(listEntry.getId(), ecrf.getId(), visit != null ? visit.getId() : null, repeatIndex);
+		checkEcrfStatusEntryId(originalStatusEntry, ecrfStatusEntryId, listEntry, ecrf, visit, repeatIndex);
 		ECRFStatusEntryVO result;
 		if (originalStatusEntry != null) {
 			result = updateEcrfStatusEntry(originalStatusEntry, statusType, version, probandListStatusTypeId, now, user);
@@ -10687,6 +10724,14 @@ public class TrialServiceImpl
 				.findByTrialListEntryEcrfVisitValidationStatus(trialId, probandListEntryId, ecrfId, visitId, repeatIndex, ECRFValidationStatus.PENDING, null).iterator();
 		while (statusEntryIt.hasNext()) {
 			ECRFStatusEntry statusEntry = statusEntryIt.next();
+			// values are saved, cleared and forms deleted with the list entry locked: lock it and read the form again, it can be gone or changed by now
+			Long statusEntryId = statusEntry.getId();
+			CheckIDUtil.checkProbandListEntryId(statusEntry.getListEntry().getId(), this.getProbandListEntryDao(), LockMode.PESSIMISTIC_WRITE);
+			ecrfStatusEntryDao.evict(statusEntry);
+			statusEntry = ecrfStatusEntryDao.load(statusEntryId, LockMode.PESSIMISTIC_WRITE);
+			if (statusEntry == null || !ECRFValidationStatus.PENDING.equals(statusEntry.getValidationStatus())) {
+				continue;
+			}
 			ECRFStatusEntryVO original = ecrfStatusEntryDao.toECRFStatusEntryVO(statusEntry);
 			// edit checks based on subject PII are discouraged:
 			if (!original.getListEntry().getProband().getDecrypted()) {
@@ -10885,7 +10930,7 @@ public class TrialServiceImpl
 		return result;
 	}
 
-	private Object[] setEcrfFieldValues(Set<ECRFFieldValueInVO> ecrfFieldValuesIn, boolean loadPageResult, boolean force) throws Exception {
+	private Object[] setEcrfFieldValues(Set<ECRFFieldValueInVO> ecrfFieldValuesIn, Long ecrfStatusEntryId, boolean loadPageResult, boolean force) throws Exception {
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
 		ECRFFieldValuesOutVO result = new ECRFFieldValuesOutVO();
@@ -10941,6 +10986,7 @@ public class TrialServiceImpl
 					// all values are those of one entry of the eCRF:
 					repeatIndex = ecrfFieldValueIn.getRepeatIndex();
 					statusEntry = this.getECRFStatusEntryDao().findByListEntryEcrfVisit(listEntry.getId(), ecrf.getId(), visit != null ? visit.getId() : null, repeatIndex);
+					checkEcrfStatusEntryId(statusEntry, ecrfStatusEntryId, listEntry, ecrf, visit, repeatIndex);
 					if (statusEntry == null) {
 						ECRFStatusType statusType = this.getECRFStatusTypeDao().findInitialStates().iterator().next();
 						this.getECRFDao().lock(ecrf, LockMode.PESSIMISTIC_WRITE);
@@ -10950,6 +10996,7 @@ public class TrialServiceImpl
 					} else {
 						statusEntryVO = this.getECRFStatusEntryDao().toECRFStatusEntryVO(statusEntry);
 					}
+					result.setEcrfStatusEntryId(statusEntry.getId());
 					// then the input fields of all values, by id, after the eCRF like the eCRF changes; saves for other list entries need no other lock:
 					HashMap<Long, ECRFField> lockEcrfFields = new HashMap<Long, ECRFField>();
 					Iterator<ECRFFieldValueInVO> lockIt = ecrfFieldValuesIn.iterator();

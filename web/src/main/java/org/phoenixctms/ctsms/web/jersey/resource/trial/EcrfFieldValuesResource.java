@@ -85,10 +85,11 @@ public class EcrfFieldValuesResource {
 	@PUT
 	@Consumes({ MediaType.APPLICATION_JSON })
 	@Produces({ MediaType.APPLICATION_JSON })
-	public JsValuesOutVOPage<ECRFFieldValueOutVO, ECRFFieldValueJsonVO> setEcrfFieldValues(Collection<ECRFFieldValueInVO> in, @QueryParam("force") Boolean force)
+	public JsValuesOutVOPage<ECRFFieldValueOutVO, ECRFFieldValueJsonVO> setEcrfFieldValues(Collection<ECRFFieldValueInVO> in, @QueryParam("force") Boolean force,
+			@QueryParam("ecrf_status_entry_id") Long ecrfStatusEntryId)
 			throws AuthenticationException, AuthorisationException,
 			ServiceException {
-		ECRFFieldValuesOutVO values = WebUtil.getServiceLocator().getTrialService().setEcrfFieldValues(auth, new LinkedHashSet<ECRFFieldValueInVO>(in), null,
+		ECRFFieldValuesOutVO values = WebUtil.getServiceLocator().getTrialService().setEcrfFieldValues(auth, new LinkedHashSet<ECRFFieldValueInVO>(in), ecrfStatusEntryId, null,
 				force != null ? force : false, null, null);
 		return new JsValuesOutVOPage<ECRFFieldValueOutVO, ECRFFieldValueJsonVO>(values.getPageValues(), values.getJsValues(), null);
 	}
@@ -96,9 +97,10 @@ public class EcrfFieldValuesResource {
 	@PUT
 	@Consumes(MediaType.MULTIPART_FORM_DATA)
 	@Produces({ MediaType.APPLICATION_JSON })
-	public JsValuesOutVOPage<ECRFFieldValueOutVO, ECRFFieldValueJsonVO> setEcrfFieldValuesMultipart(FormDataMultiPart multiPart, @QueryParam("force") Boolean force) throws Exception {
+	public JsValuesOutVOPage<ECRFFieldValueOutVO, ECRFFieldValueJsonVO> setEcrfFieldValuesMultipart(FormDataMultiPart multiPart, @QueryParam("force") Boolean force,
+			@QueryParam("ecrf_status_entry_id") Long ecrfStatusEntryId) throws Exception {
 		ArrayList<ECRFFieldValueInVO> in = InputFieldValueFileParts.getValues(multiPart, ECRFFieldValueInVO[].class, FILE_VALUE_ACCESSOR);
-		ECRFFieldValuesOutVO values = WebUtil.getServiceLocator().getTrialService().setEcrfFieldValues(auth, new LinkedHashSet<ECRFFieldValueInVO>(in), null,
+		ECRFFieldValuesOutVO values = WebUtil.getServiceLocator().getTrialService().setEcrfFieldValues(auth, new LinkedHashSet<ECRFFieldValueInVO>(in), ecrfStatusEntryId, null,
 				force != null ? force : false, null, null);
 		return new JsValuesOutVOPage<ECRFFieldValueOutVO, ECRFFieldValueJsonVO>(values.getPageValues(), values.getJsValues(), null);
 	}
