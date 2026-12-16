@@ -945,7 +945,7 @@
 				<p:commandButton process="@this" value="#{labels.yes_button_label}"
 					actionListener="#{trialEcrfStatusEntryBean.clearValues}"
 					onclick="ecrfClearSectionConfirmation.hide();"
-					oncomplete="FieldCalculation.handleUpdateInputFieldVariables(xhr, status, args);handleUpdateTrialTabTitles(xhr, status, args)"
+					oncomplete="FieldCalculation.handleInitInputFieldVariables(xhr, status, args);handleUpdateTrialTabTitles(xhr, status, args)"
 					icon="ui-icon ui-icon-trash" ajax="true"
 					update=":tabView:trialecrfstatusentry_form:trialecrfstatus_proband_list,:tabView:trialecrfstatusentry_form:trialecrfstatus_ecrf_list,:tabView:trialecrfstatusentry_form:section_filter,:tabView:trialecrfstatusentry_form:ecrf_detail,:tabView:trialecrfstatusentry_form:ecrf_title,:tabView:trialecrfstatusentry_form:ecrffield_input_grid" />
 
@@ -964,7 +964,7 @@
 				<p:commandButton process="@this" value="#{labels.yes_button_label}"
 					actionListener="#{trialEcrfStatusEntryBean.clearSectionValues}"
 					onclick="ecrfClearWholeSectionConfirmation.hide();"
-					oncomplete="FieldCalculation.handleUpdateInputFieldVariables(xhr, status, args);handleUpdateTrialTabTitles(xhr, status, args)"
+					oncomplete="FieldCalculation.handleInitInputFieldVariables(xhr, status, args);handleUpdateTrialTabTitles(xhr, status, args)"
 					icon="ui-icon ui-icon-trash" ajax="true"
 					update=":tabView:trialecrfstatusentry_form:trialecrfstatus_proband_list,:tabView:trialecrfstatusentry_form:trialecrfstatus_ecrf_list,:tabView:trialecrfstatusentry_form:section_filter,:tabView:trialecrfstatusentry_form:ecrf_detail,:tabView:trialecrfstatusentry_form:ecrf_title,:tabView:trialecrfstatusentry_form:ecrffield_input_grid" />
 				<p:commandButton value="#{labels.no_button_label}"
@@ -984,7 +984,7 @@
 				<p:commandButton process="@this" value="#{labels.yes_button_label}"
 					actionListener="#{trialEcrfStatusEntryBean.deleteEcrfEntry}"
 					onclick="ecrfDeleteEntryConfirmation.hide();"
-					oncomplete="FieldCalculation.handleUpdateInputFieldVariables(xhr, status, args);handleUpdateTrialTabTitles(xhr, status, args)"
+					oncomplete="FieldCalculation.handleInitInputFieldVariables(xhr, status, args);handleUpdateTrialTabTitles(xhr, status, args)"
 					icon="ui-icon ui-icon-trash" ajax="true"
 					update=":tabView:trialecrfstatusentry_form:trialecrfstatus_proband_list,:tabView:trialecrfstatusentry_form:trialecrfstatus_ecrf_list,:tabView:trialecrfstatusentry_form:section_filter,:tabView:trialecrfstatusentry_form:ecrf_detail,:tabView:trialecrfstatusentry_form:ecrf_title,:tabView:trialecrfstatusentry_form:ecrffield_input_grid" />
 				<p:commandButton value="#{labels.no_button_label}"
