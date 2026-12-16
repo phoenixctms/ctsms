@@ -735,6 +735,7 @@ public interface ServiceExceptionCodes {
 	public final static String SELECTION_SET_VALUE_MULTIPLE_STROKES_IDS = "selection_set_value_multiple_strokes_ids";
 	public final static String SELECTION_SET_VALUE_STROKES_ID_REQUIRED = "selection_set_value_strokes_id_required";
 	public final static String SELECTION_SET_VALUE_INK_REGION_REQUIRED = "selection_set_value_ink_region_required";
+	public final static String SELECTION_SET_VALUE_INK_REGION_INVALID = "selection_set_value_ink_region_invalid";
 	public final static String CRITERIA_LABEL_EMPTY = "criteria_label_empty";
 	public final static String CRITERION_IS_NULL = "criterion_is_null";
 	public final static String CRITERION_POSITION_IS_NULL = "criterion_position_is_null";

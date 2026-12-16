@@ -143,6 +143,10 @@ var Sketch = Sketch || {};
 				sketchpad.change(function() {
 					if (!silent) {
 						_updateButtons(sketchpad, undo, redo, clear, regions);
+						// every region belongs to the edited selection set value, also one copied from the JSON of another value
+						jQuery.each(sketchpad.strokes(), function(i, stroke) {
+							stroke[strokesIdFieldName] = strokesId;
+						});
 						input.val(sketchpad.json());
 
 						if (onChange != null && onChange.length > 0) {
@@ -271,7 +275,7 @@ var Sketch = Sketch || {};
 										var intersection = intersections[j];
 										var x = intersection[0];
 										var y = intersection[1];
-										if (Raphael.isPointInsideBBox(regionBB, x, y) && _isPointInsidePath(region.path, x, y)) { 
+										if (Raphael.isPointInsideBBox(regionBB, x, y) && _isPointInsidePath(region.path, regionBB, x, y)) { 
 											ids.push(selectionSetValueStrokesId);
 											idMap[selectionSetValueStrokesId] = true;
 											if (debug_level >= 1) {
@@ -509,7 +513,7 @@ var Sketch = Sketch || {};
 
 	function _getBoundingBox(stroke) {
 		if (typeof stroke.path == "string") {
-			stroke.path = _stringToSvgPath(stroke.path);
+			stroke.path = Raphael.sketchpad.parsePath(stroke.path);
 		}
 		var path = stroke.path;
 		var minX = Number.POSITIVE_INFINITY;
@@ -535,41 +539,7 @@ var Sketch = Sketch || {};
 		};
 	}
 
-	// from sketchpad.
-	function _stringToSvgPath(str) {
-		var path = [];
-		var tokens = str.split("L");
-
-		if (tokens.length > 0) {
-			var token = tokens[0].replace("M", "");
-			var point = token.split(",");
-			path.push(["M", parseInt(point[0]), parseInt(point[1])]);
-
-			for (var i = 1, n = tokens.length; i < n - 1; i++) {
-				token = tokens[i];
-				point = token.split(",");
-				path.push(["L", parseInt(point[0]), parseInt(point[1])]);
-			}
-
-			token = tokens[tokens.length - 1];
-			if (tokens.length >= 2) {
-				var closePath = false;
-				if (token.indexOf("Z") == (token.length - 1)) {
-					token = token.substring(0,token.length - 1);
-					closePath = true;
-				}
-				point = token.split(",");
-				path.push(["L", parseInt(point[0]), parseInt(point[1])]);
-				if (closePath) {
-					path.push(["Z"]);
-				}
-			}
-		}
-
-		return path;
-	}
-
-	function _isPointInsidePath(region, x, y) {
+	function _isPointInsidePath(region, regionBB, x, y) {
 		// Choose coordinates that are definitely outside the shape.
 		// Make a line from that point to your actual point in question.
 		// Count, how often the line intersects with the path.
@@ -579,7 +549,7 @@ var Sketch = Sketch || {};
 		// return Raphael.isPointInsidePath(regionSVG, x, y);
 
 		var regionPath = _closePath(region);
-		var testPath = [ [ "M", -1.0, -1.0 ], [ "L", x, y ] ];
+		var testPath = [ [ "M", Math.min(0.0, regionBB.x) - 1.0, Math.min(0.0, regionBB.y) - 1.0 ], [ "L", x, y ] ];
 
 		return (_interPathHelper(regionPath, testPath).length % 2) == 1;
 

@@ -91,6 +91,9 @@ public class SelectionSetValueBean extends ManagedBeanBase {
 
 	@Override
 	public String addAction() {
+		if (!checkInkRegionsJson()) {
+			return ERROR_OUTCOME;
+		}
 		InputFieldSelectionSetValueInVO backup = new InputFieldSelectionSetValueInVO(in);
 		in.setId(null);
 		in.setVersion(null);
@@ -259,6 +262,23 @@ public class SelectionSetValueBean extends ManagedBeanBase {
 		}
 	}
 
+	/**
+	 * The page takes over edits of the JSON to the sketch; if it could not, the JSON is not valid.
+	 */
+	private boolean checkInkRegionsJson() {
+		if (isSketch()) {
+			try {
+				String inkRegions = getInkRegions();
+				if (!WebUtil.equalsJson(CommonUtil.isEmptyString(inkRegions) ? "[]" : inkRegions, CommonUtil.isEmptyString(inkRegionsJson) ? "[]" : inkRegionsJson)) {
+					Messages.addLocalizedMessage(FacesMessage.SEVERITY_ERROR, MessageCodes.INPUT_FIELD_SELECTION_SET_VALUE_REGIONS_JSON_INVALID);
+					return false;
+				}
+			} catch (UnsupportedEncodingException e) {
+			}
+		}
+		return true;
+	}
+
 	private void initSets() {
 		selectionSetValueModel.setInputFieldId(in.getFieldId());
 		selectionSetValueModel.updateRowCount();
@@ -398,6 +418,9 @@ public class SelectionSetValueBean extends ManagedBeanBase {
 
 	@Override
 	public String updateAction() {
+		if (!checkInkRegionsJson()) {
+			return ERROR_OUTCOME;
+		}
 		InputFieldSelectionSetValueInVO backup = new InputFieldSelectionSetValueInVO(in);
 		sanitizeInVals();
 		try {

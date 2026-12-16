@@ -148,31 +148,80 @@ function handleSelectionSetValueRegionsSketchChange(sketchpad) {
 	}
 }
 
+// straight lines only, with all their coordinates: the parser of the sketch skips what it can't read
+function _isSelectionSetValueRegionPath(path) {
+	var tokenPattern = /[a-z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi;
+	if (path.replace(tokenPattern, "").replace(/[\s,]/g, "").length > 0) {
+		return false;
+	}
+	var tokens = path.match(tokenPattern) || [];
+	var i = 0;
+	while (i < tokens.length) {
+		var command = tokens[i++].toUpperCase();
+		var count = 0;
+		while (i < tokens.length && !/^[a-z]$/i.test(tokens[i])) {
+			count++;
+			i++;
+		}
+		if (command == "M" || command == "L") {
+			if (count == 0 || count % 2 != 0) {
+				return false;
+			}
+		} else if (command == "H" || command == "V") {
+			if (count == 0) {
+				return false;
+			}
+		} else if (command != "Z" || count > 0) {
+			return false;
+		}
+	}
+	return true;
+}
+
+// the strokes of the JSON text, or null if it is incomplete or the sketch can't show it
+function _parseSelectionSetValueRegionsJson(text) {
+	text = jQuery.trim(text);
+	if (text.length == 0) {
+		return [];
+	}
+	var strokes;
+	try {
+		strokes = JSON.parse(text);
+	} catch (e) {
+		return null;
+	}
+	if (!jQuery.isArray(strokes)) {
+		return null;
+	}
+	for (var i = 0; i < strokes.length; i++) {
+		if (!jQuery.isPlainObject(strokes[i]) || typeof strokes[i].path !== "string" || !_isSelectionSetValueRegionPath(strokes[i].path)
+				|| (strokes[i].type && strokes[i].type !== "path")) {
+			return null;
+		}
+		// one area of straight lines, as the sketch draws them: only these are found when a drawing is checked for its region
+		var path = Raphael.sketchpad.parsePath(strokes[i].path);
+		if (path.length < 2 || path[0][0] != "M") {
+			return null;
+		}
+		for (var j = 1; j < path.length; j++) {
+			if (path[j][0] != "L" && (path[j][0] != "Z" || j < path.length - 1)) {
+				return null;
+			}
+		}
+	}
+	return strokes;
+}
+
 function _applySelectionSetValueRegionsJson() {
 	selectionSetValueRegionsJsonTimer = null;
 	var sketchpad = _getSelectionSetValueRegionsSketch();
 	var editor = _getSelectionSetValueRegionsJsonEditor();
 	if (sketchpad == null || editor == null) {
-		return;
+		return false;
 	}
-	var text = jQuery.trim(editor.getValue());
-	var strokes;
-	if (text.length == 0) {
-		strokes = [];
-	} else {
-		try {
-			strokes = JSON.parse(text);
-		} catch (e) {
-			return; // still typing: keep the sketch as it is
-		}
-		if (!jQuery.isArray(strokes)) {
-			return;
-		}
-		for (var i = 0; i < strokes.length; i++) {
-			if (strokes[i] == null || typeof strokes[i] !== "object" || !strokes[i].path) {
-				return;
-			}
-		}
+	var strokes = _parseSelectionSetValueRegionsJson(editor.getValue());
+	if (strokes == null) {
+		return false; // still typing: keep the sketch as it is
 	}
 	var current = [];
 	try {
@@ -180,7 +229,7 @@ function _applySelectionSetValueRegionsJson() {
 	} catch (e) {
 	}
 	if (JSON.stringify(strokes) == JSON.stringify(current)) {
-		return; // only the formatting changed
+		return true; // only the formatting changed
 	}
 	selectionSetValueRegionsSyncing = true;
 	try {
@@ -189,9 +238,20 @@ function _applySelectionSetValueRegionsJson() {
 		} else {
 			sketchpad.clear();
 		}
-	} catch (e) {
 	} finally {
 		selectionSetValueRegionsSyncing = false;
+	}
+	return true;
+}
+
+// before saving: take over the last edits without waiting. Both show the same then, unless the JSON is not valid;
+// the bean refuses to save in this case.
+function flushSelectionSetValueRegionsJson() {
+	if (selectionSetValueRegionsJsonTimer != null) {
+		window.clearTimeout(selectionSetValueRegionsJsonTimer);
+	}
+	if (_applySelectionSetValueRegionsJson()) {
+		handleSelectionSetValueRegionsSketchChange(_getSelectionSetValueRegionsSketch());
 	}
 }
 
