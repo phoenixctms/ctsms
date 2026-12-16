@@ -148,6 +148,36 @@ function handleSelectionSetValueRegionsSketchChange(sketchpad) {
 	}
 }
 
+// straight lines only, with all their coordinates: the parser of the sketch skips what it can't read
+function _isSelectionSetValueRegionPath(path) {
+	var tokenPattern = /[a-z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi;
+	if (path.replace(tokenPattern, "").replace(/[\s,]/g, "").length > 0) {
+		return false;
+	}
+	var tokens = path.match(tokenPattern) || [];
+	var i = 0;
+	while (i < tokens.length) {
+		var command = tokens[i++].toUpperCase();
+		var count = 0;
+		while (i < tokens.length && !/^[a-z]$/i.test(tokens[i])) {
+			count++;
+			i++;
+		}
+		if (command == "M" || command == "L") {
+			if (count == 0 || count % 2 != 0) {
+				return false;
+			}
+		} else if (command == "H" || command == "V") {
+			if (count == 0) {
+				return false;
+			}
+		} else if (command != "Z" || count > 0) {
+			return false;
+		}
+	}
+	return true;
+}
+
 // the strokes of the JSON text, or null if it is incomplete or the sketch can't show it
 function _parseSelectionSetValueRegionsJson(text) {
 	text = jQuery.trim(text);
@@ -164,7 +194,8 @@ function _parseSelectionSetValueRegionsJson(text) {
 		return null;
 	}
 	for (var i = 0; i < strokes.length; i++) {
-		if (!jQuery.isPlainObject(strokes[i]) || typeof strokes[i].path !== "string" || (strokes[i].type && strokes[i].type !== "path")) {
+		if (!jQuery.isPlainObject(strokes[i]) || typeof strokes[i].path !== "string" || !_isSelectionSetValueRegionPath(strokes[i].path)
+				|| (strokes[i].type && strokes[i].type !== "path")) {
 			return null;
 		}
 		// one area of straight lines, as the sketch draws them: only these are found when a drawing is checked for its region

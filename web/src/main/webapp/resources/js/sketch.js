@@ -275,7 +275,7 @@ var Sketch = Sketch || {};
 										var intersection = intersections[j];
 										var x = intersection[0];
 										var y = intersection[1];
-										if (Raphael.isPointInsideBBox(regionBB, x, y) && _isPointInsidePath(region.path, x, y)) { 
+										if (Raphael.isPointInsideBBox(regionBB, x, y) && _isPointInsidePath(region.path, regionBB, x, y)) { 
 											ids.push(selectionSetValueStrokesId);
 											idMap[selectionSetValueStrokesId] = true;
 											if (debug_level >= 1) {
@@ -539,7 +539,7 @@ var Sketch = Sketch || {};
 		};
 	}
 
-	function _isPointInsidePath(region, x, y) {
+	function _isPointInsidePath(region, regionBB, x, y) {
 		// Choose coordinates that are definitely outside the shape.
 		// Make a line from that point to your actual point in question.
 		// Count, how often the line intersects with the path.
@@ -549,7 +549,7 @@ var Sketch = Sketch || {};
 		// return Raphael.isPointInsidePath(regionSVG, x, y);
 
 		var regionPath = _closePath(region);
-		var testPath = [ [ "M", -1.0, -1.0 ], [ "L", x, y ] ];
+		var testPath = [ [ "M", Math.min(0.0, regionBB.x) - 1.0, Math.min(0.0, regionBB.y) - 1.0 ], [ "L", x, y ] ];
 
 		return (_interPathHelper(regionPath, testPath).length % 2) == 1;
 

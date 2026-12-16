@@ -126,6 +126,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 
 /**
  * @see org.phoenixctms.ctsms.service.shared.InputFieldService
@@ -646,7 +647,7 @@ public class InputFieldServiceImpl
 		try {
 			for (JsonElement stroke : new JsonParser().parse(CommonUtil.inkValueToString(inkRegions)).getAsJsonArray()) {
 				JsonElement id = stroke.getAsJsonObject().get(STROKES_ID_JSON_KEY);
-				if (id == null || !strokesId.equals(id.getAsString())) {
+				if (!new JsonPrimitive(strokesId).equals(id)) {
 					return false;
 				}
 			}
