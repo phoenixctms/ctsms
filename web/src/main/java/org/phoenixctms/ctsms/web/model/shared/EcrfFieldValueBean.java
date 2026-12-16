@@ -192,8 +192,8 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 					&& isSameTime(value.getTimeValue(), savedValue.getTimeValue());
 		}
 	};
-	// the sections of the values loaded so far, by draft key: gives the section of a draft that is not shown
-	private final HashMap<String, String> draftSections = new HashMap<String, String>();
+	// the eCRF fields of the values loaded so far, by draft key: gives the section and the variable of a draft that is not shown
+	private final HashMap<String, ECRFFieldOutVO> draftFields = new HashMap<String, ECRFFieldOutVO>();
 
 	public EcrfFieldValueBean() {
 		super();
@@ -364,15 +364,41 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 					}
 				}
 				copyEcrfFieldValuesInToJson(out, ecrfFieldValuesIn, ecrfFieldVOsMap, ecrfVisit != null ? ecrfVisit.getId() : null, fileValueMap);
+				// the drafts of fields that are not shown replace their saved values, as while they were entered:
+				Iterator<ECRFFieldValueJsonVO> jsFileValueIt = jsEcrfFieldValuesOut.iterator();
+				while (jsFileValueIt.hasNext()) {
+					FileJsonVO fileValue = jsFileValueIt.next().getFileValue();
+					if (fileValue != null) {
+						fileValueMap.put(fileValue.getId(), fileValue);
+					}
+				}
+				HashMap<String, ECRFFieldValueJsonVO> hiddenDrafts = new HashMap<String, ECRFFieldValueJsonVO>();
+				Iterator<ECRFFieldValueInVO> draftIt = drafts.getDrafts().iterator();
+				while (draftIt.hasNext()) {
+					ECRFFieldValueInVO draft = draftIt.next();
+					String draftKey = getDraftKey(draft);
+					ECRFFieldOutVO draftFieldVO = draftFields.get(draftKey);
+					if (draftFieldVO != null && !CommonUtil.isEmptyString(draftFieldVO.getJsVariableName())
+							&& !(visibleIndexMap.containsKey(draft.getEcrfFieldId()) && visibleIndexMap.get(draft.getEcrfFieldId()).contains(draft.getIndex()))) {
+						ECRFFieldValueJsonVO jsDraft = new ECRFFieldValueJsonVO();
+						CommonUtil.copyEcrfFieldValueInToJson(jsDraft, draft, draftFieldVO, ecrfVisit != null ? ecrfVisit.getId() : null);
+						if (jsDraft.getFileValue() == null && draft.getFileValueId() != null) {
+							jsDraft.setFileValue(fileValueMap.get(draft.getFileValueId()));
+						}
+						hiddenDrafts.put(draftKey, jsDraft);
+					}
+				}
 				// add non visible values from jsEcrfFieldValuesOut:
 				Iterator<ECRFFieldValueJsonVO> jsEcrfFieldValueIt = jsEcrfFieldValuesOut.iterator();
 				while (jsEcrfFieldValueIt.hasNext()) {
 					ECRFFieldValueJsonVO jsEcrfFieldValue = jsEcrfFieldValueIt.next();
 					if (!visibleIndexMap.containsKey(jsEcrfFieldValue.getEcrfFieldId())
 							|| !visibleIndexMap.get(jsEcrfFieldValue.getEcrfFieldId()).contains(jsEcrfFieldValue.getIndex())) {
-						out.add(jsEcrfFieldValue);
+						ECRFFieldValueJsonVO jsDraft = hiddenDrafts.remove(jsEcrfFieldValue.getEcrfFieldId() + ":" + jsEcrfFieldValue.getIndex());
+						out.add(jsDraft != null ? jsDraft : jsEcrfFieldValue);
 					}
 				}
+				out.addAll(hiddenDrafts.values()); // of a new series index
 				if (listEntry != null) {
 					if (probandListEntry != null) {
 						if (listEntry.getId() != probandListEntry.getId()) {
@@ -465,23 +491,27 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 	}
 
 	private boolean isSectionDraft(ECRFFieldValueInVO draft, String section, Long index) {
-		return section.equals(draftSections.get(getDraftKey(draft))) && (index == null || index.equals(draft.getIndex()));
+		ECRFFieldOutVO ecrfField = draftFields.get(getDraftKey(draft));
+		return ecrfField != null && section.equals(ecrfField.getSection()) && (index == null || index.equals(draft.getIndex()));
 	}
 
 	private void clearDrafts() {
 		drafts.clear();
-		draftSections.clear();
+		draftFields.clear();
 	}
 
 	/**
 	 * Forget the drafts of a section (of an index of a series section) whose values were cleared.
+	 * With the last index, those of a new index after it are forgotten too: the cleared index is the new one now.
 	 */
 	private void removeSectionDrafts(String section, Long index) {
 		ArrayList<ECRFFieldValueInVO> sectionDrafts = new ArrayList<ECRFFieldValueInVO>();
 		Iterator<ECRFFieldValueInVO> it = drafts.getDrafts().iterator();
 		while (it.hasNext()) {
 			ECRFFieldValueInVO draft = it.next();
-			if (isSectionDraft(draft, section, index)) {
+			if (isSectionDraft(draft, section, index)
+					|| (CommonUtil.ECRF_FIELD_VALUES_CLEAR_LAST_INDEX_ONLY && index != null && draft.getIndex() != null && draft.getIndex() > index
+							&& isSectionDraft(draft, section, null))) {
 				sectionDrafts.add(draft);
 			}
 		}
@@ -593,7 +623,9 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 				removeSectionDrafts(filterSection, clearedIndex);
 			}
 			initPages(true);
-			initIn(true, false);
+			// the cleared values are gone, the drafts of the index shown now stay:
+			ecrfFieldValuesIn.clear();
+			initIn(true, true);
 			initSets();
 			addOperationSuccessMessage(MessageCodes.DELETE_OPERATION_SUCCESSFUL);
 			return DELETE_OUTCOME;
@@ -820,9 +852,15 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 	 */
 	public void handleFilterSectionChange() {
 		initPages(true);
-		// a failed load leaves ecrfFieldValuesOut untouched, so the displayed inputs including pending edits are kept:
 		if (probandListEntry == null || ecrf == null || loadEcrfFieldValues(true, true)) {
 			initIn(true, true);
+		} else {
+			// nothing is shown for the section that failed to load, not the fields of the section left; their unsaved values are kept as drafts:
+			drafts.capture(ecrfFieldValuesIn, getNotSaveableDraftKeys());
+			drafts.setSavedValues(null);
+			ecrfFieldValuesIn.clear();
+			ecrfFieldValuesOut = new ArrayList<ECRFFieldValueOutVO>();
+			jsEcrfFieldValuesOut = new ArrayList<ECRFFieldValueJsonVO>();
 		}
 		updateInputModelsMap();
 		updateInputModelModifiedAnnotations();
@@ -1101,8 +1139,7 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 				Iterator<ECRFFieldValueOutVO> it = ecrfFieldValuesOut.iterator();
 				while (it.hasNext()) {
 					ECRFFieldValueOutVO out = it.next();
-					String section = out.getEcrfField().getSection();
-					draftSections.put(out.getEcrfField().getId() + ":" + out.getIndex(), section != null ? section : "");
+					draftFields.put(out.getEcrfField().getId() + ":" + out.getIndex(), out.getEcrfField());
 				}
 			}
 		} else {
@@ -1113,7 +1150,7 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 
 	@Override
 	public String resetAction() {
-		clearDrafts();
+		// the shown values are reset, the drafts of the other sections and pages stay
 		ecrfFieldValuesOut = null;
 		jsEcrfFieldValuesOut = null;
 		initIn(true, false);
