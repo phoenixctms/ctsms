@@ -813,7 +813,7 @@ public abstract class InputModel extends InputFieldOutVOConfigBase {
 			String errorMessage = errorMessagesMap.values().iterator().next();
 			setErrorMessage(errorMessage != null && errorMessage.length() > 0 ? errorMessage : exceptionMessage);
 		} else {
-			setErrorMessage(null);
+			setErrorMessage(exceptionMessage); // refused for another reason than the value
 		}
 	}
 

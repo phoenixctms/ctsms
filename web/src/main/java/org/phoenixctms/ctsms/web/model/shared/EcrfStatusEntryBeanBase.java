@@ -184,6 +184,9 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	// the highest repeat index of the shown repeatable eCRF, to enable deleting the last form:
 	private Long ecrfMaxRepeatIndex;
 	private boolean ecrfMaxRepeatIndexLoaded;
+	// a confirmation dialog stays clickable while it fades out: each time it is shown allows one clear or delete only
+	private boolean clearValuesConfirmable;
+	private Long deleteEcrfStatusEntryId;
 	private ECRFProgressVO filterEcrfProgress;
 	private SignatureVO signature;
 	private HashMap<Long, HashMap<Long, HashMap<String, ECRFStatusEntryVO>>> ecrfStatusCache;
@@ -332,16 +335,31 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		return null;
 	}
 
+	public void confirmClearValues() {
+		clearValuesConfirmable = true;
+	}
+
 	public final void clearValues() {
-		actionPostProcess(clearValuesAction());
+		clearConfirmedValues(false);
 	}
 
 	public final void clearSectionValues() {
-		actionPostProcess(clearValuesAction(true));
+		clearConfirmedValues(true);
 	}
 
-	public String clearValuesAction() {
-		return clearValuesAction(false);
+	private void clearConfirmedValues(boolean wholeSection) {
+		if (clearValuesConfirmable) {
+			clearValuesConfirmable = false;
+			actionPostProcess(clearValuesAction(wholeSection));
+		} else {
+			ignoreRepeatedConfirmation();
+		}
+	}
+
+	private void ignoreRepeatedConfirmation() {
+		// nothing changed, the page is shown again
+		ecrfFieldValueBean.appendRequestContextCallbackArgs(true);
+		appendRequestContextCallbackArgs(true);
 	}
 
 	private String clearValuesAction(boolean wholeSection) {
@@ -360,21 +378,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		Long visitId = visit != null ? visit.getId() : null;
 		filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, repeatIndex, true);
 		reselectFilterSection(selectedSection, selectedIndex);
-		if (ecrfStatus == null) {
-			ecrfStatus = WebUtil.getEcrfStatusEntry(listEntryId, ecrfId, visitId, repeatIndex);
-			statusTypes = loadEcrfStatusTypes();
-			ecrfFieldValueBean.setEcrfStatus(ecrfStatus);
-			if (ecrfStatus != null) {
-				ecrfVisitModel.updateRowCount(); // a new entry is a new row of the list
-				ecrf = ecrfStatus.getEcrf();
-				ecrfFieldValueBean.setEcrf(ecrf);
-				probandListEntry = ecrfStatus.getListEntry();
-				ecrfFieldValueBean.setProbandListEntry(probandListEntry);
-				visit = ecrfStatus.getVisit();
-				ecrfFieldValueBean.setVisit(visit);
-				ecrfFieldValueBean.setRepeatIndex(repeatIndex);
-			}
-		}
+		loadNewEcrfStatus();
 		signature = loadSignature();
 		addMessages();
 		return UPDATE_OUTCOME;
@@ -414,15 +418,27 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	}
 
 	public final void deleteEcrfEntry() {
-		actionPostProcess(deleteEcrfEntryAction());
+		if (deleteEcrfStatusEntryId != null) {
+			actionPostProcess(deleteEcrfEntryAction());
+		} else {
+			ignoreRepeatedConfirmation();
+		}
+	}
+
+	public void confirmDeleteEcrfEntry() {
+		// the form named in the confirmation dialog
+		deleteEcrfStatusEntryId = isDeleteEcrfEntryEnabled() ? ecrfStatus.getId() : null;
 	}
 
 	public String deleteEcrfEntryAction() {
-		// the last form of a repeatable eCRF is deleted with its data; the form before is shown then
-		if (isDeleteEcrfEntryEnabled()) {
+		// the last form of a repeatable eCRF is deleted with its data; the form before is shown then.
+		// each confirmation deletes the form it was shown for only, not the form before with a second click:
+		Long confirmedEcrfStatusEntryId = deleteEcrfStatusEntryId;
+		deleteEcrfStatusEntryId = null;
+		if (confirmedEcrfStatusEntryId != null && isDeleteEcrfEntryEnabled() && confirmedEcrfStatusEntryId.equals(ecrfStatus.getId())) {
 			try {
 				WebUtil.getServiceLocator().getTrialService().deleteEcrfStatusEntry(WebUtil.getAuthentication(), probandListEntry.getId(), ecrf.getId(),
-						visit != null ? visit.getId() : null, repeatIndex);
+						visit != null ? visit.getId() : null, repeatIndex, confirmedEcrfStatusEntryId);
 				repeatIndex = Math.max(0l, repeatIndex - 1l);
 				ecrfVisitModel.updateRowCount();
 				ecrfFieldValueBean.setFieldQuery(null);
@@ -1196,21 +1212,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, repeatIndex, !ecrfFieldValueBean.isIncludeDrafts());
 		// a new index of a series section may have been saved: select its entry of the new list
 		keepFilterSectionSelection(selectedSection, selectedIndex);
-		if (ecrfStatus == null) {
-			ecrfStatus = WebUtil.getEcrfStatusEntry(listEntryId, ecrfId, visitId, repeatIndex);
-			statusTypes = loadEcrfStatusTypes();
-			ecrfFieldValueBean.setEcrfStatus(ecrfStatus);
-			if (ecrfStatus != null) {
-				ecrfVisitModel.updateRowCount(); // a new entry is a new row of the list
-				ecrf = ecrfStatus.getEcrf();
-				ecrfFieldValueBean.setEcrf(ecrf);
-				visit = ecrfStatus.getVisit();
-				ecrfFieldValueBean.setVisit(visit);
-				ecrfFieldValueBean.setRepeatIndex(repeatIndex);
-				probandListEntry = ecrfStatus.getListEntry();
-				ecrfFieldValueBean.setProbandListEntry(probandListEntry);
-			}
-		}
+		loadNewEcrfStatus();
 		signature = loadSignature();
 		addMessages();
 		return UPDATE_OUTCOME;
@@ -1231,7 +1233,8 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 			Long visitId = visit != null ? visit.getId() : null;
 			ecrfStatus = WebUtil.getServiceLocator().getTrialService()
 					.setEcrfStatusEntry(WebUtil.getAuthentication(),
-							listEntryId, ecrfId, visitId, repeatIndex, ecrfStatus == null ? 0l : ecrfStatus.getVersion(), ecrfStatusTypeId, null);
+							listEntryId, ecrfId, visitId, repeatIndex, ecrfFieldValueBean.getEcrfStatusEntryId(), ecrfStatus == null ? 0l : ecrfStatus.getVersion(),
+							ecrfStatusTypeId, null);
 			ecrfVisitModel.updateRowCount(); // a new entry is a new row of the list
 			initSpecificSets();
 			clearFromCache(probandListEntry, ecrf, visit, repeatIndex);
@@ -1269,6 +1272,30 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 			password = null;
 		}
 		return ERROR_OUTCOME;
+	}
+
+	private void loadNewEcrfStatus() {
+		// saving or clearing a new form created it
+		Long ecrfStatusEntryId = ecrfFieldValueBean.getEcrfStatusEntryId();
+		if (ecrfStatus != null || (ecrfStatusEntryId != null && ecrfStatusEntryId.longValue() == 0l)) {
+			return; // a form added by someone else meanwhile is not taken over, its values are not those shown
+		}
+		ECRFStatusEntryVO newEcrfStatus = WebUtil.getEcrfStatusEntry(probandListEntry == null ? null : probandListEntry.getId(), ecrf == null ? null : ecrf.getId(),
+				visit != null ? visit.getId() : null, repeatIndex);
+		if (newEcrfStatus == null || (ecrfStatusEntryId != null && !ecrfStatusEntryId.equals(newEcrfStatus.getId()))) {
+			return;
+		}
+		ecrfStatus = newEcrfStatus;
+		statusTypes = loadEcrfStatusTypes();
+		ecrfFieldValueBean.setEcrfStatus(ecrfStatus);
+		ecrfVisitModel.updateRowCount(); // a new entry is a new row of the list
+		ecrf = ecrfStatus.getEcrf();
+		ecrfFieldValueBean.setEcrf(ecrf);
+		visit = ecrfStatus.getVisit();
+		ecrfFieldValueBean.setVisit(visit);
+		ecrfFieldValueBean.setRepeatIndex(repeatIndex);
+		probandListEntry = ecrfStatus.getListEntry();
+		ecrfFieldValueBean.setProbandListEntry(probandListEntry);
 	}
 
 	private static Long selectionIndex(ECRFSectionProgressVO sectionProgress) {
@@ -1349,21 +1376,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		Long visitId = visit != null ? visit.getId() : null;
 		filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, repeatIndex, true);
 		keepFilterSectionSelection(selectedSection, selectedIndex);
-		if (ecrfStatus == null) {
-			ecrfStatus = WebUtil.getEcrfStatusEntry(listEntryId, ecrfId, visitId, repeatIndex);
-			statusTypes = loadEcrfStatusTypes();
-			ecrfFieldValueBean.setEcrfStatus(ecrfStatus);
-			if (ecrfStatus != null) {
-				ecrfVisitModel.updateRowCount(); // a new entry is a new row of the list
-				ecrf = ecrfStatus.getEcrf();
-				ecrfFieldValueBean.setEcrf(ecrf);
-				visit = ecrfStatus.getVisit();
-				ecrfFieldValueBean.setVisit(visit);
-				ecrfFieldValueBean.setRepeatIndex(repeatIndex);
-				probandListEntry = ecrfStatus.getListEntry();
-				ecrfFieldValueBean.setProbandListEntry(probandListEntry);
-			}
-		}
+		loadNewEcrfStatus();
 		signature = loadSignature();
 		addMessages();
 		return UPDATE_OUTCOME;

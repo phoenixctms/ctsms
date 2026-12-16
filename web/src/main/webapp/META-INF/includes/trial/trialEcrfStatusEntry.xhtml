@@ -749,20 +749,29 @@
 									value="#{triallabels.clear_ecrf_section_button_label}"
 									rendered="#{trialEcrfStatusEntryBean.ecrfFieldValueBean.editable and !trialEcrfStatusEntryBean.ecrfFieldValueBean.filterSeriesSection}"
 									disabled="#{!trialEcrfStatusEntryBean.ecrfFieldValueBean.filterSectionClearable}"
-									onclick="ecrfClearSectionConfirmation.show();"
-									icon="ctsms-menubar-icon ui-icon-trash" url="#" ajax="false" />
+									process="@this"
+									actionListener="#{trialEcrfStatusEntryBean.confirmClearValues}"
+									oncomplete="ecrfClearSectionConfirmation.show();"
+									icon="ctsms-menubar-icon ui-icon-trash" ajax="true"
+									update=":tabView:trialecrfstatusentry_form:clear_section_message" />
 								<p:menuitem
 									value="#{triallabels.clear_ecrf_section_button_label}"
 									rendered="#{trialEcrfStatusEntryBean.ecrfFieldValueBean.editable and trialEcrfStatusEntryBean.ecrfFieldValueBean.filterSeriesSection}"
 									disabled="#{!trialEcrfStatusEntryBean.ecrfFieldValueBean.filterSeriesSectionClearable}"
-									onclick="ecrfClearWholeSectionConfirmation.show();"
-									icon="ctsms-menubar-icon ui-icon-trash" url="#" ajax="false" />
+									process="@this"
+									actionListener="#{trialEcrfStatusEntryBean.confirmClearValues}"
+									oncomplete="ecrfClearWholeSectionConfirmation.show();"
+									icon="ctsms-menubar-icon ui-icon-trash" ajax="true"
+									update=":tabView:trialecrfstatusentry_form:clear_section_message" />
 								<p:menuitem
 									value="#{triallabels.clear_ecrf_section_index_button_label}"
 									rendered="#{trialEcrfStatusEntryBean.ecrfFieldValueBean.editable and trialEcrfStatusEntryBean.ecrfFieldValueBean.filterSeriesSection}"
 									disabled="#{!trialEcrfStatusEntryBean.ecrfFieldValueBean.filterSectionClearable}"
-									onclick="ecrfClearSectionConfirmation.show();"
-									icon="ctsms-menubar-icon ui-icon-trash" url="#" ajax="false" />
+									process="@this"
+									actionListener="#{trialEcrfStatusEntryBean.confirmClearValues}"
+									oncomplete="ecrfClearSectionConfirmation.show();"
+									icon="ctsms-menubar-icon ui-icon-trash" ajax="true"
+									update=":tabView:trialecrfstatusentry_form:clear_section_message" />
 							</p:splitButton>
 							<p:splitButton process="@this" id="addEcrfEntry"
 								value="#{triallabels.add_ecrf_entry_button_label}"
@@ -776,8 +785,11 @@
 								<p:menuitem
 									value="#{triallabels.delete_ecrf_entry_button_label}"
 									disabled="#{!trialEcrfStatusEntryBean.deleteEcrfEntryEnabled}"
-									onclick="ecrfDeleteEntryConfirmation.show();"
-									icon="ctsms-menubar-icon ui-icon-trash" url="#" ajax="false" />
+									process="@this"
+									actionListener="#{trialEcrfStatusEntryBean.confirmDeleteEcrfEntry}"
+									oncomplete="ecrfDeleteEntryConfirmation.show();"
+									icon="ctsms-menubar-icon ui-icon-trash" ajax="true"
+									update=":tabView:trialecrfstatusentry_form:delete_entry_message" />
 							</p:splitButton>
 							<p:commandButton process="@this"
 								value="#{labels.load_button_label}"
@@ -941,8 +953,8 @@
 
 				<p:commandButton process="@this" value="#{labels.yes_button_label}"
 					actionListener="#{trialEcrfStatusEntryBean.clearValues}"
-					onstart="ecrfClearSectionConfirmation.hide();"
-					oncomplete="FieldCalculation.handleUpdateInputFieldVariables(xhr, status, args);handleUpdateTrialTabTitles(xhr, status, args)"
+					onclick="ecrfClearSectionConfirmation.hide();"
+					oncomplete="FieldCalculation.handleInitInputFieldVariables(xhr, status, args);handleUpdateTrialTabTitles(xhr, status, args)"
 					icon="ui-icon ui-icon-trash" ajax="true"
 					update=":tabView:trialecrfstatusentry_form:trialecrfstatus_proband_list,:tabView:trialecrfstatusentry_form:trialecrfstatus_ecrf_list,:tabView:trialecrfstatusentry_form:section_filter,:tabView:trialecrfstatusentry_form:ecrf_detail,:tabView:trialecrfstatusentry_form:ecrf_title,:tabView:trialecrfstatusentry_form:ecrffield_input_grid" />
 
@@ -960,8 +972,8 @@
 				</f:facet>
 				<p:commandButton process="@this" value="#{labels.yes_button_label}"
 					actionListener="#{trialEcrfStatusEntryBean.clearSectionValues}"
-					onstart="ecrfClearWholeSectionConfirmation.hide();"
-					oncomplete="FieldCalculation.handleUpdateInputFieldVariables(xhr, status, args);handleUpdateTrialTabTitles(xhr, status, args)"
+					onclick="ecrfClearWholeSectionConfirmation.hide();"
+					oncomplete="FieldCalculation.handleInitInputFieldVariables(xhr, status, args);handleUpdateTrialTabTitles(xhr, status, args)"
 					icon="ui-icon ui-icon-trash" ajax="true"
 					update=":tabView:trialecrfstatusentry_form:trialecrfstatus_proband_list,:tabView:trialecrfstatusentry_form:trialecrfstatus_ecrf_list,:tabView:trialecrfstatusentry_form:section_filter,:tabView:trialecrfstatusentry_form:ecrf_detail,:tabView:trialecrfstatusentry_form:ecrf_title,:tabView:trialecrfstatusentry_form:ecrffield_input_grid" />
 				<p:commandButton value="#{labels.no_button_label}"
@@ -970,14 +982,18 @@
 			<p:confirmDialog appendToBody="false" severity="alert"
 				widgetVar="ecrfDeleteEntryConfirmation">
 				<f:facet name="message">
-					<h:outputText
-						value="#{triallabels.ecrf_delete_entry_confirmation_dialog_message}"
-						escape="false" />
+					<h:panelGroup id="delete_entry_message">
+						<h:outputText value="#{trialEcrfStatusEntryBean.ecrfRepeatName}" />
+						<br />
+						<h:outputText
+							value="#{triallabels.ecrf_delete_entry_confirmation_dialog_message}"
+							escape="false" />
+					</h:panelGroup>
 				</f:facet>
 				<p:commandButton process="@this" value="#{labels.yes_button_label}"
 					actionListener="#{trialEcrfStatusEntryBean.deleteEcrfEntry}"
-					onstart="ecrfDeleteEntryConfirmation.hide();"
-					oncomplete="FieldCalculation.handleUpdateInputFieldVariables(xhr, status, args);handleUpdateTrialTabTitles(xhr, status, args)"
+					onclick="ecrfDeleteEntryConfirmation.hide();"
+					oncomplete="FieldCalculation.handleInitInputFieldVariables(xhr, status, args);handleUpdateTrialTabTitles(xhr, status, args)"
 					icon="ui-icon ui-icon-trash" ajax="true"
 					update=":tabView:trialecrfstatusentry_form:trialecrfstatus_proband_list,:tabView:trialecrfstatusentry_form:trialecrfstatus_ecrf_list,:tabView:trialecrfstatusentry_form:section_filter,:tabView:trialecrfstatusentry_form:ecrf_detail,:tabView:trialecrfstatusentry_form:ecrf_title,:tabView:trialecrfstatusentry_form:ecrffield_input_grid" />
 				<p:commandButton value="#{labels.no_button_label}"

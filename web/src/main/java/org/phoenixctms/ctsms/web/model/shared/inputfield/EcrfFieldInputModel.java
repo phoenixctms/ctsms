@@ -46,6 +46,7 @@ public class EcrfFieldInputModel extends InputModel {
 	private boolean unlockValue;
 	private Color fieldColor;
 	private ECRFFieldStatusEntryOutVO lastUnresolvedFieldStatusEntry;
+	private EcrfFieldValueBean ecrfFieldValueBean;
 
 	public EcrfFieldInputModel(ECRFFieldValueInVO ecrfFieldValue) {
 		super();
@@ -510,7 +511,7 @@ public class EcrfFieldInputModel extends InputModel {
 			}
 			setErrorMessage(errorMessage != null && errorMessage.length() > 0 ? errorMessage : exceptionMessage);
 		} else {
-			setErrorMessage(null);
+			setErrorMessage(exceptionMessage); // refused for another reason than the value
 		}
 	}
 
@@ -652,6 +653,10 @@ public class EcrfFieldInputModel extends InputModel {
 		}
 	}
 
+	public void setEcrfFieldValueBean(EcrfFieldValueBean ecrfFieldValueBean) {
+		this.ecrfFieldValueBean = ecrfFieldValueBean;
+	}
+
 	@Override
 	public Object update() {
 		return update(false);
@@ -671,7 +676,11 @@ public class EcrfFieldInputModel extends InputModel {
 			ecrfFieldValues.add(ecrfFieldValue);
 			try {
 				ECRFFieldValuesOutVO values = WebUtil.getServiceLocator().getTrialService()
-						.setEcrfFieldValues(WebUtil.getAuthentication(), ecrfFieldValues, null, force, null, null);
+						.setEcrfFieldValues(WebUtil.getAuthentication(), ecrfFieldValues, ecrfFieldValueBean != null ? ecrfFieldValueBean.getEcrfStatusEntryId() : null, null, force,
+								null, null);
+				if (ecrfFieldValueBean != null) {
+					ecrfFieldValueBean.setEcrfStatusEntryId(values.getEcrfStatusEntryId());
+				}
 				ECRFFieldValueOutVO out = values.getPageValues().iterator().next();
 				EcrfFieldValueBean.copyEcrfFieldValueOutToIn(ecrfFieldValue, out);
 				ECRFFieldValueInVO savedValue = new ECRFFieldValueInVO();
