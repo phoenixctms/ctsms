@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileSystemException;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
@@ -119,7 +120,12 @@ public final class SecretStore {
 			if (Files.isDirectory(current)) {
 				continue;
 			}
-			Files.createDirectory(current, PosixFilePermissions.asFileAttribute(SECRET_DIRECTORY_PERMISSIONS));
+			try {
+				Files.createDirectory(current, PosixFilePermissions.asFileAttribute(SECRET_DIRECTORY_PERMISSIONS));
+			} catch (FileAlreadyExistsException e) {
+				// created meanwhile by another process (e.g. DBTool), checked by checkDirectories
+				continue;
+			}
 			PosixFileAttributes template = Files.readAttributes(parent, PosixFileAttributes.class);
 			Set<PosixFilePermission> permissions = EnumSet.copyOf(SECRET_DIRECTORY_PERMISSIONS);
 			for (PosixFilePermission permission : new PosixFilePermission[] { PosixFilePermission.GROUP_READ, PosixFilePermission.GROUP_WRITE,
@@ -323,7 +329,8 @@ public final class SecretStore {
 		return value;
 	}
 
-	public static void setSecret(String name, String value) throws IOException {
+	// synchronized: a new sub-directory has its group permissions before the next secret is written there
+	public static synchronized void setSecret(String name, String value) throws IOException {
 		Path file = getFile(name);
 		Path root = getDirectory();
 		boolean posix = isPosix(root);

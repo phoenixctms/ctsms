@@ -164,9 +164,11 @@ public class DepartmentPasswordBean extends ManagedBeanBase {
 			return ERROR_OUTCOME;
 		}
 		// not ticked: the file shown as existing is deleted; one that appeared since then is only updated
-		Boolean secret = !isPasswordSecretAvailable() ? null : (passwordSecret ? Boolean.TRUE : (passwordSecretExisting ? Boolean.FALSE : null));
+		Boolean secret = passwordSecret ? Boolean.TRUE : (passwordSecretExisting ? Boolean.FALSE : null);
 		try {
 			out = WebUtil.getServiceLocator().getDepartmentService().changeDepartmentPassword(WebUtil.getAuthentication(), departmentId, newPassword, oldPassword, secret);
+			// the site could have been renamed since the tab was loaded:
+			nameL10nKey = out.getNameL10nKey();
 			boolean applied = CredentialSecretRefresh.isDepartmentPasswordSecretApplied(nameL10nKey, secret, newPassword);
 			clearPasswords();
 			addOperationSuccessMessage(MessageCodes.DEPARTMENT_PASSWORD_CHANGED);

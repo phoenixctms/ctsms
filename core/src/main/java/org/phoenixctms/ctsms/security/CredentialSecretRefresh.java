@@ -155,6 +155,9 @@ public class CredentialSecretRefresh {
 	}
 
 	private static boolean isSecretApplied(String name, Boolean requested, Predicate<String> current) {
+		if (requested != null && !isSecretStoreAvailable()) {
+			return false;
+		}
 		if (!isSecretExisting(name)) {
 			return requested == null || !requested;
 		}
@@ -256,8 +259,11 @@ public class CredentialSecretRefresh {
 	/**
 	 * The Signup secret of a user, created (two lines without a trailing line break, like the ones written with DBTool
 	 * -ss), or its password= line replaced, the other lines are kept.
+	 *
+	 * @param refresh
+	 *            replaces the user's JWT, if the secret has one too (returns null if not), or null
 	 */
-	private static SecretChange writeSignupSecret(String name, String userName, String plainPassword) {
+	private static SecretChange writeSignupSecret(String name, String userName, String plainPassword, UnaryOperator<String> refresh) {
 		return () -> {
 			checkSignupSecretOf(name, userName);
 			String value = null;
@@ -265,6 +271,10 @@ public class CredentialSecretRefresh {
 				String secret = SecretStore.getSecret(name);
 				if (CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_USERNAME_KEY) != null) {
 					value = CoreUtil.setCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_PASSWORD_KEY, plainPassword);
+					String refreshed = value != null && refresh != null ? refresh.apply(value) : null;
+					if (refreshed != null) {
+						value = refreshed;
+					}
 				}
 			}
 			if (value == null) {
@@ -392,12 +402,13 @@ public class CredentialSecretRefresh {
 	}
 
 	/**
-	 * To be called in the transaction that deletes a user: the user's Signup secret is deleted.
+	 * To be called in the transaction that deletes a user: the user's Signup secret is deleted. Only if it has the user's
+	 * name: one with a password only can be the one of a renamed user.
 	 */
 	public void afterUserDelete(User user) {
 		String userName = user.getName();
 		String name = getSignupSecretName(userName);
-		if (isSecretExisting(name)) {
+		if (isSecretExisting(name) && userName.equals(getSecretUserName(name))) {
 			LinkedHashMap<String, SecretChange> changes = new LinkedHashMap<String, SecretChange>();
 			changes.put(name, deleteSignupSecret(name, userName));
 			// the user's journal is gone, journaled on the user who deletes it:
@@ -540,6 +551,7 @@ public class CredentialSecretRefresh {
 		if (signupSecret != null && signupSecretName == null) {
 			logger.warn("user {} has no Signup secret and none can be created, none written or deleted after {}", user.getName(), reason);
 		}
+		UnaryOperator<String> signupRefresh = null;
 		try {
 			String userId = Long.toString(user.getId());
 			String userName = user.getName();
@@ -566,6 +578,7 @@ public class CredentialSecretRefresh {
 					}
 				}
 			}
+			signupRefresh = current -> refresh(current, userId, userName, instanceName, jwts, plainNewPassword);
 			Iterator<Map.Entry<String, String>> secretIt = secrets.entrySet().iterator();
 			while (secretIt.hasNext()) {
 				Map.Entry<String, String> secret = secretIt.next();
@@ -584,7 +597,8 @@ public class CredentialSecretRefresh {
 		}
 		if (signupSecretName != null) {
 			if (signupSecret) {
-				changes.put(signupSecretName, writeSignupSecret(signupSecretName, user.getName(), plainNewPassword));
+				// not if no new JWT could be built for it: journaled as failed
+				changes.putIfAbsent(signupSecretName, writeSignupSecret(signupSecretName, user.getName(), plainNewPassword, signupRefresh));
 			} else {
 				changes.put(signupSecretName, deleteSignupSecret(signupSecretName, user.getName()));
 			}

@@ -96,17 +96,16 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 
 	public String addAction(boolean resetOtpSecret) {
 		sanitizeInVals();
-		String secretName = signupSecretName;
 		String newPassword = in.getPassword();
 		// not ticked: the file shown as existing is deleted; one that appeared since then is only updated
-		Boolean secret = !isSignupSecretAvailable() ? null : (signupSecret ? Boolean.TRUE : (signupSecretExisting ? Boolean.FALSE : null));
+		Boolean secret = signupSecret ? Boolean.TRUE : (signupSecretExisting ? Boolean.FALSE : null);
 		try {
 			out = WebUtil.getServiceLocator().getUserService().adminSetPassword(WebUtil.getAuthentication(), userId, in, departmentPassword, resetOtpSecret, secret);
 			initIn();
 			initSets();
 			addOperationSuccessMessage(MessageCodes.ADD_OPERATION_SUCCESSFUL);
-			if (!CredentialSecretRefresh.isSignupSecretApplied(secretName, secret, newPassword)) {
-				Messages.addLocalizedMessage(FacesMessage.SEVERITY_WARN, MessageCodes.CREDENTIAL_SECRET_NOT_CHANGED, secretName);
+			if (!CredentialSecretRefresh.isSignupSecretApplied(signupSecretName, secret, newPassword)) {
+				Messages.addLocalizedMessage(FacesMessage.SEVERITY_WARN, MessageCodes.CREDENTIAL_SECRET_NOT_CHANGED, signupSecretName);
 			}
 			return ADD_OUTCOME;
 		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {

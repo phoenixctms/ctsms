@@ -96,7 +96,7 @@ public class DepartmentBean extends ManagedBeanBase {
 			Messages.addLocalizedMessage(FacesMessage.SEVERITY_ERROR, MessageCodes.DEPARTMENT_PASSWORD_CONFIRMATION_MISMATCH);
 			return ERROR_OUTCOME;
 		}
-		Boolean secret = isPasswordSecretAvailable() && passwordSecret ? Boolean.TRUE : null;
+		Boolean secret = passwordSecret ? Boolean.TRUE : null;
 		try {
 			out = WebUtil.getServiceLocator().getDepartmentService().addDepartment(WebUtil.getAuthentication(), in, newPassword, secret);
 			boolean applied = CredentialSecretRefresh.isDepartmentPasswordSecretApplied(out.getNameL10nKey(), secret, newPassword);

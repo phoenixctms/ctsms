@@ -111,6 +111,22 @@ public class CredentialSecretRefreshTest {
 	}
 
 	@Test
+	public void testPasswordOnlySignupSecretIsNotDeletedWithUser() throws Exception {
+		// can be the one of a renamed user
+		SecretStore.setSecret("signup/old_name", "p1");
+		credentialSecretRefresh.afterUserDelete(createUser(2L, "old_name"));
+		Assert.assertEquals(SecretStore.getSecret("signup/old_name"), "p1");
+	}
+
+	@Test
+	public void testNotAppliedWithoutSecretsDirectory() throws Exception {
+		System.setProperty(SecretStore.SECRETS_PATH_VARIABLE, directory.resolve("missing").toAbsolutePath().toString());
+		Assert.assertFalse(CredentialSecretRefresh.isSignupSecretApplied("signup/signup_de", true, "new"));
+		Assert.assertFalse(CredentialSecretRefresh.isSignupSecretApplied("signup/signup_de", false, "new"));
+		Assert.assertTrue(CredentialSecretRefresh.isSignupSecretApplied("signup/signup_de", null, "new"));
+	}
+
+	@Test
 	public void testDepartmentPasswordSecretFollowsDepartment() throws Exception {
 		Department department = createDepartment(1L, "site");
 		credentialSecretRefresh.afterDepartmentCreate(department, "p1", null);
