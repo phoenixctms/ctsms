@@ -4229,7 +4229,9 @@ public class TrialServiceImpl
 				null);
 		Collection<ECRFFieldValue> values = this.getECRFFieldValueDao().findByListEntryEcrfVisitSection(probandListEntryId, ecrfId, visitId, repeatIndex, section, true, null);
 		if (index != null) {
-			statusEntries = filterFieldStatusByIndex(statusEntries, index);
+			// issues can also be raised on the blank index after the last one; once that last one is gone, no page shows them any more:
+			statusEntries = filterFieldStatusByIndex(statusEntries, index,
+					index.equals(this.getECRFFieldValueDao().getMaxIndex(probandListEntryId, ecrfId, visitId, repeatIndex, section)));
 			values = filterFieldValuesByIndex(values, index);
 		}
 		clearEcrfFieldStatusEntries(listEntry, statusEntries, now, user);
@@ -4245,12 +4247,12 @@ public class TrialServiceImpl
 		}
 	}
 
-	private static Collection<ECRFFieldStatusEntry> filterFieldStatusByIndex(Collection<ECRFFieldStatusEntry> statusEntries, Long index) {
+	private static Collection<ECRFFieldStatusEntry> filterFieldStatusByIndex(Collection<ECRFFieldStatusEntry> statusEntries, Long index, boolean andAbove) {
 		ArrayList<ECRFFieldStatusEntry> result = new ArrayList<ECRFFieldStatusEntry>();
 		Iterator<ECRFFieldStatusEntry> it = statusEntries.iterator();
 		while (it.hasNext()) {
 			ECRFFieldStatusEntry statusEntry = it.next();
-			if (index.equals(statusEntry.getIndex())) {
+			if (index.equals(statusEntry.getIndex()) || (andAbove && statusEntry.getIndex() != null && statusEntry.getIndex() > index)) {
 				result.add(statusEntry);
 			}
 		}
