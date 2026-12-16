@@ -85,6 +85,8 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 	private String departmentPassword;
 	private OTPAuthenticatorTypeSelector otpType;
 	private boolean signupSecret;
+	private String signupSecretName;
+	private boolean signupSecretExisting;
 
 	public PasswordBean() {
 		super();
@@ -94,12 +96,17 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 
 	public String addAction(boolean resetOtpSecret) {
 		sanitizeInVals();
+		String newPassword = in.getPassword();
+		// not ticked: the file shown as existing is deleted; one that appeared since then is only updated
+		Boolean secret = signupSecret ? Boolean.TRUE : (signupSecretExisting ? Boolean.FALSE : null);
 		try {
-			out = WebUtil.getServiceLocator().getUserService().adminSetPassword(WebUtil.getAuthentication(), userId, in, departmentPassword, resetOtpSecret,
-					isSignupSecretAvailable() ? signupSecret : null);
+			out = WebUtil.getServiceLocator().getUserService().adminSetPassword(WebUtil.getAuthentication(), userId, in, departmentPassword, resetOtpSecret, secret);
 			initIn();
 			initSets();
 			addOperationSuccessMessage(MessageCodes.ADD_OPERATION_SUCCESSFUL);
+			if (!CredentialSecretRefresh.isSignupSecretApplied(signupSecretName, secret, newPassword)) {
+				Messages.addLocalizedMessage(FacesMessage.SEVERITY_WARN, MessageCodes.CREDENTIAL_SECRET_NOT_CHANGED, signupSecretName);
+			}
 			return ADD_OUTCOME;
 		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
@@ -270,7 +277,9 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 		departmentPassword = null;
 		now = new Date();
 		user = WebUtil.getUser(userId, null, null, null);
-		signupSecret = user != null && CredentialSecretRefresh.isSignupSecretExisting(user.getName());
+		signupSecretName = user != null ? CredentialSecretRefresh.getSignupSecretName(user.getName()) : null;
+		signupSecretExisting = CredentialSecretRefresh.isSignupSecretExisting(signupSecretName);
+		signupSecret = signupSecretExisting;
 		if (Messages.getMessageList().isEmpty()) {
 			if (WebUtil.isUserIdLoggedIn(userId)) {
 				Messages.addLocalizedMessage(FacesMessage.SEVERITY_WARN, MessageCodes.EDITING_ACTIVE_USER);
@@ -412,15 +421,15 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 	}
 
 	/**
-	 * The Signup secret file signup/&lt;user name&gt; can be written: the ctsms host has a secrets directory and the user name
-	 * is a valid secret name.
+	 * The Signup secret file of the user can be written: the ctsms host has a secrets directory, and the user has such a file
+	 * or signup/&lt;user name&gt; can be created.
 	 */
 	public boolean isSignupSecretAvailable() {
-		return user != null && CredentialSecretRefresh.getSignupSecretName(user.getName()) != null && CredentialSecretRefresh.isSecretStoreAvailable();
+		return signupSecretName != null && CredentialSecretRefresh.isSecretStoreAvailable();
 	}
 
 	public String getSignupSecretName() {
-		return user != null ? CredentialSecretRefresh.getSignupSecretName(user.getName()) : null;
+		return signupSecretName;
 	}
 
 	public boolean isSignupSecret() {

@@ -69,6 +69,7 @@ public class Authenticator {
 	private JournalEntryDao journalEntryDao;
 	private LdapService ldapService;
 	private OidcService oidcService;
+	private CredentialSecretRefresh credentialSecretRefresh;
 	private PasswordUnlocker passwordUnlocker;
 	private final static String JWT_PWD_HEADER_KEY = "pwd";
 	private final static String JWT_USERNAME_CLAIM = "username";
@@ -417,6 +418,7 @@ public class Authenticator {
 								userContext.getPlainDepartmentPassword(), passwordDao);
 						userContext.setLastPassword(lastPassword);
 						userContext.setPlainPassword(auth.getPassword());
+						credentialSecretRefresh.afterUserPasswordChange(user, auth.getPassword(), userContext.getPlainDepartmentPassword(), null);
 						PasswordOutVO passwordVO = passwordDao.toPasswordOutVO(lastPassword);
 						ServiceUtil.logSystemMessage(user, passwordVO.getInheritedUser(), now, CoreUtil.getUser(), SystemMessageCodes.LOCAL_PASSWORD_CREATED, passwordVO, null,
 								journalEntryDao);
@@ -567,6 +569,10 @@ public class Authenticator {
 
 	public List<LdapEntryVO> searchAuth(String provider, String username) {
 		return ldapService.searchAuth(provider, username);
+	}
+
+	public void setCredentialSecretRefresh(CredentialSecretRefresh credentialSecretRefresh) {
+		this.credentialSecretRefresh = credentialSecretRefresh;
 	}
 
 	public void setJournalEntryDao(JournalEntryDao journalEntryDao) {

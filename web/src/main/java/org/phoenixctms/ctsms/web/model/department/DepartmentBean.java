@@ -96,13 +96,17 @@ public class DepartmentBean extends ManagedBeanBase {
 			Messages.addLocalizedMessage(FacesMessage.SEVERITY_ERROR, MessageCodes.DEPARTMENT_PASSWORD_CONFIRMATION_MISMATCH);
 			return ERROR_OUTCOME;
 		}
+		Boolean secret = passwordSecret ? Boolean.TRUE : null;
 		try {
-			out = WebUtil.getServiceLocator().getDepartmentService().addDepartment(WebUtil.getAuthentication(), in, newPassword,
-					isPasswordSecretAvailable() && passwordSecret ? Boolean.TRUE : null);
+			out = WebUtil.getServiceLocator().getDepartmentService().addDepartment(WebUtil.getAuthentication(), in, newPassword, secret);
+			boolean applied = CredentialSecretRefresh.isDepartmentPasswordSecretApplied(out.getNameL10nKey(), secret, newPassword);
 			clearPasswords();
 			initIn();
 			initSets();
 			addOperationSuccessMessage(MessageCodes.ADD_OPERATION_SUCCESSFUL);
+			if (!applied) {
+				Messages.addLocalizedMessage(FacesMessage.SEVERITY_WARN, MessageCodes.CREDENTIAL_SECRET_NOT_CHANGED, getPasswordSecretName(out.getNameL10nKey()));
+			}
 			// the site lists of the session (filters, pickers) list the names:
 			WebUtil.getSessionScopeBean().clearDepartmentNames();
 			return ADD_OUTCOME;
@@ -165,8 +169,11 @@ public class DepartmentBean extends ManagedBeanBase {
 		return CredentialSecretRefresh.isSecretStoreAvailable();
 	}
 
-	public String getPasswordSecretName() {
-		String name = CredentialSecretRefresh.getDepartmentPasswordSecretName(in != null ? in.getNameL10nKey() : null);
+	/**
+	 * @param nameL10nKey the key typed on the new-site form, null if it was refused (e.g. emptied)
+	 */
+	public String getPasswordSecretName(String nameL10nKey) {
+		String name = CredentialSecretRefresh.getDepartmentPasswordSecretName(nameL10nKey);
 		return name != null ? name : CredentialSecretRefresh.DEPARTMENT_PASSWORD_SECRET_PREFIX + "...";
 	}
 

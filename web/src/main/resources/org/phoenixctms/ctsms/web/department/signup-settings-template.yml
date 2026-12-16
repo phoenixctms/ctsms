@@ -39,7 +39,8 @@
 #  realm: ''
 #  ## the signup users per language, with their password. Instead of password (not both), secret: a file in
 #  ## /ctsms/secrets of the Signup host with username= and password= lines, read with each request, which ctsms
-#  ## updates after a password change of the user (Signup on the ctsms host only)
+#  ## updates after a password change of the user (Signup on the ctsms host only). For a user of another ctsms (uri)
+#  ## use password: the file would get the password of a user with the same name here
 #  credentials:
 #    en: # name
 #      username: 'my_site_signup_en'

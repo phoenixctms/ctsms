@@ -60,6 +60,17 @@ public class SecretStoreTest {
 	}
 
 	@Test
+	public void testNewSubDirectoryGetsGroupPermissions() throws IOException {
+		if (!isPosix()) {
+			throw new SkipException("no POSIX file system");
+		}
+		Files.setPosixFilePermissions(directory, PosixFilePermissions.fromString("rwxr-x---"));
+		SecretStore.setSecret("signup/user", "value");
+		Assert.assertEquals(Files.getPosixFilePermissions(directory.resolve("signup")), PosixFilePermissions.fromString("rwxr-x---"));
+		Assert.assertEquals(Files.getPosixFilePermissions(directory.resolve("signup/user")), PosixFilePermissions.fromString("rw-r-----"));
+	}
+
+	@Test
 	public void testPlainValuesAreNotResolved() {
 		Assert.assertEquals(SecretStore.resolve("plain value"), "plain value");
 		Assert.assertEquals(SecretStore.resolve(""), "");

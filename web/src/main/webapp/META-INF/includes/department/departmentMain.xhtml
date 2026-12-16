@@ -43,11 +43,11 @@
 										</td>
 										<td class="ctsms-input-column">
 											<h:panelGroup>
-												<p:inputText id="namel10nkey"
+												<p:inputText id="namel10nkey" binding="#{nameL10nKeyInput}"
 													value="#{departmentBean.in.nameL10nKey}" required="true"
 													label="#{departmentlabels.department_name_l10n_key}"
 													styleClass="ctsms-control">
-													<p:ajax event="change" process="@this" update="passwordSecretLabel"
+													<p:ajax event="change" process="@this" update="passwordSecretLabel namel10nkeyMessage"
 														disabled="#{departmentBean.created or !departmentBean.passwordSecretAvailable}" />
 												</p:inputText>
 												<p:tooltip rendered="#{enableTooltips}" for="namel10nkey">
@@ -60,7 +60,7 @@
 										<td class="ctsms-message-for-column">
 											<!-- the message of the input, and the uses of the name key (they block a rename) -->
 											<h:panelGroup>
-												<p:message for="namel10nkey" />
+												<p:message id="namel10nkeyMessage" for="namel10nkey" />
 												<h:panelGrid columns="2" cellpadding="0" rendered="#{departmentBean.nameL10nKeyUsed}"
 													columnClasses="ctsms-department-usages-label-column,ctsms-department-usages-column">
 													<h:outputLabel
@@ -183,7 +183,7 @@
 												<td class="ctsms-label-for-column">
 													<h:outputLabel id="passwordSecretLabel" for="passwordSecret">
 														<h:outputFormat value="#{departmentlabels.department_password_secret_label}">
-															<f:param value="#{departmentBean.passwordSecretName}" />
+															<f:param value="#{departmentBean.getPasswordSecretName(nameL10nKeyInput.valid ? departmentBean.in.nameL10nKey : null)}" />
 														</h:outputFormat>
 													</h:outputLabel>
 												</td>
