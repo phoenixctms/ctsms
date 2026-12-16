@@ -42,6 +42,8 @@ import org.phoenixctms.ctsms.vo.ProbandTagValueInVO;
 import org.phoenixctms.ctsms.vo.ProbandTagValueOutVO;
 import org.phoenixctms.ctsms.vo.ProcedureInVO;
 import org.phoenixctms.ctsms.vo.ProcedureOutVO;
+import org.phoenixctms.ctsms.vo.SignupInstanceInVO;
+import org.phoenixctms.ctsms.vo.SignupInstanceOutVO;
 
 import com.thoughtworks.xstream.XStream;
 
@@ -107,6 +109,8 @@ public final class OmittedFields {
 		addProtectedField(protectedOutVOFieldMap, ProcedureOutVO.class, "comment");
 		addProtectedField(protectedOutVOFieldMap, MedicationOutVO.class, "comment");
 		addProtectedField(protectedOutVOFieldMap, MoneyTransferOutVO.class, "comment");
+		// may hold passwords of the signup users:
+		addProtectedField(protectedOutVOFieldMap, SignupInstanceOutVO.class, "settings");
 		addProtectedField(protectedInVOFieldMap, BankAccountInVO.class, "accountHolderName");
 		addProtectedField(protectedInVOFieldMap, BankAccountInVO.class, "accountNumber");
 		addProtectedField(protectedInVOFieldMap, BankAccountInVO.class, "bankCodeNumber");
@@ -156,6 +160,7 @@ public final class OmittedFields {
 		addProtectedField(protectedInVOFieldMap, ProcedureInVO.class, "comment");
 		addProtectedField(protectedInVOFieldMap, MedicationInVO.class, "comment");
 		addProtectedField(protectedInVOFieldMap, MoneyTransferInVO.class, "comment");
+		addProtectedField(protectedInVOFieldMap, SignupInstanceInVO.class, "settings");
 		Iterator<Class> it = protectedOutVOFieldMap.keySet().iterator();
 		while (it.hasNext()) {
 			Class vo = it.next();

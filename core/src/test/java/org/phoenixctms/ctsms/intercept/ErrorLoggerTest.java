@@ -26,6 +26,7 @@ import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.CriteriaInVO;
 import org.phoenixctms.ctsms.vo.CriterionInVO;
 import org.phoenixctms.ctsms.vo.OidcRequestVO;
+import org.phoenixctms.ctsms.vo.SignupInstanceInVO;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -141,6 +142,16 @@ public class ErrorLoggerTest {
 		auth.setUnlockKey("secretKey");
 		xml = CoreUtil.toXML(new ErrorLogger().getLogArguments(null, new Object[] { auth }), true);
 		Assert.assertFalse(xml.contains("secret"), xml);
+	}
+
+	@Test
+	public void testSignupSettingsMasked() throws Exception {
+		SignupInstanceInVO signupInstance = new SignupInstanceInVO();
+		signupInstance.setName("host");
+		signupInstance.setSettings("site:\n  credentials:\n    en:\n      password: 'hidden'\n");
+		String xml = CoreUtil.toXML(new ErrorLogger().getLogArguments(null, new Object[] { signupInstance }), true);
+		Assert.assertTrue(xml.contains("host"), xml);
+		Assert.assertFalse(xml.contains("hidden"), xml);
 	}
 
 	@Test

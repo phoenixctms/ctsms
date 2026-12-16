@@ -35,7 +35,8 @@ public final class SignupSettings {
 			options.setAllowDuplicateKeys(false);
 			data = new Yaml(new SafeConstructor(options)).load(text);
 		} catch (YAMLException e) {
-			throw L10nUtil.initServiceException(ServiceExceptionCodes.SIGNUP_SETTINGS_INVALID, e.getMessage());
+			// the message quotes the line, which may hold a password: masked in the error log
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.SIGNUP_SETTINGS_INVALID, new ProtectedMessageArgument(e.getMessage()));
 		}
 		if (data == null) {
 			return new LinkedHashMap<Object, Object>();
