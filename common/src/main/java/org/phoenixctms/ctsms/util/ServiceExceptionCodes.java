@@ -964,6 +964,7 @@ public interface ServiceExceptionCodes {
 	public static final String SIGNUP_INSTANCE_NAME_INVALID = "signup_instance_name_invalid";
 	public static final String SIGNUP_INSTANCE_NAME_ALREADY_EXISTS = "signup_instance_name_already_exists";
 	public static final String SIGNUP_INSTANCE_NAME_NOT_FOUND = "signup_instance_name_not_found";
+	public static final String SIGNUP_INSTANCE_REPORT_VERSION_REQUIRED = "signup_instance_report_version_required";
 	public final static String OTP_NOT_SENT = "otp_not_sent";
 	public final static String OTP_NO_EMAIL_CONTACT = "otp_no_email_contact";
 	public final static String OTP_NO_PHONE_CONTACT = "otp_no_phone_contact";

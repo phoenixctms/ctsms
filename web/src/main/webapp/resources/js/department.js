@@ -113,11 +113,19 @@ var signupSettingsReportedSites = [];
 // a line without its comment mark ("#key:" of the template counts like "key:"), its indent and its key (a site key may be
 // quoted, e.g. '00_mysite')
 function _parseSignupSettingsLine(text) {
-	var match = /^#?( *)(['"]?)([A-Za-z0-9_.-]+)\2\s*:/.exec(text);
-	return match ? {
+	var match = /^#?( *)(?:'((?:[^']|'')+)'|"([^"]+)"|([A-Za-z0-9_.-]+))\s*:/.exec(text);
+	if (match == null) {
+		// an unquoted key with other characters (spaces, umlauts), not in comments
+		match = /^( *)([^\s'"#-][^:#]*?)\s*:(?:\s|$)/.exec(text);
+		return match ? {
+			indent : match[1].length,
+			key : match[2]
+		} : null;
+	}
+	return {
 		indent : match[1].length,
-		key : match[3]
-	} : null;
+		key : match[2] != null ? match[2].replace(/''/g, "'") : (match[3] != null ? match[3] : match[4])
+	};
 }
 
 // a site key as YAML key: quoted unless a plain name (a leading digit could make it a number)
@@ -146,25 +154,29 @@ function _getSignupSettingsParentPath(cm, lineNumber, indent) {
 function signupSettingsHint(cm) {
 	var cursor = cm.getCursor();
 	var before = cm.getLine(cursor.line).substring(0, cursor.ch);
-	var match = /^(#?)( *)(['"]?)([A-Za-z0-9_.-]*)$/.exec(before);
+	// a key, or a quoted key (any characters) whose quote is still open
+	var match = /^(#?)( *)(?:(')([^']*)|(")([^"]*)|([A-Za-z0-9_.-]*))$/.exec(before);
 	if (match == null) {
 		return null; // not at a key
 	}
+	var quote = match[3] || match[5] || "";
+	var prefix = match[4] || match[6] || match[7] || "";
 	var parentPath = _getSignupSettingsParentPath(cm, cursor.line, match[2].length);
 	var sites = parentPath == "";
 	var keys = sites ? signupSettingsReportedSites : signupSettingsKeyHints.keys[parentPath];
 	if (keys == null) {
 		return null;
 	}
-	var list = filterHintNames(keys, match[4]);
+	var list = filterHintNames(keys, prefix);
 	if (list.length == 0) {
 		return null;
 	}
 	for (var i = 0; i < list.length; i++) {
 		list[i] = (sites ? _quoteSignupSettingsSite(list[i]) : list[i]) + ": ";
 	}
-	// a closing quote and a colon after the cursor (e.g. completing an existing key) are replaced, not doubled:
-	var after = /^[A-Za-z0-9_.-]*['"]?\s*:[ ]?/.exec(cm.getLine(cursor.line).substring(cursor.ch));
+	// the rest of the key with its closing quote and colon after the cursor (e.g. completing an existing key) is replaced,
+	// not doubled; a quoted key may have no colon yet:
+	var after = (quote ? new RegExp("^[^" + quote + "]*" + quote + "(\\s*:[ ]?)?") : /^[A-Za-z0-9_.-]*\s*:[ ]?/).exec(cm.getLine(cursor.line).substring(cursor.ch));
 	return {
 		list : list,
 		from : {
