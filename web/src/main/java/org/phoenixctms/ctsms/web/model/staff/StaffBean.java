@@ -383,14 +383,16 @@ public class StaffBean extends ManagedBeanBase implements SexSelectorListener {
 		return false;
 	}
 
-	private void buildStaffTree(StaffOutVO top, int distance, Integer maxDepth) {
+	private void buildStaffTree(StaffOutVO top, StaffOutVO staff, Integer maxDepth) {
 		TreeNode container = staffRoot;
-		if (hasMoreAncestors(top, distance)) {
+		if (hasMoreAncestors(top, getAncestorDistance(staff, top))) {
 			container = TreeNodeMarkers.createAncestorsNode(staffRoot, top.getId());
 		}
-		staffOutVOtoTreeNode(top, container, out, new ArrayList<IDVOTreeNode>(),
-				Settings.getIntNullable(SettingCodes.GRAPH_MAX_STAFF_INSTANCES, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_STAFF_INSTANCES),
-				maxDepth, null, 0);
+		Integer maxInstances = Settings.getIntNullable(SettingCodes.GRAPH_MAX_STAFF_INSTANCES, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_STAFF_INSTANCES);
+		staffOutVOtoTreeNode(top, container, out, new ArrayList<IDVOTreeNode>(), maxInstances, maxDepth, null, 0);
+		// the instance limit can be reached before the branch of the entity itself
+		TreeNodeMarkers.ensureNode(staffRoot, staff, StaffOutVO::getParent,
+				(vo, parent) -> staffOutVOtoTreeNode(vo, parent, out, new ArrayList<IDVOTreeNode>(), maxInstances, maxDepth, null, 0));
 	}
 
 	private void appendMoreNodes(TreeNode node) {
@@ -398,9 +400,9 @@ public class StaffBean extends ManagedBeanBase implements SexSelectorListener {
 	}
 
 	public void expandNode() {
-		Long staffId = WebUtil.getLongParamValue(GetParamNames.STAFF_ID);
-		IDVOTreeNode node = TreeNodeMarkers.findNode(staffRoot, staffId);
+		IDVOTreeNode node = TreeNodeMarkers.findMarkedNode(staffRoot, WebUtil.getLongParamValue(GetParamNames.TREE_NODE_MARKER_ID));
 		if (node != null) {
+			Long staffId = CommonUtil.getVOId(node.getData());
 			Integer maxInstances = TreeNodeMarkers.getExpandMaxInstances(
 					Settings.getIntNullable(SettingCodes.GRAPH_MAX_STAFF_INSTANCES, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_STAFF_INSTANCES),
 					((StaffOutVO) node.getData()).getChildrenCount());
@@ -414,6 +416,7 @@ public class StaffBean extends ManagedBeanBase implements SexSelectorListener {
 				if (expanded != null) {
 					TreeNodeMarkers.detach(expanded);
 					TreeNodeMarkers.attach(expanded, parent, index);
+					TreeNodeMarkers.keepNodes(node, expanded, staff.getChildrenCount());
 					appendMoreNodes(expanded);
 					expanded.setExpanded(true);
 				} else {
@@ -435,12 +438,13 @@ public class StaffBean extends ManagedBeanBase implements SexSelectorListener {
 			try {
 				StaffOutVO staff = WebUtil.getServiceLocator().getStaffService().getStaff(WebUtil.getAuthentication(), staffId,
 						Settings.getIntNullable(SettingCodes.GRAPH_MAX_STAFF_INSTANCES, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_STAFF_INSTANCES),
-						Settings.getIntNullable(SettingCodes.GRAPH_MAX_STAFF_PARENT_DEPTH, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_STAFF_PARENT_DEPTH),
+						TreeNodeMarkers.getExpandParentDepth(
+								Settings.getIntNullable(SettingCodes.GRAPH_MAX_STAFF_PARENT_DEPTH, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_STAFF_PARENT_DEPTH)),
 						0);
 				StaffOutVO top = findStaffRoot(staff);
 				TreeNodeMarkers.detach(topNode);
 				staffRoot.getChildren().clear();
-				buildStaffTree(top, getAncestorDistance(staff, top), null);
+				buildStaffTree(top, staff, null);
 				IDVOTreeNode placeholder = TreeNodeMarkers.findNode(staffRoot, staffId);
 				if (placeholder != null) {
 					TreeNode parent = placeholder.getParent();
@@ -698,7 +702,7 @@ public class StaffBean extends ManagedBeanBase implements SexSelectorListener {
 				maxDepth = null;
 			}
 			StaffOutVO top = findStaffRoot(out);
-			buildStaffTree(top, getAncestorDistance(out, top), maxDepth);
+			buildStaffTree(top, out, maxDepth);
 			appendMoreNodes(staffRoot);
 		} else {
 			IDVOTreeNode loose = new IDVOTreeNode(createStaffOutFromIn(in), staffRoot);

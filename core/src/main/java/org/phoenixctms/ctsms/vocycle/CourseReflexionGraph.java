@@ -123,6 +123,16 @@ public class CourseReflexionGraph extends ReflexionCycleHelper<Course, CourseOut
 	}
 
 	@Override
+	protected boolean loadFurtherParents() {
+		return precedingCoursesDepth > 0;
+	}
+
+	@Override
+	protected boolean loadFurtherChildren() {
+		return renewalsDepth > 0;
+	}
+
+	@Override
 	protected ReflexionDepth getInitialReflexionDepth() {
 		return new ReflexionDepth(precedingCoursesDepth, renewalsDepth);
 	}

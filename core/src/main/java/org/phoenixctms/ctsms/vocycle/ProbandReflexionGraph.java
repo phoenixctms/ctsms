@@ -120,6 +120,16 @@ public class ProbandReflexionGraph extends ReflexionCycleHelper<Proband, Proband
 	}
 
 	@Override
+	protected boolean loadFurtherParents() {
+		return parentsDepth > 0;
+	}
+
+	@Override
+	protected boolean loadFurtherChildren() {
+		return childrenDepth > 0;
+	}
+
+	@Override
 	protected ReflexionDepth getInitialReflexionDepth() {
 		return new ReflexionDepth(parentsDepth, childrenDepth);
 	}

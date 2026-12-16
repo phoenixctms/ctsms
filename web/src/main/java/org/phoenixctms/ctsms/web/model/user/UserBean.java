@@ -477,14 +477,16 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 		return false;
 	}
 
-	private void buildUserTree(UserOutVO top, int distance, Integer maxDepth) {
+	private void buildUserTree(UserOutVO top, UserOutVO user, Integer maxDepth) {
 		TreeNode container = userRoot;
-		if (hasMoreAncestors(top, distance)) {
+		if (hasMoreAncestors(top, getAncestorDistance(user, top))) {
 			container = TreeNodeMarkers.createAncestorsNode(userRoot, top.getId());
 		}
-		userOutVOtoTreeNode(top, container, out, new ArrayList<IDVOTreeNode>(),
-				Settings.getIntNullable(SettingCodes.GRAPH_MAX_USER_INSTANCES, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_USER_INSTANCES),
-				maxDepth, null, 0);
+		Integer maxInstances = Settings.getIntNullable(SettingCodes.GRAPH_MAX_USER_INSTANCES, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_USER_INSTANCES);
+		userOutVOtoTreeNode(top, container, out, new ArrayList<IDVOTreeNode>(), maxInstances, maxDepth, null, 0);
+		// the instance limit can be reached before the branch of the entity itself
+		TreeNodeMarkers.ensureNode(userRoot, user, UserOutVO::getParent,
+				(vo, parent) -> userOutVOtoTreeNode(vo, parent, out, new ArrayList<IDVOTreeNode>(), maxInstances, maxDepth, null, 0));
 	}
 
 	private void appendMoreNodes(TreeNode node) {
@@ -492,9 +494,9 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 	}
 
 	public void expandNode() {
-		Long userId = WebUtil.getLongParamValue(GetParamNames.USER_ID);
-		IDVOTreeNode node = TreeNodeMarkers.findNode(userRoot, userId);
+		IDVOTreeNode node = TreeNodeMarkers.findMarkedNode(userRoot, WebUtil.getLongParamValue(GetParamNames.TREE_NODE_MARKER_ID));
 		if (node != null) {
+			Long userId = CommonUtil.getVOId(node.getData());
 			Integer maxInstances = TreeNodeMarkers.getExpandMaxInstances(
 					Settings.getIntNullable(SettingCodes.GRAPH_MAX_USER_INSTANCES, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_USER_INSTANCES),
 					((UserOutVO) node.getData()).getChildrenCount());
@@ -508,6 +510,7 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 				if (expanded != null) {
 					TreeNodeMarkers.detach(expanded);
 					TreeNodeMarkers.attach(expanded, parent, index);
+					TreeNodeMarkers.keepNodes(node, expanded, user.getChildrenCount());
 					appendMoreNodes(expanded);
 					expanded.setExpanded(true);
 				} else {
@@ -529,12 +532,13 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 			try {
 				UserOutVO user = WebUtil.getServiceLocator().getUserService().getUser(WebUtil.getAuthentication(), userId,
 						Settings.getIntNullable(SettingCodes.GRAPH_MAX_USER_INSTANCES, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_USER_INSTANCES),
-						Settings.getIntNullable(SettingCodes.GRAPH_MAX_USER_PARENT_DEPTH, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_USER_PARENT_DEPTH),
+						TreeNodeMarkers.getExpandParentDepth(
+								Settings.getIntNullable(SettingCodes.GRAPH_MAX_USER_PARENT_DEPTH, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_USER_PARENT_DEPTH)),
 						0);
 				UserOutVO top = findUserRoot(user);
 				TreeNodeMarkers.detach(topNode);
 				userRoot.getChildren().clear();
-				buildUserTree(top, getAncestorDistance(user, top), null);
+				buildUserTree(top, user, null);
 				IDVOTreeNode placeholder = TreeNodeMarkers.findNode(userRoot, userId);
 				if (placeholder != null) {
 					TreeNode parent = placeholder.getParent();
@@ -803,7 +807,7 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 				maxDepth = null;
 			}
 			UserOutVO top = findUserRoot(out);
-			buildUserTree(top, getAncestorDistance(out, top), maxDepth);
+			buildUserTree(top, out, maxDepth);
 			appendMoreNodes(userRoot);
 		} else {
 			IDVOTreeNode loose = new IDVOTreeNode(createUserOutFromIn(in), userRoot);
