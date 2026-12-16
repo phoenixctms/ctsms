@@ -196,6 +196,7 @@ public class UserServiceImpl
 		if (!CryptoUtil.checkDepartmentPassword(user.getDepartment(), plainDepartmentPassword)) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_PASSWORD_WRONG);
 		}
+		CredentialSecretRefresh.checkSignupSecret(user, signupSecret);
 		PasswordDao passwordDao = this.getPasswordDao();
 		Password lastPassword = passwordDao.findLastPassword(user.getId());
 		if (!PasswordPolicy.USER.isAdminIgnorePolicy()) {
@@ -329,6 +330,7 @@ public class UserServiceImpl
 				user.setParent(null);
 				userDao.update(parent);
 			}
+			credentialSecretRefresh.afterUserDelete(user);
 			userDao.remove(user);
 			this.getKeyPairDao().remove(keyPair);
 			ServiceUtil.logSystemMessage(modified, result, now, modified, SystemMessageCodes.USER_DELETED, result, null, journalEntryDao);

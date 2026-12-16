@@ -175,6 +175,7 @@ public interface ServiceExceptionCodes {
 	public final static String ENTITY_VERSION_NOT_ZERO = "entity_version_not_zero";
 	public final static String INVALID_LOCALE = "invalid_locale";
 	public final static String INVALID_TIME_ZONE = "invalid_time_zone";
+	public final static String CREDENTIAL_SECRET_NOT_AVAILABLE = "credential_secret_not_available";
 	public final static String DEPARTMENT_PASSWORD_WRONG = "department_password_wrong";
 	public final static String INVALID_PARENT_USER_ID = "invalid_parent_user_id";
 	public final static String DECRYPT_FLAG_NOT_SET = "decrypt_flag_not_set";

@@ -107,6 +107,39 @@ public final class SecretStore {
 		}
 	}
 
+	/**
+	 * Creates the missing sub-directories down to the given one, with the group and the group permissions of the directory
+	 * above: whoever may read or replace the secrets there (e.g. the Apache user of Signup) can do so in a new sub-directory.
+	 */
+	private static void createDirectories(Path root, Path directory) throws IOException {
+		Path current = root;
+		for (Path segment : root.relativize(directory)) {
+			Path parent = current;
+			current = current.resolve(segment);
+			if (Files.isDirectory(current)) {
+				continue;
+			}
+			Files.createDirectory(current, PosixFilePermissions.asFileAttribute(SECRET_DIRECTORY_PERMISSIONS));
+			PosixFileAttributes template = Files.readAttributes(parent, PosixFileAttributes.class);
+			Set<PosixFilePermission> permissions = EnumSet.copyOf(SECRET_DIRECTORY_PERMISSIONS);
+			for (PosixFilePermission permission : new PosixFilePermission[] { PosixFilePermission.GROUP_READ, PosixFilePermission.GROUP_WRITE,
+					PosixFilePermission.GROUP_EXECUTE }) {
+				if (template.permissions().contains(permission)) {
+					permissions.add(permission);
+				}
+			}
+			try {
+				PosixFileAttributeView view = Files.getFileAttributeView(current, PosixFileAttributeView.class, LinkOption.NOFOLLOW_LINKS);
+				if (!view.readAttributes().group().equals(template.group())) {
+					view.setGroup(template.group());
+				}
+				Files.setPosixFilePermissions(current, permissions);
+			} catch (FileSystemException e) {
+				// the writing user is not in that group: only this user has access then
+			}
+		}
+	}
+
 	private static void checkFile(Path file) throws IOException {
 		if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
 			throw new IOException("secret " + file + " is not a regular file");
@@ -297,7 +330,7 @@ public final class SecretStore {
 		Path directory = file.getParent();
 		if (!Files.isDirectory(directory)) {
 			if (posix) {
-				Files.createDirectories(directory, PosixFilePermissions.asFileAttribute(SECRET_DIRECTORY_PERMISSIONS));
+				createDirectories(root, directory);
 			} else {
 				Files.createDirectories(directory);
 			}

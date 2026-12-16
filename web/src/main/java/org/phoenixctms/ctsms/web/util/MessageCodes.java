@@ -731,6 +731,7 @@ public interface MessageCodes {
 	public final static String INVALID_DEPARTMENT_PICKED = "invalid_department_picked";
 	public final static String ERROR_LOADING_DEPARTMENT = "error_loading_department";
 	public final static String DEPARTMENT_PASSWORD_CONFIRMATION_MISMATCH = "department_password_confirmation_mismatch";
+	public final static String CREDENTIAL_SECRET_NOT_CHANGED = "credential_secret_not_changed";
 	public final static String DEPARTMENT_PASSWORD_CHANGED = "department_password_changed";
 	public final static String USER_TREE_LABEL = "user_tree_label";
 	public final static String USER_TREE_MAX_LABEL = "user_tree_max_label";

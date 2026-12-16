@@ -34,6 +34,7 @@ public class DepartmentPasswordBean extends ManagedBeanBase {
 	private String passwordConfirmation;
 	private String nameL10nKey;
 	private boolean passwordSecret;
+	private boolean passwordSecretExisting;
 	private PasswordPolicyVO passwordPolicy;
 
 	public DepartmentPasswordBean() {
@@ -62,7 +63,8 @@ public class DepartmentPasswordBean extends ManagedBeanBase {
 		oldPassword = null;
 		newPassword = null;
 		passwordConfirmation = null;
-		passwordSecret = CredentialSecretRefresh.isDepartmentPasswordSecretExisting(nameL10nKey);
+		passwordSecretExisting = CredentialSecretRefresh.isDepartmentPasswordSecretExisting(nameL10nKey);
+		passwordSecret = passwordSecretExisting;
 	}
 
 	/**
@@ -161,11 +163,16 @@ public class DepartmentPasswordBean extends ManagedBeanBase {
 			Messages.addLocalizedMessage(FacesMessage.SEVERITY_ERROR, MessageCodes.DEPARTMENT_PASSWORD_CONFIRMATION_MISMATCH);
 			return ERROR_OUTCOME;
 		}
+		// not ticked: the file shown as existing is deleted; one that appeared since then is only updated
+		Boolean secret = !isPasswordSecretAvailable() ? null : (passwordSecret ? Boolean.TRUE : (passwordSecretExisting ? Boolean.FALSE : null));
 		try {
-			out = WebUtil.getServiceLocator().getDepartmentService().changeDepartmentPassword(WebUtil.getAuthentication(), departmentId, newPassword, oldPassword,
-					isPasswordSecretAvailable() ? passwordSecret : null);
+			out = WebUtil.getServiceLocator().getDepartmentService().changeDepartmentPassword(WebUtil.getAuthentication(), departmentId, newPassword, oldPassword, secret);
+			boolean applied = CredentialSecretRefresh.isDepartmentPasswordSecretApplied(nameL10nKey, secret, newPassword);
 			clearPasswords();
 			addOperationSuccessMessage(MessageCodes.DEPARTMENT_PASSWORD_CHANGED);
+			if (!applied) {
+				Messages.addLocalizedMessage(FacesMessage.SEVERITY_WARN, MessageCodes.CREDENTIAL_SECRET_NOT_CHANGED, getPasswordSecretName());
+			}
 			return UPDATE_OUTCOME;
 		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());

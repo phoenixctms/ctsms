@@ -269,6 +269,7 @@ public class DepartmentServiceImpl
 	protected DepartmentOutVO handleAddDepartment(AuthenticationVO auth, DepartmentInVO newDepartment, String plainNewDepartmentPassword, Boolean passwordSecret)
 			throws Exception {
 		checkDepartmentInput(newDepartment, null);
+		CredentialSecretRefresh.checkDepartmentPasswordSecret(newDepartment.getNameL10nKey(), passwordSecret);
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
 		PasswordPolicy.DEPARTMENT.checkStrength(plainNewDepartmentPassword);
@@ -327,6 +328,7 @@ public class DepartmentServiceImpl
 			journalEntry.setDepartment(null);
 			journalEntryDao.remove(journalEntry);
 		}
+		credentialSecretRefresh.afterDepartmentDelete(department);
 		departmentDao.remove(department);
 		ServiceUtil.logSystemMessage(user, this.getUserDao().toUserOutVO(user), now, user, SystemMessageCodes.DEPARTMENT_DELETED, result, null, journalEntryDao);
 		return result;
@@ -397,6 +399,7 @@ public class DepartmentServiceImpl
 		DepartmentDao departmentDao = this.getDepartmentDao();
 		// lock the department before its users, so concurrent changes cannot both pass the old password check:
 		Department department = CheckIDUtil.checkDepartmentId(departmentId, departmentDao, LockMode.PESSIMISTIC_WRITE);
+		CredentialSecretRefresh.checkDepartmentPasswordSecret(department.getNameL10nKey(), passwordSecret);
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
 		DepartmentOutVO original = departmentDao.toDepartmentOutVO(department);
