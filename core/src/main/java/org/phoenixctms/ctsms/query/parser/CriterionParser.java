@@ -555,7 +555,7 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 		return null;
 	}
 
-	private Long findEntityIdByName(String entityName, Collection entities, String value, String getNameMethodName) {
+	private Long findEntityIdByName(String entityName, Collection entities, String value, String getNameMethodName) throws ServiceException {
 		if (entities != null) {
 			// the stored name key first: the same in every language and installation (e.g. criteria imported from master data),
 			// so it wins over another entity whose translated name happens to be the same
@@ -569,20 +569,32 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 					}
 				}
 			}
+			// a plain name can stand for several entities, such as the visit schedule items T0 of different trials
+			boolean unique = !CommonUtil.isEmptyString(getNameMethodName) && !DEFAULT_GET_NAME_METHOD_NAME.equals(getNameMethodName);
+			Long result = null;
 			it = entities.iterator();
 			while (it.hasNext()) {
 				Long id = entityId(it.next());
-				if (id == null) {
+				if (id == null || id.equals(result)) {
 					continue;
 				}
+				String name;
 				try {
-					String name = getValueObjectCriterionValueString(entityName, id, getNameMethodName);
-					if (value.equalsIgnoreCase(name)) {
+					name = getValueObjectCriterionValueString(entityName, id, getNameMethodName);
+				} catch (ServiceException ignored) {
+					continue;
+				}
+				if (value.equalsIgnoreCase(name)) {
+					if (unique) {
 						return id;
 					}
-				} catch (ServiceException ignored) {
+					if (result != null) {
+						throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_AMBIGUOUS_VALUE, value);
+					}
+					result = id;
 				}
 			}
+			return result;
 		}
 		return null;
 	}

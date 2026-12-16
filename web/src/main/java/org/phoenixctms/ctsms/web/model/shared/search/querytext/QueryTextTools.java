@@ -515,7 +515,8 @@ public class QueryTextTools {
 			StringBuilder result = new StringBuilder();
 			boolean ids = QueryTextValues.isEntityLookup(propertyVO);
 			int count = 0;
-			Iterator<QueryTextValues.Value> it = QueryTextValues.lookup(auth, propertyVO, valuePart).iterator();
+			QueryTextValues.ValueList values = QueryTextValues.lookup(auth, propertyVO, valuePart);
+			Iterator<QueryTextValues.Value> it = values.iterator();
 			while (it.hasNext()) {
 				QueryTextValues.Value value = it.next();
 				// the plain selection values also hold the learned suggestions of autocomplete fields, which are never selected
@@ -523,6 +524,9 @@ public class QueryTextTools {
 					appendLine(result, ids ? value.getKey() + " | " + value.getName() : value.getName());
 					count++;
 				}
+			}
+			if (values.isMore()) {
+				appendLine(result, "... more values match, use a longer text");
 			}
 			report("search_query_text_step_property_values", CommonUtil.isEmptyString(propertyVO.getName()) ? property : propertyVO.getName(), valuePart,
 					count(count));

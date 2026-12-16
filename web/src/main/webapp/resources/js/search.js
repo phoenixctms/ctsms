@@ -310,6 +310,8 @@ function handleQueryTextHintsLoaded(xhr, status, args) {
 var queryTextValueHints = {};
 var queryTextValueHintsLoading = false;
 var queryTextValueHintsRequest = null;
+// the request on its way, as the response may give the text back changed
+var queryTextValueHintsSent = null;
 var queryTextValueHintsTimer = null;
 var QUERY_TEXT_VALUE_HINTS_DELAY_MS = 300;
 
@@ -350,6 +352,7 @@ function sendQueryTextValueHints() {
 		return;
 	}
 	queryTextValueHintsLoading = true;
+	queryTextValueHintsSent = request;
 	loadQueryTextValueHints([ {
 		name : "criterionpropertyid",
 		value : request.id
@@ -369,26 +372,33 @@ function handleQueryTextValueHintsLoaded(xhr, status, args) {
 		}
 	}
 	var request = queryTextValueHintsRequest;
-	if (data == null || data.id == null) {
+	var sent = queryTextValueHintsSent;
+	queryTextValueHintsSent = null;
+	if (data == null || data.id == null || sent == null) {
 		queryTextValueHintsRequest = null;
 		return;
 	}
-	var query = data.query || "";
-	if (queryTextValueHints[data.id] == null) {
-		queryTextValueHints[data.id] = {};
+	if (queryTextValueHints[sent.id] == null) {
+		queryTextValueHints[sent.id] = {};
 	}
-	queryTextValueHints[data.id][query] = data.values || [];
+	queryTextValueHints[sent.id][sent.query] = data.values || [];
 	if (request == null) {
 		return;
 	}
-	if (request.id != data.id || request.query != query) {
+	if (request.id != sent.id || request.query != sent.query) {
 		if (queryTextValueHintsTimer == null) {
 			sendQueryTextValueHints();
 		}
 		return;
 	}
 	queryTextValueHintsRequest = null;
-	if (document.activeElement === request.cm.getInputField()) {
+	// the open suggestions still show the values of the text typed before: closed by focusing the editor (blur)
+	if (isCodeMirrorHintOpen(request.cm)) {
+		var selected = jQuery(".CodeMirror-completions select").val();
+		request.cm.focus();
+		showQueryTextHint(request.cm);
+		selectCodeMirrorHint(selected);
+	} else if (document.activeElement === request.cm.getInputField()) {
 		if (request.typed) {
 			showTypedCodeMirrorHint(request.cm, typedQueryTextHint);
 		} else {
@@ -462,7 +472,23 @@ function scanQueryTextValueEnd(text, i, hints) {
 }
 
 function queryTextHintResult(cursor, start, query, candidates, typed) {
-	var list = filterHintNames(candidates, query);
+	return queryTextHintListResult(cursor, start, query, filterHintNames(candidates, query), typed);
+}
+
+// looked up values: those found for exactly this text are not filtered again, as the server also finds values by other texts than
+// their name, such as a translated one. They are never inserted without being picked, as there can be more
+function queryTextLookupHintResult(cursor, start, query, property, values, field, typed) {
+	var names = getQueryTextHintFields(values, field);
+	var cached = queryTextValueHints[property.id];
+	var exact = cached != null && cached.hasOwnProperty(query) && cached[query] === values;
+	var result = queryTextHintListResult(cursor, start, query, exact ? names : filterHintNames(names, query), typed);
+	if (result != null) {
+		result.lookup = true;
+	}
+	return result;
+}
+
+function queryTextHintListResult(cursor, start, query, list, typed) {
 	if (typed && (list.length == 0 || (list.length == 1 && list[0].toLowerCase() == query.toLowerCase()))) {
 		return null;
 	}
@@ -533,7 +559,8 @@ function queryTextExpressionHint(cm, typed) {
 			var valueQuery = text.substring(valueStart);
 			var values = property.values;
 			if (values.length == 0 && property.lookup) {
-				values = getQueryTextValueHints(cm, typed, property, valueQuery) || [];
+				return queryTextLookupHintResult(cursor, valueStart, valueQuery, property, getQueryTextValueHints(cm, typed, property, valueQuery) || [], "name",
+						typed);
 			}
 			return queryTextHintResult(cursor, valueStart, valueQuery, getQueryTextHintFields(values, "name"), typed);
 		}
@@ -607,6 +634,21 @@ function getQueryTextJsonProperty(cm, cursor, hints) {
 	return null;
 }
 
+// a text as it is written between the quotes of a JSON string
+function escapeQueryTextJson(text) {
+	var quoted = JSON.stringify(text);
+	return quoted.substring(1, quoted.length - 1);
+}
+
+function unescapeQueryTextJson(literal) {
+	try {
+		return JSON.parse("\"" + literal + "\"");
+	} catch (e) {
+		// an incomplete escape sequence while typing
+		return literal;
+	}
+}
+
 // JSON criterions: the keys, and in the strings of tie, property, restriction and the values the keys of those
 function queryTextJsonHint(cm, typed) {
 	var cursor = cm.getCursor();
@@ -615,10 +657,12 @@ function queryTextJsonHint(cm, typed) {
 	if (hints == null) {
 		return null;
 	}
-	var field = /"(\w+)"\s*:\s*("?)([^"\\,]*)$/.exec(text);
+	// a string up to the cursor, which can hold commas and escaped characters, or another value
+	var field = /"(\w+)"\s*:\s*(?:(")((?:[^"\\]|\\.)*)|([^"\\,]*))$/.exec(text);
 	if (field != null) {
-		var query = field[3];
-		var start = cursor.ch - query.length;
+		var literal = field[2] ? field[3] : field[4];
+		var query = field[2] ? unescapeQueryTextJson(literal) : literal;
+		var start = cursor.ch - literal.length;
 		var property;
 		if (field[1] == "tie" && field[2]) {
 			return queryTextHintResult(cursor, start, query, getQueryTextHintFields(hints.ties, "key"), typed);
@@ -634,10 +678,16 @@ function queryTextJsonHint(cm, typed) {
 			}
 			var values = property.values;
 			// entity values are ids in JSON, which are not looked up by name
+			var result;
 			if (values.length == 0 && property.lookup == "name" && field[2]) {
-				values = getQueryTextValueHints(cm, typed, property, query) || [];
+				result = queryTextLookupHintResult(cursor, start, query, property, getQueryTextValueHints(cm, typed, property, query) || [], "key", typed);
+			} else {
+				result = queryTextHintResult(cursor, start, query, getQueryTextHintFields(values, "key"), typed);
 			}
-			return queryTextHintResult(cursor, start, query, getQueryTextHintFields(values, "key"), typed);
+			if (result != null && field[2]) {
+				result.list = jQuery.map(result.list, escapeQueryTextJson);
+			}
+			return result;
 		}
 		return null;
 	}
@@ -662,9 +712,12 @@ function typedQueryTextHint(cm) {
 
 // Ctrl-Space
 function showQueryTextHint(cm) {
+	var result = queryTextHint(cm, false);
 	showCodeMirrorHint(cm, function(editor) {
 		return queryTextHint(editor, false);
-	});
+	}, result != null && result.lookup ? {
+		completeSingle : false
+	} : undefined);
 }
 
 function handleQueryTextKeyEvent(cm, event) {

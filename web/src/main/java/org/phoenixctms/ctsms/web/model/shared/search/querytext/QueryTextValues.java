@@ -4,7 +4,6 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
-import java.util.List;
 
 import org.phoenixctms.ctsms.enumeration.CriterionValueType;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -48,6 +47,19 @@ public final class QueryTextValues {
 		}
 	}
 
+	/**
+	 * The values found, and whether more values match than listed.
+	 */
+	public static final class ValueList extends ArrayList<Value> {
+
+		private static final long serialVersionUID = 1L;
+		private boolean more;
+
+		public boolean isMore() {
+			return more;
+		}
+	}
+
 	private QueryTextValues() {
 	}
 
@@ -67,9 +79,9 @@ public final class QueryTextValues {
 		return isLookup(propertyVO) && !CommonUtil.isEmptyString(propertyVO.getEntityName()) && !CommonUtil.isEnumerationClass(propertyVO.getEntityName());
 	}
 
-	public static List<Value> lookup(AuthenticationVO auth, CriterionPropertyVO propertyVO, String query)
+	public static ValueList lookup(AuthenticationVO auth, CriterionPropertyVO propertyVO, String query)
 			throws AuthenticationException, AuthorisationException, ServiceException {
-		ArrayList<Value> values = new ArrayList<Value>();
+		ValueList values = new ValueList();
 		if (!isLookup(propertyVO)) {
 			return values;
 		}
@@ -111,6 +123,7 @@ public final class QueryTextValues {
 				}
 			}
 		}
+		values.more = it.hasNext();
 		return values;
 	}
 

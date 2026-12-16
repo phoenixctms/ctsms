@@ -43,6 +43,9 @@ import org.phoenixctms.ctsms.vocycle.InputFieldSelectionSetValueGraph;
 public class InputFieldSelectionSetValueDaoImpl
 		extends InputFieldSelectionSetValueDaoBase {
 
+	// see InputFieldSelectionSetValueGraph.getUniqueInputFieldSelectionSetValueName
+	private static final String UNIQUE_NAME_SEPARATOR = ": ";
+
 	private static void applySortOrders(org.hibernate.Criteria selectionSetValueCriteria) {
 		if (selectionSetValueCriteria != null) {
 			selectionSetValueCriteria.addOrder(Order.asc("field"));
@@ -58,9 +61,18 @@ public class InputFieldSelectionSetValueDaoImpl
 				fieldCriteria.add(Restrictions.not(Restrictions.isEmpty(inputFieldProperty)));
 			}
 			if (!CommonUtil.isEmptyString(nameInfix)) {
-				selectionSetValueCriteria.add(Restrictions.or(
-						(new CategoryCriterion(nameInfix, "inputField.nameL10nKey", MatchMode.ANYWHERE)).getRestriction(),
-						(new CategoryCriterion(nameInfix, "nameL10nKey", MatchMode.ANYWHERE)).getRestriction()));
+				Junction junction = Restrictions.disjunction();
+				junction.add((new CategoryCriterion(nameInfix, "inputField.nameL10nKey", MatchMode.ANYWHERE)).getRestriction());
+				junction.add((new CategoryCriterion(nameInfix, "nameL10nKey", MatchMode.ANYWHERE)).getRestriction());
+				// the unique name, the field name and the value name separated by a colon
+				int separator = nameInfix.indexOf(UNIQUE_NAME_SEPARATOR);
+				while (separator >= 0) {
+					junction.add(Restrictions.and(
+							(new CategoryCriterion(nameInfix.substring(0, separator), "inputField.nameL10nKey", MatchMode.END)).getRestriction(),
+							(new CategoryCriterion(nameInfix.substring(separator + UNIQUE_NAME_SEPARATOR.length()), "nameL10nKey", MatchMode.START)).getRestriction()));
+					separator = nameInfix.indexOf(UNIQUE_NAME_SEPARATOR, separator + 1);
+				}
+				selectionSetValueCriteria.add(junction);
 			}
 		}
 	}
