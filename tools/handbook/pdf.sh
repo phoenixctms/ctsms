@@ -3,7 +3,7 @@
 # <language>: for a page that holds several languages (config-medunigraz handbooks/build.py), e.g. de
 . "$(dirname "$0")/conf.sh"
 [ -f "$1/index.html" ] && [ -n "$2" ] || { echo "usage: $0 <handbook folder> <file.pdf> [<language>]" >&2; exit 2; }
-IN=$(cygpath -m "$(cd "$1" && pwd)" 2>/dev/null || (cd "$1" && pwd)); 
+IN=$(cygpath -m "$(cd "$1" && pwd)" 2>/dev/null || (cd "$1" && pwd))
 # the browser has another current directory: a relative name would lead into its program folder
 OUT=$(cygpath -wa "$2" 2>/dev/null || realpath -m "$2")
 rm -f "$2"
