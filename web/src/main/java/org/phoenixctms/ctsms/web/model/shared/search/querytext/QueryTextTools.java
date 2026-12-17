@@ -2270,8 +2270,13 @@ public class QueryTextTools {
 			return null;
 		}
 		if (tie.getAsJsonPrimitive().isNumber()) {
-			CriterionTieVO tieVO = getTies().get(tie.getAsLong());
-			return tieVO == null ? null : tieVO.getTie();
+			try {
+				// parseQuery has loaded them already
+				CriterionTieVO tieVO = getTies().get(tie.getAsLong());
+				return tieVO == null ? null : tieVO.getTie();
+			} catch (AuthenticationException | AuthorisationException | ServiceException e) {
+				return null;
+			}
 		}
 		String name = tie.getAsString().trim();
 		CriterionTie[] ties = CriterionTie.values();
