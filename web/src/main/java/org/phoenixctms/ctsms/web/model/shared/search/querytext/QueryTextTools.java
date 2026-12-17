@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -110,11 +111,11 @@ public class QueryTextTools {
 	private static final int SHORT_WORD_LENGTH = 3;
 	// a first word up to this length must start where the term starts
 	private static final int SHORT_CODE_LENGTH = 4;
-	private static final Pattern FACET_PLACEHOLDER = Pattern.compile("\\{\\s*(F\\d+)((?:\\s*-\\s*B\\d+(?:\\.\\d+)?)*)\\s*\\}", Pattern.CASE_INSENSITIVE);
+	private static final Pattern FACET_PLACEHOLDER = Pattern.compile("\\{\\s*(F\\d+)((?:\\s*-\\s*B\\d+[a-z]*)*)\\s*\\}", Pattern.CASE_INSENSITIVE);
 	// a tie with anything else on its line
 	private static final Pattern SHARED_LINE = Pattern.compile("[^\\s][ \\t]*[∩∪∖∧∨]|[∩∪∖∧∨][ \\t]*[^\\s]");
 	private static final int MAX_LISTED_BRANCH_SIZES = 8;
-	private static final Pattern BRANCH_EXCLUSION = Pattern.compile("-\\s*(B\\d+(?:\\.\\d+)?)", Pattern.CASE_INSENSITIVE);
+	private static final Pattern BRANCH_EXCLUSION = Pattern.compile("-\\s*(B\\d+[a-z]*)", Pattern.CASE_INSENSITIVE);
 	private static final String NO_MATCHES = "no matches";
 	private static final String ERROR_PREFIX = "error: ";
 	private static final String NO_FIELD_COLLECTIONS = "error: this search has no inquiries, eCRF fields or proband list attributes to collect from";
@@ -785,8 +786,8 @@ public class QueryTextTools {
 
 		private final FieldCollection collection;
 		private final InputFieldOutVO field;
-		// option value -> option text, as listed
-		private final LinkedHashMap<String, String> options = new LinkedHashMap<String, String>();
+		// option value -> option text, sorted as the options are lettered
+		private final TreeMap<String, String> options = new TreeMap<String, String>();
 		private final LinkedHashSet<String> patterns = new LinkedHashSet<String>();
 		private boolean checked;
 		private String label;
@@ -1551,7 +1552,20 @@ public class QueryTextTools {
 	}
 
 	// field property = field name ∧ the value criteria, several of them combined with ∨ in parentheses
-	// the options with the numbers that leave out a single one, as fields such as a smoking status also match with the opposite
+	// letters, as a number is taken for the one in an option value such as 02_ACTIVE_SMOKER
+	private static String optionLabel(FacetBranch branch, int number) {
+		String letters = "";
+		for (int n = number; n > 0; n = (n - 1) / 26) {
+			letters = (char) ('a' + (n - 1) % 26) + letters;
+		}
+		return branch.label + letters;
+	}
+
+	private static boolean isExcluded(Collection<String> excluded, FacetBranch branch, int number) {
+		return excluded.contains(optionLabel(branch, number).toUpperCase(Locale.ROOT));
+	}
+
+	// the options with the labels that leave out a single one, as fields such as a smoking status also match with the opposite
 	private static String optionList(FacetBranch branch) {
 		StringBuilder result = new StringBuilder();
 		int number = 0;
@@ -1560,7 +1574,7 @@ public class QueryTextTools {
 			number++;
 			result.append(number == 1 ? "" : ", ");
 			if (branch.options.size() > 1) {
-				result.append(branch.label).append('.').append(number).append(' ');
+				result.append(optionLabel(branch, number)).append(' ');
 			}
 			result.append(it.next());
 		}
@@ -1570,7 +1584,7 @@ public class QueryTextTools {
 	private static int countExcludedOptions(Facet facet, FacetBranch branch) {
 		int count = 0;
 		for (int i = 1; i <= branch.options.size(); i++) {
-			if (facet.excluded.contains(branch.label + "." + i)) {
+			if (isExcluded(facet.excluded, branch, i)) {
 				count++;
 			}
 		}
@@ -1598,7 +1612,7 @@ public class QueryTextTools {
 			while (it.hasNext()) {
 				String option = it.next();
 				number++;
-				if (excluded == null || !excluded.contains(branch.label + "." + number)) {
+				if (excluded == null || !isExcluded(excluded, branch, number)) {
 					values.add(property + " = " + option);
 				}
 			}
@@ -1696,11 +1710,11 @@ public class QueryTextTools {
 		} else if (placeholder && json) {
 			// the model writes the placeholder instead of retyping every branch, which is slow and loses branches
 			appendLine(result, "write \"{" + facet.label + "}\" as a string element of the JSON array for the group of all branches, or \"{" + facet.label
-					+ " -B2 -B5.1}\" to leave out branches or single options that do not mean the requested answer and say so in the Note, such as [\"{F1}\", {\"tie\": \"INTERSECT\"}, \"{F2 -B4}\"]."
+					+ " -B2 -B5a}\" to leave out branches or single options that do not mean the requested answer and say so in the Note, such as [\"{F1}\", {\"tie\": \"INTERSECT\"}, \"{F2 -B4}\"]."
 					+ " parseQuery and the answer expand it, and the array order counts, so give no positions.");
 		} else if (placeholder) {
 			appendLine(result, "write {" + facet.label + "} in the query for the group of all branches, or {" + facet.label
-					+ " -B2 -B5.1} to leave out branches or single options that do not mean the requested answer and say so in the Note. parseQuery and the answer expand it.");
+					+ " -B2 -B5a} to leave out branches or single options that do not mean the requested answer and say so in the Note. parseQuery and the answer expand it.");
 		} else {
 			appendLine(result, "group " + facet.label + ", copy it into the query as a whole; leave out a branch only if it does not mean the requested answer, and say so in the Note:");
 			if (json) {
@@ -2013,8 +2027,151 @@ public class QueryTextTools {
 			}
 		}
 		return result.length() == 0 ? ""
-				: "\nthese fields match with several options. Leave out each option that means the opposite or another answer, such as {F1 -B2.1}, and keep the others:\n"
+				: "\nthese fields match with several options. Leave out each option that means the opposite or another answer, such as {F1 -B2a}, and keep the others:\n"
 						+ result.toString();
+	}
+
+	/**
+	 * The options left of the fields of which the query leaves out some, so leaving out the wrong one is noticed.
+	 */
+	private String keptOptions(String text) {
+		StringBuilder result = new StringBuilder();
+		HashSet<String> listed = new HashSet<String>();
+		Matcher matcher = FACET_PLACEHOLDER.matcher(text == null ? "" : text);
+		while (matcher.find()) {
+			Facet facet = findFacet(matcher.group(1));
+			if (facet == null || !listed.add(facet.label)) {
+				continue;
+			}
+			Iterator<FacetBranch> it = facet.branches.iterator();
+			while (it.hasNext()) {
+				FacetBranch branch = it.next();
+				if (branch.text == null || facet.excluded.contains(branch.label) || countExcludedOptions(facet, branch) == 0) {
+					continue;
+				}
+				ArrayList<String> kept = new ArrayList<String>();
+				int number = 0;
+				Iterator<String> optionIt = branch.options.values().iterator();
+				while (optionIt.hasNext()) {
+					String option = optionIt.next();
+					number++;
+					if (!isExcluded(facet.excluded, branch, number)) {
+						kept.add(option);
+					}
+				}
+				appendLine(result, "  " + facet.label + " " + branch.label + " " + branch.field.getName() + ": " + String.join(", ", kept));
+			}
+		}
+		return result.length() == 0 ? "" : "\nof these fields, the query keeps only the following options. Check that each of them means the requested answer:\n" + result.toString();
+	}
+
+	// the input fields of the sets of one parenthesis level
+	private static final class FieldLevel {
+
+		private final ArrayList<HashSet<Long>> sets = new ArrayList<HashSet<Long>>();
+		private HashSet<Long> fields = new HashSet<Long>();
+		private boolean other;
+		private boolean intersect;
+
+		private void endSet() {
+			if (!other) {
+				sets.add(fields);
+			}
+			fields = new HashSet<Long>();
+			other = false;
+		}
+	}
+
+	/**
+	 * Names the fields the query intersects although they store the same facet in different places, or null if there are none. No record has an answer in all of them.
+	 */
+	private String intersectedFields(Collection<CriterionInVO> criterions, Map<Long, CriterionTieVO> ties) {
+		if (criterions == null || facets.isEmpty()) {
+			return null;
+		}
+		HashSet<Long> fieldProperties = new HashSet<Long>();
+		HashSet<Long> valueProperties = new HashSet<Long>();
+		FieldCollection[] collections = FieldCollection.values();
+		for (int i = 0; i < collections.length; i++) {
+			CriterionPropertyVO fieldProperty = findProperty(collections[i].fieldProperty);
+			if (fieldProperty != null) {
+				fieldProperties.add(fieldProperty.getId());
+			}
+			Iterator<CriterionPropertyVO> propertyIt = properties.iterator();
+			while (propertyIt.hasNext()) {
+				CriterionPropertyVO property = propertyIt.next();
+				if (property.getProperty() != null && property.getProperty().startsWith(collections[i].valuePrefix)) {
+					valueProperties.add(property.getId());
+				}
+			}
+		}
+		ArrayDeque<FieldLevel> levels = new ArrayDeque<FieldLevel>();
+		levels.push(new FieldLevel());
+		Iterator<CriterionInVO> it = criterions.iterator();
+		while (it.hasNext()) {
+			CriterionInVO criterion = it.next();
+			CriterionTieVO tieVO = ties.get(criterion.getTieId());
+			CriterionTie tie = tieVO == null ? null : tieVO.getTie();
+			if (tie == CriterionTie.LEFT_PARENTHESIS) {
+				levels.push(new FieldLevel());
+			} else if (tie == CriterionTie.RIGHT_PARENTHESIS && levels.size() > 1) {
+				FieldLevel inner = levels.pop();
+				int sets = inner.sets.size();
+				inner.endSet();
+				String result = intersectedFields(inner);
+				if (result != null) {
+					return result;
+				}
+				FieldLevel outer = levels.peek();
+				outer.other |= inner.sets.size() == sets;
+				Iterator<HashSet<Long>> setIt = inner.sets.iterator();
+				while (setIt.hasNext()) {
+					outer.fields.addAll(setIt.next());
+				}
+			} else if (tie == CriterionTie.INTERSECT || tie == CriterionTie.UNION || tie == CriterionTie.EXCEPT) {
+				levels.peek().endSet();
+				levels.peek().intersect |= tie == CriterionTie.INTERSECT;
+			}
+			if (criterion.getPropertyId() != null) {
+				if (fieldProperties.contains(criterion.getPropertyId())) {
+					if (criterion.getLongValue() == null) {
+						levels.peek().other = true;
+					} else {
+						levels.peek().fields.add(criterion.getLongValue());
+					}
+				} else if (!valueProperties.contains(criterion.getPropertyId())) {
+					levels.peek().other = true;
+				}
+			}
+		}
+		levels.peek().endSet();
+		return intersectedFields(levels.peek());
+	}
+
+	private String intersectedFields(FieldLevel level) {
+		if (!level.intersect) {
+			return null;
+		}
+		Iterator<Facet> facetIt = facets.iterator();
+		while (facetIt.hasNext()) {
+			Facet facet = facetIt.next();
+			LinkedHashSet<String> names = new LinkedHashSet<String>();
+			Iterator<HashSet<Long>> it = level.sets.iterator();
+			while (it.hasNext()) {
+				HashSet<Long> fields = it.next();
+				InputFieldOutVO field = fields.size() == 1 ? facet.namedFields.get(fields.iterator().next()) : null;
+				String type = field == null ? null : fieldType(field);
+				// a duration and an onset age can both be required, unlike the yes of two trials
+				if (type != null && (type.startsWith("SELECT_") || InputFieldType.CHECKBOX.name().equals(type))) {
+					names.add(field.getName());
+				}
+			}
+			if (names.size() > 1) {
+				return "the query requires an answer in each of the fields " + String.join(", ", names) + ". They store " + facet.name
+						+ " in different places, so they are alternatives: ( {" + facet.label + "} ∪ field ∧ value ∪ field ∧ value ).";
+			}
+		}
+		return null;
 	}
 
 	private boolean isRestriction(CriterionInVO criterion, CriterionRestriction restriction) {
@@ -2349,7 +2506,7 @@ public class QueryTextTools {
 		return new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(criterions);
 	}
 
-	// the group without the branches and options named like -B2 -B5.1, null if none is left
+	// the group without the branches and options named like -B2 -B5a, null if none is left
 	private String groupText(Facet facet, String exclusions) {
 		facet.excluded.clear();
 		Matcher matcher = BRANCH_EXCLUSION.matcher(exclusions == null ? "" : exclusions);
@@ -2389,6 +2546,10 @@ public class QueryTextTools {
 			if (mixedTies != null) {
 				return reportError(PARSE_QUERY, ERROR_PREFIX + mixedTies);
 			}
+			String intersectedFields = intersectedFields(criterions, getTies());
+			if (intersectedFields != null) {
+				return reportError(PARSE_QUERY, ERROR_PREFIX + intersectedFields);
+			}
 			String quotedValues = quotedValues(criterions);
 			if (quotedValues != null) {
 				return reportError(PARSE_QUERY, ERROR_PREFIX + quotedValues);
@@ -2417,6 +2578,7 @@ public class QueryTextTools {
 			result += measureFacets(text, criterions);
 			result += wildcardHint(criterions);
 			result += severalOptions(text);
+			result += keptOptions(text);
 			missing += missingNumbers;
 			if (missing.length() > 0) {
 				report("search_query_text_step_parse_query_missing", count(size), count(missing.trim().split("\n").length));
