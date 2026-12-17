@@ -110,11 +110,11 @@ public class QueryTextTools {
 	private static final int SHORT_WORD_LENGTH = 3;
 	// a first word up to this length must start where the term starts
 	private static final int SHORT_CODE_LENGTH = 4;
-	private static final Pattern FACET_PLACEHOLDER = Pattern.compile("\\{\\s*(F\\d+)((?:\\s*-\\s*B\\d+)*)\\s*\\}", Pattern.CASE_INSENSITIVE);
+	private static final Pattern FACET_PLACEHOLDER = Pattern.compile("\\{\\s*(F\\d+)((?:\\s*-\\s*B\\d+(?:\\.\\d+)?)*)\\s*\\}", Pattern.CASE_INSENSITIVE);
 	// a tie with anything else on its line
 	private static final Pattern SHARED_LINE = Pattern.compile("[^\\s][ \\t]*[∩∪∖∧∨]|[∩∪∖∧∨][ \\t]*[^\\s]");
 	private static final int MAX_LISTED_BRANCH_SIZES = 8;
-	private static final Pattern BRANCH_EXCLUSION = Pattern.compile("-\\s*(B\\d+)", Pattern.CASE_INSENSITIVE);
+	private static final Pattern BRANCH_EXCLUSION = Pattern.compile("-\\s*(B\\d+(?:\\.\\d+)?)", Pattern.CASE_INSENSITIVE);
 	private static final String NO_MATCHES = "no matches";
 	private static final String ERROR_PREFIX = "error: ";
 	private static final String NO_FIELD_COLLECTIONS = "error: this search has no inquiries, eCRF fields or proband list attributes to collect from";
@@ -849,6 +849,7 @@ public class QueryTextTools {
 		private final ArrayList<String> leftOutTerms = new ArrayList<String>();
 		// the branches a placeholder of the query leaves out
 		private final HashSet<String> excluded = new HashSet<String>();
+		private boolean optionsListed;
 
 		private Facet(String name, boolean named) {
 			this.name = name;
@@ -860,7 +861,9 @@ public class QueryTextTools {
 			+ "by every given spelling: the matching options of selection fields, the stored texts of text fields and checkbox fields named like a term. "
 			+ "Returns one line per branch, the fields named like a term that it could not compare, and the group: all branches combined with ∪, ready to copy into the query.")
 	public String collectFacet(@P(name = "facet", value = "a short name of the facet, such as type 1 diabetes") String facet,
-			@P(name = "terms", value = "every spelling of the requested answer: the English and German name, abbreviations, codes, Arabic and Roman numerals, brand, product and manufacturer names") List<String> terms) {
+			@P(name = "terms", value = "every spelling of the requested answer: the English and German name, abbreviations, codes, Arabic and Roman numerals, brand, product and manufacturer names. "
+					+ "Only names of the requested answer itself: no other brand or product, not its general kind (for a named pump neither insulin pump nor other manufacturers) "
+					+ "and not its opposite (for smoker not non-smoker or ex-smoker)") List<String> terms) {
 		try {
 			if (!hasFieldCollections()) {
 				return reportError(COLLECT_FACET, NO_FIELD_COLLECTIONS);
@@ -1548,7 +1551,38 @@ public class QueryTextTools {
 	}
 
 	// field property = field name ∧ the value criteria, several of them combined with ∨ in parentheses
+	// the options with the numbers that leave out a single one, as fields such as a smoking status also match with the opposite
+	private static String optionList(FacetBranch branch) {
+		StringBuilder result = new StringBuilder();
+		int number = 0;
+		Iterator<String> it = branch.options.values().iterator();
+		while (it.hasNext()) {
+			number++;
+			result.append(number == 1 ? "" : ", ");
+			if (branch.options.size() > 1) {
+				result.append(branch.label).append('.').append(number).append(' ');
+			}
+			result.append(it.next());
+		}
+		return result.toString();
+	}
+
+	private static int countExcludedOptions(Facet facet, FacetBranch branch) {
+		int count = 0;
+		for (int i = 1; i <= branch.options.size(); i++) {
+			if (facet.excluded.contains(branch.label + "." + i)) {
+				count++;
+			}
+		}
+		return count;
+	}
+
 	private String branchText(FacetBranch branch) {
+		return branchText(branch, null);
+	}
+
+	// null if the exclusions leave nothing of the branch
+	private String branchText(FacetBranch branch, Collection<String> excluded) {
 		if (branch.diagnosisCode != null) {
 			return diagnosisText(branch.diagnosisCode);
 		}
@@ -1559,9 +1593,14 @@ public class QueryTextTools {
 		}
 		if (!branch.options.isEmpty()) {
 			String property = findProperty(prefix + SELECTION_VALUE_SUFFIX).getName();
+			int number = 0;
 			Iterator<String> it = branch.options.keySet().iterator();
 			while (it.hasNext()) {
-				values.add(property + " = " + it.next());
+				String option = it.next();
+				number++;
+				if (excluded == null || !excluded.contains(branch.label + "." + number)) {
+					values.add(property + " = " + option);
+				}
 			}
 		}
 		if (!branch.patterns.isEmpty()) {
@@ -1571,6 +1610,9 @@ public class QueryTextTools {
 			while (it.hasNext()) {
 				values.add(textProperty.getName() + " " + ilike + " " + it.next());
 			}
+		}
+		if (values.isEmpty()) {
+			return null;
 		}
 		StringBuilder text = new StringBuilder();
 		text.append(findProperty(branch.collection.fieldProperty).getName()).append(" = ").append(branch.field.getName()).append("\n∧\n");
@@ -1614,13 +1656,7 @@ public class QueryTextTools {
 			}
 			if (!branch.options.isEmpty()) {
 				line.append(" options ");
-				Iterator<String> optionIt = branch.options.values().iterator();
-				while (optionIt.hasNext()) {
-					line.append(optionIt.next());
-					if (optionIt.hasNext()) {
-						line.append(", ");
-					}
-				}
+				line.append(optionList(branch));
 			}
 			if (!branch.patterns.isEmpty()) {
 				line.append(" texts like ");
@@ -1660,11 +1696,11 @@ public class QueryTextTools {
 		} else if (placeholder && json) {
 			// the model writes the placeholder instead of retyping every branch, which is slow and loses branches
 			appendLine(result, "write \"{" + facet.label + "}\" as a string element of the JSON array for the group of all branches, or \"{" + facet.label
-					+ " -B2 -B5}\" to leave out branches that do not mean the requested answer and say so in the Note, such as [\"{F1}\", {\"tie\": \"INTERSECT\"}, \"{F2 -B4}\"]."
+					+ " -B2 -B5.1}\" to leave out branches or single options that do not mean the requested answer and say so in the Note, such as [\"{F1}\", {\"tie\": \"INTERSECT\"}, \"{F2 -B4}\"]."
 					+ " parseQuery and the answer expand it, and the array order counts, so give no positions.");
 		} else if (placeholder) {
 			appendLine(result, "write {" + facet.label + "} in the query for the group of all branches, or {" + facet.label
-					+ " -B2 -B5} to leave out branches that do not mean the requested answer and say so in the Note. parseQuery and the answer expand it.");
+					+ " -B2 -B5.1} to leave out branches or single options that do not mean the requested answer and say so in the Note. parseQuery and the answer expand it.");
 		} else {
 			appendLine(result, "group " + facet.label + ", copy it into the query as a whole; leave out a branch only if it does not mean the requested answer, and say so in the Note:");
 			if (json) {
@@ -1703,6 +1739,9 @@ public class QueryTextTools {
 				if (facet.excluded.contains(branch.label) && branch.criterions != null) {
 					// with the tie to the next branch
 					terms -= branch.criterions.size() + 1;
+				} else {
+					// with the tie between two options
+					terms -= 2 * countExcludedOptions(facet, branch);
 				}
 			}
 			sizes.append(sizes.length() == 0 ? " " : ", ").append(facet.label).append(' ').append(facet.name).append(" takes ").append(terms);
@@ -1843,7 +1882,7 @@ public class QueryTextTools {
 	/**
 	 * Names the diagnosis codes the query compares again although a placeholder already brings them, or null if there are none.
 	 */
-	private String repeatedDiagnosisCodes(String text, Collection<CriterionInVO> criterions) {
+	private String repeatedDiagnosisCodes(String text, Collection<CriterionInVO> criterions, boolean separate) {
 		LinkedHashMap<String, Integer> included = new LinkedHashMap<String, Integer>();
 		HashMap<String, String> labels = new HashMap<String, String>();
 		Matcher matcher = FACET_PLACEHOLDER.matcher(text == null ? "" : text);
@@ -1862,6 +1901,22 @@ public class QueryTextTools {
 			}
 		}
 		StringBuilder result = new StringBuilder();
+		if (separate) {
+			// the code of a collected condition, as a set that has to hold together with fields
+			Iterator<Facet> facetIt = facets.iterator();
+			while (facetIt.hasNext()) {
+				Facet facet = facetIt.next();
+				Iterator<FacetBranch> branchIt = facet.branchMap.isEmpty() ? Collections.<FacetBranch> emptyIterator() : facet.branches.iterator();
+				while (branchIt.hasNext()) {
+					String code = branchIt.next().diagnosisCode;
+					if (code != null && !included.containsKey(code) && countDiagnosisCode(criterions, code) > 0) {
+						result.append(result.length() == 0 ? "" : " ").append("The diagnosis code ").append(code).append("% means ").append(facet.name)
+								.append(", so it is an alternative of that group and no condition of its own: write {").append(facet.label)
+								.append("}, which contains it, or ( the other branches ∪ the code ).");
+					}
+				}
+			}
+		}
 		Iterator<Map.Entry<String, Integer>> it = included.entrySet().iterator();
 		while (it.hasNext()) {
 			Map.Entry<String, Integer> code = it.next();
@@ -1918,6 +1973,48 @@ public class QueryTextTools {
 			}
 		}
 		return values.isEmpty() ? "" : "\n= compares the whole value and takes no wildcard, use a like operator for: " + String.join(", ", values);
+	}
+
+	/**
+	 * Names the values in quotation marks, which would be compared as a part of the value and match nothing, or null if there are none.
+	 */
+	private String quotedValues(Collection<CriterionInVO> criterions) {
+		LinkedHashSet<String> values = new LinkedHashSet<String>();
+		if (criterions != null && !json) {
+			Iterator<CriterionInVO> it = criterions.iterator();
+			while (it.hasNext()) {
+				String value = it.next().getStringValue();
+				if (value != null && value.length() > 2 && value.startsWith("\"") && value.endsWith("\"")) {
+					values.add(value);
+				}
+			}
+		}
+		return values.isEmpty() ? null : "the quotation marks would be a part of the value. Write without them: " + String.join(", ", values);
+	}
+
+	/**
+	 * Lists once the fields of the used groups that match with several options, as one of them can mean the opposite.
+	 */
+	private String severalOptions(String text) {
+		StringBuilder result = new StringBuilder();
+		Matcher matcher = FACET_PLACEHOLDER.matcher(text == null ? "" : text);
+		while (matcher.find()) {
+			Facet facet = findFacet(matcher.group(1));
+			if (facet == null || facet.optionsListed) {
+				continue;
+			}
+			facet.optionsListed = true;
+			Iterator<FacetBranch> it = facet.branches.iterator();
+			while (it.hasNext()) {
+				FacetBranch branch = it.next();
+				if (branch.text != null && branch.options.size() > 1 && !facet.excluded.contains(branch.label) && countExcludedOptions(facet, branch) == 0) {
+					appendLine(result, "  " + facet.label + " " + facet.name + ", " + branch.field.getName() + ": " + optionList(branch));
+				}
+			}
+		}
+		return result.length() == 0 ? ""
+				: "\nthese fields match with several options. Leave out each option that means the opposite or another answer, such as {F1 -B2.1}, and keep the others:\n"
+						+ result.toString();
 	}
 
 	private boolean isRestriction(CriterionInVO criterion, CriterionRestriction restriction) {
@@ -2252,8 +2349,8 @@ public class QueryTextTools {
 		return new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(criterions);
 	}
 
-	// the group without the branches named like -B2 -B5, null if none is left
-	private static String groupText(Facet facet, String exclusions) {
+	// the group without the branches and options named like -B2 -B5.1, null if none is left
+	private String groupText(Facet facet, String exclusions) {
 		facet.excluded.clear();
 		Matcher matcher = BRANCH_EXCLUSION.matcher(exclusions == null ? "" : exclusions);
 		while (matcher.find()) {
@@ -2264,7 +2361,13 @@ public class QueryTextTools {
 		while (it.hasNext()) {
 			FacetBranch branch = it.next();
 			if (branch.text != null && !facet.excluded.contains(branch.label)) {
-				group.append(group.length() == 0 ? "(\n" : "\n∪\n").append(branch.text);
+				String text = countExcludedOptions(facet, branch) > 0 ? branchText(branch, facet.excluded) : branch.text;
+				if (text == null) {
+					// without its options, the whole branch is left out
+					facet.excluded.add(branch.label);
+				} else {
+					group.append(group.length() == 0 ? "(\n" : "\n∪\n").append(text);
+				}
 			}
 		}
 		return group.length() == 0 ? null : group.append("\n)").toString();
@@ -2286,7 +2389,11 @@ public class QueryTextTools {
 			if (mixedTies != null) {
 				return reportError(PARSE_QUERY, ERROR_PREFIX + mixedTies);
 			}
-			String repeatedCodes = repeatedDiagnosisCodes(text, criterions);
+			String quotedValues = quotedValues(criterions);
+			if (quotedValues != null) {
+				return reportError(PARSE_QUERY, ERROR_PREFIX + quotedValues);
+			}
+			String repeatedCodes = repeatedDiagnosisCodes(text, criterions, hasSeparateDiagnosisCode(criterions, getTies()));
 			if (repeatedCodes != null) {
 				return reportError(PARSE_QUERY, ERROR_PREFIX + repeatedCodes);
 			}
@@ -2309,6 +2416,7 @@ public class QueryTextTools {
 			}
 			result += measureFacets(text, criterions);
 			result += wildcardHint(criterions);
+			result += severalOptions(text);
 			missing += missingNumbers;
 			if (missing.length() > 0) {
 				report("search_query_text_step_parse_query_missing", count(size), count(missing.trim().split("\n").length));
