@@ -1716,7 +1716,7 @@ public class QueryTextTools {
 			appendLine(result, "write {" + facet.label + "} in the query for the group of all branches, or {" + facet.label
 					+ " -B2 -B5a} to leave out branches or single options that do not mean the requested answer and say so in the Note. parseQuery and the answer expand it.");
 		} else {
-			appendLine(result, "group " + facet.label + ", copy it into the query as a whole; leave out a branch only if it does not mean the requested answer, and say so in the Note:");
+			appendLine(result, "group " + facet.label + ", copy it into the query as a whole; leave out a branch or a single option only if it does not mean the requested answer, and say so in the Note:");
 			if (json) {
 				// the positions of several groups in one query would collide
 				appendLine(result, "the array order counts, so give no positions");
