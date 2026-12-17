@@ -1582,6 +1582,53 @@ public class QueryTextTools {
 	}
 
 	/**
+	 * Says by how many terms a query is too long and how many each of its facets takes. With the limit alone, models collect the same
+	 * facet again with nearly the same spellings until the run ends.
+	 */
+	private String tooManyTerms(String text, int size) {
+		StringBuilder result = new StringBuilder();
+		result.append("the query has ").append(size).append(" query terms, ").append(size - maxCriterions.intValue()).append(" more than the limit of ").append(maxCriterions)
+				.append('.');
+		Facet largest = null;
+		int largestTerms = 0;
+		StringBuilder sizes = new StringBuilder();
+		HashSet<String> listed = new HashSet<String>();
+		Matcher matcher = FACET_PLACEHOLDER.matcher(text);
+		while (matcher.find()) {
+			Facet facet = findFacet(matcher.group(1));
+			if (facet == null || !listed.add(facet.label)) {
+				continue;
+			}
+			int terms = facet.terms;
+			Iterator<FacetBranch> it = facet.branches.iterator();
+			while (it.hasNext()) {
+				FacetBranch branch = it.next();
+				if (facet.excluded.contains(branch.label) && branch.criterions != null) {
+					// with the tie to the next branch
+					terms -= branch.criterions.size() + 1;
+				}
+			}
+			sizes.append(sizes.length() == 0 ? " " : ", ").append(facet.label).append(' ').append(facet.name).append(" takes ").append(terms);
+			if (terms > largestTerms) {
+				largest = facet;
+				largestTerms = terms;
+			}
+		}
+		if (largest != null) {
+			int target = largestTerms - (size - maxCriterions.intValue());
+			result.append(sizes).append(". ");
+			if (target > 0) {
+				result.append("Collect ").append(largest.label).append(" again with clearly fewer spellings, so that it takes at most ").append(target)
+						.append(" terms. Swapping spellings does not help. If one spelling alone takes more, leave out the branches that mean the requested answer least")
+						.append(" and name them in the Note.");
+			} else {
+				result.append("Collect the facets again with clearly fewer spellings each.");
+			}
+		}
+		return result.toString();
+	}
+
+	/**
 	 * Explains a ∩ next to a ∪ or ∖ on the same parenthesis level, or null if there is none. Such a query is valid, but models write
 	 * A ∪ B ∩ C and mean ( A ∪ B ) ∩ C, so that C does not restrict A. A ∩ B ∖ C is left alone: it means the same either way it is read.
 	 */
@@ -1793,7 +1840,10 @@ public class QueryTextTools {
 				return reportError(PARSE_QUERY, ERROR_PREFIX + "there is text after the JSON array: pass only the array, without Title, Description and Note");
 			}
 			String expanded = expandFacets(text == null ? "" : text);
-			Collection<CriterionInVO> criterions = WebUtil.getServiceLocator().getSearchService().parseCriterionText(auth, module, expanded, true, maxCriterions);
+			Collection<CriterionInVO> criterions = WebUtil.getServiceLocator().getSearchService().parseCriterionText(auth, module, expanded, true, null);
+			if (maxCriterions != null && criterions != null && criterions.size() > maxCriterions.intValue()) {
+				return reportError(PARSE_QUERY, ERROR_PREFIX + tooManyTerms(text, criterions.size()));
+			}
 			String mixedTies = mixedTies(criterions, getTies());
 			if (mixedTies != null) {
 				return reportError(PARSE_QUERY, ERROR_PREFIX + mixedTies);
