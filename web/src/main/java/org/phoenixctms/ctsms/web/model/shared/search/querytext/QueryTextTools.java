@@ -6,6 +6,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -106,6 +107,9 @@ public class QueryTextTools {
 	// a first word up to this length must start where the term starts
 	private static final int SHORT_CODE_LENGTH = 4;
 	private static final Pattern FACET_PLACEHOLDER = Pattern.compile("\\{\\s*(F\\d+)((?:\\s*-\\s*B\\d+)*)\\s*\\}", Pattern.CASE_INSENSITIVE);
+	// a tie with anything else on its line
+	private static final Pattern SHARED_LINE = Pattern.compile("[^\\s][ \\t]*[∩∪∖∧∨]|[∩∪∖∧∨][ \\t]*[^\\s]");
+	private static final int MAX_LISTED_BRANCH_SIZES = 8;
 	private static final Pattern BRANCH_EXCLUSION = Pattern.compile("-\\s*(B\\d+)", Pattern.CASE_INSENSITIVE);
 	private static final String NO_MATCHES = "no matches";
 	private static final String ERROR_PREFIX = "error: ";
@@ -812,6 +816,8 @@ public class QueryTextTools {
 		private final String name;
 		// the caller gave the name, otherwise it is the first term
 		private final boolean named;
+		// the spellings it was collected with, in lower case
+		private final HashSet<String> searched = new HashSet<String>();
 		private final ArrayList<FacetBranch> branches = new ArrayList<FacetBranch>();
 		private final LinkedHashMap<Long, InputFieldOutVO> namedFields = new LinkedHashMap<Long, InputFieldOutVO>();
 		private final HashMap<String, Boolean> used = new HashMap<String, Boolean>();
@@ -1026,6 +1032,7 @@ public class QueryTextTools {
 		boolean named = !CommonUtil.isEmptyString(name);
 		Facet facet = new Facet(named ? name.trim() : (spellings.isEmpty() ? "facet" : spellings.values().iterator().next()), named);
 		facet.leftOutTerms.addAll(leftOutTerms);
+		facet.searched.addAll(spellings.keySet());
 		Iterator<String> it = spellings.values().iterator();
 		while (it.hasNext()) {
 			String term = it.next();
@@ -1642,12 +1649,37 @@ public class QueryTextTools {
 			int target = largestTerms - (size - maxCriterions.intValue());
 			result.append(sizes).append(". ");
 			if (target > 0) {
-				result.append("Collect ").append(largest.label).append(" again with clearly fewer spellings, so that it takes at most ").append(target)
-						.append(" terms. Swapping spellings does not help. If one spelling alone takes more, leave out the branches that mean the requested answer least")
-						.append(" and name them in the Note.");
+				result.append(largest.label).append(" may take at most ").append(target).append(" terms. Its largest branches: ").append(largestBranches(largest))
+						.append(". Leave out the branches that mean the requested answer least, such as {").append(largest.label)
+						.append(" -B2 -B5}, and name them in the Note. Collecting it again only helps with clearly fewer spellings, not with other ones.");
 			} else {
 				result.append("Collect the facets again with clearly fewer spellings each.");
 			}
+		}
+		return result.toString();
+	}
+
+	private static String largestBranches(Facet facet) {
+		ArrayList<FacetBranch> branches = new ArrayList<FacetBranch>();
+		Iterator<FacetBranch> it = facet.branches.iterator();
+		while (it.hasNext()) {
+			FacetBranch branch = it.next();
+			if (branch.text != null && branch.criterions != null && !facet.excluded.contains(branch.label)) {
+				branches.add(branch);
+			}
+		}
+		Collections.sort(branches, new Comparator<FacetBranch>() {
+
+			@Override
+			public int compare(FacetBranch a, FacetBranch b) {
+				return Integer.compare(b.criterions.size(), a.criterions.size());
+			}
+		});
+		StringBuilder result = new StringBuilder();
+		for (int i = 0; i < branches.size() && i < MAX_LISTED_BRANCH_SIZES; i++) {
+			FacetBranch branch = branches.get(i);
+			// with the tie to the next branch
+			result.append(i == 0 ? "" : ", ").append(branch.label).append(' ').append(branch.field.getName()).append(" takes ").append(branch.criterions.size() + 1);
 		}
 		return result.toString();
 	}
@@ -1707,6 +1739,17 @@ public class QueryTextTools {
 		return null;
 	}
 
+	/**
+	 * A value runs to the end of its line, so a parenthesis or tie after it is read as a part of it, and the parse error names something else.
+	 */
+	private String sharedLineHint(String text) {
+		if (json || text == null || !SHARED_LINE.matcher(text).find()) {
+			return "";
+		}
+		return "\nSeveral parts of the query share a line. A value runs to the end of its line, so a ) or a tie after it can become a part of the value."
+				+ " Write each criterion, each tie, each placeholder and each parenthesis on a line of its own.";
+	}
+
 	private static boolean isNumber(InputFieldOutVO field) {
 		if (field.getFieldType() == null || field.getFieldType().getType() == null) {
 			return false;
@@ -1748,6 +1791,43 @@ public class QueryTextTools {
 			appendLine(missing, lineIt.next());
 		}
 		return missing.toString();
+	}
+
+	/**
+	 * Names the facets of the query that were collected by the name of a measure the query also compares as a number. Their branches match
+	 * every text or option that mentions the measure, whatever its value.
+	 */
+	private String measureFacets(String text, Collection<CriterionInVO> criterions) {
+		StringBuilder result = new StringBuilder();
+		HashSet<String> listed = new HashSet<String>();
+		Matcher matcher = FACET_PLACEHOLDER.matcher(text == null ? "" : text);
+		while (matcher.find()) {
+			Facet facet = findFacet(matcher.group(1));
+			if (facet == null || !listed.add(facet.label)) {
+				continue;
+			}
+			Iterator<Map.Entry<String, ArrayList<NumberBranch>>> searchIt = numberBranches.entrySet().iterator();
+			while (searchIt.hasNext()) {
+				Map.Entry<String, ArrayList<NumberBranch>> search = searchIt.next();
+				if (facet.searched.contains(search.getKey()) && bindsAny(criterions, search.getValue())) {
+					result.append("\nthe branches of ").append(facet.label).append(" match every text or option that mentions ").append(search.getKey())
+							.append(", whatever the value. The number fields compare the value, so leave {").append(facet.label).append("} out and say so in the Note.");
+					break;
+				}
+			}
+		}
+		return result.toString();
+	}
+
+	private static boolean bindsAny(Collection<CriterionInVO> criterions, Collection<NumberBranch> branches) {
+		Iterator<NumberBranch> it = branches.iterator();
+		while (it.hasNext()) {
+			NumberBranch branch = it.next();
+			if (bindsField(criterions, branch.fieldProperty, branch.field)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -2021,6 +2101,7 @@ public class QueryTextTools {
 				result += "\na diagnosis code is a set of its own in an ∩ with collected fields, so a record needs both. If the code means the same condition as a facet,"
 						+ " it is one more alternative: ( {F1} ∪ diagnosis code ). Keep the ∩ only if it is another condition.";
 			}
+			result += measureFacets(text, criterions);
 			missing += missingNumbers;
 			if (missing.length() > 0) {
 				report("search_query_text_step_parse_query_missing", count(size), count(missing.trim().split("\n").length));
@@ -2029,7 +2110,7 @@ public class QueryTextTools {
 			}
 			return result;
 		} catch (AuthenticationException | AuthorisationException | ServiceException | IllegalArgumentException e) {
-			return reportError(PARSE_QUERY, errorText(e));
+			return reportError(PARSE_QUERY, errorText(e) + sharedLineHint(text));
 		}
 	}
 
