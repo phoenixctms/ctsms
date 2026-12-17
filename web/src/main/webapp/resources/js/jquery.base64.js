@@ -79,6 +79,12 @@
 					c2 = input.charCodeAt(i+1);
 					string += String.fromCharCode(((c & 31) << 6) | (c2 & 63));
 					i += 2;
+				} else if (c > 239) {
+					// a character outside the basic plane is a surrogate pair in a string
+					c = ((c & 7) << 18) | ((input.charCodeAt(i+1) & 63) << 12) | ((input.charCodeAt(i+2) & 63) << 6) | (input.charCodeAt(i+3) & 63);
+					c -= 0x10000;
+					string += String.fromCharCode(0xD800 | (c >> 10), 0xDC00 | (c & 1023));
+					i += 4;
 				} else {
 					c2 = input.charCodeAt(i+1);
 					c3 = input.charCodeAt(i+2);

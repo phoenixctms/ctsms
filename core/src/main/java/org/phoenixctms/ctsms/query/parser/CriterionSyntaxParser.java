@@ -80,7 +80,7 @@ public class CriterionSyntaxParser extends CriterionParser {
 			return CriterionText.toJson(this, present);
 		}
 		ArrayList<CriterionInstantVO> tokens = unFoldTokens(present);
-		return getInfixStyleExpressionPrettyString(tokens, getPositionDigits(tokens), true, false);
+		return getInfixStyleExpressionPrettyString(tokens, getPositionDigits(tokens), true, false, true);
 	}
 
 	public ArrayList<CriterionInVO> parseCriterionText(DBModule module, String text, Integer maxCriterions) throws ServiceException {

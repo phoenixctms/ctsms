@@ -2129,6 +2129,21 @@ function showCodeMirrorHint(cm, getHints, options) {
 	CodeMirror.simpleHint(cm, getHints, options);
 }
 
+function isCodeMirrorHintOpen(cm) {
+	return codeMirrorHintEditor === cm && jQuery(".CodeMirror-completions").length > 0;
+}
+
+// keep the selection of suggestions that were opened again
+function selectCodeMirrorHint(values) {
+	var value = values != null && values.length > 0 ? values[0] : null;
+	var options = jQuery(".CodeMirror-completions select option").filter(function() {
+		return jQuery(this).val() == value;
+	});
+	if (options.length > 0) {
+		jQuery(".CodeMirror-completions select").val([ value ]);
+	}
+}
+
 // show the suggestions once the typed character is in the editor, unless the open suggestions already got it.
 // a single suggestion is not inserted right away while typing
 function showTypedCodeMirrorHint(cm, getHints) {
