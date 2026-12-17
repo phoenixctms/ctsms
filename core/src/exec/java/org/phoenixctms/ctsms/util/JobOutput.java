@@ -1,5 +1,6 @@
 package org.phoenixctms.ctsms.util;
 
+import java.nio.charset.Charset;
 import java.text.MessageFormat;
 import java.util.Date;
 
@@ -93,7 +94,11 @@ public class JobOutput extends JobEmailSenderBase implements ProcessorJobOutput 
 
 	@Override
 	public void addEmailAttachment(byte[] data, String mimeType, String fileName) {
-		super.addEmailAttachment(data, mimeType, fileName);
+		addEmailAttachment(data, mimeType, mimeType, fileName);
+	}
+
+	private void addEmailAttachment(byte[] data, String mimeType, String emailContentType, String fileName) {
+		super.addEmailAttachment(data, emailContentType, fileName);
 		if (this.job != null) {
 			this.job.setDatas(data);
 			this.job.setFileName(fileName);
@@ -101,8 +106,12 @@ public class JobOutput extends JobEmailSenderBase implements ProcessorJobOutput 
 		}
 	}
 
-	public void addEmailCsvAttachment(byte[] data) {
-		addEmailAttachment(data, ExecUtil.CSV_MIMETYPE_STRING, getJobFileName(ExecUtil.CSV_FILENAME_EXTENSION));
+	/**
+	 * The e-mail attachment names the encoding of the CSV data. The MIME type of the job file stays without it.
+	 */
+	public void addEmailCsvAttachment(byte[] data, String encoding) {
+		addEmailAttachment(data, ExecUtil.CSV_MIMETYPE_STRING, ExecUtil.CSV_MIMETYPE_STRING + "; charset=" + Charset.forName(encoding).name(),
+				getJobFileName(ExecUtil.CSV_FILENAME_EXTENSION));
 	}
 
 	public void addEmailXlsAttachment(byte[] data) {

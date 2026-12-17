@@ -74,19 +74,20 @@ public class CsvExporter {
 	private long printLines(String fileName, String encoding, LineWriter lineWriter) throws Exception {
 		PrintWriter writer;
 		ByteArrayOutputStream buffer = null;
+		String charset = ExecUtil.sanitizeEncoding(encoding, jobOutput);
 		if (!CommonUtil.isEmptyString(fileName)) {
 			jobOutput.println("writing to file " + fileName);
-			writer = new PrintWriter(fileName, ExecUtil.sanitizeEncoding(encoding, jobOutput));
+			writer = new PrintWriter(fileName, charset);
 		} else {
 			buffer = new ByteArrayOutputStream();
-			writer = new PrintWriter(new OutputStreamWriter(buffer, ExecUtil.sanitizeEncoding(encoding, jobOutput)));
+			writer = new PrintWriter(new OutputStreamWriter(buffer, charset));
 		}
 		lineWriter.init(writer);
 		lineWriter.printLines();
 		writer.close();
 		jobOutput.println(lineWriter.getLineCount() + " rows exported");
 		if (buffer != null) {
-			jobOutput.addEmailCsvAttachment(buffer.toByteArray());
+			jobOutput.addEmailCsvAttachment(buffer.toByteArray(), charset);
 		}
 		return lineWriter.getLineCount();
 	}
