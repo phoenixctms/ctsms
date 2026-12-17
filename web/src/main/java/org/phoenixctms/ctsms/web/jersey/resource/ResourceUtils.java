@@ -1,7 +1,6 @@
 package org.phoenixctms.ctsms.web.jersey.resource;
 
 import java.io.UnsupportedEncodingException;
-import java.net.URLEncoder;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
@@ -16,6 +15,7 @@ import javax.ws.rs.core.Response.ResponseBuilder;
 import org.phoenixctms.ctsms.util.AssociationPath;
 import org.phoenixctms.ctsms.util.MethodTransfilter;
 import org.phoenixctms.ctsms.vo.FileStreamOutVO;
+import org.phoenixctms.ctsms.web.util.WebUtil;
 
 import com.sun.jersey.core.header.ContentDisposition;
 
@@ -38,13 +38,7 @@ public final class ResourceUtils {
 		}
 		ResponseBuilder response = Response.ok(stream.getStream(), stream.getContentType().getMimeType());
 		response.header(HttpHeaders.CONTENT_LENGTH, stream.getSize());
-		String fileName = stream.getFileName();
-		if (fileName != null && fileName.length() > 0) {
-			response.header(CONTENT_DISPOSITION, "attachment; filename=\"" + fileName.replaceAll("[^\\x20-\\x7E]|[\"\\\\]", "_") + "\"; filename*=UTF-8''"
-					+ URLEncoder.encode(fileName, "UTF-8").replace("+", "%20"));
-		} else {
-			response.header(CONTENT_DISPOSITION, "attachment");
-		}
+		response.header(CONTENT_DISPOSITION, WebUtil.getContentDisposition("attachment", stream.getFileName()));
 		response.header(X_CONTENT_TYPE_OPTIONS, "nosniff");
 		return response.build();
 	}

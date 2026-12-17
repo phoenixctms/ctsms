@@ -139,8 +139,12 @@ public final class ExecUtil {
 		return filePath.joinFilePath(fileNameFormat);
 	}
 
+	/**
+	 * Reads stdin with the charset of the terminal, or as UTF-8 if it is piped (the default charset of dbtool is Cp1252).
+	 */
 	public static Scanner getScanner() {
-		return new Scanner(System.in);
+		Console console = System.console();
+		return new Scanner(System.in, isTerminal(console) ? console.charset() : StandardCharsets.UTF_8);
 	}
 
 	public static void lockProcess(String lockFileName) {

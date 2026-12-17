@@ -86,6 +86,8 @@ public abstract class RowProcessor {
 		if (!CommonUtil.isEmptyString(encoding)) {
 			jobOutput.println("using " + encoding + " encoding");
 			workbookSettings.setEncoding(encoding);
+		} else {
+			workbookSettings.setEncoding(CommonUtil.XLS_ENCODING);
 		}
 		return workbookSettings;
 	}

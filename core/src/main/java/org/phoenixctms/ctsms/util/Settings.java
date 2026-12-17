@@ -3,6 +3,7 @@ package org.phoenixctms.ctsms.util;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.MessageFormat;
@@ -152,7 +153,7 @@ public final class Settings {
 				if (file.isFile()) {
 					if (file.canRead()) {
 						try {
-							CoreUtil.getJsEngine().eval(new FileReader(file));
+							CoreUtil.getJsEngine().eval(new FileReader(file, StandardCharsets.UTF_8));
 							js = file.getCanonicalPath();
 						} catch (ScriptException e) {
 							js = file.getCanonicalPath();

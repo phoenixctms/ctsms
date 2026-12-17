@@ -7,16 +7,14 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.regex.Pattern;
 
-import javax.activation.DataHandler;
-import javax.activation.DataSource;
 import javax.mail.Address;
 import javax.mail.Message.RecipientType;
 import javax.mail.Multipart;
 import javax.mail.internet.MimeBodyPart;
 import javax.mail.internet.MimeMessage;
 import javax.mail.internet.MimeMultipart;
-import javax.mail.util.ByteArrayDataSource;
 
+import org.phoenixctms.ctsms.util.EmailUtil;
 import org.phoenixctms.ctsms.vo.MimeTypeVO;
 
 public abstract class JobEmailSenderBase {
@@ -83,11 +81,7 @@ public abstract class JobEmailSenderBase {
 				multipart.addBodyPart(messageBodyPart);
 				while (it.hasNext()) {
 					EmailAttachment attachment = it.next();
-					messageBodyPart = new MimeBodyPart();
-					DataSource source = new ByteArrayDataSource(attachment.getData(), attachment.getMimeType());
-					messageBodyPart.setDataHandler(new DataHandler(source));
-					messageBodyPart.setFileName(attachment.getFileName());
-					multipart.addBodyPart(messageBodyPart);
+					multipart.addBodyPart(EmailUtil.createAttachment(attachment.getData(), attachment.getMimeType(), attachment.getFileName()));
 				}
 				mimeMessage.setContent(multipart);
 			}

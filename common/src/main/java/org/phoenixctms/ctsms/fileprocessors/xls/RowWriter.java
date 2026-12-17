@@ -46,6 +46,8 @@ public abstract class RowWriter {
 		if (!CommonUtil.isEmptyString(encoding)) {
 			jobOutput.println("using " + encoding + " encoding");
 			workbookSettings.setEncoding(encoding);
+		} else {
+			workbookSettings.setEncoding(CommonUtil.XLS_ENCODING);
 		}
 		return workbookSettings;
 	}

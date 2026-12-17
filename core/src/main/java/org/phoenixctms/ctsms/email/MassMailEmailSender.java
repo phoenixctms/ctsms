@@ -76,6 +76,7 @@ import org.phoenixctms.ctsms.security.CipherStream;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.util.AssociationPath;
 import org.phoenixctms.ctsms.util.CommonUtil;
+import org.phoenixctms.ctsms.util.EmailUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DefaultMessages;
 import org.phoenixctms.ctsms.util.DefaultSettings;
@@ -518,7 +519,7 @@ public class MassMailEmailSender extends EmailSender<MassMail, MassMailRecipient
 			}
 			if (!CommonUtil.isEmptyString(massMail.getOtherTo())) {
 				try {
-					InternetAddress[] otherTo = InternetAddress.parse(massMail.getOtherTo(), strictEmailAddresses);
+					InternetAddress[] otherTo = EmailUtil.parseAddresses(massMail.getOtherTo(), strictEmailAddresses);
 					if (otherTo != null) {
 						for (int i = 0; i < otherTo.length; i++) {
 							Iterator<InternetAddress> it = resolveMailAddresses(recipient, otherTo[i].getAddress(), false).iterator();
@@ -537,7 +538,7 @@ public class MassMailEmailSender extends EmailSender<MassMail, MassMailRecipient
 			}
 			if (!CommonUtil.isEmptyString(massMail.getCc())) {
 				try {
-					InternetAddress[] cc = InternetAddress.parse(massMail.getCc(), strictEmailAddresses);
+					InternetAddress[] cc = EmailUtil.parseAddresses(massMail.getCc(), strictEmailAddresses);
 					if (cc != null) {
 						for (int i = 0; i < cc.length; i++) {
 							Iterator<InternetAddress> it = resolveMailAddresses(recipient, cc[i].getAddress(), false).iterator();
@@ -556,7 +557,7 @@ public class MassMailEmailSender extends EmailSender<MassMail, MassMailRecipient
 			}
 			if (!CommonUtil.isEmptyString(massMail.getBcc())) {
 				try {
-					InternetAddress[] bcc = InternetAddress.parse(massMail.getBcc(), strictEmailAddresses);
+					InternetAddress[] bcc = EmailUtil.parseAddresses(massMail.getBcc(), strictEmailAddresses);
 					if (bcc != null) {
 						for (int i = 0; i < bcc.length; i++) {
 							Iterator<InternetAddress> it = resolveMailAddresses(recipient, bcc[i].getAddress(), false).iterator();
@@ -612,7 +613,7 @@ public class MassMailEmailSender extends EmailSender<MassMail, MassMailRecipient
 							if (!contact.isNa() && (contactType = contact.getType()).isEmail() &&
 									(reply ? contactType.isBusiness() : contact.isNotify())) {
 								StaffContactDetailValueOutVO contactVO = staffContactDetailValueDao.toStaffContactDetailValueOutVO(contact);
-								result.add(new InternetAddress(contact.getValue(),
+								result.add(EmailUtil.createAddress(contact.getValue(),
 										MessageFormat.format(EMAIL_TO_PERSONAL_NAME, contactVO.getStaff().getName(),
 												L10nUtil.getContactDetailTypeName(locale, contactType.getNameL10nKey()))));
 							}
@@ -667,7 +668,7 @@ public class MassMailEmailSender extends EmailSender<MassMail, MassMailRecipient
 									if (!contact.isNa() && (contactType = contact.getType()).isEmail() &&
 											(reply ? contactType.isBusiness() : contact.isNotify())) {
 										StaffContactDetailValueOutVO contactVO = staffContactDetailValueDao.toStaffContactDetailValueOutVO(contact);
-										result.add(new InternetAddress(contact.getValue(),
+										result.add(EmailUtil.createAddress(contact.getValue(),
 												MessageFormat.format(EMAIL_TO_PERSONAL_NAME, contactVO.getStaff().getName(),
 														L10nUtil.getContactDetailTypeName(locale, contactType.getNameL10nKey()))));
 									}
@@ -682,7 +683,7 @@ public class MassMailEmailSender extends EmailSender<MassMail, MassMailRecipient
 											(reply ? contactType.isBusiness() : contact.isNotify())) {
 										ProbandContactDetailValueOutVO contactVO = probandContactDetailValueDao.toProbandContactDetailValueOutVO(contact);
 										if (contactVO.isDecrypted()) {
-											result.add(new InternetAddress(contactVO.getValue(),
+											result.add(EmailUtil.createAddress(contactVO.getValue(),
 													MessageFormat.format(EMAIL_TO_PERSONAL_NAME, contactVO.getProband().getName(),
 															L10nUtil.getContactDetailTypeName(locale, contactType.getNameL10nKey()))));
 										} else {

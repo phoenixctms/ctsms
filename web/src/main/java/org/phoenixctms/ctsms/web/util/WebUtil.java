@@ -4788,6 +4788,18 @@ public final class WebUtil {
 		return null;
 	}
 
+	/**
+	 * The value of a Content-Disposition header. Headers only carry Latin-1 characters, so the file name is sent as plain ASCII (for old
+	 * clients) and UTF-8 encoded (RFC 6266).
+	 */
+	public static String getContentDisposition(String dispositionType, String fileName) {
+		if (CommonUtil.isEmptyString(fileName)) {
+			return dispositionType;
+		}
+		return dispositionType + "; filename=\"" + fileName.replaceAll("[^\\x20-\\x7E]|[\"\\\\]", "_") + "\"; filename*=UTF-8''"
+				+ urlEncodeUtf8(fileName).replace("+", "%20").replace("*", "%2A");
+	}
+
 	public static String urlEncodeUtf8(String value) {
 		if (value == null) {
 			return null;

@@ -11,6 +11,8 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import org.phoenixctms.ctsms.web.util.WebUtil;
+
 public abstract class FileServletBase extends HttpServlet {
 
 	interface FileStream {
@@ -51,7 +53,7 @@ public abstract class FileServletBase extends HttpServlet {
 				response.setBufferSize(DEFAULT_BUFFER_SIZE);
 				response.setContentType(stream.getMimeType());
 				response.setHeader("Content-Length", stream.getFileSize().toString());
-				response.setHeader("Content-Disposition", "inline; filename=\"" + stream.getFileName() + "\"");
+				response.setHeader("Content-Disposition", WebUtil.getContentDisposition("inline", stream.getFileName()));
 				// Prepare streams.
 				BufferedInputStream input = null;
 				BufferedOutputStream output = null;
