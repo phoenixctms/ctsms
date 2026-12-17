@@ -97,7 +97,7 @@ public final class InputFieldValueFileParts {
 			}
 			VALUEVO value = values.get(index);
 			accessor.setFileValue(value, new FileContentInVO(
-					data.getFormDataContentDisposition() != null ? data.getFormDataContentDisposition().getFileName() : null,
+					ResourceUtils.getUploadFileName(data.getFormDataContentDisposition()),
 					data.getMediaType() != null ? data.getMediaType().getType() + "/" + data.getMediaType().getSubtype() : null,
 					datas));
 			accessor.setFileValueId(value, null);

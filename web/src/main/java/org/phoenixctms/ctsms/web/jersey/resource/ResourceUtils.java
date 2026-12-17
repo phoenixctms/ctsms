@@ -2,6 +2,9 @@ package org.phoenixctms.ctsms.web.jersey.resource;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import javax.ws.rs.Path;
@@ -13,6 +16,8 @@ import javax.ws.rs.core.Response.ResponseBuilder;
 import org.phoenixctms.ctsms.util.AssociationPath;
 import org.phoenixctms.ctsms.util.MethodTransfilter;
 import org.phoenixctms.ctsms.vo.FileStreamOutVO;
+
+import com.sun.jersey.core.header.ContentDisposition;
 
 public final class ResourceUtils {
 
@@ -42,6 +47,20 @@ public final class ResourceUtils {
 		}
 		response.header(X_CONTENT_TYPE_OPTIONS, "nosniff");
 		return response.build();
+	}
+
+	// the multipart parser reads part headers as ISO-8859-1, but clients send file names as UTF-8 (browsers, curl, bulk-processor).
+	// names that are not valid UTF-8 are kept, so ISO-8859-1 names still work:
+	public static String getUploadFileName(ContentDisposition contentDisposition) {
+		String fileName = contentDisposition != null ? contentDisposition.getFileName() : null;
+		if (fileName == null || !StandardCharsets.ISO_8859_1.newEncoder().canEncode(fileName)) {
+			return fileName;
+		}
+		try {
+			return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(fileName.getBytes(StandardCharsets.ISO_8859_1))).toString();
+		} catch (CharacterCodingException e) {
+			return fileName;
+		}
 	}
 
 	public static String getMethodPath(Class<?> resourceClass, String methodName) {

@@ -31,6 +31,7 @@ import org.phoenixctms.ctsms.vo.FileStreamOutVO;
 import org.phoenixctms.ctsms.web.jersey.index.ResourceIndex;
 import org.phoenixctms.ctsms.web.jersey.resource.PSFUriPart;
 import org.phoenixctms.ctsms.web.jersey.resource.Page;
+import org.phoenixctms.ctsms.web.jersey.resource.ResourceUtils;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
 import com.sun.jersey.core.header.FormDataContentDisposition;
@@ -60,7 +61,7 @@ public final class FileResource {
 		stream.setStream(input);
 		stream.setMimeType(content.getMediaType().toString());
 		stream.setSize(contentDisposition.getSize());
-		stream.setFileName(contentDisposition.getFileName());
+		stream.setFileName(ResourceUtils.getUploadFileName(contentDisposition));
 		return WebUtil.getServiceLocator().getFileService().addFile(auth, in, stream);
 	}
 
@@ -171,7 +172,7 @@ public final class FileResource {
 		stream.setStream(input);
 		stream.setMimeType(content.getMediaType().toString());
 		stream.setSize(contentDisposition.getSize());
-		stream.setFileName(contentDisposition.getFileName());
+		stream.setFileName(ResourceUtils.getUploadFileName(contentDisposition));
 		return WebUtil.getServiceLocator().getFileService().updateFile(auth, in, stream);
 	}
 }
