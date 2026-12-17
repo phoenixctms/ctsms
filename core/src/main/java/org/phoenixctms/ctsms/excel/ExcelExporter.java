@@ -2,7 +2,10 @@ package org.phoenixctms.ctsms.excel;
 
 import java.io.File;
 
+import org.phoenixctms.ctsms.util.CommonUtil;
+
 import jxl.Workbook;
+import jxl.WorkbookSettings;
 import jxl.write.WritableWorkbook;
 
 public class ExcelExporter {
@@ -45,7 +48,9 @@ public class ExcelExporter {
 			try {
 				String templateFileName = writer.getTemplateFileName();
 				if (templateFileName != null && templateFileName.length() > 0) {
-					templateWorkbook = Workbook.getWorkbook(new File(templateFileName));
+					WorkbookSettings templateSettings = new WorkbookSettings();
+					templateSettings.setEncoding(CommonUtil.XLS_ENCODING);
+					templateWorkbook = Workbook.getWorkbook(new File(templateFileName), templateSettings);
 					workbook = Workbook.createWorkbook(output.getOutputStream(), templateWorkbook, writer.getSettings());
 				} else {
 					workbook = Workbook.createWorkbook(output.getOutputStream(), writer.getSettings());

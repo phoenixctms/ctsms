@@ -13,6 +13,7 @@ import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.UnknownHostException;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.sql.Time;
@@ -329,6 +330,8 @@ public final class CommonUtil {
 		return MessageFormat.format(regexFormat, markerString).split(Pattern.quote(markerString), -1);
 	}
 	public final static String BASE64_CHARSET = "UTF8";
+	// .xls files store texts without characters beyond Latin-1 as single bytes; jxl would read them with the default charset of the JVM:
+	public final static String XLS_ENCODING = "windows-1252";
 	public final static BundleControl BUNDLE_CONTROL = new BundleControl();
 	public final static String SET_PROPERTY_METHOD_NAME_PREFIX = "set";
 	public final static String GET_PROPERTY_METHOD_NAME_PREFIX = "get";
@@ -3155,7 +3158,10 @@ public final class CommonUtil {
 		byte[] data = null;
 		if (!CommonUtil.isEmptyString(text)) {
 			Hashtable<EncodeHintType, Object> hintMap = new Hashtable<>();
-			//hintMap.put(EncodeHintType.CHARACTER_SET, "UTF-8");
+			if (!StandardCharsets.ISO_8859_1.newEncoder().canEncode(text)) {
+				// adds a charset marker to the code, so only if needed (the default is ISO-8859-1):
+				hintMap.put(EncodeHintType.CHARACTER_SET, StandardCharsets.UTF_8.name());
+			}
 			hintMap.put(EncodeHintType.ERROR_CORRECTION, errorCorrectionLevel);
 			hintMap.put(EncodeHintType.MARGIN, margin);
 			QRCodeWriter qrCodeWriter = new QRCodeWriter();

@@ -1,6 +1,7 @@
 package org.phoenixctms.ctsms.web.model;
 
 import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.text.MessageFormat;
@@ -587,7 +588,7 @@ public class ApplicationScopeBean {
 	public String getStringDigest(String string) throws NoSuchAlgorithmException {
 		MessageDigest messageDigest = MessageDigest.getInstance("MD5");
 		if (string != null) {
-			messageDigest.update(string.getBytes());
+			messageDigest.update(string.getBytes(StandardCharsets.UTF_8));
 		}
 		return CommonUtil.getHex(messageDigest.digest());
 	}

@@ -5,19 +5,17 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.Iterator;
 
-import javax.activation.DataHandler;
-import javax.activation.DataSource;
 import javax.mail.Address;
 import javax.mail.Multipart;
 import javax.mail.internet.MimeBodyPart;
 import javax.mail.internet.MimeMessage;
 import javax.mail.internet.MimeMultipart;
-import javax.mail.util.ByteArrayDataSource;
 
 import org.phoenixctms.ctsms.domain.ContactDetailType;
 import org.phoenixctms.ctsms.domain.Staff;
 import org.phoenixctms.ctsms.domain.StaffContactDetailValue;
 import org.phoenixctms.ctsms.util.CommonUtil;
+import org.phoenixctms.ctsms.util.EmailUtil;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
@@ -98,11 +96,8 @@ public abstract class EmailSender<ENTITY, RECIPIENT> {
 					multipart.addBodyPart(messageBodyPart);
 					while (it.hasNext()) {
 						EmailAttachmentVO attachment = it.next();
-						messageBodyPart = new MimeBodyPart();
-						DataSource source = new ByteArrayDataSource(attachment.getDatas(), attachment.getContentType().getMimeType());
-						messageBodyPart.setDataHandler(new DataHandler(source));
-						messageBodyPart.setFileName(attachment.getFileName());
-						multipart.addBodyPart(messageBodyPart);
+						multipart.addBodyPart(EmailUtil.createAttachment(attachment.getDatas(), attachment.getContentType().getMimeType(),
+								attachment.getFileName()));
 					}
 					mimeMessage.setContent(multipart);
 				}

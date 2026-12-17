@@ -108,7 +108,7 @@ public class FieldCalculation {
 
 	private static InputStreamReader getJsFile(String fileName) throws IOException {
 		ClassPathResource resource = new ClassPathResource("/" + fileName);
-		return new InputStreamReader(resource.getInputStream());
+		return new InputStreamReader(resource.getInputStream(), SCRIPT_CHARSET);
 	}
 
 	private final static void updateEnv(ScriptEngine engine) throws ScriptException {

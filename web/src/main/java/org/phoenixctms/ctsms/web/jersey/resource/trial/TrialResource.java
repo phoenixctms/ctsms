@@ -147,7 +147,7 @@ public class TrialResource extends ServiceResourceBase {
 	 * dialog of the trial's randomization tabs. Nothing is saved: the text goes to the trial or a stratification randomization list.
 	 */
 	@GET
-	@Produces({ MediaType.TEXT_PLAIN })
+	@Produces({ MediaType.TEXT_PLAIN + ";charset=UTF-8" })
 	@Path("{id}/randomizationlist/generate")
 	public String generateRandomizationList(@PathParam("id") Long id, @QueryParam("mode") RandomizationMode mode, @QueryParam("n") Integer n)
 			throws AuthenticationException, AuthorisationException, ServiceException {
