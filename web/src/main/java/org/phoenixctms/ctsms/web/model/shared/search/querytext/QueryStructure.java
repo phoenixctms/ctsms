@@ -172,7 +172,9 @@ final class QueryStructure {
 				return "all of (" + list(node.operands, "; ") + ")";
 			case '∖':
 				List<Node> excluded = node.operands.subList(1, node.operands.size());
-				return inline(node.operands.get(0)) + " without " + (excluded.size() > 1 ? "any of (" + list(excluded, " | ") + ")" : inline(excluded.get(0)));
+				Node single = excluded.get(0);
+				return inline(node.operands.get(0)) + " without " + (excluded.size() > 1 ? "any of (" + list(excluded, " | ") + ")"
+						: single.tie == '∖' ? "(" + inline(single) + ")" : inline(single));
 			default:
 				return node.text.length() > MAX_OPERAND_LENGTH ? node.text.substring(0, MAX_OPERAND_LENGTH) + " ..." : node.text;
 		}

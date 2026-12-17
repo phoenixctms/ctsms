@@ -114,7 +114,6 @@ public class QueryTextTools {
 	// a first word up to this length must start where the term starts
 	private static final int SHORT_CODE_LENGTH = 4;
 	private static final Pattern FACET_PLACEHOLDER = Pattern.compile("\\{\\s*(F\\d+)((?:\\s*-\\s*B\\d+[a-z]*)*)\\s*\\}", Pattern.CASE_INSENSITIVE);
-	private static final Pattern SET_TOKEN = Pattern.compile(FACET_PLACEHOLDER.pattern() + "|[()∩∪∖]", Pattern.CASE_INSENSITIVE);
 	// a tie with anything else on its line
 	private static final Pattern SHARED_LINE = Pattern.compile("[^\\s][ \\t]*[∩∪∖∧∨]|[∩∪∖∧∨][ \\t]*[^\\s]");
 	private static final int MAX_LISTED_BRANCH_SIZES = 8;
@@ -2177,24 +2176,21 @@ public class QueryTextTools {
 				JsonReader reader = new JsonReader(new StringReader(text));
 				reader.setLenient(true);
 				JsonElement root = JsonParser.parseReader(reader);
-				Iterator<JsonElement> it = root.getAsJsonArray().iterator();
+				Iterator<JsonElement> it = jsonOrder(root.getAsJsonArray()).iterator();
 				while (it.hasNext()) {
 					JsonElement element = it.next();
 					if (element.isJsonPrimitive()) {
 						addSetTokens(tokens, texts, element.getAsString());
 					} else {
-						JsonElement tie = element.getAsJsonObject().get("tie");
-						String name = tie == null || !tie.isJsonPrimitive() ? "" : tie.getAsString();
-						String token = CriterionTie.LEFT_PARENTHESIS.name().equals(name) ? "("
-								: CriterionTie.RIGHT_PARENTHESIS.name().equals(name) ? ")"
-										: CriterionTie.INTERSECT.name().equals(name) ? "∩"
-												: CriterionTie.UNION.name().equals(name) ? "∪" : CriterionTie.EXCEPT.name().equals(name) ? "∖" : "";
+						JsonObject criterion = element.getAsJsonObject();
+						CriterionTie tie = jsonTie(criterion);
+						String token = tie == null ? "" : setToken(tie);
 						tokens.add(token);
-						texts.add(token.isEmpty() ? criterionText(element.getAsJsonObject()) : "");
-						if (!name.isEmpty() && element.getAsJsonObject().size() > 1 && !")".equals(token) && !token.isEmpty()) {
+						texts.add(token.isEmpty() ? criterionText(criterion, tie) : "");
+						if (!token.isEmpty() && !")".equals(token) && (criterion.has("property") || criterion.has("propertyId"))) {
 							// the criterion after its tie
 							tokens.add("");
-							texts.add(criterionText(element.getAsJsonObject()));
+							texts.add(criterionText(criterion, null));
 						}
 					}
 				}
@@ -2209,19 +2205,95 @@ public class QueryTextTools {
 		return tokens;
 	}
 
-	// a JSON criterion in a line, such as "and proband.birthYear LE 1966"
-	private static String criterionText(JsonObject criterion) {
-		StringBuilder text = new StringBuilder();
+	private static String setToken(CriterionTie tie) {
+		switch (tie) {
+			case LEFT_PARENTHESIS:
+				return "(";
+			case RIGHT_PARENTHESIS:
+				return ")";
+			case INTERSECT:
+				return "∩";
+			case UNION:
+				return "∪";
+			case EXCEPT:
+				return "∖";
+			default:
+				return "";
+		}
+	}
+
+	/**
+	 * The elements in the order the parser takes: sorted by position if every element is a criterion with a position, as group
+	 * placeholders are expanded without positions.
+	 */
+	private static List<JsonElement> jsonOrder(JsonArray array) {
+		ArrayList<JsonElement> elements = new ArrayList<JsonElement>();
+		boolean positioned = array.size() > 0;
+		Iterator<JsonElement> it = array.iterator();
+		while (it.hasNext()) {
+			JsonElement element = it.next();
+			elements.add(element);
+			positioned &= element != null && element.isJsonObject() && jsonPosition(element.getAsJsonObject()) != null;
+		}
+		if (positioned) {
+			Collections.sort(elements, new Comparator<JsonElement>() {
+
+				@Override
+				public int compare(JsonElement a, JsonElement b) {
+					return jsonPosition(a.getAsJsonObject()).compareTo(jsonPosition(b.getAsJsonObject()));
+				}
+			});
+		}
+		return elements;
+	}
+
+	private static Long jsonPosition(JsonObject criterion) {
+		JsonElement position = criterion.get("position");
+		return position == null || !position.isJsonPrimitive() ? null : Long.valueOf(position.getAsLong());
+	}
+
+	// the tie of a JSON criterion, given like the parser takes it: by key such as UNION, by id, or as an object with either
+	private CriterionTie jsonTie(JsonObject criterion) {
+		return resolveTie(criterion.has("tie") ? criterion.get("tie") : criterion.get("tieId"));
+	}
+
+	private CriterionTie resolveTie(JsonElement tie) {
+		if (tie == null || tie.isJsonNull()) {
+			return null;
+		}
+		if (tie.isJsonObject()) {
+			JsonObject object = tie.getAsJsonObject();
+			CriterionTie resolved = object.has("id") ? resolveTie(object.get("id")) : null;
+			return resolved != null || !object.has("name") ? resolved : resolveTie(object.get("name"));
+		}
+		if (!tie.isJsonPrimitive()) {
+			return null;
+		}
+		if (tie.getAsJsonPrimitive().isNumber()) {
+			CriterionTieVO tieVO = getTies().get(tie.getAsLong());
+			return tieVO == null ? null : tieVO.getTie();
+		}
+		String name = tie.getAsString().trim();
+		CriterionTie[] ties = CriterionTie.values();
+		for (int i = 0; i < ties.length; i++) {
+			if (ties[i].name().equalsIgnoreCase(name)) {
+				return ties[i];
+			}
+		}
+		return null;
+	}
+
+	// a JSON criterion in a line, such as "∧ proband.birthYear LE 1966"
+	private static String criterionText(JsonObject criterion, CriterionTie tie) {
+		StringBuilder text = new StringBuilder(tie == CriterionTie.AND ? "∧" : tie == CriterionTie.OR ? "∨" : "");
 		Iterator<Map.Entry<String, JsonElement>> it = criterion.entrySet().iterator();
 		while (it.hasNext()) {
 			Map.Entry<String, JsonElement> member = it.next();
-			if ("position".equals(member.getKey()) || member.getValue() == null || !member.getValue().isJsonPrimitive()) {
+			if ("position".equals(member.getKey()) || "tie".equals(member.getKey()) || "tieId".equals(member.getKey()) || member.getValue() == null
+					|| !member.getValue().isJsonPrimitive()) {
 				continue;
 			}
 			String value = member.getValue().getAsString();
-			if ("tie".equals(member.getKey())) {
-				value = CriterionTie.AND.name().equals(value) ? "∧" : CriterionTie.OR.name().equals(value) ? "∨" : "";
-			}
 			if (!value.isEmpty()) {
 				text.append(text.length() == 0 ? "" : " ").append(value);
 			}
@@ -2229,6 +2301,11 @@ public class QueryTextTools {
 		return text.toString();
 	}
 
+	/**
+	 * The set tokens of an expression. Within a criterion, parentheses and set operators are taken like the criterion parser
+	 * takes them in a value: a ( opens a level of the value, a ) closes it or, on its own level, ends the value only at the end of
+	 * the line, and ∩, ∪, ∖ or a placeholder end it only after a space or a parenthesis.
+	 */
 	private static void addSetTokens(List<String> tokens, List<String> texts, String text) {
 		Iterator<String> it = Arrays.asList(text.split("\n")).iterator();
 		while (it.hasNext()) {
@@ -2236,31 +2313,65 @@ public class QueryTextTools {
 			if (line.isEmpty() || line.startsWith("#")) {
 				continue;
 			}
-			Matcher matcher = SET_TOKEN.matcher(line);
-			int end = 0;
-			while (matcher.find()) {
-				if (!line.substring(end, matcher.start()).trim().isEmpty()) {
-					tokens.add("");
-					texts.add(line.substring(end, matcher.start()).trim());
+			int criterionStart = -1;
+			int depth = 0;
+			int i = 0;
+			while (i < line.length()) {
+				char c = line.charAt(i);
+				Matcher placeholder = FACET_PLACEHOLDER.matcher(line).region(i, line.length());
+				boolean tieStart = c == '∩' || c == '∪' || c == '∖' || placeholder.lookingAt();
+				if (criterionStart >= 0) {
+					boolean boundary = i > criterionStart && isValueBoundary(line.charAt(i - 1));
+					if (c == '(') {
+						depth++;
+					} else if (c == ')' && depth > 0) {
+						depth--;
+					} else if ((c == ')' && closesAtEndOfLine(line, i)) || (depth == 0 && boundary && tieStart)) {
+						tokens.add("");
+						texts.add(line.substring(criterionStart, i).trim());
+						criterionStart = -1;
+						continue;
+					}
+					i++;
+				} else if (Character.isWhitespace(c)) {
+					i++;
+				} else if (c == '(' || c == ')' || c == '∩' || c == '∪' || c == '∖') {
+					tokens.add(String.valueOf(c));
+					texts.add("");
+					i++;
+				} else if (tieStart) {
+					TreeSet<String> exclusions = new TreeSet<String>();
+					Matcher exclusionMatcher = BRANCH_EXCLUSION.matcher(placeholder.group(2));
+					while (exclusionMatcher.find()) {
+						exclusions.add(exclusionMatcher.group(1).toUpperCase(Locale.ROOT));
+					}
+					tokens.add((placeholder.group(1).toUpperCase(Locale.ROOT) + " " + String.join(" ", exclusions)).trim());
+					texts.add("");
+					i = placeholder.end();
+				} else {
+					criterionStart = i;
+					depth = 0;
 				}
-				end = matcher.end();
-				texts.add("");
-				if (matcher.group(1) == null) {
-					tokens.add(matcher.group());
-					continue;
-				}
-				TreeSet<String> exclusions = new TreeSet<String>();
-				Matcher exclusionMatcher = BRANCH_EXCLUSION.matcher(matcher.group(2));
-				while (exclusionMatcher.find()) {
-					exclusions.add(exclusionMatcher.group(1).toUpperCase(Locale.ROOT));
-				}
-				tokens.add((matcher.group(1).toUpperCase(Locale.ROOT) + " " + String.join(" ", exclusions)).trim());
 			}
-			if (!line.substring(end).trim().isEmpty()) {
+			if (criterionStart >= 0) {
 				tokens.add("");
-				texts.add(line.substring(end).trim());
+				texts.add(line.substring(criterionStart).trim());
 			}
 		}
+	}
+
+	private static boolean isValueBoundary(char c) {
+		return Character.isWhitespace(c) || c == '<' || c == '(' || c == ')' || c == '>' || c == '=' || c == '!' || c == '#';
+	}
+
+	private static boolean closesAtEndOfLine(String line, int parenthesis) {
+		for (int i = parenthesis + 1; i < line.length(); i++) {
+			char c = line.charAt(i);
+			if (c != ')' && c != ' ' && c != '\t') {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**
