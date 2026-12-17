@@ -65,12 +65,12 @@
 				process="@this"
 				name="expandInventoryTreeNode"
 				actionListener="#{inventoryBean.expandNode()}"
-				update="inventory_tree" />
+				update="inventory_tree,inventory_messages" />
 			<p:remoteCommand
 				process="@this"
 				name="expandInventoryTreeAncestors"
 				actionListener="#{inventoryBean.expandAncestors()}"
-				update="inventory_tree" />
+				update="inventory_tree,inventory_messages" />
 			<h:panelGrid
 				columns="2"
 				cellpadding="0"
@@ -114,7 +114,7 @@
 						<p:treeNode type="#{applicationScopeBean.moreNodeType}">
 							<span
 								class="ctsms-tree-node-marker"
-								onclick="expandInventoryTreeNode(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('INVENTORY_ID')}:#{inventory.id}}));"> <h:outputText
+								onclick="expandInventoryTreeNode(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('TREE_NODE_MARKER_ID')}:#{inventory.markerId}}));"> <h:outputText
 									value="#{inventory.label}" />
 							</span>
 						</p:treeNode>
@@ -363,7 +363,7 @@
 							</h:panelGrid>
 							<p:message for="parent" />
 						</h:panelGrid>
-						<p:messages />
+						<p:messages id="inventory_messages" />
 						<p:toolbar>
 							<p:toolbarGroup align="left">
 								<h:outputText

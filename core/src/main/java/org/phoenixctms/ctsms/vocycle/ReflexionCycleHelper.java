@@ -152,6 +152,18 @@ public abstract class ReflexionCycleHelper<A, AVO> extends CycleHelperBase<A, AV
 
 	protected abstract void setParent(AVO target, AVO parentVO);
 
+	/**
+	 * Whether parents other than the one the graph was entered from are loaded. With several parents per entity, the other parents of the children,
+	 * their children and so on would use up the instance limit, although only children were requested.
+	 */
+	protected boolean loadFurtherParents() {
+		return true;
+	}
+
+	protected boolean loadFurtherChildren() {
+		return true;
+	}
+
 	protected void throwGraphLoopException(List<A> path) throws ServiceException {
 	}
 
@@ -186,6 +198,9 @@ public abstract class ReflexionCycleHelper<A, AVO> extends CycleHelperBase<A, AV
 				while (it.hasNext()) {
 					A parent = it.next();
 					if (!voMapContainsKey(getEntityId(parent), voMap)) {
+						if (!loadFurtherParents()) {
+							continue;
+						}
 						this.toVOHelper(parent, newVO(), voMap, reflexionDepth == null ? null : reflexionDepth.towardsParent());
 					}
 					AVO parentVO = voMapGet(getEntityId(parent), voMap);
@@ -225,6 +240,9 @@ public abstract class ReflexionCycleHelper<A, AVO> extends CycleHelperBase<A, AV
 				while (it.hasNext()) {
 					A child = it.next();
 					if (!voMapContainsKey(getEntityId(child), voMap)) {
+						if (!loadFurtherChildren()) {
+							continue;
+						}
 						this.toVOHelper(child, newVO(), voMap, reflexionDepth == null ? null : reflexionDepth.towardsChildren());
 					}
 					AVO childVO = voMapGet(getEntityId(child), voMap);

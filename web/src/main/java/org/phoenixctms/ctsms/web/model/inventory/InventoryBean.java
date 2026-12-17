@@ -266,14 +266,16 @@ public class InventoryBean extends ManagedBeanBase {
 		return false;
 	}
 
-	private void buildInventoryTree(InventoryOutVO top, int distance, Integer maxDepth) {
+	private void buildInventoryTree(InventoryOutVO top, InventoryOutVO inventory, Integer maxDepth) {
 		TreeNode container = inventoryRoot;
-		if (hasMoreAncestors(top, distance)) {
+		if (hasMoreAncestors(top, getAncestorDistance(inventory, top))) {
 			container = TreeNodeMarkers.createAncestorsNode(inventoryRoot, top.getId());
 		}
-		inventoryOutVOtoTreeNode(top, container, out, new ArrayList<IDVOTreeNode>(),
-				Settings.getIntNullable(SettingCodes.GRAPH_MAX_INVENTORY_INSTANCES, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_INVENTORY_INSTANCES),
-				maxDepth, null, 0);
+		Integer maxInstances = Settings.getIntNullable(SettingCodes.GRAPH_MAX_INVENTORY_INSTANCES, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_INVENTORY_INSTANCES);
+		inventoryOutVOtoTreeNode(top, container, out, new ArrayList<IDVOTreeNode>(), maxInstances, maxDepth, null, 0);
+		// the instance limit can be reached before the branch of the entity itself
+		TreeNodeMarkers.ensureNode(inventoryRoot, inventory, InventoryOutVO::getParent,
+				(vo, parent) -> inventoryOutVOtoTreeNode(vo, parent, out, new ArrayList<IDVOTreeNode>(), maxInstances, maxDepth, null, 0));
 	}
 
 	private void appendMoreNodes(TreeNode node) {
@@ -281,9 +283,9 @@ public class InventoryBean extends ManagedBeanBase {
 	}
 
 	public void expandNode() {
-		Long inventoryId = WebUtil.getLongParamValue(GetParamNames.INVENTORY_ID);
-		IDVOTreeNode node = TreeNodeMarkers.findNode(inventoryRoot, inventoryId);
+		IDVOTreeNode node = TreeNodeMarkers.findMarkedNode(inventoryRoot, WebUtil.getLongParamValue(GetParamNames.TREE_NODE_MARKER_ID));
 		if (node != null) {
+			Long inventoryId = CommonUtil.getVOId(node.getData());
 			Integer maxInstances = TreeNodeMarkers.getExpandMaxInstances(
 					Settings.getIntNullable(SettingCodes.GRAPH_MAX_INVENTORY_INSTANCES, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_INVENTORY_INSTANCES),
 					((InventoryOutVO) node.getData()).getChildrenCount());
@@ -297,6 +299,7 @@ public class InventoryBean extends ManagedBeanBase {
 				if (expanded != null) {
 					TreeNodeMarkers.detach(expanded);
 					TreeNodeMarkers.attach(expanded, parent, index);
+					TreeNodeMarkers.keepNodes(node, expanded, inventory.getChildrenCount());
 					appendMoreNodes(expanded);
 					expanded.setExpanded(true);
 				} else {
@@ -318,12 +321,13 @@ public class InventoryBean extends ManagedBeanBase {
 			try {
 				InventoryOutVO inventory = WebUtil.getServiceLocator().getInventoryService().getInventory(WebUtil.getAuthentication(), inventoryId,
 						Settings.getIntNullable(SettingCodes.GRAPH_MAX_INVENTORY_INSTANCES, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_INVENTORY_INSTANCES),
-						Settings.getIntNullable(SettingCodes.GRAPH_MAX_INVENTORY_PARENT_DEPTH, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_INVENTORY_PARENT_DEPTH),
+						TreeNodeMarkers.getExpandParentDepth(
+								Settings.getIntNullable(SettingCodes.GRAPH_MAX_INVENTORY_PARENT_DEPTH, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_INVENTORY_PARENT_DEPTH)),
 						0);
 				InventoryOutVO top = findInventoryRoot(inventory);
 				TreeNodeMarkers.detach(topNode);
 				inventoryRoot.getChildren().clear();
-				buildInventoryTree(top, getAncestorDistance(inventory, top), null);
+				buildInventoryTree(top, inventory, null);
 				IDVOTreeNode placeholder = TreeNodeMarkers.findNode(inventoryRoot, inventoryId);
 				if (placeholder != null) {
 					TreeNode parent = placeholder.getParent();
@@ -501,7 +505,7 @@ public class InventoryBean extends ManagedBeanBase {
 				maxDepth = null;
 			}
 			InventoryOutVO top = findInventoryRoot(out);
-			buildInventoryTree(top, getAncestorDistance(out, top), maxDepth);
+			buildInventoryTree(top, out, maxDepth);
 			appendMoreNodes(inventoryRoot);
 		} else {
 			IDVOTreeNode loose = new IDVOTreeNode(createInventoryOutFromIn(in), inventoryRoot);

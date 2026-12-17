@@ -28,12 +28,12 @@
 				process="@this"
 				name="expandUserTreeNode"
 				actionListener="#{userBean.expandNode()}"
-				update="user_tree" />
+				update="user_tree,user_messages" />
 			<p:remoteCommand
 				process="@this"
 				name="expandUserTreeAncestors"
 				actionListener="#{userBean.expandAncestors()}"
-				update="user_tree" />
+				update="user_tree,user_messages" />
 				
 			<p:remoteCommand
 				process="@this"
@@ -91,7 +91,7 @@
 						<p:treeNode type="#{applicationScopeBean.moreNodeType}">
 							<span
 								class="ctsms-tree-node-marker"
-								onclick="expandUserTreeNode(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('USER_ID')}:#{user.id}}));"> <h:outputText
+								onclick="expandUserTreeNode(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('TREE_NODE_MARKER_ID')}:#{user.markerId}}));"> <h:outputText
 									value="#{user.label}" />
 							</span>
 						</p:treeNode>

@@ -333,9 +333,9 @@ public class CourseBean extends ManagedBeanBase implements VariablePeriodSelecto
 	}
 
 	private void expandNode(boolean preceding) {
-		Long courseId = WebUtil.getLongParamValue(GetParamNames.COURSE_ID);
-		IDVOTreeNode node = TreeNodeMarkers.findNode(preceding ? precedingCoursesRoot : renewalsRoot, courseId);
+		IDVOTreeNode node = TreeNodeMarkers.findMarkedNode(preceding ? precedingCoursesRoot : renewalsRoot, WebUtil.getLongParamValue(GetParamNames.TREE_NODE_MARKER_ID));
 		if (node != null) {
+			Long courseId = CommonUtil.getVOId(node.getData());
 			CourseOutVO vo = (CourseOutVO) node.getData();
 			Integer maxInstances = TreeNodeMarkers.getExpandMaxInstances(
 					Settings.getIntNullable(SettingCodes.GRAPH_MAX_COURSE_INSTANCES, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_COURSE_INSTANCES),
@@ -355,6 +355,7 @@ public class CourseBean extends ManagedBeanBase implements VariablePeriodSelecto
 				if (expanded != null) {
 					TreeNodeMarkers.detach(expanded);
 					TreeNodeMarkers.attach(expanded, parent, index);
+					TreeNodeMarkers.keepNodes(node, expanded, preceding ? course.getPrecedingCoursesCount() : course.getRenewalsCount());
 					appendMoreNodes(expanded, preceding);
 					expanded.setExpanded(true);
 				} else {

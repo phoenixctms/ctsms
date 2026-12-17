@@ -47,10 +47,10 @@
 				update="preceding_course_tree,renewal_tree,course_input" />
 			<p:remoteCommand process="@this" name="expandPrecedingCourseTreeNode"
 				actionListener="#{courseBean.expandPrecedingCourseNode()}"
-				update="preceding_course_tree" />
+				update="preceding_course_tree,course_messages" />
 			<p:remoteCommand process="@this" name="expandRenewalTreeNode"
 				actionListener="#{courseBean.expandRenewalNode()}"
-				update="renewal_tree" />
+				update="renewal_tree,course_messages" />
 			<h:panelGrid columns="2" cellpadding="0"
 				styleClass="ctsms-content-panelgrid ctsms-content-panelgrid-maxheight"
 				columnClasses="ctsms-course-tree-column,ctsms-course-input-column">
@@ -93,7 +93,7 @@
 							</p:treeNode>
 							<p:treeNode type="#{applicationScopeBean.moreNodeType}">
 								<span class="ctsms-tree-node-marker"
-									onclick="expandPrecedingCourseTreeNode(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('COURSE_ID')}:#{course.id}}));">
+									onclick="expandPrecedingCourseTreeNode(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('TREE_NODE_MARKER_ID')}:#{course.markerId}}));">
 									<h:outputText value="#{course.label}" />
 								</span>
 							</p:treeNode>
@@ -129,7 +129,7 @@
 							</p:treeNode>
 							<p:treeNode type="#{applicationScopeBean.moreNodeType}">
 								<span class="ctsms-tree-node-marker"
-									onclick="expandRenewalTreeNode(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('COURSE_ID')}:#{course.id}}));">
+									onclick="expandRenewalTreeNode(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('TREE_NODE_MARKER_ID')}:#{course.markerId}}));">
 									<h:outputText value="#{course.label}" />
 								</span>
 							</p:treeNode>
@@ -716,7 +716,7 @@
 								</h:panelGrid>
 							</h:panelGrid>
 						</p:fieldset>
-						<p:messages />
+						<p:messages id="course_messages" />
 						<p:toolbar>
 							<p:toolbarGroup align="left">
 								<h:outputText styleClass="ctsms-toolbar-text"

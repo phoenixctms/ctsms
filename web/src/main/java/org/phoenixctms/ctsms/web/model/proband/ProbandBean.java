@@ -893,9 +893,9 @@ public class ProbandBean extends ManagedBeanBase implements SexSelectorListener 
 	}
 
 	private void expandNode(boolean parents) {
-		Long probandId = WebUtil.getLongParamValue(GetParamNames.PROBAND_ID);
-		IDVOTreeNode node = TreeNodeMarkers.findNode(parents ? parentsRoot : childrenRoot, probandId);
+		IDVOTreeNode node = TreeNodeMarkers.findMarkedNode(parents ? parentsRoot : childrenRoot, WebUtil.getLongParamValue(GetParamNames.TREE_NODE_MARKER_ID));
 		if (node != null) {
+			Long probandId = CommonUtil.getVOId(node.getData());
 			ProbandOutVO vo = (ProbandOutVO) node.getData();
 			Integer maxInstances = TreeNodeMarkers.getExpandMaxInstances(
 					Settings.getIntNullable(SettingCodes.GRAPH_MAX_PROBAND_INSTANCES, Bundle.SETTINGS, DefaultSettings.GRAPH_MAX_PROBAND_INSTANCES),
@@ -915,6 +915,7 @@ public class ProbandBean extends ManagedBeanBase implements SexSelectorListener 
 				if (expanded != null) {
 					TreeNodeMarkers.detach(expanded);
 					TreeNodeMarkers.attach(expanded, parent, index);
+					TreeNodeMarkers.keepNodes(node, expanded, parents ? proband.getParentsCount() : proband.getChildrenCount());
 					appendMoreNodes(expanded, parents);
 					expanded.setExpanded(true);
 				} else {

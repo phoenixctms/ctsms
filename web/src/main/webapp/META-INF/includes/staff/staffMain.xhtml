@@ -62,10 +62,10 @@
 				update="staff_tree,staff_input" />
 			<p:remoteCommand process="@this" name="expandStaffTreeNode"
 				actionListener="#{staffBean.expandNode()}"
-				update="staff_tree" />
+				update="staff_tree,staff_messages" />
 			<p:remoteCommand process="@this" name="expandStaffTreeAncestors"
 				actionListener="#{staffBean.expandAncestors()}"
-				update="staff_tree" />
+				update="staff_tree,staff_messages" />
 			<h:panelGrid columns="2" cellpadding="0"
 				styleClass="ctsms-content-panelgrid ctsms-content-panelgrid-maxheight"
 				columnClasses="ctsms-staff-tree-column,ctsms-staff-input-column">
@@ -102,7 +102,7 @@
 						</p:treeNode>
 						<p:treeNode type="#{applicationScopeBean.moreNodeType}">
 							<span class="ctsms-tree-node-marker"
-								onclick="expandStaffTreeNode(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('STAFF_ID')}:#{staff.id}}));">
+								onclick="expandStaffTreeNode(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('TREE_NODE_MARKER_ID')}:#{staff.markerId}}));">
 								<h:outputText value="#{staff.label}" />
 							</span>
 						</p:treeNode>
@@ -602,7 +602,7 @@
 							</h:panelGrid>
 							<p:message for="parent" />
 						</h:panelGrid>
-						<p:messages for="inputMessages"/>
+						<p:messages id="staff_messages" for="inputMessages"/>
 						<p:toolbar>
 							<p:toolbarGroup align="left">
 								<h:outputText styleClass="ctsms-toolbar-text"

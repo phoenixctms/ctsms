@@ -96,10 +96,10 @@
 				update="parent_tree,child_tree,proband_input" />
 			<p:remoteCommand process="@this" name="expandProbandParentTreeNode"
 				actionListener="#{probandBean.expandParentNode()}"
-				update="parent_tree" />
+				update="parent_tree,proband_messages" />
 			<p:remoteCommand process="@this" name="expandProbandChildTreeNode"
 				actionListener="#{probandBean.expandChildNode()}"
-				update="child_tree" />
+				update="child_tree,proband_messages" />
 			<p:remoteCommand process="@this" name="mergeProband"
 				actionListener="#{probandBean.merge}"
 				oncomplete="handleProbandChanged(xhr, status, args)"
@@ -148,7 +148,7 @@
 							</p:treeNode>
 							<p:treeNode type="#{applicationScopeBean.moreNodeType}">
 								<span class="ctsms-tree-node-marker"
-									onclick="expandProbandParentTreeNode(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('PROBAND_ID')}:#{proband.id}}));">
+									onclick="expandProbandParentTreeNode(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('TREE_NODE_MARKER_ID')}:#{proband.markerId}}));">
 									<h:outputText value="#{proband.label}" />
 								</span>
 							</p:treeNode>
@@ -184,7 +184,7 @@
 							</p:treeNode>
 							<p:treeNode type="#{applicationScopeBean.moreNodeType}">
 								<span class="ctsms-tree-node-marker"
-									onclick="expandProbandChildTreeNode(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('PROBAND_ID')}:#{proband.id}}));">
+									onclick="expandProbandChildTreeNode(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('TREE_NODE_MARKER_ID')}:#{proband.markerId}}));">
 									<h:outputText value="#{proband.label}" />
 								</span>
 							</p:treeNode>
@@ -798,7 +798,7 @@
 								</p:dataList>
 							</h:panelGrid>
 						</p:fieldset>
-						<p:messages for="inputMessages"/>
+						<p:messages id="proband_messages" for="inputMessages"/>
 						<p:toolbar id="toolbar">
 							<p:toolbarGroup align="left">
 								<h:outputText styleClass="ctsms-toolbar-text"
