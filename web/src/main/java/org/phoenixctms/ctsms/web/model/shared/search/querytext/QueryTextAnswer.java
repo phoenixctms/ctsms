@@ -1,6 +1,7 @@
 package org.phoenixctms.ctsms.web.model.shared.search.querytext;
 
 import java.util.Iterator;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -16,8 +17,8 @@ import org.phoenixctms.ctsms.web.bundle.Labels;
  */
 public final class QueryTextAnswer {
 
-	private static final String QUERY_SYMBOLS = "∧∨∩∪∖";
-	private static final Pattern QUERY_COMPARISON = Pattern.compile("\\S\\s+(=|<>|!=|<=|>=|<|>)\\s+\\S");
+	// the first line of a query that does not start with a criterion: a parenthesis of its own, a JSON array, a facet placeholder or a comment
+	private static final Pattern QUERY_START = Pattern.compile("[(\\s]+|\\[\\s*(?:[\\]{\"].*|//.*)?|\\{\\s*F\\d+[^}]*\\}\\s*|(?:#|//).*", Pattern.CASE_INSENSITIVE);
 	private static final int FLAGS = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.MULTILINE;
 	// the colon after a heading, also the full-width one of Chinese and Japanese
 	private static final String COLON = "[ \\t]*[:\\uFF1A]";
@@ -69,6 +70,16 @@ public final class QueryTextAnswer {
 	private final String note;
 	private String title;
 	private String description;
+
+	/**
+	 * This answer with another query text, such as the one with its facet placeholders replaced.
+	 */
+	QueryTextAnswer withQuery(String text) {
+		QueryTextAnswer result = new QueryTextAnswer(text, note);
+		result.title = title;
+		result.description = description;
+		return result;
+	}
 
 	private QueryTextAnswer(String query, String note) {
 		this.query = query == null ? "" : query;
@@ -162,7 +173,12 @@ public final class QueryTextAnswer {
 		return result.toString();
 	}
 
-	public static QueryTextAnswer parse(String answer) {
+	/**
+	 * Splits an answer of the model.
+	 *
+	 * @param criterion tells whether a line starts with a criterion of the search, i.e. a property name and one of its operators
+	 */
+	public static QueryTextAnswer parse(String answer, Predicate<String> criterion) {
 		// the title and description lines go anywhere in the answer, also after a code fence, and must not end up in the query or the note
 		String visible = afterThinking(answer);
 		String title = findTitle(visible);
@@ -175,13 +191,13 @@ public final class QueryTextAnswer {
 			return empty;
 		}
 		text = Headings.DESCRIPTION_LINE.matcher(Headings.TITLE_LINE.matcher(text).replaceAll("")).replaceAll("").trim();
-		QueryTextAnswer result = parseQueryAndNote(text);
+		QueryTextAnswer result = parseQueryAndNote(text, criterion);
 		result.title = title;
 		result.description = description;
 		return result;
 	}
 
-	private static QueryTextAnswer parseQueryAndNote(String text) {
+	private static QueryTextAnswer parseQueryAndNote(String text, Predicate<String> criterion) {
 		if (CommonUtil.isEmptyString(text)) {
 			return new QueryTextAnswer("", null);
 		}
@@ -198,7 +214,7 @@ public final class QueryTextAnswer {
 			while (lineStart > 0 && lineStart < rest.length()) {
 				int lineEnd = rest.indexOf('\n', lineStart);
 				String line = (lineEnd < 0 ? rest.substring(lineStart) : rest.substring(lineStart, lineEnd)).trim();
-				if (looksLikeQuery(line)) {
+				if (looksLikeQuery(line, criterion)) {
 					query = rest.substring(lineStart).trim();
 					rest = rest.substring(0, lineStart);
 					break;
@@ -215,22 +231,13 @@ public final class QueryTextAnswer {
 		return Headings.NOTE_START.matcher(text).lookingAt();
 	}
 
-	// a query line has a tie symbol, a comparison between spaces such as On proband list of trial = StudyA, a facet placeholder,
-	// or starts with a parenthesis, a JSON array, a bracketed criterion or a comment
-	private static boolean looksLikeQuery(String text) {
+	// prose and lists of a note also hold comparisons, parentheses and tie symbols, such as - HbA1c >= 8 could not be resolved,
+	// so only a line starting with a criterion or with what a query starts with otherwise counts
+	private static boolean looksLikeQuery(String text, Predicate<String> criterion) {
 		if (CommonUtil.isEmptyString(text)) {
 			return false;
 		}
-		char first = text.charAt(0);
-		if (first == '(' || first == '[' || first == '<' || first == '{' || first == '#' || text.startsWith("//")) {
-			return true;
-		}
-		for (int i = 0; i < QUERY_SYMBOLS.length(); i++) {
-			if (text.indexOf(QUERY_SYMBOLS.charAt(i)) >= 0) {
-				return true;
-			}
-		}
-		return QUERY_COMPARISON.matcher(text).find();
+		return QUERY_START.matcher(text).matches() || criterion.test(text.replaceFirst("^[(\\s]+", ""));
 	}
 
 	// reasoning models may put their thinking before the answer

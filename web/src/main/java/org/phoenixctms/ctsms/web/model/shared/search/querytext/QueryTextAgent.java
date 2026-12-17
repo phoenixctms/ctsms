@@ -446,28 +446,37 @@ public final class QueryTextAgent {
 				// bad tool arguments go back to the model, the tools report their own errors as results
 				.toolArgumentsErrorHandler(ToolArgumentsErrorHandler.sendExceptionMessageToLlm())
 				.toolExecutionErrorHandler(ToolExecutionErrorHandler.failInvocationUnlessVisibleToLlm())
+				// a tool that this search does not have, or a misspelled one, must not end the run
+				.hallucinatedToolNameStrategy(toolCall -> ToolExecutionResultMessage.from(toolCall, tools.unknownToolError(toolCall.name())))
 				.build();
 		addModelStep(run);
 		tools.setReportSteps(true);
 		Thread thread = new Thread(() -> {
 			try {
-				String answer = complete(assistant.generate(request), run, tools);
-				QueryTextAnswer parsed = QueryTextAnswer.parse(answer);
+				QueryTextAnswer answer = QueryTextAnswer.parse(complete(assistant.generate(request), run, tools), tools::isCriterion);
 				// reasoning models sometimes end with their thinking and no answer. Ask to go on with the lookups done so far, also after a
 				// successful parseQuery: the last query that parsed may be a probe, such as a single criterion, and not the query the model meant
-				for (int i = 0; i < MAX_CONTINUE_REQUESTS && isMissingQuery(parsed) && !run.isTruncated() && run.isRunning() && !isBlank(continueRequest); i++) {
+				for (int i = 0; i < MAX_CONTINUE_REQUESTS && isMissingQuery(answer) && !run.isTruncated() && run.isRunning() && !isBlank(continueRequest); i++) {
 					logger.info("query agent    answer without a query, asking the model to continue");
 					run.addStep(QueryTextStep.Kind.INFO, false, null, "search_query_text_step_continue");
-					answer = complete(assistant.generate(continueRequest), run, tools);
-					parsed = QueryTextAnswer.parse(answer);
+					run.setContinued(true);
+					try {
+						answer = QueryTextAnswer.parse(complete(assistant.generate(continueRequest), run, tools), tools::isCriterion);
+					} catch (Exception e) {
+						if (!run.isRunning() || tools.getLastValidText() == null) {
+							throw e;
+						}
+						// the steps show the failed request, the last query that parsed is still worth showing
+						logger.warn("query agent failed to continue, keeping the last checked query", e);
+						break;
+					}
 				}
 				// an answer that was not validated may still name the facet groups by their placeholders
-				answer = tools.expandFacets(answer);
-				parsed = QueryTextAnswer.parse(answer);
+				answer = answer.withQuery(tools.expandFacets(answer.getQuery()));
 				// the panel shows them in a box of their own
 				logger.info("query agent done");
-				logger.debug("query agent    title: {}, description: {}, note: {}", parsed.getTitle(), parsed.getDescription(), parsed.getNote());
-				run.done(answer, parsed.getTitle(), parsed.getDescription(), parsed.getNote(), tools.getLastValidText(), tools.getLastValidCriterions());
+				logger.debug("query agent    title: {}, description: {}, note: {}", answer.getTitle(), answer.getDescription(), answer.getNote());
+				run.done(answer, tools.getLastValidText(), tools.getLastValidCriterions());
 			} catch (Exception e) {
 				if (run.getStatus() == QueryTextRun.Status.CANCELLED) {
 					// cancelling interrupts the model request, which is no failure

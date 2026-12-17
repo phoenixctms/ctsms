@@ -1648,7 +1648,7 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 	}
 
 	public String getQueryTextPrompt() {
-		return buildQueryTextPrompt(false);
+		return buildQueryTextPrompt(null);
 	}
 
 	public void setQueryTextPrompt(String queryTextPrompt) {
@@ -1691,8 +1691,9 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 		try {
 			// the prompt needs the faces context, so it is built here and not in the worker thread.
 			// the worker gets its own copy of the session auth, as the session bean hands out copies only
-			QueryTextAgent.start(buildQueryTextPrompt(true), queryText, Labels.getStringLocalized("search_query_text_agent_continue"), new QueryTextTools(WebUtil.getAuthentication(), getDBModule(), maxCriterions,
-					propertyVOsMap == null ? null : new ArrayList<CriterionPropertyVO>(propertyVOsMap.values()), QUERY_TEXT_FORMAT_JSON.equals(queryTextFormat)), run);
+			QueryTextTools tools = new QueryTextTools(WebUtil.getAuthentication(), getDBModule(), maxCriterions,
+					propertyVOsMap == null ? null : new ArrayList<CriterionPropertyVO>(propertyVOsMap.values()), QUERY_TEXT_FORMAT_JSON.equals(queryTextFormat));
+			QueryTextAgent.start(buildQueryTextPrompt(tools), queryText, Labels.getStringLocalized("search_query_text_agent_continue"), tools, run);
 		} catch (Exception e) {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, Labels.getMessageLocalized("search_query_text_llm_failed",
 					e.getMessage() != null ? e.getMessage() : e.getClass().getName()));
@@ -1796,11 +1797,11 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 	private boolean applyGeneratedQueryText(QueryTextRun run) {
 		// the prompt makes the model validate its final query, so the last accepted text is the answer.
 		// it was parsed by the agent already, which can take long when values are looked up by name
-		QueryTextAnswer answer = QueryTextAnswer.parse(run.getAnswer());
-		String note = !CommonUtil.isEmptyString(run.getNote()) ? run.getNote() : answer.getNote();
+		QueryTextAnswer answer = run.getAnswer();
+		String note = answer.getNote();
 		// only a complete answer that is just a note (nothing resolved) drops the last accepted text,
-		// an empty or cut off answer after a successful parseQuery still keeps it
-		boolean noteOnly = CommonUtil.isEmptyString(answer.getQuery()) && !CommonUtil.isEmptyString(answer.getNote()) && !run.isTruncated();
+		// an empty or cut off answer after a successful parseQuery still keeps it, also if the model then only added its note when asked to go on
+		boolean noteOnly = CommonUtil.isEmptyString(answer.getQuery()) && !CommonUtil.isEmptyString(answer.getNote()) && !run.isTruncated() && !run.isContinued();
 		boolean validated = !noteOnly && !CommonUtil.isEmptyString(run.getLastValidText()) && run.getLastValidCriterions() != null;
 		String result = validated ? run.getLastValidText() : answer.getQuery();
 		if (CommonUtil.isEmptyString(result)) {
@@ -1934,10 +1935,15 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 		return queryTextModulePath(getDBModule());
 	}
 
-	private String buildQueryTextPrompt(boolean agent) {
+	private String buildQueryTextPrompt(QueryTextTools tools) {
+		boolean agent = tools != null;
 		String template;
 		if (agent) {
 			template = Labels.getStringLocalized("search_query_text_agent_prompt_template");
+			if (!tools.hasLookupProperties()) {
+				// the line on looking up property values names a tool that this search does not get
+				template = template.replaceAll("(?m)^.*" + QueryTextTools.SEARCH_PROPERTY_VALUES + ".*\\R?", "");
+			}
 		} else {
 			template = Settings.getString(SettingCodes.QUERY_TEXT_LLM_PROMPT_TEMPLATE, Bundle.SETTINGS, DefaultSettings.QUERY_TEXT_LLM_PROMPT_TEMPLATE);
 			if (CommonUtil.isEmptyString(template)) {
@@ -2259,20 +2265,38 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 			}
 			return listed;
 		}
-		String hint = queryTextScalarHint(propertyVO.getValueType());
+		String hint = queryTextScalarHint(propertyVO);
 		if (json) {
 			return queryTextValueField(propertyVO.getValueType()) + " " + hint;
 		}
 		return hint;
 	}
 
-	private String queryTextScalarHint(CriterionValueType type) {
+	private String queryTextScalarHint(CriterionPropertyVO propertyVO) {
+		CriterionValueType type = propertyVO.getValueType();
 		String hint = queryTextScalarTypeHint(type);
 		// an encrypted value, such as a proband's date of birth, compares only exactly: no ranges, so the model does not try > or like
 		if (type != null && type.name().endsWith("_HASH")) {
-			hint = hint + " (" + Labels.getStringLocalized("search_query_text_prompt_value_hash") + ")";
+			hint = hint + " (" + Labels.getStringLocalized(isQueryTextLike(propertyVO) ? "search_query_text_prompt_value_hash_like" : "search_query_text_prompt_value_hash") + ")";
 		}
 		return hint;
+	}
+
+	// the like operators of an encrypted text compare the hashes of the value and of its parts, so they take no wildcards
+	private boolean isQueryTextLike(CriterionPropertyVO propertyVO) {
+		ArrayList<SelectItem> restrictions = restrictionsMap == null ? null : restrictionsMap.get(propertyVO.getId());
+		if (restrictions == null || restrictionVOsMap == null) {
+			return false;
+		}
+		Iterator<SelectItem> it = restrictions.iterator();
+		while (it.hasNext()) {
+			org.phoenixctms.ctsms.enumeration.CriterionRestriction restriction = restrictionVOsMap.get(Long.valueOf(it.next().getValue().toString()));
+			if (org.phoenixctms.ctsms.enumeration.CriterionRestriction.LIKE.equals(restriction)
+					|| org.phoenixctms.ctsms.enumeration.CriterionRestriction.ILIKE.equals(restriction)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private String queryTextScalarTypeHint(CriterionValueType type) {
