@@ -555,6 +555,9 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 		}
 	}
 
+	// a negative limit stands for no limit
+	private final static Integer NO_LIMIT = -1;
+
 	private static PSFVO createNameFilter(String property, String value) {
 		PSFVO psf = new PSFVO();
 		psf.setUpdateRowCount(false);
@@ -576,7 +579,8 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 		}
 		try {
 			Long id = findEntityIdByName(entityName, findEntityCandidates(entityName, value), value, getNameMethodName);
-			if (id != null) {
+			if (id != null || "VisitScheduleItem".equals(entityName)) {
+				// the names of visit schedule items are not translated, and converting all of them can take minutes
 				return id;
 			}
 			// a name that is not the stored key, e.g. a translated one, is only found by converting all
@@ -589,12 +593,22 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 	}
 
 	/**
-	 * The entities whose name column contains the name, so a query naming many input fields does not convert every input field for each of them.
-	 * Null if the entity has no such column.
+	 * The entities that can have the name by their name columns, so a query naming many input fields does not convert every input field for
+	 * each of them. Null if the entity has no such columns.
 	 */
 	private Collection findEntityCandidates(String entityName, String value) {
 		if ("InputField".equals(entityName)) {
 			return inputFieldDao.findById(null, createNameFilter("nameL10nKey", value));
+		}
+		if ("VisitScheduleItem".equals(entityName)) {
+			// <group>:<visit>:<token>
+			Collection items = visitScheduleItemDao.findVisitScheduleItems(null, value, NO_LIMIT);
+			int separator = value.lastIndexOf(':');
+			if (items.isEmpty() && separator >= 0) {
+				// a token that contains the separator
+				items = visitScheduleItemDao.findVisitScheduleItems(null, value.substring(separator + 1), NO_LIMIT);
+			}
+			return items;
 		}
 		return null;
 	}
