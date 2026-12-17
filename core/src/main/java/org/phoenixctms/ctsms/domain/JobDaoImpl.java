@@ -770,8 +770,10 @@ public class JobDaoImpl
 				typeCriteria.add(Restrictions.eq("monthly", monthly.booleanValue()));
 			}
 		}
+		// PROCESSING too: the job dispatcher skips a job that is running, and restarts one whose process is gone
 		jobCriteria.add(Restrictions.in("status", new Object[] {
 				JobStatus.CREATED,
+				JobStatus.PROCESSING,
 				JobStatus.FAILED,
 				JobStatus.OK
 		}));
