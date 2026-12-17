@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -80,7 +81,11 @@ public class QueryTextTools {
 	private static final int MAX_CHECKED_INPUT_FIELDS = 100;
 	private static final int MAX_SELECTION_VALUES = 50;
 	private static final int MAX_OPTION_MATCHES = 500;
-	private static final int TEXT_VALUE_PAGES = 5;
+	// the pages read to find the fields storing a text
+	private static final int MAX_TEXT_VALUE_PAGES = 20;
+	// the stored texts read to tell the ways a term is written
+	private static final int MAX_TEXT_VALUES = 500;
+	private static final String FIRST_LINE_VALUE_SUFFIX = "truncatedStringValue";
 	private static final String TEXT_VALUE_SUFFIX = "stringValue";
 	private static final String SELECTION_VALUE_SUFFIX = "selectionValues.value";
 	private static final String BOOLEAN_VALUE_SUFFIX = "booleanValue";
@@ -546,42 +551,70 @@ public class QueryTextTools {
 	 */
 	private StringBuilder textValueFields(FieldCollection collection, String valuePart) throws AuthenticationException {
 		StringBuilder fields = new StringBuilder();
-		Iterator<InputFieldOutVO> it = textValueFieldMap(collection, valuePart).values().iterator();
+		LinkedHashMap<Long, InputFieldOutVO> found = new LinkedHashMap<Long, InputFieldOutVO>();
+		boolean complete = collectTextValueFields(found, collection, valuePart, MAX_INPUT_FIELDS);
+		Iterator<InputFieldOutVO> it = found.values().iterator();
 		while (it.hasNext()) {
 			appendLine(fields, "  " + it.next().getName());
+		}
+		if (!complete) {
+			appendLine(fields, "  ... and more, use a longer text");
 		}
 		return fields;
 	}
 
-	private LinkedHashMap<Long, InputFieldOutVO> textValueFieldMap(FieldCollection collection, String valuePart) throws AuthenticationException {
-		LinkedHashMap<Long, InputFieldOutVO> names = new LinkedHashMap<Long, InputFieldOutVO>();
+	private static PSFVO createTextPsf(PSFVO psf, String filterField, String text) {
+		Map<String, String> filters = new HashMap<String, String>();
+		filters.put(filterField, text);
+		psf.setFilters(filters);
+		return psf;
+	}
+
+	/**
+	 * Adds the fields storing a text in this collection, up to the limit. Returns false if there may be more.
+	 */
+	private boolean collectTextValueFields(LinkedHashMap<Long, InputFieldOutVO> fields, FieldCollection collection, String valuePart, int maxFields)
+			throws AuthenticationException {
 		if (CommonUtil.isEmptyString(valuePart)) {
-			return names;
+			return true;
 		}
 		try {
-			// one row per matching value, so page through the rows to reach distinct fields
-			for (int page = 0; page < TEXT_VALUE_PAGES && names.size() < MAX_INPUT_FIELDS; page++) {
+			// one row per matching value, sorted by field: a field with many values is counted and skipped, so it does not hide the others
+			int first = 0;
+			for (int page = 0; page < MAX_TEXT_VALUE_PAGES; page++) {
 				PSFVO psf = createPsf(collection.textValueFilter, valuePart);
-				psf.setFirst(page * PAGE_SIZE);
+				psf.setFirst(first);
+				psf.setSortField("field.id");
+				psf.setSortOrder(true);
 				Collection<?> items = listCollection(collection, null, psf);
-				if (items == null || items.isEmpty()) {
-					break;
-				}
-				Iterator<?> it = items.iterator();
+				int row = 0;
+				int lastFieldRow = 0;
+				InputFieldOutVO lastField = null;
+				Iterator<?> it = items == null ? Collections.emptyIterator() : items.iterator();
 				while (it.hasNext()) {
 					InputFieldOutVO field = collectionField(it.next());
-					if (field != null && !names.containsKey(field.getId())) {
-						names.put(field.getId(), field);
+					if (field != null && (lastField == null || lastField.getId() != field.getId())) {
+						if (!fields.containsKey(field.getId())) {
+							if (fields.size() >= maxFields) {
+								return false;
+							}
+							fields.put(field.getId(), field);
+						}
+						lastField = field;
+						lastFieldRow = row;
 					}
+					row++;
 				}
-				if (items.size() < PAGE_SIZE) {
-					break;
+				if (row < PAGE_SIZE || lastField == null) {
+					return true;
 				}
+				PSFVO countPsf = createTextPsf(createCountPsf(), collection.textValueFilter, valuePart);
+				first += lastFieldRow + (int) rowCount(listCollection(collection, lastField.getId(), countPsf), countPsf);
 			}
 		} catch (AuthorisationException | ServiceException | IllegalArgumentException e) {
-			// the hints are optional
+			// the fields found so far still help
 		}
-		return names;
+		return false;
 	}
 
 	// the collection of a text or selection value property
@@ -750,6 +783,10 @@ public class QueryTextTools {
 		private String text;
 		private int terms;
 		private boolean incomplete;
+		// a term is in a later line of a text, where its spellings are not looked up
+		private boolean laterLines;
+		// the terms over the limit
+		private final ArrayList<String> leftOutTerms = new ArrayList<String>();
 		// the branches a placeholder of the query leaves out
 		private final HashSet<String> excluded = new HashSet<String>();
 
@@ -768,13 +805,18 @@ public class QueryTextTools {
 				return reportError(COLLECT_FACET, NO_FIELD_COLLECTIONS);
 			}
 			Facet result = buildFacet(facet, terms);
-			// a facet collected again replaces the earlier one
+			// a facet collected again replaces the earlier one, unless nothing matches this time
+			String kept = null;
 			Iterator<Facet> it = facets.iterator();
 			while (it.hasNext()) {
 				Facet earlier = it.next();
 				if (earlier.name.equalsIgnoreCase(result.name)) {
+					if (result.text == null) {
+						kept = earlier.label;
+					} else {
+						it.remove();
+					}
 					result.label = earlier.label;
-					it.remove();
 				}
 			}
 			if (result.label == null) {
@@ -784,6 +826,9 @@ public class QueryTextTools {
 				facets.add(result);
 			}
 			String description = describeFacet(result, true);
+			if (kept != null) {
+				description += "\nthe earlier group of this facet stays, {" + kept + "} still stands for it";
+			}
 			report("search_query_text_step_collect_facet", result.name, count(terms == null ? 0 : terms.size()), count(result.branches.size()), count(result.terms),
 					maxCriterions == null ? "?" : maxCriterions.toString());
 			return description;
@@ -922,8 +967,8 @@ public class QueryTextTools {
 	}
 
 	private Facet buildFacet(String name, List<String> terms) throws AuthenticationException, AuthorisationException, ServiceException {
-		Facet facet = new Facet(CommonUtil.isEmptyString(name) ? "facet" : name.trim());
 		LinkedHashMap<String, String> spellings = new LinkedHashMap<String, String>();
+		ArrayList<String> leftOutTerms = new ArrayList<String>();
 		if (terms != null) {
 			Iterator<String> it = terms.iterator();
 			while (it.hasNext()) {
@@ -931,12 +976,17 @@ public class QueryTextTools {
 				// a single character matches nearly everything
 				if (term != null && term.trim().length() >= MIN_FACET_TERM_LENGTH && term.indexOf('\n') < 0) {
 					String key = term.trim().toLowerCase(Locale.ROOT);
-					if (!spellings.containsKey(key) && spellings.size() < MAX_FACET_TERMS) {
-						spellings.put(key, term.trim());
+					if (spellings.size() < MAX_FACET_TERMS) {
+						spellings.putIfAbsent(key, term.trim());
+					} else if (!spellings.containsKey(key)) {
+						leftOutTerms.add(term.trim());
 					}
 				}
 			}
 		}
+		// without a name, the first term tells the facets apart
+		Facet facet = new Facet(!CommonUtil.isEmptyString(name) ? name.trim() : (spellings.isEmpty() ? "facet" : spellings.values().iterator().next()));
+		facet.leftOutTerms.addAll(leftOutTerms);
 		Iterator<String> it = spellings.values().iterator();
 		while (it.hasNext()) {
 			String term = it.next();
@@ -1053,23 +1103,40 @@ public class QueryTextTools {
 
 	// the text fields storing the term
 	private void collectTexts(Facet facet, String term) throws AuthenticationException, AuthorisationException, ServiceException {
+		boolean wholeWord = isStartStrict(term) || isEndStrict(term);
+		String anywhere = "%" + term + "%";
+		boolean partial = false;
+		LinkedHashSet<String> patterns = new LinkedHashSet<String>();
+		if (wholeWord && hasTextCollection()) {
+			partial = addWordPatterns(facet, patterns, term);
+		}
 		FieldCollection[] collections = FieldCollection.values();
 		for (int i = 0; i < collections.length; i++) {
-			CriterionPropertyVO textProperty = findProperty(collections[i].valuePrefix + TEXT_VALUE_SUFFIX);
-			if (findProperty(collections[i].fieldProperty) == null || textProperty == null) {
+			if (!isTextCollection(collections[i])) {
 				continue;
 			}
-			List<String> patterns = likePatterns(textProperty, term);
-			if (patterns.isEmpty()) {
+			LinkedHashMap<Long, InputFieldOutVO> fields = new LinkedHashMap<Long, InputFieldOutVO>();
+			if (!collectTextValueFields(fields, collections[i], term, MAX_CHECKED_INPUT_FIELDS)) {
+				facet.incomplete = true;
+			}
+			if (fields.isEmpty()) {
 				continue;
+			}
+			LinkedHashSet<String> collectionPatterns = new LinkedHashSet<String>(patterns);
+			// only the first line of a text is looked up, the term can also be in a later one
+			boolean laterLines = wholeWord && textValueCount(collections[i], collections[i].textValueFilter, term) > textValueCount(collections[i],
+					collections[i].textValueFilter.replace(TEXT_VALUE_SUFFIX, FIRST_LINE_VALUE_SUFFIX), term);
+			if (laterLines) {
+				facet.laterLines = true;
+				addCommonPatterns(collectionPatterns, term);
 			}
 			// the fields are found by the term anywhere in a text, such as E10 in the ATC code V03AE10, so when the term is not a word
 			// in every text, each pattern is checked against the texts of the field
-			boolean anywhere = patterns.size() == 1 && patterns.get(0).equalsIgnoreCase("%" + term + "%");
-			Iterator<InputFieldOutVO> it = textValueFieldMap(collections[i], term).values().iterator();
+			boolean everyText = !wholeWord || (!partial && !laterLines && !patterns.isEmpty());
+			Iterator<InputFieldOutVO> it = fields.values().iterator();
 			while (it.hasNext()) {
 				InputFieldOutVO field = it.next();
-				List<String> fieldPatterns = anywhere ? patterns : storedPatterns(facet, collections[i], field, patterns);
+				List<String> fieldPatterns = everyText ? Collections.singletonList(anywhere) : storedPatterns(facet, collections[i], field, collectionPatterns);
 				if (!fieldPatterns.isEmpty()) {
 					facetBranch(facet, collections[i], field).patterns.addAll(fieldPatterns);
 				}
@@ -1077,10 +1144,40 @@ public class QueryTextTools {
 		}
 	}
 
+	private boolean isTextCollection(FieldCollection collection) {
+		return findProperty(collection.fieldProperty) != null && findProperty(collection.valuePrefix + TEXT_VALUE_SUFFIX) != null;
+	}
+
+	private boolean hasTextCollection() {
+		FieldCollection[] collections = FieldCollection.values();
+		for (int i = 0; i < collections.length; i++) {
+			if (isTextCollection(collections[i])) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private long textValueCount(FieldCollection collection, String filterField, String text) throws AuthenticationException, AuthorisationException, ServiceException {
+		PSFVO psf = createTextPsf(createCountPsf(), filterField, text);
+		return rowCount(listCollection(collection, null, psf), psf);
+	}
+
+	// the term between the characters that usually end a word
+	private static void addCommonPatterns(LinkedHashSet<String> patterns, String term) {
+		String[] before = isStartStrict(term) ? new String[] { " ", "(" } : new String[] { "" };
+		String[] after = isEndStrict(term) ? new String[] { " ", ",", ".", ";", ")" } : new String[] { "" };
+		for (int i = 0; i < before.length; i++) {
+			for (int j = 0; j < after.length; j++) {
+				patterns.add("%" + before[i] + term + after[j] + "%");
+			}
+		}
+	}
+
 	/**
 	 * The patterns whose text, without the wildcards, the field stores somewhere, with one count query each.
 	 */
-	private List<String> storedPatterns(Facet facet, FieldCollection collection, InputFieldOutVO field, List<String> patterns) throws AuthenticationException {
+	private List<String> storedPatterns(Facet facet, FieldCollection collection, InputFieldOutVO field, Collection<String> patterns) throws AuthenticationException {
 		ArrayList<String> stored = new ArrayList<String>();
 		Iterator<String> it = patterns.iterator();
 		while (it.hasNext()) {
@@ -1091,10 +1188,7 @@ public class QueryTextTools {
 				stored.add(pattern);
 				continue;
 			}
-			PSFVO psf = createCountPsf();
-			Map<String, String> filters = new HashMap<String, String>();
-			filters.put(collection.textValueFilter, pattern.replace("%", ""));
-			psf.setFilters(filters);
+			PSFVO psf = createTextPsf(createCountPsf(), collection.textValueFilter, pattern.replace("%", ""));
 			try {
 				facet.used.put("pattern:" + collection.name() + ":" + field.getId() + ":" + pattern, Boolean.TRUE);
 				if (rowCount(listCollection(collection, field.getId(), psf), psf) > 0) {
@@ -1108,20 +1202,28 @@ public class QueryTextTools {
 	}
 
 	/**
-	 * The like patterns that find the term in the stored texts of a text value property. Just %term% when every stored text
-	 * containing it holds the term as a word, otherwise one pattern per way the word is written, so "Typ I" does not match "Typ II".
+	 * Adds a like pattern per way the stored texts write the term as a word, so "Typ I" does not match "Typ II". Returns whether a text
+	 * contains the term only as a part of a word.
 	 */
-	private List<String> likePatterns(CriterionPropertyVO textProperty, String term) throws AuthenticationException, AuthorisationException, ServiceException {
-		LinkedHashSet<String> patterns = new LinkedHashSet<String>();
+	private boolean addWordPatterns(Facet facet, LinkedHashSet<String> patterns, String term) throws AuthenticationException, AuthorisationException, ServiceException {
+		Collection<String> texts = WebUtil.getServiceLocator().getToolsService().completeInputFieldTextValue(auth, term, Integer.valueOf(MAX_TEXT_VALUES));
+		if (texts == null) {
+			return false;
+		}
 		boolean partial = false;
+		if (texts.size() >= MAX_TEXT_VALUES) {
+			facet.incomplete = true;
+			// the texts left out can hold the term as a part of a word
+			partial = true;
+		}
 		// like is not case-sensitive, so "Libre" and "libre" are the same pattern
 		HashSet<String> seen = new HashSet<String>();
 		String lowerTerm = term.toLowerCase(Locale.ROOT);
-		Iterator<QueryTextValues.Value> it = QueryTextValues.lookup(auth, textProperty, term).iterator();
+		Iterator<String> it = texts.iterator();
 		while (it.hasNext()) {
-			String text = it.next().getName();
-			String lower = text.toLowerCase(Locale.ROOT);
-			if (lower.length() != text.length()) {
+			String text = it.next();
+			String lower = text == null ? "" : text.toLowerCase(Locale.ROOT);
+			if (text == null || lower.length() != text.length()) {
 				continue;
 			}
 			int index = lower.indexOf(lowerTerm);
@@ -1138,15 +1240,7 @@ public class QueryTextTools {
 				index = lower.indexOf(lowerTerm, index + 1);
 			}
 		}
-		ArrayList<String> result = new ArrayList<String>();
-		if (!patterns.isEmpty()) {
-			if (partial) {
-				result.addAll(patterns);
-			} else {
-				result.add("%" + term + "%");
-			}
-		}
-		return result;
+		return partial;
 	}
 
 	// %ypso% already matches every text that %ypsomed% or % ypsopump % match, so these only cost query terms
@@ -1201,23 +1295,25 @@ public class QueryTextTools {
 
 	// a short first word or code must start a word, so "IDDM" does not match "NIDDM"; a longer brand like "Libre" also matches "FreestyleLibre"
 	private static boolean isTermStart(String text, int index, String term) {
-		if (index == 0 || !Character.isLetterOrDigit(text.charAt(index - 1))) {
-			return true;
-		}
+		return index == 0 || !Character.isLetterOrDigit(text.charAt(index - 1)) || !isStartStrict(term);
+	}
+
+	private static boolean isStartStrict(String term) {
 		String trimmed = term.trim();
 		int space = trimmed.indexOf(' ');
 		String firstWord = space < 0 ? trimmed : trimmed.substring(0, space);
-		return firstWord.length() > SHORT_CODE_LENGTH;
+		return firstWord.length() <= SHORT_CODE_LENGTH;
 	}
 
 	// a short last word or a number must end there, so "Typ 1" does not match "Typ 10"; a longer stem like "Ypso" may go on
 	private static boolean isTermEnd(String text, int end, String term) {
-		if (end >= text.length() || !Character.isLetterOrDigit(text.charAt(end))) {
-			return true;
-		}
+		return end >= text.length() || !Character.isLetterOrDigit(text.charAt(end)) || !isEndStrict(term);
+	}
+
+	private static boolean isEndStrict(String term) {
 		String trimmed = term.trim();
 		String lastWord = trimmed.substring(trimmed.lastIndexOf(' ') + 1);
-		return lastWord.length() > SHORT_WORD_LENGTH && !Character.isDigit(lastWord.charAt(lastWord.length() - 1));
+		return lastWord.length() <= SHORT_WORD_LENGTH || Character.isDigit(lastWord.charAt(lastWord.length() - 1));
 	}
 
 	private static boolean matchesTerm(String text, String term) {
@@ -1242,8 +1338,14 @@ public class QueryTextTools {
 	// checkbox fields named like the term are a branch with true, other fields named like it are listed to check
 	private void collectNamedFields(Facet facet, String term) throws AuthenticationException, AuthorisationException, ServiceException {
 		LinkedHashMap<Long, InputFieldOutVO> fields = new LinkedHashMap<Long, InputFieldOutVO>();
-		addInputFields(fields, WebUtil.getServiceLocator().getInputFieldService().getInputFieldList(auth, null, createPsf("nameL10nKey", term)));
-		addInputFields(fields, WebUtil.getServiceLocator().getInputFieldService().getInputFieldList(auth, null, createPsf("titleL10nKey", term)));
+		String[] filterFields = new String[] { "nameL10nKey", "titleL10nKey" };
+		for (int i = 0; i < filterFields.length; i++) {
+			Collection<InputFieldOutVO> found = WebUtil.getServiceLocator().getInputFieldService().getInputFieldList(auth, null, createPsf(filterFields[i], term));
+			addInputFields(fields, found);
+			if (found != null && found.size() >= PAGE_SIZE) {
+				facet.incomplete = true;
+			}
+		}
 		Iterator<InputFieldOutVO> it = fields.values().iterator();
 		while (it.hasNext()) {
 			InputFieldOutVO field = it.next();
@@ -1258,8 +1360,10 @@ public class QueryTextTools {
 				}
 				if (checkbox && findProperty(collections[i].valuePrefix + BOOLEAN_VALUE_SUFFIX) != null) {
 					facetBranch(facet, collections[i], field).checked = true;
-				} else if (!facet.namedFields.containsKey(field.getId()) && facet.namedFields.size() < MAX_INPUT_FIELDS) {
-					facet.namedFields.put(field.getId(), field);
+				} else if (facet.namedFields.size() < MAX_INPUT_FIELDS) {
+					facet.namedFields.putIfAbsent(field.getId(), field);
+				} else if (!facet.namedFields.containsKey(field.getId())) {
+					facet.incomplete = true;
 				}
 			}
 		}
@@ -1362,6 +1466,13 @@ public class QueryTextTools {
 		}
 		if (facet.incomplete) {
 			appendLine(result, "a term matched too many values, so the collection may be incomplete: use longer terms");
+		}
+		if (facet.laterLines) {
+			appendLine(result, "some texts name a short term or code only after their first line, where only its common spellings are collected");
+		}
+		if (!facet.leftOutTerms.isEmpty()) {
+			appendLine(result, "only the first " + MAX_FACET_TERMS + " terms were searched, not: " + String.join(", ", facet.leftOutTerms)
+					+ ". Collect them as a facet with another name and combine both groups with ∪");
 		}
 		if (facet.text == null) {
 			appendLine(result, NO_MATCHES);

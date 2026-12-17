@@ -11,11 +11,14 @@ import java.util.HashMap;
 
 import java.util.Set;
 import org.hibernate.criterion.CriteriaSpecification;
+import org.hibernate.criterion.Criterion;
+import org.hibernate.criterion.Junction;
 import org.hibernate.criterion.MatchMode;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
+import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.query.CategoryCriterion;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
@@ -141,7 +144,17 @@ public class InputFieldSelectionSetValueDaoImpl
 		if (fieldId != null) {
 			selectionSetValueCriteria.add(Restrictions.eq("field.id", fieldId.longValue()));
 		}
-		CategoryCriterion.apply(selectionSetValueCriteria, new CategoryCriterion(nameInfix, "nameL10nKey", MatchMode.ANYWHERE));
+		if (!CommonUtil.isEmptyString(nameInfix)) {
+			// the name as shown, which is a translation for the values of a localized field, or the value itself
+			Junction junction = Restrictions.disjunction();
+			junction.add(new CategoryCriterion(nameInfix, "nameL10nKey", MatchMode.ANYWHERE).getRestriction());
+			junction.add(new CategoryCriterion(nameInfix, "value", MatchMode.ANYWHERE).getRestriction());
+			Criterion translated = CriteriaUtil.getL10nKeysCriterion(L10nBundle.SELECTION_SET_VALUE_NAMES, "nameL10nKey", "localized", nameInfix);
+			if (translated != null) {
+				junction.add(translated);
+			}
+			selectionSetValueCriteria.add(junction);
+		}
 		selectionSetValueCriteria.addOrder(Order.asc("nameL10nKey"));
 		CriteriaUtil.applyLimit(limit, Settings.getIntNullable(SettingCodes.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, Bundle.SETTINGS,
 				DefaultSettings.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT), selectionSetValueCriteria);
