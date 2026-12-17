@@ -172,6 +172,8 @@ public class ToolsServiceImpl
 		extends ToolsServiceBase {
 
 	private final static org.slf4j.Logger logger = org.slf4j.LoggerFactory.getLogger(ToolsServiceImpl.class);
+	// the most stored answers or options a lookup returns for the token of the query text prompt
+	private final static int QUERY_TEXT_VALUES_LIMIT = 500;
 
 	private static HashSet<Long> createSendDepartmentStaffCategorySet(NotificationType notificationType) {
 		Collection<StaffCategory> sendDepartmentStaffCategories = notificationType.getSendDepartmentStaffCategories();
@@ -230,6 +232,27 @@ public class ToolsServiceImpl
 				}
 			}
 		}
+	}
+
+	/**
+	 * This service has no authentication interceptor, as the logon and lookups such as city names work without a login. Lookups that return
+	 * entered answers or the users of a directory (LDAP) need one. Selection set values count as well: autocomplete fields add the answers to
+	 * them.
+	 */
+	private void authenticateLookup(AuthenticationVO auth, String methodName) throws Exception {
+		authenticator.authenticate(auth, false, CoreUtil.getServiceMethodName(ToolsService.class, methodName));
+	}
+
+	/**
+	 * The token of the query text prompt is given to an external model, so it must not read all stored answers at once:
+	 * a negative limit stands for no limit.
+	 */
+	private static Integer limitQueryTextValues(Integer limit) {
+		if (limit != null && (limit < 0 || limit > QUERY_TEXT_VALUES_LIMIT)
+				&& CommonUtil.QUERY_TEXT_REALM.equals(CoreUtil.getUserContext().getJwtAudience())) {
+			return QUERY_TEXT_VALUES_LIMIT;
+		}
+		return limit;
 	}
 
 	private Collection<LdapEntryVO> findLdapEntries(String provider, String nameInfix, Integer limit) throws Exception {
@@ -453,9 +476,9 @@ public class ToolsServiceImpl
 	@Override
 	protected Collection<LightInputFieldSelectionSetValueOutVO> handleCompleteEcrfFieldInputFieldSelectionSetValue(AuthenticationVO auth, String nameInfix, Integer limit)
 			throws Exception {
-		CoreUtil.setUser(auth, this.getUserDao());
+		authenticateLookup(auth, "completeEcrfFieldInputFieldSelectionSetValue");
 		InputFieldSelectionSetValueDao selectionSetValueDao = this.getInputFieldSelectionSetValueDao();
-		Collection selectionSetValues = selectionSetValueDao.findUsedByEcrfFieldsSorted(nameInfix, limit);
+		Collection selectionSetValues = selectionSetValueDao.findUsedByEcrfFieldsSorted(nameInfix, limitQueryTextValues(limit));
 		selectionSetValueDao.toLightInputFieldSelectionSetValueOutVOCollection(selectionSetValues);
 		return selectionSetValues;
 	}
@@ -477,26 +500,26 @@ public class ToolsServiceImpl
 	@Override
 	protected Collection<InputFieldSelectionSetValueOutVO> handleCompleteInputFieldSelectionSetValue(AuthenticationVO auth, String nameInfix, Long inputFieldId, Integer limit)
 			throws Exception {
-		CoreUtil.setUser(auth, this.getUserDao());
+		authenticateLookup(auth, "completeInputFieldSelectionSetValue");
 		// no check for inputFieldId for performance reasons...
 		InputFieldSelectionSetValueDao inputFieldSelectionSetValueDao = this.getInputFieldSelectionSetValueDao();
-		Collection selectionSetValues = inputFieldSelectionSetValueDao.findSelectionSetValues(inputFieldId, nameInfix, limit);
+		Collection selectionSetValues = inputFieldSelectionSetValueDao.findSelectionSetValues(inputFieldId, nameInfix, limitQueryTextValues(limit));
 		inputFieldSelectionSetValueDao.toInputFieldSelectionSetValueOutVOCollection(selectionSetValues);
 		return selectionSetValues;
 	}
 
 	@Override
 	protected Collection<String> handleCompleteInputFieldSelectionSetValueValue(AuthenticationVO auth, String valueInfix, Long inputFieldId, Integer limit) throws Exception {
-		CoreUtil.setUser(auth, this.getUserDao());
+		authenticateLookup(auth, "completeInputFieldSelectionSetValueValue");
 		// no check for inputFieldId for performance reasons...
-		return this.getInputFieldSelectionSetValueDao().findValues(inputFieldId, valueInfix, limit);
+		return this.getInputFieldSelectionSetValueDao().findValues(inputFieldId, valueInfix, limitQueryTextValues(limit));
 	}
 
 	@Override
 	protected Collection<String> handleCompleteInputFieldTextValue(
 			AuthenticationVO auth, String textValueInfix, Integer limit) throws Exception {
-		CoreUtil.setUser(auth, this.getUserDao());
-		return this.getInputFieldValueDao().findTextValues(textValueInfix, limit);
+		authenticateLookup(auth, "completeInputFieldTextValue");
+		return this.getInputFieldValueDao().findTextValues(textValueInfix, limitQueryTextValues(limit));
 	}
 
 	@Override
@@ -593,16 +616,16 @@ public class ToolsServiceImpl
 	@Override
 	protected Collection<LightInputFieldSelectionSetValueOutVO> handleCompleteInquiryInputFieldSelectionSetValue(AuthenticationVO auth, String nameInfix, Integer limit)
 			throws Exception {
-		CoreUtil.setUser(auth, this.getUserDao());
+		authenticateLookup(auth, "completeInquiryInputFieldSelectionSetValue");
 		InputFieldSelectionSetValueDao selectionSetValueDao = this.getInputFieldSelectionSetValueDao();
-		Collection selectionSetValues = selectionSetValueDao.findUsedByInquiriesSorted(nameInfix, limit);
+		Collection selectionSetValues = selectionSetValueDao.findUsedByInquiriesSorted(nameInfix, limitQueryTextValues(limit));
 		selectionSetValueDao.toLightInputFieldSelectionSetValueOutVOCollection(selectionSetValues);
 		return selectionSetValues;
 	}
 
 	@Override
 	protected Collection<LdapEntryVO> handleCompleteLdapEntry(AuthenticationVO auth, String provider, String nameInfix, Integer limit) throws Exception {
-		CoreUtil.setUser(auth, this.getUserDao());
+		authenticateLookup(auth, "completeLdapEntry");
 		return findLdapEntries(provider, nameInfix, limit);
 	}
 
@@ -672,9 +695,9 @@ public class ToolsServiceImpl
 	@Override
 	protected Collection<LightInputFieldSelectionSetValueOutVO> handleCompleteProbandListEntryTagInputFieldSelectionSetValue(AuthenticationVO auth, String nameInfix, Integer limit)
 			throws Exception {
-		CoreUtil.setUser(auth, this.getUserDao());
+		authenticateLookup(auth, "completeProbandListEntryTagInputFieldSelectionSetValue");
 		InputFieldSelectionSetValueDao selectionSetValueDao = this.getInputFieldSelectionSetValueDao();
-		Collection selectionSetValues = selectionSetValueDao.findUsedByListEntryTagsSorted(nameInfix, limit);
+		Collection selectionSetValues = selectionSetValueDao.findUsedByListEntryTagsSorted(nameInfix, limitQueryTextValues(limit));
 		selectionSetValueDao.toLightInputFieldSelectionSetValueOutVOCollection(selectionSetValues);
 		return selectionSetValues;
 	}
@@ -1012,6 +1035,7 @@ public class ToolsServiceImpl
 
 	@Override
 	protected LdapEntryVO handleGetLdapEntry(AuthenticationVO auth, String provider, String username) throws Exception {
+		authenticateLookup(auth, "getLdapEntry");
 		return findLdapEntry(auth, provider, username);
 	}
 
