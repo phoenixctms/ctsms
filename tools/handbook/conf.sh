@@ -1,5 +1,6 @@
 # Sourced by the scripts in this folder. Settings come from the environment or from the file named by
 # HB_CONF (default: ./handbook.conf in the current directory), a shell file with lines like HB_WORK=...
+# A setting of the environment is used in place of the one in the file.
 #   HB_WORK     work folder outside every repository (step files, pictures, browser profile); required
 #   HB_PORT     DevTools port of the browser (default 9533); use another port per session and per user
 #   HB_MAP      "name=ip name=ip ...": host names the browser resolves to the test VM; every other name
@@ -12,11 +13,25 @@
 #               page footer shows); the run aborts when one is found
 #   HB_JAVA     java (11 or later) for Cdp.java (default: java)
 #   HB_EDGE     path of msedge.exe or chrome
-[ -f "${HB_CONF:-./handbook.conf}" ] && . "${HB_CONF:-./handbook.conf}"
+if [ -f "${HB_CONF:-./handbook.conf}" ]; then
+	declare -A ENV_SETTINGS
+	for v in "${!HB_@}"; do ENV_SETTINGS[$v]=${!v}; done
+	. "${HB_CONF:-./handbook.conf}"
+	for v in "${!ENV_SETTINGS[@]}"; do printf -v "$v" '%s' "${ENV_SETTINGS[$v]}"; done
+fi
 : "${HB_WORK:?set HB_WORK (work folder) in the environment or in handbook.conf}"
 HB_PORT=${HB_PORT:-9533}
 HB_JAVA=${HB_JAVA:-java}
 HB_EDGE=${HB_EDGE:-C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe}
+# an entry without an address would become "MAP name name": the real server
+for m in $HB_MAP; do
+	case "$m" in
+		*=*=*|=*|*=) m=;;
+		*=*) [ "${m%%=*}" != "${m#*=}" ] || m=;;
+		*) m=;;
+	esac
+	[ -n "$m" ] || { echo "HB_MAP: every entry has to be name=ip, e.g. HB_MAP=\"phoenix.example.org=10.0.0.5\"" >&2; exit 4; }
+done
 HB_WORK=$(cygpath -m "$HB_WORK" 2>/dev/null || echo "$HB_WORK")
 HB_PROFILE="$HB_WORK/hb-edge-$HB_PORT"
 # the profile folder as the command line of the browser names it, for a PowerShell '...' string: a browser

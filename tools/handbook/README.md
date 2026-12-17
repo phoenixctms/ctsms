@@ -107,6 +107,10 @@ eval H.unmark()
 - `shotel` cuts a region (a form, a dialog) instead of the whole window; pictures of 1400 px width or less
   stay readable in the PDF.
 - One browser per user who is logged in at the same time (another `HB_PORT`), e.g. site user and monitor.
+- A run stops at the first step that fails (no such element, element not shown, script error, page not
+  loaded) with an exit code other than 0, and `login.sh` fails when the logon is refused. So commands can be
+  chained with `&&`, and a picture is never taken of a page the steps before it did not reach.
+- Dialogs of the browser (`alert`, `confirm`) are accepted and printed.
 - Find elements by id where possible, not by their text: the same step file then works in every UI
   language. PrimeFaces ids are stable (`tabView:form:button`); texts are not.
 
