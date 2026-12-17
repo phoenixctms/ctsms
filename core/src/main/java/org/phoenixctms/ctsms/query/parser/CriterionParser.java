@@ -257,6 +257,15 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 	protected final String getInfixStyleExpressionPrettyString(ArrayList<CriterionInstantVO> tokens, int positionDigits, boolean resolveCriterionValues,
 			boolean obfuscateCriterions)
 			throws ServiceException {
+		return getInfixStyleExpressionPrettyString(tokens, positionDigits, resolveCriterionValues, obfuscateCriterions, false);
+	}
+
+	/**
+	 * @param readable the text is read again (query text editor): an entry whose name does not lead back to it is written with its id
+	 */
+	protected final String getInfixStyleExpressionPrettyString(ArrayList<CriterionInstantVO> tokens, int positionDigits, boolean resolveCriterionValues,
+			boolean obfuscateCriterions, boolean readable)
+			throws ServiceException {
 		StringBuilder result = new StringBuilder();
 		if (tokens != null && tokens.size() > 0) {
 			int indent = 0;
@@ -274,7 +283,7 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 						for (int j = 0; j < indent; j++) {
 							result.append(PRETTY_PRINT_INDENTATION);
 						}
-						tokenToPrettyString(token, result, resolveCriterionValues, obfuscateCriterions);
+						tokenToPrettyString(token, result, resolveCriterionValues, obfuscateCriterions, readable);
 						result.append(PRETTY_PRINT_LINE_BREAK);
 						indent++;
 					} else if (isRightParenthesis(token)) {
@@ -286,7 +295,7 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 						for (int j = 0; j < indent; j++) {
 							result.append(PRETTY_PRINT_INDENTATION);
 						}
-						tokenToPrettyString(token, result, resolveCriterionValues, obfuscateCriterions);
+						tokenToPrettyString(token, result, resolveCriterionValues, obfuscateCriterions, readable);
 						if (next != null) {
 							result.append(PRETTY_PRINT_LINE_BREAK);
 						}
@@ -298,7 +307,7 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 						for (int j = 0; j < indent; j++) {
 							result.append(PRETTY_PRINT_INDENTATION);
 						}
-						tokenToPrettyString(token, result, resolveCriterionValues, obfuscateCriterions);
+						tokenToPrettyString(token, result, resolveCriterionValues, obfuscateCriterions, readable);
 						if (isSetOperator(token)) {
 							result.append(PRETTY_PRINT_LINE_BREAK);
 						} else if (!isValue(next)) {
@@ -316,7 +325,7 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 								result.append(PRETTY_PRINT_INDENTATION);
 							}
 						}
-						tokenToPrettyString(token, result, resolveCriterionValues, obfuscateCriterions);
+						tokenToPrettyString(token, result, resolveCriterionValues, obfuscateCriterions, readable);
 						if (next != null) {
 							result.append(PRETTY_PRINT_LINE_BREAK);
 						}
@@ -417,6 +426,33 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 		return getCriterionValueString(token, property);
 	}
 
+	/**
+	 * If the name of an entry leads back to it, see applyNamedCriterionValue.
+	 */
+	private boolean isReadableName(CriterionInstantVO token, CriterionProperty property, String name) {
+		if (token.getLongValue() == null || CommonUtil.isEmptyString(name)) {
+			return true;
+		}
+		if (property.getPicker() != null) {
+			if (DBModule.PROBAND_DB.equals(property.getPicker())) {
+				// looked up by decrypting the names of all probands
+				return true;
+			}
+		} else if (CommonUtil.isEmptyString(property.getEntityName()) || isUniqueName(property.getGetNameMethodName())) {
+			return true;
+		}
+		CriterionInVO criterion = new CriterionInVO();
+		try {
+			return applyNamedCriterionValue(criterion, property, name) && token.getLongValue().equals(criterion.getLongValue());
+		} catch (ServiceException e) {
+			return false;
+		}
+	}
+
+	private static boolean isUniqueName(String getNameMethodName) {
+		return !CommonUtil.isEmptyString(getNameMethodName) && !DEFAULT_GET_NAME_METHOD_NAME.equals(getNameMethodName);
+	}
+
 	boolean applyNamedCriterionValue(CriterionInVO criterion, CriterionProperty property, String value) throws ServiceException {
 		if (criterion == null || property == null || CommonUtil.isEmptyString(value)) {
 			return false;
@@ -462,24 +498,31 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 			} catch (RuntimeException | ServiceException ignored) {
 			}
 		}
+		Long result = null;
 		Collection entities = findPickerCandidates(pickerModule, value);
 		if (entities != null) {
 			Iterator it = entities.iterator();
 			while (it.hasNext()) {
 				Long id = entityId(it.next());
-				if (id == null) {
+				if (id == null || id.equals(result)) {
 					continue;
 				}
+				String name;
 				try {
-					String name = getPickerCriterionValueString(pickerModule, id, false);
-					if (value.equalsIgnoreCase(name)) {
-						return id;
-					}
+					name = getPickerCriterionValueString(pickerModule, id, false);
 				} catch (ServiceException ignored) {
+					continue;
+				}
+				if (value.equalsIgnoreCase(name)) {
+					// e.g. trials or persons of the same name
+					if (result != null) {
+						throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_AMBIGUOUS_VALUE, value);
+					}
+					result = id;
 				}
 			}
 		}
-		return null;
+		return result;
 	}
 
 	/**
@@ -571,7 +614,7 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 				}
 			}
 			// a plain name can stand for several entities, such as the visit schedule items T0 of different trials
-			boolean unique = !CommonUtil.isEmptyString(getNameMethodName) && !DEFAULT_GET_NAME_METHOD_NAME.equals(getNameMethodName);
+			boolean unique = isUniqueName(getNameMethodName);
 			Long result = null;
 			it = entities.iterator();
 			while (it.hasNext()) {
@@ -1096,7 +1139,8 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 		this.userDao = userDao;
 	}
 
-	private void tokenToPrettyString(CriterionInstantVO token, StringBuilder result, boolean resolveCriterionValues, boolean obfuscateCriterions) throws ServiceException {
+	private void tokenToPrettyString(CriterionInstantVO token, StringBuilder result, boolean resolveCriterionValues, boolean obfuscateCriterions, boolean readable)
+			throws ServiceException {
 		if (isLeftParenthesis(token) || isRightParenthesis(token) || isOperator(token)) {
 			result.append(getTieNameMap().get(getTieMap().get(token.getTieId())));
 		} else {
@@ -1117,6 +1161,9 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 				} else if (resolveCriterionValues) {
 					try {
 						criterionValue = getResolvedCriterionValueString(token, property, obfuscateCriterions);
+						if (readable && !isReadableName(token, property, criterionValue)) {
+							criterionValue = token.getLongValue().toString();
+						}
 					} catch (ServiceException e) {
 						e.setData(token.getPosition());
 						throw e;
