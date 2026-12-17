@@ -2027,7 +2027,7 @@ public class QueryTextTools {
 			}
 		}
 		return result.length() == 0 ? ""
-				: "\nthese fields match with several options. Leave out each option that means the opposite or another answer, such as {F1 -B2a}, and keep the others:\n"
+				: "\nthese fields match with several options. Leave out each option that means the opposite or another answer, such as {F1 -B2a}. This leaves out only that option, the other options of the field stay:\n"
 						+ result.toString();
 	}
 
@@ -2063,6 +2063,63 @@ public class QueryTextTools {
 			}
 		}
 		return result.length() == 0 ? "" : "\nof these fields, the query keeps only the following options. Check that each of them means the requested answer:\n" + result.toString();
+	}
+
+	/**
+	 * Names the facet whose group the query both requires and takes out with ∖, which leaves no record, or null if there is none.
+	 */
+	private String requiredAndExcluded(String text) {
+		if (text == null || json) {
+			return null;
+		}
+		HashSet<String> required = new HashSet<String>();
+		HashSet<String> excluded = new HashSet<String>();
+		Matcher matcher = FACET_PLACEHOLDER.matcher(text);
+		while (matcher.find()) {
+			Facet facet = findFacet(matcher.group(1));
+			if (facet == null) {
+				continue;
+			}
+			int index = matcher.start() - 1;
+			while (index >= 0 && (Character.isWhitespace(text.charAt(index)) || text.charAt(index) == '(')) {
+				index--;
+			}
+			(index >= 0 && text.charAt(index) == '∖' ? excluded : required).add(facet.label);
+			if (required.contains(facet.label) && excluded.contains(facet.label)) {
+				return "the query requires {" + facet.label + "} (" + facet.name + ") and also takes it out with ∖, so no record is left. Write the group once: with ∖ if the request"
+						+ " excludes it, otherwise with ∩.";
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * A hint if several facets or measures are only combined with ∪, so each one alone is enough.
+	 */
+	private String onlyAlternatives(String text, Collection<CriterionInVO> criterions) {
+		if (text == null || criterions == null || !(json ? text.contains(CriterionTie.UNION.name()) : text.indexOf('∪') >= 0)) {
+			return "";
+		}
+		Iterator<CriterionInVO> it = criterions.iterator();
+		while (it.hasNext()) {
+			CriterionTieVO tieVO = getTies().get(it.next().getTieId());
+			if (tieVO != null && tieVO.getTie() == CriterionTie.INTERSECT) {
+				return "";
+			}
+		}
+		HashSet<String> used = new HashSet<String>();
+		Matcher matcher = FACET_PLACEHOLDER.matcher(text);
+		while (matcher.find()) {
+			used.add(matcher.group(1).toUpperCase(Locale.ROOT));
+		}
+		boolean measure = false;
+		Iterator<ArrayList<NumberBranch>> searchIt = numberBranches.values().iterator();
+		while (searchIt.hasNext() && !measure) {
+			measure = bindsAny(criterions, searchIt.next());
+		}
+		return used.size() + (measure ? 1 : 0) < 2 ? ""
+				: "\nthe query has no ∩, so a record needs only one of the conditions combined with ∪. If the request asks for all of them, put the alternatives of each condition"
+						+ " in parentheses and combine the conditions with ∩: {F1} ∩ ( field ∧ value ∪ field ∧ value ).";
 	}
 
 	// the input fields of the sets of one parenthesis level
@@ -2546,6 +2603,10 @@ public class QueryTextTools {
 			if (mixedTies != null) {
 				return reportError(PARSE_QUERY, ERROR_PREFIX + mixedTies);
 			}
+			String contradiction = requiredAndExcluded(text);
+			if (contradiction != null) {
+				return reportError(PARSE_QUERY, ERROR_PREFIX + contradiction);
+			}
 			String intersectedFields = intersectedFields(criterions, getTies());
 			if (intersectedFields != null) {
 				return reportError(PARSE_QUERY, ERROR_PREFIX + intersectedFields);
@@ -2579,6 +2640,7 @@ public class QueryTextTools {
 			result += wildcardHint(criterions);
 			result += severalOptions(text);
 			result += keptOptions(text);
+			result += onlyAlternatives(text, criterions);
 			missing += missingNumbers;
 			if (missing.length() > 0) {
 				report("search_query_text_step_parse_query_missing", count(size), count(missing.trim().split("\n").length));
