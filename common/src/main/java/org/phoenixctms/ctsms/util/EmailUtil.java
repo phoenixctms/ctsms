@@ -4,6 +4,9 @@
 package org.phoenixctms.ctsms.util;
 
 import java.io.UnsupportedEncodingException;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 
 import javax.activation.DataHandler;
@@ -26,18 +29,39 @@ public final class EmailUtil {
 	private static final String CONTENT_TYPE_HEADER = "Content-Type";
 	private static final String CONTENT_DISPOSITION_HEADER = "Content-Disposition";
 
+	private static final String TEXT_PRIMARY_TYPE = "text";
+	private static final String CHARSET_PARAMETER = "charset";
+
+	/**
+	 * The Content-Type header is always set here, so JavaMail adds no charset of its own (the default charset of the JVM) to text
+	 * attachments. A text attachment without a charset in its MIME type is marked UTF-8 if its data is UTF-8, otherwise it gets no
+	 * charset: uploaded files can have any encoding.
+	 */
 	public static MimeBodyPart createAttachment(byte[] data, String mimeType, String fileName) throws MessagingException {
 		MimeBodyPart result = new MimeBodyPart();
-		result.setDataHandler(new DataHandler(new ByteArrayDataSource(data, mimeType)));
+		ContentType contentType = new ContentType(mimeType);
+		if (TEXT_PRIMARY_TYPE.equalsIgnoreCase(contentType.getPrimaryType()) && contentType.getParameter(CHARSET_PARAMETER) == null && isUtf8(data)) {
+			contentType.setParameter(CHARSET_PARAMETER, HEADER_CHARSET);
+		}
+		result.setDataHandler(new DataHandler(new ByteArrayDataSource(data, contentType.toString())));
 		ContentDisposition contentDisposition = new ContentDisposition(Part.ATTACHMENT);
 		if (fileName != null) {
-			ContentType contentType = new ContentType(mimeType);
 			contentType.setParameterList(setParameter(contentType.getParameterList(), "name", fileName));
-			result.setHeader(CONTENT_TYPE_HEADER, contentType.toString());
 			contentDisposition.setParameterList(setParameter(null, "filename", fileName));
 		}
+		result.setHeader(CONTENT_TYPE_HEADER, contentType.toString());
 		result.setHeader(CONTENT_DISPOSITION_HEADER, contentDisposition.toString());
 		return result;
+	}
+
+	private static boolean isUtf8(byte[] data) {
+		try {
+			StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT)
+					.decode(ByteBuffer.wrap(data));
+			return true;
+		} catch (CharacterCodingException e) {
+			return false;
+		}
 	}
 
 	private static ParameterList setParameter(ParameterList parameters, String name, String value) {
