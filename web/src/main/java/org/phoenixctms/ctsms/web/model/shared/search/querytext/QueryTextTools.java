@@ -2096,13 +2096,13 @@ public class QueryTextTools {
 	/**
 	 * A hint if several facets or measures are only combined with ∪, so each one alone is enough.
 	 */
-	private String onlyAlternatives(String text, Collection<CriterionInVO> criterions) {
+	private String onlyAlternatives(String text, Collection<CriterionInVO> criterions, Map<Long, CriterionTieVO> ties) {
 		if (text == null || criterions == null || !(json ? text.contains(CriterionTie.UNION.name()) : text.indexOf('∪') >= 0)) {
 			return "";
 		}
 		Iterator<CriterionInVO> it = criterions.iterator();
 		while (it.hasNext()) {
-			CriterionTieVO tieVO = getTies().get(it.next().getTieId());
+			CriterionTieVO tieVO = ties.get(it.next().getTieId());
 			if (tieVO != null && tieVO.getTie() == CriterionTie.INTERSECT) {
 				return "";
 			}
@@ -2640,7 +2640,7 @@ public class QueryTextTools {
 			result += wildcardHint(criterions);
 			result += severalOptions(text);
 			result += keptOptions(text);
-			result += onlyAlternatives(text, criterions);
+			result += onlyAlternatives(text, criterions, getTies());
 			missing += missingNumbers;
 			if (missing.length() > 0) {
 				report("search_query_text_step_parse_query_missing", count(size), count(missing.trim().split("\n").length));
