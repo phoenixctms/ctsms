@@ -2621,7 +2621,7 @@ public class QueryTextTools {
 					&& Pattern.compile("(^|\\s)" + id + "(\\s|$)").matcher(run).find();
 		}
 		// the parser takes property names in any case
-		return Pattern.compile("(?i:" + Pattern.quote(branch.fieldProperty.getName()) + ")\\s*=\\s*(" + Pattern.quote(branch.field.getName()) + "|" + id + ")\\s*($|[∧∨)])")
+		return Pattern.compile("(?iu:" + Pattern.quote(branch.fieldProperty.getName()) + ")\\s*=\\s*(" + Pattern.quote(branch.field.getName()) + "|" + id + ")\\s*($|[∧∨)])")
 				.matcher(run).find();
 	}
 
