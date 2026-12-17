@@ -20,14 +20,21 @@ HTML_TAGS = 'a|b|i|u|p|br|hr|em|strong|span|div|img|ul|ol|li|table|tr|td|th|tbod
 
 
 def ph_sig(s):
+    """Name, format type and format style of each placeholder; the style of a choice holds texts, see choice_sel."""
     out = []
-    for m in re.finditer(r'\{(\d+|[A-Za-z_]+)(,\s*(\w+))?', s):
-        out.append((m.group(1), m.group(3) or ''))
+    for m in re.finditer(r'\{(\d+|[A-Za-z_]+)(?:,\s*(\w+)\s*(?:,([^{}]*))?)?', s):
+        out.append((m.group(1), m.group(2) or '', '' if m.group(2) == 'choice' else m.group(3) or ''))
     return sorted(out)
 
 
 def choice_sel(s):
-    return sorted(re.findall(r'(?:^|\|)(\d+[#<])', s)) if 'choice' in s else []
+    if not re.search(r',\s*choice\s*,', s):
+        return []
+    return sorted(re.findall(r'(?:\||,\s*choice\s*,)\s*(-?[\d.]+[#<\u2264])', s))
+
+
+def braces(s):
+    return s.count('{') - s.count('}')
 
 
 def tags(s):
@@ -35,7 +42,8 @@ def tags(s):
 
 
 def unquoted_apos(s):
-    return len(re.findall(r"(?<!')'(?!')", s))
+    """Apostrophes that start or end a quotation of MessageFormat: one is left of each run with an odd length."""
+    return len([r for r in re.findall(r"'+", s) if len(r) % 2])
 
 
 def check(en, tr, mf):
@@ -44,6 +52,8 @@ def check(en, tr, mf):
         return ['empty translation']
     if [p for p in ph_sig(en) if p[0] != 'article'] != [p for p in ph_sig(tr) if p[0] != 'article']:
         errs.append('placeholders differ: EN %s vs %s' % (ph_sig(en), ph_sig(tr)))
+    if mf and braces(en) != braces(tr):
+        errs.append('braces { } not closed')
     if choice_sel(en) != choice_sel(tr):
         errs.append('choice selectors differ')
     if tags(en) != tags(tr):

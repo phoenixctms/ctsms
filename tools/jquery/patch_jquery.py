@@ -98,6 +98,11 @@ EDITS = [
      '$(altField).each(function(){$(this).val(dateStr)})',
      '$(document).find(altField).each(function(){$(this).val(dateStr)})'),
 
+    # ---- CVE-2021-41182 in the timepicker addon of the same file, it reads the altField option, too ----
+    ('CVE-2021-41182 timepicker',
+     'tp_inst.$altInput=$(o.altField).css(',
+     'tp_inst.$altInput=$(document).find(o.altField).css('),
+
     # ---- CVE-2021-41183 (jQuery UI): datepicker, text options are text, not html ----
     ('CVE-2021-41183 helper',
      '$.extend($.ui,{datepicker:{version:"1.8.20"}});var PROP_NAME=',

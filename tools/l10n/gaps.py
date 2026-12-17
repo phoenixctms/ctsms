@@ -61,7 +61,7 @@ for lang in langs:
                     en_base[k] = en_c.get(k)
             prev = cur
         for k, v in en_now.items():
-            if k in NOT_TRANSLATED or not re.search(r'[^\W\d_]', PH.sub('', v)):
+            if not is_text(k, v):
                 continue
             if k not in tr_now:
                 delta.add((st, k)); missing += 1

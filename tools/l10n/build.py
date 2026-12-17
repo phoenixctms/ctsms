@@ -1,5 +1,6 @@
 """build.py <lang> : write the <lang> .properties files from the English layout plus work/<lang>/result.json.
-Only items that passed collect.py are expected; aborts if any extracted item lacks a valid result."""
+Only items that passed collect.py are expected; aborts if any text lacks a valid result, also if it was added to the English
+files after extract.py ran."""
 import json, os, sys
 from common import *
 from props import esc_value, esc_key
@@ -71,10 +72,13 @@ def build(lang, dry=False):
             en = B[k]
             iid = bykey.get((st, k))
             if iid is None:
+                if st not in TEMPLATE_BUNDLES and is_text(k, en):
+                    print('not extracted:', st, k)
+                    bad += 1; continue
                 tr = en
             else:
                 r = res.get(iid)
-                if r is None:
+                if r is None or r == '=' and k not in CUR:
                     bad += 1; continue
                 tr = CUR[k] if r == '=' else fix_ws(en, dec(r))
                 mf = is_msgformat(en) or "''" in en
@@ -91,11 +95,11 @@ def build(lang, dry=False):
         from props import parse_text
         _, chk = parse_text(text)
         for k in B:
-            if k not in chk:
+            if k not in chk and not bad:
                 raise Exception('roundtrip lost %s %s' % (st, k))
         written.append((outp, text))
     if bad:
-        print(lang, 'NOT written,', bad, 'items without valid result')
+        print(lang, 'NOT written,', bad, 'items without valid result (run extract.py again if texts are not extracted)')
         return False
     if not dry:
         for p, t in written:

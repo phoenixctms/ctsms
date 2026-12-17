@@ -50,14 +50,15 @@ and git; `VslParse.java` needs Java 11 or newer.
 Work on a branch from master, about two languages per pull request, one commit per language.
 
 0. `py tools/l10n/asciicheck.py`: must report 0 lines (also for the config repositories, given as arguments).
-1. `py tools/l10n/extract.py <lang>` (on the current master text; extract again after English texts changed).
+1. `py tools/l10n/extract.py <lang>` (on the current master text; extract again after English texts changed). It moves the files
+   of an earlier extraction to `work/<lang>/previous`, as the ids are counted anew.
 2. Run the agents: in Claude Code, run the workflow `tools/l10n/translate-batch.js` with the args of
    `py tools/l10n/batchargs.py <lang>...`. Without the Workflow tool, start the same prompts (glossary first, then 8 agents with
    4 parts each, plus one templates agent) as separate agents, with the language's translator model. An `opus` language takes
    about 9 agents and a large share of a 5-hour usage window (batches of 2 languages); a `sonnet` language much less (batches
    of 3-4). Finished parts are kept when a run stops and is resumed.
 3. `py tools/l10n/collect.py <lang>`: must report 0 errors (else let an agent fix the items of `errors.txt`).
-4. `py tools/l10n/build.py <lang>`, then `py tools/l10n/fiximg.py <lang>`.
+4. `py tools/l10n/build.py <lang>` (writes nothing if a text has no valid result, or was added to the English files after step 1), then `py tools/l10n/fiximg.py <lang>`.
 5. `py tools/l10n/vslcheck.py <lang> --install`: must report `templates bad 0`.
 6. `java -cp <velocity classpath> tools/l10n/VslParse.java . <lang>`: must report `0 failed`. The class path needs
    `velocity-1.7.jar`, `commons-collections-3.2.2.jar` and `commons-lang-2.6.jar` (in the local Maven repository after a build;

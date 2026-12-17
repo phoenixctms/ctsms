@@ -97,6 +97,11 @@ def template_file(en, lang):
     return en
 
 
+def is_text(key, en):
+    """The English value has something to translate: letters outside of placeholders, and the key is not data."""
+    return re.search(r'[^\W\d_]', PH.sub('', en)) is not None and key not in NOT_TRANSLATED
+
+
 def is_msgformat(en):
     return re.search(r'\{\d', en) is not None
 
