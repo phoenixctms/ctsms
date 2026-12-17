@@ -2,9 +2,11 @@ package org.phoenixctms.ctsms.executable;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.phoenixctms.ctsms.domain.Job;
 import org.phoenixctms.ctsms.domain.JobDao;
@@ -82,6 +84,38 @@ public class JobRunner {
 	}
 
 	/**
+	 * Whether a process with the argument -jid=&lt;job id&gt; (every command format of a dispatched job has it) runs on this
+	 * host. Null if that cannot be told: the platform shows no process arguments (e.g. Windows).
+	 * The arguments of a very long command line (java with its class path) are not shown, those of the dbtool script or
+	 * perl process that was started are.
+	 */
+	private static Boolean isJobProcessRunning(Long jobId) {
+		String argument = "-jid=" + Long.toString(jobId);
+		List<String[]> arguments = ProcessHandle.allProcesses().map(process -> process.info().arguments().orElse(null)).filter(args -> args != null)
+				.collect(Collectors.toList());
+		if (arguments.isEmpty()) {
+			return null;
+		}
+		return arguments.stream().flatMap(Arrays::stream).anyMatch(arg -> arg.equals(argument) || arg.equals("-" + argument));
+	}
+
+	/**
+	 * A job left PROCESSING by a process that is gone (killed, or the host went down) would never run again: it is set to
+	 * FAILED, so it can be started like any other failed job.
+	 */
+	private void recoverInterrupted(TransactionTemplate transactionTemplate, Long jobId) {
+		Boolean processing = transactionTemplate.execute(status -> {
+			Job job = jobDao.load(jobId);
+			return job != null && JobStatus.PROCESSING.equals(job.getStatus());
+		});
+		// the status is read before the processes, and again when it is set: a job that ends meanwhile keeps its result
+		if (processing && Boolean.FALSE.equals(isJobProcessRunning(jobId))) {
+			jobOutput.println("job ID " + Long.toString(jobId) + ": its process is gone, set to " + JobStatus.FAILED);
+			markFailed(transactionTemplate, jobId, "the process of the last run is gone (interrupted)");
+		}
+	}
+
+	/**
 	 * A job whose process failed but which still is PROCESSING (e.g. the process could not report its end) is set to FAILED.
 	 */
 	private void markFailed(TransactionTemplate transactionTemplate, Long jobId, String message) {
@@ -138,6 +172,7 @@ public class JobRunner {
 		while (jobIdsIt.hasNext()) {
 			Long jobId = jobIdsIt.next();
 			try {
+				recoverInterrupted(transactionTemplate, jobId);
 				// the job is read again right before it runs (it may have been deleted or started meanwhile), and the JWT is
 				// made then, so it is still valid when jobs before it took long:
 				CoreUtil.JobCommand command = transactionTemplate.execute(status -> {
@@ -147,7 +182,7 @@ public class JobRunner {
 						jobOutput.println("job ID " + Long.toString(jobId) + " skipped: deleted meanwhile");
 						return null;
 					} else if (!isStartable(job)) {
-						jobOutput.println("job ID " + Long.toString(jobId) + " skipped: " + job.getStatus() + " meanwhile");
+						jobOutput.println("job ID " + Long.toString(jobId) + " skipped: " + job.getStatus());
 						return null;
 					}
 					return CoreUtil.getJobCommand(auth, job, authenticator);
