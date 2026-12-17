@@ -82,7 +82,7 @@ public final class InputFieldResource extends ServiceResourceBase {
 		InputFieldInVO in = json.getValueAs(InputFieldInVO.class);
 		in.setDatas(CommonUtil.inputStreamToByteArray(input));
 		in.setMimeType(content.getMediaType().toString());
-		in.setFileName(contentDisposition.getFileName());
+		in.setFileName(ResourceUtils.getUploadFileName(contentDisposition));
 		return WebUtil.getServiceLocator().getInputFieldService().addInputField(auth, in);
 	}
 
@@ -235,7 +235,7 @@ public final class InputFieldResource extends ServiceResourceBase {
 		InputFieldInVO in = json.getValueAs(InputFieldInVO.class);
 		in.setDatas(CommonUtil.inputStreamToByteArray(input));
 		in.setMimeType(content.getMediaType().toString());
-		in.setFileName(contentDisposition.getFileName());
+		in.setFileName(ResourceUtils.getUploadFileName(contentDisposition));
 		return WebUtil.getServiceLocator().getInputFieldService().updateInputField(auth, in);
 	}
 

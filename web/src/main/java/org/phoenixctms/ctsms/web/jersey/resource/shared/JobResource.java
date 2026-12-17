@@ -33,6 +33,7 @@ import org.phoenixctms.ctsms.vo.JobUpdateVO;
 import org.phoenixctms.ctsms.web.jersey.index.ResourceIndex;
 import org.phoenixctms.ctsms.web.jersey.resource.PSFUriPart;
 import org.phoenixctms.ctsms.web.jersey.resource.Page;
+import org.phoenixctms.ctsms.web.jersey.resource.ResourceUtils;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
 import com.sun.jersey.core.header.FormDataContentDisposition;
@@ -58,8 +59,8 @@ public final class JobResource {
 		json.setMediaType(MediaType.APPLICATION_JSON_TYPE);
 		JobAddVO in = json.getValueAs(JobAddVO.class);
 		in.setDatas(CommonUtil.inputStreamToByteArray(input));
-		in.setMimeType(WebUtil.getUploadMimeType(content.getMediaType().toString(), contentDisposition.getFileName()));
-		in.setFileName(contentDisposition.getFileName());
+		in.setMimeType(WebUtil.getUploadMimeType(content.getMediaType().toString(), ResourceUtils.getUploadFileName(contentDisposition)));
+		in.setFileName(ResourceUtils.getUploadFileName(contentDisposition));
 		return WebUtil.getServiceLocator().getJobService().addJob(auth, in);
 	}
 
@@ -230,8 +231,8 @@ public final class JobResource {
 		json.setMediaType(MediaType.APPLICATION_JSON_TYPE);
 		JobUpdateVO in = json.getValueAs(JobUpdateVO.class);
 		in.setDatas(CommonUtil.inputStreamToByteArray(input));
-		in.setMimeType(WebUtil.getUploadMimeType(content.getMediaType().toString(), contentDisposition.getFileName()));
-		in.setFileName(contentDisposition.getFileName());
+		in.setMimeType(WebUtil.getUploadMimeType(content.getMediaType().toString(), ResourceUtils.getUploadFileName(contentDisposition)));
+		in.setFileName(ResourceUtils.getUploadFileName(contentDisposition));
 		return WebUtil.getServiceLocator().getJobService().updateJob(auth, in);
 	}
 

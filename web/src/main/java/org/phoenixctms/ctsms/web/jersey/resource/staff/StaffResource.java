@@ -306,7 +306,7 @@ public class StaffResource extends ServiceResourceBase {
 		StaffImageInVO in = json.getValueAs(StaffImageInVO.class);
 		in.setDatas(CommonUtil.inputStreamToByteArray(input));
 		in.setMimeType(content.getMediaType().toString());
-		in.setFileName(contentDisposition.getFileName());
+		in.setFileName(ResourceUtils.getUploadFileName(contentDisposition));
 		return WebUtil.getServiceLocator().getStaffService().setStaffImage(auth, in);
 	}
 
