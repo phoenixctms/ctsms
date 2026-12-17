@@ -10,6 +10,9 @@ Kedves $proband_department vizsgálóhely munkatársa!
    • Alany kategóriája:            $proband_category
 
    • Törlés tervezett időpontja:   $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
 
    • Utolsó módosítás időpontja:   $proband_modifiedtimestamp
    • Utoljára módosította:         #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end

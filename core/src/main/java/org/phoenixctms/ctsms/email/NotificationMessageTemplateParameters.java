@@ -7,6 +7,7 @@ public interface NotificationMessageTemplateParameters {
 	public static final String NUMBER_OF_PROBANDS_DELETED = "number_of_probands_deleted";
 	public static final String NOTIFICATION = "notification";
 	public static final String PROBAND_AUTO_DELETE_DAYS_LEFT = "proband_auto_delete_days_left";
+	public static final String PROBAND_AUTO_DELETE_PREVENTED = "proband_auto_delete_prevented"; // why the proband is not deleted, if so
 	public static final String PASSWORD_EXPIRATION_DAYS_LEFT = "password_expiration_days_left";
 	public static final String PASSWORD_CHANGED_BY_ADMIN = "password_changed_by_admin";
 	public static final String OTP_RESET = "otp_reset";

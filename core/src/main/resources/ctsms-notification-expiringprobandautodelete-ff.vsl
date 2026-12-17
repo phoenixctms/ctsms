@@ -10,6 +10,9 @@ Jaaraama wonɗo nder wuro $proband_department,
    • Sifaa nastiiɗo:         $proband_category
 
    • Ittugol pellaama:       $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
 
    • Sanjugol cakkitiire:    $proband_modifiedtimestamp
    • Sanjaama ko cakkitiire: #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end

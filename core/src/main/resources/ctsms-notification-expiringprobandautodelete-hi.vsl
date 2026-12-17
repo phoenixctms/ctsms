@@ -10,6 +10,9 @@
    • प्रतिभागी की श्रेणी:       $proband_category
 
    • हटाने की निर्धारित तिथि:   $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
 
    • अंतिम संशोधन का समय:     $proband_modifiedtimestamp
    • अंतिम संशोधन करने वाला:   #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end

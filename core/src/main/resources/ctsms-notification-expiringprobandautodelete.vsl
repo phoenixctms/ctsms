@@ -10,6 +10,9 @@ this is a notification for the following event:
    • Proband category:        $proband_category
 
    • Deletion scheduled:      $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
 
    • Last modified timestamp: $proband_modifiedtimestamp
    • Last modified user:      #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end

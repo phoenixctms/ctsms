@@ -864,6 +864,11 @@ public class NotificationDaoImpl
 		notification.setDepartment(department);
 		notification.setProband(proband);
 		proband.addNotifications(notification);
+		Trial randomizationLockedTrial = ServiceUtil.getRandomizationLockedTrial(proband);
+		if (randomizationLockedTrial != null) {
+			messageParameters.put(NotificationMessageTemplateParameters.PROBAND_AUTO_DELETE_PREVENTED, L10nUtil.getMessage(Locales.NOTIFICATION,
+					MessageCodes.PROBAND_AUTO_DELETE_RANDOMIZED, DefaultMessages.PROBAND_AUTO_DELETE_RANDOMIZED, randomizationLockedTrial.getName()));
+		}
 		if (setRemainingFields(notification, today, notificationType, messageParameters)) {
 			notification = this.create(notification);
 			addDepartmentRecipients(notification, department, notificationType);

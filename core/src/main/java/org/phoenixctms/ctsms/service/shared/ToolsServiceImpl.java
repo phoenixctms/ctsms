@@ -80,6 +80,7 @@ import org.phoenixctms.ctsms.domain.StaffCategory;
 import org.phoenixctms.ctsms.domain.StaffStatusEntry;
 import org.phoenixctms.ctsms.domain.TimelineEvent;
 import org.phoenixctms.ctsms.domain.TimelineEventDao;
+import org.phoenixctms.ctsms.domain.Trial;
 import org.phoenixctms.ctsms.domain.User;
 import org.phoenixctms.ctsms.domain.UserDao;
 import org.phoenixctms.ctsms.domain.VisitDao;
@@ -804,11 +805,19 @@ public class ToolsServiceImpl
 		Iterator<Proband> toBeAutoDeletedIt = this.getProbandDao().findToBeAutoDeleted(today, departmentId, null, null, null, true, true, psf).iterator();
 		while (toBeAutoDeletedIt.hasNext()) {
 			Proband proband = toBeAutoDeletedIt.next();
-			ServiceUtil.lockProbandRemoval(proband, probandDao, this.getTrialDao()); // like deleting a single proband
+			ServiceUtil.lockProbandRemoval(proband, probandDao, this.getTrialDao(), this.getProbandListEntryDao()); // like deleting a single proband
 			// re-check under the lock, like findToBeAutoDeleted, as the deadline or privacy consent may have changed since the query:
 			if (!proband.getCategory().isPrivacyConsentControl() || !proband.getCategory().isDelete() || proband.getPrivacyConsentStatus() == null
 					|| !proband.getPrivacyConsentStatus().isAutoDelete()
 					|| CriteriaUtil.listExpirations(Collections.singletonList(proband), today, null, true, null, null, null, null).isEmpty()) {
+				probandDao.commitAndResumeTransaction(); // release its locks
+				continue;
+			}
+			Trial randomizationLockedTrial = ServiceUtil.getRandomizationLockedTrial(proband);
+			if (randomizationLockedTrial != null) {
+				// the site was told by the reminder (NotificationDaoImpl):
+				logger.warn("proband ID {} is not auto-deleted: randomized in trial ID {}, which has its randomization locked", proband.getId(),
+						randomizationLockedTrial.getId());
 				probandDao.commitAndResumeTransaction(); // release its locks
 				continue;
 			}

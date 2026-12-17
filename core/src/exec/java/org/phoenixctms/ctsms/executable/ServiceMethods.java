@@ -50,6 +50,7 @@ import org.phoenixctms.ctsms.service.user.UserService;
 import org.phoenixctms.ctsms.util.ChunkedDaoOperationAdapter;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
+import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
 import org.phoenixctms.ctsms.util.ExecDefaultSettings;
 import org.phoenixctms.ctsms.util.ExecSettingCodes;
 import org.phoenixctms.ctsms.util.ExecSettings;
@@ -121,11 +122,6 @@ public class ServiceMethods {
 				new Search(searchParameter)) {
 
 			@Override
-			protected boolean isIncrementPageNumber() {
-				return false;
-			}
-
-			@Override
 			protected boolean process(Collection<ENTITY> page,
 					Object passThrough) throws Exception {
 				return false;
@@ -134,17 +130,19 @@ public class ServiceMethods {
 			@Override
 			protected boolean process(ENTITY entity, Object passThrough) throws Exception {
 				Map<String, Object> inOut = (Map<String, Object>) passThrough;
-				if (((Long) inOut.get("i")) < ((Long) inOut.get("totalCount"))) {
-					try {
-						deleteMethod.invoke(sm, auth, CommonUtil.getEntityId(entity));
-						inOut.put("removed", ((Long) inOut.get("removed")) + 1l);
-					} catch (Exception e) {
+				try {
+					deleteMethod.invoke(sm, auth, CommonUtil.getEntityId(entity));
+					inOut.put("removed", ((Long) inOut.get("removed")) + 1l);
+				} catch (Exception e) {
+					Throwable cause = e.getCause();
+					if (cause instanceof ServiceException && ServiceExceptionCodes.PROBAND_RANDOMIZED_DELETE.equals(((ServiceException) cause).getErrorCode())) {
+						// marked before the randomization was locked, not a failure:
+						sm.jobOutput.println(entityLabel + " ID " + CommonUtil.getEntityId(entity) + " skipped: " + cause.getMessage());
+					} else {
 						sm.jobOutput.println("error when removing " + entityLabel + " ID " + CommonUtil.getEntityId(entity) + ": " + CoreUtil.getStackTrace(e));
+						inOut.put("failed", ((Long) inOut.get("failed")) + 1l);
 					}
-				} else {
-					throw new RuntimeException("some " + entityLabel + " entities could not be deleted");
 				}
-				inOut.put("i", ((Long) inOut.get("i")) + 1l);
 				return true;
 			}
 		};
@@ -152,11 +150,16 @@ public class ServiceMethods {
 		sm.jobOutput.println(totalCount + " " + entityLabel + " entities marked for deletion");
 		if (remove) {
 			Map<String, Object> passThrough = new HashMap<String, Object>();
-			passThrough.put("totalCount", totalCount);
 			passThrough.put("removed", 0l);
-			passThrough.put("i", 0l);
-			processor.processEach(passThrough);
+			passThrough.put("failed", 0l);
+			if (totalCount > 0l) {
+				// all in one page: entities that cannot be removed stay in the result and would shift or repeat smaller pages
+				processor.processEach(CommonUtil.safeLongToInt(totalCount), passThrough);
+			}
 			sm.jobOutput.println((passThrough.get("removed")) + " " + entityLabel + " entities removed");
+			if (((Long) passThrough.get("failed")) > 0l) {
+				throw new RuntimeException("some " + entityLabel + " entities could not be deleted");
+			}
 			return ((Long) passThrough.get("removed"));
 		}
 		return totalCount;

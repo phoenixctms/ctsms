@@ -10,6 +10,9 @@ Det här är en avisering om följande händelse:
    • Försökspersonskategori:           $proband_category
 
    • Radering planerad:                $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
 
    • Tidpunkt för senaste ändring:     $proband_modifiedtimestamp
    • Senast ändrad av:                 #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end

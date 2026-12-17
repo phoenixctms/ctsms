@@ -10,6 +10,9 @@ Le informamos del siguiente evento:
    • Categoría del sujeto:              $proband_category
 
    • Borrado programado:                $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
 
    • Fecha de la última modificación:   $proband_modifiedtimestamp
    • Usuario de la última modificación: #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end

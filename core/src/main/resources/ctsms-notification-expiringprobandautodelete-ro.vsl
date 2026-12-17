@@ -10,6 +10,9 @@ aceasta este o notificare privind următorul eveniment:
    • Categoria subiectului:     $proband_category
 
    • Ștergere programată:       $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
 
    • Data ultimei modificări:   $proband_modifiedtimestamp
    • Modificat ultima dată de:  #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end

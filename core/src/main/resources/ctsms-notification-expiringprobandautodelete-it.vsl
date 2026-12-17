@@ -10,6 +10,9 @@ questa è una notifica relativa al seguente evento:
    • Categoria del soggetto:   $proband_category
 
    • Eliminazione programmata: $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
 
    • Ultima modifica il:       $proband_modifiedtimestamp
    • Ultima modifica da:       #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end

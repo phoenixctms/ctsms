@@ -10,6 +10,9 @@
    • فئة المشارك:                  $proband_category
 
    • موعد الحذف المقرر:            $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
 
    • الطابع الزمني لآخر تعديل:     $proband_modifiedtimestamp
    • المستخدم الذي أجرى آخر تعديل: #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end

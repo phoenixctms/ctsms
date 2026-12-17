@@ -1219,7 +1219,8 @@ public class ProbandServiceImpl
 			if ((new ProbandListEntryProbandCollisionFinder(trialDao, probandListEntryDao)).collides(in)) {
 				if (!probandListEntry.getLastStatus().getStatus().isInitial()
 						|| probandListEntry.getEcrfStatusEntries().size() > 0
-						|| probandListEntry.getTagValues().size() > 0) {
+						|| probandListEntry.getTagValues().size() > 0
+						|| ServiceUtil.isRandomizationLocked(probandListEntry)) {
 					try {
 						throw L10nUtil
 								.initServiceException(ServiceExceptionCodes.PROBAND_LIST_ENTRY_ALREADY_PARTICIPATING, targetProbandIn.getId().toString(),
@@ -1830,6 +1831,9 @@ public class ProbandServiceImpl
 					throw L10nUtil.initServiceException(ServiceExceptionCodes.CANNOT_DECRYPT_PROBAND);
 				}
 			}
+			// marked probands no longer count for the randomization of their trials, so lock the trials like deleting does:
+			ServiceUtil.lockProbandRemoval(originalProband, probandDao, this.getTrialDao(), this.getProbandListEntryDao());
+			ServiceUtil.checkProbandRandomizationLocked(originalProband);
 			probandDao.evict(originalProband);
 			Proband proband = CheckIDUtil.checkProbandId(probandId, probandDao, LockMode.PESSIMISTIC_WRITE);
 			if (CommonUtil.isEmptyString(deferredDeleteReason)) {
@@ -1848,7 +1852,7 @@ public class ProbandServiceImpl
 			}
 		} else {
 			Proband proband = CheckIDUtil.checkProbandId(probandId, probandDao);
-			ServiceUtil.lockProbandRemoval(proband, probandDao, this.getTrialDao());
+			ServiceUtil.lockProbandRemoval(proband, probandDao, this.getTrialDao(), this.getProbandListEntryDao());
 			result = probandDao.toProbandOutVO(proband, maxInstances, maxParentsDepth, maxChildrenDepth);
 			if (result.getBlinded()) {
 				if (!user.getDepartment().getId().equals(result.getDepartment().getId())) {
@@ -1859,6 +1863,7 @@ public class ProbandServiceImpl
 					throw L10nUtil.initServiceException(ServiceExceptionCodes.CANNOT_DECRYPT_PROBAND);
 				}
 			}
+			ServiceUtil.checkProbandRandomizationLocked(proband);
 			ServiceUtil.removeProband(proband, result, true,
 					user,
 					now,

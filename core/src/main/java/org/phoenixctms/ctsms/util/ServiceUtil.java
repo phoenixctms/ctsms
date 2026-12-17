@@ -1350,6 +1350,34 @@ public final class ServiceUtil {
 		}
 	}
 
+	/**
+	 * A randomized subject of a trial with locked randomization: it must stay in the proband list.
+	 */
+	public static boolean isRandomizationLocked(ProbandListEntry probandListEntry) {
+		return probandListEntry.isRandomized() && probandListEntry.getTrial().isRandomizationLocked();
+	}
+
+	/**
+	 * The trial that keeps the proband from being deleted (see isRandomizationLocked), or null.
+	 */
+	public static Trial getRandomizationLockedTrial(Proband proband) {
+		Iterator<ProbandListEntry> trialParticipationsIt = proband.getTrialParticipations().iterator();
+		while (trialParticipationsIt.hasNext()) {
+			ProbandListEntry probandListEntry = trialParticipationsIt.next();
+			if (isRandomizationLocked(probandListEntry)) {
+				return probandListEntry.getTrial();
+			}
+		}
+		return null;
+	}
+
+	public static void checkProbandRandomizationLocked(Proband proband) throws ServiceException {
+		Trial trial = getRandomizationLockedTrial(proband);
+		if (trial != null) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.PROBAND_RANDOMIZED_DELETE, trial.getName());
+		}
+	}
+
 	public static void checkTrialLocked(Trial trial) throws ServiceException {
 		if (trial != null && trial.getStatus().isLockdown()) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.TRIAL_LOCKED, Long.toString(trial.getId()),
@@ -6169,9 +6197,9 @@ public final class ServiceUtil {
 	/**
 	 * Locks what removeProband changes, top-down: the trials of the proband's money transfers, trial participations and inquiry values (like their writes),
 	 * the parents (like updating a parent, which locks it before its children), the proband itself, then its children. Each group by id.
-	 * The proband is re-read under the lock.
+	 * The proband, the trials and the trial participations are re-read under the lock (for checkProbandRandomizationLocked).
 	 */
-	public static void lockProbandRemoval(Proband proband, ProbandDao probandDao, TrialDao trialDao) {
+	public static void lockProbandRemoval(Proband proband, ProbandDao probandDao, TrialDao trialDao, ProbandListEntryDao probandListEntryDao) {
 		TreeMap<Long, Trial> trials = new TreeMap<Long, Trial>();
 		Iterator<MoneyTransfer> moneyTransfersIt = proband.getMoneyTransfers().iterator();
 		while (moneyTransfersIt.hasNext()) {
@@ -6192,7 +6220,11 @@ public final class ServiceUtil {
 		}
 		Iterator<Trial> trialsIt = trials.values().iterator();
 		while (trialsIt.hasNext()) {
-			trialDao.lock(trialsIt.next(), LockMode.PESSIMISTIC_WRITE);
+			trialDao.refresh(trialsIt.next(), LockMode.PESSIMISTIC_WRITE);
+		}
+		trialParticipationsIt = proband.getTrialParticipations().iterator();
+		while (trialParticipationsIt.hasNext()) {
+			probandListEntryDao.refresh(trialParticipationsIt.next());
 		}
 		lockProbands(proband.getParents(), probandDao);
 		probandDao.refresh(proband, LockMode.PESSIMISTIC_WRITE);

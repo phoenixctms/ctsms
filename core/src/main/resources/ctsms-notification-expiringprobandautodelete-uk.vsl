@@ -10,6 +10,9 @@
    • Категорія досліджуваного:   $proband_category
 
    • Видалення заплановано:      $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
 
    • Мітка часу останньої зміни: $proband_modifiedtimestamp
    • Користувач останньої зміни: #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end

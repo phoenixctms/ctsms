@@ -10,6 +10,9 @@ Olùfẹ́ ọ̀wọ́n ọmọ ẹgbẹ́ ibùdó $proband_department,
    • Ìsọ̀rí olùkópa:           $proband_category
 
    • Ìparẹ́ tí a ṣètò:         $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
 
    • Àmì àkókò àtúnṣe ìkẹ́yìn: $proband_modifiedtimestamp
    • Olùlò àtúnṣe ìkẹ́yìn:     #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end

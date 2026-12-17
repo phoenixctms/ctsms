@@ -4735,6 +4735,8 @@ public class TrialServiceImpl
 			AuthenticationVO auth, Long probandListEntryId) throws Exception {
 		ProbandListEntryDao probandListEntryDao = this.getProbandListEntryDao();
 		ProbandListEntry probandListEntry = CheckIDUtil.checkProbandListEntryId(probandListEntryId, probandListEntryDao);
+		// re-read the trial under its lock, as its randomization lock is checked:
+		this.getTrialDao().refresh(probandListEntry.getTrial(), LockMode.PESSIMISTIC_WRITE);
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
 		return removeProbandListEntry(probandListEntry, now, user, true);
@@ -10369,6 +10371,10 @@ public class TrialServiceImpl
 		if (randomize && randomizationLocked) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.PROBAND_LIST_ENTRY_ALREADY_RANDOMIZED);
 		}
+		if (probandChanged && randomizationLocked) {
+			// would drop the randomized subject like deleting its entry:
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.PROBAND_LIST_ENTRY_RANDOMIZED_PROBAND_CHANGED);
+		}
 		Randomization randomization = getRandomization(trial, randomize, modifiedProbandListEntry.getGroupId());
 		ProbandGroup group;
 		boolean randomized = false;
@@ -10913,6 +10919,9 @@ public class TrialServiceImpl
 		ServiceUtil.checkTrialLocked(trial);
 		Proband proband = probandListEntry.getProband();
 		ServiceUtil.checkProbandLocked(proband);
+		if (ServiceUtil.isRandomizationLocked(probandListEntry)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.PROBAND_LIST_ENTRY_RANDOMIZED_DELETE);
+		}
 		ProbandListEntryDao probandListEntryDao = this.getProbandListEntryDao();
 		ProbandListEntryOutVO result = probandListEntryDao.toProbandListEntryOutVO(probandListEntry);
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();

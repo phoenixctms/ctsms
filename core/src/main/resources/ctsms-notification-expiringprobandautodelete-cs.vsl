@@ -10,6 +10,9 @@ zasíláme Vám oznámení o následující události:
    • Kategorie subjektu:  $proband_category
 
    • Plánované smazání:   $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
 
    • Čas poslední úpravy: $proband_modifiedtimestamp
    • Naposledy upravil:   #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
