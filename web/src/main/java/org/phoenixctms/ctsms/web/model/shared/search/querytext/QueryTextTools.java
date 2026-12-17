@@ -1806,17 +1806,27 @@ public class QueryTextTools {
 			if (facet == null || !listed.add(facet.label)) {
 				continue;
 			}
-			Iterator<Map.Entry<String, ArrayList<NumberBranch>>> searchIt = numberBranches.entrySet().iterator();
-			while (searchIt.hasNext()) {
-				Map.Entry<String, ArrayList<NumberBranch>> search = searchIt.next();
-				if (facet.searched.contains(search.getKey()) && bindsAny(criterions, search.getValue())) {
-					result.append("\nthe branches of ").append(facet.label).append(" match every text or option that mentions ").append(search.getKey())
-							.append(", whatever the value. The number fields compare the value, so leave {").append(facet.label).append("} out and say so in the Note.");
-					break;
-				}
+			String measure = comparedMeasure(facet, criterions);
+			if (measure != null) {
+				result.append("\nthe branches of ").append(facet.label).append(" match every text or option that mentions ").append(measure)
+						.append(", whatever the value. The number fields compare the value, so leave {").append(facet.label).append("} out and say so in the Note.");
 			}
 		}
 		return result.toString();
+	}
+
+	/**
+	 * The search text of the number fields in the query that is also a spelling of the facet, or null.
+	 */
+	private String comparedMeasure(Facet facet, Collection<CriterionInVO> criterions) {
+		Iterator<Map.Entry<String, ArrayList<NumberBranch>>> it = numberBranches.entrySet().iterator();
+		while (it.hasNext()) {
+			Map.Entry<String, ArrayList<NumberBranch>> search = it.next();
+			if (facet.searched.contains(search.getKey()) && bindsAny(criterions, search.getValue())) {
+				return search.getKey();
+			}
+		}
+		return null;
 	}
 
 	private static boolean bindsAny(Collection<CriterionInVO> criterions, Collection<NumberBranch> branches) {
@@ -1925,6 +1935,10 @@ public class QueryTextTools {
 		Iterator<Facet> facetIt = facets.iterator();
 		while (facetIt.hasNext()) {
 			Facet facet = facetIt.next();
+			if (comparedMeasure(facet, criterions) != null) {
+				// its branches only mention the measure
+				continue;
+			}
 			Iterator<FacetBranch> it = facet.branches.iterator();
 			while (it.hasNext()) {
 				FacetBranch branch = it.next();
