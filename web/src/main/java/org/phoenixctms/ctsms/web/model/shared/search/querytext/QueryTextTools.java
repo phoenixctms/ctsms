@@ -2466,6 +2466,158 @@ public class QueryTextTools {
 		return objection == null || !objections.add(objection) ? null : objection + " If the request really asks for it this way, send the same query again.";
 	}
 
+	// an operand of a set operator: the facet labels of its placeholders and the searches whose number fields it compares
+	private static final class MeasureOperand {
+
+		private final LinkedHashSet<String> facets = new LinkedHashSet<String>();
+		private final LinkedHashSet<String> measures = new LinkedHashSet<String>();
+		private final HashSet<Long> fields = new HashSet<Long>();
+
+		private void add(MeasureOperand other) {
+			facets.addAll(other.facets);
+			measures.addAll(other.measures);
+			fields.addAll(other.fields);
+		}
+	}
+
+	// the operands of one parenthesis level and whether a set operator other than ∪ joins them
+	private static final class MeasureLevel {
+
+		private final ArrayList<MeasureOperand> operands = new ArrayList<MeasureOperand>();
+		private MeasureOperand current;
+		private boolean otherTie;
+
+		private MeasureOperand current() {
+			if (current == null) {
+				current = new MeasureOperand();
+				operands.add(current);
+			}
+			return current;
+		}
+
+		private MeasureOperand all() {
+			MeasureOperand all = new MeasureOperand();
+			Iterator<MeasureOperand> it = operands.iterator();
+			while (it.hasNext()) {
+				all.add(it.next());
+			}
+			return all;
+		}
+	}
+
+	/**
+	 * Names a collected facet that a ∪ puts next to number comparisons of another measure, or null if there is none. Models write
+	 * ( {F1} ∪ bmi > 30 ∪ bmi > 30 ) for "smokers with a BMI over 30", where a record then needs only one of them.
+	 */
+	private String alternativeMeasures(String text) {
+		if (text == null || facets.isEmpty() || numberBranches.isEmpty()) {
+			return null;
+		}
+		ArrayList<String> texts = new ArrayList<String>();
+		List<String> tokens = setTokens(text, texts);
+		ArrayDeque<MeasureLevel> levels = new ArrayDeque<MeasureLevel>();
+		levels.push(new MeasureLevel());
+		for (int i = 0; i < tokens.size(); i++) {
+			String token = tokens.get(i);
+			if ("(".equals(token)) {
+				levels.push(new MeasureLevel());
+			} else if (")".equals(token) && levels.size() > 1) {
+				MeasureLevel inner = levels.pop();
+				String result = alternativeMeasures(inner);
+				if (result != null) {
+					return result;
+				}
+				levels.peek().current().add(inner.all());
+			} else if ("∩".equals(token) || "∪".equals(token) || "∖".equals(token)) {
+				levels.peek().current = null;
+				levels.peek().otherTie |= !"∪".equals(token);
+			} else if (token.isEmpty()) {
+				addMeasures(levels.peek().current(), texts.get(i));
+			} else {
+				levels.peek().current().facets.add(token.split(" ")[0]);
+			}
+		}
+		return levels.size() == 1 ? alternativeMeasures(levels.peek()) : null;
+	}
+
+	private String alternativeMeasures(MeasureLevel level) {
+		if (level.otherTie || level.operands.size() < 2) {
+			return null;
+		}
+		Iterator<MeasureOperand> facetIt = level.operands.iterator();
+		while (facetIt.hasNext()) {
+			MeasureOperand facetOperand = facetIt.next();
+			if (facetOperand.facets.size() != 1 || !facetOperand.measures.isEmpty()) {
+				continue;
+			}
+			Facet facet = findFacet(facetOperand.facets.iterator().next());
+			if (facet == null) {
+				continue;
+			}
+			HashSet<Long> branchFields = new HashSet<Long>();
+			Iterator<FacetBranch> branchIt = facet.branches.iterator();
+			while (branchIt.hasNext()) {
+				FacetBranch branch = branchIt.next();
+				if (branch.field != null) {
+					branchFields.add(branch.field.getId());
+				}
+			}
+			LinkedHashSet<String> measures = new LinkedHashSet<String>();
+			Iterator<MeasureOperand> it = level.operands.iterator();
+			while (it.hasNext()) {
+				MeasureOperand operand = it.next();
+				if (operand.facets.isEmpty() && !operand.measures.isEmpty() && Collections.disjoint(operand.fields, branchFields)) {
+					Iterator<String> measureIt = operand.measures.iterator();
+					while (measureIt.hasNext()) {
+						String measure = measureIt.next();
+						// a facet collected by the name of the measure is the same condition, see measureFacets
+						if (!facet.searched.contains(measure)) {
+							measures.add(measure);
+						}
+					}
+				}
+			}
+			if (!measures.isEmpty()) {
+				return "{" + facet.label + "} (" + facet.name + ") and the comparisons of " + String.join(", ", measures)
+						+ " are alternatives in one ∪, so a record needs only one of them. If the request asks for both, combine them with ∩ and keep the comparisons in"
+						+ " parentheses of their own: {" + facet.label + "} ∩ ( comparison ∪ comparison ).";
+			}
+		}
+		return null;
+	}
+
+	// the searches of the number fields a run of criteria compares, by the field criterion as searchInputFields lists it
+	private void addMeasures(MeasureOperand operand, String run) {
+		if (CommonUtil.isEmptyString(run)) {
+			return;
+		}
+		Iterator<Map.Entry<String, ArrayList<NumberBranch>>> searchIt = numberBranches.entrySet().iterator();
+		while (searchIt.hasNext()) {
+			Map.Entry<String, ArrayList<NumberBranch>> search = searchIt.next();
+			Iterator<NumberBranch> it = search.getValue().iterator();
+			while (it.hasNext()) {
+				NumberBranch branch = it.next();
+				if (comparesField(run, branch)) {
+					operand.measures.add(search.getKey());
+					operand.fields.add(branch.field.getId());
+				}
+			}
+		}
+	}
+
+	private boolean comparesField(String run, NumberBranch branch) {
+		if (branch.fieldProperty == null) {
+			return false;
+		}
+		String id = Long.toString(branch.field.getId());
+		if (json) {
+			return Pattern.compile("(^|\\s)" + Pattern.quote(branch.fieldProperty.getProperty()) + "(\\s|$)").matcher(run).find()
+					&& Pattern.compile("(^|\\s)" + id + "(\\s|$)").matcher(run).find();
+		}
+		return Pattern.compile(Pattern.quote(branch.fieldProperty.getName()) + "\\s*=\\s*(" + Pattern.quote(branch.field.getName()) + "|" + id + ")\\s*($|[∧∨)])")
+				.matcher(run).find();
+	}
+
 	// the input fields of the sets of one parenthesis level
 	private static final class FieldLevel {
 
@@ -2996,6 +3148,10 @@ public class QueryTextTools {
 			String repeatedCodes = repeatedDiagnosisCodes(text, criterions);
 			if (repeatedCodes != null) {
 				return reportError(PARSE_QUERY, ERROR_PREFIX + repeatedCodes);
+			}
+			String alternativeMeasures = objectOnce(alternativeMeasures(text));
+			if (alternativeMeasures != null) {
+				return reportError(PARSE_QUERY, ERROR_PREFIX + alternativeMeasures);
 			}
 			lastValidText = expanded;
 			lastValidCriterions = criterions;
