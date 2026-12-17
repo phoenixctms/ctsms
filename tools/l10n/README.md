@@ -89,5 +89,6 @@ Work on a branch from master, about two languages per pull request, one commit p
 
 ## Languages done
 
-de (by hand), fr, cs, pl, es, lv, lt, it, nl, ja, ko, zh, hi, hr, sl, sk, hu. The other languages still have an older machine translation. The
-low-resource languages (yo, ig, ff, ln, kg) and sw need a native speaker's review; see the notes in `languages.txt`.
+All languages of `languages.txt` are translated from the current English (de by hand). Since then they are kept up to date by
+update runs (`gaps.py --write`, then the steps above from 2). The low-resource languages (yo, ig, ff, ln, kg) and sw need a
+native speaker's review; see the notes in `languages.txt`.
