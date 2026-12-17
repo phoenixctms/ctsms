@@ -802,8 +802,15 @@ public class ToolsServiceImpl
 		ProbandDao probandDao = this.getProbandDao();
 		long count = 0;
 		final HashMap<Long, Long> countMap = new HashMap<Long, Long>();
+		// the limit counts deleted probands, so probands that have to be kept do not use it up in every run:
+		Integer limit = null;
+		if (psf != null) {
+			limit = psf.getPageSize();
+			psf.setFirst(null);
+			psf.setPageSize(null);
+		}
 		Iterator<Proband> toBeAutoDeletedIt = this.getProbandDao().findToBeAutoDeleted(today, departmentId, null, null, null, true, true, psf).iterator();
-		while (toBeAutoDeletedIt.hasNext()) {
+		while (toBeAutoDeletedIt.hasNext() && (limit == null || count < limit)) {
 			Proband proband = toBeAutoDeletedIt.next();
 			ServiceUtil.lockProbandRemoval(proband, probandDao, this.getTrialDao(), this.getProbandListEntryDao()); // like deleting a single proband
 			// re-check under the lock, like findToBeAutoDeleted, as the deadline or privacy consent may have changed since the query:
@@ -814,8 +821,18 @@ public class ToolsServiceImpl
 				continue;
 			}
 			Trial randomizationLockedTrial = ServiceUtil.getRandomizationLockedTrial(proband);
+			boolean preventedNotified = ServiceUtil.isProbandAutoDeletePreventedNotified(proband);
+			if (randomizationLockedTrial == null && preventedNotified) {
+				// unlocked since: the site was told the proband is kept, so announce the deletion and delete it in the next run
+				ServiceUtil.addProbandAutoDeleteReminder(proband, today, this.getNotificationDao());
+				logger.info("proband ID {} is auto-deleted in the next run: no longer randomized in a trial with locked randomization", proband.getId());
+				probandDao.commitAndResumeTransaction(); // release its locks
+				continue;
+			}
 			if (randomizationLockedTrial != null) {
-				// the site was told by the reminder (NotificationDaoImpl):
+				if (!preventedNotified) { // locked since the reminder
+					ServiceUtil.addProbandAutoDeleteReminder(proband, today, this.getNotificationDao());
+				}
 				logger.warn("proband ID {} is not auto-deleted: randomized in trial ID {}, which has its randomization locked", proband.getId(),
 						randomizationLockedTrial.getId());
 				probandDao.commitAndResumeTransaction(); // release its locks
@@ -1403,10 +1420,8 @@ public class ToolsServiceImpl
 				.findToBeAutoDeleted(today, departmentId, null, expiringProbandAutoDeleteReminderPeriod, expiringProbandAutoDeleteReminderPeriodDays, true, false, null).iterator();
 		while (toBeAutoDeletedIt.hasNext()) {
 			Proband proband = toBeAutoDeletedIt.next();
-			if (!ServiceUtil.testNotificationExists(proband.getNotifications(), org.phoenixctms.ctsms.enumeration.NotificationType.EXPIRING_PROBAND_AUTO_DELETE, false)) {
-				Map messageParameters = CoreUtil.createEmptyTemplateModel();
-				messageParameters.put(NotificationMessageTemplateParameters.PROBAND_AUTO_DELETE_DAYS_LEFT, DateCalc.dateDeltaDays(today, proband.getAutoDeleteDeadline()));
-				if (notificationDao.addNotification(proband, today, messageParameters) != null) {
+			if (ServiceUtil.isProbandAutoDeleteReminderRequired(proband)) {
+				if (ServiceUtil.addProbandAutoDeleteReminder(proband, today, notificationDao) != null) {
 					count++;
 				}
 			}

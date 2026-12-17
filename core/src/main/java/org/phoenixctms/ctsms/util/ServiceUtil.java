@@ -7416,6 +7416,45 @@ public final class ServiceUtil {
 		proband.setAutoDeleteDeadline(DateCalc.addInterval(now, periodFromNow, periodFromNowDays));
 	}
 
+	/**
+	 * The subject of an auto-delete reminder saying that the proband is kept (see getRandomizationLockedTrial).
+	 */
+	public static String getProbandAutoDeletePreventedSubject(Proband proband) {
+		return L10nUtil.getNotificationSubject(Locales.NOTIFICATION, org.phoenixctms.ctsms.enumeration.NotificationType.EXPIRING_PROBAND_AUTO_DELETE.name() + "_PREVENTED",
+				new Object[] { Long.toString(proband.getId()) });
+	}
+
+	/**
+	 * The site was told that the proband will not be auto-deleted.
+	 */
+	public static boolean isProbandAutoDeletePreventedNotified(Proband proband) {
+		String subject = getProbandAutoDeletePreventedSubject(proband);
+		Iterator<Notification> notificationsIt = proband.getNotifications().iterator();
+		while (notificationsIt.hasNext()) {
+			Notification notification = notificationsIt.next();
+			if (!notification.isObsolete() && org.phoenixctms.ctsms.enumeration.NotificationType.EXPIRING_PROBAND_AUTO_DELETE.equals(notification.getType().getType())
+					&& subject.equals(notification.getSubject())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * There is no auto-delete reminder yet, or the randomization was locked or unlocked since.
+	 */
+	public static boolean isProbandAutoDeleteReminderRequired(Proband proband) throws Exception {
+		return !testNotificationExists(proband.getNotifications(), org.phoenixctms.ctsms.enumeration.NotificationType.EXPIRING_PROBAND_AUTO_DELETE, false)
+				|| isProbandAutoDeletePreventedNotified(proband) != (getRandomizationLockedTrial(proband) != null);
+	}
+
+	public static Notification addProbandAutoDeleteReminder(Proband proband, Date now, NotificationDao notificationDao) throws Exception {
+		Map messageParameters = CoreUtil.createEmptyTemplateModel();
+		messageParameters.put(NotificationMessageTemplateParameters.PROBAND_AUTO_DELETE_DAYS_LEFT,
+				Math.max(0, DateCalc.dateDeltaDays(now, proband.getAutoDeleteDeadline())));
+		return notificationDao.addNotification(proband, now, messageParameters);
+	}
+
 	public static void notifyExpiringProbandAutoDelete(Proband proband, Date now, NotificationDao notificationDao) throws Exception {
 		VariablePeriod expiringProbandAutoDeleteReminderPeriod = Settings.getVariablePeriod(SettingCodes.NOTIFICATION_EXPIRING_PROBAND_AUTO_DELETE_REMINDER_PERIOD,
 				Settings.Bundle.SETTINGS, DefaultSettings.NOTIFICATION_EXPIRING_PROBAND_AUTO_DELETE_REMINDER_PERIOD);
@@ -7425,10 +7464,8 @@ public final class ServiceUtil {
 				&& proband.getPrivacyConsentStatus().isAutoDelete()
 				&& now.compareTo(ExpirationEntityAdapter.getInstance(proband, now).getReminderStart(null, null, expiringProbandAutoDeleteReminderPeriod,
 						expiringProbandAutoDeleteReminderPeriodDays)) >= 0) {
-			if (!testNotificationExists(proband.getNotifications(), org.phoenixctms.ctsms.enumeration.NotificationType.EXPIRING_PROBAND_AUTO_DELETE, false)) {
-				Map messageParameters = CoreUtil.createEmptyTemplateModel();
-				messageParameters.put(NotificationMessageTemplateParameters.PROBAND_AUTO_DELETE_DAYS_LEFT, DateCalc.dateDeltaDays(now, proband.getAutoDeleteDeadline()));
-				notificationDao.addNotification(proband, now, messageParameters);
+			if (isProbandAutoDeleteReminderRequired(proband)) {
+				addProbandAutoDeleteReminder(proband, now, notificationDao);
 			}
 		} else {
 			cancelNotifications(proband.getNotifications(), notificationDao, org.phoenixctms.ctsms.enumeration.NotificationType.EXPIRING_PROBAND_AUTO_DELETE);

@@ -434,6 +434,9 @@ public class NotificationDaoImpl
 					});
 				}
 			case EXPIRING_PROBAND_AUTO_DELETE:
+				if (messageParameters.containsKey(NotificationMessageTemplateParameters.PROBAND_AUTO_DELETE_PREVENTED)) {
+					return ServiceUtil.getProbandAutoDeletePreventedSubject(notification.getProband());
+				}
 				return L10nUtil.getNotificationSubject(Locales.NOTIFICATION, type.getSubjectL10nKey(), new Object[] {
 						messageParameters.get("proband_id"),
 						messageParameters.get(NotificationMessageTemplateParameters.PROBAND_AUTO_DELETE_DAYS_LEFT)
