@@ -10,6 +10,9 @@
    • 被験者カテゴリ:   $proband_category
 
    • 削除予定日:       $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
 
    • 最終更新日時:     $proband_modifiedtimestamp
    • 最終更新者:       #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end

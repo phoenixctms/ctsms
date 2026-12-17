@@ -10,6 +10,9 @@ nke a bụ ọkwa maka ihe omume na-esonụ:
    • Ụdị onye sonyere:          $proband_category
 
    • Oge ihichapụ ahaziri:      $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
 
    • Akara oge mgbanwe ikpeazụ: $proband_modifiedtimestamp
    • Onye gbanwere ikpeazụ:     #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end

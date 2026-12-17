@@ -10,6 +10,9 @@
    • 시험대상자 범주:     $proband_category
 
    • 삭제 예정:           $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
 
    • 마지막 수정 일시:    $proband_modifiedtimestamp
    • 마지막 수정자:       #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end

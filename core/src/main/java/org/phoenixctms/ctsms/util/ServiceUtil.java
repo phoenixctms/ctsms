@@ -1350,6 +1350,34 @@ public final class ServiceUtil {
 		}
 	}
 
+	/**
+	 * A randomized subject of a trial with locked randomization: it must stay in the proband list.
+	 */
+	public static boolean isRandomizationLocked(ProbandListEntry probandListEntry) {
+		return probandListEntry.isRandomized() && probandListEntry.getTrial().isRandomizationLocked();
+	}
+
+	/**
+	 * The trial that keeps the proband from being deleted (see isRandomizationLocked), or null.
+	 */
+	public static Trial getRandomizationLockedTrial(Proband proband) {
+		Iterator<ProbandListEntry> trialParticipationsIt = proband.getTrialParticipations().iterator();
+		while (trialParticipationsIt.hasNext()) {
+			ProbandListEntry probandListEntry = trialParticipationsIt.next();
+			if (isRandomizationLocked(probandListEntry)) {
+				return probandListEntry.getTrial();
+			}
+		}
+		return null;
+	}
+
+	public static void checkProbandRandomizationLocked(Proband proband) throws ServiceException {
+		Trial trial = getRandomizationLockedTrial(proband);
+		if (trial != null) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.PROBAND_RANDOMIZED_DELETE, trial.getName());
+		}
+	}
+
 	public static void checkTrialLocked(Trial trial) throws ServiceException {
 		if (trial != null && trial.getStatus().isLockdown()) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.TRIAL_LOCKED, Long.toString(trial.getId()),
@@ -6169,9 +6197,9 @@ public final class ServiceUtil {
 	/**
 	 * Locks what removeProband changes, top-down: the trials of the proband's money transfers, trial participations and inquiry values (like their writes),
 	 * the parents (like updating a parent, which locks it before its children), the proband itself, then its children. Each group by id.
-	 * The proband is re-read under the lock.
+	 * The proband, the trials and the trial participations are re-read under the lock (for checkProbandRandomizationLocked).
 	 */
-	public static void lockProbandRemoval(Proband proband, ProbandDao probandDao, TrialDao trialDao) {
+	public static void lockProbandRemoval(Proband proband, ProbandDao probandDao, TrialDao trialDao, ProbandListEntryDao probandListEntryDao) {
 		TreeMap<Long, Trial> trials = new TreeMap<Long, Trial>();
 		Iterator<MoneyTransfer> moneyTransfersIt = proband.getMoneyTransfers().iterator();
 		while (moneyTransfersIt.hasNext()) {
@@ -6192,7 +6220,11 @@ public final class ServiceUtil {
 		}
 		Iterator<Trial> trialsIt = trials.values().iterator();
 		while (trialsIt.hasNext()) {
-			trialDao.lock(trialsIt.next(), LockMode.PESSIMISTIC_WRITE);
+			trialDao.refresh(trialsIt.next(), LockMode.PESSIMISTIC_WRITE);
+		}
+		trialParticipationsIt = proband.getTrialParticipations().iterator();
+		while (trialParticipationsIt.hasNext()) {
+			probandListEntryDao.refresh(trialParticipationsIt.next());
 		}
 		lockProbands(proband.getParents(), probandDao);
 		probandDao.refresh(proband, LockMode.PESSIMISTIC_WRITE);
@@ -7384,6 +7416,45 @@ public final class ServiceUtil {
 		proband.setAutoDeleteDeadline(DateCalc.addInterval(now, periodFromNow, periodFromNowDays));
 	}
 
+	/**
+	 * The subject of an auto-delete reminder saying that the proband is kept (see getRandomizationLockedTrial).
+	 */
+	public static String getProbandAutoDeletePreventedSubject(Proband proband) {
+		return L10nUtil.getNotificationSubject(Locales.NOTIFICATION, org.phoenixctms.ctsms.enumeration.NotificationType.EXPIRING_PROBAND_AUTO_DELETE.name() + "_PREVENTED",
+				new Object[] { Long.toString(proband.getId()) });
+	}
+
+	/**
+	 * The site was told that the proband will not be auto-deleted.
+	 */
+	public static boolean isProbandAutoDeletePreventedNotified(Proband proband) {
+		String subject = getProbandAutoDeletePreventedSubject(proband);
+		Iterator<Notification> notificationsIt = proband.getNotifications().iterator();
+		while (notificationsIt.hasNext()) {
+			Notification notification = notificationsIt.next();
+			if (!notification.isObsolete() && org.phoenixctms.ctsms.enumeration.NotificationType.EXPIRING_PROBAND_AUTO_DELETE.equals(notification.getType().getType())
+					&& subject.equals(notification.getSubject())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * There is no auto-delete reminder yet, or the randomization was locked or unlocked since.
+	 */
+	public static boolean isProbandAutoDeleteReminderRequired(Proband proband) throws Exception {
+		return !testNotificationExists(proband.getNotifications(), org.phoenixctms.ctsms.enumeration.NotificationType.EXPIRING_PROBAND_AUTO_DELETE, false)
+				|| isProbandAutoDeletePreventedNotified(proband) != (getRandomizationLockedTrial(proband) != null);
+	}
+
+	public static Notification addProbandAutoDeleteReminder(Proband proband, Date now, NotificationDao notificationDao) throws Exception {
+		Map messageParameters = CoreUtil.createEmptyTemplateModel();
+		messageParameters.put(NotificationMessageTemplateParameters.PROBAND_AUTO_DELETE_DAYS_LEFT,
+				Math.max(0, DateCalc.dateDeltaDays(now, proband.getAutoDeleteDeadline())));
+		return notificationDao.addNotification(proband, now, messageParameters);
+	}
+
 	public static void notifyExpiringProbandAutoDelete(Proband proband, Date now, NotificationDao notificationDao) throws Exception {
 		VariablePeriod expiringProbandAutoDeleteReminderPeriod = Settings.getVariablePeriod(SettingCodes.NOTIFICATION_EXPIRING_PROBAND_AUTO_DELETE_REMINDER_PERIOD,
 				Settings.Bundle.SETTINGS, DefaultSettings.NOTIFICATION_EXPIRING_PROBAND_AUTO_DELETE_REMINDER_PERIOD);
@@ -7393,10 +7464,8 @@ public final class ServiceUtil {
 				&& proband.getPrivacyConsentStatus().isAutoDelete()
 				&& now.compareTo(ExpirationEntityAdapter.getInstance(proband, now).getReminderStart(null, null, expiringProbandAutoDeleteReminderPeriod,
 						expiringProbandAutoDeleteReminderPeriodDays)) >= 0) {
-			if (!testNotificationExists(proband.getNotifications(), org.phoenixctms.ctsms.enumeration.NotificationType.EXPIRING_PROBAND_AUTO_DELETE, false)) {
-				Map messageParameters = CoreUtil.createEmptyTemplateModel();
-				messageParameters.put(NotificationMessageTemplateParameters.PROBAND_AUTO_DELETE_DAYS_LEFT, DateCalc.dateDeltaDays(now, proband.getAutoDeleteDeadline()));
-				notificationDao.addNotification(proband, now, messageParameters);
+			if (isProbandAutoDeleteReminderRequired(proband)) {
+				addProbandAutoDeleteReminder(proband, now, notificationDao);
 			}
 		} else {
 			cancelNotifications(proband.getNotifications(), notificationDao, org.phoenixctms.ctsms.enumeration.NotificationType.EXPIRING_PROBAND_AUTO_DELETE);

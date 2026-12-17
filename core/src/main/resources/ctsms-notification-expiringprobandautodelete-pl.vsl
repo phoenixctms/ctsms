@@ -10,6 +10,9 @@ Niniejszym powiadamiamy o następującym zdarzeniu:
    • Kategoria uczestnika:     $proband_category
 
    • Zaplanowane usunięcie:    $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
 
    • Czas ostatniej zmiany:    $proband_modifiedtimestamp
    • Ostatnio zmienione przez: #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end

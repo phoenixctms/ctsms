@@ -10,6 +10,9 @@ yai kele nsangu sambu na kisalu yai:
    • Kategori ya muntu:           $proband_category
 
    • Kuzimbisa kubandama:         $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
 
    • Ntangu ya kusoba ya nsuka:   $proband_modifiedtimestamp
    • Musadilu ya kusoba ya nsuka: #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end

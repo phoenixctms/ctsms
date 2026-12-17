@@ -133,5 +133,6 @@ public interface MessageCodes {
 	public static final String OTP_EMAIL_SUBJECT = "otp_email_subject";
 	public final static String PROBAND_MERGED_COMMENT = "proband_merged_comment";
 	public static final String AGGREGATED_PDF_FILENAMES_FORMAT = "aggregated_pdf_filenames_format";
+	public static final String PROBAND_AUTO_DELETE_RANDOMIZED = "proband_auto_delete_randomized";
 	public static final String INQUIRY_SETUP_DEFERRED_DELETE_REASON = "inquiry_setup_deferred_delete_reason";
 }

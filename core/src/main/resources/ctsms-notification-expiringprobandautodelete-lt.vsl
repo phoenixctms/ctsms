@@ -10,6 +10,9 @@ Pranešame apie šį įvykį:
    • Tiriamojo kategorija:        $proband_category
 
    • Ištrynimas suplanuotas:      $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
 
    • Paskutinio pakeitimo laikas: $proband_modifiedtimestamp
    • Paskutinį kartą pakeitė:     #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end

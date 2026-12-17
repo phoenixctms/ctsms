@@ -57,6 +57,21 @@ public class ProbandListEntryDaoImpl
 		return listEntryCriteria;
 	}
 
+	/**
+	 * Entries of probands marked for deletion do not count for the randomization: they are removed later, and the position in the
+	 * randomization list must not change at that time. Randomized entries of a trial with locked randomization are never removed
+	 * and always count.
+	 */
+	private static void applyCountForRandomizationCriterion(org.hibernate.Criteria listEntryCriteria) {
+		listEntryCriteria.createAlias("proband", "randomizationProband", CriteriaSpecification.INNER_JOIN);
+		listEntryCriteria.createAlias("trial", "randomizationTrial", CriteriaSpecification.INNER_JOIN);
+		listEntryCriteria.add(Restrictions.or(
+				Restrictions.eq("randomizationProband.deferredDelete", false),
+				Restrictions.and(
+						Restrictions.eq("randomizationTrial.randomizationLocked", true),
+						Restrictions.eq("randomized", true))));
+	}
+
 	private org.hibernate.Criteria createListEntryCriteria() {
 		org.hibernate.Criteria listEntryCriteria = this.getSession().createCriteria(ProbandListEntry.class);
 		return listEntryCriteria;
@@ -262,6 +277,7 @@ public class ProbandListEntryDaoImpl
 	protected long handleGetTrialGroupStratificationTagValuesCount(
 			Long trialId, Long probandGroupId, Set<Long> selectionSetValueIds, Long excludeId) throws Exception {
 		org.hibernate.Criteria listEntryCriteria = createListEntryCriteria();
+		applyCountForRandomizationCriterion(listEntryCriteria);
 		if (trialId != null) {
 			listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -351,6 +367,7 @@ public class ProbandListEntryDaoImpl
 	protected long handleGetTrialRandomizeSelectStratificationTagValuesCount(
 			Long trialId, Long randomizeSelectionSetValueId, Set<Long> selectionSetValueIds, Long excludeId) throws Exception {
 		org.hibernate.Criteria listEntryCriteria = createListEntryCriteria();
+		applyCountForRandomizationCriterion(listEntryCriteria);
 		if (trialId != null) {
 			listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
@@ -388,6 +405,7 @@ public class ProbandListEntryDaoImpl
 	protected long handleGetTrialRandomizeTextStratificationTagValuesCount(
 			Long trialId, Boolean randomizeTextValueEmpty, Set<Long> selectionSetValueIds, Long excludeId) throws Exception {
 		org.hibernate.Criteria listEntryCriteria = createListEntryCriteria();
+		applyCountForRandomizationCriterion(listEntryCriteria);
 		if (trialId != null) {
 			listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}

@@ -10,6 +10,9 @@ huu ni ujumbe wa arifa kuhusu tukio lifuatalo:
    • Kategoria ya mshiriki:                  $proband_category
 
    • Ufutaji umepangwa:                      $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
 
    • Muhuri wa muda wa mabadiliko ya mwisho: $proband_modifiedtimestamp
    • Mtumiaji wa mabadiliko ya mwisho:       #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end

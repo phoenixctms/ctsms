@@ -10,6 +10,9 @@ oyo ezali boyebisi mpo na likambo oyo elandi:
    • Lolenge ya mosangani: $proband_category
 
    • Bolongoli etyami: $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
 
    • Elembo ya ntango ya bobongisi ya suka: $proband_modifiedtimestamp
    • Mosaleli abongisi na suka:             #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end

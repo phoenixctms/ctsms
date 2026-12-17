@@ -434,6 +434,9 @@ public class NotificationDaoImpl
 					});
 				}
 			case EXPIRING_PROBAND_AUTO_DELETE:
+				if (messageParameters.containsKey(NotificationMessageTemplateParameters.PROBAND_AUTO_DELETE_PREVENTED)) {
+					return ServiceUtil.getProbandAutoDeletePreventedSubject(notification.getProband());
+				}
 				return L10nUtil.getNotificationSubject(Locales.NOTIFICATION, type.getSubjectL10nKey(), new Object[] {
 						messageParameters.get("proband_id"),
 						messageParameters.get(NotificationMessageTemplateParameters.PROBAND_AUTO_DELETE_DAYS_LEFT)
@@ -864,6 +867,11 @@ public class NotificationDaoImpl
 		notification.setDepartment(department);
 		notification.setProband(proband);
 		proband.addNotifications(notification);
+		Trial randomizationLockedTrial = ServiceUtil.getRandomizationLockedTrial(proband);
+		if (randomizationLockedTrial != null) {
+			messageParameters.put(NotificationMessageTemplateParameters.PROBAND_AUTO_DELETE_PREVENTED, L10nUtil.getMessage(Locales.NOTIFICATION,
+					MessageCodes.PROBAND_AUTO_DELETE_RANDOMIZED, DefaultMessages.PROBAND_AUTO_DELETE_RANDOMIZED, randomizationLockedTrial.getName()));
+		}
 		if (setRemainingFields(notification, today, notificationType, messageParameters)) {
 			notification = this.create(notification);
 			addDepartmentRecipients(notification, department, notificationType);
