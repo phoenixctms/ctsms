@@ -2,9 +2,13 @@ package org.phoenixctms.ctsms.web.model.shared.search.querytext;
 
 import java.io.IOException;
 import java.io.StringReader;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -14,10 +18,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.phoenixctms.ctsms.enumeration.CriterionRestriction;
+import org.phoenixctms.ctsms.enumeration.CriterionTie;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -85,6 +92,10 @@ public class QueryTextTools {
 	private static final int MAX_TEXT_VALUE_PAGES = 20;
 	// the stored texts read to tell the ways a term is written
 	private static final int MAX_TEXT_VALUES = 500;
+	private static final String DIAGNOSIS_CODE_PREFIX = "proband.diagnoses.code.";
+	private static final String DIAGNOSIS_CODE = DIAGNOSIS_CODE_PREFIX + "primaryCode";
+	// an ICD-10 code such as E11 or E11.9
+	private static final Pattern DIAGNOSIS_CODE_TERM = Pattern.compile("([A-Z][0-9]{2}(?:\\.[0-9]{1,2})?)[.%-]*", Pattern.CASE_INSENSITIVE);
 	private static final String FIRST_LINE_VALUE_SUFFIX = "truncatedStringValue";
 	private static final String TEXT_VALUE_SUFFIX = "stringValue";
 	private static final String SELECTION_VALUE_SUFFIX = "selectionValues.value";
@@ -101,8 +112,12 @@ public class QueryTextTools {
 	private static final int SHORT_WORD_LENGTH = 3;
 	// a first word up to this length must start where the term starts
 	private static final int SHORT_CODE_LENGTH = 4;
-	private static final Pattern FACET_PLACEHOLDER = Pattern.compile("\\{\\s*(F\\d+)((?:\\s*-\\s*B\\d+)*)\\s*\\}", Pattern.CASE_INSENSITIVE);
-	private static final Pattern BRANCH_EXCLUSION = Pattern.compile("-\\s*(B\\d+)", Pattern.CASE_INSENSITIVE);
+	private static final Pattern FACET_PLACEHOLDER = Pattern.compile("\\{\\s*(F\\d+)((?:\\s*-\\s*B\\d+[a-z]*)*)\\s*\\}", Pattern.CASE_INSENSITIVE);
+	private static final Pattern SET_TOKEN = Pattern.compile(FACET_PLACEHOLDER.pattern() + "|[()∩∪∖]", Pattern.CASE_INSENSITIVE);
+	// a tie with anything else on its line
+	private static final Pattern SHARED_LINE = Pattern.compile("[^\\s][ \\t]*[∩∪∖∧∨]|[∩∪∖∧∨][ \\t]*[^\\s]");
+	private static final int MAX_LISTED_BRANCH_SIZES = 8;
+	private static final Pattern BRANCH_EXCLUSION = Pattern.compile("-\\s*(B\\d+[a-z]*)", Pattern.CASE_INSENSITIVE);
 	private static final String NO_MATCHES = "no matches";
 	private static final String ERROR_PREFIX = "error: ";
 	private static final String NO_FIELD_COLLECTIONS = "error: this search has no inquiries, eCRF fields or proband list attributes to collect from";
@@ -113,6 +128,11 @@ public class QueryTextTools {
 	private final boolean json;
 	private final ArrayList<Facet> facets = new ArrayList<Facet>();
 	private int facetCount;
+	// the number fields each searchInputFields call listed, by its search text
+	private final LinkedHashMap<String, ArrayList<NumberBranch>> numberBranches = new LinkedHashMap<String, ArrayList<NumberBranch>>();
+	// the names of the fields searchInputFields listed, by their title
+	private final HashMap<String, String> listedTitles = new HashMap<String, String>();
+	private final HashSet<String> objections = new HashSet<String>();
 	private String lastValidText;
 	private Collection<CriterionInVO> lastValidCriterions;
 	private HashMap<Long, CriterionTieVO> ties;
@@ -310,7 +330,7 @@ public class QueryTextTools {
 	 * Lists the criterion left-hand sides of the collections that store this field, in the property names of the user's locale, together with the value
 	 * property to compare, so the agent neither guesses collections nor value properties. Returns false if no collection of this search module stores the field.
 	 */
-	private boolean appendCollectionBindings(StringBuilder result, InputFieldOutVO field)
+	private boolean appendCollectionBindings(StringBuilder result, InputFieldOutVO field, Collection<NumberBranch> numbers)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		boolean used = false;
 		String valueSuffix = valuePropertySuffix(field);
@@ -325,6 +345,9 @@ public class QueryTextTools {
 			if (!used) {
 				appendLine(result, field.getId() + " | " + field.getName() + " | " + field.getTitle() + " | " + fieldType(field));
 				used = true;
+			}
+			if (isNumber(field)) {
+				numbers.add(new NumberBranch(fieldProperty, field));
 			}
 			StringBuilder line = new StringBuilder("  ");
 			line.append(fieldProperty.getName()).append(" = ").append(field.getName());
@@ -380,6 +403,7 @@ public class QueryTextTools {
 			addInputFields(fields, WebUtil.getServiceLocator().getInputFieldService().getInputFieldList(auth, null, createPsf("titleL10nKey", namePart)));
 			addInputFieldsBySelectionValue(fields, namePart);
 			StringBuilder result = new StringBuilder();
+			ArrayList<NumberBranch> numbers = new ArrayList<NumberBranch>();
 			int count = 0;
 			int checked = 0;
 			boolean more = false;
@@ -393,10 +417,14 @@ public class QueryTextTools {
 				}
 				InputFieldOutVO field = it.next();
 				checked++;
-				if (appendCollectionBindings(result, field)) {
+				if (appendCollectionBindings(result, field, numbers)) {
+					listTitle(field);
 					appendSelectionValues(result, field);
 					count++;
 				}
+			}
+			if (!numbers.isEmpty()) {
+				numberBranches.put(namePart == null ? "" : namePart.trim().toLowerCase(Locale.ROOT), numbers);
 			}
 			report(more ? "search_query_text_step_search_input_fields_more" : "search_query_text_step_search_input_fields", namePart, count(count));
 			return result.length() > 0 ? result.toString() : NO_MATCHES;
@@ -761,18 +789,43 @@ public class QueryTextTools {
 
 		private final FieldCollection collection;
 		private final InputFieldOutVO field;
-		// option value -> option text, as listed
-		private final LinkedHashMap<String, String> options = new LinkedHashMap<String, String>();
+		// option value -> option text, sorted as the options are lettered
+		private final TreeMap<String, String> options = new TreeMap<String, String>();
 		private final LinkedHashSet<String> patterns = new LinkedHashSet<String>();
 		private boolean checked;
+		private boolean optionsListed;
 		private String label;
 		private String text;
 		// the parsed criteria of the text, which checkSets finds in the result sets
 		private Collection<CriterionInVO> criterions;
 		private String error;
 
+		// a branch comparing the diagnosis code has no field and collection
+		private final String diagnosisCode;
+
 		private FacetBranch(FieldCollection collection, InputFieldOutVO field) {
 			this.collection = collection;
+			this.field = field;
+			this.diagnosisCode = null;
+		}
+
+		private FacetBranch(String diagnosisCode) {
+			this.collection = null;
+			this.field = null;
+			this.diagnosisCode = diagnosisCode;
+		}
+	}
+
+	/**
+	 * A number field with a collection that stores it, as searchInputFields listed it.
+	 */
+	private static final class NumberBranch {
+
+		private final CriterionPropertyVO fieldProperty;
+		private final InputFieldOutVO field;
+
+		private NumberBranch(CriterionPropertyVO fieldProperty, InputFieldOutVO field) {
+			this.fieldProperty = fieldProperty;
 			this.field = field;
 		}
 	}
@@ -785,6 +838,8 @@ public class QueryTextTools {
 		private final String name;
 		// the caller gave the name, otherwise it is the first term
 		private final boolean named;
+		// the spellings it was collected with, in lower case
+		private final HashSet<String> searched = new HashSet<String>();
 		private final ArrayList<FacetBranch> branches = new ArrayList<FacetBranch>();
 		private final LinkedHashMap<Long, InputFieldOutVO> namedFields = new LinkedHashMap<Long, InputFieldOutVO>();
 		private final HashMap<String, Boolean> used = new HashMap<String, Boolean>();
@@ -810,7 +865,9 @@ public class QueryTextTools {
 			+ "by every given spelling: the matching options of selection fields, the stored texts of text fields and checkbox fields named like a term. "
 			+ "Returns one line per branch, the fields named like a term that it could not compare, and the group: all branches combined with ∪, ready to copy into the query.")
 	public String collectFacet(@P(name = "facet", value = "a short name of the facet, such as type 1 diabetes") String facet,
-			@P(name = "terms", value = "every spelling of the requested answer: the English and German name, abbreviations, codes, Arabic and Roman numerals, brand, product and manufacturer names") List<String> terms) {
+			@P(name = "terms", value = "every spelling of the requested answer: the English and German name, abbreviations, codes, Arabic and Roman numerals, brand, product and manufacturer names. "
+					+ "Only names of the requested answer itself: no other brand or product, not its general kind (for a named pump neither insulin pump nor other manufacturers) "
+					+ "and not its opposite (for smoker not non-smoker or ex-smoker)") List<String> terms) {
 		try {
 			if (!hasFieldCollections()) {
 				return reportError(COLLECT_FACET, NO_FIELD_COLLECTIONS);
@@ -999,6 +1056,7 @@ public class QueryTextTools {
 		boolean named = !CommonUtil.isEmptyString(name);
 		Facet facet = new Facet(named ? name.trim() : (spellings.isEmpty() ? "facet" : spellings.values().iterator().next()), named);
 		facet.leftOutTerms.addAll(leftOutTerms);
+		facet.searched.addAll(spellings.keySet());
 		Iterator<String> it = spellings.values().iterator();
 		while (it.hasNext()) {
 			String term = it.next();
@@ -1007,6 +1065,7 @@ public class QueryTextTools {
 			collectNamedFields(facet, term);
 		}
 		facet.branches.addAll(facet.branchMap.values());
+		addDiagnosisBranches(facet, spellings.keySet());
 		Iterator<FacetBranch> pruneIt = facet.branches.iterator();
 		while (pruneIt.hasNext()) {
 			prunePatterns(pruneIt.next().patterns);
@@ -1054,6 +1113,51 @@ public class QueryTextTools {
 			criterions.get(i).setPosition(CommonUtil.LIST_INITIAL_POSITION + i);
 		}
 		return WebUtil.getServiceLocator().getSearchService().formatCriterionText(auth, module, new HashSet<CriterionInVO>(criterions), asJson);
+	}
+
+	/**
+	 * Adds a branch per diagnosis code among the terms. Left to the model, the code ends up in another facet or restricts its own condition.
+	 */
+	private void addDiagnosisBranches(Facet facet, Collection<String> terms) throws AuthenticationException, AuthorisationException, ServiceException {
+		CriterionPropertyVO property = findProperty(DIAGNOSIS_CODE);
+		if (property == null || restrictionName(property, CriterionRestriction.ILIKE) == null) {
+			return;
+		}
+		// E11 sorts before E11.9, which it includes
+		TreeSet<String> codes = new TreeSet<String>();
+		Iterator<String> it = terms.iterator();
+		while (it.hasNext()) {
+			Matcher matcher = DIAGNOSIS_CODE_TERM.matcher(it.next());
+			if (matcher.matches()) {
+				codes.add(matcher.group(1).toUpperCase(Locale.ROOT));
+			}
+		}
+		String included = null;
+		it = codes.iterator();
+		while (it.hasNext()) {
+			String code = it.next();
+			if (included != null && code.startsWith(included)) {
+				continue;
+			}
+			Collection<String> known = WebUtil.getServiceLocator().getToolsService().completeAlphaIdCode(auth, code, Integer.valueOf(1));
+			if (known != null && !known.isEmpty()) {
+				facet.branches.add(new FacetBranch(code));
+				included = code;
+			}
+		}
+	}
+
+	// the field property and field of a branch, or its diagnosis code
+	private String branchName(FacetBranch branch) {
+		if (branch.diagnosisCode != null) {
+			return diagnosisText(branch.diagnosisCode);
+		}
+		return findProperty(branch.collection.fieldProperty).getName() + " = " + branch.field.getName();
+	}
+
+	private String diagnosisText(String code) {
+		CriterionPropertyVO property = findProperty(DIAGNOSIS_CODE);
+		return property.getName() + " " + restrictionName(property, CriterionRestriction.ILIKE) + " " + code + "%";
 	}
 
 	private FacetBranch facetBranch(Facet facet, FieldCollection collection, InputFieldOutVO field) {
@@ -1451,7 +1555,54 @@ public class QueryTextTools {
 	}
 
 	// field property = field name ∧ the value criteria, several of them combined with ∨ in parentheses
+	// letters, as a number is taken for the one in an option value such as 02_ACTIVE_SMOKER
+	private static String optionLabel(FacetBranch branch, int number) {
+		String letters = "";
+		for (int n = number; n > 0; n = (n - 1) / 26) {
+			letters = (char) ('a' + (n - 1) % 26) + letters;
+		}
+		return branch.label + letters;
+	}
+
+	private static boolean isExcluded(Collection<String> excluded, FacetBranch branch, int number) {
+		return excluded.contains(optionLabel(branch, number).toUpperCase(Locale.ROOT));
+	}
+
+	// the options with the labels that leave out a single one, as fields such as a smoking status also match with the opposite
+	private static String optionList(FacetBranch branch) {
+		StringBuilder result = new StringBuilder();
+		int number = 0;
+		Iterator<String> it = branch.options.values().iterator();
+		while (it.hasNext()) {
+			number++;
+			result.append(number == 1 ? "" : ", ");
+			if (branch.options.size() > 1) {
+				result.append(optionLabel(branch, number)).append(' ');
+			}
+			result.append(it.next());
+		}
+		return result.toString();
+	}
+
+	private static int countExcludedOptions(Facet facet, FacetBranch branch) {
+		int count = 0;
+		for (int i = 1; i <= branch.options.size(); i++) {
+			if (isExcluded(facet.excluded, branch, i)) {
+				count++;
+			}
+		}
+		return count;
+	}
+
 	private String branchText(FacetBranch branch) {
+		return branchText(branch, null);
+	}
+
+	// null if the exclusions leave nothing of the branch
+	private String branchText(FacetBranch branch, Collection<String> excluded) {
+		if (branch.diagnosisCode != null) {
+			return diagnosisText(branch.diagnosisCode);
+		}
 		ArrayList<String> values = new ArrayList<String>();
 		String prefix = branch.collection.valuePrefix;
 		if (branch.checked) {
@@ -1459,9 +1610,14 @@ public class QueryTextTools {
 		}
 		if (!branch.options.isEmpty()) {
 			String property = findProperty(prefix + SELECTION_VALUE_SUFFIX).getName();
+			int number = 0;
 			Iterator<String> it = branch.options.keySet().iterator();
 			while (it.hasNext()) {
-				values.add(property + " = " + it.next());
+				String option = it.next();
+				number++;
+				if (excluded == null || !isExcluded(excluded, branch, number)) {
+					values.add(property + " = " + option);
+				}
 			}
 		}
 		if (!branch.patterns.isEmpty()) {
@@ -1471,6 +1627,9 @@ public class QueryTextTools {
 			while (it.hasNext()) {
 				values.add(textProperty.getName() + " " + ilike + " " + it.next());
 			}
+		}
+		if (values.isEmpty()) {
+			return null;
 		}
 		StringBuilder text = new StringBuilder();
 		text.append(findProperty(branch.collection.fieldProperty).getName()).append(" = ").append(branch.field.getName()).append("\n∧\n");
@@ -1504,8 +1663,8 @@ public class QueryTextTools {
 		while (it.hasNext()) {
 			FacetBranch branch = it.next();
 			StringBuilder line = new StringBuilder("  ");
-			line.append(branch.label).append(' ').append(findProperty(branch.collection.fieldProperty).getName()).append(" = ").append(branch.field.getName());
-			if (!CommonUtil.isEmptyString(branch.field.getTitle()) && !branch.field.getTitle().equals(branch.field.getName())) {
+			line.append(branch.label).append(' ').append(branchName(branch));
+			if (branch.field != null && !CommonUtil.isEmptyString(branch.field.getTitle()) && !branch.field.getTitle().equals(branch.field.getName())) {
 				line.append(" (").append(branch.field.getTitle()).append(')');
 			}
 			line.append(':');
@@ -1514,13 +1673,7 @@ public class QueryTextTools {
 			}
 			if (!branch.options.isEmpty()) {
 				line.append(" options ");
-				Iterator<String> optionIt = branch.options.values().iterator();
-				while (optionIt.hasNext()) {
-					line.append(optionIt.next());
-					if (optionIt.hasNext()) {
-						line.append(", ");
-					}
-				}
+				line.append(optionList(branch));
 			}
 			if (!branch.patterns.isEmpty()) {
 				line.append(" texts like ");
@@ -1560,13 +1713,13 @@ public class QueryTextTools {
 		} else if (placeholder && json) {
 			// the model writes the placeholder instead of retyping every branch, which is slow and loses branches
 			appendLine(result, "write \"{" + facet.label + "}\" as a string element of the JSON array for the group of all branches, or \"{" + facet.label
-					+ " -B2 -B5}\" to leave out branches that do not mean the requested answer and say so in the Note, such as [\"{F1}\", {\"tie\": \"INTERSECT\"}, \"{F2 -B4}\"]."
+					+ " -B2 -B5a}\" to leave out branches or single options that do not mean the requested answer and say so in the Note, such as [\"{F1}\", {\"tie\": \"INTERSECT\"}, \"{F2 -B4}\"]."
 					+ " parseQuery and the answer expand it, and the array order counts, so give no positions.");
 		} else if (placeholder) {
 			appendLine(result, "write {" + facet.label + "} in the query for the group of all branches, or {" + facet.label
-					+ " -B2 -B5} to leave out branches that do not mean the requested answer and say so in the Note. parseQuery and the answer expand it.");
+					+ " -B2 -B5a} to leave out branches or single options that do not mean the requested answer and say so in the Note. parseQuery and the answer expand it.");
 		} else {
-			appendLine(result, "group " + facet.label + ", copy it into the query as a whole; leave out a branch only if it does not mean the requested answer, and say so in the Note:");
+			appendLine(result, "group " + facet.label + ", copy it into the query as a whole; leave out a branch or a single option only if it does not mean the requested answer, and say so in the Note:");
 			if (json) {
 				// the positions of several groups in one query would collide
 				appendLine(result, "the array order counts, so give no positions");
@@ -1578,17 +1731,910 @@ public class QueryTextTools {
 		return result.toString();
 	}
 
+	/**
+	 * Says by how many terms a query is too long and how many each of its facets takes. With the limit alone, models collect the same
+	 * facet again with nearly the same spellings until the run ends.
+	 */
+	private String tooManyTerms(String text, int size) {
+		StringBuilder result = new StringBuilder();
+		result.append("the query has ").append(size).append(" query terms, ").append(size - maxCriterions.intValue()).append(" more than the limit of ").append(maxCriterions)
+				.append('.');
+		Facet largest = null;
+		int largestTerms = 0;
+		StringBuilder sizes = new StringBuilder();
+		HashSet<String> listed = new HashSet<String>();
+		Matcher matcher = FACET_PLACEHOLDER.matcher(text);
+		while (matcher.find()) {
+			Facet facet = findFacet(matcher.group(1));
+			if (facet == null || !listed.add(facet.label)) {
+				continue;
+			}
+			int terms = facet.terms;
+			Iterator<FacetBranch> it = facet.branches.iterator();
+			while (it.hasNext()) {
+				FacetBranch branch = it.next();
+				if (facet.excluded.contains(branch.label) && branch.criterions != null) {
+					// with the tie to the next branch
+					terms -= branch.criterions.size() + 1;
+				} else {
+					// with the tie between two options
+					terms -= 2 * countExcludedOptions(facet, branch);
+				}
+			}
+			sizes.append(sizes.length() == 0 ? " " : ", ").append(facet.label).append(' ').append(facet.name).append(" takes ").append(terms);
+			if (terms > largestTerms) {
+				largest = facet;
+				largestTerms = terms;
+			}
+		}
+		if (largest != null) {
+			int target = largestTerms - (size - maxCriterions.intValue());
+			result.append(sizes).append(". ");
+			if (target > 0) {
+				result.append(largest.label).append(" may take at most ").append(target).append(" terms. Its largest branches: ").append(largestBranches(largest))
+						.append(". Leave out the branches that mean the requested answer least, such as {").append(largest.label)
+						.append(" -B2 -B5}, and name them in the Note. Collecting it again only helps with clearly fewer spellings, not with other ones.");
+			} else {
+				result.append("Collect the facets again with clearly fewer spellings each.");
+			}
+		}
+		return result.toString();
+	}
+
+	private String largestBranches(Facet facet) {
+		ArrayList<FacetBranch> branches = new ArrayList<FacetBranch>();
+		Iterator<FacetBranch> it = facet.branches.iterator();
+		while (it.hasNext()) {
+			FacetBranch branch = it.next();
+			if (branch.text != null && branch.criterions != null && !facet.excluded.contains(branch.label)) {
+				branches.add(branch);
+			}
+		}
+		Collections.sort(branches, new Comparator<FacetBranch>() {
+
+			@Override
+			public int compare(FacetBranch a, FacetBranch b) {
+				return Integer.compare(countTerms(facet, b), countTerms(facet, a));
+			}
+		});
+		StringBuilder result = new StringBuilder();
+		for (int i = 0; i < branches.size() && i < MAX_LISTED_BRANCH_SIZES; i++) {
+			FacetBranch branch = branches.get(i);
+			// with the tie to the next branch
+			result.append(i == 0 ? "" : ", ").append(branch.label).append(' ').append(branchName(branch)).append(" takes ").append(countTerms(facet, branch) + 1);
+		}
+		return result.toString();
+	}
+
+	// the terms of a branch without its left out options, each with a tie
+	private static int countTerms(Facet facet, FacetBranch branch) {
+		return branch.criterions.size() - 2 * countExcludedOptions(facet, branch);
+	}
+
+	/**
+	 * Explains a ∩ next to a ∪ or ∖ on the same parenthesis level, or null if there is none. Such a query is valid, but models write
+	 * A ∪ B ∩ C and mean ( A ∪ B ) ∩ C, so that C does not restrict A. A ∩ B ∖ C is left alone: it means the same either way it is read.
+	 */
+	static String mixedTies(Collection<CriterionInVO> criterions, Map<Long, CriterionTieVO> ties) {
+		if (criterions == null) {
+			return null;
+		}
+		ArrayDeque<EnumSet<CriterionTie>> levels = new ArrayDeque<EnumSet<CriterionTie>>();
+		levels.push(EnumSet.noneOf(CriterionTie.class));
+		Iterator<CriterionInVO> it = criterions.iterator();
+		while (it.hasNext()) {
+			CriterionTieVO tieVO = ties.get(it.next().getTieId());
+			CriterionTie tie = tieVO == null ? null : tieVO.getTie();
+			if (tie == null) {
+				continue;
+			}
+			EnumSet<CriterionTie> level = levels.peek();
+			switch (tie) {
+				case LEFT_PARENTHESIS:
+					levels.push(EnumSet.noneOf(CriterionTie.class));
+					break;
+				case RIGHT_PARENTHESIS:
+					if (levels.size() > 1) {
+						levels.pop();
+					}
+					break;
+				case INTERSECT:
+					if (level.contains(CriterionTie.UNION)) {
+						return "∪ and ∩ are on the same level without parentheses. ∩ binds tighter, so A ∪ B ∩ C means A ∪ ( B ∩ C ): C does not restrict A."
+								+ " If C has to hold for all, write ( A ∪ B ) ∩ C, otherwise A ∪ ( B ∩ C )";
+					}
+					if (level.contains(CriterionTie.EXCEPT)) {
+						return "∖ and ∩ are on the same level without parentheses. ∩ binds tighter, so A ∖ B ∩ C means A ∖ ( B ∩ C ): C does not restrict A."
+								+ " If C has to hold for all, write ( A ∖ B ) ∩ C, otherwise A ∖ ( B ∩ C )";
+					}
+					level.add(tie);
+					break;
+				case UNION:
+					if (level.contains(CriterionTie.INTERSECT)) {
+						return "∩ and ∪ are on the same level without parentheses. ∩ binds tighter, so A ∩ B ∪ C means ( A ∩ B ) ∪ C: A does not restrict C."
+								+ " If A has to hold for all, write A ∩ ( B ∪ C ), otherwise ( A ∩ B ) ∪ C";
+					}
+					level.add(tie);
+					break;
+				case EXCEPT:
+					level.add(tie);
+					break;
+				default:
+					break;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * A value runs to the end of its line, so a parenthesis or tie after it is read as a part of it, and the parse error names something else.
+	 */
+	private String sharedLineHint(String text) {
+		if (json || text == null || !SHARED_LINE.matcher(text).find()) {
+			return "";
+		}
+		return "\nSeveral parts of the query share a line. A value runs to the end of its line, so a ) or a tie after it can become a part of the value."
+				+ " Write each criterion, each tie, each placeholder and each parenthesis on a line of its own.";
+	}
+
+	private boolean bindsBranch(Collection<CriterionInVO> criterions, FacetBranch branch) {
+		if (branch.diagnosisCode != null) {
+			return countDiagnosisCode(criterions, branch.diagnosisCode) > 0;
+		}
+		return bindsField(criterions, findProperty(branch.collection.fieldProperty), branch.field);
+	}
+
+	private int countDiagnosisCode(Collection<CriterionInVO> criterions, String code) {
+		int count = 0;
+		CriterionPropertyVO property = findProperty(DIAGNOSIS_CODE);
+		if (criterions == null || property == null) {
+			return count;
+		}
+		Iterator<CriterionInVO> it = criterions.iterator();
+		while (it.hasNext()) {
+			CriterionInVO criterion = it.next();
+			if (criterion.getPropertyId() != null && property.getId() == criterion.getPropertyId().longValue() && criterion.getStringValue() != null
+					&& code.equalsIgnoreCase(criterion.getStringValue().replaceAll("[.%]+$", "").trim())) {
+				count++;
+			}
+		}
+		return count;
+	}
+
+	/**
+	 * Names the diagnosis codes of the facets whose fields the query compares too, or null if there are none. With only other fields, the code can be the condition itself.
+	 */
+	private String separateDiagnosisCodes(Collection<CriterionInVO> criterions) {
+		StringBuilder result = new StringBuilder();
+		Iterator<Facet> facetIt = facets.iterator();
+		while (facetIt.hasNext()) {
+			Facet facet = facetIt.next();
+			boolean fields = false;
+			ArrayList<String> codes = new ArrayList<String>();
+			Iterator<FacetBranch> it = facet.branches.iterator();
+			while (it.hasNext()) {
+				FacetBranch branch = it.next();
+				if (branch.diagnosisCode == null) {
+					fields |= bindsBranch(criterions, branch);
+				} else if (bindsBranch(criterions, branch)) {
+					codes.add(branch.diagnosisCode + "%");
+				}
+			}
+			if (fields && !codes.isEmpty()) {
+				result.append(result.length() == 0 ? "" : " ").append("The diagnosis code ").append(String.join(", ", codes)).append(" means ").append(facet.name)
+						.append(", so it is an alternative of that group and no condition of its own: write {").append(facet.label)
+						.append("}, which contains it, or ( the other branches ∪ the code ).");
+			}
+		}
+		return result.length() == 0 ? null : result.toString();
+	}
+
+	/**
+	 * Names the diagnosis codes the query compares again although a placeholder already brings them, or null if there are none.
+	 */
+	private String repeatedDiagnosisCodes(String text, Collection<CriterionInVO> criterions) {
+		LinkedHashMap<String, Integer> included = new LinkedHashMap<String, Integer>();
+		HashMap<String, String> labels = new HashMap<String, String>();
+		Matcher matcher = FACET_PLACEHOLDER.matcher(text == null ? "" : text);
+		while (matcher.find()) {
+			Facet facet = findFacet(matcher.group(1));
+			if (facet == null) {
+				continue;
+			}
+			Iterator<FacetBranch> it = facet.branches.iterator();
+			while (it.hasNext()) {
+				FacetBranch branch = it.next();
+				if (branch.diagnosisCode != null && branch.text != null && !facet.excluded.contains(branch.label)) {
+					included.merge(branch.diagnosisCode, Integer.valueOf(1), Integer::sum);
+					labels.put(branch.diagnosisCode, facet.label);
+				}
+			}
+		}
+		StringBuilder result = new StringBuilder();
+		Iterator<Map.Entry<String, Integer>> it = included.entrySet().iterator();
+		while (it.hasNext()) {
+			Map.Entry<String, Integer> code = it.next();
+			if (countDiagnosisCode(criterions, code.getKey()) > code.getValue().intValue()) {
+				result.append(result.length() == 0 ? "" : " ").append("{").append(labels.get(code.getKey())).append("} already contains the diagnosis code ")
+						.append(code.getKey()).append("%. Remove the criterion you added for it, with its tie.");
+			}
+		}
+		return result.length() == 0 ? null : result.toString();
+	}
+
+	/**
+	 * The names of the listed fields whose title the parse error shows as the value, as a title is no field name.
+	 */
+	private String titleHint(String message) {
+		if (message == null) {
+			return "";
+		}
+		StringBuilder result = new StringBuilder();
+		Iterator<Map.Entry<String, String>> it = listedTitles.entrySet().iterator();
+		while (it.hasNext()) {
+			Map.Entry<String, String> title = it.next();
+			if (message.contains("'" + title.getKey() + "'")) {
+				result.append("\n'").append(title.getKey()).append("' is the title of a field. Write its name: ").append(title.getValue());
+			}
+		}
+		return result.toString();
+	}
+
+	private void listTitle(InputFieldOutVO field) {
+		if (CommonUtil.isEmptyString(field.getTitle()) || field.getTitle().equals(field.getName())) {
+			return;
+		}
+		String title = field.getTitle().trim();
+		listedTitles.merge(title, field.getName(), (a, b) -> a.equals(b) ? a : a + " or " + b);
+		if (title.endsWith(":")) {
+			listedTitles.merge(title.substring(0, title.length() - 1).trim(), field.getName(), (a, b) -> a.equals(b) ? a : a + " or " + b);
+		}
+	}
+
+	/**
+	 * The text values compared with = although they end with a wildcard, which only a like operator reads as one.
+	 */
+	private String wildcardHint(Collection<CriterionInVO> criterions) {
+		LinkedHashSet<String> values = new LinkedHashSet<String>();
+		if (criterions != null) {
+			Iterator<CriterionInVO> it = criterions.iterator();
+			while (it.hasNext()) {
+				CriterionInVO criterion = it.next();
+				if (criterion.getPropertyId() != null && criterion.getRestrictionId() != null && criterion.getStringValue() != null
+						&& criterion.getStringValue().endsWith("%") && isRestriction(criterion, CriterionRestriction.EQ)) {
+					values.add(criterion.getStringValue());
+				}
+			}
+		}
+		return values.isEmpty() ? "" : "\n= compares the whole value and takes no wildcard, use a like operator for: " + String.join(", ", values);
+	}
+
+	/**
+	 * Names the values in quotation marks, which would be compared as a part of the value and match nothing, or null if there are none.
+	 */
+	private String quotedValues(Collection<CriterionInVO> criterions) {
+		LinkedHashSet<String> values = new LinkedHashSet<String>();
+		if (criterions != null && !json) {
+			Iterator<CriterionInVO> it = criterions.iterator();
+			while (it.hasNext()) {
+				String value = it.next().getStringValue();
+				if (value != null && value.length() > 2 && value.startsWith("\"") && value.endsWith("\"")) {
+					values.add(value);
+				}
+			}
+		}
+		return values.isEmpty() ? null : "the quotation marks would be a part of the value. Write without them: " + String.join(", ", values);
+	}
+
+	/**
+	 * Lists once the fields of the used groups that match with several options, as one of them can mean the opposite.
+	 */
+	private String severalOptions(String text) {
+		StringBuilder result = new StringBuilder();
+		Matcher matcher = FACET_PLACEHOLDER.matcher(text == null ? "" : text);
+		while (matcher.find()) {
+			Facet facet = findFacet(matcher.group(1));
+			if (facet == null) {
+				continue;
+			}
+			Iterator<FacetBranch> it = facet.branches.iterator();
+			while (it.hasNext()) {
+				FacetBranch branch = it.next();
+				if (branch.text != null && !branch.optionsListed && branch.options.size() > 1 && !facet.excluded.contains(branch.label)
+						&& countExcludedOptions(facet, branch) == 0) {
+					branch.optionsListed = true;
+					appendLine(result, "  " + facet.label + " " + facet.name + ", " + branch.field.getName() + ": " + optionList(branch));
+				}
+			}
+		}
+		return result.length() == 0 ? ""
+				: "\nthese fields match with several options. Leave out each option that means the opposite or another answer, such as {F1 -B2a}. This leaves out only that option, the other options of the field stay:\n"
+						+ result.toString();
+	}
+
+	/**
+	 * The options left of the fields of which the query leaves out some, so leaving out the wrong one is noticed.
+	 */
+	private String keptOptions(String text) {
+		StringBuilder result = new StringBuilder();
+		HashSet<String> listed = new HashSet<String>();
+		Matcher matcher = FACET_PLACEHOLDER.matcher(text == null ? "" : text);
+		while (matcher.find()) {
+			Facet facet = findFacet(matcher.group(1));
+			if (facet == null || !listed.add(facet.label)) {
+				continue;
+			}
+			Iterator<FacetBranch> it = facet.branches.iterator();
+			while (it.hasNext()) {
+				FacetBranch branch = it.next();
+				if (branch.text == null || facet.excluded.contains(branch.label) || countExcludedOptions(facet, branch) == 0) {
+					continue;
+				}
+				ArrayList<String> kept = new ArrayList<String>();
+				int number = 0;
+				Iterator<String> optionIt = branch.options.values().iterator();
+				while (optionIt.hasNext()) {
+					String option = optionIt.next();
+					number++;
+					if (!isExcluded(facet.excluded, branch, number)) {
+						kept.add(option);
+					}
+				}
+				appendLine(result, "  " + facet.label + " " + branch.label + " " + branch.field.getName() + ": " + String.join(", ", kept));
+			}
+		}
+		return result.length() == 0 ? "" : "\nof these fields, the query keeps only the following options. Check that each of them means the requested answer:\n" + result.toString();
+	}
+
+	/**
+	 * Names the facet whose group is an operand of its own next to the same group after ∖, which leaves no record, or null if there is none.
+	 * In ( {F1} ∪ {F2} ) ∖ {F1}, records of {F2} are left, and in {F1} ∖ {F1 -B2}, those of B2.
+	 */
+	private String requiredAndExcluded(String text) {
+		// the operands of each parenthesis level: the label and exclusions of the group, or null for anything else
+		ArrayDeque<ArrayList<String>> operands = new ArrayDeque<ArrayList<String>>();
+		ArrayDeque<ArrayList<CriterionTie>> operators = new ArrayDeque<ArrayList<CriterionTie>>();
+		operands.push(new ArrayList<String>());
+		operators.push(new ArrayList<CriterionTie>());
+		Iterator<String> it = setTokens(text).iterator();
+		while (it.hasNext()) {
+			String token = it.next();
+			if ("(".equals(token)) {
+				operands.push(new ArrayList<String>());
+				operators.push(new ArrayList<CriterionTie>());
+			} else if (")".equals(token) && operands.size() > 1) {
+				ArrayList<String> inner = operands.pop();
+				ArrayList<CriterionTie> innerOperators = operators.pop();
+				String facet = contradictingFacet(inner, innerOperators);
+				if (facet != null) {
+					return contradiction(facet);
+				}
+				addOperand(operands.peek(), operators.peek(), inner.size() == 1 ? inner.get(0) : "");
+			} else if ("∩".equals(token) || "∪".equals(token) || "∖".equals(token)) {
+				operators.peek().add("∩".equals(token) ? CriterionTie.INTERSECT : "∪".equals(token) ? CriterionTie.UNION : CriterionTie.EXCEPT);
+			} else {
+				addOperand(operands.peek(), operators.peek(), token);
+			}
+		}
+		String facet = contradictingFacet(operands.peek(), operators.peek());
+		return facet == null ? null : contradiction(facet);
+	}
+
+	private String contradiction(String label) {
+		return "the query requires {" + label + "} (" + findFacet(label).name + ") and also takes it out with ∖, so no record is left. Write the group once: with ∖ if the request"
+				+ " excludes it, otherwise with ∩.";
+	}
+
+	// the criteria and ties within one set are one operand, which is no group
+	private static void addOperand(ArrayList<String> operands, ArrayList<CriterionTie> operators, String operand) {
+		if (operands.size() > operators.size()) {
+			operands.set(operands.size() - 1, "");
+		} else {
+			operands.add(operand);
+		}
+	}
+
+	private static String contradictingFacet(ArrayList<String> operands, ArrayList<CriterionTie> operators) {
+		if (operators.contains(CriterionTie.UNION) || operands.size() != operators.size() + 1) {
+			return null;
+		}
+		HashSet<String> required = new HashSet<String>();
+		for (int i = 0; i < operands.size(); i++) {
+			if (operands.get(i).isEmpty()) {
+				continue;
+			}
+			if (i == 0 || operators.get(i - 1) == CriterionTie.INTERSECT) {
+				required.add(operands.get(i));
+			}
+		}
+		for (int i = 1; i < operands.size(); i++) {
+			if (operators.get(i - 1) == CriterionTie.EXCEPT && required.contains(operands.get(i))) {
+				return operands.get(i).split(" ")[0];
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * The parentheses, set operators and group placeholders of a query in either format, with an empty token for each run of other text.
+	 */
+	private List<String> setTokens(String text) {
+		ArrayList<String> tokens = new ArrayList<String>();
+		if (text == null) {
+			return tokens;
+		}
+		if (json) {
+			try {
+				JsonReader reader = new JsonReader(new StringReader(text));
+				reader.setLenient(true);
+				JsonElement root = JsonParser.parseReader(reader);
+				Iterator<JsonElement> it = root.getAsJsonArray().iterator();
+				while (it.hasNext()) {
+					JsonElement element = it.next();
+					if (element.isJsonPrimitive()) {
+						addSetTokens(tokens, element.getAsString());
+					} else {
+						JsonElement tie = element.getAsJsonObject().get("tie");
+						String name = tie == null || !tie.isJsonPrimitive() ? "" : tie.getAsString();
+						tokens.add(CriterionTie.LEFT_PARENTHESIS.name().equals(name) ? "("
+								: CriterionTie.RIGHT_PARENTHESIS.name().equals(name) ? ")"
+										: CriterionTie.INTERSECT.name().equals(name) ? "∩"
+												: CriterionTie.UNION.name().equals(name) ? "∪" : CriterionTie.EXCEPT.name().equals(name) ? "∖" : "");
+						if (!name.isEmpty() && element.getAsJsonObject().size() > 1 && !")".equals(tokens.get(tokens.size() - 1)) && !tokens.get(tokens.size() - 1).isEmpty()) {
+							// the criterion after its tie
+							tokens.add("");
+						}
+					}
+				}
+			} catch (RuntimeException e) {
+				// the parser reports what is wrong
+				tokens.clear();
+			}
+		} else {
+			addSetTokens(tokens, text);
+		}
+		return tokens;
+	}
+
+	private static void addSetTokens(List<String> tokens, String text) {
+		Iterator<String> it = Arrays.asList(text.split("\n")).iterator();
+		while (it.hasNext()) {
+			String line = it.next().trim();
+			if (line.isEmpty() || line.startsWith("#")) {
+				continue;
+			}
+			Matcher matcher = SET_TOKEN.matcher(line);
+			int end = 0;
+			while (matcher.find()) {
+				if (!line.substring(end, matcher.start()).trim().isEmpty()) {
+					tokens.add("");
+				}
+				end = matcher.end();
+				if (matcher.group(1) == null) {
+					tokens.add(matcher.group());
+					continue;
+				}
+				TreeSet<String> exclusions = new TreeSet<String>();
+				Matcher exclusionMatcher = BRANCH_EXCLUSION.matcher(matcher.group(2));
+				while (exclusionMatcher.find()) {
+					exclusions.add(exclusionMatcher.group(1).toUpperCase(Locale.ROOT));
+				}
+				tokens.add((matcher.group(1).toUpperCase(Locale.ROOT) + " " + String.join(" ", exclusions)).trim());
+			}
+			if (!line.substring(end).trim().isEmpty()) {
+				tokens.add("");
+			}
+		}
+	}
+
+	/**
+	 * A hint if several facets or measures are only combined with ∪, so each one alone is enough.
+	 */
+	private String onlyAlternatives(String text, Collection<CriterionInVO> criterions, Map<Long, CriterionTieVO> ties) {
+		if (text == null || criterions == null || !(json ? text.contains(CriterionTie.UNION.name()) : text.indexOf('∪') >= 0)) {
+			return "";
+		}
+		Iterator<CriterionInVO> it = criterions.iterator();
+		while (it.hasNext()) {
+			CriterionTieVO tieVO = ties.get(it.next().getTieId());
+			if (tieVO != null && tieVO.getTie() == CriterionTie.INTERSECT) {
+				return "";
+			}
+		}
+		HashSet<String> used = new HashSet<String>();
+		Matcher matcher = FACET_PLACEHOLDER.matcher(text);
+		while (matcher.find()) {
+			used.add(matcher.group(1).toUpperCase(Locale.ROOT));
+		}
+		boolean measure = false;
+		Iterator<ArrayList<NumberBranch>> searchIt = numberBranches.values().iterator();
+		while (searchIt.hasNext() && !measure) {
+			measure = bindsAny(criterions, searchIt.next());
+		}
+		return used.size() + (measure ? 1 : 0) < 2 ? ""
+				: "\nthe query has no ∩, so a record needs only one of the conditions combined with ∪. If the request asks for all of them, put the alternatives of each condition"
+						+ " in parentheses and combine the conditions with ∩: {F1} ∩ ( field ∧ value ∪ field ∧ value ).";
+	}
+
+	/**
+	 * Names the branches and options the placeholders leave out although their groups do not have them, or null if there are none.
+	 */
+	private String unknownExclusions(String text) {
+		LinkedHashSet<String> unknown = new LinkedHashSet<String>();
+		Matcher matcher = FACET_PLACEHOLDER.matcher(text == null ? "" : text);
+		while (matcher.find()) {
+			Facet facet = findFacet(matcher.group(1));
+			if (facet == null) {
+				continue;
+			}
+			HashSet<String> labels = new HashSet<String>();
+			Iterator<FacetBranch> it = facet.branches.iterator();
+			while (it.hasNext()) {
+				FacetBranch branch = it.next();
+				labels.add(branch.label.toUpperCase(Locale.ROOT));
+				for (int i = 1; i <= branch.options.size(); i++) {
+					labels.add(optionLabel(branch, i).toUpperCase(Locale.ROOT));
+				}
+			}
+			Matcher exclusionMatcher = BRANCH_EXCLUSION.matcher(matcher.group(2));
+			while (exclusionMatcher.find()) {
+				if (!labels.contains(exclusionMatcher.group(1).toUpperCase(Locale.ROOT))) {
+					unknown.add(facet.label + " -" + exclusionMatcher.group(1));
+				}
+			}
+		}
+		return unknown.isEmpty() ? null : "there is no such branch or option to leave out: " + String.join(", ", unknown) + ". Use the labels collectFacet lists.";
+	}
+
+	/**
+	 * An objection to a query that can be meant this way all the same. It is raised once, so the model can send the query again to keep it.
+	 */
+	private String objectOnce(String objection) {
+		return objection == null || !objections.add(objection) ? null : objection + " If the request really asks for it this way, send the same query again.";
+	}
+
+	// the input fields of the sets of one parenthesis level
+	private static final class FieldLevel {
+
+		private final ArrayList<HashSet<Long>> sets = new ArrayList<HashSet<Long>>();
+		private HashSet<Long> fields = new HashSet<Long>();
+		private boolean other;
+		private boolean intersect;
+		// the current set follows ∖
+		private boolean except;
+
+		private void endSet() {
+			if (!other && !except) {
+				sets.add(fields);
+			}
+			fields = new HashSet<Long>();
+			other = false;
+		}
+	}
+
+	/**
+	 * Names the fields the query intersects although they store the same facet in different places, or null if there are none. No record has an answer in all of them.
+	 */
+	private String intersectedFields(Collection<CriterionInVO> criterions, Map<Long, CriterionTieVO> ties) {
+		if (criterions == null || facets.isEmpty()) {
+			return null;
+		}
+		HashSet<Long> fieldProperties = new HashSet<Long>();
+		HashSet<Long> valueProperties = new HashSet<Long>();
+		FieldCollection[] collections = FieldCollection.values();
+		for (int i = 0; i < collections.length; i++) {
+			CriterionPropertyVO fieldProperty = findProperty(collections[i].fieldProperty);
+			if (fieldProperty != null) {
+				fieldProperties.add(fieldProperty.getId());
+			}
+			Iterator<CriterionPropertyVO> propertyIt = properties.iterator();
+			while (propertyIt.hasNext()) {
+				CriterionPropertyVO property = propertyIt.next();
+				if (property.getProperty() != null && property.getProperty().startsWith(collections[i].valuePrefix)) {
+					valueProperties.add(property.getId());
+				}
+			}
+		}
+		ArrayDeque<FieldLevel> levels = new ArrayDeque<FieldLevel>();
+		levels.push(new FieldLevel());
+		Iterator<CriterionInVO> it = criterions.iterator();
+		while (it.hasNext()) {
+			CriterionInVO criterion = it.next();
+			CriterionTieVO tieVO = ties.get(criterion.getTieId());
+			CriterionTie tie = tieVO == null ? null : tieVO.getTie();
+			if (tie == CriterionTie.LEFT_PARENTHESIS) {
+				levels.push(new FieldLevel());
+			} else if (tie == CriterionTie.RIGHT_PARENTHESIS && levels.size() > 1) {
+				FieldLevel inner = levels.pop();
+				int sets = inner.sets.size();
+				inner.endSet();
+				String result = intersectedFields(inner);
+				if (result != null) {
+					return result;
+				}
+				FieldLevel outer = levels.peek();
+				outer.other |= inner.sets.size() == sets;
+				Iterator<HashSet<Long>> setIt = inner.sets.iterator();
+				while (setIt.hasNext()) {
+					outer.fields.addAll(setIt.next());
+				}
+			} else if (tie == CriterionTie.INTERSECT || tie == CriterionTie.UNION || tie == CriterionTie.EXCEPT) {
+				levels.peek().endSet();
+				levels.peek().intersect |= tie == CriterionTie.INTERSECT;
+				levels.peek().except = tie == CriterionTie.EXCEPT;
+			}
+			if (criterion.getPropertyId() != null) {
+				if (fieldProperties.contains(criterion.getPropertyId())) {
+					if (criterion.getLongValue() == null) {
+						levels.peek().other = true;
+					} else {
+						levels.peek().fields.add(criterion.getLongValue());
+					}
+				} else if (!valueProperties.contains(criterion.getPropertyId())) {
+					levels.peek().other = true;
+				}
+			}
+		}
+		levels.peek().endSet();
+		return intersectedFields(levels.peek());
+	}
+
+	// the checkbox or selection field named like a term of the facet. A duration and an onset age can both be required, unlike the yes of two trials
+	private static InputFieldOutVO choiceField(Facet facet, Long fieldId) {
+		InputFieldOutVO field = facet.namedFields.get(fieldId);
+		Iterator<FacetBranch> it = facet.branches.iterator();
+		while (it.hasNext() && field == null) {
+			FacetBranch branch = it.next();
+			if (branch.checked && Long.valueOf(branch.field.getId()).equals(fieldId)) {
+				field = branch.field;
+			}
+		}
+		String type = fieldType(field);
+		return type.startsWith("SELECT_") || InputFieldType.CHECKBOX.name().equals(type) ? field : null;
+	}
+
+	private String intersectedFields(FieldLevel level) {
+		if (!level.intersect) {
+			return null;
+		}
+		Iterator<Facet> facetIt = facets.iterator();
+		while (facetIt.hasNext()) {
+			Facet facet = facetIt.next();
+			LinkedHashSet<String> names = new LinkedHashSet<String>();
+			Iterator<HashSet<Long>> it = level.sets.iterator();
+			while (it.hasNext()) {
+				HashSet<Long> fields = it.next();
+				InputFieldOutVO field = fields.size() == 1 ? choiceField(facet, fields.iterator().next()) : null;
+				if (field != null) {
+					names.add(field.getName());
+				}
+			}
+			if (names.size() > 1) {
+				return "the query requires an answer in each of the fields " + String.join(", ", names) + ". They store " + facet.name
+						+ " in different places, so they are alternatives: ( {" + facet.label + "} ∪ field ∧ value ∪ field ∧ value ).";
+			}
+		}
+		return null;
+	}
+
+	private boolean isRestriction(CriterionInVO criterion, CriterionRestriction restriction) {
+		Iterator<CriterionPropertyVO> it = properties.iterator();
+		while (it.hasNext()) {
+			CriterionPropertyVO property = it.next();
+			if (property.getId() != criterion.getPropertyId().longValue() || property.getValidRestrictions() == null) {
+				continue;
+			}
+			Iterator<CriterionRestrictionVO> restrictionIt = property.getValidRestrictions().iterator();
+			while (restrictionIt.hasNext()) {
+				CriterionRestrictionVO restrictionVO = restrictionIt.next();
+				if (restrictionVO != null && restrictionVO.getId() == criterion.getRestrictionId().longValue()) {
+					return restriction.equals(restrictionVO.getRestriction());
+				}
+			}
+		}
+		return false;
+	}
+
+	private static boolean isNumber(InputFieldOutVO field) {
+		if (field.getFieldType() == null || field.getFieldType().getType() == null) {
+			return false;
+		}
+		switch (field.getFieldType().getType()) {
+			case INTEGER:
+			case FLOAT:
+				return true;
+			default:
+				return false;
+		}
+	}
+
+	/**
+	 * The number fields of a search of which the query compares others. A search without any field in the query was not used for it.
+	 */
+	private String missingNumberBranches(Collection<CriterionInVO> criterions) {
+		LinkedHashSet<String> lines = new LinkedHashSet<String>();
+		Iterator<ArrayList<NumberBranch>> searchIt = numberBranches.values().iterator();
+		while (searchIt.hasNext()) {
+			ArrayList<String> unbound = new ArrayList<String>();
+			boolean used = false;
+			Iterator<NumberBranch> it = searchIt.next().iterator();
+			while (it.hasNext()) {
+				NumberBranch branch = it.next();
+				if (bindsField(criterions, branch.fieldProperty, branch.field)) {
+					used = true;
+				} else {
+					unbound.add("  " + branch.fieldProperty.getName() + " = " + branch.field.getName());
+				}
+			}
+			if (used) {
+				lines.addAll(unbound);
+			}
+		}
+		StringBuilder missing = new StringBuilder();
+		Iterator<String> lineIt = lines.iterator();
+		while (lineIt.hasNext()) {
+			appendLine(missing, lineIt.next());
+		}
+		return missing.toString();
+	}
+
+	/**
+	 * Names the facets of the query that were collected by the name of a measure the query also compares as a number. Their branches match
+	 * every text or option that mentions the measure, whatever its value.
+	 */
+	private String measureFacets(String text, Collection<CriterionInVO> criterions) {
+		StringBuilder result = new StringBuilder();
+		HashSet<String> listed = new HashSet<String>();
+		Matcher matcher = FACET_PLACEHOLDER.matcher(text == null ? "" : text);
+		while (matcher.find()) {
+			Facet facet = findFacet(matcher.group(1));
+			if (facet == null || !listed.add(facet.label)) {
+				continue;
+			}
+			String measure = comparedMeasure(facet, criterions);
+			if (measure != null) {
+				result.append("\nthe branches of ").append(facet.label).append(" match every text or option that mentions ").append(measure)
+						.append(", whatever the value. The number fields compare the value: leave {").append(facet.label)
+						.append("} out and say so in the Note, unless the request also asks for it as a condition of its own.");
+			}
+		}
+		return result.toString();
+	}
+
+	/**
+	 * The search text of the number fields in the query that is also a spelling of the facet, or null.
+	 */
+	private String comparedMeasure(Facet facet, Collection<CriterionInVO> criterions) {
+		Iterator<Map.Entry<String, ArrayList<NumberBranch>>> it = numberBranches.entrySet().iterator();
+		while (it.hasNext()) {
+			Map.Entry<String, ArrayList<NumberBranch>> search = it.next();
+			if (facet.searched.contains(search.getKey()) && bindsAny(criterions, search.getValue())) {
+				return search.getKey();
+			}
+		}
+		return null;
+	}
+
+	private static boolean bindsAny(Collection<CriterionInVO> criterions, Collection<NumberBranch> branches) {
+		Iterator<NumberBranch> it = branches.iterator();
+		while (it.hasNext()) {
+			NumberBranch branch = it.next();
+			if (bindsField(criterions, branch.fieldProperty, branch.field)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * The sets of one parenthesis level: whether one has nothing but diagnosis codes, and another an input field.
+	 */
+	private static final class SetLevel {
+
+		private boolean diagnosis;
+		private boolean field;
+		private boolean other;
+		private boolean diagnosisSet;
+		private boolean fieldSet;
+		private boolean otherSet;
+		private boolean intersect;
+		private boolean union;
+
+		private void endSet() {
+			diagnosisSet |= diagnosis && !field && !other;
+			fieldSet |= field;
+			otherSet |= other;
+			diagnosis = false;
+			field = false;
+			other = false;
+		}
+
+		private boolean isSeparateDiagnosis() {
+			endSet();
+			return intersect && !union && diagnosisSet && fieldSet;
+		}
+	}
+
+	/**
+	 * Whether a set of only diagnosis codes is intersected with a set of input fields. Models write {F1} ∩ diagnosis code for one condition.
+	 */
+	private boolean hasSeparateDiagnosisCode(Collection<CriterionInVO> criterions, Map<Long, CriterionTieVO> ties) {
+		if (criterions == null || facets.isEmpty()) {
+			return false;
+		}
+		HashSet<Long> diagnosisProperties = new HashSet<Long>();
+		Iterator<CriterionPropertyVO> propertyIt = properties.iterator();
+		while (propertyIt.hasNext()) {
+			CriterionPropertyVO property = propertyIt.next();
+			if (property.getProperty() != null && property.getProperty().startsWith(DIAGNOSIS_CODE_PREFIX)) {
+				diagnosisProperties.add(property.getId());
+			}
+		}
+		HashSet<Long> fieldProperties = new HashSet<Long>();
+		FieldCollection[] collections = FieldCollection.values();
+		for (int i = 0; i < collections.length; i++) {
+			CriterionPropertyVO fieldProperty = findProperty(collections[i].fieldProperty);
+			if (fieldProperty != null) {
+				fieldProperties.add(fieldProperty.getId());
+			}
+		}
+		ArrayDeque<SetLevel> levels = new ArrayDeque<SetLevel>();
+		levels.push(new SetLevel());
+		Iterator<CriterionInVO> it = criterions.iterator();
+		while (it.hasNext()) {
+			CriterionInVO criterion = it.next();
+			CriterionTieVO tieVO = ties.get(criterion.getTieId());
+			CriterionTie tie = tieVO == null ? null : tieVO.getTie();
+			if (tie == CriterionTie.LEFT_PARENTHESIS) {
+				levels.push(new SetLevel());
+			} else if (tie == CriterionTie.RIGHT_PARENTHESIS && levels.size() > 1) {
+				SetLevel inner = levels.pop();
+				if (inner.isSeparateDiagnosis()) {
+					return true;
+				}
+				SetLevel outer = levels.peek();
+				outer.diagnosis |= inner.diagnosisSet;
+				outer.field |= inner.fieldSet;
+				outer.other |= inner.otherSet;
+			} else if (tie == CriterionTie.INTERSECT || tie == CriterionTie.UNION || tie == CriterionTie.EXCEPT) {
+				levels.peek().endSet();
+				levels.peek().intersect |= tie == CriterionTie.INTERSECT;
+				levels.peek().union |= tie == CriterionTie.UNION;
+			}
+			if (criterion.getPropertyId() != null) {
+				SetLevel level = levels.peek();
+				if (diagnosisProperties.contains(criterion.getPropertyId())) {
+					level.diagnosis = true;
+				} else if (fieldProperties.contains(criterion.getPropertyId())) {
+					level.field = true;
+				} else {
+					level.other = true;
+				}
+			}
+		}
+		return levels.peek().isSeparateDiagnosis();
+	}
+
 	// the collected branches the query does not bind, by field property and field
-	private String missingBranches(Collection<CriterionInVO> criterions) {
+	private String missingBranches(String text, Collection<CriterionInVO> criterions) {
+		HashSet<String> placed = new HashSet<String>();
+		Matcher matcher = FACET_PLACEHOLDER.matcher(text == null ? "" : text);
+		while (matcher.find()) {
+			placed.add(matcher.group(1).toUpperCase(Locale.ROOT));
+		}
 		StringBuilder missing = new StringBuilder();
 		Iterator<Facet> facetIt = facets.iterator();
 		while (facetIt.hasNext()) {
 			Facet facet = facetIt.next();
+			if (comparedMeasure(facet, criterions) != null && !placed.contains(facet.label.toUpperCase(Locale.ROOT))) {
+				// its branches only mention the measure, and the query does without them
+				continue;
+			}
 			Iterator<FacetBranch> it = facet.branches.iterator();
 			while (it.hasNext()) {
 				FacetBranch branch = it.next();
-				if (branch.text != null && !facet.excluded.contains(branch.label) && !bindsField(criterions, findProperty(branch.collection.fieldProperty), branch.field)) {
-					appendLine(missing, "  " + facet.label + " " + branch.label + " " + findProperty(branch.collection.fieldProperty).getName() + " = " + branch.field.getName());
+				if (branch.text != null && !facet.excluded.contains(branch.label) && !bindsBranch(criterions, branch)) {
+					appendLine(missing, "  " + facet.label + " " + branch.label + " " + branchName(branch));
 				}
 			}
 		}
@@ -1614,6 +2660,11 @@ public class QueryTextTools {
 	 * In JSON, a placeholder is a string element of the array.
 	 */
 	public String expandFacets(String text) {
+		// the exclusions of an earlier query
+		Iterator<Facet> facetIt = facets.iterator();
+		while (facetIt.hasNext()) {
+			facetIt.next().excluded.clear();
+		}
 		if (text == null || facets.isEmpty() || text.indexOf('{') < 0) {
 			return text;
 		}
@@ -1709,8 +2760,8 @@ public class QueryTextTools {
 		return new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(criterions);
 	}
 
-	// the group without the branches named like -B2 -B5, null if none is left
-	private static String groupText(Facet facet, String exclusions) {
+	// the group without the branches and options named like -B2 -B5a, null if none is left
+	private String groupText(Facet facet, String exclusions) {
 		facet.excluded.clear();
 		Matcher matcher = BRANCH_EXCLUSION.matcher(exclusions == null ? "" : exclusions);
 		while (matcher.find()) {
@@ -1721,7 +2772,13 @@ public class QueryTextTools {
 		while (it.hasNext()) {
 			FacetBranch branch = it.next();
 			if (branch.text != null && !facet.excluded.contains(branch.label)) {
-				group.append(group.length() == 0 ? "(\n" : "\n∪\n").append(branch.text);
+				String text = countExcludedOptions(facet, branch) > 0 ? branchText(branch, facet.excluded) : branch.text;
+				if (text == null) {
+					// without its options, the whole branch is left out
+					facet.excluded.add(branch.label);
+				} else {
+					group.append(group.length() == 0 ? "(\n" : "\n∪\n").append(text);
+				}
 			}
 		}
 		return group.length() == 0 ? null : group.append("\n)").toString();
@@ -1735,21 +2792,69 @@ public class QueryTextTools {
 				return reportError(PARSE_QUERY, ERROR_PREFIX + "there is text after the JSON array: pass only the array, without Title, Description and Note");
 			}
 			String expanded = expandFacets(text == null ? "" : text);
-			Collection<CriterionInVO> criterions = WebUtil.getServiceLocator().getSearchService().parseCriterionText(auth, module, expanded, true, maxCriterions);
+			String unknownExclusions = unknownExclusions(text);
+			if (unknownExclusions != null) {
+				return reportError(PARSE_QUERY, ERROR_PREFIX + unknownExclusions);
+			}
+			Collection<CriterionInVO> criterions = WebUtil.getServiceLocator().getSearchService().parseCriterionText(auth, module, expanded, true, null);
+			if (maxCriterions != null && criterions != null && criterions.size() > maxCriterions.intValue()) {
+				return reportError(PARSE_QUERY, ERROR_PREFIX + tooManyTerms(text, criterions.size()));
+			}
+			String mixedTies = mixedTies(criterions, getTies());
+			if (mixedTies != null) {
+				return reportError(PARSE_QUERY, ERROR_PREFIX + mixedTies);
+			}
+			String contradiction = requiredAndExcluded(text);
+			if (contradiction != null) {
+				return reportError(PARSE_QUERY, ERROR_PREFIX + contradiction);
+			}
+			String intersectedFields = objectOnce(intersectedFields(criterions, getTies()));
+			if (intersectedFields != null) {
+				return reportError(PARSE_QUERY, ERROR_PREFIX + intersectedFields);
+			}
+			String quotedValues = objectOnce(quotedValues(criterions));
+			if (quotedValues != null) {
+				return reportError(PARSE_QUERY, ERROR_PREFIX + quotedValues);
+			}
+			String separateCodes = hasSeparateDiagnosisCode(criterions, getTies()) ? objectOnce(separateDiagnosisCodes(criterions)) : null;
+			if (separateCodes != null) {
+				return reportError(PARSE_QUERY, ERROR_PREFIX + separateCodes);
+			}
+			String repeatedCodes = repeatedDiagnosisCodes(text, criterions);
+			if (repeatedCodes != null) {
+				return reportError(PARSE_QUERY, ERROR_PREFIX + repeatedCodes);
+			}
 			lastValidText = expanded;
 			lastValidCriterions = criterions;
 			int size = criterions == null ? 0 : criterions.size();
 			String result = "ok: " + size + " criteria";
-			String missing = missingBranches(criterions);
+			String missing = missingBranches(text, criterions);
+			String missingNumbers = missingNumberBranches(criterions);
 			if (missing.length() > 0) {
 				result += "\nthese collected branches are not in the query: add them, or name each in the Note with why it does not mean the requested answer:\n" + missing;
+			}
+			if (missingNumbers.length() > 0) {
+				result += "\nthe query compares some number fields of a searchInputFields result, but not these: add them to the same group, or name each in the Note with why"
+						+ " it does not store the requested measure:\n" + missingNumbers;
+			}
+			if (hasSeparateDiagnosisCode(criterions, getTies())) {
+				result += "\na diagnosis code is a set of its own in an ∩ with collected fields, so a record needs both. If the code means the same condition as a facet,"
+						+ " it is one more alternative: ( {F1} ∪ diagnosis code ). Keep the ∩ only if it is another condition.";
+			}
+			result += measureFacets(text, criterions);
+			result += wildcardHint(criterions);
+			result += severalOptions(text);
+			result += keptOptions(text);
+			result += onlyAlternatives(text, criterions, getTies());
+			missing += missingNumbers;
+			if (missing.length() > 0) {
 				report("search_query_text_step_parse_query_missing", count(size), count(missing.trim().split("\n").length));
 			} else {
 				report("search_query_text_step_parse_query_ok", count(size));
 			}
 			return result;
 		} catch (AuthenticationException | AuthorisationException | ServiceException | IllegalArgumentException e) {
-			return reportError(PARSE_QUERY, errorText(e));
+			return reportError(PARSE_QUERY, errorText(e) + titleHint(e.getMessage()) + sharedLineHint(text));
 		}
 	}
 

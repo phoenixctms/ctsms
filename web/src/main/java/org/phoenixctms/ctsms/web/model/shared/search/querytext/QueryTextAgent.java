@@ -471,6 +471,10 @@ public final class QueryTextAgent {
 						break;
 					}
 				}
+				if (tools.getLastValidText() == null && !isMissingQuery(answer) && run.isRunning()) {
+					// no query passed the checks so far: the steps show what is wrong with the one of the answer
+					tools.parseQuery(answer.getQuery());
+				}
 				// an answer that was not validated may still name the facet groups by their placeholders
 				answer = answer.withQuery(tools.expandFacets(answer.getQuery()));
 				// the panel shows them in a box of their own
