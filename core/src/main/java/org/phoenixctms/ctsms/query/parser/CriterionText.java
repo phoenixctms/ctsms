@@ -413,6 +413,54 @@ final class CriterionText {
 		return property != null && (property.getPicker() != null || !CommonUtil.isEmptyString(property.getEntityName()));
 	}
 
+	/**
+	 * Whether the value is the pattern of a like criterion. The expression writes a line break in it as \n, since a value ends with its line.
+	 * The database reads \n in a pattern as a plain n, so nothing else gets lost.
+	 */
+	static boolean isLikePattern(CriterionProperty property, org.phoenixctms.ctsms.enumeration.CriterionRestriction restriction) {
+		if (property == null || restriction == null || !CriterionValueType.STRING.equals(property.getValueType()) || property.getPicker() != null
+				|| !CommonUtil.isEmptyString(property.getEntityName())) {
+			return false;
+		}
+		switch (restriction) {
+			case LIKE:
+			case ILIKE:
+			case NOT_LIKE:
+			case NOT_ILIKE:
+				return true;
+			default:
+				return false;
+		}
+	}
+
+	static String escapeLineBreaks(String pattern) {
+		return pattern == null ? null : pattern.replace("\r", "\\r").replace("\n", "\\n");
+	}
+
+	static String unescapeLineBreaks(String pattern) {
+		if (pattern == null || pattern.indexOf('\\') < 0) {
+			return pattern;
+		}
+		StringBuilder result = new StringBuilder(pattern.length());
+		for (int i = 0; i < pattern.length(); i++) {
+			char c = pattern.charAt(i);
+			if (c != '\\' || i + 1 == pattern.length()) {
+				result.append(c);
+				continue;
+			}
+			// the pair belongs together: an n after an escaped backslash is no line break
+			char escaped = pattern.charAt(++i);
+			if (escaped == 'n') {
+				result.append('\n');
+			} else if (escaped == 'r') {
+				result.append('\r');
+			} else {
+				result.append(c).append(escaped);
+			}
+		}
+		return result.toString();
+	}
+
 	private static CriterionInVO blankCriterion() {
 		CriterionInVO criterion = new CriterionInVO();
 		criterion.setBooleanValue(false);
@@ -858,7 +906,7 @@ final class CriterionText {
 		criterion.setRestrictionId(restriction.id);
 		if (hasValue(propertyEntity, restrictionEnum)) {
 			if (!CommonUtil.isEmptyString(value)) {
-				setStringValue(criterion, propertyEntity, value, catalog);
+				setStringValue(criterion, propertyEntity, isLikePattern(propertyEntity, restrictionEnum) ? unescapeLineBreaks(value) : value, catalog);
 			}
 		} else if (!CommonUtil.isEmptyString(value) && catalog.tieKeys != null) {
 			// a restriction without a value, such as IS_NULL, ignores the rest of its line. A tie key such as AND is no tie in an expression,

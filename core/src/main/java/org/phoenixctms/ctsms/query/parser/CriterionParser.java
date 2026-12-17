@@ -1185,6 +1185,9 @@ public abstract class CriterionParser extends ExpressionParser<CriterionInstantV
 				} else {
 					criterionValue = getCriterionValueString(token, property);
 				}
+				if (CriterionText.isLikePattern(property, restriction)) {
+					criterionValue = CriterionText.escapeLineBreaks(criterionValue);
+				}
 				result.append(criterionValue);
 			}
 		}

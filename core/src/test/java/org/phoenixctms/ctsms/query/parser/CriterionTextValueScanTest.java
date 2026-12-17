@@ -35,6 +35,16 @@ public class CriterionTextValueScanTest {
 	}
 
 	@Test
+	public void testLineBreaksOfLikePatterns() {
+		Assert.assertEquals(CriterionText.unescapeLineBreaks("%\\nIDDM\\r%"), "%\nIDDM\r%");
+		Assert.assertEquals(CriterionText.escapeLineBreaks("%\nIDDM\r%"), "%\\nIDDM\\r%");
+		Assert.assertEquals(CriterionText.unescapeLineBreaks("100\\%"), "100\\%");
+		// an escaped backslash before an n
+		Assert.assertEquals(CriterionText.unescapeLineBreaks("C:\\\\new%"), "C:\\\\new%");
+		Assert.assertEquals(CriterionText.unescapeLineBreaks("end\\"), "end\\");
+	}
+
+	@Test
 	public void testTieWordStaysInsideValue() {
 		String value = "NN1679-8505 SDF training visit 3 and postponed clamp Version 2";
 		Assert.assertEquals(CriterionText.scanValueEnd(value, 0, TIE_NAMES, TIES), value.length());
