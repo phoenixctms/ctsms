@@ -2472,11 +2472,14 @@ public class QueryTextTools {
 		private final LinkedHashSet<String> facets = new LinkedHashSet<String>();
 		private final LinkedHashSet<String> measures = new LinkedHashSet<String>();
 		private final HashSet<Long> fields = new HashSet<Long>();
+		// parentheses with ∩ or ∖ formed it: in ( A ∖ {F1} ) ∪ B, {F1} is no alternative to B
+		private boolean combined;
 
 		private void add(MeasureOperand other) {
 			facets.addAll(other.facets);
 			measures.addAll(other.measures);
 			fields.addAll(other.fields);
+			combined |= other.combined;
 		}
 	}
 
@@ -2527,7 +2530,9 @@ public class QueryTextTools {
 				if (result != null) {
 					return result;
 				}
-				levels.peek().current().add(inner.all());
+				MeasureOperand folded = inner.all();
+				folded.combined |= inner.otherTie;
+				levels.peek().current().add(folded);
 			} else if ("∩".equals(token) || "∪".equals(token) || "∖".equals(token)) {
 				levels.peek().current = null;
 				levels.peek().otherTie |= !"∪".equals(token);
@@ -2547,7 +2552,7 @@ public class QueryTextTools {
 		Iterator<MeasureOperand> facetIt = level.operands.iterator();
 		while (facetIt.hasNext()) {
 			MeasureOperand facetOperand = facetIt.next();
-			if (facetOperand.facets.size() != 1 || !facetOperand.measures.isEmpty()) {
+			if (facetOperand.facets.size() != 1 || !facetOperand.measures.isEmpty() || facetOperand.combined) {
 				continue;
 			}
 			Facet facet = findFacet(facetOperand.facets.iterator().next());
@@ -2566,7 +2571,7 @@ public class QueryTextTools {
 			Iterator<MeasureOperand> it = level.operands.iterator();
 			while (it.hasNext()) {
 				MeasureOperand operand = it.next();
-				if (operand.facets.isEmpty() && !operand.measures.isEmpty() && Collections.disjoint(operand.fields, branchFields)) {
+				if (operand.facets.isEmpty() && !operand.measures.isEmpty() && !operand.combined && Collections.disjoint(operand.fields, branchFields)) {
 					Iterator<String> measureIt = operand.measures.iterator();
 					while (measureIt.hasNext()) {
 						String measure = measureIt.next();
@@ -2611,10 +2616,12 @@ public class QueryTextTools {
 		}
 		String id = Long.toString(branch.field.getId());
 		if (json) {
-			return Pattern.compile("(^|\\s)" + Pattern.quote(branch.fieldProperty.getProperty()) + "(\\s|$)").matcher(run).find()
+			// the property by path or, as propertyId, by its id
+			return Pattern.compile("(^|\\s)(" + Pattern.quote(branch.fieldProperty.getProperty()) + "|" + branch.fieldProperty.getId() + ")(\\s|$)").matcher(run).find()
 					&& Pattern.compile("(^|\\s)" + id + "(\\s|$)").matcher(run).find();
 		}
-		return Pattern.compile(Pattern.quote(branch.fieldProperty.getName()) + "\\s*=\\s*(" + Pattern.quote(branch.field.getName()) + "|" + id + ")\\s*($|[∧∨)])")
+		// the parser takes property names in any case
+		return Pattern.compile("(?i:" + Pattern.quote(branch.fieldProperty.getName()) + ")\\s*=\\s*(" + Pattern.quote(branch.field.getName()) + "|" + id + ")\\s*($|[∧∨)])")
 				.matcher(run).find();
 	}
 
