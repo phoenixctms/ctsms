@@ -88,6 +88,7 @@ public class QueryTextTools {
 	private static final int MAX_TEXT_VALUE_PAGES = 20;
 	// the stored texts read to tell the ways a term is written
 	private static final int MAX_TEXT_VALUES = 500;
+	private static final String DIAGNOSIS_CODE_PREFIX = "proband.diagnoses.code.";
 	private static final String FIRST_LINE_VALUE_SUFFIX = "truncatedStringValue";
 	private static final String TEXT_VALUE_SUFFIX = "stringValue";
 	private static final String SELECTION_VALUE_SUFFIX = "selectionValues.value";
@@ -116,6 +117,8 @@ public class QueryTextTools {
 	private final boolean json;
 	private final ArrayList<Facet> facets = new ArrayList<Facet>();
 	private int facetCount;
+	// the number fields each searchInputFields call listed, by its search text
+	private final LinkedHashMap<String, ArrayList<NumberBranch>> numberBranches = new LinkedHashMap<String, ArrayList<NumberBranch>>();
 	private String lastValidText;
 	private Collection<CriterionInVO> lastValidCriterions;
 	private HashMap<Long, CriterionTieVO> ties;
@@ -313,7 +316,7 @@ public class QueryTextTools {
 	 * Lists the criterion left-hand sides of the collections that store this field, in the property names of the user's locale, together with the value
 	 * property to compare, so the agent neither guesses collections nor value properties. Returns false if no collection of this search module stores the field.
 	 */
-	private boolean appendCollectionBindings(StringBuilder result, InputFieldOutVO field)
+	private boolean appendCollectionBindings(StringBuilder result, InputFieldOutVO field, Collection<NumberBranch> numbers)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		boolean used = false;
 		String valueSuffix = valuePropertySuffix(field);
@@ -328,6 +331,9 @@ public class QueryTextTools {
 			if (!used) {
 				appendLine(result, field.getId() + " | " + field.getName() + " | " + field.getTitle() + " | " + fieldType(field));
 				used = true;
+			}
+			if (isNumber(field)) {
+				numbers.add(new NumberBranch(fieldProperty, field));
 			}
 			StringBuilder line = new StringBuilder("  ");
 			line.append(fieldProperty.getName()).append(" = ").append(field.getName());
@@ -383,6 +389,7 @@ public class QueryTextTools {
 			addInputFields(fields, WebUtil.getServiceLocator().getInputFieldService().getInputFieldList(auth, null, createPsf("titleL10nKey", namePart)));
 			addInputFieldsBySelectionValue(fields, namePart);
 			StringBuilder result = new StringBuilder();
+			ArrayList<NumberBranch> numbers = new ArrayList<NumberBranch>();
 			int count = 0;
 			int checked = 0;
 			boolean more = false;
@@ -396,10 +403,13 @@ public class QueryTextTools {
 				}
 				InputFieldOutVO field = it.next();
 				checked++;
-				if (appendCollectionBindings(result, field)) {
+				if (appendCollectionBindings(result, field, numbers)) {
 					appendSelectionValues(result, field);
 					count++;
 				}
+			}
+			if (!numbers.isEmpty()) {
+				numberBranches.put(namePart == null ? "" : namePart.trim().toLowerCase(Locale.ROOT), numbers);
 			}
 			report(more ? "search_query_text_step_search_input_fields_more" : "search_query_text_step_search_input_fields", namePart, count(count));
 			return result.length() > 0 ? result.toString() : NO_MATCHES;
@@ -776,6 +786,20 @@ public class QueryTextTools {
 
 		private FacetBranch(FieldCollection collection, InputFieldOutVO field) {
 			this.collection = collection;
+			this.field = field;
+		}
+	}
+
+	/**
+	 * A number field with a collection that stores it, as searchInputFields listed it.
+	 */
+	private static final class NumberBranch {
+
+		private final CriterionPropertyVO fieldProperty;
+		private final InputFieldOutVO field;
+
+		private NumberBranch(CriterionPropertyVO fieldProperty, InputFieldOutVO field) {
+			this.fieldProperty = fieldProperty;
 			this.field = field;
 		}
 	}
@@ -1683,6 +1707,138 @@ public class QueryTextTools {
 		return null;
 	}
 
+	private static boolean isNumber(InputFieldOutVO field) {
+		if (field.getFieldType() == null || field.getFieldType().getType() == null) {
+			return false;
+		}
+		switch (field.getFieldType().getType()) {
+			case INTEGER:
+			case FLOAT:
+				return true;
+			default:
+				return false;
+		}
+	}
+
+	/**
+	 * The number fields of a search of which the query compares others. A search without any field in the query was not used for it.
+	 */
+	private String missingNumberBranches(Collection<CriterionInVO> criterions) {
+		LinkedHashSet<String> lines = new LinkedHashSet<String>();
+		Iterator<ArrayList<NumberBranch>> searchIt = numberBranches.values().iterator();
+		while (searchIt.hasNext()) {
+			ArrayList<String> unbound = new ArrayList<String>();
+			boolean used = false;
+			Iterator<NumberBranch> it = searchIt.next().iterator();
+			while (it.hasNext()) {
+				NumberBranch branch = it.next();
+				if (bindsField(criterions, branch.fieldProperty, branch.field)) {
+					used = true;
+				} else {
+					unbound.add("  " + branch.fieldProperty.getName() + " = " + branch.field.getName());
+				}
+			}
+			if (used) {
+				lines.addAll(unbound);
+			}
+		}
+		StringBuilder missing = new StringBuilder();
+		Iterator<String> lineIt = lines.iterator();
+		while (lineIt.hasNext()) {
+			appendLine(missing, lineIt.next());
+		}
+		return missing.toString();
+	}
+
+	/**
+	 * The sets of one parenthesis level: whether one has nothing but diagnosis codes, and another an input field.
+	 */
+	private static final class SetLevel {
+
+		private boolean diagnosis;
+		private boolean field;
+		private boolean other;
+		private boolean diagnosisSet;
+		private boolean fieldSet;
+		private boolean otherSet;
+		private boolean intersect;
+		private boolean union;
+
+		private void endSet() {
+			diagnosisSet |= diagnosis && !field && !other;
+			fieldSet |= field;
+			otherSet |= other;
+			diagnosis = false;
+			field = false;
+			other = false;
+		}
+
+		private boolean isSeparateDiagnosis() {
+			endSet();
+			return intersect && !union && diagnosisSet && fieldSet;
+		}
+	}
+
+	/**
+	 * Whether a set of only diagnosis codes is intersected with a set of input fields. Models write {F1} ∩ diagnosis code for one condition.
+	 */
+	private boolean hasSeparateDiagnosisCode(Collection<CriterionInVO> criterions, Map<Long, CriterionTieVO> ties) {
+		if (criterions == null || facets.isEmpty()) {
+			return false;
+		}
+		HashSet<Long> diagnosisProperties = new HashSet<Long>();
+		Iterator<CriterionPropertyVO> propertyIt = properties.iterator();
+		while (propertyIt.hasNext()) {
+			CriterionPropertyVO property = propertyIt.next();
+			if (property.getProperty() != null && property.getProperty().startsWith(DIAGNOSIS_CODE_PREFIX)) {
+				diagnosisProperties.add(property.getId());
+			}
+		}
+		HashSet<Long> fieldProperties = new HashSet<Long>();
+		FieldCollection[] collections = FieldCollection.values();
+		for (int i = 0; i < collections.length; i++) {
+			CriterionPropertyVO fieldProperty = findProperty(collections[i].fieldProperty);
+			if (fieldProperty != null) {
+				fieldProperties.add(fieldProperty.getId());
+			}
+		}
+		ArrayDeque<SetLevel> levels = new ArrayDeque<SetLevel>();
+		levels.push(new SetLevel());
+		Iterator<CriterionInVO> it = criterions.iterator();
+		while (it.hasNext()) {
+			CriterionInVO criterion = it.next();
+			CriterionTieVO tieVO = ties.get(criterion.getTieId());
+			CriterionTie tie = tieVO == null ? null : tieVO.getTie();
+			if (tie == CriterionTie.LEFT_PARENTHESIS) {
+				levels.push(new SetLevel());
+			} else if (tie == CriterionTie.RIGHT_PARENTHESIS && levels.size() > 1) {
+				SetLevel inner = levels.pop();
+				if (inner.isSeparateDiagnosis()) {
+					return true;
+				}
+				SetLevel outer = levels.peek();
+				outer.diagnosis |= inner.diagnosisSet;
+				outer.field |= inner.fieldSet;
+				outer.other |= inner.otherSet;
+			} else if (tie == CriterionTie.INTERSECT || tie == CriterionTie.UNION || tie == CriterionTie.EXCEPT) {
+				levels.peek().endSet();
+				levels.peek().intersect |= tie == CriterionTie.INTERSECT;
+				levels.peek().union |= tie == CriterionTie.UNION;
+			}
+			if (criterion.getPropertyId() != null) {
+				SetLevel level = levels.peek();
+				if (diagnosisProperties.contains(criterion.getPropertyId())) {
+					level.diagnosis = true;
+				} else if (fieldProperties.contains(criterion.getPropertyId())) {
+					level.field = true;
+				} else {
+					level.other = true;
+				}
+			}
+		}
+		return levels.peek().isSeparateDiagnosis();
+	}
+
 	// the collected branches the query does not bind, by field property and field
 	private String missingBranches(Collection<CriterionInVO> criterions) {
 		StringBuilder missing = new StringBuilder();
@@ -1853,8 +2009,20 @@ public class QueryTextTools {
 			int size = criterions == null ? 0 : criterions.size();
 			String result = "ok: " + size + " criteria";
 			String missing = missingBranches(criterions);
+			String missingNumbers = missingNumberBranches(criterions);
 			if (missing.length() > 0) {
 				result += "\nthese collected branches are not in the query: add them, or name each in the Note with why it does not mean the requested answer:\n" + missing;
+			}
+			if (missingNumbers.length() > 0) {
+				result += "\nthe query compares some number fields of a searchInputFields result, but not these: add them to the same group, or name each in the Note with why"
+						+ " it does not store the requested measure:\n" + missingNumbers;
+			}
+			if (hasSeparateDiagnosisCode(criterions, getTies())) {
+				result += "\na diagnosis code is a set of its own in an ∩ with collected fields, so a record needs both. If the code means the same condition as a facet,"
+						+ " it is one more alternative: ( {F1} ∪ diagnosis code ). Keep the ∩ only if it is another condition.";
+			}
+			missing += missingNumbers;
+			if (missing.length() > 0) {
 				report("search_query_text_step_parse_query_missing", count(size), count(missing.trim().split("\n").length));
 			} else {
 				report("search_query_text_step_parse_query_ok", count(size));
