@@ -49,6 +49,9 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.DefaultTransactionDefinition;
 
 public class DepartmentManager {
 
@@ -76,6 +79,8 @@ public class DepartmentManager {
 	private PermissionDao permissionDao;
 	@Autowired
 	private ProfilePermissionDao profilePermissionDao;
+	@Autowired
+	private PlatformTransactionManager transactionManager;
 	private Authenticator authenticator;
 	private JobOutput jobOutput;
 
@@ -252,9 +257,17 @@ public class DepartmentManager {
 		UserInVO newUser = getNewUser(ExecUtil.departmentL10nKeyToId(departmentL10nKey, departmentDao, jobOutput), username, locale);
 		PasswordInVO newPassword = getNewPassword(password);
 		ArrayList<PermissionProfile> profiles = checkProfileList(profileList);
-		UserOutVO user = toolsService.addUser(newUser, newPassword, plainDepartmentPassword);
-		jobOutput.println("user created");
-		addUserPermissionProfiles(user, profiles);
+		// one transaction, so an interrupted run leaves no user without (all) its permission profiles:
+		TransactionStatus transaction = transactionManager.getTransaction(new DefaultTransactionDefinition());
+		try {
+			UserOutVO user = toolsService.addUser(newUser, newPassword, plainDepartmentPassword);
+			jobOutput.println("user created");
+			addUserPermissionProfiles(user, profiles);
+		} catch (Throwable t) {
+			transactionManager.rollback(transaction);
+			throw t;
+		}
+		transactionManager.commit(transaction);
 	}
 
 	private PasswordInVO getNewPassword(String password) throws Exception {
