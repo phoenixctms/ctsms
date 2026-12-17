@@ -51,6 +51,7 @@ import org.phoenixctms.ctsms.web.util.WebUtil;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.google.gson.stream.JsonReader;
@@ -2159,7 +2160,15 @@ public class QueryTextTools {
 	 * The parentheses, set operators and group placeholders of a query in either format, with an empty token for each run of other text.
 	 */
 	private List<String> setTokens(String text) {
+		return setTokens(text, new ArrayList<String>());
+	}
+
+	/**
+	 * Like {@link #setTokens(String)}, and puts the text of each token into texts: the criteria of a run of other text, an empty text for the others.
+	 */
+	private List<String> setTokens(String text, List<String> texts) {
 		ArrayList<String> tokens = new ArrayList<String>();
+		texts.clear();
 		if (text == null) {
 			return tokens;
 		}
@@ -2172,31 +2181,55 @@ public class QueryTextTools {
 				while (it.hasNext()) {
 					JsonElement element = it.next();
 					if (element.isJsonPrimitive()) {
-						addSetTokens(tokens, element.getAsString());
+						addSetTokens(tokens, texts, element.getAsString());
 					} else {
 						JsonElement tie = element.getAsJsonObject().get("tie");
 						String name = tie == null || !tie.isJsonPrimitive() ? "" : tie.getAsString();
-						tokens.add(CriterionTie.LEFT_PARENTHESIS.name().equals(name) ? "("
+						String token = CriterionTie.LEFT_PARENTHESIS.name().equals(name) ? "("
 								: CriterionTie.RIGHT_PARENTHESIS.name().equals(name) ? ")"
 										: CriterionTie.INTERSECT.name().equals(name) ? "∩"
-												: CriterionTie.UNION.name().equals(name) ? "∪" : CriterionTie.EXCEPT.name().equals(name) ? "∖" : "");
-						if (!name.isEmpty() && element.getAsJsonObject().size() > 1 && !")".equals(tokens.get(tokens.size() - 1)) && !tokens.get(tokens.size() - 1).isEmpty()) {
+												: CriterionTie.UNION.name().equals(name) ? "∪" : CriterionTie.EXCEPT.name().equals(name) ? "∖" : "";
+						tokens.add(token);
+						texts.add(token.isEmpty() ? criterionText(element.getAsJsonObject()) : "");
+						if (!name.isEmpty() && element.getAsJsonObject().size() > 1 && !")".equals(token) && !token.isEmpty()) {
 							// the criterion after its tie
 							tokens.add("");
+							texts.add(criterionText(element.getAsJsonObject()));
 						}
 					}
 				}
 			} catch (RuntimeException e) {
 				// the parser reports what is wrong
 				tokens.clear();
+				texts.clear();
 			}
 		} else {
-			addSetTokens(tokens, text);
+			addSetTokens(tokens, texts, text);
 		}
 		return tokens;
 	}
 
-	private static void addSetTokens(List<String> tokens, String text) {
+	// a JSON criterion in a line, such as "and proband.birthYear LE 1966"
+	private static String criterionText(JsonObject criterion) {
+		StringBuilder text = new StringBuilder();
+		Iterator<Map.Entry<String, JsonElement>> it = criterion.entrySet().iterator();
+		while (it.hasNext()) {
+			Map.Entry<String, JsonElement> member = it.next();
+			if ("position".equals(member.getKey()) || member.getValue() == null || !member.getValue().isJsonPrimitive()) {
+				continue;
+			}
+			String value = member.getValue().getAsString();
+			if ("tie".equals(member.getKey())) {
+				value = CriterionTie.AND.name().equals(value) ? "∧" : CriterionTie.OR.name().equals(value) ? "∨" : "";
+			}
+			if (!value.isEmpty()) {
+				text.append(text.length() == 0 ? "" : " ").append(value);
+			}
+		}
+		return text.toString();
+	}
+
+	private static void addSetTokens(List<String> tokens, List<String> texts, String text) {
 		Iterator<String> it = Arrays.asList(text.split("\n")).iterator();
 		while (it.hasNext()) {
 			String line = it.next().trim();
@@ -2208,8 +2241,10 @@ public class QueryTextTools {
 			while (matcher.find()) {
 				if (!line.substring(end, matcher.start()).trim().isEmpty()) {
 					tokens.add("");
+					texts.add(line.substring(end, matcher.start()).trim());
 				}
 				end = matcher.end();
+				texts.add("");
 				if (matcher.group(1) == null) {
 					tokens.add(matcher.group());
 					continue;
@@ -2223,6 +2258,7 @@ public class QueryTextTools {
 			}
 			if (!line.substring(end).trim().isEmpty()) {
 				tokens.add("");
+				texts.add(line.substring(end).trim());
 			}
 		}
 	}
@@ -2284,6 +2320,27 @@ public class QueryTextTools {
 			}
 		}
 		return unknown.isEmpty() ? null : "there is no such branch or option to leave out: " + String.join(", ", unknown) + ". Use the labels collectFacet lists.";
+	}
+
+	/**
+	 * What the query requires and excludes, in words, for the model to compare with the request. Its own description of the query
+	 * follows the request, not the operators it wrote.
+	 */
+	private String structure(String text) {
+		ArrayList<String> texts = new ArrayList<String>();
+		String structure = QueryStructure.describe(setTokens(text, texts), texts, token -> {
+			String[] parts = token.split(" ");
+			Facet facet = findFacet(parts[0]);
+			StringBuilder name = new StringBuilder(parts[0]);
+			if (facet != null) {
+				name.append(' ').append(facet.name);
+			}
+			if (parts.length > 1) {
+				name.append(" (").append(String.join(", ", Arrays.asList(parts).subList(1, parts.length))).append(" left out)");
+			}
+			return name.toString();
+		});
+		return structure.isEmpty() ? "" : "\nthe query in words:\n" + structure + "\nCompare this with the request before you answer.";
 	}
 
 	/**
@@ -2846,6 +2903,7 @@ public class QueryTextTools {
 			result += severalOptions(text);
 			result += keptOptions(text);
 			result += onlyAlternatives(text, criterions, getTies());
+			result += structure(text);
 			missing += missingNumbers;
 			if (missing.length() > 0) {
 				report("search_query_text_step_parse_query_missing", count(size), count(missing.trim().split("\n").length));
