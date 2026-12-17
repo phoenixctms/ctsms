@@ -2,9 +2,11 @@ package org.phoenixctms.ctsms.web.model.shared.search.querytext;
 
 import java.io.IOException;
 import java.io.StringReader;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -18,6 +20,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.phoenixctms.ctsms.enumeration.CriterionRestriction;
+import org.phoenixctms.ctsms.enumeration.CriterionTie;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -1578,6 +1581,61 @@ public class QueryTextTools {
 		return result.toString();
 	}
 
+	/**
+	 * Explains a ∩ next to a ∪ or ∖ on the same parenthesis level, or null if there is none. Such a query is valid, but models write
+	 * A ∪ B ∩ C and mean ( A ∪ B ) ∩ C, so that C does not restrict A. A ∩ B ∖ C is left alone: it means the same either way it is read.
+	 */
+	static String mixedTies(Collection<CriterionInVO> criterions, Map<Long, CriterionTieVO> ties) {
+		if (criterions == null) {
+			return null;
+		}
+		ArrayDeque<EnumSet<CriterionTie>> levels = new ArrayDeque<EnumSet<CriterionTie>>();
+		levels.push(EnumSet.noneOf(CriterionTie.class));
+		Iterator<CriterionInVO> it = criterions.iterator();
+		while (it.hasNext()) {
+			CriterionTieVO tieVO = ties.get(it.next().getTieId());
+			CriterionTie tie = tieVO == null ? null : tieVO.getTie();
+			if (tie == null) {
+				continue;
+			}
+			EnumSet<CriterionTie> level = levels.peek();
+			switch (tie) {
+				case LEFT_PARENTHESIS:
+					levels.push(EnumSet.noneOf(CriterionTie.class));
+					break;
+				case RIGHT_PARENTHESIS:
+					if (levels.size() > 1) {
+						levels.pop();
+					}
+					break;
+				case INTERSECT:
+					if (level.contains(CriterionTie.UNION)) {
+						return "∪ and ∩ are on the same level without parentheses. ∩ binds tighter, so A ∪ B ∩ C means A ∪ ( B ∩ C ): C does not restrict A."
+								+ " If C has to hold for all, write ( A ∪ B ) ∩ C, otherwise A ∪ ( B ∩ C )";
+					}
+					if (level.contains(CriterionTie.EXCEPT)) {
+						return "∖ and ∩ are on the same level without parentheses. ∩ binds tighter, so A ∖ B ∩ C means A ∖ ( B ∩ C ): C does not restrict A."
+								+ " If C has to hold for all, write ( A ∖ B ) ∩ C, otherwise A ∖ ( B ∩ C )";
+					}
+					level.add(tie);
+					break;
+				case UNION:
+					if (level.contains(CriterionTie.INTERSECT)) {
+						return "∩ and ∪ are on the same level without parentheses. ∩ binds tighter, so A ∩ B ∪ C means ( A ∩ B ) ∪ C: A does not restrict C."
+								+ " If A has to hold for all, write A ∩ ( B ∪ C ), otherwise ( A ∩ B ) ∪ C";
+					}
+					level.add(tie);
+					break;
+				case EXCEPT:
+					level.add(tie);
+					break;
+				default:
+					break;
+			}
+		}
+		return null;
+	}
+
 	// the collected branches the query does not bind, by field property and field
 	private String missingBranches(Collection<CriterionInVO> criterions) {
 		StringBuilder missing = new StringBuilder();
@@ -1736,6 +1794,10 @@ public class QueryTextTools {
 			}
 			String expanded = expandFacets(text == null ? "" : text);
 			Collection<CriterionInVO> criterions = WebUtil.getServiceLocator().getSearchService().parseCriterionText(auth, module, expanded, true, maxCriterions);
+			String mixedTies = mixedTies(criterions, getTies());
+			if (mixedTies != null) {
+				return reportError(PARSE_QUERY, ERROR_PREFIX + mixedTies);
+			}
 			lastValidText = expanded;
 			lastValidCriterions = criterions;
 			int size = criterions == null ? 0 : criterions.size();
