@@ -413,6 +413,15 @@ final class CriterionText {
 		return property != null && (property.getPicker() != null || !CommonUtil.isEmptyString(property.getEntityName()));
 	}
 
+	/**
+	 * Whether the value is the pattern of a like criterion. The expression writes a line break in it as \n, since a value ends with its line.
+	 * The database reads \n in a pattern as a plain n, so nothing else gets lost.
+	 */
+	static boolean isLikePattern(CriterionProperty property, org.phoenixctms.ctsms.enumeration.CriterionRestriction restriction) {
+		return property != null && CriterionValueType.STRING.equals(property.getValueType()) && property.getPicker() == null
+				&& CommonUtil.isEmptyString(property.getEntityName()) && CommonUtil.isLikeCriterionRestriction(restriction);
+	}
+
 	private static CriterionInVO blankCriterion() {
 		CriterionInVO criterion = new CriterionInVO();
 		criterion.setBooleanValue(false);
@@ -858,7 +867,7 @@ final class CriterionText {
 		criterion.setRestrictionId(restriction.id);
 		if (hasValue(propertyEntity, restrictionEnum)) {
 			if (!CommonUtil.isEmptyString(value)) {
-				setStringValue(criterion, propertyEntity, value, catalog);
+				setStringValue(criterion, propertyEntity, isLikePattern(propertyEntity, restrictionEnum) ? CommonUtil.unescapeLineBreaks(value) : value, catalog);
 			}
 		} else if (!CommonUtil.isEmptyString(value) && catalog.tieKeys != null) {
 			// a restriction without a value, such as IS_NULL, ignores the rest of its line. A tie key such as AND is no tie in an expression,

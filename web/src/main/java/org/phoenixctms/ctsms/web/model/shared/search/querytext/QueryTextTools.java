@@ -93,6 +93,10 @@ public class QueryTextTools {
 	private static final int MIN_FACET_TERM_LENGTH = 2;
 	// the usage count queries of one facet
 	private static final int MAX_FACET_USAGE_COUNTS = 600;
+	// the characters that usually start or end a word
+	private static final String[] WORD_STARTS = new String[] { " ", "(" };
+	private static final String[] WORD_ENDS = new String[] { " ", ",", ".", ";", ")" };
+	private static final String[] ANY_CHARACTER = new String[] { "" };
 	// a last word up to this length must end where the term ends
 	private static final int SHORT_WORD_LENGTH = 3;
 	// a first word up to this length must start where the term starts
@@ -779,6 +783,8 @@ public class QueryTextTools {
 	private static final class Facet {
 
 		private final String name;
+		// the caller gave the name, otherwise it is the first term
+		private final boolean named;
 		private final ArrayList<FacetBranch> branches = new ArrayList<FacetBranch>();
 		private final LinkedHashMap<Long, InputFieldOutVO> namedFields = new LinkedHashMap<Long, InputFieldOutVO>();
 		private final HashMap<String, Boolean> used = new HashMap<String, Boolean>();
@@ -794,8 +800,9 @@ public class QueryTextTools {
 		// the branches a placeholder of the query leaves out
 		private final HashSet<String> excluded = new HashSet<String>();
 
-		private Facet(String name) {
+		private Facet(String name, boolean named) {
 			this.name = name;
+			this.named = named;
 		}
 	}
 
@@ -814,7 +821,7 @@ public class QueryTextTools {
 			Iterator<Facet> it = facets.iterator();
 			while (it.hasNext()) {
 				Facet earlier = it.next();
-				if (earlier.name.equalsIgnoreCase(result.name)) {
+				if (earlier.named == result.named && earlier.name.equalsIgnoreCase(result.name)) {
 					if (result.text == null) {
 						kept = earlier.label;
 					} else {
@@ -989,7 +996,8 @@ public class QueryTextTools {
 			}
 		}
 		// without a name, the first term tells the facets apart
-		Facet facet = new Facet(!CommonUtil.isEmptyString(name) ? name.trim() : (spellings.isEmpty() ? "facet" : spellings.values().iterator().next()));
+		boolean named = !CommonUtil.isEmptyString(name);
+		Facet facet = new Facet(named ? name.trim() : (spellings.isEmpty() ? "facet" : spellings.values().iterator().next()), named);
 		facet.leftOutTerms.addAll(leftOutTerms);
 		Iterator<String> it = spellings.values().iterator();
 		while (it.hasNext()) {
@@ -1140,7 +1148,13 @@ public class QueryTextTools {
 			Iterator<InputFieldOutVO> it = fields.values().iterator();
 			while (it.hasNext()) {
 				InputFieldOutVO field = it.next();
-				List<String> fieldPatterns = everyText ? Collections.singletonList(anywhere) : storedPatterns(facet, collections[i], field, collectionPatterns);
+				List<String> fieldPatterns;
+				if (everyText) {
+					fieldPatterns = Collections.singletonList(anywhere);
+				} else {
+					fieldPatterns = storedPatterns(facet, collections[i], field, collectionPatterns);
+					addLineBreakPatterns(fieldPatterns, facet, collections[i], field, term);
+				}
 				if (!fieldPatterns.isEmpty()) {
 					facetBranch(facet, collections[i], field).patterns.addAll(fieldPatterns);
 				}
@@ -1169,13 +1183,88 @@ public class QueryTextTools {
 
 	// the term between the characters that usually end a word
 	private static void addCommonPatterns(LinkedHashSet<String> patterns, String term) {
-		String[] before = isStartStrict(term) ? new String[] { " ", "(" } : new String[] { "" };
-		String[] after = isEndStrict(term) ? new String[] { " ", ",", ".", ";", ")" } : new String[] { "" };
+		String[] before = isStartStrict(term) ? WORD_STARTS : ANY_CHARACTER;
+		String[] after = isEndStrict(term) ? WORD_ENDS : ANY_CHARACTER;
 		for (int i = 0; i < before.length; i++) {
 			for (int j = 0; j < after.length; j++) {
 				patterns.add("%" + before[i] + term + after[j] + "%");
 			}
 		}
+	}
+
+	/**
+	 * Adds the patterns for the term at the start or end of a line of a longer text, which the lookup of the first lines does not show.
+	 * A line break is written as \n or \r in a like pattern.
+	 */
+	private void addLineBreakPatterns(List<String> patterns, Facet facet, FieldCollection collection, InputFieldOutVO field, String term) throws AuthenticationException {
+		boolean startStrict = isStartStrict(term);
+		boolean endStrict = isEndStrict(term);
+		LinkedHashSet<String> candidates = new LinkedHashSet<String>();
+		if (startStrict && isTextStored(facet, collection, field, "\n" + term)) {
+			String lineStart = "%\\n" + term;
+			if (endStrict) {
+				for (int i = 0; i < WORD_ENDS.length; i++) {
+					candidates.add(lineStart + WORD_ENDS[i] + "%");
+				}
+				candidates.add(lineStart + "\\r%");
+				candidates.add(lineStart + "\\n%");
+				// the end of the text
+				candidates.add(lineStart);
+			} else {
+				candidates.add(lineStart + "%");
+			}
+		}
+		String[] lineBreaks = new String[] { "\\r", "\\n" };
+		for (int i = 0; i < lineBreaks.length; i++) {
+			String lineEnd = term + lineBreaks[i] + "%";
+			if (!isTextStored(facet, collection, field, patternText(lineEnd))) {
+				continue;
+			}
+			if (startStrict) {
+				// the start of the text
+				candidates.add(lineEnd);
+				for (int j = 0; endStrict && j < WORD_STARTS.length; j++) {
+					candidates.add("%" + WORD_STARTS[j] + lineEnd);
+				}
+			} else {
+				candidates.add("%" + lineEnd);
+			}
+		}
+		Iterator<String> it = candidates.iterator();
+		while (it.hasNext()) {
+			String pattern = it.next();
+			if (isTextStored(facet, collection, field, patternText(pattern))) {
+				patterns.add(pattern);
+			}
+		}
+	}
+
+	// the text of a line break pattern without the wildcards
+	private static String patternText(String pattern) {
+		return pattern.replace("%", "").replace("\\r", "\r").replace("\\n", "\n");
+	}
+
+	/**
+	 * Whether the field stores the text somewhere, with one count query per text.
+	 */
+	private boolean isTextStored(Facet facet, FieldCollection collection, InputFieldOutVO field, String text) throws AuthenticationException {
+		String key = "pattern:" + collection.name() + ":" + field.getId() + ":" + text;
+		Boolean stored = facet.used.get(key);
+		if (stored == null) {
+			if (facet.used.size() >= MAX_FACET_USAGE_COUNTS) {
+				// too many queries: keep the pattern unchecked, it still matches only the term as a word
+				facet.incomplete = true;
+				return true;
+			}
+			PSFVO psf = createTextPsf(createCountPsf(), collection.textValueFilter, text);
+			try {
+				stored = rowCount(listCollection(collection, field.getId(), psf), psf) > 0;
+			} catch (AuthorisationException | ServiceException | IllegalArgumentException e) {
+				stored = true;
+			}
+			facet.used.put(key, stored);
+		}
+		return stored;
 	}
 
 	/**
@@ -1186,19 +1275,7 @@ public class QueryTextTools {
 		Iterator<String> it = patterns.iterator();
 		while (it.hasNext()) {
 			String pattern = it.next();
-			if (facet.used.size() >= MAX_FACET_USAGE_COUNTS) {
-				// too many queries: keep the pattern unchecked, it still matches only the term as a word
-				facet.incomplete = true;
-				stored.add(pattern);
-				continue;
-			}
-			PSFVO psf = createTextPsf(createCountPsf(), collection.textValueFilter, pattern.replace("%", ""));
-			try {
-				facet.used.put("pattern:" + collection.name() + ":" + field.getId() + ":" + pattern, Boolean.TRUE);
-				if (rowCount(listCollection(collection, field.getId(), psf), psf) > 0) {
-					stored.add(pattern);
-				}
-			} catch (AuthorisationException | ServiceException | IllegalArgumentException e) {
+			if (isTextStored(facet, collection, field, pattern.replace("%", ""))) {
 				stored.add(pattern);
 			}
 		}

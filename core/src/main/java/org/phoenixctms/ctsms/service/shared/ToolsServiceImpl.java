@@ -247,10 +247,13 @@ public class ToolsServiceImpl
 	 * The token of the query text prompt is given to an external model, so it must not read all stored answers at once:
 	 * a negative limit stands for no limit.
 	 */
-	private static Integer limitQueryTextValues(Integer limit) {
-		if (limit != null && (limit < 0 || limit > QUERY_TEXT_VALUES_LIMIT)
-				&& CommonUtil.QUERY_TEXT_REALM.equals(CoreUtil.getUserContext().getJwtAudience())) {
-			return QUERY_TEXT_VALUES_LIMIT;
+	private static Integer limitQueryTextValues(Integer limit, String defaultLimitCode, Integer defaultLimit) {
+		if (CommonUtil.QUERY_TEXT_REALM.equals(CoreUtil.getUserContext().getJwtAudience())) {
+			// without a limit, the lookup applies the one of the settings
+			Integer applied = limit != null ? limit : Settings.getIntNullable(defaultLimitCode, Bundle.SETTINGS, defaultLimit);
+			if (applied == null || applied < 0 || applied > QUERY_TEXT_VALUES_LIMIT) {
+				return QUERY_TEXT_VALUES_LIMIT;
+			}
 		}
 		return limit;
 	}
@@ -478,7 +481,8 @@ public class ToolsServiceImpl
 			throws Exception {
 		authenticateLookup(auth, "completeEcrfFieldInputFieldSelectionSetValue");
 		InputFieldSelectionSetValueDao selectionSetValueDao = this.getInputFieldSelectionSetValueDao();
-		Collection selectionSetValues = selectionSetValueDao.findUsedByEcrfFieldsSorted(nameInfix, limitQueryTextValues(limit));
+		Collection selectionSetValues = selectionSetValueDao.findUsedByEcrfFieldsSorted(nameInfix,
+				limitQueryTextValues(limit, SettingCodes.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, DefaultSettings.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT));
 		selectionSetValueDao.toLightInputFieldSelectionSetValueOutVOCollection(selectionSetValues);
 		return selectionSetValues;
 	}
@@ -503,7 +507,8 @@ public class ToolsServiceImpl
 		authenticateLookup(auth, "completeInputFieldSelectionSetValue");
 		// no check for inputFieldId for performance reasons...
 		InputFieldSelectionSetValueDao inputFieldSelectionSetValueDao = this.getInputFieldSelectionSetValueDao();
-		Collection selectionSetValues = inputFieldSelectionSetValueDao.findSelectionSetValues(inputFieldId, nameInfix, limitQueryTextValues(limit));
+		Collection selectionSetValues = inputFieldSelectionSetValueDao.findSelectionSetValues(inputFieldId, nameInfix,
+				limitQueryTextValues(limit, SettingCodes.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, DefaultSettings.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT));
 		inputFieldSelectionSetValueDao.toInputFieldSelectionSetValueOutVOCollection(selectionSetValues);
 		return selectionSetValues;
 	}
@@ -512,14 +517,16 @@ public class ToolsServiceImpl
 	protected Collection<String> handleCompleteInputFieldSelectionSetValueValue(AuthenticationVO auth, String valueInfix, Long inputFieldId, Integer limit) throws Exception {
 		authenticateLookup(auth, "completeInputFieldSelectionSetValueValue");
 		// no check for inputFieldId for performance reasons...
-		return this.getInputFieldSelectionSetValueDao().findValues(inputFieldId, valueInfix, limitQueryTextValues(limit));
+		return this.getInputFieldSelectionSetValueDao().findValues(inputFieldId, valueInfix,
+				limitQueryTextValues(limit, SettingCodes.INPUT_FIELD_SELECTION_SET_VALUE_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, DefaultSettings.INPUT_FIELD_SELECTION_SET_VALUE_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT));
 	}
 
 	@Override
 	protected Collection<String> handleCompleteInputFieldTextValue(
 			AuthenticationVO auth, String textValueInfix, Integer limit) throws Exception {
 		authenticateLookup(auth, "completeInputFieldTextValue");
-		return this.getInputFieldValueDao().findTextValues(textValueInfix, limitQueryTextValues(limit));
+		return this.getInputFieldValueDao().findTextValues(textValueInfix,
+				limitQueryTextValues(limit, SettingCodes.INPUT_FIELD_TEXT_VALUE_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, DefaultSettings.INPUT_FIELD_TEXT_VALUE_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT));
 	}
 
 	@Override
@@ -618,7 +625,8 @@ public class ToolsServiceImpl
 			throws Exception {
 		authenticateLookup(auth, "completeInquiryInputFieldSelectionSetValue");
 		InputFieldSelectionSetValueDao selectionSetValueDao = this.getInputFieldSelectionSetValueDao();
-		Collection selectionSetValues = selectionSetValueDao.findUsedByInquiriesSorted(nameInfix, limitQueryTextValues(limit));
+		Collection selectionSetValues = selectionSetValueDao.findUsedByInquiriesSorted(nameInfix,
+				limitQueryTextValues(limit, SettingCodes.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, DefaultSettings.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT));
 		selectionSetValueDao.toLightInputFieldSelectionSetValueOutVOCollection(selectionSetValues);
 		return selectionSetValues;
 	}
@@ -697,7 +705,8 @@ public class ToolsServiceImpl
 			throws Exception {
 		authenticateLookup(auth, "completeProbandListEntryTagInputFieldSelectionSetValue");
 		InputFieldSelectionSetValueDao selectionSetValueDao = this.getInputFieldSelectionSetValueDao();
-		Collection selectionSetValues = selectionSetValueDao.findUsedByListEntryTagsSorted(nameInfix, limitQueryTextValues(limit));
+		Collection selectionSetValues = selectionSetValueDao.findUsedByListEntryTagsSorted(nameInfix,
+				limitQueryTextValues(limit, SettingCodes.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, DefaultSettings.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT));
 		selectionSetValueDao.toLightInputFieldSelectionSetValueOutVOCollection(selectionSetValues);
 		return selectionSetValues;
 	}

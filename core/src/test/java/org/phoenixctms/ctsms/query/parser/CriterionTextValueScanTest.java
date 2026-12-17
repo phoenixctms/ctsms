@@ -4,6 +4,7 @@
 package org.phoenixctms.ctsms.query.parser;
 
 import org.phoenixctms.ctsms.enumeration.CriterionTie;
+import org.phoenixctms.ctsms.util.CommonUtil;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -32,6 +33,16 @@ public class CriterionTextValueScanTest {
 	@Test
 	public void testTieSymbolEndsValue() {
 		Assert.assertEquals(CriterionText.scanValueEnd("status ∧ next", 0, TIE_NAMES, TIES), "status ".length());
+	}
+
+	@Test
+	public void testLineBreaksOfLikePatterns() {
+		Assert.assertEquals(CommonUtil.unescapeLineBreaks("%\\nIDDM\\r%"), "%\nIDDM\r%");
+		Assert.assertEquals(CommonUtil.escapeLineBreaks("%\nIDDM\r%"), "%\\nIDDM\\r%");
+		Assert.assertEquals(CommonUtil.unescapeLineBreaks("100\\%"), "100\\%");
+		// an escaped backslash before an n
+		Assert.assertEquals(CommonUtil.unescapeLineBreaks("C:\\\\new%"), "C:\\\\new%");
+		Assert.assertEquals(CommonUtil.unescapeLineBreaks("end\\"), "end\\");
 	}
 
 	@Test

@@ -122,7 +122,7 @@
 			</p:selectOneMenu>
 			<p:inputText
 				id="string#{index}"
-				value="#{searchBean.criterionsIn[index].stringValue}"
+				value="#{searchBean.textValue[index]}"
 				required="false"
 				label="#{labels.criterion_string} #{searchBean.criterionsIn[index].position}"
 				rendered="#{searchBean.isText[index] and searchBean.isCriterionPropertyRendered[index]}"
@@ -131,7 +131,7 @@
 			</p:inputText>
 			<p:autoComplete
 				id="textautocomplete#{index}"
-				value="#{searchBean.criterionsIn[index].stringValue}"
+				value="#{searchBean.textValue[index]}"
 				required="false"
 				label="#{labels.criterion_string} #{searchBean.criterionsIn[index].position}"
 				rendered="#{searchBean.isTextAutocomplete[index] and searchBean.isCriterionPropertyRendered[index]}"
