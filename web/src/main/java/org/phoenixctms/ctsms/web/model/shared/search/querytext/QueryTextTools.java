@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -90,6 +91,9 @@ public class QueryTextTools {
 	// the stored texts read to tell the ways a term is written
 	private static final int MAX_TEXT_VALUES = 500;
 	private static final String DIAGNOSIS_CODE_PREFIX = "proband.diagnoses.code.";
+	private static final String DIAGNOSIS_CODE = DIAGNOSIS_CODE_PREFIX + "primaryCode";
+	// an ICD-10 code such as E11 or E11.9
+	private static final Pattern DIAGNOSIS_CODE_TERM = Pattern.compile("([A-Z][0-9]{2}(?:\\.[0-9]{1,2})?)[.%-]*", Pattern.CASE_INSENSITIVE);
 	private static final String FIRST_LINE_VALUE_SUFFIX = "truncatedStringValue";
 	private static final String TEXT_VALUE_SUFFIX = "stringValue";
 	private static final String SELECTION_VALUE_SUFFIX = "selectionValues.value";
@@ -123,6 +127,8 @@ public class QueryTextTools {
 	private int facetCount;
 	// the number fields each searchInputFields call listed, by its search text
 	private final LinkedHashMap<String, ArrayList<NumberBranch>> numberBranches = new LinkedHashMap<String, ArrayList<NumberBranch>>();
+	// the names of the fields searchInputFields listed, by their title
+	private final HashMap<String, String> listedTitles = new HashMap<String, String>();
 	private String lastValidText;
 	private Collection<CriterionInVO> lastValidCriterions;
 	private HashMap<Long, CriterionTieVO> ties;
@@ -408,6 +414,7 @@ public class QueryTextTools {
 				InputFieldOutVO field = it.next();
 				checked++;
 				if (appendCollectionBindings(result, field, numbers)) {
+					listTitle(field);
 					appendSelectionValues(result, field);
 					count++;
 				}
@@ -788,9 +795,19 @@ public class QueryTextTools {
 		private Collection<CriterionInVO> criterions;
 		private String error;
 
+		// a branch comparing the diagnosis code has no field and collection
+		private final String diagnosisCode;
+
 		private FacetBranch(FieldCollection collection, InputFieldOutVO field) {
 			this.collection = collection;
 			this.field = field;
+			this.diagnosisCode = null;
+		}
+
+		private FacetBranch(String diagnosisCode) {
+			this.collection = null;
+			this.field = null;
+			this.diagnosisCode = diagnosisCode;
 		}
 	}
 
@@ -1041,6 +1058,7 @@ public class QueryTextTools {
 			collectNamedFields(facet, term);
 		}
 		facet.branches.addAll(facet.branchMap.values());
+		addDiagnosisBranches(facet, spellings.keySet());
 		Iterator<FacetBranch> pruneIt = facet.branches.iterator();
 		while (pruneIt.hasNext()) {
 			prunePatterns(pruneIt.next().patterns);
@@ -1088,6 +1106,51 @@ public class QueryTextTools {
 			criterions.get(i).setPosition(CommonUtil.LIST_INITIAL_POSITION + i);
 		}
 		return WebUtil.getServiceLocator().getSearchService().formatCriterionText(auth, module, new HashSet<CriterionInVO>(criterions), asJson);
+	}
+
+	/**
+	 * Adds a branch per diagnosis code among the terms. Left to the model, the code ends up in another facet or restricts its own condition.
+	 */
+	private void addDiagnosisBranches(Facet facet, Collection<String> terms) throws AuthenticationException, AuthorisationException, ServiceException {
+		CriterionPropertyVO property = findProperty(DIAGNOSIS_CODE);
+		if (property == null || restrictionName(property, CriterionRestriction.ILIKE) == null) {
+			return;
+		}
+		// E11 sorts before E11.9, which it includes
+		TreeSet<String> codes = new TreeSet<String>();
+		Iterator<String> it = terms.iterator();
+		while (it.hasNext()) {
+			Matcher matcher = DIAGNOSIS_CODE_TERM.matcher(it.next());
+			if (matcher.matches()) {
+				codes.add(matcher.group(1).toUpperCase(Locale.ROOT));
+			}
+		}
+		String included = null;
+		it = codes.iterator();
+		while (it.hasNext()) {
+			String code = it.next();
+			if (included != null && code.startsWith(included)) {
+				continue;
+			}
+			Collection<String> known = WebUtil.getServiceLocator().getToolsService().completeAlphaIdCode(auth, code, Integer.valueOf(1));
+			if (known != null && !known.isEmpty()) {
+				facet.branches.add(new FacetBranch(code));
+				included = code;
+			}
+		}
+	}
+
+	// the field property and field of a branch, or its diagnosis code
+	private String branchName(FacetBranch branch) {
+		if (branch.diagnosisCode != null) {
+			return diagnosisText(branch.diagnosisCode);
+		}
+		return findProperty(branch.collection.fieldProperty).getName() + " = " + branch.field.getName();
+	}
+
+	private String diagnosisText(String code) {
+		CriterionPropertyVO property = findProperty(DIAGNOSIS_CODE);
+		return property.getName() + " " + restrictionName(property, CriterionRestriction.ILIKE) + " " + code + "%";
 	}
 
 	private FacetBranch facetBranch(Facet facet, FieldCollection collection, InputFieldOutVO field) {
@@ -1486,6 +1549,9 @@ public class QueryTextTools {
 
 	// field property = field name ∧ the value criteria, several of them combined with ∨ in parentheses
 	private String branchText(FacetBranch branch) {
+		if (branch.diagnosisCode != null) {
+			return diagnosisText(branch.diagnosisCode);
+		}
 		ArrayList<String> values = new ArrayList<String>();
 		String prefix = branch.collection.valuePrefix;
 		if (branch.checked) {
@@ -1538,8 +1604,8 @@ public class QueryTextTools {
 		while (it.hasNext()) {
 			FacetBranch branch = it.next();
 			StringBuilder line = new StringBuilder("  ");
-			line.append(branch.label).append(' ').append(findProperty(branch.collection.fieldProperty).getName()).append(" = ").append(branch.field.getName());
-			if (!CommonUtil.isEmptyString(branch.field.getTitle()) && !branch.field.getTitle().equals(branch.field.getName())) {
+			line.append(branch.label).append(' ').append(branchName(branch));
+			if (branch.field != null && !CommonUtil.isEmptyString(branch.field.getTitle()) && !branch.field.getTitle().equals(branch.field.getName())) {
 				line.append(" (").append(branch.field.getTitle()).append(')');
 			}
 			line.append(':');
@@ -1659,7 +1725,7 @@ public class QueryTextTools {
 		return result.toString();
 	}
 
-	private static String largestBranches(Facet facet) {
+	private String largestBranches(Facet facet) {
 		ArrayList<FacetBranch> branches = new ArrayList<FacetBranch>();
 		Iterator<FacetBranch> it = facet.branches.iterator();
 		while (it.hasNext()) {
@@ -1679,7 +1745,7 @@ public class QueryTextTools {
 		for (int i = 0; i < branches.size() && i < MAX_LISTED_BRANCH_SIZES; i++) {
 			FacetBranch branch = branches.get(i);
 			// with the tie to the next branch
-			result.append(i == 0 ? "" : ", ").append(branch.label).append(' ').append(branch.field.getName()).append(" takes ").append(branch.criterions.size() + 1);
+			result.append(i == 0 ? "" : ", ").append(branch.label).append(' ').append(branchName(branch)).append(" takes ").append(branch.criterions.size() + 1);
 		}
 		return result.toString();
 	}
@@ -1748,6 +1814,128 @@ public class QueryTextTools {
 		}
 		return "\nSeveral parts of the query share a line. A value runs to the end of its line, so a ) or a tie after it can become a part of the value."
 				+ " Write each criterion, each tie, each placeholder and each parenthesis on a line of its own.";
+	}
+
+	private boolean bindsBranch(Collection<CriterionInVO> criterions, FacetBranch branch) {
+		if (branch.diagnosisCode != null) {
+			return countDiagnosisCode(criterions, branch.diagnosisCode) > 0;
+		}
+		return bindsField(criterions, findProperty(branch.collection.fieldProperty), branch.field);
+	}
+
+	private int countDiagnosisCode(Collection<CriterionInVO> criterions, String code) {
+		int count = 0;
+		CriterionPropertyVO property = findProperty(DIAGNOSIS_CODE);
+		if (criterions == null || property == null) {
+			return count;
+		}
+		Iterator<CriterionInVO> it = criterions.iterator();
+		while (it.hasNext()) {
+			CriterionInVO criterion = it.next();
+			if (criterion.getPropertyId() != null && property.getId() == criterion.getPropertyId().longValue() && criterion.getStringValue() != null
+					&& code.equalsIgnoreCase(criterion.getStringValue().replaceAll("[.%]+$", "").trim())) {
+				count++;
+			}
+		}
+		return count;
+	}
+
+	/**
+	 * Names the diagnosis codes the query compares again although a placeholder already brings them, or null if there are none.
+	 */
+	private String repeatedDiagnosisCodes(String text, Collection<CriterionInVO> criterions) {
+		LinkedHashMap<String, Integer> included = new LinkedHashMap<String, Integer>();
+		HashMap<String, String> labels = new HashMap<String, String>();
+		Matcher matcher = FACET_PLACEHOLDER.matcher(text == null ? "" : text);
+		while (matcher.find()) {
+			Facet facet = findFacet(matcher.group(1));
+			if (facet == null) {
+				continue;
+			}
+			Iterator<FacetBranch> it = facet.branches.iterator();
+			while (it.hasNext()) {
+				FacetBranch branch = it.next();
+				if (branch.diagnosisCode != null && branch.text != null && !facet.excluded.contains(branch.label)) {
+					included.merge(branch.diagnosisCode, Integer.valueOf(1), Integer::sum);
+					labels.put(branch.diagnosisCode, facet.label);
+				}
+			}
+		}
+		StringBuilder result = new StringBuilder();
+		Iterator<Map.Entry<String, Integer>> it = included.entrySet().iterator();
+		while (it.hasNext()) {
+			Map.Entry<String, Integer> code = it.next();
+			if (countDiagnosisCode(criterions, code.getKey()) > code.getValue().intValue()) {
+				result.append(result.length() == 0 ? "" : " ").append("{").append(labels.get(code.getKey())).append("} already contains the diagnosis code ")
+						.append(code.getKey()).append("%. Remove the criterion you added for it, with its tie.");
+			}
+		}
+		return result.length() == 0 ? null : result.toString();
+	}
+
+	/**
+	 * The names of the listed fields whose title the parse error shows as the value, as a title is no field name.
+	 */
+	private String titleHint(String message) {
+		if (message == null) {
+			return "";
+		}
+		StringBuilder result = new StringBuilder();
+		Iterator<Map.Entry<String, String>> it = listedTitles.entrySet().iterator();
+		while (it.hasNext()) {
+			Map.Entry<String, String> title = it.next();
+			if (message.contains("'" + title.getKey() + "'")) {
+				result.append("\n'").append(title.getKey()).append("' is the title of a field. Write its name: ").append(title.getValue());
+			}
+		}
+		return result.toString();
+	}
+
+	private void listTitle(InputFieldOutVO field) {
+		if (CommonUtil.isEmptyString(field.getTitle()) || field.getTitle().equals(field.getName())) {
+			return;
+		}
+		String title = field.getTitle().trim();
+		listedTitles.merge(title, field.getName(), (a, b) -> a.equals(b) ? a : a + " or " + b);
+		if (title.endsWith(":")) {
+			listedTitles.merge(title.substring(0, title.length() - 1).trim(), field.getName(), (a, b) -> a.equals(b) ? a : a + " or " + b);
+		}
+	}
+
+	/**
+	 * The text values compared with = although they end with a wildcard, which only a like operator reads as one.
+	 */
+	private String wildcardHint(Collection<CriterionInVO> criterions) {
+		LinkedHashSet<String> values = new LinkedHashSet<String>();
+		if (criterions != null) {
+			Iterator<CriterionInVO> it = criterions.iterator();
+			while (it.hasNext()) {
+				CriterionInVO criterion = it.next();
+				if (criterion.getPropertyId() != null && criterion.getRestrictionId() != null && criterion.getStringValue() != null
+						&& criterion.getStringValue().endsWith("%") && isRestriction(criterion, CriterionRestriction.EQ)) {
+					values.add(criterion.getStringValue());
+				}
+			}
+		}
+		return values.isEmpty() ? "" : "\n= compares the whole value and takes no wildcard, use a like operator for: " + String.join(", ", values);
+	}
+
+	private boolean isRestriction(CriterionInVO criterion, CriterionRestriction restriction) {
+		Iterator<CriterionPropertyVO> it = properties.iterator();
+		while (it.hasNext()) {
+			CriterionPropertyVO property = it.next();
+			if (property.getId() != criterion.getPropertyId().longValue() || property.getValidRestrictions() == null) {
+				continue;
+			}
+			Iterator<CriterionRestrictionVO> restrictionIt = property.getValidRestrictions().iterator();
+			while (restrictionIt.hasNext()) {
+				CriterionRestrictionVO restrictionVO = restrictionIt.next();
+				if (restrictionVO != null && restrictionVO.getId() == criterion.getRestrictionId().longValue()) {
+					return restriction.equals(restrictionVO.getRestriction());
+				}
+			}
+		}
+		return false;
 	}
 
 	private static boolean isNumber(InputFieldOutVO field) {
@@ -1942,8 +2130,8 @@ public class QueryTextTools {
 			Iterator<FacetBranch> it = facet.branches.iterator();
 			while (it.hasNext()) {
 				FacetBranch branch = it.next();
-				if (branch.text != null && !facet.excluded.contains(branch.label) && !bindsField(criterions, findProperty(branch.collection.fieldProperty), branch.field)) {
-					appendLine(missing, "  " + facet.label + " " + branch.label + " " + findProperty(branch.collection.fieldProperty).getName() + " = " + branch.field.getName());
+				if (branch.text != null && !facet.excluded.contains(branch.label) && !bindsBranch(criterions, branch)) {
+					appendLine(missing, "  " + facet.label + " " + branch.label + " " + branchName(branch));
 				}
 			}
 		}
@@ -2098,6 +2286,10 @@ public class QueryTextTools {
 			if (mixedTies != null) {
 				return reportError(PARSE_QUERY, ERROR_PREFIX + mixedTies);
 			}
+			String repeatedCodes = repeatedDiagnosisCodes(text, criterions);
+			if (repeatedCodes != null) {
+				return reportError(PARSE_QUERY, ERROR_PREFIX + repeatedCodes);
+			}
 			lastValidText = expanded;
 			lastValidCriterions = criterions;
 			int size = criterions == null ? 0 : criterions.size();
@@ -2116,6 +2308,7 @@ public class QueryTextTools {
 						+ " it is one more alternative: ( {F1} ∪ diagnosis code ). Keep the ∩ only if it is another condition.";
 			}
 			result += measureFacets(text, criterions);
+			result += wildcardHint(criterions);
 			missing += missingNumbers;
 			if (missing.length() > 0) {
 				report("search_query_text_step_parse_query_missing", count(size), count(missing.trim().split("\n").length));
@@ -2124,7 +2317,7 @@ public class QueryTextTools {
 			}
 			return result;
 		} catch (AuthenticationException | AuthorisationException | ServiceException | IllegalArgumentException e) {
-			return reportError(PARSE_QUERY, errorText(e) + sharedLineHint(text));
+			return reportError(PARSE_QUERY, errorText(e) + titleHint(e.getMessage()) + sharedLineHint(text));
 		}
 	}
 
