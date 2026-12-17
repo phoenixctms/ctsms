@@ -4,6 +4,7 @@
 package org.phoenixctms.ctsms.query.parser;
 
 import org.phoenixctms.ctsms.enumeration.CriterionTie;
+import org.phoenixctms.ctsms.util.CommonUtil;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -36,12 +37,12 @@ public class CriterionTextValueScanTest {
 
 	@Test
 	public void testLineBreaksOfLikePatterns() {
-		Assert.assertEquals(CriterionText.unescapeLineBreaks("%\\nIDDM\\r%"), "%\nIDDM\r%");
-		Assert.assertEquals(CriterionText.escapeLineBreaks("%\nIDDM\r%"), "%\\nIDDM\\r%");
-		Assert.assertEquals(CriterionText.unescapeLineBreaks("100\\%"), "100\\%");
+		Assert.assertEquals(CommonUtil.unescapeLineBreaks("%\\nIDDM\\r%"), "%\nIDDM\r%");
+		Assert.assertEquals(CommonUtil.escapeLineBreaks("%\nIDDM\r%"), "%\\nIDDM\\r%");
+		Assert.assertEquals(CommonUtil.unescapeLineBreaks("100\\%"), "100\\%");
 		// an escaped backslash before an n
-		Assert.assertEquals(CriterionText.unescapeLineBreaks("C:\\\\new%"), "C:\\\\new%");
-		Assert.assertEquals(CriterionText.unescapeLineBreaks("end\\"), "end\\");
+		Assert.assertEquals(CommonUtil.unescapeLineBreaks("C:\\\\new%"), "C:\\\\new%");
+		Assert.assertEquals(CommonUtil.unescapeLineBreaks("end\\"), "end\\");
 	}
 
 	@Test

@@ -2481,6 +2481,44 @@ public final class CommonUtil {
 		return UNARY_RESTRICTIONS.contains(restriction);
 	}
 
+	public static boolean isLikeCriterionRestriction(org.phoenixctms.ctsms.enumeration.CriterionRestriction restriction) {
+		return org.phoenixctms.ctsms.enumeration.CriterionRestriction.LIKE.equals(restriction)
+				|| org.phoenixctms.ctsms.enumeration.CriterionRestriction.ILIKE.equals(restriction)
+				|| org.phoenixctms.ctsms.enumeration.CriterionRestriction.NOT_LIKE.equals(restriction)
+				|| org.phoenixctms.ctsms.enumeration.CriterionRestriction.NOT_ILIKE.equals(restriction);
+	}
+
+	/**
+	 * Writes the line breaks of a like pattern as \n and \r, for places that hold one line only.
+	 */
+	public static String escapeLineBreaks(String pattern) {
+		return pattern == null ? null : pattern.replace("\r", "\\r").replace("\n", "\\n");
+	}
+
+	public static String unescapeLineBreaks(String pattern) {
+		if (pattern == null || pattern.indexOf('\\') < 0) {
+			return pattern;
+		}
+		StringBuilder result = new StringBuilder(pattern.length());
+		for (int i = 0; i < pattern.length(); i++) {
+			char c = pattern.charAt(i);
+			if (c != '\\' || i + 1 == pattern.length()) {
+				result.append(c);
+				continue;
+			}
+			// the pair belongs together: an n after an escaped backslash is no line break
+			char escaped = pattern.charAt(++i);
+			if (escaped == 'n') {
+				result.append('\n');
+			} else if (escaped == 'r') {
+				result.append('\r');
+			} else {
+				result.append(c).append(escaped);
+			}
+		}
+		return result.toString();
+	}
+
 	public static Locale localeFromString(String language) {
 		return language == null ? null : new Locale(language);
 	}

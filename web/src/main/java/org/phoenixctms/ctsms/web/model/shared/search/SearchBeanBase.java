@@ -670,6 +670,10 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 		return Messages.getMessage(MessageCodes.SEARCH_TITLE, WebUtil.getDBModuleVO(this.getDBModule()).getName());
 	}
 
+	public List<String> getTextValue() {
+		return new CriterionTextValueList(criterionsIn, propertyVOsMap, restrictionVOsMap);
+	}
+
 	public List<String> getSelectedItem() {
 		return new CriterionSelectedItemList(criterionsIn, propertyVOsMap);
 	}
