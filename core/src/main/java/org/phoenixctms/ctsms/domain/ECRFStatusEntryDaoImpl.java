@@ -12,6 +12,7 @@ import java.util.List;
 
 import org.hibernate.criterion.CriteriaSpecification;
 import org.hibernate.criterion.DetachedCriteria;
+import org.hibernate.criterion.Order;
 import org.hibernate.criterion.ProjectionList;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
@@ -190,6 +191,8 @@ public class ECRFStatusEntryDaoImpl
 			}
 		}
 		CriteriaUtil.applyPSFVO(criteriaMap, psf);
+		// the id after the sorted column: eCRFs verified at the same time keep their order, so each one is on exactly one page
+		ecrfStatusEntryCriteria.addOrder(Order.asc("id"));
 		return ecrfStatusEntryCriteria.list();
 	}
 
