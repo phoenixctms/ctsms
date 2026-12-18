@@ -31,6 +31,7 @@ public class QueryTextRun {
 	private volatile long endMillis;
 	private volatile QueryTextAnswer answer;
 	private volatile boolean continued;
+	private volatile boolean answerUnchecked;
 	private volatile String lastValidText;
 	private volatile Collection<CriterionInVO> lastValidCriterions;
 	private volatile String error;
@@ -311,6 +312,18 @@ public class QueryTextRun {
 
 	void setContinued(boolean continued) {
 		this.continued = continued;
+	}
+
+	/**
+	 * Whether the query of the answer is another one than the last query parseQuery accepted, also after the model was asked to check it.
+	 * The editor then shows the accepted query, and the title and description of the answer may describe the other one.
+	 */
+	public boolean isAnswerUnchecked() {
+		return answerUnchecked;
+	}
+
+	void setAnswerUnchecked(boolean answerUnchecked) {
+		this.answerUnchecked = answerUnchecked;
 	}
 
 	void setTruncated(boolean truncated) {

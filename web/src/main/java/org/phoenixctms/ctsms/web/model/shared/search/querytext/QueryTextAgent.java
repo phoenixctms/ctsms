@@ -258,6 +258,22 @@ public final class QueryTextAgent {
 		return isBlank(answer.getQuery()) && isBlank(answer.getNote());
 	}
 
+	/**
+	 * Whether the answer has a query, and it is another one than the last query that parseQuery accepted. Placeholders are expanded and
+	 * white space does not count, as the accepted text is the expanded query and the model may break the lines differently.
+	 */
+	private static boolean isUnchecked(QueryTextAnswer answer, QueryTextTools tools) {
+		String checked = tools.getLastValidText();
+		if (checked == null || isBlank(answer.getQuery())) {
+			return false;
+		}
+		return !withoutWhiteSpace(tools.expandFacets(answer.getQuery())).equals(withoutWhiteSpace(checked));
+	}
+
+	private static String withoutWhiteSpace(String text) {
+		return text == null ? "" : text.replaceAll("\\s+", "");
+	}
+
 	private static String getModel() {
 		return Settings.getString(SettingCodes.QUERY_TEXT_LLM_MODEL, Bundle.SETTINGS, DefaultSettings.QUERY_TEXT_LLM_MODEL);
 	}
@@ -431,7 +447,7 @@ public final class QueryTextAgent {
 	/**
 	 * Starts the agent in a background thread. The outcome lands in the run, which the view polls.
 	 */
-	public static void start(String instructions, String request, String continueRequest, QueryTextTools tools, QueryTextRun run) {
+	public static void start(String instructions, String request, String continueRequest, String recheckRequest, QueryTextTools tools, QueryTextRun run) {
 		int maxToolCalls = Settings.getInt(SettingCodes.QUERY_TEXT_LLM_MAX_TOOL_CALLS, Bundle.SETTINGS, DefaultSettings.QUERY_TEXT_LLM_MAX_TOOL_CALLS);
 		if (maxToolCalls <= 0) {
 			maxToolCalls = DefaultSettings.QUERY_TEXT_LLM_MAX_TOOL_CALLS;
@@ -471,6 +487,26 @@ public final class QueryTextAgent {
 						break;
 					}
 				}
+				// the editor gets the last query that parseQuery accepted. A model sometimes changes the query after that check and answers with
+				// the changed one, which may be better or worse. Ask once to check the query it means, so the editor and the answer agree
+				if (isUnchecked(answer, tools) && !run.isTruncated() && run.isRunning() && !isBlank(recheckRequest)) {
+					logger.info("query agent    answer with another query than the last accepted one, asking the model to check it");
+					run.addStep(QueryTextStep.Kind.INFO, false, null, "search_query_text_step_recheck");
+					try {
+						QueryTextAnswer rechecked = QueryTextAnswer.parse(complete(assistant.generate(recheckRequest), run, tools), tools::isCriterion);
+						// a reply without a query keeps the answer: a note alone would drop the accepted query from the editor
+						if (!isBlank(rechecked.getQuery())) {
+							answer = rechecked;
+						}
+					} catch (Exception e) {
+						if (!run.isRunning()) {
+							throw e;
+						}
+						// the steps show the failed request, the last accepted query is still there
+						logger.warn("query agent failed to check the answer, keeping the last checked query", e);
+					}
+				}
+				run.setAnswerUnchecked(isUnchecked(answer, tools));
 				if (tools.getLastValidText() == null && !isMissingQuery(answer) && run.isRunning()) {
 					// no query passed the checks so far: the steps show what is wrong with the one of the answer
 					tools.parseQuery(answer.getQuery());
