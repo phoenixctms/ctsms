@@ -679,7 +679,7 @@
 					<h:panelGroup>
 						<p:inputTextarea id="reasonForChange#{index}"
 							value="#{fieldInput.reasonForChange}"
-							required="#{(not (!enabled)) and fieldInput.reasonForChangeRequired and reasonForChangeRequired}"
+							required="#{(not (!enabled)) and fieldInput.reasonForChangeRequired and reasonForChangeRequired and fieldInput.unsaved}"
 							requiredMessage="#{labels.audit_trail_reason_for_change_required_message}"
 							disabled="#{!enabled}" autoResize="false"
 							styleClass="ctsms-textarea" autocomplete="off"

@@ -140,10 +140,10 @@ public abstract class InputModel extends InputFieldOutVOConfigBase {
 	public abstract boolean getBooleanValue();
 
 	public String getColor(boolean optional) {
-		Color fieldColor = getFieldColor();
-		if (fieldColor != null || (isEditable() && !isDisabled())) {
-			if (fieldColor != null) {
-				return WebUtil.colorToStyleClass(fieldColor);
+		String fieldStyleClass = getFieldStyleClass();
+		if (fieldStyleClass != null || (isEditable() && !isDisabled())) {
+			if (fieldStyleClass != null) {
+				return fieldStyleClass;
 			} else {
 				if (isCreated()) {
 					Color createdColor = Settings.getColor(SettingCodes.INPUT_MODEL_CREATED_COLOR, Bundle.SETTINGS, DefaultSettings.INPUT_MODEL_CREATED_COLOR);
@@ -192,6 +192,14 @@ public abstract class InputModel extends InputFieldOutVOConfigBase {
 
 	protected Color getFieldColor() {
 		return null;
+	}
+
+	/**
+	 * @return the style class of a field's own color (e.g. an eCRF field's issue state), or null for the colors of new, saved and not editable fields
+	 */
+	protected String getFieldStyleClass() {
+		Color fieldColor = getFieldColor();
+		return fieldColor != null ? WebUtil.colorToStyleClass(fieldColor) : null;
 	}
 
 	public abstract Float getFloatValue();

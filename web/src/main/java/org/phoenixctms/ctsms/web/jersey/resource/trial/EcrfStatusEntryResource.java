@@ -193,4 +193,13 @@ public class EcrfStatusEntryResource {
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		return WebUtil.getServiceLocator().getTrialService().setEcrfStatusEntry(auth, listEntryId, ecrfId, visitId, repeatIndex, ecrfStatusEntryId, version, ecrfStatusTypeId, probandListStatusEntryId);
 	}
+
+	@POST
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("{listEntryId}/{ecrfId}/validate")
+	public ECRFStatusEntryVO validateEcrf(@PathParam("listEntryId") Long listEntryId, @PathParam("ecrfId") Long ecrfId,
+			@QueryParam("visit_id") Long visitId, @QueryParam("repeat_index") Long repeatIndex, @QueryParam("ecrf_status_entry_id") Long ecrfStatusEntryId)
+			throws AuthenticationException, AuthorisationException, ServiceException {
+		return WebUtil.getServiceLocator().getTrialService().validateEcrf(auth, listEntryId, ecrfId, visitId, repeatIndex, ecrfStatusEntryId);
+	}
 }

@@ -113,6 +113,28 @@
     display: none;
 }
 
+/* eCRF fields with issues: pale shades of the flag icon colours (open red, updated orange, proposed resolution blue,
+   resolved green - paler than a saved field) */
+.ctsms-inputfield-status-open {
+	background: none;
+	background-color: #FDDAD7;
+}
+
+.ctsms-inputfield-status-updated {
+	background: none;
+	background-color: #FFE2A8;
+}
+
+.ctsms-inputfield-status-proposed {
+	background: none;
+	background-color: #DDF1FE;
+}
+
+.ctsms-inputfield-status-resolved {
+	background: none;
+	background-color: #E8F8E6;
+}
+
 /* http://www.herethere.net/~samson/php/color_gradient/?cbegin=BCF2BB&cend=074205&steps=16 */
 .ctsms-inputfield-created-color-0 {
 	background: none;

@@ -685,6 +685,27 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 	}
 
 	/**
+	 * @return the shown values of the fields unlocked by their issues, and of the new index of a series section unlocked by its issues if something was entered
+	 */
+	private Set<ECRFFieldValueInVO> getUnlockedEcrfFieldInValues() {
+		HashSet<ECRFFieldValueInVO> in = new HashSet<ECRFFieldValueInVO>();
+		Iterator<EcrfFieldSection> sectionsIt = sections.iterator();
+		while (sectionsIt.hasNext()) {
+			EcrfFieldSection ecrfFieldSection = sectionsIt.next();
+			boolean sectionUnlocked = Boolean.TRUE.equals(sectionUnlockValueMap.get(ecrfFieldSection))
+					&& (!ecrfFieldSection.isSeries() || sectionCreatedMap.get(ecrfFieldSection) || isSectionUnsaved(ecrfFieldSection));
+			Iterator<EcrfFieldInputModel> modelIt = inputModelsMap.get(ecrfFieldSection).iterator();
+			while (modelIt.hasNext()) {
+				EcrfFieldInputModel model = modelIt.next();
+				if (sectionUnlocked || model.isUnlockValue()) {
+					in.add(model.getEcrfFieldValue());
+				}
+			}
+		}
+		return in;
+	}
+
+	/**
 	 * @return true if a shown value of the section differs from the value as loaded
 	 */
 	private boolean isSectionUnsaved(EcrfFieldSection section) {
@@ -756,6 +777,29 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 	 */
 	public boolean isDraftsSaveable() {
 		return isEntryEditable(false) && getHiddenDraftCount() > 0;
+	}
+
+	/**
+	 * @return true if the form's values are locked (e.g. a review status), but shown fields are unlocked by their issues:
+	 *         the page can be saved, the server refuses changes of the locked fields
+	 */
+	public boolean isUnlockedFieldsSaveable() {
+		if (ecrfFieldValuesIn.size() == 0 || !isEntryEditable(true)) {
+			return false;
+		}
+		if (sectionUnlockValueMap.containsValue(Boolean.TRUE)) {
+			return true;
+		}
+		Iterator<EcrfFieldInputModelList> modelListIt = inputModelsMap.values().iterator();
+		while (modelListIt.hasNext()) {
+			Iterator<EcrfFieldInputModel> modelIt = modelListIt.next().iterator();
+			while (modelIt.hasNext()) {
+				if (modelIt.next().isUnlockValue()) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	private boolean isEntryEditable(boolean unlockValue) {
@@ -1164,11 +1208,18 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 		jsEcrfFieldValuesOut = null;
 		initIn(true, false);
 		initSets();
-		Iterator<EcrfFieldInputModelList> modelListIt = inputModelsMap.values().iterator();
-		while (modelListIt.hasNext()) {
-			Iterator<EcrfFieldInputModel> modelIt = modelListIt.next().iterator();
+		// a locked form (review status) resets only the fields unlocked by their issues, the others keep their saved values
+		boolean editable = isEditable();
+		Iterator<Entry<EcrfFieldSection, EcrfFieldInputModelList>> sectionIt = inputModelsMap.entrySet().iterator();
+		while (sectionIt.hasNext()) {
+			Entry<EcrfFieldSection, EcrfFieldInputModelList> section = sectionIt.next();
+			boolean sectionUnlocked = editable || Boolean.TRUE.equals(sectionUnlockValueMap.get(section.getKey()));
+			Iterator<EcrfFieldInputModel> modelIt = section.getValue().iterator();
 			while (modelIt.hasNext()) {
-				modelIt.next().applyPresets();
+				EcrfFieldInputModel model = modelIt.next();
+				if (sectionUnlocked || model.isUnlockValue()) {
+					model.applyPresets();
+				}
 			}
 		}
 		return RESET_OUTCOME;
@@ -1270,7 +1321,8 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 	@Override
 	public String updateAction() {
 		try {
-			Set<ECRFFieldValueInVO> inValues = getEcrfFieldInValues(true);
+			// a locked form (review status) saves only the fields unlocked by their issues: the others, e.g. calculated values, would refuse the whole save
+			Set<ECRFFieldValueInVO> inValues = isEditable() ? getEcrfFieldInValues(true) : getUnlockedEcrfFieldInValues();
 			boolean withDrafts = includeDrafts;
 			ArrayList<ECRFFieldValueInVO> hiddenDrafts = withDrafts ? drafts.getHiddenDrafts(ecrfFieldValuesIn) : null;
 			if (withDrafts) {

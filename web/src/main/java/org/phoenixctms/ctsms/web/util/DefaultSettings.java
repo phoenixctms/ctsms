@@ -257,7 +257,7 @@ public final class DefaultSettings {
 	public static final int INPUT_MODEL_VALUE_TEXT_CLIP_MAX_LENGTH = 30;
 	public static final int AUDIT_TRAIL_FIELD_VALUE_TEXT_CLIP_MAX_LENGTH = 72;
 	public static final Color INPUT_MODEL_NOT_EDITABLE_COLOR = Color.WHITESMOKE;
-	public static final Color INPUT_MODEL_NEW_COLOR = Color.MISTYROSE;
+	public static final Color INPUT_MODEL_NEW_COLOR = Color.CORNSILK;
 	public static final Color INPUT_MODEL_CREATED_COLOR = null;
 	public static final Color INPUT_MODEL_DUMMY_COLOR = Color.SNOW;
 	public static final int INPUT_MODEL_LONG_TITLE_LENGTH = 36;
