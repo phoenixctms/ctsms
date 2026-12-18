@@ -758,6 +758,29 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 		return isEntryEditable(false) && getHiddenDraftCount() > 0;
 	}
 
+	/**
+	 * @return true if the form's values are locked (e.g. a review status), but shown fields are unlocked by their issues:
+	 *         the page can be saved, the server refuses changes of the locked fields
+	 */
+	public boolean isUnlockedFieldsSaveable() {
+		if (ecrfFieldValuesIn.size() == 0 || !isEntryEditable(true)) {
+			return false;
+		}
+		if (sectionUnlockValueMap.containsValue(Boolean.TRUE)) {
+			return true;
+		}
+		Iterator<EcrfFieldInputModelList> modelListIt = inputModelsMap.values().iterator();
+		while (modelListIt.hasNext()) {
+			Iterator<EcrfFieldInputModel> modelIt = modelListIt.next().iterator();
+			while (modelIt.hasNext()) {
+				if (modelIt.next().isUnlockValue()) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	private boolean isEntryEditable(boolean unlockValue) {
 		if (probandListEntry == null || ecrf == null) {
 			return false;

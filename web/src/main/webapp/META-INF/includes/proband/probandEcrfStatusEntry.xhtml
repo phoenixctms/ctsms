@@ -624,7 +624,7 @@
 								actionListener="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.reset}"
 								oncomplete="FieldCalculation.handleInitInputFieldVariables(xhr, status, args)"
 								icon="ui-icon ui-icon-close" ajax="true"
-								rendered="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.editable}"
+								rendered="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.editable or probandEcrfStatusEntryBean.ecrfFieldValueBean.unlockedFieldsSaveable}"
 								update="probandecrfstatus_ecrf_list,section_filter,ecrf_detail,ecrf_title,ecrffield_input_grid" />
 
 							<p:splitButton process="@this,ecrffield_inputs" id="update"
@@ -632,7 +632,7 @@
 								actionListener="#{probandEcrfStatusEntryBean.update}"
 								oncomplete="FieldCalculation.handleUpdateInputFieldVariables(xhr, status, args);handleUpdateProbandTabTitles(xhr, status, args)"
 								icon="ui-icon ui-icon-disk" ajax="true"
-								rendered="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.editable or probandEcrfStatusEntryBean.ecrfFieldValueBean.draftsSaveable}"
+								rendered="#{probandEcrfStatusEntryBean.ecrfFieldValueBean.editable or probandEcrfStatusEntryBean.ecrfFieldValueBean.draftsSaveable or probandEcrfStatusEntryBean.ecrfFieldValueBean.unlockedFieldsSaveable}"
 								update="probandecrfstatus_ecrf_list,section_filter,ecrf_detail,ecrf_title,ecrffield_input_grid">
 								<f:param name="includeDisabled" value="true" />	
 								<p:menuitem process="@this,ecrffield_inputs"
@@ -705,15 +705,12 @@
 								disabled="#{empty probandEcrfStatusEntryBean.signature}"
 								update="signature" />
 
-							<p:menuButton
+							<p:splitButton process="@this"
 								rendered="#{probandEcrfStatusEntryBean.signEcrfsVisible}"
-								value="#{probandlabels.sign_ecrfs_button_label}">
-								<p:menuitem process="@this"
-									value="#{labels.verify_signature_button_label}"
-									actionListener="#{probandEcrfStatusEntryBean.verifySignature}"
-									icon="ctsms-menubar-icon ctsms-icon-signature" ajax="true"
-									disabled="#{empty probandEcrfStatusEntryBean.signature}"
-									update="signature" />
+								value="#{labels.verify_signature_button_label}"
+								actionListener="#{probandEcrfStatusEntryBean.verifySignature}"
+								icon="ui-icon ui-icon-signature" ajax="true"
+								update="signature">
 								<p:menuitem
 									value="#{probandlabels.sign_verified_ecrfs_button_label}"
 									disabled="#{!probandEcrfStatusEntryBean.signVerifiedEcrfsEnabled}"
@@ -722,7 +719,7 @@
 								<p:menuitem value="#{probandlabels.sign_all_ecrfs_button_label}"
 									onclick="ecrfsAllPassword.setValue('');signAllEcrfsPassword.show();"
 									icon="ctsms-menubar-icon ui-icon-pencil" url="#" ajax="false" />
-							</p:menuButton>
+							</p:splitButton>
 
 							<p:splitButton immediate="true" ajax="false"
 								rendered="#{not empty probandEcrfStatusEntryBean.ecrf}"
@@ -789,6 +786,7 @@
 								</p:menuitem>
 							</p:splitButton>
 							<p:menuButton id="ecrfStatusMenuButton"
+								rendered="#{!probandEcrfStatusEntryBean.ecrfValidatable}"
 								disabled="#{empty probandEcrfStatusEntryBean.statusTypes or !probandEcrfStatusEntryBean.editable}"
 								value="#{probandEcrfStatusEntryBean.getEcrfStatusTypeButtonLabel(probandEcrfStatusEntryBean.ecrfStatus.status)}">
 								<c:forEach var="statusType"
@@ -805,6 +803,29 @@
 								for="ecrfStatusMenuButton">
 								<h:outputText
 									value="#{probandlabels.ecrf_status_button_tooltip}"
+									escape="false" />
+							</p:tooltip>
+							<p:splitButton id="ecrfStatusSplitButton" process="@this"
+								rendered="#{probandEcrfStatusEntryBean.ecrfValidatable}"
+								disabled="#{!probandEcrfStatusEntryBean.editable}"
+								value="#{probandEcrfStatusEntryBean.getEcrfStatusTypeButtonLabel(probandEcrfStatusEntryBean.ecrfStatus.status)}"
+								actionListener="#{probandEcrfStatusEntryBean.validateEcrf}" ajax="true"
+								oncomplete="handleUpdateProbandTabTitles(xhr, status, args);FieldCalculation.handleInitInputFieldVariables(xhr, status, args)"
+								update="probandecrfstatus_proband_list,probandecrfstatus_ecrf_list,section_filter,ecrf_detail,ecrf_title,ecrffield_input_grid">
+								<c:forEach var="statusType"
+									items="#{probandEcrfStatusEntryBean.statusTypes}">
+									<p:menuitem
+										value="#{probandEcrfStatusEntryBean.getEcrfStatusTypeLabel(statusType)}"
+										onclick="if(#{probandEcrfStatusEntryBean.getEcrfStatusTypePasswordRequired(statusType)}){ecrfStatusPassword#{statusType.id}.setValue('');ecrfStatus#{statusType.id}Password.show();}else if(#{probandEcrfStatusEntryBean.getEcrfStatusTypeConfirmationRequired(statusType)}){ecrfStatus#{statusType.id}Confirmation.show();}else{updateEcrfStatus(prepareRemoteCommandParameters({#{applicationScopeBean.parameterName('ECRF_STATUS_TYPE_ID')}:#{statusType.id}}));}"
+										icon="ctsms-menubar-icon #{statusType.nodeStyleClass}" url="#"
+										ajax="false" />
+
+								</c:forEach>
+							</p:splitButton>
+							<p:tooltip rendered="#{enableTooltips}"
+								for="ecrfStatusSplitButton">
+								<h:outputText
+									value="#{probandlabels.ecrf_status_validate_button_tooltip}"
 									escape="false" />
 							</p:tooltip>
 						</p:toolbarGroup>

@@ -13,6 +13,7 @@ import javax.faces.model.SelectItem;
 
 import org.phoenixctms.ctsms.enumeration.ECRFFieldStatusQueue;
 import org.phoenixctms.ctsms.enumeration.ECRFStatusAction;
+import org.phoenixctms.ctsms.enumeration.ECRFValidationStatus;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
@@ -1290,6 +1291,48 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
 		} finally {
 			password = null;
+		}
+		return ERROR_OUTCOME;
+	}
+
+	/**
+	 * @return true if the input validation can be run again without a status change (the states for review and input validation)
+	 */
+	public boolean isEcrfValidatable() {
+		return ecrfStatus != null && (ecrfStatus.getStatus().isReview() || ecrfStatus.getStatus().isValidated());
+	}
+
+	public void validateEcrf() {
+		if (checkHiddenDrafts()) {
+			actionPostProcess(validateEcrfAction());
+		}
+	}
+
+	public String validateEcrfAction() {
+		try {
+			Long listEntryId = probandListEntry == null ? null : probandListEntry.getId();
+			Long ecrfId = ecrf == null ? null : ecrf.getId();
+			Long visitId = visit != null ? visit.getId() : null;
+			ecrfStatus = WebUtil.getServiceLocator().getTrialService()
+					.validateEcrf(WebUtil.getAuthentication(), listEntryId, ecrfId, visitId, repeatIndex, ecrfFieldValueBean.getEcrfStatusEntryId());
+			initSpecificSets();
+			clearFromCache(probandListEntry, ecrf, visit, repeatIndex);
+			ecrfFieldValueBean.setEcrfStatus(ecrfStatus);
+			// the issues of the fields changed: their colours, unlocked inputs and the issue counts of the sections
+			filterSections = getEcrfFilterSections(listEntryId, ecrfId, visitId, repeatIndex, false);
+			ecrfFieldValueBean.load();
+			signature = loadSignature();
+			addMessages();
+			if (ecrfStatus.getValidationStatus() != null && !CommonUtil.isEmptyString(ecrfStatus.getValidationResponseMsg())) {
+				Messages.addMessage(ECRFValidationStatus.FAILED.equals(ecrfStatus.getValidationStatus().getValidationStatus()) ? FacesMessage.SEVERITY_ERROR
+						: FacesMessage.SEVERITY_INFO, ecrfStatus.getValidationResponseMsg());
+			}
+			return UPDATE_OUTCOME;
+		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+		} catch (AuthenticationException e) {
+			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
+			WebUtil.publishException(e);
 		}
 		return ERROR_OUTCOME;
 	}

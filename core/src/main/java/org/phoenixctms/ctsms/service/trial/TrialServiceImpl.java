@@ -10781,6 +10781,50 @@ public class TrialServiceImpl
 		return results;
 	}
 
+	/**
+	 * Runs the input validation of a form again, in the states for review and input validation, without changing the status.
+	 * It runs at once also for forms above the schedule validation limit: a pending validation would repeat the notifications
+	 * and mass mail recipients of the status.
+	 */
+	@Override
+	protected ECRFStatusEntryVO handleValidateEcrf(AuthenticationVO auth, Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex, Long ecrfStatusEntryId)
+			throws Exception {
+		// lock order as setEcrfStatusEntry: list entry, eCRF
+		ProbandListEntry listEntry = CheckIDUtil.checkProbandListEntryId(probandListEntryId, this.getProbandListEntryDao(), LockMode.PESSIMISTIC_WRITE);
+		ECRF ecrf = CheckIDUtil.checkEcrfId(ecrfId, this.getECRFDao(), LockMode.PESSIMISTIC_WRITE);
+		checkEcrfRepeatIndex(ecrf, repeatIndex, true);
+		Visit visit = null;
+		if (visitId != null) {
+			visit = CheckIDUtil.checkVisitId(visitId, this.getVisitDao());
+		}
+		if (!ecrf.getTrial().equals(listEntry.getTrial())) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_FIELD_VALUES_FOR_WRONG_TRIAL);
+		}
+		ServiceUtil.checkTrialLocked(ecrf.getTrial());
+		ServiceUtil.checkProbandLocked(listEntry.getProband());
+		ECRFStatusEntryDao ecrfStatusEntryDao = this.getECRFStatusEntryDao();
+		ECRFStatusEntry statusEntry = ecrfStatusEntryDao.findByListEntryEcrfVisit(listEntry.getId(), ecrf.getId(), visit != null ? visit.getId() : null, repeatIndex);
+		checkEcrfStatusEntryId(statusEntry, ecrfStatusEntryId, listEntry, ecrf, visit, repeatIndex);
+		if (statusEntry == null) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_FORM_NOT_FOUND, ecrf.getName(), CommonUtil.getEcrfRepeatNumber(repeatIndex));
+		}
+		if (!statusEntry.getStatus().isReview() && !statusEntry.getStatus().isValidated()) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_VALIDATION_NOT_ALLOWED_FOR_ECRF_STATUS,
+					L10nUtil.getEcrfStatusTypeName(Locales.USER, statusEntry.getStatus().getNameL10nKey()));
+		}
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		User user = CoreUtil.getUser();
+		ECRFStatusEntryVO original = ecrfStatusEntryDao.toECRFStatusEntryVO(statusEntry);
+		addValidationEcrfFieldStatusEntries(statusEntry, true, now, user);
+		ECRFStatusEntryVO result = ecrfStatusEntryDao.toECRFStatusEntryVO(statusEntry);
+		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
+		ServiceUtil.logSystemMessage(listEntry.getTrial(), result.getListEntry().getProband(), now, user, SystemMessageCodes.ECRF_VALIDATED, result, original,
+				journalEntryDao);
+		ServiceUtil.logSystemMessage(listEntry.getProband(), result.getListEntry().getTrial(), now, user, SystemMessageCodes.ECRF_VALIDATED, result, original,
+				journalEntryDao);
+		return result;
+	}
+
 	@Override
 	protected SignatureVO handleVerifyEcrfSignature(AuthenticationVO auth,
 			Long probandListEntryId, Long ecrfId, Long visitId, Long repeatIndex) throws Exception {

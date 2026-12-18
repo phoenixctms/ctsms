@@ -10,7 +10,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
 
-import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
@@ -44,14 +43,19 @@ public class EcrfFieldInputModel extends InputModel {
 	protected Long visitId;
 	private String modifiedAnnotation;
 	private boolean unlockValue;
-	private Color fieldColor;
+	// row colours of the issue states, like the flag icons: open (red), updated (orange), proposed resolution (blue), resolved (green)
+	private final static String FIELD_STATUS_OPEN_STYLECLASS = "ctsms-inputfield-status-open";
+	private final static String FIELD_STATUS_UPDATED_STYLECLASS = "ctsms-inputfield-status-updated";
+	private final static String FIELD_STATUS_PROPOSED_STYLECLASS = "ctsms-inputfield-status-proposed";
+	private final static String FIELD_STATUS_RESOLVED_STYLECLASS = "ctsms-inputfield-status-resolved";
+	private String fieldStatusStyleClass;
 	private ECRFFieldStatusEntryOutVO lastUnresolvedFieldStatusEntry;
 	private EcrfFieldValueBean ecrfFieldValueBean;
 
 	public EcrfFieldInputModel(ECRFFieldValueInVO ecrfFieldValue) {
 		super();
 		unlockValue = false;
-		fieldColor = null;
+		fieldStatusStyleClass = null;
 		lastUnresolvedFieldStatusEntry = null;
 		setEcrfFieldValue(ecrfFieldValue);
 	}
@@ -127,8 +131,8 @@ public class EcrfFieldInputModel extends InputModel {
 	}
 
 	@Override
-	protected Color getFieldColor() {
-		return fieldColor;
+	protected String getFieldStyleClass() {
+		return fieldStatusStyleClass;
 	}
 
 	@Override
@@ -426,7 +430,7 @@ public class EcrfFieldInputModel extends InputModel {
 	public Object load() {
 		if (ecrfFieldValue != null) {
 			setErrorMessage(null);
-			setLastFieldStatus(null);
+			// the issue state (row colour, unlocked input) is replaced only by a result: a refused save keeps it
 			try {
 				ECRFFieldValuesOutVO values = WebUtil.getServiceLocator().getTrialService()
 						.getEcrfFieldValue(WebUtil.getAuthentication(), ecrfFieldValue.getListEntryId(), ecrfFieldValue.getVisitId(), ecrfFieldValue.getRepeatIndex(), ecrfFieldValue.getEcrfFieldId(),
@@ -531,7 +535,7 @@ public class EcrfFieldInputModel extends InputModel {
 
 	public void setLastFieldStatus(ECRFFieldValueOutVO out) {
 		unlockValue = false;
-		fieldColor = null;
+		fieldStatusStyleClass = null;
 		lastUnresolvedFieldStatusEntry = null;
 		if (out != null) {
 			lastUnresolvedFieldStatusEntry = out.getLastUnresolvedFieldStatusEntry();
@@ -539,39 +543,31 @@ public class EcrfFieldInputModel extends InputModel {
 			boolean updated = false;
 			boolean proposed = false;
 			boolean resolved = false;
-			Color initialColor = null;
-			Color updatedColor = null;
-			Color proposedColor = null;
-			Color resolvedColor = null;
 			Iterator<ECRFFieldStatusTypeVO> it = out.getLastFieldStatuses().iterator();
 			while (it.hasNext()) {
 				ECRFFieldStatusTypeVO lastStatus = it.next();
 				if (lastStatus.isInitial() && !lastStatus.isResolved()) {
 					initial = true;
-					initialColor = lastStatus.getColor();
 				}
 				if (lastStatus.isUpdated()) {
 					updated = true;
-					updatedColor = lastStatus.getColor();
 				}
 				if (lastStatus.isProposed()) {
 					proposed = true;
-					proposedColor = lastStatus.getColor();
 				}
 				if (lastStatus.isResolved()) {
 					resolved = true;
-					resolvedColor = lastStatus.getColor();
 				}
 				unlockValue |= lastStatus.getUnlockValue();
 			}
 			if (initial) {
-				fieldColor = initialColor;
+				fieldStatusStyleClass = FIELD_STATUS_OPEN_STYLECLASS;
 			} else if (updated) {
-				fieldColor = updatedColor;
+				fieldStatusStyleClass = FIELD_STATUS_UPDATED_STYLECLASS;
 			} else if (proposed) {
-				fieldColor = proposedColor;
+				fieldStatusStyleClass = FIELD_STATUS_PROPOSED_STYLECLASS;
 			} else if (resolved) {
-				fieldColor = resolvedColor;
+				fieldStatusStyleClass = FIELD_STATUS_RESOLVED_STYLECLASS;
 			}
 		}
 	}
@@ -670,7 +666,7 @@ public class EcrfFieldInputModel extends InputModel {
 	private Object update(boolean force) {
 		if (ecrfFieldValue != null) {
 			setErrorMessage(null);
-			setLastFieldStatus(null);
+			// the issue state (row colour, unlocked input) is replaced only by a result: a refused save keeps it
 			sanitizeReasonForChange();
 			HashSet<ECRFFieldValueInVO> ecrfFieldValues = new HashSet<ECRFFieldValueInVO>(1);
 			ecrfFieldValues.add(ecrfFieldValue);
