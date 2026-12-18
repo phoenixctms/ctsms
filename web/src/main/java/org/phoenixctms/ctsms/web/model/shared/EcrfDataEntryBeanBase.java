@@ -55,7 +55,12 @@ public abstract class EcrfDataEntryBeanBase extends ManagedBeanBase {
 			Messages.addLocalizedMessage(FacesMessage.SEVERITY_INFO, MessageCodes.ECRF_VALUE_INPUT_DISABLED_FOR_PROBAND_LIST_ENTRY, probandListEntry.getLastStatus().getStatus()
 					.getName());
 		} else if (ecrfStatus != null && ecrfStatus.getStatus().getValueLockdown()) {
-			Messages.addLocalizedMessage(FacesMessage.SEVERITY_WARN, MessageCodes.ECRF_FIELD_VALUES_LOCKED_STATUS, ecrfStatus.getStatus().getName());
+			if (ecrfFieldValueBean.isUnlockedFieldsSaveable()) {
+				// shown fields unlocked by their issues can be changed and saved
+				Messages.addLocalizedMessage(FacesMessage.SEVERITY_INFO, MessageCodes.ECRF_FIELD_VALUES_LOCKED_STATUS_EXCEPT_UNLOCKED, ecrfStatus.getStatus().getName());
+			} else {
+				Messages.addLocalizedMessage(FacesMessage.SEVERITY_WARN, MessageCodes.ECRF_FIELD_VALUES_LOCKED_STATUS, ecrfStatus.getStatus().getName());
+			}
 		}
 	}
 
