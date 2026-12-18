@@ -393,6 +393,18 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		// a further entry of a repeatable eCRF: the blank form with the next repeat index, the entry is created when it is saved
 		if (isAddEcrfEntryEnabled()) {
 			try {
+				if (ecrfStatus == null) {
+					// no gaps: a shown form that was never saved is created first, with the initial status a first value save gives it ("in progress")
+					Iterator<ECRFStatusTypeVO> initialStatusTypesIt = WebUtil.getServiceLocator().getSelectionSetService().getInitialEcrfStatusTypes(WebUtil.getAuthentication())
+							.iterator();
+					if (!initialStatusTypesIt.hasNext()) {
+						return ERROR_OUTCOME;
+					}
+					WebUtil.getServiceLocator().getTrialService().setEcrfStatusEntry(WebUtil.getAuthentication(), probandListEntry.getId(), ecrf.getId(),
+							visit != null ? visit.getId() : null, repeatIndex, ecrfFieldValueBean.getEcrfStatusEntryId(), 0l, initialStatusTypesIt.next().getId(), null);
+					ecrfVisitModel.updateRowCount();
+					clearFromCache(probandListEntry, ecrf, visit, repeatIndex);
+				}
 				Long maxRepeatIndex = WebUtil.getServiceLocator().getTrialService().getEcrfMaxRepeatIndex(WebUtil.getAuthentication(), probandListEntry.getId(), ecrf.getId(),
 						visit != null ? visit.getId() : null);
 				repeatIndex = (maxRepeatIndex != null ? maxRepeatIndex + 1l : 0l);
@@ -410,8 +422,8 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	}
 
 	public boolean isAddEcrfEntryEnabled() {
-		// no gaps: the shown entry has to exist before the next one can be opened
-		return ecrf != null && ecrf.getRepeatable() && ecrfStatus != null && isEditable();
+		// no gaps: a shown entry that does not exist yet is created when the next one is opened
+		return ecrf != null && ecrf.getRepeatable() && isEditable();
 	}
 
 	public boolean isEcrfRepeatable() {
