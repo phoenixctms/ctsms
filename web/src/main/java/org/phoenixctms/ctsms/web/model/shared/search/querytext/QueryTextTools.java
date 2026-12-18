@@ -84,11 +84,6 @@ public class QueryTextTools {
 	private static final int MAX_SET_LINES = 60;
 	private static final int MAX_STEP_LINES = 60;
 	private static final int MAX_SET_EXPRESSION_LENGTH = 160;
-	// words of option values and texts that name the absence or the past of a facet, in the languages of the field data
-	private static final Set<String> OPPOSITE_WORDS = new HashSet<String>(Arrays.asList("ex", "former", "formerly", "previous", "previously", "past", "stopped", "quit",
-			"never", "not", "no", "non", "none", "without", "ehemalig", "ehemals", "ehemaliger", "ehemalige", "früher", "frueher", "nie", "niemals", "nein", "ohne"));
-	// prefixes of compounds such as Nichtraucher or keinerlei
-	private static final String[] OPPOSITE_PREFIXES = new String[] { "nicht", "kein", "non" };
 	private static final String STEP_REFERENCE = "step {0}";
 	private static final int MAX_INPUT_FIELDS = 30;
 	// each checked input field costs up to three usage count queries
@@ -123,6 +118,11 @@ public class QueryTextTools {
 	// a tie with anything else on its line
 	private static final Pattern SHARED_LINE = Pattern.compile("[^\\s][ \\t]*[∩∪∖∧∨]|[∩∪∖∧∨][ \\t]*[^\\s]");
 	private static final int MAX_LISTED_BRANCH_SIZES = 8;
+	// words of option values and texts that name the absence or the past of a facet, in the languages of the field data
+	private static final Set<String> OPPOSITE_WORDS = new HashSet<String>(Arrays.asList("ex", "former", "formerly", "previous", "previously", "past", "stopped", "quit",
+			"never", "not", "no", "non", "none", "without", "ehemalig", "ehemals", "ehemaliger", "ehemalige", "früher", "frueher", "nie", "niemals", "nein", "ohne"));
+	// prefixes of compounds such as Nichtraucher or keinerlei
+	private static final String[] OPPOSITE_PREFIXES = new String[] { "nicht", "kein", "non" };
 	private static final Pattern BRANCH_EXCLUSION = Pattern.compile("-\\s*(B\\d+[a-z]*)", Pattern.CASE_INSENSITIVE);
 	private static final String NO_MATCHES = "no matches";
 	private static final String ERROR_PREFIX = "error: ";
