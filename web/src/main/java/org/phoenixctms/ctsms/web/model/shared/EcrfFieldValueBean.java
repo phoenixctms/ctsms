@@ -1208,11 +1208,18 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 		jsEcrfFieldValuesOut = null;
 		initIn(true, false);
 		initSets();
-		Iterator<EcrfFieldInputModelList> modelListIt = inputModelsMap.values().iterator();
-		while (modelListIt.hasNext()) {
-			Iterator<EcrfFieldInputModel> modelIt = modelListIt.next().iterator();
+		// a locked form (review status) resets only the fields unlocked by their issues, the others keep their saved values
+		boolean editable = isEditable();
+		Iterator<Entry<EcrfFieldSection, EcrfFieldInputModelList>> sectionIt = inputModelsMap.entrySet().iterator();
+		while (sectionIt.hasNext()) {
+			Entry<EcrfFieldSection, EcrfFieldInputModelList> section = sectionIt.next();
+			boolean sectionUnlocked = editable || Boolean.TRUE.equals(sectionUnlockValueMap.get(section.getKey()));
+			Iterator<EcrfFieldInputModel> modelIt = section.getValue().iterator();
 			while (modelIt.hasNext()) {
-				modelIt.next().applyPresets();
+				EcrfFieldInputModel model = modelIt.next();
+				if (sectionUnlocked || model.isUnlockValue()) {
+					model.applyPresets();
+				}
 			}
 		}
 		return RESET_OUTCOME;
