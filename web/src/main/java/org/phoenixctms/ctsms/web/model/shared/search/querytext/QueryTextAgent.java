@@ -259,19 +259,19 @@ public final class QueryTextAgent {
 	}
 
 	/**
-	 * Whether the answer has a query, and it is another one than the last query that parseQuery accepted. Placeholders are expanded and
-	 * white space does not count, as the accepted text is the expanded query and the model may break the lines differently.
+	 * Whether the answer has a query, and it is another one than the last query that parseQuery accepted. Placeholders are expanded, and
+	 * each run of white space counts as one space, as the model may break the lines differently. A space inside a value still counts.
 	 */
 	private static boolean isUnchecked(QueryTextAnswer answer, QueryTextTools tools) {
 		String checked = tools.getLastValidText();
 		if (checked == null || isBlank(answer.getQuery())) {
 			return false;
 		}
-		return !withoutWhiteSpace(tools.expandFacets(answer.getQuery())).equals(withoutWhiteSpace(checked));
+		return !oneSpace(tools.expandFacets(answer.getQuery())).equals(oneSpace(checked));
 	}
 
-	private static String withoutWhiteSpace(String text) {
-		return text == null ? "" : text.replaceAll("\\s+", "");
+	private static String oneSpace(String text) {
+		return text == null ? "" : text.replaceAll("\\s+", " ").trim();
 	}
 
 	private static String getModel() {
