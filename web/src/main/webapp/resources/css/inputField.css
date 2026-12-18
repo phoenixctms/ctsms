@@ -63,10 +63,10 @@ fieldset.ctsms-input-unsaved-tracked:not(.ctsms-input-unsaved) .ctsms-inputfield
 	display: none;
 }
 
-/* shown for a changed value: label and frame in the theme's active colour, like the bar and legend
-   of the unsaved field row (--ctsms-active-color, see common.js) */
+/* shown for a changed value: bold label (the text colour stays, as the active colour of some themes is a
+   light grey that looks disabled), frame in the theme's active colour, like the bar of the unsaved field
+   row (--ctsms-active-color, see common.js) */
 fieldset.ctsms-input-unsaved .ctsms-inputfield-reasonforchange-row label {
-	color: var(--ctsms-active-color, inherit);
 	font-weight: bold;
 }
 
