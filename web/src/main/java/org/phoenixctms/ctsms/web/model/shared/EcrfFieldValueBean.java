@@ -470,6 +470,21 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 	}
 
 	/**
+	 * @return the number of shown values that differ from their saved value (the fields marked unsaved).
+	 *         The inputs send their values on change, so these are the values as entered.
+	 */
+	public int getShownUnsavedCount() {
+		int result = 0;
+		Iterator<ECRFFieldValueInVO> it = ecrfFieldValuesIn.iterator();
+		while (it.hasNext()) {
+			if (drafts.isUnsaved(it.next())) {
+				result++;
+			}
+		}
+		return result;
+	}
+
+	/**
 	 * @return the number of hidden drafts in a section (of an index of a series section), or of the whole form if no section is given.
 	 *         Unlike {@link #getHiddenDraftCount()}, this includes the drafts of a new series index, which a page save leaves out.
 	 */

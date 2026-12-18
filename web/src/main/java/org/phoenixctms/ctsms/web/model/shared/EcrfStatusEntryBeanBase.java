@@ -1118,7 +1118,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	}
 
 	public void signAllEcrfs() {
-		if (checkHiddenDrafts()) {
+		if (checkUnsavedValues()) {
 			actionPostProcess(signAllEcrfsAction());
 		}
 	}
@@ -1127,11 +1127,17 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 		return signEcrfsAction(true);
 	}
 
-	private boolean checkHiddenDrafts() {
-		// the form is loaded again after a status change, the unsaved values of other sections and pages would be lost:
+	private boolean checkUnsavedValues() {
+		// the form is loaded again after a status change, the unsaved values shown and those of other sections and pages would be lost:
+		int shownUnsavedCount = ecrfFieldValueBean.getShownUnsavedCount();
 		int hiddenDraftCount = ecrfFieldValueBean.getSectionHiddenDraftCount(null);
-		if (hiddenDraftCount > 0) {
-			Messages.addLocalizedMessage(FacesMessage.SEVERITY_ERROR, MessageCodes.ECRF_HIDDEN_UNSAVED_VALUES, hiddenDraftCount);
+		if (shownUnsavedCount > 0 || hiddenDraftCount > 0) {
+			if (shownUnsavedCount > 0) {
+				Messages.addLocalizedMessage(FacesMessage.SEVERITY_ERROR, MessageCodes.ECRF_SHOWN_UNSAVED_VALUES, shownUnsavedCount);
+			}
+			if (hiddenDraftCount > 0) {
+				Messages.addLocalizedMessage(FacesMessage.SEVERITY_ERROR, MessageCodes.ECRF_HIDDEN_UNSAVED_VALUES, hiddenDraftCount);
+			}
 			password = null;
 			// the page is as before, so are the variables of the field calculation:
 			ecrfFieldValueBean.appendRequestContextCallbackArgs(true);
@@ -1208,7 +1214,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	}
 
 	public void signVerifiedEcrfs() {
-		if (checkHiddenDrafts()) {
+		if (checkUnsavedValues()) {
 			actionPostProcess(signVerifiedEcrfsAction());
 		}
 	}
@@ -1250,7 +1256,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	}
 
 	public void updateEcrfStatus() {
-		if (checkHiddenDrafts()) {
+		if (checkUnsavedValues()) {
 			actionPostProcess(updateEcrfStatusAction());
 		}
 	}
@@ -1315,7 +1321,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	}
 
 	public void validateEcrf() {
-		if (checkHiddenDrafts()) {
+		if (checkUnsavedValues()) {
 			actionPostProcess(validateEcrfAction());
 		}
 	}
