@@ -6,12 +6,16 @@
 package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 
 import org.hibernate.criterion.CriteriaSpecification;
+import org.hibernate.criterion.DetachedCriteria;
 import org.hibernate.criterion.ProjectionList;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
+import org.hibernate.criterion.Subqueries;
 import org.phoenixctms.ctsms.enumeration.ECRFValidationStatus;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
@@ -127,6 +131,64 @@ public class ECRFStatusEntryDaoImpl
 			ecrfStatusEntryCriteria.add(Restrictions.eq("listEntry.id", probandListEntryId.longValue()));
 		}
 		applyEcrfStatusTypeCriterions(ecrfStatusEntryCriteria, null, null, done, validated, review, verified);
+		CriteriaUtil.applyPSFVO(criteriaMap, psf);
+		return ecrfStatusEntryCriteria.list();
+	}
+
+	/**
+	 * The status types an eCRF waits for a signature in: verified, with a transition to another status type
+	 * that signs the eCRF (a signed status type's transition to itself re-signs, it is left out).
+	 */
+	private HashSet<Long> getToSignEcrfStatusTypeIds() {
+		HashSet<Long> result = new HashSet<Long>();
+		Iterator<ECRFStatusType> statusTypeIt = this.getECRFStatusTypeDao().loadAll().iterator();
+		while (statusTypeIt.hasNext()) {
+			ECRFStatusType statusType = statusTypeIt.next();
+			if (statusType.isVerified()) {
+				Iterator<ECRFStatusType> transitionIt = statusType.getTransitions().iterator();
+				while (transitionIt.hasNext()) {
+					ECRFStatusType transition = transitionIt.next();
+					if (!statusType.equals(transition) && hasEcrfStatusAction(transition, org.phoenixctms.ctsms.enumeration.ECRFStatusAction.SIGN_ECRF)) {
+						result.add(statusType.getId());
+						break;
+					}
+				}
+			}
+		}
+		return result;
+	}
+
+	private final static boolean hasEcrfStatusAction(ECRFStatusType statusType, org.phoenixctms.ctsms.enumeration.ECRFStatusAction action) {
+		Iterator<ECRFStatusAction> actionIt = statusType.getActions().iterator();
+		while (actionIt.hasNext()) {
+			if (action.equals(actionIt.next().getAction())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	@Override
+	protected Collection<ECRFStatusEntry> handleFindToSign(Long identityId, Long trialId, PSFVO psf) throws Exception {
+		org.hibernate.Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
+		SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRFStatusEntry.class, ecrfStatusEntryCriteria);
+		HashSet<Long> statusTypeIds = getToSignEcrfStatusTypeIds();
+		if (identityId == null || statusTypeIds.size() == 0) {
+			// nothing to sign, the paginator still gets its row count:
+			ecrfStatusEntryCriteria.add(Restrictions.isNull("id"));
+		} else {
+			ecrfStatusEntryCriteria.add(Restrictions.in("status.id", statusTypeIds));
+			// only trials the identity may sign in (like the team member check when signing):
+			DetachedCriteria signTrialsSubQuery = DetachedCriteria.forClass(TeamMember.class, "signTeamMember")
+					.add(Restrictions.eq("staff.id", identityId.longValue()))
+					.add(Restrictions.eq("sign", true))
+					.setProjection(Projections.property("trial.id"));
+			org.hibernate.Criteria listEntryCriteria = criteriaMap.createCriteria("listEntry");
+			listEntryCriteria.add(Subqueries.propertyIn("trial.id", signTrialsSubQuery));
+			if (trialId != null) {
+				listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
+			}
+		}
 		CriteriaUtil.applyPSFVO(criteriaMap, psf);
 		return ecrfStatusEntryCriteria.list();
 	}

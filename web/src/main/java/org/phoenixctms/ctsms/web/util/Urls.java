@@ -72,6 +72,7 @@ public enum Urls {
 	RECIPIENT_OVERVIEW("/massmail/recipientOverview.jsf"),
 	MONEY_TRANSFER_OVERVIEW("/trial/moneyTransferOverview.jsf"),
 	ECRF_PROGRESS_OVERVIEW("/trial/ecrfProgressOverview.jsf"),
+	ECRF_SIGN_OVERVIEW("/trial/ecrfSignOverview.jsf"),
 	DUTY_ROSTER_SCHEDULE("/trial/dutyRosterSchedule.jsf"),
 	RANDOMIZATION_CODE_OVERVIEW("/trial/randomizationCodeOverview.jsf"),
 	ACTIVITY_OVERVIEW("/user/activityOverview.jsf");

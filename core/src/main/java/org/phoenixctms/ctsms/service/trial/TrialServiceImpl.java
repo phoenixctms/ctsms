@@ -10157,6 +10157,19 @@ public class TrialServiceImpl
 	}
 
 	@Override
+	protected Collection<ECRFStatusEntryVO> handleGetEcrfStatusEntriesToSign(AuthenticationVO auth, Long trialId, PSFVO psf) throws Exception {
+		if (trialId != null) {
+			CheckIDUtil.checkTrialId(trialId, this.getTrialDao());
+		}
+		// the verified eCRFs of the trials the user's identity signs in as a team member:
+		Staff identity = CoreUtil.getUser().getIdentity();
+		ECRFStatusEntryDao ecrfStatusEntryDao = this.getECRFStatusEntryDao();
+		Collection ecrfStatusEntries = ecrfStatusEntryDao.findToSign(identity != null ? identity.getId() : null, trialId, psf);
+		ecrfStatusEntryDao.toECRFStatusEntryVOCollection(ecrfStatusEntries);
+		return ecrfStatusEntries;
+	}
+
+	@Override
 	protected Collection<ECRFStatusEntryVO> handleSignVerifiedEcrfs(AuthenticationVO auth, Long trialId, Long probandListEntryId, boolean signAll) throws Exception {
 		if (trialId != null) {
 			CheckIDUtil.checkTrialId(trialId, this.getTrialDao(), LockMode.PESSIMISTIC_WRITE);

@@ -27,6 +27,7 @@ import org.phoenixctms.ctsms.vo.ECRFFieldValuesOutVO;
 import org.phoenixctms.ctsms.vo.ECRFPDFVO;
 import org.phoenixctms.ctsms.vo.ECRFStatusEntryVO;
 import org.phoenixctms.ctsms.web.jersey.resource.PSFUriPart;
+import org.phoenixctms.ctsms.web.jersey.resource.Page;
 import org.phoenixctms.ctsms.web.jersey.wrapper.JsValuesOutVOPage;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
@@ -98,6 +99,15 @@ public class EcrfStatusEntryResource {
 			@QueryParam("visit_id") Long visitId)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		return WebUtil.getServiceLocator().getTrialService().getEcrfMaxRepeatIndex(auth, listEntryId, ecrfId, visitId);
+	}
+
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("tosign")
+	public Page<ECRFStatusEntryVO> getEcrfStatusEntriesToSign(@QueryParam("trial_id") Long trialId, @Context UriInfo uriInfo)
+			throws AuthenticationException, AuthorisationException, ServiceException {
+		PSFUriPart psf = new PSFUriPart(uriInfo, "trial_id");
+		return new Page<ECRFStatusEntryVO>(WebUtil.getServiceLocator().getTrialService().getEcrfStatusEntriesToSign(auth, trialId, psf), psf);
 	}
 
 	@GET
