@@ -1697,7 +1697,8 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 			// the worker gets its own copy of the session auth, as the session bean hands out copies only
 			QueryTextTools tools = new QueryTextTools(WebUtil.getAuthentication(), getDBModule(), maxCriterions,
 					propertyVOsMap == null ? null : new ArrayList<CriterionPropertyVO>(propertyVOsMap.values()), QUERY_TEXT_FORMAT_JSON.equals(queryTextFormat));
-			QueryTextAgent.start(buildQueryTextPrompt(tools), queryText, Labels.getStringLocalized("search_query_text_agent_continue"), tools, run);
+			QueryTextAgent.start(buildQueryTextPrompt(tools), queryText, Labels.getStringLocalized("search_query_text_agent_continue"),
+					Labels.getStringLocalized("search_query_text_agent_recheck"), tools, run);
 		} catch (Exception e) {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, Labels.getMessageLocalized("search_query_text_llm_failed",
 					e.getMessage() != null ? e.getMessage() : e.getClass().getName()));
@@ -1821,6 +1822,9 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 		if (validated && CommonUtil.isEmptyString(answer.getQuery())) {
 			// the model ended without its query, so the editor gets the last one that parsed, which may be a probe and not the query it meant
 			Messages.addMessage(FacesMessage.SEVERITY_WARN, Labels.getStringLocalized("search_query_text_llm_last_checked"));
+		} else if (validated && run.isAnswerUnchecked()) {
+			// the model changed its query after the last check and did not check the changed one when asked
+			Messages.addMessage(FacesMessage.SEVERITY_WARN, Labels.getStringLocalized("search_query_text_llm_unchecked"));
 		}
 		Integer maxCriterions = Integer.valueOf(Settings.getInt(SettingCodes.MAX_CRITERIONS, Bundle.SETTINGS, DefaultSettings.MAX_CRITERIONS));
 		queryText = result;
