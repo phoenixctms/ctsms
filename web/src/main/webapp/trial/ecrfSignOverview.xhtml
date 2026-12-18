@@ -21,27 +21,6 @@
 					value="#{ecrfSignOverviewBean.password}" />
 				<h:panelGrid columns="1" cellpadding="0"
 					styleClass="ctsms-content-panelgrid">
-					<p:panel>
-						<h:panelGrid id="sign_toolbar" columns="4" cellpadding="2">
-							<h:outputText value="#{triallabels.ecrf_sign_overview_hint}" />
-							<p:commandButton type="button"
-								value="#{ecrfSignOverviewBean.signButtonLabel}"
-								icon="ui-icon ui-icon-signature"
-								disabled="#{ecrfSignOverviewBean.selectionCount == 0}"
-								onclick="ecrfsSelectedPassword.setValue('');signSelectedEcrfsPassword.show();" />
-							<p:commandButton process="@this"
-								title="#{triallabels.select_page_ecrfs_button_title}"
-								icon="ui-icon ui-icon-check"
-								actionListener="#{ecrfSignOverviewBean.selectPage}"
-								update="ecrfsignoverview_list_wrapper,sign_toolbar" />
-							<p:commandButton process="@this"
-								title="#{triallabels.clear_ecrf_selection_button_title}"
-								icon="ui-icon ui-icon-close"
-								disabled="#{ecrfSignOverviewBean.selectionCount == 0}"
-								actionListener="#{ecrfSignOverviewBean.clearSelection}"
-								update="ecrfsignoverview_list_wrapper,sign_toolbar" />
-						</h:panelGrid>
-					</p:panel>
 					<!-- the row buttons update this wrapper, not the table (a table update from a row renders the row only) -->
 					<h:panelGroup id="ecrfsignoverview_list_wrapper">
 						<p:dataTable styleClass="ctsms-datatable" lazy="true"
@@ -149,7 +128,7 @@
 								</f:facet>
 								<h:outputText value="#{empty ecrfStatusEntry.vo.repeatIndex ? '' : ecrfStatusEntry.vo.repeatIndex + 1}" />
 							</p:column>
-							<p:column sortBy="#{ecrfStatusEntry.vo.status}">
+							<p:column sortBy="#{ecrfStatusEntry.vo.status}" style="width:250px;">
 								<f:facet name="header">
 									<h:outputText value="#{triallabels.ecrf_sign_overview_list_status_column}" />
 								</f:facet>
@@ -190,6 +169,36 @@
 							</p:column>
 						</p:dataTable>
 					</h:panelGroup>
+					<p:toolbar id="sign_toolbar">
+						<p:toolbarGroup align="left">
+							<h:outputText styleClass="ctsms-toolbar-text"
+								value="#{triallabels.ecrf_sign_overview_hint}" />
+						</p:toolbarGroup>
+						<p:separator />
+						<p:toolbarGroup align="right">
+							<p:commandButton process="@this"
+								title="#{triallabels.select_page_ecrfs_button_title}"
+								icon="ui-icon ui-icon-check"
+								actionListener="#{ecrfSignOverviewBean.selectPage}"
+								update="ecrfsignoverview_list_wrapper,sign_toolbar" />
+							<p:commandButton process="@this"
+								title="#{triallabels.clear_ecrf_selection_button_title}"
+								icon="ui-icon ui-icon-close"
+								disabled="#{ecrfSignOverviewBean.selectionCount == 0}"
+								actionListener="#{ecrfSignOverviewBean.clearSelection}"
+								update="ecrfsignoverview_list_wrapper,sign_toolbar" />
+							<p:commandButton type="button"
+								value="#{ecrfSignOverviewBean.signButtonLabel}"
+								icon="ui-icon ui-icon-signature"
+								disabled="#{ecrfSignOverviewBean.selectionCount == 0}"
+								onclick="ecrfsSelectedPassword.setValue('');signSelectedEcrfsPassword.show();" />
+						</p:toolbarGroup>
+						<p:separator />
+						<p:toolbarGroup align="right">
+							<ui:include
+								src="/META-INF/includes/shared/toolbarAjaxStatus.xhtml" />
+						</p:toolbarGroup>
+					</p:toolbar>
 					<p:growl id="messages" showDetail="false" />
 					<ui:include src="/META-INF/includes/shared/waitDialog.xhtml" />
 				</h:panelGrid>
