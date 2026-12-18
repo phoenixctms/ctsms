@@ -212,8 +212,8 @@
 					<h:outputText value="#{departmentSearchBean.departmentResultModel.getAssociationCounts(department.vo.id).massMails}" />
 				</p:column>
 
-				<!-- jobCount and the ...Job flags are no VO properties: the site search query computes them (QueryUtil) for sorting and filtering -->
-				<p:column sortBy="#{department.vo.jobCount}" filterBy="#{department.vo.jobCount}">
+				<!-- jobCount and the ...Job flags are no VO properties: the site search query computes them (QueryUtil) for sorting and filtering (jobCount: sorting only) -->
+				<p:column sortBy="#{department.vo.jobCount}">
 					<f:facet name="header">
 						<h:outputText value="#{departmentlabels.search_department_result_list_jobs_column}" />
 					</f:facet>
