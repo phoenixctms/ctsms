@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -83,6 +84,11 @@ public class QueryTextTools {
 	private static final int MAX_SET_LINES = 60;
 	private static final int MAX_STEP_LINES = 60;
 	private static final int MAX_SET_EXPRESSION_LENGTH = 160;
+	// words of option values and texts that name the absence or the past of a facet, in the languages of the field data
+	private static final Set<String> OPPOSITE_WORDS = new HashSet<String>(Arrays.asList("ex", "former", "formerly", "previous", "previously", "past", "stopped", "quit",
+			"never", "not", "no", "non", "none", "without", "ehemalig", "ehemals", "ehemaliger", "ehemalige", "früher", "frueher", "nie", "niemals", "nein", "ohne"));
+	// prefixes of compounds such as Nichtraucher or keinerlei
+	private static final String[] OPPOSITE_PREFIXES = new String[] { "nicht", "kein", "non" };
 	private static final String STEP_REFERENCE = "step {0}";
 	private static final int MAX_INPUT_FIELDS = 30;
 	// each checked input field costs up to three usage count queries
@@ -2087,6 +2093,61 @@ public class QueryTextTools {
 	}
 
 	/**
+	 * The kept options of the used groups whose value or text names a negation or a past state, such as "03_NEVER" (Nicht-Raucher) or
+	 * "02_EX" (Ex-Raucher). A branch can hold only such options, as the options for the requested answer do not name the facet
+	 * ("01_CURRENT" (Aktuell)), so neither severalOptions nor keptOptions lists them. A hint only, as a request can ask for them.
+	 */
+	private String oppositeOptions(String text) {
+		StringBuilder result = new StringBuilder();
+		HashSet<String> listed = new HashSet<String>();
+		Matcher matcher = FACET_PLACEHOLDER.matcher(text == null ? "" : text);
+		while (matcher.find()) {
+			Facet facet = findFacet(matcher.group(1));
+			if (facet == null || !listed.add(facet.label)) {
+				continue;
+			}
+			Iterator<FacetBranch> it = facet.branches.iterator();
+			while (it.hasNext()) {
+				FacetBranch branch = it.next();
+				if (branch.text == null || facet.excluded.contains(branch.label)) {
+					continue;
+				}
+				ArrayList<String> opposite = new ArrayList<String>();
+				int number = 0;
+				Iterator<String> optionIt = branch.options.values().iterator();
+				while (optionIt.hasNext()) {
+					String option = optionIt.next();
+					number++;
+					if (!isExcluded(facet.excluded, branch, number) && namesOpposite(option)) {
+						opposite.add((branch.options.size() > 1 ? optionLabel(branch, number) : branch.label) + " " + option);
+					}
+				}
+				if (!opposite.isEmpty()) {
+					appendLine(result, "  " + facet.label + " " + facet.name + ", " + branch.field.getName() + ": " + String.join(", ", opposite));
+				}
+			}
+		}
+		return result.length() == 0 ? ""
+				: "\nthe query keeps these options, which name a negation or a past state such as never, not or ex. Leave out each one the request does not ask for,"
+						+ " such as {F1 -B2a}, or {F1 -B3} for a branch that has only this option:\n" + result.toString();
+	}
+
+	private static boolean namesOpposite(String option) {
+		String[] words = option.toLowerCase(Locale.ROOT).split("[^\\p{L}]+");
+		for (int i = 0; i < words.length; i++) {
+			if (OPPOSITE_WORDS.contains(words[i])) {
+				return true;
+			}
+			for (int j = 0; j < OPPOSITE_PREFIXES.length; j++) {
+				if (words[i].startsWith(OPPOSITE_PREFIXES[j])) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Names the facet whose group is an operand of its own next to the same group after ∖, which leaves no record, or null if there is none.
 	 * In ( {F1} ∪ {F2} ) ∖ {F1}, records of {F2} are left, and in {F1} ∖ {F1 -B2}, those of B2.
 	 */
@@ -3181,6 +3242,7 @@ public class QueryTextTools {
 			result += wildcardHint(criterions);
 			result += severalOptions(text);
 			result += keptOptions(text);
+			result += oppositeOptions(text);
 			result += onlyAlternatives(text, criterions, getTies());
 			result += structure(text);
 			missing += missingNumbers;
