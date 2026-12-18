@@ -78,6 +78,7 @@ public interface MessageCodes {
 	public static final String ECRF_VALUE_INPUT_NOT_ENABLED_FOR_TRIAL = "ecrf_value_input_not_enabled_for_trial";
 	public static final String ECRF_VALUE_INPUT_DISABLED_FOR_ECRF = "ecrf_value_input_disabled_for_ecrf";
 	public static final String ECRF_FIELD_VALUES_LOCKED_STATUS = "ecrf_field_values_locked_status";
+	public static final String ECRF_FIELD_VALUES_LOCKED_STATUS_EXCEPT_UNLOCKED = "ecrf_field_values_locked_status_except_unlocked";
 	public static final String ECRF_FIELD_STATUS_LOCKED_STATUS = "ecrf_field_status_locked_status";
 	public static final String CRITERION_LIST_NULL = "criterion_list_null";
 	public static final String INPUT_FIELD_VALUE_LIST_NULL = "input_field_value_list_null";
