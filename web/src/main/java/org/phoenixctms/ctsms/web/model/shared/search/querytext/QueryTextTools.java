@@ -83,6 +83,7 @@ public class QueryTextTools {
 	private static final int MAX_SET_LINES = 60;
 	private static final int MAX_STEP_LINES = 60;
 	private static final int MAX_SET_EXPRESSION_LENGTH = 160;
+	private static final int MAX_TIED_GROUP_LENGTH = 120;
 	private static final String STEP_REFERENCE = "step {0}";
 	private static final int MAX_INPUT_FIELDS = 30;
 	// each checked input field costs up to three usage count queries
@@ -2309,7 +2310,8 @@ public class QueryTextTools {
 	/**
 	 * The set tokens of an expression. Within a criterion, parentheses and set operators are taken like the criterion parser
 	 * takes them in a value: a ( opens a level of the value, a ) closes it or, on its own level, ends the value only at the end of
-	 * the line, and ∩, ∪, ∖ or a placeholder end it only after a space or a parenthesis.
+	 * the line, and ∩, ∪, ∖ or a placeholder end it only after a space or a parenthesis. A ∧ or ∨ outside value parentheses ends a
+	 * value, so a ( after it is a parenthesis of the expression.
 	 */
 	private static void addSetTokens(List<String> tokens, List<String> texts, String text) {
 		Iterator<String> it = Arrays.asList(text.split("\n")).iterator();
@@ -2320,6 +2322,8 @@ public class QueryTextTools {
 			}
 			int criterionStart = -1;
 			int depth = 0;
+			// the position of a ∧ or ∨ that ends a value, followed by blanks only so far
+			int logicalTie = -1;
 			int i = 0;
 			while (i < line.length()) {
 				char c = line.charAt(i);
@@ -2327,6 +2331,19 @@ public class QueryTextTools {
 				boolean tieStart = c == '∩' || c == '∪' || c == '∖' || placeholder.lookingAt();
 				if (criterionStart >= 0) {
 					boolean boundary = i > criterionStart && isValueBoundary(line.charAt(i - 1));
+					if (depth == 0 && (c == '∧' || c == '∨') && (i == criterionStart || boundary)) {
+						logicalTie = i;
+					} else if (logicalTie >= 0 && c != ' ' && c != '\t') {
+						if (c == '(') {
+							// a ∧ or ∨ ends the value, so the parenthesis after it is one of the expression, as the parser takes it
+							tokens.add("");
+							texts.add(line.substring(criterionStart, i).trim());
+							criterionStart = -1;
+							logicalTie = -1;
+							continue;
+						}
+						logicalTie = -1;
+					}
 					if (c == '(') {
 						depth++;
 					} else if (c == ')' && depth > 0) {
@@ -2356,6 +2373,7 @@ public class QueryTextTools {
 				} else {
 					criterionStart = i;
 					depth = 0;
+					logicalTie = -1;
 				}
 			}
 			if (criterionStart >= 0) {
@@ -2611,18 +2629,160 @@ public class QueryTextTools {
 	}
 
 	private boolean comparesField(String run, NumberBranch branch) {
-		if (branch.fieldProperty == null) {
+		return selectsField(run, branch.fieldProperty, branch.field);
+	}
+
+	// the run has the field criterion of the field, as searchInputFields and collectFacet list it
+	private boolean selectsField(String run, CriterionPropertyVO fieldProperty, InputFieldOutVO field) {
+		if (fieldProperty == null || field == null) {
 			return false;
 		}
-		String id = Long.toString(branch.field.getId());
+		String id = Long.toString(field.getId());
 		if (json) {
 			// the property by path or, as propertyId, by its id
-			return Pattern.compile("(^|\\s)(" + Pattern.quote(branch.fieldProperty.getProperty()) + "|" + branch.fieldProperty.getId() + ")(\\s|$)").matcher(run).find()
+			return Pattern.compile("(^|\\s)(" + Pattern.quote(fieldProperty.getProperty()) + "|" + fieldProperty.getId() + ")(\\s|$)").matcher(run).find()
 					&& Pattern.compile("(^|\\s)" + id + "(\\s|$)").matcher(run).find();
 		}
 		// the parser takes property names in any case
-		return Pattern.compile("(?iu:" + Pattern.quote(branch.fieldProperty.getName()) + ")\\s*=\\s*(" + Pattern.quote(branch.field.getName()) + "|" + id + ")\\s*($|[∧∨)])")
+		return Pattern.compile("(?iu:" + Pattern.quote(fieldProperty.getName()) + ")\\s*=\\s*(" + Pattern.quote(field.getName()) + "|" + id + ")\\s*($|[∧∨)])")
 				.matcher(run).find();
+	}
+
+	// the run selects the field of a collected branch or of a number field searchInputFields listed
+	private boolean selectsCollectedField(String run) {
+		if (CommonUtil.isEmptyString(run)) {
+			return false;
+		}
+		Iterator<Facet> facetIt = facets.iterator();
+		while (facetIt.hasNext()) {
+			Iterator<FacetBranch> it = facetIt.next().branches.iterator();
+			while (it.hasNext()) {
+				FacetBranch branch = it.next();
+				if (branch.collection != null && selectsField(run, findProperty(branch.collection.fieldProperty), branch.field)) {
+					return true;
+				}
+			}
+		}
+		Iterator<ArrayList<NumberBranch>> searchIt = numberBranches.values().iterator();
+		while (searchIt.hasNext()) {
+			Iterator<NumberBranch> it = searchIt.next().iterator();
+			while (it.hasNext()) {
+				if (comparesField(run, it.next())) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	// a set of one parenthesis level: its criteria outside parentheses, and the first of its parentheses that selects a collected field
+	private static final class TiedOperand {
+
+		private final StringBuilder outside = new StringBuilder();
+		private boolean outsideSelects;
+		private String selectingGroup;
+		// the ∧ or ∨ that ties the criteria to that parenthesis
+		private String tie;
+		private boolean placeholder;
+	}
+
+	// the ∧ or ∨ at the start or the end of a run of criteria, or null
+	private static String logicalTie(String run, boolean atEnd) {
+		String trimmed = run.trim();
+		if (trimmed.isEmpty()) {
+			return null;
+		}
+		char c = atEnd ? trimmed.charAt(trimmed.length() - 1) : trimmed.charAt(0);
+		return c == '∧' || c == '∨' ? String.valueOf(c) : null;
+	}
+
+	// the sets of one parenthesis level, and whether a ∪ joins them
+	private static final class TiedLevel {
+
+		private final ArrayList<TiedOperand> operands = new ArrayList<TiedOperand>();
+		private TiedOperand current;
+		private boolean union;
+		// the criteria of the level, and of the levels within it
+		private final StringBuilder text = new StringBuilder();
+
+		private TiedOperand current() {
+			if (current == null) {
+				current = new TiedOperand();
+				operands.add(current);
+			}
+			return current;
+		}
+	}
+
+	/**
+	 * Names criteria, such as sex or birth year, tied with ∧ or ∨ to the parentheses of one alternative of a ∪ that select a collected field,
+	 * or null if there are none. Models write sex ∧ birth year ∧ ( field ∧ value ) ∪ ( field ∧ value ) for "men over 50 who smoke",
+	 * where ∧ binds tighter than ∪, so the other alternatives need neither.
+	 */
+	private String tiedToOneAlternative(String text) {
+		if (text == null || (facets.isEmpty() && numberBranches.isEmpty())) {
+			return null;
+		}
+		ArrayList<String> texts = new ArrayList<String>();
+		List<String> tokens = setTokens(text, texts);
+		ArrayDeque<TiedLevel> levels = new ArrayDeque<TiedLevel>();
+		levels.push(new TiedLevel());
+		for (int i = 0; i < tokens.size(); i++) {
+			String token = tokens.get(i);
+			if ("(".equals(token)) {
+				levels.push(new TiedLevel());
+			} else if (")".equals(token) && levels.size() > 1) {
+				TiedLevel inner = levels.pop();
+				String result = tiedToOneAlternative(inner);
+				if (result != null) {
+					return result;
+				}
+				TiedOperand operand = levels.peek().current();
+				String group = inner.text.toString().trim();
+				if (operand.selectingGroup == null && selectsCollectedField(group)) {
+					operand.selectingGroup = group;
+					operand.tie = logicalTie(operand.outside.toString(), true);
+				}
+				levels.peek().text.append(' ').append(group);
+			} else if ("∩".equals(token) || "∪".equals(token) || "∖".equals(token)) {
+				levels.peek().current = null;
+				levels.peek().union |= "∪".equals(token);
+			} else if (token.isEmpty()) {
+				TiedOperand operand = levels.peek().current();
+				if (operand.selectingGroup != null && operand.tie == null) {
+					operand.tie = logicalTie(texts.get(i), false);
+				}
+				operand.outside.append(' ').append(texts.get(i));
+				operand.outsideSelects |= selectsCollectedField(texts.get(i));
+				levels.peek().text.append(' ').append(texts.get(i));
+			} else {
+				levels.peek().current().placeholder = true;
+			}
+		}
+		return levels.size() == 1 ? tiedToOneAlternative(levels.peek()) : null;
+	}
+
+	private static String tiedToOneAlternative(TiedLevel level) {
+		if (!level.union || level.operands.size() < 2) {
+			return null;
+		}
+		Iterator<TiedOperand> it = level.operands.iterator();
+		while (it.hasNext()) {
+			TiedOperand operand = it.next();
+			// the ties alone, as in ( ... ) ∧ ( ... ), are no criteria
+			String outside = operand.outside.toString().replaceAll("^[\\s∧∨]+|[\\s∧∨]+$", "").replaceAll("\\s+", " ");
+			if (outside.isEmpty() || operand.outsideSelects || operand.selectingGroup == null || operand.placeholder) {
+				continue;
+			}
+			String group = operand.selectingGroup.replaceAll("\\s+", " ");
+			if (group.length() > MAX_TIED_GROUP_LENGTH) {
+				group = group.substring(0, MAX_TIED_GROUP_LENGTH) + " ...";
+			}
+			String tie = operand.tie == null ? "∧" : operand.tie;
+			return outside + " is tied with " + tie + " to the parentheses of one alternative only, ( " + group + " ), as " + tie + " binds tighter than ∪. The other alternatives of"
+					+ " the ∪ do not need it. If each of them needs it, make it a set of its own: " + outside + " ∩ ( alternative ∪ alternative ).";
+		}
+		return null;
 	}
 
 	// the input fields of the sets of one parenthesis level
@@ -3155,6 +3315,11 @@ public class QueryTextTools {
 			String repeatedCodes = repeatedDiagnosisCodes(text, criterions);
 			if (repeatedCodes != null) {
 				return reportError(PARSE_QUERY, ERROR_PREFIX + repeatedCodes);
+			}
+			// the expanded text, as a placeholder of a single branch is a parenthesis the criteria can be tied to
+			String tiedToOneAlternative = objectOnce(tiedToOneAlternative(expanded));
+			if (tiedToOneAlternative != null) {
+				return reportError(PARSE_QUERY, ERROR_PREFIX + tiedToOneAlternative);
 			}
 			String alternativeMeasures = objectOnce(alternativeMeasures(text));
 			if (alternativeMeasures != null) {
