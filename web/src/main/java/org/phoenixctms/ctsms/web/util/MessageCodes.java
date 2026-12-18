@@ -817,6 +817,10 @@ public interface MessageCodes {
 	public static final String ACTIVITY_DIAGRAM_MODULES_TITLE = "activity_diagram_modules_title";
 	public static final String ACTIVITY_DIAGRAM_TOTAL = "activity_diagram_total";
 	public static final String ECRF_PROGRESS_OVERVIEW_MENU_ITEM_LABEL = "ecrf_progress_overview_menu_item_label";
+	public static final String ECRF_SIGN_OVERVIEW_MENU_ITEM_LABEL = "ecrf_sign_overview_menu_item_label";
+	public static final String ECRF_SIGN_OVERVIEW_ROW_ERROR = "ecrf_sign_overview_row_error";
+	public static final String ECRF_SIGN_OVERVIEW_NO_SIGN_TRANSITION = "ecrf_sign_overview_no_sign_transition";
+	public static final String SIGN_SELECTED_ECRFS_BUTTON_LABEL = "sign_selected_ecrfs_button_label";
 	public static final String RANDOMIZATION_CODE_OVERVIEW_MENU_ITEM_LABEL = "randomization_code_overview_menu_item_label";
 	public final static String MY_COURSES_MENU_ITEM_LABEL = "my_courses_menu_item_label";
 	public static final String MY_UPCOMING_COURSES_MENU_ITEM_LABEL = "my_upcoming_courses_menu_item_label";

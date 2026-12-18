@@ -1491,6 +1491,12 @@ function openEcrfProgressOverview() {
 
 }
 
+function openEcrfSignOverview() {
+
+	_openHome(ECRF_SIGN_OVERVIEW_URL, TRIAL_HOME_WINDOW_NAME);
+
+}
+
 function openRandomizationCodeOverview() {
 
 	_openHome(RANDOMIZATION_CODE_OVERVIEW_URL, TRIAL_HOME_WINDOW_NAME);

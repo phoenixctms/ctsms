@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:h="http://java.sun.com/jsf/html">
+<h:head>
+	<title>ecrfs to sign overview</title>
+</h:head>
+<h:body>
+	<ui:composition template="/META-INF/templates/trialHomeTemplate.xhtml">
+		<ui:param name="title"
+			value="#{triallabels.ecrf_sign_overview_title}" />
+		<ui:define name="content">
+			<h:form id="ecrfsignoverview_form">
+				<!-- a normal (global) request: the wait dialog shows while many eCRFs are signed -->
+				<p:remoteCommand process="@this,signPassword" name="signSelectedEcrfs"
+					actionListener="#{ecrfSignOverviewBean.signSelected}"
+					update="ecrfsignoverview_list_wrapper,sign_toolbar,messages" />
+				<h:inputHidden id="signPassword" required="false"
+					value="#{ecrfSignOverviewBean.password}" />
+				<h:panelGrid columns="1" cellpadding="0"
+					styleClass="ctsms-content-panelgrid">
+					<p:panel>
+						<h:panelGrid id="sign_toolbar" columns="4" cellpadding="2">
+							<h:outputText value="#{triallabels.ecrf_sign_overview_hint}" />
+							<p:commandButton type="button"
+								value="#{ecrfSignOverviewBean.signButtonLabel}"
+								icon="ui-icon ui-icon-signature"
+								disabled="#{ecrfSignOverviewBean.selectionCount == 0}"
+								onclick="ecrfsSelectedPassword.setValue('');signSelectedEcrfsPassword.show();" />
+							<p:commandButton process="@this"
+								title="#{triallabels.select_page_ecrfs_button_title}"
+								icon="ui-icon ui-icon-check"
+								actionListener="#{ecrfSignOverviewBean.selectPage}"
+								update="ecrfsignoverview_list_wrapper,sign_toolbar" />
+							<p:commandButton process="@this"
+								title="#{triallabels.clear_ecrf_selection_button_title}"
+								icon="ui-icon ui-icon-close"
+								disabled="#{ecrfSignOverviewBean.selectionCount == 0}"
+								actionListener="#{ecrfSignOverviewBean.clearSelection}"
+								update="ecrfsignoverview_list_wrapper,sign_toolbar" />
+						</h:panelGrid>
+					</p:panel>
+					<!-- the row buttons update this wrapper, not the table (a table update from a row renders the row only) -->
+					<h:panelGroup id="ecrfsignoverview_list_wrapper">
+						<p:dataTable styleClass="ctsms-datatable" lazy="true"
+							rows="#{dataTablesRowsFullPage}"
+							paginator="#{dataTablesPaginatorFullPage}"
+							paginatorTemplate="#{dataTablesPaginatorTemplateFullPage}"
+							rowsPerPageTemplate="#{dataTablesRowsPerPageTemplateFullPage}"
+							paginatorPosition="#{dataTablesPaginatorPositionFullPage}"
+							pageLinks="#{dataTablesPageLinksFullPage}"
+							paginatorAlwaysVisible="#{dataTablesPaginatorAlwaysVisibleFullPage}"
+							scrollable="#{dataTablesScrollableFullPage}"
+							scrollHeight="#{dataTablesScrollHeightFullPage}"
+							resizableColumns="#{dataTablesResizableColumnsFullPage}"
+							sortBy="#{ecrfStatusEntry.vo.modifiedTimestamp}" sortOrder="ascending"
+							emptyMessage="#{labels.datatable_permission_empty_message}"
+							var="ecrfStatusEntry"
+							value="#{ecrfSignOverviewBean.ecrfStatusEntryModel}"
+							id="ecrfsignoverview_list"
+							rowStyleClass="#{applicationScopeBean.ecrfStatusEntryToColor(ecrfStatusEntry.vo)}#{rowBgColorAlpha}">
+							<p:ajax event="page" listener="#{ecrfSignOverviewBean.ecrfStatusEntryModel.handlePageChanged}" />
+							<f:facet name="header">
+								<h:panelGrid
+									columns="4"
+									cellpadding="0"
+									columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column,ctsms-datatable-header-button-column">
+									<h:outputText
+										value="#{ecrfSignOverviewBean.ecrfStatusEntryModel.rowCount} #{triallabels.ecrf_sign_overview_list_header}" />
+									<ui:include src="/META-INF/includes/shared/ajaxStatus.xhtml" />
+									<p:commandButton type="button"
+										title="#{labels.open_table_columns_dialog_button_label}"
+										icon="ui-icon ui-icon-wrench"
+										styleClass="ctsms-list-header-button"
+										onclick="ecrfSignTableColumnsDialog.show()" />
+									<p:commandButton process="@this"
+										actionListener="#{ecrfSignOverviewBean.load}"
+										title="#{labels.update_datatable_button_title}"
+										icon="ui-icon-refresh" styleClass="ctsms-list-header-button"
+										ajax="true"
+										update=":ecrfsignoverview_form:ecrfsignoverview_list_wrapper,:ecrfsignoverview_form:sign_toolbar" />
+								</h:panelGrid>
+							</f:facet>
+							<p:column style="width:32px;">
+								<f:facet name="header">
+									<h:outputText value="#{triallabels.ecrf_sign_overview_list_select_column}" />
+								</f:facet>
+								<p:selectBooleanCheckbox
+									value="#{ecrfSignOverviewBean.selection[ecrfStatusEntry.vo.id]}">
+									<f:converter converterId="javax.faces.Boolean" />
+									<p:ajax process="@this" update=":ecrfsignoverview_form:sign_toolbar" />
+								</p:selectBooleanCheckbox>
+							</p:column>
+							<p:column sortBy="#{ecrfStatusEntry.vo.listEntry.trial.name}"
+								filterBy="#{ecrfStatusEntry.vo.listEntry.trial.name}">
+								<f:facet name="header">
+									<h:outputText value="#{triallabels.ecrf_sign_overview_list_trial_column}" />
+								</f:facet>
+								<h:outputText value="#{ecrfStatusEntry.vo.listEntry.trial.name}" />
+							</p:column>
+							<p:column sortBy="#{ecrfStatusEntry.vo.listEntry.proband.id}"
+								filterBy="#{ecrfStatusEntry.vo.listEntry.proband.id}">
+								<f:facet name="header">
+									<h:outputText value="#{triallabels.ecrf_sign_overview_list_proband_id_column}" />
+								</f:facet>
+								<h:outputText value="#{ecrfStatusEntry.vo.listEntry.proband.id}" />
+							</p:column>
+							<p:column>
+								<f:facet name="header">
+									<h:outputText value="#{triallabels.ecrf_sign_overview_list_proband_name_column}" />
+								</f:facet>
+								<ui:include src="/META-INF/includes/shared/listIcon.xhtml">
+									<ui:param name="label" value="#{ecrfStatusEntry.vo.listEntry.proband.name}" />
+									<ui:param name="icon" value="#{ecrfStatusEntry.vo.listEntry.proband.category.nodeStyleClass}" />
+									<ui:param name="rendered" value="#{ecrfStatusEntry.vo.listEntry.proband.decrypted}" />
+								</ui:include>
+								<ui:include src="/META-INF/includes/shared/listIcon.xhtml">
+									<ui:param name="label" value="#{ecrfStatusEntry.vo.listEntry.proband.name}" />
+									<ui:param name="icon" value="ctsms-icon-encrypted" />
+									<ui:param name="rendered" value="#{!ecrfStatusEntry.vo.listEntry.proband.decrypted}" />
+								</ui:include>
+							</p:column>
+							<p:column sortBy="#{ecrfStatusEntry.vo.ecrf.name}"
+								filterBy="#{ecrfStatusEntry.vo.ecrf.name}">
+								<f:facet name="header">
+									<h:outputText value="#{triallabels.ecrf_sign_overview_list_ecrf_column}" />
+								</f:facet>
+								<h:outputText value="#{ecrfStatusEntry.vo.ecrf.name}" />
+							</p:column>
+							<p:column sortBy="#{ecrfStatusEntry.vo.ecrf.revision}">
+								<f:attribute name="visibleDefault" value="false" />
+								<f:facet name="header">
+									<h:outputText value="#{triallabels.ecrf_sign_overview_list_revision_column}" />
+								</f:facet>
+								<h:outputText value="#{ecrfStatusEntry.vo.ecrf.revision}" />
+							</p:column>
+							<p:column sortBy="#{ecrfStatusEntry.vo.visit.token}"
+								filterBy="#{ecrfStatusEntry.vo.visit.token}">
+								<f:facet name="header">
+									<h:outputText value="#{triallabels.ecrf_sign_overview_list_visit_column}" />
+								</f:facet>
+								<h:outputText value="#{ecrfStatusEntry.vo.visit.token}" />
+							</p:column>
+							<p:column>
+								<f:facet name="header">
+									<h:outputText value="#{triallabels.ecrf_sign_overview_list_form_number_column}" />
+								</f:facet>
+								<h:outputText value="#{empty ecrfStatusEntry.vo.repeatIndex ? '' : ecrfStatusEntry.vo.repeatIndex + 1}" />
+							</p:column>
+							<p:column sortBy="#{ecrfStatusEntry.vo.status}">
+								<f:facet name="header">
+									<h:outputText value="#{triallabels.ecrf_sign_overview_list_status_column}" />
+								</f:facet>
+								<ui:include src="/META-INF/includes/shared/listIcon.xhtml">
+									<ui:param name="label" value="#{ecrfStatusEntry.vo.status.name}" />
+									<ui:param name="icon" value="#{ecrfStatusEntry.vo.status.nodeStyleClass}" />
+									<ui:param name="rendered" value="true" />
+									<ui:param name="uiicon" value="true" />
+								</ui:include>
+							</p:column>
+							<p:column sortBy="#{ecrfStatusEntry.vo.modifiedUser.name}">
+								<f:facet name="header">
+									<h:outputText value="#{triallabels.ecrf_sign_overview_list_verified_by_column}" />
+								</f:facet>
+								<h:outputText value="#{ecrfStatusEntry.vo.modifiedUser.name}" />
+							</p:column>
+							<p:column sortBy="#{ecrfStatusEntry.vo.modifiedTimestamp}">
+								<f:facet name="header">
+									<h:outputText value="#{triallabels.ecrf_sign_overview_list_verified_column}" />
+								</f:facet>
+								<h:outputText value="#{ecrfStatusEntry.vo.modifiedTimestamp}">
+									<f:converter converterId="ctsms.DateTime" />
+									<f:attribute name="timeZone"
+										value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+								</h:outputText>
+							</p:column>
+							<p:column style="width:64px;white-space:nowrap;">
+								<p:commandButton ajax="false" immediate="true"
+									title="#{triallabels.ecrfs_pdf_button_title}"
+									icon="ui-icon ui-icon-pdf">
+									<p:fileDownload
+										value="#{ecrfSignOverviewBean.getEcrfPdfStreamedContent(ecrfStatusEntry.vo)}" />
+								</p:commandButton>
+								<p:commandButton type="button"
+									title="#{labels.open_proband_button_label}"
+									icon="ui-icon ui-icon-extlink"
+									onclick="openProband(#{ecrfStatusEntry.vo.listEntry.proband.id})" />
+							</p:column>
+						</p:dataTable>
+					</h:panelGroup>
+					<p:growl id="messages" showDetail="false" />
+					<ui:include src="/META-INF/includes/shared/waitDialog.xhtml" />
+				</h:panelGrid>
+				<p:confirmDialog appendToBody="false" severity="info"
+					widgetVar="signSelectedEcrfsPassword">
+					<f:facet name="message">
+						<h:outputText
+							value="#{triallabels.ecrfs_selected_password_prompt_dialog_message}"
+							escape="false" />
+						<h:panelGrid columns="1" cellpadding="0"
+							styleClass="ctsms-input-panelgrid" rowClasses="ctsms-input-row">
+							<h:panelGrid columns="3" cellpadding="2"
+								columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
+								<h:outputLabel for="passwordSelectedEcrfs"
+									value="#{triallabels.ecrf_signing_password_label}" />
+								<h:panelGroup>
+									<p:password id="passwordSelectedEcrfs"
+										widgetVar="ecrfsSelectedPassword" required="false"
+										autocomplete="new-password"
+										feedback="false" redisplay="false"
+										label="#{triallabels.ecrf_signing_password}"
+										styleClass="ctsms-password" />
+									<p:tooltip rendered="#{enableTooltips}"
+										for="passwordSelectedEcrfs">
+										<h:outputText
+											value="#{triallabels.ecrf_signing_password_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message for="passwordSelectedEcrfs" />
+							</h:panelGrid>
+						</h:panelGrid>
+					</f:facet>
+					<!-- the password dialog closes before the request starts: it never stacks with the wait dialog -->
+					<p:commandButton value="#{labels.ok_button_label}"
+						onclick="setHiddenField('ecrfsignoverview_form:signPassword',ecrfsSelectedPassword.getValue());ecrfsSelectedPassword.setValue('');signSelectedEcrfsPassword.hide();signSelectedEcrfs();"
+						type="button" />
+					<p:commandButton value="#{labels.cancel_button_label}"
+						onclick="signSelectedEcrfsPassword.hide();ecrfsSelectedPassword.setValue('');"
+						type="button" />
+				</p:confirmDialog>
+				<ui:include src="/META-INF/includes/shared/tableColumnsDialog.xhtml">
+					<ui:param name="tableColumnsDialog" value="ecrfSignTableColumnsDialog" />
+					<ui:param name="dataTableId" value=":ecrfsignoverview_form:ecrfsignoverview_list" />
+				</ui:include>
+			</h:form>
+		</ui:define>
+	</ui:composition>
+</h:body>
+</html>

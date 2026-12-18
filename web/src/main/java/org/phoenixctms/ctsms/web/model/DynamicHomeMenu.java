@@ -538,6 +538,17 @@ public abstract class DynamicHomeMenu extends RecentEntityMenuBase {
 					ecrfProgressOverviewMenuItem.setUrl("#");
 					ecrfProgressOverviewMenuItem.setId("ecrfProgressOverviewMenuItem");
 					subMenu.getChildren().add(ecrfProgressOverviewMenuItem);
+					// EXPERIMENTAL_ECRF_SIGN_OVERVIEW: the "eCRFs to sign" overview is linked for experimental users only. To drop
+					// the limit, remove the condition marked EXPERIMENTAL_ECRF_SIGN_OVERVIEW.
+					if (sessionScopeBean != null && sessionScopeBean.isExperimentalUser()) {
+						MenuItem ecrfSignOverviewMenuItem = new MenuItem();
+						ecrfSignOverviewMenuItem.setValue(Messages.getString(MessageCodes.ECRF_SIGN_OVERVIEW_MENU_ITEM_LABEL));
+						ecrfSignOverviewMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-signature");
+						ecrfSignOverviewMenuItem.setOnclick("openEcrfSignOverview()");
+						ecrfSignOverviewMenuItem.setUrl("#");
+						ecrfSignOverviewMenuItem.setId("ecrfSignOverviewMenuItem");
+						subMenu.getChildren().add(ecrfSignOverviewMenuItem);
+					}
 					MenuItem randomizationCodeOverviewMenuItem = new MenuItem();
 					randomizationCodeOverviewMenuItem.setValue(Messages.getString(MessageCodes.RANDOMIZATION_CODE_OVERVIEW_MENU_ITEM_LABEL));
 					randomizationCodeOverviewMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-randomizationcodes");
