@@ -654,6 +654,9 @@
 			ref="authenticator" />
 	</bean>
 	<bean
+		id="org.phoenixctms.ctsms.intercept.UserContextInterceptor"
+		class="org.phoenixctms.ctsms.intercept.UserContextInterceptor" />
+	<bean
 		id="org.phoenixctms.ctsms.intercept.AuthorisationInterceptor"
 		class="org.phoenixctms.ctsms.intercept.AuthorisationInterceptor">
 		<property
