@@ -1035,4 +1035,6 @@ public interface MessageCodes {
 	public static final String COSTS_DIAGRAM_NO_COST_TYPE = "costs_diagram_no_cost_type";
 	public static final String COSTS_DIAGRAM_TOTAL = "costs_diagram_total";
 	public static final String COSTS_DIAGRAM_PAID = "costs_diagram_paid";
+	public static final String ECRF_VALIDATION_UNRESOLVED_ISSUES = "ecrf_validation_unresolved_issues";
+	public static final String ECRF_VALIDATION_NO_UNRESOLVED_ISSUES = "ecrf_validation_no_unresolved_issues";
 }

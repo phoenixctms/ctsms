@@ -1335,10 +1335,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 			ecrfFieldValueBean.load();
 			signature = loadSignature();
 			addMessages();
-			if (ecrfStatus.getValidationStatus() != null && !CommonUtil.isEmptyString(ecrfStatus.getValidationResponseMsg())) {
-				Messages.addMessage(ECRFValidationStatus.FAILED.equals(ecrfStatus.getValidationStatus().getValidationStatus()) ? FacesMessage.SEVERITY_ERROR
-						: FacesMessage.SEVERITY_INFO, ecrfStatus.getValidationResponseMsg());
-			}
+			addValidationResultMessage();
 			return UPDATE_OUTCOME;
 		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
@@ -1347,6 +1344,37 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 			WebUtil.publishException(e);
 		}
 		return ERROR_OUTCOME;
+	}
+
+	/**
+	 * the result of running the input validation again, in the language of the user: the stored validation response is written in the
+	 * notification language. A run that could not be executed keeps the stored response, as it holds the error of the script.
+	 */
+	private void addValidationResultMessage() {
+		if (ecrfStatus.getValidationStatus() == null) {
+			return;
+		}
+		if (ECRFValidationStatus.FAILED.equals(ecrfStatus.getValidationStatus().getValidationStatus())) {
+			if (!CommonUtil.isEmptyString(ecrfStatus.getValidationResponseMsg())) {
+				Messages.addMessage(FacesMessage.SEVERITY_ERROR, ecrfStatus.getValidationResponseMsg());
+			}
+			return;
+		}
+		long unresolved = 0l;
+		if (filterEcrfProgress != null) {
+			Iterator<ECRFFieldStatusQueueCountVO> it = filterEcrfProgress.getEcrfFieldStatusQueueCounts().iterator();
+			while (it.hasNext()) {
+				ECRFFieldStatusQueueCountVO queueCount = it.next();
+				if (ECRFFieldStatusQueue.VALIDATION.equals(queueCount.getQueue())) {
+					unresolved += queueCount.getUnresolved();
+				}
+			}
+		}
+		if (unresolved > 0l) {
+			Messages.addLocalizedMessage(FacesMessage.SEVERITY_INFO, MessageCodes.ECRF_VALIDATION_UNRESOLVED_ISSUES, unresolved);
+		} else {
+			Messages.addLocalizedMessage(FacesMessage.SEVERITY_INFO, MessageCodes.ECRF_VALIDATION_NO_UNRESOLVED_ISSUES);
+		}
 	}
 
 	private void loadNewEcrfStatus() {
