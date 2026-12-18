@@ -212,14 +212,16 @@
 					<h:outputText value="#{departmentSearchBean.departmentResultModel.getAssociationCounts(department.vo.id).massMails}" />
 				</p:column>
 
-				<p:column>
+				<!-- jobCount and the ...Job flags are no VO properties: the site search query computes them (QueryUtil) for sorting and filtering (jobCount: sorting only) -->
+				<p:column sortBy="#{department.vo.jobCount}">
 					<f:facet name="header">
 						<h:outputText value="#{departmentlabels.search_department_result_list_jobs_column}" />
 					</f:facet>
 					<h:outputText value="#{departmentSearchBean.departmentResultModel.getJobCount(department.vo.id)}" />
 				</p:column>
 
-				<p:column>
+				<p:column sortBy="#{department.vo.sendMassMailsJob}" filterBy="#{department.vo.sendMassMailsJob}"
+					filterOptions="#{sessionScopeBean.filterBooleans}">
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{departmentlabels.search_department_result_list_job_send_mass_mails_column}" />
@@ -231,7 +233,8 @@
 					</h:panelGroup>
 				</p:column>
 
-				<p:column>
+				<p:column sortBy="#{department.vo.prepareMassMailRecipientsJob}" filterBy="#{department.vo.prepareMassMailRecipientsJob}"
+					filterOptions="#{sessionScopeBean.filterBooleans}">
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{departmentlabels.search_department_result_list_job_prepare_mass_mail_recipients_column}" />
@@ -243,7 +246,8 @@
 					</h:panelGroup>
 				</p:column>
 
-				<p:column>
+				<p:column sortBy="#{department.vo.prepareNotificationsJob}" filterBy="#{department.vo.prepareNotificationsJob}"
+					filterOptions="#{sessionScopeBean.filterBooleans}">
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{departmentlabels.search_department_result_list_job_prepare_notifications_column}" />
@@ -255,7 +259,8 @@
 					</h:panelGroup>
 				</p:column>
 
-				<p:column>
+				<p:column sortBy="#{department.vo.sendNotificationsJob}" filterBy="#{department.vo.sendNotificationsJob}"
+					filterOptions="#{sessionScopeBean.filterBooleans}">
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{departmentlabels.search_department_result_list_job_send_notifications_column}" />
@@ -267,7 +272,8 @@
 					</h:panelGroup>
 				</p:column>
 
-				<p:column>
+				<p:column sortBy="#{department.vo.removeProbandsJob}" filterBy="#{department.vo.removeProbandsJob}"
+					filterOptions="#{sessionScopeBean.filterBooleans}">
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{departmentlabels.search_department_result_list_job_remove_probands_column}" />
@@ -279,7 +285,8 @@
 					</h:panelGroup>
 				</p:column>
 
-				<p:column>
+				<p:column sortBy="#{department.vo.performDeferredDeleteAllJob}" filterBy="#{department.vo.performDeferredDeleteAllJob}"
+					filterOptions="#{sessionScopeBean.filterBooleans}">
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{departmentlabels.search_department_result_list_job_perform_deferred_delete_all_column}" />
@@ -291,7 +298,8 @@
 					</h:panelGroup>
 				</p:column>
 
-				<p:column>
+				<p:column sortBy="#{department.vo.detectDuplicateProbandsJob}" filterBy="#{department.vo.detectDuplicateProbandsJob}"
+					filterOptions="#{sessionScopeBean.filterBooleans}">
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{departmentlabels.search_department_result_list_job_detect_duplicate_probands_column}" />
@@ -303,7 +311,8 @@
 					</h:panelGroup>
 				</p:column>
 
-				<p:column>
+				<p:column sortBy="#{department.vo.validateAllPendingEcrfsJob}" filterBy="#{department.vo.validateAllPendingEcrfsJob}"
+					filterOptions="#{sessionScopeBean.filterBooleans}">
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{departmentlabels.search_department_result_list_job_validate_all_pending_ecrfs_column}" />

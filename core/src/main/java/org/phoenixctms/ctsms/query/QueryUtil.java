@@ -38,6 +38,8 @@ import org.phoenixctms.ctsms.domain.CriterionTieDao;
 import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.InputFieldImpl;
 import org.phoenixctms.ctsms.domain.InventoryImpl;
+import org.phoenixctms.ctsms.domain.JobImpl;
+import org.phoenixctms.ctsms.domain.JobTypeImpl;
 import org.phoenixctms.ctsms.domain.L10nTextImpl;
 import org.phoenixctms.ctsms.domain.DepartmentImpl;
 import org.phoenixctms.ctsms.domain.MassMailImpl;
@@ -114,6 +116,22 @@ public final class QueryUtil {
 	private final static String ALTERNATIVE_FILTER_DEPARTMENT_NAME = "departmentName";
 	private final static String DEPARTMENT_NAME_PROPERTY = "name";
 	private final static String DEPARTMENT_NAME_L10N_KEY_PROPERTY = "nameL10nKey";
+	// computed properties of the site (site search; no mapped properties): the number of its jobs, and whether it has a job of a
+	// site job type (by the name key of the job type). The column filters and the sort field use them by these names, criteria only jobCount
+	// (a site job type is the criterion department.jobs.type.id, its absence a set operation):
+	private final static String DEPARTMENT_JOB_COUNT_PROPERTY = "jobCount";
+	private final static String DEPARTMENT_JOBS_PROPERTY = "jobs";
+	private final static HashMap<String, String> DEPARTMENT_JOB_FLAG_PROPERTIES = new HashMap<String, String>();
+	static {
+		DEPARTMENT_JOB_FLAG_PROPERTIES.put("sendMassMailsJob", "send_mass_mails");
+		DEPARTMENT_JOB_FLAG_PROPERTIES.put("prepareMassMailRecipientsJob", "prepare_mass_mail_recipients");
+		DEPARTMENT_JOB_FLAG_PROPERTIES.put("prepareNotificationsJob", "prepare_notifications");
+		DEPARTMENT_JOB_FLAG_PROPERTIES.put("sendNotificationsJob", "send_notifications");
+		DEPARTMENT_JOB_FLAG_PROPERTIES.put("removeProbandsJob", "remove_probands");
+		DEPARTMENT_JOB_FLAG_PROPERTIES.put("performDeferredDeleteAllJob", "perform_deferred_delete_all");
+		DEPARTMENT_JOB_FLAG_PROPERTIES.put("detectDuplicateProbandsJob", "detect_duplicate_probands");
+		DEPARTMENT_JOB_FLAG_PROPERTIES.put("validateAllPendingEcrfsJob", "validate_all_pending_ecrfs");
+	}
 	private final static HashMap<String, String[]> ALTERNATIVE_FILTER_MAP = new HashMap<String, String[]>();
 	private final static HashMap<String, ArrayList<StaticCriterionTerm>> FIXED_CRITERION_TERMS_MAP = new HashMap<String, ArrayList<StaticCriterionTerm>>();
 	static {
@@ -168,6 +186,11 @@ public final class QueryUtil {
 			HashMap<String, Class> propertyClassMap) {
 		if (fullyQualifiedPropertyName.isValid()) {
 			prependRootEntityName(fullyQualifiedPropertyName, rootEntityName);
+			if (DEPARTMENT_JOB_COUNT_PROPERTY.equals(getComputedDepartmentProperty(entityClass, rootEntityName, fullyQualifiedPropertyName))) {
+				// the number of jobs of the site:
+				propertyClassMap.put(fullyQualifiedPropertyName.getFullQualifiedPropertyName(), Long.class);
+				return "size(" + rootEntityName + HQL_ASSOCIATION_PATH_SEPARATOR + DEPARTMENT_JOBS_PROPERTY + ")";
+			}
 			String path;
 			String result;
 			Class propertyClass = entityClass;
@@ -206,6 +229,78 @@ public final class QueryUtil {
 			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.INVALID_PROPERTY_ASSOCIATION_PATH, DefaultMessages.INVALID_PROPERTY_ASSOCIATION_PATH,
 					new Object[] { fullyQualifiedPropertyName.getPathString() }));
 		}
+	}
+
+	/**
+	 * The computed property of the root site a path names (see DEPARTMENT_JOB_COUNT_PROPERTY, DEPARTMENT_JOB_FLAG_PROPERTIES), with or without
+	 * the root entity name; null for any other path or root entity.
+	 */
+	private static String getComputedDepartmentProperty(Class entityClass, String rootEntityName, AssociationPath path) {
+		if (path != null && path.isValid() && Department.class.isAssignableFrom(entityClass)
+				&& (path.getPathDepth() == 0 || (path.getPathDepth() == 1 && rootEntityName.equals(path.getPathElement(0))))) {
+			String property = path.getPropertyName();
+			if (DEPARTMENT_JOB_COUNT_PROPERTY.equals(property) || DEPARTMENT_JOB_FLAG_PROPERTIES.containsKey(property)) {
+				return property;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Whether the root site has (or has not) a job of the site job type of a computed flag property (e.g. sendMassMailsJob).
+	 */
+	private static void appendDepartmentJobFlagHql(StringBuilder hqlTerm, ArrayList<QueryParameterValue> queryValues, String rootEntityName, String flagProperty,
+			boolean hasJob) {
+		if (!hasJob) {
+			hqlTerm.append("not ");
+		}
+		hqlTerm.append("exists (select _dj.id from ");
+		hqlTerm.append(JobImpl.class.getCanonicalName());
+		hqlTerm.append(" as _dj where _dj.department.id = ");
+		hqlTerm.append(rootEntityName);
+		hqlTerm.append(".id and _dj.type.nameL10nKey = ?)");
+		queryValues.add(new QueryParameterValue(DEPARTMENT_JOB_FLAG_PROPERTIES.get(flagProperty)));
+	}
+
+	/**
+	 * The SQL order expression of a computed property of the site (see getComputedDepartmentProperty) for the rows of a sub-select
+	 * (alias), or null if the sort field is none.
+	 */
+	private static String getComputedDepartmentSortSql(Class rootEntityClass, String sortField, String alias, ArrayList<QueryParameterValue> queryValues,
+			SessionFactory sessionFactory) {
+		String property = getComputedDepartmentProperty(rootEntityClass, ENTITY_NAMES.get(DBModule.DEPARTMENT_DB), new AssociationPath(sortField));
+		if (property == null) {
+			return null;
+		}
+		AbstractEntityPersister department = (AbstractEntityPersister) sessionFactory.getClassMetadata(rootEntityClass);
+		AbstractEntityPersister job = (AbstractEntityPersister) sessionFactory.getClassMetadata(JobImpl.class);
+		StringBuilder sql = new StringBuilder();
+		if (DEPARTMENT_JOB_COUNT_PROPERTY.equals(property)) {
+			sql.append("(select count(*) from ");
+			sql.append(job.getTableName());
+			sql.append(" _sj where _sj.");
+		} else {
+			AbstractEntityPersister jobType = (AbstractEntityPersister) sessionFactory.getClassMetadata(JobTypeImpl.class);
+			sql.append("(exists (select 1 from ");
+			sql.append(job.getTableName());
+			sql.append(" _sj join ");
+			sql.append(jobType.getTableName());
+			sql.append(" _st on _st.");
+			sql.append(jobType.getIdentifierColumnNames()[0]);
+			sql.append(" = _sj.");
+			sql.append(job.getPropertyColumnNames("type")[0]);
+			sql.append(" where _st.");
+			sql.append(jobType.getPropertyColumnNames("nameL10nKey")[0]);
+			sql.append(" = ? and _sj.");
+			queryValues.add(new QueryParameterValue(DEPARTMENT_JOB_FLAG_PROPERTIES.get(property)));
+		}
+		sql.append(job.getPropertyColumnNames("department")[0]);
+		sql.append(" = ");
+		sql.append(alias);
+		sql.append(SQL_ASSOCIATION_PATH_SEPARATOR);
+		sql.append(department.getIdentifierColumnNames()[0]);
+		sql.append(DEPARTMENT_JOB_COUNT_PROPERTY.equals(property) ? ")" : "))");
+		return sql.toString();
 	}
 
 	private static AssociationPath rewriteDepartmentNameFilter(Class entityClass, String entityName, AssociationPath filterFieldAssociationPath,
@@ -957,7 +1052,17 @@ public final class QueryUtil {
 				psf.setRowCount(new Long(countQuery.uniqueResult().toString()));
 			}
 			String sortField = psf.getSortField();
-			if (sortField != null && sortField.length() > 0) {
+			String computedSortSql = sortField != null && sortField.length() > 0
+					? getComputedDepartmentSortSql(rootEntityClass, sortField, "_sorted", queryValues, sessionFactory)
+					: null;
+			if (computedSortSql != null) {
+				// a computed property of the site (after the count, which has no parameter of the sort): the rows of the set statement
+				// sorted by it, then by ID (many rows have the same value):
+				String direction = psf.getSortOrder() ? " asc" : " desc";
+				sqlQuery = new StringBuilder("select * from (").append(sqlQuery).append(") as _sorted order by ").append(computedSortSql).append(direction)
+						.append(", _sorted").append(SQL_ASSOCIATION_PATH_SEPARATOR)
+						.append(((AbstractEntityPersister) sessionFactory.getClassMetadata(rootEntityClass)).getIdentifierColumnNames()[0]).append(direction);
+			} else if (sortField != null && sortField.length() > 0) {
 				// http://weblogs.sqlteam.com/jeffs/archive/2007/12/13/select-distinct-order-by-error.aspx
 				sqlQuery.append(" order by ");
 				sqlQuery.append(getPropertyColumnName(rootEntityClass, sortField, sessionFactory));
@@ -1640,6 +1745,26 @@ public final class QueryUtil {
 				while (filterIt.hasNext()) {
 					Map.Entry<String, String> filter = filterIt.next();
 					AssociationPath filterFieldAssociationPath = new AssociationPath(filter.getKey());
+					String jobFlagProperty = getComputedDepartmentProperty(entityClass, entityName, filterFieldAssociationPath);
+					if (jobFlagProperty != null && DEPARTMENT_JOB_FLAG_PROPERTIES.containsKey(jobFlagProperty)) {
+						// whether the site has a job of the site job type:
+						if (firstFilter) {
+							if (whereAppended) {
+								hqlWhereClause.append(" and (");
+							} else {
+								hqlWhereClause.append(" where (");
+								whereAppended = true;
+							}
+							firstFilter = false;
+						} else {
+							hqlWhereClause.append(" and ");
+						}
+						appendDepartmentJobFlagHql(hqlWhereClause, queryValues, entityName, jobFlagProperty, Boolean.parseBoolean(filter.getValue()));
+						if (!filterIt.hasNext()) {
+							hqlWhereClause.append(")");
+						}
+						continue;
+					}
 					filterFieldAssociationPath = rewriteDepartmentNameFilter(entityClass, entityName, filterFieldAssociationPath, explicitJoinsMap, propertyClassMap);
 					String filterField = aliasPropertyName(entityClass, filterFieldAssociationPath, entityName, explicitJoinsMap, propertyClassMap);
 					StringBuilder altOrHqlWhereClause = new StringBuilder();
