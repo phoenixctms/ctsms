@@ -2129,8 +2129,7 @@ public class QueryTextTools {
 		}
 		return result.length() == 0 ? ""
 				: "\nthe query keeps these options, which name a negation or a past state such as never, not or ex. Leave out each one the request does not ask for,"
-						+ " such as {F1 -B2a}, or {F1 -B3} for a branch that has only this option. Then check the changed query with parseQuery, as the search"
-						+ " takes the last query it accepted:\n" + result.toString();
+						+ " such as {F1 -B2a}, or {F1 -B3} for a branch that has only this option:\n" + result.toString();
 	}
 
 	private static boolean namesOpposite(String option) {
@@ -3246,6 +3245,10 @@ public class QueryTextTools {
 			result += oppositeOptions(text);
 			result += onlyAlternatives(text, criterions, getTies());
 			result += structure(text);
+			if (result.indexOf('\n') >= 0) {
+				// the hints ask for changes, which models tend to make only in the answer
+				result += "\nIf you change the query, check it with parseQuery again: the search takes the last query parseQuery accepted, not the query of your answer.";
+			}
 			missing += missingNumbers;
 			if (missing.length() > 0) {
 				report("search_query_text_step_parse_query_missing", count(size), count(missing.trim().split("\n").length));
