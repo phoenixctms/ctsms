@@ -2129,7 +2129,8 @@ public class QueryTextTools {
 		}
 		return result.length() == 0 ? ""
 				: "\nthe query keeps these options, which name a negation or a past state such as never, not or ex. Leave out each one the request does not ask for,"
-						+ " such as {F1 -B2a}, or {F1 -B3} for a branch that has only this option:\n" + result.toString();
+						+ " such as {F1 -B2a}, or {F1 -B3} for a branch that has only this option. Then check the changed query with parseQuery, as the search"
+						+ " takes the last query it accepted:\n" + result.toString();
 	}
 
 	private static boolean namesOpposite(String option) {
