@@ -55,6 +55,31 @@
 	height: 100%;
 }
 
+/* the reason for change is asked only for a changed value: hidden while the field row has no unsaved
+   changes (common.js toggles ctsms-input-unsaved while typing, the server renders it for drafts).
+   Rows without draft tracking (no ctsms-input-unsaved-tracked) keep showing it. A typed reason is part of
+   the draft, so the row stays visible while it is entered. */
+fieldset.ctsms-input-unsaved-tracked:not(.ctsms-input-unsaved) .ctsms-inputfield-reasonforchange-row {
+	display: none;
+}
+
+/* shown for a changed value: bold label (the text colour stays, as the active colour of some themes is a
+   light grey that looks disabled), frame in the theme's active colour, like the bar of the unsaved field
+   row (--ctsms-active-color, see common.js) */
+fieldset.ctsms-input-unsaved .ctsms-inputfield-reasonforchange-row label {
+	font-weight: bold;
+}
+
+fieldset.ctsms-input-unsaved .ctsms-inputfield-reasonforchange-row textarea.ctsms-reasonforchange-textarea {
+	border-color: var(--ctsms-active-color, inherit);
+}
+
+/* two lines are enough for a reason (ctsms-textarea is 58px high) */
+.ctsms-textarea.ctsms-reasonforchange-textarea {
+	height: 42px;
+	min-height: 42px;
+}
+
 .ctsms-region-sketchpad-column {
 	vertical-align: top;
 	width: 0%;
