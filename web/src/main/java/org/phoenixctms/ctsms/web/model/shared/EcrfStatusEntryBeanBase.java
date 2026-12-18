@@ -386,7 +386,10 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	}
 
 	public final void addEcrfEntry() {
-		actionPostProcess(addEcrfEntryAction());
+		// the blank form of the next entry replaces the shown one
+		if (checkUnsavedValues()) {
+			actionPostProcess(addEcrfEntryAction());
+		}
 	}
 
 	public String addEcrfEntryAction() {
@@ -1128,7 +1131,7 @@ public abstract class EcrfStatusEntryBeanBase extends EcrfDataEntryBeanBase {
 	}
 
 	private boolean checkUnsavedValues() {
-		// the form is loaded again after a status change, the unsaved values shown and those of other sections and pages would be lost:
+		// the form is loaded again after a status change (or replaced by the next entry), the unsaved values shown and those of other sections and pages would be lost:
 		int shownUnsavedCount = ecrfFieldValueBean.getShownUnsavedCount();
 		int hiddenDraftCount = ecrfFieldValueBean.getSectionHiddenDraftCount(null);
 		if (shownUnsavedCount > 0 || hiddenDraftCount > 0) {
