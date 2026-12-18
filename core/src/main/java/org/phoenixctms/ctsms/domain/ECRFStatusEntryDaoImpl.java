@@ -179,7 +179,7 @@ public class ECRFStatusEntryDaoImpl
 		} else {
 			ecrfStatusEntryCriteria.add(Restrictions.in("status.id", statusTypeIds));
 			// only trials the identity may sign in (like the team member check when signing):
-			DetachedCriteria signTrialsSubQuery = DetachedCriteria.forClass(TeamMember.class, "signTeamMember")
+			DetachedCriteria signTrialsSubQuery = DetachedCriteria.forClass(TeamMemberImpl.class, "signTeamMember") // the mapped class
 					.add(Restrictions.eq("staff.id", identityId.longValue()))
 					.add(Restrictions.eq("sign", true))
 					.setProjection(Projections.property("trial.id"));
