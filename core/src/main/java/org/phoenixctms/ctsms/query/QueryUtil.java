@@ -117,7 +117,8 @@ public final class QueryUtil {
 	private final static String DEPARTMENT_NAME_PROPERTY = "name";
 	private final static String DEPARTMENT_NAME_L10N_KEY_PROPERTY = "nameL10nKey";
 	// computed properties of the site (site search; no mapped properties): the number of its jobs, and whether it has a job of a
-	// site job type (by the name key of the job type). Criteria, column filters and the sort field use them by these names:
+	// site job type (by the name key of the job type). The column filters and the sort field use them by these names, criteria only jobCount
+	// (a site job type is the criterion department.jobs.type.id, its absence a set operation):
 	private final static String DEPARTMENT_JOB_COUNT_PROPERTY = "jobCount";
 	private final static String DEPARTMENT_JOBS_PROPERTY = "jobs";
 	private final static HashMap<String, String> DEPARTMENT_JOB_FLAG_PROPERTIES = new HashMap<String, String>();
@@ -1137,22 +1138,7 @@ public final class QueryUtil {
 					if (criterion.getRestrictionId() != null) {
 						restriction = restrictionMap.get(criterion.getRestrictionId());
 					}
-					String jobFlagProperty = property != null ? getComputedDepartmentProperty(entityClass, entityName, new AssociationPath(property.getProperty())) : null;
-					if (jobFlagProperty != null && DEPARTMENT_JOB_FLAG_PROPERTIES.containsKey(jobFlagProperty) && restriction != null) {
-						// the site has (EQ true, NE false) or has not (EQ false, NE true) a job of the site job type:
-						boolean value = Boolean.TRUE.equals(criterion.getBooleanValue());
-						switch (restriction) {
-							case EQ:
-								appendDepartmentJobFlagHql(hqlWhereClause, queryValues, entityName, jobFlagProperty, value);
-								break;
-							case NE:
-								appendDepartmentJobFlagHql(hqlWhereClause, queryValues, entityName, jobFlagProperty, !value);
-								break;
-							default:
-								throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_CRITERION_RESTRICTION,
-										DefaultMessages.UNSUPPORTED_CRITERION_RESTRICTION, new Object[] { restriction.toString() }));
-						}
-					} else if (property != null && restriction != null) {
+					if (property != null && restriction != null) {
 						AssociationPath propertyNameAssociationPath = new AssociationPath(property.getProperty());
 						String propertyName = aliasPropertyName(entityClass, propertyNameAssociationPath, entityName, explicitJoinsMap, propertyClassMap);
 						String ownerAlias = getJoinedOwnerAlias(propertyNameAssociationPath, explicitJoinsMap);
