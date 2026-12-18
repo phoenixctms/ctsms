@@ -2681,7 +2681,19 @@ public class QueryTextTools {
 		private final StringBuilder outside = new StringBuilder();
 		private boolean outsideSelects;
 		private String selectingGroup;
+		// the ∧ or ∨ that ties the criteria to that parenthesis
+		private String tie;
 		private boolean placeholder;
+	}
+
+	// the ∧ or ∨ at the start or the end of a run of criteria, or null
+	private static String logicalTie(String run, boolean atEnd) {
+		String trimmed = run.trim();
+		if (trimmed.isEmpty()) {
+			return null;
+		}
+		char c = atEnd ? trimmed.charAt(trimmed.length() - 1) : trimmed.charAt(0);
+		return c == '∧' || c == '∨' ? String.valueOf(c) : null;
 	}
 
 	// the sets of one parenthesis level, and whether a ∪ joins them
@@ -2703,7 +2715,7 @@ public class QueryTextTools {
 	}
 
 	/**
-	 * Names criteria, such as sex or birth year, tied with ∧ to the parentheses of one alternative of a ∪ that select a collected field,
+	 * Names criteria, such as sex or birth year, tied with ∧ or ∨ to the parentheses of one alternative of a ∪ that select a collected field,
 	 * or null if there are none. Models write sex ∧ birth year ∧ ( field ∧ value ) ∪ ( field ∧ value ) for "men over 50 who smoke",
 	 * where ∧ binds tighter than ∪, so the other alternatives need neither.
 	 */
@@ -2729,6 +2741,7 @@ public class QueryTextTools {
 				String group = inner.text.toString().trim();
 				if (operand.selectingGroup == null && selectsCollectedField(group)) {
 					operand.selectingGroup = group;
+					operand.tie = logicalTie(operand.outside.toString(), true);
 				}
 				levels.peek().text.append(' ').append(group);
 			} else if ("∩".equals(token) || "∪".equals(token) || "∖".equals(token)) {
@@ -2736,6 +2749,9 @@ public class QueryTextTools {
 				levels.peek().union |= "∪".equals(token);
 			} else if (token.isEmpty()) {
 				TiedOperand operand = levels.peek().current();
+				if (operand.selectingGroup != null && operand.tie == null) {
+					operand.tie = logicalTie(texts.get(i), false);
+				}
 				operand.outside.append(' ').append(texts.get(i));
 				operand.outsideSelects |= selectsCollectedField(texts.get(i));
 				levels.peek().text.append(' ').append(texts.get(i));
@@ -2762,7 +2778,8 @@ public class QueryTextTools {
 			if (group.length() > MAX_TIED_GROUP_LENGTH) {
 				group = group.substring(0, MAX_TIED_GROUP_LENGTH) + " ...";
 			}
-			return outside + " is tied with ∧ to the parentheses of one alternative only, ( " + group + " ), as ∧ binds tighter than ∪. The other alternatives of"
+			String tie = operand.tie == null ? "∧" : operand.tie;
+			return outside + " is tied with " + tie + " to the parentheses of one alternative only, ( " + group + " ), as " + tie + " binds tighter than ∪. The other alternatives of"
 					+ " the ∪ do not need it. If each of them needs it, make it a set of its own: " + outside + " ∩ ( alternative ∪ alternative ).";
 		}
 		return null;
@@ -3299,7 +3316,8 @@ public class QueryTextTools {
 			if (repeatedCodes != null) {
 				return reportError(PARSE_QUERY, ERROR_PREFIX + repeatedCodes);
 			}
-			String tiedToOneAlternative = objectOnce(tiedToOneAlternative(text));
+			// the expanded text, as a placeholder of a single branch is a parenthesis the criteria can be tied to
+			String tiedToOneAlternative = objectOnce(tiedToOneAlternative(expanded));
 			if (tiedToOneAlternative != null) {
 				return reportError(PARSE_QUERY, ERROR_PREFIX + tiedToOneAlternative);
 			}
