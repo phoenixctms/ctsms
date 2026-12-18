@@ -217,6 +217,7 @@ public class EcrfSignOverviewBean extends ManagedBeanBase {
 				if (signStatus == null) {
 					errors.add(Messages.getMessage(MessageCodes.ECRF_SIGN_OVERVIEW_ROW_ERROR, getRowLabel(row),
 							Messages.getString(MessageCodes.ECRF_SIGN_OVERVIEW_NO_SIGN_TRANSITION)));
+					selection.remove(row.getId());
 					continue;
 				}
 				// one transaction per eCRF, with the version shown: an eCRF changed meanwhile is refused, not signed blindly
@@ -226,6 +227,9 @@ public class EcrfSignOverviewBean extends ManagedBeanBase {
 				signed++;
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 				errors.add(Messages.getMessage(MessageCodes.ECRF_SIGN_OVERVIEW_ROW_ERROR, getRowLabel(row), e.getMessage()));
+				// a refused eCRF (e.g. changed or signed meanwhile) is no longer checked: if it is still listed after the reload,
+				// it shows its current version and can be checked again
+				selection.remove(row.getId());
 			} catch (AuthenticationException e) {
 				Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
 				WebUtil.publishException(e);
