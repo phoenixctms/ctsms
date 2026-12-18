@@ -104,10 +104,10 @@ public class EcrfStatusEntryResource {
 	@GET
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("tosign")
-	public Page<ECRFStatusEntryVO> getEcrfStatusEntriesToSign(@QueryParam("trial_id") Long trialId, @Context UriInfo uriInfo)
+	public Page<ECRFStatusEntryVO> getEcrfStatusEntriesToSign(@QueryParam("trial_id") Long trialId, @QueryParam("department_id") Long departmentId, @Context UriInfo uriInfo)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		PSFUriPart psf = new PSFUriPart(uriInfo, "trial_id");
-		return new Page<ECRFStatusEntryVO>(WebUtil.getServiceLocator().getTrialService().getEcrfStatusEntriesToSign(auth, trialId, psf), psf);
+		return new Page<ECRFStatusEntryVO>(WebUtil.getServiceLocator().getTrialService().getEcrfStatusEntriesToSign(auth, trialId, departmentId, psf), psf);
 	}
 
 	@GET
