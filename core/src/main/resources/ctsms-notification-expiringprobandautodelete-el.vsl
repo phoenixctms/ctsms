@@ -1,0 +1,32 @@
+Αγαπητό μέλος του κέντρου $proband_department,
+
+Αυτή είναι μια ειδοποίηση για το ακόλουθο συμβάν:
+
+   $type
+
+   • Συμμετέχων:                #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+   • Κέντρο συμμετέχοντα:       $proband_department
+   • Κατηγορία συμμετέχοντα:    $proband_category
+
+   • Προγραμματισμένη διαγραφή: $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
+
+   • Τελευταία τροποποίηση:     $proband_modifiedtimestamp
+   • Τροποποιήθηκε από:         #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
+
+
+Χωρίς τη συγκατάθεση μετά από ενημέρωση του συμμετέχοντα, η διαγραφή της εγγραφής απαιτείται για την προστασία των δεδομένων, ώστε να προστατευθούν τα ευαίσθητα δεδομένα του συμμετέχοντα και να απαλειφθούν τα δεδομένα προσωπικού χαρακτήρα. Επομένως η διαγραφή δεν μπορεί να αναιρεθεί.
+
+Παρακαλούμε προετοιμαστείτε ή/και λάβετε τα κατάλληλα μέτρα.
+
+Σας ευχαριστούμε!
+
+Αυτό το email δημιουργήθηκε αυτόματα από το σύστημα στις $generated_on και το περιεχόμενό του ενδέχεται να μην είναι πλέον επίκαιρο. Μην απαντάτε σε αυτό το μήνυμα.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Εγκατάσταση: $instance_name

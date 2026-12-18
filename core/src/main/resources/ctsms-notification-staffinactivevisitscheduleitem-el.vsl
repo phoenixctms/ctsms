@@ -1,0 +1,33 @@
+Αγαπητά μέλη της ερευνητικής ομάδας της μελέτης $visitscheduleitem_trial_name και προϊστάμενοι του μέλους προσωπικού $staff_name,
+
+Αυτή είναι μια ειδοποίηση για το ακόλουθο συμβάν:
+
+   $type
+
+   • Μελέτη:       $visitscheduleitem_trial_name
+   • Επίσκεψη:     $visitscheduleitem_name
+#if($visit_schedule_item_day_date)
+   • Ημερομηνία:   $visit_schedule_item_day_date
+#else
+   • Επίσκεψη από: $visitscheduleitem_start
+   • Επίσκεψη έως: $visitscheduleitem_stop
+#end
+
+   • Όριο:         $inactive_staff_limit
+
+Μη διαθέσιμοι υπάλληλοι: $inactive_staff.size()
+
+#foreach($employee in $inactive_staff)
+   • $employee.name
+#end
+
+Παρακαλούμε προετοιμαστείτε ή/και λάβετε τα κατάλληλα μέτρα.
+
+Σας ευχαριστούμε!
+
+Αυτό το email δημιουργήθηκε αυτόματα από το σύστημα στις $generated_on και το περιεχόμενό του ενδέχεται να μην είναι πλέον επίκαιρο. Μην απαντάτε σε αυτό το μήνυμα.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Εγκατάσταση: $instance_name

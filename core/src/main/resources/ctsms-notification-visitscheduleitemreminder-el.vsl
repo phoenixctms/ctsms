@@ -1,0 +1,26 @@
+Αγαπητό μέλος της ερευνητικής ομάδας της μελέτης $visitscheduleitem_trial_name ή του κέντρου $visitscheduleitem_trial_department,
+
+Αυτή είναι μια ειδοποίηση για το ακόλουθο συμβάν:
+
+   $type
+
+   • Μελέτη:       $visitscheduleitem_trial_name
+   • Επίσκεψη:     $visitscheduleitem_name
+   • Επίσκεψη από: $visitscheduleitem_start
+   • Επίσκεψη έως: $visitscheduleitem_stop
+#if($notification.proband)
+
+   • Συμμετέχων:   #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+#end
+
+Παρακαλούμε προετοιμαστείτε ή/και λάβετε τα κατάλληλα μέτρα.
+
+Σας ευχαριστούμε!
+
+Αυτό το email δημιουργήθηκε αυτόματα από το σύστημα στις $generated_on και το περιεχόμενό του ενδέχεται να μην είναι πλέον επίκαιρο. Μην απαντάτε σε αυτό το μήνυμα.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Εγκατάσταση: $instance_name

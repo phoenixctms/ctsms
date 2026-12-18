@@ -1,0 +1,25 @@
+Αγαπητό μέλος του κέντρου $probandstatusentry_proband_department,
+
+Αυτή είναι μια ειδοποίηση για το ακόλουθο συμβάν:
+
+   $type
+
+   • Συμμετέχων:             #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+
+   • Κέντρο συμμετέχοντα:    $probandstatusentry_proband_department
+   • Κατηγορία συμμετέχοντα: $probandstatusentry_proband_category
+
+   • Τύπος:                  $probandstatusentry_type
+   • Από:                    $probandstatusentry_start
+   • Έως:                    $probandstatusentry_stop
+
+Παρακαλούμε προετοιμαστείτε ή/και λάβετε τα κατάλληλα μέτρα.
+
+Σας ευχαριστούμε!
+
+Αυτό το email δημιουργήθηκε αυτόματα από το σύστημα στις $generated_on και το περιεχόμενό του ενδέχεται να μην είναι πλέον επίκαιρο. Μην απαντάτε σε αυτό το μήνυμα.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Εγκατάσταση: $instance_name

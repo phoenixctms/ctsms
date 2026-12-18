@@ -1,0 +1,46 @@
+Αγαπητό μέλος της ερευνητικής ομάδας της μελέτης $ecrfstatusentry_listentry_trial_name ή του κέντρου $ecrfstatusentry_listentry_trial_department,
+
+Αυτή είναι μια ειδοποίηση για το ακόλουθο συμβάν:
+
+   $type
+
+   • Μελέτη:                  $ecrfstatusentry_listentry_trial_name
+   • Κέντρο μελέτης:          $ecrfstatusentry_listentry_trial_department
+   • Συμμετέχων:              #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+
+   • eCRF:                    $ecrf_repeat_name
+#if($notification.ecrfStatusEntry.listEntry.group)
+   • Ομάδα συμμετεχόντων:     $notification.ecrfStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfStatusEntry.visit)
+   • Επίσκεψη:                $notification.ecrfStatusEntry.visit.title
+#end
+
+   • Κατάσταση eCRF:          $ecrfstatusentry_status
+#if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
+   • Έλεγχος εισαγωγής:       $ecrfstatusentry_validationresponsemsg
+   • Χρονική σήμανση ελέγχου: $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
+   • $ecrfstatusentry_validationresponsemsg
+   • Χρονική σήμανση:         $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
+   • Ο έλεγχος εισαγωγής εκκρεμεί.
+#end
+
+   • Τροποποιήθηκε:           #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+
+
+#if(!$notification.ecrfStatusEntry.status.done)
+Παρακαλούμε συνεχίστε με τα επόμενα βήματα για να ολοκληρώσετε την εισαγωγή δεδομένων του eCRF.
+#else
+Η εισαγωγή δεδομένων του eCRF ολοκληρώθηκε.
+#end
+
+Σας ευχαριστούμε!
+
+Αυτό το email δημιουργήθηκε αυτόματα από το σύστημα στις $generated_on και το περιεχόμενό του ενδέχεται να μην είναι πλέον επίκαιρο. Μην απαντάτε σε αυτό το μήνυμα.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Εγκατάσταση: $instance_name
