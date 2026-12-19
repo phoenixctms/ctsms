@@ -1768,17 +1768,28 @@ public final class CommonUtil {
 		}
 	}
 
+	/**
+	 * A text without "{" has no format elements: it is only unescaped ('' becomes '), so that a single apostrophe of a
+	 * translation ("l'utilisateur") is kept instead of being dropped by MessageFormat.
+	 */
+	private static String formatMessage(String pattern, Object[] args) {
+		if (pattern != null && pattern.indexOf('{') < 0) {
+			return pattern.replace("''", "'");
+		}
+		return MessageFormat.format(pattern, args);
+	}
+
 	public static String getMessage(String l10nKey, Object[] args, ResourceBundle bundle, String defaultString) {
 		if (l10nKey == null || l10nKey.trim().length() == 0) {
-			return MessageFormat.format(defaultString, args);
+			return formatMessage(defaultString, args);
 		}
 		if (bundle == null) {
-			return MessageFormat.format(l10nKey, args);
+			return formatMessage(l10nKey, args);
 		}
 		try {
-			return MessageFormat.format(bundle.getString(l10nKey), args);
+			return formatMessage(bundle.getString(l10nKey), args);
 		} catch (MissingResourceException | ClassCastException | IllegalArgumentException e) {
-			return MessageFormat.format(l10nKey, args);
+			return formatMessage(l10nKey, args);
 		}
 	}
 
