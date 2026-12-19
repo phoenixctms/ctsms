@@ -153,8 +153,10 @@
 								id="probandlistentry_list"
 								rowStyleClass="#{applicationScopeBean.probandListStatusToColor(probandListEntry.vo.lastStatus)}#{rowBgColorAlpha}">
 								<f:facet name="header">
-									<h:outputText
-										value="#{probandGroupBean.getProbandListEntryModel(probandGroup.vo).allRowCount} #{triallabels.proband_group_probandlistentry_list_header}" />
+									<h:panelGroup>
+										<h:outputText styleClass="ctsms-datatable-row-count" value="#{probandGroupBean.getProbandListEntryModel(probandGroup.vo).allRowCount}" />
+										<h:outputText value=" #{triallabels.proband_group_probandlistentry_list_header}" />
+									</h:panelGroup>
 								</f:facet>
 								<p:column sortBy="#{probandListEntry.vo.position}">
 									<f:facet name="header">

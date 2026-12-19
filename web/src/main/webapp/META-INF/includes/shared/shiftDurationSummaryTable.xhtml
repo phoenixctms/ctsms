@@ -39,12 +39,14 @@
 					columns="6"
 					cellpadding="0"
 					columnClasses="ctsms-shiftsummary-header-text-column,ctsms-shiftsummary-header-timespan-column,ctsms-shiftsummary-header-text-column,ctsms-shiftsummary-header-calendar-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-					<h:outputText
-						rendered="#{showTrials}"
-						value="#{shiftDurationSummaryModel.allRowCount} #{labels.shift_duration_summary_staff_table_header} " />
-					<h:outputText
-						rendered="#{showStaff}"
-						value="#{shiftDurationSummaryModel.allRowCount} #{labels.shift_duration_summary_trial_table_header} " />
+					<h:panelGroup rendered="#{showTrials}">
+						<h:outputText styleClass="ctsms-datatable-row-count" value="#{shiftDurationSummaryModel.allRowCount}" />
+						<h:outputText value=" #{labels.shift_duration_summary_staff_table_header} " />
+					</h:panelGroup>
+					<h:panelGroup rendered="#{showStaff}">
+						<h:outputText styleClass="ctsms-datatable-row-count" value="#{shiftDurationSummaryModel.allRowCount}" />
+						<h:outputText value=" #{labels.shift_duration_summary_trial_table_header} " />
+					</h:panelGroup>
 					<h:panelGroup>
 						<h:panelGroup>
 							<p:calendar

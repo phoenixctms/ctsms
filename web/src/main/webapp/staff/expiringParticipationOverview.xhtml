@@ -198,8 +198,10 @@
 									id="renewalcourse_list"
 									rowStyleClass="#{expiringParticipationOverviewBean.renewalCourseToColor(course.vo)}#{rowBgColorAlpha}">
 									<f:facet name="header">
-										<h:outputText
-											value="#{expiringParticipationOverviewBean.getCachedUpcomingRenewalCourseModel(statusEntry.vo).allRowCount} #{stafflabels.expiring_participation_overview_renewalcourse_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{expiringParticipationOverviewBean.getCachedUpcomingRenewalCourseModel(statusEntry.vo).allRowCount}" />
+											<h:outputText value=" #{stafflabels.expiring_participation_overview_renewalcourse_list_header}" />
+										</h:panelGroup>
 									</f:facet>
 									<ui:include
 										src="/META-INF/includes/shared/upcomingCourseTableColumns.xhtml" />
