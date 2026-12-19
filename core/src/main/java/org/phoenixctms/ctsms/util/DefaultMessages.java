@@ -6,7 +6,7 @@ public interface DefaultMessages {
 	public static final String CRITERIA_PROPERTY_TYPE_NOT_SUPPORTED = "type {0} of property {1} not supported";
 	public static final String NAMED_PARAMETER_UNKNOWN_USER = "active user is unknown";
 	public static final String NAMED_PARAMETER_UNKNOWN_USER_DEPARTMENT = "active user's department is unknown";
-	public static final String NAMED_PARAMETER_UNKNOWN_IDENTITY = "active person is unknown";
+	public static final String NAMED_PARAMETER_UNKNOWN_IDENTITY = "active user's person/organisation is unknown";
 	public static final String NAMED_PARAMETER_UNKNOWN_IDENTITY_DEPARTMENT = "active person's department is unknown";
 	public static final String NAMED_PARAMETER_EXPLICIT_VARIABLE_PERIOD = "period in days not supported";
 	public static final String UNSUPPORTED_DB_MODULE = "unsupported DB module {0}";
