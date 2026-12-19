@@ -72,6 +72,7 @@ public class JobBean extends ManagedBeanBase {
 	private InputFieldOutVO inputField;
 	private CriteriaOutVO criteria;
 	private ArrayList<SelectItem> types;
+	private ArrayList<JobTypeGroup> typeGroups;
 	private ArrayList<SelectItem> filterTypes;
 	private JobTypeVO type;
 	private JobLazyModel jobModel;
@@ -387,7 +388,7 @@ public class JobBean extends ManagedBeanBase {
 		jobModel.setEntityId(entityId);
 		jobModel.setModule(module);
 		jobModel.updateRowCount();
-		types = WebUtil.getAvailableJobTypes(module, in.getTypeId(), JobModule.TRIAL_JOB.equals(module) ? entityId : null);
+		initTypes(WebUtil.getAvailableJobTypes(module, in.getTypeId(), JobModule.TRIAL_JOB.equals(module) ? entityId : null));
 		filterTypes = new ArrayList<SelectItem>(types);
 		filterTypes.add(0, new SelectItem(CommonUtil.NO_SELECTION_VALUE, ""));
 		loadSelectedType();
@@ -431,8 +432,30 @@ public class JobBean extends ManagedBeanBase {
 		return ERROR_OUTCOME;
 	}
 
+	private void initTypes(ArrayList<JobTypeVO> typeVOs) {
+		types = new ArrayList<SelectItem>(typeVOs.size());
+		typeGroups = new ArrayList<JobTypeGroup>();
+		JobTypeGroup group = null;
+		for (JobTypeVO typeVO : typeVOs) {
+			if (group == null || group.getCategory() != typeVO.getCategory()) {
+				group = new JobTypeGroup(typeVO.getCategory());
+				typeGroups.add(group);
+			}
+			group.getItems().add(new JobTypeGroup.Item(types.size(), typeVO.getName(), typeVO.getTrial() != null));
+			types.add(new SelectItem(typeVO.getId().toString(), typeVO.getName()));
+		}
+	}
+
 	public ArrayList<SelectItem> getTypes() {
 		return types;
+	}
+
+	public ArrayList<JobTypeGroup> getTypeGroups() {
+		return typeGroups;
+	}
+
+	public boolean isTypeGroupsShown() {
+		return typeGroups != null && typeGroups.size() > 1;
 	}
 
 	public ArrayList<SelectItem> getFilterTypes() {

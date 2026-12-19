@@ -781,6 +781,7 @@
         OUTPUT_FILE BOOLEAN not null,
         ENCRYPT_FILE BOOLEAN not null,
         EMAIL_RECIPIENTS BOOLEAN not null,
+        CATEGORY CHARACTER VARYING(1024),
         TRIAL_FK BIGINT,
         primary key (ID)
     );

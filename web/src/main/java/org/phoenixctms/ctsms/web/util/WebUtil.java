@@ -13,6 +13,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.HashMap;
@@ -1502,27 +1504,29 @@ public final class WebUtil {
 		return categories;
 	}
 
-	public static ArrayList<SelectItem> getAvailableJobTypes(JobModule module, Long typeId, Long trialId) {
-		ArrayList<SelectItem> types;
-		Collection<JobTypeVO> typeVOs = null;
+	/**
+	 * The job types of a module, sorted by category (types without a category last), within a category by id.
+	 */
+	public static ArrayList<JobTypeVO> getAvailableJobTypes(JobModule module, Long typeId, Long trialId) {
+		ArrayList<JobTypeVO> types = new ArrayList<JobTypeVO>();
 		if (module != null) {
 			try {
-				typeVOs = getServiceLocator().getSelectionSetService().getJobTypes(getAuthentication(), module, typeId, trialId);
+				types.addAll(getServiceLocator().getSelectionSetService().getJobTypes(getAuthentication(), module, typeId, trialId));
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			} catch (AuthenticationException e) {
 				publishException(e);
 			}
 		}
-		if (typeVOs != null) {
-			types = new ArrayList<SelectItem>(typeVOs.size());
-			Iterator<JobTypeVO> it = typeVOs.iterator();
-			while (it.hasNext()) {
-				JobTypeVO typeVO = it.next();
-				types.add(new SelectItem(typeVO.getId().toString(), typeVO.getName()));
+		// stable sort: the service lists the types by id
+		Collections.sort(types, new Comparator<JobTypeVO>() {
+
+			@Override
+			public int compare(JobTypeVO a, JobTypeVO b) {
+				int ca = a.getCategory() != null ? a.getCategory().ordinal() : Integer.MAX_VALUE;
+				int cb = b.getCategory() != null ? b.getCategory().ordinal() : Integer.MAX_VALUE;
+				return Integer.compare(ca, cb);
 			}
-		} else {
-			types = new ArrayList<SelectItem>();
-		}
+		});
 		return types;
 	}
 

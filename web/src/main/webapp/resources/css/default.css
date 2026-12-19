@@ -68,6 +68,21 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	margin: 0;
 }
 
+/* job type groups (job type categories): a heading above each group's grid */
+.ctsms-job-type-group-header {
+	font-weight: bold;
+	margin: 6px 0 2px 0;
+}
+
+.ctsms-job-type-group-header:first-child {
+	margin-top: 0;
+}
+
+/* job types defined for this trial only */
+.ctsms-job-type-trial {
+	font-style: italic;
+}
+
 .ui-selectmanycheckbox,
 .ui-selectmanycheckbox tr,
 .ui-selectmanycheckbox td {
