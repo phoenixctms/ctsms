@@ -133,11 +133,6 @@ public class StaffSearchBean extends SearchBeanBase {
 	}
 
 	@Override
-	public String getQueryResultTitle() {
-		return getQueryResultTitle(staffResultModel.getRowCount());
-	}
-
-	@Override
 	protected String getResultItemLabel() {
 		return Messages.getString(MessageCodes.SEARCH_RESULT_STAFF_ITEM_LABEL);
 	}

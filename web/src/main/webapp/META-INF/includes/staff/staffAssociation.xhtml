@@ -41,8 +41,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="3" cellpadding="0"
 										columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-										<h:outputText
-											value="#{staffAssociationBean.accountModel.rowCount} #{stafflabels.staff_association_account_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{staffAssociationBean.accountModel.rowCount}" />
+											<h:outputText value=" #{stafflabels.staff_association_account_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshAccount}"
@@ -114,8 +116,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="3" cellpadding="0"
 										columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-										<h:outputText
-											value="#{staffAssociationBean.ownershipInventoryModel.rowCount} #{stafflabels.staff_association_ownershipinventory_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{staffAssociationBean.ownershipInventoryModel.rowCount}" />
+											<h:outputText value=" #{stafflabels.staff_association_ownershipinventory_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshOwnershipInventory}"
@@ -194,8 +198,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="4" cellpadding="0"
 										columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column,ctsms-datatable-header-button-column">
-										<h:outputText
-											value="#{staffAssociationBean.onBehalfOfInventoryBookingModel.rowCount} #{stafflabels.staff_association_inventorybooking_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{staffAssociationBean.onBehalfOfInventoryBookingModel.rowCount}" />
+											<h:outputText value=" #{stafflabels.staff_association_inventorybooking_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton type="button"
 											title="#{labels.open_table_columns_dialog_button_label}"
@@ -354,8 +360,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="3" cellpadding="0"
 										columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-										<h:outputText
-											value="#{staffAssociationBean.responsiblePersonMaintenanceModel.rowCount} #{stafflabels.staff_association_responsiblepersonmaintenanceitems_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{staffAssociationBean.responsiblePersonMaintenanceModel.rowCount}" />
+											<h:outputText value=" #{stafflabels.staff_association_responsiblepersonmaintenanceitems_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshResponsiblePersonMaintenance}"
@@ -399,8 +407,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="3" cellpadding="0"
 										columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-										<h:outputText
-											value="#{staffAssociationBean.companyContactMaintenanceModel.rowCount} #{stafflabels.staff_association_companycontactmaintenanceitems_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{staffAssociationBean.companyContactMaintenanceModel.rowCount}" />
+											<h:outputText value=" #{stafflabels.staff_association_companycontactmaintenanceitems_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshCompanyContactMaintenance}"
@@ -444,8 +454,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="3" cellpadding="0"
 										columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-										<h:outputText
-											value="#{staffAssociationBean.originatorInventoryStatusModel.rowCount} #{stafflabels.staff_association_originatorinventorystatus_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{staffAssociationBean.originatorInventoryStatusModel.rowCount}" />
+											<h:outputText value=" #{stafflabels.staff_association_originatorinventorystatus_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshOriginatorInventoryStatus}"
@@ -522,8 +534,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="3" cellpadding="0"
 										columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-										<h:outputText
-											value="#{staffAssociationBean.addresseeInventoryStatusModel.rowCount} #{stafflabels.staff_association_addresseeinventorystatus_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{staffAssociationBean.addresseeInventoryStatusModel.rowCount}" />
+											<h:outputText value=" #{stafflabels.staff_association_addresseeinventorystatus_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshAddresseeInventoryStatus}"
@@ -600,8 +614,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="3" cellpadding="0"
 										columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-										<h:outputText
-											value="#{staffAssociationBean.institutionCourseModel.rowCount} #{stafflabels.staff_association_institutioncourses_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{staffAssociationBean.institutionCourseModel.rowCount}" />
+											<h:outputText value=" #{stafflabels.staff_association_institutioncourses_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshInstitutionCourse}"
@@ -680,8 +696,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="3" cellpadding="0"
 										columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-										<h:outputText
-											value="#{staffAssociationBean.institutionCvPositionModel.rowCount} #{stafflabels.staff_association_institutioncvpositions_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{staffAssociationBean.institutionCvPositionModel.rowCount}" />
+											<h:outputText value=" #{stafflabels.staff_association_institutioncvpositions_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshInstitutionCvPosition}"
@@ -798,8 +816,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="3" cellpadding="0"
 										columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-										<h:outputText
-											value="#{staffAssociationBean.lectureModel.rowCount} #{stafflabels.staff_association_lectures_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{staffAssociationBean.lectureModel.rowCount}" />
+											<h:outputText value=" #{stafflabels.staff_association_lectures_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshLecture}"
@@ -880,8 +900,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="4" cellpadding="0"
 										columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column,ctsms-datatable-header-button-column">
-										<h:outputText
-											value="#{staffAssociationBean.trialMembershipModel.rowCount} #{stafflabels.staff_association_trial_membership_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{staffAssociationBean.trialMembershipModel.rowCount}" />
+											<h:outputText value=" #{stafflabels.staff_association_trial_membership_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton type="button"
 											title="#{labels.open_table_columns_dialog_button_label}"
@@ -1009,8 +1031,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="3" cellpadding="0"
 										columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-										<h:outputText
-											value="#{staffAssociationBean.patientModel.rowCount} #{stafflabels.staff_association_patients_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{staffAssociationBean.patientModel.rowCount}" />
+											<h:outputText value=" #{stafflabels.staff_association_patients_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton process="@this"
 											actionListener="#{staffAssociationBean.refreshPatient}"

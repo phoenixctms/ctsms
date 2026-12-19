@@ -212,11 +212,6 @@ public class ProbandSearchBean extends SearchBeanBase {
 	}
 
 	@Override
-	public String getQueryResultTitle() {
-		return getQueryResultTitle(probandResultModel.getRowCount());
-	}
-
-	@Override
 	protected String getResultItemLabel() {
 		return Messages.getString(MessageCodes.SEARCH_RESULT_PROBAND_ITEM_LABEL);
 	}

@@ -55,7 +55,7 @@ public final class JournalResource {
 	public Page<JournalEntryOutVO> getCourseJournal(@Context UriInfo uriInfo)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		PSFUriPart psf;
-		return new Page<JournalEntryOutVO>(WebUtil.getServiceLocator().getJournalService().getJournal(auth, JournalModule.COURSE_JOURNAL, null, psf = new PSFUriPart(uriInfo)),
+		return new Page<JournalEntryOutVO>(WebUtil.getServiceLocator().getJournalService().getJournal(auth, JournalModule.COURSE_JOURNAL, null, false, psf = new PSFUriPart(uriInfo)),
 				psf);
 	}
 
@@ -65,7 +65,7 @@ public final class JournalResource {
 	public Page<JournalEntryOutVO> getCriteriaJournal(@Context UriInfo uriInfo)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		PSFUriPart psf;
-		return new Page<JournalEntryOutVO>(WebUtil.getServiceLocator().getJournalService().getJournal(auth, JournalModule.CRITERIA_JOURNAL, null, psf = new PSFUriPart(uriInfo)),
+		return new Page<JournalEntryOutVO>(WebUtil.getServiceLocator().getJournalService().getJournal(auth, JournalModule.CRITERIA_JOURNAL, null, false, psf = new PSFUriPart(uriInfo)),
 				psf);
 	}
 
@@ -76,7 +76,7 @@ public final class JournalResource {
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		PSFUriPart psf;
 		return new Page<JournalEntryOutVO>(
-				WebUtil.getServiceLocator().getJournalService().getJournal(auth, JournalModule.INPUT_FIELD_JOURNAL, null, psf = new PSFUriPart(uriInfo)), psf);
+				WebUtil.getServiceLocator().getJournalService().getJournal(auth, JournalModule.INPUT_FIELD_JOURNAL, null, false, psf = new PSFUriPart(uriInfo)), psf);
 	}
 
 	@GET
@@ -85,7 +85,7 @@ public final class JournalResource {
 	public Page<JournalEntryOutVO> getInventoryJournal(@Context UriInfo uriInfo)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		PSFUriPart psf;
-		return new Page<JournalEntryOutVO>(WebUtil.getServiceLocator().getJournalService().getJournal(auth, JournalModule.INVENTORY_JOURNAL, null, psf = new PSFUriPart(uriInfo)),
+		return new Page<JournalEntryOutVO>(WebUtil.getServiceLocator().getJournalService().getJournal(auth, JournalModule.INVENTORY_JOURNAL, null, false, psf = new PSFUriPart(uriInfo)),
 				psf);
 	}
 
@@ -102,7 +102,7 @@ public final class JournalResource {
 	public Page<JournalEntryOutVO> getMassMailJournal(@Context UriInfo uriInfo)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		PSFUriPart psf;
-		return new Page<JournalEntryOutVO>(WebUtil.getServiceLocator().getJournalService().getJournal(auth, JournalModule.MASS_MAIL_JOURNAL, null, psf = new PSFUriPart(uriInfo)),
+		return new Page<JournalEntryOutVO>(WebUtil.getServiceLocator().getJournalService().getJournal(auth, JournalModule.MASS_MAIL_JOURNAL, null, false, psf = new PSFUriPart(uriInfo)),
 				psf);
 	}
 
@@ -112,7 +112,7 @@ public final class JournalResource {
 	public Page<JournalEntryOutVO> getProbandJournal(@Context UriInfo uriInfo)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		PSFUriPart psf;
-		return new Page<JournalEntryOutVO>(WebUtil.getServiceLocator().getJournalService().getJournal(auth, JournalModule.PROBAND_JOURNAL, null, psf = new PSFUriPart(uriInfo)),
+		return new Page<JournalEntryOutVO>(WebUtil.getServiceLocator().getJournalService().getJournal(auth, JournalModule.PROBAND_JOURNAL, null, false, psf = new PSFUriPart(uriInfo)),
 				psf);
 	}
 
@@ -122,7 +122,7 @@ public final class JournalResource {
 	public Page<JournalEntryOutVO> getStaffJournal(@Context UriInfo uriInfo)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		PSFUriPart psf;
-		return new Page<JournalEntryOutVO>(WebUtil.getServiceLocator().getJournalService().getJournal(auth, JournalModule.STAFF_JOURNAL, null, psf = new PSFUriPart(uriInfo)), psf);
+		return new Page<JournalEntryOutVO>(WebUtil.getServiceLocator().getJournalService().getJournal(auth, JournalModule.STAFF_JOURNAL, null, false, psf = new PSFUriPart(uriInfo)), psf);
 	}
 
 	@GET
@@ -131,7 +131,7 @@ public final class JournalResource {
 	public Page<JournalEntryOutVO> getTrialJournal(@Context UriInfo uriInfo)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		PSFUriPart psf;
-		return new Page<JournalEntryOutVO>(WebUtil.getServiceLocator().getJournalService().getJournal(auth, JournalModule.TRIAL_JOURNAL, null, psf = new PSFUriPart(uriInfo)), psf);
+		return new Page<JournalEntryOutVO>(WebUtil.getServiceLocator().getJournalService().getJournal(auth, JournalModule.TRIAL_JOURNAL, null, false, psf = new PSFUriPart(uriInfo)), psf);
 	}
 
 	@GET
@@ -140,7 +140,7 @@ public final class JournalResource {
 	public Page<JournalEntryOutVO> getUserJournal(@Context UriInfo uriInfo)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		PSFUriPart psf;
-		return new Page<JournalEntryOutVO>(WebUtil.getServiceLocator().getJournalService().getJournal(auth, JournalModule.USER_JOURNAL, null, psf = new PSFUriPart(uriInfo)), psf);
+		return new Page<JournalEntryOutVO>(WebUtil.getServiceLocator().getJournalService().getJournal(auth, JournalModule.USER_JOURNAL, null, false, psf = new PSFUriPart(uriInfo)), psf);
 	}
 
 	@GET

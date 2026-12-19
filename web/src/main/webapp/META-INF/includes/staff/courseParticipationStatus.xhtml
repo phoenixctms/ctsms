@@ -43,8 +43,10 @@
 					<f:facet name="header">
 						<h:panelGrid columns="5" cellpadding="0"
 							columnClasses="ctsms-datatable-header-text-column,ctsms-datatable-header-label-for-column,ctsms-datatable-header-input-column,ctsms-datatable-header-button-column,ctsms-datatable-header-button-column">
-							<h:outputText
-								value="#{courseParticipationStatusBean.statusEntryModel.rowCount} #{stafflabels.course_participation_status_courseparticipationstatus_list_header}" />
+							<h:panelGroup>
+								<h:outputText styleClass="ctsms-datatable-row-count" value="#{courseParticipationStatusBean.statusEntryModel.rowCount}" />
+								<h:outputText value=" #{stafflabels.course_participation_status_courseparticipationstatus_list_header}" />
+							</h:panelGroup>
 							
 							<h:outputLabel for="courseparticipationstatus_list_collisions_filter"
 								value="#{stafflabels.course_participation_status_courseparticipationstatus_list_collisions_filter_label}" />

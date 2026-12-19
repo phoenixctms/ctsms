@@ -98,8 +98,10 @@
 						rowStyleClass="#{summary.vo.proband.deferredDelete ? 'ctsms-strikethrough' : ''} #{applicationScopeBean.probandListStatusToColor(summary.vo.listEntry.lastStatus)}#{rowBgColorAlpha}">
 						<p:ajax event="page" listener="#{reimbursementsBean.probandMoneyTransferSummaryModel.handlePageChanged}" />
 						<f:facet name="header">
-							<h:outputText
-								value="#{reimbursementsBean.probandMoneyTransferSummaryModel.rowCount} #{triallabels.reimbursements_proband_money_transfer_summary_list_header}" />
+							<h:panelGroup>
+								<h:outputText styleClass="ctsms-datatable-row-count" value="#{reimbursementsBean.probandMoneyTransferSummaryModel.rowCount}" />
+								<h:outputText value=" #{triallabels.reimbursements_proband_money_transfer_summary_list_header}" />
+							</h:panelGroup>
 						</f:facet>
 						<p:column style="width:16px;">
 							<p:rowToggler />
@@ -310,8 +312,10 @@
 						rowStyleClass="#{summary.vo.proband.deferredDelete ? 'ctsms-strikethrough' : ''}">
 						<p:ajax event="page" listener="#{reimbursementsBean.probandMoneyTransferNoParticipationSummaryModel.handlePageChanged}" />
 						<f:facet name="header">
-							<h:outputText
-								value="#{reimbursementsBean.probandMoneyTransferNoParticipationSummaryModel.rowCount} #{triallabels.reimbursements_proband_money_transfer_no_participation_summary_list_header}" />
+							<h:panelGroup>
+								<h:outputText styleClass="ctsms-datatable-row-count" value="#{reimbursementsBean.probandMoneyTransferNoParticipationSummaryModel.rowCount}" />
+								<h:outputText value=" #{triallabels.reimbursements_proband_money_transfer_no_participation_summary_list_header}" />
+							</h:panelGroup>
 						</f:facet>
 						<p:column style="width:16px;">
 							<p:rowToggler />

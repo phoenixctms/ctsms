@@ -58,7 +58,10 @@
 							<h:panelGrid columns="3" cellpadding="0"
 								columnClasses="ctsms-datatable-header-text-column,ctsms-datatable-header-label-for-column,ctsms-datatable-header-input-column">
 							
-								<h:outputText value="#{teamMemberPickerBean.teamMemberModel.rowCount} #{triallabels.team_member_picker_team_member_list_header}" />
+								<h:panelGroup>
+									<h:outputText styleClass="ctsms-datatable-row-count" value="#{teamMemberPickerBean.teamMemberModel.rowCount}" />
+									<h:outputText value=" #{triallabels.team_member_picker_team_member_list_header}" />
+								</h:panelGroup>
 							
 								<h:outputLabel for="team_member_list_collisions_filter"
 									value="#{triallabels.team_member_picker_team_member_list_collisions_filter_label}" />

@@ -38,8 +38,10 @@
 					<p:ajax event="rowSelect"
 						update=":tabView:lecturer_form:lecturer_input" />
 					<f:facet name="header">
-						<h:outputText
-							value="#{lecturerBean.lecturerModel.rowCount} #{courselabels.lecturer_lecturer_list_header}" />
+						<h:panelGroup>
+							<h:outputText styleClass="ctsms-datatable-row-count" value="#{lecturerBean.lecturerModel.rowCount}" />
+							<h:outputText value=" #{courselabels.lecturer_lecturer_list_header}" />
+						</h:panelGroup>
 					</f:facet>
 					<p:column sortBy="#{lecturer.vo.id}">
 						<f:facet name="header">

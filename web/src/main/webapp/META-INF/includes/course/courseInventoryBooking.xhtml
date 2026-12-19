@@ -41,8 +41,10 @@
 
 						<h:panelGrid columns="4" cellpadding="0"
 							columnClasses="ctsms-datatable-header-text-column,ctsms-datatable-header-label-for-column,ctsms-datatable-header-input-column,ctsms-datatable-header-button-column">
-							<h:outputText
-								value="#{courseInventoryBookingBean.bookingModel.rowCount} #{courselabels.course_inventory_booking_inventorybooking_list_header}" />
+							<h:panelGroup>
+								<h:outputText styleClass="ctsms-datatable-row-count" value="#{courseInventoryBookingBean.bookingModel.rowCount}" />
+								<h:outputText value=" #{courselabels.course_inventory_booking_inventorybooking_list_header}" />
+							</h:panelGroup>
 
 							<h:outputLabel for="inventorybooking_list_collisions_filter"
 								value="#{courselabels.course_inventory_booking_inventorybooking_list_collisions_filter_label}" />

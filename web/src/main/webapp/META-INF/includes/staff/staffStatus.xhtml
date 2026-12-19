@@ -40,8 +40,10 @@
 						<h:panelGrid columns="3" cellpadding="0"
 							columnClasses="ctsms-datatable-header-text-column,ctsms-datatable-header-label-for-column,ctsms-datatable-header-input-column">
 		
-							<h:outputText
-								value="#{staffStatusBean.statusEntryModel.rowCount} #{stafflabels.staff_status_staffstatus_list_header}" />
+							<h:panelGroup>
+								<h:outputText styleClass="ctsms-datatable-row-count" value="#{staffStatusBean.statusEntryModel.rowCount}" />
+								<h:outputText value=" #{stafflabels.staff_status_staffstatus_list_header}" />
+							</h:panelGroup>
 								
 							<h:outputLabel for="staffstatus_list_collisions_filter"
 								value="#{stafflabels.staff_status_staffstatus_list_collisions_filter_label}" />

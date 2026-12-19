@@ -38,8 +38,10 @@
 					<p:ajax event="rowSelect"
 						update=":tabView:staffcontactdetail_form:staffcontactdetail_input" />
 					<f:facet name="header">
-						<h:outputText
-							value="#{staffContactDetailBean.contactDetailValueModel.rowCount} #{stafflabels.staff_contact_detail_staffcontactdetail_list_header}" />
+						<h:panelGroup>
+							<h:outputText styleClass="ctsms-datatable-row-count" value="#{staffContactDetailBean.contactDetailValueModel.rowCount}" />
+							<h:outputText value=" #{stafflabels.staff_contact_detail_staffcontactdetail_list_header}" />
+						</h:panelGroup>
 					</f:facet>
 					<p:column sortBy="#{contactDetailValue.vo.id}">
 						<f:facet name="header">

@@ -39,12 +39,14 @@
 					columns="6"
 					cellpadding="0"
 					columnClasses="ctsms-bookingduration-header-text-column,ctsms-bookingduration-header-timespan-column,ctsms-bookingduration-header-text-column,ctsms-bookingduration-header-calendar-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-					<h:outputText
-						rendered="#{showInventory}"
-						value="#{bookingDurationSummaryModel.allRowCount} #{labels.booking_duration_summary_inventory_table_header} " />
-					<h:outputText
-						rendered="#{showProband or showCourse or showTrial}"
-						value="#{bookingDurationSummaryModel.allRowCount} #{labels.booking_duration_summary_proband_course_trial_table_header} " />
+					<h:panelGroup rendered="#{showInventory}">
+						<h:outputText styleClass="ctsms-datatable-row-count" value="#{bookingDurationSummaryModel.allRowCount}" />
+						<h:outputText value=" #{labels.booking_duration_summary_inventory_table_header} " />
+					</h:panelGroup>
+					<h:panelGroup rendered="#{showProband or showCourse or showTrial}">
+						<h:outputText styleClass="ctsms-datatable-row-count" value="#{bookingDurationSummaryModel.allRowCount}" />
+						<h:outputText value=" #{labels.booking_duration_summary_proband_course_trial_table_header} " />
+					</h:panelGroup>
 					<h:panelGroup>
 						<h:panelGroup>
 							<p:calendar

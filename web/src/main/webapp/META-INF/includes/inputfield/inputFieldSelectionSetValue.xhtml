@@ -43,8 +43,10 @@
 					<p:ajax event="rowSelect"
 						update=":tabView:inputfieldselectionsetvalue_form:selectionsetvalue_input" />
 					<f:facet name="header">
-						<h:outputText
-							value="#{selectionSetValueBean.selectionSetValueModel.rowCount} #{inputfieldlabels.input_field_selection_set_value_selectionsetvalue_list_header}" />
+						<h:panelGroup>
+							<h:outputText styleClass="ctsms-datatable-row-count" value="#{selectionSetValueBean.selectionSetValueModel.rowCount}" />
+							<h:outputText value=" #{inputfieldlabels.input_field_selection_set_value_selectionsetvalue_list_header}" />
+						</h:panelGroup>
 					</f:facet>
 					<p:column sortBy="#{selectionSetValue.vo.id}">
 						<f:facet name="header">

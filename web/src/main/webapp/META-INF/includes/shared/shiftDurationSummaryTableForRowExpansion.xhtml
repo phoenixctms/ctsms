@@ -28,12 +28,14 @@
 			value="#{shiftDurationSummaryModel.allRows}"
 			var="shiftDurationSummaryDetail">
 			<f:facet name="header">
-				<h:outputText
-					rendered="#{showTrials}"
-					value="#{shiftDurationSummaryModel.allRowCount} #{labels.shift_duration_summary_staff_table_header} " />
-				<h:outputText
-					rendered="#{showStaff}"
-					value="#{shiftDurationSummaryModel.allRowCount} #{labels.shift_duration_summary_trial_table_header} " />
+				<h:panelGroup rendered="#{showTrials}">
+					<h:outputText styleClass="ctsms-datatable-row-count" value="#{shiftDurationSummaryModel.allRowCount}" />
+					<h:outputText value=" #{labels.shift_duration_summary_staff_table_header} " />
+				</h:panelGroup>
+				<h:panelGroup rendered="#{showStaff}">
+					<h:outputText styleClass="ctsms-datatable-row-count" value="#{shiftDurationSummaryModel.allRowCount}" />
+					<h:outputText value=" #{labels.shift_duration_summary_trial_table_header} " />
+				</h:panelGroup>
 				<h:outputText value=" " />
 				<h:panelGroup>
 					<p:calendar

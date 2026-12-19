@@ -87,8 +87,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="3" cellpadding="0"
 										columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-										<h:outputText
-											value="#{trialAssociationBean.trialCourseModel.rowCount} #{triallabels.trial_association_courses_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{trialAssociationBean.trialCourseModel.rowCount}" />
+											<h:outputText value=" #{triallabels.trial_association_courses_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton process="@this"
 											actionListener="#{trialAssociationBean.refreshTrialCourses}"
@@ -179,8 +181,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="3" cellpadding="0"
 										columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-										<h:outputText
-											value="#{trialAssociationBean.trialMassMailModel.rowCount} #{triallabels.trial_association_massmails_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{trialAssociationBean.trialMassMailModel.rowCount}" />
+											<h:outputText value=" #{triallabels.trial_association_massmails_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton process="@this"
 											actionListener="#{trialAssociationBean.refreshTrialMassMails}"
@@ -714,8 +718,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="3" cellpadding="0"
 										columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-										<h:outputText
-											value="#{trialAssociationBean.randomizationListCodeModel.rowCount} #{triallabels.trial_association_randomizationlistcodes_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{trialAssociationBean.randomizationListCodeModel.rowCount}" />
+											<h:outputText value=" #{triallabels.trial_association_randomizationlistcodes_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton process="@this"
 											actionListener="#{trialAssociationBean.refreshRandomizationListCodes}"

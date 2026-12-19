@@ -39,8 +39,10 @@
 					<p:ajax event="rowSelect"
 						update=":tabView:randomizationlist_form:randomizationlist_input" />
 					<f:facet name="header">
-						<h:outputText
-							value="#{randomizationListBean.randomizationListModel.rowCount} #{triallabels.randomizationlist_randomizationlist_list_header}" />
+						<h:panelGroup>
+							<h:outputText styleClass="ctsms-datatable-row-count" value="#{randomizationListBean.randomizationListModel.rowCount}" />
+							<h:outputText value=" #{triallabels.randomizationlist_randomizationlist_list_header}" />
+						</h:panelGroup>
 					</f:facet>
 					<p:column sortBy="#{stratificationRandomizationList.vo.id}">
 						<f:facet name="header">

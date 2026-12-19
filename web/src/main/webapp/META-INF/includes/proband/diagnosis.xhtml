@@ -37,8 +37,10 @@
 					<p:ajax event="rowSelect"
 						update=":tabView:diagnosis_form:diagnosis_input" />
 					<f:facet name="header">
-						<h:outputText
-							value="#{diagnosisBean.diagnosisModel.rowCount} #{probandlabels.diagnosis_list_header}" />
+						<h:panelGroup>
+							<h:outputText styleClass="ctsms-datatable-row-count" value="#{diagnosisBean.diagnosisModel.rowCount}" />
+							<h:outputText value=" #{probandlabels.diagnosis_list_header}" />
+						</h:panelGroup>
 					</f:facet>
 					<p:column sortBy="#{diagnosis.vo.id}">
 						<f:facet name="header">

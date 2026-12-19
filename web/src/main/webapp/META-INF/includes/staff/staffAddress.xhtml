@@ -37,8 +37,10 @@
 					<p:ajax event="rowSelect"
 						update=":tabView:staffaddress_form:staffaddress_input" />
 					<f:facet name="header">
-						<h:outputText
-							value="#{staffAddressBean.addressModel.rowCount} #{stafflabels.staff_address_staffaddress_list_header}" />
+						<h:panelGroup>
+							<h:outputText styleClass="ctsms-datatable-row-count" value="#{staffAddressBean.addressModel.rowCount}" />
+							<h:outputText value=" #{stafflabels.staff_address_staffaddress_list_header}" />
+						</h:panelGroup>
 					</f:facet>
 					<p:column sortBy="#{address.vo.id}">
 						<f:facet name="header">

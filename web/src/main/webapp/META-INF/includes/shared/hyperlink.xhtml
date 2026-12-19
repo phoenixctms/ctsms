@@ -32,8 +32,10 @@
 				<p:ajax event="rowSelect"
 					update="#{namingContainer}:hyperlink_input" />
 				<f:facet name="header">
-					<h:outputText
-						value="#{hyperlinkBean.hyperlinkModel.rowCount} #{labels.hyperlink_hyperlink_list_header}" />
+					<h:panelGroup>
+						<h:outputText styleClass="ctsms-datatable-row-count" value="#{hyperlinkBean.hyperlinkModel.rowCount}" />
+						<h:outputText value=" #{labels.hyperlink_hyperlink_list_header}" />
+					</h:panelGroup>
 				</f:facet>
 				<p:column sortBy="#{hyperlink.vo.id}">
 					<f:facet name="header">

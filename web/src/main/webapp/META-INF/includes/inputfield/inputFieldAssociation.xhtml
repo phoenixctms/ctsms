@@ -44,8 +44,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="4" cellpadding="0"
 										columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column,ctsms-datatable-header-button-column">
-										<h:outputText
-											value="#{inputFieldAssociationBean.probandListEntryTagUsageModel.rowCount} #{inputfieldlabels.input_field_association_probandlistentrytag_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{inputFieldAssociationBean.probandListEntryTagUsageModel.rowCount}" />
+											<h:outputText value=" #{inputfieldlabels.input_field_association_probandlistentrytag_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton type="button"
 											title="#{labels.open_table_columns_dialog_button_label}"
@@ -186,8 +188,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="4" cellpadding="0"
 										columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column,ctsms-datatable-header-button-column">
-										<h:outputText
-											value="#{inputFieldAssociationBean.inquiryUsageModel.rowCount} #{inputfieldlabels.input_field_association_inquiry_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{inputFieldAssociationBean.inquiryUsageModel.rowCount}" />
+											<h:outputText value=" #{inputfieldlabels.input_field_association_inquiry_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton type="button"
 											title="#{labels.open_table_columns_dialog_button_label}"
@@ -377,8 +381,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="4" cellpadding="0"
 										columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column,ctsms-datatable-header-button-column">
-										<h:outputText
-											value="#{inputFieldAssociationBean.ecrfFieldUsageModel.rowCount} #{inputfieldlabels.input_field_association_ecrffield_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{inputFieldAssociationBean.ecrfFieldUsageModel.rowCount}" />
+											<h:outputText value=" #{inputfieldlabels.input_field_association_ecrffield_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton type="button"
 											title="#{labels.open_table_columns_dialog_button_label}"
