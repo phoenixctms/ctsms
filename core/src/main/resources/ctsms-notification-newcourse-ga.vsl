@@ -1,0 +1,27 @@
+A chara (ball den láthair $course_department),
+
+seo fógra faoin teagmhas seo a leanas:
+
+   $type
+
+   • Cúrsa:                        $course_name
+   • Teideal CV an chúrsa:         $course_cvtitle
+   • Láthair an chúrsa:            $course_department
+   • Catagóir an chúrsa:           $course_category
+
+   • Tús an chúrsa:                $course_start
+   • Deireadh an chúrsa:           $course_stop
+   • Spriocdháta rannpháirtíochta: $course_participationdeadline
+
+Cláraigh don chúrsa seo:
+
+   $http_base_url/staff/upcomingCourseOverview.jsf
+
+Go raibh maith agat!
+
+Ríomhphost uathoibríoch ón gcóras é seo (cruthaithe: $generated_on); d'fhéadfadh sé a bheith as dáta faoin am seo. Ná freagair é.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Ásc: $instance_name

@@ -1,0 +1,30 @@
+A chara (ball d'fhoireann na trialach $visitscheduleitem_trial_name nó ball den láthair $probandstatusentry_proband_department),
+
+seo fógra faoin teagmhas seo a leanas:
+
+   $type
+
+   • Ábhar:              #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+
+   • Láthair an ábhair:  $probandstatusentry_proband_department
+   • Catagóir an ábhair: $probandstatusentry_proband_category
+
+   • Cineál stádais:     $probandstatusentry_type
+   • Stádas ó:           $probandstatusentry_start
+   • Stádas go:          $probandstatusentry_stop
+
+   • Triail:             $visitscheduleitem_trial_name
+   • Cuairt:             $visitscheduleitem_name
+   • Cuairt ó:           $visitscheduleitem_start
+   • Cuairt go:          $visitscheduleitem_stop
+
+Ullmhaigh agus/nó déan an beart cuí, le do thoil.
+
+Go raibh maith agat!
+
+Ríomhphost uathoibríoch ón gcóras é seo (cruthaithe: $generated_on); d'fhéadfadh sé a bheith as dáta faoin am seo. Ná freagair é.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Ásc: $instance_name

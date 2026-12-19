@@ -1,0 +1,41 @@
+A chara ($user_identity_firstname),
+
+#if($new_user)cruthaíodh#{else}athraíodh#end do chuntas ${application.abbreviation}.
+
+   • Ainm úsáideora: $user_name
+#if($local_auth_method)
+#if($new_user)
+   • Cuirfidh riarthóir an pasfhocal iarbhír in iúl duit.
+#else
+   • Níl an pasfhocal athraithe.
+#end
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
+   • Is é do phasfhocal MUG an pasfhocal le húsáid.
+#else
+   • Logáil isteach ar an leathanach logála isteach tríd an soláthraí aitheantais “$auth_provider_name”.
+#end
+
+#if($new_user)
+Nuair a logálann tú isteach den chéad uair, cuir isteach an pasfhocal a thug an riarthóir duit mar an “pasfhocal áitiúil” éigeantach.
+#else
+Nuair a logálann tú isteach an chéad uair eile, cuir isteach do phasfhocal reatha mar an “pasfhocal áitiúil” éigeantach.
+#end
+#end
+
+#if($new_user)
+Tá an córas ar fáil ag an seoladh thíos:
+
+   $http_base_url
+
+#end
+TÁBHACHTACH: Leis an gcuntas seo is féidir leat faisnéis phearsanta inaitheanta a léamh faoi ábhair a chláraigh úsáideoirí na láthaire “$user_department”. Chun príobháideachas sonraí a choimeád, ní mór dintiúir an chuntais a choimeád faoi rún. Ní iarrfar ort choíche dintiúir a thabhairt trí ríomhphost ná ar fhreastalaithe seachas “$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end”.
+
+Go raibh maith agat!
+
+Ríomhphost uathoibríoch ón gcóras é seo (cruthaithe: $generated_on); d'fhéadfadh sé a bheith as dáta faoin am seo. Ná freagair é.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Ásc: $instance_name

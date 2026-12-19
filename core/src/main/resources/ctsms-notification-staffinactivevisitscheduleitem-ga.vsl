@@ -1,0 +1,33 @@
+A chara (ball d'fhoireann na trialach $visitscheduleitem_trial_name nó maoirseoir an bhaill phearsanra $staff_name),
+
+seo fógra faoin teagmhas seo a leanas:
+
+   $type
+
+   • Triail:    $visitscheduleitem_trial_name
+   • Cuairt:    $visitscheduleitem_name
+#if($visit_schedule_item_day_date)
+   • Dáta:      $visit_schedule_item_day_date
+#else
+   • Cuairt ó:  $visitscheduleitem_start
+   • Cuairt go: $visitscheduleitem_stop
+#end
+
+   • Teorainn:  $inactive_staff_limit
+
+Fostaithe nach bhfuil ar fáil ($inactive_staff.size()):
+
+#foreach($employee in $inactive_staff)
+   • $employee.name
+#end
+
+Ullmhaigh agus/nó déan an beart cuí, le do thoil.
+
+Go raibh maith agat!
+
+Ríomhphost uathoibríoch ón gcóras é seo (cruthaithe: $generated_on); d'fhéadfadh sé a bheith as dáta faoin am seo. Ná freagair é.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Ásc: $instance_name

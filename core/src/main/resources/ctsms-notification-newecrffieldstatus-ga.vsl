@@ -1,0 +1,58 @@
+A chara (ball d'fhoireann na trialach $ecrffieldstatusentry_listentry_trial_name nó ball den láthair $ecrffieldstatusentry_listentry_trial_department),
+
+seo fógra faoin teagmhas seo a leanas:
+
+   $type
+
+   • Triail:                            $ecrffieldstatusentry_listentry_trial_name
+   • Láthair na trialach:               $ecrffieldstatusentry_listentry_trial_department
+   • Ábhar:                             #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
+
+   • eCRF:                              $ecrf_repeat_name
+#if($notification.ecrfFieldStatusEntry.listEntry.group)
+   • Grúpa ábhar:                       $notification.ecrfFieldStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfFieldStatusEntry.visit)
+   • Cuairt:                            $notification.ecrfFieldStatusEntry.visit.title
+#end
+   • Rannán eCRF:                       $ecrffieldstatusentry_ecrffield_section
+   • Réimse ionchuir:                   ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
+#if($notification.ecrfFieldStatusEntry.ecrfField.series)
+   • Innéacs:                           $ecrffieldstatusentry_index
+#end
+
+   • Stádas an iarratais ar shoiléiriú: $ecrffieldstatusentry_status
+
+   • Athraithe ag:                      #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
+
+
+Trácht:
+
+$ecrffieldstatusentry_comment
+
+#if(${index_field_log.size()} > 0)Stair:
+
+#foreach($log in $index_field_log)
+#if(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldStatusEntryOutVO")
+   • $log.status.name: $!log.comment
+#elseif(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO")
+   • sábháilte (#if($string_utils.isEmpty($log.reasonForChange))leagan $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
+#end
+#end
+
+#end#if(!$notification.ecrfFieldStatusEntry.status.resolved)
+Seiceáil an iontráil sonraí chun an t-iarratas ar shoiléiriú a réiteach, le do thoil:
+
+   $http_base_url/shared/ecrfSection.jsf?issueid=$ecrffieldstatusentry_id
+#else
+Tá an t-iarratas ar shoiléiriú dúnta.
+#end
+
+Go raibh maith agat!
+
+Ríomhphost uathoibríoch ón gcóras é seo (cruthaithe: $generated_on); d'fhéadfadh sé a bheith as dáta faoin am seo. Ná freagair é.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Ásc: $instance_name

@@ -1,0 +1,25 @@
+A chara (ball den láthair $probandstatusentry_proband_department),
+
+seo fógra faoin teagmhas seo a leanas:
+
+   $type
+
+   • Ábhar:              #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+
+   • Láthair an ábhair:  $probandstatusentry_proband_department
+   • Catagóir an ábhair: $probandstatusentry_proband_category
+
+   • Cineál:             $probandstatusentry_type
+   • Ó:                  $probandstatusentry_start
+   • Go:                 $probandstatusentry_stop
+
+Ullmhaigh agus/nó déan an beart cuí, le do thoil.
+
+Go raibh maith agat!
+
+Ríomhphost uathoibríoch ón gcóras é seo (cruthaithe: $generated_on); d'fhéadfadh sé a bheith as dáta faoin am seo. Ná freagair é.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Ásc: $instance_name
