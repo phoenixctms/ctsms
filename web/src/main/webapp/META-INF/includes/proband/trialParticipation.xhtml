@@ -42,8 +42,10 @@
 					<f:facet name="header">
 						<h:panelGrid columns="2" cellpadding="0"
 							columnClasses="ctsms-datatable-header-text-column,ctsms-datatable-header-button-column">
-							<h:outputText id="trialparticipation_list_header_text"
-								value="#{trialParticipationBean.probandListEntryModel.rowCount} #{probandlabels.trial_participation_trialparticipation_list_header}" />
+							<h:panelGroup id="trialparticipation_list_header_text">
+								<h:outputText styleClass="ctsms-datatable-row-count" value="#{trialParticipationBean.probandListEntryModel.rowCount}" />
+								<h:outputText value=" #{probandlabels.trial_participation_trialparticipation_list_header}" />
+							</h:panelGroup>
 							<p:commandButton type="button"
 								title="#{labels.open_table_columns_dialog_button_label}"
 								icon="ui-icon ui-icon-wrench"

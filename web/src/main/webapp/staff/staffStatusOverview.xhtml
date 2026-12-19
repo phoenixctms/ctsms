@@ -72,7 +72,10 @@
 								columns="5"
 								cellpadding="0"
 								columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-label-for-column,ctsms-datatable-header-input-column,ctsms-datatable-header-button-column">
-								<h:outputText value="#{staffStatusOverviewBean.staffStatusModel.rowCount} #{stafflabels.staff_status_overview_staffstatus_list_header}" />
+								<h:panelGroup>
+									<h:outputText styleClass="ctsms-datatable-row-count" value="#{staffStatusOverviewBean.staffStatusModel.rowCount}" />
+									<h:outputText value=" #{stafflabels.staff_status_overview_staffstatus_list_header}" />
+								</h:panelGroup>
 								<ui:include src="/META-INF/includes/shared/ajaxStatus.xhtml" />
 								
 								<h:outputLabel for="staffstatus_list_collisions_filter"

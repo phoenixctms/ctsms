@@ -127,8 +127,11 @@
 						rowStyleClass="#{criteria.vo.deferredDelete ? 'ctsms-strikethrough' : ''}">
 						<!-- <p:ajax event="page" listener="#{searchBean.criteriaModel.handlePageChanged}" /> -->
 						<f:facet name="header">
-							<h:outputText
-								value="#{labels.search_criteria_list_header_1} #{empty searchBean.criteriaModel.category ? labels.search_criteria_list_header_2 : searchBean.criteriaModel.category}#{labels.search_criteria_list_header_3} #{searchBean.criteriaModel.rowCount} #{labels.search_criteria_list_header_4}" />
+							<h:panelGroup>
+								<h:outputText value="#{labels.search_criteria_list_header_1} #{empty searchBean.criteriaModel.category ? labels.search_criteria_list_header_2 : searchBean.criteriaModel.category}#{labels.search_criteria_list_header_3} " />
+								<h:outputText styleClass="ctsms-datatable-row-count" value="#{searchBean.criteriaModel.rowCount}" />
+								<h:outputText value=" #{labels.search_criteria_list_header_4}" />
+							</h:panelGroup>
 						</f:facet>
 						<p:column sortBy="#{criteria.vo.id}" style="width:38px;">
 							<f:facet name="header">

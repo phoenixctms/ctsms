@@ -41,7 +41,10 @@
 					event="rowSelect"
 					update="#{namingContainer}:journal_input" />
 				<f:facet name="header">
-					<h:outputText value="#{journalBean.journalEntryModel.rowCount} #{labels.journal_journal_list_header}" />
+					<h:panelGroup>
+						<h:outputText styleClass="ctsms-datatable-row-count" value="#{journalBean.journalEntryModel.rowCount}" />
+						<h:outputText value=" #{labels.journal_journal_list_header}" />
+					</h:panelGroup>
 				</f:facet>
 				<p:column sortBy="#{journalEntry.vo.id}">
 					<f:facet name="header">

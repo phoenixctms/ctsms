@@ -84,8 +84,10 @@
 							<f:facet name="header">
 								<h:panelGrid columns="3" cellpadding="0"
 									columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-									<h:outputText
-										value="#{autoDeletionProbandOverviewBean.autoDeletionProbandModel.rowCount} #{probandlabels.auto_deletion_proband_overview_autodeletionproband_list_header}" />
+									<h:panelGroup>
+										<h:outputText styleClass="ctsms-datatable-row-count" value="#{autoDeletionProbandOverviewBean.autoDeletionProbandModel.rowCount}" />
+										<h:outputText value=" #{probandlabels.auto_deletion_proband_overview_autodeletionproband_list_header}" />
+									</h:panelGroup>
 									<ui:include src="/META-INF/includes/shared/ajaxStatus.xhtml" />
 									<p:commandButton process="@this"
 										actionListener="#{autoDeletionProbandOverviewBean.load}"

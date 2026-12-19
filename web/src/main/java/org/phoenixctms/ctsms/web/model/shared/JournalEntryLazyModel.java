@@ -26,7 +26,9 @@ public class JournalEntryLazyModel extends LazyDataModelBase<JournalEntryOutVO> 
 	protected Collection<JournalEntryOutVO> getLazyResult(PSFVO psf) {
 		if (module != null && entityId != null) {
 			if (psf != null) {
-				psf.setUpdateRowCount(false);
+				// the unfiltered count is the clipped one of updateRowCount(); only a filtered result is counted
+				// on load, so the paginator and the header follow the column filters:
+				psf.setUpdateRowCount(isFiltered(psf));
 			}
 			try {
 				return WebUtil.getServiceLocator().getJournalService().getJournal(WebUtil.getAuthentication(), module, entityId, psf);

@@ -38,8 +38,10 @@
 					<p:ajax event="rowSelect"
 						update=":tabView:probandcontactdetail_form:probandcontactdetail_input" />
 					<f:facet name="header">
-						<h:outputText
-							value="#{probandContactDetailBean.contactDetailValueModel.rowCount} #{probandlabels.proband_contact_detail_probandcontactdetail_list_header}" />
+						<h:panelGroup>
+							<h:outputText styleClass="ctsms-datatable-row-count" value="#{probandContactDetailBean.contactDetailValueModel.rowCount}" />
+							<h:outputText value=" #{probandlabels.proband_contact_detail_probandcontactdetail_list_header}" />
+						</h:panelGroup>
 					</f:facet>
 					<p:column sortBy="#{contactDetailValue.vo.id}">
 						<f:facet name="header">

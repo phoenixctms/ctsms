@@ -36,8 +36,10 @@
 					<p:ajax event="rowSelect"
 						update=":tabView:trialtag_form:trialtag_input" />
 					<f:facet name="header">
-						<h:outputText
-							value="#{trialTagBean.tagValueModel.rowCount} #{triallabels.trial_tag_trialtag_list_header}" />
+						<h:panelGroup>
+							<h:outputText styleClass="ctsms-datatable-row-count" value="#{trialTagBean.tagValueModel.rowCount}" />
+							<h:outputText value=" #{triallabels.trial_tag_trialtag_list_header}" />
+						</h:panelGroup>
 					</f:facet>
 					<p:column sortBy="#{tagValue.vo.id}">
 						<f:facet name="header">

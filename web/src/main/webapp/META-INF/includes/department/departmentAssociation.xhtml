@@ -41,7 +41,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="3" cellpadding="0"
 											columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-										<h:outputText value="#{departmentAssociationBean.getModel('USERS').rowCount} #{departmentlabels.department_associations_users_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{departmentAssociationBean.getModel('USERS').rowCount}" />
+											<h:outputText value=" #{departmentlabels.department_associations_users_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton process="@this"
 											actionListener="#{departmentAssociationBean.refresh('USERS', 'user_list')}"
@@ -135,7 +138,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="3" cellpadding="0"
 											columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-										<h:outputText value="#{departmentAssociationBean.getModel('STAFF').rowCount} #{departmentlabels.department_associations_staff_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{departmentAssociationBean.getModel('STAFF').rowCount}" />
+											<h:outputText value=" #{departmentlabels.department_associations_staff_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton process="@this"
 											actionListener="#{departmentAssociationBean.refresh('STAFF', 'staff_list')}"
@@ -229,7 +235,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="3" cellpadding="0"
 											columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-										<h:outputText value="#{departmentAssociationBean.getModel('INVENTORY').rowCount} #{departmentlabels.department_associations_inventory_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{departmentAssociationBean.getModel('INVENTORY').rowCount}" />
+											<h:outputText value=" #{departmentlabels.department_associations_inventory_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton process="@this"
 											actionListener="#{departmentAssociationBean.refresh('INVENTORY', 'inventory_list')}"
@@ -317,7 +326,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="3" cellpadding="0"
 											columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-										<h:outputText value="#{departmentAssociationBean.getModel('COURSES').rowCount} #{departmentlabels.department_associations_courses_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{departmentAssociationBean.getModel('COURSES').rowCount}" />
+											<h:outputText value=" #{departmentlabels.department_associations_courses_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton process="@this"
 											actionListener="#{departmentAssociationBean.refresh('COURSES', 'course_list')}"
@@ -402,7 +414,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="3" cellpadding="0"
 											columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-										<h:outputText value="#{departmentAssociationBean.getModel('TRIALS').rowCount} #{departmentlabels.department_associations_trials_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{departmentAssociationBean.getModel('TRIALS').rowCount}" />
+											<h:outputText value=" #{departmentlabels.department_associations_trials_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton process="@this"
 											actionListener="#{departmentAssociationBean.refresh('TRIALS', 'trial_list')}"
@@ -476,7 +491,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="3" cellpadding="0"
 											columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-										<h:outputText value="#{departmentAssociationBean.getModel('PROBANDS').rowCount} #{departmentlabels.department_associations_probands_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{departmentAssociationBean.getModel('PROBANDS').rowCount}" />
+											<h:outputText value=" #{departmentlabels.department_associations_probands_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton process="@this"
 											actionListener="#{departmentAssociationBean.refresh('PROBANDS', 'proband_list')}"
@@ -565,7 +583,10 @@
 								<f:facet name="header">
 									<h:panelGrid columns="3" cellpadding="0"
 											columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-										<h:outputText value="#{departmentAssociationBean.getModel('MASS_MAILS').rowCount} #{departmentlabels.department_associations_mass_mails_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{departmentAssociationBean.getModel('MASS_MAILS').rowCount}" />
+											<h:outputText value=" #{departmentlabels.department_associations_mass_mails_list_header}" />
+										</h:panelGroup>
 										<ui:include src="../shared/ajaxStatus.xhtml" />
 										<p:commandButton process="@this"
 											actionListener="#{departmentAssociationBean.refresh('MASS_MAILS', 'massmail_list')}"

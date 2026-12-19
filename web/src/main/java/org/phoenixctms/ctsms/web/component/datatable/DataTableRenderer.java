@@ -14,12 +14,33 @@ import org.primefaces.component.columngroup.ColumnGroup;
 import org.primefaces.component.columns.Columns;
 import org.primefaces.component.datatable.DataTable;
 import org.primefaces.component.row.Row;
+import org.primefaces.context.RequestContext;
 
 /**
  * Extends the Primefaces DataTableRenderer to address issus with the
  * persistence of the filter values.
  */
 public class DataTableRenderer extends org.primefaces.component.datatable.DataTableRenderer {
+
+	// callback parameter of a filter request: the page the table shows afterwards
+	public final static String FILTER_PAGE_CALLBACK_PARAM = "page";
+
+	/**
+	 * A filter request only renders the table body. Tell the client which page it shows (the first one if the
+	 * filters changed, see DataTable.setFilters), so its paginator can follow; the row count is passed by
+	 * Primefaces already ("totalRecords").
+	 */
+	@Override
+	public void encodeEnd(FacesContext context, UIComponent component) throws IOException {
+		super.encodeEnd(context, component);
+		DataTable table = (DataTable) component;
+		if (table.isBodyUpdate(context) && table.isFilterRequest(context) && table.isPaginator()) {
+			RequestContext requestContext = RequestContext.getCurrentInstance();
+			if (requestContext != null) {
+				requestContext.addCallbackParam(FILTER_PAGE_CALLBACK_PARAM, table.getPage());
+			}
+		}
+	}
 
 	// http://stickysession.com/2013/02/extending-primefaces-datatable-to-enable-persistent-filter-values/
 	@Override

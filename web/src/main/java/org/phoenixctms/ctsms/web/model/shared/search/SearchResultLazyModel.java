@@ -26,7 +26,9 @@ public abstract class SearchResultLazyModel<T> extends LazyDataModelBase<T> {
 	@Override
 	protected final Collection<T> getLazyResult(PSFVO psf) {
 		if (psf != null) {
-			psf.setUpdateRowCount(false);
+			// the search is counted once by updateRowCount(); only a filtered result is counted on load, so the
+			// paginator and the header follow the column filters:
+			psf.setUpdateRowCount(isFiltered(psf));
 		}
 		return getLazyResultWCount(psf);
 	}

@@ -72,8 +72,10 @@
 							<f:facet name="header">
 								<h:panelGrid columns="3" cellpadding="0"
 									columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-									<h:outputText
-										value="#{randomizationCodeOverviewBean.randomizationListCodeModel.rowCount} #{triallabels.randomizationcode_overview_randomizationlistcodes_list_header}" />
+									<h:panelGroup>
+										<h:outputText styleClass="ctsms-datatable-row-count" value="#{randomizationCodeOverviewBean.randomizationListCodeModel.rowCount}" />
+										<h:outputText value=" #{triallabels.randomizationcode_overview_randomizationlistcodes_list_header}" />
+									</h:panelGroup>
 									<ui:include src="/META-INF/includes/shared/ajaxStatus.xhtml" />
 									<p:commandButton process="@this"
 										actionListener="#{randomizationCodeOverviewBean.load}"

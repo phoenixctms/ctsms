@@ -2883,6 +2883,67 @@ PrimeFaces.widget.DataTable.prototype.setupFiltering = function() {
   });
 }
 
+// A filter request only replaces the table body. Primefaces 3.3.1 then sets the paginator's row count and
+// its first page; the server keeps the page unless the filters changed (DataTable.setFilters), and tells
+// which one it shows (DataTableRenderer.encodeEnd), so use that page. The row count in the table's header
+// facet (.ctsms-datatable-row-count) is not part of the response either: set it from the same count.
+// A copy of the original function with these two additions.
+PrimeFaces.widget.DataTable.prototype.filter = function() {
+  var options = {
+      source: this.id,
+      update: this.id,
+      process: this.id,
+      formId: this.cfg.formId
+  };
+
+  var _self = this;
+
+  options.onsuccess = function(responseXML) {
+    var xmlDoc = $(responseXML.documentElement),
+    updates = xmlDoc.find("update");
+
+    for (var i = 0; i < updates.length; i++) {
+      var update = updates.eq(i),
+      id = update.attr('id'),
+      content = update.text();
+
+      if (id == _self.id) {
+        _self.tbody.html(content);
+      } else {
+        PrimeFaces.ajax.AjaxUtils.updateElement.call(this, id, content);
+      }
+    }
+
+    PrimeFaces.ajax.AjaxUtils.handleResponse.call(this, xmlDoc);
+
+    if (this.args.totalRecords !== undefined) {
+      var paginator = _self.getPaginator();
+      if (paginator) {
+        paginator.cfg.page = this.args.page;
+        paginator.setTotalRecords(this.args.totalRecords);
+      }
+      _self.jq.find('.ctsms-datatable-row-count').filter(function() {
+        return $(this).closest('.ui-datatable')[0] === _self.jq[0];
+      }).text(this.args.totalRecords);
+    }
+
+    return true;
+  };
+
+  options.params = [
+    {name: this.id + '_filtering', value: true},
+    {name: this.id + '_updateBody', value: true}
+  ];
+
+  if (this.hasBehavior('filter')) {
+    var filterBehavior = this.cfg.behaviors['filter'];
+
+    filterBehavior.call(this, {}, options);
+  } else {
+    PrimeFaces.ajax.AjaxRequest(options);
+  }
+}
+
 // The row selection handlers are bound with a descendant selector (jqId + ' tbody.ui-datatable-data
 // > tr.ui-widget-content'), which also matches the rows of a datatable in a row expansion and the
 // row expansion itself: a click there selected the nested row and the expansion in this table too

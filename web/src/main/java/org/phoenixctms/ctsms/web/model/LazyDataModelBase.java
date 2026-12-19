@@ -16,6 +16,8 @@ import org.primefaces.model.SortOrder;
 public abstract class LazyDataModelBase<T> extends LazyDataModel<IDVO> implements SelectableDataModel<IDVO> {
 
 	private String currentPageIdsString;
+	// the row count is the one of a filtered result (see load):
+	private boolean rowCountFiltered;
 	// per bundle, the languages with a text of their own for the localization keys of the current page, by key (see getL10nKeyLocales):
 	private HashMap<L10nBundle, HashMap<String, String>> l10nKeyLocales = new HashMap<L10nBundle, HashMap<String, String>>();
 
@@ -128,8 +130,17 @@ public abstract class LazyDataModelBase<T> extends LazyDataModel<IDVO> implement
 		} else {
 			currentPageIdsString = null;
 		}
-		if (psf != null && psf.getUpdateRowCount()) {
-			updateRowCount(psf);
+		if (psf != null) {
+			boolean filtered = isFiltered(psf);
+			if (psf.getUpdateRowCount()) {
+				updateRowCount(psf);
+				rowCountFiltered = filtered;
+			} else if (rowCountFiltered && !filtered) {
+				// a model that counts on load for filtered results only (journal, search results), and the
+				// filters were cleared: back to its unfiltered row count.
+				updateRowCount();
+				rowCountFiltered = false;
+			}
 		}
 		return (List<IDVO>) lazyResult;
 	}

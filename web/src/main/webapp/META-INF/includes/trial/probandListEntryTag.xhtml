@@ -51,8 +51,10 @@
 
 							<h:panelGrid columns="2" cellpadding="0"
 								columnClasses="ctsms-datatable-header-text-column,ctsms-datatable-header-button-column">
-								<h:outputText
-									value="#{probandListEntryTagBean.probandListEntryTagModel.rowCount} #{triallabels.proband_list_entry_tag_probandlistentrytag_list_header}" />
+								<h:panelGroup>
+									<h:outputText styleClass="ctsms-datatable-row-count" value="#{probandListEntryTagBean.probandListEntryTagModel.rowCount}" />
+									<h:outputText value=" #{triallabels.proband_list_entry_tag_probandlistentrytag_list_header}" />
+								</h:panelGroup>
 								<p:commandButton type="button"
 									title="#{labels.open_table_columns_dialog_button_label}"
 									icon="ui-icon ui-icon-wrench"

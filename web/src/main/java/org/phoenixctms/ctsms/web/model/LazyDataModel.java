@@ -81,6 +81,13 @@ public abstract class LazyDataModel<T> extends org.primefaces.model.LazyDataMode
 		}
 	}
 
+	/**
+	 * Whether a load has column filters set.
+	 */
+	protected static boolean isFiltered(PSFVO psf) {
+		return psf != null && psf.getFilters() != null && psf.getFilters().size() > 0;
+	}
+
 	protected static PSFVO createPSFVO(int first, int pageSize, String sortField, SortOrder sortOrder, Map<String, String> filters, boolean dropFirstPathElement) {
 		PSFVO psf = new PSFVO();
 		psf.setFirst(first);
