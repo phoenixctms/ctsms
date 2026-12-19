@@ -1,0 +1,195 @@
+# English term | Estonian term(s) | note on usage (case forms: gen. / part. / pl.; when to keep the English word)
+# Language: standard Estonian; terminology of Microsoft/Google Estonian UIs and of the Estonian version of EU Reg. 536/2014 and ICH GCP (kliiniline uuring, uuritav, uurija, sponsor, teadlik nõusolek).
+# Form of address, ONE rule: buttons and menu commands use the short imperative as in Microsoft/Google Estonian ("Salvesta", "Kustuta", "Lisa", "Ava", "Sule", "Loobu"). Prompts, questions and messages use the polite plural with lowercase pronouns ("Sisestage parool.", "Valige uuring.", "Kas soovite kirje kustutada?", "teie konto"). Never singular "sina" forms in running text ("Sisesta parool", "Kas soovid"). Capitalised "Teie/Teid/Teile" ONLY in notification e-mails addressed personally to one recipient (letter convention). Avoid pronouns where a neutral or impersonal wording works.
+# Tooltips: impersonal: "Click this button to open the trial." = "Selle nupuga avatakse uuring."; "Click to ..." = "Klõpsamisel ..." ("Klõpsamisel avatakse kalender."). "Please ..." = "Sisestage ..." / "Valige ..." (no "palun" in short prompts; "Palun ..." allowed in notification mails).
+# Quotation marks: „...“ (U+201E opening, U+201C closing). Trailing colons stay ASCII ":" with no space before. MF items: double every apostrophe (rare in Estonian).
+# Placeholders: NEVER attach a case ending or suffix to {0}, {name} or $variable ({0}-s, {0}-ga, {0}-le, {0}-i, $trial-i are forbidden): the inserted value cannot carry it. Put the inflected noun before the placeholder: "uuringus {0}", "kasutajale {0}", "uuritavat {0} ei leitud", "tunnusega {0}"; or use a label: "uuring: {0}", "{0} (uuring)". Genitive on the noun is fine: "uuritava {0} visiidid".
+# Latin abbreviations eCRF, PII, ID, PDF, CSV, XLS, REST, LDAP, OTP, JWT, CV take NO case endings (no "eCRF-i", "PDF-iks", "ID-ga"): keep them in the nominative, use a hyphen compound with an inflected head noun ("eCRF-vorm" -> "eCRF-vormi", "eCRF-väli", "PDF-fail" -> "PDF-failina", "CSV-eksport"), a label with a colon ("ID: {0}"), or a native noun ("tunnusega").
+# Numbers: after numerals > 1 Estonian uses the partitive singular ("3 visiiti"); in choice patterns: {1,choice,0#samme pole|1#1 samm|1<{1,number,integer} sammu}. Decimal comma only where the format is not fixed by a placeholder.
+# Capitalisation: only the first word of headers, buttons and labels (no English Title Case): "Uuringu andmed", "Loo uus uuring". Lowercase EN messages stay lowercase.
+Phoenix CTMS | Phoenix CTMS | product name, never translate or inflect; "Phoenix CTMS-is" forbidden -> "süsteemis Phoenix CTMS"
+clinical trial / trial | kliiniline uuring / uuring | gen. uuringu, part. uuringut, pl. uuringud, gen.pl. uuringute; "uuring" in all labels ("uuringu nimi", "uuringu olek"); "kliiniline uuring" only where EN says clinical trial; never "katse", "test", "proov"
+proband | uuritav | term of Reg. 536/2014 (ET) and Estonian GCP; gen. uuritava, part. uuritavat, pl. uuritavad, gen.pl. uuritavate; "Proband ID" = "uuritava ID"; never "proband", "katsealune", "kandidaat", "patsient" (patient only where EN says patient); course participants are "osaleja"
+site | uuringukeskus | gen. uuringukeskuse, part. uuringukeskust, pl. uuringukeskused; short "keskus" in tight labels; "site's password" = "uuringukeskuse parool"; never "osakond", "üksus", "sait", "veebisait"
+staff | personal; isik/organisatsioon; personali liige | module/list "personal" (gen. personali); one staff record = "isik/organisatsioon"; "staff member" = "personali liige"
+person / organisation | isik / organisatsioon | isiku, isikut, pl. isikud / organisatsiooni, organisatsiooni, pl. organisatsioonid
+user | kasutaja | gen. kasutaja, part. kasutajat, pl. kasutajad; account = "kasutajakonto"
+team member | meeskonnaliige | gen. meeskonnaliikme, pl. meeskonnaliikmed; trial team = "uuringumeeskond"; role = "roll"; never "rühma liige" (rühm is the proband group)
+investigator / study nurse / sponsor | uurija / uuringuõde / sponsor | principal investigator = "vastutav uurija" (Reg. 536/2014 ET wording, "peauurija" acceptable in short labels); sponsor = "sponsor" (legal term), gen. sponsori
+employee | töötaja | gen. töötaja, pl. töötajad; where EN says employee (staff flag); never "personali liige" there
+eCRF | eCRF | keep, never inflect; inflect the hyphen compound "eCRF-vorm" (gen. eCRF-vormi, pl. eCRF-vormid, gen.pl. eCRF-vormide) where grammar needs a case; compounds: eCRF-väli, eCRF-jaotis, eCRF-olek
+eCRF field | eCRF-väli | gen. eCRF-välja, part. eCRF-välja, pl. eCRF-väljad
+eCRF section | eCRF-jaotis | gen. jaotise, pl. jaotised
+eCRF issue | selgitustaotlus; eCRF-selgitustaotlus | data clarification request (umbrella term for validation, query, annotation issues); gen. selgitustaotluse, part. selgitustaotlust, pl. selgitustaotlused, gen.pl. selgitustaotluste; label compound "eCRF-selgitustaotlus"; never "päring", "küsimus", "probleem", "query"
+Queries (eCRF issue type/column/queue, DE Rückfragen) | Täpsustusküsimused; täpsustusküsimus | the query issue type, its states ("uus täpsustusküsimus", "täpsustusküsimus suletud"), columns and queues; distinct from the umbrella term selgitustaotlus: "eCRF issues (e.g. input validation, queries)" = "selgitustaotlused (nt sisendi kontroll, täpsustusküsimused)"; input validation = "Sisendi kontroll"; annotation = "Märkus"; never "Päringud"
+eCRF status | eCRF-olek | status is always "olek" (gen. oleku, part. olekut, pl. olekud); status type = "olekutüüp"; never "staatus"
+casebook / eCRF casebook | vormikogu / eCRF-vormikogu | all eCRFs of one uuritav; gen. vormikogu, part. vormikogu, pl. vormikogud; never "casebook", "juhtumiraamat"
+input field | sisestusväli | gen. sisestusvälja, part. sisestusvälja, pl. sisestusväljad
+selection set value | valikuväärtus | gen. valikuväärtuse, pl. valikuväärtused; one option of a single/multiple choice field; "valik" acceptable in tooltips
+inquiry | küsimustik | trial-specific form per uuritav outside visits; gen. küsimustiku, part. küsimustikku, pl. küsimustikud; inquiry value = "küsimustiku vastus"; inquiry form = "küsimustiku vorm"; never "päring" (that is the saved search)
+proband list | uuritavate nimekiri | gen. uuritavate nimekirja, iness. uuritavate nimekirjas
+proband list entry | nimekirja kirje | full "uuritavate nimekirja kirje"; short "kirje" (gen. kirje, part. kirjet, pl. kirjed)
+proband list attribute | nimekirja atribuut | full "uuritavate nimekirja atribuut"; gen. atribuudi, pl. atribuudid; not "lisaväli" (reserved for tag)
+proband list status / enrollment status | kaasamise olek | enroll = "uuringusse kaasama", enrolled = "kaasatud", enrollment = "kaasamine"; status types = "kaasamise olekud"; inclusion/exclusion criteria = "kaasamis-/väljaarvamiskriteeriumid"
+visit | visiit | gen. visiidi, part. visiiti, pl. visiidid, gen.pl. visiitide; screening visit = "skriiningvisiit"; never "külastus", "külaskäik"
+visit schedule | visiitide ajakava | gen. visiitide ajakava; short "ajakava"
+visit schedule item | ajakava punkt | full "visiitide ajakava punkt"; gen. punkti, part. punkti, pl. punktid
+group (proband group) | rühm | gen. rühma, part. rühma, pl. rühmad; proband group = "uuritavate rühm"; trial arm = "uuringuharu" only where EN says arm; "no group" = "rühm puudub"; "Group \ Visit" = "Rühm \ Visiit"
+token (visit / group / visit schedule item token, DE Kürzel) | lühend | short code of a visit/group; gen. lühendi, part. lühendit, pl. lühendid; label "Lühend"; never "kood" (codes are randomization/trial codes), "märk", "tõend"; mass mail recipient token = "saaja tunnusmärk", LLM tokens = "tokenid"; OTP/JWT unchanged
+randomization | randomiseerimine | gen. randomiseerimise; randomize = "randomiseerima", randomized = "randomiseeritud"; randomization list = "randomiseerimisloend"; randomization code = "randomiseerimiskood"; mode = "randomiseerimisrežiim"
+stratification | stratifitseerimine | gen. stratifitseerimise; stratified randomization list = "stratifitseeritud randomiseerimisloend"; stratum = "kiht" (gen. kihi); stratification tag = "stratifitseerimise lisaväli"
+unblinding / unblinded / code break | pimenduse avamine / pimendus avatud / koodi avamine | gen. pimenduse avamise; "Unblinding reason" = "Pimenduse avamise põhjus"; "Unblind (code break)" = "Ava pimendus (koodi avamine)"; blinding of randomization data = "pimendamine"; never "paljastamine", "dekrüptimine"
+blinded (proband) | pseudonüümitud | uuritav record without names (alias/ID only), same as EN "pseudonymous"; "<blinded>" = "<pseudonüümitud>"; never "pimendatud" here
+screening | skriining | gen. skriiningu, part. skriiningut; screened = "skriinitud"; screening visit = "skriiningvisiit"; pre-screening = "eelskriining"; never "sõeluuring" (population screening)
+timeline / timeline event | ajajoon / ajajoone sündmus | ajajoone, ajajoonel / sündmuse, pl. sündmused
+duty roster / duty roster turn | töögraafik / vahetus | töögraafiku / vahetuse, part. vahetust, pl. vahetused; duty and shift are both "vahetus"; shift summary = "vahetuste kokkuvõte"; never "kohustus", "valve" (unless EN says on-call)
+journal / journal entry | logi / logikirje | logi, logis / logikirje, pl. logikirjed; change log and notes per record; never "päevik", "protokoll"
+audit trail | auditijälg | gen. auditijälje, iness. auditijäljes; eCRF data change history (GCP term); never "audit trail"
+mass mail | masskiri | gen. masskirja, pl. masskirjad; e-mail = "e-kiri" (message) / "e-post" (medium); recipient = "saaja"; sending = "saatmine"
+course / course participation | kursus / kursusel osalemine | kursuse, kursust, pl. kursused / osalemise, pl. osalemised; participant = "osaleja"
+lecturer | lektor | gen. lektori, pl. lektorid
+CV (curriculum vitae) | CV / elulookirjeldus | "CV" only in nominative labels; inflected forms via "elulookirjeldus": "Show in CV" = "Näita elulookirjelduses"
+training record | koolitustõend | gen. koolitustõendi, pl. koolitustõendid; training = "koolitus"
+inventory / booking | inventar / broneering | module "inventar" (gen. inventari); an inventory item = "inventariobjekt" (gen. -objekti, pl. -objektid); booking = "broneering" (gen. broneeringu, part. broneeringut, pl. broneeringud)
+maintenance | hooldus | gen. hoolduse; maintenance schedule = "hooldusgraafik"; maintenance item = "hooldusüksus"
+reimbursement / money transfer | hüvitis / rahaülekanne | hüvitise, hüvitist, pl. hüvitised / rahaülekande, pl. rahaülekanded; payments to uuritavad; "makse" where EN says payment; never "tagasimakse", "kompensatsioon"
+booked / open (reimbursement) | kirjendatud / kirjendamata | "Total booked+open" = "Kokku kirjendatud+kirjendamata"; "open reimbursement" = "kirjendamata hüvitis"; never "makstud/avatud/broneeritud" for these states
+asset / cost type (reimbursement, DE Posten) | kululiik | gen. kululiigi, part. kululiiki, pl. kululiigid; "<no asset>" = "<kululiik puudub>"; never "vara", "kirje", "artikkel"
+tag (proband/staff/inventory/trial tag) | lisaväli | typed extra attribute value of a record; gen. lisavälja, part. lisavälja, pl. lisaväljad; tag value = "lisavälja väärtus"; "uuritava lisaväli", "uuringu lisaväli"; never "silt", "märgis", "detail"
+privacy consent | andmekaitsenõusolek | gen. andmekaitsenõusoleku, part. andmekaitsenõusolekut
+auto-delete | automaatne kustutamine | gen. automaatse kustutamise; deadline = "automaatse kustutamise tähtaeg"; "pending for auto-delete" = "ootab automaatset kustutamist"
+permission profile | õiguste profiil | gen. õiguste profiili, pl. õiguste profiilid; permission = "õigus" (gen. õiguse, pl. õigused)
+criteria / criterion / query (search) | kriteeriumid / kriteerium / päring | kriteeriumi, pl. kriteeriumid / päringu, part. päringut, pl. päringud; saved search query = "salvestatud päring"; never "küsimustik" (inquiry), "selgitustaotlus" or "täpsustusküsimus" (eCRF issues)
+job | töö; taustatöö | gen. töö, pl. tööd; "taustatöö" where ambiguous; never "ülesanne", "job"
+notification | teavitus | gen. teavituse, part. teavitust, pl. teavitused
+reminder | meeldetuletus | gen. meeldetuletuse, pl. meeldetuletused; reminder period = "meeldetuletuse intervall"
+file / hyperlink | fail / link | faili, faili, pl. failid / lingi, linki, pl. lingid
+signature (verify signature) | allkiri | gen. allkirja; sign = "allkirjastama", signed = "allkirjastatud"; button "Kontrolli allkirja"
+lockdown / locked | lukustus / lukustatud | gen. lukustuse; lock = "lukusta", unlock = "eemalda lukustus"; adjective "lukustatud"
+alias | alias | gen. aliase, part. aliast, pl. aliased; pseudonym of an uuritav
+host / trusted hosts | host / usaldusväärsed hostid | gen. hosti, pl. hostid (Microsoft ET); "Locked (any host)" = "Lukustatud (mis tahes host)"; server = "server" only where EN says server
+Signup | Signup | product/site name, keep as EN spells it, never translate or inflect; inflect via a noun: "Signup-portaalis", "Signup-portaali"
+Signup/ePRO portal | Signup/ePRO-portaal | gen. -portaali, pl. -portaalid; "Signup/ePRO" kept literally; technical names (signup_instance_name, settings.yml, "Signup web app" = Signup-veebirakendus) kept
+Signup/ePRO settings | Signup/ePRO-sätted | iness. -sätetes
+self-registration | iseregistreerimine | gen. iseregistreerimise
+timestamp | ajatempel | gen. ajatempli, part. ajatemplit, pl. ajatemplid; "Real timestamp" = "Tegelik ajatempel"; "Save timestamp" = "Salvestamise ajatempel"
+start / stop | algus / lõpp | time-span labels "Start*:" = "Algus*:", "Stop:" = "Lõpp:"; start/stop date = "alguskuupäev / lõppkuupäev"; as verbs (start a job) "käivita / peata"
+N/A | pole saadaval | NOT AVAILABLE (absent): "Inventory N/A" = "Inventar pole saadaval", "Proband N/A" = "Uuritav pole saadaval"; attributive "mittesaadaval" ("mittesaadaval olekukirje" avoided -> "„pole saadaval“ olekukirje"); tight cells "–"; never "ei kohaldu", "pole asjakohane"
+# Recurring UI terms
+Click this button to ... | Selle nupuga ... (impersonal) | "Click this button to open the trial." = "Selle nupuga avatakse uuring."; "Click to ..." = "Klõpsamisel ..."; never "Klõpsa seda nuppu, et ..."
+Are you sure ...? / Do you want to ...? | Kas soovite ...? | "Do you really want to delete this record?" = "Kas soovite selle kirje tõesti kustutada?"
+Please enter / select ... | Sisestage ... / Valige ... | "Please leave a reason for deletion." = "Sisestage kustutamise põhjus."
+save / saved | Salvesta / salvestatud | button "Salvesta"; "Saved value" = "Salvestatud väärtus"; saving = "salvestamine"
+delete / deleted / deletion reason | Kustuta / kustutatud / kustutamise põhjus | "Marked for deletion" = "Märgitud kustutamiseks"
+remove | Eemalda | remove from a list (vs. delete a record); "loendist eemaldatud"
+add / added | Lisa / lisatud |
+create / created | Loo / loodud | "Create new trial" = "Loo uus uuring"; "created by" = "looja"; "created" timestamp = "loodud"
+edit / update / modified | Muuda / Värskenda / muudetud | "modified by" = "muutja"; "cannot be changed" = "ei saa muuta"; update a record = "uuenda" only where EN means "update to a newer version"
+open | Ava | "Open eCRF as PDF" = "Ava eCRF PDF-failina"
+close / cancel / apply / confirm | Sule / Loobu / Rakenda / Kinnita |
+pick / pick several / select | Vali / Vali mitu / Vali | "<select trial>" = "<vali uuring>"; "Clear selected" = "Tühjenda valik"
+show / hide | Näita / Peida | "Show/hide table columns" = "Näita/peida tabeli veerud"
+search / search results / filter | Otsi / otsingutulemused / filter | search (noun) = "otsing"; "Filter for ..." = "Filtreeri: ..."
+export / import | Ekspordi / Impordi | nouns "eksport / import" ("XLS-eksport", "CSV-import"); keep format tokens
+load / loading | Laadi / laadimine | "Loading..." = "Laadimine..."; "Error loading trials" = "Viga uuringute laadimisel"
+upload / download | Laadi üles / Laadi alla | nouns "üleslaadimine / allalaadimine"
+reset / refresh / clear | Lähtesta / Värskenda / Tühjenda |
+copy / clone / print / send | Kopeeri / Klooni / Prindi / Saada | "Send e-mail" = "Saada e-kiri"
+record (noun) | kirje | gen. kirje, part. kirjet, pl. kirjed; any stored data set ("uuritava kirje"); "andmed" in short labels if more natural
+entry | kirje; kanne | list entries = "kirje"; journal/log entries = "logikirje"; "punkt" for schedule items
+ID / external ID | ID / väline ID | keep "ID" uninflected in labels ("Uuringu ID", "uuritava ID"); where a case is needed use "tunnus" ("tunnusega {0}") or a label "ID: {0}"; never "ID-ga", "ID-d"
+details | andmed | "Trial details" = "Uuringu andmed"; never "detailid"
+comment / title / name / description / reason | kommentaar / pealkiri / nimi / kirjeldus / põhjus | first name = "eesnimi", last name = "perekonnanimi"; zip code = "sihtnumber"; date of birth = "sünniaeg"; gender = "sugu"
+date / due date / period / validity period | kuupäev / tähtaeg / periood / kehtivusaeg |
+status / status type | olek / olekutüüp |
+active / inactive | aktiivne / mitteaktiivne |
+... required / invalid ... | ... on kohustuslik / vigane ... | lowercase messages stay lowercase: "file required" = "fail on kohustuslik"; "invalid visit" = "vigane visiit"
+template / preset | mall / eelseadistus |
+sender / addressee / subject | saatja / saaja / teema | e-mail fields ("subject" of a mail = "teema", never "uuritav")
+e-mail / password | e-post / parool | e-mail address = "e-posti aadress"
+calendar / preview | kalender / eelvaade |
+Page {0} of {1} | Lehekülg {0}/{1} |
+optional: | valikuline: | keep the EN trailing ":" exactly
+(none) / <select ...> | (puudub) / <vali ...> | keep brackets
+yes / no | jah / ei |
+# Review decisions (settled up front, from the bg/fi reviews)
+Conflicts (collisions filter/column) | Kattuvused | time overlaps; tooltip "Lülitab sisse ajaliste kattuvuste arvutamise (pikemad vastamisajad)."; never "Konfliktid", "Vastuolud"
+Sign-Up / sign-up vs. Signup | Sign-Up / Signup | follow the EN spelling exactly: EN "Sign-Up"/"sign-up" -> "Sign-Up" ("Sign-Up-kirjeldus", "Sign-Up-portaal"); EN "Signup"/"signup" -> "Signup" ("Signup/ePRO-portaal"); never translated ("registreerimine" is not a substitute)
+Query Builder / query designer / Query Agent | Päringukoostur / päringu koostamine / Päringuagent | "Apply to query builder" = "Vii päringukoosturisse"; query label = "päringu nimi"
+criterion / criterion property / conjunction (tie) / comparison operator (restriction) | kriteerium / kriteeriumi omadus / loogiline operaator / võrdlusoperaator | AND/OR tie = "loogiline operaator"; a database join in the agent prompts = "ühendamine (join)", joined row = "ühendatud rida" (never "loogiline operaator")
+originator (inventory status, DE Auftraggeber) | tellija | gen. tellija; never "saatja" (sender) or "sponsor"
+proxy (responsible person) | asendaja | "Vastutav isik (asendaja)"; never "proksi", "volitatud isik" (network proxy = "puhverserver" only where EN means it)
+beacon | beacon-tunnus | label "Beacon-tunnus"; web beacon in tooltips "veebimajakas (jälgimispiksel)"
+voucher | vautšer | gen. vautšeri, pl. vautšerid; never "kupong", "kinkekaart"
+sponsoring (type) | sponsorlus / sponsorluse liik |
+charge | kulud (maintenance) / tasu (eCRF) | "Total charge" (eCRF) = "Tasu kokku"; amount = "summa", "(in {0})" = "(ühik: {0})"
+pay-off | väljamakse | gen. väljamakse, pl. väljamaksed; "Open pay-off" = "Ava väljamakse"; a payoff record (money transfer) = "makse"/"hüvitis"
+holidays / holiday shifts | pühad / pühade vahetused |
+status item | olekukirje | "inventari olekukirje", "osalemise olekukirje"; N/A status item = "„pole saadaval“ olekukirje"
+prefixed / postpositioned titles | nime ette kirjutatavad tiitlid / nime järele kirjutatavad tiitlid | also in exception messages; never "eesliited/järelliited"
+parent (inventory/staff/user/timeline event) | ülem- | Microsoft ET style (ülemkaust): "ülemobjekt" (inventory), "ülemkasutaja", "ülemisik/-organisatsioon", "ülemsündmus"; column "Parent" = "Ülemkirje"; never "vanem", "lapsevanem", "peakasutaja"
+form (of a repeatable eCRF, inquiry/proband list form) | vorm | gen. vormi, pl. vormid; "Lisa vorm", "küsimustiku vorm", "uuritavate nimekirja vorm"
+mode (visit schedule) | režiim | "kuupäevarežiim"; randomization mode = "randomiseerimisrežiim"
+count labels after a number ("N item(s)", list headers, "picked") | singular + partitive ending in brackets | "kursus(t)", "visiit(i)", "inventari broneering(ut)", "uuritav(at)"; picked: "valitud uuritavaid:" (lowercase like EN); never plural nominative ("kursused") after a count, never an ending on a placeholder
+duty assigned / unassigned / self-allocation | vahetus määratud / vahetuse määramine tühistatud / enesemääramine | "Assign duty to active person" = "Määra vahetus aktiivsele isikule"; never "eraldatud", "omavalik"
+verify (eCRF) / confirm | verifitseeri, verifitseeritud / kinnita, kinnitatud | eCRF verification and "sign-up (verified)" = verifitseeritud; password/registration/e-mail confirmation = kinnitamine; "Verify signature" = "Kontrolli allkirja"
+category | kategooria | gen. kategooria, pl. kategooriad; all record/query/inquiry categories; ICD-10/OPS code categories too
+certificate (course) | sertifikaat | "kursusesertifikaat"; keeps it apart from koolitustõend (training record)
+visit appointments | visiidiajad | appointment = "visiidiaeg"/"aeg" (pl. ajad); visit type = "visiidi tüüp"
+preset (input field, dialogs) | eelseadistus | "Täisarvu eelseadistus"; dialogs "Kas kasutada ... eelseadistust?"; "Show in CV preset" = "„Näita elulookirjelduses“ eelseadistus"
+city name / street name / country name | linn / tänav / riik | zip code = "sihtnumber"; state (address) = "piirkond"
+min./max. date, timestamp (input field) | minimaalne/maksimaalne kuupäev, minimaalne/maksimaalne ajatempel |
+start timestamp | algusajatempel | "Algusajatempel on kohustuslik."
+multiple occupancy | mitmekordne broneering | inventory and staff
+participation status | osalemise olek |
+allocable (staff) | määratav | "vahetustele määratav"; never "eraldatav"
+rating | hinnang |
+trial title | uuringu pealkiri | trial name/code = "uuringu nimi"/"uuringu kood" as EN says
+validation error message | valideerimise veateade |
+progress (eCRF, sending) | edenemine | "eCRF-vormi edenemine", "Saatmise edenemine"
+identity provider / authentication method | identiteedipakkuja / autentimisviis |
+CC / BCC | Koopia / Pimekoopia | Outlook Estonian
+MIME type | MIME-tüüp | upper case
+subject identification code list (SICL) | uuritavate tuvastuskoodide loend |
+enrollment / screening / pre-screening log (SICL exports) | kaasamise register / skriiningu register / eelskriiningu register | "logi" is only the journal
+secret / secret file | saladus / saladusfail | the literal "secret:<nimi>" stays
+informed consent / IC | teadlik nõusolek | Reg. 536/2014 ET term; "IC signed" = "teadlik nõusolek allkirjastatud"; quotes of status names use the status type name exactly
+surgery/procedure | operatsioon/protseduur |
+session (expired) | seanss | "seanss on aegunud"
+single sign-on | ühekordne sisselogimine (single sign-on) |
+reference (eCRF field / inquiry / proband list attribute ref) | viide | payment reference (money transfer) = "selgitus"/"viitenumber" as EN says; revision (eCRF) = "redaktsioon", never "versioon" (that is the value version)
+Due in (column) | Tähtajani | all overviews (courses, maintenance, timeline, auto-delete)
+renewal course | täienduskursus |
+repeatable (eCRF, section) | korratav |
+Learn (autocomplete input field) | Õpi |
+Reload (eCRF / inquiry / proband list attribute page) | Laadi uuesti | messages quote it as „Laadi uuesti“
+Google Calendar | Google Calendar | product name, kept in English
+true / false in query agent prompts | true / false | literal values, the query parser reads only true/false ("true või false"); never "tõene/väär" there
+# Review decisions (consistency review of the 27 parts)
+enrollment status quotes | status name exactly | quotes in job descriptions/tooltips use the translated status names: „uuring käimas“ (not „uuring käib“), „kandidaat“, „nõustumine“, „teadlik nõusolek allkirjastatud“, „lõpetatud“; eCRF status 'complete' = „täielik - ülevaatus“
+candidate (enrollment status, Sign-Up registrant) | kandidaat | gen. kandidaadi, pl. kandidaadid; same word in the UI Sign-Up tooltips and the Signup .po; never "huviline"
+medication / drug | ravim / ravimpreparaat | medication = the proband medication record (tab "Ravimid", "ravimi kasutamise algus/lõpp"); drug (ASP) = "ravimpreparaat" ("Ravimpreparaadi nimetus"); substance = "toimeaine"; never "ravimikasutus"
+dismiss / dismissed (maintenance reminder, timeline event) | Sulge / suletud | "Sulge hoolduse meeldetuletus", column "Suletud"; never "Loobu/loobutud" (Loobu = Cancel)
+mass mail recipient token / beacon | saaja tunnusmärk / beacon-tunnus | column "Tunnusmärk"; visit/group token stays "lühend"
+training record (show in) | koolitustõendis | "Näita koolitustõendis", like "Näita elulookirjelduses"; never "koolitustõendil"
+CV compounds | CV-pealkiri, CV-jaotis, CV-aadress, CV-positsioon, CV-kommentaar, CV-dokument | hyphen compound, the head noun inflects; course "CV title" = "CV-pealkiri"; staff academic "CV title" = "CV-tiitel"; "Open CVs" = "Ava elulookirjeldused" (no "CV-d")
+file name | failinimi | one word everywhere, also in criterion labels ("Faili väärtus - failinimi (küsimustik)")
+tab (UI) | vahekaart | gen. vahekaardi, all. vahekaardile; never "vaheleht"
+count labels "(s)" | singular + partitive ending in brackets | "eCRF-väli(ja)", "sisestusväli(ja)", "masskiri(ja)", "lisaväli(ja)", "eCRF-vorm(i)", "nimekirja kirje(t)", "inventariobjekt(i)"; never "/-välja", "(-id)", "(-väljad)"
+"#" count columns | nominative plural | "#Uuritavad", "#Väärtused", "#Sisestatud väärtused", "Kokku (#hüvitised)"
+query designer | päringu koostamine | "mooduli {0} päringut ei saa avada mooduli {1} päringu koostamises"
+like operators in the query agent prompts | sarnane / mittesarnane | quote the restriction labels: "operaatoriga sarnane (tõstutundetu)", "operaatorid sarnane ja mittesarnane"; criterion "On proband list of trial" = "Uuringu uuritavate nimekirjas"; value properties as labelled ("kümnendarvu väärtus", "valikusisend - väärtus", "faili väärtus - failinimi")
+Unblinding user | Pimenduse avaja | label "Pimenduse avaja:"
+preset override dialogs | Kas kasutada „...“ eelseadistust? | never "Kas soovite rakendada ..."
+Effective date (course) | Jõustumiskuupäev | also in "Kursuse lõpp/jõustumiskuupäev"
+Exclusive participation | Ainuosalus |
+Utilisation (booking summary) | Kasutusaste |
+Bank code number | Pangakood |
+Lower/upper selections limit | Valikute arvu alampiir / ülempiir |
+Max. number of participants | Osalejate max arv |
+On behalf of | Kelle nimel |
+Clear file | Tühjenda fail | UI and Signup .po
+notification type names in tooltips | as named | "Uuringu oleku muutus", "Personal pole saadaval - vahetuse probleem" (hyphen, not dash)
+Google Calendar (inflection) | rakenduses Google Calendar | never "Google Calendaris"
+inquiry form (Signup .po) | küsimustiku vorm | navigation/title "Küsimustiku vorm – %1", "Ava küsimustiku vorm"; single inquiry stays "küsimustik"
+privacy consent (Signup .po) | andmekaitsenõusolek | "Ava andmekaitsenõusolek PDF-ina"; zip code = "Sihtnumber"; browser "sätted"; footer "Enquiries" = "Järelepärimised" (päring is the saved search)

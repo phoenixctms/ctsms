@@ -1,0 +1,33 @@
+Lugupeetud uuringu $visitscheduleitem_trial_name meeskonnaliige või isiku $staff_name vahetu juht!
+
+See on teavitus järgmise sündmuse kohta:
+
+   $type
+
+   • Uuring:         $visitscheduleitem_trial_name
+   • Visiit:         $visitscheduleitem_name
+#if($visit_schedule_item_day_date)
+   • Kuupäev:        $visit_schedule_item_day_date
+#else
+   • Visiit alates:  $visitscheduleitem_start
+   • Visiit kuni:    $visitscheduleitem_stop
+#end
+
+   • Lävi:           $inactive_staff_limit
+
+Töötaja(d), kes pole saadaval ($inactive_staff.size()):
+
+#foreach($employee in $inactive_staff)
+   • $employee.name
+#end
+
+Palun valmistuge ette ja/või võtke tarvitusele asjakohased meetmed.
+
+Täname!
+
+See e-kiri on süsteemi poolt automaatselt koostatud ajal $generated_on ja selle sisu võib vahepeal olla aegunud. Palun ärge sellele kirjale vastake.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Eksemplar: $instance_name

@@ -1,0 +1,43 @@
+Tere, $inventorybooking_onbehalfof_firstname!
+
+See on teavitus järgmise sündmuse kohta:
+
+   $type
+
+   • Inventariobjekt:    $inventorybooking_inventory_name
+   • Inventari keskus:   $inventorybooking_inventory_department
+   • Inventari kat.:     $inventorybooking_inventory_category
+
+   • Olekutüüp:          $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Tellija:            $inventorystatusentry_originator_name
+#end
+   • Olek alates:        $inventorystatusentry_start
+   • Olek kuni:          $inventorystatusentry_stop
+
+   • Broneering alates:  $inventorybooking_start
+   • Broneering kuni:    $inventorybooking_stop
+
+   • Kursuse jaoks:      $inventorybooking_course_name
+   • Uuringu jaoks:      $inventorybooking_trial_name
+   • Uuritava jaoks:     #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+
+
+Oleku kommentaar:
+
+$inventorystatusentry_comment
+
+Broneeringu kommentaar:
+
+$inventorybooking_comment
+
+Palun valmistuge ette ja/või võtke tarvitusele asjakohased meetmed.
+
+Täname!
+
+See e-kiri on süsteemi poolt automaatselt koostatud ajal $generated_on ja selle sisu võib vahepeal olla aegunud. Palun ärge sellele kirjale vastake.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Eksemplar: $instance_name
