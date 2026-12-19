@@ -78,6 +78,12 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	margin-top: 0;
 }
 
+/* equal columns, so the columns of all groups line up */
+.ctsms-job-type-group table.ui-datagrid-data {
+	width: 100%;
+	table-layout: fixed;
+}
+
 /* job types defined for this trial only */
 .ctsms-job-type-trial {
 	font-style: italic;
