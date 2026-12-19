@@ -1977,5 +1977,61 @@ if get_database_version() < '010901046' then
 
 end if;
 
+if get_database_version() < '010901047' then
+  -- trial job: export the proband list forms (proband list attribute values) of every proband list entry as .pdf,
+  -- like the eCRF casebook and inquiry form exports:
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK)
+    select nextval('hibernate_sequence'), 'TRIAL_JOB', 'export_proband_list_entry_tag_pdfs', 'export_proband_list_entry_tag_pdfs',
+    '{10} --task=cleanup_all --task=publish_probandlistentrytag_pdfs --task=cleanup_all -id={1} -jid={5} --upload --force',
+    true, false, false, false, false, false, false, false, true, null
+    where not exists (select 1 from JOB_TYPE where NAME_L10N_KEY = 'export_proband_list_entry_tag_pdfs' and MODULE = 'TRIAL_JOB');
+
+  -- re-order the trial job types as a new installation lists them, so the new one follows the inquiry form export
+  -- (job types are listed by id); job types added by an installation (trial_fk set) stay at the end:
+  alter table JOB drop constraint JOB_TYPE_FKC;
+  for r in select t.ID as OLD_ID from JOB_TYPE t left join (values
+      ('import_ecrfs', 1),
+      ('export_ecrfs', 2),
+      ('import_inquiries', 3),
+      ('export_inquiries', 4),
+      ('import_proband_list_entry_tags', 5),
+      ('export_proband_list_entry_tags', 6),
+      ('import_randomization_list_codes', 7),
+      ('import_ecrf_data', 8),
+      ('create_accounts', 9),
+      ('export_ecrf_data', 10),
+      ('export_done_ecrf_data', 11),
+      ('export_ecrf_pdfs', 12),
+      ('export_done_ecrf_pdfs', 13),
+      ('validate_pending_ecrfs', 14),
+      ('export_audit_trail', 15),
+      ('import_inquiry_data', 16),
+      ('export_inquiry_data', 17),
+      ('export_inquiry_pdfs', 18),
+      ('export_proband_list_entry_tag_pdfs', 19),
+      ('export_proband_list', 20),
+      ('export_proband_status', 21),
+      ('export_enrollment_log', 22),
+      ('export_screening_log', 23),
+      ('export_pre_screening_log', 24),
+      ('export_sicl', 25),
+      ('export_trial_journal', 26),
+      ('export_ecrf_journal', 27),
+      ('perform_inquiry_deferred_delete', 28),
+      ('perform_ecrf_deferred_delete', 29),
+      ('perform_ecrf_field_deferred_delete', 30)
+    ) as o(NAME_L10N_KEY, POS) on o.NAME_L10N_KEY = t.NAME_L10N_KEY and t.TRIAL_FK is null
+    where t.MODULE = 'TRIAL_JOB'
+    order by coalesce(o.POS, 1000), t.ID loop
+    with u as (update JOB_TYPE set ID = nextval('hibernate_sequence') where ID = r.OLD_ID returning ID)
+      update JOB set TYPE_FK = (select ID from u) where TYPE_FK = r.OLD_ID;
+  end loop;
+  alter table JOB add constraint JOB_TYPE_FKC foreign key (TYPE_FK) references JOB_TYPE (ID);
+
+  perform set_database_version('010901047');
+
+end if;
+
 end
 $$;
