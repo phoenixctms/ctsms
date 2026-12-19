@@ -1,0 +1,31 @@
+Αγαπητό μέλος του κέντρου $inventorystatusentry_inventory_department,
+
+Αυτή είναι μια ειδοποίηση για το ακόλουθο συμβάν:
+
+   $type
+
+   • Εξοπλισμός:           $inventorystatusentry_inventory_name
+   • Κέντρο εξοπλισμού:    $inventorystatusentry_inventory_department
+   • Κατηγορία εξοπλισμού: $inventorystatusentry_inventory_category
+
+   • Τύπος:                $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Εντολέας:             $inventorystatusentry_originator_name
+#end
+   • Από:                  $inventorystatusentry_start
+   • Έως:                  $inventorystatusentry_stop
+
+Σχόλιο:
+
+$inventorystatusentry_comment
+
+Παρακαλούμε προετοιμαστείτε ή/και λάβετε τα κατάλληλα μέτρα.
+
+Σας ευχαριστούμε!
+
+Αυτό το email δημιουργήθηκε αυτόματα από το σύστημα στις $generated_on και το περιεχόμενό του ενδέχεται να μην είναι πλέον επίκαιρο. Μην απαντάτε σε αυτό το μήνυμα.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Εγκατάσταση: $instance_name

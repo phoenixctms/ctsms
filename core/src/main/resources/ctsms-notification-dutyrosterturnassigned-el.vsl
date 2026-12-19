@@ -1,0 +1,40 @@
+Αγαπητέ/Αγαπητή $staff_firstname,
+
+Αυτή είναι μια ειδοποίηση για το ακόλουθο συμβάν:
+
+   $type
+
+   • Μελέτη:         $dutyrosterturn_trial_name
+   • Βάρδια από:     $dutyrosterturn_start
+   • Βάρδια έως:     $dutyrosterturn_stop
+
+   • Ημερολόγιο:     $dutyrosterturn_calendar
+   • Τίτλος βάρδιας: $dutyrosterturn_title
+   • Επίσκεψη:       $dutyrosterturn_visitscheduleitem_name
+
+   • Προσωπικό:      $dutyrosterturn_staff_name
+#if($notification.dutyRosterTurn.selfAllocatable)
+   • Επιτρέπεται αυτοανάθεση.
+#else
+   • Χωρίς αυτοανάθεση.
+#end
+
+   • Τροποποιήθηκε:  #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+
+
+Σχόλιο βάρδιας:
+
+$dutyrosterturn_comment
+
+Οι αναθέσεις βαρδιών είναι δεσμευτικές και ενδέχεται να αλλάξουν μέχρι την οριστική τους παγίωση. Η επικαιροποιημένη επισκόπηση είναι διαθέσιμη στην ακόλουθη σελίδα:
+
+   $http_base_url/trial/dutyRosterSchedule.jsf
+
+Σας ευχαριστούμε!
+
+Αυτό το email δημιουργήθηκε αυτόματα από το σύστημα στις $generated_on και το περιεχόμενό του ενδέχεται να μην είναι πλέον επίκαιρο. Μην απαντάτε σε αυτό το μήνυμα.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Εγκατάσταση: $instance_name

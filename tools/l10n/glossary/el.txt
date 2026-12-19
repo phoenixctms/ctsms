@@ -1,0 +1,184 @@
+# English term | Greek term(s) | note on usage (gender, plural, cases, when to keep the English word)
+# Language: Modern Greek, monotonic orthography. Words in ALL CAPS drop the accent (ΕΠΙΣΚΕΨΗ, not ΕΠΊΣΚΕΨΗ). Keep the Latin abbreviations eCRF, PII, ID, PDF, CSV, XLS, REST, LDAP, OTP, JWT, JSON, SMTP, MIME, ICD-10, OPS, ATC unchanged (neuter, indeclinable: "το eCRF", "τα eCRF", "του PDF").
+# Form of address: formal plural (εσείς) everywhere; never singular "εσύ" forms ("Κάνε κλικ", "Θέλεις").
+# Buttons and menu commands use verbal nouns, as in Microsoft/Google Greek software: "Αποθήκευση", "Διαγραφή", "Προσθήκη", "Άνοιγμα", "Άκυρο", "Αναζήτηση". Not imperatives ("Αποθηκεύστε") on buttons.
+# Tooltips, prompts and questions use the formal imperative/2nd plural: "Κάντε κλικ σε αυτό το κουμπί για να ανοίξετε τη μελέτη.", "Εισαγάγετε τον κωδικό πρόσβασης.", "Θέλετε σίγουρα να διαγράψετε την εγγραφή;". "Please ..." = "Εισαγάγετε ..." / "Επιλέξτε ..." (no "Παρακαλώ" in short prompts; "Παρακαλούμε ..." only in notification mails).
+# Punctuation: the Greek question mark ";" only where EN is a question (never for EN ";" which stays ";" as a separator; avoid confusion by rephrasing EN semicolons to "," or "." where possible). Trailing colons stay ASCII ":" with no space before. Quotation marks « » (no doubling needed in MF items). Greek ano teleia "·" is not used.
+# Apostrophes: avoid elisions (σ', απ', μ') entirely; write full forms ("σε", "από", "με"). If an apostrophe is unavoidable in an MF item, double it.
+# Placeholders: NEVER attach an ending or a declined article guess to {0} or $variable: the inserted value cannot carry case or gender. Put a declined noun before the placeholder: "της μελέτης {0}", "στον χρήστη {0}", "η επίσκεψη {0} δεν βρέθηκε", or use a label construction "μελέτη: {0}", "{0} (μελέτη)". Never "του {0}"/"στη {0}" with a bare placeholder when the gender of the value is unknown.
+# Counts: no "(s)" suffixes. After a number use the plural ("3 επισκέψεις"); with a {0} count prefer a label construction ("Επισκέψεις: {0}") or choice patterns {1,choice,0#κανένα βήμα|1#1 βήμα|1<{1,number,integer} βήματα}. "N item(s)" -> plural noun ("{0} σεμινάρια", "{0} συμμετέχοντες επιλέχθηκαν:") or label form; never an ending on the placeholder.
+# Capitalization: lowercase exception/status messages stay lowercase; EN Title Case headers become normal sentence case ("Proband List Entry" = "Καταχώριση λίστας συμμετεχόντων").
+# Fixed rules: "Signup" / "Sign-Up" is a product/site name: keep exactly as EN spells it, never translate or inflect (decline the noun next to it: "στην πύλη Signup"). In the query agent prompts checkbox values stay the literals true / false ("true ή false"), never "αληθές/ψευδές".
+Phoenix CTMS | Phoenix CTMS | product name, never translate or inflect; "στο Phoenix CTMS"
+clinical trial / trial | μελέτη; κλινική μελέτη | f., gen. μελέτης, pl. μελέτες, gen.pl. μελετών; "μελέτη" in all labels ("όνομα μελέτης", "κατάσταση μελέτης"); "κλινική μελέτη" only where EN says clinical trial; "κλινική δοκιμή" (regulatory term of Reg. 536/2014) only in legal/regulatory sentences; never "δοκιμασία", "τεστ", "πείραμα"
+proband | συμμετέχων | the term of Greek clinical trial law (Reg. 536/2014 «συμμετέχων») and ICH GCP; m. as generic, gen. συμμετέχοντα, pl. συμμετέχοντες, gen.pl. συμμετεχόντων; "συμμετέχων στη μελέτη" where ambiguous; "Proband ID" = "Αναγνωριστικό συμμετέχοντα"; never "πρόβαντ", "δοκιμαζόμενος", "υποψήφιος", "ασθενής" (patient only where EN says patient); course participants are "εκπαιδευόμενος"
+site | κέντρο | n., gen. κέντρου, pl. κέντρα, gen.pl. κέντρων; study site/centre ("ερευνητικό κέντρο" in long texts); "site's password" = "κωδικός πρόσβασης του κέντρου"; never "τμήμα", "ιστότοπος", "τοποθεσία"
+staff | προσωπικό; πρόσωπο/οργανισμός; μέλος προσωπικού | module/list "προσωπικό" (n., uncountable, gen. προσωπικού); one staff record = "πρόσωπο/οργανισμός"; "staff member" = "μέλος προσωπικού" (n., pl. μέλη προσωπικού)
+person / organisation | πρόσωπο / οργανισμός | n., pl. πρόσωπα / m., gen. οργανισμού, pl. οργανισμοί
+user | χρήστης | m., gen. χρήστη, pl. χρήστες, gen.pl. χρηστών; account = "λογαριασμός χρήστη"
+team member | μέλος ερευνητικής ομάδας | n., pl. μέλη ερευνητικής ομάδας; trial team = "ερευνητική ομάδα"; role = "ρόλος"; short "μέλος ομάδας" in tight labels
+investigator / study nurse / sponsor | ερευνητής / νοσηλευτής μελέτης / χορηγός | principal investigator = "κύριος ερευνητής"; sponsor = "χορηγός" (m.), never "σπόνσορας"
+employee | υπάλληλος | m./f., pl. υπάλληλοι; where EN says employee (staff flag)
+eCRF | eCRF | keep, n., indeclinable ("το eCRF", "των eCRF"); compounds by noun + eCRF: "πεδίο eCRF", "ενότητα eCRF", "κατάσταση eCRF"
+eCRF field | πεδίο eCRF | n., gen. πεδίου eCRF, pl. πεδία eCRF
+eCRF section | ενότητα eCRF | f., pl. ενότητες
+eCRF issue | αίτημα διευκρίνισης; αίτημα διευκρίνισης eCRF | data clarification request; n., gen. αιτήματος διευκρίνισης, pl. αιτήματα διευκρίνισης, gen.pl. αιτημάτων διευκρίνισης; never "ζήτημα", "πρόβλημα", "query", "ερώτημα"
+Queries (eCRF issue type/column/queue, DE Rückfragen) | Ερωτήματα; ερώτημα | n., gen. ερωτήματος, pl. ερωτήματα; the query issue type, its states ("νέο ερώτημα", "ερώτημα κλειστό"), columns and queues; distinct from the umbrella term "αίτημα διευκρίνισης": "eCRF issues (e.g. input validation, queries)" = "αιτήματα διευκρίνισης eCRF (π.χ. έλεγχος εισαγωγής, ερωτήματα)"; input validation = "Έλεγχος εισαγωγής"; annotation = "Σχόλιο επισήμανσης"; "ερώτημα" is NEVER used for search queries
+eCRF status | κατάσταση eCRF | status is always "κατάσταση" (f., gen. κατάστασης, pl. καταστάσεις); status type = "τύπος κατάστασης"
+casebook / eCRF casebook | φάκελος eCRF | m., gen. φακέλου eCRF, pl. φάκελοι eCRF; all eCRFs of one συμμετέχων ("φάκελος eCRF του συμμετέχοντα"); never "casebook", "βιβλίο περιστατικών"
+input field | πεδίο εισαγωγής | n., gen. πεδίου εισαγωγής, pl. πεδία εισαγωγής; reusable field definition
+selection set value | τιμή επιλογής | f., pl. τιμές επιλογής; one option of a single/multiple choice field; "επιλογή" acceptable in tooltips
+inquiry | ερωτηματολόγιο | n., gen. ερωτηματολογίου, pl. ερωτηματολόγια; trial-specific form per συμμετέχων outside visits; inquiry value = "απάντηση ερωτηματολογίου"; never "έρευνα", "ερώτημα"
+proband list | λίστα συμμετεχόντων | f., gen. λίστας συμμετεχόντων
+proband list entry | καταχώριση λίστας συμμετεχόντων | f., pl. καταχωρίσεις; short "καταχώριση" when context is clear
+proband list attribute | χαρακτηριστικό λίστας συμμετεχόντων | n., pl. χαρακτηριστικά; not "πρόσθετη πληροφορία" (reserved for tag)
+proband list status / enrollment status | κατάσταση ένταξης | f.; enroll = "εντάσσω (στη μελέτη)", enrolled = "ενταγμένος", enrollment = "ένταξη"; inclusion/exclusion criteria = "κριτήρια ένταξης/αποκλεισμού"
+visit | επίσκεψη | f., gen. επίσκεψης, pl. επισκέψεις, gen.pl. επισκέψεων; screening visit = "επίσκεψη διαλογής"
+visit schedule | πρόγραμμα επισκέψεων | n., gen. προγράμματος επισκέψεων
+visit schedule item | στοιχείο προγράμματος επισκέψεων | n., pl. στοιχεία; short "στοιχείο προγράμματος"
+group (proband group) | ομάδα | f., gen. ομάδας, pl. ομάδες; trial arm = "σκέλος" only where EN says arm; "no group" = "χωρίς ομάδα"; "Group \ Visit" = "Ομάδα \ Επίσκεψη"
+token (visit / group / visit schedule item token, DE Kürzel) | συντομογραφία | f., pl. συντομογραφίες; short code of a visit/group; label "Συντομογραφία"; never "διακριτικό" (security token) or "κωδικός" (codes are randomization/trial codes); mass mail recipient token = "αναγνωριστικό παραλήπτη", LLM tokens = "tokens"; OTP/JWT unchanged
+randomization | τυχαιοποίηση | f., gen. τυχαιοποίησης; randomize = "τυχαιοποιώ", randomized = "τυχαιοποιημένος"; randomization list = "λίστα τυχαιοποίησης"; randomization code = "κωδικός τυχαιοποίησης"
+stratification | διαστρωμάτωση | f.; stratified randomization list = "λίστα διαστρωματωμένης τυχαιοποίησης"; stratum = "στρώμα"; stratification tag = "πρόσθετη πληροφορία διαστρωμάτωσης"
+unblinding / unblinded / code break | άρση τυφλοποίησης / με άρση τυφλοποίησης / άνοιγμα κωδικού | "Unblinding reason" = "Αιτία άρσης τυφλοποίησης"; "Unblind (code break)" = "Άρση τυφλοποίησης (άνοιγμα κωδικού)"; never "αποκάλυψη", "αποκρυπτογράφηση"
+blinded (proband) | ψευδωνυμοποιημένος | a συμμετέχων record without names (alias/ID only), same as EN "pseudonymous"; "<blinded>" = "<ψευδωνυμοποιημένος>"; never "τυφλοποιημένος" here; blinding of randomization data stays "τυφλοποίηση"
+screening | διαλογή | f., gen. διαλογής; screened = "σε διαλογή"/"ελέγχθηκε"; screening visit = "επίσκεψη διαλογής"
+timeline / timeline event | χρονολόγιο / συμβάν χρονολογίου | n., gen. χρονολογίου / n., pl. συμβάντα
+duty roster / duty roster turn | πρόγραμμα βαρδιών / βάρδια | n. / f., gen. βάρδιας, pl. βάρδιες; duty and shift are both "βάρδια"; shift summary = "σύνοψη βαρδιών"; never "καθήκον", "υπηρεσία"
+journal / journal entry | αρχείο καταγραφής / καταχώριση αρχείου καταγραφής | n. / f.; change log and notes per record; short "καταχώριση" in context; never "ημερολόγιο" (that is the calendar), "πρωτόκολλο"
+audit trail | ίχνος ελέγχου | n., gen. ίχνους ελέγχου; eCRF data change history (GCP term); never "audit trail"
+mass mail | μαζικό email | n., indeclinable "email", pl. μαζικά email; e-mail = "email"; recipient = "παραλήπτης"; sending = "αποστολή"
+course / course participation | σεμινάριο / συμμετοχή σε σεμινάριο | n., pl. σεμινάρια / f., pl. συμμετοχές; course participant = "εκπαιδευόμενος" (never "συμμετέχων", that is the proband)
+lecturer | εισηγητής | m., pl. εισηγητές
+CV (curriculum vitae) | βιογραφικό σημείωμα; βιογραφικό | n.; "βιογραφικό" in labels; "Show in CV" = "Εμφάνιση στο βιογραφικό"
+training record | αποδεικτικό εκπαίδευσης | n., pl. αποδεικτικά εκπαίδευσης; training = "εκπαίδευση"
+inventory / booking | εξοπλισμός / κράτηση | module "εξοπλισμός" (m., uncountable, includes rooms); an inventory item = "στοιχείο εξοπλισμού" (n., pl. στοιχεία εξοπλισμού); booking = "κράτηση" (f., pl. κρατήσεις); never "απογραφή", "απόθεμα"
+maintenance | συντήρηση | f.; maintenance schedule = "πρόγραμμα συντήρησης"; maintenance item = "στοιχείο συντήρησης"
+reimbursement / money transfer | αποζημίωση / μεταφορά χρημάτων | f., pl. αποζημιώσεις / f., pl. μεταφορές χρημάτων; payments to συμμετέχοντες; "πληρωμή" where EN says payment; never "επιστροφή χρημάτων"
+booked / open (reimbursement) | καταχωρισμένη / εκκρεμής | "Total booked+open" = "Σύνολο καταχωρισμένων+εκκρεμών"; "open reimbursement" = "εκκρεμής αποζημίωση"; never "πληρωμένη/ανοιχτή/κρατημένη" for these states
+asset / cost type (reimbursement, DE Posten) | είδος δαπάνης | n., pl. είδη δαπάνης; "<no asset>" = "<χωρίς είδος δαπάνης>"; never "περιουσιακό στοιχείο", "πάγιο"
+tag (proband/staff/inventory/trial tag) | πρόσθετη πληροφορία | f., pl. πρόσθετες πληροφορίες; "πρόσθετη πληροφορία συμμετέχοντα", "πρόσθετη πληροφορία μελέτης"; never "ετικέτα", "tag", "λεπτομέρεια"
+privacy consent | συγκατάθεση προστασίας δεδομένων | f.; short "συγκατάθεση απορρήτου" in tight labels
+auto-delete | αυτόματη διαγραφή | f.; deadline = "προθεσμία αυτόματης διαγραφής"; "pending for auto-delete" = "σε αναμονή αυτόματης διαγραφής"
+permission profile | προφίλ δικαιωμάτων | n., indeclinable, pl. προφίλ; permission = "δικαίωμα" (n., pl. δικαιώματα)
+criteria / criterion / query (search) | κριτήρια / κριτήριο / αναζήτηση | n., pl. κριτήρια / f., pl. αναζητήσεις; saved search query = "αποθηκευμένη αναζήτηση"; never "ερώτημα" (that is the eCRF issue type) nor "ερωτηματολόγιο"
+job | εργασία; εργασία παρασκηνίου | f., pl. εργασίες; "εργασία παρασκηνίου" where ambiguous; never "job"
+notification | ειδοποίηση | f., pl. ειδοποιήσεις
+reminder | υπενθύμιση | f., pl. υπενθυμίσεις; reminder period = "διάστημα υπενθύμισης"
+file / hyperlink | αρχείο / σύνδεσμος | n., pl. αρχεία / m., pl. σύνδεσμοι
+signature (verify signature) | υπογραφή | f.; sign = "υπογράφω", signed = "υπογεγραμμένος"; button "Επαλήθευση υπογραφής"
+lockdown / locked | κλείδωμα / κλειδωμένος | n.; lock = "κλείδωμα", unlock = "ξεκλείδωμα"; adjective agrees ("κλειδωμένη μελέτη")
+alias | ψευδώνυμο | n., pl. ψευδώνυμα; pseudonym of a συμμετέχων
+host / trusted hosts | κεντρικός υπολογιστής / αξιόπιστοι κεντρικοί υπολογιστές | m.; "Locked (any host)" = "Κλειδωμένο (οποιοσδήποτε κεντρικός υπολογιστής)"; server = "διακομιστής" only where EN says server
+Signup | Signup | product name, keep, never inflect; decline the noun next to it: "στην πύλη Signup"
+Signup/ePRO portal | πύλη Signup/ePRO | f., pl. πύλες; "Signup/ePRO" kept literally
+Signup/ePRO settings | ρυθμίσεις Signup/ePRO | f.pl.; technical names (signup_instance_name, settings.yml) kept; "Signup web app" = "εφαρμογή web Signup"
+self-registration | αυτοεγγραφή | f.
+timestamp | χρονική σήμανση | f., pl. χρονικές σημάνσεις (Microsoft term); "Real timestamp" = "Πραγματική χρονική σήμανση"; "Save timestamp" = "Χρονική σήμανση αποθήκευσης"
+start / stop | έναρξη / λήξη | time-span labels "Start*:" = "Έναρξη*:", "Stop:" = "Λήξη:"; start/stop date = "ημερομηνία έναρξης / λήξης"; as commands (start a job) "Εκκίνηση / Διακοπή"
+N/A | μη διαθέσιμος/-η/-ο | NOT AVAILABLE, agree with the noun ("Εξοπλισμός μη διαθέσιμος", "Συμμετέχων μη διαθέσιμος", "Προσωπικό μη διαθέσιμο"); never "δεν ισχύει", "Δ/Ε", "μη εφαρμόσιμο"; tight column cells "–"
+# Recurring UI terms
+Click this button to ... | Κάντε κλικ σε αυτό το κουμπί για να ... | "Click this button to open the trial." = "Κάντε κλικ σε αυτό το κουμπί για να ανοίξετε τη μελέτη."; "Click to ..." = "Κάντε κλικ για να ..."
+Are you sure ...? / Do you want to ...? | Θέλετε σίγουρα να ...; | "Do you really want to delete this record?" = "Θέλετε σίγουρα να διαγράψετε αυτή την εγγραφή;"
+Please enter / select ... | Εισαγάγετε ... / Επιλέξτε ... | "Please leave a reason for deletion." = "Εισαγάγετε την αιτία διαγραφής."
+save / saved | Αποθήκευση / αποθηκεύτηκε, αποθηκευμένος | "Saved value" = "Αποθηκευμένη τιμή"
+delete / deleted / deletion reason | Διαγραφή / διαγράφηκε, διαγραμμένος / αιτία διαγραφής | "Marked for deletion" = "Επισημάνθηκε για διαγραφή"
+remove | Κατάργηση | remove from a list (vs. delete a record); "καταργήθηκε από τη λίστα"
+add / added | Προσθήκη / προστέθηκε |
+create / created | Δημιουργία / δημιουργήθηκε | "Create new trial" = "Δημιουργία νέας μελέτης"; "created by" = "δημιουργήθηκε από"
+edit / update / modified | Επεξεργασία / Ενημέρωση / τροποποιήθηκε | "modified by" = "τροποποιήθηκε από"; "cannot be changed" = "δεν μπορεί να αλλάξει"
+open | Άνοιγμα | "Open eCRF as PDF" = "Άνοιγμα eCRF ως PDF"
+close / cancel / apply / confirm | Κλείσιμο / Άκυρο / Εφαρμογή / Επιβεβαίωση |
+pick / pick several / select | Επιλογή / Πολλαπλή επιλογή / Επιλογή | "<select trial>" = "<επιλέξτε μελέτη>"; "Clear selected" = "Απαλοιφή επιλογής"
+show / hide | Εμφάνιση / Απόκρυψη | "Show/hide table columns" = "Εμφάνιση/απόκρυψη στηλών πίνακα"
+search / search results / filter | Αναζήτηση / αποτελέσματα αναζήτησης / φίλτρο | "Filter for ..." = "Φιλτράρισμα: ..."
+export / import | Εξαγωγή / Εισαγωγή | "Εξαγωγή XLS", "Εισαγωγή CSV"; keep format tokens
+load / loading | Φόρτωση / φόρτωση... | "Loading..." = "Φόρτωση..."; "Error loading trials" = "Σφάλμα κατά τη φόρτωση μελετών"
+upload / download | Μεταφόρτωση / Λήψη | "Upload file" = "Μεταφόρτωση αρχείου"
+reset / refresh / clear | Επαναφορά / Ανανέωση / Απαλοιφή |
+copy / clone / print / send | Αντιγραφή / Κλωνοποίηση / Εκτύπωση / Αποστολή | "Send e-mail" = "Αποστολή email"
+record (noun) | εγγραφή | f., pl. εγγραφές; any stored data set ("εγγραφή συμμετέχοντα"); "στοιχεία" in short labels if more natural
+entry | καταχώριση | f., pl. καταχωρίσεις (list/log entries); spelling "καταχώριση" (not "καταχώρηση"); "στοιχείο" for schedule items
+ID / external ID | αναγνωριστικό / εξωτερικό αναγνωριστικό | n., pl. αναγνωριστικά; "Trial ID" = "Αναγνωριστικό μελέτης"; keep "ID" only in tight column headers; "with ID {0}" = "με αναγνωριστικό {0}"
+details | λεπτομέρειες; στοιχεία | "Trial details" = "Στοιχεία μελέτης"
+comment / title / name / description / reason | σχόλιο / τίτλος / όνομα / περιγραφή / αιτία | first name = "όνομα", last name = "επώνυμο"; zip code = "ταχυδρομικός κώδικας"; date of birth = "ημερομηνία γέννησης"; gender = "φύλο"
+date / due date / period / validity period | ημερομηνία / προθεσμία / περίοδος / περίοδος ισχύος |
+status / status type | κατάσταση / τύπος κατάστασης |
+active / inactive | ενεργός / ανενεργός | agree in gender
+... required / invalid ... | απαιτείται ... / μη έγκυρος ... | lowercase messages stay lowercase: "file required" = "απαιτείται αρχείο"; "invalid visit" = "μη έγκυρη επίσκεψη"
+template / preset | πρότυπο / προεπιλογή | preset: f., pl. προεπιλογές ("Προεπιλογή ακέραιου αριθμού"); dialogs "Θέλετε να εφαρμόσετε την προεπιλογή ...;"
+sender / addressee / subject | αποστολέας / παραλήπτης / θέμα | e-mail fields ("subject" of a mail = "θέμα", never "συμμετέχων")
+e-mail / password | email / κωδικός πρόσβασης | e-mail address = "διεύθυνση email"; never just "κωδικός" for password
+calendar / preview | ημερολόγιο / προεπισκόπηση |
+Page {0} of {1} | Σελίδα {0} από {1} |
+optional: | προαιρετικό: | keep the EN trailing ":" exactly
+(none) / <select ...> | (κανένα) / <επιλέξτε ...> | keep brackets
+yes / no | ναι / όχι |
+# Review decisions (settled up front)
+Conflicts (collisions filter/column) | Επικαλύψεις | time overlaps; never "Συγκρούσεις", "Διενέξεις"
+Sign-Up / sign-up vs. Signup | Sign-Up / Signup | follow the EN spelling: EN "Sign-Up"/"sign-up" -> "Sign-Up" ("περιγραφή Sign-Up"); EN "Signup" -> "Signup"
+Query Builder / query designer / Query Agent | Δημιουργός αναζητήσεων / σχεδίαση αναζήτησης / Πράκτορας αναζήτησης | "Apply to query builder" = "Μεταφορά στον δημιουργό αναζητήσεων"; query label = "όνομα αναζήτησης"; never "ερώτημα" here
+criterion / criterion property / conjunction (tie) / comparison operator (restriction) | κριτήριο / ιδιότητα κριτηρίου / λογικός τελεστής / τελεστής σύγκρισης | a database join in the agent prompts = "σύζευξη πινάκων (join)", joined row = "συζευγμένη γραμμή" (never "λογικός τελεστής")
+originator (inventory status, DE Auftraggeber) | εντολέας | m.; never "αποστολέας" (sender) or "χορηγός" (sponsor)
+proxy (responsible person) | αναπληρωτής | "Υπεύθυνος (αναπληρωτής)"; never "διακομιστής μεσολάβησης" (network proxy only where EN means it)
+beacon | αναγνωριστικό beacon | label "Αναγνωριστικό beacon"; web beacon in tooltips "web beacon (pixel παρακολούθησης)"
+voucher | κουπόνι | n., pl. κουπόνια; never "δωροεπιταγή", "απόδειξη"
+sponsoring (type) | χορηγία / τύπος χορηγίας | f.
+charge | κόστος (maintenance) / χρέωση (eCRF) | "Total charge" (eCRF) = "Συνολική χρέωση"; amount = "ποσό", "(in {0})" = "(σε {0})"
+pay-off | εκκαθάριση | f., pl. εκκαθαρίσεις; "Open pay-off" = "Άνοιγμα εκκαθάρισης"; a payoff record (money transfer) = "πληρωμή"/"αποζημίωση"
+holidays / holiday shifts | αργίες / βάρδιες αργιών |
+status item | καταχώριση κατάστασης | "καταχώριση κατάστασης εξοπλισμού", "καταχώριση κατάστασης συμμετοχής"; N/A status item = "καταχώριση κατάστασης «μη διαθέσιμος»"
+prefixed / postpositioned titles | τίτλοι πριν από το όνομα / τίτλοι μετά το όνομα | also in exception messages; never "προθέματα/επιθέματα"
+parent (inventory/staff/user/timeline event) | γονικός | adjective, agrees: "Γονικό στοιχείο εξοπλισμού", "Γονικός χρήστης", "Γονικό πρόσωπο/οργανισμός", "από τον γονικό χρήστη"; column "Parent" = "Γονικό"; never "πατρικός", "ανώτερος"
+form (of a repeatable eCRF, inquiry/proband list form) | φόρμα | f., pl. φόρμες; "Προσθήκη φόρμας", "φόρμα ερωτηματολογίου", "φόρμα λίστας συμμετεχόντων"
+mode (visit schedule) | τρόπος | "τρόπος ημερομηνίας"; randomization mode = "τρόπος τυχαιοποίησης"
+duty assigned / unassigned / self-allocation | ανάθεση βάρδιας / αναίρεση ανάθεσης βάρδιας / αυτοανάθεση | "Assign duty to active person" = "Ανάθεση βάρδιας στο ενεργό πρόσωπο"; never "κατανομή"
+verify (eCRF) / confirm | επαλήθευση, επαληθευμένο / επιβεβαίωση, επιβεβαιωμένο | eCRF verification and "sign-up (verified)" = επαληθευμένο; password/registration/e-mail confirmation = επιβεβαίωση; "Verify signature" = "Επαλήθευση υπογραφής"
+category | κατηγορία | f., pl. κατηγορίες; all record/query/inquiry categories and ICD-10/OPS code categories
+certificate (course) | πιστοποιητικό | n.; "πιστοποιητικό σεμιναρίου"; keeps it apart from αποδεικτικό εκπαίδευσης (training record)
+visit appointments | ραντεβού επισκέψεων | appointment = "ραντεβού" (n., indeclinable); visit type = "τύπος επίσκεψης"
+city name / street name / country name | πόλη / οδός / χώρα |
+min./max. date, timestamp (input field) | ελάχιστη/μέγιστη ημερομηνία, ελάχιστη/μέγιστη χρονική σήμανση |
+start timestamp | χρονική σήμανση έναρξης | "απαιτείται χρονική σήμανση έναρξης"
+multiple occupancy | πολλαπλή κράτηση | inventory and staff
+participation status | κατάσταση συμμετοχής |
+allocable (staff) | διαθέσιμος για ανάθεση | never "κατανεμητέος"
+rating | αξιολόγηση |
+trial title | τίτλος μελέτης | trial name/code = "όνομα μελέτης"/"κωδικός μελέτης" as EN says
+validation error message | μήνυμα σφάλματος ελέγχου |
+progress (eCRF, sending) | πρόοδος | "Πρόοδος eCRF", "Πρόοδος αποστολής"
+identity provider / authentication method | πάροχος ταυτότητας / μέθοδος ελέγχου ταυτότητας |
+CC / BCC | Κοιν. / Ιδ. κοιν. | Outlook Greek abbreviations
+MIME type | τύπος MIME |
+subject identification code list (SICL) | κατάλογος κωδικών ταυτοποίησης συμμετεχόντων |
+true / false in query agent prompts | true / false | literal values, the query parser reads only true/false ("true ή false"); never "αληθές/ψευδές" there
+# Review decisions (consistency review after the translation)
+secret / secret file | μυστικό / αρχείο μυστικού | never "αρχείο secret"; the literal "secret:<όνομα>" stays
+CV position | καταχώριση βιογραφικού | f., pl. καταχωρίσεις βιογραφικού (an entry of the CV: degree, job, publication); never "θέση βιογραφικού"
+enrollment / screening / pre-screening log (SICL exports) | μητρώο ένταξης / διαλογής / προδιαλογής | n.; "αρχείο καταγραφής" is only the journal
+surgery/procedure | επέμβαση/διαδικασία | gen. επέμβασης/διαδικασίας, pl. επεμβάσεις/διαδικασίες; also in the criteria ("Επέμβαση/διαδικασία: κωδικός OPS"); never "πράξη", no "χειρουργική"
+utilisation (bookings) | Χρήση | "Χρήση εξοπλισμού"; never "Αξιοποίηση"
+duties fixed until/from | Βάρδιες σταθερές έως/από | everywhere, also in the search result columns
+session (expired) | περίοδος σύνδεσης |
+Google Calendar | Google Calendar | product name, kept in English; "Εγγραφή συνδρομής ... στο Google Calendar (προσθήκη ημερολογίου από URL)"
+informed consent / IC | ενημερωμένη συγκατάθεση | quoted status "IC signed" = «η ενημερωμένη συγκατάθεση υπογράφηκε», exactly the status type name; quoted eCRF status 'complete' = «πλήρες»
+booked (reimbursement, diagram) | καταχωρισμένος | also the costs diagram series "paid" = "καταχωρισμένο"
+N/A column cells | – | all N/A table columns, proband and staff alike; labels "Μη διαθέσιμο:"
+like restrictions in the query agent prompts | όπως (χωρίς διάκριση πεζών-κεφαλαίων) | the prompts quote the restriction labels: "με τον τελεστή όπως (χωρίς διάκριση πεζών-κεφαλαίων)", generic "οι τελεστές «όπως»"; replaces the earlier "like stays English"
+criterion names in the query agent prompts | as the criterion labels | «Στη λίστα συμμετεχόντων της μελέτης», «Ερωτηματολόγιο/Πεδίο eCRF/Χαρακτηριστικό λίστας συμμετεχόντων (συγκεκριμένης μελέτης)», value properties lowercase («δεκαδική τιμή», «πεδίο επιλογής - τιμή», «τιμή αρχείου - όνομα αρχείου»)
+institution (course/CV) | φορέας | m., gen. φορέα, pl. φορείς; staff category "institutions" = "φορείς"; "ίδρυμα" only for an educational institution in running text
+on behalf of | Εκ μέρους | never "Για λογαριασμό"
+bookable | Διαθέσιμο για κράτηση |
+Multi-language (L10n) | Πολύγλωσσο (L10n) | never "Πολυγλωσσικό"
+undeliverable (address flag) | Ανεπίδοτη | tooltip "ανεπίδοτες ταχυδρομικές αποστολές"; never "μη παραδόσιμη"
+lower / upper limit (input field) | Κάτω όριο / Άνω όριο | "Κάτω όριο ακέραιου αριθμού", "Άνω όριο δεκαδικού αριθμού", "Κάτω όριο πλήθους επιλογών"; never "Κατώτατο/Ανώτατο"
+state (address) | Περιφέρεια | labels and columns; tooltip "πολιτεία/περιφέρεια"
+target position | Θέση προορισμού | never "Θέση-στόχος"
+visit plan | Πρόγραμμα επισκέψεων | same as visit schedule; never "Σχέδιο επισκέψεων"
+upcoming | Επερχόμενα | "Επερχόμενα και τρέχοντα σεμινάρια"
+activity overview | Επισκόπηση δραστηριότητας |
+social security number | αριθμός μητρώου κοινωνικής ασφάλισης |
+"(s) picked:" labels | "<plural noun> επιλέχθηκαν:" | "εκπαιδευόμενοι επιλέχθηκαν:", "συμμετέχοντες επιλέχθηκαν:", "μέλη ομάδας επιλέχθηκαν:"
+contact(s) | στοιχεία επικοινωνίας | never "επαφές" for contact details
+query designer module mismatch message | αναζήτησης ({0}) στη σχεδίαση αναζήτησης ({1}) | same wording in core and web messages
+expiring course | σεμινάριο που λήγει | "expired" = "ληγμένο/έληξε" only where EN says expired

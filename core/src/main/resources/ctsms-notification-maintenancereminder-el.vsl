@@ -1,0 +1,26 @@
+Αγαπητέ/Αγαπητή #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+
+Αυτή είναι μια ειδοποίηση για το ακόλουθο συμβάν:
+
+   $type
+
+   • Εξοπλισμός:           $maintenancescheduleitem_inventory_name
+   • Κέντρο εξοπλισμού:    $maintenancescheduleitem_inventory_department
+   • Κατηγορία εξοπλισμού: $maintenancescheduleitem_inventory_category
+
+   • Τίτλος:               «$notification.maintenanceScheduleItem.title»
+   • Τύπος:                $maintenancescheduleitem_type
+   • Ημερομηνία:           $maintenancescheduleitem_nextrecurrence
+
+   • Επαφή εταιρείας:      $maintenancescheduleitem_companycontact_name
+
+Παρακαλούμε προετοιμαστείτε ή/και λάβετε τα κατάλληλα μέτρα.
+
+Σας ευχαριστούμε!
+
+Αυτό το email δημιουργήθηκε αυτόματα από το σύστημα στις $generated_on και το περιεχόμενό του ενδέχεται να μην είναι πλέον επίκαιρο. Μην απαντάτε σε αυτό το μήνυμα.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Εγκατάσταση: $instance_name
