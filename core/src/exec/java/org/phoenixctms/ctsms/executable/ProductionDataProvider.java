@@ -2922,6 +2922,19 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				"export_proband_list_entry_tag_pdfs",
+				"export_proband_list_entry_tag_pdfs",
+				"{10} --task=cleanup_all --task=publish_probandlistentrytag_pdfs --task=cleanup_all -id={1} -jid={5} --upload --force",
+				true,
+				false,
+				false,
+				false,
+				false,
+				false,
+				false,
+				true);
+		createJobType(
+				JobModule.TRIAL_JOB,
 				"export_proband_list",
 				"export_proband_list",
 				"{0} -epl=\"\" -id={1} -jid={5}",
