@@ -1,0 +1,46 @@
+A chara (ball d'fhoireann na trialach $ecrfstatusentry_listentry_trial_name nó ball den láthair $ecrfstatusentry_listentry_trial_department),
+
+seo fógra faoin teagmhas seo a leanas:
+
+   $type
+
+   • Triail:                    $ecrfstatusentry_listentry_trial_name
+   • Láthair na trialach:       $ecrfstatusentry_listentry_trial_department
+   • Ábhar:                     #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+
+   • eCRF:                      $ecrf_repeat_name
+#if($notification.ecrfStatusEntry.listEntry.group)
+   • Grúpa ábhar:               $notification.ecrfStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfStatusEntry.visit)
+   • Cuairt:                    $notification.ecrfStatusEntry.visit.title
+#end
+
+   • Stádas eCRF:               $ecrfstatusentry_status
+#if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
+   • Bailíochtú ionchuir:       $ecrfstatusentry_validationresponsemsg
+   • Stampa ama bailíochtaithe: $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
+   • $ecrfstatusentry_validationresponsemsg
+   • Stampa ama:                $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
+   • Bailíochtú ionchuir ar feitheamh.
+#end
+
+   • Athraithe ag:              #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+
+
+#if(!$notification.ecrfStatusEntry.status.done)
+Lean ar aghaidh leis na chéad chéimeanna eile chun iontráil sonraí an eCRF a chríochnú, le do thoil.
+#else
+Tá iontráil sonraí an eCRF críochnaithe.
+#end
+
+Go raibh maith agat!
+
+Ríomhphost uathoibríoch ón gcóras é seo (cruthaithe: $generated_on); d'fhéadfadh sé a bheith as dáta faoin am seo. Ná freagair é.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Ásc: $instance_name

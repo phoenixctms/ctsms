@@ -1,0 +1,32 @@
+A chara (ball den láthair $proband_department),
+
+seo fógra faoin teagmhas seo a leanas:
+
+   $type
+
+   • Ábhar:                                #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+   • Láthair an ábhair:                    $proband_department
+   • Catagóir an ábhair:                   $proband_category
+
+   • Scriosadh sceidealaithe:              $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
+
+   • Stampa ama an athraithe dheireanaigh: $proband_modifiedtimestamp
+   • Úsáideoir an athraithe dheireanaigh:  #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
+
+
+Gan toiliú feasach ón ábhar, ní mór an taifead a bhaint chun príobháideachas sonraí a chur i bhfeidhm, sonraí íogaire an ábhair a chosaint agus faisnéis phearsanta inaitheanta a scriosadh. Dá bhrí sin ní féidir scriosadh a chealú.
+
+Ullmhaigh agus/nó déan an beart cuí, le do thoil.
+
+Go raibh maith agat!
+
+Ríomhphost uathoibríoch ón gcóras é seo (cruthaithe: $generated_on); d'fhéadfadh sé a bheith as dáta faoin am seo. Ná freagair é.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Ásc: $instance_name

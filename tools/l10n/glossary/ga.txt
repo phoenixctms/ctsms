@@ -1,0 +1,180 @@
+# English term | Irish term(s) | note on usage (gender m/f, gen. = genitive sg., pl. = plural)
+# Standard: An Caighdeán Oifigiúil; software wording as in Microsoft Irish (Gaeilge) UI and téarma.ie; clinical-trial wording as in the Irish text of EU Reg. 536/2014 (triail chliniciúil, ábhar, imscrúdaitheoir, urraitheoir).
+# Address (one rule): buttons and menu entries use the singular imperative as in Microsoft Irish ("Sábháil", "Scrios", "Cuir leis", "Oscail", "Cealaigh"). Tooltips, messages and prompts address the user with "tú" (singular imperative / "do") or impersonally with the autonomous form ("Sábháiltear an taifead.", "Ní féidir an triail a oscailt."). Never "sibh" in the UI.
+#   "Please ..." = "... le do thoil" only where EN stresses it; short prompts are the plain imperative: "Please enter a password." = "Cuir isteach pasfhocal."
+#   Notification e-mails stay polite: greeting "A chara," (never "A {0}," or "A $name,": the vocative lenites), "le do thoil", closing "Le dea-mhéin,".
+# Placeholders: initial mutations (séimhiú, urú, h-prefix, t-prefix) and the genitive can NEVER apply to an inserted value. Never put {0}/$variable
+#   - after the article (an/na), a possessive (a, mo, do, ár, bhur), the vocative particle "a";
+#   - after a mutating preposition or particle (i, ar, do, de, faoi, ó, le, trí, mar, gan, ní, nach, má, dá, go, sa, den, don); only "ag" never mutates: "cruthaithe ag {0}" is allowed;
+#   - as a dependent genitive ("{0}'s name" = "ainm {0}" is forbidden).
+#   Use a noun + colon or a noun in apposition, the value standing unchanged: "Triail: {0}", "an triail {0}", "ainm an úsáideora {0}", "{0} (triail)", "le haitheantas {0}" (the mutation is on the noun, the value stays unchanged).
+#   Numbers: Irish number + noun mutations depend on the value, so never "{0} cúrsa"/"{0} gcúrsaí": write "Cúrsaí: {0}" or "líon: {0}". In choice patterns with literal numbers apply grammar: {1,choice,0#gan aon chéim|1#1 chéim amháin|1<{1,number,integer} céim} (the last form unmutated, as with a value).
+# Mutations of our own words are applied normally: "an triail" / "na trialach" (gen.) / "triail chliniciúil" / "san eCRF" / "ar an ábhar" / "i bhfardal".
+#   Capitals: the mutation prefix stays lower case: "hÁbhair", "nÁbhar", "t-Ábhar" ("An t-Úsáideoir", "na hÁbhair"); no English Title Case in headers (only the first word and names capitalised).
+#   Abbreviations and product names are not mutated: "an eCRF", "san eCRF", "an PDF", "i Signup", "an ID"; article before vowel abbreviations without t-: "an eCRF".
+# Apostrophes: Irish has many (d'fhéadfadh, d'úsáideoir, m'ainm, d'iarratas). In MF items every one is doubled: "d''úsáideoir", "d''fhéadfaí". Prefer wording without d' where natural.
+# Quotation marks: “...” (U+201C/U+201D), never apostrophes; if EN quotes with ''{0}'' you may keep ''{0}'' (MF) or use “{0}”.
+# Trailing colons are the ASCII ":" with no space before. Keep "*:", " (", "...", leading "#" (count of).
+# Loan words kept: eCRF, ePRO, ID (in tight headers; otherwise "aitheantas"), PDF, CSV, XLS, JSON, OTP, JWT, REST, LDAP, SMTP, MIME, CV, ICD-10, OPS, ATC, Signup, Sign-Up, Phoenix CTMS. English left only where Irish IT has no term: "join" in brackets in the query agent prompts, "tokens" (LLM) in brackets.
+Phoenix CTMS | Phoenix CTMS | product name, never translate or mutate; "i bPhoenix CTMS" forbidden -> "sa chóras Phoenix CTMS"
+clinical trial / trial | triail chliniciúil / triail | f; gen. trialach (na trialach), pl. trialacha (gen.pl. trialacha), "trialacha cliniciúla"; labels "ainm na trialach", "stádas na trialach"; never "tástáil", "turgnamh", "staidéar" (study only where EN says study)
+proband | ábhar | m; gen. ábhair, pl. ábhair, gen.pl. ábhar; regulatory term of EU Reg. 536/2014 (Irish text: "ábhar" = trial subject); "ábhar trialach" where "ábhar" alone could read as topic/material; "Proband ID" = "aitheantas an ábhair"; "probands" = "ábhair" ("liosta ábhar"); never "rannpháirtí" (that is the course participant), "othar" (patient only where EN says patient), "iarrthóir"
+site | láthair | f; gen. láthaire, pl. láithreacha; study site/centre; "site's password" = "pasfhocal na láthaire"; never "roinn" (department), "suíomh" (website = "suíomh Gréasáin")
+staff | pearsanra; duine/eagraíocht; ball pearsanra | m (pearsanra, gen. pearsanra); module/list "Pearsanra"; one staff record = "duine/eagraíocht"; staff member = "ball pearsanra" (pl. baill phearsanra); kept apart from "foireann" (trial team)
+person / organisation | duine / eagraíocht | m, gen. duine, pl. daoine / f, gen. eagraíochta, pl. eagraíochtaí
+user | úsáideoir | m; gen. úsáideora, pl. úsáideoirí; account = "cuntas úsáideora"
+team member | ball foirne | m; pl. baill foirne; trial team = "foireann na trialach" (f, gen. foirne); role = "ról" (m, pl. róil); never "ball grúpa" (grúpa is the proband group)
+investigator / study nurse / sponsor | imscrúdaitheoir / altra taighde / urraitheoir | Reg. 536/2014 terms; principal investigator = "príomh-imscrúdaitheoir"; sponsor = "urraitheoir" (m, pl. urraitheoirí), never "sponsar"
+employee | fostaí | m; pl. fostaithe; where EN says employee (staff flag)
+eCRF | eCRF | keep, m, no mutation, no endings: "an eCRF", "na eCRFanna" forbidden -> "na foirmeacha eCRF"; plural via a noun: "foirmeacha eCRF" or "eCRFanna" only in tight headers
+eCRF field | réimse eCRF | m; gen. réimse eCRF, pl. réimsí eCRF
+eCRF section | rannán eCRF | m; gen. rannáin, pl. rannáin; never "roinn"
+eCRF issue | iarratas ar shoiléiriú | m; gen. iarratais ar shoiléiriú, pl. iarratais ar shoiléiriú; data clarification request; "eCRF issues" = "iarratais ar shoiléiriú eCRF"; never "ceist", "fadhb", "saincheist", "query"
+Queries (eCRF issue type/column/queue, DE Rückfragen) | Ceisteanna; ceist | f; gen. ceiste, pl. ceisteanna; the query issue type, its states ("ceist nua", "ceist dúnta"), columns and queues; "eCRF issues (e.g. input validation, queries)" = "iarratais ar shoiléiriú eCRF (m.sh. bailíochtú ionchuir, ceisteanna)"; input validation = "Bailíochtú ionchuir"; annotation = "Nóta"; never used for saved searches
+eCRF status | stádas eCRF | m; status is always "stádas" (gen. stádais, pl. stádais); status type = "cineál stádais"
+casebook / eCRF casebook | leabhar cáis / leabhar cáis eCRF | m; gen. leabhair cháis, pl. leabhair cháis; all eCRFs of one ábhar; never "casebook"
+input field | réimse ionchuir | m; gen. réimse ionchuir, pl. réimsí ionchuir
+selection set value | luach rogha | m; pl. luachanna rogha; one option of a single/multiple choice field; "rogha" (f, pl. roghanna) in tooltips
+inquiry | fiosrúchán | m; gen. fiosrúcháin, pl. fiosrúcháin; trial-specific form per ábhar outside visits; inquiry value = "freagra fiosrúcháin"; inquiry form = "foirm fiosrúcháin"; never "ceistneoir" unless EN says questionnaire; NOT used for saved searches
+proband list | liosta ábhar | m; gen. liosta ábhar; "on the proband list" = "ar liosta na n-ábhar"
+proband list entry | iontráil liosta ábhar | f; short "iontráil" (gen. iontrála, pl. iontrálacha)
+proband list attribute | tréith liosta ábhar | f; gen. tréithe, pl. tréithe; not "sonra breise" (that is the tag)
+proband list status / enrollment status | stádas rollaithe | m; enroll = "rollaigh", enrolled = "rollaithe", enrollment = "rollú" (gen. rollaithe); inclusion/exclusion criteria = "critéir chuimsithe/eisiaimh"
+visit | cuairt | f; gen. cuairte, pl. cuairteanna; screening visit = "cuairt scagtha"; never "turas"
+visit schedule | sceideal cuairteanna | m; gen. sceidil chuairteanna
+visit schedule item | mír sceidil | f; pl. míreanna sceidil; short "mír"
+group (proband group) | grúpa | m; pl. grúpaí; trial arm = "géag" only where EN says arm; "no group" = "gan ghrúpa"; "Group \ Visit" = "Grúpa \ Cuairt"
+token (visit / group / visit schedule item token, DE Kürzel) | giorrúchán | m; gen. giorrúcháin, pl. giorrúcháin; label "Giorrúchán"; never "comhartha" (security token) or "cód"; mass mail recipient token = "aitheantóir faighteora"; LLM tokens = "comharthaí (tokens)"; OTP/JWT unchanged
+randomization | randamú | m; gen. randamaithe; randomize = "randamaigh", randomized = "randamaithe"; randomization list = "liosta randamaithe"; randomization code = "cód randamaithe"; mode = "modh randamaithe"
+stratification | srathú | m; gen. srathaithe; stratified randomization list = "liosta randamaithe srathaithe"; stratum = "sraith" (f, pl. sraitheanna); stratification tag = "sonra breise srathaithe"
+unblinding / unblinded / code break | briseadh an dallta / dalladh briste / briseadh an chóid | blinding (of randomization) = "dalladh" (m, gen. dallta); "Unblinding reason" = "Cúis le briseadh an dallta"; "Unblind (code break)" = "Bris an dalladh (briseadh an chóid)"; never "nochtadh", "díchriptiú"
+blinded (proband) | bréagainmnithe | ábhar record without names (alias/ID only), the same as EN "pseudonymous" (GDPR Irish: bréagainmniú); "<blinded>" = "<bréagainmnithe>"; never "dallta" here
+screening | scagadh | m; gen. scagtha; screened = "scagtha"; screening visit = "cuairt scagtha"
+timeline / timeline event | amlíne / teagmhas amlíne | f, gen. amlíne, pl. amlínte / m, pl. teagmhais amlíne
+duty roster / duty roster turn | rolla dualgas / seal | m, gen. rolla dualgas / m, gen. seala, pl. sealanna; duty and shift are both "seal" ("seal oibre" where needed); shift summary = "achoimre sealanna"; never "dleacht"
+duty assigned / unassigned / self-allocation | seal sannta / sannadh seala cealaithe / féinsannadh | "Assign duty to active person" = "Sann seal don duine gníomhach"
+journal / journal entry | loga / iontráil loga | m, gen. loga, pl. logaí / f, pl. iontrálacha loga; change log and notes per record; never "dialann", "prótacal"
+audit trail | rian iniúchta | m; gen. riain iniúchta; eCRF data change history (EU/GCP term); never "audit trail"
+mass mail | ollríomhphost | m; gen. ollríomhphoist, pl. ollríomhphoist; e-mail = "ríomhphost"; recipient = "faighteoir" (m, pl. faighteoirí); sending = "seoladh" (gen. seolta)
+course / course participation | cúrsa / rannpháirtíocht chúrsa | m, pl. cúrsaí / f, gen. rannpháirtíochta; participant = "rannpháirtí" (m, pl. rannpháirtithe); participation status = "stádas rannpháirtíochta"
+lecturer | léachtóir | m; pl. léachtóirí
+CV (curriculum vitae) | CV | keep "CV" in labels; "Show in CV" = "Taispeáin sa CV"
+training record | taifead oiliúna | m; pl. taifid oiliúna; training = "oiliúint" (f, gen. oiliúna)
+certificate (course) | teastas | m; pl. teastais; "teastas cúrsa"; kept apart from taifead oiliúna
+inventory / booking | fardal / áirithint | module "Fardal" (m, gen. fardail); inventory item = "mír fardail" (f, pl. míreanna fardail); booking = "áirithint" (f, gen. áirithinte, pl. áirithintí)
+maintenance | cothabháil | f; gen. cothabhála; maintenance schedule = "sceideal cothabhála"; maintenance item = "mír chothabhála"
+reimbursement / money transfer | aisíocaíocht / aistriú airgid | f, pl. aisíocaíochtaí / m, pl. aistrithe airgid; payments to ábhair; "íocaíocht" where EN says payment; never "aisíoc cánach", "aischur"
+booked / open (reimbursement) | taifeadta / gan taifeadadh | "Total booked+open" = "Iomlán taifeadta+gan taifeadadh"; "open reimbursement" = "aisíocaíocht gan taifeadadh"; never "íoctha/oscailte/áirithe" for these states
+asset / cost type (reimbursement, DE Posten) | cineál costais | m; pl. cineálacha costais; "<no asset>" = "<gan chineál costais>"; never "sócmhainn", "mír"
+pay-off | socraíocht | f; gen. socraíochta, pl. socraíochtaí; "Open pay-off" = "Oscail socraíocht"; a payoff record (money transfer) = "íocaíocht"
+voucher | dearbhán | m; pl. dearbháin; never "cúpón"
+sponsoring (type) | urraíocht / cineál urraíochta | f, gen. urraíochta
+charge | costas (maintenance) / táille (eCRF) | "Total charge" (eCRF) = "Táille iomlán"; amount = "méid"; "(in {0})" = "(aonad: {0})"
+tag (proband/staff/inventory/trial tag) | sonra breise | m; pl. sonraí breise; "sonra breise an ábhair", "sonra breise trialach"; never "clib", "mionsonra"
+privacy consent | toiliú príobháideachais | m; gen. toilithe príobháideachais
+auto-delete | scriosadh uathoibríoch | m; gen. scriosta uathoibríoch; deadline = "spriocdháta an scriosta uathoibríoch"; "pending for auto-delete" = "ag fanacht le scriosadh uathoibríoch"
+permission profile | próifíl cheadanna | f; pl. próifílí ceadanna; permission = "cead" (m, pl. ceadanna)
+criteria / criterion / query (search) | critéir / critéar / cuardach | critéar m, pl. critéir; query (saved search criteria) = "cuardach" (m, gen. cuardaigh, pl. cuardaigh); saved query = "cuardach sábháilte"; query label = "ainm an chuardaigh"; never "ceist" (issue type) nor "fiosrúchán" (inquiry) nor "iarratas"
+Query Builder / query designer / Query Agent | Tógálaí cuardaigh / dearthóir cuardaigh / Gníomhaire cuardaigh | "Apply to query builder" = "Cuir i bhfeidhm sa tógálaí cuardaigh"
+criterion property / conjunction (tie) / comparison operator (restriction) | airí critéir / cónasc / oibreoir comparáide | airí m, pl. airíonna; cónasc m (AND/OR), pl. cónaisc; a database join in the agent prompts = "ceangal (join)", joined row = "ró ceangailte" (never "cónasc")
+job | tasc | m; gen. taisc, pl. tascanna; "tasc cúlra" where ambiguous; never "jab", "obair"
+notification | fógra | m; pl. fógraí
+reminder | meabhrúchán | m; pl. meabhrúcháin; reminder period = "tréimhse mheabhrúcháin"
+file / hyperlink | comhad / hipearnasc | m, pl. comhaid / m, pl. hipearnaisc; link = "nasc" (pl. naisc)
+signature (verify signature) | síniú | m; gen. sínithe, pl. sínithe; sign = "sínigh", signed = "sínithe"; button "Fíoraigh síniú"
+verify (eCRF) / confirm | fíoraigh, fíoraithe (fíorú) / deimhnigh, deimhnithe (deimhniú) | eCRF verification and "sign-up (verified)" = fíoraithe; password/registration/e-mail confirmation = deimhniú; dialog "Confirm" button = "Deimhnigh"
+lockdown / locked | glasáil / faoi ghlas | lock = "cuir faoi ghlas", unlock = "díghlasáil"; "locked" = "faoi ghlas" (unchanged after any noun)
+alias | ailias | m; pl. ailiasanna; pseudonym of an ábhar
+host / trusted hosts | óstríomhaire / óstríomhairí iontaofa | m; pl. óstríomhairí; "Locked (any host)" = "Faoi ghlas (aon óstríomhaire)"; server = "freastalaí" only where EN says server
+proxy (responsible person) | ionadaí | m; pl. ionadaithe; "Duine freagrach (ionadaí)"; never "seachfhreastalaí" (network proxy)
+originator (inventory status, DE Auftraggeber) | ordaitheoir | m; the one who ordered/commissioned; never "seoltóir" (sender) or "urraitheoir" (sponsor)
+beacon | rabhchán | m; pl. rabhcháin; label "Rabhchán"; web beacon = "rabhchán Gréasáin"
+parent (inventory/staff/user/timeline event) | máthair- (compound) / Máthair (column) | as Microsoft "máthairfhillteán": "máthairmhír fardail", "máthairúsáideoir", "máthairtheagmhas"; staff = "máthair-dhuine/eagraíocht"; column "Parent" = "Máthair"; never "tuismitheoir"
+Signup | Signup | product/site name, keep as EN spells it, never translate or mutate; "sa tairseach Signup", "chuig an tairseach Signup"
+Sign-Up / sign-up vs. Signup | Sign-Up / Signup | follow the EN spelling: EN "Sign-Up"/"sign-up" -> "Sign-Up" ("cur síos Sign-Up"); EN "Signup" -> "Signup"; never "Clárú" for the name
+Signup/ePRO portal / settings | tairseach Signup/ePRO / socruithe Signup/ePRO | f, gen. tairsí; technical names (signup_instance_name, settings.yml) kept
+self-registration | féinchlárú | m; gen. féinchláraithe
+timestamp | stampa ama | m; pl. stampaí ama; "Real timestamp" = "Fíorstampa ama"; "Save timestamp" = "Stampa ama sábhála"; start timestamp = "stampa ama tosaigh"
+start / stop | Tús / Deireadh | time-span labels "Start*:" = "Tús*:", "Stop:" = "Deireadh:"; start/stop date = "dáta tosaigh / dáta deiridh"; verbs (start a job) "Tosaigh / Stop"
+N/A | níl ar fáil | NOT AVAILABLE: "Inventory N/A" = "Fardal (níl ar fáil)", "Proband N/A" = "Ábhar (níl ar fáil)", as adjective "nach bhfuil ar fáil"; N/A status item = "mír stádais “níl ar fáil”"; never "ní bhaineann" / "N/B" (not applicable)
+preset (input field, dialogs) | réamhshocrú | m; pl. réamhshocruithe; "Réamhshocrú slánuimhreach"; dialog "An bhfuil tú ag iarraidh an réamhshocrú ... a úsáid?"
+conflicts (collisions filter/column) | forluithe | forluí m, pl. forluithe = time overlaps; tooltip "Ríomhann sé forluithe ama (amanna freagartha níos faide)."; never "coinbhleachtaí"
+count labels after a number ("N item(s)", list headers, "picked") | noun plural + colon, value after | "Cúrsaí: {0}", "Áirithintí fardail: {0}", "Ábhair roghnaithe: {0}"; never "{0} cúrsa(í)" with a placeholder (the mutation depends on the number); "(s)" is dropped
+status item | mír stádais | f; "mír stádais fardail", "mír stádais rannpháirtíochta"
+prefixed / postpositioned titles | teidil roimh an ainm / teidil i ndiaidh an ainm |
+form (repeatable eCRF, inquiry/proband list form) | foirm | f; pl. foirmeacha; "Cuir foirm leis", "foirm fiosrúcháin"
+mode (visit schedule) | modh | m; "modh dáta"
+category | catagóir | f; pl. catagóirí; ICD-10/OPS code categories too
+visit appointments / visit type | coinní cuairte / cineál cuairte | appointment = "coinne" (f, pl. coinní)
+multiple occupancy | ilfháirithint | f; inventory and staff
+allocable (staff) | in-sannta | "ar fáil le sannadh" in tooltips
+identity provider / authentication method | soláthraí aitheantais / modh fíordheimhnithe |
+CC / BCC | Cóip / Cóip cheilte |
+true / false in query agent prompts | true / false | literal values, the query parser reads only true/false ("true nó false"); never "fíor/bréagach" there
+# Recurring UI terms
+Click this button to ... | Cliceáil an cnaipe seo chun ... a ... | verbal noun construction: "Click this button to open the trial." = "Cliceáil an cnaipe seo chun an triail a oscailt."; "Click to ..." = "Cliceáil chun ..."; object before "a" + verbal noun
+Are you sure ...? / Do you want to ...? | An bhfuil tú cinnte ...? / An bhfuil tú ag iarraidh ... a ...? | "Do you really want to delete this record?" = "An bhfuil tú cinnte gur mian leat an taifead seo a scriosadh?"
+Please enter / select ... | Cuir isteach ... / Roghnaigh ... | "Please leave a reason for deletion." = "Tabhair cúis leis an scriosadh."
+save / saved | Sábháil / sábháilte | saving = "sábháil" (gen. sábhála); "Saved value" = "Luach sábháilte"
+delete / deleted / deletion reason | Scrios / scriosta / cúis an scriosta | "Marked for deletion" = "Marcáilte le scriosadh"
+remove | Bain | remove from a list (vs. delete a record): "Bain den liosta", "bainte den liosta"
+add / added | Cuir leis / curtha leis |
+create / created | Cruthaigh / cruthaithe | "Create new trial" = "Cruthaigh triail nua"; "created by {0}" = "cruthaithe ag {0}" (allowed: "ag" never mutates)
+edit / update / modified | Cuir in eagar / Nuashonraigh / athraithe | "modified by" = "athraithe ag"; "cannot be changed" = "ní féidir é a athrú"
+open / close | Oscail / Dún |
+cancel / apply / OK | Cealaigh / Cuir i bhfeidhm / OK |
+pick / pick several / select | Roghnaigh / Roghnaigh roinnt / Roghnaigh | "<select trial>" = "<roghnaigh triail>"; "Clear selected" = "Glan an rogha"
+show / hide | Taispeáin / Folaigh | "Show/hide table columns" = "Taispeáin/folaigh colúin an tábla"
+search / search results / filter | Cuardaigh / torthaí cuardaigh / scagaire | search (noun) = "cuardach"; "Filter for ..." = "Scag: ..."
+export / import | Easpórtáil / Iompórtáil | nouns "easpórtáil / iompórtáil" ("easpórtáil XLS", "iompórtáil CSV")
+load / loading | Luchtaigh / á luchtú | "Loading..." = "Á luchtú..."; "Error loading trials" = "Earráid agus trialacha á luchtú"
+upload / download | Uaslódáil / Íoslódáil |
+reset / refresh / clear | Athshocraigh / Athnuaigh / Glan |
+copy / clone / print / send | Cóipeáil / Clónáil / Priontáil / Seol | "Send e-mail" = "Seol ríomhphost"
+record (noun) | taifead | m; gen. taifid, pl. taifid; any stored data set ("taifead an ábhair")
+entry | iontráil | f; gen. iontrála, pl. iontrálacha (list/log entries); "mír" for schedule items
+ID / external ID | aitheantas / aitheantas seachtrach | m; gen. aitheantais; "Trial ID" = "Aitheantas na trialach"; "ID" only in tight column headers; "with ID {0}" = "le haitheantas {0}" is fine (the h- is on aitheantas, not on the value)
+details | sonraí | "Trial details" = "Sonraí na trialach"
+comment / title / name / description / reason | trácht / teideal / ainm / cur síos / cúis | first name = "céadainm", last name = "sloinne"; date of birth = "dáta breithe"; gender = "inscne"; zip code = "cód poist"; city = "baile", street = "sráid", country = "tír"
+date / due date / period / validity period | dáta / dáta dlite / tréimhse / tréimhse bhailíochta |
+active / inactive | gníomhach / neamhghníomhach |
+... required / invalid ... | ... riachtanach / ... neamhbhailí | lowercase messages stay lowercase: "file required" = "comhad riachtanach"; "invalid visit" = "cuairt neamhbhailí"
+... not found | ... gan aimsiú / níor aimsíodh ... | "trial {0} not found" = "níor aimsíodh an triail {0}"
+template | teimpléad | m; pl. teimpléid
+sender / addressee / subject | seoltóir / faighteoir / ábhar | e-mail subject = "líne ábhair" in labels (to keep it apart from ábhar = proband)
+e-mail / password | ríomhphost / pasfhocal | e-mail address = "seoladh ríomhphoist"
+calendar / preview | féilire / réamhamharc |
+Page {0} of {1} | Leathanach {0} as {1} |
+optional: | roghnach: | keep the EN trailing ":" exactly
+(none) / <select ...> | (dada) / <roghnaigh ...> | keep brackets
+yes / no | tá / níl (as values: Is ea / Ní hea) | button/checkbox values: "Tá" / "Níl"
+error / warning | earráid / rabhadh | "Error: {0}" = "Earráid: {0}"
+# Review decisions (consistency review of all parts)
+status names quoted in other texts | exact status type names | enrollment: “iarrthóir”, “glacadh”, “IC sínithe”, “scagadh OK”, “teip scagtha”, “triail ar siúl”; eCRF status: “iomlán - athbhreithniú”; always in “...”
+Queries (eCRF issue type) vs eCRF issue | Ceisteanna / ceist vs iarratas ar shoiléiriú | checked in all parts, unchanged; "Enquiries" (Signup footer, contact) = "Fiosruithe", never "Ceisteanna"
+series (repeatable section group of an eCRF) | grúpa in-athdhéanta | label "Grúpa in-athdhéanta:", flag “grúpa in-athdhéanta”, series index = "innéacs ... sa ghrúpa in-athdhéanta"; "sraith" only for stratum
+position (list order) / ordinal position | ionad (pl. ionaid) / ionad oird | "Athchóirigh na hionaid"; never "suíomh" (website, location); target position = "spriocionad"
+CV position | iontráil CV | pl. iontrálacha CV; never "post CV" ("Post reatha" stays as the CV section name)
+revision (eCRF, code systems) | leagan | as version; never "leasú", "athbhreithniú" (that is review)
+Notify (flag/column) | Fógair | "Fógair:", preset “Fógair”; team member columns "Fógraí ..." (notifications) stay; never "Cuir in iúl" as the flag label
+physician | lia | m, pl. lianna; "Chuig an lia"; "dochtúir teaghlaigh/cúraim" only as explanation in brackets
+ranges / until / from {0} | idir {0} agus {1} / (go dtí {0}) / (ón dáta {0}) | "{0} - {1}" stays in titles (record id - name)
+locale | logchaighdeán | also in restriction "(logchaighdeán, folamh: aon cheann)"; "teanga" only where EN says language
+content | inneachar | course/file/signature content; never "ábhar" (proband)
+prolong / prolongations (password) | fadú (gen. fadaithe) | "Fadú:", "le haghaidh fadaithe"
+sign (future) / confirm identity | síneofar / do chéannacht a dheimhniú | "Síneofar taifid ..."; never "sínfear", "d'aitheantas"
+restriction (query prompts) / case-sensitive | oibreoir comparáide / cásíogair, neamhchásíogair | prompts quote the label "cosúil le (neamhchásíogair)"; generic "the like operators" = "na hoibreoirí like"
+lookups (query agent) | lorg (pl. lorganna) | never "cuardach" (that is the query)
+criterion/property names in the agent prompts | exact criterion labels | "Ar liosta ábhar trialach", "Fiosrúchán", "Réimse eCRF", "Tréith liosta ábhar", "... trialach áirithe", "ionchur roghnúcháin - luach", "luach comhaid - ainm comhaid", "#Diagnóisí"; checkbox values true / false
+count "(s)" | plural noun, no "(í)" | "seoltaí ríomhphoist neamhbhailí in ''Chuig'': {1}", "{1,number,integer} (meaitseálann tuilleadh)"
+checked / unchecked | le tic / gan tic |
+Expires / terminal state | Téann in éag / stádas deiridh |
+Person/Organisation (module names) | Duine/eagraíocht | lower case after the slash
+variable name | ainm athróige |
+duty self-allocation | féinsannadh sealanna | plural "sealanna" throughout
+unblinding user / timestamp | Úsáideoir a bhris an dalladh / Stampa ama bhriseadh an dallta |
+All eCRFs (buttons) | Gach foirm eCRF | "Sínigh na foirmeacha eCRF fíoraithe"
+Google Calendar | i Google Calendar (cuir féilire leis ó URL) | product name not mutated
+aliquot (budgeted reimbursement) | comhréireach | pro-rata share: sense checked, kept
+dismiss / enabled / annotation | ruaig, ruaigthe / Cumasaithe, Díchumasaithe / nóta | checked consistent; Active = Gníomhach stays apart
+Instance (e-mail templates) | Ásc | no UI counterpart; e-mail greeting "A chara (...)," and letter salutation "{0} {1}, a chara," kept (different text kinds)

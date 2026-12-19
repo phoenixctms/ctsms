@@ -1,0 +1,26 @@
+A chara ($courseparticipationstatusentry_staff_firstname),
+
+seo fógra faoin teagmhas seo a leanas:
+
+   $type
+
+   • Cúrsa:                   $courseparticipationstatusentry_course_name
+   • Teideal CV an chúrsa:    $courseparticipationstatusentry_course_cvtitle
+   • Láthair an chúrsa:       $courseparticipationstatusentry_course_department
+   • Catagóir an chúrsa:      $courseparticipationstatusentry_course_category
+
+   • Deireadh an chúrsa:      $courseparticipationstatusentry_course_stop
+   • Dáta éaga na bailíochta: $courseparticipationstatusentry_course_expiration
+
+Oscail an leathanach seo chun clárú do chúrsa athnuachana oiriúnach, le do thoil:
+
+   $http_base_url/staff/expiringParticipationOverview.jsf
+
+Go raibh maith agat!
+
+Ríomhphost uathoibríoch ón gcóras é seo (cruthaithe: $generated_on); d'fhéadfadh sé a bheith as dáta faoin am seo. Ná freagair é.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Ásc: $instance_name

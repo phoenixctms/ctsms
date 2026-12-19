@@ -1,0 +1,26 @@
+A chara (#if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end),
+
+seo fógra faoin teagmhas seo a leanas:
+
+   $type
+
+   • Fardal:                $maintenancescheduleitem_inventory_name
+   • Láthair an fhardail:   $maintenancescheduleitem_inventory_department
+   • Catagóir an fhardail:  $maintenancescheduleitem_inventory_category
+
+   • Teideal:               “$notification.maintenanceScheduleItem.title”
+   • Cineál:                $maintenancescheduleitem_type
+   • Dáta:                  $maintenancescheduleitem_nextrecurrence
+
+   • Teagmhálaí cuideachta: $maintenancescheduleitem_companycontact_name
+
+Ullmhaigh agus/nó déan an beart cuí, le do thoil.
+
+Go raibh maith agat!
+
+Ríomhphost uathoibríoch ón gcóras é seo (cruthaithe: $generated_on); d'fhéadfadh sé a bheith as dáta faoin am seo. Ná freagair é.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Ásc: $instance_name

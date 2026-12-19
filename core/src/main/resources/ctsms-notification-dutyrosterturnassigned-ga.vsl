@@ -1,0 +1,40 @@
+A chara ($staff_firstname),
+
+seo fógra faoin teagmhas seo a leanas:
+
+   $type
+
+   • Triail:             $dutyrosterturn_trial_name
+   • Tús an tseala:      $dutyrosterturn_start
+   • Deireadh an tseala: $dutyrosterturn_stop
+
+   • Féilire:            $dutyrosterturn_calendar
+   • Teideal an tseala:  $dutyrosterturn_title
+   • Cuairt:             $dutyrosterturn_visitscheduleitem_name
+
+   • Pearsanra:          $dutyrosterturn_staff_name
+#if($notification.dutyRosterTurn.selfAllocatable)
+   • Féinsannadh ceadaithe.
+#else
+   • Gan féinsannadh.
+#end
+
+   • Athraithe ag:       #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+
+
+Trácht ar an seal:
+
+$dutyrosterturn_comment
+
+Tá sannadh na sealanna éigeantach agus d'fhéadfadh sé athrú go dtí go gcuirtear faoi ghlas go críochnaitheach é. Tá an forbhreathnú cothrom le dáta ar fáil ag an seoladh thíos:
+
+   $http_base_url/trial/dutyRosterSchedule.jsf
+
+Go raibh maith agat!
+
+Ríomhphost uathoibríoch ón gcóras é seo (cruthaithe: $generated_on); d'fhéadfadh sé a bheith as dáta faoin am seo. Ná freagair é.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Ásc: $instance_name
