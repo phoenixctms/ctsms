@@ -134,7 +134,11 @@
 						columns="2"
 						cellpadding="0"
 						columnClasses="ctsms-datatable-header-text-column,ctsms-datatable-header-button-column">
-						<h:outputText value="#{trialSearchBean.queryResultTitle}" />
+						<h:panelGroup>
+							<h:outputText value="#{trialSearchBean.queryResultTitlePrefix}" />
+							<h:outputText styleClass="ctsms-datatable-row-count" value="#{trialSearchBean.trialResultModel.rowCount}" />
+							<h:outputText value="#{trialSearchBean.queryResultTitleSuffix}" />
+						</h:panelGroup>
 						<p:commandButton
 							type="button"
 							title="#{labels.open_table_columns_dialog_button_label}"

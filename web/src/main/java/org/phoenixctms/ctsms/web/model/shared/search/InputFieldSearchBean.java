@@ -253,11 +253,6 @@ public class InputFieldSearchBean extends SearchBeanBase {
 	}
 
 	@Override
-	public String getQueryResultTitle() {
-		return getQueryResultTitle(inputFieldResultModel.getRowCount());
-	}
-
-	@Override
 	protected String getResultItemLabel() {
 		return Messages.getString(MessageCodes.SEARCH_RESULT_INPUT_FIELD_ITEM_LABEL);
 	}

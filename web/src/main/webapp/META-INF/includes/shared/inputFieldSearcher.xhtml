@@ -102,7 +102,11 @@
 				<f:facet name="header">
 					<h:panelGrid columns="2" cellpadding="0"
 						columnClasses="ctsms-datatable-header-text-column,ctsms-datatable-header-button-column">
-						<h:outputText value="#{inputFieldSearchBean.queryResultTitle}" />
+						<h:panelGroup>
+							<h:outputText value="#{inputFieldSearchBean.queryResultTitlePrefix}" />
+							<h:outputText styleClass="ctsms-datatable-row-count" value="#{inputFieldSearchBean.inputFieldResultModel.rowCount}" />
+							<h:outputText value="#{inputFieldSearchBean.queryResultTitleSuffix}" />
+						</h:panelGroup>
 						<p:commandButton type="button"
 							title="#{labels.open_table_columns_dialog_button_label}"
 							icon="ui-icon ui-icon-wrench"

@@ -87,11 +87,6 @@ public class InventorySearchBean extends SearchBeanBase {
 	}
 
 	@Override
-	public String getQueryResultTitle() {
-		return getQueryResultTitle(inventoryResultModel.getRowCount());
-	}
-
-	@Override
 	protected String getResultItemLabel() {
 		return Messages.getString(MessageCodes.SEARCH_RESULT_INVENTORY_ITEM_LABEL);
 	}

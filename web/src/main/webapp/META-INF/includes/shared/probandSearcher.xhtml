@@ -101,7 +101,11 @@
 				<f:facet name="header">
 					<h:panelGrid columns="2" cellpadding="0"
 						columnClasses="ctsms-datatable-header-text-column,ctsms-datatable-header-button-column">
-						<h:outputText value="#{probandSearchBean.queryResultTitle}" />
+						<h:panelGroup>
+							<h:outputText value="#{probandSearchBean.queryResultTitlePrefix}" />
+							<h:outputText styleClass="ctsms-datatable-row-count" value="#{probandSearchBean.probandResultModel.rowCount}" />
+							<h:outputText value="#{probandSearchBean.queryResultTitleSuffix}" />
+						</h:panelGroup>
 						<p:commandButton type="button"
 							title="#{labels.open_table_columns_dialog_button_label}"
 							icon="ui-icon ui-icon-wrench"
