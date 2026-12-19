@@ -17,6 +17,7 @@ WORDS = {
     'it': 'nessuna|nessuno|niente|nulla',
     'nl': 'geen|niets|n.v.t.',
     'el': 'κανένα|καμία|τίποτα|n/a|none',
+    'bg': 'няма|нищо|никаква|никакви|n/a|none',
 }
 KEY = 'search_query_text_llm_empty_note'
 for lang in sys.argv[1:]:

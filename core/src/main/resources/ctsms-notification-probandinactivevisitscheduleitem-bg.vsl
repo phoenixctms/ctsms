@@ -1,0 +1,30 @@
+Здравейте, член на екипа на изпитването $visitscheduleitem_trial_name или член на центъра $probandstatusentry_proband_department,
+
+това е известие за следното събитие:
+
+   $type
+
+   • Участник:               #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+
+   • Център на участника:    $probandstatusentry_proband_department
+   • Категория на участника: $probandstatusentry_proband_category
+
+   • Тип статус:             $probandstatusentry_type
+   • Статус от:              $probandstatusentry_start
+   • Статус до:              $probandstatusentry_stop
+
+   • Изпитване:              $visitscheduleitem_trial_name
+   • Визита:                 $visitscheduleitem_name
+   • Визита от:              $visitscheduleitem_start
+   • Визита до:              $visitscheduleitem_stop
+
+Моля, направете необходимата подготовка и/или предприемете съответните действия.
+
+Благодарим Ви!
+
+Това е автоматично генериран от системата имейл, създаден на $generated_on; съдържанието му може вече да не е актуално. Не отговаряйте на този имейл.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Инстанция: $instance_name

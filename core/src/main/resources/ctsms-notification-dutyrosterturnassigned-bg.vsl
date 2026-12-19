@@ -1,0 +1,40 @@
+Здравейте, $staff_firstname,
+
+това е известие за следното събитие:
+
+   $type
+
+   • Изпитване:               $dutyrosterturn_trial_name
+   • Дежурство от:            $dutyrosterturn_start
+   • Дежурство до:            $dutyrosterturn_stop
+
+   • Календар:                $dutyrosterturn_calendar
+   • Заглавие на дежурството: $dutyrosterturn_title
+   • Визита:                  $dutyrosterturn_visitscheduleitem_name
+
+   • Персонал:                $dutyrosterturn_staff_name
+#if($notification.dutyRosterTurn.selfAllocatable)
+   • Възможно е самоназначаване.
+#else
+   • Без самоназначаване.
+#end
+
+   • Променено от:            #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+
+
+Коментар към дежурството:
+
+$dutyrosterturn_comment
+
+Назначенията за дежурства са задължителни и могат да се променят, докато не бъдат окончателно фиксирани. Актуалният преглед е достъпен на следната страница:
+
+   $http_base_url/trial/dutyRosterSchedule.jsf
+
+Благодарим Ви!
+
+Това е автоматично генериран от системата имейл, създаден на $generated_on; съдържанието му може вече да не е актуално. Не отговаряйте на този имейл.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Инстанция: $instance_name
