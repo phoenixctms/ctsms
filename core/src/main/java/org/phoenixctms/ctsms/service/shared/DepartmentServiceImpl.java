@@ -323,7 +323,7 @@ public class DepartmentServiceImpl
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
-		Iterator<JournalEntry> journalEntriesIt = journalEntryDao.findJournal(JournalModule.DEPARTMENT_JOURNAL, departmentId, null).iterator();
+		Iterator<JournalEntry> journalEntriesIt = journalEntryDao.findJournal(JournalModule.DEPARTMENT_JOURNAL, departmentId, false, null).iterator();
 		while (journalEntriesIt.hasNext()) {
 			JournalEntry journalEntry = journalEntriesIt.next();
 			journalEntry.setDepartment(null);

@@ -574,14 +574,16 @@ public class JournalEntryDaoImpl
 
 	@Override
 	protected Collection<JournalEntry> handleFindJournal(JournalModule module,
-			Long id, PSFVO psf) throws Exception {
+			Long id, boolean limitCount, PSFVO psf) throws Exception {
 		org.hibernate.Criteria journalCriteria = createJournalEntryCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(JournalEntry.class, journalCriteria);
 		org.hibernate.Criteria categoryCriteria = applyJournalCriterion(journalCriteria, module, id);
 		if (categoryCriteria != null) {
 			criteriaMap.registerCriteria("category", categoryCriteria);
 		}
-		CriteriaUtil.applyPSFVO(criteriaMap, psf);
+		// the UI's journal tables clip the row count of a filtered journal, like the unfiltered one (see getCountSafe):
+		CriteriaUtil.applyPSFVO(criteriaMap, psf, false, null,
+				limitCount ? Settings.getIntNullable(SettingCodes.JOURNAL_ENTRY_DEFAULT_COUNT_LIMIT, Bundle.SETTINGS, DefaultSettings.JOURNAL_ENTRY_DEFAULT_COUNT_LIMIT) : null);
 		return journalCriteria.list();
 	}
 
