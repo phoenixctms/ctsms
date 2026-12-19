@@ -94,8 +94,10 @@
 									columns="3"
 									cellpadding="0"
 									columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-									<h:outputText
-										value="#{inventoryMaintenanceOverviewBean.maintenanceScheduleModel.rowCount} #{inventorylabels.inventory_maintenance_overview_inventorymaintenance_list_header}" />
+									<h:panelGroup>
+										<h:outputText styleClass="ctsms-datatable-row-count" value="#{inventoryMaintenanceOverviewBean.maintenanceScheduleModel.rowCount}" />
+										<h:outputText value=" #{inventorylabels.inventory_maintenance_overview_inventorymaintenance_list_header}" />
+									</h:panelGroup>
 									<ui:include src="/META-INF/includes/shared/ajaxStatus.xhtml" />
 									<p:commandButton
 										process="@this"

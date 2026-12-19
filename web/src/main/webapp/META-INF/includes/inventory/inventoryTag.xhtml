@@ -39,8 +39,10 @@
 					<p:ajax event="rowSelect"
 						update=":tabView:inventorytag_form:inventorytag_input" />
 					<f:facet name="header">
-						<h:outputText
-							value="#{inventoryTagBean.tagValueModel.rowCount} #{inventorylabels.inventory_tag_inventorytag_list_header}" />
+						<h:panelGroup>
+							<h:outputText styleClass="ctsms-datatable-row-count" value="#{inventoryTagBean.tagValueModel.rowCount}" />
+							<h:outputText value=" #{inventorylabels.inventory_tag_inventorytag_list_header}" />
+						</h:panelGroup>
 					</f:facet>
 					<p:column sortBy="#{tagValue.vo.id}">
 						<f:facet name="header">

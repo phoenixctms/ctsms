@@ -38,8 +38,10 @@
 					<p:ajax event="rowSelect"
 						update=":tabView:medication_form:medication_input" />
 					<f:facet name="header">
-						<h:outputText
-							value="#{medicationBean.medicationModel.rowCount} #{probandlabels.medication_list_header}" />
+						<h:panelGroup>
+							<h:outputText styleClass="ctsms-datatable-row-count" value="#{medicationBean.medicationModel.rowCount}" />
+							<h:outputText value=" #{probandlabels.medication_list_header}" />
+						</h:panelGroup>
 					</f:facet>
 					<p:column sortBy="#{medication.vo.id}">
 						<f:facet name="header">

@@ -45,8 +45,10 @@
 
 						<h:panelGrid columns="2" cellpadding="0"
 							columnClasses="ctsms-datatable-header-text-column,ctsms-datatable-header-button-column">
-							<h:outputText
-								value="#{probandRecipientBean.massMailRecipientModel.rowCount} #{probandlabels.mass_mail_recipient_probandrecipient_list_header}" />
+							<h:panelGroup>
+								<h:outputText styleClass="ctsms-datatable-row-count" value="#{probandRecipientBean.massMailRecipientModel.rowCount}" />
+								<h:outputText value=" #{probandlabels.mass_mail_recipient_probandrecipient_list_header}" />
+							</h:panelGroup>
 							<p:commandButton type="button"
 								title="#{labels.open_table_columns_dialog_button_label}"
 								icon="ui-icon ui-icon-wrench"

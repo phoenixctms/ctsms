@@ -45,7 +45,10 @@
 									columns="3"
 									cellpadding="0"
 									columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-									<h:outputText value="#{upcomingCourseOverviewBean.upcomingCourseModel.rowCount} #{stafflabels.upcoming_course_overview_upcomingcourse_list_header}" />
+									<h:panelGroup>
+										<h:outputText styleClass="ctsms-datatable-row-count" value="#{upcomingCourseOverviewBean.upcomingCourseModel.rowCount}" />
+										<h:outputText value=" #{stafflabels.upcoming_course_overview_upcomingcourse_list_header}" />
+									</h:panelGroup>
 									<ui:include src="/META-INF/includes/shared/ajaxStatus.xhtml" />
 									<p:commandButton
 										process="@this"

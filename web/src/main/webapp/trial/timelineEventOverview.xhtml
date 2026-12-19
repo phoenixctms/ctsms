@@ -115,7 +115,10 @@
 									columns="4"
 									cellpadding="0"
 									columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column,ctsms-datatable-header-button-column">
-									<h:outputText value="#{timelineEventOverviewBean.timelineScheduleModel.rowCount} #{triallabels.timeline_event_overview_timelineevent_list_header}" />
+									<h:panelGroup>
+										<h:outputText styleClass="ctsms-datatable-row-count" value="#{timelineEventOverviewBean.timelineScheduleModel.rowCount}" />
+										<h:outputText value=" #{triallabels.timeline_event_overview_timelineevent_list_header}" />
+									</h:panelGroup>
 									<ui:include src="/META-INF/includes/shared/ajaxStatus.xhtml" />
 									<p:commandButton type="button"
 										title="#{labels.open_table_columns_dialog_button_label}"

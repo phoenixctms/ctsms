@@ -42,8 +42,10 @@
 							id="field_value_list">
 							<!-- <p:ajax event="page" listener="#{auditTrailBean.auditTrailModel.handlePageChanged}" /> -->
 							<f:facet name="header">
-								<h:outputText
-									value="#{auditTrailBean.auditTrailModel.rowCount} #{labels.audit_trail_list_header}" />
+								<h:panelGroup>
+									<h:outputText styleClass="ctsms-datatable-row-count" value="#{auditTrailBean.auditTrailModel.rowCount}" />
+									<h:outputText value=" #{labels.audit_trail_list_header}" />
+								</h:panelGroup>
 							</f:facet>
 							<p:column style="width:16px;">
 								<p:rowToggler rendered="#{!empty fieldValue.vo.changeComment}" />

@@ -37,8 +37,10 @@
 					<p:ajax event="rowSelect"
 						update=":tabView:probandtag_form:probandtag_input" />
 					<f:facet name="header">
-						<h:outputText
-							value="#{probandTagBean.tagValueModel.rowCount} #{probandlabels.proband_tag_probandtag_list_header}" />
+						<h:panelGroup>
+							<h:outputText styleClass="ctsms-datatable-row-count" value="#{probandTagBean.tagValueModel.rowCount}" />
+							<h:outputText value=" #{probandlabels.proband_tag_probandtag_list_header}" />
+						</h:panelGroup>
 					</f:facet>
 					<p:column sortBy="#{tagValue.vo.id}">
 						<f:facet name="header">

@@ -82,8 +82,10 @@
 						<f:facet name="header">
 							<h:panelGrid columns="3" cellpadding="0"
 								columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-								<h:outputText
-									value="#{adminExpiringParticipationOverviewBean.adminExpiringParticipationModel.rowCount} #{courselabels.admin_expiring_participation_overview_expiringparticipation_list_header}" />
+								<h:panelGroup>
+									<h:outputText styleClass="ctsms-datatable-row-count" value="#{adminExpiringParticipationOverviewBean.adminExpiringParticipationModel.rowCount}" />
+									<h:outputText value=" #{courselabels.admin_expiring_participation_overview_expiringparticipation_list_header}" />
+								</h:panelGroup>
 								<ui:include src="/META-INF/includes/shared/ajaxStatus.xhtml" />
 								<p:commandButton process="@this"
 									actionListener="#{adminExpiringParticipationOverviewBean.handleReminderChange}"
@@ -205,8 +207,10 @@
 									id="renewalcourse_list"
 									rowStyleClass="#{adminExpiringParticipationOverviewBean.renewalCourseToColor(statusEntry.vo.staff,course.vo)}#{rowBgColorAlpha}">
 									<f:facet name="header">
-										<h:outputText
-											value="#{adminExpiringParticipationOverviewBean.getCachedUpcomingRenewalCourseModel(statusEntry.vo).allRowCount} #{courselabels.admin_expiring_participation_overview_renewalcourse_list_header}" />
+										<h:panelGroup>
+											<h:outputText styleClass="ctsms-datatable-row-count" value="#{adminExpiringParticipationOverviewBean.getCachedUpcomingRenewalCourseModel(statusEntry.vo).allRowCount}" />
+											<h:outputText value=" #{courselabels.admin_expiring_participation_overview_renewalcourse_list_header}" />
+										</h:panelGroup>
 									</f:facet>
 									<ui:include
 										src="/META-INF/includes/shared/upcomingCourseTableColumns.xhtml" />

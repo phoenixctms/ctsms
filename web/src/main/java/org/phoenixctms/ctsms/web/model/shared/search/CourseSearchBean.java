@@ -114,11 +114,6 @@ public class CourseSearchBean extends SearchBeanBase {
 	}
 
 	@Override
-	public String getQueryResultTitle() {
-		return getQueryResultTitle(courseResultModel.getRowCount());
-	}
-
-	@Override
 	protected String getResultItemLabel() {
 		return Messages.getString(MessageCodes.SEARCH_RESULT_COURSE_ITEM_LABEL);
 	}

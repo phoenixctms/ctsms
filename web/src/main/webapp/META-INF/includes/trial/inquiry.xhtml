@@ -50,8 +50,10 @@
 
 							<h:panelGrid columns="2" cellpadding="0"
 								columnClasses="ctsms-datatable-header-text-column,ctsms-datatable-header-button-column">
-								<h:outputText
-									value="#{inquiryBean.inquiryModel.rowCount} #{triallabels.inquiry_inquiry_list_header}" />
+								<h:panelGroup>
+									<h:outputText styleClass="ctsms-datatable-row-count" value="#{inquiryBean.inquiryModel.rowCount}" />
+									<h:outputText value=" #{triallabels.inquiry_inquiry_list_header}" />
+								</h:panelGroup>
 								<p:commandButton type="button"
 									title="#{labels.open_table_columns_dialog_button_label}"
 									icon="ui-icon ui-icon-wrench"

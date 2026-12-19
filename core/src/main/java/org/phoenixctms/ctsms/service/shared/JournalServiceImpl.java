@@ -284,9 +284,9 @@ public class JournalServiceImpl
 		}
 	}
 
-	private Collection<JournalEntryOutVO> getJournalHelper(JournalModule module, Long id, PSFVO psf) throws Exception {
+	private Collection<JournalEntryOutVO> getJournalHelper(JournalModule module, Long id, boolean limitCount, PSFVO psf) throws Exception {
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
-		Collection journalEntries = journalEntryDao.findJournal(module, id, psf);
+		Collection journalEntries = journalEntryDao.findJournal(module, id, limitCount, psf);
 		journalEntryDao.toJournalEntryOutVOCollection(journalEntries);
 		return journalEntries;
 	}
@@ -474,7 +474,7 @@ public class JournalServiceImpl
 							new Object[] { module.toString() }));
 			}
 		}
-		Collection<JournalEntryOutVO> journalEntryVOs = getJournalHelper(module, id, null);
+		Collection<JournalEntryOutVO> journalEntryVOs = getJournalHelper(module, id, false, null);
 		if (CommonUtil.HTML_SYSTEM_MESSAGES_COMMENTS) {
 			Iterator<JournalEntryOutVO> journalEntryVOsIt = journalEntryVOs.iterator();
 			while (journalEntryVOsIt.hasNext()) {
@@ -596,13 +596,13 @@ public class JournalServiceImpl
 	}
 
 	/**
-	 * @see org.phoenixctms.ctsms.service.shared.JournalService#getJournal(JournalModule, Long, PSFVO)
+	 * @see org.phoenixctms.ctsms.service.shared.JournalService#getJournal(JournalModule, Long, boolean, PSFVO)
 	 */
 	@Override
-	protected Collection<JournalEntryOutVO> handleGetJournal(AuthenticationVO auth, JournalModule module, Long id, PSFVO psf)
+	protected Collection<JournalEntryOutVO> handleGetJournal(AuthenticationVO auth, JournalModule module, Long id, boolean limitCount, PSFVO psf)
 			throws Exception {
 		checkJournalModuleId(module, id);
-		return getJournalHelper(module, id, psf);
+		return getJournalHelper(module, id, limitCount, psf);
 	}
 
 	@Override

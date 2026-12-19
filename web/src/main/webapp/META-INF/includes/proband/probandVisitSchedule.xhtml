@@ -40,8 +40,10 @@
 					<f:facet name="header">
 						<h:panelGrid columns="4" cellpadding="0"
 							columnClasses="ctsms-datatable-header-text-column,ctsms-datatable-header-label-for-column,ctsms-datatable-header-input-column,ctsms-datatable-header-button-column">
-							<h:outputText
-								value="#{probandVisitScheduleBean.visitScheduleItemModel.rowCount} #{probandlabels.proband_visit_schedule_probandvisitschedule_list_header}" />
+							<h:panelGroup>
+								<h:outputText styleClass="ctsms-datatable-row-count" value="#{probandVisitScheduleBean.visitScheduleItemModel.rowCount}" />
+								<h:outputText value=" #{probandlabels.proband_visit_schedule_probandvisitschedule_list_header}" />
+							</h:panelGroup>
 							
 							<h:outputLabel for="probandvisitschedule_list_collisions_filter"
 								value="#{probandlabels.proband_visit_schedule_probandvisitschedule_list_collisions_filter_label}" />

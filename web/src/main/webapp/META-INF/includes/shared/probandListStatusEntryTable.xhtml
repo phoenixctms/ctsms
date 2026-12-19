@@ -37,7 +37,10 @@
 				event="rowSelect"
 				update="#{namingContainer}:probandliststatus_input" />
 			<f:facet name="header">
-				<h:outputText value="#{probandListBean.probandListStatusEntryBean.probandListStatusEntryModel.rowCount} #{triallabels.probandliststatus_list_header}" />
+				<h:panelGroup>
+					<h:outputText styleClass="ctsms-datatable-row-count" value="#{probandListBean.probandListStatusEntryBean.probandListStatusEntryModel.rowCount}" />
+					<h:outputText value=" #{triallabels.probandliststatus_list_header}" />
+				</h:panelGroup>
 			</f:facet>
 			<p:column sortBy="#{probandListStatusEntry.vo.id}">
 				<f:facet name="header">

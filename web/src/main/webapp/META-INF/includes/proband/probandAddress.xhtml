@@ -40,8 +40,10 @@
 					<p:ajax event="rowSelect"
 						update=":tabView:probandaddress_form:probandaddress_input" />
 					<f:facet name="header">
-						<h:outputText
-							value="#{probandAddressBean.addressModel.rowCount} #{probandlabels.proband_address_probandaddress_list_header}" />
+						<h:panelGroup>
+							<h:outputText styleClass="ctsms-datatable-row-count" value="#{probandAddressBean.addressModel.rowCount}" />
+							<h:outputText value=" #{probandlabels.proband_address_probandaddress_list_header}" />
+						</h:panelGroup>
 					</f:facet>
 					<p:column sortBy="#{address.vo.id}">
 						<f:facet name="header">

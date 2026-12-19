@@ -166,8 +166,10 @@
 									columns="4"
 									cellpadding="0"
 									columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column,ctsms-datatable-header-button-column">
-									<h:outputText
-										value="#{ecrfProgressOverviewBean.ecrfProgressSummaryModel.rowCount} #{triallabels.ecrf_progress_overview_ecrf_progress_summary_list_header}" />
+									<h:panelGroup>
+										<h:outputText styleClass="ctsms-datatable-row-count" value="#{ecrfProgressOverviewBean.ecrfProgressSummaryModel.rowCount}" />
+										<h:outputText value=" #{triallabels.ecrf_progress_overview_ecrf_progress_summary_list_header}" />
+									</h:panelGroup>
 									<ui:include src="/META-INF/includes/shared/ajaxStatus.xhtml" />
 									<p:commandButton type="button"
 										title="#{labels.open_table_columns_dialog_button_label}"

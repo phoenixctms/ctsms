@@ -39,8 +39,10 @@
 					<f:facet name="header">
 						<h:panelGrid columns="4" cellpadding="0"
 							columnClasses="ctsms-datatable-header-text-column,ctsms-datatable-header-label-for-column,ctsms-datatable-header-input-column,ctsms-datatable-header-button-column">
-							<h:outputText
-								value="#{trialInventoryBookingBean.bookingModel.rowCount} #{triallabels.trial_inventory_booking_inventorybooking_list_header}" />
+							<h:panelGroup>
+								<h:outputText styleClass="ctsms-datatable-row-count" value="#{trialInventoryBookingBean.bookingModel.rowCount}" />
+								<h:outputText value=" #{triallabels.trial_inventory_booking_inventorybooking_list_header}" />
+							</h:panelGroup>
 								
 							<h:outputLabel for="inventorybooking_list_collisions_filter"
 								value="#{triallabels.trial_inventory_booking_inventorybooking_list_collisions_filter_label}" />

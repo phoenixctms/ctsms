@@ -646,9 +646,29 @@ public abstract class SearchBeanBase extends PickerBeanBase {
 		return (criterionVO == null ? null : propertyVOsMap.get(criterionVO.getPropertyId()));
 	}
 
-	public abstract String getQueryResultTitle();
+	// stands for the row count in the result title, to split the title there:
+	private final static String QUERY_RESULT_TITLE_ROW_COUNT = "\u0000";
 
-	protected String getQueryResultTitle(long rowCount) {
+	/**
+	 * The result title before its row count. The page shows the row count as an element of its own, so it can
+	 * follow the column filters of the result table (see primefacesOverrides.js, .ctsms-datatable-row-count).
+	 */
+	public String getQueryResultTitlePrefix() {
+		String title = getQueryResultTitle(QUERY_RESULT_TITLE_ROW_COUNT);
+		int index = title.indexOf(QUERY_RESULT_TITLE_ROW_COUNT);
+		return index >= 0 ? title.substring(0, index) : title;
+	}
+
+	/**
+	 * The result title after its row count.
+	 */
+	public String getQueryResultTitleSuffix() {
+		String title = getQueryResultTitle(QUERY_RESULT_TITLE_ROW_COUNT);
+		int index = title.indexOf(QUERY_RESULT_TITLE_ROW_COUNT);
+		return index >= 0 ? title.substring(index + QUERY_RESULT_TITLE_ROW_COUNT.length()) : "";
+	}
+
+	private String getQueryResultTitle(String rowCount) {
 		String label = criteriaIn.getLabel();
 		if (label != null && label.length() > 0) {
 			return Messages.getMessage(MessageCodes.SEARCH_RESULT_LIST_LABEL_HEADER, getResultItemLabel(), rowCount, label);

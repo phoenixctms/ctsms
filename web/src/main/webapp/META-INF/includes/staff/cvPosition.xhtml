@@ -40,8 +40,10 @@
 					
 						<h:panelGrid columns="2" cellpadding="0"
 							columnClasses="ctsms-datatable-header-text-column,ctsms-datatable-header-button-column">
-							<h:outputText
-							value="#{cvPositionBean.cvPositionModel.rowCount} #{stafflabels.cv_position_cvposition_list_header}" />
+							<h:panelGroup>
+								<h:outputText styleClass="ctsms-datatable-row-count" value="#{cvPositionBean.cvPositionModel.rowCount}" />
+								<h:outputText value=" #{stafflabels.cv_position_cvposition_list_header}" />
+							</h:panelGroup>
 							<p:commandButton type="button"
 								title="#{labels.open_table_columns_dialog_button_label}"
 								icon="ui-icon ui-icon-wrench"

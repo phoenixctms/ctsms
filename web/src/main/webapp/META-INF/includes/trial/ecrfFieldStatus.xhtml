@@ -40,8 +40,10 @@
 					<f:facet name="header">
 						<h:panelGrid columns="4" cellpadding="0"
 							columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column,ctsms-datatable-header-button-column">
-							<h:outputText
-								value="#{ecrfFieldStatusBean.ecrfFieldStatusEntryModel.rowCount} #{labels.ecrffieldstatus_list_header}" />
+							<h:panelGroup>
+								<h:outputText styleClass="ctsms-datatable-row-count" value="#{ecrfFieldStatusBean.ecrfFieldStatusEntryModel.rowCount}" />
+								<h:outputText value=" #{labels.ecrffieldstatus_list_header}" />
+							</h:panelGroup>
 							<ui:include src="../shared/ajaxStatus.xhtml" />
 							<p:commandButton type="button"
 								title="#{labels.open_table_columns_dialog_button_label}"

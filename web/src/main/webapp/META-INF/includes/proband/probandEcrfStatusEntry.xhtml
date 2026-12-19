@@ -69,8 +69,10 @@
 						<f:facet name="header">
 							<h:panelGrid columns="2" cellpadding="0"
 								columnClasses="ctsms-datatable-header-text-column,ctsms-datatable-header-button-column">
-								<h:outputText
-									value="#{probandEcrfStatusEntryBean.probandListEntryModel.rowCount} #{probandlabels.probandecrfstatus_proband_list_header}" />
+								<h:panelGroup>
+									<h:outputText styleClass="ctsms-datatable-row-count" value="#{probandEcrfStatusEntryBean.probandListEntryModel.rowCount}" />
+									<h:outputText value=" #{probandlabels.probandecrfstatus_proband_list_header}" />
+								</h:panelGroup>
 								<p:commandButton type="button"
 									title="#{labels.open_table_columns_dialog_button_label}"
 									icon="ui-icon ui-icon-wrench"

@@ -88,8 +88,10 @@
 							<f:facet name="header">
 								<h:panelGrid columns="3" cellpadding="0"
 									columnClasses="ctsms-datatable-header-text-column,ctsms-ajaxstatus-column,ctsms-datatable-header-button-column">
-									<h:outputText
-										value="#{recipientOverviewBean.massMailRecipientModel.rowCount} #{massmaillabels.recipient_overview_massmailrecipient_list_header}" />
+									<h:panelGroup>
+										<h:outputText styleClass="ctsms-datatable-row-count" value="#{recipientOverviewBean.massMailRecipientModel.rowCount}" />
+										<h:outputText value=" #{massmaillabels.recipient_overview_massmailrecipient_list_header}" />
+									</h:panelGroup>
 									<ui:include src="/META-INF/includes/shared/ajaxStatus.xhtml" />
 									<p:commandButton process="@this"
 										actionListener="#{recipientOverviewBean.load}"
