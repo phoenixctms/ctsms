@@ -147,6 +147,10 @@ Copy `template/index.html`. Rules that worked:
   (`trial.jsf?trialid=123&tab=15`); the number counts all tabs of the page, not only the visible ones, so
   it is the same for every user. Click the tab on the test system and read the number from the address.
   Try each link on the test system first.
+- Stratified randomization: look at the value expressions of the stratum list attributes (for example
+  the site, calculated from the proband's department). A value expression never fills a field by itself:
+  the user has to click the field's arrow button "Apply calculated value". Say so in the step that enters
+  the strata, name the button as the UI language shows it, and mark it in the picture.
 - Give a contact, and say that personal data of probands is never sent by e-mail.
 
 ### 5. Verify
