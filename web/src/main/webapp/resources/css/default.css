@@ -78,10 +78,19 @@ td .ui-selectonemenu,td .ui-selectcheckboxmenu {
 	margin-top: 0;
 }
 
-/* equal columns, so the columns of all groups line up */
+/* equal columns, so the columns of all groups line up; long job type names wrap instead of running into the next
+   column in narrow windows */
 .ctsms-job-type-group table.ui-datagrid-data {
 	width: 100%;
 	table-layout: fixed;
+}
+
+.ctsms-job-type-group .ui-datagrid-column td.ctsms-label-for-column {
+	white-space: normal;
+}
+
+.ctsms-job-type-group .ui-datagrid-column label {
+	overflow-wrap: anywhere;
 }
 
 /* job types defined for this trial only */
