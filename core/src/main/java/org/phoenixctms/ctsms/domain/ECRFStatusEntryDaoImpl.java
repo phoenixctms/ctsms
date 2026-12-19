@@ -170,7 +170,7 @@ public class ECRFStatusEntryDaoImpl
 	}
 
 	@Override
-	protected Collection<ECRFStatusEntry> handleFindToSign(Long identityId, Long trialId, PSFVO psf) throws Exception {
+	protected Collection<ECRFStatusEntry> handleFindToSign(Long identityId, Long trialId, Long probandDepartmentId, PSFVO psf) throws Exception {
 		org.hibernate.Criteria ecrfStatusEntryCriteria = createEcrfStatusEntryCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(ECRFStatusEntry.class, ecrfStatusEntryCriteria);
 		HashSet<Long> statusTypeIds = getToSignEcrfStatusTypeIds();
@@ -188,6 +188,10 @@ public class ECRFStatusEntryDaoImpl
 			listEntryCriteria.add(Subqueries.propertyIn("trial.id", signTrialsSubQuery));
 			if (trialId != null) {
 				listEntryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
+			}
+			if (probandDepartmentId != null) {
+				// the site of the proband (set to the user's site for users who see the probands of their site only):
+				criteriaMap.createCriteria("listEntry.proband").add(Restrictions.eq("department.id", probandDepartmentId.longValue()));
 			}
 		}
 		CriteriaUtil.applyPSFVO(criteriaMap, psf);

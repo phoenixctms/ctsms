@@ -34,7 +34,7 @@ public class EcrfStatusEntryToSignLazyModel extends LazyDataModelBase<ECRFStatus
 	protected Collection<ECRFStatusEntryVO> getLazyResult(PSFVO psf) {
 		pageRows.clear();
 		try {
-			Collection<ECRFStatusEntryVO> result = WebUtil.getServiceLocator().getTrialService().getEcrfStatusEntriesToSign(WebUtil.getAuthentication(), null, psf);
+			Collection<ECRFStatusEntryVO> result = WebUtil.getServiceLocator().getTrialService().getEcrfStatusEntriesToSign(WebUtil.getAuthentication(), null, null, psf);
 			Iterator<ECRFStatusEntryVO> it = result.iterator();
 			while (it.hasNext()) {
 				ECRFStatusEntryVO ecrfStatusEntry = it.next();
