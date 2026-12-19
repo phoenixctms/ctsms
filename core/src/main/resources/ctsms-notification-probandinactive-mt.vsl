@@ -1,0 +1,25 @@
+Għażiż membru tas-sit $probandstatusentry_proband_department,
+
+din hija notifika għall-avveniment li ġej:
+
+   $type
+
+   • Suġġett:          #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+
+   • Sit tas-suġġett:  $probandstatusentry_proband_department
+   • Kat. tas-suġġett: $probandstatusentry_proband_category
+
+   • Tip:              $probandstatusentry_type
+   • Minn:             $probandstatusentry_start
+   • Sa:               $probandstatusentry_stop
+
+Jekk jogħġbok ħejji u/jew ħu l-azzjonijiet xierqa.
+
+Grazzi!
+
+Din hija email iġġenerata mis-sistema fid-data u l-ħin $generated_on; il-kontenut tagħha seta' ma għadux aġġornat. Jekk jogħġbok tweġibx.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Istanza: $instance_name

@@ -1,0 +1,26 @@
+Għażiż/Għażiża #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+
+din hija notifika għall-avveniment li ġej:
+
+   $type
+
+   • Inventarju:            $maintenancescheduleitem_inventory_name
+   • Sit tal-inventarju:    $maintenancescheduleitem_inventory_department
+   • Kat. tal-inventarju:   $maintenancescheduleitem_inventory_category
+
+   • Titlu:                 '$notification.maintenanceScheduleItem.title'
+   • Tip:                   $maintenancescheduleitem_type
+   • Data:                  $maintenancescheduleitem_nextrecurrence
+
+   • Kuntatt tal-kumpanija: $maintenancescheduleitem_companycontact_name
+
+Jekk jogħġbok ħejji u/jew ħu l-azzjonijiet xierqa.
+
+Grazzi!
+
+Din hija email iġġenerata mis-sistema fid-data u l-ħin $generated_on; il-kontenut tagħha seta' ma għadux aġġornat. Jekk jogħġbok tweġibx.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Istanza: $instance_name

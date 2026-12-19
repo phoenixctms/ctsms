@@ -1,0 +1,32 @@
+Għażiż membru tas-sit $proband_department,
+
+din hija notifika għall-avveniment li ġej:
+
+   $type
+
+   • Suġġett:                           #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+   • Sit tas-suġġett:                   $proband_department
+   • Kategorija tas-suġġett:            $proband_category
+
+   • Tħassir skedat:                    $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
+
+   • Timbru tal-ħin tal-aħħar modifika: $proband_modifiedtimestamp
+   • Utent tal-aħħar modifika:          #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
+
+
+Mingħajr il-kunsens infurmat tas-suġġett, it-tneħħija tar-rekord hija meħtieġa biex titħares il-privatezza tad-data, ħalli tiġi protetta d-data sensittiva tas-suġġett u titneħħa l-informazzjoni li tidentifika lill-persuna. Għalhekk it-tħassir ma jistax jitreġġa' lura.
+
+Jekk jogħġbok ħejji u/jew ħu l-azzjonijiet xierqa.
+
+Grazzi!
+
+Din hija email iġġenerata mis-sistema fid-data u l-ħin $generated_on; il-kontenut tagħha seta' ma għadux aġġornat. Jekk jogħġbok tweġibx.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Istanza: $instance_name

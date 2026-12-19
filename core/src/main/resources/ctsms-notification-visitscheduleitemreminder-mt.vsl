@@ -1,0 +1,26 @@
+Għażiż membru tat-tim tal-prova $visitscheduleitem_trial_name jew membru tas-sit $visitscheduleitem_trial_department,
+
+din hija notifika għall-avveniment li ġej:
+
+   $type
+
+   • Prova:      $visitscheduleitem_trial_name
+   • Żjara:      $visitscheduleitem_name
+   • Żjara minn: $visitscheduleitem_start
+   • Żjara sa:   $visitscheduleitem_stop
+#if($notification.proband)
+
+   • Suġġett:    #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+#end
+
+Jekk jogħġbok ħejji u/jew ħu l-azzjonijiet xierqa.
+
+Grazzi!
+
+Din hija email iġġenerata mis-sistema fid-data u l-ħin $generated_on; il-kontenut tagħha seta' ma għadux aġġornat. Jekk jogħġbok tweġibx.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Istanza: $instance_name

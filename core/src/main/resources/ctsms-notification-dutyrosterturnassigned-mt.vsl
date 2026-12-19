@@ -1,0 +1,40 @@
+Għażiż/Għażiża $staff_firstname,
+
+din hija notifika għall-avveniment li ġej:
+
+   $type
+
+   • Prova:          $dutyrosterturn_trial_name
+   • Turn minn:      $dutyrosterturn_start
+   • Turn sa:        $dutyrosterturn_stop
+
+   • Kalendarju:     $dutyrosterturn_calendar
+   • Titlu tat-turn: $dutyrosterturn_title
+   • Żjara:          $dutyrosterturn_visitscheduleitem_name
+
+   • Persunal:       $dutyrosterturn_staff_name
+#if($notification.dutyRosterTurn.selfAllocatable)
+   • Awtoassenjazzjoni permessa.
+#else
+   • L-ebda awtoassenjazzjoni.
+#end
+
+   • Modifikat minn: #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+
+
+Kumment tat-turn:
+
+$dutyrosterturn_comment
+
+L-assenjazzjonijiet tat-turnijiet huma obbligatorji u jistgħu jinbidlu sakemm jiġu ffriżati b'mod definittiv. Il-ħarsa ġenerali aġġornata tinsab fil-paġna t'hawn taħt:
+
+   $http_base_url/trial/dutyRosterSchedule.jsf
+
+Grazzi!
+
+Din hija email iġġenerata mis-sistema fid-data u l-ħin $generated_on; il-kontenut tagħha seta' ma għadux aġġornat. Jekk jogħġbok tweġibx.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Istanza: $instance_name

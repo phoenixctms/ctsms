@@ -1,0 +1,41 @@
+Għażiż/Għażiża $user_identity_firstname,
+
+il-kont ${application.abbreviation} tiegħek #if($new_user)inħoloq#{else}inbidel#end.
+
+   • Isem tal-utent: $user_name
+#if($local_auth_method)
+#if($new_user)
+   • Amministratur se jinfurmak bil-password attwali.
+#else
+   • Il-password tibqa' l-istess.
+#end
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
+   • Il-password li għandek tuża hija l-password MUG tiegħek.
+#else
+   • Idħol permezz ta' "$auth_provider_name" fil-paġna tal-login.
+#end
+
+#if($new_user)
+Meta tidħol għall-ewwel darba, daħħal il-password mogħtija mill-amministratur fil-qasam obbligatorju "password lokali".
+#else
+Meta tidħol id-darba li jmiss, daħħal il-password attwali tiegħek fil-qasam obbligatorju "password lokali".
+#end
+#end
+
+#if($new_user)
+Is-sistema hija aċċessibbli fil-paġna t'hawn taħt:
+
+   $http_base_url
+
+#end
+IMPORTANTI: Dan il-kont jippermettilek taqra informazzjoni li tidentifika personalment lis-suġġetti rreġistrati minn utenti tas-sit "$user_department". Biex tinżamm il-privatezza tad-data, il-kredenzjali tal-kont għandhom jinżammu sigrieti. Qatt ma se tintalab tagħti l-kredenzjali permezz ta' email jew fuq servers oħra għajr "$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end".
+
+Grazzi!
+
+Din hija email iġġenerata mis-sistema fid-data u l-ħin $generated_on; il-kontenut tagħha seta' ma għadux aġġornat. Jekk jogħġbok tweġibx.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Istanza: $instance_name

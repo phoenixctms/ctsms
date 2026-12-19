@@ -1,0 +1,33 @@
+Għażiż membru tat-tim tal-prova $visitscheduleitem_trial_name jew superviżur ta' $staff_name,
+
+din hija notifika għall-avveniment li ġej:
+
+   $type
+
+   • Prova:      $visitscheduleitem_trial_name
+   • Żjara:      $visitscheduleitem_name
+#if($visit_schedule_item_day_date)
+   • Data:       $visit_schedule_item_day_date
+#else
+   • Żjara minn: $visitscheduleitem_start
+   • Żjara sa:   $visitscheduleitem_stop
+#end
+
+   • Limitu:     $inactive_staff_limit
+
+Impjegati mhux disponibbli ($inactive_staff.size()):
+
+#foreach($employee in $inactive_staff)
+   • $employee.name
+#end
+
+Jekk jogħġbok ħejji u/jew ħu l-azzjonijiet xierqa.
+
+Grazzi!
+
+Din hija email iġġenerata mis-sistema fid-data u l-ħin $generated_on; il-kontenut tagħha seta' ma għadux aġġornat. Jekk jogħġbok tweġibx.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Istanza: $instance_name
