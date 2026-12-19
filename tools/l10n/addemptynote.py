@@ -20,6 +20,7 @@ WORDS = {
     'bg': 'няма|нищо|никаква|никакви|n/a|none',
     'et': 'puudub|pole|ei ole|n/a|none',
     'ga': 'níl|folamh|gan|n/a|none',
+    'mt': 'xejn|ebda|mhux disponibbli|n/a|none',
 }
 KEY = 'search_query_text_llm_empty_note'
 for lang in sys.argv[1:]:
