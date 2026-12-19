@@ -1,0 +1,27 @@
+Здравейте, член на центъра $course_department,
+
+това е известие за следното събитие:
+
+   $type
+
+   • Курс:                                $course_name
+   • Заглавие на курса в автобиографията: $course_cvtitle
+   • Център на курса:                     $course_department
+   • Категория на курса:                  $course_category
+
+   • Начало на курса:                     $course_start
+   • Край на курса:                       $course_stop
+   • Краен срок за участие:               $course_participationdeadline
+
+Запишете се за този курс:
+
+   $http_base_url/staff/upcomingCourseOverview.jsf
+
+Благодарим Ви!
+
+Това е автоматично генериран от системата имейл, създаден на $generated_on; съдържанието му може вече да не е актуално. Не отговаряйте на този имейл.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Инстанция: $instance_name

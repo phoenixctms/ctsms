@@ -1,0 +1,199 @@
+# English term | Bulgarian term(s) | note on usage (gender, plural, article, when to keep the English word)
+# Language: standard Bulgarian, Cyrillic script; terminology of Microsoft/Google Bulgarian UIs and of Bulgarian clinical trial law (Закон за лекарствените продукти в хуманната медицина, Reg. 536/2014 BG version, ICH GCP).
+# Form of address: formal 2nd person plural (вие-forms: "Въведете", "Изберете", "Щракнете", "Искате ли"); never singular "ти" forms ("Въведи", "Искаш ли") in tooltips, prompts or messages. One rule for pronouns: lowercase "вие/ваш/вашия" in all UI texts (Microsoft/Google BG convention); capitalised "Вие/Вашия" only in notification e-mails addressed to one person (letter convention). Avoid pronouns where a neutral wording works.
+# Buttons and menu commands use verbal nouns, as Google/Microsoft 365 Bulgarian UIs do: "Запазване", "Изтриване", "Добавяне", "Отваряне", "Затваряне", "Търсене", "Отказ". Not imperatives on buttons ("Запазете", "Запиши").
+# Tooltips, hints, questions: formal imperative: "Щракнете върху този бутон, за да отворите изпитването.", "Въведете паролата.", "Наистина ли искате да изтриете този запис?". "Please ..." = "Въведете ..." / "Изберете ..." (no "Моля" in short prompts; "Моля, ..." allowed in notification mails and longer messages).
+# Definite article: full article -ът/-ят only on a masculine singular subject ("Потребителят е заключен"), short article -а/-я elsewhere ("на потребителя", "за участника"). Labels and column headers are without article ("Име на изпитването:", "Статус на eCRF"); after "на" the dependent noun is usually definite ("статус на изпитването", "списък на участниците").
+# Counts: no "(s)" suffixes. Masculine nouns after a number take the count form ("2 участника", "3 центъра", "5 дни"); after {0} use a label construction ("Участници: {0}") or a choice pattern {1,choice,0#няма стъпки|1#1 стъпка|1<{1,number,integer} стъпки}; count labels "N item(s) picked:" = plural noun + "избрани:" or "Избрани участници:" form, never an ending on the placeholder.
+# Placeholders: NEVER attach an article or ending to {0} or $variable ("{0}-ът", "{0}-а" are forbidden): the inserted value cannot carry it. Put the noun with its article before the placeholder: "изпитването {0}", "потребителят {0} не е намерен", "визитата {0}", or use a label form "изпитване: {0}".
+# Latin abbreviations stay unchanged and indeclinable: eCRF, PII, ID, PDF, CSV, XLS, REST, LDAP, OTP, JWT, JSON, SMTP, MIME, ICD-10, OPS, ATC. No hyphenated article on them ("PDF-ът", "eCRF-а" are not used): put a noun with the article in front ("файлът PDF", "формулярът eCRF", "ID на участника"). For agreement eCRF is masculine (формуляр): "eCRF е заключен", "нов eCRF".
+# Punctuation: quotation marks „…“ (no doubling in MF items); question mark "?"; trailing colons stay ASCII ":" with no space before; keep EN leading/trailing characters exactly. Apostrophes are practically never needed in Bulgarian; if one occurs in an MF item, double it.
+# Capitalization: sentence case; lowercase EN exception/status messages stay lowercase; EN Title Case headers become normal sentence case ("Proband List Entry" = "Запис в списъка на участниците").
+# Fixed rules: "Signup" / "Sign-Up" is a product/site name: keep it exactly as the EN text spells it, never translate, transliterate or inflect; put a declined noun next to it ("порталът Signup", "в портала Signup"). In the query agent prompts checkbox values stay the literals true / false ("true или false"), never "истина/лъжа". Trailing colons are the ASCII ":".
+Phoenix CTMS | Phoenix CTMS | product name, never translate or inflect; "в Phoenix CTMS"
+clinical trial / trial | изпитване; клинично изпитване | n., pl. изпитвания, def. изпитването; "изпитване" in all labels ("име на изпитването", "статус на изпитването"); "клинично изпитване" only where EN says clinical trial; never "проучване", "опит", "тест", "проба"
+proband | участник | the term of Bulgarian clinical trial law and ICH GCP ("участник в клинично изпитване"); m., def. участникът/участника, pl. участници, count form "2 участника"; "участник в изпитването" where ambiguous; "Proband ID" = "ID на участника"; never "пробанд", "кандидат", "субект", "пациент" (patient only where EN says patient); course participants are "курсист", not "участник"
+site | център | m., def. центърът/центъра, pl. центрове, count 2 центъра; study site ("изследователски център" in long texts); "site's password" = "парола на центъра"; never "отдел", "сайт", "обект", "местоположение"
+staff | персонал; лице/организация; член на персонала | module/list "персонал" (m., uncountable); one staff record = "лице/организация"; "staff member" = "член на персонала" (m., pl. членове на персонала)
+person / organisation | лице / организация | n., pl. лица / f., pl. организации
+user | потребител | m., def. потребителят/потребителя, pl. потребители; account = "потребителски акаунт"
+team member | член на екипа | m., pl. членове на екипа; trial team = "екип на изпитването"; role = "роля" (f.)
+investigator / study nurse / sponsor | изследовател / медицинска сестра в изпитването / спонсор | principal investigator = "главен изследовател"; sponsor = "спонсор" (regulatory term)
+employee | служител | m., pl. служители; where EN says employee (staff flag)
+eCRF | eCRF | keep, m., indeclinable; compounds with "на": "поле на eCRF", "раздел на eCRF", "статус на eCRF"; when an article is needed: "формулярът eCRF"
+eCRF field | поле на eCRF | n., pl. полета на eCRF, def. полето
+eCRF section | раздел на eCRF | m., pl. раздели
+eCRF issue | искане за пояснение; искане за пояснение на eCRF | data clarification request; n., def. искането, pl. искания за пояснение; never "проблем", "въпрос", "query", "запитване" (that is the issue type below)
+Queries (eCRF issue type/column/queue, DE Rückfragen) | Запитвания; запитване | n., pl. запитвания; the query issue type, its states ("ново запитване", "затворено запитване"), columns and queues; distinct from the umbrella term: "eCRF issues (e.g. input validation, queries)" = "искания за пояснение на eCRF (напр. валидиране на въведените данни, запитвания)"; input validation = "Валидиране на въведените данни"; annotation = "Анотация"; "запитване" is NEVER used for search queries
+eCRF status | статус на eCRF | status is always "статус" (m., pl. статуси); status type = "тип статус"
+casebook / eCRF casebook | досие с eCRF | n., def. досието, pl. досиета с eCRF; all eCRFs of one participant ("досието с eCRF на участника"); never "casebook", "книга на случаите"
+input field | поле за въвеждане | n., pl. полета за въвеждане; reusable field definition
+selection set value | стойност за избор | f., pl. стойности за избор; one option of a single/multiple choice field; "опция" acceptable in tooltips
+inquiry | въпросник | m., def. въпросникът/въпросника, pl. въпросници; trial-specific form per participant outside visits; inquiry value = "отговор от въпросник"; never "проучване", "запитване", "анкета"
+proband list | списък на участниците | m.
+proband list entry | запис в списъка на участниците | m., pl. записи; short "запис" when the context is clear
+proband list attribute | атрибут на списъка на участниците | m., pl. атрибути; not "характеристика" (reserved for tag)
+proband list status / enrollment status | статус на включване | m.; enroll = "включвам (в изпитването)", enrolled = "включен", enrollment = "включване"; inclusion/exclusion criteria = "критерии за включване/изключване"
+visit | визита | f., def. визитата, pl. визити; screening visit = "скринингова визита"
+visit schedule / visit plan | график на визитите | m.; never "план на визитите"
+visit schedule item | елемент от графика на визитите | m., pl. елементи; short "елемент от графика"
+group (proband group) | група | f., pl. групи; trial arm = "рамо" only where EN says arm; "no group" = "без група"; "Group \ Visit" = "Група \ Визита"
+token (visit / group / visit schedule item token, DE Kürzel) | съкращение | n., pl. съкращения; short code of a visit/group; label "Съкращение"; never "токен", "маркер" or "код" (codes are randomization/trial codes); mass mail recipient token = "идентификатор на получателя", LLM tokens = "токени"; OTP/JWT unchanged
+randomization | рандомизация | f.; randomize = "рандомизирам", randomized = "рандомизиран"; randomization list = "списък за рандомизация"; randomization code = "код за рандомизация"; mode = "режим на рандомизация"
+stratification | стратификация | f.; stratum = "страта" (f., pl. страти); stratified randomization list = "списък за стратифицирана рандомизация"; stratification tag = "характеристика за стратификация"
+unblinding / unblinded / code break | разслепяване / разслепен / разкриване на кода | "Unblinding reason" = "Причина за разслепяване"; "Unblind (code break)" = "Разслепяване (разкриване на кода)"; blinding of randomization data = "заслепяване", "заслепен"; never "разкриване" alone, "дешифриране"
+blinded (proband) | псевдонимизиран | a participant record without names (alias/ID only), same as EN "pseudonymous"; "<blinded>" = "<псевдонимизиран>"; never "заслепен" here
+screening | скрининг | m., def. скринингът/скрининга; screened = "преминал скрининг"; screening visit = "скринингова визита"
+timeline / timeline event | времева линия / събитие от времевата линия | f. / n., pl. събития
+duty roster / duty roster turn | график на дежурствата / дежурство | m. / n., pl. дежурства; duty and shift are both "дежурство"; shift summary = "обобщение на дежурствата"; never "смяна", "задължение", "служба"
+journal / journal entry | дневник / запис в дневника | m. / m.; change log and notes per record; short "запис"; never "протокол" (that is the trial protocol), "журнал"
+audit trail | одитна следа | f., def. одитната следа; eCRF data change history (GCP term); never "audit trail"
+mass mail | масов имейл | m., pl. масови имейли; e-mail = "имейл" (MS BG spelling), e-mail address = "имейл адрес"; recipient = "получател"; sending = "изпращане"
+course / course participation | курс / участие в курс | m., pl. курсове / n., pl. участия; course participant = "курсист" (m., pl. курсисти), never "участник" (that is the proband)
+lecturer | лектор | m., pl. лектори
+CV (curriculum vitae) | автобиография | f., def. автобиографията; "Show in CV" = "Показване в автобиографията"; CV position = "запис в автобиографията"
+training record | удостоверение за обучение | n., pl. удостоверения за обучение; training = "обучение"
+inventory / booking | инвентар / резервация | module "инвентар" (m., uncountable, includes rooms); one inventory item = "инвентарен обект" (m., pl. инвентарни обекти); booking = "резервация" (f., pl. резервации); never "опис", "наличност", "склад"
+maintenance | поддръжка | f.; maintenance schedule = "график за поддръжка"; maintenance item = "елемент за поддръжка"
+reimbursement / money transfer | компенсация / паричен превод | f., pl. компенсации / m., pl. парични преводи; payments to participants; "плащане" where EN says payment; never "възстановяване", "обезщетение"
+booked / open (reimbursement) | осчетоводен / неуреден | agree in gender ("осчетоводена компенсация", "неуреден превод"); "Total booked+open" = "Общо осчетоводени+неуредени"; diagram series "paid" = "осчетоводени"; never "платен/отворен/резервиран" for these states
+asset / cost type (reimbursement, DE Posten) | вид разход | m., pl. видове разходи; "<no asset>" = "<без вид разход>"; never "актив", "имущество"
+tag (proband/staff/inventory/trial tag) | характеристика | f., pl. характеристики; "характеристика на участника", "характеристика на изпитването", "характеристика на инвентарния обект"; never "етикет", "таг", "детайл"
+privacy consent | съгласие за обработване на лични данни | n.; short "съгласие за ЛД" only in tight column headers
+auto-delete | автоматично изтриване | n.; deadline = "краен срок за автоматично изтриване"; "pending for auto-delete" = "чака автоматично изтриване"
+permission profile | профил на правата | m., pl. профили на правата; permission = "право" (n., pl. права)
+criteria / criterion / query (search) | критерии / критерий / търсене | pl. критерии / m. / n., pl. търсения; saved search query = "запазено търсене"; never "запитване" (that is the eCRF issue type), "заявка" or "въпросник"
+job | задача; фонова задача | f., pl. задачи; "фонова задача" where ambiguous; never "джоб"
+notification | известие | n., pl. известия
+reminder | напомняне | n., pl. напомняния; reminder period = "период на напомняне"
+file / hyperlink | файл / хипервръзка | m., pl. файлове / f., pl. хипервръзки
+signature (verify signature) | подпис | m., pl. подписи; sign = "подписвам", signed = "подписан"; button "Проверка на подписа"
+lockdown / locked | заключване / заключен | n.; lock = "заключване", unlock = "отключване"; adjective agrees ("заключено изпитване")
+alias | псевдоним | m., pl. псевдоними; pseudonym of a participant
+host / trusted hosts | хост / надеждни хостове | m.; "Locked (any host)" = "Заключен (всеки хост)"; server = "сървър" only where EN says server
+Signup | Signup | product name, keep, never inflect; decline the noun next to it: "в портала Signup"
+Signup/ePRO portal | портал Signup/ePRO | m., def. порталът/портала, pl. портали Signup/ePRO; never "инстанция"
+Signup/ePRO settings | настройки на Signup/ePRO | f.pl.; technical names (signup_instance_name, settings.yml) kept; "Signup web app" = "уеб приложението Signup"
+self-registration | саморегистрация | f.
+timestamp | времева марка | f., pl. времеви марки (Microsoft BG term); "Real timestamp" = "Действителна времева марка"; "Save timestamp" = "Времева марка на запазване"; never "клеймо", "печат"
+start / stop | начало / край | time-span labels "Start*:" = "Начало*:", "Stop:" = "Край:"; start/stop date = "начална / крайна дата"; as commands (start a job) "Стартиране / Спиране"
+N/A | неналичен/-на/-но/-ни | NOT AVAILABLE (absent), agree with the noun ("Участникът е неналичен", "Неналичен инвентар", "Неналичен персонал"); labels "Неналичен:"; never "неприложимо", "Н/П", "не се прилага"; N/A table column cells "–"
+# Recurring UI terms
+Click this button to ... | Щракнете върху този бутон, за да ... | "Click this button to open the trial." = "Щракнете върху този бутон, за да отворите изпитването."; "Click to ..." = "Щракнете, за да ..."; never "Кликни"
+Are you sure ...? / Do you want to ...? | Наистина ли искате да ...? | "Do you really want to delete this record?" = "Наистина ли искате да изтриете този запис?"
+Please enter / select ... / Specify if ... | Въведете ... / Изберете ... / Посочете дали ... | "Please leave a reason for deletion." = "Въведете причина за изтриването."
+save / saved | Запазване / запазен | "Saved value" = "Запазена стойност"; "saved" message = "запазено"
+delete / deleted / deletion reason | Изтриване / изтрит / причина за изтриване | "Marked for deletion" = "Маркирано за изтриване"
+remove | Премахване | remove from a list (vs. delete a record); "премахнат от списъка"
+add / added | Добавяне / добавен |
+create / created | Създаване / създаден | "Create new trial" = "Създаване на ново изпитване"; "created by" = "създаден от"
+edit / update / modified | Редактиране / Актуализиране / променен | "modified by" = "променен от"; "cannot be changed" = "не може да бъде променен(а/о)"
+open | Отваряне | "Open eCRF as PDF" = "Отваряне на eCRF като PDF"
+close / cancel / apply / confirm | Затваряне / Отказ / Прилагане / Потвърждаване |
+pick / pick several / select | Избор / Множествен избор / Избор | "<select trial>" = "<изберете изпитване>"; "Clear selected" = "Изчистване на избора"
+show / hide | Показване / Скриване | "Show/hide table columns" = "Показване/скриване на колони"
+search / search results / filter | Търсене / резултати от търсенето / филтър | "Filter for ..." = "Филтриране по ..."
+export / import | Експортиране / Импортиране | "Експортиране в XLS", "Импортиране от CSV"; keep format tokens
+load / loading | Зареждане / зареждане... | "Loading..." = "Зареждане..."; "Error loading trials" = "Грешка при зареждането на изпитванията"
+upload / download | Качване / Изтегляне | "Upload file" = "Качване на файл"
+reset / refresh / clear | Нулиране / Опресняване / Изчистване |
+copy / clone / print / send | Копиране / Клониране / Печат / Изпращане | "Send e-mail" = "Изпращане на имейл"
+record (noun) / entry | запис | m., pl. записи; any stored data set ("запис на участник") and list/log entries; "елемент" for schedule items; "данни" in short labels if more natural
+ID / external ID | ID / външен ID | m., indeclinable, no article suffix: "ID на изпитването", "с ID {0}"; "идентификатор" (m.) in running text where ID alone reads badly
+details | подробности; данни | "Trial details" = "Данни за изпитването"
+comment / title / name / description / reason | коментар / заглавие / име / описание / причина | first name = "собствено име", last name = "фамилия"; zip code = "пощенски код"; date of birth = "дата на раждане"; gender = "пол"
+date / due date / period / validity period | дата / краен срок / период / период на валидност |
+active / inactive | активен / неактивен | agree in gender
+... required / invalid ... | изисква се ... / невалиден ... | lowercase messages stay lowercase: "file required" = "изисква се файл"; "invalid visit" = "невалидна визита"
+template / preset | шаблон / предварителна настройка | preset: f., pl. предварителни настройки ("Предварителна настройка за цяло число"); dialogs "Да се приложи ли предварителната настройка ...?"
+sender / addressee / subject | подател / получател / тема | e-mail fields ("subject" of a mail = "тема", never "участник")
+e-mail / password | имейл / парола | never "код" for password
+calendar / preview | календар / визуализация |
+Page {0} of {1} | Страница {0} от {1} |
+optional: | по избор: | keep the EN trailing ":" exactly
+(none) / <select ...> | (няма) / <изберете ...> | keep brackets
+yes / no | да / не |
+# Review decisions (settled up front)
+Conflicts (collisions filter/column) | Припокривания | time overlaps; never "Конфликти", "Сблъсъци"
+Sign-Up / sign-up vs. Signup | Sign-Up / Signup | follow the EN spelling: EN "Sign-Up"/"sign-up" -> "Sign-Up" ("описание за Sign-Up"); EN "Signup" -> "Signup"
+Query Builder / query designer / Query Agent | Конструктор на търсения / проектиране на търсене / Агент за търсене | "Apply to query builder" = "Прехвърляне в конструктора на търсения"; query label = "име на търсенето"; never "запитване", "заявка" here
+criterion / criterion property / conjunction (tie) / comparison operator (restriction) | критерий / свойство на критерия / логически оператор / оператор за сравнение | a database join in the agent prompts = "съединение (join)", joined row = "съединен ред" (never "логически оператор")
+originator (inventory status, DE Auftraggeber) | възложител | m.; never "подател" (sender) or "спонсор" (sponsor)
+proxy (responsible person) | заместник | "Отговорно лице (заместник)"; never "прокси", "посредник" (network proxy only where EN means it)
+beacon | идентификатор beacon | label "Идентификатор beacon"; web beacon in tooltips "уеб маяк (проследяващ пиксел)"
+voucher | ваучер | m., pl. ваучери; never "купон", "квитанция"
+sponsoring (type) | спонсорство / вид спонсорство | n.
+charge | разходи (maintenance) / такса (eCRF) | "Total charge" (eCRF) = "Обща такса"; amount = "сума", "(in {0})" = "(във валута {0})"
+pay-off | разплащане | n., pl. разплащания; "Open pay-off" = "Отваряне на разплащане"; a payoff record (money transfer) = "плащане"/"компенсация"
+holidays / holiday shifts | празници / дежурства в празнични дни |
+status item | запис за статус | "запис за статус на инвентара", "запис за статус на участие"; N/A status item = "запис за статус „неналичен“"
+prefixed / postpositioned titles | титли пред името / титли след името | also in exception messages; never "префикси/суфикси"
+parent (inventory/staff/user/timeline event) | родителски | adjective, agrees: "Родителски инвентарен обект", "Родителски потребител", "Родителско лице/организация", "от родителския потребител"; column "Parent" = "Родителски"; never "бащин", "горен"
+form (of a repeatable eCRF, inquiry/proband list form) | формуляр | m., pl. формуляри; "Добавяне на формуляр", "формуляр на въпросника", "формуляр на списъка на участниците"
+mode (visit schedule) | режим | m.; "режим на датата"; randomization mode = "режим на рандомизация"
+duty assigned / unassigned / self-allocation | назначаване на дежурство / отменено назначаване / самоназначаване | "Assign duty to active person" = "Назначаване на дежурство на активното лице"; never "разпределение"
+verify (eCRF) / confirm | верифициране, верифициран / потвърждаване, потвърден | eCRF verification and "sign-up (verified)" = верифициран; password/registration/e-mail confirmation = потвърждаване; "Verify signature" = "Проверка на подписа"
+category | категория | f., pl. категории; all record/query/inquiry categories and ICD-10/OPS code categories
+certificate (course) | сертификат | m.; "сертификат за курс"; keeps it apart from удостоверение за обучение (training record)
+visit appointments | уговорени часове за визити | appointment = "уговорен час" (m., pl. уговорени часове); visit type = "тип визита"
+city name / street name / country name | град / улица / държава |
+min./max. date, timestamp (input field) | минимална/максимална дата, минимална/максимална времева марка |
+start timestamp | начална времева марка | "изисква се начална времева марка"
+multiple occupancy | многократна резервация | inventory and staff
+participation status | статус на участие |
+allocable (staff) | за назначаване | "достъпен за назначаване"; never "разпределим"
+rating | оценка |
+trial title | заглавие на изпитването | trial name/code = "име на изпитването"/"код на изпитването" as EN says
+validation error message | съобщение за грешка при валидиране |
+progress (eCRF, sending) | напредък | "Напредък на eCRF", "Напредък на изпращането"
+identity provider / authentication method | доставчик на самоличност / метод за удостоверяване |
+CC / BCC | Як / Ск | Outlook Bulgarian abbreviations (явно копие / скрито копие)
+MIME type | тип MIME |
+subject identification code list (SICL) | списък с идентификационни кодове на участниците |
+enrollment / screening / pre-screening log (SICL exports) | регистър на включванията / на скрининга / на предварителния скрининг | m.; "дневник" is only the journal
+secret / secret file | тайна / файл с тайна | f.; never "секрет"; the literal "secret:<име>" stays
+surgery/procedure | операция/процедура | pl. операции/процедури; also in the criteria
+utilisation (bookings) | използване | "Използване на инвентара"
+duties fixed until/from | дежурствата са фиксирани до/от | everywhere, also in search result columns
+session (expired) | сесия |
+Google Calendar | Google Calendar | product name, kept in English
+informed consent / IC | информирано съгласие | quoted status names exactly as the status type name translation
+institution (course/CV) | институция | f., pl. институции
+on behalf of | от името на |
+bookable | достъпен за резервация |
+Multi-language (L10n) | многоезичен (L10n) |
+undeliverable (address flag) | недоставим | "недоставим адрес"; tooltip "недоставени пощенски пратки"
+lower / upper limit (input field) | долна граница / горна граница | "Долна граница за цяло число", "Горна граница за десетично число"
+state (address) | област | labels and columns
+target position | целева позиция |
+upcoming | предстоящи | "Предстоящи и текущи курсове"
+activity overview | преглед на активността |
+social security number | осигурителен номер |
+contact(s) | данни за контакт | never "контакти" for contact details
+expiring course | изтичащ курс | "expired" = "изтекъл" only where EN says expired
+like restrictions in the query agent prompts | as the restriction labels | quote the restriction labels exactly as translated in the criteria bundle
+true / false in query agent prompts | true / false | literal values, the query parser reads only true/false ("true или false"); never "истина/лъжа" there
+# Review decisions (consistency review of all parts)
+IC signed / IC not signed (enrollment status) | подписано информирано съгласие / неподписано информирано съгласие | also "(повторен скрининг)" variants; every quote of an enrollment status uses the status type name exactly („подписано информирано съгласие“, „потвърдено участие“ for acceptance, „успешен скрининг“, „кандидат“)
+survey status (trial, DE Kundenbefragung) | статус на клиентската анкета | customer survey; "анкета" only here, never for inquiry (въпросник)
+single sign-on | еднократно влизане (single sign-on) | "бутона за еднократно влизане (single sign-on)"; never "единично влизане"
+reference (eCRF field / inquiry / proband list attribute ref) | препратка | payment reference (money transfer) = "референция"; revision (eCRF) = "ревизия", never "версия" (that is the value version)
+Due in (column) | Остава до срока | all overviews (courses, maintenance, timeline, auto-delete)
+renewal course | опреснителен курс | pl. опреснителни курсове; never "курс за опресняване"
+Stop/Effective date | Край/дата на влизане в сила | sentence case after the slash
+(at home) | (у дома) | "Заключен (у дома)", "Дешифриране на PII (у дома)"
+available / availability (inventory, proband, staff status) | наличен / наличност | the counterpart of N/A = неналичен; never "достъпен/достъпност" here (bookable = достъпен за резервация)
+proband group | група участници | def. групата участници, pl. групи участници; never "група на участници"
+repeatable (eCRF, section) | повтаряем | f. повтаряема; never "повторяем"
+output expression (input field) | израз за извеждане |
+index section (eCRF) / series index | раздел с индекс / индекс на серията | "Запазване на нов раздел с индекс"
+Learn (autocomplete input field) | Запомняне |
+payment type | начин на плащане | reason (money transfer) = "причина", never "основание"
+participation deadline (course) | краен срок за записване |
+"<x> ID must not be null only" | трябва да е зададен само ID на ... | one wording for all these exception messages
+query designer mismatch | търсене от тип {0} не може да бъде отворено в проектирането на търсене от тип {1} |
+"optional." tooltips with the same EN | ... е по избор. | the same EN tooltip gets the same Bulgarian text in every part ("Изисква се ..." for "... is required.")
+picked counts "N item(s) picked:" | избрани участници: / избрани курсисти: / избрани членове на екипа: | lowercase like EN, adjective first
+contact(s) in messages | данни за контакт | "данните за контакт на участника не могат да бъдат дешифрирани"
+inquiry form (Signup .po too) | формуляр на въпросника | Signup: "Формуляр на въпросника – %1", "Отваряне на формуляра на въпросника"; "въпросник" stays for one inquiry; Signup "Enquiries" (contact) = "Запитвания" is a different word
+Reload (eCRF / inquiry / proband list attribute page) | Презареждане | messages quote it as „Презареждане“

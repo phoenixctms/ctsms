@@ -1,0 +1,32 @@
+Здравейте, член на центъра $proband_department,
+
+това е известие за следното събитие:
+
+   $type
+
+   • Участник:               #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+   • Център на участника:    $proband_department
+   • Категория на участника: $proband_category
+
+   • Насрочено изтриване:    $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
+
+   • Последна промяна:       $proband_modifiedtimestamp
+   • Последна промяна от:    #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
+
+
+Без информираното съгласие на участника изтриването на записа е задължително с цел защита на личните данни, за да се защитят чувствителните данни на участника и да се премахне информацията, позволяваща идентифицирането му. Поради това изтриването не може да бъде отменено.
+
+Моля, направете необходимата подготовка и/или предприемете съответните действия.
+
+Благодарим Ви!
+
+Това е автоматично генериран от системата имейл, създаден на $generated_on; съдържанието му може вече да не е актуално. Не отговаряйте на този имейл.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Инстанция: $instance_name

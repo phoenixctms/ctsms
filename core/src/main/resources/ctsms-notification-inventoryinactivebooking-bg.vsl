@@ -1,0 +1,43 @@
+Здравейте, $inventorybooking_onbehalfof_firstname,
+
+това е известие за следното събитие:
+
+   $type
+
+   • Инвентарен обект:       $inventorybooking_inventory_name
+   • Център на инвентара:    $inventorybooking_inventory_department
+   • Категория на инвентара: $inventorybooking_inventory_category
+
+   • Тип статус:             $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Възложител:             $inventorystatusentry_originator_name
+#end
+   • Статус от:              $inventorystatusentry_start
+   • Статус до:              $inventorystatusentry_stop
+
+   • Резервация от:          $inventorybooking_start
+   • Резервация до:          $inventorybooking_stop
+
+   • За курс:                $inventorybooking_course_name
+   • За изпитване:           $inventorybooking_trial_name
+   • За участник:            #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+
+
+Коментар към статуса:
+
+$inventorystatusentry_comment
+
+Коментар към резервацията:
+
+$inventorybooking_comment
+
+Моля, направете необходимата подготовка и/или предприемете съответните действия.
+
+Благодарим Ви!
+
+Това е автоматично генериран от системата имейл, създаден на $generated_on; съдържанието му може вече да не е актуално. Не отговаряйте на този имейл.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Инстанция: $instance_name

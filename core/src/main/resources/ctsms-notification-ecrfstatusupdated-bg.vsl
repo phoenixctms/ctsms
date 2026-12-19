@@ -1,0 +1,46 @@
+Здравейте, член на екипа на изпитването $ecrfstatusentry_listentry_trial_name или член на центъра $ecrfstatusentry_listentry_trial_department,
+
+това е известие за следното събитие:
+
+   $type
+
+   • Изпитване:                      $ecrfstatusentry_listentry_trial_name
+   • Център на изпитването:          $ecrfstatusentry_listentry_trial_department
+   • Участник:                       #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+
+   • eCRF:                           $ecrf_repeat_name
+#if($notification.ecrfStatusEntry.listEntry.group)
+   • Група участници:                $notification.ecrfStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfStatusEntry.visit)
+   • Визита:                         $notification.ecrfStatusEntry.visit.title
+#end
+
+   • Статус на eCRF:                 $ecrfstatusentry_status
+#if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
+   • Валидиране на въведените данни: $ecrfstatusentry_validationresponsemsg
+   • Времева марка на валидирането:  $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
+   • $ecrfstatusentry_validationresponsemsg
+   • Времева марка:                  $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
+   • Валидирането на въведените данни предстои.
+#end
+
+   • Променено от:                   #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+
+
+#if(!$notification.ecrfStatusEntry.status.done)
+Моля, продължете със следващите стъпки, за да завършите въвеждането на данните в eCRF.
+#else
+Въвеждането на данните в eCRF е завършено.
+#end
+
+Благодарим Ви!
+
+Това е автоматично генериран от системата имейл, създаден на $generated_on; съдържанието му може вече да не е актуално. Не отговаряйте на този имейл.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Инстанция: $instance_name
