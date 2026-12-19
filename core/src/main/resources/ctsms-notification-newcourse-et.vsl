@@ -1,0 +1,27 @@
+Lugupeetud uuringukeskuse $course_department liige!
+
+See on teavitus järgmise sündmuse kohta:
+
+   $type
+
+   • Kursus:                  $course_name
+   • Kursuse CV-pealkiri:     $course_cvtitle
+   • Kursuse keskus:          $course_department
+   • Kursuse kategooria:      $course_category
+
+   • Kursuse algus:           $course_start
+   • Kursuse lõpp:            $course_stop
+   • Registreerumise tähtaeg: $course_participationdeadline
+
+Registreeruge sellele kursusele:
+
+   $http_base_url/staff/upcomingCourseOverview.jsf
+
+Täname!
+
+See e-kiri on süsteemi poolt automaatselt koostatud ajal $generated_on ja selle sisu võib vahepeal olla aegunud. Palun ärge sellele kirjale vastake.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Eksemplar: $instance_name

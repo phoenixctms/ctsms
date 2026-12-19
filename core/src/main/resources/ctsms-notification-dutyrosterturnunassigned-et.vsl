@@ -1,0 +1,40 @@
+Tere, $staff_firstname!
+
+See on teavitus järgmise sündmuse kohta:
+
+   $type
+
+   • Uuring:             $dutyrosterturn_trial_name
+   • Vahetus alates:     $dutyrosterturn_start
+   • Vahetus kuni:       $dutyrosterturn_stop
+
+   • Kalender:           $dutyrosterturn_calendar
+   • Vahetuse pealkiri:  $dutyrosterturn_title
+   • Visiit:             $dutyrosterturn_visitscheduleitem_name
+
+   • Uus isik:           $dutyrosterturn_staff_name
+#if($notification.dutyRosterTurn.selfAllocatable)
+   • Enesemääramine on võimalik.
+#else
+   • Enesemääramine pole võimalik.
+#end
+
+   • Muutja:             #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+
+
+Vahetuse kommentaar:
+
+$dutyrosterturn_comment
+
+Vahetuste määramised on kohustuslikud ja võivad muutuda, kuni need lõplikult kinnitatakse. Ajakohane ülevaade on saadaval järgmisel aadressil:
+
+   $http_base_url/trial/dutyRosterSchedule.jsf
+
+Täname!
+
+See e-kiri on süsteemi poolt automaatselt koostatud ajal $generated_on ja selle sisu võib vahepeal olla aegunud. Palun ärge sellele kirjale vastake.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Eksemplar: $instance_name

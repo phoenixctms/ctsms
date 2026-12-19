@@ -1,0 +1,26 @@
+Tere, #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end!
+
+See on teavitus järgmise sündmuse kohta:
+
+   $type
+
+   • Inventariobjekt:       $maintenancescheduleitem_inventory_name
+   • Inventari keskus:      $maintenancescheduleitem_inventory_department
+   • Inventari kat.:        $maintenancescheduleitem_inventory_category
+
+   • Pealkiri:              „$notification.maintenanceScheduleItem.title“
+   • Tüüp:                  $maintenancescheduleitem_type
+   • Kuupäev:               $maintenancescheduleitem_nextrecurrence
+
+   • Ettevõtte kontaktisik: $maintenancescheduleitem_companycontact_name
+
+Palun valmistuge ette ja/või võtke tarvitusele asjakohased meetmed.
+
+Täname!
+
+See e-kiri on süsteemi poolt automaatselt koostatud ajal $generated_on ja selle sisu võib vahepeal olla aegunud. Palun ärge sellele kirjale vastake.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Eksemplar: $instance_name

@@ -1,0 +1,25 @@
+Lugupeetud uuringukeskuse $probandstatusentry_proband_department liige!
+
+See on teavitus järgmise sündmuse kohta:
+
+   $type
+
+   • Uuritav:          #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+
+   • Uuritava keskus:  $probandstatusentry_proband_department
+   • Uuritava kat.:    $probandstatusentry_proband_category
+
+   • Tüüp:             $probandstatusentry_type
+   • Alates:           $probandstatusentry_start
+   • Kuni:             $probandstatusentry_stop
+
+Palun valmistuge ette ja/või võtke tarvitusele asjakohased meetmed.
+
+Täname!
+
+See e-kiri on süsteemi poolt automaatselt koostatud ajal $generated_on ja selle sisu võib vahepeal olla aegunud. Palun ärge sellele kirjale vastake.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Eksemplar: $instance_name

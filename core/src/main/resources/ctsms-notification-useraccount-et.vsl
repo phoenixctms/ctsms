@@ -1,0 +1,41 @@
+Tere, $user_identity_firstname!
+
+Teie kasutajakonto süsteemis ${application.abbreviation} on #if($new_user)loodud#{else}muudetud#end.
+
+   • Kasutajanimi: $user_name
+#if($local_auth_method)
+#if($new_user)
+   • Tegeliku parooli teatab Teile administraator.
+#else
+   • Parool jääb muutmata.
+#end
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
+   • Kasutatav parool on Teie MUG-parool.
+#else
+   • Logige sisselogimislehel sisse valikuga „$auth_provider_name“.
+#end
+
+#if($new_user)
+Esmakordsel sisselogimisel sisestage kohustuslikule väljale „kohalik parool“ administraatori antud parool.
+#else
+Järgmisel sisselogimisel sisestage kohustuslikule väljale „kohalik parool“ oma praegune parool.
+#end
+#end
+
+#if($new_user)
+Süsteem on kättesaadav järgmisel aadressil:
+
+   $http_base_url
+
+#end
+OLULINE: selle kasutajakontoga saate lugeda uuringukeskuse „$user_department“ kasutajate registreeritud uuritavate isikut tuvastavaid andmeid. Andmekaitse tagamiseks tuleb kasutajakonto andmeid hoida salajas. Teilt ei küsita kunagi kasutajakonto andmeid e-posti teel ega muudes serverites kui „$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end“.
+
+Täname!
+
+See e-kiri on süsteemi poolt automaatselt koostatud ajal $generated_on ja selle sisu võib vahepeal olla aegunud. Palun ärge sellele kirjale vastake.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Eksemplar: $instance_name

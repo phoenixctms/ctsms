@@ -1,0 +1,26 @@
+Tere, $courseparticipationstatusentry_staff_firstname!
+
+See on teavitus järgmise sündmuse kohta:
+
+   $type
+
+   • Kursus:              $courseparticipationstatusentry_course_name
+   • Kursuse CV-pealkiri: $courseparticipationstatusentry_course_cvtitle
+   • Kursuse keskus:      $courseparticipationstatusentry_course_department
+   • Kursuse kategooria:  $courseparticipationstatusentry_course_category
+
+   • Kursuse lõpp:        $courseparticipationstatusentry_course_stop
+   • Kehtivuse lõpp:      $courseparticipationstatusentry_course_expiration
+
+Palun registreeruge sobivale täienduskursusele järgmisel aadressil:
+
+   $http_base_url/staff/expiringParticipationOverview.jsf
+
+Täname!
+
+See e-kiri on süsteemi poolt automaatselt koostatud ajal $generated_on ja selle sisu võib vahepeal olla aegunud. Palun ärge sellele kirjale vastake.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Eksemplar: $instance_name

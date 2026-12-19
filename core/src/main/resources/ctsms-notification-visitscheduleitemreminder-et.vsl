@@ -1,0 +1,26 @@
+Lugupeetud uuringu $visitscheduleitem_trial_name meeskonnaliige või uuringukeskuse $visitscheduleitem_trial_department liige!
+
+See on teavitus järgmise sündmuse kohta:
+
+   $type
+
+   • Uuring:           $visitscheduleitem_trial_name
+   • Visiit:           $visitscheduleitem_name
+   • Visiit alates:    $visitscheduleitem_start
+   • Visiit kuni:      $visitscheduleitem_stop
+#if($notification.proband)
+
+   • Uuritav:          #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+#end
+
+Palun valmistuge ette ja/või võtke tarvitusele asjakohased meetmed.
+
+Täname!
+
+See e-kiri on süsteemi poolt automaatselt koostatud ajal $generated_on ja selle sisu võib vahepeal olla aegunud. Palun ärge sellele kirjale vastake.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Eksemplar: $instance_name
