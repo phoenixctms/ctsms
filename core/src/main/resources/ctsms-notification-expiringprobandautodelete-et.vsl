@@ -1,0 +1,32 @@
+Lugupeetud uuringukeskuse $proband_department liige!
+
+See on teavitus järgmise sündmuse kohta:
+
+   $type
+
+   • Uuritav:                      #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+   • Uuritava keskus:              $proband_department
+   • Uuritava kategooria:          $proband_category
+
+   • Kustutamine planeeritud:      $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
+
+   • Viimase muudatuse ajatempel:  $proband_modifiedtimestamp
+   • Viimane muutja:               #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
+
+
+Kui uuritava teadlik nõusolek puudub, on kirje eemaldamine andmekaitse tagamiseks nõutav, et kaitsta uuritava tundlikke andmeid ja kustutada isikut tuvastavad andmed. Seetõttu ei saa kustutamist tagasi võtta.
+
+Palun valmistuge ette ja/või võtke tarvitusele asjakohased meetmed.
+
+Täname!
+
+See e-kiri on süsteemi poolt automaatselt koostatud ajal $generated_on ja selle sisu võib vahepeal olla aegunud. Palun ärge sellele kirjale vastake.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Eksemplar: $instance_name
