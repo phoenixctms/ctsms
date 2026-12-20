@@ -2168,5 +2168,77 @@ if get_database_version() < '010901050' then
 
 end if;
 
+if get_database_version() < '010901051' then
+  -- trial job: export the randomization list(s) of proband groups or selection set values, in the layout the
+  -- randomization list import reads (lists of randomization codes are not exported, their code values are blinded):
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK, CATEGORY)
+    select nextval('hibernate_sequence'), 'TRIAL_JOB', 'export_randomization_lists', 'export_randomization_lists',
+    '{0} -erl="" -id={1} -jid={5} -f',
+    true, false, false, false, false, false, true, false, false, null, 'SETUP'
+    where not exists (select 1 from JOB_TYPE where NAME_L10N_KEY = 'export_randomization_lists' and MODULE = 'TRIAL_JOB' and TRIAL_FK is null);
+
+  -- re-order the trial job types as a new installation lists them, so the export follows the import (job types are
+  -- listed by id); the hidden combined export types and job types added by an installation (trial_fk set) go to the end:
+  alter table JOB drop constraint JOB_TYPE_FKC;
+  for r in select t.ID as OLD_ID from JOB_TYPE t left join (values
+      ('import_ecrfs', 1),
+      ('export_ecrfs', 2),
+      ('import_inquiries', 3),
+      ('export_inquiries', 4),
+      ('import_proband_list_entry_tags', 5),
+      ('export_proband_list_entry_tags', 6),
+      ('import_randomization_list_codes', 7),
+      ('export_randomization_lists', 8),
+      ('import_ecrf_data', 9),
+      ('create_accounts', 10),
+      ('export_ecrf_data_sqlite', 11),
+      ('export_ecrf_data_csv', 12),
+      ('export_ecrf_data_sav', 13),
+      ('export_ecrf_data_sas', 14),
+      ('export_ecrf_data_xls', 15),
+      ('export_ecrf_data_files', 16),
+      ('export_done_ecrf_data_sqlite', 17),
+      ('export_done_ecrf_data_csv', 18),
+      ('export_done_ecrf_data_sav', 19),
+      ('export_done_ecrf_data_sas', 20),
+      ('export_done_ecrf_data_xls', 21),
+      ('export_done_ecrf_data_files', 22),
+      ('export_ecrf_pdfs', 23),
+      ('export_done_ecrf_pdfs', 24),
+      ('validate_pending_ecrfs', 25),
+      ('export_audit_trail', 26),
+      ('import_inquiry_data', 27),
+      ('export_inquiry_data_sqlite', 28),
+      ('export_inquiry_data_csv', 29),
+      ('export_inquiry_data_sav', 30),
+      ('export_inquiry_data_sas', 31),
+      ('export_inquiry_data_xls', 32),
+      ('export_inquiry_data_files', 33),
+      ('export_inquiry_pdfs', 34),
+      ('export_proband_list_entry_tag_pdfs', 35),
+      ('export_proband_list', 36),
+      ('export_proband_status', 37),
+      ('export_enrollment_log', 38),
+      ('export_screening_log', 39),
+      ('export_pre_screening_log', 40),
+      ('export_sicl', 41),
+      ('export_trial_journal', 42),
+      ('export_ecrf_journal', 43),
+      ('perform_inquiry_deferred_delete', 44),
+      ('perform_ecrf_deferred_delete', 45),
+      ('perform_ecrf_field_deferred_delete', 46)
+    ) as o(NAME_L10N_KEY, POS) on o.NAME_L10N_KEY = t.NAME_L10N_KEY and t.TRIAL_FK is null
+    where t.MODULE = 'TRIAL_JOB'
+    order by coalesce(o.POS, 1000), t.ID loop
+    with u as (update JOB_TYPE set ID = nextval('hibernate_sequence') where ID = r.OLD_ID returning ID)
+      update JOB set TYPE_FK = (select ID from u) where TYPE_FK = r.OLD_ID;
+  end loop;
+  alter table JOB add constraint JOB_TYPE_FKC foreign key (TYPE_FK) references JOB_TYPE (ID);
+
+  perform set_database_version('010901051');
+
+end if;
+
 end
 $$;

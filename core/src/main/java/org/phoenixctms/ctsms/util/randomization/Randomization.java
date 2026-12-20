@@ -276,6 +276,76 @@ public abstract class Randomization {
 		}
 	}
 
+	/**
+	 * @return true if the mode draws from a randomization list (of the trial or of the strata)
+	 */
+	public final static boolean isListRandomization(RandomizationMode mode) {
+		if (mode != null) {
+			switch (mode) {
+				case GROUP_LIST:
+				case GROUP_STRATIFIED:
+				case TAG_SELECT_LIST:
+				case TAG_SELECT_STRATIFIED:
+				case TAG_TEXT_LIST:
+				case TAG_TEXT_STRATIFIED:
+					return true;
+				default:
+					return false;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * @return true if the mode draws from the randomization lists of the strata instead of the trial's
+	 */
+	public final static boolean isStratifiedRandomization(RandomizationMode mode) {
+		if (mode != null) {
+			switch (mode) {
+				case GROUP_STRATIFIED:
+				case TAG_SELECT_STRATIFIED:
+				case TAG_TEXT_STRATIFIED:
+					return true;
+				default:
+					return false;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * @return true if the list items of the mode are randomization codes, which carry (blinded) code values
+	 */
+	public final static boolean isRandomizationListCodes(RandomizationMode mode) {
+		if (mode != null) {
+			switch (mode) {
+				case TAG_TEXT_LIST:
+				case TAG_TEXT_STRATIFIED:
+					return true;
+				default:
+					return false;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * @return the items of a randomization list, in their order
+	 */
+	public final static ArrayList<String> splitRandomizationList(String randomizationList) {
+		ArrayList<String> result = new ArrayList<String>();
+		if (!CommonUtil.isEmptyString(randomizationList)) {
+			String[] block = RANDOMIZATION_BLOCK_SPLIT_REGEXP.split(randomizationList, -1);
+			for (int i = 0; i < block.length; i++) {
+				String item = block[i].trim();
+				if (!CommonUtil.isEmptyString(item)) {
+					result.add(item);
+				}
+			}
+		}
+		return result;
+	}
+
 	public final static boolean isGroupRandomization(RandomizationMode mode) {
 		if (mode != null) {
 			switch (mode) {

@@ -1139,6 +1139,16 @@ public class DBTool {
 								line.getOptionValue(DBToolOptions.ENCODING_OPT),
 								getAuthenticationOptionValue(line), getIdOptionValue(line, true), true) > 0l;
 					}
+				} else if (line.hasOption(DBToolOptions.EXPORT_RANDOMIZATION_LISTS_OPT)) {
+					job = getTaskAndLockProcess(DBToolOptions.EXPORT_RANDOMIZATION_LISTS_OPT, line);
+					dbTool.initJob(line).printPrelude(job);
+					if (CommonUtil.isEmptyString(line.getOptionValue(DBToolOptions.EXPORT_RANDOMIZATION_LISTS_OPT))
+							|| dbTool.testOverwriteSetupFile(line, line.getOptionValue(DBToolOptions.EXPORT_RANDOMIZATION_LISTS_OPT))) {
+						sendEmail = dbTool.getXlsExporter().exportRandomizationLists(
+								line.getOptionValue(DBToolOptions.EXPORT_RANDOMIZATION_LISTS_OPT),
+								line.getOptionValue(DBToolOptions.ENCODING_OPT),
+								getAuthenticationOptionValue(line), getIdOptionValue(line, true)) > 0l;
+					}
 				} else if (line.hasOption(DBToolOptions.IMPORT_ASPS_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.IMPORT_ASPS_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);

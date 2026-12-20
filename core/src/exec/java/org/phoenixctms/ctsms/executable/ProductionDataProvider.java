@@ -2786,6 +2786,20 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.SETUP,
+				"export_randomization_lists",
+				"export_randomization_lists",
+				"{0} -erl=\"\" -id={1} -jid={5} -f",
+				true,
+				false,
+				false,
+				false,
+				false,
+				true,
+				false,
+				false);
+		createJobType(
+				JobModule.TRIAL_JOB,
 				JobTypeCategory.DATA,
 				"import_ecrf_data",
 				"import_ecrf_data",
