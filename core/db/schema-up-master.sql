@@ -2058,5 +2058,19 @@ if get_database_version() < '010901048' then
 
 end if;
 
+if get_database_version() < '010901049' then
+  -- eCRF/inquiry data exports also write an SPSS (.sav) and a SAS (.sas) file, before the Excel file
+  -- (the last publish task gives the job file):
+  update JOB_TYPE set COMMAND_FORMAT = replace(COMMAND_FORMAT, ' --task=publish_ecrf_data_horizontal_csv ',
+    ' --task=publish_ecrf_data_horizontal_csv --task=publish_ecrf_data_sav --task=publish_ecrf_data_sas ')
+    where TRIAL_FK is null and NAME_L10N_KEY in ('export_ecrf_data', 'export_done_ecrf_data') and COMMAND_FORMAT not like '%publish_ecrf_data_sav%';
+  update JOB_TYPE set COMMAND_FORMAT = replace(COMMAND_FORMAT, ' --task=publish_inquiry_data_horizontal_csv ',
+    ' --task=publish_inquiry_data_horizontal_csv --task=publish_inquiry_data_sav --task=publish_inquiry_data_sas ')
+    where TRIAL_FK is null and NAME_L10N_KEY = 'export_inquiry_data' and COMMAND_FORMAT not like '%publish_inquiry_data_sav%';
+
+  perform set_database_version('010901049');
+
+end if;
+
 end
 $$;
