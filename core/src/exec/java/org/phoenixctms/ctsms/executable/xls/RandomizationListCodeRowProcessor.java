@@ -10,6 +10,7 @@ import java.util.Map;
 
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.phoenixctms.ctsms.fileprocessors.xls.RowProcessor;
+import org.phoenixctms.ctsms.enumeration.RandomizationMode;
 import org.phoenixctms.ctsms.service.trial.TrialService;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.randomization.Randomization;
@@ -64,6 +65,8 @@ public class RandomizationListCodeRowProcessor extends RowProcessor {
 	private Stratification trialStratification;
 	private HashMap<Long, HashMap<String, InputFieldSelectionSetValueOutVO>> stratificationTagValueMap;
 	private boolean purge;
+	private RandomizationMode randomizationMode;
+	private final String codesCommentChar;
 	@Autowired
 	protected TrialService trialService;
 
@@ -77,6 +80,8 @@ public class RandomizationListCodeRowProcessor extends RowProcessor {
 		trialStratification = null;
 		stratificationTagValueMap = null;
 		purge = false;
+		randomizationMode = null;
+		codesCommentChar = getCommentChar();
 	}
 
 	private String getCode(String[] values) {
@@ -96,6 +101,8 @@ public class RandomizationListCodeRowProcessor extends RowProcessor {
 		stratificationsMap = null;
 		trialStratification = null;
 		stratificationTagValueMap = null;
+		randomizationMode = null;
+		setCommentChar(codesCommentChar);
 	}
 
 	@Override
@@ -124,7 +131,12 @@ public class RandomizationListCodeRowProcessor extends RowProcessor {
 		return in;
 	}
 
-	private void appendCode(Stratification stratification, StringBuilder randomizationList, RandomizationListCodesVO codes) {
+	/**
+	 * @return the codes of the list, or null if the randomization mode uses no codes (proband group tokens or
+	 *         selection set values)
+	 */
+	private RandomizationListCodesVO appendCode(Stratification stratification, StringBuilder randomizationList) {
+		RandomizationListCodesVO codes = Randomization.isRandomizationListCodes(randomizationMode) ? new RandomizationListCodesVO() : null;
 		Iterator<String> randomizationListIt = stratification.getRandomizationList().iterator();
 		Iterator<String[]> valuesListIt = stratification.getValuesList().iterator();
 		while (randomizationListIt.hasNext()) {
@@ -132,8 +144,16 @@ public class RandomizationListCodeRowProcessor extends RowProcessor {
 				randomizationList.append(Randomization.RANDOMIZATION_BLOCK_SPLIT_SEPARATOR);
 			}
 			randomizationList.append(randomizationListIt.next());
-			codes.getCodes().add(valuesToCodeInVO(valuesListIt.next()));
+			String[] values = valuesListIt.next();
+			if (codes != null) {
+				codes.getCodes().add(valuesToCodeInVO(values));
+			}
 		}
+		return codes;
+	}
+
+	private String getItemsLabel() {
+		return Randomization.isRandomizationListCodes(randomizationMode) ? "codes" : "items";
 	}
 
 	private void addUpdateStratificationRandomizationLists(Map stratificationsSubMap, LinkedList<String> stratificationTagValues, HashSet<Long> stratificationListIds)
@@ -146,14 +166,14 @@ public class RandomizationListCodeRowProcessor extends RowProcessor {
 			if (value instanceof Stratification) {
 				Stratification stratification = (Stratification) value;
 				StringBuilder randomizationList = new StringBuilder();
-				RandomizationListCodesVO codes = new RandomizationListCodesVO();
-				appendCode(stratification, randomizationList, codes);
+				RandomizationListCodesVO codes = appendCode(stratification, randomizationList);
 				StratificationRandomizationListInVO in = new StratificationRandomizationListInVO();
 				in.setRandomizationList(randomizationList.toString());
 				in.setTrialId(context.getEntityId());
 				in.setSelectionSetValueIds(stratification.getSelectionSetValueIds());
 				StratificationRandomizationListOutVO out = trialService.addUpdateStratificationRandomizationList(context.getAuth(), in, codes, false);
-				jobOutput.println("stratification randomization list " + getStratificationrandomizationListName(out) + ": " + codes.getCodes().size() + " codes");
+				jobOutput.println("stratification randomization list " + getStratificationrandomizationListName(out) + ": " + stratification.getRandomizationList().size() + " "
+						+ getItemsLabel());
 				stratificationListIds.add(out.getId());
 			} else {
 				addUpdateStratificationRandomizationLists((Map) value, stratificationTagValues, stratificationListIds);
@@ -178,7 +198,7 @@ public class RandomizationListCodeRowProcessor extends RowProcessor {
 					}
 				}
 				TrialRandomizationListVO trialRandomizationList = trialService.getTrialRandomizationList(context.getAuth(), context.getEntityId());
-				if (trialRandomizationList.getCodeCount() > 0l) {
+				if (trialRandomizationList.getCodeCount() > 0l && Randomization.isRandomizationListCodes(randomizationMode)) {
 					TrialInVO trialIn = new TrialInVO();
 					CommonUtil.copyTrialOutToIn(trialIn, trialService.getTrial(context.getAuth(), context.getEntityId()));
 					RandomizationListCodesVO codes = new RandomizationListCodesVO();
@@ -190,11 +210,10 @@ public class RandomizationListCodeRowProcessor extends RowProcessor {
 			TrialInVO trialIn = new TrialInVO();
 			CommonUtil.copyTrialOutToIn(trialIn, trialService.getTrial(context.getAuth(), context.getEntityId()));
 			StringBuilder randomizationList = new StringBuilder();
-			RandomizationListCodesVO codes = new RandomizationListCodesVO();
-			appendCode(trialStratification, randomizationList, codes);
+			RandomizationListCodesVO codes = appendCode(trialStratification, randomizationList);
 			trialIn.setRandomizationList(randomizationList.toString());
 			TrialOutVO out = trialService.updateTrial(context.getAuth(), trialIn, codes, false);
-			jobOutput.println("trial randomization list: " + codes.getCodes().size() + " codes");
+			jobOutput.println("trial randomization list: " + trialStratification.getRandomizationList().size() + " " + getItemsLabel());
 			if (purge) {
 				Iterator<StratificationRandomizationListOutVO> it = trialService.getStratificationRandomizationListList(context.getAuth(), context.getEntityId(),
 						null).iterator();
@@ -221,20 +240,44 @@ public class RandomizationListCodeRowProcessor extends RowProcessor {
 
 	@Override
 	protected boolean processHeaderRow(String[] values) throws Throwable {
-		Iterator<ProbandListEntryTagOutVO> it = trialService.getProbandListEntryTagList(context.getAuth(), context.getEntityId(), null, true).iterator();
-		while (it.hasNext()) {
-			ProbandListEntryTagOutVO stratificationTag = it.next();
-			for (int i = codeColumnIndex; i < values.length; i++) {
-				if (stratificationTag.getField().getNameL10nKey().equals(values[i])
-						&& !stratificationTagIndexMap.containsKey(i)) {
-					stratificationTagIndexMap.put(i, stratificationTag);
-					break;
+		TrialOutVO trial = trialService.getTrial(context.getAuth(), context.getEntityId());
+		randomizationMode = trial.getRandomization() != null ? trial.getRandomization().getMode() : null;
+		if (!Randomization.isListRandomization(randomizationMode)) {
+			throw new IllegalArgumentException("randomization mode of the trial ("
+					+ (trial.getRandomization() != null ? trial.getRandomization().getName() : "none") + ") uses no randomization list");
+		}
+		if (Randomization.isStratifiedRandomization(randomizationMode)) {
+			// columns named like a stratification field hold the stratum of a row:
+			Iterator<ProbandListEntryTagOutVO> it = trialService.getProbandListEntryTagList(context.getAuth(), context.getEntityId(), null, true).iterator();
+			while (it.hasNext()) {
+				ProbandListEntryTagOutVO stratificationTag = it.next();
+				// the item column is never a stratum, even if a stratification field has its name:
+				for (int i = codeColumnIndex + 1; i < values.length; i++) {
+					if (stratificationTag.getField().getNameL10nKey().equals(values[i])
+							&& !stratificationTagIndexMap.containsKey(i)) {
+						stratificationTagIndexMap.put(i, stratificationTag);
+						break;
+					}
 				}
 			}
+			if (stratificationTagIndexMap.size() == 0) {
+				throw new IllegalArgumentException("randomization mode of the trial (" + trial.getRandomization().getName()
+						+ ") is stratified, but no column is named like a stratification field");
+			}
 		}
-		for (int i = codeColumnIndex; i < values.length; i++) {
-			if (!stratificationTagIndexMap.containsKey(i)) {
-				codeValueNameIndexMap.put(i, values[i]);
+		if (Randomization.isRandomizationListCodes(randomizationMode)) {
+			for (int i = codeColumnIndex; i < values.length; i++) {
+				if (!stratificationTagIndexMap.containsKey(i)) {
+					codeValueNameIndexMap.put(i, values[i]);
+				}
+			}
+		} else {
+			// proband group tokens and selection set values may contain the comment char, so keep it literal:
+			setCommentChar(null);
+			for (int i = codeColumnIndex + 1; i < values.length; i++) {
+				if (!stratificationTagIndexMap.containsKey(i) && !CommonUtil.isEmptyString(values[i])) {
+					jobOutput.println("column '" + values[i] + "' ignored: randomization mode " + trial.getRandomization().getName() + " has no code values");
+				}
 			}
 		}
 		return true;
@@ -252,7 +295,8 @@ public class RandomizationListCodeRowProcessor extends RowProcessor {
 			Iterator<InputFieldSelectionSetValueOutVO> it = stratificationTag.getField().getSelectionSetValues().iterator();
 			while (it.hasNext()) {
 				InputFieldSelectionSetValueOutVO selectionSetValue = it.next();
-				selectionSetValueMap.put(selectionSetValue.getValue(), selectionSetValue);
+				// cells are read trimmed:
+				selectionSetValueMap.put(selectionSetValue.getValue().trim(), selectionSetValue);
 			}
 			stratificationTagValueMap.put(stratificationTag.getField().getId(), selectionSetValueMap);
 		}

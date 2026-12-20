@@ -26,6 +26,8 @@ public class XlsExporter extends XlsExporterBase {
 	protected InquiryRowWriter inquiryRowWriter;
 	@Autowired
 	protected ProbandListEntryTagRowWriter probandListEntryTagRowWriter;
+	@Autowired
+	protected RandomizationListRowWriter randomizationListRowWriter;
 
 	private final L10nKeyCollector l10nKeyCollector = new L10nKeyCollector();
 
@@ -86,6 +88,15 @@ public class XlsExporter extends XlsExporterBase {
 		context.setEntityId(probandListEntryTagRowWriter, trialId);
 		context.setAuth(auth);
 		return printRows(context, encoding, probandListEntryTagRowWriter);
+	}
+
+	public long exportRandomizationLists(String fileName, String encoding, AuthenticationVO auth, Long trialId) throws Throwable {
+		XlsExporterContext context = new XlsExporterContext(this, fileName);
+		l10nKeyCollector.clear();
+		setContext(randomizationListRowWriter, context);
+		context.setEntityId(randomizationListRowWriter, trialId);
+		context.setAuth(auth);
+		return printRows(context, encoding, randomizationListRowWriter);
 	}
 
 	public long exportInputField(String fileName, String encoding, AuthenticationVO auth, Long inputFieldId) throws Throwable {

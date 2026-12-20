@@ -194,6 +194,7 @@ public final class DBToolOptions {
 	public static final String IMPORT_ASPS_OPT = "ia";
 	public static final String VALIDATE_PENDING_ECRFS_OPT = "vpe";
 	public static final String IMPORT_RANDOMIZATION_LISTS_OPT = "irl";
+	public static final String EXPORT_RANDOMIZATION_LISTS_OPT = "erl";
 	public static final String EXPORT_INVENTORY_JOURNAL_OPT = "eij";
 	public static final String EXPORT_STAFF_JOURNAL_OPT = "esj";
 	public static final String EXPORT_COURSE_JOURNAL_OPT = "ecj";
@@ -397,6 +398,8 @@ public final class DBToolOptions {
 				"import eCRFs, eCRF fields, input fields and selection set values", 1));
 		tasks.addOption(registerTaskOption(IMPORT_RANDOMIZATION_LISTS_OPT, "import_randomization_lists",
 				"import (stratification) randomization lists (including blinded data)", 1));
+		tasks.addOption(registerTaskOption(EXPORT_RANDOMIZATION_LISTS_OPT, "export_randomization_lists",
+				"export (stratification) randomization lists of proband groups or selection set values", 1));
 		tasks.addOption(registerTaskOption(EXPORT_ECRFS_OPT, "export_ecrfs",
 				"export eCRFs, eCRF fields, input fields and selection set values", 1));
 		tasks.addOption(registerTaskOption(IMPORT_INQUIRIES_OPT, "import_inquiries",

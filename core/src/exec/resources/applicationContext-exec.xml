@@ -302,6 +302,9 @@
 		id="probandListEntryTagRowWriter"
 		class="org.phoenixctms.ctsms.executable.xls.ProbandListEntryTagRowWriter" />
 	<bean
+		id="randomizationListRowWriter"
+		class="org.phoenixctms.ctsms.executable.xls.RandomizationListRowWriter" />
+	<bean
 		id="journalPurger"
 		class="org.phoenixctms.ctsms.executable.JournalPurger" />
 	<bean
