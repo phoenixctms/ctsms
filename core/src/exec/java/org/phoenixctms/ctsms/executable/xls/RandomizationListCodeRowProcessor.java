@@ -66,6 +66,7 @@ public class RandomizationListCodeRowProcessor extends RowProcessor {
 	private HashMap<Long, HashMap<String, InputFieldSelectionSetValueOutVO>> stratificationTagValueMap;
 	private boolean purge;
 	private RandomizationMode randomizationMode;
+	private final String codesCommentChar;
 	@Autowired
 	protected TrialService trialService;
 
@@ -80,6 +81,7 @@ public class RandomizationListCodeRowProcessor extends RowProcessor {
 		stratificationTagValueMap = null;
 		purge = false;
 		randomizationMode = null;
+		codesCommentChar = getCommentChar();
 	}
 
 	private String getCode(String[] values) {
@@ -100,6 +102,7 @@ public class RandomizationListCodeRowProcessor extends RowProcessor {
 		trialStratification = null;
 		stratificationTagValueMap = null;
 		randomizationMode = null;
+		setCommentChar(codesCommentChar);
 	}
 
 	@Override
@@ -248,7 +251,8 @@ public class RandomizationListCodeRowProcessor extends RowProcessor {
 			Iterator<ProbandListEntryTagOutVO> it = trialService.getProbandListEntryTagList(context.getAuth(), context.getEntityId(), null, true).iterator();
 			while (it.hasNext()) {
 				ProbandListEntryTagOutVO stratificationTag = it.next();
-				for (int i = codeColumnIndex; i < values.length; i++) {
+				// the item column is never a stratum, even if a stratification field has its name:
+				for (int i = codeColumnIndex + 1; i < values.length; i++) {
 					if (stratificationTag.getField().getNameL10nKey().equals(values[i])
 							&& !stratificationTagIndexMap.containsKey(i)) {
 						stratificationTagIndexMap.put(i, stratificationTag);
@@ -268,6 +272,8 @@ public class RandomizationListCodeRowProcessor extends RowProcessor {
 				}
 			}
 		} else {
+			// proband group tokens and selection set values may contain the comment char, so keep it literal:
+			setCommentChar(null);
 			for (int i = codeColumnIndex + 1; i < values.length; i++) {
 				if (!stratificationTagIndexMap.containsKey(i) && !CommonUtil.isEmptyString(values[i])) {
 					jobOutput.println("column '" + values[i] + "' ignored: randomization mode " + trial.getRandomization().getName() + " has no code values");
@@ -289,7 +295,8 @@ public class RandomizationListCodeRowProcessor extends RowProcessor {
 			Iterator<InputFieldSelectionSetValueOutVO> it = stratificationTag.getField().getSelectionSetValues().iterator();
 			while (it.hasNext()) {
 				InputFieldSelectionSetValueOutVO selectionSetValue = it.next();
-				selectionSetValueMap.put(selectionSetValue.getValue(), selectionSetValue);
+				// cells are read trimmed:
+				selectionSetValueMap.put(selectionSetValue.getValue().trim(), selectionSetValue);
 			}
 			stratificationTagValueMap.put(stratificationTag.getField().getId(), selectionSetValueMap);
 		}

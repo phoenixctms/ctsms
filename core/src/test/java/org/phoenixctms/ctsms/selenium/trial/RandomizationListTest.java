@@ -13,6 +13,7 @@ import java.util.TreeMap;
 
 import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.enumeration.JobModule;
+import org.phoenixctms.ctsms.enumeration.JobStatus;
 import org.phoenixctms.ctsms.enumeration.PermissionProfile;
 import org.phoenixctms.ctsms.enumeration.RandomizationMode;
 import org.phoenixctms.ctsms.selenium.SeleniumTestBase;
@@ -66,13 +67,14 @@ public class RandomizationListTest extends SeleniumTestBase {
 	private final static String IMPORT_JOB = "import randomization list";
 	private final static String JOB_FORM = "tabView:trialjob_form";
 	private final static String GROUP_A = "A";
-	private final static String GROUP_B = "B";
+	// "#" starts a comment in other imports, but has to stay literal in a list:
+	private final static String GROUP_B = "B#1";
 	// the stratified group lists, by the stratum (selection set value) they belong to:
 	private final static LinkedHashMap<String, String> STRATIFIED_GROUP_LISTS = new LinkedHashMap<String, String>() {
 
 		{
-			put(Stratum.MALE.name(), "A;B;B;A;A;B");
-			put(Stratum.FEMALE.name(), "B;A;A;B");
+			put(Stratum.MALE.name(), "A;B#1;B#1;A;A;B#1");
+			put(Stratum.FEMALE.name(), "B#1;A;A;B#1");
 		}
 	};
 	private final static String SELECT_LIST = "ARM_X;ARM_Y;ARM_Y;ARM_X;ARM_X";
@@ -215,6 +217,8 @@ public class RandomizationListTest extends SeleniumTestBase {
 		clickButton(JOB_FORM + ":addJob");
 		if (waitForAddOperationSuccessful(JOB_FORM)) {
 			Assert.assertFalse(waitForJobSuccessful(JOB_FORM, 60l), EXPORT_JOB + " of randomization codes successful:");
+			// not successful has to mean failed, not still pending:
+			Assert.assertEquals(getLastJob(codeTrial).getStatus().getJobStatus(), JobStatus.FAILED, EXPORT_JOB + " of randomization codes status:");
 			testOK(EXPORT_JOB + " of randomization codes refused");
 			return;
 		}
@@ -228,14 +232,7 @@ public class RandomizationListTest extends SeleniumTestBase {
 		if (waitForAddOperationSuccessful(JOB_FORM)) {
 			if (waitForJobSuccessful(JOB_FORM, 60l)) {
 				JobService jobService = getApplicationContext().getBean("jobService", JobService.class);
-				JobOutVO lastJob = null;
-				Iterator<JobOutVO> it = jobService.getJobs(auth, JobModule.TRIAL_JOB, trial.getId(), null).iterator();
-				while (it.hasNext()) {
-					JobOutVO trialJob = it.next();
-					if (lastJob == null || trialJob.getId() > lastJob.getId()) {
-						lastJob = trialJob;
-					}
-				}
+				JobOutVO lastJob = getLastJob(trial);
 				JobFileVO jobFile = jobService.getJobFile(auth, lastJob.getId());
 				Assert.assertTrue(jobFile.getFileName().endsWith(".xls"), "exported file name " + jobFile.getFileName() + " ends with .xls:");
 				File file = new File(getTestDirectory(), lastJob.getId() + "_" + jobFile.getFileName());
@@ -246,6 +243,20 @@ public class RandomizationListTest extends SeleniumTestBase {
 		}
 		testFailed(EXPORT_JOB + " failed");
 		return null;
+	}
+
+	private JobOutVO getLastJob(TrialOutVO trial) throws Exception {
+		JobService jobService = getApplicationContext().getBean("jobService", JobService.class);
+		JobOutVO lastJob = null;
+		Iterator<JobOutVO> it = jobService.getJobs(auth, JobModule.TRIAL_JOB, trial.getId(), null).iterator();
+		while (it.hasNext()) {
+			JobOutVO trialJob = it.next();
+			if (lastJob == null || trialJob.getId() > lastJob.getId()) {
+				lastJob = trialJob;
+			}
+		}
+		Assert.assertNotNull(lastJob, "job of trial " + trial.getName() + ":");
+		return lastJob;
 	}
 
 	private void runImportJob(String file) throws Throwable {
