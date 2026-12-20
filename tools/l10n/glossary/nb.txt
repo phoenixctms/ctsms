@@ -1,0 +1,174 @@
+# English term | Norwegian Bokmål term(s) | note on usage (gender, definite/plural forms, when to keep the English word)
+# Language: standard Bokmål (Språkrådet, moderate forms: -en for feminine nouns, "boka" style a-forms not used: "listen", "gruppen", "vakten"), Microsoft Norwegian UI wording; clinical-trial terms as in the Norwegian legemiddelforskriften / helseforskningsloven and DMP (Direktoratet for medisinske produkter, former Statens legemiddelverk) texts: "klinisk utprøving", "forsøksperson", "utprøver", "sponsor", "utprøvingssted".
+# Form of address: "du" / "din" / "ditt" (lowercase), never "De/Dem/Deres". Prefer imperatives without pronoun ("Angi ...", "Velg ..."). Buttons and menu entries use the imperative: Lagre, Slett, Legg til, Åpne, Lukk, Avbryt, Velg, Søk. Questions: "Vil du virkelig slette denne posten?". Notification e-mails polite but with "du": "Hei", "Vennlig hilsen".
+# Spelling/case: Norwegian sentence case, no English Title Case in headers ("Opprett ny utprøving", not "Opprett Ny Utprøving"); nouns lowercase. Compounds are written as ONE word ("forsøkspersonliste", "besøksplan"), never split ("forsøksperson liste" is wrong). With abbreviations, numbers or product names use a hyphen: "eCRF-felt", "forsøksperson-ID", "PDF-fil", "CSV-import", "Signup-portal". Inflected abbreviations take a hyphen ending: "eCRF-en", "eCRF-er", "ID-en", "CV-en" (but never on a placeholder, see below).
+# Placeholders: NEVER attach a genitive -s, a definite suffix (-en/-et/-ene) or a hyphen compound directly to {0}, {name} or $variable ("{0}s", "{0}-en", "{0}-fil" are forbidden). Use a noun plus the value ("utprøvingen {0}", "forsøkspersonen {0}") or a label with colon ("Utprøving: {0}"), or a preposition construction ("for {0}", "i {0}"). Counts: "{0} besøk" is fine (number before noun, noun inflected as plural); count labels "item(s)" use the plural noun without brackets ("Kurs:", "Valgte forsøkspersoner:").
+# Punctuation: trailing colons stay ASCII ":" without a space before; keep "*:", " (", "...", "\n" exactly as EN. Quotation marks « » (or the EN ''{0}'' quoting as-is in MF items). MF items: every apostrophe doubled (rare in Norwegian). Lowercase EN messages stay lowercase. Decimal comma only in running text; number formats inside placeholders verbatim.
+# Keep unchanged: Phoenix CTMS, Signup, Sign-Up, eCRF, ePRO, ID, PDF, CSV, XLS, JSON, REST, JWT, OTP, LDAP, SMTP, ICD-10, OPS, ATC, MIME, CC, BCC, IC (informed consent, in status names). "e.g." = "f.eks.", "i.e." = "dvs.", "etc." = "osv.".
+# Loan words used on purpose (established Norwegian IT/clinical usage): "screening", "booking"/"booke", "jobb", "token" (only mass mail recipient token and LLM tokens), "e-post", "CV", "logg", "beacon" (only technical IDs in error messages), "alias", "sponsor".
+Phoenix CTMS | Phoenix CTMS | product name, never translate or inflect ("Phoenix CTMS-systemet" only if needed)
+clinical trial / trial | klinisk utprøving / utprøving | en; def. "utprøvingen", pl. "utprøvinger", def. pl. "utprøvingene"; legemiddelforskriften / EU Reg. 536/2014 Norwegian term; compounds "utprøvings-ID", "utprøvingskode", "utprøvingsstatus", "utprøvingsteam", "utprøvingsnavn", "utprøvingstittel"; "studie" only where EN says study; never "test/forsøk/rettssak"
+proband | forsøksperson | en; def. "forsøkspersonen", pl. "forsøkspersoner", def. pl. "forsøkspersonene"; term of helseforskningsloven / legemiddelforskriften for a trial subject (patient or healthy volunteer); compounds without -s: "forsøksperson-ID", "forsøkspersondata", "forsøkspersonliste", "forsøkspersongruppe"; "deltaker" only for course participants and in Signup texts addressing the person; never "proband/kandidat/forslagsstiller/pasient" (pasient only where EN says patient)
+site | utprøvingssted | et; def. "utprøvingsstedet", pl. "utprøvingssteder", def. pl. "utprøvingsstedene"; owns users, staff, forsøkspersoner, utprøvinger; "site's password" = "passordet til utprøvingsstedet"; never "avdeling/nettsted/side"
+staff | personale | et, collective, no plural ("personalet"); one staff record (person or organisation) = "personalpost" or in running text "person/organisasjon"; staff member = "medarbeider" (en, pl. "medarbeidere"); staff list = "personalliste"
+employee (staff flag) | ansatt | en; def. "den ansatte", pl. "ansatte"; "employee ID" = "ansattnummer"; distinct from "medarbeider" (any staff member)
+person / organisation | person / organisasjon | en / en; pl. "personer / organisasjoner"
+user | bruker | en; def. "brukeren", pl. "brukere", def. pl. "brukerne"; account = "brukerkonto"
+team member | teammedlem | et; def. "teammedlemmet", pl. "teammedlemmer"; trial team = "utprøvingsteam"; role = "rolle"
+investigator / study nurse / sponsor | utprøver / studiesykepleier / sponsor | en; principal investigator = "hovedutprøver" (legemiddelforskriften); sponsor pl. "sponsorer"
+physician | lege | en; pl. "leger"; family/care doctor = "fastlege"; "salutation (physician)" = "tiltale (lege)"
+eCRF | eCRF | keep; en; def. "eCRF-en", pl. "eCRF-er" (prefer bare "eCRF" in labels); compounds with hyphen: "eCRF-felt", "eCRF-status", "eCRF-seksjon"
+eCRF field | eCRF-felt | et; def. "eCRF-feltet", pl. "eCRF-felt", def. pl. "eCRF-feltene"
+eCRF section | eCRF-seksjon | en; pl. "eCRF-seksjoner"; "section" = "seksjon" throughout
+series (repeatable section group of an eCRF) | serie | en; def. "serien", pl. "serier"; "series index" = "serieindeks", "series flag" = "serieflagg", "series section" = "serieseksjon"; distinct from "stratum" (randomization); never "rekke"
+eCRF issue | eCRF-avklaring | en; def. "eCRF-avklaringen", pl. "eCRF-avklaringer"; data clarification request on an eCRF field value; bare EN "issue" = "avklaring"; raise = "opprette", resolve = "løse"; never "problem/sak/query/forespørsel/spørsmål"
+Queries (eCRF issue type/column/queue, DE Rückfragen) | dataforespørsel | en; pl. "dataforespørsler"; column/queue/sheet "Dataforespørsler"; distinct from the umbrella "eCRF-avklaring": "eCRF-avklaringer (f.eks. inndatavalidering, dataforespørsler)"; status names: "ny dataforespørsel", "dataforespørsel oppdatert", "løsning av dataforespørsel", "dataforespørsel - korrigert", "dataforespørsel - data ikke tilgjengelig", "dataforespørsel lukket"
+failed validation check | mislykket valideringskontroll | en; pl. "mislykkede valideringskontroller"; status names "ny mislykket valideringskontroll", "mislykket valideringskontroll oppdatert", "løsning av mislykket valideringskontroll", "mislykket valideringskontroll - korrigert", "mislykket valideringskontroll - data ikke tilgjengelig", "mislykket valideringskontroll lukket"; "validation checks passed" = "valideringskontroller bestått"
+input validation / annotation (issue types) | inndatavalidering / merknad | en / en (pl. "merknader")
+search query (criteria) | søk | et; def. "søket", pl. "søk", def. pl. "søkene"; saved query = "lagret søk"; query terms = "søkeord"; Query Builder = "Søkebygger", Query Agent = "Søkeagent"; never "dataforespørsel" (that is the Queries type) or "spørreskjema" (inquiry)
+eCRF status | eCRF-status | en; "status" (en, def. "statusen", pl. "statuser") throughout; status names: "under arbeid" (in progress), "fullført - gjennomgang", "fullført - verifisert", "fullført - signert", "ufullstendig - gjennomgang/verifisert/signert", "tom/hoppet over - gjennomgang/verifisert/signert"
+casebook | eCRF-samling | en; def. "eCRF-samlingen"; all eCRFs of one forsøksperson ("Casebook PDF" = "eCRF-samling som PDF", "All eCRFs (casebook) - blank" = "Alle eCRF-er (eCRF-samling) - blank"); never "casebook/saksbok"
+input field | inndatafelt | et; def. "inndatafeltet", pl. "inndatafelt", def. pl. "inndatafeltene"; reusable field definition; input = "inndata"
+selection set value | valgalternativ | et; def. "valgalternativet", pl. "valgalternativer"; selection set = "sett med valgalternativer"
+inquiry | spørreskjema | et; def. "spørreskjemaet", pl. "spørreskjemaer"; trial-specific questionnaire per forsøksperson outside visits; inquiry value = "svar i spørreskjemaet"; never "forespørsel/undersøkelse/enquete"
+survey status (customer survey of a trial, DE Umfragestatus) | status for spørreundersøkelse | en; label "Status for spørreundersøkelse"; survey = "spørreundersøkelse" (en); distinct from inquiry (spørreskjema)
+proband list | forsøkspersonliste | en; def. "forsøkspersonlisten", pl. "forsøkspersonlister"
+proband list entry | oppføring i forsøkspersonlisten | en ("oppføringen", pl. "oppføringer"); short label "listeoppføring"
+proband list attribute | listeattributt | et ("attributtet", pl. "attributter"); running text "attributt i forsøkspersonlisten"; never "tilleggsopplysning" (that is the tag)
+proband list status / enrollment status | inklusjonsstatus | en; enrollment = "inklusjon", enroll = "inkludere", enrolled = "inkludert"; never "registrering/innskrivning"
+enrollment status names (quoted elsewhere exactly like this) | kandidat, kontaktet, sign-up-registrering, avbrutt/ikke egnet, takket ja, IC signert, IC ikke signert, screeningresultat venter, screening OK, screening mislykket, rescreening, utprøving pågår, utprøving pågår (randomisert), frafall, fullført | animal variants "under testing (dyr)", "frafall (dyr)", "fullført (dyr)"; "(Re-Screening)" variants "(rescreening)"; a status quoted in a tooltip or job description uses exactly these names
+visit | besøk | et; def. "besøket", pl. "besøk", def. pl. "besøkene"; screening visit = "screeningbesøk"; "Group \ Visit" = "Gruppe \ Besøk"; never "visitt/visitas"
+visit schedule | besøksplan | en; def. "besøksplanen", pl. "besøksplaner"
+visit schedule item | oppføring i besøksplanen | en; short "besøksplanoppføring" (pl. -er)
+group (proband group) | gruppe | en; def. "gruppen", pl. "grupper"; proband group = "forsøkspersongruppe"; trial arm = "arm" (pl. "armer") only where EN says arm; "no group" = "ingen gruppe"
+token (visit / proband group / visit schedule item token, DE Kürzel) | forkortelse | en; def. "forkortelsen", pl. "forkortelser"; column/label "Forkortelse"; the short code of a visit/group, NOT a security token; never "kode/token/ID" (codes are randomization/trial codes); mass mail recipient token and LLM tokens stay "token" (et, pl. "token"); OTP/JWT unchanged
+randomization | randomisering | en; "randomisere", "randomisert"; randomization list = "randomiseringsliste"; randomization code = "randomiseringskode"
+stratification / stratum | stratifisering / stratum | en / et (pl. "strata"); stratified randomization list = "stratifisert randomiseringsliste"; stratum is never "serie"
+unblinding / unblinded / code break | avblinding / avblindet / kodebrudd | en / - / et; "Unblinding reason" = "Årsak til avblinding", "Unblinding user" = "Avblindet av (bruker)", "Unblind (code break)" = "Avblind (kodebrudd)"; never "avkoding/åpning"
+blinded (proband) | pseudonymisert | forsøksperson record without names (alias/ID only), same as EN "pseudonymous"; "<blinded>" = "<pseudonymisert>"; never "blindet" here; blinding of randomization data stays "blinding/blindet"
+screening | screening | en, keep; "screenet", "under screening"
+timeline / timeline event | tidslinje / tidslinjehendelse | en / en (pl. "tidslinjehendelser"); running text "hendelse på tidslinjen"
+duty roster / duty roster turn | vaktplan / vakt | en / en (def. "vakten", pl. "vakter"); duty AND shift = "vakt" throughout; shift summary = "vaktoversikt"; self-allocation = "selvtildeling"; allocable = "kan tildeles vakter"; never "tjeneste/skift/plikt"
+journal / journal entry | logg / loggoppføring | en / en (pl. "loggoppføringer"); change log and notes per record; never "journal" (in Norwegian that is the patient's medical record) nor "dagbok/protokoll"
+audit trail | revisjonsspor | et; def. "revisjonssporet"; eCRF data change history (GCP); never "audit trail"
+mass mail | masseutsendelse | en; def. "masseutsendelsen", pl. "masseutsendelser"; recipient = "mottaker"; sending = "utsending"
+web beacon (mass mail) | sporingspiksel | en; label "Sporingspiksel"; technical beacon IDs in error messages stay "beacon"
+undeliverable (address) | ubesørgelig | label "Ubesørgelig"
+course / course participation | kurs / kursdeltakelse | et (def. "kurset", pl. "kurs", def. pl. "kursene") / en; participant = "deltaker" (pl. "deltakere"); preceding course = "forutgående kurs"; renewal course = "oppfriskningskurs"; validity period = "gyldighetsperiode"
+lecturer | foreleser | en; pl. "forelesere"
+CV (curriculum vitae) | CV | en; def. "CV-en", pl. "CV-er"; "Show in CV" = "Vis i CV"; CV section = "CV-seksjon"; CV position = "CV-oppføring" (never "CV-stilling")
+training record | opplæringsdokumentasjon | en (uncountable); section = "seksjon i opplæringsdokumentasjonen"; training = "opplæring"; certificate (course) = "kursbevis" (et, pl. "kursbevis")
+inventory / booking | inventar / booking | et (collective, "inventaret"); inventory item = "inventarobjekt" (et, pl. "inventarobjekter"); booking = "booking" (en, pl. "bookinger"), book = "booke"; status item = "statusoppføring"
+maintenance | vedlikehold | et; maintenance schedule = "vedlikeholdsplan"; maintenance item / reminder = "vedlikeholdspåminnelse" (pl. -påminnelser)
+reimbursement / money transfer | godtgjørelse / pengeoverføring | en (pl. "godtgjørelser") / en (pl. "pengeoverføringer"); payments to forsøkspersoner; bank transfer = "bankoverføring"; "utbetaling" where EN says payment; never "refusjon/tilbakebetaling"
+booked / open (reimbursement) | bokført / ikke bokført | "Total booked+open" = "Totalt bokført+ikke bokført"; "open reimbursement" = "ikke bokført godtgjørelse"; never "betalt/åpen/booket" for these states
+asset / cost type (reimbursement, DE Posten) | kostnadstype | en; def. "kostnadstypen", pl. "kostnadstyper"; "<no asset>" = "<ingen kostnadstype>"; never "eiendel/aktiva/post"
+pay-off (pay-off document / button, DE Abrechnung) | avregning | en; def. "avregningen", pl. "avregninger"; "Open pay-off" = "Åpne avregning", "All pay-offs" = "Alle avregninger", "pay-off PDF" = "avregning som PDF"; a payment that took place = "utbetaling"
+voucher (payment method) | verdikupong | en; pl. "verdikuponger"; "voucher number" = "kupongnummer"; never "bilag"
+sponsoring (type: commissioned / academic trial) | finansiering | "Sponsoring type" = "Finansieringstype", "Sponsoring" = "Finansiering"; values "oppdragsutprøving" (commissioned trial), "akademisk utprøving" (academic trial); never "sponsing"
+originator (inventory status, DE Auftraggeber) | oppdragsgiver | en; pl. "oppdragsgivere"; never "avsender/sponsor"
+proxy (maintenance responsible person) | stedfortreder | en; "Responsible person (proxy)" = "Ansvarlig person (stedfortreder)"; never "proxy/fullmektig"
+parent (inventory/staff/user/timeline event) | overordnet | adjective: "overordnet person/organisasjon", "overordnet bruker", "overordnet inventarobjekt"; column "Parent" = "Overordnet"; never "forelder/foreldre"
+conflicts / collisions (filter, column) | overlappinger | en "overlapping", pl. "overlappinger"; time overlaps of bookings/vakter; column abbreviation "Coll." = "Overl."; never "konflikter/kollisjoner"
+tag (proband/staff/inventory/trial tag) | tilleggsopplysning | en; def. "tilleggsopplysningen", pl. "tilleggsopplysninger"; typed extra attribute value of a record ("forsøkspersonens tilleggsopplysning", "tilleggsopplysning for personale"); never "tagg/etikett/merke/detalj"
+privacy consent | personvernsamtykke | et; def. "personvernsamtykket"; status = "status for personvernsamtykke"
+auto-delete | automatisk sletting | en; deadline = "frist for automatisk sletting"; "pending for auto-delete" = "venter på automatisk sletting"
+permission profile | rettighetsprofil | en; pl. "rettighetsprofiler"; permission = "rettighet" (pl. "rettigheter")
+criteria / criterion | kriterier / kriterium | et kriterium, pl. "kriterier", def. pl. "kriteriene"
+criterion property / tie / restriction | parameter / kobling / sammenligningsoperator | en parameter (pl. "parametere"); tie (conjunction) = "kobling" (pl. "koblinger"), never "konjunksjon"; restriction = "sammenligningsoperator"; like = "som", e.g. "som (skiller ikke mellom store og små bokstaver)"; query agent prompts quote these names exactly
+job | jobb | en; def. "jobben", pl. "jobber"; background job = "bakgrunnsjobb"
+notification | varsel | et; def. "varselet", pl. "varsler", def. pl. "varslene"; notify (checkbox/column) = "Varsle"
+reminder | påminnelse | en; pl. "påminnelser"; reminder period = "påminnelsesperiode"
+dismiss / dismissed (reminder, timeline event) | Lukk / lukket | as Outlook's "Lukk" for reminders; never "avvis/avvist/fjern"
+file / hyperlink | fil / lenke | en (pl. "filer") / en (pl. "lenker"); hyperlink (tabs, titles) is "lenke" too, never "hyperkobling"
+signature (verify signature) | signatur | en; pl. "signaturer"; sign = "signere", signed = "signert", verify signature = "Verifiser signatur"
+verify (eCRF) vs confirm | verifisere, verifisert / bekrefte, bekreftet | eCRF verification (SDV) = "verifisering", "verifisert"; password/registration/e-mail/dialog confirmation = "bekreftelse", "bekreftet"; never mix
+lockdown / locked | låsing / låst | en; "lås", "lås opp", "ulåst"; adjective agrees ("låst eCRF", "låst besøk", "låste poster")
+blocking period (trial) | karenstid | en; "karenstid i dager"; never "sperreperiode/blokkeringsperiode"
+alias | alias | et; def. "aliaset", pl. "aliaser"; pseudonym of a forsøksperson
+Signup / Sign-Up | Signup / Sign-Up | product/site name: keep exactly as the EN spells it ("Signup" stays "Signup", "Sign-Up"/"sign-up" stays as written), never translate; hyphen compounds "Signup-portal", "Sign-Up-nettstedet", "sign-up-registrering"
+Signup/ePRO portal | Signup/ePRO-portal | en; def. "Signup/ePRO-portalen", pl. "Signup/ePRO-portaler"; portal name = "portalnavn"
+Signup/ePRO settings | Signup/ePRO-innstillinger | pl.; def. "Signup/ePRO-innstillingene"
+self-registration | selvregistrering | en
+host / trusted hosts | vert / klarerte verter | en; def. "verten", pl. "verter"; host name = "vertsnavn"; SMTP host = "SMTP-vert"
+timestamp | tidsstempel | et; def. "tidsstempelet", pl. "tidsstempler"; real timestamp = "faktisk tidspunkt"; min./max. timestamp = "tidligste/seneste tidsstempel"
+start / stop | start / slutt | time-span labels "Start*:", "Slutt:"; start/stop date = "startdato/sluttdato"; start/stop timestamp = "starttidspunkt/sluttidspunkt" ("sluttidspunktet må være etter starttidspunktet"); as verbs (a job) "Start / Stopp", "startet / stoppet"
+preset vs default | forhåndsinnstilling, forhåndsinnstilt / standard | preset (input field, course, title, dialogs) = "forhåndsinnstilt verdi", "Forhåndsinnstilt heltall", criterion "Heltall - forhåndsinnstilling", course 'Forhåndsinnstilling «Vis i CV»'; default = "standard" ("system default" = "systemstandard"); root language label "default / English" = "standard / engelsk" (lowercase)
+locale | språk | et; "Locale ({0})" = "Språk ({0})", "invalid locale" = "ugyldig språk", "Set the user's language (locale)." = "Angi brukerens språk."; never "lokalitet/nasjonal innstilling"
+login / logon | pålogging / logg på | en pålogging, pl. "pålogginger" ("tillatte pålogginger", "mislykket pålogging"); button/verb "Logg på" / "Logg av"; login name = "brukernavn"; never "innlogging" mixed in
+chart (eCRF chart) | diagram | et; def. "diagrammet", pl. "diagrammer"; line chart = "linjediagram", chart type = "diagramtype"; organisational chart = "organisasjonskart"
+form (repeatable eCRF form, inquiry/proband list form) | skjema | et; def. "skjemaet", pl. "skjemaer"; "Add form" = "Legg til skjema"; repeatable = "repeterbar" ("repeterbar eCRF", "repeterbar seksjon")
+rating (proband, list entry) / review (eCRF) | vurdering / gjennomgang | en / en; never mix
+N/A | ikke tilgjengelig | NOT AVAILABLE (absent): "Proband N/A" = "Forsøksperson ikke tilgjengelig", "Staff N/A" = "Personale ikke tilgjengelig", "Inventory N/A" = "Inventar ikke tilgjengelig"; a contact or bank account marked N/A = not available; "data n/a" = "data ikke tilgjengelig"; never "i/r"/"ikke relevant"/"ikke aktuelt"
+checked / unchecked (checkbox value) | avkrysset / ikke avkrysset |
+true / false in query agent prompts | true / false | literal values, the query parser reads only true/false ("true eller false"); never "sann/usann" there
+Multi-language (L10n) tab | Flerspråklig (L10n) | quotes of the tab use exactly this name
+account creator (bulk-processor job) | kontooppretter (account creator) | English name in brackets for admins
+identity provider / authentication method | identitetsleverandør / autentiseringsmetode |
+diagnosis | diagnose | en; pl. "diagnoser"
+# Recurring UI terms
+Click this button to ... | Klikk på denne knappen for å ... | tooltip phrasing, infinitive: "Klikk på denne knappen for å lagre posten." / "... for å åpne utprøvingen."
+Click to ... | Klikk for å ... | "Klikk for å åpne kalenderen."
+Please enter / select ... | Angi ... / Velg ... | imperative without "vennligst" in short prompts; "Please leave a reason for deletion." = "Oppgi en årsak til slettingen."
+Do you really want to ...? | Vil du virkelig ...? | "Vil du virkelig slette denne posten?"
+save / saved | Lagre / lagret | "Lagre som ny"; "Saved value" = "Lagret verdi"
+delete / deleted / deletion reason | Slett / slettet / årsak til sletting | deletion = "sletting"; "Marked for deletion" = "Merket for sletting"
+remove | Fjern / fjernet | remove from a list (vs. delete a record = "slett")
+add / added | Legg til / lagt til |
+create / created | Opprett / opprettet | "Create new person" = "Opprett ny person", "Opprett nytt besøk"
+edit / update / modified | Rediger / Oppdater / endret | "modified by" = "endret av"; "cannot be changed" = "kan ikke endres"
+open / close / cancel | Åpne / Lukk / Avbryt | "Open eCRF as PDF" = "Åpne eCRF som PDF"
+apply / confirm / reset / clear | Bruk / Bekreft / Tilbakestill / Tøm | "Clear selected" = "Tøm utvalg"
+pick / pick several / select | Velg / Velg flere / Velg | "<select trial>" = "<velg utprøving>"; picked lists "Valgte forsøkspersoner:"
+show / hide | Vis / Skjul | "Show/hide table columns" = "Vis/skjul tabellkolonner"
+search / search results / filter | Søk / søkeresultater | et søk; et søkeresultat, pl. "søkeresultater"; filter = "filter" (et), verb "Filtrer"
+export / import | Eksporter / Importer | nouns "eksport / import" ("XLS-eksport", "CSV-import")
+load / loading / refresh | Last inn / Laster inn... / Oppdater | "Error loading trials" = "Feil ved innlasting av utprøvinger"
+download / upload | Last ned / Last opp | "Upload file" = "Last opp fil"
+copy / clone / print / send | Kopier / Klon / Skriv ut / Send | "Send e-mail" = "Send e-post"
+record (noun) | post | en; def. "posten", pl. "poster"; any stored data set ("forsøkspersonpost", "personalpost"); "data/opplysninger" in short labels if more natural; never "journal"
+entry | oppføring | en; pl. "oppføringer" (list, log, schedule entries); table row = "rad"
+ID / external ID | ID / ekstern ID | en; def. "ID-en", pl. "ID-er"; compounds with hyphen "forsøksperson-ID", "utprøvings-ID", "bruker-ID"; "with ID {0}" = "med ID {0}"
+details / overview | detaljer / oversikt | "opplysninger" where EN details means data of a record
+comment / description / reason | kommentar / beskrivelse / årsak |
+title / name / first name / last name | tittel / navn / fornavn / etternavn | prefixed/postpositioned titles = "titler foran/etter navnet"
+gender / date of birth / zip code / city / street | kjønn / fødselsdato / postnummer / sted / gatenavn | country = "land"
+e-mail / password | e-post / passord | "e-postadresse"; sender = "avsender", addressee = "mottaker", subject (mail) = "emne" (never "forsøksperson")
+status / status type | status / statustype | en; pl. "statuser"
+active / inactive | aktiv / inaktiv |
+template / preview / calendar | mal / forhåndsvisning / kalender |
+date / due date / period | dato / forfallsdato / periode |
+... required / invalid ... | ... er påkrevd / ugyldig ... | "file required" = "fil er påkrevd"; "invalid visit" = "ugyldig besøk"
+Page {0} of {1} | Side {0} av {1} |
+optional: | valgfritt: | keep the EN trailing ":" exactly
+(none) / <select ...> | (ingen) / <velg ...> | keep brackets; "<no file>" = "<ingen fil>"
+yes / no | ja / nei |
+created / modified by | opprettet / endret av |
+# Review decisions (consistency review of all parts)
+supervisor (staff flag, notification greeting) | nærmeste leder | label "Nærmeste leder:", e-mails "Hei nærmeste leder for ..."; course supervisor stays "kursleder"
+effective date (course stop) | ikrafttredelsesdato | "Slutt/ikrafttredelsesdato", columns "Ikrafttredelsesdato"; never "gyldighetsdato/gyldig fra"
+multiple occupancy (max. overlapping bookings/shifts) | flerbelegg | inventory and staff label "Flerbelegg:", messages "antall for flerbelegg"; never "flere samtidige bookinger/vakter"
+hyperlink | lenke | tabs "Lenker", "Opprett ny lenke"; never "hyperkobling"
+PII (decrypt permission/column) | PII | "Dekrypter PII", "Dekrypter PII (hjemmefra)"; explanatory text "personidentifiserbare opplysninger (PII)"
+(at home) (untrusted host lock/permission) | (hjemmefra) | "Låst (hjemmefra)", "Dekrypter PII (hjemmefra)"
+remembered browsers (trusted devices) | huskede nettlesere | plural participle "huskede"; "enhet husket", column "Husket"
+visit plan (proband appointment document) vs visit schedule | besøksoversikt / besøksplan | visit plan export, mass mail attachment and menu = "besøksoversikt" (pl. "besøksoversikter"); visit schedule = "besøksplan"; visit schedule appointments = "Avtaler i besøksplanen"
+initiation (trial phase, deadline) | forberedelse | "fase-forberedelse", "frist-forberedelse", title preset "forberedelse"; never "initiering"
+medication (proband) | medisinering | "medisinerings-ID", "medisineringen"; never "medikasjon"; dose value/unit = "doseverdi/doseenhet" (never "dosis-")
+utilisation (inventory) | utnyttelse | "Utnyttelse", "Utnyttelse av inventar"
+eCRF gender | en eCRF | "repeterbar eCRF", "den repeterbare eCRF-en", label "Repeterbar:"; never "repeterbart eCRF/eCRF-et"
+logical file path | bane | "Bane:", "filbane", "Mappebanen til filene ..."; never "sti" for file paths
+certificate column (Cert.) | kursbevis | columns "Kursbevis"
+entered data | registrerte data | "Slett registrerte data", "Registrerte data for ... blir slettet"; never "inntastede"
+#values entered | #angitte verdier |
+eCRF audit trail export button | Eksporter eCRF-revisjonsspor | same as the job name "eksporter eCRF-revisjonsspor"
+eCRF proband groups / eCRF visits (filter labels) | Forsøkspersongrupper for eCRF / Besøk for eCRF |
+status user / status timestamp (columns) | Status endret av / Statustidspunkt |
+send progress | utsendingsfremdrift |
+query label | søkeetikett | "søkeetikett er påkrevd"
+criterion property in messages | parameter | "typen {0} for parameteren {1} støttes ikke"; class properties of the code stay "egenskap"
+"... ID must not be null only" | bare X-ID-en kan være ulik null | "person-/organisasjons-ID-en", "masseutsendelses-ID-en"
+business address (CV) | forretningsadresse | as the address type
+quotes in tooltips | « » | natural-language examples and quoted labels use « » ("«Besøk 1»", "«V1»"); code, JSON and separators (";", "path") keep straight quotes; quoted labels equal the real label ("«Cc»", "«Bcc»", "«pensjon»", "«Varsle»", "«Tilleggsopplysninger»")
+EC number (trial tag) | REK-nummer | kept (Norwegian ethics committee number); timeline texts say "etisk komité"
+verification code (2FA login) | bekreftelseskode | OTP login code; "one-time code" = "engangskode"; eCRF verification stays "verifisering"

@@ -1,0 +1,26 @@
+Hei #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+
+Dette er et varsel om følgende hendelse:
+
+   $type
+
+   • Inventar:          $maintenancescheduleitem_inventory_name
+   • Inventarets utprøvingssted: $maintenancescheduleitem_inventory_department
+   • Inventarkategori:  $maintenancescheduleitem_inventory_category
+
+   • Tittel:            «$notification.maintenanceScheduleItem.title»
+   • Type:              $maintenancescheduleitem_type
+   • Dato:              $maintenancescheduleitem_nextrecurrence
+
+   • Kontaktperson i firmaet: $maintenancescheduleitem_companycontact_name
+
+Forbered og/eller iverksett nødvendige tiltak.
+
+Takk!
+
+Dette er en systemgenerert e-post opprettet $generated_on, og innholdet kan være utdatert. Ikke svar på denne e-posten.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instans: $instance_name

@@ -1,0 +1,25 @@
+Hei medlem av utprøvingsstedet $probandstatusentry_proband_department,
+
+Dette er et varsel om følgende hendelse:
+
+   $type
+
+   • Forsøksperson:         #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+
+   • Forsøkspersonens utprøvingssted: $probandstatusentry_proband_department
+   • Forsøkspersonkategori: $probandstatusentry_proband_category
+
+   • Type:                  $probandstatusentry_type
+   • Fra:                   $probandstatusentry_start
+   • Til:                   $probandstatusentry_stop
+
+Forbered og/eller iverksett nødvendige tiltak.
+
+Takk!
+
+Dette er en systemgenerert e-post opprettet $generated_on, og innholdet kan være utdatert. Ikke svar på denne e-posten.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instans: $instance_name

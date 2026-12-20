@@ -1,0 +1,58 @@
+Hei teammedlem i utprøvingen $ecrffieldstatusentry_listentry_trial_name eller medlem av utprøvingsstedet $ecrffieldstatusentry_listentry_trial_department,
+
+Dette er et varsel om følgende hendelse:
+
+   $type
+
+   • Utprøving:          $ecrffieldstatusentry_listentry_trial_name
+   • Utprøvingssted:     $ecrffieldstatusentry_listentry_trial_department
+   • Forsøksperson:      #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
+
+   • eCRF:               $ecrf_repeat_name
+#if($notification.ecrfFieldStatusEntry.listEntry.group)
+   • Forsøkspersongruppe: $notification.ecrfFieldStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfFieldStatusEntry.visit)
+   • Besøk:              $notification.ecrfFieldStatusEntry.visit.title
+#end
+   • eCRF-seksjon:       $ecrffieldstatusentry_ecrffield_section
+   • Inndatafelt:        ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
+#if($notification.ecrfFieldStatusEntry.ecrfField.series)
+   • Indeks:             $ecrffieldstatusentry_index
+#end
+
+   • Status for eCRF-avklaring: $ecrffieldstatusentry_status
+
+   • Endret:             #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
+
+
+Kommentar:
+
+$ecrffieldstatusentry_comment
+
+#if(${index_field_log.size()} > 0)Historikk:
+
+#foreach($log in $index_field_log)
+#if(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldStatusEntryOutVO")
+   • $log.status.name: $!log.comment
+#elseif(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO")
+   • lagret (#if($string_utils.isEmpty($log.reasonForChange))versjon $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
+#end
+#end
+
+#end#if(!$notification.ecrfFieldStatusEntry.status.resolved)
+Kontroller dataregistreringen for å løse eCRF-avklaringen:
+
+   $http_base_url/shared/ecrfSection.jsf?issueid=$ecrffieldstatusentry_id
+#else
+eCRF-avklaringen er lukket.
+#end
+
+Takk!
+
+Dette er en systemgenerert e-post opprettet $generated_on, og innholdet kan være utdatert. Ikke svar på denne e-posten.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instans: $instance_name

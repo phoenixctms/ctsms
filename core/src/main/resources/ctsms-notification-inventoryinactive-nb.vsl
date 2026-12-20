@@ -1,0 +1,31 @@
+Hei medlem av utprøvingsstedet $inventorystatusentry_inventory_department,
+
+Dette er et varsel om følgende hendelse:
+
+   $type
+
+   • Inventar:          $inventorystatusentry_inventory_name
+   • Inventarets utprøvingssted: $inventorystatusentry_inventory_department
+   • Inventarkategori:  $inventorystatusentry_inventory_category
+
+   • Type:              $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Oppdragsgiver:     $inventorystatusentry_originator_name
+#end
+   • Fra:               $inventorystatusentry_start
+   • Til:               $inventorystatusentry_stop
+
+Kommentar:
+
+$inventorystatusentry_comment
+
+Forbered og/eller iverksett nødvendige tiltak.
+
+Takk!
+
+Dette er en systemgenerert e-post opprettet $generated_on, og innholdet kan være utdatert. Ikke svar på denne e-posten.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instans: $instance_name

@@ -1,0 +1,39 @@
+Hei teammedlem i utprøvingen $dutyrosterturn_trial_name eller nærmeste leder for $dutyrosterturn_staff_name,
+
+Dette er et varsel om følgende hendelse:
+
+   $type
+
+   • Personale:         $dutyrosterturn_staff_name
+   • Personalets utprøvingssted: $dutyrosterturn_staff_department
+   • Personalkategori:  $dutyrosterturn_staff_category
+
+   • Statustype:        $staffstatusentry_type
+   • Status fra:        $staffstatusentry_start
+   • Status til:        $staffstatusentry_stop
+
+   • Utprøving:         $dutyrosterturn_trial_name
+   • Vakt fra:          $dutyrosterturn_start
+   • Vakt til:          $dutyrosterturn_stop
+
+   • Vakttittel:        $dutyrosterturn_title
+   • Besøk:             $dutyrosterturn_visitscheduleitem_name
+
+Kommentar til statusen:
+
+$staffstatusentry_comment
+
+Kommentar til vakten:
+
+$dutyrosterturn_comment
+
+Forbered og/eller iverksett nødvendige tiltak.
+
+Takk!
+
+Dette er en systemgenerert e-post opprettet $generated_on, og innholdet kan være utdatert. Ikke svar på denne e-posten.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instans: $instance_name
