@@ -2059,14 +2059,93 @@ if get_database_version() < '010901048' then
 end if;
 
 if get_database_version() < '010901049' then
-  -- eCRF/inquiry data exports also write an SPSS (.sav) and a SAS (.sas) file, before the Excel file
-  -- (the last publish task gives the job file):
-  update JOB_TYPE set COMMAND_FORMAT = replace(COMMAND_FORMAT, ' --task=publish_ecrf_data_horizontal_csv ',
-    ' --task=publish_ecrf_data_horizontal_csv --task=publish_ecrf_data_sav --task=publish_ecrf_data_sas ')
-    where TRIAL_FK is null and NAME_L10N_KEY in ('export_ecrf_data', 'export_done_ecrf_data') and COMMAND_FORMAT not like '%publish_ecrf_data_sav%';
-  update JOB_TYPE set COMMAND_FORMAT = replace(COMMAND_FORMAT, ' --task=publish_inquiry_data_horizontal_csv ',
-    ' --task=publish_inquiry_data_horizontal_csv --task=publish_inquiry_data_sav --task=publish_inquiry_data_sas ')
-    where TRIAL_FK is null and NAME_L10N_KEY = 'export_inquiry_data' and COMMAND_FORMAT not like '%publish_inquiry_data_sav%';
+  -- eCRF/inquiry data exports: one job type per format (SQLite, CSV, SPSS .sav, SAS .sas, Excel, uploaded files .zip)
+  -- instead of one job type writing all formats; the combined job types are hidden, existing jobs keep them:
+  insert into JOB_TYPE (ID, MODULE, NAME_L10N_KEY, DESCRIPTION_L10N_KEY, COMMAND_FORMAT, VISIBLE, DAILY, WEEKLY, MONTHLY, FREQUENT, INPUT_FILE, OUTPUT_FILE,
+    ENCRYPT_FILE, EMAIL_RECIPIENTS, TRIAL_FK, CATEGORY)
+    select nextval('hibernate_sequence'), 'TRIAL_JOB', n.NAME_L10N_KEY, n.NAME_L10N_KEY, n.COMMAND_FORMAT,
+    true, false, false, false, false, false, false, false, true, null, 'DATA'
+    from (values
+    ('export_ecrf_data_sqlite', '{10} --task=cleanup_all --task=export_ecrf_data_vertical --task=publish_ecrf_data_sqlite --task=cleanup_all -id={1} -jid={5} -tz={6} --upload --force'),
+    ('export_ecrf_data_csv', '{10} --task=cleanup_all --task=export_ecrf_data_horizontal --task=publish_ecrf_data_horizontal_csv --task=cleanup_all -id={1} -jid={5} -tz={6} --upload --force'),
+    ('export_ecrf_data_sav', '{10} --task=cleanup_all --task=export_ecrf_data_horizontal --task=publish_ecrf_data_sav --task=cleanup_all -id={1} -jid={5} -tz={6} --upload --force'),
+    ('export_ecrf_data_sas', '{10} --task=cleanup_all --task=export_ecrf_data_horizontal --task=publish_ecrf_data_sas --task=cleanup_all -id={1} -jid={5} -tz={6} --upload --force'),
+    ('export_ecrf_data_xls', '{10} --task=cleanup_all --task=export_ecrf_data_vertical --task=export_ecrf_data_horizontal --task=publish_ecrf_data_xls --task=cleanup_all -id={1} -jid={5} -tz={6} --upload --force'),
+    ('export_ecrf_data_files', '{10} --task=cleanup_all --task=publish_ecrf_data_files --task=cleanup_all -id={1} -jid={5} -tz={6} --upload --force'),
+    ('export_done_ecrf_data_sqlite', '{10} --task=cleanup_all --task=export_ecrf_data_vertical --task=publish_ecrf_data_sqlite --task=cleanup_all -id={1} -jid={5} -tz={6} --upload --signed --force'),
+    ('export_done_ecrf_data_csv', '{10} --task=cleanup_all --task=export_ecrf_data_horizontal --task=publish_ecrf_data_horizontal_csv --task=cleanup_all -id={1} -jid={5} -tz={6} --upload --signed --force'),
+    ('export_done_ecrf_data_sav', '{10} --task=cleanup_all --task=export_ecrf_data_horizontal --task=publish_ecrf_data_sav --task=cleanup_all -id={1} -jid={5} -tz={6} --upload --signed --force'),
+    ('export_done_ecrf_data_sas', '{10} --task=cleanup_all --task=export_ecrf_data_horizontal --task=publish_ecrf_data_sas --task=cleanup_all -id={1} -jid={5} -tz={6} --upload --signed --force'),
+    ('export_done_ecrf_data_xls', '{10} --task=cleanup_all --task=export_ecrf_data_vertical --task=export_ecrf_data_horizontal --task=publish_ecrf_data_xls --task=cleanup_all -id={1} -jid={5} -tz={6} --upload --signed --force'),
+    ('export_done_ecrf_data_files', '{10} --task=cleanup_all --task=publish_ecrf_data_files --task=cleanup_all -id={1} -jid={5} -tz={6} --upload --signed --force'),
+    ('export_inquiry_data_sqlite', '{11} --task=cleanup_all --task=export_inquiry_data_vertical --task=publish_inquiry_data_sqlite --task=cleanup_all -id={1} -jid={5} -tz={6} --upload --force'),
+    ('export_inquiry_data_csv', '{11} --task=cleanup_all --task=export_inquiry_data_horizontal --task=publish_inquiry_data_horizontal_csv --task=cleanup_all -id={1} -jid={5} -tz={6} --upload --force'),
+    ('export_inquiry_data_sav', '{11} --task=cleanup_all --task=export_inquiry_data_horizontal --task=publish_inquiry_data_sav --task=cleanup_all -id={1} -jid={5} -tz={6} --upload --force'),
+    ('export_inquiry_data_sas', '{11} --task=cleanup_all --task=export_inquiry_data_horizontal --task=publish_inquiry_data_sas --task=cleanup_all -id={1} -jid={5} -tz={6} --upload --force'),
+    ('export_inquiry_data_xls', '{11} --task=cleanup_all --task=export_inquiry_data_vertical --task=export_inquiry_data_horizontal --task=publish_inquiry_data_xls --task=cleanup_all -id={1} -jid={5} -tz={6} --upload --force'),
+    ('export_inquiry_data_files', '{11} --task=cleanup_all --task=publish_inquiry_data_files --task=cleanup_all -id={1} -jid={5} -tz={6} --upload --force')
+    ) as n(NAME_L10N_KEY, COMMAND_FORMAT)
+    where not exists (select 1 from JOB_TYPE t where t.NAME_L10N_KEY = n.NAME_L10N_KEY and t.MODULE = 'TRIAL_JOB' and t.TRIAL_FK is null)
+    order by n.NAME_L10N_KEY;
+  update JOB_TYPE set VISIBLE = false where TRIAL_FK is null and MODULE = 'TRIAL_JOB'
+    and NAME_L10N_KEY in ('export_ecrf_data', 'export_done_ecrf_data', 'export_inquiry_data');
+
+  -- re-order the trial job types as a new installation lists them (job types are listed by id); the hidden combined
+  -- export types and job types added by an installation (trial_fk set) go to the end:
+  alter table JOB drop constraint JOB_TYPE_FKC;
+  for r in select t.ID as OLD_ID from JOB_TYPE t left join (values
+      ('import_ecrfs', 1),
+      ('export_ecrfs', 2),
+      ('import_inquiries', 3),
+      ('export_inquiries', 4),
+      ('import_proband_list_entry_tags', 5),
+      ('export_proband_list_entry_tags', 6),
+      ('import_randomization_list_codes', 7),
+      ('import_ecrf_data', 8),
+      ('create_accounts', 9),
+      ('export_ecrf_data_sqlite', 10),
+      ('export_ecrf_data_csv', 11),
+      ('export_ecrf_data_sav', 12),
+      ('export_ecrf_data_sas', 13),
+      ('export_ecrf_data_xls', 14),
+      ('export_ecrf_data_files', 15),
+      ('export_done_ecrf_data_sqlite', 16),
+      ('export_done_ecrf_data_csv', 17),
+      ('export_done_ecrf_data_sav', 18),
+      ('export_done_ecrf_data_sas', 19),
+      ('export_done_ecrf_data_xls', 20),
+      ('export_done_ecrf_data_files', 21),
+      ('export_ecrf_pdfs', 22),
+      ('export_done_ecrf_pdfs', 23),
+      ('validate_pending_ecrfs', 24),
+      ('export_audit_trail', 25),
+      ('import_inquiry_data', 26),
+      ('export_inquiry_data_sqlite', 27),
+      ('export_inquiry_data_csv', 28),
+      ('export_inquiry_data_sav', 29),
+      ('export_inquiry_data_sas', 30),
+      ('export_inquiry_data_xls', 31),
+      ('export_inquiry_data_files', 32),
+      ('export_inquiry_pdfs', 33),
+      ('export_proband_list_entry_tag_pdfs', 34),
+      ('export_proband_list', 35),
+      ('export_proband_status', 36),
+      ('export_enrollment_log', 37),
+      ('export_screening_log', 38),
+      ('export_pre_screening_log', 39),
+      ('export_sicl', 40),
+      ('export_trial_journal', 41),
+      ('export_ecrf_journal', 42),
+      ('perform_inquiry_deferred_delete', 43),
+      ('perform_ecrf_deferred_delete', 44),
+      ('perform_ecrf_field_deferred_delete', 45)
+    ) as o(NAME_L10N_KEY, POS) on o.NAME_L10N_KEY = t.NAME_L10N_KEY and t.TRIAL_FK is null
+    where t.MODULE = 'TRIAL_JOB'
+    order by coalesce(o.POS, 1000), t.ID loop
+    with u as (update JOB_TYPE set ID = nextval('hibernate_sequence') where ID = r.OLD_ID returning ID)
+      update JOB set TYPE_FK = (select ID from u) where TYPE_FK = r.OLD_ID;
+  end loop;
+  alter table JOB add constraint JOB_TYPE_FKC foreign key (TYPE_FK) references JOB_TYPE (ID);
 
   perform set_database_version('010901049');
 
