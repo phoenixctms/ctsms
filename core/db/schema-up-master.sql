@@ -2151,5 +2151,22 @@ if get_database_version() < '010901049' then
 
 end if;
 
+if get_database_version() < '010901050' then
+
+  -- the uploaded files (.zip) export job types also need the horizontal export, which collects the files of the
+  -- exported FILE values (eCRF field, list entry tag and inquiry values):
+  update JOB_TYPE set COMMAND_FORMAT = replace(COMMAND_FORMAT, ' --task=publish_ecrf_data_files ',
+    ' --task=export_ecrf_data_horizontal --task=publish_ecrf_data_files ')
+    where TRIAL_FK is null and NAME_L10N_KEY in ('export_ecrf_data_files', 'export_done_ecrf_data_files')
+    and COMMAND_FORMAT not like '%export_ecrf_data_horizontal%';
+  update JOB_TYPE set COMMAND_FORMAT = replace(COMMAND_FORMAT, ' --task=publish_inquiry_data_files ',
+    ' --task=export_inquiry_data_horizontal --task=publish_inquiry_data_files ')
+    where TRIAL_FK is null and NAME_L10N_KEY = 'export_inquiry_data_files'
+    and COMMAND_FORMAT not like '%export_inquiry_data_horizontal%';
+
+  perform set_database_version('010901050');
+
+end if;
+
 end
 $$;
