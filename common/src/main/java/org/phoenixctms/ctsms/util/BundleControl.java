@@ -31,6 +31,24 @@ public class BundleControl extends Control {
 		}
 	}
 
+	/**
+	 * The bundles are per language: a locale with a script (e.g. sr-Latn, see CommonUtil.localeFromString) uses the
+	 * bundles of the same locale without the script.
+	 */
+	private static Locale withoutScript(Locale locale) {
+		return locale == null || locale.getScript().isEmpty() ? locale : new Locale(locale.getLanguage(), locale.getCountry(), locale.getVariant());
+	}
+
+	@Override
+	public java.util.List<Locale> getCandidateLocales(String baseName, Locale locale) {
+		return super.getCandidateLocales(baseName, withoutScript(locale));
+	}
+
+	@Override
+	public String toBundleName(String baseName, Locale locale) {
+		return super.toBundleName(baseName, withoutScript(locale));
+	}
+
 	@Override
 	public Locale getFallbackLocale(String baseName, Locale locale) {
 		if (baseName == null) {

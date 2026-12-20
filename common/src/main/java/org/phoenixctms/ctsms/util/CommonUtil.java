@@ -2536,8 +2536,20 @@ public final class CommonUtil {
 		return result.toString();
 	}
 
+	/**
+	 * Languages written in more than one script whose texts are in the Latin script: their locale carries the script, so
+	 * Java's date formats and language names are Latin too (Java defaults Serbian to Cyrillic). The bundles stay per
+	 * language ({@link BundleControl} ignores the script).
+	 */
+	private static final Set<String> LATIN_SCRIPT_LANGUAGES = Collections.unmodifiableSet(new HashSet<String>(Arrays.asList("sr")));
+
 	public static Locale localeFromString(String language) {
-		return language == null ? null : new Locale(language);
+		if (language == null) {
+			return null;
+		} else if (LATIN_SCRIPT_LANGUAGES.contains(language)) {
+			return new Locale.Builder().setLanguage(language).setScript("Latn").build();
+		}
+		return new Locale(language);
 	}
 
 	public static String localeToDisplayString(Locale locale, Locale displayLocale) {

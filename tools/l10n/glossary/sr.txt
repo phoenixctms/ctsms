@@ -1,0 +1,208 @@
+# English term | Serbian term(s) | note on usage (gender m./f./n., case and plural forms, when to keep the English word)
+# Language: standard Serbian, EKAVIAN, written ONLY in the Latin script (latinica: č ć đ š ž dž lj nj); never Cyrillic, never ijekavian ("poseta", "lekar", "obaveštenje", "pretpostavljeni", "rešenje", "uspešno", "nedelja", NOT "posjeta", "liječnik", "obavještenje", "riješenje").
+# Wording: Microsoft Serbian (Latin) UI terminology; clinical-trial terms as used by ALIMS (Agencija za lekove i medicinska sredstva Srbije) and the Serbian Law on Medicines and Medical Devices: "kliničko ispitivanje", "ispitanik", "istraživač", "glavni istraživač", "sponzor", "informisani pristanak", "etički odbor".
+# Genuine Serbian, not Croatian, where they differ: datoteka, podešavanja (NOT postavke), izabrati / Izaberite (NOT odabrati), sačuvati / Sačuvaj (NOT spremiti), obaveštenje (NOT obavijest), informacija, opšti (NOT opći), uslov (NOT uvjet), kriterijum (NOT kriterij), tačka (NOT točka), procenat (NOT postotak), hiljada (NOT tisuća), greška (NOT pogreška), sistem (NOT sustav), grupa (NOT skupina), nedelja (NOT tjedan), lista (NOT popis), dugme (NOT gumb), istorija (NOT povijest), bezbednost (NOT sigurnost for security), lozinka, e-pošta, poseta, lekar, adresa e-pošte, saglasnost, podaci o ličnosti (NOT osobni podaci), -ovati verbs (randomizovati, verifikovati, arhivirati; NOT -izirati). Months: januar, februar, mart, april, maj, jun, jul, avgust, septembar, oktobar, novembar, decembar (lowercase); days: ponedeljak, utorak, sreda, četvrtak, petak, subota, nedelja.
+# Form of address: formal "Vi" (capitalised "Vi/Vaš/Vama" in direct address to one reader is acceptable, but keep one style: write "Vi", "Vaš", "Vam" capitalised). Instructions use the polite plural imperative: "Kliknite", "Unesite", "Izaberite", "Navedite", "Proverite". Questions: "Da li zaista želite da izbrišete ovaj zapis?" (da li + da-construction, the Serbian norm; avoid the Croatian "Želite li ...?" infinitive pattern). Buttons, menu entries and short commands use the short form of Serbian software: Sačuvaj, Izbriši, Dodaj, Otvori, Zatvori, Otkaži, Izaberi, Pretraži, Kreiraj. E-mails: greeting "Poštovani," (gender-neutral use; no "gospođo/gospodine"), closing "S poštovanjem,".
+# Sentence case: no English Title Case in headers ("Kreiraj novo ispitivanje", not "Kreiraj Novo Ispitivanje"); common nouns lowercase. EN messages that start lowercase stay lowercase.
+# Cases: Serbian nouns inflect in seven cases (nom., gen., dat., akuz., vok., instr., lok.); adjectives and participles agree in gender/number/case ("zaključan obrazac", "zaključana poseta", "zaključano polje", "zaključani zapisi"). Prepositions govern case: "za ispitivanje" (akuz.), "iz ispitivanja" (gen.), "u ispitivanju" (lok.), "sa ispitanikom" (instr.), "od korisnika" (gen.).
+# Placeholders: NEVER attach a case ending, possessive suffix or hyphen ending to {0}, {name} or $variable ("{0}-a", "{0}om", "{0}-u" are forbidden). NEVER put a placeholder where grammar requires an inflected form (after a preposition, as a genitive attribute, as object of a verb requiring gen./dat./instr.). Instead: a noun that carries the case plus the value in apposition in the nominative ("za ispitivanje {0}", "od korisnika {0}", "u poseti {0}"), a label with colon ("Ispitivanje: {0}"), or rephrase so the value stands alone ("Izbrisano: {0}" instead of "{0} je izbrisan/-a/-o" when the gender of {0} is unknown). Participles referring to a placeholder of unknown gender are avoided; agree them with a carrying noun ("zapis {0} je izbrisan").
+# Counts: Serbian has three count forms (1/21/31... singular; 2-4, 22-24... genitive singular "2 posete"; 5-20, 25... genitive plural "5 poseta"). In choice formats write "0#nijedna poseta|1#1 poseta|1<{1,number,integer} poseta" (genitive plural form is the safest for "1<") or prefer a label form "Broj poseta: {0}" in plain count texts; never "{0} posete/poseta" pretending one form fits all where a label works.
+# Punctuation: trailing colons are the ASCII ":" with no space before; keep "*:", " (", "...", "\n" exactly as EN. Quotation marks „ “ (Serbian: low-9 opening, high-66 closing) for quoted labels and natural-language examples; code, JSON, CSS and separators keep straight quotes. MF items: every apostrophe doubled (rare in Serbian; EN ''{0}'' quoting may stay as is). Decimal comma and thousands dot only in running text; number formats inside placeholders verbatim.
+# Abbreviations: "e.g." = "npr.", "i.e." = "tj.", "etc." = "itd.", "approx." = "pribl.", "no." = "br.", "max./min." = "maks./min.".
+# Keep unchanged and uninflected (Latin abbreviations and product names): Phoenix CTMS, Signup, Sign-Up, eCRF, ePRO, ID, PDF, CSV, XLS, JSON, REST, JWT, OTP, LDAP, SMTP, ICD-10, OPS, ATC, MIME, CC, BCC, PII, IC (informed consent, in status names), L10n, IBAN, BIC, URL. When a case form is needed, put an inflectable noun before them: "obrazac eCRF" (m., gen. "obrasca eCRF"), "portal Signup", "sistem Phoenix CTMS", "datoteka PDF". In compact labels a preceding modifier is fine ("eCRF polje", "PDF datoteka", "CSV uvoz", "SMTP host").
+# Fixed rules: "Signup" / "Sign-Up" is a product/site name: keep it exactly as the EN spells it ("Signup" stays "Signup", "Sign-Up"/"sign-up" stays as written), never translate or inflect it. Trailing colons are the ASCII ":". In the query agent prompts, checkbox values stay the literals true / false (the parser only reads those). Never attach an ending to a placeholder. Status names quoted in other texts (tooltips, job descriptions, prompts) are written exactly like the status itself (same words, same case, same hyphens).
+Phoenix CTMS | Phoenix CTMS | product name, never translate or inflect ("sistem Phoenix CTMS" if a case form is needed)
+clinical trial / trial | ispitivanje; kliničko ispitivanje | n., gen. "ispitivanja", pl. "ispitivanja", gen. pl. "ispitivanja"; "ispitivanje" in all UI labels; "kliničko ispitivanje" where EN says clinical trial (ALIMS term); "Trial ID" = "ID ispitivanja", trial status = "status ispitivanja", trial team = "tim ispitivanja", trial title = "naslov ispitivanja"; EN "study" in free text = "ispitivanje" too; never "studija" in labels, never "test/proba/suđenje"
+proband | ispitanik | m., gen. "ispitanika", pl. "ispitanici", gen. pl. "ispitanika"; regulatory term (Law on Medicines, ALIMS, ICH GCP) for a trial subject, patient or healthy volunteer; generic masculine ("ispitanica" only for a specific female person); "Proband ID" = "ID ispitanika", proband data = "podaci ispitanika", proband group = "grupa ispitanika"; course participants are ALWAYS "polaznik kursa" (never "ispitanik/učesnik"); never "proband/kandidat/predlagač/pacijent" ("pacijent" only where EN says patient)
+site | centar | m., gen. "centra", pl. "centri", gen. pl. "centara"; study site / centre that owns users, staff, probands, trials; "mesto ispitivanja" only in long GCP texts; "site's password" = "lozinka centra"; NEVER "odeljenje/departman/sajt/lokacija"
+staff | osoblje; osoba / organizacija | "osoblje" (n., uncountable) for the module/list ("lista osoblja", "podaci osoblja"); one staff record = "osoba/organizacija" (f.); staff member in running text = "član osoblja"
+employee (staff flag) | zaposleni | adjectival noun, m., gen. "zaposlenog", pl. "zaposleni"; label "Zaposleni:"; employee ID = "broj zaposlenog"; distinct from "član osoblja"
+person / organisation | osoba / organizacija | f. / f.; pl. "osobe / organizacije"; "Create new person" = "Kreiraj novu osobu", "Create new organisation" = "Kreiraj novu organizaciju"
+user | korisnik | m., gen. "korisnika", pl. "korisnici", gen. pl. "korisnika"; the login account ("korisnički nalog" where EN says account — Microsoft sr: "nalog", NOT "račun" which is a bank account); user name / login name = "korisničko ime"
+team member | član tima | m., pl. "članovi tima", gen. pl. "članova tima"; staff assigned to a trial with a role; role = "uloga" (f.)
+investigator / study nurse / sponsor | istraživač / medicinska sestra u ispitivanju / sponzor | m. / f. / m.; principal investigator = "glavni istraživač"; sponsor as in ALIMS ("sponzor kliničkog ispitivanja")
+physician | lekar | m., gen. "lekara", pl. "lekari" (ekavian; NOT "liječnik/ljekar"); family doctor = "izabrani lekar"; "salutation (physician)" = "obraćanje (lekar)"
+informed consent | informisani pristanak | m.; keep "IC" in the enrollment status names
+eCRF | eCRF | keep the token unchanged and uninflected; as a preceding modifier ("eCRF polje", "eCRF status", "eCRF sekcija") or in apposition after an inflectable noun: "obrazac eCRF" (m., gen. "obrasca eCRF", pl. "obrasci eCRF", gen. pl. "obrazaca eCRF") whenever grammar needs a case; agreeing adjectives masculine ("zaključan eCRF", "ponovljiv eCRF"); never "eCRF-a/eCRF-om"
+eCRF field | eCRF polje | n., gen. "eCRF polja", pl. "eCRF polja", gen. pl. "eCRF polja"; "field" = "polje" throughout (Microsoft term)
+eCRF section | eCRF sekcija | f., gen. "eCRF sekcije", pl. "eCRF sekcije"; "section" = "sekcija" throughout
+series (repeatable section group of an eCRF) | serija | f., gen. "serije", pl. "serije"; "series index" = "indeks serije", "series section" = "sekcija serije"; distinct from "stratum" (randomization) and from table row ("red")
+eCRF issue | stavka za razjašnjenje | f., gen. "stavke za razjašnjenje", pl. "stavke za razjašnjenje", gen. pl. "stavki za razjašnjenje"; umbrella for data-clarification items on an eCRF field value (input validation, failed validation check, Queries, annotation); "eCRF stavka za razjašnjenje" where the eCRF must be named; bare EN "issue" = "stavka za razjašnjenje"; raise = "otvoriti", resolve = "rešiti", resolved = "rešeno"; never "problem/izdanje/upit" for the umbrella
+Queries (eCRF issue type/column/queue, DE Rückfragen) | upit | m., gen. "upita", pl. "upiti", gen. pl. "upita"; column/queue/sheet "Upiti"; status names (quoted elsewhere exactly): "novi upit", "ažuriranje upita", "rešenje upita", "upit - ispravljeno", "upit - podaci nedostupni", "upit zatvoren"; "upit" is reserved for this issue type, never for a search query ("pretraga") or an inquiry ("upitnik")
+failed validation check | neuspela provera validnosti | f., gen. "neuspele provere validnosti", pl. "neuspele provere validnosti"; status names: "nova neuspela provera validnosti", "neuspela provera validnosti ažurirana", "rešenje neuspele provere validnosti", "neuspela provera validnosti - ispravljeno", "neuspela provera validnosti - podaci nedostupni", "neuspela provera validnosti zatvorena"; "validation checks passed" = "provere validnosti uspešne"; "error occurred" = "došlo je do greške"; validation = "validacija" (f.), validation check = "provera validnosti"
+input validation / annotation (issue types) | validacija unosa / anotacija | f. / f. (pl. "anotacije"); "anotacija" keeps annotation apart from "komentar" (comment)
+search query (criteria) | pretraga | f., gen. "pretrage", pl. "pretrage"; saved query = "sačuvana pretraga"; query terms = "termini pretrage"; Query Builder / query designer = "Kreator pretrage", Query Agent = "Agent za pretragu"; never "upit" (that is the Queries type) or "upitnik" (inquiry)
+eCRF status | eCRF status | m., gen. "eCRF statusa"; "status" = "status" (m., pl. "statusi") throughout; status type = "vrsta statusa"; eCRF status names (neuter, quoted elsewhere exactly): "u toku", "kompletno - pregled", "kompletno - verifikovano", "kompletno - potpisano", "nekompletno - pregled", "nekompletno - verifikovano", "nekompletno - potpisano", "prazno/preskočeno - pregled", "prazno/preskočeno - verifikovano", "prazno/preskočeno - potpisano"
+casebook | zbirka eCRF obrazaca | f., gen. "zbirke eCRF obrazaca"; all eCRFs of one ispitanik ("Casebook PDF" = "zbirka eCRF obrazaca kao PDF", "All eCRFs (casebook) - blank" = "Svi obrasci eCRF (zbirka) - prazno"); never "casebook/knjiga slučaja"
+input field | polje za unos | n., gen. "polja za unos", pl. "polja za unos"; reusable field definition; input = "unos" (m.); "Input field title" = "Naslov polja za unos"
+selection set value | vrednost izbora | f., gen. "vrednosti izbora", pl. "vrednosti izbora"; one option of a single/multiple choice field; "opcija" (f.) acceptable in tooltips; selection set = "skup vrednosti izbora"
+inquiry | upitnik | m., gen. "upitnika", pl. "upitnici", gen. pl. "upitnika"; trial-specific questionnaire per ispitanik outside the visits; inquiry value = "vrednost upitnika"; never "upit/anketa"
+survey status (customer survey of a trial, DE Umfragestatus) | status ankete | m.; label "Status ankete"; survey = "anketa" (f., pl. "ankete"); distinct from inquiry (upitnik)
+proband list | lista ispitanika | f., gen. "liste ispitanika", pl. "liste ispitanika"; never "popis/spisak" in labels
+proband list entry | unos na listi ispitanika | m., pl. "unosi na listi ispitanika"; short "unos" when the context is clear
+proband list attribute | atribut liste ispitanika | m., pl. "atributi liste ispitanika"; never "dodatni podatak" (that is the tag)
+proband list status / enrollment status | status uključivanja | m.; enrollment = "uključivanje (u ispitivanje)", enroll = "uključiti u ispitivanje", enrolled = "uključen/-a/-o"; never "registracija/upis" (registration/login)
+enrollment status names (quoted elsewhere exactly like this) | kandidat, kontaktiran, sign-up registracija, otkazivanje/nije podoban, prihvatanje, IC potpisan, IC nije potpisan, rezultat skrininga na čekanju, skrining u redu, neuspeli skrining, ponovni skrining, ispitivanje u toku, ispitivanje u toku (randomizovan), prekid učešća, završeno | animal variants "u testiranju (životinja)", "prekid učešća (životinja)", "završeno (životinja)"; "Re-Screening" = "Ponovni skrining", "(Re-Screening)" variants "(ponovni skrining)", "re-screening result pending" = "rezultat ponovnog skrininga na čekanju"; a status quoted in a tooltip or job description uses exactly these names
+trial status names (quoted elsewhere exactly like this) | Pokretanje, Planiranje, Sprovođenje, Završna faza, otkazano, prekinuto, arhivirano | "Inquiry/legacy data: open/closed" = "Upitnik/zatečeni podaci: otvoreno / zatvoreno"; "such as 'cancelled' or 'archived'" = „otkazano“ ili „arhivirano“
+visit | poseta | f., gen. "posete", pl. "posete", gen. pl. "poseta"; study visit (ekavian; NOT "posjet/vizita"); screening visit = "poseta skrininga"; "Group \ Visit" = "Grupa \ Poseta"
+visit schedule | raspored poseta | m., gen. "rasporeda poseta"; visit schedule appointments = "Termini iz rasporeda poseta"
+visit schedule item | stavka rasporeda poseta | f., pl. "stavke rasporeda poseta"; short "stavka rasporeda"
+visit plan (proband appointment document) | plan poseta | m.; visit plan export, mass mail attachment and menu; distinct from "raspored poseta" (schedule)
+group (proband group) | grupa | f., gen. "grupe", pl. "grupe"; proband group = "grupa ispitanika"; trial arm = "krak ispitivanja" only where EN says arm; "no group" = "bez grupe"; never "skupina"
+token (visit / proband group / visit schedule item token, DE Kürzel) | skraćenica | f., gen. "skraćenice", pl. "skraćenice"; column/label "Skraćenica"; the short code of a visit/group, NOT a security token; never "token/šifra/kod/ID" here (codes are randomization/trial codes); the mass mail recipient token and LLM tokens = "token" (m., pl. "tokeni"); OTP/JWT unchanged
+randomization | randomizacija | f.; verb "randomizovati", adj. "randomizovan/-a/-o" (NOT "randomizirati"); randomization list = "lista randomizacije"; randomization code = "kod randomizacije"
+stratification / stratum | stratifikacija / stratum | f. / m. (gen. "stratuma", pl. "stratumi"); stratified randomization list = "stratifikovana lista randomizacije"; stratum is never "serija"
+unblinding / unblinded / code break | otkrivanje šifre / šifra otkrivena / otvaranje šifre | n. / -; "Unblinding reason" = "Razlog otkrivanja šifre", "Unblinding user" = "Šifru otkrio (korisnik)", "Unblind (code break)" = "Otkrij šifru (otvaranje šifre)"; never "dekodiranje/odslepljivanje"
+blinded (proband) | pseudonimizovan | ispitanik record without names (alias/ID only), same as EN "pseudonymous" (Serbian Law on Personal Data Protection: "pseudonimizacija"); agrees: "pseudonimizovan ispitanik", "pseudonimizovan zapis"; "<blinded>" = "<pseudonimizovano>"; never "slep/zaslepljen" here; blinding of randomization data stays "slepo/zaslepljivanje"
+screening | skrining | m., gen. "skrininga"; established Serbian clinical term; rescreening = "ponovni skrining"; screening failure = "neuspeli skrining"
+timeline / timeline event | vremenska linija / događaj na vremenskoj liniji | f. / m. (pl. "događaji"); short "događaj"
+duty roster / duty roster turn | raspored smena / smena | m. / f. (gen. "smene", pl. "smene"); duty AND shift = "smena" throughout; shift summary = "pregled smena"; self-allocation = "samostalno preuzimanje smena"; allocable = "dostupno za dodelu"; "duties fixed until/from" = "Smene utvrđene do / od"; never "dužnost/dežurstvo/služba"
+journal / journal entry | dnevnik / zapis u dnevniku | m. / m. (pl. "zapisi u dnevniku"); change log and notes kept per record; "Journal ({0})" = "Dnevnik ({0})", "Journal entry ID" = "ID zapisa u dnevniku"; never "medicinski karton"
+audit trail | revizijski trag | m., gen. "revizijskog traga"; eCRF data change history (GCP); export button "Izvezi eCRF revizijski trag"
+mass mail | masovna e-poruka | f., gen. "masovne e-poruke", pl. "masovne e-poruke"; short "masovna poruka" when context is clear; recipient = "primalac" (m., pl. "primaoci"); sending = "slanje"
+web beacon (mass mail) | piksel za praćenje | m.; label "Piksel za praćenje"; technical beacon IDs in error messages stay "beacon"
+undeliverable (address) | neisporučivo | label "Neisporučivo"; agrees with its noun ("neisporučiva adresa e-pošte")
+course / course participation | kurs / učešće na kursu | m. (gen. "kursa", pl. "kursevi", gen. pl. "kurseva") / n.; participant = "polaznik kursa" (pl. "polaznici kursa"); preceding course = "prethodni kurs"; renewal course = "kurs obnove"; validity period = "period važenja"; course participation status = "status učešća na kursu"
+lecturer | predavač | m., pl. "predavači"
+CV (curriculum vitae) | radna biografija; CV | f.; keep "CV" (uninflected) only in tight labels/column headers; never an ending on the abbreviation ("CV-u" is wrong): "Show in CV" = "Prikaži u radnoj biografiji"; CV section = "sekcija radne biografije"; CV position = "stavka radne biografije"
+training record | evidencija obuka | f.; section = "sekcija evidencije obuka"; training = "obuka" (f.); certificate (course) = "sertifikat" (m.)
+inventory / booking | inventar / rezervacija | m. / f. (pl. "rezervacije"); inventory item = "stavka inventara" (f.); book = "rezervisati", booked (inventory) = "rezervisano"; bookable = "Može se rezervisati"; status entry = "unos statusa"; never "zalihe"
+maintenance | održavanje | n.; maintenance schedule = "raspored održavanja"; maintenance item / reminder = "stavka održavanja"
+reimbursement / money transfer | nadoknada / isplata | f. (pl. "nadoknade") / f. (pl. "isplate"); payments to ispitanici; bank transfer = "bankovni prenos"; "plaćanje" where EN says payment; never "refundacija/povraćaj"
+booked / open (reimbursement) | proknjiženo / neproknjiženo | "Total booked+open" = "Ukupno proknjiženo+neproknjiženo"; "open reimbursement" = "neproknjižena nadoknada"; never "plaćeno/otvoreno/rezervisano" for these states
+asset / cost type (reimbursement, DE Posten) | vrsta troška | f., gen. "vrste troška", pl. "vrste troškova"; "<no asset>" = "<bez vrste troška>"; never "imovina/sredstvo/stavka"
+pay-off (pay-off document / button, DE Abrechnung) | obračun | m., gen. "obračuna", pl. "obračuni"; "Open pay-off" = "Otvori obračun", "All pay-offs" = "Svi obračuni", "pay-off PDF" = "obračun kao PDF"; a payment that took place = "isplata"
+voucher (payment method) | vaučer | m., gen. "vaučera", pl. "vaučeri"; "voucher code/number" = "kod vaučera"
+sponsoring (type: commissioned / academic trial) | finansiranje | n.; "Sponsoring type" = "Vrsta finansiranja", "Sponsoring" = "Finansiranje"; values "naručeno ispitivanje" (commissioned trial), "akademsko ispitivanje" (academic trial); never "sponzorstvo"
+originator (inventory status, DE Auftraggeber) | naručilac | m., gen. "naručioca", pl. "naručioci"; never "pošiljalac/sponzor/autor"
+proxy (maintenance responsible person) | zamenik | m., gen. "zamenika"; "Responsible person (proxy)" = "Odgovorna osoba (zamenik)"; never "proksi/opunomoćenik"
+parent (inventory/staff/user/timeline event) | nadređeni | adjective, agrees: "nadređeni korisnik", "nadređena stavka inventara", "nadređena osoba/organizacija", "nadređeni događaj"; column "Parent" = "Nadređeno"; never "roditelj"
+supervisor (staff flag, notification greeting) | pretpostavljeni | adjectival noun, m.; label "Pretpostavljeni:"; course supervisor = "rukovodilac kursa"; distinct from "nadređeni" (parent record)
+conflicts / collisions (filter, column) | preklapanja | n. pl. (sg. "preklapanje"); time overlaps of bookings/smene; "Conflicts:" = "Preklapanja:"; column abbreviation "Coll." = "Prekl."; never "konflikti/sukobi"
+tag (proband/staff/inventory/trial tag) | dodatni podatak | m., gen. "dodatnog podatka", pl. "dodatni podaci", gen. pl. "dodatnih podataka"; typed extra attribute value of a record ("dodatni podaci ispitanika", "dodatni podaci osoblja", tab „Dodatni podaci“); never "oznaka/tag/etiketa"
+privacy consent | saglasnost za obradu podataka o ličnosti | f.; short "saglasnost o privatnosti" in tight labels; status = "status saglasnosti o privatnosti"; Serbian "podaci o ličnosti" (NOT "osobni podaci")
+auto-delete | automatsko brisanje | n.; deadline = "rok za automatsko brisanje"; "pending for auto-delete" = "čeka automatsko brisanje"
+permission profile | profil dozvola | m.; permission = "dozvola" (f., pl. "dozvole"; Microsoft sr), never "ovlast"
+criteria / criterion | kriterijumi / kriterijum | m. pl. / m. (gen. "kriterijuma"); never Croatian "kriterij"
+criterion property / tie / restriction | svojstvo / veza / ograničenje | n. (pl. "svojstva") / f. (pl. "veze"; AND/OR link) / n. (pl. "ograničenja"; comparison operator); like = "liči na", e.g. "liči na (bez obzira na velika/mala slova)"; the "like" operators in prompts = "operatori 'liči na'"; query agent prompts quote these names exactly
+job | posao | m., gen. "posla", pl. "poslovi", gen. pl. "poslova" (Microsoft: print job = "posao štampanja"); background job = "pozadinski posao"; job type = "vrsta posla"; never "zadatak" (that is task) or "džob"
+notification | obaveštenje | n., gen. "obaveštenja", pl. "obaveštenja" (NOT "obavijest"); notify (checkbox/column) = "Obavesti"
+reminder | podsetnik | m., gen. "podsetnika", pl. "podsetnici"; reminder period = "period podsetnika"; reminder period days = "Period podsetnika u danima"
+dismiss / dismissed (reminder, timeline event) | Odbaci / odbačeno | as Outlook's Serbian (Latin) reminder button "Odbaci"; agrees ("odbačen podsetnik", "odbačen događaj"); never "odbij/zatvori/ukloni"
+file / hyperlink | datoteka / hiperveza | f. (pl. "datoteke") / f. (pl. "hiperveze"; Microsoft sr); "fajl" only in very colloquial text, not in the UI; logical file path = "putanja" (f.); MIME type of file = "MIME tip datoteke"
+signature (verify signature) | potpis | m., pl. "potpisi"; sign = "potpisati", signed = "potpisano"; verify signature = "Proveri potpis"
+verify (eCRF) vs confirm vs validate | verifikovati, verifikovano, verifikacija / potvrditi, potvrđeno, potvrda / validacija, provera validnosti | eCRF verification (SDV) = "verifikacija", "verifikovano"; password/registration/e-mail/dialog confirmation = "potvrda", "potvrđeno"; validation = "validacija"; never mix the three
+verification code (2FA login) | kod za potvrdu | m.; OTP login code; "one-time code" = "jednokratni kod"; eCRF verification stays "verifikacija"
+lockdown / locked | zaključavanje / zaključan | n.; "Zaključaj", "Otključaj", "otključan"; participle agrees ("zaključan eCRF", "zaključana poseta", "zaključani zapisi")
+blocking period (trial) | period zabrane učešća | m.; short "period zabrane" in tight labels; "blocking period in days" = "period zabrane učešća u danima"; the time a proband may not take part in another trial; never "period blokiranja/zaključavanja"
+alias | pseudonim | m., gen. "pseudonima", pl. "pseudonimi"; pseudonym of an ispitanik; never "alijas/nadimak"
+Signup / Sign-Up | Signup / Sign-Up | product/site name: keep exactly as the EN spells it, never translate or inflect; inflectable noun in front if needed: "portal Signup", "sajt Sign-Up", "sign-up registracija"
+Signup/ePRO portal | portal Signup/ePRO | m., gen. "portala Signup/ePRO", pl. "portali Signup/ePRO"; portal = "portal"; portal name = "naziv portala"; never "instanca"
+Signup/ePRO settings | podešavanja portala Signup/ePRO | n. pl.; never "postavke"
+self-registration | samostalna registracija | f.
+host / trusted hosts | host / pouzdani hostovi | m., gen. "hosta", pl. "hostovi" (Microsoft sr); host name = "ime hosta"; SMTP host = "SMTP host"; "(at home)" (untrusted host lock/permission) = "(od kuće)"
+timestamp | vremenska oznaka | f., gen. "vremenske oznake", pl. "vremenske oznake" (Microsoft sr); real timestamp = "stvarno vreme"; save timestamp = "vreme čuvanja"; min./max. timestamp = "najranija/najkasnija vremenska oznaka"; status timestamp column = "Vreme statusa"
+start / stop | početak / kraj | time-span labels "Početak*:", "Kraj:"; start/stop date = "datum početka / datum završetka"; start/stop timestamp = "vreme početka / vreme završetka" ("vreme završetka mora biti posle vremena početka"); as verbs (a job) "Pokreni / Zaustavi", "pokrenuto / zaustavljeno"; effective date (course stop) = "datum stupanja na snagu"
+preset vs default | unapred zadato / podrazumevano | preset (input field, course, title, dialogs) = "unapred zadata vrednost", "Unapred zadat ceo broj", criterion "Ceo broj - unapred zadato", course 'Unapred zadato „Prikaži u radnoj biografiji“'; default = "podrazumevani/-a/-o" (Microsoft sr: "podrazumevana vrednost"); "system default" = "podrazumevana vrednost sistema"; root language label "default / English" = "podrazumevano / engleski" (lowercase)
+locale | jezik | m.; "Locale ({0})" = "Jezik ({0})", "invalid locale" = "nevažeći jezik", "Set the user's language (locale)." = "Podesite jezik korisnika."; never "lokalizacija/lokal/regionalna podešavanja"
+login / logon | prijava / prijaviti se | f., pl. "prijave" ("dozvoljene prijave", "neuspela prijava"); buttons "Prijavi se" / "Odjavi se"; login name = "korisničko ime"; registration = "registracija" (never mix)
+identity provider / authentication method | dobavljač identiteta / metod potvrde identiteta | m. / m.
+remembered browsers (trusted devices) | zapamćeni pregledači | m. pl.; browser = "pregledač" (Microsoft sr); "device remembered" = "uređaj zapamćen", column "Zapamćeno"
+chart (eCRF chart) | grafikon | m., gen. "grafikona", pl. "grafikoni" (Microsoft sr); line chart = "linijski grafikon", chart type = "vrsta grafikona"; organisational chart = "organizaciona šema"
+form (repeatable eCRF form, inquiry/proband list form) | obrazac | m., gen. "obrasca", pl. "obrasci", gen. pl. "obrazaca"; "Add form" = "Dodaj obrazac"; repeatable = "ponovljiv/-a/-o" ("ponovljiv eCRF", "ponovljiva sekcija")
+rating (proband, list entry) / review (eCRF) | ocena / pregled | f. / m.; never mix
+N/A | nije dostupan / nedostupan | NOT AVAILABLE (absent); agrees: "Proband N/A" = "Ispitanik nije dostupan", "Staff N/A" = "Osoblje nije dostupno", "Inventory N/A" = "Inventar nije dostupan"; a contact or bank account marked N/A = "nije dostupno"; "data n/a" = "podaci nedostupni"; never "nije primenljivo/n.p."
+availability (inventory/proband status) | dostupnost | f.; "Dostupnost inventara/ispitanika", column "Available" = "Dostupno"; never "raspoloživost" mixed in
+multiple occupancy (max. overlapping bookings/shifts) | višestruka zauzetost | f.; label "Višestruka zauzetost:"
+utilisation (inventory) | iskorišćenost | f.; "Iskorišćenost inventara"
+checked / unchecked (checkbox value) | označeno / nije označeno |
+true / false in query agent prompts | true / false | literal values, the query parser reads only true/false ("true ili false"); never "tačno/netačno" there
+boolean value | da/ne vrednost | "dozvoljena je samo da/ne vrednost"; a flag "must be set to false" = "mora biti podešeno na ne"; outside query prompts
+decimal | decimalni broj | m.; "Decimalna vrednost", decimal separator = "decimalni separator"
+Multi-language (L10n) tab | Višejezično (L10n) | quotes of the tab use exactly this name
+account creator (bulk-processor job) | kreiranje korisničkih naloga (account creator) | English name in brackets for admins
+credential secret | tajna vrednost | f.; the file on the host = "tajna datoteka"; never "tajni ključ"
+diagnosis | dijagnoza | f., pl. "dijagnoze"
+surgery/procedure | hirurški zahvat/procedura | m./f.; pl. "Hirurški zahvati/procedure"
+medication (proband) | primena leka | f.; "ID primene leka"; dose value/unit = "vrednost doze / jedinica doze"
+animal | životinja | f., pl. "životinje"
+initiation (trial phase, deadline) | pokretanje | "faza - pokretanje", "rok - pokretanje"; never "inicijalizacija"
+EC number (trial tag) | broj odobrenja EO | ethics committee = "etički odbor" (m.); timeline texts "etički odbor"
+SICL / subject identification code list | lista identifikacionih kodova ispitanika | "lista identifikacionih kodova ispitanika (SICL)"
+charge (eCRF and maintenance) | cena | f.; "Cena*:", "Ukupna cena", "cena mora biti 0,0 ili veća"; never "naknada" (reimbursement) or "trošak"
+care of (address) | na ruke | label "Na ruke:"
+account holder | vlasnik računa | "Ime vlasnika računa"; bank account = "bankovni račun"
+theme | tema | f.; "Tema:", "Podesite temu korisničkog interfejsa."
+PII (decrypt permission/column) | PII | "Dešifruj PII", "Dešifruj PII (od kuće)"; explanatory text "podaci o ličnosti (PII)"
+duplicate probands (job) | pronađi duplirane ispitanike | category "duplikati"
+# Recurring UI terms
+Click this button to ... | Kliknite na ovo dugme da biste ... | "Kliknite na ovo dugme da biste sačuvali zapis." / "... da biste otvorili ispitivanje." (da biste + l-participle, plural masc.); "dugme" (n.), NEVER "gumb"
+Click to ... | Kliknite da biste ... | "Kliknite da biste otvorili kalendar."
+Please enter / select / specify ... | Unesite ... / Izaberite ... / Navedite ... | polite imperative without "molimo" in short prompts; "Please leave a reason for deletion." = "Navedite razlog brisanja."; "Molimo" only where EN stresses please
+Do you really want to ...? | Da li zaista želite da ...? | "Da li zaista želite da izbrišete ovaj zapis?"; "Are you sure ...?" = "Da li ste sigurni da ...?"
+Specify if ... / Optionally specify ... | Navedite da li ... / Opciono navedite ... |
+save / saved | Sačuvaj / sačuvano | "Sačuvaj kao novo"; "Saved value" = "Sačuvana vrednost"; NEVER "spremi"
+delete / deleted / deletion | Izbriši / izbrisano / brisanje | "Marked for deletion" = "Označeno za brisanje"; deletion reason = "razlog brisanja"; "entered data" = "uneti podaci" ("Izbriši unete podatke"); "delete index (eCRF series)" = "Izbriši indeks serije"
+remove | Ukloni / uklonjeno | remove from a list (vs. delete a record = "Izbriši")
+add / added | Dodaj / dodato |
+create / created | Kreiraj / kreirano | "Create new" agrees: "Kreiraj novo ispitivanje", "Kreiraj novog ispitanika", "Kreiraj novu posetu"; "created by" = "kreirao"
+edit / update / modified | Uredi / Ažuriraj / izmenjeno | "modified by" = "izmenio"; "cannot be changed" = "ne može se menjati"; permission names "Create/Edit/Delete" = "Kreiranje/uređivanje/brisanje"
+view | Prikaži; pregled | "View inventory" (permission) = "Pregled inventara"
+open / close / back / cancel | Otvori / Zatvori / Nazad / Otkaži | "Open eCRF as PDF" = "Otvori eCRF kao PDF"
+apply / confirm / reset / clear | Primeni / Potvrdi / Resetuj / Obriši | "Clear selected" = "Poništi izbor"; reset to defaults = "Vrati na podrazumevano"
+pick / pick several / select | Izaberi / Izaberi više / Izaberi | NEVER "odaberi"; picker = "birač"; "<select trial>" = "<izaberite ispitivanje>"; picked lists "Izabrani ispitanici:"
+show / hide | Prikaži / Sakrij | "Show/hide table columns" = "Prikaži/sakrij kolone tabele"; column = "kolona" (f.), table = "tabela" (f.), row = "red" (m.)
+search / search results / filter | Pretraži / rezultati pretrage | noun "pretraga" (f.); filter = "filter" (m.), verb "Filtriraj"; "Filter for ..." = "Filtriraj po ..."
+export / import | Izvezi / Uvezi | nouns "izvoz / uvoz" (m.) ("XLS izvoz", "CSV uvoz"); "export search results (now)" = "izvezi rezultate pretrage (sada)"
+load / loading / refresh | Učitaj / Učitavanje... / Osveži | "Error loading trials" = "Greška pri učitavanju ispitivanja"; NEVER "pogreška"
+download / upload | Preuzmi / Otpremi | Microsoft sr; nouns "preuzimanje / otpremanje"; "Upload file" = "Otpremi datoteku"
+copy / clone / print / send | Kopiraj / Kloniraj / Odštampaj / Pošalji | "Send e-mail" = "Pošalji e-poruku"
+record (noun) | zapis | m., gen. "zapisa", pl. "zapisi"; any stored data set ("zapis ispitanika", "zapis osoblja"); "podaci" in short labels if more natural; never "dosije/karton"
+entry | unos; stavka | "unos" (m.) for log/list rows ("unos u dnevniku", "unos na listi"), "stavka" (f.) for schedule/inventory items; table row = "red"
+ID / external ID | ID / spoljni ID | m., uninflected; genitive phrases "ID ispitanika", "ID ispitivanja", "ID korisnika"; "with ID {0}" = "sa ID {0}"; never "ID-a/ID-om"
+details / overview | detalji / pregled | "podaci" where EN details means data of a record
+comment / description / reason | komentar / opis / razlog | all m.; "Comment:" = "Komentar:"
+title / name / first name / last name | naslov; titula / naziv; ime / ime / prezime | "title" of a record = "naslov", academic title of a person = "titula" ("titule ispred/iza imena"); "name" of a thing = "naziv", of a person = "ime"; site name key = "ključ naziva"
+gender / date of birth / zip code / city / street / country | pol / datum rođenja / poštanski broj / grad / ulica / zemlja | "pol" (NOT "spol")
+e-mail / e-mail address / password | e-pošta; e-poruka / adresa e-pošte / lozinka | f.; one message = "e-poruka"; sender = "pošiljalac", addressee = "primalac", subject (mail) = "naslov" (never "ispitanik/predmet"); unsubscribed = "odjavljen sa liste e-pošte"; deliver (address flag) = "Dostava na" (label "Dostava na:")
+status / status type / category / type | status / vrsta statusa / kategorija / vrsta | "Status type*:" = "Vrsta statusa*:"; trial type = "Vrsta ispitivanja"; status user column = "Status izmenio"
+position (sort position) / value | pozicija / vrednost | f. / f. (ekavian "vrednost", NOT "vrijednost"); value / output expression = "izraz vrednosti / izraz izlaza"
+active / inactive | aktivan / neaktivan | agrees ("aktivno", "aktivna"); "active user" = "aktivni korisnik", "site of active user" = "centar aktivnog korisnika", "all sites" = "svi centri"
+template / preview / calendar | šablon / pregled pre štampe; pregled / kalendar | m. / m. / m.; template = "šablon" (Microsoft sr), preview = "pregled"
+date / due date / period / duration / distance | datum / rok / period / trajanje / udaljenost | "due in" = "Dospeva za"; courses "Ističe za"
+settings | podešavanja | n. pl.; NEVER "postavke"
+... required / invalid ... | ... je obavezan/-na/-no / nevažeći/-a/-e ... | agrees: "datoteka je obavezna", "naslov je obavezan"; "invalid visit" = "nevažeća poseta"; lowercase messages stay lowercase
+error / warning / information | greška / upozorenje / informacija | NEVER "pogreška/obavijest"
+system message | sistemska poruka | f.; NEVER "sustav"
+Page {0} of {1} | Stranica {0} od {1} |
+optional: | opciono: | keep the EN trailing ":" exactly
+(none) / <select ...> | (nema) / <izaberite ...> | keep brackets; "<no file>" = "<nema datoteke>"; empty (criteria value) = "<prazno>"
+yes / no | da / ne | buttons "Da" / "Ne"
+preliminary (document footer) | Status: preliminarno |
+week / month / year / thousand / percent / point | nedelja / mesec / godina / hiljada / procenat / tačka | ekavian Serbian forms; NEVER "tjedan/mjesec/tisuća/postotak/točka"
+condition / general | uslov / opšti | NEVER "uvjet/opći"
+quotes in tooltips | „ “ | natural-language examples and quoted labels use „ “ („Poseta 1“, „V1“); quoted labels equal the real label; code, JSON keys ("path") and separators keep straight quotes
+# Review decisions (consistency review of all parts, templates and Signup)
+recruitment | regrutovanje | n.; "Recruitment target/start/end" = "Cilj/Početak/Kraj regrutovanja", phase = "faza - regrutovanje"; never "regrutacija"
+enrollment / screening / pre-screening log | evidencija uključivanja / evidencija skrininga / evidencija predskrininga | f.; buttons "Evidencija uključivanja", "Enrollment status log" = "Evidencija statusa uključivanja"; "dnevnik" is reserved for the journal
+single sign-on | jedinstveno prijavljivanje | n.; "single sign-on provider" = "dobavljač jedinstvenog prijavljivanja"
+2-factor authentication / 2FA | potvrda identiteta u dva koraka (2FA) | f.; never "dvofaktorska potvrda/autentifikacija"; authenticator app = "aplikacija za potvrdu identiteta"
+eCRF issue states 'updated' / 'resolution' (icon tooltips) | „ažuriranje“ / „rešenje“ | as in the status names "ažuriranje upita", "rešenje upita"
+randomization unblinded (system message) | kod randomizacije otkriven | randomization code = "kod randomizacije"; "Unblind Randomization Code" = "Otkrij kod randomizacije"; unblinding = "otkrivanje šifre"
+maintenance reminder | stavka održavanja | f., pl. "stavke održavanja"; list header "stavka(e) održavanja"; never "podsetnik za održavanje"
+status item (inventory/staff/proband/enrollment/participation/eCRF issue) | unos statusa | m., pl. "unosi statusa"; "Suppress permanent status items" = "Sakrij trajne unose statusa"; never "stavka statusa"
+company contact (maintenance) | kontakt u kompaniji | also in the maintenance reminder e-mail; never "kontakt u firmi"
+State (address) | Država/pokrajina | label and tooltips, also in Signup; never "Pokrajina/okrug", "Savezna država"
+city / street / country name (address) | Grad / Ulica / Zemlja | short labels for proband and staff addresses; tooltips "Grad u poštanskoj adresi je obavezan."
+eCRF name / title / progress | naziv obrasca eCRF / naslov obrasca eCRF / napredak obrazaca eCRF | "eCRF Data Entry" = "Unos eCRF podataka"; "this eCRF" after a noun = "za ovaj eCRF", never "ovog eCRF"
+index section / delete index (eCRF series) | sekcija serije / Izbriši indeks serije | "Save (new) index section" = "Sačuvaj (novu) sekciju serije"
+trial code | kod ispitivanja | never "šifra ispitivanja"
+participation deadline (course) | rok za prijavu | never "rok za učešće"
+cannot be undone | ne može se poništiti | delete confirmations
+stratification variable | promenljiva stratifikacije | f.; variable = "promenljiva" (never "varijabla")
+web- compounds | veb-sajt, veb-kamera, veb-aplikacija, veb-stranica | always hyphenated; "sign-up website" = "sign-up veb-sajt"
+tab quoted in tooltips | „Višejezično (L10n)“, „Datoteke“, „Dodatni podaci“ | the real tab labels; "L10n tab" = "kartica „Višejezično (L10n)“"
+digital signature texts | (stanje: {date}), potpisnik: {user} | the same wording in trial and eCRF signature messages; "Validacija potpisa je uspešna!"
+set new password | Postavi novu lozinku | button, title and e-mail ("Postavite novu lozinku:")
+Filter for bookings/duties of the selected calendar(s) | Filtriraj po rezervacijama/smenama izabranih kalendara. | like "Filter for ..." = "Filtriraj po ..."
+decimal default 0.0 in tooltips | 0,0 | decimal comma in running text
