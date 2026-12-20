@@ -215,6 +215,7 @@ public class SessionScopeBean implements FilterItemsStore {
 	private ArrayList<SelectItem> filterVisitTypes;
 	private ArrayList<SelectItem> filterPrivacyConsentStatusTypes;
 	private ArrayList<SelectItem> filterAuthenticationTypes;
+	private ArrayList<SelectItem> filterOtpAuthenticatorTypes;
 	private ArrayList<SelectItem> filterAuthProviders;
 	private ArrayList<SelectItem> filterEcrfFieldStatusTypes;
 	private ArrayList<SelectItem> filterEcrfStatusTypes;
@@ -328,6 +329,14 @@ public class SessionScopeBean implements FilterItemsStore {
 			filterAuthenticationTypes.add(0, new SelectItem(CommonUtil.NO_SELECTION_VALUE, ""));
 		}
 		return filterAuthenticationTypes;
+	}
+
+	public synchronized ArrayList<SelectItem> getFilterOtpAuthenticatorTypes() {
+		if (filterOtpAuthenticatorTypes == null) {
+			filterOtpAuthenticatorTypes = WebUtil.getOTPAuthenticatorTypes();
+			filterOtpAuthenticatorTypes.add(0, new SelectItem(CommonUtil.NO_SELECTION_VALUE, ""));
+		}
+		return filterOtpAuthenticatorTypes;
 	}
 
 	public synchronized ArrayList<SelectItem> getFilterAuthProviders() {
@@ -1180,6 +1189,7 @@ public class SessionScopeBean implements FilterItemsStore {
 		filterVisitTypes = null;
 		filterPrivacyConsentStatusTypes = null;
 		filterAuthenticationTypes = null;
+		filterOtpAuthenticatorTypes = null;
 		filterAuthProviders = null;
 		filterEcrfFieldStatusTypes = null;
 		filterEcrfStatusTypes = null;

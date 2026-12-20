@@ -67,6 +67,7 @@ import org.phoenixctms.ctsms.enumeration.HyperlinkModule;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
 import org.phoenixctms.ctsms.enumeration.JobStatus;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
+import org.phoenixctms.ctsms.enumeration.OTPAuthenticatorType;
 import org.phoenixctms.ctsms.enumeration.RandomizationMode;
 import org.phoenixctms.ctsms.enumeration.Sex;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
@@ -2395,6 +2396,8 @@ public final class CommonUtil {
 			return ((VariablePeriod) value).name();
 		} else if (valueClass.equals(AuthenticationType.class)) {
 			return ((AuthenticationType) value).name();
+		} else if (valueClass.equals(OTPAuthenticatorType.class)) {
+			return ((OTPAuthenticatorType) value).name();
 		} else if (valueClass.equals(Sex.class)) {
 			return ((Sex) value).name();
 		} else if (valueClass.equals(RandomizationMode.class)) {

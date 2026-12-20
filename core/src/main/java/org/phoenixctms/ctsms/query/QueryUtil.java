@@ -59,6 +59,7 @@ import org.phoenixctms.ctsms.enumeration.InputFieldType;
 import org.phoenixctms.ctsms.enumeration.JobStatus;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.enumeration.L10nBundle;
+import org.phoenixctms.ctsms.enumeration.OTPAuthenticatorType;
 import org.phoenixctms.ctsms.enumeration.PaymentMethod;
 import org.phoenixctms.ctsms.enumeration.RandomizationMode;
 import org.phoenixctms.ctsms.enumeration.Sex;
@@ -836,6 +837,10 @@ public final class QueryUtil {
 			hqlWhereClause.append(" = ?");
 			queryValues.add(new QueryParameterValue(propertyClass, value));
 		} else if (propertyClass.equals(AuthenticationType.class)) {
+			hqlWhereClause.append(propertyName);
+			hqlWhereClause.append(" = ?");
+			queryValues.add(new QueryParameterValue(propertyClass, value));
+		} else if (propertyClass.equals(OTPAuthenticatorType.class)) {
 			hqlWhereClause.append(propertyName);
 			hqlWhereClause.append(" = ?");
 			queryValues.add(new QueryParameterValue(propertyClass, value));
@@ -2216,6 +2221,8 @@ public final class QueryUtil {
 			query.setString(pos, VariablePeriod.fromString(value).name());
 		} else if (propertyClass.equals(AuthenticationType.class)) {
 			query.setString(pos, AuthenticationType.fromString(value).name());
+		} else if (propertyClass.equals(OTPAuthenticatorType.class)) {
+			query.setString(pos, OTPAuthenticatorType.fromString(value).name());
 		} else if (propertyClass.equals(Sex.class)) {
 			query.setString(pos, Sex.fromString(value).name());
 		} else if (propertyClass.equals(RandomizationMode.class)) {

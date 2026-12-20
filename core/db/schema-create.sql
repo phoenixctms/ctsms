@@ -2404,6 +2404,7 @@
         MODIFIED_USER_FK BIGINT,
         DEPARTMENT_FK BIGINT not null,
         KEY_PAIR_FK BIGINT not null unique,
+        LAST_PASSWORD_FK BIGINT,
         primary key (ID)
     );
 
@@ -4161,6 +4162,11 @@
         add constraint users_MODIFIED_USER_FKC 
         foreign key (MODIFIED_USER_FK) 
         references users;
+
+    alter table users 
+        add constraint users_LAST_PASSWORD_FKC 
+        foreign key (LAST_PASSWORD_FK) 
+        references PASSWORD;
 
     alter table users 
         add constraint users_PARENT_FKC 

@@ -51,6 +51,7 @@ import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
 import org.phoenixctms.ctsms.enumeration.JobStatus;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
+import org.phoenixctms.ctsms.enumeration.OTPAuthenticatorType;
 import org.phoenixctms.ctsms.enumeration.PaymentMethod;
 import org.phoenixctms.ctsms.enumeration.PermissionProfile;
 import org.phoenixctms.ctsms.enumeration.PermissionProfileGroup;
@@ -806,6 +807,8 @@ public final class CriteriaUtil {
 			return applyOr(Restrictions.eq(propertyName, VariablePeriod.fromString(value)), or);
 		} else if (propertyClass.equals(AuthenticationType.class)) {
 			return applyOr(Restrictions.eq(propertyName, AuthenticationType.fromString(value)), or);
+		} else if (propertyClass.equals(OTPAuthenticatorType.class)) {
+			return applyOr(Restrictions.eq(propertyName, OTPAuthenticatorType.fromString(value)), or);
 		} else if (propertyClass.equals(Sex.class)) {
 			return applyOr(Restrictions.eq(propertyName, Sex.fromString(value)), or);
 		} else if (propertyClass.equals(RandomizationMode.class)) {

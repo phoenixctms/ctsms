@@ -2491,7 +2491,9 @@ public final class ServiceUtil {
 		password.setPreviousPassword(lastPassword);
 		password.setUser(user);
 		user.getPasswords().add(password);
-		return passwordDao.create(password);
+		password = passwordDao.create(password);
+		user.setLastPassword(password); // criteria path user.lastPassword (user search)
+		return password;
 	}
 
 	/**

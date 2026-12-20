@@ -2240,5 +2240,16 @@ if get_database_version() < '010901051' then
 
 end if;
 
+if get_database_version() < '010901052' then
+
+  -- the user's latest password, so user search criteria can filter by its logon state and 2FA (user.lastPassword):
+  alter table USERS add column LAST_PASSWORD_FK BIGINT;
+  alter table USERS add constraint users_LAST_PASSWORD_FKC foreign key (LAST_PASSWORD_FK) references PASSWORD;
+  update USERS u set LAST_PASSWORD_FK = (select max(p.ID) from PASSWORD p where p.USER_FK = u.ID);
+
+  perform set_database_version('010901052');
+
+end if;
+
 end
 $$;

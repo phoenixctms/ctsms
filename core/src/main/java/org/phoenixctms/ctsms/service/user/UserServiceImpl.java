@@ -259,6 +259,8 @@ public class UserServiceImpl
 			checkActivityCount(userId, journalEntryDao);
 			PasswordDao passwordDao = this.getPasswordDao();
 			TrustedDeviceDao trustedDeviceDao = this.getTrustedDeviceDao();
+			user.setLastPassword(null);
+			userDao.update(user);
 			Password password = passwordDao.findLastPassword(userId);
 			while (password != null) {
 				Password previousPassword = password.getPreviousPassword();
@@ -319,7 +321,7 @@ public class UserServiceImpl
 			while (childrenIt.hasNext()) {
 				User child = childrenIt.next();
 				child.setParent(null);
-				CoreUtil.modifyVersion(child, child.getVersion(), now, user);
+				CoreUtil.modifyVersion(child, child.getVersion(), now, modified); // not the deleted user: its row is gone after the delete
 				userDao.update(child);
 				UserOutVO childVO = userDao.toUserOutVO(child);
 			}

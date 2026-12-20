@@ -79,11 +79,48 @@ public class UserSearchBean extends SearchBeanBase {
 		}
 	}
 
+	public String getOtpTypeName(UserOutVO user) {
+		PasswordOutVO password = getLastPassword(user);
+		if (password != null && password.getEnable2fa() && password.getOtpType() != null) {
+			return password.getOtpType().getName();
+		}
+		return null;
+	}
+
+	/**
+	 * The logon state of the user's latest password: NO_ATTEMPT (no logon attempt yet), UNSUCCESSFUL (only wrong
+	 * password attempts) or SUCCESSFUL (at least one successful logon), null if the user has no password.
+	 */
+	public String getLogonState(UserOutVO user) {
+		PasswordOutVO password = getLastPassword(user);
+		if (password != null) {
+			if (password.getLastSuccessfulLogonTimestamp() != null) {
+				return "SUCCESSFUL";
+			} else if (password.getLastLogonAttemptTimestamp() != null) {
+				return "UNSUCCESSFUL";
+			}
+			return "NO_ATTEMPT";
+		}
+		return null;
+	}
+
+	private PasswordOutVO getLastPassword(UserOutVO user) {
+		if (user != null) {
+			try {
+				return userResultModel.getPassword(user.getId());
+			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			} catch (AuthenticationException e) {
+				WebUtil.publishException(e);
+			}
+		}
+		return null;
+	}
+
 	public Boolean getPasswordInvalid(UserOutVO user) {
 		if (user != null && WebUtil.isLocalAuthMethod(user)) { // unboxing null ok..
 			PasswordOutVO password;
 			try {
-				password = WebUtil.getServiceLocator().getUserService().getPassword(WebUtil.getAuthentication(), user.getId());
+				password = userResultModel.getPassword(user.getId());
 			} catch (ServiceException e) {
 				return null;
 			} catch (AuthenticationException e) {

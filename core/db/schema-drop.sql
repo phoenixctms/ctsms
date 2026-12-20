@@ -1050,6 +1050,9 @@
         drop constraint users_MODIFIED_USER_FKC;
 
     alter table users 
+        drop constraint users_LAST_PASSWORD_FKC;
+
+    alter table users 
         drop constraint users_PARENT_FKC;
 
     alter table users 
