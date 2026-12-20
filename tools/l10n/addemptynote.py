@@ -21,6 +21,7 @@ WORDS = {
     'et': 'puudub|pole|ei midagi|pole saadaval',
     'ga': 'dada|tada|faic|níl ar fáil',
     'mt': 'xejn|l-ebda|ebda|mhux disponibbli|mhux applikabbli',
+    'nb': 'ingen|ingenting|ikke noe|n/a',
 }
 KEY = 'search_query_text_llm_empty_note'
 for lang in sys.argv[1:]:
