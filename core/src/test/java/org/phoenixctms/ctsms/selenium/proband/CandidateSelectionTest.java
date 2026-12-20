@@ -1032,7 +1032,7 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 	@Test(description = "Execute trial job for exporting inquiry data. The SQLite database has to contain one value per visit of the inquiry, and no visit for the other inquiries.")
 	public void test_26_export_inquiry_data_per_visit_job() throws Throwable {
 		openTrialJobs();
-		String job = "export inquiry data";
+		String job = "export inquiry data: SQLite";
 		clickJobTypeSelectOneRadio("tabView:trialjob_form", job);
 		clickButton("tabView:trialjob_form:addJob");
 		if (waitForAddOperationSuccessful("tabView:trialjob_form")) {
