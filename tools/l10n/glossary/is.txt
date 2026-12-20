@@ -1,0 +1,220 @@
+# English term | Icelandic term(s) | note on usage (gender kk./kvk./hk., definite/plural forms, when to keep the English word)
+# Language: standard Icelandic, Microsoft Icelandic UI wording and Tölvuorðasafn / Íðorðabankinn (Árni Magnússon Institute); clinical-trial terms as in the Icelandic text of EU Reg. 536/2014, lög nr. 44/2014 um vísindarannsóknir á heilbrigðissviði, Lyfjastofnun and Vísindasiðanefnd texts: "klínísk rannsókn", "þátttakandi", "rannsakandi", "ábyrgðarmaður rannsóknar", "styrktaraðili", "rannsóknarsetur". Prefer native Icelandic words over loan words; the few loan cases are listed below.
+# Form of address: "þú" (þig, þér, þín; "þinn/þín/þitt"), lowercase. Buttons, menu entries and short commands use the bare verb form as in Microsoft Icelandic: Vista, Eyða, Bæta við, Opna, Loka, Hætta við, Velja, Leita, Stofna. Instructions in tooltips and messages use the "þú" imperative: "Smelltu á ...", "Veldu ...", "Sláðu inn ...", "Tilgreindu ...". Questions: "Viltu örugglega eyða þessari færslu?". E-mails: "Góðan dag" / "Halló", "Með kveðju".
+# Spelling/case: Icelandic sentence case, no English Title Case in headers ("Stofna nýja rannsókn", not "Stofna Nýja Rannsókn"); common nouns lowercase. Compounds are ONE word ("þátttakendalisti", "heimsóknaáætlun"), or a genitive phrase ("Staða rannsóknar", "ID þátttakanda") where a compound would be clumsy. With abbreviations, numbers or product names use a hyphen: "eCRF-reitur", "PDF-skjal", "CSV-innflutningur", "SMTP-hýsill", "Signup-gátt". An abbreviation may take a hyphenated ending ("eCRF-ið", "eCRF-sins"), but prefer it bare in labels.
+# Cases: Icelandic nouns inflect in four cases (nf., þf., þgf., ef.). Verbs and prepositions govern case: "eyða færslunni" (þgf.), "breyta rannsókn" (þgf.), "bæta við heimsókn" (þgf.), "fyrir rannsóknina" (þf.), "til rannsóknar" (ef.), "frá notanda" (þgf.). Adjectives and participles agree in gender/number/case with their noun ("læst eyðublað", "læst heimsókn", "læstur reitur", "læstar færslur").
+# Placeholders: NEVER attach a case ending, the suffixed article (-inn, -in, -ið, -num, -nni, -sins ...), a genitive -s or a hyphen compound to {0}, {name} or $variable ("{0}s", "{0}-ið", "{0}-skrá" are forbidden). NEVER put a placeholder where grammar requires an inflected form (directly after a preposition or verb governing þf./þgf./ef., or as a genitive attribute). Instead: a noun that carries the case plus the value in apposition ("fyrir rannsóknina {0}", "frá notandanum {0}", "eyða heimsókninni {0}"), a label with colon ("Rannsókn: {0}"), or rephrase so the value stands alone in the nominative ("{0} hefur verið eytt" is wrong if {0} would need þgf. — write "Færslu hefur verið eytt: {0}"). Counts: number before the noun is fine ("{0} heimsóknir"); numbers ending in 1 (not 11) take the singular in Icelandic, so in choice formats write "1#1 heimsókn" and "1<{1,number,integer} heimsóknir", and in plain count texts prefer a label ("Fjöldi heimsókna: {0}").
+# Punctuation: trailing colons stay ASCII ":" without a space before; keep "*:", " (", "...", "\n" exactly as EN. Quotation marks „ “ (low-high, Icelandic), or the EN ''{0}'' quoting as-is in MF items. MF items: every apostrophe doubled (rare in Icelandic). Lowercase EN messages stay lowercase. Decimal comma and thousands dot only in running text; number formats inside placeholders verbatim.
+# Abbreviations: "e.g." = "t.d.", "i.e." = "þ.e.", "etc." = "o.s.frv.", "approx." = "u.þ.b.", "no." = "nr.".
+# Keep unchanged: Phoenix CTMS, Signup, Sign-Up, eCRF, ePRO, ID, PDF, CSV, XLS, JSON, REST, JWT, OTP, LDAP, SMTP, ICD-10, OPS, ATC, MIME, CC, BCC, PII, IC (informed consent, in status names), L10n.
+# Loan words used on purpose (rare; native words preferred everywhere else): "eCRF", "ePRO", "ID", "PDF" (abbreviations), "IC" in enrollment status names, "Signup"/"Sign-Up" (product names), "beacon" (only technical beacon IDs in error messages), "klóna" (clone, established in Icelandic IT), "sign-up-skráning" (status name built on the product name).
+# Fixed rules: "Signup" / "Sign-Up" is a product/site name: keep it exactly as the EN spells it, never translate or inflect it (use "Signup-gáttin" if a case form is needed). In the query agent prompts, checkbox values stay the literals true / false (the parser only reads those). Status names quoted in other texts (tooltips, job descriptions, prompts) are written exactly like the status itself.
+Phoenix CTMS | Phoenix CTMS | product name, never translate or inflect ("Phoenix CTMS-kerfið" if a case form is needed)
+clinical trial / trial | klínísk rannsókn / rannsókn | kvk.; def. "rannsóknin", pl. "rannsóknir", def. pl. "rannsóknirnar", ef. "rannsóknar"; term of 536/2014 and lög 44/2014; "Trial status" = "Staða rannsóknar", "Trial ID" = "ID rannsóknar", trial code = "rannsóknarkóði", trial team = "rannsóknarteymi", trial title = "titill rannsóknar"; "study" in EN free text may also be "rannsókn"; never "próf/tilraun/réttarhöld"
+proband | þátttakandi | kk.; def. "þátttakandinn", þf./þgf./ef. "þátttakanda", pl. "þátttakendur", def. pl. "þátttakendurnir", ef. pl. "þátttakenda"; term of lög 44/2014, Vísindasiðanefnd and 536/2014 for a trial subject (patient or healthy volunteer); "Proband ID" = "ID þátttakanda", proband data = "gögn þátttakanda", proband list = "þátttakendalisti", proband group = "þátttakendahópur"; course participants are ALWAYS "námskeiðsþátttakandi" (never bare "þátttakandi" in course texts) to keep them apart; never "próband/umsækjandi/frambjóðandi/sjúklingur" (sjúklingur only where EN says patient)
+site | rannsóknarsetur | hk.; def. "rannsóknarsetrið", pl. "rannsóknarsetur", def. pl. "rannsóknarsetrin", ef. "rannsóknarseturs"; owns users, staff, þátttakendur, rannsóknir; short "setur" only where space is very tight; "site's password" = "lykilorð rannsóknarseturs"; never "deild/vefsvæði/síða/staður"
+staff | starfsfólk | hk., collective, no plural ("starfsfólkið"); one staff record (person or organisation) = "starfsmannafærsla", in running text "einstaklingur/stofnun"; staff member = "starfsmaður" (kk., pl. "starfsmenn", ef. pl. "starfsmanna"); staff list = "starfsmannalisti"
+employee (staff flag) | launþegi | kk.; pl. "launþegar"; person employed by the site; label "Launþegi:"; employee ID = "starfsmannanúmer"; distinct from "starfsmaður" (any staff member)
+person / organisation | einstaklingur / stofnun | kk. (pl. "einstaklingar") / kvk. (pl. "stofnanir"); "Create new person" = "Stofna nýjan einstakling", "Create new organisation" = "Stofna nýja stofnun"
+user | notandi | kk.; def. "notandinn", þf./þgf./ef. "notanda", pl. "notendur", ef. pl. "notenda"; user account = "notandaaðgangur"; user name / login name = "notandanafn"
+team member | teymismeðlimur | kk.; pl. "teymismeðlimir"; trial team = "rannsóknarteymi"; role = "hlutverk" (hk., pl. same)
+investigator / study nurse / sponsor | rannsakandi / rannsóknarhjúkrunarfræðingur / styrktaraðili | kk. (pl. "rannsakendur") / kk. / kk. (pl. "styrktaraðilar"); principal investigator = "ábyrgðarmaður rannsóknar" (lög 44/2014)
+physician | læknir | kk.; pl. "læknar"; family doctor = "heimilislæknir"; "salutation (physician)" = "ávarp (læknir)"
+eCRF | eCRF | keep; hk. (like "eyðublað"): "eCRF-ið", ef. "eCRF-sins", pl. "eCRF" (prefer bare "eCRF" in labels); adjectives neuter: "læst eCRF", "endurtekjanlegt eCRF"; compounds with hyphen: "eCRF-reitur", "eCRF-staða", "eCRF-hluti"
+eCRF field | eCRF-reitur | kk.; def. "eCRF-reiturinn", pl. "eCRF-reitir", def. pl. "eCRF-reitirnir"; "field" = "reitur" throughout (Microsoft term)
+eCRF section | eCRF-hluti | kk.; pl. "eCRF-hlutar"; "section" = "hluti" throughout
+series (repeatable section group of an eCRF) | röð | kvk.; def. "röðin", pl. "raðir", ef. "raðar"; "series index" = "raðarvísir", "series flag" = "raðarflagg", "series section" = "raðarhluti"; distinct from "stratum" (lag, randomization) and from table row ("lína"); never "sería"
+eCRF issue | eCRF-úrlausnarmál | hk.; def. "eCRF-úrlausnarmálið", pl. "eCRF-úrlausnarmál"; umbrella for data clarification items on an eCRF field value (input validation, failed validation check, Queries, annotation); bare EN "issue" = "úrlausnarmál"; raise = "stofna", resolve = "leysa", resolved = "leyst"; never "vandamál/mál/fyrirspurn" for the umbrella
+Queries (eCRF issue type/column/queue, DE Rückfragen) | gagnafyrirspurn | kvk.; pl. "gagnafyrirspurnir", ef. "gagnafyrirspurnar"; column/queue/sheet "Gagnafyrirspurnir"; status names: "ný gagnafyrirspurn", "gagnafyrirspurn uppfærð", "lausn gagnafyrirspurnar", "gagnafyrirspurn - leiðrétt", "gagnafyrirspurn - gögn ekki tiltæk", "gagnafyrirspurn lokuð"; never "leit" (that is a search query)
+failed validation check | misheppnuð gildingarprófun | kvk.; pl. "misheppnaðar gildingarprófanir"; status names "ný misheppnuð gildingarprófun", "misheppnuð gildingarprófun uppfærð", "lausn misheppnaðrar gildingarprófunar", "misheppnuð gildingarprófun - leiðrétt", "misheppnuð gildingarprófun - gögn ekki tiltæk", "misheppnuð gildingarprófun lokuð"; "validation checks passed" = "gildingarprófanir stóðust"; validation = "gilding" (never "staðfesting", that is confirm)
+input validation / annotation (issue types) | gilding inntaks / skýring | kvk. / kvk. (pl. "skýringar"); "skýring" keeps annotation apart from "athugasemd" (comment)
+search query (criteria) | leit | kvk.; def. "leitin", pl. "leitir"; saved query = "vistuð leit"; query terms = "leitarorð"; Query Builder = "Leitarsmiður", Query Agent = "Leitarþjónn"; never "fyrirspurn" (that is the Queries type) or "spurningalisti" (inquiry)
+eCRF status | eCRF-staða | kvk.; "status" = "staða" (def. "staðan", pl. "stöður", ef. "stöðu") throughout; status names (neuter, agreeing with eCRF): "í vinnslu", "lokið - yfirferð", "lokið - sannreynt", "lokið - undirritað", "ófullgert - yfirferð", "ófullgert - sannreynt", "ófullgert - undirritað", "autt/sleppt - yfirferð", "autt/sleppt - sannreynt", "autt/sleppt - undirritað"
+casebook | eCRF-safn | hk.; def. "eCRF-safnið"; all eCRFs of one þátttakandi ("Casebook PDF" = "eCRF-safn sem PDF", "All eCRFs (casebook) - blank" = "Öll eCRF (eCRF-safn) - autt"); never "casebook/málabók"
+input field | inntaksreitur | kk.; def. "inntaksreiturinn", pl. "inntaksreitir"; reusable field definition; input = "inntak" (hk.); "Input field title" = "Titill inntaksreits"
+selection set value | valkostur | kk.; def. "valkosturinn", pl. "valkostir"; selection set = "valkostasafn" (hk.)
+inquiry | spurningalisti | kk.; def. "spurningalistinn", pl. "spurningalistar", ef. "spurningalista"; trial-specific questionnaire per þátttakandi outside the visits; inquiry value = "svar í spurningalista"; never "fyrirspurn/könnun"
+survey status (customer survey of a trial, DE Umfragestatus) | staða könnunar | kvk.; label "Staða könnunar"; survey = "könnun" (kvk., pl. "kannanir"); distinct from inquiry (spurningalisti)
+proband list | þátttakendalisti | kk.; def. "þátttakendalistinn", pl. "þátttakendalistar", ef. "þátttakendalista"
+proband list entry | færsla í þátttakendalista | kvk. ("færslan", pl. "færslur"); short label "listafærsla"
+proband list attribute | listaeigind | kvk.; def. "listaeigindin", pl. "listaeigindir"; running text "eigind í þátttakendalista"; never "viðbótaratriði" (that is the tag)
+proband list status / enrollment status | innritunarstaða | kvk.; enrollment = "innritun" (kvk.), enroll = "innrita", enrolled = "innritaður/innrituð/innritað"; never "skráning" (that is registration/login)
+enrollment status names (quoted elsewhere exactly like this) | mögulegur þátttakandi, haft samband, sign-up-skráning, hætt við/hentar ekki, samþykkti, IC undirritað, IC ekki undirritað, beðið eftir niðurstöðu skimunar, skimun í lagi, skimun mistókst, endurskimun, rannsókn í gangi, rannsókn í gangi (slembiraðað), brottfall, lokið | animal variants "í prófun (dýr)", "brottfall (dýr)", "lokið (dýr)"; "(Re-Screening)" variants "(endurskimun)"; a status quoted in a tooltip or job description uses exactly these names
+visit | heimsókn | kvk.; def. "heimsóknin", pl. "heimsóknir", def. pl. "heimsóknirnar", ef. "heimsóknar"; screening visit = "skimunarheimsókn"; "Group \ Visit" = "Hópur \ Heimsókn"; never "vitjun/viðtal"
+visit schedule | heimsóknaáætlun | kvk.; def. "heimsóknaáætlunin", pl. "heimsóknaáætlanir"
+visit schedule item | færsla í heimsóknaáætlun | kvk.; short "áætlunarfærsla" (pl. "áætlunarfærslur")
+group (proband group) | hópur | kk.; def. "hópurinn", pl. "hópar", ef. "hóps"; proband group = "þátttakendahópur"; trial arm = "armur" (pl. "armar") only where EN says arm; "no group" = "enginn hópur"
+token (visit / proband group / visit schedule item token, DE Kürzel) | skammstöfun | kvk.; def. "skammstöfunin", pl. "skammstafanir"; column/label "Skammstöfun"; the short code of a visit/group, NOT a security token; never "kóði/tóki/ID" (codes are randomization/trial codes); the mass mail recipient token and LLM tokens = "tóki" (kk., pl. "tókar"); OTP/JWT unchanged
+randomization | slembiröðun | kvk.; "slembiraða" (verb), "slembiraðaður/-uð/-að"; randomization list = "slembiröðunarlisti"; randomization code = "slembiröðunarkóði"
+stratification / stratum | lagskipting / lag | kvk. / hk. (def. "lagið", pl. "lög"); stratified randomization list = "lagskiptur slembiröðunarlisti"; stratum is never "röð" (series)
+unblinding / unblinded / code break | afblindun / afblindaður / kóðarof | kvk. / participle agrees / hk.; "Unblinding reason" = "Ástæða afblindunar", "Unblinding user" = "Afblindað af (notandi)", "Unblind (code break)" = "Afblinda (kóðarof)"; never "afkóðun/opnun"
+blinded (proband) | gerviauðkenndur | þátttakandi record without names (alias/ID only), same as EN "pseudonymous" (GDPR Icelandic: "gerviauðkenning"); agrees: "gerviauðkenndur þátttakandi", "gerviauðkennd færsla"; "<blinded>" = "<gerviauðkennt>"; never "blindaður" here; blinding of randomization data stays "blindun/blindaður"
+screening | skimun | kvk.; def. "skimunin", pl. "skimanir"; "skimaður", "í skimun"; rescreening = "endurskimun"
+timeline / timeline event | tímalína / atburður á tímalínu | kvk. / kk. (pl. "atburðir"); short "tímalínuatburður"
+duty roster / duty roster turn | vaktaplan / vakt | hk. ("vaktaplanið", pl. "vaktaplön") / kvk. ("vaktin", pl. "vaktir"); duty AND shift = "vakt" throughout; shift summary = "vaktayfirlit"; self-allocation = "sjálfsúthlutun"; allocable = "hægt að úthluta vöktum"; never "skylda/þjónusta"
+journal / journal entry | annáll / annálsfærsla | kk. ("annállinn", pl. "annálar") / kvk. (pl. "annálsfærslur"); change log and notes kept per record; "Journal ({0})" = "Annáll ({0})", "Journal entry ID" = "ID annálsfærslu"; never "dagbók/sjúkraskrá" (sjúkraskrá is the medical record)
+audit trail | endurskoðunarslóð | kvk.; def. "endurskoðunarslóðin"; eCRF data change history (GCP); never "audit trail"
+mass mail | fjöldapóstur | kk.; def. "fjöldapósturinn", pl. "fjöldapóstar", ef. "fjöldapósts"; recipient = "viðtakandi" (pl. "viðtakendur"); sending = "útsending"
+web beacon (mass mail) | rakningardíll | kk.; label "Rakningardíll"; technical beacon IDs in error messages stay "beacon"
+undeliverable (address) | óafhendanlegt | label "Óafhendanlegt"; agrees with its noun ("óafhendanlegt netfang")
+course / course participation | námskeið / námskeiðsþátttaka | hk. ("námskeiðið", pl. "námskeið", ef. pl. "námskeiða") / kvk.; participant = "námskeiðsþátttakandi" (pl. "námskeiðsþátttakendur"); preceding course = "undanfarandi námskeið"; renewal course = "endurmenntunarnámskeið"; validity period = "gildistími"
+lecturer | fyrirlesari | kk.; pl. "fyrirlesarar"
+CV (curriculum vitae) | ferilskrá | kvk.; def. "ferilskráin", pl. "ferilskrár"; "Show in CV" = "Sýna í ferilskrá"; CV section = "hluti ferilskrár"; CV position = "ferilskrárfærsla"; native word, not "CV"
+training record | þjálfunarskrá | kvk.; section = "hluti þjálfunarskrár"; training = "þjálfun"; certificate (course) = "skírteini" (hk., pl. same)
+inventory / booking | búnaður / bókun | kk., collective ("búnaðurinn") / kvk. ("bókunin", pl. "bókanir"); inventory item = "búnaðareining" (kvk., pl. "búnaðareiningar"); book = "bóka", booked = "bókað"; status item = "stöðufærsla"; never "birgðir" (stock)
+maintenance | viðhald | hk.; maintenance schedule = "viðhaldsáætlun"; maintenance item / reminder = "viðhaldsáminning" (pl. "viðhaldsáminningar")
+reimbursement / money transfer | þóknun / millifærsla | kvk. (pl. "þóknanir") / kvk. (pl. "millifærslur"); payments to þátttakendur; bank transfer = "bankamillifærsla"; "greiðsla" where EN says payment; never "endurgreiðsla"
+booked / open (reimbursement) | bókfært / ekki bókfært | "Total booked+open" = "Samtals bókfært+ekki bókfært"; "open reimbursement" = "óbókfærð þóknun"; never "greitt/opið/bókað" for these states
+asset / cost type (reimbursement, DE Posten) | kostnaðartegund | kvk.; def. "kostnaðartegundin", pl. "kostnaðartegundir"; "<no asset>" = "<engin kostnaðartegund>"; never "eign/eignir/liður"
+pay-off (pay-off document / button, DE Abrechnung) | uppgjör | hk.; def. "uppgjörið", pl. "uppgjör"; "Open pay-off" = "Opna uppgjör", "All pay-offs" = "Öll uppgjör", "pay-off PDF" = "uppgjör sem PDF"; a payment that took place = "greiðsla"
+voucher (payment method) | inneignarmiði | kk.; pl. "inneignarmiðar"; "voucher number" = "númer inneignarmiða"; never "fylgiskjal"
+sponsoring (type: commissioned / academic trial) | fjármögnun | kvk.; "Sponsoring type" = "Tegund fjármögnunar", "Sponsoring" = "Fjármögnun"; values "verktakarannsókn" (commissioned trial), "akademísk rannsókn" (academic trial); never "kostun"
+originator (inventory status, DE Auftraggeber) | verkkaupi | kk.; pl. "verkkaupar"; never "sendandi/styrktaraðili"
+proxy (maintenance responsible person) | staðgengill | kk.; "Responsible person (proxy)" = "Ábyrgðarmaður (staðgengill)"; never "proxy/umboðsmaður"
+parent (inventory/staff/user/timeline event) | yfirskipaður | adjective, agrees: "yfirskipaður notandi", "yfirskipuð búnaðareining", "yfirskipaður einstaklingur/stofnun"; column "Parent" = "Yfirskipað"; never "foreldri"
+conflicts / collisions (filter, column) | skörun | kvk.; pl. "skaranir"; time overlaps of bookings/vaktir; "Conflicts:" = "Skörun:"; column abbreviation "Coll." = "Skör."; never "árekstrar/átök"
+tag (proband/staff/inventory/trial tag) | viðbótaratriði | hk.; def. "viðbótaratriðið", pl. "viðbótaratriði", ef. pl. "viðbótaratriða"; typed extra attribute value of a record ("viðbótaratriði þátttakanda", "viðbótaratriði starfsfólks"); never "merki/merking/tag"
+privacy consent | persónuverndarsamþykki | hk.; def. "persónuverndarsamþykkið"; status = "staða persónuverndarsamþykkis"
+auto-delete | sjálfvirk eyðing | kvk.; deadline = "frestur til sjálfvirkrar eyðingar"; "pending for auto-delete" = "bíður sjálfvirkrar eyðingar"
+permission profile | heimildasnið | hk.; pl. "heimildasnið"; permission = "heimild" (kvk., pl. "heimildir")
+criteria / criterion | skilyrði | hk.; pl. "skilyrði", def. pl. "skilyrðin", ef. pl. "skilyrða"
+criterion property / tie / restriction | færibreyta / tenging / samanburðarvirki | kvk. (pl. "færibreytur") / kvk. (pl. "tengingar"), never "samtenging" / hk.; like = "líkist", e.g. "líkist (hástafaóháð)"; query agent prompts quote these names exactly
+job | verk | hk.; def. "verkið", pl. "verk", ef. pl. "verka" (Microsoft: print job = "prentverk"); background job = "bakgrunnsverk"; job type = "tegund verks"
+notification | tilkynning | kvk.; pl. "tilkynningar"; notify (checkbox/column) = "Láta vita"
+reminder | áminning | kvk.; pl. "áminningar"; reminder period = "áminningartímabil"
+dismiss / dismissed (reminder, timeline event) | Hunsa / hunsað | as Outlook's Icelandic reminder button "Hunsa"; agrees ("hunsuð áminning"); never "hafna/loka/fjarlægja"
+file / hyperlink | skrá / tengill | kvk. (pl. "skrár") / kk. (pl. "tenglar"); hyperlink (tabs, titles) is "tengill" too, never "stikla/hlekkur"
+signature (verify signature) | undirskrift | kvk.; pl. "undirskriftir"; sign = "undirrita", signed = "undirritað"; verify signature = "Sannreyna undirskrift"
+verify (eCRF) vs confirm | sannreyna, sannreynt, sannprófun / staðfesta, staðfest, staðfesting | eCRF verification (SDV) = "sannprófun", "sannreynt"; password/registration/e-mail/dialog confirmation = "staðfesting", "staðfest"; validation = "gilding"; never mix the three
+lockdown / locked | læsing / læstur | kvk.; "Læsa", "Aflæsa", "ólæstur"; participle agrees ("læst eCRF", "læst heimsókn", "læstar færslur")
+blocking period (trial) | biðtími | kk.; "biðtími í dögum"; never "lokunartímabil/bannstími"
+alias | dulnefni | hk.; def. "dulnefnið", pl. "dulnefni"; pseudonym of a þátttakandi
+Signup / Sign-Up | Signup / Sign-Up | product/site name: keep exactly as the EN spells it ("Signup" stays "Signup", "Sign-Up"/"sign-up" stays as written), never translate or inflect; hyphen compounds "Signup-gátt", "Sign-Up-vefurinn", "sign-up-skráning"
+Signup/ePRO portal | Signup/ePRO-gátt | kvk.; def. "Signup/ePRO-gáttin", pl. "Signup/ePRO-gáttir"; portal = "gátt"; portal name = "heiti gáttar"
+Signup/ePRO settings | Signup/ePRO-stillingar | kvk. pl.; def. "Signup/ePRO-stillingarnar"
+self-registration | sjálfsskráning | kvk.
+host / trusted hosts | hýsill / traustir hýslar | kk.; def. "hýsillinn", pl. "hýslar" (Tölvuorðasafn); host name = "hýsilheiti"; SMTP host = "SMTP-hýsill"
+timestamp | tímastimpill | kk.; def. "tímastimpillinn", pl. "tímastimplar"; real timestamp = "raunverulegur tími"; save timestamp = "vistunartími"; min./max. timestamp = "fyrsti/síðasti tímastimpill"
+start / stop | upphaf / lok | time-span labels "Upphaf*:", "Lok:"; start/stop date = "upphafsdagur/lokadagur"; start/stop timestamp = "upphafstími/lokatími" ("lokatími verður að vera á eftir upphafstíma"); as verbs (a job) "Ræsa / Stöðva", "ræst / stöðvað"
+preset vs default | forstilling, forstilltur / sjálfgefinn | preset (input field, course, title, dialogs) = "forstillt gildi", "Forstillt heiltala", criterion "Heiltala - forstilling", course 'Forstilling „Sýna í ferilskrá“'; default = "sjálfgefinn/-gefin/-gefið" ("sjálfgefið gildi"; "system default" = "sjálfgefið kerfisgildi"); root language label "default / English" = "sjálfgefið / enska" (lowercase)
+locale | tungumál | hk.; "Locale ({0})" = "Tungumál ({0})", "invalid locale" = "ógilt tungumál", "Set the user's language (locale)." = "Stilltu tungumál notandans."; never "staðfærsla/svæðisstilling"
+login / logon | innskráning / skrá inn | kvk., pl. "innskráningar" ("leyfðar innskráningar", "misheppnuð innskráning"); button/verb "Skrá inn" / "Skrá út"; login name = "notandanafn"; never mix with "skráning" (registration)
+chart (eCRF chart) | graf | hk.; def. "grafið", pl. "gröf"; line chart = "línurit", chart type = "tegund grafs"; organisational chart = "skipurit"
+form (repeatable eCRF form, inquiry/proband list form) | eyðublað | hk.; def. "eyðublaðið", pl. "eyðublöð"; "Add form" = "Bæta við eyðublaði" (þgf.); repeatable = "endurtekjanlegur/-leg/-legt" ("endurtekjanlegt eCRF", "endurtekjanlegur hluti")
+rating (proband, list entry) / review (eCRF) | mat / yfirferð | hk. / kvk.; never mix
+N/A | ekki tiltækur | NOT AVAILABLE (absent); agrees: "Proband N/A" = "Þátttakandi ekki tiltækur", "Staff N/A" = "Starfsfólk ekki tiltækt", "Inventory N/A" = "Búnaður ekki tiltækur"; a contact or bank account marked N/A = not available ("ekki tiltækt"); "data n/a" = "gögn ekki tiltæk"; never "á ekki við"/"e.á."
+checked / unchecked (checkbox value) | hakað við / ekki hakað við |
+true / false in query agent prompts | true / false | literal values, the query parser reads only true/false ("true eða false"); never "satt/ósatt" there
+Multi-language (L10n) tab | Fjöltyngt (L10n) | quotes of the tab use exactly this name
+account creator (bulk-processor job) | stofnun notendaaðganga (account creator) | English name in brackets for admins
+identity provider / authentication method | auðkenningarveita / auðkenningaraðferð | kvk. / kvk.
+diagnosis | sjúkdómsgreining | kvk.; pl. "sjúkdómsgreiningar"
+animal | dýr | hk.; pl. "dýr"; animal trial subject labels "Dýr"
+# Further decisions (taken up front from the Norwegian/Danish review blocks)
+supervisor (staff flag, notification greeting) | næsti yfirmaður | label "Næsti yfirmaður:"; course supervisor = "námskeiðsstjóri"
+effective date (course stop) | gildistökudagur | "Lok/gildistökudagur", columns "Gildistökudagur"
+multiple occupancy (max. overlapping bookings/shifts) | samtímanýting | label "Samtímanýting:", messages "fjöldi fyrir samtímanýtingu"
+PII (decrypt permission/column) | PII | "Afkóða PII", "Afkóða PII (að heiman)"; explanatory text "persónugreinanlegar upplýsingar (PII)"
+(at home) (untrusted host lock/permission) | (að heiman) | "Læst (að heiman)", "Afkóða PII (að heiman)"
+remembered browsers (trusted devices) | munaðir vafrar | kk. pl.; "tæki munað", column "Munað"
+visit plan (proband appointment document) vs visit schedule | heimsóknayfirlit / heimsóknaáætlun | visit plan export, mass mail attachment and menu = "heimsóknayfirlit" (hk.); visit schedule appointments = "Tímar í heimsóknaáætlun"
+initiation (trial phase, deadline) | undirbúningur | "áfangi - undirbúningur", "frestur - undirbúningur"; never "frumstilling" (that is a technical init)
+medication (proband) | lyfjagjöf | kvk.; "ID lyfjagjafar"; dose value/unit = "skammtagildi/skammtaeining"
+utilisation (inventory) | nýting | "Nýting", "Nýting búnaðar"
+logical file path | slóð | kvk.; "Slóð:", "skráarslóð"; never "leið" for file paths
+certificate column (Cert.) | skírteini | columns "Skírteini"
+entered data | skráð gögn | "Eyða skráðum gögnum" (þgf.)
+#values entered | #skráð gildi |
+eCRF audit trail export button | Flytja út eCRF-endurskoðunarslóð | same as the job name
+status user / status timestamp (columns) | Staða breytt af / Tími stöðu |
+send progress | framvinda útsendingar |
+query label | leitarmerki | hk.; "leitarmerki er áskilið"
+business address (CV) | vinnustaðarheimilisfang | as the address type
+quotes in tooltips | „ “ | natural-language examples and quoted labels use „ “ („Heimsókn 1“, „V1“); code, JSON and separators keep straight quotes; quoted labels equal the real label
+EC number (trial tag) | VSN-númer | number of the ethics committee approval (Vísindasiðanefnd); timeline texts say "siðanefnd"
+verification code (2FA login) | staðfestingarkóði | kk.; OTP login code; "one-time code" = "einnota kóði"; eCRF verification stays "sannprófun"
+# Recurring UI terms
+Click this button to ... | Smelltu á þennan hnapp til að ... | infinitive after "til að": "Smelltu á þennan hnapp til að vista færsluna." / "... til að opna rannsóknina."
+Click to ... | Smelltu til að ... | "Smelltu til að opna dagatalið."
+Please enter / select ... | Sláðu inn ... / Veldu ... | imperative without "vinsamlegast" in short prompts; "Please leave a reason for deletion." = "Tilgreindu ástæðu eyðingar."
+Do you really want to ...? | Viltu örugglega ...? | "Viltu örugglega eyða þessari færslu?"
+save / saved | Vista / vistað | "Vista sem nýtt"; "Saved value" = "Vistað gildi"
+delete / deleted / deletion reason | Eyða / eytt / ástæða eyðingar | eyða + þgf. ("eyða heimsókninni"); deletion = "eyðing"; "Marked for deletion" = "Merkt til eyðingar"
+remove | Fjarlægja / fjarlægt | remove from a list (vs. delete a record = "eyða")
+add / added | Bæta við / bætt við | + þgf. ("Bæta við heimsókn")
+create / created | Stofna / stofnað | "Create new person" = "Stofna nýjan einstakling", "Stofna nýja heimsókn", "Stofna nýtt námskeið"
+edit / update / modified | Breyta / Uppfæra / breytt | "modified by" = "breytt af"; "cannot be changed" = "ekki er hægt að breyta" (+ þgf.: "ekki er hægt að breyta rannsókn")
+open / close / cancel | Opna / Loka / Hætta við | "Open eCRF as PDF" = "Opna eCRF sem PDF"
+apply / confirm / reset / clear | Nota / Staðfesta / Endurstilla / Hreinsa | "Clear selected" = "Hreinsa val"
+pick / pick several / select | Velja / Velja nokkra / Velja | "<select trial>" = "<veldu rannsókn>"; picked lists "Valdir þátttakendur:"
+show / hide | Sýna / Fela | "Show/hide table columns" = "Sýna/fela dálka töflu"
+search / search results / filter | Leita / leitarniðurstöður | leit (kvk.); leitarniðurstaða, pl. "leitarniðurstöður"; filter = "sía" (kvk.), verb "Sía"
+export / import | Flytja út / Flytja inn | nouns "útflutningur / innflutningur" ("XLS-útflutningur", "CSV-innflutningur"); "export search results (now)" = "flytja út leitarniðurstöður (núna)"
+load / loading / refresh | Hlaða / Hleður... / Endurnýja | "Error loading trials" = "Villa við að hlaða rannsóknum"
+download / upload | Sækja / Hlaða upp | "Upload file" = "Hlaða upp skrá"
+copy / clone / print / send | Afrita / Klóna / Prenta / Senda | "Send e-mail" = "Senda tölvupóst"
+record (noun) | færsla | kvk.; def. "færslan", pl. "færslur"; any stored data set ("færsla þátttakanda", "starfsmannafærsla"); "gögn" in short labels if more natural; never "skrá" (file) or "sjúkraskrá"
+entry | færsla | kvk.; list, log, schedule entries ("listafærsla", "annálsfærsla", "áætlunarfærsla"); table row = "lína"
+ID / external ID | ID / ytra ID | hk., indeclinable; "ID-ið" only if unavoidable; genitive phrases "ID þátttakanda", "ID rannsóknar", "ID notanda"; "with ID {0}" = "með ID {0}"
+details / overview | nánar / yfirlit | "upplýsingar" (kvk. pl.) where EN details means data of a record
+comment / description / reason | athugasemd / lýsing / ástæða | kvk. / kvk. / kvk.; "Comment:" = "Athugasemd:"
+title / name / first name / last name | titill / nafn / fornafn / eftirnafn | prefixed/postpositioned titles = "titlar á undan/á eftir nafni"
+gender / date of birth / zip code / city / street | kyn / fæðingardagur / póstnúmer / staður / gata | country = "land"
+e-mail / password | tölvupóstur / lykilorð | e-mail address = "netfang"; sender = "sendandi", addressee = "viðtakandi", subject (mail) = "efni" (never "þátttakandi")
+status / status type / category / type | staða / stöðutegund / flokkur / tegund | "Status type*:" = "Stöðutegund*:"
+position (sort position) / value | röðun / gildi | position in a list = "röðun" (kvk.); value = "gildi" (hk.)
+active / inactive | virkur / óvirkur | agrees ("virkt", "virk")
+template / preview / calendar | sniðmát / forskoðun / dagatal |
+date / due date / period | dagsetning / gjalddagi / tímabil |
+... required / invalid ... | ... er áskilinn / ógildur ... | agrees: "skrá er áskilin", "titill er áskilinn"; "invalid visit" = "ógild heimsókn"
+system message | kerfisskilaboð | hk. pl.
+Page {0} of {1} | Síða {0} af {1} |
+optional: | valfrjálst: | keep the EN trailing ":" exactly
+(none) / <select ...> | (ekkert) / <veldu ...> | keep brackets; "<no file>" = "<engin skrá>"
+yes / no | já / nei |
+created / modified by | stofnað / breytt af |
+# Review decisions (consistency review of all parts)
+trial status names quoted elsewhere | aflýst, gert hlé, sett í skjalasafn | exactly the ctsms-trialstatustypes names ("such as 'cancelled' or 'archived'" = „aflýst“ eða „sett í skjalasafn“)
+query designer | leitarsmiður | same as Query Builder ("í leitarsmið af tegundinni {1}")
+availability (inventory/proband status) | tiltækileiki | "Tiltækileiki búnaðar/þátttakenda", "Upphaf/Lok/Tegund stöðu tiltækileika", column "Available" = "Tiltækur"; never "framboð"
+care of (address) | B.t. | label "B.t.:", tooltip "B.t. (berist til) er valfrjálst."; same for þátttakendur and starfsfólk
+SICL / subject identification code list | auðkenniskóðalisti þátttakenda | button title "auðkenniskóðalisti þátttakenda (SICL)", job "flytja út auðkenniskóðalista þátttakenda"
+charge (eCRF and maintenance) | gjald | "Gjald*:", "Heildargjald", "gjald verður að vera 0,0 eða meira"; never "kostnaður"
+surgery/procedure | skurðaðgerð/inngrip | ef. "skurðaðgerðar/inngrips", pl. "Skurðaðgerðir/inngrip"; never "aðgerð/aðgerð"
+credential secret | leynigildi | hk.; "leynigildi {1} uppfært/skrifað/eytt"; the file on the host = "leyniskrá"; never "leynilykill"
+value / output expression | gildissegð / úttakssegð | also in messages ("ef gildissegð eða úttakssegð er tilgreind"); never "segð fyrir gildi"
+decimal | tugabrot | "Tugabrotsgildi", "Forstillt tugabrot", "Neðri/Efri mörk tugabrots", decimal separator = "tugabrotsskil"; never "tugatala/fleytitala"
+boolean value | já/nei-gildi | "aðeins já/nei-gildi er leyfilegt"; a flag "must be set to false" = "verður að vera stillt á nei"; never "rökgildi"
+ranges | {0} til {1} / (til {0}) / (frá {0}) | no colon, no dash
+duties fixed until/from | Vaktir fastsettar til / frá | never "festar/fastar"
+like operators (prompt text) | líkist-samanburðarvirkin | capitalised at sentence start ("Líkist-samanburðarvirkin")
+inventory tags tab quoted | „Viðbótaratriði“ | the real tab label
+in the default language (English) | á sjálfgefnu tungumáli (ensku) |
+restriction | samanburðarvirki | hk. ("óstutt samanburðarvirki", ef. "samanburðarvirkis")
+token (duty title example) | skammstöfun | "t.d. skammstöfun vaktar"
+bookable | Hægt að bóka | also in inventory labels; never "Bókanlegur"
+deliver (address flag) | Senda á | label "Senda á:", preset dialog „Senda á“
+distance | Vegalengd |
+due in | Á gjalddaga eftir | courses "Rennur út eftir" (expiry)
+duration | Tímalengd | never bare "Lengd"
+delete index (eCRF series) | Eyða raðarvísi | "valins raðarvísis"
+reminder period days | Áminningartímabil í dögum |
+course participation status (staff views) | Staða námskeiðsþátttöku | "stöðufærsla/-færslur námskeiðsþátttöku"
+shift summary per employee / trial | Vaktayfirlit fyrir hvern launþega / fyrir hverja rannsókn | menu and title alike
+theme | Útlit | "Útlit:", "útlit viðmóts uppfært", "Stilltu útlit viðmóts notandans."; never "þema"
+trial type | Tegund rannsóknar | never "Rannsóknartegund"
+account holder | reikningshafi | "Nafn reikningshafa", "Reikningshafi:"; never "reikningseigandi"
+site name key | lykill heitis | "Lykill heitis", "Lykill heitis rannsóknarseturs"; never "nafnalykill/nafnlykill"
+department/site name column | Heiti | as the label "Heiti:"
+selection set value name (L10n target) | Nafn (gildi) | as the label "Nafn*:"
+MIME type of file | MIME-tegund skrár | ef. "skrár", never "skráar" standalone
+duplicate probands (job) | finna tvítekna þátttakendur | category "tvítekning"
+matrix transposed | Fylki bylt | label "Bylta fylki:", flag „fylki bylt“
+retired (inventory status quoted) | „úr notkun“ | exact status name
+JSON keys quoted | "path" | straight quotes for code
+unsubscribed (e-mails) | afskráð af tölvupóstlista | as "Afskrá af tölvupóstlista"
+visit appointments | Tímar í heimsóknaáætlun |
+upcoming and ongoing courses | Komandi og yfirstandandi námskeið |
+yes/no preset / CV section preset | Forstilling já/nei / Forstilling hluta ferilskrár |
+empty (criteria value) | <autt> |
+preliminary (document footer) | Staða: til bráðabirgða |
