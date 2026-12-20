@@ -1,0 +1,46 @@
+Halló, meðlimur rannsóknarteymis rannsóknarinnar $ecrfstatusentry_listentry_trial_name eða starfsmaður rannsóknarsetursins $ecrfstatusentry_listentry_trial_department,
+
+Þetta er tilkynning um eftirfarandi atburð:
+
+   $type
+
+   • Rannsókn:               $ecrfstatusentry_listentry_trial_name
+   • Rannsóknarsetur:        $ecrfstatusentry_listentry_trial_department
+   • Þátttakandi:            #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+
+   • eCRF:                   $ecrf_repeat_name
+#if($notification.ecrfStatusEntry.listEntry.group)
+   • Þátttakendahópur:       $notification.ecrfStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfStatusEntry.visit)
+   • Heimsókn:               $notification.ecrfStatusEntry.visit.title
+#end
+
+   • eCRF-staða:             $ecrfstatusentry_status
+#if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
+   • Gilding inntaks:        $ecrfstatusentry_validationresponsemsg
+   • Tími gildingar:         $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
+   • $ecrfstatusentry_validationresponsemsg
+   • Tímastimpill:           $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
+   • Gilding inntaks er í bið.
+#end
+
+   • Breytt af:              #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+
+
+#if(!$notification.ecrfStatusEntry.status.done)
+Haltu áfram með næstu skref til að ljúka innslætti gagna í eCRF.
+#else
+Innslætti gagna í eCRF er lokið.
+#end
+
+Takk fyrir!
+
+Þetta er sjálfvirkur tölvupóstur frá kerfinu (stofnaður: $generated_on); efni hans gæti verið úrelt. Ekki svara þessum pósti.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Tilvik: $instance_name

@@ -1,0 +1,58 @@
+Halló, meðlimur rannsóknarteymis rannsóknarinnar $ecrffieldstatusentry_listentry_trial_name eða starfsmaður rannsóknarsetursins $ecrffieldstatusentry_listentry_trial_department,
+
+Þetta er tilkynning um eftirfarandi atburð:
+
+   $type
+
+   • Rannsókn:                     $ecrffieldstatusentry_listentry_trial_name
+   • Rannsóknarsetur:              $ecrffieldstatusentry_listentry_trial_department
+   • Þátttakandi:                  #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
+
+   • eCRF:                         $ecrf_repeat_name
+#if($notification.ecrfFieldStatusEntry.listEntry.group)
+   • Þátttakendahópur:             $notification.ecrfFieldStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfFieldStatusEntry.visit)
+   • Heimsókn:                     $notification.ecrfFieldStatusEntry.visit.title
+#end
+   • eCRF-hluti:                   $ecrffieldstatusentry_ecrffield_section
+   • Inntaksreitur:                ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
+#if($notification.ecrfFieldStatusEntry.ecrfField.series)
+   • Raðarvísir:                   $ecrffieldstatusentry_index
+#end
+
+   • Staða eCRF-úrlausnarmáls:     $ecrffieldstatusentry_status
+
+   • Breytt af:                    #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
+
+
+Athugasemd:
+
+$ecrffieldstatusentry_comment
+
+#if(${index_field_log.size()} > 0)Saga:
+
+#foreach($log in $index_field_log)
+#if(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldStatusEntryOutVO")
+   • $log.status.name: $!log.comment
+#elseif(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO")
+   • vistað (#if($string_utils.isEmpty($log.reasonForChange))útgáfa $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
+#end
+#end
+
+#end#if(!$notification.ecrfFieldStatusEntry.status.resolved)
+Athugaðu skráð gögn til að leysa eCRF-úrlausnarmálið:
+
+   $http_base_url/shared/ecrfSection.jsf?issueid=$ecrffieldstatusentry_id
+#else
+eCRF-úrlausnarmálinu hefur verið lokað.
+#end
+
+Takk fyrir!
+
+Þetta er sjálfvirkur tölvupóstur frá kerfinu (stofnaður: $generated_on); efni hans gæti verið úrelt. Ekki svara þessum pósti.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Tilvik: $instance_name

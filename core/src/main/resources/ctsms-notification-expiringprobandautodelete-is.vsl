@@ -1,0 +1,32 @@
+Halló, starfsmaður rannsóknarsetursins $proband_department,
+
+Þetta er tilkynning um eftirfarandi atburð:
+
+   $type
+
+   • Þátttakandi:                 #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+   • Rannsóknarsetur þátttakanda: $proband_department
+   • Flokkur þátttakanda:         $proband_category
+
+   • Áætluð eyðing:               $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
+
+   • Síðast breytt:               $proband_modifiedtimestamp
+   • Síðast breytt af:            #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
+
+
+Án upplýsts samþykkis þátttakandans er skylt að fjarlægja færsluna til að tryggja persónuvernd, vernda viðkvæm gögn þátttakandans og eyða persónugreinanlegum upplýsingum. Því er ekki hægt að afturkalla eyðinguna.
+
+Vinsamlegast undirbúðu þig og/eða gerðu viðeigandi ráðstafanir.
+
+Takk fyrir!
+
+Þetta er sjálfvirkur tölvupóstur frá kerfinu (stofnaður: $generated_on); efni hans gæti verið úrelt. Ekki svara þessum pósti.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Tilvik: $instance_name

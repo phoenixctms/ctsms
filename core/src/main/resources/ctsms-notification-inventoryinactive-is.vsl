@@ -1,0 +1,31 @@
+Halló, starfsmaður rannsóknarsetursins $inventorystatusentry_inventory_department,
+
+Þetta er tilkynning um eftirfarandi atburð:
+
+   $type
+
+   • Búnaður:                 $inventorystatusentry_inventory_name
+   • Rannsóknarsetur búnaðar: $inventorystatusentry_inventory_department
+   • Flokkur búnaðar:         $inventorystatusentry_inventory_category
+
+   • Tegund:                  $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Verkkaupi:               $inventorystatusentry_originator_name
+#end
+   • Frá:                     $inventorystatusentry_start
+   • Til:                     $inventorystatusentry_stop
+
+Athugasemd:
+
+$inventorystatusentry_comment
+
+Vinsamlegast undirbúðu þig og/eða gerðu viðeigandi ráðstafanir.
+
+Takk fyrir!
+
+Þetta er sjálfvirkur tölvupóstur frá kerfinu (stofnaður: $generated_on); efni hans gæti verið úrelt. Ekki svara þessum pósti.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Tilvik: $instance_name

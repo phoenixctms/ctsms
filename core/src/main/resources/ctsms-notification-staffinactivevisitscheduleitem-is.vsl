@@ -1,0 +1,33 @@
+Halló, meðlimur rannsóknarteymis rannsóknarinnar $visitscheduleitem_trial_name eða næsti yfirmaður starfsmannsins $staff_name,
+
+Þetta er tilkynning um eftirfarandi atburð:
+
+   $type
+
+   • Rannsókn:         $visitscheduleitem_trial_name
+   • Heimsókn:         $visitscheduleitem_name
+#if($visit_schedule_item_day_date)
+   • Dagsetning:       $visit_schedule_item_day_date
+#else
+   • Heimsókn frá:     $visitscheduleitem_start
+   • Heimsókn til:     $visitscheduleitem_stop
+#end
+
+   • Viðmiðunarmörk:   $inactive_staff_limit
+
+Starfsmenn sem eru ekki tiltækir ($inactive_staff.size()):
+
+#foreach($employee in $inactive_staff)
+   • $employee.name
+#end
+
+Vinsamlegast undirbúðu þig og/eða gerðu viðeigandi ráðstafanir.
+
+Takk fyrir!
+
+Þetta er sjálfvirkur tölvupóstur frá kerfinu (stofnaður: $generated_on); efni hans gæti verið úrelt. Ekki svara þessum pósti.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Tilvik: $instance_name
