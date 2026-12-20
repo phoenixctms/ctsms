@@ -14,6 +14,7 @@ import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.HolidayBaseDate;
 import org.phoenixctms.ctsms.enumeration.HyperlinkModule;
 import org.phoenixctms.ctsms.enumeration.JobModule;
+import org.phoenixctms.ctsms.enumeration.JobTypeCategory;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.enumeration.TimelineEventTitlePresetType;
 import org.phoenixctms.ctsms.enumeration.Weekday;
@@ -2687,6 +2688,7 @@ public class ProductionDataProvider {
 	protected void createJobTypes() {
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.SETUP,
 				"import_ecrfs",
 				"import_ecrfs",
 				"{0} -ie=\"\" -id={1} -jid={5} -f",
@@ -2700,6 +2702,7 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.SETUP,
 				"export_ecrfs",
 				"export_ecrfs",
 				"{0} -ee=\"\" -id={1} -jid={5} -f",
@@ -2713,6 +2716,7 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.SETUP,
 				"import_inquiries",
 				"import_inquiries",
 				"{0} -iiq=\"\" -id={1} -jid={5} -f",
@@ -2726,6 +2730,7 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.SETUP,
 				"export_inquiries",
 				"export_inquiries",
 				"{0} -eiq=\"\" -id={1} -jid={5} -f",
@@ -2739,6 +2744,7 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.SETUP,
 				"import_proband_list_entry_tags",
 				"import_proband_list_entry_tags",
 				"{0} -iplet=\"\" -id={1} -jid={5} -f",
@@ -2752,6 +2758,7 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.SETUP,
 				"export_proband_list_entry_tags",
 				"export_proband_list_entry_tags",
 				"{0} -eplet=\"\" -id={1} -jid={5} -f",
@@ -2765,6 +2772,7 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.SETUP,
 				"import_randomization_list_codes",
 				"import_randomization_list_codes",
 				"{0} -irl=\"\" -id={1} -jid={5} -f",
@@ -2778,6 +2786,7 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.DATA,
 				"import_ecrf_data",
 				"import_ecrf_data",
 				"{12} --task=cleanup --task=import_ecrf_data_horizontal --task=cleanup -id={1} -jid={5} -tz={6} --force --skip-errors",
@@ -2792,6 +2801,7 @@ public class ProductionDataProvider {
 		// staff, team members, users and passwords from a spreadsheet; the output holds the passwords: encrypted, no e-mail recipients
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.MAINTENANCE,
 				"create_accounts",
 				"create_accounts",
 				"{16} --task=cleanup --task=create_accounts --task=send_mail --task=cleanup -id={1} -jid={5} -tz={6} --upload --force",
@@ -2805,6 +2815,7 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.DATA,
 				"export_ecrf_data",
 				"export_ecrf_data",
 				"{10} --task=cleanup_all --task=export_ecrf_data_vertical --task=export_ecrf_data_horizontal --task=publish_ecrf_data_sqlite --task=publish_ecrf_data_horizontal_csv --task=publish_ecrf_data_xls --task=publish_ecrf_data_files --task=cleanup_all -id={1} -jid={5} -tz={6} --upload --force",
@@ -2818,6 +2829,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.DATA,
 				"export_done_ecrf_data",
 				"export_done_ecrf_data",
 				"{10} --task=cleanup_all --task=export_ecrf_data_vertical --task=export_ecrf_data_horizontal --task=publish_ecrf_data_sqlite --task=publish_ecrf_data_horizontal_csv --task=publish_ecrf_data_xls --task=publish_ecrf_data_files --task=cleanup_all -id={1} -jid={5} -tz={6} --upload --signed --force",
@@ -2831,6 +2843,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.DOCUMENTS,
 				"export_ecrf_pdfs",
 				"export_ecrf_pdfs",
 				"{10} --task=cleanup_all --task=publish_ecrf_data_pdfs --task=cleanup_all -id={1} -jid={5} --upload --force",
@@ -2844,6 +2857,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.DOCUMENTS,
 				"export_done_ecrf_pdfs",
 				"export_done_ecrf_pdfs",
 				"{10} --task=cleanup_all --task=publish_ecrf_data_pdfs --task=cleanup_all -id={1} -jid={5} --upload --signed --force",
@@ -2857,6 +2871,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.DATA,
 				"validate_pending_ecrfs",
 				"validate_pending_ecrfs",
 				"{0} -vpe -id={1} -jid={5}",
@@ -2870,6 +2885,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.REPORTS,
 				"export_audit_trail",
 				"export_audit_trail",
 				"{0} -eat=\"\" -id={1} -jid={5}",
@@ -2883,6 +2899,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.DATA,
 				"import_inquiry_data",
 				"import_inquiry_data",
 				"{13} --task=cleanup --task=import_inquiry_data_horizontal --task=cleanup -id={1} -jid={5} -tz={6} --force --skip-errors",
@@ -2896,6 +2913,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.DATA,
 				"export_inquiry_data",
 				"export_inquiry_data",
 				"{11} --task=cleanup_all --task=export_inquiry_data_vertical --task=export_inquiry_data_horizontal --task=publish_inquiry_data_sqlite --task=publish_inquiry_data_horizontal_csv --task=publish_inquiry_data_xls --task=publish_inquiry_data_files --task=cleanup_all -id={1} -jid={5} -tz={6} --upload --force",
@@ -2909,6 +2927,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.DOCUMENTS,
 				"export_inquiry_pdfs",
 				"export_inquiry_pdfs",
 				"{11} --task=cleanup_all --task=publish_inquiry_data_pdfs --task=cleanup_all -id={1} -jid={5} --upload --force",
@@ -2922,6 +2941,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.DOCUMENTS,
 				"export_proband_list_entry_tag_pdfs",
 				"export_proband_list_entry_tag_pdfs",
 				"{10} --task=cleanup_all --task=publish_probandlistentrytag_pdfs --task=cleanup_all -id={1} -jid={5} --upload --force",
@@ -2935,6 +2955,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.REPORTS,
 				"export_proband_list",
 				"export_proband_list",
 				"{0} -epl=\"\" -id={1} -jid={5}",
@@ -2948,6 +2969,7 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.REPORTS,
 				"export_proband_status",
 				"export_proband_status",
 				"{0} -epl=\"\" -id={1} -jid={5} -ll=\"PROBAND_STATUS\"",
@@ -2961,6 +2983,7 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.REPORTS,
 				"export_enrollment_log",
 				"export_enrollment_log",
 				"{0} -epl=\"\" -id={1} -jid={5} -ll=\"ENROLLMENT\"",
@@ -2974,6 +2997,7 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.REPORTS,
 				"export_screening_log",
 				"export_screening_log",
 				"{0} -epl=\"\" -id={1} -jid={5} -ll=\"SCREENING\"",
@@ -2987,6 +3011,7 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.REPORTS,
 				"export_pre_screening_log",
 				"export_pre_screening_log",
 				"{0} -epl=\"\" -id={1} -jid={5} -ll=\"PRE_SCREENING\"",
@@ -3000,6 +3025,7 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.REPORTS,
 				"export_sicl",
 				"export_sicl",
 				"{0} -epl=\"\" -id={1} -jid={5} -ll=\"SICL\"",
@@ -3013,6 +3039,7 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.REPORTS,
 				"export_trial_journal",
 				"export_trial_journal",
 				"{0} -etj=\"\" -id={1} -jid={5}",
@@ -3026,6 +3053,7 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.REPORTS,
 				"export_ecrf_journal",
 				"export_ecrf_journal",
 				"{0} -eej=\"\" -id={1} -jid={5}",
@@ -3039,6 +3067,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.MAINTENANCE,
 				"perform_inquiry_deferred_delete",
 				"perform_inquiry_deferred_delete",
 				"{0} -pdtdi -id={1} -jid={5} -f",
@@ -3052,6 +3081,7 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.MAINTENANCE,
 				"perform_ecrf_deferred_delete",
 				"perform_ecrf_deferred_delete",
 				"{0} -pdtde -id={1} -jid={5} -f",
@@ -3065,6 +3095,7 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.TRIAL_JOB,
+				JobTypeCategory.MAINTENANCE,
 				"perform_ecrf_field_deferred_delete",
 				"perform_ecrf_field_deferred_delete",
 				"{0} -pdtdef -id={1} -jid={5} -f",
@@ -3078,6 +3109,7 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.INPUT_FIELD_JOB,
+				JobTypeCategory.SETUP,
 				"export_input_field",
 				"export_input_field",
 				"{0} -eif=\"\" -id={1} -jid={5}",
@@ -3091,6 +3123,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.INPUT_FIELD_JOB,
+				JobTypeCategory.SETUP,
 				"import_input_fields",
 				"import_input_fields",
 				"{0} -iif=\"\" -jid={5} -f",
@@ -3104,6 +3137,7 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.INVENTORY_CRITERIA_JOB,
+				JobTypeCategory.REPORTS,
 				"export_inventory_criteria_result",
 				"export_inventory_criteria_result",
 				"{0} -ecr=\"\" -id={1} -jid={5}",
@@ -3117,6 +3151,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.STAFF_CRITERIA_JOB,
+				JobTypeCategory.REPORTS,
 				"export_staff_criteria_result",
 				"export_staff_criteria_result",
 				"{0} -ecr=\"\" -id={1} -jid={5}",
@@ -3130,6 +3165,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.COURSE_CRITERIA_JOB,
+				JobTypeCategory.REPORTS,
 				"export_course_criteria_result",
 				"export_course_criteria_result",
 				"{0} -ecr=\"\" -id={1} -jid={5}",
@@ -3143,6 +3179,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.TRIAL_CRITERIA_JOB,
+				JobTypeCategory.REPORTS,
 				"export_trial_criteria_result",
 				"export_trial_criteria_result",
 				"{0} -ecr=\"\" -id={1} -jid={5}",
@@ -3156,6 +3193,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.INPUT_FIELD_CRITERIA_JOB,
+				JobTypeCategory.REPORTS,
 				"export_input_field_criteria_result",
 				"export_input_field_criteria_result",
 				"{0} -ecr=\"\" -id={1} -jid={5}",
@@ -3169,6 +3207,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.PROBAND_CRITERIA_JOB,
+				JobTypeCategory.REPORTS,
 				"export_proband_criteria_result",
 				"export_proband_criteria_result",
 				"{0} -ecr=\"\" -id={1} -jid={5}",
@@ -3182,6 +3221,7 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.MASS_MAIL_CRITERIA_JOB,
+				JobTypeCategory.REPORTS,
 				"export_mass_mail_criteria_result",
 				"export_mass_mail_criteria_result",
 				"{0} -ecr=\"\" -id={1} -jid={5}",
@@ -3195,6 +3235,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.DEPARTMENT_CRITERIA_JOB,
+				JobTypeCategory.REPORTS,
 				"export_department_criteria_result",
 				"export_department_criteria_result",
 				"{0} -ecr=\"\" -id={1} -jid={5}",
@@ -3208,6 +3249,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.USER_CRITERIA_JOB,
+				JobTypeCategory.REPORTS,
 				"export_user_criteria_result",
 				"export_user_criteria_result",
 				"{0} -ecr=\"\" -id={1} -jid={5}",
@@ -3221,6 +3263,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.INVENTORY_CRITERIA_JOB,
+				JobTypeCategory.REPORTS,
 				"export_inventory_criteria_result_monthly",
 				"export_inventory_criteria_result_monthly",
 				"{0} -ecr=\"\" -id={1} -jid={5}",
@@ -3234,6 +3277,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.STAFF_CRITERIA_JOB,
+				JobTypeCategory.REPORTS,
 				"export_staff_criteria_result_monthly",
 				"export_staff_criteria_result_monthly",
 				"{0} -ecr=\"\" -id={1} -jid={5}",
@@ -3247,6 +3291,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.COURSE_CRITERIA_JOB,
+				JobTypeCategory.REPORTS,
 				"export_course_criteria_result_monthly",
 				"export_course_criteria_result_monthly",
 				"{0} -ecr=\"\" -id={1} -jid={5}",
@@ -3260,6 +3305,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.TRIAL_CRITERIA_JOB,
+				JobTypeCategory.REPORTS,
 				"export_trial_criteria_result_monthly",
 				"export_trial_criteria_result_monthly",
 				"{0} -ecr=\"\" -id={1} -jid={5}",
@@ -3273,6 +3319,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.INPUT_FIELD_CRITERIA_JOB,
+				JobTypeCategory.REPORTS,
 				"export_input_field_criteria_result_monthly",
 				"export_input_field_criteria_result_monthly",
 				"{0} -ecr=\"\" -id={1} -jid={5}",
@@ -3286,6 +3333,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.PROBAND_CRITERIA_JOB,
+				JobTypeCategory.REPORTS,
 				"export_proband_criteria_result_monthly",
 				"export_proband_criteria_result_monthly",
 				"{0} -ecr=\"\" -id={1} -jid={5}",
@@ -3299,6 +3347,7 @@ public class ProductionDataProvider {
 				false);
 		createJobType(
 				JobModule.MASS_MAIL_CRITERIA_JOB,
+				JobTypeCategory.REPORTS,
 				"export_mass_mail_criteria_result_monthly",
 				"export_mass_mail_criteria_result_monthly",
 				"{0} -ecr=\"\" -id={1} -jid={5}",
@@ -3312,6 +3361,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.DEPARTMENT_CRITERIA_JOB,
+				JobTypeCategory.REPORTS,
 				"export_department_criteria_result_monthly",
 				"export_department_criteria_result_monthly",
 				"{0} -ecr=\"\" -id={1} -jid={5}",
@@ -3325,6 +3375,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.USER_CRITERIA_JOB,
+				JobTypeCategory.REPORTS,
 				"export_user_criteria_result_monthly",
 				"export_user_criteria_result_monthly",
 				"{0} -ecr=\"\" -id={1} -jid={5}",
@@ -3339,6 +3390,7 @@ public class ProductionDataProvider {
 		// site jobs: run weekly by the job dispatcher of the site (dbtool -rwj as the site's cron user)
 		createJobType(
 				JobModule.DEPARTMENT_JOB,
+				JobTypeCategory.MAINTENANCE,
 				"detect_duplicate_probands",
 				"detect_duplicate_probands",
 				"{14} --task=cleanup_all --task=import_proband --task=create_duplicate --task=update_proband --task=cleanup_all -jid={5} --force",
@@ -3353,6 +3405,7 @@ public class ProductionDataProvider {
 		// once now (started on the Jobs tab of a site), beside the weekly one:
 		createJobType(
 				JobModule.DEPARTMENT_JOB,
+				JobTypeCategory.MAINTENANCE,
 				"detect_duplicate_probands_now",
 				"detect_duplicate_probands_now",
 				"{14} --task=cleanup_all --task=import_proband --task=create_duplicate --task=update_proband --task=cleanup_all -jid={5} --force",
@@ -3367,6 +3420,7 @@ public class ProductionDataProvider {
 		// site jobs replacing the cron lines of each site (run by the job dispatcher as the site's cron user):
 		JobType sendMassMails = createJobType(
 				JobModule.DEPARTMENT_JOB,
+				JobTypeCategory.MAIL,
 				"send_mass_mails",
 				"send_mass_mails",
 				"{0} -smm -jid={5} -l 10",
@@ -3382,6 +3436,7 @@ public class ProductionDataProvider {
 		jobTypeDao.update(sendMassMails);
 		createJobType(
 				JobModule.DEPARTMENT_JOB,
+				JobTypeCategory.MAIL,
 				"prepare_mass_mail_recipients",
 				"prepare_mass_mail_recipients",
 				"{0} -pmmr -jid={5}",
@@ -3395,6 +3450,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.DEPARTMENT_JOB,
+				JobTypeCategory.MAINTENANCE,
 				"perform_deferred_delete_all",
 				"perform_deferred_delete_all",
 				"{0} -pda -dlk \"{15}\" -jid={5} -f",
@@ -3409,6 +3465,7 @@ public class ProductionDataProvider {
 		// once now, the items of the site only ({15}: the site's name key), e.g. to free a site of marked items:
 		createJobType(
 				JobModule.DEPARTMENT_JOB,
+				JobTypeCategory.MAINTENANCE,
 				"perform_deferred_delete_all_now",
 				"perform_deferred_delete_all_now",
 				"{0} -pda -dlk \"{15}\" -jid={5} -f",
@@ -3424,6 +3481,7 @@ public class ProductionDataProvider {
 		// validation of the pending eCRFs of all trials of a site:
 		createJobType(
 				JobModule.DEPARTMENT_JOB,
+				JobTypeCategory.MAIL,
 				"prepare_notifications",
 				"prepare_notifications",
 				"{0} -pn -dlk \"{15}\" -jid={5}",
@@ -3437,6 +3495,7 @@ public class ProductionDataProvider {
 				true);
 		JobType sendNotifications = createJobType(
 				JobModule.DEPARTMENT_JOB,
+				JobTypeCategory.MAIL,
 				"send_notifications",
 				"send_notifications",
 				"{0} -sn -dlk \"{15}\" -jid={5} -l 10",
@@ -3452,6 +3511,7 @@ public class ProductionDataProvider {
 		jobTypeDao.update(sendNotifications);
 		createJobType(
 				JobModule.DEPARTMENT_JOB,
+				JobTypeCategory.MAINTENANCE,
 				"remove_probands",
 				"remove_probands",
 				"{0} -rp -dlk \"{15}\" -jid={5} -f",
@@ -3466,6 +3526,7 @@ public class ProductionDataProvider {
 		// once now, the probands of the site only ({15}: the site's name key):
 		createJobType(
 				JobModule.DEPARTMENT_JOB,
+				JobTypeCategory.MAINTENANCE,
 				"remove_probands_now",
 				"remove_probands_now",
 				"{0} -rp -dlk \"{15}\" -jid={5} -f",
@@ -3479,6 +3540,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.DEPARTMENT_JOB,
+				JobTypeCategory.MAINTENANCE,
 				"validate_all_pending_ecrfs",
 				"validate_all_pending_ecrfs",
 				"{0} -vpe -jid={5}",
@@ -3494,6 +3556,7 @@ public class ProductionDataProvider {
 		// of item, of the site only ({15}: the site's name key):
 		createJobType(
 				JobModule.DEPARTMENT_JOB,
+				JobTypeCategory.MAINTENANCE,
 				"perform_inventory_deferred_delete",
 				"perform_inventory_deferred_delete",
 				"{0} -pdidi -dlk \"{15}\" -jid={5} -f",
@@ -3507,6 +3570,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.DEPARTMENT_JOB,
+				JobTypeCategory.MAINTENANCE,
 				"perform_staff_deferred_delete",
 				"perform_staff_deferred_delete",
 				"{0} -pdsds -dlk \"{15}\" -jid={5} -f",
@@ -3520,6 +3584,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.DEPARTMENT_JOB,
+				JobTypeCategory.MAINTENANCE,
 				"perform_course_deferred_delete",
 				"perform_course_deferred_delete",
 				"{0} -pdcdc -dlk \"{15}\" -jid={5} -f",
@@ -3533,6 +3598,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.DEPARTMENT_JOB,
+				JobTypeCategory.MAINTENANCE,
 				"perform_trial_deferred_delete",
 				"perform_trial_deferred_delete",
 				"{0} -pdtdt -dlk \"{15}\" -jid={5} -f",
@@ -3546,6 +3612,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.DEPARTMENT_JOB,
+				JobTypeCategory.MAINTENANCE,
 				"perform_proband_deferred_delete",
 				"perform_proband_deferred_delete",
 				"{0} -pdpdp -dlk \"{15}\" -jid={5} -f",
@@ -3559,6 +3626,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.DEPARTMENT_JOB,
+				JobTypeCategory.MAINTENANCE,
 				"perform_mass_mail_deferred_delete",
 				"perform_mass_mail_deferred_delete",
 				"{0} -pdmmdmm -dlk \"{15}\" -jid={5} -f",
@@ -3572,6 +3640,7 @@ public class ProductionDataProvider {
 				true);
 		createJobType(
 				JobModule.DEPARTMENT_JOB,
+				JobTypeCategory.MAINTENANCE,
 				"perform_user_deferred_delete",
 				"perform_user_deferred_delete",
 				"{0} -pdudu -dlk \"{15}\" -jid={5} -f",
@@ -3586,7 +3655,7 @@ public class ProductionDataProvider {
 		jobOutput.println("job types created");
 	}
 
-	protected JobType createJobType(JobModule module,
+	protected JobType createJobType(JobModule module, JobTypeCategory category,
 			String nameL10nKey, String descriptionL10nKey,
 			String commandFormat, boolean visible,
 			boolean daily, boolean weekly, boolean monthly,
@@ -3594,6 +3663,7 @@ public class ProductionDataProvider {
 			boolean encryptFile, boolean emailRecipients) {
 		JobType type = JobType.Factory.newInstance();
 		type.setModule(module);
+		type.setCategory(category);
 		type.setNameL10nKey(nameL10nKey);
 		type.setDescriptionL10nKey(descriptionL10nKey);
 		type.setCommandFormat(commandFormat);

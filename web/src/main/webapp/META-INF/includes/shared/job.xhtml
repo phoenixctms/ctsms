@@ -194,19 +194,32 @@
 
 					</p:selectOneRadio>
 
-					<p:dataGrid id="jobTypes" var="type" value="#{jobBean.types}"
-						styleClass="ctsms-job-types"
-						paginator="false" columns="4" rowIndexVar="rowIndexVar"
-						emptyMessage="#{labels.no_job_types_message}">
-						<p:column>
-							<h:panelGrid columns="2" cellpadding="2"
-								columnClasses="ctsms-input-column,ctsms-label-for-column">
-								<p:radioButton for="#{namingContainer}:jobType"
-									itemIndex="#{rowIndexVar}" />
-								<h:outputLabel value="#{type.label}" />
-							</h:panelGrid>
-						</p:column>
-					</p:dataGrid>
+					<h:panelGroup id="jobTypes" layout="block"
+						styleClass="ctsms-job-types">
+						<ui:repeat var="typeGroup" value="#{jobBean.typeGroups}">
+							<h:panelGroup layout="block"
+								styleClass="ctsms-job-type-group-header"
+								rendered="#{jobBean.typeGroupsShown}">
+								<h:outputText value="#{labels[typeGroup.labelKey]}" />
+							</h:panelGroup>
+							<p:dataGrid var="type" value="#{typeGroup.items}"
+								styleClass="ctsms-job-type-group"
+								paginator="false" columns="4">
+								<p:column>
+									<h:panelGrid columns="2" cellpadding="2"
+										columnClasses="ctsms-input-column,ctsms-label-for-column">
+										<p:radioButton for="#{namingContainer}:jobType"
+											itemIndex="#{type.index}" />
+										<h:outputLabel value="#{type.label}"
+											styleClass="#{type.trialSpecific ? 'ctsms-job-type-trial' : ''}"
+											title="#{type.trialSpecific ? labels.job_type_trial_specific_tooltip : ''}" />
+									</h:panelGrid>
+								</p:column>
+							</p:dataGrid>
+						</ui:repeat>
+						<h:outputText value="#{labels.no_job_types_message}"
+							rendered="#{empty jobBean.types}" />
+					</h:panelGroup>
 
 					<h:panelGrid columns="2" cellpadding="2"
 						columnClasses="ctsms-label-for-text-column,ctsms-text-column">

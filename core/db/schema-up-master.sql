@@ -2033,5 +2033,30 @@ if get_database_version() < '010901047' then
 
 end if;
 
+if get_database_version() < '010901048' then
+  -- job type category: the "create new job" form groups the job types by it; job types added by an
+  -- installation (trial_fk set) keep no category until the installation sets one:
+  alter table JOB_TYPE add column CATEGORY CHARACTER VARYING(1024);
+
+  update JOB_TYPE set CATEGORY = 'SETUP' where TRIAL_FK is null and NAME_L10N_KEY in ('import_ecrfs', 'export_ecrfs',
+    'import_inquiries', 'export_inquiries', 'import_proband_list_entry_tags', 'export_proband_list_entry_tags',
+    'import_randomization_list_codes', 'export_input_field', 'import_input_fields');
+  update JOB_TYPE set CATEGORY = 'DATA' where TRIAL_FK is null and NAME_L10N_KEY in ('import_ecrf_data', 'export_ecrf_data',
+    'export_done_ecrf_data', 'validate_pending_ecrfs', 'import_inquiry_data', 'export_inquiry_data');
+  update JOB_TYPE set CATEGORY = 'DOCUMENTS' where TRIAL_FK is null and NAME_L10N_KEY in ('export_ecrf_pdfs', 'export_done_ecrf_pdfs',
+    'export_inquiry_pdfs', 'export_proband_list_entry_tag_pdfs');
+  update JOB_TYPE set CATEGORY = 'REPORTS' where TRIAL_FK is null and (NAME_L10N_KEY in ('export_audit_trail', 'export_proband_list',
+    'export_proband_status', 'export_enrollment_log', 'export_screening_log', 'export_pre_screening_log', 'export_sicl',
+    'export_trial_journal', 'export_ecrf_journal') or MODULE like '%\_CRITERIA\_JOB');
+  update JOB_TYPE set CATEGORY = 'MAIL' where TRIAL_FK is null and NAME_L10N_KEY in ('send_mass_mails', 'prepare_mass_mail_recipients',
+    'prepare_notifications', 'send_notifications');
+  update JOB_TYPE set CATEGORY = 'MAINTENANCE' where TRIAL_FK is null and (NAME_L10N_KEY in ('create_accounts', 'remove_probands',
+    'remove_probands_now', 'detect_duplicate_probands', 'detect_duplicate_probands_now', 'validate_all_pending_ecrfs')
+    or NAME_L10N_KEY like 'perform\_%deferred\_delete%');
+
+  perform set_database_version('010901048');
+
+end if;
+
 end
 $$;
