@@ -235,20 +235,28 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		}
 	}
 
-	@Test(description = "Execute trial job for exporting eCRF data as SQLite database.")
+	@Test(description = "Execute trial jobs for exporting eCRF data as SQLite database and the uploaded files as zip.")
 	public void test_06_export_ecrf_data_job() throws Throwable {
 		setSkipScreenshot(true);
 		exportEcrfData();
 	}
 
 	/**
-	 * Runs the eCRF data export job of the trial and downloads the exported files.
+	 * Runs the eCRF data export jobs of the trial (SQLite database, uploaded files zip) and downloads the exported files.
 	 */
 	private void exportEcrfData() throws Throwable {
 		closeSqliteConnection();
 		exportFile = null;
+		exportFilesFile = null;
 		clickTab("tabView:trialjobs");
-		String job = "export eCRF data";
+		runEcrfDataExportJob("export eCRF data: SQLite");
+		if (CommonUtil.isEmptyString(exportFile)) {
+			testFailed("SQLite export file not downloaded");
+		}
+		runEcrfDataExportJob("export eCRF data: uploaded files (.zip)");
+	}
+
+	private void runEcrfDataExportJob(String job) throws Throwable {
 		clickJobTypeSelectOneRadio("tabView:trialjob_form", job);
 		clickButton("tabView:trialjob_form:addJob");
 		if (waitForAddOperationSuccessful("tabView:trialjob_form")) {
@@ -269,9 +277,6 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 						exportFilesFile = file.getCanonicalPath();
 					}
 					info("file " + file.getCanonicalPath() + " saved");
-				}
-				if (CommonUtil.isEmptyString(exportFile)) {
-					testFailed("SQLite export file not downloaded");
 				}
 				return;
 			}
