@@ -363,6 +363,7 @@ public class RandomizationListTest extends SeleniumTestBase {
 		in.setTrialId(trial.getId());
 		in.setFieldId(field.getId());
 		in.setPosition(position);
+		in.setRef("tag" + position);
 		in.setOptional(true);
 		in.setDisabled(false);
 		in.setExcelValue(false);
