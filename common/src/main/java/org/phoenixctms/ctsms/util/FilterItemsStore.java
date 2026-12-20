@@ -48,6 +48,8 @@ public interface FilterItemsStore {
 
 	public Collection getFilterMassMailTypes();
 
+	public Collection getFilterOtpAuthenticatorTypes();
+
 	public Collection getFilterPaymentMethods();
 
 	public Collection getFilterPersonProbandListStatusTypes();

@@ -188,6 +188,7 @@
 					</ui:include>
 				</p:column>
 				<p:column filterBy="#{user.vo.identity.organisationParticulars.organisationName}">
+					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">
 						<h:outputText value="#{userlabels.search_user_result_list_identity_organisation_name_column}" />
 					</f:facet>
@@ -276,6 +277,20 @@
 							name="value"
 							value="#{userSearchBean.getPasswordValid(user.vo)}" />
 					</ui:include>
+				</p:column>
+				<p:column>
+					<f:facet name="header">
+						<h:outputText value="#{userlabels.search_user_result_list_logon_state_column}" />
+					</f:facet>
+					<span
+						class="#{userSearchBean.getLogonState(user.vo) eq 'SUCCESSFUL' ? 'ui-icon ui-icon-check' : (userSearchBean.getLogonState(user.vo) eq 'UNSUCCESSFUL' ? 'ui-icon ui-icon-cancel' : '')}"
+						title="#{userSearchBean.getLogonState(user.vo) eq 'SUCCESSFUL' ? userlabels.search_user_result_list_logon_state_successful : (userSearchBean.getLogonState(user.vo) eq 'UNSUCCESSFUL' ? userlabels.search_user_result_list_logon_state_unsuccessful : (userSearchBean.getLogonState(user.vo) eq 'NO_ATTEMPT' ? userlabels.search_user_result_list_logon_state_no_attempt : ''))}"></span>
+				</p:column>
+				<p:column>
+					<f:facet name="header">
+						<h:outputText value="#{userlabels.search_user_result_list_otp_type_column}" />
+					</f:facet>
+					<h:outputText value="#{userSearchBean.getOtpTypeName(user.vo)}" />
 				</p:column>
 				<ui:insert name="pickbutton"></ui:insert>
 			</p:dataTable>
