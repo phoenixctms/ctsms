@@ -1,0 +1,43 @@
+Halló $inventorybooking_onbehalfof_firstname,
+
+Þetta er tilkynning um eftirfarandi atburð:
+
+   $type
+
+   • Búnaður:                 $inventorybooking_inventory_name
+   • Rannsóknarsetur búnaðar: $inventorybooking_inventory_department
+   • Flokkur búnaðar:         $inventorybooking_inventory_category
+
+   • Tegund stöðu:            $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Verkkaupi:               $inventorystatusentry_originator_name
+#end
+   • Staða frá:               $inventorystatusentry_start
+   • Staða til:               $inventorystatusentry_stop
+
+   • Bókun frá:               $inventorybooking_start
+   • Bókun til:               $inventorybooking_stop
+
+   • Fyrir námskeið:          $inventorybooking_course_name
+   • Fyrir rannsókn:          $inventorybooking_trial_name
+   • Fyrir þátttakanda:       #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+
+
+Athugasemd við stöðu:
+
+$inventorystatusentry_comment
+
+Athugasemd við bókun:
+
+$inventorybooking_comment
+
+Vinsamlegast undirbúðu þig og/eða gerðu viðeigandi ráðstafanir.
+
+Takk fyrir!
+
+Þetta er sjálfvirkur tölvupóstur frá kerfinu (stofnaður: $generated_on); efni hans gæti verið úrelt. Ekki svara þessum pósti.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Tilvik: $instance_name

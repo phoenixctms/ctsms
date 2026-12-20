@@ -1,0 +1,26 @@
+Halló $courseparticipationstatusentry_staff_firstname,
+
+Þetta er tilkynning um eftirfarandi atburð:
+
+   $type
+
+   • Námskeið:                  $courseparticipationstatusentry_course_name
+   • Titill í ferilskrá:        $courseparticipationstatusentry_course_cvtitle
+   • Rannsóknarsetur námskeiðs: $courseparticipationstatusentry_course_department
+   • Flokkur námskeiðs:         $courseparticipationstatusentry_course_category
+
+   • Lok námskeiðs:             $courseparticipationstatusentry_course_stop
+   • Gildir til:                $courseparticipationstatusentry_course_expiration
+
+Skráðu þig á viðeigandi endurmenntunarnámskeið hér:
+
+   $http_base_url/staff/expiringParticipationOverview.jsf
+
+Takk fyrir!
+
+Þetta er sjálfvirkur tölvupóstur frá kerfinu (stofnaður: $generated_on); efni hans gæti verið úrelt. Ekki svara þessum pósti.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Tilvik: $instance_name

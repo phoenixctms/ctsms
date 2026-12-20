@@ -1,0 +1,39 @@
+Halló, meðlimur rannsóknarteymis rannsóknarinnar $dutyrosterturn_trial_name eða næsti yfirmaður starfsmannsins $dutyrosterturn_staff_name,
+
+Þetta er tilkynning um eftirfarandi atburð:
+
+   $type
+
+   • Starfsmaður:                 $dutyrosterturn_staff_name
+   • Rannsóknarsetur starfsmanns: $dutyrosterturn_staff_department
+   • Flokkur starfsmanns:         $dutyrosterturn_staff_category
+
+   • Tegund stöðu:                $staffstatusentry_type
+   • Staða frá:                   $staffstatusentry_start
+   • Staða til:                   $staffstatusentry_stop
+
+   • Rannsókn:                    $dutyrosterturn_trial_name
+   • Vakt frá:                    $dutyrosterturn_start
+   • Vakt til:                    $dutyrosterturn_stop
+
+   • Titill vaktar:               $dutyrosterturn_title
+   • Heimsókn:                    $dutyrosterturn_visitscheduleitem_name
+
+Athugasemd við stöðu:
+
+$staffstatusentry_comment
+
+Athugasemd við vakt:
+
+$dutyrosterturn_comment
+
+Vinsamlegast undirbúðu þig og/eða gerðu viðeigandi ráðstafanir.
+
+Takk fyrir!
+
+Þetta er sjálfvirkur tölvupóstur frá kerfinu (stofnaður: $generated_on); efni hans gæti verið úrelt. Ekki svara þessum pósti.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Tilvik: $instance_name

@@ -1,0 +1,41 @@
+Halló $user_identity_firstname,
+
+Notandaaðgangur þinn (${application.abbreviation}) hefur verið #if($new_user)stofnaður#{else}uppfærður#end.
+
+   • Notandanafn:   $user_name
+#if($local_auth_method)
+#if($new_user)
+   • Kerfisstjóri mun láta þig vita hvert lykilorðið er.
+#else
+   • Lykilorðið er óbreytt.
+#end
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
+   • Lykilorðið sem þú notar er MUG-lykilorðið þitt.
+#else
+   • Skráðu þig inn með „$auth_provider_name“ á innskráningarsíðunni.
+#end
+
+#if($new_user)
+Þegar þú skráir þig inn í fyrsta sinn skaltu slá inn lykilorðið sem kerfisstjórinn gaf þér sem áskilið „staðbundið lykilorð“.
+#else
+Þegar þú skráir þig inn næst skaltu slá inn núverandi lykilorð þitt sem áskilið „staðbundið lykilorð“.
+#end
+#end
+
+#if($new_user)
+Kerfið er aðgengilegt á síðunni hér fyrir neðan:
+
+   $http_base_url
+
+#end
+MIKILVÆGT: Aðgangurinn veitir þér aðgang að persónugreinanlegum upplýsingum um þátttakendur sem notendur rannsóknarsetursins „$user_department“ hafa skráð. Til að tryggja persónuvernd verður að halda innskráningarupplýsingum leyndum. Aldrei verður beðið um innskráningarupplýsingar í tölvupósti eða á öðrum netþjónum en „$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end“.
+
+Takk fyrir!
+
+Þetta er sjálfvirkur tölvupóstur frá kerfinu (stofnaður: $generated_on); efni hans gæti verið úrelt. Ekki svara þessum pósti.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Tilvik: $instance_name

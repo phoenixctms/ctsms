@@ -1,0 +1,26 @@
+Halló #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+
+Þetta er tilkynning um eftirfarandi atburð:
+
+   $type
+
+   • Búnaður:                 $maintenancescheduleitem_inventory_name
+   • Rannsóknarsetur búnaðar: $maintenancescheduleitem_inventory_department
+   • Flokkur búnaðar:         $maintenancescheduleitem_inventory_category
+
+   • Titill:                  „$notification.maintenanceScheduleItem.title“
+   • Tegund:                  $maintenancescheduleitem_type
+   • Dagsetning:              $maintenancescheduleitem_nextrecurrence
+
+   • Tengiliður fyrirtækis:   $maintenancescheduleitem_companycontact_name
+
+Vinsamlegast undirbúðu þig og/eða gerðu viðeigandi ráðstafanir.
+
+Takk fyrir!
+
+Þetta er sjálfvirkur tölvupóstur frá kerfinu (stofnaður: $generated_on); efni hans gæti verið úrelt. Ekki svara þessum pósti.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Tilvik: $instance_name

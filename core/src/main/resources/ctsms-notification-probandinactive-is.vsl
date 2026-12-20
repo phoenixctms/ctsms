@@ -1,0 +1,25 @@
+Halló, starfsmaður rannsóknarsetursins $probandstatusentry_proband_department,
+
+Þetta er tilkynning um eftirfarandi atburð:
+
+   $type
+
+   • Þátttakandi:                 #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+
+   • Rannsóknarsetur þátttakanda: $probandstatusentry_proband_department
+   • Flokkur þátttakanda:         $probandstatusentry_proband_category
+
+   • Tegund:                      $probandstatusentry_type
+   • Frá:                         $probandstatusentry_start
+   • Til:                         $probandstatusentry_stop
+
+Vinsamlegast undirbúðu þig og/eða gerðu viðeigandi ráðstafanir.
+
+Takk fyrir!
+
+Þetta er sjálfvirkur tölvupóstur frá kerfinu (stofnaður: $generated_on); efni hans gæti verið úrelt. Ekki svara þessum pósti.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Tilvik: $instance_name

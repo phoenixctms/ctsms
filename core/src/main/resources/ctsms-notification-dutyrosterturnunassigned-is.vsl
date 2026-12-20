@@ -1,0 +1,40 @@
+Halló $staff_firstname,
+
+Þetta er tilkynning um eftirfarandi atburð:
+
+   $type
+
+   • Rannsókn:       $dutyrosterturn_trial_name
+   • Vakt frá:       $dutyrosterturn_start
+   • Vakt til:       $dutyrosterturn_stop
+
+   • Dagatal:        $dutyrosterturn_calendar
+   • Titill vaktar:  $dutyrosterturn_title
+   • Heimsókn:       $dutyrosterturn_visitscheduleitem_name
+
+   • Nýr starfsmaður: $dutyrosterturn_staff_name
+#if($notification.dutyRosterTurn.selfAllocatable)
+   • Sjálfsúthlutun möguleg.
+#else
+   • Engin sjálfsúthlutun.
+#end
+
+   • Breytt af:      #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+
+
+Athugasemd við vakt:
+
+$dutyrosterturn_comment
+
+Vaktaúthlutanir eru bindandi og geta breyst þar til þær hafa verið endanlega festar. Uppfært yfirlit er aðgengilegt á síðunni hér fyrir neðan:
+
+   $http_base_url/trial/dutyRosterSchedule.jsf
+
+Takk fyrir!
+
+Þetta er sjálfvirkur tölvupóstur frá kerfinu (stofnaður: $generated_on); efni hans gæti verið úrelt. Ekki svara þessum pósti.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Tilvik: $instance_name

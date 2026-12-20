@@ -1,0 +1,26 @@
+Halló, meðlimur rannsóknarteymis rannsóknarinnar $visitscheduleitem_trial_name eða starfsmaður rannsóknarsetursins $visitscheduleitem_trial_department,
+
+Þetta er tilkynning um eftirfarandi atburð:
+
+   $type
+
+   • Rannsókn:      $visitscheduleitem_trial_name
+   • Heimsókn:      $visitscheduleitem_name
+   • Heimsókn frá:  $visitscheduleitem_start
+   • Heimsókn til:  $visitscheduleitem_stop
+#if($notification.proband)
+
+   • Þátttakandi:   #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+#end
+
+Vinsamlegast undirbúðu þig og/eða gerðu viðeigandi ráðstafanir.
+
+Takk fyrir!
+
+Þetta er sjálfvirkur tölvupóstur frá kerfinu (stofnaður: $generated_on); efni hans gæti verið úrelt. Ekki svara þessum pósti.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Tilvik: $instance_name

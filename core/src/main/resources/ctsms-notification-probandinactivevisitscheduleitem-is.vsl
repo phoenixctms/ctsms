@@ -1,0 +1,30 @@
+Halló, meðlimur rannsóknarteymis rannsóknarinnar $visitscheduleitem_trial_name eða starfsmaður rannsóknarsetursins $probandstatusentry_proband_department,
+
+Þetta er tilkynning um eftirfarandi atburð:
+
+   $type
+
+   • Þátttakandi:                 #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+
+   • Rannsóknarsetur þátttakanda: $probandstatusentry_proband_department
+   • Flokkur þátttakanda:         $probandstatusentry_proband_category
+
+   • Tegund stöðu:                $probandstatusentry_type
+   • Staða frá:                   $probandstatusentry_start
+   • Staða til:                   $probandstatusentry_stop
+
+   • Rannsókn:                    $visitscheduleitem_trial_name
+   • Heimsókn:                    $visitscheduleitem_name
+   • Heimsókn frá:                $visitscheduleitem_start
+   • Heimsókn til:                $visitscheduleitem_stop
+
+Vinsamlegast undirbúðu þig og/eða gerðu viðeigandi ráðstafanir.
+
+Takk fyrir!
+
+Þetta er sjálfvirkur tölvupóstur frá kerfinu (stofnaður: $generated_on); efni hans gæti verið úrelt. Ekki svara þessum pósti.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Tilvik: $instance_name

@@ -1,0 +1,28 @@
+Halló, næsti yfirmaður starfsmannsins $staffstatusentry_staff_name,
+
+Þetta er tilkynning um eftirfarandi atburð:
+
+   $type
+
+   • Starfsmaður:                 $staffstatusentry_staff_name
+   • Rannsóknarsetur starfsmanns: $staffstatusentry_staff_department
+   • Flokkur starfsmanns:         $staffstatusentry_staff_category
+
+   • Tegund:                      $staffstatusentry_type
+   • Frá:                         $staffstatusentry_start
+   • Til:                         $staffstatusentry_stop
+
+Athugasemd:
+
+$staffstatusentry_comment
+
+Vinsamlegast undirbúðu þig og/eða gerðu viðeigandi ráðstafanir.
+
+Takk fyrir!
+
+Þetta er sjálfvirkur tölvupóstur frá kerfinu (stofnaður: $generated_on); efni hans gæti verið úrelt. Ekki svara þessum pósti.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Tilvik: $instance_name
