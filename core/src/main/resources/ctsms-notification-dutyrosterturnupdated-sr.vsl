@@ -1,0 +1,40 @@
+Poštovani/Poštovana $staff_firstname,
+
+Ovo je obaveštenje o sledećem događaju:
+
+   $type
+
+   • Ispitivanje:    $dutyrosterturn_trial_name
+   • Smena od:       $dutyrosterturn_start
+   • Smena do:       $dutyrosterturn_stop
+
+   • Kalendar:       $dutyrosterturn_calendar
+   • Naziv smene:    $dutyrosterturn_title
+   • Poseta:         $dutyrosterturn_visitscheduleitem_name
+
+   • Osoblje:        $dutyrosterturn_staff_name
+#if($notification.dutyRosterTurn.selfAllocatable)
+   • Dostupno za samostalno preuzimanje.
+#else
+   • Bez samostalnog preuzimanja.
+#end
+
+   • Izmenio:        #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+
+
+Komentar smene:
+
+$dutyrosterturn_comment
+
+Dodeljene smene su obavezujuće i mogu se menjati dok konačno ne budu utvrđene. Ažuran pregled dostupan je na sledećoj stranici:
+
+   $http_base_url/trial/dutyRosterSchedule.jsf
+
+Hvala!
+
+Ovo je e-poruka koju je sistem automatski generisao $generated_on; njen sadržaj u međuvremenu može biti zastareo. Ne odgovarajte na ovu poruku.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanca: $instance_name

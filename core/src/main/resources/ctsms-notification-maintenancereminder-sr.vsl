@@ -1,0 +1,26 @@
+Poštovani/Poštovana #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+
+Ovo je obaveštenje o sledećem događaju:
+
+   $type
+
+   • Inventar:             $maintenancescheduleitem_inventory_name
+   • Centar inventara:     $maintenancescheduleitem_inventory_department
+   • Kategorija inv.:      $maintenancescheduleitem_inventory_category
+
+   • Naslov:               '$notification.maintenanceScheduleItem.title'
+   • Vrsta:                $maintenancescheduleitem_type
+   • Datum:                $maintenancescheduleitem_nextrecurrence
+
+   • Kontakt u kompaniji:  $maintenancescheduleitem_companycontact_name
+
+Molimo Vas da se pripremite i/ili preduzmete odgovarajuće mere.
+
+Hvala!
+
+Ovo je e-poruka koju je sistem automatski generisao $generated_on; njen sadržaj u međuvremenu može biti zastareo. Ne odgovarajte na ovu poruku.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanca: $instance_name

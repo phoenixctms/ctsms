@@ -1,0 +1,30 @@
+Poštovani člane tima ispitivanja $trial_name ili člane centra $trial_department,
+
+Ovo je obaveštenje o sledećem događaju:
+
+   $type
+
+   • Kod ispitivanja:     $trial_name
+   • Naslov ispitivanja:  $trial_title
+   • Centar ispitivanja:  $trial_department
+
+   • Status ispitivanja:  $trial_status
+#if($notification.trial.status.lockdown)
+   • Zaključavanje: nisu moguće dalje izmene ispitivanja i povezanih zapisa.
+#end
+#if(!$notification.trial.status.lockdown && $notification.trial.inquiryValueInputEnabled)
+   • Unos vrednosti upitnika je omogućen.
+#else
+   • Unos vrednosti upitnika je onemogućen.
+#end
+
+Molimo Vas da se pripremite i/ili preduzmete odgovarajuće mere.
+
+Hvala!
+
+Ovo je e-poruka koju je sistem automatski generisao $generated_on; njen sadržaj u međuvremenu može biti zastareo. Ne odgovarajte na ovu poruku.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanca: $instance_name
