@@ -1,0 +1,41 @@
+Hei $user_identity_firstname,
+
+Kontoen din i ${application.abbreviation} ble #if($new_user)opprettet#{else}endret#end.
+
+   • Brukernavn: $user_name
+#if($local_auth_method)
+#if($new_user)
+   • En administrator vil gi deg det faktiske passordet.
+#else
+   • Passordet er uendret.
+#end
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
+   • Passordet du skal bruke, er MUG-passordet ditt.
+#else
+   • Logg på med «$auth_provider_name» på påloggingssiden.
+#end
+
+#if($new_user)
+Når du logger på for første gang, angir du passordet du har fått fra administratoren, som det obligatoriske «lokale passordet».
+#else
+Når du logger på neste gang, angir du ditt nåværende passord som det obligatoriske «lokale passordet».
+#end
+#end
+
+#if($new_user)
+Systemet er tilgjengelig på siden nedenfor:
+
+   $http_base_url
+
+#end
+VIKTIG: Kontoen gir deg tilgang til å lese personidentifiserbare opplysninger om forsøkspersoner som er registrert av brukere ved utprøvingsstedet «$user_department». For å ivareta personvernet må påloggingsopplysningene holdes hemmelige. Du vil aldri bli bedt om å oppgi påloggingsopplysninger via e-post eller på andre servere enn «$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end».
+
+Takk!
+
+Dette er en systemgenerert e-post opprettet $generated_on, og innholdet kan være utdatert. Ikke svar på denne e-posten.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instans: $instance_name

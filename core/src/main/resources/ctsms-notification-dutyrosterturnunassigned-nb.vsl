@@ -1,0 +1,40 @@
+Hei $staff_firstname,
+
+Dette er et varsel om følgende hendelse:
+
+   $type
+
+   • Utprøving:      $dutyrosterturn_trial_name
+   • Vakt fra:       $dutyrosterturn_start
+   • Vakt til:       $dutyrosterturn_stop
+
+   • Kalender:       $dutyrosterturn_calendar
+   • Vakttittel:     $dutyrosterturn_title
+   • Besøk:          $dutyrosterturn_visitscheduleitem_name
+
+   • Nytt personale: $dutyrosterturn_staff_name
+#if($notification.dutyRosterTurn.selfAllocatable)
+   • Selvtildeling mulig.
+#else
+   • Ingen selvtildeling.
+#end
+
+   • Endret:         #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+
+
+Kommentar til vakten:
+
+$dutyrosterturn_comment
+
+Vakttildelinger er bindende og kan endres inntil de er endelig fastlåst. Den oppdaterte oversikten finner du på siden nedenfor:
+
+   $http_base_url/trial/dutyRosterSchedule.jsf
+
+Takk!
+
+Dette er en systemgenerert e-post opprettet $generated_on, og innholdet kan være utdatert. Ikke svar på denne e-posten.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instans: $instance_name

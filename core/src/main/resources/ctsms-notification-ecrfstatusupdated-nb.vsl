@@ -1,0 +1,46 @@
+Hei teammedlem i utprøvingen $ecrfstatusentry_listentry_trial_name eller medlem av utprøvingsstedet $ecrfstatusentry_listentry_trial_department,
+
+Dette er et varsel om følgende hendelse:
+
+   $type
+
+   • Utprøving:            $ecrfstatusentry_listentry_trial_name
+   • Utprøvingssted:       $ecrfstatusentry_listentry_trial_department
+   • Forsøksperson:        #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+
+   • eCRF:                 $ecrf_repeat_name
+#if($notification.ecrfStatusEntry.listEntry.group)
+   • Forsøkspersongruppe:  $notification.ecrfStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfStatusEntry.visit)
+   • Besøk:                $notification.ecrfStatusEntry.visit.title
+#end
+
+   • eCRF-status:          $ecrfstatusentry_status
+#if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
+   • Inndatavalidering:    $ecrfstatusentry_validationresponsemsg
+   • Valideringstidspunkt: $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
+   • $ecrfstatusentry_validationresponsemsg
+   • Tidsstempel:          $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
+   • Inndatavalidering venter.
+#end
+
+   • Endret:               #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+
+
+#if(!$notification.ecrfStatusEntry.status.done)
+Fortsett med de neste trinnene for å fullføre dataregistreringen i eCRF-en.
+#else
+Dataregistreringen i eCRF-en er fullført.
+#end
+
+Takk!
+
+Dette er en systemgenerert e-post opprettet $generated_on, og innholdet kan være utdatert. Ikke svar på denne e-posten.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instans: $instance_name

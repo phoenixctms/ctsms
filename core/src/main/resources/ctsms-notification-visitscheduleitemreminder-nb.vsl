@@ -1,0 +1,26 @@
+Hei teammedlem i utprøvingen $visitscheduleitem_trial_name eller medlem av utprøvingsstedet $visitscheduleitem_trial_department,
+
+Dette er et varsel om følgende hendelse:
+
+   $type
+
+   • Utprøving:     $visitscheduleitem_trial_name
+   • Besøk:         $visitscheduleitem_name
+   • Besøk fra:     $visitscheduleitem_start
+   • Besøk til:     $visitscheduleitem_stop
+#if($notification.proband)
+
+   • Forsøksperson: #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+#end
+
+Forbered og/eller iverksett nødvendige tiltak.
+
+Takk!
+
+Dette er en systemgenerert e-post opprettet $generated_on, og innholdet kan være utdatert. Ikke svar på denne e-posten.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instans: $instance_name
