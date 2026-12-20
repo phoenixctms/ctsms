@@ -1,0 +1,181 @@
+# English term | Maltese term(s) | note on usage (gender m./f., plural, article, when to keep the English word)
+# Language: standard Maltese in the official orthography (Kunsill Nazzjonali tal-Ilsien Malti), Microsoft Maltese UI wording; clinical-trial terms as in the Maltese text of EU Reg. 536/2014 ("prova klinika", "suġġett", "sponsor", "investigatur"). Use ċ ġ ħ ż and għ / ie correctly; never write c/g/h/z for them.
+# Form of address: buttons and menu entries use ONE form, the singular imperative as in Microsoft Maltese ("Issejvja", "Ħassar", "Żid", "Iftaħ", "Agħlaq", "Ikkanċella", "Agħżel", "Fittex"). Never plural imperatives ("Issejvjaw", "Agħżlu").
+# UI texts address the user in the singular ("int") like Microsoft Maltese: "Trid tassew tħassar dan ir-rekord?", "Daħħal il-password.", "Jekk jogħġbok agħżel prova." Tooltips that describe a button prefer the neutral third person: "Din il-buttuna tiftaħ il-prova." Notification e-mails stay polite: greeting "Għażiż/Għażiża" or "Sur/Sinjura", "Jekk jogħġbok ...", "Grazzi", no slang or contractions.
+# Article: il- before most consonants; assimilated before sun letters ċ d n r s t x ż z: iċ-, id-, in-, ir-, is-, it-, ix-, iż-, iz- ("is-suġġett", "iż-żjara", "it-tfittxija", "ir-rekord", "id-data"); l- before vowels and silent għ/h ("l-utent", "l-għażla", "l-ID"); prosthetic i before clusters ("l-istatus", "l-iskrinjar", "l-iskeda", "l-ispejjeż"). Prepositions fuse with the article: tal-/tas-/taż-, fil-/fis-, mal-, bil-, għall-/għas-, mill-, lill-, sal-; after a vowel the article loses its i ("u l-prova", "minn fuq il-...").
+# Placeholders: NEVER put an article, an article-fused preposition (tal-, fil-, għall-...) or a possessive/pronoun suffix directly onto {0}, {name} or $variable: "il-{0}", "tal-{0}", "fil-{0}", "{0}tu" are forbidden (the inserted value cannot assimilate). Put a noun before the value: "il-prova {0}", "tas-suġġett {0}", "fil-prova {0}", "lill-utent {0}", or use a label: "prova: {0}", "ID: {0}", "{0} (prova)". Prepositions without article are fine before a value: "ta'' {0}" (MF), "minn {0}", "għal {0}", "ma'' {0}", "b''{0}" is forbidden too (write "bi {0}" / "permezz ta'' {0}").
+# Apostrophes: Maltese has many (ta', ma', sa', b', x', Erġa', Tella'). In MF items (texts with {0}-style placeholders or with '' in the EN) EVERY apostrophe is doubled: ta'', ma'', b''. In all other items a single apostrophe. Use the ASCII apostrophe ' only, never ’.
+# Numbers: 2-10 take the plural ("3 żjarat"), 11 and more the singular with -il ("11-il żjara"); with a {0} count use a label construction ("Żjarat: {0}") or the plural in choice patterns: {1,choice,0#l-ebda pass|1#pass wieħed|1<{1,number,integer} passi}. Count labels with "(s)": write the plural noun, no brackets ("Korsijiet:", "Suġġetti magħżula:", "{0} prenotazzjonijiet" only if the number stands before it); never attach anything to the number.
+# Trailing colons stay ASCII ":" with no space before; keep "*:", " (", "..." exactly. Lowercase EN messages stay lowercase. Quotation marks: “...” or the EN ''{0}''.
+# Keep unchanged: Phoenix CTMS, Signup, Sign-Up, eCRF, ePRO, ID, PDF, CSV, XLS, JSON, REST, JWT, OTP, LDAP, SMTP, ICD-10, OPS, ATC, MIME, CC, BCC, Latin abbreviations (e.g. "eż." for "e.g." is Maltese; "i.e." = "jiġifieri").
+Phoenix CTMS | Phoenix CTMS | product name, never translate; no article attached ("is-sistema Phoenix CTMS" if an article is needed)
+clinical trial / trial | prova klinika / prova | f., pl. provi kliniċi / provi; "il-prova", "tal-prova", "fil-prova"; EU Reg. 536/2014 term; "prova" in all labels ("Isem tal-prova", "Status tal-prova"); "studju" only where EN says study; never "test", "esperiment"
+proband | suġġett | m., pl. suġġetti; "is-suġġett", "tas-suġġett", "lis-suġġett"; Reg. 536/2014 "suġġett" (individual taking part in a clinical trial); "Proband ID" = "ID tas-suġġett"; never "proband", "kandidat", "pazjent" (patient only where EN says patient); course participants = "parteċipant"; ATTENTION: e-mail "subject" is NOT suġġett here, see subject below
+site | sit | m., pl. siti; "is-sit", "tas-sit"; study site/centre ("sit tal-prova" in long texts); "site's password" = "il-password tas-sit"; never "dipartiment", "taqsima", "websajt"
+staff | persunal; persuna/organizzazzjoni; membru tal-persunal | module/list "il-persunal" (m., uncountable); one staff record = "persuna/organizzazzjoni"; staff member = "membru tal-persunal" (pl. membri tal-persunal)
+person / organisation | persuna / organizzazzjoni | both f.; pl. persuni / organizzazzjonijiet
+user | utent | m., pl. utenti; "l-utent", "tal-utent", "lill-utent"; account = "kont tal-utent" (pl. kontijiet)
+team member | membru tat-tim | m., pl. membri tat-tim; trial team = "tim tal-prova"; role = "rwol" (pl. rwoli); never "membru tal-grupp" (grupp is the proband group)
+investigator / study nurse / sponsor | investigatur / infermier/a tal-istudju / sponsor | principal investigator = "investigatur prinċipali"; "sponsor" as in Reg. 536/2014 (m., pl. sponsors); never "promotur"
+employee | impjegat | m., pl. impjegati; where EN says employee (staff flag); never "membru tal-persunal" there
+eCRF | eCRF | keep; treated as m., "l-eCRF", "tal-eCRF", "fl-eCRF"; plural "l-eCRFs"; where an inflectable noun is needed "il-formola eCRF" (f., pl. il-formoli eCRF)
+eCRF field | qasam tal-eCRF | m., pl. oqsma tal-eCRF; "field" is always "qasam" (Microsoft Maltese)
+eCRF section | sezzjoni tal-eCRF | f., pl. sezzjonijiet
+eCRF issue | talba għal kjarifika; talba għal kjarifika tal-eCRF | f., pl. talbiet għal kjarifika; data clarification request on an eCRF value; "it-talba għal kjarifika"; never "problema", "kwistjoni", "query", "mistoqsija" (that is the Queries type)
+Queries (eCRF issue type/column/queue, DE Rückfragen) | Mistoqsijiet; mistoqsija | f., pl. mistoqsijiet; the query issue type, its states ("mistoqsija ġdida", "mistoqsija magħluqa"), columns and queues; sub-type of talba għal kjarifika, so "talbiet għal kjarifika tal-eCRF (eż. validazzjoni tad-dħul, mistoqsijiet)"; input validation = "Validazzjoni tad-dħul"; annotation = "Annotazzjoni"; never "tfittxija" (search query)
+eCRF status | status tal-eCRF | status is always "status" (m., "l-istatus", pl. status invariant); status type = "tip ta' status" (MF "tip ta'' status")
+casebook / eCRF casebook | sett tal-eCRFs / sett tal-eCRFs tas-suġġett | m.; all eCRFs of one suġġett; "il-casebook" never; "Casebook PDF" = "PDF tas-sett tal-eCRFs"
+input field | qasam tad-dħul | m., pl. oqsma tad-dħul; reusable field definition; input = "dħul"
+selection set value | valur tal-għażla | m., pl. valuri tal-għażla; one option of a single/multiple choice field; "għażla" (f., pl. għażliet) acceptable in tooltips
+inquiry | kwestjonarju | m., pl. kwestjonarji; trial-specific form per suġġett outside visits; inquiry value = "tweġiba tal-kwestjonarju"; inquiry form = "formola tal-kwestjonarju"; NOT used for saved search queries
+proband list | lista tas-suġġetti | f., pl. listi tas-suġġetti; "fil-lista tas-suġġetti"
+proband list entry | entrata fil-lista tas-suġġetti | f., pl. entrati; short "entrata"; "entry" is always "entrata" (Microsoft Maltese)
+proband list attribute | attribut tal-lista tas-suġġetti | m., pl. attributi; never "karatteristika" (that is the tag)
+proband list status / enrollment status | status tal-iskrizzjoni | enroll = "iskrivi" (imperative "Iskrivi"), enrolled = "iskritt/iskritta", enrollment = "iskrizzjoni" (f.); status types = "tipi ta' status tal-iskrizzjoni"; inclusion/exclusion criteria = "kriterji ta' inklużjoni/esklużjoni"
+visit | żjara | f., pl. żjarat; "iż-żjara", "taż-żjara", "fiż-żjara"; screening visit = "żjara tal-iskrinjar"; never "viżta"
+visit schedule | skeda taż-żjarat | f.; "l-iskeda taż-żjarat", "fl-iskeda taż-żjarat"
+visit schedule item | element tal-iskeda taż-żjarat | m., pl. elementi; short "element"
+group (proband group) | grupp | m., pl. gruppi; trial arm = "fergħa" (f., pl. fergħat) only where EN says arm; "no group" = "l-ebda grupp"; "Group \ Visit" = "Grupp \ Żjara"
+token (visit / group / visit schedule item token, DE Kürzel) | abbrevjazzjoni | f., pl. abbrevjazzjonijiet; label "Abbrevjazzjoni"; the short code of a visit/group, NOT a security token; never "token", "kodiċi" (codes are randomization/trial codes), "ID"; mass mail recipient token = "identifikatur tad-destinatarju"; LLM tokens = "tokens"; OTP/JWT unchanged
+randomization | randomizzazzjoni | f.; randomize = "randomizza" (button "Randomizza"), randomized = "randomizzat/a"; randomization list = "lista ta' randomizzazzjoni"; randomization code = "kodiċi ta' randomizzazzjoni"; randomization mode = "modalità ta' randomizzazzjoni"
+stratification | stratifikazzjoni | f.; stratum = "stratu" (pl. strati); stratified randomization list = "lista ta' randomizzazzjoni stratifikata"; stratification tag = "karatteristika tal-istratifikazzjoni"
+unblinding / unblinded / code break | żvelar tal-għama / l-għama żvelat / ksur tal-kodiċi | m.; "Unblinding reason" = "Raġuni għaż-żvelar tal-għama"; "Unblind (code break)" = "Żvela l-għama (ksur tal-kodiċi)"; blinding of randomization data = "għama" (m., "l-għama"); never "dekriptaġġ", "kxif"
+blinded (proband) | psewdonimizzat | f. psewdonimizzata, pl. psewdonimizzati; suġġett record without names (alias/ID only), same as EN "pseudonymous" (GDPR Maltese "psewdonimizzazzjoni"); "<blinded>" = "<psewdonimizzat>"; never "mgħammad" here
+screening | skrinjar | m., "l-iskrinjar", "tal-iskrinjar"; screened = "skrinjat/a"
+timeline / timeline event | kronoloġija / avveniment tal-kronoloġija | f. "il-kronoloġija", "fil-kronoloġija" / m., pl. avvenimenti; short "avveniment"
+duty roster / duty roster turn | rota tax-xogħol / turn | f. "ir-rota tax-xogħol" / m., pl. turnijiet; duty and shift are both "turn" ("turn tax-xogħol"); shift summary = "sommarju tat-turnijiet"; never "dmir", "xift", "servizz"
+journal / journal entry | reġistru / entrata fir-reġistru | m., pl. reġistri / f., pl. entrati; change log and notes per record; never "ġurnal", "djarju", "protokoll"
+audit trail | traċċa tal-awditjar | f., "it-traċċa tal-awditjar"; eCRF data change history (GCP); never "audit trail"
+mass mail | email bil-massa | f., pl. emails bil-massa; e-mail = "email" (f., "l-email", pl. emails); recipient = "destinatarju" (pl. destinatarji); sending = "bgħit"
+course / course participation | kors / parteċipazzjoni f'kors | m., pl. korsijiet / f., pl. parteċipazzjonijiet (MF "f''kors"); participant = "parteċipant" (pl. parteċipanti)
+lecturer | lettur | m., pl. letturi
+CV (curriculum vitae) | CV | m., "is-CV", "fis-CV"; "Show in CV" = "Uri fis-CV"
+training record | rekord tat-taħriġ | m., pl. rekords tat-taħriġ; training = "taħriġ"
+inventory / booking | inventarju / prenotazzjoni | module "l-inventarju" (m.); an inventory item = "oġġett tal-inventarju" (m., pl. oġġetti tal-inventarju); booking = "prenotazzjoni" (f., pl. prenotazzjonijiet); never "riżerva", "ordni"
+maintenance | manutenzjoni | f.; maintenance schedule = "skeda tal-manutenzjoni"; maintenance item = "element tal-manutenzjoni"
+reimbursement / money transfer | rimborż / trasferiment ta' flus | m., pl. rimborżi / m., pl. trasferimenti ta' flus (MF "ta'' flus"); payments to suġġetti; "ħlas" (m., pl. ħlasijiet) where EN says payment
+booked / open (reimbursement) | kontabilizzat / pendenti | "Total booked+open" = "Total kontabilizzat+pendenti"; "open reimbursement" = "rimborż pendenti"; never "miftuħ", "riżervat", "imħallas" for these states
+asset / cost type (reimbursement, DE Posten) | tip ta' spiża | m., pl. tipi ta' spejjeż (MF "tip ta'' spiża"); "<no asset>" = "<l-ebda tip ta' spiża>"; never "assi", "proprjetà", "oġġett"
+tag (proband/staff/inventory/trial tag) | karatteristika | f., pl. karatteristiċi; "karatteristika tas-suġġett", "karatteristika tal-prova"; tag value = "valur tal-karatteristika"; never "tikketta", "dettall" ("Dettalji" = details)
+privacy consent | kunsens għall-privatezza | m.; "status tal-kunsens għall-privatezza"
+auto-delete | tħassir awtomatiku | m.; deadline = "skadenza tat-tħassir awtomatiku"; "pending for auto-delete" = "jistenna t-tħassir awtomatiku"
+permission profile | profil tal-permessi | m., pl. profili tal-permessi; permission = "permess" (pl. permessi)
+criteria / criterion / query (search) | kriterji / kriterju / tfittxija | m., pl. kriterji; "kriterju tat-tfittxija" where ambiguous; saved query = "tfittxija salvata" (f., pl. tfittxijiet salvati); never "kwestjonarju" (inquiry), "mistoqsija" (Queries issue type), "talba"
+criterion property | proprjetà tal-kriterju | f., pl. proprjetajiet
+tie (conjunction) / restriction (comparison operator) | konġunzjoni / operatur ta' tqabbil | f. / m. (MF "operatur ta'' tqabbil"); a database join in the agent prompts = "join (għaqda tat-tabelli)", joined row = "ringiela magħquda" (never "konġunzjoni", that is the tie)
+Query Builder / query designer / Query Agent | Bennej tat-tfittxija / bennej tat-tfittxija / Aġent tat-tfittxija | "Apply to query builder" = "Applika għall-bennej tat-tfittxija"; query label = "isem tat-tfittxija"
+job | kompitu | m., pl. kompiti; "kompitu fl-isfond" where ambiguous; never "xogħol", "job"
+notification | notifika | f., pl. notifiki
+reminder | tfakkira | f., pl. tfakkiriet; reminder period = "perjodu tat-tfakkira"
+file / hyperlink | fajl / link | m., pl. fajls / m., pl. links (Microsoft Maltese); "il-fajl", "il-link"
+signature (verify signature) | firma | f., pl. firem; sign = "iffirma", signed = "iffirmat/a"; button "Verify signature" = "Iċċekkja l-firma" (keeps "ivverifika" for eCRF verification)
+lockdown / locked | sakkar / imsakkar | noun "is-sakkar" (m.); adjective "imsakkar" (f. imsakkra, pl. imsakkrin); lock = "Sakkar", unlock = "Żblokka"; never "illokkjat"
+alias | alias | m., "l-alias", pl. aliases; pseudonym of a suġġett
+host / trusted hosts | host / hosts fdati | m.; "Locked (any host)" = "Imsakkar (kwalunkwe host)"; server = "server" only where EN says server
+Signup / Sign-Up | Signup / Sign-Up | product/site name: keep exactly as the EN spells it ("Signup" stays "Signup", "Sign-Up"/"sign-up" stays "Sign-Up"), never translate or inflect; put a noun before it: "il-portal Signup", "fil-portal Signup"
+Signup/ePRO portal | portal Signup/ePRO | m., pl. portali Signup/ePRO; "fil-portal Signup/ePRO"; "Signup/ePRO" kept literally
+Signup/ePRO settings | issettjar Signup/ePRO | m.; "fl-issettjar Signup/ePRO"; technical names (signup_instance_name, settings.yml, "Signup web app" = "applikazzjoni web Signup") kept
+self-registration | awtoreġistrazzjoni | f.
+timestamp | timbru tal-ħin | m., pl. timbri tal-ħin (Microsoft Maltese); "Real timestamp" = "Timbru tal-ħin reali"; "Save timestamp" = "Timbru tal-ħin tal-issejvjar"
+start / stop | Bidu / Tmiem | time-span labels "Start*:" = "Bidu*:", "Stop:" = "Tmiem:"; start/stop date = "data tal-bidu / data tat-tmiem"; as verbs (start a job) "Ibda / Waqqaf"
+start timestamp | timbru tal-ħin tal-bidu | "It-timbru tal-ħin tal-bidu huwa obbligatorju."
+N/A | mhux disponibbli | NOT AVAILABLE (absent): "Proband N/A" = "Suġġett mhux disponibbli", "Inventory N/A" = "Inventarju mhux disponibbli", "Staff N/A" = "Persunal mhux disponibbli"; after f. nouns "mhix disponibbli"; never "mhux applikabbli" (only where EN says not applicable); tight cells "–"
+# Recurring UI terms
+Click this button to ... | Din il-buttuna ... (3rd person) | "Click this button to open the trial." = "Din il-buttuna tiftaħ il-prova."; "Click to ..." = "Ikklikkja biex ..." ("Ikklikkja biex tiftaħ il-kalendarju."); button = "buttuna" (f., pl. buttuni)
+Are you sure ...? / Do you want to ...? | Trid tassew ...? | "Do you really want to delete this record?" = "Trid tassew tħassar dan ir-rekord?"
+Please enter / select ... | Jekk jogħġbok daħħal ... / agħżel ... | short prompts may drop "Jekk jogħġbok": "Daħħal il-password."; "Please leave a reason for deletion." = "Jekk jogħġbok ikteb raġuni għat-tħassir."
+save / saved | Issejvja / issejvjat | button "Issejvja"; "Saved value" = "Valur issejvjat"; saving = "issejvjar"; never "Salva", "Aħżen"
+delete / deleted / deletion reason | Ħassar / imħassar / raġuni għat-tħassir | deletion = "tħassir"; "Marked for deletion" = "Immarkat għat-tħassir"
+remove | Neħħi / imneħħi | remove from a list (vs. delete a record)
+add / added | Żid / miżjud |
+create / created | Oħloq / maħluq | "Create new trial" = "Oħloq prova ġdida"; "created by" = "maħluq minn"; "created" timestamp = "maħluq"
+edit / update / modified | Editja / Aġġorna / modifikat | "modified by" = "modifikat minn"; "cannot be changed" = "ma jistax jinbidel" (MF "ma jistax")
+open | Iftaħ | "Open eCRF as PDF" = "Iftaħ l-eCRF bħala PDF"
+close / cancel / apply / confirm | Agħlaq / Ikkanċella / Applika / Ikkonferma | confirmed = "ikkonfermat"; confirmation = "konferma"
+verify (eCRF) / confirm | Ivverifika, ivverifikat / Ikkonferma, ikkonfermat | eCRF verification and "sign-up (verified)" = "verifika / ivverifikat"; password/registration/e-mail confirmation = "konferma"
+pick / pick several / select | Agħżel / Agħżel diversi / Agħżel | "<select trial>" = "<agħżel prova>"; "Clear selected" = "Battal l-għażla"
+show / hide | Uri / Aħbi | "Show/hide table columns" = "Uri/aħbi l-kolonni tat-tabella"
+search / search results / filter | Fittex / riżultati tat-tfittxija / filtru | search (noun) = "tfittxija"; "Filter for ..." = "Iffiltra: ..."
+export / import | Esporta / Importa | nouns "esportazzjoni / importazzjoni" ("esportazzjoni XLS", "importazzjoni CSV")
+load / loading | Għabbi / qed jitgħabba | "Loading..." = "Qed jitgħabba..."; "Error loading trials" = "Żball fit-tagħbija tal-provi"
+upload / download | Tella' / Niżżel | nouns "tlugħ / tniżżil"; MF items "Tella''"; "Upload file" = "Tella' fajl"
+reset / refresh / clear | Irrisettja / Aġġorna / Battal | refresh a view = "Aġġorna"; never "Erġa' ssettja"
+copy / clone / print / send | Ikkopja / Ikklona / Ipprintja / Ibgħat | "Send e-mail" = "Ibgħat email"
+record (noun) | rekord | m., pl. rekords; any stored data set ("ir-rekord tas-suġġett"); "data" only where EN says data
+entry | entrata | f., pl. entrati (list/log entries); "element" for schedule items
+ID / external ID | ID / ID estern | m., "l-ID"; "Trial ID" = "ID tal-prova"; "with ID {0}" = "bl-ID {0}" (allowed: the article is on "ID", not on the placeholder)
+details | dettalji | "Trial details" = "Dettalji tal-prova"
+comment / title / name / description / reason | kumment / titlu / isem / deskrizzjoni / raġuni | first name = "isem", last name = "kunjom", zip code = "kodiċi postali", date of birth = "data tat-twelid", gender = "sess"
+date / due date / period / validity period | data / data tal-iskadenza / perjodu / perjodu ta' validità | date "data" (f., pl. dati); for EN "data" (information) prefer "data" only where unambiguous, else "informazzjoni"
+status / status type | status / tip ta' status |
+active / inactive | attiv / inattiv | f. attiva / inattiva
+... required / invalid ... | ... huwa obbligatorju / ... invalidu | lowercase messages stay lowercase: "file required" = "il-fajl huwa obbligatorju"; "invalid visit" = "żjara invalida"
+template / preset | mudell / issettjar predefinit | preset (input field, dialogs) = "issettjar predefinit" (m., pl. issettjar predefiniti); "Integer preset" = "Issettjar predefinit tan-numru sħiħ"; "Show in CV preset" = "Issettjar predefinit “Uri fis-CV”"
+sender / addressee / subject (e-mail) | mittent / destinatarju / suġġett tal-email | the e-mail subject is "suġġett tal-email" or "Suġġett tal-messaġġ" so it is never confused with the proband (suġġett); bare column "Subject" in mail contexts = "Suġġett tal-email"
+e-mail / password | email / password | f. "l-email" / f. "il-password"; e-mail address = "indirizz tal-email"
+calendar / preview | kalendarju / previżjoni |
+Page {0} of {1} | Paġna {0} minn {1} |
+optional: | fakultattiv: | keep the EN trailing ":" exactly
+(none) / <select ...> | (xejn) / <agħżel ...> | keep brackets
+yes / no | iva / le |
+# Settled decisions (cross-language consistency)
+Conflicts (collisions filter/column) | Sovrappożizzjonijiet | time overlaps of bookings/turns; tooltip "Jattiva l-kalkolu tas-sovrappożizzjonijiet tal-ħin (it-tweġiba ddum aktar)."; never "Kunflitti"
+originator (inventory status, DE Auftraggeber) | kummittent | m., pl. kummittenti; never "mittent" (sender) or "sponsor"
+proxy (responsible person) | sostitut | m., pl. sostituti; "Persuna responsabbli (sostitut)"; never "prokuratur", "proxy"
+beacon | beacon | keep; label "Beacon"; tooltip "beacon (beacon tal-web)"
+voucher | vawċer | m., pl. vawċers; never "kupun"
+sponsoring (type) | sponsorizzazzjoni / tip ta' sponsorizzazzjoni | f.
+charge | spejjeż (maintenance) / ħlas (eCRF) | "Total charge" (eCRF) = "Ħlas totali"; amount = "ammont"; "(in {0})" = "(munita: {0})" (never "f''{0}": the elided f' would sit on the placeholder)
+pay-off | saldu | m., pl. saldi; "Open pay-off" = "Iftaħ is-saldu"; a payoff record (money transfer) = "ħlas"/"rimborż"
+holidays / holiday shifts | btajjel pubbliċi / turnijiet tal-btajjel | festa (f., pl. festi) for single named feasts
+status item | entrata tal-istatus | f., pl. entrati tal-istatus; "entrata tal-istatus tal-inventarju"; N/A status item = "entrata tal-istatus “mhux disponibbli”"
+prefixed / postpositioned titles | titli qabel l-isem / titli wara l-isem | also in exception messages
+parent (inventory/staff/user/timeline event) | ġenitur | invariable after the noun (Microsoft Maltese "parent"): "Oġġett ġenitur tal-inventarju", "Utent ġenitur", "mill-utent ġenitur"; column "Parent" = "Ġenitur"; never "missier", "superjuri"
+form (repeatable eCRF, inquiry/proband list form) | formola | f., pl. formoli; "Żid formola", "formola tal-kwestjonarju", "formola tal-lista tas-suġġetti"
+mode (visit schedule) | modalità | f., pl. modalitajiet; "modalità tad-data"
+duty assigned / unassigned / self-allocation | turn assenjat / assenjazzjoni tat-turn ikkanċellata / awtoassenjazzjoni | "Assign duty to active person" = "Assenja t-turn lill-persuna attiva"
+allocable (staff) | assenjabbli | for turns; never "allokabbli"
+multiple occupancy | okkupazzjoni multipla | inventory and staff
+participation status | status tal-parteċipazzjoni |
+category | kategorija | f., pl. kategoriji; ICD-10/OPS code categories too
+certificate (course) | ċertifikat | m., pl. ċertifikati; "ċertifikat tal-kors"; keeps it apart from rekord tat-taħriġ
+visit appointments | appuntamenti taż-żjarat | appointment = "appuntament"; visit type = "tip ta' żjara"
+city name / street name / country name | belt / isem tat-triq / pajjiż | street = "triq"
+min./max. date, timestamp (input field) | data minima/massima, timbru tal-ħin minimu/massimu |
+rating | valutazzjoni |
+trial title | titlu tal-prova | trial name/code = "isem tal-prova"/"kodiċi tal-prova" as EN says
+progress (eCRF, sending) | progress | m.; "progress tal-eCRF", "progress tal-bgħit"
+validation error message | messaġġ ta' żball tal-validazzjoni |
+identity provider / authentication method | fornitur tal-identità / metodu ta' awtentikazzjoni |
+CC / BCC | CC / BCC | keep
+MIME type | tip MIME | upper case
+subject identification code list (SICL) | lista tal-kodiċijiet ta' identifikazzjoni tas-suġġetti |
+true / false in query agent prompts | true / false | literal values, the query parser reads only true/false ("true jew false"); never "veru/falz" there
+count labels "(s)" | plural noun, no brackets | "N item(s)" = plural ("Korsijiet: {0}", "{0} prenotazzjonijiet tal-inventarju"); "picked" lists = "Suġġetti magħżula:"; never an ending on the placeholder
+# Review decisions (consistency review of parts 01-27)
+enrollment status quotes | exact status type names | job descriptions/tooltips quote "prova għaddejja", "skrinjar OK", "skrinjar fallut", "kandidat", "aċċettazzjoni", "komplut", "IC iffirmat" exactly as ctsms-probandliststatustypes; formatted log = "reġistru formattjat"
+eCRF issue / Queries | talba għal kjarifika / Mistoqsijiet | kept: issue type Queries, its column/queue/sheet and six states use "mistoqsija"; eCRF issue always "talba għal kjarifika"; "''resolution'' state" quoted as “soluzzjoni” (status name)
+validation check | kontroll tal-validazzjoni | "failed validation check" = "kontroll tal-validazzjoni li falla" (pl. "kontrolli ... li fallew"); never "verifika tal-validazzjoni" (verifika = eCRF verification)
+query / Query Builder / Query Agent / criterion / property / tie / restriction | tfittxija / Bennej tat-tfittxija / Aġent tat-tfittxija / kriterju / proprjetà / konġunzjoni / operatur ta' tqabbil | checked, one rendering each; also in the agent prompts (JSON "restriction" field explained as "l-operatur ta' tqabbil")
+like operators in query agent prompts | “bħal” | the like/ilike restrictions are labelled "bħal (mhux sensittiv għall-ittri kbar/żgħar)" in ctsms-criterionrestrictions: prompts name them “bħal”, text fields compare with “bħal (mhux sensittiv għall-ittri kbar/żgħar)”
+criterion names in prompts | exact criterion labels | "Fil-lista tas-suġġetti tal-prova", "Kwestjonarju ta' prova partikolari", "Qasam tal-eCRF ta' prova partikolari", "Attribut tal-lista tas-suġġetti ta' prova partikolari", "dħul tal-għażla - valur", "valur tal-fajl - isem tal-fajl", "#Dijanjosijiet"; headings Titlu: / Deskrizzjoni: / Nota:
+diagnosis | dijanjosi | pl. dijanjosijiet; never "dijanjożi"
+default | predefinit | f. predefinita; "default / English" = "predefinit / Ingliż" everywhere; "system default" = "predefinit tas-sistema"; preset stays "issettjar predefinit" (input field preset value "valur predefinit")
+locale | lingwa | "invalid locale" = "lingwa invalida", "il-lingwa {0} mhix appoġġjata"; never "lokalità", "issettjar tal-lingwa"
+logon / login (noun) | login | m., pl. logins ("il-logins permessi", "Logins li fadal: {0}", "login falla"); verb "idħol"; button "Idħol"; never "aċċess", "dħul fis-sistema" for logons
+Multi-language (L10n) tab | Multilingwi (L10n) | adjective "multilingwi"; quotes of the tab use exactly "Multilingwi (L10n)"; never "B'diversi lingwi"
+dismiss / dismissed (reminder) | Warrab / imwarrab, imwarrba | maintenance and timeline event reminders alike; noun "twarrib"; never "Neħħi", "Imneħħija", "magħluq" for dismiss
+chart (eCRF chart) | grafika | f., pl. grafiki ("il-grafika", "grafika tal-eCRF maħluqa"); never "grafiku"/"grafiċi"
+blocking period | perjodu ta' imblukkar | one spelling "imblukkar" (pp. imblukkat); never "imblokkar", "blokk"
+CV position | pożizzjoni fis-CV | pl. pożizzjonijiet fis-CV; list position stays "pożizzjoni"
+unblinding user | Utent taż-żvelar tal-għama | like "Timbru tal-ħin taż-żvelar tal-għama"
+pay-off record / payoffs | ħlas / ħlasijiet | "Pay-off" document/button stays "saldu"; a payment that took place = "il-ħlas"
+account creator (bulk-processor job) | ħallieq tal-kontijiet (account creator) | English name kept in brackets for admins
+sign-up website | paġna web Sign-Up | never "websajt Sign-Up"
+picked lists | lowercase as EN | "suġġetti magħżula:", "parteċipanti magħżula:", "membri tat-tim magħżula:"
+"(es)/(s)" in messages | plural | "indirizzi tal-email", "ir-rimborżi diġà kontabilizzati/pendenti"; no "(i)" endings
+casebook blank | sett tal-eCRFs - vojta | "All eCRFs (casebook) - blank" = "L-eCRFs kollha (sett tal-eCRFs) - vojta"
+inquiry forms | formoli tal-kwestjonarju | never "formoli tal-kwestjonarji"
+proband group (templates) | grupp tas-suġġetti | e-mail templates use the UI term
+Coll. (collisions column) | Sovr. | abbreviates Sovrappożizzjonijiet (Conflicts/collisions): correct, kept
+Signup .po | public plain style | "Kwestjonarju" for the inquiry form and "kandidat" for candidate kept (match the UI EN terms); "Enquiries" footer = "Informazzjoni" (not "Mistoqsijiet", that is the Queries type); "the site below" in templates is a web page ("paġna"), kept

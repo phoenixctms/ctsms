@@ -1,0 +1,46 @@
+Għażiż membru tat-tim tal-prova $ecrfstatusentry_listentry_trial_name jew membru tas-sit $ecrfstatusentry_listentry_trial_department,
+
+din hija notifika għall-avveniment li ġej:
+
+   $type
+
+   • Prova:                           $ecrfstatusentry_listentry_trial_name
+   • Sit tal-prova:                   $ecrfstatusentry_listentry_trial_department
+   • Suġġett:                         #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+
+   • eCRF:                            $ecrf_repeat_name
+#if($notification.ecrfStatusEntry.listEntry.group)
+   • Grupp tas-suġġetti:              $notification.ecrfStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfStatusEntry.visit)
+   • Żjara:                           $notification.ecrfStatusEntry.visit.title
+#end
+
+   • Status tal-eCRF:                 $ecrfstatusentry_status
+#if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
+   • Validazzjoni tad-dħul:           $ecrfstatusentry_validationresponsemsg
+   • Timbru tal-ħin tal-validazzjoni: $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
+   • $ecrfstatusentry_validationresponsemsg
+   • Timbru tal-ħin:                  $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
+   • Validazzjoni tad-dħul pendenti.
+#end
+
+   • Modifikat minn:                  #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+
+
+#if(!$notification.ecrfStatusEntry.status.done)
+Jekk jogħġbok kompli bil-passi li jmiss biex tlesti d-dħul tad-data tal-eCRF.
+#else
+Id-dħul tad-data tal-eCRF tlesta.
+#end
+
+Grazzi!
+
+Din hija email iġġenerata mis-sistema fid-data u l-ħin $generated_on; il-kontenut tagħha seta' ma għadux aġġornat. Jekk jogħġbok tweġibx.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Istanza: $instance_name
