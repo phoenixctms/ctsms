@@ -2254,6 +2254,9 @@ end if;
 if get_database_version() < '010901053' then
 
   -- all decimals from REAL to DOUBLE PRECISION. The cast through text keeps the number as written: a direct cast makes 1.10000002384 of 1.1.
+  if current_setting('server_version_num')::int < 120000 then
+    raise exception 'PostgreSQL 12 or newer required: older versions round decimals in their text form';
+  end if;
   perform set_config('extra_float_digits', '1', true); -- the shortest exact text form of a real, whatever the server default is
   alter table INPUT_FIELD_VALUE
     alter column FLOAT_VALUE type double precision using FLOAT_VALUE::text::double precision;
