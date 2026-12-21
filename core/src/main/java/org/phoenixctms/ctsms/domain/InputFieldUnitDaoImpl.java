@@ -117,6 +117,15 @@ public class InputFieldUnitDaoImpl
 		if (fieldId != null) {
 			InputField field = this.getInputFieldDao().load(fieldId);
 			target.setField(field);
+			if (target.getId() != null) {
+				// an update evicts the original and loads the unit again: replace it, otherwise the field lists the unit twice
+				Iterator<InputFieldUnit> it = field.getUnits().iterator();
+				while (it.hasNext()) {
+					if (target.getId().equals(it.next().getId())) {
+						it.remove();
+					}
+				}
+			}
 			field.addUnits(target);
 		} else if (copyIfNull) {
 			InputField field = target.getField();

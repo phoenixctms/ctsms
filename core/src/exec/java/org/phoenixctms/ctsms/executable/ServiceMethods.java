@@ -137,8 +137,9 @@ public class ServiceMethods {
 					inOut.put("removed", ((Long) inOut.get("removed")) + 1l);
 				} catch (Exception e) {
 					Throwable cause = e.getCause();
-					if (cause instanceof ServiceException && ServiceExceptionCodes.PROBAND_RANDOMIZED_DELETE.equals(((ServiceException) cause).getErrorCode())) {
-						// marked before the randomization was locked, not a failure:
+					String errorCode = cause instanceof ServiceException ? ((ServiceException) cause).getErrorCode() : null;
+					if (ServiceExceptionCodes.PROBAND_RANDOMIZED_DELETE.equals(errorCode) || ServiceExceptionCodes.INPUT_FIELD_UNIT_IN_USE.equals(errorCode)) {
+						// marked before the randomization was locked or before a value was saved with the unit, not a failure:
 						sm.jobOutput.println(entityLabel + " ID " + CommonUtil.getEntityId(entity) + " skipped: " + cause.getMessage());
 					} else {
 						sm.jobOutput.println("error when removing " + entityLabel + " ID " + CommonUtil.getEntityId(entity) + ": " + CoreUtil.getStackTrace(e));

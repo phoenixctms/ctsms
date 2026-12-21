@@ -376,6 +376,9 @@ public class InputFieldServiceImpl
 		if (!InputFieldUnits.isUnitType(inputField.getFieldType())) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNITS_NOT_ALLOWED);
 		}
+		if (this.getProbandListEntryTagDao().getCountByFieldStratificationRandomize(inputField.getId(), null, true) > 0) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNITS_RANDOMIZE);
+		}
 		String value = unitIn.getValue();
 		if (CommonUtil.isEmptyString(value)) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNIT_VALUE_REQUIRED);

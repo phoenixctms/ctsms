@@ -1002,6 +1002,7 @@ public interface ServiceExceptionCodes {
 	public static final String INPUT_FIELD_FLOAT_LIMITS_OR_PRESET_PRECISION_EXCEEDED = "input_field_float_limits_or_preset_precision_exceeded";
 	public static final String INPUT_FIELD_LIMITS_WITH_UNITS = "input_field_limits_with_units";
 	public static final String INPUT_FIELD_UNITS_NOT_ALLOWED = "input_field_units_not_allowed";
+	public static final String INPUT_FIELD_UNITS_RANDOMIZE = "input_field_units_randomize";
 	public static final String WHITESPACE_INPUT_FIELD_UNIT_VALUE = "whitespace_input_field_unit_value";
 	public static final String WHITESPACE_INPUT_FIELD_UNIT_NAME = "whitespace_input_field_unit_name";
 	public static final String INPUT_FIELD_UNIT_VALUE_REQUIRED = "input_field_unit_value_required";

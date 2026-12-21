@@ -1986,6 +1986,10 @@ public class TrialServiceImpl
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.PROBAND_LIST_ENTRY_TAG_JS_VARIABLE_NAME_INVALID, listTagIn.getJsVariableName());
 			}
 		}
+		if (listTagIn.getRandomize() && InputFieldUnits.getUnits(field).size() > 0) {
+			// the randomization writes a code, not a measured value
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNITS_RANDOMIZE);
+		}
 		if (checkDeferredConstraints) {
 			checkProbandListEntryTagInputDeferredConstraints(listTagIn, trial, field);
 		}

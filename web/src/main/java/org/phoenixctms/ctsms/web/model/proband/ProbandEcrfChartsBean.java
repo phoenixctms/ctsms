@@ -935,13 +935,13 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		while (linesIt.hasNext()) {
 			Entry<String, ArrayList<Point>> line = linesIt.next();
 			ChartSeries series = new ChartSeries();
-			// the renderer writes the label into a javascript string as it is
+			// the renderer writes the label into a javascript string as it is, and the legend shows it as html
 			String label = labels.get(line.getKey());
 			String unitName = lineUnitNames.get(line.getKey());
 			if (!singleUnit && !CommonUtil.isEmptyString(unitName)) {
 				label = Messages.getMessage(MessageCodes.ECRF_CHART_UNIT_LABEL, label, unitName);
 			}
-			series.setLabel(WebUtil.quoteJSString(label, false));
+			series.setLabel(WebUtil.quoteJSString(WebUtil.escapeHtml(label), false));
 			// in the order of the dates; values at the same date stay in the order of visit, form and index
 			Collections.sort(line.getValue(), POINT_DATE_COMPARATOR);
 			Iterator<Point> pointsIt = line.getValue().iterator();
