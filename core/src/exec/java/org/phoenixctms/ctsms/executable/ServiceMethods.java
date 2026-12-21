@@ -23,6 +23,7 @@ import org.phoenixctms.ctsms.domain.ECRFDaoImpl;
 import org.phoenixctms.ctsms.domain.ECRFFieldDao;
 import org.phoenixctms.ctsms.domain.InputFieldDao;
 import org.phoenixctms.ctsms.domain.InputFieldSelectionSetValueDao;
+import org.phoenixctms.ctsms.domain.InputFieldUnitDao;
 import org.phoenixctms.ctsms.domain.InquiryDao;
 import org.phoenixctms.ctsms.domain.InventoryDao;
 import org.phoenixctms.ctsms.domain.MassMailDao;
@@ -73,6 +74,7 @@ import org.phoenixctms.ctsms.vo.ECRFPDFVO;
 import org.phoenixctms.ctsms.vo.ECRFStatusEntryVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
+import org.phoenixctms.ctsms.vo.InputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vo.InquiryOutVO;
 import org.phoenixctms.ctsms.vo.InventoryBookingsExcelVO;
 import org.phoenixctms.ctsms.vo.InventoryOutVO;
@@ -135,8 +137,9 @@ public class ServiceMethods {
 					inOut.put("removed", ((Long) inOut.get("removed")) + 1l);
 				} catch (Exception e) {
 					Throwable cause = e.getCause();
-					if (cause instanceof ServiceException && ServiceExceptionCodes.PROBAND_RANDOMIZED_DELETE.equals(((ServiceException) cause).getErrorCode())) {
-						// marked before the randomization was locked, not a failure:
+					String errorCode = cause instanceof ServiceException ? ((ServiceException) cause).getErrorCode() : null;
+					if (ServiceExceptionCodes.PROBAND_RANDOMIZED_DELETE.equals(errorCode) || ServiceExceptionCodes.INPUT_FIELD_UNIT_IN_USE.equals(errorCode)) {
+						// marked before the randomization was locked or before a value was saved with the unit, not a failure:
 						sm.jobOutput.println(entityLabel + " ID " + CommonUtil.getEntityId(entity) + " skipped: " + cause.getMessage());
 					} else {
 						sm.jobOutput.println("error when removing " + entityLabel + " ID " + CommonUtil.getEntityId(entity) + ": " + CoreUtil.getStackTrace(e));
@@ -209,6 +212,8 @@ public class ServiceMethods {
 	private InputFieldDao inputFieldDao;
 	@Autowired
 	private InputFieldSelectionSetValueDao inputFieldSelectionSetValueDao;
+	@Autowired
+	private InputFieldUnitDao inputFieldUnitDao;
 	@Autowired
 	private UserDao userDao;
 	@Autowired
@@ -291,6 +296,11 @@ public class ServiceMethods {
 	public void deleteSelectionSetValue(AuthenticationVO auth, Long id) throws Exception {
 		InputFieldSelectionSetValueOutVO selectionSetValue = inputFieldService.deleteSelectionSetValue(auth, id, false, true, null);
 		jobOutput.println("selection set value ID " + Long.toString(selectionSetValue.getId()) + " '" + selectionSetValue.getUniqueName() + "' removed");
+	}
+
+	public void deleteUnit(AuthenticationVO auth, Long id) throws Exception {
+		InputFieldUnitOutVO unit = inputFieldService.deleteUnit(auth, id, false, true, null);
+		jobOutput.println("input field unit ID " + Long.toString(unit.getId()) + " '" + unit.getUniqueName() + "' removed");
 	}
 
 	public void deleteStaff(AuthenticationVO auth, Long id) throws Exception {
@@ -642,7 +652,7 @@ public class ServiceMethods {
 		}
 		if (departmentId != null) {
 			// not owned by a department:
-			jobOutput.println("input fields, selection set values and criteria are not deleted for a department");
+			jobOutput.println("input fields, selection set values, input field units and criteria are not deleted for a department");
 			return count;
 		}
 		try {
@@ -651,6 +661,10 @@ public class ServiceMethods {
 		}
 		try {
 			count += performSelectionSetValueDeferredDelete(auth, remove);
+		} catch (AuthorisationException e) {
+		}
+		try {
+			count += performUnitDeferredDelete(auth, remove);
 		} catch (AuthorisationException e) {
 		}
 		try {
@@ -701,6 +715,10 @@ public class ServiceMethods {
 
 	public long performSelectionSetValueDeferredDelete(AuthenticationVO auth, boolean remove) throws Exception {
 		return performDeferredDelete(auth, remove, inputFieldSelectionSetValueDao, this, "deleteSelectionSetValue", "selection set value");
+	}
+
+	public long performUnitDeferredDelete(AuthenticationVO auth, boolean remove) throws Exception {
+		return performDeferredDelete(auth, remove, inputFieldUnitDao, this, "deleteUnit", "input field unit");
 	}
 
 	public long performStaffDeferredDelete(AuthenticationVO auth, Long departmentId, boolean remove) throws Exception {

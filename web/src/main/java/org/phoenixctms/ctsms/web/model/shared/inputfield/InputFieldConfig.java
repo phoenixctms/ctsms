@@ -55,6 +55,13 @@ public abstract class InputFieldConfig {
 		return isInputFieldType(InputFieldType.MULTI_LINE_TEXT);
 	}
 
+	/**
+	 * If the input field can have units.
+	 */
+	public final boolean isUnits() {
+		return isFloat() || isInteger() || isSingleLineText();
+	}
+
 	public final boolean isSelect() {
 		return isSelectOneDropdown() || isSelectOneRadio() || isSelectMany() || isAutocomplete() || isSketch() || isSelectMatrix();
 	}

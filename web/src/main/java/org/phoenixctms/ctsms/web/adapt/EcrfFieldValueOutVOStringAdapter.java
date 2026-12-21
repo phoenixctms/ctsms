@@ -6,6 +6,7 @@ import java.util.Date;
 import org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
+import org.phoenixctms.ctsms.vo.LightInputFieldUnitOutVO;
 
 public class EcrfFieldValueOutVOStringAdapter extends InputFieldValueStringAdapter<ECRFFieldValueOutVO> {
 
@@ -71,5 +72,10 @@ public class EcrfFieldValueOutVOStringAdapter extends InputFieldValueStringAdapt
 	@Override
 	protected Date getTimeValue(ECRFFieldValueOutVO value) {
 		return value.getTimeValue();
+	}
+
+	@Override
+	protected LightInputFieldUnitOutVO getUnit(ECRFFieldValueOutVO value) {
+		return value.getUnit();
 	}
 }

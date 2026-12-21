@@ -196,6 +196,7 @@ public final class L10nUtil {
 	private static String inputFieldSelectionSetValuesBundleBasename;
 	private static String inputFieldSelectionSetValueRowsBundleBasename;
 	private static String inputFieldSelectionSetValueColumnsBundleBasename;
+	private static String inputFieldUnitsBundleBasename;
 	private static String inputFieldValidationErrorMsgsBundleBasename;
 	private static String inputFieldTitlesBundleBasename;
 	private static String inputFieldTextPresetsBundleBasename;
@@ -720,6 +721,8 @@ public final class L10nUtil {
 					return inputFieldSelectionSetValueRowsBundleBasename;
 				case SELECTION_SET_VALUE_COLUMNS:
 					return inputFieldSelectionSetValueColumnsBundleBasename;
+				case INPUT_FIELD_UNIT_NAMES:
+					return inputFieldUnitsBundleBasename;
 				case ECRF_FIELD_SECTIONS:
 					return ecrfFieldSectionsBundleBasename;
 				case INQUIRY_CATEGORIES:
@@ -864,6 +867,10 @@ public final class L10nUtil {
 
 	public static String getInputFieldSelectionSetValueColumn(Locales locale, String l10nKey) {
 		return getOptionalInputFieldText(locale, l10nKey, inputFieldSelectionSetValueColumnsBundleBasename, DefaultMessages.INPUT_FIELD_SELECTEION_SET_VALUE_COLUMN);
+	}
+
+	public static String getInputFieldUnitName(Locales locale, String l10nKey) {
+		return CommonUtil.getString(l10nKey, getBundle(locale, inputFieldUnitsBundleBasename), DefaultMessages.INPUT_FIELD_UNIT_NAME);
 	}
 
 	public static String getInputFieldTextPreset(Locales locale, String l10nKey) {
@@ -1676,6 +1683,13 @@ public final class L10nUtil {
 			String inputFieldSelectionSetValueColumnsBundleBasename) {
 		L10nUtil.inputFieldSelectionSetValueColumnsBundleBasename = inputFieldSelectionSetValueColumnsBundleBasename;
 		getBundle(Locales.DEFAULT, inputFieldSelectionSetValueColumnsBundleBasename);
+	}
+
+	@Autowired(required = true)
+	public void setInputFieldUnitsBundleBasename(
+			String inputFieldUnitsBundleBasename) {
+		L10nUtil.inputFieldUnitsBundleBasename = inputFieldUnitsBundleBasename;
+		getBundle(Locales.DEFAULT, inputFieldUnitsBundleBasename);
 	}
 
 	@Autowired(required = true)

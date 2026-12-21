@@ -29,6 +29,7 @@ import org.phoenixctms.ctsms.vo.ECRFOutVO;
 import org.phoenixctms.ctsms.vo.ECRFProgressVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
+import org.phoenixctms.ctsms.vo.LightInputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryOutVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.VisitOutVO;
@@ -133,6 +134,11 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 		@Override
 		protected String getTextValue(ECRFFieldValueOutVO value) {
 			return value.getTextValue();
+		}
+
+		@Override
+		protected LightInputFieldUnitOutVO getUnit(ECRFFieldValueOutVO value) {
+			return value.getUnit();
 		}
 
 		@Override

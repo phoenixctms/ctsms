@@ -275,6 +275,7 @@
 							onkeyup="#{fieldInput.getEventJSCall('FieldCalculation.floatOnChange')}"
 							onchange="#{fieldInput.getEventJSCall('FieldCalculation.floatOnChange')}">
 							<f:converter converterId="ctsms.Double" />
+							<f:attribute name="floatPrecision" value="#{fieldInput.inputField.floatPrecision}" />
 							<p:ajax />
 						</p:inputText>
 						<p:tooltip
@@ -282,6 +283,26 @@
 							for="float#{index}">
 							<h:outputText value="#{fieldInput.tooltip}" escape="false" />
 						</p:tooltip>
+						<h:outputText rendered="#{fieldInput.unitLabel}"
+							styleClass="ctsms-inputfield-unit"
+							value="#{fieldInput.unitName}" />
+						<p:selectOneMenu id="unit#{index}"
+							widgetVar="#{fieldInput.unitWidgetVar}"
+							value="#{fieldInput.unitId}"
+							label="#{fieldInput.label}"
+							rendered="#{fieldInput.unitDropdown}"
+							disabled="#{!enabled or (fieldInput.disabled and facesContext.currentPhaseId.ordinal eq 6)}"
+							styleClass="ctsms-control-unit"
+							onkeyup="#{fieldInput.unitEventJSCall}"
+							onchange="#{fieldInput.unitEventJSCall}">
+							<f:converter converterId="ctsms.ID" />
+							<f:selectItem itemLabel="#{labels.no_selection_label}"
+								itemValue="#{applicationScopeBean.noSelectionValue}" />
+							<f:selectItems value="#{fieldInput.unitItems}"
+								var="selectItem" itemLabel="#{selectItem.label}"
+								itemValue="#{selectItem.value}" />
+							<p:ajax />
+						</p:selectOneMenu>
 						<p:calendar id="date#{index}" widgetVar="#{fieldInput.widgetVar}"
 							value="#{fieldInput.dateValue}" label="#{fieldInput.label}"
 							rendered="#{fieldInput.date}"

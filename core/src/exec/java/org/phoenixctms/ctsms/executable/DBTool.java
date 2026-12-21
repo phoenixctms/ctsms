@@ -872,6 +872,22 @@ public class DBTool {
 					if (dbTool.testForced(line, "DB will be modified - selection set values will be deleted!")) {
 						sendEmail = dbTool.getServiceMethods().performSelectionSetValueDeferredDelete(getAuthenticationOptionValue(line), true) > 0l;
 					}
+				} else if (line.hasOption(DBToolOptions.DELETE_INPUT_FIELD_UNIT_OPT)) {
+					job = getTaskAndLockProcess(DBToolOptions.DELETE_INPUT_FIELD_UNIT_OPT, line);
+					dbTool.getJobOutput().printPrelude(job);
+					if (dbTool.testForced(line, "DB will be modified - input field unit will be deleted!")) {
+						AuthenticationVO auth = getAuthenticationOptionValue(line);
+						Iterator<Long> it = getIdsOptionValue(line, true).iterator();
+						while (it.hasNext()) {
+							dbTool.getServiceMethods().deleteUnit(auth, it.next());
+						}
+					}
+				} else if (line.hasOption(DBToolOptions.PERFORM_INPUT_FIELD_UNIT_DEFERRED_DELETE_OPT)) {
+					job = getTaskAndLockProcess(DBToolOptions.PERFORM_INPUT_FIELD_UNIT_DEFERRED_DELETE_OPT, line);
+					dbTool.getJobOutput().printPrelude(job);
+					if (dbTool.testForced(line, "DB will be modified - input field units will be deleted!")) {
+						sendEmail = dbTool.getServiceMethods().performUnitDeferredDelete(getAuthenticationOptionValue(line), true) > 0l;
+					}
 				} else if (line.hasOption(DBToolOptions.DELETE_CRITERIA_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.DELETE_CRITERIA_OPT, line);
 					dbTool.initJob(line).printPrelude(job);

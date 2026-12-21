@@ -73,6 +73,7 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		private ArrayList<Color> seriesColors = new ArrayList<Color>();
 		private Double minY;
 		private Double maxY;
+		private String yAxisLabel;
 		private boolean decimal;
 		private boolean days = true;
 		private boolean timeOfDay = true;
@@ -115,6 +116,13 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 
 		public String getSeriesColors() {
 			return WebUtil.getSeriesColors(seriesColors);
+		}
+
+		/**
+		 * The unit of the values.
+		 */
+		public String getUnitLabel() {
+			return yAxisLabel;
 		}
 
 		public TimelineModel getTimelineModel() {
@@ -307,11 +315,11 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 			if (!CommonUtil.isEmptyString(value.getSelectionValueNames())) {
 				return value.getSelectionValueNames();
 			} else if (!CommonUtil.isEmptyString(value.getTextValue())) {
-				return value.getTextValue();
+				return CommonUtil.appendUnit(value.getTextValue(), value.getUnitName());
 			} else if (value.getFloatValue() != null) {
-				return value.getFloatValue().toString();
+				return CommonUtil.appendUnit(value.getFloatValue().toString(), value.getUnitName());
 			} else if (value.getLongValue() != null) {
-				return value.getLongValue().toString();
+				return CommonUtil.appendUnit(value.getLongValue().toString(), value.getUnitName());
 			}
 		}
 		return null;
@@ -852,6 +860,8 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 		// by eCRF field and visit or form: two fields may have the same title
 		LinkedHashMap<String, ArrayList<Point>> lines = new LinkedHashMap<String, ArrayList<Point>>();
 		HashMap<String, String> labels = new HashMap<String, String>();
+		HashMap<String, String> lineUnitNames = new HashMap<String, String>();
+		HashSet<String> unitNames = new HashSet<String>();
 		Date first = null;
 		Date last = null;
 		Double min = null;
@@ -886,11 +896,17 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 					}
 					label += Messages.getMessage(MessageCodes.ECRF_CHART_FORM_LABEL, Long.toString(value.getRepeatIndex() + 1l));
 				}
+				// values in different units are not comparable: one line per unit
+				if (value.getUnitId() != null) {
+					key += ":unit" + value.getUnitId();
+				}
+				unitNames.add(value.getUnitName());
 				ArrayList<Point> line = lines.get(key);
 				if (line == null) {
 					line = new ArrayList<Point>();
 					lines.put(key, line);
 					labels.put(key, label);
+					lineUnitNames.put(key, value.getUnitName());
 				}
 				Date clientDate = x.getClientDate();
 				// the renderer writes the x value into a javascript array as it is
@@ -908,13 +924,24 @@ public class ProbandEcrfChartsBean extends ManagedBeanBase {
 			return;
 		}
 		chart.lineModel = new CartesianChartModel();
+		// the unit all values have in common is shown at the y axis, different ones in the legend
+		boolean singleUnit = unitNames.size() == 1;
+		if (singleUnit && !CommonUtil.isEmptyString(unitNames.iterator().next())) {
+			// the renderer writes the label into a javascript string as it is, and the axis shows it as html
+			chart.yAxisLabel = WebUtil.quoteJSString(WebUtil.escapeHtml(unitNames.iterator().next()), false);
+		}
 		Iterator<Color> colorsIt = CommonUtil.getCircularIterator(java.util.Arrays.asList(SERIES_COLORS));
 		Iterator<Entry<String, ArrayList<Point>>> linesIt = lines.entrySet().iterator();
 		while (linesIt.hasNext()) {
 			Entry<String, ArrayList<Point>> line = linesIt.next();
 			ChartSeries series = new ChartSeries();
-			// the renderer writes the label into a javascript string as it is
-			series.setLabel(WebUtil.quoteJSString(labels.get(line.getKey()), false));
+			// the renderer writes the label into a javascript string as it is, and the legend shows it as html
+			String label = labels.get(line.getKey());
+			String unitName = lineUnitNames.get(line.getKey());
+			if (!singleUnit && !CommonUtil.isEmptyString(unitName)) {
+				label = Messages.getMessage(MessageCodes.ECRF_CHART_UNIT_LABEL, label, unitName);
+			}
+			series.setLabel(WebUtil.quoteJSString(WebUtil.escapeHtml(label), false));
 			// in the order of the dates; values at the same date stay in the order of visit, form and index
 			Collections.sort(line.getValue(), POINT_DATE_COMPARATOR);
 			Iterator<Point> pointsIt = line.getValue().iterator();

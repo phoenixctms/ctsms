@@ -141,6 +141,7 @@ import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.EcrfChartDefinition;
 import org.phoenixctms.ctsms.util.InputFieldL10nKeyUsage;
 import org.phoenixctms.ctsms.util.InputFieldL10nTextUtil;
+import org.phoenixctms.ctsms.util.InputFieldUnits;
 import org.phoenixctms.ctsms.util.JavaScriptCompressor;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
@@ -305,6 +306,7 @@ public class TrialServiceImpl
 				out.setInquiry(inquiryVO);
 				InputFieldOutVO inputField = inquiryVO.getField();
 				if (inputField != null) {
+					out.setUnit(CommonUtil.getInputFieldUnit(inputField, in.getUnitId()));
 					HashSet<Long> ids = new HashSet<Long>(in.getSelectionValueIds());
 					Iterator<InputFieldSelectionSetValueOutVO> it = inputField.getSelectionSetValues().iterator();
 					while (it.hasNext()) {
@@ -692,6 +694,7 @@ public class TrialServiceImpl
 			//	ecrfFieldValueIn = ServiceUtil.createPresetEcrfFieldInValue(ecrfField, listEntry.getId(), visit != null ? visit.getId() : null, ecrfFieldValueIn.getIndex(),
 			//			this.getInputFieldSelectionSetValueDao());
 			//}
+			ecrfFieldValueIn = ServiceUtil.resolveInputFieldUnit(ecrfFieldValueIn, ecrfField.getField(), null);
 			checkEcrfFieldValueInputUnlockedForFieldStatus(ecrfFieldValueIn, ecrfStatusEntry, visit, ecrfField);
 			checkEcrfFieldValueInput(ecrfFieldValueIn, null, ecrfStatusEntry, ecrfField);
 			ServiceUtil.addAutocompleteSelectionSetValue(ecrfField.getField(), ecrfFieldValueIn.getTextValue(), now, user, this.getInputFieldSelectionSetValueDao(),
@@ -729,6 +732,7 @@ public class TrialServiceImpl
 							ecrfFieldValueIn.getIndex()))) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.ENTITY_WAS_MODIFIED_SINCE, originalEcrfFieldValue.getModifiedUser().getName());
 			}
+			ecrfFieldValueIn = ServiceUtil.resolveInputFieldUnit(ecrfFieldValueIn, ecrfField.getField(), originalEcrfFieldValue.getValue());
 			if (//!ecrfField.isDisabled()
 				//	&& 
 			(!CommonUtil.isEmptyString(ecrfFieldValueIn.getReasonForChange())
@@ -818,6 +822,7 @@ public class TrialServiceImpl
 			//if (listEntryTag.isDisabled()) {
 			//	probandListEntryTagValueIn = ServiceUtil.createPresetProbandListEntryTagInValue(listEntryTag, listEntry.getId(), this.getInputFieldSelectionSetValueDao());
 			//}
+			probandListEntryTagValueIn = ServiceUtil.resolveInputFieldUnit(probandListEntryTagValueIn, listEntryTag.getField(), null);
 			checkProbandListEntryTagValueInput(probandListEntryTagValueIn, null, listEntry, listEntryTag);
 			ServiceUtil.addAutocompleteSelectionSetValue(listEntryTag.getField(), probandListEntryTagValueIn.getTextValue(), now, user, this.getInputFieldSelectionSetValueDao(),
 					journalEntryDao);
@@ -848,6 +853,7 @@ public class TrialServiceImpl
 			}
 		} else {
 			ProbandListEntryTagValue originalListEntryTagValue = CheckIDUtil.checkProbandListEntryTagValueId(id, probandListEntryTagValueDao);
+			probandListEntryTagValueIn = ServiceUtil.resolveInputFieldUnit(probandListEntryTagValueIn, listEntryTag.getField(), originalListEntryTagValue.getValue());
 			if (//!listEntryTag.isDisabled()
 				//	&& 
 			!ServiceUtil.probandListEntryTagValueEquals(probandListEntryTagValueIn, originalListEntryTagValue.getValue(), force)) {
@@ -1612,10 +1618,12 @@ public class TrialServiceImpl
 		InputFieldDao inputFieldDao = this.getInputFieldDao();
 		InputField inputField = ecrfField.getField();
 		inputFieldDao.lock(inputField, ServiceUtil.getInputFieldValueLockMode(inputField)); // shared, like the up-front lock of the value save
+		ServiceUtil.checkInputFieldUnit(inputField, ecrfFieldValueIn.getUnitId(), ecrfFieldValueIn.getTextValue(), ecrfFieldValueIn.getLongValue(), ecrfFieldValueIn.getFloatValue(), originalValue,
+				inputFieldDao, this.getInputFieldUnitDao());
 		ServiceUtil.checkInputFieldTextValue(inputField, ecrfField.isOptional(), ecrfFieldValueIn.getTextValue(), inputFieldDao, this.getInputFieldSelectionSetValueDao());
 		ServiceUtil.checkInputFieldBooleanValue(inputField, ecrfField.isOptional(), ecrfFieldValueIn.getBooleanValue(), inputFieldDao);
-		ServiceUtil.checkInputFieldLongValue(inputField, ecrfField.isOptional(), ecrfFieldValueIn.getLongValue(), inputFieldDao);
-		ServiceUtil.checkInputFieldFloatValue(inputField, ecrfField.isOptional(), ecrfFieldValueIn.getFloatValue(), inputFieldDao);
+		ServiceUtil.checkInputFieldLongValue(inputField, ecrfField.isOptional(), ecrfFieldValueIn.getLongValue(), ecrfFieldValueIn.getUnitId(), inputFieldDao);
+		ServiceUtil.checkInputFieldFloatValue(inputField, ecrfField.isOptional(), ecrfFieldValueIn.getFloatValue(), ecrfFieldValueIn.getUnitId(), originalValue, inputFieldDao);
 		ServiceUtil.checkInputFieldDateValue(inputField, ecrfField.isOptional(), ecrfFieldValueIn.getDateValue(), inputFieldDao);
 		ServiceUtil.checkInputFieldTimeValue(inputField, ecrfField.isOptional(), ecrfFieldValueIn.getTimeValue(), inputFieldDao);
 		ServiceUtil.checkInputFieldTimestampValue(inputField, ecrfField.isOptional(), ecrfFieldValueIn.getTimestampValue(), inputFieldDao);
@@ -1842,6 +1850,9 @@ public class TrialServiceImpl
 					InputField inputField = ecrfField.getField();
 					InputFieldValue value = ecrfFieldValue.getValue();
 					try {
+						Long unitId = value.getUnit() != null ? value.getUnit().getId() : null;
+						ServiceUtil.checkInputFieldUnit(inputField, unitId, value.getStringValue(), value.getLongValue(), value.getFloatValue(), value,
+								inputFieldDao, this.getInputFieldUnitDao());
 						ServiceUtil.checkInputFieldTextValue(inputField, ecrfField.isOptional(), value.getStringValue(), inputFieldDao,
 								this.getInputFieldSelectionSetValueDao());
 						ServiceUtil.checkInputFieldBooleanValue(inputField, ecrfField.isOptional(), value.getBooleanValue() == null ? false
@@ -1849,8 +1860,8 @@ public class TrialServiceImpl
 										.getBooleanValue()
 										.booleanValue(),
 								inputFieldDao);
-						ServiceUtil.checkInputFieldLongValue(inputField, ecrfField.isOptional(), value.getLongValue(), inputFieldDao);
-						ServiceUtil.checkInputFieldFloatValue(inputField, ecrfField.isOptional(), value.getFloatValue(), inputFieldDao);
+						ServiceUtil.checkInputFieldLongValue(inputField, ecrfField.isOptional(), value.getLongValue(), unitId, inputFieldDao);
+						ServiceUtil.checkInputFieldFloatValue(inputField, ecrfField.isOptional(), value.getFloatValue(), unitId, value, inputFieldDao);
 						ServiceUtil.checkInputFieldDateValue(inputField, ecrfField.isOptional(), value.getDateValue(), inputFieldDao);
 						ServiceUtil.checkInputFieldTimeValue(inputField, ecrfField.isOptional(), value.getTimeValue(), inputFieldDao);
 						ServiceUtil.checkInputFieldTimestampValue(inputField, ecrfField.isOptional(), value.getTimestampValue(), inputFieldDao);
@@ -1975,6 +1986,10 @@ public class TrialServiceImpl
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.PROBAND_LIST_ENTRY_TAG_JS_VARIABLE_NAME_INVALID, listTagIn.getJsVariableName());
 			}
 		}
+		if (listTagIn.getRandomize() && InputFieldUnits.getUnits(field).size() > 0) {
+			// the randomization writes a code, not a measured value
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNITS_RANDOMIZE);
+		}
 		if (checkDeferredConstraints) {
 			checkProbandListEntryTagInputDeferredConstraints(listTagIn, trial, field);
 		}
@@ -2004,11 +2019,13 @@ public class TrialServiceImpl
 		InputFieldDao inputFieldDao = this.getInputFieldDao();
 		InputField inputField = listEntryTag.getField();
 		inputFieldDao.lock(inputField, ServiceUtil.getInputFieldValueLockMode(inputField)); // shared, like the up-front lock of the value save
+		ServiceUtil.checkInputFieldUnit(inputField, probandListEntryTagValueIn.getUnitId(), probandListEntryTagValueIn.getTextValue(), probandListEntryTagValueIn.getLongValue(), probandListEntryTagValueIn.getFloatValue(), originalValue,
+				inputFieldDao, this.getInputFieldUnitDao());
 		ServiceUtil.checkInputFieldTextValue(inputField, listEntryTag.isOptional(), probandListEntryTagValueIn.getTextValue(), inputFieldDao,
 				this.getInputFieldSelectionSetValueDao());
 		ServiceUtil.checkInputFieldBooleanValue(inputField, listEntryTag.isOptional(), probandListEntryTagValueIn.getBooleanValue(), inputFieldDao);
-		ServiceUtil.checkInputFieldLongValue(inputField, listEntryTag.isOptional(), probandListEntryTagValueIn.getLongValue(), inputFieldDao);
-		ServiceUtil.checkInputFieldFloatValue(inputField, listEntryTag.isOptional(), probandListEntryTagValueIn.getFloatValue(), inputFieldDao);
+		ServiceUtil.checkInputFieldLongValue(inputField, listEntryTag.isOptional(), probandListEntryTagValueIn.getLongValue(), probandListEntryTagValueIn.getUnitId(), inputFieldDao);
+		ServiceUtil.checkInputFieldFloatValue(inputField, listEntryTag.isOptional(), probandListEntryTagValueIn.getFloatValue(), probandListEntryTagValueIn.getUnitId(), originalValue, inputFieldDao);
 		ServiceUtil.checkInputFieldDateValue(inputField, listEntryTag.isOptional(), probandListEntryTagValueIn.getDateValue(), inputFieldDao);
 		ServiceUtil.checkInputFieldTimeValue(inputField, listEntryTag.isOptional(), probandListEntryTagValueIn.getTimeValue(), inputFieldDao);
 		ServiceUtil.checkInputFieldTimestampValue(inputField, listEntryTag.isOptional(), probandListEntryTagValueIn.getTimestampValue(), inputFieldDao);
@@ -4100,19 +4117,23 @@ public class TrialServiceImpl
 				}
 				InputField inputField = inquiry.getField();
 				try {
+					InputFieldValue originalValue = inquiryValueIn.getId() != null
+							? CheckIDUtil.checkInquiryValueOfProbandAndInquiry(inquiryValueIn.getId(), inquiryValueIn.getProbandId(), inquiry.getId(),
+									inquiryValueIn.getVisitId(), this.getInquiryValueDao()).getValue()
+							: null;
+					inquiryValueIn = ServiceUtil.resolveInputFieldUnit(inquiryValueIn, inputField, originalValue);
+					ServiceUtil.checkInputFieldUnit(inputField, inquiryValueIn.getUnitId(), inquiryValueIn.getTextValue(), inquiryValueIn.getLongValue(), inquiryValueIn.getFloatValue(), originalValue,
+							inputFieldDao, this.getInputFieldUnitDao());
 					ServiceUtil.checkInputFieldTextValue(inputField, inquiry.isOptional(), inquiryValueIn.getTextValue(), inputFieldDao, inputFieldSelectionSetValueDao);
 					ServiceUtil.checkInputFieldBooleanValue(inputField, inquiry.isOptional(), inquiryValueIn.getBooleanValue(), inputFieldDao);
-					ServiceUtil.checkInputFieldLongValue(inputField, inquiry.isOptional(), inquiryValueIn.getLongValue(), inputFieldDao);
-					ServiceUtil.checkInputFieldFloatValue(inputField, inquiry.isOptional(), inquiryValueIn.getFloatValue(), inputFieldDao);
+					ServiceUtil.checkInputFieldLongValue(inputField, inquiry.isOptional(), inquiryValueIn.getLongValue(), inquiryValueIn.getUnitId(), inputFieldDao);
+					ServiceUtil.checkInputFieldFloatValue(inputField, inquiry.isOptional(), inquiryValueIn.getFloatValue(), inquiryValueIn.getUnitId(), originalValue, inputFieldDao);
 					ServiceUtil.checkInputFieldDateValue(inputField, inquiry.isOptional(), inquiryValueIn.getDateValue(), inputFieldDao);
 					ServiceUtil.checkInputFieldTimeValue(inputField, inquiry.isOptional(), inquiryValueIn.getTimeValue(), inputFieldDao);
 					ServiceUtil.checkInputFieldTimestampValue(inputField, inquiry.isOptional(), inquiryValueIn.getTimestampValue(), inputFieldDao);
 					ServiceUtil.checkInputFieldInkValue(inputField, inquiry.isOptional(), inquiryValueIn.getInkValues(), inputFieldDao);
 					ServiceUtil.checkInputFieldFileValue(inputField, inquiry.isOptional(), inquiryValueIn.getFileValueId(), inquiryValueIn.getFileValue(),
-							inquiryValueIn.getId() != null
-									? CheckIDUtil.checkInquiryValueOfProbandAndInquiry(inquiryValueIn.getId(), inquiryValueIn.getProbandId(), inquiry.getId(),
-											inquiryValueIn.getVisitId(), this.getInquiryValueDao()).getValue()
-									: null,
+							originalValue,
 							inputFieldDao,
 							this.getMimeTypeDao());
 					ServiceUtil.checkInputFieldSelectionSetValues(inputField, inquiry.isOptional(), inquiryValueIn.getSelectionValueIds(), inputFieldDao,
@@ -6143,6 +6164,9 @@ public class TrialServiceImpl
 			ProbandListEntryTagOutVO tagVO = listEntryTagsIt.next();
 			if (showAllProbandListEntryTags || tagVO.isExcelValue()) {
 				distinctColumnNames.add(ProbandListExcelWriter.getProbandListEntryTagColumnName(tagVO));
+				if (tagVO.getField().getUnits().size() > 0) {
+					distinctColumnNames.add(ProbandListExcelWriter.getProbandListEntryTagUnitColumnName(tagVO));
+				}
 			}
 			if (showAllProbandListEntryTagDates || tagVO.isExcelDate()) {
 				distinctColumnNames.add(ProbandListExcelWriter.getProbandListEntryTagDateColumnName(tagVO));
@@ -6171,6 +6195,9 @@ public class TrialServiceImpl
 				String inquiryVisitKey = ServiceUtil.getInquiryVisitKey(inquiryVO.getId(), inquiryVisitVO != null ? inquiryVisitVO.getId() : null);
 				if (showAllInquiries || inquiryVO.isExcelValue()) {
 					distinctColumnNames.add(ProbandListExcelWriter.getInquiryColumnName(inquiryVO, inquiryVisitVO));
+					if (inquiryVO.getField().getUnits().size() > 0) {
+						distinctColumnNames.add(ProbandListExcelWriter.getInquiryUnitColumnName(inquiryVO, inquiryVisitVO));
+					}
 				}
 				if (showAllInquiryDates || inquiryVO.isExcelDate()) {
 					distinctColumnNames.add(ProbandListExcelWriter.getInquiryDateColumnName(inquiryVO, inquiryVisitVO));
@@ -6310,6 +6337,10 @@ public class TrialServiceImpl
 					}
 					fieldKey = ProbandListExcelWriter.getProbandListEntryTagColumnName(listEntryTagVO);
 					fieldRow.put(fieldKey, fieldValue);
+					if (listEntryTagVO.getField().getUnits().size() > 0) {
+						fieldRow.put(ProbandListExcelWriter.getProbandListEntryTagUnitColumnName(listEntryTagVO),
+								fieldValue != null && listEntryTagValueVO.getUnit() != null ? listEntryTagValueVO.getUnit().getName() : null);
+					}
 				}
 				if (showAllProbandListEntryTagDates || listEntryTagVO.isExcelDate()) {
 					fieldKey = ProbandListExcelWriter.getProbandListEntryTagDateColumnName(listEntryTagVO);
@@ -6463,6 +6494,10 @@ public class TrialServiceImpl
 						}
 						fieldKey = ProbandListExcelWriter.getInquiryColumnName(inquiryVO, inquiryVisitVO);
 						fieldRow.put(fieldKey, fieldValue);
+						if (inquiryVO.getField().getUnits().size() > 0) {
+							fieldRow.put(ProbandListExcelWriter.getInquiryUnitColumnName(inquiryVO, inquiryVisitVO),
+									fieldValue != null && inquiryValueVO.getUnit() != null ? inquiryValueVO.getUnit().getName() : null);
+						}
 					}
 					if (showAllInquiryDates || inquiryVO.isExcelDate()) {
 						fieldKey = ProbandListExcelWriter.getInquiryDateColumnName(inquiryVO, inquiryVisitVO);
@@ -9680,6 +9715,10 @@ public class TrialServiceImpl
 				chartValue.setTextValue(value.getStringValue());
 				chartValue.setLongValue(value.getLongValue());
 				chartValue.setFloatValue(value.getFloatValue());
+				if (value.getUnit() != null) {
+					chartValue.setUnitId(value.getUnit().getId());
+					chartValue.setUnitName(InputFieldUnits.getName(value.getUnit()));
+				}
 				chartValue.setDateValue(value.getDateValue());
 				chartValue.setTimeValue(value.getTimeValue());
 				chartValue.setTimestampValue(value.getTimestampValue());
@@ -10108,10 +10147,13 @@ public class TrialServiceImpl
 				try {
 					// a locked tag randomization result cannot be overwritten by saving the tag values:
 					if (listEntryTag.isRandomize() && probandListEntryTagValueIn.getId() != null && trial.isRandomizationLocked() && listEntry.isRandomized()
-							&& !Randomization.isGroupRandomization(trial.getRandomization())
-							&& !ServiceUtil.probandListEntryTagValueEquals(probandListEntryTagValueIn,
-									CheckIDUtil.checkProbandListEntryTagValueId(probandListEntryTagValueIn.getId(), this.getProbandListEntryTagValueDao()).getValue(), false)) {
-						throw L10nUtil.initServiceException(ServiceExceptionCodes.PROBAND_LIST_ENTRY_RANDOMIZED_TAG_VALUE_CHANGED);
+							&& !Randomization.isGroupRandomization(trial.getRandomization())) {
+						InputFieldValue originalTagValue = CheckIDUtil.checkProbandListEntryTagValueId(probandListEntryTagValueIn.getId(), this.getProbandListEntryTagValueDao())
+								.getValue();
+						if (!ServiceUtil.probandListEntryTagValueEquals(
+								ServiceUtil.resolveInputFieldUnit(probandListEntryTagValueIn, listEntryTag.getField(), originalTagValue), originalTagValue, false)) {
+							throw L10nUtil.initServiceException(ServiceExceptionCodes.PROBAND_LIST_ENTRY_RANDOMIZED_TAG_VALUE_CHANGED);
+						}
 					}
 					addUpdateProbandListEntryTagValue(probandListEntryTagValueIn, listEntry, listEntryTag, now, user, force,
 							Settings.getBoolean(SettingCodes.LOG_PROBAND_LIST_ENTRY_TAG_VALUE_TRIAL, Bundle.SETTINGS, DefaultSettings.LOG_PROBAND_LIST_ENTRY_TAG_VALUE_TRIAL),

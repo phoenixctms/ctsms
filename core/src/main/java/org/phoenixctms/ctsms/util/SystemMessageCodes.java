@@ -296,6 +296,11 @@ public interface SystemMessageCodes {
 	public final static String INPUT_FIELD_DELETED_STRATIFICATION_RANDOMIZATION_LIST_DELETED = "input_field_deleted_stratification_randomization_list_deleted";
 	public final static String INPUT_FIELD_CLONED = "input_field_cloned";
 	public final static String INPUT_FIELD_MARKED_FOR_DELETION = "input_field_marked_for_deletion";
+	public final static String INPUT_FIELD_UNIT_CREATED = "input_field_unit_created";
+	public final static String INPUT_FIELD_UNIT_UPDATED = "input_field_unit_updated";
+	public final static String INPUT_FIELD_UNIT_DELETED = "input_field_unit_deleted";
+	public final static String INPUT_FIELD_UNIT_MARKED_FOR_DELETION = "input_field_unit_marked_for_deletion";
+	public final static String INPUT_FIELD_UNIT_CLONED = "input_field_unit_cloned";
 	public final static String SELECTION_SET_VALUE_CREATED = "selection_set_value_created";
 	public final static String SELECTION_SET_VALUE_UPDATED = "selection_set_value_updated";
 	public final static String SELECTION_SET_VALUE_DELETED = "selection_set_value_deleted";

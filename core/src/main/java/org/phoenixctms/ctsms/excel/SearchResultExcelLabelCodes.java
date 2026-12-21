@@ -14,6 +14,7 @@ public interface SearchResultExcelLabelCodes {
 	public static final String MASS_MAIL_VO_FIELD_COLUMNS = "mass_mail_vo_field_columns";
 	public static final String DEPARTMENT_VO_FIELD_COLUMNS = "department_vo_field_columns";
 	public static final String INQUIRY_HEAD = "inquiry_head";
+	public static final String INQUIRY_UNIT_HEAD = "inquiry_unit_head";
 	public static final String INQUIRY_DATE_HEAD = "inquiry_date_head";
 	public static final String STREETS_HEAD = "streets_head";
 	public static final String PROVINCES_HEAD = "provinces_head";

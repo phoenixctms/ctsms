@@ -12,11 +12,13 @@ import org.phoenixctms.ctsms.domain.InputField;
 import org.phoenixctms.ctsms.domain.InputFieldDaoImpl;
 import org.phoenixctms.ctsms.domain.InputFieldSelectionSetValue;
 import org.phoenixctms.ctsms.domain.InputFieldSelectionSetValueDao;
+import org.phoenixctms.ctsms.domain.InputFieldUnitDao;
 import org.phoenixctms.ctsms.domain.MimeType;
 import org.phoenixctms.ctsms.domain.MimeTypeDao;
 import org.phoenixctms.ctsms.domain.User;
 import org.phoenixctms.ctsms.domain.UserDao;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
+import org.phoenixctms.ctsms.util.InputFieldUnits;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.util.ServiceUtil;
@@ -33,16 +35,19 @@ public class InputFieldGraph extends GraphCycleNHelper<InputField, InputFieldOut
 	private InputFieldSelectionSetValueDao inputFieldSelectionSetValueDao;
 	private UserDao userDao;
 	private MimeTypeDao mimeTypeDao;
+	private InputFieldUnitDao inputFieldUnitDao;
 
 	public InputFieldGraph(
 			InputFieldDaoImpl inputFieldDaoImpl,
 			InputFieldSelectionSetValueDao inputFieldSelectionSetValueDao,
 			UserDao userDao,
-			MimeTypeDao mimeTypeDao) {
+			MimeTypeDao mimeTypeDao,
+			InputFieldUnitDao inputFieldUnitDao) {
 		this.inputFieldDaoImpl = inputFieldDaoImpl;
 		this.inputFieldSelectionSetValueDao = inputFieldSelectionSetValueDao;
 		this.userDao = userDao;
 		this.mimeTypeDao = mimeTypeDao;
+		this.inputFieldUnitDao = inputFieldUnitDao;
 	}
 
 	@Override
@@ -130,6 +135,7 @@ public class InputFieldGraph extends GraphCycleNHelper<InputField, InputFieldOut
 		}
 		Collections.sort(allowedMimeTypes, MIME_TYPE_ID_COMPARATOR);
 		target.setAllowedMimeTypes(allowedMimeTypes);
+		target.setUnits(InputFieldUnits.toLightOutVOs(source, inputFieldUnitDao));
 		if (source.isLocalized()) {
 			target.setTextPreset(L10nUtil.getInputFieldTextPreset(Locales.USER, source.getTextPresetL10nKey()));
 			target.setName(L10nUtil.getInputFieldName(Locales.USER, source.getNameL10nKey()));

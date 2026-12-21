@@ -67,6 +67,7 @@ public class EcrfFieldInputModel extends InputModel {
 			ecrfFieldValue.setDateValue(inputField.getDatePreset());
 			ecrfFieldValue.setTimeValue(inputField.getTimePreset());
 			ecrfFieldValue.setFloatValue(inputField.getFloatPreset());
+			ecrfFieldValue.setUnitId(getPresetUnitId());
 			ecrfFieldValue.setLongValue(inputField.getLongPreset());
 			ecrfFieldValue.setTimestampValue(inputField.getTimestampPreset());
 			ecrfFieldValue.setInkValues(null);
@@ -516,6 +517,18 @@ public class EcrfFieldInputModel extends InputModel {
 			setErrorMessage(errorMessage != null && errorMessage.length() > 0 ? errorMessage : exceptionMessage);
 		} else {
 			setErrorMessage(exceptionMessage); // refused for another reason than the value
+		}
+	}
+
+	@Override
+	public Long getUnitId() {
+		return ecrfFieldValue == null ? null : ecrfFieldValue.getUnitId();
+	}
+
+	@Override
+	public void setUnitId(Long value) {
+		if (ecrfFieldValue != null) {
+			ecrfFieldValue.setUnitId(value);
 		}
 	}
 

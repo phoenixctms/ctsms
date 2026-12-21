@@ -17,6 +17,8 @@ public class XlsExporter extends XlsExporterBase {
 	@Autowired
 	protected SelectionSetValueRowWriter selectionSetValueRowWriter;
 	@Autowired
+	protected InputFieldUnitRowWriter inputFieldUnitRowWriter;
+	@Autowired
 	protected InputFieldRowWriter inputFieldRowWriter;
 	@Autowired
 	protected EcrfFieldRowWriter ecrfFieldRowWriter;
@@ -63,6 +65,7 @@ public class XlsExporter extends XlsExporterBase {
 		setContext(ecrfFieldRowWriter, context);
 		setContext(inputFieldRowWriter, context);
 		setContext(selectionSetValueRowWriter, context);
+		setContext(inputFieldUnitRowWriter, context);
 		context.setEntityId(ecrfRowWriter, trialId);
 		context.setAuth(auth);
 		return printRows(context, encoding, ecrfRowWriter);
@@ -74,6 +77,7 @@ public class XlsExporter extends XlsExporterBase {
 		setContext(inquiryRowWriter, context);
 		setContext(inputFieldRowWriter, context);
 		setContext(selectionSetValueRowWriter, context);
+		setContext(inputFieldUnitRowWriter, context);
 		context.setEntityId(inquiryRowWriter, trialId);
 		context.setAuth(auth);
 		return printRows(context, encoding, inquiryRowWriter);
@@ -85,6 +89,7 @@ public class XlsExporter extends XlsExporterBase {
 		setContext(probandListEntryTagRowWriter, context);
 		setContext(inputFieldRowWriter, context);
 		setContext(selectionSetValueRowWriter, context);
+		setContext(inputFieldUnitRowWriter, context);
 		context.setEntityId(probandListEntryTagRowWriter, trialId);
 		context.setAuth(auth);
 		return printRows(context, encoding, probandListEntryTagRowWriter);
@@ -104,6 +109,7 @@ public class XlsExporter extends XlsExporterBase {
 		l10nKeyCollector.clear();
 		setContext(inputFieldRowWriter, context);
 		setContext(selectionSetValueRowWriter, context);
+		setContext(inputFieldUnitRowWriter, context);
 		context.setEntityId(inputFieldRowWriter, inputFieldId);
 		context.setAuth(auth);
 		return printRows(context, encoding, inputFieldRowWriter);
@@ -115,6 +121,10 @@ public class XlsExporter extends XlsExporterBase {
 
 	public InputFieldRowWriter getInputFieldRowWriter() {
 		return inputFieldRowWriter;
+	}
+
+	public InputFieldUnitRowWriter getInputFieldUnitRowWriter() {
+		return inputFieldUnitRowWriter;
 	}
 
 	public SelectionSetValueRowWriter getSelectionSetValueRowWriter() {

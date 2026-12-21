@@ -43,6 +43,8 @@ public class XlsImporter extends XlsImporterBase {
 	@Autowired
 	protected SelectionSetValueRowProcessor selectionSetValueRowProcessor;
 	@Autowired
+	protected InputFieldUnitRowProcessor inputFieldUnitRowProcessor;
+	@Autowired
 	protected InputFieldRowProcessor inputFieldRowProcessor;
 	@Autowired
 	protected EcrfFieldRowProcessor ecrfFieldRowProcessor;
@@ -103,6 +105,10 @@ public class XlsImporter extends XlsImporterBase {
 
 	public EcrfFieldRowProcessor getEcrfFieldRowProcessor() {
 		return ecrfFieldRowProcessor;
+	}
+
+	public InputFieldUnitRowProcessor getInputFieldUnitRowProcessor() {
+		return inputFieldUnitRowProcessor;
 	}
 
 	public SelectionSetValueRowProcessor getSelectionSetValueRowProcessor() {
@@ -195,6 +201,11 @@ public class XlsImporter extends XlsImporterBase {
 	protected long loadSelectionSetValues(XlsImporterContext context) throws Throwable {
 		setContext(selectionSetValueRowProcessor, context, context.isMandatory(inputFieldRowProcessor));
 		return readRows(context, context.getEncoding(), selectionSetValueRowProcessor);
+	}
+
+	protected long loadInputFieldUnits(XlsImporterContext context) throws Throwable {
+		setContext(inputFieldUnitRowProcessor, context, false); // workbooks of earlier versions do not have this sheet
+		return readRows(context, context.getEncoding(), inputFieldUnitRowProcessor);
 	}
 
 	protected InputStream getInputStream(String fileName, AuthenticationVO auth) throws AuthenticationException,

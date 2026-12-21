@@ -55,6 +55,16 @@
 						</c:if>
 					</p:tab>
 					<p:tab
+						id="inputfieldunit"
+						rendered="#{sessionScopeBean.inputFieldVisibleTabSet.contains('inputfieldunit')}"
+						disabled="#{!inputFieldBean.created}"
+						titleStyleClass="#{inputFieldBean.isTabEmphasized(applicationScopeBean.jsValue('AJAX_INPUT_FIELD_UNIT_COUNT')) ? 'ctsms-tabtitle-emphasized' : 'ctsms-tabtitle'}"
+						title="#{inputFieldBean.getTabTitle(applicationScopeBean.jsValue('AJAX_INPUT_FIELD_UNIT_COUNT'))}">
+						<c:if test="#{applicationScopeBean.isTabBuilt('inputfieldunit')}">
+							<ui:include src="/META-INF/includes/inputfield/inputFieldUnit.xhtml" />
+						</c:if>
+					</p:tab>
+					<p:tab
 						id="inputfieldl10n"
 						rendered="#{sessionScopeBean.inputFieldVisibleTabSet.contains('inputfieldl10n')}"
 						disabled="#{!inputFieldBean.created}"

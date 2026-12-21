@@ -28,10 +28,13 @@ import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
+import org.phoenixctms.ctsms.vo.LightInputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vo.StaffOutVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
 
 public abstract class InputFieldPDFBlock {
+
+	private final static String UNIT_OPTIONS_SEPARATOR = " / ";
 
 	private final static float SELECTION_MATRIX_LABEL_WIDTH_RATIO = 0.35f;
 	private final static float SELECTION_MATRIX_VERTICAL_HEAD_MAX_LENGTH = 120.0f; // pt
@@ -255,6 +258,18 @@ public abstract class InputFieldPDFBlock {
 
 	protected abstract String getFloatValueFormatPattern();
 
+	private String getFloatValuePattern() {
+		Integer precision = inputField.getFloatPrecision();
+		if (precision == null) {
+			return getFloatValueFormatPattern();
+		}
+		StringBuilder sb = new StringBuilder("#");
+		for (int i = 0; i < precision; i++) {
+			sb.append(i == 0 ? ".#" : "#");
+		}
+		return sb.toString();
+	}
+
 	protected abstract Color getFrameColor();
 
 	protected abstract Float getHorizontalSelectionItemWidth();
@@ -344,7 +359,23 @@ public abstract class InputFieldPDFBlock {
 		if (validationErrorMessage == null) {
 			validationErrorMessage = "";
 		}
-		return getInputFieldValidationErrorMessageLabel(validationErrorMessage);
+		// the units with limits have a message of their own:
+		StringBuilder messages = new StringBuilder(validationErrorMessage);
+		if (inputField.getUnits() != null) {
+			Iterator<LightInputFieldUnitOutVO> it = inputField.getUnits().iterator();
+			while (it.hasNext()) {
+				LightInputFieldUnitOutVO unit = it.next();
+				if (!CommonUtil.isEmptyString(unit.getValidationErrorMsgL10nKey())) {
+					if (messages.length() > 0) {
+						messages.append(PDFUtil.PDF_LINE_BREAK);
+					}
+					messages.append(getUnitName(unit)).append(": ").append(unit.isLocalized()
+							? L10nUtil.getInputFieldValidationErrorMsg(getLabelLocale(), unit.getValidationErrorMsgL10nKey())
+							: unit.getValidationErrorMsgL10nKey());
+				}
+			}
+		}
+		return getInputFieldValidationErrorMessageLabel(messages.toString());
 	}
 
 	protected abstract String getInputFieldValidationErrorMessageLabel(String validationErrorMessage);
@@ -486,6 +517,87 @@ public abstract class InputFieldPDFBlock {
 		} else {
 			return getTextValue();
 		}
+	}
+
+	protected abstract LightInputFieldUnitOutVO getUnit();
+
+	private String getUnitName(LightInputFieldUnitOutVO unit) {
+		return unit.isLocalized() ? L10nUtil.getInputFieldUnitName(getLabelLocale(), unit.getNameL10nKey()) : unit.getNameL10nKey();
+	}
+
+	private boolean isNoValue() {
+		if (blank) {
+			return true;
+		}
+		switch (inputField.getFieldType().getType()) {
+			case SINGLE_LINE_TEXT:
+				return CommonUtil.isEmptyString(getTextValue());
+			case INTEGER:
+				return getLongValue() == null;
+			case FLOAT:
+				return getFloatValue() == null;
+			default:
+				return false;
+		}
+	}
+
+	/**
+	 * The unit saved with the value, or without a value all units to choose from.
+	 */
+	private String getUnitText() {
+		Collection<LightInputFieldUnitOutVO> units = inputField.getUnits();
+		if (units == null || units.size() == 0) {
+			return "";
+		}
+		if (!isNoValue()) {
+			LightInputFieldUnitOutVO unit = getUnit();
+			return unit != null ? getUnitName(unit) : "";
+		}
+		StringBuilder sb = new StringBuilder();
+		Iterator<LightInputFieldUnitOutVO> it = units.iterator();
+		while (it.hasNext()) {
+			if (sb.length() > 0) {
+				sb.append(UNIT_OPTIONS_SEPARATOR);
+			}
+			sb.append(getUnitName(it.next()));
+		}
+		return sb.toString();
+	}
+
+	private float getUnitIndent() {
+		return 3.0f * getXValueFrameIndent();
+	}
+
+	/**
+	 * The width of the value column taken by the unit after a text value.
+	 */
+	private float getUnitWidth(float x, InputFieldPDFBlockCursor cursor) throws Exception {
+		String unitText = getUnitText();
+		if (CommonUtil.isEmptyString(unitText)) {
+			return 0.0f;
+		}
+		float width = cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - x - getXFrameIndent();
+		return Math.min(PDFUtil.getStringWidth(unitText, cursor.getFontA(), PDFUtil.FontSize.MEDIUM) + getUnitIndent() + 1.0f, width / 2.0f);
+	}
+
+	/**
+	 * The unit to the right of the value's frame.
+	 */
+	private float renderUnit(float x, float y, PDPageContentStream contentStream, InputFieldPDFBlockCursor cursor) throws Exception {
+		String unitText = getUnitText();
+		if (!isFirstPart() || CommonUtil.isEmptyString(unitText)) {
+			return 0.0f;
+		}
+		return PDFUtil.renderMultilineText(
+				contentStream,
+				cursor.getFontA(),
+				PDFUtil.FontSize.MEDIUM,
+				getTextColor(),
+				unitText,
+				x + getUnitIndent(),
+				y,
+				PDFUtil.Alignment.TOP_LEFT,
+				cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - x - getUnitIndent() - getXFrameIndent());
 	}
 
 	protected abstract Date getTimestampValue();
@@ -683,14 +795,15 @@ public abstract class InputFieldPDFBlock {
 				value = getFloatValue(blank);
 				numberFormat = getFloatValueFormat();
 				if (value != null) {
-					string = numberFormat.format(new BigDecimal(value.toString()));
+					string = inputField.getFloatPrecision() != null ? CommonUtil.formatDouble((Double) value, inputField.getFloatPrecision(), null)
+							: numberFormat.format(new BigDecimal(value.toString()));
 				} else {
-					string = (isShowPresetValues() ? getFloatValueFormatPattern() : null);
+					string = (isShowPresetValues() ? getFloatValuePattern() : null);
 					isPresetColor = true;
 				}
 				string = CommonUtil.formatDecimal(string, getDecimalSeparator());
 				width = Math.max(PDFUtil.getStringWidth(string, cursor.getFontD(), PDFUtil.FontSize.MEDIUM),
-						PDFUtil.getStringWidth(getFloatValueFormatPattern(), cursor.getFontD(), PDFUtil.FontSize.MEDIUM));
+						PDFUtil.getStringWidth(getFloatValuePattern(), cursor.getFontD(), PDFUtil.FontSize.MEDIUM));
 				break;
 			case DATE:
 				value = getDateValue(blank);
@@ -756,7 +869,7 @@ public abstract class InputFieldPDFBlock {
 				width + 2.0f * getXValueFrameIndent(),
 				height + 2.0f * getYValueFrameIndent(),
 				PDFUtil.Alignment.TOP_LEFT, getValueFrameLineWidth());
-		return height;
+		return Math.max(height, renderUnit(x + width, y, contentStream, cursor));
 	}
 
 	private void renderFrame(float height, PDPageContentStream contentStream, InputFieldPDFBlockCursor cursor) throws Exception {
@@ -1219,7 +1332,7 @@ public abstract class InputFieldPDFBlock {
 	}
 
 	private float getTextValueWidth(float x, InputFieldPDFBlockCursor cursor) throws Exception {
-		return cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - x - getXFrameIndent();
+		return cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - x - getXFrameIndent() - getUnitWidth(x, cursor);
 	}
 
 	private float renderTextValue(float x, float y, InputFieldType fieldType, PDPageContentStream contentStream, InputFieldPDFBlockCursor cursor) throws Exception {
@@ -1246,7 +1359,7 @@ public abstract class InputFieldPDFBlock {
 				width + 2.0f * getXValueFrameIndent(),
 				height + 2.0f * getYValueFrameIndent(),
 				PDFUtil.Alignment.TOP_LEFT, getValueFrameLineWidth());
-		return height;
+		return Math.max(height, renderUnit(x + width, y, contentStream, cursor));
 	}
 
 	private float renderTitle(float x, float y, PDPageContentStream contentStream, InputFieldPDFBlockCursor cursor) throws Exception {

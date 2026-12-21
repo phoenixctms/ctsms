@@ -254,6 +254,7 @@ public interface SettingCodes {
 	public final static String INPUT_FIELD_INTEGER_TEXT = "input_field_integer_text";
 	public static final String INPUT_FIELD_LEARN_PRESET = "input_field_learn_preset";
 	public static final String INPUT_FIELD_SELECTION_SET_VALUE_LOCALIZED_PRESET = "input_field_selection_set_value_localized_preset";
+	public static final String INPUT_FIELD_UNIT_LOCALIZED_PRESET = "input_field_unit_localized_preset";
 	public final static String INVENTORY_BOOKABLE_PRESET = "inventory_bookable_preset";
 	public final static String INVENTORY_PIECES_PRESET = "inventory_pieces_preset";
 	public final static String INVENTORY_MAX_OVERLAPPING_PRESET = "inventory_max_overlapping_preset";
@@ -352,6 +353,7 @@ public interface SettingCodes {
 	public static final String PROBAND_DEFERRED_DELETE = "proband_deferred_delete";
 	public static final String CRITERIA_DEFERRED_DELETE = "criteria_deferred_delete";
 	public static final String SELECTION_SET_VALUE_DEFERRED_DELETE = "selection_set_value_deferred_delete";
+	public static final String INPUT_FIELD_UNIT_DEFERRED_DELETE = "input_field_unit_deferred_delete";
 	public static final String STAFF_DEFERRED_DELETE = "staff_deferred_delete";
 	public static final String TRIAL_DEFERRED_DELETE = "trial_deferred_delete";
 	public static final String USER_DEFERRED_DELETE = "user_deferred_delete";

@@ -9,6 +9,7 @@ import org.phoenixctms.ctsms.domain.DutyRosterTurn;
 import org.phoenixctms.ctsms.domain.ECRFFieldStatusEntry;
 import org.phoenixctms.ctsms.domain.ECRFFieldValue;
 import org.phoenixctms.ctsms.domain.ECRFStatusEntry;
+import org.phoenixctms.ctsms.domain.InputFieldValue;
 import org.phoenixctms.ctsms.domain.Inquiry;
 import org.phoenixctms.ctsms.domain.InquiryValue;
 import org.phoenixctms.ctsms.domain.JournalEntry;
@@ -30,7 +31,7 @@ public class TrialSignature extends EntitySignature {
 	// TRIAL_SIGNATURE: without the repeat index of eCRF field status entries
 	// TRIAL_SIGNATURE_V2: with it
 	// TRIAL_SIGNATURE_V3: with the visits of inquiries and the visit of inquiry values
-	// TRIAL_SIGNATURE_V4: same fields, decimals (reimbursements, charges, amounts, field values) are signed as double instead of float
+	// TRIAL_SIGNATURE_V4: with the unit of field values, and decimals (reimbursements, charges, amounts, field values) are signed as double instead of float
 	public final static SignatureModule MODULE = SignatureModule.TRIAL_SIGNATURE_V4;
 
 	public static class V3 extends TrialSignature {
@@ -38,6 +39,11 @@ public class TrialSignature extends EntitySignature {
 		@Override
 		protected Serializable toSignedValue(Serializable value) {
 			return toFloatValue(super.toSignedValue(value));
+		}
+
+		@Override
+		protected boolean isFieldOmitted(Class graph, String field) {
+			return super.isFieldOmitted(graph, field) || fieldMapContains(V3_OMITTED_FIELDS_MAP, graph, field);
 		}
 	}
 
@@ -67,6 +73,10 @@ public class TrialSignature extends EntitySignature {
 		addFieldToMap(V2_OMITTED_FIELDS_MAP, Visit.class, "inquiries");
 		addFieldToMap(V2_OMITTED_FIELDS_MAP, Visit.class, "inquiryValues");
 		addFieldToMap(V2_OMITTED_FIELDS_MAP, InquiryValue.class, "visit");
+	}
+	private final static HashMap<Class, HashSet<String>> V3_OMITTED_FIELDS_MAP = new HashMap<Class, HashSet<String>>();
+	static {
+		addFieldToMap(V3_OMITTED_FIELDS_MAP, InputFieldValue.class, "unit");
 	}
 	private final static HashMap<Class, HashSet<String>> FIELDS_BLACKLIST_MAP = new HashMap<Class, HashSet<String>>();
 	static {

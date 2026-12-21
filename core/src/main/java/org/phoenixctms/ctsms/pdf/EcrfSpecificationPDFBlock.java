@@ -15,6 +15,7 @@ import org.phoenixctms.ctsms.util.Settings.Bundle;
 import org.phoenixctms.ctsms.vo.ECRFFieldOutVO;
 import org.phoenixctms.ctsms.vo.ECRFOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
+import org.phoenixctms.ctsms.vo.LightInputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vo.ProbandGroupOutVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
@@ -160,6 +161,15 @@ public class EcrfSpecificationPDFBlock {
 						selectionSetValues.append(PDFUtil.PDF_LINE_BREAK);
 					}
 				}
+			}
+			Iterator<LightInputFieldUnitOutVO> unitsIt = ecrfField.getField().getUnits().iterator();
+			while (unitsIt.hasNext()) {
+				LightInputFieldUnitOutVO unit = unitsIt.next();
+				if (selectionSetValues.length() > 0) {
+					selectionSetValues.append(PDFUtil.PDF_LINE_BREAK);
+				}
+				selectionSetValues.append(L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFLabelCodes.SELECTION_SET_VALUE,
+						PDFUtil.DEFAULT_LABEL, unit.getName(), unit.getValue()));
 			}
 			return selectionSetValues.toString();
 		}

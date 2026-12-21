@@ -121,6 +121,8 @@ import org.phoenixctms.ctsms.vo.InputFieldInVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueInVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
+import org.phoenixctms.ctsms.vo.InputFieldUnitInVO;
+import org.phoenixctms.ctsms.vo.InputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vo.InquiryInVO;
 import org.phoenixctms.ctsms.vo.InquiryOutVO;
 import org.phoenixctms.ctsms.vo.InquiryValueInVO;
@@ -246,6 +248,11 @@ public class DemoDataProvider {
 		STRING_MULTILINE("multiline text"),
 		FLOAT("decimal"),
 		INTEGER("integer"),
+		FLOAT_PRECISION("decimal with decimal places"),
+		FLOAT_UNIT("decimal with unit"),
+		FLOAT_UNITS("decimal with units"),
+		INTEGER_UNITS("integer with units"),
+		STRING_UNIT("text with unit"),
 		DIAGNOSIS_START("diagnosis from"),
 		DIAGNOSIS_END("diagnosis to"),
 		DIAGNOSIS_COUNT("diagnosis count");
@@ -565,6 +572,23 @@ public class DemoDataProvider {
 			InputFieldSelectionSetValueOutVO out = inputFieldService.addSelectionSetValue(auth, newSelectionSetValue);
 			jobOutput.println("selection set value created: " + out.getName());
 		}
+	}
+
+	private void addUnit(AuthenticationVO auth, InputFieldOutVO inputField, String value, String name, boolean preset, Long longLowerLimit, Long longUpperLimit,
+			Double floatLowerLimit, Double floatUpperLimit, String validationErrorMessage) throws Exception {
+		auth = (auth == null ? getRandomAuth() : auth);
+		InputFieldUnitInVO newUnit = new InputFieldUnitInVO();
+		newUnit.setFieldId(inputField.getId());
+		newUnit.setValue(value);
+		newUnit.setName(name);
+		newUnit.setPreset(preset);
+		newUnit.setLongLowerLimit(longLowerLimit);
+		newUnit.setLongUpperLimit(longUpperLimit);
+		newUnit.setFloatLowerLimit(floatLowerLimit);
+		newUnit.setFloatUpperLimit(floatUpperLimit);
+		newUnit.setValidationErrorMsg(validationErrorMessage);
+		InputFieldUnitOutVO out = inputFieldService.addUnit(auth, newUnit);
+		jobOutput.println("unit created: " + out.getName());
 	}
 
 	private ArrayList<UserPermissionProfile> addUserPermissionProfiles(UserOutVO userVO, ArrayList<PermissionProfile> profiles) throws Exception {
@@ -1161,6 +1185,11 @@ public class DemoDataProvider {
 
 	private InputFieldOutVO createFloatField(AuthenticationVO auth, String name, String category, String title, String bottomComment, Double floatPreset, Double lowerLimit,
 			Double upperLimit, String validationErrorMessage) throws Exception {
+		return createFloatField(auth, name, category, title, bottomComment, floatPreset, lowerLimit, upperLimit, null, validationErrorMessage);
+	}
+
+	private InputFieldOutVO createFloatField(AuthenticationVO auth, String name, String category, String title, String bottomComment, Double floatPreset, Double lowerLimit,
+			Double upperLimit, Integer precision, String validationErrorMessage) throws Exception {
 		auth = (auth == null ? getRandomAuth() : auth);
 		InputFieldInVO newInputField = new InputFieldInVO();
 		newInputField.setFieldType(InputFieldType.FLOAT);
@@ -1172,6 +1201,7 @@ public class DemoDataProvider {
 		newInputField.setFloatUpperLimit(upperLimit);
 		newInputField.setValidationErrorMsg(validationErrorMessage);
 		newInputField.setFloatPreset(floatPreset);
+		newInputField.setFloatPrecision(precision);
 		InputFieldOutVO out = inputFieldService.addInputField(auth, newInputField);
 		jobOutput.println("float input field created: " + out.getName());
 		return out;
@@ -2943,6 +2973,30 @@ public class DemoDataProvider {
 				case INTEGER:
 					return createIntegerField(auth, name, ecrfFieldCategory, "integer value:",
 							"some integer value", null, null, null, null);
+				case FLOAT_PRECISION:
+					return createFloatField(auth, name, ecrfFieldCategory, "decimal value with two decimal places:",
+							"values with more decimal places are refused", null, 0.0d, 100.0d, 2, "value between 0 and 100 required");
+				case FLOAT_UNIT:
+					InputFieldOutVO floatUnit = createFloatField(auth, name, ecrfFieldCategory, "body weight:",
+							"a single unit is shown next to the input", null, 3.0d, 500.0d, 1, "weight between 3 and 500 kg required");
+					addUnit(auth, floatUnit, "kg", "kg", false, null, null, null, null, null);
+					return floatUnit;
+				case FLOAT_UNITS:
+					InputFieldOutVO floatUnits = createFloatField(auth, name, ecrfFieldCategory, "glucose:",
+							"each unit has its own limits", null, null, null, 2, null);
+					addUnit(auth, floatUnits, "mg_dl", "mg/dl", true, null, null, 10.0d, 1000.0d, "glucose between 10 and 1000 mg/dl required");
+					addUnit(auth, floatUnits, "mmol_l", "mmol/l", false, null, null, 0.5d, 55.5d, "glucose between 0.5 and 55.5 mmol/l required");
+					return floatUnits;
+				case INTEGER_UNITS:
+					InputFieldOutVO integerUnits = createIntegerField(auth, name, ecrfFieldCategory, "duration:",
+							"no unit is preset", null, null, null, null);
+					addUnit(auth, integerUnits, "min", "minutes", false, 1l, 1440l, null, null, "1 to 1440 minutes required");
+					addUnit(auth, integerUnits, "h", "hours", false, 1l, 24l, null, null, "1 to 24 hours required");
+					return integerUnits;
+				case STRING_UNIT:
+					InputFieldOutVO stringUnit = createSingleLineTextField(auth, name, ecrfFieldCategory, "dilution:", null, null, null, null);
+					addUnit(auth, stringUnit, "titer", "titer", false, null, null, null, null, null);
+					return stringUnit;
 				case DIAGNOSIS_START:
 					return createDateField(auth, name, inquiryQuestionsCategory, "Diagnosis Start:", null, null, null, null, null);
 				case DIAGNOSIS_END:

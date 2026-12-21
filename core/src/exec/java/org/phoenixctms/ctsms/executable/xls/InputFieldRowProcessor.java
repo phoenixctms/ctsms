@@ -63,6 +63,7 @@ public class InputFieldRowProcessor extends RowProcessor {
 	private final static int LONG_UPPER_LIMIT_COLUMN_INDEX = PARAM_2_COLUMN_INDEX;
 	private final static int FLOAT_LOWER_LIMIT_COLUMN_INDEX = PARAM_1_COLUMN_INDEX;
 	private final static int FLOAT_UPPER_LIMIT_COLUMN_INDEX = PARAM_2_COLUMN_INDEX;
+	private final static int FLOAT_PRECISION_COLUMN_INDEX = PARAM_3_COLUMN_INDEX;
 	private final static int MIN_DATE_COLUMN_INDEX = PARAM_1_COLUMN_INDEX;
 	private final static int MAX_DATE_COLUMN_INDEX = PARAM_2_COLUMN_INDEX;
 	private final static int MIN_TIMESTAMP_COLUMN_INDEX = PARAM_1_COLUMN_INDEX;
@@ -101,6 +102,7 @@ public class InputFieldRowProcessor extends RowProcessor {
 	private int longUpperLimitColumnIndex;
 	private int floatLowerLimitColumnIndex;
 	private int floatUpperLimitColumnIndex;
+	private int floatPrecisionColumnIndex;
 	private int minDateColumnIndex;
 	private int maxDateColumnIndex;
 	private int minTimestampColumnIndex;
@@ -169,6 +171,10 @@ public class InputFieldRowProcessor extends RowProcessor {
 
 	private String getFloatPreset(String[] values) {
 		return getColumnValue(values, floatPresetColumnIndex);
+	}
+
+	private String getFloatPrecision(String[] values) {
+		return getColumnValue(values, floatPrecisionColumnIndex);
 	}
 
 	private String getFloatUpperLimit(String[] values) {
@@ -319,6 +325,7 @@ public class InputFieldRowProcessor extends RowProcessor {
 		longUpperLimitColumnIndex = LONG_UPPER_LIMIT_COLUMN_INDEX;
 		floatLowerLimitColumnIndex = FLOAT_LOWER_LIMIT_COLUMN_INDEX;
 		floatUpperLimitColumnIndex = FLOAT_UPPER_LIMIT_COLUMN_INDEX;
+		floatPrecisionColumnIndex = FLOAT_PRECISION_COLUMN_INDEX;
 		minDateColumnIndex = MIN_DATE_COLUMN_INDEX;
 		maxDateColumnIndex = MAX_DATE_COLUMN_INDEX;
 		minTimestampColumnIndex = MIN_TIMESTAMP_COLUMN_INDEX;
@@ -335,6 +342,7 @@ public class InputFieldRowProcessor extends RowProcessor {
 		filePath = new FilePathSplitter(context.getFileName());
 		mimeTypeIdMap = null;
 		((XlsImporter) context.getImporter()).loadSelectionSetValues(context);
+		((XlsImporter) context.getImporter()).loadInputFieldUnits(context);
 	}
 
 	@Override
@@ -368,6 +376,7 @@ public class InputFieldRowProcessor extends RowProcessor {
 				.append(getLongUpperLimit(values))
 				.append(getFloatLowerLimit(values))
 				.append(getFloatUpperLimit(values))
+				.append(getFloatPrecision(values))
 				.append(getMinDate(values))
 				.append(getMaxDate(values))
 				.append(getMinTimestamp(values))
@@ -476,6 +485,7 @@ public class InputFieldRowProcessor extends RowProcessor {
 				inputFieldIn.setFloatPreset(CommonUtil.isEmptyString(getFloatPreset(values)) ? null : Double.parseDouble(getFloatPreset(values)));
 				inputFieldIn.setFloatLowerLimit(CommonUtil.isEmptyString(getFloatLowerLimit(values)) ? null : Double.parseDouble(getFloatLowerLimit(values)));
 				inputFieldIn.setFloatUpperLimit(CommonUtil.isEmptyString(getFloatUpperLimit(values)) ? null : Double.parseDouble(getFloatUpperLimit(values)));
+				inputFieldIn.setFloatPrecision(CommonUtil.isEmptyString(getFloatPrecision(values)) ? null : Integer.valueOf(getFloatPrecision(values)));
 				break;
 			case DATE:
 				inputFieldIn.setDatePreset(CommonUtil.isEmptyString(getDatePreset(values)) ? null : CommonUtil.parseDate(getDatePreset(values), datePattern));
@@ -529,7 +539,8 @@ public class InputFieldRowProcessor extends RowProcessor {
 		context.addPdfText(this, rowNumber, "text preset", inputFieldIn.getTextPreset());
 		context.addPdfText(this, rowNumber, "validation error message", inputFieldIn.getValidationErrorMsg());
 		InputFieldOutVO inputFieldVO = inputFieldService.addUpdateInputField(context.getAuth(), inputFieldIn,
-				((XlsImporter) context.getImporter()).getSelectionSetValueRowProcessor().getSelectionSetValues(name, fieldType));
+				((XlsImporter) context.getImporter()).getSelectionSetValueRowProcessor().getSelectionSetValues(name, fieldType),
+				((XlsImporter) context.getImporter()).getInputFieldUnitRowProcessor().getUnits(name, fieldType));
 		jobOutput.println("input field '" + inputFieldVO.getName() + "' " + (inputFieldVO.getVersion() > 0l ? "updated" : "created"));
 		((XlsImporter) context.getImporter()).getSelectionSetValueRowProcessor().clearInputField(name);
 		return 1;

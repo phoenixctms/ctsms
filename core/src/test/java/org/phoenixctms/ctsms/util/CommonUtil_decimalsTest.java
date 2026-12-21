@@ -41,4 +41,16 @@ public class CommonUtil_decimalsTest {
 		Assert.assertEquals(CommonUtil.formatDouble(CommonUtil.parseDouble("123456,789", ","), ","), "123456,789");
 		Assert.assertEquals(CommonUtil.formatDouble(CommonUtil.parseDouble("1.1", "."), "."), "1.1");
 	}
+
+	@Test
+	public void testFormatDouble_precision() {
+		Assert.assertEquals(CommonUtil.formatDouble(1.5d, 2, ","), "1,50");
+		Assert.assertEquals(CommonUtil.formatDouble(3.0d, 0, "."), "3");
+		Assert.assertEquals(CommonUtil.formatDouble(-0.5d, 3, "."), "-0.500");
+		Assert.assertEquals(CommonUtil.formatDouble(100.0d, 0, "."), "100");
+		// never rounded
+		Assert.assertEquals(CommonUtil.formatDouble(1.255d, 2, "."), "1.255");
+		Assert.assertEquals(CommonUtil.formatDouble(1.5d, null, "."), "1.5");
+		Assert.assertNull(CommonUtil.formatDouble(null, 2, "."));
+	}
 }

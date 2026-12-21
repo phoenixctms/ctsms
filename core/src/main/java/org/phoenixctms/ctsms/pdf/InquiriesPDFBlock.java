@@ -18,6 +18,7 @@ import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
 import org.phoenixctms.ctsms.vo.InquiryValueOutVO;
+import org.phoenixctms.ctsms.vo.LightInputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vo.ProbandOutVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.VisitOutVO;
@@ -304,6 +305,11 @@ public class InquiriesPDFBlock extends InputFieldPDFBlock {
 	@Override
 	protected String getTextValue() {
 		return value.getTextValue();
+	}
+
+	@Override
+	protected LightInputFieldUnitOutVO getUnit() {
+		return value.getUnit();
 	}
 
 	@Override

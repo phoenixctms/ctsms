@@ -2281,5 +2281,47 @@ if get_database_version() < '010901053' then
 
 end if;
 
+if get_database_version() < '010901054' then
+
+  -- the number of decimals of a decimal input field, and the units of an input field with the unit of each value:
+  alter table INPUT_FIELD add column FLOAT_PRECISION INTEGER;
+
+  create table INPUT_FIELD_UNIT (
+    ID BIGINT not null,
+    VALUE CHARACTER VARYING(1024) not null,
+    LOCALIZED BOOLEAN not null,
+    NAME_L10N_KEY CHARACTER VARYING(1024) not null,
+    PRESET BOOLEAN not null,
+    POSITION BIGINT not null,
+    LONG_LOWER_LIMIT BIGINT,
+    LONG_UPPER_LIMIT BIGINT,
+    FLOAT_LOWER_LIMIT DOUBLE PRECISION,
+    FLOAT_UPPER_LIMIT DOUBLE PRECISION,
+    VALIDATION_ERROR_MSG_L10N_KEY CHARACTER VARYING(1024),
+    DEFERRED_DELETE BOOLEAN not null,
+    DEFERRED_DELETE_REASON TEXT,
+    VERSION BIGINT not null,
+    MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
+    FIELD_FK BIGINT not null,
+    MODIFIED_USER_FK BIGINT not null,
+    primary key (ID)
+  );
+  alter table INPUT_FIELD_UNIT add constraint INPUT_FIELD_UNIT_FIELD_FKC foreign key (FIELD_FK) references INPUT_FIELD;
+  alter table INPUT_FIELD_UNIT add constraint INPUT_FIELD_UNIT_MODIFIED_USER_FKC foreign key (MODIFIED_USER_FK) references USERS;
+  CREATE INDEX input_field_unit_field_fk ON input_field_unit (field_fk);
+
+  alter table INPUT_FIELD_VALUE add column UNIT_FK BIGINT;
+  alter table INPUT_FIELD_VALUE add constraint INPUT_FIELD_VALUE_UNIT_FKC foreign key (UNIT_FK) references INPUT_FIELD_UNIT;
+  CREATE INDEX input_field_value_unit_fk ON input_field_value (unit_fk);
+
+  -- show the new unit tab of input fields to users who see the input field tabs:
+  update USERS set VISIBLE_INPUT_FIELD_TAB_LIST = VISIBLE_INPUT_FIELD_TAB_LIST || ',inputfieldunit'
+    where VISIBLE_INPUT_FIELD_TAB_LIST is not null and VISIBLE_INPUT_FIELD_TAB_LIST <> ''
+    and VISIBLE_INPUT_FIELD_TAB_LIST not like '%inputfieldunit%';
+
+  perform set_database_version('010901054');
+
+end if;
+
 end
 $$;

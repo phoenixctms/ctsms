@@ -194,6 +194,15 @@
 					<h:outputText
 						value="#{inputFieldSearchBean.getSelectionSetValueCount(inputField.vo)}" />
 				</p:column>
+				<p:column>
+					<f:attribute name="visibleDefault" value="false" />
+					<f:facet name="header">
+						<h:outputText
+							value="#{inputfieldlabels.search_input_field_result_list_unit_count_column}" />
+					</f:facet>
+					<h:outputText
+						value="#{inputFieldSearchBean.getUnitCount(inputField.vo)}" />
+				</p:column>
 				<p:column filterBy="#{inputField.vo.inquiries.trial.name}">
 					<f:attribute name="visibleDefault" value="false" />
 					<f:facet name="header">

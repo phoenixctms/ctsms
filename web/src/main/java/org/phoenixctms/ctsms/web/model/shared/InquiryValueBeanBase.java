@@ -45,6 +45,8 @@ public abstract class InquiryValueBeanBase extends ManagedBeanBase {
 			in.setDateValue(out.getDateValue());
 			in.setTimeValue(out.getTimeValue());
 			in.setFloatValue(out.getFloatValue());
+			in.setUnitId(CommonUtil.getEnteredUnitId(inquiryVO == null ? null : inquiryVO.getField(), out.getUnit(), out.getTextValue(), out.getLongValue(),
+					out.getFloatValue()));
 			in.setId(out.getId());
 			in.setVisitId(out.getVisit() != null ? out.getVisit().getId() : null);
 			in.setProbandId(probandVO == null ? null : probandVO.getId());

@@ -410,7 +410,7 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 					inputFieldVariable.valueErrorMessage = "value expression " + inputFieldVariable.value.jsVariableName + ": " + localizedMessages[locale]['fileValueNotSettable'];
 				} else if (evaluation.errorMessage == null || evaluation.errorMessage.length == 0) {
 					try {
-						_setInputFieldVariableValue(inputFieldVariable.value, evaluation.returnValue);
+						_setInputFieldVariableValue(inputFieldVariable.value, evaluation.returnValue, true);
 					} catch (e) {
 						if (_testPropertyExists(e, 'msg')) {
 							inputFieldVariable.valueErrorMessage = e.msg;
@@ -624,7 +624,11 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 		mask["$probandGroup"] = inputFieldVars.probandListEntry != null ? (inputFieldVars.probandListEntry.group != null ? inputFieldVars.probandListEntry.group.token : null) : null;
 		mask["$visit"] = inputFieldVariable.value.visitToken;
 
+		// the code of the unit entered with the value (read only)
+		mask["$unit"] = _getUnitValue(inputFieldVariable.enteredValue);
+
 		mask["getEnteredValue"] = _getEnteredValue;
+		mask["getEnteredUnit"] = _getEnteredUnit;
 		mask["valueEquals"] = function(a, b) {
 			if (arguments.length >= 2) {
 				// Wrapper VOs (have inputFieldType) vs raw extracted mask values.
@@ -734,8 +738,15 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 
 		mask["printValue"] = _printValue;
 
+		// decimals are printed with the decimal places of the input field, if no format is given
+		var _getPrintFormat = function(value, format) {
+			var padded = (typeof format === 'undefined' && inputFieldVariable.value.inputFieldType == "FLOAT")
+					? _padFloatValue(value, inputFieldVariable.value.inputFieldFloatPrecision) : null;
+			return typeof padded === 'string' ? "%." + inputFieldVariable.value.inputFieldFloatPrecision + "f" : format;
+		};
+
 		mask["printCalculated"] = function(formatOrSeparator, selectionSetValueFieldOrLocale) {
-			var value = _printValue(calculated, formatOrSeparator, selectionSetValueFieldOrLocale);
+			var value = _printValue(calculated, _getPrintFormat(calculated, formatOrSeparator), selectionSetValueFieldOrLocale);
 			if (inputFieldVariable.value.section != null && inputFieldVariable.value.section.length > 0) {
 			    if (inputFieldVariable.value.series) {
 			        return sprintf(localizedMessages[inputFieldVars.locale].calculatedSectionIndex,_getSectionLabel(inputFieldVariable.value),inputFieldVariable.value.inputFieldName,inputFieldVariable.value.index,value);
@@ -751,7 +762,7 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 			}
 		};
 		mask["printEntered"] = function(formatOrSeparator, selectionSetValueFieldOrLocale) {
-			var value = _printValue(entered, formatOrSeparator, selectionSetValueFieldOrLocale);
+			var value = _printValue(entered, _getPrintFormat(entered, formatOrSeparator), selectionSetValueFieldOrLocale);
 			if (inputFieldVariable.value.section != null && inputFieldVariable.value.section.length > 0) {
 			    if (inputFieldVariable.value.series) {
 			        return sprintf(localizedMessages[inputFieldVars.locale].enteredSectionIndex,_getSectionLabel(inputFieldVariable.value),inputFieldVariable.value.inputFieldName,inputFieldVariable.value.index,value);
@@ -1446,12 +1457,18 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 				throw { msg: "setVariable " + inputFieldVar.value.jsVariableName + ": " + localizedMessages[locale]['fileValueNotSettable'] };
 			}
 		    inputFieldVar.oldValue = _cloneJSON(inputFieldVar.value);
-			_setInputFieldVariableValue(inputFieldVar.value, value);
+			_setInputFieldVariableValue(inputFieldVar.value, value, true);
 			if (FIELD_CALCULATION_DEBUG_LEVEL >= 1) {
 			    _debugVariableValue("user code sets variable value ", inputFieldVar);
 			}
 			if (apply) {
-			    _applyCalculatedValue(inputFieldVar);
+				var previousSettingVariable = settingVariable;
+				settingVariable = true;
+				try {
+					_applyCalculatedValue(inputFieldVar);
+				} finally {
+					settingVariable = previousSettingVariable;
+				}
 			} else {
 			    _refreshInputFieldVariables(inputFieldVar.value.jsVariableName,inputFieldVar.value.index);
 			}
@@ -1464,6 +1481,11 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 			return _getInputFieldVariableValue(inputFieldVar.enteredValue);
 		}
 		return null;
+	}
+
+	function _getEnteredUnit(variable, index) {
+		var inputFieldVar = _getInputFieldVariable(variable, index);
+		return inputFieldVar ? _getUnitValue(inputFieldVar.enteredValue) : null;
 	}
 
 	function _setOutput(variable, output) {
@@ -1508,7 +1530,64 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 		}
 	}
 
-	function _setInputFieldVariableValue(inputFieldVariableValue, newValue) {
+	// the calculated decimal with the decimal places of the input field (rounds the number as it is written: 1.005 -> 1.01)
+	function _roundFloatValue(value, precision) {
+		if (precision == null || typeof value !== 'number' || !isFinite(value)) {
+			return value;
+		}
+		var written = ('' + Math.abs(value)).split('e');
+		var rounded = Math.round(+(written[0] + 'e' + ((written.length > 1 ? +written[1] : 0) + precision)));
+		if (!isFinite(rounded)) {
+			return value; // too large to have decimal places
+		}
+		written = ('' + rounded).split('e');
+		rounded = +(written[0] + 'e' + ((written.length > 1 ? +written[1] : 0) - precision));
+		return value < 0 && rounded != 0 ? -rounded : rounded;
+	}
+
+	// pads a decimal to the decimal places of the input field (1.5 -> 1.50); one with more is left as it is
+	function _padFloatValue(value, precision) {
+		if (precision == null || typeof value !== 'number' || !isFinite(value) || _roundFloatValue(value, precision) !== value) {
+			return value;
+		}
+		return value.toFixed(precision);
+	}
+
+	function _getInputFieldUnits(inputFieldVariableValue) {
+		return inputFieldVariableValue != null && inputFieldVariableValue.inputFieldUnits != null ? inputFieldVariableValue.inputFieldUnits : [];
+	}
+
+	// the unit of a value; an input field with one unit always has this one
+	function _getUnit(inputFieldVariableValue) {
+		var units = _getInputFieldUnits(inputFieldVariableValue);
+		if (units.length == 1) {
+			return units[0];
+		}
+		for (var i = 0; i < units.length; i++) {
+			if (inputFieldVariableValue.unitId != null && units[i].id == inputFieldVariableValue.unitId) {
+				return units[i];
+			}
+		}
+		return null;
+	}
+
+	function _getUnitValue(inputFieldVariableValue) {
+		var unit = _getUnit(inputFieldVariableValue);
+		return unit != null ? unit.value : null;
+	}
+
+	// the unit calculated values are in: the only or the preset one
+	function _getPresetUnitId(inputFieldVariableValue) {
+		var units = _getInputFieldUnits(inputFieldVariableValue);
+		for (var i = 0; i < units.length; i++) {
+			if (units.length == 1 || units[i].preset) {
+				return units[i].id;
+			}
+		}
+		return null;
+	}
+
+	function _setInputFieldVariableValue(inputFieldVariableValue, newValue, calculated) {
 		if (inputFieldVariableValue != null) {
 			switch (inputFieldVariableValue.inputFieldType) {
 			case "SINGLE_LINE_TEXT":
@@ -1576,6 +1655,9 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 				break;
 			case "FLOAT":
 				inputFieldVariableValue.floatValue = (typeof newValue === 'string') ? (isNaN(parseFloat(newValue)) ? null : parseFloat(newValue)) : newValue;
+				if (calculated) {
+					inputFieldVariableValue.floatValue = _roundFloatValue(inputFieldVariableValue.floatValue, inputFieldVariableValue.inputFieldFloatPrecision);
+				}
 				break;
 			case "DATE":
 				if (typeof newValue === 'string') {
@@ -1729,7 +1811,8 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 			case "INTEGER":
 				return value.longValue == enteredValue.longValue;
 			case "FLOAT":
-				return Math.abs(value.floatValue - enteredValue.floatValue) <= floatEpsilon;
+				return Math.abs(value.floatValue - enteredValue.floatValue) <= (value.inputFieldFloatPrecision != null
+						? Math.min(floatEpsilon, 0.5 * Math.pow(10, -value.inputFieldFloatPrecision)) : floatEpsilon);
 			case "DATE":
 				return _dateEqual(value.dateValue, enteredValue.dateValue);
 			case "TIME":
@@ -2276,6 +2359,23 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 
 	}
 
+	// the widget of the unit, next to the one of the value
+	function unitOnChange(variableName, index, widget) {
+
+		if (!silent) {
+			var inputFieldVariable = _getSeriesInputFieldVariable(variableName, index, false);
+			if (inputFieldVariable) {
+				var unitId = parseInt(widget.getValue(), 10);
+				inputFieldVariable.enteredValue.unitId = isNaN(unitId) ? null : unitId;
+				if (FIELD_CALCULATION_DEBUG_LEVEL >= 1) {
+					console.log("unit onchange " + _debugVarName(inputFieldVariable));
+				}
+				_refreshInputFieldVariables();
+			}
+		}
+
+	}
+
 	function dateOnChange(variableName, index, widget, outputId) {
 
 		if (!silent) _inputFieldOnChange(variableName, index, widget.getDate());
@@ -2363,16 +2463,39 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 		}
 	}
 
+	var INPUT_FIELD_UNIT_WIDGET_VAR_SUFFIX = '_unit';
+	var settingVariable = false;
+
 	function _inputFieldApplyCalculatedValue(variableName, index) {
 		var inputFieldVariable = _getSeriesInputFieldVariable(variableName, index, false);
 		if (inputFieldVariable) {
-			inputFieldVariable.enteredValue = _cloneJSON(inputFieldVariable.value);
+			// the calculated value is in the only or preset unit; without one the entered unit is kept
+			var presetUnitId = _getPresetUnitId(inputFieldVariable.value);
+			var enteredUnitId = inputFieldVariable.enteredValue.unitId;
+			if (presetUnitId != null && _getInputFieldUnits(inputFieldVariable.value).length > 1 && enteredUnitId != presetUnitId) {
+				// the calculated value as shown is applied, then calculate again: the value expression may depend on $unit
+				inputFieldVariable.enteredValue = _cloneJSON(inputFieldVariable.value);
+				inputFieldVariable.enteredValue.unitId = presetUnitId;
+				if (!settingVariable) {
+					_refreshInputFieldVariables();
+				}
+			} else {
+				inputFieldVariable.enteredValue = _cloneJSON(inputFieldVariable.value);
+				inputFieldVariable.enteredValue.unitId = presetUnitId != null ? presetUnitId : enteredUnitId;
+			}
+			var unitWidget = window[inputFieldVariable.widgetVarName + INPUT_FIELD_UNIT_WIDGET_VAR_SUFFIX];
+			if (presetUnitId != null && unitWidget != null) {
+				unitWidget.setValue(presetUnitId);
+				if (unitWidget.id != null && unitWidget.id.length > 0 && enteredUnitId != presetUnitId) {
+					ajaxRequest(unitWidget.id, unitWidget.id, null, null);
+				}
+			}
 			inputFieldVariable.delta = !_equalInputFieldVariable(inputFieldVariable);
 			if (FIELD_CALCULATION_DEBUG_LEVEL >= 1) {
 				console.log("apply calculated value " + _debugVarName(inputFieldVariable));
 			}
 			_refreshInputFieldVariables(variableName, index);
-			return _getInputFieldVariableValue(inputFieldVariable.value);
+			return _getInputFieldVariableValue(inputFieldVariable.enteredValue);
 		}
 		return null;
 	}
@@ -2494,7 +2617,8 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 		silent = true;
 		try {
 			var newValue = _inputFieldApplyCalculatedValue(variableName, index);
-			widget.setValue(_formatDecimal(newValue));
+			var inputFieldVariable = _getSeriesInputFieldVariable(variableName, index, false);
+			widget.setValue(_formatDecimal(_padFloatValue(newValue, inputFieldVariable ? inputFieldVariable.value.inputFieldFloatPrecision : null)));
 		} finally {
 			silent = previousSilent;
 		}
@@ -2796,6 +2920,7 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 	FieldCalculation.checkBoxOnChange = checkBoxOnChange;
 	FieldCalculation.integerOnChange = integerOnChange;
 	FieldCalculation.floatOnChange = floatOnChange;
+	FieldCalculation.unitOnChange = unitOnChange;
 	FieldCalculation.dateOnChange = dateOnChange;
 	FieldCalculation.timestampOnChange = timestampOnChange;
 	FieldCalculation.timeOnChange = timeOnChange;

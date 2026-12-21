@@ -257,6 +257,17 @@ public class InputFieldSearchBean extends SearchBeanBase {
 		return Messages.getString(MessageCodes.SEARCH_RESULT_INPUT_FIELD_ITEM_LABEL);
 	}
 
+	public Integer getUnitCount(InputFieldOutVO inputField) {
+		if (inputField != null) {
+			InputFieldOutVOConfig config = new InputFieldOutVOConfig();
+			config.setInputField(inputField);
+			if (config.isUnits()) {
+				return inputField.getUnits().size();
+			}
+		}
+		return null;
+	}
+
 	public Long getSelectionSetValueCount(InputFieldOutVO inputField) {
 		if (inputField != null) {
 			InputFieldOutVOConfig config = new InputFieldOutVOConfig();

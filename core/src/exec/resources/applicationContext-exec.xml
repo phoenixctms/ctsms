@@ -260,6 +260,9 @@
 		id="selectionSetValueRowProcessor"
 		class="org.phoenixctms.ctsms.executable.xls.SelectionSetValueRowProcessor" />
 	<bean
+		id="inputFieldUnitRowProcessor"
+		class="org.phoenixctms.ctsms.executable.xls.InputFieldUnitRowProcessor" />
+	<bean
 		id="inputFieldRowProcessor"
 		class="org.phoenixctms.ctsms.executable.xls.InputFieldRowProcessor" />
 	<bean
@@ -286,6 +289,9 @@
 	<bean
 		id="selectionSetValueRowWriter"
 		class="org.phoenixctms.ctsms.executable.xls.SelectionSetValueRowWriter" />
+	<bean
+		id="inputFieldUnitRowWriter"
+		class="org.phoenixctms.ctsms.executable.xls.InputFieldUnitRowWriter" />
 	<bean
 		id="inputFieldRowWriter"
 		class="org.phoenixctms.ctsms.executable.xls.InputFieldRowWriter" />

@@ -144,6 +144,8 @@ public final class DBToolOptions {
 	public static final String PERFORM_INPUT_FIELD_DEFERRED_DELETE_OPT = "pdifdif";
 	public static final String DELETE_SELECTION_SET_VALUE_OPT = "ifdssv";
 	public static final String PERFORM_SELECTION_SET_VALUE_DEFERRED_DELETE_OPT = "pdifdssv";
+	public static final String DELETE_INPUT_FIELD_UNIT_OPT = "ifud";
+	public static final String PERFORM_INPUT_FIELD_UNIT_DEFERRED_DELETE_OPT = "pdifud";
 	public static final String DELETE_CRITERIA_OPT = "sdc";
 	public static final String PERFORM_CRITERIA_DEFERRED_DELETE_OPT = "pdsdc";
 	public static final String SCAN_ALL_DEFERRED_DELETE_OPT = "sda";
@@ -321,6 +323,9 @@ public final class DBToolOptions {
 		tasks.addOption(registerTaskOption(DELETE_SELECTION_SET_VALUE_OPT, "delete_selection_set_value", "delete selection set value", 0));
 		tasks.addOption(registerTaskOption(PERFORM_SELECTION_SET_VALUE_DEFERRED_DELETE_OPT, "perform_deferred_delete_selection_set_value",
 				"perform deferred delete of selection set value items", 0));
+		tasks.addOption(registerTaskOption(DELETE_INPUT_FIELD_UNIT_OPT, "delete_input_field_unit", "delete input field unit", 0));
+		tasks.addOption(registerTaskOption(PERFORM_INPUT_FIELD_UNIT_DEFERRED_DELETE_OPT, "perform_deferred_delete_input_field_unit",
+				"perform deferred delete of input field unit items", 0));
 		tasks.addOption(registerTaskOption(DELETE_CRITERIA_OPT, "delete_criteria", "delete criteria", 0));
 		tasks.addOption(registerTaskOption(PERFORM_CRITERIA_DEFERRED_DELETE_OPT, "perform_deferred_delete_criteria", "perform deferred delete of criteria items", 0));
 		tasks.addOption(registerTaskOption(SCAN_ALL_DEFERRED_DELETE_OPT, "scan_deferred_delete_all", "scan deferred delete of all entity items", 0));

@@ -59,6 +59,8 @@ public class ProbandListEntryTagValueBean extends ManagedBeanBase {
 			in.setDateValue(out.getDateValue());
 			in.setTimeValue(out.getTimeValue());
 			in.setFloatValue(out.getFloatValue());
+			in.setUnitId(CommonUtil.getEnteredUnitId(tagVO == null ? null : tagVO.getField(), out.getUnit(), out.getTextValue(), out.getLongValue(),
+					out.getFloatValue()));
 			in.setId(out.getId());
 			in.setListEntryId(listEntryVO == null ? null : listEntryVO.getId());
 			in.setLongValue(out.getLongValue());

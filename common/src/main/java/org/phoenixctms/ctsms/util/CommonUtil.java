@@ -90,6 +90,8 @@ import org.phoenixctms.ctsms.vo.FileOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueJsonVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
+import org.phoenixctms.ctsms.vo.InputFieldUnitJsonVO;
+import org.phoenixctms.ctsms.vo.LightInputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vo.InquiryOutVO;
 import org.phoenixctms.ctsms.vo.InquiryValueInVO;
 import org.phoenixctms.ctsms.vo.InquiryValueJsonVO;
@@ -740,6 +742,7 @@ public final class CommonUtil {
 				out.setInquiry(inquiryVO);
 				InputFieldOutVO inputField = inquiryVO.getField();
 				if (inputField != null) {
+					out.setUnit(getInputFieldUnit(inputField, in.getUnitId()));
 					HashSet<Long> ids = new HashSet<Long>(in.getSelectionValueIds());
 					Iterator<InputFieldSelectionSetValueOutVO> it = inputField.getSelectionSetValues().iterator();
 					while (it.hasNext()) {
@@ -876,6 +879,7 @@ public final class CommonUtil {
 			out.setDateValue(in.getDateValue());
 			out.setTimeValue(in.getTimeValue());
 			out.setFloatValue(in.getFloatValue());
+			out.setUnitId(in.getUnitId());
 			out.setTextValue(in.getTextValue());
 			out.setTimestampValue(in.getTimestampValue());
 			out.setLongValue(in.getLongValue());
@@ -917,6 +921,8 @@ public final class CommonUtil {
 					out.setInputFieldName(inputField.getName());
 					out.setUserTimeZone(inputField.getUserTimeZone());
 					copySelectionSetValuesOutToJson(inputField.getSelectionSetValues(), out.getInputFieldSelectionSetValues());
+					out.setInputFieldFloatPrecision(inputField.getFloatPrecision());
+					copyUnitsOutToJson(inputField.getUnits(), out.getInputFieldUnits());
 				}
 			}
 			out.setVisitId(visitId);
@@ -930,6 +936,7 @@ public final class CommonUtil {
 			out.setDateValue(in.getDateValue());
 			out.setTimeValue(in.getTimeValue());
 			out.setFloatValue(in.getFloatValue());
+			out.setUnitId(in.getUnitId());
 			out.setTextValue(in.getTextValue());
 			out.setTimestampValue(in.getTimestampValue());
 			out.setLongValue(in.getLongValue());
@@ -951,6 +958,8 @@ public final class CommonUtil {
 					out.setInputFieldName(inputField.getName());
 					out.setUserTimeZone(inputField.getUserTimeZone());
 					copySelectionSetValuesOutToJson(inputField.getSelectionSetValues(), out.getInputFieldSelectionSetValues());
+					out.setInputFieldFloatPrecision(inputField.getFloatPrecision());
+					copyUnitsOutToJson(inputField.getUnits(), out.getInputFieldUnits());
 				}
 			}
 		}
@@ -963,6 +972,7 @@ public final class CommonUtil {
 			out.setDateValue(in.getDateValue());
 			out.setTimeValue(in.getTimeValue());
 			out.setFloatValue(in.getFloatValue());
+			out.setUnitId(in.getUnitId());
 			out.setTextValue(in.getTextValue());
 			out.setTimestampValue(in.getTimestampValue());
 			out.setLongValue(in.getLongValue());
@@ -983,6 +993,8 @@ public final class CommonUtil {
 					out.setInputFieldName(inputField.getName());
 					out.setUserTimeZone(inputField.getUserTimeZone());
 					copySelectionSetValuesOutToJson(inputField.getSelectionSetValues(), out.getInputFieldSelectionSetValues());
+					out.setInputFieldFloatPrecision(inputField.getFloatPrecision());
+					copyUnitsOutToJson(inputField.getUnits(), out.getInputFieldUnits());
 				}
 			}
 		}
@@ -1014,6 +1026,65 @@ public final class CommonUtil {
 				}
 			}
 		}
+	}
+
+	public static void copyUnitsOutToJson(Collection<LightInputFieldUnitOutVO> inUnits, Collection<InputFieldUnitJsonVO> outUnits) {
+		if (outUnits != null) {
+			outUnits.clear();
+			if (inUnits != null) {
+				Iterator<LightInputFieldUnitOutVO> it = inUnits.iterator();
+				while (it.hasNext()) {
+					LightInputFieldUnitOutVO in = it.next();
+					InputFieldUnitJsonVO out = new InputFieldUnitJsonVO();
+					out.setId(in.getId());
+					out.setValue(in.getValue());
+					out.setName(in.getName());
+					out.setPreset(in.getPreset());
+					out.setPosition(in.getPosition());
+					out.setDeferredDelete(in.getDeferredDelete());
+					outUnits.add(out);
+				}
+			}
+		}
+	}
+
+	public static LightInputFieldUnitOutVO getInputFieldUnit(InputFieldOutVO inputField, Long unitId) {
+		if (inputField != null && unitId != null) {
+			Iterator<LightInputFieldUnitOutVO> it = inputField.getUnits().iterator();
+			while (it.hasNext()) {
+				LightInputFieldUnitOutVO unit = it.next();
+				if (unit.getId() == unitId.longValue()) {
+					return unit;
+				}
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * The unit of a new value: the only one of the input field, or the preset one.
+	 */
+	public static LightInputFieldUnitOutVO getInputFieldPresetUnit(InputFieldOutVO inputField) {
+		if (inputField != null) {
+			Iterator<LightInputFieldUnitOutVO> it = inputField.getUnits().iterator();
+			while (it.hasNext()) {
+				LightInputFieldUnitOutVO unit = it.next();
+				if (unit.getPreset() || inputField.getUnits().size() == 1) {
+					return unit;
+				}
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * The unit to show for a saved value: an empty one has none stored and gets the unit of a new value.
+	 */
+	public static Long getEnteredUnitId(InputFieldOutVO inputField, LightInputFieldUnitOutVO unit, String textValue, Long longValue, Double floatValue) {
+		if (unit == null && isEmptyString(textValue) && longValue == null && floatValue == null) {
+			unit = getInputFieldPresetUnit(inputField);
+		}
+		return unit != null ? unit.getId() : null;
 	}
 
 	public static String courseOutVOToString(CourseOutVO course) {
@@ -1231,6 +1302,26 @@ public final class CommonUtil {
 			result = formatDecimal(doubleValue.toString(), userDecimalSeparator);
 		}
 		return result;
+	}
+
+	/**
+	 * The decimal number padded with zeros to the given number of decimals (1.5 -> 1.50). A number with more decimals is shown as it is, never rounded.
+	 */
+	public static String formatDouble(Double doubleValue, Integer precision, String userDecimalSeparator) {
+		if (doubleValue != null && precision != null && precision >= 0 && !doubleValue.isNaN() && !doubleValue.isInfinite()) {
+			BigDecimal decimal = new BigDecimal(doubleValue.toString()).stripTrailingZeros();
+			if (decimal.scale() <= precision) {
+				return formatDecimal(decimal.setScale(precision).toPlainString(), userDecimalSeparator);
+			}
+		}
+		return formatDouble(doubleValue, userDecimalSeparator);
+	}
+
+	public final static int MIN_FLOAT_PRECISION = 0;
+	public final static int MAX_FLOAT_PRECISION = 9;
+
+	public static String appendUnit(String text, String unitName) {
+		return CommonUtil.isEmptyString(unitName) ? text : text + " " + unitName;
 	}
 
 	public static String formatFloat(Float floatValue, String userDecimalSeparator) {
@@ -2473,6 +2564,7 @@ public final class CommonUtil {
 				case INPUT_FIELD_COMMENTS:
 				case INPUT_FIELD_TEXT_PRESETS:
 				case INPUT_FIELD_VALIDATION_ERROR_MSGS:
+				case INPUT_FIELD_UNIT_NAMES:
 				case SELECTION_SET_VALUE_NAMES:
 				case SELECTION_SET_VALUE_ROWS:
 				case SELECTION_SET_VALUE_COLUMNS:

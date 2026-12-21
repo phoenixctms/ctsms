@@ -34,6 +34,11 @@ public class SearchResultExcelWriter extends WorkbookWriter {
 		return appendInquiryVisit(getInquiryColumnName(inquiry), visit);
 	}
 
+	public static String getInquiryUnitColumnName(InquiryOutVO inquiry, VisitOutVO visit) {
+		return appendInquiryVisit(L10nUtil.getSearchResultExcelLabel(Locales.USER, SearchResultExcelLabelCodes.INQUIRY_UNIT_HEAD, ExcelUtil.DEFAULT_LABEL,
+				inquiry == null ? null : inquiry.getUniqueName(), inquiry == null ? null : CommonUtil.inputFieldOutVOToString(inquiry.getField())), visit);
+	}
+
 	public static String getInquiryDateColumnName(InquiryOutVO inquiry, VisitOutVO visit) {
 		return appendInquiryVisit(getInquiryDateColumnName(inquiry), visit);
 	}

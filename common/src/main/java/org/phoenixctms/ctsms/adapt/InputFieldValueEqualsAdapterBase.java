@@ -29,6 +29,8 @@ public abstract class InputFieldValueEqualsAdapterBase<A, B> {
 
 	protected abstract Long getAFileId(A a);
 
+	protected abstract Long getAUnitId(A a);
+
 	protected abstract boolean isANewFile(A a);
 
 	protected abstract Boolean getBBoolean(B b);
@@ -51,6 +53,8 @@ public abstract class InputFieldValueEqualsAdapterBase<A, B> {
 
 	protected abstract Long getBFileId(B b);
 
+	protected abstract Long getBUnitId(B b);
+
 	protected boolean selectionSetValueEquals(Object a, Object b) {
 		return a.equals(b);
 	}
@@ -72,6 +76,12 @@ public abstract class InputFieldValueEqualsAdapterBase<A, B> {
 		if (fieldType == null ||
 				InputFieldType.FLOAT.equals(fieldType)) {
 			eb.append(getAFloat(a), getBFloat(b));
+		}
+		if (fieldType == null ||
+				InputFieldType.INTEGER.equals(fieldType) ||
+				InputFieldType.FLOAT.equals(fieldType) ||
+				InputFieldType.SINGLE_LINE_TEXT.equals(fieldType)) {
+			eb.append(getAUnitId(a), getBUnitId(b));
 		}
 		if (fieldType == null ||
 				InputFieldType.DATE.equals(fieldType)) {

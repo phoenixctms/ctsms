@@ -59,6 +59,17 @@ public class InputFieldValueDaoImpl
 	}
 
 	@Override
+	protected long handleGetUnitCount(Long unitId) {
+		org.hibernate.Criteria inputFieldValueCriteria = createInputFieldValueCriteria();
+		if (unitId != null) {
+			inputFieldValueCriteria.add(Restrictions.eq("unit.id", unitId.longValue()));
+		} else {
+			inputFieldValueCriteria.add(Restrictions.isNotNull("unit"));
+		}
+		return (Long) inputFieldValueCriteria.setProjection(Projections.rowCount()).uniqueResult();
+	}
+
+	@Override
 	public void remove(InputFieldValue inputFieldValue) {
 		File fileValue = inputFieldValue.getFileValue();
 		inputFieldValue.setFileValue(null);
