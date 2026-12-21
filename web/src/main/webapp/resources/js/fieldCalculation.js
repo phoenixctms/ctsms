@@ -1537,6 +1537,9 @@ var FIELD_CALCULATION_OVERRIDE_CALCULATED_VALUES = true;
 		}
 		var written = ('' + Math.abs(value)).split('e');
 		var rounded = Math.round(+(written[0] + 'e' + ((written.length > 1 ? +written[1] : 0) + precision)));
+		if (!isFinite(rounded)) {
+			return value; // too large to have decimal places
+		}
 		written = ('' + rounded).split('e');
 		rounded = +(written[0] + 'e' + ((written.length > 1 ? +written[1] : 0) - precision));
 		return value < 0 && rounded != 0 ? -rounded : rounded;
