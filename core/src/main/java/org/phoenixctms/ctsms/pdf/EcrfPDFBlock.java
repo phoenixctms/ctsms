@@ -88,7 +88,7 @@ public class EcrfPDFBlock extends InputFieldPDFBlock {
 		}
 
 		@Override
-		protected Float getFloatValue(ECRFFieldValueOutVO value) {
+		protected Double getFloatValue(ECRFFieldValueOutVO value) {
 			return value.getFloatValue();
 		}
 
@@ -287,7 +287,7 @@ public class EcrfPDFBlock extends InputFieldPDFBlock {
 	}
 
 	@Override
-	protected Float getFloatValue() {
+	protected Double getFloatValue() {
 		return value.getFloatValue();
 	}
 

@@ -1458,7 +1458,7 @@ public class ECRFFieldValueDaoImpl
 			}
 
 			@Override
-			protected Float getFloatValue(ECRFFieldValueOutVO value) {
+			protected Double getFloatValue(ECRFFieldValueOutVO value) {
 				return value.getFloatValue();
 			}
 

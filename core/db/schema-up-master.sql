@@ -2251,5 +2251,32 @@ if get_database_version() < '010901052' then
 
 end if;
 
+if get_database_version() < '010901053' then
+
+  -- all decimals from REAL to DOUBLE PRECISION. The cast through text keeps the number as written: a direct cast makes 1.10000002384 of 1.1.
+  perform set_config('extra_float_digits', '1', true); -- the shortest exact text form of a real, whatever the server default is
+  alter table INPUT_FIELD_VALUE
+    alter column FLOAT_VALUE type double precision using FLOAT_VALUE::text::double precision;
+  alter table INPUT_FIELD
+    alter column FLOAT_LOWER_LIMIT type double precision using FLOAT_LOWER_LIMIT::text::double precision,
+    alter column FLOAT_UPPER_LIMIT type double precision using FLOAT_UPPER_LIMIT::text::double precision,
+    alter column FLOAT_PRESET type double precision using FLOAT_PRESET::text::double precision;
+  alter table CRITERION
+    alter column FLOAT_VALUE type double precision using FLOAT_VALUE::text::double precision;
+  alter table ECRF
+    alter column CHARGE type double precision using CHARGE::text::double precision;
+  alter table VISIT
+    alter column REIMBURSEMENT type double precision using REIMBURSEMENT::text::double precision;
+  alter table MONEY_TRANSFER
+    alter column AMOUNT type double precision using AMOUNT::text::double precision;
+  alter table MEDICATION
+    alter column DOSE_VALUE type double precision using DOSE_VALUE::text::double precision;
+  alter table MAINTENANCE_SCHEDULE_ITEM
+    alter column CHARGE type double precision using CHARGE::text::double precision;
+
+  perform set_database_version('010901053');
+
+end if;
+
 end
 $$;

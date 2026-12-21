@@ -120,7 +120,7 @@ public class ProbandListEntryTagsPDFBlock extends InputFieldPDFBlock {
 	}
 
 	@Override
-	protected Float getFloatValue() {
+	protected Double getFloatValue() {
 		return value.getFloatValue();
 	}
 

@@ -7,14 +7,14 @@ import javax.faces.convert.FacesConverter;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
-@FacesConverter(value = FloatConverter.CONVERTER_ID)
-public class FloatConverter extends javax.faces.convert.FloatConverter {
+@FacesConverter(value = DoubleConverter.CONVERTER_ID)
+public class DoubleConverter extends javax.faces.convert.DoubleConverter {
 
-	public static final String CONVERTER_ID = "ctsms.Float";
+	public static final String CONVERTER_ID = "ctsms.Double";
 	private boolean isConfigured;
 	private String decimalSeparator;
 
-	public FloatConverter() {
+	public DoubleConverter() {
 		super();
 		isConfigured = false;
 		decimalSeparator = null;

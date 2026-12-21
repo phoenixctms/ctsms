@@ -17,7 +17,7 @@ public final class SearchCriterion {
 	private CriterionRestriction operator;
 	private boolean booleanValue;
 	private Date dateValue;
-	private Float floatValue;
+	private Double floatValue;
 	private Long longValue;
 	private String stringValue;
 
@@ -46,7 +46,7 @@ public final class SearchCriterion {
 		dateValue = value;
 	}
 
-	public SearchCriterion(CriterionTie junction, String property, CriterionRestriction operator, Float value) {
+	public SearchCriterion(CriterionTie junction, String property, CriterionRestriction operator, Double value) {
 		this(junction, property, operator);
 		floatValue = value;
 	}

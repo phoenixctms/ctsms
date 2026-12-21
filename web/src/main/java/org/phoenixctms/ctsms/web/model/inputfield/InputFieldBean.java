@@ -119,10 +119,10 @@ public class InputFieldBean extends ManagedBeanBase implements InputFieldTypeSel
 			in.setBottomComment(Messages.getString(MessageCodes.INPUT_FIELD_BOTTOM_COMMENT_PRESET));
 			in.setDatePreset(DefaultSettings.INPUT_FIELD_DATE_PRESET_PRESET);
 			in.setFieldType(Settings.getInputFieldType(SettingCodes.INPUT_FIELD_FIELD_TYPE_PRESET, Bundle.SETTINGS, DefaultSettings.INPUT_FIELD_FIELD_TYPE_PRESET));
-			in.setFloatLowerLimit(Settings.getFloatNullable(SettingCodes.INPUT_FIELD_FLOAT_LOWER_LIMIT_PRESET, Bundle.SETTINGS,
+			in.setFloatLowerLimit(Settings.getDoubleNullable(SettingCodes.INPUT_FIELD_FLOAT_LOWER_LIMIT_PRESET, Bundle.SETTINGS,
 					DefaultSettings.INPUT_FIELD_FLOAT_LOWER_LIMIT_PRESET));
-			in.setFloatPreset(Settings.getFloatNullable(SettingCodes.INPUT_FIELD_FLOAT_PRESET_PRESET, Bundle.SETTINGS, DefaultSettings.INPUT_FIELD_FLOAT_PRESET_PRESET));
-			in.setFloatUpperLimit(Settings.getFloatNullable(SettingCodes.INPUT_FIELD_FLOAT_UPPER_LIMIT_PRESET, Bundle.SETTINGS,
+			in.setFloatPreset(Settings.getDoubleNullable(SettingCodes.INPUT_FIELD_FLOAT_PRESET_PRESET, Bundle.SETTINGS, DefaultSettings.INPUT_FIELD_FLOAT_PRESET_PRESET));
+			in.setFloatUpperLimit(Settings.getDoubleNullable(SettingCodes.INPUT_FIELD_FLOAT_UPPER_LIMIT_PRESET, Bundle.SETTINGS,
 					DefaultSettings.INPUT_FIELD_FLOAT_UPPER_LIMIT_PRESET));
 			in.setId(null);
 			in.setLongLowerLimit(Settings.getLongNullable(SettingCodes.INPUT_FIELD_LONG_LOWER_LIMIT_PRESET, Bundle.SETTINGS, DefaultSettings.INPUT_FIELD_LONG_LOWER_LIMIT_PRESET));

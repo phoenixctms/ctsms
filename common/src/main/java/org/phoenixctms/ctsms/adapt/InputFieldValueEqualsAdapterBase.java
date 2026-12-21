@@ -13,7 +13,7 @@ public abstract class InputFieldValueEqualsAdapterBase<A, B> {
 
 	protected abstract Date getADate(A a);
 
-	protected abstract Float getAFloat(A a);
+	protected abstract Double getAFloat(A a);
 
 	protected abstract byte[] getAInk(A a);
 
@@ -35,7 +35,7 @@ public abstract class InputFieldValueEqualsAdapterBase<A, B> {
 
 	protected abstract Date getBDate(B b);
 
-	protected abstract Float getBFloat(B b);
+	protected abstract Double getBFloat(B b);
 
 	protected abstract byte[] getBInk(B b);
 

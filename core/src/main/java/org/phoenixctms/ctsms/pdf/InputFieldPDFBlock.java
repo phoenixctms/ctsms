@@ -237,9 +237,9 @@ public abstract class InputFieldPDFBlock {
 		return null;
 	}
 
-	protected abstract Float getFloatValue();
+	protected abstract Double getFloatValue();
 
-	private Float getFloatValue(boolean preset) {
+	private Double getFloatValue(boolean preset) {
 		if (preset) {
 			if (isShowPresetValues()) {
 				return inputField.getFloatPreset();

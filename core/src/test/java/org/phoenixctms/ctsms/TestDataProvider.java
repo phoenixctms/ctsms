@@ -527,8 +527,8 @@ public class TestDataProvider { //extends ProductionDataProvider {
 		return createDateField(name, null, title, null, null, null, null, null);
 	}
 
-	public InputFieldOutVO createFloatField(String name, String category, String title, String bottomComment, Float floatPreset, Float lowerLimit,
-			Float upperLimit, String validationErrorMessage) throws Exception {
+	public InputFieldOutVO createFloatField(String name, String category, String title, String bottomComment, Double floatPreset, Double lowerLimit,
+			Double upperLimit, String validationErrorMessage) throws Exception {
 		InputFieldInVO newInputField = new InputFieldInVO();
 		newInputField.setFieldType(InputFieldType.FLOAT);
 		newInputField.setName(name);

@@ -184,7 +184,7 @@
 				label="#{labels.criterion_float} #{searchBean.criterionsIn[index].position}"
 				rendered="#{searchBean.isFloat[index] and searchBean.isCriterionPropertyRendered[index]}"
 				styleClass="ctsms-control-float">
-				<f:converter converterId="ctsms.Float" />
+				<f:converter converterId="ctsms.Double" />
 				<p:ajax />
 			</p:inputText>
 			<p:calendar

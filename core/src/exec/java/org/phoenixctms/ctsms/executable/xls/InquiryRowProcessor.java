@@ -28,7 +28,7 @@ public class InquiryRowProcessor extends RowProcessor {
 
 	private final static String SHEET_NAME = "inquiries";
 	private final static String DEFAULT_VISIT_TYPE_NAME_L10N_KEY = "screening";
-	private final static float DEFAULT_VISIT_REIMBURSEMENT = 0.0f;
+	private final static double DEFAULT_VISIT_REIMBURSEMENT = 0.0d;
 	private final static String DEFAULT_VISIT_DESCRIPTION = "";
 	// a skipped row removes its inquiry on import (it is missing in the sheet's set), so rows with data but
 	// without position or input field name could be rejected instead of skipped (blank/commented rows are always ignored):

@@ -931,7 +931,7 @@ public final class QueryUtil {
 			} catch (NumberFormatException e) {
 			}
 			//FLOAT_HASH:
-			Float flt = CommonUtil.parseFloat(value, CoreUtil.getUserContext().getDecimalSeparator());
+			Double flt = CommonUtil.parseDouble(value, CoreUtil.getUserContext().getDecimalSeparator());
 			if (flt != null) {
 				hqlWhereClause.append(" or ");
 				hqlWhereClause.append(propertyName);
@@ -2154,7 +2154,7 @@ public final class QueryUtil {
 				query.setBinary(pos, CryptoUtil.hashForSearchFilter(value.getTimeValue()));
 				break;
 			case FLOAT:
-				query.setFloat(pos, value.getFloatValue().floatValue());
+				query.setDouble(pos, value.getFloatValue().doubleValue());
 				break;
 			case FLOAT_HASH:
 				query.setBinary(pos, CryptoUtil.hashForSearchFilter(value.getFloatValue()));

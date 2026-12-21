@@ -58,8 +58,8 @@ public class AddBookingReimbursementBean extends AddReimbursementBeanBase {
 	protected void initSpecificSets(boolean reset) {
 		super.initSpecificSets(reset);
 		if (reset) {
-			reimbursementAmount = 0.0f;
-			addReimbursement = reimbursementAmount > 0.0f;
+			reimbursementAmount = 0.0d;
+			addReimbursement = reimbursementAmount > 0.0d;
 		}
 	}
 

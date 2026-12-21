@@ -340,7 +340,7 @@ public class InventoryServiceImpl
 			// reminder without person to email makes no sense... we don't want to send it to the modifying user
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.MAINTENANCE_SCHEDULE_ITEM_RESPONSIBLE_PERSON_OR_PROXY_REQUIRED);
 		}
-		if (maintenanceScheduleItemIn.getCharge() < 0.0f) {
+		if (maintenanceScheduleItemIn.getCharge() < 0.0d) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.MAINTENANCE_SCHEDULE_ITEM_CHARGE_NEGATIVE);
 		}
 	}

@@ -35,7 +35,7 @@ public abstract class AddReimbursementBeanBase extends MoneyTransferBeanBase {
 
 	public static void initMoneyTransferDefaultValues(MoneyTransferInVO in, Long probandId, Long trialId) {
 		if (in != null) {
-			in.setAmount(Settings.getFloatNullable(SettingCodes.MONEY_TRANSFER_AMOUNT_PRESET, Bundle.SETTINGS, DefaultSettings.MONEY_TRANSFER_AMOUNT_PRESET));
+			in.setAmount(Settings.getDoubleNullable(SettingCodes.MONEY_TRANSFER_AMOUNT_PRESET, Bundle.SETTINGS, DefaultSettings.MONEY_TRANSFER_AMOUNT_PRESET));
 			in.setBankAccountId(null);
 			in.setId(null);
 			in.setTrialId(trialId);
@@ -57,19 +57,19 @@ public abstract class AddReimbursementBeanBase extends MoneyTransferBeanBase {
 	protected Long trialId;
 	protected Long probandId;
 	private ProbandAddressOutVO address;
-	private float distance;
+	private double distance;
 	private boolean addTravelExpense;
 	private boolean addAccommodationExpense;
 	private boolean addTicketExpense;
-	private float travelExpenseFactor;
+	private double travelExpenseFactor;
 	private boolean travelOneWay;
-	private float travelExpenseAmount;
-	private float accommodationExpenseAmount;
-	private float ticketExpenseAmount;
+	private double travelExpenseAmount;
+	private double accommodationExpenseAmount;
+	private double ticketExpenseAmount;
 	private ArrayList<SelectItem> ticketTypes;
 	private String ticketType;
 	protected boolean addReimbursement;
-	protected float reimbursementAmount;
+	protected double reimbursementAmount;
 
 	public AddReimbursementBeanBase() {
 		super();
@@ -196,7 +196,7 @@ public abstract class AddReimbursementBeanBase extends MoneyTransferBeanBase {
 		}
 	}
 
-	public float getAccommodationExpenseAmount() {
+	public double getAccommodationExpenseAmount() {
 		return accommodationExpenseAmount;
 	}
 
@@ -223,17 +223,17 @@ public abstract class AddReimbursementBeanBase extends MoneyTransferBeanBase {
 
 	protected abstract String getComment();
 
-	public float getDistance() {
+	public double getDistance() {
 		return distance;
 	}
 
-	public float getReimbursementAmount() {
+	public double getReimbursementAmount() {
 		return reimbursementAmount;
 	}
 
 	protected abstract String getReimbursementTitle();
 
-	public float getTicketExpenseAmount() {
+	public double getTicketExpenseAmount() {
 		return ticketExpenseAmount;
 	}
 
@@ -245,12 +245,12 @@ public abstract class AddReimbursementBeanBase extends MoneyTransferBeanBase {
 		return ticketTypes;
 	}
 
-	public float getTravelExpenseAmount() {
+	public double getTravelExpenseAmount() {
 		return travelExpenseAmount;
 	}
 
 	public void handleDistanceOneWayChange() {
-		travelExpenseAmount = (travelOneWay ? distance : 2.0f * distance) * travelExpenseFactor;
+		travelExpenseAmount = CommonUtil.multiplyDecimals(travelOneWay ? distance : 2.0d * distance, travelExpenseFactor);
 	}
 
 	protected void initIn() {
@@ -269,9 +269,9 @@ public abstract class AddReimbursementBeanBase extends MoneyTransferBeanBase {
 	@Override
 	protected void initSpecificSets(boolean reset) {
 		if (reset) {
-			distance = 0.0f;
+			distance = 0.0d;
 			travelOneWay = false;
-			travelExpenseFactor = Settings.getFloat(SettingCodes.ADD_REIMBURSEMENT_TRAVEL_EXPENSES_FACTOR, Bundle.SETTINGS,
+			travelExpenseFactor = Settings.getDouble(SettingCodes.ADD_REIMBURSEMENT_TRAVEL_EXPENSES_FACTOR, Bundle.SETTINGS,
 					DefaultSettings.ADD_REIMBURSEMENT_TRAVEL_EXPENSES_FACTOR);
 			proband = WebUtil.getProband(in.getProbandId(), null, null, null);
 			address = null;
@@ -283,9 +283,9 @@ public abstract class AddReimbursementBeanBase extends MoneyTransferBeanBase {
 					WebUtil.publishException(e);
 				}
 			}
-			travelExpenseAmount = 0.0f;
-			addTravelExpense = address != null; // must be true, otherwise distance value is not retrieved && travelExpenseAmount > 0.0f;
-			ticketExpenseAmount = 0.0f;
+			travelExpenseAmount = 0.0d;
+			addTravelExpense = address != null; // must be true, otherwise distance value is not retrieved && travelExpenseAmount > 0.0d;
+			ticketExpenseAmount = 0.0d;
 			ticketTypes = new ArrayList<SelectItem>();
 			Iterator<String> it = Messages.getStringList(MessageCodes.TRAVEL_TICKET_TYPES).iterator();
 			while (it.hasNext()) {
@@ -293,9 +293,9 @@ public abstract class AddReimbursementBeanBase extends MoneyTransferBeanBase {
 				ticketTypes.add(new SelectItem(ticketType, ticketType));
 			}
 			ticketType = null;
-			addTicketExpense = ticketExpenseAmount > 0.0f;
-			accommodationExpenseAmount = 0.0f;
-			addAccommodationExpense = accommodationExpenseAmount > 0.0f;
+			addTicketExpense = ticketExpenseAmount > 0.0d;
+			accommodationExpenseAmount = 0.0d;
+			addAccommodationExpense = accommodationExpenseAmount > 0.0d;
 		}
 	}
 
@@ -332,7 +332,7 @@ public abstract class AddReimbursementBeanBase extends MoneyTransferBeanBase {
 		return RESET_OUTCOME;
 	}
 
-	public void setAccommodationExpenseAmount(float accommodationExpenseAmount) {
+	public void setAccommodationExpenseAmount(double accommodationExpenseAmount) {
 		this.accommodationExpenseAmount = accommodationExpenseAmount;
 	}
 
@@ -352,7 +352,7 @@ public abstract class AddReimbursementBeanBase extends MoneyTransferBeanBase {
 		this.addTravelExpense = addTravelExpense;
 	}
 
-	public void setDistance(float distance) {
+	public void setDistance(double distance) {
 		this.distance = distance;
 	}
 
@@ -360,11 +360,11 @@ public abstract class AddReimbursementBeanBase extends MoneyTransferBeanBase {
 		this.probandId = probandId;
 	}
 
-	public void setReimbursementAmount(float reimbursementAmount) {
+	public void setReimbursementAmount(double reimbursementAmount) {
 		this.reimbursementAmount = reimbursementAmount;
 	}
 
-	public void setTicketExpenseAmount(float ticketExpenseAmount) {
+	public void setTicketExpenseAmount(double ticketExpenseAmount) {
 		this.ticketExpenseAmount = ticketExpenseAmount;
 	}
 
@@ -372,7 +372,7 @@ public abstract class AddReimbursementBeanBase extends MoneyTransferBeanBase {
 		this.ticketType = ticketType;
 	}
 
-	public void setTravelExpenseAmount(float travelExpenseAmount) {
+	public void setTravelExpenseAmount(double travelExpenseAmount) {
 		this.travelExpenseAmount = travelExpenseAmount;
 	}
 
@@ -381,8 +381,8 @@ public abstract class AddReimbursementBeanBase extends MoneyTransferBeanBase {
 	}
 
 	public void updateCommentAmount(ActionEvent event) {
-		in.setAmount((addTravelExpense ? travelExpenseAmount : 0.0f) + (addReimbursement ? reimbursementAmount : 0.0f)
-				+ (addAccommodationExpense ? accommodationExpenseAmount : 0.0f) + (addTicketExpense ? ticketExpenseAmount : 0.0f));
+		in.setAmount(CommonUtil.addDecimals(addTravelExpense ? travelExpenseAmount : 0.0d, addReimbursement ? reimbursementAmount : 0.0d,
+				addAccommodationExpense ? accommodationExpenseAmount : 0.0d, addTicketExpense ? ticketExpenseAmount : 0.0d));
 		in.setComment(getComment());
 	}
 }

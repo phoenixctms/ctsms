@@ -95,7 +95,7 @@ public class EcrfBean extends ManagedBeanBase {
 			in.setEnableBrowserFieldCalculation(Settings.getBoolean(SettingCodes.ECRF_ENABLE_BROWSER_FIELD_CALCULATION_PRESET, Bundle.SETTINGS,
 					DefaultSettings.ECRF_ENABLE_BROWSER_FIELD_CALCULATION_PRESET));
 			in.setRepeatable(false);
-			in.setCharge(Settings.getFloatNullable(SettingCodes.ECRF_CHARGE_PRESET, Bundle.SETTINGS, DefaultSettings.ECRF_CHARGE_PRESET));
+			in.setCharge(Settings.getDoubleNullable(SettingCodes.ECRF_CHARGE_PRESET, Bundle.SETTINGS, DefaultSettings.ECRF_CHARGE_PRESET));
 			in.setName(Messages.getString(MessageCodes.ECRF_NAME_PRESET));
 			in.setTitle(Messages.getString(MessageCodes.ECRF_TITLE_PRESET));
 			in.setExternalId(Messages.getString(MessageCodes.ECRF_EXTERNAL_ID_PRESET));

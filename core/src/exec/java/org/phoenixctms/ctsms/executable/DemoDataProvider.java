@@ -375,7 +375,7 @@ public class DemoDataProvider {
 		private CriterionRestriction operator;
 		private boolean booleanValue;
 		private Date dateValue;
-		private Float floatValue;
+		private Double floatValue;
 		private Long longValue;
 		private String stringValue;
 
@@ -400,7 +400,7 @@ public class DemoDataProvider {
 			dateValue = value;
 		}
 
-		private SearchCriterion(CriterionTie junction, String property, CriterionRestriction operator, Float value) {
+		private SearchCriterion(CriterionTie junction, String property, CriterionRestriction operator, Double value) {
 			this(junction, property, operator);
 			floatValue = value;
 		}
@@ -857,7 +857,7 @@ public class DemoDataProvider {
 	}
 
 	private ArrayList<ECRFFieldOutVO> createDemoEcrfMedicalHistory(AuthenticationVO auth, TrialOutVO trial, Long probandGroupId, Long visitId) throws Throwable {
-		ECRFOutVO ecrf = createEcrf(auth, trial, "medical history", "eCRF to capture ICD-10 coded medical history", probandGroupId, "v0", visitId, true, false, true, 0.0f,
+		ECRFOutVO ecrf = createEcrf(auth, trial, "medical history", "eCRF to capture ICD-10 coded medical history", probandGroupId, "v0", visitId, true, false, true, 0.0d,
 				null);
 		ArrayList<ECRFFieldOutVO> ecrfFields = new ArrayList<ECRFFieldOutVO>();
 		ecrfFields.add(createEcrfField(auth, InputFields.DIAGNOSIS_COUNT, ecrf, "summary", 1, false, false, false, true, true, null, null, "count",
@@ -903,7 +903,7 @@ public class DemoDataProvider {
 
 	private ArrayList<ECRFFieldOutVO> createDemoEcrfSum(AuthenticationVO auth, TrialOutVO trial, Long probandGroupId, Long visitId) throws Throwable {
 		ECRFOutVO ecrf = createEcrf(auth, trial, "some eCRF", "demo eCRF to show field calculations with series sections", probandGroupId, "v0", visitId, true, false, true,
-				0.0f, null);
+				0.0d, null);
 		ArrayList<ECRFFieldOutVO> ecrfFields = new ArrayList<ECRFFieldOutVO>();
 		ecrfFields.add(createEcrfField(auth, InputFields.STRING_SINGLELINE, ecrf, "series #1", 1, true, false, false, true, true, null, "some name", null, null, null));
 		ecrfFields.add(createEcrfField(auth, InputFields.INTEGER, ecrf, "series #1", 2, true, false, false, true, true, null, "some repeatable value 1", "value1", null, null));
@@ -1040,7 +1040,7 @@ public class DemoDataProvider {
 	}
 
 	private ECRFOutVO createEcrf(AuthenticationVO auth, TrialOutVO trial, String name, String title, Long probandGroupId, String revision, Long visitId, boolean active,
-			boolean disabled, boolean enableBrowserFieldCalculation, float charge,
+			boolean disabled, boolean enableBrowserFieldCalculation, double charge,
 			String description) throws Throwable {
 		auth = (auth == null ? getRandomAuth() : auth);
 		ECRFInVO newEcrf = new ECRFInVO();
@@ -1159,8 +1159,8 @@ public class DemoDataProvider {
 		}
 	}
 
-	private InputFieldOutVO createFloatField(AuthenticationVO auth, String name, String category, String title, String bottomComment, Float floatPreset, Float lowerLimit,
-			Float upperLimit, String validationErrorMessage) throws Exception {
+	private InputFieldOutVO createFloatField(AuthenticationVO auth, String name, String category, String title, String bottomComment, Double floatPreset, Double lowerLimit,
+			Double upperLimit, String validationErrorMessage) throws Exception {
 		auth = (auth == null ? getRandomAuth() : auth);
 		InputFieldInVO newInputField = new InputFieldInVO();
 		newInputField.setFieldType(InputFieldType.FLOAT);
@@ -2078,7 +2078,7 @@ public class DemoDataProvider {
 		VisitInVO newVisit = new VisitInVO();
 		newVisit.setTitle("Screeningvisite");
 		newVisit.setToken("SV");
-		newVisit.setReimbursement(0.0f);
+		newVisit.setReimbursement(0.0d);
 		newVisit.setTypeId(visitTypeDao.searchUniqueNameL10nKey("screening").getId());
 		newVisit.setTrialId(trial.getId());
 		VisitOutVO screeningVisit = trialService.addVisit(auth, newVisit);
@@ -2088,7 +2088,7 @@ public class DemoDataProvider {
 			newVisit = new VisitInVO();
 			newVisit.setTitle("Visite " + (i + 1));
 			newVisit.setToken("V" + (i + 1));
-			newVisit.setReimbursement(0.0f);
+			newVisit.setReimbursement(0.0d);
 			newVisit.setTypeId(visitTypeDao.searchUniqueNameL10nKey("inpatient").getId());
 			newVisit.setTrialId(trial.getId());
 			VisitOutVO visit = trialService.addVisit(auth, newVisit);
@@ -2098,7 +2098,7 @@ public class DemoDataProvider {
 		newVisit = new VisitInVO();
 		newVisit.setTitle("Abschlussvisite");
 		newVisit.setToken("AV");
-		newVisit.setReimbursement(0.0f);
+		newVisit.setReimbursement(0.0d);
 		newVisit.setTypeId(visitTypeDao.searchUniqueNameL10nKey("final").getId());
 		newVisit.setTrialId(trial.getId());
 		VisitOutVO finalVisit = trialService.addVisit(auth, newVisit);
@@ -2622,7 +2622,7 @@ public class DemoDataProvider {
 					return createIntegerField(auth, name, inquiryQuestionsCategory, "Körpergewicht (kg):", "", null, 3l, 500l,
 							"Das Körpergewicht erfordert einen Ganzzahlwert zwischen 3 und 500 kg.");
 				case BMI:
-					return createFloatField(auth, name, inquiryQuestionsCategory, "BMI (kg/m²):", "", null, 5f, 60f,
+					return createFloatField(auth, name, inquiryQuestionsCategory, "BMI (kg/m²):", "", null, 5.0d, 60.0d,
 							"Der BMI erfordert eine Fließkommazahl zwischen 5.0 und 200.0 kg/m².");
 				case DIABETES_YN:
 					return createCheckBoxField(auth, name, inquiryQuestionsCategory, "Diabetes:", null, false);
@@ -2639,16 +2639,16 @@ public class DemoDataProvider {
 					return createIntegerField(auth, name, inquiryQuestionsCategory, "Diabetes seit (Jahr):", null, null, 1930l, null,
 							"Diabetes seit erfordert eine Jahreszahl größer gleich 1930.");
 				case DIABETES_HBA1C_MMOLPERMOL:
-					return createFloatField(auth, name, inquiryQuestionsCategory, "HbA1C-Wert (mmol/mol):", null, null, 20f, 130f,
+					return createFloatField(auth, name, inquiryQuestionsCategory, "HbA1C-Wert (mmol/mol):", null, null, 20.0d, 130.0d,
 							"Der HbA1C-Wert erfordert eine Fließkommazahl zwischen 20.0 und 130.0 mmol/mol");
 				case DIABETES_HBA1C_PERCENT:
-					return createFloatField(auth, name, inquiryQuestionsCategory, "HbA1C-Wert (Prozent):", null, null, 2.5f, 15f,
+					return createFloatField(auth, name, inquiryQuestionsCategory, "HbA1C-Wert (Prozent):", null, null, 2.5d, 15.0d,
 							"Der HbA1C-Wert erfordert eine Fließkommazahl zwischen 2.5 und 15.0 %");
 				case DIABETES_HBA1C_DATE:
 					return createDateField(auth, name, inquiryQuestionsCategory, "HbA1C zuletzt bestimmt:", null, null, (new GregorianCalendar(1980, 0, 1)).getTime(), null,
 							"HbA1C zuletzt bestimmt muss nach 1980-01-01 liegen");
 				case DIABETES_C_PEPTIDE:
-					return createFloatField(auth, name, inquiryQuestionsCategory, "C-Peptid (µg/l):", null, null, 0.5f, 7.0f,
+					return createFloatField(auth, name, inquiryQuestionsCategory, "C-Peptid (µg/l):", null, null, 0.5d, 7.0d,
 							"Die C-Peptid Konzentration erfordert eine Fließkommazahl zwischen 0.5 und 7.0 µg/l");
 				case DIABETES_ATTENDING_PHYSICIAN:
 					return createSingleLineTextField(auth, name, inquiryQuestionsCategory, "Arzt in Behandlung:", "Name/Anschrift des Arztes", null, null, null);
@@ -2804,7 +2804,7 @@ public class DemoDataProvider {
 					return createIntegerField(auth, name, inquiryQuestionsCategory, "Body Weight (kg):", "", null, 3l, 500l,
 							"Body weight requires an integer value between 3 and 500 kg.");
 				case BODY_MASS_INDEX:
-					return createFloatField(auth, name, inquiryQuestionsCategory, "BMI (kg/m²):", "", null, 5f, 60f,
+					return createFloatField(auth, name, inquiryQuestionsCategory, "BMI (kg/m²):", "", null, 5.0d, 60.0d,
 							"Body mass index requires a decimal value between 5.0 and 200.0 kg/m².");
 				case OBESITY:
 					return createSelectOneRadioField(auth, name, inquiryQuestionsCategory, "Obesity:",
@@ -2826,7 +2826,7 @@ public class DemoDataProvider {
 								}
 							});
 				case EGFR:
-					return createFloatField(auth, name, inquiryQuestionsCategory, "Estimated Glomerular Filtration Rate (ml/min):", "", null, 1f, 50f,
+					return createFloatField(auth, name, inquiryQuestionsCategory, "Estimated Glomerular Filtration Rate (ml/min):", "", null, 1.0d, 50.0d,
 							"Estimated glomerular filtration rate requires a decimal value between 1.0 and 50.0 ml/min.");
 				case ETHNICITY:
 					return createSelectOneDropdownField(auth, name, inquiryQuestionsCategory, "Ethnicity:", null, new TreeMap<InputFieldValues, Boolean>() {
@@ -2840,13 +2840,13 @@ public class DemoDataProvider {
 						}
 					});
 				case SERUM_CREATININ_CONCENTRATION:
-					return createFloatField(auth, name, inquiryQuestionsCategory, "Serum Creatinin Concentration (mg/dl):", "", null, 1f, 50f,
+					return createFloatField(auth, name, inquiryQuestionsCategory, "Serum Creatinin Concentration (mg/dl):", "", null, 1.0d, 50.0d,
 							"Serum creatinin concentration requires a decimal value between 1.0 and 50.0 mg/dl."); // range?
 				case HBA1C_PERCENT:
-					return createFloatField(auth, name, inquiryQuestionsCategory, "HbA1C (%):", "", null, 2.5f, 15.0f,
+					return createFloatField(auth, name, inquiryQuestionsCategory, "HbA1C (%):", "", null, 2.5d, 15.0d,
 							"HbA1C in percent requires a decimal value between 2.5 and 15.0 %.");
 				case HBA1C_MMOLPERMOL:
-					return createFloatField(auth, name, inquiryQuestionsCategory, "HbA1C (mmol/mol):", "", null, 20.0f, 130.0f,
+					return createFloatField(auth, name, inquiryQuestionsCategory, "HbA1C (mmol/mol):", "", null, 20.0d, 130.0d,
 							"HbA1C in mmol/mol requires a decimal value between 20.0 and 130.0 mmol/mol.");
 				case MANNEQUIN:
 					return createSketchField(auth, name, inquiryQuestionsCategory, "Joints:", "",
@@ -2922,14 +2922,14 @@ public class DemoDataProvider {
 							},
 							1, 1, "Mark exactly one position.");
 				case ESR:
-					return createFloatField(auth, name, inquiryQuestionsCategory, "Erythrocyte Sedimentation Rate (mm/h):", "", null, 1.0f, 30.0f,
+					return createFloatField(auth, name, inquiryQuestionsCategory, "Erythrocyte Sedimentation Rate (mm/h):", "", null, 1.0d, 30.0d,
 							"Erythrocyte sedimentation rate requires a decimal value between 1.0 and 30.0 mm/h.");
 				case DAS28:
-					return createFloatField(auth, name, inquiryQuestionsCategory, "Disease Activity Score 28:", "", null, 2.0f, 10.0f,
+					return createFloatField(auth, name, inquiryQuestionsCategory, "Disease Activity Score 28:", "", null, 2.0d, 10.0d,
 							"Disease activity score 28 requires a decimal value between 2.0 and 10.0.");
 				case DISTANCE:
 					return createFloatField(auth, name, inquiryQuestionsCategory, "Distance (km):",
-							"Travel distance from trial site to subject home address according to Google Maps.", null, 0.1f, 21000.0f,
+							"Travel distance from trial site to subject home address according to Google Maps.", null, 0.1d, 21000.0d,
 							"Distance requires a decimal value between 0.1 and 21000.0 km.");
 				case ALPHA_ID:
 					return createSingleLineTextField(auth, name, inquiryQuestionsCategory, "Diagnosis Alpha ID Synonym:", null, null, null, null);
@@ -3220,7 +3220,7 @@ public class DemoDataProvider {
 					break;
 				case FLOAT:
 					inquiryValue.setFloatValue(inquiry.isDisabled() ? inquiry.getField().getFloatPreset()
-							: random.getRandomFloat(inquiry.getField().getFloatLowerLimit(), inquiry
+							: random.getRandomDouble(inquiry.getField().getFloatLowerLimit(), inquiry
 									.getField().getFloatUpperLimit()));
 					break;
 				case DATE:
@@ -3310,7 +3310,7 @@ public class DemoDataProvider {
 					break;
 				case FLOAT:
 					probandListEntryTagValue.setFloatValue(probandListEntryTag.isDisabled() ? probandListEntryTag.getField().getFloatPreset()
-							: random.getRandomFloat(probandListEntryTag
+							: random.getRandomDouble(probandListEntryTag
 									.getField().getFloatLowerLimit(), probandListEntryTag.getField().getFloatUpperLimit()));
 					break;
 				case DATE:

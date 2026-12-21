@@ -119,7 +119,7 @@ public class InquiryInputModel extends InputModel {
 	}
 
 	@Override
-	public Float getFloatValue() {
+	public Double getFloatValue() {
 		return inquiryValue == null ? null : inquiryValue.getFloatValue();
 	}
 
@@ -453,7 +453,7 @@ public class InquiryInputModel extends InputModel {
 	}
 
 	@Override
-	public void setFloatValue(Float value) {
+	public void setFloatValue(Double value) {
 		if (inquiryValue != null) {
 			inquiryValue.setFloatValue(value);
 		}

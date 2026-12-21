@@ -75,7 +75,7 @@ public class MedicationBean extends ManagedBeanBase {
 		if (in != null) {
 			in.setComment(Messages.getString(MessageCodes.MEDICATION_COMMENT_PRESET));
 			in.setDoseUnit(Messages.getString(MessageCodes.MEDICATION_DOSE_UNIT_PRESET));
-			in.setDoseValue(Settings.getFloatNullable(SettingCodes.MEDICATION_DOSE_VALUE_PRESET, Bundle.SETTINGS, DefaultSettings.MEDICATION_DOSE_VALUE_PRESET));
+			in.setDoseValue(Settings.getDoubleNullable(SettingCodes.MEDICATION_DOSE_VALUE_PRESET, Bundle.SETTINGS, DefaultSettings.MEDICATION_DOSE_VALUE_PRESET));
 			in.setDiagnosisId(null);
 			in.setId(null);
 			in.setProbandId(probandId);

@@ -21,7 +21,7 @@ public class InquiryValueInVOInputFieldValueEqualsAdapter extends InputFieldValu
 	}
 
 	@Override
-	protected Float getAFloat(InquiryValueInVO a) {
+	protected Double getAFloat(InquiryValueInVO a) {
 		return a.getFloatValue();
 	}
 
@@ -83,7 +83,7 @@ public class InquiryValueInVOInputFieldValueEqualsAdapter extends InputFieldValu
 	}
 
 	@Override
-	protected Float getBFloat(InputFieldValue b) {
+	protected Double getBFloat(InputFieldValue b) {
 		return b.getFloatValue();
 	}
 

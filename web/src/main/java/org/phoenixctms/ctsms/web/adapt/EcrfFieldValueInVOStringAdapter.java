@@ -23,7 +23,7 @@ public class EcrfFieldValueInVOStringAdapter extends InputFieldValueStringAdapte
 	}
 
 	@Override
-	protected Float getFloatValue(ECRFFieldValueInVO value) {
+	protected Double getFloatValue(ECRFFieldValueInVO value) {
 		return value.getFloatValue();
 	}
 

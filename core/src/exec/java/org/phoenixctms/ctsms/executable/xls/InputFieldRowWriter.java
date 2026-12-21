@@ -283,9 +283,9 @@ public class InputFieldRowWriter extends RowWriter {
 				values[longUpperLimitColumnIndex] = (inputField.getLongUpperLimit() != null ? Long.toString(inputField.getLongUpperLimit()) : null);
 				break;
 			case FLOAT:
-				values[floatPresetColumnIndex] = (inputField.getFloatPreset() != null ? Float.toString(inputField.getFloatPreset()) : null);
-				values[floatLowerLimitColumnIndex] = (inputField.getFloatLowerLimit() != null ? Float.toString(inputField.getFloatLowerLimit()) : null);
-				values[floatUpperLimitColumnIndex] = (inputField.getFloatUpperLimit() != null ? Float.toString(inputField.getFloatUpperLimit()) : null);
+				values[floatPresetColumnIndex] = (inputField.getFloatPreset() != null ? Double.toString(inputField.getFloatPreset()) : null);
+				values[floatLowerLimitColumnIndex] = (inputField.getFloatLowerLimit() != null ? Double.toString(inputField.getFloatLowerLimit()) : null);
+				values[floatUpperLimitColumnIndex] = (inputField.getFloatUpperLimit() != null ? Double.toString(inputField.getFloatUpperLimit()) : null);
 				break;
 			case DATE:
 				values[datePresetColumnIndex] = (inputField.getDatePreset() != null ? CommonUtil.formatDate(inputField.getDatePreset(), datePattern) : null);

@@ -1731,7 +1731,7 @@ public class TrialServiceImpl
 		if ((new EcrfNameRevisionCollisionFinder(this.getTrialDao(), this.getECRFDao())).collides(ecrfIn)) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_NAME_REVISION_NOT_UNIQUE, ecrfIn.getName(), ecrfIn.getRevision());
 		}
-		if (ecrfIn.getCharge() < 0.0f) {
+		if (ecrfIn.getCharge() < 0.0d) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.ECRF_CHARGE_NEGATIVE);
 		}
 	}
@@ -2661,7 +2661,7 @@ public class TrialServiceImpl
 		if ((new VisitTokenCollisionFinder(this.getTrialDao(), this.getVisitDao())).collides(visitIn)) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.VISIT_TOKEN_ALREADY_EXISTS);
 		}
-		if (visitIn.getReimbursement() < 0.0f) {
+		if (visitIn.getReimbursement() < 0.0d) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.VISIT_REIMBURSEMENT_NEGATIVE);
 		}
 	}
@@ -2857,7 +2857,7 @@ public class TrialServiceImpl
 		result.setEcrfTotalCount(0l);
 		result.setEcrfDoneCount(0l);
 		result.setEcrfOverdueCount(0l);
-		result.setCharge(0.0f);
+		result.setCharge(0.0d);
 		if (from == null && to == null) {
 			result.setEcrfStatusEntryCount(ecrfStatusEntryDao.getCount(listEntryVO.getId(), null, null, null, null, null, null, null));
 		}
@@ -2901,7 +2901,7 @@ public class TrialServiceImpl
 						if (ecrfProgress.getOverdue()) {
 							result.setEcrfOverdueCount(result.getEcrfOverdueCount() + 1l);
 						}
-						result.setCharge(result.getCharge() + ecrfProgress.getCharge());
+						result.setCharge(CommonUtil.addDecimals(result.getCharge(), ecrfProgress.getCharge()));
 						if (ecrfDetail) {
 							result.setEcrfFieldStatusQueueCounts(ServiceUtil.addEcrfFieldStatusEntryCounts(result.getEcrfFieldStatusQueueCounts(),
 									ecrfProgress.getEcrfFieldStatusQueueCounts()));
@@ -8949,7 +8949,7 @@ public class TrialServiceImpl
 		result.setEcrfTotalCount(0l);
 		result.setEcrfDoneCount(0l);
 		result.setEcrfOverdueCount(0l);
-		result.setCharge(0.0f);
+		result.setCharge(0.0d);
 		result.setEcrfStatusEntryCount(0l);
 		Iterator<ProbandListEntry> listEntriesIt = probandListEntryDao.findByTrialProbandDepartmentEcrfs(trialId, probandDepartmentId, true).iterator();
 		while (listEntriesIt.hasNext()) {
@@ -8958,7 +8958,7 @@ public class TrialServiceImpl
 			result.setEcrfTotalCount(result.getEcrfTotalCount() + ecrfProgressSummary.getEcrfTotalCount());
 			result.setEcrfDoneCount(result.getEcrfDoneCount() + ecrfProgressSummary.getEcrfDoneCount());
 			result.setEcrfOverdueCount(result.getEcrfOverdueCount() + ecrfProgressSummary.getEcrfOverdueCount());
-			result.setCharge(result.getCharge() + ecrfProgressSummary.getCharge());
+			result.setCharge(CommonUtil.addDecimals(result.getCharge(), ecrfProgressSummary.getCharge()));
 			result.setEcrfStatusEntryCount(result.getEcrfStatusEntryCount() + ecrfProgressSummary.getEcrfStatusEntryCount());
 			result.setEcrfFieldStatusQueueCounts(ServiceUtil.addEcrfFieldStatusEntryCounts(result.getEcrfFieldStatusQueueCounts(),
 					ecrfProgressSummary.getEcrfFieldStatusQueueCounts()));
@@ -8996,7 +8996,7 @@ public class TrialServiceImpl
 		result.setEcrfTotalCount(0l);
 		result.setEcrfDoneCount(0l);
 		result.setEcrfOverdueCount(0l);
-		result.setCharge(0.0f);
+		result.setCharge(0.0d);
 		result.setEcrfStatusEntryCount(0l);
 		List<Object[]> statusRows = ecrfStatusEntryDao.findTrialProgressStatusRows(trialId, probandDepartmentId);
 		LinkedHashMap<Long, TrialProgressListEntry> listEntries = new LinkedHashMap<Long, TrialProgressListEntry>(statusRows.size());
@@ -9102,8 +9102,8 @@ public class TrialServiceImpl
 						if (status != null && status.done) {
 							result.setEcrfDoneCount(result.getEcrfDoneCount() + 1l);
 							summary.setEcrfDoneCount(summary.getEcrfDoneCount() + 1l);
-							result.setCharge(result.getCharge() + ecrf.getCharge());
-							summary.setCharge(summary.getCharge() + ecrf.getCharge());
+							result.setCharge(CommonUtil.addDecimals(result.getCharge(), ecrf.getCharge()));
+							summary.setCharge(CommonUtil.addDecimals(summary.getCharge(), ecrf.getCharge()));
 							if (dueDetail) {
 								if (!limitByDate) {
 									scheduleDate = findScheduleTimestamp(annual, trialId, scheduleGroupId, scheduleVisitId, Long.valueOf(listEntry.probandId),

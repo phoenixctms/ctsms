@@ -26,7 +26,7 @@ public class CostsDiagramBean extends TrialDiagramBeanBase {
 
 	@Override
 	protected LinkedHashMap<String, Object> getData() throws AuthenticationException, AuthorisationException, ServiceException {
-		HashMap<String, Float> paidTotals = new HashMap<String, Float>();
+		HashMap<String, Double> paidTotals = new HashMap<String, Double>();
 		Iterator<MoneyTransferByCostTypeSummaryDetailVO> it = getSummary(true).getTotalsByCostTypes().iterator();
 		while (it.hasNext()) {
 			MoneyTransferByCostTypeSummaryDetailVO detail = it.next();
@@ -37,11 +37,11 @@ public class CostsDiagramBean extends TrialDiagramBeanBase {
 		while (it.hasNext()) {
 			MoneyTransferByCostTypeSummaryDetailVO detail = it.next();
 			if (detail.getCount() > 0) {
-				Float paid = paidTotals.get(detail.getCostType());
+				Double paid = paidTotals.get(detail.getCostType());
 				LinkedHashMap<String, Object> costType = new LinkedHashMap<String, Object>();
 				costType.put("label", CommonUtil.isEmptyString(detail.getCostType()) ? Messages.getString(MessageCodes.COSTS_DIAGRAM_NO_COST_TYPE) : detail.getCostType());
 				costType.put("total", detail.getTotal());
-				costType.put("paid", paid != null ? paid : 0f);
+				costType.put("paid", paid != null ? paid : 0d);
 				costTypes.add(costType);
 			}
 		}

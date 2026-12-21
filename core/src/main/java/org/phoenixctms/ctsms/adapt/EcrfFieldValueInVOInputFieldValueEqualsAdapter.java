@@ -21,7 +21,7 @@ public class EcrfFieldValueInVOInputFieldValueEqualsAdapter extends InputFieldVa
 	}
 
 	@Override
-	protected Float getAFloat(ECRFFieldValueInVO a) {
+	protected Double getAFloat(ECRFFieldValueInVO a) {
 		return a.getFloatValue();
 	}
 
@@ -83,7 +83,7 @@ public class EcrfFieldValueInVOInputFieldValueEqualsAdapter extends InputFieldVa
 	}
 
 	@Override
-	protected Float getBFloat(InputFieldValue b) {
+	protected Double getBFloat(InputFieldValue b) {
 		return b.getFloatValue();
 	}
 

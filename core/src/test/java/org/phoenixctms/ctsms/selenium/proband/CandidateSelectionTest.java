@@ -878,7 +878,7 @@ public class CandidateSelectionTest extends SeleniumTestBase {
 			newVisit.setToken(VISIT_TOKENS[i]);
 			newVisit.setTitle("visit " + VISIT_TOKENS[i] + " " + getTestId());
 			newVisit.setTypeId(visitTypeId);
-			newVisit.setReimbursement(0.0f);
+			newVisit.setReimbursement(0.0d);
 			visits[i] = trialService.addVisit(auth, newVisit);
 			visitIds.add(visits[i].getId());
 		}

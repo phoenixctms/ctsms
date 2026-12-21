@@ -97,7 +97,7 @@ public class InventoryMaintenanceBean extends ManagedBeanBase implements Variabl
 			in.setVersion(null);
 			in.setInventoryId(inventoryId);
 			in.setActive(Settings.getBoolean(SettingCodes.INVENTORY_MAINTENANCE_ACTIVE_PRESET, Bundle.SETTINGS, DefaultSettings.INVENTORY_MAINTENANCE_ACTIVE_PRESET));
-			in.setCharge(Settings.getFloatNullable(SettingCodes.INVENTORY_MAINTENANCE_CHARGE_PRESET, Bundle.SETTINGS, DefaultSettings.INVENTORY_MAINTENANCE_CHARGE_PRESET));
+			in.setCharge(Settings.getDoubleNullable(SettingCodes.INVENTORY_MAINTENANCE_CHARGE_PRESET, Bundle.SETTINGS, DefaultSettings.INVENTORY_MAINTENANCE_CHARGE_PRESET));
 			in.setDate(new Date());
 			in.setRecurrencePeriod(Settings.getVariablePeriod(SettingCodes.INVENTORY_MAINTENANCE_RECURRENCE_PERIOD_PRESET, Bundle.SETTINGS,
 					DefaultSettings.INVENTORY_MAINTENANCE_RECURRENCE_PERIOD_PRESET));

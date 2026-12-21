@@ -1075,7 +1075,7 @@ final class CriterionText {
 			return;
 		}
 		if ((CriterionValueType.FLOAT.equals(type) || CriterionValueType.FLOAT_HASH.equals(type)) && criterion.getFloatValue() == null) {
-			Float dotted = CommonUtil.parseFloat(trimmed, ".");
+			Double dotted = CommonUtil.parseDouble(trimmed, ".");
 			if (dotted == null) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_INVALID_VALUE, propertyLabel(property), valueArgument(property, trimmed));
 			}
@@ -1168,7 +1168,7 @@ final class CriterionText {
 		String[] patterns = isoPatterns(type);
 		if (patterns == null) {
 			if (CriterionValueType.FLOAT.equals(type) || CriterionValueType.FLOAT_HASH.equals(type)) {
-				Float dotted = CommonUtil.parseFloat(value, ".");
+				Double dotted = CommonUtil.parseDouble(value, ".");
 				if (dotted == null) {
 					return false;
 				}

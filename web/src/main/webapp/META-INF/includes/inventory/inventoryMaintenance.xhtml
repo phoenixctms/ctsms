@@ -445,7 +445,7 @@
 									value="#{inventoryMaintenanceBean.in.charge}" required="true"
 									label="#{inventorylabels.inventory_maintenance_charge}"
 									styleClass="ctsms-control-float">
-									<f:converter converterId="ctsms.Float" />
+									<f:converter converterId="ctsms.Double" />
 								</p:inputText>
 								<p:tooltip rendered="#{enableTooltips}" for="charge">
 									<h:outputFormat

@@ -278,7 +278,7 @@
 									value="#{medicationBean.in.doseValue}" required="false"
 									label="#{probandlabels.medication_dose_value}"
 									styleClass="ctsms-control-float">
-									<f:converter converterId="ctsms.Float" />
+									<f:converter converterId="ctsms.Double" />
 								</p:inputText>
 								<p:tooltip rendered="#{enableTooltips}" for="doseValue">
 									<h:outputText

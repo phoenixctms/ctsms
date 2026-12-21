@@ -55,7 +55,7 @@ public class VisitBean extends ManagedBeanBase {
 		if (in != null) {
 			in.setDescription(Messages.getString(MessageCodes.VISIT_DESCRIPTION_PRESET));
 			in.setId(null);
-			in.setReimbursement(Settings.getFloatNullable(SettingCodes.VISIT_REIMBURSEMENT_PRESET, Bundle.SETTINGS, DefaultSettings.VISIT_REIMBURSEMENT_PRESET));
+			in.setReimbursement(Settings.getDoubleNullable(SettingCodes.VISIT_REIMBURSEMENT_PRESET, Bundle.SETTINGS, DefaultSettings.VISIT_REIMBURSEMENT_PRESET));
 			in.setTitle(Messages.getString(MessageCodes.VISIT_TITLE_PRESET));
 			in.setToken(Messages.getString(MessageCodes.VISIT_TOKEN_PRESET));
 			in.setTrialId(trialId);
