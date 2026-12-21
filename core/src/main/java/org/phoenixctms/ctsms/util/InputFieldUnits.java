@@ -85,6 +85,17 @@ public final class InputFieldUnits {
 		return null;
 	}
 
+	/**
+	 * The unit to show for a saved value: an empty one has none stored and gets the unit of a new value.
+	 */
+	public static Long getEnteredUnitId(InputField inputField, InputFieldValue value) {
+		if (value.getUnit() != null) {
+			return value.getUnit().getId();
+		}
+		return isUnitType(inputField.getFieldType()) && !hasValue(inputField, value.getStringValue(), value.getLongValue(), value.getFloatValue())
+				? getPresetUnitId(inputField) : null;
+	}
+
 	public static boolean hasValue(InputField inputField, String textValue, Long longValue, Double floatValue) {
 		switch (inputField.getFieldType()) {
 			case SINGLE_LINE_TEXT:

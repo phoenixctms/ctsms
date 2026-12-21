@@ -51,6 +51,7 @@ public class InquiryInputModel extends InputModel {
 			inquiryValue.setDateValue(inputField.getDatePreset());
 			inquiryValue.setTimeValue(inputField.getTimePreset());
 			inquiryValue.setFloatValue(inputField.getFloatPreset());
+			inquiryValue.setUnitId(getPresetUnitId());
 			inquiryValue.setLongValue(inputField.getLongPreset());
 			inquiryValue.setTimestampValue(inputField.getTimestampPreset());
 			inquiryValue.setInkValues(null);
@@ -449,6 +450,18 @@ public class InquiryInputModel extends InputModel {
 	public void setDateValue(Date value) {
 		if (inquiryValue != null) {
 			inquiryValue.setDateValue(value);
+		}
+	}
+
+	@Override
+	public Long getUnitId() {
+		return inquiryValue == null ? null : inquiryValue.getUnitId();
+	}
+
+	@Override
+	public void setUnitId(Long value) {
+		if (inquiryValue != null) {
+			inquiryValue.setUnitId(value);
 		}
 	}
 

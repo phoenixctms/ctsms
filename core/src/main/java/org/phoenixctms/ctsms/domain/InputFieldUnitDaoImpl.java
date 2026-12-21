@@ -8,6 +8,7 @@ package org.phoenixctms.ctsms.domain;
 
 import java.util.Collection;
 import java.util.Set;
+import java.util.Iterator;
 
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Projections;
@@ -110,6 +111,7 @@ public class InputFieldUnitDaoImpl
 			InputFieldUnitInVO source,
 			InputFieldUnit target,
 			boolean copyIfNull) {
+		long originalPosition = target.getPosition();
 		super.inputFieldUnitInVOToEntity(source, target, copyIfNull);
 		Long fieldId = source.getFieldId();
 		if (fieldId != null) {
@@ -123,10 +125,30 @@ public class InputFieldUnitDaoImpl
 				field.removeUnits(target);
 			}
 		}
+		if (source.getPosition() == null) {
+			target.setPosition(target.getId() != null ? originalPosition : getNextPosition(target));
+		}
 		target.setNameL10nKey(source.getName());
 		if (copyIfNull || source.getValidationErrorMsg() != null) {
 			target.setValidationErrorMsgL10nKey(source.getValidationErrorMsg());
 		}
+	}
+
+	/**
+	 * A unit without position is added after the others of the input field.
+	 */
+	private static long getNextPosition(InputFieldUnit newUnit) {
+		long position = 1l;
+		if (newUnit.getField() != null) {
+			Iterator<InputFieldUnit> it = newUnit.getField().getUnits().iterator();
+			while (it.hasNext()) {
+				InputFieldUnit unit = it.next();
+				if (unit != newUnit) {
+					position = Math.max(position, unit.getPosition() + 1l);
+				}
+			}
+		}
+		return position;
 	}
 
 	private InputFieldUnit loadInputFieldUnitFromInputFieldUnitInVO(InputFieldUnitInVO inputFieldUnitInVO) {

@@ -6,6 +6,7 @@ import java.util.Date;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
 import org.phoenixctms.ctsms.vo.InquiryValueOutVO;
+import org.phoenixctms.ctsms.vo.LightInputFieldUnitOutVO;
 
 public class InquiryValueOutVOStringAdapter extends InputFieldValueStringAdapter<InquiryValueOutVO> {
 
@@ -67,5 +68,10 @@ public class InquiryValueOutVOStringAdapter extends InputFieldValueStringAdapter
 	@Override
 	protected Date getTimeValue(InquiryValueOutVO value) {
 		return value.getTimeValue();
+	}
+
+	@Override
+	protected LightInputFieldUnitOutVO getUnit(InquiryValueOutVO value) {
+		return value.getUnit();
 	}
 }

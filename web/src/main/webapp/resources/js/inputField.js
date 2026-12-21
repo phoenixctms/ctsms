@@ -12,11 +12,13 @@ function handleInputFieldTabChange(index) {
 		case 1:
 			changeInputFieldBySelectionSetValue();
 			break;
-
-		case 5:
-			changeInputFieldByJob();
+		case 2:
+			changeInputFieldByUnit();
 			break;
 		case 6:
+			changeInputFieldByJob();
+			break;
+		case 7:
 			changeInputFieldByJournalEntry();
 			break;
 		default:
@@ -30,22 +32,26 @@ function handleInputFieldTabChange(index) {
 		break;
 
 	case 2:
-		changeInputFieldL10n();
+		changeInputFieldUnit();
 		break;
 
 	case 3:
-		changeDummy();
+		changeInputFieldL10n();
 		break;
 
 	case 4:
-		changeInputFieldAssociation();
+		changeDummy();
 		break;
 
 	case 5:
-		changeInputFieldJob();
+		changeInputFieldAssociation();
 		break;
 
 	case 6:
+		changeInputFieldJob();
+		break;
+
+	case 7:
 		changeInputFieldJournalEntry();
 		break;
 
@@ -84,14 +90,19 @@ function handleUpdateInputFieldTabTitles(xhr, status, args) {
 		inputFieldTabView.emphasizeTab(reverseTabIndex(1), args[AJAX_SELECTION_SET_VALUE_COUNT] == 0);
 	}
 
+	if (_testPropertyExists(args, AJAX_INPUT_FIELD_UNIT_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_INPUT_FIELD_UNIT_COUNT)) {
+		inputFieldTabView.setTabTitle(reverseTabIndex(2), decodeBase64(args[AJAX_INPUT_FIELD_UNIT_TAB_TITLE_BASE64]));
+		inputFieldTabView.emphasizeTab(reverseTabIndex(2), args[AJAX_INPUT_FIELD_UNIT_COUNT] == 0);
+	}
+
 	if (_testPropertyExists(args, AJAX_INPUT_FIELD_JOB_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_INPUT_FIELD_JOB_COUNT)) {
-		inputFieldTabView.setTabTitle(reverseTabIndex(5), decodeBase64(args[AJAX_INPUT_FIELD_JOB_TAB_TITLE_BASE64]));
-		inputFieldTabView.emphasizeTab(reverseTabIndex(5), args[AJAX_INPUT_FIELD_JOB_COUNT] == 0);
+		inputFieldTabView.setTabTitle(reverseTabIndex(6), decodeBase64(args[AJAX_INPUT_FIELD_JOB_TAB_TITLE_BASE64]));
+		inputFieldTabView.emphasizeTab(reverseTabIndex(6), args[AJAX_INPUT_FIELD_JOB_COUNT] == 0);
 	}
 	
 	if (_testPropertyExists(args, AJAX_INPUT_FIELD_JOURNAL_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_INPUT_FIELD_JOURNAL_ENTRY_COUNT)) {
-		inputFieldTabView.setTabTitle(reverseTabIndex(6), decodeBase64(args[AJAX_INPUT_FIELD_JOURNAL_TAB_TITLE_BASE64]));
-		inputFieldTabView.emphasizeTab(reverseTabIndex(6), args[AJAX_INPUT_FIELD_JOURNAL_ENTRY_COUNT] == 0);
+		inputFieldTabView.setTabTitle(reverseTabIndex(7), decodeBase64(args[AJAX_INPUT_FIELD_JOURNAL_TAB_TITLE_BASE64]));
+		inputFieldTabView.emphasizeTab(reverseTabIndex(7), args[AJAX_INPUT_FIELD_JOURNAL_ENTRY_COUNT] == 0);
 	}
 
 }

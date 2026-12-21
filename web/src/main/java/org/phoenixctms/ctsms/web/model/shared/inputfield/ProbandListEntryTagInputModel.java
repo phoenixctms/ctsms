@@ -55,6 +55,7 @@ public final class ProbandListEntryTagInputModel extends InputModel {
 			tagValue.setDateValue(inputField.getDatePreset());
 			tagValue.setTimeValue(inputField.getTimePreset());
 			tagValue.setFloatValue(inputField.getFloatPreset());
+			tagValue.setUnitId(getPresetUnitId());
 			tagValue.setLongValue(inputField.getLongPreset());
 			tagValue.setTimestampValue(inputField.getTimestampPreset());
 			tagValue.setInkValues(null);
@@ -458,6 +459,18 @@ public final class ProbandListEntryTagInputModel extends InputModel {
 	public void setDateValue(Date value) {
 		if (tagValue != null) {
 			tagValue.setDateValue(value);
+		}
+	}
+
+	@Override
+	public Long getUnitId() {
+		return tagValue == null ? null : tagValue.getUnitId();
+	}
+
+	@Override
+	public void setUnitId(Long value) {
+		if (tagValue != null) {
+			tagValue.setUnitId(value);
 		}
 	}
 

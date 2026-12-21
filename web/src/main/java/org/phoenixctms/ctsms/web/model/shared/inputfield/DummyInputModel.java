@@ -44,6 +44,7 @@ public final class DummyInputModel extends InputModel {
 			inputFieldValue.setDateValue(inputField.getDatePreset());
 			inputFieldValue.setTimeValue(inputField.getTimePreset());
 			inputFieldValue.setFloatValue(inputField.getFloatPreset());
+			inputFieldValue.setUnitId(getPresetUnitId());
 			inputFieldValue.setLongValue(inputField.getLongPreset());
 			inputFieldValue.setTimestampValue(inputField.getTimestampPreset());
 			inputFieldValue.setInkValues(null);
@@ -317,6 +318,18 @@ public final class DummyInputModel extends InputModel {
 
 	public void setDisabled(boolean disabled) {
 		this.disabled = disabled;
+	}
+
+	@Override
+	public Long getUnitId() {
+		return inputFieldValue == null ? null : inputFieldValue.getUnitId();
+	}
+
+	@Override
+	public void setUnitId(Long value) {
+		if (inputFieldValue != null) {
+			inputFieldValue.setUnitId(value);
+		}
 	}
 
 	@Override

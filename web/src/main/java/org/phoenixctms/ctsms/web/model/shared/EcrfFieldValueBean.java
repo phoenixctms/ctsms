@@ -68,6 +68,8 @@ public class EcrfFieldValueBean extends ManagedBeanBase {
 			in.setDateValue(out.getDateValue());
 			in.setTimeValue(out.getTimeValue());
 			in.setFloatValue(out.getFloatValue());
+			in.setUnitId(CommonUtil.getEnteredUnitId(ecrfFieldVO == null ? null : ecrfFieldVO.getField(), out.getUnit(), out.getTextValue(), out.getLongValue(),
+					out.getFloatValue()));
 			in.setId(out.getId());
 			in.setIndex(out.getIndex());
 			in.setReasonForChange(out.getId() == null || ecrfFieldVO == null || !ecrfFieldVO.getAuditTrail() ? null

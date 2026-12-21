@@ -24,6 +24,12 @@
 				update="input_field_input" />
 			<p:remoteCommand
 				process="@this"
+				name="changeInputFieldByUnit"
+				actionListener="#{inputFieldBean.change(inputFieldUnitBean.in.fieldId)}"
+				oncomplete="handleInputFieldChanged(xhr, status, args)"
+				update="input_field_input" />
+			<p:remoteCommand
+				process="@this"
 				name="changeInputFieldByJob"
 				actionListener="#{inputFieldBean.change(jobBean.in.inputFieldId)}"
 				oncomplete="handleInputFieldChanged(xhr, status, args)"
@@ -684,6 +690,30 @@
 							</h:panelGroup>
 							<p:message
 								for="floatPreset"
+								rendered="#{inputFieldBean.config.float}" />
+							<h:outputLabel
+								for="floatPrecision"
+								rendered="#{inputFieldBean.config.float}"
+								value="#{inputfieldlabels.input_field_float_precision_label}" />
+							<h:panelGroup rendered="#{inputFieldBean.config.float}">
+								<p:inputText
+									id="floatPrecision"
+									value="#{inputFieldBean.in.floatPrecision}"
+									required="false"
+									label="#{inputfieldlabels.input_field_float_precision}"
+									styleClass="ctsms-control-integer">
+									<f:converter converterId="javax.faces.Integer" />
+								</p:inputText>
+								<p:tooltip
+									rendered="#{enableTooltips}"
+									for="floatPrecision">
+									<h:outputText
+										value="#{inputfieldlabels.input_field_float_precision_tooltip}"
+										escape="false" />
+								</p:tooltip>
+							</h:panelGroup>
+							<p:message
+								for="floatPrecision"
 								rendered="#{inputFieldBean.config.float}" />
 							<h:outputLabel
 								for="minDate"

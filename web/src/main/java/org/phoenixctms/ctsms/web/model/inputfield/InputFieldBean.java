@@ -70,6 +70,7 @@ public class InputFieldBean extends ManagedBeanBase implements InputFieldTypeSel
 			in.setFieldType(fieldTypeVO == null ? null : fieldTypeVO.getType());
 			in.setFloatLowerLimit(out.getFloatLowerLimit());
 			in.setFloatPreset(out.getFloatPreset());
+			in.setFloatPrecision(out.getFloatPrecision());
 			in.setFloatUpperLimit(out.getFloatUpperLimit());
 			in.setId(out.getId());
 			in.setLongLowerLimit(out.getLongLowerLimit());
@@ -122,6 +123,7 @@ public class InputFieldBean extends ManagedBeanBase implements InputFieldTypeSel
 			in.setFloatLowerLimit(Settings.getDoubleNullable(SettingCodes.INPUT_FIELD_FLOAT_LOWER_LIMIT_PRESET, Bundle.SETTINGS,
 					DefaultSettings.INPUT_FIELD_FLOAT_LOWER_LIMIT_PRESET));
 			in.setFloatPreset(Settings.getDoubleNullable(SettingCodes.INPUT_FIELD_FLOAT_PRESET_PRESET, Bundle.SETTINGS, DefaultSettings.INPUT_FIELD_FLOAT_PRESET_PRESET));
+			in.setFloatPrecision(null);
 			in.setFloatUpperLimit(Settings.getDoubleNullable(SettingCodes.INPUT_FIELD_FLOAT_UPPER_LIMIT_PRESET, Bundle.SETTINGS,
 					DefaultSettings.INPUT_FIELD_FLOAT_UPPER_LIMIT_PRESET));
 			in.setId(null);
@@ -237,6 +239,9 @@ public class InputFieldBean extends ManagedBeanBase implements InputFieldTypeSel
 			WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_SELECTION_SET_VALUE_TAB_TITLE_BASE64, JSValues.AJAX_SELECTION_SET_VALUE_COUNT,
 					MessageCodes.SELECTION_SET_VALUES_TAB_TITLE, MessageCodes.SELECTION_SET_VALUES_TAB_TITLE_WITH_COUNT,
 					tabCountMap.get(JSValues.AJAX_SELECTION_SET_VALUE_COUNT.toString()));
+			WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_INPUT_FIELD_UNIT_TAB_TITLE_BASE64, JSValues.AJAX_INPUT_FIELD_UNIT_COUNT,
+					MessageCodes.INPUT_FIELD_UNITS_TAB_TITLE, MessageCodes.INPUT_FIELD_UNITS_TAB_TITLE_WITH_COUNT,
+					tabCountMap.get(JSValues.AJAX_INPUT_FIELD_UNIT_COUNT.toString()));
 			WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_INPUT_FIELD_JOB_TAB_TITLE_BASE64, JSValues.AJAX_INPUT_FIELD_JOB_COUNT,
 					MessageCodes.INPUT_FIELD_JOBS_TAB_TITLE, MessageCodes.INPUT_FIELD_JOBS_TAB_TITLE_WITH_COUNT,
 					tabCountMap.get(JSValues.AJAX_INPUT_FIELD_JOB_COUNT.toString()));
@@ -313,6 +318,7 @@ public class InputFieldBean extends ManagedBeanBase implements InputFieldTypeSel
 			in.setFloatLowerLimit(null);
 			in.setFloatUpperLimit(null);
 			in.setFloatPreset(null);
+			in.setFloatPrecision(null);
 		}
 		if (!(InputFieldType.DATE.equals(fieldType))) {
 			in.setMinDate(null);
@@ -671,6 +677,10 @@ public class InputFieldBean extends ManagedBeanBase implements InputFieldTypeSel
 		tabCountMap.put(JSValues.AJAX_SELECTION_SET_VALUE_COUNT.toString(), count);
 		tabTitleMap.put(JSValues.AJAX_SELECTION_SET_VALUE_COUNT.toString(),
 				WebUtil.getTabTitleString(MessageCodes.SELECTION_SET_VALUES_TAB_TITLE, MessageCodes.SELECTION_SET_VALUES_TAB_TITLE_WITH_COUNT, count));
+		count = (out == null ? null : WebUtil.getInputFieldUnitCount(in.getId()));
+		tabCountMap.put(JSValues.AJAX_INPUT_FIELD_UNIT_COUNT.toString(), count);
+		tabTitleMap.put(JSValues.AJAX_INPUT_FIELD_UNIT_COUNT.toString(),
+				WebUtil.getTabTitleString(MessageCodes.INPUT_FIELD_UNITS_TAB_TITLE, MessageCodes.INPUT_FIELD_UNITS_TAB_TITLE_WITH_COUNT, count));
 		count = (out == null ? null : WebUtil.getJobCount(JobModule.INPUT_FIELD_JOB, in.getId()));
 		tabCountMap.put(JSValues.AJAX_INPUT_FIELD_JOB_COUNT.toString(), count);
 		tabTitleMap.put(JSValues.AJAX_INPUT_FIELD_JOB_COUNT.toString(),

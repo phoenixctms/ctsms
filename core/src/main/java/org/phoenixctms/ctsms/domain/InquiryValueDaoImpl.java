@@ -791,7 +791,7 @@ public class InquiryValueDaoImpl
 			target.setBooleanValue((value.getBooleanValue() == null ? false : value.getBooleanValue().booleanValue()));
 			target.setLongValue(value.getLongValue());
 			target.setFloatValue(value.getFloatValue());
-			target.setUnitId(value.getUnit() != null ? value.getUnit().getId() : null);
+			target.setUnitId(InputFieldUnits.getEnteredUnitId(source.getInquiry().getField(), value));
 			target.setDateValue(CoreUtil.forceDate(value.getDateValue()));
 			target.setTimestampValue(value.getTimestampValue());
 			target.setTimeValue(CoreUtil.forceDate(value.getTimeValue()));

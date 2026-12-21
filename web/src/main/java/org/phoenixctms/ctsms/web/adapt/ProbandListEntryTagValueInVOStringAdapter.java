@@ -4,7 +4,9 @@ import java.util.Collection;
 import java.util.Date;
 
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
+import org.phoenixctms.ctsms.vo.LightInputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryTagValueInVO;
+import org.phoenixctms.ctsms.web.util.WebUtil;
 
 public class ProbandListEntryTagValueInVOStringAdapter extends InputFieldValueStringAdapter<ProbandListEntryTagValueInVO> {
 
@@ -51,5 +53,10 @@ public class ProbandListEntryTagValueInVOStringAdapter extends InputFieldValueSt
 	@Override
 	protected Date getTimeValue(ProbandListEntryTagValueInVO value) {
 		return value.getTimeValue();
+	}
+
+	@Override
+	protected LightInputFieldUnitOutVO getUnit(ProbandListEntryTagValueInVO value) {
+		return WebUtil.getLightInputFieldUnit(value.getUnitId());
 	}
 }

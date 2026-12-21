@@ -241,6 +241,8 @@ public enum JSValues {
 	AJAX_USER_JOURNAL_ENTRY_COUNT("userJournalEntryCount"),
 	AJAX_SELECTION_SET_VALUE_TAB_TITLE_BASE64("selectionSetValueTabTitleBase64"),
 	AJAX_SELECTION_SET_VALUE_COUNT("selectionSetValueCount"),
+	AJAX_INPUT_FIELD_UNIT_TAB_TITLE_BASE64("inputFieldUnitTabTitleBase64"),
+	AJAX_INPUT_FIELD_UNIT_COUNT("inputFieldUnitCount"),
 	AJAX_INPUT_FIELD_JOURNAL_TAB_TITLE_BASE64("inputFieldJournalTabTitleBase64"),
 	AJAX_INPUT_FIELD_JOURNAL_ENTRY_COUNT("inputFieldJournalEntryCount"),
 	AJAX_INPUT_FIELD_JOB_TAB_TITLE_BASE64("inputFieldJobTabTitleBase64"),

@@ -2314,6 +2314,11 @@ if get_database_version() < '010901054' then
   alter table INPUT_FIELD_VALUE add constraint INPUT_FIELD_VALUE_UNIT_FKC foreign key (UNIT_FK) references INPUT_FIELD_UNIT;
   CREATE INDEX input_field_value_unit_fk ON input_field_value (unit_fk);
 
+  -- show the new unit tab of input fields to users who see the input field tabs:
+  update USERS set VISIBLE_INPUT_FIELD_TAB_LIST = VISIBLE_INPUT_FIELD_TAB_LIST || ',inputfieldunit'
+    where VISIBLE_INPUT_FIELD_TAB_LIST is not null and VISIBLE_INPUT_FIELD_TAB_LIST <> ''
+    and VISIBLE_INPUT_FIELD_TAB_LIST not like '%inputfieldunit%';
+
   perform set_database_version('010901054');
 
 end if;

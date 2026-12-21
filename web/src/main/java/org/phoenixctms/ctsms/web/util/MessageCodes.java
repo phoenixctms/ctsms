@@ -201,6 +201,7 @@ public interface MessageCodes {
 	public static final String INPUT_FIELD_TITLE_PRESET = "input_field_title_preset";
 	public static final String INPUT_FIELD_VALIDATION_ERROR_MSG_PRESET = "input_field_validation_error_msg_preset";
 	public static final String INPUT_FIELD_NOT_SELECT = "input_field_not_select";
+	public static final String INPUT_FIELD_NOT_UNIT = "input_field_not_unit";
 	public static final String INPUT_FIELD_SELECTION_SET_VALUE_REGIONS_JSON_INVALID = "input_field_selection_set_value_regions_json_invalid";
 	public static final String INPUT_FIELD_NOT_CREATED = "input_field_not_created";
 	public static final String INPUT_FIELD_SELECTION_SET_VALUE_NAME_PRESET = "input_field_selection_set_value_name_preset";
@@ -444,6 +445,11 @@ public interface MessageCodes {
 	public static final String CREATE_NEW_PROBAND_LIST_STATUS_ENTRY = "create_new_proband_list_status_entry";
 	public static final String INPUT_FIELD_SELECTION_SET_VALUE_TITLE = "input_field_selection_set_value_title";
 	public static final String CREATE_NEW_INPUT_FIELD_SELECTION_SET_VALUE = "create_new_input_field_selection_set_value";
+	public static final String INPUT_FIELD_UNIT_TITLE = "input_field_unit_title";
+	public static final String CREATE_NEW_INPUT_FIELD_UNIT = "create_new_input_field_unit";
+	public static final String INPUT_FIELD_TOOLTIP_FLOAT_PRECISION = "input_field_tooltip_float_precision";
+	public static final String INPUT_FIELD_TOOLTIP_UNIT = "input_field_tooltip_unit";
+	public static final String ECRF_CHART_UNIT_LABEL = "ecrf_chart_unit_label";
 	public static final String DUMMY_INPUT_FIELD_INPUT_TITLE = "dummy_input_field_input_title";
 	public static final String NO_DUMMY_INPUT_FIELD_INPUT = "no_dummy_input_field_input";
 	public static final String PROBAND_LIST_ENTRY_TAG_VALUE_INPUT_TITLE = "proband_list_entry_tag_value_title";
@@ -751,6 +757,8 @@ public interface MessageCodes {
 	public final static String USER_JOURNAL_TAB_TITLE_WITH_COUNT = "user_journal_tab_title_with_count";
 	public final static String SELECTION_SET_VALUES_TAB_TITLE = "selection_set_values_tab_title";
 	public final static String SELECTION_SET_VALUES_TAB_TITLE_WITH_COUNT = "selection_set_values_tab_title_with_count";
+	public final static String INPUT_FIELD_UNITS_TAB_TITLE = "input_field_units_tab_title";
+	public final static String INPUT_FIELD_UNITS_TAB_TITLE_WITH_COUNT = "input_field_units_tab_title_with_count";
 	public final static String INPUT_FIELD_PREVIEW_TAB_LABEL = "input_field_preview_tab_label";
 	public final static String INPUT_FIELD_L10N_TAB_LABEL = "input_field_l10n_tab_label";
 	public final static String INPUT_FIELD_L10N_ROOT_LOCALE_LABEL = "input_field_l10n_root_locale_label";

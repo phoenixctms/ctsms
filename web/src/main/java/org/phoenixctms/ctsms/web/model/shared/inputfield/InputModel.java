@@ -6,6 +6,7 @@ import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -31,6 +32,7 @@ import org.phoenixctms.ctsms.vo.FileJsonVO;
 import org.phoenixctms.ctsms.vo.FileOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
+import org.phoenixctms.ctsms.vo.LightInputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vo.MimeTypeVO;
 import org.phoenixctms.ctsms.web.model.shared.InputValueDrafts;
 import org.phoenixctms.ctsms.web.util.DateUtil;
@@ -61,8 +63,11 @@ public abstract class InputModel extends InputFieldOutVOConfigBase {
 	private final static String FILE_ICON_STYLECLASS = "ctsms-field-icon ctsms-mimetype-unknown";
 	private final static String UNSAVED_TRACKED_STYLECLASS = "ctsms-input-unsaved-tracked";
 	private final static String UNSAVED_STYLECLASS = "ctsms-input-unsaved";
+	// the unit dropdown next to the input, see INPUT_FIELD_UNIT_WIDGET_VAR_SUFFIX in fieldCalculation.js
+	private final static String UNIT_WIDGET_VAR_SUFFIX = "_unit";
 	private final static int FILE_IMAGE_PREVIEW_WIDTH = 320;
 	private final static int FILE_IMAGE_PREVIEW_HEIGHT = 240;
+	private final static String TOOLTIP_LINE_SEPARATOR = "<br/>";
 	private final static long FILE_IMAGE_PREVIEW_MAX_PIXELS = 4096L * 4096L;
 	private final static Color FILE_IMAGE_PREVIEW_BG_COLOR = Color.WHITE;
 	private final static String FILE_IMAGE_PREVIEW_FORMAT = "jpg";
@@ -174,6 +179,10 @@ public abstract class InputModel extends InputFieldOutVOConfigBase {
 	}
 
 	public String getEventJSCall(String functionName) {
+		return getEventJSCall(functionName, getWidgetVar());
+	}
+
+	private String getEventJSCall(String functionName, String widgetVar) {
 		if (isJsVariable()) {
 			StringBuilder sb = new StringBuilder(functionName);
 			sb.append("('");
@@ -181,7 +190,7 @@ public abstract class InputModel extends InputFieldOutVOConfigBase {
 			sb.append("',");
 			sb.append(getSeriesIndex());
 			sb.append(',');
-			sb.append(getWidgetVar());
+			sb.append(widgetVar);
 			sb.append(",");
 			sb.append(WebUtil.quoteJSString(getOutputId(), true));
 			sb.append(")");
@@ -640,7 +649,78 @@ public abstract class InputModel extends InputFieldOutVOConfigBase {
 		}
 	}
 
+	private Collection<LightInputFieldUnitOutVO> getInputFieldUnits() {
+		return inputField != null && isUnits() ? inputField.getUnits() : Collections.<LightInputFieldUnitOutVO> emptyList();
+	}
+
+	protected final Long getPresetUnitId() {
+		LightInputFieldUnitOutVO unit = CommonUtil.getInputFieldPresetUnit(inputField);
+		return unit != null ? unit.getId() : null;
+	}
+
+	public abstract Long getUnitId();
+
+	public abstract void setUnitId(Long value);
+
+	/**
+	 * A single unit is shown as text next to the input.
+	 */
+	public final String getUnitName() {
+		Collection<LightInputFieldUnitOutVO> units = getInputFieldUnits();
+		return units.size() == 1 ? units.iterator().next().getName() : null;
+	}
+
+	public final boolean isUnitLabel() {
+		return getInputFieldUnits().size() == 1;
+	}
+
+	public final boolean isUnitDropdown() {
+		return getInputFieldUnits().size() > 1;
+	}
+
+	public final ArrayList<SelectItem> getUnits() {
+		Collection<LightInputFieldUnitOutVO> units = getInputFieldUnits();
+		ArrayList<SelectItem> result = new ArrayList<SelectItem>(units.size());
+		Iterator<LightInputFieldUnitOutVO> it = units.iterator();
+		while (it.hasNext()) {
+			LightInputFieldUnitOutVO unit = it.next();
+			result.add(new SelectItem(Long.toString(unit.getId()), unit.getName()));
+		}
+		return result;
+	}
+
+	public final String getUnitWidgetVar() {
+		String widgetVar = getWidgetVar();
+		return CommonUtil.isEmptyString(widgetVar) ? "" : widgetVar + UNIT_WIDGET_VAR_SUFFIX;
+	}
+
+	public final String getUnitEventJSCall() {
+		return getEventJSCall("FieldCalculation.unitOnChange", getUnitWidgetVar());
+	}
+
+	/**
+	 * The number of decimals and the validation messages of the units, below the text of the input field itself.
+	 */
 	public final String getTooltip() {
+		StringBuilder tooltip = new StringBuilder(getInputFieldTooltip());
+		if (inputField != null) {
+			if (isFloat() && inputField.getFloatPrecision() != null) {
+				tooltip.append(TOOLTIP_LINE_SEPARATOR);
+				tooltip.append(Messages.getMessage(MessageCodes.INPUT_FIELD_TOOLTIP_FLOAT_PRECISION, Integer.toString(inputField.getFloatPrecision())));
+			}
+			Iterator<LightInputFieldUnitOutVO> it = getInputFieldUnits().iterator();
+			while (it.hasNext()) {
+				LightInputFieldUnitOutVO unit = it.next();
+				if (!CommonUtil.isEmptyString(unit.getValidationErrorMsg())) {
+					tooltip.append(TOOLTIP_LINE_SEPARATOR);
+					tooltip.append(Messages.getMessage(MessageCodes.INPUT_FIELD_TOOLTIP_UNIT, WebUtil.escapeHtml(unit.getName()), unit.getValidationErrorMsg()));
+				}
+			}
+		}
+		return tooltip.toString();
+	}
+
+	private String getInputFieldTooltip() {
 		if (inputField != null) {
 			String validationErrorMsg = inputField.getValidationErrorMsg();
 			String fieldTypeName;

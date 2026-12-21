@@ -71,6 +71,8 @@ import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.Compress;
 import org.phoenixctms.ctsms.util.CommonUtil.EllipsisPlacement;
 import org.phoenixctms.ctsms.vo.*;
+import org.phoenixctms.ctsms.vo.InputFieldUnitOutVO;
+import org.phoenixctms.ctsms.vo.LightInputFieldUnitOutVO;
 import org.phoenixctms.ctsms.web.model.ApplicationScopeBean;
 import org.phoenixctms.ctsms.web.model.SessionScopeBean;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
@@ -2563,6 +2565,23 @@ public final class WebUtil {
 		return null;
 	}
 
+	public static InputFieldUnitOutVO getInputFieldUnit(Long unitId) {
+		if (unitId != null) {
+			try {
+				return getServiceLocator().getInputFieldService().getUnit(getAuthentication(), unitId);
+			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			} catch (AuthenticationException e) {
+				publishException(e);
+			}
+		}
+		return null;
+	}
+
+	public static LightInputFieldUnitOutVO getLightInputFieldUnit(Long unitId) {
+		InputFieldUnitOutVO unit = getInputFieldUnit(unitId);
+		return unit != null ? CommonUtil.getInputFieldUnit(unit.getField(), unitId) : null;
+	}
+
 	public static ArrayList<SelectItem> getInputFieldTypes() {
 		ArrayList<SelectItem> fieldTypes;
 		Collection<InputFieldTypeVO> fieldTypeVOs = null;
@@ -3995,6 +4014,18 @@ public final class WebUtil {
 		if (inputFieldId != null) {
 			try {
 				return getServiceLocator().getInputFieldService().getSelectionSetValueCount(getAuthentication(), inputFieldId, null);
+			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			} catch (AuthenticationException e) {
+				publishException(e);
+			}
+		}
+		return null;
+	}
+
+	public static Long getInputFieldUnitCount(Long inputFieldId) {
+		if (inputFieldId != null) {
+			try {
+				return getServiceLocator().getInputFieldService().getUnitCount(getAuthentication(), inputFieldId);
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			} catch (AuthenticationException e) {
 				publishException(e);

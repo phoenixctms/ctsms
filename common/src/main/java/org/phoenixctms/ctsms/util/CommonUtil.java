@@ -1077,6 +1077,16 @@ public final class CommonUtil {
 		return null;
 	}
 
+	/**
+	 * The unit to show for a saved value: an empty one has none stored and gets the unit of a new value.
+	 */
+	public static Long getEnteredUnitId(InputFieldOutVO inputField, LightInputFieldUnitOutVO unit, String textValue, Long longValue, Double floatValue) {
+		if (unit == null && isEmptyString(textValue) && longValue == null && floatValue == null) {
+			unit = getInputFieldPresetUnit(inputField);
+		}
+		return unit != null ? unit.getId() : null;
+	}
+
 	public static String courseOutVOToString(CourseOutVO course) {
 		if (course != null) {
 			return course.getName();

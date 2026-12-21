@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:h="http://java.sun.com/jsf/html">
+<h:head>
+	<title>input field units</title>
+</h:head>
+<h:body>
+	<ui:composition>
+		<h:form id="inputfieldunit_form">
+			<p:remoteCommand
+				process="@this"
+				name="changeInputFieldUnit"
+				actionListener="#{inputFieldUnitBean.change(inputFieldBean.in.id)}"
+				oncomplete="handleUpdateInputFieldTabTitles(xhr, status, args)"
+				update=":tabView:inputfieldunit_form:unit_list,:tabView:inputfieldunit_form:unit_input" />
+
+			<h:panelGrid columns="1" cellpadding="0"
+				styleClass="ctsms-content-panelgrid">
+				<p:dataTable styleClass="ctsms-datatable" lazy="true"
+					rows="#{dataTablesRowsDefault}"
+					paginator="#{dataTablesPaginatorDefault}"
+					paginatorTemplate="#{dataTablesPaginatorTemplateDefault}"
+					rowsPerPageTemplate="#{dataTablesRowsPerPageTemplateDefault}"
+					paginatorPosition="#{dataTablesPaginatorPositionDefault}"
+					pageLinks="#{dataTablesPageLinksDefault}"
+					paginatorAlwaysVisible="#{dataTablesPaginatorAlwaysVisibleDefault}"
+					scrollable="#{dataTablesScrollableDefault}"
+					scrollHeight="#{dataTablesScrollHeightDefault}"
+					resizableColumns="#{dataTablesResizableColumnsDefault}"
+					sortBy="#{unit.vo.position}"
+					emptyMessage="#{labels.datatable_permission_empty_message}"
+					var="unit"
+					value="#{inputFieldUnitBean.unitModel}"
+					id="unit_list" selectionMode="single"
+					selection="#{inputFieldUnitBean.selectedInputFieldUnit}"
+					rowStyleClass="#{unit.vo.deferredDelete ? 'ctsms-strikethrough' : ''}">
+					<p:ajax event="page" listener="#{inputFieldUnitBean.unitModel.handlePageChanged}" />
+					<p:ajax event="rowSelect"
+						update=":tabView:inputfieldunit_form:unit_input" />
+					<f:facet name="header">
+						<h:panelGroup>
+							<h:outputText styleClass="ctsms-datatable-row-count" value="#{inputFieldUnitBean.unitModel.rowCount}" />
+							<h:outputText value=" #{inputfieldlabels.input_field_unit_unit_list_header}" />
+						</h:panelGroup>
+					</f:facet>
+					<p:column sortBy="#{unit.vo.id}">
+						<f:facet name="header">
+							<h:outputText value="#{labels.id_column}" />
+						</f:facet>
+						<h:outputText value="#{unit.vo.id}" />
+					</p:column>
+					<p:column sortBy="#{unit.vo.position}">
+						<f:facet name="header">
+							<h:outputText
+								value="#{inputfieldlabels.input_field_unit_unit_list_position_column}" />
+						</f:facet>
+						<h:outputText value="#{unit.vo.position}" />
+					</p:column>
+					<p:column sortBy="#{unit.vo.nameL10nKey}"
+						filterBy="#{unit.vo.nameL10nKey}">
+						<f:facet name="header">
+							<h:outputText
+								value="#{inputfieldlabels.input_field_unit_unit_list_name_column}" />
+						</f:facet>
+						<h:outputText value="#{unit.vo.nameL10nKey}" />
+					</p:column>
+					<p:column filterBy="#{unit.vo.localized}">
+						<f:facet name="header">
+							<h:outputText
+								value="#{inputfieldlabels.input_field_unit_unit_list_localized_column}" />
+						</f:facet>
+						<ui:include src="../shared/listBooleanIcon.xhtml">
+							<ui:param name="value" value="#{unit.vo.localized}" />
+						</ui:include>
+					</p:column>
+					<p:column sortBy="#{unit.vo.value}"
+						filterBy="#{unit.vo.value}">
+						<f:facet name="header">
+							<h:outputText
+								value="#{inputfieldlabels.input_field_unit_unit_list_value_column}" />
+						</f:facet>
+						<h:outputText value="#{unit.vo.value}" />
+					</p:column>
+					<p:column sortBy="#{unit.vo.preset}">
+						<f:facet name="header">
+							<h:outputText
+								value="#{inputfieldlabels.input_field_unit_unit_list_preset_column}" />
+						</f:facet>
+						<ui:include src="../shared/listBooleanIcon.xhtml">
+							<ui:param name="value" value="#{unit.vo.preset}" />
+						</ui:include>
+					</p:column>
+					<p:column rendered="#{inputFieldUnitBean.integer or inputFieldUnitBean.float}">
+						<f:facet name="header">
+							<h:outputText
+								value="#{inputfieldlabels.input_field_unit_unit_list_lower_limit_column}" />
+						</f:facet>
+						<h:outputText rendered="#{inputFieldUnitBean.integer}"
+							value="#{unit.vo.longLowerLimit}" />
+						<h:outputText rendered="#{inputFieldUnitBean.float}"
+							value="#{unit.vo.floatLowerLimit}">
+							<f:converter converterId="ctsms.Double" />
+							<f:attribute name="floatPrecision"
+								value="#{inputFieldUnitBean.inputField.floatPrecision}" />
+						</h:outputText>
+					</p:column>
+					<p:column rendered="#{inputFieldUnitBean.integer or inputFieldUnitBean.float}">
+						<f:facet name="header">
+							<h:outputText
+								value="#{inputfieldlabels.input_field_unit_unit_list_upper_limit_column}" />
+						</f:facet>
+						<h:outputText rendered="#{inputFieldUnitBean.integer}"
+							value="#{unit.vo.longUpperLimit}" />
+						<h:outputText rendered="#{inputFieldUnitBean.float}"
+							value="#{unit.vo.floatUpperLimit}">
+							<f:converter converterId="ctsms.Double" />
+							<f:attribute name="floatPrecision"
+								value="#{inputFieldUnitBean.inputField.floatPrecision}" />
+						</h:outputText>
+					</p:column>
+					<p:column>
+						<f:facet name="header">
+							<h:outputText
+								value="#{inputfieldlabels.input_field_unit_unit_list_input_field_value_count_column}" />
+						</f:facet>
+						<h:outputText
+							value="#{inputFieldUnitBean.getInputFieldValueCount(unit.vo)}" />
+					</p:column>
+				</p:dataTable>
+				<p:panel id="unit_input">
+					<f:facet name="header">
+						<h:outputText value="#{inputFieldUnitBean.title}" />
+					</f:facet>
+					<h:panelGrid columns="1" cellpadding="0"
+						styleClass="ctsms-input-panelgrid"
+						rowClasses="ctsms-input-tied-row,ctsms-message-row,ctsms-toolbar-row">
+						<h:panelGrid rendered="#{inputFieldUnitBean.inputVisible}"
+							columns="6" cellpadding="2"
+							columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column,ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
+							<h:outputLabel for="unitname"
+								value="#{inputfieldlabels.input_field_unit_name_label}" />
+							<h:panelGroup>
+								<p:inputText id="unitname"
+									value="#{inputFieldUnitBean.in.name}" required="true"
+									label="#{inputfieldlabels.input_field_unit_name}"
+									styleClass="ctsms-control-larger" />
+								<p:tooltip rendered="#{enableTooltips}" for="unitname">
+									<h:outputText
+										value="#{inputfieldlabels.input_field_unit_name_tooltip}"
+										escape="false" />
+								</p:tooltip>
+							</h:panelGroup>
+							<p:message for="unitname" />
+							<h:outputLabel for="unitlocalized"
+								value="#{inputfieldlabels.input_field_unit_localized_label}" />
+							<h:panelGroup>
+								<p:selectBooleanCheckbox id="unitlocalized"
+									value="#{inputFieldUnitBean.in.localized}" />
+								<p:tooltip rendered="#{enableTooltips}" for="unitlocalized">
+									<h:outputText
+										value="#{inputfieldlabels.input_field_unit_localized_tooltip}"
+										escape="false" />
+								</p:tooltip>
+							</h:panelGroup>
+							<p:message for="unitlocalized" />
+							<h:outputLabel for="unitvalue"
+								value="#{inputfieldlabels.input_field_unit_value_label}" />
+							<h:panelGroup>
+								<p:inputText id="unitvalue"
+									value="#{inputFieldUnitBean.in.value}" required="true"
+									label="#{inputfieldlabels.input_field_unit_value}"
+									styleClass="ctsms-control" />
+								<p:tooltip rendered="#{enableTooltips}" for="unitvalue">
+									<h:outputText
+										value="#{inputfieldlabels.input_field_unit_value_tooltip}"
+										escape="false" />
+								</p:tooltip>
+							</h:panelGroup>
+							<p:message for="unitvalue" />
+							<h:outputLabel for="unitpreset"
+								value="#{inputfieldlabels.input_field_unit_preset_label}" />
+							<h:panelGroup>
+								<p:selectBooleanCheckbox id="unitpreset"
+									value="#{inputFieldUnitBean.in.preset}" />
+								<p:tooltip rendered="#{enableTooltips}" for="unitpreset">
+									<h:outputText
+										value="#{inputfieldlabels.input_field_unit_preset_tooltip}"
+										escape="false" />
+								</p:tooltip>
+							</h:panelGroup>
+							<p:message for="unitpreset" />
+							<h:outputLabel for="unitlonglowerlimit" rendered="#{inputFieldUnitBean.integer}"
+								value="#{inputfieldlabels.input_field_unit_lower_limit_label}" />
+							<h:panelGroup rendered="#{inputFieldUnitBean.integer}">
+								<p:inputText id="unitlonglowerlimit"
+									value="#{inputFieldUnitBean.in.longLowerLimit}" required="false"
+									label="#{inputfieldlabels.input_field_unit_lower_limit}"
+									styleClass="ctsms-control-integer">
+									<f:converter converterId="javax.faces.Long" />
+								</p:inputText>
+								<p:tooltip rendered="#{enableTooltips}" for="unitlonglowerlimit">
+									<h:outputText
+										value="#{inputfieldlabels.input_field_unit_lower_limit_tooltip}"
+										escape="false" />
+								</p:tooltip>
+							</h:panelGroup>
+							<p:message for="unitlonglowerlimit" rendered="#{inputFieldUnitBean.integer}" />
+							<h:outputLabel for="unitlongupperlimit" rendered="#{inputFieldUnitBean.integer}"
+								value="#{inputfieldlabels.input_field_unit_upper_limit_label}" />
+							<h:panelGroup rendered="#{inputFieldUnitBean.integer}">
+								<p:inputText id="unitlongupperlimit"
+									value="#{inputFieldUnitBean.in.longUpperLimit}" required="false"
+									label="#{inputfieldlabels.input_field_unit_upper_limit}"
+									styleClass="ctsms-control-integer">
+									<f:converter converterId="javax.faces.Long" />
+								</p:inputText>
+								<p:tooltip rendered="#{enableTooltips}" for="unitlongupperlimit">
+									<h:outputText
+										value="#{inputfieldlabels.input_field_unit_upper_limit_tooltip}"
+										escape="false" />
+								</p:tooltip>
+							</h:panelGroup>
+							<p:message for="unitlongupperlimit" rendered="#{inputFieldUnitBean.integer}" />
+							<h:outputLabel for="unitfloatlowerlimit" rendered="#{inputFieldUnitBean.float}"
+								value="#{inputfieldlabels.input_field_unit_lower_limit_label}" />
+							<h:panelGroup rendered="#{inputFieldUnitBean.float}">
+								<p:inputText id="unitfloatlowerlimit"
+									value="#{inputFieldUnitBean.in.floatLowerLimit}" required="false"
+									label="#{inputfieldlabels.input_field_unit_lower_limit}"
+									styleClass="ctsms-control-float">
+									<f:converter converterId="ctsms.Double" />
+									<f:attribute name="floatPrecision"
+										value="#{inputFieldUnitBean.inputField.floatPrecision}" />
+								</p:inputText>
+								<p:tooltip rendered="#{enableTooltips}" for="unitfloatlowerlimit">
+									<h:outputText
+										value="#{inputfieldlabels.input_field_unit_lower_limit_tooltip}"
+										escape="false" />
+								</p:tooltip>
+							</h:panelGroup>
+							<p:message for="unitfloatlowerlimit" rendered="#{inputFieldUnitBean.float}" />
+							<h:outputLabel for="unitfloatupperlimit" rendered="#{inputFieldUnitBean.float}"
+								value="#{inputfieldlabels.input_field_unit_upper_limit_label}" />
+							<h:panelGroup rendered="#{inputFieldUnitBean.float}">
+								<p:inputText id="unitfloatupperlimit"
+									value="#{inputFieldUnitBean.in.floatUpperLimit}" required="false"
+									label="#{inputfieldlabels.input_field_unit_upper_limit}"
+									styleClass="ctsms-control-float">
+									<f:converter converterId="ctsms.Double" />
+									<f:attribute name="floatPrecision"
+										value="#{inputFieldUnitBean.inputField.floatPrecision}" />
+								</p:inputText>
+								<p:tooltip rendered="#{enableTooltips}" for="unitfloatupperlimit">
+									<h:outputText
+										value="#{inputfieldlabels.input_field_unit_upper_limit_tooltip}"
+										escape="false" />
+								</p:tooltip>
+							</h:panelGroup>
+							<p:message for="unitfloatupperlimit" rendered="#{inputFieldUnitBean.float}" />
+							<h:outputLabel for="unitvalidationerrormsg" rendered="#{inputFieldUnitBean.integer or inputFieldUnitBean.float}"
+								value="#{inputfieldlabels.input_field_unit_validation_error_msg_label}" />
+							<h:panelGroup rendered="#{inputFieldUnitBean.integer or inputFieldUnitBean.float}">
+								<p:inputText id="unitvalidationerrormsg"
+									value="#{inputFieldUnitBean.in.validationErrorMsg}" required="false"
+									label="#{inputfieldlabels.input_field_unit_validation_error_msg}"
+									styleClass="ctsms-control-larger" />
+								<p:tooltip rendered="#{enableTooltips}" for="unitvalidationerrormsg">
+									<h:outputText
+										value="#{inputfieldlabels.input_field_unit_validation_error_msg_tooltip}"
+										escape="false" />
+								</p:tooltip>
+							</h:panelGroup>
+							<p:message for="unitvalidationerrormsg" rendered="#{inputFieldUnitBean.integer or inputFieldUnitBean.float}" />
+							<h:outputLabel for="unitposition"
+								value="#{inputfieldlabels.input_field_unit_position_label}" />
+							<h:panelGroup>
+								<p:inputText id="unitposition"
+									value="#{inputFieldUnitBean.in.position}" required="false"
+									label="#{inputfieldlabels.input_field_unit_position}"
+									styleClass="ctsms-control-integer">
+									<f:converter converterId="javax.faces.Long" />
+								</p:inputText>
+								<p:tooltip rendered="#{enableTooltips}" for="unitposition">
+									<h:outputText
+										value="#{inputfieldlabels.input_field_unit_position_tooltip}"
+										escape="false" />
+								</p:tooltip>
+							</h:panelGroup>
+							<p:message for="unitposition" />
+						</h:panelGrid>
+						<h:outputLabel rendered="#{!inputFieldUnitBean.inputVisible}" />
+						<p:messages />
+						<p:toolbar>
+							<p:toolbarGroup align="left">
+								<h:outputText styleClass="ctsms-toolbar-text"
+									value="#{inputFieldUnitBean.created ? inputFieldUnitBean.modifiedAnnotation : ''}" />
+							</p:toolbarGroup>
+							<p:separator />
+							<p:toolbarGroup align="right">
+								<p:commandButton process="@this"
+									value="#{labels.reset_button_label}"
+									actionListener="#{inputFieldUnitBean.reset}"
+									oncomplete="handleUpdateInputFieldTabTitles(xhr, status, args)"
+									icon="ui-icon ui-icon-close" ajax="true" disabled="false"
+									update="unit_list,unit_input" />
+								<p:commandButton process="@this,unit_input"
+									id="add" value="#{labels.add_button_label}"
+									actionListener="#{inputFieldUnitBean.add}"
+									oncomplete="handleUpdateInputFieldTabTitles(xhr, status, args)"
+									icon="ui-icon ui-icon-plusthick" ajax="true"
+									disabled="#{!inputFieldUnitBean.createable}"
+									update="unit_list,unit_input" />
+								<p:commandButton process="@this,unit_input"
+									id="update" value="#{labels.update_button_label}"
+									actionListener="#{inputFieldUnitBean.update}"
+									oncomplete="handleUpdateInputFieldTabTitles(xhr, status, args)"
+									icon="ui-icon ui-icon-disk" ajax="true"
+									disabled="#{!inputFieldUnitBean.editable}"
+									update="unit_list,unit_input" />
+								<p:commandButton process="@this"
+									value="#{labels.delete_button_label}"
+									onclick="if('inputFieldUnitDeleteReason' in window){inputFieldUnitDeleteReason.setValue(#{applicationScopeBean.quoteJsString(inputFieldUnitBean.deferredDeleteReason)});}inputFieldUnitDeleteConfirmation.show()"
+									disabled="#{!inputFieldUnitBean.removable}"
+									icon="ui-icon ui-icon-trash" type="button" />
+								<p:commandButton process="@this"
+									value="#{labels.load_button_label}"
+									actionListener="#{inputFieldUnitBean.load}"
+									oncomplete="handleUpdateInputFieldTabTitles(xhr, status, args)"
+									icon="ui-icon ui-icon-refresh" ajax="true"
+									disabled="#{!inputFieldUnitBean.created}"
+									update="unit_list,unit_input" />
+							</p:toolbarGroup>
+							<p:separator />
+							<p:toolbarGroup align="right">
+								<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
+							</p:toolbarGroup>
+						</p:toolbar>
+					</h:panelGrid>
+				</p:panel>
+			</h:panelGrid>
+			<p:confirmDialog appendToBody="false" severity="alert" width="500"
+				widgetVar="inputFieldUnitDeleteConfirmation">
+				<f:facet name="message">
+					<h:outputText
+						value="#{inputfieldlabels.input_field_unit_delete_confirmation_dialog_message}"
+						escape="false" />
+					<h:panelGrid columns="1" cellpadding="0"
+						styleClass="ctsms-input-panelgrid" rowClasses="ctsms-input-row">
+						<h:panelGrid rendered="true" columns="1" cellpadding="0"
+							styleClass="ctsms-input-panelgrid"
+							rowClasses="ctsms-textarea-label-for-row,ctsms-textarea-input-row,ctsms-textarea-message-for-row">
+							<h:outputLabel for="deferredDeleteReason"
+								value="#{inputfieldlabels.input_field_unit_deferred_delete_reason_label}" />
+							<h:panelGroup>
+								<p:inputTextarea id="deferredDeleteReason"
+									widgetVar="inputFieldUnitDeleteReason"
+									value="#{inputFieldUnitBean.deferredDeleteReason}"
+									required="false" autoResize="false" styleClass="ctsms-textarea"
+									label="#{inputfieldlabels.input_field_unit_deferred_delete_reason}">
+								</p:inputTextarea>
+								<p:tooltip rendered="#{enableTooltips}"
+									for="deferredDeleteReason">
+									<h:outputText
+										value="#{inputfieldlabels.input_field_unit_deferred_delete_reason_tooltip}"
+										escape="false" />
+								</p:tooltip>
+							</h:panelGroup>
+						</h:panelGrid>
+					</h:panelGrid>
+				</f:facet>
+				<p:commandButton
+					process="@this,:tabView:inputfieldunit_form:deferredDeleteReason"
+					value="#{labels.yes_button_label}"
+					actionListener="#{inputFieldUnitBean.delete}"
+					oncomplete="handleUpdateInputFieldTabTitles(xhr, status, args)"
+					onclick="inputFieldUnitDeleteConfirmation.hide()"
+					ajax="true" update="unit_list,unit_input" />
+				<p:commandButton value="#{labels.no_button_label}"
+					onclick="inputFieldUnitDeleteConfirmation.hide()"
+					type="button" />
+			</p:confirmDialog>
+		</h:form>
+	</ui:composition>
+</h:body>
+</html>
