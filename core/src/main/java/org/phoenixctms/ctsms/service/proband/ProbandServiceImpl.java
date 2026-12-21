@@ -224,6 +224,7 @@ public class ProbandServiceImpl
 			//if (inquiry.isDisabled()) {
 			//	inquiryValueIn = ServiceUtil.createPresetInquiryInValue(inquiry, proband.getId(), this.getInputFieldSelectionSetValueDao());
 			//}
+			inquiryValueIn = ServiceUtil.resolveInputFieldUnit(inquiryValueIn, inquiry.getField(), null);
 			checkInquiryValueInput(inquiryValueIn, null, proband, inquiry);
 			ServiceUtil.addAutocompleteSelectionSetValue(inquiry.getField(), inquiryValueIn.getTextValue(), now, user, this.getInputFieldSelectionSetValueDao(), journalEntryDao);
 			InquiryValue inquiryValue = inquiryValueDao.inquiryValueInVOToEntity(inquiryValueIn);
@@ -250,6 +251,7 @@ public class ProbandServiceImpl
 		} else {
 			InquiryValue originalInquiryValue = CheckIDUtil.checkInquiryValueOfProbandAndInquiry(id, proband.getId(), inquiry.getId(), inquiryValueIn.getVisitId(),
 					inquiryValueDao);
+			inquiryValueIn = ServiceUtil.resolveInputFieldUnit(inquiryValueIn, inquiry.getField(), originalInquiryValue.getValue());
 			if (//!inquiry.isDisabled()
 				//	&& 
 			!ServiceUtil.inquiryValueEquals(inquiryValueIn, originalInquiryValue.getValue(), force)) {
@@ -403,10 +405,12 @@ public class ProbandServiceImpl
 		InputFieldDao inputFieldDao = this.getInputFieldDao();
 		InputField inputField = inquiry.getField();
 		inputFieldDao.lock(inputField, ServiceUtil.getInputFieldValueLockMode(inputField)); // shared, like the up-front lock of the value save
+		ServiceUtil.checkInputFieldUnit(inputField, inquiryValueIn.getUnitId(), inquiryValueIn.getTextValue(), inquiryValueIn.getLongValue(), inquiryValueIn.getFloatValue(), originalValue,
+				inputFieldDao, this.getInputFieldUnitDao());
 		ServiceUtil.checkInputFieldTextValue(inputField, inquiry.isOptional(), inquiryValueIn.getTextValue(), inputFieldDao, this.getInputFieldSelectionSetValueDao());
 		ServiceUtil.checkInputFieldBooleanValue(inputField, inquiry.isOptional(), inquiryValueIn.getBooleanValue(), inputFieldDao);
-		ServiceUtil.checkInputFieldLongValue(inputField, inquiry.isOptional(), inquiryValueIn.getLongValue(), inputFieldDao);
-		ServiceUtil.checkInputFieldFloatValue(inputField, inquiry.isOptional(), inquiryValueIn.getFloatValue(), inputFieldDao);
+		ServiceUtil.checkInputFieldLongValue(inputField, inquiry.isOptional(), inquiryValueIn.getLongValue(), inquiryValueIn.getUnitId(), inputFieldDao);
+		ServiceUtil.checkInputFieldFloatValue(inputField, inquiry.isOptional(), inquiryValueIn.getFloatValue(), inquiryValueIn.getUnitId(), originalValue, inputFieldDao);
 		ServiceUtil.checkInputFieldDateValue(inputField, inquiry.isOptional(), inquiryValueIn.getDateValue(), inputFieldDao);
 		ServiceUtil.checkInputFieldTimeValue(inputField, inquiry.isOptional(), inquiryValueIn.getTimeValue(), inputFieldDao);
 		ServiceUtil.checkInputFieldTimestampValue(inputField, inquiry.isOptional(), inquiryValueIn.getTimestampValue(), inputFieldDao);

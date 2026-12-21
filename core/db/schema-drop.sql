@@ -170,8 +170,17 @@
     alter table INPUT_FIELD_SELECTION_SET_VALUE 
         drop constraint INPUT_FIELD_SELECTION_SET_VALUE_FIELD_FKC;
 
+    alter table INPUT_FIELD_UNIT 
+        drop constraint INPUT_FIELD_UNIT_FIELD_FKC;
+
+    alter table INPUT_FIELD_UNIT 
+        drop constraint INPUT_FIELD_UNIT_MODIFIED_USER_FKC;
+
     alter table INPUT_FIELD_VALUE 
         drop constraint INPUT_FIELD_VALUE_FILE_VALUE_FKC;
+
+    alter table INPUT_FIELD_VALUE 
+        drop constraint INPUT_FIELD_VALUE_UNIT_FKC;
 
     alter table INQUIRY 
         drop constraint INQUIRY_MODIFIED_USER_FKC;
@@ -1147,6 +1156,8 @@
     drop table INPUT_FIELD cascade;
 
     drop table INPUT_FIELD_SELECTION_SET_VALUE cascade;
+
+    drop table INPUT_FIELD_UNIT cascade;
 
     drop table INPUT_FIELD_VALUE cascade;
 

@@ -5,6 +5,8 @@ import java.lang.reflect.Method;
 
 import org.hibernate.LockMode;
 import org.phoenixctms.ctsms.domain.*;
+import org.phoenixctms.ctsms.domain.InputFieldUnit;
+import org.phoenixctms.ctsms.domain.InputFieldUnitDao;
 import org.phoenixctms.ctsms.exception.ServiceException;
 
 public final class CheckIDUtil {
@@ -328,6 +330,14 @@ public final class CheckIDUtil {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.INVALID_SELECTION_SET_VALUE_ID, selectionSetValueId == null ? null : selectionSetValueId.toString());
 		}
 		return selectionSetValue;
+	}
+
+	public static InputFieldUnit checkInputFieldUnitId(Long unitId, InputFieldUnitDao inputFieldUnitDao) throws ServiceException {
+		InputFieldUnit unit = inputFieldUnitDao.load(unitId);
+		if (unit == null) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INVALID_INPUT_FIELD_UNIT_ID, unitId == null ? null : unitId.toString());
+		}
+		return unit;
 	}
 
 	public static Inquiry checkInquiryId(Long inquiryId, InquiryDao inquiryDao) throws ServiceException {

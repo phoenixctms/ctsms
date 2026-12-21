@@ -42,6 +42,7 @@ import org.phoenixctms.ctsms.util.date.DateCalc;
 import org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
+import org.phoenixctms.ctsms.vo.LightInputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vo.NotificationRecipientVO;
 import org.phoenixctms.ctsms.vo.NotificationVO;
 import org.phoenixctms.ctsms.vo.PSFVO;
@@ -135,6 +136,11 @@ public class NotificationDaoImpl
 		@Override
 		protected String getTextValue(ECRFFieldValueOutVO value) {
 			return value.getTextValue();
+		}
+
+		@Override
+		protected LightInputFieldUnitOutVO getUnit(ECRFFieldValueOutVO value) {
+			return value.getUnit();
 		}
 
 		@Override

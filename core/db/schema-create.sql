@@ -534,6 +534,7 @@
         FLOAT_LOWER_LIMIT DOUBLE PRECISION,
         FLOAT_UPPER_LIMIT DOUBLE PRECISION,
         FLOAT_PRESET DOUBLE PRECISION,
+        FLOAT_PRECISION INTEGER,
         DATE_PRESET DATE,
         TIMESTAMP_PRESET TIMESTAMP WITHOUT TIME ZONE,
         TIME_PRESET TIME WITHOUT TIME ZONE,
@@ -589,6 +590,27 @@
         primary key (ID)
     );
 
+    create table INPUT_FIELD_UNIT (
+        ID BIGINT not null,
+        VALUE CHARACTER VARYING(1024) not null,
+        LOCALIZED BOOLEAN not null,
+        NAME_L10N_KEY CHARACTER VARYING(1024) not null,
+        PRESET BOOLEAN not null,
+        POSITION BIGINT not null,
+        LONG_LOWER_LIMIT BIGINT,
+        LONG_UPPER_LIMIT BIGINT,
+        FLOAT_LOWER_LIMIT DOUBLE PRECISION,
+        FLOAT_UPPER_LIMIT DOUBLE PRECISION,
+        VALIDATION_ERROR_MSG_L10N_KEY CHARACTER VARYING(1024),
+        DEFERRED_DELETE BOOLEAN not null,
+        DEFERRED_DELETE_REASON TEXT,
+        VERSION BIGINT not null,
+        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
+        FIELD_FK BIGINT not null,
+        MODIFIED_USER_FK BIGINT not null,
+        primary key (ID)
+    );
+
     create table INPUT_FIELD_VALUE (
         ID BIGINT not null,
         STRING_VALUE TEXT,
@@ -601,6 +623,7 @@
         TIME_VALUE TIME WITHOUT TIME ZONE,
         INK_VALUE BYTEA,
         FILE_VALUE_FK BIGINT,
+        UNIT_FK BIGINT,
         primary key (ID)
     );
 
@@ -2698,10 +2721,25 @@
         foreign key (FIELD_FK) 
         references INPUT_FIELD;
 
+    alter table INPUT_FIELD_UNIT 
+        add constraint INPUT_FIELD_UNIT_FIELD_FKC 
+        foreign key (FIELD_FK) 
+        references INPUT_FIELD;
+
+    alter table INPUT_FIELD_UNIT 
+        add constraint INPUT_FIELD_UNIT_MODIFIED_USER_FKC 
+        foreign key (MODIFIED_USER_FK) 
+        references users;
+
     alter table INPUT_FIELD_VALUE 
         add constraint INPUT_FIELD_VALUE_FILE_VALUE_FKC 
         foreign key (FILE_VALUE_FK) 
         references FILE;
+
+    alter table INPUT_FIELD_VALUE 
+        add constraint INPUT_FIELD_VALUE_UNIT_FKC 
+        foreign key (UNIT_FK) 
+        references INPUT_FIELD_UNIT;
 
     alter table INQUIRY 
         add constraint INQUIRY_MODIFIED_USER_FKC 

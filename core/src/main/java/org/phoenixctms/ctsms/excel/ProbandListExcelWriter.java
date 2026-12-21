@@ -166,6 +166,11 @@ public class ProbandListExcelWriter extends WorkbookWriter {
 		return appendInquiryVisit(getInquiryColumnName(inquiry), visit);
 	}
 
+	public static String getInquiryUnitColumnName(InquiryOutVO inquiry, VisitOutVO visit) {
+		return appendInquiryVisit(L10nUtil.getProbandListExcelLabel(Locales.USER, ProbandListExcelLabelCodes.INQUIRY_UNIT_HEAD, ExcelUtil.DEFAULT_LABEL,
+				inquiry == null ? null : inquiry.getUniqueName(), inquiry == null ? null : CommonUtil.inputFieldOutVOToString(inquiry.getField())), visit);
+	}
+
 	public static String getInquiryDateColumnName(InquiryOutVO inquiry, VisitOutVO visit) {
 		return appendInquiryVisit(getInquiryDateColumnName(inquiry), visit);
 	}
@@ -183,6 +188,12 @@ public class ProbandListExcelWriter extends WorkbookWriter {
 	public static String getProbandListEntryTagColumnName(ProbandListEntryTagOutVO probandListEntryTag) {
 		return L10nUtil.getProbandListExcelLabel(Locales.USER, ProbandListExcelLabelCodes.PROBAND_LIST_ENTRY_TAG_HEAD, ExcelUtil.DEFAULT_LABEL, probandListEntryTag == null ? null
 				: probandListEntryTag.getUniqueName(), probandListEntryTag == null ? null : CommonUtil.inputFieldOutVOToString(probandListEntryTag.getField()));
+	}
+
+	public static String getProbandListEntryTagUnitColumnName(ProbandListEntryTagOutVO probandListEntryTag) {
+		return L10nUtil.getProbandListExcelLabel(Locales.USER, ProbandListExcelLabelCodes.PROBAND_LIST_ENTRY_TAG_UNIT_HEAD, ExcelUtil.DEFAULT_LABEL,
+				probandListEntryTag == null ? null : probandListEntryTag.getUniqueName(),
+				probandListEntryTag == null ? null : CommonUtil.inputFieldOutVOToString(probandListEntryTag.getField()));
 	}
 
 	public static String getProbandListEntryTagDateColumnName(ProbandListEntryTagOutVO probandListEntryTag) {

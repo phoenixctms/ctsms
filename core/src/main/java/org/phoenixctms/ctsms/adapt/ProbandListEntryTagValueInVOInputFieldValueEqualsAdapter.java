@@ -68,6 +68,16 @@ public class ProbandListEntryTagValueInVOInputFieldValueEqualsAdapter extends In
 	}
 
 	@Override
+	protected Long getAUnitId(ProbandListEntryTagValueInVO a) {
+		return a.getUnitId();
+	}
+
+	@Override
+	protected Long getBUnitId(InputFieldValue b) {
+		return b.getUnit() != null ? b.getUnit().getId() : null;
+	}
+
+	@Override
 	protected Long getBFileId(InputFieldValue b) {
 		return b.getFileValue() != null ? b.getFileValue().getId() : null;
 	}

@@ -68,6 +68,16 @@ public class EcrfFieldValueInVOInputFieldValueEqualsAdapter extends InputFieldVa
 	}
 
 	@Override
+	protected Long getAUnitId(ECRFFieldValueInVO a) {
+		return a.getUnitId();
+	}
+
+	@Override
+	protected Long getBUnitId(InputFieldValue b) {
+		return b.getUnit() != null ? b.getUnit().getId() : null;
+	}
+
+	@Override
 	protected Long getBFileId(InputFieldValue b) {
 		return b.getFileValue() != null ? b.getFileValue().getId() : null;
 	}

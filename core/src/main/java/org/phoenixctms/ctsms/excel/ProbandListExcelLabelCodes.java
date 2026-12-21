@@ -3,12 +3,14 @@ package org.phoenixctms.ctsms.excel;
 public interface ProbandListExcelLabelCodes {
 
 	public final static String PROBAND_LIST_ENTRY_TAG_HEAD = "proband_list_entry_tag_head";
+	public final static String PROBAND_LIST_ENTRY_TAG_UNIT_HEAD = "proband_list_entry_tag_unit_head";
 	public final static String PROBAND_LIST_ENTRY_TAG_DATE_HEAD = "proband_list_entry_tag_date_head";
 	public final static String VISIT_SCHEDULE_APPOINTMENT_START_HEAD = "visit_schedule_appointment_start_head";
 	public final static String VISIT_SCHEDULE_APPOINTMENT_STOP_HEAD = "visit_schedule_appointment_stop_head";
 	public final static String VISIT_SCHEDULE_APPOINTMENT_START_STOP_HEAD = "visit_schedule_appointment_start_stop_head";
 	public final static String VISIT_SCHEDULE_APPOINTMENT_START_STOP_VALUE = "visit_schedule_appointment_start_stop_value";
 	public final static String INQUIRY_HEAD = "inquiry_head";
+	public final static String INQUIRY_UNIT_HEAD = "inquiry_unit_head";
 	public final static String INQUIRY_DATE_HEAD = "inquiry_date_head";
 	public final static String ENROLLMENT_STATUS_LOG_HEAD = "enrollment_status_log_head";
 	public static final String ENROLLMENT_STATUS_LOG_VALUE = "enrollment_status_log_value";

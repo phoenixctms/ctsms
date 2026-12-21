@@ -28,6 +28,7 @@ import org.phoenixctms.ctsms.query.SubCriteriaMap;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
+import org.phoenixctms.ctsms.util.InputFieldUnits;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.util.ServiceUtil;
@@ -329,6 +330,12 @@ public class ProbandListEntryTagValueDaoImpl
 		if (copyIfNull || source.getFloatValue() != null) {
 			value.setFloatValue(source.getFloatValue());
 		}
+		Long unitId = source.getUnitId();
+		if (unitId != null) {
+			value.setUnit(this.getInputFieldUnitDao().load(unitId));
+		} else if (copyIfNull) {
+			value.setUnit(null);
+		}
 		if (copyIfNull || source.getDateValue() != null) {
 			value.setDateValue(CoreUtil.forceDate(source.getDateValue()));
 		}
@@ -532,6 +539,7 @@ public class ProbandListEntryTagValueDaoImpl
 			target.setBooleanValue((value.getBooleanValue() == null ? false : value.getBooleanValue().booleanValue()));
 			target.setLongValue(value.getLongValue());
 			target.setFloatValue(value.getFloatValue());
+			target.setUnitId(value.getUnit() != null ? value.getUnit().getId() : null);
 			target.setDateValue(CoreUtil.forceDate(value.getDateValue()));
 			target.setTimestampValue(value.getTimestampValue());
 			target.setTimeValue(CoreUtil.forceDate(value.getTimeValue()));
@@ -579,6 +587,8 @@ public class ProbandListEntryTagValueDaoImpl
 				if (ServiceUtil.isLoadSelectionSet(inputField.getFieldType())) {
 					target.setInputFieldSelectionSetValues(toInputFieldSelectionSetValueJsonVOCollection(inputField.getSelectionSetValues()));
 				}
+				target.setInputFieldFloatPrecision(inputField.getFloatPrecision());
+				target.setInputFieldUnits(InputFieldUnits.toJsonVOs(inputField));
 			}
 		}
 		InputFieldValue value = source.getValue();
@@ -587,6 +597,7 @@ public class ProbandListEntryTagValueDaoImpl
 			target.setBooleanValue((value.getBooleanValue() == null ? false : value.getBooleanValue().booleanValue()));
 			target.setLongValue(value.getLongValue());
 			target.setFloatValue(value.getFloatValue());
+			target.setUnitId(value.getUnit() != null ? value.getUnit().getId() : null);
 			target.setDateValue(CoreUtil.forceDate(value.getDateValue()));
 			target.setTimestampValue(value.getTimestampValue());
 			target.setTimeValue(CoreUtil.forceDate(value.getTimeValue()));
@@ -638,6 +649,7 @@ public class ProbandListEntryTagValueDaoImpl
 			target.setBooleanValue((value.getBooleanValue() == null ? false : value.getBooleanValue().booleanValue()));
 			target.setLongValue(value.getLongValue());
 			target.setFloatValue(value.getFloatValue());
+			target.setUnit(value.getUnit() != null ? this.getInputFieldUnitDao().toLightInputFieldUnitOutVO(value.getUnit()) : null);
 			target.setDateValue(CoreUtil.forceDate(value.getDateValue()));
 			target.setTimestampValue(value.getTimestampValue());
 			target.setTimeValue(CoreUtil.forceDate(value.getTimeValue()));

@@ -23,6 +23,7 @@ import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.ECRFDaoImpl;
 import org.phoenixctms.ctsms.domain.File;
 import org.phoenixctms.ctsms.domain.InputField;
+import org.phoenixctms.ctsms.domain.InputFieldUnit;
 import org.phoenixctms.ctsms.domain.Inventory;
 import org.phoenixctms.ctsms.domain.MassMail;
 import org.phoenixctms.ctsms.domain.OrganisationContactParticulars;
@@ -145,6 +146,9 @@ public abstract class EntitySignature extends GraphEnumerator {
 			} else if (InputField.class.isAssignableFrom(entityClass)) {
 				InputField inputField = ((InputField) entity);
 				return new Serializable[] { inputField.getId(), inputField.getNameL10nKey(), inputField.getTitleL10nKey(), inputField.getFieldType() };
+			} else if (InputFieldUnit.class.isAssignableFrom(entityClass)) {
+				InputFieldUnit unit = ((InputFieldUnit) entity);
+				return new Serializable[] { unit.getId(), unit.getValue(), unit.getNameL10nKey() };
 			} else if (MassMail.class.isAssignableFrom(entityClass)) {
 				MassMail massMail = ((MassMail) entity);
 				return new Serializable[] { massMail.getId(), massMail.getName() };
@@ -293,6 +297,7 @@ public abstract class EntitySignature extends GraphEnumerator {
 				Proband.class.isAssignableFrom(clazz) ||
 				User.class.isAssignableFrom(clazz) ||
 				InputField.class.isAssignableFrom(clazz) ||
+				InputFieldUnit.class.isAssignableFrom(clazz) ||
 				File.class.isAssignableFrom(clazz) ||
 				Department.class.isAssignableFrom(clazz) ||
 				clazz.isPrimitive() ||

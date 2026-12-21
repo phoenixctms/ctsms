@@ -17,6 +17,7 @@ import org.phoenixctms.ctsms.util.MessageCodes;
 import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
+import org.phoenixctms.ctsms.vo.LightInputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryTagValueOutVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
@@ -295,6 +296,11 @@ public class ProbandListEntryTagsPDFBlock extends InputFieldPDFBlock {
 	@Override
 	protected String getTextValue() {
 		return value.getTextValue();
+	}
+
+	@Override
+	protected LightInputFieldUnitOutVO getUnit() {
+		return value.getUnit();
 	}
 
 	@Override

@@ -227,6 +227,7 @@ public final class SearchResultExcelDefaultSettings {
 		INPUT_FIELD_VO_FIELD_COLUMNS.add("floatPreset");
 		INPUT_FIELD_VO_FIELD_COLUMNS.add("floatLowerLimit");
 		INPUT_FIELD_VO_FIELD_COLUMNS.add("floatUpperLimit");
+		INPUT_FIELD_VO_FIELD_COLUMNS.add("floatPrecision");
 		INPUT_FIELD_VO_FIELD_COLUMNS.add("datePreset");
 		INPUT_FIELD_VO_FIELD_COLUMNS.add("minDate");
 		INPUT_FIELD_VO_FIELD_COLUMNS.add("maxDate");

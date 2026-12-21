@@ -54,6 +54,7 @@ public class InputFieldRowWriter extends RowWriter {
 	private final static int LONG_UPPER_LIMIT_COLUMN_INDEX = PARAM_2_COLUMN_INDEX;
 	private final static int FLOAT_LOWER_LIMIT_COLUMN_INDEX = PARAM_1_COLUMN_INDEX;
 	private final static int FLOAT_UPPER_LIMIT_COLUMN_INDEX = PARAM_2_COLUMN_INDEX;
+	private final static int FLOAT_PRECISION_COLUMN_INDEX = PARAM_3_COLUMN_INDEX;
 	private final static int MIN_DATE_COLUMN_INDEX = PARAM_1_COLUMN_INDEX;
 	private final static int MAX_DATE_COLUMN_INDEX = PARAM_2_COLUMN_INDEX;
 	private final static int MIN_TIMESTAMP_COLUMN_INDEX = PARAM_1_COLUMN_INDEX;
@@ -98,6 +99,7 @@ public class InputFieldRowWriter extends RowWriter {
 	private int longUpperLimitColumnIndex;
 	private int floatLowerLimitColumnIndex;
 	private int floatUpperLimitColumnIndex;
+	private int floatPrecisionColumnIndex;
 	private int minDateColumnIndex;
 	private int maxDateColumnIndex;
 	private int minTimestampColumnIndex;
@@ -199,6 +201,8 @@ public class InputFieldRowWriter extends RowWriter {
 		maxColumnIndex = Math.max(floatLowerLimitColumnIndex, maxColumnIndex);
 		floatUpperLimitColumnIndex = FLOAT_UPPER_LIMIT_COLUMN_INDEX;
 		maxColumnIndex = Math.max(floatUpperLimitColumnIndex, maxColumnIndex);
+		floatPrecisionColumnIndex = FLOAT_PRECISION_COLUMN_INDEX;
+		maxColumnIndex = Math.max(floatPrecisionColumnIndex, maxColumnIndex);
 		minDateColumnIndex = MIN_DATE_COLUMN_INDEX;
 		maxColumnIndex = Math.max(minDateColumnIndex, maxColumnIndex);
 		maxDateColumnIndex = MAX_DATE_COLUMN_INDEX;
@@ -223,6 +227,7 @@ public class InputFieldRowWriter extends RowWriter {
 		datePattern = ExecSettings.getString(ExecSettingCodes.DATE_PATTERN, ExecDefaultSettings.DATE_PATTERN);
 		timePattern = ExecSettings.getString(ExecSettingCodes.TIME_PATTERN, ExecDefaultSettings.TIME_PATTERN);
 		((XlsExporter) context.getExporter()).getSelectionSetValueRowWriter().init();
+		((XlsExporter) context.getExporter()).getInputFieldUnitRowWriter().init();
 		context.getSpreadSheet(this);
 	}
 
@@ -246,14 +251,16 @@ public class InputFieldRowWriter extends RowWriter {
 		values[validationErrorMsgColumnIndex] = "validation error message";
 		values[param1ColumnIndex] = "param1 (lower limit/min selections/learn/regexp/photo)";
 		values[param2ColumnIndex] = "param2 (upper limit/max selections/strict/allowed mime types)";
-		values[param3ColumnIndex] = "param3 (in user timezone/sketch width/matrix transposed)";
+		values[param3ColumnIndex] = "param3 (in user timezone/sketch width/matrix transposed/decimal places)";
 		values[param4ColumnIndex] = "param4 (sketch height)";
 		values[param5ColumnIndex] = "param5 (sketch bg filename/illustration filename)";
 		printRow(values, true);
+		((XlsExporter) context.getExporter()).getInputFieldUnitRowWriter().printHeaderRow();
 	}
 
 	public void printRows(InputFieldOutVO inputField) throws Throwable {
 		((XlsExporter) context.getExporter()).getL10nKeyCollector().addInputField(inputField);
+		((XlsExporter) context.getExporter()).getInputFieldUnitRowWriter().printRows(inputField);
 		String[] values = new String[maxColumnIndex + 1];
 		values[nameColumnIndex] = inputField.getNameL10nKey();
 		values[titleColumnIndex] = inputField.getTitleL10nKey();
@@ -286,6 +293,7 @@ public class InputFieldRowWriter extends RowWriter {
 				values[floatPresetColumnIndex] = (inputField.getFloatPreset() != null ? Double.toString(inputField.getFloatPreset()) : null);
 				values[floatLowerLimitColumnIndex] = (inputField.getFloatLowerLimit() != null ? Double.toString(inputField.getFloatLowerLimit()) : null);
 				values[floatUpperLimitColumnIndex] = (inputField.getFloatUpperLimit() != null ? Double.toString(inputField.getFloatUpperLimit()) : null);
+				values[floatPrecisionColumnIndex] = (inputField.getFloatPrecision() != null ? Integer.toString(inputField.getFloatPrecision()) : null);
 				break;
 			case DATE:
 				values[datePresetColumnIndex] = (inputField.getDatePreset() != null ? CommonUtil.formatDate(inputField.getDatePreset(), datePattern) : null);

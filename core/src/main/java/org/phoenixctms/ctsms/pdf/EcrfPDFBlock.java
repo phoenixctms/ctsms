@@ -30,6 +30,7 @@ import org.phoenixctms.ctsms.vo.ECRFOutVO;
 import org.phoenixctms.ctsms.vo.ECRFStatusEntryVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
+import org.phoenixctms.ctsms.vo.LightInputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryTagValueOutVO;
 import org.phoenixctms.ctsms.vo.SignatureVO;
@@ -120,6 +121,11 @@ public class EcrfPDFBlock extends InputFieldPDFBlock {
 		@Override
 		protected String getTextValue(ECRFFieldValueOutVO value) {
 			return value.getTextValue();
+		}
+
+		@Override
+		protected LightInputFieldUnitOutVO getUnit(ECRFFieldValueOutVO value) {
+			return value.getUnit();
 		}
 
 		@Override
@@ -524,6 +530,11 @@ public class EcrfPDFBlock extends InputFieldPDFBlock {
 	@Override
 	protected String getTextValue() {
 		return value.getTextValue();
+	}
+
+	@Override
+	protected LightInputFieldUnitOutVO getUnit() {
+		return value.getUnit();
 	}
 
 	@Override

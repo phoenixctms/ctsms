@@ -6,6 +6,7 @@ import java.util.Iterator;
 import org.phoenixctms.ctsms.domain.ECRFField;
 import org.phoenixctms.ctsms.domain.InputField;
 import org.phoenixctms.ctsms.domain.InputFieldSelectionSetValue;
+import org.phoenixctms.ctsms.domain.InputFieldUnit;
 import org.phoenixctms.ctsms.domain.Inquiry;
 import org.phoenixctms.ctsms.domain.ProbandListEntryTag;
 import org.phoenixctms.ctsms.enumeration.L10nBundle;
@@ -39,7 +40,7 @@ public final class InputFieldL10nKeyUsage {
 	}
 
 	/**
-	 * The keys of an input field itself and of its selection set values.
+	 * The keys of an input field itself and of its selection set values and units.
 	 */
 	public static ArrayList<InputFieldL10nKeyUsage> getKeys(InputField field) {
 		ArrayList<InputFieldL10nKeyUsage> result = new ArrayList<InputFieldL10nKeyUsage>();
@@ -58,6 +59,14 @@ public final class InputFieldL10nKeyUsage {
 				add(result, L10nBundle.SELECTION_SET_VALUE_NAMES, value.getNameL10nKey(), InputFieldL10nTarget.SELECTION_SET_VALUE_NAME, value);
 				add(result, L10nBundle.SELECTION_SET_VALUE_ROWS, value.getRowL10nKey(), InputFieldL10nTarget.SELECTION_SET_VALUE_ROW, value);
 				add(result, L10nBundle.SELECTION_SET_VALUE_COLUMNS, value.getColumnL10nKey(), InputFieldL10nTarget.SELECTION_SET_VALUE_COLUMN, value);
+			}
+		}
+		Iterator<InputFieldUnit> unitsIt = InputFieldUnits.getUnits(field).iterator();
+		while (unitsIt.hasNext()) {
+			InputFieldUnit unit = unitsIt.next();
+			if (unit.isLocalized()) {
+				add(result, L10nBundle.INPUT_FIELD_UNIT_NAMES, unit.getNameL10nKey(), InputFieldL10nTarget.UNIT_NAME, null);
+				add(result, L10nBundle.INPUT_FIELD_VALIDATION_ERROR_MSGS, unit.getValidationErrorMsgL10nKey(), InputFieldL10nTarget.UNIT_VALIDATION_ERROR_MSG, null);
 			}
 		}
 		return result;

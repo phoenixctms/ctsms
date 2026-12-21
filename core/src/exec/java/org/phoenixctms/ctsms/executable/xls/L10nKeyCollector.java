@@ -10,6 +10,7 @@ import org.phoenixctms.ctsms.vo.ECRFFieldOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
 import org.phoenixctms.ctsms.vo.InquiryOutVO;
+import org.phoenixctms.ctsms.vo.LightInputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryTagOutVO;
 
 /**
@@ -53,6 +54,10 @@ public class L10nKeyCollector {
 		while (it.hasNext()) {
 			addSelectionSetValue(it.next());
 		}
+		Iterator<LightInputFieldUnitOutVO> unitsIt = inputField.getUnits().iterator();
+		while (unitsIt.hasNext()) {
+			addUnit(unitsIt.next());
+		}
 	}
 
 	public void addInquiry(InquiryOutVO inquiry) {
@@ -75,6 +80,13 @@ public class L10nKeyCollector {
 			add(L10nBundle.SELECTION_SET_VALUE_NAMES, value.getNameL10nKey());
 			add(L10nBundle.SELECTION_SET_VALUE_ROWS, value.getRowL10nKey());
 			add(L10nBundle.SELECTION_SET_VALUE_COLUMNS, value.getColumnL10nKey());
+		}
+	}
+
+	public void addUnit(LightInputFieldUnitOutVO unit) {
+		if (unit.getLocalized()) {
+			add(L10nBundle.INPUT_FIELD_UNIT_NAMES, unit.getNameL10nKey());
+			add(L10nBundle.INPUT_FIELD_VALIDATION_ERROR_MSGS, unit.getValidationErrorMsgL10nKey());
 		}
 	}
 

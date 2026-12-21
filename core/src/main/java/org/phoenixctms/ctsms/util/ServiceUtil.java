@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -58,6 +59,8 @@ import org.phoenixctms.ctsms.compare.VisitScheduleAppointmentIntervalComparator;
 import org.phoenixctms.ctsms.compare.VisitScheduleItemIntervalComparator;
 import org.phoenixctms.ctsms.compare.VisitScheduleItemOutVOComparator;
 import org.phoenixctms.ctsms.domain.*;
+import org.phoenixctms.ctsms.domain.InputFieldUnit;
+import org.phoenixctms.ctsms.domain.InputFieldUnitDao;
 import org.phoenixctms.ctsms.email.MassMailMessageTemplateParameters;
 import org.phoenixctms.ctsms.email.NotificationMessageTemplateParameters;
 import org.phoenixctms.ctsms.enumeration.ECRFFieldStatusQueue;
@@ -122,6 +125,7 @@ import org.phoenixctms.ctsms.util.date.DateCalc;
 import org.phoenixctms.ctsms.util.date.DateInterval;
 import org.phoenixctms.ctsms.util.date.ShiftDuration;
 import org.phoenixctms.ctsms.vo.*;
+import org.phoenixctms.ctsms.vo.LightInputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vocycle.InputFieldSelectionSetValueGraph;
 import org.phoenixctms.ctsms.vocycle.ProbandListEntryGraph;
 import org.phoenixctms.ctsms.vocycle.UserReflexionGraph;
@@ -829,7 +833,49 @@ public final class ServiceUtil {
 		}
 	}
 
-	public static void checkInputFieldFloatValue(InputField inputField, boolean optional, Double floatValue, InputFieldDao inputFieldDao) throws ServiceException {
+	/**
+	 * The unit of a value: only for the field types with units, one of the input field, and required with several units. An unchanged value that was
+	 * stored without a unit stays without.
+	 */
+	public static void checkInputFieldUnit(InputField inputField, Long unitId, String textValue, Long longValue, Double floatValue, InputFieldValue originalValue,
+			InputFieldDao inputFieldDao, InputFieldUnitDao inputFieldUnitDao) throws ServiceException {
+		if (inputField != null && inputField.getFieldType() != null) {
+			if (unitId != null) {
+				if (!InputFieldUnits.isUnitType(inputField.getFieldType())) {
+					throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNIT_NOT_NULL,
+							CommonUtil.inputFieldOutVOToString(inputFieldDao.toInputFieldOutVO(inputField)));
+				}
+				InputFieldUnit unit = CheckIDUtil.checkInputFieldUnitId(unitId, inputFieldUnitDao);
+				if (!inputField.equals(unit.getField())) {
+					throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNIT_WRONG_FIELD,
+							CommonUtil.inputFieldOutVOToString(inputFieldDao.toInputFieldOutVO(inputField)), inputFieldUnitDao.toLightInputFieldUnitOutVO(unit).getName());
+				}
+			} else if (InputFieldUnits.hasValue(inputField, textValue, longValue, floatValue) && InputFieldUnits.getUnits(inputField).size() > 1
+					&& !(originalValue != null && originalValue.getUnit() == null
+							&& InputFieldUnits.isValueUnchanged(inputField, textValue, longValue, floatValue, originalValue))) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNIT_REQUIRED,
+						CommonUtil.inputFieldOutVOToString(inputFieldDao.toInputFieldOutVO(inputField)));
+			}
+		}
+	}
+
+	private static void checkInputFieldLimits(InputField inputField, InputFieldUnit unit, boolean withinLimits, InputFieldDao inputFieldDao) throws ServiceException {
+		if (!withinLimits) {
+			InputFieldOutVO inputFieldVO = inputFieldDao.toInputFieldOutVO(inputField);
+			LightInputFieldUnitOutVO unitVO = unit != null ? CommonUtil.getInputFieldUnit(inputFieldVO, unit.getId()) : null;
+			if (unitVO != null) {
+				throw L10nUtil.initServiceException(MessageFormat.format(INPUT_FIELD_VALIDATION_ERROR_MESSAGE, CommonUtil.inputFieldOutVOToString(inputFieldVO),
+						unitVO.getValidationErrorMsg()));
+			}
+			throw L10nUtil.initServiceException(getValidationErrorMsg(inputFieldVO));
+		}
+	}
+
+	/**
+	 * The unit's limits count if it has any, otherwise those of the input field. The number of decimals is not checked for the value already stored.
+	 */
+	public static void checkInputFieldFloatValue(InputField inputField, boolean optional, Double floatValue, Long unitId, InputFieldValue originalValue,
+			InputFieldDao inputFieldDao) throws ServiceException {
 		if (inputField != null) {
 			InputFieldType fieldType = inputField.getFieldType();
 			if (fieldType != null) {
@@ -839,13 +885,18 @@ public final class ServiceUtil {
 								CommonUtil.inputFieldOutVOToString(inputFieldDao.toInputFieldOutVO(inputField)));
 					}
 					if (floatValue != null) {
-						Double lowerLimit = inputField.getFloatLowerLimit();
-						if (lowerLimit != null && lowerLimit.compareTo(floatValue) > 0) {
-							throw L10nUtil.initServiceException(getValidationErrorMsg(inputFieldDao.toInputFieldOutVO(inputField)));
+						InputFieldUnit limitsUnit = InputFieldUnits.getEffectiveUnit(inputField, unitId);
+						if (limitsUnit != null && !InputFieldUnits.hasLimits(limitsUnit)) {
+							limitsUnit = null;
 						}
-						Double upperLimit = inputField.getFloatUpperLimit();
-						if (upperLimit != null && upperLimit.compareTo(floatValue) < 0) {
-							throw L10nUtil.initServiceException(getValidationErrorMsg(inputFieldDao.toInputFieldOutVO(inputField)));
+						Double lowerLimit = limitsUnit != null ? limitsUnit.getFloatLowerLimit() : inputField.getFloatLowerLimit();
+						Double upperLimit = limitsUnit != null ? limitsUnit.getFloatUpperLimit() : inputField.getFloatUpperLimit();
+						checkInputFieldLimits(inputField, limitsUnit, (lowerLimit == null || lowerLimit.compareTo(floatValue) <= 0)
+								&& (upperLimit == null || upperLimit.compareTo(floatValue) >= 0), inputFieldDao);
+						if (InputFieldUnits.exceedsPrecision(floatValue, inputField.getFloatPrecision())
+								&& !(originalValue != null && floatValue.equals(originalValue.getFloatValue()))) {
+							throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_FLOAT_VALUE_PRECISION_EXCEEDED,
+									CommonUtil.inputFieldOutVOToString(inputFieldDao.toInputFieldOutVO(inputField)), inputField.getFloatPrecision());
 						}
 					}
 				} else if (floatValue != null) {
@@ -1023,7 +1074,7 @@ public final class ServiceUtil {
 		}
 	}
 
-	public static void checkInputFieldLongValue(InputField inputField, boolean optional, Long longValue, InputFieldDao inputFieldDao) throws ServiceException {
+	public static void checkInputFieldLongValue(InputField inputField, boolean optional, Long longValue, Long unitId, InputFieldDao inputFieldDao) throws ServiceException {
 		if (inputField != null) {
 			InputFieldType fieldType = inputField.getFieldType();
 			if (fieldType != null) {
@@ -1033,14 +1084,14 @@ public final class ServiceUtil {
 								CommonUtil.inputFieldOutVOToString(inputFieldDao.toInputFieldOutVO(inputField)));
 					}
 					if (longValue != null) {
-						Long lowerLimit = inputField.getLongLowerLimit();
-						if (lowerLimit != null && lowerLimit.compareTo(longValue) > 0) {
-							throw L10nUtil.initServiceException(getValidationErrorMsg(inputFieldDao.toInputFieldOutVO(inputField)));
+						InputFieldUnit limitsUnit = InputFieldUnits.getEffectiveUnit(inputField, unitId);
+						if (limitsUnit != null && !InputFieldUnits.hasLimits(limitsUnit)) {
+							limitsUnit = null;
 						}
-						Long upperLimit = inputField.getLongUpperLimit();
-						if (upperLimit != null && upperLimit.compareTo(longValue) < 0) {
-							throw L10nUtil.initServiceException(getValidationErrorMsg(inputFieldDao.toInputFieldOutVO(inputField)));
-						}
+						Long lowerLimit = limitsUnit != null ? limitsUnit.getLongLowerLimit() : inputField.getLongLowerLimit();
+						Long upperLimit = limitsUnit != null ? limitsUnit.getLongUpperLimit() : inputField.getLongUpperLimit();
+						checkInputFieldLimits(inputField, limitsUnit, (lowerLimit == null || lowerLimit.compareTo(longValue) <= 0)
+								&& (upperLimit == null || upperLimit.compareTo(longValue) >= 0), inputFieldDao);
 					}
 				} else if (longValue != null) {
 					throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_LONG_VALUE_NOT_NULL,
@@ -1954,6 +2005,11 @@ public final class ServiceUtil {
 			protected Date getTimeValue(ProbandListEntryTagValueOutVO value) {
 				return value.getTimeValue();
 			}
+
+			@Override
+			protected LightInputFieldUnitOutVO getUnit(ProbandListEntryTagValueOutVO value) {
+				return value.getUnit();
+			}
 		};
 		Iterator<KeyValueString> voFieldIt = getMassMailTemplateModelKeyValueIterator(MassMailOutVO.class, enumerateEntities, excludeEncryptedFields);
 		while (voFieldIt.hasNext()) {
@@ -2544,6 +2600,7 @@ public final class ServiceUtil {
 		ecrfFieldValueIn.setDateValue(CoreUtil.forceDate(inputField.getDatePreset()));
 		ecrfFieldValueIn.setTimeValue(CoreUtil.forceDate(inputField.getTimePreset()));
 		ecrfFieldValueIn.setFloatValue(inputField.getFloatPreset());
+		ecrfFieldValueIn.setUnitId(InputFieldUnits.getPresetUnitId(inputField));
 		ecrfFieldValueIn.setLongValue(inputField.getLongPreset());
 		ecrfFieldValueIn.setTimestampValue(inputField.getTimestampPreset());
 		ecrfFieldValueIn.setInkValues(null);
@@ -2631,6 +2688,9 @@ public final class ServiceUtil {
 		ecrfFieldValueVO.setDateValue(CoreUtil.forceDate(inputField.getDatePreset()));
 		ecrfFieldValueVO.setTimeValue(CoreUtil.forceDate(inputField.getTimePreset()));
 		ecrfFieldValueVO.setFloatValue(inputField.getFloatPreset());
+		ecrfFieldValueVO.setUnitId(InputFieldUnits.getPresetUnitId(inputField));
+		ecrfFieldValueVO.setInputFieldFloatPrecision(inputField.getFloatPrecision());
+		ecrfFieldValueVO.setInputFieldUnits(InputFieldUnits.toJsonVOs(inputField));
 		ecrfFieldValueVO.setLongValue(inputField.getLongPreset());
 		ecrfFieldValueVO.setTimestampValue(inputField.getTimestampPreset());
 		ecrfFieldValueVO.setInkValues(null);
@@ -2676,6 +2736,7 @@ public final class ServiceUtil {
 			localizedInputField.setTopComment(L10nUtil.getInputFieldComment(locale, localizedInputField.getTopCommentL10nKey()));
 			localizedInputField.setBottomComment(L10nUtil.getInputFieldComment(locale, localizedInputField.getBottomCommentL10nKey()));
 			localizedInputField.setValidationErrorMsg(L10nUtil.getInputFieldValidationErrorMsg(locale, localizedInputField.getValidationErrorMsgL10nKey()));
+			localizedInputField.setUnits(localizeInputFieldUnits(inputField, locale));
 			inputField = localizedInputField;
 			ECRFFieldOutVO localizedEcrfFieldVO = new ECRFFieldOutVO();
 			localizedEcrfFieldVO.copy(ecrfFieldVO);
@@ -2701,6 +2762,7 @@ public final class ServiceUtil {
 		ecrfFieldValueVO.setDateValue(inputField.getDatePreset());
 		ecrfFieldValueVO.setTimeValue(inputField.getTimePreset());
 		ecrfFieldValueVO.setFloatValue(inputField.getFloatPreset());
+		ecrfFieldValueVO.setUnit(CommonUtil.getInputFieldPresetUnit(inputField));
 		ecrfFieldValueVO.setLongValue(inputField.getLongPreset());
 		ecrfFieldValueVO.setTimestampValue(inputField.getTimestampPreset());
 		ecrfFieldValueVO.setInkValues(null);
@@ -2747,6 +2809,7 @@ public final class ServiceUtil {
 		inquiryValueIn.setDateValue(CoreUtil.forceDate(inputField.getDatePreset()));
 		inquiryValueIn.setTimeValue(CoreUtil.forceDate(inputField.getTimePreset()));
 		inquiryValueIn.setFloatValue(inputField.getFloatPreset());
+		inquiryValueIn.setUnitId(InputFieldUnits.getPresetUnitId(inputField));
 		inquiryValueIn.setLongValue(inputField.getLongPreset());
 		inquiryValueIn.setTimestampValue(inputField.getTimestampPreset());
 		inquiryValueIn.setInkValues(null);
@@ -2792,6 +2855,9 @@ public final class ServiceUtil {
 		inquiryValueVO.setDateValue(CoreUtil.forceDate(inputField.getDatePreset()));
 		inquiryValueVO.setTimeValue(CoreUtil.forceDate(inputField.getTimePreset()));
 		inquiryValueVO.setFloatValue(inputField.getFloatPreset());
+		inquiryValueVO.setUnitId(InputFieldUnits.getPresetUnitId(inputField));
+		inquiryValueVO.setInputFieldFloatPrecision(inputField.getFloatPrecision());
+		inquiryValueVO.setInputFieldUnits(InputFieldUnits.toJsonVOs(inputField));
 		inquiryValueVO.setLongValue(inputField.getLongPreset());
 		inquiryValueVO.setTimestampValue(inputField.getTimestampPreset());
 		inquiryValueVO.setInkValues(null);
@@ -2831,6 +2897,7 @@ public final class ServiceUtil {
 			localizedInputField.setTopComment(L10nUtil.getInputFieldComment(locale, localizedInputField.getTopCommentL10nKey()));
 			localizedInputField.setBottomComment(L10nUtil.getInputFieldComment(locale, localizedInputField.getBottomCommentL10nKey()));
 			localizedInputField.setValidationErrorMsg(L10nUtil.getInputFieldValidationErrorMsg(locale, localizedInputField.getValidationErrorMsgL10nKey()));
+			localizedInputField.setUnits(localizeInputFieldUnits(inputField, locale));
 			inputField = localizedInputField;
 			InquiryOutVO localizedInquiryVO = new InquiryOutVO();
 			localizedInquiryVO.copy(inquiryVO);
@@ -2855,6 +2922,7 @@ public final class ServiceUtil {
 		inquiryValueVO.setDateValue(inputField.getDatePreset());
 		inquiryValueVO.setTimeValue(inputField.getTimePreset());
 		inquiryValueVO.setFloatValue(inputField.getFloatPreset());
+		inquiryValueVO.setUnit(CommonUtil.getInputFieldPresetUnit(inputField));
 		inquiryValueVO.setLongValue(inputField.getLongPreset());
 		inquiryValueVO.setTimestampValue(inputField.getTimestampPreset());
 		inquiryValueVO.setInkValues(null);
@@ -2886,6 +2954,7 @@ public final class ServiceUtil {
 		probandListEntryTagValueIn.setDateValue(CoreUtil.forceDate(inputField.getDatePreset()));
 		probandListEntryTagValueIn.setTimeValue(CoreUtil.forceDate(inputField.getTimePreset()));
 		probandListEntryTagValueIn.setFloatValue(inputField.getFloatPreset());
+		probandListEntryTagValueIn.setUnitId(InputFieldUnits.getPresetUnitId(inputField));
 		probandListEntryTagValueIn.setLongValue(inputField.getLongPreset());
 		probandListEntryTagValueIn.setTimestampValue(inputField.getTimestampPreset());
 		probandListEntryTagValueIn.setInkValues(null);
@@ -2930,6 +2999,9 @@ public final class ServiceUtil {
 		listEntryTagValueVO.setDateValue(CoreUtil.forceDate(inputField.getDatePreset()));
 		listEntryTagValueVO.setTimeValue(CoreUtil.forceDate(inputField.getTimePreset()));
 		listEntryTagValueVO.setFloatValue(inputField.getFloatPreset());
+		listEntryTagValueVO.setUnitId(InputFieldUnits.getPresetUnitId(inputField));
+		listEntryTagValueVO.setInputFieldFloatPrecision(inputField.getFloatPrecision());
+		listEntryTagValueVO.setInputFieldUnits(InputFieldUnits.toJsonVOs(inputField));
 		listEntryTagValueVO.setLongValue(inputField.getLongPreset());
 		listEntryTagValueVO.setTimestampValue(inputField.getTimestampPreset());
 		listEntryTagValueVO.setInkValues(null);
@@ -2970,6 +3042,7 @@ public final class ServiceUtil {
 			localizedInputField.setTopComment(L10nUtil.getInputFieldComment(locale, localizedInputField.getTopCommentL10nKey()));
 			localizedInputField.setBottomComment(L10nUtil.getInputFieldComment(locale, localizedInputField.getBottomCommentL10nKey()));
 			localizedInputField.setValidationErrorMsg(L10nUtil.getInputFieldValidationErrorMsg(locale, localizedInputField.getValidationErrorMsgL10nKey()));
+			localizedInputField.setUnits(localizeInputFieldUnits(inputField, locale));
 			inputField = localizedInputField;
 			ProbandListEntryTagOutVO localizedListEntryTagVO = new ProbandListEntryTagOutVO();
 			localizedListEntryTagVO.copy(listEntryTagVO);
@@ -2986,6 +3059,7 @@ public final class ServiceUtil {
 		listEntryTagValueVO.setDateValue(inputField.getDatePreset());
 		listEntryTagValueVO.setTimeValue(inputField.getTimePreset());
 		listEntryTagValueVO.setFloatValue(inputField.getFloatPreset());
+		listEntryTagValueVO.setUnit(CommonUtil.getInputFieldPresetUnit(inputField));
 		listEntryTagValueVO.setLongValue(inputField.getLongPreset());
 		listEntryTagValueVO.setTimestampValue(inputField.getTimestampPreset());
 		listEntryTagValueVO.setInkValues(null);
@@ -3553,6 +3627,18 @@ public final class ServiceUtil {
 		return writer.getExcelVO();
 	}
 
+	/**
+	 * The value with the unit to store, see {@link InputFieldUnits#resolveUnitId}: a copy if the unit differs, the argument is not changed.
+	 */
+	public static ECRFFieldValueInVO resolveInputFieldUnit(ECRFFieldValueInVO value, InputField inputField, InputFieldValue originalValue) {
+		Long unitId = InputFieldUnits.resolveUnitId(inputField, value.getUnitId(), value.getTextValue(), value.getLongValue(), value.getFloatValue(), originalValue);
+		if (!Objects.equals(unitId, value.getUnitId())) {
+			value = new ECRFFieldValueInVO(value);
+			value.setUnitId(unitId);
+		}
+		return value;
+	}
+
 	public final static boolean ecrfFieldValueEquals(ECRFFieldValueInVO modified, InputFieldValue original, boolean force) {
 		return !force && ECRF_FIELD_VALUE_EQUALS_ADAPTER.valueEquals(modified, original);
 	}
@@ -3573,6 +3659,21 @@ public final class ServiceUtil {
 			addressVO = null;
 		}
 		return addressVO;
+	}
+
+	private static ArrayList<LightInputFieldUnitOutVO> localizeInputFieldUnits(InputFieldOutVO inputField, Locales locale) {
+		ArrayList<LightInputFieldUnitOutVO> result = new ArrayList<LightInputFieldUnitOutVO>(inputField.getUnits().size());
+		Iterator<LightInputFieldUnitOutVO> it = inputField.getUnits().iterator();
+		while (it.hasNext()) {
+			LightInputFieldUnitOutVO unit = it.next();
+			if (unit.getLocalized()) {
+				unit = new LightInputFieldUnitOutVO(unit);
+				unit.setName(L10nUtil.getInputFieldUnitName(locale, unit.getNameL10nKey()));
+				unit.setValidationErrorMsg(L10nUtil.getInputFieldValidationErrorMsg(locale, unit.getValidationErrorMsgL10nKey()));
+			}
+			result.add(unit);
+		}
+		return result;
 	}
 
 	public static String getAutocompletePresetValue(Long inputFieldId, InputFieldSelectionSetValueDao inputFieldSelectionSetValueDao) {
@@ -4386,6 +4487,18 @@ public final class ServiceUtil {
 			}
 			seriesEcrfFieldMap.get(section).add(seriesEcrfField);
 		}
+	}
+
+	/**
+	 * The value with the unit to store, see {@link InputFieldUnits#resolveUnitId}: a copy if the unit differs, the argument is not changed.
+	 */
+	public static InquiryValueInVO resolveInputFieldUnit(InquiryValueInVO value, InputField inputField, InputFieldValue originalValue) {
+		Long unitId = InputFieldUnits.resolveUnitId(inputField, value.getUnitId(), value.getTextValue(), value.getLongValue(), value.getFloatValue(), originalValue);
+		if (!Objects.equals(unitId, value.getUnitId())) {
+			value = new InquiryValueInVO(value);
+			value.setUnitId(unitId);
+		}
+		return value;
 	}
 
 	public final static boolean inquiryValueEquals(InquiryValueInVO modified, InputFieldValue original, boolean force) {
@@ -5772,6 +5885,18 @@ public final class ServiceUtil {
 		}
 		summary.setAssigneds(assigned);
 		summary.setNotAssigned(notAssigned);
+	}
+
+	/**
+	 * The value with the unit to store, see {@link InputFieldUnits#resolveUnitId}: a copy if the unit differs, the argument is not changed.
+	 */
+	public static ProbandListEntryTagValueInVO resolveInputFieldUnit(ProbandListEntryTagValueInVO value, InputField inputField, InputFieldValue originalValue) {
+		Long unitId = InputFieldUnits.resolveUnitId(inputField, value.getUnitId(), value.getTextValue(), value.getLongValue(), value.getFloatValue(), originalValue);
+		if (!Objects.equals(unitId, value.getUnitId())) {
+			value = new ProbandListEntryTagValueInVO(value);
+			value.setUnitId(unitId);
+		}
+		return value;
 	}
 
 	public final static boolean probandListEntryTagValueEquals(ProbandListEntryTagValueInVO modified, InputFieldValue original, boolean force) {

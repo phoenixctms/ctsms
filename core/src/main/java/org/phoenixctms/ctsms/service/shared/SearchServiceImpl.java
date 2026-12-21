@@ -1788,6 +1788,10 @@ public class SearchServiceImpl
 						}
 						fieldKey = SearchResultExcelWriter.getInquiryColumnName(inquiryVO, inquiryVisitVO);
 						fieldRow.put(fieldKey, fieldValue);
+						if (inquiryVO.getField().getUnits().size() > 0) {
+							fieldRow.put(SearchResultExcelWriter.getInquiryUnitColumnName(inquiryVO, inquiryVisitVO),
+									fieldValue != null && inquiryValueVO.getUnit() != null ? inquiryValueVO.getUnit().getName() : null);
+						}
 					}
 					if (showAllInquiryDates || inquiryVO.isExcelDate()) {
 						fieldKey = SearchResultExcelWriter.getInquiryDateColumnName(inquiryVO, inquiryVisitVO);
@@ -1812,6 +1816,9 @@ public class SearchServiceImpl
 				if (showEmptyInquiryColumns || (inquiryValueCountMap.containsKey(inquiryVisitKey) && inquiryValueCountMap.get(inquiryVisitKey) > 0l)) {
 					if (showAllInquiries || inquiryVO.isExcelValue()) {
 						distinctColumnNames.add(SearchResultExcelWriter.getInquiryColumnName(inquiryVO, inquiryVisitVO));
+						if (inquiryVO.getField().getUnits().size() > 0) {
+							distinctColumnNames.add(SearchResultExcelWriter.getInquiryUnitColumnName(inquiryVO, inquiryVisitVO));
+						}
 					}
 					if (showAllInquiryDates || inquiryVO.isExcelDate()) {
 						distinctColumnNames.add(SearchResultExcelWriter.getInquiryDateColumnName(inquiryVO, inquiryVisitVO));

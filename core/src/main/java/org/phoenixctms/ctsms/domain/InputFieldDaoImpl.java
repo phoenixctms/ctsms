@@ -481,7 +481,7 @@ public class InputFieldDaoImpl
 	public void toInputFieldOutVO(
 			InputField source,
 			InputFieldOutVO target) {
-		(new InputFieldGraph(this, this.getInputFieldSelectionSetValueDao(), this.getUserDao(), this.getMimeTypeDao())).toVOHelper(source, target,
+		(new InputFieldGraph(this, this.getInputFieldSelectionSetValueDao(), this.getUserDao(), this.getMimeTypeDao(), this.getInputFieldUnitDao())).toVOHelper(source, target,
 				new HashMap<Class, HashMap<Long, Object>>());
 	}
 
@@ -489,6 +489,6 @@ public class InputFieldDaoImpl
 	public void toInputFieldOutVO(
 			InputField source,
 			InputFieldOutVO target, HashMap<Class, HashMap<Long, Object>> voMap) {
-		(new InputFieldGraph(this, this.getInputFieldSelectionSetValueDao(), this.getUserDao(), this.getMimeTypeDao())).toVOHelper(source, target, voMap);
+		(new InputFieldGraph(this, this.getInputFieldSelectionSetValueDao(), this.getUserDao(), this.getMimeTypeDao(), this.getInputFieldUnitDao())).toVOHelper(source, target, voMap);
 	}
 }

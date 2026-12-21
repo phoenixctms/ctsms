@@ -59,7 +59,7 @@ public class EcrfSignature extends EntitySignature {
 	// (the field names and values of every field value are signed, also empty ones), signatures are verified with the fields of their module.
 	// ECRF_SIGNATURE: the time value of a field is not signed
 	// ECRF_SIGNATURE_V2: with the time value
-	// ECRF_SIGNATURE_V3: same fields, the float value is signed as double instead of float
+	// ECRF_SIGNATURE_V3: with the unit of the value, and the float value is signed as double instead of float
 	public final static SignatureModule MODULE = SignatureModule.ECRF_SIGNATURE_V3;
 
 	public static class V2 extends EcrfSignature {
@@ -67,6 +67,11 @@ public class EcrfSignature extends EntitySignature {
 		@Override
 		protected Serializable toSignedValue(Serializable value) {
 			return toFloatValue(super.toSignedValue(value));
+		}
+
+		@Override
+		protected boolean isFieldOmitted(Class graph, String field) {
+			return super.isFieldOmitted(graph, field) || fieldMapContains(V2_OMITTED_FIELDS_MAP, graph, field);
 		}
 	}
 
@@ -81,6 +86,10 @@ public class EcrfSignature extends EntitySignature {
 	private final static HashMap<Class, HashSet<String>> V1_OMITTED_FIELDS_MAP = new HashMap<Class, HashSet<String>>();
 	static {
 		addFieldToMap(V1_OMITTED_FIELDS_MAP, InputFieldValue.class, "timeValue");
+	}
+	private final static HashMap<Class, HashSet<String>> V2_OMITTED_FIELDS_MAP = new HashMap<Class, HashSet<String>>();
+	static {
+		addFieldToMap(V2_OMITTED_FIELDS_MAP, InputFieldValue.class, "unit");
 	}
 	private final static HashMap<Class, HashSet<String>> FIELDS_WHITELIST_MAP = new HashMap<Class, HashSet<String>>();
 	static {
@@ -100,6 +109,7 @@ public class EcrfSignature extends EntitySignature {
 		addFieldToMap(FIELDS_WHITELIST_MAP, InputFieldValue.class, "booleanValue");
 		addFieldToMap(FIELDS_WHITELIST_MAP, InputFieldValue.class, "longValue");
 		addFieldToMap(FIELDS_WHITELIST_MAP, InputFieldValue.class, "floatValue");
+		addFieldToMap(FIELDS_WHITELIST_MAP, InputFieldValue.class, "unit");
 		addFieldToMap(FIELDS_WHITELIST_MAP, InputFieldValue.class, "dateValue");
 		addFieldToMap(FIELDS_WHITELIST_MAP, InputFieldValue.class, "timestampValue");
 		addFieldToMap(FIELDS_WHITELIST_MAP, InputFieldValue.class, "timeValue");

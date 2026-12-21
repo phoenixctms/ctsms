@@ -52,6 +52,7 @@ import org.phoenixctms.ctsms.vo.HyperlinkCategoryVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldTypeVO;
+import org.phoenixctms.ctsms.vo.InputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vo.InquiryOutVO;
 import org.phoenixctms.ctsms.vo.InventoryCategoryVO;
 import org.phoenixctms.ctsms.vo.InventoryOutVO;
@@ -62,6 +63,7 @@ import org.phoenixctms.ctsms.vo.JobTypeVO;
 import org.phoenixctms.ctsms.vo.JournalCategoryVO;
 import org.phoenixctms.ctsms.vo.JournalModuleVO;
 import org.phoenixctms.ctsms.vo.LecturerCompetenceVO;
+import org.phoenixctms.ctsms.vo.LightInputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vo.MaintenanceTypeVO;
 import org.phoenixctms.ctsms.vo.MassMailOutVO;
 import org.phoenixctms.ctsms.vo.MassMailStatusTypeVO;
@@ -528,6 +530,26 @@ public class KeyValueString extends GraphEnumerator {
 					return L10nUtil.getInputFieldSelectionSetValueName(locale, inputFieldSelectionSetValue.getNameL10nKey());
 				} else {
 					return inputFieldSelectionSetValue.getName();
+				}
+			} else if (InputFieldUnitOutVO.class.isAssignableFrom(valueClass)) {
+				if (value == null) {
+					return "";
+				}
+				InputFieldUnitOutVO inputFieldUnit = ((InputFieldUnitOutVO) value);
+				if (inputFieldUnit.isLocalized()) {
+					return L10nUtil.getInputFieldUnitName(locale, inputFieldUnit.getNameL10nKey());
+				} else {
+					return inputFieldUnit.getName();
+				}
+			} else if (LightInputFieldUnitOutVO.class.isAssignableFrom(valueClass)) {
+				if (value == null) {
+					return "";
+				}
+				LightInputFieldUnitOutVO inputFieldUnit = ((LightInputFieldUnitOutVO) value);
+				if (inputFieldUnit.isLocalized()) {
+					return L10nUtil.getInputFieldUnitName(locale, inputFieldUnit.getNameL10nKey());
+				} else {
+					return inputFieldUnit.getName();
 				}
 			} else if (InputFieldTypeVO.class.isAssignableFrom(valueClass)) {
 				if (value == null) {

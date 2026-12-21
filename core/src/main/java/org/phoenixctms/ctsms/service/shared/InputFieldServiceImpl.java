@@ -38,6 +38,9 @@ import org.phoenixctms.ctsms.adapt.InputFieldSelectionSetValueNameCollisionFinde
 import org.phoenixctms.ctsms.adapt.InputFieldSelectionSetValuePresetCollisionFinder;
 import org.phoenixctms.ctsms.adapt.InputFieldSelectionSetValueStrokesIdCollisionFinder;
 import org.phoenixctms.ctsms.adapt.InputFieldSelectionSetValueValueCollisionFinder;
+import org.phoenixctms.ctsms.adapt.InputFieldUnitNameCollisionFinder;
+import org.phoenixctms.ctsms.adapt.InputFieldUnitPresetCollisionFinder;
+import org.phoenixctms.ctsms.adapt.InputFieldUnitValueCollisionFinder;
 import org.phoenixctms.ctsms.domain.ECRF;
 import org.phoenixctms.ctsms.domain.ECRFDao;
 import org.phoenixctms.ctsms.domain.ECRFField;
@@ -48,6 +51,8 @@ import org.phoenixctms.ctsms.domain.ECRFFieldValueDao;
 import org.phoenixctms.ctsms.domain.ECRFStatusEntryDao;
 import org.phoenixctms.ctsms.domain.InputField;
 import org.phoenixctms.ctsms.domain.InputFieldDao;
+import org.phoenixctms.ctsms.domain.InputFieldUnit;
+import org.phoenixctms.ctsms.domain.InputFieldUnitDao;
 import org.phoenixctms.ctsms.domain.L10nText;
 import org.phoenixctms.ctsms.domain.L10nTextDao;
 import org.phoenixctms.ctsms.domain.InputFieldSelectionSetValue;
@@ -93,6 +98,7 @@ import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.InputFieldL10nKeyUsage;
 import org.phoenixctms.ctsms.util.InputFieldL10nOverlay;
 import org.phoenixctms.ctsms.util.InputFieldL10nTextUtil;
+import org.phoenixctms.ctsms.util.InputFieldUnits;
 import org.phoenixctms.ctsms.util.L10nTextRevisions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
@@ -108,6 +114,8 @@ import org.phoenixctms.ctsms.util.randomization.Randomization;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.ECRFFieldOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldInVO;
+import org.phoenixctms.ctsms.vo.InputFieldUnitInVO;
+import org.phoenixctms.ctsms.vo.InputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vo.L10nKeyLocalesVO;
 import org.phoenixctms.ctsms.vo.L10nMissingKeyVO;
 import org.phoenixctms.ctsms.vo.L10nTextInVO;
@@ -287,6 +295,181 @@ public class InputFieldServiceImpl
 		checkValidationErrorMsg(lowerLimit != null || upperLimit != null, inputFieldIn.getValidationErrorMsg());
 	}
 
+	private void checkFloatPrecision(InputFieldInVO inputFieldIn) throws ServiceException {
+		Integer precision = inputFieldIn.getFloatPrecision();
+		if (precision != null) {
+			if (!InputFieldType.FLOAT.equals(inputFieldIn.getFieldType())) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_FLOAT_PRECISION_NOT_NULL);
+			}
+			if (precision < CommonUtil.MIN_FLOAT_PRECISION || precision > CommonUtil.MAX_FLOAT_PRECISION) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_FLOAT_PRECISION_INVALID, CommonUtil.MIN_FLOAT_PRECISION, CommonUtil.MAX_FLOAT_PRECISION);
+			}
+			if (InputFieldUnits.exceedsPrecision(inputFieldIn.getFloatLowerLimit(), precision)
+					|| InputFieldUnits.exceedsPrecision(inputFieldIn.getFloatUpperLimit(), precision)
+					|| InputFieldUnits.exceedsPrecision(inputFieldIn.getFloatPreset(), precision)) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_FLOAT_LIMITS_OR_PRESET_PRECISION_EXCEEDED, precision);
+			}
+		}
+	}
+
+	private static boolean hasLimits(InputField inputField) {
+		return inputField.getLongLowerLimit() != null || inputField.getLongUpperLimit() != null
+				|| inputField.getFloatLowerLimit() != null || inputField.getFloatUpperLimit() != null;
+	}
+
+	/**
+	 * With several units, only the units can have limits.
+	 */
+	private void checkInputFieldLimitsWithUnits(InputField inputField, long unitCount) throws ServiceException {
+		if (unitCount > 1 && hasLimits(inputField)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_LIMITS_WITH_UNITS);
+		}
+	}
+
+	/**
+	 * The units an input field has must still suit its changed type, precision and limits.
+	 */
+	private void checkInputFieldUnitsOfModified(InputFieldInVO modifiedInputField, Collection<InputFieldUnit> units) throws ServiceException {
+		if (units.size() == 0) {
+			return;
+		}
+		if (!InputFieldUnits.isUnitType(modifiedInputField.getFieldType())) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNITS_NOT_ALLOWED);
+		}
+		if (units.size() > 1 && (modifiedInputField.getLongLowerLimit() != null || modifiedInputField.getLongUpperLimit() != null
+				|| modifiedInputField.getFloatLowerLimit() != null || modifiedInputField.getFloatUpperLimit() != null)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_LIMITS_WITH_UNITS);
+		}
+		Iterator<InputFieldUnit> it = units.iterator();
+		while (it.hasNext()) {
+			InputFieldUnit unit = it.next();
+			checkUnitLimits(modifiedInputField.getFieldType(), modifiedInputField.getFloatPrecision(), unit.getNameL10nKey(), unit.getLongLowerLimit(), unit.getLongUpperLimit(),
+					unit.getFloatLowerLimit(), unit.getFloatUpperLimit(), unit.getValidationErrorMsgL10nKey());
+		}
+	}
+
+	private void checkUnitLimits(InputFieldType fieldType, Integer precision, String name, Long longLowerLimit, Long longUpperLimit, Double floatLowerLimit,
+			Double floatUpperLimit, String validationErrorMsg) throws ServiceException {
+		if (!InputFieldType.INTEGER.equals(fieldType) && (longLowerLimit != null || longUpperLimit != null)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNIT_LONG_LIMITS_NOT_NULL);
+		}
+		if (!InputFieldType.FLOAT.equals(fieldType) && (floatLowerLimit != null || floatUpperLimit != null)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNIT_FLOAT_LIMITS_NOT_NULL);
+		}
+		if ((longLowerLimit != null && longUpperLimit != null && longLowerLimit > longUpperLimit)
+				|| (floatLowerLimit != null && floatUpperLimit != null && floatLowerLimit > floatUpperLimit)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNIT_LOWER_LIMIT_GREATER_THAN_UPPER_LIMIT, name);
+		}
+		if (InputFieldUnits.exceedsPrecision(floatLowerLimit, precision) || InputFieldUnits.exceedsPrecision(floatUpperLimit, precision)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNIT_LIMITS_PRECISION_EXCEEDED, name, precision);
+		}
+		if (longLowerLimit != null || longUpperLimit != null || floatLowerLimit != null || floatUpperLimit != null) {
+			if (CommonUtil.isEmptyString(validationErrorMsg)) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNIT_VALIDATION_ERROR_MESSAGE_REQUIRED, name);
+			}
+		} else if (validationErrorMsg != null) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNIT_VALIDATION_ERROR_MESSAGE_NOT_NULL, name);
+		}
+	}
+
+	private void checkUnitInput(InputField inputField, InputFieldUnitInVO unitIn, boolean checkDeferredConstraints) throws ServiceException {
+		if (!InputFieldUnits.isUnitType(inputField.getFieldType())) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNITS_NOT_ALLOWED);
+		}
+		String value = unitIn.getValue();
+		if (CommonUtil.isEmptyString(value)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNIT_VALUE_REQUIRED);
+		}
+		if (!value.trim().equals(value)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.WHITESPACE_INPUT_FIELD_UNIT_VALUE, value);
+		}
+		String name = unitIn.getName();
+		if (CommonUtil.isEmptyString(name)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNIT_NAME_REQUIRED);
+		}
+		if (!name.trim().equals(name)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.WHITESPACE_INPUT_FIELD_UNIT_NAME, name);
+		}
+		checkUnitLimits(inputField.getFieldType(), inputField.getFloatPrecision(), name, unitIn.getLongLowerLimit(), unitIn.getLongUpperLimit(), unitIn.getFloatLowerLimit(),
+				unitIn.getFloatUpperLimit(), unitIn.getValidationErrorMsg());
+		if (checkDeferredConstraints) {
+			checkUnitInputDeferredConstraints(unitIn);
+		}
+	}
+
+	private void checkUnitInputDeferredConstraints(InputFieldUnitInVO unitIn) throws ServiceException {
+		if ((new InputFieldUnitValueCollisionFinder(this.getInputFieldDao(), this.getInputFieldUnitDao())).collides(unitIn)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNIT_VALUE_ALREADY_EXISTS, unitIn.getValue());
+		}
+		if ((new InputFieldUnitNameCollisionFinder(this.getInputFieldDao(), this.getInputFieldUnitDao())).collides(unitIn)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNIT_NAME_ALREADY_EXISTS, unitIn.getName());
+		}
+		if (unitIn.getPreset() && (new InputFieldUnitPresetCollisionFinder(this.getInputFieldDao(), this.getInputFieldUnitDao())).collides(unitIn)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNIT_MULTIPLE_PRESET_VALUES);
+		}
+	}
+
+	/**
+	 * The value and name give the numbers saved with the unit their meaning: they are fixed as soon as such a number is locked.
+	 */
+	private void checkUpdateUnitInput(InputFieldUnit originalUnit, InputFieldUnitInVO unitIn, boolean checkProbandTrialLocked, boolean checkDeferredConstraints)
+			throws ServiceException {
+		InputField inputField = CheckIDUtil.checkInputFieldId(unitIn.getFieldId(), this.getInputFieldDao());
+		if (!inputField.equals(originalUnit.getField())) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNIT_INPUT_FIELD_CHANGED);
+		}
+		checkUnitInput(inputField, unitIn, checkDeferredConstraints);
+		if ((!originalUnit.getValue().equals(unitIn.getValue()) || !originalUnit.getNameL10nKey().equals(unitIn.getName()) || originalUnit.isLocalized() != unitIn.getLocalized())
+				&& this.getInputFieldValueDao().getUnitCount(originalUnit.getId()) > 0) {
+			if (checkProbandTrialLocked) {
+				Iterator<Inquiry> inquiriesIt = inputField.getInquiries().iterator();
+				while (inquiriesIt.hasNext()) {
+					Inquiry inquiry = inquiriesIt.next();
+					Iterator<InquiryValue> inquiryValuesIt = inquiry.getInquiryValues().iterator();
+					while (inquiryValuesIt.hasNext()) {
+						InquiryValue inquiryValue = inquiryValuesIt.next();
+						if (originalUnit.equals(inquiryValue.getValue().getUnit())) {
+							ServiceUtil.checkTrialLocked(inquiry.getTrial());
+							ServiceUtil.checkProbandLocked(inquiryValue.getProband());
+						}
+					}
+				}
+				Iterator<ProbandListEntryTag> listEntryTagsIt = inputField.getListEntryTags().iterator();
+				while (listEntryTagsIt.hasNext()) {
+					Iterator<ProbandListEntryTagValue> tagValuesIt = listEntryTagsIt.next().getTagValues().iterator();
+					while (tagValuesIt.hasNext()) {
+						ProbandListEntryTagValue tagValue = tagValuesIt.next();
+						if (originalUnit.equals(tagValue.getValue().getUnit())) {
+							ServiceUtil.checkTrialLocked(tagValue.getListEntry().getTrial());
+							ServiceUtil.checkProbandLocked(tagValue.getListEntry().getProband());
+						}
+					}
+				}
+			}
+			ECRFStatusEntryDao ecrfStatusEntryDao = this.getECRFStatusEntryDao();
+			ECRFDao ecrfDao = this.getECRFDao();
+			Iterator<ECRFField> ecrfFieldsIt = inputField.getEcrfFields().iterator();
+			while (ecrfFieldsIt.hasNext()) {
+				ECRFField ecrfField = ecrfFieldsIt.next();
+				boolean used = false;
+				Iterator<ECRFFieldValue> fieldValuesIt = ecrfField.getFieldValues().iterator();
+				while (fieldValuesIt.hasNext()) {
+					ECRFFieldValue fieldValue = fieldValuesIt.next();
+					if (originalUnit.equals(fieldValue.getValue().getUnit())) {
+						used = true;
+						if (checkProbandTrialLocked) {
+							ServiceUtil.checkTrialLocked(fieldValue.getListEntry().getTrial());
+							ServiceUtil.checkProbandLocked(fieldValue.getListEntry().getProband());
+						}
+					}
+				}
+				if (used) {
+					ServiceUtil.checkLockedEcrfs(ecrfField.getEcrf(), ecrfStatusEntryDao, ecrfDao);
+				}
+			}
+		}
+	}
+
 	private void checkInputFieldInput(InputFieldInVO inputFieldIn) throws ServiceException {
 		if (inputFieldIn.getName() != null && !inputFieldIn.getName().trim().equals(inputFieldIn.getName())) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.WHITESPACE_INPUT_FIELD_NAME, inputFieldIn.getName());
@@ -376,6 +559,7 @@ public class InputFieldServiceImpl
 				inputFieldIn.getFloatPreset() != null)) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_FLOAT_LIMITS_OR_PRESET_NOT_NULL); // "float limits and preset must not be set");
 		}
+		checkFloatPrecision(inputFieldIn);
 		if (!(InputFieldType.DATE.equals(fieldType)) && (inputFieldIn.getMinDate() != null ||
 				inputFieldIn.getMaxDate() != null ||
 				inputFieldIn.getDatePreset() != null)) {
@@ -755,8 +939,12 @@ public class InputFieldServiceImpl
 		checkValidationErrorMsg(minTimestamp != null || maxTimestamp != null, inputFieldIn.getValidationErrorMsg());
 	}
 
-	private void checkUpdateInputFieldInput(InputFieldInVO modifiedInputField, InputField originalInputField, boolean checkSelectionSetValues) throws ServiceException {
+	private void checkUpdateInputFieldInput(InputFieldInVO modifiedInputField, InputField originalInputField, boolean checkSelectionSetValues, boolean checkUnits)
+			throws ServiceException {
 		checkInputFieldInput(modifiedInputField);
+		if (checkUnits) {
+			checkInputFieldUnitsOfModified(modifiedInputField, originalInputField.getUnits());
+		}
 		checkInputFieldInputFieldTypeChanged(modifiedInputField.getId(), originalInputField.getFieldType(), modifiedInputField.getFieldType(), checkSelectionSetValues);
 		checkInputFieldUserTimeZoneChanged(modifiedInputField.getId(), originalInputField.isUserTimeZone(), modifiedInputField.getUserTimeZone());
 		if (!Objects.equals(originalInputField.getNameL10nKey(), modifiedInputField.getName())
@@ -1080,24 +1268,30 @@ public class InputFieldServiceImpl
 	}
 
 	@Override
-	protected InputFieldOutVO handleAddUpdateInputField(AuthenticationVO auth, InputFieldInVO modifiedInputField, Set<InputFieldSelectionSetValueInVO> modifiedSelectionSetValues)
+	protected InputFieldOutVO handleAddUpdateInputField(AuthenticationVO auth, InputFieldInVO modifiedInputField, Set<InputFieldSelectionSetValueInVO> modifiedSelectionSetValues,
+			Set<InputFieldUnitInVO> modifiedUnits)
 			throws Exception {
 		InputFieldDao inputFieldDao = this.getInputFieldDao();
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
 		HashSet<Long> originalSelectionSetValueIds;
+		HashSet<Long> originalUnitIds = new HashSet<Long>();
 		InputFieldOutVO original;
 		InputField inputField;
 		boolean update;
 		if (modifiedInputField.getId() != null) {
 			InputField originalInputField = CheckIDUtil.checkInputFieldId(modifiedInputField.getId(), inputFieldDao, LockMode.PESSIMISTIC_WRITE);
-			checkUpdateInputFieldInput(modifiedInputField, originalInputField, false); // the replaced selection set values are checked one by one below
+			checkUpdateInputFieldInput(modifiedInputField, originalInputField, false, modifiedUnits == null); // the replaced selection set values and units are checked one by one below
 			original = inputFieldDao.toInputFieldOutVO(originalInputField);
 			Collection<InputFieldSelectionSetValue> originalSelectionSetValues = originalInputField.getSelectionSetValues();
 			originalSelectionSetValueIds = new HashSet<Long>(originalSelectionSetValues.size());
 			Iterator<InputFieldSelectionSetValue> it = originalSelectionSetValues.iterator();
 			while (it.hasNext()) {
 				originalSelectionSetValueIds.add(it.next().getId());
+			}
+			Iterator<InputFieldUnit> originalUnitsIt = originalInputField.getUnits().iterator();
+			while (originalUnitsIt.hasNext()) {
+				originalUnitIds.add(originalUnitsIt.next().getId());
 			}
 			inputFieldDao.evict(originalInputField);
 			inputField = inputFieldDao.inputFieldInVOToEntity(modifiedInputField);
@@ -1202,6 +1396,9 @@ public class InputFieldServiceImpl
 				}
 			}
 		}
+		if (modifiedUnits != null) { // null: a client that does not know units leaves them as they are
+			setUnits(inputField, modifiedUnits, originalUnitIds, update, now, user);
+		}
 		CoreUtil.getUserContext().voMapClear();
 		InputFieldOutVO result = inputFieldDao.toInputFieldOutVO(inputField);
 		if (!update || ServiceUtil.LOG_ADD_UPDATE_INPUT_FIELD_NO_DIFF || !InputFieldOutVO.equalsExcluding(original, result, CoreUtil.VO_VERSION_EQUALS_EXCLUDES, true, true)) {
@@ -1211,16 +1408,216 @@ public class InputFieldServiceImpl
 		return result;
 	}
 
+	/**
+	 * Replaces the units of the input field: the ones not given are deleted, which is refused if values use them.
+	 */
+	private void setUnits(InputField inputField, Set<InputFieldUnitInVO> modifiedUnits, HashSet<Long> originalUnitIds, boolean update, Timestamp now, User user) throws Exception {
+		InputFieldDao inputFieldDao = this.getInputFieldDao();
+		InputFieldUnitDao unitDao = this.getInputFieldUnitDao();
+		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
+		HashSet<Long> unitIdDupeCheck = new HashSet<Long>(modifiedUnits.size());
+		ArrayList<InputFieldUnitInVO> unitIns = new ArrayList<InputFieldUnitInVO>(modifiedUnits.size());
+		Iterator<InputFieldUnitInVO> it = modifiedUnits.iterator();
+		while (it.hasNext()) {
+			InputFieldUnitInVO modifiedUnit = it.next();
+			if (modifiedUnit == null) {
+				continue;
+			}
+			if (modifiedUnit.getId() != null) {
+				if (!update) {
+					throw L10nUtil.initServiceException(ServiceExceptionCodes.ENTITY_ID_NOT_NULL, modifiedUnit.getId().toString());
+				}
+				if (!unitIdDupeCheck.add(modifiedUnit.getId())) {
+					throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNIT_DUPLICATE_ID, modifiedUnit.getId().toString());
+				}
+				originalUnitIds.remove(modifiedUnit.getId());
+				unitIns.add(modifiedUnit);
+			} else if (update) {
+				InputField unitInputField = CheckIDUtil.checkInputFieldId(modifiedUnit.getFieldId(), inputFieldDao);
+				if (!inputField.equals(unitInputField)) {
+					throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNIT_FOR_WRONG_INPUT_FIELD,
+							CommonUtil.inputFieldOutVOToString(inputFieldDao.toInputFieldOutVO(unitInputField)));
+				}
+				unitIns.add(new InputFieldUnitInVO(modifiedUnit));
+			} else {
+				if (modifiedUnit.getFieldId() != null) {
+					throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNIT_FIELD_ID_NOT_NULL, modifiedUnit.getFieldId().toString());
+				}
+				InputFieldUnitInVO newUnit = new InputFieldUnitInVO(modifiedUnit);
+				newUnit.setFieldId(inputField.getId());
+				unitIns.add(newUnit);
+			}
+		}
+		Iterator<Long> originalUnitIdsIt = originalUnitIds.iterator();
+		while (originalUnitIdsIt.hasNext()) {
+			deleteUnitHelper(inputField, originalUnitIdsIt.next(), now, user);
+		}
+		checkInputFieldLimitsWithUnits(inputField, unitIns.size());
+		it = unitIns.iterator();
+		while (it.hasNext()) {
+			InputFieldUnitInVO modifiedUnit = it.next();
+			if (modifiedUnit.getId() != null) {
+				InputFieldUnit originalUnit = CheckIDUtil.checkInputFieldUnitId(modifiedUnit.getId(), unitDao);
+				checkUpdateUnitInput(originalUnit, modifiedUnit, false, false);
+				InputFieldUnitOutVO originalUnitVO = unitDao.toInputFieldUnitOutVO(originalUnit);
+				unitDao.evict(originalUnit);
+				InputFieldUnit unit = unitDao.inputFieldUnitInVOToEntity(modifiedUnit);
+				CoreUtil.modifyVersion(originalUnit, unit, now, user);
+				unitDao.update(unit);
+				InputFieldUnitOutVO unitVO = unitDao.toInputFieldUnitOutVO(unit);
+				if (ServiceUtil.LOG_ADD_UPDATE_INPUT_FIELD_NO_DIFF
+						|| !InputFieldUnitOutVO.equalsExcluding(originalUnitVO, unitVO, CoreUtil.VO_VERSION_EQUALS_EXCLUDES, true, true)) {
+					ServiceUtil.logSystemMessage(unit.getField(), unitVO.getField(), now, user, SystemMessageCodes.INPUT_FIELD_UNIT_UPDATED, unitVO, originalUnitVO, journalEntryDao);
+				}
+			} else {
+				checkUnitInput(inputField, modifiedUnit, false);
+				InputFieldUnit unit = unitDao.inputFieldUnitInVOToEntity(modifiedUnit);
+				CoreUtil.modifyVersion(unit, now, user);
+				unit = unitDao.create(unit);
+				InputFieldUnitOutVO unitVO = unitDao.toInputFieldUnitOutVO(unit);
+				ServiceUtil.logSystemMessage(unit.getField(), unitVO.getField(), now, user, SystemMessageCodes.INPUT_FIELD_UNIT_CREATED, unitVO, null, journalEntryDao);
+				modifiedUnit.setId(unit.getId()); // for the deferred constraints checks
+			}
+		}
+		it = unitIns.iterator();
+		while (it.hasNext()) {
+			checkUnitInputDeferredConstraints(it.next());
+		}
+	}
+
+	private void checkUnitNotUsed(InputFieldUnit unit) throws ServiceException {
+		long valueCount = this.getInputFieldValueDao().getUnitCount(unit.getId());
+		if (valueCount > 0) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_UNIT_IN_USE, InputFieldUnits.getName(unit), valueCount);
+		}
+	}
+
+	private InputFieldUnitOutVO deleteUnitHelper(InputField inputField, Long unitId, Timestamp now, User user) throws Exception {
+		InputFieldUnitDao unitDao = this.getInputFieldUnitDao();
+		InputFieldUnit unit = CheckIDUtil.checkInputFieldUnitId(unitId, unitDao);
+		checkUnitNotUsed(unit);
+		InputFieldUnitOutVO result = unitDao.toInputFieldUnitOutVO(unit);
+		ServiceUtil.removeFromInverseCollection(inputField.getUnits(), unit);
+		unit.setField(null);
+		unitDao.remove(unit);
+		ServiceUtil.logSystemMessage(inputField, result.getField(), now, user, SystemMessageCodes.INPUT_FIELD_UNIT_DELETED, result, null, this.getJournalEntryDao());
+		return result;
+	}
+
+	@Override
+	protected InputFieldUnitOutVO handleAddUnit(AuthenticationVO auth, InputFieldUnitInVO newUnit) throws Exception {
+		// lock the field first, like the value writes do, so its type, limits and existing units checked below cannot change meanwhile
+		InputField inputField = CheckIDUtil.checkInputFieldId(newUnit.getFieldId(), this.getInputFieldDao(), LockMode.PESSIMISTIC_WRITE);
+		checkUnitInput(inputField, newUnit, true);
+		InputFieldUnitDao unitDao = this.getInputFieldUnitDao();
+		checkInputFieldLimitsWithUnits(inputField, unitDao.getCount(inputField.getId()) + 1l);
+		InputFieldUnit unit = unitDao.inputFieldUnitInVOToEntity(newUnit);
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		User user = CoreUtil.getUser();
+		CoreUtil.modifyVersion(unit, now, user);
+		unit = unitDao.create(unit);
+		InputFieldUnitOutVO result = unitDao.toInputFieldUnitOutVO(unit);
+		ServiceUtil.logSystemMessage(unit.getField(), result.getField(), now, user, SystemMessageCodes.INPUT_FIELD_UNIT_CREATED, result, null, this.getJournalEntryDao());
+		// characters the eCRF, inquiry and proband list attribute PDFs cannot print (a warning, the change is saved):
+		result.setMissingPdfGlyphs(PDFGlyphCheck.getMissingCharacters(newUnit.getName()));
+		return result;
+	}
+
+	@Override
+	protected InputFieldUnitOutVO handleUpdateUnit(AuthenticationVO auth, InputFieldUnitInVO modifiedUnit) throws Exception {
+		// lock the field first, like the value writes do, so the saved values checked below cannot change meanwhile
+		CheckIDUtil.checkInputFieldId(modifiedUnit.getFieldId(), this.getInputFieldDao(), LockMode.PESSIMISTIC_WRITE);
+		InputFieldUnitDao unitDao = this.getInputFieldUnitDao();
+		InputFieldUnit originalUnit = CheckIDUtil.checkInputFieldUnitId(modifiedUnit.getId(), unitDao);
+		checkUpdateUnitInput(originalUnit, modifiedUnit,
+				Settings.getBoolean(SettingCodes.UPDATE_INPUT_FIELD_CHECK_PROBAND_TRIAL_LOCKED, Bundle.SETTINGS, DefaultSettings.UPDATE_INPUT_FIELD_CHECK_PROBAND_TRIAL_LOCKED),
+				true);
+		InputFieldUnitOutVO original = unitDao.toInputFieldUnitOutVO(originalUnit);
+		unitDao.evict(originalUnit);
+		InputFieldUnit unit = unitDao.inputFieldUnitInVOToEntity(modifiedUnit);
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		User user = CoreUtil.getUser();
+		CoreUtil.modifyVersion(originalUnit, unit, now, user);
+		unitDao.update(unit);
+		InputFieldUnitOutVO result = unitDao.toInputFieldUnitOutVO(unit);
+		ServiceUtil.logSystemMessage(unit.getField(), result.getField(), now, user, SystemMessageCodes.INPUT_FIELD_UNIT_UPDATED, result, original, this.getJournalEntryDao());
+		result.setMissingPdfGlyphs(PDFGlyphCheck.getMissingCharacters(modifiedUnit.getName()));
+		return result;
+	}
+
+	/**
+	 * A unit saved with a value cannot be deleted at all, as the value would lose its meaning.
+	 */
+	@Override
+	protected InputFieldUnitOutVO handleDeleteUnit(AuthenticationVO auth, Long unitId, boolean defer, boolean force, String deferredDeleteReason) throws Exception {
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		User user = CoreUtil.getUser();
+		InputFieldUnitDao unitDao = this.getInputFieldUnitDao();
+		InputFieldUnit unit = CheckIDUtil.checkInputFieldUnitId(unitId, unitDao);
+		InputField inputField = CheckIDUtil.checkInputFieldId(unit.getField().getId(), this.getInputFieldDao(), LockMode.PESSIMISTIC_WRITE);
+		if (force || !defer) {
+			return deleteUnitHelper(inputField, unitId, now, user);
+		}
+		unitDao.refresh(unit);
+		checkUnitNotUsed(unit);
+		if (CommonUtil.isEmptyString(deferredDeleteReason)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.DEFERRED_DELETE_REASON_REQUIRED);
+		}
+		InputFieldUnitOutVO original = unitDao.toInputFieldUnitOutVO(unit);
+		unit.setDeferredDelete(true);
+		unit.setDeferredDeleteReason(deferredDeleteReason);
+		CoreUtil.modifyVersion(unit, unit.getVersion(), now, user); // no opt. locking
+		unitDao.update(unit);
+		InputFieldUnitOutVO result = unitDao.toInputFieldUnitOutVO(unit);
+		ServiceUtil.logSystemMessage(inputField, result.getField(), now, user, SystemMessageCodes.INPUT_FIELD_UNIT_MARKED_FOR_DELETION, result, original, this.getJournalEntryDao());
+		return result;
+	}
+
+	@Override
+	protected InputFieldUnitOutVO handleGetUnit(AuthenticationVO auth, Long unitId) throws Exception {
+		InputFieldUnitDao unitDao = this.getInputFieldUnitDao();
+		return unitDao.toInputFieldUnitOutVO(CheckIDUtil.checkInputFieldUnitId(unitId, unitDao));
+	}
+
+	@Override
+	protected Collection<InputFieldUnitOutVO> handleGetUnitList(AuthenticationVO auth, Long fieldId, Boolean preset, PSFVO psf) throws Exception {
+		if (fieldId != null) {
+			CheckIDUtil.checkInputFieldId(fieldId, this.getInputFieldDao());
+		}
+		InputFieldUnitDao unitDao = this.getInputFieldUnitDao();
+		Collection units = unitDao.findByFieldPreset(fieldId, preset, psf);
+		unitDao.toInputFieldUnitOutVOCollection(units);
+		return units;
+	}
+
+	@Override
+	protected long handleGetUnitCount(AuthenticationVO auth, Long fieldId) throws Exception {
+		if (fieldId != null) {
+			CheckIDUtil.checkInputFieldId(fieldId, this.getInputFieldDao());
+		}
+		return this.getInputFieldUnitDao().getCount(fieldId);
+	}
+
+	@Override
+	protected long handleGetUnitValueCount(AuthenticationVO auth, Long unitId) throws Exception {
+		CheckIDUtil.checkInputFieldUnitId(unitId, this.getInputFieldUnitDao());
+		return this.getInputFieldValueDao().getUnitCount(unitId);
+	}
+
 	@Override
 	protected void handleCheckInputFieldValue(
 			AuthenticationVO auth, InputFieldValueVO dummyInputFieldValue) throws Exception {
 		InputFieldDao inputFieldDao = this.getInputFieldDao();
 		InputField inputField = CheckIDUtil.checkInputFieldId(dummyInputFieldValue.getFieldId(), inputFieldDao);
+		Long unitId = InputFieldUnits.resolveUnitId(inputField, dummyInputFieldValue.getUnitId(), dummyInputFieldValue.getTextValue(), dummyInputFieldValue.getLongValue(),
+				dummyInputFieldValue.getFloatValue(), null);
+		ServiceUtil.checkInputFieldUnit(inputField, unitId, dummyInputFieldValue.getTextValue(), dummyInputFieldValue.getLongValue(), dummyInputFieldValue.getFloatValue(), null,
+				inputFieldDao, this.getInputFieldUnitDao());
 		ServiceUtil.checkInputFieldTextValue(inputField, dummyInputFieldValue.isOptional(), dummyInputFieldValue.getTextValue(), inputFieldDao,
 				this.getInputFieldSelectionSetValueDao());
 		ServiceUtil.checkInputFieldBooleanValue(inputField, dummyInputFieldValue.isOptional(), dummyInputFieldValue.getBooleanValue(), inputFieldDao);
-		ServiceUtil.checkInputFieldLongValue(inputField, dummyInputFieldValue.isOptional(), dummyInputFieldValue.getLongValue(), inputFieldDao);
-		ServiceUtil.checkInputFieldFloatValue(inputField, dummyInputFieldValue.isOptional(), dummyInputFieldValue.getFloatValue(), inputFieldDao);
+		ServiceUtil.checkInputFieldLongValue(inputField, dummyInputFieldValue.isOptional(), dummyInputFieldValue.getLongValue(), unitId, inputFieldDao);
+		ServiceUtil.checkInputFieldFloatValue(inputField, dummyInputFieldValue.isOptional(), dummyInputFieldValue.getFloatValue(), unitId, null, inputFieldDao);
 		ServiceUtil.checkInputFieldDateValue(inputField, dummyInputFieldValue.isOptional(), dummyInputFieldValue.getDateValue(), inputFieldDao);
 		ServiceUtil.checkInputFieldTimeValue(inputField, dummyInputFieldValue.isOptional(), dummyInputFieldValue.getTimeValue(), inputFieldDao);
 		ServiceUtil.checkInputFieldTimestampValue(inputField, dummyInputFieldValue.isOptional(), dummyInputFieldValue.getTimestampValue(), inputFieldDao);
@@ -1252,6 +1649,7 @@ public class InputFieldServiceImpl
 		newInputField.setFloatLowerLimit(originalInputField.getFloatLowerLimit());
 		newInputField.setFloatPreset(originalInputField.getFloatPreset());
 		newInputField.setFloatUpperLimit(originalInputField.getFloatUpperLimit());
+		newInputField.setFloatPrecision(originalInputField.getFloatPrecision());
 		newInputField.setLongLowerLimit(originalInputField.getLongLowerLimit());
 		newInputField.setLongPreset(originalInputField.getLongPreset());
 		newInputField.setLongUpperLimit(originalInputField.getLongUpperLimit());
@@ -1312,6 +1710,29 @@ public class InputFieldServiceImpl
 					SystemMessageCodes.SELECTION_SET_VALUE_CLONED, newInputFieldSelectionSetValueVO,
 					originalInputFieldSelectionSetValueVO,
 					journalEntryDao);
+		}
+		InputFieldUnitDao unitDao = this.getInputFieldUnitDao();
+		Iterator<InputFieldUnit> originalUnitsIt = InputFieldUnits.getUnits(originalInputField).iterator();
+		while (originalUnitsIt.hasNext()) {
+			InputFieldUnit originalUnit = originalUnitsIt.next();
+			InputFieldUnit newUnit = InputFieldUnit.Factory.newInstance();
+			newUnit.setValue(originalUnit.getValue());
+			newUnit.setLocalized(originalUnit.isLocalized());
+			newUnit.setNameL10nKey(originalUnit.getNameL10nKey());
+			newUnit.setPreset(originalUnit.isPreset());
+			newUnit.setPosition(originalUnit.getPosition());
+			newUnit.setLongLowerLimit(originalUnit.getLongLowerLimit());
+			newUnit.setLongUpperLimit(originalUnit.getLongUpperLimit());
+			newUnit.setFloatLowerLimit(originalUnit.getFloatLowerLimit());
+			newUnit.setFloatUpperLimit(originalUnit.getFloatUpperLimit());
+			newUnit.setValidationErrorMsgL10nKey(originalUnit.getValidationErrorMsgL10nKey());
+			newUnit.setField(newInputField);
+			newInputField.addUnits(newUnit);
+			CoreUtil.modifyVersion(newUnit, now, user);
+			newUnit = unitDao.create(newUnit);
+			InputFieldUnitOutVO newUnitVO = unitDao.toInputFieldUnitOutVO(newUnit);
+			ServiceUtil.logSystemMessage(newInputField, newUnitVO.getField(), now, user, SystemMessageCodes.INPUT_FIELD_UNIT_CLONED, newUnitVO,
+					unitDao.toInputFieldUnitOutVO(originalUnit), journalEntryDao);
 		}
 		InputFieldOutVO result = inputFieldDao.toInputFieldOutVO(newInputField);
 		ServiceUtil.logSystemMessage(newInputField, result, now, user, SystemMessageCodes.INPUT_FIELD_CLONED, result, originalInputFieldVO, journalEntryDao);
@@ -1436,6 +1857,14 @@ public class InputFieldServiceImpl
 				inputFieldSelectionSetValueDao.remove(selectionSetValue);
 			}
 			inputField.getSelectionSetValues().clear();
+			InputFieldUnitDao unitDao = this.getInputFieldUnitDao();
+			Iterator<InputFieldUnit> unitsIt = inputField.getUnits().iterator();
+			while (unitsIt.hasNext()) {
+				InputFieldUnit unit = unitsIt.next();
+				unit.setField(null);
+				unitDao.remove(unit); // the values using it were removed above
+			}
+			inputField.getUnits().clear();
 			JobDao jobDao = this.getJobDao();
 			Iterator<Job> jobsIt = inputField.getJobs().iterator();
 			while (jobsIt.hasNext()) {
@@ -1625,7 +2054,7 @@ public class InputFieldServiceImpl
 			AuthenticationVO auth, InputFieldInVO modifiedInputField) throws Exception {
 		InputFieldDao inputFieldDao = this.getInputFieldDao();
 		InputField originalInputField = CheckIDUtil.checkInputFieldId(modifiedInputField.getId(), inputFieldDao, LockMode.PESSIMISTIC_WRITE);
-		checkUpdateInputFieldInput(modifiedInputField, originalInputField, true);
+		checkUpdateInputFieldInput(modifiedInputField, originalInputField, true, true);
 		InputFieldOutVO original = inputFieldDao.toInputFieldOutVO(originalInputField);
 		inputFieldDao.evict(originalInputField);
 		InputField inputField = inputFieldDao.inputFieldInVOToEntity(modifiedInputField);
@@ -1684,7 +2113,19 @@ public class InputFieldServiceImpl
 	}
 
 	/**
-	 * The input fields that apply one of the changed keys, through their own properties, selection set values or usages.
+	 * The input fields of the units holding a changed key.
+	 */
+	private void addUnitL10nKeyUsages(HashMap<InputField, TreeMap<String, InputFieldL10nTextUtil.Change>> result, Set<String> keys, L10nBundle bundle,
+			Map<String, InputFieldL10nTextUtil.Change> changes) throws Exception {
+		Iterator<InputFieldUnit> it = this.getInputFieldUnitDao().findByL10nKeys(keys).iterator();
+		while (it.hasNext()) {
+			InputField field = it.next().getField();
+			addL10nKeyUsages(result, field, InputFieldL10nKeyUsage.getKeys(field), bundle, changes);
+		}
+	}
+
+	/**
+	 * The input fields that apply one of the changed keys, through their own properties, selection set values, units or usages.
 	 */
 	private HashMap<InputField, TreeMap<String, InputFieldL10nTextUtil.Change>> getL10nKeyUsages(L10nBundle bundle,
 			Map<String, InputFieldL10nTextUtil.Change> changes) throws Exception {
@@ -1702,6 +2143,12 @@ public class InputFieldServiceImpl
 					InputField field = fieldsIt.next();
 					addL10nKeyUsages(result, field, InputFieldL10nKeyUsage.getKeys(field), bundle, changes);
 				}
+				if (L10nBundle.INPUT_FIELD_VALIDATION_ERROR_MSGS.equals(bundle)) {
+					addUnitL10nKeyUsages(result, keys, bundle, changes);
+				}
+				break;
+			case INPUT_FIELD_UNIT_NAMES:
+				addUnitL10nKeyUsages(result, keys, bundle, changes);
 				break;
 			case SELECTION_SET_VALUE_NAMES:
 			case SELECTION_SET_VALUE_ROWS:

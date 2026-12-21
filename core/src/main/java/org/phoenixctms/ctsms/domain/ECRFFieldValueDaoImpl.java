@@ -42,6 +42,7 @@ import org.phoenixctms.ctsms.util.CommonUtil.EllipsisPlacement;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
+import org.phoenixctms.ctsms.util.InputFieldUnits;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.util.ServiceUtil;
@@ -57,6 +58,7 @@ import org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO;
 import org.phoenixctms.ctsms.vo.FileOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueJsonVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
+import org.phoenixctms.ctsms.vo.LightInputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryOutVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
@@ -326,6 +328,12 @@ public class ECRFFieldValueDaoImpl
 		}
 		if (copyIfNull || source.getFloatValue() != null) {
 			value.setFloatValue(source.getFloatValue());
+		}
+		Long unitId = source.getUnitId();
+		if (unitId != null) {
+			value.setUnit(this.getInputFieldUnitDao().load(unitId));
+		} else if (copyIfNull) {
+			value.setUnit(null);
 		}
 		if (copyIfNull || source.getDateValue() != null) {
 			value.setDateValue(CoreUtil.forceDate(source.getDateValue()));
@@ -1046,6 +1054,7 @@ public class ECRFFieldValueDaoImpl
 			target.setBooleanValue((value.getBooleanValue() == null ? false : value.getBooleanValue().booleanValue()));
 			target.setLongValue(value.getLongValue());
 			target.setFloatValue(value.getFloatValue());
+			target.setUnitId(value.getUnit() != null ? value.getUnit().getId() : null);
 			target.setDateValue(CoreUtil.forceDate(value.getDateValue()));
 			target.setTimestampValue(value.getTimestampValue());
 			target.setTimeValue(CoreUtil.forceDate(value.getTimeValue()));
@@ -1116,6 +1125,8 @@ public class ECRFFieldValueDaoImpl
 				if (ServiceUtil.isLoadSelectionSet(inputField.getFieldType())) {
 					target.setInputFieldSelectionSetValues(toInputFieldSelectionSetValueJsonVOCollection(inputField.getSelectionSetValues()));
 				}
+				target.setInputFieldFloatPrecision(inputField.getFloatPrecision());
+				target.setInputFieldUnits(InputFieldUnits.toJsonVOs(inputField));
 			}
 		}
 		if (visit != null) {
@@ -1127,6 +1138,7 @@ public class ECRFFieldValueDaoImpl
 			target.setBooleanValue((value.getBooleanValue() == null ? false : value.getBooleanValue().booleanValue()));
 			target.setLongValue(value.getLongValue());
 			target.setFloatValue(value.getFloatValue());
+			target.setUnitId(value.getUnit() != null ? value.getUnit().getId() : null);
 			target.setDateValue(CoreUtil.forceDate(value.getDateValue()));
 			target.setTimestampValue(value.getTimestampValue());
 			target.setTimeValue(CoreUtil.forceDate(value.getTimeValue()));
@@ -1176,6 +1188,7 @@ public class ECRFFieldValueDaoImpl
 			target.setBooleanValue((value.getBooleanValue() == null ? false : value.getBooleanValue().booleanValue()));
 			target.setLongValue(value.getLongValue());
 			target.setFloatValue(value.getFloatValue());
+			target.setUnit(value.getUnit() != null ? this.getInputFieldUnitDao().toLightInputFieldUnitOutVO(value.getUnit()) : null);
 			target.setDateValue(CoreUtil.forceDate(value.getDateValue()));
 			target.setTimestampValue(value.getTimestampValue());
 			target.setTimeValue(CoreUtil.forceDate(value.getTimeValue()));
@@ -1336,6 +1349,7 @@ public class ECRFFieldValueDaoImpl
 		fieldType.setType(field.getFieldType());
 		fieldOut.setFieldType(fieldType);
 		fieldOut.setUserTimeZone(field.isUserTimeZone());
+		fieldOut.setFloatPrecision(field.getFloatPrecision());
 		ecrfFieldOut.setField(fieldOut);
 		out.setEcrfField(ecrfFieldOut);
 		out.setTextValue(input.getStringValue());
@@ -1345,7 +1359,12 @@ public class ECRFFieldValueDaoImpl
 		out.setDateValue(CoreUtil.forceDate(input.getDateValue()));
 		out.setTimestampValue(input.getTimestampValue());
 		out.setTimeValue(CoreUtil.forceDate(input.getTimeValue()));
-		// only what the string adapter reads (file name/size, selection value names), no full out vos:
+		// only what the string adapter reads (unit name, file name/size, selection value names), no full out vos:
+		if (input.getUnit() != null) {
+			LightInputFieldUnitOutVO unit = new LightInputFieldUnitOutVO();
+			unit.setName(InputFieldUnits.getName(input.getUnit()));
+			out.setUnit(unit);
+		}
 		if (InputFieldType.FILE.equals(field.getFieldType()) && input.getFileValue() != null) {
 			out.setFileValue(toSummaryFileOutVO(input.getFileValue()));
 		}
@@ -1490,6 +1509,11 @@ public class ECRFFieldValueDaoImpl
 			@Override
 			protected String getTextValue(ECRFFieldValueOutVO value) {
 				return value.getTextValue();
+			}
+
+			@Override
+			protected LightInputFieldUnitOutVO getUnit(ECRFFieldValueOutVO value) {
+				return value.getUnit();
 			}
 
 			@Override
