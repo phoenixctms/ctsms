@@ -85,7 +85,7 @@ public class BundleControl extends Control {
 		ArrayList<PropertyResourceBundle> layers = getPropertiesLayers(toResourceName(toBundleName(baseName, locale), BUNDLE_EXTENSION), loader, reload);
 		BundleOverlayProvider provider = overlayProvider;
 		if (provider != null) {
-			String overlay = provider.getOverlay(baseName, locale);
+			String overlay = provider.getOverlay(baseName, withoutScript(locale)); // newBundle is also called directly (own keys check)
 			if (overlay != null) {
 				layers.add(new PropertyResourceBundle(new StringReader(overlay)));
 			}
