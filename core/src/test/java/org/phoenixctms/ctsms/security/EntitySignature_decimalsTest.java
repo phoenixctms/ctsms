@@ -4,8 +4,11 @@
 package org.phoenixctms.ctsms.security;
 
 import java.io.Serializable;
+import java.lang.reflect.Method;
 
+import org.phoenixctms.ctsms.domain.InputFieldValue;
 import org.phoenixctms.ctsms.util.CoreUtil;
+import org.phoenixctms.ctsms.util.GraphEnumerator;
 import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
@@ -44,5 +47,23 @@ public class EntitySignature_decimalsTest {
 		Double value = 123456.789d;
 		Assert.assertSame(new TrialSignature().toSignedValue(value), value);
 		Assert.assertSame(new EcrfSignature().toSignedValue(value), value);
+	}
+
+	private static boolean isFieldOmitted(EntitySignature signature, String field) throws Exception {
+		Method method = GraphEnumerator.class.getDeclaredMethod("isFieldOmitted", Class.class, String.class);
+		method.setAccessible(true);
+		return (Boolean) method.invoke(signature, InputFieldValue.class, field);
+	}
+
+	@Test(dataProvider = "formerSignatures")
+	public void testFormerSignature_omitsUnit(EntitySignature signature) throws Exception {
+		Assert.assertTrue(isFieldOmitted(signature, "unit"));
+		Assert.assertFalse(isFieldOmitted(signature, "floatValue"));
+	}
+
+	@Test
+	public void testCurrentSignature_signsUnit() throws Exception {
+		Assert.assertFalse(isFieldOmitted(new TrialSignature(), "unit"));
+		Assert.assertFalse(isFieldOmitted(new EcrfSignature(), "unit"));
 	}
 }
