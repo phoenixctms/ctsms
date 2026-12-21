@@ -269,7 +269,7 @@ public final class DefaultSettings {
 	public static final VariablePeriod TIMELINE_EVENT_REMINDER_PERIOD_PRESET = VariablePeriod.EXPLICIT;
 	public static final Long TIMELINE_EVENT_REMINDER_PERIOD_DAYS_PRESET = 7l;
 	public static final boolean PROBAND_GROUP_RANDOMIZE_PRESET = false;
-	public static final float VISIT_REIMBURSEMENT_PRESET = 0.0f;
+	public static final double VISIT_REIMBURSEMENT_PRESET = 0.0d;
 	public static final VariablePeriod SHIFT_DURATION_SUMMARY_PERIOD_AFTER = VariablePeriod.EXPLICIT;
 	public static final Long SHIFT_DURATION_SUMMARY_PERIOD_AFTER_DAYS = 14l;
 	public static final VariablePeriod SHIFT_DURATION_SUMMARY_PERIOD_BEFORE = VariablePeriod.EXPLICIT;
@@ -279,7 +279,7 @@ public final class DefaultSettings {
 	public static final VariablePeriod BOOKING_DURATION_SUMMARY_PERIOD_BEFORE = VariablePeriod.EXPLICIT;
 	public static final Long BOOKING_DURATION_SUMMARY_PERIOD_BEFORE_DAYS = 14l;
 	public static final boolean INVENTORY_MAINTENANCE_ACTIVE_PRESET = true;
-	public static final float INVENTORY_MAINTENANCE_CHARGE_PRESET = 0.0f;
+	public static final double INVENTORY_MAINTENANCE_CHARGE_PRESET = 0.0d;
 	public static final boolean INVENTORY_MAINTENANCE_RECURRING_PRESET = false;
 	public static final boolean INVENTORY_MAINTENANCE_NOTIFY_PRESET = true;
 	public static final boolean INVENTORY_MAINTENANCE_DISMISSED_PRESET = false;
@@ -306,7 +306,7 @@ public final class DefaultSettings {
 	public static final Sex STAFF_GENDER_PRESET = null;
 	public static final long STAFF_MAX_OVERLAPPING_PRESET = 1;
 	public static final Sex PROBAND_GENDER_PRESET = null;
-	public static final float MONEY_TRANSFER_AMOUNT_PRESET = 0.0f;
+	public static final double MONEY_TRANSFER_AMOUNT_PRESET = 0.0d;
 	public static final PaymentMethod MONEY_TRANSFER_METHOD_PRESET = null;
 	public static final boolean MONEY_TRANSFER_PAID_PRESET = false;
 	public static final boolean MONEY_TRANSFER_SHOW_COMMENT_PRESET = false;
@@ -324,9 +324,9 @@ public final class DefaultSettings {
 	public static final String INPUT_FIELD_REGEXP_PRESET = null;
 	public static final String INPUT_FIELD_TEXT_PRESET_PRESET = null;
 	public static final Date INPUT_FIELD_DATE_PRESET_PRESET = null;
-	public static final Float INPUT_FIELD_FLOAT_LOWER_LIMIT_PRESET = null;
-	public static final Float INPUT_FIELD_FLOAT_PRESET_PRESET = null;
-	public static final Float INPUT_FIELD_FLOAT_UPPER_LIMIT_PRESET = null;
+	public static final Double INPUT_FIELD_FLOAT_LOWER_LIMIT_PRESET = null;
+	public static final Double INPUT_FIELD_FLOAT_PRESET_PRESET = null;
+	public static final Double INPUT_FIELD_FLOAT_UPPER_LIMIT_PRESET = null;
 	public static final Long INPUT_FIELD_LONG_LOWER_LIMIT_PRESET = null;
 	public static final Long INPUT_FIELD_LONG_PRESET_PRESET = null;
 	public static final Long INPUT_FIELD_LONG_UPPER_LIMIT_PRESET = null;
@@ -450,7 +450,7 @@ public final class DefaultSettings {
 	public static final boolean ECRF_ACTIVE_PRESET = true;
 	public static final boolean ECRF_DISABLED_PRESET = false;
 	public static final boolean ECRF_ENABLE_BROWSER_FIELD_CALCULATION_PRESET = true;
-	public static final float ECRF_CHARGE_PRESET = 0.0f;
+	public static final double ECRF_CHARGE_PRESET = 0.0d;
 	public static final boolean DUTY_ROSTER_SCHEDULE_SHOW_HOLIDAYS_PRESET = true;
 	public static final boolean DUTY_ROSTER_SCHEDULE_SHOW_DUTY_ROSTER_PRESET = true;
 	public static final boolean DUTY_ROSTER_SCHEDULE_SHOW_STAFF_STATUS_PRESET = false;
@@ -719,7 +719,7 @@ public final class DefaultSettings {
 	public static final boolean ENABLE_MASS_MAIL_SEARCH_EXPORTS = false;
 	public static final boolean ENABLE_DEPARTMENT_SEARCH_EXPORTS = false;
 	public static final int TIME_PICKER_INTERVAL_MINUTES = 5;
-	public static final Float MEDICATION_DOSE_VALUE_PRESET = null;
+	public static final Double MEDICATION_DOSE_VALUE_PRESET = null;
 	public static final boolean VISIT_SCHEDULE_ITEM_NOTIFY_PRESET = false;
 	public static final boolean VISIT_SCHEDULE_ITEM_INTERNAL_PRESET = false;
 	public static final Integer VISIT_SCHEDULE_ITEM_OFFSET_SECONDS_PRESET = 0;
@@ -734,7 +734,7 @@ public final class DefaultSettings {
 	public static final boolean SHOW_LAST_UNRESOLVED_FIELD_STATUS = true;
 	public static final boolean ECRF_CLONE_ADD_OTHER_TRIAL_ENABLED = false;
 	public static final boolean ADD_REIMBURSEMENT_SHOW_COMMENT = true;
-	public static final float ADD_REIMBURSEMENT_TRAVEL_EXPENSES_FACTOR = 0.5f;
+	public static final double ADD_REIMBURSEMENT_TRAVEL_EXPENSES_FACTOR = 0.5d;
 	public static final String ADD_REIMBURSEMENT_COMMENT_DATE_PATTERN = "yyyy-MM-dd";
 	public static final int ADD_REIMBURSEMENT_COMMENT_CLIP_MAX_LENGTH = 30;
 	public static final boolean ENABLE_INVENTORY_MODULE = false;

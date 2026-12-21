@@ -319,7 +319,7 @@
 									<p:inputText id="charge" value="#{ecrfBean.in.charge}"
 										required="true" label="#{triallabels.ecrf_charge}"
 										styleClass="ctsms-control-float">
-										<f:converter converterId="ctsms.Float" />
+										<f:converter converterId="ctsms.Double" />
 									</p:inputText>
 									<p:tooltip rendered="#{enableTooltips}" for="charge">
 										<h:outputFormat value="#{triallabels.ecrf_charge_tooltip}"

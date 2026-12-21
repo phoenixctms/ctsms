@@ -49,7 +49,7 @@ public class ReimbursementsPDFBlock {
 		SPACER,
 	}
 
-	protected static String getAmount(Float amount) {
+	protected static String getAmount(Double amount) {
 		if (amount != null) {
 			return L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.AMOUNT_LABEL, PDFUtil.DEFAULT_LABEL, amount,
 					Settings.getString(SettingCodes.CURRENCY_SYMBOL, Bundle.SETTINGS, DefaultSettings.CURRENCY_SYMBOL));
@@ -230,7 +230,7 @@ public class ReimbursementsPDFBlock {
 			Iterator<MoneyTransferByPaymentMethodSummaryDetailVO> it = summary.getTotalsByPaymentMethods().iterator();
 			while (it.hasNext()) {
 				MoneyTransferByPaymentMethodSummaryDetailVO detail = it.next();
-				if (detail.getTotal() > 0.0f) {
+				if (detail.getTotal() > 0.0d) {
 					if (result.length() > 0) {
 						result.append(", ");
 					}
@@ -331,7 +331,7 @@ public class ReimbursementsPDFBlock {
 		String line6;
 		float height;
 		Iterator it = null;
-		float total;
+		double total;
 		switch (type) {
 			case RECIPIENT_ADDRESS:
 				line1 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.RECIPIENT_ADDRESS_LINE1, PDFUtil.DEFAULT_LABEL);
@@ -677,7 +677,7 @@ public class ReimbursementsPDFBlock {
 				} else {
 					it = null;
 					line = "";
-					total = 0.0f;
+					total = 0.0d;
 				}
 				y1 -= PDFUtil.renderMultilineText(
 						contentStream,

@@ -44,7 +44,7 @@ public class MoneyTransferBean extends MoneyTransferBeanBase {
 
 	public static void initMoneyTransferDefaultValues(MoneyTransferInVO in, Long probandId) {
 		if (in != null) {
-			in.setAmount(Settings.getFloatNullable(SettingCodes.MONEY_TRANSFER_AMOUNT_PRESET, Bundle.SETTINGS, DefaultSettings.MONEY_TRANSFER_AMOUNT_PRESET));
+			in.setAmount(Settings.getDoubleNullable(SettingCodes.MONEY_TRANSFER_AMOUNT_PRESET, Bundle.SETTINGS, DefaultSettings.MONEY_TRANSFER_AMOUNT_PRESET));
 			in.setBankAccountId(null);
 			in.setId(null);
 			in.setTrialId(null);

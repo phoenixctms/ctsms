@@ -473,9 +473,9 @@ public class InputFieldRowProcessor extends RowProcessor {
 				inputFieldIn.setLongUpperLimit(CommonUtil.isEmptyString(getLongUpperLimit(values)) ? null : Long.parseLong(getLongUpperLimit(values)));
 				break;
 			case FLOAT:
-				inputFieldIn.setFloatPreset(CommonUtil.isEmptyString(getFloatPreset(values)) ? null : Float.parseFloat(getFloatPreset(values)));
-				inputFieldIn.setFloatLowerLimit(CommonUtil.isEmptyString(getFloatLowerLimit(values)) ? null : Float.parseFloat(getFloatLowerLimit(values)));
-				inputFieldIn.setFloatUpperLimit(CommonUtil.isEmptyString(getFloatUpperLimit(values)) ? null : Float.parseFloat(getFloatUpperLimit(values)));
+				inputFieldIn.setFloatPreset(CommonUtil.isEmptyString(getFloatPreset(values)) ? null : Double.parseDouble(getFloatPreset(values)));
+				inputFieldIn.setFloatLowerLimit(CommonUtil.isEmptyString(getFloatLowerLimit(values)) ? null : Double.parseDouble(getFloatLowerLimit(values)));
+				inputFieldIn.setFloatUpperLimit(CommonUtil.isEmptyString(getFloatUpperLimit(values)) ? null : Double.parseDouble(getFloatUpperLimit(values)));
 				break;
 			case DATE:
 				inputFieldIn.setDatePreset(CommonUtil.isEmptyString(getDatePreset(values)) ? null : CommonUtil.parseDate(getDatePreset(values), datePattern));

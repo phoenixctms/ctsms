@@ -87,7 +87,7 @@ public final class DummyInputModel extends InputModel {
 	}
 
 	@Override
-	public Float getFloatValue() {
+	public Double getFloatValue() {
 		return inputFieldValue == null ? null : inputFieldValue.getFloatValue();
 	}
 
@@ -320,7 +320,7 @@ public final class DummyInputModel extends InputModel {
 	}
 
 	@Override
-	public void setFloatValue(Float value) {
+	public void setFloatValue(Double value) {
 		if (inputFieldValue != null) {
 			inputFieldValue.setFloatValue(value);
 		}

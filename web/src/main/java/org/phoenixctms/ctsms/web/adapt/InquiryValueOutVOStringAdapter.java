@@ -34,7 +34,7 @@ public class InquiryValueOutVOStringAdapter extends InputFieldValueStringAdapter
 	}
 
 	@Override
-	protected Float getFloatValue(InquiryValueOutVO value) {
+	protected Double getFloatValue(InquiryValueOutVO value) {
 		return value.getFloatValue();
 	}
 

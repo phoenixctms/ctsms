@@ -149,7 +149,7 @@ public class EcrfRowWriter extends RowWriter {
 			values[titleColumnIndex] = ecrf.getTitle();
 			values[descriptionColumnIndex] = ecrf.getDescription();
 			values[enrollmentStatusColumnIndex] = (ecrf.getProbandListStatus() != null ? ecrf.getProbandListStatus().getNameL10nKey() : null);
-			values[chargeColumnIndex] = Float.toString(ecrf.getCharge());
+			values[chargeColumnIndex] = Double.toString(ecrf.getCharge());
 			values[repeatableColumnIndex] = Boolean.toString(ecrf.getRepeatable());
 			printRow(values);
 		}

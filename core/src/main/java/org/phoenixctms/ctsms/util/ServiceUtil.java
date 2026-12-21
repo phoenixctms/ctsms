@@ -829,7 +829,7 @@ public final class ServiceUtil {
 		}
 	}
 
-	public static void checkInputFieldFloatValue(InputField inputField, boolean optional, Float floatValue, InputFieldDao inputFieldDao) throws ServiceException {
+	public static void checkInputFieldFloatValue(InputField inputField, boolean optional, Double floatValue, InputFieldDao inputFieldDao) throws ServiceException {
 		if (inputField != null) {
 			InputFieldType fieldType = inputField.getFieldType();
 			if (fieldType != null) {
@@ -839,11 +839,11 @@ public final class ServiceUtil {
 								CommonUtil.inputFieldOutVOToString(inputFieldDao.toInputFieldOutVO(inputField)));
 					}
 					if (floatValue != null) {
-						Float lowerLimit = inputField.getFloatLowerLimit();
+						Double lowerLimit = inputField.getFloatLowerLimit();
 						if (lowerLimit != null && lowerLimit.compareTo(floatValue) > 0) {
 							throw L10nUtil.initServiceException(getValidationErrorMsg(inputFieldDao.toInputFieldOutVO(inputField)));
 						}
-						Float upperLimit = inputField.getFloatUpperLimit();
+						Double upperLimit = inputField.getFloatUpperLimit();
 						if (upperLimit != null && upperLimit.compareTo(floatValue) < 0) {
 							throw L10nUtil.initServiceException(getValidationErrorMsg(inputFieldDao.toInputFieldOutVO(inputField)));
 						}
@@ -1743,7 +1743,7 @@ public final class ServiceUtil {
 		result.setRepeatIndex(repeatIndex);
 		result.setStatusEntry(null);
 		result.setSignature(null);
-		result.setCharge(0.0f);
+		result.setCharge(0.0d);
 		result.setOverdue(false);
 		ECRFStatusEntry statusEntry = ecrfStatusEntryDao.findByListEntryEcrfVisit(listEntryVO.getId(), ecrfVO.getId(), visitVO != null ? visitVO.getId() : null, repeatIndex);
 		if (statusEntry != null) {
@@ -1905,7 +1905,7 @@ public final class ServiceUtil {
 			}
 
 			@Override
-			protected Float getFloatValue(ProbandListEntryTagValueOutVO value) {
+			protected Double getFloatValue(ProbandListEntryTagValueOutVO value) {
 				return value.getFloatValue();
 			}
 
@@ -3528,7 +3528,7 @@ public final class ServiceUtil {
 			if (showAliquotVisitReimbursement) {
 				fieldKey = VisitScheduleExcelWriter.getAliquotVisitReimbursementColumnName();
 				if (visitVO != null) {
-					fieldValue = visitVO.getReimbursement() / ((float) itemsPerGroupVisitCountProbandMap.get(probandId).get(groupId).get(visitId));
+					fieldValue = visitVO.getReimbursement() / ((double) itemsPerGroupVisitCountProbandMap.get(probandId).get(groupId).get(visitId));
 				} else {
 					fieldValue = null;
 				}
@@ -4324,7 +4324,7 @@ public final class ServiceUtil {
 					costType = "";
 				}
 				byCostTypeDetail = new MoneyTransferByCostTypeSummaryDetailVO();
-				byCostTypeDetail.setTotal(0.0f);
+				byCostTypeDetail.setTotal(0.0d);
 				byCostTypeDetail.setCount(0l);
 				byCostTypeDetail.setCostType(costType);
 				byCostTypeDetail.setDecrypted(comments);
@@ -4333,7 +4333,7 @@ public final class ServiceUtil {
 		} else {
 			String costType = "";
 			byCostTypeDetail = new MoneyTransferByCostTypeSummaryDetailVO();
-			byCostTypeDetail.setTotal(0.0f);
+			byCostTypeDetail.setTotal(0.0d);
 			byCostTypeDetail.setCount(0l);
 			byCostTypeDetail.setCostType(costType);
 			byCostTypeDetail.setDecrypted(comments);
@@ -4349,7 +4349,7 @@ public final class ServiceUtil {
 		MoneyTransferByPaymentMethodSummaryDetailVO byPaymentMethodDetail;
 		for (int i = 0; i < paymentMethods.length; i++) {
 			byPaymentMethodDetail = new MoneyTransferByPaymentMethodSummaryDetailVO();
-			byPaymentMethodDetail.setTotal(0.0f);
+			byPaymentMethodDetail.setTotal(0.0d);
 			byPaymentMethodDetail.setCount(0l);
 			byPaymentMethodDetail.setMethod(L10nUtil.createPaymentMethodVO(Locales.USER, paymentMethods[i]));
 			map.put(paymentMethods[i], byPaymentMethodDetail);
@@ -5374,7 +5374,7 @@ public final class ServiceUtil {
 		LinkedHashMap<PaymentMethod, MoneyTransferByPaymentMethodSummaryDetailVO> byPaymentMethodMap;
 		TreeMap<String, MoneyTransferByCostTypeSummaryDetailVO> byCostTypeMap;
 		TreeMap<BankAccountOutVO, MoneyTransferByBankAccountSummaryDetailVO> byBankAccountMap;
-		summary.setTotal(0.0f);
+		summary.setTotal(0.0d);
 		summary.setCount(0l);
 		summary.setPaidCount(0l);
 		Iterator<MoneyTransfer> it = moneyTransfers.iterator();
@@ -5398,13 +5398,13 @@ public final class ServiceUtil {
 					byCostTypeDetail = totalsByCostTypeMap.get(costType);
 				} else {
 					byCostTypeDetail = new MoneyTransferByCostTypeSummaryDetailVO();
-					byCostTypeDetail.setTotal(0.0f);
+					byCostTypeDetail.setTotal(0.0d);
 					byCostTypeDetail.setCount(0l);
 					byCostTypeDetail.setCostType(costType);
 					byCostTypeDetail.setDecrypted(comments);
 					totalsByCostTypeMap.put(costType, byCostTypeDetail);
 				}
-				byCostTypeDetail.setTotal(byCostTypeDetail.getTotal() + mt.getAmount());
+				byCostTypeDetail.setTotal(CommonUtil.addDecimals(byCostTypeDetail.getTotal(), mt.getAmount()));
 				byCostTypeDetail.setCount(byCostTypeDetail.getCount() + 1l);
 				if (comments) {
 					addCostTypeDetailComment(mt, byCostTypeDetail);
@@ -5418,7 +5418,7 @@ public final class ServiceUtil {
 						byCostTypeByPaymentMethodMap.put(costType, byPaymentMethodMap);
 					}
 					byPaymentMethodDetail = byPaymentMethodMap.get(mt.getMethod());
-					byPaymentMethodDetail.setTotal(byPaymentMethodDetail.getTotal() + mt.getAmount());
+					byPaymentMethodDetail.setTotal(CommonUtil.addDecimals(byPaymentMethodDetail.getTotal(), mt.getAmount()));
 					byPaymentMethodDetail.setCount(byPaymentMethodDetail.getCount() + 1l);
 				}
 				if (byBankAccount && bankAccountId != null) {
@@ -5433,20 +5433,20 @@ public final class ServiceUtil {
 						byBankAccountDetail = byBankAccountMap.get(bankAccount);
 					} else {
 						byBankAccountDetail = new MoneyTransferByBankAccountSummaryDetailVO();
-						byBankAccountDetail.setTotal(0.0f);
+						byBankAccountDetail.setTotal(0.0d);
 						byBankAccountDetail.setCount(0l);
 						byBankAccountDetail.setBankAccount(bankAccount);
 						byBankAccountDetail.setId(bankAccountId);
 						byBankAccountMap.put(bankAccount, byBankAccountDetail);
 					}
-					byBankAccountDetail.setTotal(byBankAccountDetail.getTotal() + mt.getAmount());
+					byBankAccountDetail.setTotal(CommonUtil.addDecimals(byBankAccountDetail.getTotal(), mt.getAmount()));
 					byBankAccountDetail.setCount(byBankAccountDetail.getCount() + 1l);
 				}
 			}
 			if (byPaymentMethod) {
 				// update totals by payment method:
 				byPaymentMethodDetail = totalsByPaymentMethodMap.get(mt.getMethod());
-				byPaymentMethodDetail.setTotal(byPaymentMethodDetail.getTotal() + mt.getAmount());
+				byPaymentMethodDetail.setTotal(CommonUtil.addDecimals(byPaymentMethodDetail.getTotal(), mt.getAmount()));
 				byPaymentMethodDetail.setCount(byPaymentMethodDetail.getCount() + 1l);
 				if (byCostType) {
 					// update cost types per payment method:
@@ -5460,13 +5460,13 @@ public final class ServiceUtil {
 						byCostTypeDetail = byCostTypeMap.get(costType);
 					} else {
 						byCostTypeDetail = new MoneyTransferByCostTypeSummaryDetailVO();
-						byCostTypeDetail.setTotal(0.0f);
+						byCostTypeDetail.setTotal(0.0d);
 						byCostTypeDetail.setCount(0l);
 						byCostTypeDetail.setCostType(costType);
 						byCostTypeDetail.setDecrypted(comments);
 						byCostTypeMap.put(costType, byCostTypeDetail);
 					}
-					byCostTypeDetail.setTotal(byCostTypeDetail.getTotal() + mt.getAmount());
+					byCostTypeDetail.setTotal(CommonUtil.addDecimals(byCostTypeDetail.getTotal(), mt.getAmount()));
 					byCostTypeDetail.setCount(byCostTypeDetail.getCount() + 1l);
 					if (comments) {
 						addCostTypeDetailComment(mt, byCostTypeDetail);
@@ -5484,13 +5484,13 @@ public final class ServiceUtil {
 						byBankAccountDetail = byBankAccountMap.get(bankAccount);
 					} else {
 						byBankAccountDetail = new MoneyTransferByBankAccountSummaryDetailVO();
-						byBankAccountDetail.setTotal(0.0f);
+						byBankAccountDetail.setTotal(0.0d);
 						byBankAccountDetail.setCount(0l);
 						byBankAccountDetail.setBankAccount(bankAccount);
 						byBankAccountDetail.setId(bankAccountId);
 						byBankAccountMap.put(bankAccount, byBankAccountDetail);
 					}
-					byBankAccountDetail.setTotal(byBankAccountDetail.getTotal() + mt.getAmount());
+					byBankAccountDetail.setTotal(CommonUtil.addDecimals(byBankAccountDetail.getTotal(), mt.getAmount()));
 					byBankAccountDetail.setCount(byBankAccountDetail.getCount() + 1l);
 				}
 			}
@@ -5500,13 +5500,13 @@ public final class ServiceUtil {
 					byBankAccountDetail = totalsByBankAccountMap.get(bankAccount);
 				} else {
 					byBankAccountDetail = new MoneyTransferByBankAccountSummaryDetailVO();
-					byBankAccountDetail.setTotal(0.0f);
+					byBankAccountDetail.setTotal(0.0d);
 					byBankAccountDetail.setCount(0l);
 					byBankAccountDetail.setBankAccount(bankAccount);
 					byBankAccountDetail.setId(bankAccountId);
 					totalsByBankAccountMap.put(bankAccount, byBankAccountDetail);
 				}
-				byBankAccountDetail.setTotal(byBankAccountDetail.getTotal() + mt.getAmount());
+				byBankAccountDetail.setTotal(CommonUtil.addDecimals(byBankAccountDetail.getTotal(), mt.getAmount()));
 				byBankAccountDetail.setCount(byBankAccountDetail.getCount() + 1l);
 				if (byPaymentMethod) {
 					// update payment methods per bank account:
@@ -5517,7 +5517,7 @@ public final class ServiceUtil {
 						byBankAccountByPaymentMethodMap.put(bankAccountId, byPaymentMethodMap);
 					}
 					byPaymentMethodDetail = byPaymentMethodMap.get(mt.getMethod());
-					byPaymentMethodDetail.setTotal(byPaymentMethodDetail.getTotal() + mt.getAmount());
+					byPaymentMethodDetail.setTotal(CommonUtil.addDecimals(byPaymentMethodDetail.getTotal(), mt.getAmount()));
 					byPaymentMethodDetail.setCount(byPaymentMethodDetail.getCount() + 1l);
 				}
 				if (byCostType) {
@@ -5532,13 +5532,13 @@ public final class ServiceUtil {
 						byCostTypeDetail = byCostTypeMap.get(costType);
 					} else {
 						byCostTypeDetail = new MoneyTransferByCostTypeSummaryDetailVO();
-						byCostTypeDetail.setTotal(0.0f);
+						byCostTypeDetail.setTotal(0.0d);
 						byCostTypeDetail.setCount(0l);
 						byCostTypeDetail.setCostType(costType);
 						byCostTypeDetail.setDecrypted(comments);
 						byCostTypeMap.put(costType, byCostTypeDetail);
 					}
-					byCostTypeDetail.setTotal(byCostTypeDetail.getTotal() + mt.getAmount());
+					byCostTypeDetail.setTotal(CommonUtil.addDecimals(byCostTypeDetail.getTotal(), mt.getAmount()));
 					byCostTypeDetail.setCount(byCostTypeDetail.getCount() + 1l);
 					if (comments) {
 						addCostTypeDetailComment(mt, byCostTypeDetail);
@@ -5546,7 +5546,7 @@ public final class ServiceUtil {
 				}
 			}
 			// update totals:
-			summary.setTotal(summary.getTotal() + mt.getAmount());
+			summary.setTotal(CommonUtil.addDecimals(summary.getTotal(), mt.getAmount()));
 			summary.setCount(summary.getCount() + 1l);
 			if (mt.isPaid()) {
 				summary.setPaidCount(summary.getPaidCount() + 1l);

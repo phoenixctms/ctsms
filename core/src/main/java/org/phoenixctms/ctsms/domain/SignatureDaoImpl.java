@@ -61,12 +61,13 @@ public class SignatureDaoImpl
 		if (module != null) {
 			// the modules of a kind differ in the signed fields only
 			if (EcrfSignature.isEcrfSignature(module)) {
-				signatureCriteria.add(Restrictions.in("module", new Object[] { SignatureModule.ECRF_SIGNATURE, SignatureModule.ECRF_SIGNATURE_V2 }));
+				signatureCriteria.add(Restrictions.in("module", new Object[] { SignatureModule.ECRF_SIGNATURE, SignatureModule.ECRF_SIGNATURE_V2, SignatureModule.ECRF_SIGNATURE_V3 }));
 				if (id != null) {
 					signatureCriteria.add(Restrictions.eq("ecrfStatusEntry.id", id.longValue()));
 				}
 			} else if (TrialSignature.isTrialSignature(module)) {
-				signatureCriteria.add(Restrictions.in("module", new Object[] { SignatureModule.TRIAL_SIGNATURE, SignatureModule.TRIAL_SIGNATURE_V2, SignatureModule.TRIAL_SIGNATURE_V3 }));
+				signatureCriteria.add(Restrictions.in("module", new Object[] { SignatureModule.TRIAL_SIGNATURE, SignatureModule.TRIAL_SIGNATURE_V2, SignatureModule.TRIAL_SIGNATURE_V3,
+						SignatureModule.TRIAL_SIGNATURE_V4 }));
 				if (id != null) {
 					signatureCriteria.add(Restrictions.eq("trial.id", id.longValue()));
 				}

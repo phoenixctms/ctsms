@@ -96,7 +96,7 @@ public final class ProbandListEntryTagInputModel extends InputModel {
 	}
 
 	@Override
-	public Float getFloatValue() {
+	public Double getFloatValue() {
 		return tagValue == null ? null : tagValue.getFloatValue();
 	}
 
@@ -462,7 +462,7 @@ public final class ProbandListEntryTagInputModel extends InputModel {
 	}
 
 	@Override
-	public void setFloatValue(Float value) {
+	public void setFloatValue(Double value) {
 		if (tagValue != null) {
 			tagValue.setFloatValue(value);
 		}

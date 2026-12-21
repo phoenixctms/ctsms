@@ -45,7 +45,7 @@ public abstract class InputFieldValueStringAdapterBase<VALUEVO> {
 		return null;
 	}
 
-	protected abstract Float getFloatValue(VALUEVO value);
+	protected abstract Double getFloatValue(VALUEVO value);
 
 	protected InputFieldOutVO getInputField(VALUEVO value) {
 		return null;
@@ -139,9 +139,9 @@ public abstract class InputFieldValueStringAdapterBase<VALUEVO> {
 							}
 							break;
 						case FLOAT:
-							Float floatValue = getFloatValue(value);
+							Double floatValue = getFloatValue(value);
 							if (floatValue != null) {
-								return CommonUtil.formatFloat(floatValue, getDecimalSeparator());
+								return CommonUtil.formatDouble(floatValue, getDecimalSeparator());
 							}
 							break;
 						case DATE:

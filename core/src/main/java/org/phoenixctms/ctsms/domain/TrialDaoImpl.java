@@ -110,7 +110,7 @@ public class TrialDaoImpl
 		subQuery.setProjection(Projections.id());
 		subQuery.add(Restrictions.eqProperty("trial.id", "trial0.id"));
 		if (withChargeOnly) {
-			subQuery.add(Restrictions.gt("charge", 0.0f));
+			subQuery.add(Restrictions.gt("charge", 0.0d));
 		}
 		trialCriteria.add(Subqueries.exists(subQuery));
 		CriteriaUtil.applyPSFVO(criteriaMap, psf);

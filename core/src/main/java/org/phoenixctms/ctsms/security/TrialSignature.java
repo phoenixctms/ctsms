@@ -1,5 +1,6 @@
 package org.phoenixctms.ctsms.security;
 
+import java.io.Serializable;
 import java.sql.Timestamp;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -29,9 +30,18 @@ public class TrialSignature extends EntitySignature {
 	// TRIAL_SIGNATURE: without the repeat index of eCRF field status entries
 	// TRIAL_SIGNATURE_V2: with it
 	// TRIAL_SIGNATURE_V3: with the visits of inquiries and the visit of inquiry values
-	public final static SignatureModule MODULE = SignatureModule.TRIAL_SIGNATURE_V3;
+	// TRIAL_SIGNATURE_V4: same fields, decimals (reimbursements, charges, amounts, field values) are signed as double instead of float
+	public final static SignatureModule MODULE = SignatureModule.TRIAL_SIGNATURE_V4;
 
-	public static class V2 extends TrialSignature {
+	public static class V3 extends TrialSignature {
+
+		@Override
+		protected Serializable toSignedValue(Serializable value) {
+			return toFloatValue(super.toSignedValue(value));
+		}
+	}
+
+	public static class V2 extends V3 {
 
 		@Override
 		protected boolean isFieldOmitted(Class graph, String field) {
@@ -80,6 +90,8 @@ public class TrialSignature extends EntitySignature {
 			case TRIAL_SIGNATURE_V2:
 				return V2.class;
 			case TRIAL_SIGNATURE_V3:
+				return V3.class;
+			case TRIAL_SIGNATURE_V4:
 				return TrialSignature.class;
 			default:
 				throw new IllegalArgumentException("no trial signature: " + module);
@@ -87,7 +99,8 @@ public class TrialSignature extends EntitySignature {
 	}
 
 	public static boolean isTrialSignature(SignatureModule module) {
-		return SignatureModule.TRIAL_SIGNATURE.equals(module) || SignatureModule.TRIAL_SIGNATURE_V2.equals(module) || SignatureModule.TRIAL_SIGNATURE_V3.equals(module);
+		return SignatureModule.TRIAL_SIGNATURE.equals(module) || SignatureModule.TRIAL_SIGNATURE_V2.equals(module) || SignatureModule.TRIAL_SIGNATURE_V3.equals(module)
+				|| SignatureModule.TRIAL_SIGNATURE_V4.equals(module);
 	}
 
 	public static byte[] sign(Trial trial, Timestamp now, StringBuilder comment) throws Exception {

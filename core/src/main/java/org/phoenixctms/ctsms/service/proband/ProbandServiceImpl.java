@@ -490,7 +490,7 @@ public class ProbandServiceImpl
 			}
 		}
 		if (medicationIn.getDoseValue() != null) {
-			if (medicationIn.getDoseValue() <= 0.0f) {
+			if (medicationIn.getDoseValue() <= 0.0d) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.MEDICATION_DOSE_VALUE_LESS_THAN_OR_EQUAL_ZERO);
 			}
 			if (CommonUtil.isEmptyString(medicationIn.getDoseUnit())) {
@@ -552,7 +552,7 @@ public class ProbandServiceImpl
 			}
 		}
 		if (PaymentMethod.VOUCHER.equals(moneyTransferIn.getMethod())) {
-			if (moneyTransferIn.getAmount() < 0.0f) {
+			if (moneyTransferIn.getAmount() < 0.0d) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.MONEY_TRANSFER_AMOUNT_NEGATIVE);
 			}
 		} else {

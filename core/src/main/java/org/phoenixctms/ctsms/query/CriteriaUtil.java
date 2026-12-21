@@ -856,7 +856,7 @@ public final class CriteriaUtil {
 			} catch (NumberFormatException e) {
 			}
 			//FLOAT_HASH:
-			Float flt = CommonUtil.parseFloat(value, CoreUtil.getUserContext().getDecimalSeparator());
+			Double flt = CommonUtil.parseDouble(value, CoreUtil.getUserContext().getDecimalSeparator());
 			if (flt != null) {
 				addHashForSearchContains(junction, filterCriteria, propertyName, CryptoUtil.hashForSearchFilter(flt));
 			}

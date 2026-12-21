@@ -463,7 +463,7 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		newEcrf.setDisabled(false);
 		newEcrf.setEnableBrowserFieldCalculation(true);
 		newEcrf.setRepeatable(true);
-		newEcrf.setCharge(0.0f);
+		newEcrf.setCharge(0.0d);
 		repeatableEcrf = trialService.addEcrf(auth, newEcrf);
 		Assert.assertTrue(repeatableEcrf.getRepeatable(), "eCRF " + repeatableEcrf.getUniqueName() + " repeatable:");
 		ECRFFieldInVO newEcrfField = new ECRFFieldInVO();

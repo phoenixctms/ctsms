@@ -59,9 +59,18 @@ public class EcrfSignature extends EntitySignature {
 	// (the field names and values of every field value are signed, also empty ones), signatures are verified with the fields of their module.
 	// ECRF_SIGNATURE: the time value of a field is not signed
 	// ECRF_SIGNATURE_V2: with the time value
-	public final static SignatureModule MODULE = SignatureModule.ECRF_SIGNATURE_V2;
+	// ECRF_SIGNATURE_V3: same fields, the float value is signed as double instead of float
+	public final static SignatureModule MODULE = SignatureModule.ECRF_SIGNATURE_V3;
 
-	public static class V1 extends EcrfSignature {
+	public static class V2 extends EcrfSignature {
+
+		@Override
+		protected Serializable toSignedValue(Serializable value) {
+			return toFloatValue(super.toSignedValue(value));
+		}
+	}
+
+	public static class V1 extends V2 {
 
 		@Override
 		protected boolean isFieldOmitted(Class graph, String field) {
@@ -119,6 +128,8 @@ public class EcrfSignature extends EntitySignature {
 			case ECRF_SIGNATURE:
 				return V1.class;
 			case ECRF_SIGNATURE_V2:
+				return V2.class;
+			case ECRF_SIGNATURE_V3:
 				return EcrfSignature.class;
 			default:
 				throw new IllegalArgumentException("no eCRF signature: " + module);
@@ -126,7 +137,7 @@ public class EcrfSignature extends EntitySignature {
 	}
 
 	public static boolean isEcrfSignature(SignatureModule module) {
-		return SignatureModule.ECRF_SIGNATURE.equals(module) || SignatureModule.ECRF_SIGNATURE_V2.equals(module);
+		return SignatureModule.ECRF_SIGNATURE.equals(module) || SignatureModule.ECRF_SIGNATURE_V2.equals(module) || SignatureModule.ECRF_SIGNATURE_V3.equals(module);
 	}
 
 	public static byte[] sign(ECRFStatusEntry statusEntry, Timestamp now, StringBuilder comment, ECRFFieldValueDao ecrfFieldValueDao,

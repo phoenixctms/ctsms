@@ -21,7 +21,7 @@ public class ProbandListEntryTagValueInVOInputFieldValueEqualsAdapter extends In
 	}
 
 	@Override
-	protected Float getAFloat(ProbandListEntryTagValueInVO a) {
+	protected Double getAFloat(ProbandListEntryTagValueInVO a) {
 		return a.getFloatValue();
 	}
 
@@ -83,7 +83,7 @@ public class ProbandListEntryTagValueInVOInputFieldValueEqualsAdapter extends In
 	}
 
 	@Override
-	protected Float getBFloat(InputFieldValue b) {
+	protected Double getBFloat(InputFieldValue b) {
 		return b.getFloatValue();
 	}
 

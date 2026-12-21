@@ -9,6 +9,7 @@ import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.math.BigDecimal;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
@@ -48,6 +49,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.DoubleStream;
 
 import javax.imageio.ImageIO;
 
@@ -1191,6 +1193,31 @@ public final class CommonUtil {
 		return sdf.format(date);
 	}
 
+	/**
+	 * The sum of the decimal numbers as they are written. The binary sum of 0.1 and 0.2 is 0.30000000000000004.
+	 */
+	public static double addDecimals(double... values) {
+		BigDecimal result = BigDecimal.ZERO;
+		for (int i = 0; i < values.length; i++) {
+			if (Double.isNaN(values[i]) || Double.isInfinite(values[i])) {
+				return DoubleStream.of(values).sum();
+			}
+			result = result.add(BigDecimal.valueOf(values[i]));
+		}
+		return result.doubleValue();
+	}
+
+	/**
+	 * The product of the decimal numbers as they are written, see {@link #addDecimals(double...)}.
+	 */
+	public static double multiplyDecimals(double a, double b) {
+		double result = a * b;
+		if (Double.isNaN(result) || Double.isInfinite(result)) {
+			return result;
+		}
+		return BigDecimal.valueOf(a).multiply(BigDecimal.valueOf(b)).doubleValue();
+	}
+
 	public static String formatDecimal(String decimalValue, String userDecimalSeparator) {
 		if (decimalValue != null && userDecimalSeparator != null && userDecimalSeparator.length() > 0) {
 			return decimalValue.replace('.', userDecimalSeparator.charAt(0));
@@ -1367,7 +1394,7 @@ public final class CommonUtil {
 			case FLOAT:
 			case FLOAT_HASH:
 				if (criterion.getFloatValue() != null) {
-					return formatFloat(criterion.getFloatValue(), userDecimalSeparator);
+					return formatDouble(criterion.getFloatValue(), userDecimalSeparator);
 				} else {
 					return emptyValue;
 				}
@@ -1422,7 +1449,7 @@ public final class CommonUtil {
 			case FLOAT:
 			case FLOAT_HASH:
 				if (criterion.getFloatValue() != null) {
-					return formatFloat(criterion.getFloatValue(), userDecimalSeparator);
+					return formatDouble(criterion.getFloatValue(), userDecimalSeparator);
 				} else {
 					return NO_SELECTION_VALUE;
 				}
@@ -2772,7 +2799,7 @@ public final class CommonUtil {
 				if (value == null || emptyValue.equals(value)) {
 					criterion.setFloatValue(null);
 				} else {
-					criterion.setFloatValue(parseFloat(value, userDecimalSeparator));
+					criterion.setFloatValue(parseDouble(value, userDecimalSeparator));
 				}
 				break;
 			case LONG:
@@ -2840,7 +2867,7 @@ public final class CommonUtil {
 				if (value == null || NO_SELECTION_VALUE.equals(value)) {
 					criterion.setFloatValue(null);
 				} else {
-					criterion.setFloatValue(parseFloat(value, userDecimalSeparator));
+					criterion.setFloatValue(parseDouble(value, userDecimalSeparator));
 				}
 				break;
 			case LONG:

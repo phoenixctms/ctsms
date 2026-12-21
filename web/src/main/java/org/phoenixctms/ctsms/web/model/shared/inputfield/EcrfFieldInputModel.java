@@ -136,7 +136,7 @@ public class EcrfFieldInputModel extends InputModel {
 	}
 
 	@Override
-	public Float getFloatValue() {
+	public Double getFloatValue() {
 		return ecrfFieldValue == null ? null : ecrfFieldValue.getFloatValue();
 	}
 
@@ -520,7 +520,7 @@ public class EcrfFieldInputModel extends InputModel {
 	}
 
 	@Override
-	public void setFloatValue(Float value) {
+	public void setFloatValue(Double value) {
 		if (ecrfFieldValue != null) {
 			ecrfFieldValue.setFloatValue(value);
 		}

@@ -23,7 +23,7 @@ public class ProbandListEntryTagValueInVOStringAdapter extends InputFieldValueSt
 	}
 
 	@Override
-	protected Float getFloatValue(ProbandListEntryTagValueInVO value) {
+	protected Double getFloatValue(ProbandListEntryTagValueInVO value) {
 		return value.getFloatValue();
 	}
 

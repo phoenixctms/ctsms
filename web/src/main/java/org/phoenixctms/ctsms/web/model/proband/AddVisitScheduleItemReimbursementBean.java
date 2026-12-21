@@ -18,7 +18,7 @@ import org.phoenixctms.ctsms.web.util.WebUtil;
 public class AddVisitScheduleItemReimbursementBean extends AddReimbursementBeanBase {
 
 	private VisitScheduleItemOutVO visitScheduleItem;
-	private float visitReimbursementAmount;
+	private double visitReimbursementAmount;
 	private int visitScheduleItemCount;
 	private final static boolean ALIQUOT_VISIT_REIMBURSEMENT = false;
 
@@ -92,8 +92,8 @@ public class AddVisitScheduleItemReimbursementBean extends AddReimbursementBeanB
 	protected void initSpecificSets(boolean reset) {
 		super.initSpecificSets(reset);
 		if (reset) {
-			visitReimbursementAmount = 0.0f;
-			reimbursementAmount = 0.0f;
+			visitReimbursementAmount = 0.0d;
+			reimbursementAmount = 0.0d;
 			if (visitScheduleItem != null && visitScheduleItem.getVisit() != null) {
 				visitReimbursementAmount = visitScheduleItem.getVisit().getReimbursement();
 				reimbursementAmount = visitReimbursementAmount;
@@ -115,7 +115,7 @@ public class AddVisitScheduleItemReimbursementBean extends AddReimbursementBeanB
 			if (visitScheduleItemCount > 1) {
 				reimbursementAmount = reimbursementAmount / (visitScheduleItemCount);
 			}
-			addReimbursement = reimbursementAmount > 0.0f;
+			addReimbursement = reimbursementAmount > 0.0d;
 		}
 	}
 

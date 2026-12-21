@@ -101,7 +101,7 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 		}
 
 		@Override
-		protected Float getFloatValue(ECRFFieldValueOutVO value) {
+		protected Double getFloatValue(ECRFFieldValueOutVO value) {
 			return value.getFloatValue();
 		}
 

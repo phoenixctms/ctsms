@@ -279,8 +279,8 @@ public class InputFieldServiceImpl
 	}
 
 	private void checkFloatLimits(InputFieldInVO inputFieldIn) throws ServiceException {
-		Float lowerLimit = inputFieldIn.getFloatLowerLimit();
-		Float upperLimit = inputFieldIn.getFloatUpperLimit();
+		Double lowerLimit = inputFieldIn.getFloatLowerLimit();
+		Double upperLimit = inputFieldIn.getFloatUpperLimit();
 		if (lowerLimit != null && upperLimit != null && lowerLimit > upperLimit) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_MIN_FLOAT_LIMIT_GREATER_THAN_MAX_FLOAT_LIMIT);
 		}

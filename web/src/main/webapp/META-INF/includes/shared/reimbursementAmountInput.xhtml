@@ -79,7 +79,7 @@
 							disabled="#{!reimbursementBean.addTravelExpense}"
 							label="#{probandlabels.money_transfer_distance}"
 							styleClass="ctsms-control-float">
-							<f:converter converterId="ctsms.Float" />
+							<f:converter converterId="ctsms.Double" />
 							<p:ajax event="keyup" process="@this,moneyTransferTravelOneWay"
 								update="moneyTransferTravelExpenseAmount"
 								listener="#{reimbursementBean.handleDistanceOneWayChange}" />
@@ -130,7 +130,7 @@
 						disabled="#{!reimbursementBean.addTravelExpense}"
 						label="#{probandlabels.money_transfer_travel_expense_amount}"
 						styleClass="ctsms-control-float">
-						<f:converter converterId="ctsms.Float" />
+						<f:converter converterId="ctsms.Double" />
 						<p:ajax />
 					</p:inputText>
 					<p:tooltip rendered="#{enableTooltips}"
@@ -217,7 +217,7 @@
 						disabled="#{!reimbursementBean.addTicketExpense}"
 						label="#{probandlabels.money_transfer_ticket_expense_amount}"
 						styleClass="ctsms-control-float">
-						<f:converter converterId="ctsms.Float" />
+						<f:converter converterId="ctsms.Double" />
 						<p:ajax />
 					</p:inputText>
 					<p:tooltip rendered="#{enableTooltips}"
@@ -290,7 +290,7 @@
 						disabled="#{!reimbursementBean.addAccommodationExpense}"
 						label="#{probandlabels.money_transfer_accommodation_expense_amount}"
 						styleClass="ctsms-control-float">
-						<f:converter converterId="ctsms.Float" />
+						<f:converter converterId="ctsms.Double" />
 						<p:ajax />
 					</p:inputText>
 					<p:tooltip rendered="#{enableTooltips}"
@@ -346,7 +346,7 @@
 						disabled="#{!reimbursementBean.addReimbursement}"
 						label="#{probandlabels.money_transfer_reimbursement_amount}"
 						styleClass="ctsms-control-float">
-						<f:converter converterId="ctsms.Float" />
+						<f:converter converterId="ctsms.Double" />
 						<p:ajax />
 					</p:inputText>
 					<p:tooltip rendered="#{enableTooltips}"
@@ -380,7 +380,7 @@
 						value="#{reimbursementBean.in.amount}" required="true"
 						label="#{probandlabels.money_transfer_amount}"
 						styleClass="ctsms-control-float">
-						<f:converter converterId="ctsms.Float" />
+						<f:converter converterId="ctsms.Double" />
 						<p:ajax />
 					</p:inputText>
 					<p:tooltip rendered="#{enableTooltips}" for="moneyTransferAmount">

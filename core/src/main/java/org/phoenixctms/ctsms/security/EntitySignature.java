@@ -87,6 +87,12 @@ public abstract class EntitySignature extends GraphEnumerator {
 		return date;
 	}
 
+	// decimals were stored as REAL up to database version 010901052. The signatures of that time contain the serialized Float,
+	// so the classes of their module literals have to sign a decimal in that form
+	protected static Serializable toFloatValue(Serializable value) {
+		return value instanceof Double ? (Serializable) Float.valueOf(((Double) value).floatValue()) : value;
+	}
+
 	private static Serializable entityToSerializable(Class entityClass, Object entity) {
 		if (entityClass != null && entity != null) {
 			if (Inventory.class.isAssignableFrom(entityClass)) {
@@ -206,6 +212,7 @@ public abstract class EntitySignature extends GraphEnumerator {
 				case TRIAL_SIGNATURE:
 				case TRIAL_SIGNATURE_V2:
 				case TRIAL_SIGNATURE_V3:
+				case TRIAL_SIGNATURE_V4:
 					if (signature.getVerified()) {
 						if (signature.getValid()) {
 							return L10nUtil.getMessage(MessageCodes.TRIAL_SIGNATURE_VALID_DESCRIPTION, DefaultMessages.TRIAL_SIGNATURE_VALID_DESCRIPTION,
@@ -222,6 +229,7 @@ public abstract class EntitySignature extends GraphEnumerator {
 					}
 				case ECRF_SIGNATURE:
 				case ECRF_SIGNATURE_V2:
+				case ECRF_SIGNATURE_V3:
 					if (signature.getVerified()) {
 						if (signature.getValid()) {
 							return L10nUtil.getMessage(MessageCodes.ECRF_SIGNATURE_VALID_DESCRIPTION, DefaultMessages.ECRF_SIGNATURE_VALID_DESCRIPTION,
@@ -383,7 +391,12 @@ public abstract class EntitySignature extends GraphEnumerator {
 	}
 
 	private final Serializable getValue(Object entity, ArrayList<Object> indexesKeys) throws Exception {
-		return entityToSerializable(returnType, getValueOf(entity, indexesKeys));
+		return toSignedValue(entityToSerializable(returnType, getValueOf(entity, indexesKeys)));
+	}
+
+	// hook for the classes of former module literals
+	protected Serializable toSignedValue(Serializable value) {
+		return value;
 	}
 
 	@Override

@@ -28,7 +28,7 @@ public class EcrfRowProcessor extends RowProcessor {
 	private final static String DEFAULT_PROBAND_GROUP_DESCRIPTION = "";
 	private final static boolean DEFAULT_PROBAND_GROUP_RANDOMIZE = false;
 	private final static String DEFAULT_VISIT_TYPE_NAME_L10N_KEY = "screening";
-	private final static float DEFAULT_VISIT_REIMBURSEMENT = 0.0f;
+	private final static double DEFAULT_VISIT_REIMBURSEMENT = 0.0d;
 	private final static String DEFAULT_VISIT_DESCRIPTION = "";
 	private final static String SHEET_NAME = "ecrfs";
 	private final static int NAME_COLUMN_INDEX = 0;
@@ -308,7 +308,7 @@ public class EcrfRowProcessor extends RowProcessor {
 		ecrfIn.setProbandListStatusId(getProbandListStatusTypeId(getEnrollmentStatus(values)));
 		// sheets written before the column was there: not repeatable
 		ecrfIn.setRepeatable(Boolean.parseBoolean(getRepeatable(values)));
-		ecrfIn.setCharge(CommonUtil.isEmptyString(getCharge(values)) ? 0.0f : Float.parseFloat(getCharge(values)));
+		ecrfIn.setCharge(CommonUtil.isEmptyString(getCharge(values)) ? 0.0d : Double.parseDouble(getCharge(values)));
 		ECRFOutVO ecrfVO = trialService.addUpdateEcrf(context.getAuth(), ecrfIn,
 				((XlsImporter) context.getImporter()).getEcrfFieldRowProcessor().getEcrfFields(name, revision));
 		jobOutput.println("ecrf '" + ecrfVO.getUniqueName() + "' " + (ecrfVO.getVersion() > 0l ? "updated" : "created"));

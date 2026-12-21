@@ -33,7 +33,7 @@ public class InputFieldValueVOStringAdapter extends InputFieldValueStringAdapter
 	}
 
 	@Override
-	protected Float getFloatValue(InputFieldValueVO value) {
+	protected Double getFloatValue(InputFieldValueVO value) {
 		return value.getFloatValue();
 	}
 

@@ -202,7 +202,7 @@ public abstract class InputModel extends InputFieldOutVOConfigBase {
 		return fieldColor != null ? WebUtil.colorToStyleClass(fieldColor) : null;
 	}
 
-	public abstract Float getFloatValue();
+	public abstract Double getFloatValue();
 
 	protected FileContentInVO getFileValue() {
 		return null;
@@ -830,7 +830,7 @@ public abstract class InputModel extends InputFieldOutVOConfigBase {
 		allowTypes = null;
 	}
 
-	public abstract void setFloatValue(Float value);
+	public abstract void setFloatValue(Double value);
 
 	protected abstract void setInkValue(String value) throws UnsupportedEncodingException;
 

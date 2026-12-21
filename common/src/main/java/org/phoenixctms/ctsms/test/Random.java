@@ -57,9 +57,13 @@ public class Random {
 		return null;
 	}
 
-	public float getRandomFloat(Float lowerLimit, Float upperLimit) {
-		float lower = (lowerLimit == null ? 0f : lowerLimit.floatValue());
-		return lower + random.nextFloat() * ((upperLimit == null ? Float.MAX_VALUE : upperLimit.longValue()) - lower);
+	// random values within the limits, with the 7 digits of a float where the limits allow it, for readable demo data
+	public double getRandomDouble(Double lowerLimit, Double upperLimit) {
+		double lower = (lowerLimit == null ? 0d : lowerLimit.doubleValue());
+		double upper = (upperLimit == null ? Float.MAX_VALUE : upperLimit.doubleValue());
+		double value = Math.min(lower + random.nextDouble() * (upper - lower), upper);
+		double readable = Double.parseDouble(Float.toString((float) value));
+		return readable >= lower && readable <= upper ? readable : value;
 	}
 
 	public long getRandomLong(Long lowerLimit, Long upperLimit) {
