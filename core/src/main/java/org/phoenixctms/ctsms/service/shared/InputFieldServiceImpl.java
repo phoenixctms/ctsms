@@ -1542,6 +1542,7 @@ public class InputFieldServiceImpl
 		User user = CoreUtil.getUser();
 		CoreUtil.modifyVersion(originalUnit, unit, now, user);
 		unitDao.update(unit);
+		CoreUtil.getUserContext().voMapClear(); // the field is cached with the original unit
 		InputFieldUnitOutVO result = unitDao.toInputFieldUnitOutVO(unit);
 		ServiceUtil.logSystemMessage(unit.getField(), result.getField(), now, user, SystemMessageCodes.INPUT_FIELD_UNIT_UPDATED, result, original, this.getJournalEntryDao());
 		result.setMissingPdfGlyphs(PDFGlyphCheck.getMissingCharacters(modifiedUnit.getName()));
