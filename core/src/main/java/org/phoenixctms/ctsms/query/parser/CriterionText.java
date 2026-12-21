@@ -1018,7 +1018,7 @@ final class CriterionText {
 				case FLOAT:
 				case FLOAT_HASH:
 					if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber()) {
-						criterion.setFloatValue(element.getAsFloat());
+						criterion.setFloatValue(element.getAsDouble());
 					} else {
 						setRawValue(criterion, property, jsonString(element), catalog);
 					}
