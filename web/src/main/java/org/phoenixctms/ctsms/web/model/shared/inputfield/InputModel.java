@@ -678,7 +678,7 @@ public abstract class InputModel extends InputFieldOutVOConfigBase {
 		return getInputFieldUnits().size() > 1;
 	}
 
-	public final ArrayList<SelectItem> getUnits() {
+	public final ArrayList<SelectItem> getUnitItems() {
 		Collection<LightInputFieldUnitOutVO> units = getInputFieldUnits();
 		ArrayList<SelectItem> result = new ArrayList<SelectItem>(units.size());
 		Iterator<LightInputFieldUnitOutVO> it = units.iterator();
