@@ -51,6 +51,21 @@ public class InputFieldUnitBean extends ManagedBeanBase {
 		}
 	}
 
+	private static Long getNextPosition(Long inputFieldId) {
+		long position = CommonUtil.LIST_INITIAL_POSITION;
+		if (inputFieldId != null) {
+			try {
+				for (InputFieldUnitOutVO unit : WebUtil.getServiceLocator().getInputFieldService().getUnitList(WebUtil.getAuthentication(), inputFieldId, null, null)) {
+					position = Math.max(position, unit.getPosition() + 1L);
+				}
+			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			} catch (AuthenticationException e) {
+				WebUtil.publishException(e);
+			}
+		}
+		return position;
+	}
+
 	public static void initUnitDefaultValues(InputFieldUnitInVO in, Long inputFieldId) {
 		if (in != null) {
 			in.setFieldId(inputFieldId);
@@ -61,7 +76,7 @@ public class InputFieldUnitBean extends ManagedBeanBase {
 					DefaultSettings.INPUT_FIELD_UNIT_LOCALIZED_PRESET));
 			in.setName(null);
 			in.setValue(null);
-			in.setPosition(null);
+			in.setPosition(getNextPosition(inputFieldId));
 			in.setLongLowerLimit(null);
 			in.setLongUpperLimit(null);
 			in.setFloatLowerLimit(null);
