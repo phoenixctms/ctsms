@@ -31,6 +31,24 @@ public class BundleControl extends Control {
 		}
 	}
 
+	/**
+	 * The bundles are per language: a locale with a script (e.g. sr-Latn, see CommonUtil.localeFromString) uses the
+	 * bundles of the same locale without the script.
+	 */
+	private static Locale withoutScript(Locale locale) {
+		return locale == null || locale.getScript().isEmpty() ? locale : new Locale(locale.getLanguage(), locale.getCountry(), locale.getVariant());
+	}
+
+	@Override
+	public java.util.List<Locale> getCandidateLocales(String baseName, Locale locale) {
+		return super.getCandidateLocales(baseName, withoutScript(locale));
+	}
+
+	@Override
+	public String toBundleName(String baseName, Locale locale) {
+		return super.toBundleName(baseName, withoutScript(locale));
+	}
+
 	@Override
 	public Locale getFallbackLocale(String baseName, Locale locale) {
 		if (baseName == null) {
@@ -67,7 +85,7 @@ public class BundleControl extends Control {
 		ArrayList<PropertyResourceBundle> layers = getPropertiesLayers(toResourceName(toBundleName(baseName, locale), BUNDLE_EXTENSION), loader, reload);
 		BundleOverlayProvider provider = overlayProvider;
 		if (provider != null) {
-			String overlay = provider.getOverlay(baseName, locale);
+			String overlay = provider.getOverlay(baseName, withoutScript(locale)); // newBundle is also called directly (own keys check)
 			if (overlay != null) {
 				layers.add(new PropertyResourceBundle(new StringReader(overlay)));
 			}

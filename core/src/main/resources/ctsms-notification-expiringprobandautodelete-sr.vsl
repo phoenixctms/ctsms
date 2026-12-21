@@ -1,0 +1,32 @@
+Poštovani člane centra $proband_department,
+
+Ovo je obaveštenje o sledećem događaju:
+
+   $type
+
+   • Ispitanik:                  #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+   • Centar ispitanika:          $proband_department
+   • Kategorija ispitanika:      $proband_category
+
+   • Brisanje zakazano:          $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
+
+   • Vreme poslednje izmene:     $proband_modifiedtimestamp
+   • Poslednju izmenu izvršio:   #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
+
+
+Bez informisanog pristanka ispitanika, uklanjanje zapisa je neophodno radi zaštite podataka o ličnosti, kako bi se zaštitili osetljivi podaci ispitanika i uklonili podaci na osnovu kojih se može utvrditi njegov identitet. Zbog toga se brisanje ne može poništiti.
+
+Molimo Vas da se pripremite i/ili preduzmete odgovarajuće mere.
+
+Hvala!
+
+Ovo je e-poruka koju je sistem automatski generisao $generated_on; njen sadržaj u međuvremenu može biti zastareo. Ne odgovarajte na ovu poruku.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanca: $instance_name
