@@ -199,6 +199,9 @@
 		id="cryptoVersionUpgrader"
 		class="org.phoenixctms.ctsms.executable.migration.CryptoVersionUpgrader" />
 	<bean
+		id="encryptedValueUpgrader"
+		class="org.phoenixctms.ctsms.executable.migration.EncryptedValueUpgrader" />
+	<bean
 		id="encryptedStringHashReindexLauncher"
 		class="org.phoenixctms.ctsms.executable.migration.EncryptedStringHashReindexLauncher">
 		<property

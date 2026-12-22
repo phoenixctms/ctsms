@@ -6,11 +6,14 @@ import java.security.Signature;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.Set;
 import java.util.TreeMap;
 
 import org.apache.commons.lang3.builder.ReflectionToStringBuilder;
@@ -33,6 +36,7 @@ import org.phoenixctms.ctsms.domain.ProbandContactParticulars;
 import org.phoenixctms.ctsms.domain.Staff;
 import org.phoenixctms.ctsms.domain.Trial;
 import org.phoenixctms.ctsms.domain.User;
+import org.phoenixctms.ctsms.enumeration.SignatureModule;
 import org.phoenixctms.ctsms.util.Accessor;
 import org.phoenixctms.ctsms.util.AssociationPath;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -53,6 +57,19 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
 
 public abstract class EntitySignature extends GraphEnumerator {
 
+	/**
+	 * The signatures made of the encrypted first name, last name and date of birth of a proband as stored (see
+	 * {@link #entityToSerializable}): encrypting these values again, even with the same key, makes them invalid. A module
+	 * that does not sign them in this form does not belong here.
+	 */
+	public final static Set<SignatureModule> CIPHERTEXT_MODULES = Collections.unmodifiableSet(EnumSet.of(
+			SignatureModule.TRIAL_SIGNATURE,
+			SignatureModule.TRIAL_SIGNATURE_V2,
+			SignatureModule.TRIAL_SIGNATURE_V3,
+			SignatureModule.TRIAL_SIGNATURE_V4,
+			SignatureModule.ECRF_SIGNATURE,
+			SignatureModule.ECRF_SIGNATURE_V2,
+			SignatureModule.ECRF_SIGNATURE_V3));
 	private final static String PROPERTY_ASSOCIATION_PATH_SEPARATOR = AssociationPath.ASSOCIATION_PATH_SEPARATOR;
 	private final static boolean PROPERTY_LOWER_CASE_FIELD_NAMES = false;
 	private final static MethodTransfilter PROPERTY_METHOD_TRANSFILTER = MethodTransfilter.getVoMethodTransfilter(PROPERTY_LOWER_CASE_FIELD_NAMES);

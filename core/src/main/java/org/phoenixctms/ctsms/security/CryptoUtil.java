@@ -3,6 +3,7 @@ package org.phoenixctms.ctsms.security;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.ObjectInputFilter;
 import java.io.OutputStream;
 import java.io.Serializable;
 import java.nio.ByteBuffer;
@@ -21,6 +22,7 @@ import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Arrays;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -29,7 +31,6 @@ import java.util.concurrent.atomic.AtomicLong;
 import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
 import javax.crypto.CipherInputStream;
-import javax.crypto.CipherOutputStream;
 import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.KeyGenerator;
 import javax.crypto.Mac;
@@ -37,6 +38,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.ShortBufferException;
 import javax.crypto.interfaces.PBEKey;
+import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
@@ -90,7 +92,18 @@ public final class CryptoUtil {
 	private static final String PASSWORD_UNLOCK_PURPOSE = "ctsms password unlock";
 	private static final String JWT_KEY_PURPOSE = "ctsms jwt key";
 	private static final String SYMMETRIC_ALGORITHM = "AES";
+	/**
+	 * External files, and all values from before {@link #SYMMETRIC_ALGORITHM_VALUE_MODE}: not authenticated.
+	 */
 	private static final String SYMMETRIC_ALGORITHM_MODE = SYMMETRIC_ALGORITHM + "/CBC/PKCS5Padding";
+	/**
+	 * What values in the database are written in: a changed value, or one of another key, is not decrypted.
+	 */
+	private static final String SYMMETRIC_ALGORITHM_VALUE_MODE = SYMMETRIC_ALGORITHM + "/GCM/NoPadding";
+	// the length of the IV stored with a value tells its mode: 12 bytes GCM, 16 bytes (the AES block) CBC
+	static final int VALUE_IV_LENGTH = 12;
+	public static final int LEGACY_VALUE_IV_LENGTH = 16;
+	private static final int VALUE_TAG_LENGTH = 128;
 	static final int SYMMETRIC_KEY_LENGTH = 128;
 	private static final int SALT_LENGTH = 16;
 	private static final String ASYMMETRIC_ALGORITHM = "RSA";
@@ -503,7 +516,7 @@ public final class CryptoUtil {
 	static DepartmentPasswordKey decryptDepartmentPasswordKey(Password password, String plainPassword, PasswordKeys keys, Department department) throws Exception {
 		byte[] departmentSalt = department != null ? department.getDepartmentPasswordSalt() : null;
 		if (password.getCryptoVersion() == CRYPTO_VERSION_LEGACY) {
-			return getDepartmentPasswordKey(departmentSalt, (String) CoreUtil.deserialize(decrypt(getDecryptionCipher(password.getDepartmentPasswordIv(),
+			return getDepartmentPasswordKey(departmentSalt, (String) deserializeValue(decrypt(getDecryptionCipher(password.getDepartmentPasswordIv(),
 					createLegacyPBEKey(password.getDepartmentPasswordSalt(), plainPassword)), password.getEncryptedDepartmentPassword())));
 		}
 		checkCryptoVersion(password.getCryptoVersion());
@@ -577,7 +590,7 @@ public final class CryptoUtil {
 		byte[] plain = decrypt(getDecryptionCipher(password.getPasswordIv(),
 				key.getWrappingKey(password.getCryptoVersion(), DEPARTMENT_USER_PASSWORD_PURPOSE, password.getPasswordSalt())), password.getEncryptedPassword());
 		if (password.getCryptoVersion() == CRYPTO_VERSION_LEGACY) {
-			return new Object[] { CoreUtil.deserialize(plain), null };
+			return new Object[] { deserializeValue(plain), null };
 		}
 		return new Object[] { new String(plain, MasterKey.LENGTH, plain.length - MasterKey.LENGTH, StandardCharsets.UTF_8),
 				new MasterKey(Arrays.copyOf(plain, MasterKey.LENGTH)) };
@@ -630,7 +643,7 @@ public final class CryptoUtil {
 	}
 
 	private static String decryptLegacyOtpSecret(Password password, String plainPassword) throws Exception {
-		return (String) CoreUtil.deserialize(decrypt(getDecryptionCipher(password.getOtpSecretIv(), createLegacyPBEKey(password.getOtpSecretSalt(), plainPassword)),
+		return (String) deserializeValue(decrypt(getDecryptionCipher(password.getOtpSecretIv(), createLegacyPBEKey(password.getOtpSecretSalt(), plainPassword)),
 				password.getEncryptedOtpSecret()));
 	}
 
@@ -779,7 +792,7 @@ public final class CryptoUtil {
 
 	public static String decryptUnlockPassword(PasswordUnlock unlock, String key) throws Exception {
 		if (unlock.getCryptoVersion() == CRYPTO_VERSION_LEGACY) {
-			return (String) CoreUtil.deserialize(decrypt(getDecryptionCipher(unlock.getIv(), createLegacyPBEKey(unlock.getSalt(), key)), unlock.getEncryptedPassword()));
+			return (String) deserializeValue(decrypt(getDecryptionCipher(unlock.getIv(), createLegacyPBEKey(unlock.getSalt(), key)), unlock.getEncryptedPassword()));
 		}
 		checkCryptoVersion(unlock.getCryptoVersion());
 		return new String(decrypt(getDecryptionCipher(unlock.getIv(),
@@ -794,16 +807,16 @@ public final class CryptoUtil {
 		return new CipherInputStream(inputStream, getDecryptionCipher(iv, departmentKey));
 	}
 
-	public static CipherOutputStream createEncryptionStream(byte[] iv, OutputStream outputStream) throws Exception {
-		return new CipherOutputStream(outputStream, getEncryptionCipher(iv));
-	}
-
+	/**
+	 * For external files only, which stay AES-CBC: they are read as a stream, and AES-GCM gives out nothing before the
+	 * whole file is read. The MD5 in the database tells a changed file.
+	 */
 	public static CipherStream createEncryptionStream(OutputStream outputStream) throws Exception {
-		return new CipherStream(outputStream, getEncryptionCipher());
+		return createEncryptionStream(getDepartmentKey(), outputStream);
 	}
 
 	public static CipherStream createEncryptionStream(SecretKey departmentKey, OutputStream outputStream) throws Exception {
-		return new CipherStream(outputStream, getEncryptionCipher(departmentKey));
+		return new CipherStream(outputStream, getStreamEncryptionCipher(departmentKey));
 	}
 
 	public static KeyPair createKeyPair() throws NoSuchAlgorithmException {
@@ -882,16 +895,53 @@ public final class CryptoUtil {
 	}
 
 	public static Object decryptValue(byte[] iv, byte[] encryptedValue) throws Exception {
-		return CoreUtil.deserialize(decrypt(iv, encryptedValue));
+		return deserializeValue(decrypt(iv, encryptedValue));
+	}
+
+	public static Object decryptValue(byte[] iv, SecretKey departmentKey, byte[] encryptedValue) throws Exception {
+		return deserializeValue(decrypt(iv, departmentKey, encryptedValue));
+	}
+
+	/**
+	 * Whether a value is stored in the AES-CBC format of before AES-GCM.
+	 */
+	public static boolean isLegacyValue(byte[] iv) {
+		return iv != null && iv.length == LEGACY_VALUE_IV_LENGTH;
+	}
+
+	/**
+	 * The types {@link #encryptValue} stores, nothing else is deserialized: a String (not a class to the filter), a Date
+	 * or a byte array.
+	 */
+	private static ObjectInputFilter.Status checkValueClass(ObjectInputFilter.FilterInfo info) {
+		Class<?> valueClass = info.serialClass();
+		if (valueClass == null) {
+			return ObjectInputFilter.Status.UNDECIDED;
+		}
+		return isValueClass(valueClass) ? ObjectInputFilter.Status.ALLOWED : ObjectInputFilter.Status.REJECTED;
+	}
+
+	private static boolean isValueClass(Class<?> valueClass) {
+		return String.class.equals(valueClass) || Date.class.equals(valueClass) || byte[].class.equals(valueClass);
+	}
+
+	/**
+	 * A value that could not be read again is refused when it is stored.
+	 */
+	private static byte[] serializeValue(Serializable value) throws IOException {
+		if (value != null && !isValueClass(value.getClass())) {
+			throw new IllegalArgumentException("unsupported type of an encrypted value: " + value.getClass().getName());
+		}
+		return CoreUtil.serialize(value);
+	}
+
+	public static Object deserializeValue(byte[] plainText) throws IOException, ClassNotFoundException {
+		return CoreUtil.deserialize(plainText, CryptoUtil::checkValueClass);
 	}
 
 	public static CipherText encrypt(byte[] plainText) throws Exception {
 		Cipher cipher = getEncryptionCipher();
 		return new CipherText(cipher.getIV(), encrypt(cipher, plainText));
-	}
-
-	private static byte[] encrypt(byte[] iv, byte[] plainText) throws Exception {
-		return encrypt(getEncryptionCipher(iv), plainText);
 	}
 
 	public static CipherText encrypt(SecretKey departmentKey, byte[] plainText) throws Exception {
@@ -919,13 +969,8 @@ public final class CryptoUtil {
 		return null;
 	}
 
-	private static byte[] encryptValue(byte[] iv, Serializable value) throws Exception {
-		return encrypt(iv, CoreUtil.serialize(value));
-	}
-
 	public static CipherText encryptValue(Serializable value) throws Exception {
-		Cipher cipher = getEncryptionCipher();
-		return new CipherText(cipher.getIV(), encrypt(cipher, CoreUtil.serialize(value)));
+		return encrypt(serializeValue(value));
 	}
 
 	private static Cipher getDecryptionCipher(byte[] iv) throws Exception {
@@ -933,6 +978,11 @@ public final class CryptoUtil {
 	}
 
 	private static Cipher getDecryptionCipher(byte[] iv, SecretKey key) throws Exception {
+		if (iv.length == VALUE_IV_LENGTH) {
+			Cipher cipher = Cipher.getInstance(SYMMETRIC_ALGORITHM_VALUE_MODE);
+			cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(VALUE_TAG_LENGTH, iv));
+			return cipher;
+		}
 		Cipher cipher = Cipher.getInstance(SYMMETRIC_ALGORITHM_MODE);
 		IvParameterSpec spec = new IvParameterSpec(iv);
 		cipher.init(Cipher.DECRYPT_MODE, key, spec);
@@ -955,18 +1005,18 @@ public final class CryptoUtil {
 		return getEncryptionCipher(getDepartmentKey());
 	}
 
-	private static Cipher getEncryptionCipher(byte[] iv) throws Exception {
-		return getEncryptionCipher(iv, getDepartmentKey());
-	}
-
-	private static Cipher getEncryptionCipher(byte[] iv, SecretKey key) throws Exception {
-		Cipher cipher = Cipher.getInstance(SYMMETRIC_ALGORITHM_MODE);
-		IvParameterSpec spec = new IvParameterSpec(iv);
-		cipher.init(Cipher.ENCRYPT_MODE, key, spec);
+	/**
+	 * For values in the database. The nonce is always a new random one: using one twice with a key breaks AES-GCM.
+	 */
+	private static Cipher getEncryptionCipher(SecretKey key) throws Exception {
+		byte[] iv = new byte[VALUE_IV_LENGTH];
+		RANDOM.nextBytes(iv);
+		Cipher cipher = Cipher.getInstance(SYMMETRIC_ALGORITHM_VALUE_MODE);
+		cipher.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(VALUE_TAG_LENGTH, iv));
 		return cipher;
 	}
 
-	private static Cipher getEncryptionCipher(SecretKey key) throws Exception {
+	private static Cipher getStreamEncryptionCipher(SecretKey key) throws Exception {
 		Cipher cipher = Cipher.getInstance(SYMMETRIC_ALGORITHM_MODE);
 		cipher.init(Cipher.ENCRYPT_MODE, key);
 		return cipher;
@@ -1107,7 +1157,7 @@ public final class CryptoUtil {
 	}
 
 	public static byte[] hashForSearch(SecretKey departmentKey, byte[] plainText) throws Exception {
-		Object value = CoreUtil.deserialize(plainText);
+		Object value = deserializeValue(plainText);
 		if (value instanceof String) {
 			return hashForSearchFromText(departmentKey, (String) value);
 		}

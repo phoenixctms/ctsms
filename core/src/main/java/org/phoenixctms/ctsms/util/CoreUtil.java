@@ -8,6 +8,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.ObjectInputFilter;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.PrintWriter;
@@ -343,8 +344,18 @@ public final class CoreUtil implements ApplicationContextAware {
 	}
 
 	public static Object deserialize(byte[] serialized) throws IOException, ClassNotFoundException {
+		return deserialize(serialized, null);
+	}
+
+	/**
+	 * @param filter the classes allowed, null for no restriction
+	 */
+	public static Object deserialize(byte[] serialized, ObjectInputFilter filter) throws IOException, ClassNotFoundException {
 		ByteArrayInputStream buffer = new ByteArrayInputStream(serialized);
 		ObjectInputStream objectStream = new ObjectInputStream(buffer);
+		if (filter != null) {
+			objectStream.setObjectInputFilter(filter);
+		}
 		Object value = objectStream.readObject();
 		objectStream.close();
 		buffer.close();

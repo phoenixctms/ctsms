@@ -1,8 +1,10 @@
 package org.phoenixctms.ctsms.executable.migration;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -10,6 +12,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
+
+import javax.crypto.SecretKey;
 
 import org.hibernate.LockMode;
 import org.phoenixctms.ctsms.domain.Department;
@@ -37,7 +41,14 @@ import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
 
 /**
- * Stores the department keys, the private keys of the users and all their passwords (the current one and the earlier
+ * The crypto upgrade: one task for everything that is stored again when the algorithms change. The steps run in this
+ * order, each leaves out what is done already, so the task is started again after a failure:
+ * <ol>
+ * <li>department keys, private keys and passwords in the current crypto version</li>
+ * <li>(the signatures have to be recreated here, before the next step: they are made of encrypted values)</li>
+ * <li>the encrypted values of the database, see {@link EncryptedValueUpgrader}</li>
+ * </ol>
+ * The first step stores the department keys, the private keys of the users and all their passwords (the current one and the earlier
  * ones, with their authenticator secrets) in the current crypto version (see CryptoUtil.CRYPTO_VERSION). The users'
  * passwords are not needed: the department password opens all of them, and it is read from the secret store. Without
  * this task a password is stored again when its user logs in, the earlier passwords of a user never.
@@ -50,6 +61,7 @@ public class CryptoVersionUpgrader {
 	private static final class DepartmentResult {
 
 		private DepartmentPasswordKey key;
+		private SecretKey departmentKey;
 		private ArrayList<Long> userIds = new ArrayList<Long>();
 		private long updated;
 		private final AtomicLong privateKeys = new AtomicLong();
@@ -68,6 +80,8 @@ public class CryptoVersionUpgrader {
 	private PasswordUnlockDao passwordUnlockDao;
 	@Autowired
 	private PlatformTransactionManager transactionManager;
+	@Autowired
+	private EncryptedValueUpgrader encryptedValueUpgrader;
 	private JobOutput jobOutput;
 
 	public CryptoVersionUpgrader() {
@@ -119,18 +133,21 @@ public class CryptoVersionUpgrader {
 			return ids;
 		});
 		long updated = 0l;
+		// of the departments whose password is at hand
+		HashMap<Long, SecretKey> departmentKeys = new HashMap<Long, SecretKey>();
 		ExecutorService executor = Executors.newFixedThreadPool(threads);
 		try {
 			Iterator<Long> it = departmentIds.iterator();
 			while (it.hasNext()) {
 				Long departmentId = it.next();
 				try {
-					updated += upgradeDepartment(departmentId, plainDepartmentPassword, executor);
+					updated += upgradeDepartment(departmentId, plainDepartmentPassword, departmentKeys, executor);
 				} catch (Exception e) {
 					// rolled back: the department stays as it was (its users are upgraded when they log in), the others go on
 					jobOutput.println("department id " + departmentId + ": not upgraded: " + e);
 				}
 			}
+			updated += encryptedValueUpgrader.upgrade(departmentKeys, executor);
 		} finally {
 			executor.shutdownNow();
 			executor.awaitTermination(1, TimeUnit.HOURS);
@@ -148,7 +165,8 @@ public class CryptoVersionUpgrader {
 		return SecretStore.getSecret(name);
 	}
 
-	private long upgradeDepartment(Long departmentId, String plainDepartmentPassword, ExecutorService executor) throws Exception {
+	private long upgradeDepartment(Long departmentId, String plainDepartmentPassword, Map<Long, SecretKey> departmentKeys, ExecutorService executor)
+			throws Exception {
 		// the department, under the lock a department password change takes:
 		DepartmentResult result = inTransaction(() -> {
 			Department department = departmentDao.load(departmentId, LockMode.PESSIMISTIC_WRITE);
@@ -173,6 +191,7 @@ public class CryptoVersionUpgrader {
 				departmentDao.update(department);
 				departmentResult.updated++;
 			}
+			departmentResult.departmentKey = CryptoUtil.getDepartmentKey(CryptoUtil.decryptDepartmentKey(department, departmentResult.key));
 			Iterator<User> usersIt = department.getUsers().iterator();
 			while (usersIt.hasNext()) {
 				departmentResult.userIds.add(usersIt.next().getId());
@@ -184,6 +203,7 @@ public class CryptoVersionUpgrader {
 		if (result == null) {
 			return 0l;
 		}
+		departmentKeys.put(departmentId, result.departmentKey);
 		// the private key and the passwords (each a slow derivation) of every user, under the lock of the user:
 		ArrayList<Future<Long>> futures = new ArrayList<Future<Long>>(result.userIds.size());
 		Iterator<Long> userIdsIt = result.userIds.iterator();
@@ -323,5 +343,6 @@ public class CryptoVersionUpgrader {
 
 	public void setJobOutput(JobOutput jobOutput) {
 		this.jobOutput = jobOutput;
+		encryptedValueUpgrader.setJobOutput(jobOutput);
 	}
 }
