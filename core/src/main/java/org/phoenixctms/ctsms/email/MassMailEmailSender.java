@@ -72,7 +72,7 @@ import org.phoenixctms.ctsms.excel.VisitScheduleExcelWriter;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.pdf.PDFImprinter;
 import org.phoenixctms.ctsms.pdf.ProbandLetterPDFPainter;
-import org.phoenixctms.ctsms.security.CipherStream;
+import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.util.AssociationPath;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -846,12 +846,9 @@ public class MassMailEmailSender extends EmailSender<MassMail, MassMailRecipient
 			ByteArrayOutputStream buffer = new ByteArrayOutputStream();
 			mimeMessage.writeTo(buffer);
 			recipient.setMimeMessageSize(buffer.size());
-			buffer.reset();
-			CipherStream cipherStream = CryptoUtil.createEncryptionStream(buffer);
-			recipient.setMimeMessageDataIv(cipherStream.getIv());
-			mimeMessage.writeTo(cipherStream);
-			cipherStream.close();
-			recipient.setEncryptedMimeMessageData(buffer.toByteArray());
+			CipherText cipherText = CryptoUtil.encrypt(buffer.toByteArray());
+			recipient.setMimeMessageDataIv(cipherText.getIv());
+			recipient.setEncryptedMimeMessageData(cipherText.getCipherText());
 			recipient.setMimeMessageTimestamp(CommonUtil.dateToTimestamp(now));
 		} else {
 			recipient.setMimeMessageSize(0l);
