@@ -23,6 +23,7 @@ import java.security.spec.X509EncodedKeySpec;
 import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -91,6 +92,8 @@ public final class CryptoUtil {
 	private static final String DEPARTMENT_USER_PASSWORD_PURPOSE = "ctsms department user password";
 	private static final String PASSWORD_UNLOCK_PURPOSE = "ctsms password unlock";
 	private static final String JWT_KEY_PURPOSE = "ctsms jwt key";
+	private static final String SEARCH_HASH_PURPOSE = "ctsms search hash";
+	private static final String SEARCH_HASH_ALGORITHM = "HmacSHA256";
 	private static final String SYMMETRIC_ALGORITHM = "AES";
 	/**
 	 * External files, and all values from before {@link #SYMMETRIC_ALGORITHM_VALUE_MODE}: not authenticated.
@@ -956,19 +959,6 @@ public final class CryptoUtil {
 		return Arrays.copyOf(cipherText, ctLength);
 	}
 
-	private static byte[] encryptHashForSearch(byte[] md5Hash) throws Exception {
-		return encryptHashForSearch(getDepartmentKey(), md5Hash);
-	}
-
-	private static byte[] encryptHashForSearch(SecretKey key, byte[] md5Hash) throws Exception {
-		if (Settings.getBoolean(SettingCodes.HASH_FOR_SEARCH, Bundle.SETTINGS, DefaultSettings.HASH_FOR_SEARCH)) {
-			Cipher cipher = Cipher.getInstance("AES/ECB/NoPadding");
-			cipher.init(Cipher.ENCRYPT_MODE, key);
-			return cipher.doFinal(md5Hash);
-		}
-		return null;
-	}
-
 	public static CipherText encryptValue(Serializable value) throws Exception {
 		return encrypt(serializeValue(value));
 	}
@@ -1028,13 +1018,6 @@ public final class CryptoUtil {
 		return md5.digest();
 	}
 
-	private static byte[] getMD5DigestForSearch(byte[] plainText) throws NoSuchAlgorithmException {
-		if (Settings.getBoolean(SettingCodes.HASH_FOR_SEARCH, Bundle.SETTINGS, DefaultSettings.HASH_FOR_SEARCH)) {
-			return getMD5Digest(plainText);
-		}
-		return null;
-	}
-
 	private static PrivateKey getPrivateKey() throws Exception {
 		return CoreUtil.getUserContext().getPrivateKey();
 	}
@@ -1049,18 +1032,6 @@ public final class CryptoUtil {
 
 	public static PublicKey getPublicKey(byte[] publicKey) throws Exception {
 		return KeyFactory.getInstance(ASYMMETRIC_ALGORITHM).generatePublic(new X509EncodedKeySpec(publicKey));
-	}
-
-	private static byte[] hashForSearch(byte[] plainText) throws Exception {
-		return encryptHashForSearch(getMD5DigestForSearch(plainText));
-	}
-
-	private static byte[] hashForSearchValue(Serializable value) throws Exception {
-		return hashForSearch(CoreUtil.serialize(value));
-	}
-
-	private static byte[] hashForSearchValue(SecretKey departmentKey, Serializable value) throws Exception {
-		return encryptHashForSearch(departmentKey, getMD5DigestForSearch(CoreUtil.serialize(value)));
 	}
 
 	private static CommonUtil.WordSubstringMatchMode getHashForSearchWordSubstringMatchMode() {
@@ -1100,68 +1071,112 @@ public final class CryptoUtil {
 		return variants;
 	}
 
-	private static byte[] hashForSearchFromText(String text) throws Exception {
-		if (CommonUtil.isEmptyString(text)) {
-			return hashForSearchValue(null);
+	/**
+	 * Makes the tokens of a search hash: HMAC-SHA256 over the column and the serialized value, cut to 16 bytes. Its key
+	 * comes from the department key, so a token tells nothing without it, not even that two columns have the same value.
+	 */
+	private static final class SearchTokenizer {
+
+		private final Mac mac;
+		private final byte[] column;
+
+		private SearchTokenizer(SecretKey departmentKey, SearchHashColumn column) throws NoSuchAlgorithmException, InvalidKeyException {
+			mac = Mac.getInstance(SEARCH_HASH_ALGORITHM);
+			mac.init(new SecretKeySpec(hkdf(departmentKey.getEncoded(), null, SEARCH_HASH_PURPOSE, HKDF_HASH_LENGTH), SEARCH_HASH_ALGORITHM));
+			this.column = column.getQualifiedName().getBytes(StandardCharsets.UTF_8);
 		}
-		List<String> substrings = getHashForSearchWordSubstrings(text);
-		if (substrings.isEmpty()) {
-			return hashForSearchValue(text);
+
+		private byte[] getSerializedToken(byte[] serialized) {
+			mac.update(column);
+			// ends the name of the column
+			mac.update((byte) 0);
+			return Arrays.copyOf(mac.doFinal(serialized), SearchHashColumn.TOKEN_LENGTH);
 		}
-		// Leading block = exact full-string digest so EQ can use position(? in col) = 1
-		ByteArrayOutputStream out = new ByteArrayOutputStream();
-		byte[] exactHash = hashForSearchValue(text);
-		if (exactHash != null) {
-			out.write(exactHash, 0, exactHash.length);
+
+		private byte[] getToken(Serializable value) throws IOException {
+			return getSerializedToken(CoreUtil.serialize(value));
 		}
-		for (String substring : substrings) {
-			byte[] hash = hashForSearchValue(substring);
-			if (hash != null && (exactHash == null || !Arrays.equals(hash, exactHash))) {
-				out.write(hash, 0, hash.length);
+
+		private byte[] getTextHash(String text) throws IOException {
+			ByteArrayOutputStream out = new ByteArrayOutputStream();
+			if (CommonUtil.isEmptyString(text)) {
+				out.writeBytes(getToken(null));
+			} else {
+				// Leading block = token of the whole text, so EQ can use position(? in col) = 1
+				byte[] exact = getToken(text);
+				out.writeBytes(exact);
+				Iterator<String> it = getHashForSearchWordSubstrings(text).iterator();
+				while (it.hasNext()) {
+					byte[] token = getToken(it.next());
+					if (!Arrays.equals(token, exact)) {
+						out.writeBytes(token);
+					}
+				}
 			}
+			return close(out);
 		}
-		return out.size() > 0 ? out.toByteArray() : null;
-	}
 
-	private static byte[] hashForSearchFromText(SecretKey departmentKey, String text) throws Exception {
-		if (CommonUtil.isEmptyString(text)) {
-			return hashForSearchValue(departmentKey, null);
+		private static byte[] close(ByteArrayOutputStream out) {
+			out.writeBytes(SearchHashColumn.FORMAT_SUFFIX);
+			return out.toByteArray();
 		}
-		List<String> substrings = getHashForSearchWordSubstrings(text);
-		if (substrings.isEmpty()) {
-			return hashForSearchValue(departmentKey, text);
-		}
-		ByteArrayOutputStream out = new ByteArrayOutputStream();
-		byte[] exactHash = hashForSearchValue(departmentKey, text);
-		if (exactHash != null) {
-			out.write(exactHash, 0, exactHash.length);
-		}
-		for (String substring : substrings) {
-			byte[] hash = hashForSearchValue(departmentKey, substring);
-			if (hash != null && (exactHash == null || !Arrays.equals(hash, exactHash))) {
-				out.write(hash, 0, hash.length);
+
+		private byte[] getHash(Object value, byte[] serialized) throws IOException {
+			if (value instanceof String) {
+				return getTextHash((String) value);
 			}
+			ByteArrayOutputStream out = new ByteArrayOutputStream();
+			out.writeBytes(getSerializedToken(serialized));
+			return close(out);
 		}
-		return out.size() > 0 ? out.toByteArray() : null;
 	}
 
-	public static byte[] hashForSearch(Serializable value) throws Exception {
-		if (value instanceof String) {
-			return hashForSearchFromText((String) value);
-		}
-		return hashForSearchValue(value);
+	public static boolean isHashForSearch() {
+		return Settings.getBoolean(SettingCodes.HASH_FOR_SEARCH, Bundle.SETTINGS, DefaultSettings.HASH_FOR_SEARCH);
 	}
 
-	public static byte[] hashForSearchFilter(Serializable value) throws Exception {
-		return hashForSearchValue(value);
+	/**
+	 * Whether a search hash is one of before (AES-ECB of MD5 digests), see SearchHashColumn.getLegacySql.
+	 */
+	public static boolean isLegacySearchHash(byte[] hash) {
+		return hash != null && hash.length % SearchHashColumn.TOKEN_LENGTH == 0;
 	}
 
-	public static byte[] hashForSearch(SecretKey departmentKey, byte[] plainText) throws Exception {
-		Object value = deserializeValue(plainText);
-		if (value instanceof String) {
-			return hashForSearchFromText(departmentKey, (String) value);
+	/**
+	 * The search hash to store with an encrypted value: the token of the value, for a text followed by those of its word
+	 * substrings, and a byte for the format.
+	 *
+	 * @return null if there are no search hashes (hash_for_search)
+	 */
+	public static byte[] hashForSearch(SearchHashColumn column, Serializable value) throws Exception {
+		return isHashForSearch() ? new SearchTokenizer(getDepartmentKey(), column).getHash(value, CoreUtil.serialize(value)) : null;
+	}
+
+	/**
+	 * @param plainText the serialized value
+	 */
+	public static byte[] hashForSearch(SecretKey departmentKey, SearchHashColumn column, byte[] plainText) throws Exception {
+		return isHashForSearch() ? new SearchTokenizer(departmentKey, column).getHash(deserializeValue(plainText), plainText) : null;
+	}
+
+	/**
+	 * The token to search the hashes of a column for.
+	 */
+	public static byte[] hashForSearchFilter(SearchHashColumn column, Serializable value) throws Exception {
+		return isHashForSearch() ? new SearchTokenizer(getDepartmentKey(), column).getToken(value) : null;
+	}
+
+	/**
+	 * The token to search the hashes of before for, the same for all columns. They are stored again by dbtool -ucv, or when
+	 * the value is saved.
+	 */
+	public static byte[] legacyHashForSearchFilter(Serializable value) throws Exception {
+		if (isHashForSearch()) {
+			Cipher cipher = Cipher.getInstance("AES/ECB/NoPadding");
+			cipher.init(Cipher.ENCRYPT_MODE, getDepartmentKey());
+			return cipher.doFinal(getMD5Digest(CoreUtil.serialize(value)));
 		}
-		return encryptHashForSearch(departmentKey, getMD5DigestForSearch(plainText));
+		return null;
 	}
 
 	public static byte[] verifyMD5(byte[] data, String md5) throws NoSuchAlgorithmException, IOException {

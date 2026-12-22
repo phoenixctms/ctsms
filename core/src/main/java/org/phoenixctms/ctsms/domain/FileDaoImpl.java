@@ -27,6 +27,7 @@ import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.security.VerifyMD5InputStream;
 import org.phoenixctms.ctsms.security.reencrypt.DataReEncrypter;
 import org.phoenixctms.ctsms.security.reencrypt.FieldReEncrypter;
@@ -254,6 +255,11 @@ public class FileDaoImpl
 			}
 
 			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.FILE_FILE_NAME;
+			}
+
+			@Override
 			protected void setHash(File item, byte[] hash) {
 				item.setFileNameHash(hash);
 			}
@@ -286,6 +292,11 @@ public class FileDaoImpl
 			}
 
 			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.FILE_TITLE;
+			}
+
+			@Override
 			protected void setHash(File item, byte[] hash) {
 				item.setTitleHash(hash);
 			}
@@ -315,6 +326,11 @@ public class FileDaoImpl
 			@Override
 			protected void setEncrypted(File item, byte[] cipherText) {
 				item.setEncryptedComment(cipherText);
+			}
+
+			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.FILE_COMMENT;
 			}
 
 			@Override
@@ -386,7 +402,7 @@ public class FileDaoImpl
 					CipherText cipherText = CryptoUtil.encryptValue(source.getFileName());
 					target.setFileNameIv(cipherText.getIv());
 					target.setEncryptedFileName(cipherText.getCipherText());
-					target.setFileNameHash(CryptoUtil.hashForSearch(source.getFileName()));
+					target.setFileNameHash(CryptoUtil.hashForSearch(SearchHashColumn.FILE_FILE_NAME, source.getFileName()));
 				}
 			} catch (Exception e) {
 				throw new RuntimeException(e);
@@ -517,13 +533,13 @@ public class FileDaoImpl
 					CipherText cipherText = CryptoUtil.encryptValue(source.getTitle());
 					target.setTitleIv(cipherText.getIv());
 					target.setEncryptedTitle(cipherText.getCipherText());
-					target.setTitleHash(CryptoUtil.hashForSearch(source.getTitle()));
+					target.setTitleHash(CryptoUtil.hashForSearch(SearchHashColumn.FILE_TITLE, source.getTitle()));
 				}
 				if (copyIfNull || source.getComment() != null) {
 					CipherText cipherText = CryptoUtil.encryptValue(source.getComment());
 					target.setCommentIv(cipherText.getIv());
 					target.setEncryptedComment(cipherText.getCipherText());
-					target.setCommentHash(CryptoUtil.hashForSearch(source.getComment()));
+					target.setCommentHash(CryptoUtil.hashForSearch(SearchHashColumn.FILE_COMMENT, source.getComment()));
 				}
 			} catch (Exception e) {
 				throw new RuntimeException(e);
@@ -658,19 +674,19 @@ public class FileDaoImpl
 					CipherText cipherText = CryptoUtil.encryptValue(source.getTitle());
 					target.setTitleIv(cipherText.getIv());
 					target.setEncryptedTitle(cipherText.getCipherText());
-					target.setTitleHash(CryptoUtil.hashForSearch(source.getTitle()));
+					target.setTitleHash(CryptoUtil.hashForSearch(SearchHashColumn.FILE_TITLE, source.getTitle()));
 				}
 				if (copyIfNull || source.getComment() != null) {
 					CipherText cipherText = CryptoUtil.encryptValue(source.getComment());
 					target.setCommentIv(cipherText.getIv());
 					target.setEncryptedComment(cipherText.getCipherText());
-					target.setCommentHash(CryptoUtil.hashForSearch(source.getComment()));
+					target.setCommentHash(CryptoUtil.hashForSearch(SearchHashColumn.FILE_COMMENT, source.getComment()));
 				}
 				if (copyIfNull || source.getFileName() != null) {
 					CipherText cipherText = CryptoUtil.encryptValue(source.getFileName());
 					target.setFileNameIv(cipherText.getIv());
 					target.setEncryptedFileName(cipherText.getCipherText());
-					target.setFileNameHash(CryptoUtil.hashForSearch(source.getFileName()));
+					target.setFileNameHash(CryptoUtil.hashForSearch(SearchHashColumn.FILE_FILE_NAME, source.getFileName()));
 				}
 			} catch (Exception e) {
 				throw new RuntimeException(e);
@@ -736,7 +752,7 @@ public class FileDaoImpl
 					CipherText cipherText = CryptoUtil.encryptValue(source.getFileName());
 					target.setFileNameIv(cipherText.getIv());
 					target.setEncryptedFileName(cipherText.getCipherText());
-					target.setFileNameHash(CryptoUtil.hashForSearch(source.getFileName()));
+					target.setFileNameHash(CryptoUtil.hashForSearch(SearchHashColumn.FILE_FILE_NAME, source.getFileName()));
 				}
 			} catch (Exception e) {
 				throw new RuntimeException(e);

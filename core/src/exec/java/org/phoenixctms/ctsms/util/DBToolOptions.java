@@ -364,7 +364,7 @@ public final class DBToolOptions {
 		tasks.addOption(
 				registerTaskOption(UPGRADE_CRYPTO_VERSION_OPT, "upgrade_crypto_version",
 						"(migration) store the department keys, private keys and passwords of all departments with the current key derivation, and the encrypted"
-								+ " values of the database with authenticated encryption; the department"
+								+ " values of the database with authenticated encryption and their search hashes with a keyed hash per column; the department"
 								+ " passwords are read from the secrets " + DEFAULT_DEPARTMENT_PASSWORD_SECRET + ", departments without one are skipped. With -"
 								+ DEPARTMENT_L10N_KEY_OPT + " only that department, its password from -" + DEPARTMENT_PASSWORD_OPT + " if given",
 						0, LockId.DEFAULT_LOCK_ID, LockId.DEPARTMENT_PASSWORD_LOCK_ID));

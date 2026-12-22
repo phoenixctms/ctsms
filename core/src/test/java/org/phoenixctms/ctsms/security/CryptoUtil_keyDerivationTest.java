@@ -138,7 +138,7 @@ public class CryptoUtil_keyDerivationTest {
 	/**
 	 * The bundles Spring sets in the application.
 	 */
-	static void setBundles() throws Exception {
+	public static void setBundles() throws Exception {
 		Constructor<Settings> settings = Settings.class.getDeclaredConstructor();
 		settings.setAccessible(true);
 		settings.newInstance().setSettingsBundleBasename("ctsms-settings");

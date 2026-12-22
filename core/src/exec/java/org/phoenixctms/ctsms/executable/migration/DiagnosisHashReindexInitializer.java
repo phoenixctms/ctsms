@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.phoenixctms.ctsms.domain.Diagnosis;
 import org.phoenixctms.ctsms.domain.DiagnosisDao;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class DiagnosisHashReindexInitializer extends EncryptedStringHashReindexInitializer<Diagnosis, DiagnosisDao> {
@@ -25,6 +26,6 @@ public class DiagnosisHashReindexInitializer extends EncryptedStringHashReindexI
 	@Override
 	protected List<StringHashField<Diagnosis>> getStringHashFields() {
 		return Arrays.asList(
-				encryptedStringField("commentHash", Diagnosis::getCommentIv, Diagnosis::getEncryptedComment, Diagnosis::getCommentHash, Diagnosis::setCommentHash));
+				encryptedStringField(SearchHashColumn.DIAGNOSIS_COMMENT, Diagnosis::getCommentIv, Diagnosis::getEncryptedComment, Diagnosis::getCommentHash, Diagnosis::setCommentHash));
 	}
 }

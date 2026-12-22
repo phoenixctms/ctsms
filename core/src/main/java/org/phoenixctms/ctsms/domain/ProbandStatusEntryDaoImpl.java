@@ -18,6 +18,7 @@ import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.security.reencrypt.FieldReEncrypter;
 import org.phoenixctms.ctsms.security.reencrypt.ReEncrypter;
 import org.phoenixctms.ctsms.vo.PSFVO;
@@ -55,6 +56,11 @@ public class ProbandStatusEntryDaoImpl
 			@Override
 			protected void setEncrypted(ProbandStatusEntry item, byte[] cipherText) {
 				item.setEncryptedComment(cipherText);
+			}
+
+			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.PROBAND_STATUS_ENTRY_COMMENT;
 			}
 
 			@Override
@@ -253,7 +259,7 @@ public class ProbandStatusEntryDaoImpl
 				CipherText cipherText = CryptoUtil.encryptValue(source.getComment());
 				target.setCommentIv(cipherText.getIv());
 				target.setEncryptedComment(cipherText.getCipherText());
-				target.setCommentHash(CryptoUtil.hashForSearch(source.getComment()));
+				target.setCommentHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_STATUS_ENTRY_COMMENT, source.getComment()));
 			}
 		} catch (Exception e) {
 			throw new RuntimeException(e);
@@ -308,7 +314,7 @@ public class ProbandStatusEntryDaoImpl
 				CipherText cipherText = CryptoUtil.encryptValue(source.getComment());
 				target.setCommentIv(cipherText.getIv());
 				target.setEncryptedComment(cipherText.getCipherText());
-				target.setCommentHash(CryptoUtil.hashForSearch(source.getComment()));
+				target.setCommentHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_STATUS_ENTRY_COMMENT, source.getComment()));
 			}
 		} catch (Exception e) {
 			throw new RuntimeException(e);

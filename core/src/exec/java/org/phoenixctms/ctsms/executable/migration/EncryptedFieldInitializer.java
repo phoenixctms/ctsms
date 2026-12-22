@@ -8,6 +8,7 @@ import org.phoenixctms.ctsms.domain.DepartmentDao;
 import org.phoenixctms.ctsms.domain.KeyPair;
 import org.phoenixctms.ctsms.domain.KeyPairDao;
 import org.phoenixctms.ctsms.domain.UserDao;
+import org.phoenixctms.ctsms.executable.DepartmentManager;
 import org.phoenixctms.ctsms.security.Authenticator;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.service.user.UserService;
@@ -16,6 +17,7 @@ import org.phoenixctms.ctsms.util.JobOutput;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
 
 public abstract class EncryptedFieldInitializer {
 
@@ -28,11 +30,13 @@ public abstract class EncryptedFieldInitializer {
 	private UserService userService;
 	@Autowired
 	private KeyPairDao keyPairDao;
+	@Autowired
+	private PlatformTransactionManager transactionManager;
 	private Authenticator authenticator;
 
 	protected void authenticate(AuthenticationVO auth) throws Exception {
 		UserOutVO userVO = userService.getUser(auth, userDao.searchUniqueName(auth.getUsername()).getId(), null, null, null);
-		authenticator.authenticate(auth, false);
+		DepartmentManager.authenticate(transactionManager, authenticator, auth);
 		UserContext context = CoreUtil.getUserContext();
 		Department department = departmentDao.load(userVO.getDepartment().getId());
 		context.setDepartmentKey(CryptoUtil.getDepartmentKey(CryptoUtil.decryptDepartmentKey(department, context.getPlainDepartmentPassword())));

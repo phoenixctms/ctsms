@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.phoenixctms.ctsms.domain.ProbandListStatusEntry;
 import org.phoenixctms.ctsms.domain.ProbandListStatusEntryDao;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class ProbandListStatusEntryHashReindexInitializer extends EncryptedStringHashReindexInitializer<ProbandListStatusEntry, ProbandListStatusEntryDao> {
@@ -25,7 +26,7 @@ public class ProbandListStatusEntryHashReindexInitializer extends EncryptedStrin
 	@Override
 	protected List<StringHashField<ProbandListStatusEntry>> getStringHashFields() {
 		return Arrays.asList(
-				encryptedStringField("reasonHash", ProbandListStatusEntry::getReasonIv, ProbandListStatusEntry::getEncryptedReason, ProbandListStatusEntry::getReasonHash,
+				encryptedStringField(SearchHashColumn.PROBAND_LIST_STATUS_ENTRY_REASON, ProbandListStatusEntry::getReasonIv, ProbandListStatusEntry::getEncryptedReason, ProbandListStatusEntry::getReasonHash,
 						ProbandListStatusEntry::setReasonHash));
 	}
 }

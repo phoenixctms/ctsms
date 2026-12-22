@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.phoenixctms.ctsms.domain.ProbandContactParticulars;
 import org.phoenixctms.ctsms.domain.ProbandContactParticularsDao;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -29,19 +30,19 @@ public class ProbandContactParticularsHashReindexInitializer extends EncryptedSt
 	@Override
 	protected List<StringHashField<ProbandContactParticulars>> getStringHashFields() {
 		return Arrays.asList(
-				encryptedStringField("firstNameHash", ProbandContactParticulars::getFirstNameIv, ProbandContactParticulars::getEncryptedFirstName,
+				encryptedStringField(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_FIRST_NAME, ProbandContactParticulars::getFirstNameIv, ProbandContactParticulars::getEncryptedFirstName,
 						ProbandContactParticulars::getFirstNameHash, ProbandContactParticulars::setFirstNameHash),
-				encryptedStringField("lastNameHash", ProbandContactParticulars::getLastNameIv, ProbandContactParticulars::getEncryptedLastName,
+				encryptedStringField(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_LAST_NAME, ProbandContactParticulars::getLastNameIv, ProbandContactParticulars::getEncryptedLastName,
 						ProbandContactParticulars::getLastNameHash, ProbandContactParticulars::setLastNameHash),
-				encryptedStringField("firstNameNormalizedHash", ProbandContactParticulars::getFirstNameIv, ProbandContactParticulars::getEncryptedFirstName,
+				encryptedStringField(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_FIRST_NAME_NORMALIZED, ProbandContactParticulars::getFirstNameIv, ProbandContactParticulars::getEncryptedFirstName,
 						ProbandContactParticulars::getFirstNameNormalizedHash, ProbandContactParticulars::setFirstNameNormalizedHash,
 						CommonUtil::normalizeFirstName),
-				encryptedStringField("lastNameNormalizedHash", ProbandContactParticulars::getLastNameIv, ProbandContactParticulars::getEncryptedLastName,
+				encryptedStringField(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_LAST_NAME_NORMALIZED, ProbandContactParticulars::getLastNameIv, ProbandContactParticulars::getEncryptedLastName,
 						ProbandContactParticulars::getLastNameNormalizedHash, ProbandContactParticulars::setLastNameNormalizedHash,
 						CommonUtil::normalizeLastName),
-				encryptedStringField("citizenshipHash", ProbandContactParticulars::getCitizenshipIv, ProbandContactParticulars::getEncryptedCitizenship,
+				encryptedStringField(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_CITIZENSHIP, ProbandContactParticulars::getCitizenshipIv, ProbandContactParticulars::getEncryptedCitizenship,
 						ProbandContactParticulars::getCitizenshipHash, ProbandContactParticulars::setCitizenshipHash),
-				encryptedStringField("commentHash", ProbandContactParticulars::getCommentIv, ProbandContactParticulars::getEncryptedComment,
+				encryptedStringField(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_COMMENT, ProbandContactParticulars::getCommentIv, ProbandContactParticulars::getEncryptedComment,
 						ProbandContactParticulars::getCommentHash, ProbandContactParticulars::setCommentHash));
 	}
 }

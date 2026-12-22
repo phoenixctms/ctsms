@@ -41,6 +41,7 @@ import org.phoenixctms.ctsms.query.QueryUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.security.reencrypt.DataReEncrypter;
 import org.phoenixctms.ctsms.security.reencrypt.FieldReEncrypter;
 import org.phoenixctms.ctsms.security.reencrypt.ReEncrypter;
@@ -175,6 +176,11 @@ public class ProbandDaoImpl
 			}
 
 			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.PROBAND_CONTACT_PARTICULARS_FIRST_NAME;
+			}
+
+			@Override
 			protected void setHash(Proband item, byte[] hash) {
 				item.getPersonParticulars().setFirstNameHash(hash);
 			}
@@ -182,6 +188,7 @@ public class ProbandDaoImpl
 			@Override
 			protected void setExtra(Proband item, SecretKey newDepartmentKey, byte[] plainText) throws Exception {
 				item.getPersonParticulars().setFirstNameNormalizedHash(CryptoUtil.hashForSearch(newDepartmentKey,
+						SearchHashColumn.PROBAND_CONTACT_PARTICULARS_FIRST_NAME_NORMALIZED,
 						CoreUtil.serialize(CommonUtil.normalizeFirstName((String) CoreUtil.deserialize(plainText)))));
 			}
 
@@ -213,6 +220,11 @@ public class ProbandDaoImpl
 			}
 
 			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.PROBAND_CONTACT_PARTICULARS_LAST_NAME;
+			}
+
+			@Override
 			protected void setHash(Proband item, byte[] hash) {
 				item.getPersonParticulars().setLastNameHash(hash);
 			}
@@ -221,6 +233,7 @@ public class ProbandDaoImpl
 			protected void setExtra(Proband item, SecretKey newDepartmentKey, byte[] plainText) throws Exception {
 				item.getPersonParticulars()
 						.setLastNameNormalizedHash(CryptoUtil.hashForSearch(newDepartmentKey,
+								SearchHashColumn.PROBAND_CONTACT_PARTICULARS_LAST_NAME_NORMALIZED,
 								CoreUtil.serialize(CommonUtil.normalizeLastName((String) CoreUtil.deserialize(plainText)))));
 			}
 
@@ -333,6 +346,11 @@ public class ProbandDaoImpl
 			}
 
 			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.PROBAND_CONTACT_PARTICULARS_DATE_OF_BIRTH;
+			}
+
+			@Override
 			protected void setHash(Proband item, byte[] hash) {
 				item.getPersonParticulars().setDateOfBirthHash(hash);
 			}
@@ -365,6 +383,11 @@ public class ProbandDaoImpl
 			}
 
 			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.PROBAND_CONTACT_PARTICULARS_CITIZENSHIP;
+			}
+
+			@Override
 			protected void setHash(Proband item, byte[] hash) {
 				item.getPersonParticulars().setCitizenshipHash(hash);
 			}
@@ -394,6 +417,11 @@ public class ProbandDaoImpl
 			@Override
 			protected void setEncrypted(Proband item, byte[] cipherText) {
 				item.getPersonParticulars().setEncryptedComment(cipherText);
+			}
+
+			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.PROBAND_CONTACT_PARTICULARS_COMMENT;
 			}
 
 			@Override
@@ -453,6 +481,11 @@ public class ProbandDaoImpl
 			@Override
 			protected void setEncrypted(Proband item, byte[] cipherText) {
 				item.getPersonParticulars().setEncryptedFileName(cipherText);
+			}
+
+			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.PROBAND_CONTACT_PARTICULARS_FILE_NAME;
 			}
 
 			@Override
@@ -1076,15 +1109,15 @@ public class ProbandDaoImpl
 					CipherText cipherText = CryptoUtil.encryptValue(source.getFirstName());
 					personParticulars.setFirstNameIv(cipherText.getIv());
 					personParticulars.setEncryptedFirstName(cipherText.getCipherText());
-					personParticulars.setFirstNameHash(CryptoUtil.hashForSearch(source.getFirstName()));
-					personParticulars.setFirstNameNormalizedHash(CryptoUtil.hashForSearch(CommonUtil.normalizeFirstName(source.getFirstName())));
+					personParticulars.setFirstNameHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_FIRST_NAME, source.getFirstName()));
+					personParticulars.setFirstNameNormalizedHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_FIRST_NAME_NORMALIZED, CommonUtil.normalizeFirstName(source.getFirstName())));
 				}
 				if (copyIfNull || source.getLastName() != null) {
 					CipherText cipherText = CryptoUtil.encryptValue(source.getLastName());
 					personParticulars.setLastNameIv(cipherText.getIv());
 					personParticulars.setEncryptedLastName(cipherText.getCipherText());
-					personParticulars.setLastNameHash(CryptoUtil.hashForSearch(source.getLastName()));
-					personParticulars.setLastNameNormalizedHash(CryptoUtil.hashForSearch(CommonUtil.normalizeLastName(source.getLastName())));
+					personParticulars.setLastNameHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_LAST_NAME, source.getLastName()));
+					personParticulars.setLastNameNormalizedHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_LAST_NAME_NORMALIZED, CommonUtil.normalizeLastName(source.getLastName())));
 				}
 				if (copyIfNull || source.getPostpositionedTitle1() != null) {
 					CipherText cipherText = CryptoUtil.encryptValue(source.getPostpositionedTitle1());
@@ -1105,19 +1138,19 @@ public class ProbandDaoImpl
 					CipherText cipherText = CryptoUtil.encryptValue(source.getDateOfBirth());
 					personParticulars.setDateOfBirthIv(cipherText.getIv());
 					personParticulars.setEncryptedDateOfBirth(cipherText.getCipherText());
-					personParticulars.setDateOfBirthHash(CryptoUtil.hashForSearch(source.getDateOfBirth()));
+					personParticulars.setDateOfBirthHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_DATE_OF_BIRTH, source.getDateOfBirth()));
 				}
 				if (copyIfNull || source.getCitizenship() != null) {
 					CipherText cipherText = CryptoUtil.encryptValue(source.getCitizenship());
 					personParticulars.setCitizenshipIv(cipherText.getIv());
 					personParticulars.setEncryptedCitizenship(cipherText.getCipherText());
-					personParticulars.setCitizenshipHash(CryptoUtil.hashForSearch(source.getCitizenship()));
+					personParticulars.setCitizenshipHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_CITIZENSHIP, source.getCitizenship()));
 				}
 				if (copyIfNull || source.getComment() != null) {
 					CipherText cipherText = CryptoUtil.encryptValue(source.getComment());
 					personParticulars.setCommentIv(cipherText.getIv());
 					personParticulars.setEncryptedComment(cipherText.getCipherText());
-					personParticulars.setCommentHash(CryptoUtil.hashForSearch(source.getComment()));
+					personParticulars.setCommentHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_COMMENT, source.getComment()));
 				}
 			} catch (Exception e) {
 				throw new RuntimeException(e);
@@ -1253,15 +1286,15 @@ public class ProbandDaoImpl
 					CipherText cipherText = CryptoUtil.encryptValue(source.getFirstName());
 					personParticulars.setFirstNameIv(cipherText.getIv());
 					personParticulars.setEncryptedFirstName(cipherText.getCipherText());
-					personParticulars.setFirstNameHash(CryptoUtil.hashForSearch(source.getFirstName()));
-					personParticulars.setFirstNameNormalizedHash(CryptoUtil.hashForSearch(CommonUtil.normalizeFirstName(source.getFirstName())));
+					personParticulars.setFirstNameHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_FIRST_NAME, source.getFirstName()));
+					personParticulars.setFirstNameNormalizedHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_FIRST_NAME_NORMALIZED, CommonUtil.normalizeFirstName(source.getFirstName())));
 				}
 				if (copyIfNull || source.getLastName() != null) {
 					CipherText cipherText = CryptoUtil.encryptValue(source.getLastName());
 					personParticulars.setLastNameIv(cipherText.getIv());
 					personParticulars.setEncryptedLastName(cipherText.getCipherText());
-					personParticulars.setLastNameHash(CryptoUtil.hashForSearch(source.getLastName()));
-					personParticulars.setLastNameNormalizedHash(CryptoUtil.hashForSearch(CommonUtil.normalizeLastName(source.getLastName())));
+					personParticulars.setLastNameHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_LAST_NAME, source.getLastName()));
+					personParticulars.setLastNameNormalizedHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_LAST_NAME_NORMALIZED, CommonUtil.normalizeLastName(source.getLastName())));
 				}
 				if (copyIfNull || source.getPostpositionedTitle1() != null) {
 					CipherText cipherText = CryptoUtil.encryptValue(source.getPostpositionedTitle1());
@@ -1282,19 +1315,19 @@ public class ProbandDaoImpl
 					CipherText cipherText = CryptoUtil.encryptValue(source.getDateOfBirth());
 					personParticulars.setDateOfBirthIv(cipherText.getIv());
 					personParticulars.setEncryptedDateOfBirth(cipherText.getCipherText());
-					personParticulars.setDateOfBirthHash(CryptoUtil.hashForSearch(source.getDateOfBirth()));
+					personParticulars.setDateOfBirthHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_DATE_OF_BIRTH, source.getDateOfBirth()));
 				}
 				if (copyIfNull || source.getCitizenship() != null) {
 					CipherText cipherText = CryptoUtil.encryptValue(source.getCitizenship());
 					personParticulars.setCitizenshipIv(cipherText.getIv());
 					personParticulars.setEncryptedCitizenship(cipherText.getCipherText());
-					personParticulars.setCitizenshipHash(CryptoUtil.hashForSearch(source.getCitizenship()));
+					personParticulars.setCitizenshipHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_CITIZENSHIP, source.getCitizenship()));
 				}
 				if (copyIfNull || source.getComment() != null) {
 					CipherText cipherText = CryptoUtil.encryptValue(source.getComment());
 					personParticulars.setCommentIv(cipherText.getIv());
 					personParticulars.setEncryptedComment(cipherText.getCipherText());
-					personParticulars.setCommentHash(CryptoUtil.hashForSearch(source.getComment()));
+					personParticulars.setCommentHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_COMMENT, source.getComment()));
 				}
 			} catch (Exception e) {
 				throw new RuntimeException(e);

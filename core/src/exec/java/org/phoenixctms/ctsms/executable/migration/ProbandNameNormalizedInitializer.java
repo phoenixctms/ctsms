@@ -7,6 +7,7 @@ import java.util.Map;
 import org.phoenixctms.ctsms.domain.ProbandContactParticulars;
 import org.phoenixctms.ctsms.domain.ProbandContactParticularsDao;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.util.ChunkedDaoOperationAdapter;
 import org.phoenixctms.ctsms.util.ChunkedDaoOperationAdapter.PageSizes;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -50,8 +51,8 @@ public class ProbandNameNormalizedInitializer extends EncryptedFieldInitializer 
 				}
 				if (decrypted) {
 					if (particulars.getFirstNameNormalizedHash() == null) {
-						particulars.setFirstNameNormalizedHash(CryptoUtil.hashForSearch(CommonUtil.normalizeFirstName(firstName)));
-						particulars.setLastNameNormalizedHash(CryptoUtil.hashForSearch(CommonUtil.normalizeLastName(lastName)));
+						particulars.setFirstNameNormalizedHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_FIRST_NAME_NORMALIZED, CommonUtil.normalizeFirstName(firstName)));
+						particulars.setLastNameNormalizedHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_LAST_NAME_NORMALIZED, CommonUtil.normalizeLastName(lastName)));
 						particulars.setAliasNormalized(CommonUtil.normalizeAlias(particulars.getAlias()));
 						this.dao.update(particulars);
 						jobOutput.println("row updated");

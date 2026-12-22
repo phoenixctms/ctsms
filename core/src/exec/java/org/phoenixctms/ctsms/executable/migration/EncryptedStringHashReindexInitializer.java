@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.util.ChunkedDaoOperationAdapter;
 import org.phoenixctms.ctsms.util.ChunkedDaoOperationAdapter.PageSizes;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
@@ -34,7 +35,7 @@ public abstract class EncryptedStringHashReindexInitializer<ENTITY, DAO> extends
 
 	protected static abstract class StringHashField<ENTITY> {
 
-		protected abstract String getName();
+		protected abstract SearchHashColumn getColumn();
 
 		protected abstract byte[] getIv(ENTITY entity);
 
@@ -55,16 +56,16 @@ public abstract class EncryptedStringHashReindexInitializer<ENTITY, DAO> extends
 
 	protected static final class SimpleStringHashField<ENTITY> extends StringHashField<ENTITY> {
 
-		private final String name;
+		private final SearchHashColumn column;
 		private final ByteArrayAccessor<ENTITY> ivAccessor;
 		private final ByteArrayAccessor<ENTITY> encryptedAccessor;
 		private final ByteArrayAccessor<ENTITY> hashAccessor;
 		private final HashSetter<ENTITY> hashSetter;
 		private final PlainTextTransformer plainTextTransformer;
 
-		private SimpleStringHashField(String name, ByteArrayAccessor<ENTITY> ivAccessor, ByteArrayAccessor<ENTITY> encryptedAccessor,
+		private SimpleStringHashField(SearchHashColumn column, ByteArrayAccessor<ENTITY> ivAccessor, ByteArrayAccessor<ENTITY> encryptedAccessor,
 				ByteArrayAccessor<ENTITY> hashAccessor, HashSetter<ENTITY> hashSetter, PlainTextTransformer plainTextTransformer) {
-			this.name = name;
+			this.column = column;
 			this.ivAccessor = ivAccessor;
 			this.encryptedAccessor = encryptedAccessor;
 			this.hashAccessor = hashAccessor;
@@ -73,8 +74,8 @@ public abstract class EncryptedStringHashReindexInitializer<ENTITY, DAO> extends
 		}
 
 		@Override
-		protected String getName() {
-			return name;
+		protected SearchHashColumn getColumn() {
+			return column;
 		}
 
 		@Override
@@ -106,15 +107,15 @@ public abstract class EncryptedStringHashReindexInitializer<ENTITY, DAO> extends
 		}
 	}
 
-	protected static <ENTITY> StringHashField<ENTITY> encryptedStringField(String name, ByteArrayAccessor<ENTITY> ivAccessor,
+	protected static <ENTITY> StringHashField<ENTITY> encryptedStringField(SearchHashColumn column, ByteArrayAccessor<ENTITY> ivAccessor,
 			ByteArrayAccessor<ENTITY> encryptedAccessor, ByteArrayAccessor<ENTITY> hashAccessor, HashSetter<ENTITY> hashSetter) {
-		return new SimpleStringHashField<ENTITY>(name, ivAccessor, encryptedAccessor, hashAccessor, hashSetter, null);
+		return new SimpleStringHashField<ENTITY>(column, ivAccessor, encryptedAccessor, hashAccessor, hashSetter, null);
 	}
 
-	protected static <ENTITY> StringHashField<ENTITY> encryptedStringField(String name, ByteArrayAccessor<ENTITY> ivAccessor,
+	protected static <ENTITY> StringHashField<ENTITY> encryptedStringField(SearchHashColumn column, ByteArrayAccessor<ENTITY> ivAccessor,
 			ByteArrayAccessor<ENTITY> encryptedAccessor, ByteArrayAccessor<ENTITY> hashAccessor, HashSetter<ENTITY> hashSetter,
 			PlainTextTransformer plainTextTransformer) {
-		return new SimpleStringHashField<ENTITY>(name, ivAccessor, encryptedAccessor, hashAccessor, hashSetter, plainTextTransformer);
+		return new SimpleStringHashField<ENTITY>(column, ivAccessor, encryptedAccessor, hashAccessor, hashSetter, plainTextTransformer);
 	}
 
 	protected abstract DAO getDao();
@@ -166,7 +167,7 @@ public abstract class EncryptedStringHashReindexInitializer<ENTITY, DAO> extends
 					}
 					try {
 						String plainText = (String) CryptoUtil.decryptValue(field.getIv(entity), field.getEncrypted(entity));
-						byte[] newHash = CryptoUtil.hashForSearch(field.transformPlainText(plainText));
+						byte[] newHash = CryptoUtil.hashForSearch(field.getColumn(), field.transformPlainText(plainText));
 						if (newHash == null) {
 							continue;
 						}
@@ -175,7 +176,7 @@ public abstract class EncryptedStringHashReindexInitializer<ENTITY, DAO> extends
 							updated = true;
 						}
 					} catch (Exception e) {
-						jobOutput.println(field.getName() + ": row not decrypted");
+						jobOutput.println(field.getColumn().getPropertyName() + ": row not decrypted");
 						inOut.put("failed", ((Long) inOut.get("failed")) + 1l);
 					}
 				}

@@ -15,6 +15,7 @@ import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.security.reencrypt.FieldReEncrypter;
 import org.phoenixctms.ctsms.security.reencrypt.ReEncrypter;
 import org.phoenixctms.ctsms.util.CoreUtil;
@@ -53,6 +54,11 @@ public class ProbandTagValueDaoImpl
 			@Override
 			protected void setEncrypted(ProbandTagValue item, byte[] cipherText) {
 				item.setEncryptedValue(cipherText);
+			}
+
+			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.PROBAND_TAG_VALUE_VALUE;
 			}
 
 			@Override
@@ -169,7 +175,7 @@ public class ProbandTagValueDaoImpl
 				CipherText cipherText = CryptoUtil.encryptValue(source.getValue());
 				target.setValueIv(cipherText.getIv());
 				target.setEncryptedValue(cipherText.getCipherText());
-				target.setValueHash(CryptoUtil.hashForSearch(source.getValue()));
+				target.setValueHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_TAG_VALUE_VALUE, source.getValue()));
 			}
 		} catch (Exception e) {
 			throw new RuntimeException(e);
@@ -224,7 +230,7 @@ public class ProbandTagValueDaoImpl
 				CipherText cipherText = CryptoUtil.encryptValue(source.getValue());
 				target.setValueIv(cipherText.getIv());
 				target.setEncryptedValue(cipherText.getCipherText());
-				target.setValueHash(CryptoUtil.hashForSearch(source.getValue()));
+				target.setValueHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_TAG_VALUE_VALUE, source.getValue()));
 			}
 		} catch (Exception e) {
 			throw new RuntimeException(e);

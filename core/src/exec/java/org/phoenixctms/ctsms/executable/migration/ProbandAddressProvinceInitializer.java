@@ -8,6 +8,7 @@ import org.phoenixctms.ctsms.domain.ProbandAddress;
 import org.phoenixctms.ctsms.domain.ProbandAddressDao;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.util.ChunkedDaoOperationAdapter;
 import org.phoenixctms.ctsms.util.ChunkedDaoOperationAdapter.PageSizes;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
@@ -50,7 +51,7 @@ public class ProbandAddressProvinceInitializer extends EncryptedFieldInitializer
 						CipherText cipherText = CryptoUtil.encryptValue(null);
 						address.setProvinceIv(cipherText.getIv());
 						address.setEncryptedProvince(cipherText.getCipherText());
-						address.setProvinceHash(CryptoUtil.hashForSearch(null));
+						address.setProvinceHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_ADDRESS_PROVINCE, null));
 						this.dao.update(address);
 						jobOutput.println("row updated");
 						inOut.put("updated", ((Long) inOut.get("updated")) + 1l);
