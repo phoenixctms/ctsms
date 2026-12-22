@@ -84,7 +84,7 @@ public class EncryptedValueUpgrader {
 		private String getLabel() {
 			StringBuilder result = new StringBuilder(name).append(" (");
 			for (int i = 0; i < values.size(); i++) {
-				result.append(i > 0 ? ", " : "").append(values.get(i).column);
+				result.append(i > 0 ? ", " : "").append(values.get(i).column.replace("encrypted_", ""));
 			}
 			return result.append(")").toString();
 		}
@@ -127,9 +127,11 @@ public class EncryptedValueUpgrader {
 	private static final class TableResult {
 
 		private final AtomicLong rows = new AtomicLong();
+		private final AtomicLong read = new AtomicLong();
 		private final AtomicLong updated = new AtomicLong();
 		private final AtomicLong unreadable = new AtomicLong();
-		private final AtomicLong failed = new AtomicLong();
+		private final AtomicLong failedChunks = new AtomicLong();
+		private final AtomicLong failedRows = new AtomicLong();
 		private final AtomicLong chunks = new AtomicLong();
 	}
 
@@ -273,7 +275,7 @@ public class EncryptedValueUpgrader {
 	private TableResult upgradeTable(ValueTable table, Map<Long, SecretKey> departmentKeys, ExecutorService executor) throws Exception {
 		long start = System.currentTimeMillis();
 		TableResult result = new TableResult();
-		// first and last id of each chunk
+		// first id, last id and rows of each chunk
 		ArrayList<long[]> chunks = getChunks(table, result);
 		if (chunks.isEmpty()) {
 			jobOutput.println(table.getLabel() + ": nothing to do");
@@ -284,7 +286,7 @@ public class EncryptedValueUpgrader {
 		Iterator<long[]> chunksIt = chunks.iterator();
 		while (chunksIt.hasNext()) {
 			long[] chunk = chunksIt.next();
-			futures.add(executor.submit(() -> upgradeChunkInThread(table, chunk[0], chunk[1], chunks.size(), departmentKeys, result)));
+			futures.add(executor.submit(() -> upgradeChunkInThread(table, chunk, chunks.size(), departmentKeys, result)));
 		}
 		Iterator<Future<?>> futuresIt = futures.iterator();
 		while (futuresIt.hasNext()) {
@@ -297,10 +299,19 @@ public class EncryptedValueUpgrader {
 				throw (Exception) e.getCause();
 			}
 		}
-		long left = result.rows.get() - result.updated.get();
-		jobOutput.println(table.getLabel() + ": " + result.updated.get() + " rows updated in " + (System.currentTimeMillis() - start) / 1000l + " s, " + left + " left"
-				+ (left > 0l || result.unreadable.get() > 0l ? " (" + result.unreadable.get() + " values no department key at hand opens, " + result.failed.get()
-						+ " chunks failed, the others in use or changed meanwhile)" : ""));
+		StringBuilder left = new StringBuilder();
+		if (result.unreadable.get() > 0l) {
+			left.append(", ").append(result.unreadable.get()).append(" values no department key at hand opens");
+		}
+		if (result.failedChunks.get() > 0l) {
+			left.append(", ").append(result.failedRows.get()).append(" rows failed");
+		}
+		long busy = result.rows.get() - result.failedRows.get() - result.read.get();
+		if (busy > 0l) {
+			left.append(", ").append(busy).append(" rows in use or changed meanwhile");
+		}
+		jobOutput.println(table.name + ": " + result.updated.get() + " rows updated in " + (System.currentTimeMillis() - start) / 1000l + " s, "
+				+ (result.rows.get() - result.updated.get()) + " rows left" + left);
 		return result;
 	}
 
@@ -317,10 +328,11 @@ public class EncryptedValueUpgrader {
 					while (ids.next()) {
 						long id = ids.getLong(1);
 						if (result.rows.getAndIncrement() % table.chunkSize == 0l) {
-							chunk = new long[] { id, id };
+							chunk = new long[] { id, id, 0l };
 							chunks.add(chunk);
 						}
 						chunk[1] = id;
+						chunk[2]++;
 					}
 				}
 			} finally {
@@ -331,14 +343,15 @@ public class EncryptedValueUpgrader {
 		return chunks;
 	}
 
-	private void upgradeChunkInThread(ValueTable table, long firstId, long lastId, int chunkCount, Map<Long, SecretKey> departmentKeys, TableResult result) {
+	private void upgradeChunkInThread(ValueTable table, long[] chunk, int chunkCount, Map<Long, SecretKey> departmentKeys, TableResult result) {
 		JobOutput.setLinePrefixThreadNumber(JobOutput.getCurrentThreadNumber());
 		try {
-			upgradeChunk(table, firstId, lastId, departmentKeys, result);
+			upgradeChunk(table, chunk[0], chunk[1], departmentKeys, result);
 		} catch (Exception e) {
 			// rolled back: the rows stay as they were, the others go on
-			result.failed.incrementAndGet();
-			jobOutput.println(table.name + " id " + firstId + " to " + lastId + ": not upgraded: " + e);
+			result.failedChunks.incrementAndGet();
+			result.failedRows.addAndGet(chunk[2]);
+			jobOutput.println(table.name + " id " + chunk[0] + " to " + chunk[1] + ": not upgraded: " + e);
 		} finally {
 			long chunks = result.chunks.incrementAndGet();
 			if (chunks % PROGRESS_CHUNKS == 0l) {
@@ -362,6 +375,7 @@ public class EncryptedValueUpgrader {
 				committed = true;
 				result.updated.addAndGet(counts[0]);
 				result.unreadable.addAndGet(counts[1]);
+				result.read.addAndGet(counts[2]);
 			} finally {
 				if (!committed) {
 					connection.rollback();
@@ -372,16 +386,17 @@ public class EncryptedValueUpgrader {
 	}
 
 	/**
-	 * @return the rows updated and the values not opened
+	 * @return the rows updated, the values not opened and the rows read
 	 */
 	private long[] upgradeChunk(Connection connection, ValueTable table, long firstId, long lastId, Map<Long, SecretKey> departmentKeys) throws Exception {
-		long[] counts = new long[] { 0l, 0l };
+		long[] counts = new long[] { 0l, 0l, 0l };
 		try (PreparedStatement select = connection.prepareStatement(table.getSelectSql());
 				PreparedStatement update = connection.prepareStatement(table.getUpdateSql())) {
 			select.setLong(1, firstId);
 			select.setLong(2, lastId);
 			try (ResultSet rows = select.executeQuery()) {
 				while (rows.next()) {
+					counts[2]++;
 					long id = rows.getLong(1);
 					SecretKey departmentKey = departmentKeys.get(rows.getLong(2));
 					boolean updated = false;
