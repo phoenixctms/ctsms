@@ -629,7 +629,11 @@ public class Authenticator {
 		} catch (Exception e) {
 			throw L10nUtil.initAuthenticationException(e.getMessage());
 		}
-		return keys != null ? upgradeLegacy(lastPassword, plainPassword, keys) : null;
+		try {
+			return keys != null ? upgradeLegacy(lastPassword, plainPassword, keys) : null;
+		} catch (PasswordCheckBusyException e) {
+			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.PASSWORD_CHECK_BUSY);
+		}
 	}
 
 	/**
@@ -658,7 +662,12 @@ public class Authenticator {
 				departmentDao.refresh(department, LockMode.PESSIMISTIC_WRITE);
 			}
 			userDao.refresh(user, LockMode.PESSIMISTIC_WRITE);
+			// the logon attempt of this call is set already, and not saved yet:
+			String lastLogonAttemptHost = lastPassword.getLastLogonAttemptHost();
+			Timestamp lastLogonAttemptTimestamp = lastPassword.getLastLogonAttemptTimestamp();
 			passwordDao.refresh(lastPassword);
+			lastPassword.setLastLogonAttemptHost(lastLogonAttemptHost);
+			lastPassword.setLastLogonAttemptTimestamp(lastLogonAttemptTimestamp);
 			if (keyPair != null) {
 				keyPairDao.refresh(keyPair);
 			}

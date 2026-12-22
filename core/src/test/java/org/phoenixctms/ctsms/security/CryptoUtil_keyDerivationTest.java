@@ -7,7 +7,7 @@ import java.lang.reflect.Constructor;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HexFormat;
-import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.crypto.Cipher;
@@ -436,43 +436,56 @@ public class CryptoUtil_keyDerivationTest {
 		// one runs, two wait, the others are refused at once: waiting calls hold a database connection each
 		CryptoUtil.configureMasterKeyDerivation(1, 2);
 		final byte[] salt = CryptoUtil.createSalt();
-		final int calls = 12;
-		final CountDownLatch go = new CountDownLatch(1);
 		final AtomicInteger derived = new AtomicInteger();
-		final AtomicInteger refused = new AtomicInteger();
 		final AtomicInteger failed = new AtomicInteger();
-		Thread[] threads = new Thread[calls];
-		for (int i = 0; i < calls; i++) {
-			final String plainPassword = "guess " + i;
-			threads[i] = new Thread(new Runnable() {
+		// the test holds the one permit, so the calls stay where they are
+		Semaphore permits = CryptoUtil.getMasterKeyDerivationPermits();
+		permits.acquire();
+		Thread[] threads = new Thread[3];
+		try {
+			for (int i = 0; i < threads.length; i++) {
+				final String plainPassword = "guess " + i;
+				threads[i] = new Thread(new Runnable() {
 
-				@Override
-				public void run() {
-					try {
-						go.await();
-						CryptoUtil.deriveMasterKey(plainPassword, salt);
-						derived.incrementAndGet();
-					} catch (PasswordCheckBusyException e) {
-						refused.incrementAndGet();
-					} catch (Exception e) {
-						failed.incrementAndGet();
+					@Override
+					public void run() {
+						try {
+							CryptoUtil.deriveMasterKey(plainPassword, salt);
+							derived.incrementAndGet();
+						} catch (Exception e) {
+							failed.incrementAndGet();
+						}
 					}
+				});
+				threads[i].start();
+			}
+			long timeout = System.currentTimeMillis() + 30000l;
+			while (CryptoUtil.getMasterKeyDerivationsPending() < threads.length && System.currentTimeMillis() < timeout) {
+				Thread.sleep(5l);
+			}
+			Assert.assertEquals(CryptoUtil.getMasterKeyDerivationsPending(), threads.length);
+			long derivations = CryptoUtil.getMasterKeyDerivationCount();
+			for (int i = 0; i < 3; i++) {
+				try {
+					CryptoUtil.deriveMasterKey(USER_PASSWORD, salt);
+					Assert.fail("not refused");
+				} catch (PasswordCheckBusyException e) {
+					// refused at once
 				}
-			});
-			threads[i].start();
+			}
+			Assert.assertEquals(CryptoUtil.getMasterKeyDerivationCount(), derivations);
+			Assert.assertEquals(CryptoUtil.getMasterKeyDerivationsPending(), threads.length);
+		} finally {
+			permits.release();
 		}
-		go.countDown();
 		for (Thread thread : threads) {
 			thread.join();
 		}
 		Assert.assertEquals(failed.get(), 0);
-		Assert.assertEquals(derived.get() + refused.get(), calls);
-		Assert.assertTrue(derived.get() >= 3, "derived " + derived.get());
-		Assert.assertTrue(refused.get() >= 1, "refused " + refused.get());
+		Assert.assertEquals(derived.get(), threads.length);
 		// nothing is left counted as waiting
-		for (int i = 0; i < 4; i++) {
-			Assert.assertNotNull(CryptoUtil.deriveMasterKey(USER_PASSWORD, salt));
-		}
+		Assert.assertEquals(CryptoUtil.getMasterKeyDerivationsPending(), 0);
+		Assert.assertNotNull(CryptoUtil.deriveMasterKey(USER_PASSWORD, salt));
 		// 0: no limit
 		CryptoUtil.configureMasterKeyDerivation(1, 0);
 		Assert.assertNotNull(CryptoUtil.deriveMasterKey(USER_PASSWORD, salt));

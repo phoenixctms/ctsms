@@ -110,6 +110,7 @@ public final class CryptoUtil {
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final AtomicLong MASTER_KEY_DERIVATIONS = new AtomicLong();
 	private static final AtomicInteger MASTER_KEY_DERIVATIONS_PENDING = new AtomicInteger();
+	private static final int DEFAULT_MASTER_KEY_DERIVATION_MAX_PARALLEL_LIMIT = 8;
 	private static Semaphore masterKeyDerivationPermits;
 	private static int masterKeyDerivationMaxParallel;
 	// running and waiting, 0: no limit
@@ -162,7 +163,14 @@ public final class CryptoUtil {
 		}
 	}
 
-	private static synchronized Semaphore getMasterKeyDerivationPermits() {
+	/**
+	 * For tests: the derivations running and waiting.
+	 */
+	static int getMasterKeyDerivationsPending() {
+		return MASTER_KEY_DERIVATIONS_PENDING.get();
+	}
+
+	static synchronized Semaphore getMasterKeyDerivationPermits() {
 		if (masterKeyDerivationPermits == null) {
 			configureMasterKeyDerivation(
 					Settings.getInt(SettingCodes.MASTER_KEY_DERIVATION_MAX_PARALLEL, Bundle.SETTINGS, DefaultSettings.MASTER_KEY_DERIVATION_MAX_PARALLEL),
@@ -176,7 +184,8 @@ public final class CryptoUtil {
 	 */
 	public static synchronized void configureMasterKeyDerivation(int permits, int waiting) {
 		if (permits <= 0) {
-			permits = Math.max(1, Runtime.getRuntime().availableProcessors() / 2);
+			// not more than that by default: a derivation holds a database connection (c3p0.maxPoolSize)
+			permits = Math.max(1, Math.min(Runtime.getRuntime().availableProcessors() / 2, DEFAULT_MASTER_KEY_DERIVATION_MAX_PARALLEL_LIMIT));
 		}
 		masterKeyDerivationMaxParallel = permits;
 		masterKeyDerivationMaxPending = waiting > 0 ? permits + waiting : 0;
