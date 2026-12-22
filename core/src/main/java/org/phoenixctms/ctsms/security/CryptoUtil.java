@@ -172,9 +172,9 @@ public final class CryptoUtil {
 	}
 
 	/**
-	 * Also for tests: fixed values instead of the settings.
+	 * Fixed values instead of the settings: for a batch job in a JVM of its own (dbtool -ucv), and for tests.
 	 */
-	static synchronized void configureMasterKeyDerivation(int permits, int waiting) {
+	public static synchronized void configureMasterKeyDerivation(int permits, int waiting) {
 		if (permits <= 0) {
 			permits = Math.max(1, Runtime.getRuntime().availableProcessors() / 2);
 		}

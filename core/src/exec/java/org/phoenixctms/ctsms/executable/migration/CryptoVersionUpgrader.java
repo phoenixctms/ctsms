@@ -55,6 +55,7 @@ public class CryptoVersionUpgrader {
 		private final AtomicLong privateKeys = new AtomicLong();
 	}
 
+	private static final int MAX_THREADS = 16;
 	@Autowired
 	private DepartmentDao departmentDao;
 	@Autowired
@@ -98,7 +99,11 @@ public class CryptoVersionUpgrader {
 			throw new IllegalArgumentException("a department password (-" + DBToolOptions.DEPARTMENT_PASSWORD_OPT + ") requires the department (-"
 					+ DBToolOptions.DEPARTMENT_L10N_KEY_OPT + ")");
 		}
-		int threads = CryptoUtil.getMasterKeyDerivationMaxParallel();
+		// One derivation per password, about a quarter of a second of a processor each: all processors, not the half of
+		// them a running system (master_key_derivation_max_parallel) leaves to the other calls. This is a JVM of its own
+		// that runs once, in the upgrade while nobody is logged in. Every thread holds a database connection.
+		int threads = Math.min(Runtime.getRuntime().availableProcessors(), MAX_THREADS);
+		CryptoUtil.configureMasterKeyDerivation(threads, 0);
 		jobOutput.println("crypto version: " + CryptoUtil.CRYPTO_VERSION);
 		jobOutput.println("threads: " + threads);
 		ArrayList<Long> departmentIds = inTransaction(() -> {
