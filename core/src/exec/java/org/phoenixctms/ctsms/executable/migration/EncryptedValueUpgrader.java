@@ -130,7 +130,6 @@ public class EncryptedValueUpgrader {
 		private final AtomicLong read = new AtomicLong();
 		private final AtomicLong updated = new AtomicLong();
 		private final AtomicLong unreadable = new AtomicLong();
-		private final AtomicLong failedChunks = new AtomicLong();
 		private final AtomicLong failedRows = new AtomicLong();
 		private final AtomicLong chunks = new AtomicLong();
 	}
@@ -303,7 +302,7 @@ public class EncryptedValueUpgrader {
 		if (result.unreadable.get() > 0l) {
 			left.append(", ").append(result.unreadable.get()).append(" values no department key at hand opens");
 		}
-		if (result.failedChunks.get() > 0l) {
+		if (result.failedRows.get() > 0l) {
 			left.append(", ").append(result.failedRows.get()).append(" rows failed");
 		}
 		long busy = result.rows.get() - result.failedRows.get() - result.read.get();
@@ -349,7 +348,6 @@ public class EncryptedValueUpgrader {
 			upgradeChunk(table, chunk[0], chunk[1], departmentKeys, result);
 		} catch (Exception e) {
 			// rolled back: the rows stay as they were, the others go on
-			result.failedChunks.incrementAndGet();
 			result.failedRows.addAndGet(chunk[2]);
 			jobOutput.println(table.name + " id " + chunk[0] + " to " + chunk[1] + ": not upgraded: " + e);
 		} finally {
