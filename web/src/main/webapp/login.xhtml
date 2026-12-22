@@ -15,6 +15,8 @@
 		<ui:param name="allowEnter" value="true" />
 		<ui:param name="viewExpired"
 			value="#{param[applicationScopeBean.parameterName('EXPIRED')]}" />
+		<ui:param name="passwordChanged"
+			value="#{param[applicationScopeBean.parameterName('PASSWORD_CHANGED')]}" />
 		<ui:param name="authenticationFailed"
 			value="#{param[applicationScopeBean.parameterName('AUTHENTICATION_FAILED')]}" />
 		<ui:param name="authenticationFailedMessageBase64"
@@ -42,7 +44,7 @@
 					hideEffect="#{effect}">
 					<h:panelGrid rendered="#{!sessionScopeBean.loggedIn}" columns="1"
 						cellpadding="0" styleClass="ctsms-login-panelgrid"
-						rowClasses="ctsms-input-tied-row,ctsms-input-row,ctsms-message-row,ctsms-message-row,ctsms-message-row,ctsms-message-row,ctsms-toolbar-row">
+						rowClasses="ctsms-input-tied-row,ctsms-input-row,ctsms-message-row,ctsms-message-row,ctsms-message-row,ctsms-message-row,ctsms-message-row,ctsms-toolbar-row">
 						
 						<h:panelGrid columns="3" cellpadding="2"
 						    rendered="#{sessionScopeBean.otpRequired}"
@@ -153,6 +155,13 @@
 							<ui:param name="error_message_id" value="viewexpired_error_msg" />
 						</ui:include>
 						<h:outputText rendered="#{!viewExpired}" />
+						<ui:include
+							src="/META-INF/includes/shared/summaryInfoMessage.xhtml">
+							<ui:param name="rendered" value="#{passwordChanged}" />
+							<ui:param name="value" value="#{labels.password_changed_message}" />
+							<ui:param name="info_message_id" value="passwordchanged_info_msg" />
+						</ui:include>
+						<h:outputText rendered="#{!passwordChanged}" />
 						<ui:include
 							src="/META-INF/includes/shared/summaryErrorMessage.xhtml">
 							<ui:param name="rendered" value="#{authenticationFailed}" />

@@ -76,6 +76,7 @@ public enum GetParamNames {
 	JOB_ID("jobid"),
 	VERSION("version"),
 	EXPIRED("expired"),
+	PASSWORD_CHANGED("passwordchanged"),
 	AUTHENTICATION_FAILED("authenticationfailed"),
 	AUTHENTICATION_FAILED_MESSAGE("authenticationfailedmessage"),
 	REFERER("referer"),

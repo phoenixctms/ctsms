@@ -5513,6 +5513,13 @@ public final class WebUtil {
 		return null;
 	}
 
+	public static void logoutPasswordChanged() {
+		SessionScopeBean sessionScopeBean = getSessionScopeBean();
+		if (sessionScopeBean != null) {
+			sessionScopeBean.logoutPasswordChanged();
+		}
+	}
+
 	public static void logout() {
 		SessionScopeBean sessionScopeBean = getSessionScopeBean();
 		if (sessionScopeBean != null) {
