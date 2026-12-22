@@ -287,6 +287,13 @@ public class EcrfSignature extends EntitySignature {
 		return SignedSubject.reEncryptSalt(signature, oldDepartmentKey, newDepartmentKey);
 	}
 
+	/**
+	 * The form is given to a subject of another site: the subject of the signature is changed.
+	 */
+	public static boolean removeSubjectSalt(Signature signature) {
+		return SignedSubject.removeSalt(signature);
+	}
+
 	public static boolean isSubjectKeyRequired(Proband proband) {
 		return SignedSubject.isEncrypted(proband);
 	}

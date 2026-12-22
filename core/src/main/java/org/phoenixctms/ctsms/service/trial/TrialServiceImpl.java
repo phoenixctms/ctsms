@@ -130,6 +130,7 @@ import org.phoenixctms.ctsms.pdf.PDFImprinter;
 import org.phoenixctms.ctsms.pdf.PDFPainterFactory;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.EcrfSignature;
 import org.phoenixctms.ctsms.security.EntitySignature;
 import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.security.TrialSignature;
@@ -3213,6 +3214,20 @@ public class TrialServiceImpl
 			}
 		}
 		return null;
+	}
+
+	private void removeSignatureSubjectSalts(ProbandListEntry probandListEntry) throws Exception {
+		SignatureDao signatureDao = this.getSignatureDao();
+		Iterator<ECRFStatusEntry> statusEntriesIt = probandListEntry.getEcrfStatusEntries().iterator();
+		while (statusEntriesIt.hasNext()) {
+			Iterator<Signature> signaturesIt = statusEntriesIt.next().getSignatures().iterator();
+			while (signaturesIt.hasNext()) {
+				Signature signature = signaturesIt.next();
+				if (EcrfSignature.removeSubjectSalt(signature)) {
+					signatureDao.update(signature);
+				}
+			}
+		}
 	}
 
 	private SignatureVO getVerifiedTrialSignatureVO(Signature signature) throws Exception {
@@ -10424,6 +10439,7 @@ public class TrialServiceImpl
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.PROBAND_LIST_ENTRY_TRIAL_CHANGED);
 		}
 		boolean probandChanged = !modifiedProbandListEntry.getProbandId().equals(originalProbandListEntry.getProband().getId());
+		Long originalProbandDepartmentId = originalProbandListEntry.getProband().getDepartment().getId();
 		boolean groupChanged;
 		Trial trial = CheckIDUtil.checkTrialId(modifiedProbandListEntry.getTrialId(), this.getTrialDao());
 		boolean randomizationLocked = trial.isRandomizationLocked() && originalProbandListEntry.isRandomized();
@@ -10473,6 +10489,9 @@ public class TrialServiceImpl
 		}
 		CoreUtil.modifyVersion(originalProbandListEntry, probandListEntry, now, user);
 		probandListEntryDao.update(probandListEntry);
+		if (probandChanged && !originalProbandDepartmentId.equals(probandListEntry.getProband().getDepartment().getId())) {
+			removeSignatureSubjectSalts(probandListEntry);
+		}
 		if (randomization != null) {
 			if (!RandomizationType.GROUP.equals(randomization.getType())) {
 				applyListEntryTagRandomization(trial, probandListEntry, originalProbandListEntry, randomization, now, user);

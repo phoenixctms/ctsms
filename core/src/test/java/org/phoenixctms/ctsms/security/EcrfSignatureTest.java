@@ -334,6 +334,20 @@ public class EcrfSignatureTest {
 	}
 
 	@Test
+	public void testFormGivenToASubjectOfAnotherSite() throws Exception {
+		Signature signature = sign();
+		SecretKey otherKey = CryptoUtil.createRandomKey();
+		setName(otherKey, "Grace", "Hopper");
+		proband.setDepartment(otherSite);
+		Assert.assertTrue(EcrfSignature.removeSubjectSalt(signature));
+		Assert.assertEquals(verify(signature), "subject changed since");
+		login(user(11l, otherSite, otherKeys), otherKeys, otherKey);
+		Assert.assertEquals(verify(signature), "subject changed since");
+		// the new subject can move on
+		Assert.assertFalse(EcrfSignature.reEncryptSubjectSalt(signature, otherKey, CryptoUtil.createRandomKey()));
+	}
+
+	@Test
 	public void testOutdatedKeyPairCannotSign() throws Exception {
 		signee.getKeyPair().setAlgorithm(KeyPairAlgorithm.RSA_1024);
 		try {

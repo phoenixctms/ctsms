@@ -112,6 +112,19 @@ final class SignedSubject {
 	}
 
 	/**
+	 * The signed form is given to a subject of another site. The salt is encrypted for the site before: nobody could check
+	 * the subject, nor could the salt move with it. Without the salt, a person is seen to be another one.
+	 */
+	static boolean removeSalt(Signature signature) {
+		if (signature.getEncryptedSubjectSalt() == null) {
+			return false;
+		}
+		signature.setSubjectSaltIv(null);
+		signature.setEncryptedSubjectSalt(null);
+		return true;
+	}
+
+	/**
 	 * The subject moves to another site.
 	 */
 	static boolean reEncryptSalt(Signature signature, SecretKey oldDepartmentKey, SecretKey newDepartmentKey) throws Exception {

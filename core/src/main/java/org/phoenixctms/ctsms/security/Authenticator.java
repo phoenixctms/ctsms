@@ -728,6 +728,8 @@ public class Authenticator {
 			if (!departmentId.equals(user.getDepartment().getId()) || user.getKeyPair() == null || !CryptoUtil.isOutdated(user.getKeyPair())) {
 				return;
 			}
+			// a department password change that was committed before the lock:
+			departmentDao.refresh(user.getDepartment());
 			DepartmentPasswordKey departmentPasswordKey = userContext.getDepartmentPasswordKey();
 			if (!CryptoUtil.checkDepartmentPassword(user.getDepartment(), departmentPasswordKey)) {
 				logger.warn("the department password stored with the password of user {} is not the one of department {}: no new key pair", user.getName(),

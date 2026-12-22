@@ -334,7 +334,7 @@ public class SignatureUpgrader {
 		CoreUtil.getUserContext().setDepartmentKey(departmentKey);
 	}
 
-	private void addTrialJournalEntry(Trial trial, User signee, String systemMessageCode, String title, String comment, DepartmentKeys keys) throws Exception {
+	private static SecretKey getTrialJournalKey(Trial trial, User signee, DepartmentKeys keys) throws NotRecreatableException {
 		SecretKey departmentKey = keys.departmentKeys.get(trial.getDepartment().getId());
 		if (departmentKey == null) {
 			// the entries of a user are encrypted for the site of the user
@@ -344,7 +344,11 @@ public class SignatureUpgrader {
 			throw new NotRecreatableException("no password of site " + trial.getDepartment().getNameL10nKey() + " or " + signee.getDepartment().getNameL10nKey()
 					+ " for the journal of the trial " + trial.getName(), true);
 		}
-		setJournalKey(departmentKey);
+		return departmentKey;
+	}
+
+	private void addTrialJournalEntry(Trial trial, User signee, String systemMessageCode, String title, String comment, DepartmentKeys keys) throws Exception {
+		setJournalKey(getTrialJournalKey(trial, signee, keys));
 		checkAdded(journalEntryDao.addSystemMessage(trial, new Timestamp(System.currentTimeMillis()), null, systemMessageCode, new Object[] { title }, new Object[] { comment }));
 	}
 
@@ -523,6 +527,26 @@ public class SignatureUpgrader {
 		}
 	}
 
+	private void checkTrialSignaturesRemovable(DepartmentKeys keys, boolean singleDepartment, Result result) throws Exception {
+		Iterator<Long> it = getIds("select id from signature where module in (" + getModules(false, true) + ") order by 1").iterator();
+		while (it.hasNext()) {
+			Long id = it.next();
+			inTransaction(true, () -> {
+				Signature signature = signatureDao.load(id);
+				if (singleDepartment && !keys.departmentKeys.containsKey(signature.getTrial().getDepartment().getId())) {
+					// not up to a run for this site
+					return null;
+				}
+				try {
+					getTrialJournalKey(signature.getTrial(), signature.getSignee(), keys);
+				} catch (NotRecreatableException e) {
+					result.failed.add("trial id " + signature.getTrial().getId() + ": " + e.getMessage());
+				}
+				return null;
+			});
+		}
+	}
+
 	private static boolean isTrialSignatureValid(Signature signature) {
 		try {
 			return TrialSignature.verify(signature, null).isValid();
@@ -556,7 +580,8 @@ public class SignatureUpgrader {
 		jobOutput.println("current eCRF signatures: " + result.current.get() + ", valid: " + result.currentValid.get());
 		printList("current eCRF signatures that are not valid", result.notValid);
 		printChanged(result, false);
-		printList("cannot be recreated", result.failed);
+		checkTrialSignaturesRemovable(keys, singleDepartment, result);
+		printList("cannot be recreated or removed", result.failed);
 		long trials = 0l;
 		ArrayList<String> trialsNotValid = new ArrayList<String>();
 		Iterator<Long> it = getIds("select max(id) from signature where module in (" + getModules(false, false) + ") group by trial_fk order by 1").iterator();
