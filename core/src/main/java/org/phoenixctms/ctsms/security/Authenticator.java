@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.security.PrivateKey;
 import java.sql.Timestamp;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -12,8 +13,11 @@ import javax.crypto.SecretKey;
 
 import org.apache.commons.codec.binary.Base64;
 import org.phoenixctms.ctsms.UserContext;
+import org.hibernate.LockMode;
 import org.phoenixctms.ctsms.domain.Department;
+import org.phoenixctms.ctsms.domain.DepartmentDao;
 import org.phoenixctms.ctsms.domain.JournalEntryDao;
+import org.phoenixctms.ctsms.domain.KeyPairDao;
 import org.phoenixctms.ctsms.domain.Password;
 import org.phoenixctms.ctsms.domain.PasswordDao;
 import org.phoenixctms.ctsms.domain.TrustedDevice;
@@ -67,6 +71,8 @@ public class Authenticator {
 	private PasswordDao passwordDao;
 	private TrustedDeviceDao trustedDeviceDao;
 	private UserDao userDao;
+	private DepartmentDao departmentDao;
+	private KeyPairDao keyPairDao;
 	private JournalEntryDao journalEntryDao;
 	private LdapService ldapService;
 	private OidcService oidcService;
@@ -641,6 +647,28 @@ public class Authenticator {
 			return keys;
 		}
 		try {
+			// The rows were read without a lock, and a department password change or the move of the user to another
+			// department stores them for another key: written back as they were read, they could not be opened any more.
+			// So the locks those take (the department before the user), and everything is read again under them:
+			Long departmentId = department.getId();
+			long cryptoVersion = lastPassword.getCryptoVersion();
+			byte[] passwordHash = lastPassword.getPasswordHash();
+			byte[] encryptedDepartmentPassword = lastPassword.getEncryptedDepartmentPassword();
+			if (CryptoUtil.isLegacy(department)) {
+				departmentDao.refresh(department, LockMode.PESSIMISTIC_WRITE);
+			}
+			userDao.refresh(user, LockMode.PESSIMISTIC_WRITE);
+			passwordDao.refresh(lastPassword);
+			if (keyPair != null) {
+				keyPairDao.refresh(keyPair);
+			}
+			if (!departmentId.equals(user.getDepartment().getId()) || cryptoVersion != lastPassword.getCryptoVersion()
+					|| !Arrays.equals(passwordHash, lastPassword.getPasswordHash())
+					|| !Arrays.equals(encryptedDepartmentPassword, lastPassword.getEncryptedDepartmentPassword())) {
+				logger.info("the password of user {} was stored again meanwhile: checked again, nothing is stored in crypto version {} by this call", user.getName(),
+						CryptoUtil.CRYPTO_VERSION);
+				return CryptoUtil.verifyPassword(lastPassword, plainPassword);
+			}
 			DepartmentPasswordKey departmentPasswordKey = keys.getDepartmentPasswordKey(lastPassword, plainPassword, department);
 			if (!CryptoUtil.checkDepartmentPassword(department, departmentPasswordKey)) {
 				logger.warn("the department password stored with the password of user {} is not the one of department {}: nothing is stored in the current crypto version",
@@ -659,6 +687,8 @@ public class Authenticator {
 				passwordDao.update(lastPassword);
 				logger.info("password of user {} stored in crypto version {}", user.getName(), CryptoUtil.CRYPTO_VERSION);
 			}
+		} catch (PasswordCheckBusyException e) {
+			throw e;
 		} catch (Exception e) {
 			// the password was right: the call goes on with what is stored
 			logger.error("the password of user " + user.getName() + " could not be stored in crypto version " + CryptoUtil.CRYPTO_VERSION, e);
@@ -676,6 +706,14 @@ public class Authenticator {
 
 	public void setCredentialSecretRefresh(CredentialSecretRefresh credentialSecretRefresh) {
 		this.credentialSecretRefresh = credentialSecretRefresh;
+	}
+
+	public void setDepartmentDao(DepartmentDao departmentDao) {
+		this.departmentDao = departmentDao;
+	}
+
+	public void setKeyPairDao(KeyPairDao keyPairDao) {
+		this.keyPairDao = keyPairDao;
 	}
 
 	public void setJournalEntryDao(JournalEntryDao journalEntryDao) {

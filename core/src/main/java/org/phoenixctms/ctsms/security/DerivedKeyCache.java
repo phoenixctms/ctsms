@@ -6,6 +6,7 @@ import java.security.SecureRandom;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.LongSupplier;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -25,6 +26,9 @@ import org.phoenixctms.ctsms.util.Settings.Bundle;
  * department of the user changes; an entry of a row that was written since is not used either.
  */
 public final class DerivedKeyCache {
+
+	// for tests: a clock that is set instead of waiting
+	private static volatile LongSupplier clock = System::currentTimeMillis;
 
 	private static final String VERIFIER_ALGORITHM = "HmacSHA256";
 	private static final byte[] VERIFIER_KEY = new byte[32];
@@ -79,7 +83,7 @@ public final class DerivedKeyCache {
 			return null;
 		}
 		long idleMillis = getIdleMillis();
-		long now = System.currentTimeMillis();
+		long now = clock.getAsLong();
 		synchronized (ENTRIES) {
 			PasswordKeys keys = ENTRIES.get(password.getId());
 			if (keys == null) {
@@ -104,7 +108,7 @@ public final class DerivedKeyCache {
 		}
 		long idleMillis = getIdleMillis();
 		int size = getSize();
-		long now = System.currentTimeMillis();
+		long now = clock.getAsLong();
 		synchronized (ENTRIES) {
 			if (idleMillis <= 0l || size <= 0) {
 				ENTRIES.clear();
@@ -165,5 +169,9 @@ public final class DerivedKeyCache {
 	}
 
 	private DerivedKeyCache() {
+	}
+
+	static void setClock(LongSupplier clock) {
+		DerivedKeyCache.clock = clock != null ? clock : System::currentTimeMillis;
 	}
 }

@@ -9,6 +9,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.hibernate.LockMode;
 import org.phoenixctms.ctsms.domain.Department;
@@ -51,6 +52,7 @@ public class CryptoVersionUpgrader {
 		private DepartmentPasswordKey key;
 		private ArrayList<Long> userIds = new ArrayList<Long>();
 		private long updated;
+		private final AtomicLong privateKeys = new AtomicLong();
 	}
 
 	@Autowired
@@ -142,8 +144,7 @@ public class CryptoVersionUpgrader {
 	}
 
 	private long upgradeDepartment(Long departmentId, String plainDepartmentPassword, ExecutorService executor) throws Exception {
-		// the department and the private keys of its users, which need no slow derivation, under the lock a department
-		// password change takes:
+		// the department, under the lock a department password change takes:
 		DepartmentResult result = inTransaction(() -> {
 			Department department = departmentDao.load(departmentId, LockMode.PESSIMISTIC_WRITE);
 			String l10nKey = department.getNameL10nKey();
@@ -167,31 +168,23 @@ public class CryptoVersionUpgrader {
 				departmentDao.update(department);
 				departmentResult.updated++;
 			}
-			long privateKeys = 0l;
 			Iterator<User> usersIt = department.getUsers().iterator();
 			while (usersIt.hasNext()) {
-				User user = usersIt.next();
-				departmentResult.userIds.add(user.getId());
-				KeyPair keyPair = user.getKeyPair();
-				if (keyPair != null && CryptoUtil.upgradePrivateKey(keyPair, departmentResult.key)) {
-					keyPairDao.update(keyPair);
-					privateKeys++;
-				}
+				departmentResult.userIds.add(usersIt.next().getId());
 			}
-			jobOutput.println("department " + l10nKey + ": department key " + (departmentResult.updated > 0l ? "upgraded" : "is current") + ", " + privateKeys + " of "
-					+ departmentResult.userIds.size() + " private keys upgraded");
-			departmentResult.updated += privateKeys;
+			jobOutput.println("department " + l10nKey + ": department key " + (departmentResult.updated > 0l ? "upgraded" : "is current") + ", "
+					+ departmentResult.userIds.size() + " users");
 			return departmentResult;
 		});
 		if (result == null) {
 			return 0l;
 		}
-		// the passwords, each a slow derivation:
+		// the private key and the passwords (each a slow derivation) of every user, under the lock of the user:
 		ArrayList<Future<Long>> futures = new ArrayList<Future<Long>>(result.userIds.size());
 		Iterator<Long> userIdsIt = result.userIds.iterator();
 		while (userIdsIt.hasNext()) {
 			Long userId = userIdsIt.next();
-			futures.add(executor.submit(() -> upgradeUserInThread(userId, result.key)));
+			futures.add(executor.submit(() -> upgradeUserInThread(userId, result)));
 		}
 		long passwords = 0l;
 		Iterator<Future<Long>> futuresIt = futures.iterator();
@@ -205,19 +198,22 @@ public class CryptoVersionUpgrader {
 				throw e;
 			}
 		}
-		if (passwords > 0l) {
-			jobOutput.println(passwords + " passwords upgraded");
+		if (result.privateKeys.get() > 0l || passwords > 0l) {
+			jobOutput.println(result.privateKeys.get() + " private keys, " + passwords + " passwords upgraded");
 		}
-		return result.updated + passwords;
+		return result.updated + result.privateKeys.get() + passwords;
 	}
 
-	private long upgradeUserInThread(Long userId, DepartmentPasswordKey key) throws Exception {
+	private long upgradeUserInThread(Long userId, DepartmentResult result) throws Exception {
 		JobOutput.setLinePrefixThreadNumber(JobOutput.getCurrentThreadNumber());
 		try {
-			return inTransaction(() -> upgradeUser(userId, key));
+			long[] updated = inTransaction(() -> upgradeUser(userId, result.key));
+			// counted after the commit
+			result.privateKeys.addAndGet(updated[0]);
+			return updated[1];
 		} catch (Exception e) {
-			// rolled back: the passwords of the user stay as they were, the others go on
-			jobOutput.println("user id " + userId + ": passwords not upgraded: " + e);
+			// rolled back: the private key and the passwords of the user stay as they were, the others go on
+			jobOutput.println("user id " + userId + ": not upgraded: " + e);
 			return 0l;
 		} finally {
 			CoreUtil.clearUserContext();
@@ -225,20 +221,36 @@ public class CryptoVersionUpgrader {
 		}
 	}
 
-	private long upgradeUser(Long userId, DepartmentPasswordKey key) throws Exception {
-		// the lock password changes take
+	/**
+	 * @return the private keys and the passwords stored again
+	 */
+	private long[] upgradeUser(Long userId, DepartmentPasswordKey key) throws Exception {
+		long[] result = new long[] { 0l, 0l };
+		// the lock password changes, department password changes and the move of a user to another department take.
+		// Everything is read from the database under it (the system is in use: a row read before, or cached, may have
+		// been stored for another department or department password meanwhile, and would be written back as it was)
 		User user = userDao.load(userId, LockMode.PESSIMISTIC_WRITE);
 		if (user == null) {
-			return 0l;
+			return result;
 		}
+		departmentDao.refresh(user.getDepartment());
 		if (!CryptoUtil.checkDepartmentPassword(user.getDepartment(), key)) {
-			jobOutput.println("user " + user.getName() + ": moved to another department, or the department password changed meanwhile: passwords not upgraded");
-			return 0l;
+			jobOutput.println("user " + user.getName() + ": moved to another department, or the department password changed meanwhile: not upgraded");
+			return result;
+		}
+		KeyPair keyPair = user.getKeyPair();
+		if (keyPair != null) {
+			keyPairDao.refresh(keyPair);
+			if (CryptoUtil.upgradePrivateKey(keyPair, key)) {
+				keyPairDao.update(keyPair);
+				result[0]++;
+			}
 		}
 		long updated = 0l;
 		Iterator<Password> passwordsIt = user.getPasswords().iterator();
 		while (passwordsIt.hasNext()) {
 			Password password = passwordsIt.next();
+			passwordDao.refresh(password);
 			if (!CryptoUtil.isLegacy(password)) {
 				continue;
 			}
@@ -259,7 +271,8 @@ public class CryptoVersionUpgrader {
 			passwordDao.update(password);
 			updated++;
 		}
-		return updated;
+		result[1] = updated;
+		return result;
 	}
 
 	private void printLegacyRows(List<Long> departmentIds) throws Exception {

@@ -87,12 +87,22 @@ public class DerivedKeyCacheTest {
 
 	@Test
 	public void testIdleTimeout() throws Exception {
-		DerivedKeyCache.configure(300l, 100);
-		Assert.assertEquals(check(password, USER_PASSWORD, true), 1l);
-		Assert.assertEquals(check(password, USER_PASSWORD, true), 0l);
-		Thread.sleep(400l);
-		Assert.assertEquals(check(password, USER_PASSWORD, true), 1l);
-		Assert.assertEquals(check(password, USER_PASSWORD, true), 0l);
+		final long[] now = new long[] { 1000000l };
+		DerivedKeyCache.setClock(() -> now[0]);
+		try {
+			DerivedKeyCache.configure(300l, 100);
+			Assert.assertEquals(check(password, USER_PASSWORD, true), 1l);
+			now[0] += 299l;
+			Assert.assertEquals(check(password, USER_PASSWORD, true), 0l);
+			// used, so the time starts again
+			now[0] += 299l;
+			Assert.assertEquals(check(password, USER_PASSWORD, true), 0l);
+			now[0] += 301l;
+			Assert.assertEquals(check(password, USER_PASSWORD, true), 1l);
+			Assert.assertEquals(check(password, USER_PASSWORD, true), 0l);
+		} finally {
+			DerivedKeyCache.setClock(null);
+		}
 	}
 
 	@Test

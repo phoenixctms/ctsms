@@ -15,6 +15,8 @@ import org.phoenixctms.ctsms.UserContext;
 import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.KeyPair;
 import org.phoenixctms.ctsms.domain.Password;
+import org.phoenixctms.ctsms.domain.DepartmentDao;
+import org.phoenixctms.ctsms.domain.KeyPairDao;
 import org.phoenixctms.ctsms.domain.PasswordDao;
 import org.phoenixctms.ctsms.domain.User;
 import org.phoenixctms.ctsms.domain.UserDao;
@@ -47,6 +49,7 @@ public class Authenticator_cryptoVersionTest {
 	private User user;
 	private Password lastPassword;
 	private ArrayList<Password> updated;
+	private Password storedMeanwhile;
 
 	@BeforeMethod
 	public void create() throws Exception {
@@ -60,6 +63,8 @@ public class Authenticator_cryptoVersionTest {
 				case "searchUniqueName":
 				case "load":
 					return user;
+				case "refresh":
+					return null;
 				case "toUserInheritedVO":
 					UserInheritedVO inheritedUser = new UserInheritedVO();
 					inheritedUser.setLocked(false);
@@ -73,6 +78,25 @@ public class Authenticator_cryptoVersionTest {
 			switch (method.getName()) {
 				case "findLastPassword":
 					return lastPassword;
+				case "refresh":
+					if (storedMeanwhile != null) {
+						// what the database holds by now
+						Password stored = storedMeanwhile;
+						storedMeanwhile = null;
+						lastPassword.setCryptoVersion(stored.getCryptoVersion());
+						lastPassword.setPasswordHash(stored.getPasswordHash());
+						lastPassword.setPasswordHashSalt(stored.getPasswordHashSalt());
+						lastPassword.setEncryptedDepartmentPassword(stored.getEncryptedDepartmentPassword());
+						lastPassword.setDepartmentPasswordIv(stored.getDepartmentPasswordIv());
+						lastPassword.setDepartmentPasswordSalt(stored.getDepartmentPasswordSalt());
+						lastPassword.setEncryptedPassword(stored.getEncryptedPassword());
+						lastPassword.setPasswordIv(stored.getPasswordIv());
+						lastPassword.setPasswordSalt(stored.getPasswordSalt());
+						lastPassword.setEncryptedOtpSecret(stored.getEncryptedOtpSecret());
+						lastPassword.setOtpSecretIv(stored.getOtpSecretIv());
+						lastPassword.setOtpSecretSalt(stored.getOtpSecretSalt());
+					}
+					return null;
 				case "update":
 					updated.add((Password) args[0]);
 					return null;
@@ -80,6 +104,19 @@ public class Authenticator_cryptoVersionTest {
 					throw new UnsupportedOperationException(method.getName());
 			}
 		}));
+		authenticator.setDepartmentDao((DepartmentDao) Proxy.newProxyInstance(DepartmentDao.class.getClassLoader(), new Class[] { DepartmentDao.class }, (proxy, method, args) -> {
+			if ("refresh".equals(method.getName())) {
+				return null;
+			}
+			throw new UnsupportedOperationException(method.getName());
+		}));
+		authenticator.setKeyPairDao((KeyPairDao) Proxy.newProxyInstance(KeyPairDao.class.getClassLoader(), new Class[] { KeyPairDao.class }, (proxy, method, args) -> {
+			if ("refresh".equals(method.getName())) {
+				return null;
+			}
+			throw new UnsupportedOperationException(method.getName());
+		}));
+		storedMeanwhile = null;
 	}
 
 	@AfterMethod
@@ -149,6 +186,25 @@ public class Authenticator_cryptoVersionTest {
 		Assert.assertNull(authenticationError(auth(USER_PASSWORD), false));
 		Assert.assertEquals(CoreUtil.getUserContext().getDepartmentKey().getEncoded(), departmentKey);
 		Assert.assertEquals(CryptoUtil.getMasterKeyDerivationCount(), derivations + 1l);
+	}
+
+	@Test
+	public void testLegacyPasswordStoredAgainMeanwhileIsNotOverwritten() throws Exception {
+		createLegacyUser();
+		// the department password change of another transaction stored the row again after this call had read it
+		storedMeanwhile = CryptoUtil_keyDerivationTest.currentPassword(user, USER_PASSWORD, DEPARTMENT_PASSWORD, CryptoUtil_keyDerivationTest.OTP_SECRET);
+		byte[] passwordHash = storedMeanwhile.getPasswordHash();
+		Assert.assertNull(authenticationError(auth(USER_PASSWORD), false));
+		// what was read before is not written back: the row is the one stored meanwhile, the others are left
+		Assert.assertEquals(lastPassword.getPasswordHash(), passwordHash);
+		Assert.assertFalse(updated.contains(lastPassword));
+		Assert.assertTrue(CryptoUtil.isLegacy(user.getDepartment()));
+		Assert.assertTrue(CryptoUtil.isLegacy(user.getKeyPair()));
+		Assert.assertEquals(CoreUtil.getUserContext().getPlainDepartmentPassword(), DEPARTMENT_PASSWORD);
+		// the next call stores them
+		Assert.assertNull(authenticationError(auth(USER_PASSWORD), false));
+		Assert.assertFalse(CryptoUtil.isLegacy(user.getDepartment()));
+		Assert.assertFalse(CryptoUtil.isLegacy(user.getKeyPair()));
 	}
 
 	@Test
