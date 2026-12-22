@@ -199,6 +199,9 @@
 		id="cryptoVersionUpgrader"
 		class="org.phoenixctms.ctsms.executable.migration.CryptoVersionUpgrader" />
 	<bean
+		id="signatureUpgrader"
+		class="org.phoenixctms.ctsms.executable.migration.SignatureUpgrader" />
+	<bean
 		id="encryptedValueUpgrader"
 		class="org.phoenixctms.ctsms.executable.migration.EncryptedValueUpgrader" />
 	<bean

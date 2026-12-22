@@ -304,6 +304,10 @@ public class UserContext extends VOCacheContext {
 		isDepartmentKeySet = true;
 	}
 
+	public boolean isDepartmentKeySet() {
+		return isDepartmentKeySet;
+	}
+
 	public void setHost(String host) {
 		this.host = host;
 		isTrustedHost = null;
@@ -322,6 +326,16 @@ public class UserContext extends VOCacheContext {
 	public void setPlainPassword(String plainPassword) {
 		resetDecrypted();
 		this.plainPassword = plainPassword;
+	}
+
+	/**
+	 * After the user got a new key pair.
+	 */
+	public void resetKeyPair() {
+		privateKey = null;
+		isPrivateKeySet = false;
+		publicKey = null;
+		isPublicKeySet = false;
 	}
 
 	public void setPrivateKey(PrivateKey privateKey) throws Exception {

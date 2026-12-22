@@ -2347,5 +2347,43 @@ if get_database_version() < '010901055' then
 
 end if;
 
+if get_database_version() < '010901056' then
+
+  -- a user can have several key pairs: USERS.KEY_PAIR_FK is the current one, an earlier one keeps its public key to verify
+  -- the signatures made with it. New key pairs are made when a user logs in, or all at once by dbtool -ucv.
+  alter table KEY_PAIR add column ALGORITHM CHARACTER VARYING(1024);
+  update KEY_PAIR set ALGORITHM = 'RSA_1024';
+  alter table KEY_PAIR alter ALGORITHM set not null;
+  alter table KEY_PAIR add column CREATED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE;
+  alter table KEY_PAIR add column OWNER_FK BIGINT;
+  -- a key pair without user was never used by a signature (there was no other reference):
+  delete from KEY_PAIR where not exists (select 1 from USERS where USERS.KEY_PAIR_FK = KEY_PAIR.ID);
+  update KEY_PAIR set OWNER_FK = USERS.ID from USERS where USERS.KEY_PAIR_FK = KEY_PAIR.ID;
+  alter table KEY_PAIR alter OWNER_FK set not null;
+  alter table KEY_PAIR add constraint KEY_PAIR_OWNER_FKC foreign key (OWNER_FK) references USERS;
+  CREATE INDEX key_pair_owner_fk ON key_pair (owner_fk);
+  alter table KEY_PAIR alter PRIVATE_KEY_SALT drop not null;
+  alter table KEY_PAIR alter PRIVATE_KEY_IV drop not null;
+  alter table KEY_PAIR alter ENCRYPTED_PRIVATE_KEY drop not null;
+  alter table USERS alter KEY_PAIR_FK drop not null;
+
+  -- the signatures so far were made with the only key pair of the signee:
+  alter table SIGNATURE add column ALGORITHM CHARACTER VARYING(1024);
+  update SIGNATURE set ALGORITHM = 'SHA1_WITH_RSA';
+  alter table SIGNATURE alter ALGORITHM set not null;
+  alter table SIGNATURE add column KEY_PAIR_FK BIGINT;
+  update SIGNATURE set KEY_PAIR_FK = USERS.KEY_PAIR_FK from USERS where USERS.ID = SIGNATURE.SIGNEE_FK;
+  alter table SIGNATURE alter KEY_PAIR_FK set not null;
+  alter table SIGNATURE add constraint SIGNATURE_KEY_PAIR_FKC foreign key (KEY_PAIR_FK) references KEY_PAIR;
+  CREATE INDEX signature_key_pair_fk ON signature (key_pair_fk);
+  alter table SIGNATURE add column CONTENT_DIGEST BYTEA;
+  alter table SIGNATURE add column SUBJECT_DIGEST BYTEA;
+  alter table SIGNATURE add column ENCRYPTED_SUBJECT_SALT BYTEA;
+  alter table SIGNATURE add column SUBJECT_SALT_IV BYTEA;
+
+  perform set_database_version('010901056');
+
+end if;
+
 end
 $$;

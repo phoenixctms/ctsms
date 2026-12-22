@@ -3219,7 +3219,7 @@ public class TrialServiceImpl
 		SignatureVO result = this.getSignatureDao().toSignatureVO(signature);
 		StringBuilder comment = new StringBuilder();
 		result.setVerificationTimestamp(new Date());
-		result.setValid(TrialSignature.verify(signature, comment));
+		TrialSignature.verify(signature, comment).toSignatureVO(result);
 		result.setVerified(true);
 		result.setComment(comment.toString());
 		result.setDescription(EntitySignature.getDescription(result));

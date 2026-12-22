@@ -5,6 +5,7 @@ package org.phoenixctms.ctsms.security;
 
 import java.lang.reflect.Constructor;
 import java.nio.charset.StandardCharsets;
+import java.security.interfaces.RSAPublicKey;
 import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.concurrent.Semaphore;
@@ -21,6 +22,7 @@ import org.phoenixctms.ctsms.domain.KeyPair;
 import org.phoenixctms.ctsms.domain.Password;
 import org.phoenixctms.ctsms.domain.PasswordUnlock;
 import org.phoenixctms.ctsms.domain.User;
+import org.phoenixctms.ctsms.enumeration.KeyPairAlgorithm;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.L10nUtil;
@@ -90,6 +92,8 @@ public class CryptoUtil_keyDerivationTest {
 		keyPair.setPrivateKeySalt(privateKey[0]);
 		keyPair.setPrivateKeyIv(privateKey[1]);
 		keyPair.setEncryptedPrivateKey(privateKey[2]);
+		keyPair.setAlgorithm(KeyPairAlgorithm.RSA_1024);
+		keyPair.setOwner(user);
 		keyPair.setUser(user);
 		user.setKeyPair(keyPair);
 		return keyPair;
@@ -147,6 +151,7 @@ public class CryptoUtil_keyDerivationTest {
 		L10nUtil l10nUtil = l10n.newInstance();
 		l10nUtil.setMessagesBundleBasename("ctsms-messages");
 		l10nUtil.setServiceExceptionMessagesBundleBasename("ctsms-serviceexceptionmessages");
+		l10nUtil.setDepartmentsBundleBasename("ctsms-departments");
 		l10nUtil.setAuthenticationExceptionMessagesBundleBasename("ctsms-authenticationexceptionmessages");
 	}
 
@@ -295,6 +300,26 @@ public class CryptoUtil_keyDerivationTest {
 		Assert.assertEquals(CryptoUtil.decryptDepartmentPassword(password, USER_PASSWORD), DEPARTMENT_PASSWORD);
 		Assert.assertEquals(CryptoUtil.decryptOtpSecret(password, USER_PASSWORD), OTP_SECRET);
 		Assert.assertEquals(CryptoUtil.getMasterKeyDerivationCount(), derivations + 1l);
+	}
+
+	@Test
+	public void testReplacedKeyPairKeepsItsPublicKeyOnly() throws Exception {
+		User user = user(legacyDepartment(DEPARTMENT_PASSWORD, CryptoUtil.createRandomKey().getEncoded()));
+		java.security.KeyPair keys = CryptoUtil.createKeyPair();
+		Assert.assertEquals(((RSAPublicKey) keys.getPublic()).getModulus().bitLength(), 3072);
+		KeyPair keyPair = legacyKeyPair(user, keys, DEPARTMENT_PASSWORD);
+		Assert.assertTrue(CryptoUtil.isOutdated(keyPair));
+		Assert.assertTrue(CryptoUtil.isLegacy(keyPair));
+		CryptoUtil.removePrivateKey(keyPair);
+		Assert.assertNull(keyPair.getEncryptedPrivateKey());
+		Assert.assertNull(keyPair.getPrivateKeyIv());
+		Assert.assertNull(keyPair.getPrivateKeySalt());
+		Assert.assertEquals(keyPair.getPublicKey(), keys.getPublic().getEncoded());
+		// nothing is left to upgrade
+		Assert.assertFalse(CryptoUtil.isLegacy(keyPair));
+		Assert.assertFalse(CryptoUtil.upgradePrivateKey(keyPair, CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), DEPARTMENT_PASSWORD)));
+		keyPair.setAlgorithm(CryptoUtil.KEY_PAIR_ALGORITHM);
+		Assert.assertFalse(CryptoUtil.isOutdated(keyPair));
 	}
 
 	@Test

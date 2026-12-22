@@ -48,6 +48,7 @@ import org.phoenixctms.ctsms.UserContext;
 import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.Password;
 import org.phoenixctms.ctsms.domain.PasswordUnlock;
+import org.phoenixctms.ctsms.enumeration.KeyPairAlgorithm;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DefaultMessages;
@@ -111,8 +112,12 @@ public final class CryptoUtil {
 	private static final int SALT_LENGTH = 16;
 	private static final String ASYMMETRIC_ALGORITHM = "RSA";
 	private static final String PADDED_ASYMMETRIC_ALGORITHM = ASYMMETRIC_ALGORITHM + "/ECB/PKCS1Padding";
-	private static final int ASYMMETRIC_KEY_LENGTH = 1024;
-	public static final String SIGNATURE_ALGORITHM = "SHA1withRSA";
+	/**
+	 * What new key pairs are. A key pair of another algorithm is replaced when its user logs in with the password, or for
+	 * all users by dbtool -ucv; it signs nothing any more, what it signed is still verified.
+	 */
+	public static final KeyPairAlgorithm KEY_PAIR_ALGORITHM = KeyPairAlgorithm.RSA_3072;
+	private static final int ASYMMETRIC_KEY_LENGTH = 3072;
 	private static final String LEGACY_JWT_KEY_ALGORITHM = "PBKDF2WithHmacSHA1";
 	private static final String JWT_ALGORITHM = "HMACSHA256";
 	private static final int JWT_KEY_LENGTH = 256;
@@ -153,8 +158,18 @@ public final class CryptoUtil {
 		return department.getCryptoVersion() != CRYPTO_VERSION;
 	}
 
+	/**
+	 * A replaced key pair has no private key: there is nothing to store again.
+	 */
 	public static boolean isLegacy(org.phoenixctms.ctsms.domain.KeyPair keyPair) {
-		return keyPair.getCryptoVersion() != CRYPTO_VERSION;
+		return keyPair.getEncryptedPrivateKey() != null && keyPair.getCryptoVersion() != CRYPTO_VERSION;
+	}
+
+	/**
+	 * Whether the user of the key pair needs a new one, see {@link #KEY_PAIR_ALGORITHM}.
+	 */
+	public static boolean isOutdated(org.phoenixctms.ctsms.domain.KeyPair keyPair) {
+		return !KEY_PAIR_ALGORITHM.equals(keyPair.getAlgorithm());
 	}
 
 	public static boolean isLegacy(Password password) {
@@ -422,6 +437,15 @@ public final class CryptoUtil {
 		}
 		encryptPrivateKey(keyPair, decryptPrivateKey(keyPair, key), key);
 		return true;
+	}
+
+	/**
+	 * Verifying needs the public key only.
+	 */
+	public static void removePrivateKey(org.phoenixctms.ctsms.domain.KeyPair keyPair) {
+		keyPair.setPrivateKeyIv(null);
+		keyPair.setPrivateKeySalt(null);
+		keyPair.setEncryptedPrivateKey(null);
 	}
 
 	// ---- user password ----
@@ -872,6 +896,12 @@ public final class CryptoUtil {
 		KeyGenerator kgen = KeyGenerator.getInstance(SYMMETRIC_ALGORITHM);
 		kgen.init(SYMMETRIC_KEY_LENGTH);
 		return new SecretKeySpec(kgen.generateKey().getEncoded(), SYMMETRIC_ALGORITHM);
+	}
+
+	static byte[] createRandomBytes(int length) {
+		byte[] result = new byte[length];
+		RANDOM.nextBytes(result);
+		return result;
 	}
 
 	public static byte[] createSalt() {

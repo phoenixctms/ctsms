@@ -20,7 +20,7 @@
 				id="#{id}_icon"
 				rendered="#{signature != null}">
 				<div
-					class="#{signature.verified ? (signature.valid ? 'ctsms-signature-icon ctsms-largeicon-signaturevalid' : 'ctsms-signature-icon ctsms-largeicon-signatureinvalid') : 'ctsms-signature-icon ctsms-largeicon-signatureavailable'}"></div>
+					class="#{signature.verified and not (signature.subjectCheckable == false and signature.authentic and not signature.contentChanged) ? (signature.valid ? 'ctsms-signature-icon ctsms-largeicon-signaturevalid' : 'ctsms-signature-icon ctsms-largeicon-signatureinvalid') : 'ctsms-signature-icon ctsms-largeicon-signatureavailable'}"></div>
 			</h:panelGroup>
 			<h:panelGroup rendered="#{signature != null}">
 				<pre class="ui-widget ctsms-multilinetext"><h:outputText value="#{signature.description}" /></pre>

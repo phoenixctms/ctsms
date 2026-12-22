@@ -29,7 +29,6 @@ import org.phoenixctms.ctsms.domain.DataTableColumnDao;
 import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.JournalEntry;
 import org.phoenixctms.ctsms.domain.JournalEntryDao;
-import org.phoenixctms.ctsms.domain.KeyPair;
 import org.phoenixctms.ctsms.domain.Notification;
 import org.phoenixctms.ctsms.domain.NotificationDao;
 import org.phoenixctms.ctsms.domain.NotificationRecipient;
@@ -175,8 +174,8 @@ public class UserServiceImpl
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User modified = CoreUtil.getUser();
 		CoreUtil.modifyVersion(user, now, modified);
-		ServiceUtil.createKeyPair(user, plainDepartmentPassword, this.getKeyPairDao());
 		user = userDao.create(user);
+		ServiceUtil.createKeyPair(user, CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), plainDepartmentPassword), now, this.getKeyPairDao());
 		notifyUserAccount(user, null, now);
 		UserOutVO result = userDao.toUserOutVO(user, maxInstances, maxParentDepth, maxChildrenDepth);
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
@@ -263,6 +262,7 @@ public class UserServiceImpl
 			PasswordDao passwordDao = this.getPasswordDao();
 			TrustedDeviceDao trustedDeviceDao = this.getTrustedDeviceDao();
 			user.setLastPassword(null);
+			user.setKeyPair(null);
 			userDao.update(user);
 			Password password = passwordDao.findLastPassword(userId);
 			while (password != null) {
@@ -319,7 +319,6 @@ public class UserServiceImpl
 				logSystemMessage(identity, result, now, modified, SystemMessageCodes.USER_DELETED_IDENTITY_REMOVED, null, identityVO, journalEntryDao);
 			}
 			ServiceUtil.removeNotifications(user.getNotifications(), notificationDao, notificationRecipientDao);
-			KeyPair keyPair = user.getKeyPair();
 			Iterator<User> childrenIt = user.getChildren().iterator();
 			while (childrenIt.hasNext()) {
 				User child = childrenIt.next();
@@ -336,8 +335,8 @@ public class UserServiceImpl
 				userDao.update(parent);
 			}
 			credentialSecretRefresh.afterUserDelete(user);
+			ServiceUtil.removeKeyPairs(user, this.getKeyPairDao());
 			userDao.remove(user);
-			this.getKeyPairDao().remove(keyPair);
 			ServiceUtil.logSystemMessage(modified, result, now, modified, SystemMessageCodes.USER_DELETED, result, null, journalEntryDao);
 		}
 		return result;

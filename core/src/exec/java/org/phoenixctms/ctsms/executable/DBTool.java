@@ -965,6 +965,11 @@ public class DBTool {
 					job = getTaskAndLockProcess(DBToolOptions.UPGRADE_CRYPTO_VERSION_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);
 					sendEmail = dbTool.getCryptoVersionUpgrader().upgrade(getDepartmentL10nKeyOptionValue(line, false),
+							line.getOptionValue(DBToolOptions.DEPARTMENT_PASSWORD_OPT), line.hasOption(DBToolOptions.REMOVE_CHANGED_SIGNATURES_OPT)) > 0l;
+				} else if (line.hasOption(DBToolOptions.VERIFY_SIGNATURES_OPT)) {
+					job = getTaskAndLockProcess(DBToolOptions.VERIFY_SIGNATURES_OPT, line);
+					dbTool.getJobOutput().printPrelude(job);
+					sendEmail = dbTool.getCryptoVersionUpgrader().verifySignatures(getDepartmentL10nKeyOptionValue(line, false),
 							line.getOptionValue(DBToolOptions.DEPARTMENT_PASSWORD_OPT)) > 0l;
 				} else if (line.hasOption(DBToolOptions.INITIALIZE_STAFF_NAME_NORMALIZED_FIELDS_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.INITIALIZE_STAFF_NAME_NORMALIZED_FIELDS_OPT, line);
