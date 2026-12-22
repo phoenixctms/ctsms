@@ -38,7 +38,7 @@ public abstract class EncryptedFieldInitializer {
 		context.setDepartmentKey(CryptoUtil.getDepartmentKey(CryptoUtil.decryptDepartmentKey(department, context.getPlainDepartmentPassword())));
 		KeyPair keyPair = keyPairDao.search(new Search(new SearchParameter[] {
 				new SearchParameter("user.id", userVO.getId(), SearchParameter.EQUAL_COMPARATOR) })).iterator().next();
-		context.setPrivateKey(CryptoUtil.getPrivateKey(CryptoUtil.decryptPrivateKey(keyPair, context.getPlainDepartmentPassword())));
+		context.setPrivateKey(CryptoUtil.getPrivateKey(CryptoUtil.decryptPrivateKey(keyPair, CryptoUtil.getDepartmentPasswordKey(department, context.getPlainDepartmentPassword()))));
 		context.setPublicKey(CryptoUtil.getPublicKey(keyPair.getPublicKey()));
 	}
 

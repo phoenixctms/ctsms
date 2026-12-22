@@ -567,7 +567,8 @@ public class CredentialSecretRefresh {
 					try {
 						// like DBTool -cjwt: no expiry
 						jwts.put(audience, Authenticator.buildJwt(user, plainNewPassword,
-								CryptoUtil.getPrivateKey(CryptoUtil.decryptPrivateKey(user.getKeyPair(), plainDepartmentPassword)),
+								CryptoUtil.getPrivateKey(CryptoUtil.decryptPrivateKey(user.getKeyPair(),
+										CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), plainDepartmentPassword))),
 								CryptoUtil.getDepartmentKey(CryptoUtil.decryptDepartmentKey(user.getDepartment(), plainDepartmentPassword)), null,
 								audience.length() > 0 ? audience : null));
 					} catch (Exception e) {

@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.security.PrivateKey;
 import java.sql.Timestamp;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -12,7 +13,11 @@ import javax.crypto.SecretKey;
 
 import org.apache.commons.codec.binary.Base64;
 import org.phoenixctms.ctsms.UserContext;
+import org.hibernate.LockMode;
+import org.phoenixctms.ctsms.domain.Department;
+import org.phoenixctms.ctsms.domain.DepartmentDao;
 import org.phoenixctms.ctsms.domain.JournalEntryDao;
+import org.phoenixctms.ctsms.domain.KeyPairDao;
 import org.phoenixctms.ctsms.domain.Password;
 import org.phoenixctms.ctsms.domain.PasswordDao;
 import org.phoenixctms.ctsms.domain.TrustedDevice;
@@ -66,12 +71,16 @@ public class Authenticator {
 	private PasswordDao passwordDao;
 	private TrustedDeviceDao trustedDeviceDao;
 	private UserDao userDao;
+	private DepartmentDao departmentDao;
+	private KeyPairDao keyPairDao;
 	private JournalEntryDao journalEntryDao;
 	private LdapService ldapService;
 	private OidcService oidcService;
 	private CredentialSecretRefresh credentialSecretRefresh;
 	private PasswordUnlocker passwordUnlocker;
 	private final static String JWT_PWD_HEADER_KEY = "pwd";
+	// how the signing key comes from the department key (see CryptoUtil.createJwtKey); JWTs from before have none
+	private final static String JWT_KEY_VERSION_HEADER_KEY = "kv";
 	private final static String JWT_USERNAME_CLAIM = "username";
 	private final static HashSet<String> DUTYROSTER_ICS_METHODS = new HashSet<String>();
 	static {
@@ -219,7 +228,8 @@ public class Authenticator {
 		jwtBuilder.setHeaderParam(JWT_PWD_HEADER_KEY,
 				Base64.encodeBase64String(CryptoUtil.encrypt(privateKey, plainPassword.getBytes(StandardCharsets.UTF_8))));
 		//sign payload with a key derived from the user department's department key:
-		jwtBuilder.signWith(CryptoUtil.createJwtKey(departmentKey));
+		jwtBuilder.setHeaderParam(JWT_KEY_VERSION_HEADER_KEY, CryptoUtil.JWT_KEY_VERSION);
+		jwtBuilder.signWith(CryptoUtil.createJwtKey(departmentKey, CryptoUtil.JWT_KEY_VERSION));
 		return jwtBuilder.compact();
 	}
 
@@ -244,10 +254,19 @@ public class Authenticator {
 								CryptoUtil.decrypt(CryptoUtil.getPublicKey(user.getKeyPair().getPublicKey()), Base64.decodeBase64((String) jwsHeader.get(JWT_PWD_HEADER_KEY))),
 								StandardCharsets.UTF_8);
 						credentials[1] = plainPassword;
-						//get the jwt signing key from the user's department key:
-						String plainDepartmentPassword = CryptoUtil.decryptDepartmentPassword(passwordDao.findLastPassword(user.getId()), plainPassword);
-						SecretKey departmentKey = CryptoUtil.getDepartmentKey(CryptoUtil.decryptDepartmentKey(user.getDepartment(), plainDepartmentPassword));
-						return CryptoUtil.createJwtKey(departmentKey);
+						//get the jwt signing key from the user's department key (the keys are kept for the calls that follow):
+						Password lastPassword = passwordDao.findLastPassword(user.getId());
+						PasswordKeys keys = CryptoUtil.isKnownPreviousPassword(lastPassword, plainPassword) ? null
+								: CryptoUtil.verifyPassword(lastPassword, plainPassword);
+						if (keys == null) {
+							// of an earlier password of the user. A JWT of the password before (e.g. a calendar link that is
+							// still polled) is remembered, so its next calls need no derivation:
+							CryptoUtil.isPreviousPassword(lastPassword, plainPassword);
+							throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.WRONG_PASSWORD, obfuscateWrongPassword(plainPassword));
+						}
+						Object keyVersion = jwsHeader.get(JWT_KEY_VERSION_HEADER_KEY);
+						return CryptoUtil.createJwtKey(keys.getDepartmentKey(lastPassword, plainPassword, user.getDepartment()),
+								keyVersion instanceof Number ? ((Number) keyVersion).longValue() : CryptoUtil.JWT_KEY_VERSION_LEGACY);
 					} catch (Exception e) {
 						throw new RuntimeException(e);
 					}
@@ -259,6 +278,10 @@ public class Authenticator {
 				audienceOut[0] = jws.getBody().getAudience();
 			}
 		} catch (Throwable t) {
+			if (t instanceof RuntimeException && t.getCause() instanceof PasswordCheckBusyException) {
+				// not the fault of the JWT
+				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.PASSWORD_CHECK_BUSY);
+			}
 			AuthenticationException e = L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.INVALID_JWT, new ProtectedMessageArgument(jwt));
 			if (t instanceof RuntimeException) {
 				e.initCause(t.getCause());
@@ -406,19 +429,24 @@ public class Authenticator {
 			if (logon) {
 				setLogonAttempt(lastPassword, auth, now);
 			}
-			if (ckeckLocalPassword(lastPassword, auth.getPassword())) {
+			PasswordKeys keys = checkLocalPassword(lastPassword, auth.getPassword());
+			if (keys != null) {
 				// fine!
 				userContext.setPlainPassword(auth.getPassword());
+				userContext.setPasswordKeys(keys);
 			} else if (logon && !ldapFailover) {
 				if (auth.getLocalPassword() != null && auth.getLocalPassword().length() > 0) {
-					if (ckeckLocalPassword(lastPassword, auth.getLocalPassword())) {
+					keys = checkLocalPassword(lastPassword, auth.getLocalPassword());
+					if (keys != null) {
 						userContext.setPlainPassword(auth.getLocalPassword());
+						userContext.setPasswordKeys(keys);
 						PasswordInVO localPassword = new PasswordInVO();
 						ServiceUtil.applyLogonLimitations(localPassword, lastPassword);
 						lastPassword = ServiceUtil.createPassword(false, false, passwordDao.passwordInVOToEntity(localPassword), user, now, lastPassword, auth.getPassword(),
 								userContext.getPlainDepartmentPassword(), passwordDao);
 						userContext.setLastPassword(lastPassword);
 						userContext.setPlainPassword(auth.getPassword());
+						DerivedKeyCache.removeUser(user.getId());
 						credentialSecretRefresh.afterUserPasswordChange(user, auth.getPassword(), userContext.getPlainDepartmentPassword(), null);
 						PasswordOutVO passwordVO = passwordDao.toPasswordOutVO(lastPassword);
 						ServiceUtil.logSystemMessage(user, passwordVO.getInheritedUser(), now, CoreUtil.getUser(), SystemMessageCodes.LOCAL_PASSWORD_CREATED, passwordVO, null,
@@ -460,17 +488,21 @@ public class Authenticator {
 		}
 		checkLogonLimitations(lastPassword, true);
 		String plainPassword;
+		PasswordKeys keys;
 		String unlockKey = identity.getUnlockKey() != null ? identity.getUnlockKey() : auth.getUnlockKey();
 		if (!CommonUtil.isEmptyString(auth.getLocalPassword())) {
 			plainPassword = auth.getLocalPassword();
-			if (!ckeckLocalPassword(lastPassword, plainPassword)) {
+			keys = checkLocalPassword(lastPassword, plainPassword);
+			if (keys == null) {
 				lastPassword.setWrongPasswordAttemptsSinceLastSuccessfulLogon(lastPassword.getWrongPasswordAttemptsSinceLastSuccessfulLogon() + 1);
 				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.WRONG_LOCAL_PASSWORD, obfuscateWrongPassword(plainPassword));
 			}
 			unlockKey = passwordUnlocker.store(lastPassword, identity.getUnlockKey(), plainPassword, now);
 		} else {
 			plainPassword = passwordUnlocker.unlock(lastPassword, unlockKey, now);
-			if (plainPassword == null) {
+			// the stored password was checked when it was unlocked; here it gets its keys:
+			keys = plainPassword != null ? checkLocalPassword(lastPassword, plainPassword) : null;
+			if (keys == null) {
 				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.OIDC_LOCAL_PASSWORD_REQUIRED);
 			}
 		}
@@ -478,6 +510,7 @@ public class Authenticator {
 		auth.setPassword(plainPassword);
 		auth.setUnlockKey(identity.getUnlockKey() == null ? unlockKey : null);
 		userContext.setPlainPassword(plainPassword);
+		userContext.setPasswordKeys(keys);
 		setSuccessfullLogon(lastPassword, auth, now);
 		return lastPassword;
 	}
@@ -494,19 +527,22 @@ public class Authenticator {
 			setLogonAttempt(lastPassword, auth, now);
 		}
 		checkLogonLimitations(lastPassword, logon);
-		boolean passwordValid = false;
-		try {
-			passwordValid = CryptoUtil.checkPassword(lastPassword, auth.getPassword());
-		} catch (Exception e) {
-			throw L10nUtil.initAuthenticationException(e.getMessage());
-		}
-		if (!passwordValid) {
-			if (logon) {
+		// the password before, which was refused already: no slow check again with every call of the session
+		PasswordKeys keys = !logon && isKnownPreviousPassword(lastPassword, auth.getPassword()) ? null : checkLocalPassword(lastPassword, auth.getPassword());
+		if (keys == null) {
+			// also for the calls after the logon: every service and REST call presents the password, so guessing is
+			// limited there as well (the logon saves the password, the other calls here: a failed authentication does
+			// not roll back)
+			if (logon || !isPreviousPassword(lastPassword, auth.getPassword())) {
 				lastPassword.setWrongPasswordAttemptsSinceLastSuccessfulLogon(lastPassword.getWrongPasswordAttemptsSinceLastSuccessfulLogon() + 1);
+				if (!logon) {
+					passwordDao.update(lastPassword);
+				}
 			}
 			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.WRONG_PASSWORD, obfuscateWrongPassword(auth.getPassword()));
 		}
 		userContext.setPlainPassword(auth.getPassword());
+		userContext.setPasswordKeys(keys);
 		if (logon) {
 			setSuccessfullLogon(lastPassword, auth, now);
 		}
@@ -556,12 +592,117 @@ public class Authenticator {
 		}
 	}
 
-	private boolean ckeckLocalPassword(Password lastPassword, String plainPassword) throws AuthenticationException {
+	/**
+	 * A session or client that was open when the password changed goes on presenting the password before, with every
+	 * call of a page: no guess, and counting those would lock the new password at once.
+	 */
+	private boolean isPreviousPassword(Password lastPassword, String plainPassword) throws AuthenticationException {
 		try {
-			return CryptoUtil.checkPassword(lastPassword, plainPassword);
+			return CryptoUtil.isPreviousPassword(lastPassword, plainPassword);
+		} catch (PasswordCheckBusyException e) {
+			// not checked: not counted as a guess either
+			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.PASSWORD_CHECK_BUSY);
+		} catch (Exception e) {
+			return false;
+		}
+	}
+
+	private boolean isKnownPreviousPassword(Password lastPassword, String plainPassword) {
+		try {
+			return CryptoUtil.isKnownPreviousPassword(lastPassword, plainPassword);
+		} catch (Exception e) {
+			return false;
+		}
+	}
+
+	/**
+	 * Checks the local password of the user.
+	 *
+	 * @return the keys the password opens, null if it is wrong
+	 */
+	private PasswordKeys checkLocalPassword(Password lastPassword, String plainPassword) throws AuthenticationException {
+		PasswordKeys keys;
+		try {
+			keys = CryptoUtil.verifyPassword(lastPassword, plainPassword);
+		} catch (PasswordCheckBusyException e) {
+			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.PASSWORD_CHECK_BUSY);
 		} catch (Exception e) {
 			throw L10nUtil.initAuthenticationException(e.getMessage());
 		}
+		try {
+			return keys != null ? upgradeLegacy(lastPassword, plainPassword, keys) : null;
+		} catch (PasswordCheckBusyException e) {
+			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.PASSWORD_CHECK_BUSY);
+		}
+	}
+
+	/**
+	 * A password from before the current key derivation (see CryptoUtil.CRYPTO_VERSION) is stored again as soon as it was
+	 * checked, the only moment the plain password is known; so are the private key of the user and the department's
+	 * password check value and key, which the department password opens. dbtool -ucv does it for all users of the
+	 * departments whose password is in the secret store. The rows are saved with the call: all their fields are written
+	 * from one checked state, so concurrent calls doing the same leave any one of them readable.
+	 */
+	private PasswordKeys upgradeLegacy(Password lastPassword, String plainPassword, PasswordKeys keys) {
+		User user = lastPassword.getUser();
+		Department department = user.getDepartment();
+		org.phoenixctms.ctsms.domain.KeyPair keyPair = user.getKeyPair();
+		if (!CryptoUtil.isLegacy(lastPassword) && !CryptoUtil.isLegacy(department) && (keyPair == null || !CryptoUtil.isLegacy(keyPair))) {
+			return keys;
+		}
+		try {
+			// The rows were read without a lock, and a department password change or the move of the user to another
+			// department stores them for another key: written back as they were read, they could not be opened any more.
+			// So the locks those take (the department before the user), and everything is read again under them:
+			Long departmentId = department.getId();
+			long cryptoVersion = lastPassword.getCryptoVersion();
+			byte[] passwordHash = lastPassword.getPasswordHash();
+			byte[] encryptedDepartmentPassword = lastPassword.getEncryptedDepartmentPassword();
+			if (CryptoUtil.isLegacy(department)) {
+				departmentDao.refresh(department, LockMode.PESSIMISTIC_WRITE);
+			}
+			userDao.refresh(user, LockMode.PESSIMISTIC_WRITE);
+			// the logon attempt of this call is set already, and not saved yet:
+			String lastLogonAttemptHost = lastPassword.getLastLogonAttemptHost();
+			Timestamp lastLogonAttemptTimestamp = lastPassword.getLastLogonAttemptTimestamp();
+			passwordDao.refresh(lastPassword);
+			lastPassword.setLastLogonAttemptHost(lastLogonAttemptHost);
+			lastPassword.setLastLogonAttemptTimestamp(lastLogonAttemptTimestamp);
+			if (keyPair != null) {
+				keyPairDao.refresh(keyPair);
+			}
+			if (!departmentId.equals(user.getDepartment().getId()) || cryptoVersion != lastPassword.getCryptoVersion()
+					|| !Arrays.equals(passwordHash, lastPassword.getPasswordHash())
+					|| !Arrays.equals(encryptedDepartmentPassword, lastPassword.getEncryptedDepartmentPassword())) {
+				logger.info("the password of user {} was stored again meanwhile: checked again, nothing is stored in crypto version {} by this call", user.getName(),
+						CryptoUtil.CRYPTO_VERSION);
+				return CryptoUtil.verifyPassword(lastPassword, plainPassword);
+			}
+			DepartmentPasswordKey departmentPasswordKey = keys.getDepartmentPasswordKey(lastPassword, plainPassword, department);
+			if (!CryptoUtil.checkDepartmentPassword(department, departmentPasswordKey)) {
+				logger.warn("the department password stored with the password of user {} is not the one of department {}: nothing is stored in the current crypto version",
+						user.getName(), department.getNameL10nKey());
+				return keys;
+			}
+			// attached entities, saved with the transaction:
+			if (CryptoUtil.upgradeDepartment(department, departmentPasswordKey)) {
+				logger.info("department {} stored in crypto version {}", department.getNameL10nKey(), CryptoUtil.CRYPTO_VERSION);
+			}
+			if (keyPair != null && CryptoUtil.upgradePrivateKey(keyPair, departmentPasswordKey)) {
+				logger.info("private key of user {} stored in crypto version {}", user.getName(), CryptoUtil.CRYPTO_VERSION);
+			}
+			if (CryptoUtil.isLegacy(lastPassword)) {
+				keys = CryptoUtil.upgradePassword(lastPassword, plainPassword, departmentPasswordKey);
+				passwordDao.update(lastPassword);
+				logger.info("password of user {} stored in crypto version {}", user.getName(), CryptoUtil.CRYPTO_VERSION);
+			}
+		} catch (PasswordCheckBusyException e) {
+			throw e;
+		} catch (Exception e) {
+			// the password was right: the call goes on with what is stored
+			logger.error("the password of user " + user.getName() + " could not be stored in crypto version " + CryptoUtil.CRYPTO_VERSION, e);
+		}
+		return keys;
 	}
 
 	public List<LdapEntryVO> search(String provider, Integer limit, String... filterArgs) {
@@ -574,6 +715,14 @@ public class Authenticator {
 
 	public void setCredentialSecretRefresh(CredentialSecretRefresh credentialSecretRefresh) {
 		this.credentialSecretRefresh = credentialSecretRefresh;
+	}
+
+	public void setDepartmentDao(DepartmentDao departmentDao) {
+		this.departmentDao = departmentDao;
+	}
+
+	public void setKeyPairDao(KeyPairDao keyPairDao) {
+		this.keyPairDao = keyPairDao;
 	}
 
 	public void setJournalEntryDao(JournalEntryDao journalEntryDao) {

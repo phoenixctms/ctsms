@@ -20,6 +20,7 @@ public interface AuthenticationExceptionCodes {
 	public final static String WRONG_LOCAL_PASSWORD = "wrong_local_password";
 	public static final String WRONG_PASSWORD = "wrong_password";
 	public final static String WRONG_PASSWORD_ATTEMPT_LIMIT_EXCEEDED = "wrong_password_attempt_limit_exceeded";
+	public final static String PASSWORD_CHECK_BUSY = "password_check_busy";
 	public final static String WRONG_REMOTE_PASSWORD = "wrong_remote_password";
 	public final static String INVALID_JWT = "invalid_jwt";
 	public final static String INVALID_OTP = "invalid_otp";

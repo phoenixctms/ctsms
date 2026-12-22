@@ -47,7 +47,7 @@ public class TotpAuthenticator extends OTPAuthenticator {
 		Map messageParameters = CoreUtil.createEmptyTemplateModel();
 		String otpSecret = null;
 		if (password != null) {
-			otpSecret = CryptoUtil.decryptOtpSecret(password, CryptoUtil.decryptPassword(password, plainDepartmentPassword));
+			otpSecret = CryptoUtil.decryptOtpSecret(password, CryptoUtil.getDepartmentPasswordKey(password.getUser().getDepartment(), plainDepartmentPassword));
 		}
 		if (otpSecret != null) {
 			messageParameters.put(OTPRegistrationInfoMessageTemplateParameters.OTP_SECRET, otpSecret);

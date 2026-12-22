@@ -2,6 +2,8 @@ package org.phoenixctms.ctsms;
 
 import java.security.PrivateKey;
 import java.security.PublicKey;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.Locale;
 import java.util.TimeZone;
 
@@ -10,6 +12,8 @@ import javax.crypto.SecretKey;
 import org.phoenixctms.ctsms.domain.Password;
 import org.phoenixctms.ctsms.domain.User;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.DepartmentPasswordKey;
+import org.phoenixctms.ctsms.security.PasswordKeys;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.vo.UserInheritedVO;
@@ -29,6 +33,10 @@ public class UserContext extends VOCacheContext {
 	private TimeZone timeZone;
 	private String dateFormat;
 	private String decimalSeparator;
+	private transient PasswordKeys passwordKeys;
+	private transient DepartmentPasswordKey departmentPasswordKey;
+	// the department passwords used in this call, each with its master key once it was derived:
+	private transient ArrayList<DepartmentPasswordKey> departmentPasswordKeys;
 	private String plainDepartmentPassword;
 	private SecretKey departmentKey;
 	private PrivateKey privateKey;
@@ -78,7 +86,12 @@ public class UserContext extends VOCacheContext {
 
 	public SecretKey getDepartmentKey() throws Exception {
 		if (!isDepartmentKeySet && user != null) {
-			departmentKey = CryptoUtil.getDepartmentKey(CryptoUtil.decryptDepartmentKey(user.getDepartment(), getPlainDepartmentPassword()));
+			PasswordKeys keys = getPasswordKeys();
+			if (keys != null) {
+				departmentKey = keys.getDepartmentKey(lastPassword, plainPassword, user.getDepartment());
+			} else {
+				departmentKey = CryptoUtil.getDepartmentKey(CryptoUtil.decryptDepartmentKey(user.getDepartment(), getPlainDepartmentPassword()));
+			}
 			isDepartmentKeySet = true;
 		}
 		return departmentKey;
@@ -110,16 +123,75 @@ public class UserContext extends VOCacheContext {
 	}
 
 	public String getPlainDepartmentPassword() throws Exception {
+		getDepartmentPasswordKey();
+		return plainDepartmentPassword;
+	}
+
+	/**
+	 * The password of the user's department as key (see DepartmentPasswordKey), null without a password of the user.
+	 */
+	public DepartmentPasswordKey getDepartmentPasswordKey() throws Exception {
 		if (!isPlainDepartmentPasswordSet && lastPassword != null) {
-			plainDepartmentPassword = CryptoUtil.decryptDepartmentPassword(lastPassword, plainPassword);
+			departmentPasswordKey = getPasswordKeys().getDepartmentPasswordKey(lastPassword, plainPassword, lastPassword.getUser().getDepartment());
+			plainDepartmentPassword = departmentPasswordKey.getPlainPassword();
 			isPlainDepartmentPasswordSet = true;
 		}
-		return plainDepartmentPassword;
+		return departmentPasswordKey;
+	}
+
+	/**
+	 * The keys the user's password opens (see PasswordKeys): those of the password check of this call, or of an earlier
+	 * call with the same password.
+	 */
+	public PasswordKeys getPasswordKeys() throws Exception {
+		if (passwordKeys == null && lastPassword != null) {
+			passwordKeys = CryptoUtil.getPasswordKeys(lastPassword, plainPassword);
+		}
+		return passwordKeys;
+	}
+
+	public PasswordKeys peekPasswordKeys() {
+		return passwordKeys;
+	}
+
+	public void setPasswordKeys(PasswordKeys passwordKeys) {
+		resetDecrypted();
+		this.passwordKeys = passwordKeys;
+	}
+
+	/**
+	 * A department password that was used in this call before, null if it was not.
+	 */
+	public DepartmentPasswordKey findDepartmentPasswordKey(String plainDepartmentPassword, byte[] salt) {
+		if (departmentPasswordKey != null && departmentPasswordKey.matches(plainDepartmentPassword, salt)) {
+			return departmentPasswordKey;
+		}
+		Iterator<DepartmentPasswordKey> it = departmentPasswordKeys != null ? departmentPasswordKeys.iterator() : null;
+		while (it != null && it.hasNext()) {
+			DepartmentPasswordKey key = it.next();
+			if (key.matches(plainDepartmentPassword, salt)) {
+				return key;
+			}
+		}
+		return null;
+	}
+
+	public void addDepartmentPasswordKey(DepartmentPasswordKey key) {
+		if (departmentPasswordKeys == null) {
+			departmentPasswordKeys = new ArrayList<DepartmentPasswordKey>();
+		}
+		departmentPasswordKeys.add(key);
 	}
 
 	public PrivateKey getPrivateKey() throws Exception {
 		if (!isPrivateKeySet && user != null) {
-			privateKey = CryptoUtil.getPrivateKey(CryptoUtil.decryptPrivateKey(user.getKeyPair(), getPlainDepartmentPassword()));
+			PasswordKeys keys = getPasswordKeys();
+			if (keys != null) {
+				privateKey = keys.getPrivateKey(lastPassword, plainPassword, user.getDepartment(), user.getKeyPair());
+			} else {
+				privateKey = CryptoUtil.getPrivateKey(CryptoUtil.decryptPrivateKey(user.getKeyPair(),
+						CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), getPlainDepartmentPassword())));
+			}
 			isPrivateKeySet = true;
 		}
 		return privateKey;
@@ -216,6 +288,9 @@ public class UserContext extends VOCacheContext {
 	}
 
 	private void resetDecrypted() {
+		passwordKeys = null;
+		departmentPasswordKey = null;
+		departmentPasswordKeys = null;
 		plainDepartmentPassword = null;
 		departmentKey = null;
 		privateKey = null;
@@ -296,6 +371,9 @@ public class UserContext extends VOCacheContext {
 		copy.dateFormat = dateFormat;
 		copy.isDecimalSeparatorSet = isDecimalSeparatorSet;
 		copy.decimalSeparator = decimalSeparator;
+		copy.passwordKeys = passwordKeys;
+		copy.departmentPasswordKey = departmentPasswordKey;
+		copy.departmentPasswordKeys = departmentPasswordKeys != null ? new ArrayList<DepartmentPasswordKey>(departmentPasswordKeys) : null;
 		copy.isPlainDepartmentPasswordSet = isPlainDepartmentPasswordSet;
 		copy.plainDepartmentPassword = plainDepartmentPassword;
 		copy.isDepartmentKeySet = isDepartmentKeySet;

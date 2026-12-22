@@ -160,6 +160,7 @@ public final class DBToolOptions {
 	public final static String INITIALIZE_PROBAND_COMMENT_FIELDS_OPT = "ipcf";
 	public final static String INITIALIZE_PROBAND_NAME_NORMALIZED_FIELDS_OPT = "ipnnf";
 	public final static String REINDEX_ENCRYPTED_STRING_HASHES_OPT = "resh";
+	public final static String UPGRADE_CRYPTO_VERSION_OPT = "ucv";
 	public final static String INITIALIZE_STAFF_NAME_NORMALIZED_FIELDS_OPT = "isnnf";
 	public final static String INITIALIZE_ORGANISATION_NAME_NORMALIZED_FIELDS_OPT = "ionnf";
 	public final static String INITIALIZE_JOURNAL_SYSTEM_MESSAGE_CODE_OPT = "ijsmc";
@@ -360,6 +361,12 @@ public final class DBToolOptions {
 		tasks.addOption(
 				registerTaskOption(REINDEX_ENCRYPTED_STRING_HASHES_OPT, "reindex_encrypted_string_hashes",
 						"(migration) reindex encrypted string search hashes", 0, LockId.DEFAULT_LOCK_ID));
+		tasks.addOption(
+				registerTaskOption(UPGRADE_CRYPTO_VERSION_OPT, "upgrade_crypto_version",
+						"(migration) store the department keys, private keys and passwords of all departments with the current key derivation; the department"
+								+ " passwords are read from the secrets " + DEFAULT_DEPARTMENT_PASSWORD_SECRET + ", departments without one are skipped. With -"
+								+ DEPARTMENT_L10N_KEY_OPT + " only that department, its password from -" + DEPARTMENT_PASSWORD_OPT + " if given",
+						0, LockId.DEFAULT_LOCK_ID, LockId.DEPARTMENT_PASSWORD_LOCK_ID));
 		tasks.addOption(
 				registerTaskOption(INITIALIZE_STAFF_NAME_NORMALIZED_FIELDS_OPT, "initialize_staff_name_normalized_fields",
 						"(migration) initialize staff normalized firstname, lastname fields", 0, LockId.DEFAULT_LOCK_ID));

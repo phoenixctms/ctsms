@@ -92,7 +92,7 @@ public class CodeAuthenticator extends OTPAuthenticator {
 	@Override
 	public String sendOtp(Password password, String plainDepartmentPassword) throws Exception {
 		User user = password.getUser();
-		String otpSecret = CryptoUtil.decryptOtpSecret(password, CryptoUtil.decryptPassword(password, plainDepartmentPassword));
+		String otpSecret = CryptoUtil.decryptOtpSecret(password, CryptoUtil.getDepartmentPasswordKey(password.getUser().getDepartment(), plainDepartmentPassword));
 		if (CommonUtil.isEmptyString(otpSecret)) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.OTP_NOT_SENT, "no OTP secret");
 		}

@@ -92,6 +92,9 @@ public interface DefaultMessages {
 	public static final String UNSUPPORTED_SERVICE_METHOD_PARAMETER_TRANSFORMATION = "unsupported service method parameter transformation {0}";
 	public static final String UNSUPPORTED_SERVICE_METHOD_PARAMETER_OVERRIDE = "unsupported service method parameter override {0}";
 	public static final String UNSUPPORTED_AUTHENTICATION_TYPE = "unsupported authentication method {0}";
+	public static final String UNSUPPORTED_CRYPTO_VERSION = "unsupported crypto version {0}";
+	public static final String CRYPTO_UPGRADE_DEPARTMENT_PASSWORD_WRONG = "department password wrong";
+	public static final String PASSWORD_CHECK_BUSY = "too many password checks at the moment, please try again";
 	public static final String UNKNOWN_LDAP_SERVICE = "unknown LDAP service {0}";
 	public static final String AUTHORISATIONEXCEPTION_MESSAGE = "authorisation error";
 	public static final String AUTHENTICATIONEXCEPTION_MESSAGE = "authentication error";

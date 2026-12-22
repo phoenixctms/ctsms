@@ -23,6 +23,7 @@ import org.phoenixctms.ctsms.executable.DemoDataProvider.SearchCriteria;
 import org.phoenixctms.ctsms.executable.claml.ClamlImporter;
 import org.phoenixctms.ctsms.executable.csv.CsvExporter;
 import org.phoenixctms.ctsms.executable.csv.CsvImporter;
+import org.phoenixctms.ctsms.executable.migration.CryptoVersionUpgrader;
 import org.phoenixctms.ctsms.executable.migration.EncryptedStringHashReindexLauncher;
 import org.phoenixctms.ctsms.executable.migration.FileDecryptInitializer;
 import org.phoenixctms.ctsms.executable.migration.JournalSystemMessageCodeInitializer;
@@ -960,6 +961,11 @@ public class DBTool {
 					job = getTaskAndLockProcess(DBToolOptions.REINDEX_ENCRYPTED_STRING_HASHES_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);
 					sendEmail = dbTool.getEncryptedStringHashReindexLauncher().update(getAuthenticationOptionValue(line)) > 0l;
+				} else if (line.hasOption(DBToolOptions.UPGRADE_CRYPTO_VERSION_OPT)) {
+					job = getTaskAndLockProcess(DBToolOptions.UPGRADE_CRYPTO_VERSION_OPT, line);
+					dbTool.getJobOutput().printPrelude(job);
+					sendEmail = dbTool.getCryptoVersionUpgrader().upgrade(getDepartmentL10nKeyOptionValue(line, false),
+							line.getOptionValue(DBToolOptions.DEPARTMENT_PASSWORD_OPT)) > 0l;
 				} else if (line.hasOption(DBToolOptions.INITIALIZE_STAFF_NAME_NORMALIZED_FIELDS_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.INITIALIZE_STAFF_NAME_NORMALIZED_FIELDS_OPT, line);
 					dbTool.getJobOutput().printPrelude(job);
@@ -1388,6 +1394,7 @@ public class DBTool {
 	private XlsImporter xlsImporter;
 	private XlsExporter xlsExporter;
 	private DepartmentManager departmentManager;
+	private CryptoVersionUpgrader cryptoVersionUpgrader;
 	private DemoDataProvider demoDataProvider;
 	private FileSystemLoader fileSystemLoader;
 	private NotificationSender notificationSender;
@@ -1568,6 +1575,14 @@ public class DBTool {
 			probandNameNormalizedInitializer.setJobOutput(getJobOutput());
 		}
 		return probandNameNormalizedInitializer;
+	}
+
+	private CryptoVersionUpgrader getCryptoVersionUpgrader() {
+		if (cryptoVersionUpgrader == null) {
+			cryptoVersionUpgrader = context.getBean(CryptoVersionUpgrader.class);
+			cryptoVersionUpgrader.setJobOutput(getJobOutput());
+		}
+		return cryptoVersionUpgrader;
 	}
 
 	private EncryptedStringHashReindexLauncher getEncryptedStringHashReindexLauncher() {

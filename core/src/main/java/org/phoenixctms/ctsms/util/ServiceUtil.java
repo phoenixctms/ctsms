@@ -111,6 +111,8 @@ import org.phoenixctms.ctsms.pdf.TrainingRecordPDFSettingCodes;
 import org.phoenixctms.ctsms.security.AuthProviders;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.DepartmentPasswordKey;
+import org.phoenixctms.ctsms.security.DerivedKeyCache;
 import org.phoenixctms.ctsms.security.PasswordPolicy;
 import org.phoenixctms.ctsms.vo.DepartmentOutVO;
 import org.phoenixctms.ctsms.domain.DepartmentDao;
@@ -1858,26 +1860,28 @@ public final class ServiceUtil {
 		KeyPair keyPair = KeyPair.Factory.newInstance();
 		java.security.KeyPair keys = CryptoUtil.createKeyPair();
 		keyPair.setPublicKey(keys.getPublic().getEncoded());
-		CryptoUtil.encryptPrivateKey(keyPair, keys.getPrivate().getEncoded(), plainDepartmentPassword);
+		CryptoUtil.encryptPrivateKey(keyPair, keys.getPrivate().getEncoded(), CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), plainDepartmentPassword));
 		user.setKeyPair(keyPair);
 		keyPair.setUser(user);
 		keyPairDao.create(keyPair);
 	}
 
-	public static void updateUserDepartmentPassword(User user, String plainNewDepartmentPassword, String plainOldDepartmentPassword, KeyPairDao keyPairDao, PasswordDao passwordDao)
+	/**
+	 * Encrypts the private key and the passwords of a user for another department password: a new password of the user's
+	 * department, or the password of the department the user moves to.
+	 *
+	 * @param oldDepartmentPasswordKey taken before the department got its new password
+	 */
+	public static void updateUserDepartmentPassword(User user, DepartmentPasswordKey newDepartmentPasswordKey, DepartmentPasswordKey oldDepartmentPasswordKey,
+			KeyPairDao keyPairDao, PasswordDao passwordDao)
 			throws Exception {
 		KeyPair keyPair = user.getKeyPair();
-		CryptoUtil.encryptPrivateKey(keyPair, CryptoUtil.decryptPrivateKey(keyPair, plainOldDepartmentPassword), plainNewDepartmentPassword);
+		CryptoUtil.encryptPrivateKey(keyPair, CryptoUtil.decryptPrivateKey(keyPair, oldDepartmentPasswordKey), newDepartmentPasswordKey);
 		keyPairDao.update(keyPair);
 		Iterator<Password> passwordsIt = user.getPasswords().iterator();
 		while (passwordsIt.hasNext()) {
 			Password password = passwordsIt.next();
-			String plainPassword = CryptoUtil.decryptPassword(password, plainOldDepartmentPassword);
-			String otpSecret = null;
-			if (password.getEncryptedOtpSecret() != null) {
-				otpSecret = CryptoUtil.decryptOtpSecret(password, plainPassword);
-			}
-			CryptoUtil.encryptPasswords(password, plainPassword, plainNewDepartmentPassword, otpSecret);
+			CryptoUtil.reEncryptPasswords(password, oldDepartmentPasswordKey, newDepartmentPasswordKey);
 			passwordDao.update(password);
 		}
 	}
@@ -2533,10 +2537,10 @@ public final class ServiceUtil {
 			}
 		} else {
 			if (lastPassword != null) {
-				otpSecret = CryptoUtil.decryptOtpSecret(lastPassword, CryptoUtil.decryptPassword(lastPassword, plainDepartmentPassword));
+				otpSecret = CryptoUtil.decryptOtpSecret(lastPassword, CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), plainDepartmentPassword));
 			}
 		}
-		CryptoUtil.encryptPasswords(password, plainNewPassword, plainDepartmentPassword, otpSecret);
+		CryptoUtil.encryptPasswords(password, plainNewPassword, CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), plainDepartmentPassword), otpSecret);
 		password.setSuccessfulLogons((resetLogons || password.isProlongable() || lastPassword == null) ? 0l : lastPassword.getSuccessfulLogons());
 		password.setWrongPasswordAttemptsSinceLastSuccessfulLogon(0l);
 		password.setLastLogonAttemptHost(null);
@@ -4698,13 +4702,17 @@ public final class ServiceUtil {
 		if (!CryptoUtil.checkDepartmentPassword(department, plainOldDepartmentPassword)) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.OLD_DEPARTMENT_PASSWORD_WRONG);
 		}
-		CryptoUtil.encryptDepartmentKey(department, CryptoUtil.decryptDepartmentKey(department, plainOldDepartmentPassword), plainNewDepartmentPassword);
+		// before the department gets the salt of its new password:
+		DepartmentPasswordKey oldDepartmentPasswordKey = CryptoUtil.getDepartmentPasswordKey(department, plainOldDepartmentPassword);
+		DepartmentPasswordKey newDepartmentPasswordKey = CryptoUtil.encryptDepartmentKey(department,
+				CryptoUtil.decryptDepartmentKey(department, oldDepartmentPasswordKey), plainNewDepartmentPassword);
 		departmentDao.update(department);
+		DerivedKeyCache.removeDepartment(department.getId());
 		Iterator<User> usersIt = department.getUsers().iterator();
 		while (usersIt.hasNext()) {
 			User user = usersIt.next();
 			userDao.lock(user, LockMode.PESSIMISTIC_WRITE);
-			updateUserDepartmentPassword(user, plainNewDepartmentPassword, plainOldDepartmentPassword, keyPairDao, passwordDao);
+			updateUserDepartmentPassword(user, newDepartmentPasswordKey, oldDepartmentPasswordKey, keyPairDao, passwordDao);
 			logSystemMessage(user, userDao.toUserOutVO(user), now, modifiedUser, SystemMessageCodes.DEPARTMENT_PASSWORD_CHANGED, null, null, journalEntryDao);
 		}
 	}

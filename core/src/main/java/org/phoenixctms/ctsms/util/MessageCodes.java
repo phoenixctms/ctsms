@@ -92,6 +92,9 @@ public interface MessageCodes {
 	public static final String UNSUPPORTED_SERVICE_METHOD_PARAMETER_TRANSFORMATION = "unsupported_service_method_parameter_transformation";
 	public static final String UNSUPPORTED_SERVICE_METHOD_PARAMETER_OVERRIDE = "unsupported_service_method_parameter_override";
 	public static final String UNSUPPORTED_AUTHENTICATION_TYPE = "unsupported_authentication_type";
+	public static final String UNSUPPORTED_CRYPTO_VERSION = "unsupported_crypto_version";
+	public static final String CRYPTO_UPGRADE_DEPARTMENT_PASSWORD_WRONG = "crypto_upgrade_department_password_wrong";
+	public static final String PASSWORD_CHECK_BUSY = "password_check_busy";
 	public static final String UNKNOWN_LDAP_SERVICE = "unknown_ldap_service";
 	public static final String MD5_CHECK_FAILED = "md5_check_failed";
 	public static final String NO_DECRYPTABLE_PDF_FILES = "no_decryptable_pdf_files";
