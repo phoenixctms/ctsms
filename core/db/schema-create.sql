@@ -349,6 +349,7 @@
         DEPARTMENT_PASSWORD_HASH BYTEA unique,
         VERSION BIGINT not null,
         MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
+        CRYPTO_VERSION BIGINT not null,
         MODIFIED_USER_FK BIGINT,
         primary key (ID)
     );
@@ -858,6 +859,7 @@
         PRIVATE_KEY_SALT BYTEA not null unique,
         PRIVATE_KEY_IV BYTEA not null unique,
         ENCRYPTED_PRIVATE_KEY BYTEA not null unique,
+        CRYPTO_VERSION BIGINT not null,
         primary key (ID)
     );
 
@@ -1238,6 +1240,7 @@
         LAST_LOGON_ATTEMPT_HOST CHARACTER VARYING(1024),
         LAST_SUCCESSFUL_LOGON_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE,
         LAST_SUCCESSFUL_LOGON_HOST CHARACTER VARYING(1024),
+        CRYPTO_VERSION BIGINT not null,
         USER_FK BIGINT not null,
         PREVIOUS_PASSWORD_FK BIGINT unique,
         primary key (ID)
@@ -1251,6 +1254,7 @@
         IV BYTEA unique,
         SALT BYTEA unique,
         ENCRYPTED_PASSWORD BYTEA unique,
+        CRYPTO_VERSION BIGINT not null,
         PASSWORD_FK BIGINT not null,
         primary key (ID)
     );

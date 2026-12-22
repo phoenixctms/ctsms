@@ -5,6 +5,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.Serializable;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.security.InvalidKeyException;
 import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -19,6 +22,8 @@ import java.security.spec.X509EncodedKeySpec;
 import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.atomic.AtomicLong;
 
 import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
@@ -26,6 +31,7 @@ import javax.crypto.CipherInputStream;
 import javax.crypto.CipherOutputStream;
 import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.KeyGenerator;
+import javax.crypto.Mac;
 import javax.crypto.SecretKey;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.ShortBufferException;
@@ -34,8 +40,10 @@ import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 
+import org.phoenixctms.ctsms.UserContext;
 import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.Password;
+import org.phoenixctms.ctsms.domain.PasswordUnlock;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DefaultMessages;
@@ -48,35 +56,670 @@ import org.phoenixctms.ctsms.util.Settings.Bundle;
 
 public final class CryptoUtil {
 
-	private static final String SALT_RANDOM_ALGORITHM = CoreUtil.RANDOM_ALGORITHM;
-	private static final int PBE_KEY_ITERATIONS = 1; // 1000;
-	private static final String PBE_KEY_ALGORITHM = "PBKDF2WithHmacSHA1";
+	/**
+	 * How a password row, department, key pair or password unlock is stored. 0, the value of all rows from before the
+	 * column existed: every key is its own PBKDF2-HMAC-SHA1 derivation with one iteration.
+	 */
+	public static final long CRYPTO_VERSION_LEGACY = 0l;
+	/**
+	 * One PBKDF2-HMAC-SHA512 derivation per password gives a master key; the value stored to check the password and the
+	 * keys of the stored values come from it by HKDF-SHA256.
+	 */
+	public static final long CRYPTO_VERSION_MASTER_KEY = 1l;
+	/**
+	 * The version everything is written in. Every version is read.
+	 */
+	public static final long CRYPTO_VERSION = CRYPTO_VERSION_MASTER_KEY;
+	private static final int LEGACY_PBE_KEY_ITERATIONS = 1;
+	private static final String LEGACY_PBE_KEY_ALGORITHM = "PBKDF2WithHmacSHA1";
+	private static final String MASTER_KEY_ALGORITHM = "PBKDF2WithHmacSHA512";
+	// OWASP password storage cheat sheet, PBKDF2-HMAC-SHA512
+	private static final int MASTER_KEY_ITERATIONS = 210000;
+	private static final String HKDF_ALGORITHM = "HmacSHA256";
+	private static final int HKDF_HASH_LENGTH = 32;
+	static final int VERIFIER_LENGTH = 32;
+	// what a derived key is for (the HKDF info), so no two uses of a master key share a key:
+	private static final String PASSWORD_VERIFIER_PURPOSE = "ctsms password verifier";
+	private static final String PASSWORD_DEPARTMENT_PASSWORD_PURPOSE = "ctsms password department password";
+	private static final String PASSWORD_OTP_SECRET_PURPOSE = "ctsms password otp secret";
+	private static final String DEPARTMENT_PASSWORD_VERIFIER_PURPOSE = "ctsms department password verifier";
+	private static final String DEPARTMENT_KEY_PURPOSE = "ctsms department key";
+	private static final String DEPARTMENT_PRIVATE_KEY_PURPOSE = "ctsms department private key";
+	private static final String DEPARTMENT_USER_PASSWORD_PURPOSE = "ctsms department user password";
+	private static final String PASSWORD_UNLOCK_PURPOSE = "ctsms password unlock";
+	private static final String JWT_KEY_PURPOSE = "ctsms jwt key";
 	private static final String SYMMETRIC_ALGORITHM = "AES";
 	private static final String SYMMETRIC_ALGORITHM_MODE = SYMMETRIC_ALGORITHM + "/CBC/PKCS5Padding";
-	private static final int SYMMETRIC_KEY_LENGTH = 128;
+	static final int SYMMETRIC_KEY_LENGTH = 128;
 	private static final int SALT_LENGTH = 16;
 	private static final String ASYMMETRIC_ALGORITHM = "RSA";
 	private static final String PADDED_ASYMMETRIC_ALGORITHM = ASYMMETRIC_ALGORITHM + "/ECB/PKCS1Padding";
 	private static final int ASYMMETRIC_KEY_LENGTH = 1024;
 	public static final String SIGNATURE_ALGORITHM = "SHA1withRSA";
-	public static final int SEED = 100; // (new Random()).nextInt(100);
-	private static final String JWT_KEY_ALGORITHM = "PBKDF2WithHmacSHA1";
+	private static final String LEGACY_JWT_KEY_ALGORITHM = "PBKDF2WithHmacSHA1";
 	private static final String JWT_ALGORITHM = "HMACSHA256";
 	private static final int JWT_KEY_LENGTH = 256;
-	private static final int JWT_KEY_ITERATIONS = 1;
+	private static final int LEGACY_JWT_KEY_ITERATIONS = 1;
+	/**
+	 * How the key that signs a JWT comes from the department key. 0, of all JWTs without the version in their header:
+	 * PBKDF2-HMAC-SHA1 with one iteration. 1: HKDF-SHA256. The department key is random, so no slow derivation.
+	 */
+	public static final long JWT_KEY_VERSION_LEGACY = 0l;
+	public static final long JWT_KEY_VERSION = 1l;
+	private static final SecureRandom RANDOM = new SecureRandom();
+	private static final AtomicLong MASTER_KEY_DERIVATIONS = new AtomicLong();
+	private static Semaphore masterKeyDerivationPermits;
+	private static int masterKeyDerivationMaxParallel;
+
+	static void checkCryptoVersion(long cryptoVersion) {
+		if (cryptoVersion != CRYPTO_VERSION_LEGACY && cryptoVersion != CRYPTO_VERSION_MASTER_KEY) {
+			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_CRYPTO_VERSION, DefaultMessages.UNSUPPORTED_CRYPTO_VERSION,
+					new Object[] { Long.toString(cryptoVersion) }));
+		}
+	}
+
+	private static void checkPasswordNotEmpty(String password) {
+		if (password == null || password.length() == 0) {
+			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.PBE_PASSWORD_ZERO_LENGTH_ERROR, DefaultMessages.PBE_PASSWORD_ZERO_LENGTH_ERROR));
+		}
+	}
+
+	static boolean isEqual(String a, String b) {
+		return MessageDigest.isEqual(a.getBytes(StandardCharsets.UTF_8), b.getBytes(StandardCharsets.UTF_8));
+	}
+
+	public static boolean isLegacy(Department department) {
+		return department.getCryptoVersion() != CRYPTO_VERSION;
+	}
+
+	public static boolean isLegacy(org.phoenixctms.ctsms.domain.KeyPair keyPair) {
+		return keyPair.getCryptoVersion() != CRYPTO_VERSION;
+	}
+
+	public static boolean isLegacy(Password password) {
+		return password.getCryptoVersion() != CRYPTO_VERSION;
+	}
+
+	public static boolean isLegacy(PasswordUnlock unlock) {
+		return unlock.getCryptoVersion() != CRYPTO_VERSION;
+	}
+
+	/**
+	 * The key of a value of crypto version 0: its own derivation with one iteration.
+	 */
+	static SecretKey createLegacyPBEKey(byte[] salt, String password) throws NoSuchAlgorithmException, InvalidKeySpecException {
+		checkPasswordNotEmpty(password);
+		SecretKeyFactory factory = SecretKeyFactory.getInstance(LEGACY_PBE_KEY_ALGORITHM);
+		PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, LEGACY_PBE_KEY_ITERATIONS, SYMMETRIC_KEY_LENGTH);
+		try {
+			return getSymmetricKey(factory.generateSecret(spec).getEncoded());
+		} finally {
+			spec.clearPassword();
+		}
+	}
+
+	private static synchronized Semaphore getMasterKeyDerivationPermits() {
+		if (masterKeyDerivationPermits == null) {
+			int permits = Settings.getInt(SettingCodes.MASTER_KEY_DERIVATION_MAX_PARALLEL, Bundle.SETTINGS, DefaultSettings.MASTER_KEY_DERIVATION_MAX_PARALLEL);
+			if (permits <= 0) {
+				permits = Math.max(1, Runtime.getRuntime().availableProcessors() / 2);
+			}
+			masterKeyDerivationMaxParallel = permits;
+			masterKeyDerivationPermits = new Semaphore(permits, true);
+		}
+		return masterKeyDerivationPermits;
+	}
+
+	/**
+	 * The slow derivation, once per password and salt: about a quarter of a second of one processor. Only so many run at
+	 * the same time (master_key_derivation_max_parallel), the others wait, so wrong passwords in a row cannot take all
+	 * processors.
+	 */
+	static MasterKey deriveMasterKey(String password, byte[] salt) throws NoSuchAlgorithmException, InvalidKeySpecException {
+		checkPasswordNotEmpty(password);
+		Semaphore permits = getMasterKeyDerivationPermits();
+		permits.acquireUninterruptibly();
+		try {
+			SecretKeyFactory factory = SecretKeyFactory.getInstance(MASTER_KEY_ALGORITHM);
+			PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, MASTER_KEY_ITERATIONS, MasterKey.LENGTH * 8);
+			try {
+				return new MasterKey(factory.generateSecret(spec).getEncoded());
+			} finally {
+				spec.clearPassword();
+				MASTER_KEY_DERIVATIONS.incrementAndGet();
+			}
+		} finally {
+			permits.release();
+		}
+	}
+
+	/**
+	 * The slow derivations of this JVM so far.
+	 */
+	public static long getMasterKeyDerivationCount() {
+		return MASTER_KEY_DERIVATIONS.get();
+	}
+
+	/**
+	 * HKDF-SHA256 (RFC 5869).
+	 */
+	static byte[] hkdf(byte[] inputKey, byte[] salt, String purpose, int length) throws NoSuchAlgorithmException, InvalidKeyException {
+		return hkdf(inputKey, salt, purpose != null ? purpose.getBytes(StandardCharsets.UTF_8) : new byte[0], length);
+	}
+
+	static byte[] hkdf(byte[] inputKey, byte[] salt, byte[] info, int length) throws NoSuchAlgorithmException, InvalidKeyException {
+		if (length <= 0 || length > 255 * HKDF_HASH_LENGTH) {
+			throw new IllegalArgumentException("unsupported derived key length " + length);
+		}
+		Mac mac = Mac.getInstance(HKDF_ALGORITHM);
+		mac.init(new SecretKeySpec(salt != null && salt.length > 0 ? salt : new byte[HKDF_HASH_LENGTH], HKDF_ALGORITHM));
+		byte[] pseudoRandomKey = mac.doFinal(inputKey);
+		mac.init(new SecretKeySpec(pseudoRandomKey, HKDF_ALGORITHM));
+		byte[] result = new byte[length];
+		byte[] block = new byte[0];
+		int position = 0;
+		int counter = 1;
+		while (position < length) {
+			mac.update(block);
+			mac.update(info);
+			mac.update((byte) counter++);
+			block = mac.doFinal();
+			int count = Math.min(block.length, length - position);
+			System.arraycopy(block, 0, result, position, count);
+			position += count;
+		}
+		return result;
+	}
+
+	/**
+	 * The key that signs the JWTs of a department's users.
+	 *
+	 * @param version the key version in the header of the JWT, {@link #JWT_KEY_VERSION_LEGACY} if it has none
+	 */
+	public static SecretKey createJwtKey(SecretKey departmentKey, long version) throws InvalidKeySpecException, NoSuchAlgorithmException, InvalidKeyException {
+		if (version == JWT_KEY_VERSION_LEGACY) {
+			SecretKeyFactory factory = SecretKeyFactory.getInstance(LEGACY_JWT_KEY_ALGORITHM);
+			PBEKey pbeKey = (PBEKey) factory.generateSecret(new PBEKeySpec(null, departmentKey.getEncoded(), LEGACY_JWT_KEY_ITERATIONS, JWT_KEY_LENGTH));
+			return new SecretKeySpec(pbeKey.getEncoded(), JWT_ALGORITHM);
+		} else if (version == JWT_KEY_VERSION) {
+			return new SecretKeySpec(hkdf(departmentKey.getEncoded(), null, JWT_KEY_PURPOSE, JWT_KEY_LENGTH / 8), JWT_ALGORITHM);
+		}
+		throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_CRYPTO_VERSION, DefaultMessages.UNSUPPORTED_CRYPTO_VERSION,
+				new Object[] { Long.toString(version) }));
+	}
+
+	// ---- department password ----
+
+	/**
+	 * The department password as key (see {@link DepartmentPasswordKey}): the same one for the same password during a
+	 * call, so its master key is derived once.
+	 */
+	public static DepartmentPasswordKey getDepartmentPasswordKey(Department department, String plainDepartmentPassword) {
+		return getDepartmentPasswordKey(department.getDepartmentPasswordSalt(), plainDepartmentPassword);
+	}
+
+	private static DepartmentPasswordKey getDepartmentPasswordKey(byte[] salt, String plainDepartmentPassword) {
+		if (salt == null || plainDepartmentPassword == null) {
+			return new DepartmentPasswordKey(plainDepartmentPassword, salt, null);
+		}
+		UserContext userContext = CoreUtil.getUserContext();
+		DepartmentPasswordKey key = userContext.findDepartmentPasswordKey(plainDepartmentPassword, salt);
+		if (key == null) {
+			key = new DepartmentPasswordKey(plainDepartmentPassword, salt, null);
+			userContext.addDepartmentPasswordKey(key);
+		}
+		return key;
+	}
+
+	private static DepartmentPasswordKey getDepartmentPasswordKey(Department department, DepartmentPasswordKey key) {
+		if (Arrays.equals(key.getSalt(), department.getDepartmentPasswordSalt())) {
+			return key;
+		}
+		return getDepartmentPasswordKey(department, key.getPlainPassword());
+	}
 
 	public static boolean checkDepartmentPassword(Department department, String plainDepartmentPassword) throws Exception {
-		return Arrays.equals(hashPassword(department.getDepartmentPasswordSalt(), plainDepartmentPassword), department.getDepartmentPasswordHash());
+		return checkDepartmentPassword(department, getDepartmentPasswordKey(department, plainDepartmentPassword));
+	}
+
+	public static boolean checkDepartmentPassword(Department department, DepartmentPasswordKey key) throws Exception {
+		if (department.getCryptoVersion() == CRYPTO_VERSION_LEGACY) {
+			return MessageDigest.isEqual(createLegacyPBEKey(department.getDepartmentPasswordSalt(), key.getPlainPassword()).getEncoded(),
+					department.getDepartmentPasswordHash());
+		}
+		checkCryptoVersion(department.getCryptoVersion());
+		checkPasswordNotEmpty(key.getPlainPassword());
+		return MessageDigest.isEqual(getDepartmentPasswordKey(department, key).getMasterKey().getVerifier(DEPARTMENT_PASSWORD_VERIFIER_PURPOSE),
+				department.getDepartmentPasswordHash());
+	}
+
+	public static byte[] decryptDepartmentKey(Department department, String plainDepartmentPassword) throws Exception {
+		return decryptDepartmentKey(department, getDepartmentPasswordKey(department, plainDepartmentPassword));
+	}
+
+	public static byte[] decryptDepartmentKey(Department department, DepartmentPasswordKey key) throws Exception {
+		return decrypt(getDecryptionCipher(department.getKeyIv(),
+				getDepartmentPasswordKey(department, key).getWrappingKey(department.getCryptoVersion(), DEPARTMENT_KEY_PURPOSE, department.getKeySalt())),
+				department.getEncryptedKey());
+	}
+
+	/**
+	 * A new department, or a new department password: a new salt, so everything the old password protects has to be
+	 * encrypted again with the key returned ({@link #encryptPrivateKey}, {@link #reEncryptPasswords}).
+	 */
+	public static DepartmentPasswordKey encryptDepartmentKey(Department department, byte[] plainKey, String plainDepartmentPassword) throws Exception {
+		DepartmentPasswordKey key = getDepartmentPasswordKey(createSalt(), plainDepartmentPassword);
+		writeDepartmentKey(department, plainKey, key);
+		return key;
+	}
+
+	/**
+	 * The fields are set at the end, so an exception leaves the department as it was.
+	 */
+	private static void writeDepartmentKey(Department department, byte[] plainKey, DepartmentPasswordKey key) throws Exception {
+		byte[] verifier = key.getMasterKey().getVerifier(DEPARTMENT_PASSWORD_VERIFIER_PURPOSE);
+		byte[] salt = createSalt();
+		Cipher cipher = getEncryptionCipher(key.getWrappingKey(CRYPTO_VERSION, DEPARTMENT_KEY_PURPOSE, salt));
+		byte[] encryptedKey = encrypt(cipher, plainKey);
+		department.setDepartmentPasswordSalt(key.getSalt());
+		department.setDepartmentPasswordHash(verifier);
+		department.setKeyIv(cipher.getIV());
+		department.setKeySalt(salt);
+		department.setEncryptedKey(encryptedKey);
+		department.setCryptoVersion(CRYPTO_VERSION);
+	}
+
+	/**
+	 * Stores the password check value and the department key of a legacy department in the current version. The
+	 * department password salt stays, so what was stored in the current version for its users before stays readable.
+	 *
+	 * @return false if there was nothing to do
+	 */
+	public static boolean upgradeDepartment(Department department, DepartmentPasswordKey key) throws Exception {
+		if (!isLegacy(department)) {
+			return false;
+		}
+		key = getDepartmentPasswordKey(department, key);
+		if (!checkDepartmentPassword(department, key)) {
+			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.CRYPTO_UPGRADE_DEPARTMENT_PASSWORD_WRONG, DefaultMessages.CRYPTO_UPGRADE_DEPARTMENT_PASSWORD_WRONG));
+		}
+		writeDepartmentKey(department, decryptDepartmentKey(department, key), key);
+		return true;
+	}
+
+	// ---- private key ----
+
+	public static byte[] decryptPrivateKey(org.phoenixctms.ctsms.domain.KeyPair keyPair, DepartmentPasswordKey key) throws Exception {
+		return decrypt(getDecryptionCipher(keyPair.getPrivateKeyIv(),
+				key.getWrappingKey(keyPair.getCryptoVersion(), DEPARTMENT_PRIVATE_KEY_PURPOSE, keyPair.getPrivateKeySalt())), keyPair.getEncryptedPrivateKey());
+	}
+
+	public static void encryptPrivateKey(org.phoenixctms.ctsms.domain.KeyPair keyPair, byte[] plainPrivateKey, DepartmentPasswordKey key) throws Exception {
+		byte[] salt = createSalt();
+		Cipher cipher = getEncryptionCipher(key.getWrappingKey(CRYPTO_VERSION, DEPARTMENT_PRIVATE_KEY_PURPOSE, salt));
+		byte[] encryptedPrivateKey = encrypt(cipher, plainPrivateKey);
+		keyPair.setPrivateKeyIv(cipher.getIV());
+		keyPair.setPrivateKeySalt(salt);
+		keyPair.setEncryptedPrivateKey(encryptedPrivateKey);
+		keyPair.setCryptoVersion(CRYPTO_VERSION);
+	}
+
+	/**
+	 * @return false if there was nothing to do
+	 */
+	public static boolean upgradePrivateKey(org.phoenixctms.ctsms.domain.KeyPair keyPair, DepartmentPasswordKey key) throws Exception {
+		if (!isLegacy(keyPair)) {
+			return false;
+		}
+		encryptPrivateKey(keyPair, decryptPrivateKey(keyPair, key), key);
+		return true;
+	}
+
+	// ---- user password ----
+
+	/**
+	 * Checks the password of a user.
+	 *
+	 * @return the keys the password opens, null if it is wrong
+	 */
+	public static PasswordKeys verifyPassword(Password lastPassword, String plainPassword) throws Exception {
+		checkPasswordNotEmpty(plainPassword);
+		byte[] verifier = DerivedKeyCache.getVerifier(lastPassword, plainPassword);
+		PasswordKeys keys = DerivedKeyCache.get(lastPassword, verifier);
+		if (keys != null) {
+			return keys;
+		}
+		if (lastPassword.getCryptoVersion() == CRYPTO_VERSION_LEGACY) {
+			if (!MessageDigest.isEqual(createLegacyPBEKey(lastPassword.getPasswordHashSalt(), plainPassword).getEncoded(), lastPassword.getPasswordHash())) {
+				return null;
+			}
+			// not kept: the password gets the current version right away
+			return new PasswordKeys(lastPassword, verifier, null);
+		}
+		checkCryptoVersion(lastPassword.getCryptoVersion());
+		MasterKey masterKey = deriveMasterKey(plainPassword, lastPassword.getPasswordHashSalt());
+		if (!MessageDigest.isEqual(masterKey.getVerifier(PASSWORD_VERIFIER_PURPOSE), lastPassword.getPasswordHash())) {
+			return null;
+		}
+		keys = new PasswordKeys(lastPassword, verifier, masterKey);
+		DerivedKeyCache.put(keys);
+		return keys;
 	}
 
 	public static boolean checkPassword(Password lastPassword, String plainPassword) throws Exception {
-		return Arrays.equals(hashPassword(lastPassword.getPasswordHashSalt(), plainPassword), lastPassword.getPasswordHash());
+		return verifyPassword(lastPassword, plainPassword) != null;
 	}
 
-	public static InputStream createDecryptionStream(byte[] iv, byte[] salt, String password, InputStream inputStream) throws Exception {
-		return new CipherInputStream(inputStream, getDecryptionCipher(iv, salt, password));
+	/**
+	 * The keys of a password that is not checked here: those of an earlier check with the same password, if there are
+	 * any.
+	 */
+	public static PasswordKeys getPasswordKeys(Password password, String plainPassword) throws Exception {
+		checkPasswordNotEmpty(plainPassword);
+		byte[] verifier = DerivedKeyCache.getVerifier(password, plainPassword);
+		PasswordKeys keys = CoreUtil.getUserContext().peekPasswordKeys();
+		if (keys != null && keys.matches(password) && keys.matches(verifier)) {
+			return keys;
+		}
+		keys = DerivedKeyCache.get(password, verifier);
+		return keys != null ? keys : new PasswordKeys(password, verifier, null);
 	}
 
+	public static String decryptDepartmentPassword(Password password, String plainPassword) throws Exception {
+		return decryptDepartmentPasswordKey(password, plainPassword, getPasswordKeys(password, plainPassword), null).getPlainPassword();
+	}
+
+	/**
+	 * The department password stored with a user password.
+	 *
+	 * @param department the department of the user, null if only the plain department password is needed
+	 */
+	static DepartmentPasswordKey decryptDepartmentPasswordKey(Password password, String plainPassword, PasswordKeys keys, Department department) throws Exception {
+		byte[] departmentSalt = department != null ? department.getDepartmentPasswordSalt() : null;
+		if (password.getCryptoVersion() == CRYPTO_VERSION_LEGACY) {
+			return getDepartmentPasswordKey(departmentSalt, (String) CoreUtil.deserialize(decrypt(getDecryptionCipher(password.getDepartmentPasswordIv(),
+					createLegacyPBEKey(password.getDepartmentPasswordSalt(), plainPassword)), password.getEncryptedDepartmentPassword())));
+		}
+		checkCryptoVersion(password.getCryptoVersion());
+		// the department password salt and the master key of the department password come with it, so a call needs no
+		// second slow derivation:
+		ByteBuffer plain = ByteBuffer.wrap(decrypt(getDecryptionCipher(password.getDepartmentPasswordIv(),
+				keys.getMasterKey(password, plainPassword).getWrappingKey(PASSWORD_DEPARTMENT_PASSWORD_PURPOSE, password.getDepartmentPasswordSalt())),
+				password.getEncryptedDepartmentPassword()));
+		byte[] salt = new byte[plain.get() & 0xff];
+		plain.get(salt);
+		byte[] masterKey = new byte[MasterKey.LENGTH];
+		plain.get(masterKey);
+		byte[] plainDepartmentPassword = new byte[plain.remaining()];
+		plain.get(plainDepartmentPassword);
+		if (departmentSalt == null || Arrays.equals(salt, departmentSalt)) {
+			return new DepartmentPasswordKey(new String(plainDepartmentPassword, StandardCharsets.UTF_8), salt, new MasterKey(masterKey));
+		}
+		// the department has another salt than the one this password was stored for:
+		return getDepartmentPasswordKey(departmentSalt, new String(plainDepartmentPassword, StandardCharsets.UTF_8));
+	}
+
+	/**
+	 * A value encrypted with a new salt: {salt, iv, cipher text}.
+	 */
+	private static byte[][] wrap(SecretKeyProvider keyProvider, byte[] plainText) throws Exception {
+		byte[] salt = createSalt();
+		Cipher cipher = getEncryptionCipher(keyProvider.getKey(salt));
+		return new byte[][] { salt, cipher.getIV(), encrypt(cipher, plainText) };
+	}
+
+	private interface SecretKeyProvider {
+
+		SecretKey getKey(byte[] salt) throws Exception;
+	}
+
+	private static byte[][] wrapDepartmentPassword(MasterKey masterKey, DepartmentPasswordKey key) throws Exception {
+		if (key.getSalt() == null || key.getSalt().length > 255) {
+			throw new IllegalArgumentException("department password salt required");
+		}
+		byte[] plainDepartmentPassword = key.getPlainPassword().getBytes(StandardCharsets.UTF_8);
+		ByteBuffer plain = ByteBuffer.allocate(1 + key.getSalt().length + MasterKey.LENGTH + plainDepartmentPassword.length);
+		plain.put((byte) key.getSalt().length);
+		plain.put(key.getSalt());
+		plain.put(key.getMasterKey().getEncoded());
+		plain.put(plainDepartmentPassword);
+		return wrap(salt -> masterKey.getWrappingKey(PASSWORD_DEPARTMENT_PASSWORD_PURPOSE, salt), plain.array());
+	}
+
+	private static void setDepartmentPassword(Password password, byte[][] wrapped) {
+		password.setDepartmentPasswordSalt(wrapped[0]);
+		password.setDepartmentPasswordIv(wrapped[1]);
+		password.setEncryptedDepartmentPassword(wrapped[2]);
+	}
+
+	private static void setUserPassword(Password password, byte[][] wrapped) {
+		password.setPasswordSalt(wrapped[0]);
+		password.setPasswordIv(wrapped[1]);
+		password.setEncryptedPassword(wrapped[2]);
+	}
+
+	private static void setOtpSecret(Password password, byte[][] wrapped) {
+		password.setOtpSecretSalt(wrapped != null ? wrapped[0] : null);
+		password.setOtpSecretIv(wrapped != null ? wrapped[1] : null);
+		password.setEncryptedOtpSecret(wrapped != null ? wrapped[2] : null);
+	}
+
+	/**
+	 * The user password as stored for the department, and its master key (null for a legacy password).
+	 */
+	private static Object[] decryptUserPassword(Password password, DepartmentPasswordKey key) throws Exception {
+		byte[] plain = decrypt(getDecryptionCipher(password.getPasswordIv(),
+				key.getWrappingKey(password.getCryptoVersion(), DEPARTMENT_USER_PASSWORD_PURPOSE, password.getPasswordSalt())), password.getEncryptedPassword());
+		if (password.getCryptoVersion() == CRYPTO_VERSION_LEGACY) {
+			return new Object[] { CoreUtil.deserialize(plain), null };
+		}
+		return new Object[] { new String(plain, MasterKey.LENGTH, plain.length - MasterKey.LENGTH, StandardCharsets.UTF_8),
+				new MasterKey(Arrays.copyOf(plain, MasterKey.LENGTH)) };
+	}
+
+	private static byte[][] wrapUserPassword(String plainPassword, MasterKey masterKey, DepartmentPasswordKey key) throws Exception {
+		byte[] plainPasswordBytes = plainPassword.getBytes(StandardCharsets.UTF_8);
+		// with the master key, so the department side (a department password change, the OTP check) needs no slow
+		// derivation either. Who has the department password has the user password anyway.
+		ByteBuffer plain = ByteBuffer.allocate(MasterKey.LENGTH + plainPasswordBytes.length);
+		plain.put(masterKey.getEncoded());
+		plain.put(plainPasswordBytes);
+		return wrap(salt -> key.getWrappingKey(CRYPTO_VERSION, DEPARTMENT_USER_PASSWORD_PURPOSE, salt), plain.array());
+	}
+
+	/**
+	 * The password of a user, for who has the password of the user's department.
+	 */
+	public static String decryptPassword(Password password, String plainDepartmentPassword) throws Exception {
+		return decryptPassword(password, getDepartmentPasswordKey(password.getUser().getDepartment(), plainDepartmentPassword));
+	}
+
+	public static String decryptPassword(Password password, DepartmentPasswordKey key) throws Exception {
+		return (String) decryptUserPassword(password, key)[0];
+	}
+
+	public static String decryptOtpSecret(Password password, String plainPassword) throws Exception {
+		if (password.getEncryptedOtpSecret() == null) {
+			return null;
+		}
+		if (password.getCryptoVersion() == CRYPTO_VERSION_LEGACY) {
+			return decryptLegacyOtpSecret(password, plainPassword);
+		}
+		checkCryptoVersion(password.getCryptoVersion());
+		return decryptOtpSecret(password, getPasswordKeys(password, plainPassword).getMasterKey(password, plainPassword));
+	}
+
+	/**
+	 * The authenticator secret of a user's password, for who has the department password and not the user's.
+	 */
+	public static String decryptOtpSecret(Password password, DepartmentPasswordKey key) throws Exception {
+		if (password.getEncryptedOtpSecret() == null) {
+			return null;
+		}
+		Object[] userPassword = decryptUserPassword(password, key);
+		if (password.getCryptoVersion() == CRYPTO_VERSION_LEGACY) {
+			return decryptLegacyOtpSecret(password, (String) userPassword[0]);
+		}
+		return decryptOtpSecret(password, (MasterKey) userPassword[1]);
+	}
+
+	private static String decryptLegacyOtpSecret(Password password, String plainPassword) throws Exception {
+		return (String) CoreUtil.deserialize(decrypt(getDecryptionCipher(password.getOtpSecretIv(), createLegacyPBEKey(password.getOtpSecretSalt(), plainPassword)),
+				password.getEncryptedOtpSecret()));
+	}
+
+	private static String decryptOtpSecret(Password password, MasterKey masterKey) throws Exception {
+		return new String(decrypt(getDecryptionCipher(password.getOtpSecretIv(), masterKey.getWrappingKey(PASSWORD_OTP_SECRET_PURPOSE, password.getOtpSecretSalt())),
+				password.getEncryptedOtpSecret()), StandardCharsets.UTF_8);
+	}
+
+	/**
+	 * The authenticator secret of an existing password, encrypted with the password (null: none).
+	 */
+	public static void encryptOtpSecret(Password password, String plainPassword, String otpSecret) throws Exception {
+		if (otpSecret == null) {
+			setOtpSecret(password, null);
+		} else if (password.getCryptoVersion() == CRYPTO_VERSION_LEGACY) {
+			// the row as a whole has one version
+			setOtpSecret(password, wrap(salt -> createLegacyPBEKey(salt, plainPassword), CoreUtil.serialize(otpSecret)));
+		} else {
+			checkCryptoVersion(password.getCryptoVersion());
+			setOtpSecret(password, wrapOtpSecret(getPasswordKeys(password, plainPassword).getMasterKey(password, plainPassword), otpSecret));
+		}
+	}
+
+	private static byte[][] wrapOtpSecret(MasterKey masterKey, String otpSecret) throws Exception {
+		if (otpSecret == null) {
+			return null;
+		}
+		return wrap(salt -> masterKey.getWrappingKey(PASSWORD_OTP_SECRET_PURPOSE, salt), otpSecret.getBytes(StandardCharsets.UTF_8));
+	}
+
+	/**
+	 * Stores a password in the current version: the value to check it, the department password for the user, the
+	 * password for the department and the authenticator secret (null: none).
+	 */
+	public static void encryptPasswords(Password password, String plainPassword, DepartmentPasswordKey key, String otpSecret) throws Exception {
+		writePasswords(password, plainPassword, key, otpSecret);
+	}
+
+	private static MasterKey writePasswords(Password password, String plainPassword, DepartmentPasswordKey key, String otpSecret) throws Exception {
+		byte[] salt = createSalt();
+		MasterKey masterKey = deriveMasterKey(plainPassword, salt);
+		byte[] verifier = masterKey.getVerifier(PASSWORD_VERIFIER_PURPOSE);
+		byte[][] departmentPassword = wrapDepartmentPassword(masterKey, key);
+		byte[][] userPassword = wrapUserPassword(plainPassword, masterKey, key);
+		byte[][] wrappedOtpSecret = wrapOtpSecret(masterKey, otpSecret);
+		// set at the end, so an exception leaves the password as it was:
+		password.setPasswordHashSalt(salt);
+		password.setPasswordHash(verifier);
+		setDepartmentPassword(password, departmentPassword);
+		setUserPassword(password, userPassword);
+		setOtpSecret(password, wrappedOtpSecret);
+		password.setCryptoVersion(CRYPTO_VERSION);
+		return masterKey;
+	}
+
+	/**
+	 * Stores a legacy password, which was just checked, in the current version.
+	 *
+	 * @return the keys of the password as it is stored now
+	 */
+	public static PasswordKeys upgradePassword(Password password, String plainPassword, DepartmentPasswordKey key) throws Exception {
+		MasterKey masterKey = writePasswords(password, plainPassword, key, decryptOtpSecret(password, plainPassword));
+		PasswordKeys keys = new PasswordKeys(password, DerivedKeyCache.getVerifier(password, plainPassword), masterKey);
+		DerivedKeyCache.put(keys);
+		return keys;
+	}
+
+	/**
+	 * Stores a password of a user for another department password (a department password change, or the user's move to
+	 * another department), or a legacy password in the current version (oldKey and newKey are the same then). A password
+	 * of the current version keeps the value to check it and its authenticator secret, so this needs no slow derivation.
+	 *
+	 * @return false if there was nothing to do
+	 */
+	public static boolean reEncryptPasswords(Password password, DepartmentPasswordKey oldKey, DepartmentPasswordKey newKey) throws Exception {
+		Object[] userPassword = decryptUserPassword(password, oldKey);
+		String plainPassword = (String) userPassword[0];
+		if (password.getCryptoVersion() == CRYPTO_VERSION_LEGACY) {
+			writePasswords(password, plainPassword, newKey, password.getEncryptedOtpSecret() != null ? decryptLegacyOtpSecret(password, plainPassword) : null);
+			return true;
+		}
+		if (oldKey.matches(newKey)) {
+			return false;
+		}
+		byte[][] departmentPassword = wrapDepartmentPassword((MasterKey) userPassword[1], newKey);
+		byte[][] wrappedUserPassword = wrapUserPassword(plainPassword, (MasterKey) userPassword[1], newKey);
+		setDepartmentPassword(password, departmentPassword);
+		setUserPassword(password, wrappedUserPassword);
+		return true;
+	}
+
+	/**
+	 * Whether a password stored in the current version is what the department password opens: the value to check the
+	 * password, the department password stored for the user and the authenticator secret all belong to the master key
+	 * stored for the department. Needs no slow derivation. For the check after an upgrade.
+	 */
+	public static boolean isConsistent(Password password, DepartmentPasswordKey key) throws Exception {
+		if (isLegacy(password)) {
+			return false;
+		}
+		Object[] userPassword = decryptUserPassword(password, key);
+		MasterKey masterKey = (MasterKey) userPassword[1];
+		if (!MessageDigest.isEqual(masterKey.getVerifier(PASSWORD_VERIFIER_PURPOSE), password.getPasswordHash())) {
+			return false;
+		}
+		ByteBuffer plain = ByteBuffer.wrap(decrypt(getDecryptionCipher(password.getDepartmentPasswordIv(),
+				masterKey.getWrappingKey(PASSWORD_DEPARTMENT_PASSWORD_PURPOSE, password.getDepartmentPasswordSalt())), password.getEncryptedDepartmentPassword()));
+		byte[] salt = new byte[plain.get() & 0xff];
+		plain.get(salt);
+		byte[] departmentMasterKey = new byte[MasterKey.LENGTH];
+		plain.get(departmentMasterKey);
+		byte[] plainDepartmentPassword = new byte[plain.remaining()];
+		plain.get(plainDepartmentPassword);
+		if (!Arrays.equals(salt, key.getSalt()) || !MessageDigest.isEqual(departmentMasterKey, key.getMasterKey().getEncoded())
+				|| !MessageDigest.isEqual(plainDepartmentPassword, key.getPlainPassword().getBytes(StandardCharsets.UTF_8))) {
+			return false;
+		}
+		if (password.getEncryptedOtpSecret() != null) {
+			decryptOtpSecret(password, masterKey);
+		}
+		return true;
+	}
+
+	/**
+	 * How many slow derivations run at the same time (master_key_derivation_max_parallel).
+	 */
+	public static int getMasterKeyDerivationMaxParallel() {
+		getMasterKeyDerivationPermits();
+		return masterKeyDerivationMaxParallel;
+	}
+
+	// ---- password unlock ----
+
+	/**
+	 * The local password of a user who logs in at an OpenID provider, encrypted with the unlock key (see
+	 * PasswordUnlocker). The key is random, so no slow derivation.
+	 */
+	public static void encryptUnlockPassword(PasswordUnlock unlock, String key, String plainPassword) throws Exception {
+		byte[][] wrapped = wrap(salt -> getSymmetricKey(hkdf(key.getBytes(StandardCharsets.UTF_8), salt, PASSWORD_UNLOCK_PURPOSE, SYMMETRIC_KEY_LENGTH / 8)),
+				plainPassword.getBytes(StandardCharsets.UTF_8));
+		unlock.setSalt(wrapped[0]);
+		unlock.setIv(wrapped[1]);
+		unlock.setEncryptedPassword(wrapped[2]);
+		unlock.setCryptoVersion(CRYPTO_VERSION);
+	}
+
+	public static String decryptUnlockPassword(PasswordUnlock unlock, String key) throws Exception {
+		if (unlock.getCryptoVersion() == CRYPTO_VERSION_LEGACY) {
+			return (String) CoreUtil.deserialize(decrypt(getDecryptionCipher(unlock.getIv(), createLegacyPBEKey(unlock.getSalt(), key)), unlock.getEncryptedPassword()));
+		}
+		checkCryptoVersion(unlock.getCryptoVersion());
+		return new String(decrypt(getDecryptionCipher(unlock.getIv(),
+				getSymmetricKey(hkdf(key.getBytes(StandardCharsets.UTF_8), unlock.getSalt(), PASSWORD_UNLOCK_PURPOSE, SYMMETRIC_KEY_LENGTH / 8))),
+				unlock.getEncryptedPassword()), StandardCharsets.UTF_8);
+	}
 	public static InputStream createDecryptionStream(byte[] iv, InputStream inputStream) throws Exception {
 		return new CipherInputStream(inputStream, getDecryptionCipher(iv));
 	}
@@ -85,16 +728,8 @@ public final class CryptoUtil {
 		return new CipherInputStream(inputStream, getDecryptionCipher(iv, departmentKey));
 	}
 
-	public static CipherOutputStream createEncryptionStream(byte[] iv, byte[] salt, String password, OutputStream outputStream) throws Exception {
-		return new CipherOutputStream(outputStream, getEncryptionCipher(iv, salt, password));
-	}
-
 	public static CipherOutputStream createEncryptionStream(byte[] iv, OutputStream outputStream) throws Exception {
 		return new CipherOutputStream(outputStream, getEncryptionCipher(iv));
-	}
-
-	public static CipherStream createEncryptionStream(byte[] salt, String password, OutputStream outputStream) throws Exception {
-		return new CipherStream(outputStream, getEncryptionCipher(salt, password));
 	}
 
 	public static CipherStream createEncryptionStream(OutputStream outputStream) throws Exception {
@@ -151,40 +786,20 @@ public final class CryptoUtil {
 		return decrypt(getDecryptionCipher(key), cipherText);
 	}
 
-	private static SecretKey createPBEKey(byte[] salt, String password) throws NoSuchAlgorithmException, InvalidKeySpecException {
-		if (password == null || password.length() == 0) {
-			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.PBE_PASSWORD_ZERO_LENGTH_ERROR, DefaultMessages.PBE_PASSWORD_ZERO_LENGTH_ERROR));
-		}
-		SecretKeyFactory factory = SecretKeyFactory.getInstance(PBE_KEY_ALGORITHM);
-		PBEKey pbeKey = (PBEKey) factory.generateSecret(new PBEKeySpec(password.toCharArray(), salt, PBE_KEY_ITERATIONS, SYMMETRIC_KEY_LENGTH));
-		return new SecretKeySpec(pbeKey.getEncoded(), SYMMETRIC_ALGORITHM);
-	}
-
-	public static SecretKey createJwtKey(SecretKey departmentKey) throws InvalidKeySpecException, NoSuchAlgorithmException {
-		SecretKeyFactory factory = SecretKeyFactory.getInstance(JWT_KEY_ALGORITHM);
-		PBEKey pbeKey = (PBEKey) factory.generateSecret(new PBEKeySpec(null, departmentKey.getEncoded(), JWT_KEY_ITERATIONS, JWT_KEY_LENGTH));
-		return new SecretKeySpec(pbeKey.getEncoded(), JWT_ALGORITHM);
-	}
-
 	public static SecretKeySpec createRandomKey() throws NoSuchAlgorithmException {
 		KeyGenerator kgen = KeyGenerator.getInstance(SYMMETRIC_ALGORITHM);
 		kgen.init(SYMMETRIC_KEY_LENGTH);
 		return new SecretKeySpec(kgen.generateKey().getEncoded(), SYMMETRIC_ALGORITHM);
 	}
 
-	public static byte[] createSalt() throws NoSuchAlgorithmException {
-		SecureRandom rand = SecureRandom.getInstance(SALT_RANDOM_ALGORITHM);
+	public static byte[] createSalt() {
 		byte[] salt = new byte[SALT_LENGTH];
-		rand.nextBytes(salt);
+		RANDOM.nextBytes(salt);
 		return salt;
 	}
 
 	public static byte[] decrypt(byte[] iv, byte[] cipherText) throws Exception {
 		return decrypt(getDecryptionCipher(iv), cipherText);
-	}
-
-	public static byte[] decrypt(byte[] iv, byte[] salt, String password, byte[] cipherText) throws Exception {
-		return decrypt(getDecryptionCipher(iv, salt, password), cipherText);
 	}
 
 	public static byte[] decrypt(byte[] iv, SecretKey departmentKey, byte[] cipherText) throws Exception {
@@ -200,35 +815,8 @@ public final class CryptoUtil {
 		return Arrays.copyOf(plainText, ptLength);
 	}
 
-	public static byte[] decryptDepartmentKey(Department department, String plainDepartmentPassword) throws Exception {
-		return decrypt(department.getKeyIv(), department.getKeySalt(), plainDepartmentPassword, department.getEncryptedKey());
-	}
-
-	public static String decryptDepartmentPassword(Password password, String plainPassword) throws Exception {
-		return (String) decryptValue(password.getDepartmentPasswordIv(), password.getDepartmentPasswordSalt(), plainPassword, password.getEncryptedDepartmentPassword());
-	}
-
-	public static String decryptOtpSecret(Password password, String plainPassword) throws Exception {
-		if (password.getEncryptedOtpSecret() != null) {
-			return (String) decryptValue(password.getOtpSecretIv(), password.getOtpSecretSalt(), plainPassword, password.getEncryptedOtpSecret());
-		}
-		return null;
-	}
-
-	public static String decryptPassword(Password password, String plainDepartmentPassword) throws Exception {
-		return (String) decryptValue(password.getPasswordIv(), password.getPasswordSalt(), plainDepartmentPassword, password.getEncryptedPassword());
-	}
-
-	public static byte[] decryptPrivateKey(org.phoenixctms.ctsms.domain.KeyPair keyPair, String plainDepartmentPassword) throws Exception {
-		return decrypt(keyPair.getPrivateKeyIv(), keyPair.getPrivateKeySalt(), plainDepartmentPassword, keyPair.getEncryptedPrivateKey());
-	}
-
 	public static Object decryptValue(byte[] iv, byte[] encryptedValue) throws Exception {
 		return CoreUtil.deserialize(decrypt(iv, encryptedValue));
-	}
-
-	public static Object decryptValue(byte[] iv, byte[] salt, String password, byte[] encryptedValue) throws Exception {
-		return CoreUtil.deserialize(decrypt(iv, salt, password, encryptedValue));
 	}
 
 	public static CipherText encrypt(byte[] plainText) throws Exception {
@@ -238,15 +826,6 @@ public final class CryptoUtil {
 
 	private static byte[] encrypt(byte[] iv, byte[] plainText) throws Exception {
 		return encrypt(getEncryptionCipher(iv), plainText);
-	}
-
-	private static byte[] encrypt(byte[] iv, byte[] salt, String password, byte[] plainText) throws Exception {
-		return encrypt(getEncryptionCipher(iv, salt, password), plainText);
-	}
-
-	public static CipherText encrypt(byte[] salt, String password, byte[] plainText) throws Exception {
-		Cipher cipher = getEncryptionCipher(salt, password);
-		return new CipherText(cipher.getIV(), encrypt(cipher, plainText));
 	}
 
 	public static CipherText encrypt(SecretKey departmentKey, byte[] plainText) throws Exception {
@@ -261,25 +840,8 @@ public final class CryptoUtil {
 		return Arrays.copyOf(cipherText, ctLength);
 	}
 
-	public static void encryptDepartmentKey(Department department, byte[] plainKey, String plainDepartmentPassword) throws Exception {
-		byte[] salt;
-		CipherText cipherText;
-		salt = createSalt();
-		cipherText = encrypt(salt, plainDepartmentPassword, plainKey);
-		department.setKeyIv(cipherText.getIv());
-		department.setKeySalt(salt);
-		department.setEncryptedKey(cipherText.getCipherText());
-		salt = createSalt();
-		department.setDepartmentPasswordSalt(salt);
-		department.setDepartmentPasswordHash(hashPassword(salt, plainDepartmentPassword));
-	}
-
 	private static byte[] encryptHashForSearch(byte[] md5Hash) throws Exception {
 		return encryptHashForSearch(getDepartmentKey(), md5Hash);
-	}
-
-	private static byte[] encryptHashForSearch(byte[] salt, String password, byte[] md5Hash) throws Exception {
-		return encryptHashForSearch(createPBEKey(salt, password), md5Hash);
 	}
 
 	private static byte[] encryptHashForSearch(SecretKey key, byte[] md5Hash) throws Exception {
@@ -291,61 +853,8 @@ public final class CryptoUtil {
 		return null;
 	}
 
-	public static void encryptPasswords(Password password, String plainPassword, String plainDepartmentPassword, String otpSecret) throws Exception {
-		byte[] salt;
-		CipherText cipherText;
-		salt = createSalt();
-		password.setPasswordHashSalt(salt);
-		password.setPasswordHash(hashPassword(salt, plainPassword));
-		salt = createSalt();
-		cipherText = encryptValue(salt, plainPassword, plainDepartmentPassword);
-		password.setDepartmentPasswordIv(cipherText.getIv());
-		password.setDepartmentPasswordSalt(salt);
-		password.setEncryptedDepartmentPassword(cipherText.getCipherText());
-		salt = createSalt();
-		cipherText = encryptValue(salt, plainDepartmentPassword, plainPassword);
-		password.setPasswordIv(cipherText.getIv());
-		password.setPasswordSalt(salt);
-		password.setEncryptedPassword(cipherText.getCipherText());
-		encryptOtpSecret(password, plainPassword, otpSecret);
-	}
-
-	/**
-	 * The authenticator secret of a password, encrypted with the password (null: none).
-	 */
-	public static void encryptOtpSecret(Password password, String plainPassword, String otpSecret) throws Exception {
-		if (otpSecret != null) {
-			byte[] salt = createSalt();
-			CipherText cipherText = encryptValue(salt, plainPassword, otpSecret);
-			password.setOtpSecretIv(cipherText.getIv());
-			password.setOtpSecretSalt(salt);
-			password.setEncryptedOtpSecret(cipherText.getCipherText());
-		} else {
-			password.setOtpSecretIv(null);
-			password.setOtpSecretSalt(null);
-			password.setEncryptedOtpSecret(null);
-		}
-	}
-
-	public static void encryptPrivateKey(org.phoenixctms.ctsms.domain.KeyPair keyPair, byte[] plainPrivateKey, String plainDepartmentPassword) throws Exception {
-		byte[] salt = createSalt();
-		CipherText cipherText = encrypt(salt, plainDepartmentPassword, plainPrivateKey);
-		keyPair.setPrivateKeyIv(cipherText.getIv());
-		keyPair.setPrivateKeySalt(salt);
-		keyPair.setEncryptedPrivateKey(cipherText.getCipherText());
-	}
-
-	private static byte[] encryptValue(byte[] iv, byte[] salt, String password, Serializable value) throws Exception {
-		return encrypt(iv, salt, password, CoreUtil.serialize(value));
-	}
-
 	private static byte[] encryptValue(byte[] iv, Serializable value) throws Exception {
 		return encrypt(iv, CoreUtil.serialize(value));
-	}
-
-	public static CipherText encryptValue(byte[] salt, String password, Serializable value) throws Exception {
-		Cipher cipher = getEncryptionCipher(salt, password);
-		return new CipherText(cipher.getIV(), encrypt(cipher, CoreUtil.serialize(value)));
 	}
 
 	public static CipherText encryptValue(Serializable value) throws Exception {
@@ -355,10 +864,6 @@ public final class CryptoUtil {
 
 	private static Cipher getDecryptionCipher(byte[] iv) throws Exception {
 		return getDecryptionCipher(iv, getDepartmentKey());
-	}
-
-	private static Cipher getDecryptionCipher(byte[] iv, byte[] salt, String password) throws Exception {
-		return getDecryptionCipher(iv, createPBEKey(salt, password));
 	}
 
 	private static Cipher getDecryptionCipher(byte[] iv, SecretKey key) throws Exception {
@@ -373,7 +878,11 @@ public final class CryptoUtil {
 	}
 
 	public static SecretKey getDepartmentKey(byte[] departmentKey) throws Exception {
-		return new SecretKeySpec(departmentKey, SYMMETRIC_ALGORITHM);
+		return getSymmetricKey(departmentKey);
+	}
+
+	static SecretKey getSymmetricKey(byte[] key) {
+		return new SecretKeySpec(key, SYMMETRIC_ALGORITHM);
 	}
 
 	private static Cipher getEncryptionCipher() throws Exception {
@@ -384,19 +893,11 @@ public final class CryptoUtil {
 		return getEncryptionCipher(iv, getDepartmentKey());
 	}
 
-	private static Cipher getEncryptionCipher(byte[] iv, byte[] salt, String password) throws Exception {
-		return getEncryptionCipher(iv, createPBEKey(salt, password));
-	}
-
 	private static Cipher getEncryptionCipher(byte[] iv, SecretKey key) throws Exception {
 		Cipher cipher = Cipher.getInstance(SYMMETRIC_ALGORITHM_MODE);
 		IvParameterSpec spec = new IvParameterSpec(iv);
 		cipher.init(Cipher.ENCRYPT_MODE, key, spec);
 		return cipher;
-	}
-
-	private static Cipher getEncryptionCipher(byte[] salt, String password) throws Exception {
-		return getEncryptionCipher(createPBEKey(salt, password));
 	}
 
 	private static Cipher getEncryptionCipher(SecretKey key) throws Exception {
@@ -444,10 +945,6 @@ public final class CryptoUtil {
 
 	private static byte[] hashForSearchValue(SecretKey departmentKey, Serializable value) throws Exception {
 		return encryptHashForSearch(departmentKey, getMD5DigestForSearch(CoreUtil.serialize(value)));
-	}
-
-	private static byte[] hashForSearchValue(byte[] salt, String password, Serializable value) throws Exception {
-		return encryptHashForSearch(salt, password, getMD5DigestForSearch(CoreUtil.serialize(value)));
 	}
 
 	private static CommonUtil.WordSubstringMatchMode getHashForSearchWordSubstringMatchMode() {
@@ -532,39 +1029,6 @@ public final class CryptoUtil {
 		return out.size() > 0 ? out.toByteArray() : null;
 	}
 
-	private static byte[] hashForSearchFromText(byte[] salt, String password, String text) throws Exception {
-		if (CommonUtil.isEmptyString(text)) {
-			return hashForSearchValue(salt, password, null);
-		}
-		List<String> substrings = getHashForSearchWordSubstrings(text);
-		if (substrings.isEmpty()) {
-			return hashForSearchValue(salt, password, text);
-		}
-		ByteArrayOutputStream out = new ByteArrayOutputStream();
-		byte[] exactHash = hashForSearchValue(salt, password, text);
-		if (exactHash != null) {
-			out.write(exactHash, 0, exactHash.length);
-		}
-		for (String substring : substrings) {
-			byte[] hash = hashForSearchValue(salt, password, substring);
-			if (hash != null && (exactHash == null || !Arrays.equals(hash, exactHash))) {
-				out.write(hash, 0, hash.length);
-			}
-		}
-		return out.size() > 0 ? out.toByteArray() : null;
-	}
-
-	public static byte[] hashForSearch(byte[] salt, String password, byte[] plainText) throws Exception {
-		return encryptHashForSearch(salt, password, getMD5DigestForSearch(plainText));
-	}
-
-	public static byte[] hashForSearch(byte[] salt, String password, Serializable value) throws Exception {
-		if (value instanceof String) {
-			return hashForSearchFromText(salt, password, (String) value);
-		}
-		return hashForSearchValue(salt, password, value);
-	}
-
 	public static byte[] hashForSearch(Serializable value) throws Exception {
 		if (value instanceof String) {
 			return hashForSearchFromText((String) value);
@@ -582,10 +1046,6 @@ public final class CryptoUtil {
 			return hashForSearchFromText(departmentKey, (String) value);
 		}
 		return encryptHashForSearch(departmentKey, getMD5DigestForSearch(plainText));
-	}
-
-	private static byte[] hashPassword(byte[] salt, String password) throws Exception {
-		return createPBEKey(salt, password).getEncoded();
 	}
 
 	public static byte[] verifyMD5(byte[] data, String md5) throws NoSuchAlgorithmException, IOException {

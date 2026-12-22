@@ -2323,5 +2323,29 @@ if get_database_version() < '010901054' then
 
 end if;
 
+if get_database_version() < '010901055' then
+
+  -- how the keys of a row are derived (CryptoUtil.CRYPTO_VERSION). 0: as before, every key its own PBKDF2-HMAC-SHA1
+  -- derivation with one iteration. Such rows are stored again when the user logs in, or all at once by dbtool -ucv.
+  alter table DEPARTMENT add column CRYPTO_VERSION BIGINT;
+  update DEPARTMENT set CRYPTO_VERSION = 0;
+  alter table DEPARTMENT alter CRYPTO_VERSION set not null;
+
+  alter table KEY_PAIR add column CRYPTO_VERSION BIGINT;
+  update KEY_PAIR set CRYPTO_VERSION = 0;
+  alter table KEY_PAIR alter CRYPTO_VERSION set not null;
+
+  alter table PASSWORD add column CRYPTO_VERSION BIGINT;
+  update PASSWORD set CRYPTO_VERSION = 0;
+  alter table PASSWORD alter CRYPTO_VERSION set not null;
+
+  alter table PASSWORD_UNLOCK add column CRYPTO_VERSION BIGINT;
+  update PASSWORD_UNLOCK set CRYPTO_VERSION = 0;
+  alter table PASSWORD_UNLOCK alter CRYPTO_VERSION set not null;
+
+  perform set_database_version('010901055');
+
+end if;
+
 end
 $$;

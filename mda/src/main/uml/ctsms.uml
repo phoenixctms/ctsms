@@ -35131,6 +35131,10 @@
               <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796214804421_183949_23513" name="" value="*"/>
               <lowerValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796214804453_730234_23514" name=""/>
             </ownedAttribute>
+            <ownedAttribute xmi:id="_17_0_1_90a0291_1797926720864_893876_28775" name="cryptoVersion" visibility="public" type="_9_0_1fe00f9_1119336925531_238790_9" isUnique="false">
+              <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1797926720908_138696_28776" name="" value="1"/>
+              <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1797926720912_763334_28777" name="" value="1"/>
+            </ownedAttribute>
             <ownedOperation xmi:id="_17_0_1_90a0291_1316978847103_61759_4236" name="findByVisibleId" visibility="public" isStatic="true">
               <ownedParameter xmi:id="_17_0_1_90a0291_1316978882341_14474_4240" name="return" visibility="public" type="_17_0_1_90a0291_1305414989348_19020_2419" direction="return">
                 <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1316978894870_925816_4242" name="" value="*"/>
@@ -48562,6 +48566,10 @@
               <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796915247984_988465_24076" name="" value="*"/>
               <lowerValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796915248018_138149_24077" name=""/>
             </ownedAttribute>
+            <ownedAttribute xmi:id="_17_0_1_90a0291_1797926720794_775345_28772" name="cryptoVersion" visibility="public" type="_9_0_1fe00f9_1119336925531_238790_9" isUnique="false">
+              <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1797926720826_911213_28773" name="" value="1"/>
+              <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1797926720848_388702_28774" name="" value="1"/>
+            </ownedAttribute>
             <ownedOperation xmi:id="_17_0_1_90a0291_1335744138076_842270_3789" name="findLastPassword" visibility="public" isStatic="true">
               <ownedParameter xmi:id="_17_0_1_90a0291_1335744452167_565539_3796" name="result" visibility="public" type="_17_0_1_90a0291_1335295751966_898522_3139" direction="return">
                 <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1335744478827_975564_3798" name="" value="1"/>
@@ -48644,6 +48652,10 @@
             <ownedAttribute xmi:id="_17_0_1_90a0291_1335800358080_484638_3275" name="user" visibility="public" type="_17_0_1_90a0291_1305425143993_671236_3210" association="_17_0_1_90a0291_1335800358080_24736_3273">
               <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1335800446984_347030_3294" name="" value="1"/>
               <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1335800446984_299245_3293" name="" value="1"/>
+            </ownedAttribute>
+            <ownedAttribute xmi:id="_17_0_1_90a0291_1797926720927_247403_28778" name="cryptoVersion" visibility="public" type="_9_0_1fe00f9_1119336925531_238790_9" isUnique="false">
+              <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1797926720973_574782_28779" name="" value="1"/>
+              <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1797926720988_901843_28780" name="" value="1"/>
             </ownedAttribute>
           </packagedElement>
           <packagedElement xmi:type="uml:Association" xmi:id="_17_0_1_90a0291_1335800358080_24736_3273" name="" memberEnd="_17_0_1_90a0291_1335800358080_15984_3274 _17_0_1_90a0291_1335800358080_484638_3275"/>
@@ -55003,6 +55015,10 @@
             <ownedAttribute xmi:id="_17_0_1_90a0291_1796915248208_321831_24085" name="encryptedPassword" visibility="public" type="_9_0_1fe00f9_1119336925531_193099_28">
               <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1796915248237_359454_24086" name="" value="1"/>
               <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1796915248261_729836_24087" name=""/>
+            </ownedAttribute>
+            <ownedAttribute xmi:id="_17_0_1_90a0291_1797926720992_381885_28781" name="cryptoVersion" visibility="public" type="_9_0_1fe00f9_1119336925531_238790_9" isUnique="false">
+              <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_17_0_1_90a0291_1797926721017_849795_28782" name="" value="1"/>
+              <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_17_0_1_90a0291_1797926721036_469979_28783" name="" value="1"/>
             </ownedAttribute>
             <ownedOperation xmi:id="_17_0_1_90a0291_1796915247745_971274_24067" name="findByPassword" visibility="public" isStatic="true">
               <ownedParameter xmi:id="_17_0_1_90a0291_1796915247764_429331_24068" name="result" visibility="public" type="_17_0_1_90a0291_1796915247400_439350_24054" direction="return">

@@ -64,9 +64,13 @@ public class PasswordUnlocker {
 		if (unlock == null || !lastPassword.equals(unlock.getPassword()) || isExpired(unlock, now)) {
 			return null;
 		}
-		String plainPassword = (String) CryptoUtil.decryptValue(unlock.getIv(), unlock.getSalt(), key, unlock.getEncryptedPassword());
+		String plainPassword = CryptoUtil.decryptUnlockPassword(unlock, key);
 		if (!CryptoUtil.checkPassword(lastPassword, plainPassword)) {
 			return null;
+		}
+		if (CryptoUtil.isLegacy(unlock)) {
+			// stored again with the current key derivation
+			CryptoUtil.encryptUnlockPassword(unlock, key, plainPassword);
 		}
 		unlock.setLastUsed(now);
 		passwordUnlockDao.update(unlock);
@@ -93,8 +97,6 @@ public class PasswordUnlocker {
 			removeOthers(password, unlock, claimKey != null || !password.equals(lastPassword), now);
 			password = password.getPreviousPassword();
 		}
-		byte[] salt = CryptoUtil.createSalt();
-		CipherText cipherText = CryptoUtil.encryptValue(salt, key, plainPassword);
 		boolean create = unlock == null;
 		if (create) {
 			unlock = PasswordUnlock.Factory.newInstance();
@@ -105,9 +107,7 @@ public class PasswordUnlocker {
 		}
 		unlock.setCreated(now);
 		unlock.setLastUsed(null);
-		unlock.setIv(cipherText.getIv());
-		unlock.setSalt(salt);
-		unlock.setEncryptedPassword(cipherText.getCipherText());
+		CryptoUtil.encryptUnlockPassword(unlock, key, plainPassword);
 		unlock.setPassword(lastPassword);
 		if (create) {
 			unlock = passwordUnlockDao.create(unlock);

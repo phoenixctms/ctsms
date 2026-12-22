@@ -52,6 +52,8 @@ import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.security.AuthProviders;
 import org.phoenixctms.ctsms.security.CredentialSecretRefresh;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.DepartmentPasswordKey;
+import org.phoenixctms.ctsms.security.DerivedKeyCache;
 import org.phoenixctms.ctsms.security.PasswordPolicy;
 import org.phoenixctms.ctsms.security.PasswordUnlocker;
 import org.phoenixctms.ctsms.security.TrustedDeviceUtil;
@@ -206,6 +208,7 @@ public class UserServiceImpl
 		ServiceUtil.checkLogonLimitations(newPassword);
 		PasswordOutVO result = ServiceUtil.createPassword(true, resetOtpSecret, passwordDao.passwordInVOToEntity(newPassword), user, new Timestamp(System.currentTimeMillis()),
 				lastPassword, newPassword.getPassword(), plainDepartmentPassword, passwordDao, this.getJournalEntryDao());
+		DerivedKeyCache.removeUser(user.getId());
 		notifyPasswordChanged(passwordDao.load(result.getId()), lastPassword, !user.equals(CoreUtil.getUser()), resetOtpSecret);
 		credentialSecretRefresh.afterUserPasswordChange(user, newPassword.getPassword(), plainDepartmentPassword, signupSecret);
 		return result;
@@ -480,6 +483,7 @@ public class UserServiceImpl
 		PasswordDao passwordDao = this.getPasswordDao();
 		PasswordOutVO result = ServiceUtil.createPassword(false, resetOtpSecret, passwordDao.passwordInVOToEntity(newPassword), user, new Timestamp(System.currentTimeMillis()),
 				lastPassword, plainNewPassword, getPlainDepartmentPassword(), passwordDao, this.getJournalEntryDao());
+		DerivedKeyCache.removeUser(user.getId());
 		notifyPasswordChanged(passwordDao.load(result.getId()), lastPassword, false, resetOtpSecret);
 		credentialSecretRefresh.afterUserPasswordChange(user, plainNewPassword, getPlainDepartmentPassword(), null);
 		return result;
@@ -701,11 +705,17 @@ public class UserServiceImpl
 		}
 		UserOutVO original = userDao.toUserOutVO(originalUser, maxInstances, maxParentDepth, maxChildrenDepth);
 		String oldName = originalUser.getName();
+		// of the department the user leaves:
+		DepartmentPasswordKey oldDepartmentPasswordKey = departmentChanged
+				? CryptoUtil.getDepartmentPasswordKey(originalUser.getDepartment(), plainOldDepartmentPassword)
+				: null;
 		userDao.evict(originalUser);
 		User user = userDao.userInVOToEntity(modifiedUser);
 		checkUserLoop(user);
 		if (departmentChanged) {
-			ServiceUtil.updateUserDepartmentPassword(user, plainNewDepartmentPassword, plainOldDepartmentPassword, this.getKeyPairDao(), this.getPasswordDao());
+			ServiceUtil.updateUserDepartmentPassword(user, CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), plainNewDepartmentPassword),
+					oldDepartmentPasswordKey, this.getKeyPairDao(), this.getPasswordDao());
+			DerivedKeyCache.removeUser(user.getId());
 		}
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User modified = CoreUtil.getUser();
@@ -900,7 +910,8 @@ public class UserServiceImpl
 			Timestamp now = new Timestamp(System.currentTimeMillis());
 			String otp = auth.getOtp();
 			if (!OTPAuthenticator.getInstance(password.getOtpType())
-					.verifyOtp(password, CryptoUtil.decryptOtpSecret(password, CryptoUtil.decryptPassword(password, plainDepartmentPassword)), otp, otpToken)) {
+					.verifyOtp(password, CryptoUtil.decryptOtpSecret(password, CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), plainDepartmentPassword)), otp,
+							otpToken)) {
 				ServiceUtil.logSystemMessage(user, passwordVO.getInheritedUser(), now, user, SystemMessageCodes.FAILED_LOGON, passwordVO, null, otp,
 						this.getJournalEntryDao());
 				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.INVALID_OTP);

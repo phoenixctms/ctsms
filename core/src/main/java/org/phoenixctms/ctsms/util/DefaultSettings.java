@@ -46,6 +46,9 @@ public final class DefaultSettings {
 	public static final String OIDC_SCOPES = "openid profile";
 	public static final String OIDC_USERNAME_CLAIM = "preferred_username";
 	public static final long PASSWORD_UNLOCK_DAYS = 90l; // since the last login. 0: always ask for the local password
+	public static final long DERIVED_KEY_CACHE_IDLE_SECS = 1800l; // 0: no cache, every call derives the keys from the password
+	public static final int DERIVED_KEY_CACHE_SIZE = 2000; // passwords (users working at the same time). 0: no cache
+	public static final int MASTER_KEY_DERIVATION_MAX_PARALLEL = 0; // 0: half of the processors
 	public static final boolean ADMIN_IGNORE_POLICY = false;
 	public static final int DISTANCE_PASSWORD_HISTORY = 0;
 	public static final int MIN_LEVENSHTEIN_DISTANCE = 0;

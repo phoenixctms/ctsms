@@ -60,6 +60,9 @@ public interface SettingCodes {
 	public static final String OIDC_USERNAME_CLAIM = "username_claim";
 	public static final String OIDC_UNLOCK_KEY_CLAIM = "unlock_key_claim";
 	public static final String PASSWORD_UNLOCK_DAYS = "password_unlock_days";
+	public static final String DERIVED_KEY_CACHE_IDLE_SECS = "derived_key_cache_idle_secs";
+	public static final String DERIVED_KEY_CACHE_SIZE = "derived_key_cache_size";
+	public static final String MASTER_KEY_DERIVATION_MAX_PARALLEL = "master_key_derivation_max_parallel";
 	public static final String PASSWORD_MIN_LENGTH = "password_min_length";
 	public static final String PASSWORD_MAX_LENGTH = "password_max_length";
 	public static final String PASSWORD_ALLOW_SMALL_LETTERS = "password_allow_small_letters";
