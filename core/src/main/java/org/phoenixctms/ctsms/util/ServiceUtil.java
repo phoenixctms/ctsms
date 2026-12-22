@@ -58,6 +58,8 @@ import org.phoenixctms.ctsms.compare.VisitOutVOTokenComparator;
 import org.phoenixctms.ctsms.compare.VisitScheduleAppointmentIntervalComparator;
 import org.phoenixctms.ctsms.compare.VisitScheduleItemIntervalComparator;
 import org.phoenixctms.ctsms.compare.VisitScheduleItemOutVOComparator;
+import org.phoenixctms.ctsms.Search;
+import org.phoenixctms.ctsms.SearchParameter;
 import org.phoenixctms.ctsms.domain.*;
 import org.phoenixctms.ctsms.domain.InputFieldUnit;
 import org.phoenixctms.ctsms.domain.InputFieldUnitDao;
@@ -1857,14 +1859,47 @@ public final class ServiceUtil {
 		return result;
 	}
 
-	public static void createKeyPair(User user, String plainDepartmentPassword, KeyPairDao keyPairDao) throws Exception {
+	/**
+	 * Makes the current key pair of the user.
+	 *
+	 * @param user stored already: the key pair refers to its owner
+	 */
+	public static void createKeyPair(User user, DepartmentPasswordKey departmentPasswordKey, Timestamp now, KeyPairDao keyPairDao) throws Exception {
 		KeyPair keyPair = KeyPair.Factory.newInstance();
 		java.security.KeyPair keys = CryptoUtil.createKeyPair();
+		keyPair.setAlgorithm(CryptoUtil.KEY_PAIR_ALGORITHM);
+		keyPair.setCreatedTimestamp(now);
 		keyPair.setPublicKey(keys.getPublic().getEncoded());
-		CryptoUtil.encryptPrivateKey(keyPair, keys.getPrivate().getEncoded(), CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), plainDepartmentPassword));
+		CryptoUtil.encryptPrivateKey(keyPair, keys.getPrivate().getEncoded(), departmentPasswordKey);
+		keyPair.setOwner(user);
+		keyPair = keyPairDao.create(keyPair);
 		user.setKeyPair(keyPair);
 		keyPair.setUser(user);
-		keyPairDao.create(keyPair);
+	}
+
+	/**
+	 * A new key pair for a user with an outdated one, which keeps its public key to verify the signatures made with it.
+	 * JWTs issued before end with it. The caller holds the lock of the user.
+	 */
+	public static void replaceKeyPair(User user, DepartmentPasswordKey departmentPasswordKey, Timestamp now, KeyPairDao keyPairDao) throws Exception {
+		KeyPair oldKeyPair = user.getKeyPair();
+		createKeyPair(user, departmentPasswordKey, now, keyPairDao);
+		if (oldKeyPair != null) {
+			oldKeyPair.setUser(null);
+			CryptoUtil.removePrivateKey(oldKeyPair);
+			keyPairDao.update(oldKeyPair);
+		}
+	}
+
+	/**
+	 * Removes the current and the earlier key pairs of a user to be deleted.
+	 */
+	public static void removeKeyPairs(User user, KeyPairDao keyPairDao) throws Exception {
+		Iterator keyPairsIt = new ArrayList(keyPairDao.search(new Search(new SearchParameter[] {
+				new SearchParameter("owner.id", user.getId(), SearchParameter.EQUAL_COMPARATOR) }))).iterator();
+		while (keyPairsIt.hasNext()) {
+			keyPairDao.remove((KeyPair) keyPairsIt.next());
+		}
 	}
 
 	/**
@@ -1877,8 +1912,11 @@ public final class ServiceUtil {
 			KeyPairDao keyPairDao, PasswordDao passwordDao)
 			throws Exception {
 		KeyPair keyPair = user.getKeyPair();
-		CryptoUtil.encryptPrivateKey(keyPair, CryptoUtil.decryptPrivateKey(keyPair, oldDepartmentPasswordKey), newDepartmentPasswordKey);
-		keyPairDao.update(keyPair);
+		// an earlier key pair has no private key
+		if (keyPair != null) {
+			CryptoUtil.encryptPrivateKey(keyPair, CryptoUtil.decryptPrivateKey(keyPair, oldDepartmentPasswordKey), newDepartmentPasswordKey);
+			keyPairDao.update(keyPair);
+		}
 		Iterator<Password> passwordsIt = user.getPasswords().iterator();
 		while (passwordsIt.hasNext()) {
 			Password password = passwordsIt.next();
@@ -4398,7 +4436,7 @@ public final class ServiceUtil {
 		SignatureVO result = signatureDao.toSignatureVO(signature);
 		StringBuilder comment = new StringBuilder();
 		result.setVerificationTimestamp(new Date());
-		result.setValid(EcrfSignature.verify(signature, comment, ecrfFieldValueDao, ecrfFieldStatusEntryDao));
+		EcrfSignature.verify(signature, comment, ecrfFieldValueDao, ecrfFieldStatusEntryDao).toSignatureVO(result);
 		result.setVerified(true);
 		result.setComment(comment.toString());
 		result.setDescription(EntitySignature.getDescription(result));

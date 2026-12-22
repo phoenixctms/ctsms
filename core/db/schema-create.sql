@@ -856,10 +856,13 @@
     create table KEY_PAIR (
         ID BIGINT not null,
         PUBLIC_KEY BYTEA not null unique,
-        PRIVATE_KEY_SALT BYTEA not null unique,
-        PRIVATE_KEY_IV BYTEA not null unique,
-        ENCRYPTED_PRIVATE_KEY BYTEA not null unique,
+        PRIVATE_KEY_SALT BYTEA unique,
+        PRIVATE_KEY_IV BYTEA unique,
+        ENCRYPTED_PRIVATE_KEY BYTEA unique,
         CRYPTO_VERSION BIGINT not null,
+        ALGORITHM CHARACTER VARYING(1024) not null,
+        CREATED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE,
+        OWNER_FK BIGINT not null,
         primary key (ID)
     );
 
@@ -1659,9 +1662,15 @@
         MODULE CHARACTER VARYING(1024) not null,
         TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
         SIGNATURE_DATA BYTEA not null,
+        ALGORITHM CHARACTER VARYING(1024) not null,
+        CONTENT_DIGEST BYTEA,
+        SUBJECT_DIGEST BYTEA,
+        ENCRYPTED_SUBJECT_SALT BYTEA,
+        SUBJECT_SALT_IV BYTEA,
         TRIAL_FK BIGINT,
         SIGNEE_FK BIGINT not null,
         ECRF_STATUS_ENTRY_FK BIGINT,
+        KEY_PAIR_FK BIGINT not null,
         primary key (ID)
     );
 
@@ -2430,7 +2439,7 @@
         PARENT_FK BIGINT,
         MODIFIED_USER_FK BIGINT,
         DEPARTMENT_FK BIGINT not null,
-        KEY_PAIR_FK BIGINT not null unique,
+        KEY_PAIR_FK BIGINT unique,
         LAST_PASSWORD_FK BIGINT,
         primary key (ID)
     );
@@ -2995,6 +3004,11 @@
         foreign key (DEPARTMENT_FK) 
         references DEPARTMENT;
 
+    alter table KEY_PAIR 
+        add constraint KEY_PAIR_OWNER_FKC 
+        foreign key (OWNER_FK) 
+        references users;
+
     alter table L10N_TEXT 
         add constraint L10N_TEXT_MODIFIED_USER_FKC 
         foreign key (MODIFIED_USER_FK) 
@@ -3524,6 +3538,11 @@
         add constraint SIGNATURE_SIGNEE_FKC 
         foreign key (SIGNEE_FK) 
         references users;
+
+    alter table SIGNATURE 
+        add constraint SIGNATURE_KEY_PAIR_FKC 
+        foreign key (KEY_PAIR_FK) 
+        references KEY_PAIR;
 
     alter table SIGNATURE 
         add constraint SIGNATURE_TRIAL_FKC 

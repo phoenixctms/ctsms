@@ -1,7 +1,9 @@
 package org.phoenixctms.ctsms.security;
 
 import java.io.Serializable;
+import java.nio.charset.StandardCharsets;
 import java.security.NoSuchAlgorithmException;
+import java.security.PrivateKey;
 import java.security.Signature;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
@@ -26,8 +28,11 @@ import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.ECRFDaoImpl;
 import org.phoenixctms.ctsms.domain.File;
 import org.phoenixctms.ctsms.domain.InputField;
+import org.phoenixctms.ctsms.domain.InputFieldSelectionSetValue;
 import org.phoenixctms.ctsms.domain.InputFieldUnit;
+import org.phoenixctms.ctsms.domain.InputFieldValue;
 import org.phoenixctms.ctsms.domain.Inventory;
+import org.phoenixctms.ctsms.domain.KeyPair;
 import org.phoenixctms.ctsms.domain.MassMail;
 import org.phoenixctms.ctsms.domain.OrganisationContactParticulars;
 import org.phoenixctms.ctsms.domain.PersonContactParticulars;
@@ -36,6 +41,7 @@ import org.phoenixctms.ctsms.domain.ProbandContactParticulars;
 import org.phoenixctms.ctsms.domain.Staff;
 import org.phoenixctms.ctsms.domain.Trial;
 import org.phoenixctms.ctsms.domain.User;
+import org.phoenixctms.ctsms.enumeration.SignatureAlgorithm;
 import org.phoenixctms.ctsms.enumeration.SignatureModule;
 import org.phoenixctms.ctsms.util.Accessor;
 import org.phoenixctms.ctsms.util.AssociationPath;
@@ -48,6 +54,7 @@ import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.util.MessageCodes;
 import org.phoenixctms.ctsms.util.MethodTransfilter;
+import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
 import org.phoenixctms.ctsms.util.SettingCodes;
 import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
@@ -70,6 +77,10 @@ public abstract class EntitySignature extends GraphEnumerator {
 			SignatureModule.ECRF_SIGNATURE,
 			SignatureModule.ECRF_SIGNATURE_V2,
 			SignatureModule.ECRF_SIGNATURE_V3));
+	/**
+	 * How new signatures are made.
+	 */
+	public final static SignatureAlgorithm ALGORITHM = SignatureAlgorithm.SHA256_WITH_RSA;
 	private final static String PROPERTY_ASSOCIATION_PATH_SEPARATOR = AssociationPath.ASSOCIATION_PATH_SEPARATOR;
 	private final static boolean PROPERTY_LOWER_CASE_FIELD_NAMES = false;
 	private final static MethodTransfilter PROPERTY_METHOD_TRANSFILTER = MethodTransfilter.getVoMethodTransfilter(PROPERTY_LOWER_CASE_FIELD_NAMES);
@@ -208,6 +219,16 @@ public abstract class EntitySignature extends GraphEnumerator {
 		}
 	}
 
+	/**
+	 * One line about a signature that is recreated or removed.
+	 */
+	public static String getSummary(org.phoenixctms.ctsms.domain.Signature signature, Locales locale, String messageCode, String defaultMessage) {
+		return L10nUtil.getMessage(locale, MessageCodes.SIGNATURE_SUMMARY, DefaultMessages.SIGNATURE_SUMMARY, signature.getModule().name(),
+				Settings.getSimpleDateFormat(SettingCodes.SIGNATURE_DESCRIPTION_DATETIME_PATTERN, Bundle.SETTINGS, DefaultSettings.SIGNATURE_DESCRIPTION_DATETIME_PATTERN, locale)
+						.format(signature.getTimestamp()),
+				signature.getSignee().getName(), L10nUtil.getMessage(locale, messageCode, defaultMessage));
+	}
+
 	public static String getDescription(SignatureVO signature) {
 		return getDescription(signature, Locales.USER, null, true);
 	}
@@ -234,11 +255,16 @@ public abstract class EntitySignature extends GraphEnumerator {
 				case TRIAL_SIGNATURE_V2:
 				case TRIAL_SIGNATURE_V3:
 				case TRIAL_SIGNATURE_V4:
+				case TRIAL_SIGNATURE_V5:
 					if (signature.getVerified()) {
 						if (signature.getValid()) {
 							return L10nUtil.getMessage(MessageCodes.TRIAL_SIGNATURE_VALID_DESCRIPTION, DefaultMessages.TRIAL_SIGNATURE_VALID_DESCRIPTION,
 									CommonUtil.trialOutVOToString(signature.getTrial()), signeeString, dateTimeFormat.format(signature.getTimestamp()),
 									dateTimeFormat.format(signature.getVerificationTimestamp()), signatureDataBase64String);
+						} else if (signature.getAuthentic() != null) {
+							return L10nUtil.getMessage(MessageCodes.TRIAL_SIGNATURE_FINDINGS_DESCRIPTION, DefaultMessages.TRIAL_SIGNATURE_FINDINGS_DESCRIPTION,
+									CommonUtil.trialOutVOToString(signature.getTrial()), signeeString,
+									dateTimeFormat.format(signature.getTimestamp()), dateTimeFormat.format(signature.getVerificationTimestamp()), getFindings(signature));
 						} else {
 							return L10nUtil.getMessage(MessageCodes.TRIAL_SIGNATURE_INVALID_DESCRIPTION, DefaultMessages.TRIAL_SIGNATURE_INVALID_DESCRIPTION,
 									CommonUtil.trialOutVOToString(signature.getTrial()), signeeString,
@@ -251,6 +277,7 @@ public abstract class EntitySignature extends GraphEnumerator {
 				case ECRF_SIGNATURE:
 				case ECRF_SIGNATURE_V2:
 				case ECRF_SIGNATURE_V3:
+				case ECRF_SIGNATURE_V4:
 					if (signature.getVerified()) {
 						if (signature.getValid()) {
 							return L10nUtil.getMessage(MessageCodes.ECRF_SIGNATURE_VALID_DESCRIPTION, DefaultMessages.ECRF_SIGNATURE_VALID_DESCRIPTION,
@@ -260,6 +287,17 @@ public abstract class EntitySignature extends GraphEnumerator {
 											: Long.toString(signature.getEcrfStatusEntry().getListEntry().getProband().getId()),
 									signeeString, dateTimeFormat.format(signature.getTimestamp()), dateTimeFormat.format(signature.getVerificationTimestamp()),
 									signatureDataBase64String);
+						} else if (signature.getAuthentic() != null) {
+							boolean subjectNotCheckable = SignatureVerification.isOnlySubjectNotCheckable(signature);
+							return L10nUtil.getMessage(
+									subjectNotCheckable ? MessageCodes.ECRF_SIGNATURE_SUBJECT_NOT_CHECKABLE_DESCRIPTION : MessageCodes.ECRF_SIGNATURE_FINDINGS_DESCRIPTION,
+									subjectNotCheckable ? DefaultMessages.ECRF_SIGNATURE_SUBJECT_NOT_CHECKABLE_DESCRIPTION : DefaultMessages.ECRF_SIGNATURE_FINDINGS_DESCRIPTION,
+									ECRFDaoImpl.getUniqueEcrfName(signature.getEcrfStatusEntry().getEcrf(), signature.getEcrfStatusEntry().getVisit(),
+											signature.getEcrfStatusEntry().getRepeatIndex()),
+									showProbandName ? CommonUtil.probandOutVOToString(signature.getEcrfStatusEntry().getListEntry().getProband())
+											: Long.toString(signature.getEcrfStatusEntry().getListEntry().getProband().getId()),
+									signeeString, dateTimeFormat.format(signature.getTimestamp()), dateTimeFormat.format(signature.getVerificationTimestamp()),
+									getFindings(signature), signatureDataBase64String);
 						} else {
 							return L10nUtil.getMessage(MessageCodes.ECRF_SIGNATURE_INVALID_DESCRIPTION, DefaultMessages.ECRF_SIGNATURE_INVALID_DESCRIPTION,
 									ECRFDaoImpl.getUniqueEcrfName(signature.getEcrfStatusEntry().getEcrf(), signature.getEcrfStatusEntry().getVisit(),
@@ -294,8 +332,116 @@ public abstract class EntitySignature extends GraphEnumerator {
 		return entitySignatures;
 	}
 
-	private final static Signature getSignature() throws NoSuchAlgorithmException {
-		return Signature.getInstance(CryptoUtil.SIGNATURE_ALGORITHM);
+	private static String getJcaAlgorithm(SignatureAlgorithm algorithm) {
+		switch (algorithm) {
+			case SHA1_WITH_RSA:
+				return "SHA1withRSA";
+			case SHA256_WITH_RSA:
+				return "SHA256withRSA";
+			default:
+				throw new IllegalArgumentException("unsupported signature algorithm: " + algorithm);
+		}
+	}
+
+	private static Signature initVerify(org.phoenixctms.ctsms.domain.Signature signature) throws Exception {
+		Signature result = Signature.getInstance(getJcaAlgorithm(signature.getAlgorithm()));
+		// the key pair it was made with, not the current one of the signee
+		result.initVerify(CryptoUtil.getPublicKey(signature.getKeyPair().getPublicKey()));
+		return result;
+	}
+
+	/**
+	 * What a signature of the current modules is made of: the digests with the record, the signee and the time, so that it
+	 * cannot be used for another record.
+	 */
+	private static byte[] getSignedText(org.phoenixctms.ctsms.domain.Signature signature) {
+		StringBuilder result = new StringBuilder("ctsms signature\n");
+		result.append(SignedContent.line("module", 'e', signature.getModule().name()));
+		result.append(SignedContent.line("algorithm", 'e', signature.getAlgorithm().name()));
+		result.append(SignedContent.line("trial", 'n', signature.getTrial() != null ? Long.toString(signature.getTrial().getId()) : null));
+		result.append(SignedContent.line("ecrfStatusEntry", 'n', signature.getEcrfStatusEntry() != null ? Long.toString(signature.getEcrfStatusEntry().getId()) : null));
+		result.append(SignedContent.line("signee", 'n', Long.toString(signature.getSignee().getId())));
+		result.append(SignedContent.line("timestamp", 't', SignedContent.toTimestampText(signature.getTimestamp())));
+		result.append(SignedContent.line("contentDigest", 'h', SignedContent.toHex(signature.getContentDigest())));
+		result.append(SignedContent.line("subjectDigest", 'h', SignedContent.toHex(signature.getSubjectDigest())));
+		return result.toString().getBytes(StandardCharsets.UTF_8);
+	}
+
+	/**
+	 * Signs the digests set before.
+	 *
+	 * @param privateKey of the signee's current key pair
+	 */
+	protected static void signDigests(org.phoenixctms.ctsms.domain.Signature signature, PrivateKey privateKey) throws Exception {
+		KeyPair keyPair = signature.getSignee().getKeyPair();
+		if (keyPair == null || CryptoUtil.isOutdated(keyPair)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.SIGNATURE_KEY_PAIR_OUTDATED, signature.getSignee().getName());
+		}
+		signature.setKeyPair(keyPair);
+		signature.setAlgorithm(ALGORITHM);
+		Signature rsaSignature = Signature.getInstance(getJcaAlgorithm(ALGORITHM));
+		rsaSignature.initSign(privateKey);
+		rsaSignature.update(getSignedText(signature));
+		signature.setSignatureData(rsaSignature.sign());
+	}
+
+	/**
+	 * The signature was made by the signee for this record, whatever became of the content.
+	 */
+	protected static boolean isAuthentic(org.phoenixctms.ctsms.domain.Signature signature) {
+		try {
+			if (!signature.getSignee().getId().equals(signature.getKeyPair().getOwner().getId())) {
+				return false;
+			}
+			Signature rsaSignature = initVerify(signature);
+			rsaSignature.update(getSignedText(signature));
+			return rsaSignature.verify(signature.getSignatureData());
+		} catch (Exception e) {
+			// not a signature, or not a public key
+			return false;
+		}
+	}
+
+	protected static SignedContent createContent(StringBuilder comment) throws NoSuchAlgorithmException {
+		return new SignedContent(comment,
+				Settings.getString(SettingCodes.SIGNATURE_COMMENT_KEY_VALUE_SEPARATOR, Bundle.SETTINGS, DefaultSettings.SIGNATURE_COMMENT_KEY_VALUE_SEPARATOR),
+				Settings.getString(SettingCodes.SIGNATURE_COMMENT_LINE_SEPARATOR, Bundle.SETTINGS, DefaultSettings.SIGNATURE_COMMENT_LINE_SEPARATOR));
+	}
+
+	/**
+	 * A value of an eCRF field, an inquiry or a subject list attribute.
+	 */
+	protected static void addFieldValue(SignedContent content, String prefix, InputFieldValue value) throws Exception {
+		content.text(prefix + "stringValue", value.getStringValue()).bool(prefix + "booleanValue", value.getBooleanValue()).number(prefix + "longValue", value.getLongValue())
+				.decimal(prefix + "floatValue", value.getFloatValue()).date(prefix + "dateValue", value.getDateValue())
+				.timestamp(prefix + "timestampValue", value.getTimestampValue()).time(prefix + "timeValue", value.getTimeValue()).data(prefix + "inkValue", value.getInkValue());
+		InputFieldUnit unit = value.getUnit();
+		content.number(prefix + "unit.id", unit != null ? unit.getId() : null).text(prefix + "unit.value", unit != null ? unit.getValue() : null)
+				.text(prefix + "unit.nameL10nKey", unit != null ? unit.getNameL10nKey() : null);
+		content.ids(prefix + "selectionValues", SignedContent.getIds(value.getSelectionValues(), InputFieldSelectionSetValue::getId));
+		Iterator<InputFieldSelectionSetValue> it = SignedContent.sort(value.getSelectionValues(), InputFieldSelectionSetValue::getId).iterator();
+		while (it.hasNext()) {
+			InputFieldSelectionSetValue selectionValue = it.next();
+			content.text(prefix + "selectionValues[" + selectionValue.getId() + "].value", selectionValue.getValue())
+					.text(prefix + "selectionValues[" + selectionValue.getId() + "].nameL10nKey", selectionValue.getNameL10nKey());
+		}
+	}
+
+	private static String getFindings(SignatureVO signature) {
+		StringBuilder result = new StringBuilder();
+		if (Boolean.FALSE.equals(signature.getAuthentic())) {
+			result.append("\n").append(L10nUtil.getMessage(MessageCodes.SIGNATURE_NOT_AUTHENTIC, DefaultMessages.SIGNATURE_NOT_AUTHENTIC));
+		}
+		if (Boolean.TRUE.equals(signature.getContentChanged())) {
+			result.append("\n").append(L10nUtil.getMessage(MessageCodes.SIGNATURE_CONTENT_CHANGED, DefaultMessages.SIGNATURE_CONTENT_CHANGED));
+		}
+		if (Boolean.TRUE.equals(signature.getSubjectChanged())) {
+			result.append("\n").append(L10nUtil.getMessage(MessageCodes.SIGNATURE_SUBJECT_CHANGED, DefaultMessages.SIGNATURE_SUBJECT_CHANGED));
+		}
+		if (Boolean.FALSE.equals(signature.getSubjectCheckable())) {
+			result.append("\n").append(L10nUtil.getMessage(MessageCodes.SIGNATURE_SUBJECT_NOT_CHECKABLE, DefaultMessages.SIGNATURE_SUBJECT_NOT_CHECKABLE));
+		}
+		return result.length() > 0 ? result.substring(1) : "";
 	}
 
 	private static boolean isTerminal(Class clazz) {
@@ -323,13 +469,6 @@ public abstract class EntitySignature extends GraphEnumerator {
 			return true;
 		}
 		return false;
-	}
-
-	protected static byte[] sign(Class signatureClass, Object entity, Timestamp now, int depth, StringBuilder comment) throws Exception {
-		Signature signature = getSignature();
-		signature.initSign(CoreUtil.getUserContext().getPrivateKey());
-		updateSignature(entity, getEntitySignatures(signatureClass, entity.getClass(), depth), signature, CoreUtil.getUser(), now, comment);
-		return signature.sign();
 	}
 
 	private static void updateSignature(Object entity, ArrayList<EntitySignature> entitySignatures, Signature signature, User signee, Timestamp timestamp, StringBuilder comment)
@@ -396,12 +535,14 @@ public abstract class EntitySignature extends GraphEnumerator {
 		}
 	}
 
-	protected static boolean verify(Class signatureClass, byte[] signatureData, Object entity, User signee, Timestamp timestamp, int depth, StringBuilder comment)
+	/**
+	 * Verifies a signature of a former module, made of the serialized values themselves.
+	 */
+	protected static boolean verify(Class signatureClass, org.phoenixctms.ctsms.domain.Signature signature, Object entity, int depth, StringBuilder comment)
 			throws Exception {
-		Signature signature = getSignature();
-		signature.initVerify(CryptoUtil.getPublicKey(signee.getKeyPair().getPublicKey()));
-		updateSignature(entity, getEntitySignatures(signatureClass, entity.getClass(), depth), signature, signee, timestamp, comment);
-		return signature.verify(signatureData);
+		Signature rsaSignature = initVerify(signature);
+		updateSignature(entity, getEntitySignatures(signatureClass, entity.getClass(), depth), rsaSignature, signature.getSignee(), signature.getTimestamp(), comment);
+		return rsaSignature.verify(signature.getSignatureData());
 	}
 
 	private final ArrayList<ArrayList<Object>> getIndexesKeys(Object entity) throws Exception {

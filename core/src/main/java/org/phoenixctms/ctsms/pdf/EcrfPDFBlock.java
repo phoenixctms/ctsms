@@ -17,6 +17,7 @@ import org.phoenixctms.ctsms.pdf.PDFUtil.FontSize;
 import org.phoenixctms.ctsms.pdf.PDFUtil.LineStyle;
 import org.phoenixctms.ctsms.pdf.PDFUtil.TextDecoration;
 import org.phoenixctms.ctsms.security.EntitySignature;
+import org.phoenixctms.ctsms.security.SignatureVerification;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.DefaultMessages;
 import org.phoenixctms.ctsms.util.L10nUtil;
@@ -935,6 +936,8 @@ public class EcrfPDFBlock extends InputFieldPDFBlock {
 						if (signature.getVerified()) {
 							if (signature.getValid()) {
 								ximage = cursor.getSignatureValidImage();
+							} else if (SignatureVerification.isOnlySubjectNotCheckable(signature)) {
+								ximage = cursor.getSignatureAvailableImage();
 							} else {
 								ximage = cursor.getSignatureInvalidImage();
 							}

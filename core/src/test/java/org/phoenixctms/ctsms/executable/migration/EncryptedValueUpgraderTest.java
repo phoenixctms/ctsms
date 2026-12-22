@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -21,8 +22,10 @@ import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.CryptoUtil_keyDerivationTest;
 import org.phoenixctms.ctsms.security.CryptoUtil_valueEncryptionTest;
+import org.phoenixctms.ctsms.security.EcrfSignature;
 import org.phoenixctms.ctsms.security.EntitySignature;
 import org.phoenixctms.ctsms.security.SearchHashColumn;
+import org.phoenixctms.ctsms.security.TrialSignature;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.testng.Assert;
@@ -90,6 +93,8 @@ public class EncryptedValueUpgraderTest {
 		// large, stay as they are:
 		Assert.assertTrue(expected.remove("job.data_iv"));
 		Assert.assertTrue(expected.remove("mass_mail_recipient.mime_message_data_iv"));
+		// newer than the authenticated encryption:
+		Assert.assertTrue(expected.remove("signature.subject_salt_iv"));
 		TreeSet<String> covered = new TreeSet<String>();
 		TreeSet<String> signed = new TreeSet<String>();
 		for (EncryptedValueUpgrader.ValueTable valueTable : EncryptedValueUpgrader.TABLES) {
@@ -148,6 +153,10 @@ public class EncryptedValueUpgraderTest {
 	 */
 	@Test
 	public void test_allSignatureModulesAreKnown() {
-		Assert.assertEquals(EntitySignature.CIPHERTEXT_MODULES, new TreeSet<SignatureModule>(Arrays.asList(SignatureModule.values())));
+		TreeSet<SignatureModule> modules = new TreeSet<SignatureModule>(Arrays.asList(SignatureModule.values()));
+		modules.removeAll(Arrays.asList(SignatureModule.ECRF_SIGNATURE_V4, SignatureModule.TRIAL_SIGNATURE_V5));
+		Assert.assertEquals(EntitySignature.CIPHERTEXT_MODULES, modules);
+		// those of new signatures: the values are stored again as soon as the former signatures are gone
+		Assert.assertNull(EncryptedValueUpgrader.getSignedReason(EnumSet.of(EcrfSignature.MODULE, TrialSignature.MODULE), null));
 	}
 }

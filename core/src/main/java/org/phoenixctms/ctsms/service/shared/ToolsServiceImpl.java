@@ -318,8 +318,8 @@ public class ToolsServiceImpl
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User modified = null;
 		CoreUtil.modifyVersion(user, now, modified);
-		ServiceUtil.createKeyPair(user, plainDepartmentPassword, this.getKeyPairDao());
 		user = userDao.create(user);
+		ServiceUtil.createKeyPair(user, CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), plainDepartmentPassword), now, this.getKeyPairDao());
 		ServiceUtil.createPassword(true, true, passwordDao.passwordInVOToEntity(newPassword), user, now, null, newPassword.getPassword(), plainDepartmentPassword, passwordDao,
 				this.getJournalEntryDao());
 		UserOutVO result = userDao.toUserOutVO(user);

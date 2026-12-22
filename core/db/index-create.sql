@@ -219,3 +219,5 @@ CREATE INDEX input_field_value_selection_selection_values_fk ON input_field_valu
 CREATE INDEX mass_mail_recipient_mass_mail_fk ON mass_mail_recipient (mass_mail_fk);
 CREATE INDEX mass_mail_recipient_proband_fk ON mass_mail_recipient (proband_fk);
 CREATE INDEX ecrf_chart_trial_fk ON ecrf_chart (trial_fk);
+CREATE INDEX key_pair_owner_fk ON key_pair (owner_fk);
+CREATE INDEX signature_key_pair_fk ON signature (key_pair_fk);

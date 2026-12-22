@@ -161,6 +161,8 @@ public final class DBToolOptions {
 	public final static String INITIALIZE_PROBAND_NAME_NORMALIZED_FIELDS_OPT = "ipnnf";
 	public final static String REINDEX_ENCRYPTED_STRING_HASHES_OPT = "resh";
 	public final static String UPGRADE_CRYPTO_VERSION_OPT = "ucv";
+	public final static String VERIFY_SIGNATURES_OPT = "vs";
+	public final static String REMOVE_CHANGED_SIGNATURES_OPT = "rcs";
 	public final static String INITIALIZE_STAFF_NAME_NORMALIZED_FIELDS_OPT = "isnnf";
 	public final static String INITIALIZE_ORGANISATION_NAME_NORMALIZED_FIELDS_OPT = "ionnf";
 	public final static String INITIALIZE_JOURNAL_SYSTEM_MESSAGE_CODE_OPT = "ijsmc";
@@ -363,11 +365,18 @@ public final class DBToolOptions {
 						"(migration) reindex encrypted string search hashes", 0, LockId.DEFAULT_LOCK_ID));
 		tasks.addOption(
 				registerTaskOption(UPGRADE_CRYPTO_VERSION_OPT, "upgrade_crypto_version",
-						"(migration) store the department keys, private keys and passwords of all departments with the current key derivation, and the encrypted"
+						"(migration) store the department keys and passwords of all departments with the current key derivation, make new key pairs for the"
+								+ " users (JWTs issued before end), recreate the eCRF signatures of former versions (forms changed after they were signed are"
+								+ " left, or their signatures removed with -" + REMOVE_CHANGED_SIGNATURES_OPT + "), remove the trial signatures of former versions, and store the encrypted"
 								+ " values of the database with authenticated encryption and their search hashes with a keyed hash per column; the department"
 								+ " passwords are read from the secrets " + DEFAULT_DEPARTMENT_PASSWORD_SECRET + ", departments without one are skipped. With -"
 								+ DEPARTMENT_L10N_KEY_OPT + " only that department, its password from -" + DEPARTMENT_PASSWORD_OPT + " if given",
 						0, LockId.DEFAULT_LOCK_ID, LockId.DEPARTMENT_PASSWORD_LOCK_ID));
+		tasks.addOption(
+				registerTaskOption(VERIFY_SIGNATURES_OPT, "verify_signatures",
+						"verify the current signature of every eCRF form and trial, and list the ones -" + UPGRADE_CRYPTO_VERSION_OPT
+								+ " would leave or cannot recreate; nothing is changed. The department passwords are read as for -" + UPGRADE_CRYPTO_VERSION_OPT,
+						0));
 		tasks.addOption(
 				registerTaskOption(INITIALIZE_STAFF_NAME_NORMALIZED_FIELDS_OPT, "initialize_staff_name_normalized_fields",
 						"(migration) initialize staff normalized firstname, lastname fields", 0, LockId.DEFAULT_LOCK_ID));
@@ -486,6 +495,8 @@ public final class DBToolOptions {
 		options.addOption(registerOptionalOption(ID_OPT, "entity_id", "record id of entity", 1));
 		options.addOption(registerOptionalOption(JOB_ID_OPT, "job_id", "job id", 1));
 		options.addOption(registerOptionalOption(DEPARTMENT_PASSWORD_OPT, "department_password", "department password", 1));
+		options.addOption(registerOptionalOption(REMOVE_CHANGED_SIGNATURES_OPT, "remove_changed_signatures",
+				"remove all signatures of the eCRF forms whose values or issues were modified after the current signature (-" + UPGRADE_CRYPTO_VERSION_OPT + ")", 0));
 		options.addOption(registerOptionalOption(OLD_DEPARTMENT_PASSWORD_OPT, "old_department_password", "old department password", 1));
 		options.addOption(registerOptionalOption(NEW_DEPARTMENT_PASSWORD_OPT, "new_department_password", "new department password", 1));
 		options.addOption(registerOptionalOption(DEPARTMENT_PASSWORD_SECRET_OPT, "department_password_secret",

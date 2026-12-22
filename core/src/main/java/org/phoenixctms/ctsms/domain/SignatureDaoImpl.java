@@ -30,11 +30,10 @@ public class SignatureDaoImpl
 	protected Signature handleAddEcrfSignature(ECRFStatusEntry ecrfStatusEntry, Timestamp now)
 			throws Exception {
 		Signature signature = Signature.Factory.newInstance();
-		signature.setModule(EcrfSignature.MODULE);
 		signature.setSignee(CoreUtil.getUser());
 		signature.setTimestamp(now);
-		signature.setSignatureData(EcrfSignature.sign(ecrfStatusEntry, now, null, this.getECRFFieldValueDao(), this.getECRFFieldStatusEntryDao()));
 		signature.setEcrfStatusEntry(ecrfStatusEntry);
+		EcrfSignature.sign(signature, this.getECRFFieldValueDao(), this.getECRFFieldStatusEntryDao());
 		ecrfStatusEntry.addSignatures(signature);
 		return this.create(signature);
 	}
@@ -43,11 +42,10 @@ public class SignatureDaoImpl
 	protected Signature handleAddTrialSignature(Trial trial, Timestamp now)
 			throws Exception {
 		Signature signature = Signature.Factory.newInstance();
-		signature.setModule(TrialSignature.MODULE);
 		signature.setSignee(CoreUtil.getUser());
 		signature.setTimestamp(now);
-		signature.setSignatureData(TrialSignature.sign(trial, now, null));
 		signature.setTrial(trial);
+		TrialSignature.sign(signature);
 		trial.addSignatures(signature);
 		return this.create(signature);
 	}
@@ -61,13 +59,14 @@ public class SignatureDaoImpl
 		if (module != null) {
 			// the modules of a kind differ in the signed fields only
 			if (EcrfSignature.isEcrfSignature(module)) {
-				signatureCriteria.add(Restrictions.in("module", new Object[] { SignatureModule.ECRF_SIGNATURE, SignatureModule.ECRF_SIGNATURE_V2, SignatureModule.ECRF_SIGNATURE_V3 }));
+				signatureCriteria.add(Restrictions.in("module", new Object[] { SignatureModule.ECRF_SIGNATURE, SignatureModule.ECRF_SIGNATURE_V2, SignatureModule.ECRF_SIGNATURE_V3,
+						SignatureModule.ECRF_SIGNATURE_V4 }));
 				if (id != null) {
 					signatureCriteria.add(Restrictions.eq("ecrfStatusEntry.id", id.longValue()));
 				}
 			} else if (TrialSignature.isTrialSignature(module)) {
 				signatureCriteria.add(Restrictions.in("module", new Object[] { SignatureModule.TRIAL_SIGNATURE, SignatureModule.TRIAL_SIGNATURE_V2, SignatureModule.TRIAL_SIGNATURE_V3,
-						SignatureModule.TRIAL_SIGNATURE_V4 }));
+						SignatureModule.TRIAL_SIGNATURE_V4, SignatureModule.TRIAL_SIGNATURE_V5 }));
 				if (id != null) {
 					signatureCriteria.add(Restrictions.eq("trial.id", id.longValue()));
 				}

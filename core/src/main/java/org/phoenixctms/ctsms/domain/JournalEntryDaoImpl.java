@@ -123,7 +123,8 @@ public class JournalEntryDaoImpl
 	private static boolean setTitleComment(JournalEntry journalEntry, User modifiedUser, String titleL10nKey, Object[] titleArgs, String commentL10nKey, Object[] commentArgs) {
 		JournalCategory category = journalEntry.getCategory();
 		if (CommonUtil.getUseJournalEncryption(journalEntry.getSystemMessageModule(), category == null ? null : category.getModule())) {
-			if (modifiedUser != null) {
+			// without a user (dbtool) the key was set for the entry
+			if (modifiedUser != null || CoreUtil.getUserContext().isDepartmentKeySet()) {
 				try {
 					String title = L10nUtil.getSystemMessageTitle(Locales.JOURNAL, titleL10nKey, titleArgs);
 					CipherText cipherText = CryptoUtil.encryptValue(title);

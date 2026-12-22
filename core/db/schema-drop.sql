@@ -332,6 +332,9 @@
     alter table JOURNAL_ENTRY 
         drop constraint JOURNAL_ENTRY_DEPARTMENT_FKC;
 
+    alter table KEY_PAIR 
+        drop constraint KEY_PAIR_OWNER_FKC;
+
     alter table L10N_TEXT 
         drop constraint L10N_TEXT_MODIFIED_USER_FKC;
 
@@ -649,6 +652,9 @@
 
     alter table SIGNATURE 
         drop constraint SIGNATURE_SIGNEE_FKC;
+
+    alter table SIGNATURE 
+        drop constraint SIGNATURE_KEY_PAIR_FKC;
 
     alter table SIGNATURE 
         drop constraint SIGNATURE_TRIAL_FKC;

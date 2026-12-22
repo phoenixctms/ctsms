@@ -154,6 +154,9 @@ public interface SystemMessageCodes {
 	public final static String ECRF_STATUS_ENTRY_CREATED = "ecrf_status_entry_created";
 	public final static String ECRF_STATUS_ENTRY_UPDATED = "ecrf_status_entry_updated";
 	public final static String ECRF_STATUS_ENTRY_DELETED = "ecrf_status_entry_deleted";
+	public final static String ECRF_SIGNATURES_RECREATED = "ecrf_signatures_recreated";
+	public final static String ECRF_SIGNATURES_REMOVED = "ecrf_signatures_removed";
+	public final static String TRIAL_SIGNATURE_REMOVED = "trial_signature_removed";
 	public final static String ECRF_VALIDATED = "ecrf_validated";
 	public final static String ECRF_PDF_RENDERED = "ecrf_pdf_rendered";
 	public final static String ECRFS_PDF_RENDERED = "ecrfs_pdf_rendered";

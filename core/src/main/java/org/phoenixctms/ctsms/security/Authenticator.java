@@ -397,6 +397,10 @@ public class Authenticator {
 			if (!jwtCredentials) {
 				checkTrustedDevice(auth, lastPassword, logon);
 			}
+			// not for a JWT, which would end itself with the first call:
+			if (logon && CommonUtil.isEmptyString(auth.getJwt())) {
+				replaceOutdatedKeyPair(lastPassword.getUser());
+			}
 			return lastPassword;
 		} else {
 			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.AUTHENTICATION_REQUIRED);
@@ -703,6 +707,42 @@ public class Authenticator {
 			logger.error("the password of user " + user.getName() + " could not be stored in crypto version " + CryptoUtil.CRYPTO_VERSION, e);
 		}
 		return keys;
+	}
+
+	/**
+	 * A user with a key pair of a former algorithm (see CryptoUtil.KEY_PAIR_ALGORITHM) gets a new one with the login. dbtool
+	 * -ucv does it for all users of the departments whose password is in the secret store.
+	 */
+	private void replaceOutdatedKeyPair(User user) {
+		if (user.getKeyPair() == null || !CryptoUtil.isOutdated(user.getKeyPair())) {
+			return;
+		}
+		try {
+			UserContext userContext = CoreUtil.getUserContext();
+			Long departmentId = user.getDepartment().getId();
+			// a local password created by this login is not saved yet, and refreshing the user would undo it: a query on the
+			// users saves the pending changes first
+			userDao.searchUniqueName(UserDao.TRANSFORM_NONE, user.getName());
+			// the lock password changes, department password changes and the move to another department take:
+			userDao.refresh(user, LockMode.PESSIMISTIC_WRITE);
+			if (!departmentId.equals(user.getDepartment().getId()) || user.getKeyPair() == null || !CryptoUtil.isOutdated(user.getKeyPair())) {
+				return;
+			}
+			// a department password change that was committed before the lock:
+			departmentDao.refresh(user.getDepartment());
+			DepartmentPasswordKey departmentPasswordKey = userContext.getDepartmentPasswordKey();
+			if (!CryptoUtil.checkDepartmentPassword(user.getDepartment(), departmentPasswordKey)) {
+				logger.warn("the department password stored with the password of user {} is not the one of department {}: no new key pair", user.getName(),
+						user.getDepartment().getNameL10nKey());
+				return;
+			}
+			ServiceUtil.replaceKeyPair(user, departmentPasswordKey, new Timestamp(System.currentTimeMillis()), keyPairDao);
+			userContext.resetKeyPair();
+			logger.info("new key pair ({}) for user {}, JWTs issued before are not accepted any more", CryptoUtil.KEY_PAIR_ALGORITHM, user.getName());
+		} catch (Exception e) {
+			// the login goes on, only signing is refused
+			logger.error("no new key pair for user " + user.getName(), e);
+		}
 	}
 
 	public List<LdapEntryVO> search(String provider, Integer limit, String... filterArgs) {

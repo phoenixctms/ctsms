@@ -3,6 +3,8 @@
 //
 package org.phoenixctms.ctsms.security;
 
+import java.security.interfaces.RSAPrivateKey;
+import java.security.interfaces.RSAPublicKey;
 import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -111,10 +113,15 @@ public class Authenticator_cryptoVersionTest {
 			throw new UnsupportedOperationException(method.getName());
 		}));
 		authenticator.setKeyPairDao((KeyPairDao) Proxy.newProxyInstance(KeyPairDao.class.getClassLoader(), new Class[] { KeyPairDao.class }, (proxy, method, args) -> {
-			if ("refresh".equals(method.getName())) {
-				return null;
+			switch (method.getName()) {
+				case "refresh":
+				case "update":
+					return null;
+				case "create":
+					return args[0];
+				default:
+					throw new UnsupportedOperationException(method.getName());
 			}
-			throw new UnsupportedOperationException(method.getName());
 		}));
 		storedMeanwhile = null;
 	}
@@ -186,6 +193,32 @@ public class Authenticator_cryptoVersionTest {
 		Assert.assertNull(authenticationError(auth(USER_PASSWORD), false));
 		Assert.assertEquals(CoreUtil.getUserContext().getDepartmentKey().getEncoded(), departmentKey);
 		Assert.assertEquals(CryptoUtil.getMasterKeyDerivationCount(), derivations + 1l);
+	}
+
+	@Test
+	public void testOutdatedKeyPairIsReplacedAtTheLogin() throws Exception {
+		java.security.KeyPair keys = createLegacyUser();
+		KeyPair oldKeyPair = user.getKeyPair();
+		// neither a wrong password nor an ordinary service call
+		Assert.assertEquals(authenticationError(auth("wrong"), true), AuthenticationExceptionCodes.WRONG_PASSWORD);
+		Assert.assertNull(authenticationError(auth(USER_PASSWORD), false));
+		Assert.assertSame(user.getKeyPair(), oldKeyPair);
+		Assert.assertNull(authenticationError(auth(USER_PASSWORD), true));
+		KeyPair keyPair = user.getKeyPair();
+		Assert.assertNotSame(keyPair, oldKeyPair);
+		Assert.assertEquals(keyPair.getAlgorithm(), CryptoUtil.KEY_PAIR_ALGORITHM);
+		Assert.assertSame(keyPair.getOwner(), user);
+		Assert.assertNotNull(keyPair.getCreatedTimestamp());
+		// the new key is usable in the same call
+		Assert.assertEquals(((RSAPrivateKey) CoreUtil.getUserContext().getPrivateKey()).getModulus(),
+				((RSAPublicKey) CryptoUtil.getPublicKey(keyPair.getPublicKey())).getModulus());
+		// the old one verifies the signatures made with it
+		Assert.assertEquals(oldKeyPair.getPublicKey(), keys.getPublic().getEncoded());
+		Assert.assertNull(oldKeyPair.getEncryptedPrivateKey());
+		Assert.assertSame(oldKeyPair.getOwner(), user);
+		// once
+		Assert.assertNull(authenticationError(auth(USER_PASSWORD), true));
+		Assert.assertSame(user.getKeyPair(), keyPair);
 	}
 
 	@Test

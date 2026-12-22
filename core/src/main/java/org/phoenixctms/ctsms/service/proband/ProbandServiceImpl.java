@@ -85,6 +85,9 @@ import org.phoenixctms.ctsms.domain.NotificationRecipientDao;
 import org.phoenixctms.ctsms.domain.OpsCode;
 import org.phoenixctms.ctsms.domain.PrivacyConsentStatusType;
 import org.phoenixctms.ctsms.domain.PrivacyConsentStatusTypeDao;
+import org.phoenixctms.ctsms.domain.Signature;
+import org.phoenixctms.ctsms.domain.ECRFStatusEntry;
+import org.phoenixctms.ctsms.security.EcrfSignature;
 import org.phoenixctms.ctsms.domain.Proband;
 import org.phoenixctms.ctsms.domain.ProbandAddress;
 import org.phoenixctms.ctsms.domain.ProbandAddressDao;
@@ -3861,6 +3864,21 @@ public class ProbandServiceImpl
 			bankAccountDao.reEncrypt(bankAccount, oldDepartmentKey, newDepartmentKey);
 			CoreUtil.modifyVersion(bankAccount, bankAccount.getVersion(), now, user);
 			bankAccountDao.update(bankAccount);
+		}
+		// the salt of the subject's digest in the eCRF signatures: the users of the new site check the subject
+		SignatureDao signatureDao = this.getSignatureDao();
+		Iterator<ProbandListEntry> trialParticipationsIt = proband.getTrialParticipations().iterator();
+		while (trialParticipationsIt.hasNext()) {
+			Iterator<ECRFStatusEntry> ecrfStatusEntriesIt = trialParticipationsIt.next().getEcrfStatusEntries().iterator();
+			while (ecrfStatusEntriesIt.hasNext()) {
+				Iterator<Signature> signaturesIt = ecrfStatusEntriesIt.next().getSignatures().iterator();
+				while (signaturesIt.hasNext()) {
+					Signature signature = signaturesIt.next();
+					if (EcrfSignature.reEncryptSubjectSalt(signature, oldDepartmentKey, newDepartmentKey)) {
+						signatureDao.update(signature);
+					}
+				}
+			}
 		}
 		//no re-encryption for proband list status entries and journal entries, as those are encryted by the creating user
 		MassMailRecipientDao massMailRecipientDao = this.getMassMailRecipientDao();
