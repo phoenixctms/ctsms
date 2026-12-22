@@ -16,6 +16,7 @@ import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.security.reencrypt.FieldReEncrypter;
 import org.phoenixctms.ctsms.security.reencrypt.ReEncrypter;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -84,6 +85,11 @@ public class BankAccountDaoImpl
 			}
 
 			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.BANK_ACCOUNT_ACCOUNT_HOLDER_NAME;
+			}
+
+			@Override
 			protected void setHash(BankAccount item, byte[] hash) {
 				item.setAccountHolderNameHash(hash);
 			}
@@ -108,6 +114,11 @@ public class BankAccountDaoImpl
 			@Override
 			protected void setEncrypted(BankAccount item, byte[] cipherText) {
 				item.setEncryptedAccountNumber(cipherText);
+			}
+
+			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.BANK_ACCOUNT_ACCOUNT_NUMBER;
 			}
 
 			@Override
@@ -138,6 +149,11 @@ public class BankAccountDaoImpl
 			}
 
 			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.BANK_ACCOUNT_BANK_CODE_NUMBER;
+			}
+
+			@Override
 			protected void setHash(BankAccount item, byte[] hash) {
 				item.setBankCodeNumberHash(hash);
 			}
@@ -162,6 +178,11 @@ public class BankAccountDaoImpl
 			@Override
 			protected void setEncrypted(BankAccount item, byte[] cipherText) {
 				item.setEncryptedBankName(cipherText);
+			}
+
+			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.BANK_ACCOUNT_BANK_NAME;
 			}
 
 			@Override
@@ -192,6 +213,11 @@ public class BankAccountDaoImpl
 			}
 
 			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.BANK_ACCOUNT_BIC;
+			}
+
+			@Override
 			protected void setHash(BankAccount item, byte[] hash) {
 				item.setBicHash(hash);
 			}
@@ -216,6 +242,11 @@ public class BankAccountDaoImpl
 			@Override
 			protected void setEncrypted(BankAccount item, byte[] cipherText) {
 				item.setEncryptedIban(cipherText);
+			}
+
+			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.BANK_ACCOUNT_IBAN;
 			}
 
 			@Override
@@ -266,37 +297,37 @@ public class BankAccountDaoImpl
 				CipherText cipherText = CryptoUtil.encryptValue(source.getAccountHolderName());
 				target.setAccountHolderNameIv(cipherText.getIv());
 				target.setEncryptedAccountHolderName(cipherText.getCipherText());
-				target.setAccountHolderNameHash(CryptoUtil.hashForSearch(source.getAccountHolderName()));
+				target.setAccountHolderNameHash(CryptoUtil.hashForSearch(SearchHashColumn.BANK_ACCOUNT_ACCOUNT_HOLDER_NAME, source.getAccountHolderName()));
 			}
 			if (copyIfNull || source.getAccountNumber() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getAccountNumber());
 				target.setAccountNumberIv(cipherText.getIv());
 				target.setEncryptedAccountNumber(cipherText.getCipherText());
-				target.setAccountNumberHash(CryptoUtil.hashForSearch(source.getAccountNumber()));
+				target.setAccountNumberHash(CryptoUtil.hashForSearch(SearchHashColumn.BANK_ACCOUNT_ACCOUNT_NUMBER, source.getAccountNumber()));
 			}
 			if (copyIfNull || source.getBankCodeNumber() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getBankCodeNumber());
 				target.setBankCodeNumberIv(cipherText.getIv());
 				target.setEncryptedBankCodeNumber(cipherText.getCipherText());
-				target.setBankCodeNumberHash(CryptoUtil.hashForSearch(source.getBankCodeNumber()));
+				target.setBankCodeNumberHash(CryptoUtil.hashForSearch(SearchHashColumn.BANK_ACCOUNT_BANK_CODE_NUMBER, source.getBankCodeNumber()));
 			}
 			if (copyIfNull || source.getBankName() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getBankName());
 				target.setBankNameIv(cipherText.getIv());
 				target.setEncryptedBankName(cipherText.getCipherText());
-				target.setBankNameHash(CryptoUtil.hashForSearch(source.getBankName()));
+				target.setBankNameHash(CryptoUtil.hashForSearch(SearchHashColumn.BANK_ACCOUNT_BANK_NAME, source.getBankName()));
 			}
 			if (copyIfNull || source.getBic() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getBic());
 				target.setBicIv(cipherText.getIv());
 				target.setEncryptedBic(cipherText.getCipherText());
-				target.setBicHash(CryptoUtil.hashForSearch(source.getBic()));
+				target.setBicHash(CryptoUtil.hashForSearch(SearchHashColumn.BANK_ACCOUNT_BIC, source.getBic()));
 			}
 			if (copyIfNull || source.getIban() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getIban());
 				target.setIbanIv(cipherText.getIv());
 				target.setEncryptedIban(cipherText.getCipherText());
-				target.setIbanHash(CryptoUtil.hashForSearch(source.getIban()));
+				target.setIbanHash(CryptoUtil.hashForSearch(SearchHashColumn.BANK_ACCOUNT_IBAN, source.getIban()));
 			}
 		} catch (Exception e) {
 			throw new RuntimeException(e);
@@ -345,37 +376,37 @@ public class BankAccountDaoImpl
 				CipherText cipherText = CryptoUtil.encryptValue(source.getAccountHolderName());
 				target.setAccountHolderNameIv(cipherText.getIv());
 				target.setEncryptedAccountHolderName(cipherText.getCipherText());
-				target.setAccountHolderNameHash(CryptoUtil.hashForSearch(source.getAccountHolderName()));
+				target.setAccountHolderNameHash(CryptoUtil.hashForSearch(SearchHashColumn.BANK_ACCOUNT_ACCOUNT_HOLDER_NAME, source.getAccountHolderName()));
 			}
 			if (copyIfNull || source.getAccountNumber() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getAccountNumber());
 				target.setAccountNumberIv(cipherText.getIv());
 				target.setEncryptedAccountNumber(cipherText.getCipherText());
-				target.setAccountNumberHash(CryptoUtil.hashForSearch(source.getAccountNumber()));
+				target.setAccountNumberHash(CryptoUtil.hashForSearch(SearchHashColumn.BANK_ACCOUNT_ACCOUNT_NUMBER, source.getAccountNumber()));
 			}
 			if (copyIfNull || source.getBankCodeNumber() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getBankCodeNumber());
 				target.setBankCodeNumberIv(cipherText.getIv());
 				target.setEncryptedBankCodeNumber(cipherText.getCipherText());
-				target.setBankCodeNumberHash(CryptoUtil.hashForSearch(source.getBankCodeNumber()));
+				target.setBankCodeNumberHash(CryptoUtil.hashForSearch(SearchHashColumn.BANK_ACCOUNT_BANK_CODE_NUMBER, source.getBankCodeNumber()));
 			}
 			if (copyIfNull || source.getBankName() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getBankName());
 				target.setBankNameIv(cipherText.getIv());
 				target.setEncryptedBankName(cipherText.getCipherText());
-				target.setBankNameHash(CryptoUtil.hashForSearch(source.getBankName()));
+				target.setBankNameHash(CryptoUtil.hashForSearch(SearchHashColumn.BANK_ACCOUNT_BANK_NAME, source.getBankName()));
 			}
 			if (copyIfNull || source.getBic() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getBic());
 				target.setBicIv(cipherText.getIv());
 				target.setEncryptedBic(cipherText.getCipherText());
-				target.setBicHash(CryptoUtil.hashForSearch(source.getBic()));
+				target.setBicHash(CryptoUtil.hashForSearch(SearchHashColumn.BANK_ACCOUNT_BIC, source.getBic()));
 			}
 			if (copyIfNull || source.getIban() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getIban());
 				target.setIbanIv(cipherText.getIv());
 				target.setEncryptedIban(cipherText.getCipherText());
-				target.setIbanHash(CryptoUtil.hashForSearch(source.getIban()));
+				target.setIbanHash(CryptoUtil.hashForSearch(SearchHashColumn.BANK_ACCOUNT_IBAN, source.getIban()));
 			}
 		} catch (Exception e) {
 			throw new RuntimeException(e);

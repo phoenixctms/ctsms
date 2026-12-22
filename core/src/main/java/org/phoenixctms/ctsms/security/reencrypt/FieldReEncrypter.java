@@ -4,6 +4,7 @@ import javax.crypto.SecretKey;
 
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 
 public abstract class FieldReEncrypter<T> extends ReEncrypter<T> {
 
@@ -13,7 +14,7 @@ public abstract class FieldReEncrypter<T> extends ReEncrypter<T> {
 		CipherText cipherText = CryptoUtil.encrypt(newDepartmentKey, plainText);
 		setIv(item, cipherText.getIv());
 		setEncrypted(item, cipherText.getCipherText());
-		setHash(item, CryptoUtil.hashForSearch(newDepartmentKey, plainText));
+		setHash(item, CryptoUtil.hashForSearch(newDepartmentKey, getHashColumn(), plainText));
 		setExtra(item, newDepartmentKey, plainText);
 	}
 
@@ -24,6 +25,11 @@ public abstract class FieldReEncrypter<T> extends ReEncrypter<T> {
 	protected abstract void setIv(T item, byte[] iv);
 
 	protected abstract void setEncrypted(T item, byte[] cipherText);
+
+	/**
+	 * The column setHash writes.
+	 */
+	protected abstract SearchHashColumn getHashColumn();
 
 	protected abstract void setHash(T item, byte[] hash);
 

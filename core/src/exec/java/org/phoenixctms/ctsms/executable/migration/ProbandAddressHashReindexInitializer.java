@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.phoenixctms.ctsms.domain.ProbandAddress;
 import org.phoenixctms.ctsms.domain.ProbandAddressDao;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class ProbandAddressHashReindexInitializer extends EncryptedStringHashReindexInitializer<ProbandAddress, ProbandAddressDao> {
@@ -25,23 +26,23 @@ public class ProbandAddressHashReindexInitializer extends EncryptedStringHashRei
 	@Override
 	protected List<StringHashField<ProbandAddress>> getStringHashFields() {
 		return Arrays.asList(
-				encryptedStringField("countryNameHash", ProbandAddress::getCountryNameIv, ProbandAddress::getEncryptedCountryName,
+				encryptedStringField(SearchHashColumn.PROBAND_ADDRESS_COUNTRY_NAME, ProbandAddress::getCountryNameIv, ProbandAddress::getEncryptedCountryName,
 						ProbandAddress::getCountryNameHash, ProbandAddress::setCountryNameHash),
-				encryptedStringField("provinceHash", ProbandAddress::getProvinceIv, ProbandAddress::getEncryptedProvince, ProbandAddress::getProvinceHash,
+				encryptedStringField(SearchHashColumn.PROBAND_ADDRESS_PROVINCE, ProbandAddress::getProvinceIv, ProbandAddress::getEncryptedProvince, ProbandAddress::getProvinceHash,
 						ProbandAddress::setProvinceHash),
-				encryptedStringField("zipCodeHash", ProbandAddress::getZipCodeIv, ProbandAddress::getEncryptedZipCode, ProbandAddress::getZipCodeHash,
+				encryptedStringField(SearchHashColumn.PROBAND_ADDRESS_ZIP_CODE, ProbandAddress::getZipCodeIv, ProbandAddress::getEncryptedZipCode, ProbandAddress::getZipCodeHash,
 						ProbandAddress::setZipCodeHash),
-				encryptedStringField("cityNameHash", ProbandAddress::getCityNameIv, ProbandAddress::getEncryptedCityName, ProbandAddress::getCityNameHash,
+				encryptedStringField(SearchHashColumn.PROBAND_ADDRESS_CITY_NAME, ProbandAddress::getCityNameIv, ProbandAddress::getEncryptedCityName, ProbandAddress::getCityNameHash,
 						ProbandAddress::setCityNameHash),
-				encryptedStringField("streetNameHash", ProbandAddress::getStreetNameIv, ProbandAddress::getEncryptedStreetName, ProbandAddress::getStreetNameHash,
+				encryptedStringField(SearchHashColumn.PROBAND_ADDRESS_STREET_NAME, ProbandAddress::getStreetNameIv, ProbandAddress::getEncryptedStreetName, ProbandAddress::getStreetNameHash,
 						ProbandAddress::setStreetNameHash),
-				encryptedStringField("houseNumberHash", ProbandAddress::getHouseNumberIv, ProbandAddress::getEncryptedHouseNumber, ProbandAddress::getHouseNumberHash,
+				encryptedStringField(SearchHashColumn.PROBAND_ADDRESS_HOUSE_NUMBER, ProbandAddress::getHouseNumberIv, ProbandAddress::getEncryptedHouseNumber, ProbandAddress::getHouseNumberHash,
 						ProbandAddress::setHouseNumberHash),
-				encryptedStringField("entranceHash", ProbandAddress::getEntranceIv, ProbandAddress::getEncryptedEntrance, ProbandAddress::getEntranceHash,
+				encryptedStringField(SearchHashColumn.PROBAND_ADDRESS_ENTRANCE, ProbandAddress::getEntranceIv, ProbandAddress::getEncryptedEntrance, ProbandAddress::getEntranceHash,
 						ProbandAddress::setEntranceHash),
-				encryptedStringField("doorNumberHash", ProbandAddress::getDoorNumberIv, ProbandAddress::getEncryptedDoorNumber, ProbandAddress::getDoorNumberHash,
+				encryptedStringField(SearchHashColumn.PROBAND_ADDRESS_DOOR_NUMBER, ProbandAddress::getDoorNumberIv, ProbandAddress::getEncryptedDoorNumber, ProbandAddress::getDoorNumberHash,
 						ProbandAddress::setDoorNumberHash),
-				encryptedStringField("careOfHash", ProbandAddress::getCareOfIv, ProbandAddress::getEncryptedCareOf, ProbandAddress::getCareOfHash,
+				encryptedStringField(SearchHashColumn.PROBAND_ADDRESS_CARE_OF, ProbandAddress::getCareOfIv, ProbandAddress::getEncryptedCareOf, ProbandAddress::getCareOfHash,
 						ProbandAddress::setCareOfHash));
 	}
 }

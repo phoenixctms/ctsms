@@ -131,6 +131,7 @@ import org.phoenixctms.ctsms.pdf.PDFPainterFactory;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.EntitySignature;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.security.TrialSignature;
 import org.phoenixctms.ctsms.util.CheckIDUtil;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -560,7 +561,7 @@ public class TrialServiceImpl
 					CipherText cipherText = CryptoUtil.encryptValue(reason);
 					statusEntry.setReasonIv(cipherText.getIv());
 					statusEntry.setEncryptedReason(cipherText.getCipherText());
-					statusEntry.setReasonHash(CryptoUtil.hashForSearch(reason));
+					statusEntry.setReasonHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_LIST_STATUS_ENTRY_REASON, reason));
 				} else {
 					statusEntry.setReasonIv(null);
 					statusEntry.setEncryptedReason(null);

@@ -47,6 +47,7 @@ public class CryptoUtil_valueEncryptionTest {
 
 	@BeforeMethod
 	public void setUp() throws Exception {
+		CryptoUtil_keyDerivationTest.setBundles();
 		key = CryptoUtil.createRandomKey();
 		CoreUtil.getUserContext().setDepartmentKey(key);
 	}
@@ -144,11 +145,11 @@ public class CryptoUtil_valueEncryptionTest {
 
 	@Test
 	public void test_searchHashIsTheSameForBothFormats() throws Exception {
-		byte[] hash = CryptoUtil.hashForSearch("Huber");
+		byte[] hash = CryptoUtil.hashForSearch(SearchHashColumn.FILE_TITLE, "Huber");
 		CipherText legacy = legacyEncrypt(key, CoreUtil.serialize("Huber"));
 		CipherText current = CryptoUtil.encryptValue("Huber");
-		Assert.assertEquals(CryptoUtil.hashForSearch(key, CryptoUtil.decrypt(legacy.getIv(), key, legacy.getCipherText())), hash);
-		Assert.assertEquals(CryptoUtil.hashForSearch(key, CryptoUtil.decrypt(current.getIv(), key, current.getCipherText())), hash);
+		Assert.assertEquals(CryptoUtil.hashForSearch(key, SearchHashColumn.FILE_TITLE, CryptoUtil.decrypt(legacy.getIv(), key, legacy.getCipherText())), hash);
+		Assert.assertEquals(CryptoUtil.hashForSearch(key, SearchHashColumn.FILE_TITLE, CryptoUtil.decrypt(current.getIv(), key, current.getCipherText())), hash);
 	}
 
 	@Test

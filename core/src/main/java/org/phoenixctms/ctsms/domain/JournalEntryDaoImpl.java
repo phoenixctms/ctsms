@@ -31,6 +31,7 @@ import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.security.reencrypt.FieldReEncrypter;
 import org.phoenixctms.ctsms.security.reencrypt.ReEncrypter;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -128,13 +129,13 @@ public class JournalEntryDaoImpl
 					CipherText cipherText = CryptoUtil.encryptValue(title);
 					journalEntry.setTitleIv(cipherText.getIv());
 					journalEntry.setEncryptedTitle(cipherText.getCipherText());
-					journalEntry.setTitleHash(CryptoUtil.hashForSearch(title));
+					journalEntry.setTitleHash(CryptoUtil.hashForSearch(SearchHashColumn.JOURNAL_ENTRY_TITLE, title));
 					if (commentL10nKey != null) {
 						String comment = L10nUtil.getSystemMessageComment(Locales.JOURNAL, commentL10nKey, commentArgs);
 						cipherText = CryptoUtil.encryptValue(comment);
 						journalEntry.setCommentIv(cipherText.getIv());
 						journalEntry.setEncryptedComment(cipherText.getCipherText());
-						journalEntry.setCommentHash(CryptoUtil.hashForSearch(comment));
+						journalEntry.setCommentHash(CryptoUtil.hashForSearch(SearchHashColumn.JOURNAL_ENTRY_COMMENT, comment));
 					}
 				} catch (Exception e) {
 					throw new RuntimeException(e);
@@ -190,6 +191,11 @@ public class JournalEntryDaoImpl
 			}
 
 			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.JOURNAL_ENTRY_TITLE;
+			}
+
+			@Override
 			protected void setHash(JournalEntry item, byte[] hash) {
 				item.setTitleHash(hash);
 			}
@@ -220,6 +226,11 @@ public class JournalEntryDaoImpl
 			@Override
 			protected void setEncrypted(JournalEntry item, byte[] cipherText) {
 				item.setEncryptedComment(cipherText);
+			}
+
+			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.JOURNAL_ENTRY_COMMENT;
 			}
 
 			@Override
@@ -1202,13 +1213,13 @@ public class JournalEntryDaoImpl
 					CipherText cipherText = CryptoUtil.encryptValue(source.getTitle());
 					target.setTitleIv(cipherText.getIv());
 					target.setEncryptedTitle(cipherText.getCipherText());
-					target.setTitleHash(CryptoUtil.hashForSearch(source.getTitle()));
+					target.setTitleHash(CryptoUtil.hashForSearch(SearchHashColumn.JOURNAL_ENTRY_TITLE, source.getTitle()));
 				}
 				if (copyIfNull || source.getComment() != null) {
 					CipherText cipherText = CryptoUtil.encryptValue(source.getComment());
 					target.setCommentIv(cipherText.getIv());
 					target.setEncryptedComment(cipherText.getCipherText());
-					target.setCommentHash(CryptoUtil.hashForSearch(source.getComment()));
+					target.setCommentHash(CryptoUtil.hashForSearch(SearchHashColumn.JOURNAL_ENTRY_COMMENT, source.getComment()));
 				}
 			} catch (Exception e) {
 				throw new RuntimeException(e);
@@ -1377,13 +1388,13 @@ public class JournalEntryDaoImpl
 					CipherText cipherText = CryptoUtil.encryptValue(source.getTitle());
 					target.setTitleIv(cipherText.getIv());
 					target.setEncryptedTitle(cipherText.getCipherText());
-					target.setTitleHash(CryptoUtil.hashForSearch(source.getTitle()));
+					target.setTitleHash(CryptoUtil.hashForSearch(SearchHashColumn.JOURNAL_ENTRY_TITLE, source.getTitle()));
 				}
 				if (copyIfNull || source.getComment() != null) {
 					CipherText cipherText = CryptoUtil.encryptValue(source.getComment());
 					target.setCommentIv(cipherText.getIv());
 					target.setEncryptedComment(cipherText.getCipherText());
-					target.setCommentHash(CryptoUtil.hashForSearch(source.getComment()));
+					target.setCommentHash(CryptoUtil.hashForSearch(SearchHashColumn.JOURNAL_ENTRY_COMMENT, source.getComment()));
 				}
 			} catch (Exception e) {
 				throw new RuntimeException(e);

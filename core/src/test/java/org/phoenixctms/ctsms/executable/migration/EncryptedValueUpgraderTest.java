@@ -19,8 +19,11 @@ import javax.crypto.SecretKey;
 import org.phoenixctms.ctsms.enumeration.SignatureModule;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.CryptoUtil_keyDerivationTest;
 import org.phoenixctms.ctsms.security.CryptoUtil_valueEncryptionTest;
 import org.phoenixctms.ctsms.security.EntitySignature;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
+import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -100,6 +103,35 @@ public class EncryptedValueUpgraderTest {
 		Assert.assertEquals(covered, expected);
 		Assert.assertEquals(signed, new TreeSet<String>(Arrays.asList("proband_contact_particulars.encrypted_first_name", "proband_contact_particulars.encrypted_last_name",
 				"proband_contact_particulars.encrypted_date_of_birth")));
+	}
+
+	/**
+	 * The hashes are stored again with the value they are made of, each once.
+	 */
+	@Test
+	public void test_allSearchHashesAreCovered() throws Exception {
+		CryptoUtil_keyDerivationTest.setBundles();
+		SecretKey key = CryptoUtil.createRandomKey();
+		TreeSet<SearchHashColumn> covered = new TreeSet<SearchHashColumn>();
+		for (EncryptedValueUpgrader.ValueTable valueTable : EncryptedValueUpgrader.TABLES) {
+			for (EncryptedValueUpgrader.Value value : valueTable.values) {
+				for (EncryptedValueUpgrader.Hash hash : value.hashes) {
+					Assert.assertTrue(covered.add(hash.column), hash.column.name());
+					Assert.assertEquals(hash.column.getTableName(), valueTable.name);
+					String text = "M\u00fcller-Huber";
+					String hashed = text;
+					if (hash.column == SearchHashColumn.PROBAND_CONTACT_PARTICULARS_FIRST_NAME_NORMALIZED) {
+						hashed = CommonUtil.normalizeFirstName(text);
+					} else if (hash.column == SearchHashColumn.PROBAND_CONTACT_PARTICULARS_LAST_NAME_NORMALIZED) {
+						hashed = CommonUtil.normalizeLastName(text);
+					} else {
+						Assert.assertEquals(hash.column.getColumnName(), value.column.replace("encrypted_", "") + "_hash");
+					}
+					Assert.assertEquals(hash.getHash(key, CoreUtil.serialize(text)), CryptoUtil.hashForSearch(key, hash.column, CoreUtil.serialize(hashed)));
+				}
+			}
+		}
+		Assert.assertEquals(covered, new TreeSet<SearchHashColumn>(Arrays.asList(SearchHashColumn.values())));
 	}
 
 	@Test

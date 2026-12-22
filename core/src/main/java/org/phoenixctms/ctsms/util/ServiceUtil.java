@@ -119,6 +119,7 @@ import org.phoenixctms.ctsms.domain.DepartmentDao;
 import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.security.EcrfSignature;
 import org.phoenixctms.ctsms.security.EntitySignature;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.security.otp.OTPAuthenticator;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
@@ -1019,7 +1020,7 @@ public final class ServiceUtil {
 			cipherText = CryptoUtil.encryptValue(fileContent.getFileName());
 			file.setFileNameIv(cipherText.getIv());
 			file.setEncryptedFileName(cipherText.getCipherText());
-			file.setFileNameHash(CryptoUtil.hashForSearch(fileContent.getFileName()));
+			file.setFileNameHash(CryptoUtil.hashForSearch(SearchHashColumn.FILE_FILE_NAME, fileContent.getFileName()));
 			file.setFileName(null);
 		} else {
 			file.setFileName(fileContent.getFileName());

@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.phoenixctms.ctsms.domain.JournalEntry;
 import org.phoenixctms.ctsms.domain.JournalEntryDao;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class JournalEntryHashReindexInitializer extends EncryptedStringHashReindexInitializer<JournalEntry, JournalEntryDao> {
@@ -25,8 +26,8 @@ public class JournalEntryHashReindexInitializer extends EncryptedStringHashReind
 	@Override
 	protected List<StringHashField<JournalEntry>> getStringHashFields() {
 		return Arrays.asList(
-				encryptedStringField("titleHash", JournalEntry::getTitleIv, JournalEntry::getEncryptedTitle, JournalEntry::getTitleHash, JournalEntry::setTitleHash),
-				encryptedStringField("commentHash", JournalEntry::getCommentIv, JournalEntry::getEncryptedComment, JournalEntry::getCommentHash,
+				encryptedStringField(SearchHashColumn.JOURNAL_ENTRY_TITLE, JournalEntry::getTitleIv, JournalEntry::getEncryptedTitle, JournalEntry::getTitleHash, JournalEntry::setTitleHash),
+				encryptedStringField(SearchHashColumn.JOURNAL_ENTRY_COMMENT, JournalEntry::getCommentIv, JournalEntry::getEncryptedComment, JournalEntry::getCommentHash,
 						JournalEntry::setCommentHash));
 	}
 }

@@ -1,5 +1,6 @@
 package org.phoenixctms.ctsms.query;
 
+import java.io.Serializable;
 import java.math.BigInteger;
 import java.sql.Time;
 import java.sql.Timestamp;
@@ -68,6 +69,7 @@ import org.phoenixctms.ctsms.enumeration.VisitScheduleDateMode;
 import org.phoenixctms.ctsms.query.QueryParameterValue.NamedParameterValues;
 import org.phoenixctms.ctsms.query.QueryParameterValue.QueryParameterValueType;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.util.AssociationPath;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CommonUtil.CriterionRestrictionArgument;
@@ -404,6 +406,7 @@ public final class QueryUtil {
 								StringBuilder variantHql = new StringBuilder();
 								ArrayList<QueryParameterValue> variantQueryValues = new ArrayList<QueryParameterValue>();
 								appendNormalizedHashVariantsOr(variantHql, variantQueryValues, variantPropertyName,
+										getSearchHashColumn(entityClass, entityName, variantPath, propertyClassMap),
 										CommonUtil.getOrganisationNameVariants(value).iterator());
 								if (variantHql.length() > 0) {
 									if (orHqlWhereClause.length() > 0) {
@@ -556,32 +559,43 @@ public final class QueryUtil {
 		}
 	}
 
-	private static boolean appendHashForSearchContainsHql(StringBuilder hqlWhereClause, ArrayList<QueryParameterValue> queryValues, String propertyName, String text)
-			throws Exception {
+	/**
+	 * The search hash a path names, null if its property is none.
+	 */
+	private static SearchHashColumn getSearchHashColumn(Class entityClass, String rootEntityName, AssociationPath path, HashMap<String, Class> propertyClassMap) {
+		if (!byte[].class.equals(propertyClassMap.get(path.getFullQualifiedPropertyName()))) {
+			return null;
+		}
+		boolean root = path.getPathDepth() == 0 || (path.getPathDepth() == 1 && rootEntityName.equals(path.getPathElement(0)));
+		return SearchHashColumn.fromProperty(root ? entityClass : propertyClassMap.get(path.getPathString()), path.getPropertyName());
+	}
+
+	private static void appendHashForSearchHql(StringBuilder hqlWhereClause, ArrayList<QueryParameterValue> queryValues, String propertyName, SearchHashColumn hashColumn,
+			CriterionValueType valueType, CriterionInstantVO criterion, String condition) {
+		hqlWhereClause.append("hashlocate(?, ?, ");
+		hqlWhereClause.append(propertyName);
+		hqlWhereClause.append(") ");
+		hqlWhereClause.append(condition);
+		// each row is searched for the token of its format:
+		queryValues.add(new QueryParameterValue(hashColumn, true, valueType, criterion));
+		queryValues.add(new QueryParameterValue(hashColumn, false, valueType, criterion));
+	}
+
+	private static boolean appendHashForSearchContainsHql(StringBuilder hqlWhereClause, ArrayList<QueryParameterValue> queryValues, String propertyName,
+			SearchHashColumn hashColumn, String text) throws Exception {
 		if (CommonUtil.isEmptyString(text)) {
 			return false;
 		}
-		hqlWhereClause.append("bytelocate(?, ");
-		hqlWhereClause.append(propertyName);
-		hqlWhereClause.append(") > 0");
 		CriterionInstantVO criterion = new CriterionInstantVO();
 		criterion.setStringValue(text);
-		queryValues.add(new QueryParameterValue(propertyName, CriterionValueType.STRING_HASH, criterion));
+		appendHashForSearchHql(hqlWhereClause, queryValues, propertyName, hashColumn, CriterionValueType.STRING_HASH, criterion, "> 0");
 		return true;
 	}
 
-	/** EQ: full-string digest is stored as the leading block — match prefix only. */
-	private static boolean appendHashForSearchEqHql(StringBuilder hqlWhereClause, ArrayList<QueryParameterValue> queryValues, String propertyName, String text)
-			throws Exception {
-		if (CommonUtil.isEmptyString(text)) {
-			return false;
-		}
-		hqlWhereClause.append("bytelocate(?, ");
-		hqlWhereClause.append(propertyName);
-		hqlWhereClause.append(") = 1");
-		CriterionInstantVO criterion = new CriterionInstantVO();
-		criterion.setStringValue(text);
-		queryValues.add(new QueryParameterValue(propertyName, CriterionValueType.STRING_HASH, criterion));
+	/** EQ: the token of the whole value is stored as the leading block — match prefix only. */
+	private static boolean appendHashForSearchEqHql(StringBuilder hqlWhereClause, ArrayList<QueryParameterValue> queryValues, String propertyName,
+			SearchHashColumn hashColumn, CriterionValueType valueType, CriterionInstantVO criterion) {
+		appendHashForSearchHql(hqlWhereClause, queryValues, propertyName, hashColumn, valueType, criterion, "= 1");
 		return true;
 	}
 
@@ -647,14 +661,14 @@ public final class QueryUtil {
 		return true;
 	}
 
-	private static boolean appendHashForSearchVariantsContainsHql(StringBuilder hqlWhereClause, ArrayList<QueryParameterValue> queryValues, String propertyName, String text)
-			throws Exception {
+	private static boolean appendHashForSearchVariantsContainsHql(StringBuilder hqlWhereClause, ArrayList<QueryParameterValue> queryValues, String propertyName,
+			SearchHashColumn hashColumn, String text) throws Exception {
 		List<String> variants = CryptoUtil.getHashForSearchFilterTextVariants(text);
 		if (variants.isEmpty()) {
 			return false;
 		}
 		if (variants.size() == 1) {
-			return appendHashForSearchContainsHql(hqlWhereClause, queryValues, propertyName, variants.get(0));
+			return appendHashForSearchContainsHql(hqlWhereClause, queryValues, propertyName, hashColumn, variants.get(0));
 		}
 		hqlWhereClause.append("(");
 		boolean added = false;
@@ -662,7 +676,7 @@ public final class QueryUtil {
 			if (i > 0) {
 				hqlWhereClause.append(" or ");
 			}
-			if (appendHashForSearchContainsHql(hqlWhereClause, queryValues, propertyName, variants.get(i))) {
+			if (appendHashForSearchContainsHql(hqlWhereClause, queryValues, propertyName, hashColumn, variants.get(i))) {
 				added = true;
 			}
 		}
@@ -671,7 +685,7 @@ public final class QueryUtil {
 	}
 
 	private static void appendNormalizedHashVariantsOr(StringBuilder hqlWhereClause, ArrayList<QueryParameterValue> queryValues, String propertyName,
-			Iterator<String[]> variantsIt) throws Exception {
+			SearchHashColumn hashColumn, Iterator<String[]> variantsIt) throws Exception {
 		if (variantsIt.hasNext()) {
 			hqlWhereClause.append("(");
 			boolean first = true;
@@ -679,7 +693,7 @@ public final class QueryUtil {
 				if (!first) {
 					hqlWhereClause.append(" or ");
 				}
-				appendHashForSearchVariantsContainsHql(hqlWhereClause, queryValues, propertyName, variantsIt.next()[0]);
+				appendHashForSearchVariantsContainsHql(hqlWhereClause, queryValues, propertyName, hashColumn, variantsIt.next()[0]);
 				first = false;
 			}
 			hqlWhereClause.append(")");
@@ -706,11 +720,12 @@ public final class QueryUtil {
 
 	private static void applyFilter(StringBuilder hqlWhereClause, ArrayList<QueryParameterValue> queryValues, String propertyName, Class propertyClass, String value,
 			String orPropertyName, Class orPropertyClass, String timeZone) throws Exception {
-		applyFilter(hqlWhereClause, queryValues, propertyName, propertyClass, value, orPropertyName, orPropertyClass, timeZone, null, null);
+		applyFilter(hqlWhereClause, queryValues, propertyName, propertyClass, null, value, orPropertyName, orPropertyClass, timeZone, null, null);
 	}
 
-	private static void applyFilter(StringBuilder hqlWhereClause, ArrayList<QueryParameterValue> queryValues, String propertyName, Class propertyClass, String value,
-			String orPropertyName, Class orPropertyClass, String timeZone, StringBuilder orHqlWhereClause, ArrayList<QueryParameterValue> orQueryValues) throws Exception {
+	private static void applyFilter(StringBuilder hqlWhereClause, ArrayList<QueryParameterValue> queryValues, String propertyName, Class propertyClass,
+			SearchHashColumn hashColumn, String value, String orPropertyName, Class orPropertyClass, String timeZone, StringBuilder orHqlWhereClause,
+			ArrayList<QueryParameterValue> orQueryValues) throws Exception {
 		boolean hasOr = !CommonUtil.isEmptyString(orPropertyName) || (orHqlWhereClause != null && orHqlWhereClause.length() > 0);
 		if (hasOr) {
 			hqlWhereClause.append("(");
@@ -892,64 +907,52 @@ public final class QueryUtil {
 			hqlWhereClause.append(propertyName);
 			hqlWhereClause.append(" = ?");
 			queryValues.add(new QueryParameterValue(propertyClass, value));
-		} else if (propertyClass.isArray() && propertyClass.getComponentType().equals(java.lang.Byte.TYPE)) {
+		} else if (hashColumn != null) {
 			CriterionInstantVO criterion = new CriterionInstantVO();
 			hqlWhereClause.append("(");
 			//BOOLEAN_HASH:
-			hqlWhereClause.append(propertyName);
-			hqlWhereClause.append(" = ?");
 			criterion.setBooleanValue(new Boolean(value));
-			queryValues.add(new QueryParameterValue(propertyName, CriterionValueType.BOOLEAN_HASH, criterion));
+			appendHashForSearchEqHql(hqlWhereClause, queryValues, propertyName, hashColumn, CriterionValueType.BOOLEAN_HASH, criterion);
 			//DATE_HASH:
 			try {
 				Date date = CommonUtil.parseDate(value, CommonUtil.getInputDatePattern(CoreUtil.getUserContext().getDateFormat())); //, CommonUtil.timeZoneFromString(timeZone));
 				hqlWhereClause.append(" or ");
-				hqlWhereClause.append(propertyName);
-				hqlWhereClause.append(" = ?");
 				criterion.setDateValue(date);
-				queryValues.add(new QueryParameterValue(propertyName, CriterionValueType.DATE_HASH, criterion));
+				appendHashForSearchEqHql(hqlWhereClause, queryValues, propertyName, hashColumn, CriterionValueType.DATE_HASH, criterion);
 			} catch (IllegalArgumentException e) {
 			}
 			//TIME_HASH:
 			try {
 				Date time = CommonUtil.parseDate(value, CommonUtil.getInputTimePattern(CoreUtil.getUserContext().getDateFormat()));
 				hqlWhereClause.append(" or ");
-				hqlWhereClause.append(propertyName);
-				hqlWhereClause.append(" = ?");
 				criterion.setTimeValue(time);
-				queryValues.add(new QueryParameterValue(propertyName, CriterionValueType.TIME_HASH, criterion));
+				appendHashForSearchEqHql(hqlWhereClause, queryValues, propertyName, hashColumn, CriterionValueType.TIME_HASH, criterion);
 			} catch (IllegalArgumentException e) {
 			}
 			//LONG_HASH:
 			try {
 				Long lng = new Long(value);
 				hqlWhereClause.append(" or ");
-				hqlWhereClause.append(propertyName);
-				hqlWhereClause.append(" = ?");
 				criterion.setLongValue(lng);
-				queryValues.add(new QueryParameterValue(propertyName, CriterionValueType.LONG_HASH, criterion));
+				appendHashForSearchEqHql(hqlWhereClause, queryValues, propertyName, hashColumn, CriterionValueType.LONG_HASH, criterion);
 			} catch (NumberFormatException e) {
 			}
 			//FLOAT_HASH:
 			Double flt = CommonUtil.parseDouble(value, CoreUtil.getUserContext().getDecimalSeparator());
 			if (flt != null) {
 				hqlWhereClause.append(" or ");
-				hqlWhereClause.append(propertyName);
-				hqlWhereClause.append(" = ?");
 				criterion.setFloatValue(flt);
-				queryValues.add(new QueryParameterValue(propertyName, CriterionValueType.FLOAT_HASH, criterion));
+				appendHashForSearchEqHql(hqlWhereClause, queryValues, propertyName, hashColumn, CriterionValueType.FLOAT_HASH, criterion);
 			}
 			//STRING_HASH:
 			hqlWhereClause.append(" or ");
-			appendHashForSearchVariantsContainsHql(hqlWhereClause, queryValues, propertyName, value);
+			appendHashForSearchVariantsContainsHql(hqlWhereClause, queryValues, propertyName, hashColumn, value);
 			//TIMESTAMP_HASH:
 			try {
 				Date date = CommonUtil.parseDate(value, CommonUtil.getInputDateTimePattern(CoreUtil.getUserContext().getDateFormat()), CommonUtil.timeZoneFromString(timeZone));
 				hqlWhereClause.append(" or ");
-				hqlWhereClause.append(propertyName);
-				hqlWhereClause.append(" = ?");
 				criterion.setTimestampValue(date);
-				queryValues.add(new QueryParameterValue(propertyName, CriterionValueType.TIMESTAMP_HASH, criterion));
+				appendHashForSearchEqHql(hqlWhereClause, queryValues, propertyName, hashColumn, CriterionValueType.TIMESTAMP_HASH, criterion);
 			} catch (IllegalArgumentException e) {
 			}
 			hqlWhereClause.append(")");
@@ -1146,6 +1149,7 @@ public final class QueryUtil {
 					if (property != null && restriction != null) {
 						AssociationPath propertyNameAssociationPath = new AssociationPath(property.getProperty());
 						String propertyName = aliasPropertyName(entityClass, propertyNameAssociationPath, entityName, explicitJoinsMap, propertyClassMap);
+						SearchHashColumn hashColumn = getSearchHashColumn(entityClass, entityName, propertyNameAssociationPath, propertyClassMap);
 						String ownerAlias = getJoinedOwnerAlias(propertyNameAssociationPath, explicitJoinsMap);
 						if (!CommonUtil.isEmptyString(criterion.getStringValue())) {
 							String leaf = propertyNameAssociationPath.getPropertyName();
@@ -1171,19 +1175,17 @@ public final class QueryUtil {
 								hqlTerm.append(".id != ?");
 								break;
 							case EQ:
-								if (CriterionValueType.STRING_HASH.equals(property.getValueType())
-										&& !CommonUtil.isEmptyString(criterion.getStringValue())) {
-									queryValueAdded = appendHashForSearchEqHql(hqlTerm, queryValues, propertyName, criterion.getStringValue());
+								if (hashColumn != null) {
+									queryValueAdded = appendHashForSearchEqHql(hqlTerm, queryValues, propertyName, hashColumn, property.getValueType(), criterion);
 								} else {
 									hqlTerm.append(propertyName);
 									hqlTerm.append(" = ?");
 								}
 								break;
 							case NE:
-								if (CriterionValueType.STRING_HASH.equals(property.getValueType())
-										&& !CommonUtil.isEmptyString(criterion.getStringValue())) {
+								if (hashColumn != null) {
 									hqlTerm.append("not (");
-									queryValueAdded = appendHashForSearchEqHql(hqlTerm, queryValues, propertyName, criterion.getStringValue());
+									queryValueAdded = appendHashForSearchEqHql(hqlTerm, queryValues, propertyName, hashColumn, property.getValueType(), criterion);
 									hqlTerm.append(")");
 								} else {
 									hqlTerm.append(propertyName);
@@ -1209,7 +1211,9 @@ public final class QueryUtil {
 							case LIKE:
 								if (CriterionValueType.STRING_HASH.equals(property.getValueType())
 										&& !CommonUtil.isEmptyString(criterion.getStringValue())) {
-									queryValueAdded = appendHashForSearchContainsHql(hqlTerm, queryValues, propertyName, criterion.getStringValue());
+									queryValueAdded = appendHashForSearchContainsHql(hqlTerm, queryValues, propertyName, hashColumn, criterion.getStringValue());
+								} else if (hashColumn != null) {
+									queryValueAdded = appendHashForSearchEqHql(hqlTerm, queryValues, propertyName, hashColumn, property.getValueType(), criterion);
 								} else {
 									hqlTerm.append(propertyName);
 									hqlTerm.append(" like ?");
@@ -1222,7 +1226,7 @@ public final class QueryUtil {
 										throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_CRITERION_RESTRICTION,
 												DefaultMessages.UNSUPPORTED_CRITERION_RESTRICTION, new Object[] { "ILIKE" }));
 									}
-									queryValueAdded = appendHashForSearchContainsHql(hqlTerm, queryValues, propertyName,
+									queryValueAdded = appendHashForSearchContainsHql(hqlTerm, queryValues, propertyName, hashColumn,
 											criterion.getStringValue().toLowerCase());
 								} else {
 									hqlTerm.append("lower(");
@@ -1235,7 +1239,11 @@ public final class QueryUtil {
 								if (CriterionValueType.STRING_HASH.equals(property.getValueType())
 										&& !CommonUtil.isEmptyString(criterion.getStringValue())) {
 									hqlTerm.append("not (");
-									queryValueAdded = appendHashForSearchContainsHql(hqlTerm, queryValues, propertyName, criterion.getStringValue());
+									queryValueAdded = appendHashForSearchContainsHql(hqlTerm, queryValues, propertyName, hashColumn, criterion.getStringValue());
+									hqlTerm.append(")");
+								} else if (hashColumn != null) {
+									hqlTerm.append("not (");
+									queryValueAdded = appendHashForSearchEqHql(hqlTerm, queryValues, propertyName, hashColumn, property.getValueType(), criterion);
 									hqlTerm.append(")");
 								} else {
 									hqlTerm.append(propertyName);
@@ -1250,7 +1258,7 @@ public final class QueryUtil {
 												DefaultMessages.UNSUPPORTED_CRITERION_RESTRICTION, new Object[] { "NOT_ILIKE" }));
 									}
 									hqlTerm.append("not (");
-									queryValueAdded = appendHashForSearchContainsHql(hqlTerm, queryValues, propertyName,
+									queryValueAdded = appendHashForSearchContainsHql(hqlTerm, queryValues, propertyName, hashColumn,
 											criterion.getStringValue().toLowerCase());
 									hqlTerm.append(")");
 								} else {
@@ -1732,8 +1740,8 @@ public final class QueryUtil {
 										DefaultMessages.UNSUPPORTED_CRITERION_RESTRICTION, new Object[] { restriction.toString() }));
 						}
 						if (!CommonUtil.isUnaryCriterionRestriction(restriction) && !queryValueAdded) {
-							queryValueAdded = queryValues.add(new QueryParameterValue(propertyNameAssociationPath.getFullQualifiedPropertyName(), property.getValueType(),
-									criterion));
+							queryValueAdded = queryValues.add(hashColumn != null ? new QueryParameterValue(hashColumn, false, property.getValueType(), criterion)
+									: new QueryParameterValue(propertyNameAssociationPath.getFullQualifiedPropertyName(), property.getValueType(), criterion));
 						}
 						hqlWhereClause.append(appendStaticCriterionTerms(hqlTerm, propertyNameAssociationPath, queryValues,
 								entityClass, entityName, explicitJoinsMap, propertyClassMap));
@@ -1787,7 +1795,8 @@ public final class QueryUtil {
 					} else {
 						hqlWhereClause.append(" and ");
 					}
-					applyFilter(hqlWhereClause, queryValues, filterField, propertyClassMap.get(filterFieldAssociationPath.getFullQualifiedPropertyName()), filter.getValue(),
+					applyFilter(hqlWhereClause, queryValues, filterField, propertyClassMap.get(filterFieldAssociationPath.getFullQualifiedPropertyName()),
+							getSearchHashColumn(entityClass, entityName, filterFieldAssociationPath, propertyClassMap), filter.getValue(),
 							altFilterRef.orPropertyName, altFilterRef.orPropertyClass, psf.getFilterTimeZone(), altOrHqlWhereClause, altOrQueryValues);
 					if (!filterIt.hasNext()) {
 						hqlWhereClause.append(")");
@@ -2138,47 +2147,23 @@ public final class QueryUtil {
 			case BOOLEAN:
 				query.setBoolean(pos, value.getBooleanValue());
 				break;
-			case BOOLEAN_HASH:
-				query.setBinary(pos, CryptoUtil.hashForSearchFilter(value.getBooleanValue()));
-				break;
 			case DATE:
 				query.setDate(pos, value.getDateValue());
-				break;
-			case DATE_HASH:
-				query.setBinary(pos, CryptoUtil.hashForSearchFilter(value.getDateValue()));
 				break;
 			case TIME:
 				query.setTime(pos, value.getTimeValue());
 				break;
-			case TIME_HASH:
-				query.setBinary(pos, CryptoUtil.hashForSearchFilter(value.getTimeValue()));
-				break;
 			case FLOAT:
 				query.setDouble(pos, value.getFloatValue().doubleValue());
-				break;
-			case FLOAT_HASH:
-				query.setBinary(pos, CryptoUtil.hashForSearchFilter(value.getFloatValue()));
 				break;
 			case LONG:
 				query.setBigInteger(pos, new BigInteger(value.getLongValue().toString()));
 				break;
-			case LONG_HASH:
-				query.setBinary(pos, CryptoUtil.hashForSearchFilter(value.getLongValue()));
-				break;
 			case STRING:
 				query.setString(pos, value.getStringValue());
 				break;
-			case STRING_HASH:
-				byte[] stringHash = CryptoUtil.hashForSearchFilter(value.getStringValue());
-				if (stringHash != null) {
-					query.setBinary(pos, stringHash);
-				}
-				break;
 			case TIMESTAMP:
 				query.setTimestamp(pos, value.getTimestampValue());
-				break;
-			case TIMESTAMP_HASH:
-				query.setBinary(pos, CryptoUtil.hashForSearchFilter(value.getTimestampValue()));
 				break;
 			case NONE:
 				break;
@@ -2186,6 +2171,36 @@ public final class QueryUtil {
 				// datatype unimplemented
 				throw new IllegalArgumentException(MessageFormat.format(CommonUtil.UNSUPPORTED_CRITERION_VALUE_TYPE, valueType.toString()));
 		}
+	}
+
+	private static Serializable getHashedValue(CriterionValueType valueType, CriterionInstantVO value) {
+		switch (valueType) {
+			case BOOLEAN_HASH:
+				return value.getBooleanValue();
+			case DATE_HASH:
+				return value.getDateValue();
+			case TIME_HASH:
+				return value.getTimeValue();
+			case FLOAT_HASH:
+				return value.getFloatValue();
+			case LONG_HASH:
+				return value.getLongValue();
+			case STRING_HASH:
+				return value.getStringValue();
+			case TIMESTAMP_HASH:
+				return value.getTimestampValue();
+			default:
+				throw new IllegalArgumentException(MessageFormat.format(CommonUtil.UNSUPPORTED_CRITERION_VALUE_TYPE, valueType.toString()));
+		}
+	}
+
+	/**
+	 * @param legacy the token for the hashes of before
+	 */
+	static void setHashQueryParameter(Query query, SearchHashColumn hashColumn, boolean legacy, CriterionValueType valueType, int pos, CriterionInstantVO value)
+			throws Exception {
+		Serializable hashedValue = getHashedValue(valueType, value);
+		query.setBinary(pos, legacy ? CryptoUtil.legacyHashForSearchFilter(hashedValue) : CryptoUtil.hashForSearchFilter(hashColumn, hashedValue));
 	}
 
 	public static void setQueryParameterFromString(Query query, Class propertyClass, int pos, String value) throws Exception {

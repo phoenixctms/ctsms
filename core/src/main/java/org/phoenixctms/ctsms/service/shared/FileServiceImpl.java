@@ -50,6 +50,7 @@ import org.phoenixctms.ctsms.pdf.PDFMerger;
 import org.phoenixctms.ctsms.security.CipherStream;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.util.CheckIDUtil;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
@@ -803,7 +804,7 @@ public class FileServiceImpl
 			cipherText = CryptoUtil.encryptValue(fileContent.getFileName());
 			file.setFileNameIv(cipherText.getIv());
 			file.setEncryptedFileName(cipherText.getCipherText());
-			file.setFileNameHash(CryptoUtil.hashForSearch(fileContent.getFileName()));
+			file.setFileNameHash(CryptoUtil.hashForSearch(SearchHashColumn.FILE_FILE_NAME, fileContent.getFileName()));
 			file.setFileName(null);
 		} else {
 			file.setFileName(fileContent.getFileName());
@@ -839,7 +840,7 @@ public class FileServiceImpl
 			CipherText cipherText = CryptoUtil.encryptValue(fileStream.getFileName());
 			file.setFileNameIv(cipherText.getIv());
 			file.setEncryptedFileName(cipherText.getCipherText());
-			file.setFileNameHash(CryptoUtil.hashForSearch(fileStream.getFileName()));
+			file.setFileNameHash(CryptoUtil.hashForSearch(SearchHashColumn.FILE_FILE_NAME, fileStream.getFileName()));
 			CipherStream cipherStream = CryptoUtil.createEncryptionStream(externalFileWriter);
 			file.setDataIv(cipherStream.getIv());
 			externalFileStream = cipherStream;

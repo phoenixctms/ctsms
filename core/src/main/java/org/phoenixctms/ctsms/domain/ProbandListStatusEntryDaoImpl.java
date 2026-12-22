@@ -27,6 +27,7 @@ import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.security.reencrypt.FieldReEncrypter;
 import org.phoenixctms.ctsms.security.reencrypt.ReEncrypter;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -69,6 +70,11 @@ public class ProbandListStatusEntryDaoImpl
 			@Override
 			protected void setEncrypted(ProbandListStatusEntry item, byte[] cipherText) {
 				item.setEncryptedReason(cipherText);
+			}
+
+			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.PROBAND_LIST_STATUS_ENTRY_REASON;
 			}
 
 			@Override
@@ -285,7 +291,7 @@ public class ProbandListStatusEntryDaoImpl
 					CipherText cipherText = CryptoUtil.encryptValue(source.getReason());
 					target.setReasonIv(cipherText.getIv());
 					target.setEncryptedReason(cipherText.getCipherText());
-					target.setReasonHash(CryptoUtil.hashForSearch(source.getReason()));
+					target.setReasonHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_LIST_STATUS_ENTRY_REASON, source.getReason()));
 				}
 			} catch (Exception e) {
 				throw new RuntimeException(e);
@@ -378,7 +384,7 @@ public class ProbandListStatusEntryDaoImpl
 					CipherText cipherText = CryptoUtil.encryptValue(source.getReason());
 					target.setReasonIv(cipherText.getIv());
 					target.setEncryptedReason(cipherText.getCipherText());
-					target.setReasonHash(CryptoUtil.hashForSearch(source.getReason()));
+					target.setReasonHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_LIST_STATUS_ENTRY_REASON, source.getReason()));
 				}
 			} catch (Exception e) {
 				throw new RuntimeException(e);

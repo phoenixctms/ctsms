@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.phoenixctms.ctsms.domain.Procedure;
 import org.phoenixctms.ctsms.domain.ProcedureDao;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class ProcedureHashReindexInitializer extends EncryptedStringHashReindexInitializer<Procedure, ProcedureDao> {
@@ -25,6 +26,6 @@ public class ProcedureHashReindexInitializer extends EncryptedStringHashReindexI
 	@Override
 	protected List<StringHashField<Procedure>> getStringHashFields() {
 		return Arrays.asList(
-				encryptedStringField("commentHash", Procedure::getCommentIv, Procedure::getEncryptedComment, Procedure::getCommentHash, Procedure::setCommentHash));
+				encryptedStringField(SearchHashColumn.PROCEDURE_COMMENT, Procedure::getCommentIv, Procedure::getEncryptedComment, Procedure::getCommentHash, Procedure::setCommentHash));
 	}
 }

@@ -15,6 +15,7 @@ import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.security.reencrypt.FieldReEncrypter;
 import org.phoenixctms.ctsms.security.reencrypt.ReEncrypter;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -60,6 +61,11 @@ public class ProbandAddressDaoImpl
 			}
 
 			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.PROBAND_ADDRESS_COUNTRY_NAME;
+			}
+
+			@Override
 			protected void setHash(ProbandAddress item, byte[] hash) {
 				item.setCountryNameHash(hash);
 			}
@@ -84,6 +90,11 @@ public class ProbandAddressDaoImpl
 			@Override
 			protected void setEncrypted(ProbandAddress item, byte[] cipherText) {
 				item.setEncryptedProvince(cipherText);
+			}
+
+			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.PROBAND_ADDRESS_PROVINCE;
 			}
 
 			@Override
@@ -114,6 +125,11 @@ public class ProbandAddressDaoImpl
 			}
 
 			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.PROBAND_ADDRESS_ZIP_CODE;
+			}
+
+			@Override
 			protected void setHash(ProbandAddress item, byte[] hash) {
 				item.setZipCodeHash(hash);
 			}
@@ -138,6 +154,11 @@ public class ProbandAddressDaoImpl
 			@Override
 			protected void setEncrypted(ProbandAddress item, byte[] cipherText) {
 				item.setEncryptedCityName(cipherText);
+			}
+
+			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.PROBAND_ADDRESS_CITY_NAME;
 			}
 
 			@Override
@@ -168,6 +189,11 @@ public class ProbandAddressDaoImpl
 			}
 
 			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.PROBAND_ADDRESS_STREET_NAME;
+			}
+
+			@Override
 			protected void setHash(ProbandAddress item, byte[] hash) {
 				item.setStreetNameHash(hash);
 			}
@@ -192,6 +218,11 @@ public class ProbandAddressDaoImpl
 			@Override
 			protected void setEncrypted(ProbandAddress item, byte[] cipherText) {
 				item.setEncryptedHouseNumber(cipherText);
+			}
+
+			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.PROBAND_ADDRESS_HOUSE_NUMBER;
 			}
 
 			@Override
@@ -222,6 +253,11 @@ public class ProbandAddressDaoImpl
 			}
 
 			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.PROBAND_ADDRESS_ENTRANCE;
+			}
+
+			@Override
 			protected void setHash(ProbandAddress item, byte[] hash) {
 				item.setEntranceHash(hash);
 			}
@@ -249,6 +285,11 @@ public class ProbandAddressDaoImpl
 			}
 
 			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.PROBAND_ADDRESS_DOOR_NUMBER;
+			}
+
+			@Override
 			protected void setHash(ProbandAddress item, byte[] hash) {
 				item.setDoorNumberHash(hash);
 			}
@@ -273,6 +314,11 @@ public class ProbandAddressDaoImpl
 			@Override
 			protected void setEncrypted(ProbandAddress item, byte[] cipherText) {
 				item.setEncryptedCareOf(cipherText);
+			}
+
+			@Override
+			protected SearchHashColumn getHashColumn() {
+				return SearchHashColumn.PROBAND_ADDRESS_CARE_OF;
 			}
 
 			@Override
@@ -438,55 +484,55 @@ public class ProbandAddressDaoImpl
 				CipherText cipherText = CryptoUtil.encryptValue(source.getCountryName());
 				target.setCountryNameIv(cipherText.getIv());
 				target.setEncryptedCountryName(cipherText.getCipherText());
-				target.setCountryNameHash(CryptoUtil.hashForSearch(source.getCountryName()));
+				target.setCountryNameHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_ADDRESS_COUNTRY_NAME, source.getCountryName()));
 			}
 			if (copyIfNull || source.getProvince() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getProvince());
 				target.setProvinceIv(cipherText.getIv());
 				target.setEncryptedProvince(cipherText.getCipherText());
-				target.setProvinceHash(CryptoUtil.hashForSearch(source.getProvince()));
+				target.setProvinceHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_ADDRESS_PROVINCE, source.getProvince()));
 			}
 			if (copyIfNull || source.getZipCode() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getZipCode());
 				target.setZipCodeIv(cipherText.getIv());
 				target.setEncryptedZipCode(cipherText.getCipherText());
-				target.setZipCodeHash(CryptoUtil.hashForSearch(source.getZipCode()));
+				target.setZipCodeHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_ADDRESS_ZIP_CODE, source.getZipCode()));
 			}
 			if (copyIfNull || source.getCityName() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getCityName());
 				target.setCityNameIv(cipherText.getIv());
 				target.setEncryptedCityName(cipherText.getCipherText());
-				target.setCityNameHash(CryptoUtil.hashForSearch(source.getCityName()));
+				target.setCityNameHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_ADDRESS_CITY_NAME, source.getCityName()));
 			}
 			if (copyIfNull || source.getStreetName() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getStreetName());
 				target.setStreetNameIv(cipherText.getIv());
 				target.setEncryptedStreetName(cipherText.getCipherText());
-				target.setStreetNameHash(CryptoUtil.hashForSearch(source.getStreetName()));
+				target.setStreetNameHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_ADDRESS_STREET_NAME, source.getStreetName()));
 			}
 			if (copyIfNull || source.getHouseNumber() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getHouseNumber());
 				target.setHouseNumberIv(cipherText.getIv());
 				target.setEncryptedHouseNumber(cipherText.getCipherText());
-				target.setHouseNumberHash(CryptoUtil.hashForSearch(source.getHouseNumber()));
+				target.setHouseNumberHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_ADDRESS_HOUSE_NUMBER, source.getHouseNumber()));
 			}
 			if (copyIfNull || source.getEntrance() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getEntrance());
 				target.setEntranceIv(cipherText.getIv());
 				target.setEncryptedEntrance(cipherText.getCipherText());
-				target.setEntranceHash(CryptoUtil.hashForSearch(source.getEntrance()));
+				target.setEntranceHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_ADDRESS_ENTRANCE, source.getEntrance()));
 			}
 			if (copyIfNull || source.getDoorNumber() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getDoorNumber());
 				target.setDoorNumberIv(cipherText.getIv());
 				target.setEncryptedDoorNumber(cipherText.getCipherText());
-				target.setDoorNumberHash(CryptoUtil.hashForSearch(source.getDoorNumber()));
+				target.setDoorNumberHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_ADDRESS_DOOR_NUMBER, source.getDoorNumber()));
 			}
 			if (copyIfNull || source.getCareOf() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getCareOf());
 				target.setCareOfIv(cipherText.getIv());
 				target.setEncryptedCareOf(cipherText.getCipherText());
-				target.setCareOfHash(CryptoUtil.hashForSearch(source.getCareOf()));
+				target.setCareOfHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_ADDRESS_CARE_OF, source.getCareOf()));
 			}
 		} catch (Exception e) {
 			throw new RuntimeException(e);
@@ -541,55 +587,55 @@ public class ProbandAddressDaoImpl
 				CipherText cipherText = CryptoUtil.encryptValue(source.getCountryName());
 				target.setCountryNameIv(cipherText.getIv());
 				target.setEncryptedCountryName(cipherText.getCipherText());
-				target.setCountryNameHash(CryptoUtil.hashForSearch(source.getCountryName()));
+				target.setCountryNameHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_ADDRESS_COUNTRY_NAME, source.getCountryName()));
 			}
 			if (copyIfNull || source.getProvince() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getProvince());
 				target.setProvinceIv(cipherText.getIv());
 				target.setEncryptedProvince(cipherText.getCipherText());
-				target.setProvinceHash(CryptoUtil.hashForSearch(source.getProvince()));
+				target.setProvinceHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_ADDRESS_PROVINCE, source.getProvince()));
 			}
 			if (copyIfNull || source.getZipCode() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getZipCode());
 				target.setZipCodeIv(cipherText.getIv());
 				target.setEncryptedZipCode(cipherText.getCipherText());
-				target.setZipCodeHash(CryptoUtil.hashForSearch(source.getZipCode()));
+				target.setZipCodeHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_ADDRESS_ZIP_CODE, source.getZipCode()));
 			}
 			if (copyIfNull || source.getCityName() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getCityName());
 				target.setCityNameIv(cipherText.getIv());
 				target.setEncryptedCityName(cipherText.getCipherText());
-				target.setCityNameHash(CryptoUtil.hashForSearch(source.getCityName()));
+				target.setCityNameHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_ADDRESS_CITY_NAME, source.getCityName()));
 			}
 			if (copyIfNull || source.getStreetName() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getStreetName());
 				target.setStreetNameIv(cipherText.getIv());
 				target.setEncryptedStreetName(cipherText.getCipherText());
-				target.setStreetNameHash(CryptoUtil.hashForSearch(source.getStreetName()));
+				target.setStreetNameHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_ADDRESS_STREET_NAME, source.getStreetName()));
 			}
 			if (copyIfNull || source.getHouseNumber() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getHouseNumber());
 				target.setHouseNumberIv(cipherText.getIv());
 				target.setEncryptedHouseNumber(cipherText.getCipherText());
-				target.setHouseNumberHash(CryptoUtil.hashForSearch(source.getHouseNumber()));
+				target.setHouseNumberHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_ADDRESS_HOUSE_NUMBER, source.getHouseNumber()));
 			}
 			if (copyIfNull || source.getEntrance() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getEntrance());
 				target.setEntranceIv(cipherText.getIv());
 				target.setEncryptedEntrance(cipherText.getCipherText());
-				target.setEntranceHash(CryptoUtil.hashForSearch(source.getEntrance()));
+				target.setEntranceHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_ADDRESS_ENTRANCE, source.getEntrance()));
 			}
 			if (copyIfNull || source.getDoorNumber() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getDoorNumber());
 				target.setDoorNumberIv(cipherText.getIv());
 				target.setEncryptedDoorNumber(cipherText.getCipherText());
-				target.setDoorNumberHash(CryptoUtil.hashForSearch(source.getDoorNumber()));
+				target.setDoorNumberHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_ADDRESS_DOOR_NUMBER, source.getDoorNumber()));
 			}
 			if (copyIfNull || source.getCareOf() != null) {
 				CipherText cipherText = CryptoUtil.encryptValue(source.getCareOf());
 				target.setCareOfIv(cipherText.getIv());
 				target.setEncryptedCareOf(cipherText.getCipherText());
-				target.setCareOfHash(CryptoUtil.hashForSearch(source.getCareOf()));
+				target.setCareOfHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_ADDRESS_CARE_OF, source.getCareOf()));
 			}
 		} catch (Exception e) {
 			throw new RuntimeException(e);

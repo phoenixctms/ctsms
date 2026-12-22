@@ -9,6 +9,7 @@ import org.phoenixctms.ctsms.domain.ProbandContactParticulars;
 import org.phoenixctms.ctsms.domain.ProbandContactParticularsDao;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.util.ChunkedDaoOperationAdapter;
 import org.phoenixctms.ctsms.util.ChunkedDaoOperationAdapter.PageSizes;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
@@ -51,7 +52,7 @@ public class ProbandCommentInitializer extends EncryptedFieldInitializer {
 						CipherText cipherText = CryptoUtil.encryptValue(null);
 						particulars.setCommentIv(cipherText.getIv());
 						particulars.setEncryptedComment(cipherText.getCipherText());
-						particulars.setCommentHash(CryptoUtil.hashForSearch(null));
+						particulars.setCommentHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_COMMENT, null));
 						this.dao.update(particulars);
 						jobOutput.println("row updated");
 						inOut.put("updated", ((Long) inOut.get("updated")) + 1l);

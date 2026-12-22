@@ -52,6 +52,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 
 public class DepartmentManager {
 
@@ -105,13 +106,35 @@ public class DepartmentManager {
 		return result;
 	}
 
+	/**
+	 * Logs in outside of a service call. The check of the password reads the user, the department and the key pair of the
+	 * password, and may store them again (see Authenticator.upgradeLegacy), so it needs a transaction.
+	 *
+	 * @return the l10n key of the department of the user
+	 */
+	public static String authenticate(PlatformTransactionManager transactionManager, Authenticator authenticator, AuthenticationVO auth) throws Exception {
+		Exception[] failed = new Exception[1];
+		String l10nKey = new TransactionTemplate(transactionManager).execute(status -> {
+			try {
+				authenticator.authenticate(auth, false);
+				return CoreUtil.getUser().getDepartment().getNameL10nKey();
+			} catch (Exception e) {
+				// committed as in a service call: the wrong password is counted
+				failed[0] = e;
+				return null;
+			}
+		});
+		if (failed[0] != null) {
+			throw failed[0];
+		}
+		return l10nKey;
+	}
+
 	public void changeDepartmentPassword(AuthenticationVO auth, String plainNewDepartmentPassword, String secretName) throws Exception { // for password mutation job?
 		checkDepartmentPasswordSecret(secretName);
 		jobOutput.println("user: " + auth.getUsername());
-		authenticator.authenticate(auth, false);
-		User user = CoreUtil.getUser();
-		Department department = user.getDepartment();
-		String l10nKey = department.getNameL10nKey();
+		String l10nKey = authenticate(transactionManager, authenticator, auth);
+		Department department = CoreUtil.getUser().getDepartment();
 		jobOutput.println("department l10n key: " + l10nKey);
 		toolsService.changeDepartmentPassword(department.getId(), plainNewDepartmentPassword, CoreUtil.getUserContext().getPlainDepartmentPassword());
 		CoreUtil.getUserContext().reset();

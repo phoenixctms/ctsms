@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.phoenixctms.ctsms.domain.ProbandTagValue;
 import org.phoenixctms.ctsms.domain.ProbandTagValueDao;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class ProbandTagValueHashReindexInitializer extends EncryptedStringHashReindexInitializer<ProbandTagValue, ProbandTagValueDao> {
@@ -25,7 +26,7 @@ public class ProbandTagValueHashReindexInitializer extends EncryptedStringHashRe
 	@Override
 	protected List<StringHashField<ProbandTagValue>> getStringHashFields() {
 		return Arrays.asList(
-				encryptedStringField("valueHash", ProbandTagValue::getValueIv, ProbandTagValue::getEncryptedValue, ProbandTagValue::getValueHash,
+				encryptedStringField(SearchHashColumn.PROBAND_TAG_VALUE_VALUE, ProbandTagValue::getValueIv, ProbandTagValue::getEncryptedValue, ProbandTagValue::getValueHash,
 						ProbandTagValue::setValueHash));
 	}
 }

@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.phoenixctms.ctsms.domain.MoneyTransfer;
 import org.phoenixctms.ctsms.domain.MoneyTransferDao;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class MoneyTransferHashReindexInitializer extends EncryptedStringHashReindexInitializer<MoneyTransfer, MoneyTransferDao> {
@@ -25,7 +26,7 @@ public class MoneyTransferHashReindexInitializer extends EncryptedStringHashRein
 	@Override
 	protected List<StringHashField<MoneyTransfer>> getStringHashFields() {
 		return Arrays.asList(
-				encryptedStringField("commentHash", MoneyTransfer::getCommentIv, MoneyTransfer::getEncryptedComment, MoneyTransfer::getCommentHash,
+				encryptedStringField(SearchHashColumn.MONEY_TRANSFER_COMMENT, MoneyTransfer::getCommentIv, MoneyTransfer::getEncryptedComment, MoneyTransfer::getCommentHash,
 						MoneyTransfer::setCommentHash));
 	}
 }

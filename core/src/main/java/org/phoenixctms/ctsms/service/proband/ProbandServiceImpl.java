@@ -127,6 +127,7 @@ import org.phoenixctms.ctsms.pdf.PDFImprinter;
 import org.phoenixctms.ctsms.pdf.ProbandLetterPDFPainter;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.security.reencrypt.ReEncrypter;
 import org.phoenixctms.ctsms.util.CheckIDUtil;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -3611,7 +3612,7 @@ public class ProbandServiceImpl
 				CipherText cipherText = CryptoUtil.encryptValue(comment);
 				personParticulars.setCommentIv(cipherText.getIv());
 				personParticulars.setEncryptedComment(cipherText.getCipherText());
-				personParticulars.setCommentHash(CryptoUtil.hashForSearch(comment));
+				personParticulars.setCommentHash(CryptoUtil.hashForSearch(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_COMMENT, comment));
 			}
 		} else {
 			AnimalContactParticulars animalParticulars = proband.getAnimalParticulars();

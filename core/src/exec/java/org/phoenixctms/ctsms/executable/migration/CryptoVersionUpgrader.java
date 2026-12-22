@@ -46,7 +46,7 @@ import org.springframework.transaction.support.DefaultTransactionDefinition;
  * <ol>
  * <li>department keys, private keys and passwords in the current crypto version</li>
  * <li>(the signatures have to be recreated here, before the next step: they are made of encrypted values)</li>
- * <li>the encrypted values of the database, see {@link EncryptedValueUpgrader}</li>
+ * <li>the encrypted values of the database and their search hashes in one pass, see {@link EncryptedValueUpgrader}</li>
  * </ol>
  * The first step stores the department keys, the private keys of the users and all their passwords (the current one and the earlier
  * ones, with their authenticator secrets) in the current crypto version (see CryptoUtil.CRYPTO_VERSION). The users'

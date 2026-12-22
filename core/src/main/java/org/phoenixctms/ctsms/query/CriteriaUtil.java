@@ -17,6 +17,7 @@ import java.util.TimeZone;
 import java.util.regex.Pattern;
 
 import org.hibernate.Criteria;
+import org.hibernate.EntityMode;
 import org.hibernate.Hibernate;
 import org.hibernate.criterion.CriteriaSpecification;
 import org.hibernate.criterion.DetachedCriteria;
@@ -60,6 +61,7 @@ import org.phoenixctms.ctsms.enumeration.Sex;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.enumeration.VisitScheduleDateMode;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.util.AssociationPath;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
@@ -494,13 +496,16 @@ public final class CriteriaUtil {
 		return pathElements;
 	}
 
-	private static String getHashColumnName(Criteria criteria, String propertyName) {
+	private static org.hibernate.criterion.Criterion hashForSearchHashContainsCriterion(Criteria criteria, String propertyName, Serializable value) throws Exception {
+		if (!CryptoUtil.isHashForSearch()) {
+			return null;
+		}
 		org.hibernate.impl.CriteriaImpl rootCriteria = getRootCriteriaImpl(criteria);
 		SessionFactoryImplementor factory = rootCriteria.getSession().getFactory();
 		String[] implementors = factory.getImplementors(rootCriteria.getEntityOrClassName());
 		AbstractEntityPersister persister = (AbstractEntityPersister) factory.getEntityPersister(implementors[0]);
 		if (criteria instanceof org.hibernate.impl.CriteriaImpl) {
-			return persister.getPropertyColumnNames(propertyName)[0];
+			return hashForSearchHashContainsCriterion(persister, propertyName, value);
 		}
 		ArrayList<String> pathElements = getSubcriteriaPath(criteria);
 		String resolvedPropertyName = propertyName;
@@ -517,19 +522,22 @@ public final class CriteriaUtil {
 				throw new IllegalArgumentException("Unsupported criteria path element: " + pathElement);
 			}
 		}
-		return persister.getPropertyColumnNames(resolvedPropertyName)[0];
+		return hashForSearchHashContainsCriterion(persister, resolvedPropertyName, value);
 	}
 
-	private static org.hibernate.criterion.Criterion hashForSearchHashContainsCriterion(Criteria filterCriteria, String propertyName, byte[] hash) {
-		if (hash == null) {
-			return null;
+	private static org.hibernate.criterion.Criterion hashForSearchHashContainsCriterion(AbstractEntityPersister persister, String propertyName, Serializable value)
+			throws Exception {
+		SearchHashColumn column = SearchHashColumn.fromProperty(persister.getMappedClass(EntityMode.POJO), propertyName);
+		if (column == null) {
+			throw new IllegalArgumentException("no search hash: " + persister.getEntityName() + "." + propertyName);
 		}
-		String column = "{alias}." + getHashColumnName(filterCriteria, propertyName);
-		return Restrictions.sqlRestriction("position(? in " + column + ") > 0", hash, Hibernate.BINARY);
+		return Restrictions.sqlRestriction(SearchHashColumn.getPositionSql("?", "?", "{alias}." + persister.getPropertyColumnNames(propertyName)[0]) + " > 0",
+				new Object[] { CryptoUtil.legacyHashForSearchFilter(value), CryptoUtil.hashForSearchFilter(column, value) },
+				new Type[] { Hibernate.BINARY, Hibernate.BINARY });
 	}
 
-	private static void addHashForSearchContains(Junction junction, Criteria filterCriteria, String propertyName, byte[] hash) {
-		org.hibernate.criterion.Criterion criterion = hashForSearchHashContainsCriterion(filterCriteria, propertyName, hash);
+	private static void addHashForSearchContains(Junction junction, Criteria filterCriteria, String propertyName, Serializable value) throws Exception {
+		org.hibernate.criterion.Criterion criterion = hashForSearchHashContainsCriterion(filterCriteria, propertyName, value);
 		if (criterion != null) {
 			junction.add(criterion);
 		}
@@ -541,7 +549,7 @@ public final class CriteriaUtil {
 		}
 		List<String> variants = CryptoUtil.getHashForSearchFilterTextVariants(text);
 		for (int i = 0; i < variants.size(); i++) {
-			addHashForSearchContains(junction, filterCriteria, propertyName, CryptoUtil.hashForSearchFilter(variants.get(i)));
+			addHashForSearchContains(junction, filterCriteria, propertyName, variants.get(i));
 		}
 	}
 
@@ -551,17 +559,17 @@ public final class CriteriaUtil {
 		}
 		List<String> variants = CryptoUtil.getHashForSearchFilterTextVariants(text);
 		if (variants.size() == 1) {
-			return hashForSearchHashContainsCriterion(filterCriteria, propertyName, CryptoUtil.hashForSearchFilter(variants.get(0)));
+			return hashForSearchHashContainsCriterion(filterCriteria, propertyName, variants.get(0));
 		}
 		Junction disjunction = Restrictions.disjunction();
 		for (int i = 0; i < variants.size(); i++) {
-			addHashForSearchContains(disjunction, filterCriteria, propertyName, CryptoUtil.hashForSearchFilter(variants.get(i)));
+			addHashForSearchContains(disjunction, filterCriteria, propertyName, variants.get(i));
 		}
 		return disjunction;
 	}
 
 	public static org.hibernate.criterion.Criterion getHashForSearchValueLikeCriterion(Criteria filterCriteria, String propertyName, Serializable value) throws Exception {
-		return hashForSearchHashContainsCriterion(filterCriteria, propertyName, CryptoUtil.hashForSearchFilter(value));
+		return hashForSearchHashContainsCriterion(filterCriteria, propertyName, value);
 	}
 
 	public static void applyClosedIntervalCriterion(Criteria intervalCriteria, Timestamp from, Timestamp to, org.hibernate.criterion.Criterion or) {
@@ -839,29 +847,29 @@ public final class CriteriaUtil {
 		} else if (propertyClass.isArray() && propertyClass.getComponentType().equals(java.lang.Byte.TYPE)) {
 			Junction junction = Restrictions.disjunction();
 			//BOOLEAN_HASH:
-			addHashForSearchContains(junction, filterCriteria, propertyName, CryptoUtil.hashForSearchFilter(new Boolean(value)));
+			addHashForSearchContains(junction, filterCriteria, propertyName, new Boolean(value));
 			//DATE_HASH:
 			try {
 				Date date = CommonUtil.parseDate(value, CommonUtil.getInputDatePattern(CoreUtil.getUserContext().getDateFormat())); //, CommonUtil.timeZoneFromString(timeZone));
-				addHashForSearchContains(junction, filterCriteria, propertyName, CryptoUtil.hashForSearchFilter(date));
+				addHashForSearchContains(junction, filterCriteria, propertyName, date);
 			} catch (IllegalArgumentException e) {
 			}
 			//TIME_HASH:
 			try {
 				Date time = CommonUtil.parseDate(value, CommonUtil.getInputTimePattern(CoreUtil.getUserContext().getDateFormat()));
-				addHashForSearchContains(junction, filterCriteria, propertyName, CryptoUtil.hashForSearchFilter(time));
+				addHashForSearchContains(junction, filterCriteria, propertyName, time);
 			} catch (IllegalArgumentException e) {
 			}
 			//LONG_HASH:
 			try {
 				Long lng = new Long(value);
-				addHashForSearchContains(junction, filterCriteria, propertyName, CryptoUtil.hashForSearchFilter(lng));
+				addHashForSearchContains(junction, filterCriteria, propertyName, lng);
 			} catch (NumberFormatException e) {
 			}
 			//FLOAT_HASH:
 			Double flt = CommonUtil.parseDouble(value, CoreUtil.getUserContext().getDecimalSeparator());
 			if (flt != null) {
-				addHashForSearchContains(junction, filterCriteria, propertyName, CryptoUtil.hashForSearchFilter(flt));
+				addHashForSearchContains(junction, filterCriteria, propertyName, flt);
 			}
 			//STRING_HASH:
 			addHashForSearchTextContains(junction, filterCriteria, propertyName, value);
@@ -869,7 +877,7 @@ public final class CriteriaUtil {
 			try {
 				Date date = CommonUtil.parseDate(value, CommonUtil.getInputDateTimePattern(CoreUtil.getUserContext().getDateFormat()),
 						CommonUtil.isEmptyString(timeZone) ? TimeZone.getDefault() : CommonUtil.timeZoneFromString(timeZone));
-				addHashForSearchContains(junction, filterCriteria, propertyName, CryptoUtil.hashForSearchFilter(date));
+				addHashForSearchContains(junction, filterCriteria, propertyName, date);
 			} catch (IllegalArgumentException e) {
 			}
 			return applyOr(junction, or);

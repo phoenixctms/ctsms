@@ -11,6 +11,7 @@ import org.phoenixctms.ctsms.domain.Staff;
 import org.phoenixctms.ctsms.domain.User;
 import org.phoenixctms.ctsms.enumeration.CriterionValueType;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
+import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DefaultMessages;
@@ -28,6 +29,7 @@ public class QueryParameterValue {
 	public enum QueryParameterValueType {
 		FILTER_VALUE,
 		CRITERION_VALUE,
+		HASH_VALUE,
 		STATIC_TERM_VALUE,
 		TODAY,
 		NOW,
@@ -141,6 +143,8 @@ public class QueryParameterValue {
 	private String propertyName;
 	private VariablePeriod period;
 	private QueryParameterValueType type;
+	private SearchHashColumn hashColumn;
+	private boolean legacyHash;
 
 	private QueryParameterValue() {
 	}
@@ -188,10 +192,26 @@ public class QueryParameterValue {
 		this.type = QueryParameterValueType.CRITERION_VALUE;
 	}
 
+	/**
+	 * The token of a value to search a hash for.
+	 *
+	 * @param legacyHash the token for the hashes of before
+	 */
+	public QueryParameterValue(SearchHashColumn hashColumn, boolean legacyHash, CriterionValueType valueType, CriterionInstantVO value) {
+		this.hashColumn = hashColumn;
+		this.legacyHash = legacyHash;
+		this.valueType = valueType;
+		this.criterion = value;
+		this.type = QueryParameterValueType.HASH_VALUE;
+	}
+
 	public void set(Query query, int pos, HashMap<NamedParameterValues, Object> namedParameterValuesCache) throws Exception {
 		switch (type) {
 			case CRITERION_VALUE:
 				QueryUtil.setQueryParameterFromCriterion(propertyName, query, valueType, pos, criterion);
+				break;
+			case HASH_VALUE:
+				QueryUtil.setHashQueryParameter(query, hashColumn, legacyHash, valueType, pos, criterion);
 				break;
 			case FILTER_VALUE:
 				QueryUtil.setQueryParameterFromString(query, propertyClass, pos, value);
