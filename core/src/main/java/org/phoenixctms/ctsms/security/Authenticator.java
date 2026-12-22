@@ -272,6 +272,10 @@ public class Authenticator {
 				audienceOut[0] = jws.getBody().getAudience();
 			}
 		} catch (Throwable t) {
+			if (t instanceof RuntimeException && t.getCause() instanceof PasswordCheckBusyException) {
+				// not the fault of the JWT
+				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.PASSWORD_CHECK_BUSY);
+			}
 			AuthenticationException e = L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.INVALID_JWT, new ProtectedMessageArgument(jwt));
 			if (t instanceof RuntimeException) {
 				e.initCause(t.getCause());
@@ -586,9 +590,12 @@ public class Authenticator {
 	 * A session or client that was open when the password changed goes on presenting the password before, with every
 	 * call of a page: no guess, and counting those would lock the new password at once.
 	 */
-	private boolean isPreviousPassword(Password lastPassword, String plainPassword) {
+	private boolean isPreviousPassword(Password lastPassword, String plainPassword) throws AuthenticationException {
 		try {
 			return CryptoUtil.isPreviousPassword(lastPassword, plainPassword);
+		} catch (PasswordCheckBusyException e) {
+			// not checked: not counted as a guess either
+			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.PASSWORD_CHECK_BUSY);
 		} catch (Exception e) {
 			return false;
 		}
@@ -611,6 +618,8 @@ public class Authenticator {
 		PasswordKeys keys;
 		try {
 			keys = CryptoUtil.verifyPassword(lastPassword, plainPassword);
+		} catch (PasswordCheckBusyException e) {
+			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.PASSWORD_CHECK_BUSY);
 		} catch (Exception e) {
 			throw L10nUtil.initAuthenticationException(e.getMessage());
 		}

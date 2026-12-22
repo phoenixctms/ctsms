@@ -7,6 +7,8 @@ import java.lang.reflect.Constructor;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HexFormat;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
@@ -20,6 +22,7 @@ import org.phoenixctms.ctsms.domain.Password;
 import org.phoenixctms.ctsms.domain.PasswordUnlock;
 import org.phoenixctms.ctsms.domain.User;
 import org.phoenixctms.ctsms.util.CoreUtil;
+import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.Settings;
 import org.testng.Assert;
@@ -158,6 +161,7 @@ public class CryptoUtil_keyDerivationTest {
 	public void restore() {
 		CoreUtil.clearUserContext();
 		DerivedKeyCache.configure(null, null);
+		CryptoUtil.configureMasterKeyDerivation(DefaultSettings.MASTER_KEY_DERIVATION_MAX_PARALLEL, DefaultSettings.MASTER_KEY_DERIVATION_MAX_WAITING);
 	}
 
 	private static void assertReadable(Password password, Department department, String plainPassword, String plainDepartmentPassword, String otpSecret) throws Exception {
@@ -425,6 +429,53 @@ public class CryptoUtil_keyDerivationTest {
 		Assert.assertNotEquals(opened, USER_PASSWORD);
 		// the key is random: no slow derivation
 		Assert.assertEquals(CryptoUtil.getMasterKeyDerivationCount(), derivations);
+	}
+
+	@Test
+	public void testWaitingDerivationsAreLimited() throws Exception {
+		// one runs, two wait, the others are refused at once: waiting calls hold a database connection each
+		CryptoUtil.configureMasterKeyDerivation(1, 2);
+		final byte[] salt = CryptoUtil.createSalt();
+		final int calls = 12;
+		final CountDownLatch go = new CountDownLatch(1);
+		final AtomicInteger derived = new AtomicInteger();
+		final AtomicInteger refused = new AtomicInteger();
+		final AtomicInteger failed = new AtomicInteger();
+		Thread[] threads = new Thread[calls];
+		for (int i = 0; i < calls; i++) {
+			final String plainPassword = "guess " + i;
+			threads[i] = new Thread(new Runnable() {
+
+				@Override
+				public void run() {
+					try {
+						go.await();
+						CryptoUtil.deriveMasterKey(plainPassword, salt);
+						derived.incrementAndGet();
+					} catch (PasswordCheckBusyException e) {
+						refused.incrementAndGet();
+					} catch (Exception e) {
+						failed.incrementAndGet();
+					}
+				}
+			});
+			threads[i].start();
+		}
+		go.countDown();
+		for (Thread thread : threads) {
+			thread.join();
+		}
+		Assert.assertEquals(failed.get(), 0);
+		Assert.assertEquals(derived.get() + refused.get(), calls);
+		Assert.assertTrue(derived.get() >= 3, "derived " + derived.get());
+		Assert.assertTrue(refused.get() >= 1, "refused " + refused.get());
+		// nothing is left counted as waiting
+		for (int i = 0; i < 4; i++) {
+			Assert.assertNotNull(CryptoUtil.deriveMasterKey(USER_PASSWORD, salt));
+		}
+		// 0: no limit
+		CryptoUtil.configureMasterKeyDerivation(1, 0);
+		Assert.assertNotNull(CryptoUtil.deriveMasterKey(USER_PASSWORD, salt));
 	}
 
 	@Test

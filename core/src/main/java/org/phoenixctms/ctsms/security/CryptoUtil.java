@@ -23,6 +23,7 @@ import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 import javax.crypto.BadPaddingException;
@@ -108,8 +109,11 @@ public final class CryptoUtil {
 	public static final long JWT_KEY_VERSION = 1l;
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final AtomicLong MASTER_KEY_DERIVATIONS = new AtomicLong();
+	private static final AtomicInteger MASTER_KEY_DERIVATIONS_PENDING = new AtomicInteger();
 	private static Semaphore masterKeyDerivationPermits;
 	private static int masterKeyDerivationMaxParallel;
+	// running and waiting, 0: no limit
+	private static volatile int masterKeyDerivationMaxPending;
 
 	static void checkCryptoVersion(long cryptoVersion) {
 		if (cryptoVersion != CRYPTO_VERSION_LEGACY && cryptoVersion != CRYPTO_VERSION_MASTER_KEY) {
@@ -160,36 +164,56 @@ public final class CryptoUtil {
 
 	private static synchronized Semaphore getMasterKeyDerivationPermits() {
 		if (masterKeyDerivationPermits == null) {
-			int permits = Settings.getInt(SettingCodes.MASTER_KEY_DERIVATION_MAX_PARALLEL, Bundle.SETTINGS, DefaultSettings.MASTER_KEY_DERIVATION_MAX_PARALLEL);
-			if (permits <= 0) {
-				permits = Math.max(1, Runtime.getRuntime().availableProcessors() / 2);
-			}
-			masterKeyDerivationMaxParallel = permits;
-			masterKeyDerivationPermits = new Semaphore(permits, true);
+			configureMasterKeyDerivation(
+					Settings.getInt(SettingCodes.MASTER_KEY_DERIVATION_MAX_PARALLEL, Bundle.SETTINGS, DefaultSettings.MASTER_KEY_DERIVATION_MAX_PARALLEL),
+					Settings.getInt(SettingCodes.MASTER_KEY_DERIVATION_MAX_WAITING, Bundle.SETTINGS, DefaultSettings.MASTER_KEY_DERIVATION_MAX_WAITING));
 		}
 		return masterKeyDerivationPermits;
 	}
 
 	/**
+	 * Also for tests: fixed values instead of the settings.
+	 */
+	static synchronized void configureMasterKeyDerivation(int permits, int waiting) {
+		if (permits <= 0) {
+			permits = Math.max(1, Runtime.getRuntime().availableProcessors() / 2);
+		}
+		masterKeyDerivationMaxParallel = permits;
+		masterKeyDerivationMaxPending = waiting > 0 ? permits + waiting : 0;
+		masterKeyDerivationPermits = new Semaphore(permits, true);
+	}
+
+	/**
 	 * The slow derivation, once per password and salt: about a quarter of a second of one processor. Only so many run at
 	 * the same time (master_key_derivation_max_parallel), the others wait, so wrong passwords in a row cannot take all
-	 * processors.
+	 * processors. Only so many wait (master_key_derivation_max_waiting): a waiting call holds its database connection, and
+	 * more of them than the pool has would stop the calls of everybody else, so further ones are refused at once.
+	 *
+	 * @throws PasswordCheckBusyException too many derivations are running and waiting
 	 */
 	static MasterKey deriveMasterKey(String password, byte[] salt) throws NoSuchAlgorithmException, InvalidKeySpecException {
 		checkPasswordNotEmpty(password);
 		Semaphore permits = getMasterKeyDerivationPermits();
-		permits.acquireUninterruptibly();
+		int maxPending = masterKeyDerivationMaxPending;
 		try {
-			SecretKeyFactory factory = SecretKeyFactory.getInstance(MASTER_KEY_ALGORITHM);
-			PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, MASTER_KEY_ITERATIONS, MasterKey.LENGTH * 8);
+			if (MASTER_KEY_DERIVATIONS_PENDING.incrementAndGet() > maxPending && maxPending > 0) {
+				throw new PasswordCheckBusyException(L10nUtil.getMessage(MessageCodes.PASSWORD_CHECK_BUSY, DefaultMessages.PASSWORD_CHECK_BUSY));
+			}
+			permits.acquireUninterruptibly();
 			try {
-				return new MasterKey(factory.generateSecret(spec).getEncoded());
+				SecretKeyFactory factory = SecretKeyFactory.getInstance(MASTER_KEY_ALGORITHM);
+				PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, MASTER_KEY_ITERATIONS, MasterKey.LENGTH * 8);
+				try {
+					return new MasterKey(factory.generateSecret(spec).getEncoded());
+				} finally {
+					spec.clearPassword();
+					MASTER_KEY_DERIVATIONS.incrementAndGet();
+				}
 			} finally {
-				spec.clearPassword();
-				MASTER_KEY_DERIVATIONS.incrementAndGet();
+				permits.release();
 			}
 		} finally {
-			permits.release();
+			MASTER_KEY_DERIVATIONS_PENDING.decrementAndGet();
 		}
 	}
 
