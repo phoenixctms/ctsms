@@ -278,7 +278,7 @@ public class SessionScopeBean implements FilterItemsStore {
 			logon = WebUtil.getServiceLocator().getUserService().setPassword(auth, newPassword, oldPassword, false);
 			auth.setPassword(newPassword);
 			initSets();
-			logout(JsUtil.encodeBase64(WebUtil.createViewUrl(Urls.USER, false, GetParamNames.USER_ID, logon.getInheritedUser().getId()), true));
+			logout(JsUtil.encodeBase64(WebUtil.createViewUrl(Urls.USER, false, GetParamNames.USER_ID, logon.getInheritedUser().getId()), true), true);
 		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());
 		} catch (AuthenticationException e) {
@@ -1782,19 +1782,34 @@ public class SessionScopeBean implements FilterItemsStore {
 
 	public synchronized void logout() {
 		FacesContext context = FacesContext.getCurrentInstance();
-		logout(WebUtil.getRefererBase64((HttpServletRequest) context.getExternalContext().getRequest()));
+		logout(WebUtil.getRefererBase64((HttpServletRequest) context.getExternalContext().getRequest()), false);
+	}
+
+	/**
+	 * Logout after the user's own password was changed: the login page confirms the change.
+	 */
+	public synchronized void logoutPasswordChanged() {
+		FacesContext context = FacesContext.getCurrentInstance();
+		logout(WebUtil.getRefererBase64((HttpServletRequest) context.getExternalContext().getRequest()), true);
 	}
 
 	public ColumnManagementBean getColumnManager() {
 		return columnManager;
 	}
 
-	private void logout(String redirectUrlBase64) {
+	private void logout(String redirectUrlBase64, boolean passwordChanged) {
 		ExternalContext externalContext = FacesContext.getCurrentInstance().getExternalContext();
 		HttpServletRequest request = (HttpServletRequest) externalContext.getRequest();
 		StringBuilder url = new StringBuilder(Urls.LOGIN.toString(request));
+		String separator = "?";
+		if (passwordChanged) {
+			url.append(separator);
+			url.append(GetParamNames.PASSWORD_CHANGED);
+			url.append("=true");
+			separator = "&";
+		}
 		if (!CommonUtil.isEmptyString(redirectUrlBase64)) {
-			url.append("?");
+			url.append(separator);
 			url.append(GetParamNames.REFERER);
 			url.append("=");
 			url.append(redirectUrlBase64);

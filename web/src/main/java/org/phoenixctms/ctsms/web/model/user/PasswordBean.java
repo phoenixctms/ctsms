@@ -135,7 +135,7 @@ public class PasswordBean extends ManagedBeanBase implements VariablePeriodSelec
 	@Override
 	protected void appendRequestContextCallbackArgs(boolean operationSuccess, String outcome) {
 		if (ADD_OUTCOME.equals(outcome) && WebUtil.isUserIdLoggedIn(userId)) {
-			WebUtil.logout();
+			WebUtil.logoutPasswordChanged();
 		} else {
 			RequestContext requestContext = RequestContext.getCurrentInstance();
 			if (requestContext != null) {
