@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -99,6 +100,14 @@ public class EncryptedValueUpgraderTest {
 		Assert.assertEquals(covered, expected);
 		Assert.assertEquals(signed, new TreeSet<String>(Arrays.asList("proband_contact_particulars.encrypted_first_name", "proband_contact_particulars.encrypted_last_name",
 				"proband_contact_particulars.encrypted_date_of_birth")));
+	}
+
+	@Test
+	public void test_signedValuesWaitForTheSignatures() {
+		Assert.assertNotNull(EncryptedValueUpgrader.getSignedReason(Collections.<SignatureModule> emptySet(), "1 ECRF_SIGNATURE"));
+		// none yet, but the next one would be made of the encrypted values
+		Assert.assertNotNull(EncryptedValueUpgrader.getSignedReason(Collections.singleton(SignatureModule.ECRF_SIGNATURE_V3), null));
+		Assert.assertNull(EncryptedValueUpgrader.getSignedReason(Collections.<SignatureModule> emptySet(), null));
 	}
 
 	/**

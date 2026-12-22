@@ -11,9 +11,11 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
@@ -25,7 +27,9 @@ import javax.sql.DataSource;
 import org.phoenixctms.ctsms.enumeration.SignatureModule;
 import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.security.EcrfSignature;
 import org.phoenixctms.ctsms.security.EntitySignature;
+import org.phoenixctms.ctsms.security.TrialSignature;
 import org.phoenixctms.ctsms.util.JobOutput;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -34,8 +38,8 @@ import org.springframework.beans.factory.annotation.Autowired;
  * CryptoUtil.encryptValue). A step of {@link CryptoVersionUpgrader}, which has the department keys.
  * <p>
  * The serialized value stays the same byte by byte, so its search hash stays valid. Not touched: external files, the
- * files of jobs and the stored mass mail messages (large, and still readable), and the values signatures were made of as
- * long as there are such signatures (see {@link EntitySignature#CIPHERTEXT_MODULES}).
+ * files of jobs and the stored mass mail messages (large, and still readable), and the values signatures are made of as
+ * long as there are such signatures, or new ones are made that way (see {@link EntitySignature#CIPHERTEXT_MODULES}).
  * <p>
  * Works on the columns and not on the entities: an entity update writes the row as a whole, and the pages of a table are
  * read by offset, too slow for the journal. Each chunk of rows is a transaction of its own. Its rows are locked, and rows
@@ -129,9 +133,15 @@ public class EncryptedValueUpgrader {
 		private final AtomicLong rows = new AtomicLong();
 		private final AtomicLong read = new AtomicLong();
 		private final AtomicLong updated = new AtomicLong();
+		// of these, rows with another value that was left
+		private final AtomicLong incomplete = new AtomicLong();
 		private final AtomicLong unreadable = new AtomicLong();
 		private final AtomicLong failedRows = new AtomicLong();
 		private final AtomicLong chunks = new AtomicLong();
+
+		private long getLeft() {
+			return rows.get() - updated.get() + incomplete.get();
+		}
 	}
 
 	private static final int CHUNK_SIZE = 1000;
@@ -228,41 +238,57 @@ public class EncryptedValueUpgrader {
 	public long upgrade(Map<Long, SecretKey> departmentKeys, ExecutorService executor) throws Exception {
 		long updated = 0l;
 		long left = 0l;
+		String signed = "";
 		Iterator<ValueTable> it = TABLES.iterator();
 		while (it.hasNext()) {
 			ValueTable table = it.next();
 			if (table.signed) {
-				String signatures = getCiphertextSignatures();
-				if (signatures != null) {
-					jobOutput.println(table.getLabel() + ": left as they are, there are signatures made of these encrypted values: " + signatures);
+				String reason = getSignedReason(EnumSet.of(EcrfSignature.MODULE, TrialSignature.MODULE), getCiphertextSignatures());
+				if (reason != null) {
+					jobOutput.println(table.getLabel() + ": left as they are, " + reason);
+					signed = ", without " + table.getLabel();
 					continue;
 				}
 			}
 			TableResult result = upgradeTable(table, departmentKeys, executor);
 			updated += result.updated.get();
-			left += result.rows.get() - result.updated.get();
+			left += result.getLeft();
 		}
-		jobOutput.println("encrypted values: " + updated + " rows updated, " + left + " rows left");
+		jobOutput.println("encrypted values: " + updated + " rows updated, " + left + " rows left" + signed);
 		return updated;
 	}
 
-	private String getCiphertextSignatures() throws SQLException {
-		try (Connection connection = dataSource.getConnection()) {
-			return getCiphertextSignatures(connection);
+	/**
+	 * Why the values signatures are made of have to stay as they are. As long as new signatures are made of them as well,
+	 * no check of the existing ones is enough: somebody may sign while a row is stored again, or sign the values from
+	 * before, which the application still has in its cache.
+	 *
+	 * @param currentModules     the modules of new signatures
+	 * @param existingSignatures the signatures made of the values, null if there are none
+	 * @return null if they can be stored again
+	 */
+	static String getSignedReason(Set<SignatureModule> currentModules, String existingSignatures) {
+		if (existingSignatures != null) {
+			return "there are signatures made of these encrypted values: " + existingSignatures;
 		}
+		if (!Collections.disjoint(currentModules, EntitySignature.CIPHERTEXT_MODULES)) {
+			return "new signatures are made of these encrypted values";
+		}
+		return null;
 	}
 
 	/**
 	 * @return the number of signatures by module, null if there are none
 	 */
-	private static String getCiphertextSignatures(Connection connection) throws SQLException {
+	private String getCiphertextSignatures() throws SQLException {
 		StringBuilder modules = new StringBuilder();
 		Iterator<SignatureModule> it = EntitySignature.CIPHERTEXT_MODULES.iterator();
 		while (it.hasNext()) {
 			modules.append(modules.length() > 0 ? ", '" : "'").append(it.next().name()).append("'");
 		}
 		StringBuilder result = new StringBuilder();
-		try (Statement statement = connection.createStatement();
+		try (Connection connection = dataSource.getConnection();
+				Statement statement = connection.createStatement();
 				ResultSet rows = statement.executeQuery("select module, count(*) from signature where module in (" + modules + ") group by module order by module")) {
 			while (rows.next()) {
 				result.append(result.length() > 0 ? ", " : "").append(rows.getLong(2)).append(" ").append(rows.getString(1));
@@ -310,7 +336,7 @@ public class EncryptedValueUpgrader {
 			left.append(", ").append(busy).append(" rows in use or changed meanwhile");
 		}
 		jobOutput.println(table.name + ": " + result.updated.get() + " rows updated in " + (System.currentTimeMillis() - start) / 1000l + " s, "
-				+ (result.rows.get() - result.updated.get()) + " rows left" + left);
+				+ result.getLeft() + " rows left" + left);
 		return result;
 	}
 
@@ -365,15 +391,13 @@ public class EncryptedValueUpgrader {
 			connection.setAutoCommit(false);
 			boolean committed = false;
 			try {
-				if (table.signed && getCiphertextSignatures(connection) != null) {
-					throw new IllegalStateException("signed meanwhile");
-				}
 				long[] counts = upgradeChunk(connection, table, firstId, lastId, departmentKeys);
 				connection.commit();
 				committed = true;
 				result.updated.addAndGet(counts[0]);
 				result.unreadable.addAndGet(counts[1]);
 				result.read.addAndGet(counts[2]);
+				result.incomplete.addAndGet(counts[3]);
 			} finally {
 				if (!committed) {
 					connection.rollback();
@@ -384,10 +408,10 @@ public class EncryptedValueUpgrader {
 	}
 
 	/**
-	 * @return the rows updated, the values not opened and the rows read
+	 * @return the rows updated, the values not opened, the rows read and the rows updated in part
 	 */
 	private long[] upgradeChunk(Connection connection, ValueTable table, long firstId, long lastId, Map<Long, SecretKey> departmentKeys) throws Exception {
-		long[] counts = new long[] { 0l, 0l, 0l };
+		long[] counts = new long[] { 0l, 0l, 0l, 0l };
 		try (PreparedStatement select = connection.prepareStatement(table.getSelectSql());
 				PreparedStatement update = connection.prepareStatement(table.getUpdateSql())) {
 			select.setLong(1, firstId);
@@ -398,6 +422,7 @@ public class EncryptedValueUpgrader {
 					long id = rows.getLong(1);
 					SecretKey departmentKey = departmentKeys.get(rows.getLong(2));
 					boolean updated = false;
+					long unreadable = counts[1];
 					for (int i = 0; i < table.values.size(); i++) {
 						byte[] encrypted = rows.getBytes(3 + 3 * i);
 						byte[] iv = rows.getBytes(4 + 3 * i);
@@ -423,6 +448,9 @@ public class EncryptedValueUpgrader {
 						update.setLong(1 + 2 * table.values.size(), id);
 						update.addBatch();
 						counts[0]++;
+						if (counts[1] > unreadable) {
+							counts[3]++;
+						}
 					}
 				}
 			}
