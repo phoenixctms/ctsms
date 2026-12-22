@@ -185,9 +185,18 @@ public class Authenticator_cryptoVersionTest {
 		lastPassword.setLimitWrongPasswordAttempts(true);
 		lastPassword.setMaxWrongPasswordAttemptsSinceLastSuccessfulLogon(2l);
 		// the calls of a session that is still open with the password before
+		Assert.assertEquals(authenticationError(auth(USER_PASSWORD), false), AuthenticationExceptionCodes.WRONG_PASSWORD);
+		// after the first one they are known and need no derivation
+		long derivations = CryptoUtil.getMasterKeyDerivationCount();
 		for (int i = 0; i < 5; i++) {
 			Assert.assertEquals(authenticationError(auth(USER_PASSWORD), false), AuthenticationExceptionCodes.WRONG_PASSWORD);
 		}
+		Assert.assertEquals(CryptoUtil.getMasterKeyDerivationCount(), derivations);
+		// another wrong password is a guess
+		Assert.assertEquals(authenticationError(auth("a guess"), false), AuthenticationExceptionCodes.WRONG_PASSWORD);
+		Assert.assertEquals(lastPassword.getWrongPasswordAttemptsSinceLastSuccessfulLogon(), 1l);
+		lastPassword.setWrongPasswordAttemptsSinceLastSuccessfulLogon(0l);
+		updated.clear();
 		Assert.assertEquals(lastPassword.getWrongPasswordAttemptsSinceLastSuccessfulLogon(), 0l);
 		Assert.assertTrue(updated.isEmpty());
 		Assert.assertNull(authenticationError(auth("the new password"), true));

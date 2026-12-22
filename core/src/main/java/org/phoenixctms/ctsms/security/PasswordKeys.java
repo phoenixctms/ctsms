@@ -32,6 +32,8 @@ public final class PasswordKeys {
 	private SecretKey departmentKey;
 	private Long privateKeyKeyPairId;
 	private PrivateKey privateKey;
+	private Long refusedByPasswordId;
+	private byte[] refusedByPasswordHashSalt;
 
 	/**
 	 * @param masterKey null for a legacy password, and for a password that was not checked (derived on first use then)
@@ -78,6 +80,22 @@ public final class PasswordKeys {
 
 	boolean matches(byte[] verifier) {
 		return MessageDigest.isEqual(this.verifier, verifier);
+	}
+
+	/**
+	 * The plain password of these keys was checked against a later password of the user and is not that one.
+	 */
+	synchronized void setRefusedBy(Password laterPassword) {
+		refusedByPasswordId = laterPassword.getId();
+		refusedByPasswordHashSalt = laterPassword.getPasswordHashSalt();
+	}
+
+	/**
+	 * Whether the later password is still the row the plain password of these keys was refused by.
+	 */
+	synchronized boolean isRefusedBy(Password laterPassword) {
+		return refusedByPasswordId != null && refusedByPasswordId.equals(laterPassword.getId())
+				&& Arrays.equals(refusedByPasswordHashSalt, laterPassword.getPasswordHashSalt());
 	}
 
 	synchronized MasterKey getMasterKey(Password password, String plainPassword) throws Exception {

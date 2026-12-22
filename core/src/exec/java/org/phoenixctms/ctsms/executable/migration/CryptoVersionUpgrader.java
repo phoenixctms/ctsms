@@ -116,7 +116,13 @@ public class CryptoVersionUpgrader {
 		try {
 			Iterator<Long> it = departmentIds.iterator();
 			while (it.hasNext()) {
-				updated += upgradeDepartment(it.next(), plainDepartmentPassword, executor);
+				Long departmentId = it.next();
+				try {
+					updated += upgradeDepartment(departmentId, plainDepartmentPassword, executor);
+				} catch (Exception e) {
+					// rolled back: the department stays as it was (its users are upgraded when they log in), the others go on
+					jobOutput.println("department id " + departmentId + ": not upgraded: " + e);
+				}
 			}
 		} finally {
 			executor.shutdownNow();

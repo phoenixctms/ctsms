@@ -411,6 +411,39 @@ public final class CryptoUtil {
 	}
 
 	/**
+	 * Whether a password that is wrong for the user's password is the one before it: what a session, a client or a JWT
+	 * from before a password change goes on presenting. A slow derivation, but only once: the answer is kept with the
+	 * keys of the password before (see {@link #isKnownPreviousPassword}).
+	 */
+	public static boolean isPreviousPassword(Password lastPassword, String plainPassword) throws Exception {
+		Password previousPassword = lastPassword != null ? lastPassword.getPreviousPassword() : null;
+		if (previousPassword == null) {
+			return false;
+		}
+		PasswordKeys keys = verifyPassword(previousPassword, plainPassword);
+		if (keys == null) {
+			return false;
+		}
+		keys.setRefusedBy(lastPassword);
+		// also those of a legacy password, which are not kept otherwise
+		DerivedKeyCache.put(keys);
+		return true;
+	}
+
+	/**
+	 * Whether the password was presented before, is the one before the user's password and was wrong for the user's
+	 * password as it is stored now. No derivation, so the calls of an open session after a password change cost nothing.
+	 */
+	public static boolean isKnownPreviousPassword(Password lastPassword, String plainPassword) throws Exception {
+		Password previousPassword = lastPassword != null ? lastPassword.getPreviousPassword() : null;
+		if (previousPassword == null || plainPassword == null || plainPassword.length() == 0) {
+			return false;
+		}
+		PasswordKeys keys = DerivedKeyCache.get(previousPassword, DerivedKeyCache.getVerifier(previousPassword, plainPassword));
+		return keys != null && keys.isRefusedBy(lastPassword);
+	}
+
+	/**
 	 * The keys of a password that is not checked here: those of an earlier check with the same password, if there are
 	 * any.
 	 */

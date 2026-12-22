@@ -250,9 +250,12 @@ public class Authenticator {
 						credentials[1] = plainPassword;
 						//get the jwt signing key from the user's department key (the keys are kept for the calls that follow):
 						Password lastPassword = passwordDao.findLastPassword(user.getId());
-						PasswordKeys keys = CryptoUtil.verifyPassword(lastPassword, plainPassword);
+						PasswordKeys keys = CryptoUtil.isKnownPreviousPassword(lastPassword, plainPassword) ? null
+								: CryptoUtil.verifyPassword(lastPassword, plainPassword);
 						if (keys == null) {
-							// of an earlier password of the user
+							// of an earlier password of the user. A JWT of the password before (e.g. a calendar link that is
+							// still polled) is remembered, so its next calls need no derivation:
+							CryptoUtil.isPreviousPassword(lastPassword, plainPassword);
 							throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.WRONG_PASSWORD, obfuscateWrongPassword(plainPassword));
 						}
 						Object keyVersion = jwsHeader.get(JWT_KEY_VERSION_HEADER_KEY);
@@ -514,7 +517,8 @@ public class Authenticator {
 			setLogonAttempt(lastPassword, auth, now);
 		}
 		checkLogonLimitations(lastPassword, logon);
-		PasswordKeys keys = checkLocalPassword(lastPassword, auth.getPassword());
+		// the password before, which was refused already: no slow check again with every call of the session
+		PasswordKeys keys = !logon && isKnownPreviousPassword(lastPassword, auth.getPassword()) ? null : checkLocalPassword(lastPassword, auth.getPassword());
 		if (keys == null) {
 			// also for the calls after the logon: every service and REST call presents the password, so guessing is
 			// limited there as well (the logon saves the password, the other calls here: a failed authentication does
@@ -583,9 +587,16 @@ public class Authenticator {
 	 * call of a page: no guess, and counting those would lock the new password at once.
 	 */
 	private boolean isPreviousPassword(Password lastPassword, String plainPassword) {
-		Password previousPassword = lastPassword.getPreviousPassword();
 		try {
-			return previousPassword != null && CryptoUtil.checkPassword(previousPassword, plainPassword);
+			return CryptoUtil.isPreviousPassword(lastPassword, plainPassword);
+		} catch (Exception e) {
+			return false;
+		}
+	}
+
+	private boolean isKnownPreviousPassword(Password lastPassword, String plainPassword) {
+		try {
+			return CryptoUtil.isKnownPreviousPassword(lastPassword, plainPassword);
 		} catch (Exception e) {
 			return false;
 		}
