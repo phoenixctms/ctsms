@@ -2662,7 +2662,10 @@ public class TrialServiceImpl
 		}
 		// entering signed:
 		if (hasTrialStatusAction(state, org.phoenixctms.ctsms.enumeration.TrialStatusAction.SIGN_TRIAL)) {
-			CoreUtil.getUserContext().checkSigning();
+			// saved in the same status it is not signed again (see execTrialStatusActions)
+			if (!state.equals(originalTrial.getStatus())) {
+				CoreUtil.getUserContext().checkSigning();
+			}
 			checkTeamMemberSign(originalTrial, user);
 			// leaving signed:
 		} else if (hasTrialStatusAction(originalTrial.getStatus(), org.phoenixctms.ctsms.enumeration.TrialStatusAction.SIGN_TRIAL)) {
@@ -10258,6 +10261,7 @@ public class TrialServiceImpl
 				}
 			}
 			if (newStatus != null) {
+				CoreUtil.getUserContext().checkSigning();
 				checkTeamMemberSign(statusEntry.getListEntry().getTrial(), user);
 				ECRFStatusEntryVO result = updateEcrfStatusEntry(statusEntry, newStatus,
 						statusEntry.getVersion(), null, now,

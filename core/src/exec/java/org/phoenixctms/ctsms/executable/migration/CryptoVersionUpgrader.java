@@ -15,7 +15,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicLong;
 
 import javax.crypto.SecretKey;
 
@@ -75,9 +74,9 @@ public class CryptoVersionUpgrader {
 	private interface UserTask {
 
 		/**
-		 * @return the number of rows stored again
+		 * @return the key pairs and the passwords stored again
 		 */
-		long process(Long userId) throws Exception;
+		long[] process(Long userId) throws Exception;
 	}
 
 	private static final class DepartmentResult {
@@ -297,7 +296,7 @@ public class CryptoVersionUpgrader {
 		departmentKeys.put(departmentId, result.departmentKey);
 		passwordKeys.put(departmentId, result.key);
 		userIds.put(departmentId, result.userIds);
-		long keyPairs = processUsers(result.userIds, userId -> replaceOutdatedKeyPair(userId, result.key), executor);
+		long keyPairs = processUsers(result.userIds, userId -> new long[] { replaceOutdatedKeyPair(userId, result.key), 0l }, executor)[0];
 		if (keyPairs > 0l) {
 			jobOutput.println(keyPairs + " new key pairs");
 		}
@@ -306,19 +305,23 @@ public class CryptoVersionUpgrader {
 
 	/**
 	 * Each user in a transaction, under the lock of the user.
+	 *
+	 * @return the key pairs and the passwords stored again, without those rolled back
 	 */
-	private long processUsers(List<Long> userIds, UserTask task, ExecutorService executor) throws Exception {
-		ArrayList<Future<Long>> futures = new ArrayList<Future<Long>>(userIds.size());
+	private long[] processUsers(List<Long> userIds, UserTask task, ExecutorService executor) throws Exception {
+		ArrayList<Future<long[]>> futures = new ArrayList<Future<long[]>>(userIds.size());
 		Iterator<Long> userIdsIt = userIds.iterator();
 		while (userIdsIt.hasNext()) {
 			Long userId = userIdsIt.next();
 			futures.add(executor.submit(() -> processUserInThread(userId, task)));
 		}
-		long updated = 0l;
-		Iterator<Future<Long>> futuresIt = futures.iterator();
+		long[] result = new long[] { 0l, 0l };
+		Iterator<Future<long[]>> futuresIt = futures.iterator();
 		while (futuresIt.hasNext()) {
 			try {
-				updated += futuresIt.next().get();
+				long[] updated = futuresIt.next().get();
+				result[0] += updated[0];
+				result[1] += updated[1];
 			} catch (ExecutionException e) {
 				if (e.getCause() instanceof Exception) {
 					throw (Exception) e.getCause();
@@ -326,17 +329,17 @@ public class CryptoVersionUpgrader {
 				throw e;
 			}
 		}
-		return updated;
+		return result;
 	}
 
-	private long processUserInThread(Long userId, UserTask task) throws Exception {
+	private long[] processUserInThread(Long userId, UserTask task) throws Exception {
 		JobOutput.setLinePrefixThreadNumber(JobOutput.getCurrentThreadNumber());
 		try {
 			return inTransaction(() -> task.process(userId));
 		} catch (Exception e) {
 			// rolled back: the key pairs and the passwords of the user stay as they were, the others go on
 			jobOutput.println("user id " + userId + ": not upgraded: " + e);
-			return 0l;
+			return new long[] { 0l, 0l };
 		} finally {
 			CoreUtil.clearUserContext();
 			JobOutput.clearLinePrefixThreadNumber();
@@ -391,25 +394,24 @@ public class CryptoVersionUpgrader {
 	 */
 	private long convertUsers(Map<Long, DepartmentPasswordKey> passwordKeys, Map<Long, List<Long>> userIds, Set<Long> leftSigneeIds, ExecutorService executor)
 			throws Exception {
-		AtomicLong keyPairs = new AtomicLong();
-		AtomicLong passwords = new AtomicLong();
+		long keyPairs = 0l;
+		long passwords = 0l;
 		Iterator<Map.Entry<Long, List<Long>>> it = userIds.entrySet().iterator();
 		while (it.hasNext()) {
 			Map.Entry<Long, List<Long>> department = it.next();
 			DepartmentPasswordKey key = passwordKeys.get(department.getKey());
-			processUsers(department.getValue(), userId -> {
+			long[] updated = processUsers(department.getValue(), userId -> {
 				if (leftSigneeIds.contains(userId)) {
 					jobOutput.println("user id " + userId + ": not upgraded, signed forms with signatures of a former module a run for the other site has to recreate");
-					return 0l;
+					return new long[] { 0l, 0l };
 				}
-				long[] updated = convertUser(userId, key);
-				keyPairs.addAndGet(updated[0]);
-				passwords.addAndGet(updated[1]);
-				return updated[0] + updated[1];
+				return convertUser(userId, key);
 			}, executor);
+			keyPairs += updated[0];
+			passwords += updated[1];
 		}
-		jobOutput.println("users: " + keyPairs.get() + " key pairs, " + passwords.get() + " passwords upgraded");
-		return keyPairs.get() + passwords.get();
+		jobOutput.println("users: " + keyPairs + " key pairs, " + passwords + " passwords upgraded");
+		return keyPairs + passwords;
 	}
 
 	/**

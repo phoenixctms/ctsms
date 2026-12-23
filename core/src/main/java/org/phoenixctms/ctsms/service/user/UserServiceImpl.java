@@ -473,7 +473,10 @@ public class UserServiceImpl
 	@Override
 	protected PasswordOutVO handleSetPassword(AuthenticationVO auth, String plainNewPassword, String plainOldPassword, boolean resetOtpSecret) throws Exception {
 		User user = CoreUtil.getUser();
-		this.getUserDao().lock(user, LockMode.PESSIMISTIC_WRITE);
+		// an admin may set the password meanwhile, which makes a new key pair: read again under the lock. The authentication may have
+		// changed the user (see Authenticator.upgradeLegacy): a query on the users saves that first
+		this.getUserDao().searchUniqueName(UserDao.TRANSFORM_NONE, user.getName());
+		this.getUserDao().refresh(user, LockMode.PESSIMISTIC_WRITE);
 		// read the last password under the lock, like adminSetPassword, not the one of the logon, so concurrent password changes are checked and chained in turn:
 		Password lastPassword = this.getPasswordDao().findLastPassword(user.getId());
 		if (!AuthenticationType.LOCAL.equals(user.getAuthMethod()) && !AuthenticationType.OIDC.equals(user.getAuthMethod())) {
