@@ -74,12 +74,12 @@ public class PasswordResetTest extends SeleniumTestBase {
 	@Test(description = "Open the forgotten password dialog and cancel it.")
 	public void test_01_cancel() {
 		load(getUrl("/login.jsf"));
-		assertPresent("username", "password", "login_button", "forgot_password_button");
-		submit("forgot_password_button");
+		assertPresent("username", "password", "login_button", "forgot_password_link");
+		submit("forgot_password_link");
 		assertPresent("resetUsername", "request_password_reset_button", "cancel_button");
-		assertAbsent("username", "password", "login_button", "forgot_password_button", "resetCode", "reset_password_button");
+		assertAbsent("username", "password", "login_button", "forgot_password_link", "resetCode", "reset_password_button");
 		submit("cancel_button");
-		assertPresent("username", "password", "login_button", "forgot_password_button");
+		assertPresent("username", "password", "login_button", "forgot_password_link");
 		assertAbsent("resetUsername", "request_password_reset_button");
 		createScreenshot();
 		testOK("forgotten password dialog cancelled");
@@ -88,7 +88,7 @@ public class PasswordResetTest extends SeleniumTestBase {
 	@Test(description = "Request a code: the answer does not tell that there is no such user.")
 	public void test_02_request() {
 		userName = "nobody-" + getTestId();
-		submit("forgot_password_button");
+		submit("forgot_password_link");
 		submit("request_password_reset_button");
 		assertPresent("resetUsername"); // the user name is required
 		assertAbsent("resetCode");
