@@ -14,6 +14,7 @@ var TagCloudLayout = (function() {
 	var NARROW_WIDTH = 0.48; // of the box, two long tags fit side by side
 	var MIN_FONT_SIZE = 11; // px
 	var MAX_FONT_SIZE = 28;
+	var WEIGHTS = [ 900, 700, 600, 600, 400, 400, 300 ]; // from the most to the least active tag
 	var MAX_AGE_REDUCTION = 0.3; // of the font size, among equally active tags the recent ones are larger
 	var BOX_PADDING = 4;
 	var GAP = 2;
@@ -279,6 +280,9 @@ var TagCloudLayout = (function() {
 				first = i;
 			}
 			tag.fontSize *= 1 - MAX_AGE_REDUCTION * (i - first) / tags.length;
+			var weight = WEIGHTS[Math.floor(i * WEIGHTS.length / tags.length)];
+			tag.element.style.fontWeight = weight;
+			tag.element.classList.toggle('ctsms-tagcloud-light', weight < 400);
 		});
 		box.classList.add('ctsms-tagcloud-packed');
 		for (var i = 0; i < LENGTHS.length; i++) {

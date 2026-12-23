@@ -2073,7 +2073,8 @@ table.ctsms-file-content-panelgrid > tbody > tr > td > .ctsms-file-input-panelgr
 
 .ctsms-portalitems-datagrid>div>table>tbody>tr>td.ui-datagrid-column {
 	display: flex;
-	flex: 1 1 0;
+	/* 5 open boxes and the strips of the other modules fill the row, so the width does not change with the collapsed ones */
+	flex: 0 0 calc((100% - var(--ctsms-portal-strips, 0) * 37px) / 5);
 	flex-direction: column;
 	min-width: 0;
 	box-sizing: border-box;
@@ -2094,7 +2095,7 @@ table.ctsms-file-content-panelgrid > tbody > tr > td > .ctsms-file-input-panelgr
 
 /* a collapsed box (portalTiles.js) is as wide as its vertical title bar; a click on the title expands it */
 .ctsms-portalitems-datagrid>div>table>tbody>tr>td.ctsms-sidepanel-collapsed {
-	flex: 0 0 auto;
+	flex: 0 0 37px;
 }
 
 .ctsms-portalitems-datagrid .ctsms-sidepanel-collapsed .ctsms-portalitem-title {

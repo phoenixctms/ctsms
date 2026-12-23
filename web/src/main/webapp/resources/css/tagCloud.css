@@ -39,6 +39,11 @@
 	opacity: 0.63;
 }
 
+/* thin letters look lighter by themselves */
+.ctsms-tagcloud ul li.ctsms-tagcloud-light a {
+	opacity: 0.85;
+}
+
 .ctsms-tagcloud ul li a:hover,
 .ctsms-tagcloud ul li a:focus {
 	opacity: 1;
@@ -50,7 +55,9 @@
 	overflow: hidden;
 }
 
+/* fonts with more weights than normal and bold */
 .ctsms-tagcloud-packed ul {
+	font-family: "Segoe UI", "Helvetica Neue", Roboto, "Noto Sans", Arial, sans-serif;
 	margin: 0;
 	padding: 0;
 }

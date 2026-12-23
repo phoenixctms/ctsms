@@ -1,6 +1,7 @@
 /*
  * The module tiles of the portal page collapse sideways like the side panels (common.js). A row takes up to MAX_OPEN_TILES
- * open tiles, collapsed ones do not count. The collapsed modules are kept in the local storage, for each user.
+ * open tiles, collapsed ones do not count. The open tiles always have the same width, which leaves room for the collapsed
+ * ones (default.css). The collapsed modules are kept in the local storage, for each user.
  */
 var PortalTiles = (function() {
 
@@ -37,9 +38,12 @@ var PortalTiles = (function() {
 		}
 		var rows = [].slice.call(body.rows);
 		var cells = [];
-		var fillers = []; // the empty cells of the last row
 		[].forEach.call(body.querySelectorAll('td.ui-datagrid-column'), function(cell) {
-			(getToggler(cell) ? cells : fillers).push(cell);
+			if (getToggler(cell)) {
+				cells.push(cell);
+			} else {
+				cell.parentNode.removeChild(cell); // the data grid fills up the last row
+			}
 		});
 
 		function getToggler(cell) {
@@ -72,19 +76,6 @@ var PortalTiles = (function() {
 				rowCells[row].push(cell);
 				getToggler(cell).setAttribute('aria-expanded', isCollapsed(cell) ? 'false' : 'true');
 			});
-			// so the open tiles of the last row are as wide as the others
-			while (fillers.length < MAX_OPEN_TILES) {
-				var filler = document.createElement('td');
-				filler.className = 'ui-datagrid-column';
-				fillers.push(filler);
-			}
-			fillers.forEach(function(filler, i) {
-				if (i < MAX_OPEN_TILES - open) {
-					rowCells[row].push(filler);
-				} else if (filler.parentNode) {
-					filler.parentNode.removeChild(filler);
-				}
-			});
 			rows.forEach(function(tr, i) {
 				rowCells[i].forEach(function(cell, j) {
 					if (tr.cells[j] != cell) {
@@ -99,6 +90,8 @@ var PortalTiles = (function() {
 			}
 		}
 
+		// the most collapsed tiles there can be next to MAX_OPEN_TILES open ones
+		body.style.setProperty('--ctsms-portal-strips', Math.max(0, cells.length - MAX_OPEN_TILES));
 		var collapsed = load(userId);
 		cells.forEach(function(cell) {
 			cell.classList.add('ctsms-sidepanel-column');
