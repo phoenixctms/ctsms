@@ -75,6 +75,7 @@ public final class ExcelUtil {
 	private final static String BOOLEAN_FALSE = "\u2610"; //empty for the excel boolean
 	private final static int EXCEL_MIN_YEAR = 1900; // earlier dates are written as text
 	private final static float DEFAULT_ROW_HEIGHT = 12.75f; // of the normal font
+	private final static short SHORT_DATE_FORMAT = 14; // the short date of the regional settings
 	private final static String STYLE_TYPE_ROW = "r";
 	// written by excel, which takes the row heights of the file as fitted already then
 	private final static QName ROW_HEIGHTS_FITTED_ATTRIBUTE = new QName("http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac", "dyDescent");
@@ -264,7 +265,11 @@ public final class ExcelUtil {
 				cellStyle.setFont(getFont(workbook, ExcelCellFormat.NORMAL_FONT_NAME, ExcelCellFormat.NORMAL_FONT_SIZE, false));
 			}
 			if (kind.dateTimeFormatter != null && cellStyle.getDataFormat() == 0) { // a date would show as a number
-				cellStyle.setDataFormat(workbook.createDataFormat().getFormat(kind.dataFormat));
+				if (templateCellStyle.getIndex() == 0 && !CellKind.TIME.equals(kind)) {
+					cellStyle.setDataFormat(SHORT_DATE_FORMAT);
+				} else {
+					cellStyle.setDataFormat(workbook.createDataFormat().getFormat(kind.dataFormat));
+				}
 			}
 			applyFormat(cellStyle, f);
 			return cellStyle;

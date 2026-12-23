@@ -315,6 +315,15 @@ public class ExcelExporterTest {
 	}
 
 	@Test
+	public void datesWithoutOverrideAndTemplate() throws Exception {
+		TestWriter writer = new TestWriter();
+		addSheet(writer, "test", row(LocalDateTime.of(2026, 12, 23, 9, 40)), null, HEAD_FORMAT, TEMPLATE_FORMAT);
+		Cell cell = writer.export().getSheetAt(0).getRow(1).getCell(0);
+		Assert.assertEquals(cell.getLocalDateTimeCellValue(), LocalDateTime.of(2026, 12, 23, 9, 40));
+		Assert.assertEquals(cell.getCellStyle().getDataFormat(), 14);
+	}
+
+	@Test
 	public void xlsTemplateIsRefused() throws Exception {
 		Workbook templateWorkbook = new HSSFWorkbook();
 		templateWorkbook.createSheet();
