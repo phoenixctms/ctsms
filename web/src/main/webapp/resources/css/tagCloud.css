@@ -1,7 +1,7 @@
 .ctsms-tagcloud {
 	width: 100%;
 	margin-bottom: 3px;
-	min-height: 80px;
+	min-height: 120px;
 }
 
 .ctsms-tagcloud ul {
@@ -30,6 +30,38 @@
 	outline-offset: -1px;
 }
 
+/* shades by opacity, so that they work with dark themes too; the lightest still has enough contrast */
+.ctsms-tagcloud ul li:nth-child(3n+2) a {
+	opacity: 0.8;
+}
+
+.ctsms-tagcloud ul li:nth-child(3n) a {
+	opacity: 0.63;
+}
+
+.ctsms-tagcloud ul li a:hover,
+.ctsms-tagcloud ul li a:focus {
+	opacity: 1;
+}
+
+/* the word cloud: tagCloud.js sets the places */
+.ctsms-tagcloud-packed {
+	position: relative;
+	overflow: hidden;
+}
+
+.ctsms-tagcloud-packed ul {
+	margin: 0;
+	padding: 0;
+}
+
+.ctsms-tagcloud-packed ul li {
+	position: absolute;
+	margin: 0;
+	padding: 0;
+	line-height: 1.15;
+}
+
 .ctsms-tagcloud-empty {
 	padding: 1.5em 0.6em;
 	text-align: center;
@@ -37,45 +69,45 @@
 }
 
 .ctsms-tagcloud-strength-0 {
-	font-size: 100%;
-}
-
-.ctsms-tagcloud-strength-1 {
-	font-size: 105%;
-}
-
-.ctsms-tagcloud-strength-2 {
 	font-size: 110%;
 }
 
+.ctsms-tagcloud-strength-1 {
+	font-size: 124%;
+}
+
+.ctsms-tagcloud-strength-2 {
+	font-size: 138%;
+}
+
 .ctsms-tagcloud-strength-3 {
-	font-size: 115%;
+	font-size: 152%;
 }
 
 .ctsms-tagcloud-strength-4 {
-	font-size: 120%;
+	font-size: 166%;
 }
 
 .ctsms-tagcloud-strength-5 {
-	font-size: 125%;
+	font-size: 180%;
 }
 
 .ctsms-tagcloud-strength-6 {
-	font-size: 130%;
+	font-size: 194%;
 }
 
 .ctsms-tagcloud-strength-7 {
-	font-size: 135%;
+	font-size: 208%;
 }
 
 .ctsms-tagcloud-strength-8 {
-	font-size: 140%;
+	font-size: 222%;
 }
 
 .ctsms-tagcloud-strength-9 {
-	font-size: 145%;
+	font-size: 236%;
 }
 
 .ctsms-tagcloud-strength-10 {
-	font-size: 150%;
+	font-size: 250%;
 }

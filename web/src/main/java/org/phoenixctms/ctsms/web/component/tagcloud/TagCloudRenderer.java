@@ -30,7 +30,8 @@ import org.primefaces.renderkit.CoreRenderer;
 		@ResourceDependency(library = "primefaces", name = "primefaces.css"),
 		@ResourceDependency(library = "css", name = "tagCloud.min.css"),
 		@ResourceDependency(library = "primefaces", name = "jquery/jquery.js"),
-		@ResourceDependency(library = "primefaces", name = "primefaces.js")
+		@ResourceDependency(library = "primefaces", name = "primefaces.js"),
+		@ResourceDependency(library = "js", name = "tagCloud.min.js")
 })
 @FacesRenderer(componentFamily = "javax.faces.Output", rendererType = "ctsms.TagCloud")
 public class TagCloudRenderer extends CoreRenderer {
@@ -67,6 +68,7 @@ public class TagCloudRenderer extends CoreRenderer {
 			for (TagCloudItem item : model.getTags()) {
 				writer.startElement("li", null);
 				writer.writeAttribute("class", "ctsms-tagcloud-strength-" + item.getStrength(), null);
+				writer.writeAttribute("data-strength", Integer.toString(item.getStrength()), null);
 				writer.startElement("a", null);
 				writer.writeAttribute("href", "#", null);
 				String title = item.getTitle();
@@ -91,6 +93,7 @@ public class TagCloudRenderer extends CoreRenderer {
 		writer.write("PrimeFaces.cw('TagCloud','" + tagCloud.resolveWidgetVar() + "',{");
 		writer.write("id:'" + clientId + "'");
 		writer.write("});");
+		writer.write("TagCloudLayout.init('" + clientId + "');");
 		endScript(writer);
 	}
 }
