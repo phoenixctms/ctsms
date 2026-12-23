@@ -14,6 +14,7 @@ import java.util.TreeSet;
 import javax.crypto.SecretKey;
 
 import org.phoenixctms.ctsms.domain.Department;
+import org.phoenixctms.ctsms.domain.KeyPair;
 import org.phoenixctms.ctsms.domain.Password;
 import org.phoenixctms.ctsms.domain.User;
 import org.phoenixctms.ctsms.security.CryptoUtil;
@@ -25,8 +26,8 @@ import org.testng.SkipException;
 import org.testng.annotations.Test;
 
 /**
- * A copy of the database and the password of a site open all encrypted data of the site: no other key, file or secret is
- * needed. Nothing is written. Needs a database (after dbtool -ucv), so it is skipped unless it is given, with the l10n key
+ * A copy of the database and the password of a site open all encrypted data of the site, only not the private keys of the
+ * users: no other key, file or secret is needed. Nothing is written. Needs a database (after dbtool -ucv), so it is skipped unless it is given, with the l10n key
  * of the site:
  *
  * <pre>
@@ -148,6 +149,7 @@ public class SelfContainedDatabaseTest {
 			Assert.assertTrue(CryptoUtil.checkDepartmentPassword(department, plainDepartmentPassword), "password of the site");
 			SecretKey key = CryptoUtil.getDepartmentKey(CryptoUtil.decryptDepartmentKey(department, plainDepartmentPassword));
 			checkPasswords(connection, department, CryptoUtil.getDepartmentPasswordKey(department, plainDepartmentPassword), failed);
+			checkPrivateKeys(connection, department, CryptoUtil.getDepartmentPasswordKey(department, plainDepartmentPassword), failed);
 			List<Column> columns = getColumns();
 			checkAllColumnsAreRead(connection, columns);
 			for (Column column : columns) {
@@ -181,6 +183,41 @@ public class SelfContainedDatabaseTest {
 			}
 		}
 		System.out.println("passwords: " + rows + ", with authenticator secret: " + otpSecrets);
+	}
+
+	/**
+	 * The exception: only the password of the user opens the private key.
+	 */
+	private static void checkPrivateKeys(Connection connection, Department department, DepartmentPasswordKey key, List<String> failed) throws Exception {
+		long rows = 0l;
+		try (PreparedStatement statement = connection
+				.prepareStatement("select k.* from key_pair k, users u where u.key_pair_fk = k.id and k.encrypted_private_key is not null and u.department_fk = ?")) {
+			statement.setLong(1, department.getId());
+			try (ResultSet row = statement.executeQuery()) {
+				while (row.next()) {
+					KeyPair keyPair = KeyPair.Factory.newInstance();
+					keyPair.setId(row.getLong("id"));
+					keyPair.setPrivateKeySalt(row.getBytes("private_key_salt"));
+					keyPair.setPrivateKeyIv(row.getBytes("private_key_iv"));
+					keyPair.setEncryptedPrivateKey(row.getBytes("encrypted_private_key"));
+					long[] cryptoVersions = new long[] { CryptoUtil.CRYPTO_VERSION_LEGACY, CryptoUtil.CRYPTO_VERSION_MASTER_KEY };
+					for (long cryptoVersion : cryptoVersions) {
+						keyPair.setCryptoVersion(cryptoVersion);
+						try {
+							CryptoUtil.getPrivateKey(CryptoUtil.decryptPrivateKey(keyPair, key));
+							failed.add("key pair id " + keyPair.getId() + ": the password of the site opens the private key");
+						} catch (Exception e) {
+							// as it has to be
+						}
+					}
+					if (row.getLong("crypto_version") != CryptoUtil.KEY_PAIR_CRYPTO_VERSION || row.getBytes("user_seal") == null) {
+						failed.add("key pair id " + keyPair.getId() + ": not stored for the user only");
+					}
+					rows++;
+				}
+			}
+		}
+		System.out.println("private keys the password of the site does not open: " + rows);
 	}
 
 	/**

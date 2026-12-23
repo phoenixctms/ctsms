@@ -15,6 +15,7 @@ import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
@@ -91,7 +92,7 @@ public class SignatureUpgrader {
 		private final AtomicLong removed = new AtomicLong();
 		private final AtomicLong current = new AtomicLong();
 		private final AtomicLong currentValid = new AtomicLong();
-		private final AtomicLong otherSites = new AtomicLong();
+		private final List<Long> otherSites = Collections.synchronizedList(new ArrayList<Long>());
 		private final List<String> changed = Collections.synchronizedList(new ArrayList<String>());
 		private final List<String> failed = Collections.synchronizedList(new ArrayList<String>());
 		private final List<String> notValid = Collections.synchronizedList(new ArrayList<String>());
@@ -245,6 +246,9 @@ public class SignatureUpgrader {
 		// for the digest of the subject and for its journal
 		if (!keys.departmentKeys.containsKey(proband.getDepartment().getId())) {
 			throw new NotRecreatableException("no password of site " + proband.getDepartment().getNameL10nKey() + " of the subject " + proband.getId(), true);
+		}
+		if (signee.getKeyPair() != null && signee.getKeyPair().getEncryptedPrivateKey() != null && !CryptoUtil.isLegacy(signee.getKeyPair())) {
+			throw new NotRecreatableException("only the password of the signee " + signee.getName() + " opens the private key (the user logged in before this task)", false);
 		}
 		if (newKeyPair && (signee.getKeyPair() == null || CryptoUtil.isOutdated(signee.getKeyPair()))) {
 			throw new NotRecreatableException("no new key pair of the signee " + signee.getName(), false);
@@ -421,7 +425,7 @@ public class SignatureUpgrader {
 				} catch (NotRecreatableException e) {
 					if (e.keyMissing && singleDepartment) {
 						// those of the other sites are not up to this run
-						result.otherSites.incrementAndGet();
+						result.otherSites.add(id);
 					} else {
 						result.failed.add("form id " + id + ": " + e.getMessage());
 					}
@@ -467,10 +471,12 @@ public class SignatureUpgrader {
 	/**
 	 * @param departmentId  the only department of the run, null if it runs for all
 	 * @param removeChanged removes all signatures of the forms with values or issues modified after the current signature
+	 * @param leftSigneeIds gets the users with signatures a run for another site has to recreate: their private keys are needed
+	 *                      for that
 	 * @return the number of signatures recreated or removed
 	 * @throws IllegalStateException if one could not be recreated, after the others are done
 	 */
-	long upgrade(DepartmentKeys keys, Long departmentId, boolean removeChanged, ExecutorService executor) throws Exception {
+	long upgrade(DepartmentKeys keys, Long departmentId, boolean removeChanged, Set<Long> leftSigneeIds, ExecutorService executor) throws Exception {
 		Result result = new Result();
 		ConcurrentHashMap<Long, PrivateKey> privateKeys = new ConcurrentHashMap<Long, PrivateKey>();
 		processForms(getIds("select distinct ecrf_status_entry_fk from signature where module in (" + getModules(true, true) + ") order by 1"),
@@ -478,8 +484,12 @@ public class SignatureUpgrader {
 		removeTrialSignatures(keys, departmentId, result);
 		long keyPairs = removeUnusedKeyPairs();
 		jobOutput.println("signatures: " + result.recreated.get() + " recreated, " + result.removed.get() + " removed; " + keyPairs + " key pairs without signatures deleted");
-		if (result.otherSites.get() > 0l) {
-			jobOutput.println("forms signed by users or with subjects of other sites, left as they are: " + result.otherSites.get());
+		if (!result.otherSites.isEmpty()) {
+			jobOutput.println("forms signed by users or with subjects of other sites, left as they are: " + result.otherSites.size());
+			Iterator<Long> it = result.otherSites.iterator();
+			while (it.hasNext()) {
+				leftSigneeIds.addAll(getIds("select distinct signee_fk from signature where ecrf_status_entry_fk = " + it.next() + " and module in (" + getModules(true, true) + ")"));
+			}
 		}
 		printChanged(result, removeChanged);
 		printList("NOT recreated", result.failed);

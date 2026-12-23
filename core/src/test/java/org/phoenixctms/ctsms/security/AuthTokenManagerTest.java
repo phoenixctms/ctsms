@@ -160,7 +160,7 @@ public class AuthTokenManagerTest {
 	}
 
 	private MasterKey masterKey(Password password) throws Exception {
-		return CryptoUtil.decryptMasterKey(password, CryptoUtil.getDepartmentPasswordKey(department, DEPARTMENT_PASSWORD));
+		return CryptoUtil.decryptStoredKey(password, CryptoUtil.getDepartmentPasswordKey(department, DEPARTMENT_PASSWORD));
 	}
 
 	private String issue(Password password, String audience, Long validityPeriodSecs) throws Exception {

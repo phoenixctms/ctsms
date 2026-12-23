@@ -55,7 +55,6 @@ import org.phoenixctms.ctsms.domain.InputFieldSelectionSetValueDao;
 import org.phoenixctms.ctsms.domain.InquiryDao;
 import org.phoenixctms.ctsms.domain.InventoryStatusEntry;
 import org.phoenixctms.ctsms.domain.JournalEntryDao;
-import org.phoenixctms.ctsms.domain.KeyPairDao;
 import org.phoenixctms.ctsms.domain.MaintenanceScheduleItem;
 import org.phoenixctms.ctsms.domain.MassMailRecipient;
 import org.phoenixctms.ctsms.domain.MassMailRecipientDao;
@@ -320,9 +319,8 @@ public class ToolsServiceImpl
 		User modified = null;
 		CoreUtil.modifyVersion(user, now, modified);
 		user = userDao.create(user);
-		ServiceUtil.createKeyPair(user, CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), plainDepartmentPassword), now, this.getKeyPairDao());
-		ServiceUtil.createPassword(true, true, passwordDao.passwordInVOToEntity(newPassword), user, now, null, newPassword.getPassword(), plainDepartmentPassword, passwordDao,
-				this.getJournalEntryDao());
+		ServiceUtil.createPassword(true, true, passwordDao.passwordInVOToEntity(newPassword), user, now, null, newPassword.getPassword(), plainDepartmentPassword, null,
+				passwordDao, this.getKeyPairDao(), this.getJournalEntryDao());
 		UserOutVO result = userDao.toUserOutVO(user);
 		ServiceUtil.logSystemMessage(user, result, now, modified, SystemMessageCodes.USER_CREATED, result, null, this.getJournalEntryDao());
 		return result;
@@ -1218,6 +1216,7 @@ public class ToolsServiceImpl
 			boolean effectiveOtp = lastPassword.isEnable2fa() && auth.isOtpRequired() && !userContext.isTrustedDevice();
 			lastPasswordVO.setOtpRequired(effectiveOtp);
 			lastPasswordVO.setTrustedHost(userContext.isTrustedHost());
+			lastPasswordVO.setKeyPairCheckFailed(!authenticator.checkKeyPairs(lastPassword));
 			if (effectiveOtp) {
 				OTPAuthenticator otpAuthenticator = OTPAuthenticator.getInstance(lastPassword.getOtpType());
 				lastPasswordVO.setOtpToken(otpAuthenticator.sendOtp(lastPassword, userContext.getPlainDepartmentPassword()));
@@ -1245,7 +1244,10 @@ public class ToolsServiceImpl
 				passwordDao.update(lastPassword);
 			}
 		}
-		if (jwt) {
+		if (jwt && CryptoUtil.isLegacy(lastPassword)) {
+			// the login goes on, without what needs the JWT
+			logger.warn("no JWT for user {}: the password could not be stored in the current crypto version", user.getName());
+		} else if (jwt) {
 			// the JWT of a session always expires
 			lastPasswordVO.setJwt(authenticator.issueJwt(validityPeriodSecs != null ? validityPeriodSecs : AuthTokenManager.getJobValidityPeriodSecs(), null));
 		}

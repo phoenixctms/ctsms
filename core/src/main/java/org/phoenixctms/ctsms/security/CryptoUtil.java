@@ -61,7 +61,7 @@ import org.phoenixctms.ctsms.util.Settings.Bundle;
 public final class CryptoUtil {
 
 	/**
-	 * How a department, key pair or password unlock is stored, and up to version 1 a password row. 0, the value of all rows from before the
+	 * How a department or password unlock is stored, and up to version 1 a password row and a key pair. 0, the value of all rows from before the
 	 * column existed: every key is its own PBKDF2-HMAC-SHA1 derivation with one iteration.
 	 */
 	public static final long CRYPTO_VERSION_LEGACY = 0l;
@@ -71,7 +71,7 @@ public final class CryptoUtil {
 	 */
 	public static final long CRYPTO_VERSION_MASTER_KEY = 1l;
 	/**
-	 * The version departments, key pairs and password unlocks are written in. Every version is read.
+	 * The version departments and password unlocks are written in. Every version is read.
 	 */
 	public static final long CRYPTO_VERSION = CRYPTO_VERSION_MASTER_KEY;
 	/**
@@ -84,9 +84,24 @@ public final class CryptoUtil {
 	 */
 	private static final long PASSWORD_CRYPTO_VERSION_KEY_ONLY = 2l;
 	/**
+	 * Password rows only: everything in the row hangs on the access key, and that is what is stored for the department. What the
+	 * derivation gives (up to version 2 the key of the row) is stored nowhere: it also gives the key of the private key,
+	 * see {@link RootKey}.
+	 */
+	private static final long PASSWORD_CRYPTO_VERSION_ACCESS_KEY = 3l;
+	/**
 	 * The version password rows are written in. Every version is read.
 	 */
-	public static final long PASSWORD_CRYPTO_VERSION = PASSWORD_CRYPTO_VERSION_KEY_ONLY;
+	public static final long PASSWORD_CRYPTO_VERSION = PASSWORD_CRYPTO_VERSION_ACCESS_KEY;
+	/**
+	 * Key pairs only: the private key is encrypted with the signing key of the user's last password, no longer with the
+	 * department password. Only the user opens it.
+	 */
+	private static final long KEY_PAIR_CRYPTO_VERSION_SIGNING_KEY = 2l;
+	/**
+	 * The version a private key is stored in together with a password row of {@link #PASSWORD_CRYPTO_VERSION}.
+	 */
+	public static final long KEY_PAIR_CRYPTO_VERSION = KEY_PAIR_CRYPTO_VERSION_SIGNING_KEY;
 	private static final int LEGACY_PBE_KEY_ITERATIONS = 1;
 	private static final String LEGACY_PBE_KEY_ALGORITHM = "PBKDF2WithHmacSHA1";
 	private static final String MASTER_KEY_ALGORITHM = "PBKDF2WithHmacSHA512";
@@ -149,7 +164,7 @@ public final class CryptoUtil {
 	}
 
 	private static void checkPasswordCryptoVersion(long cryptoVersion) {
-		if (cryptoVersion != PASSWORD_CRYPTO_VERSION_KEY_ONLY) {
+		if (cryptoVersion != PASSWORD_CRYPTO_VERSION_KEY_ONLY && cryptoVersion != PASSWORD_CRYPTO_VERSION_ACCESS_KEY) {
 			checkCryptoVersion(cryptoVersion);
 		}
 	}
@@ -169,10 +184,10 @@ public final class CryptoUtil {
 	}
 
 	/**
-	 * A replaced key pair has no private key: there is nothing to store again.
+	 * The department password still opens the private key. A replaced key pair has none.
 	 */
 	public static boolean isLegacy(org.phoenixctms.ctsms.domain.KeyPair keyPair) {
-		return keyPair.getEncryptedPrivateKey() != null && keyPair.getCryptoVersion() != CRYPTO_VERSION;
+		return keyPair.getEncryptedPrivateKey() != null && keyPair.getCryptoVersion() != KEY_PAIR_CRYPTO_VERSION;
 	}
 
 	/**
@@ -333,16 +348,17 @@ public final class CryptoUtil {
 	}
 
 	/**
-	 * The key of a password row as its JWTs carry it: {iv, cipher text}.
+	 * The access key of a password row as its JWTs carry it: {iv, cipher text}. A row of a former version has none, its key
+	 * would also open the private key.
 	 */
-	static byte[] encryptTokenPasswordKey(Password password, MasterKey masterKey) throws Exception {
-		if (masterKey == null || !isMasterKeyOf(password, masterKey)) {
+	static byte[] encryptTokenPasswordKey(Password password, MasterKey accessKey) throws Exception {
+		if (accessKey == null || isLegacy(password) || !isKeyOf(password, accessKey)) {
 			// it would not be accepted
 			throw new IllegalArgumentException("key of the password required");
 		}
 		Cipher cipher = getEncryptionCipher(createTokenPasswordKeyKey(password));
 		cipher.updateAAD(getTokenPasswordKeyContext(password));
-		byte[] cipherText = encrypt(cipher, masterKey.getEncoded());
+		byte[] cipherText = encrypt(cipher, accessKey.getEncoded());
 		return ByteBuffer.allocate(VALUE_IV_LENGTH + cipherText.length).put(cipher.getIV()).put(cipherText).array();
 	}
 
@@ -354,13 +370,15 @@ public final class CryptoUtil {
 	static PasswordKeys verifyTokenPasswordKey(Password password, byte[] encryptedKey) throws Exception {
 		Cipher cipher = getDecryptionCipher(Arrays.copyOf(encryptedKey, VALUE_IV_LENGTH), createTokenPasswordKeyKey(password));
 		cipher.updateAAD(getTokenPasswordKeyContext(password));
-		MasterKey masterKey = new MasterKey(decrypt(cipher, Arrays.copyOfRange(encryptedKey, VALUE_IV_LENGTH, encryptedKey.length)));
-		return isMasterKeyOf(password, masterKey) ? new PasswordKeys(password, null, masterKey) : null;
+		MasterKey accessKey = new MasterKey(decrypt(cipher, Arrays.copyOfRange(encryptedKey, VALUE_IV_LENGTH, encryptedKey.length)));
+		return !isLegacy(password) && isKeyOf(password, accessKey) ? new PasswordKeys(password, null, accessKey, null) : null;
 	}
 
-	private static boolean isMasterKeyOf(Password password, MasterKey masterKey) throws Exception {
-		return password.getCryptoVersion() != CRYPTO_VERSION_LEGACY
-				&& MessageDigest.isEqual(masterKey.getVerifier(PASSWORD_VERIFIER_PURPOSE), password.getPasswordHash());
+	/**
+	 * Whether the key is the one everything in the row hangs on.
+	 */
+	private static boolean isKeyOf(Password password, MasterKey key) throws Exception {
+		return password.getCryptoVersion() != CRYPTO_VERSION_LEGACY && MessageDigest.isEqual(key.getVerifier(PASSWORD_VERIFIER_PURPOSE), password.getPasswordHash());
 	}
 
 	// ---- department password ----
@@ -420,7 +438,7 @@ public final class CryptoUtil {
 
 	/**
 	 * A new department, or a new department password: a new salt, so everything the old password protects has to be
-	 * encrypted again with the key returned ({@link #encryptPrivateKey}, {@link #reEncryptPasswords}).
+	 * encrypted again with the key returned ({@link #reEncryptPasswords}, and a private key of a former version).
 	 */
 	public static DepartmentPasswordKey encryptDepartmentKey(Department department, byte[] plainKey, String plainDepartmentPassword) throws Exception {
 		DepartmentPasswordKey key = getDepartmentPasswordKey(createSalt(), plainDepartmentPassword);
@@ -464,30 +482,38 @@ public final class CryptoUtil {
 
 	// ---- private key ----
 
+	/**
+	 * For a private key of a former version only, see {@link #isLegacy(org.phoenixctms.ctsms.domain.KeyPair)}.
+	 */
 	public static byte[] decryptPrivateKey(org.phoenixctms.ctsms.domain.KeyPair keyPair, DepartmentPasswordKey key) throws Exception {
 		return decrypt(getDecryptionCipher(keyPair.getPrivateKeyIv(),
 				key.getWrappingKey(keyPair.getCryptoVersion(), DEPARTMENT_PRIVATE_KEY_PURPOSE, keyPair.getPrivateKeySalt())), keyPair.getEncryptedPrivateKey());
 	}
 
+	/**
+	 * In the former version, for the department password: only until the user logs in, or between the steps of dbtool -ucv.
+	 */
 	public static void encryptPrivateKey(org.phoenixctms.ctsms.domain.KeyPair keyPair, byte[] plainPrivateKey, DepartmentPasswordKey key) throws Exception {
-		byte[] salt = createSalt();
-		Cipher cipher = getEncryptionCipher(key.getWrappingKey(CRYPTO_VERSION, DEPARTMENT_PRIVATE_KEY_PURPOSE, salt));
-		byte[] encryptedPrivateKey = encrypt(cipher, plainPrivateKey);
-		keyPair.setPrivateKeyIv(cipher.getIV());
-		keyPair.setPrivateKeySalt(salt);
-		keyPair.setEncryptedPrivateKey(encryptedPrivateKey);
-		keyPair.setCryptoVersion(CRYPTO_VERSION);
+		setPrivateKey(keyPair, wrap(salt -> key.getWrappingKey(CRYPTO_VERSION_MASTER_KEY, DEPARTMENT_PRIVATE_KEY_PURPOSE, salt), plainPrivateKey), CRYPTO_VERSION_MASTER_KEY);
 	}
 
-	/**
-	 * @return false if there was nothing to do
-	 */
-	public static boolean upgradePrivateKey(org.phoenixctms.ctsms.domain.KeyPair keyPair, DepartmentPasswordKey key) throws Exception {
-		if (!isLegacy(keyPair)) {
-			return false;
+	static byte[] decryptPrivateKey(org.phoenixctms.ctsms.domain.KeyPair keyPair, SigningKey key) throws Exception {
+		if (keyPair.getCryptoVersion() != KEY_PAIR_CRYPTO_VERSION) {
+			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_CRYPTO_VERSION, DefaultMessages.UNSUPPORTED_CRYPTO_VERSION,
+					new Object[] { Long.toString(keyPair.getCryptoVersion()) }));
 		}
-		encryptPrivateKey(keyPair, decryptPrivateKey(keyPair, key), key);
-		return true;
+		return decrypt(getDecryptionCipher(keyPair.getPrivateKeyIv(), key.getPrivateKeyKey(keyPair.getPrivateKeySalt())), keyPair.getEncryptedPrivateKey());
+	}
+
+	static void encryptPrivateKey(org.phoenixctms.ctsms.domain.KeyPair keyPair, byte[] plainPrivateKey, SigningKey key) throws Exception {
+		setPrivateKey(keyPair, wrap(key::getPrivateKeyKey, plainPrivateKey), KEY_PAIR_CRYPTO_VERSION);
+	}
+
+	private static void setPrivateKey(org.phoenixctms.ctsms.domain.KeyPair keyPair, byte[][] wrapped, long cryptoVersion) {
+		keyPair.setPrivateKeySalt(wrapped[0]);
+		keyPair.setPrivateKeyIv(wrapped[1]);
+		keyPair.setEncryptedPrivateKey(wrapped[2]);
+		keyPair.setCryptoVersion(cryptoVersion);
 	}
 
 	/**
@@ -518,15 +544,20 @@ public final class CryptoUtil {
 				return null;
 			}
 			// not kept: the password gets the current version right away
-			return new PasswordKeys(lastPassword, verifier, null);
+			return new PasswordKeys(lastPassword, verifier);
 		}
 		checkPasswordCryptoVersion(lastPassword.getCryptoVersion());
-		MasterKey masterKey = deriveMasterKey(plainPassword, lastPassword.getPasswordHashSalt());
-		if (!isMasterKeyOf(lastPassword, masterKey)) {
+		keys = createPasswordKeys(lastPassword, verifier, deriveMasterKey(plainPassword, lastPassword.getPasswordHashSalt()));
+		if (!isKeyOf(lastPassword, keys.getAccessKey(lastPassword, plainPassword))) {
 			return null;
 		}
-		keys = new PasswordKeys(lastPassword, verifier, masterKey);
 		DerivedKeyCache.put(keys);
+		return keys;
+	}
+
+	private static PasswordKeys createPasswordKeys(Password password, byte[] verifier, MasterKey derivedKey) throws Exception {
+		PasswordKeys keys = new PasswordKeys(password, verifier);
+		keys.setDerivedKey(derivedKey);
 		return keys;
 	}
 
@@ -579,7 +610,7 @@ public final class CryptoUtil {
 			return keys;
 		}
 		keys = DerivedKeyCache.get(password, verifier);
-		return keys != null ? keys : new PasswordKeys(password, verifier, null);
+		return keys != null ? keys : new PasswordKeys(password, verifier);
 	}
 
 	public static String decryptDepartmentPassword(Password password, String plainPassword) throws Exception {
@@ -601,7 +632,7 @@ public final class CryptoUtil {
 		// the department password salt and the master key of the department password come with it, so a call needs no
 		// second slow derivation:
 		ByteBuffer plain = ByteBuffer.wrap(decrypt(getDecryptionCipher(password.getDepartmentPasswordIv(),
-				keys.getMasterKey(password, plainPassword).getWrappingKey(PASSWORD_DEPARTMENT_PASSWORD_PURPOSE, password.getDepartmentPasswordSalt())),
+				keys.getAccessKey(password, plainPassword).getWrappingKey(PASSWORD_DEPARTMENT_PASSWORD_PURPOSE, password.getDepartmentPasswordSalt())),
 				password.getEncryptedDepartmentPassword()));
 		byte[] salt = new byte[plain.get() & 0xff];
 		plain.get(salt);
@@ -630,7 +661,7 @@ public final class CryptoUtil {
 		SecretKey getKey(byte[] salt) throws Exception;
 	}
 
-	private static byte[][] wrapDepartmentPassword(MasterKey masterKey, DepartmentPasswordKey key) throws Exception {
+	private static byte[][] wrapDepartmentPassword(MasterKey accessKey, DepartmentPasswordKey key) throws Exception {
 		if (key.getSalt() == null || key.getSalt().length > 255) {
 			throw new IllegalArgumentException("department password salt required");
 		}
@@ -640,7 +671,7 @@ public final class CryptoUtil {
 		plain.put(key.getSalt());
 		plain.put(key.getMasterKey().getEncoded());
 		plain.put(plainDepartmentPassword);
-		return wrap(salt -> masterKey.getWrappingKey(PASSWORD_DEPARTMENT_PASSWORD_PURPOSE, salt), plain.array());
+		return wrap(salt -> accessKey.getWrappingKey(PASSWORD_DEPARTMENT_PASSWORD_PURPOSE, salt), plain.array());
 	}
 
 	private static void setDepartmentPassword(Password password, byte[][] wrapped) {
@@ -663,7 +694,7 @@ public final class CryptoUtil {
 
 	/**
 	 * What is stored for the department of a user password: the password itself in the rows of crypto version 0, else the
-	 * key derived from it.
+	 * key of the row.
 	 */
 	private static byte[] decryptUserPassword(Password password, DepartmentPasswordKey key) throws Exception {
 		checkPasswordCryptoVersion(password.getCryptoVersion());
@@ -678,9 +709,10 @@ public final class CryptoUtil {
 	}
 
 	/**
-	 * The key of a user password, for who has the password of the user's department.
+	 * The key everything in the row hangs on, for who has the password of the user's department: the access key, in a row of a
+	 * former version what the derivation gave.
 	 */
-	static MasterKey decryptMasterKey(Password password, DepartmentPasswordKey key) throws Exception {
+	static MasterKey decryptStoredKey(Password password, DepartmentPasswordKey key) throws Exception {
 		if (password.getCryptoVersion() == CRYPTO_VERSION_LEGACY) {
 			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_CRYPTO_VERSION, DefaultMessages.UNSUPPORTED_CRYPTO_VERSION,
 					new Object[] { Long.toString(password.getCryptoVersion()) }));
@@ -694,8 +726,8 @@ public final class CryptoUtil {
 	 * With the key, the department side (a department password change, the OTP check, a new JWT of a credential secret)
 	 * needs neither the password nor a slow derivation.
 	 */
-	private static byte[][] wrapUserPassword(MasterKey masterKey, DepartmentPasswordKey key) throws Exception {
-		return wrap(salt -> key.getWrappingKey(CRYPTO_VERSION_MASTER_KEY, DEPARTMENT_USER_PASSWORD_PURPOSE, salt), masterKey.getEncoded());
+	private static byte[][] wrapUserPassword(MasterKey accessKey, DepartmentPasswordKey key) throws Exception {
+		return wrap(salt -> key.getWrappingKey(CRYPTO_VERSION_MASTER_KEY, DEPARTMENT_USER_PASSWORD_PURPOSE, salt), accessKey.getEncoded());
 	}
 
 	/**
@@ -705,7 +737,7 @@ public final class CryptoUtil {
 		if (password.getCryptoVersion() == CRYPTO_VERSION_LEGACY) {
 			return checkPassword(password, decryptLegacyPassword(password, key));
 		}
-		return isMasterKeyOf(password, decryptMasterKey(password, key));
+		return isKeyOf(password, decryptStoredKey(password, key));
 	}
 
 	public static String decryptOtpSecret(Password password, String plainPassword) throws Exception {
@@ -716,7 +748,7 @@ public final class CryptoUtil {
 			return decryptLegacyOtpSecret(password, plainPassword);
 		}
 		checkPasswordCryptoVersion(password.getCryptoVersion());
-		return decryptOtpSecret(password, getPasswordKeys(password, plainPassword).getMasterKey(password, plainPassword));
+		return decryptOtpSecret(password, getPasswordKeys(password, plainPassword).getAccessKey(password, plainPassword));
 	}
 
 	/**
@@ -729,7 +761,7 @@ public final class CryptoUtil {
 		if (password.getCryptoVersion() == CRYPTO_VERSION_LEGACY) {
 			return decryptLegacyOtpSecret(password, decryptLegacyPassword(password, key));
 		}
-		return decryptOtpSecret(password, decryptMasterKey(password, key));
+		return decryptOtpSecret(password, decryptStoredKey(password, key));
 	}
 
 	private static String decryptLegacyOtpSecret(Password password, String plainPassword) throws Exception {
@@ -737,8 +769,11 @@ public final class CryptoUtil {
 				password.getEncryptedOtpSecret()));
 	}
 
-	private static String decryptOtpSecret(Password password, MasterKey masterKey) throws Exception {
-		return new String(decrypt(getDecryptionCipher(password.getOtpSecretIv(), masterKey.getWrappingKey(PASSWORD_OTP_SECRET_PURPOSE, password.getOtpSecretSalt())),
+	private static String decryptOtpSecret(Password password, MasterKey accessKey) throws Exception {
+		if (password.getEncryptedOtpSecret() == null) {
+			return null;
+		}
+		return new String(decrypt(getDecryptionCipher(password.getOtpSecretIv(), accessKey.getWrappingKey(PASSWORD_OTP_SECRET_PURPOSE, password.getOtpSecretSalt())),
 				password.getEncryptedOtpSecret()), StandardCharsets.UTF_8);
 	}
 
@@ -753,117 +788,155 @@ public final class CryptoUtil {
 			setOtpSecret(password, wrap(salt -> createLegacyPBEKey(salt, plainPassword), CoreUtil.serialize(otpSecret)));
 		} else {
 			checkPasswordCryptoVersion(password.getCryptoVersion());
-			setOtpSecret(password, wrapOtpSecret(getPasswordKeys(password, plainPassword).getMasterKey(password, plainPassword), otpSecret));
+			setOtpSecret(password, wrapOtpSecret(getPasswordKeys(password, plainPassword).getAccessKey(password, plainPassword), otpSecret));
 		}
 	}
 
-	private static byte[][] wrapOtpSecret(MasterKey masterKey, String otpSecret) throws Exception {
+	private static byte[][] wrapOtpSecret(MasterKey accessKey, String otpSecret) throws Exception {
 		if (otpSecret == null) {
 			return null;
 		}
-		return wrap(salt -> masterKey.getWrappingKey(PASSWORD_OTP_SECRET_PURPOSE, salt), otpSecret.getBytes(StandardCharsets.UTF_8));
+		return wrap(salt -> accessKey.getWrappingKey(PASSWORD_OTP_SECRET_PURPOSE, salt), otpSecret.getBytes(StandardCharsets.UTF_8));
 	}
 
 	/**
-	 * Stores a password in the current version: the value to check it, the department password for the user, the key of
-	 * the password for the department and the authenticator secret (null: none).
+	 * Stores a password in the current version: the value to check it, the department password for the user, the access key for
+	 * the department and the authenticator secret (null: none).
+	 *
+	 * @return the key for the private key of the user and the seals of the key pairs, see {@link UserKeyPairs}
 	 */
-	public static void encryptPasswords(Password password, String plainPassword, DepartmentPasswordKey key, String otpSecret) throws Exception {
-		writePasswords(password, plainPassword, key, otpSecret);
+	public static SigningKey encryptPasswords(Password password, String plainPassword, DepartmentPasswordKey key, String otpSecret) throws Exception {
+		byte[] salt = createSalt();
+		MasterKey derivedKey = deriveMasterKey(plainPassword, salt);
+		writePassword(password, salt, derivedKey, key, otpSecret, PASSWORD_CRYPTO_VERSION);
+		return new RootKey(derivedKey).getSigningKey();
 	}
 
-	private static MasterKey writePasswords(Password password, String plainPassword, DepartmentPasswordKey key, String otpSecret) throws Exception {
-		byte[] salt = createSalt();
-		MasterKey masterKey = deriveMasterKey(plainPassword, salt);
-		byte[] verifier = masterKey.getVerifier(PASSWORD_VERIFIER_PURPOSE);
-		byte[][] departmentPassword = wrapDepartmentPassword(masterKey, key);
-		byte[][] userPassword = wrapUserPassword(masterKey, key);
-		byte[][] wrappedOtpSecret = wrapOtpSecret(masterKey, otpSecret);
+	/**
+	 * @param derivedKey    what the slow derivation of the password with the salt gives
+	 * @param cryptoVersion tells the key of the row, see {@link #getRowKey}
+	 */
+	static void writePassword(Password password, byte[] salt, MasterKey derivedKey, DepartmentPasswordKey key, String otpSecret, long cryptoVersion) throws Exception {
+		MasterKey rowKey = getRowKey(derivedKey, cryptoVersion);
+		byte[] verifier = rowKey.getVerifier(PASSWORD_VERIFIER_PURPOSE);
+		byte[][] departmentPassword = wrapDepartmentPassword(rowKey, key);
+		byte[][] userPassword = wrapUserPassword(rowKey, key);
+		byte[][] wrappedOtpSecret = wrapOtpSecret(rowKey, otpSecret);
 		// set at the end, so an exception leaves the password as it was:
 		password.setPasswordHashSalt(salt);
 		password.setPasswordHash(verifier);
 		setDepartmentPassword(password, departmentPassword);
 		setUserPassword(password, userPassword);
 		setOtpSecret(password, wrappedOtpSecret);
-		password.setCryptoVersion(PASSWORD_CRYPTO_VERSION);
+		password.setCryptoVersion(cryptoVersion);
 		if (password.getTokenKey() == null) {
 			password.setTokenKey(createTokenKey());
 		}
-		return masterKey;
 	}
 
 	/**
-	 * Stores a password of a former version, which was just checked, in the current one.
+	 * The key everything in a password row hangs on.
+	 */
+	static MasterKey getRowKey(MasterKey derivedKey, long cryptoVersion) throws Exception {
+		return cryptoVersion == PASSWORD_CRYPTO_VERSION_ACCESS_KEY ? new RootKey(derivedKey).getAccessKey() : derivedKey;
+	}
+
+	/**
+	 * Stores a password of a former version, which was just checked, in the current one. The private key of the user has to be
+	 * stored with it, see {@link UserKeyPairs#convert}. JWTs with the key of the former version end.
 	 *
 	 * @param keys what the check returned
 	 * @return the keys of the password as it is stored now
 	 */
 	public static PasswordKeys upgradePassword(Password password, String plainPassword, PasswordKeys keys, DepartmentPasswordKey key) throws Exception {
-		MasterKey masterKey;
-		if (password.getCryptoVersion() == CRYPTO_VERSION_LEGACY) {
-			masterKey = writePasswords(password, plainPassword, key, decryptOtpSecret(password, plainPassword));
-		} else {
-			masterKey = keys.getMasterKey(password, plainPassword);
-			writeUserPassword(password, masterKey, key);
-		}
-		keys = new PasswordKeys(password, DerivedKeyCache.getVerifier(password, plainPassword), masterKey);
+		MasterKey derivedKey = upgradePassword(password, password.getCryptoVersion() == CRYPTO_VERSION_LEGACY ? null : keys.getAccessKey(password, plainPassword), plainPassword,
+				key);
+		keys = createPasswordKeys(password, DerivedKeyCache.getVerifier(password, plainPassword), derivedKey);
 		DerivedKeyCache.put(keys);
 		return keys;
 	}
 
 	/**
-	 * Stores the key of a password for the department, in the current version. All else in the row stays.
+	 * Like {@link #upgradePassword(Password, String, PasswordKeys, DepartmentPasswordKey)}, for who has the department password
+	 * and not the user's: a row of a former version still holds the password, or what the derivation gave.
+	 *
+	 * @return the key for the private key of the user. It cannot be had this way again
 	 */
-	private static void writeUserPassword(Password password, MasterKey masterKey, DepartmentPasswordKey key) throws Exception {
-		setUserPassword(password, wrapUserPassword(masterKey, key));
-		password.setCryptoVersion(PASSWORD_CRYPTO_VERSION);
-		if (password.getTokenKey() == null) {
-			password.setTokenKey(createTokenKey());
+	public static SigningKey upgradePassword(Password password, DepartmentPasswordKey key) throws Exception {
+		if (!isLegacy(password)) {
+			throw new IllegalArgumentException("password id " + password.getId() + " is stored in the current crypto version");
 		}
+		boolean plain = password.getCryptoVersion() == CRYPTO_VERSION_LEGACY;
+		return new RootKey(upgradePassword(password, plain ? null : decryptStoredKey(password, key), plain ? decryptLegacyPassword(password, key) : null, key)).getSigningKey();
+	}
+
+	/**
+	 * @param derivedKey null for a password of crypto version 0: a slow derivation
+	 */
+	private static MasterKey upgradePassword(Password password, MasterKey derivedKey, String plainPassword, DepartmentPasswordKey key) throws Exception {
+		byte[] salt = password.getPasswordHashSalt();
+		String otpSecret;
+		if (derivedKey == null) {
+			otpSecret = password.getEncryptedOtpSecret() != null ? decryptLegacyOtpSecret(password, plainPassword) : null;
+			salt = createSalt();
+			derivedKey = deriveMasterKey(plainPassword, salt);
+		} else {
+			otpSecret = decryptOtpSecret(password, derivedKey);
+		}
+		writePassword(password, salt, derivedKey, key, otpSecret, PASSWORD_CRYPTO_VERSION);
+		return derivedKey;
 	}
 
 	/**
 	 * Stores a password of a user for another department password (a department password change, or the user's move to
-	 * another department), or one of a former version in the current version (oldKey and newKey are the same then). Only a
-	 * password of crypto version 0 needs a slow derivation: the others keep the value to check them and their
-	 * authenticator secret. JWTs stay valid.
+	 * another department). Only a password of crypto version 0 needs a slow derivation: the others keep the value to check them
+	 * and their authenticator secret. JWTs stay valid.
+	 * <p>
+	 * A row of a former version stays one: the current version needs the private key of the user stored with it, which is up
+	 * to the login of the user (or dbtool -ucv).
 	 *
 	 * @return false if there was nothing to do
 	 */
 	public static boolean reEncryptPasswords(Password password, DepartmentPasswordKey oldKey, DepartmentPasswordKey newKey) throws Exception {
-		if (password.getCryptoVersion() == CRYPTO_VERSION_LEGACY) {
-			String plainPassword = decryptLegacyPassword(password, oldKey);
-			writePasswords(password, plainPassword, newKey, password.getEncryptedOtpSecret() != null ? decryptLegacyOtpSecret(password, plainPassword) : null);
-			return true;
-		}
-		boolean sameKey = oldKey.matches(newKey);
-		if (sameKey && !isLegacy(password)) {
+		if (oldKey.matches(newKey)) {
 			return false;
 		}
-		MasterKey masterKey = decryptMasterKey(password, oldKey);
-		byte[][] departmentPassword = sameKey ? null : wrapDepartmentPassword(masterKey, newKey);
-		writeUserPassword(password, masterKey, newKey);
-		if (departmentPassword != null) {
-			setDepartmentPassword(password, departmentPassword);
+		if (password.getCryptoVersion() == CRYPTO_VERSION_LEGACY) {
+			String plainPassword = decryptLegacyPassword(password, oldKey);
+			byte[] salt = createSalt();
+			writePassword(password, salt, deriveMasterKey(plainPassword, salt), newKey,
+					password.getEncryptedOtpSecret() != null ? decryptLegacyOtpSecret(password, plainPassword) : null, PASSWORD_CRYPTO_VERSION_KEY_ONLY);
+			return true;
+		}
+		MasterKey rowKey = decryptStoredKey(password, oldKey);
+		byte[][] departmentPassword = wrapDepartmentPassword(rowKey, newKey);
+		setUserPassword(password, wrapUserPassword(rowKey, newKey));
+		setDepartmentPassword(password, departmentPassword);
+		if (password.getCryptoVersion() == CRYPTO_VERSION_MASTER_KEY) {
+			// the password itself is gone
+			password.setCryptoVersion(PASSWORD_CRYPTO_VERSION_KEY_ONLY);
+		}
+		if (password.getTokenKey() == null) {
+			password.setTokenKey(createTokenKey());
 		}
 		return true;
 	}
 
 	/**
 	 * Whether a password stored in the current version is what the department password opens: the value to check the
-	 * password, the department password stored for the user and the authenticator secret all belong to the master key
+	 * password, the department password stored for the user and the authenticator secret all belong to the access key
 	 * stored for the department. Needs no slow derivation. For the check after an upgrade.
 	 */
 	public static boolean isConsistent(Password password, DepartmentPasswordKey key) throws Exception {
 		if (isLegacy(password)) {
 			return false;
 		}
-		MasterKey masterKey = decryptMasterKey(password, key);
-		if (!isMasterKeyOf(password, masterKey)) {
+		MasterKey accessKey = decryptStoredKey(password, key);
+		if (!isKeyOf(password, accessKey)) {
 			return false;
 		}
 		ByteBuffer plain = ByteBuffer.wrap(decrypt(getDecryptionCipher(password.getDepartmentPasswordIv(),
-				masterKey.getWrappingKey(PASSWORD_DEPARTMENT_PASSWORD_PURPOSE, password.getDepartmentPasswordSalt())), password.getEncryptedDepartmentPassword()));
+				accessKey.getWrappingKey(PASSWORD_DEPARTMENT_PASSWORD_PURPOSE, password.getDepartmentPasswordSalt())), password.getEncryptedDepartmentPassword()));
 		byte[] salt = new byte[plain.get() & 0xff];
 		plain.get(salt);
 		byte[] departmentMasterKey = new byte[MasterKey.LENGTH];
@@ -874,9 +947,7 @@ public final class CryptoUtil {
 				|| !MessageDigest.isEqual(plainDepartmentPassword, key.getPlainPassword().getBytes(StandardCharsets.UTF_8))) {
 			return false;
 		}
-		if (password.getEncryptedOtpSecret() != null) {
-			decryptOtpSecret(password, masterKey);
-		}
+		decryptOtpSecret(password, accessKey);
 		return true;
 	}
 

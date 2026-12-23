@@ -319,6 +319,9 @@
 		id="authenticator"
 		class="org.phoenixctms.ctsms.security.Authenticator">
 		<property
+			name="signatureDao"
+			ref="signatureDao" />
+		<property
 			name="ldapService"
 			ref="ldapService" />
 		<property

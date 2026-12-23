@@ -1344,6 +1344,7 @@ public class TrialServiceImpl
 		}
 		// entering signed:
 		if (hasEcrfStatusAction(statusType, org.phoenixctms.ctsms.enumeration.ECRFStatusAction.SIGN_ECRF)) {
+			CoreUtil.getUserContext().checkSigning();
 			checkTeamMemberSign(listEntry.getTrial(), user);
 			// entering verified:
 		} else if (statusType.isVerified()) {
@@ -2556,6 +2557,7 @@ public class TrialServiceImpl
 		}
 		// entering signed:
 		if (hasEcrfStatusAction(statusType, org.phoenixctms.ctsms.enumeration.ECRFStatusAction.SIGN_ECRF)) {
+			CoreUtil.getUserContext().checkSigning();
 			checkTeamMemberSign(listEntry.getTrial(), user);
 			// leaving signed:
 		} else if (hasEcrfStatusAction(originalStatusEntry.getStatus(), org.phoenixctms.ctsms.enumeration.ECRFStatusAction.SIGN_ECRF)) {
@@ -2660,6 +2662,7 @@ public class TrialServiceImpl
 		}
 		// entering signed:
 		if (hasTrialStatusAction(state, org.phoenixctms.ctsms.enumeration.TrialStatusAction.SIGN_TRIAL)) {
+			CoreUtil.getUserContext().checkSigning();
 			checkTeamMemberSign(originalTrial, user);
 			// leaving signed:
 		} else if (hasTrialStatusAction(originalTrial.getStatus(), org.phoenixctms.ctsms.enumeration.TrialStatusAction.SIGN_TRIAL)) {

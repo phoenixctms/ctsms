@@ -15,6 +15,7 @@ import org.phoenixctms.ctsms.domain.JournalEntryDao;
 import org.phoenixctms.ctsms.domain.KeyPairDao;
 import org.phoenixctms.ctsms.domain.Password;
 import org.phoenixctms.ctsms.domain.PasswordDao;
+import org.phoenixctms.ctsms.domain.SignatureDao;
 import org.phoenixctms.ctsms.domain.TrustedDevice;
 import org.phoenixctms.ctsms.domain.TrustedDeviceDao;
 import org.phoenixctms.ctsms.domain.User;
@@ -60,6 +61,7 @@ public class Authenticator {
 	private UserDao userDao;
 	private DepartmentDao departmentDao;
 	private KeyPairDao keyPairDao;
+	private SignatureDao signatureDao;
 	private JournalEntryDao journalEntryDao;
 	private LdapService ldapService;
 	private OidcService oidcService;
@@ -119,7 +121,7 @@ public class Authenticator {
 		if (description == null && CommonUtil.DUTYROSTER_ICS_REALM.equals(audience)) {
 			description = L10nUtil.getMessage(MessageCodes.CALENDAR_LINK_TOKEN_DESCRIPTION, DefaultMessages.CALENDAR_LINK_TOKEN_DESCRIPTION);
 		}
-		String jwt = authTokenManager.issue(lastPassword, audience == null ? userContext.getPasswordKeys().getMasterKey(lastPassword, userContext.getPlainPassword()) : null,
+		String jwt = authTokenManager.issue(lastPassword, audience == null ? userContext.getPasswordKeys().getAccessKey(lastPassword, userContext.getPlainPassword()) : null,
 				audience, validityPeriodSecs, description);
 		if (validityPeriodSecs == null) {
 			ServiceUtil.logAuthTokenAdded(CoreUtil.getUser(), passwordDao.toPasswordOutVO(lastPassword), description, new Timestamp(System.currentTimeMillis()), journalEntryDao);
@@ -253,7 +255,7 @@ public class Authenticator {
 			}
 			checkTrustedDevice(auth, lastPassword, logon);
 			if (logon) {
-				replaceOutdatedKeyPair(lastPassword.getUser());
+				replaceOutdatedKeyPair(lastPassword);
 			}
 			return lastPassword;
 		} else {
@@ -327,8 +329,8 @@ public class Authenticator {
 						userContext.setPasswordKeys(keys);
 						PasswordInVO localPassword = new PasswordInVO();
 						ServiceUtil.applyLogonLimitations(localPassword, lastPassword);
-						lastPassword = ServiceUtil.createPassword(false, false, passwordDao.passwordInVOToEntity(localPassword), user, now, lastPassword, auth.getPassword(),
-								userContext.getPlainDepartmentPassword(), passwordDao);
+						lastPassword = ServiceUtil.storePassword(false, false, passwordDao.passwordInVOToEntity(localPassword), user, now, lastPassword, auth.getPassword(),
+								userContext.getPlainDepartmentPassword(), keys, passwordDao, keyPairDao, journalEntryDao);
 						userContext.setLastPassword(lastPassword);
 						userContext.setPlainPassword(auth.getPassword());
 						DerivedKeyCache.removeUser(user.getId());
@@ -523,18 +525,18 @@ public class Authenticator {
 
 	/**
 	 * A password of a former crypto version (see CryptoUtil.PASSWORD_CRYPTO_VERSION) is stored again as soon as it was
-	 * checked, the only moment the plain password is known; so are the private key of the user and the department's
-	 * password check value and key, which the department password opens. dbtool -ucv does it for all users of the
-	 * departments whose password is in the secret store. The rows are saved with the call: all their fields are written
-	 * from one checked state, so concurrent calls doing the same leave any one of them readable.
+	 * checked, the only moment the plain password is known, together with the key pairs of the user (see UserKeyPairs.convert);
+	 * so are the department's password check value and key, which the department password opens. dbtool -ucv does it for all
+	 * users of the departments whose password is in the secret store. The rows are saved with the call.
 	 */
 	private PasswordKeys upgradeLegacy(Password lastPassword, String plainPassword, PasswordKeys keys) {
 		User user = lastPassword.getUser();
 		Department department = user.getDepartment();
-		org.phoenixctms.ctsms.domain.KeyPair keyPair = user.getKeyPair();
-		if (!CryptoUtil.isLegacy(lastPassword) && !CryptoUtil.isLegacy(department) && (keyPair == null || !CryptoUtil.isLegacy(keyPair))) {
+		if (!CryptoUtil.isLegacy(lastPassword) && !CryptoUtil.isLegacy(department)) {
+			// a private key that is still stored for the department is left, and reported at the login
 			return keys;
 		}
+		boolean passwordStored = false;
 		try {
 			// The rows were read without a lock, and a department password change or the move of the user to another
 			// department stores them for another key: written back as they were read, they could not be opened any more.
@@ -553,9 +555,6 @@ public class Authenticator {
 			passwordDao.refresh(lastPassword);
 			lastPassword.setLastLogonAttemptHost(lastLogonAttemptHost);
 			lastPassword.setLastLogonAttemptTimestamp(lastLogonAttemptTimestamp);
-			if (keyPair != null) {
-				keyPairDao.refresh(keyPair);
-			}
 			if (!departmentId.equals(user.getDepartment().getId()) || cryptoVersion != lastPassword.getCryptoVersion()
 					|| !Arrays.equals(passwordHash, lastPassword.getPasswordHash())
 					|| !Arrays.equals(encryptedDepartmentPassword, lastPassword.getEncryptedDepartmentPassword())) {
@@ -572,17 +571,21 @@ public class Authenticator {
 			if (CryptoUtil.upgradeDepartment(department, departmentPasswordKey)) {
 				logger.info("department {} stored in crypto version {}", department.getNameL10nKey(), CryptoUtil.CRYPTO_VERSION);
 			}
-			if (keyPair != null && CryptoUtil.upgradePrivateKey(keyPair, departmentPasswordKey)) {
-				logger.info("private key of user {} stored in crypto version {}", user.getName(), CryptoUtil.CRYPTO_VERSION);
-			}
 			if (CryptoUtil.isLegacy(lastPassword)) {
 				keys = CryptoUtil.upgradePassword(lastPassword, plainPassword, keys, departmentPasswordKey);
+				passwordStored = true;
 				passwordDao.update(lastPassword);
-				logger.info("password of user {} stored in crypto version {}", user.getName(), CryptoUtil.PASSWORD_CRYPTO_VERSION);
+				UserKeyPairs.convert(user, departmentPasswordKey, keys.getSigningKey(lastPassword, plainPassword), new Timestamp(System.currentTimeMillis()), keyPairDao);
+				CoreUtil.getUserContext().resetKeyPair();
+				logger.info("password and key pairs of user {} stored in crypto version {}", user.getName(), CryptoUtil.PASSWORD_CRYPTO_VERSION);
 			}
 		} catch (PasswordCheckBusyException e) {
 			throw e;
 		} catch (Exception e) {
+			if (passwordStored) {
+				// never the password without the key pairs: rolled back
+				throw new IllegalStateException("the key pairs of user " + user.getName() + " could not be stored in the current crypto version", e);
+			}
 			// the password was right: the call goes on with what is stored
 			logger.error("the password of user " + user.getName() + " could not be stored in the current crypto version", e);
 		}
@@ -590,38 +593,76 @@ public class Authenticator {
 	}
 
 	/**
-	 * A user with a key pair of a former algorithm (see CryptoUtil.KEY_PAIR_ALGORITHM) gets a new one with the login. dbtool
-	 * -ucv does it for all users of the departments whose password is in the secret store.
+	 * A user with a key pair of a former algorithm (see CryptoUtil.KEY_PAIR_ALGORITHM) gets a new one with the login. Only if
+	 * the one before is the user's (see UserKeyPairs.check). With a password of a former version it is replaced when that is
+	 * stored again.
 	 */
-	private void replaceOutdatedKeyPair(User user) {
-		if (user.getKeyPair() == null || !CryptoUtil.isOutdated(user.getKeyPair())) {
+	private void replaceOutdatedKeyPair(Password lastPassword) {
+		User user = lastPassword.getUser();
+		if (user.getKeyPair() == null || !CryptoUtil.isOutdated(user.getKeyPair()) || CryptoUtil.isLegacy(lastPassword)) {
 			return;
 		}
 		try {
 			UserContext userContext = CoreUtil.getUserContext();
-			Long departmentId = user.getDepartment().getId();
+			SigningKey signingKey = userContext.getPasswordKeys().getSigningKey(lastPassword, userContext.getPlainPassword());
 			// a local password created by this login is not saved yet, and refreshing the user would undo it: a query on the
 			// users saves the pending changes first
 			userDao.searchUniqueName(UserDao.TRANSFORM_NONE, user.getName());
-			// the lock password changes, department password changes and the move to another department take:
+			// the lock password changes take:
 			userDao.refresh(user, LockMode.PESSIMISTIC_WRITE);
-			if (!departmentId.equals(user.getDepartment().getId()) || user.getKeyPair() == null || !CryptoUtil.isOutdated(user.getKeyPair())) {
+			org.phoenixctms.ctsms.domain.KeyPair keyPair = user.getKeyPair();
+			if (keyPair == null) {
 				return;
 			}
-			// a department password change that was committed before the lock:
-			departmentDao.refresh(user.getDepartment());
-			DepartmentPasswordKey departmentPasswordKey = userContext.getDepartmentPasswordKey();
-			if (!CryptoUtil.checkDepartmentPassword(user.getDepartment(), departmentPasswordKey)) {
-				logger.warn("the department password stored with the password of user {} is not the one of department {}: no new key pair", user.getName(),
-						user.getDepartment().getNameL10nKey());
+			keyPairDao.refresh(keyPair);
+			if (!CryptoUtil.isOutdated(keyPair) || !UserKeyPairs.isSealed(keyPair, signingKey)) {
 				return;
 			}
-			ServiceUtil.replaceKeyPair(user, departmentPasswordKey, new Timestamp(System.currentTimeMillis()), keyPairDao);
+			UserKeyPairs.replaceOutdated(user, signingKey, new Timestamp(System.currentTimeMillis()), keyPairDao);
 			userContext.resetKeyPair();
 			logger.info("new key pair ({}) for user {}", CryptoUtil.KEY_PAIR_ALGORITHM, user.getName());
 		} catch (Exception e) {
 			// the login goes on, only signing is refused
 			logger.error("no new key pair for user " + user.getName(), e);
+		}
+	}
+
+	/**
+	 * After a login with the password, the only one who can do it: whether somebody changed the key pairs of the user, or added
+	 * signatures in the user's name (see UserKeyPairs). That is journaled; the login goes on.
+	 *
+	 * @return false if something is wrong
+	 */
+	public boolean checkKeyPairs(Password lastPassword) {
+		User user = lastPassword.getUser();
+		UserContext userContext = CoreUtil.getUserContext();
+		if (userContext.isJwtLogin() || CryptoUtil.isLegacy(lastPassword)) {
+			return true;
+		}
+		try {
+			SigningKey signingKey = userContext.getPasswordKeys().getSigningKey(lastPassword, userContext.getPlainPassword());
+			if (UserKeyPairs.check(user, signingKey, keyPairDao, signatureDao).isEmpty()) {
+				return true;
+			}
+			// not if the password was changed during this login, which seals the key pairs again: once more under the lock that
+			// takes. A query on the users saves the pending changes first (see replaceOutdatedKeyPair)
+			userDao.searchUniqueName(UserDao.TRANSFORM_NONE, user.getName());
+			userDao.refresh(user, LockMode.PESSIMISTIC_WRITE);
+			if (!lastPassword.equals(passwordDao.findLastPassword(user.getId()))) {
+				return true;
+			}
+			List<String> problems = UserKeyPairs.check(user, signingKey, keyPairDao, signatureDao);
+			if (problems.isEmpty()) {
+				return true;
+			}
+			String comment = String.join("\n", problems);
+			logger.error("key pairs or signatures of user {} were changed without the password of the user: {}", user.getName(), comment);
+			ServiceUtil.logKeyPairMessage(user, passwordDao.toPasswordOutVO(lastPassword), SystemMessageCodes.KEY_PAIR_CHECK_FAILED, comment,
+					new Timestamp(System.currentTimeMillis()), user, journalEntryDao);
+			return false;
+		} catch (Exception e) {
+			logger.error("the key pairs of user " + user.getName() + " could not be checked", e);
+			return true;
 		}
 	}
 
@@ -647,6 +688,10 @@ public class Authenticator {
 
 	public void setKeyPairDao(KeyPairDao keyPairDao) {
 		this.keyPairDao = keyPairDao;
+	}
+
+	public void setSignatureDao(SignatureDao signatureDao) {
+		this.signatureDao = signatureDao;
 	}
 
 	public void setJournalEntryDao(JournalEntryDao journalEntryDao) {

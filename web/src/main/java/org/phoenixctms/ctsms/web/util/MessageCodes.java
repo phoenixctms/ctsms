@@ -521,6 +521,7 @@ public interface MessageCodes {
 	public static final String PASSWORD_EXPIRATION_INFO_SEPARATOR = "password_expiration_info_separator";
 	public static final String PASSWORD_LOGONS_LEFT_INFO = "password_logons_left_info";
 	public static final String PASSWORD_EXPIRATION_INFO_RENEWAL_ADVICE = "password_expiration_info_renewal_advice";
+	public static final String KEY_PAIR_CHECK_FAILED_INFO = "key_pair_check_failed_info";
 	public static final String ANNOUNCEMENT_TIMESTAMP_INFO = "announcement_timestamp_info";
 	public static final String OPAQUE_AUTHENTICATION_ERROR_MESSAGE = "opaque_authentication_error_message";
 	public static final String AUTHENTICATION_REQUIRED_ERROR_MESSAGE = "authentication_required_error_message";
