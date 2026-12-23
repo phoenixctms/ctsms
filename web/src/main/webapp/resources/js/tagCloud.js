@@ -5,7 +5,8 @@
  */
 var TagCloudLayout = (function() {
 
-	var SCALES = [ 1, 0.9, 0.8, 0.7, 0.6, 0.5 ];
+	var SCALES = [ 1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4 ];
+	var NARROW_WIDTH = 0.48; // of the box, two long tags fit side by side
 	var MIN_FONT_SIZE = 11; // px
 	var BOX_PADDING = 4;
 	var GAP_X = 6;
@@ -40,15 +41,15 @@ var TagCloudLayout = (function() {
 		return null;
 	}
 
-	// places the tags at a scale; returns the number of tags without a place
-	function pack(tags, width, height, scale) {
+	// places the tags at a scale, wider ones than maxWidth are cut; returns the number of tags without a place
+	function pack(tags, width, height, scale, maxWidth) {
 		var placed = [];
 		var left = 0;
 		for (var i = 0; i < tags.length; i++) {
 			var tag = tags[i];
 			var style = tag.element.style;
 			style.fontSize = Math.max(MIN_FONT_SIZE, tag.fontSize * scale) + 'px';
-			style.maxWidth = (width - 2 * BOX_PADDING) + 'px';
+			style.maxWidth = maxWidth + 'px';
 			style.transform = '';
 			style.visibility = '';
 			// rounded up, as a too narrow box would cut the text
@@ -98,12 +99,14 @@ var TagCloudLayout = (function() {
 			return b.strength - a.strength || a.index - b.index;
 		});
 		box.classList.add('ctsms-tagcloud-packed');
-		// the largest scale all tags fit at; at the smallest the least active ones without a place are left out
+		// the largest scale all tags fit at
 		for (var i = 0; i < SCALES.length; i++) {
-			if (pack(tags, width, height, SCALES[i]) == 0) {
-				break;
+			if (pack(tags, width, height, SCALES[i], width - 2 * BOX_PADDING) == 0) {
+				return;
 			}
 		}
+		// too many long tags: cut them, the least active ones still without a place are left out
+		pack(tags, width, height, SCALES[SCALES.length - 1], (width - 2 * BOX_PADDING) * NARROW_WIDTH);
 	}
 
 	return {
