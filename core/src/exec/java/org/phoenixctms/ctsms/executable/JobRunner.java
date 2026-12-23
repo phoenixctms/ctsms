@@ -172,11 +172,12 @@ public class JobRunner {
 		Iterator<Long> jobIdsIt = jobIds.iterator();
 		while (jobIdsIt.hasNext()) {
 			Long jobId = jobIdsIt.next();
+			CoreUtil.JobCommand command = null;
 			try {
 				recoverInterrupted(transactionTemplate, jobId);
 				// the job is read again right before it runs (it may have been deleted or started meanwhile), and the JWT is
 				// made then, so it is still valid when jobs before it took long:
-				CoreUtil.JobCommand command = transactionTemplate.execute(status -> {
+				command = transactionTemplate.execute(status -> {
 					authenticate(auth);
 					Job job = jobDao.load(jobId);
 					if (job == null) {
@@ -197,7 +198,10 @@ public class JobRunner {
 				// the other jobs of the department still run:
 				failed++;
 				jobOutput.println("job ID " + Long.toString(jobId) + " failed: " + e.getMessage());
-				markFailed(transactionTemplate, jobId, e.getMessage());
+				// if it was started here: a job that is PROCESSING otherwise is run by another process
+				if (command != null) {
+					markFailed(transactionTemplate, jobId, e.getMessage());
+				}
 			}
 		}
 		jobOutput.println(count + " jobs executed" + (failed > 0 ? ", " + failed + " failed" : ""));
