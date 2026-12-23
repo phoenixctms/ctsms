@@ -4816,7 +4816,8 @@ public final class WebUtil {
 			if (!CommonUtil.isEmptyString(jwt)) {
 				return jwt;
 			}
-		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+		} catch (ServiceException | AuthorisationException | RuntimeException e) {
+			// logged by the service, also one of the commit; the caller shows that there is no link
 		} catch (AuthenticationException e) {
 			publishException(e);
 		}
