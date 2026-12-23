@@ -324,35 +324,6 @@ public class AuthTokenManagerTest {
 		}
 	}
 
-	private static long secondsLeft(String jwt) {
-		return new com.google.gson.JsonParser().parse(payload(jwt)).getAsJsonObject().get("exp").getAsLong() - System.currentTimeMillis() / 1000l;
-	}
-
-	@Test
-	public void testRenewalEndsAfterItsPeriod() throws Exception {
-		// nothing to revoke ends these: the JWTs obtained one with the other count from the first
-		String first = issue(password, null, 60l);
-		Date start = authTokenManager.verify(first).getRenewalStart();
-		Assert.assertNotNull(start);
-		String renewed = obtain(obtain(first, null), null);
-		Assert.assertEquals(authTokenManager.verify(renewed).getRenewalStart(), start);
-		Assert.assertTrue(secondsLeft(renewed) > 50l);
-		// near the end of the period there is only what is left of it
-		Date before = new Date(System.currentTimeMillis() - (AuthTokenManager.getMaxRenewalPeriodSecs() - 20l) * 1000l);
-		String late = obtain(authTokenManager.issue(password, masterKey(password), null, 60l, null, null, before), null);
-		Assert.assertTrue(secondsLeft(late) <= 20l, payload(late));
-		Assert.assertEquals(authTokenManager.verify(late).getRenewalStart().getTime() / 1000l, before.getTime() / 1000l);
-		// and nothing after it
-		Date over = new Date(System.currentTimeMillis() - (AuthTokenManager.getMaxRenewalPeriodSecs() + 20l) * 1000l);
-		assertRefused(obtain(authTokenManager.issue(password, masterKey(password), null, 60l, null, null, over), null), null);
-		// those that go back to a JWT without expiry end when it is revoked: each one starts anew
-		String obtained = obtain(obtain(issue(password, null, null), null), null);
-		Assert.assertTrue(secondsLeft(obtained) > 50l);
-		Assert.assertTrue(authTokenManager.verify(obtained).getRenewalStart().getTime() >= start.getTime());
-		// a job is not held up
-		Assert.assertTrue(secondsLeft(obtain(authTokenManager.issue(password, masterKey(password), null, 60l, null, null, over), null, true)) > 60l);
-	}
-
 	/**
 	 * A new JWT for a login with a JWT.
 	 */

@@ -103,45 +103,30 @@ public class Authenticator {
 	 * A JWT of the authenticated user, restricted to the realm of the login if it is one of a calendar link or the Query
 	 * Agent.
 	 *
-	 * @param validityPeriodSecs null for a JWT that does not expire. A login with a JWT gets none of these: a stolen JWT
-	 *            must not become a permanent one. No JWT that expires is valid for longer than the one of a job, so every
-	 *            JWT for longer can be revoked. A JWT that expires and was obtained with one that expires (and so on) ends
-	 *            with the renewal period at the latest, counted from the login with the password
+	 * @param validityPeriodSecs null for a JWT that does not expire. A login with a JWT gets none of these, and none for
+	 *            longer than a job: a stolen JWT must not become a permanent one
 	 * @param description what a JWT without expiry is for (listed to revoke it), null for the default of the realm
 	 */
 	public String issueJwt(Long validityPeriodSecs, String description) throws Exception {
-		UserContext userContext = CoreUtil.getUserContext();
-		long maxValidityPeriodSecs = AuthTokenManager.getJobValidityPeriodSecs();
-		Long sourceAuthTokenId = userContext.getSourceAuthTokenId();
-		Date renewalStart = null;
-		if (userContext.isJwtLogin() && validityPeriodSecs == null) {
-			validityPeriodSecs = maxValidityPeriodSecs;
-		}
-		if (validityPeriodSecs != null) {
-			validityPeriodSecs = Math.min(validityPeriodSecs, maxValidityPeriodSecs);
-			// revoking ends those that go back to a JWT without expiry, the others have to end by themselves
-			renewalStart = userContext.isJwtLogin() && sourceAuthTokenId == null ? userContext.getJwtRenewalStart() : null;
-			if (renewalStart != null) {
-				long renewableSecs = (renewalStart.getTime() - System.currentTimeMillis()) / 1000l + AuthTokenManager.getMaxRenewalPeriodSecs();
-				// after the period: one that has expired already
-				validityPeriodSecs = Math.min(validityPeriodSecs, renewableSecs);
-			}
-		}
-		return issueJwt(validityPeriodSecs, description, sourceAuthTokenId, renewalStart);
+		return issueJwt(validityPeriodSecs, description, CoreUtil.getUserContext().getSourceAuthTokenId());
 	}
 
-	private String issueJwt(Long validityPeriodSecs, String description, Long sourceAuthTokenId, Date renewalStart) throws Exception {
+	private String issueJwt(Long validityPeriodSecs, String description, Long sourceAuthTokenId) throws Exception {
 		UserContext userContext = CoreUtil.getUserContext();
 		Password lastPassword = userContext.getLastPassword();
 		if (CoreUtil.getUser() == null || lastPassword == null) {
 			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.AUTHENTICATION_REQUIRED);
+		}
+		if (userContext.isJwtLogin()) {
+			long maxValidityPeriodSecs = AuthTokenManager.getJobValidityPeriodSecs();
+			validityPeriodSecs = validityPeriodSecs != null ? Math.min(validityPeriodSecs, maxValidityPeriodSecs) : maxValidityPeriodSecs;
 		}
 		String audience = AuthTokenManager.getAudience(userContext.getRealm());
 		if (description == null && CommonUtil.DUTYROSTER_ICS_REALM.equals(audience)) {
 			description = L10nUtil.getMessage(MessageCodes.CALENDAR_LINK_TOKEN_DESCRIPTION, DefaultMessages.CALENDAR_LINK_TOKEN_DESCRIPTION);
 		}
 		String jwt = authTokenManager.issue(lastPassword, audience == null ? userContext.getPasswordKeys().getAccessKey(lastPassword, userContext.getPlainPassword()) : null,
-				audience, validityPeriodSecs, description, sourceAuthTokenId, renewalStart);
+				audience, validityPeriodSecs, description, sourceAuthTokenId);
 		if (validityPeriodSecs == null) {
 			ServiceUtil.logAuthTokenAdded(CoreUtil.getUser(), passwordDao.toPasswordOutVO(lastPassword), description, new Timestamp(System.currentTimeMillis()), journalEntryDao);
 		}
@@ -153,7 +138,7 @@ public class Authenticator {
 	 * the caller, so it does not end with the JWT of the login: the job could not even report that it failed.
 	 */
 	public String issueJobJwt() throws Exception {
-		return issueJwt(AuthTokenManager.getJobValidityPeriodSecs(), null, null, null);
+		return issueJwt(AuthTokenManager.getJobValidityPeriodSecs(), null, null);
 	}
 
 	private static AuthenticationException createInvalidJwtException(AuthenticationVO auth) {
@@ -203,7 +188,6 @@ public class Authenticator {
 			userContext.setJwtLogin(jwtLogin != null);
 			userContext.setJwtAudience(jwtAudience);
 			userContext.setSourceAuthTokenId(jwtLogin != null ? jwtLogin.getSourceAuthTokenId() : null);
-			userContext.setJwtRenewalStart(jwtLogin != null ? jwtLogin.getRenewalStart() : null);
 			if (!CommonUtil.isEmptyString(auth.getLocale())) {
 				if (!CoreUtil.checkSupportedLocale(auth.getLocale())) {
 					throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.UNSUPPORTED_LOCALE, auth.getLocale());
