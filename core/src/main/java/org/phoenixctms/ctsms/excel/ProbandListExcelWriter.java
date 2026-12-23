@@ -637,6 +637,7 @@ public class ProbandListExcelWriter extends WorkbookWriter {
 					case SICL:
 						templateSpreadSheetName = L10nUtil.getProbandListExcelLabel(Locales.USER, ProbandListExcelLabelCodes.SICL_SPREADSHEET_NAME, ExcelUtil.DEFAULT_LABEL,
 								trial.getId(), trial.getName(), trial.getTitle());
+						break;
 					case PROBAND_STATUS:
 						templateSpreadSheetName = L10nUtil.getProbandListExcelLabel(Locales.USER, ProbandListExcelLabelCodes.PROBAND_STATUS_SPREADSHEET_NAME,
 								ExcelUtil.DEFAULT_LABEL,
