@@ -330,8 +330,7 @@ public class PasswordResetTest {
 	@Test
 	public void testWeakPasswordKeepsCode() throws Exception {
 		String token = passwordReset.request(user.getName());
-		String error = getError(token, codes.get(0), "a");
-		Assert.assertNotEquals(error, ServiceExceptionCodes.PASSWORD_RESET_CODE_WRONG);
+		Assert.expectThrows(IllegalArgumentException.class, () -> passwordReset.reset(user.getName(), token, codes.get(0), "a"));
 		Assert.assertEquals(password.getResetCodeToken(), token);
 		Assert.assertNotNull(password.getResetCodeHash());
 		Assert.assertEquals(commits, 0);
