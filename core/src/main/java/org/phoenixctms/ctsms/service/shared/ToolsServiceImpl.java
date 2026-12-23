@@ -1630,7 +1630,9 @@ public class ToolsServiceImpl
 
 	@Override
 	protected String handleIssueJwt(AuthenticationVO auth, Long validityPeriodSecs, String description) throws Exception {
-		authenticator.authenticate(auth, true, CoreUtil.getServiceMethodName(ToolsService.class, "issueJwt"));
+		Password lastPassword = authenticator.authenticate(auth, true, CoreUtil.getServiceMethodName(ToolsService.class, "issueJwt"));
+		// journaled only, the token is issued
+		authenticator.checkKeyPairs(lastPassword);
 		return authenticator.issueJwt(validityPeriodSecs, description);
 	}
 

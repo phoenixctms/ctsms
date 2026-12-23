@@ -631,7 +631,7 @@ public class Authenticator {
 	 * After a login with the password, the only one who can do it: whether somebody changed the key pairs of the user, or added
 	 * signatures in the user's name (see UserKeyPairs). That is journaled; the login goes on.
 	 *
-	 * @return false if something is wrong
+	 * @return false if something is wrong, or if the check could not finish: a changed row may be the reason
 	 */
 	public boolean checkKeyPairs(Password lastPassword) {
 		User user = lastPassword.getUser();
@@ -662,7 +662,7 @@ public class Authenticator {
 			return false;
 		} catch (Exception e) {
 			logger.error("the key pairs of user " + user.getName() + " could not be checked", e);
-			return true;
+			return false;
 		}
 	}
 

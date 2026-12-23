@@ -282,6 +282,12 @@ public class Authenticator_cryptoVersionTest {
 		Assert.assertFalse(authenticator.checkKeyPairs(lastPassword));
 		keyPair.setAlgorithm(CryptoUtil.KEY_PAIR_ALGORITHM);
 		Assert.assertTrue(authenticator.checkKeyPairs(lastPassword));
+		// the check cannot finish: not the same as nothing found
+		byte[] publicKey = user.getKeyPair().getPublicKey();
+		user.getKeyPair().setPublicKey(null);
+		Assert.assertFalse(authenticator.checkKeyPairs(lastPassword));
+		user.getKeyPair().setPublicKey(publicKey);
+		Assert.assertTrue(authenticator.checkKeyPairs(lastPassword));
 	}
 
 	@Test
