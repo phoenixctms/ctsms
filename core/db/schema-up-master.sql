@@ -2445,5 +2445,30 @@ if get_database_version() < '010901060' then
 
 end if;
 
+if get_database_version() < '010901061' then
+
+  -- a password that is not the password of its user any more keeps only the value to check it and its dates: what it
+  -- opened (the department password stored with it, the authenticator secret, the key stored for the department, the
+  -- token key, pending codes) is removed, as a password change does it from now on. So a copy of the database does not
+  -- give the department password to who finds a password a user had once.
+  alter table PASSWORD alter column DEPARTMENT_PASSWORD_SALT drop not null;
+  alter table PASSWORD alter column DEPARTMENT_PASSWORD_IV drop not null;
+  alter table PASSWORD alter column ENCRYPTED_DEPARTMENT_PASSWORD drop not null;
+  update PASSWORD set
+    DEPARTMENT_PASSWORD_SALT = null, DEPARTMENT_PASSWORD_IV = null, ENCRYPTED_DEPARTMENT_PASSWORD = null,
+    PASSWORD_SALT = null, PASSWORD_IV = null, ENCRYPTED_PASSWORD = null,
+    OTP_SECRET_SALT = null, OTP_SECRET_IV = null, ENCRYPTED_OTP_SECRET = null,
+    TOKEN_KEY = null,
+    OTP_CODE_TOKEN = null, OTP_CODE_HASH = null, OTP_CODE_TIMESTAMP = null,
+    RESET_CODE_TOKEN = null, RESET_CODE_HASH = null, RESET_CODE_TIMESTAMP = null
+    where ID in (select PREVIOUS_PASSWORD_FK from PASSWORD where PREVIOUS_PASSWORD_FK is not null);
+  -- crypto version 0: one iteration to try a password against the value to check it
+  update PASSWORD set PASSWORD_HASH_SALT = null, PASSWORD_HASH = null
+    where CRYPTO_VERSION = 0 and ID in (select PREVIOUS_PASSWORD_FK from PASSWORD where PREVIOUS_PASSWORD_FK is not null);
+
+  perform set_database_version('010901061');
+
+end if;
+
 end
 $$;

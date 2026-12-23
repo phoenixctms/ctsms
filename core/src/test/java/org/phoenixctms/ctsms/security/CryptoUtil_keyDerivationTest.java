@@ -634,4 +634,60 @@ public class CryptoUtil_keyDerivationTest {
 		assertReadable(legacy, legacyDepartment, plainPassword, plainDepartmentPassword, OTP_SECRET);
 		Assert.assertEquals(new String(plainPassword.getBytes(StandardCharsets.UTF_8), StandardCharsets.UTF_8), plainPassword);
 	}
+
+	@Test
+	public void testFormerPasswordCleared() throws Exception {
+		Department department = currentDepartment(DEPARTMENT_PASSWORD, CryptoUtil.createRandomKey().getEncoded());
+		User user = user(department);
+		DepartmentPasswordKey key = CryptoUtil.getDepartmentPasswordKey(department, DEPARTMENT_PASSWORD);
+		Password former = currentPassword(user, USER_PASSWORD, DEPARTMENT_PASSWORD, OTP_SECRET);
+		former.setTokenKey(CryptoUtil.createTokenKey());
+		former.setOtpCodeToken("otp");
+		former.setOtpCodeHash("otp hash");
+		former.setResetCodeToken("reset");
+		former.setResetCodeHash("reset hash");
+		byte[] hash = former.getPasswordHash();
+		Assert.assertFalse(CryptoUtil.isCleared(former));
+		Assert.assertTrue(CryptoUtil.clearFormerPassword(former));
+		Assert.assertTrue(CryptoUtil.isCleared(former));
+		// nothing is left of what it opened
+		Assert.assertNull(former.getDepartmentPasswordSalt());
+		Assert.assertNull(former.getDepartmentPasswordIv());
+		Assert.assertNull(former.getEncryptedDepartmentPassword());
+		Assert.assertNull(former.getPasswordSalt());
+		Assert.assertNull(former.getPasswordIv());
+		Assert.assertNull(former.getEncryptedPassword());
+		Assert.assertNull(former.getOtpSecretSalt());
+		Assert.assertNull(former.getOtpSecretIv());
+		Assert.assertNull(former.getEncryptedOtpSecret());
+		Assert.assertNull(former.getTokenKey());
+		Assert.assertNull(former.getOtpCodeToken());
+		Assert.assertNull(former.getOtpCodeHash());
+		Assert.assertNull(former.getResetCodeToken());
+		Assert.assertNull(former.getResetCodeHash());
+		// a second time there is nothing to do
+		Assert.assertFalse(CryptoUtil.clearFormerPassword(former));
+		// it still tells that a password is this one (password history, sessions from before the change)
+		Assert.assertSame(former.getPasswordHash(), hash);
+		CoreUtil.clearUserContext();
+		DerivedKeyCache.clear();
+		Assert.assertTrue(CryptoUtil.checkPassword(former, USER_PASSWORD));
+		Assert.assertFalse(CryptoUtil.checkPassword(former, USER_PASSWORD + "x"));
+		// but the right password opens nothing any more
+		Assert.assertThrows(IllegalArgumentException.class, () -> CryptoUtil.decryptDepartmentPassword(former, USER_PASSWORD));
+		Assert.assertNull(CryptoUtil.decryptOtpSecret(former, USER_PASSWORD));
+		// and a department password change leaves it alone
+		DepartmentPasswordKey newKey = CryptoUtil.encryptDepartmentKey(department, CryptoUtil.decryptDepartmentKey(department, key), "a new department password");
+		Assert.assertFalse(CryptoUtil.reEncryptPasswords(former, key, newKey));
+		Assert.assertTrue(CryptoUtil.isCleared(former));
+		// crypto version 0: the value to check it costs one iteration a try, so it goes too
+		Password legacy = legacyPassword(user, "an earlier password", DEPARTMENT_PASSWORD, OTP_SECRET);
+		Assert.assertTrue(CryptoUtil.checkPassword(legacy, "an earlier password"));
+		Assert.assertTrue(CryptoUtil.clearFormerPassword(legacy));
+		Assert.assertNull(legacy.getPasswordHash());
+		Assert.assertNull(legacy.getPasswordHashSalt());
+		Assert.assertFalse(CryptoUtil.checkPassword(legacy, "an earlier password"));
+		Assert.assertFalse(CryptoUtil.reEncryptPasswords(legacy, key, newKey));
+		Assert.assertFalse(CryptoUtil.clearFormerPassword(legacy));
+	}
 }

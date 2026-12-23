@@ -438,7 +438,8 @@ public class CryptoVersionUpgrader {
 		while (passwordsIt.hasNext()) {
 			Password password = passwordsIt.next();
 			passwordDao.refresh(password);
-			if (!CryptoUtil.isLegacy(password)) {
+			if (!CryptoUtil.isLegacy(password) || CryptoUtil.isCleared(password)) {
+				// a former password that was cleared holds nothing to store again
 				continue;
 			}
 			if (password.getEncryptedPassword() == null) {
@@ -556,7 +557,7 @@ public class CryptoVersionUpgrader {
 					Iterator<Password> passwordsIt = user.getPasswords().iterator();
 					while (passwordsIt.hasNext()) {
 						Password password = passwordsIt.next();
-						if (CryptoUtil.isLegacy(password)) {
+						if (CryptoUtil.isLegacy(password) && !CryptoUtil.isCleared(password)) {
 							passwords++;
 						}
 						Iterator<PasswordUnlock> unlocksIt = passwordUnlockDao.findByPassword(password.getId()).iterator();
