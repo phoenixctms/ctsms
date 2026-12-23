@@ -164,7 +164,8 @@ public class AuthTokenManager {
 	}
 
 	/**
-	 * Whether a JWT says that it was issued after the time given, which it has in seconds only: not verified here.
+	 * Whether a JWT says that it was issued after the time given (null if not known: false): not verified here. It has
+	 * seconds only, and the JWT of a secret is replaced in the second the password changes: the same second counts.
 	 */
 	static boolean isIssuedSince(String jwt, Date time) {
 		JsonObject payload = getPayload(jwt);
@@ -296,7 +297,10 @@ public class AuthTokenManager {
 			if (password.getTokenKey() == null) {
 				throw new IllegalArgumentException("no JWT was issued for the password");
 			}
-			Jws<Claims> jws = Jwts.parserBuilder().setSigningKey(CryptoUtil.createTokenSignatureKey(password.getTokenKey())).build().parseClaimsJws(jwt);
+			Jws<Claims> jws = Jwts.parserBuilder().setSigningKey(CryptoUtil.createTokenSignatureKey(password.getTokenKey()))
+					// a copy of the database has the key and the rows too: a JWT revoked here would go on there, and vice versa.
+					// So a new instance name ends all JWTs
+					.requireIssuer(Settings.getInstanceName()).build().parseClaimsJws(jwt);
 			Claims claims = jws.getBody();
 			if (!SIGNATURE_ALGORITHM.getValue().equals(jws.getHeader().getAlgorithm()) || !userId.equals(claims.getSubject())
 					|| !passwordId.equals(claims.get(PASSWORD_ID_CLAIM, String.class))) {

@@ -556,9 +556,9 @@ public class CredentialSecretRefresh {
 				String audience = getRefreshedJwtAudience(secret, userId, instanceName);
 				String outdated = CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_JWT_KEY);
 				if (audience != null && AuthTokenManager.isOutdated(outdated)) {
-					if (!AuthTokenManager.isIssuedSince(outdated, authTokenManager.getPassword(user).getTimestamp())) {
+					if (!AuthTokenManager.isIssuedSince(outdated, getPasswordChangeTimestamp(authTokenManager.getPassword(user)))) {
 						// a password change ended it already: no access is given back. Reported as not accepted
-						logger.warn("secret {}: its JWT is older than the password of user id {}, not replaced", name, userId);
+						logger.warn("secret {}: its JWT is older than the password of user id {}, or that may be so, not replaced", name, userId);
 						continue;
 					}
 					String jwt = issueJwt(user, departmentPasswordKey, audience, name);
@@ -571,6 +571,16 @@ public class CredentialSecretRefresh {
 			}
 		}
 		writeAfterCommit(changes, user.getId(), null, getModifiedUserId(), "the crypto upgrade of user " + userId);
+	}
+
+	/**
+	 * When the password was set. Null if that is not known: a password whose expiry goes on with the one before has the
+	 * timestamp of that one.
+	 */
+	private static Timestamp getPasswordChangeTimestamp(Password password) {
+		Password previousPassword = password.getPreviousPassword();
+		return previousPassword != null && password.getTimestamp() != null && password.getTimestamp().equals(previousPassword.getTimestamp()) ? null
+				: password.getTimestamp();
 	}
 
 	/**

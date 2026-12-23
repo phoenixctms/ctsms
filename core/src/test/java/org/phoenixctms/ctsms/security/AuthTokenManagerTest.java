@@ -29,6 +29,7 @@ import org.phoenixctms.ctsms.util.AuthenticationExceptionCodes;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.SecretStore;
+import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.UserInheritedVO;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -190,6 +191,7 @@ public class AuthTokenManagerTest {
 
 	private JwtBuilder forge(Password password) {
 		return Jwts.builder().setSubject(Long.toString(password.getUser().getId())).claim("pid", Long.toString(password.getId()))
+				.setIssuer(Settings.getInstanceName())
 				.setExpiration(new Date(System.currentTimeMillis() + 60000l));
 	}
 
@@ -287,6 +289,7 @@ public class AuthTokenManagerTest {
 		Assert.assertEquals(authTokenManager.verify(calendarJwt).getAudience(), CommonUtil.DUTYROSTER_ICS_REALM);
 		// without the row a JWT that never expires cannot be made up
 		assertRefused(Jwts.builder().setSubject(Long.toString(user.getId())).claim("pid", Long.toString(password.getId()))
+				.setIssuer(Settings.getInstanceName())
 				.setAudience(CommonUtil.DUTYROSTER_ICS_REALM).signWith(CryptoUtil.createTokenSignatureKey(password.getTokenKey()), SignatureAlgorithm.HS256).compact(), "revoked");
 	}
 
@@ -378,6 +381,11 @@ public class AuthTokenManagerTest {
 				Assert.assertEquals(e.getErrorCode(), AuthenticationExceptionCodes.JWT_WITHOUT_KEY);
 			}
 		}
+		// the JWTs of another instance, with a copy of the database
+		String foreign = Jwts.builder().setSubject(Long.toString(user.getId())).claim("pid", Long.toString(password.getId())).setIssuer("other/instance")
+				.setAudience(CommonUtil.QUERY_TEXT_REALM).setExpiration(new Date(System.currentTimeMillis() + 60000l))
+				.signWith(CryptoUtil.createTokenSignatureKey(password.getTokenKey()), SignatureAlgorithm.HS256).compact();
+		assertRefused(foreign, null);
 		// the JWTs of the format of before
 		String outdated = Jwts.builder().setSubject(Long.toString(user.getId())).claim("username", user.getName()).setHeaderParam("pwd", "x")
 				.signWith(CryptoUtil.createTokenSignatureKey(password.getTokenKey()), SignatureAlgorithm.HS256).compact();
@@ -397,7 +405,7 @@ public class AuthTokenManagerTest {
 			CredentialSecretRefresh refresh = new CredentialSecretRefresh();
 			refresh.setAuthTokenManager(authTokenManager);
 			String outdated = Jwts.builder().setSubject(Long.toString(user.getId())).claim("username", user.getName())
-					.setIssuer(org.phoenixctms.ctsms.util.Settings.getInstanceName()).setIssuedAt(new Date()).setHeaderParam("pwd", "x")
+					.setIssuer(Settings.getInstanceName()).setIssuedAt(new Date()).setHeaderParam("pwd", "x")
 					.signWith(CryptoUtil.createTokenSignatureKey(password.getTokenKey()), SignatureAlgorithm.HS256).compact();
 			String revoked = issue(password, null, null);
 			authTokenManager.remove(authTokenManager.verify(revoked).getAuthToken());
@@ -416,7 +424,14 @@ public class AuthTokenManagerTest {
 			password.setTimestamp(new Timestamp(System.currentTimeMillis() + 60000l));
 			refresh.replaceOutdatedJwts(user, key, CredentialSecretRefresh.getJwtSecrets(unreadable).get(user.getId()));
 			Assert.assertEquals(SecretStore.getSecret("cron/a"), withOutdated);
+			// the timestamp is the one of the password before: when it was changed is not known
 			password.setTimestamp(new Timestamp(System.currentTimeMillis() - 60000l));
+			Password previousPassword = Password.Factory.newInstance();
+			previousPassword.setTimestamp(password.getTimestamp());
+			password.setPreviousPassword(previousPassword);
+			refresh.replaceOutdatedJwts(user, key, CredentialSecretRefresh.getJwtSecrets(unreadable).get(user.getId()));
+			Assert.assertEquals(SecretStore.getSecret("cron/a"), withOutdated);
+			password.setPreviousPassword(null);
 			// the secret gets a JWT for another audience before the new one is written, after the commit
 			HashSet<String> rows = new HashSet<String>(authTokens.keySet());
 			String restricted = "jwt=" + issue(password, CommonUtil.QUERY_TEXT_REALM, null);
