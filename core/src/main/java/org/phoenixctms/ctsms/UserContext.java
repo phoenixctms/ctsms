@@ -34,6 +34,7 @@ public class UserContext extends VOCacheContext {
 	private String methodName;
 	private boolean jwtLogin;
 	private String jwtAudience;
+	private Long sourceAuthTokenId;
 	private Locale locale;
 	private TimeZone timeZone;
 	private String dateFormat;
@@ -304,6 +305,7 @@ public class UserContext extends VOCacheContext {
 		this.methodName = null;
 		this.jwtLogin = false;
 		this.jwtAudience = null;
+		this.sourceAuthTokenId = null;
 		isTrustedHost = null;
 		trustedDevice = false;
 		locale = null;
@@ -404,6 +406,18 @@ public class UserContext extends VOCacheContext {
 		this.jwtAudience = jwtAudience;
 	}
 
+	/**
+	 * The row (AuthToken) of the JWT without expiry the login goes back to: the JWTs issued now end with it. Null if there
+	 * is none.
+	 */
+	public Long getSourceAuthTokenId() {
+		return sourceAuthTokenId;
+	}
+
+	public void setSourceAuthTokenId(Long sourceAuthTokenId) {
+		this.sourceAuthTokenId = sourceAuthTokenId;
+	}
+
 	public void setUser(User user, UserInheritedVO inheritedUser) {
 		reset();
 		this.user = user;
@@ -436,6 +450,7 @@ public class UserContext extends VOCacheContext {
 		copy.methodName = methodName;
 		copy.jwtLogin = jwtLogin;
 		copy.jwtAudience = jwtAudience;
+		copy.sourceAuthTokenId = sourceAuthTokenId;
 		return copy;
 	}
 

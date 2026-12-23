@@ -122,7 +122,7 @@ public class Authenticator {
 			description = L10nUtil.getMessage(MessageCodes.CALENDAR_LINK_TOKEN_DESCRIPTION, DefaultMessages.CALENDAR_LINK_TOKEN_DESCRIPTION);
 		}
 		String jwt = authTokenManager.issue(lastPassword, audience == null ? userContext.getPasswordKeys().getAccessKey(lastPassword, userContext.getPlainPassword()) : null,
-				audience, validityPeriodSecs, description);
+				audience, validityPeriodSecs, description, userContext.getSourceAuthTokenId());
 		if (validityPeriodSecs == null) {
 			ServiceUtil.logAuthTokenAdded(CoreUtil.getUser(), passwordDao.toPasswordOutVO(lastPassword), description, new Timestamp(System.currentTimeMillis()), journalEntryDao);
 		}
@@ -182,6 +182,7 @@ public class Authenticator {
 			userContext.setMethodName(methodName);
 			userContext.setJwtLogin(jwtLogin != null);
 			userContext.setJwtAudience(jwtAudience);
+			userContext.setSourceAuthTokenId(jwtLogin != null ? jwtLogin.getSourceAuthTokenId() : null);
 			if (!CommonUtil.isEmptyString(auth.getLocale())) {
 				if (!CoreUtil.checkSupportedLocale(auth.getLocale())) {
 					throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.UNSUPPORTED_LOCALE, auth.getLocale());
