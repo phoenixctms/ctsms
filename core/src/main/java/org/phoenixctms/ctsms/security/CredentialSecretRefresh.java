@@ -554,7 +554,13 @@ public class CredentialSecretRefresh {
 			try {
 				String secret = SecretStore.getSecret(name);
 				String audience = getRefreshedJwtAudience(secret, userId, instanceName);
-				if (audience != null && AuthTokenManager.isOutdated(CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_JWT_KEY))) {
+				String outdated = CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_JWT_KEY);
+				if (audience != null && AuthTokenManager.isOutdated(outdated)) {
+					if (!AuthTokenManager.isIssuedSince(outdated, authTokenManager.getPassword(user).getTimestamp())) {
+						// a password change ended it already: no access is given back. Reported as not accepted
+						logger.warn("secret {}: its JWT is older than the password of user id {}, not replaced", name, userId);
+						continue;
+					}
 					String jwt = issueJwt(user, departmentPasswordKey, audience, name);
 					changes.put(name, update(name, current -> refreshJwt(current, userId, instanceName, jwt)));
 				}
@@ -697,10 +703,19 @@ public class CredentialSecretRefresh {
 	}
 
 	/**
+	 * Whether the secret, as it is now, has a JWT the new one can replace: of the user, and for the same audience. The
+	 * secret can have been changed since the new JWT was issued.
+	 */
+	private static boolean isReplaceable(String secret, String userId, String instanceName, String jwt) {
+		String audience = AuthTokenManager.getJwtAudience(jwt);
+		return (audience != null ? audience : "").equals(getRefreshedJwtAudience(secret, userId, instanceName));
+	}
+
+	/**
 	 * The secret with the user's JWT replaced, or null if it has none (any more).
 	 */
 	private static String refreshJwt(String secret, String userId, String instanceName, String jwt) {
-		return getRefreshedJwtAudience(secret, userId, instanceName) != null
+		return isReplaceable(secret, userId, instanceName, jwt)
 				? CoreUtil.setCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_JWT_KEY, jwt) + "\n"
 				: null;
 	}
@@ -713,7 +728,7 @@ public class CredentialSecretRefresh {
 	 */
 	private static String refresh(String secret, String userId, String userName, String instanceName, String jwt, String plainNewPassword) {
 		String value = secret;
-		if (jwt != null && getRefreshedJwtAudience(secret, userId, instanceName) != null) {
+		if (jwt != null && isReplaceable(secret, userId, instanceName, jwt)) {
 			value = CoreUtil.setCredentialSecretValue(value, CoreUtil.CREDENTIAL_SECRET_JWT_KEY, jwt);
 		}
 		if (userName.equals(CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_USERNAME_KEY))

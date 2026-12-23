@@ -15,7 +15,7 @@
 				process="@this" update="google_calendar_url"
 				action="#{googleCalendarUrlBean.createGoogleCalendarIcsUrl}"
 				title="#{labels.create_google_calendar_url_tooltip}">
-				<h:outputText value="#{labels.create_google_calendar_url_label}" />
+				<h:outputText value="#{googleCalendarUrlBean.googleCalendarIcsUrlFailed ? labels.create_google_calendar_url_failed_label : labels.create_google_calendar_url_label}" />
 			</p:commandLink>
 			<h:outputLink rendered="#{googleCalendarUrlBean.googleCalendarIcsUrlCreated}"
 				value="#{googleCalendarUrlBean.googleCalendarIcsUrl}"
@@ -35,7 +35,7 @@
 				process="@this" update="google_calendar_url_row"
 				action="#{googleCalendarUrlBean.createGoogleCalendarIcsUrl}"
 				title="#{labels.create_google_calendar_url_tooltip}">
-				<h:outputText styleClass="ctsms-plaintext-top" value="#{labels.create_google_calendar_url_label}" />
+				<h:outputText styleClass="ctsms-plaintext-top" value="#{googleCalendarUrlBean.googleCalendarIcsUrlFailed ? labels.create_google_calendar_url_failed_label : labels.create_google_calendar_url_label}" />
 			</p:commandLink>
 			<h:outputLink rendered="#{googleCalendarUrlBean.googleCalendarIcsUrlCreated}"
 				value="#{googleCalendarUrlBean.googleCalendarIcsUrl}"

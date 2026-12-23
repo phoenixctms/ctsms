@@ -220,7 +220,14 @@ public class Authenticator {
 			if (logon) {
 				// before the login changes the row, which would save it as it was read
 				Password password = passwordDao.findLastPassword(user.getId());
-				if (password != null) {
+				if (password != null && password.getTokenKey() == null) {
+					// this login can lock the department and the user later on: in the order of all others, or it and e.g.
+					// the crypto upgrade wait for each other
+					Department department = user.getDepartment();
+					if (CryptoUtil.isLegacy(department)) {
+						departmentDao.refresh(department, LockMode.PESSIMISTIC_WRITE);
+					}
+					userDao.refresh(user, LockMode.PESSIMISTIC_WRITE);
 					authTokenManager.createMissingTokenKey(password);
 				}
 			}

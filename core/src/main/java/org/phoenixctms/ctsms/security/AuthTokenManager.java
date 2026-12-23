@@ -163,6 +163,18 @@ public class AuthTokenManager {
 		return getPayload(jwt) != null && getStringClaim(jwt, PASSWORD_ID_CLAIM) == null;
 	}
 
+	/**
+	 * Whether a JWT says that it was issued after the time given, which it has in seconds only: not verified here.
+	 */
+	static boolean isIssuedSince(String jwt, Date time) {
+		JsonObject payload = getPayload(jwt);
+		if (payload == null || !payload.has(Claims.ISSUED_AT) || time == null) {
+			return false;
+		}
+		JsonElement issuedAt = payload.get(Claims.ISSUED_AT);
+		return issuedAt.isJsonPrimitive() && issuedAt.getAsJsonPrimitive().isNumber() && issuedAt.getAsLong() >= time.getTime() / 1000l;
+	}
+
 	private static JsonObject getPayload(String jwt) {
 		if (jwt == null) {
 			return null;
@@ -210,7 +222,8 @@ public class AuthTokenManager {
 
 	/**
 	 * A password row from before the token keys gets one. Two calls at the same time do it in turn, the second one takes the
-	 * key of the first. The row must have no unsaved changes, it is read again.
+	 * key of the first. The row must have no unsaved changes, it is read again. A caller that locks the user later has to
+	 * do it before (see Authenticator).
 	 */
 	public void createMissingTokenKey(Password password) {
 		if (password.getTokenKey() != null) {

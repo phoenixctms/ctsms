@@ -59,6 +59,7 @@ public class UserSettingsBean extends UserSettingsBeanBase {
 	private UserSettingsInVO in;
 	private UserOutVO out;
 	private String googleCalendarIcsUrl;
+	private boolean googleCalendarIcsUrlFailed;
 	private Long settingsVersion;
 	private boolean logoutRequired;
 
@@ -311,10 +312,15 @@ public class UserSettingsBean extends UserSettingsBeanBase {
 	}
 
 	/**
-	 * The link holds a token that does not expire, so it is made on demand and not with every page.
+	 * The link holds a token that (by default) does not expire, so it is made on demand and not with every page.
 	 */
 	public void createGoogleCalendarIcsUrl() {
 		googleCalendarIcsUrl = WebUtil.getDutyRosterGoogleCalendarIcsUrl();
+		googleCalendarIcsUrlFailed = !isGoogleCalendarIcsUrlCreated();
+	}
+
+	public boolean isGoogleCalendarIcsUrlFailed() {
+		return googleCalendarIcsUrlFailed;
 	}
 
 	public boolean isGoogleCalendarIcsUrlCreated() {

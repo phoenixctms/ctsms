@@ -7,11 +7,13 @@ import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 
 import org.phoenixctms.ctsms.UserContext;
 import org.phoenixctms.ctsms.domain.AuthToken;
@@ -30,6 +32,8 @@ import org.phoenixctms.ctsms.util.SecretStore;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.UserInheritedVO;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.testng.Assert;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
@@ -393,7 +397,7 @@ public class AuthTokenManagerTest {
 			CredentialSecretRefresh refresh = new CredentialSecretRefresh();
 			refresh.setAuthTokenManager(authTokenManager);
 			String outdated = Jwts.builder().setSubject(Long.toString(user.getId())).claim("username", user.getName())
-					.setIssuer(org.phoenixctms.ctsms.util.Settings.getInstanceName()).setHeaderParam("pwd", "x")
+					.setIssuer(org.phoenixctms.ctsms.util.Settings.getInstanceName()).setIssuedAt(new Date()).setHeaderParam("pwd", "x")
 					.signWith(CryptoUtil.createTokenSignatureKey(password.getTokenKey()), SignatureAlgorithm.HS256).compact();
 			String revoked = issue(password, null, null);
 			authTokenManager.remove(authTokenManager.verify(revoked).getAuthToken());
@@ -406,8 +410,30 @@ public class AuthTokenManagerTest {
 			Assert.assertEquals(CredentialSecretRefresh.getJwtSecrets(unreadable).get(user.getId()).size(), 4);
 			Assert.assertTrue(unreadable.isEmpty());
 			Assert.assertNotNull(refresh.getJwtSecretError("cron/a"));
-			// the crypto upgrade
 			DepartmentPasswordKey key = CryptoUtil.getDepartmentPasswordKey(department, DEPARTMENT_PASSWORD);
+			// the password was changed after it was issued: it was not accepted before the upgrade either
+			String withOutdated = SecretStore.getSecret("cron/a");
+			password.setTimestamp(new Timestamp(System.currentTimeMillis() + 60000l));
+			refresh.replaceOutdatedJwts(user, key, CredentialSecretRefresh.getJwtSecrets(unreadable).get(user.getId()));
+			Assert.assertEquals(SecretStore.getSecret("cron/a"), withOutdated);
+			password.setTimestamp(new Timestamp(System.currentTimeMillis() - 60000l));
+			// the secret gets a JWT for another audience before the new one is written, after the commit
+			HashSet<String> rows = new HashSet<String>(authTokens.keySet());
+			String restricted = "jwt=" + issue(password, CommonUtil.QUERY_TEXT_REALM, null);
+			TransactionSynchronizationManager.initSynchronization();
+			try {
+				refresh.replaceOutdatedJwts(user, key, CredentialSecretRefresh.getJwtSecrets(unreadable).get(user.getId()));
+				SecretStore.setSecret("cron/a", restricted);
+				for (TransactionSynchronization synchronization : TransactionSynchronizationManager.getSynchronizations()) {
+					synchronization.afterCommit();
+				}
+			} finally {
+				TransactionSynchronizationManager.clearSynchronization();
+			}
+			Assert.assertEquals(SecretStore.getSecret("cron/a"), restricted);
+			SecretStore.setSecret("cron/a", withOutdated + "\n");
+			authTokens.keySet().retainAll(rows);
+			// the crypto upgrade
 			refresh.replaceOutdatedJwts(user, key, CredentialSecretRefresh.getJwtSecrets(unreadable).get(user.getId()));
 			Assert.assertNull(refresh.getJwtSecretError("cron/a"));
 			Assert.assertTrue(SecretStore.getSecret("cron/a").startsWith("# cron\n"));
