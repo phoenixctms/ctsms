@@ -97,7 +97,6 @@
 											<ui:repeat value="#{module.mainMenuItems}" var="menuItem"
 												varStatus="varStatus">
 												<h:outputLink value="#"
-													style="#{menuItem.icon.contains('ctsms-menu-bold') ? 'font-weight:bold;' : ''}"
 													onclick="#{menuItem.onclick};return false;">
 													<h:outputText value="#{menuItem.value}" />
 												</h:outputLink><h:outputText rendered="#{!varStatus.last}" value="&#160;|" />
@@ -108,7 +107,6 @@
 											<ui:repeat value="#{module.menuItems}" var="menuItem"
 												varStatus="varStatus">
 												<h:outputLink value="#"
-													style="#{menuItem.icon.contains('ctsms-menu-bold') ? 'font-weight:bold;' : ''}"
 													onclick="#{menuItem.onclick};return false;">
 													<h:outputText value="#{menuItem.value}" />
 												</h:outputLink><h:outputText rendered="#{!varStatus.last}" value="&#160;|" />
