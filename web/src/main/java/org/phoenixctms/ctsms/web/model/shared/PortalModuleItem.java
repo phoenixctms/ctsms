@@ -63,7 +63,7 @@ public class PortalModuleItem {
 	}
 
 	/**
-	 * Identifies the module in the arrangement of the tiles the browser keeps (portalTiles.js).
+	 * Identifies the module in the list of collapsed tiles the browser keeps (portalTiles.js).
 	 */
 	public String getKey() {
 		return module.name();

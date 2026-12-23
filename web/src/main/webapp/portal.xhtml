@@ -77,15 +77,18 @@
 						columns="5" styleClass="ctsms-portalitems-datagrid"
 						id="moduleitems">
 						<p:column>
-							<p:panel>
+							<p:panel styleClass="ctsms-sidepanel">
 								<f:facet name="header">
-									<h:outputLink value="#" styleClass="ctsms-portalitem-title"
-										onclick="#{module.onClick};return false;">
-										<h:outputText value="#{module.label}" />
-									</h:outputLink>
-									<a href="#" role="button" class="ctsms-portalitem-toggler"
-										data-module="#{module.key}" aria-label="#{module.label}"
-										aria-expanded="true"><span class="ui-icon ui-icon-minusthick"></span></a>
+									<h:panelGroup>
+										<a href="#" role="button" class="ui-panel-titlebar-icon ui-corner-all ui-state-default ctsms-sidepanel-toggler"
+											data-module="#{module.key}" title="#{module.label}" aria-expanded="true"><span
+											class="ui-icon ui-icon-triangle-1-w ctsms-sidepanel-collapse-icon">&#160;</span><span
+											class="ui-icon ui-icon-triangle-1-e ctsms-sidepanel-expand-icon">&#160;</span></a>
+										<h:outputLink value="#" styleClass="ctsms-portalitem-title"
+											onclick="#{module.onClick};return false;">
+											<h:outputText value="#{module.label}" />
+										</h:outputLink>
+									</h:panelGroup>
 								</f:facet>
 								<h:panelGrid columns="2" cellpadding="0"
 									styleClass="ctsms-input-panelgrid"
@@ -132,7 +135,7 @@
 						</p:column>
 					</p:dataGrid>
 					<script type="text/javascript">
-						PortalTiles.init('portal_form:moduleitems', '#{sessionScopeBean.logon.user.id}');
+						PortalTiles.init('portal_form:moduleitems', '#{sessionScopeBean.inheritedUser.id}');
 					</script>
 					<p:dataTable styleClass="ctsms-datatable" lazy="true" rows="5"
 						paginator="true"
