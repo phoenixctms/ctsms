@@ -27,7 +27,7 @@ import javax.faces.context.FacesContext;
 public class TagCloud extends UIOutput implements org.primefaces.component.api.Widget {
 
 	protected enum PropertyKeys {
-		widgetVar, model, style, styleClass;
+		widgetVar, model, style, styleClass, emptyMessage;
 
 		String toString;
 
@@ -50,6 +50,10 @@ public class TagCloud extends UIOutput implements org.primefaces.component.api.W
 
 	public TagCloud() {
 		setRendererType(DEFAULT_RENDERER);
+	}
+
+	public java.lang.String getEmptyMessage() {
+		return (java.lang.String) getStateHelper().eval(PropertyKeys.emptyMessage, null);
 	}
 
 	@Override
@@ -86,6 +90,10 @@ public class TagCloud extends UIOutput implements org.primefaces.component.api.W
 			return userWidgetVar;
 		else
 			return "widget_" + getClientId(context).replaceAll("-|" + UINamingContainer.getSeparatorChar(context), "_");
+	}
+
+	public void setEmptyMessage(java.lang.String _emptyMessage) {
+		getStateHelper().put(PropertyKeys.emptyMessage, _emptyMessage);
 	}
 
 	public void setModel(TagCloudModel _model) {

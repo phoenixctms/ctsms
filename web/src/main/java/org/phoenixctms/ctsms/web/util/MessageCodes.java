@@ -735,6 +735,7 @@ public interface MessageCodes {
 	public final static String DEPARTMENT_OPEN_NEW_MENU_ITEM_LABEL = "department_open_new_menu_item_label";
 	public final static String DEPARTMENT_PORTAL_ITEM_LABEL = "department_portal_item_label";
 	public final static String DEPARTMENT_PORTAL_ITEM_DESCRIPTION = "department_portal_item_description";
+	public final static String TAG_CLOUD_ITEM_COUNT = "tag_cloud_item_count";
 	public final static String DEPARTMENT_TITLE = "department_title";
 	public final static String CREATE_NEW_DEPARTMENT = "create_new_department";
 	public final static String NO_DEPARTMENT_PICKED = "no_department_picked";

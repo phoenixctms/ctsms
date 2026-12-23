@@ -10,5 +10,7 @@ public interface TagCloudItem extends Serializable {
 
 	public int getStrength();
 
+	public String getTitle();
+
 	public void setStrength(int strength);
 }

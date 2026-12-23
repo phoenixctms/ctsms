@@ -78,25 +78,40 @@
 						<p:column>
 							<p:panel>
 								<f:facet name="header">
-									<h:outputText value="#{module.label}" />
+									<h:outputLink value="#" styleClass="ctsms-portalitem-title"
+										onclick="#{module.onClick};return false;">
+										<h:outputText value="#{module.label}" />
+									</h:outputLink>
 								</f:facet>
 								<h:panelGrid columns="2" cellpadding="0"
 									styleClass="ctsms-input-panelgrid"
 									columnClasses="ctsms-portalitemicon-column,ctsms-portalitemdescription-column">
 									<h:panelGroup>
-										<div class="ctsms-portalitem-icon #{module.icon}"
-											onclick="#{module.onClick};"></div>
+										<a href="#" class="ctsms-portalitem-icon #{module.icon}"
+											title="#{module.label}" aria-label="#{module.label}"
+											onclick="#{module.onClick};return false;"></a>
 									</h:panelGroup>
 									<h:panelGroup rendered="#{empty module.description}">
-										<ui:repeat value="#{module.menuItems}" var="menuItem"
-											varStatus="varStatus">
-											<h:outputText rendered="#{varStatus.index > 0}" value=" | " />
-											<h:outputLink value="#"
-												style="#{menuItem.icon.contains('ctsms-menu-bold') ? 'font-weight:bold;' : ''}"
-												onclick="#{menuItem.onclick}">
-												<h:outputText value="#{menuItem.value}" />
-											</h:outputLink>
-										</ui:repeat>
+										<h:panelGroup layout="block" styleClass="ctsms-portalitem-links ctsms-portalitem-mainlinks"
+											rendered="#{!empty module.mainMenuItems}">
+											<ui:repeat value="#{module.mainMenuItems}" var="menuItem">
+												<h:outputLink value="#"
+													style="#{menuItem.icon.contains('ctsms-menu-bold') ? 'font-weight:bold;' : ''}"
+													onclick="#{menuItem.onclick};return false;">
+													<h:outputText value="#{menuItem.value}" />
+												</h:outputLink>
+											</ui:repeat>
+										</h:panelGroup>
+										<h:panelGroup layout="block" styleClass="ctsms-portalitem-links"
+											rendered="#{!empty module.menuItems}">
+											<ui:repeat value="#{module.menuItems}" var="menuItem">
+												<h:outputLink value="#"
+													style="#{menuItem.icon.contains('ctsms-menu-bold') ? 'font-weight:bold;' : ''}"
+													onclick="#{menuItem.onclick};return false;">
+													<h:outputText value="#{menuItem.value}" />
+												</h:outputLink>
+											</ui:repeat>
+										</h:panelGroup>
 									</h:panelGroup>
 									<ui:include
 										src="/META-INF/includes/shared/multiLineOutputText.xhtml">
@@ -107,6 +122,7 @@
 									</ui:include>
 								</h:panelGrid>
 								<ctsms:tagCloud styleClass="ctsms-tagcloud"
+									emptyMessage="#{labels.tag_cloud_empty_message}"
 									model="#{module.tagModel}" />
 							</p:panel>
 						</p:column>

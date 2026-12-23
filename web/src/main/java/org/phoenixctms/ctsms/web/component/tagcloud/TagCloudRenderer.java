@@ -54,18 +54,33 @@ public class TagCloudRenderer extends CoreRenderer {
 		if (style != null) {
 			writer.writeAttribute("style", style, "style");
 		}
-		writer.startElement("ul", null);
-		for (TagCloudItem item : model.getTags()) {
-			writer.startElement("li", null);
-			writer.writeAttribute("class", "ctsms-tagcloud-strength-" + item.getStrength(), null);
-			String onclick = item.getOnclick();
-			if (onclick != null && onclick.length() > 0) {
-				writer.writeAttribute("onclick", onclick, null);
+		if (model.getTags().isEmpty()) {
+			String emptyMessage = tagCloud.getEmptyMessage();
+			if (emptyMessage != null && emptyMessage.length() > 0) {
+				writer.startElement("div", null);
+				writer.writeAttribute("class", "ctsms-tagcloud-empty", null);
+				writer.writeText(emptyMessage, null);
+				writer.endElement("div");
 			}
-			writer.writeText(item.getLabel(), null);
-			writer.endElement("li");
+		} else {
+			writer.startElement("ul", null);
+			for (TagCloudItem item : model.getTags()) {
+				writer.startElement("li", null);
+				writer.writeAttribute("class", "ctsms-tagcloud-strength-" + item.getStrength(), null);
+				writer.startElement("a", null);
+				writer.writeAttribute("href", "#", null);
+				String title = item.getTitle();
+				if (title != null && title.length() > 0) {
+					writer.writeAttribute("title", title, null);
+				}
+				String onclick = item.getOnclick();
+				writer.writeAttribute("onclick", (onclick != null && onclick.length() > 0 ? onclick + ";" : "") + "return false;", null);
+				writer.writeText(item.getLabel(), null);
+				writer.endElement("a");
+				writer.endElement("li");
+			}
+			writer.endElement("ul");
 		}
-		writer.endElement("ul");
 		writer.endElement("div");
 	}
 

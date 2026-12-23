@@ -4,68 +4,78 @@
 	min-height: 80px;
 }
 
+.ctsms-tagcloud ul {
+	margin: 0.6em;
+}
+
+/* a tag wider than the box is cut with an ellipsis, the full name is in the tooltip */
+.ctsms-tagcloud ul li {
+	max-width: 100%;
+	box-sizing: border-box;
+	margin: 1px 4px;
+	padding: 1px;
+	vertical-align: middle;
+}
+
+.ctsms-tagcloud ul li a {
+	display: block;
+	padding: 0 2px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ctsms-tagcloud ul li a:focus {
+	outline: 1px dotted;
+	outline-offset: -1px;
+}
+
+.ctsms-tagcloud-empty {
+	padding: 1.5em 0.6em;
+	text-align: center;
+	color: #767676;
+}
+
 .ctsms-tagcloud-strength-0 {
-	cursor: pointer;
-	font-size: 70%;
-	padding: 1px !important;
+	font-size: 100%;
 }
 
 .ctsms-tagcloud-strength-1 {
-	cursor: pointer;
-	font-size: 75%;
-	padding: 1px !important;
+	font-size: 105%;
 }
 
 .ctsms-tagcloud-strength-2 {
-	cursor: pointer;
-	font-size: 90%;
-	padding: 1px !important;
+	font-size: 110%;
 }
 
 .ctsms-tagcloud-strength-3 {
-	cursor: pointer;
-	font-size: 105%;
-	padding: 1px !important;
+	font-size: 115%;
 }
 
 .ctsms-tagcloud-strength-4 {
-	cursor: pointer;
 	font-size: 120%;
-	padding: 1px !important;
 }
 
 .ctsms-tagcloud-strength-5 {
-	cursor: pointer;
-	font-size: 135%;
-	padding: 1px !important;
+	font-size: 125%;
 }
 
 .ctsms-tagcloud-strength-6 {
-	cursor: pointer;
-	font-size: 150%;
-	padding: 1px !important;
+	font-size: 130%;
 }
 
 .ctsms-tagcloud-strength-7 {
-	cursor: pointer;
-	font-size: 165%;
-	padding: 1px !important;
+	font-size: 135%;
 }
 
 .ctsms-tagcloud-strength-8 {
-	cursor: pointer;
-	font-size: 180%;
-	padding: 1px !important;
+	font-size: 140%;
 }
 
 .ctsms-tagcloud-strength-9 {
-	cursor: pointer;
-	font-size: 195%;
-	padding: 1px !important;
+	font-size: 145%;
 }
 
 .ctsms-tagcloud-strength-10 {
-	cursor: pointer;
-	font-size: 210%;
-	padding: 1px !important;
+	font-size: 150%;
 }
