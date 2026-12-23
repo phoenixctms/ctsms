@@ -178,8 +178,7 @@ public class PasswordPolicy {
 		}
 		PasswordPolicy policy = new PasswordPolicy(Settings.getInt(SettingCodes.PASSWORD_MIN_LENGTH, Settings.Bundle.SETTINGS, DefaultSettings.MIN_LENGTH), maxLength,
 				characterSet);
-		policy.minLevenshteinDistance = Settings.getInt(SettingCodes.PASSWORD_MIN_LEVENSHTEIN_DISTANCE, Settings.Bundle.SETTINGS, DefaultSettings.MIN_LEVENSHTEIN_DISTANCE);
-		policy.distancePasswordHistory = Settings.getInt(SettingCodes.PASSWORD_DISTANCE_PASSWORD_HISTORY, Settings.Bundle.SETTINGS, DefaultSettings.DISTANCE_PASSWORD_HISTORY);
+		policy.passwordHistory = Settings.getInt(SettingCodes.PASSWORD_HISTORY, Settings.Bundle.SETTINGS, DefaultSettings.PASSWORD_HISTORY);
 		policy.adminIgnorePolicy = Settings.getBoolean(SettingCodes.PASSWORD_ADMIN_IGNORE_POLICY, Settings.Bundle.SETTINGS, DefaultSettings.ADMIN_IGNORE_POLICY);
 		return policy;
 	}
@@ -189,42 +188,8 @@ public class PasswordPolicy {
 				charactersToString(CHARACTER_CLASSES.get(characterClass)));
 	}
 
-	// http://en.wikibooks.org/wiki/Algorithm_Implementation/Strings/Levenshtein_distance
-	private static int getLevenshteinDistance(String a, String b) {
-		if (a == null && b == null) {
-			return 0;
-		} else if (a == null && b != null) {
-			return b.length();
-		} else if (a != null && b == null) {
-			return a.length();
-		} else {
-			int[][] distance = new int[a.length() + 1][b.length() + 1];
-			for (int i = 0; i <= a.length(); i++) {
-				distance[i][0] = i;
-			}
-			for (int j = 0; j <= b.length(); j++) {
-				distance[0][j] = j;
-			}
-			for (int i = 1; i <= a.length(); i++) {
-				for (int j = 1; j <= b.length(); j++) {
-					distance[i][j] = minimum(
-							distance[i - 1][j] + 1,
-							distance[i][j - 1] + 1,
-							distance[i - 1][j - 1]
-									+ ((a.charAt(i - 1) == b.charAt(j - 1)) ? 0
-											: 1));
-				}
-			}
-			return distance[a.length()][b.length()];
-		}
-	}
-
 	private static Character getRandomCharacter(Character[] characters, SecureRandom random) {
 		return characters[random.nextInt(characters.length)];
-	}
-
-	private static int minimum(int a, int b, int c) {
-		return Math.min(Math.min(a, b), c);
 	}
 
 	private int maxLength;
@@ -232,8 +197,7 @@ public class PasswordPolicy {
 	private int maxPossibleLength;
 	private int minRequiredLength;
 	private CharacterSet characterSet;
-	private int minLevenshteinDistance;
-	private int distancePasswordHistory; // <= 0 all
+	private int passwordHistory; // <= 0 none
 	private boolean adminIgnorePolicy;
 
 	public PasswordPolicy(int minLength, int maxLength, CharacterSet characterSet) {
@@ -251,28 +215,26 @@ public class PasswordPolicy {
 			this.minLength = minLength;
 			this.maxLength = maxLength;
 			this.characterSet = characterSet;
-			minLevenshteinDistance = 0;
-			distancePasswordHistory = 0;
+			passwordHistory = 0;
 			adminIgnorePolicy = false;
 		} else {
 			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.PASSWORD_INVALID_LENGTH_DEF, DefaultMessages.PASSWORD_INVALID_LENGTH_DEF, minLength, maxLength));
 		}
 	}
 
-	public void checkDistance(String passwordA, String passwordB) throws IllegalArgumentException {
-		if (getLevenshteinDistance(passwordA, passwordB) < minLevenshteinDistance) {
-			throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.PASSWORD_TOO_SIMILAR_TO_PREVIOUS_PASSWORDS,
-					DefaultMessages.PASSWORD_TOO_SIMILAR_TO_PREVIOUS_PASSWORDS, minLevenshteinDistance));
-		}
-	}
-
-	public void checkHistoryDistance(String plainNewPassword, Password lastPassword, String plainDepartmentPassword) throws Exception {
+	/**
+	 * Refuses a new password that is one of the last ones of the user (setting password_history, 0 for no check). Only
+	 * identical ones can be found, as passwords cannot be read back. Each earlier password is a slow derivation, about a
+	 * quarter of a second.
+	 */
+	public void checkHistory(String plainNewPassword, Password lastPassword) throws Exception {
 		Password previousPassword = lastPassword;
-		int passwordHistoryLength = 0;
-		while (previousPassword != null && (passwordHistoryLength < distancePasswordHistory || distancePasswordHistory < 0)) {
-			checkDistance(plainNewPassword, CryptoUtil.decryptPassword(previousPassword, plainDepartmentPassword));
+		for (int i = 0; previousPassword != null && i < passwordHistory; i++) {
+			if (CryptoUtil.checkPassword(previousPassword, plainNewPassword)) {
+				throw new IllegalArgumentException(
+						L10nUtil.getMessage(MessageCodes.PASSWORD_USED_BEFORE, DefaultMessages.PASSWORD_USED_BEFORE, passwordHistory));
+			}
 			previousPassword = previousPassword.getPreviousPassword();
-			passwordHistoryLength++;
 		}
 	}
 
@@ -321,7 +283,7 @@ public class PasswordPolicy {
 		policyVO.setMaxLength(this.maxLength);
 		policyVO.setMinRequiredLength(this.minRequiredLength);
 		policyVO.setMaxPossibleLength(this.maxPossibleLength);
-		policyVO.setDistancePasswordHistory(this.distancePasswordHistory);
+		policyVO.setPasswordHistory(this.passwordHistory);
 		policyVO.setAdminIgnorePolicy(this.adminIgnorePolicy);
 		ArrayList<CharacterClassVO> characterClassVOs = new ArrayList<CharacterClassVO>(characterSet.getCharacterClasses().size());
 		Iterator<CharacterClasses> it = characterSet.getCharacterClasses().iterator();
@@ -416,14 +378,9 @@ public class PasswordPolicy {
 						maxOccurrence, characterClassName));
 			}
 		}
-		if (distancePasswordHistory < 0) {
+		if (passwordHistory > 0) {
 			requirements.append("\n");
-			requirements.append(L10nUtil.getMessage(MessageCodes.PASSWORD_COMPLETE_PASSWORD_HISTORY_REQUIREMENT, DefaultMessages.PASSWORD_COMPLETE_PASSWORD_HISTORY_REQUIREMENT,
-					minLevenshteinDistance));
-		} else if (distancePasswordHistory > 0) {
-			requirements.append("\n");
-			requirements.append(L10nUtil.getMessage(MessageCodes.PASSWORD_DISTANCE_PASSWORD_HISTORY_REQUIREMENT, DefaultMessages.PASSWORD_DISTANCE_PASSWORD_HISTORY_REQUIREMENT,
-					minLevenshteinDistance, distancePasswordHistory));
+			requirements.append(L10nUtil.getMessage(MessageCodes.PASSWORD_HISTORY_REQUIREMENT, DefaultMessages.PASSWORD_HISTORY_REQUIREMENT, passwordHistory));
 		}
 		if (adminIgnorePolicy) {
 			requirements.append("\n");

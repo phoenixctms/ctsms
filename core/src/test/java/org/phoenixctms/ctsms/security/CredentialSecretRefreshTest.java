@@ -4,12 +4,14 @@
 package org.phoenixctms.ctsms.security;
 
 import java.io.IOException;
+import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.stream.Stream;
 
 import org.phoenixctms.ctsms.domain.Department;
+import org.phoenixctms.ctsms.domain.PasswordDao;
 import org.phoenixctms.ctsms.domain.User;
 import org.phoenixctms.ctsms.util.SecretStore;
 import org.testng.Assert;
@@ -33,6 +35,10 @@ public class CredentialSecretRefreshTest {
 		previousSecretsPath = System.getProperty(SecretStore.SECRETS_PATH_VARIABLE);
 		System.setProperty(SecretStore.SECRETS_PATH_VARIABLE, directory.toAbsolutePath().toString());
 		credentialSecretRefresh = new CredentialSecretRefresh();
+		AuthTokenManager authTokenManager = new AuthTokenManager();
+		// the users have no password row
+		authTokenManager.setPasswordDao((PasswordDao) Proxy.newProxyInstance(PasswordDao.class.getClassLoader(), new Class[] { PasswordDao.class }, (proxy, method, args) -> null));
+		credentialSecretRefresh.setAuthTokenManager(authTokenManager);
 	}
 
 	@AfterMethod

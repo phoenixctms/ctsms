@@ -1,0 +1,447 @@
+// This file is part of the Phoenix CTMS project (www.phoenixctms.org),
+// distributed under LGPL v2.1. Copyright (C) 2011 - 2026.
+//
+package org.phoenixctms.ctsms.security;
+
+import java.lang.reflect.Proxy;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.Date;
+import java.util.HashMap;
+
+import org.phoenixctms.ctsms.UserContext;
+import org.phoenixctms.ctsms.domain.AuthToken;
+import org.phoenixctms.ctsms.domain.AuthTokenDao;
+import org.phoenixctms.ctsms.domain.Department;
+import org.phoenixctms.ctsms.domain.Password;
+import org.phoenixctms.ctsms.domain.PasswordDao;
+import org.phoenixctms.ctsms.domain.User;
+import org.phoenixctms.ctsms.domain.UserDao;
+import org.phoenixctms.ctsms.enumeration.AuthenticationType;
+import org.phoenixctms.ctsms.exception.AuthenticationException;
+import org.phoenixctms.ctsms.util.AuthenticationExceptionCodes;
+import org.phoenixctms.ctsms.util.CommonUtil;
+import org.phoenixctms.ctsms.util.CoreUtil;
+import org.phoenixctms.ctsms.util.SecretStore;
+import org.phoenixctms.ctsms.vo.AuthenticationVO;
+import org.phoenixctms.ctsms.vo.UserInheritedVO;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.testng.Assert;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Test;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtBuilder;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+
+/**
+ * JWTs: what they carry, what is refused, and the logins with them.
+ */
+public class AuthTokenManagerTest {
+
+	private static final String USER_PASSWORD = CryptoUtil_keyDerivationTest.USER_PASSWORD;
+	private static final String DEPARTMENT_PASSWORD = CryptoUtil_keyDerivationTest.DEPARTMENT_PASSWORD;
+	private static final String METHOD = "org.phoenixctms.ctsms.service.shared.SelectionSetService.getAllDepartments";
+	private AuthTokenManager authTokenManager;
+	private Authenticator authenticator;
+	private Department department;
+	private User user;
+	private Password password;
+	private HashMap<Long, User> users;
+	private HashMap<Long, Password> lastPasswords;
+	private HashMap<String, AuthToken> authTokens;
+	private long ids;
+	private int touched;
+
+	@BeforeMethod
+	public void create() throws Exception {
+		CryptoUtil_keyDerivationTest.setBundles();
+		CoreUtil.clearUserContext();
+		DerivedKeyCache.configure(60000l, 100);
+		users = new HashMap<Long, User>();
+		lastPasswords = new HashMap<Long, Password>();
+		authTokens = new HashMap<String, AuthToken>();
+		ids = 1l;
+		touched = 0;
+		PasswordDao passwordDao = (PasswordDao) Proxy.newProxyInstance(PasswordDao.class.getClassLoader(), new Class[] { PasswordDao.class }, (proxy, method, args) -> {
+			switch (method.getName()) {
+				case "findLastPassword":
+					return lastPasswords.get(args[0]);
+				case "refresh":
+				case "update":
+					return null;
+				default:
+					throw new UnsupportedOperationException(method.getName());
+			}
+		});
+		AuthTokenDao authTokenDao = (AuthTokenDao) Proxy.newProxyInstance(AuthTokenDao.class.getClassLoader(), new Class[] { AuthTokenDao.class }, (proxy, method, args) -> {
+			switch (method.getName()) {
+				case "create":
+					AuthToken authToken = (AuthToken) args[0];
+					authToken.setId(ids++);
+					authTokens.put(authToken.getTokenHash(), authToken);
+					return authToken;
+				case "searchUniqueTokenHash":
+					return authTokens.get(args[0]);
+				case "load":
+					return authTokens.values().stream().filter(token -> token.getId().equals(args[0])).findFirst().orElse(null);
+				case "update":
+					touched++;
+					return null;
+				case "remove":
+					authTokens.remove(((AuthToken) args[0]).getTokenHash());
+					return null;
+				default:
+					throw new UnsupportedOperationException(method.getName());
+			}
+		});
+		UserDao userDao = (UserDao) Proxy.newProxyInstance(UserDao.class.getClassLoader(), new Class[] { UserDao.class }, (proxy, method, args) -> {
+			switch (method.getName()) {
+				case "searchUniqueName":
+					return users.values().stream().filter(user -> user.getName().equals(args[1])).findFirst().orElse(null);
+				case "load":
+					return users.get(args[0]);
+				case "refresh":
+					return null;
+				case "toUserInheritedVO":
+					UserInheritedVO inheritedUser = new UserInheritedVO();
+					inheritedUser.setLocked(false);
+					inheritedUser.setLockedUntrusted(false);
+					return inheritedUser;
+				default:
+					throw new UnsupportedOperationException(method.getName());
+			}
+		});
+		authTokenManager = new AuthTokenManager();
+		authTokenManager.setPasswordDao(passwordDao);
+		authTokenManager.setAuthTokenDao(authTokenDao);
+		authTokenManager.setTransactionManager((PlatformTransactionManager) Proxy.newProxyInstance(PlatformTransactionManager.class.getClassLoader(),
+				new Class[] { PlatformTransactionManager.class }, (proxy, method, args) -> null));
+		authenticator = new Authenticator();
+		authenticator.setPasswordDao(passwordDao);
+		authenticator.setUserDao(userDao);
+		authenticator.setAuthTokenManager(authTokenManager);
+		department = CryptoUtil_keyDerivationTest.currentDepartment(DEPARTMENT_PASSWORD, CryptoUtil.createRandomKey().getEncoded());
+		user = createUser();
+		password = lastPasswords.get(user.getId());
+	}
+
+	@AfterMethod
+	public void restore() {
+		CoreUtil.clearUserContext();
+		DerivedKeyCache.configure(null, null);
+	}
+
+	private User createUser() throws Exception {
+		User user = CryptoUtil_keyDerivationTest.user(department);
+		user.setAuthMethod(AuthenticationType.LOCAL);
+		users.put(user.getId(), user);
+		changePassword(user, USER_PASSWORD);
+		return user;
+	}
+
+	private Password changePassword(User user, String plainPassword) throws Exception {
+		Password password = CryptoUtil_keyDerivationTest.currentPassword(user, plainPassword, DEPARTMENT_PASSWORD, null);
+		password.setPreviousPassword(lastPasswords.get(user.getId()));
+		lastPasswords.put(user.getId(), password);
+		user.addPasswords(password);
+		return password;
+	}
+
+	private MasterKey masterKey(Password password) throws Exception {
+		return CryptoUtil.decryptMasterKey(password, CryptoUtil.getDepartmentPasswordKey(department, DEPARTMENT_PASSWORD));
+	}
+
+	private String issue(Password password, String audience, Long validityPeriodSecs) throws Exception {
+		return authTokenManager.issue(password, audience == null ? masterKey(password) : null, audience, validityPeriodSecs, "test");
+	}
+
+	private void assertRefused(String jwt, String reason) {
+		try {
+			authTokenManager.verify(jwt);
+		} catch (AuthenticationException e) {
+			Assert.assertEquals(e.getErrorCode(), AuthenticationExceptionCodes.INVALID_JWT);
+			if (reason != null) {
+				Assert.assertEquals(e.getCause().getMessage(), reason);
+			}
+			return;
+		}
+		Assert.fail("accepted");
+	}
+
+	private static String payload(String jwt) {
+		return new String(Base64.getUrlDecoder().decode(jwt.split("\\.")[1]), StandardCharsets.UTF_8);
+	}
+
+	private static String withPayload(String jwt, String payload) {
+		String[] parts = jwt.split("\\.");
+		return parts[0] + "." + Base64.getUrlEncoder().withoutPadding().encodeToString(payload.getBytes(StandardCharsets.UTF_8)) + "." + parts[2];
+	}
+
+	private JwtBuilder forge(Password password) {
+		return Jwts.builder().setSubject(Long.toString(password.getUser().getId())).claim("pid", Long.toString(password.getId()))
+				.setExpiration(new Date(System.currentTimeMillis() + 60000l));
+	}
+
+	private String authenticationError(String jwt, String realm, String serviceMethod) throws Exception {
+		CoreUtil.clearUserContext();
+		AuthenticationVO auth = new AuthenticationVO();
+		auth.setJwt(jwt);
+		auth.setRealm(realm);
+		auth.setHost("127.0.0.1");
+		try {
+			authenticator.authenticate(auth, false, serviceMethod);
+		} catch (AuthenticationException e) {
+			return e.getErrorCode();
+		}
+		Assert.assertNull(auth.getPassword());
+		return null;
+	}
+
+	@Test
+	public void testJwtCarriesNoPassword() throws Exception {
+		long derivations = CryptoUtil.getMasterKeyDerivationCount();
+		String jwt = issue(password, null, 60l);
+		String payload = payload(jwt);
+		Assert.assertFalse(payload.contains(USER_PASSWORD));
+		Assert.assertFalse(payload.contains(Base64.getUrlEncoder().withoutPadding().encodeToString(masterKey(password).getEncoded())));
+		Assert.assertEquals(new String(Base64.getUrlDecoder().decode(jwt.split("\\.")[0]), StandardCharsets.UTF_8), "{\"alg\":\"HS256\"}");
+		Assert.assertEquals(AuthTokenManager.getSubject(jwt), Long.toString(user.getId()));
+		Assert.assertEquals(AuthTokenManager.getUsername(jwt), user.getName());
+		Assert.assertTrue(AuthTokenManager.isExpiring(jwt));
+		Assert.assertTrue(authTokens.isEmpty());
+		AuthTokenManager.Login login = authTokenManager.verify(jwt);
+		Assert.assertSame(login.getUser(), user);
+		Assert.assertEquals(login.getKeys().getDepartmentPasswordKey(password, null, department).getPlainPassword(), DEPARTMENT_PASSWORD);
+		Assert.assertEquals(CryptoUtil.getMasterKeyDerivationCount(), derivations);
+	}
+
+	@Test
+	public void testTamperedJwtsAreRefused() throws Exception {
+		String jwt = issue(password, null, 60l);
+		Password other = lastPasswords.get(createUser().getId());
+		assertRefused(null, null);
+		assertRefused("", null);
+		assertRefused("x", null);
+		String[] parts = jwt.split("\\.");
+		assertRefused(parts[0] + "." + parts[1] + ".", null);
+		assertRefused(withPayload(jwt, payload(jwt).replace("\"exp\":", "\"exp\":9")), null);
+		// another user, or another row
+		assertRefused(withPayload(jwt, payload(jwt).replace("\"sub\":\"" + user.getId(), "\"sub\":\"" + other.getUser().getId())), "not of the last password of the user");
+		assertRefused(withPayload(jwt, payload(jwt).replace("\"sub\":\"" + user.getId(), "\"sub\":\"" + other.getUser().getId())
+				.replace("\"pid\":\"" + password.getId(), "\"pid\":\"" + other.getId())), null);
+		// not signed
+		assertRefused(forge(password).claim("key", "x").compact(), null);
+		// signed with the key itself or another one
+		assertRefused(forge(password).signWith(new javax.crypto.spec.SecretKeySpec(password.getTokenKey(), "HmacSHA256"), SignatureAlgorithm.HS256).compact(), null);
+		assertRefused(forge(password).signWith(CryptoUtil.createTokenSignatureKey(other.getTokenKey()), SignatureAlgorithm.HS256).compact(), null);
+		// expired
+		assertRefused(issue(password, null, -1l), null);
+	}
+
+	@Test
+	public void testJwtWithoutPassingKeyIsRefused() throws Exception {
+		java.security.Key signatureKey = CryptoUtil.createTokenSignatureKey(password.getTokenKey());
+		assertRefused(forge(password).signWith(signatureKey, SignatureAlgorithm.HS256).compact(), "no key of the password");
+		assertRefused(forge(password).claim("key", "").signWith(signatureKey, SignatureAlgorithm.HS256).compact(), null);
+		assertRefused(forge(password).setAudience("other").signWith(signatureKey, SignatureAlgorithm.HS256).compact(), "unknown audience");
+		// the key of the same user in another row, encrypted with the same token key: bound to the row
+		Password next = changePassword(user, USER_PASSWORD);
+		next.setTokenKey(password.getTokenKey());
+		String key = Base64.getUrlEncoder().withoutPadding().encodeToString(CryptoUtil.encryptTokenPasswordKey(password, masterKey(password)));
+		assertRefused(forge(next).claim("key", key).signWith(signatureKey, SignatureAlgorithm.HS256).compact(), null);
+		// a key that is not the one of the password is not even issued
+		Assert.assertThrows(IllegalArgumentException.class, () -> CryptoUtil.encryptTokenPasswordKey(next, masterKey(password)));
+		Assert.assertThrows(IllegalArgumentException.class, () -> authTokenManager.issue(next, null, null, 60l, null));
+	}
+
+	@Test
+	public void testJwtWithoutExpiryEndsWithItsRow() throws Exception {
+		String jwt = issue(password, null, null);
+		String calendarJwt = issue(password, CommonUtil.DUTYROSTER_ICS_REALM, null);
+		Assert.assertFalse(AuthTokenManager.isExpiring(jwt));
+		Assert.assertEquals(authTokens.size(), 2);
+		AuthTokenManager.Login login = authTokenManager.verify(jwt);
+		Assert.assertEquals(login.getAuthToken().getDescription(), "test");
+		Assert.assertTrue(authTokenManager.isRegistered(jwt, user));
+		Assert.assertFalse(authTokenManager.isRegistered(jwt, createUser()));
+		// the use is noted once an hour
+		authTokenManager.touch(login.getAuthToken(), "10.0.0.1");
+		authTokenManager.touch(login.getAuthToken(), "10.0.0.2");
+		Assert.assertEquals(touched, 1);
+		Assert.assertEquals(login.getAuthToken().getLastUsedHost(), "10.0.0.1");
+		authTokenManager.remove(login.getAuthToken());
+		assertRefused(jwt, "revoked");
+		Assert.assertFalse(authTokenManager.isRegistered(jwt, user));
+		// the others go on
+		Assert.assertEquals(authTokenManager.verify(calendarJwt).getAudience(), CommonUtil.DUTYROSTER_ICS_REALM);
+		// without the row a JWT that never expires cannot be made up
+		assertRefused(Jwts.builder().setSubject(Long.toString(user.getId())).claim("pid", Long.toString(password.getId()))
+				.setAudience(CommonUtil.DUTYROSTER_ICS_REALM).signWith(CryptoUtil.createTokenSignatureKey(password.getTokenKey()), SignatureAlgorithm.HS256).compact(), "revoked");
+	}
+
+	@Test
+	public void testPasswordChangeEndsAllJwts() throws Exception {
+		String[] jwts = new String[] { issue(password, null, 60l), issue(password, null, null), issue(password, CommonUtil.DUTYROSTER_ICS_REALM, null) };
+		// also with the same password again
+		Password next = changePassword(user, USER_PASSWORD);
+		authTokenManager.removePrevious(next);
+		Assert.assertTrue(authTokens.isEmpty());
+		for (String jwt : jwts) {
+			assertRefused(jwt, "not of the last password of the user");
+		}
+	}
+
+	@Test
+	public void testDepartmentPasswordChangeKeepsJwts() throws Exception {
+		String jwt = issue(password, null, null);
+		DepartmentPasswordKey oldKey = CryptoUtil.getDepartmentPasswordKey(department, DEPARTMENT_PASSWORD);
+		DepartmentPasswordKey newKey = CryptoUtil.encryptDepartmentKey(department, CryptoUtil.decryptDepartmentKey(department, oldKey), "a new department password");
+		CryptoUtil.reEncryptPasswords(password, oldKey, newKey);
+		Assert.assertEquals(authTokenManager.verify(jwt).getKeys().getDepartmentPasswordKey(password, null, department).getPlainPassword(), "a new department password");
+	}
+
+	@Test
+	public void testRowWithoutTokenKeyGetsOne() throws Exception {
+		String jwt = issue(password, null, 60l);
+		password.setTokenKey(null);
+		assertRefused(jwt, "no JWT was issued for the password");
+		jwt = issue(password, null, 60l);
+		Assert.assertEquals(password.getTokenKey().length, 32);
+		byte[] tokenKey = password.getTokenKey();
+		authTokenManager.verify(jwt);
+		issue(password, null, 60l);
+		Assert.assertSame(password.getTokenKey(), tokenKey);
+	}
+
+	@Test
+	public void testLoginWithJwt() throws Exception {
+		long derivations = CryptoUtil.getMasterKeyDerivationCount();
+		String jwt = issue(password, null, null);
+		// neither the directory nor the OpenID provider is asked
+		for (AuthenticationType method : Arrays.asList(AuthenticationType.LOCAL, AuthenticationType.LDAP)) {
+			user.setAuthMethod(method);
+			Assert.assertNull(authenticationError(jwt, null, METHOD));
+			UserContext userContext = CoreUtil.getUserContext();
+			Assert.assertSame(userContext.getUser(), user);
+			Assert.assertNull(userContext.getPlainPassword());
+			Assert.assertEquals(userContext.getPlainDepartmentPassword(), DEPARTMENT_PASSWORD);
+			// a JWT gets none that lasts: longer ones are cut, not refused
+			long max = AuthTokenManager.getJobValidityPeriodSecs();
+			for (Long validityPeriodSecs : Arrays.asList(null, Long.MAX_VALUE, max * 2l)) {
+				String issued = authenticator.issueJwt(validityPeriodSecs, null);
+				Date expiration = Jwts.parserBuilder().setSigningKey(CryptoUtil.createTokenSignatureKey(password.getTokenKey())).build().parseClaimsJws(issued).getBody()
+						.getExpiration();
+				Assert.assertTrue(expiration.getTime() <= System.currentTimeMillis() + max * 1000l);
+				authTokenManager.verify(issued);
+			}
+			Claims claims = Jwts.parserBuilder().setSigningKey(CryptoUtil.createTokenSignatureKey(password.getTokenKey())).build()
+					.parseClaimsJws(authenticator.issueJwt(10l, null)).getBody();
+			Assert.assertTrue(claims.getExpiration().getTime() <= System.currentTimeMillis() + 10000l);
+			Assert.assertNotNull(AuthTokenManager.getSubject(authenticator.issueJobJwt()));
+		}
+		Assert.assertEquals(authTokens.size(), 1);
+		Assert.assertEquals(CryptoUtil.getMasterKeyDerivationCount(), derivations);
+	}
+
+	@Test
+	public void testLoginWithJwtOfAnAudience() throws Exception {
+		String jwt = issue(password, CommonUtil.DUTYROSTER_ICS_REALM, null);
+		String icsMethod = "org.phoenixctms.ctsms.service.trial.TrialService.getDutyRosterInterval";
+		Assert.assertNull(AuthTokenManager.getUsername("x"));
+		Assert.assertFalse(payload(jwt).contains("\"key\""));
+		// for no other method, whatever realm the call names
+		Assert.assertNotNull(authenticationError(jwt, null, METHOD));
+		Assert.assertNotNull(authenticationError(jwt, CommonUtil.DUTYROSTER_ICS_REALM, METHOD));
+		Assert.assertNull(authenticationError(jwt, CommonUtil.DUTYROSTER_ICS_REALM, icsMethod));
+		// a call that needs a key fails clearly
+		UserContext userContext = CoreUtil.getUserContext();
+		for (int i = 0; i < 2; i++) {
+			try {
+				if (i == 0) {
+					userContext.getDepartmentKey();
+				} else {
+					userContext.getPlainDepartmentPassword();
+				}
+				Assert.fail("a key without a password");
+			} catch (AuthenticationException e) {
+				Assert.assertEquals(e.getErrorCode(), AuthenticationExceptionCodes.JWT_WITHOUT_KEY);
+			}
+		}
+		// the JWTs of the format of before
+		String outdated = Jwts.builder().setSubject(Long.toString(user.getId())).claim("username", user.getName()).setHeaderParam("pwd", "x")
+				.signWith(CryptoUtil.createTokenSignatureKey(password.getTokenKey()), SignatureAlgorithm.HS256).compact();
+		Assert.assertEquals(authenticationError(outdated, null, METHOD), AuthenticationExceptionCodes.INVALID_JWT);
+	}
+
+	/**
+	 * The secrets with JWTs: a password change replaces them, except revoked ones, the crypto upgrade those of the format
+	 * of before.
+	 */
+	@Test
+	public void testCredentialSecrets() throws Exception {
+		Path directory = Files.createTempDirectory("ctsms-secrets");
+		String previousSecretsPath = System.getProperty(SecretStore.SECRETS_PATH_VARIABLE);
+		System.setProperty(SecretStore.SECRETS_PATH_VARIABLE, directory.toAbsolutePath().toString());
+		try {
+			CredentialSecretRefresh refresh = new CredentialSecretRefresh();
+			refresh.setAuthTokenManager(authTokenManager);
+			String outdated = Jwts.builder().setSubject(Long.toString(user.getId())).claim("username", user.getName())
+					.setIssuer(org.phoenixctms.ctsms.util.Settings.getInstanceName()).setHeaderParam("pwd", "x")
+					.signWith(CryptoUtil.createTokenSignatureKey(password.getTokenKey()), SignatureAlgorithm.HS256).compact();
+			String revoked = issue(password, null, null);
+			authTokenManager.remove(authTokenManager.verify(revoked).getAuthToken());
+			SecretStore.setSecret("cron/a", "# cron\njwt=" + outdated + "\n");
+			SecretStore.setSecret("cron/b", "jwt=" + issue(password, CommonUtil.QUERY_TEXT_REALM, null) + "\n");
+			SecretStore.setSecret("cron/c", "jwt=" + revoked + "\n");
+			SecretStore.setSecret("cron/d", "jwt=" + issue(password, null, 60l) + "\n");
+			String[] before = new String[] { null, SecretStore.getSecret("cron/b"), SecretStore.getSecret("cron/c"), SecretStore.getSecret("cron/d") };
+			ArrayList<String> unreadable = new ArrayList<String>();
+			Assert.assertEquals(CredentialSecretRefresh.getJwtSecrets(unreadable).get(user.getId()).size(), 4);
+			Assert.assertTrue(unreadable.isEmpty());
+			Assert.assertNotNull(refresh.getJwtSecretError("cron/a"));
+			// the crypto upgrade
+			DepartmentPasswordKey key = CryptoUtil.getDepartmentPasswordKey(department, DEPARTMENT_PASSWORD);
+			refresh.replaceOutdatedJwts(user, key, CredentialSecretRefresh.getJwtSecrets(unreadable).get(user.getId()));
+			Assert.assertNull(refresh.getJwtSecretError("cron/a"));
+			Assert.assertTrue(SecretStore.getSecret("cron/a").startsWith("# cron\n"));
+			String upgraded = SecretStore.getSecret("cron/a");
+			Assert.assertEquals(SecretStore.getSecret("cron/b"), before[1]);
+			Assert.assertEquals(SecretStore.getSecret("cron/c"), before[2]);
+			Assert.assertEquals(refresh.getJwtSecretError("cron/c"), "revoked");
+			Assert.assertNull(refresh.getJwtSecretError("cron/d"));
+			// a second run changes nothing
+			refresh.replaceOutdatedJwts(user, key, CredentialSecretRefresh.getJwtSecrets(unreadable).get(user.getId()));
+			Assert.assertEquals(SecretStore.getSecret("cron/a"), upgraded);
+			Assert.assertEquals(authTokens.size(), 2);
+			// a password change
+			changePassword(user, "the new password");
+			refresh.afterUserPasswordChange(user, "the new password", DEPARTMENT_PASSWORD, null);
+			Assert.assertNull(refresh.getJwtSecretError("cron/a"));
+			Assert.assertNull(refresh.getJwtSecretError("cron/b"));
+			Assert.assertEquals(AuthTokenManager.getJwtAudience(SecretStore.getSecret("cron/b").substring("jwt=".length())), CommonUtil.QUERY_TEXT_REALM);
+			Assert.assertEquals(SecretStore.getSecret("cron/c"), before[2]);
+			Assert.assertEquals(SecretStore.getSecret("cron/d"), before[3]);
+			Assert.assertEquals(authTokens.size(), 2);
+			for (AuthToken authToken : authTokens.values()) {
+				Assert.assertSame(authToken.getPassword(), lastPasswords.get(user.getId()));
+				Assert.assertTrue(authToken.getDescription().startsWith("cron/"));
+			}
+		} finally {
+			if (previousSecretsPath != null) {
+				System.setProperty(SecretStore.SECRETS_PATH_VARIABLE, previousSecretsPath);
+			} else {
+				System.clearProperty(SecretStore.SECRETS_PATH_VARIABLE);
+			}
+			try (java.util.stream.Stream<Path> files = Files.walk(directory)) {
+				files.sorted(java.util.Comparator.reverseOrder()).forEach(file -> file.toFile().delete());
+			}
+		}
+	}
+}

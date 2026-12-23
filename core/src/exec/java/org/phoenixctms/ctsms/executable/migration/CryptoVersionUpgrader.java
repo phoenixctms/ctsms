@@ -50,10 +50,13 @@ import org.springframework.transaction.support.DefaultTransactionDefinition;
  * <li>the signatures of former modules, which are made of encrypted values, by those of the current ones: see
  * {@link SignatureUpgrader}. If one cannot be recreated the task ends here with an error</li>
  * <li>the encrypted values of the database and their search hashes in one pass, see {@link EncryptedValueUpgrader}</li>
+ * <li>the credential secrets with a JWT of the format of before, which is not accepted any more, get a new one. The secrets
+ * whose JWT is not accepted at the end are listed: they need dbtool -cjwt</li>
  * </ol>
- * JWTs issued before end with a new key pair. The first step stores the department keys, the private keys of the users and all their passwords (the current one and the earlier
- * ones, with their authenticator secrets) in the current crypto version (see CryptoUtil.CRYPTO_VERSION). The users'
- * passwords are not needed: the department password opens all of them, and it is read from the secret store. Without
+ * The first step stores the department keys, the private keys of the users and all their passwords (the current one and the earlier
+ * ones, with their authenticator secrets) in the current crypto version (see CryptoUtil.CRYPTO_VERSION and
+ * PASSWORD_CRYPTO_VERSION), and gives them a token key. The users do not have to type their passwords: the department
+ * password opens what is stored of them, and it is read from the secret store. Without
  * this task a password is stored again when its user logs in, the earlier passwords of a user never.
  * <p>
  * It runs while the system is in use. Each user is a transaction of its own, so a run that is stopped goes on where it
@@ -88,6 +91,8 @@ public class CryptoVersionUpgrader {
 	private EncryptedValueUpgrader encryptedValueUpgrader;
 	@Autowired
 	private SignatureUpgrader signatureUpgrader;
+	@Autowired
+	private CredentialSecretRefresh credentialSecretRefresh;
 	private JobOutput jobOutput;
 
 	public CryptoVersionUpgrader() {
@@ -118,7 +123,7 @@ public class CryptoVersionUpgrader {
 	public long upgrade(String departmentL10nKey, String plainDepartmentPassword, boolean removeChangedSignatures) throws Exception {
 		checkArguments(departmentL10nKey, plainDepartmentPassword);
 		int threads = configureThreads();
-		jobOutput.println("crypto version: " + CryptoUtil.CRYPTO_VERSION);
+		jobOutput.println("crypto version: " + CryptoUtil.CRYPTO_VERSION + ", of passwords: " + CryptoUtil.PASSWORD_CRYPTO_VERSION);
 		ArrayList<Long> departmentIds = getDepartmentIds(departmentL10nKey);
 		long updated = 0l;
 		// of the departments whose password is at hand
@@ -139,6 +144,7 @@ public class CryptoVersionUpgrader {
 			updated += signatureUpgrader.upgrade(new SignatureUpgrader.DepartmentKeys(departmentKeys, passwordKeys),
 					CommonUtil.isEmptyString(departmentL10nKey) ? null : departmentIds.get(0), removeChangedSignatures, executor);
 			updated += encryptedValueUpgrader.upgrade(departmentKeys, executor);
+			replaceJwtSecrets(departmentIds, passwordKeys);
 		} finally {
 			executor.shutdownNow();
 			executor.awaitTermination(1, TimeUnit.HOURS);
@@ -355,7 +361,7 @@ public class CryptoVersionUpgrader {
 				continue;
 			}
 			// the stored password has to be the one the user logs in with, or the upgrade would change that:
-			if (!CryptoUtil.checkPassword(password, CryptoUtil.decryptPassword(password, key))) {
+			if (!CryptoUtil.checkStoredPassword(password, key)) {
 				jobOutput.println("user " + user.getName() + ": password id " + password.getId()
 						+ " differs from the password stored for the department, not upgraded (it is upgraded when the user logs in)");
 				continue;
@@ -371,9 +377,66 @@ public class CryptoVersionUpgrader {
 		return result;
 	}
 
+	/**
+	 * The credential secrets with a JWT, e.g. of the cron users. Last: everything the users decrypt is stored again by then.
+	 */
+	private void replaceJwtSecrets(List<Long> departmentIds, Map<Long, DepartmentPasswordKey> passwordKeys) throws Exception {
+		if (!CredentialSecretRefresh.isSecretStoreAvailable()) {
+			jobOutput.println("no secrets directory, no credential secrets with a JWT");
+			return;
+		}
+		ArrayList<String> unreadable = new ArrayList<String>();
+		long accepted = 0l;
+		long notAccepted = 0l;
+		Iterator<Map.Entry<Long, List<String>>> it = CredentialSecretRefresh.getJwtSecrets(unreadable).entrySet().iterator();
+		while (it.hasNext()) {
+			Map.Entry<Long, List<String>> secrets = it.next();
+			Long userId = secrets.getKey();
+			boolean[] skipped = new boolean[1];
+			try {
+				inTransaction(() -> {
+					User user = userDao.load(userId, LockMode.PESSIMISTIC_WRITE);
+					if (user == null) {
+						return null;
+					}
+					Long departmentId = user.getDepartment().getId();
+					skipped[0] = !departmentIds.contains(departmentId);
+					DepartmentPasswordKey key = passwordKeys.get(departmentId);
+					if (key != null && passwordDao.findLastPassword(userId) != null) {
+						credentialSecretRefresh.replaceOutdatedJwts(user, key, secrets.getValue());
+					}
+					return null;
+				});
+			} catch (Exception e) {
+				jobOutput.println("user id " + userId + ": no new JWTs: " + e);
+			}
+			if (skipped[0]) {
+				// only one department is upgraded, and it is not the one of the user
+				continue;
+			}
+			Iterator<String> namesIt = secrets.getValue().iterator();
+			while (namesIt.hasNext()) {
+				String name = namesIt.next();
+				String error = inTransaction(() -> credentialSecretRefresh.getJwtSecretError(name));
+				if (error == null) {
+					accepted++;
+				} else {
+					notAccepted++;
+					jobOutput.println("secret " + name + " (user id " + userId + "): its JWT is NOT accepted (" + error + "), create it again with -"
+							+ DBToolOptions.CREATE_JWT_SECRET_OPT);
+				}
+			}
+		}
+		Iterator<String> unreadableIt = unreadable.iterator();
+		while (unreadableIt.hasNext()) {
+			jobOutput.println("secret " + unreadableIt.next() + " could not be read, not checked for a JWT");
+		}
+		jobOutput.println("credential secrets with a JWT: " + accepted + " accepted, " + notAccepted + " not accepted");
+	}
+
 	private void printLegacyRows(List<Long> departmentIds) throws Exception {
 		inTransaction(() -> {
-			jobOutput.println("legacy rows left (crypto version below " + CryptoUtil.CRYPTO_VERSION + "):");
+			jobOutput.println("legacy rows left (crypto version below " + CryptoUtil.CRYPTO_VERSION + ", passwords below " + CryptoUtil.PASSWORD_CRYPTO_VERSION + "):");
 			long total = 0l;
 			Iterator<Long> it = departmentIds.iterator();
 			while (it.hasNext()) {

@@ -132,8 +132,8 @@ public class DepartmentManager {
 
 	public void changeDepartmentPassword(AuthenticationVO auth, String plainNewDepartmentPassword, String secretName) throws Exception { // for password mutation job?
 		checkDepartmentPasswordSecret(secretName);
-		jobOutput.println("user: " + auth.getUsername());
 		String l10nKey = authenticate(transactionManager, authenticator, auth);
+		jobOutput.println("user: " + CoreUtil.getUser().getName());
 		Department department = CoreUtil.getUser().getDepartment();
 		jobOutput.println("department l10n key: " + l10nKey);
 		toolsService.changeDepartmentPassword(department.getId(), plainNewDepartmentPassword, CoreUtil.getUserContext().getPlainDepartmentPassword());
@@ -213,13 +213,13 @@ public class DepartmentManager {
 	/**
 	 * Authenticates the user and stores a non-expiring JWT of it in the secret store, so cron lines
 	 * and the job dispatcher can authenticate with -as <secret name> instead of a plain password.
-	 * The JWT stops working when the user's password changes or the user is locked.
+	 * The JWT stops working when the user's password changes, the user is locked or the JWT is revoked.
 	 */
 	public void createJwtSecret(AuthenticationVO auth, String secretName) throws Exception {
 		SecretStore.checkName(secretName);
 		jobOutput.println("user: " + auth.getUsername());
 		// validity null: the JWT does not expire
-		SecretStore.setSecret(secretName, CoreUtil.CREDENTIAL_SECRET_JWT_KEY + "=" + toolsService.issueJwt(auth, null) + "\n");
+		SecretStore.setSecret(secretName, CoreUtil.CREDENTIAL_SECRET_JWT_KEY + "=" + toolsService.issueJwt(auth, null, secretName) + "\n");
 		jobOutput.println("JWT stored as secret " + secretName);
 	}
 

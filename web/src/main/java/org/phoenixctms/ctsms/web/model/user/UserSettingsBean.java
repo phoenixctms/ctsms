@@ -307,13 +307,21 @@ public class UserSettingsBean extends UserSettingsBeanBase {
 	}
 
 	public boolean isShowGoogleCalendarUrl() {
-		return WebUtil.isShowDutyRosterGoogleCalendarUrl() && !CommonUtil.isEmptyString(getGoogleCalendarIcsUrl());
+		return WebUtil.isShowDutyRosterGoogleCalendarUrl();
+	}
+
+	/**
+	 * The link holds a token that does not expire, so it is made on demand and not with every page.
+	 */
+	public void createGoogleCalendarIcsUrl() {
+		googleCalendarIcsUrl = WebUtil.getDutyRosterGoogleCalendarIcsUrl();
+	}
+
+	public boolean isGoogleCalendarIcsUrlCreated() {
+		return !CommonUtil.isEmptyString(googleCalendarIcsUrl);
 	}
 
 	public String getGoogleCalendarIcsUrl() {
-		if (googleCalendarIcsUrl == null) {
-			googleCalendarIcsUrl = WebUtil.getDutyRosterGoogleCalendarIcsUrl();
-		}
 		return googleCalendarIcsUrl;
 	}
 }

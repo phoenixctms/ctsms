@@ -87,8 +87,7 @@ public interface SettingCodes {
 	public static final String PASSWORD_MAX_WHITESPACES = "password_max_whitespaces";
 	public static final String PASSWORD_MAX_ALT_SYMBOLS = "password_max_alt_symbols";
 	public static final String PASSWORD_MAX_SYMBOLS = "password_max_symbols";
-	public static final String PASSWORD_MIN_LEVENSHTEIN_DISTANCE = "password_min_levenshtein_distance";
-	public static final String PASSWORD_DISTANCE_PASSWORD_HISTORY = "password_distance_password_history";
+	public static final String PASSWORD_HISTORY = "password_history";
 	public static final String PASSWORD_ADMIN_IGNORE_POLICY = "password_admin_ignore_policy";
 	public static final String DEPARTMENT_PASSWORD_MIN_LENGTH = "department_password_min_length";
 	public static final String DEPARTMENT_PASSWORD_MAX_LENGTH = "department_password_max_length";

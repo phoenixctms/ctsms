@@ -13,6 +13,7 @@ import java.util.regex.Pattern;
 
 import org.phoenixctms.ctsms.compare.EntityPositionComparator;
 import org.phoenixctms.ctsms.compare.VOPositionComparator;
+import org.phoenixctms.ctsms.domain.AuthTokenDao;
 import org.phoenixctms.ctsms.domain.BankAccountDao;
 import org.phoenixctms.ctsms.domain.Course;
 import org.phoenixctms.ctsms.domain.CourseDao;
@@ -327,6 +328,7 @@ public class AuthorisationInterceptor implements MethodBeforeAdvice {
 	private MoneyTransferDao moneyTransferDao;
 	private UserPermissionProfileDao userPermissionProfileDao;
 	private TrustedDeviceDao trustedDeviceDao;
+	private AuthTokenDao authTokenDao;
 	private DiagnosisDao diagnosisDao;
 	private MedicationDao medicationDao;
 	private ProcedureDao procedureDao;
@@ -1300,6 +1302,10 @@ public class AuthorisationInterceptor implements MethodBeforeAdvice {
 		this.userPermissionProfileDao = userPermissionProfileDao;
 	}
 
+	public void setAuthTokenDao(AuthTokenDao authTokenDao) {
+		this.authTokenDao = authTokenDao;
+	}
+
 	public void setTrustedDeviceDao(TrustedDeviceDao trustedDeviceDao) {
 		this.trustedDeviceDao = trustedDeviceDao;
 	}
@@ -1547,6 +1553,14 @@ public class AuthorisationInterceptor implements MethodBeforeAdvice {
 				case TRUSTED_DEVICE_ID_TO_USER_ID:
 					if (parameterValue != null) {
 						Password password = CheckIDUtil.checkTrustedDeviceId((Long) parameterValue, trustedDeviceDao).getPassword();
+						if (password != null && password.getUser() != null) {
+							return password.getUser().getId();
+						}
+					}
+					return null;
+				case AUTH_TOKEN_ID_TO_USER_ID:
+					if (parameterValue != null) {
+						Password password = CheckIDUtil.checkAuthTokenId((Long) parameterValue, authTokenDao).getPassword();
 						if (password != null && password.getUser() != null) {
 							return password.getUser().getId();
 						}

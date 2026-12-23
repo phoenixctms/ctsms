@@ -69,13 +69,12 @@ public interface MessageCodes {
 	public final static String PASSWORD_TOO_FEW_OCCURRENCES = "password_too_few_occurrences";
 	public final static String PASSWORD_TOO_MANY_OCCURRENCES = "password_too_many_occurrences";
 	public final static String PASSWORD_INVALID_CHAR_FOUND = "password_invalid_char_found";
-	public final static String PASSWORD_TOO_SIMILAR_TO_PREVIOUS_PASSWORDS = "password_too_similar_to_previous_passwords";
+	public final static String PASSWORD_USED_BEFORE = "password_used_before";
 	public final static String PASSWORD_MIN_LENGTH_REQUIREMENT = "password_min_length_requirement";
 	public final static String PASSWORD_MAX_LENGTH_REQUIREMENT = "password_max_length_requirement";
 	public final static String PASSWORD_CHARACTER_CLASS_MIN_REQUIREMENT = "password_character_class_min_requirement";
 	public final static String PASSWORD_CHARACTER_CLASS_MAX_REQUIREMENT = "password_character_class_max_requirement";
-	public final static String PASSWORD_COMPLETE_PASSWORD_HISTORY_REQUIREMENT = "password_complete_password_history_requirement";
-	public final static String PASSWORD_DISTANCE_PASSWORD_HISTORY_REQUIREMENT = "password_distance_password_history_requirement";
+	public final static String PASSWORD_HISTORY_REQUIREMENT = "password_history_requirement";
 	public final static String PASSWORD_ADMIN_IGNORE_POLICY_REQUIREMENT = "password_admin_ignore_policy";
 	public final static String PASSWORD_INVALID_LENGTH_DEF = "password_invalid_length_def";
 	public final static String PASSWORD_INVALID_CHARSET_OCCURRENCE_DEF = "password_invalid_charset_occurrence_def";
@@ -92,6 +91,7 @@ public interface MessageCodes {
 	public static final String UNSUPPORTED_SERVICE_METHOD_PARAMETER_TRANSFORMATION = "unsupported_service_method_parameter_transformation";
 	public static final String UNSUPPORTED_SERVICE_METHOD_PARAMETER_OVERRIDE = "unsupported_service_method_parameter_override";
 	public static final String UNSUPPORTED_AUTHENTICATION_TYPE = "unsupported_authentication_type";
+	public static final String CALENDAR_LINK_TOKEN_DESCRIPTION = "calendar_link_token_description";
 	public static final String UNSUPPORTED_CRYPTO_VERSION = "unsupported_crypto_version";
 	public static final String CRYPTO_UPGRADE_DEPARTMENT_PASSWORD_WRONG = "crypto_upgrade_department_password_wrong";
 	public static final String PASSWORD_CHECK_BUSY = "password_check_busy";

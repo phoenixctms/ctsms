@@ -303,6 +303,19 @@
 			ref="passwordUnlockDao" />
 	</bean>
 	<bean
+		id="authTokenManager"
+		class="org.phoenixctms.ctsms.security.AuthTokenManager">
+		<property
+			name="passwordDao"
+			ref="passwordDao" />
+		<property
+			name="authTokenDao"
+			ref="authTokenDao" />
+		<property
+			name="transactionManager"
+			ref="transactionManager" />
+	</bean>
+	<bean
 		id="authenticator"
 		class="org.phoenixctms.ctsms.security.Authenticator">
 		<property
@@ -314,6 +327,9 @@
 		<property
 			name="passwordUnlocker"
 			ref="passwordUnlocker" />
+		<property
+			name="authTokenManager"
+			ref="authTokenManager" />
 		<property
 			name="credentialSecretRefresh"
 			ref="credentialSecretRefresh" />
@@ -825,6 +841,9 @@
 			name="trustedDeviceDao"
 			ref="trustedDeviceDao" />
 		<property
+			name="authTokenDao"
+			ref="authTokenDao" />
+		<property
 			name="diagnosisDao"
 			ref="diagnosisDao" />
 		<property
@@ -1255,6 +1274,9 @@
 	<bean
 		id="credentialSecretRefresh"
 		class="org.phoenixctms.ctsms.security.CredentialSecretRefresh">
+		<property
+			name="authTokenManager"
+			ref="authTokenManager" />
 		<property
 			name="transactionManager"
 			ref="transactionManager" />

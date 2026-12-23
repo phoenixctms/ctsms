@@ -349,6 +349,8 @@ public interface SystemMessageCodes {
 	public final static String SUCCESSFUL_LOGON = "successful_logon";
 	public final static String TRUSTED_DEVICE_ADDED = "trusted_device_added";
 	public final static String TRUSTED_DEVICE_REMOVED = "trusted_device_removed";
+	public final static String AUTH_TOKEN_ADDED = "auth_token_added";
+	public final static String AUTH_TOKEN_REMOVED = "auth_token_removed";
 	public final static String PASSWORD_CREATED = "password_created";
 	public final static String LOCAL_PASSWORD_CREATED = "local_password_created";
 	public final static String CREDENTIAL_SECRET_UPDATED = "credential_secret_updated";

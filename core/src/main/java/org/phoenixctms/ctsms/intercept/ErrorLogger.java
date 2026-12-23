@@ -18,6 +18,7 @@ import org.phoenixctms.ctsms.enumeration.ExceptionType;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
+import org.phoenixctms.ctsms.security.AuthTokenManager;
 import org.phoenixctms.ctsms.service.proband.ProbandService;
 import org.phoenixctms.ctsms.service.shared.DepartmentService;
 import org.phoenixctms.ctsms.service.shared.SearchService;
@@ -61,7 +62,6 @@ public class ErrorLogger implements ThrowsAdvice {
 		addProtectedParameters(ToolsService.class, "addUser", 3, 2);
 		addProtectedParameters(ToolsService.class, "changeDepartmentPassword", 3, 1, 2);
 		addProtectedParameters(ToolsService.class, "getOidcToken", 2, 1);
-		addProtectedParameters(ToolsService.class, "verifyJwt", 1, 0);
 		addProtectedParameters(UserService.class, "addUser", 6, 2);
 		addProtectedParameters(UserService.class, "adminSetPassword", 6, 3);
 		addProtectedParameters(UserService.class, "getOTPRegistrationInfo", 3, 2);
@@ -132,6 +132,10 @@ public class ErrorLogger implements ThrowsAdvice {
 				String errorCode = ((AuthenticationException) ex).getErrorCode();
 				if (auth != null && !CommonUtil.isEmptyString(auth.getUsername())) {
 					authenticationLogger.warn("{} (user {}, host {}): {}", getMethodName(method), auth.getUsername(), auth.getHost(), errorCode);
+				} else if (auth != null && !CommonUtil.isEmptyString(auth.getJwt())) {
+					// the user the token names, which is not verified
+					authenticationLogger.warn("{} (token of user {}, host {}): {}", getMethodName(method), AuthTokenManager.getUsername(auth.getJwt()), auth.getHost(),
+							errorCode);
 				} else {
 					// no credentials given (e.g. a request without login):
 					authenticationLogger.debug("{}: {}", getMethodName(method), errorCode);

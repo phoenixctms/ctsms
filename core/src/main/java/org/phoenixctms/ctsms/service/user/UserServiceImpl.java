@@ -22,6 +22,8 @@ import java.util.TreeSet;
 
 import org.hibernate.LockMode;
 import org.phoenixctms.ctsms.adapt.UserPermissionProfileCollisionFinder;
+import org.phoenixctms.ctsms.domain.AuthToken;
+import org.phoenixctms.ctsms.domain.AuthTokenDao;
 import org.phoenixctms.ctsms.domain.CategoryPreset;
 import org.phoenixctms.ctsms.domain.CategoryPresetDao;
 import org.phoenixctms.ctsms.domain.DataTableColumn;
@@ -48,6 +50,7 @@ import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.enumeration.PermissionProfileGroup;
 import org.phoenixctms.ctsms.exception.ServiceException;
+import org.phoenixctms.ctsms.security.AuthTokenManager;
 import org.phoenixctms.ctsms.security.AuthProviders;
 import org.phoenixctms.ctsms.security.CredentialSecretRefresh;
 import org.phoenixctms.ctsms.security.CryptoUtil;
@@ -66,6 +69,7 @@ import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
 import org.phoenixctms.ctsms.util.ServiceUtil;
 import org.phoenixctms.ctsms.util.SystemMessageCodes;
+import org.phoenixctms.ctsms.vo.AuthTokenOutVO;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.DataTableColumnVO;
 import org.phoenixctms.ctsms.vo.DataTableColumnsVO;
@@ -89,6 +93,7 @@ public class UserServiceImpl
 		extends UserServiceBase {
 
 	private CredentialSecretRefresh credentialSecretRefresh;
+	private AuthTokenManager authTokenManager;
 
 	private static void checkActivityCount(Long userId, JournalEntryDao journalEntryDao) throws ServiceException {
 		Long activityCount = journalEntryDao.getActivityCount(null, userId, null, null, false);
@@ -202,7 +207,7 @@ public class UserServiceImpl
 		Password lastPassword = passwordDao.findLastPassword(user.getId());
 		if (!PasswordPolicy.USER.isAdminIgnorePolicy()) {
 			PasswordPolicy.USER.checkStrength(newPassword.getPassword());
-			PasswordPolicy.USER.checkHistoryDistance(newPassword.getPassword(), lastPassword, plainDepartmentPassword);
+			PasswordPolicy.USER.checkHistory(newPassword.getPassword(), lastPassword);
 		}
 		ServiceUtil.checkLogonLimitations(newPassword);
 		PasswordOutVO result = ServiceUtil.createPassword(true, resetOtpSecret, passwordDao.passwordInVOToEntity(newPassword), user, new Timestamp(System.currentTimeMillis()),
@@ -274,6 +279,7 @@ public class UserServiceImpl
 					removeTrustedDevice(trustedDevicesIt.next(), trustedDeviceDao);
 				}
 				PasswordUnlocker.remove(password.getPasswordUnlocks(), this.getPasswordUnlockDao());
+				authTokenManager.removeAll(password);
 				passwordDao.remove(password);
 				password = previousPassword;
 			}
@@ -475,7 +481,7 @@ public class UserServiceImpl
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.OLD_PASSWORD_WRONG);
 		}
 		PasswordPolicy.USER.checkStrength(plainNewPassword);
-		PasswordPolicy.USER.checkHistoryDistance(plainNewPassword, lastPassword, getPlainDepartmentPassword());
+		PasswordPolicy.USER.checkHistory(plainNewPassword, lastPassword);
 		PasswordInVO newPassword = new PasswordInVO();
 		ServiceUtil.applyLogonLimitations(newPassword, lastPassword);
 		ServiceUtil.checkLogonLimitations(newPassword);
@@ -722,14 +728,6 @@ public class UserServiceImpl
 		userDao.update(user);
 		if (!oldName.equals(user.getName())) {
 			credentialSecretRefresh.afterUserRename(user, oldName);
-		}
-		if (departmentChanged) {
-			// the JWT secrets of the user are signed with a key of the old department:
-			Password lastPassword = this.getPasswordDao().findLastPassword(user.getId());
-			if (lastPassword != null) {
-				credentialSecretRefresh.afterUserDepartmentChange(user, CryptoUtil.decryptPassword(lastPassword, plainNewDepartmentPassword),
-						plainNewDepartmentPassword);
-			}
 		}
 		notifyUserAccount(user, originalUser, now);
 		UserOutVO result = userDao.toUserOutVO(user, maxInstances, maxParentDepth, maxChildrenDepth);
@@ -1031,6 +1029,55 @@ public class UserServiceImpl
 		}
 		removeTrustedDevice(device, trustedDeviceDao);
 		return result;
+	}
+
+	@Override
+	protected Collection<AuthTokenOutVO> handleGetAuthTokens(AuthenticationVO auth, Long userId) throws Exception {
+		User user = CheckIDUtil.checkUserId(userId, this.getUserDao());
+		// those of earlier passwords are not accepted any more
+		Password password = this.getPasswordDao().findLastPassword(user.getId());
+		ArrayList<AuthTokenOutVO> result = new ArrayList<AuthTokenOutVO>();
+		if (password != null) {
+			AuthTokenDao authTokenDao = this.getAuthTokenDao();
+			Iterator<AuthToken> it = authTokenDao.findByPassword(password.getId()).iterator();
+			while (it.hasNext()) {
+				result.add(authTokenDao.toAuthTokenOutVO(it.next()));
+			}
+		}
+		return result;
+	}
+
+	@Override
+	protected AuthTokenOutVO handleDeleteAuthToken(AuthenticationVO auth, Long tokenId) throws Exception {
+		return revokeAuthToken(CheckIDUtil.checkAuthTokenId(tokenId, this.getAuthTokenDao()), new Timestamp(System.currentTimeMillis()));
+	}
+
+	@Override
+	protected Collection<AuthTokenOutVO> handleDeleteAuthTokens(AuthenticationVO auth, Long userId) throws Exception {
+		User user = CheckIDUtil.checkUserId(userId, this.getUserDao());
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		ArrayList<AuthTokenOutVO> result = new ArrayList<AuthTokenOutVO>();
+		Password password = this.getPasswordDao().findLastPassword(user.getId());
+		if (password != null) {
+			Iterator<AuthToken> it = new ArrayList<AuthToken>(this.getAuthTokenDao().findByPassword(password.getId())).iterator();
+			while (it.hasNext()) {
+				result.add(revokeAuthToken(it.next(), now));
+			}
+		}
+		return result;
+	}
+
+	private AuthTokenOutVO revokeAuthToken(AuthToken authToken, Timestamp now) throws Exception {
+		AuthTokenOutVO result = this.getAuthTokenDao().toAuthTokenOutVO(authToken);
+		Password password = authToken.getPassword();
+		ServiceUtil.logAuthTokenRemoved(password.getUser(), this.getPasswordDao().toPasswordOutVO(password), authToken.getDescription(), now, CoreUtil.getUser(),
+				this.getJournalEntryDao());
+		authTokenManager.remove(authToken);
+		return result;
+	}
+
+	public void setAuthTokenManager(AuthTokenManager authTokenManager) {
+		this.authTokenManager = authTokenManager;
 	}
 
 	public void setCredentialSecretRefresh(CredentialSecretRefresh credentialSecretRefresh) {

@@ -292,7 +292,7 @@ public final class ToolsResource {
 			validityPeriodSecs = WebUtil.getRestApiJwtValidityPeriodSecs(request);
 		}
 		try {
-			return Response.ok(WebUtil.getServiceLocator().getToolsService().issueJwt(auth, validityPeriodSecs)).build();
+			return Response.ok(WebUtil.getServiceLocator().getToolsService().issueJwt(auth, validityPeriodSecs, null)).build();
 		} catch (AuthenticationException e) {
 			// Browser RestApi JWT can expire while the JSF session is still idle-valid.
 			// Fall back to the session JWT (renewed with session credentials if needed).

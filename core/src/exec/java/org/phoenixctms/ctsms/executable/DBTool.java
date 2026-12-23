@@ -12,7 +12,7 @@ import org.apache.commons.cli.HelpFormatter;
 import org.apache.commons.cli.Option;
 import org.apache.commons.cli.ParseException;
 import org.apache.commons.lang3.StringUtils;
-import org.phoenixctms.ctsms.security.Authenticator;
+import org.phoenixctms.ctsms.security.AuthTokenManager;
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.JobStatus;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
@@ -106,11 +106,11 @@ public class DBTool {
 		// a JWT login locks like a login of the user it names (the cron user of a department), so the jobs of two departments
 		// do not share a lock, while two runs of a task for the same department still exclude each other:
 		if (line.hasOption(DBToolOptions.AUTH_OPT)) {
-			String jwtUsername = Authenticator.getJwtUsername(line.getOptionValue(DBToolOptions.AUTH_OPT));
+			String jwtUsername = AuthTokenManager.getUsername(line.getOptionValue(DBToolOptions.AUTH_OPT));
 			return jwtUsername != null ? jwtUsername : "jwt";
 		}
 		if (!line.hasOption(DBToolOptions.USERNAME_OPT) && !CommonUtil.isEmptyString(getEnvironmentJwt())) {
-			String jwtUsername = Authenticator.getJwtUsername(getEnvironmentJwt());
+			String jwtUsername = AuthTokenManager.getUsername(getEnvironmentJwt());
 			return jwtUsername != null ? jwtUsername : "jwt";
 		}
 		if (line.hasOption(DBToolOptions.USERNAME_OPT)) {

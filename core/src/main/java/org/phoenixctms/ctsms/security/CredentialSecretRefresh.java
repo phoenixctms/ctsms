@@ -15,8 +15,10 @@ import java.util.function.UnaryOperator;
 import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.DepartmentDao;
 import org.phoenixctms.ctsms.domain.JournalEntryDao;
+import org.phoenixctms.ctsms.domain.Password;
 import org.phoenixctms.ctsms.domain.User;
 import org.phoenixctms.ctsms.domain.UserDao;
+import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
@@ -40,13 +42,14 @@ import org.springframework.transaction.support.TransactionTemplate;
  * afterwards:
  * <ul>
  * <li>a user password: every secret with a non-expiring JWT of the user (jwt=, by the user id) gets a new one with the
- * same audience (e.g. a query text JWT stays restricted), every secret with the user's name (username=) the new
+ * same audience (e.g. a query text JWT stays restricted), except a revoked one; every secret with the user's name (username=) the new
  * password (password=);</li>
  * <li>a department password: the secret departments/&lt;department name l10n key&gt; (read by the account creator) gets
  * the new password;</li>
  * <li>a user rename: every secret with the old user name (username=) gets the new one (a JWT names the user by id and
  * stays valid);</li>
- * <li>a user's move to another department: the user's JWTs, signed with a key of the department, get new ones;</li>
+ * <li>the crypto upgrade (dbtool -ucv): the JWTs of the format of before, which are not accepted any more, get new ones, see
+ * {@link #replaceOutdatedJwts};</li>
  * <li>a department name l10n key rename: departments/&lt;old key&gt; becomes departments/&lt;new key&gt;.</li>
  * </ul>
  * Only existing secrets are updated, none is created, except the Signup secret of a user (username= and password= lines,
@@ -204,6 +207,7 @@ public class CredentialSecretRefresh {
 	private JournalEntryDao journalEntryDao;
 	private UserDao userDao;
 	private DepartmentDao departmentDao;
+	private AuthTokenManager authTokenManager;
 
 	/**
 	 * A change of a secret, applied after the commit. Returns the system message code of the journal entry, or null if it
@@ -516,10 +520,11 @@ public class CredentialSecretRefresh {
 	}
 
 	/**
-	 * To be called in the transaction of a user password change, after the change.
+	 * To be called in the transaction of a user password change, after the change. The JWTs of the user without expiry end
+	 * with it: their rows are removed, and those in the secrets get new ones.
 	 *
 	 * @param plainDepartmentPassword
-	 *            the password of the user's department, to decrypt the keys a new JWT is built with
+	 *            the password of the user's department, to decrypt the key of the new password a new JWT carries
 	 * @param signupSecret
 	 *            true: the Signup secret (see {@link #getSignupSecretName(String)}) is written with the user name and the
 	 *            new password (created or updated), false: it is deleted if it exists, null: it is updated like any other
@@ -527,19 +532,88 @@ public class CredentialSecretRefresh {
 	 */
 	public void afterUserPasswordChange(User user, String plainNewPassword, String plainDepartmentPassword, Boolean signupSecret) {
 		refreshUser(user, plainNewPassword, plainDepartmentPassword, signupSecret, "the password change of user " + user.getId());
+		// not before: it tells which JWTs of the secrets were revoked
+		authTokenManager.removePrevious(authTokenManager.getPassword(user));
 	}
 
 	/**
-	 * To be called in the transaction of a user update that moved the user to another department, after the move: the
-	 * JWTs of the user are signed with a key of the department, so they get new ones (the password stays the same).
+	 * To be called in the transaction that stores the passwords of a user in the current crypto version: the secrets with a
+	 * JWT of the user in the format of before get a new one. Revoked ones, and those of a password before, are not of that
+	 * format and stay as they are.
 	 *
-	 * @param plainPassword
-	 *            the user's current password
-	 * @param plainDepartmentPassword
-	 *            the password of the user's new department
+	 * @param secrets
+	 *            the names of the secrets with a JWT of the user
 	 */
-	public void afterUserDepartmentChange(User user, String plainPassword, String plainDepartmentPassword) {
-		refreshUser(user, plainPassword, plainDepartmentPassword, null, "the department change of user " + user.getId());
+	public void replaceOutdatedJwts(User user, DepartmentPasswordKey departmentPasswordKey, List<String> secrets) {
+		LinkedHashMap<String, SecretChange> changes = new LinkedHashMap<String, SecretChange>();
+		String userId = Long.toString(user.getId());
+		String instanceName = Settings.getInstanceName();
+		Iterator<String> it = secrets.iterator();
+		while (it.hasNext()) {
+			String name = it.next();
+			try {
+				String secret = SecretStore.getSecret(name);
+				String audience = getRefreshedJwtAudience(secret, userId, instanceName);
+				if (audience != null && AuthTokenManager.isOutdated(CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_JWT_KEY))) {
+					String jwt = issueJwt(user, departmentPasswordKey, audience, name);
+					changes.put(name, update(name, current -> refreshJwt(current, userId, instanceName, jwt)));
+				}
+			} catch (Exception e) {
+				changes.put(name, () -> {
+					throw e;
+				});
+			}
+		}
+		writeAfterCommit(changes, user.getId(), null, getModifiedUserId(), "the crypto upgrade of user " + userId);
+	}
+
+	/**
+	 * The names of the secrets with a JWT of this instance, by the id of its user. Secrets that cannot be read are added to
+	 * the list given.
+	 */
+	public static Map<Long, List<String>> getJwtSecrets(List<String> unreadable) throws IOException {
+		LinkedHashMap<Long, List<String>> result = new LinkedHashMap<Long, List<String>>();
+		if (!isSecretStoreAvailable()) {
+			return result;
+		}
+		String instanceName = Settings.getInstanceName();
+		Iterator<String> it = SecretStore.listReadable(unreadable).iterator();
+		while (it.hasNext()) {
+			String name = it.next();
+			try {
+				String jwt = CoreUtil.getCredentialSecretValue(SecretStore.getSecret(name), CoreUtil.CREDENTIAL_SECRET_JWT_KEY);
+				if (!CommonUtil.isEmptyString(jwt) && instanceName.equals(AuthTokenManager.getIssuer(jwt))) {
+					result.computeIfAbsent(Long.valueOf(AuthTokenManager.getSubject(jwt)), userId -> new ArrayList<String>()).add(name);
+				}
+			} catch (IOException | IllegalArgumentException e) {
+				unreadable.add(name);
+			}
+		}
+		return result;
+	}
+
+	/**
+	 * Why the JWT of a secret is not accepted, null if it is. Needs a transaction.
+	 */
+	public String getJwtSecretError(String name) {
+		try {
+			authTokenManager.verify(CoreUtil.getCredentialSecretValue(SecretStore.getSecret(name), CoreUtil.CREDENTIAL_SECRET_JWT_KEY));
+			return null;
+		} catch (AuthenticationException e) {
+			return e.getCause() != null ? e.getCause().getMessage() : e.getErrorCode();
+		} catch (IOException | IllegalArgumentException e) {
+			return e.getMessage();
+		}
+	}
+
+	/**
+	 * A JWT without expiry for a secret, like DBTool -cjwt, from the key of the user's last password that is stored for the
+	 * department.
+	 */
+	private String issueJwt(User user, DepartmentPasswordKey departmentPasswordKey, String audience, String secretName) throws Exception {
+		Password lastPassword = authTokenManager.getPassword(user);
+		return authTokenManager.issue(lastPassword, audience.length() > 0 ? null : CryptoUtil.decryptMasterKey(lastPassword, departmentPasswordKey),
+				audience.length() > 0 ? audience : null, null, secretName);
 	}
 
 	private void refreshUser(User user, String plainNewPassword, String plainDepartmentPassword, Boolean signupSecret, String reason) {
@@ -551,26 +625,27 @@ public class CredentialSecretRefresh {
 		if (signupSecret != null && signupSecretName == null) {
 			logger.warn("user {} has no Signup secret and none can be created, none written or deleted after {}", user.getName(), reason);
 		}
+		String deletedSecretName = signupSecret != null && !signupSecret ? signupSecretName : null;
 		UnaryOperator<String> signupRefresh = null;
 		try {
 			String userId = Long.toString(user.getId());
 			String userName = user.getName();
 			String instanceName = Settings.getInstanceName();
 			LinkedHashMap<String, String> secrets = readSecrets(reason);
-			// the new JWTs, one per audience ("" for none), built here with the keys of the user:
+			// the new JWTs by the name of the secret, built here with the key of the new password:
 			HashMap<String, String> jwts = new HashMap<String, String>();
 			Iterator<Map.Entry<String, String>> it = secrets.entrySet().iterator();
 			while (it.hasNext()) {
 				Map.Entry<String, String> secret = it.next();
 				String audience = getRefreshedJwtAudience(secret.getValue(), userId, instanceName);
-				if (audience != null && !jwts.containsKey(audience)) {
+				if (audience != null && !secret.getKey().equals(deletedSecretName)) {
+					String jwt = CoreUtil.getCredentialSecretValue(secret.getValue(), CoreUtil.CREDENTIAL_SECRET_JWT_KEY);
+					if (!AuthTokenManager.isOutdated(jwt) && !authTokenManager.isRegistered(jwt, user)) {
+						logger.info("secret {}: its JWT was revoked, no new one after {}", secret.getKey(), reason);
+						continue;
+					}
 					try {
-						// like DBTool -cjwt: no expiry
-						jwts.put(audience, Authenticator.buildJwt(user, plainNewPassword,
-								CryptoUtil.getPrivateKey(CryptoUtil.decryptPrivateKey(user.getKeyPair(),
-										CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), plainDepartmentPassword))),
-								CryptoUtil.getDepartmentKey(CryptoUtil.decryptDepartmentKey(user.getDepartment(), plainDepartmentPassword)), null,
-								audience.length() > 0 ? audience : null));
+						jwts.put(secret.getKey(), issueJwt(user, CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), plainDepartmentPassword), audience, secret.getKey()));
 					} catch (Exception e) {
 						// journaled as failed, the other secrets are updated:
 						changes.put(secret.getKey(), () -> {
@@ -579,7 +654,7 @@ public class CredentialSecretRefresh {
 					}
 				}
 			}
-			signupRefresh = current -> refresh(current, userId, userName, instanceName, jwts, plainNewPassword);
+			signupRefresh = current -> refresh(current, userId, userName, instanceName, jwts.get(signupSecretName), plainNewPassword);
 			Iterator<Map.Entry<String, String>> secretIt = secrets.entrySet().iterator();
 			while (secretIt.hasNext()) {
 				Map.Entry<String, String> secret = secretIt.next();
@@ -587,9 +662,10 @@ public class CredentialSecretRefresh {
 					// written or deleted below, or no new JWT
 					continue;
 				}
-				if (refresh(secret.getValue(), userId, userName, instanceName, jwts, plainNewPassword) != null) {
+				String jwt = jwts.get(secret.getKey());
+				if (refresh(secret.getValue(), userId, userName, instanceName, jwt, plainNewPassword) != null) {
 					// applied again to the secret as it is after the commit:
-					changes.put(secret.getKey(), update(secret.getKey(), current -> refresh(current, userId, userName, instanceName, jwts, plainNewPassword)));
+					changes.put(secret.getKey(), update(secret.getKey(), current -> refresh(current, userId, userName, instanceName, jwt, plainNewPassword)));
 				}
 			}
 		} catch (Exception e) {
@@ -613,21 +689,32 @@ public class CredentialSecretRefresh {
 	 */
 	private static String getRefreshedJwtAudience(String secret, String userId, String instanceName) {
 		String jwt = CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_JWT_KEY);
-		if (jwt != null && userId.equals(Authenticator.getJwtSubject(jwt)) && instanceName.equals(Authenticator.getJwtIssuer(jwt)) && !Authenticator.isJwtExpiring(jwt)) {
-			String audience = Authenticator.getJwtAudience(jwt);
+		if (jwt != null && userId.equals(AuthTokenManager.getSubject(jwt)) && instanceName.equals(AuthTokenManager.getIssuer(jwt)) && !AuthTokenManager.isExpiring(jwt)) {
+			String audience = AuthTokenManager.getJwtAudience(jwt);
 			return audience != null ? audience : "";
 		}
 		return null;
 	}
 
 	/**
-	 * The secret with the user's JWT and password replaced, or null if nothing of it is the user's.
+	 * The secret with the user's JWT replaced, or null if it has none (any more).
 	 */
-	private static String refresh(String secret, String userId, String userName, String instanceName, Map<String, String> jwts, String plainNewPassword) {
+	private static String refreshJwt(String secret, String userId, String instanceName, String jwt) {
+		return getRefreshedJwtAudience(secret, userId, instanceName) != null
+				? CoreUtil.setCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_JWT_KEY, jwt) + "\n"
+				: null;
+	}
+
+	/**
+	 * The secret with the user's JWT and password replaced, or null if nothing of it is the user's.
+	 *
+	 * @param jwt
+	 *            null to leave the JWT
+	 */
+	private static String refresh(String secret, String userId, String userName, String instanceName, String jwt, String plainNewPassword) {
 		String value = secret;
-		String audience = getRefreshedJwtAudience(secret, userId, instanceName);
-		if (audience != null && jwts.containsKey(audience)) {
-			value = CoreUtil.setCredentialSecretValue(value, CoreUtil.CREDENTIAL_SECRET_JWT_KEY, jwts.get(audience));
+		if (jwt != null && getRefreshedJwtAudience(secret, userId, instanceName) != null) {
+			value = CoreUtil.setCredentialSecretValue(value, CoreUtil.CREDENTIAL_SECRET_JWT_KEY, jwt);
 		}
 		if (userName.equals(CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_USERNAME_KEY))
 				&& CoreUtil.getCredentialSecretValue(secret, CoreUtil.CREDENTIAL_SECRET_PASSWORD_KEY) != null) {
@@ -679,6 +766,10 @@ public class CredentialSecretRefresh {
 		} catch (Exception e) {
 			logger.error("the outcome of the credential secret updates could not be journaled", e);
 		}
+	}
+
+	public void setAuthTokenManager(AuthTokenManager authTokenManager) {
+		this.authTokenManager = authTokenManager;
 	}
 
 	public void setDepartmentDao(DepartmentDao departmentDao) {
