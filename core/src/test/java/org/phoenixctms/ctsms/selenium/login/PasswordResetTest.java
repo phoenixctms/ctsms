@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.phoenixctms.ctsms.selenium.SeleniumTestBase;
 import org.testng.Assert;
 import org.testng.annotations.Listeners;
@@ -21,6 +23,17 @@ public class PasswordResetTest extends SeleniumTestBase {
 
 	private boolean isPresent(String id) {
 		return !getChromeDriver().findElements(By.id(FORM + id)).isEmpty();
+	}
+
+	/**
+	 * The buttons of the login dialog post the page: goes on when the next page is there.
+	 */
+	private void submit(String id) {
+		WebElement button = getChromeDriver().findElement(By.id(FORM + id));
+		clickButton(FORM + id);
+		WebDriverWait wait = new WebDriverWait(getChromeDriver(), WEB_DRIVER_WAIT);
+		wait.until(ExpectedConditions.stalenessOf(button));
+		wait.until(ExpectedConditions.elementToBeClickable(By.id(FORM + "cancel_button")));
 	}
 
 	private void assertPresent(String... ids) {
@@ -49,17 +62,17 @@ public class PasswordResetTest extends SeleniumTestBase {
 		sendKeys(FORM + "resetCode", code);
 		sendKeys(FORM + "resetNewPassword", password);
 		sendKeys(FORM + "resetPasswordConfirmation", confirmation);
-		clickButton(FORM + "reset_password_button");
+		submit("reset_password_button");
 	}
 
 	@Test(description = "Open the forgotten password dialog and cancel it.")
 	public void test_01_cancel() {
 		load(getUrl("/login.jsf"));
 		assertPresent("username", "password", "login_button", "forgot_password_button");
-		clickButton(FORM + "forgot_password_button");
+		submit("forgot_password_button");
 		assertPresent("resetUsername", "request_password_reset_button", "cancel_button");
 		assertAbsent("username", "password", "login_button", "forgot_password_button", "resetCode", "reset_password_button");
-		clickButton(FORM + "cancel_button");
+		submit("cancel_button");
 		assertPresent("username", "password", "login_button", "forgot_password_button");
 		assertAbsent("resetUsername", "request_password_reset_button");
 		createScreenshot();
@@ -69,12 +82,12 @@ public class PasswordResetTest extends SeleniumTestBase {
 	@Test(description = "Request a code: the answer does not tell that there is no such user.")
 	public void test_02_request() {
 		userName = "nobody-" + getTestId();
-		clickButton(FORM + "forgot_password_button");
-		clickButton(FORM + "request_password_reset_button");
+		submit("forgot_password_button");
+		submit("request_password_reset_button");
 		assertPresent("resetUsername"); // the user name is required
 		assertAbsent("resetCode");
 		sendKeys(FORM + "resetUsername", userName);
-		clickButton(FORM + "request_password_reset_button");
+		submit("request_password_reset_button");
 		assertPresent("resetCode", "resetNewPassword", "resetPasswordConfirmation", "reset_password_button", "cancel_button");
 		assertAbsent("resetUsername", "password", "request_password_reset_button");
 		Assert.assertTrue(getChromeDriver().findElement(By.cssSelector(".ctsms-login-dialog")).getText().contains("If a new password can be set for this user"));
