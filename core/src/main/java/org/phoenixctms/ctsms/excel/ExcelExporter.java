@@ -4,14 +4,33 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
 
 import org.apache.poi.poifs.crypt.temp.SXSSFWorkbookWithCustomZipEntrySource;
 import org.apache.poi.poifs.filesystem.FileMagic;
 import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.util.TempFile;
+import org.apache.poi.util.TempFileCreationStrategy;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 public class ExcelExporter {
+
+	static {
+		// not in the "poifiles" folder poi creates by default: it belongs to the first user who exports, tomcat or the one of dbtool
+		TempFile.setTempFileCreationStrategy(new TempFileCreationStrategy() {
+
+			@Override
+			public File createTempDirectory(String prefix) throws IOException {
+				return Files.createTempDirectory(prefix).toFile();
+			}
+
+			@Override
+			public File createTempFile(String prefix, String suffix) throws IOException {
+				return Files.createTempFile(prefix, suffix).toFile();
+			}
+		});
+	}
 
 	private static Workbook createWorkbook() {
 		// streams the rows to temporary files, which are encrypted because the rows can hold proband data

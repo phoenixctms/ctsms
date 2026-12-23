@@ -4,6 +4,8 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -12,6 +14,7 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
@@ -24,6 +27,7 @@ import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.streaming.SXSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 import org.apache.poi.xssf.usermodel.XSSFFont;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -156,6 +160,33 @@ public class ExcelExporterTest {
 		for (int i = 0; i < count; i++) {
 			Assert.assertEquals(sheet.getRow(i + 1).getCell(0).getStringCellValue(), "row " + i);
 		}
+	}
+
+	@Test
+	public void temporaryFilesAreEncryptedAndDeleted() throws Exception {
+		TestWriter writer = new TestWriter() {
+
+			@Override
+			protected void applySpreadsheetSettings(Sheet spreadSheet, int sheetIndex) throws Exception {
+				((SXSSFSheet) spreadSheet).flushRows();
+				for (File file : temporaryFiles()) {
+					Assert.assertFalse(file.getParentFile().getName().equals("poifiles"));
+					Assert.assertFalse(new String(Files.readAllBytes(file.toPath()), StandardCharsets.ISO_8859_1).contains("row 1"), file.getName());
+				}
+				Assert.assertFalse(temporaryFiles().isEmpty());
+			}
+		};
+		addSheet(writer, "test", rows(5000), null, HEAD_FORMAT, ROW_FORMAT);
+		List<File> before = temporaryFiles();
+		writer.export();
+		List<File> left = temporaryFiles();
+		left.removeAll(before);
+		Assert.assertEquals(left, Collections.emptyList());
+	}
+
+	private static List<File> temporaryFiles() {
+		File[] files = new File(System.getProperty("java.io.tmpdir")).listFiles((dir, name) -> name.startsWith("poi-sxssf"));
+		return new ArrayList<File>(Arrays.asList(files));
 	}
 
 	@Test
