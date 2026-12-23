@@ -251,15 +251,17 @@ public class PasswordReset {
 	public String request(String username) throws Exception {
 		checkEnabled();
 		String token = CommonUtil.generateUUID();
-		sendCodeLater(username, token);
+		sendCodeLater(username, token, new Timestamp(System.currentTimeMillis()));
 		return token;
 	}
 
 	/**
 	 * Not in the call, and in a transaction of its own: the caller must not see a difference, and how long the call takes
 	 * would be one (a user that gets a code needs the key of the site and the mail server).
+	 *
+	 * @param requested the time of the call: the time until the next request counts from it, as the caller counts it
 	 */
-	void sendCodeLater(String username, String token) {
+	void sendCodeLater(String username, String token, Timestamp requested) {
 		try {
 			sender.execute(() -> {
 				try {
@@ -267,7 +269,7 @@ public class PasswordReset {
 					transactionTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
 					transactionTemplate.execute(status -> {
 						try {
-							sendCode(username, token);
+							sendCode(username, token, requested);
 						} catch (RuntimeException e) {
 							throw e;
 						} catch (Exception e) {
@@ -295,11 +297,12 @@ public class PasswordReset {
 
 	/**
 	 * To be called in a transaction.
+	 *
+	 * @param now when the code was requested
 	 */
-	void sendCode(String username, String token) throws Exception {
+	void sendCode(String username, String token, Timestamp now) throws Exception {
 		User user = lockEligibleUser(username);
 		Password password = user != null ? getLastPassword(user) : null;
-		Timestamp now = new Timestamp(System.currentTimeMillis());
 		if (password == null || !isRequestDue(password, now.getTime()) || isLimitReached(password, now.getTime()) || !isSigneeAllowed(user, password)) {
 			return;
 		}
@@ -309,8 +312,13 @@ public class PasswordReset {
 		if (plainDepartmentPassword != null) {
 			code = CodeAuthenticator.createOtp();
 			hash = hashCode(getKey(user, plainDepartmentPassword), token, code);
-			if (sendEmail(user, code) == 0) {
-				code = null; // no e-mail address marked for notification
+			try {
+				if (sendEmail(user, code) == 0) {
+					code = null; // no e-mail address marked for notification
+				}
+			} catch (Exception e) {
+				logger.error("the password reset code could not be sent: {}", e.toString());
+				code = null;
 			}
 		}
 		// the time also if no code went out: the next attempt has to wait as well. A code from before ends, its time is gone

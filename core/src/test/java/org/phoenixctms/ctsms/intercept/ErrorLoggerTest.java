@@ -82,6 +82,7 @@ public class ErrorLoggerTest {
 		Assert.assertNull(ErrorLogger.toLogValue(null));
 		Assert.assertEquals(ErrorLogger.toLogValue("j.doe"), "j.doe");
 		Assert.assertEquals(ErrorLogger.toLogValue("x): ok\r\n2026-12-23 WARN logon (user admin\t"), "x): ok__2026-12-23 WARN logon (user admin_");
+		Assert.assertEquals(ErrorLogger.toLogValue("a\u0085b\u2028c\u2029d\u0000e"), "a_b_c_d_e");
 		StringBuilder name = new StringBuilder();
 		for (int i = 0; i < 500; i++) {
 			name.append('a');

@@ -88,14 +88,14 @@ public class ErrorLogger implements ThrowsAdvice {
 	}
 
 	/**
-	 * A name the caller sent, which nothing has checked: without control characters (a line break would start a line of
-	 * its own in the log) and not longer than a name is.
+	 * A name the caller sent, which nothing has checked: without control characters and line or paragraph separators, also
+	 * those beyond ASCII (a line break would start a line of its own in the log), and not longer than a name is.
 	 */
 	static String toLogValue(String value) {
 		if (value == null) {
 			return null;
 		}
-		String result = value.replaceAll("\\p{Cntrl}", "_");
+		String result = value.replaceAll("[\\p{Cc}\\p{Zl}\\p{Zp}]", "_");
 		return result.length() > MAX_LOGGED_NAME_LENGTH ? result.substring(0, MAX_LOGGED_NAME_LENGTH) + "..." : result;
 	}
 

@@ -128,9 +128,9 @@ public class PasswordResetTest {
 		passwordReset = new PasswordReset() {
 
 			@Override
-			void sendCodeLater(String username, String token) {
+			void sendCodeLater(String username, String token, Timestamp requested) {
 				try {
-					sendCode(username, token);
+					sendCode(username, token, requested);
 				} catch (Exception e) {
 					// logged only
 				}
@@ -240,7 +240,7 @@ public class PasswordResetTest {
 		assertNoCode(user.getName(), true);
 		notifyAddresses = 1;
 		mailFails = true;
-		assertNoCode(user.getName());
+		assertNoCode(user.getName(), true);
 		mailFails = false;
 		SecretStore.setSecret(SECRET, "another password");
 		assertNoCode(user.getName(), true);
