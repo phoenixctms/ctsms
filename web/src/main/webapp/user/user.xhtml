@@ -91,6 +91,16 @@
 						</c:if>
 					</p:tab>
 					<p:tab
+						id="authtokens"
+						rendered="#{sessionScopeBean.userVisibleTabSet.contains('authtokens')}"
+						disabled="#{!userBean.created}"
+						titleStyleClass="#{userBean.isTabEmphasized(applicationScopeBean.jsValue('AJAX_AUTH_TOKEN_COUNT')) ? 'ctsms-tabtitle-emphasized' : 'ctsms-tabtitle'}"
+						title="#{userBean.getTabTitle(applicationScopeBean.jsValue('AJAX_AUTH_TOKEN_COUNT'))}">
+						<c:if test="#{applicationScopeBean.isTabBuilt('authtokens')}">
+							<ui:include src="/META-INF/includes/user/authTokens.xhtml" />
+						</c:if>
+					</p:tab>
+					<p:tab
 						id="setpermissions"
 						rendered="#{sessionScopeBean.userVisibleTabSet.contains('setpermissions')}"
 						disabled="#{!userBean.created}"

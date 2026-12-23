@@ -2215,6 +2215,7 @@ public class SessionScopeBean implements FilterItemsStore {
 			userTabTitleMap = new LinkedHashMap<String, String>();
 			userTabTitleMap.put("setpassword", Messages.getString(MessageCodes.PASSWORD_TAB_TITLE));
 			userTabTitleMap.put("trusteddevices", Messages.getString(MessageCodes.TRUSTED_DEVICES_TAB_TITLE));
+			userTabTitleMap.put("authtokens", Messages.getString(MessageCodes.AUTH_TOKENS_TAB_TITLE));
 			userTabTitleMap.put("setpermissions", Messages.getString(MessageCodes.USER_PERMISSION_PROFILES_TAB_TITLE));
 			userTabTitleMap.put("useractivity", Messages.getString(MessageCodes.USER_ACTIVITY_TAB_LABEL));
 			userTabTitleMap.put("useractivitydiagrams", Messages.getString(MessageCodes.USER_ACTIVITY_DIAGRAMS_TAB_LABEL));

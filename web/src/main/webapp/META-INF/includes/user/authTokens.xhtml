@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:ui="http://java.sun.com/jsf/facelets"
+	xmlns:f="http://java.sun.com/jsf/core"
+	xmlns:p="http://primefaces.org/ui"
+	xmlns:h="http://java.sun.com/jsf/html">
+<h:head>
+	<title>tokens without expiry</title>
+</h:head>
+<h:body>
+	<ui:composition>
+		<h:form id="authtokens_form">
+			<p:remoteCommand process="@this" name="changeAuthTokens"
+				actionListener="#{authTokenBean.changeRootEntity(userBean.in.id)}"
+				oncomplete="handleUpdateUserTabTitles(xhr, status, args)"
+				update=":tabView:authtokens_form:authtokens_list :tabView:authtokens_form:authtokens_toolbar" />
+			<h:panelGrid columns="1" cellpadding="0" styleClass="ctsms-content-panelgrid">
+				<h:outputText styleClass="ctsms-auth-token-description" value="#{userlabels.auth_token_description}" />
+				<!-- the row buttons update this panel: inside a row, the datatable id resolves to that row only -->
+				<h:panelGroup id="authtokens_list_panel" layout="block">
+					<p:dataTable styleClass="ctsms-datatable" var="token"
+						value="#{authTokenBean.tokens}" id="authtokens_list"
+						rowKey="#{token.id}"
+						sortBy="#{token.created}" sortOrder="descending"
+						emptyMessage="#{labels.datatable_empty_message}">
+						<f:facet name="header">
+							<h:outputText value="#{authTokenBean.tokens.size()} #{userlabels.auth_token_list_header}" />
+						</f:facet>
+						<p:column sortBy="#{token.description}">
+							<f:facet name="header">
+								<h:outputText value="#{userlabels.auth_token_description_column}" />
+							</f:facet>
+							<h:outputText value="#{applicationScopeBean.clipStringLeading(token.description,128)}" title="#{token.description}" />
+						</p:column>
+						<p:column sortBy="#{authTokenBean.getAudienceLabel(token)}">
+							<f:facet name="header">
+								<h:outputText value="#{userlabels.auth_token_audience_column}" />
+							</f:facet>
+							<h:outputText value="#{authTokenBean.getAudienceLabel(token)}" />
+						</p:column>
+						<p:column sortBy="#{token.created}">
+							<f:facet name="header">
+								<h:outputText value="#{userlabels.auth_token_created_column}" />
+							</f:facet>
+							<h:outputText value="#{token.created}">
+								<f:converter converterId="ctsms.DateTime" />
+								<f:attribute name="timeZone"
+									value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+							</h:outputText>
+						</p:column>
+						<p:column sortBy="#{token.lastUsed}">
+							<f:facet name="header">
+								<h:outputText value="#{userlabels.auth_token_last_used_column}" />
+							</f:facet>
+							<h:outputText value="#{token.lastUsed}">
+								<f:converter converterId="ctsms.DateTime" />
+								<f:attribute name="timeZone"
+									value="#{applicationScopeBean.dateTimeUserTimeZone ? sessionScopeBean.timeZone : applicationScopeBean.defaultTimeZone}" />
+							</h:outputText>
+						</p:column>
+						<p:column sortBy="#{token.lastUsedHost}">
+							<f:facet name="header">
+								<h:outputText value="#{userlabels.auth_token_last_used_host_column}" />
+							</f:facet>
+							<h:outputText value="#{token.lastUsedHost}" />
+						</p:column>
+						<p:column style="width:32px;">
+							<p:commandButton process="@this"
+								title="#{userlabels.auth_token_revoke_button}"
+								icon="ui-icon ui-icon-trash" ajax="true"
+								actionListener="#{authTokenBean.revoke(token)}"
+								oncomplete="handleUpdateUserTabTitles(xhr, status, args)"
+								update=":tabView:authtokens_form:authtokens_list_panel :tabView:authtokens_form:authtokens_toolbar" />
+						</p:column>
+					</p:dataTable>
+				</h:panelGroup>
+				<p:toolbar id="authtokens_toolbar">
+					<p:toolbarGroup align="right">
+						<p:commandButton value="#{userlabels.auth_token_revoke_all_button}"
+							icon="ui-icon ui-icon-trash" type="button"
+							disabled="#{!authTokenBean.revokeAllEnabled}"
+							onclick="authTokenRevokeAllConfirmation.show()" />
+						<p:commandButton process="@this"
+							value="#{labels.load_button_label}"
+							actionListener="#{authTokenBean.refresh}"
+							oncomplete="handleUpdateUserTabTitles(xhr, status, args)"
+							icon="ui-icon ui-icon-refresh" ajax="true"
+							update=":tabView:authtokens_form:authtokens_list :tabView:authtokens_form:authtokens_toolbar" />
+					</p:toolbarGroup>
+					<p:separator />
+					<p:toolbarGroup align="right">
+						<ui:include src="../shared/toolbarAjaxStatus.xhtml" />
+					</p:toolbarGroup>
+				</p:toolbar>
+			</h:panelGrid>
+			<p:confirmDialog appendToBody="false" severity="alert" width="420"
+				widgetVar="authTokenRevokeAllConfirmation">
+				<f:facet name="message">
+					<h:outputText value="#{userlabels.auth_token_revoke_all_confirmation}" />
+				</f:facet>
+				<p:commandButton value="#{labels.yes_button_label}"
+					actionListener="#{authTokenBean.revokeAll}"
+					onclick="authTokenRevokeAllConfirmation.hide()" ajax="true"
+					oncomplete="handleUpdateUserTabTitles(xhr, status, args)"
+					update=":tabView:authtokens_form:authtokens_list :tabView:authtokens_form:authtokens_toolbar" />
+				<p:commandButton value="#{labels.no_button_label}"
+					onclick="authTokenRevokeAllConfirmation.hide()" type="button" />
+			</p:confirmDialog>
+		</h:form>
+	</ui:composition>
+</h:body>
+</html>

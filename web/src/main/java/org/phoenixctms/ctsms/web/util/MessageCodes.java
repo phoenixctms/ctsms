@@ -750,6 +750,10 @@ public interface MessageCodes {
 	public final static String PASSWORD_TAB_TITLE_WITH_COUNT = "password_tab_title_with_count";
 	public final static String TRUSTED_DEVICES_TAB_TITLE = "trusted_devices_tab_title";
 	public final static String TRUSTED_DEVICES_TAB_TITLE_WITH_COUNT = "trusted_devices_tab_title_with_count";
+	public final static String AUTH_TOKENS_TAB_TITLE = "auth_tokens_tab_title";
+	public final static String AUTH_TOKENS_TAB_TITLE_WITH_COUNT = "auth_tokens_tab_title_with_count";
+	public final static String AUTH_TOKEN_AUDIENCE_UNRESTRICTED = "auth_token_audience_unrestricted";
+	public final static String AUTH_TOKEN_AUDIENCE_CALENDAR = "auth_token_audience_calendar";
 	public final static String USER_PERMISSION_PROFILES_TAB_TITLE = "user_permission_profiles_tab_title";
 	public final static String USER_ACTIVITY_TAB_LABEL = "user_activity_tab_label";
 	public final static String USER_ACTIVITY_DIAGRAMS_TAB_LABEL = "user_activity_diagrams_tab_label";
