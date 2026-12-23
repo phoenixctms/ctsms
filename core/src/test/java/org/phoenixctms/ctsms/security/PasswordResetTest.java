@@ -248,6 +248,12 @@ public class PasswordResetTest {
 		password.setEnable2fa(false);
 		assertNoCode(user.getName());
 		password.setEnable2fa(true);
+		// no secret: the new password would get one to register
+		password.setEncryptedOtpSecret(null);
+		assertNoCode(user.getName());
+		password.setEncryptedOtpSecret(new byte[0]);
+		assertNoCode(user.getName());
+		password.setEncryptedOtpSecret(new byte[] { 1 });
 		passwordReset.request(user.getName());
 		Assert.assertEquals(codes.size(), 1);
 		password.setResetCodeTimestamp(null);

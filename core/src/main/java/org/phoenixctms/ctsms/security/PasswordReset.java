@@ -87,6 +87,17 @@ public class PasswordReset {
 		return Settings.getLong(SettingCodes.PASSWORD_RESET_REQUEST_INTERVAL_SECS, Bundle.SETTINGS, DefaultSettings.PASSWORD_RESET_REQUEST_INTERVAL_SECS);
 	}
 
+	/**
+	 * Full minutes, so the e-mail never promises more than there is.
+	 */
+	static long getCodeValidityMinutes() {
+		return Math.max(1l, getCodeValiditySecs() / 60l);
+	}
+
+	private static boolean hasOtpSecret(Password password) {
+		return password.getEncryptedOtpSecret() != null && password.getEncryptedOtpSecret().length > 0;
+	}
+
 	private static long getCodeValiditySecs() {
 		return Settings.getLong(SettingCodes.PASSWORD_RESET_CODE_VALIDITY_SECS, Bundle.SETTINGS, DefaultSettings.PASSWORD_RESET_CODE_VALIDITY_SECS);
 	}
@@ -169,14 +180,15 @@ public class PasswordReset {
 	/**
 	 * Who controls the mailbox could sign in the name of the user after a reset. So a signing team member of a trial needs
 	 * a second factor that does not come with the mailbox: SMS, or an authenticator app that is registered already (the
-	 * next login would show the secret to register it otherwise).
+	 * next login would show the secret to register it otherwise). Without a secret, the new password would get one to
+	 * register.
 	 */
 	private boolean isSigneeAllowed(User user, Password lastPassword) throws Exception {
 		if (!Settings.getBoolean(SettingCodes.PASSWORD_RESET_SIGNEE_REQUIRES_2FA, Bundle.SETTINGS, DefaultSettings.PASSWORD_RESET_SIGNEE_REQUIRES_2FA)) {
 			return true;
 		}
 		if (lastPassword.isEnable2fa() && (OTPAuthenticatorType.SMS.equals(lastPassword.getOtpType())
-				|| (OTPAuthenticatorType.TOTP.equals(lastPassword.getOtpType()) && !lastPassword.isShowOtpRegistrationInfo()))) {
+				|| (OTPAuthenticatorType.TOTP.equals(lastPassword.getOtpType()) && !lastPassword.isShowOtpRegistrationInfo() && hasOtpSecret(lastPassword)))) {
 			return true;
 		}
 		Staff identity = user.getIdentity();
@@ -257,7 +269,7 @@ public class PasswordReset {
 			String applicationAbbreviation = Settings.getString(SettingCodes.APPLICATION_ABBREVIATION, Bundle.SETTINGS, null);
 			Map model = CoreUtil.createEmptyTemplateModel();
 			model.put(CODE, code);
-			model.put(CODE_VALIDITY_MINUTES, Long.toString((getCodeValiditySecs() + 59l) / 60l));
+			model.put(CODE_VALIDITY_MINUTES, Long.toString(getCodeValidityMinutes()));
 			model.put(USER_NAME, user.getName());
 			model.put(APPLICATION_ABBREVIATION, applicationAbbreviation);
 			model.put(INSTANCE_NAME, Settings.getInstanceName());
