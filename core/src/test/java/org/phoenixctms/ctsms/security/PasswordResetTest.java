@@ -33,6 +33,7 @@ import org.phoenixctms.ctsms.util.SecretStore;
 import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
 import org.phoenixctms.ctsms.vo.PasswordOutVO;
 import org.phoenixctms.ctsms.vo.UserInheritedVO;
+import org.phoenixctms.ctsms.vo.UserOutVO;
 import org.testng.Assert;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
@@ -115,9 +116,9 @@ public class PasswordResetTest {
 					return null;
 				case "toPasswordOutVO":
 					PasswordOutVO passwordVO = new PasswordOutVO();
-					UserInheritedVO inheritedUser = new UserInheritedVO();
-					inheritedUser.setName(user.getName());
-					passwordVO.setInheritedUser(inheritedUser);
+					UserOutVO userVO = new UserOutVO();
+					userVO.setName(user.getName());
+					passwordVO.setInheritedUser(userVO);
 					return passwordVO;
 				default:
 					throw new UnsupportedOperationException(method.getName());
