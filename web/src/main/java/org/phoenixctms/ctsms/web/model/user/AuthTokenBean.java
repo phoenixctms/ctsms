@@ -2,6 +2,8 @@ package org.phoenixctms.ctsms.web.model.user;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 import javax.faces.application.FacesMessage;
@@ -149,10 +151,11 @@ public class AuthTokenBean extends ManagedBeanBase {
 			return;
 		}
 		try {
-			// newest first
 			Collection<AuthTokenOutVO> loaded = WebUtil.getServiceLocator().getUserService().getAuthTokens(WebUtil.getAuthentication(), userId);
 			if (loaded != null) {
 				tokens.addAll(loaded);
+				// like the table: last used first, those never used at the end (newest first)
+				Collections.sort(tokens, Comparator.comparing(AuthTokenOutVO::getLastUsed, Comparator.nullsLast(Comparator.reverseOrder())));
 			}
 		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
 			Messages.addMessage(FacesMessage.SEVERITY_ERROR, e.getMessage());

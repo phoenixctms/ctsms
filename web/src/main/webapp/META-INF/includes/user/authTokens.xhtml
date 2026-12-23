@@ -13,7 +13,7 @@
 			<p:remoteCommand process="@this" name="changeAuthTokens"
 				actionListener="#{authTokenBean.changeRootEntity(userBean.in.id)}"
 				oncomplete="handleUpdateUserTabTitles(xhr, status, args)"
-				update=":tabView:authtokens_form:authtokens_list :tabView:authtokens_form:authtokens_toolbar" />
+				update=":tabView:authtokens_form:authtokens_list :tabView:authtokens_form:authtokens_messages :tabView:authtokens_form:authtokens_toolbar" />
 			<h:panelGrid columns="1" cellpadding="0" styleClass="ctsms-content-panelgrid">
 				<h:outputText styleClass="ctsms-auth-token-description" value="#{userlabels.auth_token_description}" />
 				<!-- the row buttons update this panel: inside a row, the datatable id resolves to that row only -->
@@ -21,7 +21,7 @@
 					<p:dataTable styleClass="ctsms-datatable" var="token"
 						value="#{authTokenBean.tokens}" id="authtokens_list"
 						rowKey="#{token.id}"
-						sortBy="#{token.created}" sortOrder="descending"
+						sortBy="#{token.lastUsed}" sortOrder="descending"
 						emptyMessage="#{labels.datatable_empty_message}">
 						<f:facet name="header">
 							<h:outputText value="#{authTokenBean.tokens.size()} #{userlabels.auth_token_list_header}" />
@@ -70,10 +70,11 @@
 								icon="ui-icon ui-icon-trash" ajax="true"
 								actionListener="#{authTokenBean.revoke(token)}"
 								oncomplete="handleUpdateUserTabTitles(xhr, status, args)"
-								update=":tabView:authtokens_form:authtokens_list_panel :tabView:authtokens_form:authtokens_toolbar" />
+								update=":tabView:authtokens_form:authtokens_list_panel :tabView:authtokens_form:authtokens_messages :tabView:authtokens_form:authtokens_toolbar" />
 						</p:column>
 					</p:dataTable>
 				</h:panelGroup>
+				<p:messages id="authtokens_messages" />
 				<p:toolbar id="authtokens_toolbar">
 					<p:toolbarGroup align="right">
 						<p:commandButton value="#{userlabels.auth_token_revoke_all_button}"
@@ -85,7 +86,7 @@
 							actionListener="#{authTokenBean.refresh}"
 							oncomplete="handleUpdateUserTabTitles(xhr, status, args)"
 							icon="ui-icon ui-icon-refresh" ajax="true"
-							update=":tabView:authtokens_form:authtokens_list :tabView:authtokens_form:authtokens_toolbar" />
+							update=":tabView:authtokens_form:authtokens_list :tabView:authtokens_form:authtokens_messages :tabView:authtokens_form:authtokens_toolbar" />
 					</p:toolbarGroup>
 					<p:separator />
 					<p:toolbarGroup align="right">
@@ -102,7 +103,7 @@
 					actionListener="#{authTokenBean.revokeAll}"
 					onclick="authTokenRevokeAllConfirmation.hide()" ajax="true"
 					oncomplete="handleUpdateUserTabTitles(xhr, status, args)"
-					update=":tabView:authtokens_form:authtokens_list :tabView:authtokens_form:authtokens_toolbar" />
+					update=":tabView:authtokens_form:authtokens_list :tabView:authtokens_form:authtokens_messages :tabView:authtokens_form:authtokens_toolbar" />
 				<p:commandButton value="#{labels.no_button_label}"
 					onclick="authTokenRevokeAllConfirmation.hide()" type="button" />
 			</p:confirmDialog>
