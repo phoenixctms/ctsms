@@ -125,6 +125,14 @@ public class ErrorLoggerTest {
 	}
 
 	@Test
+	public void testPasswordResetMasked() throws Exception {
+		Method method = ToolsService.class.getMethod("resetPassword", String.class, String.class, String.class, String.class);
+		Object[] logArgs = new ErrorLogger().getLogArguments(method, new Object[] { "phoenix", "token", "123456", "newSecret" });
+		Assert.assertEquals(Arrays.asList(logArgs),
+				Arrays.asList(new Object[] { "phoenix", CoreUtil.OBFUSCATED_STRING, CoreUtil.OBFUSCATED_STRING, CoreUtil.OBFUSCATED_STRING }));
+	}
+
+	@Test
 	public void testOidcMasked() throws Exception {
 		Method method = ToolsService.class.getMethod("getOidcToken", OidcRequestVO.class, String.class);
 		OidcRequestVO request = new OidcRequestVO();

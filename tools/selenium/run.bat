@@ -1,6 +1,6 @@
 @echo off
 rem Runs the tests of a built source tree (mvn install -DskipTests), see README.md:
-rem   tools\selenium\run.bat unit^|proband^|trial^|all [mvn options]
+rem   tools\selenium\run.bat unit^|login^|proband^|trial^|all [mvn options]
 setlocal
 cd /d "%~dp0..\.."
 
@@ -14,6 +14,8 @@ for /f "tokens=1,*" %%a in ("%*") do set OPTIONS=%%b
 set TESTS=
 set NAME=
 if "%1"=="unit" goto run
+if "%1"=="login" set TESTS="-Dtest=**/selenium/login/*Test"
+if "%1"=="login" set NAME=Login Tests
 if "%1"=="proband" set TESTS="-Dtest=**/selenium/proband/*Test"
 if "%1"=="proband" set NAME=Proband Tests
 if "%1"=="trial" set TESTS="-Dtest=**/selenium/trial/*Test"
@@ -21,7 +23,7 @@ if "%1"=="trial" set NAME=Trial Tests
 if "%1"=="all" set TESTS="-Dtest=**/selenium/**/*Test"
 if "%1"=="all" set NAME=Tests
 if "%NAME%"=="" (
-  echo usage: %~nx0 unit^|proband^|trial^|all [mvn options] 1>&2
+  echo usage: %~nx0 unit^|login^|proband^|trial^|all [mvn options] 1>&2
   exit /b 2
 )
 curl -fsSLk -o NUL --max-time 60 "%CTSMS_TEST_BASEURL%/"

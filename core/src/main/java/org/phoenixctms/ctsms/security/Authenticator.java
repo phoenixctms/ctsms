@@ -336,7 +336,7 @@ public class Authenticator {
 						PasswordInVO localPassword = new PasswordInVO();
 						ServiceUtil.applyLogonLimitations(localPassword, lastPassword);
 						lastPassword = ServiceUtil.storePassword(false, false, passwordDao.passwordInVOToEntity(localPassword), user, now, lastPassword, auth.getPassword(),
-								userContext.getPlainDepartmentPassword(), keys, passwordDao, keyPairDao, journalEntryDao);
+								userContext.getPlainDepartmentPassword(), keys, CoreUtil.getUser(), passwordDao, keyPairDao, journalEntryDao);
 						userContext.setLastPassword(lastPassword);
 						userContext.setPlainPassword(auth.getPassword());
 						DerivedKeyCache.removeUser(user.getId());

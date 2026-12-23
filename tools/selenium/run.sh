@@ -1,6 +1,6 @@
 #!/bin/bash
 # Runs the tests of a built source tree (mvn install -DskipTests), see README.md:
-#   tools/selenium/run.sh unit|proband|trial|all [mvn options]
+#   tools/selenium/run.sh unit|login|proband|trial|all [mvn options]
 set -e
 cd "$(dirname "$0")/../.."
 
@@ -38,8 +38,9 @@ suite=$1
 [ $# -gt 0 ] && shift
 case "$suite" in
   unit) run "" "$@" ;;
+  login) selenium '**/selenium/login/*Test' "Login Tests" "$@" ;;
   proband) selenium '**/selenium/proband/*Test' "Proband Tests" "$@" ;;
   trial) selenium '**/selenium/trial/*Test' "Trial Tests" "$@" ;;
   all) selenium '**/selenium/**/*Test' "Tests" "$@" ;;
-  *) echo "usage: $0 unit|proband|trial|all [mvn options]" >&2; exit 2 ;;
+  *) echo "usage: $0 unit|login|proband|trial|all [mvn options]" >&2; exit 2 ;;
 esac

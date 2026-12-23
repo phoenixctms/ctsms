@@ -73,6 +73,14 @@ public class TeamMemberDaoImpl
 		return (Long) teamMemberCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
 
+	@Override
+	protected long handleGetSignCount(Long staffId) throws Exception {
+		org.hibernate.Criteria teamMemberCriteria = createTeamMemberCriteria();
+		teamMemberCriteria.add(Restrictions.eq("staff.id", staffId.longValue()));
+		teamMemberCriteria.add(Restrictions.eq("sign", true));
+		return (Long) teamMemberCriteria.setProjection(Projections.rowCount()).uniqueResult();
+	}
+
 	/**
 	 * Retrieves the entity object that is associated with the specified value object
 	 * from the object store. If no such entity object exists in the object store,

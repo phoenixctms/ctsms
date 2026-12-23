@@ -503,6 +503,7 @@ public interface MessageCodes {
 	public static final String CHANGE_SETTINGS_MENU_ITEM_LABEL = "change_settings_menu_item_label";
 	public static final String LOCAL_USER_CAN_LOGIN = "local_user_can_login";
 	public static final String OIDC_LOGIN_LABEL = "oidc_login_label";
+	public static final String PASSWORD_RESET_REQUEST_TOO_EARLY = "password_reset_request_too_early";
 	public static final String LDAP_USER_CAN_LOGIN = "ldap_user_can_login";
 	public static final String EDITING_ACTIVE_USER = "editing_active_user";
 	public static final String EDITING_ACTIVE_USER_LOGON = "editing_active_user_logon";

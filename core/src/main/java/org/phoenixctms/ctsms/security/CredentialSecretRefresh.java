@@ -531,7 +531,17 @@ public class CredentialSecretRefresh {
 	 *            secret with the user's name
 	 */
 	public void afterUserPasswordChange(User user, String plainNewPassword, String plainDepartmentPassword, Boolean signupSecret) {
-		refreshUser(user, plainNewPassword, plainDepartmentPassword, signupSecret, "the password change of user " + user.getId());
+		afterUserPasswordChange(user, plainNewPassword, plainDepartmentPassword, signupSecret, getModifiedUserId());
+	}
+
+	/**
+	 * Like {@link #afterUserPasswordChange(User, String, String, Boolean)}, for a change without a logged in user.
+	 *
+	 * @param modifiedUserId
+	 *            the author of the journal entries
+	 */
+	public void afterUserPasswordChange(User user, String plainNewPassword, String plainDepartmentPassword, Boolean signupSecret, Long modifiedUserId) {
+		refreshUser(user, plainNewPassword, plainDepartmentPassword, signupSecret, modifiedUserId, "the password change of user " + user.getId());
 		// not before: it tells which JWTs of the secrets were revoked
 		authTokenManager.removePrevious(authTokenManager.getPassword(user));
 	}
@@ -632,7 +642,7 @@ public class CredentialSecretRefresh {
 				audience.length() > 0 ? audience : null, null, secretName, null);
 	}
 
-	private void refreshUser(User user, String plainNewPassword, String plainDepartmentPassword, Boolean signupSecret, String reason) {
+	private void refreshUser(User user, String plainNewPassword, String plainDepartmentPassword, Boolean signupSecret, Long modifiedUserId, String reason) {
 		if (!isSecretStoreAvailable()) {
 			return;
 		}
@@ -696,7 +706,7 @@ public class CredentialSecretRefresh {
 				changes.put(signupSecretName, deleteSignupSecret(signupSecretName, user.getName()));
 			}
 		}
-		writeAfterCommit(changes, user.getId(), null, getModifiedUserId(), reason);
+		writeAfterCommit(changes, user.getId(), null, modifiedUserId, reason);
 	}
 
 	/**

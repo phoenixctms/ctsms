@@ -352,6 +352,10 @@ public interface SettingCodes {
 	public static final String TOTP_STEP_SIZE_SECS = "totp_step_size_secs";
 	public static final String OTP_CODE_LENGTH = "otp_code_length";
 	public static final String OTP_CODE_VALIDITY_SECS = "otp_code_validity_secs";
+	public static final String PASSWORD_RESET_ENABLED = "password_reset_enabled";
+	public static final String PASSWORD_RESET_CODE_VALIDITY_SECS = "password_reset_code_validity_secs";
+	public static final String PASSWORD_RESET_REQUEST_INTERVAL_SECS = "password_reset_request_interval_secs";
+	public static final String PASSWORD_RESET_SIGNEE_REQUIRES_2FA = "password_reset_signee_requires_2fa";
 	public static final String SMS_PHONE_TO_EMAIL_FORMAT = "sms_phone_to_email_format";
 	public static final String SMS_FROM_ADDRESS = "sms_from_address";
 	public static final String SMS_REPLY_TO_ADDRESS = "sms_reply_to_address";

@@ -38,10 +38,13 @@ import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.js.JsUtil;
 import org.phoenixctms.ctsms.util.AuthenticationExceptionCodes;
+import org.phoenixctms.ctsms.security.PasswordCheckBusyException;
+import org.phoenixctms.ctsms.security.PasswordReset;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CommonUtil.EllipsisPlacement;
 import org.phoenixctms.ctsms.util.FilterItemsStore;
 import org.phoenixctms.ctsms.util.MaxSizeHashMap;
+import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
 import org.phoenixctms.ctsms.vo.AuthProviderVO;
 import org.phoenixctms.ctsms.vo.AnnouncementVO;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
@@ -236,11 +239,25 @@ public class SessionScopeBean implements FilterItemsStore {
 	private boolean oidcSubmit;
 	private boolean otpRequired;
 	private String authenticationFailedMessage;
+	private PasswordResetState passwordResetState;
+	private boolean passwordResetDone;
+	private String passwordResetCode;
+	// the last request of this session, kept if it is cancelled: no further code is sent within the request interval
+	private String passwordResetUsername;
+	private String passwordResetToken;
+	private long passwordResetTimestamp;
 	private final ColumnManagementBean columnManager;
 	// increases whenever the settings of the logged in user change, so pages rendered with the old settings are reloaded (SettingsVersionPhaseListener):
 	private long settingsVersion;
 	// requests that change something must carry it (CsrfFilter); the pages get it as form field and as JS variable:
 	private volatile String csrfToken = createCsrfToken();
+
+	/**
+	 * The forgotten password dialog: off, asking for the user name, asking for the code and the new password.
+	 */
+	private enum PasswordResetState {
+		NONE, REQUEST, CODE
+	}
 
 	private static String createCsrfToken() {
 		byte[] token = new byte[32];
@@ -271,6 +288,7 @@ public class SessionScopeBean implements FilterItemsStore {
 		localPasswordRequired = false;
 		otpRequired = false;
 		authenticationFailedMessage = null;
+		passwordResetState = PasswordResetState.NONE;
 	}
 
 	public synchronized void changePassword() {
@@ -1536,6 +1554,7 @@ public class SessionScopeBean implements FilterItemsStore {
 	}
 
 	public synchronized String login() {
+		clearPasswordReset();
 		logon = null;
 		otpRequired = false;
 		auth.setJwt(null);
@@ -1612,6 +1631,130 @@ public class SessionScopeBean implements FilterItemsStore {
 			initSets();
 		}
 		return outcome;
+	}
+
+	private void clearPasswordReset() {
+		passwordResetState = PasswordResetState.NONE;
+		passwordResetDone = false;
+		passwordResetCode = null;
+		newPassword = null;
+	}
+
+	/**
+	 * A refused password is an exception of the password policy, wrapped by the service.
+	 */
+	private void setPasswordResetFailed(Exception e) {
+		Throwable cause = e.getCause();
+		setPasswordResetFailed(cause instanceof IllegalArgumentException || cause instanceof PasswordCheckBusyException ? cause.getMessage() : e.getMessage());
+	}
+
+	private void setPasswordResetFailed(String message) {
+		authenticationFailed = true;
+		authenticationFailedMessage = message;
+	}
+
+	/**
+	 * The login page asks for the name of the user who forgot the password.
+	 */
+	public synchronized String startPasswordReset() {
+		if (!isLoggedIn()) {
+			resetLogin();
+			if (PasswordReset.isEnabled()) {
+				passwordResetState = PasswordResetState.REQUEST;
+			}
+		}
+		return getLoginOutcome(false);
+	}
+
+	/**
+	 * Requests a code to set a new password. The answer does not tell whether one was sent.
+	 */
+	public synchronized String requestPasswordReset() {
+		if (isLoggedIn() || !isPasswordResetPending()) {
+			return resetLoginInputs();
+		}
+		clearAuthenticationFailedMessage();
+		String username = auth.getUsername();
+		if (username != null && username.equals(passwordResetUsername)) {
+			long wait = passwordResetTimestamp + PasswordReset.getRequestIntervalSecs() * 1000l - System.currentTimeMillis();
+			if (wait > 0l) {
+				// no further code is sent yet, so the one sent already is the one to enter
+				if (passwordResetToken != null) {
+					passwordResetState = PasswordResetState.CODE;
+				} else {
+					setPasswordResetFailed(Messages.getMessage(MessageCodes.PASSWORD_RESET_REQUEST_TOO_EARLY, Long.toString((wait + 999l) / 1000l)));
+				}
+				return getLoginOutcome(false);
+			}
+		}
+		failedAttempts++;
+		try {
+			passwordResetToken = WebUtil.getServiceLocator().getToolsService().requestPasswordReset(username);
+			passwordResetUsername = username;
+			passwordResetTimestamp = System.currentTimeMillis();
+			passwordResetCode = null;
+			passwordResetState = PasswordResetState.CODE;
+		} catch (ServiceException | AuthenticationException | AuthorisationException | IllegalArgumentException e) {
+			setPasswordResetFailed(e);
+		}
+		return getLoginOutcome(false);
+	}
+
+	/**
+	 * Sets the new password with the code. The user logs in with it then.
+	 */
+	public synchronized String resetPassword() {
+		if (isLoggedIn() || !isPasswordResetCodeRequired()) {
+			return resetLoginInputs();
+		}
+		clearAuthenticationFailedMessage();
+		try {
+			WebUtil.getServiceLocator().getToolsService().resetPassword(passwordResetUsername, passwordResetToken, passwordResetCode, newPassword);
+			resetLogin();
+			auth.setUsername(passwordResetUsername);
+			passwordResetToken = null;
+			passwordResetDone = true;
+		} catch (ServiceException e) {
+			if (ServiceExceptionCodes.PASSWORD_RESET_CODE_WRONG.equals(e.getErrorCode())) {
+				// the code is used up
+				failedAttempts++;
+				passwordResetToken = null;
+				passwordResetCode = null;
+				passwordResetState = PasswordResetState.REQUEST;
+			}
+			setPasswordResetFailed(e);
+		} catch (AuthenticationException | AuthorisationException | IllegalArgumentException e) {
+			setPasswordResetFailed(e);
+		} finally {
+			newPassword = null;
+		}
+		return getLoginOutcome(false);
+	}
+
+	/**
+	 * The login page shows the forgotten password dialog instead of the login.
+	 */
+	public synchronized boolean isPasswordResetPending() {
+		return !PasswordResetState.NONE.equals(passwordResetState);
+	}
+
+	public synchronized boolean isPasswordResetCodeRequired() {
+		return PasswordResetState.CODE.equals(passwordResetState);
+	}
+
+	/**
+	 * The new password was set: the login page confirms it.
+	 */
+	public synchronized boolean isPasswordResetDone() {
+		return passwordResetDone;
+	}
+
+	public synchronized String getPasswordResetCode() {
+		return passwordResetCode;
+	}
+
+	public synchronized void setPasswordResetCode(String passwordResetCode) {
+		this.passwordResetCode = passwordResetCode;
 	}
 
 	/**
@@ -1847,6 +1990,7 @@ public class SessionScopeBean implements FilterItemsStore {
 	}
 
 	private void resetLogin() {
+		clearPasswordReset();
 		clearOidc();
 		logon = null;
 		otpRequired = false;

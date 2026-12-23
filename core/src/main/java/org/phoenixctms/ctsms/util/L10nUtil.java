@@ -129,6 +129,7 @@ public final class L10nUtil {
 	private static String otpAuthenticatorTypeNamesBundleBasename;
 	private static String otpRegistrationInfoMessageTemplatesBundleBasename;
 	private static String otpMessageTemplatesBundleBasename;
+	private static final String PASSWORD_RESET_MESSAGE_TEMPLATE_KEY = "PASSWORD_RESET";
 	private static String notificationSmsTemplatesBundleBasename;
 	private static String inputFieldTypeNamesBundleBasename;
 	private static String eventImportanceNamesBundleBasename;
@@ -1052,6 +1053,13 @@ public final class L10nUtil {
 
 	public static String getOTPMessageTemplate(Locales locale, String l10nKey) {
 		return CommonUtil.getString(l10nKey, getBundle(locale, otpMessageTemplatesBundleBasename), DefaultMessages.OTP_MESSAGE_TEMPLATE);
+	}
+
+	/**
+	 * The e-mail with the code to reset a forgotten password, in the bundle of the one-time code templates.
+	 */
+	public static String getPasswordResetMessageTemplate(Locales locale) {
+		return CommonUtil.getString(PASSWORD_RESET_MESSAGE_TEMPLATE_KEY, getBundle(locale, otpMessageTemplatesBundleBasename), DefaultMessages.PASSWORD_RESET_MESSAGE_TEMPLATE);
 	}
 
 	public static String getNotificationSubject(Locales locale, String l10nKey, Object[] args) {

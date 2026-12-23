@@ -3,9 +3,10 @@
 | | Linux (installed instance) | Windows (development) |
 |---|---|---|
 | unit tests | `tools/selenium/run.sh unit` | `tools\selenium\run.bat unit` |
+| Selenium: forgotten password dialog | `tools/selenium/run.sh login` | `tools\selenium\run.bat login` |
 | Selenium: candidate selection | `tools/selenium/run.sh proband` | `tools\selenium\run.bat proband` |
 | Selenium: eCRF data entry | `tools/selenium/run.sh trial` | `tools\selenium\run.bat trial` |
-| both Selenium tests | `tools/selenium/run.sh all` | `tools\selenium\run.bat all` |
+| all Selenium tests | `tools/selenium/run.sh all` | `tools\selenium\run.bat all` |
 
 Build the source tree first: `mvn install -DskipTests`. Further arguments go to Maven.
 

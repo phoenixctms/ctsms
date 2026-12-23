@@ -62,6 +62,7 @@ public class ErrorLogger implements ThrowsAdvice {
 		addProtectedParameters(ToolsService.class, "addUser", 3, 2);
 		addProtectedParameters(ToolsService.class, "changeDepartmentPassword", 3, 1, 2);
 		addProtectedParameters(ToolsService.class, "getOidcToken", 2, 1);
+		addProtectedParameters(ToolsService.class, "resetPassword", 4, 1, 2, 3);
 		addProtectedParameters(UserService.class, "addUser", 6, 2);
 		addProtectedParameters(UserService.class, "adminSetPassword", 6, 3);
 		addProtectedParameters(UserService.class, "getOTPRegistrationInfo", 3, 2);
