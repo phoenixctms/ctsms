@@ -51,8 +51,7 @@ public final class DefaultSettings {
 	public static final int MASTER_KEY_DERIVATION_MAX_PARALLEL = 0; // 0: half of the processors, 8 at most
 	public static final int MASTER_KEY_DERIVATION_MAX_WAITING = 16; // 0: no limit
 	public static final boolean ADMIN_IGNORE_POLICY = false;
-	public static final int DISTANCE_PASSWORD_HISTORY = 0;
-	public static final int MIN_LEVENSHTEIN_DISTANCE = 0;
+	public static final int PASSWORD_HISTORY = 0;
 	public static final int MIN_LENGTH = 0;
 	public static final int MAX_LENGTH = 0;
 	public static final boolean ALLOW_SYMBOLS = false;

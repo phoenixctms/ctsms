@@ -14,7 +14,7 @@ import org.phoenixctms.ctsms.domain.Password;
  * What a user password opens, derived once: the master key of the password, the department password, the department key
  * and the private key of the user. Kept per password in the {@link DerivedKeyCache}, so the calls after the first one of
  * a session cost one HMAC. It holds no plain user password; the verifier tells that a call presents the same password
- * again, and the copies of the row's salt and iv tell that the row was not written since.
+ * again (null if the keys come from a JWT, those are not cached), and the copies of the row's salt and iv tell that the row was not written since.
  */
 public final class PasswordKeys {
 

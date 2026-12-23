@@ -366,9 +366,10 @@ public final class DBToolOptions {
 		tasks.addOption(
 				registerTaskOption(UPGRADE_CRYPTO_VERSION_OPT, "upgrade_crypto_version",
 						"(migration) store the department keys and passwords of all departments with the current key derivation, make new key pairs for the"
-								+ " users (JWTs issued before end), recreate the eCRF signatures of former versions (forms changed after they were signed are"
+								+ " users, recreate the eCRF signatures of former versions (forms changed after they were signed are"
 								+ " left, or their signatures removed with -" + REMOVE_CHANGED_SIGNATURES_OPT + "), remove the trial signatures of former versions, and store the encrypted"
-								+ " values of the database with authenticated encryption and their search hashes with a keyed hash per column; the department"
+								+ " values of the database with authenticated encryption and their search hashes with a keyed hash per column, and replace the"
+								+ " JWTs of the credential secrets that are of the format of before (all other JWTs issued before end); the department"
 								+ " passwords are read from the secrets " + DEFAULT_DEPARTMENT_PASSWORD_SECRET + ", departments without one are skipped. With -"
 								+ DEPARTMENT_L10N_KEY_OPT + " only that department, its password from -" + DEPARTMENT_PASSWORD_OPT + " if given",
 						0, LockId.DEFAULT_LOCK_ID, LockId.DEPARTMENT_PASSWORD_LOCK_ID));
@@ -470,7 +471,7 @@ public final class DBToolOptions {
 		tasks.addOption(registerTaskOption(DELETE_SECRET_OPT, "delete_secret", "delete the secret with the given name", 1));
 		tasks.addOption(registerTaskOption(LIST_SECRETS_OPT, "list_secrets", "list the names of the stored secrets", 0));
 		tasks.addOption(registerTaskOption(CREATE_JWT_SECRET_OPT, "create_jwt_secret",
-				"authenticate the user given by -" + USERNAME_OPT + " (password prompted) and store a non-expiring JWT of it as secret with the given name, for -" + AUTH_SECRET_OPT,
+				"authenticate the user given by -" + USERNAME_OPT + " (password prompted) and store a non-expiring JWT of it (until it is revoked or the password changes) as secret with the given name, for -" + AUTH_SECRET_OPT,
 				1));
 		tasks.setRequired(true);
 		options.addOptionGroup(tasks);

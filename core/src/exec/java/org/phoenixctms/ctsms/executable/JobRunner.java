@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 import org.phoenixctms.ctsms.domain.Job;
 import org.phoenixctms.ctsms.domain.JobDao;
 import org.phoenixctms.ctsms.enumeration.JobStatus;
+import org.phoenixctms.ctsms.security.AuthTokenManager;
 import org.phoenixctms.ctsms.security.Authenticator;
 import org.phoenixctms.ctsms.service.user.UserService;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -283,7 +284,7 @@ public class JobRunner {
 		try {
 			AuthenticationVO auth = ExecUtil.getAuthenticationFromSecret(secretName);
 			if (!CommonUtil.isEmptyString(auth.getJwt())) {
-				String userId = Authenticator.getJwtSubject(auth.getJwt());
+				String userId = AuthTokenManager.getSubject(auth.getJwt());
 				return userId != null ? "user id " + userId : null;
 			}
 			return !CommonUtil.isEmptyString(auth.getUsername()) ? "user " + auth.getUsername() : null;

@@ -1879,7 +1879,7 @@ public final class ServiceUtil {
 
 	/**
 	 * A new key pair for a user with an outdated one, which keeps its public key to verify the signatures made with it.
-	 * JWTs issued before end with it. The caller holds the lock of the user.
+	 * The caller holds the lock of the user.
 	 */
 	public static void replaceKeyPair(User user, DepartmentPasswordKey departmentPasswordKey, Timestamp now, KeyPairDao keyPairDao) throws Exception {
 		KeyPair oldKeyPair = user.getKeyPair();
@@ -4880,6 +4880,20 @@ public final class ServiceUtil {
 			throws Exception {
 		return journalEntryDao.addSystemMessage(user, now, modified, SystemMessageCodes.TRUSTED_DEVICE_REMOVED,
 				new Object[] { CommonUtil.userOutVOToString(passwordVO.getInheritedUser()), device.getCreatedHost(), device.getUserAgent() },
+				new Object[] { CoreUtil.getSystemMessageCommentContent(passwordVO, null, !CommonUtil.getUseJournalEncryption(JournalModule.USER_JOURNAL, null)) });
+	}
+
+	public static JournalEntry logAuthTokenAdded(User user, PasswordOutVO passwordVO, String description, Timestamp now, JournalEntryDao journalEntryDao)
+			throws Exception {
+		return journalEntryDao.addSystemMessage(user, now, user, SystemMessageCodes.AUTH_TOKEN_ADDED,
+				new Object[] { CommonUtil.userOutVOToString(passwordVO.getInheritedUser()), description },
+				new Object[] { CoreUtil.getSystemMessageCommentContent(passwordVO, null, !CommonUtil.getUseJournalEncryption(JournalModule.USER_JOURNAL, null)) });
+	}
+
+	public static JournalEntry logAuthTokenRemoved(User user, PasswordOutVO passwordVO, String description, Timestamp now, User modified, JournalEntryDao journalEntryDao)
+			throws Exception {
+		return journalEntryDao.addSystemMessage(user, now, modified, SystemMessageCodes.AUTH_TOKEN_REMOVED,
+				new Object[] { CommonUtil.userOutVOToString(passwordVO.getInheritedUser()), description },
 				new Object[] { CoreUtil.getSystemMessageCommentContent(passwordVO, null, !CommonUtil.getUseJournalEncryption(JournalModule.USER_JOURNAL, null)) });
 	}
 

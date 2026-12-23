@@ -69,13 +69,12 @@ public interface DefaultMessages {
 	public final static String PASSWORD_TOO_FEW_OCCURRENCES = "password has less than {0} {1}";
 	public final static String PASSWORD_TOO_MANY_OCCURRENCES = "password has more than {0} {1}";
 	public final static String PASSWORD_INVALID_CHAR_FOUND = "password contains other characters than {0}";
-	public final static String PASSWORD_TOO_SIMILAR_TO_PREVIOUS_PASSWORDS = "password requires an edit-distance of at least {0} to previous passwords";
+	public final static String PASSWORD_USED_BEFORE = "password is one of the last {0} passwords";
 	public final static String PASSWORD_MIN_LENGTH_REQUIREMENT = "a minimum of {0} characters";
 	public final static String PASSWORD_MAX_LENGTH_REQUIREMENT = "a maximum of {0} characters";
 	public final static String PASSWORD_CHARACTER_CLASS_MIN_REQUIREMENT = "a minimum of {0} {1}";
 	public final static String PASSWORD_CHARACTER_CLASS_MAX_REQUIREMENT = "a maximum of {0} {1}";
-	public final static String PASSWORD_COMPLETE_PASSWORD_HISTORY_REQUIREMENT = "new password requires an edit-distance of at least {0} to all historical passwords";
-	public final static String PASSWORD_DISTANCE_PASSWORD_HISTORY_REQUIREMENT = "new password requires an edit-distance of at least {0} to the last {1} historical passwords";
+	public final static String PASSWORD_HISTORY_REQUIREMENT = "new password must not be one of the last {0} passwords";
 	public final static String PASSWORD_ADMIN_IGNORE_POLICY_REQUIREMENT = "admins may ignore this password policy when setting passwords";
 	public final static String PASSWORD_INVALID_LENGTH_DEF = "invalid password minimum {0} or maximum {1} length requirement definition";
 	public final static String PASSWORD_CHAR_MIN_OCCURRENCES_SANITY_ERROR = "password minimum character occurrence requirements force password lengths greater than or equal to {0}, but maximum length is set to {1}";
@@ -92,6 +91,7 @@ public interface DefaultMessages {
 	public static final String UNSUPPORTED_SERVICE_METHOD_PARAMETER_TRANSFORMATION = "unsupported service method parameter transformation {0}";
 	public static final String UNSUPPORTED_SERVICE_METHOD_PARAMETER_OVERRIDE = "unsupported service method parameter override {0}";
 	public static final String UNSUPPORTED_AUTHENTICATION_TYPE = "unsupported authentication method {0}";
+	public static final String CALENDAR_LINK_TOKEN_DESCRIPTION = "calendar link";
 	public static final String UNSUPPORTED_CRYPTO_VERSION = "unsupported crypto version {0}";
 	public static final String CRYPTO_UPGRADE_DEPARTMENT_PASSWORD_WRONG = "department password wrong";
 	public static final String PASSWORD_CHECK_BUSY = "too many password checks at the moment, please try again";

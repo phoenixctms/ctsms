@@ -1,17 +1,12 @@
 package org.phoenixctms.ctsms.security;
 
-import java.nio.charset.StandardCharsets;
-import java.security.Key;
-import java.security.PrivateKey;
 import java.sql.Timestamp;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 
-import javax.crypto.SecretKey;
 
-import org.apache.commons.codec.binary.Base64;
 import org.phoenixctms.ctsms.UserContext;
 import org.hibernate.LockMode;
 import org.phoenixctms.ctsms.domain.Department;
@@ -32,7 +27,6 @@ import org.phoenixctms.ctsms.service.shared.SelectionSetService;
 import org.phoenixctms.ctsms.service.shared.ToolsService;
 import org.phoenixctms.ctsms.service.trial.TrialService;
 import org.phoenixctms.ctsms.util.AuthenticationExceptionCodes;
-import org.phoenixctms.ctsms.util.CheckIDUtil;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DefaultMessages;
@@ -52,13 +46,6 @@ import org.phoenixctms.ctsms.vo.PasswordOutVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jws;
-import io.jsonwebtoken.JwsHeader;
-import io.jsonwebtoken.JwtBuilder;
-import io.jsonwebtoken.JwtParserBuilder;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SigningKeyResolverAdapter;
 
 public class Authenticator {
 
@@ -78,10 +65,9 @@ public class Authenticator {
 	private OidcService oidcService;
 	private CredentialSecretRefresh credentialSecretRefresh;
 	private PasswordUnlocker passwordUnlocker;
-	private final static String JWT_PWD_HEADER_KEY = "pwd";
-	// how the signing key comes from the department key (see CryptoUtil.createJwtKey); JWTs from before have none
-	private final static String JWT_KEY_VERSION_HEADER_KEY = "kv";
-	private final static String JWT_USERNAME_CLAIM = "username";
+	private AuthTokenManager authTokenManager;
+	// the methods the JWTs of calendar links and of the Query Agent are good for. These JWTs carry no key, so none of the
+	// methods may need to decrypt anything:
 	private final static HashSet<String> DUTYROSTER_ICS_METHODS = new HashSet<String>();
 	static {
 		DUTYROSTER_ICS_METHODS.add(CoreUtil.getServiceMethodName(TrialService.class, "getDutyRosterInterval"));
@@ -111,200 +97,45 @@ public class Authenticator {
 		QUERY_TEXT_METHODS.add(CoreUtil.getServiceMethodName(SearchService.class, "formatCriterionText"));
 	}
 
-	public String issueJwt(AuthenticationVO auth, Long validityPeriodSecs) throws Exception {
-		return buildJwtFromUserContext(validityPeriodSecs);
-	}
-
-	public String buildJwtFromUserContext(Long validityPeriodSecs) throws Exception {
-		UserContext userContext = CoreUtil.getUserContext();
-		User user = CoreUtil.getUser();
-		if (user == null) {
-			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.AUTHENTICATION_REQUIRED);
-		}
-		String plainPassword = userContext.getPlainPassword();
-		if (plainPassword == null) {
-			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.AUTHENTICATION_REQUIRED);
-		}
-		String audience = null;
-		if (CommonUtil.DUTYROSTER_ICS_REALM.equals(userContext.getRealm())
-				|| CommonUtil.QUERY_TEXT_REALM.equals(userContext.getRealm())) {
-			audience = userContext.getRealm();
-		}
-		return buildJwt(user, plainPassword, userContext.getPrivateKey(), userContext.getDepartmentKey(), validityPeriodSecs, audience);
-	}
-
 	/**
-	 * The user a JWT names (its username claim), e.g. for the lock names of DBTool tasks: the token is not verified here
-	 * (the login verifies it). Null if the token cannot be read.
-	 */
-	public static String getJwtUsername(String jwt) {
-		return getJwtStringClaim(jwt, JWT_USERNAME_CLAIM);
-	}
-
-	/**
-	 * The user id a JWT names (its subject claim), which stays the same when the user is renamed: not verified here (the
-	 * login verifies it). Null if the token cannot be read.
-	 */
-	public static String getJwtSubject(String jwt) {
-		return getJwtStringClaim(jwt, "sub");
-	}
-
-	/**
-	 * The instance that issued a JWT (its issuer claim): not verified here. Null if the token cannot be read.
-	 */
-	public static String getJwtIssuer(String jwt) {
-		return getJwtStringClaim(jwt, "iss");
-	}
-
-	/**
-	 * The realm a JWT is restricted to (its audience claim, e.g. the query text or duty roster realm): not verified here.
-	 * Null if it has none or the token cannot be read.
-	 */
-	public static String getJwtAudience(String jwt) {
-		return getJwtStringClaim(jwt, "aud");
-	}
-
-	/**
-	 * Whether a JWT expires (has an expiration claim): not verified here. False if the token cannot be read.
-	 */
-	public static boolean isJwtExpiring(String jwt) {
-		com.google.gson.JsonObject payload = getJwtPayload(jwt);
-		return payload != null && payload.has("exp") && !payload.get("exp").isJsonNull();
-	}
-
-	private static com.google.gson.JsonObject getJwtPayload(String jwt) {
-		if (jwt == null) {
-			return null;
-		}
-		String[] parts = jwt.split("\\.");
-		if (parts.length < 2) {
-			return null;
-		}
-		try {
-			com.google.gson.JsonElement payload = new com.google.gson.JsonParser()
-					.parse(new String(java.util.Base64.getUrlDecoder().decode(parts[1]), java.nio.charset.StandardCharsets.UTF_8));
-			return payload.isJsonObject() ? payload.getAsJsonObject() : null;
-		} catch (IllegalArgumentException | com.google.gson.JsonParseException e) {
-			return null;
-		}
-	}
-
-	private static String getJwtStringClaim(String jwt, String claim) {
-		com.google.gson.JsonObject payload = getJwtPayload(jwt);
-		if (payload == null || !payload.has(claim)) {
-			return null;
-		}
-		com.google.gson.JsonElement value = payload.get(claim);
-		return value.isJsonPrimitive() && value.getAsJsonPrimitive().isString() ? value.getAsString() : null;
-	}
-
-	/**
-	 * A JWT of the given user: it carries the user's password, encrypted with the user's private key, and is signed with a
-	 * key derived from the department key (both keys decrypted by the caller).
+	 * A JWT of the authenticated user, restricted to the realm of the login if it is one of a calendar link or the Query
+	 * Agent.
 	 *
-	 * @param validityPeriodSecs null for a JWT that does not expire
-	 * @param audience the realm the JWT is restricted to, or null
+	 * @param validityPeriodSecs null for a JWT that does not expire. A login with a JWT gets none of these, and none for
+	 *            longer than a job: a stolen JWT must not become a permanent one
+	 * @param description what a JWT without expiry is for (listed to revoke it), null for the default of the realm
 	 */
-	public static String buildJwt(User user, String plainPassword, PrivateKey privateKey, SecretKey departmentKey, Long validityPeriodSecs, String audience)
-			throws Exception {
-		JwtBuilder jwtBuilder = Jwts.builder();
-		//prevent attacks that use signed claims as starting point:
-		jwtBuilder.setId(CommonUtil.generateUUID());
-		//user id to lookup when verifying:
-		jwtBuilder.setSubject(Long.toString(user.getId()));
-		jwtBuilder.claim(JWT_USERNAME_CLAIM, user.getName());
-		if (validityPeriodSecs != null) {
-			//expiry, if specified
-			jwtBuilder.setExpiration(new Date(System.currentTimeMillis() + validityPeriodSecs * 1000l));
-		} else {
-			jwtBuilder.setIssuedAt(new Date(System.currentTimeMillis()));
+	public String issueJwt(Long validityPeriodSecs, String description) throws Exception {
+		UserContext userContext = CoreUtil.getUserContext();
+		Password lastPassword = userContext.getLastPassword();
+		if (CoreUtil.getUser() == null || lastPassword == null) {
+			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.AUTHENTICATION_REQUIRED);
 		}
-		//prevent using JWT across instances:
-		jwtBuilder.setIssuer(Settings.getInstanceName());
-		if (audience != null) {
-			jwtBuilder.setAudience(audience);
+		if (userContext.isJwtLogin()) {
+			long maxValidityPeriodSecs = AuthTokenManager.getJobValidityPeriodSecs();
+			validityPeriodSecs = validityPeriodSecs != null ? Math.min(validityPeriodSecs, maxValidityPeriodSecs) : maxValidityPeriodSecs;
 		}
-		//encrypt the user password with the user's private key, and add it to payload:
-		jwtBuilder.setHeaderParam(JWT_PWD_HEADER_KEY,
-				Base64.encodeBase64String(CryptoUtil.encrypt(privateKey, plainPassword.getBytes(StandardCharsets.UTF_8))));
-		//sign payload with a key derived from the user department's department key:
-		jwtBuilder.setHeaderParam(JWT_KEY_VERSION_HEADER_KEY, CryptoUtil.JWT_KEY_VERSION);
-		jwtBuilder.signWith(CryptoUtil.createJwtKey(departmentKey, CryptoUtil.JWT_KEY_VERSION));
-		return jwtBuilder.compact();
+		String audience = AuthTokenManager.getAudience(userContext.getRealm());
+		if (description == null && CommonUtil.DUTYROSTER_ICS_REALM.equals(audience)) {
+			description = L10nUtil.getMessage(MessageCodes.CALENDAR_LINK_TOKEN_DESCRIPTION, DefaultMessages.CALENDAR_LINK_TOKEN_DESCRIPTION);
+		}
+		String jwt = authTokenManager.issue(lastPassword, audience == null ? userContext.getPasswordKeys().getMasterKey(lastPassword, userContext.getPlainPassword()) : null,
+				audience, validityPeriodSecs, description);
+		if (validityPeriodSecs == null) {
+			ServiceUtil.logAuthTokenAdded(CoreUtil.getUser(), passwordDao.toPasswordOutVO(lastPassword), description, new Timestamp(System.currentTimeMillis()), journalEntryDao);
+		}
+		return jwt;
 	}
 
-	public String[] verifyJwt(String jwt) throws Exception {
-		return verifyJwt(jwt, null);
+	/**
+	 * A JWT of the authenticated user for a job: it always expires.
+	 */
+	public String issueJobJwt() throws Exception {
+		return issueJwt(AuthTokenManager.getJobValidityPeriodSecs(), null);
 	}
 
-	private String[] verifyJwt(String jwt, String[] audienceOut) throws Exception {
-		final String[] credentials = new String[2];
-		try {
-			JwtParserBuilder parserBuilder = Jwts.parserBuilder();
-			parserBuilder.setSigningKeyResolver(new SigningKeyResolverAdapter() {
-
-				@Override
-				public Key resolveSigningKey(JwsHeader jwsHeader, Claims claims) {
-					try {
-						//check for valid user id:
-						User user = CheckIDUtil.checkUserId(Long.parseLong(claims.getSubject()), userDao);
-						credentials[0] = user.getName();
-						//decrypt the user password using the user's public key:
-						String plainPassword = new String(
-								CryptoUtil.decrypt(CryptoUtil.getPublicKey(user.getKeyPair().getPublicKey()), Base64.decodeBase64((String) jwsHeader.get(JWT_PWD_HEADER_KEY))),
-								StandardCharsets.UTF_8);
-						credentials[1] = plainPassword;
-						//get the jwt signing key from the user's department key (the keys are kept for the calls that follow):
-						Password lastPassword = passwordDao.findLastPassword(user.getId());
-						PasswordKeys keys = CryptoUtil.isKnownPreviousPassword(lastPassword, plainPassword) ? null
-								: CryptoUtil.verifyPassword(lastPassword, plainPassword);
-						if (keys == null) {
-							// of an earlier password of the user. A JWT of the password before (e.g. a calendar link that is
-							// still polled) is remembered, so its next calls need no derivation:
-							CryptoUtil.isPreviousPassword(lastPassword, plainPassword);
-							throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.WRONG_PASSWORD, obfuscateWrongPassword(plainPassword));
-						}
-						Object keyVersion = jwsHeader.get(JWT_KEY_VERSION_HEADER_KEY);
-						return CryptoUtil.createJwtKey(keys.getDepartmentKey(lastPassword, plainPassword, user.getDepartment()),
-								keyVersion instanceof Number ? ((Number) keyVersion).longValue() : CryptoUtil.JWT_KEY_VERSION_LEGACY);
-					} catch (Exception e) {
-						throw new RuntimeException(e);
-					}
-				}
-			});
-			//verify if jwt is authentic:
-			Jws<Claims> jws = parserBuilder.build().parseClaimsJws(jwt);
-			if (audienceOut != null && audienceOut.length > 0) {
-				audienceOut[0] = jws.getBody().getAudience();
-			}
-		} catch (Throwable t) {
-			if (t instanceof RuntimeException && t.getCause() instanceof PasswordCheckBusyException) {
-				// not the fault of the JWT
-				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.PASSWORD_CHECK_BUSY);
-			}
-			AuthenticationException e = L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.INVALID_JWT, new ProtectedMessageArgument(jwt));
-			if (t instanceof RuntimeException) {
-				e.initCause(t.getCause());
-			} else {
-				e.initCause(t);
-			}
-			throw e;
-		}
-		return credentials;
-	}
-
-	private String resolveCredentialsFromJwt(AuthenticationVO auth) throws Exception {
-		if (!CommonUtil.isEmptyString(auth.getJwt()) && CommonUtil.isEmptyString(auth.getUsername())) {
-			String[] audienceOut = new String[1];
-			String[] credentials = verifyJwt(auth.getJwt(), audienceOut);
-			auth.setUsername(credentials[0]);
-			auth.setPassword(credentials[1]);
-			// credentials of a jwt never come with a remembered device, also not when this object is authenticated again
-			// (then username and password are already filled in):
-			auth.setDeviceToken(null);
-			return audienceOut[0];
-		}
-		return null;
+	private static AuthenticationException createInvalidJwtException(AuthenticationVO auth) {
+		return L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.INVALID_JWT, new ProtectedMessageArgument(auth.getJwt()));
 	}
 
 	public Authenticator() {
@@ -316,29 +147,38 @@ public class Authenticator {
 
 	public Password authenticate(AuthenticationVO auth, boolean logon, String methodName) throws Exception {
 		if (auth != null && (auth.getUsername() != null || !CommonUtil.isEmptyString(auth.getJwt()))) {
-			boolean jwtCredentials = !CommonUtil.isEmptyString(auth.getJwt()) && CommonUtil.isEmptyString(auth.getUsername());
-			String jwtAudience = resolveCredentialsFromJwt(auth);
+			// a JWT alone is a login with the JWT, in every call that presents it: nothing of it is written into auth
+			AuthTokenManager.Login jwtLogin = !CommonUtil.isEmptyString(auth.getJwt()) && CommonUtil.isEmptyString(auth.getUsername())
+					? authTokenManager.verify(auth.getJwt())
+					: null;
+			String jwtAudience = jwtLogin != null ? jwtLogin.getAudience() : null;
 			if (CommonUtil.DUTYROSTER_ICS_REALM.equals(jwtAudience)
 					&& (methodName == null || !DUTYROSTER_ICS_METHODS.contains(methodName))) {
-				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.INVALID_JWT, new ProtectedMessageArgument(auth.getJwt()));
+				throw createInvalidJwtException(auth);
 			}
 			if (CommonUtil.QUERY_TEXT_REALM.equals(jwtAudience)
 					&& (methodName == null || !QUERY_TEXT_METHODS.contains(methodName))) {
-				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.INVALID_JWT, new ProtectedMessageArgument(auth.getJwt()));
+				throw createInvalidJwtException(auth);
 			}
 			User user = null;
-			try {
-				user = (User) userDao.searchUniqueName(UserDao.TRANSFORM_NONE, auth.getUsername());
-			} catch (Throwable t) {
-				AuthenticationException e = L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.UNKNOWN_USER, auth.getUsername());
-				e.initCause(t);
-				throw e;
+			if (jwtLogin != null) {
+				user = jwtLogin.getUser();
+			} else {
+				try {
+					user = (User) userDao.searchUniqueName(UserDao.TRANSFORM_NONE, auth.getUsername());
+				} catch (Throwable t) {
+					AuthenticationException e = L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.UNKNOWN_USER, auth.getUsername());
+					e.initCause(t);
+					throw e;
+				}
 			}
+			String username = user != null ? user.getName() : auth.getUsername();
 			UserContext userContext = CoreUtil.getUserContext();
 			userContext.setUser(user, userDao.toUserInheritedVO(user));
 			userContext.setHost(auth.getHost());
 			userContext.setRealm(auth.getRealm());
 			userContext.setMethodName(methodName);
+			userContext.setJwtLogin(jwtLogin != null);
 			userContext.setJwtAudience(jwtAudience);
 			if (!CommonUtil.isEmptyString(auth.getLocale())) {
 				if (!CoreUtil.checkSupportedLocale(auth.getLocale())) {
@@ -347,19 +187,19 @@ public class Authenticator {
 				userContext.setLocale(CommonUtil.localeFromString(auth.getLocale()));
 			}
 			if (user == null) {
-				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.UNKNOWN_USER, auth.getUsername());
+				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.UNKNOWN_USER, username);
 			}
 			if (user.isDeferredDelete()) {
-				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.USER_MARKED_FOR_DELETION, auth.getUsername());
+				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.USER_MARKED_FOR_DELETION, username);
 			}
 			if (userContext.getInheritedUser().getLocked()) {
-				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.USER_LOCKED, auth.getUsername());
+				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.USER_LOCKED, username);
 			}
 			if (userContext.getInheritedUser().getLockedUntrusted() && !CoreUtil.checkHostIp(auth.getHost())) {
 				if (CommonUtil.isEmptyString(auth.getHost())) {
-					throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.NO_HOST, auth.getUsername());
+					throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.NO_HOST, username);
 				} else {
-					throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.HOST_NOT_ALLOWED_OR_UNKNOWN_HOST, auth.getUsername(), auth.getHost());
+					throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.HOST_NOT_ALLOWED_OR_UNKNOWN_HOST, username, auth.getHost());
 				}
 			}
 			// OTP challenge is started by ToolsService.logon; do not reject that path.
@@ -372,7 +212,24 @@ public class Authenticator {
 				}
 			}
 			if (!CommonUtil.isEmptyString(auth.getIdToken()) && !AuthenticationType.OIDC.equals(user.getAuthMethod())) {
-				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.NOT_OIDC_USER, auth.getUsername());
+				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.NOT_OIDC_USER, username);
+			}
+			if (jwtLogin != null) {
+				return authenticateJwt(auth, jwtLogin, user, logon);
+			}
+			if (logon) {
+				// before the login changes the row, which would save it as it was read
+				Password password = passwordDao.findLastPassword(user.getId());
+				if (password != null && password.getTokenKey() == null) {
+					// this login can lock the department and the user later on: in the order of all others, or it and e.g.
+					// the crypto upgrade wait for each other
+					Department department = user.getDepartment();
+					if (CryptoUtil.isLegacy(department)) {
+						departmentDao.refresh(department, LockMode.PESSIMISTIC_WRITE);
+					}
+					userDao.refresh(user, LockMode.PESSIMISTIC_WRITE);
+					authTokenManager.createMissingTokenKey(password);
+				}
 			}
 			Password lastPassword;
 			switch (user.getAuthMethod()) {
@@ -394,17 +251,41 @@ public class Authenticator {
 					throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_AUTHENTICATION_TYPE, DefaultMessages.UNSUPPORTED_AUTHENTICATION_TYPE,
 							new Object[] { user.getAuthMethod().toString() }));
 			}
-			if (!jwtCredentials) {
-				checkTrustedDevice(auth, lastPassword, logon);
-			}
-			// not for a JWT, which would end itself with the first call:
-			if (logon && CommonUtil.isEmptyString(auth.getJwt())) {
+			checkTrustedDevice(auth, lastPassword, logon);
+			if (logon) {
 				replaceOutdatedKeyPair(lastPassword.getUser());
 			}
 			return lastPassword;
 		} else {
 			throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.AUTHENTICATION_REQUIRED);
 		}
+	}
+
+	/**
+	 * A login with a JWT, for all kinds of users: neither the directory (LDAP) nor the OpenID provider is asked, and the
+	 * password is not known. The JWT gives the keys the password opens, except one with an audience.
+	 */
+	private Password authenticateJwt(AuthenticationVO auth, AuthTokenManager.Login jwtLogin, User user, boolean logon) throws Exception {
+		UserContext userContext = CoreUtil.getUserContext();
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		Password lastPassword = jwtLogin.getPassword();
+		userContext.setLastPassword(lastPassword);
+		if (logon) {
+			setLogonAttempt(lastPassword, auth, now);
+		}
+		if (!AuthenticationType.LDAP.equals(user.getAuthMethod())) {
+			checkLogonLimitations(lastPassword, logon);
+		}
+		if (jwtLogin.getKeys() != null) {
+			userContext.setPasswordKeys(jwtLogin.getKeys());
+		}
+		if (jwtLogin.getAuthToken() != null) {
+			authTokenManager.touch(jwtLogin.getAuthToken(), auth.getHost());
+		}
+		if (logon) {
+			setSuccessfullLogon(lastPassword, auth, now);
+		}
+		return lastPassword;
 	}
 
 	private Password authenticateLdap(AuthenticationVO auth, User user, boolean logon) throws Exception {
@@ -641,7 +522,7 @@ public class Authenticator {
 	}
 
 	/**
-	 * A password from before the current key derivation (see CryptoUtil.CRYPTO_VERSION) is stored again as soon as it was
+	 * A password of a former crypto version (see CryptoUtil.PASSWORD_CRYPTO_VERSION) is stored again as soon as it was
 	 * checked, the only moment the plain password is known; so are the private key of the user and the department's
 	 * password check value and key, which the department password opens. dbtool -ucv does it for all users of the
 	 * departments whose password is in the secret store. The rows are saved with the call: all their fields are written
@@ -678,8 +559,7 @@ public class Authenticator {
 			if (!departmentId.equals(user.getDepartment().getId()) || cryptoVersion != lastPassword.getCryptoVersion()
 					|| !Arrays.equals(passwordHash, lastPassword.getPasswordHash())
 					|| !Arrays.equals(encryptedDepartmentPassword, lastPassword.getEncryptedDepartmentPassword())) {
-				logger.info("the password of user {} was stored again meanwhile: checked again, nothing is stored in crypto version {} by this call", user.getName(),
-						CryptoUtil.CRYPTO_VERSION);
+				logger.info("the password of user {} was stored again meanwhile: checked again, nothing is stored in the current crypto version by this call", user.getName());
 				return CryptoUtil.verifyPassword(lastPassword, plainPassword);
 			}
 			DepartmentPasswordKey departmentPasswordKey = keys.getDepartmentPasswordKey(lastPassword, plainPassword, department);
@@ -696,15 +576,15 @@ public class Authenticator {
 				logger.info("private key of user {} stored in crypto version {}", user.getName(), CryptoUtil.CRYPTO_VERSION);
 			}
 			if (CryptoUtil.isLegacy(lastPassword)) {
-				keys = CryptoUtil.upgradePassword(lastPassword, plainPassword, departmentPasswordKey);
+				keys = CryptoUtil.upgradePassword(lastPassword, plainPassword, keys, departmentPasswordKey);
 				passwordDao.update(lastPassword);
-				logger.info("password of user {} stored in crypto version {}", user.getName(), CryptoUtil.CRYPTO_VERSION);
+				logger.info("password of user {} stored in crypto version {}", user.getName(), CryptoUtil.PASSWORD_CRYPTO_VERSION);
 			}
 		} catch (PasswordCheckBusyException e) {
 			throw e;
 		} catch (Exception e) {
 			// the password was right: the call goes on with what is stored
-			logger.error("the password of user " + user.getName() + " could not be stored in crypto version " + CryptoUtil.CRYPTO_VERSION, e);
+			logger.error("the password of user " + user.getName() + " could not be stored in the current crypto version", e);
 		}
 		return keys;
 	}
@@ -738,7 +618,7 @@ public class Authenticator {
 			}
 			ServiceUtil.replaceKeyPair(user, departmentPasswordKey, new Timestamp(System.currentTimeMillis()), keyPairDao);
 			userContext.resetKeyPair();
-			logger.info("new key pair ({}) for user {}, JWTs issued before are not accepted any more", CryptoUtil.KEY_PAIR_ALGORITHM, user.getName());
+			logger.info("new key pair ({}) for user {}", CryptoUtil.KEY_PAIR_ALGORITHM, user.getName());
 		} catch (Exception e) {
 			// the login goes on, only signing is refused
 			logger.error("no new key pair for user " + user.getName(), e);
@@ -751,6 +631,10 @@ public class Authenticator {
 
 	public List<LdapEntryVO> searchAuth(String provider, String username) {
 		return ldapService.searchAuth(provider, username);
+	}
+
+	public void setAuthTokenManager(AuthTokenManager authTokenManager) {
+		this.authTokenManager = authTokenManager;
 	}
 
 	public void setCredentialSecretRefresh(CredentialSecretRefresh credentialSecretRefresh) {

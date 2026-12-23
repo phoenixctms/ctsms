@@ -4,6 +4,8 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 import org.hibernate.LockMode;
+import org.phoenixctms.ctsms.domain.AuthToken;
+import org.phoenixctms.ctsms.domain.AuthTokenDao;
 import org.phoenixctms.ctsms.domain.*;
 import org.phoenixctms.ctsms.domain.InputFieldUnit;
 import org.phoenixctms.ctsms.domain.InputFieldUnitDao;
@@ -922,6 +924,14 @@ public final class CheckIDUtil {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.INVALID_TRUSTED_DEVICE_ID, trustedDeviceId == null ? null : trustedDeviceId.toString());
 		}
 		return trustedDevice;
+	}
+
+	public static AuthToken checkAuthTokenId(Long authTokenId, AuthTokenDao authTokenDao) throws ServiceException {
+		AuthToken authToken = authTokenDao.load(authTokenId);
+		if (authToken == null) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.INVALID_AUTH_TOKEN_ID, authTokenId == null ? null : authTokenId.toString());
+		}
+		return authToken;
 	}
 
 	public static UserPermissionProfile checkUserPermissionProfileId(Long userPermissionProfileId, UserPermissionProfileDao userPermissionProfileDao) throws ServiceException {

@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
 import org.phoenixctms.ctsms.domain.File;
 import org.phoenixctms.ctsms.domain.FileDao;
 import org.phoenixctms.ctsms.enumeration.FileModule;
+import org.phoenixctms.ctsms.security.AuthTokenManager;
 import org.phoenixctms.ctsms.service.shared.FileService;
 import org.phoenixctms.ctsms.util.ChunkedDaoOperationAdapter;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -191,7 +192,7 @@ public class FileSystemLoader {
 	}
 
 	public long importFiles(AuthenticationVO auth, String dir, FileModule module, long id) throws Throwable {
-		jobOutput.println("user: " + auth.getUsername());
+		jobOutput.println("user: " + (auth.getUsername() != null ? auth.getUsername() : AuthTokenManager.getUsername(auth.getJwt())));
 		jobOutput.println(module + " entity id: " + id);
 		java.io.File rootDir = new java.io.File(dir);
 		int rootDirLength = rootDir.getCanonicalPath().length();

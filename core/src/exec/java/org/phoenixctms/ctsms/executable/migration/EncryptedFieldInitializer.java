@@ -35,7 +35,9 @@ public abstract class EncryptedFieldInitializer {
 	private Authenticator authenticator;
 
 	protected void authenticate(AuthenticationVO auth) throws Exception {
-		UserOutVO userVO = userService.getUser(auth, userDao.searchUniqueName(auth.getUsername()).getId(), null, null, null);
+		DepartmentManager.authenticate(transactionManager, authenticator, auth);
+		// the service call clears the login:
+		UserOutVO userVO = userService.getUser(auth, CoreUtil.getUser().getId(), null, null, null);
 		DepartmentManager.authenticate(transactionManager, authenticator, auth);
 		UserContext context = CoreUtil.getUserContext();
 		Department department = departmentDao.load(userVO.getDepartment().getId());

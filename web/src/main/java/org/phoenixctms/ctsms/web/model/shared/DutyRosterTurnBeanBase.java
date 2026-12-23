@@ -66,6 +66,7 @@ public abstract class DutyRosterTurnBeanBase extends ManagedBeanBase {
 	protected HashMap<Long, CollidingInventoryBookingEagerModel> collidingInventoryBookingModelCache;
 	protected boolean showCollisions;
 	private String googleCalendarIcsUrl;
+	private boolean googleCalendarIcsUrlFailed;
 	private static final String VISIT_SCHEDULE_ITEM_NAME = "{0}";
 	private static final String TRIAL_VISIT_SCHEDULE_ITEM_NAME = "{0}: {1}";
 
@@ -419,13 +420,26 @@ public abstract class DutyRosterTurnBeanBase extends ManagedBeanBase {
 	}
 
 	public boolean isShowGoogleCalendarUrl() {
-		return WebUtil.isShowDutyRosterGoogleCalendarUrl() && !CommonUtil.isEmptyString(getGoogleCalendarIcsUrl());
+		return WebUtil.isShowDutyRosterGoogleCalendarUrl();
+	}
+
+	/**
+	 * The link holds a token that (by default) does not expire, so it is made on demand and not with every page.
+	 */
+	public void createGoogleCalendarIcsUrl() {
+		googleCalendarIcsUrl = WebUtil.getDutyRosterGoogleCalendarIcsUrl();
+		googleCalendarIcsUrlFailed = !isGoogleCalendarIcsUrlCreated();
+	}
+
+	public boolean isGoogleCalendarIcsUrlFailed() {
+		return googleCalendarIcsUrlFailed;
+	}
+
+	public boolean isGoogleCalendarIcsUrlCreated() {
+		return !CommonUtil.isEmptyString(googleCalendarIcsUrl);
 	}
 
 	public String getGoogleCalendarIcsUrl() {
-		if (googleCalendarIcsUrl == null) {
-			googleCalendarIcsUrl = WebUtil.getDutyRosterGoogleCalendarIcsUrl();
-		}
 		return googleCalendarIcsUrl;
 	}
 }

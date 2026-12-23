@@ -990,6 +990,10 @@ public final class CoreUtil implements ApplicationContextAware {
 	}
 
 	public static void setUser(AuthenticationVO auth, UserDao userDao) {
+		if (getUserContext().isJwtLogin()) {
+			// the authentication set it, a JWT login has no user name
+			return;
+		}
 		User user = null;
 		if (auth != null) {
 			try {
@@ -1013,10 +1017,6 @@ public final class CoreUtil implements ApplicationContextAware {
 		entity.getClass().getMethod(ENTITY_VERSION_SETTER_METHOD_NAME, long.class).invoke(entity, newVersion);
 		entity.getClass().getMethod(ENTITY_MODIFIED_TIMESTAMP_SETTER_METHOD_NAME, Timestamp.class).invoke(entity, now);
 		entity.getClass().getMethod(ENTITY_MODIFIED_USER_SETTER_METHOD_NAME, User.class).invoke(entity, modifiedUser);
-	}
-
-	private static String getJobJwt(Authenticator authenticator) throws Exception {
-		return authenticator.buildJwtFromUserContext(Settings.getLongNullable(SettingCodes.JOB_JWT_VALIDITY_SECS, Bundle.SETTINGS, DefaultSettings.JOB_JWT_VALIDITY_SECS));
 	}
 
 	/**
@@ -1078,7 +1078,7 @@ public final class CoreUtil implements ApplicationContextAware {
 
 	/**
 	 * The command line of a job, with a JWT of the authenticated user. Needs a database session: the JWT is
-	 * signed with the key of the user's department. The JWT is also the placeholder {4} of command formats that
+	 * signed with a key of the user's password. The JWT is also the placeholder {4} of command formats that
 	 * still pass it as an argument (-auth={4}).
 	 */
 	public static JobCommand getJobCommand(AuthenticationVO auth, Job job, Authenticator authenticator) throws IllegalArgumentException {
@@ -1113,9 +1113,10 @@ public final class CoreUtil implements ApplicationContextAware {
 						new Object[] { job.getType().getModule().toString() }));
 		}
 		try {
-			String username = auth.getUsername() != null ? auth.getUsername().trim() : "";
+			// a login with a JWT (job dispatcher) gives neither a user name nor a password
+			String username = getUser().getName();
 			String password = auth.getPassword() != null ? auth.getPassword().trim() : "";
-			String jwtAuth = getJobJwt(authenticator);
+			String jwtAuth = authenticator.issueJobJwt();
 			String command = MessageFormat.format(job.getType().getCommandFormat(),
 					Settings.getString(SettingCodes.DB_TOOL, Bundle.SETTINGS, DefaultSettings.DB_TOOL),
 					Long.toString(id),

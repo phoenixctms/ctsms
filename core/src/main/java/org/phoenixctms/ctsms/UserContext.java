@@ -14,8 +14,10 @@ import org.phoenixctms.ctsms.domain.User;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.DepartmentPasswordKey;
 import org.phoenixctms.ctsms.security.PasswordKeys;
+import org.phoenixctms.ctsms.util.AuthenticationExceptionCodes;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
+import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.vo.UserInheritedVO;
 
 public class UserContext extends VOCacheContext {
@@ -28,6 +30,7 @@ public class UserContext extends VOCacheContext {
 	private String host;
 	private String realm;
 	private String methodName;
+	private boolean jwtLogin;
 	private String jwtAudience;
 	private Locale locale;
 	private TimeZone timeZone;
@@ -141,10 +144,15 @@ public class UserContext extends VOCacheContext {
 
 	/**
 	 * The keys the user's password opens (see PasswordKeys): those of the password check of this call, or of an earlier
-	 * call with the same password.
+	 * call with the same password, or of the JWT.
+	 *
+	 * @throws AuthenticationException for a login with a JWT that carries no key (calendar link, Query Agent)
 	 */
 	public PasswordKeys getPasswordKeys() throws Exception {
 		if (passwordKeys == null && lastPassword != null) {
+			if (jwtLogin) {
+				throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.JWT_WITHOUT_KEY);
+			}
 			passwordKeys = CryptoUtil.getPasswordKeys(lastPassword, plainPassword);
 		}
 		return passwordKeys;
@@ -213,6 +221,17 @@ public class UserContext extends VOCacheContext {
 		return realm;
 	}
 
+	/**
+	 * The call is authenticated by a JWT alone: the password is not known.
+	 */
+	public boolean isJwtLogin() {
+		return jwtLogin;
+	}
+
+	public void setJwtLogin(boolean jwtLogin) {
+		this.jwtLogin = jwtLogin;
+	}
+
 	public String getJwtAudience() {
 		return jwtAudience;
 	}
@@ -271,6 +290,7 @@ public class UserContext extends VOCacheContext {
 		this.host = null;
 		this.realm = null;
 		this.methodName = null;
+		this.jwtLogin = false;
 		this.jwtAudience = null;
 		isTrustedHost = null;
 		trustedDevice = false;
@@ -319,6 +339,9 @@ public class UserContext extends VOCacheContext {
 		this.lastPassword = lastPassword;
 	}
 
+	/**
+	 * Null for a login with a JWT.
+	 */
 	public String getPlainPassword() {
 		return plainPassword;
 	}
@@ -399,6 +422,7 @@ public class UserContext extends VOCacheContext {
 		copy.isTrustedHost = isTrustedHost;
 		copy.trustedDevice = trustedDevice;
 		copy.methodName = methodName;
+		copy.jwtLogin = jwtLogin;
 		copy.jwtAudience = jwtAudience;
 		return copy;
 	}

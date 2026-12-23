@@ -845,7 +845,7 @@ public class SessionScopeBean implements FilterItemsStore {
 			return null;
 		}
 		try {
-			String jwt = WebUtil.getServiceLocator().getToolsService().issueJwt(auth, getRestApiJwtValidityPeriodSecs());
+			String jwt = WebUtil.getServiceLocator().getToolsService().issueJwt(auth, getRestApiJwtValidityPeriodSecs(), null);
 			if (!CommonUtil.isEmptyString(jwt)) {
 				logon.setJwt(jwt);
 				auth.setJwt(jwt);
@@ -873,7 +873,7 @@ public class SessionScopeBean implements FilterItemsStore {
 			return;
 		}
 		try {
-			String jwt = WebUtil.getServiceLocator().getToolsService().issueJwt(auth, getRestApiJwtValidityPeriodSecs());
+			String jwt = WebUtil.getServiceLocator().getToolsService().issueJwt(auth, getRestApiJwtValidityPeriodSecs(), null);
 			if (!CommonUtil.isEmptyString(jwt)) {
 				logon.setJwt(jwt);
 				auth.setJwt(jwt);

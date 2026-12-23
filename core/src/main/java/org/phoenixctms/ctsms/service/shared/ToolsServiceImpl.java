@@ -101,6 +101,7 @@ import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
+import org.phoenixctms.ctsms.security.AuthTokenManager;
 import org.phoenixctms.ctsms.security.Authenticator;
 import org.phoenixctms.ctsms.security.CredentialSecretRefresh;
 import org.phoenixctms.ctsms.security.CryptoUtil;
@@ -1245,7 +1246,8 @@ public class ToolsServiceImpl
 			}
 		}
 		if (jwt) {
-			lastPasswordVO.setJwt(authenticator.buildJwtFromUserContext(validityPeriodSecs));
+			// the JWT of a session always expires
+			lastPasswordVO.setJwt(authenticator.issueJwt(validityPeriodSecs != null ? validityPeriodSecs : AuthTokenManager.getJobValidityPeriodSecs(), null));
 		}
 		return lastPasswordVO;
 	}
@@ -1625,14 +1627,9 @@ public class ToolsServiceImpl
 	}
 
 	@Override
-	protected String handleIssueJwt(AuthenticationVO auth, Long validityPeriodSecs) throws Exception {
+	protected String handleIssueJwt(AuthenticationVO auth, Long validityPeriodSecs, String description) throws Exception {
 		authenticator.authenticate(auth, true, CoreUtil.getServiceMethodName(ToolsService.class, "issueJwt"));
-		return authenticator.issueJwt(auth, validityPeriodSecs);
-	}
-
-	@Override
-	protected String[] handleVerifyJwt(String jwt) throws Exception {
-		return authenticator.verifyJwt(jwt);
+		return authenticator.issueJwt(validityPeriodSecs, description);
 	}
 
 	@Override

@@ -29,6 +29,7 @@
         <from><![CDATA[<!-- UserService service property merge-point -->]]></from>
         <to>
             <![CDATA[
+                <property name="authTokenManager" ref="authTokenManager"/>
                 <property name="credentialSecretRefresh" ref="credentialSecretRefresh"/>
             ]]>
         </to>

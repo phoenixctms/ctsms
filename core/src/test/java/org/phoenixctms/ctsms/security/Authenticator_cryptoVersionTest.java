@@ -6,13 +6,9 @@ package org.phoenixctms.ctsms.security;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.lang.reflect.Proxy;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Date;
 
-import javax.crypto.SecretKey;
 
-import org.apache.commons.codec.binary.Base64;
 import org.phoenixctms.ctsms.UserContext;
 import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.KeyPair;
@@ -25,9 +21,7 @@ import org.phoenixctms.ctsms.domain.UserDao;
 import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.util.AuthenticationExceptionCodes;
-import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
-import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.UserInheritedVO;
 import org.testng.Assert;
@@ -35,12 +29,10 @@ import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
-import io.jsonwebtoken.JwtBuilder;
-import io.jsonwebtoken.Jwts;
 
 /**
  * The password check of every service call: a legacy password is stored in the current crypto version when it was
- * checked, a wrong password counts also when the call is no logon, and JWTs issued before the upgrade are accepted.
+ * checked, and a wrong password counts also when the call is no logon.
  */
 public class Authenticator_cryptoVersionTest {
 
@@ -76,7 +68,7 @@ public class Authenticator_cryptoVersionTest {
 					throw new UnsupportedOperationException(method.getName());
 			}
 		}));
-		authenticator.setPasswordDao((PasswordDao) Proxy.newProxyInstance(PasswordDao.class.getClassLoader(), new Class[] { PasswordDao.class }, (proxy, method, args) -> {
+		PasswordDao passwordDao = (PasswordDao) Proxy.newProxyInstance(PasswordDao.class.getClassLoader(), new Class[] { PasswordDao.class }, (proxy, method, args) -> {
 			switch (method.getName()) {
 				case "findLastPassword":
 					return lastPassword;
@@ -105,7 +97,11 @@ public class Authenticator_cryptoVersionTest {
 				default:
 					throw new UnsupportedOperationException(method.getName());
 			}
-		}));
+		});
+		authenticator.setPasswordDao(passwordDao);
+		AuthTokenManager authTokenManager = new AuthTokenManager();
+		authTokenManager.setPasswordDao(passwordDao);
+		authenticator.setAuthTokenManager(authTokenManager);
 		authenticator.setDepartmentDao((DepartmentDao) Proxy.newProxyInstance(DepartmentDao.class.getClassLoader(), new Class[] { DepartmentDao.class }, (proxy, method, args) -> {
 			if ("refresh".equals(method.getName())) {
 				return null;
@@ -292,56 +288,5 @@ public class Authenticator_cryptoVersionTest {
 		// typed at the logon it counts like any wrong password
 		Assert.assertEquals(authenticationError(auth(USER_PASSWORD), true), AuthenticationExceptionCodes.WRONG_PASSWORD);
 		Assert.assertEquals(lastPassword.getWrongPasswordAttemptsSinceLastSuccessfulLogon(), 1l);
-	}
-
-	/**
-	 * A JWT as Authenticator.buildJwt made it before the upgrade: no key version in the header, signed with the legacy
-	 * key.
-	 */
-	private String buildLegacyJwt(String plainPassword, java.security.KeyPair keys, SecretKey departmentKey) throws Exception {
-		JwtBuilder jwtBuilder = Jwts.builder();
-		jwtBuilder.setId(CommonUtil.generateUUID());
-		jwtBuilder.setSubject(Long.toString(user.getId()));
-		jwtBuilder.claim("username", user.getName());
-		jwtBuilder.setIssuedAt(new Date(System.currentTimeMillis()));
-		jwtBuilder.setIssuer(Settings.getInstanceName());
-		jwtBuilder.setHeaderParam("pwd", Base64.encodeBase64String(CryptoUtil.encrypt(keys.getPrivate(), plainPassword.getBytes(StandardCharsets.UTF_8))));
-		jwtBuilder.signWith(CryptoUtil.createJwtKey(departmentKey, CryptoUtil.JWT_KEY_VERSION_LEGACY));
-		return jwtBuilder.compact();
-	}
-
-	private AuthenticationVO jwtAuth(String jwt) {
-		AuthenticationVO auth = new AuthenticationVO();
-		auth.setJwt(jwt);
-		auth.setHost("127.0.0.1");
-		return auth;
-	}
-
-	@Test
-	public void testJwtsIssuedBeforeAndAfter() throws Exception {
-		java.security.KeyPair keys = createLegacyUser();
-		SecretKey departmentKey = CryptoUtil.getDepartmentKey(CryptoUtil.decryptDepartmentKey(user.getDepartment(), DEPARTMENT_PASSWORD));
-		String legacyJwt = buildLegacyJwt(USER_PASSWORD, keys, departmentKey);
-		// a JWT from before, while the password is a legacy one, and after its upgrade by this very call
-		Assert.assertNull(authenticationError(jwtAuth(legacyJwt), false));
-		Assert.assertFalse(CryptoUtil.isLegacy(lastPassword));
-		Assert.assertEquals(CoreUtil.getUserContext().getUser(), user);
-		Assert.assertNull(authenticationError(jwtAuth(legacyJwt), false));
-		// a JWT issued now
-		String jwt = Authenticator.buildJwt(user, USER_PASSWORD, keys.getPrivate(), departmentKey, null, null);
-		long derivations = CryptoUtil.getMasterKeyDerivationCount();
-		Assert.assertNull(authenticationError(jwtAuth(jwt), false));
-		Assert.assertNull(authenticationError(jwtAuth(legacyJwt), false));
-		// both use the keys kept for the password
-		Assert.assertEquals(CryptoUtil.getMasterKeyDerivationCount(), derivations);
-		// a JWT is signed with one key only: the other version of the key does not verify it
-		String[] parts = jwt.split("\\.");
-		String[] legacyParts = legacyJwt.split("\\.");
-		Assert.assertEquals(authenticationError(jwtAuth(parts[0] + "." + parts[1] + "." + legacyParts[2]), false), AuthenticationExceptionCodes.INVALID_JWT);
-		// a JWT with an earlier password of the user
-		Assert.assertEquals(authenticationError(jwtAuth(buildLegacyJwt("an earlier password", keys, departmentKey)), false), AuthenticationExceptionCodes.INVALID_JWT);
-		Assert.assertEquals(
-				authenticationError(jwtAuth(Authenticator.buildJwt(user, "an earlier password", keys.getPrivate(), departmentKey, null, null)), false),
-				AuthenticationExceptionCodes.INVALID_JWT);
 	}
 }

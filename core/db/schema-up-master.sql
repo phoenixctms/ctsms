@@ -2385,5 +2385,33 @@ if get_database_version() < '010901056' then
 
 end if;
 
+if get_database_version() < '010901057' then
+
+  -- the key that signs and encrypts the JWTs of a password. A password without one gets it with its first JWT, or by
+  -- dbtool -ucv, which also removes the password itself from ENCRYPTED_PASSWORD (crypto version 2).
+  alter table PASSWORD add column TOKEN_KEY BYTEA;
+
+  -- JWTs without expiry (calendar links, credential secrets) are accepted only while their row exists:
+  create table AUTH_TOKEN (
+    ID BIGINT not null,
+    TOKEN_HASH CHARACTER VARYING(1024) not null unique,
+    AUDIENCE CHARACTER VARYING(1024),
+    DESCRIPTION CHARACTER VARYING(1024),
+    CREATED TIMESTAMP WITHOUT TIME ZONE not null,
+    LAST_USED TIMESTAMP WITHOUT TIME ZONE,
+    LAST_USED_HOST CHARACTER VARYING(1024),
+    PASSWORD_FK BIGINT not null,
+    primary key (ID)
+  );
+  alter table AUTH_TOKEN
+    add constraint AUTH_TOKEN_PASSWORD_FKC
+    foreign key (PASSWORD_FK)
+    references PASSWORD;
+  CREATE INDEX auth_token_password_fk ON auth_token (password_fk);
+
+  perform set_database_version('010901057');
+
+end if;
+
 end
 $$;

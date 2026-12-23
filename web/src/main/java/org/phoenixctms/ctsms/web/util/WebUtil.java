@@ -4791,7 +4791,7 @@ public final class WebUtil {
 			validitySecs = DefaultSettings.QUERY_TEXT_JWT_VALIDITY_SECS;
 		}
 		try {
-			String jwt = getServiceLocator().getToolsService().issueJwt(queryAuth, Long.valueOf(validitySecs));
+			String jwt = getServiceLocator().getToolsService().issueJwt(queryAuth, Long.valueOf(validitySecs), null);
 			if (!CommonUtil.isEmptyString(jwt)) {
 				return jwt;
 			}
@@ -4812,11 +4812,12 @@ public final class WebUtil {
 		icsAuth.setRealm(CommonUtil.DUTYROSTER_ICS_REALM);
 		Long validitySecs = Settings.getLongNullable(SettingCodes.API_DUTYROSTER_ICS_JWT_VALIDITY_SECS, Bundle.SETTINGS, DefaultSettings.API_DUTYROSTER_ICS_JWT_VALIDITY_SECS);
 		try {
-			String jwt = getServiceLocator().getToolsService().issueJwt(icsAuth, validitySecs);
+			String jwt = getServiceLocator().getToolsService().issueJwt(icsAuth, validitySecs, null);
 			if (!CommonUtil.isEmptyString(jwt)) {
 				return jwt;
 			}
-		} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+		} catch (ServiceException | AuthorisationException | RuntimeException e) {
+			// logged by the service, also one of the commit; the caller shows that there is no link
 		} catch (AuthenticationException e) {
 			publishException(e);
 		}

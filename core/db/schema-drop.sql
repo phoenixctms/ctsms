@@ -8,6 +8,9 @@
     alter table ASP_ATC_CODE 
         drop constraint ASP_ATC_CODE_ASP_FKC;
 
+    alter table AUTH_TOKEN 
+        drop constraint AUTH_TOKEN_PASSWORD_FKC;
+
     alter table BANK_ACCOUNT 
         drop constraint BANK_ACCOUNT_MODIFIED_USER_FKC;
 
@@ -1098,6 +1101,8 @@
     drop table ASP_ATC_CODE cascade;
 
     drop table ASP_SUBSTANCE cascade;
+
+    drop table AUTH_TOKEN cascade;
 
     drop table BANK_ACCOUNT cascade;
 

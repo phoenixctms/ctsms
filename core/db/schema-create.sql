@@ -84,6 +84,18 @@
         primary key (ID)
     );
 
+    create table AUTH_TOKEN (
+        ID BIGINT not null,
+        TOKEN_HASH CHARACTER VARYING(1024) not null unique,
+        AUDIENCE CHARACTER VARYING(1024),
+        DESCRIPTION CHARACTER VARYING(1024),
+        CREATED TIMESTAMP WITHOUT TIME ZONE not null,
+        LAST_USED TIMESTAMP WITHOUT TIME ZONE,
+        LAST_USED_HOST CHARACTER VARYING(1024),
+        PASSWORD_FK BIGINT not null,
+        primary key (ID)
+    );
+
     create table BANK_ACCOUNT (
         ID BIGINT not null,
         ENCRYPTED_ACCOUNT_HOLDER_NAME BYTEA not null unique,
@@ -1214,6 +1226,7 @@
         PASSWORD_IV BYTEA unique,
         PASSWORD_SALT BYTEA unique,
         ENCRYPTED_PASSWORD BYTEA unique,
+        TOKEN_KEY BYTEA,
         PASSWORD_HASH_SALT BYTEA unique,
         PASSWORD_HASH BYTEA unique,
         DEPARTMENT_PASSWORD_SALT BYTEA not null unique,
@@ -2463,6 +2476,11 @@
         add constraint ASP_ATC_CODE_ASP_FKC 
         foreign key (ASP_FK) 
         references ASP;
+
+    alter table AUTH_TOKEN 
+        add constraint AUTH_TOKEN_PASSWORD_FKC 
+        foreign key (PASSWORD_FK) 
+        references PASSWORD;
 
     alter table BANK_ACCOUNT 
         add constraint BANK_ACCOUNT_MODIFIED_USER_FKC 

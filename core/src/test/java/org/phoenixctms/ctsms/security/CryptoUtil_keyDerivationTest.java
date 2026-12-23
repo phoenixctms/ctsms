@@ -131,6 +131,28 @@ public class CryptoUtil_keyDerivationTest {
 		return password;
 	}
 
+	/**
+	 * As crypto version 1 stored it: the password follows its key in what the department password opens, and there is no
+	 * token key.
+	 */
+	static Password masterKeyPassword(User user, String plainPassword, String plainDepartmentPassword, String otpSecret) throws Exception {
+		Password password = currentPassword(user, plainPassword, plainDepartmentPassword, otpSecret);
+		DepartmentPasswordKey key = CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), plainDepartmentPassword);
+		byte[] masterKey = CryptoUtil.decryptMasterKey(password, key).getEncoded();
+		byte[] plainPasswordBytes = plainPassword.getBytes(StandardCharsets.UTF_8);
+		byte[] plain = Arrays.copyOf(masterKey, masterKey.length + plainPasswordBytes.length);
+		System.arraycopy(plainPasswordBytes, 0, plain, masterKey.length, plainPasswordBytes.length);
+		byte[] salt = CryptoUtil.createSalt();
+		Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
+		cipher.init(Cipher.ENCRYPT_MODE, key.getWrappingKey(CryptoUtil.CRYPTO_VERSION_MASTER_KEY, "ctsms department user password", salt));
+		password.setPasswordSalt(salt);
+		password.setPasswordIv(cipher.getIV());
+		password.setEncryptedPassword(cipher.doFinal(plain));
+		password.setCryptoVersion(CryptoUtil.CRYPTO_VERSION_MASTER_KEY);
+		password.setTokenKey(null);
+		return password;
+	}
+
 	static Department currentDepartment(String plainDepartmentPassword, byte[] departmentKey) throws Exception {
 		Department department = Department.Factory.newInstance();
 		department.setId(ids++);
@@ -174,8 +196,7 @@ public class CryptoUtil_keyDerivationTest {
 		Assert.assertFalse(CryptoUtil.checkPassword(password, plainPassword + "x"));
 		Assert.assertEquals(CryptoUtil.decryptDepartmentPassword(password, plainPassword), plainDepartmentPassword);
 		DepartmentPasswordKey key = CryptoUtil.getDepartmentPasswordKey(department, plainDepartmentPassword);
-		Assert.assertEquals(CryptoUtil.decryptPassword(password, key), plainPassword);
-		Assert.assertEquals(CryptoUtil.decryptPassword(password, plainDepartmentPassword), plainPassword);
+		Assert.assertTrue(CryptoUtil.checkStoredPassword(password, key));
 		Assert.assertEquals(CryptoUtil.decryptOtpSecret(password, plainPassword), otpSecret);
 		Assert.assertEquals(CryptoUtil.decryptOtpSecret(password, key), otpSecret);
 	}
@@ -207,18 +228,16 @@ public class CryptoUtil_keyDerivationTest {
 		password.setCryptoVersion(CryptoUtil.CRYPTO_VERSION_LEGACY);
 		password.setPasswordHash(HEX.parseHex("ebc326d438035e6106936404c1e138b7"));
 		Assert.assertTrue(CryptoUtil.checkPassword(password, USER_PASSWORD));
-		SecretKey departmentKey = CryptoUtil.getDepartmentKey(HEX.parseHex("6465666768696a6b6c6d6e6f70717273"));
-		Assert.assertEquals(HEX.formatHex(CryptoUtil.createJwtKey(departmentKey, CryptoUtil.JWT_KEY_VERSION_LEGACY).getEncoded()),
-				"c987d6cf9e081d3ff46ab835d33cc502befcd492743a2a82b10c8357610a5222");
-		Assert.assertEquals(HEX.formatHex(CryptoUtil.createJwtKey(departmentKey, CryptoUtil.JWT_KEY_VERSION).getEncoded()),
-				"ab26eca5157faa1ad5eda1491433d25e5e1e1b28c0d01b61408ff2c357518ae5");
+		// HKDF-SHA256
+		byte[] tokenKey = HEX.parseHex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f");
+		Assert.assertEquals(HEX.formatHex(CryptoUtil.createTokenSignatureKey(tokenKey).getEncoded()), "8af4bfd1e52668b5e32bd05942a163ea0c6fa316ea1ad216498478af36516102");
 	}
 
 	@Test
 	public void testUnknownVersionRefused() throws Exception {
 		Password password = Password.Factory.newInstance();
 		password.setId(1l);
-		password.setCryptoVersion(2l);
+		password.setCryptoVersion(3l);
 		password.setPasswordHashSalt(CryptoUtil.createSalt());
 		Assert.assertThrows(IllegalArgumentException.class, () -> CryptoUtil.checkPassword(password, USER_PASSWORD));
 		Assert.assertThrows(IllegalArgumentException.class, () -> CryptoUtil.checkPassword(password, ""));
@@ -262,7 +281,8 @@ public class CryptoUtil_keyDerivationTest {
 		Assert.assertEquals(keyPair.getCryptoVersion(), CryptoUtil.CRYPTO_VERSION);
 		Assert.assertEquals(CryptoUtil.decryptPrivateKey(keyPair, key), keys.getPrivate().getEncoded());
 		Password password = currentPassword(user, USER_PASSWORD, DEPARTMENT_PASSWORD, OTP_SECRET);
-		Assert.assertEquals(password.getCryptoVersion(), CryptoUtil.CRYPTO_VERSION);
+		Assert.assertEquals(password.getCryptoVersion(), CryptoUtil.PASSWORD_CRYPTO_VERSION);
+		Assert.assertEquals(password.getTokenKey().length, 32);
 		Assert.assertEquals(password.getPasswordHash().length, 32);
 		assertReadable(password, department, USER_PASSWORD, DEPARTMENT_PASSWORD, OTP_SECRET);
 		Assert.assertTrue(CryptoUtil.isConsistent(password, key));
@@ -384,6 +404,45 @@ public class CryptoUtil_keyDerivationTest {
 	}
 
 	@Test
+	public void testStoredPasswordIsRemovedWithoutDerivation() throws Exception {
+		Department department = currentDepartment(DEPARTMENT_PASSWORD, CryptoUtil.createRandomKey().getEncoded());
+		User user = user(department);
+		DepartmentPasswordKey key = CryptoUtil.getDepartmentPasswordKey(department, DEPARTMENT_PASSWORD);
+		// by dbtool -ucv, by a department password change, and at the check
+		Password password = masterKeyPassword(user, USER_PASSWORD, DEPARTMENT_PASSWORD, OTP_SECRET);
+		Assert.assertTrue(CryptoUtil.isLegacy(password));
+		assertReadable(password, department, USER_PASSWORD, DEPARTMENT_PASSWORD, OTP_SECRET);
+		byte[] hash = password.getPasswordHash();
+		byte[] encryptedDepartmentPassword = password.getEncryptedDepartmentPassword();
+		byte[] encryptedOtpSecret = password.getEncryptedOtpSecret();
+		long derivations = CryptoUtil.getMasterKeyDerivationCount();
+		Assert.assertTrue(CryptoUtil.reEncryptPasswords(password, key, key));
+		Assert.assertFalse(CryptoUtil.isLegacy(password));
+		Assert.assertTrue(CryptoUtil.isConsistent(password, key));
+		Assert.assertSame(password.getPasswordHash(), hash);
+		Assert.assertSame(password.getEncryptedDepartmentPassword(), encryptedDepartmentPassword);
+		Assert.assertSame(password.getEncryptedOtpSecret(), encryptedOtpSecret);
+		Assert.assertEquals(password.getTokenKey().length, 32);
+		Assert.assertEquals(CryptoUtil.getMasterKeyDerivationCount(), derivations);
+		// the key and nothing else: 32 bytes and one block of padding
+		Assert.assertEquals(password.getEncryptedPassword().length, 48);
+		assertReadable(password, department, USER_PASSWORD, DEPARTMENT_PASSWORD, OTP_SECRET);
+		Password checked = masterKeyPassword(user, USER_PASSWORD, DEPARTMENT_PASSWORD, OTP_SECRET);
+		PasswordKeys keys = CryptoUtil.verifyPassword(checked, USER_PASSWORD);
+		derivations = CryptoUtil.getMasterKeyDerivationCount();
+		CryptoUtil.upgradePassword(checked, USER_PASSWORD, keys, key);
+		Assert.assertEquals(CryptoUtil.getMasterKeyDerivationCount(), derivations);
+		Assert.assertFalse(CryptoUtil.isLegacy(checked));
+		assertReadable(checked, department, USER_PASSWORD, DEPARTMENT_PASSWORD, OTP_SECRET);
+		// a token key stays: the JWTs of the row go on
+		byte[] tokenKey = password.getTokenKey();
+		DepartmentPasswordKey newKey = CryptoUtil.encryptDepartmentKey(department, CryptoUtil.decryptDepartmentKey(department, key), "a new department password");
+		Assert.assertTrue(CryptoUtil.reEncryptPasswords(password, key, newKey));
+		Assert.assertSame(password.getTokenKey(), tokenKey);
+		assertReadable(password, department, USER_PASSWORD, "a new department password", OTP_SECRET);
+	}
+
+	@Test
 	public void testLegacyPasswordUpgradeAtCheck() throws Exception {
 		Department department = legacyDepartment(DEPARTMENT_PASSWORD, CryptoUtil.createRandomKey().getEncoded());
 		User user = user(department);
@@ -392,7 +451,7 @@ public class CryptoUtil_keyDerivationTest {
 		Assert.assertNotNull(legacyKeys);
 		// keys of a legacy password are not kept
 		Assert.assertEquals(DerivedKeyCache.size(), 0);
-		PasswordKeys passwordKeys = CryptoUtil.upgradePassword(password, USER_PASSWORD, legacyKeys.getDepartmentPasswordKey(password, USER_PASSWORD, department));
+		PasswordKeys passwordKeys = CryptoUtil.upgradePassword(password, USER_PASSWORD, legacyKeys, legacyKeys.getDepartmentPasswordKey(password, USER_PASSWORD, department));
 		Assert.assertFalse(CryptoUtil.isLegacy(password));
 		Assert.assertEquals(DerivedKeyCache.size(), 1);
 		long derivations = CryptoUtil.getMasterKeyDerivationCount();
