@@ -296,6 +296,7 @@ public final class DefaultSettings {
 	public static final Integer PROBAND_DUPLICATES_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT = 5;
 	public static final String INQUIRY_SIGNUP_URL = null;
 	public static final Long JOB_JWT_VALIDITY_SECS = 86400l;
+	public static final Long JWT_MAX_RENEWAL_PERIOD_SECS = 604800l;
 	static {
 		NEW_ECRF_FIELD_STATUS_NOTIFICATION_QUEUES.add("VALIDATION");
 		NEW_ECRF_FIELD_STATUS_NOTIFICATION_QUEUES.add("QUERY");

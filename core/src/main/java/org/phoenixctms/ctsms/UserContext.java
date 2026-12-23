@@ -3,6 +3,7 @@ package org.phoenixctms.ctsms;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.TimeZone;
@@ -35,6 +36,7 @@ public class UserContext extends VOCacheContext {
 	private boolean jwtLogin;
 	private String jwtAudience;
 	private Long sourceAuthTokenId;
+	private Date jwtRenewalStart;
 	private Locale locale;
 	private TimeZone timeZone;
 	private String dateFormat;
@@ -306,6 +308,7 @@ public class UserContext extends VOCacheContext {
 		this.jwtLogin = false;
 		this.jwtAudience = null;
 		this.sourceAuthTokenId = null;
+		this.jwtRenewalStart = null;
 		isTrustedHost = null;
 		trustedDevice = false;
 		locale = null;
@@ -416,6 +419,17 @@ public class UserContext extends VOCacheContext {
 
 	public void setSourceAuthTokenId(Long sourceAuthTokenId) {
 		this.sourceAuthTokenId = sourceAuthTokenId;
+	}
+
+	/**
+	 * Since when the JWT of the login is renewed with itself (see AuthTokenManager): null if it is none of those.
+	 */
+	public Date getJwtRenewalStart() {
+		return jwtRenewalStart;
+	}
+
+	public void setJwtRenewalStart(Date jwtRenewalStart) {
+		this.jwtRenewalStart = jwtRenewalStart;
 	}
 
 	public void setUser(User user, UserInheritedVO inheritedUser) {

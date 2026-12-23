@@ -70,13 +70,15 @@ public class AuthTokenManager {
 		private final String audience;
 		private final AuthToken authToken;
 		private final Long sourceAuthTokenId;
+		private final Date renewalStart;
 
-		private Login(Password password, PasswordKeys keys, String audience, AuthToken authToken, Long sourceAuthTokenId) {
+		private Login(Password password, PasswordKeys keys, String audience, AuthToken authToken, Long sourceAuthTokenId, Date renewalStart) {
 			this.password = password;
 			this.keys = keys;
 			this.audience = audience;
 			this.authToken = authToken;
 			this.sourceAuthTokenId = sourceAuthTokenId;
+			this.renewalStart = renewalStart;
 		}
 
 		User getUser() {
@@ -112,6 +114,14 @@ public class AuthTokenManager {
 		Long getSourceAuthTokenId() {
 			return authToken != null ? authToken.getId() : sourceAuthTokenId;
 		}
+
+		/**
+		 * When the JWT this one was obtained with, or the one before that and so on, was issued to a login with a password.
+		 * Null if the JWT does not say so (one without expiry, or one from before that was noted).
+		 */
+		Date getRenewalStart() {
+			return renewalStart;
+		}
 	}
 
 	private final static Logger logger = LoggerFactory.getLogger(AuthTokenManager.class);
@@ -122,6 +132,8 @@ public class AuthTokenManager {
 	private final static String KEY_CLAIM = "key";
 	// the row (AuthToken) of the JWT without expiry this one was obtained with
 	private final static String SOURCE_AUTH_TOKEN_ID_CLAIM = "tid";
+	// when the first of the JWTs was issued that were obtained one with the other (seconds)
+	private final static String RENEWAL_START_CLAIM = "rst";
 	private final static long LAST_USED_INTERVAL_MILLIS = 60l * 60l * 1000l;
 	private final static HashSet<String> AUDIENCES = new HashSet<String>(Arrays.asList(CommonUtil.DUTYROSTER_ICS_REALM, CommonUtil.QUERY_TEXT_REALM));
 
@@ -225,6 +237,15 @@ public class AuthTokenManager {
 		return validityPeriodSecs != null && validityPeriodSecs > 0l ? validityPeriodSecs : DefaultSettings.JOB_JWT_VALIDITY_SECS;
 	}
 
+	/**
+	 * How long a JWT that expires can be renewed with itself (a login with it gets a new one, and so on), counted from the
+	 * login with the password. Not for the JWTs that go back to one without expiry: they end when that one is revoked.
+	 */
+	public static long getMaxRenewalPeriodSecs() {
+		Long maxRenewalPeriodSecs = Settings.getLongNullable(SettingCodes.JWT_MAX_RENEWAL_PERIOD_SECS, Bundle.SETTINGS, DefaultSettings.JWT_MAX_RENEWAL_PERIOD_SECS);
+		return maxRenewalPeriodSecs != null && maxRenewalPeriodSecs > 0l ? maxRenewalPeriodSecs : DefaultSettings.JWT_MAX_RENEWAL_PERIOD_SECS;
+	}
+
 	private static void remove(AuthToken authToken, AuthTokenDao authTokenDao) {
 		Password password = authToken.getPassword();
 		password.removeAuthTokens(authToken);
@@ -260,6 +281,15 @@ public class AuthTokenManager {
 	 * @param sourceAuthTokenId the row the JWT ends with, for a login with a JWT (see Login.getSourceAuthTokenId)
 	 */
 	String issue(Password password, MasterKey accessKey, String audience, Long validityPeriodSecs, String description, Long sourceAuthTokenId) throws Exception {
+		return issue(password, accessKey, audience, validityPeriodSecs, description, sourceAuthTokenId, null);
+	}
+
+	/**
+	 * @param renewalStart for a JWT that expires and is obtained with one that expires (see Login.getRenewalStart), null if
+	 *            the renewals start with this JWT
+	 */
+	String issue(Password password, MasterKey accessKey, String audience, Long validityPeriodSecs, String description, Long sourceAuthTokenId, Date renewalStart)
+			throws Exception {
 		createMissingTokenKey(password);
 		User user = password.getUser();
 		Timestamp now = new Timestamp(System.currentTimeMillis());
@@ -282,6 +312,7 @@ public class AuthTokenManager {
 		}
 		if (validityPeriodSecs != null) {
 			jwtBuilder.setExpiration(new Date(now.getTime() + validityPeriodSecs * 1000l));
+			jwtBuilder.claim(RENEWAL_START_CLAIM, (renewalStart != null ? renewalStart : now).getTime() / 1000l);
 		} else {
 			jwtBuilder.setIssuedAt(now);
 			AuthToken authToken = AuthToken.Factory.newInstance();
@@ -350,7 +381,9 @@ public class AuthTokenManager {
 					throw new IllegalArgumentException("obtained with a revoked JWT");
 				}
 			}
-			return new Login(password, keys, audience, authToken, sourceAuthTokenId != null ? Long.valueOf(sourceAuthTokenId) : null);
+			Number renewalStart = claims.getExpiration() != null ? claims.get(RENEWAL_START_CLAIM, Number.class) : null;
+			return new Login(password, keys, audience, authToken, sourceAuthTokenId != null ? Long.valueOf(sourceAuthTokenId) : null,
+					renewalStart != null ? new Date(renewalStart.longValue() * 1000l) : null);
 		} catch (Exception e) {
 			AuthenticationException exception = L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.INVALID_JWT, new ProtectedMessageArgument(jwt));
 			exception.initCause(e);

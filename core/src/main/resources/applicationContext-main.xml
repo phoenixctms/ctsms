@@ -1296,7 +1296,11 @@
 	<!-- a forgotten password, reset with a code sent by e-mail: -->
 	<bean
 		id="passwordReset"
-		class="org.phoenixctms.ctsms.security.PasswordReset">
+		class="org.phoenixctms.ctsms.security.PasswordReset"
+		destroy-method="destroy">
+		<property
+			name="transactionManager"
+			ref="transactionManager" />
 		<property
 			name="userDao"
 			ref="userDao" />

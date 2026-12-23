@@ -48,6 +48,7 @@ public class ErrorLogger implements ThrowsAdvice {
 	private final static Logger serviceLogger = LoggerFactory.getLogger(ErrorLogger.class.getName() + ".service");
 	private final static Logger authenticationLogger = LoggerFactory.getLogger(ErrorLogger.class.getName() + ".authentication");
 	private final static Logger authorisationLogger = LoggerFactory.getLogger(ErrorLogger.class.getName() + ".authorisation");
+	private final static int MAX_LOGGED_NAME_LENGTH = 100;
 	private final static Logger otherLogger = LoggerFactory.getLogger(ErrorLogger.class.getName() + ".other");
 	// the plain parameters (by position) that are masked in the database error log: passwords, tokens and personal data
 	// (the fields of value objects are masked by OmittedFields). ErrorLoggerTest checks that the methods exist.
@@ -84,6 +85,18 @@ public class ErrorLogger implements ThrowsAdvice {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * A name the caller sent, which nothing has checked: without control characters (a line break would start a line of
+	 * its own in the log) and not longer than a name is.
+	 */
+	static String toLogValue(String value) {
+		if (value == null) {
+			return null;
+		}
+		String result = value.replaceAll("\\p{Cntrl}", "_");
+		return result.length() > MAX_LOGGED_NAME_LENGTH ? result.substring(0, MAX_LOGGED_NAME_LENGTH) + "..." : result;
 	}
 
 	private static String getMethodName(Method method) {
@@ -132,11 +145,11 @@ public class ErrorLogger implements ThrowsAdvice {
 				AuthenticationVO auth = getAuthentication(args);
 				String errorCode = ((AuthenticationException) ex).getErrorCode();
 				if (auth != null && !CommonUtil.isEmptyString(auth.getUsername())) {
-					authenticationLogger.warn("{} (user {}, host {}): {}", getMethodName(method), auth.getUsername(), auth.getHost(), errorCode);
+					authenticationLogger.warn("{} (user {}, host {}): {}", getMethodName(method), toLogValue(auth.getUsername()), auth.getHost(), errorCode);
 				} else if (auth != null && !CommonUtil.isEmptyString(auth.getJwt())) {
 					// the user the token names, which is not verified
-					authenticationLogger.warn("{} (token of user {}, host {}): {}", getMethodName(method), AuthTokenManager.getUsername(auth.getJwt()), auth.getHost(),
-							errorCode);
+					authenticationLogger.warn("{} (token of user {}, host {}): {}", getMethodName(method), toLogValue(AuthTokenManager.getUsername(auth.getJwt())),
+							auth.getHost(), errorCode);
 				} else {
 					// no credentials given (e.g. a request without login):
 					authenticationLogger.debug("{}: {}", getMethodName(method), errorCode);

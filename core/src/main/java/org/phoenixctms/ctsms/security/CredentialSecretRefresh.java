@@ -666,7 +666,15 @@ public class CredentialSecretRefresh {
 				String audience = getRefreshedJwtAudience(secret.getValue(), userId, instanceName);
 				if (audience != null && !secret.getKey().equals(deletedSecretName)) {
 					String jwt = CoreUtil.getCredentialSecretValue(secret.getValue(), CoreUtil.CREDENTIAL_SECRET_JWT_KEY);
-					if (!AuthTokenManager.isOutdated(jwt) && !authTokenManager.isRegistered(jwt, user)) {
+					if (AuthTokenManager.isOutdated(jwt)) {
+						// of the format of before: it worked until now only if it is of the password that was just replaced
+						Password previousPassword = authTokenManager.getPassword(user).getPreviousPassword();
+						if (previousPassword == null || !AuthTokenManager.isIssuedSince(jwt, getPasswordChangeTimestamp(previousPassword))) {
+							logger.warn("secret {}: its JWT is older than the password before of user id {}, or that may be so, no new one after {}", secret.getKey(), userId,
+									reason);
+							continue;
+						}
+					} else if (!authTokenManager.isRegistered(jwt, user)) {
 						logger.info("secret {}: its JWT was revoked, no new one after {}", secret.getKey(), reason);
 						continue;
 					}

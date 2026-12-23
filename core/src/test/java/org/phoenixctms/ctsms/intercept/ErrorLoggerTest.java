@@ -78,6 +78,18 @@ public class ErrorLoggerTest {
 	}
 
 	@Test
+	public void testLoggedNameHasNoLineBreak() {
+		Assert.assertNull(ErrorLogger.toLogValue(null));
+		Assert.assertEquals(ErrorLogger.toLogValue("j.doe"), "j.doe");
+		Assert.assertEquals(ErrorLogger.toLogValue("x): ok\r\n2026-12-23 WARN logon (user admin\t"), "x): ok__2026-12-23 WARN logon (user admin_");
+		StringBuilder name = new StringBuilder();
+		for (int i = 0; i < 500; i++) {
+			name.append('a');
+		}
+		Assert.assertEquals(ErrorLogger.toLogValue(name.toString()).length(), 103);
+	}
+
+	@Test
 	public void testProtectedParametersExist() {
 		HashSet<String> found = new HashSet<String>();
 		for (Class service : SERVICES) {
