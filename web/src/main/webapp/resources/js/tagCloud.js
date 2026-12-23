@@ -5,19 +5,53 @@
  */
 var TagCloudLayout = (function() {
 
-	var SCALES = [ 1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4 ];
+	var SCALES = [ 1.3, 1.15, 1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4 ];
+	// the tags are shortened to a length in the range, the first range at a scale of MIN_SCALE or more is taken
+	var LENGTHS = [ null, [ 12, 20 ], [ 10, 16 ], [ 8, 13 ] ];
+	var MAX_UNCUT_LENGTH = 14; // shorter texts are never shortened
+	var MIN_SCALE = 0.7;
+	var MAX_WIDTH = 0.55; // of the box, for all but the first tag; wider ones are shortened
 	var NARROW_WIDTH = 0.48; // of the box, two long tags fit side by side
 	var MIN_FONT_SIZE = 11; // px
+	var MAX_FONT_SIZE = 28;
+	var MAX_AGE_REDUCTION = 0.3; // of the font size, among equally active tags the recent ones are larger
 	var BOX_PADDING = 4;
-	var GAP_X = 6;
-	var GAP_Y = 1;
+	var GAP = 2;
+	var LINE_TRIM = 0.22; // of the line height, the empty space above and below the letters
 	var MAX_TURNED_HEIGHT = 0.7; // of the box
-	var MAX_TURNED_STRENGTH = 5;
+
+	// a number from 0 to 1 that looks random, but is the same for a text at every page load
+	function random(text) {
+		var hash = 7;
+		for (var i = 0; i < text.length; i++) {
+			hash = (hash * 31 + text.charCodeAt(i)) % 1000003;
+		}
+		return (hash % 101) / 100;
+	}
+
+	// shortens the texts to different lengths; two different texts do not become the same one, if a longer one can avoid it
+	function setTexts(tags, range) {
+		var used = {};
+		for (var i = 0; i < tags.length; i++) {
+			var text = tags[i].text;
+			if (range && text.length > MAX_UNCUT_LENGTH) {
+				var length = range[0] + Math.round(random(text) * (range[1] - range[0]));
+				var shortened;
+				do {
+					shortened = length < text.length - 1 ? text.substring(0, length).replace(/[\s._-]+$/, '') + '...' : text;
+					length++;
+				} while (used['_' + shortened] && length <= range[1] + 4);
+				text = shortened;
+			}
+			used['_' + text] = true;
+			tags[i].link.textContent = text;
+		}
+	}
 
 	function overlaps(placed, x, y, w, h) {
 		for (var i = 0; i < placed.length; i++) {
 			var p = placed[i];
-			if (x < p.x + p.w + GAP_X && x + w + GAP_X > p.x && y < p.y + p.h + GAP_Y && y + h + GAP_Y > p.y) {
+			if (x < p.x + p.w + GAP && x + w + GAP > p.x && y < p.y + p.h + GAP && y + h + GAP > p.y) {
 				return true;
 			}
 		}
@@ -29,8 +63,8 @@ var TagCloudLayout = (function() {
 			return null;
 		}
 		var maxRadius = height / 2;
-		for (var step = 0; step * 0.15 <= maxRadius * 1.5; step++) {
-			var radius = step * 0.15;
+		for (var step = 0; step * 0.08 <= maxRadius * 1.5; step++) {
+			var radius = step * 0.08;
 			var x = width / 2 + radius * Math.cos(step * 0.35) * width / height - w / 2;
 			var y = height / 2 + radius * Math.sin(step * 0.35) - h / 2;
 			if (x >= BOX_PADDING && y >= BOX_PADDING && x + w <= width - BOX_PADDING && y + h <= height - BOX_PADDING
@@ -54,20 +88,25 @@ var TagCloudLayout = (function() {
 	}
 
 	// places the tags at a scale, wider ones than maxWidth are cut; returns the number of tags without a place
-	function pack(tags, width, height, scale, maxWidth, inRows) {
+	// (all, if one is wider than maxTagWidth)
+	function pack(tags, width, height, scale, maxWidth, maxTagWidth, inRows) {
 		var placed = [];
 		var left = 0;
 		for (var i = 0; i < tags.length; i++) {
 			var tag = tags[i];
 			var style = tag.element.style;
-			style.fontSize = Math.max(MIN_FONT_SIZE, tag.fontSize * scale) + 'px';
+			style.fontSize = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, tag.fontSize * scale)) + 'px';
 			style.maxWidth = maxWidth + 'px';
 			style.transform = '';
 			style.visibility = '';
 			// rounded up, as a too narrow box would cut the text
 			var w = Math.ceil(tag.element.getBoundingClientRect().width);
-			var h = Math.ceil(tag.element.getBoundingClientRect().height);
-			var canTurn = !inRows && tag.strength <= MAX_TURNED_STRENGTH && w <= height * MAX_TURNED_HEIGHT;
+			var lineHeight = tag.element.getBoundingClientRect().height;
+			var h = Math.ceil(lineHeight * (1 - LINE_TRIM));
+			if (maxTagWidth && i > 0 && w > maxTagWidth) {
+				return tags.length;
+			}
+			var canTurn = !inRows && i > 1 && w <= height * MAX_TURNED_HEIGHT;
 			var turned = canTurn && i % 3 == 2;
 			var place = inRows ? findPlaceInRows(placed, width, height, w, h)
 					: (turned ? findPlace(placed, width, height, h, w) : findPlace(placed, width, height, w, h));
@@ -79,7 +118,7 @@ var TagCloudLayout = (function() {
 				placed.push(place);
 				// a turned tag turns around its middle
 				style.left = (place.x + (place.w - w) / 2) + 'px';
-				style.top = (place.y + (place.h - h) / 2) + 'px';
+				style.top = (place.y + (place.h - lineHeight) / 2) + 'px';
 				if (turned) {
 					style.transform = 'rotate(-90deg)';
 				}
@@ -101,8 +140,14 @@ var TagCloudLayout = (function() {
 		box.classList.remove('ctsms-tagcloud-packed');
 		var tags = [].map.call(list.children, function(element, index) {
 			element.removeAttribute('style');
+			var link = element.querySelector('a');
+			if (!link.hasAttribute('data-text')) {
+				link.setAttribute('data-text', link.textContent);
+			}
 			return {
 				element : element,
+				link : link,
+				text : link.getAttribute('data-text'),
 				index : index,
 				strength : parseInt(element.getAttribute('data-strength'), 10),
 				fontSize : parseFloat(window.getComputedStyle(element).fontSize)
@@ -111,15 +156,28 @@ var TagCloudLayout = (function() {
 		tags.sort(function(a, b) {
 			return b.strength - a.strength || a.index - b.index;
 		});
+		var first = 0;
+		tags.forEach(function(tag, i) {
+			if (tag.strength != tags[first].strength) {
+				first = i;
+			}
+			tag.fontSize *= 1 - MAX_AGE_REDUCTION * (i - first) / tags.length;
+		});
 		box.classList.add('ctsms-tagcloud-packed');
-		// the largest scale all tags fit at
-		for (var i = 0; i < SCALES.length; i++) {
-			if (pack(tags, width, height, SCALES[i], width - 2 * BOX_PADDING) == 0) {
-				return;
+		var maxWidth = width - 2 * BOX_PADDING;
+		for (var i = 0; i < LENGTHS.length; i++) {
+			setTexts(tags, LENGTHS[i]);
+			for (var j = 0; j < SCALES.length; j++) {
+				if (SCALES[j] < MIN_SCALE && i < LENGTHS.length - 1) {
+					break;
+				}
+				if (pack(tags, width, height, SCALES[j], maxWidth, width * MAX_WIDTH) == 0) {
+					return;
+				}
 			}
 		}
-		// too many long tags: cut them and place them in rows, the least active ones still without a place are left out
-		pack(tags, width, height, SCALES[SCALES.length - 1], (width - 2 * BOX_PADDING) * NARROW_WIDTH, true);
+		// still too many: cut them and place them in rows, the least active ones still without a place are left out
+		pack(tags, width, height, SCALES[SCALES.length - 1], maxWidth * NARROW_WIDTH, null, true);
 	}
 
 	return {
