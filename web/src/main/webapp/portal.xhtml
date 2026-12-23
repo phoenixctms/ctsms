@@ -94,22 +94,24 @@
 									<h:panelGroup rendered="#{empty module.description}">
 										<h:panelGroup layout="block" styleClass="ctsms-portalitem-links ctsms-portalitem-mainlinks"
 											rendered="#{!empty module.mainMenuItems}">
-											<ui:repeat value="#{module.mainMenuItems}" var="menuItem">
+											<ui:repeat value="#{module.mainMenuItems}" var="menuItem"
+												varStatus="varStatus">
 												<h:outputLink value="#"
 													style="#{menuItem.icon.contains('ctsms-menu-bold') ? 'font-weight:bold;' : ''}"
 													onclick="#{menuItem.onclick};return false;">
 													<h:outputText value="#{menuItem.value}" />
-												</h:outputLink>
+												</h:outputLink><h:outputText rendered="#{!varStatus.last}" value="&#160;|" />
 											</ui:repeat>
 										</h:panelGroup>
 										<h:panelGroup layout="block" styleClass="ctsms-portalitem-links"
 											rendered="#{!empty module.menuItems}">
-											<ui:repeat value="#{module.menuItems}" var="menuItem">
+											<ui:repeat value="#{module.menuItems}" var="menuItem"
+												varStatus="varStatus">
 												<h:outputLink value="#"
 													style="#{menuItem.icon.contains('ctsms-menu-bold') ? 'font-weight:bold;' : ''}"
 													onclick="#{menuItem.onclick};return false;">
 													<h:outputText value="#{menuItem.value}" />
-												</h:outputLink>
+												</h:outputLink><h:outputText rendered="#{!varStatus.last}" value="&#160;|" />
 											</ui:repeat>
 										</h:panelGroup>
 									</h:panelGroup>
