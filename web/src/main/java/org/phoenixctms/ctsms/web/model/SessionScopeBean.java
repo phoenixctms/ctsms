@@ -38,6 +38,7 @@ import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.js.JsUtil;
 import org.phoenixctms.ctsms.util.AuthenticationExceptionCodes;
+import org.phoenixctms.ctsms.security.PasswordCheckBusyException;
 import org.phoenixctms.ctsms.security.PasswordReset;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CommonUtil.EllipsisPlacement;
@@ -1639,6 +1640,14 @@ public class SessionScopeBean implements FilterItemsStore {
 		newPassword = null;
 	}
 
+	/**
+	 * A refused password is an exception of the password policy, wrapped by the service.
+	 */
+	private void setPasswordResetFailed(Exception e) {
+		Throwable cause = e.getCause();
+		setPasswordResetFailed(cause instanceof IllegalArgumentException || cause instanceof PasswordCheckBusyException ? cause.getMessage() : e.getMessage());
+	}
+
 	private void setPasswordResetFailed(String message) {
 		authenticationFailed = true;
 		authenticationFailedMessage = message;
@@ -1686,7 +1695,7 @@ public class SessionScopeBean implements FilterItemsStore {
 			passwordResetCode = null;
 			passwordResetState = PasswordResetState.CODE;
 		} catch (ServiceException | AuthenticationException | AuthorisationException | IllegalArgumentException e) {
-			setPasswordResetFailed(e.getMessage());
+			setPasswordResetFailed(e);
 		}
 		return getLoginOutcome(false);
 	}
@@ -1713,9 +1722,9 @@ public class SessionScopeBean implements FilterItemsStore {
 				passwordResetCode = null;
 				passwordResetState = PasswordResetState.REQUEST;
 			}
-			setPasswordResetFailed(e.getMessage());
+			setPasswordResetFailed(e);
 		} catch (AuthenticationException | AuthorisationException | IllegalArgumentException e) {
-			setPasswordResetFailed(e.getMessage());
+			setPasswordResetFailed(e);
 		} finally {
 			newPassword = null;
 		}
