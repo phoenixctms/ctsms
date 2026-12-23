@@ -990,6 +990,10 @@ public final class CoreUtil implements ApplicationContextAware {
 	}
 
 	public static void setUser(AuthenticationVO auth, UserDao userDao) {
+		if (getUserContext().isJwtLogin()) {
+			// the authentication set it, a JWT login has no user name
+			return;
+		}
 		User user = null;
 		if (auth != null) {
 			try {
