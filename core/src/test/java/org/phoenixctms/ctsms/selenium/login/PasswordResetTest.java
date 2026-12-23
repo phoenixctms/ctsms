@@ -8,6 +8,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.phoenixctms.ctsms.selenium.SeleniumTestBase;
 import org.testng.Assert;
+import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
 
@@ -63,6 +64,11 @@ public class PasswordResetTest extends SeleniumTestBase {
 		sendKeys(FORM + "resetNewPassword", password);
 		sendKeys(FORM + "resetPasswordConfirmation", confirmation);
 		submit("reset_password_button");
+	}
+
+	@BeforeClass(description = "Load the settings, which the test report shows.")
+	public void init_00_settings() {
+		getApplicationContext();
 	}
 
 	@Test(description = "Open the forgotten password dialog and cancel it.")
