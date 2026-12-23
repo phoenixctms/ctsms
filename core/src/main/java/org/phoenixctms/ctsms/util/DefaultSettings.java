@@ -277,6 +277,10 @@ public final class DefaultSettings {
 	public static final int TOTP_STEP_SIZE_SECS = 30;
 	public static final int OTP_CODE_LENGTH = 6;
 	public static final long OTP_CODE_VALIDITY_SECS = 300l;
+	public static final boolean PASSWORD_RESET_ENABLED = true;
+	public static final long PASSWORD_RESET_CODE_VALIDITY_SECS = 600l;
+	public static final long PASSWORD_RESET_REQUEST_INTERVAL_SECS = 60l;
+	public static final boolean PASSWORD_RESET_SIGNEE_REQUIRES_2FA = true;
 	public static final int OTP_REGISTRATION_INFO_TEMPLATE_MODEL_VO_DEPTH = 3;
 	public static final String OTP_REGISTRATION_INFO_TEMPLATE_MODEL_DATETIME_PATTERN = "yyyy-MM-dd HH:mm z";
 	public static final String OTP_REGISTRATION_INFO_TEMPLATE_MODEL_DATE_PATTERN = "yyyy-MM-dd";

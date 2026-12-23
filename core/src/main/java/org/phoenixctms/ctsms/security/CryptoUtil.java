@@ -123,6 +123,8 @@ public final class CryptoUtil {
 	private static final String TOKEN_PASSWORD_KEY_PURPOSE = "ctsms token password key";
 	private static final String SEARCH_HASH_PURPOSE = "ctsms search hash";
 	private static final String SEARCH_HASH_ALGORITHM = "HmacSHA256";
+	private static final String PASSWORD_RESET_PURPOSE = "ctsms password reset code";
+	private static final String PASSWORD_RESET_ALGORITHM = "HmacSHA256";
 	private static final String SYMMETRIC_ALGORITHM = "AES";
 	/**
 	 * External files, and all values from before {@link #SYMMETRIC_ALGORITHM_VALUE_MODE}: not authenticated.
@@ -334,6 +336,13 @@ public final class CryptoUtil {
 	 */
 	static SecretKey createTokenSignatureKey(byte[] tokenKey) throws NoSuchAlgorithmException, InvalidKeyException {
 		return new SecretKeySpec(hkdf(tokenKey, null, TOKEN_SIGNATURE_PURPOSE, HKDF_HASH_LENGTH), TOKEN_SIGNATURE_ALGORITHM);
+	}
+
+	/**
+	 * The key of the hashes of the codes sent to reset a forgotten password, from the key of the department, see PasswordReset.
+	 */
+	static SecretKey createPasswordResetKey(byte[] departmentKey) throws NoSuchAlgorithmException, InvalidKeyException {
+		return new SecretKeySpec(hkdf(departmentKey, null, PASSWORD_RESET_PURPOSE, HKDF_HASH_LENGTH), PASSWORD_RESET_ALGORITHM);
 	}
 
 	/**

@@ -63,6 +63,7 @@ import org.phoenixctms.ctsms.domain.InputFieldUnit;
 import org.phoenixctms.ctsms.domain.InputFieldUnitDao;
 import org.phoenixctms.ctsms.email.MassMailMessageTemplateParameters;
 import org.phoenixctms.ctsms.email.NotificationMessageTemplateParameters;
+import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.enumeration.ECRFFieldStatusQueue;
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
@@ -118,6 +119,7 @@ import org.phoenixctms.ctsms.security.PasswordPolicy;
 import org.phoenixctms.ctsms.vo.DepartmentOutVO;
 import org.phoenixctms.ctsms.domain.DepartmentDao;
 import org.phoenixctms.ctsms.domain.Department;
+import org.phoenixctms.ctsms.domain.NotificationDao;
 import org.phoenixctms.ctsms.security.EcrfSignature;
 import org.phoenixctms.ctsms.security.EntitySignature;
 import org.phoenixctms.ctsms.security.SearchHashColumn;
@@ -2511,11 +2513,12 @@ public final class ServiceUtil {
 	/**
 	 * @param lastPasswordKeys what the check of the last password returned, null if that is not known: the private key is lost
 	 *                         with it then, and the user gets a new key pair
+	 * @param modified the author of the journal entries, null if there is none (e.g. dbtool)
 	 */
 	public static Password storePassword(boolean resetLogons, boolean resetOtpSecret, Password password, User user, Timestamp timestamp,
 			Password lastPassword, String plainNewPassword,
 			String plainDepartmentPassword,
-			PasswordKeys lastPasswordKeys,
+			PasswordKeys lastPasswordKeys, User modified,
 			PasswordDao passwordDao, KeyPairDao keyPairDao, JournalEntryDao journalEntryDao) throws Exception {
 		String otpSecret = null;
 		if (lastPassword != null) {
@@ -2563,7 +2566,7 @@ public final class ServiceUtil {
 			List<KeyPair> earlierKeyPairs = UserKeyPairs.renew(user, signingKey, now, keyPairDao);
 			if (!earlierKeyPairs.isEmpty()) {
 				// nobody can tell any more whether they are the user's
-				logKeyPairMessage(user, passwordDao.toPasswordOutVO(password), SystemMessageCodes.KEY_PAIR_REPLACED, UserKeyPairs.toString(earlierKeyPairs), now, CoreUtil.getUser(),
+				logKeyPairMessage(user, passwordDao.toPasswordOutVO(password), SystemMessageCodes.KEY_PAIR_REPLACED, UserKeyPairs.toString(earlierKeyPairs), now, modified,
 						journalEntryDao);
 			}
 		}
@@ -2592,13 +2595,30 @@ public final class ServiceUtil {
 	public static PasswordOutVO createPassword(boolean resetLogons, boolean resetOtpSecret, Password password, User user, Timestamp timestamp, Password lastPassword,
 			String plainNewPassword,
 			String plainDepartmentPassword,
-			PasswordKeys lastPasswordKeys,
+			PasswordKeys lastPasswordKeys, User modified,
 			PasswordDao passwordDao, KeyPairDao keyPairDao, JournalEntryDao journalEntryDao) throws Exception {
-		password = storePassword(resetLogons, resetOtpSecret, password, user, timestamp, lastPassword, plainNewPassword, plainDepartmentPassword, lastPasswordKeys, passwordDao,
-				keyPairDao, journalEntryDao);
+		password = storePassword(resetLogons, resetOtpSecret, password, user, timestamp, lastPassword, plainNewPassword, plainDepartmentPassword, lastPasswordKeys, modified,
+				passwordDao, keyPairDao, journalEntryDao);
 		PasswordOutVO result = passwordDao.toPasswordOutVO(password);
-		logSystemMessage(user, result.getInheritedUser(), timestamp, CoreUtil.getUser(), SystemMessageCodes.PASSWORD_CREATED, result, null, journalEntryDao);
+		logSystemMessage(user, result.getInheritedUser(), timestamp, modified, SystemMessageCodes.PASSWORD_CREATED, result, null, journalEntryDao);
 		return result;
+	}
+
+	public static void notifyPasswordChanged(Password password, Password lastPassword, boolean byAdmin, boolean resetOtpSecret, NotificationDao notificationDao)
+			throws Exception {
+		if (lastPassword == null) {
+			return; // the user's first password: see the user account notification
+		}
+		User user = password.getUser();
+		boolean hadOtp = lastPassword.isEnable2fa();
+		Map messageParameters = CoreUtil.createEmptyTemplateModel();
+		messageParameters.put(NotificationMessageTemplateParameters.PASSWORD_CHANGED_BY_ADMIN, byAdmin);
+		messageParameters.put(NotificationMessageTemplateParameters.LDAP_AUTH_METHOD,
+				AuthenticationType.LDAP.equals(user.getAuthMethod()));
+		messageParameters.put(NotificationMessageTemplateParameters.OTP_RESET,
+				hadOtp && password.isEnable2fa() && (resetOtpSecret || !password.getOtpType().equals(lastPassword.getOtpType())));
+		messageParameters.put(NotificationMessageTemplateParameters.OTP_DISABLED, hadOtp && !password.isEnable2fa());
+		notificationDao.addPasswordChangedNotification(password, new Date(), messageParameters);
 	}
 
 	public static ECRFFieldValueInVO createPresetEcrfFieldInValue(ECRFField ecrfField, long listEntryId, Long visitId, Long repeatIndex, Long index,

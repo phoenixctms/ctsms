@@ -232,6 +232,8 @@ public interface DefaultMessages {
 	public static final String UNSUPPORTED_OTP_AUTHENTICATOR_TYPE = "unsupported OTP authentication service {0}";
 	public static final String OTP_EMAIL_SUBJECT = "{0}: your login code";
 	public static final String OTP_MESSAGE_TEMPLATE = "ctsms-otp-email.vsl";
+	public static final String PASSWORD_RESET_EMAIL_SUBJECT = "{0}: your code to set a new password";
+	public static final String PASSWORD_RESET_MESSAGE_TEMPLATE = "ctsms-password-reset-email.vsl";
 	public final static String PROBAND_MERGED_COMMENT = "proband ID {0} data merged/added";
 	public final static String AGGREGATED_PDF_FILENAMES_FORMAT = "{0}";
 	public final static String PROBAND_AUTO_DELETE_RANDOMIZED = "The proband was randomized in trial {0}, whose randomization is locked: the proband will NOT be deleted automatically. Please check the privacy consent.";

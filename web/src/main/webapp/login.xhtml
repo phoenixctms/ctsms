@@ -65,7 +65,53 @@
 						</h:panelGrid>
 						
 						<h:panelGrid columns="3" cellpadding="2"
-						    rendered="#{!sessionScopeBean.otpRequired}"
+						    rendered="#{sessionScopeBean.passwordResetPending}"
+							columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
+							<h:outputLabel rendered="#{!sessionScopeBean.passwordResetCodeRequired}" for="resetUsername"
+								value="#{labels.login_username_label}" />
+							<p:inputText rendered="#{!sessionScopeBean.passwordResetCodeRequired}" id="resetUsername"
+								value="#{sessionScopeBean.username}"
+								required="true" label="#{labels.login_username}"
+								autocomplete="username"
+								styleClass="ctsms-control" />
+							<p:message rendered="#{!sessionScopeBean.passwordResetCodeRequired}" for="resetUsername" />
+							<h:outputText rendered="#{sessionScopeBean.passwordResetCodeRequired}"
+								value="#{labels.login_username_label}" />
+							<h:outputText rendered="#{sessionScopeBean.passwordResetCodeRequired}"
+								value="#{sessionScopeBean.username}" />
+							<h:outputText rendered="#{sessionScopeBean.passwordResetCodeRequired}" />
+							<h:outputLabel rendered="#{sessionScopeBean.passwordResetCodeRequired}" for="resetCode"
+								value="#{labels.login_password_reset_code_label}" />
+							<p:inputText rendered="#{sessionScopeBean.passwordResetCodeRequired}" id="resetCode"
+								value="#{sessionScopeBean.passwordResetCode}"
+								required="true" label="#{labels.login_password_reset_code}"
+								autocomplete="one-time-code"
+								styleClass="ctsms-control" />
+							<p:message rendered="#{sessionScopeBean.passwordResetCodeRequired}" for="resetCode" />
+							<h:outputLabel rendered="#{sessionScopeBean.passwordResetCodeRequired}" for="resetNewPassword"
+								value="#{labels.login_password_reset_new_password_label}" />
+							<p:password rendered="#{sessionScopeBean.passwordResetCodeRequired}" id="resetNewPassword"
+								value="#{sessionScopeBean.newPassword}"
+								required="true" match="resetPasswordConfirmation"
+								feedback="false" redisplay="false"
+								autocomplete="new-password"
+								label="#{labels.login_password_reset_new_password}"
+								styleClass="ctsms-password" />
+							<p:message rendered="#{sessionScopeBean.passwordResetCodeRequired}" for="resetNewPassword" />
+							<h:outputLabel rendered="#{sessionScopeBean.passwordResetCodeRequired}" for="resetPasswordConfirmation"
+								value="#{labels.login_password_reset_password_confirmation_label}" />
+							<p:password rendered="#{sessionScopeBean.passwordResetCodeRequired}" id="resetPasswordConfirmation"
+								value="#{sessionScopeBean.newPassword}"
+								required="true"
+								feedback="false" redisplay="false"
+								autocomplete="new-password"
+								label="#{labels.login_password_reset_password_confirmation}"
+								styleClass="ctsms-password" />
+							<p:message rendered="#{sessionScopeBean.passwordResetCodeRequired}" for="resetPasswordConfirmation" />
+						</h:panelGrid>
+
+						<h:panelGrid columns="3" cellpadding="2"
+						    rendered="#{!sessionScopeBean.otpRequired and !sessionScopeBean.passwordResetPending}"
 							columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
 							<h:outputText rendered="#{sessionScopeBean.oidcPending}"
 								value="#{labels.login_username_label}" />
@@ -120,17 +166,25 @@
 								for="localPassword" />
 						</h:panelGrid>
 						
-						<h:panelGrid rendered="#{!sessionScopeBean.otpRequired and sessionScopeBean.captchaRequired}"
-							columns="2" cellpadding="2"
-							columnClasses="ctsms-input-column,ctsms-message-for-column">
-							<ctsms:captcha required="false" id="captcha" secure="true"
-								label="#{labels.login_captcha}"
-								language="#{sessionScopeBean.locale.language}" theme="white" />
-							<p:message for="captcha" />
-						</h:panelGrid>
+						<!-- one cell for both, so the row classes stay in step: -->
+						<h:panelGroup layout="block"
+							rendered="#{!sessionScopeBean.otpRequired and (sessionScopeBean.captchaRequired or sessionScopeBean.passwordResetPending)}">
+							<h:panelGrid rendered="#{sessionScopeBean.passwordResetPending}" columns="1" cellpadding="2" styleClass="ctsms-input-panelgrid">
+								<h:outputText
+									value="#{sessionScopeBean.passwordResetCodeRequired ? labels.login_password_reset_sent : labels.login_password_reset_request_info}" />
+							</h:panelGrid>
+							<h:panelGrid rendered="#{sessionScopeBean.captchaRequired}"
+								columns="2" cellpadding="2"
+								columnClasses="ctsms-input-column,ctsms-message-for-column">
+								<ctsms:captcha required="false" id="captcha" secure="true"
+									label="#{labels.login_captcha}"
+									language="#{sessionScopeBean.locale.language}" theme="white" />
+								<p:message for="captcha" />
+							</h:panelGrid>
+						</h:panelGroup>
 
 						<h:outputLink
-							rendered="#{!sessionScopeBean.otpRequired and !sessionScopeBean.captchaRequired and !sessionScopeBean.localPasswordRequired}"
+							rendered="#{!sessionScopeBean.otpRequired and !sessionScopeBean.captchaRequired and !sessionScopeBean.localPasswordRequired and !sessionScopeBean.passwordResetPending}"
 							value="http://phoenixctms.org">
 							<h:graphicImage style="border:0px;"
 							    value="#{applicationScopeBean.bannerImageUrl}" />
@@ -157,11 +211,11 @@
 						<h:outputText rendered="#{!viewExpired}" />
 						<ui:include
 							src="/META-INF/includes/shared/summaryInfoMessage.xhtml">
-							<ui:param name="rendered" value="#{passwordChanged}" />
+							<ui:param name="rendered" value="#{passwordChanged or sessionScopeBean.passwordResetDone}" />
 							<ui:param name="value" value="#{labels.password_changed_message}" />
 							<ui:param name="info_message_id" value="passwordchanged_info_msg" />
 						</ui:include>
-						<h:outputText rendered="#{!passwordChanged}" />
+						<h:outputText rendered="#{!(passwordChanged or sessionScopeBean.passwordResetDone)}" />
 						<ui:include
 							src="/META-INF/includes/shared/summaryErrorMessage.xhtml">
 							<ui:param name="rendered" value="#{authenticationFailed}" />
@@ -184,7 +238,7 @@
 							<p:toolbarGroup align="right">
 								<p:commandButton id="login_button" value="#{labels.login_button_label}"
 									action="#{sessionScopeBean.login}"
-									rendered="#{!sessionScopeBean.otpRequired}"
+									rendered="#{!sessionScopeBean.otpRequired and !sessionScopeBean.passwordResetPending}"
 									icon="ui-icon ui-icon-arrowreturnthick-1-e" ajax="false"
 									disabled="false">
 									<f:param
@@ -205,7 +259,7 @@
 								<ui:repeat value="#{sessionScopeBean.oidcProviders}" var="oidcProvider">
 									<p:commandButton value="#{sessionScopeBean.getOidcLoginLabel(oidcProvider)}"
 										action="#{sessionScopeBean.startOidcLogin(oidcProvider.key)}"
-										rendered="#{!sessionScopeBean.otpRequired and !sessionScopeBean.oidcPending}"
+										rendered="#{!sessionScopeBean.otpRequired and !sessionScopeBean.oidcPending and !sessionScopeBean.passwordResetPending}"
 										icon="#{empty oidcProvider.icon ? 'ui-icon ui-icon-extlink' : oidcProvider.icon}"
 										immediate="true" ajax="false" disabled="false">
 										<f:param
@@ -214,7 +268,37 @@
 									</p:commandButton>
 								</ui:repeat>
 
-								<p:commandButton value="#{labels.reset_button_label}"
+								<p:commandButton id="reset_password_button" value="#{labels.login_password_reset_password_button_label}"
+									action="#{sessionScopeBean.resetPassword}"
+									rendered="#{sessionScopeBean.passwordResetCodeRequired}"
+									icon="ui-icon ui-icon-disk" ajax="false"
+									disabled="false">
+									<f:param
+										name="#{applicationScopeBean.parameterName('REFERER')}"
+										value="#{refererBase64 == null ? '' : refererBase64}" />
+								</p:commandButton>
+
+								<p:commandButton id="request_password_reset_button" value="#{labels.login_password_reset_request_button_label}"
+									action="#{sessionScopeBean.requestPasswordReset}"
+									rendered="#{sessionScopeBean.passwordResetPending and !sessionScopeBean.passwordResetCodeRequired}"
+									icon="ui-icon ui-icon-mail-closed" ajax="false"
+									disabled="false">
+									<f:param
+										name="#{applicationScopeBean.parameterName('REFERER')}"
+										value="#{refererBase64 == null ? '' : refererBase64}" />
+								</p:commandButton>
+
+								<p:commandButton id="forgot_password_button" value="#{labels.login_password_reset_button_label}"
+									action="#{sessionScopeBean.startPasswordReset}"
+									rendered="#{applicationScopeBean.passwordResetEnabled and !sessionScopeBean.otpRequired and !sessionScopeBean.oidcPending and !sessionScopeBean.passwordResetPending}"
+									icon="ui-icon ui-icon-key" immediate="true" ajax="false"
+									disabled="false">
+									<f:param
+										name="#{applicationScopeBean.parameterName('REFERER')}"
+										value="#{refererBase64 == null ? '' : refererBase64}" />
+								</p:commandButton>
+
+								<p:commandButton id="cancel_button" value="#{sessionScopeBean.passwordResetPending ? labels.login_password_reset_cancel_button_label : labels.reset_button_label}"
 									action="#{sessionScopeBean.resetLoginInputs}"
 									icon="ui-icon ui-icon-close" immediate="true" ajax="false"
 									disabled="false">

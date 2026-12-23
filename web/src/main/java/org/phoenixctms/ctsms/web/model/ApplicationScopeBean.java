@@ -33,6 +33,7 @@ import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.js.JsUtil;
+import org.phoenixctms.ctsms.security.PasswordReset;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CommonUtil.EllipsisPlacement;
 import org.phoenixctms.ctsms.util.JavaScriptCompressor;
@@ -660,6 +661,13 @@ public class ApplicationScopeBean {
 
 	public boolean isHtmlSystemMessageComments() {
 		return CommonUtil.HTML_SYSTEM_MESSAGES_COMMENTS;
+	}
+
+	/**
+	 * Whether the login page offers to set a new password with a code sent by e-mail.
+	 */
+	public boolean isPasswordResetEnabled() {
+		return PasswordReset.isEnabled();
 	}
 
 	public boolean isShowProbandRating() {

@@ -146,6 +146,7 @@ public interface MessageCodes {
 	public static final String UNSUPPORTED_VISIT_SCHEDULE_DATE_MODE = "unsupported_visit_schedule_date_mode";
 	public static final String UNSUPPORTED_OTP_AUTHENTICATOR_TYPE = "unsupported_otp_authenticator_type";
 	public static final String OTP_EMAIL_SUBJECT = "otp_email_subject";
+	public static final String PASSWORD_RESET_EMAIL_SUBJECT = "password_reset_email_subject";
 	public final static String PROBAND_MERGED_COMMENT = "proband_merged_comment";
 	public static final String AGGREGATED_PDF_FILENAMES_FORMAT = "aggregated_pdf_filenames_format";
 	public static final String PROBAND_AUTO_DELETE_RANDOMIZED = "proband_auto_delete_randomized";

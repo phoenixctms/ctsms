@@ -107,6 +107,7 @@ import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.AuthProviders;
 import org.phoenixctms.ctsms.security.OidcService;
 import org.phoenixctms.ctsms.security.PasswordPolicy;
+import org.phoenixctms.ctsms.security.PasswordReset;
 import org.phoenixctms.ctsms.security.otp.OTPAuthenticator;
 import org.phoenixctms.ctsms.util.CheckIDUtil;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -203,6 +204,7 @@ public class ToolsServiceImpl
 	private Authenticator authenticator;
 	private OidcService oidcService;
 	private CredentialSecretRefresh credentialSecretRefresh;
+	private PasswordReset passwordReset;
 	private SessionFactory sessionFactory;
 
 	private void cancelExpiringCourseNotificationsNoLongerDue(Date today, Long departmentId, VariablePeriod courseReminderPeriod, Long courseReminderPeriodDays,
@@ -320,10 +322,24 @@ public class ToolsServiceImpl
 		CoreUtil.modifyVersion(user, now, modified);
 		user = userDao.create(user);
 		ServiceUtil.createPassword(true, true, passwordDao.passwordInVOToEntity(newPassword), user, now, null, newPassword.getPassword(), plainDepartmentPassword, null,
-				passwordDao, this.getKeyPairDao(), this.getJournalEntryDao());
+				modified, passwordDao, this.getKeyPairDao(), this.getJournalEntryDao());
 		UserOutVO result = userDao.toUserOutVO(user);
 		ServiceUtil.logSystemMessage(user, result, now, modified, SystemMessageCodes.USER_CREATED, result, null, this.getJournalEntryDao());
 		return result;
+	}
+
+	@Override
+	protected String handleRequestPasswordReset(String username) throws Exception {
+		return passwordReset.request(username);
+	}
+
+	@Override
+	protected void handleResetPassword(String username, String resetToken, String code, String plainNewPassword) throws Exception {
+		passwordReset.reset(username, resetToken, code, plainNewPassword);
+	}
+
+	public void setPasswordReset(PasswordReset passwordReset) {
+		this.passwordReset = passwordReset;
 	}
 
 	@Override

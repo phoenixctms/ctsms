@@ -64,7 +64,10 @@ public class CodeAuthenticator extends OTPAuthenticator {
 		return Base64.encodeBase64String(mac.doFinal((token + HASH_INPUT_SEPARATOR + otp).getBytes(StandardCharsets.UTF_8)));
 	}
 
-	private static String createOtp() throws Exception {
+	/**
+	 * A random numeric code, also for the reset of a forgotten password.
+	 */
+	public static String createOtp() throws Exception {
 		int length = Settings.getInt(SettingCodes.OTP_CODE_LENGTH, Bundle.SETTINGS, DefaultSettings.OTP_CODE_LENGTH);
 		SecureRandom rand = SecureRandom.getInstance(CODE_RANDOM_ALGORITHM);
 		StringBuilder otp = new StringBuilder(length);

@@ -1293,6 +1293,41 @@
 			name="departmentDao"
 			ref="departmentDao" />
 	</bean>
+	<!-- a forgotten password, reset with a code sent by e-mail: -->
+	<bean
+		id="passwordReset"
+		class="org.phoenixctms.ctsms.security.PasswordReset">
+		<property
+			name="userDao"
+			ref="userDao" />
+		<property
+			name="passwordDao"
+			ref="passwordDao" />
+		<property
+			name="keyPairDao"
+			ref="keyPairDao" />
+		<property
+			name="journalEntryDao"
+			ref="journalEntryDao" />
+		<property
+			name="notificationDao"
+			ref="notificationDao" />
+		<property
+			name="trustedDeviceDao"
+			ref="trustedDeviceDao" />
+		<property
+			name="teamMemberDao"
+			ref="teamMemberDao" />
+		<property
+			name="notificationEmailSender"
+			ref="notificationEmailSender" />
+		<property
+			name="credentialSecretRefresh"
+			ref="credentialSecretRefresh" />
+		<property
+			name="velocityEngine"
+			ref="otpRegistrationInfoVelocityEngine" />
+	</bean>
 	<bean
 		id="settings"
 		class="org.phoenixctms.ctsms.util.Settings">

@@ -11,6 +11,7 @@ import java.util.HexFormat;
 
 import org.phoenixctms.ctsms.domain.Password;
 import org.phoenixctms.ctsms.domain.TrustedDevice;
+import org.phoenixctms.ctsms.domain.TrustedDeviceDao;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.SettingCodes;
@@ -104,6 +105,13 @@ public final class TrustedDeviceUtil {
 			return value.substring(0, COLUMN_LENGTH);
 		}
 		return value;
+	}
+
+	public static void remove(TrustedDevice device, TrustedDeviceDao trustedDeviceDao) {
+		Password password = device.getPassword();
+		password.removeTrustedDevices(device);
+		device.setPassword(null);
+		trustedDeviceDao.remove(device);
 	}
 
 	private TrustedDeviceUtil() {

@@ -354,6 +354,8 @@ public interface SystemMessageCodes {
 	public final static String KEY_PAIR_REPLACED = "key_pair_replaced";
 	public final static String AUTH_TOKEN_REMOVED = "auth_token_removed";
 	public final static String PASSWORD_CREATED = "password_created";
+	public final static String PASSWORD_RESET_REQUESTED = "password_reset_requested";
+	public final static String PASSWORD_RESET = "password_reset";
 	public final static String LOCAL_PASSWORD_CREATED = "local_password_created";
 	public final static String CREDENTIAL_SECRET_UPDATED = "credential_secret_updated";
 	public final static String CREDENTIAL_SECRET_UPDATE_FAILED = "credential_secret_update_failed";

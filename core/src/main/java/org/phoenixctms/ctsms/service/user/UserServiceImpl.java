@@ -213,9 +213,10 @@ public class UserServiceImpl
 		}
 		ServiceUtil.checkLogonLimitations(newPassword);
 		PasswordOutVO result = ServiceUtil.createPassword(true, resetOtpSecret, passwordDao.passwordInVOToEntity(newPassword), user, new Timestamp(System.currentTimeMillis()),
-				lastPassword, newPassword.getPassword(), plainDepartmentPassword, null, passwordDao, this.getKeyPairDao(), this.getJournalEntryDao());
+				lastPassword, newPassword.getPassword(), plainDepartmentPassword, null, CoreUtil.getUser(), passwordDao, this.getKeyPairDao(), this.getJournalEntryDao());
 		DerivedKeyCache.removeUser(user.getId());
-		notifyPasswordChanged(passwordDao.load(result.getId()), lastPassword, !user.equals(CoreUtil.getUser()), resetOtpSecret);
+		ServiceUtil.notifyPasswordChanged(passwordDao.load(result.getId()), lastPassword, !user.equals(CoreUtil.getUser()), resetOtpSecret,
+				this.getNotificationDao());
 		credentialSecretRefresh.afterUserPasswordChange(user, newPassword.getPassword(), plainDepartmentPassword, signupSecret);
 		return result;
 	}
@@ -278,7 +279,7 @@ public class UserServiceImpl
 				ServiceUtil.removeNotifications(password.getNotifications(), notificationDao, notificationRecipientDao);
 				Iterator<TrustedDevice> trustedDevicesIt = new ArrayList<TrustedDevice>(password.getTrustedDevices()).iterator();
 				while (trustedDevicesIt.hasNext()) {
-					removeTrustedDevice(trustedDevicesIt.next(), trustedDeviceDao);
+					TrustedDeviceUtil.remove(trustedDevicesIt.next(), trustedDeviceDao);
 				}
 				PasswordUnlocker.remove(password.getPasswordUnlocks(), this.getPasswordUnlockDao());
 				authTokenManager.removeAll(password);
@@ -493,9 +494,9 @@ public class UserServiceImpl
 		ServiceUtil.checkLogonLimitations(newPassword);
 		PasswordDao passwordDao = this.getPasswordDao();
 		PasswordOutVO result = ServiceUtil.createPassword(false, resetOtpSecret, passwordDao.passwordInVOToEntity(newPassword), user, new Timestamp(System.currentTimeMillis()),
-				lastPassword, plainNewPassword, getPlainDepartmentPassword(), lastPasswordKeys, passwordDao, this.getKeyPairDao(), this.getJournalEntryDao());
+				lastPassword, plainNewPassword, getPlainDepartmentPassword(), lastPasswordKeys, user, passwordDao, this.getKeyPairDao(), this.getJournalEntryDao());
 		DerivedKeyCache.removeUser(user.getId());
-		notifyPasswordChanged(passwordDao.load(result.getId()), lastPassword, false, resetOtpSecret);
+		ServiceUtil.notifyPasswordChanged(passwordDao.load(result.getId()), lastPassword, false, resetOtpSecret, this.getNotificationDao());
 		credentialSecretRefresh.afterUserPasswordChange(user, plainNewPassword, getPlainDepartmentPassword(), null);
 		return result;
 	}
@@ -750,22 +751,6 @@ public class UserServiceImpl
 		(new UserReflexionGraph(this.getUserDao())).checkGraphLoop(user, true, false);
 	}
 
-	private void notifyPasswordChanged(Password password, Password lastPassword, boolean byAdmin, boolean resetOtpSecret) throws Exception {
-		if (lastPassword == null) {
-			return; // the user's first password: see the user account notification
-		}
-		User user = password.getUser();
-		boolean hadOtp = lastPassword.isEnable2fa();
-		Map messageParameters = CoreUtil.createEmptyTemplateModel();
-		messageParameters.put(NotificationMessageTemplateParameters.PASSWORD_CHANGED_BY_ADMIN, byAdmin);
-		messageParameters.put(NotificationMessageTemplateParameters.LDAP_AUTH_METHOD,
-				AuthenticationType.LDAP.equals(user.getAuthMethod()));
-		messageParameters.put(NotificationMessageTemplateParameters.OTP_RESET,
-				hadOtp && password.isEnable2fa() && (resetOtpSecret || !password.getOtpType().equals(lastPassword.getOtpType())));
-		messageParameters.put(NotificationMessageTemplateParameters.OTP_DISABLED, hadOtp && !password.isEnable2fa());
-		this.getNotificationDao().addPasswordChangedNotification(password, new Date(), messageParameters);
-	}
-
 	private void notifyUserAccount(User user, User originalUser, Date now) throws Exception {
 		Long passwordCount;
 		if (!user.isLocked() && user.getIdentity() != null &&
@@ -943,13 +928,13 @@ public class UserServiceImpl
 		if (TrustedDeviceUtil.hasToken(auth.getDeviceToken())) {
 			TrustedDevice previousDevice = trustedDeviceDao.searchUniqueDeviceToken(TrustedDeviceUtil.hashToken(auth.getDeviceToken()));
 			if (previousDevice != null && user.equals(previousDevice.getPassword().getUser())) {
-				removeTrustedDevice(previousDevice, trustedDeviceDao);
+				TrustedDeviceUtil.remove(previousDevice, trustedDeviceDao);
 			}
 		}
 		if (password.getPreviousPassword() != null) {
 			Iterator<TrustedDevice> it = new ArrayList<TrustedDevice>(password.getPreviousPassword().getTrustedDevices()).iterator();
 			while (it.hasNext()) {
-				removeTrustedDevice(it.next(), trustedDeviceDao);
+				TrustedDeviceUtil.remove(it.next(), trustedDeviceDao);
 			}
 		}
 		String token = TrustedDeviceUtil.createToken();
@@ -967,18 +952,11 @@ public class UserServiceImpl
 		while (it.hasNext()) {
 			TrustedDevice existing = it.next();
 			if (TrustedDeviceUtil.isExpired(existing, now) || ++count > max) {
-				removeTrustedDevice(existing, trustedDeviceDao);
+				TrustedDeviceUtil.remove(existing, trustedDeviceDao);
 			}
 		}
 		ServiceUtil.logTrustedDeviceAdded(user, passwordVO, device, now, this.getJournalEntryDao());
 		return token;
-	}
-
-	private static void removeTrustedDevice(TrustedDevice device, TrustedDeviceDao trustedDeviceDao) {
-		Password password = device.getPassword();
-		password.removeTrustedDevices(device);
-		device.setPassword(null);
-		trustedDeviceDao.remove(device);
 	}
 
 	@Override
@@ -1033,7 +1011,7 @@ public class UserServiceImpl
 		if (user != null && passwordVO != null) {
 			ServiceUtil.logTrustedDeviceRemoved(user, passwordVO, device, now, CoreUtil.getUser(), this.getJournalEntryDao());
 		}
-		removeTrustedDevice(device, trustedDeviceDao);
+		TrustedDeviceUtil.remove(device, trustedDeviceDao);
 		return result;
 	}
 
