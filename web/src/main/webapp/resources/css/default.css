@@ -2043,6 +2043,12 @@ table.ctsms-file-content-panelgrid > tbody > tr > td > .ctsms-file-input-panelgr
 	width: 80%;
 }
 
+/* icon and links start at the top, so the search and new links are in the same place in every box */
+.ctsms-portalitems-datagrid .ctsms-portalitemicon-column,
+.ctsms-portalitems-datagrid .ctsms-portalitemdescription-column {
+	vertical-align: top;
+}
+
 .ctsms-portalitems-datagrid>div>table>tbody>tr>td {
 	vertical-align: top;
 }
