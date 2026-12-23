@@ -5,8 +5,9 @@ import java.util.Arrays;
 import javax.crypto.SecretKey;
 
 /**
- * The result of the one slow derivation of a password (see {@link CryptoUtil#deriveMasterKey}). Everything the password
- * protects uses a key derived from it by HKDF, which costs nothing.
+ * The key everything stored under a password hangs on: each value uses a key derived from it by HKDF, which costs nothing. Of a
+ * department password it is the result of the slow derivation (see {@link CryptoUtil#deriveMasterKey}), of a user password
+ * the access key (see {@link RootKey}). Up to crypto version 2 of a password row it was the result of the derivation too.
  */
 final class MasterKey {
 

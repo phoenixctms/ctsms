@@ -30175,6 +30175,23 @@
 								</modelExtension>
 							</xmi:Extension>
 						</ownedAttribute>
+						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1798002269962_533421_20292' name='keyPairCheckFailed' visibility='public'>
+							<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_736816_6'>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<referenceExtension referentPath='datatype::boolean' referentType='DataType'/>
+								</xmi:Extension>
+							</type>
+							<xmi:Extension extender='MagicDraw UML 17.0'>
+								<modelExtension>
+									<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1798002269965_860886_20293' visibility='public' value='1'/>
+								</modelExtension>
+							</xmi:Extension>
+							<xmi:Extension extender='MagicDraw UML 17.0'>
+								<modelExtension>
+									<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1798002270013_951019_20294' visibility='public' value='1'/>
+								</modelExtension>
+							</xmi:Extension>
+						</ownedAttribute>
 					</packagedElement>
 					<packagedElement xmi:type='uml:Class' xmi:id='_17_0_1_90a0291_1336477481171_161678_9251' name='PasswordInVO' visibility='public'>
 						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1336477924336_617583_9269' name='password' visibility='public'>
@@ -134499,6 +134516,32 @@
 								</type>
 							</ownedParameter>
 						</ownedOperation>
+						<ownedOperation xmi:type='uml:Operation' xmi:id='_17_0_1_90a0291_1798002270046_297761_20295' name='getForeignKeyPairCount' visibility='public' isStatic='true'>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1798002270060_661163_20296' name='return' visibility='public' direction='return'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_238790_9'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+							</ownedParameter>
+							<ownedParameter xmi:type='uml:Parameter' xmi:id='_17_0_1_90a0291_1798002270082_300911_20297' name='signeeId' visibility='public'>
+								<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_227130_59'>
+									<xmi:Extension extender='MagicDraw UML 17.0'>
+										<referenceExtension referentPath='datatype::Long' referentType='DataType'/>
+									</xmi:Extension>
+								</type>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1798002270087_155813_20298' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<modelExtension>
+										<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1798002270136_814437_20299' visibility='public' value='1'/>
+									</modelExtension>
+								</xmi:Extension>
+							</ownedParameter>
+						</ownedOperation>
 					</packagedElement>
 					<packagedElement xmi:type='uml:Association' xmi:id='_17_0_1_90a0291_1323214668172_332943_4555' visibility='public'>
 						<memberEnd xmi:idref='_17_0_1_90a0291_1323214668172_867878_4556'/>
@@ -136911,6 +136954,19 @@
 								</modelExtension>
 							</xmi:Extension>
 							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1797975862602_271893_28439' visibility='public'/>
+						</ownedAttribute>
+						<ownedAttribute xmi:type='uml:Property' xmi:id='_17_0_1_90a0291_1798002269832_461031_20289' name='userSeal' visibility='public' isUnique='false'>
+							<type xmi:type='uml:DataType' href='andromda-profile-datatype-3.4.xml.zip#_9_0_1fe00f9_1119336925531_193099_28'>
+								<xmi:Extension extender='MagicDraw UML 17.0'>
+									<referenceExtension referentPath='datatype::Blob' referentType='DataType'/>
+								</xmi:Extension>
+							</type>
+							<xmi:Extension extender='MagicDraw UML 17.0'>
+								<modelExtension>
+									<upperValue xmi:type='uml:LiteralUnlimitedNatural' xmi:id='_17_0_1_90a0291_1798002269876_544053_20290' visibility='public' value='1'/>
+								</modelExtension>
+							</xmi:Extension>
+							<lowerValue xmi:type='uml:LiteralInteger' xmi:id='_17_0_1_90a0291_1798002269921_303158_20291' visibility='public'/>
 						</ownedAttribute>
 					</packagedElement>
 					<packagedElement xmi:type='uml:Association' xmi:id='_17_0_1_90a0291_1335800358080_24736_3273' visibility='public'>

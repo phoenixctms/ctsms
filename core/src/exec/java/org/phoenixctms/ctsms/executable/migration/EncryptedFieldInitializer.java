@@ -1,12 +1,8 @@
 package org.phoenixctms.ctsms.executable.migration;
 
-import org.phoenixctms.ctsms.Search;
-import org.phoenixctms.ctsms.SearchParameter;
 import org.phoenixctms.ctsms.UserContext;
 import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.DepartmentDao;
-import org.phoenixctms.ctsms.domain.KeyPair;
-import org.phoenixctms.ctsms.domain.KeyPairDao;
 import org.phoenixctms.ctsms.domain.UserDao;
 import org.phoenixctms.ctsms.executable.DepartmentManager;
 import org.phoenixctms.ctsms.security.Authenticator;
@@ -29,8 +25,6 @@ public abstract class EncryptedFieldInitializer {
 	@Autowired
 	private UserService userService;
 	@Autowired
-	private KeyPairDao keyPairDao;
-	@Autowired
 	private PlatformTransactionManager transactionManager;
 	private Authenticator authenticator;
 
@@ -42,10 +36,6 @@ public abstract class EncryptedFieldInitializer {
 		UserContext context = CoreUtil.getUserContext();
 		Department department = departmentDao.load(userVO.getDepartment().getId());
 		context.setDepartmentKey(CryptoUtil.getDepartmentKey(CryptoUtil.decryptDepartmentKey(department, context.getPlainDepartmentPassword())));
-		KeyPair keyPair = keyPairDao.search(new Search(new SearchParameter[] {
-				new SearchParameter("user.id", userVO.getId(), SearchParameter.EQUAL_COMPARATOR) })).iterator().next();
-		context.setPrivateKey(CryptoUtil.getPrivateKey(CryptoUtil.decryptPrivateKey(keyPair, CryptoUtil.getDepartmentPasswordKey(department, context.getPlainDepartmentPassword()))));
-		context.setPublicKey(CryptoUtil.getPublicKey(keyPair.getPublicKey()));
 	}
 
 	public void setAuthenticator(Authenticator authenticator) {

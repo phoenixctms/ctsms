@@ -3,20 +3,24 @@ package org.phoenixctms.ctsms.executable.migration;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicLong;
 
 import javax.crypto.SecretKey;
 
 import org.hibernate.LockMode;
+import org.phoenixctms.ctsms.Search;
+import org.phoenixctms.ctsms.SearchParameter;
 import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.DepartmentDao;
 import org.phoenixctms.ctsms.domain.KeyPair;
@@ -25,18 +29,20 @@ import org.phoenixctms.ctsms.domain.Password;
 import org.phoenixctms.ctsms.domain.PasswordDao;
 import org.phoenixctms.ctsms.domain.PasswordUnlock;
 import org.phoenixctms.ctsms.domain.PasswordUnlockDao;
+import org.phoenixctms.ctsms.domain.SignatureDao;
 import org.phoenixctms.ctsms.domain.User;
 import org.phoenixctms.ctsms.domain.UserDao;
 import org.phoenixctms.ctsms.security.CredentialSecretRefresh;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.DepartmentPasswordKey;
+import org.phoenixctms.ctsms.security.SigningKey;
+import org.phoenixctms.ctsms.security.UserKeyPairs;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DBToolOptions;
 import org.phoenixctms.ctsms.util.ExecUtil;
 import org.phoenixctms.ctsms.util.JobOutput;
 import org.phoenixctms.ctsms.util.SecretStore;
-import org.phoenixctms.ctsms.util.ServiceUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionStatus;
@@ -46,16 +52,17 @@ import org.springframework.transaction.support.DefaultTransactionDefinition;
  * The crypto upgrade: one task for everything that is stored again when the algorithms change. The steps run in this
  * order, each leaves out what is done already, so the task is started again after a failure:
  * <ol>
- * <li>department keys and passwords in the current crypto version, new key pairs for the users with an outdated one</li>
+ * <li>department keys in the current crypto version, new key pairs for the users with an outdated one</li>
  * <li>the signatures of former modules, which are made of encrypted values, by those of the current ones: see
  * {@link SignatureUpgrader}. If one cannot be recreated the task ends here with an error</li>
+ * <li>the passwords of the users in the current crypto version, and the private keys encrypted with a key only the password
+ * gives. No signature can be recreated any more: nobody but the user opens the private key, see {@link UserKeyPairs}</li>
  * <li>the encrypted values of the database and their search hashes in one pass, see {@link EncryptedValueUpgrader}</li>
  * <li>the credential secrets with a JWT of the format of before, which is not accepted any more, get a new one. The secrets
  * whose JWT is not accepted at the end are listed: they need dbtool -cjwt</li>
  * </ol>
- * The first step stores the department keys, the private keys of the users and all their passwords (the current one and the earlier
- * ones, with their authenticator secrets) in the current crypto version (see CryptoUtil.CRYPTO_VERSION and
- * PASSWORD_CRYPTO_VERSION), and gives them a token key. The users do not have to type their passwords: the department
+ * All passwords of a user (the current one and the earlier ones, with their authenticator secrets) are stored in the current
+ * crypto version (see CryptoUtil.PASSWORD_CRYPTO_VERSION), and get a token key. The users do not have to type their passwords: the department
  * password opens what is stored of them, and it is read from the secret store. Without
  * this task a password is stored again when its user logs in, the earlier passwords of a user never.
  * <p>
@@ -64,14 +71,20 @@ import org.springframework.transaction.support.DefaultTransactionDefinition;
  */
 public class CryptoVersionUpgrader {
 
+	private interface UserTask {
+
+		/**
+		 * @return the key pairs and the passwords stored again
+		 */
+		long[] process(Long userId) throws Exception;
+	}
+
 	private static final class DepartmentResult {
 
 		private DepartmentPasswordKey key;
 		private SecretKey departmentKey;
 		private ArrayList<Long> userIds = new ArrayList<Long>();
 		private long updated;
-		private final AtomicLong privateKeys = new AtomicLong();
-		private final AtomicLong keyPairs = new AtomicLong();
 	}
 
 	private static final int MAX_THREADS = 16;
@@ -83,6 +96,8 @@ public class CryptoVersionUpgrader {
 	private KeyPairDao keyPairDao;
 	@Autowired
 	private PasswordDao passwordDao;
+	@Autowired
+	private SignatureDao signatureDao;
 	@Autowired
 	private PasswordUnlockDao passwordUnlockDao;
 	@Autowired
@@ -123,26 +138,29 @@ public class CryptoVersionUpgrader {
 	public long upgrade(String departmentL10nKey, String plainDepartmentPassword, boolean removeChangedSignatures) throws Exception {
 		checkArguments(departmentL10nKey, plainDepartmentPassword);
 		int threads = configureThreads();
-		jobOutput.println("crypto version: " + CryptoUtil.CRYPTO_VERSION + ", of passwords: " + CryptoUtil.PASSWORD_CRYPTO_VERSION);
+		jobOutput.println("crypto version: " + CryptoUtil.CRYPTO_VERSION + ", of passwords: " + CryptoUtil.PASSWORD_CRYPTO_VERSION + ", of key pairs: " + CryptoUtil.KEY_PAIR_CRYPTO_VERSION);
 		ArrayList<Long> departmentIds = getDepartmentIds(departmentL10nKey);
 		long updated = 0l;
 		// of the departments whose password is at hand
 		HashMap<Long, SecretKey> departmentKeys = new HashMap<Long, SecretKey>();
 		HashMap<Long, DepartmentPasswordKey> passwordKeys = new HashMap<Long, DepartmentPasswordKey>();
+		LinkedHashMap<Long, List<Long>> userIds = new LinkedHashMap<Long, List<Long>>();
+		HashSet<Long> leftSigneeIds = new HashSet<Long>();
 		ExecutorService executor = Executors.newFixedThreadPool(threads);
 		try {
 			Iterator<Long> it = departmentIds.iterator();
 			while (it.hasNext()) {
 				Long departmentId = it.next();
 				try {
-					updated += upgradeDepartment(departmentId, plainDepartmentPassword, departmentKeys, passwordKeys, executor);
+					updated += upgradeDepartment(departmentId, plainDepartmentPassword, departmentKeys, passwordKeys, userIds, executor);
 				} catch (Exception e) {
 					// rolled back: the department stays as it was (its users are upgraded when they log in), the others go on
 					jobOutput.println("department id " + departmentId + ": not upgraded: " + e);
 				}
 			}
 			updated += signatureUpgrader.upgrade(new SignatureUpgrader.DepartmentKeys(departmentKeys, passwordKeys),
-					CommonUtil.isEmptyString(departmentL10nKey) ? null : departmentIds.get(0), removeChangedSignatures, executor);
+					CommonUtil.isEmptyString(departmentL10nKey) ? null : departmentIds.get(0), removeChangedSignatures, leftSigneeIds, executor);
+			updated += convertUsers(passwordKeys, userIds, leftSigneeIds, executor);
 			updated += encryptedValueUpgrader.upgrade(departmentKeys, executor);
 			replaceJwtSecrets(departmentIds, passwordKeys);
 		} finally {
@@ -248,7 +266,7 @@ public class CryptoVersionUpgrader {
 	}
 
 	private long upgradeDepartment(Long departmentId, String plainDepartmentPassword, Map<Long, SecretKey> departmentKeys, Map<Long, DepartmentPasswordKey> passwordKeys,
-			ExecutorService executor) throws Exception {
+			Map<Long, List<Long>> userIds, ExecutorService executor) throws Exception {
 		// the department, under the lock a department password change takes:
 		DepartmentResult result = inTransaction(() -> {
 			Department department = departmentDao.load(departmentId, LockMode.PESSIMISTIC_WRITE);
@@ -277,18 +295,33 @@ public class CryptoVersionUpgrader {
 		}
 		departmentKeys.put(departmentId, result.departmentKey);
 		passwordKeys.put(departmentId, result.key);
-		// the private key and the passwords (each a slow derivation) of every user, under the lock of the user:
-		ArrayList<Future<Long>> futures = new ArrayList<Future<Long>>(result.userIds.size());
-		Iterator<Long> userIdsIt = result.userIds.iterator();
+		userIds.put(departmentId, result.userIds);
+		long keyPairs = processUsers(result.userIds, userId -> new long[] { replaceOutdatedKeyPair(userId, result.key), 0l }, executor)[0];
+		if (keyPairs > 0l) {
+			jobOutput.println(keyPairs + " new key pairs");
+		}
+		return result.updated + keyPairs;
+	}
+
+	/**
+	 * Each user in a transaction, under the lock of the user.
+	 *
+	 * @return the key pairs and the passwords stored again, without those rolled back
+	 */
+	private long[] processUsers(List<Long> userIds, UserTask task, ExecutorService executor) throws Exception {
+		ArrayList<Future<long[]>> futures = new ArrayList<Future<long[]>>(userIds.size());
+		Iterator<Long> userIdsIt = userIds.iterator();
 		while (userIdsIt.hasNext()) {
 			Long userId = userIdsIt.next();
-			futures.add(executor.submit(() -> upgradeUserInThread(userId, result)));
+			futures.add(executor.submit(() -> processUserInThread(userId, task)));
 		}
-		long passwords = 0l;
-		Iterator<Future<Long>> futuresIt = futures.iterator();
+		long[] result = new long[] { 0l, 0l };
+		Iterator<Future<long[]>> futuresIt = futures.iterator();
 		while (futuresIt.hasNext()) {
 			try {
-				passwords += futuresIt.next().get();
+				long[] updated = futuresIt.next().get();
+				result[0] += updated[0];
+				result[1] += updated[1];
 			} catch (ExecutionException e) {
 				if (e.getCause() instanceof Exception) {
 					throw (Exception) e.getCause();
@@ -296,24 +329,17 @@ public class CryptoVersionUpgrader {
 				throw e;
 			}
 		}
-		if (result.keyPairs.get() > 0l || result.privateKeys.get() > 0l || passwords > 0l) {
-			jobOutput.println(result.keyPairs.get() + " new key pairs, " + result.privateKeys.get() + " private keys, " + passwords + " passwords upgraded");
-		}
-		return result.updated + result.keyPairs.get() + result.privateKeys.get() + passwords;
+		return result;
 	}
 
-	private long upgradeUserInThread(Long userId, DepartmentResult result) throws Exception {
+	private long[] processUserInThread(Long userId, UserTask task) throws Exception {
 		JobOutput.setLinePrefixThreadNumber(JobOutput.getCurrentThreadNumber());
 		try {
-			long[] updated = inTransaction(() -> upgradeUser(userId, result.key));
-			// counted after the commit
-			result.privateKeys.addAndGet(updated[0]);
-			result.keyPairs.addAndGet(updated[2]);
-			return updated[1];
+			return inTransaction(() -> task.process(userId));
 		} catch (Exception e) {
-			// rolled back: the private key and the passwords of the user stay as they were, the others go on
+			// rolled back: the key pairs and the passwords of the user stay as they were, the others go on
 			jobOutput.println("user id " + userId + ": not upgraded: " + e);
-			return 0l;
+			return new long[] { 0l, 0l };
 		} finally {
 			CoreUtil.clearUserContext();
 			JobOutput.clearLinePrefixThreadNumber();
@@ -321,34 +347,93 @@ public class CryptoVersionUpgrader {
 	}
 
 	/**
-	 * @return the private keys and the passwords stored again, and the new key pairs
+	 * Under the lock password changes, department password changes and the move of a user to another department take.
+	 * Everything is read from the database under it (the system is in use: a row read before, or cached, may have been stored
+	 * for another department or department password meanwhile, and would be written back as it was).
+	 *
+	 * @return null if the department password is not the one of the user's department any more
 	 */
-	private long[] upgradeUser(Long userId, DepartmentPasswordKey key) throws Exception {
-		long[] result = new long[] { 0l, 0l, 0l };
-		// the lock password changes, department password changes and the move of a user to another department take.
-		// Everything is read from the database under it (the system is in use: a row read before, or cached, may have
-		// been stored for another department or department password meanwhile, and would be written back as it was)
+	private User loadUser(Long userId, DepartmentPasswordKey key) throws Exception {
 		User user = userDao.load(userId, LockMode.PESSIMISTIC_WRITE);
 		if (user == null) {
-			return result;
+			return null;
 		}
 		departmentDao.refresh(user.getDepartment());
 		if (!CryptoUtil.checkDepartmentPassword(user.getDepartment(), key)) {
 			jobOutput.println("user " + user.getName() + ": moved to another department, or the department password changed meanwhile: not upgraded");
-			return result;
+			return null;
 		}
-		KeyPair keyPair = user.getKeyPair();
-		if (keyPair != null) {
-			keyPairDao.refresh(keyPair);
-			if (CryptoUtil.isOutdated(keyPair)) {
-				ServiceUtil.replaceKeyPair(user, key, new Timestamp(System.currentTimeMillis()), keyPairDao);
-				result[2]++;
-			} else if (CryptoUtil.upgradePrivateKey(keyPair, key)) {
-				keyPairDao.update(keyPair);
-				result[0]++;
+		if (user.getKeyPair() != null) {
+			keyPairDao.refresh(user.getKeyPair());
+		}
+		return user;
+	}
+
+	/**
+	 * The new key pair signs the signatures of former modules again, so the department password opens it until
+	 * {@link #convertUser}. That of a user whose password is stored in the current version is replaced at the login.
+	 */
+	private long replaceOutdatedKeyPair(Long userId, DepartmentPasswordKey key) throws Exception {
+		User user = loadUser(userId, key);
+		if (user == null || user.getKeyPair() == null || !CryptoUtil.isOutdated(user.getKeyPair())) {
+			return 0l;
+		}
+		Password lastPassword = passwordDao.findLastPassword(userId);
+		if (lastPassword != null) {
+			passwordDao.refresh(lastPassword);
+			if (!CryptoUtil.isLegacy(lastPassword)) {
+				return 0l;
 			}
 		}
-		long updated = 0l;
+		UserKeyPairs.replaceLegacy(user, key, new Timestamp(System.currentTimeMillis()), keyPairDao);
+		return 1l;
+	}
+
+	/**
+	 * After the signatures are recreated: the department password opens no private key any more.
+	 */
+	private long convertUsers(Map<Long, DepartmentPasswordKey> passwordKeys, Map<Long, List<Long>> userIds, Set<Long> leftSigneeIds, ExecutorService executor)
+			throws Exception {
+		long keyPairs = 0l;
+		long passwords = 0l;
+		Iterator<Map.Entry<Long, List<Long>>> it = userIds.entrySet().iterator();
+		while (it.hasNext()) {
+			Map.Entry<Long, List<Long>> department = it.next();
+			DepartmentPasswordKey key = passwordKeys.get(department.getKey());
+			long[] updated = processUsers(department.getValue(), userId -> {
+				if (leftSigneeIds.contains(userId)) {
+					jobOutput.println("user id " + userId + ": not upgraded, signed forms with signatures of a former module a run for the other site has to recreate");
+					return new long[] { 0l, 0l };
+				}
+				return convertUser(userId, key);
+			}, executor);
+			keyPairs += updated[0];
+			passwords += updated[1];
+		}
+		jobOutput.println("users: " + keyPairs + " key pairs, " + passwords + " passwords upgraded");
+		return keyPairs + passwords;
+	}
+
+	/**
+	 * All passwords of the user in the current version, and with the last one the key pairs.
+	 *
+	 * @return the current key pairs and the passwords stored again
+	 */
+	private long[] convertUser(Long userId, DepartmentPasswordKey key) throws Exception {
+		long[] result = new long[] { 0l, 0l };
+		User user = loadUser(userId, key);
+		if (user == null) {
+			return result;
+		}
+		Password lastPassword = passwordDao.findLastPassword(userId);
+		if (lastPassword == null) {
+			if (user.getKeyPair() != null && !isKeyPairUsed(user)) {
+				// made when the user was added. The first password makes one
+				UserKeyPairs.remove(user, keyPairDao);
+				result[0]++;
+			}
+			return result;
+		}
 		Iterator<Password> passwordsIt = user.getPasswords().iterator();
 		while (passwordsIt.hasNext()) {
 			Password password = passwordsIt.next();
@@ -366,15 +451,32 @@ public class CryptoVersionUpgrader {
 						+ " differs from the password stored for the department, not upgraded (it is upgraded when the user logs in)");
 				continue;
 			}
-			CryptoUtil.reEncryptPasswords(password, key, key);
+			SigningKey signingKey = CryptoUtil.upgradePassword(password, key);
 			if (!CryptoUtil.isConsistent(password, key)) {
 				throw new IllegalStateException("password id " + password.getId() + " of user " + user.getName() + " cannot be read after the upgrade");
 			}
 			passwordDao.update(password);
-			updated++;
+			result[1]++;
+			if (password.equals(lastPassword)) {
+				UserKeyPairs.convert(user, key, signingKey, new Timestamp(System.currentTimeMillis()), keyPairDao);
+				if (!UserKeyPairs.isConsistent(user, signingKey, keyPairDao)) {
+					throw new IllegalStateException("the key pairs of user " + user.getName() + " cannot be read after the upgrade");
+				}
+				result[0]++;
+			}
 		}
-		result[1] = updated;
 		return result;
+	}
+
+	private boolean isKeyPairUsed(User user) throws Exception {
+		Iterator<KeyPair> it = UserKeyPairs.load(user, keyPairDao).iterator();
+		while (it.hasNext()) {
+			if (!signatureDao.search(new Search(new SearchParameter[] {
+					new SearchParameter("keyPair.id", it.next().getId(), SearchParameter.EQUAL_COMPARATOR) })).isEmpty()) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -436,7 +538,8 @@ public class CryptoVersionUpgrader {
 
 	private void printLegacyRows(List<Long> departmentIds) throws Exception {
 		inTransaction(() -> {
-			jobOutput.println("legacy rows left (crypto version below " + CryptoUtil.CRYPTO_VERSION + ", passwords below " + CryptoUtil.PASSWORD_CRYPTO_VERSION + "):");
+			jobOutput.println("legacy rows left (crypto version below " + CryptoUtil.CRYPTO_VERSION + ", passwords below " + CryptoUtil.PASSWORD_CRYPTO_VERSION + ", private keys below "
+					+ CryptoUtil.KEY_PAIR_CRYPTO_VERSION + "):");
 			long total = 0l;
 			Iterator<Long> it = departmentIds.iterator();
 			while (it.hasNext()) {

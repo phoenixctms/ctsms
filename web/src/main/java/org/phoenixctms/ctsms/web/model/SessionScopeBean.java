@@ -1011,6 +1011,12 @@ public class SessionScopeBean implements FilterItemsStore {
 				result.append(Messages.getString(MessageCodes.ANNOUNCEMENT_INFO_SEPARATOR));
 				result.append(Messages.getMessage(MessageCodes.ANNOUNCEMENT_TIMESTAMP_INFO, DateUtil.getDateTimeFormat().format(announcementVO.getTimestamp())));
 			}
+			if (logon.getKeyPairCheckFailed()) {
+				if (result.length() > 0) {
+					result.append(Messages.getString(MessageCodes.ANNOUNCEMENT_INFO_SEPARATOR));
+				}
+				result.append(Messages.getString(MessageCodes.KEY_PAIR_CHECK_FAILED_INFO));
+			}
 		}
 		return result.toString();
 	}
@@ -1312,7 +1318,7 @@ public class SessionScopeBean implements FilterItemsStore {
 		// works on a snapshot of the logon instead
 		PasswordOutVO logon = getLoggedInLogon();
 		if (logon != null) {
-			if (getAnnouncement() != null) {
+			if (logon.getKeyPairCheckFailed() || getAnnouncement() != null) {
 				return true;
 			}
 			if (isLocalAuthMethod(logon)) {
@@ -1918,6 +1924,10 @@ public class SessionScopeBean implements FilterItemsStore {
 		if (newLogon != null) {
 			if (logon != null && CommonUtil.isEmptyString(newLogon.getJwt())) {
 				newLogon.setJwt(logon.getJwt());
+			}
+			if (logon != null && logon.getKeyPairCheckFailed()) {
+				// only the login checks it
+				newLogon.setKeyPairCheckFailed(true);
 			}
 			logon = newLogon;
 			ApplicationScopeBean.registerActiveUser(currentSessionId(), logon.getInheritedUser());

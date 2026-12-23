@@ -11,6 +11,7 @@ import javax.crypto.SecretKey;
 
 import org.phoenixctms.ctsms.domain.Password;
 import org.phoenixctms.ctsms.domain.User;
+import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.DepartmentPasswordKey;
 import org.phoenixctms.ctsms.security.PasswordKeys;
@@ -18,6 +19,7 @@ import org.phoenixctms.ctsms.util.AuthenticationExceptionCodes;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.L10nUtil;
+import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
 import org.phoenixctms.ctsms.vo.UserInheritedVO;
 
 public class UserContext extends VOCacheContext {
@@ -191,15 +193,25 @@ public class UserContext extends VOCacheContext {
 		departmentPasswordKeys.add(key);
 	}
 
+	/**
+	 * @throws ServiceException for a login with a JWT: only the password opens the private key
+	 */
+	public void checkSigning() throws ServiceException {
+		if (jwtLogin) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.SIGNATURE_PASSWORD_LOGIN_REQUIRED);
+		}
+	}
+
+	/**
+	 * To sign with: null if the user has no key pair.
+	 *
+	 * @throws ServiceException for a login with a JWT, see {@link #checkSigning}
+	 */
 	public PrivateKey getPrivateKey() throws Exception {
 		if (!isPrivateKeySet && user != null) {
+			checkSigning();
 			PasswordKeys keys = getPasswordKeys();
-			if (keys != null) {
-				privateKey = keys.getPrivateKey(lastPassword, plainPassword, user.getDepartment(), user.getKeyPair());
-			} else {
-				privateKey = CryptoUtil.getPrivateKey(CryptoUtil.decryptPrivateKey(user.getKeyPair(),
-						CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), getPlainDepartmentPassword())));
-			}
+			privateKey = user.getKeyPair() != null ? keys.getPrivateKey(lastPassword, plainPassword, user.getDepartment(), user.getKeyPair()) : null;
 			isPrivateKeySet = true;
 		}
 		return privateKey;
@@ -207,7 +219,7 @@ public class UserContext extends VOCacheContext {
 
 	public PublicKey getPublicKey() throws Exception {
 		if (!isPublicKeySet && user != null) {
-			publicKey = CryptoUtil.getPublicKey(user.getKeyPair().getPublicKey());
+			publicKey = user.getKeyPair() != null ? CryptoUtil.getPublicKey(user.getKeyPair().getPublicKey()) : null;
 			isPublicKeySet = true;
 		}
 		return publicKey;

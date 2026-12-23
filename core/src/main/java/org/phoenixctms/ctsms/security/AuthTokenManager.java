@@ -48,9 +48,9 @@ import io.jsonwebtoken.SignatureAlgorithm;
  * <ul>
  * <li>A JWT with an audience (calendar link, Query Agent) carries no key: it is good for a few methods which decrypt
  * nothing (see Authenticator).</li>
- * <li>Every other JWT carries the key of the password row that is stored for the site too (see
- * CryptoUtil.encryptPasswords), bound to the user and the row. It is checked against the value that checks the password,
- * so no slow derivation is needed.</li>
+ * <li>Every other JWT carries the access key of the password row, which is stored for the site too (see
+ * RootKey), bound to the user and the row. It is checked against the value that checks the password,
+ * so no slow derivation is needed. It does not open the private key of the user: a login with a JWT cannot sign.</li>
  * <li>A JWT without expiry is accepted only while its row exists (AuthToken, found by the hash of the JWT's id), so it can
  * be revoked.</li>
  * </ul>
@@ -239,11 +239,11 @@ public class AuthTokenManager {
 
 	/**
 	 * @param password the last password of the user
-	 * @param masterKey the key the JWT carries, null for a JWT with an audience
+	 * @param accessKey the key the JWT carries, null for a JWT with an audience
 	 * @param validityPeriodSecs null for a JWT that does not expire
 	 * @param description what a JWT without expiry is for
 	 */
-	String issue(Password password, MasterKey masterKey, String audience, Long validityPeriodSecs, String description) throws Exception {
+	String issue(Password password, MasterKey accessKey, String audience, Long validityPeriodSecs, String description) throws Exception {
 		createMissingTokenKey(password);
 		User user = password.getUser();
 		Timestamp now = new Timestamp(System.currentTimeMillis());
@@ -259,7 +259,7 @@ public class AuthTokenManager {
 		if (audience != null) {
 			jwtBuilder.setAudience(audience);
 		} else {
-			jwtBuilder.claim(KEY_CLAIM, Base64.getUrlEncoder().withoutPadding().encodeToString(CryptoUtil.encryptTokenPasswordKey(password, masterKey)));
+			jwtBuilder.claim(KEY_CLAIM, Base64.getUrlEncoder().withoutPadding().encodeToString(CryptoUtil.encryptTokenPasswordKey(password, accessKey)));
 		}
 		if (validityPeriodSecs != null) {
 			jwtBuilder.setExpiration(new Date(now.getTime() + validityPeriodSecs * 1000l));

@@ -158,6 +158,7 @@ public interface ServiceExceptionCodes {
 	public final static String NO_ECRF_STATUS_ENTRY = "no_ecrf_status_entry";
 	public final static String NO_SIGNATURE = "no_signature";
 	public final static String SIGNATURE_KEY_PAIR_OUTDATED = "signature_key_pair_outdated";
+	public final static String SIGNATURE_PASSWORD_LOGIN_REQUIRED = "signature_password_login_required";
 	public final static String CANNOT_SIGN_PROBAND_OF_OTHER_DEPARTMENT = "cannot_sign_proband_of_other_department";
 	public final static String UNSUPPORTED_ECRF_STATUS_ACTION = "unsupported_ecrf_status_action";
 	public final static String PROBAND_LIST_STATUS_TYPE_REQUIRED = "proband_list_status_type_required";

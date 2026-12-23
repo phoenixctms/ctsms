@@ -350,6 +350,8 @@ public interface SystemMessageCodes {
 	public final static String TRUSTED_DEVICE_ADDED = "trusted_device_added";
 	public final static String TRUSTED_DEVICE_REMOVED = "trusted_device_removed";
 	public final static String AUTH_TOKEN_ADDED = "auth_token_added";
+	public final static String KEY_PAIR_CHECK_FAILED = "key_pair_check_failed";
+	public final static String KEY_PAIR_REPLACED = "key_pair_replaced";
 	public final static String AUTH_TOKEN_REMOVED = "auth_token_removed";
 	public final static String PASSWORD_CREATED = "password_created";
 	public final static String LOCAL_PASSWORD_CREATED = "local_password_created";

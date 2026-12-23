@@ -58,8 +58,6 @@ import org.phoenixctms.ctsms.compare.VisitOutVOTokenComparator;
 import org.phoenixctms.ctsms.compare.VisitScheduleAppointmentIntervalComparator;
 import org.phoenixctms.ctsms.compare.VisitScheduleItemIntervalComparator;
 import org.phoenixctms.ctsms.compare.VisitScheduleItemOutVOComparator;
-import org.phoenixctms.ctsms.Search;
-import org.phoenixctms.ctsms.SearchParameter;
 import org.phoenixctms.ctsms.domain.*;
 import org.phoenixctms.ctsms.domain.InputFieldUnit;
 import org.phoenixctms.ctsms.domain.InputFieldUnitDao;
@@ -115,6 +113,7 @@ import org.phoenixctms.ctsms.security.CipherText;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.DepartmentPasswordKey;
 import org.phoenixctms.ctsms.security.DerivedKeyCache;
+import org.phoenixctms.ctsms.security.PasswordKeys;
 import org.phoenixctms.ctsms.security.PasswordPolicy;
 import org.phoenixctms.ctsms.vo.DepartmentOutVO;
 import org.phoenixctms.ctsms.domain.DepartmentDao;
@@ -122,6 +121,8 @@ import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.security.EcrfSignature;
 import org.phoenixctms.ctsms.security.EntitySignature;
 import org.phoenixctms.ctsms.security.SearchHashColumn;
+import org.phoenixctms.ctsms.security.SigningKey;
+import org.phoenixctms.ctsms.security.UserKeyPairs;
 import org.phoenixctms.ctsms.security.otp.OTPAuthenticator;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
@@ -1860,51 +1861,9 @@ public final class ServiceUtil {
 	}
 
 	/**
-	 * Makes the current key pair of the user.
-	 *
-	 * @param user stored already: the key pair refers to its owner
-	 */
-	public static void createKeyPair(User user, DepartmentPasswordKey departmentPasswordKey, Timestamp now, KeyPairDao keyPairDao) throws Exception {
-		KeyPair keyPair = KeyPair.Factory.newInstance();
-		java.security.KeyPair keys = CryptoUtil.createKeyPair();
-		keyPair.setAlgorithm(CryptoUtil.KEY_PAIR_ALGORITHM);
-		keyPair.setCreatedTimestamp(now);
-		keyPair.setPublicKey(keys.getPublic().getEncoded());
-		CryptoUtil.encryptPrivateKey(keyPair, keys.getPrivate().getEncoded(), departmentPasswordKey);
-		keyPair.setOwner(user);
-		keyPair = keyPairDao.create(keyPair);
-		user.setKeyPair(keyPair);
-		keyPair.setUser(user);
-	}
-
-	/**
-	 * A new key pair for a user with an outdated one, which keeps its public key to verify the signatures made with it.
-	 * The caller holds the lock of the user.
-	 */
-	public static void replaceKeyPair(User user, DepartmentPasswordKey departmentPasswordKey, Timestamp now, KeyPairDao keyPairDao) throws Exception {
-		KeyPair oldKeyPair = user.getKeyPair();
-		createKeyPair(user, departmentPasswordKey, now, keyPairDao);
-		if (oldKeyPair != null) {
-			oldKeyPair.setUser(null);
-			CryptoUtil.removePrivateKey(oldKeyPair);
-			keyPairDao.update(oldKeyPair);
-		}
-	}
-
-	/**
-	 * Removes the current and the earlier key pairs of a user to be deleted.
-	 */
-	public static void removeKeyPairs(User user, KeyPairDao keyPairDao) throws Exception {
-		Iterator keyPairsIt = new ArrayList(keyPairDao.search(new Search(new SearchParameter[] {
-				new SearchParameter("owner.id", user.getId(), SearchParameter.EQUAL_COMPARATOR) }))).iterator();
-		while (keyPairsIt.hasNext()) {
-			keyPairDao.remove((KeyPair) keyPairsIt.next());
-		}
-	}
-
-	/**
-	 * Encrypts the private key and the passwords of a user for another department password: a new password of the user's
-	 * department, or the password of the department the user moves to.
+	 * Encrypts the passwords of a user for another department password: a new password of the user's department, or the password
+	 * of the department the user moves to. The private key only if the user's password is not stored in the current version yet:
+	 * otherwise the department password does not open it.
 	 *
 	 * @param oldDepartmentPasswordKey taken before the department got its new password
 	 */
@@ -1912,8 +1871,7 @@ public final class ServiceUtil {
 			KeyPairDao keyPairDao, PasswordDao passwordDao)
 			throws Exception {
 		KeyPair keyPair = user.getKeyPair();
-		// an earlier key pair has no private key
-		if (keyPair != null) {
+		if (keyPair != null && CryptoUtil.isLegacy(keyPair)) {
 			CryptoUtil.encryptPrivateKey(keyPair, CryptoUtil.decryptPrivateKey(keyPair, oldDepartmentPasswordKey), newDepartmentPasswordKey);
 			keyPairDao.update(keyPair);
 		}
@@ -2550,10 +2508,15 @@ public final class ServiceUtil {
 		return new ArrayList<String>(variables);
 	}
 
-	public static Password createPassword(boolean resetLogons, boolean resetOtpSecret, Password password, User user, Timestamp timestamp,
+	/**
+	 * @param lastPasswordKeys what the check of the last password returned, null if that is not known: the private key is lost
+	 *                         with it then, and the user gets a new key pair
+	 */
+	public static Password storePassword(boolean resetLogons, boolean resetOtpSecret, Password password, User user, Timestamp timestamp,
 			Password lastPassword, String plainNewPassword,
 			String plainDepartmentPassword,
-			PasswordDao passwordDao) throws Exception {
+			PasswordKeys lastPasswordKeys,
+			PasswordDao passwordDao, KeyPairDao keyPairDao, JournalEntryDao journalEntryDao) throws Exception {
 		String otpSecret = null;
 		if (lastPassword != null) {
 			password.setShowOtpRegistrationInfo(lastPassword.isShowOtpRegistrationInfo());
@@ -2579,7 +2542,8 @@ public final class ServiceUtil {
 				otpSecret = CryptoUtil.decryptOtpSecret(lastPassword, CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), plainDepartmentPassword));
 			}
 		}
-		CryptoUtil.encryptPasswords(password, plainNewPassword, CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), plainDepartmentPassword), otpSecret);
+		DepartmentPasswordKey departmentPasswordKey = CryptoUtil.getDepartmentPasswordKey(user.getDepartment(), plainDepartmentPassword);
+		SigningKey signingKey = CryptoUtil.encryptPasswords(password, plainNewPassword, departmentPasswordKey, otpSecret);
 		password.setSuccessfulLogons((resetLogons || password.isProlongable() || lastPassword == null) ? 0l : lastPassword.getSuccessfulLogons());
 		password.setWrongPasswordAttemptsSinceLastSuccessfulLogon(0l);
 		password.setLastLogonAttemptHost(null);
@@ -2592,6 +2556,17 @@ public final class ServiceUtil {
 		user.getPasswords().add(password);
 		password = passwordDao.create(password);
 		user.setLastPassword(password); // criteria path user.lastPassword (user search)
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		if (lastPassword != null && lastPasswordKeys != null) {
+			UserKeyPairs.changePassword(user, lastPassword, lastPasswordKeys, signingKey, departmentPasswordKey, now, keyPairDao);
+		} else {
+			List<KeyPair> earlierKeyPairs = UserKeyPairs.renew(user, signingKey, now, keyPairDao);
+			if (!earlierKeyPairs.isEmpty()) {
+				// nobody can tell any more whether they are the user's
+				logKeyPairMessage(user, passwordDao.toPasswordOutVO(password), SystemMessageCodes.KEY_PAIR_REPLACED, UserKeyPairs.toString(earlierKeyPairs), now, CoreUtil.getUser(),
+						journalEntryDao);
+			}
+		}
 		return password;
 	}
 
@@ -2617,8 +2592,10 @@ public final class ServiceUtil {
 	public static PasswordOutVO createPassword(boolean resetLogons, boolean resetOtpSecret, Password password, User user, Timestamp timestamp, Password lastPassword,
 			String plainNewPassword,
 			String plainDepartmentPassword,
-			PasswordDao passwordDao, JournalEntryDao journalEntryDao) throws Exception {
-		password = createPassword(resetLogons, resetOtpSecret, password, user, timestamp, lastPassword, plainNewPassword, plainDepartmentPassword, passwordDao);
+			PasswordKeys lastPasswordKeys,
+			PasswordDao passwordDao, KeyPairDao keyPairDao, JournalEntryDao journalEntryDao) throws Exception {
+		password = storePassword(resetLogons, resetOtpSecret, password, user, timestamp, lastPassword, plainNewPassword, plainDepartmentPassword, lastPasswordKeys, passwordDao,
+				keyPairDao, journalEntryDao);
 		PasswordOutVO result = passwordDao.toPasswordOutVO(password);
 		logSystemMessage(user, result.getInheritedUser(), timestamp, CoreUtil.getUser(), SystemMessageCodes.PASSWORD_CREATED, result, null, journalEntryDao);
 		return result;
@@ -4881,6 +4858,15 @@ public final class ServiceUtil {
 		return journalEntryDao.addSystemMessage(user, now, modified, SystemMessageCodes.TRUSTED_DEVICE_REMOVED,
 				new Object[] { CommonUtil.userOutVOToString(passwordVO.getInheritedUser()), device.getCreatedHost(), device.getUserAgent() },
 				new Object[] { CoreUtil.getSystemMessageCommentContent(passwordVO, null, !CommonUtil.getUseJournalEncryption(JournalModule.USER_JOURNAL, null)) });
+	}
+
+	/**
+	 * @param comment which key pairs: ids and fingerprints, nothing secret
+	 */
+	public static JournalEntry logKeyPairMessage(User user, PasswordOutVO passwordVO, String systemMessageCode, String comment, Timestamp now, User modified,
+			JournalEntryDao journalEntryDao) throws Exception {
+		return journalEntryDao.addSystemMessage(user, now, modified, systemMessageCode, new Object[] { CommonUtil.userOutVOToString(passwordVO.getInheritedUser()) },
+				new Object[] { comment });
 	}
 
 	public static JournalEntry logAuthTokenAdded(User user, PasswordOutVO passwordVO, String description, Timestamp now, JournalEntryDao journalEntryDao)

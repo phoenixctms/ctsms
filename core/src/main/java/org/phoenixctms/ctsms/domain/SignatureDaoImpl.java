@@ -10,6 +10,7 @@ import java.sql.Timestamp;
 
 import org.apache.commons.codec.binary.Base64;
 import org.hibernate.criterion.Order;
+import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.enumeration.SignatureModule;
 import org.phoenixctms.ctsms.security.EcrfSignature;
@@ -77,6 +78,17 @@ public class SignatureDaoImpl
 		signatureCriteria.addOrder(Order.desc("id"));
 		signatureCriteria.setMaxResults(1);
 		return (Signature) signatureCriteria.uniqueResult();
+	}
+
+	/**
+	 * @inheritDoc
+	 */
+	@Override
+	protected long handleGetForeignKeyPairCount(Long signeeId) throws Exception {
+		org.hibernate.Criteria signatureCriteria = this.getSession().createCriteria(Signature.class);
+		signatureCriteria.add(Restrictions.eq("signee.id", signeeId.longValue()));
+		signatureCriteria.createCriteria("keyPair").add(Restrictions.ne("owner.id", signeeId.longValue()));
+		return (Long) signatureCriteria.setProjection(Projections.rowCount()).uniqueResult();
 	}
 
 	/**
