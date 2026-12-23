@@ -54,7 +54,8 @@ import io.jsonwebtoken.SignatureAlgorithm;
  * <li>A JWT without expiry is accepted only while its row exists (AuthToken, found by the hash of the JWT's id), so it can
  * be revoked.</li>
  * <li>A JWT obtained with a login by such a JWT expires, and names the row of that one (also if there are others in
- * between): it ends with the row too.</li>
+ * between): it ends with the row too. Except the JWT of a job, which only the process of the job gets: a job that is
+ * running can go on and report its result.</li>
  * </ul>
  */
 public class AuthTokenManager {
@@ -344,8 +345,8 @@ public class AuthTokenManager {
 			}
 			String sourceAuthTokenId = claims.get(SOURCE_AUTH_TOKEN_ID_CLAIM, String.class);
 			if (sourceAuthTokenId != null) {
-				AuthToken sourceAuthToken = authTokenDao.load(Long.parseLong(sourceAuthTokenId));
-				if (sourceAuthToken == null || !password.equals(sourceAuthToken.getPassword())) {
+				// by a query: a row loaded by its id can come from the cache of this process, also if another one revoked it
+				if (authTokenDao.findByPassword(password.getId()).stream().noneMatch(row -> sourceAuthTokenId.equals(Long.toString(row.getId())))) {
 					throw new IllegalArgumentException("obtained with a revoked JWT");
 				}
 			}

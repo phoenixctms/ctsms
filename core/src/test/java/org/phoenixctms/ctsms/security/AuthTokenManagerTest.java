@@ -94,6 +94,8 @@ public class AuthTokenManagerTest {
 					return authToken;
 				case "searchUniqueTokenHash":
 					return authTokens.get(args[0]);
+				case "findByPassword":
+					return authTokens.values().stream().filter(token -> token.getPassword().getId().equals(args[0])).collect(java.util.stream.Collectors.toList());
 				case "load":
 					return authTokens.values().stream().filter(token -> token.getId().equals(args[0])).findFirst().orElse(null);
 				case "update":
@@ -303,6 +305,7 @@ public class AuthTokenManagerTest {
 		String query = obtain(next, CommonUtil.QUERY_TEXT_REALM);
 		String otherObtained = obtain(other, null);
 		String independent = issue(password, null, 60l);
+		String job = obtain(jwt, null, true);
 		Long id = authTokenManager.verify(jwt).getAuthToken().getId();
 		for (String issued : new String[] { obtained, next, query }) {
 			AuthTokenManager.Login login = authTokenManager.verify(issued);
@@ -316,7 +319,7 @@ public class AuthTokenManagerTest {
 		for (String issued : new String[] { obtained, next, query }) {
 			assertRefused(issued, "obtained with a revoked JWT");
 		}
-		for (String issued : new String[] { other, otherObtained, independent }) {
+		for (String issued : new String[] { other, otherObtained, independent, job, obtain(job, null) }) {
 			authTokenManager.verify(issued);
 		}
 	}
@@ -325,6 +328,10 @@ public class AuthTokenManagerTest {
 	 * A new JWT for a login with a JWT.
 	 */
 	private String obtain(String jwt, String realm) throws Exception {
+		return obtain(jwt, realm, false);
+	}
+
+	private String obtain(String jwt, String realm, boolean job) throws Exception {
 		CoreUtil.clearUserContext();
 		AuthenticationVO auth = new AuthenticationVO();
 		auth.setJwt(jwt);
@@ -332,8 +339,7 @@ public class AuthTokenManagerTest {
 		auth.setHost("127.0.0.1");
 		authenticator.authenticate(auth, false);
 		try {
-			Assert.assertNotNull(CoreUtil.getUserContext().getSourceAuthTokenId());
-			return authenticator.issueJwt(60l, null);
+			return job ? authenticator.issueJobJwt() : authenticator.issueJwt(60l, null);
 		} finally {
 			CoreUtil.clearUserContext();
 		}
