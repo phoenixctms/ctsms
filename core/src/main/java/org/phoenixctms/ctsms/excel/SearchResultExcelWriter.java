@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 
+import org.apache.poi.ss.usermodel.Sheet;
 import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -19,9 +20,6 @@ import org.phoenixctms.ctsms.vo.InquiryOutVO;
 import org.phoenixctms.ctsms.vo.VisitOutVO;
 import org.phoenixctms.ctsms.vo.SearchResultExcelVO;
 import org.phoenixctms.ctsms.vo.TimelineEventOutVO;
-
-import jxl.WorkbookSettings;
-import jxl.write.WritableSheet;
 
 public class SearchResultExcelWriter extends WorkbookWriter {
 
@@ -95,7 +93,7 @@ public class SearchResultExcelWriter extends WorkbookWriter {
 	}
 
 	@Override
-	public void applySpreadsheetSettings(WritableSheet spreadSheet, int sheetIndex) throws Exception {
+	public void applySpreadsheetSettings(Sheet spreadSheet, int sheetIndex) throws Exception {
 		Integer scaleFactor = null;
 		if (module != null) {
 			switch (module) {
@@ -139,12 +137,8 @@ public class SearchResultExcelWriter extends WorkbookWriter {
 			}
 		}
 		if (scaleFactor != null && scaleFactor.intValue() > 0) {
-			spreadSheet.getSettings().setScaleFactor(scaleFactor);
+			setScaleFactor(spreadSheet, scaleFactor);
 		}
-	}
-
-	@Override
-	protected void applyWorkbookSettings(WorkbookSettings settings) {
 	}
 
 	protected SpreadSheetWriter createSpreadSheetWriter(boolean omitFields) {

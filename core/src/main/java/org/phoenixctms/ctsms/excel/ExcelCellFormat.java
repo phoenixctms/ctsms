@@ -2,42 +2,38 @@ package org.phoenixctms.ctsms.excel;
 
 import java.util.ArrayList;
 
+import org.apache.poi.ss.usermodel.BorderStyle;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
+import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.util.CommonUtil;
-
-import jxl.format.Alignment;
-import jxl.format.Border;
-import jxl.format.BorderLineStyle;
-import jxl.format.VerticalAlignment;
-import jxl.write.WritableFont;
-import jxl.write.WritableFont.FontName;
 
 public class ExcelCellFormat {
 
 	private enum BorderLineStyles {
 
-		NONE(BorderLineStyle.NONE),
-		THIN(BorderLineStyle.THIN),
-		MEDIUM(BorderLineStyle.MEDIUM),
-		DASHED(BorderLineStyle.DASHED),
-		DOTTED(BorderLineStyle.DOTTED),
-		THICK(BorderLineStyle.THICK),
-		DOUBLE(BorderLineStyle.DOUBLE),
-		HAIR(BorderLineStyle.HAIR),
-		MEDIUM_DASHED(BorderLineStyle.MEDIUM_DASHED),
-		DASH_DOT(BorderLineStyle.DASH_DOT),
-		MEDIUM_DASH_DOT(BorderLineStyle.MEDIUM_DASH_DOT),
-		DASH_DOT_DOT(BorderLineStyle.DASH_DOT_DOT),
-		MEDIUM_DASH_DOT_DOT(BorderLineStyle.MEDIUM_DASH_DOT_DOT),
-		SLANTED_DASH_DOT(BorderLineStyle.SLANTED_DASH_DOT);
+		NONE(BorderStyle.NONE),
+		THIN(BorderStyle.THIN),
+		MEDIUM(BorderStyle.MEDIUM),
+		DASHED(BorderStyle.DASHED),
+		DOTTED(BorderStyle.DOTTED),
+		THICK(BorderStyle.THICK),
+		DOUBLE(BorderStyle.DOUBLE),
+		HAIR(BorderStyle.HAIR),
+		MEDIUM_DASHED(BorderStyle.MEDIUM_DASHED),
+		DASH_DOT(BorderStyle.DASH_DOT),
+		MEDIUM_DASH_DOT(BorderStyle.MEDIUM_DASH_DOT),
+		DASH_DOT_DOT(BorderStyle.DASH_DOT_DOT),
+		MEDIUM_DASH_DOT_DOT(BorderStyle.MEDIUM_DASH_DOT_DOT),
+		SLANTED_DASH_DOT(BorderStyle.SLANTED_DASH_DOT);
 
-		private final BorderLineStyle style;
+		private final BorderStyle style;
 
-		private BorderLineStyles(final BorderLineStyle style) {
+		private BorderLineStyles(final BorderStyle style) {
 			this.style = style;
 		}
 
-		public BorderLineStyle getStyle() {
+		public BorderStyle getStyle() {
 			return style;
 		}
 
@@ -47,48 +43,32 @@ public class ExcelCellFormat {
 		}
 	}
 
-	private enum Borders {
-
-		NONE(Border.NONE),
-		ALL(Border.ALL),
-		TOP(Border.TOP),
-		BOTTOM(Border.BOTTOM),
-		LEFT(Border.LEFT),
-		RIGHT(Border.RIGHT);
-
-		private final Border border;
-
-		private Borders(final Border border) {
-			this.border = border;
-		}
-
-		public Border getBorder() {
-			return border;
-		}
-
-		@Override
-		public String toString() {
-			return border.toString();
-		}
+	public enum Border {
+		NONE,
+		ALL,
+		TOP,
+		BOTTOM,
+		LEFT,
+		RIGHT
 	}
 
 	private enum Alignments {
 
-		GENERAL(Alignment.GENERAL),
-		LEFT(Alignment.LEFT),
-		CENTRE(Alignment.CENTRE),
-		CENTER(Alignment.CENTRE),
-		RIGHT(Alignment.RIGHT),
-		FILL(Alignment.FILL),
-		JUSTIFY(Alignment.JUSTIFY);
+		GENERAL(HorizontalAlignment.GENERAL),
+		LEFT(HorizontalAlignment.LEFT),
+		CENTRE(HorizontalAlignment.CENTER),
+		CENTER(HorizontalAlignment.CENTER),
+		RIGHT(HorizontalAlignment.RIGHT),
+		FILL(HorizontalAlignment.FILL),
+		JUSTIFY(HorizontalAlignment.JUSTIFY);
 
-		private final Alignment alignment;
+		private final HorizontalAlignment alignment;
 
-		private Alignments(final Alignment alignment) {
+		private Alignments(final HorizontalAlignment alignment) {
 			this.alignment = alignment;
 		}
 
-		public Alignment getAlignment() {
+		public HorizontalAlignment getAlignment() {
 			return alignment;
 		}
 
@@ -101,8 +81,8 @@ public class ExcelCellFormat {
 	private enum VerticalAlignments {
 
 		TOP(VerticalAlignment.TOP),
-		CENTRE(VerticalAlignment.CENTRE),
-		CENTER(VerticalAlignment.CENTRE),
+		CENTRE(VerticalAlignment.CENTER),
+		CENTER(VerticalAlignment.CENTER),
 		BOTTOM(VerticalAlignment.BOTTOM),
 		JUSTIFY(VerticalAlignment.JUSTIFY);
 
@@ -150,11 +130,11 @@ public class ExcelCellFormat {
 			String overrideFormat,
 			boolean isTimeUserTimezone, boolean isDateTimeUserTimezone) throws Exception {
 		return new ExcelCellFormat(
-				jxl.write.WritableFont.createFont(fontName),
+				fontName,
 				Integer.parseInt(fontSize),
 				Boolean.parseBoolean(bold),
 				bgColor != null && bgColor.length() > 0 && !CommonUtil.getIsValueNull(bgColor) ? Color.fromString(bgColor) : null,
-				border != null && border.length() > 0 && !CommonUtil.getIsValueNull(border) ? Borders.valueOf(border).getBorder() : null,
+				border != null && border.length() > 0 && !CommonUtil.getIsValueNull(border) ? Border.valueOf(border) : null,
 				borderStyle != null && borderStyle.length() > 0 && !CommonUtil.getIsValueNull(borderStyle)
 						? BorderLineStyles.valueOf(borderStyle).getStyle()
 						: null,
@@ -165,36 +145,37 @@ public class ExcelCellFormat {
 				Boolean.parseBoolean(overrideFormat), isTimeUserTimezone, isDateTimeUserTimezone);
 	}
 
-	private FontName fontName;
+	public static final String NORMAL_FONT_NAME = "Arial";
+	public static final int NORMAL_FONT_SIZE = 10;
+	private String fontName;
 	private int fontSize;
 	private boolean bold;
 	private Color bgColor;
 	private Border border;
-	private BorderLineStyle borderStyle;
-	private Alignment alignment;
+	private BorderStyle borderStyle;
+	private HorizontalAlignment alignment;
 	private VerticalAlignment verticalAlignment;
 	private boolean overrideFormat;
 	private boolean isTimeUserTimezone;
 	private boolean isDateTimeUserTimezone;
-	private WritableFont font;
-	private static final FontName DEFAULT_HEAD_FONT_NAME = WritableFont.ARIAL;
-	private static final int DEFAULT_HEAD_FONT_SIZE = 10;
+	private static final String DEFAULT_HEAD_FONT_NAME = NORMAL_FONT_NAME;
+	private static final int DEFAULT_HEAD_FONT_SIZE = NORMAL_FONT_SIZE;
 	private static final Color DEFAULT_HEAD_BG_COLOR = Color.LIGHTGRAY;
-	private static final Alignment DEFAULT_HEAD_ALIGNMENT = null;
+	private static final HorizontalAlignment DEFAULT_HEAD_ALIGNMENT = null;
 	private static final VerticalAlignment DEFAULT_HEAD_VERTICAL_ALIGNMENT = null;
 	private static final Border DEFAULT_HEAD_BORDER = null; //Border.NONE;
-	private static final BorderLineStyle DEFAULT_HEAD_BORDER_STYLE = null; //BorderLineStyle.NONE;
+	private static final BorderStyle DEFAULT_HEAD_BORDER_STYLE = null; //BorderStyle.NONE;
 	private static final boolean DEFAULT_HEAD_BOLD = true;
 	private static final ExcelCellFormat DEFAULT_HEAD_FORMAT = new ExcelCellFormat(DEFAULT_HEAD_FONT_NAME, DEFAULT_HEAD_FONT_SIZE, DEFAULT_HEAD_BOLD, DEFAULT_HEAD_BG_COLOR,
 			DEFAULT_HEAD_BORDER, DEFAULT_HEAD_BORDER_STYLE, DEFAULT_HEAD_ALIGNMENT, DEFAULT_HEAD_VERTICAL_ALIGNMENT, true,
 			false, false);
-	private static final FontName DEFAULT_GROUP_LABEL_FONT_NAME = WritableFont.ARIAL;
+	private static final String DEFAULT_GROUP_LABEL_FONT_NAME = NORMAL_FONT_NAME;
 	private static final int DEFAULT_GROUP_LABEL_FONT_SIZE = 14;
 	private static final Color DEFAULT_GROUP_LABEL_BG_COLOR = Color.LIGHTGRAY;
-	private static final Alignment DEFAULT_GROUP_LABEL_ALIGNMENT = null;
+	private static final HorizontalAlignment DEFAULT_GROUP_LABEL_ALIGNMENT = null;
 	private static final VerticalAlignment DEFAULT_GROUP_LABEL_VERTICAL_ALIGNMENT = null;
 	private static final Border DEFAULT_GROUP_LABEL_BORDER = null; //Border.NONE;
-	private static final BorderLineStyle DEFAULT_GROUP_LABEL_BORDER_STYLE = null; //BorderLineStyle.NONE;
+	private static final BorderStyle DEFAULT_GROUP_LABEL_BORDER_STYLE = null; //BorderStyle.NONE;
 	private static final boolean DEFAULT_GROUP_LABEL_BOLD = true;
 	private static final ExcelCellFormat DEFAULT_GROUP_LABEL_FORMAT = new ExcelCellFormat(DEFAULT_GROUP_LABEL_FONT_NAME, DEFAULT_GROUP_LABEL_FONT_SIZE, DEFAULT_GROUP_LABEL_BOLD,
 			DEFAULT_GROUP_LABEL_BG_COLOR,
@@ -202,11 +183,11 @@ public class ExcelCellFormat {
 			false, false);
 	private static final boolean DEFAULT_TIME_USER_TIMEZONE = true;
 	private static final boolean DEFAULT_DATE_TIME_USER_TIMEZONE = true;
-	private static final FontName DEFAULT_ROW_FONT_NAME = WritableFont.ARIAL;
+	private static final String DEFAULT_ROW_FONT_NAME = NORMAL_FONT_NAME;
 	private static final int DEFAULT_ROW_FONT_SIZE = 10;
 	private static final Border DEFAULT_ROW_BORDER = null; //Border.NONE;
-	private static final BorderLineStyle DEFAULT_ROW_BORDER_STYLE = null; //BorderLineStyle.NONE;
-	private static final Alignment DEFAULT_ROW_ALIGNMENT = null;
+	private static final BorderStyle DEFAULT_ROW_BORDER_STYLE = null; //BorderStyle.NONE;
+	private static final HorizontalAlignment DEFAULT_ROW_ALIGNMENT = null;
 	private static final VerticalAlignment DEFAULT_ROW_VERTICAL_ALIGNMENT = null;
 	private static final Color DEFAULT_ROW_BG_COLOR = null;
 	private static final boolean DEFAULT_ROW_BOLD = false;
@@ -239,11 +220,10 @@ public class ExcelCellFormat {
 		this.overrideFormat = f.overrideFormat;
 		this.isTimeUserTimezone = f.isTimeUserTimezone;
 		this.isDateTimeUserTimezone = f.isDateTimeUserTimezone;
-		updateFont();
 	}
 
-	public ExcelCellFormat(FontName fontName, int fontSize, boolean bold,
-			Color bgColor, Border border, BorderLineStyle borderStyle, Alignment alignment, VerticalAlignment verticalAlignment, boolean overrideFormat, boolean isTimeUserTimezone,
+	public ExcelCellFormat(String fontName, int fontSize, boolean bold,
+			Color bgColor, Border border, BorderStyle borderStyle, HorizontalAlignment alignment, VerticalAlignment verticalAlignment, boolean overrideFormat, boolean isTimeUserTimezone,
 			boolean isDateTimeUserTimezone) {
 		this.fontName = fontName;
 		this.fontSize = fontSize;
@@ -256,18 +236,13 @@ public class ExcelCellFormat {
 		this.overrideFormat = overrideFormat;
 		this.isTimeUserTimezone = isTimeUserTimezone;
 		this.isDateTimeUserTimezone = isDateTimeUserTimezone;
-		updateFont();
 	}
 
 	public Color getBgColor() {
 		return bgColor;
 	}
 
-	public WritableFont getFont() {
-		return font;
-	}
-
-	public FontName getFontName() {
+	public String getFontName() {
 		return fontName;
 	}
 
@@ -289,25 +264,18 @@ public class ExcelCellFormat {
 
 	public void setBold(boolean bold) {
 		this.bold = bold;
-		updateFont();
 	}
 
-	public void setFontName(FontName fontName) {
+	public void setFontName(String fontName) {
 		this.fontName = fontName;
-		updateFont();
 	}
 
 	public void setFontSize(int fontSize) {
 		this.fontSize = fontSize;
-		updateFont();
 	}
 
 	public void setOverrideFormat(boolean overrideFormat) {
 		this.overrideFormat = overrideFormat;
-	}
-
-	private void updateFont() {
-		font = new WritableFont(fontName, fontSize, bold ? WritableFont.BOLD : WritableFont.NO_BOLD);
 	}
 
 	public boolean isTimeUserTimezone() {
@@ -334,19 +302,19 @@ public class ExcelCellFormat {
 		this.border = border;
 	}
 
-	public BorderLineStyle getBorderStyle() {
+	public BorderStyle getBorderStyle() {
 		return borderStyle;
 	}
 
-	public void setBorderStyle(BorderLineStyle borderStyle) {
+	public void setBorderStyle(BorderStyle borderStyle) {
 		this.borderStyle = borderStyle;
 	}
 
-	public Alignment getAlignment() {
+	public HorizontalAlignment getAlignment() {
 		return alignment;
 	}
 
-	public void setAlignment(Alignment alignment) {
+	public void setAlignment(HorizontalAlignment alignment) {
 		this.alignment = alignment;
 	}
 

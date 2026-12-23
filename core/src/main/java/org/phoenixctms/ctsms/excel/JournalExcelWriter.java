@@ -4,6 +4,7 @@ import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Collection;
 
+import org.apache.poi.ss.usermodel.Sheet;
 import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -23,9 +24,6 @@ import org.phoenixctms.ctsms.vo.ProbandOutVO;
 import org.phoenixctms.ctsms.vo.StaffOutVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
-
-import jxl.WorkbookSettings;
-import jxl.write.WritableSheet;
 
 public class JournalExcelWriter extends WorkbookWriter {
 
@@ -55,7 +53,7 @@ public class JournalExcelWriter extends WorkbookWriter {
 	}
 
 	@Override
-	public void applySpreadsheetSettings(WritableSheet spreadSheet, int sheetIndex) throws Exception {
+	public void applySpreadsheetSettings(Sheet spreadSheet, int sheetIndex) throws Exception {
 		Integer scaleFactor = null;
 		if (module != null) {
 			switch (module) {
@@ -100,12 +98,8 @@ public class JournalExcelWriter extends WorkbookWriter {
 			}
 		}
 		if (scaleFactor != null && scaleFactor.intValue() > 0) {
-			spreadSheet.getSettings().setScaleFactor(scaleFactor);
+			setScaleFactor(spreadSheet, scaleFactor);
 		}
-	}
-
-	@Override
-	protected void applyWorkbookSettings(WorkbookSettings settings) {
 	}
 
 	protected SpreadSheetWriter createSpreadSheetWriter(boolean omitFields) {

@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 
+import org.apache.poi.ss.usermodel.Sheet;
 import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
@@ -16,10 +17,6 @@ import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
 import org.phoenixctms.ctsms.vo.DepartmentVO;
 import org.phoenixctms.ctsms.vo.InventoryBookingsExcelVO;
-
-import jxl.HeaderFooter;
-import jxl.WorkbookSettings;
-import jxl.write.WritableSheet;
 
 public class InventoryBookingsExcelWriter extends WorkbookWriter {
 
@@ -65,7 +62,8 @@ public class InventoryBookingsExcelWriter extends WorkbookWriter {
 								InventoryBookingsExcelDefaultSettings.ROW_FORMAT)));
 	}
 
-	protected void appendHeaderFooter(HeaderFooter header, HeaderFooter footer) throws Exception {
+	@Override
+	protected void appendHeaderFooter(ExcelHeaderFooter header, ExcelHeaderFooter footer) throws Exception {
 		String temp;
 		header.getLeft().clear();
 		temp = getDepartmentsHeader();
@@ -108,20 +106,16 @@ public class InventoryBookingsExcelWriter extends WorkbookWriter {
 	}
 
 	@Override
-	public void applySpreadsheetSettings(WritableSheet spreadSheet, int sheetIndex) throws Exception {
+	public void applySpreadsheetSettings(Sheet spreadSheet, int sheetIndex) throws Exception {
 		Integer scaleFactor = Settings.getIntNullable(InventoryBookingsExcelSettingCodes.SCALE_FACTOR, Bundle.INVENTORY_BOOKINGS_EXCEL,
 				InventoryBookingsExcelDefaultSettings.SCALE_FACTOR);
 		if (Settings.getBoolean(InventoryBookingsExcelSettingCodes.APPEND_HEADER_FOOTER, Bundle.INVENTORY_BOOKINGS_EXCEL,
 				InventoryBookingsExcelDefaultSettings.APPEND_HEADER_FOOTER)) {
-			appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
+			applyHeaderFooter(spreadSheet);
 		}
 		if (scaleFactor != null && scaleFactor.intValue() > 0) {
-			spreadSheet.getSettings().setScaleFactor(scaleFactor);
+			setScaleFactor(spreadSheet, scaleFactor);
 		}
-	}
-
-	@Override
-	protected void applyWorkbookSettings(WorkbookSettings settings) {
 	}
 
 	public Collection<String> getCalendars() {

@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.Map.Entry;
 import java.util.TimeZone;
 
+import org.apache.poi.ss.usermodel.Sheet;
 import org.phoenixctms.ctsms.adapt.InputFieldValueStringAdapterBase;
 import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.enumeration.ECRFFieldStatusQueue;
@@ -33,10 +34,6 @@ import org.phoenixctms.ctsms.vo.LightInputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryOutVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.VisitOutVO;
-
-import jxl.HeaderFooter;
-import jxl.WorkbookSettings;
-import jxl.write.WritableSheet;
 
 public class AuditTrailExcelWriter extends WorkbookWriter {
 
@@ -227,7 +224,8 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 		getSpreadSheetWriters().get(l10nTextChangesSheetIndex).setVOs(VOs);
 	}
 
-	protected void appendHeaderFooter(HeaderFooter header, HeaderFooter footer) throws Exception {
+	@Override
+	protected void appendHeaderFooter(ExcelHeaderFooter header, ExcelHeaderFooter footer) throws Exception {
 		String temp;
 		header.getLeft().clear();
 		if (trial != null) {
@@ -273,17 +271,17 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 	}
 
 	@Override
-	public void applySpreadsheetSettings(WritableSheet spreadSheet, int sheetIndex) throws Exception {
+	public void applySpreadsheetSettings(Sheet spreadSheet, int sheetIndex) throws Exception {
 		Integer scaleFactor;
 		if (sheetIndex == l10nTextChangesSheetIndex) {
 			scaleFactor = Settings.getIntNullable(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_SCALE_FACTOR, Bundle.AUDIT_TRAIL_EXCEL,
 					AuditTrailExcelDefaultSettings.L10N_TEXT_CHANGES_SCALE_FACTOR);
 			if (Settings.getBoolean(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_APPEND_HEADER_FOOTER, Bundle.AUDIT_TRAIL_EXCEL,
 					AuditTrailExcelDefaultSettings.L10N_TEXT_CHANGES_APPEND_HEADER_FOOTER)) {
-				appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
+				applyHeaderFooter(spreadSheet);
 			}
 			if (scaleFactor != null && scaleFactor.intValue() > 0) {
-				spreadSheet.getSettings().setScaleFactor(scaleFactor);
+				setScaleFactor(spreadSheet, scaleFactor);
 			}
 			return;
 		}
@@ -293,7 +291,7 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 						AuditTrailExcelDefaultSettings.AUDIT_TRAIL_SCALE_FACTOR);
 				if (Settings.getBoolean(AuditTrailExcelSettingCodes.AUDIT_TRAIL_APPEND_HEADER_FOOTER, Bundle.AUDIT_TRAIL_EXCEL,
 						AuditTrailExcelDefaultSettings.AUDIT_TRAIL_APPEND_HEADER_FOOTER)) {
-					appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
+					applyHeaderFooter(spreadSheet);
 				}
 				break;
 			case 1:
@@ -301,7 +299,7 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 						AuditTrailExcelDefaultSettings.ECRF_PROGRESS_SCALE_FACTOR);
 				if (Settings.getBoolean(AuditTrailExcelSettingCodes.ECRF_PROGRESS_APPEND_HEADER_FOOTER, Bundle.AUDIT_TRAIL_EXCEL,
 						AuditTrailExcelDefaultSettings.ECRF_PROGRESS_APPEND_HEADER_FOOTER)) {
-					appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
+					applyHeaderFooter(spreadSheet);
 				}
 				break;
 			default:
@@ -309,17 +307,13 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 						AuditTrailExcelDefaultSettings.ECRF_FIELD_STATUS_SCALE_FACTOR);
 				if (Settings.getBoolean(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_APPEND_HEADER_FOOTER, Bundle.AUDIT_TRAIL_EXCEL,
 						AuditTrailExcelDefaultSettings.ECRF_FIELD_STATUS_APPEND_HEADER_FOOTER)) {
-					appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
+					applyHeaderFooter(spreadSheet);
 				}
 				break;
 		}
 		if (scaleFactor != null && scaleFactor.intValue() > 0) {
-			spreadSheet.getSettings().setScaleFactor(scaleFactor);
+			setScaleFactor(spreadSheet, scaleFactor);
 		}
-	}
-
-	@Override
-	protected void applyWorkbookSettings(WorkbookSettings settings) {
 	}
 
 	protected SpreadSheetWriter createAuditTrailSpreadSheetWriter(boolean omitFields) {

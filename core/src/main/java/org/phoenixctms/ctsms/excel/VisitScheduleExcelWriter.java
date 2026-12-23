@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.regex.Pattern;
 
 import org.apache.commons.lang.time.DateUtils;
+import org.apache.poi.ss.usermodel.Sheet;
 import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -28,10 +29,6 @@ import org.phoenixctms.ctsms.vo.VisitOutVO;
 import org.phoenixctms.ctsms.vo.VisitScheduleAppointmentVO;
 import org.phoenixctms.ctsms.vo.VisitScheduleExcelVO;
 import org.phoenixctms.ctsms.vo.VisitScheduleItemOutVO;
-
-import jxl.HeaderFooter;
-import jxl.WorkbookSettings;
-import jxl.write.WritableSheet;
 
 public class VisitScheduleExcelWriter extends WorkbookWriter {
 
@@ -87,7 +84,8 @@ public class VisitScheduleExcelWriter extends WorkbookWriter {
 		getSpreadSheetWriters().add(createSpreadSheetWriter(omitFields));
 	}
 
-	protected void appendHeaderFooter(HeaderFooter header, HeaderFooter footer) throws Exception {
+	@Override
+	protected void appendHeaderFooter(ExcelHeaderFooter header, ExcelHeaderFooter footer) throws Exception {
 		String temp;
 		//header.getLeft().clear();
 		temp = CommonUtil.trialOutVOToString(trial);
@@ -225,7 +223,7 @@ public class VisitScheduleExcelWriter extends WorkbookWriter {
 	}
 
 	@Override
-	public void applySpreadsheetSettings(WritableSheet spreadSheet, int sheetIndex) throws Exception {
+	public void applySpreadsheetSettings(Sheet spreadSheet, int sheetIndex) throws Exception {
 		Integer scaleFactor = null;
 		switch (style) {
 			case TRIAL_VISIT_SCHEDULE:
@@ -233,7 +231,7 @@ public class VisitScheduleExcelWriter extends WorkbookWriter {
 						VisitScheduleExcelDefaultSettings.TRIAL_VISIT_SCHEDULE_SCALE_FACTOR);
 				if (Settings.getBoolean(VisitScheduleExcelSettingCodes.TRIAL_VISIT_SCHEDULE_APPEND_HEADER_FOOTER, Bundle.VISIT_SCHEDULE_EXCEL,
 						VisitScheduleExcelDefaultSettings.TRIAL_VISIT_SCHEDULE_APPEND_HEADER_FOOTER)) {
-					appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
+					applyHeaderFooter(spreadSheet);
 				}
 				break;
 			case PROBAND_VISIT_SCHEDULE:
@@ -241,7 +239,7 @@ public class VisitScheduleExcelWriter extends WorkbookWriter {
 						VisitScheduleExcelDefaultSettings.PROBAND_VISIT_SCHEDULE_SCALE_FACTOR);
 				if (Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_VISIT_SCHEDULE_APPEND_HEADER_FOOTER, Bundle.VISIT_SCHEDULE_EXCEL,
 						VisitScheduleExcelDefaultSettings.PROBAND_VISIT_SCHEDULE_APPEND_HEADER_FOOTER)) {
-					appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
+					applyHeaderFooter(spreadSheet);
 				}
 				break;
 			case PROBAND_TRIAL_VISIT_SCHEDULE:
@@ -249,7 +247,7 @@ public class VisitScheduleExcelWriter extends WorkbookWriter {
 						VisitScheduleExcelDefaultSettings.PROBAND_TRIAL_VISIT_SCHEDULE_SCALE_FACTOR);
 				if (Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_TRIAL_VISIT_SCHEDULE_APPEND_HEADER_FOOTER, Bundle.VISIT_SCHEDULE_EXCEL,
 						VisitScheduleExcelDefaultSettings.PROBAND_TRIAL_VISIT_SCHEDULE_APPEND_HEADER_FOOTER)) {
-					appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
+					applyHeaderFooter(spreadSheet);
 				}
 				break;
 			case TRAVEL_EXPENSES_VISIT_SCHEDULE:
@@ -257,7 +255,7 @@ public class VisitScheduleExcelWriter extends WorkbookWriter {
 						VisitScheduleExcelDefaultSettings.TRAVEL_EXPENSES_VISIT_SCHEDULE_SCALE_FACTOR);
 				if (Settings.getBoolean(VisitScheduleExcelSettingCodes.TRAVEL_EXPENSES_VISIT_SCHEDULE_APPEND_HEADER_FOOTER, Bundle.VISIT_SCHEDULE_EXCEL,
 						VisitScheduleExcelDefaultSettings.TRAVEL_EXPENSES_VISIT_SCHEDULE_APPEND_HEADER_FOOTER)) {
-					appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
+					applyHeaderFooter(spreadSheet);
 				}
 				break;
 			case PROBAND_APPOINTMENT_SCHEDULE:
@@ -265,7 +263,7 @@ public class VisitScheduleExcelWriter extends WorkbookWriter {
 						VisitScheduleExcelDefaultSettings.PROBAND_APPOINTMENT_SCHEDULE_SCALE_FACTOR);
 				if (Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_APPOINTMENT_SCHEDULE_APPEND_HEADER_FOOTER, Bundle.VISIT_SCHEDULE_EXCEL,
 						VisitScheduleExcelDefaultSettings.PROBAND_APPOINTMENT_SCHEDULE_APPEND_HEADER_FOOTER)) {
-					appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
+					applyHeaderFooter(spreadSheet);
 				}
 				break;
 			case VISIT_PLAN:
@@ -273,18 +271,14 @@ public class VisitScheduleExcelWriter extends WorkbookWriter {
 						VisitScheduleExcelDefaultSettings.VISIT_PLAN_SCALE_FACTOR);
 				if (Settings.getBoolean(VisitScheduleExcelSettingCodes.VISIT_PLAN_APPEND_HEADER_FOOTER, Bundle.VISIT_SCHEDULE_EXCEL,
 						VisitScheduleExcelDefaultSettings.VISIT_PLAN_APPEND_HEADER_FOOTER)) {
-					appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
+					applyHeaderFooter(spreadSheet);
 				}
 				break;
 			default:
 		}
 		if (scaleFactor != null && scaleFactor.intValue() > 0) {
-			spreadSheet.getSettings().setScaleFactor(scaleFactor);
+			setScaleFactor(spreadSheet, scaleFactor);
 		}
-	}
-
-	@Override
-	protected void applyWorkbookSettings(WorkbookSettings settings) {
 	}
 
 	private String getGroupVisitsLabel(Object row) {
