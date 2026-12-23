@@ -41,8 +41,20 @@ var TagCloudLayout = (function() {
 		return null;
 	}
 
+	// the first free place row by row, which wastes less room than starting in the middle
+	function findPlaceInRows(placed, width, height, w, h) {
+		for (var y = BOX_PADDING; y + h <= height - BOX_PADDING; y++) {
+			for (var x = BOX_PADDING; x + w <= width - BOX_PADDING; x += 2) {
+				if (!overlaps(placed, x, y, w, h)) {
+					return { x : x, y : y, w : w, h : h };
+				}
+			}
+		}
+		return null;
+	}
+
 	// places the tags at a scale, wider ones than maxWidth are cut; returns the number of tags without a place
-	function pack(tags, width, height, scale, maxWidth) {
+	function pack(tags, width, height, scale, maxWidth, inRows) {
 		var placed = [];
 		var left = 0;
 		for (var i = 0; i < tags.length; i++) {
@@ -55,9 +67,10 @@ var TagCloudLayout = (function() {
 			// rounded up, as a too narrow box would cut the text
 			var w = Math.ceil(tag.element.getBoundingClientRect().width);
 			var h = Math.ceil(tag.element.getBoundingClientRect().height);
-			var canTurn = tag.strength <= MAX_TURNED_STRENGTH && w <= height * MAX_TURNED_HEIGHT;
+			var canTurn = !inRows && tag.strength <= MAX_TURNED_STRENGTH && w <= height * MAX_TURNED_HEIGHT;
 			var turned = canTurn && i % 3 == 2;
-			var place = turned ? findPlace(placed, width, height, h, w) : findPlace(placed, width, height, w, h);
+			var place = inRows ? findPlaceInRows(placed, width, height, w, h)
+					: (turned ? findPlace(placed, width, height, h, w) : findPlace(placed, width, height, w, h));
 			if (!place && canTurn) {
 				turned = !turned;
 				place = turned ? findPlace(placed, width, height, h, w) : findPlace(placed, width, height, w, h);
@@ -105,8 +118,8 @@ var TagCloudLayout = (function() {
 				return;
 			}
 		}
-		// too many long tags: cut them, the least active ones still without a place are left out
-		pack(tags, width, height, SCALES[SCALES.length - 1], (width - 2 * BOX_PADDING) * NARROW_WIDTH);
+		// too many long tags: cut them and place them in rows, the least active ones still without a place are left out
+		pack(tags, width, height, SCALES[SCALES.length - 1], (width - 2 * BOX_PADDING) * NARROW_WIDTH, true);
 	}
 
 	return {
