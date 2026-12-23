@@ -2434,5 +2434,16 @@ if get_database_version() < '010901059' then
 
 end if;
 
+if get_database_version() < '010901060' then
+
+  -- forgot password: the pending code sent by e-mail (token, HMAC of the code, time sent)
+  alter table PASSWORD add column RESET_CODE_TOKEN CHARACTER VARYING(1024);
+  alter table PASSWORD add column RESET_CODE_HASH CHARACTER VARYING(1024);
+  alter table PASSWORD add column RESET_CODE_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE;
+
+  perform set_database_version('010901060');
+
+end if;
+
 end
 $$;
