@@ -53,6 +53,9 @@ import io.jsonwebtoken.SignatureAlgorithm;
  * so no slow derivation is needed. It does not open the private key of the user: a login with a JWT cannot sign.</li>
  * <li>A JWT without expiry is accepted only while its row exists (AuthToken, found by the hash of the JWT's id), so it can
  * be revoked.</li>
+ * <li>A JWT obtained with a login by such a JWT expires, and names the row of that one (also if there are others in
+ * between): it ends with the row too. Except the JWT of a job, which only the process of the job gets: a job that is
+ * running can go on and report its result.</li>
  * </ul>
  */
 public class AuthTokenManager {
@@ -66,12 +69,14 @@ public class AuthTokenManager {
 		private final PasswordKeys keys;
 		private final String audience;
 		private final AuthToken authToken;
+		private final Long sourceAuthTokenId;
 
-		private Login(Password password, PasswordKeys keys, String audience, AuthToken authToken) {
+		private Login(Password password, PasswordKeys keys, String audience, AuthToken authToken, Long sourceAuthTokenId) {
 			this.password = password;
 			this.keys = keys;
 			this.audience = audience;
 			this.authToken = authToken;
+			this.sourceAuthTokenId = sourceAuthTokenId;
 		}
 
 		User getUser() {
@@ -99,6 +104,14 @@ public class AuthTokenManager {
 		AuthToken getAuthToken() {
 			return authToken;
 		}
+
+		/**
+		 * The row the JWTs issued to this login end with: the one of the JWT itself, or the one it names. Null if there is
+		 * none.
+		 */
+		Long getSourceAuthTokenId() {
+			return authToken != null ? authToken.getId() : sourceAuthTokenId;
+		}
 	}
 
 	private final static Logger logger = LoggerFactory.getLogger(AuthTokenManager.class);
@@ -107,6 +120,8 @@ public class AuthTokenManager {
 	// the row of the user's passwords the JWT was issued for
 	private final static String PASSWORD_ID_CLAIM = "pid";
 	private final static String KEY_CLAIM = "key";
+	// the row (AuthToken) of the JWT without expiry this one was obtained with
+	private final static String SOURCE_AUTH_TOKEN_ID_CLAIM = "tid";
 	private final static long LAST_USED_INTERVAL_MILLIS = 60l * 60l * 1000l;
 	private final static HashSet<String> AUDIENCES = new HashSet<String>(Arrays.asList(CommonUtil.DUTYROSTER_ICS_REALM, CommonUtil.QUERY_TEXT_REALM));
 
@@ -242,8 +257,9 @@ public class AuthTokenManager {
 	 * @param accessKey the key the JWT carries, null for a JWT with an audience
 	 * @param validityPeriodSecs null for a JWT that does not expire
 	 * @param description what a JWT without expiry is for
+	 * @param sourceAuthTokenId the row the JWT ends with, for a login with a JWT (see Login.getSourceAuthTokenId)
 	 */
-	String issue(Password password, MasterKey accessKey, String audience, Long validityPeriodSecs, String description) throws Exception {
+	String issue(Password password, MasterKey accessKey, String audience, Long validityPeriodSecs, String description, Long sourceAuthTokenId) throws Exception {
 		createMissingTokenKey(password);
 		User user = password.getUser();
 		Timestamp now = new Timestamp(System.currentTimeMillis());
@@ -260,6 +276,9 @@ public class AuthTokenManager {
 			jwtBuilder.setAudience(audience);
 		} else {
 			jwtBuilder.claim(KEY_CLAIM, Base64.getUrlEncoder().withoutPadding().encodeToString(CryptoUtil.encryptTokenPasswordKey(password, accessKey)));
+		}
+		if (sourceAuthTokenId != null) {
+			jwtBuilder.claim(SOURCE_AUTH_TOKEN_ID_CLAIM, Long.toString(sourceAuthTokenId));
 		}
 		if (validityPeriodSecs != null) {
 			jwtBuilder.setExpiration(new Date(now.getTime() + validityPeriodSecs * 1000l));
@@ -324,7 +343,14 @@ public class AuthTokenManager {
 					throw new IllegalArgumentException("revoked");
 				}
 			}
-			return new Login(password, keys, audience, authToken);
+			String sourceAuthTokenId = claims.get(SOURCE_AUTH_TOKEN_ID_CLAIM, String.class);
+			if (sourceAuthTokenId != null) {
+				// by a query: a row loaded by its id can come from the cache of this process, also if another one revoked it
+				if (authTokenDao.findByPassword(password.getId()).stream().noneMatch(row -> sourceAuthTokenId.equals(Long.toString(row.getId())))) {
+					throw new IllegalArgumentException("obtained with a revoked JWT");
+				}
+			}
+			return new Login(password, keys, audience, authToken, sourceAuthTokenId != null ? Long.valueOf(sourceAuthTokenId) : null);
 		} catch (Exception e) {
 			AuthenticationException exception = L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.INVALID_JWT, new ProtectedMessageArgument(jwt));
 			exception.initCause(e);
@@ -383,7 +409,7 @@ public class AuthTokenManager {
 	}
 
 	/**
-	 * Revokes a JWT without expiry.
+	 * Revokes a JWT without expiry, and with it those obtained with it.
 	 */
 	public void remove(AuthToken authToken) {
 		remove(authToken, authTokenDao);

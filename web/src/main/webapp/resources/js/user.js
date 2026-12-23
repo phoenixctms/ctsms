@@ -24,6 +24,9 @@ function handleUserTabChange(index) {
 			refreshUser();
 			break;
 		case 6:
+			refreshUser();
+			break;
+		case 7:
 			changeUserByJournalEntry();
 			break;
 
@@ -40,18 +43,21 @@ function handleUserTabChange(index) {
 		changeTrustedDevices();
 		break;
 	case 3:
+		changeAuthTokens();
+		break;
+	case 4:
 		changeUserPermissionProfiles();
 		break;
 
-	case 4:
+	case 5:
 		changeUserActivity();
 		break;
 
-	case 5:
+	case 6:
 		changeUserActivityDiagrams();
 		break;
 
-	case 6:
+	case 7:
 		changeUserJournalEntry();
 		break;
 
@@ -99,14 +105,19 @@ function handleUpdateUserTabTitles(xhr, status, args) {
 		userTabView.emphasizeTab(reverseTabIndex(2), args[AJAX_TRUSTED_DEVICE_COUNT] == 0);
 	}
 
+	if (_testPropertyExists(args, AJAX_AUTH_TOKEN_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_AUTH_TOKEN_COUNT)) {
+		userTabView.setTabTitle(reverseTabIndex(3), decodeBase64(args[AJAX_AUTH_TOKEN_TAB_TITLE_BASE64]));
+		userTabView.emphasizeTab(reverseTabIndex(3), args[AJAX_AUTH_TOKEN_COUNT] == 0);
+	}
+
 	if (_testPropertyExists(args, AJAX_USER_PERMISSION_PROFILE_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_USER_PERMISSION_PROFILE_COUNT)) {
-		userTabView.setTabTitle(reverseTabIndex(3), decodeBase64(args[AJAX_USER_PERMISSION_PROFILE_TAB_TITLE_BASE64]));
-		userTabView.emphasizeTab(reverseTabIndex(3), args[AJAX_USER_PERMISSION_PROFILE_COUNT] == 0);
+		userTabView.setTabTitle(reverseTabIndex(4), decodeBase64(args[AJAX_USER_PERMISSION_PROFILE_TAB_TITLE_BASE64]));
+		userTabView.emphasizeTab(reverseTabIndex(4), args[AJAX_USER_PERMISSION_PROFILE_COUNT] == 0);
 	}
 
 	if (_testPropertyExists(args, AJAX_USER_JOURNAL_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_USER_JOURNAL_ENTRY_COUNT)) {
-		userTabView.setTabTitle(reverseTabIndex(6), decodeBase64(args[AJAX_USER_JOURNAL_TAB_TITLE_BASE64]));
-		userTabView.emphasizeTab(reverseTabIndex(6), args[AJAX_USER_JOURNAL_ENTRY_COUNT] == 0);
+		userTabView.setTabTitle(reverseTabIndex(7), decodeBase64(args[AJAX_USER_JOURNAL_TAB_TITLE_BASE64]));
+		userTabView.emphasizeTab(reverseTabIndex(7), args[AJAX_USER_JOURNAL_ENTRY_COUNT] == 0);
 	}
 
 }

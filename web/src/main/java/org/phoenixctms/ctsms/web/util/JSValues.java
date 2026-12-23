@@ -235,6 +235,8 @@ public enum JSValues {
 	AJAX_PASSWORD_COUNT("passwordCount"),
 	AJAX_TRUSTED_DEVICE_TAB_TITLE_BASE64("trustedDeviceTabTitleBase64"),
 	AJAX_TRUSTED_DEVICE_COUNT("trustedDeviceCount"),
+	AJAX_AUTH_TOKEN_TAB_TITLE_BASE64("authTokenTabTitleBase64"),
+	AJAX_AUTH_TOKEN_COUNT("authTokenCount"),
 	AJAX_USER_PERMISSION_PROFILE_TAB_TITLE_BASE64("userPermissionProfileTabTitleBase64"),
 	AJAX_USER_PERMISSION_PROFILE_COUNT("userPermissionProfileCount"),
 	AJAX_USER_JOURNAL_TAB_TITLE_BASE64("userJournalTabTitleBase64"),

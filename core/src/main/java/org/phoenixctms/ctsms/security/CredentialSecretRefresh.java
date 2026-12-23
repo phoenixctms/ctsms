@@ -629,7 +629,7 @@ public class CredentialSecretRefresh {
 	private String issueJwt(User user, DepartmentPasswordKey departmentPasswordKey, String audience, String secretName) throws Exception {
 		Password lastPassword = authTokenManager.getPassword(user);
 		return authTokenManager.issue(lastPassword, audience.length() > 0 ? null : CryptoUtil.decryptStoredKey(lastPassword, departmentPasswordKey),
-				audience.length() > 0 ? audience : null, null, secretName);
+				audience.length() > 0 ? audience : null, null, secretName, null);
 	}
 
 	private void refreshUser(User user, String plainNewPassword, String plainDepartmentPassword, Boolean signupSecret, String reason) {

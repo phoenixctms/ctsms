@@ -108,6 +108,10 @@ public class Authenticator {
 	 * @param description what a JWT without expiry is for (listed to revoke it), null for the default of the realm
 	 */
 	public String issueJwt(Long validityPeriodSecs, String description) throws Exception {
+		return issueJwt(validityPeriodSecs, description, CoreUtil.getUserContext().getSourceAuthTokenId());
+	}
+
+	private String issueJwt(Long validityPeriodSecs, String description, Long sourceAuthTokenId) throws Exception {
 		UserContext userContext = CoreUtil.getUserContext();
 		Password lastPassword = userContext.getLastPassword();
 		if (CoreUtil.getUser() == null || lastPassword == null) {
@@ -122,7 +126,7 @@ public class Authenticator {
 			description = L10nUtil.getMessage(MessageCodes.CALENDAR_LINK_TOKEN_DESCRIPTION, DefaultMessages.CALENDAR_LINK_TOKEN_DESCRIPTION);
 		}
 		String jwt = authTokenManager.issue(lastPassword, audience == null ? userContext.getPasswordKeys().getAccessKey(lastPassword, userContext.getPlainPassword()) : null,
-				audience, validityPeriodSecs, description);
+				audience, validityPeriodSecs, description, sourceAuthTokenId);
 		if (validityPeriodSecs == null) {
 			ServiceUtil.logAuthTokenAdded(CoreUtil.getUser(), passwordDao.toPasswordOutVO(lastPassword), description, new Timestamp(System.currentTimeMillis()), journalEntryDao);
 		}
@@ -130,10 +134,11 @@ public class Authenticator {
 	}
 
 	/**
-	 * A JWT of the authenticated user for a job: it always expires.
+	 * A JWT of the authenticated user for a job: it always expires. It is given to the process of the job only, never to
+	 * the caller, so it does not end with the JWT of the login: the job could not even report that it failed.
 	 */
 	public String issueJobJwt() throws Exception {
-		return issueJwt(AuthTokenManager.getJobValidityPeriodSecs(), null);
+		return issueJwt(AuthTokenManager.getJobValidityPeriodSecs(), null, null);
 	}
 
 	private static AuthenticationException createInvalidJwtException(AuthenticationVO auth) {
@@ -182,6 +187,7 @@ public class Authenticator {
 			userContext.setMethodName(methodName);
 			userContext.setJwtLogin(jwtLogin != null);
 			userContext.setJwtAudience(jwtAudience);
+			userContext.setSourceAuthTokenId(jwtLogin != null ? jwtLogin.getSourceAuthTokenId() : null);
 			if (!CommonUtil.isEmptyString(auth.getLocale())) {
 				if (!CoreUtil.checkSupportedLocale(auth.getLocale())) {
 					throw L10nUtil.initAuthenticationException(AuthenticationExceptionCodes.UNSUPPORTED_LOCALE, auth.getLocale());

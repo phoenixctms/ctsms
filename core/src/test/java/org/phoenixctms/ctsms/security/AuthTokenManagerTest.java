@@ -94,6 +94,8 @@ public class AuthTokenManagerTest {
 					return authToken;
 				case "searchUniqueTokenHash":
 					return authTokens.get(args[0]);
+				case "findByPassword":
+					return authTokens.values().stream().filter(token -> token.getPassword().getId().equals(args[0])).collect(java.util.stream.Collectors.toList());
 				case "load":
 					return authTokens.values().stream().filter(token -> token.getId().equals(args[0])).findFirst().orElse(null);
 				case "update":
@@ -164,7 +166,7 @@ public class AuthTokenManagerTest {
 	}
 
 	private String issue(Password password, String audience, Long validityPeriodSecs) throws Exception {
-		return authTokenManager.issue(password, audience == null ? masterKey(password) : null, audience, validityPeriodSecs, "test");
+		return authTokenManager.issue(password, audience == null ? masterKey(password) : null, audience, validityPeriodSecs, "test", null);
 	}
 
 	private void assertRefused(String jwt, String reason) {
@@ -264,7 +266,7 @@ public class AuthTokenManagerTest {
 		assertRefused(forge(next).claim("key", key).signWith(signatureKey, SignatureAlgorithm.HS256).compact(), null);
 		// a key that is not the one of the password is not even issued
 		Assert.assertThrows(IllegalArgumentException.class, () -> CryptoUtil.encryptTokenPasswordKey(next, masterKey(password)));
-		Assert.assertThrows(IllegalArgumentException.class, () -> authTokenManager.issue(next, null, null, 60l, null));
+		Assert.assertThrows(IllegalArgumentException.class, () -> authTokenManager.issue(next, null, null, 60l, null, null));
 	}
 
 	@Test
@@ -291,6 +293,56 @@ public class AuthTokenManagerTest {
 		assertRefused(Jwts.builder().setSubject(Long.toString(user.getId())).claim("pid", Long.toString(password.getId()))
 				.setIssuer(Settings.getInstanceName())
 				.setAudience(CommonUtil.DUTYROSTER_ICS_REALM).signWith(CryptoUtil.createTokenSignatureKey(password.getTokenKey()), SignatureAlgorithm.HS256).compact(), "revoked");
+	}
+
+	@Test
+	public void testJwtEndsWithTheOneItWasObtainedWith() throws Exception {
+		String jwt = issue(password, null, null);
+		String other = issue(password, null, null);
+		String obtained = obtain(jwt, null);
+		// also over another one in between, and with an audience
+		String next = obtain(obtained, null);
+		String query = obtain(next, CommonUtil.QUERY_TEXT_REALM);
+		String otherObtained = obtain(other, null);
+		String independent = issue(password, null, 60l);
+		String job = obtain(jwt, null, true);
+		Long id = authTokenManager.verify(jwt).getAuthToken().getId();
+		for (String issued : new String[] { obtained, next, query }) {
+			AuthTokenManager.Login login = authTokenManager.verify(issued);
+			Assert.assertNull(login.getAuthToken());
+			Assert.assertEquals(login.getSourceAuthTokenId(), id);
+			Assert.assertTrue(AuthTokenManager.isExpiring(issued));
+		}
+		Assert.assertNull(authTokenManager.verify(independent).getSourceAuthTokenId());
+		authTokenManager.remove(authTokenManager.verify(jwt).getAuthToken());
+		assertRefused(jwt, "revoked");
+		for (String issued : new String[] { obtained, next, query }) {
+			assertRefused(issued, "obtained with a revoked JWT");
+		}
+		for (String issued : new String[] { other, otherObtained, independent, job, obtain(job, null) }) {
+			authTokenManager.verify(issued);
+		}
+	}
+
+	/**
+	 * A new JWT for a login with a JWT.
+	 */
+	private String obtain(String jwt, String realm) throws Exception {
+		return obtain(jwt, realm, false);
+	}
+
+	private String obtain(String jwt, String realm, boolean job) throws Exception {
+		CoreUtil.clearUserContext();
+		AuthenticationVO auth = new AuthenticationVO();
+		auth.setJwt(jwt);
+		auth.setRealm(realm);
+		auth.setHost("127.0.0.1");
+		authenticator.authenticate(auth, false);
+		try {
+			return job ? authenticator.issueJobJwt() : authenticator.issueJwt(60l, null);
+		} finally {
+			CoreUtil.clearUserContext();
+		}
 	}
 
 	@Test

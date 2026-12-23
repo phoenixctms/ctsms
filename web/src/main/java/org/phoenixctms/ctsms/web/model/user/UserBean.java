@@ -24,6 +24,7 @@ import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.js.JsUtil;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.vo.AuthProviderVO;
+import org.phoenixctms.ctsms.vo.AuthTokenOutVO;
 import org.phoenixctms.ctsms.vo.AuthenticationTypeVO;
 import org.phoenixctms.ctsms.vo.DepartmentVO;
 import org.phoenixctms.ctsms.vo.LdapEntryVO;
@@ -365,6 +366,9 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 				WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_TRUSTED_DEVICE_TAB_TITLE_BASE64, JSValues.AJAX_TRUSTED_DEVICE_COUNT,
 						MessageCodes.TRUSTED_DEVICES_TAB_TITLE, MessageCodes.TRUSTED_DEVICES_TAB_TITLE_WITH_COUNT,
 						tabCountMap.get(JSValues.AJAX_TRUSTED_DEVICE_COUNT.toString()));
+				WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_AUTH_TOKEN_TAB_TITLE_BASE64, JSValues.AJAX_AUTH_TOKEN_COUNT,
+						MessageCodes.AUTH_TOKENS_TAB_TITLE, MessageCodes.AUTH_TOKENS_TAB_TITLE_WITH_COUNT,
+						tabCountMap.get(JSValues.AJAX_AUTH_TOKEN_COUNT.toString()));
 				WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_USER_PERMISSION_PROFILE_TAB_TITLE_BASE64,
 						JSValues.AJAX_USER_PERMISSION_PROFILE_COUNT, MessageCodes.USER_PERMISSION_PROFILES_TAB_TITLE, MessageCodes.USER_PERMISSION_PROFILES_TAB_TITLE_WITH_COUNT,
 						tabCountMap.get(JSValues.AJAX_USER_PERMISSION_PROFILE_COUNT.toString()));
@@ -780,6 +784,19 @@ public class UserBean extends UserSettingsBeanBase implements AuthenticationType
 		tabCountMap.put(JSValues.AJAX_TRUSTED_DEVICE_COUNT.toString(), count);
 		tabTitleMap.put(JSValues.AJAX_TRUSTED_DEVICE_COUNT.toString(),
 				WebUtil.getTabTitleString(MessageCodes.TRUSTED_DEVICES_TAB_TITLE, MessageCodes.TRUSTED_DEVICES_TAB_TITLE_WITH_COUNT, count));
+		count = null;
+		if (out != null) {
+			try {
+				Collection<AuthTokenOutVO> authTokens = WebUtil.getServiceLocator().getUserService().getAuthTokens(WebUtil.getAuthentication(), in.getId());
+				count = authTokens == null ? null : new Long(authTokens.size());
+			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+			} catch (AuthenticationException e) {
+				WebUtil.publishException(e);
+			}
+		}
+		tabCountMap.put(JSValues.AJAX_AUTH_TOKEN_COUNT.toString(), count);
+		tabTitleMap.put(JSValues.AJAX_AUTH_TOKEN_COUNT.toString(),
+				WebUtil.getTabTitleString(MessageCodes.AUTH_TOKENS_TAB_TITLE, MessageCodes.AUTH_TOKENS_TAB_TITLE_WITH_COUNT, count));
 		count = null;
 		if (out != null) {
 			try {

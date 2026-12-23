@@ -2423,5 +2423,16 @@ if get_database_version() < '010901058' then
 
 end if;
 
+if get_database_version() < '010901059' then
+
+  -- the new tab of the tokens without expiry, for users with a stored tab list:
+  update USERS set VISIBLE_USER_TAB_LIST = VISIBLE_USER_TAB_LIST || ',authtokens'
+    where VISIBLE_USER_TAB_LIST is not null and VISIBLE_USER_TAB_LIST <> ''
+    and VISIBLE_USER_TAB_LIST not like '%authtokens%';
+
+  perform set_database_version('010901059');
+
+end if;
+
 end
 $$;
