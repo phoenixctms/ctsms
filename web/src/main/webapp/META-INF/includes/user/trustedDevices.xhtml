@@ -13,7 +13,7 @@
 			<p:remoteCommand process="@this" name="changeTrustedDevices"
 				actionListener="#{trustedDeviceBean.changeRootEntity(userBean.in.id)}"
 				oncomplete="handleUpdateUserTabTitles(xhr, status, args)"
-				update=":tabView:trusteddevices_form:trusteddevices_list :tabView:trusteddevices_form:trusteddevices_toolbar" />
+				update=":tabView:trusteddevices_form:trusteddevices_list :tabView:trusteddevices_form:trusteddevices_messages :tabView:trusteddevices_form:trusteddevices_toolbar" />
 			<h:panelGrid columns="1" cellpadding="0" styleClass="ctsms-content-panelgrid">
 			<h:outputText styleClass="ctsms-trusted-device-description" value="#{userlabels.trusted_device_description}" />
 			<!-- the row buttons update this panel: inside a row, the datatable id resolves to that row only -->
@@ -78,10 +78,11 @@
 						icon="ui-icon ui-icon-trash" ajax="true"
 						actionListener="#{trustedDeviceBean.deleteDevice(device)}"
 						oncomplete="handleUpdateUserTabTitles(xhr, status, args)"
-						update=":tabView:trusteddevices_form:trusteddevices_list_panel :tabView:trusteddevices_form:trusteddevices_toolbar" />
+						update=":tabView:trusteddevices_form:trusteddevices_list_panel :tabView:trusteddevices_form:trusteddevices_messages :tabView:trusteddevices_form:trusteddevices_toolbar" />
 				</p:column>
 				</p:dataTable>
 			</h:panelGroup>
+				<p:messages id="trusteddevices_messages" />
 				<p:toolbar id="trusteddevices_toolbar">
 					<p:toolbarGroup align="right">
 						<p:commandButton value="#{userlabels.trusted_device_delete_all_button}"
@@ -93,7 +94,7 @@
 							actionListener="#{trustedDeviceBean.refresh}"
 							oncomplete="handleUpdateUserTabTitles(xhr, status, args)"
 							icon="ui-icon ui-icon-refresh" ajax="true"
-							update=":tabView:trusteddevices_form:trusteddevices_list :tabView:trusteddevices_form:trusteddevices_toolbar" />
+							update=":tabView:trusteddevices_form:trusteddevices_list :tabView:trusteddevices_form:trusteddevices_messages :tabView:trusteddevices_form:trusteddevices_toolbar" />
 					</p:toolbarGroup>
 					<p:separator />
 					<p:toolbarGroup align="right">
@@ -110,7 +111,7 @@
 					actionListener="#{trustedDeviceBean.deleteAll}"
 					onclick="trustedDeviceDeleteAllConfirmation.hide()" ajax="true"
 					oncomplete="handleUpdateUserTabTitles(xhr, status, args)"
-					update=":tabView:trusteddevices_form:trusteddevices_list :tabView:trusteddevices_form:trusteddevices_toolbar" />
+					update=":tabView:trusteddevices_form:trusteddevices_list :tabView:trusteddevices_form:trusteddevices_messages :tabView:trusteddevices_form:trusteddevices_toolbar" />
 				<p:commandButton value="#{labels.no_button_label}"
 					onclick="trustedDeviceDeleteAllConfirmation.hide()" type="button" />
 			</p:confirmDialog>
