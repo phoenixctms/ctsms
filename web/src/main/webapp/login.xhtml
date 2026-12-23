@@ -170,7 +170,7 @@
 						<h:panelGroup layout="block"
 							rendered="#{!sessionScopeBean.otpRequired and (sessionScopeBean.captchaRequired or sessionScopeBean.passwordResetPending)}">
 							<h:panelGrid rendered="#{sessionScopeBean.passwordResetPending}" columns="1" cellpadding="2" styleClass="ctsms-input-panelgrid">
-								<h:outputText
+								<h:outputText escape="false"
 									value="#{sessionScopeBean.passwordResetCodeRequired ? labels.login_password_reset_sent : labels.login_password_reset_request_info}" />
 							</h:panelGrid>
 							<h:panelGrid rendered="#{sessionScopeBean.captchaRequired}"
