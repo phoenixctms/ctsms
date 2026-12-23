@@ -68,6 +68,7 @@
 			</h:form>
 		</ui:define>
 		<ui:define name="content">
+			<h:outputScript name="portalTiles.min.js" library="js" target="head" />
 			<h:form id="portal_form">
 				<h:panelGrid columns="1" cellpadding="0"
 					styleClass="ctsms-content-panelgrid">
@@ -82,6 +83,9 @@
 										onclick="#{module.onClick};return false;">
 										<h:outputText value="#{module.label}" />
 									</h:outputLink>
+									<a href="#" role="button" class="ctsms-portalitem-toggler"
+										data-module="#{module.key}" aria-label="#{module.label}"
+										aria-expanded="true"><span class="ui-icon ui-icon-minusthick"></span></a>
 								</f:facet>
 								<h:panelGrid columns="2" cellpadding="0"
 									styleClass="ctsms-input-panelgrid"
@@ -127,6 +131,9 @@
 							</p:panel>
 						</p:column>
 					</p:dataGrid>
+					<script type="text/javascript">
+						PortalTiles.init('portal_form:moduleitems', '#{sessionScopeBean.logon.user.id}');
+					</script>
 					<p:dataTable styleClass="ctsms-datatable" lazy="true" rows="5"
 						paginator="true"
 						paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"

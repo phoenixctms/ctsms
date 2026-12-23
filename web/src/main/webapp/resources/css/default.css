@@ -2089,6 +2089,41 @@ table.ctsms-file-content-panelgrid > tbody > tr > td > .ctsms-file-input-panelgr
 	flex-direction: column;
 }
 
+/* title and button of a box; it is dragged by its title bar (portalTiles.js) */
+.ctsms-portalitems-datagrid .ui-panel-titlebar {
+	cursor: move;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.ctsms-portalitems-datagrid .ui-panel-titlebar>.ui-panel-title {
+	display: flex;
+	float: none;
+	align-items: center;
+	justify-content: space-between;
+	margin: 0;
+}
+
+.ctsms-portalitems-datagrid .ctsms-portalitem-collapsed>.ui-panel {
+	flex: 0 0 auto;
+}
+
+.ctsms-portalitems-datagrid .ctsms-portalitem-collapsed>.ui-panel>.ui-panel-content {
+	display: none;
+}
+
+.ctsms-portalitems-datagrid .ctsms-portalitem-dragged {
+	position: relative;
+	z-index: 100;
+	opacity: 0.75;
+}
+
+.ctsms-portalitems-datagrid .ctsms-portalitem-target {
+	outline: 2px dashed #888888;
+	outline-offset: -2px;
+}
+
 .ctsms-portalitems-datagrid .ctsms-tagcloud {
 	flex: 1 1 auto;
 	box-sizing: border-box;
