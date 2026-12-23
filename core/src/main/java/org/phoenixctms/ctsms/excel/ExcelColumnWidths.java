@@ -14,7 +14,8 @@ public class ExcelColumnWidths {
 	private final static int WIDTH_UNITS_PER_CHAR = 256;
 	private final static int MAX_CHARS = 255; // limit of excel
 	private final static int NORMAL_FONT_SIZE = ExcelCellFormat.NORMAL_FONT_SIZE;
-	private final static int LARGE_OR_BOLD_EXTRA_CHARS = 2;
+	private final static int EXTRA_CHARS = 1; // the cell margin
+	private final static int BOLD_EXTRA_CHARS = 2;
 	private final HashMap<Integer, Integer> widths = new HashMap<Integer, Integer>();
 
 	public void add(int c, String text, ExcelCellFormat f) {
@@ -24,9 +25,7 @@ public class ExcelColumnWidths {
 				chars = Math.max(chars, line.length());
 			}
 			int fontSize = f.isOverrideFormat() ? f.getFontSize() : NORMAL_FONT_SIZE;
-			if (f.isOverrideFormat() && (f.isBold() || fontSize > NORMAL_FONT_SIZE)) {
-				chars += LARGE_OR_BOLD_EXTRA_CHARS;
-			}
+			chars += f.isOverrideFormat() && f.isBold() ? BOLD_EXTRA_CHARS : EXTRA_CHARS;
 			widths.merge(c, Math.min(MAX_CHARS * WIDTH_UNITS_PER_CHAR, chars * fontSize * WIDTH_UNITS_PER_CHAR / NORMAL_FONT_SIZE), Math::max);
 		}
 	}

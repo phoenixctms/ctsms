@@ -13,6 +13,8 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.TimeZone;
 
+import javax.xml.namespace.QName;
+
 import org.apache.poi.ss.SpreadsheetVersion;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
@@ -26,11 +28,15 @@ import org.apache.poi.ss.usermodel.PrintSetup;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.streaming.SXSSFSheet;
 import org.apache.poi.xssf.usermodel.DefaultIndexedColorMap;
 import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 import org.apache.poi.xssf.usermodel.XSSFColor;
 import org.apache.poi.xssf.usermodel.XSSFFont;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.apache.xmlbeans.XmlCursor;
+import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTSheetFormatPr;
 import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.enumeration.DBModule;
@@ -70,6 +76,8 @@ public final class ExcelUtil {
 	private final static int EXCEL_MIN_YEAR = 1900; // earlier dates are written as text
 	private final static float DEFAULT_ROW_HEIGHT = 12.75f; // of the normal font
 	private final static String STYLE_TYPE_ROW = "r";
+	// written by excel, which takes the row heights of the file as fitted already then
+	private final static QName ROW_HEIGHTS_FITTED_ATTRIBUTE = new QName("http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac", "dyDescent");
 	private final static Set<Class> TEXT_TYPES = Set.of(String.class, VariablePeriod.class, AuthenticationType.class, Sex.class, RandomizationMode.class, DBModule.class,
 			HyperlinkModule.class, JournalModule.class, FileModule.class, Color.class, InputFieldType.class, EventImportance.class, JobStatus.class);
 	private final static Set<Class> INTEGER_TYPES = Set.of(Long.class, Long.TYPE, Integer.class, Integer.TYPE);
@@ -282,6 +290,23 @@ public final class ExcelUtil {
 		font.setFontName(ExcelCellFormat.NORMAL_FONT_NAME);
 		font.setFontHeightInPoints((short) ExcelCellFormat.NORMAL_FONT_SIZE);
 		font.setScheme(FontScheme.NONE);
+	}
+
+	/**
+	 * Lets excel fit the height of the rows to their text when the file is opened (rows with a fixed height keep it).
+	 */
+	static void setAutoRowHeights(Sheet spreadSheet) {
+		XSSFSheet sheet = spreadSheet instanceof SXSSFSheet ? ((SXSSFSheet) spreadSheet).getWorkbook().getXSSFWorkbook().getSheet(spreadSheet.getSheetName())
+				: (XSSFSheet) spreadSheet;
+		CTSheetFormatPr format = sheet.getCTWorksheet().getSheetFormatPr();
+		if (format != null) {
+			if (format.isSetCustomHeight()) { // set by poi together with the default height
+				format.unsetCustomHeight();
+			}
+			try (XmlCursor cursor = format.newCursor()) {
+				cursor.removeAttribute(ROW_HEIGHTS_FITTED_ATTRIBUTE);
+			}
+		}
 	}
 
 	static void setPageDefaults(Sheet spreadSheet) {

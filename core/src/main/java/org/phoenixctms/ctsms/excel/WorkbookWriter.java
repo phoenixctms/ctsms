@@ -71,7 +71,7 @@ public abstract class WorkbookWriter implements ExcelWriter, ExcelOutput {
 		String uniqueName = name;
 		for (int i = 2; writtenSpreadSheetNames.contains(uniqueName.toLowerCase()); i++) {
 			String suffix = " (" + i + ")";
-			uniqueName = name.substring(0, Math.min(name.length(), MAX_SPREADSHEET_NAME_LENGTH - suffix.length())) + suffix;
+			uniqueName = name.substring(0, Math.min(name.length(), MAX_SPREADSHEET_NAME_LENGTH - suffix.length())).trim() + suffix;
 		}
 		writtenSpreadSheetNames.add(uniqueName.toLowerCase());
 		Sheet spreadSheet = workbook.getSheet(uniqueName);
@@ -79,6 +79,7 @@ public abstract class WorkbookWriter implements ExcelWriter, ExcelOutput {
 			spreadSheet = workbook.createSheet(uniqueName);
 			ExcelUtil.setPageDefaults(spreadSheet);
 		}
+		ExcelUtil.setAutoRowHeights(spreadSheet);
 		return spreadSheet;
 	}
 

@@ -1,0 +1,301 @@
+package org.phoenixctms.ctsms.excel;
+
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Date;
+import java.util.GregorianCalendar;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.ss.usermodel.BorderStyle;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.FillPatternType;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFCellStyle;
+import org.apache.poi.xssf.usermodel.XSSFFont;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.phoenixctms.ctsms.enumeration.Color;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
+/**
+ * The .xlsx files of the report exports, read back. Without spring and database.
+ */
+public class ExcelExporterTest {
+
+	private static class TestWriter extends WorkbookWriter {
+
+		private String templateFileName;
+		private Color rowColor;
+		private String headerText = "";
+		private Integer scaleFactor;
+
+		@Override
+		protected void appendHeaderFooter(ExcelHeaderFooter header, ExcelHeaderFooter footer) {
+			header.getLeft().append(headerText);
+			footer.getCentre().append("Page ").appendPageNumber().append(" of ").appendTotalPages();
+		}
+
+		@Override
+		protected void applySpreadsheetSettings(Sheet spreadSheet, int sheetIndex) throws Exception {
+			applyHeaderFooter(spreadSheet);
+			if (scaleFactor != null) {
+				setScaleFactor(spreadSheet, scaleFactor);
+			}
+		}
+
+		@Override
+		public String getColumnTitle(String l10nKey) {
+			return l10nKey;
+		}
+
+		@Override
+		protected ArrayList<String> getGroupLabels(Object lastRow, Object row) {
+			Object group = ((Map) row).get(GROUP);
+			Object lastGroup = lastRow != null ? ((Map) lastRow).get(GROUP) : null;
+			return group == null || group.equals(lastGroup) ? null : new ArrayList<String>(Collections.singletonList(group.toString()));
+		}
+
+		@Override
+		public String getTemplateFileName() {
+			return templateFileName;
+		}
+
+		@Override
+		public boolean save() {
+			return true;
+		}
+
+		@Override
+		public void setSpreadSheetName(String spreadSheetName) {
+		}
+
+		@Override
+		protected void updateExcelVO() {
+		}
+
+		@Override
+		public Color voToRowColor(Object vo) {
+			return rowColor;
+		}
+
+		private XSSFWorkbook export() throws Exception {
+			Assert.assertTrue(new ExcelExporter(this, this).write());
+			return new XSSFWorkbook(new ByteArrayInputStream(buffer.toByteArray()));
+		}
+	}
+
+	private static final String GROUP = "_group";
+	private static final String HEAD_FORMAT = "Arial,10,true,LIGHTGRAY,null,null,null,null,true";
+	private static final String ROW_FORMAT = "Arial,10,false,null,null,null,null,null,true,true,true,true";
+	private static final String TEMPLATE_FORMAT = "Arial,10,false,null,null,null,null,null,false,true,true,true";
+
+	private static ExcelCellFormat format(String format) throws Exception {
+		return ExcelCellFormat.fromStringList(new ArrayList<String>(Arrays.asList(format.split(","))));
+	}
+
+	private static LinkedHashMap<Long, HashMap<String, Object>> rows(int count) {
+		LinkedHashMap<Long, HashMap<String, Object>> rows = new LinkedHashMap<Long, HashMap<String, Object>>();
+		for (int i = 0; i < count; i++) {
+			rows.put((long) i, new HashMap<String, Object>(Collections.singletonMap("A", "row " + i)));
+		}
+		return rows;
+	}
+
+	private static LinkedHashMap<Long, HashMap<String, Object>> row(Object value) {
+		LinkedHashMap<Long, HashMap<String, Object>> rows = rows(1);
+		rows.get(0L).put("A", value);
+		return rows;
+	}
+
+	private static void addSheet(TestWriter writer, String name, LinkedHashMap<Long, HashMap<String, Object>> rows, Integer pageBreakAtRow, String headFormat, String rowFormat)
+			throws Exception {
+		SpreadSheetWriter spreadSheetWriter = new SpreadSheetWriter(writer, null, 1, false, writer.templateFileName == null, true, pageBreakAtRow, null, null, null, true,
+				format(headFormat), format("Arial,20,false,null,null,null,null,null,true"), format(rowFormat));
+		spreadSheetWriter.setSpreadSheetName(name);
+		spreadSheetWriter.setDistinctColumnNames(new ArrayList<String>(Collections.singletonList("A")));
+		spreadSheetWriter.setDistinctFieldRows(rows);
+		writer.getSpreadSheetWriters().add(spreadSheetWriter);
+	}
+
+	private static Cell exportCell(Object value) throws Exception {
+		TestWriter writer = new TestWriter();
+		addSheet(writer, "test", row(value), null, HEAD_FORMAT, ROW_FORMAT);
+		return writer.export().getSheetAt(0).getRow(1).getCell(0);
+	}
+
+	private static File template(Workbook workbook, String suffix) throws Exception {
+		File file = File.createTempFile("template", suffix);
+		file.deleteOnExit();
+		try (OutputStream out = new FileOutputStream(file)) {
+			workbook.write(out);
+		}
+		return file;
+	}
+
+	@Test
+	public void moreRowsThanXls() throws Exception {
+		int count = 70000;
+		TestWriter writer = new TestWriter();
+		addSheet(writer, "journal", rows(count), null, HEAD_FORMAT, ROW_FORMAT);
+		Sheet sheet = writer.export().getSheetAt(0);
+		Assert.assertEquals(sheet.getLastRowNum(), count);
+		for (int i = 0; i < count; i++) {
+			Assert.assertEquals(sheet.getRow(i + 1).getCell(0).getStringCellValue(), "row " + i);
+		}
+	}
+
+	@Test
+	public void cellTypes() throws Exception {
+		Assert.assertEquals(exportCell("a & <b>\nc").getStringCellValue(), "a & <b>\nc");
+		Assert.assertTrue(exportCell("text").getCellStyle().getWrapText());
+		Assert.assertEquals(exportCell(null).getCellType(), CellType.BLANK);
+		Assert.assertEquals(exportCell(42L).getNumericCellValue(), 42.0);
+		Assert.assertEquals(exportCell(42).getCellStyle().getDataFormatString(), "0");
+		Assert.assertEquals(exportCell(1.1f).getNumericCellValue(), 1.1);
+		Assert.assertEquals(exportCell(1.25).getCellStyle().getDataFormatString(), "0.00");
+		Assert.assertEquals(exportCell(true).getStringCellValue(), "\u2612");
+		Assert.assertEquals(exportCell(false).getStringCellValue(), "\u2610");
+		Assert.assertEquals(exportCell(Color.LIME).getStringCellValue(), "LIME");
+		Cell day = exportCell(new GregorianCalendar(2026, 11, 23).getTime());
+		Assert.assertEquals(day.getLocalDateTimeCellValue(), LocalDateTime.of(2026, 12, 23, 0, 0));
+		Assert.assertEquals(day.getCellStyle().getDataFormatString().replace("\\", ""), "dd.mm.yyyy");
+		Cell timestamp = exportCell(LocalDateTime.of(2026, 3, 29, 2, 30)); // does not exist in time zones with DST
+		Assert.assertEquals(timestamp.getLocalDateTimeCellValue(), LocalDateTime.of(2026, 3, 29, 2, 30));
+		Assert.assertEquals(timestamp.getCellStyle().getDataFormatString().replace("\\", ""), "dd.mm.yyyy hh:mm");
+		Date early = new GregorianCalendar(1899, 0, 2).getTime();
+		Assert.assertEquals(exportCell(early).getStringCellValue(), "02.01.1899");
+	}
+
+	@Test
+	public void colorsAndWidths() throws Exception {
+		TestWriter writer = new TestWriter();
+		writer.rowColor = Color.YELLOW;
+		addSheet(writer, "test", row("a text of twenty-nine letters"), null, HEAD_FORMAT, ROW_FORMAT);
+		Sheet sheet = writer.export().getSheetAt(0);
+		XSSFCellStyle head = (XSSFCellStyle) sheet.getRow(0).getCell(0).getCellStyle();
+		XSSFCellStyle row = (XSSFCellStyle) sheet.getRow(1).getCell(0).getCellStyle();
+		Assert.assertEquals(head.getFillForegroundColorColor().getARGBHex(), "FFC0C0C0");
+		Assert.assertTrue(head.getFont().getBold());
+		Assert.assertEquals(row.getFillForegroundColorColor().getARGBHex(), "FFFFFF99");
+		Assert.assertEquals(row.getFont().getFontName(), "Arial");
+		Assert.assertEquals(sheet.getColumnWidth(0), 30 * 256);
+	}
+
+	@Test
+	public void pageBreaksRepeatHeadAndGroup() throws Exception {
+		LinkedHashMap<Long, HashMap<String, Object>> rows = rows(12);
+		for (HashMap<String, Object> row : rows.values()) {
+			row.put(GROUP, "group");
+		}
+		TestWriter writer = new TestWriter();
+		addSheet(writer, "test", rows, 9, HEAD_FORMAT, ROW_FORMAT);
+		Sheet sheet = writer.export().getSheetAt(0);
+		// head, group and 8 rows on the first page
+		Assert.assertEquals(sheet.getRowBreaks(), new int[] { 9 });
+		Assert.assertEquals(sheet.getRow(9).getCell(0).getStringCellValue(), "row 7");
+		Assert.assertEquals(sheet.getRow(10).getCell(0).getStringCellValue(), "A");
+		Assert.assertEquals(sheet.getRow(11).getCell(0).getStringCellValue(), "group");
+		Assert.assertEquals(sheet.getRow(12).getCell(0).getStringCellValue(), "row 8");
+	}
+
+	@Test
+	public void sheetNames() throws Exception {
+		String name = "a name / with more than 31 characters";
+		TestWriter writer = new TestWriter();
+		addSheet(writer, name + " 1", rows(1), null, HEAD_FORMAT, ROW_FORMAT);
+		addSheet(writer, name + " 2", rows(2), null, HEAD_FORMAT, ROW_FORMAT);
+		Workbook workbook = writer.export();
+		Assert.assertEquals(workbook.getNumberOfSheets(), 2);
+		Assert.assertEquals(workbook.getSheetName(0), "a name   with more than 31 char");
+		Assert.assertEquals(workbook.getSheetName(1), "a name   with more than 31 (2)");
+		Assert.assertEquals(workbook.getSheetAt(1).getLastRowNum(), 2);
+	}
+
+	@Test
+	public void headerFooter() throws Exception {
+		TestWriter writer = new TestWriter();
+		writer.headerText = "Trial A & B";
+		writer.scaleFactor = 80;
+		addSheet(writer, "test", rows(1), null, HEAD_FORMAT, ROW_FORMAT);
+		Sheet sheet = writer.export().getSheetAt(0);
+		Assert.assertEquals(sheet.getHeader().getLeft(), "Trial A && B");
+		Assert.assertEquals(sheet.getFooter().getCenter(), "Page &P of &N");
+		Assert.assertEquals(sheet.getPrintSetup().getScale(), 80);
+		writer = new TestWriter();
+		writer.headerText = String.join("", Collections.nCopies(200, "a&"));
+		addSheet(writer, "test", rows(1), null, HEAD_FORMAT, ROW_FORMAT);
+		String header = writer.export().getSheetAt(0).getHeader().getLeft();
+		Assert.assertTrue(header.length() <= 253 && header.length() > 245, header);
+		Assert.assertEquals(header.replace("a&&", "").replace("a", ""), "");
+	}
+
+	@Test
+	public void templateFormats() throws Exception {
+		XSSFWorkbook templateWorkbook = new XSSFWorkbook();
+		Sheet templateSheet = templateWorkbook.createSheet("Template");
+		templateSheet.setFitToPage(true);
+		XSSFFont font = templateWorkbook.createFont();
+		font.setFontName("Courier New");
+		font.setItalic(true);
+		CellStyle style = templateWorkbook.createCellStyle();
+		style.setFont(font);
+		style.setBorderBottom(BorderStyle.DOUBLE);
+		for (int r = 0; r < 2; r++) {
+			Row row = templateSheet.createRow(r);
+			row.createCell(0).setCellStyle(style);
+			row.createCell(1).setCellValue("kept");
+		}
+		TestWriter writer = new TestWriter();
+		writer.templateFileName = template(templateWorkbook, ".xlsx").getPath();
+		writer.rowColor = Color.YELLOW;
+		writer.scaleFactor = 100;
+		addSheet(writer, null, row(new GregorianCalendar(2026, 11, 23).getTime()), null, "Arial,10,true,null,ALL,MEDIUM,CENTER,CENTER,false", TEMPLATE_FORMAT);
+		XSSFWorkbook workbook = writer.export();
+		Assert.assertEquals(workbook.getNumberOfSheets(), 1);
+		Sheet sheet = workbook.getSheet("Template");
+		Assert.assertFalse(sheet.getFitToPage());
+		XSSFCellStyle head = (XSSFCellStyle) sheet.getRow(0).getCell(0).getCellStyle();
+		Assert.assertEquals(sheet.getRow(0).getCell(0).getStringCellValue(), "A");
+		Assert.assertEquals(head.getFont().getFontName(), "Courier New");
+		Assert.assertTrue(head.getFont().getItalic());
+		Assert.assertEquals(head.getBorderBottom(), BorderStyle.MEDIUM);
+		Assert.assertEquals(head.getAlignment(), HorizontalAlignment.CENTER);
+		Cell cell = sheet.getRow(1).getCell(0);
+		XSSFCellStyle row = (XSSFCellStyle) cell.getCellStyle();
+		Assert.assertEquals(cell.getLocalDateTimeCellValue(), LocalDateTime.of(2026, 12, 23, 0, 0));
+		Assert.assertEquals(row.getDataFormatString().replace("\\", ""), "dd.mm.yyyy");
+		Assert.assertEquals(row.getBorderBottom(), BorderStyle.DOUBLE);
+		Assert.assertEquals(row.getFillPattern(), FillPatternType.SOLID_FOREGROUND);
+		Assert.assertEquals(sheet.getRow(1).getCell(1).getStringCellValue(), "kept");
+	}
+
+	@Test
+	public void xlsTemplateIsRefused() throws Exception {
+		Workbook templateWorkbook = new HSSFWorkbook();
+		templateWorkbook.createSheet();
+		TestWriter writer = new TestWriter();
+		writer.templateFileName = template(templateWorkbook, ".xls").getPath();
+		addSheet(writer, null, rows(1), null, HEAD_FORMAT, ROW_FORMAT);
+		try {
+			writer.export();
+		} catch (IllegalArgumentException e) {
+			Assert.assertTrue(e.getMessage().contains(writer.templateFileName) && e.getMessage().contains(".xlsx"), e.getMessage());
+			return;
+		}
+		Assert.fail("an .xls template was accepted");
+	}
+}
