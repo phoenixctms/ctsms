@@ -9,6 +9,10 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.Locale;
 import java.util.Map;
 
@@ -17,6 +21,9 @@ import javax.crypto.SecretKey;
 
 import org.apache.commons.codec.binary.Base64;
 import org.apache.velocity.app.VelocityEngine;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.hibernate.LockMode;
 import org.phoenixctms.ctsms.UserContext;
 import org.phoenixctms.ctsms.domain.JournalEntryDao;
@@ -63,7 +70,8 @@ import org.slf4j.LoggerFactory;
  * <p>
  * The answer to a request is the same whether a code was sent or not. The password row keeps the pending code only as an
  * HMAC keyed for this purpose with the key of the site, together with a random token the caller passes back and the time
- * it was sent. A code works once, a wrong one uses it up as well.
+ * it was sent. A code works once, a wrong one uses it up as well, and so does a new password the user had before. The
+ * code is sent after the call, so the time the call takes tells nothing either.
  */
 public class PasswordReset {
 
@@ -75,6 +83,7 @@ public class PasswordReset {
 	private static final String USER_NAME = "user_name";
 	private static final String APPLICATION_ABBREVIATION = "application_abbreviation";
 	private static final String INSTANCE_NAME = "instance_name";
+	private static final int MAX_WAITING_REQUESTS = 100;
 
 	public static boolean isEnabled() {
 		return Settings.getBoolean(SettingCodes.PASSWORD_RESET_ENABLED, Bundle.SETTINGS, DefaultSettings.PASSWORD_RESET_ENABLED);
@@ -121,6 +130,18 @@ public class PasswordReset {
 		return Base64.encodeBase64String(mac.doFinal((token + HASH_INPUT_SEPARATOR + code).getBytes(StandardCharsets.UTF_8)));
 	}
 
+	/**
+	 * The limits an admin gave the password hold for the one that replaces it: a password that has expired, or whose
+	 * logons are used up, is renewed by an admin only. Wrong password attempts do not count, that is what a forgotten
+	 * password looks like.
+	 */
+	static boolean isLimitReached(Password password, long now) {
+		if (password.isLimitLogons() && password.getSuccessfulLogons() >= password.getMaxSuccessfulLogons()) {
+			return true;
+		}
+		return password.isExpires() && now >= ServiceUtil.getLogonExpirationDate(password).getTime();
+	}
+
 	private static boolean isEqual(String a, String b) {
 		return a != null && b != null && MessageDigest.isEqual(a.getBytes(StandardCharsets.UTF_8), b.getBytes(StandardCharsets.UTF_8));
 	}
@@ -148,6 +169,13 @@ public class PasswordReset {
 	private NotificationEmailSender notificationEmailSender;
 	private CredentialSecretRefresh credentialSecretRefresh;
 	private VelocityEngine velocityEngine;
+	private PlatformTransactionManager transactionManager;
+	// one after the other, and only so many wait
+	private final ThreadPoolExecutor sender = new ThreadPoolExecutor(1, 1, 0l, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<Runnable>(MAX_WAITING_REQUESTS), runnable -> {
+		Thread thread = new Thread(runnable, "password-reset-code");
+		thread.setDaemon(true);
+		return thread;
+	});
 
 	/**
 	 * The user with the name, read again under the lock of the user, if there is one that may reset the password. Null
@@ -223,37 +251,85 @@ public class PasswordReset {
 	public String request(String username) throws Exception {
 		checkEnabled();
 		String token = CommonUtil.generateUUID();
-		try {
-			sendCode(username, token);
-		} catch (Exception e) {
-			// the caller must not see a difference
-			logger.error("the password reset code could not be sent: {}", e.toString());
-		}
+		sendCodeLater(username, token, new Timestamp(System.currentTimeMillis()));
 		return token;
 	}
 
-	private void sendCode(String username, String token) throws Exception {
+	/**
+	 * Not in the call, and in a transaction of its own: the caller must not see a difference, and how long the call takes
+	 * would be one (a user that gets a code needs the key of the site and the mail server).
+	 *
+	 * @param requested the time of the call: the time until the next request counts from it, as the caller counts it
+	 */
+	void sendCodeLater(String username, String token, Timestamp requested) {
+		try {
+			sender.execute(() -> {
+				try {
+					TransactionTemplate transactionTemplate = new TransactionTemplate(transactionManager);
+					transactionTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+					transactionTemplate.execute(status -> {
+						try {
+							sendCode(username, token, requested);
+						} catch (RuntimeException e) {
+							throw e;
+						} catch (Exception e) {
+							throw new IllegalStateException(e);
+						}
+						return null;
+					});
+				} catch (RuntimeException e) {
+					logger.error("the password reset code could not be sent: {}", e.toString());
+				} finally {
+					CoreUtil.clearUserContext();
+				}
+			});
+		} catch (RejectedExecutionException e) {
+			logger.warn("too many password reset requests are waiting, one is dropped");
+		}
+	}
+
+	/**
+	 * Ends the thread that sends the codes, with the application.
+	 */
+	public void destroy() {
+		sender.shutdownNow();
+	}
+
+	/**
+	 * To be called in a transaction.
+	 *
+	 * @param now when the code was requested
+	 */
+	void sendCode(String username, String token, Timestamp now) throws Exception {
 		User user = lockEligibleUser(username);
 		Password password = user != null ? getLastPassword(user) : null;
-		if (password == null || !isRequestDue(password, System.currentTimeMillis()) || !isSigneeAllowed(user, password)) {
+		if (password == null || !isRequestDue(password, now.getTime()) || isLimitReached(password, now.getTime()) || !isSigneeAllowed(user, password)) {
 			return;
 		}
+		String code = null;
+		String hash = null;
 		String plainDepartmentPassword = getPlainDepartmentPassword(user);
-		if (plainDepartmentPassword == null) {
-			return;
+		if (plainDepartmentPassword != null) {
+			code = CodeAuthenticator.createOtp();
+			hash = hashCode(getKey(user, plainDepartmentPassword), token, code);
+			try {
+				if (sendEmail(user, code) == 0) {
+					code = null; // no e-mail address marked for notification
+				}
+			} catch (Exception e) {
+				logger.error("the password reset code could not be sent: {}", e.toString());
+				code = null;
+			}
 		}
-		SecretKey key = getKey(user, plainDepartmentPassword);
-		String code = CodeAuthenticator.createOtp();
-		if (sendEmail(user, code) == 0) {
-			return; // no e-mail address marked for notification
-		}
-		Timestamp now = new Timestamp(System.currentTimeMillis());
-		password.setResetCodeToken(token);
-		password.setResetCodeHash(hashCode(key, token, code));
+		// the time also if no code went out: the next attempt has to wait as well. A code from before ends, its time is gone
+		password.setResetCodeToken(code != null ? token : null);
+		password.setResetCodeHash(code != null ? hash : null);
 		password.setResetCodeTimestamp(now);
 		passwordDao.update(password);
-		ServiceUtil.logSystemMessage(user, passwordDao.toPasswordOutVO(password).getInheritedUser(), now, user, SystemMessageCodes.PASSWORD_RESET_REQUESTED, null, null,
-				journalEntryDao);
+		if (code != null) {
+			ServiceUtil.logSystemMessage(user, passwordDao.toPasswordOutVO(password).getInheritedUser(), now, user, SystemMessageCodes.PASSWORD_RESET_REQUESTED, null, null,
+					journalEntryDao);
+		}
 	}
 
 	/**
@@ -294,7 +370,8 @@ public class PasswordReset {
 			// not the pending code of this password: leave that alone, or anybody could use it up
 			throw createCodeWrongException();
 		}
-		String plainDepartmentPassword = isSigneeAllowed(user, lastPassword) ? getPlainDepartmentPassword(user) : null;
+		String plainDepartmentPassword = !isLimitReached(lastPassword, System.currentTimeMillis()) && isSigneeAllowed(user, lastPassword) ? getPlainDepartmentPassword(user)
+				: null;
 		boolean valid = plainDepartmentPassword != null
 				&& isCodeValid(lastPassword, getKey(user, plainDepartmentPassword), token, code, System.currentTimeMillis());
 		// one attempt per code: used up whether it was right or not. The time stays, for the request interval
@@ -305,13 +382,19 @@ public class PasswordReset {
 			passwordDao.commitAndResumeTransaction(); // the exception rolls back
 			throw createCodeWrongException();
 		}
-		// a password used before rolls back, so the code still works with another one
-		PasswordPolicy.USER.checkHistory(plainNewPassword, lastPassword);
+		try {
+			PasswordPolicy.USER.checkHistory(plainNewPassword, lastPassword);
+		} catch (IllegalArgumentException e) {
+			// the code is used up by this too: with one code, the passwords of the user could be guessed otherwise
+			passwordDao.commitAndResumeTransaction(); // the exception rolls back
+			throw new PasswordResetCodeUsedUpException(e.getMessage());
+		}
 		PasswordInVO newPassword = new PasswordInVO();
 		ServiceUtil.applyLogonLimitations(newPassword, lastPassword);
 		ServiceUtil.checkLogonLimitations(newPassword);
 		Timestamp now = new Timestamp(System.currentTimeMillis());
-		PasswordOutVO result = ServiceUtil.createPassword(true, false, passwordDao.passwordInVOToEntity(newPassword), user, now, lastPassword, plainNewPassword,
+		// like a password the user changes: the logons and the expiry go on, unless a new password prolongs them
+		PasswordOutVO result = ServiceUtil.createPassword(false, false, passwordDao.passwordInVOToEntity(newPassword), user, now, lastPassword, plainNewPassword,
 				plainDepartmentPassword, null, user, passwordDao, keyPairDao, journalEntryDao);
 		ServiceUtil.logSystemMessage(user, result.getInheritedUser(), now, user, SystemMessageCodes.PASSWORD_RESET, null, null, journalEntryDao);
 		DerivedKeyCache.removeUser(user.getId());
@@ -369,6 +452,10 @@ public class PasswordReset {
 
 	public void setUserDao(UserDao userDao) {
 		this.userDao = userDao;
+	}
+
+	public void setTransactionManager(PlatformTransactionManager transactionManager) {
+		this.transactionManager = transactionManager;
 	}
 
 	public void setVelocityEngine(VelocityEngine velocityEngine) {

@@ -40,6 +40,7 @@ import org.phoenixctms.ctsms.js.JsUtil;
 import org.phoenixctms.ctsms.util.AuthenticationExceptionCodes;
 import org.phoenixctms.ctsms.security.PasswordCheckBusyException;
 import org.phoenixctms.ctsms.security.PasswordReset;
+import org.phoenixctms.ctsms.security.PasswordResetCodeUsedUpException;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CommonUtil.EllipsisPlacement;
 import org.phoenixctms.ctsms.util.FilterItemsStore;
@@ -1718,6 +1719,11 @@ public class SessionScopeBean implements FilterItemsStore {
 			if (ServiceExceptionCodes.PASSWORD_RESET_CODE_WRONG.equals(e.getErrorCode())) {
 				// the code is used up
 				failedAttempts++;
+				passwordResetToken = null;
+				passwordResetCode = null;
+				passwordResetState = PasswordResetState.REQUEST;
+			} else if (e.getCause() instanceof PasswordResetCodeUsedUpException) {
+				// a password the user had before: the code is used up too
 				passwordResetToken = null;
 				passwordResetCode = null;
 				passwordResetState = PasswordResetState.REQUEST;

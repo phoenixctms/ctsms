@@ -281,7 +281,12 @@ public final class ToolsResource {
 		}
 		auth.setOtpRequired(Settings.getBoolean(SettingCodes.API_TRUSTED_HOST_2FA_REQUIRED, Bundle.SETTINGS, DefaultSettings.API_TRUSTED_HOST_2FA_REQUIRED)
 				|| !WebUtil.isTrustedHost(request));
-		return WebUtil.getServiceLocator().getToolsService().logon(auth, jwt, validityPeriodSecs);
+		PasswordOutVO result = WebUtil.getServiceLocator().getToolsService().logon(auth, jwt, validityPeriodSecs);
+		if (result.getOtpRequired()) {
+			// the second factor cannot be given here: no JWT without it (see API_2FA_NOT_SUPPORTED of the other calls)
+			result.setJwt(null);
+		}
+		return result;
 	}
 
 	@POST

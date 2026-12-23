@@ -27,6 +27,7 @@ import org.phoenixctms.ctsms.domain.User;
 import org.phoenixctms.ctsms.domain.UserDao;
 import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.enumeration.OTPAuthenticatorType;
+import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.SecretStore;
@@ -127,6 +128,15 @@ public class PasswordResetTest {
 		passwordReset = new PasswordReset() {
 
 			@Override
+			void sendCodeLater(String username, String token, Timestamp requested) {
+				try {
+					sendCode(username, token, requested);
+				} catch (Exception e) {
+					// logged only
+				}
+			}
+
+			@Override
 			int sendEmail(User user, String code) throws Exception {
 				if (mailFails) {
 					throw new IOException("no mail server");
@@ -167,12 +177,20 @@ public class PasswordResetTest {
 	}
 
 	private void assertNoCode(String username) throws Exception {
+		assertNoCode(username, false);
+	}
+
+	/**
+	 * @param noted the request counts for the time until the next one
+	 */
+	private void assertNoCode(String username, boolean noted) throws Exception {
 		Assert.assertNotNull(passwordReset.request(username));
 		Assert.assertTrue(codes.isEmpty());
 		Assert.assertTrue(journal.isEmpty());
 		Assert.assertNull(password.getResetCodeToken());
 		Assert.assertNull(password.getResetCodeHash());
-		Assert.assertNull(password.getResetCodeTimestamp());
+		Assert.assertEquals(password.getResetCodeTimestamp() != null, noted);
+		password.setResetCodeTimestamp(null);
 	}
 
 	private String getError(String token, String code, String newPassword) throws Exception {
@@ -219,18 +237,44 @@ public class PasswordResetTest {
 		assertNoCode(user.getName());
 		user.setIdentity(identity);
 		notifyAddresses = 0;
-		assertNoCode(user.getName());
+		assertNoCode(user.getName(), true);
 		notifyAddresses = 1;
 		mailFails = true;
-		assertNoCode(user.getName());
+		assertNoCode(user.getName(), true);
 		mailFails = false;
 		SecretStore.setSecret(SECRET, "another password");
-		assertNoCode(user.getName());
+		assertNoCode(user.getName(), true);
 		SecretStore.delete(SECRET);
-		assertNoCode(user.getName());
+		assertNoCode(user.getName(), true);
 		SecretStore.setSecret(SECRET, DEPARTMENT_PASSWORD);
 		passwordReset.request(user.getName());
 		Assert.assertEquals(codes.size(), 1);
+	}
+
+	@Test
+	public void testLimitsOfThePasswordHold() throws Exception {
+		password.setLimitLogons(true);
+		password.setMaxSuccessfulLogons(5l);
+		password.setSuccessfulLogons(5l);
+		assertNoCode(user.getName());
+		password.setSuccessfulLogons(4l);
+		String token = passwordReset.request(user.getName());
+		Assert.assertEquals(codes.size(), 1);
+		// used up meanwhile
+		password.setSuccessfulLogons(5l);
+		Assert.assertEquals(getError(token, codes.get(0), NEW_PASSWORD), ServiceExceptionCodes.PASSWORD_RESET_CODE_WRONG);
+		password.setLimitLogons(false);
+		Assert.assertFalse(PasswordReset.isLimitReached(password, System.currentTimeMillis()));
+		// wrong attempts are what a forgotten password looks like
+		password.setLimitWrongPasswordAttempts(true);
+		password.setMaxWrongPasswordAttemptsSinceLastSuccessfulLogon(3l);
+		password.setWrongPasswordAttemptsSinceLastSuccessfulLogon(3l);
+		Assert.assertFalse(PasswordReset.isLimitReached(password, System.currentTimeMillis()));
+		password.setExpires(true);
+		password.setValidityPeriod(VariablePeriod.MONTH);
+		password.setTimestamp(new Timestamp(System.currentTimeMillis()));
+		Assert.assertFalse(PasswordReset.isLimitReached(password, System.currentTimeMillis()));
+		Assert.assertTrue(PasswordReset.isLimitReached(password, System.currentTimeMillis() + 40l * 86400000l));
 	}
 
 	@Test
