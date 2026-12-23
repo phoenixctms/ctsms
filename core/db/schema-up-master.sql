@@ -2413,5 +2413,15 @@ if get_database_version() < '010901057' then
 
 end if;
 
+if get_database_version() < '010901058' then
+
+  -- made with a key only the password of the owner gives, and checked at the login of the owner. The private keys are
+  -- encrypted with such a key too (crypto version 2). Both is done by dbtool -ucv, or when the user logs in.
+  alter table KEY_PAIR add column USER_SEAL BYTEA;
+
+  perform set_database_version('010901058');
+
+end if;
+
 end
 $$;

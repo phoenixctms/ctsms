@@ -874,6 +874,7 @@
         CRYPTO_VERSION BIGINT not null,
         ALGORITHM CHARACTER VARYING(1024) not null,
         CREATED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE,
+        USER_SEAL BYTEA,
         OWNER_FK BIGINT not null,
         primary key (ID)
     );
