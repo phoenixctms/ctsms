@@ -31,9 +31,11 @@ import org.testng.annotations.Test;
  * of the site:
  *
  * <pre>
- * CTSMS_TEST_SITE_PASSWORD=... mvn -f core/pom.xml surefire:test -DskipTests=false -Dtest=SelfContainedDatabaseTest
- *     -DargLine="-Dctsms.test.jdbcUrl=jdbc:postgresql://localhost/copy?user=...&amp;password=... -Dctsms.test.site=..."
+ * CTSMS_TEST_SITE_PASSWORD=... JAVA_TOOL_OPTIONS="-Dctsms.test.jdbcUrl=jdbc:postgresql://localhost/copy?user=...&amp;password=... -Dctsms.test.site=..."
+ *     mvn -f core/pom.xml surefire:test -DskipTests=false -Dtest=SelfContainedDatabaseTest
  * </pre>
+ *
+ * (Not with -DargLine: the pom sets the argLine of the tests, so the one of the command line is not used and the test is skipped.)
  *
  * The signatures are checked by dbtool -vs. Not part of it are the local passwords of OpenID users (PasswordUnlock), which
  * the browser or the provider opens.
