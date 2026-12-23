@@ -171,7 +171,7 @@ public class PortalModuleItem {
 						continue;
 				}
 				DefaultTagCloudItem tagCloudItem = new DefaultTagCloudItem();
-				tagCloudItem.setLabel(CommonUtil.clipString(name, labelLength, CommonUtil.DEFAULT_ELLIPSIS, EllipsisPlacement.TRAILING));
+				tagCloudItem.setLabel(CommonUtil.clipString(name, labelLength, CommonUtil.DEFAULT_ELLIPSIS, EllipsisPlacement.MID));
 				tagCloudItem.setTitle((name == null ? "" : name + "\n") + Messages.getMessage(MessageCodes.TAG_CLOUD_ITEM_COUNT, Long.toString(count)));
 				tagCloudItem.setOnclick(onclick);
 				tagCloudItem.setStrength(CommonUtil.safeLongToInt(count));

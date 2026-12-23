@@ -581,7 +581,7 @@ public final class DefaultSettings {
 	public static final int INQUIRY_INPUTS_GRID_COLUMNS_THRESHOLD_WIDTH = 800;
 	public static final int PROBAND_LIST_TAG_INPUTS_GRID_COLUMNS_THRESHOLD_WIDTH = 400;
 	public static final int ECRF_FIELD_INPUTS_GRID_COLUMNS_THRESHOLD_WIDTH = 800;
-	public static final Integer MAX_TAG_CLOUD_ITEMS = 12;
+	public static final Integer MAX_TAG_CLOUD_ITEMS = 8;
 	public static final float MAX_TAG_CLOUD_ITEM_STRENGTH = 10;
 	public static final int TAG_CLOUD_ITEM_LABEL_LENGTH = 40;
 	public static final boolean STAFF_IMAGE_SHOW_CV_PRESET = true;
