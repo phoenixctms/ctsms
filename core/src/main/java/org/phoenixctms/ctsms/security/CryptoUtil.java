@@ -203,6 +203,52 @@ public final class CryptoUtil {
 		return password.getCryptoVersion() != PASSWORD_CRYPTO_VERSION;
 	}
 
+	/**
+	 * Whether the row is a former password of its user that was cleared (see {@link #clearFormerPassword}): it opens
+	 * nothing, and nothing of it is stored again.
+	 */
+	public static boolean isCleared(Password password) {
+		return password.getEncryptedDepartmentPassword() == null;
+	}
+
+	/**
+	 * A password that is not the password of its user any more keeps only what tells that a password presented is this one
+	 * (the value to check it, for the password history and for the sessions that go on presenting it), and its dates. What
+	 * it opened is removed: the department password stored with it, the authenticator secret, the key stored for the
+	 * department, the token key and the pending codes. So a copy of the database does not give the department password to
+	 * who finds a password the user had once.
+	 * <p>
+	 * A row of crypto version 0 loses the value to check it too: it costs one iteration to try a password against it.
+	 *
+	 * @return false if there was nothing to do
+	 */
+	public static boolean clearFormerPassword(Password password) {
+		boolean legacyVerifier = password.getCryptoVersion() == CRYPTO_VERSION_LEGACY && password.getPasswordHash() != null;
+		if (isCleared(password) && password.getEncryptedPassword() == null && password.getEncryptedOtpSecret() == null && password.getTokenKey() == null
+				&& password.getOtpCodeToken() == null && password.getResetCodeToken() == null && !legacyVerifier) {
+			return false;
+		}
+		password.setDepartmentPasswordSalt(null);
+		password.setDepartmentPasswordIv(null);
+		password.setEncryptedDepartmentPassword(null);
+		password.setPasswordSalt(null);
+		password.setPasswordIv(null);
+		password.setEncryptedPassword(null);
+		setOtpSecret(password, null);
+		password.setTokenKey(null);
+		password.setOtpCodeToken(null);
+		password.setOtpCodeHash(null);
+		password.setOtpCodeTimestamp(null);
+		password.setResetCodeToken(null);
+		password.setResetCodeHash(null);
+		password.setResetCodeTimestamp(null);
+		if (password.getCryptoVersion() == CRYPTO_VERSION_LEGACY) {
+			password.setPasswordHashSalt(null);
+			password.setPasswordHash(null);
+		}
+		return true;
+	}
+
 	public static boolean isLegacy(PasswordUnlock unlock) {
 		return unlock.getCryptoVersion() != CRYPTO_VERSION;
 	}
@@ -543,6 +589,10 @@ public final class CryptoUtil {
 	 */
 	public static PasswordKeys verifyPassword(Password lastPassword, String plainPassword) throws Exception {
 		checkPasswordNotEmpty(plainPassword);
+		if (lastPassword.getPasswordHashSalt() == null) {
+			// a former password of crypto version 0, see clearFormerPassword
+			return null;
+		}
 		byte[] verifier = DerivedKeyCache.getVerifier(lastPassword, plainPassword);
 		PasswordKeys keys = DerivedKeyCache.get(lastPassword, verifier);
 		if (keys != null) {
@@ -633,6 +683,10 @@ public final class CryptoUtil {
 	 */
 	static DepartmentPasswordKey decryptDepartmentPasswordKey(Password password, String plainPassword, PasswordKeys keys, Department department) throws Exception {
 		byte[] departmentSalt = department != null ? department.getDepartmentPasswordSalt() : null;
+		if (isCleared(password)) {
+			// e.g. a call that was checked before the password change
+			throw new IllegalArgumentException("password id " + password.getId() + " is not the password of the user any more");
+		}
 		if (password.getCryptoVersion() == CRYPTO_VERSION_LEGACY) {
 			return getDepartmentPasswordKey(departmentSalt, (String) deserializeValue(decrypt(getDecryptionCipher(password.getDepartmentPasswordIv(),
 					createLegacyPBEKey(password.getDepartmentPasswordSalt(), plainPassword)), password.getEncryptedDepartmentPassword())));
@@ -907,7 +961,8 @@ public final class CryptoUtil {
 	 * @return false if there was nothing to do
 	 */
 	public static boolean reEncryptPasswords(Password password, DepartmentPasswordKey oldKey, DepartmentPasswordKey newKey) throws Exception {
-		if (oldKey.matches(newKey)) {
+		if (oldKey.matches(newKey) || isCleared(password)) {
+			// a former password holds nothing of the department, see clearFormerPassword
 			return false;
 		}
 		if (password.getCryptoVersion() == CRYPTO_VERSION_LEGACY) {

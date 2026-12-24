@@ -31,9 +31,11 @@ import org.testng.annotations.Test;
  * of the site:
  *
  * <pre>
- * CTSMS_TEST_SITE_PASSWORD=... mvn -f core/pom.xml surefire:test -DskipTests=false -Dtest=SelfContainedDatabaseTest
- *     -DargLine="-Dctsms.test.jdbcUrl=jdbc:postgresql://localhost/copy?user=...&amp;password=... -Dctsms.test.site=..."
+ * CTSMS_TEST_SITE_PASSWORD=... JAVA_TOOL_OPTIONS="-Dctsms.test.jdbcUrl=jdbc:postgresql://localhost/copy?user=...&amp;password=... -Dctsms.test.site=..."
+ *     mvn -f core/pom.xml surefire:test -DskipTests=false -Dtest=SelfContainedDatabaseTest
  * </pre>
+ *
+ * (Not with -DargLine: the pom sets the argLine of the tests, so the one of the command line is not used and the test is skipped.)
  *
  * The signatures are checked by dbtool -vs. Not part of it are the local passwords of OpenID users (PasswordUnlock), which
  * the browser or the provider opens.
@@ -161,12 +163,23 @@ public class SelfContainedDatabaseTest {
 
 	private static void checkPasswords(Connection connection, Department department, DepartmentPasswordKey key, List<String> failed) throws Exception {
 		long rows = 0l;
+		long formerRows = 0l;
 		long otpSecrets = 0l;
-		try (PreparedStatement statement = connection.prepareStatement("select p.* from password p, users u where u.id = p.user_fk and u.department_fk = ?")) {
+		// a former password (one with a successor) holds nothing of the site any more, see CryptoUtil.clearFormerPassword
+		try (PreparedStatement statement = connection.prepareStatement("select p.*, exists (select 1 from password n where n.previous_password_fk = p.id) as former"
+				+ " from password p, users u where u.id = p.user_fk and u.department_fk = ?")) {
 			statement.setLong(1, department.getId());
 			try (ResultSet row = statement.executeQuery()) {
 				while (row.next()) {
 					Password password = getPassword(row, department);
+					if (row.getBoolean("former")) {
+						if (!CryptoUtil.isCleared(password) || password.getEncryptedPassword() != null || row.getBytes("encrypted_otp_secret") != null
+								|| row.getBytes("token_key") != null) {
+							failed.add("password id " + password.getId() + ": a former password that is not cleared");
+						}
+						formerRows++;
+						continue;
+					}
 					try {
 						Assert.assertFalse(CryptoUtil.isLegacy(password), "crypto version");
 						Assert.assertTrue(CryptoUtil.checkStoredPassword(password, key), "stored key");
@@ -182,7 +195,7 @@ public class SelfContainedDatabaseTest {
 				}
 			}
 		}
-		System.out.println("passwords: " + rows + ", with authenticator secret: " + otpSecrets);
+		System.out.println("passwords: " + rows + ", with authenticator secret: " + otpSecrets + ", former passwords (cleared): " + formerRows);
 	}
 
 	/**
