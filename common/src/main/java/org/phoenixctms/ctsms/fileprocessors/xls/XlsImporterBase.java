@@ -1,20 +1,15 @@
 package org.phoenixctms.ctsms.fileprocessors.xls;
 
-import java.io.ByteArrayInputStream;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
 
+import org.apache.poi.ss.usermodel.Sheet;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.fileprocessors.ProcessorJobOutput;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
-
-import jxl.Cell;
-import jxl.Sheet;
-import jxl.Workbook;
-import jxl.WorkbookSettings;
 
 public abstract class XlsImporterBase {
 
@@ -27,10 +22,10 @@ public abstract class XlsImporterBase {
 	 * Reads the input once per import (the sheets are read one after another from the same input). A zip archive
 	 * (see {@link XlsArchive}) provides the spreadsheet plus the files its rows reference.
 	 */
-	private InputStream getWorkbookInputStream(XlsImporterContext context) throws Exception {
+	private byte[] getWorkbookData(XlsImporterContext context) throws Exception {
 		if (context.getWorkbookData() == null) {
 			byte[] data = CommonUtil.inputStreamToByteArray(getInputStream(context.getFileName(), context.getAuth()));
-			if (XlsArchive.isZip(data)) {
+			if (XlsArchive.isArchive(data)) {
 				XlsArchive archive = XlsArchive.read(data);
 				jobOutput.println("zip archive: reading " + archive.getXlsFileName() + " (" + archive.getFileCount() + " other files)");
 				context.setArchive(archive);
@@ -38,54 +33,47 @@ public abstract class XlsImporterBase {
 			}
 			context.setWorkbookData(data);
 		}
-		return new ByteArrayInputStream(context.getWorkbookData());
+		return context.getWorkbookData();
 	}
 
 	protected long readRows(XlsImporterContext context, String encoding, RowProcessor processor) throws Throwable {
 		processor.init();
 		long rowCount = 0l;
 		long lineNumber = 1l;
-		Workbook workbook = null;
+		XlsReader reader = null;
 		try {
-			InputStream inputStream = getWorkbookInputStream(context);
-			WorkbookSettings workbookSettings = processor.getWorkbookSettings(encoding);
-			if (workbookSettings != null) {
-				workbook = Workbook.getWorkbook(inputStream, workbookSettings);
-			} else {
-				workbook = Workbook.getWorkbook(inputStream);
+			if (!CommonUtil.isEmptyString(encoding)) {
+				jobOutput.println("using " + encoding + " encoding");
 			}
+			reader = new XlsReader(getWorkbookData(context), encoding);
 			Sheet sheet;
 			String sheetName = processor.getSheetName();
 			if (sheetName != null) {
-				sheet = workbook.getSheet(sheetName);
+				sheet = reader.getSheet(sheetName);
 			} else {
-				try {
-					sheet = workbook.getSheet(processor.getSheetNum());
-				} catch (IndexOutOfBoundsException e) {
-					sheet = null;
-				}
+				sheet = reader.getSheet(processor.getSheetNum());
 			}
 			if (sheet != null) {
-				sheetName = sheet.getName();
+				sheetName = sheet.getSheetName();
 				if (!CommonUtil.isEmptyString(sheetName)) {
 					jobOutput.println("processing sheet '" + sheetName + "'");
 				}
-				int sheetRowCount = sheet.getRows();
+				int sheetRowCount = XlsReader.getRowCount(sheet);
 				if (sheetRowCount > 0) {
-					Cell[] row = sheet.getRow(0);
-					if (!processor.processHeaderRow(row)) {
-						rowCount += processor.processRow(row, lineNumber);
+					String[] row = reader.getRow(sheet, 0);
+					if (!processor.processHeaderCells(row)) {
+						rowCount += processor.processCells(row, lineNumber);
 					}
 					lineNumber++;
 					for (int i = 1; i < sheetRowCount; i++) {
-						row = sheet.getRow(i);
-						if (!processor.preCheck(row)) {
+						row = reader.getRow(sheet, i);
+						if (!processor.preCheckCells(row)) {
 							break;
 						}
 					}
 					for (int i = 1; i < sheetRowCount; i++) {
-						row = sheet.getRow(i);
-						rowCount += processor.processRow(row, lineNumber);
+						row = reader.getRow(sheet, i);
+						rowCount += processor.processCells(row, lineNumber);
 						lineNumber++;
 					}
 				}
@@ -99,8 +87,8 @@ public abstract class XlsImporterBase {
 		} catch (Exception e) {
 			throw new IllegalArgumentException("line " + lineNumber + ": error reading line", e);
 		} finally {
-			if (workbook != null) {
-				workbook.close();
+			if (reader != null) {
+				reader.close();
 			}
 		}
 		processor.postProcess();

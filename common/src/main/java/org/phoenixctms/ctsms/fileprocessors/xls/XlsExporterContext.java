@@ -6,20 +6,19 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 
-import jxl.write.WritableSheet;
-import jxl.write.WritableWorkbook;
-
 public class XlsExporterContext {
 
-	private HashMap<RowWriter, WritableSheet> spreadSheetMap;
+	private HashMap<RowWriter, Sheet> spreadSheetMap;
 	private HashMap<RowWriter, Long> entityIdMap;
 	private XlsExporterBase exporter;
 	private String fileName;
 	private AuthenticationVO auth;
-	private WritableWorkbook workbook;
+	private Workbook workbook;
 	private LinkedHashMap<String, byte[]> files;
 
 	public XlsExporterContext(XlsExporterBase exporter, String fileName) {
@@ -27,7 +26,7 @@ public class XlsExporterContext {
 		this.fileName = fileName;
 		this.auth = null;
 		this.workbook = null;
-		spreadSheetMap = new HashMap<RowWriter, WritableSheet>();
+		spreadSheetMap = new HashMap<RowWriter, Sheet>();
 		entityIdMap = new HashMap<RowWriter, Long>();
 		files = new LinkedHashMap<String, byte[]>();
 	}
@@ -73,14 +72,16 @@ public class XlsExporterContext {
 		return fileName;
 	}
 
-	public WritableSheet getSpreadSheet(RowWriter writer) {
+	public Sheet getSpreadSheet(RowWriter writer) {
 		if (!spreadSheetMap.containsKey(writer)) {
-			spreadSheetMap.put(writer, workbook.createSheet(writer.getSheetName(), writer.getSheetNum()));
+			Sheet sheet = workbook.createSheet(writer.getSheetName());
+			workbook.setSheetOrder(sheet.getSheetName(), Math.min(writer.getSheetNum(), workbook.getNumberOfSheets() - 1));
+			spreadSheetMap.put(writer, sheet);
 		}
 		return spreadSheetMap.get(writer);
 	}
 
-	public WritableWorkbook getWorkbook() {
+	public Workbook getWorkbook() {
 		return workbook;
 	}
 
@@ -92,7 +93,7 @@ public class XlsExporterContext {
 		entityIdMap.put(writer, entityId);
 	}
 
-	public void setWorkbook(WritableWorkbook workbook) {
+	public void setWorkbook(Workbook workbook) {
 		this.workbook = workbook;
 	}
 }

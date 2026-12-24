@@ -13,14 +13,15 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
+import org.apache.commons.compress.archivers.zip.ZipFile;
 import org.phoenixctms.ctsms.util.CommonUtil;
 
 /**
- * A setup spreadsheet (.xls) bundled with the files its rows reference (e.g. sketch background images) in a zip archive:
+ * A setup spreadsheet (.xlsx or .xls) bundled with the files its rows reference (e.g. sketch background images) in a zip archive:
  *
  * <pre>
  * setup.zip
- * +-- setup.xls
+ * +-- setup.xlsx
  * +-- images/&lt;md5 of content&gt;/body.png
  * </pre>
  *
@@ -31,13 +32,36 @@ public final class XlsArchive {
 
 	public static final String ZIP_FILENAME_EXTENSION = "zip";
 	public static final String XLS_FILENAME_EXTENSION = "xls";
+	public static final String XLSX_FILENAME_EXTENSION = "xlsx";
 	public static final String IMAGES_FOLDER = "images";
+	private static final String XLSX_CONTENT_TYPES_ENTRY = "[Content_Types].xml";
 	private static final String PATH_SEPARATOR = "/";
 	private static final String MACOSX_FOLDER = "__MACOSX/";
 	private static final int BUFFER_SIZE = 8192;
-	private static final long DEFAULT_SIZE_LIMIT = 256l * 1024l * 1024l;
+	static final long DEFAULT_SIZE_LIMIT = 256l * 1024l * 1024l;
 
-	public static boolean isZip(byte[] data) {
+	/**
+	 * @return true for a zip archive with a spreadsheet, false for a spreadsheet (an .xlsx file is a zip file itself)
+	 */
+	public static boolean isArchive(byte[] data) {
+		return isZip(data) && !isXlsx(data);
+	}
+
+	// looks at the directory of the zip file only, nothing is decompressed:
+	private static boolean isXlsx(byte[] data) {
+		try (ZipFile zip = ZipFile.builder().setByteArray(data).get()) {
+			return zip.getEntry(XLSX_CONTENT_TYPES_ENTRY) != null;
+		} catch (IOException e) {
+			return false;
+		}
+	}
+
+	private static boolean isXlsFileName(String name) {
+		String lower = name.toLowerCase(Locale.ENGLISH);
+		return lower.endsWith("." + XLS_FILENAME_EXTENSION) || lower.endsWith("." + XLSX_FILENAME_EXTENSION);
+	}
+
+	private static boolean isZip(byte[] data) {
 		return data != null && data.length >= 4 && data[0] == 'P' && data[1] == 'K' && data[2] == 3 && data[3] == 4;
 	}
 
@@ -156,8 +180,11 @@ public final class XlsArchive {
 		zip.closeEntry();
 	}
 
+	/**
+	 * @return the name of the exported spreadsheet (.xlsx)
+	 */
 	public static String getXlsFileName(String fileName) {
-		return replaceExtension(fileName, XLS_FILENAME_EXTENSION);
+		return replaceExtension(fileName, XLSX_FILENAME_EXTENSION);
 	}
 
 	public static String getZipFileName(String fileName) {
@@ -182,15 +209,15 @@ public final class XlsArchive {
 		Iterator<String> it = entries.keySet().iterator();
 		while (it.hasNext()) {
 			String name = it.next();
-			if (!name.contains(PATH_SEPARATOR) && name.toLowerCase(Locale.ENGLISH).endsWith("." + XLS_FILENAME_EXTENSION)) {
+			if (!name.contains(PATH_SEPARATOR) && isXlsFileName(name)) {
 				if (xlsFileName != null) {
-					throw new IllegalArgumentException("zip archive contains more than one .xls file (" + xlsFileName + ", " + name + ")");
+					throw new IllegalArgumentException("zip archive contains more than one .xls or .xlsx file (" + xlsFileName + ", " + name + ")");
 				}
 				xlsFileName = name;
 			}
 		}
 		if (xlsFileName == null) {
-			throw new IllegalArgumentException("zip archive contains no .xls file");
+			throw new IllegalArgumentException("zip archive contains no .xls or .xlsx file");
 		}
 	}
 

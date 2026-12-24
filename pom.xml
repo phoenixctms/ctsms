@@ -424,18 +424,6 @@
 			</dependency>  -->
 
 			
-			<dependency>
-				<groupId>net.sourceforge.jexcelapi</groupId>
-				<artifactId>jxl</artifactId>
-				<version>2.6.12</version>
-				<exclusions>
-					<!-- ch.qos.reload4j:reload4j is used instead -->
-					<exclusion>
-						<groupId>log4j</groupId>
-						<artifactId>log4j</artifactId>
-					</exclusion>
-				</exclusions>
-			</dependency>
 
 			<dependency>
 				<groupId>commons-cli</groupId>

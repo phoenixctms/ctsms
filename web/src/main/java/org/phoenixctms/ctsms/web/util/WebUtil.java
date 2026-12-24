@@ -986,7 +986,7 @@ public final class WebUtil {
 	}
 
 	/**
-	 * Browsers and clients send a zip archive (e.g. a setup .xls bundled with sketch background images) with different
+	 * Browsers and clients send a zip archive (e.g. a setup .xlsx bundled with sketch background images) with different
 	 * mime types, e.g. "application/x-zip-compressed" (Windows), which the mime type master data does not list. Map
 	 * them to "application/zip".
 	 */

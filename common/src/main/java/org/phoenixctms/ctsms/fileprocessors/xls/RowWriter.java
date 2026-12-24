@@ -1,15 +1,20 @@
 package org.phoenixctms.ctsms.fileprocessors.xls;
 
-import java.util.Locale;
+import java.util.regex.Pattern;
 
+import org.apache.poi.ss.SpreadsheetVersion;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.xssf.usermodel.XSSFRichTextString;
 import org.phoenixctms.ctsms.fileprocessors.ProcessorJobOutput;
-import org.phoenixctms.ctsms.util.CommonUtil;
-
-import jxl.WorkbookSettings;
 
 public abstract class RowWriter {
 
 	private final static String DEFAULT_COMMENT_CHAR = "#";
+	// .xlsx files escape characters as _xHHHH_, so a text that looks like it has its underscore escaped:
+	private final static Pattern ESCAPE_PATTERN = Pattern.compile("_(?=x[0-9A-Fa-f]{4}_)");
+	private final static String ESCAPED_UNDERSCORE = "_x005F_";
 	protected ProcessorJobOutput jobOutput;
 	private String commentChar;
 	protected int lineNumber;
@@ -40,24 +45,28 @@ public abstract class RowWriter {
 		return 0;
 	}
 
-	public WorkbookSettings getWorkbookSettings(String encoding) {
-		WorkbookSettings workbookSettings = new WorkbookSettings();
-		workbookSettings.setLocale(Locale.getDefault());
-		if (!CommonUtil.isEmptyString(encoding)) {
-			jobOutput.println("using " + encoding + " encoding");
-			workbookSettings.setEncoding(encoding);
-		} else {
-			workbookSettings.setEncoding(CommonUtil.XLS_ENCODING);
-		}
-		return workbookSettings;
-	}
-
 	public void init() {
 		lineNumber = 0;
 	}
 
+	private Cell createCell(int c) {
+		Sheet sheet = context.getSpreadSheet(this);
+		Row row = sheet.getRow(lineNumber);
+		return (row != null ? row : sheet.createRow(lineNumber)).createCell(c);
+	}
+
+	private void printTextCell(int c, String text) {
+		int maxLength = SpreadsheetVersion.EXCEL2007.getMaxTextLength();
+		if (text.length() > maxLength) {
+			jobOutput.println("WARNING: " + getSheetName() + " row " + (lineNumber + 1) + ", column " + (c + 1) + ": text of " + text.length()
+					+ " characters cut to the " + maxLength + " a cell can hold");
+			text = text.substring(0, maxLength);
+		}
+		createCell(c).setCellValue(new XSSFRichTextString(ESCAPE_PATTERN.matcher(text).replaceAll(ESCAPED_UNDERSCORE))); // the limit applies to the unescaped text
+	}
+
 	private final void printBlankCell(int c) throws Exception {
-		context.getSpreadSheet(this).addCell(new jxl.write.Blank(c, lineNumber));
+		createCell(c);
 	}
 
 	protected final void printBlankRow() throws Exception {
@@ -89,7 +98,7 @@ public abstract class RowWriter {
 					if (values[c] == null && !isComment) {
 						printBlankCell(c);
 					} else {
-						context.getSpreadSheet(this).addCell(new jxl.write.Label(c, lineNumber, sb.toString()));
+						printTextCell(c, sb.toString());
 					}
 				}
 			} else {

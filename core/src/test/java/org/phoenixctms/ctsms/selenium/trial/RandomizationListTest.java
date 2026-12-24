@@ -1,6 +1,5 @@
 package org.phoenixctms.ctsms.selenium.trial;
 
-import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -11,11 +10,13 @@ import java.util.Locale;
 import java.util.TimeZone;
 import java.util.TreeMap;
 
+import org.apache.poi.ss.usermodel.Sheet;
 import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.enumeration.JobModule;
 import org.phoenixctms.ctsms.enumeration.JobStatus;
 import org.phoenixctms.ctsms.enumeration.PermissionProfile;
 import org.phoenixctms.ctsms.enumeration.RandomizationMode;
+import org.phoenixctms.ctsms.fileprocessors.xls.XlsReader;
 import org.phoenixctms.ctsms.selenium.SeleniumTestBase;
 import org.phoenixctms.ctsms.service.shared.InputFieldService;
 import org.phoenixctms.ctsms.service.shared.JobService;
@@ -44,12 +45,8 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
 
-import jxl.Cell;
-import jxl.Sheet;
-import jxl.Workbook;
-
 /**
- * Round trip of the randomization list export and import jobs: the exported .xls of proband group and selection set
+ * Round trip of the randomization list export and import jobs: the exported .xlsx of proband group and selection set
  * value lists, imported again, has to restore the lists. Lists of randomization codes are not exported.
  */
 @Listeners(RandomizationListTest.class)
@@ -234,7 +231,7 @@ public class RandomizationListTest extends SeleniumTestBase {
 				JobService jobService = getApplicationContext().getBean("jobService", JobService.class);
 				JobOutVO lastJob = getLastJob(trial);
 				JobFileVO jobFile = jobService.getJobFile(auth, lastJob.getId());
-				Assert.assertTrue(jobFile.getFileName().endsWith(".xls"), "exported file name " + jobFile.getFileName() + " ends with .xls:");
+				Assert.assertTrue(jobFile.getFileName().endsWith(".xlsx"), "exported file name " + jobFile.getFileName() + " ends with .xlsx:");
 				File file = new File(getTestDirectory(), lastJob.getId() + "_" + jobFile.getFileName());
 				Files.write(file.toPath(), jobFile.getDatas());
 				exportFile = file.getCanonicalPath();
@@ -278,19 +275,11 @@ public class RandomizationListTest extends SeleniumTestBase {
 
 	private static List<String[]> readRows(byte[] xls) throws Exception {
 		ArrayList<String[]> rows = new ArrayList<String[]>();
-		Workbook workbook = Workbook.getWorkbook(new ByteArrayInputStream(xls));
-		try {
-			Sheet sheet = workbook.getSheet(0);
-			for (int i = 0; i < sheet.getRows(); i++) {
-				Cell[] cells = sheet.getRow(i);
-				String[] row = new String[cells.length];
-				for (int c = 0; c < cells.length; c++) {
-					row[c] = cells[c].getContents();
-				}
-				rows.add(row);
+		try (XlsReader reader = new XlsReader(xls, null)) {
+			Sheet sheet = reader.getSheet(0);
+			for (int i = 0; i < XlsReader.getRowCount(sheet); i++) {
+				rows.add(reader.getRow(sheet, i));
 			}
-		} finally {
-			workbook.close();
 		}
 		Assert.assertTrue(rows.size() > 1, "exported rows:");
 		return rows;

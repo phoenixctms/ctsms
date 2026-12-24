@@ -1,6 +1,5 @@
 package org.phoenixctms.ctsms.selenium.trial;
 
-import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -31,6 +30,7 @@ import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
+import org.apache.poi.ss.usermodel.Sheet;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebElement;
@@ -43,6 +43,7 @@ import org.phoenixctms.ctsms.enumeration.JobModule;
 import org.phoenixctms.ctsms.enumeration.PermissionProfile;
 import org.phoenixctms.ctsms.fileprocessors.ProcessorJobOutput;
 import org.phoenixctms.ctsms.fileprocessors.xls.XlsArchive;
+import org.phoenixctms.ctsms.fileprocessors.xls.XlsReader;
 import org.phoenixctms.ctsms.selenium.SeleniumTestBase;
 import org.phoenixctms.ctsms.service.shared.InputFieldService;
 import org.phoenixctms.ctsms.service.shared.JobService;
@@ -79,10 +80,6 @@ import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
-
-import jxl.Cell;
-import jxl.Sheet;
-import jxl.Workbook;
 
 @Listeners(EcrfDataEntryTest.class)
 public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobOutput {
@@ -479,7 +476,7 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 		testOK("repeatable eCRF " + repeatableEcrf.getUniqueName() + " with eCRF field " + repeatableEcrfField.getUniqueName() + " added");
 	}
 
-	@Test(description = "Execute trial job for exporting the eCRF setup. With the sketch background image, it has to be a zip archive containing the .xls and the image.")
+	@Test(description = "Execute trial job for exporting the eCRF setup. With the sketch background image, it has to be a zip archive containing the .xlsx and the image.")
 	public void test_10_export_ecrf_setup_job() throws Throwable {
 		clickTab("tabView:trialjobs");
 		String job = "export eCRF setup";
@@ -501,6 +498,7 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 				Assert.assertTrue(jobFile.getFileName().endsWith(".zip"), "exported eCRF setup file name " + jobFile.getFileName() + " ends with .zip:");
 				XlsArchive archive = XlsArchive.read(jobFile.getDatas());
 				info("exported eCRF setup " + jobFile.getFileName() + " contains " + archive.getXlsFileName() + " and " + archive.getFileCount() + " files");
+				Assert.assertTrue(archive.getXlsFileName().endsWith(".xlsx"), "exported spreadsheet name " + archive.getXlsFileName() + " ends with .xlsx:");
 				String backgroundPath = getSketchBackgroundPath(archive.getXlsData(), sketchField.getName());
 				Assert.assertNotNull(backgroundPath, "sketch background file name (param5) of input field " + sketchField.getName() + ":");
 				byte[] background = archive.getFile(backgroundPath);
@@ -558,51 +556,45 @@ public class EcrfDataEntryTest extends SeleniumTestBase implements ProcessorJobO
 	 * The default and localized text of the sketch section key in the eCRF sections sheet of an exported eCRF setup.
 	 */
 	private static String[] getExportedSectionTexts(byte[] xlsData) throws Exception {
-		Workbook workbook = Workbook.getWorkbook(new ByteArrayInputStream(xlsData));
-		try {
-			Sheet sheet = workbook.getSheet(L10N_SECTIONS_SHEET);
-			if (sheet == null || sheet.getRows() == 0) {
+		try (XlsReader reader = new XlsReader(xlsData, null)) {
+			Sheet sheet = reader.getSheet(L10N_SECTIONS_SHEET);
+			if (sheet == null || XlsReader.getRowCount(sheet) == 0) {
 				return null;
 			}
-			Cell[] header = sheet.getRow(0);
+			String[] header = reader.getRow(sheet, 0);
 			int defaultColumn = -1;
 			int localeColumn = -1;
 			for (int c = 0; c < header.length; c++) {
-				String head = header[c].getContents().trim();
+				String head = header[c].trim();
 				if ("default".equals(head)) {
 					defaultColumn = c;
 				} else if (L10N_LOCALE.equals(head)) {
 					localeColumn = c;
 				}
 			}
-			for (int i = 1; i < sheet.getRows(); i++) {
-				Cell[] row = sheet.getRow(i);
-				if (row.length > 0 && L10N_SECTION.equals(row[0].getContents())) {
+			for (int i = 1; i < XlsReader.getRowCount(sheet); i++) {
+				String[] row = reader.getRow(sheet, i);
+				if (row.length > 0 && L10N_SECTION.equals(row[0])) {
 					return new String[] {
-							defaultColumn >= 0 && row.length > defaultColumn ? row[defaultColumn].getContents() : null,
-							localeColumn >= 0 && row.length > localeColumn ? row[localeColumn].getContents() : null };
+							defaultColumn >= 0 && row.length > defaultColumn ? row[defaultColumn] : null,
+							localeColumn >= 0 && row.length > localeColumn ? row[localeColumn] : null };
 				}
 			}
 			return null;
-		} finally {
-			workbook.close();
 		}
 	}
 
 	private static String getSketchBackgroundPath(byte[] xlsData, String inputFieldName) throws Exception {
-		Workbook workbook = Workbook.getWorkbook(new ByteArrayInputStream(xlsData));
-		try {
-			Sheet sheet = workbook.getSheet("inputfields");
-			for (int i = 1; i < sheet.getRows(); i++) {
-				Cell[] row = sheet.getRow(i);
-				if (row.length > INPUT_FIELD_SKETCH_BACKGROUND_COLUMN_INDEX && inputFieldName.equals(row[INPUT_FIELD_NAME_COLUMN_INDEX].getContents())) {
-					String path = row[INPUT_FIELD_SKETCH_BACKGROUND_COLUMN_INDEX].getContents();
+		try (XlsReader reader = new XlsReader(xlsData, null)) {
+			Sheet sheet = reader.getSheet("inputfields");
+			for (int i = 1; i < XlsReader.getRowCount(sheet); i++) {
+				String[] row = reader.getRow(sheet, i);
+				if (row.length > INPUT_FIELD_SKETCH_BACKGROUND_COLUMN_INDEX && inputFieldName.equals(row[INPUT_FIELD_NAME_COLUMN_INDEX])) {
+					String path = row[INPUT_FIELD_SKETCH_BACKGROUND_COLUMN_INDEX];
 					return CommonUtil.isEmptyString(path) ? null : path;
 				}
 			}
 			return null;
-		} finally {
-			workbook.close();
 		}
 	}
 
