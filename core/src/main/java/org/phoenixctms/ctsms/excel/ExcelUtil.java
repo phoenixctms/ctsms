@@ -184,7 +184,11 @@ public final class ExcelUtil {
 			return row.createCell(c);
 		}
 		if (CellType.FORMULA.equals(cell.getCellType())) { // of the template, it would replace the value when excel calculates
-			cell.removeFormula();
+			if (cell.isPartOfArrayFormulaGroup()) {
+				spreadSheet.removeArrayFormula(cell); // of all its cells, a part of it cannot be replaced
+			} else {
+				cell.removeFormula();
+			}
 		}
 		return cell;
 	}

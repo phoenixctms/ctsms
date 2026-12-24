@@ -62,7 +62,7 @@ public class ExcelHeaderFooter {
 
 	private final static int MAX_LENGTH = 255; // excel reports a file with a longer header or footer as damaged
 	// a font, colour or font size code, any other code or an escaped &, a character:
-	private final static Pattern TOKEN = Pattern.compile("&\"[^\"]*\"|&K(?:[0-9A-Fa-f]{6}|[0-9]{2}[+-][0-9]{3})|&[0-9]+|&.|.", Pattern.DOTALL);
+	private final static Pattern TOKEN = Pattern.compile("&\"[^\"]*\"|&K(?:[0-9A-Fa-f]{6}|[0-9]{2}[+-][0-9]{3})|&[0-9]{1,3}|&.|.", Pattern.DOTALL);
 	private final static int PART_CODE_LENGTH = 2; // &L, &C, &R
 	private final HeaderFooter headerFooter;
 	private final Part left;
