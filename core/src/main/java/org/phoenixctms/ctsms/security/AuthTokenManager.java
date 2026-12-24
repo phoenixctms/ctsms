@@ -319,7 +319,14 @@ public class AuthTokenManager {
 			Jws<Claims> jws = Jwts.parserBuilder().setSigningKey(CryptoUtil.createTokenSignatureKey(password.getTokenKey()))
 					// a copy of the database has the key and the rows too: a JWT revoked here would go on there, and vice versa.
 					// So a new instance name ends all JWTs
-					.requireIssuer(Settings.getInstanceName()).build().parseClaimsJws(jwt);
+					.requireIssuer(Settings.getInstanceName())
+					// the parser would decompress a payload of any size before it checks the signature. We issue none compressed
+					.setCompressionCodecResolver(header -> {
+						if (header.getCompressionAlgorithm() != null) {
+							throw new IllegalArgumentException("compressed");
+						}
+						return null;
+					}).build().parseClaimsJws(jwt);
 			Claims claims = jws.getBody();
 			if (!SIGNATURE_ALGORITHM.getValue().equals(jws.getHeader().getAlgorithm()) || !userId.equals(claims.getSubject())
 					|| !passwordId.equals(claims.get(PASSWORD_ID_CLAIM, String.class))) {
