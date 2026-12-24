@@ -790,7 +790,7 @@ public class SessionScopeBean implements FilterItemsStore {
 		if (logon != null) { // && !otpRequired) {
 			return CommonUtil.localeFromString(logon.getInheritedUser().getLocale());
 		}
-		return Locale.getDefault();
+		return WebUtil.getRequestLocale();
 	}
 
 	public synchronized String getLocalPassword() {

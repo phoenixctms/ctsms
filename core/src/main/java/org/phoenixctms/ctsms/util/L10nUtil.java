@@ -164,6 +164,7 @@ public final class L10nUtil {
 	private static String notificationMessageTemplatesBundleBasename;
 	private static String permissionProfileNamesBundleBasename;
 	private static String permissionProfileGroupNamesBundleBasename;
+	private static Locale defaultLocale;
 	private static Locale journalDatabaseWriteLocale;
 	private static Locale auditTrailDatabaseWriteLocale;
 	private static Locale notificationsDatabaseWriteLocale;
@@ -942,6 +943,13 @@ public final class L10nUtil {
 		return CommonUtil.getString(l10nKey, getBundle(locale, lecturerCompetencesBundleBasename), DefaultMessages.LECTURER_COMPETENCE_NAME);
 	}
 
+	/**
+	 * The language set with default_locale, null if it is empty.
+	 */
+	public static Locale getDefaultLocale() {
+		return defaultLocale;
+	}
+
 	private static Locale getPdfLocaleOrUserLocale(Locale pdfLocale) {
 		return pdfLocale != null ? pdfLocale : CoreUtil.getUserContext().getLocale();
 	}
@@ -1305,8 +1313,8 @@ public final class L10nUtil {
 	}
 
 	/**
-	 * For the PDFs that print input fields (their texts are localized for the user):
-	 * an empty setting gives null, the PDF then follows the locale of the user.
+	 * For the PDFs that print input fields (their texts are localized for the user) and default_locale:
+	 * an empty setting gives null, the PDF then follows the locale of the user, the start screen the browser.
 	 */
 	private Locale getLocaleFromStringOrUser(String locale) {
 		if (CommonUtil.isEmptyString(locale)) {
@@ -1520,10 +1528,15 @@ public final class L10nUtil {
 		getBundle(Locales.DEFAULT, dbModuleNamesBundleBasename);
 	}
 
+	/**
+	 * Empty: there is no fixed language, pages without login (start screen) follow the browser. The JVM then runs in
+	 * English (the language of the root bundles), whatever the language of the operating system is.
+	 */
 	@Autowired(required = true)
 	public void setDefaultLocale(
 			String locale) {
-		Locale.setDefault(getLocaleFromString(locale));
+		defaultLocale = getLocaleFromStringOrUser(locale);
+		Locale.setDefault(defaultLocale != null ? defaultLocale : Locale.ENGLISH);
 	}
 
 	@Autowired(required = true)
