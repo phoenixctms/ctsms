@@ -6,6 +6,7 @@ import org.apache.poi.ss.SpreadsheetVersion;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.xssf.usermodel.XSSFRichTextString;
 import org.phoenixctms.ctsms.fileprocessors.ProcessorJobOutput;
 
 public abstract class RowWriter {
@@ -61,7 +62,7 @@ public abstract class RowWriter {
 					+ " characters cut to the " + maxLength + " a cell can hold");
 			text = text.substring(0, maxLength);
 		}
-		createCell(c).setCellValue(ESCAPE_PATTERN.matcher(text).replaceAll(ESCAPED_UNDERSCORE));
+		createCell(c).setCellValue(new XSSFRichTextString(ESCAPE_PATTERN.matcher(text).replaceAll(ESCAPED_UNDERSCORE))); // the limit applies to the unescaped text
 	}
 
 	private final void printBlankCell(int c) throws Exception {

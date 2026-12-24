@@ -38,7 +38,7 @@ public final class XlsArchive {
 	private static final String PATH_SEPARATOR = "/";
 	private static final String MACOSX_FOLDER = "__MACOSX/";
 	private static final int BUFFER_SIZE = 8192;
-	private static final long DEFAULT_SIZE_LIMIT = 256l * 1024l * 1024l;
+	static final long DEFAULT_SIZE_LIMIT = 256l * 1024l * 1024l;
 
 	/**
 	 * @return true for a zip archive with a spreadsheet, false for a spreadsheet (an .xlsx file is a zip file itself)

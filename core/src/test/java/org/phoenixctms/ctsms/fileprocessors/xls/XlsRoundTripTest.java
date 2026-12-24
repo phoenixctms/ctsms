@@ -162,6 +162,10 @@ public class XlsRoundTripTest {
 			{ "00123", "1.50", "=1+1" }
 	};
 
+	private static byte[] resource(String fileName) throws Exception {
+		return Files.readAllBytes(new File(XlsRoundTripTest.class.getResource("/" + fileName).toURI()).toPath());
+	}
+
 	private static byte[] toBytes(Workbook workbook) throws Exception {
 		ByteArrayOutputStream out = new ByteArrayOutputStream();
 		workbook.write(out);
@@ -251,6 +255,23 @@ public class XlsRoundTripTest {
 		Assert.assertTrue(output.lines.toString().contains("WARNING: first row 2, column 2"), output.lines.toString());
 	}
 
+	@Test(description = "The limit of a cell applies to the text, not to its escaped form.")
+	public void testLongEscapedText() throws Throwable {
+		String text = "a".repeat(32760) + "_x0041_";
+		Output output = new Output();
+		Assert.assertEquals(read(export(output, new String[][] { { text } }, false).data, "first", null).get(0).get(0), text);
+		Assert.assertFalse(output.lines.toString().contains("WARNING"), output.lines.toString());
+	}
+
+	@Test(description = "An export that compresses to less than 1% can be imported.")
+	public void testRepeatingTexts() throws Throwable {
+		String[][] rows = new String[20][];
+		for (int i = 0; i < rows.length; i++) {
+			rows[i] = new String[] { "a".repeat(32000) + i };
+		}
+		Assert.assertEquals(read(export(new Output(), rows, false).data, "first", null).size(), rows.length);
+	}
+
 	@DataProvider
 	public Object[][] workbooks() {
 		return new Object[][] { { new HSSFWorkbook() }, { new XSSFWorkbook() } };
@@ -271,8 +292,10 @@ public class XlsRoundTripTest {
 		date.setCellStyle(style);
 		row.createCell(5).setCellFormula("1+1.5");
 		row.createCell(6).setCellFormula("\"a\"&\"b\"");
+		row.createCell(7).setCellValue(1234567890123456d);
+		row.createCell(8).setCellValue(-3);
 		workbook.getCreationHelper().createFormulaEvaluator().evaluateAll();
-		Assert.assertEquals(read(toBytes(workbook), "s", null), Arrays.asList(Arrays.asList("12", "0.12345", "true", "", "2024-03-05 14:07", "2.5", "ab")));
+		Assert.assertEquals(read(toBytes(workbook), "s", null), Arrays.asList(Arrays.asList("12", "0.12345", "true", "", "2024-03-05 14:07", "2.5", "ab", "1234567890123456", "-3")));
 	}
 
 	@Test(description = "Single byte texts of an .xls file are read with the encoding.")
@@ -284,10 +307,15 @@ public class XlsRoundTripTest {
 		Assert.assertEquals(read(data, "s", "ISO-8859-5").get(0).get(0), "\u0080 \u0096 ф");
 	}
 
+	@Test(description = "Texts of an .xls file with two bytes per character are read without the encoding.")
+	public void testWideTexts() throws Throwable {
+		Assert.assertEquals(read(resource("jxl_text.xls"), "s", "ISO-8859-5").get(0).get(0), "\u00e4"); // written by jxl
+	}
+
 	@Test(description = "The .xls setup files of earlier versions are still read.")
 	public void testEarlierFiles() throws Throwable {
 		for (String[] file : new String[][] { { "ecrfs.xls", "ecrffields" }, { "input_fields.xls", "inputfields" }, { "inquiries.xls", "inquiries" } }) {
-			byte[] data = Files.readAllBytes(new File(getClass().getResource("/" + file[0]).toURI()).toPath());
+			byte[] data = resource(file[0]);
 			Assert.assertTrue(read(data, file[1], null).size() > 1, file[0]);
 		}
 	}
