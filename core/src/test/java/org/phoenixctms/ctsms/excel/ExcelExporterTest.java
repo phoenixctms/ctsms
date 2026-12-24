@@ -378,6 +378,13 @@ public class ExcelExporterTest {
 		header.getLeft().append(" Trial A");
 		header.apply();
 		Assert.assertEquals(xml.getOddHeader(), "&LR&&C Dept Trial A&C&\"Arial,Italic\"&12 Title&RPage &P");
+		xml.setOddFooter("&L&12&CR&&12&R&12 ");
+		ExcelHeaderFooter footer = new ExcelHeaderFooter(sheet.getFooter());
+		footer.getLeft().append("2nd department");
+		footer.getCentre().append("2nd department");
+		footer.getRight().append("2nd department");
+		footer.apply();
+		Assert.assertEquals(xml.getOddFooter(), "&L&12 2nd department&CR&&122nd department&R&12 2nd department");
 		long start = System.currentTimeMillis();
 		header.getRight().append(String.join("", Collections.nCopies(100000, "calendar & ")));
 		header.apply();
