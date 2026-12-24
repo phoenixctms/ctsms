@@ -5,7 +5,7 @@ import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.TreeSet;
 import java.util.Iterator;
 
 import org.apache.poi.ss.usermodel.Sheet;
@@ -35,7 +35,7 @@ public abstract class WorkbookWriter implements ExcelWriter, ExcelOutput {
 	protected Date now;
 	protected ByteArrayOutputStream buffer;
 	private ArrayList<SpreadSheetWriter> spreadSheetWriters;
-	private final HashSet<String> writtenSpreadSheetNames = new HashSet<String>();
+	private final TreeSet<String> writtenSpreadSheetNames = new TreeSet<String>(String.CASE_INSENSITIVE_ORDER); // as poi compares them
 
 	public WorkbookWriter() {
 		now = new Date();
@@ -69,11 +69,11 @@ public abstract class WorkbookWriter implements ExcelWriter, ExcelOutput {
 		String name = CommonUtil.isEmptyString(spreadSheetName) ? (workbook.getNumberOfSheets() > 0 ? workbook.getSheetName(0) : DEFAULT_SPREADSHEET_NAME)
 				: WorkbookUtil.createSafeSheetName(spreadSheetName);
 		String uniqueName = name;
-		for (int i = 2; writtenSpreadSheetNames.contains(uniqueName.toLowerCase()); i++) {
+		for (int i = 2; writtenSpreadSheetNames.contains(uniqueName); i++) {
 			String suffix = " (" + i + ")";
 			uniqueName = name.substring(0, Math.min(name.length(), MAX_SPREADSHEET_NAME_LENGTH - suffix.length())).trim() + suffix;
 		}
-		writtenSpreadSheetNames.add(uniqueName.toLowerCase());
+		writtenSpreadSheetNames.add(uniqueName);
 		Sheet spreadSheet = workbook.getSheet(uniqueName);
 		if (spreadSheet == null) {
 			spreadSheet = workbook.createSheet(uniqueName);

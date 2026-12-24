@@ -1,6 +1,12 @@
 package org.phoenixctms.ctsms.excel;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.apache.poi.ss.usermodel.Header;
 import org.apache.poi.ss.usermodel.HeaderFooter;
+import org.apache.poi.xssf.usermodel.extensions.XSSFHeaderFooter;
+import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTHeaderFooter;
 
 /**
  * The left, centre and right part of a page header or footer. Starts with the parts of the sheet (e.g. of a template).
@@ -41,23 +47,22 @@ public class ExcelHeaderFooter {
 		}
 
 		private void removeLast() {
-			text.setLength(text.length() - 1);
-			int ampersands = 0;
-			while (ampersands < text.length() && text.charAt(text.length() - 1 - ampersands) == '&') {
-				ampersands++;
+			int last = 0;
+			Matcher token = TOKEN.matcher(text);
+			while (token.find()) {
+				last = token.start();
 			}
-			if (ampersands % 2 != 0) { // do not leave half of a code or of an escaped &
-				text.setLength(text.length() - 1);
-			}
+			text.setLength(last);
 		}
 
-		@Override
-		public String toString() {
-			return text.toString();
+		private String toString(String partCode) {
+			return text.length() > 0 ? partCode + text : "";
 		}
 	}
 
 	private final static int MAX_LENGTH = 255; // excel reports a file with a longer header or footer as damaged
+	// a font, colour or font size code, any other code or an escaped &, a character:
+	private final static Pattern TOKEN = Pattern.compile("&\"[^\"]*\"|&K(?:[0-9A-Fa-f]{6}|[0-9]{2}[+-][0-9]{3})|&[0-9]+|&.|.", Pattern.DOTALL);
 	private final static int PART_CODE_LENGTH = 2; // &L, &C, &R
 	private final HeaderFooter headerFooter;
 	private final Part left;
@@ -76,9 +81,14 @@ public class ExcelHeaderFooter {
 			Part longest = left.length() >= right.length() ? left : right;
 			(centre.length() > longest.length() ? centre : longest).removeLast();
 		}
-		headerFooter.setLeft(left.toString());
-		headerFooter.setCenter(centre.toString());
-		headerFooter.setRight(right.toString());
+		// at once: the setters of poi read the parts written before again, and take the &C of an escaped &&C as the centre part
+		String text = left.toString("&L") + centre.toString("&C") + right.toString("&R");
+		CTHeaderFooter xml = ((XSSFHeaderFooter) headerFooter).getHeaderFooter();
+		if (headerFooter instanceof Header) {
+			xml.setOddHeader(text);
+		} else {
+			xml.setOddFooter(text);
+		}
 	}
 
 	public Part getCentre() {

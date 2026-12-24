@@ -30,6 +30,7 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.streaming.SXSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 import org.apache.poi.xssf.usermodel.XSSFFont;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.phoenixctms.ctsms.enumeration.Color;
 import org.testng.Assert;
@@ -321,6 +322,37 @@ public class ExcelExporterTest {
 		Cell cell = writer.export().getSheetAt(0).getRow(1).getCell(0);
 		Assert.assertEquals(cell.getLocalDateTimeCellValue(), LocalDateTime.of(2026, 12, 23, 9, 40));
 		Assert.assertEquals(cell.getCellStyle().getDataFormat(), 14);
+	}
+
+	@Test
+	public void formulasOfWrittenCellsAreRemoved() throws Exception {
+		XSSFWorkbook templateWorkbook = new XSSFWorkbook();
+		Row templateRow = templateWorkbook.createSheet("Template").createRow(1);
+		templateRow.createCell(0).setCellFormula("1+1");
+		templateRow.createCell(1).setCellFormula("2+2");
+		TestWriter writer = new TestWriter();
+		writer.templateFileName = template(templateWorkbook, ".xlsx").getPath();
+		addSheet(writer, null, row(42L), null, HEAD_FORMAT, TEMPLATE_FORMAT);
+		Row row = writer.export().getSheetAt(0).getRow(1);
+		Assert.assertEquals(row.getCell(0).getCellType(), CellType.NUMERIC);
+		Assert.assertEquals(row.getCell(0).getNumericCellValue(), 42.0);
+		Assert.assertEquals(row.getCell(1).getCellFormula(), "2+2");
+	}
+
+	@Test
+	public void headerWithCodes() throws Exception {
+		TestWriter writer = new TestWriter();
+		writer.headerText = "A &C B &R &L";
+		addSheet(writer, "test", rows(1), null, HEAD_FORMAT, ROW_FORMAT);
+		String header = writer.export().getSheetAt(0).getCTWorksheet().getHeaderFooter().getOddHeader();
+		Assert.assertTrue(header.startsWith("&LA &&C B &&R &&L"), header);
+		XSSFSheet sheet = new XSSFWorkbook().createSheet();
+		sheet.getHeader().setLeft(String.join("", Collections.nCopies(80, "a")) + "&KFF0000");
+		sheet.getHeader().setCenter(String.join("", Collections.nCopies(80, "b")));
+		sheet.getHeader().setRight(String.join("", Collections.nCopies(90, "c")));
+		new ExcelHeaderFooter(sheet.getHeader()).apply();
+		header = sheet.getCTWorksheet().getHeaderFooter().getOddHeader();
+		Assert.assertTrue(header.length() <= 255 && header.matches("&La+(&KFF0000)?&Cb+&Rc+"), header);
 	}
 
 	@Test

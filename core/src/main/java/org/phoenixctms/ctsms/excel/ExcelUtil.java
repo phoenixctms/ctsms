@@ -19,6 +19,7 @@ import org.apache.poi.ss.SpreadsheetVersion;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.FontScheme;
@@ -179,7 +180,13 @@ public final class ExcelUtil {
 			row = spreadSheet.createRow(r);
 		}
 		Cell cell = row.getCell(c);
-		return cell != null ? cell : row.createCell(c);
+		if (cell == null) {
+			return row.createCell(c);
+		}
+		if (CellType.FORMULA.equals(cell.getCellType())) { // of the template, it would replace the value when excel calculates
+			cell.removeFormula();
+		}
+		return cell;
 	}
 
 	/**

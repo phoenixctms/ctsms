@@ -13,8 +13,12 @@ import org.apache.poi.util.TempFile;
 import org.apache.poi.util.TempFileCreationStrategy;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ExcelExporter {
+
+	private final static Logger LOGGER = LoggerFactory.getLogger(ExcelExporter.class);
 
 	static {
 		// not in the "poifiles" folder poi creates by default: it belongs to the first user who exports, tomcat or the one of dbtool
@@ -88,7 +92,9 @@ public class ExcelExporter {
 				workbook.write(output.getOutputStream());
 			} finally {
 				if (workbook instanceof SXSSFWorkbook) {
-					((SXSSFWorkbook) workbook).dispose(); // deletes the temporary files
+					if (!((SXSSFWorkbook) workbook).dispose()) { // deletes the temporary files
+						LOGGER.warn("temporary files of an excel export could not be deleted from " + System.getProperty("java.io.tmpdir"));
+					}
 				}
 				workbook.close();
 			}
