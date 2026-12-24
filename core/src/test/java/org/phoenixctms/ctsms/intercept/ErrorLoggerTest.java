@@ -139,10 +139,10 @@ public class ErrorLoggerTest {
 
 	@Test
 	public void testPasswordResetMasked() throws Exception {
-		Method method = ToolsService.class.getMethod("resetPassword", String.class, String.class, String.class, String.class);
-		Object[] logArgs = new ErrorLogger().getLogArguments(method, new Object[] { "phoenix", "token", "123456", "newSecret" });
+		Method method = ToolsService.class.getMethod("resetPassword", AuthenticationVO.class, String.class, String.class, String.class, String.class);
+		Object[] logArgs = new ErrorLogger().getLogArguments(method, new Object[] { null, "phoenix", "token", "123456", "newSecret" });
 		Assert.assertEquals(Arrays.asList(logArgs),
-				Arrays.asList(new Object[] { "phoenix", CoreUtil.OBFUSCATED_STRING, CoreUtil.OBFUSCATED_STRING, CoreUtil.OBFUSCATED_STRING }));
+				Arrays.asList(new Object[] { null, "phoenix", CoreUtil.OBFUSCATED_STRING, CoreUtil.OBFUSCATED_STRING, CoreUtil.OBFUSCATED_STRING }));
 	}
 
 	@Test

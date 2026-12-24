@@ -328,13 +328,25 @@ public class ToolsServiceImpl
 		return result;
 	}
 
+	/**
+	 * Exception message localization without a login. Not CoreUtil.setUser: messages in the language of the account would
+	 * tell that the user name exists. A language that is not supported is ignored.
+	 */
+	private static void setAuthLocale(AuthenticationVO auth) {
+		if (auth != null && !CommonUtil.isEmptyString(auth.getLocale()) && CoreUtil.checkSupportedLocale(auth.getLocale())) {
+			CoreUtil.getUserContext().setLocale(CommonUtil.localeFromString(auth.getLocale()));
+		}
+	}
+
 	@Override
-	protected String handleRequestPasswordReset(String username) throws Exception {
+	protected String handleRequestPasswordReset(AuthenticationVO auth, String username) throws Exception {
+		setAuthLocale(auth);
 		return passwordReset.request(username);
 	}
 
 	@Override
-	protected void handleResetPassword(String username, String resetToken, String code, String plainNewPassword) throws Exception {
+	protected void handleResetPassword(AuthenticationVO auth, String username, String resetToken, String code, String plainNewPassword) throws Exception {
+		setAuthLocale(auth);
 		passwordReset.reset(username, resetToken, code, plainNewPassword);
 	}
 

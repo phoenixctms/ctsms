@@ -1644,6 +1644,15 @@ public class SessionScopeBean implements FilterItemsStore {
 	/**
 	 * A refused password is an exception of the password policy, wrapped by the service.
 	 */
+	/**
+	 * Nobody is logged in: only the language of the page, for the messages.
+	 */
+	private AuthenticationVO getPasswordResetAuthentication() {
+		AuthenticationVO result = new AuthenticationVO();
+		result.setLocale(CommonUtil.localeToString(getLocale()));
+		return result;
+	}
+
 	private void setPasswordResetFailed(Exception e) {
 		Throwable cause = e.getCause();
 		setPasswordResetFailed(cause instanceof IllegalArgumentException || cause instanceof PasswordCheckBusyException ? cause.getMessage() : e.getMessage());
@@ -1690,7 +1699,7 @@ public class SessionScopeBean implements FilterItemsStore {
 		}
 		failedAttempts++;
 		try {
-			passwordResetToken = WebUtil.getServiceLocator().getToolsService().requestPasswordReset(username);
+			passwordResetToken = WebUtil.getServiceLocator().getToolsService().requestPasswordReset(getPasswordResetAuthentication(), username);
 			passwordResetUsername = username;
 			passwordResetTimestamp = System.currentTimeMillis();
 			passwordResetCode = null;
@@ -1710,7 +1719,8 @@ public class SessionScopeBean implements FilterItemsStore {
 		}
 		clearAuthenticationFailedMessage();
 		try {
-			WebUtil.getServiceLocator().getToolsService().resetPassword(passwordResetUsername, passwordResetToken, passwordResetCode, newPassword);
+			WebUtil.getServiceLocator().getToolsService().resetPassword(getPasswordResetAuthentication(), passwordResetUsername, passwordResetToken, passwordResetCode,
+					newPassword);
 			resetLogin();
 			auth.setUsername(passwordResetUsername);
 			passwordResetToken = null;
