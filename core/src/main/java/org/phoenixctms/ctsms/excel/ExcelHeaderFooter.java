@@ -15,11 +15,7 @@ public class ExcelHeaderFooter {
 
 	public static class Part {
 
-		private final StringBuilder text;
-
-		private Part(String text) {
-			this.text = new StringBuilder(text != null ? text : "");
-		}
+		private final StringBuilder text = new StringBuilder();
 
 		public Part append(String s) {
 			if (s != null) {
@@ -46,13 +42,13 @@ public class ExcelHeaderFooter {
 			return text.length() > 0 ? text.length() + PART_CODE_LENGTH : 0;
 		}
 
-		private void removeLast() {
-			int last = 0;
+		private void clip(int maxLength) {
+			int length = 0;
 			Matcher token = TOKEN.matcher(text);
-			while (token.find()) {
-				last = token.start();
+			while (token.find() && token.end() <= maxLength) {
+				length = token.end();
 			}
-			text.setLength(last);
+			text.setLength(length);
 		}
 
 		private String toString(String partCode) {
@@ -65,21 +61,44 @@ public class ExcelHeaderFooter {
 	private final static Pattern TOKEN = Pattern.compile("&\"[^\"]*\"|&K(?:[0-9A-Fa-f]{6}|[0-9]{2}[+-][0-9]{3})|&[0-9]{1,3}|&.|.", Pattern.DOTALL);
 	private final static int PART_CODE_LENGTH = 2; // &L, &C, &R
 	private final HeaderFooter headerFooter;
-	private final Part left;
-	private final Part centre;
-	private final Part right;
+	private final Part left = new Part();
+	private final Part centre = new Part();
+	private final Part right = new Part();
 
 	public ExcelHeaderFooter(HeaderFooter headerFooter) {
 		this.headerFooter = headerFooter;
-		left = new Part(headerFooter.getLeft());
-		centre = new Part(headerFooter.getCenter());
-		right = new Part(headerFooter.getRight());
+		// not by the getters of poi: they take the &C of an escaped &&C as the centre part
+		CTHeaderFooter xml = ((XSSFHeaderFooter) headerFooter).getHeaderFooter();
+		String text = headerFooter instanceof Header ? xml.getOddHeader() : xml.getOddFooter();
+		Part part = centre; // of a text without a part code
+		Matcher token = TOKEN.matcher(text != null ? text : "");
+		while (token.find()) {
+			switch (token.group()) {
+				case "&L":
+					part = left;
+					break;
+				case "&C":
+					part = centre;
+					break;
+				case "&R":
+					part = right;
+					break;
+				default:
+					part.text.append(token.group());
+					break;
+			}
+		}
 	}
 
 	public void apply() {
-		while (left.length() + centre.length() + right.length() > MAX_LENGTH) {
-			Part longest = left.length() >= right.length() ? left : right;
-			(centre.length() > longest.length() ? centre : longest).removeLast();
+		if (left.length() + centre.length() + right.length() > MAX_LENGTH) { // the longest parts are cut to the same length
+			int maxLength = MAX_LENGTH;
+			while (Math.min(left.length(), maxLength) + Math.min(centre.length(), maxLength) + Math.min(right.length(), maxLength) > MAX_LENGTH) {
+				maxLength--;
+			}
+			left.clip(maxLength - PART_CODE_LENGTH);
+			centre.clip(maxLength - PART_CODE_LENGTH);
+			right.clip(maxLength - PART_CODE_LENGTH);
 		}
 		// at once: the setters of poi read the parts written before again, and take the &C of an escaped &&C as the centre part
 		String text = left.toString("&L") + centre.toString("&C") + right.toString("&R");

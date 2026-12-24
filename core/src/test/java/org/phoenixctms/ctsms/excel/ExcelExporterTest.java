@@ -34,6 +34,7 @@ import org.apache.poi.xssf.usermodel.XSSFFont;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.phoenixctms.ctsms.enumeration.Color;
+import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTHeaderFooter;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -366,6 +367,23 @@ public class ExcelExporterTest {
 		new ExcelHeaderFooter(sheet.getHeader()).apply();
 		header = sheet.getCTWorksheet().getHeaderFooter().getOddHeader();
 		Assert.assertTrue(header.length() <= 255 && header.matches("&La+(&KFF0000)?&Cb+&Rc+"), header);
+	}
+
+	@Test
+	public void headerOfTemplate() throws Exception {
+		XSSFSheet sheet = new XSSFWorkbook().createSheet();
+		CTHeaderFooter xml = sheet.getCTWorksheet().addNewHeaderFooter();
+		xml.setOddHeader("&LR&&C Dept&C&\"Arial,Italic\"&12 Title&RPage &P");
+		ExcelHeaderFooter header = new ExcelHeaderFooter(sheet.getHeader());
+		header.getLeft().append(" Trial A");
+		header.apply();
+		Assert.assertEquals(xml.getOddHeader(), "&LR&&C Dept Trial A&C&\"Arial,Italic\"&12 Title&RPage &P");
+		long start = System.currentTimeMillis();
+		header.getRight().append(String.join("", Collections.nCopies(100000, "calendar & ")));
+		header.apply();
+		Assert.assertTrue(System.currentTimeMillis() - start < 2000);
+		Assert.assertTrue(xml.getOddHeader().length() <= 255 && xml.getOddHeader().length() > 250, xml.getOddHeader());
+		Assert.assertTrue(xml.getOddHeader().startsWith("&LR&&C Dept Trial A&C&\"Arial,Italic\"&12 Title&RPage &Pcalendar && "), xml.getOddHeader());
 	}
 
 	@Test
