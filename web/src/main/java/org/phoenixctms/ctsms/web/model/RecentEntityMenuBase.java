@@ -32,6 +32,8 @@ import org.primefaces.model.MenuModel;
 public abstract class RecentEntityMenuBase {
 
 	protected final static String PORTAL_MENU_ITEM_ID_PREFIX = "portalMenuItem_";
+	protected final static String SEARCH_MENU_ITEM_ID_PREFIX = "searchMenuItem_";
+	protected final static String NEW_ENTITY_MENU_ITEM_ID_PREFIX = "newEntityMenuItem_";
 	protected final static String ENTITY_HOME_MENU_ITEM_PREFIX = "entityHomeMenuItem_";
 
 	private static void findMenuItems(List<UIComponent> children, LinkedHashMap<String, MenuItem> menuItems) {
@@ -74,6 +76,13 @@ public abstract class RecentEntityMenuBase {
 		return new ArrayList<MenuItem>(menuItems.values());
 	}
 
+	/**
+	 * The search and new entity menu items, which every module has.
+	 */
+	public static boolean isMainMenuItem(MenuItem menuItem) {
+		return menuItem.getId().startsWith(SEARCH_MENU_ITEM_ID_PREFIX) || menuItem.getId().startsWith(NEW_ENTITY_MENU_ITEM_ID_PREFIX);
+	}
+
 	protected abstract void addMenuItems(SessionScopeBean sessionScopeBean, MenuModel entityModel);
 
 	protected final void addNewEntityMenuItem(MenuModel entityModel) {
@@ -84,7 +93,7 @@ public abstract class RecentEntityMenuBase {
 			newEntityMenuItem.setIcon(WebUtil.MENUBAR_ICON_STYLECLASS + " ctsms-icon-new");
 			newEntityMenuItem.setOnclick(getOpenNewEntityJsName());
 			newEntityMenuItem.setUrl("#");
-			newEntityMenuItem.setId("newEntityMenuItem_" + moduleValue);
+			newEntityMenuItem.setId(NEW_ENTITY_MENU_ITEM_ID_PREFIX + moduleValue);
 			entityModel.addMenuItem(newEntityMenuItem);
 		}
 	}

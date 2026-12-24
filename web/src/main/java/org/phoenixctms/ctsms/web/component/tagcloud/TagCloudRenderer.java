@@ -30,7 +30,8 @@ import org.primefaces.renderkit.CoreRenderer;
 		@ResourceDependency(library = "primefaces", name = "primefaces.css"),
 		@ResourceDependency(library = "css", name = "tagCloud.min.css"),
 		@ResourceDependency(library = "primefaces", name = "jquery/jquery.js"),
-		@ResourceDependency(library = "primefaces", name = "primefaces.js")
+		@ResourceDependency(library = "primefaces", name = "primefaces.js"),
+		@ResourceDependency(library = "js", name = "tagCloud.min.js")
 })
 @FacesRenderer(componentFamily = "javax.faces.Output", rendererType = "ctsms.TagCloud")
 public class TagCloudRenderer extends CoreRenderer {
@@ -54,18 +55,34 @@ public class TagCloudRenderer extends CoreRenderer {
 		if (style != null) {
 			writer.writeAttribute("style", style, "style");
 		}
-		writer.startElement("ul", null);
-		for (TagCloudItem item : model.getTags()) {
-			writer.startElement("li", null);
-			writer.writeAttribute("class", "ctsms-tagcloud-strength-" + item.getStrength(), null);
-			String onclick = item.getOnclick();
-			if (onclick != null && onclick.length() > 0) {
-				writer.writeAttribute("onclick", onclick, null);
+		if (model.getTags().isEmpty()) {
+			String emptyMessage = tagCloud.getEmptyMessage();
+			if (emptyMessage != null && emptyMessage.length() > 0) {
+				writer.startElement("div", null);
+				writer.writeAttribute("class", "ctsms-tagcloud-empty", null);
+				writer.writeText(emptyMessage, null);
+				writer.endElement("div");
 			}
-			writer.writeText(item.getLabel(), null);
-			writer.endElement("li");
+		} else {
+			writer.startElement("ul", null);
+			for (TagCloudItem item : model.getTags()) {
+				writer.startElement("li", null);
+				writer.writeAttribute("class", "ctsms-tagcloud-strength-" + item.getStrength(), null);
+				writer.writeAttribute("data-strength", Integer.toString(item.getStrength()), null);
+				writer.startElement("a", null);
+				writer.writeAttribute("href", "#", null);
+				String title = item.getTitle();
+				if (title != null && title.length() > 0) {
+					writer.writeAttribute("title", title, null);
+				}
+				String onclick = item.getOnclick();
+				writer.writeAttribute("onclick", (onclick != null && onclick.length() > 0 ? onclick + ";" : "") + "return false;", null);
+				writer.writeText(item.getLabel(), null);
+				writer.endElement("a");
+				writer.endElement("li");
+			}
+			writer.endElement("ul");
 		}
-		writer.endElement("ul");
 		writer.endElement("div");
 	}
 
@@ -76,6 +93,7 @@ public class TagCloudRenderer extends CoreRenderer {
 		writer.write("PrimeFaces.cw('TagCloud','" + tagCloud.resolveWidgetVar() + "',{");
 		writer.write("id:'" + clientId + "'");
 		writer.write("});");
+		writer.write("TagCloudLayout.init('" + clientId + "');");
 		endScript(writer);
 	}
 }
