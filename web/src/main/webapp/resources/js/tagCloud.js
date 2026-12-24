@@ -14,14 +14,15 @@ var TagCloudLayout = (function() {
 	var NARROW_WIDTH = 0.48; // of the box, two long tags fit side by side
 	var MIN_FONT_SIZE = 11; // px
 	var MAX_FONT_SIZE = 28;
-	var WEIGHTS = [ 900, 700, 600, 600, 400, 400, 300 ]; // from the most to the least active tag
+	var WEIGHTS = [ 700, 600, 600, 400, 400, 400, 300 ]; // from the most to the least active tag
 	var MAX_AGE_REDUCTION = 0.3; // of the font size, among equally active tags the recent ones are larger
 	var BOX_PADDING = 4;
-	var GAP = 2;
-	var LINE_TRIM = 0.22; // of the line height, the empty space above and below the letters
+	var GAP = 1;
+	var LINE_TRIM = 0.33; // of the line height, the empty space above and below the letters
 	var MAX_TURNED_HEIGHT = 0.7; // of the box
 	var TURNED_SHARE = 0.4;
-	var ARRANGEMENTS = 24; // tried per scale
+	var DENSITY_WEIGHT = 8; // tags close together against a better mix
+	var ARRANGEMENTS = 28; // tried per scale
 	var MIX_SCALES = 3; // number of fitting scales to compare
 	var SCALE_WEIGHT = 5; // a larger font against a better mix
 	var ELLIPSIS = '...';
@@ -164,7 +165,9 @@ var TagCloudLayout = (function() {
 		});
 		var turned = 0;
 		var inside = 0;
+		var area = 0;
 		places.forEach(function(p) {
+			area += p.w * p.h;
 			if (p.angle) {
 				turned++;
 				// other tags on both sides
@@ -176,7 +179,8 @@ var TagCloudLayout = (function() {
 			}
 		});
 		var offCenter = Math.abs(left + right - width) / width + Math.abs(top + bottom - height) / height;
-		return 2 * Math.min(inside, 3) + Math.min(turned, places.length / 3) - (right - left) * (bottom - top) / (width * height) - 2 * offCenter;
+		return 2 * Math.min(inside, 3) + Math.min(turned, places.length / 3)
+				+ DENSITY_WEIGHT * area / ((right - left) * (bottom - top)) - 2 * offCenter;
 	}
 
 	function apply(tags, places) {
