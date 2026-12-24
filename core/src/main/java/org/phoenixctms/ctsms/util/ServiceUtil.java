@@ -2570,6 +2570,10 @@ public final class ServiceUtil {
 						journalEntryDao);
 			}
 		}
+		// last: the authenticator secret and the key pairs were taken over from it
+		if (lastPassword != null && CryptoUtil.clearFormerPassword(lastPassword)) {
+			passwordDao.update(lastPassword);
+		}
 		return password;
 	}
 

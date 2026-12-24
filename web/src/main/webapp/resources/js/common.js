@@ -2276,7 +2276,7 @@ jQuery(document).on("mouseout mouseup keyup", "fieldset.ctsms-input-unsaved-trac
 jQuery(document).on("click", "td.ctsms-sidepanel-column .ctsms-sidepanel > .ui-panel-titlebar", function(e) {
 	var column = jQuery(this).closest("td.ctsms-sidepanel-column");
 	if (column.hasClass("ctsms-sidepanel-collapsed") || jQuery(e.target).closest(".ctsms-sidepanel-toggler").length > 0) {
-		column.toggleClass("ctsms-sidepanel-collapsed");
+		column.toggleClass("ctsms-sidepanel-collapsed").trigger("sidepaneltoggle");
 		return false;
 	}
 });

@@ -1,71 +1,124 @@
 .ctsms-tagcloud {
 	width: 100%;
 	margin-bottom: 3px;
-	min-height: 80px;
+	min-height: 120px;
+}
+
+.ctsms-tagcloud ul {
+	margin: 0.6em;
+}
+
+/* a tag wider than the box is cut with an ellipsis, the full name is in the tooltip */
+.ctsms-tagcloud ul li {
+	max-width: 100%;
+	box-sizing: border-box;
+	margin: 1px 4px;
+	padding: 1px;
+	vertical-align: middle;
+}
+
+.ctsms-tagcloud ul li a {
+	display: block;
+	padding: 0 2px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ctsms-tagcloud ul li a:focus {
+	outline: 1px dotted;
+	outline-offset: -1px;
+}
+
+/* shades by opacity, so that they work with dark themes too; the lightest still has enough contrast */
+.ctsms-tagcloud ul li:nth-child(3n+2) a {
+	opacity: 0.8;
+}
+
+.ctsms-tagcloud ul li:nth-child(3n) a {
+	opacity: 0.63;
+}
+
+/* thin letters look lighter by themselves */
+.ctsms-tagcloud ul li.ctsms-tagcloud-light a {
+	opacity: 0.85;
+}
+
+.ctsms-tagcloud ul li a:hover,
+.ctsms-tagcloud ul li a:focus {
+	opacity: 1;
+}
+
+/* the word cloud: tagCloud.js sets the places */
+.ctsms-tagcloud-packed {
+	position: relative;
+	overflow: hidden;
+}
+
+/* fonts with more weights than normal and bold */
+.ctsms-tagcloud-packed ul {
+	font-family: "Segoe UI", "Helvetica Neue", Roboto, "Noto Sans", Arial, sans-serif;
+	margin: 0;
+	padding: 0;
+}
+
+.ctsms-tagcloud-packed ul li {
+	position: absolute;
+	margin: 0;
+	padding: 0;
+	line-height: 1.35;
+}
+
+.ctsms-tagcloud-packed ul li a {
+	padding: 0 1px;
+}
+
+.ctsms-tagcloud-empty {
+	padding: 1.5em 0.6em;
+	text-align: center;
+	color: #767676;
 }
 
 .ctsms-tagcloud-strength-0 {
-	cursor: pointer;
-	font-size: 70%;
-	padding: 1px !important;
+	font-size: 110%;
 }
 
 .ctsms-tagcloud-strength-1 {
-	cursor: pointer;
-	font-size: 75%;
-	padding: 1px !important;
+	font-size: 124%;
 }
 
 .ctsms-tagcloud-strength-2 {
-	cursor: pointer;
-	font-size: 90%;
-	padding: 1px !important;
+	font-size: 138%;
 }
 
 .ctsms-tagcloud-strength-3 {
-	cursor: pointer;
-	font-size: 105%;
-	padding: 1px !important;
+	font-size: 152%;
 }
 
 .ctsms-tagcloud-strength-4 {
-	cursor: pointer;
-	font-size: 120%;
-	padding: 1px !important;
+	font-size: 166%;
 }
 
 .ctsms-tagcloud-strength-5 {
-	cursor: pointer;
-	font-size: 135%;
-	padding: 1px !important;
+	font-size: 180%;
 }
 
 .ctsms-tagcloud-strength-6 {
-	cursor: pointer;
-	font-size: 150%;
-	padding: 1px !important;
+	font-size: 194%;
 }
 
 .ctsms-tagcloud-strength-7 {
-	cursor: pointer;
-	font-size: 165%;
-	padding: 1px !important;
+	font-size: 208%;
 }
 
 .ctsms-tagcloud-strength-8 {
-	cursor: pointer;
-	font-size: 180%;
-	padding: 1px !important;
+	font-size: 222%;
 }
 
 .ctsms-tagcloud-strength-9 {
-	cursor: pointer;
-	font-size: 195%;
-	padding: 1px !important;
+	font-size: 236%;
 }
 
 .ctsms-tagcloud-strength-10 {
-	cursor: pointer;
-	font-size: 210%;
-	padding: 1px !important;
+	font-size: 250%;
 }

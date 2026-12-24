@@ -1,6 +1,5 @@
 package org.phoenixctms.ctsms.web.model.shared;
 
-import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -20,29 +19,26 @@ import org.phoenixctms.ctsms.web.component.tagcloud.DefaultTagCloudModel;
 import org.phoenixctms.ctsms.web.component.tagcloud.TagCloudItem;
 import org.phoenixctms.ctsms.web.model.RecentEntityMenuBase;
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
-import org.phoenixctms.ctsms.web.util.GetParamNames;
+import org.phoenixctms.ctsms.web.util.MessageCodes;
+import org.phoenixctms.ctsms.web.util.Messages;
 import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
 import org.phoenixctms.ctsms.web.util.Settings.Bundle;
-import org.phoenixctms.ctsms.web.util.Urls;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 import org.primefaces.component.menuitem.MenuItem;
 
 public class PortalModuleItem {
 
-	private static String getEntityUrl(Urls entityUrl, GetParamNames idParameter, long idValue) {
-		StringBuilder url = new StringBuilder(entityUrl.toString());
-		url.append("?");
-		url.append(idParameter);
-		url.append("=");
-		url.append(idValue);
-		return url.toString();
+	private static String getOpenEntityJsCall(String jsName, long id) {
+		return jsName + "(" + Long.toString(id) + ")";
 	}
 
 	private String label;
 	private String icon;
 	private String description;
 	private ArrayList<RecentEntityMenuBase> menus;
+	private ArrayList<MenuItem> mainMenuItems;
+	private ArrayList<MenuItem> menuItems;
 	private String onClick;
 	private DefaultTagCloudModel tagModel;
 	private JournalModule module;
@@ -66,12 +62,31 @@ public class PortalModuleItem {
 		return icon;
 	}
 
+	/**
+	 * Identifies the module in the list of collapsed tiles the browser keeps (portalTiles.js).
+	 */
+	public String getKey() {
+		return module.name();
+	}
+
 	public String getLabel() {
 		return label;
 	}
 
+	/**
+	 * The search and new entity links.
+	 */
+	public List<MenuItem> getMainMenuItems() {
+		initMenuItems();
+		return mainMenuItems;
+	}
+
+	/**
+	 * The other links of the module.
+	 */
 	public List<MenuItem> getMenuItems() {
-		return RecentEntityMenuBase.getMenuItems(menus);
+		initMenuItems();
+		return menuItems;
 	}
 
 	public String getOnClick() {
@@ -80,6 +95,18 @@ public class PortalModuleItem {
 
 	public DefaultTagCloudModel getTagModel() {
 		return tagModel;
+	}
+
+	private void initMenuItems() {
+		if (menuItems == null) {
+			mainMenuItems = new ArrayList<MenuItem>();
+			menuItems = new ArrayList<MenuItem>();
+			Iterator<MenuItem> it = RecentEntityMenuBase.getMenuItems(menus).iterator();
+			while (it.hasNext()) {
+				MenuItem menuItem = it.next();
+				(RecentEntityMenuBase.isMainMenuItem(menuItem) ? mainMenuItems : menuItems).add(menuItem);
+			}
+		}
 	}
 
 	public void updateTagModel() {
@@ -103,93 +130,60 @@ public class PortalModuleItem {
 			int labelLength = Settings.getInt(SettingCodes.TAG_CLOUD_ITEM_LABEL_LENGTH, Bundle.SETTINGS, DefaultSettings.TAG_CLOUD_ITEM_LABEL_LENGTH);
 			while (activityTagsIt.hasNext()) {
 				ActivityTagVO activityTag = activityTagsIt.next();
-				JournalEntryOutVO journalEntry = activityTag.getJournalEntry();
-				DefaultTagCloudItem tagCloudItem = new DefaultTagCloudItem();
 				Long count = activityTag.getCount();
+				if (count == null || count <= 0) {
+					continue;
+				}
+				JournalEntryOutVO journalEntry = activityTag.getJournalEntry();
+				String name;
+				String onclick;
 				switch (module) {
 					case INVENTORY_JOURNAL:
-						if (count != null && count > 0) {
-							tagCloudItem.setLabel(CommonUtil.clipString(CommonUtil.inventoryOutVOToString(journalEntry.getInventory()), labelLength, CommonUtil.DEFAULT_ELLIPSIS,
-									EllipsisPlacement.TRAILING));
-							tagCloudItem.setOnclick(MessageFormat.format("openInventory({0})", Long.toString(journalEntry.getInventory().getId())));
-							tagModel.addTag(tagCloudItem);
-							maxCount = (maxCount == null ? activityTag.getCount() : Math.max(maxCount, count));
-							tagCloudItem.setStrength(CommonUtil.safeLongToInt(count));
-						}
+						name = CommonUtil.inventoryOutVOToString(journalEntry.getInventory());
+						onclick = getOpenEntityJsCall("openInventory", journalEntry.getInventory().getId());
 						break;
 					case STAFF_JOURNAL:
-						if (count != null && count > 0) {
-							tagCloudItem.setLabel(CommonUtil.clipString(CommonUtil.staffOutVOToString(journalEntry.getStaff()), labelLength, CommonUtil.DEFAULT_ELLIPSIS,
-									EllipsisPlacement.TRAILING));
-							tagCloudItem.setOnclick(MessageFormat.format("openStaff({0})", Long.toString(journalEntry.getStaff().getId())));
-							tagModel.addTag(tagCloudItem);
-							maxCount = (maxCount == null ? activityTag.getCount() : Math.max(maxCount, count));
-							tagCloudItem.setStrength(CommonUtil.safeLongToInt(count));
-						}
+						name = CommonUtil.staffOutVOToString(journalEntry.getStaff());
+						onclick = getOpenEntityJsCall("openStaff", journalEntry.getStaff().getId());
 						break;
 					case COURSE_JOURNAL:
-						if (count != null && count > 0) {
-							tagCloudItem.setLabel(CommonUtil.clipString(CommonUtil.courseOutVOToString(journalEntry.getCourse()), labelLength, CommonUtil.DEFAULT_ELLIPSIS,
-									EllipsisPlacement.TRAILING));
-							tagCloudItem.setOnclick(MessageFormat.format("openCourse({0})", Long.toString(journalEntry.getCourse().getId())));
-							tagModel.addTag(tagCloudItem);
-							maxCount = (maxCount == null ? activityTag.getCount() : Math.max(maxCount, count));
-							tagCloudItem.setStrength(CommonUtil.safeLongToInt(count));
-						}
+						name = CommonUtil.courseOutVOToString(journalEntry.getCourse());
+						onclick = getOpenEntityJsCall("openCourse", journalEntry.getCourse().getId());
 						break;
 					case TRIAL_JOURNAL:
-						if (count != null && count > 0) {
-							tagCloudItem.setLabel(CommonUtil.clipString(CommonUtil.trialOutVOToString(journalEntry.getTrial()), labelLength, CommonUtil.DEFAULT_ELLIPSIS,
-									EllipsisPlacement.TRAILING));
-							tagCloudItem.setOnclick(MessageFormat.format("openTrial({0})", Long.toString(journalEntry.getTrial().getId())));
-							tagModel.addTag(tagCloudItem);
-							maxCount = (maxCount == null ? activityTag.getCount() : Math.max(maxCount, count));
-							tagCloudItem.setStrength(CommonUtil.safeLongToInt(count));
-						}
+						name = CommonUtil.trialOutVOToString(journalEntry.getTrial());
+						onclick = getOpenEntityJsCall("openTrial", journalEntry.getTrial().getId());
 						break;
 					case PROBAND_JOURNAL:
-						if (count != null && count > 0) {
-							tagCloudItem.setLabel(CommonUtil.clipString(CommonUtil.probandOutVOToString(journalEntry.getProband()), labelLength, CommonUtil.DEFAULT_ELLIPSIS,
-									EllipsisPlacement.TRAILING));
-							tagCloudItem.setOnclick(MessageFormat.format("openProband({0})", Long.toString(journalEntry.getProband().getId())));
-							tagModel.addTag(tagCloudItem);
-							maxCount = (maxCount == null ? activityTag.getCount() : Math.max(maxCount, count));
-							tagCloudItem.setStrength(CommonUtil.safeLongToInt(count));
-						}
+						name = CommonUtil.probandOutVOToString(journalEntry.getProband());
+						onclick = getOpenEntityJsCall("openProband", journalEntry.getProband().getId());
 						break;
 					case USER_JOURNAL:
-						if (count != null && count > 0) {
-							tagCloudItem.setLabel(CommonUtil.clipString(CommonUtil.userOutVOToString(journalEntry.getUser()), labelLength, CommonUtil.DEFAULT_ELLIPSIS,
-									EllipsisPlacement.TRAILING));
-							tagCloudItem.setOnclick(MessageFormat.format("openUser({0})", Long.toString(journalEntry.getUser().getId())));
-							tagModel.addTag(tagCloudItem);
-							maxCount = (maxCount == null ? activityTag.getCount() : Math.max(maxCount, count));
-							tagCloudItem.setStrength(CommonUtil.safeLongToInt(count));
-						}
+						name = CommonUtil.userOutVOToString(journalEntry.getUser());
+						onclick = getOpenEntityJsCall("openUser", journalEntry.getUser().getId());
 						break;
 					case INPUT_FIELD_JOURNAL:
-						if (count != null && count > 0) {
-							tagCloudItem.setLabel(CommonUtil.clipString(CommonUtil.inputFieldOutVOToString(journalEntry.getInputField()), labelLength, CommonUtil.DEFAULT_ELLIPSIS,
-									EllipsisPlacement.TRAILING));
-							tagCloudItem.setOnclick(MessageFormat.format("openInputField({0})", Long.toString(journalEntry.getInputField().getId())));
-							tagModel.addTag(tagCloudItem);
-							maxCount = (maxCount == null ? activityTag.getCount() : Math.max(maxCount, count));
-							tagCloudItem.setStrength(CommonUtil.safeLongToInt(count));
-						}
+						name = CommonUtil.inputFieldOutVOToString(journalEntry.getInputField());
+						onclick = getOpenEntityJsCall("openInputField", journalEntry.getInputField().getId());
 						break;
 					case MASS_MAIL_JOURNAL:
-						if (count != null && count > 0) {
-							tagCloudItem.setLabel(CommonUtil.clipString(CommonUtil.massMailOutVOToString(journalEntry.getMassMail()), labelLength, CommonUtil.DEFAULT_ELLIPSIS,
-									EllipsisPlacement.TRAILING));
-							tagCloudItem.setOnclick(MessageFormat.format("openMassMail({0})", Long.toString(journalEntry.getMassMail().getId())));
-							tagModel.addTag(tagCloudItem);
-							maxCount = (maxCount == null ? activityTag.getCount() : Math.max(maxCount, count));
-							tagCloudItem.setStrength(CommonUtil.safeLongToInt(count));
-						}
+						name = CommonUtil.massMailOutVOToString(journalEntry.getMassMail());
+						onclick = getOpenEntityJsCall("openMassMail", journalEntry.getMassMail().getId());
+						break;
+					case DEPARTMENT_JOURNAL:
+						name = CommonUtil.departmentOutVOToString(journalEntry.getDepartment());
+						onclick = getOpenEntityJsCall("openDepartment", journalEntry.getDepartment().getId());
 						break;
 					default:
-						break;
+						continue;
 				}
+				DefaultTagCloudItem tagCloudItem = new DefaultTagCloudItem();
+				tagCloudItem.setLabel(CommonUtil.clipString(name, labelLength, CommonUtil.DEFAULT_ELLIPSIS, EllipsisPlacement.MID));
+				tagCloudItem.setTitle((name == null ? "" : name + "\n") + Messages.getMessage(MessageCodes.TAG_CLOUD_ITEM_COUNT, Long.toString(count)));
+				tagCloudItem.setOnclick(onclick);
+				tagCloudItem.setStrength(CommonUtil.safeLongToInt(count));
+				tagModel.addTag(tagCloudItem);
+				maxCount = (maxCount == null ? count : Math.max(maxCount, count));
 			}
 			if (maxCount != null && maxCount > 0) {
 				Iterator<TagCloudItem> tagsIt = tagModel.getTags().iterator();

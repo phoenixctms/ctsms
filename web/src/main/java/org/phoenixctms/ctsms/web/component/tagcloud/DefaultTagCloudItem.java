@@ -3,6 +3,7 @@ package org.phoenixctms.ctsms.web.component.tagcloud;
 public class DefaultTagCloudItem implements TagCloudItem {
 
 	private String label;
+	private String title;
 	private String onclick;
 	private int strength = 1;
 
@@ -25,6 +26,9 @@ public class DefaultTagCloudItem implements TagCloudItem {
 		}
 		final TagCloudItem other = (TagCloudItem) obj;
 		if ((this.label == null) ? (other.getLabel() != null) : !this.label.equals(other.getLabel())) {
+			return false;
+		}
+		if ((this.title == null) ? (other.getTitle() != null) : !this.title.equals(other.getTitle())) {
 			return false;
 		}
 		if ((this.onclick == null) ? (other.getOnclick() != null) : !this.onclick.equals(other.getOnclick())) {
@@ -52,9 +56,15 @@ public class DefaultTagCloudItem implements TagCloudItem {
 	}
 
 	@Override
+	public String getTitle() {
+		return title;
+	}
+
+	@Override
 	public int hashCode() {
 		int hash = 5;
 		hash = 73 * hash + (this.label != null ? this.label.hashCode() : 0);
+		hash = 73 * hash + (this.title != null ? this.title.hashCode() : 0);
 		hash = 73 * hash + (this.onclick != null ? this.onclick.hashCode() : 0);
 		hash = 73 * hash + this.strength;
 		return hash;
@@ -71,5 +81,9 @@ public class DefaultTagCloudItem implements TagCloudItem {
 	@Override
 	public void setStrength(int strength) {
 		this.strength = strength;
+	}
+
+	public void setTitle(String title) {
+		this.title = title;
 	}
 }

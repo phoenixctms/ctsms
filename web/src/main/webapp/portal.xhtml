@@ -68,6 +68,7 @@
 			</h:form>
 		</ui:define>
 		<ui:define name="content">
+			<h:outputScript name="portalTiles.min.js" library="js" target="head" />
 			<h:form id="portal_form">
 				<h:panelGrid columns="1" cellpadding="0"
 					styleClass="ctsms-content-panelgrid">
@@ -76,27 +77,48 @@
 						columns="5" styleClass="ctsms-portalitems-datagrid"
 						id="moduleitems">
 						<p:column>
-							<p:panel>
+							<p:panel styleClass="ctsms-sidepanel">
 								<f:facet name="header">
-									<h:outputText value="#{module.label}" />
+									<h:panelGroup>
+										<a href="#" role="button" class="ui-panel-titlebar-icon ui-corner-all ui-state-default ctsms-sidepanel-toggler"
+											data-module="#{module.key}" title="#{module.label}" aria-expanded="true"><span
+											class="ui-icon ui-icon-triangle-1-w ctsms-sidepanel-collapse-icon">&#160;</span><span
+											class="ui-icon ui-icon-triangle-1-e ctsms-sidepanel-expand-icon">&#160;</span></a>
+										<h:outputLink value="#" styleClass="ctsms-portalitem-title"
+											onclick="#{module.onClick};return false;">
+											<h:outputText value="#{module.label}" />
+										</h:outputLink>
+									</h:panelGroup>
 								</f:facet>
 								<h:panelGrid columns="2" cellpadding="0"
 									styleClass="ctsms-input-panelgrid"
 									columnClasses="ctsms-portalitemicon-column,ctsms-portalitemdescription-column">
 									<h:panelGroup>
-										<div class="ctsms-portalitem-icon #{module.icon}"
-											onclick="#{module.onClick};"></div>
+										<a href="#" class="ctsms-portalitem-icon #{module.icon}"
+											title="#{module.label}" aria-label="#{module.label}"
+											onclick="#{module.onClick};return false;"></a>
 									</h:panelGroup>
 									<h:panelGroup rendered="#{empty module.description}">
-										<ui:repeat value="#{module.menuItems}" var="menuItem"
-											varStatus="varStatus">
-											<h:outputText rendered="#{varStatus.index > 0}" value=" | " />
-											<h:outputLink value="#"
-												style="#{menuItem.icon.contains('ctsms-menu-bold') ? 'font-weight:bold;' : ''}"
-												onclick="#{menuItem.onclick}">
-												<h:outputText value="#{menuItem.value}" />
-											</h:outputLink>
-										</ui:repeat>
+										<h:panelGroup layout="block" styleClass="ctsms-portalitem-links ctsms-portalitem-mainlinks"
+											rendered="#{!empty module.mainMenuItems}">
+											<ui:repeat value="#{module.mainMenuItems}" var="menuItem"
+												varStatus="varStatus">
+												<h:outputLink value="#"
+													onclick="#{menuItem.onclick};return false;">
+													<h:outputText value="#{menuItem.value}" />
+												</h:outputLink><h:outputText rendered="#{!varStatus.last}" value="&#160;| " />
+											</ui:repeat>
+										</h:panelGroup>
+										<h:panelGroup layout="block" styleClass="ctsms-portalitem-links"
+											rendered="#{!empty module.menuItems}">
+											<ui:repeat value="#{module.menuItems}" var="menuItem"
+												varStatus="varStatus">
+												<h:outputLink value="#"
+													onclick="#{menuItem.onclick};return false;">
+													<h:outputText value="#{menuItem.value}" />
+												</h:outputLink><h:outputText rendered="#{!varStatus.last}" value="&#160;| " />
+											</ui:repeat>
+										</h:panelGroup>
 									</h:panelGroup>
 									<ui:include
 										src="/META-INF/includes/shared/multiLineOutputText.xhtml">
@@ -107,10 +129,14 @@
 									</ui:include>
 								</h:panelGrid>
 								<ctsms:tagCloud styleClass="ctsms-tagcloud"
+									emptyMessage="#{labels.tag_cloud_empty_message}"
 									model="#{module.tagModel}" />
 							</p:panel>
 						</p:column>
 					</p:dataGrid>
+					<script type="text/javascript">
+						PortalTiles.init('portal_form:moduleitems', '#{sessionScopeBean.inheritedUser.id}');
+					</script>
 					<p:dataTable styleClass="ctsms-datatable" lazy="true" rows="5"
 						paginator="true"
 						paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
