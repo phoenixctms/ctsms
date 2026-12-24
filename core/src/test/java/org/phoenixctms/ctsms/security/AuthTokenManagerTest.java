@@ -41,6 +41,9 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.CompressionCodec;
+import io.jsonwebtoken.CompressionCodecs;
+import io.jsonwebtoken.Header;
 import io.jsonwebtoken.JwtBuilder;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
@@ -251,6 +254,26 @@ public class AuthTokenManagerTest {
 		assertRefused(forge(password).signWith(CryptoUtil.createTokenSignatureKey(other.getTokenKey()), SignatureAlgorithm.HS256).compact(), null);
 		// expired
 		assertRefused(issue(password, null, -1l), null);
+	}
+
+	/**
+	 * A small JWT can be of any size decompressed: not even one with a passing signature is.
+	 */
+	@Test
+	public void testCompressedJwtsAreRefused() throws Exception {
+		java.security.Key signatureKey = CryptoUtil.createTokenSignatureKey(password.getTokenKey());
+		for (CompressionCodec codec : new CompressionCodec[] { CompressionCodecs.DEFLATE, CompressionCodecs.GZIP }) {
+			// the claims cannot be read without decompressing them
+			assertRefused(forge(password).setAudience(CommonUtil.QUERY_TEXT_REALM).compressWith(codec).signWith(signatureKey, SignatureAlgorithm.HS256).compact(),
+					"not a JWT of this format");
+			// readable claims, but the header says compressed: refused by the parser, before the signature is checked
+			String jwt = forge(password).setAudience(CommonUtil.QUERY_TEXT_REALM).setHeaderParam(Header.COMPRESSION_ALGORITHM, codec.getAlgorithmName())
+					.signWith(signatureKey, SignatureAlgorithm.HS256).compact();
+			assertRefused(jwt, "compressed");
+			assertRefused(jwt.substring(0, jwt.lastIndexOf('.') + 1) + "x", "compressed");
+		}
+		// the same one without the header is fine
+		authTokenManager.verify(forge(password).setAudience(CommonUtil.QUERY_TEXT_REALM).signWith(signatureKey, SignatureAlgorithm.HS256).compact());
 	}
 
 	@Test
