@@ -1,13 +1,9 @@
 package org.phoenixctms.ctsms.fileprocessors.xls;
 
 import java.util.HashSet;
-import java.util.Locale;
 
 import org.phoenixctms.ctsms.fileprocessors.ProcessorJobOutput;
 import org.phoenixctms.ctsms.util.CommonUtil;
-
-import jxl.Cell;
-import jxl.WorkbookSettings;
 
 public abstract class RowProcessor {
 
@@ -80,18 +76,6 @@ public abstract class RowProcessor {
 		return trimValues;
 	}
 
-	public WorkbookSettings getWorkbookSettings(String encoding) {
-		WorkbookSettings workbookSettings = new WorkbookSettings();
-		workbookSettings.setLocale(Locale.getDefault());
-		if (!CommonUtil.isEmptyString(encoding)) {
-			jobOutput.println("using " + encoding + " encoding");
-			workbookSettings.setEncoding(encoding);
-		} else {
-			workbookSettings.setEncoding(CommonUtil.XLS_ENCODING);
-		}
-		return workbookSettings;
-	}
-
 	public void init() throws Throwable {
 		dupeCheck.clear();
 	}
@@ -100,48 +84,48 @@ public abstract class RowProcessor {
 
 	public abstract void postProcess() throws Exception;
 
-	public final boolean processHeaderRow(Cell[] row) throws Throwable {
-		if (row != null && row.length > 0) {
-			String[] values = new String[row.length];
-			for (int i = 0; i < row.length; i++) {
-				String value = "";
-				if (row[i] != null) {
-					value = row[i].getContents();
-					if (value != null) {
-						value = trimValues ? value.trim() : value;
+	private String trim(String value) {
+		return trimValues && value != null ? value.trim() : value;
+	}
+
+	/**
+	 * @return the values of the cells, those from a comment on are empty
+	 */
+	private String[] getValues(String[] cells) {
+		boolean commented = false;
+		String[] values = new String[cells.length];
+		for (int i = 0; i < cells.length; i++) {
+			String value = "";
+			if (cells[i] != null && !commented) {
+				value = cells[i];
+				if (useComments && (acceptCommentsIndex == null || acceptCommentsIndex == i)) {
+					int commentPos = value.indexOf(commentChar);
+					if (commentPos >= 0) {
+						value = value.substring(0, commentPos);
+						commented = true;
 					}
 				}
-				values[i] = value;
+				value = trim(value);
+			}
+			values[i] = value;
+		}
+		return values;
+	}
+
+	public final boolean processHeaderCells(String[] cells) throws Throwable {
+		if (cells != null && cells.length > 0) {
+			String[] values = new String[cells.length];
+			for (int i = 0; i < cells.length; i++) {
+				values[i] = cells[i] != null ? trim(cells[i]) : "";
 			}
 			return processHeaderRow(values);
 		}
 		return false;
 	}
 
-	public final int processRow(Cell[] row, long rowNumber) throws Throwable {
-		if (row != null && row.length > 0) {
-			boolean commented = false;
-			String[] values = new String[row.length];
-			for (int i = 0; i < row.length; i++) {
-				String value = "";
-				if (row[i] != null && !commented) {
-					value = row[i].getContents();
-					if (value != null) {
-						if (useComments && (acceptCommentsIndex == null || acceptCommentsIndex == i)) {
-							int commentPos = value.indexOf(commentChar);
-							if (commentPos >= 0) {
-								value = trimValues ? value.substring(0, commentPos).trim() : value.substring(0, commentPos);
-								commented = true;
-							} else {
-								value = trimValues ? value.trim() : value;
-							}
-						} else {
-							value = trimValues ? value.trim() : value;
-						}
-					}
-				}
-				values[i] = value;
-			}
+	public final int processCells(String[] cells, long rowNumber) throws Throwable {
+		if (cells != null && cells.length > 0) {
+			String[] values = getValues(cells);
 			if (testNotNullRowFields(values, rowNumber)) {
 				if (multipleInsert || (!filterDupes || dupeCheck.add(lineHashCode(values)))) {
 					return processRow(values, rowNumber);
@@ -156,31 +140,9 @@ public abstract class RowProcessor {
 
 	protected abstract int processRow(String[] values, long rowNumber) throws Throwable;
 
-	public final boolean preCheck(Cell[] row) throws Throwable {
-		if (row != null && row.length > 0) {
-			boolean commented = false;
-			String[] values = new String[row.length];
-			for (int i = 0; i < row.length; i++) {
-				String value = "";
-				if (row[i] != null && !commented) {
-					value = row[i].getContents();
-					if (value != null) {
-						if (useComments && (acceptCommentsIndex == null || acceptCommentsIndex == i)) {
-							int commentPos = value.indexOf(commentChar);
-							if (commentPos >= 0) {
-								value = trimValues ? value.substring(0, commentPos).trim() : value.substring(0, commentPos);
-								commented = true;
-							} else {
-								value = trimValues ? value.trim() : value;
-							}
-						} else {
-							value = trimValues ? value.trim() : value;
-						}
-					}
-				}
-				values[i] = value;
-			}
-			return preCheck(values);
+	public final boolean preCheckCells(String[] cells) throws Throwable {
+		if (cells != null && cells.length > 0) {
+			return preCheck(getValues(cells));
 		}
 		return true;
 	}

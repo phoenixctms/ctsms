@@ -5,18 +5,16 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.phoenixctms.ctsms.fileprocessors.ProcessorJobOutput;
 import org.phoenixctms.ctsms.util.CommonUtil;
-
-import jxl.Workbook;
-import jxl.WorkbookSettings;
-import jxl.write.WritableWorkbook;
 
 public abstract class XlsExporterBase {
 
 	protected ProcessorJobOutput jobOutput;
 
-	private static final String DEFAULT_XLS_FILE_NAME = "export." + XlsArchive.XLS_FILENAME_EXTENSION;
+	private static final String DEFAULT_XLS_FILE_NAME = "export." + XlsArchive.XLSX_FILENAME_EXTENSION;
 
 	private static void writeFile(String fileName, byte[] data) throws IOException {
 		FileOutputStream stream = new FileOutputStream(fileName);
@@ -25,6 +23,14 @@ public abstract class XlsExporterBase {
 			stream.flush();
 		} finally {
 			stream.close();
+		}
+	}
+
+	// Excel would edit all selected sheets at once:
+	private static void selectFirstSheet(Workbook workbook) {
+		workbook.setActiveSheet(0);
+		for (int i = 0; i < workbook.getNumberOfSheets(); i++) {
+			workbook.getSheetAt(i).setSelected(i == 0);
 		}
 	}
 
@@ -43,21 +49,14 @@ public abstract class XlsExporterBase {
 
 	protected long printRows(XlsExporterContext context, String encoding, RowWriter writer) throws Throwable {
 		ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-		try {
-			WritableWorkbook workbook;
-			WorkbookSettings workbookSettings = writer.getWorkbookSettings(encoding);
-			if (workbookSettings != null) {
-				workbook = Workbook.createWorkbook(buffer, workbookSettings);
-			} else {
-				workbook = Workbook.createWorkbook(buffer);
-			}
+		try (Workbook workbook = new XSSFWorkbook()) {
 			context.setWorkbook(workbook);
 			writer.init();
 			writer.printHeaderRow();
 			writer.printRows();
 			printAdditionalSheets(context);
-			workbook.write();
-			workbook.close();
+			selectFirstSheet(workbook);
+			workbook.write(buffer);
 		} catch (Exception e) {
 			throw new IllegalArgumentException("row " + (writer.getLineCount() + 1) + ": error writing row", e);
 		}

@@ -1,19 +1,19 @@
-import java.io.File;
+import java.io.FileOutputStream;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import jxl.Workbook;
-import jxl.write.Label;
-import jxl.write.WritableSheet;
-import jxl.write.WritableWorkbook;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 /**
- * Writes the setup spreadsheet (.xls) of the PDF-UNICODE test trial: translated (de, cs, lv, lt) input fields, selection values, eCRF sections and
+ * Writes the setup spreadsheet (.xlsx) of the PDF-UNICODE test trial: translated (de, cs, lv, lt) input fields, selection values, eCRF sections and
  * inquiry categories, for the eCRF, inquiry and proband list attribute PDFs.
  *
- * java -cp <jxl jar> PdfUnicodeSetup.java <out .xls>
+ * java -cp "<WEB-INF/lib>/*" PdfUnicodeSetup.java <out .xlsx>
  */
 public class PdfUnicodeSetup {
 
@@ -24,11 +24,11 @@ public class PdfUnicodeSetup {
 		L10N.computeIfAbsent(sheet, k -> new LinkedHashMap<>()).put(key, texts);
 	}
 
-	static void row(WritableSheet sheet, String... values) throws Exception {
-		int r = sheet.getRows();
+	static void row(Sheet sheet, String... values) throws Exception {
+		Row row = sheet.createRow(sheet.getLastRowNum() + 1);
 		for (int c = 0; c < values.length; c++) {
 			if (values[c] != null) {
-				sheet.addCell(new Label(c, r, values[c]));
+				row.createCell(c).setCellValue(values[c]);
 			}
 		}
 	}
@@ -40,8 +40,8 @@ public class PdfUnicodeSetup {
 	static final String LONG_LT = "Išsamiai aprašykite visus pokyčius nuo paskutinio vizito: naujus nusiskundimus, pakeistus vaistus, gulėjimą ligoninėje ir viską, kas pacientui atrodo svarbu. Įlinkdama fechtuotojo špaga sublykčiojusi pragręžė apvalų arbūzą; ąžuolas, ęsti, ėjo, įėjimas, ųžuolas.";
 
 	public static void main(String[] args) throws Exception {
-		WritableWorkbook wb = Workbook.createWorkbook(new File(args[0]));
-		WritableSheet inputFields = wb.createSheet("inputfields", 0);
+		Workbook wb = new XSSFWorkbook();
+		Sheet inputFields = wb.createSheet("inputfields");
 		row(inputFields, "#name", "title", "localized", "category", "external id", "field type", "top comment", "bottom comment", "preset value",
 				"validation error message", "param1", "param2", "param3", "param4", "param5");
 		row(inputFields, "pu.text", "pu.text.title", "true", "PDF-UNICODE", "", "SINGLE_LINE_TEXT", "pu.text.top", "pu.text.bottom", "", "", "", "", "", "", "");
@@ -53,7 +53,7 @@ public class PdfUnicodeSetup {
 		row(inputFields, "pu.date", "pu.date.title", "true", "PDF-UNICODE", "", "DATE", "", "", "", "", "", "", "", "", "");
 		row(inputFields, "pu.check", "pu.check.title", "true", "PDF-UNICODE", "", "CHECKBOX", "", "pu.check.bottom", "", "", "", "", "", "", "");
 
-		WritableSheet values = wb.createSheet("selectionsetvalues", 1);
+		Sheet values = wb.createSheet("selectionsetvalues");
 		row(values, "#input field name", "name", "value", "localized", "is preset", "strokes id", "ink regions");
 		for (String f : new String[] { "radio", "many", "dropdown" }) {
 			for (int i = 1; i <= 3; i++) {
@@ -61,12 +61,12 @@ public class PdfUnicodeSetup {
 			}
 		}
 
-		WritableSheet ecrfs = wb.createSheet("ecrfs", 2);
+		Sheet ecrfs = wb.createSheet("ecrfs");
 		row(ecrfs, "#name", "revision", "proband groups", "visits", "display", "disabled", "as-you-type", "external id", "title", "description",
 				"enrollment status to switch to", "charge", "repeatable");
 		row(ecrfs, "PU", "v1", "", "", "true", "false", "true", "", "PDF Unicode", "PDF Unicode test eCRF", "", "", "false");
 
-		WritableSheet ecrfFields = wb.createSheet("ecrffields", 3);
+		Sheet ecrfFields = wb.createSheet("ecrffields");
 		row(ecrfFields, "#eCRF name", "eCRF revision", "ref", "section", "position", "external id", "input field name", "title", "comment", "series",
 				"optional", "disabled", "audit trail", "reason for change required", "variable name", "value expression", "output expression", "notify");
 		String[][] ef = { { "01 general", "pu.text" }, { "01 general", "pu.area" }, { "01 general", "pu.date" }, { "02 findings", "pu.radio" },
@@ -75,7 +75,7 @@ public class PdfUnicodeSetup {
 			row(ecrfFields, "PU", "v1", "f" + (i + 1), ef[i][0], Integer.toString(i + 1), "", ef[i][1], "", "", "false", "true", "false", "true", "false", "", "", "", "");
 		}
 
-		WritableSheet inquiries = wb.createSheet("inquiries", 4);
+		Sheet inquiries = wb.createSheet("inquiries");
 		row(inquiries, "#ref", "category", "position", "external id", "input field name", "title", "comment", "active", "active signup", "optional", "disabled",
 				"excel value", "excel date", "variable name", "value expression", "output expression", "visits");
 		String[][] iq = { { "01 general", "pu.text" }, { "01 general", "pu.area" }, { "01 general", "pu.radio" }, { "02 findings", "pu.many" },
@@ -84,7 +84,7 @@ public class PdfUnicodeSetup {
 			row(inquiries, "q" + (i + 1), iq[i][0], Integer.toString(i + 1), "", iq[i][1], "", "", "true", "false", "true", "false", "true", "true", "", "", "", "");
 		}
 
-		WritableSheet tags = wb.createSheet("probandlistentrytags", 5);
+		Sheet tags = wb.createSheet("probandlistentrytags");
 		row(tags, "#ref", "position", "external id", "input field name", "title", "comment", "optional", "disabled", "excel value", "excel date", "ecrf value",
 				"stratification", "randomize", "variable name", "value expression", "output expression");
 		String[] tg = { "pu.text", "pu.radio", "pu.many", "pu.float", "pu.area" };
@@ -154,9 +154,8 @@ public class PdfUnicodeSetup {
 		l10n("l10n_inquirycategories", "01 general", "01 General information", "01 Allgemeines", "01 Obecné údaje", "01 Vispārīgi dati", "01 Bendrieji duomenys");
 		l10n("l10n_inquirycategories", "02 findings", "02 Findings", "02 Befunde", "02 Nálezy", "02 Atradumi", "02 Radiniai");
 
-		int index = 6;
 		for (Map.Entry<String, Map<String, String[]>> sheetTexts : L10N.entrySet()) {
-			WritableSheet sheet = wb.createSheet(sheetTexts.getKey(), index++);
+			Sheet sheet = wb.createSheet(sheetTexts.getKey());
 			List<String> header = new ArrayList<>();
 			header.add("#key");
 			for (String locale : LOCALES) {
@@ -170,7 +169,9 @@ public class PdfUnicodeSetup {
 				row(sheet, r);
 			}
 		}
-		wb.write();
+		try (FileOutputStream out = new FileOutputStream(args[0])) {
+			wb.write(out);
+		}
 		wb.close();
 	}
 }

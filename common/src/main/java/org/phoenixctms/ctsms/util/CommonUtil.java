@@ -335,7 +335,7 @@ public final class CommonUtil {
 		return MessageFormat.format(regexFormat, markerString).split(Pattern.quote(markerString), -1);
 	}
 	public final static String BASE64_CHARSET = "UTF8";
-	// .xls files store texts without characters beyond Latin-1 as single bytes; jxl would read them with the default charset of the JVM:
+	// .xls files store texts without characters beyond Latin-1 as single bytes:
 	public final static String XLS_ENCODING = "windows-1252";
 	public final static BundleControl BUNDLE_CONTROL = new BundleControl();
 	public final static String SET_PROPERTY_METHOD_NAME_PREFIX = "set";
