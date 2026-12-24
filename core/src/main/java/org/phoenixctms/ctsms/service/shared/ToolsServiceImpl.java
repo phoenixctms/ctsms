@@ -1003,7 +1003,7 @@ public class ToolsServiceImpl
 
 	@Override
 	protected String handleGetDefaultLocale() throws Exception {
-		return CommonUtil.localeToString(Locale.getDefault());
+		return CommonUtil.localeToString(L10nUtil.getDefaultLocale());
 	}
 
 	@Override

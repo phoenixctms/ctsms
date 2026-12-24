@@ -636,7 +636,7 @@ public enum JSValues {
 				try {
 					return LocaleConverter.getLocaleString(WebUtil.getLocale(), '_');
 				} catch (NullPointerException e) {
-					return LocaleConverter.getLocaleString(WebUtil.getDefaultLocale(), '_');
+					return LocaleConverter.getLocaleString(WebUtil.getRequestLocale(), '_');
 				}
 			default:
 				return value;

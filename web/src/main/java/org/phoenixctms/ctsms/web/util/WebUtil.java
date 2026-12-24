@@ -68,6 +68,7 @@ import org.phoenixctms.ctsms.js.JsUtil;
 import org.phoenixctms.ctsms.util.AuthenticationExceptionCodes;
 import org.phoenixctms.ctsms.util.AuthorisationExceptionCodes;
 import org.phoenixctms.ctsms.util.CommonUtil;
+import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.Compress;
 import org.phoenixctms.ctsms.util.CommonUtil.EllipsisPlacement;
 import org.phoenixctms.ctsms.vo.*;
@@ -113,6 +114,7 @@ public final class WebUtil {
 
 	public static final String REST_API_PATH = "rest";
 	public static final String JWT_QUERY_PARAM = "jwt";
+	private static final String REQUEST_LOCALE_ATTRIBUTE = WebUtil.class.getName() + ".requestLocale";
 	public static final int IMAGE_STORE_MAX_SIZE = 2;
 	private final static String COLOR_STYLECLASS_PREFIX = "ctsms-color-";
 	private static final String INPUT_FIELD_TYPE_ICON_STYLECLASS_PREFIX = "ctsms-inputfieldtype-";
@@ -2039,6 +2041,34 @@ public final class WebUtil {
 		return result;
 	}
 
+	/**
+	 * The language of a page without login (start screen): default_locale if set, else the first language of the browser
+	 * that is supported, else the one of the JVM. Determined once per request, every label asks for it.
+	 */
+	public static Locale getRequestLocale() {
+		FacesContext context = FacesContext.getCurrentInstance();
+		if (context == null) {
+			return Locale.getDefault();
+		}
+		Locale result = (Locale) context.getAttributes().get(REQUEST_LOCALE_ATTRIBUTE);
+		if (result == null) {
+			result = getDefaultLocale();
+			if (result == null) {
+				ArrayList<Locale> locales = new ArrayList<Locale>();
+				context.getExternalContext().getRequestLocales().forEachRemaining(locales::add);
+				result = CommonUtil.localeFromString(CoreUtil.getFirstSupportedLanguage(locales));
+			}
+			if (result == null) {
+				result = Locale.getDefault();
+			}
+			context.getAttributes().put(REQUEST_LOCALE_ATTRIBUTE, result);
+		}
+		return result;
+	}
+
+	/**
+	 * The language set with default_locale, null if it is empty.
+	 */
 	public static Locale getDefaultLocale() {
 		try {
 			return CommonUtil.localeFromString(getServiceLocator().getToolsService().getDefaultLocale());

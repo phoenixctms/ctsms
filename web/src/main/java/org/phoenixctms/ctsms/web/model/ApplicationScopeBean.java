@@ -631,7 +631,10 @@ public class ApplicationScopeBean {
 	}
 
 	private void initSets() {
-		Locale.setDefault(WebUtil.getDefaultLocale());
+		Locale defaultLocale = WebUtil.getDefaultLocale();
+		if (defaultLocale != null) {
+			Locale.setDefault(defaultLocale);
+		}
 		TimeZone.setDefault(WebUtil.getDefaultTimeZone());
 	}
 
