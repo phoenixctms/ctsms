@@ -9,6 +9,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 
+import org.apache.poi.ss.usermodel.Sheet;
 import org.phoenixctms.ctsms.domain.ProbandListStatusEntry;
 import org.phoenixctms.ctsms.domain.ProbandListStatusEntryDao;
 import org.phoenixctms.ctsms.enumeration.Color;
@@ -31,10 +32,6 @@ import org.phoenixctms.ctsms.vo.StaffOutVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.UserOutVO;
 import org.phoenixctms.ctsms.vo.VisitScheduleItemOutVO;
-
-import jxl.HeaderFooter;
-import jxl.WorkbookSettings;
-import jxl.write.WritableSheet;
 
 public class ProbandListExcelWriter extends WorkbookWriter {
 
@@ -253,7 +250,8 @@ public class ProbandListExcelWriter extends WorkbookWriter {
 		getSpreadSheetWriters().add(createSpreadSheetWriter(omitFields));
 	}
 
-	protected void appendHeaderFooter(HeaderFooter header, HeaderFooter footer) throws Exception {
+	@Override
+	protected void appendHeaderFooter(ExcelHeaderFooter header, ExcelHeaderFooter footer) throws Exception {
 		String temp;
 		header.getLeft().clear();
 		temp = CommonUtil.trialOutVOToString(trial);
@@ -290,7 +288,7 @@ public class ProbandListExcelWriter extends WorkbookWriter {
 	}
 
 	@Override
-	public void applySpreadsheetSettings(WritableSheet spreadSheet, int sheetIndex) throws Exception {
+	public void applySpreadsheetSettings(Sheet spreadSheet, int sheetIndex) throws Exception {
 		Integer scaleFactor = null;
 		Integer horizontalFreezeCol = null;
 		if (logLevel != null) {
@@ -300,7 +298,7 @@ public class ProbandListExcelWriter extends WorkbookWriter {
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_SCALE_FACTOR);
 					if (Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_APPEND_HEADER_FOOTER, Bundle.PROBAND_LIST_EXCEL,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_APPEND_HEADER_FOOTER)) {
-						appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
+						applyHeaderFooter(spreadSheet);
 					}
 					horizontalFreezeCol = Settings.getIntNullable(ProbandListExcelSettingCodes.ENROLLMENT_LOG_HORIZONTAL_FREEZE_COL, Bundle.PROBAND_LIST_EXCEL,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_HORIZONTAL_FREEZE_COL);
@@ -310,7 +308,7 @@ public class ProbandListExcelWriter extends WorkbookWriter {
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_SCALE_FACTOR);
 					if (Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_APPEND_HEADER_FOOTER, Bundle.PROBAND_LIST_EXCEL,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_APPEND_HEADER_FOOTER)) {
-						appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
+						applyHeaderFooter(spreadSheet);
 					}
 					horizontalFreezeCol = Settings.getIntNullable(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_HORIZONTAL_FREEZE_COL, Bundle.PROBAND_LIST_EXCEL,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_HORIZONTAL_FREEZE_COL);
@@ -320,7 +318,7 @@ public class ProbandListExcelWriter extends WorkbookWriter {
 							ProbandListExcelDefaultSettings.SCREENING_LOG_SCALE_FACTOR);
 					if (Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_APPEND_HEADER_FOOTER, Bundle.PROBAND_LIST_EXCEL,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_APPEND_HEADER_FOOTER)) {
-						appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
+						applyHeaderFooter(spreadSheet);
 					}
 					horizontalFreezeCol = Settings.getIntNullable(ProbandListExcelSettingCodes.SCREENING_LOG_HORIZONTAL_FREEZE_COL, Bundle.PROBAND_LIST_EXCEL,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_HORIZONTAL_FREEZE_COL);
@@ -330,7 +328,7 @@ public class ProbandListExcelWriter extends WorkbookWriter {
 							ProbandListExcelDefaultSettings.SICL_SCALE_FACTOR);
 					if (Settings.getBoolean(ProbandListExcelSettingCodes.SICL_APPEND_HEADER_FOOTER, Bundle.PROBAND_LIST_EXCEL,
 							ProbandListExcelDefaultSettings.SICL_APPEND_HEADER_FOOTER)) {
-						appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
+						applyHeaderFooter(spreadSheet);
 					}
 					horizontalFreezeCol = Settings.getIntNullable(ProbandListExcelSettingCodes.SICL_HORIZONTAL_FREEZE_COL, Bundle.PROBAND_LIST_EXCEL,
 							ProbandListExcelDefaultSettings.SICL_HORIZONTAL_FREEZE_COL);
@@ -340,7 +338,7 @@ public class ProbandListExcelWriter extends WorkbookWriter {
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_SCALE_FACTOR);
 					if (Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_APPEND_HEADER_FOOTER, Bundle.PROBAND_LIST_EXCEL,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_APPEND_HEADER_FOOTER)) {
-						appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
+						applyHeaderFooter(spreadSheet);
 					}
 					horizontalFreezeCol = Settings.getIntNullable(ProbandListExcelSettingCodes.PROBAND_STATUS_HORIZONTAL_FREEZE_COL, Bundle.PROBAND_LIST_EXCEL,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_HORIZONTAL_FREEZE_COL);
@@ -352,21 +350,17 @@ public class ProbandListExcelWriter extends WorkbookWriter {
 					ProbandListExcelDefaultSettings.PROBAND_LIST_SCALE_FACTOR);
 			if (Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_APPEND_HEADER_FOOTER, Bundle.PROBAND_LIST_EXCEL,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_APPEND_HEADER_FOOTER)) {
-				appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
+				applyHeaderFooter(spreadSheet);
 			}
 			horizontalFreezeCol = Settings.getIntNullable(ProbandListExcelSettingCodes.PROBAND_LIST_HORIZONTAL_FREEZE_COL, Bundle.PROBAND_LIST_EXCEL,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_HORIZONTAL_FREEZE_COL);
 		}
 		if (scaleFactor != null && scaleFactor.intValue() > 0) {
-			spreadSheet.getSettings().setScaleFactor(scaleFactor);
+			setScaleFactor(spreadSheet, scaleFactor);
 		}
 		if (horizontalFreezeCol != null && horizontalFreezeCol.intValue() >= 0) {
-			spreadSheet.getSettings().setHorizontalFreeze(horizontalFreezeCol);
+			spreadSheet.createFreezePane(horizontalFreezeCol, 0);
 		}
-	}
-
-	@Override
-	protected void applyWorkbookSettings(WorkbookSettings settings) {
 	}
 
 	protected SpreadSheetWriter createSpreadSheetWriter(boolean omitFields) {
@@ -643,6 +637,7 @@ public class ProbandListExcelWriter extends WorkbookWriter {
 					case SICL:
 						templateSpreadSheetName = L10nUtil.getProbandListExcelLabel(Locales.USER, ProbandListExcelLabelCodes.SICL_SPREADSHEET_NAME, ExcelUtil.DEFAULT_LABEL,
 								trial.getId(), trial.getName(), trial.getTitle());
+						break;
 					case PROBAND_STATUS:
 						templateSpreadSheetName = L10nUtil.getProbandListExcelLabel(Locales.USER, ProbandListExcelLabelCodes.PROBAND_STATUS_SPREADSHEET_NAME,
 								ExcelUtil.DEFAULT_LABEL,

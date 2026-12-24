@@ -18,9 +18,11 @@ never committed. Scratch output goes to `work/` (git-ignored).
 | `ComparePdfs.java <folder A> <folder B>` | Compares the PDFs of two folders: page counts and the text lines of each page (lines that differ only in digits, like print timestamps, count as equal). |
 | `PdfToPng.java <file.pdf> [dpi] [folder]` | Renders the pages of a PDF to PNG files, to look at an export. |
 | `XlsDump.java <file.xls> [rows]` | Prints the sheets of an .xls file, e.g. to check a generated or exported setup sheet. |
+| `ExcelCheck.java <file.xls/.xlsx>` | Prints the cells with their formats and the page layout of an Excel file. Diff the output of two files, e.g. a template before and after its conversion to .xlsx. |
 
 ## Class paths
 
+- POI (`ExcelCheck.java`): the `WEB-INF/lib/*` of the web application.
 - jxl (`PdfUnicodeSetup.java`, `XlsDump.java`): `~/.m2/repository/net/sourceforge/jexcelapi/jxl/2.6.12/jxl-2.6.12.jar`. Write
   .xls files with jxl's default `WorkbookSettings`: with `Cp1252` settings jxl fails in `WriteAccessRecord`.
 - PDFBox (`ComparePdfs.java`, `PdfToPng.java`), run in `tools/testdata`:

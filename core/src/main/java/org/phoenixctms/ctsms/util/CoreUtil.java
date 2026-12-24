@@ -89,8 +89,10 @@ public final class CoreUtil implements ApplicationContextAware {
 	//private final static String JAVASCRIPT_ENGINE_NAME = "JavaScript";
 	public static final String PDF_FILENAME_EXTENSION = "pdf";
 	public static final String PDF_MIMETYPE_STRING = "application/pdf"; // public for demodataprovider
-	public static final String EXCEL_FILENAME_EXTENSION = "xls";
-	public static final String EXCEL_MIMETYPE_STRING = "application/vnd.ms-excel";
+	public static final String EXCEL_FILENAME_EXTENSION = "xlsx";
+	public static final String EXCEL_MIMETYPE_STRING = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+	public static final String XLS_FILENAME_EXTENSION = "xls"; // setup spreadsheets
+	public static final String XLS_MIMETYPE_STRING = "application/vnd.ms-excel";
 	private final static ArrayList<String> DECIMAL_SEPARATORS = new ArrayList<String>();
 	static {
 		DECIMAL_SEPARATORS.add(".");

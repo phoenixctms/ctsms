@@ -5,13 +5,11 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
 
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
 import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.util.CommonUtil;
-
-import jxl.CellView;
-import jxl.write.WritableCellFormat;
-import jxl.write.WritableSheet;
-import jxl.write.WritableWorkbook;
 
 public class SpreadSheetWriter {
 
@@ -34,6 +32,7 @@ public class SpreadSheetWriter {
 	private ExcelCellFormat headFormat;
 	private ExcelCellFormat rowFormat;
 	private ExcelCellFormat groupLabelFormat;
+	private ExcelColumnWidths columnWidths;
 	private final static boolean ENUMERATE_REFERENCES = true;
 	private final static boolean ENUMERATE_COLLECTIONS = false;
 	private final static boolean ENUMERATE_MAPS = false;
@@ -97,7 +96,7 @@ public class SpreadSheetWriter {
 	public void init() throws Exception {
 		voColumns.clear();
 		if (VOs != null && VOs.size() > 0) {
-			VOColumn.appendColumns(voColumns, VOs.iterator().next().getClass(), new HashMap<Integer, WritableCellFormat>(), voGraphRecursionDepth, omitFields,
+			VOColumn.appendColumns(voColumns, VOs.iterator().next().getClass(), voGraphRecursionDepth, omitFields,
 					ENUMERATE_REFERENCES,
 					ENUMERATE_COLLECTIONS, ENUMERATE_MAPS);
 		}
@@ -127,8 +126,8 @@ public class SpreadSheetWriter {
 		return c;
 	}
 
-	private void writeFieldRow(WritableSheet spreadSheet, HashMap<String, Object> fieldRow, int maxIndexedColumnIndex, int r, ExcelCellFormat f,
-			HashMap<String, WritableCellFormat> cellFormats, Object vo) throws Exception {
+	private void writeFieldRow(Sheet spreadSheet, HashMap<String, Object> fieldRow, int maxIndexedColumnIndex, int r, ExcelCellFormat f,
+			HashMap<String, CellStyle> cellFormats, Object vo) throws Exception {
 		if (fieldRow != null && distinctColumnNames != null && distinctColumnNames.size() > 0) {
 			int c = maxIndexedColumnIndex;
 			for (int d = 0; d < distinctColumnNames.size(); d++) {
@@ -147,20 +146,22 @@ public class SpreadSheetWriter {
 					f.setBgColor(bgColor);
 				}
 				if (fieldValue != null) {
-					ExcelUtil.writeCell(spreadSheet, getColIndex(columnIndex.intValue()), r, fieldValue.getClass(), fieldValue, f, cellFormats, false);
+					int col = getColIndex(columnIndex.intValue());
+					columnWidths.add(col, ExcelUtil.writeCell(spreadSheet, col, r, fieldValue.getClass(), fieldValue, f, cellFormats, false), f);
 				} else {
-					ExcelUtil.writeCell(spreadSheet, getColIndex(columnIndex.intValue()), r, String.class, null, f, cellFormats, false);
+					int col = getColIndex(columnIndex.intValue());
+					columnWidths.add(col, ExcelUtil.writeCell(spreadSheet, col, r, String.class, null, f, cellFormats, false), f);
 				}
 			}
 		}
 	}
 
-	private int writeGroupLabels(WritableSheet spreadSheet, ArrayList<String> groupLabels, int r, ExcelCellFormat f,
-			HashMap<String, WritableCellFormat> cellFormats) throws Exception {
+	private int writeGroupLabels(Sheet spreadSheet, ArrayList<String> groupLabels, int r, ExcelCellFormat f,
+			HashMap<String, CellStyle> cellFormats) throws Exception {
 		if (groupLabels != null) {
 			Iterator<String> it = groupLabels.iterator();
 			while (it.hasNext()) {
-				ExcelUtil.writeGroupLabel(spreadSheet, getColIndex(0), r, it.next(), f, cellFormats);
+				columnWidths.add(getColIndex(0), ExcelUtil.writeGroupLabel(spreadSheet, getColIndex(0), r, it.next(), f, cellFormats), f);
 				r++;
 			}
 			return groupLabels.size();
@@ -168,12 +169,7 @@ public class SpreadSheetWriter {
 		return 0;
 	}
 
-	private int writeHeadRow(WritableSheet spreadSheet, int r, HashMap<String, WritableCellFormat> cellFormats) throws Exception {
-		CellView cellView = null;
-		if (autoSize) {
-			cellView = new CellView();
-			cellView.setAutosize(true);
-		}
+	private int writeHeadRow(Sheet spreadSheet, int r, HashMap<String, CellStyle> cellFormats) throws Exception {
 		int c, d;
 		int maxIndexedColumnIndex = -1;
 		if (voFieldColumnIndexMap != null) {
@@ -187,10 +183,9 @@ public class SpreadSheetWriter {
 			Integer columnIndex = getColumnIndex(column.getColumnName());
 			if (columnIndex != null) {
 				if (writeHead) {
-					column.writeHead(spreadSheet, getColIndex(columnIndex.intValue()), r, workbookWriter.getColumnTitle(column.getColumnName()), headFormat, cellFormats);
-				}
-				if (cellView != null) {
-					spreadSheet.setColumnView(getColIndex(columnIndex.intValue()), cellView);
+					int col = getColIndex(columnIndex.intValue());
+					columnWidths.add(col, column.writeHead(spreadSheet, col, r, workbookWriter.getColumnTitle(column.getColumnName()), headFormat, cellFormats),
+							headFormat);
 				}
 			}
 		}
@@ -204,27 +199,18 @@ public class SpreadSheetWriter {
 					columnIndex = c;
 				}
 				if (writeHead) {
-					ExcelUtil.writeHead(spreadSheet, getColIndex(columnIndex.intValue()), r, columnName, headFormat, cellFormats);
-				}
-				if (cellView != null) {
-					spreadSheet.setColumnView(getColIndex(columnIndex.intValue()), cellView);
+					int col = getColIndex(columnIndex.intValue());
+					columnWidths.add(col, ExcelUtil.writeHead(spreadSheet, col, r, columnName, headFormat, cellFormats), headFormat);
 				}
 			}
 		}
 		return maxIndexedColumnIndex;
 	}
 
-	public WritableSheet writeSpreadSheet(WritableWorkbook workbook) throws Exception {
-		WritableSheet spreadSheet = null;
-		if (CommonUtil.isEmptyString(spreadSheetName)) {
-			spreadSheet = workbook.getSheet(0);
-		} else {
-			spreadSheet = workbook.getSheet(spreadSheetName); // The sheet with the specified name, or null if it is not found
-		}
-		if (spreadSheet == null) {
-			spreadSheet = workbook.createSheet(spreadSheetName, workbook.getNumberOfSheets());
-		}
-		HashMap<String, WritableCellFormat> cellFormats = new HashMap<String, WritableCellFormat>();
+	public Sheet writeSpreadSheet(Workbook workbook) throws Exception {
+		Sheet spreadSheet = workbookWriter.getSpreadSheet(workbook, spreadSheetName);
+		columnWidths = new ExcelColumnWidths();
+		HashMap<String, CellStyle> cellFormats = new HashMap<String, CellStyle>();
 		int rPage = rowOffsetFirstPage != null ? rowOffsetFirstPage : 0;
 		int r = rPage;
 		int maxIndexedColumnIndex = writeHeadRow(spreadSheet, r, cellFormats);
@@ -243,7 +229,7 @@ public class SpreadSheetWriter {
 				lastVO = vo;
 				newPage = (pageBreakAtRow == null) ? false : (rPage > 0 && rPage > pageBreakAtRow);
 				if (newPage) {
-					spreadSheet.addRowPageBreak(r);
+					spreadSheet.setRowBreak(r - 1); // breaks after the row
 					rPage = rowOffsetOtherPages != null ? rowOffsetOtherPages : 0;
 					r += rPage;
 					writeHeadRow(spreadSheet, r, cellFormats);
@@ -260,7 +246,8 @@ public class SpreadSheetWriter {
 						if (rowColors) {
 							rowFormat.setBgColor(workbookWriter.voToRowColor(vo));
 						}
-						voColumn.writeCell(spreadSheet, getColIndex(columnIndex.intValue()), r, vo, rowFormat, cellFormats);
+						int col = getColIndex(columnIndex.intValue());
+						columnWidths.add(col, voColumn.writeCell(spreadSheet, col, r, vo, rowFormat, cellFormats), rowFormat);
 					}
 				}
 				if (distinctFieldRows != null && distinctFieldRows.size() > 0) {
@@ -283,7 +270,7 @@ public class SpreadSheetWriter {
 				lastRow = row;
 				newPage = (pageBreakAtRow == null) ? false : (rPage > 0 && rPage > pageBreakAtRow);
 				if (newPage) {
-					spreadSheet.addRowPageBreak(r);
+					spreadSheet.setRowBreak(r - 1); // breaks after the row
 					rPage = rowOffsetOtherPages != null ? rowOffsetOtherPages : 0;
 					r += rPage;
 					writeHeadRow(spreadSheet, r, cellFormats);
@@ -297,6 +284,9 @@ public class SpreadSheetWriter {
 				r += 1;
 				rPage += 1;
 			}
+		}
+		if (autoSize) {
+			columnWidths.apply(spreadSheet);
 		}
 		return spreadSheet;
 	}

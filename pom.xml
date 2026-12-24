@@ -192,7 +192,7 @@
 			<dependency>
 				<groupId>commons-codec</groupId>
 				<artifactId>commons-codec</artifactId>
-				<version>1.5</version>
+				<version>1.20.0</version>
 			</dependency>
 			<!-- YAML checks (the signup settings); the version swagger brings into the war -->
 			<dependency>
@@ -346,7 +346,23 @@
 			<dependency>
 				<groupId>org.apache.xmlbeans</groupId>
 				<artifactId>xmlbeans</artifactId>
-				<version>3.0.0</version>
+				<version>5.3.0</version>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.poi</groupId>
+				<artifactId>poi-ooxml</artifactId>
+				<version>5.5.1</version>
+			</dependency>
+			<!-- the log output of poi -->
+			<dependency>
+				<groupId>org.apache.logging.log4j</groupId>
+				<artifactId>log4j-api</artifactId>
+				<version>2.25.2</version>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.logging.log4j</groupId>
+				<artifactId>log4j-to-slf4j</artifactId>
+				<version>2.25.2</version>
 			</dependency>
 			<!-- start mail support -->
 			<dependency>

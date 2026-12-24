@@ -115,7 +115,7 @@ public class JobOutput extends JobEmailSenderBase implements ProcessorJobOutput 
 	}
 
 	public void addEmailXlsAttachment(byte[] data) {
-		addEmailAttachment(data, CoreUtil.EXCEL_MIMETYPE_STRING, getJobFileName(CoreUtil.EXCEL_FILENAME_EXTENSION));
+		addEmailAttachment(data, CoreUtil.XLS_MIMETYPE_STRING, getJobFileName(CoreUtil.XLS_FILENAME_EXTENSION));
 	}
 
 	public void addEmailZipAttachment(byte[] data) {
@@ -123,7 +123,7 @@ public class JobOutput extends JobEmailSenderBase implements ProcessorJobOutput 
 	}
 
 	public String getJobXlsFileName() {
-		return getJobFileName(CoreUtil.EXCEL_FILENAME_EXTENSION);
+		return getJobFileName(CoreUtil.XLS_FILENAME_EXTENSION);
 	}
 
 	private String getJobFileName(String extension) {

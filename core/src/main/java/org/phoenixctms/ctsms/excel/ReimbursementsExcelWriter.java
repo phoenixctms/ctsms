@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 
+import org.apache.poi.ss.usermodel.Sheet;
 import org.phoenixctms.ctsms.enumeration.Color;
 import org.phoenixctms.ctsms.enumeration.PaymentMethod;
 import org.phoenixctms.ctsms.util.CommonUtil;
@@ -17,10 +18,6 @@ import org.phoenixctms.ctsms.vo.PaymentMethodVO;
 import org.phoenixctms.ctsms.vo.ProbandOutVO;
 import org.phoenixctms.ctsms.vo.ReimbursementsExcelVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
-
-import jxl.HeaderFooter;
-import jxl.WorkbookSettings;
-import jxl.write.WritableSheet;
 
 public class ReimbursementsExcelWriter extends WorkbookWriter {
 
@@ -64,7 +61,8 @@ public class ReimbursementsExcelWriter extends WorkbookWriter {
 		getSpreadSheetWriters().add(createSpreadSheetWriter(omitFields));
 	}
 
-	protected void appendHeaderFooter(HeaderFooter header, HeaderFooter footer) throws Exception {
+	@Override
+	protected void appendHeaderFooter(ExcelHeaderFooter header, ExcelHeaderFooter footer) throws Exception {
 		String temp;
 		String temp1;
 		String temp2;
@@ -114,7 +112,7 @@ public class ReimbursementsExcelWriter extends WorkbookWriter {
 	}
 
 	@Override
-	public void applySpreadsheetSettings(WritableSheet spreadSheet, int sheetIndex) throws Exception {
+	public void applySpreadsheetSettings(Sheet spreadSheet, int sheetIndex) throws Exception {
 		Integer scaleFactor = null;
 		if (method != null) {
 			switch (method.getPaymentMethod()) {
@@ -123,7 +121,7 @@ public class ReimbursementsExcelWriter extends WorkbookWriter {
 							ReimbursementsExcelDefaultSettings.PETTY_CASH_SCALE_FACTOR);
 					if (Settings.getBoolean(ReimbursementsExcelSettingCodes.PETTY_CASH_APPEND_HEADER_FOOTER, Bundle.REIMBURSEMENTS_EXCEL,
 							ReimbursementsExcelDefaultSettings.PETTY_CASH_APPEND_HEADER_FOOTER)) {
-						appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
+						applyHeaderFooter(spreadSheet);
 					}
 					break;
 				case VOUCHER:
@@ -131,7 +129,7 @@ public class ReimbursementsExcelWriter extends WorkbookWriter {
 							ReimbursementsExcelDefaultSettings.VOUCHER_SCALE_FACTOR);
 					if (Settings.getBoolean(ReimbursementsExcelSettingCodes.VOUCHER_APPEND_HEADER_FOOTER, Bundle.REIMBURSEMENTS_EXCEL,
 							ReimbursementsExcelDefaultSettings.VOUCHER_APPEND_HEADER_FOOTER)) {
-						appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
+						applyHeaderFooter(spreadSheet);
 					}
 					break;
 				case WIRE_TRANSFER:
@@ -139,7 +137,7 @@ public class ReimbursementsExcelWriter extends WorkbookWriter {
 							ReimbursementsExcelDefaultSettings.WIRE_TRANSFER_SCALE_FACTOR);
 					if (Settings.getBoolean(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_APPEND_HEADER_FOOTER, Bundle.REIMBURSEMENTS_EXCEL,
 							ReimbursementsExcelDefaultSettings.WIRE_TRANSFER_APPEND_HEADER_FOOTER)) {
-						appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
+						applyHeaderFooter(spreadSheet);
 					}
 					break;
 				default:
@@ -147,16 +145,12 @@ public class ReimbursementsExcelWriter extends WorkbookWriter {
 		} else {
 			scaleFactor = Settings.getIntNullable(ReimbursementsExcelSettingCodes.SCALE_FACTOR, Bundle.REIMBURSEMENTS_EXCEL, ReimbursementsExcelDefaultSettings.SCALE_FACTOR);
 			if (Settings.getBoolean(ReimbursementsExcelSettingCodes.APPEND_HEADER_FOOTER, Bundle.REIMBURSEMENTS_EXCEL, ReimbursementsExcelDefaultSettings.APPEND_HEADER_FOOTER)) {
-				appendHeaderFooter(spreadSheet.getSettings().getHeader(), spreadSheet.getSettings().getFooter());
+				applyHeaderFooter(spreadSheet);
 			}
 		}
 		if (scaleFactor != null && scaleFactor.intValue() > 0) {
-			spreadSheet.getSettings().setScaleFactor(scaleFactor);
+			setScaleFactor(spreadSheet, scaleFactor);
 		}
-	}
-
-	@Override
-	protected void applyWorkbookSettings(WorkbookSettings settings) {
 	}
 
 	protected SpreadSheetWriter createSpreadSheetWriter(boolean omitFields) {
