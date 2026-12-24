@@ -328,13 +328,25 @@ public class ToolsServiceImpl
 		return result;
 	}
 
+	/**
+	 * Nobody is logged in: the messages are in the language of the page (the caller's), a language that is not supported is
+	 * ignored.
+	 */
+	private static void setCallerLocale(String locale) {
+		if (CoreUtil.checkSupportedLocale(locale)) {
+			CoreUtil.getUserContext().setLocale(CommonUtil.localeFromString(locale));
+		}
+	}
+
 	@Override
-	protected String handleRequestPasswordReset(String username) throws Exception {
+	protected String handleRequestPasswordReset(String username, String locale) throws Exception {
+		setCallerLocale(locale);
 		return passwordReset.request(username);
 	}
 
 	@Override
-	protected void handleResetPassword(String username, String resetToken, String code, String plainNewPassword) throws Exception {
+	protected void handleResetPassword(String username, String resetToken, String code, String plainNewPassword, String locale) throws Exception {
+		setCallerLocale(locale);
 		passwordReset.reset(username, resetToken, code, plainNewPassword);
 	}
 

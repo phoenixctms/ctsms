@@ -1690,7 +1690,7 @@ public class SessionScopeBean implements FilterItemsStore {
 		}
 		failedAttempts++;
 		try {
-			passwordResetToken = WebUtil.getServiceLocator().getToolsService().requestPasswordReset(username);
+			passwordResetToken = WebUtil.getServiceLocator().getToolsService().requestPasswordReset(username, CommonUtil.localeToString(getLocale()));
 			passwordResetUsername = username;
 			passwordResetTimestamp = System.currentTimeMillis();
 			passwordResetCode = null;
@@ -1710,7 +1710,8 @@ public class SessionScopeBean implements FilterItemsStore {
 		}
 		clearAuthenticationFailedMessage();
 		try {
-			WebUtil.getServiceLocator().getToolsService().resetPassword(passwordResetUsername, passwordResetToken, passwordResetCode, newPassword);
+			WebUtil.getServiceLocator().getToolsService().resetPassword(passwordResetUsername, passwordResetToken, passwordResetCode, newPassword,
+					CommonUtil.localeToString(getLocale()));
 			resetLogin();
 			auth.setUsername(passwordResetUsername);
 			passwordResetToken = null;
