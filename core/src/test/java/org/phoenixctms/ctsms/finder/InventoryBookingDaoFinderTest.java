@@ -63,8 +63,7 @@ public class InventoryBookingDaoFinderTest extends FinderTestBase {
 		callAppointments("course, relevant", null, null, null, true, true, null, null);
 		callAppointments("trial, relevant", null, null, null, null, null, true, true);
 		callAppointments("proband and trial", null, true, null, null, null, true, null);
-		callFails("relevant for courses, not for trials", RuntimeException.class, () -> dao.findByAppointmentDepartmentsCalendarInterval(null, null, null, null, null, null, null, null, null, true,
-				null, false));
+		callAppointments("relevant for courses, not for trials", null, null, null, null, true, null, false);
 		call("department of the proband, interval",
 				() -> dao.findByAppointmentDepartmentsCalendarInterval(DEPARTMENT_A, null, null, null, FROM, TO, null, null, null, null, null, null));
 		call("department of the course", () -> dao.findByAppointmentDepartmentsCalendarInterval(null, DEPARTMENT_B, null, null, null, null, null, null, null, null, null, null));

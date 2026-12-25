@@ -44,18 +44,13 @@ import org.phoenixctms.ctsms.vo.UserOutVO;
 public class InventoryBookingDaoImpl
 		extends InventoryBookingDaoBase {
 
-	private static void applyIncludeAppointmentsCriterion(Criteria bookingCriteria, Boolean isAppointment, String idProperty, Boolean isRelevantForAppointments,
-			String relevantForAppointmentsProperty) {
+	private static void applyIncludeAppointmentsCriterion(Criteria bookingCriteria, Boolean isAppointment, String idProperty) {
 		if (isAppointment != null) {
 			if (isAppointment) {
 				bookingCriteria.add(Restrictions.isNotNull(idProperty));
 			} else {
 				bookingCriteria.add(Restrictions.isNull(idProperty));
 			}
-		}
-		if (isRelevantForAppointments != null) {
-			bookingCriteria.createCriteria("inventory", CriteriaSpecification.INNER_JOIN).createCriteria("category", CriteriaSpecification.INNER_JOIN)
-					.add(Restrictions.eq(relevantForAppointmentsProperty, isRelevantForAppointments.booleanValue()));
 		}
 	}
 
@@ -95,9 +90,21 @@ public class InventoryBookingDaoImpl
 			CriteriaUtil.applyIdentityTeamMemberCriterion(bookingCriteria.createCriteria("trial", "inventoryTrial", CriteriaSpecification.LEFT_JOIN),
 					Restrictions.eq("department.id", trialDepartmentId.longValue()), Restrictions.isNull("department.id"), this.getUserPermissionProfileDao());
 		}
-		applyIncludeAppointmentsCriterion(bookingCriteria, isProbandAppointment, "proband.id", isRelevantForProbandAppointments, "relevantForProbandAppointments");
-		applyIncludeAppointmentsCriterion(bookingCriteria, isCourseAppointment, "course.id", isRelevantForCourseAppointments, "relevantForCourseAppointments");
-		applyIncludeAppointmentsCriterion(bookingCriteria, isTrialAppointment, "trial.id", isRelevantForTrialAppointments, "relevantForTrialAppointments");
+		applyIncludeAppointmentsCriterion(bookingCriteria, isProbandAppointment, "proband.id");
+		applyIncludeAppointmentsCriterion(bookingCriteria, isCourseAppointment, "course.id");
+		applyIncludeAppointmentsCriterion(bookingCriteria, isTrialAppointment, "trial.id");
+		if (isRelevantForProbandAppointments != null || isRelevantForCourseAppointments != null || isRelevantForTrialAppointments != null) {
+			Criteria categoryCriteria = bookingCriteria.createCriteria("inventory", CriteriaSpecification.INNER_JOIN).createCriteria("category", CriteriaSpecification.INNER_JOIN);
+			if (isRelevantForProbandAppointments != null) {
+				categoryCriteria.add(Restrictions.eq("relevantForProbandAppointments", isRelevantForProbandAppointments.booleanValue()));
+			}
+			if (isRelevantForCourseAppointments != null) {
+				categoryCriteria.add(Restrictions.eq("relevantForCourseAppointments", isRelevantForCourseAppointments.booleanValue()));
+			}
+			if (isRelevantForTrialAppointments != null) {
+				categoryCriteria.add(Restrictions.eq("relevantForTrialAppointments", isRelevantForTrialAppointments.booleanValue()));
+			}
+		}
 		List<CategoryCriterion> calendarCriterions = new ArrayList<CategoryCriterion>();
 		if (calendars != null && calendars.size() > 0) {
 			Iterator<String> calendarsIt = calendars.iterator();

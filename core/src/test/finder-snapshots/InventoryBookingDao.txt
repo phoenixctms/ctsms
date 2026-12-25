@@ -90,7 +90,16 @@ sql, executed 1x:
   order by this_.START asc
 
 == findByAppointmentDepartmentsCalendarInterval: relevant for courses, not for trials
-error: QueryException
+count: 2
+InventoryBooking in this order: 6104 6105
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi1_.{14 columns}, inventoryc2_.{8 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  inner join INVENTORY_CATEGORY inventoryc2_ on inventoryi1_.CATEGORY_FK=inventoryc2_.ID
+  where inventoryc2_.RELEVANT_FOR_COURSE_APPOINTMENTS=? and inventoryc2_.RELEVANT_FOR_TRIAL_APPOINTMENTS=?
+  order by this_.START asc
+  -- true, false
 
 == findByAppointmentDepartmentsCalendarInterval: department of the proband, interval
 count: 5
