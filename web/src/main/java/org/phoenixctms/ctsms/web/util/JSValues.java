@@ -227,6 +227,8 @@ public enum JSValues {
 	AJAX_MASS_MAIL_FILE_COUNT("massMailFileCount"),
 	AJAX_MASS_MAIL_JOURNAL_TAB_TITLE_BASE64("massMailJournalTabTitleBase64"),
 	AJAX_MASS_MAIL_JOURNAL_ENTRY_COUNT("massMailJournalEntryCount"),
+	AJAX_DEPARTMENT_FILE_TAB_TITLE_BASE64("departmentFileTabTitleBase64"),
+	AJAX_DEPARTMENT_FILE_COUNT("departmentFileCount"),
 	AJAX_DEPARTMENT_JOB_TAB_TITLE_BASE64("departmentJobTabTitleBase64"),
 	AJAX_DEPARTMENT_JOB_COUNT("departmentJobCount"),
 	AJAX_DEPARTMENT_JOURNAL_TAB_TITLE_BASE64("departmentJournalTabTitleBase64"),

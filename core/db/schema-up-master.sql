@@ -2500,5 +2500,27 @@ if get_database_version() < '010901062' then
 
 end if;
 
+if get_database_version() < '010901063' then
+
+  -- the new files tab of sites, for users with a stored tab list:
+  update USERS set VISIBLE_DEPARTMENT_TAB_LIST = VISIBLE_DEPARTMENT_TAB_LIST || ',departmentfiles'
+    where VISIBLE_DEPARTMENT_TAB_LIST is not null and VISIBLE_DEPARTMENT_TAB_LIST <> ''
+    and VISIBLE_DEPARTMENT_TAB_LIST not like '%departmentfiles%';
+
+  -- the files of a site can have the same types as the files of a trial (a new database: dbtool -imd)
+  insert into MIME_TYPE (ID, MIME_TYPE, MODULE, FILE_NAME_EXTENSIONS, NODE_STYLE_CLASS, IMAGE)
+    select nextval('hibernate_sequence'), t.MIME_TYPE, 'DEPARTMENT_DOCUMENT', t.FILE_NAME_EXTENSIONS, t.NODE_STYLE_CLASS, t.IMAGE
+    from MIME_TYPE t where t.MODULE = 'TRIAL_DOCUMENT'
+    and not exists (select 1 from MIME_TYPE d where d.MODULE = 'DEPARTMENT_DOCUMENT' and d.MIME_TYPE = t.MIME_TYPE);
+
+  insert into FILE_FOLDER_PRESET (ID, MODULE, LOGICAL_PATH)
+    select nextval('hibernate_sequence'), 'DEPARTMENT_DOCUMENT', p.LOGICAL_PATH
+    from (values ('/01 - PDF Templates/'), ('/02 - Excel Templates/'), ('/03 - Miscellaneous/')) as p (LOGICAL_PATH)
+    where not exists (select 1 from FILE_FOLDER_PRESET d where d.MODULE = 'DEPARTMENT_DOCUMENT' and d.LOGICAL_PATH = p.LOGICAL_PATH);
+
+  perform set_database_version('010901063');
+
+end if;
+
 end
 $$;

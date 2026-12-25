@@ -499,12 +499,14 @@ public final class DefaultSettings {
 	public static final boolean TRIAL_FILE_FOLDER_TREE_DYNAMIC_DEFAULT = false;
 	public static final boolean PROBAND_FILE_FOLDER_TREE_DYNAMIC_DEFAULT = false;
 	public static final boolean MASS_MAIL_FILE_FOLDER_TREE_DYNAMIC_DEFAULT = false;
+	public static final boolean DEPARTMENT_FILE_FOLDER_TREE_DYNAMIC_DEFAULT = false;
 	public static final boolean INVENTORY_FILE_APPROVAL_DEFAULT = true;
 	public static final boolean STAFF_FILE_APPROVAL_DEFAULT = true;
 	public static final boolean COURSE_FILE_APPROVAL_DEFAULT = true;
 	public static final boolean TRIAL_FILE_APPROVAL_DEFAULT = true;
 	public static final boolean PROBAND_FILE_APPROVAL_DEFAULT = true;
 	public static final boolean MASS_MAIL_FILE_APPROVAL_DEFAULT = true;
+	public static final boolean DEPARTMENT_FILE_APPROVAL_DEFAULT = true;
 	public static final String INVENTORY_START_URL = "/inventory/inventorySearch.jsf";
 	public static final String STAFF_START_URL = "/staff/staffSearch.jsf";
 	public static final String COURSE_START_URL = "/course/courseSearch.jsf";

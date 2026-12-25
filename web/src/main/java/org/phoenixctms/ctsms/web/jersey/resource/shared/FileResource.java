@@ -85,6 +85,17 @@ public final class FileResource {
 
 	@GET
 	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("department")
+	public Page<FileOutVO> getDepartmentFiles(@Context UriInfo uriInfo)
+			throws AuthenticationException, AuthorisationException, ServiceException {
+		PSFUriPart psf;
+		return new Page<FileOutVO>(
+				WebUtil.getServiceLocator().getFileService().getFiles(auth, FileModule.DEPARTMENT_DOCUMENT, null, null, false, WebUtil.getFileApproval(FileModule.DEPARTMENT_DOCUMENT), null, null, psf = new PSFUriPart(uriInfo)),
+				psf);
+	}
+
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("{id}/head")
 	public FileOutVO getFile(@PathParam("id") Long id) throws AuthenticationException, AuthorisationException, ServiceException {
 		return WebUtil.getServiceLocator().getFileService().getFile(auth, id);

@@ -11,6 +11,7 @@ import javax.faces.bean.ManagedBean;
 import javax.faces.bean.ViewScoped;
 
 import org.phoenixctms.ctsms.enumeration.DBModule;
+import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.JobModule;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -129,6 +130,8 @@ public class DepartmentBean extends ManagedBeanBase {
 			requestContext.addCallbackParam(JSValues.AJAX_WINDOW_NAME.toString(), getWindowName(operationSuccess));
 			requestContext.addCallbackParam(JSValues.AJAX_OPERATION_SUCCESS.toString(), operationSuccess);
 			requestContext.addCallbackParam(JSValues.AJAX_ROOT_ENTITY_CREATED.toString(), out != null);
+			WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_DEPARTMENT_FILE_TAB_TITLE_BASE64, JSValues.AJAX_DEPARTMENT_FILE_COUNT,
+					MessageCodes.DEPARTMENT_FILES_TAB_TITLE, MessageCodes.DEPARTMENT_FILES_TAB_TITLE_WITH_COUNT, tabCountMap.get(JSValues.AJAX_DEPARTMENT_FILE_COUNT.toString()));
 			WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_DEPARTMENT_JOB_TAB_TITLE_BASE64, JSValues.AJAX_DEPARTMENT_JOB_COUNT,
 					MessageCodes.DEPARTMENT_JOBS_TAB_TITLE, MessageCodes.DEPARTMENT_JOBS_TAB_TITLE_WITH_COUNT, tabCountMap.get(JSValues.AJAX_DEPARTMENT_JOB_COUNT.toString()));
 			WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_DEPARTMENT_JOURNAL_TAB_TITLE_BASE64, JSValues.AJAX_DEPARTMENT_JOURNAL_ENTRY_COUNT,
@@ -324,6 +327,10 @@ public class DepartmentBean extends ManagedBeanBase {
 	private void initSets() {
 		tabCountMap.clear();
 		tabTitleMap.clear();
+		Object fileCount = (out == null ? null : WebUtil.getFileCountSafe(FileModule.DEPARTMENT_DOCUMENT, in.getId()));
+		tabCountMap.put(JSValues.AJAX_DEPARTMENT_FILE_COUNT.toString(), fileCount);
+		tabTitleMap.put(JSValues.AJAX_DEPARTMENT_FILE_COUNT.toString(),
+				WebUtil.getTabTitleString(MessageCodes.DEPARTMENT_FILES_TAB_TITLE, MessageCodes.DEPARTMENT_FILES_TAB_TITLE_WITH_COUNT, fileCount));
 		Long count = (out == null ? null : WebUtil.getJobCount(JobModule.DEPARTMENT_JOB, in.getId()));
 		tabCountMap.put(JSValues.AJAX_DEPARTMENT_JOB_COUNT.toString(), count);
 		tabTitleMap.put(JSValues.AJAX_DEPARTMENT_JOB_COUNT.toString(),

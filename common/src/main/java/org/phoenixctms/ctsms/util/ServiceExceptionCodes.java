@@ -662,6 +662,7 @@ public interface ServiceExceptionCodes {
 	public final static String FILE_COURSE_ONLY_ALLOWED = "file_course_only_allowed";
 	public final static String FILE_TRIAL_ONLY_ALLOWED = "file_trial_only_allowed";
 	public final static String FILE_PROBAND_ONLY_ALLOWED = "file_proband_only_allowed";
+	public final static String FILE_DEPARTMENT_ONLY_ALLOWED = "file_department_only_allowed";
 	public final static String FILE_MASS_MAIL_ONLY_ALLOWED = "file_mass_mail_only_allowed";
 	public final static String FILE_DEPARTMENT_ID_IS_NULL = "file_department_id_is_null";
 	public final static String FILE_DUPLICATE_DEPARTMENT = "file_duplicate_department";

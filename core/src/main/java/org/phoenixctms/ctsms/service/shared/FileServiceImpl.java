@@ -161,6 +161,12 @@ public class FileServiceImpl
 				ServiceUtil.logSystemMessage(massMail, massMailDao.toMassMailOutVO(massMail), now, user, SystemMessageCodes.AGGREGATED_PDF_FILES_EXPORTED, pdfVO, null,
 						journalEntryDao);
 				break;
+			case DEPARTMENT_DOCUMENT:
+				DepartmentDao departmentDao = this.getDepartmentDao();
+				Department department = departmentDao.load(id);
+				ServiceUtil.logSystemMessage(department, departmentDao.toDepartmentOutVO(department), now, user, SystemMessageCodes.AGGREGATED_PDF_FILES_EXPORTED, pdfVO, null,
+						journalEntryDao);
+				break;
 			default:
 				// not supported for now...
 				throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_FILE_MODULE, DefaultMessages.UNSUPPORTED_FILE_MODULE,
@@ -190,6 +196,10 @@ public class FileServiceImpl
 				break;
 			case MASS_MAIL_DOCUMENT:
 				ServiceUtil.logSystemMessage(file.getMassMail(), result.getMassMail(), now, user, SystemMessageCodes.FILE_UPDATED, result, original, journalEntryDao);
+				break;
+			case DEPARTMENT_DOCUMENT:
+				ServiceUtil.logSystemMessage(file.getDepartment(), this.getDepartmentDao().toDepartmentOutVO(file.getDepartment()), now, user,
+						SystemMessageCodes.FILE_UPDATED, result, original, journalEntryDao);
 				break;
 			default:
 				// not supported for now...
@@ -253,6 +263,13 @@ public class FileServiceImpl
 					throw L10nUtil.initServiceException(ServiceExceptionCodes.FILE_MASS_MAIL_ONLY_ALLOWED);
 				}
 				break;
+			case DEPARTMENT_DOCUMENT:
+				CheckIDUtil.checkDepartmentId(file.getDepartmentId(), this.getDepartmentDao());
+				if (numIdsSet(file) > 1) {
+					// no other references must be set...
+					throw L10nUtil.initServiceException(ServiceExceptionCodes.FILE_DEPARTMENT_ONLY_ALLOWED);
+				}
+				break;
 			default:
 				// not supported for now...
 				throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_FILE_MODULE, DefaultMessages.UNSUPPORTED_FILE_MODULE, new Object[] { file
@@ -309,6 +326,9 @@ public class FileServiceImpl
 				case MASS_MAIL_DOCUMENT:
 					CheckIDUtil.checkMassMailId(id, this.getMassMailDao());
 					break;
+				case DEPARTMENT_DOCUMENT:
+					CheckIDUtil.checkDepartmentId(id, this.getDepartmentDao());
+					break;
 				default:
 					// not supported for now...
 					throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_FILE_MODULE, DefaultMessages.UNSUPPORTED_FILE_MODULE,
@@ -325,6 +345,13 @@ public class FileServiceImpl
 
 	private static boolean isVisibleToDepartment(File file, User user) {
 		return file.isAllDepartments() || file.getDepartments().contains(user.getDepartment());
+	}
+
+	// the files of a department are shown to its own users, also if it is not in the list of departments they are shown to
+	private static boolean isOwnerDepartment(File file, User user) {
+		Department department = file.getDepartment();
+		return department != null
+				&& (department.equals(user.getDepartment()) || (user.getIdentity() != null && department.equals(user.getIdentity().getDepartment())));
 	}
 
 	private void checkActivePermission(File file) throws ServiceException {
@@ -394,6 +421,14 @@ public class FileServiceImpl
 						}
 					}
 					break;
+				case DEPARTMENT_DOCUMENT:
+					if (!ServiceUtil.hasInheritedPermissionProfile(user, PermissionProfileGroup.DEPARTMENT, userPermissionProfileDao,
+							PermissionProfile.DEPARTMENT_ALL_DEPARTMENTS)) {
+						if (!file.isActive() || !(isOwnerDepartment(file, user) || isVisibleToDepartment(file, user))) {
+							throw L10nUtil.initServiceException(ServiceExceptionCodes.FILE_NOT_ACTIVE, file.getId().toString());
+						}
+					}
+					break;
 				default:
 					// not supported for now...
 					throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_FILE_MODULE, DefaultMessages.UNSUPPORTED_FILE_MODULE, new Object[] { file
@@ -426,6 +461,10 @@ public class FileServiceImpl
 				break;
 			case MASS_MAIL_DOCUMENT:
 				ServiceUtil.logSystemMessage(file.getMassMail(), result.getMassMail(), now, user, SystemMessageCodes.FILE_CREATED, result, null, journalEntryDao);
+				break;
+			case DEPARTMENT_DOCUMENT:
+				ServiceUtil.logSystemMessage(file.getDepartment(), this.getDepartmentDao().toDepartmentOutVO(file.getDepartment()), now, user,
+						SystemMessageCodes.FILE_CREATED, result, null, journalEntryDao);
 				break;
 			default:
 				// not supported for now...
@@ -489,6 +528,13 @@ public class FileServiceImpl
 				file.setMassMail(null);
 				fileDao.remove(file);
 				ServiceUtil.logSystemMessage(massMail, result.getMassMail(), now, user, SystemMessageCodes.FILE_DELETED, result, null, journalEntryDao);
+				break;
+			case DEPARTMENT_DOCUMENT:
+				DepartmentDao departmentDao = this.getDepartmentDao();
+				Department department = file.getDepartment();
+				file.setDepartment(null);
+				fileDao.remove(file);
+				ServiceUtil.logSystemMessage(department, departmentDao.toDepartmentOutVO(department), now, user, SystemMessageCodes.FILE_DELETED, result, null, journalEntryDao);
 				break;
 			default:
 				// not supported for now...

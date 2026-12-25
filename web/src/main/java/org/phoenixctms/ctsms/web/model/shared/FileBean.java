@@ -79,6 +79,7 @@ public class FileBean extends ManagedBeanBase {
 			TrialOutVO trialVO = out.getTrial();
 			MassMailOutVO massMailVO = out.getMassMail();
 			ProbandOutVO probandVO = out.getProband();
+			DepartmentVO departmentVO = out.getDepartment();
 			in.setActive(out.getActive());
 			in.setAllDepartments(out.getAllDepartments());
 			in.getDepartmentIds().clear();
@@ -99,6 +100,7 @@ public class FileBean extends ManagedBeanBase {
 			in.setTitle(out.getTitle());
 			in.setTrialId(trialVO == null ? null : trialVO.getId());
 			in.setMassMailId(massMailVO == null ? null : massMailVO.getId());
+			in.setDepartmentId(departmentVO == null ? null : departmentVO.getId());
 		}
 	}
 
@@ -127,6 +129,7 @@ public class FileBean extends ManagedBeanBase {
 			in.setTitle(Messages.getString(MessageCodes.FILE_TITLE_PRESET));
 			in.setTrialId(FileModule.TRIAL_DOCUMENT.equals(module) ? entityId : null);
 			in.setMassMailId(FileModule.MASS_MAIL_DOCUMENT.equals(module) ? entityId : null);
+			in.setDepartmentId(FileModule.DEPARTMENT_DOCUMENT.equals(module) ? entityId : null);
 		}
 	}
 
@@ -337,6 +340,16 @@ public class FileBean extends ManagedBeanBase {
 								WebUtil.getJournalCountSafe(JournalModule.MASS_MAIL_JOURNAL, in.getMassMailId()));
 					}
 					break;
+				case DEPARTMENT_DOCUMENT:
+					requestContext = WebUtil.appendRequestContextCallbackTabTitleArgs(null, JSValues.AJAX_DEPARTMENT_FILE_TAB_TITLE_BASE64, JSValues.AJAX_DEPARTMENT_FILE_COUNT,
+							MessageCodes.DEPARTMENT_FILES_TAB_TITLE, MessageCodes.DEPARTMENT_FILES_TAB_TITLE_WITH_COUNT, fileCount);
+					if (operationSuccess && in.getDepartmentId() != null) {
+						WebUtil.appendRequestContextCallbackTabTitleArgs(requestContext, JSValues.AJAX_DEPARTMENT_JOURNAL_TAB_TITLE_BASE64,
+								JSValues.AJAX_DEPARTMENT_JOURNAL_ENTRY_COUNT,
+								MessageCodes.DEPARTMENT_JOURNAL_TAB_TITLE, MessageCodes.DEPARTMENT_JOURNAL_TAB_TITLE_WITH_COUNT,
+								WebUtil.getJournalCountSafe(JournalModule.DEPARTMENT_JOURNAL, in.getDepartmentId()));
+					}
+					break;
 				default:
 					break;
 			}
@@ -388,6 +401,14 @@ public class FileBean extends ManagedBeanBase {
 
 	public String changeCourseAction(String param) {
 		return changeAction(param, FileModule.COURSE_DOCUMENT);
+	}
+
+	public void changeDepartment(String param) {
+		actionPostProcess(changeDepartmentAction(param));
+	}
+
+	public String changeDepartmentAction(String param) {
+		return changeAction(param, FileModule.DEPARTMENT_DOCUMENT);
 	}
 
 	public void changeInventory(String param) {
@@ -772,6 +793,9 @@ public class FileBean extends ManagedBeanBase {
 			} else if (in.getMassMailId() != null) {
 				entityId = in.getMassMailId();
 				module = FileModule.MASS_MAIL_DOCUMENT;
+			} else if (in.getDepartmentId() != null) {
+				entityId = in.getDepartmentId();
+				module = FileModule.DEPARTMENT_DOCUMENT;
 			} else {
 				entityId = null;
 				module = null;
@@ -863,6 +887,8 @@ public class FileBean extends ManagedBeanBase {
 					return (in.getProbandId() == null ? false : isFileUploaded() && !WebUtil.isProbandLocked(proband));
 				case MASS_MAIL_DOCUMENT:
 					return (in.getMassMailId() == null ? false : isFileUploaded() && !WebUtil.isMassMailLocked(massMail));
+				case DEPARTMENT_DOCUMENT:
+					return (in.getDepartmentId() == null ? false : isFileUploaded());
 				default:
 					break;
 			}
@@ -890,6 +916,8 @@ public class FileBean extends ManagedBeanBase {
 					return Settings.getBoolean(SettingCodes.PROBAND_FILE_FOLDER_TREE_DYNAMIC, Bundle.SETTINGS, DefaultSettings.PROBAND_FILE_FOLDER_TREE_DYNAMIC_DEFAULT);
 				case MASS_MAIL_DOCUMENT:
 					return Settings.getBoolean(SettingCodes.MASS_MAIL_FILE_FOLDER_TREE_DYNAMIC, Bundle.SETTINGS, DefaultSettings.MASS_MAIL_FILE_FOLDER_TREE_DYNAMIC_DEFAULT);
+				case DEPARTMENT_DOCUMENT:
+					return Settings.getBoolean(SettingCodes.DEPARTMENT_FILE_FOLDER_TREE_DYNAMIC, Bundle.SETTINGS, DefaultSettings.DEPARTMENT_FILE_FOLDER_TREE_DYNAMIC_DEFAULT);
 				default:
 					break;
 			}

@@ -1216,6 +1216,9 @@ public class ProductionDataProvider {
 		createFileFolderPreset(FileModule.MASS_MAIL_DOCUMENT, CommonUtil.fixLogicalPathFolderName("01 - Attachments"));
 		createFileFolderPreset(FileModule.MASS_MAIL_DOCUMENT, CommonUtil.fixLogicalPathFolderName("02 - Images"));
 		createFileFolderPreset(FileModule.MASS_MAIL_DOCUMENT, CommonUtil.fixLogicalPathFolderName("03 - Miscellaneous"));
+		createFileFolderPreset(FileModule.DEPARTMENT_DOCUMENT, CommonUtil.fixLogicalPathFolderName("01 - PDF Templates"));
+		createFileFolderPreset(FileModule.DEPARTMENT_DOCUMENT, CommonUtil.fixLogicalPathFolderName("02 - Excel Templates"));
+		createFileFolderPreset(FileModule.DEPARTMENT_DOCUMENT, CommonUtil.fixLogicalPathFolderName("03 - Miscellaneous"));
 		jobOutput.println("file folder presets created");
 	}
 
