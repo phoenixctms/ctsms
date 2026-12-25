@@ -23,20 +23,20 @@ sql, executed 1x:
 
 == findByProband: not available
 count: 2
-BankAccount in any order: 7081 8278
-sql, executed 1x:
-  select this_.{25 columns}
-  from BANK_ACCOUNT this_
-  where this_.ACTIVE=?
-  -- true
-
-== findByProband: active
-count: 2
 BankAccount in any order: 8277 8278
 sql, executed 1x:
   select this_.{25 columns}
   from BANK_ACCOUNT this_
   where this_.NA=?
+  -- true
+
+== findByProband: active
+count: 2
+BankAccount in any order: 7081 8278
+sql, executed 1x:
+  select this_.{25 columns}
+  from BANK_ACCOUNT this_
+  where this_.ACTIVE=?
   -- true
 
 == findByProband: available, not active
