@@ -1,0 +1,665 @@
+== findByListEntryField: all
+count: 25
+ProbandListEntryTagValue in any order: 4301 4302 4303 4304 4305 4311 4312 4313 4314 4315 4321 4322 4323 4331 4332 4333 4336 4337 4341 4342 4343 4351 4361 4362 4363
+sql, executed 1x:
+  select this_.{7 columns}
+  from PROBAND_LIST_ENTRY_TAG_VALUE this_
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  -- 4401, 4402, 4403, 4404, 4405, 4411, 4412, 4413, 4414, 4415, 4421, 4422, 4423, 4431, 4432, 4433
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  -- 4436, 4437, 4441, 4442, 4443, 4451, 4461, 4462, 4463
+
+== findByListEntryField: list entry
+count: 5
+ProbandListEntryTagValue in any order: 4311 4312 4313 4314 4315
+sql, executed 1x:
+  select this_.{7 columns}
+  from PROBAND_LIST_ENTRY_TAG_VALUE this_
+  where this_.LIST_ENTRY_FK=?
+  -- 1302
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?)
+  -- 4411, 4412, 4413, 4414, 4415
+
+== findByListEntryField: list entry, field of two attributes
+count: 2
+ProbandListEntryTagValue in any order: 4304 4305
+sql, executed 1x:
+  select this_.{7 columns}, probandlis1_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG_VALUE this_
+  inner join PROBAND_LIST_ENTRY_TAG probandlis1_ on this_.TAG_FK=probandlis1_.ID
+  where this_.LIST_ENTRY_FK=? and probandlis1_.FIELD_FK=?
+  -- 1301, 4025
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?)
+  -- 4404, 4405
+
+== findByListEntryField: field
+count: 6
+ProbandListEntryTagValue in any order: 4301 4311 4321 4331 4342 4362
+sql, executed 1x:
+  select this_.{7 columns}, probandlis1_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG_VALUE this_
+  inner join PROBAND_LIST_ENTRY_TAG probandlis1_ on this_.TAG_FK=probandlis1_.ID
+  where probandlis1_.FIELD_FK=?
+  -- 4021
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 4401, 4411, 4421, 4431, 4442, 4462
+
+== findByListEntryJs: no sort
+count: 6
+in any order: {probandListEntryTag0=ProbandListEntryTag 4201, tagValue0=ProbandListEntryTagValue 4301} {probandListEntryTag0=ProbandListEntryTag 4202, tagValue0=ProbandListEntryTagValue 4302} {probandListEntryTag0=ProbandListEntryTag 4203, tagValue0=ProbandListEntryTagValue 4303} {probandListEntryTag0=ProbandListEntryTag 4205, tagValue0=ProbandListEntryTagValue 4304} {probandListEntryTag0=ProbandListEntryTag 4206, tagValue0=ProbandListEntryTagValue 4305} {probandListEntryTag0=ProbandListEntryTag 4207, tagValue0=null}
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1301
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+sql, executed 1x:
+  select this_.{21 columns}, tagvalue0x1_.{9 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalue0x1_ on this_.ID=tagvalue0x1_.TAG_FK and ( tagvalue0x1_.LIST_ENTRY_FK=? )
+  where this_.TRIAL_FK=?
+  -- 1301, 321
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?)
+  -- 4401, 4402, 4403, 4404, 4405
+
+== findByListEntryJs: sorted
+count: 6
+in this order: {probandListEntryTag0=ProbandListEntryTag 4202, tagValue0=ProbandListEntryTagValue 4322} {probandListEntryTag0=ProbandListEntryTag 4201, tagValue0=ProbandListEntryTagValue 4321} {probandListEntryTag0=ProbandListEntryTag 4203, tagValue0=null} {probandListEntryTag0=ProbandListEntryTag 4205, tagValue0=ProbandListEntryTagValue 4323} {probandListEntryTag0=ProbandListEntryTag 4206, tagValue0=null} {probandListEntryTag0=ProbandListEntryTag 4207, tagValue0=null}
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1303
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1403
+sql, executed 1x:
+  select this_.{21 columns}, tagvalue0x1_.{9 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalue0x1_ on this_.ID=tagvalue0x1_.TAG_FK and ( tagvalue0x1_.LIST_ENTRY_FK=? )
+  where this_.TRIAL_FK=?
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  -- 1303, 321
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?)
+  -- 4421, 4422, 4423
+
+== findByListEntryJs: entry without values, with variable, sorted
+count: 2
+in this order: {probandListEntryTag0=ProbandListEntryTag 4201, tagValue0=null} {probandListEntryTag0=ProbandListEntryTag 4206, tagValue0=null}
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1306
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1406
+sql, executed 1x:
+  select this_.{21 columns}, tagvalue0x1_.{9 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalue0x1_ on this_.ID=tagvalue0x1_.TAG_FK and ( tagvalue0x1_.LIST_ENTRY_FK=? )
+  where this_.TRIAL_FK=? and (this_.JS_VARIABLE_NAME<>? and this_.JS_VARIABLE_NAME is not null)
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  -- 1306, 321, ''
+
+== findByListEntryJs: without variable, sorted
+count: 4
+in this order: {probandListEntryTag0=ProbandListEntryTag 4202, tagValue0=ProbandListEntryTagValue 4302} {probandListEntryTag0=ProbandListEntryTag 4203, tagValue0=ProbandListEntryTagValue 4303} {probandListEntryTag0=ProbandListEntryTag 4205, tagValue0=ProbandListEntryTagValue 4304} {probandListEntryTag0=ProbandListEntryTag 4207, tagValue0=null}
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1301
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+sql, executed 1x:
+  select this_.{21 columns}, tagvalue0x1_.{9 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalue0x1_ on this_.ID=tagvalue0x1_.TAG_FK and ( tagvalue0x1_.LIST_ENTRY_FK=? )
+  where this_.TRIAL_FK=? and (this_.JS_VARIABLE_NAME=? or this_.JS_VARIABLE_NAME is null)
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  -- 1301, 321, ''
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?)
+  -- 4402, 4403, 4404
+
+== findByListEntryJs: second page, sorted
+count: 2
+in this order: {probandListEntryTag0=ProbandListEntryTag 4201, tagValue0=ProbandListEntryTagValue 4301} {probandListEntryTag0=ProbandListEntryTag 4203, tagValue0=ProbandListEntryTagValue 4303}
+row count: 6
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1301
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG this_
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalue0x1_ on this_.ID=tagvalue0x1_.TAG_FK and ( tagvalue0x1_.LIST_ENTRY_FK=? )
+  where this_.TRIAL_FK=?
+  -- 1301, 321
+sql, executed 1x:
+  select this_.{21 columns}, tagvalue0x1_.{9 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalue0x1_ on this_.ID=tagvalue0x1_.TAG_FK and ( tagvalue0x1_.LIST_ENTRY_FK=? )
+  where this_.TRIAL_FK=?
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  limit ?
+  offset ?
+  -- 1301, 321, 2, 1
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?)
+  -- 4401, 4403
+
+== findByListEntryJsField: empty query, sorted
+count: 6
+in this order: {probandListEntryTag0=ProbandListEntryTag 4202, tagValue0=ProbandListEntryTagValue 4302} {probandListEntryTag0=ProbandListEntryTag 4201, tagValue0=ProbandListEntryTagValue 4301} {probandListEntryTag0=ProbandListEntryTag 4203, tagValue0=ProbandListEntryTagValue 4303} {probandListEntryTag0=ProbandListEntryTag 4205, tagValue0=ProbandListEntryTagValue 4304} {probandListEntryTag0=ProbandListEntryTag 4206, tagValue0=ProbandListEntryTagValue 4305} {probandListEntryTag0=ProbandListEntryTag 4207, tagValue0=null}
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1301
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+sql, executed 1x:
+  select this_.{21 columns}, tagvalue0x1_.{9 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalue0x1_ on this_.ID=tagvalue0x1_.TAG_FK and ( tagvalue0x1_.LIST_ENTRY_FK=? )
+  where this_.TRIAL_FK=?
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  -- 1301, 321
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?)
+  -- 4401, 4402, 4403, 4404, 4405
+
+== findByListEntryJsField: title, sorted
+count: 1
+in this order: {inputField0=InputField 4022, probandListEntryTag0=ProbandListEntryTag 4202, tagValue0=ProbandListEntryTagValue 4302}
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1301
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+sql, executed 1x:
+  select this_.{21 columns}, inputfield2_.{46 columns}, tagvalue0x1_.{9 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalue0x1_ on this_.ID=tagvalue0x1_.TAG_FK and ( tagvalue0x1_.LIST_ENTRY_FK=? )
+  where this_.TRIAL_FK=? and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  -- 1301, 321, '%region%', '%region%', '', '', '%region%', '', '%region%', '', '%region%'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 4402
+
+== findByListEntryJsField: external id, sorted
+count: 1
+in this order: {inputField0=InputField 4023, probandListEntryTag0=ProbandListEntryTag 4203, tagValue0=ProbandListEntryTagValue 4303}
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1301
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+sql, executed 1x:
+  select this_.{21 columns}, inputfield2_.{46 columns}, tagvalue0x1_.{9 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalue0x1_ on this_.ID=tagvalue0x1_.TAG_FK and ( tagvalue0x1_.LIST_ENTRY_FK=? )
+  where this_.TRIAL_FK=? and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  -- 1301, 321, '%arm-1%', '%arm-1%', '', '', '%arm-1%', '', '%arm-1%', '', '%arm-1%'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 4403
+
+== findByListEntryJsField: name of the field, not where an external id is shown, sorted
+count: 4
+in this order: {inputField0=InputField 4021, probandListEntryTag0=ProbandListEntryTag 4201, tagValue0=ProbandListEntryTagValue 4301} {inputField0=InputField 4025, probandListEntryTag0=ProbandListEntryTag 4205, tagValue0=ProbandListEntryTagValue 4304} {inputField0=InputField 4025, probandListEntryTag0=ProbandListEntryTag 4206, tagValue0=ProbandListEntryTagValue 4305} {inputField0=InputField 4026, probandListEntryTag0=ProbandListEntryTag 4207, tagValue0=null}
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1301
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+sql, executed 1x:
+  select this_.{21 columns}, inputfield2_.{46 columns}, tagvalue0x1_.{9 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalue0x1_ on this_.ID=tagvalue0x1_.TAG_FK and ( tagvalue0x1_.LIST_ENTRY_FK=? )
+  where this_.TRIAL_FK=? and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  -- 1301, 321, '%tag%', '%tag%', '', '', '%tag%', '', '%tag%', '', '%tag%'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?)
+  -- 4401, 4404, 4405
+
+== findByListEntryJsField: title of the field, sorted
+count: 1
+in this order: {inputField0=InputField 4021, probandListEntryTag0=ProbandListEntryTag 4201, tagValue0=ProbandListEntryTagValue 4301}
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1301
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+sql, executed 1x:
+  select this_.{21 columns}, inputfield2_.{46 columns}, tagvalue0x1_.{9 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalue0x1_ on this_.ID=tagvalue0x1_.TAG_FK and ( tagvalue0x1_.LIST_ENTRY_FK=? )
+  where this_.TRIAL_FK=? and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  -- 1301, 321, '%birth%', '%birth%', '', '', '%birth%', '', '%birth%', '', '%birth%'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 4401
+
+== findByListEntryJsField: external id of the field, sorted
+count: 1
+in this order: {inputField0=InputField 4022, probandListEntryTag0=ProbandListEntryTag 4202, tagValue0=ProbandListEntryTagValue 4302}
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1301
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+sql, executed 1x:
+  select this_.{21 columns}, inputfield2_.{46 columns}, tagvalue0x1_.{9 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalue0x1_ on this_.ID=tagvalue0x1_.TAG_FK and ( tagvalue0x1_.LIST_ENTRY_FK=? )
+  where this_.TRIAL_FK=? and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  -- 1301, 321, '%snomed%', '%snomed%', '', '', '%snomed%', '', '%snomed%', '', '%snomed%'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 4402
+
+== findByListEntryJsField: translated name of the field, sorted
+count: 1
+in this order: {inputField0=InputField 4026, probandListEntryTag0=ProbandListEntryTag 4207, tagValue0=null}
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1301
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+sql, executed 1x:
+  select this_.{21 columns}, inputfield2_.{46 columns}, tagvalue0x1_.{9 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalue0x1_ on this_.ID=tagvalue0x1_.TAG_FK and ( tagvalue0x1_.LIST_ENTRY_FK=? )
+  where this_.TRIAL_FK=? and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?) or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and (inputfield2_.LOCALIZED=? and inputfield2_.NAME_L10N_KEY in (?))))
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  -- 1301, 321, '%zone%', '%zone%', '', '', '%zone%', '', '%zone%', '', '%zone%', '', '', true, 'tag translated'
+
+== findByListEntryJsField: no query
+count: 6
+in any order: {probandListEntryTag0=ProbandListEntryTag 4201, tagValue0=ProbandListEntryTagValue 4301} {probandListEntryTag0=ProbandListEntryTag 4202, tagValue0=ProbandListEntryTagValue 4302} {probandListEntryTag0=ProbandListEntryTag 4203, tagValue0=ProbandListEntryTagValue 4303} {probandListEntryTag0=ProbandListEntryTag 4205, tagValue0=ProbandListEntryTagValue 4304} {probandListEntryTag0=ProbandListEntryTag 4206, tagValue0=ProbandListEntryTagValue 4305} {probandListEntryTag0=ProbandListEntryTag 4207, tagValue0=null}
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1301
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+sql, executed 1x:
+  select this_.{21 columns}, tagvalue0x1_.{9 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalue0x1_ on this_.ID=tagvalue0x1_.TAG_FK and ( tagvalue0x1_.LIST_ENTRY_FK=? )
+  where this_.TRIAL_FK=?
+  -- 1301, 321
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?)
+  -- 4401, 4402, 4403, 4404, 4405
+
+== findByListEntryJsField: query, with variable, filtered by field
+count: 1
+in this order: {inputField0=InputField 4021, probandListEntryTag0=ProbandListEntryTag 4201, tagValue0=ProbandListEntryTagValue 4301}
+row count: 1
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1301
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalue0x1_ on this_.ID=tagvalue0x1_.TAG_FK and ( tagvalue0x1_.LIST_ENTRY_FK=? )
+  where this_.TRIAL_FK=? and (this_.JS_VARIABLE_NAME<>? and this_.JS_VARIABLE_NAME is not null) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?)) and inputfield2_.NAME_L10N_KEY ilike ?
+  -- 1301, 321, '', '%birth%', '%birth%', '', '', '%birth%', '', '%birth%', '', '%birth%', '%sex%'
+sql, executed 1x:
+  select this_.{21 columns}, inputfield2_.{46 columns}, tagvalue0x1_.{9 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalue0x1_ on this_.ID=tagvalue0x1_.TAG_FK and ( tagvalue0x1_.LIST_ENTRY_FK=? )
+  where this_.TRIAL_FK=? and (this_.JS_VARIABLE_NAME<>? and this_.JS_VARIABLE_NAME is not null) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?)) and inputfield2_.NAME_L10N_KEY ilike ?
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  -- 1301, 321, '', '%birth%', '%birth%', '', '', '%birth%', '', '%birth%', '', '%birth%', '%sex%'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 4401
+
+== findByListEntryJsField: query, second page by field name
+count: 1
+in this order: {inputField0=InputField 4025, probandListEntryTag0=ProbandListEntryTag 4205, tagValue0=ProbandListEntryTagValue 4304}
+row count: 3
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1301
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalue0x1_ on this_.ID=tagvalue0x1_.TAG_FK and ( tagvalue0x1_.LIST_ENTRY_FK=? )
+  where this_.TRIAL_FK=? and (this_.JS_VARIABLE_NAME=? or this_.JS_VARIABLE_NAME is null) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?) or (inputfield2_.LOCALIZED=? and this_.TITLE_L10N_KEY in (?, ?)) or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and (inputfield2_.LOCALIZED=? and inputfield2_.NAME_L10N_KEY in (?))) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and (inputfield2_.LOCALIZED=? and inputfield2_.TITLE_L10N_KEY in (?, ?))))
+  -- 1301, 321, '', '%s%', '%s%', '', '', '%s%', '', '%s%', '', '%s%', true, 'title 891', 'title localized', '', '', true, 'field localized', '', true, 'title 891', 'title localized'
+sql, executed 1x:
+  select this_.{21 columns}, inputfield2_.{46 columns}, tagvalue0x1_.{9 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalue0x1_ on this_.ID=tagvalue0x1_.TAG_FK and ( tagvalue0x1_.LIST_ENTRY_FK=? )
+  where this_.TRIAL_FK=? and (this_.JS_VARIABLE_NAME=? or this_.JS_VARIABLE_NAME is null) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?) or (inputfield2_.LOCALIZED=? and this_.TITLE_L10N_KEY in (?, ?)) or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and (inputfield2_.LOCALIZED=? and inputfield2_.NAME_L10N_KEY in (?))) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and (inputfield2_.LOCALIZED=? and inputfield2_.TITLE_L10N_KEY in (?, ?))))
+  order by inputfield2_.NAME_L10N_KEY asc
+  limit ?
+  offset ?
+  -- 1301, 321, '', '%s%', '%s%', '', '', '%s%', '', '%s%', '', '%s%', true, 'title 891', 'title localized', '', '', true, 'field localized', '', true, 'title 891', 'title localized', 1, 1
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 4404
+
+== findByListEntryListEntryTag: all
+count: 25
+ProbandListEntryTagValue in any order: 4301 4302 4303 4304 4305 4311 4312 4313 4314 4315 4321 4322 4323 4331 4332 4333 4336 4337 4341 4342 4343 4351 4361 4362 4363
+sql, executed 1x:
+  select this_.{7 columns}
+  from PROBAND_LIST_ENTRY_TAG_VALUE this_
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  -- 4401, 4402, 4403, 4404, 4405, 4411, 4412, 4413, 4414, 4415, 4421, 4422, 4423, 4431, 4432, 4433
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  -- 4436, 4437, 4441, 4442, 4443, 4451, 4461, 4462, 4463
+
+== findByListEntryListEntryTag: list entry, attribute
+count: 1
+ProbandListEntryTagValue in any order: 4301
+sql, executed 1x:
+  select this_.{7 columns}
+  from PROBAND_LIST_ENTRY_TAG_VALUE this_
+  where this_.LIST_ENTRY_FK=? and this_.TAG_FK=?
+  -- 1301, 4201
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 4401
+
+== findByListEntryListEntryTag: attribute
+count: 5
+ProbandListEntryTagValue in any order: 4304 4314 4323 4332 4337
+sql, executed 1x:
+  select this_.{7 columns}
+  from PROBAND_LIST_ENTRY_TAG_VALUE this_
+  where this_.TAG_FK=?
+  -- 4205
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?)
+  -- 4404, 4414, 4423, 4432, 4437
+
+== findByListEntryListEntryTag: none
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{7 columns}
+  from PROBAND_LIST_ENTRY_TAG_VALUE this_
+  where this_.LIST_ENTRY_FK=? and this_.TAG_FK=?
+  -- 1306, 4201
+
+== getCount: all
+value: 25
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG_VALUE this_
+
+== getCount: list entry
+value: 5
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG_VALUE this_
+  where this_.LIST_ENTRY_FK=?
+  -- 1301
+
+== getCount: list entry, attribute
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG_VALUE this_
+  where this_.LIST_ENTRY_FK=? and this_.TAG_FK=?
+  -- 1301, 4201
+
+== getCount: attribute
+value: 5
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG_VALUE this_
+  where this_.TAG_FK=?
+  -- 4205
+
+== getCountByField: all
+value: 25
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG_VALUE this_
+
+== getCountByField: field
+value: 10
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG_VALUE this_
+  inner join PROBAND_LIST_ENTRY_TAG probandlis1_ on this_.TAG_FK=probandlis1_.ID
+  where probandlis1_.FIELD_FK=?
+  -- 4025
+
+== getCountField: all
+value: 25
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG_VALUE this_
+
+== getCountField: list entry
+value: 6
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1306
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1406
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG this_
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalue0x1_ on this_.ID=tagvalue0x1_.TAG_FK and ( tagvalue0x1_.LIST_ENTRY_FK=? )
+  where this_.TRIAL_FK=?
+  -- 1306, 321
+
+== getCountField: list entry, attribute
+value: 1
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1301
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG this_
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalue0x1_ on this_.ID=tagvalue0x1_.TAG_FK and ( tagvalue0x1_.LIST_ENTRY_FK=? )
+  where this_.TRIAL_FK=? and this_.ID=?
+  -- 1301, 321, 4201
+
+== getCountField: list entry, query
+value: 1
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1301
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalue0x1_ on this_.ID=tagvalue0x1_.TAG_FK and ( tagvalue0x1_.LIST_ENTRY_FK=? )
+  where this_.TRIAL_FK=? and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  -- 1301, 321, '%birth%', '%birth%', '', '', '%birth%', '', '%birth%', '', '%birth%'
+
+== getCountField: attribute, empty query
+value: 5
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG_VALUE this_
+  where this_.TAG_FK=?
+  -- 4205
+
+== getCountField: query
+value: 6
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG_VALUE this_
+  inner join PROBAND_LIST_ENTRY_TAG probandlis1_ on this_.TAG_FK=probandlis1_.ID
+  inner join INPUT_FIELD inputfield2_ on probandlis1_.FIELD_FK=inputfield2_.ID
+  where (probandlis1_.TITLE_L10N_KEY ilike ? or probandlis1_.EXTERNAL_ID ilike ? or (((probandlis1_.EXTERNAL_ID=? or probandlis1_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((probandlis1_.TITLE_L10N_KEY=? or probandlis1_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((probandlis1_.EXTERNAL_ID=? or probandlis1_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  -- '%birth%', '%birth%', '', '', '%birth%', '', '%birth%', '', '%birth%'
+
+== getCountField: attribute, query
+value: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG_VALUE this_
+  inner join PROBAND_LIST_ENTRY_TAG probandlis1_ on this_.TAG_FK=probandlis1_.ID
+  inner join INPUT_FIELD inputfield2_ on probandlis1_.FIELD_FK=inputfield2_.ID
+  where this_.TAG_FK=? and (probandlis1_.TITLE_L10N_KEY ilike ? or probandlis1_.EXTERNAL_ID ilike ? or (((probandlis1_.EXTERNAL_ID=? or probandlis1_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((probandlis1_.TITLE_L10N_KEY=? or probandlis1_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((probandlis1_.EXTERNAL_ID=? or probandlis1_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  -- 4202, '%birth%', '%birth%', '', '', '%birth%', '', '%birth%', '', '%birth%'
+

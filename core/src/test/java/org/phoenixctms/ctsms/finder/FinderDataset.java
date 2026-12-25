@@ -691,7 +691,7 @@ final class FinderDataset {
 	}
 
 	private static void insertListEntryTags(FinderDatasetWriter db) throws Exception {
-		insertTagField(db, FIELD_SEX, "SELECT_ONE_RADIO", "tag sex", "title_l10n_key", "Sex at birth");
+		insertTagField(db, FIELD_SEX, "SELECT_ONE_RADIO_V", "tag sex", "title_l10n_key", "Sex at birth");
 		insertTagField(db, FIELD_SITE, "SELECT_ONE_DROPDOWN", "tag site", "external_id", "SNOMED-1");
 		insertTagField(db, FIELD_ARM, "SELECT_ONE_DROPDOWN", "tag arm");
 		insertTagField(db, FIELD_CODE, "SINGLE_LINE_TEXT", "tag code");

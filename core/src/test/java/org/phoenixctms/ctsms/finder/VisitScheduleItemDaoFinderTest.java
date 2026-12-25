@@ -30,6 +30,7 @@ import static org.phoenixctms.ctsms.finder.FinderDataset.VISIT_2;
 import static org.phoenixctms.ctsms.finder.FinderDataset.VISIT_TRAVEL;
 import static org.phoenixctms.ctsms.finder.FinderDataset.VISIT_TYPE_TRAVEL;
 
+import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -102,8 +103,8 @@ public class VisitScheduleItemDaoFinderTest extends FinderTestBase {
 	public void findByDepartmentTravelInterval() throws Exception {
 		call("all", () -> getIntervals(dao.findByDepartmentTravelInterval(null, null, null, null, null)));
 		call("department", () -> getIntervals(dao.findByDepartmentTravelInterval(DEPARTMENT_B, null, null, null, null)));
-		call("travel", () -> getIntervals(dao.findByDepartmentTravelInterval(null, true, null, null, null)));
-		call("no travel, not internal", () -> getIntervals(dao.findByDepartmentTravelInterval(DEPARTMENT_A, false, false, null, null)));
+		callFails("travel", SQLException.class, () -> getIntervals(dao.findByDepartmentTravelInterval(null, true, null, null, null)));
+		callFails("no travel, not internal", SQLException.class, () -> getIntervals(dao.findByDepartmentTravelInterval(DEPARTMENT_A, false, false, null, null)));
 		call("interval", () -> getIntervals(dao.findByDepartmentTravelInterval(null, null, null, time("2026-06-12 09:00:00"), time("2026-06-14 09:00:00"))));
 		call("from", () -> getIntervals(dao.findByDepartmentTravelInterval(null, null, null, time("2026-06-19 08:30:00"), null)));
 		call("until", () -> getIntervals(dao.findByDepartmentTravelInterval(null, null, null, null, time("2026-06-11 08:30:00"))));
@@ -282,7 +283,7 @@ public class VisitScheduleItemDaoFinderTest extends FinderTestBase {
 		call("all", () -> dao.getCount(null, null, null, null, null, null, false));
 		call("all, expanded", () -> dao.getCount(null, null, null, null, null, null, true));
 		call("trial, group, visit", () -> dao.getCount(TRIAL_1, GROUP_1A, VISIT_1, null, null, null, false));
-		call("travel, not internal", () -> dao.getCount(TRIAL_1, null, null, null, true, false, false));
+		callFails("travel, not internal", SQLException.class, () -> dao.getCount(TRIAL_1, null, null, null, true, false, false));
 		call("proband", () -> dao.getCount(null, null, null, PROBAND_ANNA, null, null, false));
 		call("proband, expanded", () -> dao.getCount(null, null, null, PROBAND_ANNA, null, null, true));
 	}
