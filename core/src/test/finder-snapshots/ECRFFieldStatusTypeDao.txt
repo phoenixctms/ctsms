@@ -1,0 +1,177 @@
+== findByQueue: all
+count: 10
+ECRFFieldStatusType in this order: 2021 2022 2023 2024 2025 2026 2027 2028 2029 2030
+sql, executed 1x:
+  select this_.{13 columns}
+  from ecrf_field_status_type this_
+  order by this_.ID asc
+
+== findByQueue: queue
+count: 3
+ECRFFieldStatusType in this order: 2026 2027 2028
+sql, executed 1x:
+  select this_.{13 columns}
+  from ecrf_field_status_type this_
+  where this_.QUEUE=?
+  order by this_.ID asc
+  -- 'QUERY'
+
+== findByQueue: queue, system
+count: 4
+ECRFFieldStatusType in this order: 2023 2024 2025 2030
+sql, executed 1x:
+  select this_.{13 columns}
+  from ecrf_field_status_type this_
+  where this_.QUEUE=? and (this_.VALIDATION_SUCCESS=? or (this_.VALIDATION_FAILED=? or this_.VALIDATION_ERROR=?))
+  order by this_.ID asc
+  -- 'VALIDATION', true, true, true
+
+== findByQueue: queue, not system
+count: 1
+ECRFFieldStatusType in this order: 2029
+sql, executed 1x:
+  select this_.{13 columns}
+  from ecrf_field_status_type this_
+  where this_.QUEUE=? and (this_.VALIDATION_SUCCESS=? and (this_.VALIDATION_FAILED=? and this_.VALIDATION_ERROR=?))
+  order by this_.ID asc
+  -- 'VALIDATION', false, false, false
+
+== findInitialStates: all
+count: 4
+ECRFFieldStatusType in this order: 2021 2023 2025 2026
+sql, executed 1x:
+  select this_.{13 columns}
+  from ecrf_field_status_type this_
+  where this_.INITIAL=?
+  order by this_.ID asc
+  -- true
+
+== findInitialStates: queue
+count: 1
+ECRFFieldStatusType in this order: 2026
+sql, executed 1x:
+  select this_.{13 columns}
+  from ecrf_field_status_type this_
+  where this_.INITIAL=? and this_.QUEUE=?
+  order by this_.ID asc
+  -- true, 'QUERY'
+
+== findInitialStates: queue, system
+count: 2
+ECRFFieldStatusType in this order: 2023 2025
+sql, executed 1x:
+  select this_.{13 columns}
+  from ecrf_field_status_type this_
+  where this_.INITIAL=? and this_.QUEUE=? and (this_.VALIDATION_SUCCESS=? or (this_.VALIDATION_FAILED=? or this_.VALIDATION_ERROR=?))
+  order by this_.ID asc
+  -- true, 'VALIDATION', true, true, true
+
+== findInitialStates: not system
+count: 2
+ECRFFieldStatusType in this order: 2021 2026
+sql, executed 1x:
+  select this_.{13 columns}
+  from ecrf_field_status_type this_
+  where this_.INITIAL=? and (this_.VALIDATION_SUCCESS=? and (this_.VALIDATION_FAILED=? and this_.VALIDATION_ERROR=?))
+  order by this_.ID asc
+  -- true, false, false, false
+
+== findTransitions: all
+count: 4
+ECRFFieldStatusType in any order: 2023 2024 2025 2029
+sql, executed 1x:
+  select ecrffields0_.{13 columns}
+  from ecrf_field_status_type ecrffields0_
+  where ecrffields0_.ID=?
+  -- 2023
+sql, executed 1x:
+  select transition0_.E_C_R_F_FIELD_STATUS_TYPES_FK, transition0_.TRANSITIONS_FK, ecrffields1_.{13 columns}
+  from ecrf_field_status_transition transition0_
+  inner join ecrf_field_status_type ecrffields1_ on transition0_.TRANSITIONS_FK=ecrffields1_.ID
+  where transition0_.E_C_R_F_FIELD_STATUS_TYPES_FK=?
+  -- 2023
+
+== findTransitions: system
+count: 3
+ECRFFieldStatusType in any order: 2023 2024 2025
+sql, executed 1x:
+  select ecrffields0_.{13 columns}
+  from ecrf_field_status_type ecrffields0_
+  where ecrffields0_.ID=?
+  -- 2023
+sql, executed 1x:
+  select transition0_.E_C_R_F_FIELD_STATUS_TYPES_FK, transition0_.TRANSITIONS_FK, ecrffields1_.{13 columns}
+  from ecrf_field_status_transition transition0_
+  inner join ecrf_field_status_type ecrffields1_ on transition0_.TRANSITIONS_FK=ecrffields1_.ID
+  where transition0_.E_C_R_F_FIELD_STATUS_TYPES_FK=?
+  -- 2023
+
+== findTransitions: not system
+count: 1
+ECRFFieldStatusType in any order: 2029
+sql, executed 1x:
+  select ecrffields0_.{13 columns}
+  from ecrf_field_status_type ecrffields0_
+  where ecrffields0_.ID=?
+  -- 2023
+sql, executed 1x:
+  select transition0_.E_C_R_F_FIELD_STATUS_TYPES_FK, transition0_.TRANSITIONS_FK, ecrffields1_.{13 columns}
+  from ecrf_field_status_transition transition0_
+  inner join ecrf_field_status_type ecrffields1_ on transition0_.TRANSITIONS_FK=ecrffields1_.ID
+  where transition0_.E_C_R_F_FIELD_STATUS_TYPES_FK=?
+  -- 2023
+
+== findTransitions: final status
+count: 0
+in any order: 
+sql, executed 1x:
+  select ecrffields0_.{13 columns}
+  from ecrf_field_status_type ecrffields0_
+  where ecrffields0_.ID=?
+  -- 2028
+sql, executed 1x:
+  select transition0_.E_C_R_F_FIELD_STATUS_TYPES_FK, transition0_.TRANSITIONS_FK, ecrffields1_.{13 columns}
+  from ecrf_field_status_transition transition0_
+  inner join ecrf_field_status_type ecrffields1_ on transition0_.TRANSITIONS_FK=ecrffields1_.ID
+  where transition0_.E_C_R_F_FIELD_STATUS_TYPES_FK=?
+  -- 2028
+
+== findTransitions: unknown status
+count: 0
+in any order: 
+sql, executed 1x:
+  select ecrffields0_.{13 columns}
+  from ecrf_field_status_type ecrffields0_
+  where ecrffields0_.ID=?
+  -- -1
+
+== getValidationError: last one
+ECRFFieldStatusType value: 2025
+sql, executed 1x:
+  select this_.{13 columns}
+  from ecrf_field_status_type this_
+  where this_.VALIDATION_ERROR=?
+  order by this_.ID desc
+  limit ?
+  -- true, 1
+
+== getValidationFailed: last one
+ECRFFieldStatusType value: 2023
+sql, executed 1x:
+  select this_.{13 columns}
+  from ecrf_field_status_type this_
+  where this_.VALIDATION_FAILED=?
+  order by this_.ID desc
+  limit ?
+  -- true, 1
+
+== getValidationSuccess: last one
+ECRFFieldStatusType value: 2030
+sql, executed 1x:
+  select this_.{13 columns}
+  from ecrf_field_status_type this_
+  where this_.VALIDATION_SUCCESS=?
+  order by this_.ID desc
+  limit ?
+  -- true, 1
+

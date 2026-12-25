@@ -1,0 +1,1006 @@
+== findAllSorted: all
+count: 13
+ECRFField in this order: 891 892 893 2211 2212 2213 2221 2222 2202 2203 2204 2201 2231
+sql, executed 1x:
+  select this_.{24 columns}, ecrf0x1_.{18 columns}
+  from ecrf_field this_
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  order by this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+
+== findAllSortedByName: no infix, limit 3
+count: 3
+ECRFField in this order: 891 892 893
+sql, executed 1x:
+  select this_.{24 columns}, ecrf0x1_.{18 columns}
+  from ecrf_field this_
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  order by this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+  limit ?
+  -- 3
+
+== findAllSortedByName: empty infix
+count: 13
+ECRFField in this order: 891 892 893 2211 2212 2213 2221 2222 2202 2203 2204 2201 2231
+sql, executed 1x:
+  select this_.{24 columns}, ecrf0x1_.{18 columns}
+  from ecrf_field this_
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  order by this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+  limit ?
+  -- 100
+
+== findAllSortedByName: section
+count: 2
+ECRFField in this order: 2203 2204
+sql, executed 1x:
+  select this_.{24 columns}, trial0x2_.{32 columns}, ecrf0x1_.{18 columns}, inputfield3_.{46 columns}
+  from ecrf_field this_
+  inner join TRIAL trial0x2_ on this_.TRIAL_FK=trial0x2_.ID
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  inner join INPUT_FIELD inputfield3_ on this_.FIELD_FK=inputfield3_.ID
+  where (this_.SECTION ilike ? or inputfield3_.NAME_L10N_KEY ilike ? or inputfield3_.TITLE_L10N_KEY ilike ? or trial0x2_.NAME ilike ? or ecrf0x1_.NAME ilike ? or this_.TITLE_L10N_KEY ilike ? or (inputfield3_.LOCALIZED=? and this_.TITLE_L10N_KEY in (?)) or (inputfield3_.LOCALIZED=? and inputfield3_.NAME_L10N_KEY in (?)) or (inputfield3_.LOCALIZED=? and inputfield3_.TITLE_L10N_KEY in (?)) or lower(case when (this_.section is not null and length(this_.section) > 0) then case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end else case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end end) like ?)
+  order by this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+  limit ?
+  -- '%lab%', '%lab%', '%lab%', '%lab%', '%lab%', '%lab%', true, 'title lab', true, 'field lab', true, 'title lab', '%lab%', 100
+
+== findAllSortedByName: translated section
+count: 1
+ECRFField in this order: 893
+sql, executed 1x:
+  select this_.{24 columns}, trial0x2_.{32 columns}, ecrf0x1_.{18 columns}, inputfield3_.{46 columns}
+  from ecrf_field this_
+  inner join TRIAL trial0x2_ on this_.TRIAL_FK=trial0x2_.ID
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  inner join INPUT_FIELD inputfield3_ on this_.FIELD_FK=inputfield3_.ID
+  where (this_.SECTION ilike ? or inputfield3_.NAME_L10N_KEY ilike ? or inputfield3_.TITLE_L10N_KEY ilike ? or trial0x2_.NAME ilike ? or ecrf0x1_.NAME ilike ? or this_.TITLE_L10N_KEY ilike ? or this_.SECTION in (?) or lower(case when (this_.section is not null and length(this_.section) > 0) then case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end else case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end end) like ?)
+  order by this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+  limit ?
+  -- '%anamnesis%', '%anamnesis%', '%anamnesis%', '%anamnesis%', '%anamnesis%', '%anamnesis%', 'section 2', '%anamnesis%', 100
+
+== findAllSortedByName: name of the input field
+count: 1
+ECRFField in this order: 2204
+sql, executed 1x:
+  select this_.{24 columns}, trial0x2_.{32 columns}, ecrf0x1_.{18 columns}, inputfield3_.{46 columns}
+  from ecrf_field this_
+  inner join TRIAL trial0x2_ on this_.TRIAL_FK=trial0x2_.ID
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  inner join INPUT_FIELD inputfield3_ on this_.FIELD_FK=inputfield3_.ID
+  where (this_.SECTION ilike ? or inputfield3_.NAME_L10N_KEY ilike ? or inputfield3_.TITLE_L10N_KEY ilike ? or trial0x2_.NAME ilike ? or ecrf0x1_.NAME ilike ? or this_.TITLE_L10N_KEY ilike ? or lower(case when (this_.section is not null and length(this_.section) > 0) then case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end else case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end end) like ?)
+  order by this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+  limit ?
+  -- '%field ext%', '%field ext%', '%field ext%', '%field ext%', '%field ext%', '%field ext%', '%field ext%', 100
+
+== findAllSortedByName: title of the input field
+count: 1
+ECRFField in this order: 2204
+sql, executed 1x:
+  select this_.{24 columns}, trial0x2_.{32 columns}, ecrf0x1_.{18 columns}, inputfield3_.{46 columns}
+  from ecrf_field this_
+  inner join TRIAL trial0x2_ on this_.TRIAL_FK=trial0x2_.ID
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  inner join INPUT_FIELD inputfield3_ on this_.FIELD_FK=inputfield3_.ID
+  where (this_.SECTION ilike ? or inputfield3_.NAME_L10N_KEY ilike ? or inputfield3_.TITLE_L10N_KEY ilike ? or trial0x2_.NAME ilike ? or ecrf0x1_.NAME ilike ? or this_.TITLE_L10N_KEY ilike ? or lower(case when (this_.section is not null and length(this_.section) > 0) then case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end else case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end end) like ?)
+  order by this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+  limit ?
+  -- '%globin%', '%globin%', '%globin%', '%globin%', '%globin%', '%globin%', '%globin%', 100
+
+== findAllSortedByName: eCRF name
+count: 2
+ECRFField in this order: 2221 2222
+sql, executed 1x:
+  select this_.{24 columns}, trial0x2_.{32 columns}, ecrf0x1_.{18 columns}, inputfield3_.{46 columns}
+  from ecrf_field this_
+  inner join TRIAL trial0x2_ on this_.TRIAL_FK=trial0x2_.ID
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  inner join INPUT_FIELD inputfield3_ on this_.FIELD_FK=inputfield3_.ID
+  where (this_.SECTION ilike ? or inputfield3_.NAME_L10N_KEY ilike ? or inputfield3_.TITLE_L10N_KEY ilike ? or trial0x2_.NAME ilike ? or ecrf0x1_.NAME ilike ? or this_.TITLE_L10N_KEY ilike ? or lower(case when (this_.section is not null and length(this_.section) > 0) then case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end else case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end end) like ?)
+  order by this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+  limit ?
+  -- '%medic%', '%medic%', '%medic%', '%medic%', '%medic%', '%medic%', '%medic%', 100
+
+== findAllSortedByName: trial name
+count: 1
+ECRFField in this order: 2231
+sql, executed 1x:
+  select this_.{24 columns}, trial0x2_.{32 columns}, ecrf0x1_.{18 columns}, inputfield3_.{46 columns}
+  from ecrf_field this_
+  inner join TRIAL trial0x2_ on this_.TRIAL_FK=trial0x2_.ID
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  inner join INPUT_FIELD inputfield3_ on this_.FIELD_FK=inputfield3_.ID
+  where (this_.SECTION ilike ? or inputfield3_.NAME_L10N_KEY ilike ? or inputfield3_.TITLE_L10N_KEY ilike ? or trial0x2_.NAME ilike ? or ecrf0x1_.NAME ilike ? or this_.TITLE_L10N_KEY ilike ? or lower(case when (this_.section is not null and length(this_.section) > 0) then case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end else case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end end) like ?)
+  order by this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+  limit ?
+  -- '%two%', '%two%', '%two%', '%two%', '%two%', '%two%', '%two%', 100
+
+== findAllSortedByName: title
+count: 1
+ECRFField in this order: 2201
+sql, executed 1x:
+  select this_.{24 columns}, trial0x2_.{32 columns}, ecrf0x1_.{18 columns}, inputfield3_.{46 columns}
+  from ecrf_field this_
+  inner join TRIAL trial0x2_ on this_.TRIAL_FK=trial0x2_.ID
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  inner join INPUT_FIELD inputfield3_ on this_.FIELD_FK=inputfield3_.ID
+  where (this_.SECTION ilike ? or inputfield3_.NAME_L10N_KEY ilike ? or inputfield3_.TITLE_L10N_KEY ilike ? or trial0x2_.NAME ilike ? or ecrf0x1_.NAME ilike ? or this_.TITLE_L10N_KEY ilike ? or lower(case when (this_.section is not null and length(this_.section) > 0) then case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end else case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end end) like ?)
+  order by this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+  limit ?
+  -- '%in years%', '%in years%', '%in years%', '%in years%', '%in years%', '%in years%', '%in years%', 100
+
+== findAllSortedByName: name with revision and section
+count: 1
+ECRFField in this order: 2212
+sql, executed 1x:
+  select this_.{24 columns}, trial0x2_.{32 columns}, ecrf0x1_.{18 columns}, inputfield3_.{46 columns}
+  from ecrf_field this_
+  inner join TRIAL trial0x2_ on this_.TRIAL_FK=trial0x2_.ID
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  inner join INPUT_FIELD inputfield3_ on this_.FIELD_FK=inputfield3_.ID
+  where (this_.SECTION ilike ? or inputfield3_.NAME_L10N_KEY ilike ? or inputfield3_.TITLE_L10N_KEY ilike ? or trial0x2_.NAME ilike ? or ecrf0x1_.NAME ilike ? or this_.TITLE_L10N_KEY ilike ? or lower(case when (this_.section is not null and length(this_.section) > 0) then case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end else case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end end) like ?)
+  order by this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+  limit ?
+  -- '%events (1.0) - events - 2. field%', '%events (1.0) - events - 2. field%', '%events (1.0) - events - 2. field%', '%events (1.0) - events - 2. field%', '%events (1.0) - events - 2. field%', '%events (1.0) - events - 2. field%', '%events (1.0) - events - 2. field%', 100
+
+== findAllSortedByName: name with section
+count: 1
+ECRFField in this order: 2221
+sql, executed 1x:
+  select this_.{24 columns}, trial0x2_.{32 columns}, ecrf0x1_.{18 columns}, inputfield3_.{46 columns}
+  from ecrf_field this_
+  inner join TRIAL trial0x2_ on this_.TRIAL_FK=trial0x2_.ID
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  inner join INPUT_FIELD inputfield3_ on this_.FIELD_FK=inputfield3_.ID
+  where (this_.SECTION ilike ? or inputfield3_.NAME_L10N_KEY ilike ? or inputfield3_.TITLE_L10N_KEY ilike ? or trial0x2_.NAME ilike ? or ecrf0x1_.NAME ilike ? or this_.TITLE_L10N_KEY ilike ? or lower(case when (this_.section is not null and length(this_.section) > 0) then case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end else case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end end) like ?)
+  order by this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+  limit ?
+  -- '%medication - drugs - 1. field%', '%medication - drugs - 1. field%', '%medication - drugs - 1. field%', '%medication - drugs - 1. field%', '%medication - drugs - 1. field%', '%medication - drugs - 1. field%', '%medication - drugs - 1. field%', 100
+
+== findAllSortedByName: name with revision
+count: 1
+ECRFField in this order: 2213
+sql, executed 1x:
+  select this_.{24 columns}, trial0x2_.{32 columns}, ecrf0x1_.{18 columns}, inputfield3_.{46 columns}
+  from ecrf_field this_
+  inner join TRIAL trial0x2_ on this_.TRIAL_FK=trial0x2_.ID
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  inner join INPUT_FIELD inputfield3_ on this_.FIELD_FK=inputfield3_.ID
+  where (this_.SECTION ilike ? or inputfield3_.NAME_L10N_KEY ilike ? or inputfield3_.TITLE_L10N_KEY ilike ? or trial0x2_.NAME ilike ? or ecrf0x1_.NAME ilike ? or this_.TITLE_L10N_KEY ilike ? or lower(case when (this_.section is not null and length(this_.section) > 0) then case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end else case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end end) like ?)
+  order by this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+  limit ?
+  -- '%events (1.0) - 1. field%', '%events (1.0) - 1. field%', '%events (1.0) - 1. field%', '%events (1.0) - 1. field%', '%events (1.0) - 1. field%', '%events (1.0) - 1. field%', '%events (1.0) - 1. field%', 100
+
+== findAllSortedByName: name without revision and section
+count: 1
+ECRFField in this order: 2201
+sql, executed 1x:
+  select this_.{24 columns}, trial0x2_.{32 columns}, ecrf0x1_.{18 columns}, inputfield3_.{46 columns}
+  from ecrf_field this_
+  inner join TRIAL trial0x2_ on this_.TRIAL_FK=trial0x2_.ID
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  inner join INPUT_FIELD inputfield3_ on this_.FIELD_FK=inputfield3_.ID
+  where (this_.SECTION ilike ? or inputfield3_.NAME_L10N_KEY ilike ? or inputfield3_.TITLE_L10N_KEY ilike ? or trial0x2_.NAME ilike ? or ecrf0x1_.NAME ilike ? or this_.TITLE_L10N_KEY ilike ? or lower(case when (this_.section is not null and length(this_.section) > 0) then case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end else case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end end) like ?)
+  order by this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+  limit ?
+  -- '%screening - 1. field%', '%screening - 1. field%', '%screening - 1. field%', '%screening - 1. field%', '%screening - 1. field%', '%screening - 1. field%', '%screening - 1. field%', 100
+
+== findByEcrfJsVariableName: eCRF
+count: 1
+ECRFField in any order: 2201
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+  where this_.ECRF_FK=? and this_.JS_VARIABLE_NAME=?
+  -- 2104, 'age'
+
+== findByEcrfJsVariableName: all eCRFs
+count: 2
+ECRFField in any order: 2201 2231
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+  where this_.JS_VARIABLE_NAME=?
+  -- 'age'
+
+== findByEcrfRef: eCRF
+count: 4
+ECRFField in any order: 2201 2202 2203 2204
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+  where this_.ECRF_FK=?
+  -- 2104
+
+== findByEcrfRef: eCRF, ref
+count: 1
+ECRFField in any order: 2201
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+  where this_.ECRF_FK=? and this_.REF=?
+  -- 2104, 'ref age'
+
+== findByEcrfRef: ref, all eCRFs
+count: 1
+ECRFField in any order: 2201
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+  where this_.REF=?
+  -- 'ref age'
+
+== findByEcrfSectionPosition: eCRF, section, position
+count: 1
+ECRFField in any order: 2204
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+  where this_.ECRF_FK=? and this_.SECTION=? and this_.POSITION=?
+  -- 2104, 'labs', 2
+
+== findByEcrfSectionPosition: eCRF, no section
+count: 2
+ECRFField in any order: 2201 2202
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+  where this_.ECRF_FK=? and (this_.SECTION=? or this_.SECTION is null)
+  -- 2104, ''
+
+== findByEcrfSectionPosition: all eCRFs, empty section, position
+count: 2
+ECRFField in any order: 2201 2213
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+  where (this_.SECTION=? or this_.SECTION is null) and this_.POSITION=?
+  -- '', 1
+
+== findByL10nKeys: title and comment
+count: 1
+ECRFField in any order: 891
+sql, executed 1x:
+  select this_.{24 columns}, inputfield1_.{46 columns}
+  from ecrf_field this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where inputfield1_.LOCALIZED=? and (this_.TITLE_L10N_KEY in (?, ?) or this_.COMMENT_L10N_KEY in (?, ?))
+  -- true, 'comment 891', 'title 891', 'comment 891', 'title 891'
+
+== findByL10nKeys: field that is not localized
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{24 columns}, inputfield1_.{46 columns}
+  from ecrf_field this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where inputfield1_.LOCALIZED=? and (this_.TITLE_L10N_KEY in (?) or this_.COMMENT_L10N_KEY in (?))
+  -- true, 'title 892', 'title 892'
+
+== findByTrialEcrfSectionSeriesJs: no section
+count: 3
+ECRFField in any order: 2201 2202 2213
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+  where (this_.SECTION=? or this_.SECTION is null)
+  -- ''
+
+== findByTrialEcrfSectionSeriesJs: trial, eCRF, section, sorted
+count: 2
+ECRFField in this order: 2203 2204
+sql, executed 1x:
+  select this_.{24 columns}, ecrf0x1_.{18 columns}
+  from ecrf_field this_
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  where this_.TRIAL_FK=? and this_.ECRF_FK=? and this_.SECTION=?
+  order by this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+  -- 321, 2104, 'labs'
+
+== findByTrialEcrfSectionSeriesJs: trial, empty section, not series, second page by id
+count: 2
+ECRFField in this order: 2202 2201
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf_field this_
+  where this_.TRIAL_FK=? and this_.SERIES=? and (this_.SECTION=? or this_.SECTION is null)
+  -- 321, false, ''
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+  where this_.TRIAL_FK=? and this_.SERIES=? and (this_.SECTION=? or this_.SECTION is null)
+  order by this_.ID desc
+  limit ?
+  offset ?
+  -- 321, false, '', 2, 1
+
+== findByTrialEcrfSectionSeriesJs: eCRF, no section, with variable
+count: 1
+ECRFField in any order: 2201
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+  where this_.ECRF_FK=? and (this_.SECTION=? or this_.SECTION is null) and (this_.JS_VARIABLE_NAME<>? and this_.JS_VARIABLE_NAME is not null)
+  -- 2104, '', ''
+
+== findByTrialEcrfSectionSeriesJs: eCRF, section, without variable, filtered by eCRF name
+count: 1
+ECRFField in this order: 2203
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf_field this_
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  where this_.ECRF_FK=? and this_.SERIES=? and this_.SECTION=? and (this_.JS_VARIABLE_NAME=? or this_.JS_VARIABLE_NAME is null) and ecrf0x1_.NAME ilike ?
+  -- 2104, true, 'labs', '', '%screen%'
+sql, executed 1x:
+  select this_.{24 columns}, ecrf0x1_.{18 columns}
+  from ecrf_field this_
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  where this_.ECRF_FK=? and this_.SERIES=? and this_.SECTION=? and (this_.JS_VARIABLE_NAME=? or this_.JS_VARIABLE_NAME is null) and ecrf0x1_.NAME ilike ?
+  order by this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+  -- 2104, true, 'labs', '', '%screen%'
+
+== findByTrialEcrfSeriesJs: all, sorted
+count: 13
+ECRFField in this order: 891 892 893 2211 2212 2213 2221 2222 2202 2203 2204 2201 2231
+sql, executed 1x:
+  select this_.{24 columns}, ecrf0x1_.{18 columns}
+  from ecrf_field this_
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  order by this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+
+== findByTrialEcrfSeriesJs: trial, series, second page by id
+count: 2
+ECRFField in this order: 2211 2212
+row count: 5
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf_field this_
+  where this_.TRIAL_FK=? and this_.SERIES=?
+  -- 321, true
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+  where this_.TRIAL_FK=? and this_.SERIES=?
+  order by this_.ID asc
+  limit ?
+  offset ?
+  -- 321, true, 2, 2
+
+== findByTrialEcrfSeriesJs: eCRF, with variable
+count: 2
+ECRFField in any order: 2201 2204
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+  where this_.ECRF_FK=? and (this_.JS_VARIABLE_NAME<>? and this_.JS_VARIABLE_NAME is not null)
+  -- 2104, ''
+
+== findByTrialEcrfSeriesJs: eCRF, without variable
+count: 2
+ECRFField in any order: 2202 2203
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+  where this_.ECRF_FK=? and (this_.JS_VARIABLE_NAME=? or this_.JS_VARIABLE_NAME is null)
+  -- 2104, ''
+
+== findByTrialField: all
+count: 13
+ECRFField in any order: 2201 2202 2203 2204 2211 2212 2213 2221 2222 2231 891 892 893
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+
+== findByTrialField: trial, field, second page by id
+count: 2
+ECRFField in this order: 2211 2202
+row count: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf_field this_
+  where this_.TRIAL_FK=? and this_.FIELD_FK=?
+  -- 321, 612
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+  where this_.TRIAL_FK=? and this_.FIELD_FK=?
+  order by this_.ID desc
+  limit ?
+  offset ?
+  -- 321, 612, 2, 1
+
+== findFirst: section
+ECRFField value: 2204
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+  where this_.ECRF_FK=? and this_.SECTION=?
+  order by this_.POSITION desc
+  limit ?
+  -- 2104, 'labs', 1
+
+== findFirst: section, field excluded
+ECRFField value: 2203
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+  where this_.ECRF_FK=? and this_.SECTION=? and this_.ID<>?
+  order by this_.POSITION desc
+  limit ?
+  -- 2104, 'labs', 2204, 1
+
+== findFirst: empty section
+ECRFField value: 2202
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+  where this_.ECRF_FK=? and (this_.SECTION=? or this_.SECTION is null)
+  order by this_.POSITION desc
+  limit ?
+  -- 2104, '', 1
+
+== findMaxPosition: eCRF, section
+value: 2
+sql, executed 1x:
+  select max(this_.POSITION) as y0_
+  from ecrf_field this_
+  where this_.ECRF_FK=? and this_.SECTION=?
+  -- 2101, 'events'
+
+== findMaxPosition: eCRF, no section
+value: 1
+sql, executed 1x:
+  select max(this_.POSITION) as y0_
+  from ecrf_field this_
+  where this_.ECRF_FK=? and (this_.SECTION=? or this_.SECTION is null)
+  -- 2101, ''
+
+== findMaxPosition: all eCRFs, empty section
+value: 2
+sql, executed 1x:
+  select max(this_.POSITION) as y0_
+  from ecrf_field this_
+  where (this_.SECTION=? or this_.SECTION is null)
+  -- ''
+
+== findMaxPosition: unknown section
+value: null
+sql, executed 1x:
+  select max(this_.POSITION) as y0_
+  from ecrf_field this_
+  where this_.ECRF_FK=? and this_.SECTION=?
+  -- 2101, 'x'
+
+== findSections: all
+count: 6
+in this order: 'drugs' 'events' 'general' 'labs' 'section 1' 'section 2'
+sql, executed 1x:
+  select distinct this_.SECTION as y0_
+  from ecrf_field this_
+  where not (this_.SECTION=? or this_.SECTION is null)
+  order by this_.SECTION asc
+  limit ?
+  -- '', 100
+
+== findSections: trial, prefix
+count: 2
+in this order: 'section 1' 'section 2'
+sql, executed 1x:
+  select distinct this_.SECTION as y0_
+  from ecrf_field this_
+  where this_.TRIAL_FK=? and this_.SECTION ilike ?
+  order by this_.SECTION asc
+  limit ?
+  -- 321, 'sec%', 100
+
+== findSections: eCRF
+count: 1
+in this order: 'labs'
+sql, executed 1x:
+  select distinct this_.SECTION as y0_
+  from ecrf_field this_
+  where this_.ECRF_FK=? and not (this_.SECTION=? or this_.SECTION is null)
+  order by this_.SECTION asc
+  limit ?
+  -- 2104, '', 100
+
+== findSections: trial, limit 2
+count: 2
+in this order: 'drugs' 'events'
+sql, executed 1x:
+  select distinct this_.SECTION as y0_
+  from ecrf_field this_
+  where this_.TRIAL_FK=? and not (this_.SECTION=? or this_.SECTION is null)
+  order by this_.SECTION asc
+  limit ?
+  -- 321, '', 2
+
+== getCountByEcrfSectionField: section
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf_field this_
+  where this_.ECRF_FK=? and this_.SECTION=?
+  -- 2104, 'labs'
+
+== getCountByEcrfSectionField: no section
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf_field this_
+  where this_.ECRF_FK=? and (this_.SECTION=? or this_.SECTION is null)
+  -- 2104, ''
+
+== getCountByEcrfSectionField: empty section, field
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf_field this_
+  where this_.ECRF_FK=? and (this_.SECTION=? or this_.SECTION is null) and this_.ID = ?
+  -- 2104, '', 2201
+
+== getCountByEcrfSectionField: section of another field
+value: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf_field this_
+  where this_.ECRF_FK=? and this_.SECTION=? and this_.ID = ?
+  -- 2104, 'labs', 2201
+
+== getCountByField: all
+value: 13
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf_field this_
+
+== getCountByField: input field
+value: 5
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf_field this_
+  where this_.FIELD_FK=?
+  -- 612
+
+== getCountByTrialEcrf: all
+value: 13
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf_field this_
+
+== getCountByTrialEcrf: trial, series
+value: 5
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf_field this_
+  where this_.TRIAL_FK=? and this_.SERIES=?
+  -- 321, true
+
+== getCountByTrialEcrf: eCRF, not optional
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf_field this_
+  where this_.ECRF_FK=? and this_.OPTIONAL=?
+  -- 2104, false
+
+== getCountByTrialEcrfSection: no section
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf_field this_
+  where (this_.SECTION=? or this_.SECTION is null)
+  -- ''
+
+== getCountByTrialEcrfSection: trial, empty section, optional
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf_field this_
+  where this_.TRIAL_FK=? and this_.OPTIONAL=? and (this_.SECTION=? or this_.SECTION is null)
+  -- 321, true, ''
+
+== getCountByTrialEcrfSection: eCRF, section, series
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf_field this_
+  where this_.ECRF_FK=? and this_.SERIES=? and this_.SECTION=?
+  -- 2104, true, 'labs'
+

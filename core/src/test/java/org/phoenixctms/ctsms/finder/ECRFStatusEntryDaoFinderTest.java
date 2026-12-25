@@ -49,7 +49,7 @@ public class ECRFStatusEntryDaoFinderTest extends FinderTestBase {
 		call("trial, not validated", null, psf -> dao.findByTrialListEntryDoneValidatedReviewVerified(TRIAL_1, null, null, false, null, null, psf));
 		call("list entry, review", null, psf -> dao.findByTrialListEntryDoneValidatedReviewVerified(null, LIST_ENTRY_ANNA, null, null, true, null, psf));
 		call("list entry, not verified", null, psf -> dao.findByTrialListEntryDoneValidatedReviewVerified(null, LIST_ENTRY_ANNA, null, null, null, false, psf));
-		call("trial, list entry, filtered by proband", psf(null, null, "id", true, "listEntry.proband.id", String.valueOf(PROBAND_BERTA)),
+		call("trial, done, filtered by proband", psf(null, null, "id", true, "listEntry.proband.id", String.valueOf(PROBAND_BERTA)),
 				psf -> dao.findByTrialListEntryDoneValidatedReviewVerified(TRIAL_1, null, true, null, null, null, psf));
 	}
 
