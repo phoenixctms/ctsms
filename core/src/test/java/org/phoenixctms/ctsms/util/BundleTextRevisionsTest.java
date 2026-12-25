@@ -5,6 +5,7 @@ package org.phoenixctms.ctsms.util;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.sql.Timestamp;
 import java.util.ArrayList;
@@ -110,6 +111,8 @@ public class BundleTextRevisionsTest {
 					return result;
 				case "getCount":
 					return (long) revisions.size();
+				case "getMaxId":
+					return revisions.stream().mapToLong(BundleText::getId).max().orElse(0l);
 				case "create":
 					((BundleText) args[0]).setId(++ids);
 					revisions.add((BundleText) args[0]);
@@ -204,6 +207,25 @@ public class BundleTextRevisionsTest {
 		overlay.update(BUNDLE, "", 1l, "x=a5", 5l);
 		overlay.update(BUNDLE, "", 1l, "x=a4", 4l);
 		Assert.assertEquals(overlay.getDepartmentText(BUNDLE, "", 1l), "x=a5");
+		Assert.assertEquals(CommonUtil.getBundle(BASENAME, Locale.ROOT).getString("x"), "all1");
+	}
+
+	/**
+	 * Another JVM saved a text for all departments and deleted a department between two checks, so the number of revisions is
+	 * the same.
+	 */
+	@Test
+	public void testReloadAfterDepartmentDeletion() throws Exception {
+		add(null, 0l, "x=all0");
+		add(department(1l), 0l, "x=a0");
+		initOverlay();
+		Assert.assertEquals(CommonUtil.getBundle(BASENAME, Locale.ROOT).getString("x"), "all0");
+		revisions.remove(1);
+		add(null, 1l, "x=all1");
+		Method reload = InputFieldL10nOverlay.class.getDeclaredMethod("reload", boolean.class);
+		reload.setAccessible(true);
+		reload.invoke(overlay, false);
+		Assert.assertEquals(overlay.getOverlay(BASENAME, Locale.ROOT), "x=all1");
 		Assert.assertEquals(CommonUtil.getBundle(BASENAME, Locale.ROOT).getString("x"), "all1");
 	}
 

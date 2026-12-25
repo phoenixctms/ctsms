@@ -112,7 +112,8 @@ public class BundleTextDaoTest {
 			create("", a, 1l, "a1");
 			create("", a, 2l, "a2");
 			create("de", a, 0l, "a_de0");
-			create("", b, 0l, "b0");
+			BundleText newest = create("", b, 0l, "b0");
+			Assert.assertEquals(bundleTextDao.getMaxId(), newest.getId().longValue());
 			Assert.assertEquals(bundleTextDao.getCount(), count + 8l);
 			Assert.assertEquals(bundleTextDao.findLatest(BUNDLE, "", null).getText(), "all1");
 			Assert.assertEquals(bundleTextDao.findLatest(BUNDLE, null, null).getText(), "all1");

@@ -44,7 +44,10 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 	private BundleTextDao bundleTextDao;
 	private PlatformTransactionManager transactionManager;
 	private long reloadInterval = 60l; // seconds, 0 for no checks
-	private long revisionCount = -1l; // the number of revisions when the snapshot was read
+	// the number of revisions and the newest one when the snapshot was read; the number alone is not enough, as the deletion of a
+	// department removes revisions, which can make up for new ones:
+	private long revisionCount = -1l;
+	private long maxRevisionId = -1l;
 	private ScheduledExecutorService reloadExecutor = null;
 
 	private static String getKey(TextBundle bundle, String locale, Long departmentId) {
@@ -119,7 +122,7 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 	}
 
 	/**
-	 * Reads the snapshot again if the number of revisions changed (or always), and drops the cached bundles if a text changed.
+	 * Reads the snapshot again if revisions were added or removed (or always), and drops the cached bundles if a text changed.
 	 */
 	private void reload(final boolean always) {
 		TransactionTemplate transactionTemplate = new TransactionTemplate(transactionManager);
@@ -129,10 +132,11 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 			@Override
 			public Object doInTransaction(TransactionStatus status) {
 				long count = bundleTextDao.getCount();
-				if (always || count != revisionCount) {
+				long maxId = bundleTextDao.getMaxId();
+				if (always || count != revisionCount || maxId != maxRevisionId) {
 					boolean changed = false;
 					Iterator<BundleText> it = bundleTextDao.findAllLatest().iterator();
-					// revisions are only added, so a reload adds or replaces texts; the texts of a deleted department may stay, as
+					// a reload only adds or replaces texts; the texts of a deleted department may stay, as
 					// nothing asks for them any more
 					synchronized (texts) {
 						while (it.hasNext()) {
@@ -144,6 +148,7 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 							changed |= installed && department == null;
 						}
 						revisionCount = count;
+						maxRevisionId = maxId;
 					}
 					if (changed && !always) {
 						clearResourceBundleCache();

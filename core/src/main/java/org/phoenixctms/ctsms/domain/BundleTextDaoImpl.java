@@ -55,6 +55,15 @@ public class BundleTextDaoImpl
 	}
 
 	/**
+	 * The id of the newest revision, 0 if there is none.
+	 */
+	@Override
+	protected long handleGetMaxId() throws Exception {
+		Long maxId = (Long) createTextCriteria(null).setProjection(Projections.max("id")).uniqueResult();
+		return maxId != null ? maxId : 0l;
+	}
+
+	/**
 	 * All revisions that are the latest of their bundle, locale and department (none: all departments).
 	 */
 	@Override
