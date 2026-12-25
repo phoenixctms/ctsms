@@ -109,6 +109,14 @@ public class DepartmentSettingsBean extends L10nBeanBase {
 		return result;
 	}
 
+	/**
+	 * "CV (PDF) - settings from the .properties files ...", without the explanation of the editor label.
+	 */
+	@Override
+	public String getPropertiesEditorLabel(TextBundle bundle) {
+		return Messages.getMessage(MessageCodes.L10N_PROPERTIES_EDITOR_LABEL, getBundleLabel(bundle));
+	}
+
 	@Override
 	public String getBundleTabTitle(TextBundle bundle) {
 		return getBundleLabel(bundle);
