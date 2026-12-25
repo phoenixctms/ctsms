@@ -35,6 +35,7 @@ import org.phoenixctms.ctsms.pdf.PDFFonts;
 import org.phoenixctms.ctsms.pdf.PDFTemplate;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 @Component
 public final class Settings {
