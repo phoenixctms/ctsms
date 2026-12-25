@@ -531,11 +531,14 @@ public class CourseParticipationStatusEntryDaoImpl
 			} else {
 				sb.append(course.getCvTitle());
 			}
+			// the label and the date pattern of the department of the staff the CV is for:
+			Long departmentId = source.getStaff() != null && source.getStaff().getDepartment() != null ? source.getStaff().getDepartment().getId() : null;
 			sb.append(L10nUtil.getCVPDFLabel(
 					Locales.CV_PDF,
+					departmentId,
 					CVPDFLabelCodes.POSITION_COURSE_DATE,
 					CVPDFDefaultSettings.POSITION_COURSE_DATE_LABEL,
-					Settings.getSimpleDateFormat(CVPDFSettingCodes.POSITION_DATE_PATTERN, Bundle.CV_PDF, CVPDFDefaultSettings.POSITION_DATE_PATTERN, Locales.CV_PDF,
+					Settings.getSimpleDateFormat(CVPDFSettingCodes.POSITION_DATE_PATTERN, Bundle.CV_PDF, departmentId, CVPDFDefaultSettings.POSITION_DATE_PATTERN, Locales.CV_PDF,
 							false).format(
 									course.getStop())));
 			target.setLabel1(sb.toString());

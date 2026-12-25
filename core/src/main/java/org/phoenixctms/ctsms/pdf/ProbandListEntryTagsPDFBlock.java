@@ -101,7 +101,7 @@ public class ProbandListEntryTagsPDFBlock extends InputFieldPDFBlock {
 
 	@Override
 	protected String getDecimalSeparator(Long departmentId) {
-		return Settings.getString(ProbandListEntryTagsPDFSettingCodes.DECIMAL_SEPARATOR, Bundle.INQUIRIES_PDF, departmentId, ProbandListEntryTagsPDFDefaultSettings.DECIMAL_SEPARATOR);
+		return Settings.getString(ProbandListEntryTagsPDFSettingCodes.DECIMAL_SEPARATOR, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, departmentId, ProbandListEntryTagsPDFDefaultSettings.DECIMAL_SEPARATOR);
 	}
 
 	@Override

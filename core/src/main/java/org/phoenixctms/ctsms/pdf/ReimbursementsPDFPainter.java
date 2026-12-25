@@ -319,6 +319,8 @@ public class ReimbursementsPDFPainter extends PDFPainterBase implements PDFOutpu
 
 	@Override
 	public void populateBlocks() {
+		// the document is for one trial; its department is needed already here, to split the tables as they are drawn:
+		setDepartmentId(getDepartmentId(trialVO));
 		blocks.clear();
 		if (probandVOs != null && addressVOMap != null && summaryMap != null) {
 			Iterator<ProbandOutVO> probandIt = probandVOs.iterator();

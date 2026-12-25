@@ -87,6 +87,29 @@ public class DepartmentFiles {
 		return instance.fileDao;
 	}
 
+	private static String getFileName(String reference) {
+		String path = reference.substring(REFERENCE_PREFIX.length());
+		return path.substring(path.lastIndexOf(CommonUtil.LOGICAL_PATH_SEPARATOR) + 1);
+	}
+
+	private static String getLogicalPath(String reference) {
+		String path = reference.substring(REFERENCE_PREFIX.length());
+		int separator = path.lastIndexOf(CommonUtil.LOGICAL_PATH_SEPARATOR);
+		return CommonUtil.fixLogicalPathFolderName(separator >= 0 ? path.substring(0, separator + 1) : null);
+	}
+
+	/**
+	 * A reference in the form of {@link #toReference}, so the references to one file are equal ("file:a.pdf" and
+	 * "file:/a.pdf"). Null if the value is no reference or names no file.
+	 */
+	public static String normalize(String value) {
+		if (!isReference(value)) {
+			return null;
+		}
+		String fileName = getFileName(value);
+		return fileName.length() > 0 ? toReference(getLogicalPath(value), fileName) : null;
+	}
+
 	/**
 	 * The file a reference names: of its folder, the newest one with this name. Fails if there is none, or without a department.
 	 */
@@ -107,13 +130,11 @@ public class DepartmentFiles {
 		if (!isReference(reference) || departmentId == null) {
 			return null;
 		}
-		String path = reference.substring(REFERENCE_PREFIX.length());
-		int separator = path.lastIndexOf(CommonUtil.LOGICAL_PATH_SEPARATOR);
-		String fileName = path.substring(separator + 1);
+		String fileName = getFileName(reference);
 		if (fileName.length() == 0) {
 			return null;
 		}
-		String logicalPath = CommonUtil.fixLogicalPathFolderName(separator >= 0 ? path.substring(0, separator + 1) : null);
+		String logicalPath = getLogicalPath(reference);
 		File result = null;
 		// all files of the folder, also the ones not released (the department names the file itself):
 		Iterator<File> it = fileDao.findFiles(FileModule.DEPARTMENT_DOCUMENT, departmentId, logicalPath, false, null, null, null, null, null, null).iterator();

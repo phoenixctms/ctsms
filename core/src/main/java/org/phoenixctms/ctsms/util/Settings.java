@@ -588,7 +588,13 @@ public final class Settings {
 	}
 
 	public static String getString(String key, Bundle bundle, Long departmentId, String defaultValue) {
-		return SecretStore.resolve(CommonUtil.getValue(key, getBundle(bundle, departmentId), defaultValue));
+		String value = CommonUtil.getValue(key, getBundle(bundle, departmentId), defaultValue);
+		if (departmentId != null && SecretStore.isReference(value) && !value.equals(CommonUtil.getValue(key, getBundle(bundle), defaultValue))) {
+			// a secret is resolved only where the files of the installation name it, never from the text of a department
+			// (which its users edit): such a value stays the text it is
+			return value;
+		}
+		return SecretStore.resolve(value);
 	}
 
 	public static ArrayList<String> getStringList(String key, Bundle bundle, ArrayList<String> defaultValue) {

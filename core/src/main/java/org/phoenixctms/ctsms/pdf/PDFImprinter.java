@@ -174,7 +174,11 @@ public class PDFImprinter {
 		} finally {
 			if (templateDocs != null) {
 				for (PDDocument templateDoc : templateDocs.values()) {
-					templateDoc.close();
+					try {
+						templateDoc.close();
+					} catch (IOException e) {
+						// the other templates and the document are still to close
+					}
 				}
 				templateDocs = null;
 			}

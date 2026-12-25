@@ -110,7 +110,8 @@ public final class DepartmentSettings {
 	private static Map<TextBundle, BundleKeys> createEditableBundles() {
 		LinkedHashMap<TextBundle, BundleKeys> bundles = new LinkedHashMap<TextBundle, BundleKeys>();
 		bundles.put(TextBundle.CV_PDF_SETTINGS, new BundleKeys(CVPDFSettingCodes.class, CVPDFDefaultSettings.class, PDFDocumentSettings.CV,
-				set(CVPDFSettingCodes.DATE_OF_BIRTH_DATE_PATTERN, CVPDFSettingCodes.SIGNATURE_DATE_PATTERN), set(), set(CVPDFSettingCodes.TEMPLATE_FILE_NAME)));
+				set(CVPDFSettingCodes.DATE_OF_BIRTH_DATE_PATTERN, CVPDFSettingCodes.SIGNATURE_DATE_PATTERN, CVPDFSettingCodes.POSITION_DATE_PATTERN), set(),
+				set(CVPDFSettingCodes.TEMPLATE_FILE_NAME)));
 		bundles.put(TextBundle.CV_PDF_LABELS, new BundleKeys(CVPDFLabelCodes.class));
 		bundles.put(TextBundle.TRAINING_RECORD_PDF_SETTINGS, new BundleKeys(TrainingRecordPDFSettingCodes.class, TrainingRecordPDFDefaultSettings.class,
 				PDFDocumentSettings.TRAINING_RECORD,
@@ -231,7 +232,8 @@ public final class DepartmentSettings {
 		while (it.hasNext()) {
 			Entry<String, String> entry = it.next();
 			String key = entry.getKey();
-			String value = entry.getValue() != null ? entry.getValue().trim() : "";
+			// the value as the lookups get it, not trimmed: e.g. "true " is read as false
+			String value = entry.getValue() != null ? entry.getValue() : "";
 			if (!codes.contains(key)) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_SETTINGS_UNKNOWN_KEY, key);
 			}
@@ -240,10 +242,13 @@ public final class DepartmentSettings {
 			}
 			if (!keys.isSettings()) {
 				try {
-					new MessageFormat(entry.getValue() != null ? entry.getValue() : "");
+					new MessageFormat(value);
 				} catch (IllegalArgumentException e) {
-					throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE, key, entry.getValue());
+					throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE, key, value);
 				}
+			} else if (SecretStore.isReference(value.trim())) {
+				// the secrets of the installation are not for the texts of a department:
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE, key, value);
 			} else if (keys.pdfTemplates.contains(key)) {
 				checkPDFTemplate(key, value, departmentId, fileDao);
 			} else if (!isValid(keys, key, value)) {
@@ -267,11 +272,11 @@ public final class DepartmentSettings {
 			} else if (Float.TYPE.equals(type)) {
 				return isFinite(Float.parseFloat(value));
 			} else if (Float.class.equals(type)) {
-				return value.length() == 0 || isFinite(Float.parseFloat(value));
+				return value.length() == 0 || CommonUtil.getIsValueNull(value) || isFinite(Float.parseFloat(value));
 			} else if (Integer.TYPE.equals(type)) {
 				Integer.parseInt(value);
 			} else if (Integer.class.equals(type)) {
-				if (value.length() > 0) {
+				if (value.length() > 0 && !CommonUtil.getIsValueNull(value)) {
 					Integer.parseInt(value);
 				}
 			} else if (Boolean.TYPE.equals(type)) {
@@ -331,7 +336,8 @@ public final class DepartmentSettings {
 	}
 
 	/**
-	 * The settings of the department that name a file of it ("&lt;name of the bundle&gt;: &lt;key&gt;"), by file reference.
+	 * The settings of the department that name a file of it ("&lt;name of the bundle&gt;: &lt;key&gt;"), by file reference
+	 * (in the form of {@link DepartmentFiles#toReference}: "file:a.pdf" and "file:/a.pdf" are the same file).
 	 */
 	public static Map<String, ArrayList<String>> getFileReferences(BundleTextDao bundleTextDao, Long departmentId) throws Exception {
 		LinkedHashMap<String, ArrayList<String>> result = new LinkedHashMap<String, ArrayList<String>>();
@@ -350,11 +356,12 @@ public final class DepartmentSettings {
 			while (keysIt.hasNext()) {
 				String key = keysIt.next();
 				String value = entries.get(key);
-				if (value != null && DepartmentFiles.isReference(value.trim())) {
-					ArrayList<String> settings = result.get(value.trim());
+				String reference = DepartmentFiles.normalize(value);
+				if (reference != null) {
+					ArrayList<String> settings = result.get(reference);
 					if (settings == null) {
 						settings = new ArrayList<String>();
-						result.put(value.trim(), settings);
+						result.put(reference, settings);
 					}
 					settings.add(BundleTextRevisions.getTextName(bundle.getKey(), null) + ": " + key);
 				}
