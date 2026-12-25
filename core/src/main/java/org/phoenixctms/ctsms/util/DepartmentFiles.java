@@ -1,7 +1,6 @@
 package org.phoenixctms.ctsms.util;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Iterator;
 import java.util.TreeSet;
 
@@ -156,20 +155,4 @@ public class DepartmentFiles {
 		return new ArrayList<String>(result);
 	}
 
-	/**
-	 * The references among the values of a settings text.
-	 */
-	public static Collection<String> getReferences(Collection<String> values) {
-		ArrayList<String> result = new ArrayList<String>();
-		if (values != null) {
-			Iterator<String> it = values.iterator();
-			while (it.hasNext()) {
-				String value = it.next();
-				if (value != null && isReference(value.trim())) {
-					result.add(value.trim());
-				}
-			}
-		}
-		return result;
-	}
 }
