@@ -4,7 +4,7 @@ import java.util.Iterator;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
-import org.phoenixctms.ctsms.enumeration.L10nBundle;
+import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.vo.ECRFFieldOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
@@ -20,9 +20,9 @@ import org.phoenixctms.ctsms.vo.ProbandListEntryTagOutVO;
  */
 public class L10nKeyCollector {
 
-	private final TreeMap<L10nBundle, TreeSet<String>> keys = new TreeMap<L10nBundle, TreeSet<String>>();
+	private final TreeMap<TextBundle, TreeSet<String>> keys = new TreeMap<TextBundle, TreeSet<String>>();
 
-	private void add(L10nBundle bundle, String key) {
+	private void add(TextBundle bundle, String key) {
 		if (!CommonUtil.isEmptyString(key)) {
 			TreeSet<String> bundleKeys = keys.get(bundle);
 			if (bundleKeys == null) {
@@ -35,20 +35,20 @@ public class L10nKeyCollector {
 
 	public void addEcrfField(ECRFFieldOutVO ecrfField) {
 		if (ecrfField.getField() != null && ecrfField.getField().getLocalized()) {
-			add(L10nBundle.INPUT_FIELD_TITLES, ecrfField.getTitleL10nKey());
-			add(L10nBundle.INPUT_FIELD_COMMENTS, ecrfField.getCommentL10nKey());
+			add(TextBundle.INPUT_FIELD_TITLES, ecrfField.getTitleL10nKey());
+			add(TextBundle.INPUT_FIELD_COMMENTS, ecrfField.getCommentL10nKey());
 		}
-		add(L10nBundle.ECRF_FIELD_SECTIONS, ecrfField.getSection());
+		add(TextBundle.ECRF_FIELD_SECTIONS, ecrfField.getSection());
 	}
 
 	public void addInputField(InputFieldOutVO inputField) {
 		if (inputField.getLocalized()) {
-			add(L10nBundle.INPUT_FIELD_NAMES, inputField.getNameL10nKey());
-			add(L10nBundle.INPUT_FIELD_TITLES, inputField.getTitleL10nKey());
-			add(L10nBundle.INPUT_FIELD_COMMENTS, inputField.getTopCommentL10nKey());
-			add(L10nBundle.INPUT_FIELD_COMMENTS, inputField.getBottomCommentL10nKey());
-			add(L10nBundle.INPUT_FIELD_TEXT_PRESETS, inputField.getTextPresetL10nKey());
-			add(L10nBundle.INPUT_FIELD_VALIDATION_ERROR_MSGS, inputField.getValidationErrorMsgL10nKey());
+			add(TextBundle.INPUT_FIELD_NAMES, inputField.getNameL10nKey());
+			add(TextBundle.INPUT_FIELD_TITLES, inputField.getTitleL10nKey());
+			add(TextBundle.INPUT_FIELD_COMMENTS, inputField.getTopCommentL10nKey());
+			add(TextBundle.INPUT_FIELD_COMMENTS, inputField.getBottomCommentL10nKey());
+			add(TextBundle.INPUT_FIELD_TEXT_PRESETS, inputField.getTextPresetL10nKey());
+			add(TextBundle.INPUT_FIELD_VALIDATION_ERROR_MSGS, inputField.getValidationErrorMsgL10nKey());
 		}
 		Iterator<InputFieldSelectionSetValueOutVO> it = inputField.getSelectionSetValues().iterator();
 		while (it.hasNext()) {
@@ -62,31 +62,31 @@ public class L10nKeyCollector {
 
 	public void addInquiry(InquiryOutVO inquiry) {
 		if (inquiry.getField() != null && inquiry.getField().getLocalized()) {
-			add(L10nBundle.INPUT_FIELD_TITLES, inquiry.getTitleL10nKey());
-			add(L10nBundle.INPUT_FIELD_COMMENTS, inquiry.getCommentL10nKey());
+			add(TextBundle.INPUT_FIELD_TITLES, inquiry.getTitleL10nKey());
+			add(TextBundle.INPUT_FIELD_COMMENTS, inquiry.getCommentL10nKey());
 		}
-		add(L10nBundle.INQUIRY_CATEGORIES, inquiry.getCategory());
+		add(TextBundle.INQUIRY_CATEGORIES, inquiry.getCategory());
 	}
 
 	public void addProbandListEntryTag(ProbandListEntryTagOutVO tag) {
 		if (tag.getField() != null && tag.getField().getLocalized()) {
-			add(L10nBundle.INPUT_FIELD_TITLES, tag.getTitleL10nKey());
-			add(L10nBundle.INPUT_FIELD_COMMENTS, tag.getCommentL10nKey());
+			add(TextBundle.INPUT_FIELD_TITLES, tag.getTitleL10nKey());
+			add(TextBundle.INPUT_FIELD_COMMENTS, tag.getCommentL10nKey());
 		}
 	}
 
 	public void addSelectionSetValue(InputFieldSelectionSetValueOutVO value) {
 		if (value.getLocalized()) {
-			add(L10nBundle.SELECTION_SET_VALUE_NAMES, value.getNameL10nKey());
-			add(L10nBundle.SELECTION_SET_VALUE_ROWS, value.getRowL10nKey());
-			add(L10nBundle.SELECTION_SET_VALUE_COLUMNS, value.getColumnL10nKey());
+			add(TextBundle.SELECTION_SET_VALUE_NAMES, value.getNameL10nKey());
+			add(TextBundle.SELECTION_SET_VALUE_ROWS, value.getRowL10nKey());
+			add(TextBundle.SELECTION_SET_VALUE_COLUMNS, value.getColumnL10nKey());
 		}
 	}
 
 	public void addUnit(LightInputFieldUnitOutVO unit) {
 		if (unit.getLocalized()) {
-			add(L10nBundle.INPUT_FIELD_UNIT_NAMES, unit.getNameL10nKey());
-			add(L10nBundle.INPUT_FIELD_VALIDATION_ERROR_MSGS, unit.getValidationErrorMsgL10nKey());
+			add(TextBundle.INPUT_FIELD_UNIT_NAMES, unit.getNameL10nKey());
+			add(TextBundle.INPUT_FIELD_VALIDATION_ERROR_MSGS, unit.getValidationErrorMsgL10nKey());
 		}
 	}
 
@@ -94,7 +94,7 @@ public class L10nKeyCollector {
 		keys.clear();
 	}
 
-	public TreeMap<L10nBundle, TreeSet<String>> getKeys() {
+	public TreeMap<TextBundle, TreeSet<String>> getKeys() {
 		return keys;
 	}
 }

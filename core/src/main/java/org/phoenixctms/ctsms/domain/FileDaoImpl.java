@@ -100,6 +100,10 @@ public class FileDaoImpl
 					case MASS_MAIL_DOCUMENT:
 						criteria.add(Restrictions.eq("massMail.id", id.longValue()));
 						break;
+					case DEPARTMENT_DOCUMENT:
+						// the department the file belongs to, not the ones it is shown to (departments):
+						criteria.add(Restrictions.eq("department.id", id.longValue()));
+						break;
 					default:
 				}
 			}
@@ -523,6 +527,12 @@ public class FileDaoImpl
 				massMail.removeFiles(target);
 			}
 		}
+		Long departmentId = source.getDepartmentId();
+		if (departmentId != null) {
+			target.setDepartment(this.getDepartmentDao().load(departmentId));
+		} else if (copyIfNull) {
+			target.setDepartment(null);
+		}
 		Collection departmentIds;
 		if ((departmentIds = source.getDepartmentIds()).size() > 0 || copyIfNull) {
 			target.setDepartments(toDepartmentSet(departmentIds));
@@ -654,6 +664,12 @@ public class FileDaoImpl
 			if (massMail != null) {
 				massMail.removeFiles(target);
 			}
+		}
+		DepartmentVO departmentVO = source.getDepartment();
+		if (departmentVO != null) {
+			target.setDepartment(this.getDepartmentDao().departmentVOToEntity(departmentVO));
+		} else if (copyIfNull) {
+			target.setDepartment(null);
 		}
 		Collection departments = source.getDepartments();
 		if (departments.size() > 0) {
@@ -1132,6 +1148,10 @@ public class FileDaoImpl
 		if (massMail != null) {
 			target.setMassMailId(massMail.getId());
 		}
+		Department department = source.getDepartment();
+		if (department != null) {
+			target.setDepartmentId(department.getId());
+		}
 		target.setDepartmentIds(toDepartmentIdCollection(source.getDepartments()));
 		if (CommonUtil.getUseFileEncryption(source.getModule())) {
 			try {
@@ -1187,6 +1207,10 @@ public class FileDaoImpl
 		}
 		if (massMail != null) {
 			target.setMassMail(this.getMassMailDao().toMassMailOutVO(massMail));
+		}
+		Department department = source.getDepartment();
+		if (department != null) {
+			target.setDepartment(this.getDepartmentDao().toDepartmentVO(department));
 		}
 		target.setDepartments(toDepartmentVOCollection(source.getDepartments()));
 		if (modifiedUser != null) {

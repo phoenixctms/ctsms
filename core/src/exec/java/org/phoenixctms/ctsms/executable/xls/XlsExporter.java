@@ -4,7 +4,7 @@ import java.util.Iterator;
 import java.util.Map.Entry;
 import java.util.TreeSet;
 
-import org.phoenixctms.ctsms.enumeration.L10nBundle;
+import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.fileprocessors.xls.RowWriter;
 import org.phoenixctms.ctsms.fileprocessors.xls.XlsExporterBase;
 import org.phoenixctms.ctsms.fileprocessors.xls.XlsExporterContext;
@@ -45,9 +45,9 @@ public class XlsExporter extends XlsExporterBase {
 	 */
 	@Override
 	protected void printAdditionalSheets(XlsExporterContext context) throws Throwable {
-		Iterator<Entry<L10nBundle, TreeSet<String>>> it = l10nKeyCollector.getKeys().entrySet().iterator();
+		Iterator<Entry<TextBundle, TreeSet<String>>> it = l10nKeyCollector.getKeys().entrySet().iterator();
 		while (it.hasNext()) {
-			Entry<L10nBundle, TreeSet<String>> bundleKeys = it.next();
+			Entry<TextBundle, TreeSet<String>> bundleKeys = it.next();
 			L10nTextRowWriter writer = new L10nTextRowWriter(bundleKeys.getKey(), bundleKeys.getValue());
 			setContext(writer, context);
 			writer.init();

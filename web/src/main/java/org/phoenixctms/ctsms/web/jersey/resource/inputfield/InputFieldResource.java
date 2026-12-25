@@ -23,7 +23,7 @@ import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
 import org.phoenixctms.ctsms.enumeration.JobModule;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
-import org.phoenixctms.ctsms.enumeration.L10nBundle;
+import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
@@ -31,13 +31,13 @@ import org.phoenixctms.ctsms.service.shared.InputFieldService;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.MethodTransfilter;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
+import org.phoenixctms.ctsms.vo.BundleTextInVO;
+import org.phoenixctms.ctsms.vo.BundleTextOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldImageVO;
 import org.phoenixctms.ctsms.vo.InputFieldInVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.JobOutVO;
 import org.phoenixctms.ctsms.vo.JournalEntryOutVO;
-import org.phoenixctms.ctsms.vo.L10nTextInVO;
-import org.phoenixctms.ctsms.vo.L10nTextOutVO;
 import org.phoenixctms.ctsms.web.jersey.index.InputFieldListIndex;
 import org.phoenixctms.ctsms.web.jersey.resource.PSFUriPart;
 import org.phoenixctms.ctsms.web.jersey.resource.Page;
@@ -133,7 +133,7 @@ public final class InputFieldResource extends ServiceResourceBase {
 	@GET
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("l10ntext/{bundle}")
-	public L10nTextOutVO getInputFieldL10nText(@PathParam("bundle") L10nBundle bundle, @QueryParam("locale") String locale)
+	public BundleTextOutVO getInputFieldL10nText(@PathParam("bundle") TextBundle bundle, @QueryParam("locale") String locale)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		return WebUtil.getServiceLocator().getInputFieldService().getInputFieldL10nText(auth, bundle, locale);
 	}
@@ -146,7 +146,7 @@ public final class InputFieldResource extends ServiceResourceBase {
 	@Consumes({ MediaType.APPLICATION_JSON })
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("l10ntext")
-	public L10nTextOutVO setInputFieldL10nText(L10nTextInVO in) throws AuthenticationException, AuthorisationException, ServiceException {
+	public BundleTextOutVO setInputFieldL10nText(BundleTextInVO in) throws AuthenticationException, AuthorisationException, ServiceException {
 		return WebUtil.getServiceLocator().getInputFieldService().setInputFieldL10nText(auth, in);
 	}
 

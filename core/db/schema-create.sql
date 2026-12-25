@@ -133,6 +133,19 @@
         primary key (ID)
     );
 
+    create table BUNDLE_TEXT (
+        ID BIGINT not null,
+        BUNDLE CHARACTER VARYING(1024) not null,
+        LOCALE CHARACTER VARYING(1024) not null,
+        TEXT TEXT not null,
+        VERSION BIGINT not null,
+        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
+        MODIFIED_USER_FK BIGINT,
+        DEPARTMENT_FK BIGINT,
+        primary key (ID),
+        unique (BUNDLE, LOCALE, VERSION, DEPARTMENT_FK)
+    );
+
     create table CATEGORY_PRESET (
         ID BIGINT not null,
         CATEGORY CHARACTER VARYING(1024) not null,
@@ -445,6 +458,7 @@
         TRIAL_FK BIGINT,
         PROBAND_FK BIGINT,
         MASS_MAIL_FK BIGINT,
+        DEPARTMENT_FK BIGINT,
         primary key (ID)
     );
 
@@ -877,18 +891,6 @@
         USER_SEAL BYTEA,
         OWNER_FK BIGINT not null,
         primary key (ID)
-    );
-
-    create table L10N_TEXT (
-        ID BIGINT not null,
-        BUNDLE CHARACTER VARYING(1024) not null,
-        LOCALE CHARACTER VARYING(1024) not null,
-        TEXT TEXT not null,
-        VERSION BIGINT not null,
-        MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
-        MODIFIED_USER_FK BIGINT,
-        primary key (ID),
-        unique (BUNDLE, LOCALE, VERSION)
     );
 
     create table LECTURER (
@@ -2496,6 +2498,16 @@
         foreign key (PROBAND_FK) 
         references PROBAND;
 
+    alter table BUNDLE_TEXT 
+        add constraint BUNDLE_TEXT_MODIFIED_USER_FKC 
+        foreign key (MODIFIED_USER_FK) 
+        references users;
+
+    alter table BUNDLE_TEXT 
+        add constraint BUNDLE_TEXT_DEPARTMENT_FKC 
+        foreign key (DEPARTMENT_FK) 
+        references DEPARTMENT;
+
     alter table CATEGORY_PRESET 
         add constraint CATEGORY_PRESET_DUTY_ROSTER_CALENDAR_FILTER_USER_FKC 
         foreign key (DUTY_ROSTER_CALENDAR_FILTER_USER_FK) 
@@ -2690,6 +2702,11 @@
         add constraint FILE_MASS_MAIL_FKC 
         foreign key (MASS_MAIL_FK) 
         references MASS_MAIL;
+
+    alter table FILE 
+        add constraint FILE_DEPARTMENT_FKC 
+        foreign key (DEPARTMENT_FK) 
+        references DEPARTMENT;
 
     alter table HYPERLINK 
         add constraint HYPERLINK_MODIFIED_USER_FKC 
@@ -3029,11 +3046,6 @@
     alter table KEY_PAIR 
         add constraint KEY_PAIR_OWNER_FKC 
         foreign key (OWNER_FK) 
-        references users;
-
-    alter table L10N_TEXT 
-        add constraint L10N_TEXT_MODIFIED_USER_FKC 
-        foreign key (MODIFIED_USER_FK) 
         references users;
 
     alter table LECTURER 

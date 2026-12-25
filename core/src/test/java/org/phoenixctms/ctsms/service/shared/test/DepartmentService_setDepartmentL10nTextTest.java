@@ -11,7 +11,7 @@ import org.testng.annotations.Test;
  * Test case for method <code>setDepartmentL10nText</code> of service <code>DepartmentService</code>.
  * </p>
  *
- * @see org.phoenixctms.ctsms.service.shared.DepartmentService#setDepartmentL10nText(org.phoenixctms.ctsms.vo.AuthenticationVO, org.phoenixctms.ctsms.vo.L10nTextInVO)
+ * @see org.phoenixctms.ctsms.service.shared.DepartmentService#setDepartmentL10nText(org.phoenixctms.ctsms.vo.AuthenticationVO, org.phoenixctms.ctsms.vo.BundleTextInVO)
  */
 @Test(groups={"service","DepartmentService"})
 public class DepartmentService_setDepartmentL10nTextTest extends DepartmentServiceBaseTest {

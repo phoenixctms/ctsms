@@ -9,8 +9,8 @@ import org.phoenixctms.ctsms.domain.InputFieldSelectionSetValue;
 import org.phoenixctms.ctsms.domain.InputFieldUnit;
 import org.phoenixctms.ctsms.domain.Inquiry;
 import org.phoenixctms.ctsms.domain.ProbandListEntryTag;
-import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.enumeration.InputFieldL10nTarget;
+import org.phoenixctms.ctsms.enumeration.TextBundle;
 
 /**
  * A localization key as it is applied to a property: the input field's own texts and selection
@@ -19,7 +19,7 @@ import org.phoenixctms.ctsms.enumeration.InputFieldL10nTarget;
  */
 public final class InputFieldL10nKeyUsage {
 
-	private static void add(ArrayList<InputFieldL10nKeyUsage> result, L10nBundle bundle, String key, InputFieldL10nTarget target,
+	private static void add(ArrayList<InputFieldL10nKeyUsage> result, TextBundle bundle, String key, InputFieldL10nTarget target,
 			InputFieldSelectionSetValue selectionSetValue) {
 		if (!CommonUtil.isEmptyString(key)) {
 			result.add(new InputFieldL10nKeyUsage(bundle, key, target, selectionSetValue));
@@ -32,10 +32,10 @@ public final class InputFieldL10nKeyUsage {
 	public static ArrayList<InputFieldL10nKeyUsage> getKeys(ECRFField ecrfField) {
 		ArrayList<InputFieldL10nKeyUsage> result = getKeys(ecrfField.getField());
 		if (ecrfField.getField().isLocalized()) {
-			add(result, L10nBundle.INPUT_FIELD_TITLES, ecrfField.getTitleL10nKey(), InputFieldL10nTarget.ECRF_FIELD_TITLE, null);
-			add(result, L10nBundle.INPUT_FIELD_COMMENTS, ecrfField.getCommentL10nKey(), InputFieldL10nTarget.ECRF_FIELD_COMMENT, null);
+			add(result, TextBundle.INPUT_FIELD_TITLES, ecrfField.getTitleL10nKey(), InputFieldL10nTarget.ECRF_FIELD_TITLE, null);
+			add(result, TextBundle.INPUT_FIELD_COMMENTS, ecrfField.getCommentL10nKey(), InputFieldL10nTarget.ECRF_FIELD_COMMENT, null);
 		}
-		add(result, L10nBundle.ECRF_FIELD_SECTIONS, ecrfField.getSection(), InputFieldL10nTarget.ECRF_FIELD_SECTION, null);
+		add(result, TextBundle.ECRF_FIELD_SECTIONS, ecrfField.getSection(), InputFieldL10nTarget.ECRF_FIELD_SECTION, null);
 		return result;
 	}
 
@@ -45,28 +45,28 @@ public final class InputFieldL10nKeyUsage {
 	public static ArrayList<InputFieldL10nKeyUsage> getKeys(InputField field) {
 		ArrayList<InputFieldL10nKeyUsage> result = new ArrayList<InputFieldL10nKeyUsage>();
 		if (field.isLocalized()) {
-			add(result, L10nBundle.INPUT_FIELD_NAMES, field.getNameL10nKey(), InputFieldL10nTarget.NAME, null);
-			add(result, L10nBundle.INPUT_FIELD_TITLES, field.getTitleL10nKey(), InputFieldL10nTarget.TITLE, null);
-			add(result, L10nBundle.INPUT_FIELD_COMMENTS, field.getTopCommentL10nKey(), InputFieldL10nTarget.TOP_COMMENT, null);
-			add(result, L10nBundle.INPUT_FIELD_COMMENTS, field.getBottomCommentL10nKey(), InputFieldL10nTarget.BOTTOM_COMMENT, null);
-			add(result, L10nBundle.INPUT_FIELD_TEXT_PRESETS, field.getTextPresetL10nKey(), InputFieldL10nTarget.TEXT_PRESET, null);
-			add(result, L10nBundle.INPUT_FIELD_VALIDATION_ERROR_MSGS, field.getValidationErrorMsgL10nKey(), InputFieldL10nTarget.VALIDATION_ERROR_MSG, null);
+			add(result, TextBundle.INPUT_FIELD_NAMES, field.getNameL10nKey(), InputFieldL10nTarget.NAME, null);
+			add(result, TextBundle.INPUT_FIELD_TITLES, field.getTitleL10nKey(), InputFieldL10nTarget.TITLE, null);
+			add(result, TextBundle.INPUT_FIELD_COMMENTS, field.getTopCommentL10nKey(), InputFieldL10nTarget.TOP_COMMENT, null);
+			add(result, TextBundle.INPUT_FIELD_COMMENTS, field.getBottomCommentL10nKey(), InputFieldL10nTarget.BOTTOM_COMMENT, null);
+			add(result, TextBundle.INPUT_FIELD_TEXT_PRESETS, field.getTextPresetL10nKey(), InputFieldL10nTarget.TEXT_PRESET, null);
+			add(result, TextBundle.INPUT_FIELD_VALIDATION_ERROR_MSGS, field.getValidationErrorMsgL10nKey(), InputFieldL10nTarget.VALIDATION_ERROR_MSG, null);
 		}
 		Iterator<InputFieldSelectionSetValue> it = field.getSelectionSetValues().iterator();
 		while (it.hasNext()) {
 			InputFieldSelectionSetValue value = it.next();
 			if (value.isLocalized()) {
-				add(result, L10nBundle.SELECTION_SET_VALUE_NAMES, value.getNameL10nKey(), InputFieldL10nTarget.SELECTION_SET_VALUE_NAME, value);
-				add(result, L10nBundle.SELECTION_SET_VALUE_ROWS, value.getRowL10nKey(), InputFieldL10nTarget.SELECTION_SET_VALUE_ROW, value);
-				add(result, L10nBundle.SELECTION_SET_VALUE_COLUMNS, value.getColumnL10nKey(), InputFieldL10nTarget.SELECTION_SET_VALUE_COLUMN, value);
+				add(result, TextBundle.SELECTION_SET_VALUE_NAMES, value.getNameL10nKey(), InputFieldL10nTarget.SELECTION_SET_VALUE_NAME, value);
+				add(result, TextBundle.SELECTION_SET_VALUE_ROWS, value.getRowL10nKey(), InputFieldL10nTarget.SELECTION_SET_VALUE_ROW, value);
+				add(result, TextBundle.SELECTION_SET_VALUE_COLUMNS, value.getColumnL10nKey(), InputFieldL10nTarget.SELECTION_SET_VALUE_COLUMN, value);
 			}
 		}
 		Iterator<InputFieldUnit> unitsIt = InputFieldUnits.getUnits(field).iterator();
 		while (unitsIt.hasNext()) {
 			InputFieldUnit unit = unitsIt.next();
 			if (unit.isLocalized()) {
-				add(result, L10nBundle.INPUT_FIELD_UNIT_NAMES, unit.getNameL10nKey(), InputFieldL10nTarget.UNIT_NAME, null);
-				add(result, L10nBundle.INPUT_FIELD_VALIDATION_ERROR_MSGS, unit.getValidationErrorMsgL10nKey(), InputFieldL10nTarget.UNIT_VALIDATION_ERROR_MSG, null);
+				add(result, TextBundle.INPUT_FIELD_UNIT_NAMES, unit.getNameL10nKey(), InputFieldL10nTarget.UNIT_NAME, null);
+				add(result, TextBundle.INPUT_FIELD_VALIDATION_ERROR_MSGS, unit.getValidationErrorMsgL10nKey(), InputFieldL10nTarget.UNIT_VALIDATION_ERROR_MSG, null);
 			}
 		}
 		return result;
@@ -78,10 +78,10 @@ public final class InputFieldL10nKeyUsage {
 	public static ArrayList<InputFieldL10nKeyUsage> getUsageKeys(Inquiry inquiry) {
 		ArrayList<InputFieldL10nKeyUsage> result = new ArrayList<InputFieldL10nKeyUsage>();
 		if (inquiry.getField().isLocalized()) {
-			add(result, L10nBundle.INPUT_FIELD_TITLES, inquiry.getTitleL10nKey(), InputFieldL10nTarget.INQUIRY_TITLE, null);
-			add(result, L10nBundle.INPUT_FIELD_COMMENTS, inquiry.getCommentL10nKey(), InputFieldL10nTarget.INQUIRY_COMMENT, null);
+			add(result, TextBundle.INPUT_FIELD_TITLES, inquiry.getTitleL10nKey(), InputFieldL10nTarget.INQUIRY_TITLE, null);
+			add(result, TextBundle.INPUT_FIELD_COMMENTS, inquiry.getCommentL10nKey(), InputFieldL10nTarget.INQUIRY_COMMENT, null);
 		}
-		add(result, L10nBundle.INQUIRY_CATEGORIES, inquiry.getCategory(), InputFieldL10nTarget.INQUIRY_CATEGORY, null);
+		add(result, TextBundle.INQUIRY_CATEGORIES, inquiry.getCategory(), InputFieldL10nTarget.INQUIRY_CATEGORY, null);
 		return result;
 	}
 
@@ -100,18 +100,18 @@ public final class InputFieldL10nKeyUsage {
 	public static ArrayList<InputFieldL10nKeyUsage> getUsageKeys(ProbandListEntryTag tag) {
 		ArrayList<InputFieldL10nKeyUsage> result = new ArrayList<InputFieldL10nKeyUsage>();
 		if (tag.getField().isLocalized()) {
-			add(result, L10nBundle.INPUT_FIELD_TITLES, tag.getTitleL10nKey(), InputFieldL10nTarget.PROBAND_LIST_ENTRY_TAG_TITLE, null);
-			add(result, L10nBundle.INPUT_FIELD_COMMENTS, tag.getCommentL10nKey(), InputFieldL10nTarget.PROBAND_LIST_ENTRY_TAG_COMMENT, null);
+			add(result, TextBundle.INPUT_FIELD_TITLES, tag.getTitleL10nKey(), InputFieldL10nTarget.PROBAND_LIST_ENTRY_TAG_TITLE, null);
+			add(result, TextBundle.INPUT_FIELD_COMMENTS, tag.getCommentL10nKey(), InputFieldL10nTarget.PROBAND_LIST_ENTRY_TAG_COMMENT, null);
 		}
 		return result;
 	}
 
-	private final L10nBundle bundle;
+	private final TextBundle bundle;
 	private final String key;
 	private final InputFieldL10nTarget target;
 	private final InputFieldSelectionSetValue selectionSetValue;
 
-	private InputFieldL10nKeyUsage(L10nBundle bundle, String key, InputFieldL10nTarget target, InputFieldSelectionSetValue selectionSetValue) {
+	private InputFieldL10nKeyUsage(TextBundle bundle, String key, InputFieldL10nTarget target, InputFieldSelectionSetValue selectionSetValue) {
 		this.bundle = bundle;
 		this.key = key;
 		this.target = target;
@@ -128,7 +128,7 @@ public final class InputFieldL10nKeyUsage {
 				&& (selectionSetValue == null ? other.selectionSetValue == null : selectionSetValue.equals(other.selectionSetValue));
 	}
 
-	public L10nBundle getBundle() {
+	public TextBundle getBundle() {
 		return bundle;
 	}
 

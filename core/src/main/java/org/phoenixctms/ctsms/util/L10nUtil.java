@@ -18,7 +18,6 @@ import org.phoenixctms.ctsms.enumeration.AuthenticationType;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.ECRFValidationStatus;
 import org.phoenixctms.ctsms.enumeration.EventImportance;
-import org.phoenixctms.ctsms.enumeration.L10nBundle;
 import org.phoenixctms.ctsms.enumeration.InputFieldL10nTarget;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
 import org.phoenixctms.ctsms.enumeration.JobStatus;
@@ -29,6 +28,7 @@ import org.phoenixctms.ctsms.enumeration.PermissionProfile;
 import org.phoenixctms.ctsms.enumeration.PermissionProfileGroup;
 import org.phoenixctms.ctsms.enumeration.RandomizationMode;
 import org.phoenixctms.ctsms.enumeration.Sex;
+import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.enumeration.VisitScheduleDateMode;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
@@ -595,7 +595,7 @@ public final class L10nUtil {
 	 * The texts of an editable localization bundle in the user's language, by key, without the texts that equal their key
 	 * (to sort by the texts).
 	 */
-	public static Map<String, String> getInputFieldL10nTexts(L10nBundle bundle) {
+	public static Map<String, String> getInputFieldL10nTexts(TextBundle bundle) {
 		HashMap<String, String> texts = new HashMap<String, String>();
 		String baseName = getInputFieldL10nBundleBasename(bundle);
 		if (baseName != null) {
@@ -614,7 +614,7 @@ public final class L10nUtil {
 	 * The keys of an editable localization bundle whose text (in the user's language) contains the infix,
 	 * ignoring case, so filters can match translated texts.
 	 */
-	public static Collection<String> getMatchingInputFieldL10nKeys(L10nBundle bundle, String infix) {
+	public static Collection<String> getMatchingInputFieldL10nKeys(TextBundle bundle, String infix) {
 		ArrayList<String> matchingKeys = new ArrayList<String>();
 		String lowerCaseInfix = (infix != null ? infix.trim().toLowerCase() : null);
 		String baseName = getInputFieldL10nBundleBasename(bundle);
@@ -704,7 +704,7 @@ public final class L10nUtil {
 		return CommonUtil.getString(category, getBundle(locale, inquiryCategoriesBundleBasename), category);
 	}
 
-	public static String getInputFieldL10nBundleBasename(L10nBundle bundle) {
+	public static String getInputFieldL10nBundleBasename(TextBundle bundle) {
 		if (bundle != null) {
 			switch (bundle) {
 				case INPUT_FIELD_NAMES:
@@ -733,15 +733,81 @@ public final class L10nUtil {
 					return departmentsBundleBasename;
 				case TRUSTED_HOSTS:
 					return Settings.getTrustedHostsBundleBasename();
+				case CV_PDF_SETTINGS:
+					return Settings.getBundleBasename(Settings.Bundle.CV_PDF);
+				case CV_PDF_LABELS:
+					return cvPdfLabelsBundleBasename;
+				case TRAINING_RECORD_PDF_SETTINGS:
+					return Settings.getBundleBasename(Settings.Bundle.TRAINING_RECORD_PDF);
+				case TRAINING_RECORD_PDF_LABELS:
+					return trainingRecordPdfLabelsBundleBasename;
+				case REIMBURSEMENTS_PDF_SETTINGS:
+					return Settings.getBundleBasename(Settings.Bundle.REIMBURSEMENTS_PDF);
+				case REIMBURSEMENTS_PDF_LABELS:
+					return reimbursementsPdfLabelsBundleBasename;
+				case COURSE_PARTICIPANT_LIST_PDF_SETTINGS:
+					return Settings.getBundleBasename(Settings.Bundle.COURSE_PARTICIPANT_LIST_PDF);
+				case COURSE_PARTICIPANT_LIST_PDF_LABELS:
+					return courseParticipantListPdfLabelsBundleBasename;
+				case COURSE_CERTIFICATE_PDF_SETTINGS:
+					return Settings.getBundleBasename(Settings.Bundle.COURSE_CERTIFICATE_PDF);
+				case COURSE_CERTIFICATE_PDF_LABELS:
+					return courseCertificatePdfLabelsBundleBasename;
+				case ECRF_SPECIFICATION_PDF_SETTINGS:
+					return Settings.getBundleBasename(Settings.Bundle.ECRF_SPECIFICATION_PDF);
+				case ECRF_SPECIFICATION_PDF_LABELS:
+					return ecrfSpecificationPdfLabelsBundleBasename;
+				case ECRF_PDF_SETTINGS:
+					return Settings.getBundleBasename(Settings.Bundle.ECRF_PDF);
+				case ECRF_PDF_LABELS:
+					return ecrfPdfLabelsBundleBasename;
+				case INQUIRIES_PDF_SETTINGS:
+					return Settings.getBundleBasename(Settings.Bundle.INQUIRIES_PDF);
+				case INQUIRIES_PDF_LABELS:
+					return inquiriesPdfLabelsBundleBasename;
+				case PROBAND_LETTER_PDF_SETTINGS:
+					return Settings.getBundleBasename(Settings.Bundle.PROBAND_LETTER_PDF);
+				case PROBAND_LETTER_PDF_LABELS:
+					return probandLetterPdfLabelsBundleBasename;
+				case PROBAND_LIST_ENTRY_TAGS_PDF_SETTINGS:
+					return Settings.getBundleBasename(Settings.Bundle.PROBAND_LIST_ENTRY_TAGS_PDF);
+				case PROBAND_LIST_ENTRY_TAGS_PDF_LABELS:
+					return probandListEntryTagsPdfLabelsBundleBasename;
+				case AUDIT_TRAIL_EXCEL_SETTINGS:
+					return Settings.getBundleBasename(Settings.Bundle.AUDIT_TRAIL_EXCEL);
+				case AUDIT_TRAIL_EXCEL_LABELS:
+					return auditTrailExcelLabelsBundleBasename;
+				case TEAM_MEMBERS_EXCEL_SETTINGS:
+					return Settings.getBundleBasename(Settings.Bundle.TEAM_MEMBERS_EXCEL);
+				case TEAM_MEMBERS_EXCEL_LABELS:
+					return teamMembersExcelLabelsBundleBasename;
+				case PROBAND_LIST_EXCEL_SETTINGS:
+					return Settings.getBundleBasename(Settings.Bundle.PROBAND_LIST_EXCEL);
+				case PROBAND_LIST_EXCEL_LABELS:
+					return probandListExcelLabelsBundleBasename;
+				case REIMBURSEMENTS_EXCEL_SETTINGS:
+					return Settings.getBundleBasename(Settings.Bundle.REIMBURSEMENTS_EXCEL);
+				case REIMBURSEMENTS_EXCEL_LABELS:
+					return reimbursementsExcelLabelsBundleBasename;
+				case VISIT_SCHEDULE_EXCEL_SETTINGS:
+					return Settings.getBundleBasename(Settings.Bundle.VISIT_SCHEDULE_EXCEL);
+				case VISIT_SCHEDULE_EXCEL_LABELS:
+					return visitScheduleExcelLabelsBundleBasename;
+				case JOURNAL_EXCEL_SETTINGS:
+					return Settings.getBundleBasename(Settings.Bundle.JOURNAL_EXCEL);
+				case JOURNAL_EXCEL_LABELS:
+					return journalExcelLabelsBundleBasename;
+				case SETTINGS:
+					return Settings.getBundleBasename(Settings.Bundle.SETTINGS);
 				default:
 			}
 		}
 		return null;
 	}
 
-	public static L10nBundle getInputFieldL10nBundle(String baseName) {
+	public static TextBundle getInputFieldL10nBundle(String baseName) {
 		if (baseName != null) {
-			for (L10nBundle bundle : L10nBundle.values()) {
+			for (TextBundle bundle : TextBundle.values()) {
 				if (baseName.equals(getInputFieldL10nBundleBasename(bundle))) {
 					return bundle;
 				}
@@ -775,7 +841,7 @@ public final class L10nUtil {
 	 * The effective bundle (classpath, CTSMS_PROPERTIES overloads, database texts, with locale fallback)
 	 * of an editable localization bundle, for a locale string ("" or null for the root bundle).
 	 */
-	public static ResourceBundle getInputFieldL10nBundle(L10nBundle bundle, String locale) {
+	public static ResourceBundle getInputFieldL10nBundle(TextBundle bundle, String locale) {
 		return CommonUtil.getBundle(getInputFieldL10nBundleBasename(bundle), CommonUtil.isEmptyString(locale) ? Locale.ROOT : CommonUtil.localeFromString(locale));
 	}
 
@@ -784,7 +850,7 @@ public final class L10nUtil {
 	 * without the locale fallback) of an editable localization bundle, for a locale string ("" or null for the root bundle),
 	 * sorted by key; the database texts take precedence over them.
 	 */
-	public static String getInputFieldL10nPropertiesText(L10nBundle bundle, String locale) throws IOException {
+	public static String getInputFieldL10nPropertiesText(TextBundle bundle, String locale) throws IOException {
 		return InputFieldL10nTextUtil.toText(BundleControl.getPropertiesTexts(getInputFieldL10nBundleBasename(bundle),
 				CommonUtil.isEmptyString(locale) ? Locale.ROOT : CommonUtil.localeFromString(locale), CommonUtil.class.getClassLoader()));
 	}
@@ -801,7 +867,7 @@ public final class L10nUtil {
 	 * The languages with a text of their own for a key: English for the default texts first (English has no texts of its own,
 	 * it shows the default ones), then the supported languages in the order of the supported locales setting. Empty for an empty key.
 	 */
-	public static ArrayList<String> getInputFieldL10nLocales(L10nBundle bundle, String key) {
+	public static ArrayList<String> getInputFieldL10nLocales(TextBundle bundle, String key) {
 		ArrayList<String> result = new ArrayList<String>();
 		if (bundle != null && !CommonUtil.isEmptyString(key)) {
 			ArrayList<String> locales = getInputFieldL10nLocales();
@@ -824,7 +890,7 @@ public final class L10nUtil {
 	 * The keys with a text in exactly this locale (classpath copy, CTSMS_PROPERTIES overloads, texts edited in the UI),
 	 * without the keys a language only takes from the default (root) texts.
 	 */
-	public static Set<String> getInputFieldL10nOwnKeys(L10nBundle bundle, String locale) {
+	public static Set<String> getInputFieldL10nOwnKeys(TextBundle bundle, String locale) {
 		HashSet<String> keys = new HashSet<String>();
 		try {
 			// loaded apart from the bundle cache, as the locale alone, without the fallback to the root texts:

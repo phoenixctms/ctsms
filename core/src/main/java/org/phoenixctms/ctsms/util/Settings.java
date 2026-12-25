@@ -265,53 +265,58 @@ public final class Settings {
 		return CommonUtil.getValueNullable(key, getBundle(bundle), defaultValue);
 	}
 
-	private static ResourceBundle getBundle(Bundle bundle) {
+	public static String getBundleBasename(Bundle bundle) {
 		switch (bundle) {
 			case SETTINGS:
-				return getBundle(settingsBundleBasename);
+				return settingsBundleBasename;
 			case TRUSTED_HOSTS:
-				return getBundle(trustedHostsBundleBasename);
+				return trustedHostsBundleBasename;
 			case CV_PDF:
-				return getBundle(cvPdfSettingsBundleBasename);
+				return cvPdfSettingsBundleBasename;
 			case TRAINING_RECORD_PDF:
-				return getBundle(trainingRecordPdfSettingsBundleBasename);
+				return trainingRecordPdfSettingsBundleBasename;
 			case REIMBURSEMENTS_PDF:
-				return getBundle(reimbursementsPdfSettingsBundleBasename);
+				return reimbursementsPdfSettingsBundleBasename;
 			case COURSE_PARTICIPANT_LIST_PDF:
-				return getBundle(courseParticipantListPdfSettingsBundleBasename);
+				return courseParticipantListPdfSettingsBundleBasename;
 			case ECRF_SPECIFICATION_PDF:
-				return getBundle(ecrfSpecificationPdfSettingsBundleBasename);
+				return ecrfSpecificationPdfSettingsBundleBasename;
 			case PROBAND_LETTER_PDF:
-				return getBundle(probandLetterPdfSettingsBundleBasename);
+				return probandLetterPdfSettingsBundleBasename;
 			case COURSE_CERTIFICATE_PDF:
-				return getBundle(courseCertificatePdfSettingsBundleBasename);
+				return courseCertificatePdfSettingsBundleBasename;
 			case JOURNAL_EXCEL:
-				return getBundle(journalExcelSettingsBundleBasename);
+				return journalExcelSettingsBundleBasename;
 			case PROBAND_LIST_EXCEL:
-				return getBundle(probandListExcelSettingsBundleBasename);
+				return probandListExcelSettingsBundleBasename;
 			case SEARCH_RESULT_EXCEL:
-				return getBundle(searchResultExcelSettingsBundleBasename);
+				return searchResultExcelSettingsBundleBasename;
 			case VISIT_SCHEDULE_EXCEL:
-				return getBundle(visitScheduleExcelSettingsBundleBasename);
+				return visitScheduleExcelSettingsBundleBasename;
 			case AUDIT_TRAIL_EXCEL:
-				return getBundle(auditTrailExcelSettingsBundleBasename);
+				return auditTrailExcelSettingsBundleBasename;
 			case INVENTORY_BOOKINGS_EXCEL:
-				return getBundle(inventoryBookingsExcelSettingsBundleBasename);
+				return inventoryBookingsExcelSettingsBundleBasename;
 			case TEAM_MEMBERS_EXCEL:
-				return getBundle(teamMembersExcelSettingsBundleBasename);
+				return teamMembersExcelSettingsBundleBasename;
 			case REIMBURSEMENTS_EXCEL:
-				return getBundle(reimbursementsExcelSettingsBundleBasename);
+				return reimbursementsExcelSettingsBundleBasename;
 			case ECRF_PDF:
-				return getBundle(ecrfPdfSettingsBundleBasename);
+				return ecrfPdfSettingsBundleBasename;
 			case INQUIRIES_PDF:
-				return getBundle(inquiriesPdfSettingsBundleBasename);
+				return inquiriesPdfSettingsBundleBasename;
 			case PROBAND_LIST_ENTRY_TAGS_PDF:
-				return getBundle(probandListEntryTagsPdfSettingsBundleBasename);
+				return probandListEntryTagsPdfSettingsBundleBasename;
 			case DATE_FORMATS:
-				return getBundle(dateFormatsBundleBasename);
+				return dateFormatsBundleBasename;
 			default:
 				return null;
 		}
+	}
+
+	private static ResourceBundle getBundle(Bundle bundle) {
+		String baseName = getBundleBasename(bundle);
+		return baseName != null ? getBundle(baseName) : null;
 	}
 
 	private static ResourceBundle getBundle(String baseName) {

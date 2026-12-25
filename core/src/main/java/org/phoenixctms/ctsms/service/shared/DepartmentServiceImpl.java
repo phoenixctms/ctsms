@@ -23,12 +23,12 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 import org.hibernate.LockMode;
+import org.phoenixctms.ctsms.domain.BundleText;
+import org.phoenixctms.ctsms.domain.BundleTextDao;
 import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.DepartmentDao;
 import org.phoenixctms.ctsms.domain.JournalEntry;
 import org.phoenixctms.ctsms.domain.JournalEntryDao;
-import org.phoenixctms.ctsms.domain.L10nText;
-import org.phoenixctms.ctsms.domain.L10nTextDao;
 import org.phoenixctms.ctsms.domain.Permission;
 import org.phoenixctms.ctsms.domain.Proband;
 import org.phoenixctms.ctsms.domain.SignupInstance;
@@ -38,18 +38,20 @@ import org.phoenixctms.ctsms.domain.Trial;
 import org.phoenixctms.ctsms.domain.TrialDao;
 import org.phoenixctms.ctsms.domain.User;
 import org.phoenixctms.ctsms.enumeration.DepartmentNameL10nKeyUsageType;
+import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
-import org.phoenixctms.ctsms.enumeration.L10nBundle;
+import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.security.CredentialSecretRefresh;
 import org.phoenixctms.ctsms.security.PasswordPolicy;
 import org.phoenixctms.ctsms.util.BundleControl;
+import org.phoenixctms.ctsms.util.BundleTextRevisions;
 import org.phoenixctms.ctsms.util.CheckIDUtil;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
+import org.phoenixctms.ctsms.util.DepartmentSettings;
 import org.phoenixctms.ctsms.util.InputFieldL10nTextUtil;
-import org.phoenixctms.ctsms.util.L10nTextRevisions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.SelectMessageFormat;
 import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
@@ -61,16 +63,17 @@ import org.phoenixctms.ctsms.util.SignupSettings;
 import org.phoenixctms.ctsms.util.SystemMessageCodes;
 import org.phoenixctms.ctsms.util.TrustedHostsCheck;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
+import org.phoenixctms.ctsms.vo.BundleTextInVO;
+import org.phoenixctms.ctsms.vo.BundleTextOutVO;
 import org.phoenixctms.ctsms.vo.CourseOutVO;
 import org.phoenixctms.ctsms.vo.DepartmentAssociationCountsVO;
 import org.phoenixctms.ctsms.vo.DepartmentInVO;
 import org.phoenixctms.ctsms.vo.DepartmentNameL10nKeyUsageVO;
 import org.phoenixctms.ctsms.vo.DepartmentOutVO;
 import org.phoenixctms.ctsms.vo.DepartmentProbandVO;
+import org.phoenixctms.ctsms.vo.DepartmentSettingsBundleVO;
 import org.phoenixctms.ctsms.vo.InventoryOutVO;
 import org.phoenixctms.ctsms.vo.L10nMissingKeyVO;
-import org.phoenixctms.ctsms.vo.L10nTextInVO;
-import org.phoenixctms.ctsms.vo.L10nTextOutVO;
 import org.phoenixctms.ctsms.vo.MassMailOutVO;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.PasswordPolicyVO;
@@ -159,14 +162,14 @@ public class DepartmentServiceImpl
 	 * The first language whose saved site names (DEPARTMENT_NAMES) have a text for the key ("" for the default texts), or null.
 	 */
 	private String getLocaleWithNameText(String nameL10nKey) throws Exception {
-		L10nTextDao l10nTextDao = this.getL10nTextDao();
+		BundleTextDao bundleTextDao = this.getBundleTextDao();
 		ArrayList<String> locales = new ArrayList<String>();
 		locales.add("");
 		locales.addAll(L10nUtil.getInputFieldL10nLocales());
 		Iterator<String> localesIt = locales.iterator();
 		while (localesIt.hasNext()) {
 			String locale = localesIt.next();
-			L10nText latest = l10nTextDao.findLatest(L10nBundle.DEPARTMENT_NAMES, locale);
+			BundleText latest = bundleTextDao.findLatest(TextBundle.DEPARTMENT_NAMES, locale, null);
 			if (latest != null && InputFieldL10nTextUtil.parse(latest.getText()).containsKey(nameL10nKey)) {
 				return locale;
 			}
@@ -210,8 +213,8 @@ public class DepartmentServiceImpl
 	 * not the old one, gets the name it showed (e.g. from the default texts) saved, so it does not show that other text.
 	 */
 	private void renameNameL10nKey(String oldKey, String newKey, Timestamp now, User user) throws Exception {
-		L10nTextDao l10nTextDao = this.getL10nTextDao();
-		String baseName = L10nUtil.getInputFieldL10nBundleBasename(L10nBundle.DEPARTMENT_NAMES);
+		BundleTextDao bundleTextDao = this.getBundleTextDao();
+		String baseName = L10nUtil.getInputFieldL10nBundleBasename(TextBundle.DEPARTMENT_NAMES);
 		ArrayList<String> locales = new ArrayList<String>();
 		locales.add("");
 		locales.addAll(L10nUtil.getInputFieldL10nLocales());
@@ -221,14 +224,14 @@ public class DepartmentServiceImpl
 		while (localesIt.hasNext()) {
 			String locale = localesIt.next();
 			try {
-				shownNames.put(locale, L10nUtil.getInputFieldL10nBundle(L10nBundle.DEPARTMENT_NAMES, locale).getString(oldKey));
+				shownNames.put(locale, L10nUtil.getInputFieldL10nBundle(TextBundle.DEPARTMENT_NAMES, locale).getString(oldKey));
 			} catch (MissingResourceException e) {
 			}
 		}
 		localesIt = locales.iterator();
 		while (localesIt.hasNext()) {
 			String locale = localesIt.next();
-			L10nText latest = L10nTextRevisions.lockLatest(l10nTextDao, L10nBundle.DEPARTMENT_NAMES, locale);
+			BundleText latest = BundleTextRevisions.lockLatest(bundleTextDao, TextBundle.DEPARTMENT_NAMES, locale, null);
 			String latestText = latest != null ? latest.getText() : "";
 			LinkedHashMap<String, String> entries = InputFieldL10nTextUtil.parse(latestText);
 			if (entries.containsKey(newKey)) {
@@ -251,7 +254,7 @@ public class DepartmentServiceImpl
 				}
 				changes.put(newKey, new InputFieldL10nTextUtil.Change(null, name));
 			}
-			L10nTextRevisions.saveText(l10nTextDao, L10nBundle.DEPARTMENT_NAMES, locale, InputFieldL10nTextUtil.apply(latestText, changes), latest, now, user);
+			BundleTextRevisions.saveText(bundleTextDao, TextBundle.DEPARTMENT_NAMES, locale, InputFieldL10nTextUtil.apply(latestText, changes), latest, now, user);
 		}
 	}
 
@@ -329,6 +332,9 @@ public class DepartmentServiceImpl
 			journalEntry.setDepartment(null);
 			journalEntryDao.remove(journalEntry);
 		}
+		// the settings of the department (its files count as associated, see getAssociationCounts):
+		BundleTextDao bundleTextDao = this.getBundleTextDao();
+		bundleTextDao.remove(bundleTextDao.findByDepartment(departmentId));
 		credentialSecretRefresh.afterDepartmentDelete(department);
 		departmentDao.remove(department);
 		ServiceUtil.logSystemMessage(user, this.getUserDao().toUserOutVO(user), now, user, SystemMessageCodes.DEPARTMENT_DELETED, result, null, journalEntryDao);
@@ -344,6 +350,7 @@ public class DepartmentServiceImpl
 		result.setTrials(this.getTrialDao().getCount(departmentId));
 		result.setProbands(this.getProbandDao().getCount(departmentId));
 		result.setMassMails(this.getMassMailDao().getCount(departmentId));
+		result.setFiles(this.getFileDao().getCount(FileModule.DEPARTMENT_DOCUMENT, departmentId, null, false, null, null, null, null, null));
 		return result;
 	}
 
@@ -356,6 +363,7 @@ public class DepartmentServiceImpl
 		appendCount(result, counts.getTrials(), "trials");
 		appendCount(result, counts.getProbands(), "probands");
 		appendCount(result, counts.getMassMails(), "mass mails");
+		appendCount(result, counts.getFiles(), "files");
 		return result.toString();
 	}
 
@@ -425,31 +433,31 @@ public class DepartmentServiceImpl
 	}
 
 	@Override
-	protected L10nTextOutVO handleGetDepartmentL10nText(AuthenticationVO auth, String locale) throws Exception {
-		L10nTextDao l10nTextDao = this.getL10nTextDao();
-		L10nText latest = l10nTextDao.findLatest(L10nBundle.DEPARTMENT_NAMES, L10nTextRevisions.checkLocale(locale));
-		return latest != null ? l10nTextDao.toL10nTextOutVO(latest) : null;
+	protected BundleTextOutVO handleGetDepartmentL10nText(AuthenticationVO auth, String locale) throws Exception {
+		BundleTextDao bundleTextDao = this.getBundleTextDao();
+		BundleText latest = bundleTextDao.findLatest(TextBundle.DEPARTMENT_NAMES, BundleTextRevisions.checkLocale(locale), null);
+		return latest != null ? bundleTextDao.toBundleTextOutVO(latest) : null;
 	}
 
 	@Override
 	protected String handleGetDepartmentL10nPropertiesText(AuthenticationVO auth, String locale) throws Exception {
-		return L10nUtil.getInputFieldL10nPropertiesText(L10nBundle.DEPARTMENT_NAMES, L10nTextRevisions.checkLocale(locale));
+		return L10nUtil.getInputFieldL10nPropertiesText(TextBundle.DEPARTMENT_NAMES, BundleTextRevisions.checkLocale(locale));
 	}
 
 	@Override
-	protected L10nTextOutVO handleSetDepartmentL10nText(AuthenticationVO auth, L10nTextInVO l10nText) throws Exception {
-		if (!L10nBundle.DEPARTMENT_NAMES.equals(l10nText.getBundle())) {
+	protected BundleTextOutVO handleSetDepartmentL10nText(AuthenticationVO auth, BundleTextInVO l10nText) throws Exception {
+		if (!TextBundle.DEPARTMENT_NAMES.equals(l10nText.getBundle())) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.L10N_BUNDLE_NOT_SUPPORTED, String.valueOf(l10nText.getBundle()));
 		}
-		L10nTextDao l10nTextDao = this.getL10nTextDao();
+		BundleTextDao bundleTextDao = this.getBundleTextDao();
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
-		L10nTextRevisions.Saved saved = L10nTextRevisions.save(l10nText, l10nTextDao, now, user);
+		BundleTextRevisions.Saved saved = BundleTextRevisions.save(l10nText, bundleTextDao, now, user);
 		if (saved.getChanges().size() > 0) {
 			// a journal entry for each department whose name changed:
 			DepartmentDao departmentDao = this.getDepartmentDao();
 			JournalEntryDao journalEntryDao = this.getJournalEntryDao();
-			String textName = L10nTextRevisions.getTextName(L10nBundle.DEPARTMENT_NAMES, saved.getRevision().getLocale());
+			String textName = BundleTextRevisions.getTextName(TextBundle.DEPARTMENT_NAMES, saved.getRevision().getLocale());
 			Iterator<Entry<String, InputFieldL10nTextUtil.Change>> it = saved.getChanges().entrySet().iterator();
 			while (it.hasNext()) {
 				Entry<String, InputFieldL10nTextUtil.Change> change = it.next();
@@ -459,23 +467,23 @@ public class DepartmentServiceImpl
 					departmentChanges.put(change.getKey(), change.getValue());
 					journalEntryDao.addSystemMessage(department, now, user, SystemMessageCodes.DEPARTMENT_L10N_TEXT_UPDATED,
 							new Object[] { CommonUtil.departmentOutVOToString(departmentDao.toDepartmentOutVO(department)), textName },
-							new Object[] { L10nTextRevisions.getChangesComment(departmentChanges) });
+							new Object[] { BundleTextRevisions.getChangesComment(departmentChanges) });
 				}
 			}
 		}
-		return saved.getRevision() != null ? l10nTextDao.toL10nTextOutVO(saved.getRevision()) : null;
+		return saved.getRevision() != null ? bundleTextDao.toBundleTextOutVO(saved.getRevision()) : null;
 	}
 
 	@Override
-	protected L10nTextOutVO handleGetTrustedHostsText(AuthenticationVO auth) throws Exception {
-		L10nTextDao l10nTextDao = this.getL10nTextDao();
-		L10nText latest = l10nTextDao.findLatest(L10nBundle.TRUSTED_HOSTS, "");
-		return latest != null ? l10nTextDao.toL10nTextOutVO(latest) : null;
+	protected BundleTextOutVO handleGetTrustedHostsText(AuthenticationVO auth) throws Exception {
+		BundleTextDao bundleTextDao = this.getBundleTextDao();
+		BundleText latest = bundleTextDao.findLatest(TextBundle.TRUSTED_HOSTS, "", null);
+		return latest != null ? bundleTextDao.toBundleTextOutVO(latest) : null;
 	}
 
 	@Override
 	protected String handleGetTrustedHostsPropertiesText(AuthenticationVO auth) throws Exception {
-		return L10nUtil.getInputFieldL10nPropertiesText(L10nBundle.TRUSTED_HOSTS, "");
+		return L10nUtil.getInputFieldL10nPropertiesText(TextBundle.TRUSTED_HOSTS, "");
 	}
 
 	/**
@@ -484,14 +492,14 @@ public class DepartmentServiceImpl
 	 * (see {@link TrustedHostsCheck}); it is journaled on the site of the saving user.
 	 */
 	@Override
-	protected L10nTextOutVO handleSetTrustedHostsText(AuthenticationVO auth, L10nTextInVO l10nText) throws Exception {
-		if (!L10nBundle.TRUSTED_HOSTS.equals(l10nText.getBundle())) {
+	protected BundleTextOutVO handleSetTrustedHostsText(AuthenticationVO auth, BundleTextInVO l10nText) throws Exception {
+		if (!TextBundle.TRUSTED_HOSTS.equals(l10nText.getBundle())) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.L10N_BUNDLE_NOT_SUPPORTED, String.valueOf(l10nText.getBundle()));
 		}
 		if (!CommonUtil.isEmptyString(l10nText.getLocale())) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.INPUT_FIELD_L10N_LOCALE_NOT_SUPPORTED, l10nText.getLocale());
 		}
-		L10nTextDao l10nTextDao = this.getL10nTextDao();
+		BundleTextDao bundleTextDao = this.getBundleTextDao();
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
 		final Map<String, String> propertiesTexts = BundleControl.getPropertiesTexts(Settings.getTrustedHostsBundleBasename(), Locale.ROOT,
@@ -499,14 +507,54 @@ public class DepartmentServiceImpl
 		final Collection<Permission> permissions = this.getPermissionDao().loadAll();
 		final String host = CoreUtil.getHost();
 		final String trustedIpRanges = Settings.getString(SettingCodes.TRUSTED_IP_RANGES, Bundle.SETTINGS, DefaultSettings.TRUSTED_IP_RANGES);
-		L10nTextRevisions.Saved saved = L10nTextRevisions.save(l10nText, l10nTextDao, now, user,
+		BundleTextRevisions.Saved saved = BundleTextRevisions.save(l10nText, null, bundleTextDao, now, user,
 				(newText, latestEntries) -> TrustedHostsCheck.check(newText, propertiesTexts, latestEntries, permissions, trustedIpRanges,
 						SET_TRUSTED_HOSTS_TEXT_SERVICE_METHOD, host));
 		if (saved.getChanges().size() > 0) {
 			this.getJournalEntryDao().addSystemMessage(user.getDepartment(), now, user, SystemMessageCodes.TRUSTED_HOSTS_UPDATED, new Object[] {},
-					new Object[] { L10nTextRevisions.getChangesComment(saved.getChanges()) });
+					new Object[] { BundleTextRevisions.getChangesComment(saved.getChanges()) });
 		}
-		return saved.getRevision() != null ? l10nTextDao.toL10nTextOutVO(saved.getRevision()) : null;
+		return saved.getRevision() != null ? bundleTextDao.toBundleTextOutVO(saved.getRevision()) : null;
+	}
+
+	/**
+	 * The bundles a department can have settings (or labels) of its own for, in the order they are offered.
+	 */
+	@Override
+	protected Collection<DepartmentSettingsBundleVO> handleGetDepartmentSettingsBundles(AuthenticationVO auth) throws Exception {
+		ArrayList<DepartmentSettingsBundleVO> result = new ArrayList<DepartmentSettingsBundleVO>();
+		Iterator<TextBundle> it = DepartmentSettings.getEditableBundles().iterator();
+		while (it.hasNext()) {
+			result.add(DepartmentSettings.toBundleVO(it.next()));
+		}
+		return result;
+	}
+
+	@Override
+	protected BundleTextOutVO handleGetDepartmentSettingsText(AuthenticationVO auth, Long departmentId, TextBundle bundle, String locale) throws Exception {
+		CheckIDUtil.checkDepartmentId(departmentId, this.getDepartmentDao());
+		String textLocale = DepartmentSettings.checkBundleLocale(bundle, locale);
+		BundleTextDao bundleTextDao = this.getBundleTextDao();
+		BundleText latest = bundleTextDao.findLatest(bundle, textLocale, departmentId);
+		return latest != null ? bundleTextDao.toBundleTextOutVO(latest) : null;
+	}
+
+	/**
+	 * The settings (or labels) of the .properties files that the texts of the departments take precedence over.
+	 */
+	@Override
+	protected String handleGetDepartmentSettingsPropertiesText(AuthenticationVO auth, TextBundle bundle, String locale) throws Exception {
+		return L10nUtil.getInputFieldL10nPropertiesText(bundle, DepartmentSettings.checkBundleLocale(bundle, locale));
+	}
+
+	@Override
+	protected BundleTextOutVO handleSetDepartmentSettingsText(AuthenticationVO auth, BundleTextInVO settingsText) throws Exception {
+		// locked, so the first saves of a text wait for each other too, and none comes in between a deletion of the department:
+		Department department = CheckIDUtil.checkDepartmentId(settingsText.getDepartmentId(), this.getDepartmentDao(), LockMode.PESSIMISTIC_WRITE);
+		DepartmentSettings.checkBundleLocale(settingsText.getBundle(), settingsText.getLocale());
+		BundleTextDao bundleTextDao = this.getBundleTextDao();
+		BundleTextRevisions.Saved saved = BundleTextRevisions.save(settingsText, department, bundleTextDao, new Timestamp(System.currentTimeMillis()), CoreUtil.getUser(), null);
+		return saved.getRevision() != null ? bundleTextDao.toBundleTextOutVO(saved.getRevision()) : null;
 	}
 
 	/**
@@ -565,7 +613,7 @@ public class DepartmentServiceImpl
 			// a slower Signup process reports an older version than another one already did
 			return signupInstanceDao.toSignupInstanceOutVO(signupInstance);
 		}
-		String reportMessage = clipReportText(report.getReportMessage(), L10nTextRevisions.TEXT_MAX_LENGTH);
+		String reportMessage = clipReportText(report.getReportMessage(), BundleTextRevisions.TEXT_MAX_LENGTH);
 		if (reportMessage == null && report.getReportMessage() != null) {
 			// not applied, for an unknown reason: no message would mean applied
 			reportMessage = UNKNOWN_REPORT_MESSAGE;
@@ -573,7 +621,7 @@ public class DepartmentServiceImpl
 		signupInstance.setReportedVersion(report.getReportedVersion());
 		signupInstance.setReportTimestamp(new Timestamp(System.currentTimeMillis()));
 		signupInstance.setReportMessage(reportMessage);
-		signupInstance.setReportedSiteList(clipReportText(SignupInstanceDaoImpl.toReportedSiteList(report.getReportedSites()), L10nTextRevisions.TEXT_MAX_LENGTH));
+		signupInstance.setReportedSiteList(clipReportText(SignupInstanceDaoImpl.toReportedSiteList(report.getReportedSites()), BundleTextRevisions.TEXT_MAX_LENGTH));
 		signupInstance.setReporter(clipReportText(report.getReporter(), REPORTER_MAX_LENGTH));
 		signupInstanceDao.update(signupInstance);
 		return signupInstanceDao.toSignupInstanceOutVO(signupInstance);
@@ -665,8 +713,8 @@ public class DepartmentServiceImpl
 		if (existing != null && (original == null || !existing.getId().equals(original.getId()))) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.SIGNUP_INSTANCE_NAME_ALREADY_EXISTS, name);
 		}
-		if (in.getSettings() != null && in.getSettings().length() > L10nTextRevisions.TEXT_MAX_LENGTH) {
-			throw L10nUtil.initServiceException(ServiceExceptionCodes.SIGNUP_SETTINGS_INVALID, "longer than " + L10nTextRevisions.TEXT_MAX_LENGTH + " characters");
+		if (in.getSettings() != null && in.getSettings().length() > BundleTextRevisions.TEXT_MAX_LENGTH) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.SIGNUP_SETTINGS_INVALID, "longer than " + BundleTextRevisions.TEXT_MAX_LENGTH + " characters");
 		}
 		SignupSettings.check(in.getSettings());
 	}
@@ -677,7 +725,7 @@ public class DepartmentServiceImpl
 
 	@Override
 	protected Collection<L10nMissingKeyVO> handleGetDepartmentL10nMissingKeys(AuthenticationVO auth, Long departmentId, String locale) throws Exception {
-		locale = L10nTextRevisions.checkLocale(locale);
+		locale = BundleTextRevisions.checkLocale(locale);
 		DepartmentDao departmentDao = this.getDepartmentDao();
 		Collection<Department> departments;
 		if (departmentId != null) {
@@ -686,13 +734,13 @@ public class DepartmentServiceImpl
 		} else {
 			departments = departmentDao.findDepartments(null, null);
 		}
-		Set<String> ownKeys = L10nUtil.getInputFieldL10nOwnKeys(L10nBundle.DEPARTMENT_NAMES, locale);
+		Set<String> ownKeys = L10nUtil.getInputFieldL10nOwnKeys(TextBundle.DEPARTMENT_NAMES, locale);
 		ArrayList<L10nMissingKeyVO> result = new ArrayList<L10nMissingKeyVO>();
 		Iterator<Department> it = departments.iterator();
 		while (it.hasNext()) {
 			Department department = it.next();
 			if (!ownKeys.contains(department.getNameL10nKey())) {
-				result.add(new L10nMissingKeyVO(L10nBundle.DEPARTMENT_NAMES, department.getNameL10nKey(), null, null, departmentDao.toDepartmentVO(department)));
+				result.add(new L10nMissingKeyVO(TextBundle.DEPARTMENT_NAMES, department.getNameL10nKey(), null, null, departmentDao.toDepartmentVO(department)));
 			}
 		}
 		return result;

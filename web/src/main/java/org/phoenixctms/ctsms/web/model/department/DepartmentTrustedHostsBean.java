@@ -7,13 +7,13 @@ import javax.annotation.PostConstruct;
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.ViewScoped;
 
-import org.phoenixctms.ctsms.enumeration.L10nBundle;
+import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
+import org.phoenixctms.ctsms.vo.BundleTextInVO;
+import org.phoenixctms.ctsms.vo.BundleTextOutVO;
 import org.phoenixctms.ctsms.vo.L10nMissingKeyVO;
-import org.phoenixctms.ctsms.vo.L10nTextInVO;
-import org.phoenixctms.ctsms.vo.L10nTextOutVO;
 import org.phoenixctms.ctsms.web.model.shared.L10nBeanBase;
 import org.phoenixctms.ctsms.web.util.GetParamNames;
 import org.phoenixctms.ctsms.web.util.MessageCodes;
@@ -34,9 +34,9 @@ public class DepartmentTrustedHostsBean extends L10nBeanBase {
 	}
 
 	@Override
-	protected Collection<L10nBundle> getBundles() {
-		ArrayList<L10nBundle> result = new ArrayList<L10nBundle>(1);
-		result.add(L10nBundle.TRUSTED_HOSTS);
+	protected Collection<TextBundle> getBundles() {
+		ArrayList<TextBundle> result = new ArrayList<TextBundle>(1);
+		result.add(TextBundle.TRUSTED_HOSTS);
 		return result;
 	}
 
@@ -56,17 +56,17 @@ public class DepartmentTrustedHostsBean extends L10nBeanBase {
 	}
 
 	@Override
-	protected L10nTextOutVO loadL10nText(L10nBundle bundle, String locale) throws AuthenticationException, AuthorisationException, ServiceException {
+	protected BundleTextOutVO loadL10nText(TextBundle bundle, String locale) throws AuthenticationException, AuthorisationException, ServiceException {
 		return WebUtil.getServiceLocator().getDepartmentService().getTrustedHostsText(WebUtil.getAuthentication());
 	}
 
 	@Override
-	protected String loadL10nPropertiesText(L10nBundle bundle, String locale) throws AuthenticationException, AuthorisationException, ServiceException {
+	protected String loadL10nPropertiesText(TextBundle bundle, String locale) throws AuthenticationException, AuthorisationException, ServiceException {
 		return WebUtil.getServiceLocator().getDepartmentService().getTrustedHostsPropertiesText(WebUtil.getAuthentication());
 	}
 
 	@Override
-	protected L10nTextOutVO saveL10nText(L10nTextInVO in) throws AuthenticationException, AuthorisationException, ServiceException {
+	protected BundleTextOutVO saveL10nText(BundleTextInVO in) throws AuthenticationException, AuthorisationException, ServiceException {
 		in.setLocale(null); // no languages
 		return WebUtil.getServiceLocator().getDepartmentService().setTrustedHostsText(WebUtil.getAuthentication(), in);
 	}
@@ -75,7 +75,7 @@ public class DepartmentTrustedHostsBean extends L10nBeanBase {
 	 * "Trusted hosts from the .properties files ...", without the explanation of the editor label.
 	 */
 	@Override
-	public String getPropertiesEditorLabel(L10nBundle bundle) {
+	public String getPropertiesEditorLabel(TextBundle bundle) {
 		return Messages.getMessage(MessageCodes.L10N_PROPERTIES_EDITOR_LABEL, getBundleLabel(bundle));
 	}
 

@@ -15,7 +15,7 @@ import org.phoenixctms.ctsms.Search;
 import org.phoenixctms.ctsms.SearchParameter;
 import org.phoenixctms.ctsms.domain.AspDao;
 import org.phoenixctms.ctsms.domain.AspSubstanceDao;
-import org.phoenixctms.ctsms.enumeration.L10nBundle;
+import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
@@ -75,7 +75,7 @@ public class XlsImporter extends XlsImporterBase {
 	 * Merges the localization texts of the optional l10n_* sheets (files without them import as before).
 	 */
 	protected void loadL10nTexts(XlsImporterContext context) throws Throwable {
-		for (L10nBundle bundle : CommonUtil.getInputFieldL10nBundles()) {
+		for (TextBundle bundle : CommonUtil.getInputFieldL10nBundles()) {
 			L10nTextRowProcessor processor = new L10nTextRowProcessor(bundle, inputFieldService);
 			setContext(processor, context, false);
 			readRows(context, context.getEncoding(), processor);

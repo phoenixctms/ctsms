@@ -222,3 +222,6 @@ CREATE INDEX mass_mail_recipient_proband_fk ON mass_mail_recipient (proband_fk);
 CREATE INDEX ecrf_chart_trial_fk ON ecrf_chart (trial_fk);
 CREATE INDEX key_pair_owner_fk ON key_pair (owner_fk);
 CREATE INDEX signature_key_pair_fk ON signature (key_pair_fk);
+CREATE UNIQUE INDEX bundle_text_bundle_locale_version ON bundle_text (bundle, locale, version) WHERE department_fk IS NULL;
+CREATE INDEX bundle_text_department_fk ON bundle_text (department_fk);
+CREATE INDEX file_department_fk ON file (department_fk);

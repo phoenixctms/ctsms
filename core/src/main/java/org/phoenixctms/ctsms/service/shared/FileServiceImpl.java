@@ -791,6 +791,7 @@ public class FileServiceImpl
 		result += (file.getTrialId() != null) ? 1 : 0;
 		result += (file.getProbandId() != null) ? 1 : 0;
 		result += (file.getMassMailId() != null) ? 1 : 0;
+		result += (file.getDepartmentId() != null) ? 1 : 0;
 		return result;
 	}
 

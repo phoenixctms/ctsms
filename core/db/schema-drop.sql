@@ -17,6 +17,12 @@
     alter table BANK_ACCOUNT 
         drop constraint BANK_ACCOUNT_PROBAND_FKC;
 
+    alter table BUNDLE_TEXT 
+        drop constraint BUNDLE_TEXT_MODIFIED_USER_FKC;
+
+    alter table BUNDLE_TEXT 
+        drop constraint BUNDLE_TEXT_DEPARTMENT_FKC;
+
     alter table CATEGORY_PRESET 
         drop constraint CATEGORY_PRESET_DUTY_ROSTER_CALENDAR_FILTER_USER_FKC;
 
@@ -133,6 +139,9 @@
 
     alter table FILE 
         drop constraint FILE_MASS_MAIL_FKC;
+
+    alter table FILE 
+        drop constraint FILE_DEPARTMENT_FKC;
 
     alter table HYPERLINK 
         drop constraint HYPERLINK_MODIFIED_USER_FKC;
@@ -337,9 +346,6 @@
 
     alter table KEY_PAIR 
         drop constraint KEY_PAIR_OWNER_FKC;
-
-    alter table L10N_TEXT 
-        drop constraint L10N_TEXT_MODIFIED_USER_FKC;
 
     alter table LECTURER 
         drop constraint LECTURER_MODIFIED_USER_FKC;
@@ -1108,6 +1114,8 @@
 
     drop table BANK_IDENTIFICATION cascade;
 
+    drop table BUNDLE_TEXT cascade;
+
     drop table CATEGORY_PRESET cascade;
 
     drop table CONTACT_DETAIL_TYPE cascade;
@@ -1199,8 +1207,6 @@
     drop table JOURNAL_ENTRY cascade;
 
     drop table KEY_PAIR cascade;
-
-    drop table L10N_TEXT cascade;
 
     drop table LECTURER cascade;
 

@@ -9,13 +9,13 @@ import java.util.Map;
 import javax.faces.application.FacesMessage;
 import javax.faces.model.SelectItem;
 
-import org.phoenixctms.ctsms.enumeration.L10nBundle;
+import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
+import org.phoenixctms.ctsms.vo.BundleTextInVO;
+import org.phoenixctms.ctsms.vo.BundleTextOutVO;
 import org.phoenixctms.ctsms.vo.L10nMissingKeyVO;
-import org.phoenixctms.ctsms.vo.L10nTextInVO;
-import org.phoenixctms.ctsms.vo.L10nTextOutVO;
 import org.phoenixctms.ctsms.web.component.datatable.DataTable;
 import org.phoenixctms.ctsms.web.model.ManagedBeanBase;
 import org.phoenixctms.ctsms.web.util.GetParamNames;
@@ -28,7 +28,7 @@ import org.primefaces.context.RequestContext;
 /**
  * A localization (L10n) tab: the editable localization texts of some bundles in one locale, and the keys of the
  * shown entity (and its usages) that have no text in that locale. The texts are saved as revisions on top of the
- * texts in the .properties files (see L10nTextRevisions in core).
+ * texts in the .properties files (see BundleTextRevisions in core).
  */
 public abstract class L10nBeanBase extends ManagedBeanBase {
 
@@ -37,18 +37,18 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 	 */
 	public static class L10nTextEditor {
 
-		private final L10nBundle bundle;
+		private final TextBundle bundle;
 		private String text;
 		private String originalText;
 		private Long version;
-		private L10nTextOutVO out;
+		private BundleTextOutVO out;
 		private String propertiesText;
 
-		private L10nTextEditor(L10nBundle bundle) {
+		private L10nTextEditor(TextBundle bundle) {
 			this.bundle = bundle;
 		}
 
-		public L10nBundle getBundle() {
+		public TextBundle getBundle() {
 			return bundle;
 		}
 
@@ -63,7 +63,7 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 			return "";
 		}
 
-		public L10nTextOutVO getOut() {
+		public BundleTextOutVO getOut() {
 			return out;
 		}
 
@@ -82,7 +82,7 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 			return propertiesText == null || propertiesText.trim().length() == 0;
 		}
 
-		private void load(L10nTextOutVO out, String propertiesText) {
+		private void load(BundleTextOutVO out, String propertiesText) {
 			this.out = out;
 			text = out != null ? out.getText() : "";
 			originalText = text;
@@ -127,7 +127,7 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 		super();
 		locale = ROOT_LOCALE;
 		editors = new ArrayList<L10nTextEditor>();
-		for (L10nBundle bundle : getBundles()) {
+		for (TextBundle bundle : getBundles()) {
 			editors.add(new L10nTextEditor(bundle));
 		}
 		missingKeys = new ArrayList<L10nMissingKeyVO>();
@@ -158,7 +158,7 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 		appendRequestContextCallbackArgs(true);
 	}
 
-	public String getAddKeyButtonTitle(L10nBundle bundle) {
+	public String getAddKeyButtonTitle(TextBundle bundle) {
 		return Messages.getMessage(MessageCodes.INPUT_FIELD_L10N_ADD_KEY_BUTTON_TITLE, getBundleTabTitle(bundle));
 	}
 
@@ -168,7 +168,7 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 	/**
 	 * The label of the editor of the bundle, without its colon, followed by where the texts come from.
 	 */
-	public String getPropertiesEditorLabel(L10nBundle bundle) {
+	public String getPropertiesEditorLabel(TextBundle bundle) {
 		String editorLabel = getBundleEditorLabel(bundle).trim();
 		if (editorLabel.endsWith(":")) {
 			editorLabel = editorLabel.substring(0, editorLabel.length() - 1).trim();
@@ -176,16 +176,16 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 		return Messages.getMessage(MessageCodes.L10N_PROPERTIES_EDITOR_LABEL, editorLabel);
 	}
 
-	public String getBundleEditorLabel(L10nBundle bundle) {
+	public String getBundleEditorLabel(TextBundle bundle) {
 		return bundle != null ? Messages.getMessage(getBundleMessageCode(MessageCodes.INPUT_FIELD_L10N_BUNDLE_EDITOR_LABEL_PREFIX, bundle), getEditorLocaleLabel()) : "";
 	}
 
-	public String getBundleLabel(L10nBundle bundle) {
+	public String getBundleLabel(TextBundle bundle) {
 		return bundle != null ? Messages.getString(getBundleMessageCode(MessageCodes.INPUT_FIELD_L10N_BUNDLE_LABEL_PREFIX, bundle)) : "";
 	}
 
 	// a StringBuilder, as the JSF 2.1 annotation scanner may miss a bean with string concatenation (invokedynamic), see JsfAnnotationScanCheck:
-	private static String getBundleMessageCode(String prefix, L10nBundle bundle) {
+	private static String getBundleMessageCode(String prefix, TextBundle bundle) {
 		return new StringBuilder(prefix).append(bundle.name().toLowerCase(Locale.ROOT)).toString();
 	}
 
@@ -200,9 +200,9 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 	/**
 	 * The bundles with an editor tab.
 	 */
-	protected abstract Collection<L10nBundle> getBundles();
+	protected abstract Collection<TextBundle> getBundles();
 
-	public String getBundleTabTitle(L10nBundle bundle) {
+	public String getBundleTabTitle(TextBundle bundle) {
 		return bundle != null ? Messages.getString(getBundleMessageCode(MessageCodes.INPUT_FIELD_L10N_BUNDLE_TAB_TITLE_PREFIX, bundle)) : "";
 	}
 
@@ -217,7 +217,7 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 		return null;
 	}
 
-	public int getEditorIndex(L10nBundle bundle) {
+	public int getEditorIndex(TextBundle bundle) {
 		for (int i = 0; i < editors.size(); i++) {
 			if (editors.get(i).getBundle().equals(bundle)) {
 				return i;
@@ -391,12 +391,12 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 	/**
 	 * The latest saved text of the bundle in the locale, or null.
 	 */
-	protected abstract L10nTextOutVO loadL10nText(L10nBundle bundle, String locale) throws AuthenticationException, AuthorisationException, ServiceException;
+	protected abstract BundleTextOutVO loadL10nText(TextBundle bundle, String locale) throws AuthenticationException, AuthorisationException, ServiceException;
 
 	/**
 	 * The texts of the .properties files of the bundle in the locale (classpath and CTSMS_PROPERTIES overloads, without the database texts).
 	 */
-	protected abstract String loadL10nPropertiesText(L10nBundle bundle, String locale) throws AuthenticationException, AuthorisationException, ServiceException;
+	protected abstract String loadL10nPropertiesText(TextBundle bundle, String locale) throws AuthenticationException, AuthorisationException, ServiceException;
 
 	private void loadMissingKeys() {
 		missingKeys = new ArrayList<L10nMissingKeyVO>();
@@ -413,7 +413,7 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 	}
 
 	private void loadText(L10nTextEditor editor) {
-		L10nTextOutVO out = null;
+		BundleTextOutVO out = null;
 		String propertiesText = null;
 		try {
 			out = loadL10nText(editor.getBundle(), locale);
@@ -457,14 +457,14 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 		if (editor == null) {
 			return ERROR_OUTCOME;
 		}
-		L10nTextInVO in = new L10nTextInVO();
+		BundleTextInVO in = new BundleTextInVO();
 		in.setBundle(editor.getBundle());
 		in.setLocale(locale);
 		in.setText(editor.getText());
 		in.setOriginalText(editor.originalText);
 		in.setVersion(editor.version);
 		try {
-			L10nTextOutVO out = saveL10nText(in);
+			BundleTextOutVO out = saveL10nText(in);
 			Long previousVersion = editor.version;
 			// a save does not change the .properties files:
 			editor.load(out, editor.propertiesText);
@@ -492,7 +492,7 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 	/**
 	 * Saves the text of a bundle as a new revision (merged with concurrent changes), returns the latest revision.
 	 */
-	protected abstract L10nTextOutVO saveL10nText(L10nTextInVO in) throws AuthenticationException, AuthorisationException, ServiceException;
+	protected abstract BundleTextOutVO saveL10nText(BundleTextInVO in) throws AuthenticationException, AuthorisationException, ServiceException;
 
 	public void setLocale(String locale) {
 		this.locale = locale != null ? locale : ROOT_LOCALE;

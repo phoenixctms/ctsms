@@ -5,7 +5,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.ResourceBundle;
 
-import org.phoenixctms.ctsms.enumeration.L10nBundle;
+import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.fileprocessors.xls.RowWriter;
 import org.phoenixctms.ctsms.util.L10nUtil;
 
@@ -24,7 +24,7 @@ public class L10nTextRowWriter extends RowWriter {
 	// still import (and l10n_validationerrormsgs stays within Excel's 31 characters):
 	private final static String INPUT_FIELD_BUNDLE_PREFIX = "INPUT_FIELD_";
 
-	public static String getSheetName(L10nBundle bundle) {
+	public static String getSheetName(TextBundle bundle) {
 		String name = bundle.name();
 		if (name.startsWith(INPUT_FIELD_BUNDLE_PREFIX)) {
 			name = name.substring(INPUT_FIELD_BUNDLE_PREFIX.length());
@@ -32,11 +32,11 @@ public class L10nTextRowWriter extends RowWriter {
 		return SHEET_NAME_PREFIX + name.toLowerCase().replace("_", ""); // at most 31 characters
 	}
 
-	private final L10nBundle bundle;
+	private final TextBundle bundle;
 	private final Collection<String> keys;
 	private ArrayList<String> locales;
 
-	public L10nTextRowWriter(L10nBundle bundle, Collection<String> keys) {
+	public L10nTextRowWriter(TextBundle bundle, Collection<String> keys) {
 		super();
 		this.bundle = bundle;
 		this.keys = keys;
