@@ -1,0 +1,232 @@
+== findByCompanyContact: all, first page by title
+count: 3
+MaintenanceScheduleItem in this order: 6153 6152 6151
+row count: 7
+sql, executed 1x:
+  select count(*) as y0_
+  from MAINTENANCE_SCHEDULE_ITEM this_
+sql, executed 1x:
+  select this_.{22 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  order by this_.TITLE asc
+  limit ?
+  -- 3
+
+== findByCompanyContact: company
+count: 2
+MaintenanceScheduleItem in any order: 6151 6155
+sql, executed 1x:
+  select this_.{22 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  where this_.COMPANY_CONTACT_FK=?
+  -- 6012
+
+== findByInventoryActive: all
+count: 7
+MaintenanceScheduleItem in any order: 6151 6152 6153 6154 6155 6156 6157
+sql, executed 1x:
+  select this_.{22 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+
+== findByInventoryActive: inventory, second page by title
+count: 1
+MaintenanceScheduleItem in this order: 6151
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  where this_.INVENTORY_FK=?
+  -- 6041
+sql, executed 1x:
+  select this_.{22 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  where this_.INVENTORY_FK=?
+  order by this_.TITLE asc
+  limit ?
+  offset ?
+  -- 6041, 1, 1
+
+== findByInventoryActive: inventory, active
+count: 2
+MaintenanceScheduleItem in any order: 6151 6152
+sql, executed 1x:
+  select this_.{22 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  where this_.INVENTORY_FK=? and this_.ACTIVE=?
+  -- 6041, true
+
+== findByResponsiblePerson: all, last page by title
+count: 2
+MaintenanceScheduleItem in this order: 6152 6153
+row count: 7
+sql, executed 1x:
+  select count(*) as y0_
+  from MAINTENANCE_SCHEDULE_ITEM this_
+sql, executed 1x:
+  select this_.{22 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  order by this_.TITLE desc
+  limit ?
+  offset ?
+  -- 5, 5
+
+== findByResponsiblePerson: person
+count: 2
+MaintenanceScheduleItem in any order: 6151 6154
+sql, executed 1x:
+  select this_.{22 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  where this_.RESPONSIBLE_PERSON_FK=?
+  -- 141
+
+== findByResponsiblePerson: proxy
+count: 1
+MaintenanceScheduleItem in any order: 6153
+sql, executed 1x:
+  select this_.{22 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  where this_.RESPONSIBLE_PERSON_PROXY_FK=?
+  -- 141
+
+== findByResponsiblePerson: person or proxy
+count: 3
+MaintenanceScheduleItem in any order: 6151 6153 6154
+sql, executed 1x:
+  select this_.{22 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  where (this_.RESPONSIBLE_PERSON_FK=? or this_.RESPONSIBLE_PERSON_PROXY_FK=?)
+  -- 141, 141
+
+== findMaintenanceInterval: all
+count: 4
+MaintenanceScheduleItem in any order: 6151 6152 6153 6155
+sql, executed 1x:
+  select this_.{22 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  where this_.ACTIVE=?
+  -- true
+
+== findMaintenanceInterval: inventory, notify
+count: 2
+MaintenanceScheduleItem in any order: 6151 6152
+sql, executed 1x:
+  select this_.{22 columns}, inventoryi1_.{14 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  where inventoryi1_.ID = ? and this_.ACTIVE=?
+  -- 6041, true
+
+== findMaintenanceInterval: department, until before the recurrence
+count: 2
+MaintenanceScheduleItem in any order: 6151 6155
+sql, executed 1x:
+  select this_.{22 columns}, inventoryi1_.{14 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  where inventoryi1_.DEPARTMENT_FK=? and this_.ACTIVE=?
+  -- 101, true
+
+== findMaintenanceInterval: category, no notify
+count: 1
+MaintenanceScheduleItem in any order: 6153
+sql, executed 1x:
+  select this_.{22 columns}, inventoryi1_.{14 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  where inventoryi1_.CATEGORY_FK=? and this_.ACTIVE=?
+  -- 6002, true
+
+== findMaintenanceInterval: person or proxy
+count: 2
+MaintenanceScheduleItem in any order: 6151 6152
+sql, executed 1x:
+  select this_.{22 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  where (this_.RESPONSIBLE_PERSON_FK=? or this_.RESPONSIBLE_PERSON_PROXY_FK=?) and this_.ACTIVE=?
+  -- 142, 142, true
+
+== findMaintenanceSchedule: all
+count: 3
+MaintenanceScheduleItem in any order: 6151 6152 6153
+sql, executed 1x:
+  select this_.{22 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  where this_.ACTIVE=?
+  -- true
+
+== findMaintenanceSchedule: already passed too
+count: 4
+MaintenanceScheduleItem in any order: 6151 6152 6153 6155
+sql, executed 1x:
+  select this_.{22 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  where this_.ACTIVE=?
+  -- true
+
+== findMaintenanceSchedule: today, already passed too
+count: 1
+MaintenanceScheduleItem in any order: 6155
+sql, executed 1x:
+  select this_.{22 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  where this_.INVENTORY_FK=? and this_.ACTIVE=?
+  -- 5005, true
+
+== findMaintenanceSchedule: inventory, notify
+count: 2
+MaintenanceScheduleItem in any order: 6151 6152
+sql, executed 1x:
+  select this_.{22 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  where this_.INVENTORY_FK=? and this_.ACTIVE=?
+  -- 6041, true
+
+== findMaintenanceSchedule: department, category, no notify
+count: 1
+MaintenanceScheduleItem in any order: 6153
+sql, executed 1x:
+  select this_.{22 columns}, inventoryi1_.{14 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  where inventoryi1_.DEPARTMENT_FK=? and inventoryi1_.CATEGORY_FK=? and this_.ACTIVE=?
+  -- 102, 6002, true
+
+== findMaintenanceSchedule: person or proxy
+count: 2
+MaintenanceScheduleItem in any order: 6151 6152
+sql, executed 1x:
+  select this_.{22 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  where (this_.RESPONSIBLE_PERSON_FK=? or this_.RESPONSIBLE_PERSON_PROXY_FK=?) and this_.ACTIVE=?
+  -- 142, 142, true
+
+== findMaintenanceSchedule: second page by title
+count: 1
+MaintenanceScheduleItem in this order: 6152
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  where this_.ACTIVE=?
+  -- true
+sql, executed 1x:
+  select this_.{22 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  where this_.ACTIVE=?
+  order by this_.TITLE asc
+  -- true
+
+== getCount: all
+value: 7
+sql, executed 1x:
+  select count(*) as y0_
+  from MAINTENANCE_SCHEDULE_ITEM this_
+
+== getCount: inventory, not active
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  where this_.INVENTORY_FK=? and this_.ACTIVE=?
+  -- 6041, false
+
