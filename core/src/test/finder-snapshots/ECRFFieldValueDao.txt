@@ -50,7 +50,7 @@ sql, executed 1x:
   select inputfield0_.{12 columns}
   from INPUT_FIELD_VALUE inputfield0_
   where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?)
-  -- 3303, 3304, 3307, 3305, 3306, 3301, 3302
+  -- 3301, 3302, 3303, 3304, 3305, 3306, 3307
 
 == findByListEntryEcrfVisit: visit, second page by id
 count: 2
@@ -75,7 +75,7 @@ sql, executed 1x:
   select inputfield0_.{12 columns}
   from INPUT_FIELD_VALUE inputfield0_
   where inputfield0_.ID in (?, ?)
-  -- 3313, 3312
+  -- 3312, 3313
 
 == findByListEntryEcrfVisit: visit, repeat index
 count: 3
@@ -91,7 +91,7 @@ sql, executed 1x:
   select inputfield0_.{12 columns}
   from INPUT_FIELD_VALUE inputfield0_
   where inputfield0_.ID in (?, ?, ?)
-  -- 3326, 3324, 3325
+  -- 3324, 3325, 3326
 
 == findByListEntryEcrfVisit: filtered by section, sorted
 count: 4
@@ -114,7 +114,7 @@ sql, executed 1x:
   select inputfield0_.{12 columns}
   from INPUT_FIELD_VALUE inputfield0_
   where inputfield0_.ID in (?, ?, ?, ?)
-  -- 3304, 3307, 3305, 3306
+  -- 3304, 3305, 3306, 3307
 
 == findByListEntryEcrfVisitJsField: no visit
 count: 5
@@ -149,7 +149,7 @@ sql, executed 1x:
   select inputfield0_.{12 columns}
   from INPUT_FIELD_VALUE inputfield0_
   where inputfield0_.ID in (?, ?, ?, ?, ?)
-  -- 3303, 3304, 3307, 3306, 3302
+  -- 3302, 3303, 3304, 3306, 3307
 
 == findByListEntryEcrfVisitJsField: visit, sorted
 count: 4
@@ -400,7 +400,7 @@ sql, executed 1x:
   select inputfield0_.{12 columns}
   from INPUT_FIELD_VALUE inputfield0_
   where inputfield0_.ID in (?, ?, ?)
-  -- 3303, 3301, 3302
+  -- 3301, 3302, 3303
 
 == findByListEntryEcrfVisitSection: empty section, second page by id
 count: 1
@@ -457,7 +457,7 @@ sql, executed 1x:
   select inputfield0_.{12 columns}
   from INPUT_FIELD_VALUE inputfield0_
   where inputfield0_.ID in (?, ?, ?)
-  -- 3322, 3323, 3321
+  -- 3321, 3322, 3323
 
 == findByListEntryEcrfVisitSectionIndexJsField: no section, sorted
 count: 2
@@ -475,7 +475,7 @@ sql, executed 1x:
   select inputfield0_.{12 columns}
   from INPUT_FIELD_VALUE inputfield0_
   where inputfield0_.ID in (?, ?)
-  -- 3303, 3302
+  -- 3302, 3303
 
 == findByListEntryEcrfVisitSectionIndexJsField: empty section, with variable
 count: 1
@@ -661,7 +661,7 @@ sql, executed 1x:
   select inputfield0_.{12 columns}
   from INPUT_FIELD_VALUE inputfield0_
   where inputfield0_.ID in (?, ?)
-  -- 3312, 3311
+  -- 3311, 3312
 
 == findByListEntryVisitEcrfFieldIndex: current value of an index
 count: 1
@@ -1189,7 +1189,7 @@ sql, executed 1x:
   select inputfield0_.{12 columns}
   from INPUT_FIELD_VALUE inputfield0_
   where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  -- 3311, 3312, 3324, 3325, 3305, 3306, 3301, 3302, 3332, 3333
+  -- 3301, 3302, 3305, 3306, 3311, 3312, 3324, 3325, 3332, 3333
 
 == getLog: list entry, second page by id
 count: 2
@@ -1258,12 +1258,12 @@ sql, executed 1x:
   select probandlis0_.{11 columns}
   from PROBAND_LIST_STATUS_ENTRY probandlis0_
   where probandlis0_.ID in (?, ?)
-  -- 1402, 1401
+  -- 1401, 1402
 sql, executed 1x:
   select inputfield0_.{12 columns}
   from INPUT_FIELD_VALUE inputfield0_
   where inputfield0_.ID in (?, ?, ?, ?, ?, ?)
-  -- 3333, 3332, 3325, 3324, 3312, 3311
+  -- 3311, 3312, 3324, 3325, 3332, 3333
 
 == getLog: trial, eCRF without visit, sorted
 count: 4
@@ -1287,7 +1287,7 @@ sql, executed 1x:
   select inputfield0_.{12 columns}
   from INPUT_FIELD_VALUE inputfield0_
   where inputfield0_.ID in (?, ?, ?, ?)
-  -- 3305, 3306, 3301, 3302
+  -- 3301, 3302, 3305, 3306
 
 == getLog: list entry, eCRF, visit
 count: 2
@@ -1400,7 +1400,7 @@ sql, executed 1x:
   select inputfield0_.{12 columns}
   from INPUT_FIELD_VALUE inputfield0_
   where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
-  -- 3311, 3312, 3324, 3325, 3305, 3306, 3301, 3302
+  -- 3301, 3302, 3305, 3306, 3311, 3312, 3324, 3325
 
 == getLogSection: list entry, eCRF, no section
 count: 2
@@ -1477,12 +1477,12 @@ sql, executed 1x:
   select probandlis0_.{11 columns}
   from PROBAND_LIST_STATUS_ENTRY probandlis0_
   where probandlis0_.ID in (?, ?)
-  -- 1402, 1401
+  -- 1401, 1402
 sql, executed 1x:
   select inputfield0_.{12 columns}
   from INPUT_FIELD_VALUE inputfield0_
   where inputfield0_.ID in (?, ?)
-  -- 3332, 3312
+  -- 3312, 3332
 
 == getLogSection: list entry, eCRF, visit, repeat index, section, sorted
 count: 2

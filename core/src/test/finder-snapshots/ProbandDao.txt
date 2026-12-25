@@ -178,7 +178,7 @@ sql, executed 1x:
   select probandcon0_.{45 columns}
   from PROBAND_CONTACT_PARTICULARS probandcon0_
   where probandcon0_.ID in (?, ?)
-  -- 1108, 1105
+  -- 1105, 1108
 
 == findByIdDepartment: proband
 count: 1
@@ -563,7 +563,7 @@ sql, executed 1x:
   select probandcon0_.{45 columns}
   from PROBAND_CONTACT_PARTICULARS probandcon0_
   where probandcon0_.ID in (?, ?)
-  -- 1102, 1101
+  -- 1101, 1102
 
 == findProbandDuplicatesByAlias: alias
 count: 1
