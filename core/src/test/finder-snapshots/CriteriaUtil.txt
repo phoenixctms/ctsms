@@ -2680,7 +2680,13 @@ sql, executed 1x:
   -- true, 102
 
 == visibleId: active or not, or id
-error: QueryException
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{25 columns}
+  from BANK_ACCOUNT this_
+  where this_.PROBAND_FK=? and ((this_.ACTIVE=? or this_.ACTIVE=?) or this_.ID = ?)
+  -- 1001, true, false, 1
 
 == visibleId: id
 count: 2

@@ -300,8 +300,8 @@ public class CriteriaUtilFinderTest extends FinderTestBase {
 		call("all", () -> dao.findByVisibleId(null, null));
 		call("visible", () -> dao.findByVisibleId(true, null));
 		call("visible or id", () -> dao.findByVisibleId(true, DEPARTMENT_B));
-		// applyVisibleIdCriterion needs a property named visible, bank accounts have "active" only:
-		callFails("active or not, or id", RuntimeException.class, () -> getDao(BankAccountDao.class).findByProbandActiveId(PROBAND_ANNA, null, 1l));
+		// the filter property of bank accounts is "active", not "visible":
+		call("active or not, or id", () -> getDao(BankAccountDao.class).findByProbandActiveId(PROBAND_ANNA, null, 1l));
 		call("id", () -> dao.findByVisibleId(null, DEPARTMENT_B));
 	}
 
