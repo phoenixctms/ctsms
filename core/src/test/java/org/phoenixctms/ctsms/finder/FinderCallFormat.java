@@ -25,9 +25,9 @@ final class FinderCallFormat {
 	private static final long RUN_START = System.currentTimeMillis();
 	// column aliases Hibernate makes from the column name and the number of the table: "this_.NAME as NAME34_0_"
 	private static final Pattern COLUMN_ALIAS_REGEXP = Pattern.compile(" as (?!y\\d+_|col_)\\w+(?=,| from |$)");
-	private static final Pattern COLUMN_REGEXP = Pattern.compile("(\\w+)\\.\\w+");
+	// four or more columns of the same table
+	private static final Pattern COLUMN_RUN_REGEXP = Pattern.compile("\\b(\\w+)\\.\\w+(?:, \\1\\.\\w+){3,}");
 	private static final Pattern CLAUSE_REGEXP = Pattern.compile(" (?=(from|inner join|left outer join|cross join|where|group by|order by|limit|offset) )");
-	private static final int MIN_COLUMNS_TO_COLLAPSE = 4;
 
 	/**
 	 * Entities as their class and ids, in the order of the finder if the finder sorts, else sorted by id: the order of rows of a statement without "order by" means nothing.
@@ -111,9 +111,15 @@ final class FinderCallFormat {
 		return lines;
 	}
 
-	static boolean isSorted(List<SqlRecorder.Execution> executions) {
+	/**
+	 * Whether a statement on the table of the entities of the result has an "order by". Finders also read other tables sorted on their way.
+	 */
+	static boolean isSorted(Object result, List<SqlRecorder.Execution> executions) {
+		String entityName = result instanceof Collection && !((Collection<?>) result).isEmpty() ? getEntityName(((Collection<?>) result).iterator().next()) : null;
+		// PROBAND_GROUP of ProbandGroup, users of User:
+		Pattern table = entityName != null ? Pattern.compile("(from|join) " + entityName + "s? ", Pattern.CASE_INSENSITIVE) : null;
 		for (SqlRecorder.Execution execution : executions) {
-			if (removeParentheses(execution.getSql()).contains(" order by ")) {
+			if (removeParentheses(execution.getSql()).contains(" order by ") && (table == null || table.matcher(execution.getSql().replace("_", "")).find())) {
 				return true;
 			}
 		}
@@ -136,40 +142,23 @@ final class FinderCallFormat {
 	private static String normalize(String sql) {
 		String text = sql.trim().replaceAll("\\s+", " ");
 		text = COLUMN_ALIAS_REGEXP.matcher(text).replaceAll("");
-		int from = text.indexOf(" from ");
-		if (text.startsWith("select ") && from > 0) {
-			text = "select " + collapseColumns(text.substring("select ".length(), from)) + text.substring(from);
-		}
-		return CLAUSE_REGEXP.matcher(text).replaceAll("\n");
+		return CLAUSE_REGEXP.matcher(collapseColumns(text)).replaceAll("\n");
 	}
 
 	/**
 	 * "this_.ID, this_.NAME, ..." becomes "this_.{25 columns}": which columns an entity has is a matter of the mapping, not of the finder.
 	 */
-	private static String collapseColumns(String select) {
-		ArrayList<String> result = new ArrayList<String>();
-		ArrayList<String> run = new ArrayList<String>();
-		String runAlias = null;
-		for (String column : select.split(", ")) {
-			java.util.regex.Matcher matcher = COLUMN_REGEXP.matcher(column);
-			String alias = matcher.matches() ? matcher.group(1) : null;
-			if (alias == null || !alias.equals(runAlias)) {
-				flush(result, run, runAlias);
-				runAlias = alias;
-			}
-			run.add(column);
+	private static String collapseColumns(String sql) {
+		StringBuilder result = new StringBuilder();
+		int end = 0;
+		// also those of subselects and unions:
+		for (int select = sql.indexOf("select "); select >= 0; select = sql.indexOf("select ", end)) {
+			result.append(sql, end, select);
+			int from = sql.indexOf(" from ", select);
+			end = from >= 0 ? from : sql.length();
+			result.append(COLUMN_RUN_REGEXP.matcher(sql.substring(select, end)).replaceAll(run -> run.group(1) + ".{" + run.group().split(", ").length + " columns}"));
 		}
-		flush(result, run, runAlias);
-		return String.join(", ", result);
-	}
-
-	private static void flush(ArrayList<String> result, ArrayList<String> run, String alias) {
-		if (alias != null && run.size() >= MIN_COLUMNS_TO_COLLAPSE) {
-			result.add(alias + ".{" + run.size() + " columns}");
-		} else {
-			result.addAll(run);
-		}
-		run.clear();
+		return result.append(sql.substring(end)).toString();
 	}
 
 	private static String formatValue(Object value) {

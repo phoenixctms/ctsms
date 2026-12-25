@@ -215,7 +215,7 @@ public abstract class FinderTestBase implements IHookable {
 			executions = SqlRecorder.stop();
 			PrincipalStore.set(null);
 		}
-		boolean sorted = FinderCallFormat.isSorted(executions);
+		boolean sorted = FinderCallFormat.isSorted(result, executions);
 		ArrayList<String> lines = new ArrayList<String>();
 		if (error != null) {
 			Throwable cause = error;

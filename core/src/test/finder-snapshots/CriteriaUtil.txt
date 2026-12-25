@@ -1,3 +1,144 @@
+== autocompleteByTranslation: eCRF fields, title and section
+count: 1
+ECRFField in this order: 891
+sql, executed 1x:
+  select this_.{24 columns}, trial0x2_.{32 columns}, ecrf0x1_.{18 columns}, inputfield3_.{46 columns}
+  from ecrf_field this_
+  inner join TRIAL trial0x2_ on this_.TRIAL_FK=trial0x2_.ID
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  inner join INPUT_FIELD inputfield3_ on this_.FIELD_FK=inputfield3_.ID
+  where (this_.SECTION ilike ? or inputfield3_.NAME_L10N_KEY ilike ? or inputfield3_.TITLE_L10N_KEY ilike ? or trial0x2_.NAME ilike ? or ecrf0x1_.NAME ilike ? or this_.TITLE_L10N_KEY ilike ? or (inputfield3_.LOCALIZED=? and this_.TITLE_L10N_KEY in (?, ?)) or (inputfield3_.LOCALIZED=? and inputfield3_.NAME_L10N_KEY in (?)) or (inputfield3_.LOCALIZED=? and inputfield3_.TITLE_L10N_KEY in (?, ?)) or lower(case when (this_.section is not null and length(this_.section) > 0) then case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end else case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end end) like ?)
+  order by this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+  limit ?
+  -- '%pressure%', '%pressure%', '%pressure%', '%pressure%', '%pressure%', '%pressure%', true, 'title 891', 'title localized', true, 'field localized', true, 'title 891', 'title localized', '%pressure%', 100
+
+== autocompleteByTranslation: eCRF fields, section
+count: 1
+ECRFField in this order: 893
+sql, executed 1x:
+  select this_.{24 columns}, trial0x2_.{32 columns}, ecrf0x1_.{18 columns}, inputfield3_.{46 columns}
+  from ecrf_field this_
+  inner join TRIAL trial0x2_ on this_.TRIAL_FK=trial0x2_.ID
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  inner join INPUT_FIELD inputfield3_ on this_.FIELD_FK=inputfield3_.ID
+  where (this_.SECTION ilike ? or inputfield3_.NAME_L10N_KEY ilike ? or inputfield3_.TITLE_L10N_KEY ilike ? or trial0x2_.NAME ilike ? or ecrf0x1_.NAME ilike ? or this_.TITLE_L10N_KEY ilike ? or this_.SECTION in (?) or lower(case when (this_.section is not null and length(this_.section) > 0) then case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', this_.section, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end else case when ((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk) is not null and length((select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk)) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' (', (select e.revision
+  from ecrf e
+  where e.id = this_.ecrf_fk), ') - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', (select e.name
+  from ecrf e
+  where e.id = this_.ecrf_fk), ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end end) like ?)
+  order by this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+  limit ?
+  -- '%anamnesis%', '%anamnesis%', '%anamnesis%', '%anamnesis%', '%anamnesis%', '%anamnesis%', 'section 2', '%anamnesis%', 100
+
+== autocompleteByTranslation: eCRF fields, limit
+count: 2
+ECRFField in this order: 891 892
+sql, executed 1x:
+  select this_.{24 columns}, ecrf0x1_.{18 columns}
+  from ecrf_field this_
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  order by this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+  limit ?
+  -- 2
+
+== autocompleteByTranslation: inquiries, no limit
+count: 3
+Inquiry in this order: 602 603 604
+sql, executed 1x:
+  select this_.{23 columns}, inputfield2_.{46 columns}, trial0x1_.{32 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  inner join TRIAL trial0x1_ on this_.TRIAL_FK=trial0x1_.ID
+  where (this_.CATEGORY ilike ? or inputfield2_.NAME_L10N_KEY ilike ? or inputfield2_.TITLE_L10N_KEY ilike ? or trial0x1_.NAME ilike ? or this_.TITLE_L10N_KEY ilike ? or this_.CATEGORY in (?) or lower(case when (this_.category is not null and length(this_.category) > 0) then concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', this_.category, ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) else concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk)) end) like ?)
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- '%vital%', '%vital%', '%vital%', '%vital%', '%vital%', 'category 1', '%vital%'
+
+== autocompleteByTranslation: keys of eCRF fields
+count: 1
+ECRFField in any order: 891
+sql, executed 1x:
+  select this_.{24 columns}, inputfield1_.{46 columns}
+  from ecrf_field this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where inputfield1_.LOCALIZED=? and (this_.TITLE_L10N_KEY in (?, ?) or this_.COMMENT_L10N_KEY in (?, ?))
+  -- true, 'section 2', 'title 891', java.io.StringReader@696d28ee, java.io.StringReader@18a349cb
+
 == closedInterval: from, to
 count: 4
 DutyRosterTurn in any order: 822 823 824 826
@@ -611,6 +752,105 @@ sql, executed 3x:
   -- 602
   -- 603
 
+== events: from, to
+count: 1
+TimelineEvent in any order: 901
+sql, executed 1x:
+  select this_.{18 columns}, timelineev1_.{32 columns}
+  from TIMELINE_EVENT this_
+  inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
+  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and timelineev1_.ID = ? and this_.DISMISSED=?
+  -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 321, false
+
+== events: notify
+count: 3
+TimelineEvent in any order: 901 902 903
+sql, executed 1x:
+  select this_.{18 columns}, timelineev1_.{32 columns}
+  from TIMELINE_EVENT this_
+  inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
+  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and timelineev1_.ID = ? and this_.DISMISSED=?
+  -- 2026-06-10 00:00:00.000, 2026-06-30 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-30 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-30 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-30 00:00:00.000, 321, false
+
+== events: no notify
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{18 columns}, timelineev1_.{32 columns}
+  from TIMELINE_EVENT this_
+  inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
+  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and timelineev1_.ID = ? and this_.DISMISSED=?
+  -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 321, false
+
+== events: team member
+count: 1
+TimelineEvent in any order: 901
+sql, executed 1x:
+  select distinct this_.ID as y0_
+  from TIMELINE_EVENT this_
+  inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
+  inner join TEAM_MEMBER teammember2_ on timelineev1_.ID=teammember2_.TRIAL_FK
+  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and timelineev1_.ID = ? and teammember2_.STAFF_FK=? and this_.DISMISSED=?
+  -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 321, 142, false
+sql, executed 1x:
+  select timelineev0_.{18 columns}
+  from TIMELINE_EVENT timelineev0_
+  where timelineev0_.ID=?
+  -- 901
+
+== expirations: already passed too
+count: 2
+Password in any order: 162 163
+sql, executed 1x:
+  select this_.{40 columns}
+  from PASSWORD this_
+  where this_.ID = (select max(password1_.ID) as y0_
+  from PASSWORD password1_
+  where password1_.USER_FK=this_.USER_FK) and this_.EXPIRES=?
+  -- true
+
+== expirations: not passed yet
+count: 1
+Password in any order: 163
+sql, executed 1x:
+  select this_.{40 columns}
+  from PASSWORD this_
+  where this_.ID = (select max(password1_.ID) as y0_
+  from PASSWORD password1_
+  where password1_.USER_FK=this_.USER_FK) and this_.EXPIRES=?
+  -- true
+
+== expirations: notify
+count: 1
+Password in this order: 162
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from PASSWORD this_
+  where this_.ID = (select max(password1_.ID) as y0_
+  from PASSWORD password1_
+  where password1_.USER_FK=this_.USER_FK) and this_.EXPIRES=? and this_.PROLONGABLE=?
+  -- true, true
+sql, executed 1x:
+  select this_.{40 columns}
+  from PASSWORD this_
+  where this_.ID = (select max(password1_.ID) as y0_
+  from PASSWORD password1_
+  where password1_.USER_FK=this_.USER_FK) and this_.EXPIRES=? and this_.PROLONGABLE=?
+  order by this_.ID asc
+  -- true, true
+
+== expirations: no notify
+count: 1
+Password in any order: 163
+sql, executed 1x:
+  select this_.{40 columns}
+  from PASSWORD this_
+  where this_.ID = (select max(password1_.ID) as y0_
+  from PASSWORD password1_
+  where password1_.USER_FK=this_.USER_FK) and this_.EXPIRES=? and this_.PROLONGABLE=?
+  -- true, false
+
 == filterByAlternatives: animalParticulars.animalName = t-00
 count: 2
 Proband in this order: 1009 1010
@@ -860,6 +1100,24 @@ sql, executed 1x:
   from ANIMAL_CONTACT_PARTICULARS animalcont0_
   where animalcont0_.ID in (?, ?)
   -- 1109, 1110
+
+== filterBySearchHash: personParticulars.firstNameHash = Anna
+count: 2
+Proband in this order: 1001 1005
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where (position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH) > 0 or position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH) > 0)
+  -- x'c2c4e43917d54a069120df7701a89051', x'7bdd0bbd602d4006bc4fd1a982b6070f', x'bc387ba0ade73ab6623a13b08605b61e', x'ed683d6a690e6d0af0e2bd78f27c9fc8'
+sql, executed 1x:
+  select this_.{18 columns}, probandcon1_.{45 columns}
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where (position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH) > 0 or position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH) > 0)
+  order by this_.ID asc
+  -- x'c2c4e43917d54a069120df7701a89051', x'7bdd0bbd602d4006bc4fd1a982b6070f', x'bc387ba0ade73ab6623a13b08605b61e', x'ed683d6a690e6d0af0e2bd78f27c9fc8'
 
 == filterBySearchHash: personParticulars.firstNameHash = anna
 count: 0
@@ -1904,7 +2162,23 @@ sql, executed 1x:
   where (this_.DEPARTMENT_FK=? or exists (select this_.ID as y0_
   from LECTURER this_
   where this_.STAFF_FK=? and this_.COURSE_FK=this_.COURSE_FK))
-  -- 102, 142
+  -- 101, 142
+
+== identityLecturer: only as lecturer, department
+count: 16
+Course in any order: 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  -- 122, 'COURSE_MASTER_ALL_DEPARTMENTS', 'COURSE_MASTER_USER_DEPARTMENT', 'COURSE_MASTER_IDENTITY_DEPARTMENT', 'COURSE_MASTER_LECTURER', 'COURSE_DETAIL_ALL_DEPARTMENTS', 'COURSE_DETAIL_USER_DEPARTMENT', 'COURSE_DETAIL_IDENTITY_DEPARTMENT', 'COURSE_DETAIL_LECTURER', 'COURSE_VIEW_ALL_DEPARTMENTS', 'COURSE_VIEW_USER_DEPARTMENT', 'COURSE_VIEW_IDENTITY_DEPARTMENT', 'COURSE_VIEW_LECTURER', true
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where exists (select this_.ID as y0_
+  from LECTURER this_
+  where this_.STAFF_FK=? and this_.COURSE_FK=this_.COURSE_FK)
+  -- 142
 
 == identityTeamMember: no identity, no department
 count: 2
@@ -1922,6 +2196,13 @@ sql, executed 1x:
   where this_.DEPARTMENT_FK=?
   -- 102
 
+== identityTeamMember: team member, no department
+count: 2
+Trial in any order: 321 322
+sql, executed 1x:
+  select this_.{32 columns}
+  from TRIAL this_
+
 == identityTeamMember: team member, department
 count: 2
 Trial in any order: 321 322
@@ -1937,6 +2218,22 @@ sql, executed 1x:
   from TEAM_MEMBER this_
   where this_.STAFF_FK=? and this_.TRIAL_FK=this_.TRIAL_FK and this_.ACCESS=?))
   -- 102, 142, true
+
+== identityTeamMember: only as team member, department
+count: 2
+Trial in any order: 321 322
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  -- 122, 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_USER_DEPARTMENT', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_SIGNUP', true
+sql, executed 1x:
+  select this_.{32 columns}
+  from TRIAL this_
+  where exists (select this_.ID as y0_
+  from TEAM_MEMBER this_
+  where this_.STAFF_FK=? and this_.TRIAL_FK=this_.TRIAL_FK and this_.ACCESS=?)
+  -- 142, true
 
 == page: first
 count: 3
@@ -2351,4 +2648,38 @@ sql, executed 1x:
 
 == stopOptionalInterval: to before from
 error: IllegalArgumentException
+
+== visibleId: all
+count: 2
+Department in any order: 101 102
+sql, executed 1x:
+  select this_.{12 columns}
+  from DEPARTMENT this_
+
+== visibleId: visible
+count: 1
+Department in any order: 101
+sql, executed 1x:
+  select this_.{12 columns}
+  from DEPARTMENT this_
+  where this_.VISIBLE=?
+  -- true
+
+== visibleId: visible or id
+count: 2
+Department in any order: 101 102
+sql, executed 1x:
+  select this_.{12 columns}
+  from DEPARTMENT this_
+  where (this_.VISIBLE=? or this_.ID = ?)
+  -- true, 102
+
+== visibleId: id
+count: 2
+Department in any order: 101 102
+sql, executed 1x:
+  select this_.{12 columns}
+  from DEPARTMENT this_
+  where ((this_.VISIBLE=? or this_.VISIBLE=?) or this_.ID = ?)
+  -- true, false, 102
 
