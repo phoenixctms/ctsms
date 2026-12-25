@@ -161,6 +161,14 @@
 		    <scope>test</scope>
 		</dependency>
 
+		<!-- records the SQL of the finder tests -->
+		<dependency>
+			<groupId>net.ttddyy</groupId>
+			<artifactId>datasource-proxy</artifactId>
+			<version>1.10.1</version>
+			<scope>test</scope>
+		</dependency>
+
 		<dependency>
 			<groupId>org.seleniumhq.selenium</groupId>
 			<artifactId>selenium-support</artifactId>
@@ -454,4 +462,70 @@
 			</testResource>
 		</testResources>
 	</build>
+	<profiles>
+		<!-- the tests of the DAO finders with their coverage, on demand: tools/finder-tests/run.sh -->
+		<profile>
+			<id>finder-tests</id>
+			<properties>
+				<skipTests>false</skipTests>
+				<!-- set by jacoco:prepare-agent -->
+				<finder.jacoco.argLine />
+			</properties>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-surefire-plugin</artifactId>
+						<configuration>
+							<!-- the snapshots hold dates, so the time zone is fixed -->
+							<argLine>@{finder.jacoco.argLine} -Duser.timezone=UTC -Duser.language=en -Duser.country=US --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.sql/java.sql=ALL-UNNAMED</argLine>
+							<includes>
+								<include>**/finder/*Test.java</include>
+							</includes>
+							<excludes combine.self="override">
+								<exclude>**/*$*</exclude>
+							</excludes>
+						</configuration>
+					</plugin>
+					<plugin>
+						<groupId>org.jacoco</groupId>
+						<artifactId>jacoco-maven-plugin</artifactId>
+						<version>0.8.14</version>
+						<executions>
+							<execution>
+								<id>finder-agent</id>
+								<goals>
+									<goal>prepare-agent</goal>
+								</goals>
+								<configuration>
+									<propertyName>finder.jacoco.argLine</propertyName>
+									<destFile>${project.build.directory}/finder-tests.exec</destFile>
+									<append>false</append>
+									<includes>
+										<include>org.phoenixctms.ctsms.domain.*</include>
+										<include>org.phoenixctms.ctsms.query.*</include>
+									</includes>
+								</configuration>
+							</execution>
+							<execution>
+								<id>finder-report</id>
+								<phase>test</phase>
+								<goals>
+									<goal>report</goal>
+								</goals>
+								<configuration>
+									<dataFile>${project.build.directory}/finder-tests.exec</dataFile>
+									<outputDirectory>${project.build.directory}/finder-coverage</outputDirectory>
+									<includes>
+										<include>org/phoenixctms/ctsms/domain/**</include>
+										<include>org/phoenixctms/ctsms/query/**</include>
+									</includes>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 </project>

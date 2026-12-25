@@ -517,6 +517,8 @@
 							<exclude>**/selenium/**</exclude>
 							<exclude>**/domain/test/**</exclude>
 							<exclude>**/service/*/test/**</exclude>
+							<!-- need a database of their own: profile finder-tests of core, tools/finder-tests/run.sh -->
+							<exclude>**/finder/**</exclude>
 						</excludes>
 					</configuration>
 				</plugin>
