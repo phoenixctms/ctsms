@@ -12,18 +12,38 @@
 <h:body>
 	<ui:composition>
 		<!-- params: l10nBean (L10nBeanBase), formId, jsUpdateTabTitles, showTargetUsageColumns, textOnly (no language, no missing keys), panelHeader, localeLabel, localeTooltip,
-			missingKeysLabel, noMissingKeysLabel, bundleColumnLabel, targetColumnLabel, usageColumnLabel, keyColumnLabel -->
+			missingKeysLabel, noMissingKeysLabel, bundleColumnLabel, targetColumnLabel, usageColumnLabel, keyColumnLabel;
+			optional: showLocale (the language also with textOnly), showBundlePicker with bundlePickerLabel and bundlePickerTooltip (a bean with a bundle to pick: bundle,
+			bundleItems, changeBundle), extraKeys (of the editor), hintsVar and hintsJson (a JavaScript variable set whenever the editors are rendered) -->
 		<h:panelGrid columns="1" id="l10n_input" cellpadding="0"
 			styleClass="ctsms-content-panelgrid">
 			<p:panel>
 				<f:facet name="header">
 					<h:outputText value="#{panelHeader}" />
 				</f:facet>
-				<h:panelGrid columns="3" cellpadding="2" rendered="#{!textOnly}"
+				<h:panelGrid columns="3" cellpadding="2" rendered="#{!textOnly or showLocale or showBundlePicker}"
 					columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-message-for-column">
-					<h:outputLabel for="l10nlocale"
+					<h:outputLabel for="l10nbundle" rendered="#{showBundlePicker}"
+						value="#{bundlePickerLabel}" />
+					<h:panelGroup rendered="#{showBundlePicker}">
+						<p:selectOneMenu id="l10nbundle"
+							value="#{l10nBean.bundle}"
+							disabled="#{!l10nBean.created}"
+							styleClass="ctsms-control">
+							<f:selectItems value="#{l10nBean.bundleItems}" />
+							<p:ajax process="@this" listener="#{l10nBean.changeBundle}"
+								oncomplete="sizeL10nEditors()"
+								update=":tabView:#{formId}:l10n_input" />
+						</p:selectOneMenu>
+						<p:tooltip rendered="#{enableTooltips}" for="l10nbundle">
+							<h:outputText value="#{bundlePickerTooltip}"
+								escape="false" />
+						</p:tooltip>
+					</h:panelGroup>
+					<p:message for="l10nbundle" rendered="#{showBundlePicker}" />
+					<h:outputLabel for="l10nlocale" rendered="#{!textOnly or showLocale}"
 						value="#{localeLabel}" />
-					<h:panelGroup>
+					<h:panelGroup rendered="#{!textOnly or showLocale}">
 						<p:selectOneMenu id="l10nlocale"
 							value="#{l10nBean.locale}"
 							disabled="#{!l10nBean.created}"
@@ -38,7 +58,7 @@
 								escape="false" />
 						</p:tooltip>
 					</h:panelGroup>
-					<p:message for="l10nlocale" />
+					<p:message for="l10nlocale" rendered="#{!textOnly or showLocale}" />
 				</h:panelGrid>
 				<p:fieldset id="l10nmissing" legend="#{missingKeysLabel}" rendered="#{!textOnly}"
 					styleClass="ctsms-l10n-missing-fieldset" toggleable="true" collapsed="false">
@@ -105,6 +125,7 @@
 									mode="properties" theme="eclipse"
 									value="#{editor.text}"
 									readOnly="#{!l10nBean.created}"
+									extraKeys="#{extraKeys}"
 									required="false" lineWrapping="true" lineNumbers="true" />
 									<p:messages globalOnly="true" />
 								<p:toolbar>
@@ -149,6 +170,11 @@
 						</p:tab>
 					</c:forEach>
 				</p:tabView>
+				<h:panelGroup rendered="#{not empty hintsVar}">
+					<script type="text/javascript">
+						#{hintsVar} = #{hintsJson};
+					</script>
+				</h:panelGroup>
 				<script type="text/javascript">
 					sizeL10nEditors();
 				</script>

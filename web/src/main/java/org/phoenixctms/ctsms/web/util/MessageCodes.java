@@ -720,6 +720,12 @@ public interface MessageCodes {
 	public final static String DEPARTMENT_TRUSTED_HOSTS_TAB_TITLE = "department_trusted_hosts_tab_title";
 	public final static String DEPARTMENT_TRUSTED_HOSTS_SAVED = "department_trusted_hosts_saved";
 	public final static String DEPARTMENT_TRUSTED_HOSTS_UNCHANGED = "department_trusted_hosts_unchanged";
+	public final static String DEPARTMENT_SETTINGS_TAB_TITLE = "department_settings_tab_title";
+	public final static String DEPARTMENT_SETTINGS_SAVED = "department_settings_saved";
+	public final static String DEPARTMENT_SETTINGS_UNCHANGED = "department_settings_unchanged";
+	public final static String DEPARTMENT_SETTINGS_BUNDLE_LABEL_PREFIX = "department_settings_bundle_";
+	public final static String DEPARTMENT_SETTINGS_EDITOR_LABEL = "department_settings_editor_label";
+	public final static String DEPARTMENT_SETTINGS_LABELS_EDITOR_LABEL = "department_settings_labels_editor_label";
 	public final static String DEPARTMENT_SIGNUP_SETTINGS_TAB_TITLE = "department_signup_settings_tab_title";
 	public final static String DEPARTMENT_SIGNUP_SETTINGS_PLAIN_PASSWORDS = "department_signup_settings_plain_passwords";
 	public final static String DEPARTMENT_SIGNUP_SETTINGS_NO_REPORT = "department_signup_settings_no_report";
