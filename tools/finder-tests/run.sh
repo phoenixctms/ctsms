@@ -7,7 +7,7 @@ cd "$(dirname "$0")/../.."
 case "$1" in
   compare) mode=(-Dctsms.finder.mode=compare) ;;
   results) mode=(-Dctsms.finder.mode=compare -Dctsms.finder.compare=results) ;;
-  reversed) mode=(-Dctsms.finder.mode=compare -Dctsms.finder.reversed=true) ;;
+  reversed) mode=(-Dctsms.finder.mode=compare -Dctsms.finder.compare=results -Dctsms.finder.reversed=true) ;;
   record) mode=(-Dctsms.finder.mode=record) ;;
   *) echo "usage: $0 compare|results|reversed|record [mvn options]" >&2; exit 2 ;;
 esac

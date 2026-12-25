@@ -22,7 +22,7 @@ In a source tree built with `mvn install -DskipTests` (Linux or Git Bash):
 | --- | --- |
 | `tools/finder-tests/run.sh compare` | compares results and SQL with the snapshots |
 | `tools/finder-tests/run.sh results` | compares the results only (after an upgrade, when the SQL is known to differ) |
-| `tools/finder-tests/run.sh reversed` | compares after inserting the rows in reversed order: fails where a page or an order depends on more than the "order by" of the finder |
+| `tools/finder-tests/run.sh reversed` | compares the results after inserting the rows in reversed order: fails where a page or an order depends on more than the "order by" of the finder |
 | `tools/finder-tests/run.sh record` | writes the snapshots, see `git diff` for what changed |
 | `tools/finder-tests/run.sh compare -Dtest=ProbandDaoFinderTest#findByPhysician` | one class or finder (the coverage is then the one of this run) |
 

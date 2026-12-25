@@ -245,7 +245,7 @@ sql, executed 1x:
 
 == findProbandGroupsByTrial: all
 count: 4
-ProbandGroup in this order: 401 404 402 403
+ProbandGroup in this order: 401 402 403 404
 sql, executed 1x:
   select this_.{9 columns}
   from PROBAND_GROUP this_
@@ -278,7 +278,7 @@ sql, executed 1x:
 
 == findProbandGroupsByTrial: token or title infix
 count: 4
-ProbandGroup in this order: 401 404 402 403
+ProbandGroup in this order: 401 402 403 404
 sql, executed 1x:
   select this_.{9 columns}
   from PROBAND_GROUP this_

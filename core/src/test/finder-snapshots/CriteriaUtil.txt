@@ -137,7 +137,7 @@ sql, executed 1x:
   from ecrf_field this_
   inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
   where inputfield1_.LOCALIZED=? and (this_.TITLE_L10N_KEY in (?, ?) or this_.COMMENT_L10N_KEY in (?, ?))
-  -- true, 'section 2', 'title 891', java.io.StringReader@6012bee8, java.io.StringReader@60b8c05c
+  -- true, 'section 2', 'title 891', '', ''
 
 == closedInterval: from, to
 count: 4
@@ -427,16 +427,16 @@ sql, executed 1x:
   -- 1402
 
 == distinct: filter by the id of the sort association
-count: 6
-ProbandListEntry in this order: 1301 1302 1303 1304 1305 1306
-row count: 6
+count: 1
+ProbandListEntry in this order: 1307
+row count: 1
 sql, executed 1x:
   select count(distinct this_.ID) as y0_
   from PROBAND_LIST_ENTRY this_
   inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
   inner join DEPARTMENT sortjoin2_ on probandimp1_.DEPARTMENT_FK=sortjoin2_.ID
   where this_.TRIAL_FK=? and sortjoin2_.ID=?
-  -- 321, 101
+  -- 322, 101
 sql, executed 1x:
   select distinct this_.ID as y0_, sortjoin2_.ID as y1_
   from PROBAND_LIST_ENTRY this_
@@ -444,30 +444,21 @@ sql, executed 1x:
   inner join DEPARTMENT sortjoin2_ on probandimp1_.DEPARTMENT_FK=sortjoin2_.ID
   where this_.TRIAL_FK=? and sortjoin2_.ID=?
   order by sortjoin2_.ID asc
-  -- 321, 101
-sql, executed 6x:
+  -- 322, 101
+sql, executed 1x:
   select probandlis0_.{13 columns}
   from PROBAND_LIST_ENTRY probandlis0_
   where probandlis0_.ID=?
-  -- 1301
-  -- 1302
-  -- 1303
-  -- 1304
-  -- 1305
-  -- 1306
-sql, executed 5x:
+  -- 1307
+sql, executed 1x:
   select probandlis0_.{11 columns}
   from PROBAND_LIST_STATUS_ENTRY probandlis0_
   where probandlis0_.ID=?
-  -- 1401
-  -- 1402
-  -- 1403
-  -- 1404
-  -- 1406
+  -- 1407
 
 == distinct: sort by another association
 count: 5
-ProbandListEntry in this order: 1301 1303 1302 1304 1305
+ProbandListEntry in this order: 1301 1302 1303 1304 1305
 row count: 5
 sql, executed 1x:
   select count(distinct this_.ID) as y0_
@@ -476,20 +467,20 @@ sql, executed 1x:
   where this_.TRIAL_FK=? and probandimp1_.PERSON=?
   -- 321, true
 sql, executed 1x:
-  select distinct this_.ID as y0_, sortjoin2_.TOKEN as y1_
+  select distinct this_.ID as y0_, sortjoin2_.ID as y1_
   from PROBAND_LIST_ENTRY this_
   inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
-  left outer join PROBAND_GROUP sortjoin2_ on this_.GROUP_FK=sortjoin2_.ID
+  left outer join PROBAND_LIST_STATUS_ENTRY sortjoin2_ on this_.LAST_STATUS_FK=sortjoin2_.ID
   where this_.TRIAL_FK=? and probandimp1_.PERSON=?
-  order by sortjoin2_.TOKEN asc
+  order by sortjoin2_.ID asc
   -- 321, true
 sql, executed 5x:
   select probandlis0_.{13 columns}
   from PROBAND_LIST_ENTRY probandlis0_
   where probandlis0_.ID=?
   -- 1301
-  -- 1303
   -- 1302
+  -- 1303
   -- 1304
   -- 1305
 sql, executed 4x:
@@ -497,8 +488,8 @@ sql, executed 4x:
   from PROBAND_LIST_STATUS_ENTRY probandlis0_
   where probandlis0_.ID=?
   -- 1401
-  -- 1403
   -- 1402
+  -- 1403
   -- 1404
 
 == distinct: filter below the sort association
@@ -2459,22 +2450,26 @@ sql, executed 1x:
   -- 1101, 1102, 1103, 1104
 
 == sort: property of an association
-count: 10
-Proband in this order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
-row count: 10
+count: 7
+Proband in this order: 1001 1002 1003 1004 1006 1007 1009
+row count: 7
 sql, executed 1x:
   select count(*) as y0_
   from PROBAND this_
+  where this_.DEPARTMENT_FK=?
+  -- 101
 sql, executed 1x:
   select this_.{18 columns}, probandcon1_.{45 columns}
   from PROBAND this_
   left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where this_.DEPARTMENT_FK=?
   order by probandcon1_.ID asc
+  -- 101
 sql, executed 1x:
   select animalcont0_.{12 columns}
   from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID in (?, ?)
-  -- 1109, 1110
+  where animalcont0_.ID=?
+  -- 1109
 
 == sort: sorted and filtered by the same association
 count: 3
@@ -2673,6 +2668,9 @@ sql, executed 1x:
   from DEPARTMENT this_
   where (this_.VISIBLE=? or this_.ID = ?)
   -- true, 102
+
+== visibleId: active or not, or id
+error: QueryException
 
 == visibleId: id
 count: 2
