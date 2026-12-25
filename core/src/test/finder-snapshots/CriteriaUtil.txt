@@ -2185,8 +2185,8 @@ sql, executed 1x:
   -- 102
 
 == identityLecturer: lecturer, department
-count: 17
-Course in any order: 5003 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
+count: 16
+Course in any order: 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
 sql, executed 1x:
   select this_.{7 columns}
   from USER_PERMISSION_PROFILE this_
@@ -2197,12 +2197,12 @@ sql, executed 1x:
   from COURSE this_
   where (this_.DEPARTMENT_FK=? or exists (select this_.ID as y0_
   from LECTURER this_
-  where this_.STAFF_FK=? and this_.COURSE_FK=this_.COURSE_FK))
+  where this_.STAFF_FK=? and this_.COURSE_FK=this_.ID))
   -- 101, 142
 
 == identityLecturer: only as lecturer, department
-count: 17
-Course in any order: 5003 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
+count: 0
+in any order: 
 sql, executed 1x:
   select this_.{7 columns}
   from USER_PERMISSION_PROFILE this_
@@ -2213,7 +2213,7 @@ sql, executed 1x:
   from COURSE this_
   where exists (select this_.ID as y0_
   from LECTURER this_
-  where this_.STAFF_FK=? and this_.COURSE_FK=this_.COURSE_FK)
+  where this_.STAFF_FK=? and this_.COURSE_FK=this_.ID)
   -- 142
 
 == identityTeamMember: no identity, no department
