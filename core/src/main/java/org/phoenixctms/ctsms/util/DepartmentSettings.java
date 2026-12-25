@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import javax.mail.internet.AddressException;
@@ -257,6 +258,8 @@ public final class DepartmentSettings {
 			SettingCodes.SMS_FROM_ADDRESS,
 			SettingCodes.SMS_REPLY_TO_ADDRESS);
 	private final static Set<String> SETTINGS_REGEXPS = set(SettingCodes.ZIP_CODE_REGEXP);
+	private final static Pattern URL_SCHEME_REGEXP = Pattern.compile("^([A-Za-z][A-Za-z0-9+.-]*):");
+	private final static Pattern CONTROL_AND_SPACE_REGEXP = Pattern.compile("[\\x00-\\x20\\x7f]");
 
 	private static Set<String> set(String... keys) {
 		return Collections.unmodifiableSet(new HashSet<String>(Arrays.asList(keys)));
@@ -490,7 +493,12 @@ public final class DepartmentSettings {
 					return isValidEmailAddress(key, format);
 				}
 				// the lookups give texts for the arguments: a pattern that asks for a number or a date ("{0,number}") fails there
-				format.format(new Object[] { "a", "b", "c", "d" });
+				String formatted = format.format(new Object[] { "https://example.invalid", "b", "c", "d" });
+				if (SettingCodes.INQUIRY_SIGNUP_URL.equals(key)) {
+					// a link the pages show: of the web, nothing else ("javascript:...")
+					Matcher scheme = URL_SCHEME_REGEXP.matcher(CONTROL_AND_SPACE_REGEXP.matcher(formatted).replaceAll(""));
+					return !scheme.find() || "http".equalsIgnoreCase(scheme.group(1)) || "https".equalsIgnoreCase(scheme.group(1));
+				}
 				return true;
 			}
 			if (keys.datePatterns.contains(key)) {
