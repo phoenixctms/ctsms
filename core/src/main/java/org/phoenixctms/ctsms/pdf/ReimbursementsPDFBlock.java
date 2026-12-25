@@ -197,6 +197,14 @@ public class ReimbursementsPDFBlock {
 		return "";
 	}
 
+	/**
+	 * The department of the proband: its home country decides on the country line of the addresses (the other settings
+	 * of the document are those of the department of the trial).
+	 */
+	protected Long getProbandDepartmentId() {
+		return proband != null && proband.getDepartment() != null ? proband.getDepartment().getId() : null;
+	}
+
 	protected String getCountryName() {
 		if (address != null) {
 			if (address.isDecrypted()) {
@@ -335,7 +343,7 @@ public class ReimbursementsPDFBlock {
 				line5 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.RECIPIENT_ADDRESS_LINE4, PDFUtil.DEFAULT_LABEL,
 						getZipCodeCityName(), getCountryName());
 				line6 = "";
-				if (!PDFUtil.isInland(getCountryName())) {
+				if (!PDFUtil.isInland(getProbandDepartmentId(), getCountryName())) {
 					line6 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.RECIPIENT_ADDRESS_LINE5, PDFUtil.DEFAULT_LABEL,
 							getCountryName().toUpperCase());
 				}
@@ -383,7 +391,7 @@ public class ReimbursementsPDFBlock {
 				line5 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.SENDER_ADDRESS_LINE4, PDFUtil.DEFAULT_LABEL,
 						getZipCodeCityName(), getCountryName());
 				line6 = "";
-				if (!PDFUtil.isInland(getCountryName())) {
+				if (!PDFUtil.isInland(getProbandDepartmentId(), getCountryName())) {
 					line6 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.SENDER_ADDRESS_LINE5, PDFUtil.DEFAULT_LABEL,
 							getCountryName().toUpperCase());
 				}

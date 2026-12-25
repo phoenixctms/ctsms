@@ -11,11 +11,17 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.ListResourceBundle;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import javax.mail.internet.AddressException;
+import javax.mail.internet.InternetAddress;
 
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -86,7 +92,8 @@ import org.phoenixctms.ctsms.vo.DepartmentSettingsBundleVO;
  *
  * A bundle is offered once its settings are looked up with a department. Within a bundle, the settings that are read
  * once per document cannot be set per department (see {@link PDFDocumentSettings}), nor those of exports that have no
- * department (the journal of an input field, for example).
+ * department (the journal of an input field, for example). Of the settings of the server (ctsms-settings), only the
+ * listed keys can be set per department.
  */
 public final class DepartmentSettings {
 
@@ -106,6 +113,11 @@ public final class DepartmentSettings {
 		private final Set<String> filesOnly;
 		// the numbers of an Excel export are rows, columns, a scale and depths: none can be negative
 		private boolean nonNegativeNumbers = false;
+		// the only keys a department can set (null: all but the ones above), see whitelist():
+		private Set<String> perDepartment = null;
+		private Set<String> messageFormats = Collections.<String> emptySet();
+		private Set<String> emailAddresses = Collections.<String> emptySet();
+		private Set<String> regexps = Collections.<String> emptySet();
 
 		private BundleKeys(Class<?> codes) {
 			this(codes, Collections.<String> emptySet());
@@ -156,6 +168,32 @@ public final class DepartmentSettings {
 			return result;
 		}
 
+		/**
+		 * Settings of which a department can set the listed keys only: every other key belongs to the files.
+		 *
+		 * @param messageFormats the keys with a MessageFormat pattern as value
+		 * @param emailAddresses the keys of those with an e-mail address as value ({0} is the e-mail domain)
+		 * @param regexps the keys with a regular expression as value
+		 */
+		private static BundleKeys whitelist(Class<?> codes, Class<?> defaults, Set<String> perDepartment, Set<String> messageFormats, Set<String> emailAddresses,
+				Set<String> regexps) {
+			BundleKeys result = new BundleKeys(codes, defaults, Collections.<String> emptySet(), Collections.<String> emptySet(), Collections.<String> emptySet(),
+					Collections.<String> emptySet());
+			result.perDepartment = perDepartment;
+			result.messageFormats = messageFormats;
+			result.emailAddresses = emailAddresses;
+			result.regexps = regexps;
+			return result;
+		}
+
+		/**
+		 * Whether the key is one of the files only: an export without a department reads it, or it is not on the list
+		 * of the keys a department can set.
+		 */
+		private boolean isFilesOnly(String key) {
+			return filesOnly.contains(key) || (perDepartment != null && !perDepartment.contains(key));
+		}
+
 		private Set<String> getTemplates() {
 			HashSet<String> result = new HashSet<String>(pdfTemplates);
 			result.addAll(excelTemplates);
@@ -173,6 +211,55 @@ public final class DepartmentSettings {
 	 * settings and labels start with these.
 	 */
 	private final static String[] JOURNAL_EXCEL_FILES_ONLY_KEY_PREFIXES = new String[] { "input_field_", "criteria_", "mass_mail_" };
+
+	/**
+	 * The settings of the server (ctsms-settings) a department can set. The files hold the settings of the whole
+	 * installation (hosts, passwords, limits), so only the keys listed here are shown, suggested and accepted.
+	 *
+	 * To add a key: look it up with the department it belongs to at every place it is read
+	 * (Settings.get...(key, Bundle.SETTINGS, departmentId, default)), then list it here (and with the keys of its kind
+	 * below, if its value is a pattern, an address or a regular expression). A key that is read somewhere without a
+	 * department at hand cannot be listed.
+	 *
+	 * The department of each key:
+	 * - sender of notification mails: the department of the notification (for a one-time password and the password
+	 *   reset mail: of the receiving user)
+	 * - sender of job output mails: the department of the job (its own one, or the one of its trial or proband)
+	 * - SMS sender and reply-to address: the department of the receiving user (or staff)
+	 * - home countries: the department of the proband
+	 * - zip code pattern: the department of the proband or the person the address belongs to
+	 * - Signup link of the inquiries: the department of the proband
+	 */
+	private final static Set<String> SETTINGS_PER_DEPARTMENT = set(
+			SettingCodes.EMAIL_NOTIFICATION_FROM_ADDRESS,
+			SettingCodes.EMAIL_NOTIFICATION_FROM_NAME,
+			SettingCodes.EMAIL_EXEC_FROM_ADDRESS,
+			SettingCodes.EMAIL_EXEC_FROM_NAME,
+			SettingCodes.SMS_FROM_ADDRESS,
+			SettingCodes.SMS_REPLY_TO_ADDRESS,
+			SettingCodes.INLAND,
+			SettingCodes.ZIP_CODE_REGEXP,
+			SettingCodes.INQUIRY_SIGNUP_URL);
+	private final static Set<String> SETTINGS_MESSAGE_FORMATS = set(
+			SettingCodes.EMAIL_NOTIFICATION_FROM_ADDRESS,
+			SettingCodes.EMAIL_NOTIFICATION_FROM_NAME,
+			SettingCodes.EMAIL_EXEC_FROM_ADDRESS,
+			SettingCodes.EMAIL_EXEC_FROM_NAME,
+			SettingCodes.SMS_FROM_ADDRESS,
+			SettingCodes.SMS_REPLY_TO_ADDRESS,
+			SettingCodes.INQUIRY_SIGNUP_URL);
+	private final static Set<String> SETTINGS_EMAIL_ADDRESSES = set(
+			SettingCodes.EMAIL_NOTIFICATION_FROM_ADDRESS,
+			SettingCodes.EMAIL_EXEC_FROM_ADDRESS,
+			SettingCodes.SMS_FROM_ADDRESS,
+			SettingCodes.SMS_REPLY_TO_ADDRESS);
+	// without a value there is no SMS sender of its own (the notification sender is used) and no reply-to address:
+	private final static Set<String> SETTINGS_OPTIONAL_EMAIL_ADDRESSES = set(
+			SettingCodes.SMS_FROM_ADDRESS,
+			SettingCodes.SMS_REPLY_TO_ADDRESS);
+	private final static Set<String> SETTINGS_REGEXPS = set(SettingCodes.ZIP_CODE_REGEXP);
+	private final static Pattern URL_SCHEME_REGEXP = Pattern.compile("^([A-Za-z][A-Za-z0-9+.-]*):");
+	private final static Pattern CONTROL_AND_SPACE_REGEXP = Pattern.compile("[\\x00-\\x20\\x7f]");
 
 	private static Set<String> set(String... keys) {
 		return Collections.unmodifiableSet(new HashSet<String>(Arrays.asList(keys)));
@@ -200,6 +287,8 @@ public final class DepartmentSettings {
 
 	private static Map<TextBundle, BundleKeys> createEditableBundles() {
 		LinkedHashMap<TextBundle, BundleKeys> bundles = new LinkedHashMap<TextBundle, BundleKeys>();
+		bundles.put(TextBundle.SETTINGS, BundleKeys.whitelist(SettingCodes.class, DefaultSettings.class, SETTINGS_PER_DEPARTMENT, SETTINGS_MESSAGE_FORMATS,
+				SETTINGS_EMAIL_ADDRESSES, SETTINGS_REGEXPS));
 		bundles.put(TextBundle.CV_PDF_SETTINGS, new BundleKeys(CVPDFSettingCodes.class, CVPDFDefaultSettings.class, PDFDocumentSettings.CV,
 				set(CVPDFSettingCodes.DATE_OF_BIRTH_DATE_PATTERN, CVPDFSettingCodes.SIGNATURE_DATE_PATTERN, CVPDFSettingCodes.POSITION_DATE_PATTERN), set(),
 				set(CVPDFSettingCodes.TEMPLATE_FILE_NAME)));
@@ -324,8 +413,28 @@ public final class DepartmentSettings {
 			result.addAll(getCodes(keys.codes));
 			result.removeAll(keys.perDocument);
 			result.removeAll(keys.filesOnly);
+			if (keys.perDepartment != null) {
+				result.retainAll(keys.perDepartment);
+			}
 		}
 		return new ArrayList<String>(result);
+	}
+
+	/**
+	 * The settings (or labels) of the .properties files that the texts of the departments take precedence over. Of a
+	 * bundle with a list of keys for the departments, the listed keys only: the others are no matter of a department.
+	 */
+	public static String getPropertiesText(TextBundle bundle, String locale) throws Exception {
+		BundleKeys keys = EDITABLE_BUNDLES.get(bundle);
+		if (keys == null) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.L10N_BUNDLE_NOT_SUPPORTED, String.valueOf(bundle));
+		}
+		Map<String, String> texts = BundleControl.getPropertiesTexts(L10nUtil.getInputFieldL10nBundleBasename(bundle),
+				CommonUtil.isEmptyString(locale) ? Locale.ROOT : CommonUtil.localeFromString(locale), CommonUtil.class.getClassLoader());
+		if (keys.perDepartment != null) {
+			texts.keySet().retainAll(keys.perDepartment);
+		}
+		return InputFieldL10nTextUtil.toText(texts);
 	}
 
 	/**
@@ -351,7 +460,7 @@ public final class DepartmentSettings {
 			if (keys.perDocument.contains(key)) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_SETTINGS_KEY_PER_DOCUMENT, key);
 			}
-			if (keys.filesOnly.contains(key)) {
+			if (keys.isFilesOnly(key)) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_SETTINGS_KEY_FILES_ONLY, key);
 			}
 			if (!keys.isSettings()) {
@@ -375,6 +484,23 @@ public final class DepartmentSettings {
 
 	private static boolean isValid(BundleKeys keys, String key, String value) {
 		try {
+			if (keys.regexps.contains(key)) {
+				Pattern.compile(value); // no value: no check
+				return true;
+			} else if (keys.messageFormats.contains(key)) {
+				MessageFormat format = new MessageFormat(value);
+				if (keys.emailAddresses.contains(key)) {
+					return isValidEmailAddress(key, format);
+				}
+				// the lookups give texts for the arguments: a pattern that asks for a number or a date ("{0,number}") fails there
+				String formatted = format.format(new Object[] { "https://example.invalid", "b", "c", "d" });
+				if (SettingCodes.INQUIRY_SIGNUP_URL.equals(key)) {
+					// a link the pages show: of the web, nothing else ("javascript:...")
+					Matcher scheme = URL_SCHEME_REGEXP.matcher(CONTROL_AND_SPACE_REGEXP.matcher(formatted).replaceAll(""));
+					return !scheme.find() || "http".equalsIgnoreCase(scheme.group(1)) || "https".equalsIgnoreCase(scheme.group(1));
+				}
+				return true;
+			}
 			if (keys.datePatterns.contains(key)) {
 				new SimpleDateFormat(value);
 				return value.length() > 0;
@@ -414,6 +540,28 @@ public final class DepartmentSettings {
 			}
 			return true;
 		} catch (IllegalArgumentException e) { // also NumberFormatException
+			return false;
+		}
+	}
+
+	/**
+	 * The address a sender setting gives, with the e-mail domain of the installation for {0}.
+	 */
+	private static boolean isValidEmailAddress(String key, MessageFormat format) {
+		String address = format.format(new Object[] { Settings.getEmailDomainName() });
+		if (SETTINGS_OPTIONAL_EMAIL_ADDRESSES.contains(key)) {
+			address = address.trim(); // as it is read
+			if (address.length() == 0) {
+				return true;
+			}
+		} else if (address.length() == 0 || !address.equals(address.trim())) {
+			return false;
+		}
+		try {
+			// one mailbox, no list and no group ("team: a@example.org;"):
+			InternetAddress[] parsed = InternetAddress.parse(address, true);
+			return parsed.length == 1 && !parsed[0].isGroup();
+		} catch (AddressException e) {
 			return false;
 		}
 	}

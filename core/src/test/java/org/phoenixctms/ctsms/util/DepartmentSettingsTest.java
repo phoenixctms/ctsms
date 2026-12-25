@@ -76,7 +76,7 @@ public class DepartmentSettingsTest {
 
 	@Test
 	public void testBundles() throws Exception {
-		Assert.assertEquals(DepartmentSettings.getEditableBundles().size(), 32);
+		Assert.assertEquals(DepartmentSettings.getEditableBundles().size(), 33);
 		Assert.assertTrue(DepartmentSettings.isLocalized(TextBundle.CV_PDF_LABELS));
 		Assert.assertFalse(DepartmentSettings.isLocalized(TextBundle.CV_PDF_SETTINGS));
 		DepartmentSettingsBundleVO settings = DepartmentSettings.toBundleVO(TextBundle.CV_PDF_SETTINGS);
@@ -126,6 +126,57 @@ public class DepartmentSettingsTest {
 		// the secrets of the installation are not for the texts of a department:
 		assertRefused(TextBundle.CV_PDF_SETTINGS, CVPDFSettingCodes.SIGNATURE_DATE_PATTERN + "=secret:db_password", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
 		assertRefused(TextBundle.ECRF_PDF_SETTINGS, EcrfPDFSettingCodes.DECIMAL_SEPARATOR + "=secret:db_password", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+	}
+
+	/**
+	 * Of the settings of the server, a department sees and sets the listed keys only.
+	 */
+	@Test
+	public void testServerSettings() throws Exception {
+		Assert.assertFalse(DepartmentSettings.isLocalized(TextBundle.SETTINGS));
+		DepartmentSettingsBundleVO settings = DepartmentSettings.toBundleVO(TextBundle.SETTINGS);
+		Assert.assertEquals(settings.getKeys().toString(),
+				"[" + SettingCodes.EMAIL_EXEC_FROM_ADDRESS + ", " + SettingCodes.EMAIL_EXEC_FROM_NAME + ", " + SettingCodes.EMAIL_NOTIFICATION_FROM_ADDRESS + ", "
+						+ SettingCodes.EMAIL_NOTIFICATION_FROM_NAME + ", " + SettingCodes.INLAND + ", " + SettingCodes.INQUIRY_SIGNUP_URL + ", " + SettingCodes.SMS_FROM_ADDRESS + ", "
+						+ SettingCodes.SMS_REPLY_TO_ADDRESS + ", " + SettingCodes.ZIP_CODE_REGEXP + "]");
+		Assert.assertTrue(settings.getFileKeys().isEmpty());
+		// the text of the files shown next to the editor holds the listed keys only:
+		ArrayList<String> fileKeys = new ArrayList<String>(InputFieldL10nTextUtil.parse(DepartmentSettings.getPropertiesText(TextBundle.SETTINGS, "")).keySet());
+		Assert.assertTrue(fileKeys.contains(SettingCodes.INLAND), fileKeys.toString());
+		Assert.assertTrue(settings.getKeys().containsAll(fileKeys), fileKeys.toString());
+		DepartmentSettings.check(TextBundle.SETTINGS, "", 1l, fileDao);
+		DepartmentSettings.check(TextBundle.SETTINGS, SettingCodes.EMAIL_NOTIFICATION_FROM_ADDRESS + "=site-a@{0}\n" + SettingCodes.EMAIL_NOTIFICATION_FROM_NAME
+				+ "={0} site A ({1})\n" + SettingCodes.EMAIL_EXEC_FROM_ADDRESS + "=jobs@site-a.example.org\n" + SettingCodes.EMAIL_EXEC_FROM_NAME + "=Site A jobs\n"
+				+ SettingCodes.SMS_FROM_ADDRESS + "=sms@{0}\n" + SettingCodes.SMS_REPLY_TO_ADDRESS + "=\n" + SettingCodes.INLAND + "=LATVIA,Latvija\n"
+				+ SettingCodes.ZIP_CODE_REGEXP + "=^LV-[0-9]{4}$\n" + SettingCodes.INQUIRY_SIGNUP_URL + "=https://signup.site-a.example.org/inquiry/{1}?lang={3}", 1l, fileDao);
+		DepartmentSettings.check(TextBundle.SETTINGS, SettingCodes.ZIP_CODE_REGEXP + "=\n" + SettingCodes.INQUIRY_SIGNUP_URL + "=\n" + SettingCodes.INLAND + "=", 1l,
+				fileDao);
+		// the settings of the installation:
+		assertRefused(TextBundle.SETTINGS, SettingCodes.EMAIL_DOMAIN_NAME + "=example.org", ServiceExceptionCodes.DEPARTMENT_SETTINGS_KEY_FILES_ONLY);
+		assertRefused(TextBundle.SETTINGS, SettingCodes.EMAIL_NOTIFICATIONS_ENABLED + "=false", ServiceExceptionCodes.DEPARTMENT_SETTINGS_KEY_FILES_ONLY);
+		// the pages read the currency for all departments:
+		assertRefused(TextBundle.SETTINGS, SettingCodes.CURRENCY_SYMBOL + "=CHF", ServiceExceptionCodes.DEPARTMENT_SETTINGS_KEY_FILES_ONLY);
+		assertRefused(TextBundle.SETTINGS, "no_such_setting=1", ServiceExceptionCodes.DEPARTMENT_SETTINGS_UNKNOWN_KEY);
+		assertRefused(TextBundle.SETTINGS, SettingCodes.EMAIL_NOTIFICATION_FROM_ADDRESS + "=", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.SETTINGS, SettingCodes.EMAIL_NOTIFICATION_FROM_ADDRESS + "=no address", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.SETTINGS, SettingCodes.EMAIL_EXEC_FROM_ADDRESS + "=jobs@{0", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.SETTINGS, SettingCodes.SMS_FROM_ADDRESS + "=sms@", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.SETTINGS, SettingCodes.EMAIL_NOTIFICATION_FROM_NAME + "={0", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		// the arguments of the patterns are texts:
+		assertRefused(TextBundle.SETTINGS, SettingCodes.EMAIL_NOTIFICATION_FROM_NAME + "={0,number}", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.SETTINGS, SettingCodes.EMAIL_EXEC_FROM_ADDRESS + "=jobs@{0,number}", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.SETTINGS, SettingCodes.INQUIRY_SIGNUP_URL + "=https://signup/{2,number}", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		// the Signup link is a link of the web:
+		assertRefused(TextBundle.SETTINGS, SettingCodes.INQUIRY_SIGNUP_URL + "=javascript:alert(1)", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.SETTINGS, SettingCodes.INQUIRY_SIGNUP_URL + "=java\\tscript:alert({1})", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		DepartmentSettings.check(TextBundle.SETTINGS, SettingCodes.INQUIRY_SIGNUP_URL + "={0}/signup/inquiry?beacon={1}", 1l, fileDao);
+		DepartmentSettings.check(TextBundle.SETTINGS, SettingCodes.INQUIRY_SIGNUP_URL + "=/signup/inquiry?beacon={1}&t=12:30", 1l, fileDao);
+		// a sender is one mailbox:
+		assertRefused(TextBundle.SETTINGS, SettingCodes.EMAIL_EXEC_FROM_ADDRESS + "=team: jobs@example.org;", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.SETTINGS, SettingCodes.SMS_FROM_ADDRESS + "=a@example.org, b@example.org", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.SETTINGS, SettingCodes.ZIP_CODE_REGEXP + "=^[0-9", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.SETTINGS, SettingCodes.INQUIRY_SIGNUP_URL + "=https://signup/{1", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.SETTINGS, SettingCodes.EMAIL_NOTIFICATION_FROM_NAME + "=secret:smtp_password", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
 	}
 
 	@Test

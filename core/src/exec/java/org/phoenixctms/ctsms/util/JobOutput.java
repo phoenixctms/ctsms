@@ -37,6 +37,8 @@ public class JobOutput extends JobEmailSenderBase implements ProcessorJobOutput 
 	private final static String JOB_FILE_NAME_FORMAT = "{0}.{1}";
 	private JobUpdateVO job;
 	private String jobEmailRecipients;
+	// the department of the job (its own one, or the one of its trial or proband), for the sender of the mail:
+	private Long jobDepartmentId;
 	private AuthenticationVO auth;
 	private JobFileVO jobFile;
 
@@ -159,7 +161,7 @@ public class JobOutput extends JobEmailSenderBase implements ProcessorJobOutput 
 			MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, false, getEmailEncoding());
 			mimeMessageHelper.setSubject(subject);
 			mimeMessageHelper.setText(output.toString());
-			mimeMessageHelper.setFrom(Settings.getEmailExecFromAddress(), Settings.getEmailExecFromName());
+			mimeMessageHelper.setFrom(Settings.getEmailExecFromAddress(jobDepartmentId), Settings.getEmailExecFromName(jobDepartmentId));
 			String[] addresses = emailAddressSeparatorRegexp.split(emailAddresses, -1);
 			for (int i = 0; i < addresses.length; i++) {
 				if (!CommonUtil.isEmptyString(addresses[i])) {
@@ -241,9 +243,11 @@ public class JobOutput extends JobEmailSenderBase implements ProcessorJobOutput 
 	public void setJobId(Long jobId) throws Exception {
 		this.job = null;
 		this.jobFile = null;
+		this.jobDepartmentId = null;
 		if (jobId != null) {
 			JobOutVO job = jobService.getJob(auth, jobId);
 			this.jobEmailRecipients = job.getEmailRecipients();
+			this.jobDepartmentId = getDepartmentId(job);
 			this.job = new JobUpdateVO();
 			this.job.setId(jobId);
 			this.job.setVersion(job.getVersion());
@@ -257,6 +261,20 @@ public class JobOutput extends JobEmailSenderBase implements ProcessorJobOutput 
 			this.job.setJobOutput(null);
 			updateJob();
 		}
+	}
+
+	/**
+	 * The department of a job: jobs of input fields and criteria have none.
+	 */
+	private static Long getDepartmentId(JobOutVO job) {
+		if (job.getDepartment() != null) {
+			return job.getDepartment().getId();
+		} else if (job.getTrial() != null && job.getTrial().getDepartment() != null) {
+			return job.getTrial().getDepartment().getId();
+		} else if (job.getProband() != null && job.getProband().getDepartment() != null) {
+			return job.getProband().getDepartment().getId();
+		}
+		return null;
 	}
 
 	public JobFileVO getJobFile() {
@@ -298,6 +316,7 @@ public class JobOutput extends JobEmailSenderBase implements ProcessorJobOutput 
 		output = new StringBuilder();
 		job = null;
 		jobEmailRecipients = null;
+		jobDepartmentId = null;
 		jobFile = null;
 		auth = null;
 	}

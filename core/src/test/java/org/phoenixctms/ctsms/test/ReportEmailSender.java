@@ -37,7 +37,7 @@ public class ReportEmailSender extends JobEmailSenderBase {
 			MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, false, getEmailEncoding());
 			mimeMessageHelper.setSubject(subject);
 			mimeMessageHelper.setText(text);
-			mimeMessageHelper.setFrom(Settings.getEmailExecFromAddress(), Settings.getEmailExecFromName());
+			mimeMessageHelper.setFrom(Settings.getEmailExecFromAddress(null), Settings.getEmailExecFromName(null));
 			String[] addresses = emailAddressSeparatorRegexp.split(emailAddresses, -1);
 			for (int i = 0; i < addresses.length; i++) {
 				if (!CommonUtil.isEmptyString(addresses[i])) {
