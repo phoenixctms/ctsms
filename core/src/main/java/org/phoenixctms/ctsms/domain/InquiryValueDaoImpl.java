@@ -94,7 +94,9 @@ public class InquiryValueDaoImpl
 	 */
 	private org.hibernate.Criteria createInquiryCriteria(Long probandId, Long trialId, Long visitId) {
 		org.hibernate.Criteria inquiryCriteria = this.getSession().createCriteria(Inquiry.class, ServiceUtil.INQUIRY_VALUE_DAO_INQUIRY_ALIAS);
-		inquiryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
+		if (trialId != null) {
+			inquiryCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
+		}
 		InquiryDaoImpl.applyVisitCriterion(inquiryCriteria, visitId);
 		org.hibernate.Criteria inquiryValueCriteria = inquiryCriteria.createCriteria("inquiryValues", ServiceUtil.INQUIRY_VALUE_DAO_INQUIRY_VALUE_ALIAS,
 				CriteriaSpecification.LEFT_JOIN,

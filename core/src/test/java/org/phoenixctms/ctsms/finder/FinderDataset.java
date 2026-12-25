@@ -178,6 +178,22 @@ final class FinderDataset {
 	static final long COURSE_RENEWAL = 834;
 	static final long COURSE_EXPIRING_RENEWED = 837;
 	static final long COURSE_SELF_REGISTRATION = 838;
+	static final long FIELD_WEIGHT = 7001;
+	static final long FIELD_SMOKER = 7002;
+	static final long FIELD_SKETCH = 7003;
+	static final long FIELD_NUTRITION = 7004;
+	static final long SMOKER_NEVER = 7013;
+	static final long SMOKER_DAILY = 7011;
+	// of trial 3, without visits:
+	static final long INQUIRY_WEIGHT = 7021;
+	static final long INQUIRY_SMOKER = 7022;
+	static final long INQUIRY_NUTRITION = 7023;
+	static final long INQUIRY_SKETCH = 7024;
+	// of trial 2, at its visit:
+	static final long INQUIRY_SMOKER_VISIT = 7025;
+	static final long UNIT_KILOGRAM = 7061;
+	static final long BANK_ACCOUNT = 7081;
+	static final long PROPERTY_INPUT_FIELD_ID = 7091;
 	static final long PROPERTY_PROBAND_ID = 701;
 	static final long PROPERTY_PROBAND_PERSON = 702;
 	static final long PROPERTY_PROBAND_DEPARTMENT = 703;
@@ -265,6 +281,9 @@ final class FinderDataset {
 		insertDutyRoster(db);
 		insertMaintenanceSchedule(db);
 		insertCourseParticipations(db);
+		insertInquiryFields(db);
+		insertInquiriesOfTrial3(db);
+		insertMoneyTransfersWithoutTrial(db);
 	}
 
 	private static void insertUsers(FinderDatasetWriter db) throws Exception {
@@ -434,9 +453,10 @@ final class FinderDataset {
 		insertMoneyTransfer(db, 507, PROBAND_ANNA, TRIAL_2, "PETTY_CASH", "travel", true);
 	}
 
-	private static void insertMoneyTransfer(FinderDatasetWriter db, long id, long probandId, long trialId, String method, String costType, boolean paid) throws Exception {
-		db.insert("money_transfer", id, "proband_fk", probandId, "trial_fk", trialId, "method", method, "cost_type", costType, "paid", paid, "amount", id / 10.0, "modified_user_fk",
-				USER_A);
+	private static void insertMoneyTransfer(FinderDatasetWriter db, long id, long probandId, Long trialId, String method, String costType, boolean paid, Object... values)
+			throws Exception {
+		db.insert("money_transfer", id, append(values, "proband_fk", probandId, "trial_fk", trialId, "method", method, "cost_type", costType, "paid", paid, "amount", id / 10.0,
+				"modified_user_fk", USER_A));
 	}
 
 	private static void insertInquiries(FinderDatasetWriter db) throws Exception {
@@ -755,10 +775,11 @@ final class FinderDataset {
 	 */
 	private static void insertTexts(FinderDatasetWriter db) throws Exception {
 		insertText(db, 911, "DEPARTMENT_NAMES", "department_a=Alpha site\ndepartment_b=Beta site\n");
-		insertText(db, 912, "INPUT_FIELD_NAMES", "field\\ localized=Blood pressure\nfield\\ lab=Laboratory\ntag\\ translated=Zone\n");
-		insertText(db, 913, "INPUT_FIELD_TITLES", "title\\ localized=Pressure\ntitle\\ 891=Pressure of the field\ntitle\\ lab=Laboratory value\n");
+		insertText(db, 912, "INPUT_FIELD_NAMES", "field\\ localized=Blood pressure\nfield\\ lab=Laboratory\ntag\\ translated=Zone\ninquiry\\ nutrition=Food\n");
+		insertText(db, 913, "INPUT_FIELD_TITLES", "title\\ localized=Pressure\ntitle\\ 891=Pressure of the field\ntitle\\ lab=Laboratory value\ntitle\\ nutrition=Diet\ntitle\\ 7023=Meal\n");
 		insertText(db, 914, "ECRF_FIELD_SECTIONS", "section\\ 1=Vital signs\nsection\\ 2=Anamnesis\n");
 		insertText(db, 915, "INQUIRY_CATEGORIES", "category\\ 1=Vital signs\ncategory\\ 2=Anamnesis\n");
+		insertText(db, 7051, "SELECTION_SET_VALUE_NAMES", "value\\ low=Below normal\nvalue\\ high=Above normal\n");
 	}
 
 	private static void insertText(FinderDatasetWriter db, long id, String bundle, String text) throws Exception {
@@ -1308,6 +1329,91 @@ final class FinderDataset {
 
 	private static void insertParticipation(FinderDatasetWriter db, long id, long courseId, long staffId, long statusId, Object... values) throws Exception {
 		db.insert("course_participation_status_entry", id, append(values, "course_fk", courseId, "staff_fk", staffId, "status_fk", statusId, "modified_user_fk", USER_A));
+	}
+
+	/**
+	 * Input fields with categories, selection set values and units.
+	 */
+	private static void insertInquiryFields(FinderDatasetWriter db) throws Exception {
+		insertCriterionProperty(db, PROPERTY_INPUT_FIELD_ID, "INPUT_FIELD_DB", "inputField.id", "LONG");
+		insertField(db, FIELD_WEIGHT, "FLOAT", "inquiry weight", "title_l10n_key", "Weight in kg", "category", "vitals");
+		insertField(db, FIELD_SMOKER, "SELECT_ONE_DROPDOWN", "inquiry smoker", "external_id", "HL7-9", "category", "habits");
+		insertField(db, FIELD_SKETCH, "SKETCH", "inquiry sketch", "category", "Habits 2");
+		insertField(db, FIELD_NUTRITION, "MULTI_LINE_TEXT", "inquiry nutrition", "localized", true, "title_l10n_key", "title nutrition", "top_comment_l10n_key", "top comment",
+				"bottom_comment_l10n_key", "bottom comment", "text_preset_l10n_key", "preset text", "validation_error_msg_l10n_key", "error message", "category", "");
+		// names that sort otherwise than the ids:
+		insertSelectionValue(db, SMOKER_DAILY, FIELD_SMOKER, "smokes daily", "S3");
+		insertSelectionValue(db, 7012, FIELD_SMOKER, "smokes at times", "S2", "preset", true);
+		insertSelectionValue(db, SMOKER_NEVER, FIELD_SMOKER, "never smoked", "S1", "preset", true);
+		insertSelectionValue(db, 7014, FIELD_SKETCH, "left", "L", "strokes_id", "stroke 1");
+		insertSelectionValue(db, 7015, FIELD_SKETCH, "arm", "A", "strokes_id", "stroke 2");
+		insertSelectionValue(db, 7016, FIELD_LAB, "value low", "1", "localized", true, "row_l10n_key", "row 1");
+		insertSelectionValue(db, 7017, FIELD_LAB, "value high", "2", "localized", true, "column_l10n_key", "column 1");
+		insertSelectionValue(db, 7018, FIELD_LOCALIZED, "other", "1");
+		insertUnit(db, UNIT_KILOGRAM, FIELD_WEIGHT, "kilogram", "kg", 2, "preset", true);
+		insertUnit(db, 7062, FIELD_WEIGHT, "gram", "g", 1);
+		insertUnit(db, 7063, FIELD_WEIGHT, "pound", "lb", 2);
+		insertUnit(db, 7064, FIELD_LAB, "unit lab", "mg", 1, "localized", true, "validation_error_msg_l10n_key", "unit error");
+	}
+
+	private static void insertField(FinderDatasetWriter db, long id, String fieldType, String name, Object... values) throws Exception {
+		db.insert("input_field", id, append(values, "field_type", fieldType, "name_l10n_key", name, "modified_user_fk", USER_A));
+	}
+
+	private static void insertSelectionValue(FinderDatasetWriter db, long id, long fieldId, String name, String value, Object... values) throws Exception {
+		db.insert("input_field_selection_set_value", id, append(values, "field_fk", fieldId, "name_l10n_key", name, "value", value, "modified_user_fk", USER_A));
+	}
+
+	private static void insertUnit(FinderDatasetWriter db, long id, long fieldId, String name, String value, long position, Object... values) throws Exception {
+		db.insert("input_field_unit", id, append(values, "field_fk", fieldId, "name_l10n_key", name, "value", value, "position", position, "modified_user_fk", USER_A));
+	}
+
+	/**
+	 * Inquiries without visits in trial 3, and more of them in trial 2. No category is null or an empty string.
+	 */
+	private static void insertInquiriesOfTrial3(FinderDatasetWriter db) throws Exception {
+		insertInquiry(db, INQUIRY_WEIGHT, TRIAL_3, FIELD_WEIGHT, "body", 2, "active", true, "active_signup", true, "excel_value", true, "js_variable_name", "weight", "ref", "ref weight");
+		insertInquiry(db, INQUIRY_SMOKER, TRIAL_3, FIELD_SMOKER, "body", 1, "active", true, "js_variable_name", "");
+		insertInquiry(db, INQUIRY_NUTRITION, TRIAL_3, FIELD_NUTRITION, null, 3, "title_l10n_key", "title 7023", "comment_l10n_key", "comment 7023");
+		insertInquiry(db, INQUIRY_SKETCH, TRIAL_3, FIELD_SKETCH, "", 4, "active", true, "active_signup", true, "excel_date", true, "js_variable_name", "sketch", "title_l10n_key",
+				"Drawing", "external_id", "INQ-1");
+		insertInquiry(db, INQUIRY_SMOKER_VISIT, TRIAL_2, FIELD_SMOKER, "body", 1, "active", true, "excel_value", true, "excel_date", true, "js_variable_name", "smoker");
+		insertInquiry(db, 7026, TRIAL_2, FIELD_WEIGHT, "body", 2, "active", true, "js_variable_name", "weight");
+		db.link("inquiry_visit", "inquiries_fk", INQUIRY_SMOKER_VISIT, "visits_fk", VISIT_TRIAL_2);
+		insertInquiryValue(db, 7031, INQUIRY_WEIGHT, PROBAND_ANNA, null, "float_value", 70.5, "unit_fk", UNIT_KILOGRAM);
+		insertInquiryValue(db, 7032, INQUIRY_SMOKER, PROBAND_ANNA, null);
+		insertInquiryValue(db, 7033, INQUIRY_NUTRITION, PROBAND_ANNA, null, "string_value", "no salt", "truncated_string_value", "no salt");
+		insertInquiryValue(db, 7034, INQUIRY_NUTRITION, PROBAND_CARL, null, "string_value", "No sugar", "truncated_string_value", "No sugar");
+		insertInquiryValue(db, 7035, INQUIRY_NUTRITION, PROBAND_BERTA, null, "string_value", "no salt", "truncated_string_value", "no salt");
+		insertInquiryValue(db, 7036, INQUIRY_WEIGHT, PROBAND_CARL, null, "float_value", 80.0, "unit_fk", 7062);
+		insertInquiryValue(db, 7037, INQUIRY_SMOKER_VISIT, PROBAND_ANNA, VISIT_TRIAL_2);
+		insertInquiryValue(db, 7038, INQUIRY_SMOKER_VISIT, PROBAND_BLINDED_B, VISIT_TRIAL_2);
+		insertInquiryValue(db, 7039, INQUIRY_SKETCH, PROBAND_CARL, null, "file_value_fk", FILE_PLAN);
+		linkSelectionValue(db, 7032, SMOKER_NEVER);
+		linkSelectionValue(db, 7037, SMOKER_NEVER);
+		linkSelectionValue(db, 7038, SMOKER_DAILY);
+	}
+
+	private static void insertInquiry(FinderDatasetWriter db, long id, long trialId, long fieldId, String category, long position, Object... values) throws Exception {
+		db.insert("inquiry", id, append(values, "trial_fk", trialId, "field_fk", fieldId, "category", category, "position", position, "modified_user_fk", USER_A));
+	}
+
+	private static void insertInquiryValue(FinderDatasetWriter db, long id, long inquiryId, long probandId, Long visitId, Object... value) throws Exception {
+		db.insert("input_field_value", id + 100, value);
+		db.insert("inquiry_value", id, "inquiry_fk", inquiryId, "proband_fk", probandId, "visit_fk", visitId, "value_fk", id + 100, "modified_user_fk", USER_A);
+	}
+
+	private static void linkSelectionValue(FinderDatasetWriter db, long inquiryValueId, long selectionValueId) throws Exception {
+		db.link("input_field_value_selection", "input_field_values_fk", inquiryValueId + 100, "selection_values_fk", selectionValueId);
+	}
+
+	private static void insertMoneyTransfersWithoutTrial(FinderDatasetWriter db) throws Exception {
+		db.insert("bank_account", BANK_ACCOUNT, "active", true, "proband_fk", PROBAND_CARL, "modified_user_fk", USER_A);
+		insertMoneyTransfer(db, 7071, PROBAND_ANNA, null, "PETTY_CASH", "meals 10", true);
+		insertMoneyTransfer(db, 7072, PROBAND_ANNA, null, "WIRE_TRANSFER", "meals 2", false);
+		insertMoneyTransfer(db, 7073, PROBAND_ANNA, null, "PETTY_CASH", null, false);
+		insertMoneyTransfer(db, 7074, PROBAND_CARL, null, "WIRE_TRANSFER", "", true, "bank_account_fk", BANK_ACCOUNT);
+		insertMoneyTransfer(db, 7075, PROBAND_ANNA_B, TRIAL_2, "PETTY_CASH", "Travel", true);
 	}
 
 	private static void insertDiagnosis(FinderDatasetWriter db, long id, Timestamp start, Timestamp stop) throws Exception {

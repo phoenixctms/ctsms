@@ -1,0 +1,1239 @@
+== findByProbandInquiry: all without a visit
+count: 13
+InquiryValue in any order: 631 632 633 634 635 636 7031 7032 7033 7034 7035 7036 7039
+sql, executed 1x:
+  select this_.{8 columns}
+  from INQUIRY_VALUE this_
+  where this_.VISIT_FK is null
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  -- 651, 652, 653, 654, 655, 656, 7131, 7132, 7133, 7134
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?)
+  -- 7135, 7136, 7139
+
+== findByProbandInquiry: proband, inquiry
+count: 1
+InquiryValue in any order: 7031
+sql, executed 1x:
+  select this_.{8 columns}
+  from INQUIRY_VALUE this_
+  where this_.PROBAND_FK=? and this_.INQUIRY_FK=? and this_.VISIT_FK is null
+  -- 1001, 7021
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7131
+
+== findByProbandInquiry: inquiry, visit
+count: 2
+InquiryValue in any order: 7037 7038
+sql, executed 1x:
+  select this_.{8 columns}
+  from INQUIRY_VALUE this_
+  where this_.INQUIRY_FK=? and this_.VISIT_FK=?
+  -- 7025, 2013
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?)
+  -- 7137, 7138
+
+== findByProbandInquiry: proband, visit without values
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{8 columns}
+  from INQUIRY_VALUE this_
+  where this_.PROBAND_FK=? and this_.VISIT_FK=?
+  -- 1001, 2011
+
+== findByProbandTrialActiveJs: no visit
+count: 4
+in any order: {inquiry0=Inquiry 7021, inquiryValue0=InquiryValue 7031} {inquiry0=Inquiry 7022, inquiryValue0=InquiryValue 7032} {inquiry0=Inquiry 7023, inquiryValue0=InquiryValue 7033} {inquiry0=Inquiry 7024, inquiryValue0=null}
+sql, executed 1x:
+  select this_.{23 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK)
+  -- 1001, 5001
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?)
+  -- 7131, 7132, 7133
+
+== findByProbandTrialActiveJs: sorted
+count: 4
+in this order: {inquiry0=Inquiry 7024, inquiryValue0=null} {inquiry0=Inquiry 7022, inquiryValue0=InquiryValue 7032} {inquiry0=Inquiry 7021, inquiryValue0=InquiryValue 7031} {inquiry0=Inquiry 7023, inquiryValue0=InquiryValue 7033}
+sql, executed 1x:
+  select this_.{23 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK)
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 5001
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?)
+  -- 7131, 7132, 7133
+
+== findByProbandTrialActiveJs: proband without values, active, on signup, sorted
+count: 2
+in this order: {inquiry0=Inquiry 7024, inquiryValue0=null} {inquiry0=Inquiry 7021, inquiryValue0=null}
+sql, executed 1x:
+  select this_.{23 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and this_.ACTIVE=? and this_.ACTIVE_SIGNUP=?
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1002, 5001, true, true
+
+== findByProbandTrialActiveJs: visit, sorted
+count: 2
+in this order: {inquiry0=Inquiry 7025, inquiryValue0=InquiryValue 7037, inquiryVisits=Visit 2013} {inquiry0=Inquiry 604, inquiryValue0=null, inquiryVisits=Visit 2013}
+sql, executed 1x:
+  select this_.{23 columns}, inquiryval2_.{10 columns}, visits5_.INQUIRIES_FK, inquiryvis1_.{11 columns}
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval2_ on this_.ID=inquiryval2_.INQUIRY_FK and ( (inquiryval2_.PROBAND_FK=? and inquiryval2_.VISIT_FK=?) )
+  inner join inquiry_visit visits5_ on this_.ID=visits5_.INQUIRIES_FK
+  inner join VISIT inquiryvis1_ on visits5_.VISITS_FK=inquiryvis1_.ID
+  where this_.TRIAL_FK=? and inquiryvis1_.ID = ?
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 2013, 322, 2013
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7137
+
+== findByProbandTrialActiveJs: with variable, sorted
+count: 2
+in this order: {inquiry0=Inquiry 7024, inquiryValue0=null} {inquiry0=Inquiry 7021, inquiryValue0=InquiryValue 7031}
+sql, executed 1x:
+  select this_.{23 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and (this_.JS_VARIABLE_NAME<>? and this_.JS_VARIABLE_NAME is not null)
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 5001, ''
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7131
+
+== findByProbandTrialActiveJs: not on signup, without variable, sorted
+count: 2
+in this order: {inquiry0=Inquiry 7022, inquiryValue0=InquiryValue 7032} {inquiry0=Inquiry 7023, inquiryValue0=InquiryValue 7033}
+sql, executed 1x:
+  select this_.{23 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and this_.ACTIVE_SIGNUP=? and (this_.JS_VARIABLE_NAME=? or this_.JS_VARIABLE_NAME is null)
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 5001, false, ''
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?)
+  -- 7132, 7133
+
+== findByProbandTrialActiveJs: second page, sorted
+count: 1
+in this order: {inquiry0=Inquiry 7022, inquiryValue0=InquiryValue 7032}
+row count: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK)
+  -- 1001, 5001
+sql, executed 1x:
+  select this_.{23 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK)
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  limit ?
+  offset ?
+  -- 1001, 5001, 1, 1
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7132
+
+== findByProbandTrialActiveJs: visit, filtered by field
+count: 1
+in this order: {inquiry0=Inquiry 7025, inquiryValue0=InquiryValue 7037, inquiryVisits=Visit 2013}
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield3_ on this_.FIELD_FK=inputfield3_.ID
+  left outer join INQUIRY_VALUE inquiryval2_ on this_.ID=inquiryval2_.INQUIRY_FK and ( (inquiryval2_.PROBAND_FK=? and inquiryval2_.VISIT_FK=?) )
+  inner join inquiry_visit visits7_ on this_.ID=visits7_.INQUIRIES_FK
+  inner join VISIT inquiryvis1_ on visits7_.VISITS_FK=inquiryvis1_.ID
+  where this_.TRIAL_FK=? and inquiryvis1_.ID = ? and inputfield3_.FIELD_TYPE=?
+  -- 1001, 2013, 322, 2013, 'SELECT_ONE_DROPDOWN'
+sql, executed 1x:
+  select this_.{23 columns}, inputfield3_.{46 columns}, inquiryval2_.{10 columns}, visits7_.INQUIRIES_FK, inquiryvis1_.{11 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield3_ on this_.FIELD_FK=inputfield3_.ID
+  left outer join INQUIRY_VALUE inquiryval2_ on this_.ID=inquiryval2_.INQUIRY_FK and ( (inquiryval2_.PROBAND_FK=? and inquiryval2_.VISIT_FK=?) )
+  inner join inquiry_visit visits7_ on this_.ID=visits7_.INQUIRIES_FK
+  inner join VISIT inquiryvis1_ on visits7_.VISITS_FK=inquiryvis1_.ID
+  where this_.TRIAL_FK=? and inquiryvis1_.ID = ? and inputfield3_.FIELD_TYPE=?
+  order by this_.ID asc, this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 2013, 322, 2013, 'SELECT_ONE_DROPDOWN'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7137
+
+== findByProbandTrialActiveJs: visit, filtered by visit
+count: 2
+in this order: {inquiry0=Inquiry 604, inquiryValue0=null, inquiryVisits=Visit 2013} {inquiry0=Inquiry 7025, inquiryValue0=InquiryValue 7037, inquiryVisits=Visit 2013}
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval2_ on this_.ID=inquiryval2_.INQUIRY_FK and ( (inquiryval2_.PROBAND_FK=? and inquiryval2_.VISIT_FK=?) )
+  inner join inquiry_visit visits5_ on this_.ID=visits5_.INQUIRIES_FK
+  inner join VISIT inquiryvis1_ on visits5_.VISITS_FK=inquiryvis1_.ID
+  where this_.TRIAL_FK=? and inquiryvis1_.ID = ? and inquiryvis1_.TOKEN ilike ?
+  -- 1001, 2013, 322, 2013, '%v1%'
+sql, executed 1x:
+  select this_.{23 columns}, inquiryval2_.{10 columns}, visits5_.INQUIRIES_FK, inquiryvis1_.{11 columns}
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval2_ on this_.ID=inquiryval2_.INQUIRY_FK and ( (inquiryval2_.PROBAND_FK=? and inquiryval2_.VISIT_FK=?) )
+  inner join inquiry_visit visits5_ on this_.ID=visits5_.INQUIRIES_FK
+  inner join VISIT inquiryvis1_ on visits5_.VISITS_FK=inquiryvis1_.ID
+  where this_.TRIAL_FK=? and inquiryvis1_.ID = ? and inquiryvis1_.TOKEN ilike ?
+  order by this_.ID asc, this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 2013, 322, 2013, '%v1%'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7137
+
+== findByProbandTrialActiveJs: filtered by field, by id
+count: 1
+in this order: {inquiry0=Inquiry 7022, inquiryValue0=InquiryValue 7032}
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and inputfield2_.NAME_L10N_KEY ilike ?
+  -- 1001, 5001, '%smoker%'
+sql, executed 1x:
+  select this_.{23 columns}, inputfield2_.{46 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and inputfield2_.NAME_L10N_KEY ilike ?
+  order by this_.ID desc
+  -- 1001, 5001, '%smoker%'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7132
+
+== findByProbandTrialActiveJsField: no query, sorted
+count: 4
+in this order: {inquiry0=Inquiry 7024, inquiryValue0=null} {inquiry0=Inquiry 7022, inquiryValue0=InquiryValue 7032} {inquiry0=Inquiry 7021, inquiryValue0=InquiryValue 7031} {inquiry0=Inquiry 7023, inquiryValue0=InquiryValue 7033}
+sql, executed 1x:
+  select this_.{23 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK)
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 5001
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?)
+  -- 7131, 7132, 7133
+
+== findByProbandTrialActiveJsField: empty query
+count: 4
+in any order: {inquiry0=Inquiry 7021, inquiryValue0=InquiryValue 7031} {inquiry0=Inquiry 7022, inquiryValue0=InquiryValue 7032} {inquiry0=Inquiry 7023, inquiryValue0=InquiryValue 7033} {inquiry0=Inquiry 7024, inquiryValue0=null}
+sql, executed 1x:
+  select this_.{23 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK)
+  -- 1001, 5001
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?)
+  -- 7131, 7132, 7133
+
+== findByProbandTrialActiveJsField: title, sorted
+count: 1
+in this order: {inputField0=InputField 7003, inquiry0=Inquiry 7024, inquiryValue0=null}
+sql, executed 1x:
+  select this_.{23 columns}, inputfield2_.{46 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 5001, '%draw%', '%draw%', '', '', '%draw%', '', '%draw%', '', '%draw%'
+
+== findByProbandTrialActiveJsField: external id, sorted
+count: 1
+in this order: {inputField0=InputField 7003, inquiry0=Inquiry 7024, inquiryValue0=null}
+sql, executed 1x:
+  select this_.{23 columns}, inputfield2_.{46 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 5001, '%inq-1%', '%inq-1%', '', '', '%inq-1%', '', '%inq-1%', '', '%inq-1%'
+
+== findByProbandTrialActiveJsField: name of the field, not where an external id is shown, sorted
+count: 2
+in this order: {inputField0=InputField 7001, inquiry0=Inquiry 7021, inquiryValue0=InquiryValue 7031} {inputField0=InputField 7004, inquiry0=Inquiry 7023, inquiryValue0=InquiryValue 7033}
+sql, executed 1x:
+  select this_.{23 columns}, inputfield2_.{46 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 5001, '%inquiry%', '%inquiry%', '', '', '%inquiry%', '', '%inquiry%', '', '%inquiry%'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?)
+  -- 7131, 7133
+
+== findByProbandTrialActiveJsField: title of the field, sorted
+count: 1
+in this order: {inputField0=InputField 7001, inquiry0=Inquiry 7021, inquiryValue0=InquiryValue 7031}
+sql, executed 1x:
+  select this_.{23 columns}, inputfield2_.{46 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 5001, '%in kg%', '%in kg%', '', '', '%in kg%', '', '%in kg%', '', '%in kg%'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7131
+
+== findByProbandTrialActiveJsField: external id of the field, sorted
+count: 1
+in this order: {inputField0=InputField 7002, inquiry0=Inquiry 7022, inquiryValue0=InquiryValue 7032}
+sql, executed 1x:
+  select this_.{23 columns}, inputfield2_.{46 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 5001, '%hl7%', '%hl7%', '', '', '%hl7%', '', '%hl7%', '', '%hl7%'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7132
+
+== findByProbandTrialActiveJsField: translated name of the field, sorted
+count: 1
+in this order: {inputField0=InputField 7004, inquiry0=Inquiry 7023, inquiryValue0=InquiryValue 7033}
+sql, executed 1x:
+  select this_.{23 columns}, inputfield2_.{46 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?) or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and (inputfield2_.LOCALIZED=? and inputfield2_.NAME_L10N_KEY in (?))))
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 5001, '%food%', '%food%', '', '', '%food%', '', '%food%', '', '%food%', '', '', true, 'inquiry nutrition'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7133
+
+== findByProbandTrialActiveJsField: translated title, sorted
+count: 1
+in this order: {inputField0=InputField 7004, inquiry0=Inquiry 7023, inquiryValue0=InquiryValue 7033}
+sql, executed 1x:
+  select this_.{23 columns}, inputfield2_.{46 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?) or (inputfield2_.LOCALIZED=? and this_.TITLE_L10N_KEY in (?)) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and (inputfield2_.LOCALIZED=? and inputfield2_.TITLE_L10N_KEY in (?))))
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 5001, '%meal%', '%meal%', '', '', '%meal%', '', '%meal%', '', '%meal%', true, 'title 7023', '', true, 'title 7023'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7133
+
+== findByProbandTrialActiveJsField: active, on signup, with variable, query, sorted
+count: 1
+in this order: {inputField0=InputField 7001, inquiry0=Inquiry 7021, inquiryValue0=InquiryValue 7031}
+sql, executed 1x:
+  select this_.{23 columns}, inputfield2_.{46 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and this_.ACTIVE=? and this_.ACTIVE_SIGNUP=? and (this_.JS_VARIABLE_NAME<>? and this_.JS_VARIABLE_NAME is not null) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 5001, true, true, '', '%kg%', '%kg%', '', '', '%kg%', '', '%kg%', '', '%kg%'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7131
+
+== findByProbandTrialActiveJsField: without variable, query, sorted
+count: 1
+in this order: {inputField0=InputField 7004, inquiry0=Inquiry 7023, inquiryValue0=InquiryValue 7033}
+sql, executed 1x:
+  select this_.{23 columns}, inputfield2_.{46 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and (this_.JS_VARIABLE_NAME=? or this_.JS_VARIABLE_NAME is null) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 5001, '', '%inquiry%', '%inquiry%', '', '', '%inquiry%', '', '%inquiry%', '', '%inquiry%'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7133
+
+== findByProbandTrialActiveJsField: query, second page by field name
+count: 1
+in this order: {inputField0=InputField 7001, inquiry0=Inquiry 7021, inquiryValue0=InquiryValue 7031}
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  -- 1001, 5001, '%inquiry%', '%inquiry%', '', '', '%inquiry%', '', '%inquiry%', '', '%inquiry%'
+sql, executed 1x:
+  select this_.{23 columns}, inputfield2_.{46 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  order by inputfield2_.NAME_L10N_KEY asc
+  limit ?
+  offset ?
+  -- 1001, 5001, '%inquiry%', '%inquiry%', '', '', '%inquiry%', '', '%inquiry%', '', '%inquiry%', 1, 1
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7131
+
+== findByProbandTrialActiveJsField: query, filtered by field, sorted
+count: 1
+in this order: {inputField0=InputField 7001, inquiry0=Inquiry 7021, inquiryValue0=InquiryValue 7031}
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?)) and inputfield2_.FIELD_TYPE=?
+  -- 1001, 5001, '%inquiry%', '%inquiry%', '', '', '%inquiry%', '', '%inquiry%', '', '%inquiry%', 'FLOAT'
+sql, executed 1x:
+  select this_.{23 columns}, inputfield2_.{46 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?)) and inputfield2_.FIELD_TYPE=?
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 5001, '%inquiry%', '%inquiry%', '', '', '%inquiry%', '', '%inquiry%', '', '%inquiry%', 'FLOAT'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7131
+
+== findByProbandTrialCategoryActiveJs: category
+count: 2
+in any order: {inquiry0=Inquiry 7021, inquiryValue0=InquiryValue 7031} {inquiry0=Inquiry 7022, inquiryValue0=InquiryValue 7032}
+sql, executed 1x:
+  select this_.{23 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and this_.CATEGORY=?
+  -- 1001, 5001, 'body'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?)
+  -- 7131, 7132
+
+== findByProbandTrialCategoryActiveJs: no category, sorted
+count: 2
+in this order: {inquiry0=Inquiry 7024, inquiryValue0=null} {inquiry0=Inquiry 7023, inquiryValue0=InquiryValue 7033}
+sql, executed 1x:
+  select this_.{23 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and (this_.CATEGORY=? or this_.CATEGORY is null)
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 5001, ''
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7133
+
+== findByProbandTrialCategoryActiveJs: proband without values, active, on signup, sorted
+count: 1
+in this order: {inquiry0=Inquiry 7021, inquiryValue0=null}
+sql, executed 1x:
+  select this_.{23 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and this_.ACTIVE=? and this_.ACTIVE_SIGNUP=? and this_.CATEGORY=?
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1002, 5001, true, true, 'body'
+
+== findByProbandTrialCategoryActiveJs: visit, sorted
+count: 1
+in this order: {inquiry0=Inquiry 7025, inquiryValue0=InquiryValue 7037, inquiryVisits=Visit 2013}
+sql, executed 1x:
+  select this_.{23 columns}, inquiryval2_.{10 columns}, visits5_.INQUIRIES_FK, inquiryvis1_.{11 columns}
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval2_ on this_.ID=inquiryval2_.INQUIRY_FK and ( (inquiryval2_.PROBAND_FK=? and inquiryval2_.VISIT_FK=?) )
+  inner join inquiry_visit visits5_ on this_.ID=visits5_.INQUIRIES_FK
+  inner join VISIT inquiryvis1_ on visits5_.VISITS_FK=inquiryvis1_.ID
+  where this_.TRIAL_FK=? and inquiryvis1_.ID = ? and this_.CATEGORY=?
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 2013, 322, 2013, 'body'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7137
+
+== findByProbandTrialCategoryActiveJs: empty category, with variable, sorted
+count: 1
+in this order: {inquiry0=Inquiry 7024, inquiryValue0=null}
+sql, executed 1x:
+  select this_.{23 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and (this_.CATEGORY=? or this_.CATEGORY is null) and (this_.JS_VARIABLE_NAME<>? and this_.JS_VARIABLE_NAME is not null)
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 5001, '', ''
+
+== findByProbandTrialCategoryActiveJs: not on signup, without variable, sorted
+count: 1
+in this order: {inquiry0=Inquiry 7022, inquiryValue0=InquiryValue 7032}
+sql, executed 1x:
+  select this_.{23 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and this_.ACTIVE_SIGNUP=? and this_.CATEGORY=? and (this_.JS_VARIABLE_NAME=? or this_.JS_VARIABLE_NAME is null)
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 5001, false, 'body', ''
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7132
+
+== findByProbandTrialCategoryActiveJs: second page, sorted
+count: 1
+in this order: {inquiry0=Inquiry 7021, inquiryValue0=InquiryValue 7031}
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and this_.CATEGORY=?
+  -- 1001, 5001, 'body'
+sql, executed 1x:
+  select this_.{23 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and this_.CATEGORY=?
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  limit ?
+  offset ?
+  -- 1001, 5001, 'body', 1, 1
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7131
+
+== findByProbandTrialCategoryActiveJs: visit, filtered by field
+count: 1
+in this order: {inquiry0=Inquiry 7025, inquiryValue0=InquiryValue 7037, inquiryVisits=Visit 2013}
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield3_ on this_.FIELD_FK=inputfield3_.ID
+  left outer join INQUIRY_VALUE inquiryval2_ on this_.ID=inquiryval2_.INQUIRY_FK and ( (inquiryval2_.PROBAND_FK=? and inquiryval2_.VISIT_FK=?) )
+  inner join inquiry_visit visits7_ on this_.ID=visits7_.INQUIRIES_FK
+  inner join VISIT inquiryvis1_ on visits7_.VISITS_FK=inquiryvis1_.ID
+  where this_.TRIAL_FK=? and inquiryvis1_.ID = ? and this_.CATEGORY=? and inputfield3_.FIELD_TYPE=?
+  -- 1001, 2013, 322, 2013, 'body', 'SELECT_ONE_DROPDOWN'
+sql, executed 1x:
+  select this_.{23 columns}, inputfield3_.{46 columns}, inquiryval2_.{10 columns}, visits7_.INQUIRIES_FK, inquiryvis1_.{11 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield3_ on this_.FIELD_FK=inputfield3_.ID
+  left outer join INQUIRY_VALUE inquiryval2_ on this_.ID=inquiryval2_.INQUIRY_FK and ( (inquiryval2_.PROBAND_FK=? and inquiryval2_.VISIT_FK=?) )
+  inner join inquiry_visit visits7_ on this_.ID=visits7_.INQUIRIES_FK
+  inner join VISIT inquiryvis1_ on visits7_.VISITS_FK=inquiryvis1_.ID
+  where this_.TRIAL_FK=? and inquiryvis1_.ID = ? and this_.CATEGORY=? and inputfield3_.FIELD_TYPE=?
+  order by this_.ID asc, this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 2013, 322, 2013, 'body', 'SELECT_ONE_DROPDOWN'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7137
+
+== findByProbandTrialCategoryActiveJs: visit, filtered by visit
+count: 1
+in this order: {inquiry0=Inquiry 7025, inquiryValue0=InquiryValue 7037, inquiryVisits=Visit 2013}
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval2_ on this_.ID=inquiryval2_.INQUIRY_FK and ( (inquiryval2_.PROBAND_FK=? and inquiryval2_.VISIT_FK=?) )
+  inner join inquiry_visit visits5_ on this_.ID=visits5_.INQUIRIES_FK
+  inner join VISIT inquiryvis1_ on visits5_.VISITS_FK=inquiryvis1_.ID
+  where this_.TRIAL_FK=? and inquiryvis1_.ID = ? and this_.CATEGORY=? and inquiryvis1_.TOKEN ilike ?
+  -- 1001, 2013, 322, 2013, 'body', '%v1%'
+sql, executed 1x:
+  select this_.{23 columns}, inquiryval2_.{10 columns}, visits5_.INQUIRIES_FK, inquiryvis1_.{11 columns}
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval2_ on this_.ID=inquiryval2_.INQUIRY_FK and ( (inquiryval2_.PROBAND_FK=? and inquiryval2_.VISIT_FK=?) )
+  inner join inquiry_visit visits5_ on this_.ID=visits5_.INQUIRIES_FK
+  inner join VISIT inquiryvis1_ on visits5_.VISITS_FK=inquiryvis1_.ID
+  where this_.TRIAL_FK=? and inquiryvis1_.ID = ? and this_.CATEGORY=? and inquiryvis1_.TOKEN ilike ?
+  order by this_.ID asc, this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 2013, 322, 2013, 'body', '%v1%'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7137
+
+== findByProbandTrialCategoryActiveJs: filtered by field, by id
+count: 1
+in this order: {inquiry0=Inquiry 7022, inquiryValue0=InquiryValue 7032}
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and this_.CATEGORY=? and inputfield2_.NAME_L10N_KEY ilike ?
+  -- 1001, 5001, 'body', '%smoker%'
+sql, executed 1x:
+  select this_.{23 columns}, inputfield2_.{46 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and this_.CATEGORY=? and inputfield2_.NAME_L10N_KEY ilike ?
+  order by this_.ID desc
+  -- 1001, 5001, 'body', '%smoker%'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7132
+
+== findByProbandTrialCategoryActiveJsField: category, no query, sorted
+count: 2
+in this order: {inquiry0=Inquiry 7022, inquiryValue0=InquiryValue 7032} {inquiry0=Inquiry 7021, inquiryValue0=InquiryValue 7031}
+sql, executed 1x:
+  select this_.{23 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and this_.CATEGORY=?
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 5001, 'body'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?)
+  -- 7131, 7132
+
+== findByProbandTrialCategoryActiveJsField: no category, translated title
+count: 1
+in any order: {inputField0=InputField 7004, inquiry0=Inquiry 7023, inquiryValue0=InquiryValue 7033}
+sql, executed 1x:
+  select this_.{23 columns}, inputfield2_.{46 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and (this_.CATEGORY=? or this_.CATEGORY is null) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?) or (inputfield2_.LOCALIZED=? and this_.TITLE_L10N_KEY in (?)) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and (inputfield2_.LOCALIZED=? and inputfield2_.TITLE_L10N_KEY in (?))))
+  -- 1001, 5001, '', '%meal%', '%meal%', '', '', '%meal%', '', '%meal%', '', '%meal%', true, 'title 7023', '', true, 'title 7023'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7133
+
+== findByProbandTrialCategoryActiveJsField: empty category, title, with variable, sorted
+count: 1
+in this order: {inputField0=InputField 7003, inquiry0=Inquiry 7024, inquiryValue0=null}
+sql, executed 1x:
+  select this_.{23 columns}, inputfield2_.{46 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and this_.ACTIVE=? and this_.ACTIVE_SIGNUP=? and (this_.CATEGORY=? or this_.CATEGORY is null) and (this_.JS_VARIABLE_NAME<>? and this_.JS_VARIABLE_NAME is not null) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1001, 5001, true, true, '', '', '%draw%', '%draw%', '', '', '%draw%', '', '%draw%', '', '%draw%'
+
+== findByProbandTrialCategoryActiveJsField: category, external id of the field, without variable
+count: 1
+in any order: {inputField0=InputField 7002, inquiry0=Inquiry 7022, inquiryValue0=InquiryValue 7032}
+sql, executed 1x:
+  select this_.{23 columns}, inputfield2_.{46 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and this_.CATEGORY=? and (this_.JS_VARIABLE_NAME=? or this_.JS_VARIABLE_NAME is null) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  -- 1001, 5001, 'body', '', '%hl7%', '%hl7%', '', '', '%hl7%', '', '%hl7%', '', '%hl7%'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7132
+
+== findByProbandTrialCategoryActiveJsField: visit, category, query, sorted
+count: 1
+in this order: {inputField0=InputField 7002, inquiry0=Inquiry 7025, inquiryValue0=InquiryValue 7038, inquiryVisits=Visit 2013}
+sql, executed 1x:
+  select this_.{23 columns}, inputfield3_.{46 columns}, inquiryval2_.{10 columns}, visits7_.INQUIRIES_FK, inquiryvis1_.{11 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield3_ on this_.FIELD_FK=inputfield3_.ID
+  left outer join INQUIRY_VALUE inquiryval2_ on this_.ID=inquiryval2_.INQUIRY_FK and ( (inquiryval2_.PROBAND_FK=? and inquiryval2_.VISIT_FK=?) )
+  inner join inquiry_visit visits7_ on this_.ID=visits7_.INQUIRIES_FK
+  inner join VISIT inquiryvis1_ on visits7_.VISITS_FK=inquiryvis1_.ID
+  where this_.TRIAL_FK=? and inquiryvis1_.ID = ? and this_.CATEGORY=? and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield3_.EXTERNAL_ID=? or inputfield3_.EXTERNAL_ID is null)) and inputfield3_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield3_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield3_.EXTERNAL_ID ilike ?))
+  order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 1008, 2013, 322, 2013, 'body', '%hl7%', '%hl7%', '', '', '%hl7%', '', '%hl7%', '', '%hl7%'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7138
+
+== findByProbandTrialCategoryActiveJsField: category, query, first page by field name
+count: 1
+in this order: {inputField0=InputField 7001, inquiry0=Inquiry 7021, inquiryValue0=InquiryValue 7031}
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and this_.CATEGORY=? and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?) or (inputfield2_.LOCALIZED=? and this_.TITLE_L10N_KEY in (?, ?)) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and (inputfield2_.LOCALIZED=? and inputfield2_.TITLE_L10N_KEY in (?, ?))))
+  -- 1001, 5001, 'body', '%i%', '%i%', '', '', '%i%', '', '%i%', '', '%i%', true, 'title 891', 'title nutrition', '', true, 'title 891', 'title nutrition'
+sql, executed 1x:
+  select this_.{23 columns}, inputfield2_.{46 columns}, inquiryval1_.{10 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and this_.CATEGORY=? and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?) or (inputfield2_.LOCALIZED=? and this_.TITLE_L10N_KEY in (?, ?)) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and (inputfield2_.LOCALIZED=? and inputfield2_.TITLE_L10N_KEY in (?, ?))))
+  order by inputfield2_.NAME_L10N_KEY desc
+  limit ?
+  -- 1001, 5001, 'body', '%i%', '%i%', '', '', '%i%', '', '%i%', '', '%i%', true, 'title 891', 'title nutrition', '', true, 'title 891', 'title nutrition', 1
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID=?
+  -- 7131
+
+== findByTrialActiveProbandField: all
+count: 15
+InquiryValue in any order: 631 632 633 634 635 636 7031 7032 7033 7034 7035 7036 7037 7038 7039
+sql, executed 1x:
+  select this_.{8 columns}
+  from INQUIRY_VALUE this_
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  -- 651, 652, 653, 654, 655, 656, 7131, 7132, 7133, 7134
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?)
+  -- 7135, 7136, 7137, 7138, 7139
+
+== findByTrialActiveProbandField: trial
+count: 7
+InquiryValue in any order: 7031 7032 7033 7034 7035 7036 7039
+sql, executed 1x:
+  select this_.{8 columns}, inquiryimp1_.{23 columns}
+  from INQUIRY_VALUE this_
+  inner join INQUIRY inquiryimp1_ on this_.INQUIRY_FK=inquiryimp1_.ID
+  where inquiryimp1_.TRIAL_FK=?
+  -- 5001
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?)
+  -- 7131, 7132, 7133, 7134, 7135, 7136, 7139
+
+== findByTrialActiveProbandField: active, proband
+count: 5
+InquiryValue in any order: 631 632 7031 7032 7037
+sql, executed 1x:
+  select this_.{8 columns}, inquiryimp1_.{23 columns}
+  from INQUIRY_VALUE this_
+  inner join INQUIRY inquiryimp1_ on this_.INQUIRY_FK=inquiryimp1_.ID
+  where this_.PROBAND_FK=? and inquiryimp1_.ACTIVE=?
+  -- 1001, true
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?)
+  -- 651, 652, 7131, 7132, 7137
+
+== findByTrialActiveProbandField: not on signup
+count: 9
+InquiryValue in any order: 632 633 634 7032 7033 7034 7035 7037 7038
+sql, executed 1x:
+  select this_.{8 columns}, inquiryimp1_.{23 columns}
+  from INQUIRY_VALUE this_
+  inner join INQUIRY inquiryimp1_ on this_.INQUIRY_FK=inquiryimp1_.ID
+  where inquiryimp1_.ACTIVE_SIGNUP=?
+  -- false
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  -- 652, 653, 654, 7132, 7133, 7134, 7135, 7137, 7138
+
+== findByTrialActiveProbandField: field
+count: 3
+InquiryValue in any order: 7032 7037 7038
+sql, executed 1x:
+  select this_.{8 columns}, inquiryimp1_.{23 columns}
+  from INQUIRY_VALUE this_
+  inner join INQUIRY inquiryimp1_ on this_.INQUIRY_FK=inquiryimp1_.ID
+  where inquiryimp1_.FIELD_FK=?
+  -- 7002
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?)
+  -- 7132, 7137, 7138
+
+== findByTrialActiveProbandField: proband
+count: 3
+InquiryValue in any order: 7034 7036 7039
+sql, executed 1x:
+  select this_.{8 columns}
+  from INQUIRY_VALUE this_
+  where this_.PROBAND_FK=?
+  -- 1004
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?)
+  -- 7134, 7136, 7139
+
+== getCount: all
+value: 15
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY_VALUE this_
+
+== getCount: inquiry
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY_VALUE this_
+  where this_.INQUIRY_FK=?
+  -- 7023
+
+== getCountByCategoryVisit: no category
+value: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY_VALUE this_
+  inner join INQUIRY inquiryimp1_ on this_.INQUIRY_FK=inquiryimp1_.ID
+  where this_.VISIT_FK is null and (inquiryimp1_.CATEGORY=? or inquiryimp1_.CATEGORY is null)
+  -- ''
+
+== getCountByCategoryVisit: trial, category, visit
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY_VALUE this_
+  inner join INQUIRY inquiryimp1_ on this_.INQUIRY_FK=inquiryimp1_.ID
+  where this_.VISIT_FK=? and inquiryimp1_.TRIAL_FK=? and inquiryimp1_.CATEGORY=?
+  -- 2013, 322, 'body'
+
+== getCountByCategoryVisit: empty category, active, on signup, proband
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY_VALUE this_
+  inner join INQUIRY inquiryimp1_ on this_.INQUIRY_FK=inquiryimp1_.ID
+  where this_.PROBAND_FK=? and this_.VISIT_FK is null and inquiryimp1_.ACTIVE=? and inquiryimp1_.ACTIVE_SIGNUP=? and (inquiryimp1_.CATEGORY=? or inquiryimp1_.CATEGORY is null)
+  -- 1004, true, true, ''
+
+== getCountByField: all
+value: 15
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY_VALUE this_
+
+== getCountByField: field
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY_VALUE this_
+  inner join INQUIRY inquiryimp1_ on this_.INQUIRY_FK=inquiryimp1_.ID
+  where inquiryimp1_.FIELD_FK=?
+  -- 7002
+
+== getCountByInquiryVisit: all without a visit
+value: 13
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY_VALUE this_
+  where this_.VISIT_FK is null
+
+== getCountByInquiryVisit: inquiry
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY_VALUE this_
+  where this_.INQUIRY_FK=? and this_.VISIT_FK is null
+  -- 7021
+
+== getCountByInquiryVisit: inquiry, visit
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY_VALUE this_
+  where this_.INQUIRY_FK=? and this_.VISIT_FK=?
+  -- 7025, 2013
+
+== getCountByTrial: all
+value: 15
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY_VALUE this_
+
+== getCountByTrial: trial
+value: 7
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY_VALUE this_
+  inner join INQUIRY inquiryimp1_ on this_.INQUIRY_FK=inquiryimp1_.ID
+  where inquiryimp1_.TRIAL_FK=?
+  -- 5001
+
+== getCountByTrial: active, proband
+value: 5
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY_VALUE this_
+  inner join INQUIRY inquiryimp1_ on this_.INQUIRY_FK=inquiryimp1_.ID
+  where this_.PROBAND_FK=? and inquiryimp1_.ACTIVE=?
+  -- 1001, true
+
+== getCountByTrial: on signup
+value: 6
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY_VALUE this_
+  inner join INQUIRY inquiryimp1_ on this_.INQUIRY_FK=inquiryimp1_.ID
+  where inquiryimp1_.ACTIVE_SIGNUP=?
+  -- true
+
+== getCountByTrialCategory: no category
+value: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY_VALUE this_
+  inner join INQUIRY inquiryimp1_ on this_.INQUIRY_FK=inquiryimp1_.ID
+  where (inquiryimp1_.CATEGORY=? or inquiryimp1_.CATEGORY is null)
+  -- ''
+
+== getCountByTrialCategory: empty category, inactive
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY_VALUE this_
+  inner join INQUIRY inquiryimp1_ on this_.INQUIRY_FK=inquiryimp1_.ID
+  where inquiryimp1_.ACTIVE=? and (inquiryimp1_.CATEGORY=? or inquiryimp1_.CATEGORY is null)
+  -- false, ''
+
+== getCountByTrialCategory: trial, category, active, on signup, proband
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY_VALUE this_
+  inner join INQUIRY inquiryimp1_ on this_.INQUIRY_FK=inquiryimp1_.ID
+  where this_.PROBAND_FK=? and inquiryimp1_.TRIAL_FK=? and inquiryimp1_.ACTIVE=? and inquiryimp1_.ACTIVE_SIGNUP=? and inquiryimp1_.CATEGORY=?
+  -- 1001, 5001, true, true, 'body'
+
+== getCountByVisit: all without a visit
+value: 13
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY_VALUE this_
+  where this_.VISIT_FK is null
+
+== getCountByVisit: trial, visit, proband
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY_VALUE this_
+  inner join INQUIRY inquiryimp1_ on this_.INQUIRY_FK=inquiryimp1_.ID
+  where this_.PROBAND_FK=? and this_.VISIT_FK=? and inquiryimp1_.TRIAL_FK=?
+  -- 1001, 2013, 322
+
+== getCountByVisit: active
+value: 9
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY_VALUE this_
+  inner join INQUIRY inquiryimp1_ on this_.INQUIRY_FK=inquiryimp1_.ID
+  where this_.VISIT_FK is null and inquiryimp1_.ACTIVE=?
+  -- true
+
+== getCountByVisit: not on signup
+value: 7
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY_VALUE this_
+  inner join INQUIRY inquiryimp1_ on this_.INQUIRY_FK=inquiryimp1_.ID
+  where this_.VISIT_FK is null and inquiryimp1_.ACTIVE_SIGNUP=?
+  -- false
+
+== getCountField: no query
+value: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK)
+  -- 1001, 5001
+
+== getCountField: query
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  -- 1001, 5001, '%inquiry%', '%inquiry%', '', '', '%inquiry%', '', '%inquiry%', '', '%inquiry%'
+
+== getCountField: visit
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval2_ on this_.ID=inquiryval2_.INQUIRY_FK and ( (inquiryval2_.PROBAND_FK=? and inquiryval2_.VISIT_FK=?) )
+  inner join inquiry_visit visits5_ on this_.ID=visits5_.INQUIRIES_FK
+  inner join VISIT inquiryvis1_ on visits5_.VISITS_FK=inquiryvis1_.ID
+  where this_.TRIAL_FK=? and inquiryvis1_.ID = ?
+  -- 1001, 2013, 322, 2013
+
+== getCountField: active, on signup, query
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and this_.ACTIVE=? and this_.ACTIVE_SIGNUP=? and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  -- 1002, 5001, true, true, '%kg%', '%kg%', '', '', '%kg%', '', '%kg%', '', '%kg%'
+
+== getCountField: no trial
+value: 5
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK)
+  -- 1001
+
+== getCountField: no proband
+error: NullPointerException
+
+== getCountFieldByCategory: no category
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and (this_.CATEGORY=? or this_.CATEGORY is null)
+  -- 1001, 5001, ''
+
+== getCountFieldByCategory: empty category, query
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and (this_.CATEGORY=? or this_.CATEGORY is null) and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  -- 1001, 5001, '', '%draw%', '%draw%', '', '', '%draw%', '', '%draw%', '', '%draw%'
+
+== getCountFieldByCategory: category, visit
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval2_ on this_.ID=inquiryval2_.INQUIRY_FK and ( (inquiryval2_.PROBAND_FK=? and inquiryval2_.VISIT_FK=?) )
+  inner join inquiry_visit visits5_ on this_.ID=visits5_.INQUIRIES_FK
+  inner join VISIT inquiryvis1_ on visits5_.VISITS_FK=inquiryvis1_.ID
+  where this_.TRIAL_FK=? and inquiryvis1_.ID = ? and this_.CATEGORY=?
+  -- 1001, 2013, 322, 2013, 'body'
+
+== getCountFieldByCategory: category, active, on signup, query
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where this_.TRIAL_FK=? and not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and this_.ACTIVE=? and this_.ACTIVE_SIGNUP=? and this_.CATEGORY=? and (this_.TITLE_L10N_KEY ilike ? or this_.EXTERNAL_ID ilike ? or (((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and (inputfield2_.EXTERNAL_ID=? or inputfield2_.EXTERNAL_ID is null)) and inputfield2_.NAME_L10N_KEY ilike ?) or ((this_.TITLE_L10N_KEY=? or this_.TITLE_L10N_KEY is null) and inputfield2_.TITLE_L10N_KEY ilike ?) or ((this_.EXTERNAL_ID=? or this_.EXTERNAL_ID is null) and inputfield2_.EXTERNAL_ID ilike ?))
+  -- 1001, 5001, true, true, 'body', '%kg%', '%kg%', '', '', '%kg%', '', '%kg%', '', '%kg%'
+
+== getCountFieldByCategory: no trial, category
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and this_.CATEGORY=?
+  -- 1001, 'body'
+
+== getCountFieldByCategory: no proband
+error: NullPointerException
+

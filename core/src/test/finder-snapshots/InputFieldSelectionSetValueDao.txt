@@ -1,0 +1,497 @@
+== findByFieldNameL10nKeyLocalized: name
+count: 1
+InputFieldSelectionSetValue in any order: 7016
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.NAME_L10N_KEY=? and this_.LOCALIZED=?
+  -- 'value low', true
+
+== findByFieldNameL10nKeyLocalized: field, name
+count: 1
+InputFieldSelectionSetValue in any order: 7013
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.FIELD_FK=? and this_.NAME_L10N_KEY=? and this_.LOCALIZED=?
+  -- 7002, 'never smoked', false
+
+== findByFieldNameL10nKeyLocalized: localized, none
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.FIELD_FK=? and this_.NAME_L10N_KEY=? and this_.LOCALIZED=?
+  -- 7002, 'never smoked', true
+
+== findByFieldPreset: all, second page by id
+count: 3
+InputFieldSelectionSetValue in this order: 7016 7015 7014
+row count: 14
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  order by this_.ID desc
+  limit ?
+  offset ?
+  -- 3, 2
+
+== findByFieldPreset: field
+count: 3
+InputFieldSelectionSetValue in any order: 7011 7012 7013
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.FIELD_FK=?
+  -- 7002
+
+== findByFieldPreset: field, preset
+count: 2
+InputFieldSelectionSetValue in any order: 7012 7013
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.FIELD_FK=? and this_.PRESET=?
+  -- 7002, true
+
+== findByFieldPreset: not preset, filtered by field
+count: 1
+InputFieldSelectionSetValue in this order: 7011
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where this_.PRESET=? and inputfield1_.NAME_L10N_KEY ilike ?
+  -- false, '%smoker%'
+sql, executed 1x:
+  select this_.{15 columns}, inputfield1_.{46 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where this_.PRESET=? and inputfield1_.NAME_L10N_KEY ilike ?
+  order by this_.NAME_L10N_KEY asc
+  -- false, '%smoker%'
+
+== findByFieldValue: value
+count: 2
+InputFieldSelectionSetValue in any order: 7016 7018
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.VALUE=?
+  -- '1'
+
+== findByFieldValue: field, value
+count: 1
+InputFieldSelectionSetValue in any order: 7016
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.FIELD_FK=? and this_.VALUE=?
+  -- 2092, '1'
+
+== findByL10nKeys: name
+count: 1
+InputFieldSelectionSetValue in any order: 7016
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.LOCALIZED=? and (this_.NAME_L10N_KEY in (?) or this_.ROW_L10N_KEY in (?) or this_.COLUMN_L10N_KEY in (?))
+  -- true, 'value low', 'value low', 'value low'
+
+== findByL10nKeys: row, column
+count: 2
+InputFieldSelectionSetValue in any order: 7016 7017
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.LOCALIZED=? and (this_.NAME_L10N_KEY in (?, ?) or this_.ROW_L10N_KEY in (?, ?) or this_.COLUMN_L10N_KEY in (?, ?))
+  -- true, 'column 1', 'row 1', 'column 1', 'row 1', 'column 1', 'row 1'
+
+== findByL10nKeys: key of a value that is not localized
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.LOCALIZED=? and (this_.NAME_L10N_KEY in (?) or this_.ROW_L10N_KEY in (?) or this_.COLUMN_L10N_KEY in (?))
+  -- true, 'other', 'other', 'other'
+
+== findByL10nKeys: no keys
+count: 2
+InputFieldSelectionSetValue in any order: 7016 7017
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.LOCALIZED=? and 1=1
+  -- true
+
+== findByL10nKeys: null
+error: NullPointerException
+
+== findByStrokesId: strokes
+count: 1
+InputFieldSelectionSetValue in any order: 7014
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.STROKES_ID=?
+  -- 'stroke 1'
+
+== findByStrokesId: field, strokes
+count: 1
+InputFieldSelectionSetValue in any order: 7015
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.FIELD_FK=? and this_.STROKES_ID=?
+  -- 7003, 'stroke 2'
+
+== findByStrokesId: none
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.FIELD_FK=? and this_.STROKES_ID=?
+  -- 7002, 'stroke 2'
+
+== findSelectionSetValues: field
+count: 3
+InputFieldSelectionSetValue in this order: 7013 7012 7011
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.FIELD_FK=?
+  order by this_.NAME_L10N_KEY asc
+  limit ?
+  -- 7002, 100
+
+== findSelectionSetValues: empty infix, limit 2
+count: 2
+InputFieldSelectionSetValue in this order: 7015 7014
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  order by this_.NAME_L10N_KEY asc
+  limit ?
+  -- 2
+
+== findSelectionSetValues: name
+count: 3
+InputFieldSelectionSetValue in this order: 7013 7012 7011
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where (this_.NAME_L10N_KEY ilike ? or this_.VALUE ilike ?)
+  order by this_.NAME_L10N_KEY asc
+  limit ?
+  -- '%smoke%', '%smoke%', 100
+
+== findSelectionSetValues: value
+count: 1
+InputFieldSelectionSetValue in this order: 7011
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.FIELD_FK=? and (this_.NAME_L10N_KEY ilike ? or this_.VALUE ilike ?)
+  order by this_.NAME_L10N_KEY asc
+  limit ?
+  -- 7002, '%s3%', '%s3%', 100
+
+== findSelectionSetValues: translated name
+count: 1
+InputFieldSelectionSetValue in this order: 7016
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where (this_.NAME_L10N_KEY ilike ? or this_.VALUE ilike ? or (this_.LOCALIZED=? and this_.NAME_L10N_KEY in (?)))
+  order by this_.NAME_L10N_KEY asc
+  limit ?
+  -- '%below%', '%below%', true, 'value low', 100
+
+== findUsedByEcrfFieldsSorted: all
+count: 3
+InputFieldSelectionSetValue in this order: 7018 7017 7016
+sql, executed 1x:
+  select this_.{15 columns}, inputfield1_.{46 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where not not exists (select 1
+  from ecrf_field
+  where inputfield1_.ID=FIELD_FK)
+  order by this_.FIELD_FK asc, this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+
+== findUsedByEcrfFieldsSortedByName: infix
+count: 1
+InputFieldSelectionSetValue in this order: 7018
+sql, executed 1x:
+  select this_.{15 columns}, inputfield1_.{46 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where not not exists (select 1
+  from ecrf_field
+  where inputfield1_.ID=FIELD_FK) and (inputfield1_.NAME_L10N_KEY ilike ? or this_.NAME_L10N_KEY ilike ?)
+  order by this_.FIELD_FK asc, this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  limit ?
+  -- '%localized%', '%localized%', 100
+
+== findUsedByEcrfFieldsSortedByName: unique name
+count: 1
+InputFieldSelectionSetValue in this order: 7017
+sql, executed 1x:
+  select this_.{15 columns}, inputfield1_.{46 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where not not exists (select 1
+  from ecrf_field
+  where inputfield1_.ID=FIELD_FK) and (inputfield1_.NAME_L10N_KEY ilike ? or this_.NAME_L10N_KEY ilike ? or (inputfield1_.NAME_L10N_KEY ilike ? and this_.NAME_L10N_KEY ilike ?))
+  order by this_.FIELD_FK asc, this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  limit ?
+  -- '%lab: value h%', '%lab: value h%', '%lab', 'value h%', 100
+
+== findUsedByEcrfFieldsSortedByName: empty infix, limit 2
+count: 2
+InputFieldSelectionSetValue in this order: 7018 7017
+sql, executed 1x:
+  select this_.{15 columns}, inputfield1_.{46 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where not not exists (select 1
+  from ecrf_field
+  where inputfield1_.ID=FIELD_FK)
+  order by this_.FIELD_FK asc, this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  limit ?
+  -- 2
+
+== findUsedByInquiriesSorted: all
+count: 5
+InputFieldSelectionSetValue in this order: 7013 7012 7011 7015 7014
+sql, executed 1x:
+  select this_.{15 columns}, inputfield1_.{46 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where not not exists (select 1
+  from INQUIRY
+  where inputfield1_.ID=FIELD_FK)
+  order by this_.FIELD_FK asc, this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+
+== findUsedByInquiriesSortedByName: infix
+count: 2
+InputFieldSelectionSetValue in this order: 7012 7011
+sql, executed 1x:
+  select this_.{15 columns}, inputfield1_.{46 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where not not exists (select 1
+  from INQUIRY
+  where inputfield1_.ID=FIELD_FK) and (inputfield1_.NAME_L10N_KEY ilike ? or this_.NAME_L10N_KEY ilike ?)
+  order by this_.FIELD_FK asc, this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  limit ?
+  -- '%smokes%', '%smokes%', 100
+
+== findUsedByInquiriesSortedByName: unique name
+count: 1
+InputFieldSelectionSetValue in this order: 7013
+sql, executed 1x:
+  select this_.{15 columns}, inputfield1_.{46 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where not not exists (select 1
+  from INQUIRY
+  where inputfield1_.ID=FIELD_FK) and (inputfield1_.NAME_L10N_KEY ilike ? or this_.NAME_L10N_KEY ilike ? or (inputfield1_.NAME_L10N_KEY ilike ? and this_.NAME_L10N_KEY ilike ?))
+  order by this_.FIELD_FK asc, this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  limit ?
+  -- '%inquiry smoker: never%', '%inquiry smoker: never%', '%inquiry smoker', 'never%', 100
+
+== findUsedByInquiriesSortedByName: empty infix, limit 2
+count: 2
+InputFieldSelectionSetValue in this order: 7013 7012
+sql, executed 1x:
+  select this_.{15 columns}, inputfield1_.{46 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where not not exists (select 1
+  from INQUIRY
+  where inputfield1_.ID=FIELD_FK)
+  order by this_.FIELD_FK asc, this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  limit ?
+  -- 2
+
+== findUsedByInquiriesSortedByName: infix with two separators
+count: 0
+in this order: 
+sql, executed 1x:
+  select this_.{15 columns}, inputfield1_.{46 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where not not exists (select 1
+  from INQUIRY
+  where inputfield1_.ID=FIELD_FK) and (inputfield1_.NAME_L10N_KEY ilike ? or this_.NAME_L10N_KEY ilike ? or (inputfield1_.NAME_L10N_KEY ilike ? and this_.NAME_L10N_KEY ilike ?) or (inputfield1_.NAME_L10N_KEY ilike ? and this_.NAME_L10N_KEY ilike ?))
+  order by this_.FIELD_FK asc, this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  limit ?
+  -- '%inquiry smoker: never: smoked%', '%inquiry smoker: never: smoked%', '%inquiry smoker', 'never: smoked%', '%inquiry smoker: never', 'smoked%', 100
+
+== findUsedByListEntryTagsSorted: all
+count: 6
+InputFieldSelectionSetValue in this order: 4032 4031 4033 4034 4036 4035
+sql, executed 1x:
+  select this_.{15 columns}, inputfield1_.{46 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where not not exists (select 1
+  from PROBAND_LIST_ENTRY_TAG
+  where inputfield1_.ID=FIELD_FK)
+  order by this_.FIELD_FK asc, this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+
+== findUsedByListEntryTagsSortedByName: infix
+count: 1
+InputFieldSelectionSetValue in this order: 4033
+sql, executed 1x:
+  select this_.{15 columns}, inputfield1_.{46 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where not not exists (select 1
+  from PROBAND_LIST_ENTRY_TAG
+  where inputfield1_.ID=FIELD_FK) and (inputfield1_.NAME_L10N_KEY ilike ? or this_.NAME_L10N_KEY ilike ?)
+  order by this_.FIELD_FK asc, this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  limit ?
+  -- '%north%', '%north%', 100
+
+== findUsedByListEntryTagsSortedByName: unique name
+count: 1
+InputFieldSelectionSetValue in this order: 4032
+sql, executed 1x:
+  select this_.{15 columns}, inputfield1_.{46 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where not not exists (select 1
+  from PROBAND_LIST_ENTRY_TAG
+  where inputfield1_.ID=FIELD_FK) and (inputfield1_.NAME_L10N_KEY ilike ? or this_.NAME_L10N_KEY ilike ? or (inputfield1_.NAME_L10N_KEY ilike ? and this_.NAME_L10N_KEY ilike ?))
+  order by this_.FIELD_FK asc, this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  limit ?
+  -- '%sex: ma%', '%sex: ma%', '%sex', 'ma%', 100
+
+== findUsedByListEntryTagsSortedByName: empty infix, limit 2
+count: 2
+InputFieldSelectionSetValue in this order: 4032 4031
+sql, executed 1x:
+  select this_.{15 columns}, inputfield1_.{46 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where not not exists (select 1
+  from PROBAND_LIST_ENTRY_TAG
+  where inputfield1_.ID=FIELD_FK)
+  order by this_.FIELD_FK asc, this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  limit ?
+  -- 2
+
+== findValues: all
+count: 13
+in this order: '1' '2' 'A' 'L' 'S1' 'S2' 'S3' 'male' 'north' 'placebo' 'south' 'verum' 'x female'
+sql, executed 1x:
+  select distinct this_.VALUE as y0_
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where not (this_.VALUE=? or this_.VALUE is null)
+  order by this_.VALUE asc
+  limit ?
+  -- '', 100
+
+== findValues: field
+count: 3
+in this order: 'S1' 'S2' 'S3'
+sql, executed 1x:
+  select distinct this_.VALUE as y0_
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.FIELD_FK=? and not (this_.VALUE=? or this_.VALUE is null)
+  order by this_.VALUE asc
+  limit ?
+  -- 7002, '', 100
+
+== findValues: infix, limit 1
+count: 1
+in this order: 'S1'
+sql, executed 1x:
+  select distinct this_.VALUE as y0_
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.VALUE ilike ?
+  order by this_.VALUE asc
+  limit ?
+  -- '%s%', 1
+
+== getCount: all
+value: 14
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+
+== getCount: field
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.FIELD_FK=?
+  -- 7002
+
+== getCountByPreset: all
+value: 14
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+
+== getCountByPreset: field, preset
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.FIELD_FK=? and this_.PRESET=?
+  -- 7002, true
+
+== getCountByPreset: not preset
+value: 12
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.PRESET=?
+  -- false
+
+== getCountByValue: value
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.VALUE=?
+  -- '1'
+
+== getCountByValue: field, value
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.FIELD_FK=? and this_.VALUE=?
+  -- 7002, 'S1'
+
+== getFieldPreset: two presets
+InputFieldSelectionSetValue value: 7012
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.FIELD_FK=? and this_.PRESET=?
+  order by this_.ID asc
+  limit ?
+  -- 7002, true, 1
+
+== getFieldPreset: none
+value: null
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.FIELD_FK=? and this_.PRESET=?
+  order by this_.ID asc
+  limit ?
+  -- 7003, true, 1
+
