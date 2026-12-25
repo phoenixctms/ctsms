@@ -6,6 +6,11 @@ public abstract class PDFBlockCursor {
 	protected float blockY;
 	protected float blockWidth;
 
+	/**
+	 * The department whose settings and labels apply at the cursor (the one of the painter), null for the ones of the files.
+	 */
+	public abstract Long getDepartmentId();
+
 	public float getBlockCenterX() {
 		return blockX + blockWidth / 2.0f;
 	}

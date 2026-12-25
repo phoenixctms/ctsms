@@ -14,6 +14,11 @@ public class ReimbursementsPDFBlockCursor extends PDFBlockCursor {
 		this.painter = painter;
 	}
 
+	@Override
+	public Long getDepartmentId() {
+		return painter.getDepartmentId();
+	}
+
 	public PDFont getFontA() {
 		return painter.getFontA();
 	}

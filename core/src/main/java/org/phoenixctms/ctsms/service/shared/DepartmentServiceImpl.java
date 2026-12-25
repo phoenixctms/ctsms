@@ -27,6 +27,7 @@ import org.phoenixctms.ctsms.domain.BundleText;
 import org.phoenixctms.ctsms.domain.BundleTextDao;
 import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.DepartmentDao;
+import org.phoenixctms.ctsms.domain.FileDao;
 import org.phoenixctms.ctsms.domain.JournalEntry;
 import org.phoenixctms.ctsms.domain.JournalEntryDao;
 import org.phoenixctms.ctsms.domain.Permission;
@@ -553,7 +554,18 @@ public class DepartmentServiceImpl
 		Department department = CheckIDUtil.checkDepartmentId(settingsText.getDepartmentId(), this.getDepartmentDao(), LockMode.PESSIMISTIC_WRITE);
 		DepartmentSettings.checkBundleLocale(settingsText.getBundle(), settingsText.getLocale());
 		BundleTextDao bundleTextDao = this.getBundleTextDao();
-		BundleTextRevisions.Saved saved = BundleTextRevisions.save(settingsText, department, bundleTextDao, new Timestamp(System.currentTimeMillis()), CoreUtil.getUser(), null);
+		final FileDao fileDao = this.getFileDao();
+		final TextBundle bundle = settingsText.getBundle();
+		final Long departmentId = department.getId();
+		Timestamp now = new Timestamp(System.currentTimeMillis());
+		User user = CoreUtil.getUser();
+		BundleTextRevisions.Saved saved = BundleTextRevisions.save(settingsText, department, bundleTextDao, now, user,
+				(newText, latestEntries) -> DepartmentSettings.check(bundle, newText, departmentId, fileDao));
+		if (saved.getChanges().size() > 0) {
+			this.getJournalEntryDao().addSystemMessage(department, now, user, SystemMessageCodes.DEPARTMENT_SETTINGS_UPDATED,
+					new Object[] { BundleTextRevisions.getTextName(bundle, settingsText.getLocale()) },
+					new Object[] { BundleTextRevisions.getChangesComment(saved.getChanges()) });
+		}
 		return saved.getRevision() != null ? bundleTextDao.toBundleTextOutVO(saved.getRevision()) : null;
 	}
 

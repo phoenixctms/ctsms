@@ -20,6 +20,11 @@ import org.apache.xmpbox.schema.AdobePDFSchema;
 import org.apache.xmpbox.schema.DublinCoreSchema;
 import org.apache.xmpbox.schema.XMPBasicSchema;
 import org.apache.xmpbox.xml.XmpSerializer;
+import org.phoenixctms.ctsms.vo.CourseOutVO;
+import org.phoenixctms.ctsms.vo.DepartmentVO;
+import org.phoenixctms.ctsms.vo.ProbandOutVO;
+import org.phoenixctms.ctsms.vo.StaffOutVO;
+import org.phoenixctms.ctsms.vo.TrialOutVO;
 
 public abstract class PDFPainterBase implements PDFContentPainter {
 
@@ -28,11 +33,48 @@ public abstract class PDFPainterBase implements PDFContentPainter {
 	private int pageNum;
 	private int templatePageNum;
 	private boolean drawPageNumbers;
+	// the department whose settings and labels apply to what is drawn next, null for the ones of the files:
+	private Long departmentId;
+	private ArrayList<Long> pageDepartmentIds;
 	protected final static String DEFAULT_BASE_FONT = "Helvetica";
 
 	protected PDFPainterBase() {
 		now = new Date();
 		totalPageCounts = new ArrayList<Integer>();
+		pageDepartmentIds = new ArrayList<Long>();
+	}
+
+	/**
+	 * The department of the entity the cursor is at. Each painter sets it in updateCursor, and passes it to every lookup
+	 * of a setting or label that may differ per department. Settings read once per document (fonts, images) are looked
+	 * up without it.
+	 */
+	public Long getDepartmentId() {
+		return departmentId;
+	}
+
+	protected void setDepartmentId(Long departmentId) {
+		this.departmentId = departmentId;
+	}
+
+	protected static Long getDepartmentId(DepartmentVO department) {
+		return department != null ? department.getId() : null;
+	}
+
+	protected static Long getDepartmentId(StaffOutVO staff) {
+		return staff != null ? getDepartmentId(staff.getDepartment()) : null;
+	}
+
+	protected static Long getDepartmentId(CourseOutVO course) {
+		return course != null ? getDepartmentId(course.getDepartment()) : null;
+	}
+
+	protected static Long getDepartmentId(TrialOutVO trial) {
+		return trial != null ? getDepartmentId(trial.getDepartment()) : null;
+	}
+
+	protected static Long getDepartmentId(ProbandOutVO proband) {
+		return proband != null ? getDepartmentId(proband.getDepartment()) : null;
 	}
 
 	@Override
@@ -55,15 +97,24 @@ public abstract class PDFPainterBase implements PDFContentPainter {
 		if (drawPageNumbers) {
 			int i = 1;
 			int j = 0;
-			Iterator<PDPage> it = writer.getDocument().getPages().iterator();
-			while (it.hasNext()) {
-				int totalPages = totalPageCounts.get(j);
-				drawPageNumber(writer, it.next(), i, totalPages);
-				i++;
-				if (i > totalPages) {
-					j++;
-					i = 1;
+			int page = 0;
+			Long cursorDepartmentId = departmentId;
+			try {
+				Iterator<PDPage> it = writer.getDocument().getPages().iterator();
+				while (it.hasNext()) {
+					int totalPages = totalPageCounts.get(j);
+					// the number of a page is drawn with the settings of the department the page was started for:
+					departmentId = page < pageDepartmentIds.size() ? pageDepartmentIds.get(page) : null;
+					drawPageNumber(writer, it.next(), i, totalPages);
+					page++;
+					i++;
+					if (i > totalPages) {
+						j++;
+						i = 1;
+					}
 				}
+			} finally {
+				departmentId = cursorDepartmentId;
 			}
 		}
 	}
@@ -79,6 +130,8 @@ public abstract class PDFPainterBase implements PDFContentPainter {
 		pageNum = 0;
 		templatePageNum = 0;
 		totalPageCounts.clear();
+		departmentId = null;
+		pageDepartmentIds.clear();
 	}
 
 	public void setDrawPageNumbers(boolean drawPageNumbers) {
@@ -126,6 +179,7 @@ public abstract class PDFPainterBase implements PDFContentPainter {
 
 	protected void startNewPage(boolean resetTemplate, boolean resetPageCount) {
 		pageNum++;
+		pageDepartmentIds.add(departmentId);
 		if (resetTemplate) {
 			templatePageNum = 1;
 		} else {
@@ -157,6 +211,9 @@ public abstract class PDFPainterBase implements PDFContentPainter {
 
 	public void startNewPages(int pageCount) {
 		pageNum += pageCount;
+		for (int i = 0; i < pageCount; i++) {
+			pageDepartmentIds.add(departmentId);
+		}
 		totalPageCounts.set(totalPageCounts.size() - 1, totalPageCounts.get(totalPageCounts.size() - 1) + pageCount);
 	}
 }

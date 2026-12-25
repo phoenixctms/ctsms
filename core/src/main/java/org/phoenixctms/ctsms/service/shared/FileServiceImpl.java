@@ -56,6 +56,7 @@ import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DefaultMessages;
 import org.phoenixctms.ctsms.util.DefaultSettings;
+import org.phoenixctms.ctsms.util.DepartmentFiles;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.MessageCodes;
 import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
@@ -474,6 +475,25 @@ public class FileServiceImpl
 		return result;
 	}
 
+	/**
+	 * A file of a department that its settings name (a PDF template, "file:...") cannot be taken away. The department is
+	 * locked as it is by a save of its settings, so neither can slip in between the check and the change of the other.
+	 */
+	private void checkDepartmentFileNotInUse(Long departmentId, Long fileId, String logicalPath, String fileName) throws Exception {
+		CheckIDUtil.checkDepartmentId(departmentId, this.getDepartmentDao(), LockMode.PESSIMISTIC_WRITE);
+		DepartmentFiles.checkNotInUse(departmentId, fileId, logicalPath, fileName);
+	}
+
+	/**
+	 * Renaming or moving a file of a department takes the file away from the settings that name it.
+	 */
+	private void checkDepartmentFileMove(FileOutVO original, File file) throws Exception {
+		if (FileModule.DEPARTMENT_DOCUMENT.equals(original.getModule()) && original.getDepartment() != null
+				&& !DepartmentFiles.toReference(original.getLogicalPath(), original.getFileName()).equals(DepartmentFiles.toReference(file.getLogicalPath(), file.getFileName()))) {
+			checkDepartmentFileNotInUse(original.getDepartment().getId(), original.getId(), original.getLogicalPath(), original.getFileName());
+		}
+	}
+
 	private FileOutVO deleteFileHelper(Long fileId, Timestamp now, User user) throws Exception {
 		FileDao fileDao = this.getFileDao();
 		File file = CheckIDUtil.checkFileId(fileId, fileDao, LockMode.UPGRADE_NOWAIT);
@@ -532,6 +552,7 @@ public class FileServiceImpl
 			case DEPARTMENT_DOCUMENT:
 				DepartmentDao departmentDao = this.getDepartmentDao();
 				Department department = file.getDepartment();
+				checkDepartmentFileNotInUse(department.getId(), file.getId(), file.getLogicalPath(), file.getFileName());
 				file.setDepartment(null);
 				fileDao.remove(file);
 				ServiceUtil.logSystemMessage(department, departmentDao.toDepartmentOutVO(department), now, user, SystemMessageCodes.FILE_DELETED, result, null, journalEntryDao);
@@ -765,6 +786,7 @@ public class FileServiceImpl
 		FileOutVO original = fileDao.toFileOutVO(originalFile);
 		fileDao.evict(originalFile);
 		File file = fileDao.fileInVOToEntity(modifiedFile);
+		checkDepartmentFileMove(original, file);
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
 		CoreUtil.modifyVersion(originalFile, file, now, user);
@@ -788,6 +810,7 @@ public class FileServiceImpl
 		FileOutVO original = fileDao.toFileOutVO(originalFile);
 		fileDao.evict(originalFile);
 		File file = fileDao.fileInVOToEntity(modifiedFile);
+		checkDepartmentFileMove(original, file);
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
 		CoreUtil.modifyVersion(originalFile, file, now, user);
@@ -813,6 +836,7 @@ public class FileServiceImpl
 		FileOutVO original = fileDao.toFileOutVO(originalFile);
 		fileDao.evict(originalFile);
 		File file = fileDao.fileInVOToEntity(modifiedFile);
+		checkDepartmentFileMove(original, file);
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
 		CoreUtil.modifyVersion(originalFile, file, now, user);

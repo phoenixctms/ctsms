@@ -24,6 +24,11 @@ public class EcrfPDFBlockCursor extends PDFBlockCursor implements InputFieldPDFB
 		clearBlocks();
 	}
 
+	@Override
+	public Long getDepartmentId() {
+		return painter.getDepartmentId();
+	}
+
 	public void clearBlocks() {
 		this.sectionBlock = null;
 		this.indexBlock = null;
@@ -45,7 +50,7 @@ public class EcrfPDFBlockCursor extends PDFBlockCursor implements InputFieldPDFB
 		if (!max || hasSection()) {
 		}
 		if (!max || hasIndex()) {
-			width -= 2.0f * Settings.getFloat(EcrfPDFSettingCodes.X_BOX_FRAME_INDENT, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.X_BOX_FRAME_INDENT);
+			width -= 2.0f * Settings.getFloat(EcrfPDFSettingCodes.X_BOX_FRAME_INDENT, Bundle.ECRF_PDF, painter.getDepartmentId(), EcrfPDFDefaultSettings.X_BOX_FRAME_INDENT);
 		}
 		return width;
 	}
@@ -58,7 +63,7 @@ public class EcrfPDFBlockCursor extends PDFBlockCursor implements InputFieldPDFB
 			// Settings.getFloat(EcrfPDFSettingCodes.X_BOX_FRAME_INDENT, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.X_BOX_FRAME_INDENT);
 		}
 		if (hasIndex()) {
-			x += Settings.getFloat(EcrfPDFSettingCodes.X_BOX_FRAME_INDENT, Bundle.ECRF_PDF, EcrfPDFDefaultSettings.X_BOX_FRAME_INDENT);
+			x += Settings.getFloat(EcrfPDFSettingCodes.X_BOX_FRAME_INDENT, Bundle.ECRF_PDF, painter.getDepartmentId(), EcrfPDFDefaultSettings.X_BOX_FRAME_INDENT);
 		}
 		return x;
 	}
@@ -110,7 +115,7 @@ public class EcrfPDFBlockCursor extends PDFBlockCursor implements InputFieldPDFB
 		if (indexBlock != null) {
 			Long index = indexBlock.getIndex();
 			if (index != null) {
-				return L10nUtil.getEcrfPDFLabel(Locales.ECRF_PDF, EcrfPDFLabelCodes.ECRF_FIELD_INDEX, PDFUtil.DEFAULT_LABEL, index.toString(),
+				return L10nUtil.getEcrfPDFLabel(Locales.ECRF_PDF, painter.getDepartmentId(), EcrfPDFLabelCodes.ECRF_FIELD_INDEX, PDFUtil.DEFAULT_LABEL, index.toString(),
 						L10nUtil.getEcrfFieldSection(Locales.ECRF_PDF, indexBlock.getSection()));
 			}
 		}
@@ -148,7 +153,7 @@ public class EcrfPDFBlockCursor extends PDFBlockCursor implements InputFieldPDFB
 		if (sectionBlock != null) {
 			String section = sectionBlock.getSection();
 			if (section != null && section.length() > 0) {
-				return L10nUtil.getEcrfPDFLabel(Locales.ECRF_PDF, EcrfPDFLabelCodes.ECRF_FIELD_SECTION, PDFUtil.DEFAULT_LABEL,
+				return L10nUtil.getEcrfPDFLabel(Locales.ECRF_PDF, painter.getDepartmentId(), EcrfPDFLabelCodes.ECRF_FIELD_SECTION, PDFUtil.DEFAULT_LABEL,
 						L10nUtil.getEcrfFieldSection(Locales.ECRF_PDF, section));
 			}
 		}

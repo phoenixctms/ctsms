@@ -74,16 +74,16 @@ public class CourseCertificatePDFPainter extends PDFPainterBase implements PDFOu
 				contentStream,
 				fontA,
 				PDFUtil.FontSize.TINY,
-				Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.TEXT_COLOR),
-				L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, CourseCertificatePDFLabelCodes.PAGE_NUMBER, "", pageNumber, totalPages),
-				Settings.getFloat(CourseCertificatePDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.PAGE_LEFT_MARGIN)
+				Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, getDepartmentId(), CourseCertificatePDFDefaultSettings.TEXT_COLOR),
+				L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, getDepartmentId(), CourseCertificatePDFLabelCodes.PAGE_NUMBER, "", pageNumber, totalPages),
+				Settings.getFloat(CourseCertificatePDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, getDepartmentId(), CourseCertificatePDFDefaultSettings.PAGE_LEFT_MARGIN)
 						+ (pageWidth
-								- Settings.getFloat(CourseCertificatePDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.COURSE_CERTIFICATE_PDF,
+								- Settings.getFloat(CourseCertificatePDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, getDepartmentId(),
 										CourseCertificatePDFDefaultSettings.PAGE_LEFT_MARGIN)
 								- Settings.getFloat(CourseCertificatePDFSettingCodes.PAGE_RIGHT_MARGIN,
-										Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.PAGE_RIGHT_MARGIN))
+										Bundle.COURSE_CERTIFICATE_PDF, getDepartmentId(), CourseCertificatePDFDefaultSettings.PAGE_RIGHT_MARGIN))
 								/ 2.0f,
-				Settings.getFloat(CourseCertificatePDFSettingCodes.PAGE_LOWER_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.PAGE_LOWER_MARGIN),
+				Settings.getFloat(CourseCertificatePDFSettingCodes.PAGE_LOWER_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, getDepartmentId(), CourseCertificatePDFDefaultSettings.PAGE_LOWER_MARGIN),
 				PDFUtil.Alignment.BOTTOM_CENTER);
 		writer.closeContentStream();
 	}
@@ -107,7 +107,7 @@ public class CourseCertificatePDFPainter extends PDFPainterBase implements PDFOu
 
 	@Override
 	public PageOrientation getPageOrientation() {
-		if (Settings.getBoolean(CourseCertificatePDFSettingCodes.LANDSCAPE, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.LANDSCAPE)) {
+		if (Settings.getBoolean(CourseCertificatePDFSettingCodes.LANDSCAPE, Bundle.COURSE_CERTIFICATE_PDF, getDepartmentId(), CourseCertificatePDFDefaultSettings.LANDSCAPE)) {
 			return PageOrientation.LANDSCAPE;
 		} else {
 			return PageOrientation.PORTRAIT;
@@ -119,13 +119,8 @@ public class CourseCertificatePDFPainter extends PDFPainterBase implements PDFOu
 	}
 
 	@Override
-	public String getTemplateFileName() throws Exception {
-		String key = L10nUtil.getDepartmentL10nKey(CourseCertificatePDFSettingCodes.TEMPLATE_FILE_NAME, cursor.getParticipation() != null ? cursor.getParticipation().getCourse()
-				: (CourseOutVO) null);
-		if (Settings.containsKey(key, Bundle.COURSE_CERTIFICATE_PDF)) {
-			return Settings.getPDFTemplateFilename(key, Bundle.COURSE_CERTIFICATE_PDF, null);
-		}
-		return Settings.getPDFTemplateFilename(CourseCertificatePDFSettingCodes.TEMPLATE_FILE_NAME, Bundle.COURSE_CERTIFICATE_PDF, null);
+	public PDFTemplate getTemplate() throws Exception {
+		return Settings.getPDFTemplate(CourseCertificatePDFSettingCodes.TEMPLATE_FILE_NAME, Bundle.COURSE_CERTIFICATE_PDF, getDepartmentId(), null);
 	}
 
 	@Override
@@ -150,7 +145,7 @@ public class CourseCertificatePDFPainter extends PDFPainterBase implements PDFOu
 		if (blockIndex > 0 && BlockType.HEAD.equals(block.getType())) {
 			return false;
 		} else {
-			return (cursor.getBlockY() - block.getHeight(cursor)) > Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.COURSE_CERTIFICATE_PDF,
+			return (cursor.getBlockY() - block.getHeight(cursor)) > Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, getDepartmentId(),
 					CourseCertificatePDFDefaultSettings.BLOCKS_LOWER_MARGIN);
 		}
 	}
@@ -217,12 +212,12 @@ public class CourseCertificatePDFPainter extends PDFPainterBase implements PDFOu
 		pageWidth = DEFAULT_PAGE_SIZE.getWidth();
 		pageHeight = DEFAULT_PAGE_SIZE.getHeight();
 		cursor.setBlockY(pageHeight
-				- Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.BLOCKS_UPPER_MARGIN));
-		cursor.setBlockX(Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.COURSE_CERTIFICATE_PDF,
+				- Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, getDepartmentId(), CourseCertificatePDFDefaultSettings.BLOCKS_UPPER_MARGIN));
+		cursor.setBlockX(Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, getDepartmentId(),
 				CourseCertificatePDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setBlockWidth(pageWidth
-				- Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+				- Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, getDepartmentId(), CourseCertificatePDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
+				- Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, getDepartmentId(), CourseCertificatePDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setParticipation(null);
 		fontA = null;
 		fontB = null;
@@ -260,15 +255,15 @@ public class CourseCertificatePDFPainter extends PDFPainterBase implements PDFOu
 	public void setPageHeight(float pageHeight) {
 		this.pageHeight = pageHeight;
 		cursor.setBlockY(pageHeight
-				- Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.BLOCKS_UPPER_MARGIN));
+				- Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, getDepartmentId(), CourseCertificatePDFDefaultSettings.BLOCKS_UPPER_MARGIN));
 	}
 
 	@Override
 	public void setPageWidth(float pageWidth) {
 		this.pageWidth = pageWidth;
 		cursor.setBlockWidth(pageWidth
-				- Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+				- Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, getDepartmentId(), CourseCertificatePDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
+				- Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, getDepartmentId(), CourseCertificatePDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 	}
 
 	public void setParticipantVOs(Collection<CourseParticipationStatusEntryOutVO> participantVOs) {
@@ -279,12 +274,12 @@ public class CourseCertificatePDFPainter extends PDFPainterBase implements PDFOu
 	public void startNewPage() {
 		super.startNewPage(!hasNextBlock() || BlockType.HEAD.equals(blocks.get(blockIndex).getType()));
 		cursor.setBlockY(pageHeight
-				- Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.BLOCKS_UPPER_MARGIN));
-		cursor.setBlockX(Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.COURSE_CERTIFICATE_PDF,
+				- Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, getDepartmentId(), CourseCertificatePDFDefaultSettings.BLOCKS_UPPER_MARGIN));
+		cursor.setBlockX(Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, getDepartmentId(),
 				CourseCertificatePDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setBlockWidth(pageWidth
-				- Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+				- Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, getDepartmentId(), CourseCertificatePDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
+				- Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, getDepartmentId(), CourseCertificatePDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 	}
 
 	protected void updateCourseCertificatePDFVO() {
@@ -308,6 +303,7 @@ public class CourseCertificatePDFPainter extends PDFPainterBase implements PDFOu
 		if (BlockType.HEAD.equals(block.getType())) {
 			cursor.setParticipation(block.getParticipation());
 		}
+		setDepartmentId(getDepartmentId(cursor.getParticipation() != null ? cursor.getParticipation().getCourse() : null));
 	}
 
 	@Override
@@ -321,7 +317,7 @@ public class CourseCertificatePDFPainter extends PDFPainterBase implements PDFOu
 			for (i = 0; i < lines.size(); i++) {
 				blockCourse.setDescription(PDFUtil.getLinesText(lines.subList(0, i + 1)));
 				if ((cursor.getBlockY()
-						- testBlock.getHeight(cursor)) <= Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.COURSE_CERTIFICATE_PDF,
+						- testBlock.getHeight(cursor)) <= Settings.getFloat(CourseCertificatePDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.COURSE_CERTIFICATE_PDF, getDepartmentId(),
 								CourseCertificatePDFDefaultSettings.BLOCKS_LOWER_MARGIN)) {
 					break;
 				}

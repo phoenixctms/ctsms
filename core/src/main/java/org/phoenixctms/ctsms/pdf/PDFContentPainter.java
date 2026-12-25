@@ -26,7 +26,10 @@ public interface PDFContentPainter {
 
 	public PageOrientation getPageOrientation();
 
-	public String getTemplateFileName() throws Exception;
+	/**
+	 * The template of the page to start, null for an empty page.
+	 */
+	public PDFTemplate getTemplate() throws Exception;
 
 	public int getTemplatePageNum();
 

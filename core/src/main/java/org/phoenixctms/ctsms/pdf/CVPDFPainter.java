@@ -70,10 +70,10 @@ public class CVPDFPainter extends PDFPainterBase implements PDFOutput {
 					contentStream,
 					fontA,
 					PDFUtil.FontSize.TINY,
-					Settings.getColor(CVPDFSettingCodes.TEXT_COLOR, Bundle.CV_PDF, CVPDFDefaultSettings.TEXT_COLOR),
-					L10nUtil.getCVPDFLabel(Locales.CV_PDF, CVPDFLabelCodes.FOOTER_NAME, "", cursor.getStaff().getNameWithTitles()),
-					Settings.getFloat(CVPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.CV_PDF, CVPDFDefaultSettings.PAGE_LEFT_MARGIN),
-					Settings.getFloat(CVPDFSettingCodes.PAGE_LOWER_MARGIN, Bundle.CV_PDF, CVPDFDefaultSettings.PAGE_LOWER_MARGIN), PDFUtil.Alignment.BOTTOM_LEFT);
+					Settings.getColor(CVPDFSettingCodes.TEXT_COLOR, Bundle.CV_PDF, getDepartmentId(), CVPDFDefaultSettings.TEXT_COLOR),
+					L10nUtil.getCVPDFLabel(Locales.CV_PDF, getDepartmentId(), CVPDFLabelCodes.FOOTER_NAME, "", cursor.getStaff().getNameWithTitles()),
+					Settings.getFloat(CVPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.CV_PDF, getDepartmentId(), CVPDFDefaultSettings.PAGE_LEFT_MARGIN),
+					Settings.getFloat(CVPDFSettingCodes.PAGE_LOWER_MARGIN, Bundle.CV_PDF, getDepartmentId(), CVPDFDefaultSettings.PAGE_LOWER_MARGIN), PDFUtil.Alignment.BOTTOM_LEFT);
 		}
 	}
 
@@ -84,12 +84,12 @@ public class CVPDFPainter extends PDFPainterBase implements PDFOutput {
 				contentStream,
 				fontA,
 				PDFUtil.FontSize.TINY,
-				Settings.getColor(CVPDFSettingCodes.TEXT_COLOR, Bundle.CV_PDF, CVPDFDefaultSettings.TEXT_COLOR),
-				L10nUtil.getCVPDFLabel(Locales.CV_PDF, CVPDFLabelCodes.PAGE_NUMBER, "", pageNumber, totalPages),
-				Settings.getFloat(CVPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.CV_PDF, CVPDFDefaultSettings.PAGE_LEFT_MARGIN)
-						+ (pageWidth - Settings.getFloat(CVPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.CV_PDF, CVPDFDefaultSettings.PAGE_LEFT_MARGIN) - Settings.getFloat(
-								CVPDFSettingCodes.PAGE_RIGHT_MARGIN, Bundle.CV_PDF, CVPDFDefaultSettings.PAGE_RIGHT_MARGIN)),
-				Settings.getFloat(CVPDFSettingCodes.PAGE_LOWER_MARGIN, Bundle.CV_PDF, CVPDFDefaultSettings.PAGE_LOWER_MARGIN), PDFUtil.Alignment.BOTTOM_RIGHT);
+				Settings.getColor(CVPDFSettingCodes.TEXT_COLOR, Bundle.CV_PDF, getDepartmentId(), CVPDFDefaultSettings.TEXT_COLOR),
+				L10nUtil.getCVPDFLabel(Locales.CV_PDF, getDepartmentId(), CVPDFLabelCodes.PAGE_NUMBER, "", pageNumber, totalPages),
+				Settings.getFloat(CVPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.CV_PDF, getDepartmentId(), CVPDFDefaultSettings.PAGE_LEFT_MARGIN)
+						+ (pageWidth - Settings.getFloat(CVPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.CV_PDF, getDepartmentId(), CVPDFDefaultSettings.PAGE_LEFT_MARGIN) - Settings.getFloat(
+								CVPDFSettingCodes.PAGE_RIGHT_MARGIN, Bundle.CV_PDF, getDepartmentId(), CVPDFDefaultSettings.PAGE_RIGHT_MARGIN)),
+				Settings.getFloat(CVPDFSettingCodes.PAGE_LOWER_MARGIN, Bundle.CV_PDF, getDepartmentId(), CVPDFDefaultSettings.PAGE_LOWER_MARGIN), PDFUtil.Alignment.BOTTOM_RIGHT);
 		writer.closeContentStream();
 	}
 
@@ -112,7 +112,7 @@ public class CVPDFPainter extends PDFPainterBase implements PDFOutput {
 
 	@Override
 	public PageOrientation getPageOrientation() {
-		if (Settings.getBoolean(CVPDFSettingCodes.LANDSCAPE, Bundle.CV_PDF, CVPDFDefaultSettings.LANDSCAPE)) {
+		if (Settings.getBoolean(CVPDFSettingCodes.LANDSCAPE, Bundle.CV_PDF, getDepartmentId(), CVPDFDefaultSettings.LANDSCAPE)) {
 			return PageOrientation.LANDSCAPE;
 		} else {
 			return PageOrientation.PORTRAIT;
@@ -124,12 +124,8 @@ public class CVPDFPainter extends PDFPainterBase implements PDFOutput {
 	}
 
 	@Override
-	public String getTemplateFileName() throws Exception {
-		String key = L10nUtil.getDepartmentL10nKey(CVPDFSettingCodes.TEMPLATE_FILE_NAME, cursor.getStaff());
-		if (Settings.containsKey(key, Bundle.CV_PDF)) {
-			return Settings.getPDFTemplateFilename(key, Bundle.CV_PDF, null);
-		}
-		return Settings.getPDFTemplateFilename(CVPDFSettingCodes.TEMPLATE_FILE_NAME, Bundle.CV_PDF, null);
+	public PDFTemplate getTemplate() throws Exception {
+		return Settings.getPDFTemplate(CVPDFSettingCodes.TEMPLATE_FILE_NAME, Bundle.CV_PDF, getDepartmentId(), null);
 	}
 
 	@Override
@@ -170,7 +166,7 @@ public class CVPDFPainter extends PDFPainterBase implements PDFOutput {
 		if (blockIndex > 0 && BlockType.HEAD.equals(block.getType())) {
 			return false;
 		} else {
-			return (cursor.getBlockY() - block.getHeight(cursor)) > Settings.getFloat(CVPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.CV_PDF,
+			return (cursor.getBlockY() - block.getHeight(cursor)) > Settings.getFloat(CVPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.CV_PDF, getDepartmentId(),
 					CVPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
 		}
 	}
@@ -186,8 +182,8 @@ public class CVPDFPainter extends PDFPainterBase implements PDFOutput {
 				CvPositionPDFVO cvPosition = it.next();
 				testBlock.getCvPositions().add(cvPosition);
 				if ((pageHeight
-						- Settings.getFloat(CVPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.CV_PDF, CVPDFDefaultSettings.BLOCKS_UPPER_MARGIN)
-						- testBlock.getHeight(cursor)) > Settings.getFloat(CVPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.CV_PDF,
+						- Settings.getFloat(CVPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.CV_PDF, getDepartmentId(), CVPDFDefaultSettings.BLOCKS_UPPER_MARGIN)
+						- testBlock.getHeight(cursor)) > Settings.getFloat(CVPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.CV_PDF, getDepartmentId(),
 								CVPDFDefaultSettings.BLOCKS_LOWER_MARGIN)) {
 					blockCvPositions.add(cvPosition);
 				} else {
@@ -210,7 +206,7 @@ public class CVPDFPainter extends PDFPainterBase implements PDFOutput {
 				StaffOutVO staffVO = staffIt.next();
 				blocks.add(new CVPDFBlock(staffVO, CVPDFBlock.BlockType.HEAD));
 				PDFJpeg ximage = images.get(staffVO.getId());
-				if (Settings.getBoolean(CVPDFSettingCodes.IMAGE_CENTERED, Bundle.CV_PDF, CVPDFDefaultSettings.IMAGE_CENTERED)) {
+				if (Settings.getBoolean(CVPDFSettingCodes.IMAGE_CENTERED, Bundle.CV_PDF, getDepartmentId(staffVO), CVPDFDefaultSettings.IMAGE_CENTERED)) {
 					blocks.add(new CVPDFBlock(ximage));
 					blocks.add(new CVPDFBlock(staffVO, CVPDFBlock.BlockType.FULL_NAME));
 					blocks.add(new CVPDFBlock(staffVO, CVPDFBlock.BlockType.DATE_OF_BIRTH));
@@ -261,10 +257,10 @@ public class CVPDFPainter extends PDFPainterBase implements PDFOutput {
 		blockIndex = 0;
 		pageWidth = DEFAULT_PAGE_SIZE.getWidth();
 		pageHeight = DEFAULT_PAGE_SIZE.getHeight();
-		cursor.setBlockY(pageHeight - Settings.getFloat(CVPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.CV_PDF, CVPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
-		cursor.setBlockX(Settings.getFloat(CVPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.CV_PDF, CVPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
-		cursor.setBlockWidth(pageWidth - Settings.getFloat(CVPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.CV_PDF, CVPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(CVPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.CV_PDF, CVPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+		cursor.setBlockY(pageHeight - Settings.getFloat(CVPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.CV_PDF, getDepartmentId(), CVPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
+		cursor.setBlockX(Settings.getFloat(CVPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.CV_PDF, getDepartmentId(), CVPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+		cursor.setBlockWidth(pageWidth - Settings.getFloat(CVPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.CV_PDF, getDepartmentId(), CVPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
+				- Settings.getFloat(CVPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.CV_PDF, getDepartmentId(), CVPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setStaff(null);
 		fontA = null;
 		fontB = null;
@@ -301,14 +297,14 @@ public class CVPDFPainter extends PDFPainterBase implements PDFOutput {
 	@Override
 	public void setPageHeight(float pageHeight) {
 		this.pageHeight = pageHeight;
-		cursor.setBlockY(pageHeight - Settings.getFloat(CVPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.CV_PDF, CVPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
+		cursor.setBlockY(pageHeight - Settings.getFloat(CVPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.CV_PDF, getDepartmentId(), CVPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
 	}
 
 	@Override
 	public void setPageWidth(float pageWidth) {
 		this.pageWidth = pageWidth;
-		cursor.setBlockWidth(pageWidth - Settings.getFloat(CVPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.CV_PDF, CVPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(CVPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.CV_PDF, CVPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+		cursor.setBlockWidth(pageWidth - Settings.getFloat(CVPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.CV_PDF, getDepartmentId(), CVPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
+				- Settings.getFloat(CVPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.CV_PDF, getDepartmentId(), CVPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 	}
 
 	public void setStaffVOs(Collection<StaffOutVO> staffVOs) {
@@ -318,10 +314,10 @@ public class CVPDFPainter extends PDFPainterBase implements PDFOutput {
 	@Override
 	public void startNewPage() {
 		super.startNewPage(!hasNextBlock() || BlockType.HEAD.equals(blocks.get(blockIndex).getType()));
-		cursor.setBlockY(pageHeight - Settings.getFloat(CVPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.CV_PDF, CVPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
-		cursor.setBlockX(Settings.getFloat(CVPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.CV_PDF, CVPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
-		cursor.setBlockWidth(pageWidth - Settings.getFloat(CVPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.CV_PDF, CVPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(CVPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.CV_PDF, CVPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+		cursor.setBlockY(pageHeight - Settings.getFloat(CVPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.CV_PDF, getDepartmentId(), CVPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
+		cursor.setBlockX(Settings.getFloat(CVPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.CV_PDF, getDepartmentId(), CVPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+		cursor.setBlockWidth(pageWidth - Settings.getFloat(CVPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.CV_PDF, getDepartmentId(), CVPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
+				- Settings.getFloat(CVPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.CV_PDF, getDepartmentId(), CVPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 	}
 
 	@Override
@@ -330,6 +326,7 @@ public class CVPDFPainter extends PDFPainterBase implements PDFOutput {
 		if (BlockType.HEAD.equals(block.getType())) {
 			cursor.setStaff(block.getStaff());
 		}
+		setDepartmentId(getDepartmentId(cursor.getStaff()));
 	}
 
 	protected void updateCvPDFVO() {

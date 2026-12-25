@@ -1273,6 +1273,18 @@
 			name="transactionManager"
 			ref="transactionManager" />
 	</bean>
+	<!-- the files of a department that its settings name ("file:..." instead of a path of the server): -->
+	<bean
+		id="departmentFiles"
+		class="org.phoenixctms.ctsms.util.DepartmentFiles"
+		init-method="init">
+		<property
+			name="fileDao"
+			ref="fileDao" />
+		<property
+			name="bundleTextDao"
+			ref="bundleTextDao" />
+	</bean>
 	<!-- updates the credential secrets (CTSMS_SECRETS) after a password change: -->
 	<bean
 		id="credentialSecretRefresh"

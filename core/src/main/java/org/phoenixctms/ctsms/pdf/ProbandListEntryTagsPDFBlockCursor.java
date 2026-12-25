@@ -15,6 +15,11 @@ public class ProbandListEntryTagsPDFBlockCursor extends PDFBlockCursor implement
 		clearBlocks();
 	}
 
+	@Override
+	public Long getDepartmentId() {
+		return painter.getDepartmentId();
+	}
+
 	public void clearBlocks() {
 		this.listEntryBlock = null;
 	}

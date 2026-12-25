@@ -128,14 +128,14 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 				contentStream,
 				fontA,
 				PDFUtil.FontSize.TINY,
-				Settings.getColor(InquiriesPDFSettingCodes.TEXT_COLOR, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.TEXT_COLOR),
-				L10nUtil.getInquiriesPDFLabel(Locales.INQUIRIES_PDF, EcrfPDFLabelCodes.PAGE_NUMBER, "", pageNumber, totalPages),
-				Settings.getFloat(InquiriesPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.PAGE_LEFT_MARGIN)
-						+ (pageWidth - Settings.getFloat(InquiriesPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.PAGE_LEFT_MARGIN) - Settings
+				Settings.getColor(InquiriesPDFSettingCodes.TEXT_COLOR, Bundle.INQUIRIES_PDF, getDepartmentId(), InquiriesPDFDefaultSettings.TEXT_COLOR),
+				L10nUtil.getInquiriesPDFLabel(Locales.INQUIRIES_PDF, getDepartmentId(), EcrfPDFLabelCodes.PAGE_NUMBER, "", pageNumber, totalPages),
+				Settings.getFloat(InquiriesPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.INQUIRIES_PDF, getDepartmentId(), InquiriesPDFDefaultSettings.PAGE_LEFT_MARGIN)
+						+ (pageWidth - Settings.getFloat(InquiriesPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.INQUIRIES_PDF, getDepartmentId(), InquiriesPDFDefaultSettings.PAGE_LEFT_MARGIN) - Settings
 								.getFloat(
-										InquiriesPDFSettingCodes.PAGE_RIGHT_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.PAGE_RIGHT_MARGIN))
+										InquiriesPDFSettingCodes.PAGE_RIGHT_MARGIN, Bundle.INQUIRIES_PDF, getDepartmentId(), InquiriesPDFDefaultSettings.PAGE_RIGHT_MARGIN))
 								/ 2.0f,
-				Settings.getFloat(InquiriesPDFSettingCodes.PAGE_LOWER_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.PAGE_LOWER_MARGIN),
+				Settings.getFloat(InquiriesPDFSettingCodes.PAGE_LOWER_MARGIN, Bundle.INQUIRIES_PDF, getDepartmentId(), InquiriesPDFDefaultSettings.PAGE_LOWER_MARGIN),
 				PDFUtil.Alignment.BOTTOM_CENTER);
 		writer.closeContentStream();
 	}
@@ -175,7 +175,7 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 
 	@Override
 	public PageOrientation getPageOrientation() {
-		if (Settings.getBoolean(InquiriesPDFSettingCodes.LANDSCAPE, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.LANDSCAPE)) {
+		if (Settings.getBoolean(InquiriesPDFSettingCodes.LANDSCAPE, Bundle.INQUIRIES_PDF, getDepartmentId(), InquiriesPDFDefaultSettings.LANDSCAPE)) {
 			return PageOrientation.LANDSCAPE;
 		} else {
 			return PageOrientation.PORTRAIT;
@@ -220,12 +220,8 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 	}
 
 	@Override
-	public String getTemplateFileName() throws Exception {
-		String key = L10nUtil.getDepartmentL10nKey(InquiriesPDFSettingCodes.TEMPLATE_FILE_NAME, cursor.getTrial());
-		if (Settings.containsKey(key, Bundle.INQUIRIES_PDF)) {
-			return Settings.getPDFTemplateFilename(key, Bundle.INQUIRIES_PDF, null);
-		}
-		return Settings.getPDFTemplateFilename(InquiriesPDFSettingCodes.TEMPLATE_FILE_NAME, Bundle.INQUIRIES_PDF, null);
+	public PDFTemplate getTemplate() throws Exception {
+		return Settings.getPDFTemplate(InquiriesPDFSettingCodes.TEMPLATE_FILE_NAME, Bundle.INQUIRIES_PDF, getDepartmentId(), null);
 	}
 
 	@Override
@@ -309,7 +305,7 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 			} else if (BlockType.END_OF_CATEGORY.equals(block.getType())) {
 				return true;
 			}
-			return (cursor.getBlockY() - height) > Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.INQUIRIES_PDF,
+			return (cursor.getBlockY() - height) > Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.INQUIRIES_PDF, getDepartmentId(),
 					InquiriesPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
 		}
 	}
@@ -325,8 +321,8 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 	 * The height available for a field block on an empty page, below the headers drawPageBreakNewPage repeats.
 	 */
 	private float getEmptyPageCapacity() throws Exception {
-		float pageCapacity = pageHeight - Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_UPPER_MARGIN)
-				- Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
+		float pageCapacity = pageHeight - Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.INQUIRIES_PDF, getDepartmentId(), InquiriesPDFDefaultSettings.BLOCKS_UPPER_MARGIN)
+				- Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.INQUIRIES_PDF, getDepartmentId(), InquiriesPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
 		InquiriesPDFBlock[] headers = new InquiriesPDFBlock[] { cursor.getProbandTrialBlock(), cursor.getCategoryBlock() };
 		for (int i = 0; i < headers.length; i++) {
 			if (headers[i] != null) {
@@ -358,7 +354,7 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 		if (count - block.getPartFrom() < 2) {
 			return;
 		}
-		float lowerMargin = Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
+		float lowerMargin = Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.INQUIRIES_PDF, getDepartmentId(), InquiriesPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
 		Integer end = InputFieldPDFBlock.getSplitPartEnd(block.getPartFrom(), count, cursor.getBlockY() - lowerMargin, getEmptyPageCapacity(),
 				(from, to) -> block.getPart(from, to).getHeight(cursor));
 		if (end != null) {
@@ -583,10 +579,10 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 		blockIndex = 0;
 		pageWidth = DEFAULT_PAGE_SIZE.getWidth();
 		pageHeight = DEFAULT_PAGE_SIZE.getHeight();
-		cursor.setBlockY(pageHeight - Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
-		cursor.setBlockX(Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
-		cursor.setBlockWidth(pageWidth - Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+		cursor.setBlockY(pageHeight - Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.INQUIRIES_PDF, getDepartmentId(), InquiriesPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
+		cursor.setBlockX(Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.INQUIRIES_PDF, getDepartmentId(), InquiriesPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+		cursor.setBlockWidth(pageWidth - Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.INQUIRIES_PDF, getDepartmentId(), InquiriesPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
+				- Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.INQUIRIES_PDF, getDepartmentId(), InquiriesPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.clearBlocks();
 		cursor.setProband(null);
 		cursor.setTrial(null);
@@ -633,15 +629,15 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 	@Override
 	public void setPageHeight(float pageHeight) {
 		this.pageHeight = pageHeight;
-		cursor.setBlockY(pageHeight - Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
+		cursor.setBlockY(pageHeight - Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.INQUIRIES_PDF, getDepartmentId(), InquiriesPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
 		cursor.setCategoryY(cursor.getBlockY());
 	}
 
 	@Override
 	public void setPageWidth(float pageWidth) {
 		this.pageWidth = pageWidth;
-		cursor.setBlockWidth(pageWidth - Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+		cursor.setBlockWidth(pageWidth - Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.INQUIRIES_PDF, getDepartmentId(), InquiriesPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
+				- Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.INQUIRIES_PDF, getDepartmentId(), InquiriesPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 	}
 
 	public void setProbandVOs(Collection<ProbandOutVO> probandVOs) {
@@ -663,10 +659,10 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 	@Override
 	public void startNewPage() {
 		super.startNewPage(!hasNextBlock() || BlockType.NEW_PROBAND_TRIAL.equals(blocks.get(blockIndex).getType()));
-		cursor.setBlockY(pageHeight - Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
-		cursor.setBlockX(Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
-		cursor.setBlockWidth(pageWidth - Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.INQUIRIES_PDF, InquiriesPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+		cursor.setBlockY(pageHeight - Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.INQUIRIES_PDF, getDepartmentId(), InquiriesPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
+		cursor.setBlockX(Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.INQUIRIES_PDF, getDepartmentId(), InquiriesPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+		cursor.setBlockWidth(pageWidth - Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.INQUIRIES_PDF, getDepartmentId(), InquiriesPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
+				- Settings.getFloat(InquiriesPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.INQUIRIES_PDF, getDepartmentId(), InquiriesPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setCategoryY(cursor.getBlockY());
 	}
 
@@ -677,6 +673,7 @@ public class InquiriesPDFPainter extends PDFPainterBase implements PDFOutput {
 			cursor.setProband(block.getProband());
 			cursor.setTrial(block.getTrial());
 		}
+		setDepartmentId(getDepartmentId(cursor.getTrial()));
 	}
 
 	protected void updateInquiriesPDFVO() {

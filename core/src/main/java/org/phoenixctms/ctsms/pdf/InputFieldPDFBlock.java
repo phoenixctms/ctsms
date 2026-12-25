@@ -171,12 +171,12 @@ public abstract class InputFieldPDFBlock {
 			case SELECT_MANY_V:
 				return inputField.getSelectionSetValues().size();
 			case SKETCH:
-				return getRenderSketchImages() ? 0 : inputField.getSelectionSetValues().size();
+				return getRenderSketchImages(cursor.getDepartmentId()) ? 0 : inputField.getSelectionSetValues().size();
 			case AUTOCOMPLETE:
 			case SINGLE_LINE_TEXT:
 			case MULTI_LINE_TEXT:
-				return PDFUtil.wrapText(cursor.getFontB(), PDFUtil.FontSize.MEDIUM, getTextValue(blank),
-						getTextValueWidth(cursor.getBlockIndentedX() + getXFieldColumnIndent() + getXFrameIndent(), cursor)).size();
+				return PDFUtil.wrapText(cursor.getFontB(), PDFUtil.FontSize.MEDIUM, getTextValue(cursor.getDepartmentId(), blank),
+						getTextValueWidth(cursor.getBlockIndentedX() + getXFieldColumnIndent(cursor.getDepartmentId()) + getXFrameIndent(cursor.getDepartmentId()), cursor)).size();
 			default:
 				return 0;
 		}
@@ -184,9 +184,9 @@ public abstract class InputFieldPDFBlock {
 
 	protected abstract boolean getBooleanValue();
 
-	private boolean getBooleanValue(boolean preset) {
+	private boolean getBooleanValue(Long departmentId, boolean preset) {
 		if (preset) {
-			if (isShowPresetValues()) {
+			if (isShowPresetValues(departmentId)) {
 				return inputField.getBooleanPreset();
 			} else {
 				return false;
@@ -200,9 +200,9 @@ public abstract class InputFieldPDFBlock {
 
 	protected abstract Date getDateValue();
 
-	private Date getDateValue(boolean preset) {
+	private Date getDateValue(Long departmentId, boolean preset) {
 		if (preset) {
-			if (isShowPresetValues()) {
+			if (isShowPresetValues(departmentId)) {
 				return inputField.getDatePreset();
 			} else {
 				return null;
@@ -212,13 +212,13 @@ public abstract class InputFieldPDFBlock {
 		}
 	}
 
-	protected abstract SimpleDateFormat getDateValueFormat(boolean isUserTimeZone);
+	protected abstract SimpleDateFormat getDateValueFormat(Long departmentId, boolean isUserTimeZone);
 
-	protected abstract String getDateValueFormatPattern();
+	protected abstract String getDateValueFormatPattern(Long departmentId);
 
-	protected abstract String getDecimalSeparator();
+	protected abstract String getDecimalSeparator(Long departmentId);
 
-	protected abstract float getFieldFrameLineWidth();
+	protected abstract float getFieldFrameLineWidth(Long departmentId);
 
 	protected String getFileName() {
 		return null;
@@ -228,12 +228,12 @@ public abstract class InputFieldPDFBlock {
 		return null;
 	}
 
-	private String getFileValueString() {
+	private String getFileValueString(Long departmentId) {
 		String fileName = getFileName();
 		if (fileName != null) {
 			Long fileSize = getFileSize();
 			if (fileSize != null) {
-				return fileName + " (" + CommonUtil.humanReadableByteCount(fileSize, getDecimalSeparator()) + ")";
+				return fileName + " (" + CommonUtil.humanReadableByteCount(fileSize, getDecimalSeparator(departmentId)) + ")";
 			}
 			return fileName;
 		}
@@ -242,9 +242,9 @@ public abstract class InputFieldPDFBlock {
 
 	protected abstract Double getFloatValue();
 
-	private Double getFloatValue(boolean preset) {
+	private Double getFloatValue(Long departmentId, boolean preset) {
 		if (preset) {
-			if (isShowPresetValues()) {
+			if (isShowPresetValues(departmentId)) {
 				return inputField.getFloatPreset();
 			} else {
 				return null;
@@ -254,14 +254,14 @@ public abstract class InputFieldPDFBlock {
 		}
 	}
 
-	protected abstract DecimalFormat getFloatValueFormat();
+	protected abstract DecimalFormat getFloatValueFormat(Long departmentId);
 
-	protected abstract String getFloatValueFormatPattern();
+	protected abstract String getFloatValueFormatPattern(Long departmentId);
 
-	private String getFloatValuePattern() {
+	private String getFloatValuePattern(Long departmentId) {
 		Integer precision = inputField.getFloatPrecision();
 		if (precision == null) {
-			return getFloatValueFormatPattern();
+			return getFloatValueFormatPattern(departmentId);
 		}
 		StringBuilder sb = new StringBuilder("#");
 		for (int i = 0; i < precision; i++) {
@@ -270,11 +270,11 @@ public abstract class InputFieldPDFBlock {
 		return sb.toString();
 	}
 
-	protected abstract Color getFrameColor();
+	protected abstract Color getFrameColor(Long departmentId);
 
-	protected abstract Float getHorizontalSelectionItemWidth();
+	protected abstract Float getHorizontalSelectionItemWidth(Long departmentId);
 
-	private String getInputFieldTopComment() {
+	private String getInputFieldTopComment(Long departmentId) {
 		String comment;
 		if (inputField.getLocalized()) {
 			comment = CommonUtil.isEmptyString(inputField.getTopCommentL10nKey()) ? "" : L10nUtil.getInputFieldComment(getLabelLocale(), inputField.getTopCommentL10nKey());
@@ -284,12 +284,12 @@ public abstract class InputFieldPDFBlock {
 		if (comment == null) {
 			comment = "";
 		}
-		return getInputFieldTopCommentLabel(comment);
+		return getInputFieldTopCommentLabel(departmentId, comment);
 	}
 
-	protected abstract String getInputFieldTopCommentLabel(String comment);
+	protected abstract String getInputFieldTopCommentLabel(Long departmentId, String comment);
 
-	private String getInputFieldBottomComment() {
+	private String getInputFieldBottomComment(Long departmentId) {
 		String comment;
 		if (inputField.getLocalized()) {
 			comment = CommonUtil.isEmptyString(inputField.getBottomCommentL10nKey()) ? ""
@@ -300,26 +300,26 @@ public abstract class InputFieldPDFBlock {
 		if (comment == null) {
 			comment = "";
 		}
-		return getInputFieldBottomCommentLabel(comment);
+		return getInputFieldBottomCommentLabel(departmentId, comment);
 	}
 
-	protected abstract String getInputFieldBottomCommentLabel(String comment);
+	protected abstract String getInputFieldBottomCommentLabel(Long departmentId, String comment);
 
-	private String getInputFieldName() {
+	private String getInputFieldName(Long departmentId) {
 		String name;
 		if (inputField.getLocalized()) {
 			name = CommonUtil.isEmptyString(inputField.getNameL10nKey()) ? "" : L10nUtil.getInputFieldName(getLabelLocale(), inputField.getNameL10nKey());
 		} else {
 			name = inputField.getNameL10nKey();
 		}
-		return getInputFieldNameLabel(name, Long.toString(getPosition()));
+		return getInputFieldNameLabel(departmentId, name, Long.toString(getPosition()));
 	}
 
-	protected abstract String getInputFieldNameLabel(String name, String position);
+	protected abstract String getInputFieldNameLabel(Long departmentId, String name, String position);
 
 	protected abstract String getTitleL10nKey();
 
-	protected String getInputFieldTitle() {
+	protected String getInputFieldTitle(Long departmentId) {
 		String title;
 		if (inputField.getLocalized()) {
 			// an empty key (e.g. no title of its own for the eCRF field) has no text, so the input field's title is used:
@@ -338,17 +338,17 @@ public abstract class InputFieldPDFBlock {
 			title = "";
 		}
 		if (isOptional()) {
-			return getInputFieldTitleOptionalLabel(title, Long.toString(getPosition()));
+			return getInputFieldTitleOptionalLabel(departmentId, title, Long.toString(getPosition()));
 		} else {
-			return getInputFieldTitleLabel(title, Long.toString(getPosition()));
+			return getInputFieldTitleLabel(departmentId, title, Long.toString(getPosition()));
 		}
 	}
 
-	protected abstract String getInputFieldTitleLabel(String position, String title);
+	protected abstract String getInputFieldTitleLabel(Long departmentId, String position, String title);
 
-	protected abstract String getInputFieldTitleOptionalLabel(String position, String title);
+	protected abstract String getInputFieldTitleOptionalLabel(Long departmentId, String position, String title);
 
-	private String getInputFieldValidationErrorMessage() {
+	private String getInputFieldValidationErrorMessage(Long departmentId) {
 		String validationErrorMessage;
 		if (inputField.getLocalized()) {
 			validationErrorMessage = CommonUtil.isEmptyString(inputField.getValidationErrorMsgL10nKey()) ? ""
@@ -375,22 +375,22 @@ public abstract class InputFieldPDFBlock {
 				}
 			}
 		}
-		return getInputFieldValidationErrorMessageLabel(messages.toString());
+		return getInputFieldValidationErrorMessageLabel(departmentId, messages.toString());
 	}
 
-	protected abstract String getInputFieldValidationErrorMessageLabel(String validationErrorMessage);
+	protected abstract String getInputFieldValidationErrorMessageLabel(Long departmentId, String validationErrorMessage);
 
-	protected abstract DecimalFormat getIntegerValueFormat();
+	protected abstract DecimalFormat getIntegerValueFormat(Long departmentId);
 
-	protected abstract String getIntegerValueFormatPattern();
+	protected abstract String getIntegerValueFormatPattern(Long departmentId);
 
 	protected abstract Locales getLabelLocale();
 
 	protected abstract Long getLongValue();
 
-	private Long getLongValue(boolean preset) {
+	private Long getLongValue(Long departmentId, boolean preset) {
 		if (preset) {
-			if (isShowPresetValues()) {
+			if (isShowPresetValues(departmentId)) {
 				return inputField.getLongPreset();
 			} else {
 				return null;
@@ -400,9 +400,9 @@ public abstract class InputFieldPDFBlock {
 		}
 	}
 
-	protected abstract String getModifiedLabel(String modifiedUser, String modifiedTimestamp);
+	protected abstract String getModifiedLabel(Long departmentId, String modifiedUser, String modifiedTimestamp);
 
-	protected String getModifiedLabel(UserOutVO modifiedUser, Date modifiedTimestamp) {
+	protected String getModifiedLabel(Long departmentId, UserOutVO modifiedUser, Date modifiedTimestamp) {
 		if (modifiedUser != null && modifiedTimestamp != null) {
 			StaffOutVO identity = modifiedUser.getIdentity();
 			String user;
@@ -411,24 +411,24 @@ public abstract class InputFieldPDFBlock {
 			} else {
 				user = modifiedUser.getName();
 			}
-			return getModifiedLabel(user, getModifiedTimestampFormat().format(modifiedTimestamp));
+			return getModifiedLabel(departmentId, user, getModifiedTimestampFormat(departmentId).format(modifiedTimestamp));
 		}
 		return "";
 	}
 
 	protected abstract Date getModifiedTimestamp();
 
-	protected abstract SimpleDateFormat getModifiedTimestampFormat();
+	protected abstract SimpleDateFormat getModifiedTimestampFormat(Long departmentId);
 
 	protected abstract UserOutVO getModifiedUser();
 
-	protected abstract float getMultiLineTextMinHeight();
+	protected abstract float getMultiLineTextMinHeight(Long departmentId);
 
 	protected abstract long getPosition();
 
-	protected abstract Color getPresetTextColor();
+	protected abstract Color getPresetTextColor(Long departmentId);
 
-	protected abstract boolean getRenderSketchImages();
+	protected abstract boolean getRenderSketchImages(Long departmentId);
 
 	private final boolean getDateTimeUserTimeZone() {
 		return inputField.getUserTimeZone();
@@ -442,9 +442,9 @@ public abstract class InputFieldPDFBlock {
 		return false;
 	}
 
-	protected abstract String getSelectionSetValueLabel(String name, String value);
+	protected abstract String getSelectionSetValueLabel(Long departmentId, String name, String value);
 
-	private Map<Long, String> getSelectionSetValueMap() {
+	private Map<Long, String> getSelectionSetValueMap(Long departmentId) {
 		Collection<InputFieldSelectionSetValueOutVO> selectionSetValues = inputField.getSelectionSetValues();
 		LinkedHashMap<Long, String> result = new LinkedHashMap<Long, String>(selectionSetValues.size());
 		Iterator<InputFieldSelectionSetValueOutVO> it = selectionSetValues.iterator();
@@ -456,13 +456,13 @@ public abstract class InputFieldPDFBlock {
 			} else {
 				name = selectionValue.getName();
 			}
-			result.put(selectionValue.getId(), getSelectionSetValueLabel(name, selectionValue.getValue()));
+			result.put(selectionValue.getId(), getSelectionSetValueLabel(departmentId, name, selectionValue.getValue()));
 		}
 		return result;
 	}
 
-	private Set<Long> getSelectionValueIds(boolean preset) {
-		Collection<InputFieldSelectionSetValueOutVO> selectionValues = getSelectionValues(preset);
+	private Set<Long> getSelectionValueIds(Long departmentId, boolean preset) {
+		Collection<InputFieldSelectionSetValueOutVO> selectionValues = getSelectionValues(departmentId, preset);
 		HashSet<Long> result = new HashSet<Long>(selectionValues.size());
 		Iterator<InputFieldSelectionSetValueOutVO> it = selectionValues.iterator();
 		while (it.hasNext()) {
@@ -473,9 +473,9 @@ public abstract class InputFieldPDFBlock {
 
 	protected abstract Collection<InputFieldSelectionSetValueOutVO> getSelectionValues();
 
-	private Collection<InputFieldSelectionSetValueOutVO> getSelectionValues(boolean preset) {
+	private Collection<InputFieldSelectionSetValueOutVO> getSelectionValues(Long departmentId, boolean preset) {
 		if (preset) {
-			if (isShowPresetValues()) {
+			if (isShowPresetValues(departmentId)) {
 				Collection<InputFieldSelectionSetValueOutVO> selectionSetValues = inputField.getSelectionSetValues();
 				ArrayList<InputFieldSelectionSetValueOutVO> result = new ArrayList<InputFieldSelectionSetValueOutVO>(selectionSetValues.size());
 				Iterator<InputFieldSelectionSetValueOutVO> it = selectionSetValues.iterator();
@@ -494,13 +494,13 @@ public abstract class InputFieldPDFBlock {
 		}
 	}
 
-	protected abstract Color getTextColor();
+	protected abstract Color getTextColor(Long departmentId);
 
 	protected abstract String getTextValue();
 
-	private String getTextValue(boolean preset) {
+	private String getTextValue(Long departmentId, boolean preset) {
 		if (preset) {
-			if (isShowPresetValues()) {
+			if (isShowPresetValues(departmentId)) {
 				if (InputFieldType.AUTOCOMPLETE.equals(inputField.getFieldType().getType())) {
 					return inputField.getTextPreset();
 				} else {
@@ -564,8 +564,8 @@ public abstract class InputFieldPDFBlock {
 		return sb.toString();
 	}
 
-	private float getUnitIndent() {
-		return 3.0f * getXValueFrameIndent();
+	private float getUnitIndent(Long departmentId) {
+		return 3.0f * getXValueFrameIndent(departmentId);
 	}
 
 	/**
@@ -576,8 +576,8 @@ public abstract class InputFieldPDFBlock {
 		if (CommonUtil.isEmptyString(unitText)) {
 			return 0.0f;
 		}
-		float width = cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - x - getXFrameIndent();
-		return Math.min(PDFUtil.getStringWidth(unitText, cursor.getFontA(), PDFUtil.FontSize.MEDIUM) + getUnitIndent() + 1.0f, width / 2.0f);
+		float width = cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - x - getXFrameIndent(cursor.getDepartmentId());
+		return Math.min(PDFUtil.getStringWidth(unitText, cursor.getFontA(), PDFUtil.FontSize.MEDIUM) + getUnitIndent(cursor.getDepartmentId()) + 1.0f, width / 2.0f);
 	}
 
 	/**
@@ -592,19 +592,19 @@ public abstract class InputFieldPDFBlock {
 				contentStream,
 				cursor.getFontA(),
 				PDFUtil.FontSize.MEDIUM,
-				getTextColor(),
+				getTextColor(cursor.getDepartmentId()),
 				unitText,
-				x + getUnitIndent(),
+				x + getUnitIndent(cursor.getDepartmentId()),
 				y,
 				PDFUtil.Alignment.TOP_LEFT,
-				cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - x - getUnitIndent() - getXFrameIndent());
+				cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - x - getUnitIndent(cursor.getDepartmentId()) - getXFrameIndent(cursor.getDepartmentId()));
 	}
 
 	protected abstract Date getTimestampValue();
 
-	private Date getTimestampValue(boolean preset) {
+	private Date getTimestampValue(Long departmentId, boolean preset) {
 		if (preset) {
-			if (isShowPresetValues()) {
+			if (isShowPresetValues(departmentId)) {
 				return inputField.getTimestampPreset();
 			} else {
 				return null;
@@ -614,15 +614,15 @@ public abstract class InputFieldPDFBlock {
 		}
 	}
 
-	protected abstract SimpleDateFormat getTimestampValueFormat(boolean isUserTimeZone);
+	protected abstract SimpleDateFormat getTimestampValueFormat(Long departmentId, boolean isUserTimeZone);
 
-	protected abstract String getTimestampValueFormatPattern();
+	protected abstract String getTimestampValueFormatPattern(Long departmentId);
 
 	protected abstract Date getTimeValue();
 
-	private Date getTimeValue(boolean preset) {
+	private Date getTimeValue(Long departmentId, boolean preset) {
 		if (preset) {
-			if (isShowPresetValues()) {
+			if (isShowPresetValues(departmentId)) {
 				return inputField.getTimePreset();
 			} else {
 				return null;
@@ -632,48 +632,48 @@ public abstract class InputFieldPDFBlock {
 		}
 	}
 
-	protected abstract SimpleDateFormat getTimeValueFormat(boolean isUserTimeZone);
+	protected abstract SimpleDateFormat getTimeValueFormat(Long departmentId, boolean isUserTimeZone);
 
-	protected abstract String getTimeValueFormatPattern();
+	protected abstract String getTimeValueFormatPattern(Long departmentId);
 
-	protected abstract Color getValidationErrorMessageTextColor();
+	protected abstract Color getValidationErrorMessageTextColor(Long departmentId);
 
-	protected abstract float getValueFrameLineWidth();
+	protected abstract float getValueFrameLineWidth(Long departmentId);
 
-	protected abstract float getXFieldColumnIndent();
+	protected abstract float getXFieldColumnIndent(Long departmentId);
 
-	protected abstract float getXFrameIndent();
+	protected abstract float getXFrameIndent(Long departmentId);
 
-	protected abstract float getXSelectionItemImageLabelOffset();
+	protected abstract float getXSelectionItemImageLabelOffset(Long departmentId);
 
-	protected abstract float getXSelectionItemIndent();
+	protected abstract float getXSelectionItemIndent(Long departmentId);
 
-	protected abstract float getXValueFrameIndent();
+	protected abstract float getXValueFrameIndent(Long departmentId);
 
-	protected abstract float getYFrameIndent();
+	protected abstract float getYFrameIndent(Long departmentId);
 
-	protected abstract float getYSelectionItemImageLabelOffset();
+	protected abstract float getYSelectionItemImageLabelOffset(Long departmentId);
 
-	protected abstract float getYSelectionItemIndent();
+	protected abstract float getYSelectionItemIndent(Long departmentId);
 
-	protected abstract float getYValueFrameIndent();
+	protected abstract float getYValueFrameIndent(Long departmentId);
 
 	protected abstract boolean isDisabled();
 
-	protected abstract boolean isInputFieldLongTitle();
+	protected abstract boolean isInputFieldLongTitle(Long departmentId);
 
 	protected abstract boolean isOptional();
 
 	protected abstract boolean isPreset();
 
-	protected abstract boolean isShowModifiedLabel();
+	protected abstract boolean isShowModifiedLabel(Long departmentId);
 
-	protected abstract boolean isShowPresetValues();
+	protected abstract boolean isShowPresetValues(Long departmentId);
 
 	private float renderBooleanValue(float x, float y, PDPageContentStream contentStream, InputFieldPDFBlockCursor cursor) throws Exception {
 		boolean isPresetColor = isPreset() || blank;
 		PDFJpeg ximage;
-		if (getBooleanValue(blank)) {
+		if (getBooleanValue(cursor.getDepartmentId(), blank)) {
 			ximage = isPresetColor ? cursor.getCheckboxCheckedPresetImage() : cursor.getCheckboxCheckedImage();
 		} else {
 			ximage = cursor.getCheckboxUncheckedImage();
@@ -687,19 +687,19 @@ public abstract class InputFieldPDFBlock {
 			return 0.0f;
 		}
 		float y1 = y;
-		String inputFieldTopComment = getInputFieldTopComment();
+		String inputFieldTopComment = getInputFieldTopComment(cursor.getDepartmentId());
 		if (!CommonUtil.isEmptyString(inputFieldTopComment)) {
 			y1 -= PDFUtil.renderMultilineText(
 					contentStream,
 					cursor.getFontC(),
 					PDFUtil.FontSize.SMALL,
-					getTextColor(),
+					getTextColor(cursor.getDepartmentId()),
 					inputFieldTopComment,
-					x + getXFrameIndent(),
+					x + getXFrameIndent(cursor.getDepartmentId()),
 					y1,
 					PDFUtil.Alignment.TOP_LEFT,
-					cursor.getBlockIndentedWidth() - 2.0f * getXFrameIndent());
-			y1 -= getYFrameIndent();
+					cursor.getBlockIndentedWidth() - 2.0f * getXFrameIndent(cursor.getDepartmentId()));
+			y1 -= getYFrameIndent(cursor.getDepartmentId());
 		}
 		return y - y1;
 	}
@@ -710,34 +710,34 @@ public abstract class InputFieldPDFBlock {
 		}
 		float y1 = y;
 		if (blank) {
-			String validationErrorMessage = getInputFieldValidationErrorMessage();
+			String validationErrorMessage = getInputFieldValidationErrorMessage(cursor.getDepartmentId());
 			if (!CommonUtil.isEmptyString(validationErrorMessage)) {
 				y1 -= PDFUtil.renderMultilineText(
 						contentStream,
 						cursor.getFontA(),
 						PDFUtil.FontSize.SMALL,
-						getValidationErrorMessageTextColor(),
+						getValidationErrorMessageTextColor(cursor.getDepartmentId()),
 						validationErrorMessage,
-						x + cursor.getBlockIndentedWidth() - getXFrameIndent(),
+						x + cursor.getBlockIndentedWidth() - getXFrameIndent(cursor.getDepartmentId()),
 						y1,
 						PDFUtil.Alignment.TOP_RIGHT,
-						cursor.getBlockIndentedWidth() - 2.0f * getXFrameIndent());
-				y1 -= getYFrameIndent();
+						cursor.getBlockIndentedWidth() - 2.0f * getXFrameIndent(cursor.getDepartmentId()));
+				y1 -= getYFrameIndent(cursor.getDepartmentId());
 			}
 		}
-		String inputFieldBottomComment = getInputFieldBottomComment();
+		String inputFieldBottomComment = getInputFieldBottomComment(cursor.getDepartmentId());
 		if (!CommonUtil.isEmptyString(inputFieldBottomComment)) {
 			y1 -= PDFUtil.renderMultilineText(
 					contentStream,
 					cursor.getFontC(),
 					PDFUtil.FontSize.SMALL,
-					getTextColor(),
+					getTextColor(cursor.getDepartmentId()),
 					inputFieldBottomComment,
-					x + getXFrameIndent(),
+					x + getXFrameIndent(cursor.getDepartmentId()),
 					y1,
 					PDFUtil.Alignment.TOP_LEFT,
-					cursor.getBlockIndentedWidth() - 2.0f * getXFrameIndent());
-			y1 -= getYFrameIndent();
+					cursor.getBlockIndentedWidth() - 2.0f * getXFrameIndent(cursor.getDepartmentId()));
+			y1 -= getYFrameIndent(cursor.getDepartmentId());
 		}
 		String comment = getComment();
 		if (!CommonUtil.isEmptyString(comment)) {
@@ -745,27 +745,27 @@ public abstract class InputFieldPDFBlock {
 					contentStream,
 					cursor.getFontC(),
 					PDFUtil.FontSize.SMALL,
-					getTextColor(),
+					getTextColor(cursor.getDepartmentId()),
 					comment,
-					x + getXFrameIndent(),
+					x + getXFrameIndent(cursor.getDepartmentId()),
 					y1,
 					PDFUtil.Alignment.TOP_LEFT,
-					cursor.getBlockIndentedWidth() - 2.0f * getXFrameIndent());
-			y1 -= getYFrameIndent();
+					cursor.getBlockIndentedWidth() - 2.0f * getXFrameIndent(cursor.getDepartmentId()));
+			y1 -= getYFrameIndent(cursor.getDepartmentId());
 		}
-		if (!blank && isShowModifiedLabel()) {
-			String modifiedLabel = getModifiedLabel(getModifiedUser(), getModifiedTimestamp());
+		if (!blank && isShowModifiedLabel(cursor.getDepartmentId())) {
+			String modifiedLabel = getModifiedLabel(cursor.getDepartmentId(), getModifiedUser(), getModifiedTimestamp());
 			if (!CommonUtil.isEmptyString(modifiedLabel)) {
 				y1 -= PDFUtil.renderTextLine(
 						contentStream,
 						cursor.getFontA(),
 						PDFUtil.FontSize.TINY,
-						getTextColor(),
+						getTextColor(cursor.getDepartmentId()),
 						modifiedLabel,
-						x + getXFrameIndent(),
+						x + getXFrameIndent(cursor.getDepartmentId()),
 						y1,
 						PDFUtil.Alignment.TOP_LEFT);
-				y1 -= getYFrameIndent();
+				y1 -= getYFrameIndent(cursor.getDepartmentId());
 			}
 		}
 		return y - y1;
@@ -780,75 +780,75 @@ public abstract class InputFieldPDFBlock {
 		SimpleDateFormat dateFormat;
 		switch (fieldType) {
 			case INTEGER:
-				value = getLongValue(blank);
-				numberFormat = getIntegerValueFormat();
+				value = getLongValue(cursor.getDepartmentId(), blank);
+				numberFormat = getIntegerValueFormat(cursor.getDepartmentId());
 				if (value != null) {
 					string = numberFormat.format(value);
 				} else {
-					string = (isShowPresetValues() ? getIntegerValueFormatPattern() : null);
+					string = (isShowPresetValues(cursor.getDepartmentId()) ? getIntegerValueFormatPattern(cursor.getDepartmentId()) : null);
 					isPresetColor = true;
 				}
 				width = Math.max(PDFUtil.getStringWidth(string, cursor.getFontD(), PDFUtil.FontSize.MEDIUM),
-						PDFUtil.getStringWidth(getIntegerValueFormatPattern(), cursor.getFontD(), PDFUtil.FontSize.MEDIUM));
+						PDFUtil.getStringWidth(getIntegerValueFormatPattern(cursor.getDepartmentId()), cursor.getFontD(), PDFUtil.FontSize.MEDIUM));
 				break;
 			case FLOAT:
-				value = getFloatValue(blank);
-				numberFormat = getFloatValueFormat();
+				value = getFloatValue(cursor.getDepartmentId(), blank);
+				numberFormat = getFloatValueFormat(cursor.getDepartmentId());
 				if (value != null) {
 					string = inputField.getFloatPrecision() != null ? CommonUtil.formatDouble((Double) value, inputField.getFloatPrecision(), null)
 							: numberFormat.format(new BigDecimal(value.toString()));
 				} else {
-					string = (isShowPresetValues() ? getFloatValuePattern() : null);
+					string = (isShowPresetValues(cursor.getDepartmentId()) ? getFloatValuePattern(cursor.getDepartmentId()) : null);
 					isPresetColor = true;
 				}
-				string = CommonUtil.formatDecimal(string, getDecimalSeparator());
+				string = CommonUtil.formatDecimal(string, getDecimalSeparator(cursor.getDepartmentId()));
 				width = Math.max(PDFUtil.getStringWidth(string, cursor.getFontD(), PDFUtil.FontSize.MEDIUM),
-						PDFUtil.getStringWidth(getFloatValuePattern(), cursor.getFontD(), PDFUtil.FontSize.MEDIUM));
+						PDFUtil.getStringWidth(getFloatValuePattern(cursor.getDepartmentId()), cursor.getFontD(), PDFUtil.FontSize.MEDIUM));
 				break;
 			case DATE:
-				value = getDateValue(blank);
-				dateFormat = getDateValueFormat(getDateUserTimeZone());
+				value = getDateValue(cursor.getDepartmentId(), blank);
+				dateFormat = getDateValueFormat(cursor.getDepartmentId(), getDateUserTimeZone());
 				if (value != null) {
 					string = dateFormat.format((Date) value);
 				} else {
-					string = (isShowPresetValues() ? getDateValueFormatPattern() : null);
+					string = (isShowPresetValues(cursor.getDepartmentId()) ? getDateValueFormatPattern(cursor.getDepartmentId()) : null);
 					isPresetColor = true;
 				}
 				width = Math.max(PDFUtil.getStringWidth(string, cursor.getFontD(), PDFUtil.FontSize.MEDIUM),
-						PDFUtil.getStringWidth(getDateValueFormatPattern(), cursor.getFontD(), PDFUtil.FontSize.MEDIUM));
+						PDFUtil.getStringWidth(getDateValueFormatPattern(cursor.getDepartmentId()), cursor.getFontD(), PDFUtil.FontSize.MEDIUM));
 				break;
 			case TIMESTAMP:
-				value = getTimestampValue(blank);
-				dateFormat = getTimestampValueFormat(getDateTimeUserTimeZone());
+				value = getTimestampValue(cursor.getDepartmentId(), blank);
+				dateFormat = getTimestampValueFormat(cursor.getDepartmentId(), getDateTimeUserTimeZone());
 				if (value != null) {
 					string = dateFormat.format((Date) value);
 				} else {
-					string = (isShowPresetValues() ? getTimestampValueFormatPattern() : null);
+					string = (isShowPresetValues(cursor.getDepartmentId()) ? getTimestampValueFormatPattern(cursor.getDepartmentId()) : null);
 					isPresetColor = true;
 				}
 				width = Math.max(PDFUtil.getStringWidth(string, cursor.getFontD(), PDFUtil.FontSize.MEDIUM),
-						PDFUtil.getStringWidth(getTimestampValueFormatPattern(), cursor.getFontD(), PDFUtil.FontSize.MEDIUM));
+						PDFUtil.getStringWidth(getTimestampValueFormatPattern(cursor.getDepartmentId()), cursor.getFontD(), PDFUtil.FontSize.MEDIUM));
 				break;
 			case TIME:
-				value = getTimeValue(blank);
-				dateFormat = getTimeValueFormat(getTimeUserTimeZone());
+				value = getTimeValue(cursor.getDepartmentId(), blank);
+				dateFormat = getTimeValueFormat(cursor.getDepartmentId(), getTimeUserTimeZone());
 				if (value != null) {
 					string = dateFormat.format((Date) value);
 				} else {
-					string = (isShowPresetValues() ? getTimeValueFormatPattern() : null);
+					string = (isShowPresetValues(cursor.getDepartmentId()) ? getTimeValueFormatPattern(cursor.getDepartmentId()) : null);
 					isPresetColor = true;
 				}
 				width = Math.max(PDFUtil.getStringWidth(string, cursor.getFontD(), PDFUtil.FontSize.MEDIUM),
-						PDFUtil.getStringWidth(getTimeValueFormatPattern(), cursor.getFontD(), PDFUtil.FontSize.MEDIUM));
+						PDFUtil.getStringWidth(getTimeValueFormatPattern(cursor.getDepartmentId()), cursor.getFontD(), PDFUtil.FontSize.MEDIUM));
 				break;
 			case FILE:
-				string = blank ? null : getFileValueString();
+				string = blank ? null : getFileValueString(cursor.getDepartmentId());
 				isPresetColor = false;
 				if (string != null) {
 					width = PDFUtil.getStringWidth(string, cursor.getFontD(), PDFUtil.FontSize.MEDIUM);
 				} else {
 					// no file: empty frame over the value column, like an empty text field
-					width = cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - x - getXFrameIndent();
+					width = cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - x - getXFrameIndent(cursor.getDepartmentId());
 				}
 				break;
 			default:
@@ -858,24 +858,24 @@ public abstract class InputFieldPDFBlock {
 				contentStream,
 				cursor.getFontD(),
 				PDFUtil.FontSize.MEDIUM,
-				isPresetColor ? getPresetTextColor() : getTextColor(),
+				isPresetColor ? getPresetTextColor(cursor.getDepartmentId()) : getTextColor(cursor.getDepartmentId()),
 				string,
 				x,
 				y,
 				PDFUtil.Alignment.TOP_LEFT);
-		PDFUtil.renderFrame(contentStream, getFrameColor(),
-				x - getXValueFrameIndent(),
-				y + getYValueFrameIndent(),
-				width + 2.0f * getXValueFrameIndent(),
-				height + 2.0f * getYValueFrameIndent(),
-				PDFUtil.Alignment.TOP_LEFT, getValueFrameLineWidth());
+		PDFUtil.renderFrame(contentStream, getFrameColor(cursor.getDepartmentId()),
+				x - getXValueFrameIndent(cursor.getDepartmentId()),
+				y + getYValueFrameIndent(cursor.getDepartmentId()),
+				width + 2.0f * getXValueFrameIndent(cursor.getDepartmentId()),
+				height + 2.0f * getYValueFrameIndent(cursor.getDepartmentId()),
+				PDFUtil.Alignment.TOP_LEFT, getValueFrameLineWidth(cursor.getDepartmentId()));
 		return Math.max(height, renderUnit(x + width, y, contentStream, cursor));
 	}
 
 	private void renderFrame(float height, PDPageContentStream contentStream, InputFieldPDFBlockCursor cursor) throws Exception {
-		PDFUtil.renderFrame(contentStream, getFrameColor(),
+		PDFUtil.renderFrame(contentStream, getFrameColor(cursor.getDepartmentId()),
 				cursor.getBlockIndentedX(), cursor.getBlockY(), cursor.getBlockIndentedWidth(), height,
-				PDFUtil.Alignment.TOP_LEFT, getFieldFrameLineWidth());
+				PDFUtil.Alignment.TOP_LEFT, getFieldFrameLineWidth(cursor.getDepartmentId()));
 	}
 
 	protected float renderInputFieldBlock(PDPageContentStream contentStream, InputFieldPDFBlockCursor cursor) throws Exception {
@@ -890,18 +890,18 @@ public abstract class InputFieldPDFBlock {
 			case SINGLE_LINE_TEXT:
 			case MULTI_LINE_TEXT:
 				x = cursor.getBlockIndentedX();
-				y = cursor.getBlockY() - getYFrameIndent();
+				y = cursor.getBlockY() - getYFrameIndent(cursor.getDepartmentId());
 				y -= renderTopComment(x, y, contentStream, cursor);
 				y -= renderIllustration(y, contentStream, cursor);
-				if (isInputFieldLongTitle()) {
-					y -= renderTitle(x, y, contentStream, cursor) + getYFrameIndent();
-					y -= renderTextValue(x + getXFieldColumnIndent() + getXFrameIndent(), y, fieldType, contentStream, cursor) + getYFrameIndent();
+				if (isInputFieldLongTitle(cursor.getDepartmentId())) {
+					y -= renderTitle(x, y, contentStream, cursor) + getYFrameIndent(cursor.getDepartmentId());
+					y -= renderTextValue(x + getXFieldColumnIndent(cursor.getDepartmentId()) + getXFrameIndent(cursor.getDepartmentId()), y, fieldType, contentStream, cursor) + getYFrameIndent(cursor.getDepartmentId());
 				} else {
 					y1 = y;
 					y2 = y;
 					y1 -= renderTitle(x, y1, contentStream, cursor);
-					y2 -= renderTextValue(x + getXFieldColumnIndent() + getXFrameIndent(), y2, fieldType, contentStream, cursor);
-					y = Math.min(y1, y2) - getYFrameIndent();
+					y2 -= renderTextValue(x + getXFieldColumnIndent(cursor.getDepartmentId()) + getXFrameIndent(cursor.getDepartmentId()), y2, fieldType, contentStream, cursor);
+					y = Math.min(y1, y2) - getYFrameIndent(cursor.getDepartmentId());
 				}
 				y -= renderComments(x, y, contentStream, cursor);
 				height = cursor.getBlockY() - y;
@@ -913,18 +913,18 @@ public abstract class InputFieldPDFBlock {
 			case TIMESTAMP:
 			case TIME:
 				x = cursor.getBlockIndentedX();
-				y = cursor.getBlockY() - getYFrameIndent();
+				y = cursor.getBlockY() - getYFrameIndent(cursor.getDepartmentId());
 				y -= renderTopComment(x, y, contentStream, cursor);
 				y -= renderIllustration(y, contentStream, cursor);
-				if (isInputFieldLongTitle()) {
-					y -= renderTitle(x, y, contentStream, cursor) + getYFrameIndent();
-					y -= renderFormattedValue(x + getXFieldColumnIndent() + getXFrameIndent(), y, fieldType, contentStream, cursor) + getYFrameIndent();
+				if (isInputFieldLongTitle(cursor.getDepartmentId())) {
+					y -= renderTitle(x, y, contentStream, cursor) + getYFrameIndent(cursor.getDepartmentId());
+					y -= renderFormattedValue(x + getXFieldColumnIndent(cursor.getDepartmentId()) + getXFrameIndent(cursor.getDepartmentId()), y, fieldType, contentStream, cursor) + getYFrameIndent(cursor.getDepartmentId());
 				} else {
 					y1 = y;
 					y2 = y;
 					y1 -= renderTitle(x, y1, contentStream, cursor);
-					y2 -= renderFormattedValue(x + getXFieldColumnIndent() + getXFrameIndent(), y2, fieldType, contentStream, cursor);
-					y = Math.min(y1, y2) - getYFrameIndent();
+					y2 -= renderFormattedValue(x + getXFieldColumnIndent(cursor.getDepartmentId()) + getXFrameIndent(cursor.getDepartmentId()), y2, fieldType, contentStream, cursor);
+					y = Math.min(y1, y2) - getYFrameIndent(cursor.getDepartmentId());
 				}
 				y -= renderComments(x, y, contentStream, cursor);
 				height = cursor.getBlockY() - y;
@@ -936,18 +936,18 @@ public abstract class InputFieldPDFBlock {
 			case SELECT_MANY_H:
 			case SELECT_MANY_V:
 				x = cursor.getBlockIndentedX();
-				y = cursor.getBlockY() - getYFrameIndent();
+				y = cursor.getBlockY() - getYFrameIndent(cursor.getDepartmentId());
 				y -= renderTopComment(x, y, contentStream, cursor);
 				y -= renderIllustration(y, contentStream, cursor);
-				if (isInputFieldLongTitle()) {
-					y -= renderTitle(x, y, contentStream, cursor) + getYFrameIndent();
-					y -= renderSelectionValue(x + getXFieldColumnIndent() + getXFrameIndent(), y, fieldType, contentStream, cursor) + getYFrameIndent();
+				if (isInputFieldLongTitle(cursor.getDepartmentId())) {
+					y -= renderTitle(x, y, contentStream, cursor) + getYFrameIndent(cursor.getDepartmentId());
+					y -= renderSelectionValue(x + getXFieldColumnIndent(cursor.getDepartmentId()) + getXFrameIndent(cursor.getDepartmentId()), y, fieldType, contentStream, cursor) + getYFrameIndent(cursor.getDepartmentId());
 				} else {
 					y1 = y;
 					y2 = y;
 					y1 -= renderTitle(x, y1, contentStream, cursor);
-					y2 -= renderSelectionValue(x + getXFieldColumnIndent() + getXFrameIndent(), y2, fieldType, contentStream, cursor);
-					y = Math.min(y1, y2) - getYFrameIndent();
+					y2 -= renderSelectionValue(x + getXFieldColumnIndent(cursor.getDepartmentId()) + getXFrameIndent(cursor.getDepartmentId()), y2, fieldType, contentStream, cursor);
+					y = Math.min(y1, y2) - getYFrameIndent(cursor.getDepartmentId());
 				}
 				y -= renderComments(x, y, contentStream, cursor);
 				height = cursor.getBlockY() - y;
@@ -956,29 +956,29 @@ public abstract class InputFieldPDFBlock {
 			case SELECT_MATRIX_ONE:
 			case SELECT_MATRIX_MANY:
 				x = cursor.getBlockIndentedX();
-				y = cursor.getBlockY() - getYFrameIndent();
+				y = cursor.getBlockY() - getYFrameIndent(cursor.getDepartmentId());
 				y -= renderTopComment(x, y, contentStream, cursor);
 				y -= renderIllustration(y, contentStream, cursor);
-				y -= renderTitle(x, y, contentStream, cursor) + getYFrameIndent();
-				y -= renderSelectionMatrix(x + getXFrameIndent(), y, fieldType, contentStream, cursor) + getYFrameIndent();
+				y -= renderTitle(x, y, contentStream, cursor) + getYFrameIndent(cursor.getDepartmentId());
+				y -= renderSelectionMatrix(x + getXFrameIndent(cursor.getDepartmentId()), y, fieldType, contentStream, cursor) + getYFrameIndent(cursor.getDepartmentId());
 				y -= renderComments(x, y, contentStream, cursor);
 				height = cursor.getBlockY() - y;
 				renderFrame(height, contentStream, cursor);
 				break;
 			case CHECKBOX:
 				x = cursor.getBlockIndentedX();
-				y = cursor.getBlockY() - getYFrameIndent();
+				y = cursor.getBlockY() - getYFrameIndent(cursor.getDepartmentId());
 				y -= renderTopComment(x, y, contentStream, cursor);
 				y -= renderIllustration(y, contentStream, cursor);
-				if (isInputFieldLongTitle()) {
-					y -= renderTitle(x, y, contentStream, cursor) + getYFrameIndent();
-					y -= renderBooleanValue(x + getXFieldColumnIndent() + getXFrameIndent(), y, contentStream, cursor) + getYFrameIndent();
+				if (isInputFieldLongTitle(cursor.getDepartmentId())) {
+					y -= renderTitle(x, y, contentStream, cursor) + getYFrameIndent(cursor.getDepartmentId());
+					y -= renderBooleanValue(x + getXFieldColumnIndent(cursor.getDepartmentId()) + getXFrameIndent(cursor.getDepartmentId()), y, contentStream, cursor) + getYFrameIndent(cursor.getDepartmentId());
 				} else {
 					y1 = y;
 					y2 = y;
 					y1 -= renderTitle(x, y1, contentStream, cursor);
-					y2 -= renderBooleanValue(x + getXFieldColumnIndent() + getXFrameIndent(), y2, contentStream, cursor);
-					y = Math.min(y1, y2) - getYFrameIndent();
+					y2 -= renderBooleanValue(x + getXFieldColumnIndent(cursor.getDepartmentId()) + getXFrameIndent(cursor.getDepartmentId()), y2, contentStream, cursor);
+					y = Math.min(y1, y2) - getYFrameIndent(cursor.getDepartmentId());
 				}
 				y -= renderComments(x, y, contentStream, cursor);
 				height = cursor.getBlockY() - y;
@@ -986,21 +986,21 @@ public abstract class InputFieldPDFBlock {
 				break;
 			case SKETCH:
 				x = cursor.getBlockIndentedX();
-				y = cursor.getBlockY() - getYFrameIndent();
+				y = cursor.getBlockY() - getYFrameIndent(cursor.getDepartmentId());
 				y -= renderTopComment(x, y, contentStream, cursor);
-				if (isInputFieldLongTitle()) {
-					y -= renderTitle(x, y, contentStream, cursor) + getYFrameIndent();
-					y -= (getRenderSketchImages() ? 0.0f : renderSelectionValue(x + getXFieldColumnIndent() + getXFrameIndent(), y, fieldType, contentStream, cursor))
-							+ getYFrameIndent();
+				if (isInputFieldLongTitle(cursor.getDepartmentId())) {
+					y -= renderTitle(x, y, contentStream, cursor) + getYFrameIndent(cursor.getDepartmentId());
+					y -= (getRenderSketchImages(cursor.getDepartmentId()) ? 0.0f : renderSelectionValue(x + getXFieldColumnIndent(cursor.getDepartmentId()) + getXFrameIndent(cursor.getDepartmentId()), y, fieldType, contentStream, cursor))
+							+ getYFrameIndent(cursor.getDepartmentId());
 				} else {
 					y1 = y;
 					y2 = y;
 					y1 -= renderTitle(x, y1, contentStream, cursor);
-					y2 -= (getRenderSketchImages() ? 0.0f : renderSelectionValue(x + getXFieldColumnIndent() + getXFrameIndent(), y2, fieldType, contentStream, cursor));
-					y = Math.min(y1, y2) - getYFrameIndent();
+					y2 -= (getRenderSketchImages(cursor.getDepartmentId()) ? 0.0f : renderSelectionValue(x + getXFieldColumnIndent(cursor.getDepartmentId()) + getXFrameIndent(cursor.getDepartmentId()), y2, fieldType, contentStream, cursor));
+					y = Math.min(y1, y2) - getYFrameIndent(cursor.getDepartmentId());
 				}
-				if (getRenderSketchImages()) {
-					y -= renderSketchImage(cursor.getBlockIndentedCenterX(), y, contentStream, cursor) + getYFrameIndent();
+				if (getRenderSketchImages(cursor.getDepartmentId())) {
+					y -= renderSketchImage(cursor.getBlockIndentedCenterX(), y, contentStream, cursor) + getYFrameIndent(cursor.getDepartmentId());
 				}
 				y -= renderComments(x, y, contentStream, cursor);
 				height = cursor.getBlockY() - y;
@@ -1008,21 +1008,21 @@ public abstract class InputFieldPDFBlock {
 				break;
 			case FILE:
 				x = cursor.getBlockIndentedX();
-				y = cursor.getBlockY() - getYFrameIndent();
+				y = cursor.getBlockY() - getYFrameIndent(cursor.getDepartmentId());
 				y -= renderTopComment(x, y, contentStream, cursor);
 				y -= renderIllustration(y, contentStream, cursor);
-				if (isInputFieldLongTitle()) {
-					y -= renderTitle(x, y, contentStream, cursor) + getYFrameIndent();
-					y -= renderFormattedValue(x + getXFieldColumnIndent() + getXFrameIndent(), y, fieldType, contentStream, cursor) + getYFrameIndent();
+				if (isInputFieldLongTitle(cursor.getDepartmentId())) {
+					y -= renderTitle(x, y, contentStream, cursor) + getYFrameIndent(cursor.getDepartmentId());
+					y -= renderFormattedValue(x + getXFieldColumnIndent(cursor.getDepartmentId()) + getXFrameIndent(cursor.getDepartmentId()), y, fieldType, contentStream, cursor) + getYFrameIndent(cursor.getDepartmentId());
 				} else {
 					y1 = y;
 					y2 = y;
 					y1 -= renderTitle(x, y1, contentStream, cursor);
-					y2 -= renderFormattedValue(x + getXFieldColumnIndent() + getXFrameIndent(), y2, fieldType, contentStream, cursor);
-					y = Math.min(y1, y2) - getYFrameIndent();
+					y2 -= renderFormattedValue(x + getXFieldColumnIndent(cursor.getDepartmentId()) + getXFrameIndent(cursor.getDepartmentId()), y2, fieldType, contentStream, cursor);
+					y = Math.min(y1, y2) - getYFrameIndent(cursor.getDepartmentId());
 				}
 				if (ximage != null && !blank) {
-					y -= renderSketchImage(cursor.getBlockIndentedCenterX(), y, contentStream, cursor) + getYFrameIndent();
+					y -= renderSketchImage(cursor.getBlockIndentedCenterX(), y, contentStream, cursor) + getYFrameIndent(cursor.getDepartmentId());
 				}
 				y -= renderComments(x, y, contentStream, cursor);
 				height = cursor.getBlockY() - y;
@@ -1040,10 +1040,10 @@ public abstract class InputFieldPDFBlock {
 		float x1 = x;
 		float height;
 		float rowHeight = 0.0f;
-		Float horizontalSelectionItemWidth = getHorizontalSelectionItemWidth();
+		Float horizontalSelectionItemWidth = getHorizontalSelectionItemWidth(cursor.getDepartmentId());
 		boolean isPresetColor = isPreset() || blank;
-		Set<Long> selectionSetValueIds = getSelectionValueIds(blank);
-		Map<Long, String> selectionSetValueMap = getSelectionSetValueMap();
+		Set<Long> selectionSetValueIds = getSelectionValueIds(cursor.getDepartmentId(), blank);
+		Map<Long, String> selectionSetValueMap = getSelectionSetValueMap(cursor.getDepartmentId());
 		int end = getPartEnd(selectionSetValueMap.size());
 		int index = -1;
 		Iterator<Entry<Long, String>> it = selectionSetValueMap.entrySet().iterator();
@@ -1088,10 +1088,10 @@ public abstract class InputFieldPDFBlock {
 				if (horizontalSelectionItemWidth != null) {
 					width = horizontalSelectionItemWidth;
 				} else {
-					width = PDFUtil.getStringWidth(string, cursor.getFontA(), PDFUtil.FontSize.MEDIUM) + ximage.getWidthPoints() + getXSelectionItemImageLabelOffset();
+					width = PDFUtil.getStringWidth(string, cursor.getFontA(), PDFUtil.FontSize.MEDIUM) + ximage.getWidthPoints() + getXSelectionItemImageLabelOffset(cursor.getDepartmentId());
 				}
-				if ((x1 + width) > (cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - getXFrameIndent())) { // new row
-					y1 -= rowHeight + getYSelectionItemIndent();
+				if ((x1 + width) > (cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - getXFrameIndent(cursor.getDepartmentId()))) { // new row
+					y1 -= rowHeight + getYSelectionItemIndent(cursor.getDepartmentId());
 					x1 = x;
 					rowHeight = 0.0f;
 				}
@@ -1101,25 +1101,25 @@ public abstract class InputFieldPDFBlock {
 							contentStream,
 							cursor.getFontA(),
 							PDFUtil.FontSize.MEDIUM,
-							getTextColor(),
+							getTextColor(cursor.getDepartmentId()),
 							string,
-							x1 + ximage.getWidthPoints() + getXSelectionItemImageLabelOffset(),
-							y1 - getYSelectionItemImageLabelOffset(),
+							x1 + ximage.getWidthPoints() + getXSelectionItemImageLabelOffset(cursor.getDepartmentId()),
+							y1 - getYSelectionItemImageLabelOffset(cursor.getDepartmentId()),
 							PDFUtil.Alignment.TOP_LEFT,
-							width - ximage.getWidthPoints() + getXSelectionItemImageLabelOffset());
+							width - ximage.getWidthPoints() + getXSelectionItemImageLabelOffset(cursor.getDepartmentId()));
 				} else {
 					height = PDFUtil.renderTextLine(
 							contentStream,
 							cursor.getFontA(),
 							PDFUtil.FontSize.MEDIUM,
-							getTextColor(),
+							getTextColor(cursor.getDepartmentId()),
 							string,
-							x1 + ximage.getWidthPoints() + getXSelectionItemImageLabelOffset(),
-							y1 - getYSelectionItemImageLabelOffset(),
+							x1 + ximage.getWidthPoints() + getXSelectionItemImageLabelOffset(cursor.getDepartmentId()),
+							y1 - getYSelectionItemImageLabelOffset(cursor.getDepartmentId()),
 							PDFUtil.Alignment.TOP_LEFT);
 				}
-				height = Math.max(height + getYSelectionItemImageLabelOffset(), ximage.getHeightPoints());
-				x1 += width + getXSelectionItemIndent();
+				height = Math.max(height + getYSelectionItemImageLabelOffset(cursor.getDepartmentId()), ximage.getHeightPoints());
+				x1 += width + getXSelectionItemIndent(cursor.getDepartmentId());
 				rowHeight = Math.max(rowHeight, height);
 				if (last) {
 					y1 -= rowHeight;
@@ -1130,16 +1130,16 @@ public abstract class InputFieldPDFBlock {
 						contentStream,
 						cursor.getFontA(),
 						PDFUtil.FontSize.MEDIUM,
-						getTextColor(),
+						getTextColor(cursor.getDepartmentId()),
 						string,
-						x1 + ximage.getWidthPoints() + getXSelectionItemImageLabelOffset(),
-						y1 - getYSelectionItemImageLabelOffset(),
+						x1 + ximage.getWidthPoints() + getXSelectionItemImageLabelOffset(cursor.getDepartmentId()),
+						y1 - getYSelectionItemImageLabelOffset(cursor.getDepartmentId()),
 						PDFUtil.Alignment.TOP_LEFT,
-						cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - (x1 + ximage.getWidthPoints() + getXSelectionItemImageLabelOffset()) - getXFrameIndent())
-						+ getYSelectionItemImageLabelOffset(), ximage.getHeightPoints());
+						cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - (x1 + ximage.getWidthPoints() + getXSelectionItemImageLabelOffset(cursor.getDepartmentId())) - getXFrameIndent(cursor.getDepartmentId()))
+						+ getYSelectionItemImageLabelOffset(cursor.getDepartmentId()), ximage.getHeightPoints());
 				y1 -= height;
 				if (!last) {
-					y1 -= getYSelectionItemIndent();
+					y1 -= getYSelectionItemIndent(cursor.getDepartmentId());
 				}
 			}
 		}
@@ -1169,11 +1169,11 @@ public abstract class InputFieldPDFBlock {
 			return 0.0f;
 		}
 		boolean isPresetColor = isPreset() || blank;
-		Set<Long> selectionSetValueIds = getSelectionValueIds(blank);
-		float width = cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - getXFrameIndent() - x;
+		Set<Long> selectionSetValueIds = getSelectionValueIds(cursor.getDepartmentId(), blank);
+		float width = cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - getXFrameIndent(cursor.getDepartmentId()) - x;
 		float labelWidth = width * SELECTION_MATRIX_LABEL_WIDTH_RATIO;
 		float cellWidth = (width - labelWidth) / headLabels.size();
-		float textWidth = cellWidth - getXSelectionItemIndent();
+		float textWidth = cellWidth - getXSelectionItemIndent(cursor.getDepartmentId());
 		float y1 = y;
 		float headHeight = 0.0f;
 		boolean verticalHead = headLabels.size() > Settings.getInt(SettingCodes.SELECT_MATRIX_VERTICAL_HEAD_COUNT, Bundle.SETTINGS,
@@ -1228,21 +1228,21 @@ public abstract class InputFieldPDFBlock {
 					// many columns: read bottom-up; the block of lines is centered in the column.
 					// the rotated glyphs extend left of their baseline by about the ascent.
 					float baselineX = cellCenterX - lines.size() * lineStep / 2.0f + (l + SELECTION_MATRIX_VERTICAL_HEAD_BASELINE_RATIO) * lineStep;
-					PDFUtil.renderTextLine(contentStream, cursor.getFontA(), headFontSize, getTextColor(), lines.get(l),
+					PDFUtil.renderTextLine(contentStream, cursor.getFontA(), headFontSize, getTextColor(cursor.getDepartmentId()), lines.get(l),
 							baselineX, y1 - headHeight, PDFUtil.Alignment.TOP_LEFT, PDFUtil.TextDecoration.NONE, PDFUtil.Rotation.CCW90);
 				} else {
-					PDFUtil.renderTextLine(contentStream, cursor.getFontA(), headFontSize, getTextColor(), lines.get(l),
+					PDFUtil.renderTextLine(contentStream, cursor.getFontA(), headFontSize, getTextColor(cursor.getDepartmentId()), lines.get(l),
 							cellCenterX, y1 - l * lineStep, PDFUtil.Alignment.TOP_CENTER);
 				}
 			}
 		}
-		y1 -= headHeight + getYSelectionItemIndent();
+		y1 -= headHeight + getYSelectionItemIndent(cursor.getDepartmentId());
 		// a field split across pages repeats the head on every part, followed by its lines:
 		int end = getPartEnd(lineLabels.size());
 		for (int r = partFrom; r < end; r++) {
-			float lineHeight = PDFUtil.renderMultilineText(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM, getTextColor(),
-					lineLabels.get(r), x, y1 - getYSelectionItemImageLabelOffset(), PDFUtil.Alignment.TOP_LEFT, labelWidth - getXSelectionItemIndent())
-					+ getYSelectionItemImageLabelOffset();
+			float lineHeight = PDFUtil.renderMultilineText(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM, getTextColor(cursor.getDepartmentId()),
+					lineLabels.get(r), x, y1 - getYSelectionItemImageLabelOffset(cursor.getDepartmentId()), PDFUtil.Alignment.TOP_LEFT, labelWidth - getXSelectionItemIndent(cursor.getDepartmentId()))
+					+ getYSelectionItemImageLabelOffset(cursor.getDepartmentId());
 			for (int c = 0; c < headLabels.size(); c++) {
 				InputFieldSelectionSetValueOutVO cell = transposed ? matrix.getCell(c, r) : matrix.getCell(r, c);
 				if (cell != null) {
@@ -1266,7 +1266,7 @@ public abstract class InputFieldPDFBlock {
 			}
 			y1 -= lineHeight;
 			if (r < end - 1) {
-				y1 -= getYSelectionItemIndent();
+				y1 -= getYSelectionItemIndent(cursor.getDepartmentId());
 			}
 		}
 		return y - y1;
@@ -1277,7 +1277,7 @@ public abstract class InputFieldPDFBlock {
 	}
 
 	private float getLineStep(PDFUtil.FontSize fontSize, InputFieldPDFBlockCursor cursor) throws Exception {
-		return PDFUtil.renderTextLine(null, cursor.getFontA(), fontSize, getTextColor(), "", 0.0f, 0.0f, PDFUtil.Alignment.TOP_LEFT);
+		return PDFUtil.renderTextLine(null, cursor.getFontA(), fontSize, getTextColor(cursor.getDepartmentId()), "", 0.0f, 0.0f, PDFUtil.Alignment.TOP_LEFT);
 	}
 
 	/**
@@ -1321,7 +1321,7 @@ public abstract class InputFieldPDFBlock {
 	private float renderIllustration(float y, PDPageContentStream contentStream, InputFieldPDFBlockCursor cursor) throws Exception {
 		if (illustration != null && isFirstPart()) {
 			PDFUtil.renderImage(contentStream, illustration, cursor.getBlockIndentedCenterX(), y, Alignment.TOP_CENTER);
-			return illustration.getHeightPoints() + getYFrameIndent();
+			return illustration.getHeightPoints() + getYFrameIndent(cursor.getDepartmentId());
 		}
 		return 0.0f;
 	}
@@ -1332,12 +1332,12 @@ public abstract class InputFieldPDFBlock {
 	}
 
 	private float getTextValueWidth(float x, InputFieldPDFBlockCursor cursor) throws Exception {
-		return cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - x - getXFrameIndent() - getUnitWidth(x, cursor);
+		return cursor.getBlockIndentedX() + cursor.getBlockIndentedWidth() - x - getXFrameIndent(cursor.getDepartmentId()) - getUnitWidth(x, cursor);
 	}
 
 	private float renderTextValue(float x, float y, InputFieldType fieldType, PDPageContentStream contentStream, InputFieldPDFBlockCursor cursor) throws Exception {
 		float width = getTextValueWidth(x, cursor);
-		String text = getTextValue(blank);
+		String text = getTextValue(cursor.getDepartmentId(), blank);
 		if (!isFirstPart() || !isLastPart()) {
 			// the text lines of this part of a field split across pages:
 			ArrayList<String> lines = PDFUtil.wrapText(cursor.getFontB(), PDFUtil.FontSize.MEDIUM, text, width);
@@ -1347,18 +1347,18 @@ public abstract class InputFieldPDFBlock {
 				contentStream,
 				cursor.getFontB(),
 				PDFUtil.FontSize.MEDIUM,
-				isPreset() || blank ? getPresetTextColor() : getTextColor(),
+				isPreset() || blank ? getPresetTextColor(cursor.getDepartmentId()) : getTextColor(cursor.getDepartmentId()),
 				text,
 				x,
 				y,
 				PDFUtil.Alignment.TOP_LEFT,
-				width), InputFieldType.MULTI_LINE_TEXT.equals(fieldType) && isLastPart() ? getMultiLineTextMinHeight() : 0.0f);
-		PDFUtil.renderFrame(contentStream, getFrameColor(),
-				x - getXValueFrameIndent(),
-				y + getYValueFrameIndent(),
-				width + 2.0f * getXValueFrameIndent(),
-				height + 2.0f * getYValueFrameIndent(),
-				PDFUtil.Alignment.TOP_LEFT, getValueFrameLineWidth());
+				width), InputFieldType.MULTI_LINE_TEXT.equals(fieldType) && isLastPart() ? getMultiLineTextMinHeight(cursor.getDepartmentId()) : 0.0f);
+		PDFUtil.renderFrame(contentStream, getFrameColor(cursor.getDepartmentId()),
+				x - getXValueFrameIndent(cursor.getDepartmentId()),
+				y + getYValueFrameIndent(cursor.getDepartmentId()),
+				width + 2.0f * getXValueFrameIndent(cursor.getDepartmentId()),
+				height + 2.0f * getYValueFrameIndent(cursor.getDepartmentId()),
+				PDFUtil.Alignment.TOP_LEFT, getValueFrameLineWidth(cursor.getDepartmentId()));
 		return Math.max(height, renderUnit(x + width, y, contentStream, cursor));
 	}
 
@@ -1367,11 +1367,11 @@ public abstract class InputFieldPDFBlock {
 				contentStream,
 				cursor.getFontA(),
 				PDFUtil.FontSize.MEDIUM,
-				getTextColor(),
-				getInputFieldTitle(),
-				x + getXFrameIndent(),
+				getTextColor(cursor.getDepartmentId()),
+				getInputFieldTitle(cursor.getDepartmentId()),
+				x + getXFrameIndent(cursor.getDepartmentId()),
 				y,
 				PDFUtil.Alignment.TOP_LEFT,
-				isInputFieldLongTitle() ? (cursor.getBlockIndentedWidth() - 2.0f * getXFrameIndent()) : (getXFieldColumnIndent() - getXFrameIndent()));
+				isInputFieldLongTitle(cursor.getDepartmentId()) ? (cursor.getBlockIndentedWidth() - 2.0f * getXFrameIndent(cursor.getDepartmentId())) : (getXFieldColumnIndent(cursor.getDepartmentId()) - getXFrameIndent(cursor.getDepartmentId())));
 	}
 }

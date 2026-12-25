@@ -12,6 +12,8 @@ public interface InputFieldPDFBlockCursor {
 
 	public float getBlockY();
 
+	public Long getDepartmentId();
+
 	public PDFJpeg getCheckboxCheckedImage();
 
 	public PDFJpeg getCheckboxCheckedPresetImage();

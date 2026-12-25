@@ -115,7 +115,7 @@ public class TrainingRecordPDFBlock {
 		return "";
 	}
 
-	protected String getSectionName() {
+	protected String getSectionName(Long departmentId) {
 		if (trainingRecordSection != null) {
 			return L10nUtil.getTrainingRecordSectionName(Locales.TRAINING_RECORD_PDF, trainingRecordSection.getNameL10nKey());
 		}
@@ -146,9 +146,9 @@ public class TrainingRecordPDFBlock {
 		return staffTagValues;
 	}
 
-	protected static String getCourseStopString(CourseOutVO course) {
+	protected static String getCourseStopString(Long departmentId, CourseOutVO course) {
 		if (course != null) {
-			return Settings.getSimpleDateFormat(TrainingRecordPDFSettingCodes.COURSE_STOP_DATE_PATTERN, Bundle.TRAINING_RECORD_PDF,
+			return Settings.getSimpleDateFormat(TrainingRecordPDFSettingCodes.COURSE_STOP_DATE_PATTERN, Bundle.TRAINING_RECORD_PDF, departmentId,
 					TrainingRecordPDFDefaultSettings.COURSE_STOP_DATE_PATTERN, Locales.TRAINING_RECORD_PDF,
 					false)
 					.format(course.getStop());
@@ -174,9 +174,9 @@ public class TrainingRecordPDFBlock {
 		return "";
 	}
 
-	protected String getCourseInstitutionString(CourseOutVO course) {
+	protected String getCourseInstitutionString(Long departmentId, CourseOutVO course) {
 		if (course != null && course.getInstitution() != null) {
-			if (Settings.getBoolean(TrainingRecordPDFSettingCodes.INSTITUTION_STAFF_PATH, Bundle.TRAINING_RECORD_PDF,
+			if (Settings.getBoolean(TrainingRecordPDFSettingCodes.INSTITUTION_STAFF_PATH, Bundle.TRAINING_RECORD_PDF, departmentId,
 					TrainingRecordPDFDefaultSettings.INSTITUTION_STAFF_PATH)) {
 				return ServiceUtil.getCvStaffPathString(course.getInstitution());
 			} else {
@@ -186,8 +186,8 @@ public class TrainingRecordPDFBlock {
 		return "";
 	}
 
-	protected static String getStaffTagName(StaffTagVO tag) {
-		return L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, TrainingRecordPDFLabelCodes.STAFF_TAG_NAME_LABEL, PDFUtil.DEFAULT_LABEL,
+	protected static String getStaffTagName(Long departmentId, StaffTagVO tag) {
+		return L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, departmentId, TrainingRecordPDFLabelCodes.STAFF_TAG_NAME_LABEL, PDFUtil.DEFAULT_LABEL,
 				L10nUtil.getStaffTagName(Locales.TRAINING_RECORD_PDF, tag.getNameL10nKey()));
 	}
 
@@ -220,12 +220,12 @@ public class TrainingRecordPDFBlock {
 		float height;
 		switch (type) {
 			case HEAD:
-				line = L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, TrainingRecordPDFLabelCodes.HEADLINE, PDFUtil.DEFAULT_LABEL);
+				line = L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFLabelCodes.HEADLINE, PDFUtil.DEFAULT_LABEL);
 				x = cursor.getBlockCenterX();
 				y = cursor.getBlockY();
 				if (!CommonUtil.isEmptyString(line)) {
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontB(), PDFUtil.FontSize.LARGE,
-							Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.TEXT_COLOR), line, x,
+							Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.TEXT_COLOR), line, x,
 							y, PDFUtil.Alignment.TOP_CENTER);
 				}
 				height = cursor.getBlockY() - y;
@@ -233,224 +233,224 @@ public class TrainingRecordPDFBlock {
 			case NAME:
 				y = cursor.getBlockY();
 				x = cursor.getBlockX()
-						+ Settings.getFloat(TrainingRecordPDFSettingCodes.X_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.X_FRAME_INDENT);
-				line = L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, TrainingRecordPDFLabelCodes.NAME, PDFUtil.DEFAULT_LABEL);
+						+ Settings.getFloat(TrainingRecordPDFSettingCodes.X_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.X_FRAME_INDENT);
+				line = L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFLabelCodes.NAME, PDFUtil.DEFAULT_LABEL);
 				if (!CommonUtil.isEmptyString(line)) {
-					y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.Y_FRAME_INDENT);
+					y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.Y_FRAME_INDENT);
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontB(), PDFUtil.FontSize.SIZE12,
-							Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.TEXT_COLOR),
+							Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.TEXT_COLOR),
 							line, x, y,
 							PDFUtil.Alignment.TOP_LEFT);
 				}
-				line = L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, TrainingRecordPDFLabelCodes.NAME_DESCRIPTION, PDFUtil.DEFAULT_LABEL);
+				line = L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFLabelCodes.NAME_DESCRIPTION, PDFUtil.DEFAULT_LABEL);
 				if (!CommonUtil.isEmptyString(line)) {
-					y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.Y_FRAME_INDENT);
+					y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.Y_FRAME_INDENT);
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.SIZE10,
-							Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.TEXT_COLOR),
+							Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.TEXT_COLOR),
 							line, x, y,
 							PDFUtil.Alignment.TOP_LEFT);
 				}
-				y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_NAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+				y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_NAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 						TrainingRecordPDFDefaultSettings.Y_NAME_INDENT);
 				x = cursor.getBlockCenterX();
 				y -= PDFUtil.renderTextLine(contentStream, cursor.getFontB(), PDFUtil.FontSize.BIG,
-						Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.TEXT_COLOR), getName(), x, y,
+						Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.TEXT_COLOR), getName(), x, y,
 						PDFUtil.Alignment.TOP_CENTER);
-				y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_NAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+				y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_NAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 						TrainingRecordPDFDefaultSettings.Y_NAME_INDENT);
 				height = cursor.getBlockY() - y;
 				PDFUtil.renderFrame(contentStream,
-						Settings.getColor(TrainingRecordPDFSettingCodes.FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.FRAME_COLOR), cursor.getBlockX(),
+						Settings.getColor(TrainingRecordPDFSettingCodes.FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.FRAME_COLOR), cursor.getBlockX(),
 						cursor.getBlockY(), cursor.getBlockWidth(), height, PDFUtil.Alignment.TOP_LEFT,
-						Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCK_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF,
+						Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCK_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFDefaultSettings.BLOCK_FRAME_LINE_WIDTH));
 				break;
 			case STAFF_TAGS:
 				y = cursor.getBlockY();
 				x = cursor.getBlockX()
-						+ Settings.getFloat(TrainingRecordPDFSettingCodes.X_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.X_FRAME_INDENT);
-				line = L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, TrainingRecordPDFLabelCodes.ROLES, PDFUtil.DEFAULT_LABEL);
+						+ Settings.getFloat(TrainingRecordPDFSettingCodes.X_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.X_FRAME_INDENT);
+				line = L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFLabelCodes.ROLES, PDFUtil.DEFAULT_LABEL);
 				if (!CommonUtil.isEmptyString(line)) {
-					y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.Y_FRAME_INDENT);
+					y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.Y_FRAME_INDENT);
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontB(), PDFUtil.FontSize.SIZE12,
-							Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.TEXT_COLOR),
+							Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.TEXT_COLOR),
 							line, x, y,
 							PDFUtil.Alignment.TOP_LEFT);
 				}
-				line = L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, TrainingRecordPDFLabelCodes.ROLES_DESCRIPTION, PDFUtil.DEFAULT_LABEL);
+				line = L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFLabelCodes.ROLES_DESCRIPTION, PDFUtil.DEFAULT_LABEL);
 				if (!CommonUtil.isEmptyString(line)) {
-					y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.Y_FRAME_INDENT);
+					y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.Y_FRAME_INDENT);
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.SIZE10,
-							Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.TEXT_COLOR),
+							Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.TEXT_COLOR),
 							line, x, y,
 							PDFUtil.Alignment.TOP_LEFT);
 				}
-				y1 = y - Settings.getFloat(TrainingRecordPDFSettingCodes.Y_STAFF_TAGS_INDENT, Bundle.TRAINING_RECORD_PDF,
+				y1 = y - Settings.getFloat(TrainingRecordPDFSettingCodes.Y_STAFF_TAGS_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 						TrainingRecordPDFDefaultSettings.Y_STAFF_TAGS_INDENT);
 				y2 = y1;
 				x1 = cursor.getBlockX()
-						+ Settings.getFloat(TrainingRecordPDFSettingCodes.X_STAFF_TAGS_INDENT, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.X_STAFF_TAGS_INDENT);
+						+ Settings.getFloat(TrainingRecordPDFSettingCodes.X_STAFF_TAGS_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.X_STAFF_TAGS_INDENT);
 				x2 = x1
-						+ Settings.getFloat(TrainingRecordPDFSettingCodes.X_STAFF_TAG_NAME_WIDTH, Bundle.TRAINING_RECORD_PDF,
+						+ Settings.getFloat(TrainingRecordPDFSettingCodes.X_STAFF_TAG_NAME_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFDefaultSettings.X_STAFF_TAG_NAME_WIDTH);
 				if (staffTagValues != null) {
 					Iterator<StaffTagValueOutVO> it = staffTagValues.iterator();
 					while (it.hasNext()) {
 						StaffTagValueOutVO tagValue = it.next();
 						y1 -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.SIZE12,
-								Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.TEXT_COLOR),
-								getStaffTagName(tagValue.getTag()), x1, y1, PDFUtil.Alignment.TOP_LEFT);
+								Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.TEXT_COLOR),
+								getStaffTagName(cursor.getDepartmentId(), tagValue.getTag()), x1, y1, PDFUtil.Alignment.TOP_LEFT);
 						y2 -= PDFUtil.renderMultilineText(
 								contentStream,
 								cursor.getFontB(),
 								PDFUtil.FontSize.SIZE12,
-								Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.TEXT_COLOR),
+								Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.TEXT_COLOR),
 								tagValue.getValue(),
 								x2,
 								y2,
 								PDFUtil.Alignment.TOP_LEFT,
 								cursor.getBlockX() + cursor.getBlockWidth()
 										- x2
-										- Settings.getFloat(TrainingRecordPDFSettingCodes.X_STAFF_TAGS_INDENT, Bundle.TRAINING_RECORD_PDF,
+										- Settings.getFloat(TrainingRecordPDFSettingCodes.X_STAFF_TAGS_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 												TrainingRecordPDFDefaultSettings.X_STAFF_TAGS_INDENT));
 						y1 = Math.min(y1, y2);
 						if (it.hasNext()) {
-							y1 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_STAFF_TAGS_INDENT, Bundle.TRAINING_RECORD_PDF,
+							y1 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_STAFF_TAGS_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 									TrainingRecordPDFDefaultSettings.Y_STAFF_TAGS_INDENT);
 						}
 						y2 = y1;
 					}
 				}
-				y = y1 - Settings.getFloat(TrainingRecordPDFSettingCodes.Y_STAFF_TAGS_INDENT, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.Y_STAFF_TAGS_INDENT);
+				y = y1 - Settings.getFloat(TrainingRecordPDFSettingCodes.Y_STAFF_TAGS_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.Y_STAFF_TAGS_INDENT);
 				height = cursor.getBlockY() - y;
 				PDFUtil.renderFrame(contentStream,
-						Settings.getColor(TrainingRecordPDFSettingCodes.FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.FRAME_COLOR), cursor.getBlockX(),
+						Settings.getColor(TrainingRecordPDFSettingCodes.FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.FRAME_COLOR), cursor.getBlockX(),
 						cursor.getBlockY(), cursor.getBlockWidth(), height, PDFUtil.Alignment.TOP_LEFT,
-						Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCK_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF,
+						Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCK_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFDefaultSettings.BLOCK_FRAME_LINE_WIDTH));
 				break;
 			case SECTION:
 				y = cursor.getBlockY()
-						- Settings.getFloat(TrainingRecordPDFSettingCodes.Y_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.Y_FRAME_INDENT);
+						- Settings.getFloat(TrainingRecordPDFSettingCodes.Y_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(TrainingRecordPDFSettingCodes.X_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.X_FRAME_INDENT);
+						+ Settings.getFloat(TrainingRecordPDFSettingCodes.X_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.X_FRAME_INDENT);
 				line = L10nUtil.getTrainingRecordSectionName(Locales.TRAINING_RECORD_PDF, trainingRecordSection.getNameL10nKey());
 				if (!CommonUtil.isEmptyString(line)) {
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontB(), PDFUtil.FontSize.SIZE12,
-							Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.TEXT_COLOR),
+							Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.TEXT_COLOR),
 							line, x, y,
 							PDFUtil.Alignment.TOP_LEFT);
-					y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.Y_FRAME_INDENT);
+					y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.Y_FRAME_INDENT);
 				}
 				line = L10nUtil.getTrainingRecordSectionDescription(Locales.TRAINING_RECORD_PDF, trainingRecordSection.getDescriptionL10nKey());
 				if (!CommonUtil.isEmptyString(line)) {
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.SIZE10,
-							Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.TEXT_COLOR),
+							Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.TEXT_COLOR),
 							line, x, y,
 							PDFUtil.Alignment.TOP_LEFT);
-					y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.Y_FRAME_INDENT);
+					y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.Y_FRAME_INDENT);
 				}
 				PDFUtil.renderLine(contentStream,
-						Settings.getColor(TrainingRecordPDFSettingCodes.FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.FRAME_COLOR),
+						Settings.getColor(TrainingRecordPDFSettingCodes.FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.FRAME_COLOR),
 						cursor.getBlockX(),
 						y,
 						cursor.getBlockX() + cursor.getBlockWidth(),
 						y,
-						Settings.getFloat(TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF,
+						Settings.getFloat(TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFDefaultSettings.SECTION_TABLE_FRAME_LINE_WIDTH));
-				y1 = y - Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_HEAD_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+				y1 = y - Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_HEAD_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 						TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_HEAD_FRAME_INDENT);
 				x1 = cursor.getBlockX()
-						+ Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_STOP_WIDTH, Bundle.TRAINING_RECORD_PDF,
+						+ Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_STOP_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_COLUMN_COURSE_STOP_WIDTH) / 2.0f;
 				y1 -= PDFUtil.renderMultilineText(contentStream, cursor.getFontB(), PDFUtil.FontSize.SIZE11, Settings.getColor(
-						TrainingRecordPDFSettingCodes.SECTION_TABLE_TEXT_COLOR, Bundle.TRAINING_RECORD_PDF,
+						TrainingRecordPDFSettingCodes.SECTION_TABLE_TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 						TrainingRecordPDFDefaultSettings.SECTION_TABLE_TEXT_COLOR),
-						L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF,
+						L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFLabelCodes.COURSE_STOP_COLUMN_NAME, PDFUtil.DEFAULT_LABEL),
-						x1, y1, PDFUtil.Alignment.TOP_CENTER, Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_STOP_WIDTH, Bundle.TRAINING_RECORD_PDF,
+						x1, y1, PDFUtil.Alignment.TOP_CENTER, Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_STOP_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_COLUMN_COURSE_STOP_WIDTH));
-				x1 += Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_STOP_WIDTH, Bundle.TRAINING_RECORD_PDF,
+				x1 += Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_STOP_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 						TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_COLUMN_COURSE_STOP_WIDTH) / 2.0f;
-				y1 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_HEAD_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+				y1 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_HEAD_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 						TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_HEAD_FRAME_INDENT);
 				if (hasTrials) {
-					y2 = y - Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_HEAD_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+					y2 = y - Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_HEAD_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 							TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_HEAD_FRAME_INDENT);
-					x2 = x1 + Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_TRIAL_WIDTH, Bundle.TRAINING_RECORD_PDF,
+					x2 = x1 + Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_TRIAL_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 							TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_COLUMN_COURSE_TRIAL_WIDTH) / 2.0f;
 					y2 -= PDFUtil.renderMultilineText(contentStream, cursor.getFontB(), PDFUtil.FontSize.SIZE11, Settings.getColor(
-							TrainingRecordPDFSettingCodes.SECTION_TABLE_TEXT_COLOR, Bundle.TRAINING_RECORD_PDF,
+							TrainingRecordPDFSettingCodes.SECTION_TABLE_TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 							TrainingRecordPDFDefaultSettings.SECTION_TABLE_TEXT_COLOR),
-							L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF,
+							L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 									TrainingRecordPDFLabelCodes.COURSE_TRIAL_COLUMN_NAME, PDFUtil.DEFAULT_LABEL),
 							x2, y2, PDFUtil.Alignment.TOP_CENTER,
-							Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_TRIAL_WIDTH, Bundle.TRAINING_RECORD_PDF,
+							Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_TRIAL_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 									TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_COLUMN_COURSE_TRIAL_WIDTH));
-					x2 += Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_TRIAL_WIDTH, Bundle.TRAINING_RECORD_PDF,
+					x2 += Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_TRIAL_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 							TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_COLUMN_COURSE_TRIAL_WIDTH) / 2.0f;
-					y2 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_HEAD_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+					y2 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_HEAD_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 							TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_HEAD_FRAME_INDENT);
 				} else {
 					x2 = x1;
 					y2 = y1;
 				}
-				y3 = y - Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_HEAD_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+				y3 = y - Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_HEAD_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 						TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_HEAD_FRAME_INDENT);
 				x3 = x2 + (cursor.getBlockWidth()
-						- Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_STOP_WIDTH, Bundle.TRAINING_RECORD_PDF,
+						- Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_STOP_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_COLUMN_COURSE_STOP_WIDTH)
-						- (hasTrials ? Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_TRIAL_WIDTH, Bundle.TRAINING_RECORD_PDF,
+						- (hasTrials ? Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_TRIAL_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_COLUMN_COURSE_TRIAL_WIDTH) : 0.0f)
-						- (hasInstitutions ? Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_INSTITUTION_WIDTH, Bundle.TRAINING_RECORD_PDF,
+						- (hasInstitutions ? Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_INSTITUTION_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_COLUMN_COURSE_INSTITUTION_WIDTH) : 0.0f)
-						- (hasCertificates ? Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_CERTIFICATE_WIDTH, Bundle.TRAINING_RECORD_PDF,
+						- (hasCertificates ? Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_CERTIFICATE_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_COLUMN_COURSE_CERTIFICATE_WIDTH) : 0.0f))
 						/ 2.0f;
 				y3 -= PDFUtil.renderMultilineText(contentStream, cursor.getFontB(), PDFUtil.FontSize.SIZE11, Settings.getColor(
-						TrainingRecordPDFSettingCodes.SECTION_TABLE_TEXT_COLOR, Bundle.TRAINING_RECORD_PDF,
+						TrainingRecordPDFSettingCodes.SECTION_TABLE_TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 						TrainingRecordPDFDefaultSettings.SECTION_TABLE_TEXT_COLOR),
-						L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF,
+						L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFLabelCodes.COURSE_TITLE_COLUMN_NAME, PDFUtil.DEFAULT_LABEL),
 						x3, y3, PDFUtil.Alignment.TOP_CENTER, (x3 - x2) * 2.0f);
 				x3 += x3 - x2;
-				y3 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_HEAD_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+				y3 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_HEAD_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 						TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_HEAD_FRAME_INDENT);
 				if (hasInstitutions) {
-					y4 = y - Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_HEAD_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+					y4 = y - Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_HEAD_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 							TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_HEAD_FRAME_INDENT);
-					x4 = x3 + Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_INSTITUTION_WIDTH, Bundle.TRAINING_RECORD_PDF,
+					x4 = x3 + Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_INSTITUTION_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 							TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_COLUMN_COURSE_INSTITUTION_WIDTH) / 2.0f;
 					y4 -= PDFUtil.renderMultilineText(contentStream, cursor.getFontB(), PDFUtil.FontSize.SIZE11, Settings.getColor(
-							TrainingRecordPDFSettingCodes.SECTION_TABLE_TEXT_COLOR, Bundle.TRAINING_RECORD_PDF,
+							TrainingRecordPDFSettingCodes.SECTION_TABLE_TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 							TrainingRecordPDFDefaultSettings.SECTION_TABLE_TEXT_COLOR),
-							L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF,
+							L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 									TrainingRecordPDFLabelCodes.COURSE_INSTITUTION_COLUMN_NAME, PDFUtil.DEFAULT_LABEL),
 							x4, y4, PDFUtil.Alignment.TOP_CENTER,
-							Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_INSTITUTION_WIDTH, Bundle.TRAINING_RECORD_PDF,
+							Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_INSTITUTION_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 									TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_COLUMN_COURSE_INSTITUTION_WIDTH));
-					x4 += Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_INSTITUTION_WIDTH, Bundle.TRAINING_RECORD_PDF,
+					x4 += Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_INSTITUTION_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 							TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_COLUMN_COURSE_INSTITUTION_WIDTH) / 2.0f;
-					y4 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_HEAD_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+					y4 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_HEAD_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 							TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_HEAD_FRAME_INDENT);
 				} else {
 					x4 = x3;
 					y4 = y3;
 				}
 				if (hasCertificates) {
-					y5 = y - Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_HEAD_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+					y5 = y - Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_HEAD_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 							TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_HEAD_FRAME_INDENT);
-					x5 = x4 + Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_CERTIFICATE_WIDTH, Bundle.TRAINING_RECORD_PDF,
+					x5 = x4 + Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_CERTIFICATE_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 							TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_COLUMN_COURSE_CERTIFICATE_WIDTH) / 2.0f;
 					y5 -= PDFUtil.renderMultilineText(contentStream, cursor.getFontB(), PDFUtil.FontSize.SIZE11, Settings.getColor(
-							TrainingRecordPDFSettingCodes.SECTION_TABLE_TEXT_COLOR, Bundle.TRAINING_RECORD_PDF,
+							TrainingRecordPDFSettingCodes.SECTION_TABLE_TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 							TrainingRecordPDFDefaultSettings.SECTION_TABLE_TEXT_COLOR),
-							L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF,
+							L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 									TrainingRecordPDFLabelCodes.COURSE_CERTIFICATE_COLUMN_NAME, PDFUtil.DEFAULT_LABEL),
 							x5, y5, PDFUtil.Alignment.TOP_CENTER,
-							Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_CERTIFICATE_WIDTH, Bundle.TRAINING_RECORD_PDF,
+							Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_COLUMN_COURSE_CERTIFICATE_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 									TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_COLUMN_COURSE_CERTIFICATE_WIDTH));
-					y5 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_HEAD_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+					y5 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_HEAD_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 							TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_HEAD_FRAME_INDENT);
 				} else {
 					x5 = x4;
@@ -459,46 +459,46 @@ public class TrainingRecordPDFBlock {
 				height = y - Math.min(y1, Math.min(y2, Math.min(y3, Math.min(y4, y5))));
 				PDFUtil.renderLine(
 						contentStream,
-						Settings.getColor(TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_COLOR, Bundle.TRAINING_RECORD_PDF,
+						Settings.getColor(TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFDefaultSettings.SECTION_TABLE_FRAME_COLOR),
 						x1,
 						y,
 						x1,
 						y - height, Settings.getFloat(
-								TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF,
+								TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFDefaultSettings.SECTION_TABLE_FRAME_LINE_WIDTH));
 				if (hasTrials) {
 					PDFUtil.renderLine(
 							contentStream,
-							Settings.getColor(TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_COLOR, Bundle.TRAINING_RECORD_PDF,
+							Settings.getColor(TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 									TrainingRecordPDFDefaultSettings.SECTION_TABLE_FRAME_COLOR),
 							x2,
 							y,
 							x2,
 							y - height, Settings.getFloat(
-									TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF,
+									TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 									TrainingRecordPDFDefaultSettings.SECTION_TABLE_FRAME_LINE_WIDTH));
 				}
 				PDFUtil.renderLine(
 						contentStream,
-						Settings.getColor(TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_COLOR, Bundle.TRAINING_RECORD_PDF,
+						Settings.getColor(TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFDefaultSettings.SECTION_TABLE_FRAME_COLOR),
 						x3,
 						y,
 						x3,
 						y - height, Settings.getFloat(
-								TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF,
+								TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFDefaultSettings.SECTION_TABLE_FRAME_LINE_WIDTH));
 				if (hasInstitutions) {
 					PDFUtil.renderLine(
 							contentStream,
-							Settings.getColor(TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_COLOR, Bundle.TRAINING_RECORD_PDF,
+							Settings.getColor(TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 									TrainingRecordPDFDefaultSettings.SECTION_TABLE_FRAME_COLOR),
 							x4,
 							y,
 							x4,
 							y - height, Settings.getFloat(
-									TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF,
+									TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 									TrainingRecordPDFDefaultSettings.SECTION_TABLE_FRAME_LINE_WIDTH));
 				}
 				if (participations != null) {
@@ -507,81 +507,81 @@ public class TrainingRecordPDFBlock {
 						CourseParticipationStatusEntryOutVO participation = it.next();
 						y -= height;
 						PDFUtil.renderLine(contentStream,
-								Settings.getColor(TrainingRecordPDFSettingCodes.FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.FRAME_COLOR),
+								Settings.getColor(TrainingRecordPDFSettingCodes.FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.FRAME_COLOR),
 								cursor.getBlockX(),
 								y,
 								cursor.getBlockX() + cursor.getBlockWidth(),
 								y,
 								Settings.getFloat(
-										TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF,
+										TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 										TrainingRecordPDFDefaultSettings.SECTION_TABLE_FRAME_LINE_WIDTH));
-						y1 = y - Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+						y1 = y - Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_FRAME_INDENT);
 						y1 -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.SIZE12, Settings.getColor(
-								TrainingRecordPDFSettingCodes.SECTION_TABLE_TEXT_COLOR, Bundle.TRAINING_RECORD_PDF,
+								TrainingRecordPDFSettingCodes.SECTION_TABLE_TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFDefaultSettings.SECTION_TABLE_TEXT_COLOR),
-								getCourseStopString(participation.getCourse()),
+								getCourseStopString(cursor.getDepartmentId(), participation.getCourse()),
 								x,
 								y1, PDFUtil.Alignment.TOP_LEFT);
-						y1 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+						y1 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_FRAME_INDENT);
 						if (hasTrials) {
 							y2 = y
-									- Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+									- Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 											TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_FRAME_INDENT);
 							y2 -= PDFUtil.renderMultilineText(contentStream, cursor.getFontA(), PDFUtil.FontSize.SIZE12, Settings.getColor(
-									TrainingRecordPDFSettingCodes.SECTION_TABLE_TEXT_COLOR, Bundle.TRAINING_RECORD_PDF,
+									TrainingRecordPDFSettingCodes.SECTION_TABLE_TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 									TrainingRecordPDFDefaultSettings.SECTION_TABLE_TEXT_COLOR),
 									getCourseTrialString(participation.getCourse()),
-									x1 + Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+									x1 + Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 											TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_FRAME_INDENT),
 									y2, PDFUtil.Alignment.TOP_LEFT,
-									x2 - x1 - 2.0f * Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+									x2 - x1 - 2.0f * Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 											TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_FRAME_INDENT));
-							y2 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+							y2 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 									TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_FRAME_INDENT);
 						} else {
 							y2 = y1;
 						}
 						y3 = y
-								- Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+								- Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 										TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_FRAME_INDENT);
 						y3 -= PDFUtil.renderMultilineText(contentStream, cursor.getFontA(), PDFUtil.FontSize.SIZE12, Settings.getColor(
-								TrainingRecordPDFSettingCodes.SECTION_TABLE_TEXT_COLOR, Bundle.TRAINING_RECORD_PDF,
+								TrainingRecordPDFSettingCodes.SECTION_TABLE_TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFDefaultSettings.SECTION_TABLE_TEXT_COLOR),
 								getCourseTitleString(participation.getCourse()),
-								x2 + Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+								x2 + Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 										TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_FRAME_INDENT),
 								y3, PDFUtil.Alignment.TOP_LEFT,
-								x3 - x2 - 2.0f * Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+								x3 - x2 - 2.0f * Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 										TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_FRAME_INDENT));
-						y3 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+						y3 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_FRAME_INDENT);
 						if (hasInstitutions) {
 							y4 = y
-									- Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+									- Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 											TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_FRAME_INDENT);
 							y4 -= PDFUtil.renderMultilineText(contentStream, cursor.getFontA(), PDFUtil.FontSize.SIZE12, Settings.getColor(
-									TrainingRecordPDFSettingCodes.SECTION_TABLE_TEXT_COLOR, Bundle.TRAINING_RECORD_PDF,
+									TrainingRecordPDFSettingCodes.SECTION_TABLE_TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 									TrainingRecordPDFDefaultSettings.SECTION_TABLE_TEXT_COLOR),
-									getCourseInstitutionString(participation.getCourse()),
-									x3 + Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+									getCourseInstitutionString(cursor.getDepartmentId(), participation.getCourse()),
+									x3 + Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 											TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_FRAME_INDENT),
 									y4, PDFUtil.Alignment.TOP_LEFT,
-									x4 - x3 - 2.0f * Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+									x4 - x3 - 2.0f * Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 											TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_FRAME_INDENT));
-							y4 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+							y4 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 									TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_FRAME_INDENT);
 						} else {
 							y4 = y3;
 						}
 						if (hasCertificates) {
 							y5 = y
-									- Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+									- Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 											TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_FRAME_INDENT);
 							y5 -= renderHasCourseCertificate(x5,
 									y5, contentStream, cursor, participation);
-							y5 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+							y5 -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 									TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_FRAME_INDENT);
 						} else {
 							y5 = y4;
@@ -589,74 +589,74 @@ public class TrainingRecordPDFBlock {
 						height = y - Math.min(y1, Math.min(y2, Math.min(y3, Math.min(y4, y5))));
 						PDFUtil.renderLine(
 								contentStream,
-								Settings.getColor(TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_COLOR, Bundle.TRAINING_RECORD_PDF,
+								Settings.getColor(TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 										TrainingRecordPDFDefaultSettings.SECTION_TABLE_FRAME_COLOR),
 								x1,
 								y,
 								x1,
 								y - height, Settings.getFloat(
-										TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF,
+										TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 										TrainingRecordPDFDefaultSettings.SECTION_TABLE_FRAME_LINE_WIDTH));
 						if (hasTrials) {
 							PDFUtil.renderLine(
 									contentStream,
-									Settings.getColor(TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_COLOR, Bundle.TRAINING_RECORD_PDF,
+									Settings.getColor(TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 											TrainingRecordPDFDefaultSettings.SECTION_TABLE_FRAME_COLOR),
 									x2,
 									y,
 									x2,
 									y - height, Settings.getFloat(
-											TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF,
+											TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 											TrainingRecordPDFDefaultSettings.SECTION_TABLE_FRAME_LINE_WIDTH));
 						}
 						PDFUtil.renderLine(
 								contentStream,
-								Settings.getColor(TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_COLOR, Bundle.TRAINING_RECORD_PDF,
+								Settings.getColor(TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 										TrainingRecordPDFDefaultSettings.SECTION_TABLE_FRAME_COLOR),
 								x3,
 								y,
 								x3,
 								y - height, Settings.getFloat(
-										TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF,
+										TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 										TrainingRecordPDFDefaultSettings.SECTION_TABLE_FRAME_LINE_WIDTH));
 						if (hasInstitutions) {
 							PDFUtil.renderLine(
 									contentStream,
-									Settings.getColor(TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_COLOR, Bundle.TRAINING_RECORD_PDF,
+									Settings.getColor(TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 											TrainingRecordPDFDefaultSettings.SECTION_TABLE_FRAME_COLOR),
 									x4,
 									y,
 									x4,
 									y - height, Settings.getFloat(
-											TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF,
+											TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 											TrainingRecordPDFDefaultSettings.SECTION_TABLE_FRAME_LINE_WIDTH));
 						}
 						if (participation.getShowCommentTrainingRecord() && !CommonUtil.isEmptyString(participation.getComment())) {
 							y -= height;
 							PDFUtil.renderLine(contentStream,
-									Settings.getColor(TrainingRecordPDFSettingCodes.FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.FRAME_COLOR),
+									Settings.getColor(TrainingRecordPDFSettingCodes.FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.FRAME_COLOR),
 									cursor.getBlockX(),
 									y,
 									cursor.getBlockX() + cursor.getBlockWidth(),
 									y,
 									Settings.getFloat(
-											TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF,
+											TrainingRecordPDFSettingCodes.SECTION_TABLE_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 											TrainingRecordPDFDefaultSettings.SECTION_TABLE_FRAME_LINE_WIDTH));
-							y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+							y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 									TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_FRAME_INDENT);
 							height = PDFUtil.renderMultilineText(contentStream, cursor.getFontA(), PDFUtil.FontSize.SIZE10, Settings.getColor(
-									TrainingRecordPDFSettingCodes.SECTION_TABLE_TEXT_COLOR, Bundle.TRAINING_RECORD_PDF,
+									TrainingRecordPDFSettingCodes.SECTION_TABLE_TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 									TrainingRecordPDFDefaultSettings.SECTION_TABLE_TEXT_COLOR),
 									participation.getComment(),
 									x, //+ Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
 									//		TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_FRAME_INDENT),
 									y, PDFUtil.Alignment.TOP_LEFT,
 									cursor.getBlockX() + cursor.getBlockWidth() - x
-											- Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+											- Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 													TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_FRAME_INDENT));
 							// - 2.0f * Settings.getFloat(TrainingRecordPDFSettingCodes.X_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
 							//		TrainingRecordPDFDefaultSettings.X_SECTION_TABLE_FRAME_INDENT));
-							height += Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF,
+							height += Settings.getFloat(TrainingRecordPDFSettingCodes.Y_SECTION_TABLE_FRAME_INDENT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 									TrainingRecordPDFDefaultSettings.Y_SECTION_TABLE_FRAME_INDENT);
 						}
 					}
@@ -664,14 +664,14 @@ public class TrainingRecordPDFBlock {
 				y -= height;
 				height = cursor.getBlockY() - y;
 				PDFUtil.renderFrame(contentStream,
-						Settings.getColor(TrainingRecordPDFSettingCodes.FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.FRAME_COLOR),
+						Settings.getColor(TrainingRecordPDFSettingCodes.FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.FRAME_COLOR),
 						cursor.getBlockX(),
 						cursor.getBlockY(), cursor.getBlockWidth(), height, PDFUtil.Alignment.TOP_LEFT,
-						Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCK_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF,
+						Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCK_FRAME_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(),
 								TrainingRecordPDFDefaultSettings.BLOCK_FRAME_LINE_WIDTH));
 				break;
 			case SPACER:
-				height = Settings.getFloat(TrainingRecordPDFSettingCodes.SPACER_HEIGHT, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.SPACER_HEIGHT);
+				height = Settings.getFloat(TrainingRecordPDFSettingCodes.SPACER_HEIGHT, Bundle.TRAINING_RECORD_PDF, cursor.getDepartmentId(), TrainingRecordPDFDefaultSettings.SPACER_HEIGHT);
 				break;
 			default:
 				height = 0.0f;

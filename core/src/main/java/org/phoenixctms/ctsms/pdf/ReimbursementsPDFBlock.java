@@ -49,16 +49,16 @@ public class ReimbursementsPDFBlock {
 		SPACER,
 	}
 
-	protected static String getAmount(Double amount) {
+	protected static String getAmount(Long departmentId, Double amount) {
 		if (amount != null) {
-			return L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.AMOUNT_LABEL, PDFUtil.DEFAULT_LABEL, amount,
+			return L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, departmentId, ReimbursementsPDFLabelCodes.AMOUNT_LABEL, PDFUtil.DEFAULT_LABEL, amount,
 					Settings.getString(SettingCodes.CURRENCY_SYMBOL, Bundle.SETTINGS, DefaultSettings.CURRENCY_SYMBOL));
 		}
 		return "";
 	}
 
-	protected static String getTrialTagName(TrialTagVO tag) {
-		return L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.TRIAL_TAG_NAME_LABEL, PDFUtil.DEFAULT_LABEL,
+	protected static String getTrialTagName(Long departmentId, TrialTagVO tag) {
+		return L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, departmentId, ReimbursementsPDFLabelCodes.TRIAL_TAG_NAME_LABEL, PDFUtil.DEFAULT_LABEL,
 				L10nUtil.getTrialTagName(Locales.REIMBURSEMENTS_PDF, tag.getNameL10nKey()));
 	}
 
@@ -135,43 +135,43 @@ public class ReimbursementsPDFBlock {
 		this.type = type;
 	}
 
-	protected String getBankAccount() {
+	protected String getBankAccount(Long departmentId) {
 		StringBuilder sb = new StringBuilder();
 		if (byBankAccountSummaryDetail != null) {
 			BankAccountOutVO bankAccount = byBankAccountSummaryDetail.getBankAccount();
 			if (bankAccount.isDecrypted()) {
 				if (bankAccount.getNa()) {
-					sb.append(L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.ACCOUNT_HOLDER_NAME_NA_LABEL, PDFUtil.DEFAULT_LABEL));
+					sb.append(L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, departmentId, ReimbursementsPDFLabelCodes.ACCOUNT_HOLDER_NAME_NA_LABEL, PDFUtil.DEFAULT_LABEL));
 					sb.append(PDFUtil.PDF_LINE_BREAK);
-					sb.append(L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.BANK_NAME_NA_LABEL, PDFUtil.DEFAULT_LABEL));
+					sb.append(L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, departmentId, ReimbursementsPDFLabelCodes.BANK_NAME_NA_LABEL, PDFUtil.DEFAULT_LABEL));
 					sb.append(PDFUtil.PDF_LINE_BREAK);
-					sb.append(L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.BIC_NA_LABEL, PDFUtil.DEFAULT_LABEL));
+					sb.append(L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, departmentId, ReimbursementsPDFLabelCodes.BIC_NA_LABEL, PDFUtil.DEFAULT_LABEL));
 					sb.append(PDFUtil.PDF_LINE_BREAK);
-					sb.append(L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.IBAN_NA_LABEL, PDFUtil.DEFAULT_LABEL));
+					sb.append(L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, departmentId, ReimbursementsPDFLabelCodes.IBAN_NA_LABEL, PDFUtil.DEFAULT_LABEL));
 				} else {
-					sb.append(L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.ACCOUNT_HOLDER_NAME_LABEL, PDFUtil.DEFAULT_LABEL,
+					sb.append(L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, departmentId, ReimbursementsPDFLabelCodes.ACCOUNT_HOLDER_NAME_LABEL, PDFUtil.DEFAULT_LABEL,
 							bankAccount.getAccountHolderName()));
 					sb.append(PDFUtil.PDF_LINE_BREAK);
-					sb.append(L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.BANK_NAME_LABEL, PDFUtil.DEFAULT_LABEL,
+					sb.append(L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, departmentId, ReimbursementsPDFLabelCodes.BANK_NAME_LABEL, PDFUtil.DEFAULT_LABEL,
 							bankAccount.getBankName()));
 					if (!CommonUtil.isEmptyString(bankAccount.getBic())) {
 						sb.append(PDFUtil.PDF_LINE_BREAK);
 						sb.append(
-								L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.BIC_LABEL, PDFUtil.DEFAULT_LABEL, bankAccount.getBic()));
+								L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, departmentId, ReimbursementsPDFLabelCodes.BIC_LABEL, PDFUtil.DEFAULT_LABEL, bankAccount.getBic()));
 					}
 					if (!CommonUtil.isEmptyString(bankAccount.getIban())) {
 						sb.append(PDFUtil.PDF_LINE_BREAK);
-						sb.append(L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.IBAN_LABEL, PDFUtil.DEFAULT_LABEL,
+						sb.append(L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, departmentId, ReimbursementsPDFLabelCodes.IBAN_LABEL, PDFUtil.DEFAULT_LABEL,
 								bankAccount.getIban()));
 					}
 					if (!CommonUtil.isEmptyString(bankAccount.getBankCodeNumber())) {
 						sb.append(PDFUtil.PDF_LINE_BREAK);
-						sb.append(L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.BANK_CODE_NUMBER_LABEL, PDFUtil.DEFAULT_LABEL,
+						sb.append(L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, departmentId, ReimbursementsPDFLabelCodes.BANK_CODE_NUMBER_LABEL, PDFUtil.DEFAULT_LABEL,
 								bankAccount.getBankCodeNumber()));
 					}
 					if (!CommonUtil.isEmptyString(bankAccount.getAccountNumber())) {
 						sb.append(PDFUtil.PDF_LINE_BREAK);
-						sb.append(L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.ACCOUNT_NUMBER_LABEL, PDFUtil.DEFAULT_LABEL,
+						sb.append(L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, departmentId, ReimbursementsPDFLabelCodes.ACCOUNT_NUMBER_LABEL, PDFUtil.DEFAULT_LABEL,
 								bankAccount.getAccountNumber()));
 					}
 				}
@@ -182,10 +182,10 @@ public class ReimbursementsPDFBlock {
 		return sb.toString();
 	}
 
-	protected String getBodyGenderSpecificSalutation() {
+	protected String getBodyGenderSpecificSalutation(Long departmentId) {
 		return CommonUtil.getGenderSpecificSalutation(proband,
-				L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.BODY_MALE_SALUTATION, PDFUtil.DEFAULT_LABEL),
-				L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.BODY_FEMALE_SALUTATION, PDFUtil.DEFAULT_LABEL));
+				L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, departmentId, ReimbursementsPDFLabelCodes.BODY_MALE_SALUTATION, PDFUtil.DEFAULT_LABEL),
+				L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, departmentId, ReimbursementsPDFLabelCodes.BODY_FEMALE_SALUTATION, PDFUtil.DEFAULT_LABEL));
 	}
 
 	protected String getCareOf() {
@@ -206,10 +206,10 @@ public class ReimbursementsPDFBlock {
 		return "";
 	}
 
-	protected String getGenderSpecificSalutation() {
+	protected String getGenderSpecificSalutation(Long departmentId) {
 		return CommonUtil.getGenderSpecificSalutation(proband,
-				L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.MALE_SALUTATION, PDFUtil.DEFAULT_LABEL),
-				L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.FEMALE_SALUTATION, PDFUtil.DEFAULT_LABEL));
+				L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, departmentId, ReimbursementsPDFLabelCodes.MALE_SALUTATION, PDFUtil.DEFAULT_LABEL),
+				L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, departmentId, ReimbursementsPDFLabelCodes.FEMALE_SALUTATION, PDFUtil.DEFAULT_LABEL));
 	}
 
 	public float getHeight(ReimbursementsPDFBlockCursor cursor) throws Exception {
@@ -252,17 +252,17 @@ public class ReimbursementsPDFBlock {
 				L10nUtil.getString(MessageCodes.BLINDED_PROBAND_NAME, DefaultMessages.BLINDED_PROBAND_NAME));
 	}
 
-	protected String getSignatureLabel() {
+	protected String getSignatureLabel(Long departmentId) {
 		if (proband != null) {
 			return L10nUtil.getReimbursementsPDFLabel(
-					Locales.REIMBURSEMENTS_PDF,
+					Locales.REIMBURSEMENTS_PDF, departmentId,
 					ReimbursementsPDFLabelCodes.SIGNATURE_ANNOTATION,
 					PDFUtil.DEFAULT_LABEL,
 					getProbandName(true, true),
 					now == null ? null
-							: Settings.getSimpleDateFormat(ReimbursementsPDFSettingCodes.SIGNATURE_DATE_PATTERN, Bundle.REIMBURSEMENTS_PDF,
+							: Settings.getSimpleDateFormat(ReimbursementsPDFSettingCodes.SIGNATURE_DATE_PATTERN, Bundle.REIMBURSEMENTS_PDF, departmentId,
 									ReimbursementsPDFDefaultSettings.SIGNATURE_DATE_PATTERN, Locales.REIMBURSEMENTS_PDF,
-									Settings.getBoolean(ReimbursementsPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.DATE_USER_TIME_ZONE))
+									Settings.getBoolean(ReimbursementsPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.REIMBURSEMENTS_PDF, departmentId, ReimbursementsPDFDefaultSettings.DATE_USER_TIME_ZONE))
 									.format(now));
 		}
 		return "";
@@ -287,14 +287,6 @@ public class ReimbursementsPDFBlock {
 
 	public TrialOutVO getTrial() {
 		return trial;
-	}
-
-	protected String getTrialDepartmentPDFLabel(String l10nKey) {
-		String key = L10nUtil.getDepartmentL10nKey(l10nKey, trial);
-		if (L10nUtil.containsReimbursementsPdfLabel(Locales.REIMBURSEMENTS_PDF, key)) {
-			return L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, key, PDFUtil.DEFAULT_LABEL);
-		}
-		return L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, l10nKey, PDFUtil.DEFAULT_LABEL);
 	}
 
 	public BlockType getType() {
@@ -334,341 +326,341 @@ public class ReimbursementsPDFBlock {
 		double total;
 		switch (type) {
 			case RECIPIENT_ADDRESS:
-				line1 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.RECIPIENT_ADDRESS_LINE1, PDFUtil.DEFAULT_LABEL);
-				line2 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.RECIPIENT_ADDRESS_LINE2, PDFUtil.DEFAULT_LABEL,
-						getGenderSpecificSalutation(), getProbandName(true, true));
-				line3 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.RECIPIENT_ADDRESS_LINE6, PDFUtil.DEFAULT_LABEL, getCareOf());
-				line4 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.RECIPIENT_ADDRESS_LINE3, PDFUtil.DEFAULT_LABEL,
+				line1 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.RECIPIENT_ADDRESS_LINE1, PDFUtil.DEFAULT_LABEL);
+				line2 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.RECIPIENT_ADDRESS_LINE2, PDFUtil.DEFAULT_LABEL,
+						getGenderSpecificSalutation(cursor.getDepartmentId()), getProbandName(true, true));
+				line3 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.RECIPIENT_ADDRESS_LINE6, PDFUtil.DEFAULT_LABEL, getCareOf());
+				line4 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.RECIPIENT_ADDRESS_LINE3, PDFUtil.DEFAULT_LABEL,
 						getStreetNameHouseNumberEntranceDoornumber());
-				line5 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.RECIPIENT_ADDRESS_LINE4, PDFUtil.DEFAULT_LABEL,
+				line5 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.RECIPIENT_ADDRESS_LINE4, PDFUtil.DEFAULT_LABEL,
 						getZipCodeCityName(), getCountryName());
 				line6 = "";
 				if (!PDFUtil.isInland(getCountryName())) {
-					line6 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.RECIPIENT_ADDRESS_LINE5, PDFUtil.DEFAULT_LABEL,
+					line6 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.RECIPIENT_ADDRESS_LINE5, PDFUtil.DEFAULT_LABEL,
 							getCountryName().toUpperCase());
 				}
 				x = cursor.getBlockX();
-				y = Settings.getFloat(ReimbursementsPDFSettingCodes.ADDRESS_Y, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.ADDRESS_Y);
+				y = Settings.getFloat(ReimbursementsPDFSettingCodes.ADDRESS_Y, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.ADDRESS_Y);
 				if (!CommonUtil.isEmptyString(line1)) {
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.SIZE12,
-							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR), line1, x, y,
+							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR), line1, x, y,
 							PDFUtil.Alignment.TOP_LEFT);
 				}
 				if (!CommonUtil.isEmptyString(line2)) {
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.SIZE12,
-							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR), line2, x, y,
+							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR), line2, x, y,
 							PDFUtil.Alignment.TOP_LEFT);
 				}
 				if (!CommonUtil.isEmptyString(line3)) {
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.SIZE12,
-							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR), line3, x, y,
+							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR), line3, x, y,
 							PDFUtil.Alignment.TOP_LEFT);
 				}
 				if (!CommonUtil.isEmptyString(line4)) {
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.SIZE12,
-							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR), line4, x, y,
+							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR), line4, x, y,
 							PDFUtil.Alignment.TOP_LEFT);
 				}
 				if (!CommonUtil.isEmptyString(line5)) {
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.SIZE12,
-							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR), line5, x, y,
+							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR), line5, x, y,
 							PDFUtil.Alignment.TOP_LEFT);
 				}
 				if (!CommonUtil.isEmptyString(line6)) {
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.SIZE12,
-							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR), line6, x, y,
+							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR), line6, x, y,
 							PDFUtil.Alignment.TOP_LEFT);
 				}
 				height = cursor.getBlockY() - y;
 				break;
 			case SENDER_ADDRESS:
-				line1 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.SENDER_ADDRESS_LINE1, PDFUtil.DEFAULT_LABEL);
-				line2 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.SENDER_ADDRESS_LINE2, PDFUtil.DEFAULT_LABEL,
+				line1 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.SENDER_ADDRESS_LINE1, PDFUtil.DEFAULT_LABEL);
+				line2 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.SENDER_ADDRESS_LINE2, PDFUtil.DEFAULT_LABEL,
 						getProbandName(true, true));
-				line3 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.SENDER_ADDRESS_LINE6, PDFUtil.DEFAULT_LABEL, getCareOf());
-				line4 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.SENDER_ADDRESS_LINE3, PDFUtil.DEFAULT_LABEL,
+				line3 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.SENDER_ADDRESS_LINE6, PDFUtil.DEFAULT_LABEL, getCareOf());
+				line4 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.SENDER_ADDRESS_LINE3, PDFUtil.DEFAULT_LABEL,
 						getStreetNameHouseNumberEntranceDoornumber());
-				line5 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.SENDER_ADDRESS_LINE4, PDFUtil.DEFAULT_LABEL,
+				line5 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.SENDER_ADDRESS_LINE4, PDFUtil.DEFAULT_LABEL,
 						getZipCodeCityName(), getCountryName());
 				line6 = "";
 				if (!PDFUtil.isInland(getCountryName())) {
-					line6 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.SENDER_ADDRESS_LINE5, PDFUtil.DEFAULT_LABEL,
+					line6 = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.SENDER_ADDRESS_LINE5, PDFUtil.DEFAULT_LABEL,
 							getCountryName().toUpperCase());
 				}
 				x = cursor.getBlockX() + cursor.getBlockWidth();
 				y = cursor.getBlockY();
 				if (!CommonUtil.isEmptyString(line1)) {
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontD(), PDFUtil.FontSize.MEDIUM,
-							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR), line1, x, y,
+							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR), line1, x, y,
 							PDFUtil.Alignment.TOP_RIGHT);
 				}
 				if (!CommonUtil.isEmptyString(line2)) {
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontE(), PDFUtil.FontSize.MEDIUM,
-							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR), line2, x, y,
+							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR), line2, x, y,
 							PDFUtil.Alignment.TOP_RIGHT);
 				}
 				if (!CommonUtil.isEmptyString(line3)) {
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontD(), PDFUtil.FontSize.MEDIUM,
-							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR), line3, x, y,
+							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR), line3, x, y,
 							PDFUtil.Alignment.TOP_RIGHT);
 				}
 				if (!CommonUtil.isEmptyString(line4)) {
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontD(), PDFUtil.FontSize.MEDIUM,
-							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR), line4, x, y,
+							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR), line4, x, y,
 							PDFUtil.Alignment.TOP_RIGHT);
 				}
 				if (!CommonUtil.isEmptyString(line5)) {
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontD(), PDFUtil.FontSize.MEDIUM,
-							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR), line5, x, y,
+							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR), line5, x, y,
 							PDFUtil.Alignment.TOP_RIGHT);
 				}
 				if (!CommonUtil.isEmptyString(line6)) {
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontD(), PDFUtil.FontSize.MEDIUM,
-							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR), line6, x, y,
+							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR), line6, x, y,
 							PDFUtil.Alignment.TOP_RIGHT);
 				}
 				height = cursor.getBlockY() - y;
 				break;
 			case FIRST_PAGE_DATE:
 				line = L10nUtil.getReimbursementsPDFLabel(
-						Locales.REIMBURSEMENTS_PDF,
+						Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 						ReimbursementsPDFLabelCodes.DATE,
 						PDFUtil.DEFAULT_LABEL,
 						now == null ? null
-								: Settings.getSimpleDateFormat(ReimbursementsPDFSettingCodes.DATE_PATTERN, Bundle.REIMBURSEMENTS_PDF,
+								: Settings.getSimpleDateFormat(ReimbursementsPDFSettingCodes.DATE_PATTERN, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 										ReimbursementsPDFDefaultSettings.DATE_PATTERN, Locales.REIMBURSEMENTS_PDF,
-										Settings.getBoolean(ReimbursementsPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.REIMBURSEMENTS_PDF,
+										Settings.getBoolean(ReimbursementsPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 												ReimbursementsPDFDefaultSettings.DATE_USER_TIME_ZONE))
 										.format(now));
 				x = cursor.getBlockX() + cursor.getBlockWidth();
-				y = Settings.getFloat(ReimbursementsPDFSettingCodes.FIRST_PAGE_DATE_Y, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.FIRST_PAGE_DATE_Y);
+				y = Settings.getFloat(ReimbursementsPDFSettingCodes.FIRST_PAGE_DATE_Y, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.FIRST_PAGE_DATE_Y);
 				if (!CommonUtil.isEmptyString(line)) {
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.SIZE11,
-							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR), line, x, y,
+							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR), line, x, y,
 							PDFUtil.Alignment.TOP_RIGHT);
 				}
 				height = cursor.getBlockY() - y;
 				break;
 			case FIRST_PAGE_SUBJECT:
 				if (trial != null) {
-					line = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.FIRST_PAGE_SUBJECT, PDFUtil.DEFAULT_LABEL, trial.getName());
+					line = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.FIRST_PAGE_SUBJECT, PDFUtil.DEFAULT_LABEL, trial.getName());
 				} else {
-					line = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.FIRST_PAGE_SUBJECT_NO_TRIAL, PDFUtil.DEFAULT_LABEL);
+					line = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.FIRST_PAGE_SUBJECT_NO_TRIAL, PDFUtil.DEFAULT_LABEL);
 				}
 				x = cursor.getBlockX();
-				y = Settings.getFloat(ReimbursementsPDFSettingCodes.FIRST_PAGE_SUBJECT_Y, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.FIRST_PAGE_SUBJECT_Y);
+				y = Settings.getFloat(ReimbursementsPDFSettingCodes.FIRST_PAGE_SUBJECT_Y, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.FIRST_PAGE_SUBJECT_Y);
 				if (!CommonUtil.isEmptyString(line)) {
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontB(), PDFUtil.FontSize.SIZE12,
-							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR), line, x, y,
+							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR), line, x, y,
 							PDFUtil.Alignment.TOP_LEFT);
 				}
 				height = cursor.getBlockY() - y;
 				break;
 			case SALUTATION:
-				line = MessageFormat.format(getBodyGenderSpecificSalutation(), getGenderSpecificSalutation(), getProbandName(true, false));
+				line = MessageFormat.format(getBodyGenderSpecificSalutation(cursor.getDepartmentId()), getGenderSpecificSalutation(cursor.getDepartmentId()), getProbandName(true, false));
 				x = cursor.getBlockX();
-				y = Settings.getFloat(ReimbursementsPDFSettingCodes.BODY_SALUTATION_Y, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.BODY_SALUTATION_Y);
+				y = Settings.getFloat(ReimbursementsPDFSettingCodes.BODY_SALUTATION_Y, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.BODY_SALUTATION_Y);
 				if (!CommonUtil.isEmptyString(line)) {
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.SIZE11,
-							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR), line, x, y,
+							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR), line, x, y,
 							PDFUtil.Alignment.TOP_LEFT);
 				}
 				height = cursor.getBlockY() - y;
 				break;
 			case TRIAL_TITLE:
-				line = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.TRIAL_TITLE, PDFUtil.DEFAULT_LABEL,
+				line = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.TRIAL_TITLE, PDFUtil.DEFAULT_LABEL,
 						trial != null ? trial.getTitle() : "");
 				x = cursor.getBlockX() + cursor.getBlockWidth() / 2.0f;
-				y = Settings.getFloat(ReimbursementsPDFSettingCodes.TRIAL_TITLE_Y, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TRIAL_TITLE_Y);
+				y = Settings.getFloat(ReimbursementsPDFSettingCodes.TRIAL_TITLE_Y, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TRIAL_TITLE_Y);
 				if (!CommonUtil.isEmptyString(line)) {
 					y -= PDFUtil.renderMultilineText(contentStream, cursor.getFontC(), PDFUtil.FontSize.SIZE11,
-							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR), line, x, y,
+							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR), line, x, y,
 							PDFUtil.Alignment.TOP_CENTER, cursor.getBlockWidth());
 				}
 				height = cursor.getBlockY() - y;
 				break;
 			case RETURN_ADDRESS:
-				line = getTrialDepartmentPDFLabel(ReimbursementsPDFLabelCodes.RETURN_ADDRESS);
+				line = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.RETURN_ADDRESS, PDFUtil.DEFAULT_LABEL);
 				x = cursor.getBlockX();
-				y = Settings.getFloat(ReimbursementsPDFSettingCodes.ADDRESS_Y, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.ADDRESS_Y);
+				y = Settings.getFloat(ReimbursementsPDFSettingCodes.ADDRESS_Y, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.ADDRESS_Y);
 				if (!CommonUtil.isEmptyString(line)) {
 					y -= PDFUtil.renderMultilineText(contentStream, cursor.getFontA(), PDFUtil.FontSize.SIZE12,
-							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR), line, x, y,
+							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR), line, x, y,
 							PDFUtil.Alignment.TOP_LEFT, cursor.getBlockWidth());
 				}
 				height = cursor.getBlockY() - y;
 				break;
 			case SECOND_PAGE_DATE:
 				line = L10nUtil.getReimbursementsPDFLabel(
-						Locales.REIMBURSEMENTS_PDF,
+						Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 						ReimbursementsPDFLabelCodes.DATE,
 						PDFUtil.DEFAULT_LABEL,
 						now == null ? null
-								: Settings.getSimpleDateFormat(ReimbursementsPDFSettingCodes.DATE_PATTERN, Bundle.REIMBURSEMENTS_PDF,
+								: Settings.getSimpleDateFormat(ReimbursementsPDFSettingCodes.DATE_PATTERN, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 										ReimbursementsPDFDefaultSettings.DATE_PATTERN, Locales.REIMBURSEMENTS_PDF,
-										Settings.getBoolean(ReimbursementsPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.REIMBURSEMENTS_PDF,
+										Settings.getBoolean(ReimbursementsPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 												ReimbursementsPDFDefaultSettings.DATE_USER_TIME_ZONE))
 										.format(now));
 				x = cursor.getBlockX() + cursor.getBlockWidth();
-				y = Settings.getFloat(ReimbursementsPDFSettingCodes.SECOND_PAGE_DATE_Y, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.SECOND_PAGE_DATE_Y);
+				y = Settings.getFloat(ReimbursementsPDFSettingCodes.SECOND_PAGE_DATE_Y, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.SECOND_PAGE_DATE_Y);
 				if (!CommonUtil.isEmptyString(line)) {
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.SIZE11,
-							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR), line, x, y,
+							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR), line, x, y,
 							PDFUtil.Alignment.TOP_RIGHT);
 				}
 				height = cursor.getBlockY() - y;
 				break;
 			case SECOND_PAGE_SUBJECT:
 				if (trial != null) {
-					line = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.SECOND_PAGE_SUBJECT, PDFUtil.DEFAULT_LABEL, trial.getName(),
+					line = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.SECOND_PAGE_SUBJECT, PDFUtil.DEFAULT_LABEL, trial.getName(),
 							getProbandName(false, true));
 				} else {
-					line = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.SECOND_PAGE_SUBJECT_NO_TRIAL, PDFUtil.DEFAULT_LABEL,
+					line = L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.SECOND_PAGE_SUBJECT_NO_TRIAL, PDFUtil.DEFAULT_LABEL,
 							getProbandName(false, true));
 				}
 				x = cursor.getBlockX();
-				y = Settings.getFloat(ReimbursementsPDFSettingCodes.SECOND_PAGE_SUBJECT_Y, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.SECOND_PAGE_SUBJECT_Y);
+				y = Settings.getFloat(ReimbursementsPDFSettingCodes.SECOND_PAGE_SUBJECT_Y, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.SECOND_PAGE_SUBJECT_Y);
 				if (!CommonUtil.isEmptyString(line)) {
 					y -= PDFUtil.renderMultilineText(contentStream, cursor.getFontE(), PDFUtil.FontSize.MEDIUM,
-							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR), line, x, y,
+							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR), line, x, y,
 							PDFUtil.Alignment.TOP_LEFT, cursor.getBlockWidth());
 				}
 				height = cursor.getBlockY() - y;
 				break;
 			case TRIAL_TAGS:
 				y1 = cursor.getBlockY()
-						- Settings.getFloat(ReimbursementsPDFSettingCodes.Y_TRIAL_TAGS_INDENT, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.Y_TRIAL_TAGS_INDENT);
+						- Settings.getFloat(ReimbursementsPDFSettingCodes.Y_TRIAL_TAGS_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.Y_TRIAL_TAGS_INDENT);
 				y2 = y1;
 				x1 = cursor.getBlockX()
-						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_TRIAL_TAGS_INDENT, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.X_TRIAL_TAGS_INDENT);
+						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_TRIAL_TAGS_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.X_TRIAL_TAGS_INDENT);
 				x2 = x1
-						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_TRIAL_TAG_NAME_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_TRIAL_TAG_NAME_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.X_TRIAL_TAG_NAME_WIDTH);
 				if (trialTagValues != null) {
 					it = trialTagValues.iterator();
 					while (it.hasNext()) {
 						TrialTagValueOutVO tagValue = (TrialTagValueOutVO) it.next();
 						y1 -= PDFUtil.renderTextLine(contentStream, cursor.getFontD(), PDFUtil.FontSize.MEDIUM,
-								Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR),
-								getTrialTagName(tagValue.getTag()), x1, y1, PDFUtil.Alignment.TOP_LEFT);
+								Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR),
+								getTrialTagName(cursor.getDepartmentId(), tagValue.getTag()), x1, y1, PDFUtil.Alignment.TOP_LEFT);
 						y2 -= PDFUtil.renderMultilineText(
 								contentStream,
 								cursor.getFontE(),
 								PDFUtil.FontSize.MEDIUM,
-								Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR),
+								Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR),
 								tagValue.getValue(),
 								x2,
 								y2,
 								PDFUtil.Alignment.TOP_LEFT,
 								cursor.getBlockX() + cursor.getBlockWidth()
 										- x2
-										- Settings.getFloat(ReimbursementsPDFSettingCodes.X_TRIAL_TAGS_INDENT, Bundle.REIMBURSEMENTS_PDF,
+										- Settings.getFloat(ReimbursementsPDFSettingCodes.X_TRIAL_TAGS_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 												ReimbursementsPDFDefaultSettings.X_TRIAL_TAGS_INDENT));
 						y1 = Math.min(y1, y2);
 						if (it.hasNext()) {
-							y1 -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_TRIAL_TAGS_INDENT, Bundle.REIMBURSEMENTS_PDF,
+							y1 -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_TRIAL_TAGS_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 									ReimbursementsPDFDefaultSettings.Y_TRIAL_TAGS_INDENT);
 						}
 						y2 = y1;
 					}
 				}
-				y = y1 - Settings.getFloat(ReimbursementsPDFSettingCodes.Y_TRIAL_TAGS_INDENT, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.Y_TRIAL_TAGS_INDENT);
+				y = y1 - Settings.getFloat(ReimbursementsPDFSettingCodes.Y_TRIAL_TAGS_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.Y_TRIAL_TAGS_INDENT);
 				height = cursor.getBlockY() - y;
 				break;
 			case MONEY_TRANSFER_TABLE_HEAD:
 				y1 = cursor.getBlockY()
-						- Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_HEAD_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF,
+						- Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_HEAD_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.Y_PAYMENT_TABLE_HEAD_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH) / 2.0f;
 				y1 -= PDFUtil.renderTextLine(contentStream, cursor.getFontD(), PDFUtil.FontSize.MEDIUM, Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_TEXT_COLOR,
-						Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_TEXT_COLOR),
-						L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF,
+						Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_TEXT_COLOR),
+						L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFLabelCodes.PAYMENT_METHOD_COLUMN_NAME, PDFUtil.DEFAULT_LABEL),
 						x, y1, PDFUtil.Alignment.TOP_CENTER);
 				y2 = cursor.getBlockY()
-						- Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_HEAD_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF,
+						- Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_HEAD_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.Y_PAYMENT_TABLE_HEAD_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH)
 						+ (cursor.getBlockWidth()
-								- Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+								- Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 										ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH)
 								- Settings.getFloat(
-										ReimbursementsPDFSettingCodes.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+										ReimbursementsPDFSettingCodes.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 										ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH))
 								/ 2.0f;
 				y2 -= PDFUtil.renderTextLine(contentStream, cursor.getFontD(), PDFUtil.FontSize.MEDIUM, Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_TEXT_COLOR,
-						Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_TEXT_COLOR),
-						L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF,
+						Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_TEXT_COLOR),
+						L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFLabelCodes.COST_TYPE_COLUMN_NAME, PDFUtil.DEFAULT_LABEL),
 						x, y2, PDFUtil.Alignment.TOP_CENTER);
 				y3 = cursor.getBlockY()
-						- Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_HEAD_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF,
+						- Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_HEAD_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.Y_PAYMENT_TABLE_HEAD_FRAME_INDENT);
 				x = cursor.getBlockX()
 						+ cursor.getBlockWidth()
-						- Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+						- Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH) / 2.0f;
 				y3 -= PDFUtil.renderTextLine(contentStream, cursor.getFontD(), PDFUtil.FontSize.MEDIUM, Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_TEXT_COLOR,
-						Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_TEXT_COLOR),
-						L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF,
+						Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_TEXT_COLOR),
+						L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFLabelCodes.AMOUNT_COLUMN_NAME, PDFUtil.DEFAULT_LABEL),
 						x, y3, PDFUtil.Alignment.TOP_CENTER);
 				y = Math.min(y1, Math.min(y2, y3));
-				y -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_HEAD_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF,
+				y -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_HEAD_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 						ReimbursementsPDFDefaultSettings.Y_PAYMENT_TABLE_HEAD_FRAME_INDENT);
 				height = cursor.getBlockY() - y;
-				PDFUtil.renderFrame(contentStream, Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF,
+				PDFUtil.renderFrame(contentStream, Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 						ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_COLOR), cursor.getBlockX(), cursor.getBlockY(), cursor.getBlockWidth(), height,
-						PDFUtil.Alignment.TOP_LEFT, Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+						PDFUtil.Alignment.TOP_LEFT, Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_LINE_WIDTH));
 				PDFUtil.renderLine(
 						contentStream,
-						Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF,
+						Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_COLOR),
 						cursor.getBlockX()
-								+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+								+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 										ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH),
 						cursor.getBlockY(),
 						cursor.getBlockX()
-								+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+								+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 										ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH),
 						cursor.getBlockY() - height, Settings.getFloat(
-								ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+								ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_LINE_WIDTH));
 				PDFUtil.renderLine(
 						contentStream,
-						Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF,
+						Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_COLOR),
 						cursor.getBlockX()
 								+ cursor.getBlockWidth()
-								- Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+								- Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 										ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH),
 						cursor.getBlockY(),
 						cursor.getBlockX()
 								+ cursor.getBlockWidth()
-								- Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+								- Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 										ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH),
 						cursor.getBlockY() - height, Settings.getFloat(
-								ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+								ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_LINE_WIDTH));
 				break;
 			case BANK_ACCOUNT_TABLE_ROW:
 			case PAYMENT_METHOD_TABLE_ROW:
 				y1 = cursor.getBlockY();
 				if (firstTableRow || newPage) {
-					y1 -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF,
+					y1 -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 							ReimbursementsPDFDefaultSettings.Y_PAYMENT_TABLE_FRAME_INDENT);
 				}
 				x = cursor.getBlockX()
-						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF,
+						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_FRAME_INDENT);
 				if (byBankAccountSummaryDetail != null) {
 					it = byBankAccountSummaryDetail.getByCostTypes().iterator();
-					line = (firstTableRow ? getBankAccount() : "");
+					line = (firstTableRow ? getBankAccount(cursor.getDepartmentId()) : "");
 					total = byBankAccountSummaryDetail.getTotal();
 				} else if (byPaymentMethodSummaryDetail != null) {
 					it = byPaymentMethodSummaryDetail.getByCostTypes().iterator();
@@ -683,31 +675,31 @@ public class ReimbursementsPDFBlock {
 						contentStream,
 						cursor.getFontE(),
 						PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF,
+						Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_TEXT_COLOR),
 						line,
 						x,
 						y1,
 						PDFUtil.Alignment.TOP_LEFT,
-						Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+						Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH)
 								- 2.0f
-										* Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF,
+										* Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 												ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_FRAME_INDENT));
 				y2 = cursor.getBlockY();
 				if (firstTableRow || newPage) {
-					y2 -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF,
+					y2 -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 							ReimbursementsPDFDefaultSettings.Y_PAYMENT_TABLE_FRAME_INDENT);
 				}
 				y3 = y2;
 				x1 = cursor.getBlockX()
-						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH)
-						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF,
+						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_FRAME_INDENT);
 				x2 = cursor.getBlockX()
 						+ cursor.getBlockWidth()
-						- Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF,
+						- Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_FRAME_INDENT);
 				if (it != null) {
 					while (it.hasNext()) {
@@ -717,14 +709,14 @@ public class ReimbursementsPDFBlock {
 									contentStream,
 									cursor.getFontF(),
 									PDFUtil.FontSize.MEDIUM,
-									Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF,
+									Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 											ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_TEXT_COLOR),
 									costTypeDetail.getCostType(),
 									x1,
 									y2,
 									PDFUtil.Alignment.TOP_LEFT,
 									x2
-											- Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+											- Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 													ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH)
 											- x1);
 							if (costTypeDetail.getComments().size() > 0) {
@@ -733,23 +725,23 @@ public class ReimbursementsPDFBlock {
 									y2 -= PDFUtil.renderMultilineText(
 											contentStream,
 											cursor.getFontF(),
-											PDFUtil.FontSize.SMALL, Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF,
+											PDFUtil.FontSize.SMALL, Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 													ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_TEXT_COLOR),
 											commentsIt.next(),
 											x1,
 											y2,
 											PDFUtil.Alignment.TOP_LEFT,
 											x2
-													- Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+													- Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 															ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH)
 													- x1);
 								}
 							}
 							y3 -= PDFUtil.renderTextLine(contentStream, cursor.getFontD(), PDFUtil.FontSize.MEDIUM, Settings.getColor(
-									ReimbursementsPDFSettingCodes.PAYMENT_TABLE_TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_TEXT_COLOR),
-									getAmount(costTypeDetail.getTotal()), x2, y3, PDFUtil.Alignment.TOP_RIGHT);
+									ReimbursementsPDFSettingCodes.PAYMENT_TABLE_TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_TEXT_COLOR),
+									getAmount(cursor.getDepartmentId(), costTypeDetail.getTotal()), x2, y3, PDFUtil.Alignment.TOP_RIGHT);
 							y2 = Math.min(y2, y3)
-									- Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF,
+									- Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 											ReimbursementsPDFDefaultSettings.Y_PAYMENT_TABLE_FRAME_INDENT);
 							y3 = y2;
 						}
@@ -757,127 +749,127 @@ public class ReimbursementsPDFBlock {
 					y = y2;
 				} else {
 					y = y2
-							- Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF,
+							- Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 									ReimbursementsPDFDefaultSettings.Y_PAYMENT_TABLE_FRAME_INDENT);
 				}
 				if (lastTableRow) {
 					PDFUtil.renderLine(
 							contentStream,
-							Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF,
+							Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 									ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_COLOR),
 							cursor.getBlockX()
-									+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+									+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 											ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH),
 							y,
 							cursor.getBlockX() + cursor.getBlockWidth(),
 							y,
-							Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_COLUMN_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+							Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_COLUMN_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 									ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_COLUMN_LINE_WIDTH));
 					y2 = y
-							- Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF,
+							- Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 									ReimbursementsPDFDefaultSettings.Y_PAYMENT_TABLE_FRAME_INDENT);
 					y3 = y2;
 					y2 -= PDFUtil.renderTextLine(contentStream, cursor.getFontD(), PDFUtil.FontSize.MEDIUM,
 							Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_TEXT_COLOR,
-									Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_TEXT_COLOR),
-							L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF,
+									Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_TEXT_COLOR),
+							L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 									ReimbursementsPDFLabelCodes.TOTAL_LABEL, PDFUtil.DEFAULT_LABEL),
 							x1, y2, PDFUtil.Alignment.TOP_LEFT);
 					y3 -= PDFUtil.renderTextLine(contentStream, cursor.getFontE(), PDFUtil.FontSize.MEDIUM,
 							Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_TEXT_COLOR,
-									Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_TEXT_COLOR),
-							L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF,
-									getAmount(total), PDFUtil.DEFAULT_LABEL),
+									Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_TEXT_COLOR),
+							L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
+									getAmount(cursor.getDepartmentId(), total), PDFUtil.DEFAULT_LABEL),
 							x2, y3, PDFUtil.Alignment.TOP_RIGHT);
 					y = Math.min(y1, Math.min(y2, y3));
-					y -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF,
+					y -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 							ReimbursementsPDFDefaultSettings.Y_PAYMENT_TABLE_FRAME_INDENT);
 				} else {
-					y1 -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF,
+					y1 -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 							ReimbursementsPDFDefaultSettings.Y_PAYMENT_TABLE_FRAME_INDENT);
 					y = Math.min(y, y1);
 				}
 				height = cursor.getBlockY() - y;
 				if (firstTableRow) {
-					PDFUtil.renderLine(contentStream, Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF,
+					PDFUtil.renderLine(contentStream, Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 							ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_COLOR), cursor.getBlockX(), cursor.getBlockY(), cursor.getBlockX() + cursor.getBlockWidth(),
-							cursor.getBlockY(), Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+							cursor.getBlockY(), Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 									ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_LINE_WIDTH));
 				}
-				PDFUtil.renderLine(contentStream, Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF,
+				PDFUtil.renderLine(contentStream, Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 						ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_COLOR), cursor.getBlockX(), cursor.getBlockY(), cursor.getBlockX(), cursor.getBlockY() - height,
-						Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+						Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_LINE_WIDTH));
-				PDFUtil.renderLine(contentStream, Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF,
+				PDFUtil.renderLine(contentStream, Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 						ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_COLOR), cursor.getBlockX() + cursor.getBlockWidth(), cursor.getBlockY(),
 						cursor.getBlockX() + cursor.getBlockWidth(), cursor.getBlockY() - height,
-						Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+						Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_LINE_WIDTH));
 				PDFUtil.renderLine(
 						contentStream,
-						Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF,
+						Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_COLOR),
 						cursor.getBlockX()
-								+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+								+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 										ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH),
 						cursor.getBlockY(),
 						cursor.getBlockX()
-								+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+								+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 										ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH),
 						cursor.getBlockY() - height, Settings.getFloat(
-								ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+								ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_LINE_WIDTH));
 				PDFUtil.renderLine(
 						contentStream,
-						Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF,
+						Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_COLOR),
 						cursor.getBlockX()
 								+ cursor.getBlockWidth()
-								- Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+								- Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 										ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH),
 						cursor.getBlockY(),
 						cursor.getBlockX()
 								+ cursor.getBlockWidth()
-								- Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+								- Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 										ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH),
 						cursor.getBlockY() - height, Settings.getFloat(
-								ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+								ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_LINE_WIDTH));
 				if (lastTableRow) {
-					PDFUtil.renderLine(contentStream, Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF,
+					PDFUtil.renderLine(contentStream, Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 							ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_COLOR), cursor.getBlockX(), cursor.getBlockY() - height,
 							cursor.getBlockX() + cursor.getBlockWidth(), cursor.getBlockY() - height,
-							Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+							Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 									ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_LINE_WIDTH));
 				}
 				break;
 			case SIGNATURE_TOTAL:
 				y = cursor.getBlockY()
-						- Settings.getFloat(ReimbursementsPDFSettingCodes.Y_TOTALS_INDENT, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.Y_TOTALS_INDENT);
+						- Settings.getFloat(ReimbursementsPDFSettingCodes.Y_TOTALS_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.Y_TOTALS_INDENT);
 				y -= PDFUtil.renderMultilineText(
 						contentStream,
 						cursor.getFontD(),
 						PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR),
-						L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.COMPLETE_INSTRUCTION_PARAGRAPH, PDFUtil.DEFAULT_LABEL),
+						Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR),
+						L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.COMPLETE_INSTRUCTION_PARAGRAPH, PDFUtil.DEFAULT_LABEL),
 						cursor.getBlockX(),
 						y,
 						PDFUtil.Alignment.TOP_LEFT,
 						cursor.getBlockWidth());
 				x = cursor.getBlockX()
-						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF,
+						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_FRAME_INDENT);
 				x1 = cursor.getBlockX()
-						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH)
-						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF,
+						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_FRAME_INDENT);
 				x2 = cursor.getBlockX()
 						+ cursor.getBlockWidth()
-						- Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF,
+						- Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_FRAME_INDENT);
-				y -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_TOTALS_INDENT, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.Y_TOTALS_INDENT);
-				y1 = y - Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF,
+				y -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_TOTALS_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.Y_TOTALS_INDENT);
+				y1 = y - Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 						ReimbursementsPDFDefaultSettings.Y_PAYMENT_TABLE_FRAME_INDENT);
 				y2 = y1;
 				y3 = y1;
@@ -887,162 +879,162 @@ public class ReimbursementsPDFBlock {
 						contentStream,
 						cursor.getFontE(),
 						PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF,
+						Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_TEXT_COLOR),
 						line,
 						x,
 						y1,
 						PDFUtil.Alignment.TOP_LEFT,
-						Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+						Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH)
 								- 2.0f
-										* Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF,
+										* Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 												ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_FRAME_INDENT));
 				y2 -= PDFUtil.renderTextLine(contentStream, cursor.getFontD(), PDFUtil.FontSize.MEDIUM,
 						Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_TEXT_COLOR,
-								Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_TEXT_COLOR),
-						L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF,
+								Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_TEXT_COLOR),
+						L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFLabelCodes.TOTAL_LABEL, PDFUtil.DEFAULT_LABEL),
 						x1, y2, PDFUtil.Alignment.TOP_LEFT);
 				y3 -= PDFUtil.renderTextLine(contentStream, cursor.getFontE(), PDFUtil.FontSize.MEDIUM,
 						Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_TEXT_COLOR,
-								Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_TEXT_COLOR),
-						L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF,
-								getAmount(total), PDFUtil.DEFAULT_LABEL),
+								Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_TEXT_COLOR),
+						L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
+								getAmount(cursor.getDepartmentId(), total), PDFUtil.DEFAULT_LABEL),
 						x2, y3, PDFUtil.Alignment.TOP_RIGHT);
 				y1 = Math.min(y1, Math.min(y2, y3));
-				y1 -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF,
+				y1 -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_PAYMENT_TABLE_FRAME_INDENT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 						ReimbursementsPDFDefaultSettings.Y_PAYMENT_TABLE_FRAME_INDENT);
 				PDFUtil.renderLine(
 						contentStream,
-						Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF,
+						Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_COLOR),
 						cursor.getBlockX()
-								+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+								+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 										ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH),
 						y,
 						cursor.getBlockX()
-								+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+								+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 										ReimbursementsPDFDefaultSettings.X_PAYMENT_TABLE_COLUMN_PAYMENT_METHOD_WIDTH),
 						y1, Settings.getFloat(
-								ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+								ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_LINE_WIDTH));
 				PDFUtil.renderLine(
 						contentStream,
-						Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF,
+						Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_COLOR),
 						cursor.getBlockX()
 								+ cursor.getBlockWidth()
-								- Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+								- Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 										ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH),
 						y,
 						cursor.getBlockX()
 								+ cursor.getBlockWidth()
-								- Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+								- Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 										ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_AMOUNT_COLUMN_WIDTH),
 						y1, Settings.getFloat(
-								ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+								ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_LINE_WIDTH));
-				PDFUtil.renderFrame(contentStream, Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF,
+				PDFUtil.renderFrame(contentStream, Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 						ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_COLOR), cursor.getBlockX(), y, cursor.getBlockWidth(), y - y1,
-						PDFUtil.Alignment.TOP_LEFT, Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+						PDFUtil.Alignment.TOP_LEFT, Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_LINE_WIDTH));
-				y = y1 - Settings.getFloat(ReimbursementsPDFSettingCodes.Y_FRAME_UPPER_INDENT_SIGNATURE, Bundle.REIMBURSEMENTS_PDF,
+				y = y1 - Settings.getFloat(ReimbursementsPDFSettingCodes.Y_FRAME_UPPER_INDENT_SIGNATURE, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 						ReimbursementsPDFDefaultSettings.Y_FRAME_UPPER_INDENT_SIGNATURE);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.REIMBURSEMENTS_PDF,
+						+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.X_FRAME_INDENT_SIGNATURE);
 				x1 = cursor.getBlockX()
 						+ cursor.getBlockWidth()
-						- Settings.getFloat(ReimbursementsPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.REIMBURSEMENTS_PDF,
+						- Settings.getFloat(ReimbursementsPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.X_FRAME_INDENT_SIGNATURE)
-						- Settings.getFloat(ReimbursementsPDFSettingCodes.SIGNATURE_LINE_LENGTH, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.SIGNATURE_LINE_LENGTH);
-				if (Settings.getFloat(ReimbursementsPDFSettingCodes.DATE_LINE_LENGTH, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.DATE_LINE_LENGTH) > 0.0f) {
-					x1 -= Settings.getFloat(ReimbursementsPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.REIMBURSEMENTS_PDF,
+						- Settings.getFloat(ReimbursementsPDFSettingCodes.SIGNATURE_LINE_LENGTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.SIGNATURE_LINE_LENGTH);
+				if (Settings.getFloat(ReimbursementsPDFSettingCodes.DATE_LINE_LENGTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.DATE_LINE_LENGTH) > 0.0f) {
+					x1 -= Settings.getFloat(ReimbursementsPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 							ReimbursementsPDFDefaultSettings.X_FRAME_INDENT_SIGNATURE)
-							+ Settings.getFloat(ReimbursementsPDFSettingCodes.DATE_LABEL_WIDTH, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.DATE_LABEL_WIDTH)
-							+ Settings.getFloat(ReimbursementsPDFSettingCodes.DATE_LINE_LENGTH, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.DATE_LINE_LENGTH);
+							+ Settings.getFloat(ReimbursementsPDFSettingCodes.DATE_LABEL_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.DATE_LABEL_WIDTH)
+							+ Settings.getFloat(ReimbursementsPDFSettingCodes.DATE_LINE_LENGTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.DATE_LINE_LENGTH);
 				}
 				y -= PDFUtil.renderMultilineText(
 						contentStream,
 						cursor.getFontD(),
 						PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR),
-						L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.SIGNATURE, PDFUtil.DEFAULT_LABEL),
+						Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR),
+						L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.SIGNATURE, PDFUtil.DEFAULT_LABEL),
 						x,
 						y,
 						PDFUtil.Alignment.TOP_LEFT,
 						x1
 								- x
-								- Settings.getFloat(ReimbursementsPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.REIMBURSEMENTS_PDF,
+								- Settings.getFloat(ReimbursementsPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 										ReimbursementsPDFDefaultSettings.X_FRAME_INDENT_SIGNATURE));
 				y1 = y;
 				PDFUtil.renderLine(
 						contentStream,
-						Settings.getColor(ReimbursementsPDFSettingCodes.FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.FRAME_COLOR),
+						Settings.getColor(ReimbursementsPDFSettingCodes.FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.FRAME_COLOR),
 						x1,
 						y,
 						x1
-								+ Settings.getFloat(ReimbursementsPDFSettingCodes.SIGNATURE_LINE_LENGTH, Bundle.REIMBURSEMENTS_PDF,
+								+ Settings.getFloat(ReimbursementsPDFSettingCodes.SIGNATURE_LINE_LENGTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 										ReimbursementsPDFDefaultSettings.SIGNATURE_LINE_LENGTH),
 						y,
-						Settings.getFloat(ReimbursementsPDFSettingCodes.SIGNATURE_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.SIGNATURE_LINE_WIDTH));
-				y -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_OFFSET_SIGNATURE_ANNOTATION, Bundle.REIMBURSEMENTS_PDF,
+						Settings.getFloat(ReimbursementsPDFSettingCodes.SIGNATURE_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.SIGNATURE_LINE_WIDTH));
+				y -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_OFFSET_SIGNATURE_ANNOTATION, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 						ReimbursementsPDFDefaultSettings.Y_OFFSET_SIGNATURE_ANNOTATION);
 				y -= PDFUtil.renderTextLine(
 						contentStream,
 						cursor.getFontD(),
 						PDFUtil.FontSize.TINY,
-						Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR),
-						getSignatureLabel(),
+						Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR),
+						getSignatureLabel(cursor.getDepartmentId()),
 						x1
-								+ Settings.getFloat(ReimbursementsPDFSettingCodes.SIGNATURE_LINE_LENGTH, Bundle.REIMBURSEMENTS_PDF,
+								+ Settings.getFloat(ReimbursementsPDFSettingCodes.SIGNATURE_LINE_LENGTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 										ReimbursementsPDFDefaultSettings.SIGNATURE_LINE_LENGTH) / 2.0f,
 						y, PDFUtil.Alignment.TOP_CENTER);
-				y -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_FRAME_LOWER_INDENT_SIGNATURE, Bundle.REIMBURSEMENTS_PDF,
+				y -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_FRAME_LOWER_INDENT_SIGNATURE, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 						ReimbursementsPDFDefaultSettings.Y_FRAME_LOWER_INDENT_SIGNATURE);
 				height = cursor.getBlockY() - y;
-				if (Settings.getFloat(ReimbursementsPDFSettingCodes.DATE_LINE_LENGTH, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.DATE_LINE_LENGTH) > 0.0f) {
+				if (Settings.getFloat(ReimbursementsPDFSettingCodes.DATE_LINE_LENGTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.DATE_LINE_LENGTH) > 0.0f) {
 					y = y1;
 					x = x1
-							+ Settings.getFloat(ReimbursementsPDFSettingCodes.SIGNATURE_LINE_LENGTH, Bundle.REIMBURSEMENTS_PDF,
+							+ Settings.getFloat(ReimbursementsPDFSettingCodes.SIGNATURE_LINE_LENGTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 									ReimbursementsPDFDefaultSettings.SIGNATURE_LINE_LENGTH)
-							+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.REIMBURSEMENTS_PDF,
+							+ Settings.getFloat(ReimbursementsPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 									ReimbursementsPDFDefaultSettings.X_FRAME_INDENT_SIGNATURE);
-					x1 = x + Settings.getFloat(ReimbursementsPDFSettingCodes.DATE_LABEL_WIDTH, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.DATE_LABEL_WIDTH);
+					x1 = x + Settings.getFloat(ReimbursementsPDFSettingCodes.DATE_LABEL_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.DATE_LABEL_WIDTH);
 					PDFUtil.renderMultilineText(
 							contentStream,
 							cursor.getFontD(),
 							PDFUtil.FontSize.MEDIUM,
-							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR),
-							L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.SIGNATURE_DATE, PDFUtil.DEFAULT_LABEL),
+							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR),
+							L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.SIGNATURE_DATE, PDFUtil.DEFAULT_LABEL),
 							x,
 							y,
 							PDFUtil.Alignment.BOTTOM_LEFT,
 							x1
 									- x
-									- Settings.getFloat(ReimbursementsPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.REIMBURSEMENTS_PDF,
+									- Settings.getFloat(ReimbursementsPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 											ReimbursementsPDFDefaultSettings.X_FRAME_INDENT_SIGNATURE));
 					PDFUtil.renderLine(contentStream,
-							Settings.getColor(ReimbursementsPDFSettingCodes.FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.FRAME_COLOR), x1, y,
-							x1 + Settings.getFloat(ReimbursementsPDFSettingCodes.DATE_LINE_LENGTH, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.DATE_LINE_LENGTH),
+							Settings.getColor(ReimbursementsPDFSettingCodes.FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.FRAME_COLOR), x1, y,
+							x1 + Settings.getFloat(ReimbursementsPDFSettingCodes.DATE_LINE_LENGTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.DATE_LINE_LENGTH),
 							y,
-							Settings.getFloat(ReimbursementsPDFSettingCodes.SIGNATURE_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+							Settings.getFloat(ReimbursementsPDFSettingCodes.SIGNATURE_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 									ReimbursementsPDFDefaultSettings.SIGNATURE_LINE_WIDTH));
-					y -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_OFFSET_SIGNATURE_ANNOTATION, Bundle.REIMBURSEMENTS_PDF,
+					y -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_OFFSET_SIGNATURE_ANNOTATION, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 							ReimbursementsPDFDefaultSettings.Y_OFFSET_SIGNATURE_ANNOTATION);
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontD(), PDFUtil.FontSize.TINY,
-							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR),
-							L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.DATE_ANNOTATION, PDFUtil.DEFAULT_LABEL),
-							x1 + Settings.getFloat(ReimbursementsPDFSettingCodes.DATE_LINE_LENGTH, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.DATE_LINE_LENGTH)
+							Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR),
+							L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFLabelCodes.DATE_ANNOTATION, PDFUtil.DEFAULT_LABEL),
+							x1 + Settings.getFloat(ReimbursementsPDFSettingCodes.DATE_LINE_LENGTH, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.DATE_LINE_LENGTH)
 									/ 2.0f,
 							y, PDFUtil.Alignment.TOP_CENTER);
-					y -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_FRAME_LOWER_INDENT_SIGNATURE, Bundle.REIMBURSEMENTS_PDF,
+					y -= Settings.getFloat(ReimbursementsPDFSettingCodes.Y_FRAME_LOWER_INDENT_SIGNATURE, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 							ReimbursementsPDFDefaultSettings.Y_FRAME_LOWER_INDENT_SIGNATURE);
 				}
 				break;
 			case SPACER:
-				height = Settings.getFloat(ReimbursementsPDFSettingCodes.SPACER_HEIGHT, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.SPACER_HEIGHT);
+				height = Settings.getFloat(ReimbursementsPDFSettingCodes.SPACER_HEIGHT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(), ReimbursementsPDFDefaultSettings.SPACER_HEIGHT);
 				break;
 			default:
 				height = 0.0f;

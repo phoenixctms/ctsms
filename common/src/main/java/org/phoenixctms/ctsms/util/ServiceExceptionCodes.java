@@ -663,6 +663,11 @@ public interface ServiceExceptionCodes {
 	public final static String FILE_TRIAL_ONLY_ALLOWED = "file_trial_only_allowed";
 	public final static String FILE_PROBAND_ONLY_ALLOWED = "file_proband_only_allowed";
 	public final static String FILE_DEPARTMENT_ONLY_ALLOWED = "file_department_only_allowed";
+	public final static String DEPARTMENT_SETTINGS_UNKNOWN_KEY = "department_settings_unknown_key";
+	public final static String DEPARTMENT_SETTINGS_KEY_PER_DOCUMENT = "department_settings_key_per_document";
+	public final static String DEPARTMENT_SETTINGS_INVALID_VALUE = "department_settings_invalid_value";
+	public final static String DEPARTMENT_SETTINGS_INVALID_FILE = "department_settings_invalid_file";
+	public final static String DEPARTMENT_FILE_IN_USE = "department_file_in_use";
 	public final static String FILE_MASS_MAIL_ONLY_ALLOWED = "file_mass_mail_only_allowed";
 	public final static String FILE_DEPARTMENT_ID_IS_NULL = "file_department_id_is_null";
 	public final static String FILE_DUPLICATE_DEPARTMENT = "file_duplicate_department";
