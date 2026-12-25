@@ -72,13 +72,13 @@ public class TrainingRecordPDFPainter extends PDFPainterBase implements PDFOutpu
 
 	protected String getStaffSignatureLabel() {
 		if (cursor.getStaff() != null) { // && cursor.getStaff().isPerson()) {
-			return L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, TrainingRecordPDFLabelCodes.STAFF_SIGNATURE_ANNOTATION, PDFUtil.DEFAULT_LABEL,
+			return L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFLabelCodes.STAFF_SIGNATURE_ANNOTATION, PDFUtil.DEFAULT_LABEL,
 					CommonUtil.getCvStaffName(cursor.getStaff()),
 					now == null ? null
 							: Settings
-									.getSimpleDateFormat(TrainingRecordPDFSettingCodes.SIGNATURE_DATE_PATTERN, Bundle.TRAINING_RECORD_PDF,
+									.getSimpleDateFormat(TrainingRecordPDFSettingCodes.SIGNATURE_DATE_PATTERN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(),
 											TrainingRecordPDFDefaultSettings.SIGNATURE_DATE_PATTERN, Locales.TRAINING_RECORD_PDF,
-											Settings.getBoolean(TrainingRecordPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.TRAINING_RECORD_PDF,
+											Settings.getBoolean(TrainingRecordPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.TRAINING_RECORD_PDF, getDepartmentId(),
 													TrainingRecordPDFDefaultSettings.DATE_USER_TIME_ZONE))
 									.format(now));
 		}
@@ -87,13 +87,13 @@ public class TrainingRecordPDFPainter extends PDFPainterBase implements PDFOutpu
 
 	protected String getLastInstitutionSignatureLabel() {
 		if (cursor.getLastInstitution() != null) { // && cursor.getLastInstitution().isPerson()) {
-			return L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, TrainingRecordPDFLabelCodes.LAST_INSTITUTION_SIGNATURE_ANNOTATION, PDFUtil.DEFAULT_LABEL,
+			return L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFLabelCodes.LAST_INSTITUTION_SIGNATURE_ANNOTATION, PDFUtil.DEFAULT_LABEL,
 					CommonUtil.getCvStaffName(cursor.getLastInstitution()),
 					now == null ? null
 							: Settings
-									.getSimpleDateFormat(TrainingRecordPDFSettingCodes.SIGNATURE_DATE_PATTERN, Bundle.TRAINING_RECORD_PDF,
+									.getSimpleDateFormat(TrainingRecordPDFSettingCodes.SIGNATURE_DATE_PATTERN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(),
 											TrainingRecordPDFDefaultSettings.SIGNATURE_DATE_PATTERN, Locales.TRAINING_RECORD_PDF,
-											Settings.getBoolean(TrainingRecordPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.TRAINING_RECORD_PDF,
+											Settings.getBoolean(TrainingRecordPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.TRAINING_RECORD_PDF, getDepartmentId(),
 													TrainingRecordPDFDefaultSettings.DATE_USER_TIME_ZONE))
 									.format(now));
 		}
@@ -103,64 +103,64 @@ public class TrainingRecordPDFPainter extends PDFPainterBase implements PDFOutpu
 	protected float drawSignature(PDPageContentStream contentStream, float x, float y, String signature, boolean showDate, String signatureLabel) throws Exception {
 		float y0 = y;
 		float x1 = pageWidth
-				- Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(TrainingRecordPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.TRAINING_RECORD_PDF,
+				- Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
+				- Settings.getFloat(TrainingRecordPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.TRAINING_RECORD_PDF, getDepartmentId(),
 						TrainingRecordPDFDefaultSettings.X_FRAME_INDENT_SIGNATURE)
-				- Settings.getFloat(TrainingRecordPDFSettingCodes.SIGNATURE_LINE_LENGTH, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.SIGNATURE_LINE_LENGTH);
-		if (Settings.getFloat(TrainingRecordPDFSettingCodes.DATE_LINE_LENGTH, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.DATE_LINE_LENGTH) > 0.0f) {
-			x1 -= Settings.getFloat(TrainingRecordPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.TRAINING_RECORD_PDF,
+				- Settings.getFloat(TrainingRecordPDFSettingCodes.SIGNATURE_LINE_LENGTH, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.SIGNATURE_LINE_LENGTH);
+		if (Settings.getFloat(TrainingRecordPDFSettingCodes.DATE_LINE_LENGTH, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.DATE_LINE_LENGTH) > 0.0f) {
+			x1 -= Settings.getFloat(TrainingRecordPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.TRAINING_RECORD_PDF, getDepartmentId(),
 					TrainingRecordPDFDefaultSettings.X_FRAME_INDENT_SIGNATURE)
-					+ Settings.getFloat(TrainingRecordPDFSettingCodes.DATE_LABEL_WIDTH, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.DATE_LABEL_WIDTH)
-					+ Settings.getFloat(TrainingRecordPDFSettingCodes.DATE_LINE_LENGTH, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.DATE_LINE_LENGTH);
+					+ Settings.getFloat(TrainingRecordPDFSettingCodes.DATE_LABEL_WIDTH, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.DATE_LABEL_WIDTH)
+					+ Settings.getFloat(TrainingRecordPDFSettingCodes.DATE_LINE_LENGTH, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.DATE_LINE_LENGTH);
 		}
 		y -= PDFUtil.renderMultilineText(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM,
-				Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.TEXT_COLOR),
+				Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.TEXT_COLOR),
 				signature, x, y, PDFUtil.Alignment.TOP_LEFT,
-				x1 - x - Settings.getFloat(TrainingRecordPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.TRAINING_RECORD_PDF,
+				x1 - x - Settings.getFloat(TrainingRecordPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.TRAINING_RECORD_PDF, getDepartmentId(),
 						TrainingRecordPDFDefaultSettings.X_FRAME_INDENT_SIGNATURE));
 		float y1 = y;
 		PDFUtil.renderLine(contentStream,
-				Settings.getColor(TrainingRecordPDFSettingCodes.FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.FRAME_COLOR), x1, y,
-				x1 + Settings.getFloat(TrainingRecordPDFSettingCodes.SIGNATURE_LINE_LENGTH, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.SIGNATURE_LINE_LENGTH),
+				Settings.getColor(TrainingRecordPDFSettingCodes.FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.FRAME_COLOR), x1, y,
+				x1 + Settings.getFloat(TrainingRecordPDFSettingCodes.SIGNATURE_LINE_LENGTH, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.SIGNATURE_LINE_LENGTH),
 				y,
-				Settings.getFloat(TrainingRecordPDFSettingCodes.SIGNATURE_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.SIGNATURE_LINE_WIDTH));
-		y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_OFFSET_SIGNATURE_ANNOTATION, Bundle.TRAINING_RECORD_PDF,
+				Settings.getFloat(TrainingRecordPDFSettingCodes.SIGNATURE_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.SIGNATURE_LINE_WIDTH));
+		y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_OFFSET_SIGNATURE_ANNOTATION, Bundle.TRAINING_RECORD_PDF, getDepartmentId(),
 				TrainingRecordPDFDefaultSettings.Y_OFFSET_SIGNATURE_ANNOTATION);
 		y -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.TINY,
-				Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.TEXT_COLOR), signatureLabel,
-				x1 + Settings.getFloat(TrainingRecordPDFSettingCodes.SIGNATURE_LINE_LENGTH, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.SIGNATURE_LINE_LENGTH)
+				Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.TEXT_COLOR), signatureLabel,
+				x1 + Settings.getFloat(TrainingRecordPDFSettingCodes.SIGNATURE_LINE_LENGTH, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.SIGNATURE_LINE_LENGTH)
 						/ 2.0f,
 				y,
 				PDFUtil.Alignment.TOP_CENTER);
-		y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_FRAME_LOWER_INDENT_SIGNATURE, Bundle.TRAINING_RECORD_PDF,
+		y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_FRAME_LOWER_INDENT_SIGNATURE, Bundle.TRAINING_RECORD_PDF, getDepartmentId(),
 				TrainingRecordPDFDefaultSettings.Y_FRAME_LOWER_INDENT_SIGNATURE);
 		float height = y0 - y;
-		if (showDate && Settings.getFloat(TrainingRecordPDFSettingCodes.DATE_LINE_LENGTH, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.DATE_LINE_LENGTH) > 0.0f) {
+		if (showDate && Settings.getFloat(TrainingRecordPDFSettingCodes.DATE_LINE_LENGTH, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.DATE_LINE_LENGTH) > 0.0f) {
 			y = y1;
-			x = x1 + Settings.getFloat(TrainingRecordPDFSettingCodes.SIGNATURE_LINE_LENGTH, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.SIGNATURE_LINE_LENGTH)
-					+ Settings.getFloat(TrainingRecordPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.TRAINING_RECORD_PDF,
+			x = x1 + Settings.getFloat(TrainingRecordPDFSettingCodes.SIGNATURE_LINE_LENGTH, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.SIGNATURE_LINE_LENGTH)
+					+ Settings.getFloat(TrainingRecordPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.TRAINING_RECORD_PDF, getDepartmentId(),
 							TrainingRecordPDFDefaultSettings.X_FRAME_INDENT_SIGNATURE);
-			x1 = x + Settings.getFloat(TrainingRecordPDFSettingCodes.DATE_LABEL_WIDTH, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.DATE_LABEL_WIDTH);
+			x1 = x + Settings.getFloat(TrainingRecordPDFSettingCodes.DATE_LABEL_WIDTH, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.DATE_LABEL_WIDTH);
 			PDFUtil.renderMultilineText(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM,
-					Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.TEXT_COLOR),
-					L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, TrainingRecordPDFLabelCodes.DATE, PDFUtil.DEFAULT_LABEL), x, y,
+					Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.TEXT_COLOR),
+					L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFLabelCodes.DATE, PDFUtil.DEFAULT_LABEL), x, y,
 					PDFUtil.Alignment.BOTTOM_LEFT,
-					x1 - x - Settings.getFloat(TrainingRecordPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.TRAINING_RECORD_PDF,
+					x1 - x - Settings.getFloat(TrainingRecordPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.TRAINING_RECORD_PDF, getDepartmentId(),
 							TrainingRecordPDFDefaultSettings.X_FRAME_INDENT_SIGNATURE));
 			PDFUtil.renderLine(contentStream,
-					Settings.getColor(TrainingRecordPDFSettingCodes.FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.FRAME_COLOR), x1, y,
-					x1 + Settings.getFloat(TrainingRecordPDFSettingCodes.DATE_LINE_LENGTH, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.DATE_LINE_LENGTH), y,
-					Settings.getFloat(TrainingRecordPDFSettingCodes.SIGNATURE_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.SIGNATURE_LINE_WIDTH));
-			y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_OFFSET_SIGNATURE_ANNOTATION, Bundle.TRAINING_RECORD_PDF,
+					Settings.getColor(TrainingRecordPDFSettingCodes.FRAME_COLOR, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.FRAME_COLOR), x1, y,
+					x1 + Settings.getFloat(TrainingRecordPDFSettingCodes.DATE_LINE_LENGTH, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.DATE_LINE_LENGTH), y,
+					Settings.getFloat(TrainingRecordPDFSettingCodes.SIGNATURE_LINE_WIDTH, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.SIGNATURE_LINE_WIDTH));
+			y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_OFFSET_SIGNATURE_ANNOTATION, Bundle.TRAINING_RECORD_PDF, getDepartmentId(),
 					TrainingRecordPDFDefaultSettings.Y_OFFSET_SIGNATURE_ANNOTATION);
 			y -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.TINY,
-					Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.TEXT_COLOR),
-					L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, TrainingRecordPDFLabelCodes.DATE_ANNOTATION, PDFUtil.DEFAULT_LABEL),
-					x1 + Settings.getFloat(TrainingRecordPDFSettingCodes.DATE_LINE_LENGTH, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.DATE_LINE_LENGTH)
+					Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.TEXT_COLOR),
+					L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFLabelCodes.DATE_ANNOTATION, PDFUtil.DEFAULT_LABEL),
+					x1 + Settings.getFloat(TrainingRecordPDFSettingCodes.DATE_LINE_LENGTH, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.DATE_LINE_LENGTH)
 							/ 2.0f,
 					y,
 					PDFUtil.Alignment.TOP_CENTER);
-			y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_FRAME_LOWER_INDENT_SIGNATURE, Bundle.TRAINING_RECORD_PDF,
+			y -= Settings.getFloat(TrainingRecordPDFSettingCodes.Y_FRAME_LOWER_INDENT_SIGNATURE, Bundle.TRAINING_RECORD_PDF, getDepartmentId(),
 					TrainingRecordPDFDefaultSettings.Y_FRAME_LOWER_INDENT_SIGNATURE);
 			height = Math.max(height, y0 - y);
 		}
@@ -169,26 +169,26 @@ public class TrainingRecordPDFPainter extends PDFPainterBase implements PDFOutpu
 
 	@Override
 	public void drawPage(PDPageContentStream contentStream) throws Exception {
-		float y = Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.BLOCKS_LOWER_MARGIN)
-				- Settings.getFloat(TrainingRecordPDFSettingCodes.Y_FRAME_UPPER_INDENT_SIGNATURE, Bundle.TRAINING_RECORD_PDF,
+		float y = Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.BLOCKS_LOWER_MARGIN)
+				- Settings.getFloat(TrainingRecordPDFSettingCodes.Y_FRAME_UPPER_INDENT_SIGNATURE, Bundle.TRAINING_RECORD_PDF, getDepartmentId(),
 						TrainingRecordPDFDefaultSettings.Y_FRAME_UPPER_INDENT_SIGNATURE);
-		float x = Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.BLOCKS_LEFT_MARGIN)
-				+ Settings.getFloat(TrainingRecordPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.TRAINING_RECORD_PDF,
+		float x = Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.BLOCKS_LEFT_MARGIN)
+				+ Settings.getFloat(TrainingRecordPDFSettingCodes.X_FRAME_INDENT_SIGNATURE, Bundle.TRAINING_RECORD_PDF, getDepartmentId(),
 						TrainingRecordPDFDefaultSettings.X_FRAME_INDENT_SIGNATURE);
 		boolean isLastBlock = !hasNextBlock() || BlockType.HEAD.equals(blocks.get(blockIndex).getType());
 		boolean hasSection = blockIndex > 0 ? BlockType.SECTION.equals(blocks.get(blockIndex - 1).getType()) : false;
-		if (Settings.getBoolean(TrainingRecordPDFSettingCodes.STAFF_SIGNATURE, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.STAFF_SIGNATURE)
-				&& (isLastBlock || (hasSection && Settings.getBoolean(TrainingRecordPDFSettingCodes.SIGNATURE_PER_PAGE, Bundle.TRAINING_RECORD_PDF,
+		if (Settings.getBoolean(TrainingRecordPDFSettingCodes.STAFF_SIGNATURE, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.STAFF_SIGNATURE)
+				&& (isLastBlock || (hasSection && Settings.getBoolean(TrainingRecordPDFSettingCodes.SIGNATURE_PER_PAGE, Bundle.TRAINING_RECORD_PDF, getDepartmentId(),
 						TrainingRecordPDFDefaultSettings.SIGNATURE_PER_PAGE)))) {
 			y -= drawSignature(contentStream, x, y,
-					L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, TrainingRecordPDFLabelCodes.STAFF_SIGNATURE, PDFUtil.DEFAULT_LABEL), true,
+					L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFLabelCodes.STAFF_SIGNATURE, PDFUtil.DEFAULT_LABEL), true,
 					getStaffSignatureLabel());
 		}
-		if (Settings.getBoolean(TrainingRecordPDFSettingCodes.LAST_INSTITUTION_SIGNATURE, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.LAST_INSTITUTION_SIGNATURE)
-				&& (isLastBlock || (hasSection && Settings.getBoolean(TrainingRecordPDFSettingCodes.SIGNATURE_PER_PAGE, Bundle.TRAINING_RECORD_PDF,
+		if (Settings.getBoolean(TrainingRecordPDFSettingCodes.LAST_INSTITUTION_SIGNATURE, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.LAST_INSTITUTION_SIGNATURE)
+				&& (isLastBlock || (hasSection && Settings.getBoolean(TrainingRecordPDFSettingCodes.SIGNATURE_PER_PAGE, Bundle.TRAINING_RECORD_PDF, getDepartmentId(),
 						TrainingRecordPDFDefaultSettings.SIGNATURE_PER_PAGE)))) {
 			y -= drawSignature(contentStream, x, y,
-					L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, TrainingRecordPDFLabelCodes.LAST_INSTITUTION_SIGNATURE, PDFUtil.DEFAULT_LABEL), true,
+					L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFLabelCodes.LAST_INSTITUTION_SIGNATURE, PDFUtil.DEFAULT_LABEL), true,
 					getLastInstitutionSignatureLabel());
 		}
 	}
@@ -200,14 +200,14 @@ public class TrainingRecordPDFPainter extends PDFPainterBase implements PDFOutpu
 				contentStream,
 				fontA,
 				PDFUtil.FontSize.TINY,
-				Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.TEXT_COLOR),
-				L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, TrainingRecordPDFLabelCodes.PAGE_NUMBER, "", pageNumber, totalPages),
-				Settings.getFloat(TrainingRecordPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.PAGE_LEFT_MARGIN)
+				Settings.getColor(TrainingRecordPDFSettingCodes.TEXT_COLOR, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.TEXT_COLOR),
+				L10nUtil.getTrainingRecordPDFLabel(Locales.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFLabelCodes.PAGE_NUMBER, "", pageNumber, totalPages),
+				Settings.getFloat(TrainingRecordPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.PAGE_LEFT_MARGIN)
 						+ (pageWidth
-								- Settings.getFloat(TrainingRecordPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.PAGE_LEFT_MARGIN)
+								- Settings.getFloat(TrainingRecordPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.PAGE_LEFT_MARGIN)
 								- Settings.getFloat(
-										TrainingRecordPDFSettingCodes.PAGE_RIGHT_MARGIN, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.PAGE_RIGHT_MARGIN)),
-				Settings.getFloat(TrainingRecordPDFSettingCodes.PAGE_LOWER_MARGIN, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.PAGE_LOWER_MARGIN),
+										TrainingRecordPDFSettingCodes.PAGE_RIGHT_MARGIN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.PAGE_RIGHT_MARGIN)),
+				Settings.getFloat(TrainingRecordPDFSettingCodes.PAGE_LOWER_MARGIN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.PAGE_LOWER_MARGIN),
 				PDFUtil.Alignment.BOTTOM_RIGHT);
 		writer.closeContentStream();
 	}
@@ -231,7 +231,7 @@ public class TrainingRecordPDFPainter extends PDFPainterBase implements PDFOutpu
 
 	@Override
 	public PageOrientation getPageOrientation() {
-		if (Settings.getBoolean(TrainingRecordPDFSettingCodes.LANDSCAPE, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.LANDSCAPE)) {
+		if (Settings.getBoolean(TrainingRecordPDFSettingCodes.LANDSCAPE, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.LANDSCAPE)) {
 			return PageOrientation.LANDSCAPE;
 		} else {
 			return PageOrientation.PORTRAIT;
@@ -243,12 +243,8 @@ public class TrainingRecordPDFPainter extends PDFPainterBase implements PDFOutpu
 	}
 
 	@Override
-	public String getTemplateFileName() throws Exception {
-		String key = L10nUtil.getDepartmentL10nKey(TrainingRecordPDFSettingCodes.TEMPLATE_FILE_NAME, cursor.getStaff());
-		if (Settings.containsKey(key, Bundle.TRAINING_RECORD_PDF)) {
-			return Settings.getPDFTemplateFilename(key, Bundle.TRAINING_RECORD_PDF, null);
-		}
-		return Settings.getPDFTemplateFilename(TrainingRecordPDFSettingCodes.TEMPLATE_FILE_NAME, Bundle.TRAINING_RECORD_PDF, null);
+	public PDFTemplate getTemplate() throws Exception {
+		return Settings.getPDFTemplate(TrainingRecordPDFSettingCodes.TEMPLATE_FILE_NAME, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), null);
 	}
 
 	@Override
@@ -288,7 +284,7 @@ public class TrainingRecordPDFPainter extends PDFPainterBase implements PDFOutpu
 		if (blockIndex > 0 && (BlockType.HEAD.equals(block.getType()) || BlockType.NEW_PAGE.equals(block.getType()))) {
 			return false;
 		} else {
-			return (cursor.getBlockY() - block.getHeight(cursor)) > Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.TRAINING_RECORD_PDF,
+			return (cursor.getBlockY() - block.getHeight(cursor)) > Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(),
 					TrainingRecordPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
 		}
 	}
@@ -305,8 +301,8 @@ public class TrainingRecordPDFPainter extends PDFPainterBase implements PDFOutpu
 				CourseParticipationStatusEntryOutVO participation = it.next();
 				testBlock.getParticipations().add(participation);
 				if ((pageHeight
-						- Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.BLOCKS_UPPER_MARGIN)
-						- testBlock.getHeight(cursor)) > Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.TRAINING_RECORD_PDF,
+						- Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.BLOCKS_UPPER_MARGIN)
+						- testBlock.getHeight(cursor)) > Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(),
 								TrainingRecordPDFDefaultSettings.BLOCKS_LOWER_MARGIN)) {
 					blockParticipations.add(participation);
 				} else {
@@ -347,7 +343,7 @@ public class TrainingRecordPDFPainter extends PDFPainterBase implements PDFOutpu
 								TrainingRecordSectionVO sectionVO = sectionIt.next();
 								Collection<CourseParticipationStatusEntryOutVO> participations = staffParticipationVOMap.get(sectionVO.getId());
 								if (participations != null && participations.size() > 0) {
-									if (Settings.getBoolean(TrainingRecordPDFSettingCodes.SECTION_NEW_PAGE_PER_COURSE, Bundle.TRAINING_RECORD_PDF,
+									if (Settings.getBoolean(TrainingRecordPDFSettingCodes.SECTION_NEW_PAGE_PER_COURSE, Bundle.TRAINING_RECORD_PDF, getDepartmentId(staffVO),
 											TrainingRecordPDFDefaultSettings.SECTION_NEW_PAGE_PER_COURSE)) {
 										Iterator<CourseParticipationStatusEntryOutVO> participationsIt = participations.iterator();
 										while (participationsIt.hasNext()) {
@@ -356,7 +352,7 @@ public class TrainingRecordPDFPainter extends PDFPainterBase implements PDFOutpu
 											blocks.add(new TrainingRecordPDFBlock(BlockType.NEW_PAGE));
 											blocks.add(new TrainingRecordPDFBlock(sectionVO, courseParticipations));
 										}
-									} else if (Settings.getBoolean(TrainingRecordPDFSettingCodes.SECTION_NEW_PAGE_PER_TRIAL, Bundle.TRAINING_RECORD_PDF,
+									} else if (Settings.getBoolean(TrainingRecordPDFSettingCodes.SECTION_NEW_PAGE_PER_TRIAL, Bundle.TRAINING_RECORD_PDF, getDepartmentId(staffVO),
 											TrainingRecordPDFDefaultSettings.SECTION_NEW_PAGE_PER_TRIAL)) {
 										Iterator<CourseParticipationStatusEntryOutVO> participationsIt = participations.iterator();
 										LinkedHashMap<Long, Collection<CourseParticipationStatusEntryOutVO>> trialParticipationVOMap = new LinkedHashMap<Long, Collection<CourseParticipationStatusEntryOutVO>>();
@@ -425,11 +421,11 @@ public class TrainingRecordPDFPainter extends PDFPainterBase implements PDFOutpu
 		pageWidth = DEFAULT_PAGE_SIZE.getWidth();
 		pageHeight = DEFAULT_PAGE_SIZE.getHeight();
 		cursor.setBlockY(pageHeight
-				- Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
-		cursor.setBlockX(Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+				- Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
+		cursor.setBlockX(Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setBlockWidth(
-				pageWidth - Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-						- Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+				pageWidth - Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
+						- Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setStaff(null);
 		cursor.setLastInstitution(null);
 		fontA = null;
@@ -469,15 +465,15 @@ public class TrainingRecordPDFPainter extends PDFPainterBase implements PDFOutpu
 	public void setPageHeight(float pageHeight) {
 		this.pageHeight = pageHeight;
 		cursor.setBlockY(pageHeight
-				- Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
+				- Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
 	}
 
 	@Override
 	public void setPageWidth(float pageWidth) {
 		this.pageWidth = pageWidth;
 		cursor.setBlockWidth(
-				pageWidth - Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-						- Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+				pageWidth - Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
+						- Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 	}
 
 	public void setStaffVOs(Collection<StaffOutVO> staffVOs) {
@@ -492,11 +488,11 @@ public class TrainingRecordPDFPainter extends PDFPainterBase implements PDFOutpu
 	public void startNewPage() {
 		super.startNewPage(!hasNextBlock() || BlockType.HEAD.equals(blocks.get(blockIndex).getType()));
 		cursor.setBlockY(pageHeight
-				- Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
-		cursor.setBlockX(Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+				- Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
+		cursor.setBlockX(Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setBlockWidth(
-				pageWidth - Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-						- Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.TRAINING_RECORD_PDF, TrainingRecordPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+				pageWidth - Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
+						- Settings.getFloat(TrainingRecordPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.TRAINING_RECORD_PDF, getDepartmentId(), TrainingRecordPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 	}
 
 	@Override
@@ -505,6 +501,7 @@ public class TrainingRecordPDFPainter extends PDFPainterBase implements PDFOutpu
 		if (BlockType.HEAD.equals(block.getType())) {
 			cursor.setStaff(block.getStaff());
 		}
+		setDepartmentId(getDepartmentId(cursor.getStaff()));
 	}
 
 	protected void updateTrainingRecordPDFVO() {

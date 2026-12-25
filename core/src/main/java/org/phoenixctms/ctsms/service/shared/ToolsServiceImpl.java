@@ -114,6 +114,7 @@ import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.Compile;
 import org.phoenixctms.ctsms.util.CoreUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
+import org.phoenixctms.ctsms.util.DepartmentBundles;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
@@ -383,6 +384,7 @@ public class ToolsServiceImpl
 	protected void handleClearResourceBundleCache() throws Exception {
 		ResourceBundle.clearCache();
 		Compile.clearResourceBundleCache();
+		DepartmentBundles.clear();
 		L10nUtil.clearInputFieldL10nOwnKeysCache();
 	}
 

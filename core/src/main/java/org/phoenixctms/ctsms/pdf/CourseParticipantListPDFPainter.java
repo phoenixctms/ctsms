@@ -73,18 +73,18 @@ public class CourseParticipantListPDFPainter extends PDFPainterBase implements P
 				contentStream,
 				fontA,
 				PDFUtil.FontSize.TINY,
-				Settings.getColor(CourseParticipantListPDFSettingCodes.TEXT_COLOR, Bundle.COURSE_PARTICIPANT_LIST_PDF, CourseParticipantListPDFDefaultSettings.TEXT_COLOR),
-				L10nUtil.getCourseParticipantListPDFLabel(Locales.COURSE_PARTICIPANT_LIST_PDF, CourseParticipantListPDFLabelCodes.PAGE_NUMBER, "", pageNumber, totalPages),
-				Settings.getFloat(CourseParticipantListPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF,
+				Settings.getColor(CourseParticipantListPDFSettingCodes.TEXT_COLOR, Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(), CourseParticipantListPDFDefaultSettings.TEXT_COLOR),
+				L10nUtil.getCourseParticipantListPDFLabel(Locales.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(), CourseParticipantListPDFLabelCodes.PAGE_NUMBER, "", pageNumber, totalPages),
+				Settings.getFloat(CourseParticipantListPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(),
 						CourseParticipantListPDFDefaultSettings.PAGE_LEFT_MARGIN)
 						+ (pageWidth
-								- Settings.getFloat(CourseParticipantListPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF,
+								- Settings.getFloat(CourseParticipantListPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(),
 										CourseParticipantListPDFDefaultSettings.PAGE_LEFT_MARGIN)
 								- Settings.getFloat(CourseParticipantListPDFSettingCodes.PAGE_RIGHT_MARGIN,
-										Bundle.COURSE_PARTICIPANT_LIST_PDF, CourseParticipantListPDFDefaultSettings.PAGE_RIGHT_MARGIN))
+										Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(), CourseParticipantListPDFDefaultSettings.PAGE_RIGHT_MARGIN))
 								/ 2.0f,
 				Settings.getFloat(
-						CourseParticipantListPDFSettingCodes.PAGE_LOWER_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF, CourseParticipantListPDFDefaultSettings.PAGE_LOWER_MARGIN),
+						CourseParticipantListPDFSettingCodes.PAGE_LOWER_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(), CourseParticipantListPDFDefaultSettings.PAGE_LOWER_MARGIN),
 				PDFUtil.Alignment.BOTTOM_CENTER);
 		writer.closeContentStream();
 	}
@@ -108,7 +108,7 @@ public class CourseParticipantListPDFPainter extends PDFPainterBase implements P
 
 	@Override
 	public PageOrientation getPageOrientation() {
-		if (Settings.getBoolean(CourseParticipantListPDFSettingCodes.LANDSCAPE, Bundle.COURSE_PARTICIPANT_LIST_PDF, CourseParticipantListPDFDefaultSettings.LANDSCAPE)) {
+		if (Settings.getBoolean(CourseParticipantListPDFSettingCodes.LANDSCAPE, Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(), CourseParticipantListPDFDefaultSettings.LANDSCAPE)) {
 			return PageOrientation.LANDSCAPE;
 		} else {
 			return PageOrientation.PORTRAIT;
@@ -120,12 +120,8 @@ public class CourseParticipantListPDFPainter extends PDFPainterBase implements P
 	}
 
 	@Override
-	public String getTemplateFileName() throws Exception {
-		String key = L10nUtil.getDepartmentL10nKey(CourseParticipantListPDFSettingCodes.TEMPLATE_FILE_NAME, cursor.getCourse());
-		if (Settings.containsKey(key, Bundle.COURSE_PARTICIPANT_LIST_PDF)) {
-			return Settings.getPDFTemplateFilename(key, Bundle.COURSE_PARTICIPANT_LIST_PDF, null);
-		}
-		return Settings.getPDFTemplateFilename(CourseParticipantListPDFSettingCodes.TEMPLATE_FILE_NAME, Bundle.COURSE_PARTICIPANT_LIST_PDF, null);
+	public PDFTemplate getTemplate() throws Exception {
+		return Settings.getPDFTemplate(CourseParticipantListPDFSettingCodes.TEMPLATE_FILE_NAME, Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(), null);
 	}
 
 	@Override
@@ -150,7 +146,7 @@ public class CourseParticipantListPDFPainter extends PDFPainterBase implements P
 		if (blockIndex > 0 && BlockType.HEAD.equals(block.getType())) {
 			return false;
 		} else {
-			return (cursor.getBlockY() - block.getHeight(cursor)) > Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF,
+			return (cursor.getBlockY() - block.getHeight(cursor)) > Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(),
 					CourseParticipantListPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
 		}
 	}
@@ -216,13 +212,13 @@ public class CourseParticipantListPDFPainter extends PDFPainterBase implements P
 				}
 				int i = 0;
 				if (participationVOs.size() == 0) {
-					for (i = 0; i < Settings.getInt(CourseParticipantListPDFSettingCodes.BLANK_ROWS, Bundle.COURSE_PARTICIPANT_LIST_PDF,
+					for (i = 0; i < Settings.getInt(CourseParticipantListPDFSettingCodes.BLANK_ROWS, Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(courseVO),
 							CourseParticipantListPDFDefaultSettings.BLANK_ROWS); i++) {
 						participationVOs.add(null);
 					}
 				}
 				i = 0;
-				int bookingColumnCount = Settings.getInt(CourseParticipantListPDFSettingCodes.BOOKING_COLUMN_COUNT, Bundle.COURSE_PARTICIPANT_LIST_PDF,
+				int bookingColumnCount = Settings.getInt(CourseParticipantListPDFSettingCodes.BOOKING_COLUMN_COUNT, Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(courseVO),
 						CourseParticipantListPDFDefaultSettings.BOOKING_COLUMN_COUNT);
 				do {
 					if (bookingVOs.size() > 0 && bookingColumnCount > 0) {
@@ -255,14 +251,14 @@ public class CourseParticipantListPDFPainter extends PDFPainterBase implements P
 		pageWidth = DEFAULT_PAGE_SIZE.getWidth();
 		pageHeight = DEFAULT_PAGE_SIZE.getHeight();
 		cursor.setBlockY(pageHeight
-				- Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF,
+				- Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(),
 						CourseParticipantListPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
-		cursor.setBlockX(Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF,
+		cursor.setBlockX(Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(),
 				CourseParticipantListPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setBlockWidth(pageWidth
-				- Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF,
+				- Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(),
 						CourseParticipantListPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF,
+				- Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(),
 						CourseParticipantListPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setCourse(null);
 		fontA = null;
@@ -300,7 +296,7 @@ public class CourseParticipantListPDFPainter extends PDFPainterBase implements P
 	public void setPageHeight(float pageHeight) {
 		this.pageHeight = pageHeight;
 		cursor.setBlockY(pageHeight
-				- Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF,
+				- Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(),
 						CourseParticipantListPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
 	}
 
@@ -308,9 +304,9 @@ public class CourseParticipantListPDFPainter extends PDFPainterBase implements P
 	public void setPageWidth(float pageWidth) {
 		this.pageWidth = pageWidth;
 		cursor.setBlockWidth(pageWidth
-				- Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF,
+				- Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(),
 						CourseParticipantListPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF,
+				- Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(),
 						CourseParticipantListPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 	}
 
@@ -322,14 +318,14 @@ public class CourseParticipantListPDFPainter extends PDFPainterBase implements P
 	public void startNewPage() {
 		super.startNewPage(!hasNextBlock() || BlockType.HEAD.equals(blocks.get(blockIndex).getType()));
 		cursor.setBlockY(pageHeight
-				- Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF,
+				- Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(),
 						CourseParticipantListPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
-		cursor.setBlockX(Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF,
+		cursor.setBlockX(Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(),
 				CourseParticipantListPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setBlockWidth(pageWidth
-				- Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF,
+				- Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(),
 						CourseParticipantListPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF,
+				- Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(),
 						CourseParticipantListPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 	}
 
@@ -354,6 +350,7 @@ public class CourseParticipantListPDFPainter extends PDFPainterBase implements P
 		if (BlockType.HEAD.equals(block.getType())) {
 			cursor.setCourse(block.getCourse());
 		}
+		setDepartmentId(getDepartmentId(cursor.getCourse()));
 	}
 
 	@Override
@@ -367,7 +364,7 @@ public class CourseParticipantListPDFPainter extends PDFPainterBase implements P
 			for (i = 0; i < lines.size(); i++) {
 				blockCourse.setDescription(PDFUtil.getLinesText(lines.subList(0, i + 1)));
 				if ((cursor.getBlockY()
-						- testBlock.getHeight(cursor)) <= Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF,
+						- testBlock.getHeight(cursor)) <= Settings.getFloat(CourseParticipantListPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.COURSE_PARTICIPANT_LIST_PDF, getDepartmentId(),
 								CourseParticipantListPDFDefaultSettings.BLOCKS_LOWER_MARGIN)) {
 					break;
 				}

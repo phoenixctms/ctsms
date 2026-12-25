@@ -75,18 +75,18 @@ public class EcrfSpecificationPDFPainter extends PDFPainterBase implements PDFOu
 				contentStream,
 				fontA,
 				PDFUtil.FontSize.TINY,
-				Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
-				L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFLabelCodes.PAGE_NUMBER, "", pageNumber, totalPages),
-				Settings.getFloat(EcrfSpecificationPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.ECRF_SPECIFICATION_PDF,
+				Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, getDepartmentId(), EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
+				L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, getDepartmentId(), EcrfSpecificationPDFLabelCodes.PAGE_NUMBER, "", pageNumber, totalPages),
+				Settings.getFloat(EcrfSpecificationPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.ECRF_SPECIFICATION_PDF, getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.PAGE_LEFT_MARGIN)
 						+ (pageWidth
-								- Settings.getFloat(EcrfSpecificationPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.ECRF_SPECIFICATION_PDF,
+								- Settings.getFloat(EcrfSpecificationPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.ECRF_SPECIFICATION_PDF, getDepartmentId(),
 										EcrfSpecificationPDFDefaultSettings.PAGE_LEFT_MARGIN)
 								- Settings.getFloat(EcrfSpecificationPDFSettingCodes.PAGE_RIGHT_MARGIN,
-										Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.PAGE_RIGHT_MARGIN))
+										Bundle.ECRF_SPECIFICATION_PDF, getDepartmentId(), EcrfSpecificationPDFDefaultSettings.PAGE_RIGHT_MARGIN))
 								/ 2.0f,
 				Settings.getFloat(
-						EcrfSpecificationPDFSettingCodes.PAGE_LOWER_MARGIN, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.PAGE_LOWER_MARGIN),
+						EcrfSpecificationPDFSettingCodes.PAGE_LOWER_MARGIN, Bundle.ECRF_SPECIFICATION_PDF, getDepartmentId(), EcrfSpecificationPDFDefaultSettings.PAGE_LOWER_MARGIN),
 				PDFUtil.Alignment.BOTTOM_CENTER);
 		writer.closeContentStream();
 	}
@@ -110,7 +110,7 @@ public class EcrfSpecificationPDFPainter extends PDFPainterBase implements PDFOu
 
 	@Override
 	public PageOrientation getPageOrientation() {
-		if (Settings.getBoolean(EcrfSpecificationPDFSettingCodes.LANDSCAPE, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.LANDSCAPE)) {
+		if (Settings.getBoolean(EcrfSpecificationPDFSettingCodes.LANDSCAPE, Bundle.ECRF_SPECIFICATION_PDF, getDepartmentId(), EcrfSpecificationPDFDefaultSettings.LANDSCAPE)) {
 			return PageOrientation.LANDSCAPE;
 		} else {
 			return PageOrientation.PORTRAIT;
@@ -122,12 +122,8 @@ public class EcrfSpecificationPDFPainter extends PDFPainterBase implements PDFOu
 	}
 
 	@Override
-	public String getTemplateFileName() throws Exception {
-		String key = L10nUtil.getDepartmentL10nKey(EcrfSpecificationPDFSettingCodes.TEMPLATE_FILE_NAME, trialVO); //cursor.getTrial());
-		if (Settings.containsKey(key, Bundle.ECRF_SPECIFICATION_PDF)) {
-			return Settings.getPDFTemplateFilename(key, Bundle.ECRF_SPECIFICATION_PDF, null);
-		}
-		return Settings.getPDFTemplateFilename(EcrfSpecificationPDFSettingCodes.TEMPLATE_FILE_NAME, Bundle.ECRF_SPECIFICATION_PDF, null);
+	public PDFTemplate getTemplate() throws Exception {
+		return Settings.getPDFTemplate(EcrfSpecificationPDFSettingCodes.TEMPLATE_FILE_NAME, Bundle.ECRF_SPECIFICATION_PDF, getDepartmentId(), null);
 	}
 
 	@Override
@@ -152,7 +148,7 @@ public class EcrfSpecificationPDFPainter extends PDFPainterBase implements PDFOu
 		if (blockIndex > 0 && BlockType.ECRF_HEAD.equals(block.getType())) {
 			return false;
 		} else {
-			return (cursor.getBlockY() - block.getHeight(cursor)) > Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.ECRF_SPECIFICATION_PDF,
+			return (cursor.getBlockY() - block.getHeight(cursor)) > Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.ECRF_SPECIFICATION_PDF, getDepartmentId(),
 					EcrfSpecificationPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
 		}
 	}
@@ -217,14 +213,14 @@ public class EcrfSpecificationPDFPainter extends PDFPainterBase implements PDFOu
 		pageWidth = DEFAULT_PAGE_SIZE.getWidth();
 		pageHeight = DEFAULT_PAGE_SIZE.getHeight();
 		cursor.setBlockY(pageHeight
-				- Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.ECRF_SPECIFICATION_PDF,
+				- Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.ECRF_SPECIFICATION_PDF, getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
-		cursor.setBlockX(Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.ECRF_SPECIFICATION_PDF,
+		cursor.setBlockX(Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.ECRF_SPECIFICATION_PDF, getDepartmentId(),
 				EcrfSpecificationPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setBlockWidth(pageWidth
-				- Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.ECRF_SPECIFICATION_PDF,
+				- Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.ECRF_SPECIFICATION_PDF, getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.ECRF_SPECIFICATION_PDF,
+				- Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.ECRF_SPECIFICATION_PDF, getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setEcrf(null);
 		fontA = null;
@@ -246,7 +242,7 @@ public class EcrfSpecificationPDFPainter extends PDFPainterBase implements PDFOu
 	public void setPageHeight(float pageHeight) {
 		this.pageHeight = pageHeight;
 		cursor.setBlockY(pageHeight
-				- Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.ECRF_SPECIFICATION_PDF,
+				- Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.ECRF_SPECIFICATION_PDF, getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
 	}
 
@@ -266,9 +262,9 @@ public class EcrfSpecificationPDFPainter extends PDFPainterBase implements PDFOu
 	public void setPageWidth(float pageWidth) {
 		this.pageWidth = pageWidth;
 		cursor.setBlockWidth(pageWidth
-				- Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.ECRF_SPECIFICATION_PDF,
+				- Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.ECRF_SPECIFICATION_PDF, getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.ECRF_SPECIFICATION_PDF,
+				- Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.ECRF_SPECIFICATION_PDF, getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 	}
 
@@ -276,14 +272,14 @@ public class EcrfSpecificationPDFPainter extends PDFPainterBase implements PDFOu
 	public void startNewPage() {
 		super.startNewPage(!hasNextBlock() || BlockType.HEAD.equals(blocks.get(blockIndex).getType()));
 		cursor.setBlockY(pageHeight
-				- Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.ECRF_SPECIFICATION_PDF,
+				- Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.ECRF_SPECIFICATION_PDF, getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
-		cursor.setBlockX(Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.ECRF_SPECIFICATION_PDF,
+		cursor.setBlockX(Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.ECRF_SPECIFICATION_PDF, getDepartmentId(),
 				EcrfSpecificationPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setBlockWidth(pageWidth
-				- Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.ECRF_SPECIFICATION_PDF,
+				- Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.ECRF_SPECIFICATION_PDF, getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.ECRF_SPECIFICATION_PDF,
+				- Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.ECRF_SPECIFICATION_PDF, getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 	}
 
@@ -306,6 +302,7 @@ public class EcrfSpecificationPDFPainter extends PDFPainterBase implements PDFOu
 		if (BlockType.ECRF_HEAD.equals(block.getType())) {
 			cursor.setEcrf(block.getEcrf());
 		}
+		setDepartmentId(getDepartmentId(trialVO));
 	}
 
 	@Override
@@ -323,7 +320,7 @@ public class EcrfSpecificationPDFPainter extends PDFPainterBase implements PDFOu
 				for (i = 0; i < selectionSetValues.size(); i++) {
 					blockEcrfField.getField().setSelectionSetValues(selectionSetValues.subList(0, i + 1));
 					if ((cursor.getBlockY()
-							- testBlock.getHeight(cursor)) <= Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.ECRF_SPECIFICATION_PDF,
+							- testBlock.getHeight(cursor)) <= Settings.getFloat(EcrfSpecificationPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.ECRF_SPECIFICATION_PDF, getDepartmentId(),
 									EcrfSpecificationPDFDefaultSettings.BLOCKS_LOWER_MARGIN)) {
 						break;
 					}

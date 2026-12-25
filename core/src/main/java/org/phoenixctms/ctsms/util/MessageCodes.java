@@ -36,6 +36,8 @@ public interface MessageCodes {
 	public final static String EXTERNAL_FILE_DATADIR_NOTADIR_ERROR = "external_file_datadir_notadir_error";
 	public final static String PDF_TEMPLATE_FILE_ACCESS_ERROR = "pdf_template_file_access_error";
 	public final static String PDF_TEMPLATE_FILE_NOTAFILE_ERROR = "pdf_template_file_notafile_error";
+	public final static String DEPARTMENT_FILE_NOT_FOUND = "department_file_not_found";
+	public final static String DEPARTMENT_FILE_NO_DEPARTMENT = "department_file_no_department";
 	public final static String PDF_TEMPLATE_FILE_DOES_NOT_EXIST_ERROR = "pdf_template_file_does_not_exist_error";
 	public final static String PDF_TEMPLATE_FILE_INVALID_PDF_ERROR = "pdf_template_file_invalid_pdf_error";
 	public final static String JS_FILE_ACCESS_ERROR = "js_file_access_error";

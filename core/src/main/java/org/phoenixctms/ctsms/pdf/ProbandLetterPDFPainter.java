@@ -72,15 +72,15 @@ public class ProbandLetterPDFPainter extends PDFPainterBase implements PDFOutput
 				contentStream,
 				fontA,
 				PDFUtil.FontSize.TINY,
-				Settings.getColor(ProbandLetterPDFSettingCodes.TEXT_COLOR, Bundle.PROBAND_LETTER_PDF, ProbandLetterPDFDefaultSettings.TEXT_COLOR),
-				L10nUtil.getProbandLetterPDFLabel(Locales.PROBAND_LETTER_PDF, ProbandLetterPDFLabelCodes.PAGE_NUMBER, "", pageNumber, totalPages),
-				Settings.getFloat(ProbandLetterPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.PROBAND_LETTER_PDF, ProbandLetterPDFDefaultSettings.PAGE_LEFT_MARGIN)
+				Settings.getColor(ProbandLetterPDFSettingCodes.TEXT_COLOR, Bundle.PROBAND_LETTER_PDF, getDepartmentId(), ProbandLetterPDFDefaultSettings.TEXT_COLOR),
+				L10nUtil.getProbandLetterPDFLabel(Locales.PROBAND_LETTER_PDF, getDepartmentId(), ProbandLetterPDFLabelCodes.PAGE_NUMBER, "", pageNumber, totalPages),
+				Settings.getFloat(ProbandLetterPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.PROBAND_LETTER_PDF, getDepartmentId(), ProbandLetterPDFDefaultSettings.PAGE_LEFT_MARGIN)
 						+ (pageWidth
-								- Settings.getFloat(ProbandLetterPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.PROBAND_LETTER_PDF, ProbandLetterPDFDefaultSettings.PAGE_LEFT_MARGIN)
+								- Settings.getFloat(ProbandLetterPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.PROBAND_LETTER_PDF, getDepartmentId(), ProbandLetterPDFDefaultSettings.PAGE_LEFT_MARGIN)
 								- Settings
-										.getFloat(ProbandLetterPDFSettingCodes.PAGE_RIGHT_MARGIN, Bundle.PROBAND_LETTER_PDF, ProbandLetterPDFDefaultSettings.PAGE_RIGHT_MARGIN))
+										.getFloat(ProbandLetterPDFSettingCodes.PAGE_RIGHT_MARGIN, Bundle.PROBAND_LETTER_PDF, getDepartmentId(), ProbandLetterPDFDefaultSettings.PAGE_RIGHT_MARGIN))
 								/ 2.0f,
-				Settings.getFloat(ProbandLetterPDFSettingCodes.PAGE_LOWER_MARGIN, Bundle.PROBAND_LETTER_PDF, ProbandLetterPDFDefaultSettings.PAGE_LOWER_MARGIN),
+				Settings.getFloat(ProbandLetterPDFSettingCodes.PAGE_LOWER_MARGIN, Bundle.PROBAND_LETTER_PDF, getDepartmentId(), ProbandLetterPDFDefaultSettings.PAGE_LOWER_MARGIN),
 				PDFUtil.Alignment.BOTTOM_CENTER);
 		writer.closeContentStream();
 	}
@@ -104,7 +104,7 @@ public class ProbandLetterPDFPainter extends PDFPainterBase implements PDFOutput
 
 	@Override
 	public PageOrientation getPageOrientation() {
-		if (Settings.getBoolean(ProbandLetterPDFSettingCodes.LANDSCAPE, Bundle.PROBAND_LETTER_PDF, ProbandLetterPDFDefaultSettings.LANDSCAPE)) {
+		if (Settings.getBoolean(ProbandLetterPDFSettingCodes.LANDSCAPE, Bundle.PROBAND_LETTER_PDF, getDepartmentId(), ProbandLetterPDFDefaultSettings.LANDSCAPE)) {
 			return PageOrientation.LANDSCAPE;
 		} else {
 			return PageOrientation.PORTRAIT;
@@ -116,13 +116,8 @@ public class ProbandLetterPDFPainter extends PDFPainterBase implements PDFOutput
 	}
 
 	@Override
-	public String getTemplateFileName() throws Exception {
-		String key = L10nUtil.getDepartmentL10nKey(ProbandLetterPDFSettingCodes.TEMPLATE_FILE_NAME, cursor.getAddress() != null ? cursor.getAddress().getProband()
-				: (ProbandOutVO) null);
-		if (Settings.containsKey(key, Bundle.PROBAND_LETTER_PDF)) {
-			return Settings.getPDFTemplateFilename(key, Bundle.PROBAND_LETTER_PDF, null);
-		}
-		return Settings.getPDFTemplateFilename(ProbandLetterPDFSettingCodes.TEMPLATE_FILE_NAME, Bundle.PROBAND_LETTER_PDF, null);
+	public PDFTemplate getTemplate() throws Exception {
+		return Settings.getPDFTemplate(ProbandLetterPDFSettingCodes.TEMPLATE_FILE_NAME, Bundle.PROBAND_LETTER_PDF, getDepartmentId(), null);
 	}
 
 	@Override
@@ -154,7 +149,7 @@ public class ProbandLetterPDFPainter extends PDFPainterBase implements PDFOutput
 		if (blockIndex > 0 && (BlockType.NEW_LETTER.equals(block.getType()) || BlockType.NEW_PAGE.equals(block.getType()))) {
 			return false;
 		} else {
-			return (cursor.getBlockY() - block.getHeight(cursor)) > Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.PROBAND_LETTER_PDF,
+			return (cursor.getBlockY() - block.getHeight(cursor)) > Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.PROBAND_LETTER_PDF, getDepartmentId(),
 					ProbandLetterPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
 		}
 	}
@@ -196,11 +191,11 @@ public class ProbandLetterPDFPainter extends PDFPainterBase implements PDFOutput
 		pageWidth = DEFAULT_PAGE_SIZE.getWidth();
 		pageHeight = DEFAULT_PAGE_SIZE.getHeight();
 		cursor.setBlockY(pageHeight
-				- Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.PROBAND_LETTER_PDF, ProbandLetterPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
-		cursor.setBlockX(Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.PROBAND_LETTER_PDF, ProbandLetterPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+				- Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.PROBAND_LETTER_PDF, getDepartmentId(), ProbandLetterPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
+		cursor.setBlockX(Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.PROBAND_LETTER_PDF, getDepartmentId(), ProbandLetterPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setBlockWidth(pageWidth
-				- Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.PROBAND_LETTER_PDF, ProbandLetterPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.PROBAND_LETTER_PDF, ProbandLetterPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+				- Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.PROBAND_LETTER_PDF, getDepartmentId(), ProbandLetterPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
+				- Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.PROBAND_LETTER_PDF, getDepartmentId(), ProbandLetterPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setAddress(null);
 		fontA = null;
 		fontB = null;
@@ -227,15 +222,15 @@ public class ProbandLetterPDFPainter extends PDFPainterBase implements PDFOutput
 	public void setPageHeight(float pageHeight) {
 		this.pageHeight = pageHeight;
 		cursor.setBlockY(pageHeight
-				- Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.PROBAND_LETTER_PDF, ProbandLetterPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
+				- Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.PROBAND_LETTER_PDF, getDepartmentId(), ProbandLetterPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
 	}
 
 	@Override
 	public void setPageWidth(float pageWidth) {
 		this.pageWidth = pageWidth;
 		cursor.setBlockWidth(pageWidth
-				- Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.PROBAND_LETTER_PDF, ProbandLetterPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.PROBAND_LETTER_PDF, ProbandLetterPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+				- Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.PROBAND_LETTER_PDF, getDepartmentId(), ProbandLetterPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
+				- Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.PROBAND_LETTER_PDF, getDepartmentId(), ProbandLetterPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 	}
 
 	public void setProbandVOs(Collection<ProbandOutVO> probandVOs) {
@@ -246,11 +241,11 @@ public class ProbandLetterPDFPainter extends PDFPainterBase implements PDFOutput
 	public void startNewPage() {
 		super.startNewPage(!hasNextBlock() || BlockType.NEW_LETTER.equals(blocks.get(blockIndex).getType()));
 		cursor.setBlockY(pageHeight
-				- Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.PROBAND_LETTER_PDF, ProbandLetterPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
-		cursor.setBlockX(Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.PROBAND_LETTER_PDF, ProbandLetterPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+				- Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.PROBAND_LETTER_PDF, getDepartmentId(), ProbandLetterPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
+		cursor.setBlockX(Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.PROBAND_LETTER_PDF, getDepartmentId(), ProbandLetterPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setBlockWidth(pageWidth
-				- Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.PROBAND_LETTER_PDF, ProbandLetterPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.PROBAND_LETTER_PDF, ProbandLetterPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+				- Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.PROBAND_LETTER_PDF, getDepartmentId(), ProbandLetterPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
+				- Settings.getFloat(ProbandLetterPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.PROBAND_LETTER_PDF, getDepartmentId(), ProbandLetterPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 	}
 
 	@Override
@@ -259,6 +254,7 @@ public class ProbandLetterPDFPainter extends PDFPainterBase implements PDFOutput
 		if (BlockType.NEW_LETTER.equals(block.getType())) {
 			cursor.setAddress(block.getAddress());
 		}
+		setDepartmentId(getDepartmentId(cursor.getAddress() != null ? cursor.getAddress().getProband() : null));
 	}
 
 	protected boolean putQRCodeImage(ProbandOutVO proband, PDDocument doc) throws Exception {

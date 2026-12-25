@@ -36,6 +36,8 @@ public interface DefaultMessages {
 	public final static String EXTERNAL_FILE_DATADIR_NOTADIR_ERROR = "external file data directory {0} is not a directory";
 	public final static String PDF_TEMPLATE_FILE_ACCESS_ERROR = "PDF template file {0} has restricted access";
 	public final static String PDF_TEMPLATE_FILE_NOTAFILE_ERROR = "PDF template file {0} is not a file";
+	public final static String DEPARTMENT_FILE_NOT_FOUND = "{0} not found in the files of the site";
+	public final static String DEPARTMENT_FILE_NO_DEPARTMENT = "{0} is a file of a site, but there is no site to take it from";
 	public final static String PDF_TEMPLATE_FILE_DOES_NOT_EXIST_ERROR = "PDF template file {0} does not exist";
 	public final static String PDF_TEMPLATE_FILE_INVALID_PDF_ERROR = "PDF template file {0} is an invalid PDF file";
 	public final static String JS_FILE_SCRIPT_ERROR = "error in javascript file {0}: {1}";

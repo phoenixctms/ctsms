@@ -22,6 +22,11 @@ public class InquiriesPDFBlockCursor extends PDFBlockCursor implements InputFiel
 		clearBlocks();
 	}
 
+	@Override
+	public Long getDepartmentId() {
+		return painter.getDepartmentId();
+	}
+
 	public void clearBlocks() {
 		this.categoryBlock = null;
 		this.probandTrialBlock = null;
@@ -64,7 +69,7 @@ public class InquiriesPDFBlockCursor extends PDFBlockCursor implements InputFiel
 		if (categoryBlock != null) {
 			String category = categoryBlock.getCategory();
 			if (category != null && category.length() > 0) {
-				return L10nUtil.getInquiriesPDFLabel(Locales.INQUIRIES_PDF, InquiriesPDFLabelCodes.INQUIRY_CATEGORY, PDFUtil.DEFAULT_LABEL,
+				return L10nUtil.getInquiriesPDFLabel(Locales.INQUIRIES_PDF, painter.getDepartmentId(), InquiriesPDFLabelCodes.INQUIRY_CATEGORY, PDFUtil.DEFAULT_LABEL,
 						L10nUtil.getInquiryCategory(Locales.INQUIRIES_PDF, category));
 			}
 		}

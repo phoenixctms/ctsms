@@ -145,7 +145,7 @@ public class EcrfSpecificationPDFBlock {
 		return "";
 	}
 
-	protected String getSelectionSetValues() {
+	protected String getSelectionSetValues(Long departmentId) {
 		if (ecrfField != null) {
 			StringBuilder selectionSetValues = new StringBuilder();
 			if (ecrfField.getField().getSelectionSetValues().size() > 0) {
@@ -154,7 +154,7 @@ public class EcrfSpecificationPDFBlock {
 				Iterator<InputFieldSelectionSetValueOutVO> it = ecrfField.getField().getSelectionSetValues().iterator();
 				while (it.hasNext()) {
 					InputFieldSelectionSetValueOutVO selectionSetValue = it.next();
-					selectionSetValues.append(L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF,
+					selectionSetValues.append(L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, departmentId,
 							matrix ? EcrfSpecificationPDFLabelCodes.SELECTION_MATRIX_SET_VALUE : EcrfSpecificationPDFLabelCodes.SELECTION_SET_VALUE,
 							PDFUtil.DEFAULT_LABEL, selectionSetValue.getName(), selectionSetValue.getValue(), selectionSetValue.getRow(), selectionSetValue.getColumn()));
 					if (it.hasNext()) {
@@ -168,7 +168,7 @@ public class EcrfSpecificationPDFBlock {
 				if (selectionSetValues.length() > 0) {
 					selectionSetValues.append(PDFUtil.PDF_LINE_BREAK);
 				}
-				selectionSetValues.append(L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFLabelCodes.SELECTION_SET_VALUE,
+				selectionSetValues.append(L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, departmentId, EcrfSpecificationPDFLabelCodes.SELECTION_SET_VALUE,
 						PDFUtil.DEFAULT_LABEL, unit.getName(), unit.getValue()));
 			}
 			return selectionSetValues.toString();
@@ -231,23 +231,23 @@ public class EcrfSpecificationPDFBlock {
 		switch (type) {
 			case PAGE_TITLE:
 				height = PDFUtil.renderMultilineText(contentStream, cursor.getFontA(), FontSize.BIG,
-						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
-						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFLabelCodes.PAGE_TITLE, PDFUtil.DEFAULT_LABEL, getPageTitleName()),
+						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
+						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFLabelCodes.PAGE_TITLE, PDFUtil.DEFAULT_LABEL, getPageTitleName()),
 						cursor.getBlockX()
-								+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+								+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 										EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT),
-						cursor.getPageHeight() - Settings.getFloat(EcrfSpecificationPDFSettingCodes.PAGE_UPPER_MARGIN, Bundle.ECRF_SPECIFICATION_PDF,
+						cursor.getPageHeight() - Settings.getFloat(EcrfSpecificationPDFSettingCodes.PAGE_UPPER_MARGIN, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.PAGE_UPPER_MARGIN),
 						Alignment.TOP_LEFT,
 						cursor.getBlockWidth());
 				break;
 			case HEAD:
-				line = L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFLabelCodes.HEADLINE, PDFUtil.DEFAULT_LABEL, getTrialName());
+				line = L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFLabelCodes.HEADLINE, PDFUtil.DEFAULT_LABEL, getTrialName());
 				x = cursor.getBlockCenterX();
 				y = cursor.getBlockY();
 				if (!CommonUtil.isEmptyString(line)) {
 					y -= PDFUtil.renderMultilineText(contentStream, cursor.getFontB(), FontSize.LARGE,
-							Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
+							Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
 							line,
 							cursor.getBlockCenterX(),
 							y,
@@ -258,164 +258,164 @@ public class EcrfSpecificationPDFBlock {
 				break;
 			case TRIAL_TITLE:
 				y1 = cursor.getBlockY()
-						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT);
 				y1 -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
-						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFLabelCodes.TRIAL_TITLE, PDFUtil.DEFAULT_LABEL), x,
+						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
+						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFLabelCodes.TRIAL_TITLE, PDFUtil.DEFAULT_LABEL), x,
 						y1, PDFUtil.Alignment.TOP_LEFT);
-				y1 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+				y1 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				y2 = cursor.getBlockY()
-						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_COLUMN_INDENT)
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT);
 				y2 -= PDFUtil.renderMultilineText(
 						contentStream,
 						cursor.getFontB(),
 						PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
+						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
 						getTrialTitle(),
 						x,
 						y2,
 						PDFUtil.Alignment.TOP_LEFT,
 						cursor.getBlockWidth()
-								- Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+								- Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 										EcrfSpecificationPDFDefaultSettings.X_COLUMN_INDENT)
 								- 2.0f
-										* Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+										* Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 												EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT));
-				y2 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+				y2 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				height = cursor.getBlockY() - Math.min(y1, y2);
 				break;
 			case TRIAL_DESCRIPTION:
 				y1 = cursor.getBlockY()
-						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT);
 				y1 -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
-						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFLabelCodes.TRIAL_DESCRIPTION, PDFUtil.DEFAULT_LABEL), x,
+						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
+						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFLabelCodes.TRIAL_DESCRIPTION, PDFUtil.DEFAULT_LABEL), x,
 						y1, PDFUtil.Alignment.TOP_LEFT);
-				y1 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+				y1 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				y2 = cursor.getBlockY()
-						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_COLUMN_INDENT)
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT);
 				y2 -= PDFUtil.renderMultilineText(
 						contentStream,
 						cursor.getFontA(),
 						PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
+						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
 						getTrialDescription(),
 						x,
 						y2,
 						PDFUtil.Alignment.TOP_LEFT,
 						cursor.getBlockWidth()
-								- Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+								- Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 										EcrfSpecificationPDFDefaultSettings.X_COLUMN_INDENT)
 								- 2.0f
-										* Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+										* Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 												EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT));
-				y2 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+				y2 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				height = cursor.getBlockY() - Math.min(y1, y2);
 				break;
 			case GENERATED_ON:
 				y1 = cursor.getBlockY()
-						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT);
 				y1 -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM, Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR,
-						Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
-						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFLabelCodes.GENERATED_ON, PDFUtil.DEFAULT_LABEL), x, y1,
+						Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
+						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFLabelCodes.GENERATED_ON, PDFUtil.DEFAULT_LABEL), x, y1,
 						PDFUtil.Alignment.TOP_LEFT);
-				y1 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+				y1 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				y2 = cursor.getBlockY()
-						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_COLUMN_INDENT)
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT);
 				y2 -= PDFUtil.renderTextLine(
 						contentStream,
 						cursor.getFontB(),
 						PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF,
+						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
 						now == null ? ""
-								: Settings.getSimpleDateFormat(EcrfSpecificationPDFSettingCodes.NOW_DATE_PATTERN, Bundle.ECRF_SPECIFICATION_PDF,
+								: Settings.getSimpleDateFormat(EcrfSpecificationPDFSettingCodes.NOW_DATE_PATTERN, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 										EcrfSpecificationPDFDefaultSettings.NOW_DATE_PATTERN, Locales.ECRF_SPECIFICATION_PDF,
-										Settings.getBoolean(EcrfSpecificationPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.ECRF_SPECIFICATION_PDF,
+										Settings.getBoolean(EcrfSpecificationPDFSettingCodes.DATE_USER_TIME_ZONE, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 												EcrfSpecificationPDFDefaultSettings.DATE_USER_TIME_ZONE))
 										.format(now),
 						x, y2,
 						PDFUtil.Alignment.TOP_LEFT);
-				y2 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+				y2 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				height = cursor.getBlockY() - Math.min(y1, y2);
 				break;
 			case GENERATED_BY:
 				y1 = cursor.getBlockY()
-						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT);
 				y1 -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM, Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR,
-						Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
-						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFLabelCodes.GENERATED_BY, PDFUtil.DEFAULT_LABEL), x, y1,
+						Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
+						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFLabelCodes.GENERATED_BY, PDFUtil.DEFAULT_LABEL), x, y1,
 						PDFUtil.Alignment.TOP_LEFT);
-				y1 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+				y1 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				y2 = cursor.getBlockY()
-						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_COLUMN_INDENT)
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT);
 				y2 -= PDFUtil.renderTextLine(
 						contentStream,
 						cursor.getFontB(),
 						PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF,
+						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
 						getGeneratedByName(cursor.getUser()),
 						x, y2,
 						PDFUtil.Alignment.TOP_LEFT);
-				y2 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+				y2 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				height = cursor.getBlockY() - Math.min(y1, y2);
 				break;
 			case ECRF_HEAD:
-				line = L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFLabelCodes.ECRF_HEADLINE, PDFUtil.DEFAULT_LABEL, ecrf.getName());
+				line = L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFLabelCodes.ECRF_HEADLINE, PDFUtil.DEFAULT_LABEL, ecrf.getName());
 				x = cursor.getBlockCenterX();
 				y = cursor.getBlockY();
 				if (!CommonUtil.isEmptyString(line)) {
 					y -= PDFUtil.renderMultilineText(contentStream, cursor.getFontA(), FontSize.LARGE,
-							Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
+							Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
 							line,
 							cursor.getBlockX(),
 							y,
@@ -426,355 +426,355 @@ public class EcrfSpecificationPDFBlock {
 				break;
 			case ECRF_TITLE:
 				y1 = cursor.getBlockY()
-						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT);
 				y1 -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
-						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFLabelCodes.ECRF_TITLE, PDFUtil.DEFAULT_LABEL), x,
+						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
+						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFLabelCodes.ECRF_TITLE, PDFUtil.DEFAULT_LABEL), x,
 						y1, PDFUtil.Alignment.TOP_LEFT);
-				y1 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+				y1 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				y2 = cursor.getBlockY()
-						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_COLUMN_INDENT)
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT);
 				y2 -= PDFUtil.renderMultilineText(
 						contentStream,
 						cursor.getFontB(),
 						PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
+						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
 						getEcrfTitle(),
 						x,
 						y2,
 						PDFUtil.Alignment.TOP_LEFT,
 						cursor.getBlockWidth()
-								- Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+								- Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 										EcrfSpecificationPDFDefaultSettings.X_COLUMN_INDENT)
 								- 2.0f
-										* Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+										* Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 												EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT));
-				y2 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+				y2 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				height = cursor.getBlockY() - Math.min(y1, y2);
 				break;
 			case ECRF_DESCRIPTION:
 				y1 = cursor.getBlockY()
-						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT);
 				y1 -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
-						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFLabelCodes.ECRF_DESCRIPTION, PDFUtil.DEFAULT_LABEL), x,
+						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
+						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFLabelCodes.ECRF_DESCRIPTION, PDFUtil.DEFAULT_LABEL), x,
 						y1, PDFUtil.Alignment.TOP_LEFT);
-				y1 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+				y1 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				y2 = cursor.getBlockY()
-						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_COLUMN_INDENT)
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT);
 				y2 -= PDFUtil.renderMultilineText(
 						contentStream,
 						cursor.getFontA(),
 						PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
+						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
 						getEcrfDescription(),
 						x,
 						y2,
 						PDFUtil.Alignment.TOP_LEFT,
 						cursor.getBlockWidth()
-								- Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+								- Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 										EcrfSpecificationPDFDefaultSettings.X_COLUMN_INDENT)
 								- 2.0f
-										* Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+										* Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 												EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT));
-				y2 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+				y2 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				height = cursor.getBlockY() - Math.min(y1, y2);
 				break;
 			case ECRF_REVISION:
 			case ECRF_REPEATABLE:
 				y1 = cursor.getBlockY()
-						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT);
 				y1 -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
-						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF,
+						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
+						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								BlockType.ECRF_REPEATABLE.equals(type) ? EcrfSpecificationPDFLabelCodes.ECRF_REPEATABLE : EcrfSpecificationPDFLabelCodes.ECRF_REVISION, PDFUtil.DEFAULT_LABEL),
 						x, y1, PDFUtil.Alignment.TOP_LEFT);
-				y1 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+				y1 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				y2 = cursor.getBlockY()
-						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_COLUMN_INDENT)
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT);
 				y2 -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
-						BlockType.ECRF_REPEATABLE.equals(type) ? L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF,
+						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
+						BlockType.ECRF_REPEATABLE.equals(type) ? L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFLabelCodes.ECRF_REPEATABLE_VALUE, PDFUtil.DEFAULT_LABEL) : getEcrfRevision(),
 						x, y2, PDFUtil.Alignment.TOP_LEFT);
-				y2 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+				y2 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				height = cursor.getBlockY() - Math.min(y1, y2);
 				break;
 			case ECRF_VISITS:
 				y1 = cursor.getBlockY()
-						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT);
 				y1 -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
-						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFLabelCodes.ECRF_VISITS, PDFUtil.DEFAULT_LABEL),
+						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
+						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFLabelCodes.ECRF_VISITS, PDFUtil.DEFAULT_LABEL),
 						x, y1, PDFUtil.Alignment.TOP_LEFT);
-				y1 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+				y1 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				y2 = cursor.getBlockY()
-						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				if (ecrf.getVisits().size() > 0) {
 					x = cursor.getBlockX()
-							+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+							+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 									EcrfSpecificationPDFDefaultSettings.X_COLUMN_INDENT)
-							+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+							+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 									EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT);
 					Iterator<VisitOutVO> it = ecrf.getVisits().iterator();
 					while (it.hasNext()) {
 						y2 -= PDFUtil.renderTextLine(contentStream, cursor.getFontC(), PDFUtil.FontSize.MEDIUM, Settings.getColor(
-								EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
+								EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
 								getVisitTitle(it.next()), x, y2, PDFUtil.Alignment.TOP_LEFT);
 					}
 				}
-				y2 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+				y2 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				height = cursor.getBlockY() - Math.min(y1, y2);
 				break;
 			case ECRF_GROUPS:
 				y1 = cursor.getBlockY()
-						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT);
 				y1 -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
-						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFLabelCodes.ECRF_GROUPS, PDFUtil.DEFAULT_LABEL),
+						Settings.getColor(EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
+						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFLabelCodes.ECRF_GROUPS, PDFUtil.DEFAULT_LABEL),
 						x, y1, PDFUtil.Alignment.TOP_LEFT);
-				y1 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+				y1 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				y2 = cursor.getBlockY()
-						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				if (ecrf.getGroups().size() > 0) {
 					x = cursor.getBlockX()
-							+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+							+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_COLUMN_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 									EcrfSpecificationPDFDefaultSettings.X_COLUMN_INDENT)
-							+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+							+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 									EcrfSpecificationPDFDefaultSettings.X_FRAME_INDENT);
 					Iterator<ProbandGroupOutVO> it = ecrf.getGroups().iterator();
 					while (it.hasNext()) {
 						y2 -= PDFUtil.renderTextLine(contentStream, cursor.getFontC(), PDFUtil.FontSize.MEDIUM, Settings.getColor(
-								EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
+								EcrfSpecificationPDFSettingCodes.TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFDefaultSettings.TEXT_COLOR),
 								getGroupTitle(it.next()), x, y2, PDFUtil.Alignment.TOP_LEFT);
 					}
 				}
-				y2 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+				y2 -= Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.Y_FRAME_INDENT);
 				height = cursor.getBlockY() - Math.min(y1, y2);
 				break;
 			case SPECIFICATION_TABLE_HEAD:
 				y1 = cursor.getBlockY()
-						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_SPECIFICATION_TABLE_HEAD_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_SPECIFICATION_TABLE_HEAD_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_SPECIFICATION_TABLE_HEAD_FRAME_INDENT);
 				y2 = y1;
 				y3 = y1;
 				y4 = y1;
-				x = cursor.getBlockX() + Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_SPECIFICATION_TABLE_HEAD_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+				x = cursor.getBlockX() + Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_SPECIFICATION_TABLE_HEAD_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.X_SPECIFICATION_TABLE_HEAD_FRAME_INDENT);
 				y1 -= PDFUtil.renderTextLine(contentStream, cursor.getFontB(), PDFUtil.FontSize.MEDIUM, Settings.getColor(
-						EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF,
+						EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_TEXT_COLOR),
-						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF,
+						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFLabelCodes.SECTION_COLUMN_NAME, PDFUtil.DEFAULT_LABEL),
 						x, y1, PDFUtil.Alignment.TOP_LEFT);
-				x += Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_SECTION_WIDTH, Bundle.ECRF_SPECIFICATION_PDF,
+				x += Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_SECTION_WIDTH, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_COLUMN_SECTION_WIDTH);
 				y2 -= PDFUtil.renderTextLine(contentStream, cursor.getFontB(), PDFUtil.FontSize.MEDIUM, Settings.getColor(
-						EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF,
+						EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_TEXT_COLOR),
-						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF,
+						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFLabelCodes.FIELD_TITLE_COLUMN_NAME, PDFUtil.DEFAULT_LABEL),
 						x, y2, PDFUtil.Alignment.TOP_LEFT);
-				x += Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_FIELD_TITLE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF,
+				x += Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_FIELD_TITLE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_COLUMN_FIELD_TITLE_WIDTH);
 				y3 -= PDFUtil.renderTextLine(contentStream, cursor.getFontB(), PDFUtil.FontSize.MEDIUM, Settings.getColor(
-						EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF,
+						EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_TEXT_COLOR),
-						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF,
+						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFLabelCodes.FIELD_TYPE_COLUMN_NAME, PDFUtil.DEFAULT_LABEL),
 						x, y3, PDFUtil.Alignment.TOP_LEFT);
-				x += Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_FIELD_TYPE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF,
+				x += Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_FIELD_TYPE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_COLUMN_FIELD_TYPE_WIDTH);
 				y4 -= PDFUtil.renderTextLine(contentStream, cursor.getFontB(), PDFUtil.FontSize.MEDIUM, Settings.getColor(
-						EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF,
+						EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_TEXT_COLOR),
-						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF,
+						L10nUtil.getEcrfSpecificationPDFLabel(Locales.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFLabelCodes.SELECTION_VALUES_COLUMN_NAME, PDFUtil.DEFAULT_LABEL),
 						x, y4, PDFUtil.Alignment.TOP_LEFT);
 				height = cursor.getBlockY() - Math.min(Math.min(y1, y2), Math.min(y3, y4))
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_SPECIFICATION_TABLE_HEAD_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_SPECIFICATION_TABLE_HEAD_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_SPECIFICATION_TABLE_HEAD_FRAME_INDENT);
-				PDFUtil.renderFrame(contentStream, Settings.getColor(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_COLOR, Bundle.ECRF_SPECIFICATION_PDF,
+				PDFUtil.renderFrame(contentStream, Settings.getColor(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_FRAME_COLOR), cursor.getBlockX(), cursor.getBlockY(), cursor.getBlockWidth(), height,
 						PDFUtil.Alignment.TOP_LEFT, Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_LINE_WIDTH,
-								Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_FRAME_LINE_WIDTH));
+								Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_FRAME_LINE_WIDTH));
 				x = cursor.getBlockX()
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_SECTION_WIDTH, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_SECTION_WIDTH, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_COLUMN_SECTION_WIDTH);
 				PDFUtil.renderLine(
 						contentStream,
-						Settings.getColor(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_COLOR, Bundle.ECRF_SPECIFICATION_PDF,
+						Settings.getColor(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_FRAME_COLOR),
 						x,
 						cursor.getBlockY(),
 						x,
 						cursor.getBlockY() - height, Settings.getFloat(
-								EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_LINE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF,
+								EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_LINE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_FRAME_LINE_WIDTH));
-				x += Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_FIELD_TITLE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF,
+				x += Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_FIELD_TITLE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_COLUMN_FIELD_TITLE_WIDTH);
 				PDFUtil.renderLine(
 						contentStream,
-						Settings.getColor(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_COLOR, Bundle.ECRF_SPECIFICATION_PDF,
+						Settings.getColor(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_FRAME_COLOR),
 						x,
 						cursor.getBlockY(),
 						x,
 						cursor.getBlockY() - height, Settings.getFloat(
-								EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_LINE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF,
+								EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_LINE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_FRAME_LINE_WIDTH));
-				x += Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_FIELD_TYPE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF,
+				x += Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_FIELD_TYPE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_COLUMN_FIELD_TYPE_WIDTH);
 				PDFUtil.renderLine(
 						contentStream,
-						Settings.getColor(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_COLOR, Bundle.ECRF_SPECIFICATION_PDF,
+						Settings.getColor(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_FRAME_COLOR),
 						x,
 						cursor.getBlockY(),
 						x,
 						cursor.getBlockY() - height, Settings.getFloat(
-								EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_LINE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF,
+								EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_LINE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_FRAME_LINE_WIDTH));
 				break;
 			case SPECIFICATION_TABLE_ROW:
 				y1 = cursor.getBlockY()
-						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_SPECIFICATION_TABLE_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						- Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_SPECIFICATION_TABLE_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_SPECIFICATION_TABLE_FRAME_INDENT);
 				y2 = y1;
 				y3 = y1;
 				y4 = y1;
-				x = cursor.getBlockX() + Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_SPECIFICATION_TABLE_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+				x = cursor.getBlockX() + Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_SPECIFICATION_TABLE_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.X_SPECIFICATION_TABLE_FRAME_INDENT);
 				y1 -= PDFUtil.renderMultilineText(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM, Settings.getColor(
-						EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF,
+						EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_TEXT_COLOR), getEcrfFieldSection(), x, y1, PDFUtil.Alignment.TOP_LEFT,
 						Settings.getFloat(
-								EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_SECTION_WIDTH, Bundle.ECRF_SPECIFICATION_PDF,
+								EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_SECTION_WIDTH, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_COLUMN_SECTION_WIDTH)
-								- 2.0f * Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_SPECIFICATION_TABLE_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+								- 2.0f * Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_SPECIFICATION_TABLE_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 										EcrfSpecificationPDFDefaultSettings.X_SPECIFICATION_TABLE_FRAME_INDENT));
-				x += Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_SECTION_WIDTH, Bundle.ECRF_SPECIFICATION_PDF,
+				x += Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_SECTION_WIDTH, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_COLUMN_SECTION_WIDTH);
 				y2 -= PDFUtil.renderMultilineText(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM, Settings.getColor(
-						EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF,
+						EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_TEXT_COLOR), getEcrfFieldTitle(), x, y2, PDFUtil.Alignment.TOP_LEFT,
 						Settings.getFloat(
-								EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_FIELD_TITLE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF,
+								EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_FIELD_TITLE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_COLUMN_FIELD_TITLE_WIDTH)
-								- 2.0f * Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_SPECIFICATION_TABLE_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+								- 2.0f * Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_SPECIFICATION_TABLE_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 										EcrfSpecificationPDFDefaultSettings.X_SPECIFICATION_TABLE_FRAME_INDENT));
-				x += Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_FIELD_TITLE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF,
+				x += Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_FIELD_TITLE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_COLUMN_FIELD_TITLE_WIDTH);
 				y3 -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM, Settings.getColor(
-						EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF,
+						EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_TEXT_COLOR),
 						getEcrfFieldType(),
 						x, y3, PDFUtil.Alignment.TOP_LEFT);
-				x += Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_FIELD_TYPE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF,
+				x += Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_FIELD_TYPE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_COLUMN_FIELD_TYPE_WIDTH);
 				y4 -= PDFUtil.renderMultilineText(contentStream, cursor.getFontC(), PDFUtil.FontSize.MEDIUM, Settings.getColor(
-						EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF,
-						EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_TEXT_COLOR), getSelectionSetValues(), x, y4, PDFUtil.Alignment.TOP_LEFT,
+						EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_TEXT_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
+						EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_TEXT_COLOR), getSelectionSetValues(cursor.getDepartmentId()), x, y4, PDFUtil.Alignment.TOP_LEFT,
 						cursor.getBlockX() + cursor.getBlockWidth() - x
-								- Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_SPECIFICATION_TABLE_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+								- Settings.getFloat(EcrfSpecificationPDFSettingCodes.X_SPECIFICATION_TABLE_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 										EcrfSpecificationPDFDefaultSettings.X_SPECIFICATION_TABLE_FRAME_INDENT));
 				height = cursor.getBlockY() - Math.min(Math.min(y1, y2), Math.min(y3, y4))
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_SPECIFICATION_TABLE_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.Y_SPECIFICATION_TABLE_FRAME_INDENT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.Y_SPECIFICATION_TABLE_FRAME_INDENT);
-				PDFUtil.renderFrame(contentStream, Settings.getColor(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_COLOR, Bundle.ECRF_SPECIFICATION_PDF,
+				PDFUtil.renderFrame(contentStream, Settings.getColor(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_FRAME_COLOR), cursor.getBlockX(), cursor.getBlockY(), cursor.getBlockWidth(), height,
 						PDFUtil.Alignment.TOP_LEFT, Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_LINE_WIDTH,
-								Bundle.ECRF_SPECIFICATION_PDF, EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_FRAME_LINE_WIDTH));
+								Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(), EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_FRAME_LINE_WIDTH));
 				x = cursor.getBlockX()
-						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_SECTION_WIDTH, Bundle.ECRF_SPECIFICATION_PDF,
+						+ Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_SECTION_WIDTH, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_COLUMN_SECTION_WIDTH);
 				PDFUtil.renderLine(
 						contentStream,
-						Settings.getColor(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_COLOR, Bundle.ECRF_SPECIFICATION_PDF,
+						Settings.getColor(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_FRAME_COLOR),
 						x,
 						cursor.getBlockY(),
 						x,
 						cursor.getBlockY() - height, Settings.getFloat(
-								EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_LINE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF,
+								EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_LINE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_FRAME_LINE_WIDTH));
-				x += Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_FIELD_TITLE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF,
+				x += Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_FIELD_TITLE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_COLUMN_FIELD_TITLE_WIDTH);
 				PDFUtil.renderLine(
 						contentStream,
-						Settings.getColor(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_COLOR, Bundle.ECRF_SPECIFICATION_PDF,
+						Settings.getColor(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_FRAME_COLOR),
 						x,
 						cursor.getBlockY(),
 						x,
 						cursor.getBlockY() - height, Settings.getFloat(
-								EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_LINE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF,
+								EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_LINE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_FRAME_LINE_WIDTH));
-				x += Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_FIELD_TYPE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF,
+				x += Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_FIELD_TYPE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_COLUMN_FIELD_TYPE_WIDTH);
 				PDFUtil.renderLine(
 						contentStream,
-						Settings.getColor(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_COLOR, Bundle.ECRF_SPECIFICATION_PDF,
+						Settings.getColor(EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_COLOR, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_FRAME_COLOR),
 						x,
 						cursor.getBlockY(),
 						x,
 						cursor.getBlockY() - height, Settings.getFloat(
-								EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_LINE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF,
+								EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_FRAME_LINE_WIDTH, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 								EcrfSpecificationPDFDefaultSettings.SPECIFICATION_TABLE_FRAME_LINE_WIDTH));
 				break;
 			case SPACER:
-				height = Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPACER_HEIGHT, Bundle.ECRF_SPECIFICATION_PDF,
+				height = Settings.getFloat(EcrfSpecificationPDFSettingCodes.SPACER_HEIGHT, Bundle.ECRF_SPECIFICATION_PDF, cursor.getDepartmentId(),
 						EcrfSpecificationPDFDefaultSettings.SPACER_HEIGHT);
 				break;
 			default:

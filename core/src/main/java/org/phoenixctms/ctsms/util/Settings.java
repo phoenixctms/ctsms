@@ -32,6 +32,7 @@ import org.phoenixctms.ctsms.enumeration.OTPAuthenticatorType;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.excel.ExcelCellFormat;
 import org.phoenixctms.ctsms.pdf.PDFFonts;
+import org.phoenixctms.ctsms.pdf.PDFTemplate;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -254,11 +255,19 @@ public final class Settings {
 	}
 
 	public static boolean containsKey(String key, Bundle bundle) {
-		return CommonUtil.bundleContainsKey(key, getBundle(bundle));
+		return containsKey(key, bundle, null);
+	}
+
+	public static boolean containsKey(String key, Bundle bundle, Long departmentId) {
+		return CommonUtil.bundleContainsKey(key, getBundle(bundle, departmentId));
 	}
 
 	public static boolean getBoolean(String key, Bundle bundle, boolean defaultValue) {
-		return CommonUtil.getValue(key, getBundle(bundle), defaultValue);
+		return getBoolean(key, bundle, null, defaultValue);
+	}
+
+	public static boolean getBoolean(String key, Bundle bundle, Long departmentId, boolean defaultValue) {
+		return CommonUtil.getValue(key, getBundle(bundle, departmentId), defaultValue);
 	}
 
 	public static Boolean getBooleanNullable(String key, Bundle bundle, Boolean defaultValue) {
@@ -315,8 +324,19 @@ public final class Settings {
 	}
 
 	private static ResourceBundle getBundle(Bundle bundle) {
+		return getBundle(bundle, null);
+	}
+
+	/**
+	 * The settings as a department sees them: its own settings first (see {@link DepartmentSettings}), then the ones
+	 * of the files. Without a department, the settings of the files.
+	 */
+	private static ResourceBundle getBundle(Bundle bundle, Long departmentId) {
 		String baseName = getBundleBasename(bundle);
-		return baseName != null ? getBundle(baseName) : null;
+		if (baseName == null) {
+			return null;
+		}
+		return departmentId != null ? DepartmentBundles.getBundle(baseName, Locale.ROOT, departmentId) : getBundle(baseName);
 	}
 
 	private static ResourceBundle getBundle(String baseName) {
@@ -328,7 +348,11 @@ public final class Settings {
 	}
 
 	public static Color getColor(String key, Bundle bundle, Color defaultValue) {
-		String value = CommonUtil.getValue(key, getBundle(bundle), defaultValue == null ? null : defaultValue.name());
+		return getColor(key, bundle, null, defaultValue);
+	}
+
+	public static Color getColor(String key, Bundle bundle, Long departmentId, Color defaultValue) {
+		String value = CommonUtil.getValue(key, getBundle(bundle, departmentId), defaultValue == null ? null : defaultValue.name());
 		if (value != null && value.length() > 0) {
 			return Color.fromString(value); // illegal arg exc!
 		} else {
@@ -337,7 +361,11 @@ public final class Settings {
 	}
 
 	public static DecimalFormat getDecimalFormat(String key, Bundle bundle, String defaultValue, Locales locale) {
-		String decimalFormat = CommonUtil.getValue(key, getBundle(bundle), defaultValue);
+		return getDecimalFormat(key, bundle, null, defaultValue, locale);
+	}
+
+	public static DecimalFormat getDecimalFormat(String key, Bundle bundle, Long departmentId, String defaultValue, Locales locale) {
+		String decimalFormat = CommonUtil.getValue(key, getBundle(bundle, departmentId), defaultValue);
 		try {
 			return new DecimalFormat(decimalFormat, new DecimalFormatSymbols(L10nUtil.getLocale(locale)));
 		} catch (Exception e) {
@@ -422,11 +450,19 @@ public final class Settings {
 	}
 
 	public static float getFloat(String key, Bundle bundle, float defaultValue) {
-		return CommonUtil.getValue(key, getBundle(bundle), defaultValue);
+		return getFloat(key, bundle, null, defaultValue);
+	}
+
+	public static float getFloat(String key, Bundle bundle, Long departmentId, float defaultValue) {
+		return CommonUtil.getValue(key, getBundle(bundle, departmentId), defaultValue);
 	}
 
 	public static Float getFloatNullable(String key, Bundle bundle, Float defaultValue) {
-		return CommonUtil.getValueNullable(key, getBundle(bundle), defaultValue);
+		return getFloatNullable(key, bundle, null, defaultValue);
+	}
+
+	public static Float getFloatNullable(String key, Bundle bundle, Long departmentId, Float defaultValue) {
+		return CommonUtil.getValueNullable(key, getBundle(bundle, departmentId), defaultValue);
 	}
 
 	public static String getHttpBaseUrl() {
@@ -455,11 +491,19 @@ public final class Settings {
 	}
 
 	public static int getInt(String key, Bundle bundle, int defaultValue) {
-		return CommonUtil.getValue(key, getBundle(bundle), defaultValue);
+		return getInt(key, bundle, null, defaultValue);
+	}
+
+	public static int getInt(String key, Bundle bundle, Long departmentId, int defaultValue) {
+		return CommonUtil.getValue(key, getBundle(bundle, departmentId), defaultValue);
 	}
 
 	public static Integer getIntNullable(String key, Bundle bundle, Integer defaultValue) {
-		return CommonUtil.getValueNullable(key, getBundle(bundle), defaultValue);
+		return getIntNullable(key, bundle, null, defaultValue);
+	}
+
+	public static Integer getIntNullable(String key, Bundle bundle, Long departmentId, Integer defaultValue) {
+		return CommonUtil.getValueNullable(key, getBundle(bundle, departmentId), defaultValue);
 	}
 
 	public static String getJsFilename(String key, Bundle bundle, String defaultValue) throws IllegalArgumentException, IOException {
@@ -478,8 +522,24 @@ public final class Settings {
 		return checkPDFFontName(CommonUtil.getValue(key, getBundle(bundle), defaultValue), key, null);
 	}
 
-	public static String getPDFTemplateFilename(String key, Bundle bundle, String defaultValue) throws IllegalArgumentException, IOException {
-		return checkPDFTemplateFileName(CommonUtil.getValue(key, getBundle(bundle), defaultValue), null);
+	/**
+	 * The PDF template of a setting, as a department sees it: the path of a file of the server, or a file of the
+	 * department ("file:&lt;logical path&gt;&lt;file name&gt;", see {@link DepartmentFiles}). Null if none is set.
+	 */
+	public static PDFTemplate getPDFTemplate(String key, Bundle bundle, Long departmentId, String defaultValue) throws IllegalArgumentException, IOException {
+		String value = CommonUtil.getValue(key, getBundle(bundle, departmentId), defaultValue);
+		if (DepartmentFiles.isReference(value)) {
+			return PDFTemplate.ofDepartmentFile(departmentId, value);
+		}
+		String fileName = checkPDFTemplateFileName(value, null);
+		return fileName.length() > 0 ? PDFTemplate.ofServerFile(fileName) : null;
+	}
+
+	/**
+	 * Refuses the path of a file of the server that is no PDF template (missing, not readable, no PDF).
+	 */
+	public static void checkPDFTemplateFileName(String fileName) throws IllegalArgumentException, IOException {
+		checkPDFTemplateFileName(fileName, null);
 	}
 
 	public static Pattern getRegexp(String key, Bundle bundle, String defaultValue) {
@@ -496,7 +556,11 @@ public final class Settings {
 	}
 
 	public static SimpleDateFormat getSimpleDateFormat(String key, Bundle bundle, String defaultValue, Locales locale) {
-		String dateFormat = CommonUtil.getValue(key, getBundle(bundle), defaultValue);
+		return getSimpleDateFormat(key, bundle, (Long) null, defaultValue, locale);
+	}
+
+	public static SimpleDateFormat getSimpleDateFormat(String key, Bundle bundle, Long departmentId, String defaultValue, Locales locale) {
+		String dateFormat = CommonUtil.getValue(key, getBundle(bundle, departmentId), defaultValue);
 		try {
 			return new SimpleDateFormat(dateFormat, L10nUtil.getLocale(locale));
 		} catch (Exception e) {
@@ -505,7 +569,11 @@ public final class Settings {
 	}
 
 	public static SimpleDateFormat getSimpleDateFormat(String key, Bundle bundle, String defaultValue, Locales locale, boolean isUserTimezone) {
-		SimpleDateFormat dateFormat = getSimpleDateFormat(key, bundle, defaultValue, locale);
+		return getSimpleDateFormat(key, bundle, (Long) null, defaultValue, locale, isUserTimezone);
+	}
+
+	public static SimpleDateFormat getSimpleDateFormat(String key, Bundle bundle, Long departmentId, String defaultValue, Locales locale, boolean isUserTimezone) {
+		SimpleDateFormat dateFormat = getSimpleDateFormat(key, bundle, departmentId, defaultValue, locale);
 		if (isUserTimezone) {
 			TimeZone timeZone = CoreUtil.getUserContext().getTimeZone();
 			if (timeZone != null) {
@@ -516,11 +584,25 @@ public final class Settings {
 	}
 
 	public static String getString(String key, Bundle bundle, String defaultValue) {
-		return SecretStore.resolve(CommonUtil.getValue(key, getBundle(bundle), defaultValue));
+		return getString(key, bundle, null, defaultValue);
+	}
+
+	public static String getString(String key, Bundle bundle, Long departmentId, String defaultValue) {
+		String value = CommonUtil.getValue(key, getBundle(bundle, departmentId), defaultValue);
+		if (departmentId != null && SecretStore.isReference(value) && !value.equals(CommonUtil.getValue(key, getBundle(bundle), defaultValue))) {
+			// a secret is resolved only where the files of the installation name it, never from the text of a department
+			// (which its users edit): such a value stays the text it is
+			return value;
+		}
+		return SecretStore.resolve(value);
 	}
 
 	public static ArrayList<String> getStringList(String key, Bundle bundle, ArrayList<String> defaultValue) {
-		return CommonUtil.getValueStringList(key, getBundle(bundle), defaultValue);
+		return getStringList(key, bundle, null, defaultValue);
+	}
+
+	public static ArrayList<String> getStringList(String key, Bundle bundle, Long departmentId, ArrayList<String> defaultValue) {
+		return CommonUtil.getValueStringList(key, getBundle(bundle, departmentId), defaultValue);
 	}
 
 	public static VariablePeriod getVariablePeriod(String key, Bundle bundle, VariablePeriod defaultValue) {

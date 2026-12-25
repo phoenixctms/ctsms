@@ -28,7 +28,6 @@ import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryTagValueOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryTagsPDFVO;
-import org.phoenixctms.ctsms.vo.TrialOutVO;
 
 public class ProbandListEntryTagsPDFPainter extends PDFPainterBase implements PDFOutput {
 
@@ -105,18 +104,18 @@ public class ProbandListEntryTagsPDFPainter extends PDFPainterBase implements PD
 				contentStream,
 				fontA,
 				PDFUtil.FontSize.TINY,
-				Settings.getColor(ProbandListEntryTagsPDFSettingCodes.TEXT_COLOR, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, ProbandListEntryTagsPDFDefaultSettings.TEXT_COLOR),
-				L10nUtil.getProbandListEntryTagsPDFLabel(Locales.PROBAND_LIST_ENTRY_TAGS_PDF, EcrfPDFLabelCodes.PAGE_NUMBER, "", pageNumber, totalPages),
-				Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, ProbandListEntryTagsPDFDefaultSettings.PAGE_LEFT_MARGIN)
+				Settings.getColor(ProbandListEntryTagsPDFSettingCodes.TEXT_COLOR, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(), ProbandListEntryTagsPDFDefaultSettings.TEXT_COLOR),
+				L10nUtil.getProbandListEntryTagsPDFLabel(Locales.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(), EcrfPDFLabelCodes.PAGE_NUMBER, "", pageNumber, totalPages),
+				Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(), ProbandListEntryTagsPDFDefaultSettings.PAGE_LEFT_MARGIN)
 						+ (pageWidth
-								- Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF,
+								- Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(),
 										ProbandListEntryTagsPDFDefaultSettings.PAGE_LEFT_MARGIN)
 								- Settings
 										.getFloat(
-												ProbandListEntryTagsPDFSettingCodes.PAGE_RIGHT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF,
+												ProbandListEntryTagsPDFSettingCodes.PAGE_RIGHT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(),
 												ProbandListEntryTagsPDFDefaultSettings.PAGE_RIGHT_MARGIN))
 								/ 2.0f,
-				Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.PAGE_LOWER_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF,
+				Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.PAGE_LOWER_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(),
 						ProbandListEntryTagsPDFDefaultSettings.PAGE_LOWER_MARGIN),
 				PDFUtil.Alignment.BOTTOM_CENTER);
 		writer.closeContentStream();
@@ -157,7 +156,7 @@ public class ProbandListEntryTagsPDFPainter extends PDFPainterBase implements PD
 
 	@Override
 	public PageOrientation getPageOrientation() {
-		if (Settings.getBoolean(ProbandListEntryTagsPDFSettingCodes.LANDSCAPE, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, ProbandListEntryTagsPDFDefaultSettings.LANDSCAPE)) {
+		if (Settings.getBoolean(ProbandListEntryTagsPDFSettingCodes.LANDSCAPE, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(), ProbandListEntryTagsPDFDefaultSettings.LANDSCAPE)) {
 			return PageOrientation.LANDSCAPE;
 		} else {
 			return PageOrientation.PORTRAIT;
@@ -202,13 +201,8 @@ public class ProbandListEntryTagsPDFPainter extends PDFPainterBase implements PD
 	}
 
 	@Override
-	public String getTemplateFileName() throws Exception {
-		String key = L10nUtil.getDepartmentL10nKey(ProbandListEntryTagsPDFSettingCodes.TEMPLATE_FILE_NAME, cursor.getListEntry() != null ? cursor.getListEntry().getTrial()
-				: (TrialOutVO) null);
-		if (Settings.containsKey(key, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF)) {
-			return Settings.getPDFTemplateFilename(key, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, null);
-		}
-		return Settings.getPDFTemplateFilename(ProbandListEntryTagsPDFSettingCodes.TEMPLATE_FILE_NAME, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, null);
+	public PDFTemplate getTemplate() throws Exception {
+		return Settings.getPDFTemplate(ProbandListEntryTagsPDFSettingCodes.TEMPLATE_FILE_NAME, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(), null);
 	}
 
 	@Override
@@ -284,7 +278,7 @@ public class ProbandListEntryTagsPDFPainter extends PDFPainterBase implements PD
 			return false;
 		} else {
 			float height = block.getHeight(cursor);
-			return (cursor.getBlockY() - height) > Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF,
+			return (cursor.getBlockY() - height) > Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(),
 					ProbandListEntryTagsPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
 		}
 	}
@@ -306,8 +300,8 @@ public class ProbandListEntryTagsPDFPainter extends PDFPainterBase implements PD
 		if (count - block.getPartFrom() < 2) {
 			return;
 		}
-		float lowerMargin = Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, ProbandListEntryTagsPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
-		float pageCapacity = pageHeight - Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, ProbandListEntryTagsPDFDefaultSettings.BLOCKS_UPPER_MARGIN)
+		float lowerMargin = Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(), ProbandListEntryTagsPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
+		float pageCapacity = pageHeight - Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(), ProbandListEntryTagsPDFDefaultSettings.BLOCKS_UPPER_MARGIN)
 				- lowerMargin;
 		Integer end = InputFieldPDFBlock.getSplitPartEnd(block.getPartFrom(), count, cursor.getBlockY() - lowerMargin, pageCapacity,
 				(from, to) -> block.getPart(from, to).getHeight(cursor));
@@ -441,14 +435,14 @@ public class ProbandListEntryTagsPDFPainter extends PDFPainterBase implements PD
 		pageWidth = DEFAULT_PAGE_SIZE.getWidth();
 		pageHeight = DEFAULT_PAGE_SIZE.getHeight();
 		cursor.setBlockY(pageHeight
-				- Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF,
+				- Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(),
 						ProbandListEntryTagsPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
-		cursor.setBlockX(Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF,
+		cursor.setBlockX(Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(),
 				ProbandListEntryTagsPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setBlockWidth(pageWidth
-				- Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF,
+				- Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(),
 						ProbandListEntryTagsPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF,
+				- Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(),
 						ProbandListEntryTagsPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.clearBlocks();
 		cursor.setListEntry(null);
@@ -499,7 +493,7 @@ public class ProbandListEntryTagsPDFPainter extends PDFPainterBase implements PD
 	public void setPageHeight(float pageHeight) {
 		this.pageHeight = pageHeight;
 		cursor.setBlockY(pageHeight
-				- Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF,
+				- Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(),
 						ProbandListEntryTagsPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
 	}
 
@@ -507,9 +501,9 @@ public class ProbandListEntryTagsPDFPainter extends PDFPainterBase implements PD
 	public void setPageWidth(float pageWidth) {
 		this.pageWidth = pageWidth;
 		cursor.setBlockWidth(pageWidth
-				- Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF,
+				- Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(),
 						ProbandListEntryTagsPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF,
+				- Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(),
 						ProbandListEntryTagsPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 	}
 
@@ -520,14 +514,14 @@ public class ProbandListEntryTagsPDFPainter extends PDFPainterBase implements PD
 	@Override
 	public void startNewPage() {
 		super.startNewPage(!hasNextBlock() || BlockType.NEW_LIST_ENTRY.equals(blocks.get(blockIndex).getType()));
-		cursor.setBlockY(pageHeight - Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF,
+		cursor.setBlockY(pageHeight - Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(),
 				ProbandListEntryTagsPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
-		cursor.setBlockX(Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF,
+		cursor.setBlockX(Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(),
 				ProbandListEntryTagsPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setBlockWidth(pageWidth
-				- Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF,
+				- Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(),
 						ProbandListEntryTagsPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF,
+				- Settings.getFloat(ProbandListEntryTagsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.PROBAND_LIST_ENTRY_TAGS_PDF, getDepartmentId(),
 						ProbandListEntryTagsPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 	}
 
@@ -537,6 +531,7 @@ public class ProbandListEntryTagsPDFPainter extends PDFPainterBase implements PD
 		if (BlockType.NEW_LIST_ENTRY.equals(block.getType())) {
 			cursor.setListEntry(block.getListEntry());
 		}
+		setDepartmentId(getDepartmentId(cursor.getListEntry() != null ? cursor.getListEntry().getTrial() : null));
 	}
 
 	protected void updateProbandListEntryTagsPDFVO() {

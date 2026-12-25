@@ -90,7 +90,7 @@ public class ReimbursementsPDFPainter extends PDFPainterBase implements PDFOutpu
 	protected static Iterator<MoneyTransferByBankAccountSummaryDetailVO> createByCostTypeIterator(
 			final MoneyTransferByBankAccountSummaryDetailVO detail, final ReimbursementsPDFBlockCursor cursor) {
 		return new MoneyTransferByCostTypeSummaryDetailVOIterator<MoneyTransferByBankAccountSummaryDetailVO>(detail,
-				Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_ROW_HEIGHT_LIMIT, Bundle.REIMBURSEMENTS_PDF,
+				Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_ROW_HEIGHT_LIMIT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 						ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_ROW_HEIGHT_LIMIT)) {
 
 			@Override
@@ -124,7 +124,7 @@ public class ReimbursementsPDFPainter extends PDFPainterBase implements PDFOutpu
 	protected static Iterator<MoneyTransferByPaymentMethodSummaryDetailVO> createByCostTypeIterator(
 			final MoneyTransferByPaymentMethodSummaryDetailVO detail, final ReimbursementsPDFBlockCursor cursor) {
 		return new MoneyTransferByCostTypeSummaryDetailVOIterator<MoneyTransferByPaymentMethodSummaryDetailVO>(detail,
-				Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_ROW_HEIGHT_LIMIT, Bundle.REIMBURSEMENTS_PDF,
+				Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_ROW_HEIGHT_LIMIT, Bundle.REIMBURSEMENTS_PDF, cursor.getDepartmentId(),
 						ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_ROW_HEIGHT_LIMIT)) {
 
 			@Override
@@ -212,9 +212,9 @@ public class ReimbursementsPDFPainter extends PDFPainterBase implements PDFOutpu
 		if (BlockType.PAYMENT_METHOD_TABLE_ROW.equals(block.getType())
 				|| BlockType.BANK_ACCOUNT_TABLE_ROW.equals(block.getType())) {
 			if (!block.isLastTableRow()) {
-				PDFUtil.renderLine(contentStream, Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF,
+				PDFUtil.renderLine(contentStream, Settings.getColor(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_COLOR, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(),
 						ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_COLOR), cursor.getBlockX(), cursor.getBlockY(), cursor.getBlockX() + cursor.getBlockWidth(),
-						cursor.getBlockY(), Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF,
+						cursor.getBlockY(), Settings.getFloat(ReimbursementsPDFSettingCodes.PAYMENT_TABLE_FRAME_LINE_WIDTH, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(),
 								ReimbursementsPDFDefaultSettings.PAYMENT_TABLE_FRAME_LINE_WIDTH));
 			}
 		}
@@ -227,15 +227,15 @@ public class ReimbursementsPDFPainter extends PDFPainterBase implements PDFOutpu
 				contentStream,
 				fontD,
 				PDFUtil.FontSize.TINY,
-				Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.TEXT_COLOR),
-				L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, ReimbursementsPDFLabelCodes.PAGE_NUMBER, "", pageNumber, totalPages),
-				Settings.getFloat(ReimbursementsPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.PAGE_LEFT_MARGIN)
+				Settings.getColor(ReimbursementsPDFSettingCodes.TEXT_COLOR, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.TEXT_COLOR),
+				L10nUtil.getReimbursementsPDFLabel(Locales.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFLabelCodes.PAGE_NUMBER, "", pageNumber, totalPages),
+				Settings.getFloat(ReimbursementsPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.PAGE_LEFT_MARGIN)
 						+ (pageWidth
-								- Settings.getFloat(ReimbursementsPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.PAGE_LEFT_MARGIN)
+								- Settings.getFloat(ReimbursementsPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.PAGE_LEFT_MARGIN)
 								- Settings
-										.getFloat(ReimbursementsPDFSettingCodes.PAGE_RIGHT_MARGIN, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.PAGE_RIGHT_MARGIN))
+										.getFloat(ReimbursementsPDFSettingCodes.PAGE_RIGHT_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.PAGE_RIGHT_MARGIN))
 								/ 2.0f,
-				Settings.getFloat(ReimbursementsPDFSettingCodes.PAGE_LOWER_MARGIN, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.PAGE_LOWER_MARGIN),
+				Settings.getFloat(ReimbursementsPDFSettingCodes.PAGE_LOWER_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.PAGE_LOWER_MARGIN),
 				PDFUtil.Alignment.BOTTOM_CENTER);
 		writer.closeContentStream();
 	}
@@ -271,7 +271,7 @@ public class ReimbursementsPDFPainter extends PDFPainterBase implements PDFOutpu
 
 	@Override
 	public PageOrientation getPageOrientation() {
-		if (Settings.getBoolean(ReimbursementsPDFSettingCodes.LANDSCAPE, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.LANDSCAPE)) {
+		if (Settings.getBoolean(ReimbursementsPDFSettingCodes.LANDSCAPE, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.LANDSCAPE)) {
 			return PageOrientation.LANDSCAPE;
 		} else {
 			return PageOrientation.PORTRAIT;
@@ -283,12 +283,8 @@ public class ReimbursementsPDFPainter extends PDFPainterBase implements PDFOutpu
 	}
 
 	@Override
-	public String getTemplateFileName() throws Exception {
-		String key = L10nUtil.getDepartmentL10nKey(ReimbursementsPDFSettingCodes.TEMPLATE_FILE_NAME, cursor.getTrial());
-		if (Settings.containsKey(key, Bundle.REIMBURSEMENTS_PDF)) {
-			return Settings.getPDFTemplateFilename(key, Bundle.REIMBURSEMENTS_PDF, null);
-		}
-		return Settings.getPDFTemplateFilename(ReimbursementsPDFSettingCodes.TEMPLATE_FILE_NAME, Bundle.REIMBURSEMENTS_PDF, null);
+	public PDFTemplate getTemplate() throws Exception {
+		return Settings.getPDFTemplate(ReimbursementsPDFSettingCodes.TEMPLATE_FILE_NAME, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), null);
 	}
 
 	@Override
@@ -316,13 +312,20 @@ public class ReimbursementsPDFPainter extends PDFPainterBase implements PDFOutpu
 		if (blockIndex > 0 && (BlockType.NEW_REIMBURSEMENT.equals(block.getType()) || BlockType.NEW_PAGE.equals(block.getType()))) {
 			return false;
 		} else {
-			return (cursor.getBlockY() - block.getHeight(cursor)) > Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.REIMBURSEMENTS_PDF,
+			return (cursor.getBlockY() - block.getHeight(cursor)) > Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_LOWER_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(),
 					ReimbursementsPDFDefaultSettings.BLOCKS_LOWER_MARGIN);
 		}
 	}
 
 	@Override
 	public void populateBlocks() {
+		// the document is for one trial; its department is needed already here, to split the tables as they are drawn:
+		setDepartmentId(getDepartmentId(trialVO));
+		// ... and the cursor they are measured with gets the margins of that department:
+		cursor.setBlockX(Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+		cursor.setBlockWidth(pageWidth
+				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
+				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		blocks.clear();
 		if (probandVOs != null && addressVOMap != null && summaryMap != null) {
 			Iterator<ProbandOutVO> probandIt = probandVOs.iterator();
@@ -339,7 +342,7 @@ public class ReimbursementsPDFPainter extends PDFPainterBase implements PDFOutpu
 					if (trialVO != null) {
 						blocks.add(new ReimbursementsPDFBlock(trialVO, BlockType.TRIAL_TITLE));
 					}
-					for (int i = 0; i < Settings.getInt(ReimbursementsPDFSettingCodes.COPIES, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.COPIES); i++) {
+					for (int i = 0; i < Settings.getInt(ReimbursementsPDFSettingCodes.COPIES, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(trialVO), ReimbursementsPDFDefaultSettings.COPIES); i++) {
 						blocks.add(new ReimbursementsPDFBlock(BlockType.NEW_PAGE));
 						blocks.add(new ReimbursementsPDFBlock(addressVO, probandVO, BlockType.SENDER_ADDRESS));
 						blocks.add(new ReimbursementsPDFBlock(trialVO, BlockType.RETURN_ADDRESS));
@@ -389,11 +392,11 @@ public class ReimbursementsPDFPainter extends PDFPainterBase implements PDFOutpu
 		pageWidth = DEFAULT_PAGE_SIZE.getWidth();
 		pageHeight = DEFAULT_PAGE_SIZE.getHeight();
 		cursor.setBlockY(pageHeight
-				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
-		cursor.setBlockX(Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
+		cursor.setBlockX(Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setBlockWidth(pageWidth
-				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
+				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setProband(null);
 		cursor.setTrial(null);
 		fontA = null;
@@ -422,15 +425,15 @@ public class ReimbursementsPDFPainter extends PDFPainterBase implements PDFOutpu
 	public void setPageHeight(float pageHeight) {
 		this.pageHeight = pageHeight;
 		cursor.setBlockY(pageHeight
-				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
+				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
 	}
 
 	@Override
 	public void setPageWidth(float pageWidth) {
 		this.pageWidth = pageWidth;
 		cursor.setBlockWidth(pageWidth
-				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
+				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 	}
 
 	public void setProbandVOs(Collection<ProbandOutVO> probandVOs) {
@@ -455,11 +458,11 @@ public class ReimbursementsPDFPainter extends PDFPainterBase implements PDFOutpu
 				!hasNextBlock() || BlockType.NEW_REIMBURSEMENT.equals(blocks.get(blockIndex).getType())
 						|| BlockType.NEW_PAGE.equals(blocks.get(blockIndex).getType()));
 		cursor.setBlockY(pageHeight
-				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
-		cursor.setBlockX(Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_UPPER_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.BLOCKS_UPPER_MARGIN));
+		cursor.setBlockX(Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		cursor.setBlockWidth(pageWidth
-				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
-				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.REIMBURSEMENTS_PDF, ReimbursementsPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
+				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 	}
 
 	@Override
@@ -469,6 +472,7 @@ public class ReimbursementsPDFPainter extends PDFPainterBase implements PDFOutpu
 			cursor.setProband(block.getProband());
 			cursor.setTrial(block.getTrial());
 		}
+		setDepartmentId(getDepartmentId(cursor.getTrial()));
 	}
 
 	protected void updateReimbursementsPDFVO() {

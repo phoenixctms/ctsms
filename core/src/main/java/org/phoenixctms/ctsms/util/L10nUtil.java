@@ -35,9 +35,7 @@ import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.vo.AuthenticationTypeVO;
-import org.phoenixctms.ctsms.vo.CourseOutVO;
 import org.phoenixctms.ctsms.vo.DBModuleVO;
-import org.phoenixctms.ctsms.vo.DepartmentVO;
 import org.phoenixctms.ctsms.vo.ECRFValidationStatusVO;
 import org.phoenixctms.ctsms.vo.EventImportanceVO;
 import org.phoenixctms.ctsms.vo.InputFieldL10nTargetVO;
@@ -48,11 +46,8 @@ import org.phoenixctms.ctsms.vo.OTPAuthenticatorTypeVO;
 import org.phoenixctms.ctsms.vo.PaymentMethodVO;
 import org.phoenixctms.ctsms.vo.PermissionProfileGroupVO;
 import org.phoenixctms.ctsms.vo.PermissionProfileVO;
-import org.phoenixctms.ctsms.vo.ProbandOutVO;
 import org.phoenixctms.ctsms.vo.RandomizationModeVO;
 import org.phoenixctms.ctsms.vo.SexVO;
-import org.phoenixctms.ctsms.vo.StaffOutVO;
-import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.VariablePeriodVO;
 import org.phoenixctms.ctsms.vo.VisitScheduleDateModeVO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -214,10 +209,6 @@ public final class L10nUtil {
 
 	public static boolean containsProbandListStatusReason(Locales locale, String l10nKey) {
 		return CommonUtil.bundleContainsKey(l10nKey, getBundle(locale, probandListStatusReasonsBundleBasename));
-	}
-
-	public static boolean containsReimbursementsPdfLabel(Locales locale, String l10nKey) {
-		return CommonUtil.bundleContainsKey(l10nKey, getBundle(locale, reimbursementsPdfLabelsBundleBasename));
 	}
 
 	public static boolean containsSystemMessageCommentFieldLabel(Locales locale, String l10nKey) {
@@ -454,6 +445,10 @@ public final class L10nUtil {
 		return CommonUtil.getBundle(baseName, getLocale(locale));
 	}
 
+	private static ResourceBundle getBundle(Locales locale, String baseName, Long departmentId) {
+		return departmentId != null ? DepartmentBundles.getBundle(baseName, getLocale(locale), departmentId) : getBundle(locale, baseName);
+	}
+
 	public static String getContactDetailTypeName(Locales locale, String l10nKey) {
 		return CommonUtil.getString(l10nKey, getBundle(locale, contactDetailTypesBundleBasename), DefaultMessages.CONTACT_DETAIL_TYPE_NAME);
 	}
@@ -463,15 +458,36 @@ public final class L10nUtil {
 	}
 
 	public static String getCourseCertificatePDFLabel(Locales locale, String l10nKey, String defaultName, Object... args) {
-		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, courseCertificatePdfLabelsBundleBasename), defaultName);
+		return getCourseCertificatePDFLabel(locale, (Long) null, l10nKey, defaultName, args);
+	}
+
+	/**
+	 * The label as a department sees it (see {@link DepartmentBundles}).
+	 */
+	public static String getCourseCertificatePDFLabel(Locales locale, Long departmentId, String l10nKey, String defaultName, Object... args) {
+		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, courseCertificatePdfLabelsBundleBasename, departmentId), defaultName);
 	}
 
 	public static String getCourseParticipantListPDFLabel(Locales locale, String l10nKey, String defaultName, Object... args) {
-		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, courseParticipantListPdfLabelsBundleBasename), defaultName);
+		return getCourseParticipantListPDFLabel(locale, (Long) null, l10nKey, defaultName, args);
+	}
+
+	/**
+	 * The label as a department sees it (see {@link DepartmentBundles}).
+	 */
+	public static String getCourseParticipantListPDFLabel(Locales locale, Long departmentId, String l10nKey, String defaultName, Object... args) {
+		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, courseParticipantListPdfLabelsBundleBasename, departmentId), defaultName);
 	}
 
 	public static String getEcrfSpecificationPDFLabel(Locales locale, String l10nKey, String defaultName, Object... args) {
-		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, ecrfSpecificationPdfLabelsBundleBasename), defaultName);
+		return getEcrfSpecificationPDFLabel(locale, (Long) null, l10nKey, defaultName, args);
+	}
+
+	/**
+	 * The label as a department sees it (see {@link DepartmentBundles}).
+	 */
+	public static String getEcrfSpecificationPDFLabel(Locales locale, Long departmentId, String l10nKey, String defaultName, Object... args) {
+		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, ecrfSpecificationPdfLabelsBundleBasename, departmentId), defaultName);
 	}
 
 	public static String getCourseParticipationStatusTypeName(Locales locale, String l10nKey) {
@@ -491,11 +507,25 @@ public final class L10nUtil {
 	}
 
 	public static String getCVPDFLabel(Locales locale, String l10nKey, String defaultName, Object... args) {
-		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, cvPdfLabelsBundleBasename), defaultName);
+		return getCVPDFLabel(locale, (Long) null, l10nKey, defaultName, args);
+	}
+
+	/**
+	 * The label as a department sees it (see {@link DepartmentBundles}).
+	 */
+	public static String getCVPDFLabel(Locales locale, Long departmentId, String l10nKey, String defaultName, Object... args) {
+		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, cvPdfLabelsBundleBasename, departmentId), defaultName);
 	}
 
 	public static String getTrainingRecordPDFLabel(Locales locale, String l10nKey, String defaultName, Object... args) {
-		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, trainingRecordPdfLabelsBundleBasename), defaultName);
+		return getTrainingRecordPDFLabel(locale, (Long) null, l10nKey, defaultName, args);
+	}
+
+	/**
+	 * The label as a department sees it (see {@link DepartmentBundles}).
+	 */
+	public static String getTrainingRecordPDFLabel(Locales locale, Long departmentId, String l10nKey, String defaultName, Object... args) {
+		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, trainingRecordPdfLabelsBundleBasename, departmentId), defaultName);
 	}
 
 	public static String getCvSectionDescription(Locales locale, String l10nKey) {
@@ -520,43 +550,6 @@ public final class L10nUtil {
 
 	public static String getDBModuleName(Locales locale, String l10nKey) {
 		return CommonUtil.getString(l10nKey, getBundle(locale, dbModuleNamesBundleBasename), DefaultMessages.DB_MODULE_NAME);
-	}
-
-	public static String getDepartmentL10nKey(String l10nKey, CourseOutVO course) {
-		if (course != null) {
-			return getDepartmentL10nKey(l10nKey, course.getDepartment());
-		}
-		return l10nKey;
-	}
-
-	public static String getDepartmentL10nKey(String l10nKey, DepartmentVO department) {
-		StringBuilder result = new StringBuilder(l10nKey);
-		if (department != null) {
-			result.append("_");
-			result.append(department.getNameL10nKey());
-		}
-		return result.toString();
-	}
-
-	public static String getDepartmentL10nKey(String l10nKey, ProbandOutVO proband) {
-		if (proband != null) {
-			return getDepartmentL10nKey(l10nKey, proband.getDepartment());
-		}
-		return l10nKey;
-	}
-
-	public static String getDepartmentL10nKey(String l10nKey, StaffOutVO staff) {
-		if (staff != null) {
-			return getDepartmentL10nKey(l10nKey, staff.getDepartment());
-		}
-		return l10nKey;
-	}
-
-	public static String getDepartmentL10nKey(String l10nKey, TrialOutVO trial) {
-		if (trial != null) {
-			return getDepartmentL10nKey(l10nKey, trial.getDepartment());
-		}
-		return l10nKey;
 	}
 
 	public static String getDepartmentName(Locales locale, String l10nKey) {
@@ -637,7 +630,14 @@ public final class L10nUtil {
 	}
 
 	public static String getEcrfPDFLabel(Locales locale, String l10nKey, String defaultName, Object... args) {
-		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, ecrfPdfLabelsBundleBasename), defaultName);
+		return getEcrfPDFLabel(locale, (Long) null, l10nKey, defaultName, args);
+	}
+
+	/**
+	 * The label as a department sees it (see {@link DepartmentBundles}).
+	 */
+	public static String getEcrfPDFLabel(Locales locale, Long departmentId, String l10nKey, String defaultName, Object... args) {
+		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, ecrfPdfLabelsBundleBasename, departmentId), defaultName);
 	}
 
 	public static String getEcrfStatusTypeName(Locales locale, String l10nKey) {
@@ -962,7 +962,14 @@ public final class L10nUtil {
 	}
 
 	public static String getInquiriesPDFLabel(Locales locale, String l10nKey, String defaultName, Object... args) {
-		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, inquiriesPdfLabelsBundleBasename), defaultName);
+		return getInquiriesPDFLabel(locale, (Long) null, l10nKey, defaultName, args);
+	}
+
+	/**
+	 * The label as a department sees it (see {@link DepartmentBundles}).
+	 */
+	public static String getInquiriesPDFLabel(Locales locale, Long departmentId, String l10nKey, String defaultName, Object... args) {
+		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, inquiriesPdfLabelsBundleBasename, departmentId), defaultName);
 	}
 
 	public static ArrayList<String> getInventoryBookingsExcelColumns(Locales locale, String l10nKey, ArrayList<String> defaultValue) {
@@ -1169,11 +1176,25 @@ public final class L10nUtil {
 	}
 
 	public static String getProbandLetterPDFLabel(Locales locale, String l10nKey, String defaultName, Object... args) {
-		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, probandLetterPdfLabelsBundleBasename), defaultName);
+		return getProbandLetterPDFLabel(locale, (Long) null, l10nKey, defaultName, args);
+	}
+
+	/**
+	 * The label as a department sees it (see {@link DepartmentBundles}).
+	 */
+	public static String getProbandLetterPDFLabel(Locales locale, Long departmentId, String l10nKey, String defaultName, Object... args) {
+		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, probandLetterPdfLabelsBundleBasename, departmentId), defaultName);
 	}
 
 	public static String getProbandListEntryTagsPDFLabel(Locales locale, String l10nKey, String defaultName, Object... args) {
-		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, probandListEntryTagsPdfLabelsBundleBasename), defaultName);
+		return getProbandListEntryTagsPDFLabel(locale, (Long) null, l10nKey, defaultName, args);
+	}
+
+	/**
+	 * The label as a department sees it (see {@link DepartmentBundles}).
+	 */
+	public static String getProbandListEntryTagsPDFLabel(Locales locale, Long departmentId, String l10nKey, String defaultName, Object... args) {
+		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, probandListEntryTagsPdfLabelsBundleBasename, departmentId), defaultName);
 	}
 
 	public static ArrayList<String> getProbandListExcelColumns(Locales locale, String l10nKey, ArrayList<String> defaultValue) {
@@ -1213,7 +1234,14 @@ public final class L10nUtil {
 	}
 
 	public static String getReimbursementsPDFLabel(Locales locale, String l10nKey, String defaultName, Object... args) {
-		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, reimbursementsPdfLabelsBundleBasename), defaultName);
+		return getReimbursementsPDFLabel(locale, (Long) null, l10nKey, defaultName, args);
+	}
+
+	/**
+	 * The label as a department sees it (see {@link DepartmentBundles}).
+	 */
+	public static String getReimbursementsPDFLabel(Locales locale, Long departmentId, String l10nKey, String defaultName, Object... args) {
+		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, reimbursementsPdfLabelsBundleBasename, departmentId), defaultName);
 	}
 
 	public static ArrayList<String> getSearchResultExcelColumns(Locales locale, String l10nKey, ArrayList<String> defaultValue) {

@@ -66,6 +66,8 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 		ResourceBundle.clearCache(CommonUtil.class.getClassLoader());
 		Compile.clearResourceBundleCache();
 		L10nUtil.clearInputFieldL10nOwnKeysCache();
+		// built from the bundles just dropped:
+		DepartmentBundles.clear();
 	}
 
 	@Override
@@ -135,6 +137,7 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 				long maxId = bundleTextDao.getMaxId();
 				if (always || count != revisionCount || maxId != maxRevisionId) {
 					boolean changed = false;
+					boolean departmentChanged = false;
 					Iterator<BundleText> it = bundleTextDao.findAllLatest().iterator();
 					// a reload only adds or replaces texts; the texts of a deleted department may stay, as
 					// nothing asks for them any more
@@ -146,12 +149,15 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 									text.getVersion());
 							// the bundles have the texts for all departments only:
 							changed |= installed && department == null;
+							departmentChanged |= installed && department != null;
 						}
 						revisionCount = count;
 						maxRevisionId = maxId;
 					}
 					if (changed && !always) {
 						clearResourceBundleCache();
+					} else if (departmentChanged) {
+						DepartmentBundles.clear();
 					}
 				}
 				return null;
@@ -208,6 +214,8 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 		}
 		if (departmentId == null) {
 			clearResourceBundleCache();
+		} else {
+			DepartmentBundles.clear();
 		}
 	}
 }

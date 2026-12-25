@@ -12,6 +12,11 @@ public class ProbandLetterPDFBlockCursor extends PDFBlockCursor {
 		this.painter = painter;
 	}
 
+	@Override
+	public Long getDepartmentId() {
+		return painter.getDepartmentId();
+	}
+
 	public ProbandAddressOutVO getAddress() {
 		return address;
 	}

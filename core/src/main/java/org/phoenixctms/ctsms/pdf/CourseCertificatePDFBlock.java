@@ -134,18 +134,18 @@ public class CourseCertificatePDFBlock {
 		return "";
 	}
 
-	protected String getCoursePeriodString() {
+	protected String getCoursePeriodString(Long departmentId) {
 		if (course != null) {
 			Date start = course.getStart();
 			Date stop = course.getStop();
-			DateFormat coursePeriodDateFormat = Settings.getSimpleDateFormat(CourseCertificatePDFSettingCodes.COURSE_DATE_PATTERN, Bundle.COURSE_CERTIFICATE_PDF,
+			DateFormat coursePeriodDateFormat = Settings.getSimpleDateFormat(CourseCertificatePDFSettingCodes.COURSE_DATE_PATTERN, Bundle.COURSE_CERTIFICATE_PDF, departmentId,
 					CourseCertificatePDFDefaultSettings.COURSE_DATE_PATTERN, Locales.COURSE_CERTIFICATE_PDF,
 					false);
 			if (start != null && stop != null) {
-				return L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, CourseCertificatePDFLabelCodes.COURSE_FROM_TO, PDFUtil.DEFAULT_LABEL,
+				return L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, departmentId, CourseCertificatePDFLabelCodes.COURSE_FROM_TO, PDFUtil.DEFAULT_LABEL,
 						coursePeriodDateFormat.format(start), coursePeriodDateFormat.format(stop));
 			} else if (stop != null) {
-				return L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, CourseCertificatePDFLabelCodes.COURSE_DATE, PDFUtil.DEFAULT_LABEL,
+				return L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, departmentId, CourseCertificatePDFLabelCodes.COURSE_DATE, PDFUtil.DEFAULT_LABEL,
 						coursePeriodDateFormat.format(stop));
 			} else {
 			}
@@ -153,51 +153,51 @@ public class CourseCertificatePDFBlock {
 		return "";
 	}
 
-	protected String getCourseValidityString() {
+	protected String getCourseValidityString(Long departmentId) {
 		if (course != null && course.getValidityPeriod() != null) {
 			String courseValidityString;
-			DateFormat coursePeriodDateFormat = Settings.getSimpleDateFormat(CourseCertificatePDFSettingCodes.COURSE_DATE_PATTERN, Bundle.COURSE_CERTIFICATE_PDF,
+			DateFormat coursePeriodDateFormat = Settings.getSimpleDateFormat(CourseCertificatePDFSettingCodes.COURSE_DATE_PATTERN, Bundle.COURSE_CERTIFICATE_PDF, departmentId,
 					CourseCertificatePDFDefaultSettings.COURSE_DATE_PATTERN, Locales.COURSE_CERTIFICATE_PDF,
 					false);
 			if (!VariablePeriod.EXPLICIT.equals(course.getValidityPeriod().getPeriod())) {
 				courseValidityString = L10nUtil.getVariablePeriodName(Locales.COURSE_CERTIFICATE_PDF, course.getValidityPeriod().getPeriod().name());
 			} else {
-				courseValidityString = L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, CourseCertificatePDFLabelCodes.DAYS_LABEL, PDFUtil.DEFAULT_LABEL,
+				courseValidityString = L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, departmentId, CourseCertificatePDFLabelCodes.DAYS_LABEL, PDFUtil.DEFAULT_LABEL,
 						course.getValidityPeriodDays().toString());
 			}
-			return L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, CourseCertificatePDFLabelCodes.COURSE_VALIDITY_STRING, PDFUtil.DEFAULT_LABEL,
+			return L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, departmentId, CourseCertificatePDFLabelCodes.COURSE_VALIDITY_STRING, PDFUtil.DEFAULT_LABEL,
 					courseValidityString, coursePeriodDateFormat.format(course.getExpiration()));
 		}
 		return "";
 	}
 
-	protected String getGenderSpecificParticipantName() {
+	protected String getGenderSpecificParticipantName(Long departmentId) {
 		if (participant != null) {
 			switch (participant.getGender().getSex()) {
 				case MALE:
 				case TRANSGENDER_MALE:
-					return L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, CourseCertificatePDFLabelCodes.PARTICIPANT_MALE_SALUTATION, PDFUtil.DEFAULT_LABEL,
+					return L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, departmentId, CourseCertificatePDFLabelCodes.PARTICIPANT_MALE_SALUTATION, PDFUtil.DEFAULT_LABEL,
 							participant.getNameWithTitles());
 				case FEMALE:
 				case TRANSGENDER_FEMALE:
-					return L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, CourseCertificatePDFLabelCodes.PARTICIPANT_FEMALE_SALUTATION,
+					return L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, departmentId, CourseCertificatePDFLabelCodes.PARTICIPANT_FEMALE_SALUTATION,
 							PDFUtil.DEFAULT_LABEL, participant.getNameWithTitles());
 				default:
 					return participant.getNameWithTitles();
 			}
 		}
-		return L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, CourseCertificatePDFLabelCodes.PARTICIPANT_MALE_FEMALE_SALUTATION, PDFUtil.DEFAULT_LABEL);
+		return L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, departmentId, CourseCertificatePDFLabelCodes.PARTICIPANT_MALE_FEMALE_SALUTATION, PDFUtil.DEFAULT_LABEL);
 	}
 
 	public float getHeight(CourseCertificatePDFBlockCursor cursor) throws Exception {
 		return renderBlock(null, cursor);
 	}
 
-	protected String getLecturerCompetenceString() {
+	protected String getLecturerCompetenceString(Long departmentId) {
 		StringBuilder sb = new StringBuilder();
 		if (competence != null) {
 			sb.append(L10nUtil.getLecturerCompetenceName(Locales.COURSE_CERTIFICATE_PDF, competence.getNameL10nKey()));
-			sb.append(L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, CourseCertificatePDFLabelCodes.COMPETENCE_SUFFIX, ""));
+			sb.append(L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, departmentId, CourseCertificatePDFLabelCodes.COMPETENCE_SUFFIX, ""));
 		}
 		return sb.toString();
 	}
@@ -213,13 +213,13 @@ public class CourseCertificatePDFBlock {
 		return participation;
 	}
 
-	protected String getPassedString() {
+	protected String getPassedString(Long departmentId) {
 		if (participation != null) {
 			CourseParticipationStatusTypeVO status = participation.getStatus();
 			if (status == null || status.getPass()) {
-				return L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, CourseCertificatePDFLabelCodes.CONFIRMATION_3_PASSED, PDFUtil.DEFAULT_LABEL);
+				return L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, departmentId, CourseCertificatePDFLabelCodes.CONFIRMATION_3_PASSED, PDFUtil.DEFAULT_LABEL);
 			} else {
-				return L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, CourseCertificatePDFLabelCodes.CONFIRMATION_3_NOT_PASSED, PDFUtil.DEFAULT_LABEL);
+				return L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, departmentId, CourseCertificatePDFLabelCodes.CONFIRMATION_3_NOT_PASSED, PDFUtil.DEFAULT_LABEL);
 			}
 		}
 		return "";
@@ -245,219 +245,219 @@ public class CourseCertificatePDFBlock {
 		float height;
 		switch (type) {
 			case HEAD:
-				line = L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, CourseCertificatePDFLabelCodes.HEADLINE, PDFUtil.DEFAULT_LABEL);
+				line = L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFLabelCodes.HEADLINE, PDFUtil.DEFAULT_LABEL);
 				x = cursor.getBlockCenterX();
 				y = cursor.getBlockY();
 				if (!CommonUtil.isEmptyString(line)) {
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontB(), PDFUtil.FontSize.LARGE,
-							Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.TEXT_COLOR), line, x,
+							Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.TEXT_COLOR), line, x,
 							y, PDFUtil.Alignment.TOP_CENTER);
 				}
 				height = cursor.getBlockY() - y;
 				break;
 			case CONFIRMATION_1:
-				line = L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, CourseCertificatePDFLabelCodes.CONFIRMATION_1, PDFUtil.DEFAULT_LABEL);
+				line = L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFLabelCodes.CONFIRMATION_1, PDFUtil.DEFAULT_LABEL);
 				x = cursor.getBlockCenterX();
 				y = cursor.getBlockY();
 				if (!CommonUtil.isEmptyString(line)) {
-					y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+					y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.BIG,
-							Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.TEXT_COLOR), line, x,
+							Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.TEXT_COLOR), line, x,
 							y, PDFUtil.Alignment.TOP_CENTER);
-					y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+					y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				}
 				height = cursor.getBlockY() - y;
 				break;
 			case COURSE_PERIOD:
 				x = cursor.getBlockCenterX();
 				y = cursor.getBlockY();
-				y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+				y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				y -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.BIG,
-						Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.TEXT_COLOR),
-						getCoursePeriodString(), x, y, PDFUtil.Alignment.TOP_CENTER);
-				y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+						Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.TEXT_COLOR),
+						getCoursePeriodString(cursor.getDepartmentId()), x, y, PDFUtil.Alignment.TOP_CENTER);
+				y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				height = cursor.getBlockY() - y;
 				break;
 			case PARTICIPANT:
 				x = cursor.getBlockCenterX();
 				y = cursor.getBlockY();
-				y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+				y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				y -= PDFUtil.renderTextLine(contentStream, cursor.getFontB(), PDFUtil.FontSize.BIG,
-						Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.TEXT_COLOR),
-						getGenderSpecificParticipantName(), x, y, PDFUtil.Alignment.TOP_CENTER);
-				y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+						Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.TEXT_COLOR),
+						getGenderSpecificParticipantName(cursor.getDepartmentId()), x, y, PDFUtil.Alignment.TOP_CENTER);
+				y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				height = cursor.getBlockY() - y;
 				break;
 			case CONFIRMATION_2:
-				line = L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, CourseCertificatePDFLabelCodes.CONFIRMATION_2, PDFUtil.DEFAULT_LABEL);
+				line = L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFLabelCodes.CONFIRMATION_2, PDFUtil.DEFAULT_LABEL);
 				x = cursor.getBlockCenterX();
 				y = cursor.getBlockY();
 				if (!CommonUtil.isEmptyString(line)) {
-					y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+					y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.BIG,
-							Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.TEXT_COLOR), line, x,
+							Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.TEXT_COLOR), line, x,
 							y, PDFUtil.Alignment.TOP_CENTER);
-					y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+					y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				}
 				height = cursor.getBlockY() - y;
 				break;
 			case COURSE_TITLE:
 				x = cursor.getBlockCenterX();
 				y = cursor.getBlockY();
-				y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+				y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				y -= PDFUtil.renderMultilineText(
 						contentStream,
 						cursor.getFontB(),
 						PDFUtil.FontSize.BIG,
-						Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.TEXT_COLOR),
+						Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.TEXT_COLOR),
 						getCourseCvTitle(),
 						x,
 						y,
 						PDFUtil.Alignment.TOP_CENTER,
 						cursor.getBlockWidth()
 								- 2.0f
-										* Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF,
+										* Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(),
 												CourseCertificatePDFDefaultSettings.X_FRAME_INDENT));
-				y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+				y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				height = cursor.getBlockY() - y;
 				break;
 			case CONFIRMATION_3:
-				line = getPassedString();
+				line = getPassedString(cursor.getDepartmentId());
 				x = cursor.getBlockCenterX();
 				y = cursor.getBlockY();
 				if (!CommonUtil.isEmptyString(line)) {
-					y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+					y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.BIG,
-							Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.TEXT_COLOR), line, x,
+							Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.TEXT_COLOR), line, x,
 							y, PDFUtil.Alignment.TOP_CENTER);
-					y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+					y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				}
 				height = cursor.getBlockY() - y;
 				break;
 			case COURSE_DESCRIPTION:
 				y1 = cursor.getBlockY()
-						- Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+						- Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.X_FRAME_INDENT);
+						+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.X_FRAME_INDENT);
 				y1 -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.TEXT_COLOR),
-						L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, CourseCertificatePDFLabelCodes.COURSE_DESCRIPTION, PDFUtil.DEFAULT_LABEL), x, y1,
+						Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.TEXT_COLOR),
+						L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFLabelCodes.COURSE_DESCRIPTION, PDFUtil.DEFAULT_LABEL), x, y1,
 						PDFUtil.Alignment.TOP_LEFT);
-				y1 -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+				y1 -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				y2 = cursor.getBlockY()
-						- Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+						- Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_COLUMN_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.X_COLUMN_INDENT)
-						+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.X_FRAME_INDENT);
+						+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_COLUMN_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.X_COLUMN_INDENT)
+						+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.X_FRAME_INDENT);
 				y2 -= PDFUtil.renderMultilineText(
 						contentStream,
 						cursor.getFontA(),
 						PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.TEXT_COLOR),
+						Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.TEXT_COLOR),
 						getCourseDescription(),
 						x,
 						y2,
 						PDFUtil.Alignment.TOP_LEFT,
 						cursor.getBlockWidth()
-								- Settings.getFloat(CourseCertificatePDFSettingCodes.X_COLUMN_INDENT, Bundle.COURSE_CERTIFICATE_PDF,
+								- Settings.getFloat(CourseCertificatePDFSettingCodes.X_COLUMN_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(),
 										CourseCertificatePDFDefaultSettings.X_COLUMN_INDENT)
 								- 2.0f
-										* Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF,
+										* Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(),
 												CourseCertificatePDFDefaultSettings.X_FRAME_INDENT));
-				y2 -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+				y2 -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				height = cursor.getBlockY() - Math.min(y1, y2);
 				break;
 			case TRIAL_TITLE:
 				y1 = cursor.getBlockY()
-						- Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+						- Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.X_FRAME_INDENT);
+						+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.X_FRAME_INDENT);
 				y1 -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.TEXT_COLOR),
-						L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, CourseCertificatePDFLabelCodes.TRIAL_TITLE, PDFUtil.DEFAULT_LABEL), x, y1,
+						Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.TEXT_COLOR),
+						L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFLabelCodes.TRIAL_TITLE, PDFUtil.DEFAULT_LABEL), x, y1,
 						PDFUtil.Alignment.TOP_LEFT);
-				y1 -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+				y1 -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				y2 = cursor.getBlockY()
-						- Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+						- Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_COLUMN_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.X_COLUMN_INDENT)
-						+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.X_FRAME_INDENT);
+						+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_COLUMN_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.X_COLUMN_INDENT)
+						+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.X_FRAME_INDENT);
 				y2 -= PDFUtil.renderMultilineText(
 						contentStream,
 						cursor.getFontA(),
 						PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.TEXT_COLOR),
+						Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.TEXT_COLOR),
 						getTrialTitle(),
 						x,
 						y2,
 						PDFUtil.Alignment.TOP_LEFT,
 						cursor.getBlockWidth()
-								- Settings.getFloat(CourseCertificatePDFSettingCodes.X_COLUMN_INDENT, Bundle.COURSE_CERTIFICATE_PDF,
+								- Settings.getFloat(CourseCertificatePDFSettingCodes.X_COLUMN_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(),
 										CourseCertificatePDFDefaultSettings.X_COLUMN_INDENT)
 								- 2.0f
-										* Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF,
+										* Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(),
 												CourseCertificatePDFDefaultSettings.X_FRAME_INDENT));
-				y2 -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+				y2 -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				height = cursor.getBlockY() - Math.min(y1, y2);
 				break;
 			case COURSE_VALIDITY:
 				y1 = cursor.getBlockY()
-						- Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+						- Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.X_FRAME_INDENT);
+						+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.X_FRAME_INDENT);
 				y1 -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.TEXT_COLOR),
-						L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, CourseCertificatePDFLabelCodes.COURSE_VALIDITY, PDFUtil.DEFAULT_LABEL), x, y1,
+						Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.TEXT_COLOR),
+						L10nUtil.getCourseCertificatePDFLabel(Locales.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFLabelCodes.COURSE_VALIDITY, PDFUtil.DEFAULT_LABEL), x, y1,
 						PDFUtil.Alignment.TOP_LEFT);
-				y1 -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+				y1 -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				y2 = cursor.getBlockY()
-						- Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+						- Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_COLUMN_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.X_COLUMN_INDENT)
-						+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.X_FRAME_INDENT);
+						+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_COLUMN_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.X_COLUMN_INDENT)
+						+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.X_FRAME_INDENT);
 				y2 -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.TEXT_COLOR),
-						getCourseValidityString(), x, y2, PDFUtil.Alignment.TOP_LEFT);
-				y2 -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+						Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.TEXT_COLOR),
+						getCourseValidityString(cursor.getDepartmentId()), x, y2, PDFUtil.Alignment.TOP_LEFT);
+				y2 -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				height = cursor.getBlockY() - Math.min(y1, y2);
 				break;
 			case COURSE_COMPETENCE_LECTURERS:
 				y1 = cursor.getBlockY()
-						- Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+						- Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				x = cursor.getBlockX()
-						+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.X_FRAME_INDENT);
+						+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.X_FRAME_INDENT);
 				y1 -= PDFUtil.renderMultilineText(
 						contentStream,
 						cursor.getFontA(),
 						PDFUtil.FontSize.MEDIUM,
-						Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.TEXT_COLOR),
-						getLecturerCompetenceString(),
+						Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.TEXT_COLOR),
+						getLecturerCompetenceString(cursor.getDepartmentId()),
 						x,
 						y1,
 						PDFUtil.Alignment.TOP_LEFT,
-						Settings.getFloat(CourseCertificatePDFSettingCodes.X_COLUMN_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.X_COLUMN_INDENT)
+						Settings.getFloat(CourseCertificatePDFSettingCodes.X_COLUMN_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.X_COLUMN_INDENT)
 								- 2.0f
-										* Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF,
+										* Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(),
 												CourseCertificatePDFDefaultSettings.X_FRAME_INDENT));
-				y1 -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+				y1 -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				y2 = cursor.getBlockY()
-						- Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+						- Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				if (lecturers != null) {
 					x = cursor.getBlockX()
-							+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_COLUMN_INDENT, Bundle.COURSE_CERTIFICATE_PDF,
+							+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_COLUMN_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(),
 									CourseCertificatePDFDefaultSettings.X_COLUMN_INDENT)
-							+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.X_FRAME_INDENT);
+							+ Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.X_FRAME_INDENT);
 					Iterator<LecturerOutVO> it = lecturers.iterator();
 					while (it.hasNext()) {
 						String lecturerName = getLecturerName(it.next());
 						if (lecturerName != null) {
 							y2 -= PDFUtil.renderTextLine(contentStream, cursor.getFontC(), PDFUtil.FontSize.MEDIUM,
-									Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.TEXT_COLOR),
+									Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.TEXT_COLOR),
 									lecturerName, x, y2, PDFUtil.Alignment.TOP_LEFT);
 						}
 					}
 				}
-				y2 -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+				y2 -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				height = cursor.getBlockY() - Math.min(y1, y2);
 				break;
 			case INSTITUTION:
@@ -465,11 +465,11 @@ public class CourseCertificatePDFBlock {
 				x = cursor.getBlockCenterX();
 				y = cursor.getBlockY();
 				if (!CommonUtil.isEmptyString(line)) {
-					y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+					y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 					y -= PDFUtil.renderTextLine(contentStream, cursor.getFontA(), PDFUtil.FontSize.BIG,
-							Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.TEXT_COLOR), line, x,
+							Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.TEXT_COLOR), line, x,
 							y, PDFUtil.Alignment.TOP_CENTER);
-					y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+					y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				}
 				height = cursor.getBlockY() - y;
 				break;
@@ -478,29 +478,29 @@ public class CourseCertificatePDFBlock {
 				x = cursor.getBlockCenterX();
 				y = cursor.getBlockY();
 				if (!CommonUtil.isEmptyString(line)) {
-					y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+					y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 					y -= PDFUtil.renderMultilineText(
 							contentStream,
 							cursor.getFontA(),
 							PDFUtil.FontSize.SMALL,
-							Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.TEXT_COLOR),
+							Settings.getColor(CourseCertificatePDFSettingCodes.TEXT_COLOR, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.TEXT_COLOR),
 							getAddress(),
 							x,
 							y,
 							PDFUtil.Alignment.TOP_CENTER,
 							cursor.getBlockWidth()
 									- 2.0f
-											* Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF,
+											* Settings.getFloat(CourseCertificatePDFSettingCodes.X_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(),
 													CourseCertificatePDFDefaultSettings.X_FRAME_INDENT));
-					y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
+					y -= Settings.getFloat(CourseCertificatePDFSettingCodes.Y_FRAME_INDENT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.Y_FRAME_INDENT);
 				}
 				height = cursor.getBlockY() - y;
 				break;
 			case SPACER:
-				height = Settings.getFloat(CourseCertificatePDFSettingCodes.SPACER_HEIGHT, Bundle.COURSE_CERTIFICATE_PDF, CourseCertificatePDFDefaultSettings.SPACER_HEIGHT);
+				height = Settings.getFloat(CourseCertificatePDFSettingCodes.SPACER_HEIGHT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(), CourseCertificatePDFDefaultSettings.SPACER_HEIGHT);
 				break;
 			case SPACER_SMALL:
-				height = Settings.getFloat(CourseCertificatePDFSettingCodes.SPACER_SMALL_HEIGHT, Bundle.COURSE_CERTIFICATE_PDF,
+				height = Settings.getFloat(CourseCertificatePDFSettingCodes.SPACER_SMALL_HEIGHT, Bundle.COURSE_CERTIFICATE_PDF, cursor.getDepartmentId(),
 						CourseCertificatePDFDefaultSettings.SPACER_SMALL_HEIGHT);
 				break;
 			default:

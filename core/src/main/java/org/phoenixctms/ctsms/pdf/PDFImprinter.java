@@ -1,10 +1,10 @@
 package org.phoenixctms.ctsms.pdf;
 
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.Iterator;
 
 import org.apache.pdfbox.Loader;
@@ -27,8 +27,8 @@ public class PDFImprinter {
 	private PDFMergerUtility appender;
 	private PDPage page;
 	private PDPageContentStream contentStream;
-	private PDDocument templateDoc;
-	private PDPageTree templatePages;
+	// the templates loaded for the document (a document can use the templates of several departments):
+	private HashMap<String, PDDocument> templateDocs;
 	private ArrayList<PDDocument> appendedDocs;
 
 	public PDFImprinter() {
@@ -44,17 +44,14 @@ public class PDFImprinter {
 	}
 
 	private void createPage(int pageNum) throws Exception {
-		String templateFileName;
-		if (painter != null) {
-			templateFileName = painter.getTemplateFileName();
-		} else {
-			templateFileName = null;
-		}
-		if (templateFileName != null && templateFileName.length() > 0) {
+		PDFTemplate template = painter != null ? painter.getTemplate() : null;
+		if (template != null) {
+			PDDocument templateDoc = templateDocs.get(template.getKey());
 			if (templateDoc == null) {
-				templateDoc = Loader.loadPDF(new File(templateFileName));
-				templatePages = templateDoc.getPages();
+				templateDoc = template.load();
+				templateDocs.put(template.getKey(), templateDoc);
 			}
+			PDPageTree templatePages = templateDoc.getPages();
 			if (pageNum > templatePages.getCount()) {
 				page = doc.importPage(templatePages.get(templatePages.getCount() - 1));
 			} else if (pageNum > 0) {
@@ -121,8 +118,7 @@ public class PDFImprinter {
 	}
 
 	public boolean render() throws Exception {
-		templateDoc = null;
-		templatePages = null;
+		templateDocs = new HashMap<String, PDDocument>();
 		appendedDocs = new ArrayList<PDDocument>();
 		doc = null;
 		appender = null;
@@ -176,10 +172,15 @@ public class PDFImprinter {
 				return false;
 			}
 		} finally {
-			templatePages = null;
-			if (templateDoc != null) {
-				templateDoc.close();
-				templateDoc = null;
+			if (templateDocs != null) {
+				for (PDDocument templateDoc : templateDocs.values()) {
+					try {
+						templateDoc.close();
+					} catch (IOException e) {
+						// the other templates and the document are still to close
+					}
+				}
+				templateDocs = null;
 			}
 			if (doc != null) {
 				doc.close();

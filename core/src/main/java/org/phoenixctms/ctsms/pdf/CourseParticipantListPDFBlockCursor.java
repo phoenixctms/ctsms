@@ -12,6 +12,11 @@ public class CourseParticipantListPDFBlockCursor extends PDFBlockCursor {
 		this.painter = painter;
 	}
 
+	@Override
+	public Long getDepartmentId() {
+		return painter.getDepartmentId();
+	}
+
 	public CourseOutVO getCourse() {
 		return course;
 	}
