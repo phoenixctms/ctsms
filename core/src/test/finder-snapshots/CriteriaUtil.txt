@@ -1,0 +1,2354 @@
+== closedInterval: from, to
+count: 4
+DutyRosterTurn in any order: 822 823 824 826
+sql, executed 1x:
+  select this_.{13 columns}
+  from DUTY_ROSTER_TURN this_
+  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)) and this_.STAFF_FK=?
+  -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 141
+
+== closedInterval: from
+count: 6
+DutyRosterTurn in any order: 822 823 824 825 826 828
+sql, executed 1x:
+  select this_.{13 columns}
+  from DUTY_ROSTER_TURN this_
+  where (this_.START>=? or this_.STOP>?) and this_.STAFF_FK=?
+  -- 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000, 141
+
+== closedInterval: to
+count: 6
+DutyRosterTurn in any order: 821 822 823 824 826 827
+sql, executed 1x:
+  select this_.{13 columns}
+  from DUTY_ROSTER_TURN this_
+  where this_.START<? and this_.STAFF_FK=?
+  -- 2026-06-20 00:00:00.000, 141
+
+== closedInterval: no interval
+count: 8
+DutyRosterTurn in any order: 821 822 823 824 825 826 827 828
+sql, executed 1x:
+  select this_.{13 columns}
+  from DUTY_ROSTER_TURN this_
+  where this_.STAFF_FK=?
+  -- 141
+
+== closedInterval: to before from
+error: IllegalArgumentException
+
+== countLimit: limit not reached
+value: '5'
+sql, executed 1x:
+  select this_.ID as y0_
+  from JOURNAL_ENTRY this_
+  left outer join JOURNAL_CATEGORY journalcat1_ on this_.CATEGORY_FK=journalcat1_.ID
+  where (this_.SYSTEM_MESSAGE=? or (this_.SYSTEM_MESSAGE=? and this_.SYSTEM_MESSAGE_MODULE=?)) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and this_.TRIAL_FK=?
+  limit ?
+  -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321, 6
+
+== countLimit: limit exceeded
+value: '3+'
+sql, executed 1x:
+  select this_.ID as y0_
+  from JOURNAL_ENTRY this_
+  left outer join JOURNAL_CATEGORY journalcat1_ on this_.CATEGORY_FK=journalcat1_.ID
+  where (this_.SYSTEM_MESSAGE=? or (this_.SYSTEM_MESSAGE=? and this_.SYSTEM_MESSAGE_MODULE=?)) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and this_.TRIAL_FK=?
+  limit ?
+  -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321, 4
+
+== countLimit: limit of the settings
+value: '5'
+sql, executed 1x:
+  select this_.ID as y0_
+  from JOURNAL_ENTRY this_
+  left outer join JOURNAL_CATEGORY journalcat1_ on this_.CATEGORY_FK=journalcat1_.ID
+  where (this_.SYSTEM_MESSAGE=? or (this_.SYSTEM_MESSAGE=? and this_.SYSTEM_MESSAGE_MODULE=?)) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and this_.TRIAL_FK=?
+  limit ?
+  -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321, 1001
+
+== countLimit: no limit
+error: ClassCastException
+sql, executed 1x:
+  select count(*) as y0_
+  from JOURNAL_ENTRY this_
+  left outer join JOURNAL_CATEGORY journalcat1_ on this_.CATEGORY_FK=journalcat1_.ID
+  where (this_.SYSTEM_MESSAGE=? or (this_.SYSTEM_MESSAGE=? and this_.SYSTEM_MESSAGE_MODULE=?)) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and this_.TRIAL_FK=?
+  -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321
+
+== countLimit: page of a limited list
+count: 2
+JournalEntry in this order: 873 874
+row count: 5
+sql, executed 1x:
+  select this_.ID as y0_
+  from JOURNAL_ENTRY this_
+  left outer join JOURNAL_CATEGORY journalcat1_ on this_.CATEGORY_FK=journalcat1_.ID
+  where (this_.SYSTEM_MESSAGE=? or (this_.SYSTEM_MESSAGE=? and this_.SYSTEM_MESSAGE_MODULE=?)) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and this_.TRIAL_FK=?
+  limit ?
+  -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321, 1001
+sql, executed 1x:
+  select this_.{27 columns}, journalcat1_.{8 columns}
+  from JOURNAL_ENTRY this_
+  left outer join JOURNAL_CATEGORY journalcat1_ on this_.CATEGORY_FK=journalcat1_.ID
+  where (this_.SYSTEM_MESSAGE=? or (this_.SYSTEM_MESSAGE=? and this_.SYSTEM_MESSAGE_MODULE=?)) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and this_.TRIAL_FK=?
+  order by this_.ID asc
+  limit ?
+  offset ?
+  -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321, 2, 2
+
+== countLimit: page after the limit
+count: 0
+in this order: 
+row count: 5
+sql, executed 1x:
+  select this_.ID as y0_
+  from JOURNAL_ENTRY this_
+  left outer join JOURNAL_CATEGORY journalcat1_ on this_.CATEGORY_FK=journalcat1_.ID
+  where (this_.SYSTEM_MESSAGE=? or (this_.SYSTEM_MESSAGE=? and this_.SYSTEM_MESSAGE_MODULE=?)) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and this_.TRIAL_FK=?
+  limit ?
+  -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321, 1001
+sql, executed 1x:
+  select this_.{27 columns}, journalcat1_.{8 columns}
+  from JOURNAL_ENTRY this_
+  left outer join JOURNAL_CATEGORY journalcat1_ on this_.CATEGORY_FK=journalcat1_.ID
+  where (this_.SYSTEM_MESSAGE=? or (this_.SYSTEM_MESSAGE=? and this_.SYSTEM_MESSAGE_MODULE=?)) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and this_.TRIAL_FK=? and 1 <> 1
+  order by this_.ID asc
+  limit ?
+  offset ?
+  -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321, 1001, 1000
+
+== countLimit: list without limit
+count: 2
+JournalEntry in this order: 873 874
+row count: 5
+sql, executed 1x:
+  select count(*) as y0_
+  from JOURNAL_ENTRY this_
+  left outer join JOURNAL_CATEGORY journalcat1_ on this_.CATEGORY_FK=journalcat1_.ID
+  where (this_.SYSTEM_MESSAGE=? or (this_.SYSTEM_MESSAGE=? and this_.SYSTEM_MESSAGE_MODULE=?)) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and this_.TRIAL_FK=?
+  -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321
+sql, executed 1x:
+  select this_.{27 columns}, journalcat1_.{8 columns}
+  from JOURNAL_ENTRY this_
+  left outer join JOURNAL_CATEGORY journalcat1_ on this_.CATEGORY_FK=journalcat1_.ID
+  where (this_.SYSTEM_MESSAGE=? or (this_.SYSTEM_MESSAGE=? and this_.SYSTEM_MESSAGE_MODULE=?)) and (journalcat1_.MODULE=? or journalcat1_.MODULE is null) and this_.TRIAL_FK=?
+  order by this_.ID asc
+  limit ?
+  offset ?
+  -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321, 2, 2
+
+== currentStatus: at a time
+count: 3
+StaffStatusEntry in any order: 812 816 819
+sql, executed 1x:
+  select this_.{9 columns}
+  from STAFF_STATUS_ENTRY this_
+  where this_.STAFF_FK=? and ((this_.START is not null and (this_.START<=? and (this_.STOP>? or this_.STOP is null))) or (this_.STOP is not null and ((this_.START<=? or this_.START is null) and this_.STOP>?)))
+  -- 141, 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000
+
+== currentStatus: at the end of entries
+count: 3
+StaffStatusEntry in any order: 815 816 819
+sql, executed 1x:
+  select this_.{9 columns}
+  from STAFF_STATUS_ENTRY this_
+  where this_.STAFF_FK=? and ((this_.START is not null and (this_.START<=? and (this_.STOP>? or this_.STOP is null))) or (this_.STOP is not null and ((this_.START<=? or this_.START is null) and this_.STOP>?)))
+  -- 141, 2026-06-25 00:00:00.000, 2026-06-25 00:00:00.000, 2026-06-25 00:00:00.000, 2026-06-25 00:00:00.000
+
+== distinct: filter, no sort
+count: 5
+ProbandListEntry in any order: 1301 1302 1303 1304 1305
+row count: 5
+sql, executed 1x:
+  select count(distinct this_.ID) as y0_
+  from PROBAND_LIST_ENTRY this_
+  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  where this_.TRIAL_FK=? and probandimp1_.PERSON=?
+  -- 321, true
+sql, executed 1x:
+  select distinct this_.ID as y0_
+  from PROBAND_LIST_ENTRY this_
+  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  where this_.TRIAL_FK=? and probandimp1_.PERSON=?
+  -- 321, true
+sql, executed 5x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1301
+  -- 1302
+  -- 1303
+  -- 1304
+  -- 1305
+sql, executed 4x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+  -- 1402
+  -- 1403
+  -- 1404
+
+== distinct: filter, sort by property
+count: 2
+ProbandListEntry in this order: 1304 1303
+row count: 5
+sql, executed 1x:
+  select count(distinct this_.ID) as y0_
+  from PROBAND_LIST_ENTRY this_
+  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  where this_.TRIAL_FK=? and probandimp1_.PERSON=?
+  -- 321, true
+sql, executed 1x:
+  select distinct this_.ID as y0_, this_.POSITION as y1_
+  from PROBAND_LIST_ENTRY this_
+  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  where this_.TRIAL_FK=? and probandimp1_.PERSON=?
+  order by this_.POSITION desc
+  limit ?
+  offset ?
+  -- 321, true, 2, 1
+sql, executed 2x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1304
+  -- 1303
+sql, executed 2x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1404
+  -- 1403
+
+== distinct: filter and sort by the same association
+count: 5
+ProbandListEntry in this order: 1305 1304 1303 1302 1301
+row count: 5
+sql, executed 1x:
+  select count(distinct this_.ID) as y0_
+  from PROBAND_LIST_ENTRY this_
+  inner join PROBAND sortjoin1_ on this_.PROBAND_FK=sortjoin1_.ID
+  where this_.TRIAL_FK=? and sortjoin1_.PERSON=?
+  -- 321, true
+sql, executed 1x:
+  select distinct this_.ID as y0_, sortjoin1_.RATING as y1_
+  from PROBAND_LIST_ENTRY this_
+  inner join PROBAND sortjoin1_ on this_.PROBAND_FK=sortjoin1_.ID
+  where this_.TRIAL_FK=? and sortjoin1_.PERSON=?
+  order by sortjoin1_.RATING asc
+  -- 321, true
+sql, executed 5x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1305
+  -- 1304
+  -- 1303
+  -- 1302
+  -- 1301
+sql, executed 4x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1404
+  -- 1403
+  -- 1402
+  -- 1401
+
+== distinct: filter and sort by the same property
+count: 1
+ProbandListEntry in this order: 1302
+row count: 1
+sql, executed 1x:
+  select count(distinct this_.ID) as y0_
+  from PROBAND_LIST_ENTRY this_
+  inner join PROBAND sortjoin1_ on this_.PROBAND_FK=sortjoin1_.ID
+  where this_.TRIAL_FK=? and sortjoin1_.RATING=?
+  -- 321, 998
+sql, executed 1x:
+  select distinct this_.ID as y0_, sortjoin1_.RATING as y1_
+  from PROBAND_LIST_ENTRY this_
+  inner join PROBAND sortjoin1_ on this_.PROBAND_FK=sortjoin1_.ID
+  where this_.TRIAL_FK=? and sortjoin1_.RATING=?
+  order by sortjoin1_.RATING desc
+  -- 321, 998
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1302
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1402
+
+== distinct: filter by the id of the sort association
+count: 6
+ProbandListEntry in this order: 1301 1302 1303 1304 1305 1306
+row count: 6
+sql, executed 1x:
+  select count(distinct this_.ID) as y0_
+  from PROBAND_LIST_ENTRY this_
+  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  inner join DEPARTMENT sortjoin2_ on probandimp1_.DEPARTMENT_FK=sortjoin2_.ID
+  where this_.TRIAL_FK=? and sortjoin2_.ID=?
+  -- 321, 101
+sql, executed 1x:
+  select distinct this_.ID as y0_, sortjoin2_.ID as y1_
+  from PROBAND_LIST_ENTRY this_
+  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  inner join DEPARTMENT sortjoin2_ on probandimp1_.DEPARTMENT_FK=sortjoin2_.ID
+  where this_.TRIAL_FK=? and sortjoin2_.ID=?
+  order by sortjoin2_.ID asc
+  -- 321, 101
+sql, executed 6x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1301
+  -- 1302
+  -- 1303
+  -- 1304
+  -- 1305
+  -- 1306
+sql, executed 5x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+  -- 1402
+  -- 1403
+  -- 1404
+  -- 1406
+
+== distinct: sort by another association
+count: 5
+ProbandListEntry in this order: 1301 1303 1302 1304 1305
+row count: 5
+sql, executed 1x:
+  select count(distinct this_.ID) as y0_
+  from PROBAND_LIST_ENTRY this_
+  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  where this_.TRIAL_FK=? and probandimp1_.PERSON=?
+  -- 321, true
+sql, executed 1x:
+  select distinct this_.ID as y0_, sortjoin2_.TOKEN as y1_
+  from PROBAND_LIST_ENTRY this_
+  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  left outer join PROBAND_GROUP sortjoin2_ on this_.GROUP_FK=sortjoin2_.ID
+  where this_.TRIAL_FK=? and probandimp1_.PERSON=?
+  order by sortjoin2_.TOKEN asc
+  -- 321, true
+sql, executed 5x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1301
+  -- 1303
+  -- 1302
+  -- 1304
+  -- 1305
+sql, executed 4x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+  -- 1403
+  -- 1402
+  -- 1404
+
+== distinct: filter below the sort association
+count: 4
+ProbandListEntry in this order: 1306 1303 1302 1301
+row count: 4
+sql, executed 1x:
+  select count(distinct this_.ID) as y0_
+  from PROBAND_LIST_ENTRY this_
+  inner join PROBAND sortjoin1_ on this_.PROBAND_FK=sortjoin1_.ID
+  inner join MONEY_TRANSFER moneytrans2_ on sortjoin1_.ID=moneytrans2_.PROBAND_FK
+  where this_.TRIAL_FK=? and moneytrans2_.PAID=?
+  -- 321, true
+sql, executed 1x:
+  select distinct this_.ID as y0_, sortjoin1_.RATING as y1_
+  from PROBAND_LIST_ENTRY this_
+  inner join PROBAND sortjoin1_ on this_.PROBAND_FK=sortjoin1_.ID
+  inner join MONEY_TRANSFER moneytrans2_ on sortjoin1_.ID=moneytrans2_.PROBAND_FK
+  where this_.TRIAL_FK=? and moneytrans2_.PAID=?
+  order by sortjoin1_.RATING asc
+  -- 321, true
+sql, executed 4x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1306
+  -- 1303
+  -- 1302
+  -- 1301
+sql, executed 4x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1406
+  -- 1403
+  -- 1402
+  -- 1401
+
+== distinct: nothing found
+count: 0
+in this order: 
+row count: 0
+sql, executed 1x:
+  select count(distinct this_.ID) as y0_
+  from PROBAND_LIST_ENTRY this_
+  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  where this_.TRIAL_FK=? and probandimp1_.ID=?
+  -- 321, 1
+sql, executed 1x:
+  select distinct this_.ID as y0_, this_.POSITION as y1_
+  from PROBAND_LIST_ENTRY this_
+  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  where this_.TRIAL_FK=? and probandimp1_.ID=?
+  order by this_.POSITION asc
+  -- 321, 1
+
+== distinct: without row count
+count: 2
+ProbandListEntry in this order: 1301 1302
+sql, executed 1x:
+  select distinct this_.ID as y0_, this_.POSITION as y1_
+  from PROBAND_LIST_ENTRY this_
+  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  where this_.TRIAL_FK=? and probandimp1_.PERSON=?
+  order by this_.POSITION asc
+  limit ?
+  -- 321, true, 2
+sql, executed 2x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1301
+  -- 1302
+sql, executed 2x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1401
+  -- 1402
+
+== distinctRoot: no page
+count: 3
+Inquiry in any order: 601 602 603
+sql, executed 1x:
+  select distinct this_.ID as y0_
+  from INQUIRY this_
+  where this_.TRIAL_FK=?
+  -- 321
+sql, executed 3x:
+  select inquiryimp0_.{23 columns}
+  from INQUIRY inquiryimp0_
+  where inquiryimp0_.ID=?
+  -- 601
+  -- 602
+  -- 603
+
+== distinctRoot: sort
+count: 1
+Inquiry in this order: 602
+row count: 3
+sql, executed 1x:
+  select count(distinct this_.ID) as y0_
+  from INQUIRY this_
+  where this_.TRIAL_FK=?
+  -- 321
+sql, executed 1x:
+  select distinct this_.ID as y0_, this_.POSITION as y1_
+  from INQUIRY this_
+  where this_.TRIAL_FK=?
+  order by this_.POSITION asc
+  limit ?
+  offset ?
+  -- 321, 1, 1
+sql, executed 1x:
+  select inquiryimp0_.{23 columns}
+  from INQUIRY inquiryimp0_
+  where inquiryimp0_.ID=?
+  -- 602
+
+== distinctRoot: sort descending by an association
+count: 3
+Inquiry in this order: 602 601 603
+row count: 3
+sql, executed 1x:
+  select count(distinct this_.ID) as y0_
+  from INQUIRY this_
+  where this_.TRIAL_FK=?
+  -- 321
+sql, executed 1x:
+  select distinct this_.ID as y0_, field1_.NAME_L10N_KEY as y1_
+  from INQUIRY this_
+  left outer join INPUT_FIELD field1_ on this_.FIELD_FK=field1_.ID
+  where this_.TRIAL_FK=?
+  order by field1_.NAME_L10N_KEY desc
+  -- 321
+sql, executed 3x:
+  select inquiryimp0_.{23 columns}
+  from INQUIRY inquiryimp0_
+  where inquiryimp0_.ID=?
+  -- 602
+  -- 601
+  -- 603
+
+== distinctRoot: sort by the id of an association
+count: 3
+Inquiry in this order: 601 602 603
+row count: 3
+sql, executed 1x:
+  select count(distinct this_.ID) as y0_
+  from INQUIRY this_
+  where this_.TRIAL_FK=?
+  -- 321
+sql, executed 1x:
+  select distinct this_.ID as y0_, this_.FIELD_FK as y1_
+  from INQUIRY this_
+  where this_.TRIAL_FK=?
+  order by this_.ID asc
+  -- 321
+sql, executed 3x:
+  select inquiryimp0_.{23 columns}
+  from INQUIRY inquiryimp0_
+  where inquiryimp0_.ID=?
+  -- 601
+  -- 602
+  -- 603
+
+== distinctRoot: filter and sort by the same association
+count: 1
+Inquiry in this order: 602
+row count: 1
+sql, executed 1x:
+  select count(distinct this_.ID) as y0_
+  from INQUIRY this_
+  inner join INPUT_FIELD field1_ on this_.FIELD_FK=field1_.ID
+  where this_.TRIAL_FK=? and field1_.NAME_L10N_KEY ilike ?
+  -- 321, '%text%'
+sql, executed 1x:
+  select distinct this_.ID as y0_, field1_.NAME_L10N_KEY as y1_
+  from INQUIRY this_
+  inner join INPUT_FIELD field1_ on this_.FIELD_FK=field1_.ID
+  where this_.TRIAL_FK=? and field1_.NAME_L10N_KEY ilike ?
+  order by field1_.NAME_L10N_KEY asc
+  -- 321, '%text%'
+sql, executed 1x:
+  select inquiryimp0_.{23 columns}
+  from INQUIRY inquiryimp0_
+  where inquiryimp0_.ID=?
+  -- 602
+
+== distinctRoot: filter and sort by different associations
+count: 2
+Inquiry in this order: 601 603
+row count: 2
+sql, executed 1x:
+  select count(distinct this_.ID) as y0_
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where this_.TRIAL_FK=? and inputfield1_.NAME_L10N_KEY ilike ?
+  -- 321, '%integer%'
+sql, executed 1x:
+  select distinct this_.ID as y0_, this_.POSITION as y1_
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where this_.TRIAL_FK=? and inputfield1_.NAME_L10N_KEY ilike ?
+  order by this_.POSITION asc
+  -- 321, '%integer%'
+sql, executed 2x:
+  select inquiryimp0_.{23 columns}
+  from INQUIRY inquiryimp0_
+  where inquiryimp0_.ID=?
+  -- 601
+  -- 603
+
+== distinctRoot: flag of the REST API
+count: 3
+Inquiry in this order: 601 602 603
+row count: 3
+sql, executed 1x:
+  select count(distinct this_.ID) as y0_
+  from INQUIRY this_
+  where this_.TRIAL_FK=?
+  -- 321
+sql, executed 1x:
+  select distinct this_.ID as y0_, this_.POSITION as y1_
+  from INQUIRY this_
+  where this_.TRIAL_FK=?
+  order by this_.POSITION asc
+  -- 321
+sql, executed 3x:
+  select inquiryimp0_.{23 columns}
+  from INQUIRY inquiryimp0_
+  where inquiryimp0_.ID=?
+  -- 601
+  -- 602
+  -- 603
+
+== distinctRoot: without row count
+count: 3
+Inquiry in this order: 601 602 603
+sql, executed 1x:
+  select distinct this_.ID as y0_, this_.POSITION as y1_
+  from INQUIRY this_
+  where this_.TRIAL_FK=?
+  order by this_.POSITION asc
+  -- 321
+sql, executed 3x:
+  select inquiryimp0_.{23 columns}
+  from INQUIRY inquiryimp0_
+  where inquiryimp0_.ID=?
+  -- 601
+  -- 602
+  -- 603
+
+== filterByAlternatives: animalParticulars.animalName = t-00
+count: 2
+Proband in this order: 1009 1010
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join ANIMAL_CONTACT_PARTICULARS animalcont1_ on this_.ANIMAL_PARTICULARS_FK=animalcont1_.ID
+  where (animalcont1_.ANIMAL_NAME ilike ? or animalcont1_.ALIAS ilike ?)
+  -- '%t-00%', '%t-00%'
+sql, executed 1x:
+  select this_.{18 columns}, animalcont1_.{12 columns}
+  from PROBAND this_
+  inner join ANIMAL_CONTACT_PARTICULARS animalcont1_ on this_.ANIMAL_PARTICULARS_FK=animalcont1_.ID
+  where (animalcont1_.ANIMAL_NAME ilike ? or animalcont1_.ALIAS ilike ?)
+  order by this_.ID asc
+  -- '%t-00%', '%t-00%'
+
+== filterByAlternatives: physician.personParticulars.lastName = hub
+count: 3
+Proband in this order: 1001 1002 1005
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join STAFF staffimpl1_ on this_.PHYSICIAN_FK=staffimpl1_.ID
+  inner join PERSON_CONTACT_PARTICULARS personcont2_ on staffimpl1_.PERSON_PARTICULARS_FK=personcont2_.ID
+  where (personcont2_.LAST_NAME ilike ? or (personcont2_.FIRST_NAME ilike ? or ((personcont2_.FIRST_NAME_NORMALIZED=?) or (personcont2_.LAST_NAME_NORMALIZED=?))))
+  -- '%hub%', '%hub%', 'hub', 'hub'
+sql, executed 1x:
+  select this_.{18 columns}, staffimpl1_.{16 columns}, personcont2_.{22 columns}
+  from PROBAND this_
+  inner join STAFF staffimpl1_ on this_.PHYSICIAN_FK=staffimpl1_.ID
+  inner join PERSON_CONTACT_PARTICULARS personcont2_ on staffimpl1_.PERSON_PARTICULARS_FK=personcont2_.ID
+  where (personcont2_.LAST_NAME ilike ? or (personcont2_.FIRST_NAME ilike ? or ((personcont2_.FIRST_NAME_NORMALIZED=?) or (personcont2_.LAST_NAME_NORMALIZED=?))))
+  order by this_.ID asc
+  -- '%hub%', '%hub%', 'hub', 'hub'
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?)
+  -- 1101, 1102, 1105
+
+== filterByAlternatives: physician.personParticulars.lastName = Emil
+count: 1
+Proband in this order: 1003
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join STAFF staffimpl1_ on this_.PHYSICIAN_FK=staffimpl1_.ID
+  inner join PERSON_CONTACT_PARTICULARS personcont2_ on staffimpl1_.PERSON_PARTICULARS_FK=personcont2_.ID
+  where (personcont2_.LAST_NAME ilike ? or (personcont2_.FIRST_NAME ilike ? or ((personcont2_.FIRST_NAME_NORMALIZED=?) or (personcont2_.LAST_NAME_NORMALIZED=?))))
+  -- '%emil%', '%emil%', 'emil', 'emil'
+sql, executed 1x:
+  select this_.{18 columns}, staffimpl1_.{16 columns}, personcont2_.{22 columns}
+  from PROBAND this_
+  inner join STAFF staffimpl1_ on this_.PHYSICIAN_FK=staffimpl1_.ID
+  inner join PERSON_CONTACT_PARTICULARS personcont2_ on staffimpl1_.PERSON_PARTICULARS_FK=personcont2_.ID
+  where (personcont2_.LAST_NAME ilike ? or (personcont2_.FIRST_NAME ilike ? or ((personcont2_.FIRST_NAME_NORMALIZED=?) or (personcont2_.LAST_NAME_NORMALIZED=?))))
+  order by this_.ID asc
+  -- '%emil%', '%emil%', 'emil', 'emil'
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1103
+
+== filterByAlternatives: physician.personParticulars.lastName = 
+count: 4
+Proband in this order: 1001 1002 1003 1005
+row count: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join STAFF staffimpl1_ on this_.PHYSICIAN_FK=staffimpl1_.ID
+  inner join PERSON_CONTACT_PARTICULARS personcont2_ on staffimpl1_.PERSON_PARTICULARS_FK=personcont2_.ID
+  where (personcont2_.LAST_NAME ilike ? or (personcont2_.FIRST_NAME ilike ? or ((personcont2_.FIRST_NAME_NORMALIZED=?) or (personcont2_.LAST_NAME_NORMALIZED=?))))
+  -- '%%', '%%', '', ''
+sql, executed 1x:
+  select this_.{18 columns}, staffimpl1_.{16 columns}, personcont2_.{22 columns}
+  from PROBAND this_
+  inner join STAFF staffimpl1_ on this_.PHYSICIAN_FK=staffimpl1_.ID
+  inner join PERSON_CONTACT_PARTICULARS personcont2_ on staffimpl1_.PERSON_PARTICULARS_FK=personcont2_.ID
+  where (personcont2_.LAST_NAME ilike ? or (personcont2_.FIRST_NAME ilike ? or ((personcont2_.FIRST_NAME_NORMALIZED=?) or (personcont2_.LAST_NAME_NORMALIZED=?))))
+  order by this_.ID asc
+  -- '%%', '%%', '', ''
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1105
+
+== filterByDepartmentName: department.nameL10nKey = department_b
+count: 3
+Proband in this order: 1005 1008 1010
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join DEPARTMENT department1_ on this_.DEPARTMENT_FK=department1_.ID
+  where (department1_.NAME_L10N_KEY ilike ? or department1_.NAME_L10N_KEY in (?))
+  -- '%department_b%', 'department_b'
+sql, executed 1x:
+  select this_.{18 columns}, department1_.{12 columns}
+  from PROBAND this_
+  inner join DEPARTMENT department1_ on this_.DEPARTMENT_FK=department1_.ID
+  where (department1_.NAME_L10N_KEY ilike ? or department1_.NAME_L10N_KEY in (?))
+  order by this_.ID asc
+  -- '%department_b%', 'department_b'
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1105, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1110
+
+== filterByDepartmentName: department.nameL10nKey = alpha
+count: 7
+Proband in this order: 1001 1002 1003 1004 1006 1007 1009
+row count: 7
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join DEPARTMENT department1_ on this_.DEPARTMENT_FK=department1_.ID
+  where (department1_.NAME_L10N_KEY ilike ? or department1_.NAME_L10N_KEY in (?))
+  -- '%alpha%', 'department_a'
+sql, executed 1x:
+  select this_.{18 columns}, department1_.{12 columns}
+  from PROBAND this_
+  inner join DEPARTMENT department1_ on this_.DEPARTMENT_FK=department1_.ID
+  where (department1_.NAME_L10N_KEY ilike ? or department1_.NAME_L10N_KEY in (?))
+  order by this_.ID asc
+  -- '%alpha%', 'department_a'
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1106, 1107
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1109
+
+== filterByDepartmentName: department.name = beta
+count: 3
+Proband in this order: 1005 1008 1010
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join DEPARTMENT department1_ on this_.DEPARTMENT_FK=department1_.ID
+  where (department1_.NAME_L10N_KEY ilike ? or department1_.NAME_L10N_KEY in (?))
+  -- '%beta%', 'department_b'
+sql, executed 1x:
+  select this_.{18 columns}, department1_.{12 columns}
+  from PROBAND this_
+  inner join DEPARTMENT department1_ on this_.DEPARTMENT_FK=department1_.ID
+  where (department1_.NAME_L10N_KEY ilike ? or department1_.NAME_L10N_KEY in (?))
+  order by this_.ID asc
+  -- '%beta%', 'department_b'
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1105, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1110
+
+== filterByDepartmentName: trialParticipations.trial.name = two
+count: 3
+Proband in this order: 1001 1008 1010
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
+  inner join TRIAL trialimpl2_ on probandlis1_.TRIAL_FK=trialimpl2_.ID
+  where trialimpl2_.NAME ilike ?
+  -- '%two%'
+sql, executed 1x:
+  select this_.{18 columns}, probandlis1_.{13 columns}, trialimpl2_.{32 columns}
+  from PROBAND this_
+  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
+  inner join TRIAL trialimpl2_ on probandlis1_.TRIAL_FK=trialimpl2_.ID
+  where trialimpl2_.NAME ilike ?
+  order by this_.ID asc
+  -- '%two%'
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID in (?, ?, ?)
+  -- 1407, 1408, 1409
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1110
+
+== filterByDepartmentName: name of the root department
+count: 2
+Department in this order: 101 102
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from DEPARTMENT this_
+  where (this_.NAME_L10N_KEY ilike ? or this_.NAME_L10N_KEY in (?, ?))
+  -- '%site%', 'department_a', 'department_b'
+sql, executed 1x:
+  select this_.{12 columns}
+  from DEPARTMENT this_
+  where (this_.NAME_L10N_KEY ilike ? or this_.NAME_L10N_KEY in (?, ?))
+  order by this_.ID asc
+  -- '%site%', 'department_a', 'department_b'
+
+== filterByDepartmentName: flag of the REST API
+count: 10
+Proband in this order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+row count: 10
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+sql, executed 1x:
+  select this_.{18 columns}
+  from PROBAND this_
+  order by this_.ID asc
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+
+== filterBySearchHash: personParticulars.firstNameHash = anna
+count: 0
+in this order: 
+row count: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where (position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH) > 0 or position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH) > 0)
+  -- x'c2c4e43917d54a069120df7701a89051', x'7bdd0bbd602d4006bc4fd1a982b6070f', x'151e2efab24811594ab2100187f00ca6', x'04147cc159373929872543b4f91a42c7'
+sql, executed 1x:
+  select this_.{18 columns}, probandcon1_.{45 columns}
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where (position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH) > 0 or position(case when octet_length(probandcon1_.FIRST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_HASH) > 0)
+  order by this_.ID asc
+  -- x'c2c4e43917d54a069120df7701a89051', x'7bdd0bbd602d4006bc4fd1a982b6070f', x'151e2efab24811594ab2100187f00ca6', x'04147cc159373929872543b4f91a42c7'
+
+== filterBySearchHash: personParticulars.lastNameHash = Muster
+count: 3
+Proband in this order: 1001 1002 1005
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where ((position(case when octet_length(probandcon1_.LAST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_HASH) > 0 or position(case when octet_length(probandcon1_.LAST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_HASH) > 0) or (probandcon1_.ALIAS ilike ? or ((position(case when octet_length(probandcon1_.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_NORMALIZED_HASH) > 0) or ((position(case when octet_length(probandcon1_.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_NORMALIZED_HASH) > 0) or (probandcon1_.ALIAS_NORMALIZED=?)))))
+  -- x'c2c4e43917d54a069120df7701a89051', x'f7b75bc2680e3491c525e0f8a4c940d2', x'ff613987d0c75efac9d16b250c7253c8', x'760ab9f5b19e59740a9ad6915229478d', '%muster%', x'124f3a3c9e31e94e1ba3eb6656367131', x'5585b2b52ad71933323fe5e0fedf1dde', x'124f3a3c9e31e94e1ba3eb6656367131', x'04389f92aec6ab0988cd8fc85d3ac795', 'muster'
+sql, executed 1x:
+  select this_.{18 columns}, probandcon1_.{45 columns}
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where ((position(case when octet_length(probandcon1_.LAST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_HASH) > 0 or position(case when octet_length(probandcon1_.LAST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_HASH) > 0) or (probandcon1_.ALIAS ilike ? or ((position(case when octet_length(probandcon1_.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_NORMALIZED_HASH) > 0) or ((position(case when octet_length(probandcon1_.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_NORMALIZED_HASH) > 0) or (probandcon1_.ALIAS_NORMALIZED=?)))))
+  order by this_.ID asc
+  -- x'c2c4e43917d54a069120df7701a89051', x'f7b75bc2680e3491c525e0f8a4c940d2', x'ff613987d0c75efac9d16b250c7253c8', x'760ab9f5b19e59740a9ad6915229478d', '%muster%', x'124f3a3c9e31e94e1ba3eb6656367131', x'5585b2b52ad71933323fe5e0fedf1dde', x'124f3a3c9e31e94e1ba3eb6656367131', x'04389f92aec6ab0988cd8fc85d3ac795', 'muster'
+
+== filterBySearchHash: personParticulars.lastNameHash = P-002
+count: 1
+Proband in this order: 1007
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where ((position(case when octet_length(probandcon1_.LAST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_HASH) > 0 or position(case when octet_length(probandcon1_.LAST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_HASH) > 0) or (probandcon1_.ALIAS ilike ? or ((position(case when octet_length(probandcon1_.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_NORMALIZED_HASH) > 0 or position(case when octet_length(probandcon1_.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_NORMALIZED_HASH) > 0 or position(case when octet_length(probandcon1_.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_NORMALIZED_HASH) > 0) or ((position(case when octet_length(probandcon1_.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_NORMALIZED_HASH) > 0 or position(case when octet_length(probandcon1_.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_NORMALIZED_HASH) > 0 or position(case when octet_length(probandcon1_.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_NORMALIZED_HASH) > 0) or (probandcon1_.ALIAS_NORMALIZED=? or probandcon1_.ALIAS_NORMALIZED=? or probandcon1_.ALIAS_NORMALIZED=?)))))
+  -- x'c2c4e43917d54a069120df7701a89051', x'f7b75bc2680e3491c525e0f8a4c940d2', x'd9deb8a2cc029cd4ff861fd4a7beb0bb', x'6355582cf8994c91887770a32b07a809', '%p-002%', x'2a148cef5d3dd8ac626dfc0b5893031d', x'675fb64a97d4125cf0014fbe58f2a008', x'9683984fee48f961abb5f54b238a4b3a', x'b505a46bcd06bef18009d6330b8939d3', x'9b52ef7cf64d71fd9bcc0f95d7082ab4', x'a48877aee62cbc1372454d8ec6987652', x'2a148cef5d3dd8ac626dfc0b5893031d', x'd38d37465d6da152dfdf53decb8e575f', x'9683984fee48f961abb5f54b238a4b3a', x'2d9fcc8dafc73db2a4180f22975c9506', x'9b52ef7cf64d71fd9bcc0f95d7082ab4', x'90c5d78a380d2b1dd439f98d4f3d4c69', 'p', '002', 'p002'
+sql, executed 1x:
+  select this_.{18 columns}, probandcon1_.{45 columns}
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where ((position(case when octet_length(probandcon1_.LAST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_HASH) > 0 or position(case when octet_length(probandcon1_.LAST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_HASH) > 0) or (probandcon1_.ALIAS ilike ? or ((position(case when octet_length(probandcon1_.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_NORMALIZED_HASH) > 0 or position(case when octet_length(probandcon1_.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_NORMALIZED_HASH) > 0 or position(case when octet_length(probandcon1_.FIRST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.FIRST_NAME_NORMALIZED_HASH) > 0) or ((position(case when octet_length(probandcon1_.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_NORMALIZED_HASH) > 0 or position(case when octet_length(probandcon1_.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_NORMALIZED_HASH) > 0 or position(case when octet_length(probandcon1_.LAST_NAME_NORMALIZED_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_NORMALIZED_HASH) > 0) or (probandcon1_.ALIAS_NORMALIZED=? or probandcon1_.ALIAS_NORMALIZED=? or probandcon1_.ALIAS_NORMALIZED=?)))))
+  order by this_.ID asc
+  -- x'c2c4e43917d54a069120df7701a89051', x'f7b75bc2680e3491c525e0f8a4c940d2', x'd9deb8a2cc029cd4ff861fd4a7beb0bb', x'6355582cf8994c91887770a32b07a809', '%p-002%', x'2a148cef5d3dd8ac626dfc0b5893031d', x'675fb64a97d4125cf0014fbe58f2a008', x'9683984fee48f961abb5f54b238a4b3a', x'b505a46bcd06bef18009d6330b8939d3', x'9b52ef7cf64d71fd9bcc0f95d7082ab4', x'a48877aee62cbc1372454d8ec6987652', x'2a148cef5d3dd8ac626dfc0b5893031d', x'd38d37465d6da152dfdf53decb8e575f', x'9683984fee48f961abb5f54b238a4b3a', x'2d9fcc8dafc73db2a4180f22975c9506', x'9b52ef7cf64d71fd9bcc0f95d7082ab4', x'90c5d78a380d2b1dd439f98d4f3d4c69', 'p', '002', 'p002'
+
+== filterBySearchHash: personParticulars.lastNameHash = 
+count: 8
+Proband in this order: 1001 1002 1003 1004 1005 1006 1007 1008
+row count: 8
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where ((position(case when octet_length(probandcon1_.LAST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_HASH) > 0) or (probandcon1_.ALIAS ilike ? or (1=1 or (1=1 or (probandcon1_.ALIAS_NORMALIZED=?)))))
+  -- x'c2c4e43917d54a069120df7701a89051', x'f7b75bc2680e3491c525e0f8a4c940d2', '%%', ''
+sql, executed 1x:
+  select this_.{18 columns}, probandcon1_.{45 columns}
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where ((position(case when octet_length(probandcon1_.LAST_NAME_HASH) % 16 = 0 then ? else ? end in probandcon1_.LAST_NAME_HASH) > 0) or (probandcon1_.ALIAS ilike ? or (1=1 or (1=1 or (probandcon1_.ALIAS_NORMALIZED=?)))))
+  order by this_.ID asc
+  -- x'c2c4e43917d54a069120df7701a89051', x'f7b75bc2680e3491c525e0f8a4c940d2', '%%', ''
+
+== filterBySearchHash: personParticulars.dateOfBirthHash = 1980-01-02
+count: 2
+Proband in this order: 1001 1005
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where (position(case when octet_length(probandcon1_.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in probandcon1_.DATE_OF_BIRTH_HASH) > 0 or position(case when octet_length(probandcon1_.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in probandcon1_.DATE_OF_BIRTH_HASH) > 0 or position(case when octet_length(probandcon1_.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in probandcon1_.DATE_OF_BIRTH_HASH) > 0)
+  -- x'c2c4e43917d54a069120df7701a89051', x'a72be081d4d9e0756f39f36c945ccb95', x'2156d306d574f2558745cfe406dd28ee', x'81f7aa1dd790b39264330e80a15b99bc', x'd143f8cdcd115bb59803932fb8c92465', x'f329444463fa7b32db9d3857c81ce1a9'
+sql, executed 1x:
+  select this_.{18 columns}, probandcon1_.{45 columns}
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where (position(case when octet_length(probandcon1_.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in probandcon1_.DATE_OF_BIRTH_HASH) > 0 or position(case when octet_length(probandcon1_.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in probandcon1_.DATE_OF_BIRTH_HASH) > 0 or position(case when octet_length(probandcon1_.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in probandcon1_.DATE_OF_BIRTH_HASH) > 0)
+  order by this_.ID asc
+  -- x'c2c4e43917d54a069120df7701a89051', x'a72be081d4d9e0756f39f36c945ccb95', x'2156d306d574f2558745cfe406dd28ee', x'81f7aa1dd790b39264330e80a15b99bc', x'd143f8cdcd115bb59803932fb8c92465', x'f329444463fa7b32db9d3857c81ce1a9'
+
+== filterBySearchHash: personParticulars.dateOfBirthHash = 1980-01-02 10:00
+count: 2
+Proband in this order: 1001 1005
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where (position(case when octet_length(probandcon1_.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in probandcon1_.DATE_OF_BIRTH_HASH) > 0 or position(case when octet_length(probandcon1_.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in probandcon1_.DATE_OF_BIRTH_HASH) > 0 or position(case when octet_length(probandcon1_.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in probandcon1_.DATE_OF_BIRTH_HASH) > 0 or position(case when octet_length(probandcon1_.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in probandcon1_.DATE_OF_BIRTH_HASH) > 0)
+  -- x'c2c4e43917d54a069120df7701a89051', x'a72be081d4d9e0756f39f36c945ccb95', x'2156d306d574f2558745cfe406dd28ee', x'81f7aa1dd790b39264330e80a15b99bc', x'af75f7d4b86388a9bdeb13a744d92d4b', x'932cb742fb0213eed3089f4cb06c9d3a', x'92e95e20f11b4d4983b9a88fde1eb83a', x'0c5a0e7234edda762781e7b73a50924b'
+sql, executed 1x:
+  select this_.{18 columns}, probandcon1_.{45 columns}
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where (position(case when octet_length(probandcon1_.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in probandcon1_.DATE_OF_BIRTH_HASH) > 0 or position(case when octet_length(probandcon1_.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in probandcon1_.DATE_OF_BIRTH_HASH) > 0 or position(case when octet_length(probandcon1_.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in probandcon1_.DATE_OF_BIRTH_HASH) > 0 or position(case when octet_length(probandcon1_.DATE_OF_BIRTH_HASH) % 16 = 0 then ? else ? end in probandcon1_.DATE_OF_BIRTH_HASH) > 0)
+  order by this_.ID asc
+  -- x'c2c4e43917d54a069120df7701a89051', x'a72be081d4d9e0756f39f36c945ccb95', x'2156d306d574f2558745cfe406dd28ee', x'81f7aa1dd790b39264330e80a15b99bc', x'af75f7d4b86388a9bdeb13a744d92d4b', x'932cb742fb0213eed3089f4cb06c9d3a', x'92e95e20f11b4d4983b9a88fde1eb83a', x'0c5a0e7234edda762781e7b73a50924b'
+
+== filterBySearchHash: personParticulars.commentHash = 12
+count: 0
+in this order: 
+row count: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where (position(case when octet_length(probandcon1_.COMMENT_HASH) % 16 = 0 then ? else ? end in probandcon1_.COMMENT_HASH) > 0 or position(case when octet_length(probandcon1_.COMMENT_HASH) % 16 = 0 then ? else ? end in probandcon1_.COMMENT_HASH) > 0 or position(case when octet_length(probandcon1_.COMMENT_HASH) % 16 = 0 then ? else ? end in probandcon1_.COMMENT_HASH) > 0 or position(case when octet_length(probandcon1_.COMMENT_HASH) % 16 = 0 then ? else ? end in probandcon1_.COMMENT_HASH) > 0)
+  -- x'c2c4e43917d54a069120df7701a89051', x'dd6040da234f7fcb2aebdb7109497f59', x'c9113a12334293d7bb9aacdd8cded00d', x'cdc9d6a3cf8a15e36ba093f62da4e81c', x'61d32f738961a5d9f2b3c40269152824', x'64578ffae0ba81f8f4330618090e65af', x'85d4b3308c2c40558959d2599a7f8bc3', x'4a0d7f35469bd6becc2e3fa0874d0659'
+sql, executed 1x:
+  select this_.{18 columns}, probandcon1_.{45 columns}
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where (position(case when octet_length(probandcon1_.COMMENT_HASH) % 16 = 0 then ? else ? end in probandcon1_.COMMENT_HASH) > 0 or position(case when octet_length(probandcon1_.COMMENT_HASH) % 16 = 0 then ? else ? end in probandcon1_.COMMENT_HASH) > 0 or position(case when octet_length(probandcon1_.COMMENT_HASH) % 16 = 0 then ? else ? end in probandcon1_.COMMENT_HASH) > 0 or position(case when octet_length(probandcon1_.COMMENT_HASH) % 16 = 0 then ? else ? end in probandcon1_.COMMENT_HASH) > 0)
+  order by this_.ID asc
+  -- x'c2c4e43917d54a069120df7701a89051', x'dd6040da234f7fcb2aebdb7109497f59', x'c9113a12334293d7bb9aacdd8cded00d', x'cdc9d6a3cf8a15e36ba093f62da4e81c', x'61d32f738961a5d9f2b3c40269152824', x'64578ffae0ba81f8f4330618090e65af', x'85d4b3308c2c40558959d2599a7f8bc3', x'4a0d7f35469bd6becc2e3fa0874d0659'
+
+== filterBySearchHash: personParticulars.commentHash = 10:30
+count: 0
+in this order: 
+row count: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where (position(case when octet_length(probandcon1_.COMMENT_HASH) % 16 = 0 then ? else ? end in probandcon1_.COMMENT_HASH) > 0 or position(case when octet_length(probandcon1_.COMMENT_HASH) % 16 = 0 then ? else ? end in probandcon1_.COMMENT_HASH) > 0 or position(case when octet_length(probandcon1_.COMMENT_HASH) % 16 = 0 then ? else ? end in probandcon1_.COMMENT_HASH) > 0)
+  -- x'c2c4e43917d54a069120df7701a89051', x'dd6040da234f7fcb2aebdb7109497f59', x'99b0682ce2adbbd70f2b50896d1ea59d', x'0f6bbbebbf9950ddbaf73e9bee1c0f5c', x'78b129fd4cd2ecc57eb371ecae9e4093', x'896cde4acc9648593fa7df20c5cf2b3b'
+sql, executed 1x:
+  select this_.{18 columns}, probandcon1_.{45 columns}
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where (position(case when octet_length(probandcon1_.COMMENT_HASH) % 16 = 0 then ? else ? end in probandcon1_.COMMENT_HASH) > 0 or position(case when octet_length(probandcon1_.COMMENT_HASH) % 16 = 0 then ? else ? end in probandcon1_.COMMENT_HASH) > 0 or position(case when octet_length(probandcon1_.COMMENT_HASH) % 16 = 0 then ? else ? end in probandcon1_.COMMENT_HASH) > 0)
+  order by this_.ID asc
+  -- x'c2c4e43917d54a069120df7701a89051', x'dd6040da234f7fcb2aebdb7109497f59', x'99b0682ce2adbbd70f2b50896d1ea59d', x'0f6bbbebbf9950ddbaf73e9bee1c0f5c', x'78b129fd4cd2ecc57eb371ecae9e4093', x'896cde4acc9648593fa7df20c5cf2b3b'
+
+== filterByTimeZone: modifiedTimestamp = 2026-01-03
+count: 1
+Proband in this order: 1003
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  where this_.MODIFIED_TIMESTAMP between ? and ?
+  -- 2026-01-03 05:00:00.000, 2026-01-04 04:59:59.999
+sql, executed 1x:
+  select this_.{18 columns}
+  from PROBAND this_
+  where this_.MODIFIED_TIMESTAMP between ? and ?
+  order by this_.ID asc
+  -- 2026-01-03 05:00:00.000, 2026-01-04 04:59:59.999
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1103
+
+== filterByTimeZone: modifiedTimestamp = 2026-01-03 03:00
+count: 1
+Proband in this order: 1003
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  where this_.MODIFIED_TIMESTAMP between ? and ?
+  -- 2026-01-03 08:00:00.000, 2026-01-03 09:00:00.000
+sql, executed 1x:
+  select this_.{18 columns}
+  from PROBAND this_
+  where this_.MODIFIED_TIMESTAMP between ? and ?
+  order by this_.ID asc
+  -- 2026-01-03 08:00:00.000, 2026-01-03 09:00:00.000
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1103
+
+== filterByTimeZone: autoDeleteDeadline = 2026-01-03
+count: 0
+in this order: 
+row count: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  where this_.AUTO_DELETE_DEADLINE=?
+  -- 2026-01-03 00:00:00.000
+sql, executed 1x:
+  select this_.{18 columns}
+  from PROBAND this_
+  where this_.AUTO_DELETE_DEADLINE=?
+  order by this_.ID asc
+  -- 2026-01-03 00:00:00.000
+
+== filterByTimeZone: autoDeleteDeadline = 2026-01-03 03:00
+count: 0
+in this order: 
+row count: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  where this_.AUTO_DELETE_DEADLINE between ? and ?
+  -- 2026-01-03 08:00:00.000, 2026-01-03 09:00:00.000
+sql, executed 1x:
+  select this_.{18 columns}
+  from PROBAND this_
+  where this_.AUTO_DELETE_DEADLINE between ? and ?
+  order by this_.ID asc
+  -- 2026-01-03 08:00:00.000, 2026-01-03 09:00:00.000
+
+== filterByTranslation: name of the input field
+count: 1
+InputField in this order: 613
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD this_
+  where (this_.NAME_L10N_KEY ilike ? or (this_.LOCALIZED=? and this_.NAME_L10N_KEY in (?)))
+  -- '%blood%', true, 'field localized'
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where (this_.NAME_L10N_KEY ilike ? or (this_.LOCALIZED=? and this_.NAME_L10N_KEY in (?)))
+  order by this_.ID asc
+  -- '%blood%', true, 'field localized'
+
+== filterByTranslation: title of the eCRF field
+count: 1
+ECRFField in this order: 891
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf_field this_
+  where this_.TRIAL_FK=? and (this_.TITLE_L10N_KEY ilike ? or (this_.FIELD_FK in (select this_.ID as y0_
+  from INPUT_FIELD this_
+  where this_.LOCALIZED=?) and this_.TITLE_L10N_KEY in (?, ?)))
+  -- 321, '%pressure%', true, 'title 891', 'title localized'
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+  where this_.TRIAL_FK=? and (this_.TITLE_L10N_KEY ilike ? or (this_.FIELD_FK in (select this_.ID as y0_
+  from INPUT_FIELD this_
+  where this_.LOCALIZED=?) and this_.TITLE_L10N_KEY in (?, ?)))
+  order by this_.ID asc
+  -- 321, '%pressure%', true, 'title 891', 'title localized'
+
+== filterByTranslation: section
+count: 1
+ECRFField in this order: 893
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf_field this_
+  where this_.TRIAL_FK=? and (this_.SECTION ilike ? or this_.SECTION in (?))
+  -- 321, '%anamnesis%', 'section 2'
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+  where this_.TRIAL_FK=? and (this_.SECTION ilike ? or this_.SECTION in (?))
+  order by this_.ID asc
+  -- 321, '%anamnesis%', 'section 2'
+
+== filterByTranslation: section, no translation matches
+count: 3
+ECRFField in this order: 891 892 893
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf_field this_
+  where this_.TRIAL_FK=? and this_.SECTION ilike ?
+  -- 321, '%section%'
+sql, executed 1x:
+  select this_.{24 columns}
+  from ecrf_field this_
+  where this_.TRIAL_FK=? and this_.SECTION ilike ?
+  order by this_.ID asc
+  -- 321, '%section%'
+
+== filterByType: id = 1003
+count: 1
+Proband in this order: 1003
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  where this_.ID=?
+  -- 1003
+sql, executed 1x:
+  select this_.{18 columns}
+  from PROBAND this_
+  where this_.ID=?
+  order by this_.ID asc
+  -- 1003
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1103
+
+== filterByType: person = false
+count: 2
+Proband in this order: 1009 1010
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  where this_.PERSON=?
+  -- false
+sql, executed 1x:
+  select this_.{18 columns}
+  from PROBAND this_
+  where this_.PERSON=?
+  order by this_.ID asc
+  -- false
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+
+== filterByType: rating = 998
+count: 1
+Proband in this order: 1002
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  where this_.RATING=?
+  -- 998
+sql, executed 1x:
+  select this_.{18 columns}
+  from PROBAND this_
+  where this_.RATING=?
+  order by this_.ID asc
+  -- 998
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1102
+
+== filterByType: personParticulars.alias = P-00
+count: 2
+Proband in this order: 1006 1007
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where probandcon1_.ALIAS ilike ?
+  -- '%p-00%'
+sql, executed 1x:
+  select this_.{18 columns}, probandcon1_.{45 columns}
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where probandcon1_.ALIAS ilike ?
+  order by this_.ID asc
+  -- '%p-00%'
+
+== filterByType: autoDeleteDeadline = 2026-06-01
+count: 2
+Proband in this order: 1001 1004
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  where this_.AUTO_DELETE_DEADLINE=?
+  -- 2026-06-01 00:00:00.000
+sql, executed 1x:
+  select this_.{18 columns}
+  from PROBAND this_
+  where this_.AUTO_DELETE_DEADLINE=?
+  order by this_.ID asc
+  -- 2026-06-01 00:00:00.000
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1104
+
+== filterByType: modifiedTimestamp = 2026-01-03
+count: 1
+Proband in this order: 1003
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  where this_.MODIFIED_TIMESTAMP between ? and ?
+  -- 2026-01-03 00:00:00.000, 2026-01-03 23:59:59.999
+sql, executed 1x:
+  select this_.{18 columns}
+  from PROBAND this_
+  where this_.MODIFIED_TIMESTAMP between ? and ?
+  order by this_.ID asc
+  -- 2026-01-03 00:00:00.000, 2026-01-03 23:59:59.999
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1103
+
+== filterByType: modifiedTimestamp = 2026-01-03 08:00
+count: 1
+Proband in this order: 1003
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  where this_.MODIFIED_TIMESTAMP between ? and ?
+  -- 2026-01-03 08:00:00.000, 2026-01-03 09:00:00.000
+sql, executed 1x:
+  select this_.{18 columns}
+  from PROBAND this_
+  where this_.MODIFIED_TIMESTAMP between ? and ?
+  order by this_.ID asc
+  -- 2026-01-03 08:00:00.000, 2026-01-03 09:00:00.000
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1103
+
+== filterByType: autoDeleteDeadline = 2026-06-01 00:00
+count: 2
+Proband in this order: 1001 1004
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  where this_.AUTO_DELETE_DEADLINE between ? and ?
+  -- 2026-06-01 00:00:00.000, 2026-06-01 01:00:00.000
+sql, executed 1x:
+  select this_.{18 columns}
+  from PROBAND this_
+  where this_.AUTO_DELETE_DEADLINE between ? and ?
+  order by this_.ID asc
+  -- 2026-06-01 00:00:00.000, 2026-06-01 01:00:00.000
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1104
+
+== filterByType: tagValues.tag.maxOccurrence = 1
+count: 0
+in this order: 
+row count: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_TAG_VALUE probandtag1_ on this_.ID=probandtag1_.PROBAND_FK
+  inner join PROBAND_TAG probandtag2_ on probandtag1_.TAG_FK=probandtag2_.ID
+  where probandtag2_.MAX_OCCURRENCE=?
+  -- 1
+sql, executed 1x:
+  select this_.{18 columns}, probandtag1_.{9 columns}, probandtag2_.{8 columns}
+  from PROBAND this_
+  inner join PROBAND_TAG_VALUE probandtag1_ on this_.ID=probandtag1_.PROBAND_FK
+  inner join PROBAND_TAG probandtag2_ on probandtag1_.TAG_FK=probandtag2_.ID
+  where probandtag2_.MAX_OCCURRENCE=?
+  order by this_.ID asc
+  -- 1
+
+== filterByType: moneyTransfers.amount = 50.3
+count: 1
+Proband in this order: 1002
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.PROBAND_FK
+  where moneytrans1_.AMOUNT=?
+  -- 50.3
+sql, executed 1x:
+  select this_.{18 columns}, moneytrans1_.{19 columns}
+  from PROBAND this_
+  inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.PROBAND_FK
+  where moneytrans1_.AMOUNT=?
+  order by this_.ID asc
+  -- 50.3
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1102
+
+== filterByType: inquiryValues.inquiry.field.minSelections = 1
+count: 4
+Proband in this order: 1001 1003 1005 1008
+row count: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.PROBAND_FK
+  inner join INQUIRY inquiryimp2_ on inquiryval1_.INQUIRY_FK=inquiryimp2_.ID
+  inner join INPUT_FIELD inputfield3_ on inquiryimp2_.FIELD_FK=inputfield3_.ID
+  where inputfield3_.MIN_SELECTIONS=?
+  -- 1
+sql, executed 1x:
+  select this_.{18 columns}, inquiryval1_.{8 columns}, inquiryimp2_.{23 columns}, inputfield3_.{46 columns}
+  from PROBAND this_
+  inner join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.PROBAND_FK
+  inner join INQUIRY inquiryimp2_ on inquiryval1_.INQUIRY_FK=inquiryimp2_.ID
+  inner join INPUT_FIELD inputfield3_ on inquiryimp2_.FIELD_FK=inputfield3_.ID
+  where inputfield3_.MIN_SELECTIONS=?
+  order by this_.ID asc
+  -- 1
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?)
+  -- 651, 654, 655, 656
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?)
+  -- 1101, 1103, 1105, 1108
+
+== filterByType: inquiryValues.inquiry.field.floatPreset = 1.5
+count: 4
+Proband in this order: 1001 1003 1005 1008
+row count: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.PROBAND_FK
+  inner join INQUIRY inquiryimp2_ on inquiryval1_.INQUIRY_FK=inquiryimp2_.ID
+  inner join INPUT_FIELD inputfield3_ on inquiryimp2_.FIELD_FK=inputfield3_.ID
+  where inputfield3_.FLOAT_PRESET=?
+  -- 1.5
+sql, executed 1x:
+  select this_.{18 columns}, inquiryval1_.{8 columns}, inquiryimp2_.{23 columns}, inputfield3_.{46 columns}
+  from PROBAND this_
+  inner join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.PROBAND_FK
+  inner join INQUIRY inquiryimp2_ on inquiryval1_.INQUIRY_FK=inquiryimp2_.ID
+  inner join INPUT_FIELD inputfield3_ on inquiryimp2_.FIELD_FK=inputfield3_.ID
+  where inputfield3_.FLOAT_PRESET=?
+  order by this_.ID asc
+  -- 1.5
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?, ?, ?)
+  -- 651, 654, 655, 656
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?)
+  -- 1101, 1103, 1105, 1108
+
+== filterByType: trialParticipations.trial.randomization = GROUP_COIN
+count: 6
+Proband in this order: 1001 1002 1003 1006 1007 1009
+row count: 6
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
+  inner join TRIAL trialimpl2_ on probandlis1_.TRIAL_FK=trialimpl2_.ID
+  where trialimpl2_.RANDOMIZATION=?
+  -- 'GROUP_COIN'
+sql, executed 1x:
+  select this_.{18 columns}, probandlis1_.{13 columns}, trialimpl2_.{32 columns}
+  from PROBAND this_
+  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
+  inner join TRIAL trialimpl2_ on probandlis1_.TRIAL_FK=trialimpl2_.ID
+  where trialimpl2_.RANDOMIZATION=?
+  order by this_.ID asc
+  -- 'GROUP_COIN'
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID in (?, ?, ?, ?, ?)
+  -- 1401, 1402, 1403, 1404, 1406
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1106, 1107
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1109
+
+== filterByType: trialParticipations.trial.blockingPeriod = MONTH
+count: 6
+Proband in this order: 1001 1002 1003 1006 1007 1009
+row count: 6
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
+  inner join TRIAL trialimpl2_ on probandlis1_.TRIAL_FK=trialimpl2_.ID
+  where trialimpl2_.BLOCKING_PERIOD=?
+  -- 'MONTH'
+sql, executed 1x:
+  select this_.{18 columns}, probandlis1_.{13 columns}, trialimpl2_.{32 columns}
+  from PROBAND this_
+  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
+  inner join TRIAL trialimpl2_ on probandlis1_.TRIAL_FK=trialimpl2_.ID
+  where trialimpl2_.BLOCKING_PERIOD=?
+  order by this_.ID asc
+  -- 'MONTH'
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID in (?, ?, ?, ?, ?)
+  -- 1401, 1402, 1403, 1404, 1406
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1106, 1107
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1109
+
+== filterByType: trialParticipations.trial.events.importance = LOW
+count: 6
+Proband in this order: 1001 1002 1003 1006 1007 1009
+row count: 6
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
+  inner join TRIAL trialimpl2_ on probandlis1_.TRIAL_FK=trialimpl2_.ID
+  inner join TIMELINE_EVENT timelineev3_ on trialimpl2_.ID=timelineev3_.TRIAL_FK
+  where timelineev3_.IMPORTANCE=?
+  -- 'LOW'
+sql, executed 1x:
+  select this_.{18 columns}, probandlis1_.{13 columns}, trialimpl2_.{32 columns}, timelineev3_.{18 columns}
+  from PROBAND this_
+  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
+  inner join TRIAL trialimpl2_ on probandlis1_.TRIAL_FK=trialimpl2_.ID
+  inner join TIMELINE_EVENT timelineev3_ on trialimpl2_.ID=timelineev3_.TRIAL_FK
+  where timelineev3_.IMPORTANCE=?
+  order by this_.ID asc
+  -- 'LOW'
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID in (?, ?, ?, ?, ?)
+  -- 1401, 1402, 1403, 1404, 1406
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1106, 1107
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1109
+
+== filterByType: trialParticipations.trial.visitScheduleItems.mode = STATIC
+count: 0
+in this order: 
+row count: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
+  inner join TRIAL trialimpl2_ on probandlis1_.TRIAL_FK=trialimpl2_.ID
+  inner join VISIT_SCHEDULE_ITEM visitsched3_ on trialimpl2_.ID=visitsched3_.TRIAL_FK
+  where visitsched3_.MODE=?
+  -- 'STATIC'
+sql, executed 1x:
+  select this_.{18 columns}, probandlis1_.{13 columns}, trialimpl2_.{32 columns}, visitsched3_.{18 columns}
+  from PROBAND this_
+  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
+  inner join TRIAL trialimpl2_ on probandlis1_.TRIAL_FK=trialimpl2_.ID
+  inner join VISIT_SCHEDULE_ITEM visitsched3_ on trialimpl2_.ID=visitsched3_.TRIAL_FK
+  where visitsched3_.MODE=?
+  order by this_.ID asc
+  -- 'STATIC'
+
+== filterByType: trialParticipations.trial.hyperlinks.category.module = TRIAL_HYPERLINK
+count: 0
+in this order: 
+row count: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
+  inner join TRIAL trialimpl2_ on probandlis1_.TRIAL_FK=trialimpl2_.ID
+  inner join HYPERLINK hyperlinki3_ on trialimpl2_.ID=hyperlinki3_.TRIAL_FK
+  inner join HYPERLINK_CATEGORY hyperlinkc4_ on hyperlinki3_.CATEGORY_FK=hyperlinkc4_.ID
+  where hyperlinkc4_.MODULE=?
+  -- 'TRIAL_HYPERLINK'
+sql, executed 1x:
+  select this_.{18 columns}, probandlis1_.{13 columns}, trialimpl2_.{32 columns}, hyperlinki3_.{13 columns}, hyperlinkc4_.{5 columns}
+  from PROBAND this_
+  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
+  inner join TRIAL trialimpl2_ on probandlis1_.TRIAL_FK=trialimpl2_.ID
+  inner join HYPERLINK hyperlinki3_ on trialimpl2_.ID=hyperlinki3_.TRIAL_FK
+  inner join HYPERLINK_CATEGORY hyperlinkc4_ on hyperlinki3_.CATEGORY_FK=hyperlinkc4_.ID
+  where hyperlinkc4_.MODULE=?
+  order by this_.ID asc
+  -- 'TRIAL_HYPERLINK'
+
+== filterByType: trialParticipations.trial.randomizationCodes.code = ABC
+count: 0
+in this order: 
+row count: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
+  inner join TRIAL trialimpl2_ on probandlis1_.TRIAL_FK=trialimpl2_.ID
+  inner join RANDOMIZATION_LIST_CODE randomizat3_ on trialimpl2_.ID=randomizat3_.TRIAL_FK
+  where randomizat3_.CODE=?
+  -- 'ABC'
+sql, executed 1x:
+  select this_.{18 columns}, probandlis1_.{13 columns}, trialimpl2_.{32 columns}, randomizat3_.{11 columns}
+  from PROBAND this_
+  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
+  inner join TRIAL trialimpl2_ on probandlis1_.TRIAL_FK=trialimpl2_.ID
+  inner join RANDOMIZATION_LIST_CODE randomizat3_ on trialimpl2_.ID=randomizat3_.TRIAL_FK
+  where randomizat3_.CODE=?
+  order by this_.ID asc
+  -- 'ABC'
+
+== filterByType: personParticulars.gender = MALE
+count: 3
+Proband in this order: 1006 1007 1008
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where probandcon1_.GENDER=?
+  -- 'MALE'
+sql, executed 1x:
+  select this_.{18 columns}, probandcon1_.{45 columns}
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where probandcon1_.GENDER=?
+  order by this_.ID asc
+  -- 'MALE'
+
+== filterByType: category.color = WHITE
+count: 10
+Proband in this order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+row count: 10
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_CATEGORY probandcat1_ on this_.CATEGORY_FK=probandcat1_.ID
+  where probandcat1_.COLOR=?
+  -- 'WHITE'
+sql, executed 1x:
+  select this_.{18 columns}, probandcat1_.{11 columns}
+  from PROBAND this_
+  inner join PROBAND_CATEGORY probandcat1_ on this_.CATEGORY_FK=probandcat1_.ID
+  where probandcat1_.COLOR=?
+  order by this_.ID asc
+  -- 'WHITE'
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+
+== filterByType: moneyTransfers.method = VOUCHER
+count: 1
+Proband in this order: 1002
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.PROBAND_FK
+  where moneytrans1_.METHOD=?
+  -- 'VOUCHER'
+sql, executed 1x:
+  select this_.{18 columns}, moneytrans1_.{19 columns}
+  from PROBAND this_
+  inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.PROBAND_FK
+  where moneytrans1_.METHOD=?
+  order by this_.ID asc
+  -- 'VOUCHER'
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1102
+
+== filterByType: modifiedUser.authMethod = LOCAL
+count: 10
+Proband in this order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+row count: 10
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join users userimpl1_ on this_.MODIFIED_USER_FK=userimpl1_.ID
+  where userimpl1_.AUTH_METHOD=?
+  -- 'LOCAL'
+sql, executed 1x:
+  select this_.{18 columns}, userimpl1_.{45 columns}
+  from PROBAND this_
+  inner join users userimpl1_ on this_.MODIFIED_USER_FK=userimpl1_.ID
+  where userimpl1_.AUTH_METHOD=?
+  order by this_.ID asc
+  -- 'LOCAL'
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID in (?, ?)
+  -- 111, 112
+sql, executed 2x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 111
+  -- 112
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+
+== filterByType: modifiedUser.passwords.otpType = TOTP
+count: 0
+in this order: 
+row count: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join users userimpl1_ on this_.MODIFIED_USER_FK=userimpl1_.ID
+  inner join PASSWORD passwordim2_ on userimpl1_.ID=passwordim2_.USER_FK
+  where passwordim2_.OTP_TYPE=?
+  -- 'TOTP'
+sql, executed 1x:
+  select this_.{18 columns}, userimpl1_.{45 columns}, passwordim2_.{40 columns}
+  from PROBAND this_
+  inner join users userimpl1_ on this_.MODIFIED_USER_FK=userimpl1_.ID
+  inner join PASSWORD passwordim2_ on userimpl1_.ID=passwordim2_.USER_FK
+  where passwordim2_.OTP_TYPE=?
+  order by this_.ID asc
+  -- 'TOTP'
+
+== filterByType: inquiryValues.inquiry.field.fieldType = SINGLE_LINE_TEXT
+count: 2
+Proband in this order: 1001 1002
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.PROBAND_FK
+  inner join INQUIRY inquiryimp2_ on inquiryval1_.INQUIRY_FK=inquiryimp2_.ID
+  inner join INPUT_FIELD inputfield3_ on inquiryimp2_.FIELD_FK=inputfield3_.ID
+  where inputfield3_.FIELD_TYPE=?
+  -- 'SINGLE_LINE_TEXT'
+sql, executed 1x:
+  select this_.{18 columns}, inquiryval1_.{8 columns}, inquiryimp2_.{23 columns}, inputfield3_.{46 columns}
+  from PROBAND this_
+  inner join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.PROBAND_FK
+  inner join INQUIRY inquiryimp2_ on inquiryval1_.INQUIRY_FK=inquiryimp2_.ID
+  inner join INPUT_FIELD inputfield3_ on inquiryimp2_.FIELD_FK=inputfield3_.ID
+  where inputfield3_.FIELD_TYPE=?
+  order by this_.ID asc
+  -- 'SINGLE_LINE_TEXT'
+sql, executed 1x:
+  select inputfield0_.{12 columns}
+  from INPUT_FIELD_VALUE inputfield0_
+  where inputfield0_.ID in (?, ?)
+  -- 652, 653
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1102
+
+== filterByType: journalEntries.category.module = TRIAL_JOURNAL
+count: 0
+in this order: 
+row count: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join JOURNAL_ENTRY journalent1_ on this_.ID=journalent1_.PROBAND_FK
+  inner join JOURNAL_CATEGORY journalcat2_ on journalent1_.CATEGORY_FK=journalcat2_.ID
+  where journalcat2_.MODULE=?
+  -- 'TRIAL_JOURNAL'
+sql, executed 1x:
+  select this_.{18 columns}, journalent1_.{27 columns}, journalcat2_.{8 columns}
+  from PROBAND this_
+  inner join JOURNAL_ENTRY journalent1_ on this_.ID=journalent1_.PROBAND_FK
+  inner join JOURNAL_CATEGORY journalcat2_ on journalent1_.CATEGORY_FK=journalcat2_.ID
+  where journalcat2_.MODULE=?
+  order by this_.ID asc
+  -- 'TRIAL_JOURNAL'
+
+== filterByType: files.module = TRIAL_DOCUMENT
+count: 0
+in this order: 
+row count: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join FILE fileimpl1_ on this_.ID=fileimpl1_.PROBAND_FK
+  where fileimpl1_.MODULE=?
+  -- 'TRIAL_DOCUMENT'
+sql, executed 1x:
+  select this_.{18 columns}, fileimpl1_.{34 columns}
+  from PROBAND this_
+  inner join FILE fileimpl1_ on this_.ID=fileimpl1_.PROBAND_FK
+  where fileimpl1_.MODULE=?
+  order by this_.ID asc
+  -- 'TRIAL_DOCUMENT'
+
+== filterByType: jobs.status = OK
+count: 0
+in this order: 
+row count: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join JOB jobimpl1_ on this_.ID=jobimpl1_.PROBAND_FK
+  where jobimpl1_.STATUS=?
+  -- 'OK'
+sql, executed 1x:
+  select this_.{18 columns}, jobimpl1_.{23 columns}
+  from PROBAND this_
+  inner join JOB jobimpl1_ on this_.ID=jobimpl1_.PROBAND_FK
+  where jobimpl1_.STATUS=?
+  order by this_.ID asc
+  -- 'OK'
+
+== filterByType: jobs.criteria.module = PROBAND_DB
+count: 0
+in this order: 
+row count: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join JOB jobimpl1_ on this_.ID=jobimpl1_.PROBAND_FK
+  inner join CRITERIA criteriaim2_ on jobimpl1_.CRITERIA_FK=criteriaim2_.ID
+  where criteriaim2_.MODULE=?
+  -- 'PROBAND_DB'
+sql, executed 1x:
+  select this_.{18 columns}, jobimpl1_.{23 columns}, criteriaim2_.{11 columns}
+  from PROBAND this_
+  inner join JOB jobimpl1_ on this_.ID=jobimpl1_.PROBAND_FK
+  inner join CRITERIA criteriaim2_ on jobimpl1_.CRITERIA_FK=criteriaim2_.ID
+  where criteriaim2_.MODULE=?
+  order by this_.ID asc
+  -- 'PROBAND_DB'
+
+== filterTwice: two filters
+count: 2
+Proband in this order: 1005 1004
+row count: 5
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where this_.PERSON=? and probandcon1_.GENDER=?
+  -- true, 'FEMALE'
+sql, executed 1x:
+  select this_.{18 columns}, probandcon1_.{45 columns}
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where this_.PERSON=? and probandcon1_.GENDER=?
+  order by this_.ID desc
+  limit ?
+  -- true, 'FEMALE', 2
+
+== filterTwice: two filters of an association
+count: 2
+Proband in this order: 1003 1001
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
+  inner join TRIAL trialimpl2_ on probandlis1_.TRIAL_FK=trialimpl2_.ID
+  inner join PROBAND_GROUP probandgro3_ on probandlis1_.GROUP_FK=probandgro3_.ID
+  where trialimpl2_.ID=? and probandgro3_.TOKEN ilike ?
+  -- 321, '%a%'
+sql, executed 1x:
+  select this_.{18 columns}, probandlis1_.{13 columns}, trialimpl2_.{32 columns}, probandgro3_.{9 columns}
+  from PROBAND this_
+  inner join PROBAND_LIST_ENTRY probandlis1_ on this_.ID=probandlis1_.PROBAND_FK
+  inner join TRIAL trialimpl2_ on probandlis1_.TRIAL_FK=trialimpl2_.ID
+  inner join PROBAND_GROUP probandgro3_ on probandlis1_.GROUP_FK=probandgro3_.ID
+  where trialimpl2_.ID=? and probandgro3_.TOKEN ilike ?
+  order by this_.ID desc
+  -- 321, '%a%'
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID in (?, ?)
+  -- 1403, 1401
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1103, 1101
+
+== identityLecturer: no identity, department
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where this_.DEPARTMENT_FK=?
+  -- 102
+
+== identityLecturer: lecturer, department
+count: 16
+Course in any order: 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  -- 121, 'COURSE_MASTER_ALL_DEPARTMENTS', 'COURSE_MASTER_USER_DEPARTMENT', 'COURSE_MASTER_IDENTITY_DEPARTMENT', 'COURSE_MASTER_LECTURER', 'COURSE_DETAIL_ALL_DEPARTMENTS', 'COURSE_DETAIL_USER_DEPARTMENT', 'COURSE_DETAIL_IDENTITY_DEPARTMENT', 'COURSE_DETAIL_LECTURER', 'COURSE_VIEW_ALL_DEPARTMENTS', 'COURSE_VIEW_USER_DEPARTMENT', 'COURSE_VIEW_IDENTITY_DEPARTMENT', 'COURSE_VIEW_LECTURER', true
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where (this_.DEPARTMENT_FK=? or exists (select this_.ID as y0_
+  from LECTURER this_
+  where this_.STAFF_FK=? and this_.COURSE_FK=this_.COURSE_FK))
+  -- 102, 142
+
+== identityTeamMember: no identity, no department
+count: 2
+Trial in any order: 321 322
+sql, executed 1x:
+  select this_.{32 columns}
+  from TRIAL this_
+
+== identityTeamMember: no identity, department
+count: 1
+Trial in any order: 322
+sql, executed 1x:
+  select this_.{32 columns}
+  from TRIAL this_
+  where this_.DEPARTMENT_FK=?
+  -- 102
+
+== identityTeamMember: team member, department
+count: 2
+Trial in any order: 321 322
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  -- 121, 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_USER_DEPARTMENT', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_SIGNUP', true
+sql, executed 1x:
+  select this_.{32 columns}
+  from TRIAL this_
+  where (this_.DEPARTMENT_FK=? or exists (select this_.ID as y0_
+  from TEAM_MEMBER this_
+  where this_.STAFF_FK=? and this_.TRIAL_FK=this_.TRIAL_FK and this_.ACCESS=?))
+  -- 102, 142, true
+
+== page: first
+count: 3
+Proband in this order: 1001 1002 1003
+row count: 10
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+sql, executed 1x:
+  select this_.{18 columns}
+  from PROBAND this_
+  order by this_.ID asc
+  limit ?
+  -- 3
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?)
+  -- 1101, 1102, 1103
+
+== page: last, not full
+count: 2
+Proband in this order: 1009 1010
+row count: 10
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+sql, executed 1x:
+  select this_.{18 columns}
+  from PROBAND this_
+  order by this_.ID asc
+  limit ?
+  offset ?
+  -- 4, 8
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+
+== page: after the last
+count: 0
+in this order: 
+row count: 10
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+sql, executed 1x:
+  select this_.{18 columns}
+  from PROBAND this_
+  order by this_.ID asc
+  limit ?
+  offset ?
+  -- 5, 20
+
+== page: size only
+count: 2
+Proband in this order: 1001 1002
+row count: 10
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+sql, executed 1x:
+  select this_.{18 columns}
+  from PROBAND this_
+  order by this_.ID asc
+  limit ?
+  -- 2
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1102
+
+== page: first row only
+count: 3
+Proband in this order: 1008 1009 1010
+row count: 10
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+sql, executed 1x:
+  select this_.{18 columns}
+  from PROBAND this_
+  order by this_.ID asc
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+
+== page: without row count
+count: 3
+Proband in this order: 1001 1002 1003
+sql, executed 1x:
+  select this_.{18 columns}
+  from PROBAND this_
+  order by this_.ID asc
+  limit ?
+  -- 3
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?)
+  -- 1101, 1102, 1103
+
+== pageOfReminders: no page
+count: 3
+TimelineEvent in any order: 901 902 903
+sql, executed 1x:
+  select this_.{18 columns}
+  from TIMELINE_EVENT this_
+  where this_.TRIAL_FK=? and this_.DISMISSED=?
+  -- 321, false
+
+== pageOfReminders: sort only
+count: 3
+TimelineEvent in this order: 903 902 901
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from TIMELINE_EVENT this_
+  where this_.TRIAL_FK=? and this_.DISMISSED=?
+  -- 321, false
+sql, executed 1x:
+  select this_.{18 columns}
+  from TIMELINE_EVENT this_
+  where this_.TRIAL_FK=? and this_.DISMISSED=?
+  order by this_.ID desc
+  -- 321, false
+
+== pageOfReminders: second page
+count: 1
+TimelineEvent in this order: 902
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from TIMELINE_EVENT this_
+  inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
+  inner join TEAM_MEMBER teammember2_ on trialimpl1_.ID=teammember2_.TRIAL_FK
+  where this_.TRIAL_FK=? and teammember2_.STAFF_FK=? and this_.DISMISSED=?
+  -- 321, 142, false
+sql, executed 1x:
+  select this_.{18 columns}, trialimpl1_.{32 columns}, teammember2_.{19 columns}
+  from TIMELINE_EVENT this_
+  inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
+  inner join TEAM_MEMBER teammember2_ on trialimpl1_.ID=teammember2_.TRIAL_FK
+  where this_.TRIAL_FK=? and teammember2_.STAFF_FK=? and this_.DISMISSED=?
+  order by this_.ID asc
+  -- 321, 142, false
+
+== pageOfReminders: after the last
+count: 0
+in this order: 
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from TIMELINE_EVENT this_
+  where this_.TRIAL_FK=? and this_.DISMISSED=?
+  -- 321, false
+sql, executed 1x:
+  select this_.{18 columns}
+  from TIMELINE_EVENT this_
+  where this_.TRIAL_FK=? and this_.DISMISSED=?
+  order by this_.ID asc
+  -- 321, false
+
+== pageOfReminders: notify off
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{18 columns}
+  from TIMELINE_EVENT this_
+  where this_.TRIAL_FK=? and this_.DISMISSED=?
+  -- 321, false
+
+== sort: property
+count: 4
+Proband in this order: 1010 1009 1008 1007
+row count: 10
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+sql, executed 1x:
+  select this_.{18 columns}
+  from PROBAND this_
+  order by this_.RATING asc
+  limit ?
+  -- 4
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1110, 1109
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1108, 1107
+
+== sort: property descending
+count: 4
+Proband in this order: 1001 1002 1003 1004
+row count: 10
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+sql, executed 1x:
+  select this_.{18 columns}
+  from PROBAND this_
+  order by this_.RATING desc
+  limit ?
+  -- 4
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104
+
+== sort: property of an association
+count: 10
+Proband in this order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+row count: 10
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+sql, executed 1x:
+  select this_.{18 columns}, probandcon1_.{45 columns}
+  from PROBAND this_
+  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  order by probandcon1_.ID asc
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+
+== sort: sorted and filtered by the same association
+count: 3
+Proband in this order: 1008 1007 1006
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where probandcon1_.ALIAS ilike ?
+  -- '%p-%'
+sql, executed 1x:
+  select this_.{18 columns}, probandcon1_.{45 columns}
+  from PROBAND this_
+  inner join PROBAND_CONTACT_PARTICULARS probandcon1_ on this_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where probandcon1_.ALIAS ilike ?
+  order by probandcon1_.ALIAS desc
+  -- '%p-%'
+
+== sort: no such property
+error: IllegalArgumentException
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND this_
+
+== sortByTranslation: section
+count: 3
+ECRFField in this order: 891 892 893
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf_field this_
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  where this_.TRIAL_FK=? and this_.ECRF_FK=?
+  -- 321, 881
+sql, executed 1x:
+  select this_.{24 columns}, ecrf0x1_.{18 columns}
+  from ecrf_field this_
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  where this_.TRIAL_FK=? and this_.ECRF_FK=?
+  order by this_.SECTION asc, this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+  -- 321, 881
+
+== sortByTranslation: section translated
+count: 3
+ECRFField in this order: 893 891 892
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf_field this_
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  where this_.TRIAL_FK=? and this_.ECRF_FK=?
+  -- 321, 881
+sql, executed 1x:
+  select this_.{24 columns}, ecrf0x1_.{18 columns}
+  from ecrf_field this_
+  inner join ecrf ecrf0x1_ on this_.ECRF_FK=ecrf0x1_.ID
+  where this_.TRIAL_FK=? and this_.ECRF_FK=?
+  order by case this_.SECTION when 'section 2' then 'Anamnesis' when 'section 1' then 'Vital signs' else this_.SECTION end asc, this_.TRIAL_FK asc, ecrf0x1_.NAME asc, ecrf0x1_.REVISION asc, this_.SECTION asc, this_.POSITION asc
+  -- 321, 881
+
+== sortByTranslation: category translated, descending
+count: 3
+Inquiry in this order: 602 603 601
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  where this_.TRIAL_FK=?
+  -- 321
+sql, executed 1x:
+  select this_.{23 columns}
+  from INQUIRY this_
+  where this_.TRIAL_FK=?
+  order by case this_.CATEGORY when 'category 2' then 'Anamnesis' when 'category 1' then 'Vital signs' else this_.CATEGORY end desc, this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
+  -- 321
+
+== startOptionalInterval: from, to
+count: 9
+Course in any order: 832 833 834 836 837 838 842 843 847
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where ((this_.START is null and (this_.STOP>=? and this_.STOP<=?)) or (this_.START is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?))))
+  -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000
+
+== startOptionalInterval: from
+count: 14
+Course in any order: 832 833 834 835 836 837 838 842 843 844 845 846 847 848
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where ((this_.START is null and this_.STOP>=?) or (this_.START is not null and (this_.START>=? or this_.STOP>=?)))
+  -- 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000
+
+== startOptionalInterval: to
+count: 11
+Course in any order: 831 832 833 834 836 837 838 841 842 843 847
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where ((this_.START is null and this_.STOP<=?) or (this_.START is not null and (this_.START<=? or this_.STOP<=?)))
+  -- 2026-06-20 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-20 00:00:00.000
+
+== startOptionalInterval: no interval
+count: 16
+Course in any order: 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+
+== startOptionalInterval: to before from
+error: IllegalArgumentException
+
+== stopOpenInterval: from, to
+count: 5
+StaffStatusEntry in any order: 812 813 814 816 819
+sql, executed 1x:
+  select this_.{9 columns}
+  from STAFF_STATUS_ENTRY this_
+  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or ((this_.START<=? and this_.STOP>=?) or (this_.START<=? and this_.STOP is null))) and this_.STAFF_FK=?
+  -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 141
+
+== stopOpenInterval: from
+count: 7
+StaffStatusEntry in any order: 812 813 814 815 816 818 819
+sql, executed 1x:
+  select this_.{9 columns}
+  from STAFF_STATUS_ENTRY this_
+  where ((this_.START>=? or this_.STOP>?) or (this_.START<=? and this_.STOP is null)) and this_.STAFF_FK=?
+  -- 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000, 141
+
+== stopOpenInterval: to
+count: 7
+StaffStatusEntry in any order: 811 812 813 814 816 817 819
+sql, executed 1x:
+  select this_.{9 columns}
+  from STAFF_STATUS_ENTRY this_
+  where this_.START<? and this_.STAFF_FK=?
+  -- 2026-06-20 00:00:00.000, 141
+
+== stopOpenInterval: no interval
+count: 9
+StaffStatusEntry in any order: 811 812 813 814 815 816 817 818 819
+sql, executed 1x:
+  select this_.{9 columns}
+  from STAFF_STATUS_ENTRY this_
+  where this_.STAFF_FK=?
+  -- 141
+
+== stopOpenInterval: to before from
+error: IllegalArgumentException
+
+== stopOptionalInterval: from, to
+count: 7
+Diagnosis in any order: 852 853 854 856 857 858 859
+sql, executed 1x:
+  select this_.{11 columns}
+  from DIAGNOSIS this_
+  where this_.START is not null and ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and this_.PROBAND_FK=?
+  -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 1001
+
+== stopOptionalInterval: from
+count: 8
+Diagnosis in any order: 852 853 854 855 856 857 858 859
+sql, executed 1x:
+  select this_.{11 columns}
+  from DIAGNOSIS this_
+  where this_.START is not null and ((this_.STOP is null and this_.START>=?) or (this_.STOP is not null and (this_.START>=? or this_.STOP>=?))) and this_.PROBAND_FK=?
+  -- 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000, 1001
+
+== stopOptionalInterval: to before from
+error: IllegalArgumentException
+

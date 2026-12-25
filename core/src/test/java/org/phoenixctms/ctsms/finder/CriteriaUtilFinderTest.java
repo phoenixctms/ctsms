@@ -6,6 +6,8 @@ package org.phoenixctms.ctsms.finder;
 import static org.phoenixctms.ctsms.finder.FinderDataset.*;
 
 import java.sql.Timestamp;
+import java.util.List;
+import java.util.TreeSet;
 
 import org.phoenixctms.ctsms.domain.CourseDao;
 import org.phoenixctms.ctsms.domain.DepartmentDao;
@@ -15,12 +17,14 @@ import org.phoenixctms.ctsms.domain.ECRFFieldDao;
 import org.phoenixctms.ctsms.domain.InputFieldDao;
 import org.phoenixctms.ctsms.domain.InquiryDao;
 import org.phoenixctms.ctsms.domain.JournalEntryDao;
+import org.phoenixctms.ctsms.domain.PasswordDao;
 import org.phoenixctms.ctsms.domain.ProbandDao;
 import org.phoenixctms.ctsms.domain.ProbandListEntryDao;
 import org.phoenixctms.ctsms.domain.StaffStatusEntryDao;
 import org.phoenixctms.ctsms.domain.TimelineEventDao;
 import org.phoenixctms.ctsms.domain.TrialDao;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
+import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.testng.annotations.Test;
 
@@ -107,6 +111,7 @@ public class CriteriaUtilFinderTest extends FinderTestBase {
 
 	@Test
 	public void filterBySearchHash() throws Exception {
+		callFiltered("personParticulars.firstNameHash", "Anna");
 		callFiltered("personParticulars.firstNameHash", "anna");
 		callFiltered("personParticulars.lastNameHash", "Muster");
 		callFiltered("personParticulars.lastNameHash", "P-002");
@@ -270,15 +275,58 @@ public class CriteriaUtilFinderTest extends FinderTestBase {
 		TrialDao dao = getDao(TrialDao.class);
 		call("no identity, no department", null, psf -> dao.findByDepartmentPayoffs(null, null, psf));
 		call("no identity, department", null, psf -> dao.findByDepartmentPayoffs(DEPARTMENT_B, null, psf));
-		setIdentity(STAFF_2);
+		setUser(USER_A, STAFF_2);
+		call("team member, no department", null, psf -> dao.findByDepartmentPayoffs(null, null, psf));
 		call("team member, department", null, psf -> dao.findByDepartmentPayoffs(DEPARTMENT_B, null, psf));
+		setUser(USER_B, STAFF_2);
+		call("only as team member, department", null, psf -> dao.findByDepartmentPayoffs(DEPARTMENT_B, null, psf));
 	}
 
 	@Test
 	public void identityLecturer() throws Exception {
 		CourseDao dao = getDao(CourseDao.class);
 		call("no identity, department", () -> dao.findByDepartmentCategoryInterval(DEPARTMENT_B, null, null, null));
-		setIdentity(STAFF_2);
-		call("lecturer, department", () -> dao.findByDepartmentCategoryInterval(DEPARTMENT_B, null, null, null));
+		setUser(USER_A, STAFF_2);
+		call("lecturer, department", () -> dao.findByDepartmentCategoryInterval(DEPARTMENT_A, null, null, null));
+		setUser(USER_B, STAFF_2);
+		call("only as lecturer, department", () -> dao.findByDepartmentCategoryInterval(DEPARTMENT_A, null, null, null));
+	}
+
+	@Test
+	public void visibleId() throws Exception {
+		DepartmentDao dao = getDao(DepartmentDao.class);
+		call("all", () -> dao.findByVisibleId(null, null));
+		call("visible", () -> dao.findByVisibleId(true, null));
+		call("visible or id", () -> dao.findByVisibleId(true, DEPARTMENT_B));
+		call("id", () -> dao.findByVisibleId(null, DEPARTMENT_B));
+	}
+
+	@Test
+	public void events() throws Exception {
+		TimelineEventDao dao = getDao(TimelineEventDao.class);
+		call("from, to", () -> dao.findByTrialDepartmentMemberInterval(TRIAL_1, null, null, null, null, FROM, TO));
+		call("notify", () -> dao.findByTrialDepartmentMemberInterval(TRIAL_1, null, null, true, null, FROM, Timestamp.valueOf("2026-06-30 00:00:00")));
+		call("no notify", () -> dao.findByTrialDepartmentMemberInterval(TRIAL_1, null, null, false, null, FROM, TO));
+		call("team member", () -> dao.findByTrialDepartmentMemberInterval(TRIAL_1, null, STAFF_2, null, null, FROM, TO));
+	}
+
+	// the newest password of a user, a month valid
+	@Test
+	public void expirations() throws Exception {
+		PasswordDao dao = getDao(PasswordDao.class);
+		Timestamp today = Timestamp.valueOf("2026-05-10 00:00:00");
+		call("already passed too", null, psf -> dao.findExpiring(today, null, null, VariablePeriod.MONTH, null, null, true, psf));
+		call("not passed yet", null, psf -> dao.findExpiring(today, null, null, VariablePeriod.MONTH, null, null, false, psf));
+		call("notify", psf(0, 5, "id", true), psf -> dao.findExpiring(today, null, null, VariablePeriod.MONTH, null, true, true, psf));
+		call("no notify", null, psf -> dao.findExpiring(today, null, null, VariablePeriod.MONTH, null, false, true, psf));
+	}
+
+	@Test
+	public void autocompleteByTranslation() throws Exception {
+		call("eCRF fields, title and section", () -> getDao(ECRFFieldDao.class).findAllSorted("pressure", null));
+		call("eCRF fields, section", () -> getDao(ECRFFieldDao.class).findAllSorted("anamnesis", null));
+		call("eCRF fields, limit", () -> getDao(ECRFFieldDao.class).findAllSorted("", 2));
+		call("inquiries, no limit", () -> getDao(InquiryDao.class).findAllSorted("vital", -1));
+		call("keys of eCRF fields", () -> getDao(ECRFFieldDao.class).findByL10nKeys(new TreeSet<String>(List.of("title 891", "section 2"))));
 	}
 }

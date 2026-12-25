@@ -55,6 +55,7 @@ public abstract class FinderTestBase implements IHookable {
 	private FinderSnapshot expected;
 	private FinderSnapshot actual;
 	private String finder;
+	private long userId;
 	private Long identityId;
 	private ArrayList<String> differences;
 
@@ -140,7 +141,7 @@ public abstract class FinderTestBase implements IHookable {
 	@Override
 	public void run(IHookCallBack callBack, ITestResult testResult) {
 		finder = testResult.getMethod().getMethodName();
-		identityId = null;
+		setUser(FinderDataset.USER_A, null);
 		differences = new ArrayList<String>();
 		callBack.runTestMethod(testResult);
 		if (testResult.getThrowable() == null && !RECORD) {
@@ -156,9 +157,10 @@ public abstract class FinderTestBase implements IHookable {
 	}
 
 	/**
-	 * The user of the following calls of the test method is this person.
+	 * The user of the following calls of the test method, and the person this user is (or null). By default it is user A, who is nobody.
 	 */
-	protected void setIdentity(Long staffId) {
+	protected void setUser(long userId, Long staffId) {
+		this.userId = userId;
 		identityId = staffId;
 	}
 
@@ -239,6 +241,7 @@ public abstract class FinderTestBase implements IHookable {
 		SessionFactory sessionFactory = getContext().getBean("sessionFactory", SessionFactory.class);
 		sessionFactory.getCache().evictEntityRegions();
 		sessionFactory.getCache().evictCollectionRegions();
+		sessionFactory.getCache().evictDefaultQueryRegion();
 		sessionFactory.getCache().evictQueryRegions();
 	}
 
@@ -249,8 +252,8 @@ public abstract class FinderTestBase implements IHookable {
 		Department department = Department.Factory.newInstance();
 		department.setId(FinderDataset.DEPARTMENT_A);
 		User user = User.Factory.newInstance();
-		user.setId(FinderDataset.USER_A);
-		user.setName("user_a");
+		user.setId(userId);
+		user.setName("user_" + userId);
 		user.setDepartment(department);
 		if (identityId != null) {
 			Staff identity = Staff.Factory.newInstance();
@@ -258,7 +261,7 @@ public abstract class FinderTestBase implements IHookable {
 			user.setIdentity(identity);
 		}
 		UserInheritedVO inheritedUser = new UserInheritedVO();
-		inheritedUser.setId(FinderDataset.USER_A);
+		inheritedUser.setId(userId);
 		inheritedUser.setLocale("en");
 		inheritedUser.setTimeZone("UTC");
 		inheritedUser.setDecimalSeparator(".");

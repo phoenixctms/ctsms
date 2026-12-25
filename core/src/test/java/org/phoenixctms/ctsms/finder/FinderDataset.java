@@ -91,6 +91,11 @@ final class FinderDataset {
 		db.insert("department", DEPARTMENT_B, "name_l10n_key", "department_b", "visible", false);
 		insertUser(db, USER_A, 111, "user_a", DEPARTMENT_A);
 		insertUser(db, USER_B, 112, "user_b", DEPARTMENT_B);
+		insertPassword(db, 161, USER_A, "2026-04-01", true);
+		insertPassword(db, 162, USER_A, "2026-04-02", true);
+		insertPassword(db, 163, USER_B, "2026-04-20", false);
+		db.insert("user_permission_profile", 171, "profile", "TRIAL_MASTER_TEAM_MEMBER", "active", true, "user_fk", USER_B);
+		db.insert("user_permission_profile", 172, "profile", "COURSE_MASTER_LECTURER", "active", true, "user_fk", USER_B);
 		db.insert("staff_category", STAFF_CATEGORY, "color", "WHITE", "person", true);
 		insertStaff(db, STAFF_1, 151, "Doris", "Huber", DEPARTMENT_A);
 		insertStaff(db, STAFF_2, 152, "Emil", "Maier", DEPARTMENT_B);
@@ -99,6 +104,10 @@ final class FinderDataset {
 	private static void insertUser(FinderDatasetWriter db, long id, long keyPairId, String name, long departmentId) throws Exception {
 		db.insert("key_pair", keyPairId, "algorithm", "RSA_3072", "owner_fk", id);
 		db.insert("users", id, "name", name, "locale", "en", "time_zone", "UTC", "auth_method", "LOCAL", "department_fk", departmentId, "key_pair_fk", keyPairId);
+	}
+
+	private static void insertPassword(FinderDatasetWriter db, long id, long userId, String date, boolean prolongable) throws Exception {
+		db.insert("password", id, "user_fk", userId, "timestamp", Timestamp.valueOf(date + " 00:00:00"), "expires", true, "prolongable", prolongable, "validity_period", "MONTH");
 	}
 
 	private static void insertStaff(FinderDatasetWriter db, long id, long particularsId, String firstName, String lastName, long departmentId) throws Exception {
