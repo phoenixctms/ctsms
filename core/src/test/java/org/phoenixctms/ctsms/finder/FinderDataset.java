@@ -1120,8 +1120,8 @@ final class FinderDataset {
 		insertNotificationRecipient(db, 5325, 5313, STAFF_1, "sent", true);
 		insertNotificationRecipient(db, 5326, 5314, STAFF_1);
 		insertNotificationRecipient(db, 5327, 5315, STAFF_2, "dropped", true);
-		insertNotificationRecipient(db, 8381, 5315, STAFF_3, "times_processed", 9);
-		insertNotificationRecipient(db, 8382, 5315, STAFF_ORGANISATION, "times_processed", 10);
+		insertNotificationRecipient(db, 8381, 5312, STAFF_3, "times_processed", 9);
+		insertNotificationRecipient(db, 8382, 5312, STAFF_ORGANISATION, "times_processed", 10);
 	}
 
 	private static void insertNotification(FinderDatasetWriter db, long id, long typeId, String date, String subject, Object... values) throws Exception {
@@ -1367,7 +1367,7 @@ final class FinderDataset {
 		linkCourseRenewals(db, COURSE_EXPIRING_RENEWED, COURSE_SELF_REGISTRATION);
 		db.insert("course_participation_status_type", PARTICIPATION_REGISTERED, "color", "WHITE", "user_self_registration_initial", true, "admin_initial", true, "relevant_for_course_appointments", true);
 		db.insert("course_participation_status_type", PARTICIPATION_PASSED, "color", "WHITE", "pass", true, "relevant_for_course_appointments", true);
-		db.insert("course_participation_status_type", PARTICIPATION_CANCELLED, "color", "WHITE", "admin_self_registration_initial", true, "user_initial", true, "cancel", true);
+		db.insert("course_participation_status_type", PARTICIPATION_CANCELLED, "color", "WHITE", "cancel", true);
 		db.insert("cv_section", CV_SECTION, "position", 1, "visible", true);
 		db.insert("cv_section", 6172, "position", 2, "visible", true);
 		db.insert("training_record_section", TRAINING_RECORD_SECTION, "position", 1, "visible", true);
@@ -1682,6 +1682,8 @@ final class FinderDataset {
 		linkMassMailStatusTransition(db, MASS_MAIL_STATUS_DRAFT, 5403);
 		linkMassMailStatusTransition(db, MASS_MAIL_STATUS_DRAFT, MASS_MAIL_STATUS_DRAFT);
 		linkMassMailStatusTransition(db, MASS_MAIL_STATUS_DRAFT, 5402);
+		// not on the cancelled status, which would then count as a valid participation:
+		db.insert("course_participation_status_type", 8247, "color", "WHITE", "admin_self_registration_initial", true, "user_initial", true);
 		linkParticipationTransition(db, "admin", PARTICIPATION_REGISTERED, PARTICIPATION_PASSED, PARTICIPATION_REGISTERED, PARTICIPATION_CANCELLED);
 		linkParticipationTransition(db, "admin_self_registration", PARTICIPATION_REGISTERED, PARTICIPATION_PASSED, PARTICIPATION_REGISTERED);
 		linkParticipationTransition(db, "user", PARTICIPATION_REGISTERED, PARTICIPATION_REGISTERED);

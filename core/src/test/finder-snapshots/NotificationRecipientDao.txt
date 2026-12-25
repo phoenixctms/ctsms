@@ -20,8 +20,8 @@ sql, executed 1x:
   -- false, true, false, false, 10, 1
 
 == findPending: notification
-count: 1
-NotificationRecipient in any order: 5323
+count: 2
+NotificationRecipient in any order: 5323 8381
 sql, executed 1x:
   select this_.{8 columns}, notificati1_.{26 columns}, notificati2_.{9 columns}
   from NOTIFICATION_RECIPIENT this_
