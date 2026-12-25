@@ -58,6 +58,7 @@ public abstract class FinderTestBase implements IHookable {
 	private long userId;
 	private Long identityId;
 	private ArrayList<String> differences;
+	private Set<String> completedFinders;
 
 	private static synchronized ClassPathXmlApplicationContext getContext() throws Exception {
 		if (context == null) {
@@ -89,6 +90,7 @@ public abstract class FinderTestBase implements IHookable {
 		getContext();
 		expected = FinderSnapshot.read(getSnapshotFile("src/test/finder-snapshots"));
 		actual = new FinderSnapshot();
+		completedFinders = new TreeSet<String>();
 	}
 
 	@AfterClass(alwaysRun = true)
@@ -99,14 +101,14 @@ public abstract class FinderTestBase implements IHookable {
 		// to look at the differences with a diff tool:
 		actual.write(getSnapshotFile("target/finder-snapshots"));
 		if (RECORD) {
-			// only some of the test methods may have run:
+			// only some of the test methods may have run, and a failed one leaves its part of the snapshot as it is:
 			Set<String> declared = getDeclaredFinders();
 			for (String name : new ArrayList<String>(expected.getFinders())) {
-				if (!declared.contains(name) || actual.getFinders().contains(name)) {
+				if (!declared.contains(name) || completedFinders.contains(name)) {
 					expected.remove(name);
 				}
 			}
-			for (String name : actual.getFinders()) {
+			for (String name : completedFinders) {
 				actual.getCalls(name).forEach((call, lines) -> expected.put(name, call, lines));
 			}
 			expected.write(getSnapshotFile("src/test/finder-snapshots"));
@@ -144,6 +146,9 @@ public abstract class FinderTestBase implements IHookable {
 		setUser(FinderDataset.USER_A, null);
 		differences = new ArrayList<String>();
 		callBack.runTestMethod(testResult);
+		if (testResult.getThrowable() == null) {
+			completedFinders.add(finder);
+		}
 		if (testResult.getThrowable() == null && !RECORD) {
 			for (String call : expected.getCalls(finder).keySet()) {
 				if (actual.get(finder, call) == null) {

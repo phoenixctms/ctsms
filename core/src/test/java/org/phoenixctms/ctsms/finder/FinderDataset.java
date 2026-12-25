@@ -137,7 +137,7 @@ final class FinderDataset {
 		insertGroup(db, GROUP_1A, TRIAL_1, "A", "Arm A", true);
 		insertGroup(db, 402, TRIAL_1, "B", "Arm B", true);
 		insertGroup(db, 403, TRIAL_1, "C", "Control 100%", false);
-		insertGroup(db, 404, TRIAL_2, "A", "Arm A", false);
+		insertGroup(db, 404, TRIAL_2, "D", "Arm A", false);
 	}
 
 	private static void insertTrial(FinderDatasetWriter db, long id, String name, long departmentId, Object... values) throws Exception {

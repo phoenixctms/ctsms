@@ -170,8 +170,11 @@ final class FinderCallFormat {
 			return formatDate((Date) value);
 		} else if (value != null && value.getClass().isArray()) {
 			return value.getClass().getComponentType().getSimpleName() + "[" + Array.getLength(value) + "]";
+		} else if (value == null || value instanceof Number || value instanceof Boolean) {
+			return String.valueOf(value);
 		}
-		return String.valueOf(value);
+		// its toString may differ from run to run
+		throw new IllegalArgumentException("no format for " + value.getClass().getName());
 	}
 
 	private static String formatDate(Date value) {

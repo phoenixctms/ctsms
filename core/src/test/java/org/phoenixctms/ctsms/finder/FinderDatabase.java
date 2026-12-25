@@ -23,9 +23,20 @@ public final class FinderDatabase {
 	private static final String USERNAME = System.getProperty("ctsms.finder.username", "ctsms_daotest");
 	private static final String PASSWORD = System.getProperty("ctsms.finder.password", "ctsms_daotest");
 	// the schema of the database is dropped, so its name has to say that it is one for these tests:
+	private static final long LOCK_ID = 7238461;
 	private static final String REQUIRED_NAME_SUFFIX = "_daotest";
 
+	// keeps the lock until destroy()
+	private Connection lockConnection;
+
 	public void create() throws Exception {
+		lockConnection = DriverManager.getConnection(URL, USERNAME, PASSWORD);
+		try (Statement statement = lockConnection.createStatement(); ResultSet row = statement.executeQuery("select pg_try_advisory_lock(" + LOCK_ID + ")")) {
+			row.next();
+			if (!row.getBoolean(1)) {
+				throw new IllegalStateException("another run of the finder tests uses this database, " + URL);
+			}
+		}
 		try (Connection connection = DriverManager.getConnection(URL, USERNAME, PASSWORD); Statement statement = connection.createStatement()) {
 			checkDatabase(statement);
 			ArrayList<String> tables = new ArrayList<String>();
@@ -40,12 +51,20 @@ public final class FinderDatabase {
 			statement.execute("create schema public");
 			statement.execute(String.join(";", tables));
 			// users and key pairs refer to each other, so the foreign keys follow the rows (and check them):
-			FinderDataset.insert(new FinderDatasetWriter(connection));
+			FinderDatasetWriter rows = new FinderDatasetWriter(connection);
+			FinderDataset.insert(rows);
+			rows.flush(Boolean.getBoolean("ctsms.finder.reversed"));
 			statement.execute(String.join(";", foreignKeys));
 			connection.commit();
 			connection.setAutoCommit(true);
 			// the plans must not depend on whether autovacuum was here already:
 			statement.execute("analyze");
+		}
+	}
+
+	public void destroy() throws SQLException {
+		if (lockConnection != null) {
+			lockConnection.close();
 		}
 	}
 

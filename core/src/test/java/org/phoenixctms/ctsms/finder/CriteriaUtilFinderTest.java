@@ -9,6 +9,7 @@ import java.sql.Timestamp;
 import java.util.List;
 import java.util.TreeSet;
 
+import org.phoenixctms.ctsms.domain.BankAccountDao;
 import org.phoenixctms.ctsms.domain.CourseDao;
 import org.phoenixctms.ctsms.domain.DepartmentDao;
 import org.phoenixctms.ctsms.domain.DiagnosisDao;
@@ -61,7 +62,7 @@ public class CriteriaUtilFinderTest extends FinderTestBase {
 		callProbands("property", psf(0, 4, "rating", true));
 		callProbands("property descending", psf(0, 4, "rating", false));
 		// probands without particulars of a person stay in the list:
-		callProbands("property of an association", psf(null, null, "personParticulars.id", true));
+		call("property of an association", psf(null, null, "personParticulars.id", true), psf -> getDao(ProbandDao.class).findByIdDepartment(null, DEPARTMENT_A, psf));
 		callProbands("sorted and filtered by the same association", psf(null, null, "personParticulars.alias", false, "personParticulars.alias", "p-"));
 		callFails("no such property", IllegalArgumentException.class, () -> getDao(ProbandDao.class).findByIdDepartment(null, null, psf(null, null, "nothing", true)));
 	}
@@ -175,8 +176,9 @@ public class CriteriaUtilFinderTest extends FinderTestBase {
 		callListEntries("filter, sort by property", psf(1, 2, "position", false, "proband.person", "true"));
 		callListEntries("filter and sort by the same association", psf(null, null, "proband.rating", true, "proband.person", "true"));
 		callListEntries("filter and sort by the same property", psf(null, null, "proband.rating", false, "proband.rating", "998"));
-		callListEntries("filter by the id of the sort association", psf(null, null, "proband.department", true, "proband.department.id", "101"));
-		callListEntries("sort by another association", psf(null, null, "group.token", true, "proband.person", "true"));
+		call("filter by the id of the sort association", psf(null, null, "proband.department", true, "proband.department.id", "101"),
+				psf -> getDao(ProbandListEntryDao.class).findByTrialDepartmentGroupProbandCountPerson(TRIAL_2, null, null, null, true, null, psf));
+		callListEntries("sort by another association", psf(null, null, "lastStatus.id", true, "proband.person", "true"));
 		callListEntries("filter below the sort association", psf(null, null, "proband.rating", true, "proband.moneyTransfers.paid", "true"));
 		callListEntries("nothing found", psf(null, null, "position", true, "proband.id", "1"));
 		PSFVO noCount = psf(null, 2, "position", true, "proband.person", "true");
@@ -298,6 +300,8 @@ public class CriteriaUtilFinderTest extends FinderTestBase {
 		call("all", () -> dao.findByVisibleId(null, null));
 		call("visible", () -> dao.findByVisibleId(true, null));
 		call("visible or id", () -> dao.findByVisibleId(true, DEPARTMENT_B));
+		// applyVisibleIdCriterion needs a property named visible, bank accounts have "active" only:
+		callFails("active or not, or id", RuntimeException.class, () -> getDao(BankAccountDao.class).findByProbandActiveId(PROBAND_ANNA, null, 1l));
 		call("id", () -> dao.findByVisibleId(null, DEPARTMENT_B));
 	}
 

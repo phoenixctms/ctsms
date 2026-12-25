@@ -10,10 +10,11 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.sql.Time;
 import java.sql.Timestamp;
 import java.sql.Types;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -38,7 +39,19 @@ final class FinderDatasetWriter {
 		}
 	}
 
+	private static final class Row {
+
+		private final String table;
+		private final LinkedHashMap<String, Object> values;
+
+		private Row(String table, LinkedHashMap<String, Object> values) {
+			this.table = table;
+			this.values = values;
+		}
+	}
+
 	private final Connection connection;
+	private final ArrayList<Row> rows = new ArrayList<Row>();
 	private final TreeMap<String, LinkedHashMap<String, Column>> tables = new TreeMap<String, LinkedHashMap<String, Column>>();
 
 	FinderDatasetWriter(Connection connection) throws SQLException {
@@ -65,7 +78,7 @@ final class FinderDatasetWriter {
 				row.put(column.getKey(), getDefault(table, column.getKey(), column.getValue().type, id));
 			}
 		}
-		insert(table, row);
+		rows.add(new Row(table, row));
 	}
 
 	/**
@@ -75,13 +88,22 @@ final class FinderDatasetWriter {
 		LinkedHashMap<String, Object> row = new LinkedHashMap<String, Object>();
 		row.put(column, id);
 		row.put(otherColumn, otherId);
-		insert(table, row);
+		rows.add(new Row(table, row));
 	}
 
-	void execute(String sql) throws SQLException {
-		try (Statement statement = connection.createStatement()) {
-			statement.execute(sql);
+	/**
+	 * Writes the rows to the database.
+	 *
+	 * @param reversed in the reversed order, so statements without a complete "order by" are likely to return them differently
+	 */
+	void flush(boolean reversed) throws SQLException {
+		if (reversed) {
+			Collections.reverse(rows);
 		}
+		for (Row row : rows) {
+			write(row.table, row.values);
+		}
+		rows.clear();
 	}
 
 	private Map<String, Column> getColumns(String table) {
@@ -92,7 +114,7 @@ final class FinderDatasetWriter {
 		return columns;
 	}
 
-	private void insert(String table, LinkedHashMap<String, Object> row) throws SQLException {
+	private void write(String table, LinkedHashMap<String, Object> row) throws SQLException {
 		String sql = "insert into " + table + " (" + String.join(", ", row.keySet()) + ") values (" + "?, ".repeat(row.size() - 1) + "?)";
 		try (PreparedStatement statement = connection.prepareStatement(sql)) {
 			int i = 1;

@@ -41,6 +41,7 @@
 		id="finderTestDatabase"
 		class="org.phoenixctms.ctsms.finder.FinderDatabase"
 		init-method="create"
+		destroy-method="destroy"
 		depends-on="settings" />
 	<!-- as in applicationContext-main.xml, but without the check for new texts every minute: it would use the connection at the same time as a test -->
 	<bean

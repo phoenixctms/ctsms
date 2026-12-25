@@ -3,6 +3,11 @@
 //
 package org.phoenixctms.ctsms.finder;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.StringReader;
+import java.io.StringWriter;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -74,10 +79,33 @@ public final class SqlRecorder implements QueryExecutionListener {
 				for (ParameterSetOperation operation : operations) {
 					Object[] args = operation.getArgs();
 					// setNull(index, type) has the type as second argument, not a value:
-					parameters[(Integer) args[0] - 1] = ParameterSetOperation.isSetNullParameterOperation(operation) ? null : args[1];
+					parameters[(Integer) args[0] - 1] = ParameterSetOperation.isSetNullParameterOperation(operation) ? null : getContent(args[1]);
 				}
 				executions.add(new Execution(query.getQuery(), java.util.Arrays.asList(parameters)));
 			}
+		}
+	}
+
+	/**
+	 * Hibernate binds long texts and binaries as streams. They are read before the driver reads them, and set back to their start.
+	 */
+	private static Object getContent(Object parameter) {
+		try {
+			if (parameter instanceof StringReader) {
+				StringReader reader = (StringReader) parameter;
+				StringWriter content = new StringWriter();
+				reader.transferTo(content);
+				reader.reset();
+				return content.toString();
+			} else if (parameter instanceof ByteArrayInputStream) {
+				ByteArrayInputStream stream = (ByteArrayInputStream) parameter;
+				byte[] content = stream.readAllBytes();
+				stream.reset();
+				return content;
+			}
+			return parameter;
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
 		}
 	}
 

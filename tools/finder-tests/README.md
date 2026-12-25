@@ -22,13 +22,14 @@ In a source tree built with `mvn install -DskipTests` (Linux or Git Bash):
 | --- | --- |
 | `tools/finder-tests/run.sh compare` | compares results and SQL with the snapshots |
 | `tools/finder-tests/run.sh results` | compares the results only (after an upgrade, when the SQL is known to differ) |
+| `tools/finder-tests/run.sh reversed` | compares after inserting the rows in reversed order: fails where a page or an order depends on more than the "order by" of the finder |
 | `tools/finder-tests/run.sh record` | writes the snapshots, see `git diff` for what changed |
 | `tools/finder-tests/run.sh compare -Dtest=ProbandDaoFinderTest#findByPhysician` | one class or finder (the coverage is then the one of this run) |
 
 What a run got is also in `core/target/finder-snapshots`, to diff it with `core/src/test/finder-snapshots`.
 
 Each run ends with the coverage of the finders. The JaCoCo report of the packages `domain` and `query` is `core/target/finder-coverage/index.html`;
-`tools/finder-tests/coverage.py ProbandDaoImpl` lists the lines of a class with branches that were not taken.
+`python3 tools/finder-tests/coverage.py ProbandDaoImpl` lists the lines of a class with branches that were not taken.
 
 ## Snapshots
 
@@ -54,6 +55,6 @@ sql, executed 1x:
 ## A test for another DAO
 
 A class `<Name>DaoFinderTest extends FinderTestBase` in `core/src/test/java/org/phoenixctms/ctsms/finder`, with a test method per finder, named like it. Each `call` is a line with
-a name that tells what is special about its arguments. Pages need a sort field without equal values, else the page is not defined. An error of a finder fails the test, also when
+a name that tells what is special about its arguments. Pages and sorted results need a sort field without equal values, else their order is not defined: check it with `run.sh reversed` after recording. An error of a finder fails the test, also when
 recording, unless it is expected (`callFails`). Rows for it go to `FinderDataset`. Call the DAO interfaces only and use no class of Hibernate or Spring, so the tests stay as they are when
 these change. Read the recorded results before committing them: recording takes whatever comes.

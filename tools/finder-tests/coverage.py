@@ -47,7 +47,7 @@ def main():
     for cls in sorted(root.iter("class"), key=lambda c: c.get("name")):
         name = cls.get("name").split("/")[-1]
         if re.match(r".*DaoImpl$", name):
-            finders = [m for m in cls.findall("method") if m.get("name").startswith("handle") and "$" not in m.get("name")]
+            finders = [m for m in cls.findall("method") if re.match(r"handle(Find|Get|Is|Has)[^$]*$", m.get("name"))]
             covered, count = counter(finders, "METHOD")
             total[0] += covered
             total[1] += count
