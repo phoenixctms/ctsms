@@ -446,6 +446,12 @@ public class DBTool {
 					sendEmail = dbTool.getCsvImporter().loadMimeTypes(line.getOptionValue(DBToolOptions.IMPORT_MIME_MASS_MAIL_OPT),
 							line.getOptionValue(DBToolOptions.ENCODING_OPT),
 							FileModule.MASS_MAIL_DOCUMENT, false) > 0l;
+				} else if (line.hasOption(DBToolOptions.IMPORT_MIME_DEPARTMENT_OPT)) {
+					job = getTaskAndLockProcess(DBToolOptions.IMPORT_MIME_DEPARTMENT_OPT, line);
+					dbTool.getJobOutput().printPrelude(job);
+					sendEmail = dbTool.getCsvImporter().loadMimeTypes(line.getOptionValue(DBToolOptions.IMPORT_MIME_DEPARTMENT_OPT),
+							line.getOptionValue(DBToolOptions.ENCODING_OPT),
+							FileModule.DEPARTMENT_DOCUMENT, false) > 0l;
 				} else if (line.hasOption(DBToolOptions.CHANGE_DEPARTMENT_PASSWORD_INTERACTIVE_OPT)) {
 					dbTool.getJobOutput().printPrelude(getTaskAndLockProcess(DBToolOptions.CHANGE_DEPARTMENT_PASSWORD_INTERACTIVE_OPT, line));
 					dbTool.getDepartmentManager().interactiveChangeDepartmentPassword(line.getOptionValue(DBToolOptions.DEPARTMENT_PASSWORD_SECRET_OPT));
@@ -550,6 +556,12 @@ public class DBTool {
 					sendEmail = dbTool.getFileSystemLoader().importFiles(getAuthenticationOptionValue(line),
 							line.getOptionValue(DBToolOptions.IMPORT_MASS_MAIL_DOCUMENT_FILES_OPT),
 							FileModule.MASS_MAIL_DOCUMENT, getIdOptionValue(line, true)) > 0l;
+				} else if (line.hasOption(DBToolOptions.IMPORT_DEPARTMENT_DOCUMENT_FILES_OPT)) {
+					job = getTaskAndLockProcess(DBToolOptions.IMPORT_DEPARTMENT_DOCUMENT_FILES_OPT, line);
+					dbTool.initJob(line).printPrelude(job);
+					sendEmail = dbTool.getFileSystemLoader().importFiles(getAuthenticationOptionValue(line),
+							line.getOptionValue(DBToolOptions.IMPORT_DEPARTMENT_DOCUMENT_FILES_OPT),
+							FileModule.DEPARTMENT_DOCUMENT, getIdOptionValue(line, true)) > 0l;
 				} else if (line.hasOption(DBToolOptions.REMOVE_INVENTORY_DOCUMENT_FILES_OPT)) {
 					job = getTaskAndLockProcess(DBToolOptions.REMOVE_INVENTORY_DOCUMENT_FILES_OPT, line);
 					dbTool.initJob(line).printPrelude(job);
@@ -585,6 +597,12 @@ public class DBTool {
 					dbTool.initJob(line).printPrelude(job);
 					if (dbTool.testForced(line, "DB and file system will be modified - records and files will be deleted!")) {
 						sendEmail = dbTool.getFileSystemLoader().deleteFileRecords(FileModule.MASS_MAIL_DOCUMENT, getIdOptionValue(line, true), true) > 0l;
+					}
+				} else if (line.hasOption(DBToolOptions.REMOVE_DEPARTMENT_DOCUMENT_FILES_OPT)) {
+					job = getTaskAndLockProcess(DBToolOptions.REMOVE_DEPARTMENT_DOCUMENT_FILES_OPT, line);
+					dbTool.initJob(line).printPrelude(job);
+					if (dbTool.testForced(line, "DB and file system will be modified - records and files will be deleted!")) {
+						sendEmail = dbTool.getFileSystemLoader().deleteFileRecords(FileModule.DEPARTMENT_DOCUMENT, getIdOptionValue(line, true), true) > 0l;
 					}
 				} else if (line.hasOption(DBToolOptions.PURGE_INVENTORY_JOURNAL)) {
 					job = getTaskAndLockProcess(DBToolOptions.PURGE_INVENTORY_JOURNAL, line);

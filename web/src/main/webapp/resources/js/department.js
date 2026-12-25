@@ -8,7 +8,7 @@ function handleDepartmentTabChange(index) {
 		switch (oldDepartmentTabIndex) {
 		case 0:
 			break;
-		case 8:
+		case 9:
 			changeDepartmentByJournalEntry();
 			break;
 		default:
@@ -40,14 +40,18 @@ function handleDepartmentTabChange(index) {
 		break;
 
 	case 6:
-		changeDepartmentJob();
+		changeDepartmentFile();
 		break;
 
 	case 7:
-		changeDepartmentActivity();
+		changeDepartmentJob();
 		break;
 
 	case 8:
+		changeDepartmentActivity();
+		break;
+
+	case 9:
 		changeDepartmentJournalEntry();
 		break;
 
@@ -87,14 +91,19 @@ function handleUpdateDepartmentTabTitles(xhr, status, args) {
 		departmentTabView.emphasizeTab(reverseTabIndex(0), _testFlag(args, AJAX_OPERATION_SUCCESS) && !args[AJAX_ROOT_ENTITY_CREATED]);
 	}
 
+	if (_testPropertyExists(args, AJAX_DEPARTMENT_FILE_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_DEPARTMENT_FILE_COUNT)) {
+		departmentTabView.setTabTitle(reverseTabIndex(6), decodeBase64(args[AJAX_DEPARTMENT_FILE_TAB_TITLE_BASE64]));
+		departmentTabView.emphasizeTab(reverseTabIndex(6), args[AJAX_DEPARTMENT_FILE_COUNT] == 0);
+	}
+
 	if (_testPropertyExists(args, AJAX_DEPARTMENT_JOB_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_DEPARTMENT_JOB_COUNT)) {
-		departmentTabView.setTabTitle(reverseTabIndex(6), decodeBase64(args[AJAX_DEPARTMENT_JOB_TAB_TITLE_BASE64]));
-		departmentTabView.emphasizeTab(reverseTabIndex(6), args[AJAX_DEPARTMENT_JOB_COUNT] == 0);
+		departmentTabView.setTabTitle(reverseTabIndex(7), decodeBase64(args[AJAX_DEPARTMENT_JOB_TAB_TITLE_BASE64]));
+		departmentTabView.emphasizeTab(reverseTabIndex(7), args[AJAX_DEPARTMENT_JOB_COUNT] == 0);
 	}
 
 	if (_testPropertyExists(args, AJAX_DEPARTMENT_JOURNAL_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_DEPARTMENT_JOURNAL_ENTRY_COUNT)) {
-		departmentTabView.setTabTitle(reverseTabIndex(8), decodeBase64(args[AJAX_DEPARTMENT_JOURNAL_TAB_TITLE_BASE64]));
-		departmentTabView.emphasizeTab(reverseTabIndex(8), args[AJAX_DEPARTMENT_JOURNAL_ENTRY_COUNT] == 0);
+		departmentTabView.setTabTitle(reverseTabIndex(9), decodeBase64(args[AJAX_DEPARTMENT_JOURNAL_TAB_TITLE_BASE64]));
+		departmentTabView.emphasizeTab(reverseTabIndex(9), args[AJAX_DEPARTMENT_JOURNAL_ENTRY_COUNT] == 0);
 	}
 
 }

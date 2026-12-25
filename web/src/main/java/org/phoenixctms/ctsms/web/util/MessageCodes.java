@@ -727,6 +727,8 @@ public interface MessageCodes {
 	public final static String DEPARTMENT_SIGNUP_SETTINGS_REPORT_NOT_APPLIED = "department_signup_settings_report_not_applied";
 	public final static String DEPARTMENT_SIGNUP_SETTINGS_REPORT_OUTDATED = "department_signup_settings_report_outdated";
 	public final static String DEPARTMENT_ASSOCIATIONS_TAB_LABEL = "department_associations_tab_label";
+	public final static String DEPARTMENT_FILES_TAB_TITLE = "department_files_tab_title";
+	public final static String DEPARTMENT_FILES_TAB_TITLE_WITH_COUNT = "department_files_tab_title_with_count";
 	public final static String DEPARTMENT_JOBS_TAB_TITLE = "department_jobs_tab_title";
 	public final static String DEPARTMENT_JOBS_TAB_TITLE_WITH_COUNT = "department_jobs_tab_title_with_count";
 	public final static String DEPARTMENT_JOURNAL_TAB_TITLE = "department_journal_tab_title";

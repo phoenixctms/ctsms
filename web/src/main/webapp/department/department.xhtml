@@ -122,6 +122,16 @@
 						</c:if>
 					</p:tab>
 					<p:tab
+						id="departmentfiles"
+						rendered="#{sessionScopeBean.departmentVisibleTabSet.contains('departmentfiles')}"
+						disabled="#{!departmentBean.created}"
+						titleStyleClass="#{departmentBean.isTabEmphasized(applicationScopeBean.jsValue('AJAX_DEPARTMENT_FILE_COUNT')) ? 'ctsms-tabtitle-emphasized' : 'ctsms-tabtitle'}"
+						title="#{departmentBean.getTabTitle(applicationScopeBean.jsValue('AJAX_DEPARTMENT_FILE_COUNT'))}">
+						<c:if test="#{applicationScopeBean.isTabBuilt('departmentfiles')}">
+							<ui:include src="/META-INF/includes/department/departmentFile.xhtml" />
+						</c:if>
+					</p:tab>
+					<p:tab
 						id="departmentjobs"
 						rendered="#{sessionScopeBean.departmentVisibleTabSet.contains('departmentjobs')}"
 						disabled="#{!departmentBean.created}"

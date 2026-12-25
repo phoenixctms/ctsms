@@ -77,6 +77,7 @@ public final class DBToolOptions {
 	public static final String IMPORT_MIME_TRIAL_OPT = "imt";
 	public static final String IMPORT_MIME_PROBAND_OPT = "imp";
 	public static final String IMPORT_MIME_MASS_MAIL_OPT = "immm";
+	public static final String IMPORT_MIME_DEPARTMENT_OPT = "imd";
 	public static final String IMPORT_MIME_INPUT_FIELD_IMAGE_OPT = "imifi";
 	public static final String IMPORT_MIME_INPUT_FIELD_VALUE_FILE_OPT = "imifv";
 	public static final String IMPORT_MIME_STAFF_IMAGE_OPT = "imsi";
@@ -109,12 +110,14 @@ public final class DBToolOptions {
 	public static final String IMPORT_TRIAL_DOCUMENT_FILES_OPT = "itdf";
 	public static final String IMPORT_PROBAND_DOCUMENT_FILES_OPT = "ipdf";
 	public static final String IMPORT_MASS_MAIL_DOCUMENT_FILES_OPT = "immdf";
+	public static final String IMPORT_DEPARTMENT_DOCUMENT_FILES_OPT = "iddf";
 	public static final String REMOVE_INVENTORY_DOCUMENT_FILES_OPT = "ridf";
 	public static final String REMOVE_STAFF_DOCUMENT_FILES_OPT = "rsdf";
 	public static final String REMOVE_COURSE_DOCUMENT_FILES_OPT = "rcdf";
 	public static final String REMOVE_TRIAL_DOCUMENT_FILES_OPT = "rtdf";
 	public static final String REMOVE_PROBAND_DOCUMENT_FILES_OPT = "rpdf";
 	public static final String REMOVE_MASS_MAIL_DOCUMENT_FILES_OPT = "rmmdf";
+	public static final String REMOVE_DEPARTMENT_DOCUMENT_FILES_OPT = "rddf";
 	public static final String PREPARE_NOTIFICATIONS_OPT = "pn";
 	public static final String SEND_NOTIFICATIONS_OPT = "sn";
 	public static final String SEND_MASS_MAILS_OPT = "smm";
@@ -250,6 +253,7 @@ public final class DBToolOptions {
 		tasks.addOption(registerTaskOption(IMPORT_MIME_TRIAL_OPT, "import_mime_trial", "import trial file mime types from csv/text file", 1, LockId.DEFAULT_LOCK_ID));
 		tasks.addOption(registerTaskOption(IMPORT_MIME_PROBAND_OPT, "import_mime_proband", "import proband file mime types from csv/text file", 1, LockId.DEFAULT_LOCK_ID));
 		tasks.addOption(registerTaskOption(IMPORT_MIME_MASS_MAIL_OPT, "import_mime_mass_mail", "import mass mail file mime types from csv/text file", 1, LockId.DEFAULT_LOCK_ID));
+		tasks.addOption(registerTaskOption(IMPORT_MIME_DEPARTMENT_OPT, "import_mime_department", "import department file mime types from csv/text file", 1, LockId.DEFAULT_LOCK_ID));
 		tasks.addOption(registerTaskOption(IMPORT_MIME_INPUT_FIELD_IMAGE_OPT, "import_mime_input_field_image", "import input field image file mime types from csv/text file", 1,
 				LockId.DEFAULT_LOCK_ID));
 		tasks.addOption(registerTaskOption(IMPORT_MIME_INPUT_FIELD_VALUE_FILE_OPT, "import_mime_input_field_value_file", "import input field value file mime types from csv/text file", 1,
@@ -285,12 +289,14 @@ public final class DBToolOptions {
 		tasks.addOption(registerTaskOption(IMPORT_TRIAL_DOCUMENT_FILES_OPT, "import_trial_documents_files", "import documents and files for a trial entity", 1));
 		tasks.addOption(registerTaskOption(IMPORT_PROBAND_DOCUMENT_FILES_OPT, "import_proband_documents_files", "import documents and files for a proband entity", 1));
 		tasks.addOption(registerTaskOption(IMPORT_MASS_MAIL_DOCUMENT_FILES_OPT, "import_mass_mail_documents_files", "import documents and files for a mass mail entity", 1));
+		tasks.addOption(registerTaskOption(IMPORT_DEPARTMENT_DOCUMENT_FILES_OPT, "import_department_documents_files", "import documents and files for a department entity", 1));
 		tasks.addOption(registerTaskOption(REMOVE_INVENTORY_DOCUMENT_FILES_OPT, "remove_inventory_documents_files", "remove all files of an inventory entity", 0));
 		tasks.addOption(registerTaskOption(REMOVE_STAFF_DOCUMENT_FILES_OPT, "remove_staff_documents_files", "remove all files of a staff entity", 0));
 		tasks.addOption(registerTaskOption(REMOVE_COURSE_DOCUMENT_FILES_OPT, "remove_course_documents_files", "remove all files of a course entity", 0));
 		tasks.addOption(registerTaskOption(REMOVE_TRIAL_DOCUMENT_FILES_OPT, "remove_trial_documents_files", "remove all files of a trial entity", 0));
 		tasks.addOption(registerTaskOption(REMOVE_PROBAND_DOCUMENT_FILES_OPT, "remove_proband_documents_files", "remove all files of a proband entity", 0));
 		tasks.addOption(registerTaskOption(REMOVE_MASS_MAIL_DOCUMENT_FILES_OPT, "remove_mass_mail_documents_files", "remove all files of a mass mail entity", 0));
+		tasks.addOption(registerTaskOption(REMOVE_DEPARTMENT_DOCUMENT_FILES_OPT, "remove_department_documents_files", "remove all files of a department entity", 0));
 		tasks.addOption(registerTaskOption(PREPARE_NOTIFICATIONS_OPT, "prepare_notifications", "prepare notifications", 0, LockId.NOTIFICATION_LOCK_ID));
 		tasks.addOption(registerTaskOption(SEND_NOTIFICATIONS_OPT, "send_notifications", "send notifications", 0, LockId.NOTIFICATION_LOCK_ID));
 		tasks.addOption(registerTaskOption(SEND_MASS_MAILS_OPT, "send_mass_mails", "send mass mails", 0, LockId.MASS_MAIL_LOCK_ID));

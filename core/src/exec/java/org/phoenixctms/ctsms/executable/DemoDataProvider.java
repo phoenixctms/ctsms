@@ -1141,6 +1141,9 @@ public class DemoDataProvider {
 			case MASS_MAIL_DOCUMENT:
 				newFile.setMassMailId(id);
 				break;
+			case DEPARTMENT_DOCUMENT:
+				newFile.setDepartmentId(id);
+				break;
 			default:
 		}
 		newFile.setModule(module);

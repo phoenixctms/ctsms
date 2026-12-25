@@ -56,12 +56,14 @@ public interface SettingCodes {
 	public final static String TRIAL_FILE_FOLDER_TREE_DYNAMIC = "trial_file_folder_tree_dynamic";
 	public final static String PROBAND_FILE_FOLDER_TREE_DYNAMIC = "proband_file_folder_tree_dynamic";
 	public final static String MASS_MAIL_FILE_FOLDER_TREE_DYNAMIC = "mass_mail_file_folder_tree_dynamic";
+	public final static String DEPARTMENT_FILE_FOLDER_TREE_DYNAMIC = "department_file_folder_tree_dynamic";
 	public final static String INVENTORY_FILE_APPROVAL = "inventory_file_approval";
 	public final static String STAFF_FILE_APPROVAL = "staff_file_approval";
 	public final static String COURSE_FILE_APPROVAL = "course_file_approval";
 	public final static String TRIAL_FILE_APPROVAL = "trial_file_approval";
 	public final static String PROBAND_FILE_APPROVAL = "proband_file_approval";
 	public final static String MASS_MAIL_FILE_APPROVAL = "mass_mail_file_approval";
+	public final static String DEPARTMENT_FILE_APPROVAL = "department_file_approval";
 	public final static String ENABLE_PRIMEFACES_SCHEDULE_DST_WORKAROUND = "enable_primefaces_schedule_dst_workaround";
 	public final static String TIME_USER_TIME_ZONE = "time_user_time_zone";
 	public final static String DATE_TIME_USER_TIME_ZONE = "date_time_user_time_zone";

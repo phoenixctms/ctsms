@@ -609,6 +609,16 @@ public class AuthorisationInterceptor implements MethodBeforeAdvice {
 										write = false;
 									}
 									break;
+								case DEPARTMENT_DOCUMENT_ACTIVE:
+									if (FileModule.DEPARTMENT_DOCUMENT.equals((setterRestrictionValues.get(0)))) {
+										write = true;
+										parameterValues = new Object[1];
+										parameterValues[0] = true;
+										invocationParameterValues.add(parameterValues);
+									} else {
+										write = false;
+									}
+									break;
 								default:
 									throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.UNSUPPORTED_SERVICE_METHOD_PARAMETER_OVERRIDE,
 											DefaultMessages.UNSUPPORTED_SERVICE_METHOD_PARAMETER_OVERRIDE, new Object[] { override.name() }));
@@ -1898,6 +1908,14 @@ public class AuthorisationInterceptor implements MethodBeforeAdvice {
 						}
 					}
 					return null;
+				case FILE_ID_TO_DEPARTMENT_ID:
+					if (parameterValue != null) {
+						Department department = CheckIDUtil.checkFileId((Long) parameterValue, fileDao).getDepartment();
+						if (department != null) {
+							return department.getId();
+						}
+					}
+					return null;
 				case FILE_MODULE_AND_ID_TO_INVENTORY_ID:
 					fileModule = (FileModule) ((Object[]) parameterValue)[0];
 					if (!FileModule.INVENTORY_DOCUMENT.equals(fileModule)) {
@@ -1936,6 +1954,13 @@ public class AuthorisationInterceptor implements MethodBeforeAdvice {
 				case FILE_MODULE_AND_ID_TO_MASS_MAIL_ID:
 					fileModule = (FileModule) ((Object[]) parameterValue)[0];
 					if (!FileModule.MASS_MAIL_DOCUMENT.equals(fileModule)) {
+						throw L10nUtil.initAuthorisationException(AuthorisationExceptionCodes.PARAMETER_RESTRICTION_VIOLATED, permission.getServiceMethod(),
+								permission.getParameterGetter(), fileModule == null ? null : L10nUtil.getFileModuleName(Locales.USER, fileModule.name()));
+					}
+					return ((Object[]) parameterValue)[1];
+				case FILE_MODULE_AND_ID_TO_DEPARTMENT_ID:
+					fileModule = (FileModule) ((Object[]) parameterValue)[0];
+					if (!FileModule.DEPARTMENT_DOCUMENT.equals(fileModule)) {
 						throw L10nUtil.initAuthorisationException(AuthorisationExceptionCodes.PARAMETER_RESTRICTION_VIOLATED, permission.getServiceMethod(),
 								permission.getParameterGetter(), fileModule == null ? null : L10nUtil.getFileModuleName(Locales.USER, fileModule.name()));
 					}

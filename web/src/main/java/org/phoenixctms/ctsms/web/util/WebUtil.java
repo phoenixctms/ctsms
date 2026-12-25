@@ -4480,6 +4480,8 @@ public final class WebUtil {
 					return Settings.getBoolean(SettingCodes.PROBAND_FILE_APPROVAL, Bundle.SETTINGS, DefaultSettings.PROBAND_FILE_APPROVAL_DEFAULT);
 				case MASS_MAIL_DOCUMENT:
 					return Settings.getBoolean(SettingCodes.MASS_MAIL_FILE_APPROVAL, Bundle.SETTINGS, DefaultSettings.MASS_MAIL_FILE_APPROVAL_DEFAULT);
+				case DEPARTMENT_DOCUMENT:
+					return Settings.getBoolean(SettingCodes.DEPARTMENT_FILE_APPROVAL, Bundle.SETTINGS, DefaultSettings.DEPARTMENT_FILE_APPROVAL_DEFAULT);
 				default:
 					break;
 			}

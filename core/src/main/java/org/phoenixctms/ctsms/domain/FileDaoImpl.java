@@ -121,6 +121,12 @@ public class FileDaoImpl
 			}
 			if (approval == true && user != null) {
 				if (active == true) {
+					// the files of a department are shown to its own users:
+					ArrayList<Long> ownDepartmentIds = new ArrayList<Long>();
+					ownDepartmentIds.add(user.getDepartment().getId());
+					if (user.getIdentity() != null) {
+						ownDepartmentIds.add(user.getIdentity().getDepartment().getId());
+					}
 					DetachedCriteria subQuery = DetachedCriteria.forClass(FileImpl.class, "file1"); // IMPL!!!!
 					subQuery.setProjection(Projections.id());
 					subQuery.add(Restrictions.eqProperty("id", "file0.id"));
@@ -143,6 +149,7 @@ public class FileDaoImpl
 									Restrictions.eq("active", true),
 									Restrictions.or(
 											Restrictions.eq("allDepartments", true),
+											Restrictions.in("department.id", ownDepartmentIds),
 											Subqueries.exists(subQuery))),
 							//Restrictions.isNotNull("departments0.id")),
 							Restrictions.eq("modifiedUser.id", user.getId().longValue())));
