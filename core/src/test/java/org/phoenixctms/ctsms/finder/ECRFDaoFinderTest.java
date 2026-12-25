@@ -46,7 +46,7 @@ public class ECRFDaoFinderTest extends FinderTestBase {
 				psf -> dao.findByListEntryActiveDoneValidatedReviewVerifiedSorted(LIST_ENTRY_REX, true, null, null, null, null, null, null, false, psf));
 		call("no sort field", psf(null, null, null, true),
 				psf -> dao.findByListEntryActiveDoneValidatedReviewVerifiedSorted(LIST_ENTRY_ANNA, true, null, null, null, null, null, null, false, psf));
-		callFails("no page, not sorted", NullPointerException.class,
+		call("no page, not sorted",
 				() -> dao.findByListEntryActiveDoneValidatedReviewVerifiedSorted(LIST_ENTRY_ANNA, true, null, null, null, null, null, null, false, null));
 		call("status", null,
 				psf -> dao.findByListEntryActiveDoneValidatedReviewVerifiedSorted(LIST_ENTRY_ANNA, null, ECRF_STATUS_VERIFIED, null, null, null, null, null, true, psf));

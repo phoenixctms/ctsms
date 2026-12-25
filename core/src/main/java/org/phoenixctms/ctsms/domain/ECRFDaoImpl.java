@@ -427,7 +427,7 @@ public class ECRFDaoImpl
 			psf.setSortOrder(true);
 		}
 		//return CriteriaUtil.listDistinctRootPSFVO(criteriaMap, psf, this, "visits.id");
-		AssociationPath sortFieldAssociationPath = new AssociationPath(psf.getSortField());
+		AssociationPath sortFieldAssociationPath = new AssociationPath(psf != null ? psf.getSortField() : null);
 		Criteria projectioncriteria = CriteriaUtil.getProjectionCriteria(criteriaMap, sortFieldAssociationPath);
 		CriteriaUtil.applyPSFVO(criteriaMap, psf); //as usual, before any addOrder()
 		ProjectionList proj = Projections.projectionList();
