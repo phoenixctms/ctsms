@@ -5,9 +5,9 @@ package org.phoenixctms.ctsms.finder;
 
 import static org.phoenixctms.ctsms.finder.FinderDataset.DEPARTMENT_A;
 import static org.phoenixctms.ctsms.finder.FinderDataset.DEPARTMENT_B;
-import static org.phoenixctms.ctsms.finder.FinderDataset.ECRF_BASELINE;
 import static org.phoenixctms.ctsms.finder.FinderDataset.ECRF_EVENTS;
 import static org.phoenixctms.ctsms.finder.FinderDataset.ECRF_MEDICATION;
+import static org.phoenixctms.ctsms.finder.FinderDataset.ECRF_SCREENING;
 import static org.phoenixctms.ctsms.finder.FinderDataset.ECRF_STATUS_VERIFIED;
 import static org.phoenixctms.ctsms.finder.FinderDataset.LIST_ENTRY_ANNA;
 import static org.phoenixctms.ctsms.finder.FinderDataset.LIST_ENTRY_BERTA;
@@ -35,7 +35,7 @@ public class ECRFStatusEntryDaoFinderTest extends FinderTestBase {
 
 	@Test
 	public void findByListEntryEcrfVisit() throws Exception {
-		call("no visit", () -> dao.findByListEntryEcrfVisit(LIST_ENTRY_ANNA, ECRF_BASELINE, null, null));
+		call("no visit", () -> dao.findByListEntryEcrfVisit(LIST_ENTRY_ANNA, ECRF_SCREENING, null, null));
 		call("visit", () -> dao.findByListEntryEcrfVisit(LIST_ENTRY_ANNA, ECRF_EVENTS, VISIT_2, null));
 		call("visit, repeat index", () -> dao.findByListEntryEcrfVisit(LIST_ENTRY_ANNA, ECRF_MEDICATION, VISIT_1, 1l));
 		call("repeatable, no repeat index", () -> dao.findByListEntryEcrfVisit(LIST_ENTRY_ANNA, ECRF_MEDICATION, VISIT_1, null));
@@ -69,7 +69,7 @@ public class ECRFStatusEntryDaoFinderTest extends FinderTestBase {
 		call("trial, failed", null, psf -> dao.findByTrialListEntryEcrfVisitValidationStatus(TRIAL_1, null, null, null, null, ECRFValidationStatus.FAILED, psf));
 		call("list entry, second page by time", psf(1, 1, "modifiedTimestamp", true),
 				psf -> dao.findByTrialListEntryEcrfVisitValidationStatus(null, LIST_ENTRY_ANNA, null, null, null, ECRFValidationStatus.OK, psf));
-		call("eCRF without visit", null, psf -> dao.findByTrialListEntryEcrfVisitValidationStatus(TRIAL_1, null, ECRF_BASELINE, null, null, null, psf));
+		call("eCRF without visit", null, psf -> dao.findByTrialListEntryEcrfVisitValidationStatus(TRIAL_1, null, ECRF_SCREENING, null, null, null, psf));
 		call("eCRF, visit, all repeat indexes", null, psf -> dao.findByTrialListEntryEcrfVisitValidationStatus(TRIAL_1, null, ECRF_MEDICATION, VISIT_1, null, null, psf));
 		call("eCRF, visit, repeat index", null, psf -> dao.findByTrialListEntryEcrfVisitValidationStatus(TRIAL_1, null, ECRF_MEDICATION, VISIT_1, 0l, null, psf));
 		call("visit without eCRF", null, psf -> dao.findByTrialListEntryEcrfVisitValidationStatus(null, LIST_ENTRY_ANNA, null, VISIT_2, null, null, psf));
@@ -79,7 +79,7 @@ public class ECRFStatusEntryDaoFinderTest extends FinderTestBase {
 	public void getCountByListEntryEcrfVisit() throws Exception {
 		call("all", () -> dao.getCount(null, null, null, null, null, null, null, null, null, null));
 		call("list entry", () -> dao.getCount(LIST_ENTRY_ANNA, null, null, null, null, null, null, null, null, null));
-		call("eCRF without visit", () -> dao.getCount(null, ECRF_BASELINE, null, null, null, null, null, null, null, null));
+		call("eCRF without visit", () -> dao.getCount(null, ECRF_SCREENING, null, null, null, null, null, null, null, null));
 		call("eCRF, visit, all repeat indexes", () -> dao.getCount(LIST_ENTRY_ANNA, ECRF_MEDICATION, VISIT_1, null, null, null, null, null, null, null));
 		call("eCRF, visit, repeat index", () -> dao.getCount(LIST_ENTRY_ANNA, ECRF_MEDICATION, VISIT_1, 1l, null, null, null, null, null, null));
 		call("status", () -> dao.getCount(LIST_ENTRY_ANNA, null, null, null, ECRF_STATUS_VERIFIED, null, null, null, null, null));
@@ -103,6 +103,6 @@ public class ECRFStatusEntryDaoFinderTest extends FinderTestBase {
 		call("visit", () -> dao.getMaxRepeatIndex(null, ECRF_MEDICATION, VISIT_1));
 		call("list entry, visit", () -> dao.getMaxRepeatIndex(LIST_ENTRY_ANNA, ECRF_MEDICATION, VISIT_1));
 		call("list entry without entries", () -> dao.getMaxRepeatIndex(LIST_ENTRY_BERTA, ECRF_MEDICATION, VISIT_1));
-		call("not repeatable, no visit", () -> dao.getMaxRepeatIndex(LIST_ENTRY_ANNA, ECRF_BASELINE, null));
+		call("not repeatable, no visit", () -> dao.getMaxRepeatIndex(LIST_ENTRY_ANNA, ECRF_SCREENING, null));
 	}
 }

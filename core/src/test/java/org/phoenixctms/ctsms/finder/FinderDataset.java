@@ -66,18 +66,19 @@ final class FinderDataset {
 	static final long ECRF_STATUS_SIGNED = 2046;
 	static final long ECRF_STATUS_VERIFIED_FINAL = 2047;
 	static final long FIELD_EXTERNAL_ID = 2091;
+	static final long FIELD_LAB = 2092;
 	// with visits and proband groups:
 	static final long ECRF_EVENTS = 2101;
 	// repeatable, with a visit:
 	static final long ECRF_MEDICATION = 2102;
 	static final long ECRF_INACTIVE = 2103;
 	// without visit and proband group:
-	static final long ECRF_BASELINE = 2104;
+	static final long ECRF_SCREENING = 2104;
 	static final long ECRF_TRIAL_2 = 2105;
-	static final long BASELINE_AGE = 2201;
-	static final long BASELINE_REMARK = 2202;
-	static final long BASELINE_LAB = 2203;
-	static final long BASELINE_LAB_VALUE = 2204;
+	static final long SCREENING_AGE = 2201;
+	static final long SCREENING_REMARK = 2202;
+	static final long SCREENING_LAB = 2203;
+	static final long SCREENING_LAB_VALUE = 2204;
 	static final long EVENTS_EVENT = 2211;
 	static final long EVENTS_GRADE = 2212;
 	static final long EVENTS_GENERAL = 2213;
@@ -471,10 +472,12 @@ final class FinderDataset {
 		db.insert("team_member", 2062, "staff_fk", STAFF_1, "trial_fk", TRIAL_2, "role_fk", 803, "sign", true, "modified_user_fk", USER_A);
 		db.insert("input_field", FIELD_EXTERNAL_ID, "field_type", "SINGLE_LINE_TEXT", "name_l10n_key", "field external", "title_l10n_key", "Haemoglobin", "external_id", "LOINC-718",
 				"modified_user_fk", USER_A);
+		db.insert("input_field", FIELD_LAB, "field_type", "SELECT_ONE_DROPDOWN", "name_l10n_key", "field lab", "title_l10n_key", "title lab", "localized", true,
+				"modified_user_fk", USER_A);
 		insertEcrf(db, ECRF_EVENTS, TRIAL_1, "events", "1.0", true);
 		insertEcrf(db, ECRF_MEDICATION, TRIAL_1, "medication", null, true, "repeatable", true);
 		insertEcrf(db, ECRF_INACTIVE, TRIAL_1, "examination", "", false);
-		insertEcrf(db, ECRF_BASELINE, TRIAL_1, "baseline", null, true);
+		insertEcrf(db, ECRF_SCREENING, TRIAL_1, "screening", null, true);
 		insertEcrf(db, ECRF_TRIAL_2, TRIAL_2, "baseline", "2", true);
 		insertEcrf(db, 2106, TRIAL_2, "baseline", "10", false);
 		insertEcrf(db, 2107, TRIAL_2, "baseline", null, false);
@@ -486,10 +489,10 @@ final class FinderDataset {
 		db.link("ecrf_visit", "ecrfs_fk", ECRF_MEDICATION, "visits_fk", VISIT_1);
 		db.link("ecrf_visit", "ecrfs_fk", ECRF_TRIAL_2, "visits_fk", VISIT_TRIAL_2);
 		// no section, as null and as empty string:
-		insertEcrfField(db, BASELINE_AGE, ECRF_BASELINE, FIELD_INTEGER, null, 1, "js_variable_name", "age", "external_id", "AGE-1", "ref", "ref age", "title_l10n_key", "Age in years");
-		insertEcrfField(db, BASELINE_REMARK, ECRF_BASELINE, FIELD_TEXT, "", 2, "js_variable_name", "", "optional", true);
-		insertEcrfField(db, BASELINE_LAB, ECRF_BASELINE, FIELD_LOCALIZED, "labs", 1, "series", true);
-		insertEcrfField(db, BASELINE_LAB_VALUE, ECRF_BASELINE, FIELD_EXTERNAL_ID, "labs", 2, "series", true, "optional", true, "js_variable_name", "lab");
+		insertEcrfField(db, SCREENING_AGE, ECRF_SCREENING, FIELD_INTEGER, null, 1, "js_variable_name", "age", "external_id", "AGE-1", "ref", "ref age", "title_l10n_key", "Age in years");
+		insertEcrfField(db, SCREENING_REMARK, ECRF_SCREENING, FIELD_TEXT, "", 2, "js_variable_name", "", "optional", true);
+		insertEcrfField(db, SCREENING_LAB, ECRF_SCREENING, FIELD_LAB, "labs", 1, "series", true);
+		insertEcrfField(db, SCREENING_LAB_VALUE, ECRF_SCREENING, FIELD_EXTERNAL_ID, "labs", 2, "series", true, "optional", true, "js_variable_name", "lab");
 		insertEcrfField(db, EVENTS_EVENT, ECRF_EVENTS, FIELD_TEXT, "events", 1, "series", true, "js_variable_name", "event");
 		insertEcrfField(db, EVENTS_GRADE, ECRF_EVENTS, FIELD_INTEGER, "events", 2, "series", true, "optional", true);
 		insertEcrfField(db, EVENTS_GENERAL, ECRF_EVENTS, FIELD_INTEGER, null, 1);
@@ -515,13 +518,13 @@ final class FinderDataset {
 	 * Values with an audit trail: of the ones with the same list entry, field, visit, repeat index and index the last one is the current value.
 	 */
 	private static void insertEcrfValues(FinderDatasetWriter db) throws Exception {
-		insertEcrfValue(db, 2301, LIST_ENTRY_ANNA, BASELINE_AGE, null, null, null);
-		insertEcrfValue(db, 2302, LIST_ENTRY_ANNA, BASELINE_AGE, null, null, null);
-		insertEcrfValue(db, 2303, LIST_ENTRY_ANNA, BASELINE_REMARK, null, null, null);
-		insertEcrfValue(db, 2304, LIST_ENTRY_ANNA, BASELINE_LAB, null, null, 0l);
-		insertEcrfValue(db, 2305, LIST_ENTRY_ANNA, BASELINE_LAB, null, null, 1l);
-		insertEcrfValue(db, 2306, LIST_ENTRY_ANNA, BASELINE_LAB, null, null, 1l);
-		insertEcrfValue(db, 2307, LIST_ENTRY_ANNA, BASELINE_LAB_VALUE, null, null, 0l);
+		insertEcrfValue(db, 2301, LIST_ENTRY_ANNA, SCREENING_AGE, null, null, null);
+		insertEcrfValue(db, 2302, LIST_ENTRY_ANNA, SCREENING_AGE, null, null, null);
+		insertEcrfValue(db, 2303, LIST_ENTRY_ANNA, SCREENING_REMARK, null, null, null);
+		insertEcrfValue(db, 2304, LIST_ENTRY_ANNA, SCREENING_LAB, null, null, 0l);
+		insertEcrfValue(db, 2305, LIST_ENTRY_ANNA, SCREENING_LAB, null, null, 1l);
+		insertEcrfValue(db, 2306, LIST_ENTRY_ANNA, SCREENING_LAB, null, null, 1l);
+		insertEcrfValue(db, 2307, LIST_ENTRY_ANNA, SCREENING_LAB_VALUE, null, null, 0l);
 		insertEcrfValue(db, 2311, LIST_ENTRY_ANNA, EVENTS_EVENT, VISIT_1, null, 0l);
 		insertEcrfValue(db, 2312, LIST_ENTRY_ANNA, EVENTS_EVENT, VISIT_1, null, 0l);
 		insertEcrfValue(db, 2313, LIST_ENTRY_ANNA, EVENTS_EVENT, VISIT_1, null, 1l);
@@ -533,10 +536,10 @@ final class FinderDataset {
 		insertEcrfValue(db, 2324, LIST_ENTRY_ANNA, MEDICATION_DRUG, VISIT_1, 1l, null);
 		insertEcrfValue(db, 2325, LIST_ENTRY_ANNA, MEDICATION_DRUG, VISIT_1, 1l, null);
 		insertEcrfValue(db, 2326, LIST_ENTRY_ANNA, MEDICATION_DOSE, VISIT_1, 1l, 0l);
-		insertEcrfValue(db, 2331, LIST_ENTRY_BERTA, BASELINE_AGE, null, null, null);
+		insertEcrfValue(db, 2331, LIST_ENTRY_BERTA, SCREENING_AGE, null, null, null);
 		insertEcrfValue(db, 2332, LIST_ENTRY_BERTA, EVENTS_EVENT, VISIT_1, null, 0l);
 		insertEcrfValue(db, 2333, LIST_ENTRY_BERTA, EVENTS_EVENT, VISIT_1, null, 0l);
-		insertEcrfValue(db, 2334, LIST_ENTRY_BERTA, BASELINE_LAB, null, null, 2l);
+		insertEcrfValue(db, 2334, LIST_ENTRY_BERTA, SCREENING_LAB, null, null, 2l);
 		insertEcrfValue(db, 2341, LIST_ENTRY_ANNA_TRIAL_2, TRIAL_2_GENERAL, VISIT_TRIAL_2, null, null);
 		insertEcrfValue(db, 2342, LIST_ENTRY_ANNA_TRIAL_2, TRIAL_2_GENERAL, VISIT_TRIAL_2, null, null);
 	}
@@ -548,16 +551,16 @@ final class FinderDataset {
 	}
 
 	private static void insertEcrfFieldStatus(FinderDatasetWriter db) throws Exception {
-		insertFieldStatus(db, 2401, LIST_ENTRY_ANNA, BASELINE_AGE, null, null, null, "ANNOTATION", FIELD_STATUS_ANNOTATION);
-		insertFieldStatus(db, 2402, LIST_ENTRY_ANNA, BASELINE_AGE, null, null, null, "ANNOTATION", FIELD_STATUS_ANNOTATION_UPDATED);
-		insertFieldStatus(db, 2403, LIST_ENTRY_ANNA, BASELINE_AGE, null, null, null, "QUERY", FIELD_STATUS_QUERY);
-		insertFieldStatus(db, 2404, LIST_ENTRY_ANNA, BASELINE_AGE, null, null, null, "QUERY", FIELD_STATUS_QUERY_PROPOSED);
-		insertFieldStatus(db, 2405, LIST_ENTRY_ANNA, BASELINE_AGE, null, null, null, "QUERY", FIELD_STATUS_QUERY_RESOLVED);
-		insertFieldStatus(db, 2406, LIST_ENTRY_ANNA, BASELINE_AGE, null, null, null, "VALIDATION", FIELD_STATUS_VALIDATION_FAILED);
-		insertFieldStatus(db, 2407, LIST_ENTRY_ANNA, BASELINE_LAB, null, null, 0l, "QUERY", FIELD_STATUS_QUERY);
-		insertFieldStatus(db, 2408, LIST_ENTRY_ANNA, BASELINE_LAB, null, null, 1l, "VALIDATION", FIELD_STATUS_VALIDATION_FAILED);
-		insertFieldStatus(db, 2409, LIST_ENTRY_ANNA, BASELINE_LAB, null, null, 1l, "VALIDATION", FIELD_STATUS_VALIDATION_SUCCESS);
-		insertFieldStatus(db, 2410, LIST_ENTRY_ANNA, BASELINE_REMARK, null, null, null, "QUERY", FIELD_STATUS_QUERY);
+		insertFieldStatus(db, 2401, LIST_ENTRY_ANNA, SCREENING_AGE, null, null, null, "ANNOTATION", FIELD_STATUS_ANNOTATION);
+		insertFieldStatus(db, 2402, LIST_ENTRY_ANNA, SCREENING_AGE, null, null, null, "ANNOTATION", FIELD_STATUS_ANNOTATION_UPDATED);
+		insertFieldStatus(db, 2403, LIST_ENTRY_ANNA, SCREENING_AGE, null, null, null, "QUERY", FIELD_STATUS_QUERY);
+		insertFieldStatus(db, 2404, LIST_ENTRY_ANNA, SCREENING_AGE, null, null, null, "QUERY", FIELD_STATUS_QUERY_PROPOSED);
+		insertFieldStatus(db, 2405, LIST_ENTRY_ANNA, SCREENING_AGE, null, null, null, "QUERY", FIELD_STATUS_QUERY_RESOLVED);
+		insertFieldStatus(db, 2406, LIST_ENTRY_ANNA, SCREENING_AGE, null, null, null, "VALIDATION", FIELD_STATUS_VALIDATION_FAILED);
+		insertFieldStatus(db, 2407, LIST_ENTRY_ANNA, SCREENING_LAB, null, null, 0l, "QUERY", FIELD_STATUS_QUERY);
+		insertFieldStatus(db, 2408, LIST_ENTRY_ANNA, SCREENING_LAB, null, null, 1l, "VALIDATION", FIELD_STATUS_VALIDATION_FAILED);
+		insertFieldStatus(db, 2409, LIST_ENTRY_ANNA, SCREENING_LAB, null, null, 1l, "VALIDATION", FIELD_STATUS_VALIDATION_SUCCESS);
+		insertFieldStatus(db, 2410, LIST_ENTRY_ANNA, SCREENING_REMARK, null, null, null, "QUERY", FIELD_STATUS_QUERY);
 		insertFieldStatus(db, 2411, LIST_ENTRY_ANNA, EVENTS_EVENT, VISIT_1, null, 0l, "QUERY", FIELD_STATUS_QUERY);
 		insertFieldStatus(db, 2412, LIST_ENTRY_ANNA, EVENTS_EVENT, VISIT_1, null, 0l, "QUERY", FIELD_STATUS_QUERY_PROPOSED);
 		insertFieldStatus(db, 2413, LIST_ENTRY_ANNA, EVENTS_GENERAL, VISIT_1, null, null, "ANNOTATION", FIELD_STATUS_ANNOTATION);
@@ -566,7 +569,7 @@ final class FinderDataset {
 		insertFieldStatus(db, 2422, LIST_ENTRY_ANNA, MEDICATION_DRUG, VISIT_1, 1l, null, "QUERY", FIELD_STATUS_QUERY);
 		insertFieldStatus(db, 2423, LIST_ENTRY_ANNA, MEDICATION_DRUG, VISIT_1, 1l, null, "QUERY", FIELD_STATUS_QUERY_RESOLVED);
 		insertFieldStatus(db, 2424, LIST_ENTRY_ANNA, MEDICATION_DOSE, VISIT_1, 0l, 0l, "VALIDATION", FIELD_STATUS_VALIDATION_ERROR);
-		insertFieldStatus(db, 2431, LIST_ENTRY_BERTA, BASELINE_AGE, null, null, null, "QUERY", FIELD_STATUS_QUERY);
+		insertFieldStatus(db, 2431, LIST_ENTRY_BERTA, SCREENING_AGE, null, null, null, "QUERY", FIELD_STATUS_QUERY);
 		insertFieldStatus(db, 2432, LIST_ENTRY_BERTA, EVENTS_EVENT, VISIT_1, null, 0l, "VALIDATION", FIELD_STATUS_VALIDATION_FAILED);
 		insertFieldStatus(db, 2433, LIST_ENTRY_BERTA, EVENTS_EVENT, VISIT_1, null, 0l, "VALIDATION", FIELD_STATUS_VALIDATION_SUCCESS);
 		insertFieldStatus(db, 2441, LIST_ENTRY_ANNA_TRIAL_2, TRIAL_2_GENERAL, VISIT_TRIAL_2, null, null, "QUERY", FIELD_STATUS_QUERY);
@@ -581,12 +584,12 @@ final class FinderDataset {
 	}
 
 	private static void insertEcrfStatus(FinderDatasetWriter db) throws Exception {
-		insertEcrfStatusEntry(db, 2501, LIST_ENTRY_ANNA, ECRF_BASELINE, null, null, ECRF_STATUS_VALIDATED, "OK");
+		insertEcrfStatusEntry(db, 2501, LIST_ENTRY_ANNA, ECRF_SCREENING, null, null, ECRF_STATUS_VALIDATED, "OK");
 		insertEcrfStatusEntry(db, 2502, LIST_ENTRY_ANNA, ECRF_EVENTS, VISIT_1, null, ECRF_STATUS_VERIFIED, "OK");
 		insertEcrfStatusEntry(db, 2503, LIST_ENTRY_ANNA, ECRF_EVENTS, VISIT_2, null, ECRF_STATUS_DRAFT, "NOT_VALIDATED");
 		insertEcrfStatusEntry(db, 2504, LIST_ENTRY_ANNA, ECRF_MEDICATION, VISIT_1, 0l, ECRF_STATUS_SIGNED, "OK");
 		insertEcrfStatusEntry(db, 2505, LIST_ENTRY_ANNA, ECRF_MEDICATION, VISIT_1, 1l, ECRF_STATUS_VERIFIED, "FAILED");
-		insertEcrfStatusEntry(db, 2506, LIST_ENTRY_BERTA, ECRF_BASELINE, null, null, ECRF_STATUS_DONE, "PENDING");
+		insertEcrfStatusEntry(db, 2506, LIST_ENTRY_BERTA, ECRF_SCREENING, null, null, ECRF_STATUS_DONE, "PENDING");
 		insertEcrfStatusEntry(db, 2507, LIST_ENTRY_BERTA, ECRF_EVENTS, VISIT_1, null, ECRF_STATUS_VERIFIED, "OK");
 		insertEcrfStatusEntry(db, 2508, LIST_ENTRY_ANNA_TRIAL_2, ECRF_TRIAL_2, VISIT_TRIAL_2, null, ECRF_STATUS_VERIFIED, "OK");
 		insertEcrfStatusEntry(db, 2509, LIST_ENTRY_REX, ECRF_INACTIVE, null, null, ECRF_STATUS_REVIEW, "NOT_VALIDATED");
@@ -619,8 +622,8 @@ final class FinderDataset {
 	 */
 	private static void insertTexts(FinderDatasetWriter db) throws Exception {
 		insertText(db, 911, "DEPARTMENT_NAMES", "department_a=Alpha site\ndepartment_b=Beta site\n");
-		insertText(db, 912, "INPUT_FIELD_NAMES", "field\\ localized=Blood pressure\n");
-		insertText(db, 913, "INPUT_FIELD_TITLES", "title\\ localized=Pressure\ntitle\\ 891=Pressure of the field\n");
+		insertText(db, 912, "INPUT_FIELD_NAMES", "field\\ localized=Blood pressure\nfield\\ lab=Laboratory\n");
+		insertText(db, 913, "INPUT_FIELD_TITLES", "title\\ localized=Pressure\ntitle\\ 891=Pressure of the field\ntitle\\ lab=Laboratory value\n");
 		insertText(db, 914, "ECRF_FIELD_SECTIONS", "section\\ 1=Vital signs\nsection\\ 2=Anamnesis\n");
 		insertText(db, 915, "INQUIRY_CATEGORIES", "category\\ 1=Vital signs\ncategory\\ 2=Anamnesis\n");
 	}

@@ -30,7 +30,7 @@ public class ECRFDaoFinderTest extends FinderTestBase {
 	public void findByMaxRevision() throws Exception {
 		call("numbers", () -> dao.findByMaxRevision(TRIAL_2, "baseline", "%"));
 		call("pattern", () -> dao.findByMaxRevision(TRIAL_2, "baseline", "2%"));
-		call("none", () -> dao.findByMaxRevision(TRIAL_1, "baseline", "%"));
+		call("none", () -> dao.findByMaxRevision(TRIAL_1, "screening", "%"));
 	}
 
 	// the eCRFs with their visits and repeat indexes
@@ -96,6 +96,6 @@ public class ECRFDaoFinderTest extends FinderTestBase {
 		call("revision", () -> dao.findEcrfs(null, "10", null));
 		call("trial name", () -> dao.findEcrfs(null, "two", null));
 		call("trial name, name and revision", () -> dao.findEcrfs(null, "TRIAL-ONE - events (1.0)", null));
-		call("trial name and name without revision", () -> dao.findEcrfs(null, "one - baseline", null));
+		call("trial name and name without revision", () -> dao.findEcrfs(null, "one - screening", null));
 	}
 }
