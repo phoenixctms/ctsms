@@ -98,11 +98,12 @@ public class InventoryBookingDaoFinderTest extends FinderTestBase {
 		call("participant", () -> dao.findByCourseParticipantDepartmentCategoryInterval(STAFF_2, null, null, null, null, null));
 		call("participant, category, relevant", () -> dao.findByCourseParticipantDepartmentCategoryInterval(STAFF_2, null, 802l, FROM, TO, true));
 		call("category", () -> dao.findByCourseParticipantDepartmentCategoryInterval(null, null, 802l, null, null, null));
-		callFails("department", RuntimeException.class, () -> dao.findByCourseParticipantDepartmentCategoryInterval(null, DEPARTMENT_A, null, null, null, null));
-		callFails("participant, department, category", RuntimeException.class,
-				() -> dao.findByCourseParticipantDepartmentCategoryInterval(STAFF_2, DEPARTMENT_A, 802l, FROM, TO, true));
+		call("department", () -> dao.findByCourseParticipantDepartmentCategoryInterval(null, DEPARTMENT_A, null, null, null, null));
+		call("participant, department, category", () -> dao.findByCourseParticipantDepartmentCategoryInterval(STAFF_2, DEPARTMENT_A, 802l, FROM, TO, true));
 		setUser(USER_A, STAFF_2);
-		callFails("department, or lecturer", RuntimeException.class, () -> dao.findByCourseParticipantDepartmentCategoryInterval(null, DEPARTMENT_B, null, null, null, null));
+		call("department, or lecturer", () -> dao.findByCourseParticipantDepartmentCategoryInterval(null, DEPARTMENT_B, null, null, null, null));
+		setUser(USER_B, STAFF_2);
+		call("only as lecturer", () -> dao.findByCourseParticipantDepartmentCategoryInterval(null, DEPARTMENT_B, null, null, null, null));
 	}
 
 	@Test

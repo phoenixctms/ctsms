@@ -144,9 +144,9 @@ public class InventoryBookingDaoImpl
 		CriteriaUtil.applyClosedIntervalCriterion(bookingCriteria, from, to, null);
 		boolean distinctRoot = false;
 		if (courseCategoryId != null || courseDepartmentId != null || staffId != null) {
-			Criteria courseCriteria = bookingCriteria.createCriteria("course", CriteriaSpecification.INNER_JOIN);
+			Criteria courseCriteria = bookingCriteria.createCriteria("course", "inventoryCourse", CriteriaSpecification.INNER_JOIN);
 			if (courseDepartmentId != null) {
-				CriteriaUtil.applyIdentityLecturerCriterion(bookingCriteria.createCriteria("course", "inventoryCourse", CriteriaSpecification.LEFT_JOIN),
+				CriteriaUtil.applyIdentityLecturerCriterion(courseCriteria,
 						Restrictions.eq("department.id", courseDepartmentId.longValue()), this.getUserPermissionProfileDao());
 			}
 			if (courseCategoryId != null) {

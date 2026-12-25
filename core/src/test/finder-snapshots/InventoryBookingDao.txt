@@ -280,8 +280,8 @@ InventoryBooking in any order: 6103 6104
 sql, executed 1x:
   select distinct this_.ID as y0_
   from INVENTORY_BOOKING this_
-  inner join COURSE courseimpl1_ on this_.COURSE_FK=courseimpl1_.ID
-  left outer join COURSE_PARTICIPATION_STATUS_ENTRY coursepart2_ on courseimpl1_.ID=coursepart2_.COURSE_FK
+  inner join COURSE inventoryc1_ on this_.COURSE_FK=inventoryc1_.ID
+  left outer join COURSE_PARTICIPATION_STATUS_ENTRY coursepart2_ on inventoryc1_.ID=coursepart2_.COURSE_FK
   where coursepart2_.STAFF_FK=?
   -- 142
 sql, executed 2x:
@@ -299,9 +299,9 @@ sql, executed 1x:
   from INVENTORY_BOOKING this_
   inner join INVENTORY inventoryi3_ on this_.INVENTORY_FK=inventoryi3_.ID
   inner join INVENTORY_CATEGORY inventoryc4_ on inventoryi3_.CATEGORY_FK=inventoryc4_.ID
-  inner join COURSE courseimpl1_ on this_.COURSE_FK=courseimpl1_.ID
-  left outer join COURSE_PARTICIPATION_STATUS_ENTRY coursepart2_ on courseimpl1_.ID=coursepart2_.COURSE_FK
-  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)) and courseimpl1_.CATEGORY_FK=? and coursepart2_.STAFF_FK=? and inventoryc4_.RELEVANT_FOR_COURSE_APPOINTMENTS=?
+  inner join COURSE inventoryc1_ on this_.COURSE_FK=inventoryc1_.ID
+  left outer join COURSE_PARTICIPATION_STATUS_ENTRY coursepart2_ on inventoryc1_.ID=coursepart2_.COURSE_FK
+  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)) and inventoryc1_.CATEGORY_FK=? and coursepart2_.STAFF_FK=? and inventoryc4_.RELEVANT_FOR_COURSE_APPOINTMENTS=?
   -- 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 802, 142, true
 sql, executed 2x:
   select inventoryb0_.{13 columns}
@@ -314,25 +314,74 @@ sql, executed 2x:
 count: 3
 InventoryBooking in any order: 6103 6104 6108
 sql, executed 1x:
-  select this_.{13 columns}, courseimpl1_.{29 columns}
+  select this_.{13 columns}, inventoryc1_.{29 columns}
   from INVENTORY_BOOKING this_
-  inner join COURSE courseimpl1_ on this_.COURSE_FK=courseimpl1_.ID
-  where courseimpl1_.CATEGORY_FK=?
+  inner join COURSE inventoryc1_ on this_.COURSE_FK=inventoryc1_.ID
+  where inventoryc1_.CATEGORY_FK=?
   -- 802
 
 == findByCourseParticipantDepartmentCategoryInterval: department
-error: QueryException
+count: 2
+InventoryBooking in any order: 6103 6104
+sql, executed 1x:
+  select this_.{13 columns}, inventoryc1_.{29 columns}
+  from INVENTORY_BOOKING this_
+  inner join COURSE inventoryc1_ on this_.COURSE_FK=inventoryc1_.ID
+  where inventoryc1_.DEPARTMENT_FK=?
+  -- 101
 
 == findByCourseParticipantDepartmentCategoryInterval: participant, department, category
-error: QueryException
+count: 2
+InventoryBooking in any order: 6103 6104
+sql, executed 1x:
+  select distinct this_.ID as y0_
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi3_ on this_.INVENTORY_FK=inventoryi3_.ID
+  inner join INVENTORY_CATEGORY inventoryc4_ on inventoryi3_.CATEGORY_FK=inventoryc4_.ID
+  inner join COURSE inventoryc1_ on this_.COURSE_FK=inventoryc1_.ID
+  left outer join COURSE_PARTICIPATION_STATUS_ENTRY coursepart2_ on inventoryc1_.ID=coursepart2_.COURSE_FK
+  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)) and inventoryc1_.DEPARTMENT_FK=? and inventoryc1_.CATEGORY_FK=? and coursepart2_.STAFF_FK=? and inventoryc4_.RELEVANT_FOR_COURSE_APPOINTMENTS=?
+  -- 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 101, 802, 142, true
+sql, executed 2x:
+  select inventoryb0_.{13 columns}
+  from INVENTORY_BOOKING inventoryb0_
+  where inventoryb0_.ID=?
+  -- 6103
+  -- 6104
 
 == findByCourseParticipantDepartmentCategoryInterval: department, or lecturer
-error: QueryException
+count: 2
+InventoryBooking in any order: 6103 6108
 sql, executed 1x:
   select this_.{7 columns}
   from USER_PERMISSION_PROFILE this_
   where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
   -- 121, 'COURSE_DETAIL_ALL_DEPARTMENTS', 'COURSE_DETAIL_IDENTITY_DEPARTMENT', 'COURSE_DETAIL_LECTURER', 'COURSE_DETAIL_USER_DEPARTMENT', 'COURSE_MASTER_ALL_DEPARTMENTS', 'COURSE_MASTER_IDENTITY_DEPARTMENT', 'COURSE_MASTER_LECTURER', 'COURSE_MASTER_USER_DEPARTMENT', 'COURSE_VIEW_ALL_DEPARTMENTS', 'COURSE_VIEW_IDENTITY_DEPARTMENT', 'COURSE_VIEW_LECTURER', 'COURSE_VIEW_USER_DEPARTMENT', true
+sql, executed 1x:
+  select this_.{13 columns}, inventoryc1_.{29 columns}
+  from INVENTORY_BOOKING this_
+  inner join COURSE inventoryc1_ on this_.COURSE_FK=inventoryc1_.ID
+  where (inventoryc1_.DEPARTMENT_FK=? or exists (select this_.ID as y0_
+  from LECTURER this_
+  where this_.STAFF_FK=? and this_.COURSE_FK=inventoryc1_.ID))
+  -- 102, 142
+
+== findByCourseParticipantDepartmentCategoryInterval: only as lecturer
+count: 1
+InventoryBooking in any order: 6103
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  -- 122, 'COURSE_DETAIL_ALL_DEPARTMENTS', 'COURSE_DETAIL_IDENTITY_DEPARTMENT', 'COURSE_DETAIL_LECTURER', 'COURSE_DETAIL_USER_DEPARTMENT', 'COURSE_MASTER_ALL_DEPARTMENTS', 'COURSE_MASTER_IDENTITY_DEPARTMENT', 'COURSE_MASTER_LECTURER', 'COURSE_MASTER_USER_DEPARTMENT', 'COURSE_VIEW_ALL_DEPARTMENTS', 'COURSE_VIEW_IDENTITY_DEPARTMENT', 'COURSE_VIEW_LECTURER', 'COURSE_VIEW_USER_DEPARTMENT', true
+sql, executed 1x:
+  select this_.{13 columns}, inventoryc1_.{29 columns}
+  from INVENTORY_BOOKING this_
+  inner join COURSE inventoryc1_ on this_.COURSE_FK=inventoryc1_.ID
+  where exists (select this_.ID as y0_
+  from LECTURER this_
+  where this_.STAFF_FK=? and this_.COURSE_FK=inventoryc1_.ID)
+  -- 142
 
 == findByCourseSorted: all
 count: 9
