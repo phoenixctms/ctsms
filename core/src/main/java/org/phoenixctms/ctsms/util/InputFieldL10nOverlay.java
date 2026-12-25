@@ -9,9 +9,10 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-import org.phoenixctms.ctsms.domain.L10nText;
-import org.phoenixctms.ctsms.domain.L10nTextDao;
-import org.phoenixctms.ctsms.enumeration.L10nBundle;
+import org.phoenixctms.ctsms.domain.BundleText;
+import org.phoenixctms.ctsms.domain.BundleTextDao;
+import org.phoenixctms.ctsms.domain.Department;
+import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -22,8 +23,9 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Puts the latest database revisions of the editable localization texts on top of the
- * .properties bundles (see {@link BundleControl}).
+ * Puts the latest database revisions of the editable texts on top of the .properties bundles (see {@link BundleControl}).
+ * The texts of a department are no part of the bundles, as these are cached by name and locale only: they are looked up
+ * with {@link #getDepartmentText}.
  *
  * The texts are kept in memory, so loading a bundle never touches the database: the snapshot is
  * read on startup, and each save in this JVM pushes its new text afterwards. Texts saved by another
@@ -39,14 +41,14 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 	// the revision version of each text: a reload installs a text only if it is not older than the one installed (a save
 	// published while the snapshot was read is kept)
 	private final HashMap<String, Long> versions = new HashMap<String, Long>();
-	private L10nTextDao l10nTextDao;
+	private BundleTextDao bundleTextDao;
 	private PlatformTransactionManager transactionManager;
 	private long reloadInterval = 60l; // seconds, 0 for no checks
 	private long revisionCount = -1l; // the number of revisions when the snapshot was read
 	private ScheduledExecutorService reloadExecutor = null;
 
-	private static String getKey(L10nBundle bundle, String locale) {
-		return bundle.name() + KEY_SEPARATOR + (locale == null ? "" : locale);
+	private static String getKey(TextBundle bundle, String locale, Long departmentId) {
+		return bundle.name() + KEY_SEPARATOR + (locale == null ? "" : locale) + KEY_SEPARATOR + (departmentId == null ? "" : departmentId.toString());
 	}
 
 	public static InputFieldL10nOverlay getInstance() {
@@ -65,13 +67,20 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 
 	@Override
 	public String getOverlay(String baseName, Locale locale) {
-		L10nBundle bundle = L10nUtil.getInputFieldL10nBundle(baseName);
+		TextBundle bundle = L10nUtil.getInputFieldL10nBundle(baseName);
 		// the texts are saved per language: a country or variant bundle (e.g. de_AT) gets them from its parent (de) instead,
 		// so its own .properties texts still take precedence for it
 		if (bundle != null && (locale == null || (locale.getCountry().isEmpty() && locale.getVariant().isEmpty() && locale.getScript().isEmpty()))) {
-			return texts.get(getKey(bundle, locale == null ? "" : CommonUtil.localeToString(locale)));
+			return texts.get(getKey(bundle, locale == null ? "" : CommonUtil.localeToString(locale), null));
 		}
 		return null;
+	}
+
+	/**
+	 * The latest text of a department for a bundle and language ("" or null for the root bundle), null if it has none.
+	 */
+	public String getDepartmentText(TextBundle bundle, String locale, Long departmentId) {
+		return bundle != null && departmentId != null ? texts.get(getKey(bundle, locale, departmentId)) : null;
 	}
 
 	/**
@@ -119,15 +128,20 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 
 			@Override
 			public Object doInTransaction(TransactionStatus status) {
-				long count = l10nTextDao.getCount();
+				long count = bundleTextDao.getCount();
 				if (always || count != revisionCount) {
 					boolean changed = false;
-					Iterator<L10nText> it = l10nTextDao.findAllLatest().iterator();
-					// revisions are only added (never deleted), so a reload adds or replaces texts, it removes none
+					Iterator<BundleText> it = bundleTextDao.findAllLatest().iterator();
+					// revisions are only added, so a reload adds or replaces texts; the texts of a deleted department may stay, as
+					// nothing asks for them any more
 					synchronized (texts) {
 						while (it.hasNext()) {
-							L10nText text = it.next();
-							changed |= install(getKey(text.getBundle(), text.getLocale()), text.getText(), text.getVersion());
+							BundleText text = it.next();
+							Department department = text.getDepartment();
+							boolean installed = install(getKey(text.getBundle(), text.getLocale(), department != null ? department.getId() : null), text.getText(),
+									text.getVersion());
+							// the bundles have the texts for all departments only:
+							changed |= installed && department == null;
 						}
 						revisionCount = count;
 					}
@@ -140,8 +154,8 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 		});
 	}
 
-	public void setL10nTextDao(L10nTextDao l10nTextDao) {
-		this.l10nTextDao = l10nTextDao;
+	public void setBundleTextDao(BundleTextDao bundleTextDao) {
+		this.bundleTextDao = bundleTextDao;
 	}
 
 	public void setReloadInterval(long reloadInterval) {
@@ -169,24 +183,26 @@ public class InputFieldL10nOverlay implements BundleOverlayProvider {
 	/**
 	 * Publishes a saved text (a revision of the given version). Inside a transaction, this happens after its commit only.
 	 */
-	public void update(final L10nBundle bundle, final String locale, final String text, final long version) {
+	public void update(final TextBundle bundle, final String locale, final Long departmentId, final String text, final long version) {
 		if (TransactionSynchronizationManager.isSynchronizationActive()) {
 			TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
 
 				@Override
 				public void afterCommit() {
-					put(bundle, locale, text, version);
+					put(bundle, locale, departmentId, text, version);
 				}
 			});
 		} else {
-			put(bundle, locale, text, version);
+			put(bundle, locale, departmentId, text, version);
 		}
 	}
 
-	private void put(L10nBundle bundle, String locale, String text, long version) {
+	private void put(TextBundle bundle, String locale, Long departmentId, String text, long version) {
 		synchronized (texts) {
-			install(getKey(bundle, locale), text != null ? text : "", version);
+			install(getKey(bundle, locale, departmentId), text != null ? text : "", version);
 		}
-		clearResourceBundleCache();
+		if (departmentId == null) {
+			clearResourceBundleCache();
+		}
 	}
 }

@@ -1263,8 +1263,8 @@
 		init-method="init"
 		destroy-method="destroy">
 		<property
-			name="l10nTextDao"
-			ref="l10nTextDao" />
+			name="bundleTextDao"
+			ref="bundleTextDao" />
 		<!-- seconds between the checks for texts saved by another JVM (e.g. import jobs), 0 for none: -->
 		<property
 			name="reloadInterval"

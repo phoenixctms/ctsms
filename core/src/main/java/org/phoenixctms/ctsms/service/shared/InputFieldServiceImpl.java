@@ -53,8 +53,8 @@ import org.phoenixctms.ctsms.domain.InputField;
 import org.phoenixctms.ctsms.domain.InputFieldDao;
 import org.phoenixctms.ctsms.domain.InputFieldUnit;
 import org.phoenixctms.ctsms.domain.InputFieldUnitDao;
-import org.phoenixctms.ctsms.domain.L10nText;
-import org.phoenixctms.ctsms.domain.L10nTextDao;
+import org.phoenixctms.ctsms.domain.BundleText;
+import org.phoenixctms.ctsms.domain.BundleTextDao;
 import org.phoenixctms.ctsms.domain.InputFieldSelectionSetValue;
 import org.phoenixctms.ctsms.domain.InputFieldSelectionSetValueDao;
 import org.phoenixctms.ctsms.domain.InputFieldValue;
@@ -85,7 +85,7 @@ import org.phoenixctms.ctsms.domain.TrialDao;
 import org.phoenixctms.ctsms.domain.User;
 import org.phoenixctms.ctsms.domain.VisitScheduleItemDao;
 import org.phoenixctms.ctsms.enumeration.FileModule;
-import org.phoenixctms.ctsms.enumeration.L10nBundle;
+import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
 import org.phoenixctms.ctsms.exception.ServiceException;
@@ -99,7 +99,7 @@ import org.phoenixctms.ctsms.util.InputFieldL10nKeyUsage;
 import org.phoenixctms.ctsms.util.InputFieldL10nOverlay;
 import org.phoenixctms.ctsms.util.InputFieldL10nTextUtil;
 import org.phoenixctms.ctsms.util.InputFieldUnits;
-import org.phoenixctms.ctsms.util.L10nTextRevisions;
+import org.phoenixctms.ctsms.util.BundleTextRevisions;
 import org.phoenixctms.ctsms.util.L10nUtil;
 import org.phoenixctms.ctsms.util.L10nUtil.Locales;
 import org.phoenixctms.ctsms.util.MessageCodes;
@@ -118,8 +118,8 @@ import org.phoenixctms.ctsms.vo.InputFieldUnitInVO;
 import org.phoenixctms.ctsms.vo.InputFieldUnitOutVO;
 import org.phoenixctms.ctsms.vo.L10nKeyLocalesVO;
 import org.phoenixctms.ctsms.vo.L10nMissingKeyVO;
-import org.phoenixctms.ctsms.vo.L10nTextInVO;
-import org.phoenixctms.ctsms.vo.L10nTextOutVO;
+import org.phoenixctms.ctsms.vo.BundleTextInVO;
+import org.phoenixctms.ctsms.vo.BundleTextOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueInVO;
 import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
@@ -2101,7 +2101,7 @@ public class InputFieldServiceImpl
 	}
 
 	private static void addL10nKeyUsages(HashMap<InputField, TreeMap<String, InputFieldL10nTextUtil.Change>> result, InputField field,
-			Collection<InputFieldL10nKeyUsage> keys, L10nBundle bundle, Map<String, InputFieldL10nTextUtil.Change> changes) {
+			Collection<InputFieldL10nKeyUsage> keys, TextBundle bundle, Map<String, InputFieldL10nTextUtil.Change> changes) {
 		Iterator<InputFieldL10nKeyUsage> it = keys.iterator();
 		while (it.hasNext()) {
 			InputFieldL10nKeyUsage key = it.next();
@@ -2119,7 +2119,7 @@ public class InputFieldServiceImpl
 	/**
 	 * The input fields of the units holding a changed key.
 	 */
-	private void addUnitL10nKeyUsages(HashMap<InputField, TreeMap<String, InputFieldL10nTextUtil.Change>> result, Set<String> keys, L10nBundle bundle,
+	private void addUnitL10nKeyUsages(HashMap<InputField, TreeMap<String, InputFieldL10nTextUtil.Change>> result, Set<String> keys, TextBundle bundle,
 			Map<String, InputFieldL10nTextUtil.Change> changes) throws Exception {
 		Iterator<InputFieldUnit> it = this.getInputFieldUnitDao().findByL10nKeys(keys).iterator();
 		while (it.hasNext()) {
@@ -2131,7 +2131,7 @@ public class InputFieldServiceImpl
 	/**
 	 * The input fields that apply one of the changed keys, through their own properties, selection set values, units or usages.
 	 */
-	private HashMap<InputField, TreeMap<String, InputFieldL10nTextUtil.Change>> getL10nKeyUsages(L10nBundle bundle,
+	private HashMap<InputField, TreeMap<String, InputFieldL10nTextUtil.Change>> getL10nKeyUsages(TextBundle bundle,
 			Map<String, InputFieldL10nTextUtil.Change> changes) throws Exception {
 		HashMap<InputField, TreeMap<String, InputFieldL10nTextUtil.Change>> result = new HashMap<InputField, TreeMap<String, InputFieldL10nTextUtil.Change>>();
 		HashSet<String> keys = new HashSet<String>(changes.keySet());
@@ -2147,7 +2147,7 @@ public class InputFieldServiceImpl
 					InputField field = fieldsIt.next();
 					addL10nKeyUsages(result, field, InputFieldL10nKeyUsage.getKeys(field), bundle, changes);
 				}
-				if (L10nBundle.INPUT_FIELD_VALIDATION_ERROR_MSGS.equals(bundle)) {
+				if (TextBundle.INPUT_FIELD_VALIDATION_ERROR_MSGS.equals(bundle)) {
 					addUnitL10nKeyUsages(result, keys, bundle, changes);
 				}
 				break;
@@ -2194,25 +2194,25 @@ public class InputFieldServiceImpl
 	}
 
 	@Override
-	protected L10nTextOutVO handleGetInputFieldL10nText(AuthenticationVO auth, L10nBundle bundle, String locale) throws Exception {
+	protected BundleTextOutVO handleGetInputFieldL10nText(AuthenticationVO auth, TextBundle bundle, String locale) throws Exception {
 		if (!CommonUtil.isInputFieldL10nBundle(bundle)) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.L10N_BUNDLE_NOT_SUPPORTED, String.valueOf(bundle));
 		}
-		L10nTextDao l10nTextDao = this.getL10nTextDao();
-		L10nText latest = l10nTextDao.findLatest(bundle, L10nTextRevisions.checkLocale(locale));
-		return latest != null ? l10nTextDao.toL10nTextOutVO(latest) : null;
+		BundleTextDao bundleTextDao = this.getBundleTextDao();
+		BundleText latest = bundleTextDao.findLatest(bundle, BundleTextRevisions.checkLocale(locale), null);
+		return latest != null ? bundleTextDao.toBundleTextOutVO(latest) : null;
 	}
 
 	@Override
-	protected String handleGetInputFieldL10nPropertiesText(AuthenticationVO auth, L10nBundle bundle, String locale) throws Exception {
+	protected String handleGetInputFieldL10nPropertiesText(AuthenticationVO auth, TextBundle bundle, String locale) throws Exception {
 		if (!CommonUtil.isInputFieldL10nBundle(bundle)) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.L10N_BUNDLE_NOT_SUPPORTED, String.valueOf(bundle));
 		}
-		return L10nUtil.getInputFieldL10nPropertiesText(bundle, L10nTextRevisions.checkLocale(locale));
+		return L10nUtil.getInputFieldL10nPropertiesText(bundle, BundleTextRevisions.checkLocale(locale));
 	}
 
 	@Override
-	protected Collection<L10nKeyLocalesVO> handleGetInputFieldL10nKeyLocales(AuthenticationVO auth, L10nBundle bundle, Set<String> l10nKeys)
+	protected Collection<L10nKeyLocalesVO> handleGetInputFieldL10nKeyLocales(AuthenticationVO auth, TextBundle bundle, Set<String> l10nKeys)
 			throws Exception {
 		ArrayList<L10nKeyLocalesVO> result = new ArrayList<L10nKeyLocalesVO>();
 		if (l10nKeys != null) {
@@ -2245,10 +2245,10 @@ public class InputFieldServiceImpl
 
 	@Override
 	protected Collection<L10nMissingKeyVO> handleGetInputFieldL10nMissingKeys(AuthenticationVO auth, Long inputFieldId, String locale) throws Exception {
-		locale = L10nTextRevisions.checkLocale(locale);
+		locale = BundleTextRevisions.checkLocale(locale);
 		InputField field = CheckIDUtil.checkInputFieldId(inputFieldId, this.getInputFieldDao());
 		LinkedHashSet<L10nMissingKeyVO> result = new LinkedHashSet<L10nMissingKeyVO>();
-		HashMap<L10nBundle, Set<String>> bundles = new HashMap<L10nBundle, Set<String>>(); // the keys with a text in the locale itself
+		HashMap<TextBundle, Set<String>> bundles = new HashMap<TextBundle, Set<String>>(); // the keys with a text in the locale itself
 		addMissingL10nKeys(result, bundles, locale, InputFieldL10nKeyUsage.getKeys(field), null);
 		if (!field.isLocalized()) {
 			// the usages of an input field that is not localized show their keys as they are, except for eCRF sections and inquiry categories,
@@ -2277,7 +2277,7 @@ public class InputFieldServiceImpl
 		return new ArrayList<L10nMissingKeyVO>(result);
 	}
 
-	private static void addMissingL10nKeys(Set<L10nMissingKeyVO> result, HashMap<L10nBundle, Set<String>> bundles, String locale,
+	private static void addMissingL10nKeys(Set<L10nMissingKeyVO> result, HashMap<TextBundle, Set<String>> bundles, String locale,
 			Collection<InputFieldL10nKeyUsage> keys, Supplier<String> usage) {
 		String usageName = null;
 		Iterator<InputFieldL10nKeyUsage> it = keys.iterator();
@@ -2315,29 +2315,29 @@ public class InputFieldServiceImpl
 	}
 
 	@Override
-	protected L10nTextOutVO handleSetInputFieldL10nText(AuthenticationVO auth, L10nTextInVO inputFieldL10nText) throws Exception {
+	protected BundleTextOutVO handleSetInputFieldL10nText(AuthenticationVO auth, BundleTextInVO inputFieldL10nText) throws Exception {
 		if (!CommonUtil.isInputFieldL10nBundle(inputFieldL10nText.getBundle())) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.L10N_BUNDLE_NOT_SUPPORTED, String.valueOf(inputFieldL10nText.getBundle()));
 		}
-		L10nTextDao l10nTextDao = this.getL10nTextDao();
+		BundleTextDao bundleTextDao = this.getBundleTextDao();
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
-		L10nTextRevisions.Saved saved = L10nTextRevisions.save(inputFieldL10nText, l10nTextDao, now, user);
+		BundleTextRevisions.Saved saved = BundleTextRevisions.save(inputFieldL10nText, bundleTextDao, now, user);
 		LinkedHashMap<String, InputFieldL10nTextUtil.Change> changes = saved.getChanges();
 		if (changes.size() > 0) {
-			L10nBundle bundle = saved.getRevision().getBundle();
+			TextBundle bundle = saved.getRevision().getBundle();
 			InputFieldDao inputFieldDao = this.getInputFieldDao();
 			JournalEntryDao journalEntryDao = this.getJournalEntryDao();
-			String textName = L10nTextRevisions.getTextName(bundle, saved.getRevision().getLocale());
+			String textName = BundleTextRevisions.getTextName(bundle, saved.getRevision().getLocale());
 			Iterator<Entry<InputField, TreeMap<String, InputFieldL10nTextUtil.Change>>> it = getL10nKeyUsages(bundle, changes).entrySet().iterator();
 			while (it.hasNext()) {
 				Entry<InputField, TreeMap<String, InputFieldL10nTextUtil.Change>> fieldChanges = it.next();
 				journalEntryDao.addSystemMessage(fieldChanges.getKey(), now, user, SystemMessageCodes.INPUT_FIELD_L10N_TEXT_UPDATED,
 						new Object[] { CommonUtil.inputFieldOutVOToString(inputFieldDao.toInputFieldOutVO(fieldChanges.getKey())), textName },
-						new Object[] { L10nTextRevisions.getChangesComment(fieldChanges.getValue()) });
+						new Object[] { BundleTextRevisions.getChangesComment(fieldChanges.getValue()) });
 			}
 		}
-		L10nTextOutVO result = saved.getRevision() != null ? l10nTextDao.toL10nTextOutVO(saved.getRevision()) : null;
+		BundleTextOutVO result = saved.getRevision() != null ? bundleTextDao.toBundleTextOutVO(saved.getRevision()) : null;
 		if (result != null && changes.size() > 0) {
 			// characters of the changed texts that the eCRF, inquiry and proband list attribute PDFs cannot print (a warning, the texts are saved):
 			LinkedHashMap<String, String> texts = new LinkedHashMap<String, String>();

@@ -2470,5 +2470,35 @@ if get_database_version() < '010901061' then
 
 end if;
 
+if get_database_version() < '010901062' then
+
+  -- the texts edited in the web application are not only localization texts: a text can hold the settings and labels of a
+  -- department (none: for all departments, as all texts so far)
+  alter table L10N_TEXT rename to BUNDLE_TEXT;
+  alter table BUNDLE_TEXT rename constraint L10N_TEXT_MODIFIED_USER_FKC to BUNDLE_TEXT_MODIFIED_USER_FKC;
+  alter table BUNDLE_TEXT rename constraint l10n_text_pkey to bundle_text_pkey;
+  alter table BUNDLE_TEXT drop constraint l10n_text_bundle_locale_version_key;
+  alter table BUNDLE_TEXT add column DEPARTMENT_FK BIGINT;
+  alter table BUNDLE_TEXT
+    add constraint BUNDLE_TEXT_DEPARTMENT_FKC
+    foreign key (DEPARTMENT_FK)
+    references DEPARTMENT;
+  alter table BUNDLE_TEXT add unique (BUNDLE, LOCALE, VERSION, DEPARTMENT_FK);
+  -- the constraint does not compare texts without a department (null is not equal to null):
+  create unique index bundle_text_bundle_locale_version on bundle_text (bundle, locale, version) where department_fk is null;
+  create index bundle_text_department_fk on bundle_text (department_fk);
+
+  -- the department a file belongs to (its files tab); FILE_DEPARTMENTS has the ones it is shown to
+  alter table FILE add column DEPARTMENT_FK BIGINT;
+  alter table FILE
+    add constraint FILE_DEPARTMENT_FKC
+    foreign key (DEPARTMENT_FK)
+    references DEPARTMENT;
+  create index file_department_fk on file (department_fk);
+
+  perform set_database_version('010901062');
+
+end if;
+
 end
 $$;

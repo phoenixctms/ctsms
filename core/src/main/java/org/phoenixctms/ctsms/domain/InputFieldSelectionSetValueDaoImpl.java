@@ -18,7 +18,7 @@ import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
-import org.phoenixctms.ctsms.enumeration.L10nBundle;
+import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.query.CategoryCriterion;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
@@ -161,7 +161,7 @@ public class InputFieldSelectionSetValueDaoImpl
 			Junction junction = Restrictions.disjunction();
 			junction.add(new CategoryCriterion(nameInfix, "nameL10nKey", MatchMode.ANYWHERE).getRestriction());
 			junction.add(new CategoryCriterion(nameInfix, "value", MatchMode.ANYWHERE).getRestriction());
-			Criterion translated = CriteriaUtil.getL10nKeysCriterion(L10nBundle.SELECTION_SET_VALUE_NAMES, "nameL10nKey", "localized", nameInfix);
+			Criterion translated = CriteriaUtil.getL10nKeysCriterion(TextBundle.SELECTION_SET_VALUE_NAMES, "nameL10nKey", "localized", nameInfix);
 			if (translated != null) {
 				junction.add(translated);
 			}

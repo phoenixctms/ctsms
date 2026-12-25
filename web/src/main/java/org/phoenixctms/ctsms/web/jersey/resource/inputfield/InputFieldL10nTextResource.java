@@ -11,13 +11,13 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 
-import org.phoenixctms.ctsms.enumeration.L10nBundle;
+import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
-import org.phoenixctms.ctsms.vo.L10nTextInVO;
-import org.phoenixctms.ctsms.vo.L10nTextOutVO;
+import org.phoenixctms.ctsms.vo.BundleTextInVO;
+import org.phoenixctms.ctsms.vo.BundleTextOutVO;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
 /**
@@ -34,7 +34,7 @@ public class InputFieldL10nTextResource {
 	@GET
 	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("{bundle}/{locale}")
-	public L10nTextOutVO getInputFieldL10nText(@PathParam("bundle") L10nBundle bundle, @PathParam("locale") String locale)
+	public BundleTextOutVO getInputFieldL10nText(@PathParam("bundle") TextBundle bundle, @PathParam("locale") String locale)
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		return WebUtil.getServiceLocator().getInputFieldService().getInputFieldL10nText(auth, bundle, locale);
 	}
@@ -42,7 +42,7 @@ public class InputFieldL10nTextResource {
 	@PUT
 	@Consumes({ MediaType.APPLICATION_JSON })
 	@Produces({ MediaType.APPLICATION_JSON })
-	public L10nTextOutVO setInputFieldL10nText(L10nTextInVO in) throws AuthenticationException, AuthorisationException, ServiceException {
+	public BundleTextOutVO setInputFieldL10nText(BundleTextInVO in) throws AuthenticationException, AuthorisationException, ServiceException {
 		return WebUtil.getServiceLocator().getInputFieldService().setInputFieldL10nText(auth, in);
 	}
 }

@@ -14,7 +14,7 @@ import org.phoenixctms.ctsms.domain.CriterionRestriction;
 import org.phoenixctms.ctsms.domain.CriterionRestrictionDao;
 import org.phoenixctms.ctsms.enumeration.CriterionValueType;
 import org.phoenixctms.ctsms.enumeration.DBModule;
-import org.phoenixctms.ctsms.enumeration.L10nBundle;
+import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.fileprocessors.csv.LineProcessor;
 import org.phoenixctms.ctsms.service.shared.SelectionSetService;
 import org.phoenixctms.ctsms.service.shared.ToolsService;
@@ -216,7 +216,7 @@ public class CriterionPropertyLineProcessor extends LineProcessor {
 						CommonUtil.checkRegexFormat(arguments[i]);
 						break;
 					case L10N_BUNDLE:
-						L10nBundle.fromString(arguments[i]);
+						TextBundle.fromString(arguments[i]);
 						break;
 					default:
 						break;

@@ -41,7 +41,7 @@ import org.phoenixctms.ctsms.domain.InputFieldImpl;
 import org.phoenixctms.ctsms.domain.InventoryImpl;
 import org.phoenixctms.ctsms.domain.JobImpl;
 import org.phoenixctms.ctsms.domain.JobTypeImpl;
-import org.phoenixctms.ctsms.domain.L10nTextImpl;
+import org.phoenixctms.ctsms.domain.BundleTextImpl;
 import org.phoenixctms.ctsms.domain.DepartmentImpl;
 import org.phoenixctms.ctsms.domain.MassMailImpl;
 import org.phoenixctms.ctsms.domain.ProbandImpl;
@@ -59,7 +59,7 @@ import org.phoenixctms.ctsms.enumeration.HyperlinkModule;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
 import org.phoenixctms.ctsms.enumeration.JobStatus;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
-import org.phoenixctms.ctsms.enumeration.L10nBundle;
+import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.enumeration.OTPAuthenticatorType;
 import org.phoenixctms.ctsms.enumeration.PaymentMethod;
 import org.phoenixctms.ctsms.enumeration.RandomizationMode;
@@ -1709,18 +1709,18 @@ public final class QueryUtil {
 								queryValueAdded = true;
 								break;
 							case MATCHING_LOCALIZED_TEXTS:
-								// the current (newest) L10n text of a bundle, of a locale or any, that matches:
+								// the current (newest) text of a bundle (for all departments), of a locale or any, that matches:
 								hqlTerm.append("exists (select _lt.id from ");
-								hqlTerm.append(L10nTextImpl.class.getCanonicalName());
-								hqlTerm.append(" as _lt where _lt.bundle = ? and ");
+								hqlTerm.append(BundleTextImpl.class.getCanonicalName());
+								hqlTerm.append(" as _lt where _lt.department.id is null and _lt.bundle = ? and ");
 								queryValues.add(new QueryParameterValue(
-										L10nBundle.fromString(getRestrictionArgument(property, restriction, CriterionRestrictionArgument.L10N_BUNDLE)).name()));
+										TextBundle.fromString(getRestrictionArgument(property, restriction, CriterionRestrictionArgument.L10N_BUNDLE)).name()));
 								appendColumnRegexHql(hqlTerm, queryValues, "_lt.text", propertyName,
 										getRestrictionArgument(property, restriction, CriterionRestrictionArgument.REGEX_FORMAT));
 								appendOptionalEqHql(hqlTerm, queryValues, "_lt.locale", criterion.getStringValue());
 								hqlTerm.append(" and _lt.version = (select max(_lv.version) from ");
-								hqlTerm.append(L10nTextImpl.class.getCanonicalName());
-								hqlTerm.append(" as _lv where _lv.bundle = _lt.bundle and _lv.locale = _lt.locale))");
+								hqlTerm.append(BundleTextImpl.class.getCanonicalName());
+								hqlTerm.append(" as _lv where _lv.department.id is null and _lv.bundle = _lt.bundle and _lv.locale = _lt.locale))");
 								queryValueAdded = true;
 								break;
 							case MATCHING_TRIAL_ALIAS_FORMATS:

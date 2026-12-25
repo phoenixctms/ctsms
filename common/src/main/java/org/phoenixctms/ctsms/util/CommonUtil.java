@@ -64,7 +64,7 @@ import org.phoenixctms.ctsms.enumeration.CriterionValueType;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.EventImportance;
 import org.phoenixctms.ctsms.enumeration.FileModule;
-import org.phoenixctms.ctsms.enumeration.L10nBundle;
+import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.enumeration.HyperlinkModule;
 import org.phoenixctms.ctsms.enumeration.InputFieldType;
 import org.phoenixctms.ctsms.enumeration.JobStatus;
@@ -255,7 +255,7 @@ public final class CommonUtil {
 	public enum CriterionRestrictionArgument {
 		/** a MessageFormat giving a (PostgreSQL) regular expression from {0} */
 		REGEX_FORMAT,
-		/** an L10nBundle name */
+		/** an TextBundle name */
 		L10N_BUNDLE
 	}
 
@@ -2554,9 +2554,9 @@ public final class CommonUtil {
 	}
 
 	/**
-	 * The localization text bundles of input fields and their uses (L10nBundle also has the department names).
+	 * The localization text bundles of input fields and their uses (TextBundle also has the department names, the trusted hosts and the settings of departments).
 	 */
-	public static boolean isInputFieldL10nBundle(L10nBundle bundle) {
+	public static boolean isInputFieldL10nBundle(TextBundle bundle) {
 		if (bundle != null) {
 			switch (bundle) {
 				case INPUT_FIELD_NAMES:
@@ -2577,9 +2577,9 @@ public final class CommonUtil {
 		return false;
 	}
 
-	public static ArrayList<L10nBundle> getInputFieldL10nBundles() {
-		ArrayList<L10nBundle> result = new ArrayList<L10nBundle>();
-		for (L10nBundle bundle : L10nBundle.values()) {
+	public static ArrayList<TextBundle> getInputFieldL10nBundles() {
+		ArrayList<TextBundle> result = new ArrayList<TextBundle>();
+		for (TextBundle bundle : TextBundle.values()) {
 			if (isInputFieldL10nBundle(bundle)) {
 				result.add(bundle);
 			}
