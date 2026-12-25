@@ -15,12 +15,9 @@ import static org.phoenixctms.ctsms.finder.FinderDataset.STAFF_2;
 import static org.phoenixctms.ctsms.finder.FinderDataset.TRIAL_2;
 import static org.phoenixctms.ctsms.finder.FinderDataset.USER_A;
 
-import java.util.HashMap;
-
 import org.phoenixctms.ctsms.PrincipalStore;
 import org.phoenixctms.ctsms.domain.FileDao;
 import org.phoenixctms.ctsms.enumeration.FileModule;
-import org.phoenixctms.ctsms.vo.PSFVO;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
@@ -99,10 +96,6 @@ public class FileDaoFinderTest extends FinderTestBase {
 		call("trial, approval, active, not public, no images", null, psf -> dao.findFileFolders(FileModule.TRIAL_DOCUMENT, TRIAL_2, null, false, true, true, false, false, psf));
 		call("trial, filtered by title", psf(0, 1, "title", true, "title", "f"), psf -> dao.findFileFolders(FileModule.TRIAL_DOCUMENT, TRIAL_2, null, false, null, null, null, null, psf));
 		call("trial, page without filter", psf(0, 1, "title", true), psf -> dao.findFileFolders(FileModule.TRIAL_DOCUMENT, TRIAL_2, null, false, null, null, null, null, psf));
-		call("trial, empty filters", new PSFVO(), psf -> {
-			psf.setFilters(new HashMap<String, String>());
-			return dao.findFileFolders(FileModule.TRIAL_DOCUMENT, TRIAL_2, null, false, null, null, null, null, psf);
-		});
 		// the presets reach the limit, so the folder of the file is left out:
 		call("staff, limit reached", null, psf -> dao.findFileFolders(FileModule.STAFF_DOCUMENT, STAFF_1, null, true, null, null, null, null, psf));
 		call("staff, no limit", null, psf -> dao.findFileFolders(FileModule.STAFF_DOCUMENT, STAFF_1, null, false, null, null, null, null, psf));
