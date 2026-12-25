@@ -137,7 +137,7 @@ sql, executed 1x:
   from ecrf_field this_
   inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
   where inputfield1_.LOCALIZED=? and (this_.TITLE_L10N_KEY in (?, ?) or this_.COMMENT_L10N_KEY in (?, ?))
-  -- true, 'section 2', 'title 891', '', ''
+  -- true, 'section 2', 'title 891', 'section 2', 'title 891'
 
 == closedInterval: from, to
 count: 4

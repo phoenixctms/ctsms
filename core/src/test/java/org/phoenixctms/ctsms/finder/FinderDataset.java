@@ -347,8 +347,8 @@ final class FinderDataset {
 	}
 
 	private static void insertEcrfField(FinderDatasetWriter db, long id, long fieldId, String section, long position) throws Exception {
-		db.insert("ecrf_field", id, "trial_fk", TRIAL_1, "ecrf_fk", ECRF_1, "field_fk", fieldId, "section", section, "position", position, "title_l10n_key", "title " + id,
-				"modified_user_fk", USER_A);
+		db.insert("ecrf_field", id, "trial_fk", TRIAL_1, "ecrf_fk", ECRF_1, "field_fk", fieldId, "section", section, "position", position, "title_l10n_key", "title " + id, "comment_l10n_key",
+				"comment " + id, "modified_user_fk", USER_A);
 	}
 
 	private static void insertTimelineEvents(FinderDatasetWriter db) throws Exception {

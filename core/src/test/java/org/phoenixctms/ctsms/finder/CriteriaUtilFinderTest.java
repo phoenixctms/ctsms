@@ -332,5 +332,7 @@ public class CriteriaUtilFinderTest extends FinderTestBase {
 		call("eCRF fields, limit", () -> getDao(ECRFFieldDao.class).findAllSorted("", 2));
 		call("inquiries, no limit", () -> getDao(InquiryDao.class).findAllSorted("vital", -1));
 		call("keys of eCRF fields", () -> getDao(ECRFFieldDao.class).findByL10nKeys(new TreeSet<String>(List.of("title 891", "section 2"))));
+		// comments are bound as streams, so this finds its row only if the recorder leaves them readable:
+		call("key of a comment", () -> getDao(ECRFFieldDao.class).findByL10nKeys(new TreeSet<String>(List.of("comment 891"))));
 	}
 }
