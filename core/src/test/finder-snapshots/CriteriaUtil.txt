@@ -139,6 +139,16 @@ sql, executed 1x:
   where inputfield1_.LOCALIZED=? and (this_.TITLE_L10N_KEY in (?, ?) or this_.COMMENT_L10N_KEY in (?, ?))
   -- true, 'section 2', 'title 891', 'section 2', 'title 891'
 
+== autocompleteByTranslation: key of a comment
+count: 1
+ECRFField in any order: 891
+sql, executed 1x:
+  select this_.{24 columns}, inputfield1_.{46 columns}
+  from ecrf_field this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where inputfield1_.LOCALIZED=? and (this_.TITLE_L10N_KEY in (?) or this_.COMMENT_L10N_KEY in (?))
+  -- true, 'comment 891', 'comment 891'
+
 == closedInterval: from, to
 count: 4
 DutyRosterTurn in any order: 822 823 824 826
