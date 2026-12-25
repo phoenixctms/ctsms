@@ -535,7 +535,7 @@ public class VisitScheduleItemDaoImpl
 			visitScheduleItemCriteria.createCriteria("trial").add(Restrictions.eq("department.id", trialDepartmentId.longValue()));
 		}
 		if (travel != null) {
-			visitScheduleItemCriteria.createCriteria("visit.type", CriteriaSpecification.LEFT_JOIN).add(
+			visitScheduleItemCriteria.createCriteria("visit", CriteriaSpecification.LEFT_JOIN).createCriteria("type", CriteriaSpecification.LEFT_JOIN).add(
 					Restrictions.or(Restrictions.eq("travel", travel.booleanValue()),
 							Restrictions.isNull("visitScheduleItem.visit")));
 		}
@@ -907,7 +907,7 @@ public class VisitScheduleItemDaoImpl
 		}
 		applyProbandCriterions(visitScheduleItemCriteria, probandId, null, null);
 		if (travel != null) {
-			visitScheduleItemCriteria.createCriteria("visit.type", CriteriaSpecification.LEFT_JOIN).add(
+			visitScheduleItemCriteria.createCriteria("visit", CriteriaSpecification.LEFT_JOIN).createCriteria("type", CriteriaSpecification.LEFT_JOIN).add(
 					Restrictions.or(Restrictions.eq("travel", travel.booleanValue()),
 							Restrictions.isNull("visitScheduleItem.visit")));
 		}

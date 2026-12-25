@@ -85,6 +85,41 @@ final class FinderDataset {
 	static final long MEDICATION_DRUG = 2221;
 	static final long MEDICATION_DOSE = 2222;
 	static final long TRIAL_2_GENERAL = 2231;
+	static final long VISIT_TYPE = 2001;
+	static final long VISIT_TYPE_TRAVEL = 4001;
+	static final long VISIT_TRAVEL = 4011;
+	static final long FIELD_SEX = 4021;
+	static final long FIELD_SITE = 4022;
+	static final long FIELD_ARM = 4023;
+	static final long FIELD_CODE = 4024;
+	static final long FIELD_TIME = 4025;
+	static final long FIELD_TRANSLATED = 4026;
+	static final long SEX_FEMALE = 4031;
+	static final long SEX_MALE = 4032;
+	static final long SITE_NORTH = 4033;
+	static final long SITE_SOUTH = 4034;
+	static final long ARM_VERUM = 4035;
+	static final long ARM_PLACEBO = 4036;
+	static final long TAG_SEX = 4201;
+	static final long TAG_SITE = 4202;
+	static final long TAG_ARM = 4203;
+	static final long TAG_START = 4205;
+	static final long TAG_STOP = 4206;
+	static final long TAG_START_TRIAL_2 = 4213;
+	static final long CODE_TRIAL = 4501;
+	static final long CODE_TRIAL_UNUSED = 4502;
+	static final long CODE_FEMALE = 4503;
+	static final long CODE_MALE = 4504;
+	static final long ITEM_STATIC = 4601;
+	static final long ITEM_STATIC_INTERNAL = 4602;
+	static final long ITEM_STATIC_GROUP_B = 4603;
+	static final long ITEM_TAGS = 4604;
+	static final long ITEM_DURATION = 4605;
+	static final long ITEM_DURATION_ALL = 4606;
+	static final long ITEM_STALE = 4607;
+	static final long ITEM_STATIC_ALL = 4608;
+	static final long ITEM_TRIAL_2 = 4611;
+	static final long ITEM_DURATION_TRIAL_2 = 4612;
 	static final long PROPERTY_PROBAND_ID = 701;
 	static final long PROPERTY_PROBAND_PERSON = 702;
 	static final long PROPERTY_PROBAND_DEPARTMENT = 703;
@@ -102,10 +137,13 @@ final class FinderDataset {
 	static final long PROBAND_MIA_B = 1010;
 	static final long LIST_ENTRY_ANNA = 1301;
 	static final long LIST_ENTRY_BERTA = 1302;
+	static final long LIST_ENTRY_ANNA_MARIA = 1303;
 	static final long LIST_ENTRY_BLINDED_1 = 1304;
+	static final long LIST_ENTRY_BLINDED_2 = 1305;
 	static final long LIST_ENTRY_REX = 1306;
 	static final long LIST_ENTRY_ANNA_TRIAL_2 = 1307;
 	static final long LIST_ENTRY_BLINDED_B = 1308;
+	static final long LIST_ENTRY_MIA_B = 1309;
 
 	static long getTieId(CriterionTie tie) {
 		return TIES + tie.ordinal();
@@ -134,6 +172,11 @@ final class FinderDataset {
 		insertEcrfStatus(db);
 		insertTimelineEvents(db);
 		insertTexts(db);
+		insertListEntryStatus(db);
+		insertListEntryTags(db);
+		insertListEntryTagValues(db);
+		insertRandomizationCodes(db);
+		insertVisitSchedule(db);
 	}
 
 	private static void insertUsers(FinderDatasetWriter db) throws Exception {
@@ -183,7 +226,7 @@ final class FinderDataset {
 		db.insert("sponsoring_type", 303, "visible", true);
 		db.insert("survey_status_type", 304, "visible", true);
 		insertTrial(db, TRIAL_1, "TRIAL-ONE", DEPARTMENT_A, "blocking_period", "MONTH", "randomization", "GROUP_COIN");
-		insertTrial(db, TRIAL_2, "TRIAL-TWO", DEPARTMENT_B);
+		insertTrial(db, TRIAL_2, "TRIAL-TWO", DEPARTMENT_B, "randomization_locked", true);
 		insertGroup(db, GROUP_1A, TRIAL_1, "A", "Arm A", true);
 		insertGroup(db, 402, TRIAL_1, "B", "Arm B", true);
 		insertGroup(db, 403, TRIAL_1, "C", "Control 100%", false);
@@ -212,10 +255,10 @@ final class FinderDataset {
 		insertPerson(db, PROBAND_CARL, DEPARTMENT_A, "Carl", "\u00d6zt\u00fcrk", "1975-07-07", PROBAND_CATEGORY_DELETE, CONSENT_CONFIRMED, "2026-06-01", null);
 		insertPerson(db, PROBAND_ANNA_B, DEPARTMENT_B, "Anna", "Muster", "1980-01-02", PROBAND_CATEGORY_DELETE, CONSENT_AUTO_DELETE, "2026-06-10", STAFF_1);
 		insertBlinded(db, PROBAND_BLINDED_1, DEPARTMENT_A, "P-001");
-		insertBlinded(db, PROBAND_BLINDED_2, DEPARTMENT_A, "P-002");
+		insertBlinded(db, PROBAND_BLINDED_2, DEPARTMENT_A, "P-002", "deferred_delete", true);
 		insertBlinded(db, PROBAND_BLINDED_B, DEPARTMENT_B, "P-010");
 		insertAnimal(db, PROBAND_REX, DEPARTMENT_A, "Rex", "T-001");
-		insertAnimal(db, PROBAND_MIA_B, DEPARTMENT_B, "Mia", "T-002");
+		insertAnimal(db, PROBAND_MIA_B, DEPARTMENT_B, "Mia", "T-002", "deferred_delete", true);
 		db.link("proband_children", "parents_fk", PROBAND_ANNA, "children_fk", PROBAND_BERTA);
 		db.link("proband_children", "parents_fk", PROBAND_ANNA, "children_fk", PROBAND_ANNA_MARIA);
 		db.link("proband_children", "parents_fk", PROBAND_CARL, "children_fk", PROBAND_BERTA);
@@ -244,18 +287,18 @@ final class FinderDataset {
 				"modified_user_fk", USER_A);
 	}
 
-	private static void insertBlinded(FinderDatasetWriter db, long id, long departmentId, String alias) throws Exception {
+	private static void insertBlinded(FinderDatasetWriter db, long id, long departmentId, String alias, Object... values) throws Exception {
 		long particularsId = id + 100;
 		db.insert("proband_contact_particulars", particularsId, "gender", "MALE", "alias", alias, "alias_normalized", CommonUtil.normalizeAlias(alias));
-		db.insert("proband", id, "person", true, "blinded", true, "person_particulars_fk", particularsId, "department_fk", departmentId, "category_fk", PROBAND_CATEGORY_DELETE,
-				"privacy_consent_status_fk", CONSENT_AUTO_DELETE, "rating", 2000 - id, "modified_timestamp", getTimestamp(id), "modified_user_fk", USER_B);
+		db.insert("proband", id, append(values, "person", true, "blinded", true, "person_particulars_fk", particularsId, "department_fk", departmentId, "category_fk",
+				PROBAND_CATEGORY_DELETE, "privacy_consent_status_fk", CONSENT_AUTO_DELETE, "rating", 2000 - id, "modified_timestamp", getTimestamp(id), "modified_user_fk", USER_B));
 	}
 
-	private static void insertAnimal(FinderDatasetWriter db, long id, long departmentId, String name, String alias) throws Exception {
+	private static void insertAnimal(FinderDatasetWriter db, long id, long departmentId, String name, String alias, Object... values) throws Exception {
 		long particularsId = id + 100;
 		db.insert("animal_contact_particulars", particularsId, "animal_name", name, "alias", alias);
-		db.insert("proband", id, "animal_particulars_fk", particularsId, "department_fk", departmentId, "category_fk", PROBAND_CATEGORY_ANIMAL, "privacy_consent_status_fk",
-				CONSENT_CONFIRMED, "rating", 2000 - id, "modified_timestamp", getTimestamp(id), "modified_user_fk", USER_B);
+		db.insert("proband", id, append(values, "animal_particulars_fk", particularsId, "department_fk", departmentId, "category_fk", PROBAND_CATEGORY_ANIMAL,
+				"privacy_consent_status_fk", CONSENT_CONFIRMED, "rating", 2000 - id, "modified_timestamp", getTimestamp(id), "modified_user_fk", USER_B));
 	}
 
 	/**
@@ -279,16 +322,18 @@ final class FinderDataset {
 		insertListEntry(db, 1306, TRIAL_1, PROBAND_REX, 403l, LIST_STATUS_COUNT);
 		insertListEntry(db, 1307, TRIAL_2, PROBAND_ANNA, 404l, LIST_STATUS_COUNT);
 		insertListEntry(db, 1308, TRIAL_2, PROBAND_BLINDED_B, null, LIST_STATUS_COUNT);
-		insertListEntry(db, 1309, TRIAL_2, PROBAND_MIA_B, 404l, LIST_STATUS_COUNT);
+		// two more status entries, see insertListEntryStatus:
+		insertListEntry(db, 1309, TRIAL_2, PROBAND_MIA_B, 404l, LIST_STATUS_COUNT, "last_status_fk", 4102, "randomized", true);
 	}
 
-	private static void insertListEntry(FinderDatasetWriter db, long id, long trialId, long probandId, Long groupId, Long statusTypeId) throws Exception {
+	private static void insertListEntry(FinderDatasetWriter db, long id, long trialId, long probandId, Long groupId, Long statusTypeId, Object... values) throws Exception {
 		long statusId = id + 100;
 		if (statusTypeId != null) {
 			db.insert("proband_list_status_entry", statusId, "status_fk", statusTypeId, "list_entry_fk", id, "modified_user_fk", USER_A);
 		}
-		db.insert("proband_list_entry", id, "position", id, "trial_fk", trialId, "proband_fk", probandId, "group_fk", groupId, "last_status_fk", statusTypeId != null ? statusId : null,
-				"modified_user_fk", USER_A);
+		Object[] entry = { "position", id, "trial_fk", trialId, "proband_fk", probandId, "group_fk", groupId, "last_status_fk", statusTypeId != null ? statusId : null, "modified_user_fk",
+				USER_A };
+		db.insert("proband_list_entry", id, append(entry, values));
 	}
 
 	private static void insertMoneyTransfers(FinderDatasetWriter db) throws Exception {
@@ -463,7 +508,7 @@ final class FinderDataset {
 	}
 
 	private static void insertEcrfSetup(FinderDatasetWriter db) throws Exception {
-		db.insert("visit_type", 2001, "visible", true, "color", "WHITE");
+		db.insert("visit_type", VISIT_TYPE, "visible", true, "color", "WHITE");
 		// tokens that sort otherwise than the ids:
 		insertVisit(db, VISIT_1, TRIAL_1, "W1");
 		insertVisit(db, VISIT_2, TRIAL_1, "V2");
@@ -502,7 +547,7 @@ final class FinderDataset {
 	}
 
 	private static void insertVisit(FinderDatasetWriter db, long id, long trialId, String token) throws Exception {
-		db.insert("visit", id, "trial_fk", trialId, "token", token, "type_fk", 2001, "modified_user_fk", USER_A);
+		db.insert("visit", id, "trial_fk", trialId, "token", token, "type_fk", VISIT_TYPE, "modified_user_fk", USER_A);
 	}
 
 	private static void insertEcrf(FinderDatasetWriter db, long id, long trialId, String name, String revision, boolean active, Object... values) throws Exception {
@@ -622,7 +667,7 @@ final class FinderDataset {
 	 */
 	private static void insertTexts(FinderDatasetWriter db) throws Exception {
 		insertText(db, 911, "DEPARTMENT_NAMES", "department_a=Alpha site\ndepartment_b=Beta site\n");
-		insertText(db, 912, "INPUT_FIELD_NAMES", "field\\ localized=Blood pressure\nfield\\ lab=Laboratory\n");
+		insertText(db, 912, "INPUT_FIELD_NAMES", "field\\ localized=Blood pressure\nfield\\ lab=Laboratory\ntag\\ translated=Zone\n");
 		insertText(db, 913, "INPUT_FIELD_TITLES", "title\\ localized=Pressure\ntitle\\ 891=Pressure of the field\ntitle\\ lab=Laboratory value\n");
 		insertText(db, 914, "ECRF_FIELD_SECTIONS", "section\\ 1=Vital signs\nsection\\ 2=Anamnesis\n");
 		insertText(db, 915, "INQUIRY_CATEGORIES", "category\\ 1=Vital signs\ncategory\\ 2=Anamnesis\n");
@@ -630,6 +675,158 @@ final class FinderDataset {
 
 	private static void insertText(FinderDatasetWriter db, long id, String bundle, String text) throws Exception {
 		db.insert("bundle_text", id, "bundle", bundle, "locale", "", "text", text);
+	}
+
+	private static void insertListEntryStatus(FinderDatasetWriter db) throws Exception {
+		db.insert("proband_list_status_log_level", 4111, "log_level", "ENROLLMENT");
+		db.insert("proband_list_status_log_level", 4112, "log_level", "SCREENING");
+		db.link("proband_list_status_type_log_level", "proband_list_status_types_fk", LIST_STATUS_COUNT, "log_levels_fk", 4111);
+		db.link("proband_list_status_type_log_level", "proband_list_status_types_fk", LIST_STATUS_NO_COUNT, "log_levels_fk", 4112);
+		db.insert("proband_list_status_entry", 4101, "status_fk", LIST_STATUS_NO_COUNT, "list_entry_fk", LIST_ENTRY_MIA_B, "real_timestamp", Timestamp.valueOf("2026-03-01 09:00:00"),
+				"modified_user_fk", USER_A);
+		db.insert("proband_list_status_entry", 4102, "status_fk", LIST_STATUS_COUNT, "list_entry_fk", LIST_ENTRY_MIA_B, "real_timestamp", Timestamp.valueOf("2026-02-01 09:00:00"),
+				"modified_user_fk", USER_A);
+		db.link("proband_list_status_entry_visit_schedule_item", "proband_list_status_entries_fk", 4102, "visit_schedule_items_fk", ITEM_TRIAL_2);
+		db.link("proband_list_status_entry_visit_schedule_item", "proband_list_status_entries_fk", 4102, "visit_schedule_items_fk", ITEM_DURATION_TRIAL_2);
+	}
+
+	private static void insertListEntryTags(FinderDatasetWriter db) throws Exception {
+		insertTagField(db, FIELD_SEX, "SELECT_ONE_RADIO_V", "tag sex", "title_l10n_key", "Sex at birth");
+		insertTagField(db, FIELD_SITE, "SELECT_ONE_DROPDOWN", "tag site", "external_id", "SNOMED-1");
+		insertTagField(db, FIELD_ARM, "SELECT_ONE_DROPDOWN", "tag arm");
+		insertTagField(db, FIELD_CODE, "SINGLE_LINE_TEXT", "tag code");
+		insertTagField(db, FIELD_TIME, "TIMESTAMP", "tag time");
+		insertTagField(db, FIELD_TRANSLATED, "SINGLE_LINE_TEXT", "tag translated", "title_l10n_key", "title translated", "localized", true);
+		// names that sort otherwise than the ids:
+		insertSelectionValue(db, SEX_FEMALE, FIELD_SEX, "x female");
+		insertSelectionValue(db, SEX_MALE, FIELD_SEX, "male");
+		insertSelectionValue(db, SITE_NORTH, FIELD_SITE, "north");
+		insertSelectionValue(db, SITE_SOUTH, FIELD_SITE, "south");
+		insertSelectionValue(db, ARM_VERUM, FIELD_ARM, "verum");
+		insertSelectionValue(db, ARM_PLACEBO, FIELD_ARM, "placebo");
+		insertTag(db, TAG_SEX, TRIAL_1, FIELD_SEX, 2, "stratification", true, "excel_value", true, "js_variable_name", "sex", "ref", "ref sex");
+		insertTag(db, TAG_SITE, TRIAL_1, FIELD_SITE, 1, "stratification", true, "ecrf_value", true, "title_l10n_key", "Region");
+		insertTag(db, TAG_ARM, TRIAL_1, FIELD_ARM, 3, "randomize", true, "js_variable_name", "", "external_id", "ARM-1");
+		insertTag(db, TAG_START, TRIAL_1, FIELD_TIME, 5, "excel_date", true, "title_l10n_key", "Start of the stay");
+		insertTag(db, TAG_STOP, TRIAL_1, FIELD_TIME, 6, "js_variable_name", "stop");
+		// stratification without selection values:
+		insertTag(db, 4207, TRIAL_1, FIELD_TRANSLATED, 7, "stratification", true, "title_l10n_key", "title of tag 4207", "comment_l10n_key", "comment of tag 4207");
+		insertTag(db, 4211, TRIAL_2, FIELD_CODE, 1, "randomize", true, "js_variable_name", "code");
+		insertTag(db, 4212, TRIAL_2, FIELD_SEX, 2, "stratification", true, "js_variable_name", "sex");
+		insertTag(db, TAG_START_TRIAL_2, TRIAL_2, FIELD_TIME, 3);
+	}
+
+	private static void insertTagField(FinderDatasetWriter db, long id, String fieldType, String name, Object... values) throws Exception {
+		db.insert("input_field", id, append(values, "field_type", fieldType, "name_l10n_key", name, "modified_user_fk", USER_A));
+	}
+
+	private static void insertSelectionValue(FinderDatasetWriter db, long id, long fieldId, String name) throws Exception {
+		db.insert("input_field_selection_set_value", id, "field_fk", fieldId, "name_l10n_key", name, "value", name, "modified_user_fk", USER_A);
+	}
+
+	private static void insertTag(FinderDatasetWriter db, long id, long trialId, long fieldId, long position, Object... values) throws Exception {
+		db.insert("proband_list_entry_tag", id, append(values, "trial_fk", trialId, "field_fk", fieldId, "position", position, "modified_user_fk", USER_A));
+	}
+
+	/**
+	 * In trial 1 Anna has all values, Berta an empty arm and a stop before the start, Anna-Maria no arm and no stop, and Rex no values at all.
+	 */
+	private static void insertListEntryTagValues(FinderDatasetWriter db) throws Exception {
+		insertSelectionTagValue(db, 4301, LIST_ENTRY_ANNA, TAG_SEX, SEX_FEMALE);
+		insertSelectionTagValue(db, 4302, LIST_ENTRY_ANNA, TAG_SITE, SITE_NORTH);
+		insertSelectionTagValue(db, 4303, LIST_ENTRY_ANNA, TAG_ARM, ARM_VERUM);
+		insertTimeTagValue(db, 4304, LIST_ENTRY_ANNA, TAG_START, "2026-06-11 08:00:00");
+		insertTimeTagValue(db, 4305, LIST_ENTRY_ANNA, TAG_STOP, "2026-06-13 08:00:00");
+		insertSelectionTagValue(db, 4311, LIST_ENTRY_BERTA, TAG_SEX, SEX_MALE);
+		insertSelectionTagValue(db, 4312, LIST_ENTRY_BERTA, TAG_SITE, SITE_NORTH);
+		insertTagValue(db, 4313, LIST_ENTRY_BERTA, TAG_ARM);
+		insertTimeTagValue(db, 4314, LIST_ENTRY_BERTA, TAG_START, "2026-06-14 08:00:00");
+		insertTimeTagValue(db, 4315, LIST_ENTRY_BERTA, TAG_STOP, "2026-06-12 08:00:00");
+		insertSelectionTagValue(db, 4321, LIST_ENTRY_ANNA_MARIA, TAG_SEX, SEX_FEMALE);
+		insertSelectionTagValue(db, 4322, LIST_ENTRY_ANNA_MARIA, TAG_SITE, SITE_SOUTH);
+		insertTimeTagValue(db, 4323, LIST_ENTRY_ANNA_MARIA, TAG_START, "2026-06-18 08:00:00");
+		insertSelectionTagValue(db, 4331, LIST_ENTRY_BLINDED_1, TAG_SEX, SEX_FEMALE);
+		insertTimeTagValue(db, 4332, LIST_ENTRY_BLINDED_1, TAG_START, "2026-07-01 08:00:00");
+		insertTimeTagValue(db, 4333, LIST_ENTRY_BLINDED_1, TAG_STOP, "2026-07-03 08:00:00");
+		insertSelectionTagValue(db, 4336, LIST_ENTRY_BLINDED_2, TAG_ARM, ARM_VERUM);
+		insertTagValue(db, 4337, LIST_ENTRY_BLINDED_2, TAG_START);
+		insertTagValue(db, 4341, LIST_ENTRY_ANNA_TRIAL_2, 4211, "string_value", "R-001");
+		insertSelectionTagValue(db, 4342, LIST_ENTRY_ANNA_TRIAL_2, 4212, SEX_FEMALE);
+		insertTimeTagValue(db, 4343, LIST_ENTRY_ANNA_TRIAL_2, TAG_START_TRIAL_2, "2026-06-20 08:00:00");
+		insertTagValue(db, 4351, LIST_ENTRY_BLINDED_B, 4211, "string_value", "");
+		insertTagValue(db, 4361, LIST_ENTRY_MIA_B, 4211, "string_value", "R-003");
+		insertSelectionTagValue(db, 4362, LIST_ENTRY_MIA_B, 4212, SEX_MALE);
+		insertTimeTagValue(db, 4363, LIST_ENTRY_MIA_B, TAG_START_TRIAL_2, "2026-06-20 08:00:00");
+	}
+
+	private static void insertTagValue(FinderDatasetWriter db, long id, long listEntryId, long tagId, Object... value) throws Exception {
+		db.insert("input_field_value", id + 100, value);
+		db.insert("proband_list_entry_tag_value", id, "list_entry_fk", listEntryId, "tag_fk", tagId, "value_fk", id + 100, "modified_user_fk", USER_A);
+	}
+
+	private static void insertSelectionTagValue(FinderDatasetWriter db, long id, long listEntryId, long tagId, long selectionValueId) throws Exception {
+		insertTagValue(db, id, listEntryId, tagId);
+		db.link("input_field_value_selection", "input_field_values_fk", id + 100, "selection_values_fk", selectionValueId);
+	}
+
+	private static void insertTimeTagValue(FinderDatasetWriter db, long id, long listEntryId, long tagId, String timestamp) throws Exception {
+		insertTagValue(db, id, listEntryId, tagId, "timestamp_value", Timestamp.valueOf(timestamp));
+	}
+
+	private static void insertRandomizationCodes(FinderDatasetWriter db) throws Exception {
+		insertRandomizationList(db, 4511, SEX_FEMALE);
+		insertRandomizationList(db, 4512, SEX_MALE);
+		insertRandomizationCode(db, CODE_TRIAL, "R-001", "trial_fk", TRIAL_2);
+		insertRandomizationCode(db, CODE_TRIAL_UNUSED, "R-002", "trial_fk", TRIAL_2);
+		insertRandomizationCode(db, CODE_FEMALE, "R-001", "randomization_list_fk", 4511);
+		insertRandomizationCode(db, CODE_MALE, "R-001", "randomization_list_fk", 4512);
+	}
+
+	private static void insertRandomizationList(FinderDatasetWriter db, long id, long selectionValueId) throws Exception {
+		db.insert("stratification_randomization_list", id, "trial_fk", TRIAL_2, "modified_user_fk", USER_A);
+		db.link("stratification_randomization_list_selection_set_value", "selection_set_values_fk", selectionValueId, "randomization_lists_fk", id);
+	}
+
+	private static void insertRandomizationCode(FinderDatasetWriter db, long id, String code, Object... values) throws Exception {
+		db.insert("randomization_list_code", id, append(values, "code", code, "modified_user_fk", USER_A));
+	}
+
+	/**
+	 * Items of all date modes, some of them for a proband group or a visit only.
+	 */
+	private static void insertVisitSchedule(FinderDatasetWriter db) throws Exception {
+		db.insert("visit_type", VISIT_TYPE_TRAVEL, "visible", true, "color", "WHITE", "travel", true);
+		db.insert("visit", VISIT_TRAVEL, "trial_fk", TRIAL_1, "token", "X3", "title", "travel visit", "type_fk", VISIT_TYPE_TRAVEL, "modified_user_fk", USER_A);
+		db.link("inquiry_visit", "inquiries_fk", INQUIRY_1, "visits_fk", VISIT_2);
+		db.link("inquiry_visit", "inquiries_fk", INQUIRY_1, "visits_fk", VISIT_TRAVEL);
+		db.link("inquiry_visit", "inquiries_fk", 602, "visits_fk", VISIT_TRAVEL);
+		db.link("inquiry_visit", "inquiries_fk", 603, "visits_fk", VISIT_1);
+		db.link("inquiry_visit", "inquiries_fk", 604, "visits_fk", VISIT_TRIAL_2);
+		insertVisitScheduleItem(db, ITEM_STATIC, TRIAL_1, GROUP_1A, VISIT_1, "a", "STATIC", "start", Timestamp.valueOf("2026-06-12 08:00:00"), "stop",
+				Timestamp.valueOf("2026-06-12 10:00:00"), "notify", true);
+		insertVisitScheduleItem(db, ITEM_STATIC_INTERNAL, TRIAL_1, GROUP_1A, VISIT_1, "b", "STATIC", "start", Timestamp.valueOf("2026-06-14 08:00:00"), "stop",
+				Timestamp.valueOf("2026-06-16 12:00:00"), "internal", true);
+		insertVisitScheduleItem(db, ITEM_STATIC_GROUP_B, TRIAL_1, 402l, VISIT_2, null, "STATIC", "start", Timestamp.valueOf("2026-06-25 08:00:00"), "stop",
+				Timestamp.valueOf("2026-06-26 08:00:00"), "notify", true);
+		insertVisitScheduleItem(db, ITEM_TAGS, TRIAL_1, null, VISIT_2, "tags", "TAGS", "start_tag_fk", TAG_START, "stop_tag_fk", TAG_STOP, "offset_seconds", 3600, "notify", true);
+		insertVisitScheduleItem(db, ITEM_DURATION, TRIAL_1, GROUP_1A, VISIT_TRAVEL, "duration", "TAG_DURATION", "start_tag_fk", TAG_START, "duration", 7200);
+		insertVisitScheduleItem(db, ITEM_DURATION_ALL, TRIAL_1, null, null, "", "TAG_DURATION", "start_tag_fk", TAG_START, "offset_seconds", 86400, "duration", 3600, "notify", true);
+		insertVisitScheduleItem(db, ITEM_STALE, TRIAL_1, 402l, VISIT_TRAVEL, "stale", "STALE");
+		insertVisitScheduleItem(db, ITEM_STATIC_ALL, TRIAL_1, null, null, "general", "STATIC", "start", Timestamp.valueOf("2026-06-01 08:00:00"), "stop",
+				Timestamp.valueOf("2026-06-02 08:00:00"));
+		insertVisitScheduleItem(db, ITEM_TRIAL_2, TRIAL_2, null, VISIT_TRIAL_2, null, "STATIC", "start", Timestamp.valueOf("2026-06-13 08:00:00"), "stop",
+				Timestamp.valueOf("2026-06-14 08:00:00"), "internal", true);
+		insertVisitScheduleItem(db, ITEM_DURATION_TRIAL_2, TRIAL_2, 404l, VISIT_TRIAL_2, "visit", "TAG_DURATION", "start_tag_fk", TAG_START_TRIAL_2, "duration", 3600, "notify", true);
+		db.insert("mass_mail_type", 4702);
+		db.insert("mass_mail_status_type", 4703, "color", "WHITE");
+		db.insert("mass_mail", 4701, "trial_fk", TRIAL_1, "department_fk", DEPARTMENT_A, "type_fk", 4702, "status_fk", 4703, "locale", "en", "modified_user_fk", USER_A);
+		db.link("mass_mail_visit_schedule_item", "mass_mails_fk", 4701, "visit_schedule_items_fk", ITEM_STATIC_GROUP_B);
+		db.link("mass_mail_visit_schedule_item", "mass_mails_fk", 4701, "visit_schedule_items_fk", ITEM_DURATION);
+	}
+
+	private static void insertVisitScheduleItem(FinderDatasetWriter db, long id, long trialId, Long groupId, Long visitId, String token, String mode, Object... values)
+			throws Exception {
+		db.insert("visit_schedule_item", id, append(values, "trial_fk", trialId, "group_fk", groupId, "visit_fk", visitId, "token", token, "mode", mode, "modified_user_fk", USER_A));
 	}
 
 	private static void insertCourse(FinderDatasetWriter db, long id, Date start, Date stop) throws Exception {

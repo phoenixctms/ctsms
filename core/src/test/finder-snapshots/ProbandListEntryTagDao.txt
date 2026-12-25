@@ -1,0 +1,609 @@
+== findAllSorted: all
+count: 9
+ProbandListEntryTag in this order: 4202 4201 4203 4205 4206 4207 4211 4212 4213
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+
+== findByL10nKeys: titles and comment
+count: 1
+ProbandListEntryTag in any order: 4207
+sql, executed 1x:
+  select this_.{21 columns}, inputfield1_.{46 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where inputfield1_.LOCALIZED=? and (this_.TITLE_L10N_KEY in (?, ?) or this_.COMMENT_L10N_KEY in (?, ?))
+  -- true, 'Region', 'title of tag 4207', 'Region', 'title of tag 4207'
+
+== findByL10nKeys: comment
+count: 1
+ProbandListEntryTag in any order: 4207
+sql, executed 1x:
+  select this_.{21 columns}, inputfield1_.{46 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where inputfield1_.LOCALIZED=? and (this_.TITLE_L10N_KEY in (?) or this_.COMMENT_L10N_KEY in (?))
+  -- true, 'comment of tag 4207', 'comment of tag 4207'
+
+== findByL10nKeys: no keys
+count: 1
+ProbandListEntryTag in any order: 4207
+sql, executed 1x:
+  select this_.{21 columns}, inputfield1_.{46 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where inputfield1_.LOCALIZED=? and 1=1
+  -- true
+
+== findByL10nKeys: null
+error: NullPointerException
+
+== findByTrialExcelEcrfStratificationProbandSorted: all
+count: 9
+ProbandListEntryTag in this order: 4202 4201 4203 4205 4206 4207 4211 4212 4213
+sql, executed 1x:
+  select distinct this_.ID as y0_, this_.TRIAL_FK as y1_, this_.POSITION as y2_
+  from PROBAND_LIST_ENTRY_TAG this_
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+sql, executed 9x:
+  select probandlis0_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG probandlis0_
+  where probandlis0_.ID=?
+  -- 4202
+  -- 4201
+  -- 4203
+  -- 4205
+  -- 4206
+  -- 4207
+  -- 4211
+  -- 4212
+  -- 4213
+
+== findByTrialExcelEcrfStratificationProbandSorted: trial, Excel
+count: 2
+ProbandListEntryTag in this order: 4201 4205
+sql, executed 1x:
+  select distinct this_.ID as y0_, this_.TRIAL_FK as y1_, this_.POSITION as y2_
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.TRIAL_FK=? and (this_.EXCEL_VALUE=? or this_.EXCEL_DATE=?)
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  -- 321, true, true
+sql, executed 2x:
+  select probandlis0_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG probandlis0_
+  where probandlis0_.ID=?
+  -- 4201
+  -- 4205
+
+== findByTrialExcelEcrfStratificationProbandSorted: not in Excel
+count: 9
+ProbandListEntryTag in this order: 4202 4201 4203 4205 4206 4207 4211 4212 4213
+sql, executed 1x:
+  select distinct this_.ID as y0_, this_.TRIAL_FK as y1_, this_.POSITION as y2_
+  from PROBAND_LIST_ENTRY_TAG this_
+  where (this_.EXCEL_VALUE=? or this_.EXCEL_DATE=?)
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  -- false, false
+sql, executed 9x:
+  select probandlis0_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG probandlis0_
+  where probandlis0_.ID=?
+  -- 4202
+  -- 4201
+  -- 4203
+  -- 4205
+  -- 4206
+  -- 4207
+  -- 4211
+  -- 4212
+  -- 4213
+
+== findByTrialExcelEcrfStratificationProbandSorted: eCRF, stratification
+count: 1
+ProbandListEntryTag in this order: 4202
+sql, executed 1x:
+  select distinct this_.ID as y0_, this_.TRIAL_FK as y1_, this_.POSITION as y2_
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.ECRF_VALUE=? and this_.STRATIFICATION=?
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  -- true, true
+sql, executed 1x:
+  select probandlis0_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG probandlis0_
+  where probandlis0_.ID=?
+  -- 4202
+
+== findByTrialExcelEcrfStratificationProbandSorted: trial, proband
+count: 3
+ProbandListEntryTag in this order: 4202 4201 4205
+sql, executed 1x:
+  select distinct this_.ID as y0_, this_.TRIAL_FK as y1_, this_.POSITION as y2_
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join PROBAND_LIST_ENTRY_TAG_VALUE probandlis1_ on this_.ID=probandlis1_.TAG_FK
+  inner join PROBAND_LIST_ENTRY probandlis2_ on probandlis1_.LIST_ENTRY_FK=probandlis2_.ID
+  where this_.TRIAL_FK=? and probandlis2_.PROBAND_FK=?
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  -- 321, 1003
+sql, executed 3x:
+  select probandlis0_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG probandlis0_
+  where probandlis0_.ID=?
+  -- 4202
+  -- 4201
+  -- 4205
+
+== findByTrialExcelEcrfStratificationProbandSorted: proband in two trials, no stratification
+count: 5
+ProbandListEntryTag in this order: 4203 4205 4206 4211 4213
+sql, executed 1x:
+  select distinct this_.ID as y0_, this_.TRIAL_FK as y1_, this_.POSITION as y2_
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join PROBAND_LIST_ENTRY_TAG_VALUE probandlis1_ on this_.ID=probandlis1_.TAG_FK
+  inner join PROBAND_LIST_ENTRY probandlis2_ on probandlis1_.LIST_ENTRY_FK=probandlis2_.ID
+  where this_.ECRF_VALUE=? and this_.STRATIFICATION=? and probandlis2_.PROBAND_FK=?
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  -- false, false, 1001
+sql, executed 5x:
+  select probandlis0_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG probandlis0_
+  where probandlis0_.ID=?
+  -- 4203
+  -- 4205
+  -- 4206
+  -- 4211
+  -- 4213
+
+== findByTrialFieldJs: all
+count: 9
+ProbandListEntryTag in any order: 4201 4202 4203 4205 4206 4207 4211 4212 4213
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+
+== findByTrialFieldJs: trial, sorted
+count: 6
+ProbandListEntryTag in this order: 4202 4201 4203 4205 4206 4207
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.TRIAL_FK=?
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  -- 321
+
+== findByTrialFieldJs: field, sorted
+count: 2
+ProbandListEntryTag in this order: 4201 4212
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.FIELD_FK=?
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  -- 4021
+
+== findByTrialFieldJs: with variable, sorted
+count: 4
+ProbandListEntryTag in this order: 4201 4206 4211 4212
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  where (this_.JS_VARIABLE_NAME<>? and this_.JS_VARIABLE_NAME is not null)
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  -- ''
+
+== findByTrialFieldJs: without variable, sorted
+count: 4
+ProbandListEntryTag in this order: 4202 4203 4205 4207
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.TRIAL_FK=? and (this_.JS_VARIABLE_NAME=? or this_.JS_VARIABLE_NAME is null)
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  -- 321, ''
+
+== findByTrialFieldJs: second page by id
+count: 2
+ProbandListEntryTag in this order: 4206 4205
+row count: 6
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.TRIAL_FK=?
+  -- 321
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.TRIAL_FK=?
+  order by this_.ID desc
+  limit ?
+  offset ?
+  -- 321, 2, 1
+
+== findByTrialFieldJs: filtered by field, sorted
+count: 3
+ProbandListEntryTag in this order: 4205 4206 4213
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where inputfield1_.FIELD_TYPE=?
+  -- 'TIMESTAMP'
+sql, executed 1x:
+  select this_.{21 columns}, inputfield1_.{46 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where inputfield1_.FIELD_TYPE=?
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  -- 'TIMESTAMP'
+
+== findByTrialFieldStratificationRandomize: all
+count: 9
+ProbandListEntryTag in any order: 4201 4202 4203 4205 4206 4207 4211 4212 4213
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+
+== findByTrialFieldStratificationRandomize: trial, stratification
+count: 3
+ProbandListEntryTag in any order: 4201 4202 4207
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.TRIAL_FK=? and this_.STRATIFICATION=?
+  -- 321, true
+
+== findByTrialFieldStratificationRandomize: randomize
+count: 2
+ProbandListEntryTag in any order: 4203 4211
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.RANDOMIZE=?
+  -- true
+
+== findByTrialFieldStratificationRandomize: field, not randomize
+count: 2
+ProbandListEntryTag in any order: 4201 4212
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.FIELD_FK=? and this_.RANDOMIZE=?
+  -- 4021, false
+
+== findByTrialJsVariableName: trial, variable
+count: 1
+ProbandListEntryTag in any order: 4201
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.TRIAL_FK=? and this_.JS_VARIABLE_NAME=?
+  -- 321, 'sex'
+
+== findByTrialJsVariableName: variable
+count: 2
+ProbandListEntryTag in any order: 4201 4212
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.JS_VARIABLE_NAME=?
+  -- 'sex'
+
+== findByTrialJsVariableName: no variable
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.JS_VARIABLE_NAME=?
+  -- null
+
+== findByTrialPosition: all
+count: 9
+ProbandListEntryTag in any order: 4201 4202 4203 4205 4206 4207 4211 4212 4213
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+
+== findByTrialPosition: trial, position
+count: 1
+ProbandListEntryTag in any order: 4201
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.TRIAL_FK=? and this_.POSITION=?
+  -- 321, 2
+
+== findByTrialPosition: position
+count: 2
+ProbandListEntryTag in any order: 4202 4211
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.POSITION=?
+  -- 1
+
+== findByTrialRef: all
+count: 9
+ProbandListEntryTag in any order: 4201 4202 4203 4205 4206 4207 4211 4212 4213
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+
+== findByTrialRef: trial, reference
+count: 1
+ProbandListEntryTag in any order: 4201
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.TRIAL_FK=? and this_.REF=?
+  -- 321, 'ref sex'
+
+== findByTrialRef: reference of another trial
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.TRIAL_FK=? and this_.REF=?
+  -- 322, 'ref sex'
+
+== findListEntryTags: all
+count: 9
+ProbandListEntryTag in this order: 4202 4201 4203 4205 4206 4207 4211 4212 4213
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  limit ?
+  -- 100
+
+== findListEntryTags: trial, limit 2
+count: 2
+ProbandListEntryTag in this order: 4202 4201
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.TRIAL_FK=?
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  limit ?
+  -- 321, 2
+
+== findListEntryTags: field name
+count: 2
+ProbandListEntryTag in this order: 4201 4212
+sql, executed 1x:
+  select this_.{21 columns}, inputfield2_.{46 columns}, trial0x1_.{32 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  inner join TRIAL trial0x1_ on this_.TRIAL_FK=trial0x1_.ID
+  where (inputfield2_.NAME_L10N_KEY ilike ? or inputfield2_.TITLE_L10N_KEY ilike ? or trial0x1_.NAME ilike ? or this_.TITLE_L10N_KEY ilike ? or lower(concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk))) like ?)
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  limit ?
+  -- '%tag sex%', '%tag sex%', '%tag sex%', '%tag sex%', '%tag sex%', 100
+
+== findListEntryTags: field title
+count: 1
+ProbandListEntryTag in this order: 4201
+sql, executed 1x:
+  select this_.{21 columns}, inputfield2_.{46 columns}, trial0x1_.{32 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  inner join TRIAL trial0x1_ on this_.TRIAL_FK=trial0x1_.ID
+  where this_.TRIAL_FK=? and (inputfield2_.NAME_L10N_KEY ilike ? or inputfield2_.TITLE_L10N_KEY ilike ? or trial0x1_.NAME ilike ? or this_.TITLE_L10N_KEY ilike ? or lower(concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk))) like ?)
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  limit ?
+  -- 321, '%birth%', '%birth%', '%birth%', '%birth%', '%birth%', 100
+
+== findListEntryTags: trial name
+count: 3
+ProbandListEntryTag in this order: 4211 4212 4213
+sql, executed 1x:
+  select this_.{21 columns}, inputfield2_.{46 columns}, trial0x1_.{32 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  inner join TRIAL trial0x1_ on this_.TRIAL_FK=trial0x1_.ID
+  where (inputfield2_.NAME_L10N_KEY ilike ? or inputfield2_.TITLE_L10N_KEY ilike ? or trial0x1_.NAME ilike ? or this_.TITLE_L10N_KEY ilike ? or lower(concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk))) like ?)
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  limit ?
+  -- '%two%', '%two%', '%two%', '%two%', '%two%', 100
+
+== findListEntryTags: title
+count: 1
+ProbandListEntryTag in this order: 4202
+sql, executed 1x:
+  select this_.{21 columns}, inputfield2_.{46 columns}, trial0x1_.{32 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  inner join TRIAL trial0x1_ on this_.TRIAL_FK=trial0x1_.ID
+  where (inputfield2_.NAME_L10N_KEY ilike ? or inputfield2_.TITLE_L10N_KEY ilike ? or trial0x1_.NAME ilike ? or this_.TITLE_L10N_KEY ilike ? or lower(concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk))) like ?)
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  limit ?
+  -- '%region%', '%region%', '%region%', '%region%', '%region%', 100
+
+== findListEntryTags: translated field name
+count: 1
+ProbandListEntryTag in this order: 4207
+sql, executed 1x:
+  select this_.{21 columns}, inputfield2_.{46 columns}, trial0x1_.{32 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  inner join TRIAL trial0x1_ on this_.TRIAL_FK=trial0x1_.ID
+  where (inputfield2_.NAME_L10N_KEY ilike ? or inputfield2_.TITLE_L10N_KEY ilike ? or trial0x1_.NAME ilike ? or this_.TITLE_L10N_KEY ilike ? or (inputfield2_.LOCALIZED=? and inputfield2_.NAME_L10N_KEY in (?)) or lower(concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk))) like ?)
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  limit ?
+  -- '%zone%', '%zone%', '%zone%', '%zone%', true, 'tag translated', '%zone%', 100
+
+== findListEntryTags: unique name
+count: 1
+ProbandListEntryTag in this order: 4202
+sql, executed 1x:
+  select this_.{21 columns}, inputfield2_.{46 columns}, trial0x1_.{32 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield2_ on this_.FIELD_FK=inputfield2_.ID
+  inner join TRIAL trial0x1_ on this_.TRIAL_FK=trial0x1_.ID
+  where (inputfield2_.NAME_L10N_KEY ilike ? or inputfield2_.TITLE_L10N_KEY ilike ? or trial0x1_.NAME ilike ? or this_.TITLE_L10N_KEY ilike ? or lower(concat((select t.name
+  from trial t
+  where t.id = this_.trial_fk), ' - ', cast(this_.position as varchar), '. ', (select f.name_l10n_key
+  from input_field f
+  where f.id = this_.field_fk))) like ?)
+  order by this_.TRIAL_FK asc, this_.POSITION asc
+  limit ?
+  -- '%trial-one - 1. tag%', '%trial-one - 1. tag%', '%trial-one - 1. tag%', '%trial-one - 1. tag%', '%trial-one - 1. tag%', 100
+
+== findMaxPosition: all
+value: 7
+sql, executed 1x:
+  select max(this_.POSITION) as y0_
+  from PROBAND_LIST_ENTRY_TAG this_
+
+== findMaxPosition: trial
+value: 3
+sql, executed 1x:
+  select max(this_.POSITION) as y0_
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.TRIAL_FK=?
+  -- 322
+
+== findMaxPosition: trial without attributes
+value: null
+sql, executed 1x:
+  select max(this_.POSITION) as y0_
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.TRIAL_FK=?
+  -- 0
+
+== getCount: all
+value: 9
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG this_
+
+== getCount: trial, start of items
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.TRIAL_FK=? and ? < (select count(*)
+  from VISIT_SCHEDULE_ITEM
+  where this_.ID=START_TAG_FK)
+  -- 321, 0
+
+== getCount: trial, not the start of items
+value: 5
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.TRIAL_FK=? and ? = (select count(*)
+  from VISIT_SCHEDULE_ITEM
+  where this_.ID=START_TAG_FK)
+  -- 321, 0
+
+== getCountByFieldStratificationRandomize: all
+value: 9
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG this_
+
+== getCountByFieldStratificationRandomize: field, stratification
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.FIELD_FK=? and this_.STRATIFICATION=?
+  -- 4021, true
+
+== getCountByFieldStratificationRandomize: randomize
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.RANDOMIZE=?
+  -- true
+
+== getTrialStratificationPermutations: two attributes
+count: 4
+in any order: (4031, 4033) (4031, 4034) (4032, 4033) (4032, 4034)
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.TRIAL_FK=? and this_.STRATIFICATION=?
+  -- 321, true
+sql, executed 1x:
+  select inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.ID in (?, ?, ?)
+  -- 4021, 4022, 4026
+sql, executed 1x:
+  select selections0_.{17 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE selections0_
+  where selections0_.FIELD_FK in (?, ?, ?)
+  -- 4021, 4022, 4026
+
+== getTrialStratificationPermutations: one attribute
+count: 2
+in any order: (4031) (4032)
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.TRIAL_FK=? and this_.STRATIFICATION=?
+  -- 322, true
+sql, executed 1x:
+  select inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.ID=?
+  -- 4021
+sql, executed 1x:
+  select selections0_.{17 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE selections0_
+  where selections0_.FIELD_FK=?
+  -- 4021
+
+== getTrialStratificationPermutations: all
+count: 8
+in any order: (4031, 4031, 4033) (4031, 4031, 4034) (4031, 4032, 4033) (4031, 4032, 4033) (4031, 4032, 4034) (4031, 4032, 4034) (4032, 4032, 4033) (4032, 4032, 4034)
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.STRATIFICATION=?
+  -- true
+sql, executed 1x:
+  select inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.ID in (?, ?, ?)
+  -- 4021, 4022, 4026
+sql, executed 1x:
+  select selections0_.{17 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE selections0_
+  where selections0_.FIELD_FK in (?, ?, ?)
+  -- 4021, 4022, 4026
+
+== getTrialStratificationPermutations: trial without attributes
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{21 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  where this_.TRIAL_FK=? and this_.STRATIFICATION=?
+  -- 0, true
+
