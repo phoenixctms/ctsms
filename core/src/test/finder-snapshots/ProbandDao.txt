@@ -1,6 +1,6 @@
 == findByCriteria: two criterions, no page
 count: 6
-Proband in this order: 1001 1002 1003 1004 1006 1007
+Proband in any order: 1001 1002 1003 1004 1006 1007
 sql, executed 2x:
   select this_.ID, this_.TIE, this_.NAME_L10N_KEY
   from CRITERION_TIE this_
@@ -16,7 +16,7 @@ sql, executed 1x:
   from CRITERION_RESTRICTION this_
   order by this_.ID asc
 sql, executed 1x:
-  select distinct probandimp0_.ID, probandimp0_.{17 columns}
+  select distinct probandimp0_.{18 columns}
   from PROBAND probandimp0_
   left outer join DEPARTMENT department1_ on probandimp0_.DEPARTMENT_FK=department1_.ID
   where probandimp0_.PERSON=? and department1_.ID=?
@@ -47,13 +47,13 @@ sql, executed 1x:
   order by this_.ID asc
 sql, executed 1x:
   select count(*)
-  from (select distinct probandimp0_.ID, probandimp0_.PERSON, probandimp0_.BLINDED, probandimp0_.BEACON, probandimp0_.MODIFIED_TIMESTAMP, probandimp0_.VERSION, probandimp0_.AUTO_DELETE_DEADLINE, probandimp0_.RATING, probandimp0_.RATING_MAX, probandimp0_.DEFERRED_DELETE, probandimp0_.DEFERRED_DELETE_REASON, probandimp0_.PERSON_PARTICULARS_FK, probandimp0_.MODIFIED_USER_FK, probandimp0_.DEPARTMENT_FK, probandimp0_.CATEGORY_FK, probandimp0_.PRIVACY_CONSENT_STATUS_FK, probandimp0_.ANIMAL_PARTICULARS_FK, probandimp0_.PHYSICIAN_FK
+  from (select distinct probandimp0_.{18 columns}
   from PROBAND probandimp0_
   left outer join DEPARTMENT department1_ on probandimp0_.DEPARTMENT_FK=department1_.ID
   where probandimp0_.PERSON=? and department1_.ID=?)
   -- true, 101
 sql, executed 1x:
-  select distinct probandimp0_.ID, probandimp0_.{17 columns}
+  select distinct probandimp0_.{18 columns}
   from PROBAND probandimp0_
   left outer join DEPARTMENT department1_ on probandimp0_.DEPARTMENT_FK=department1_.ID
   where probandimp0_.PERSON=? and department1_.ID=?
@@ -87,16 +87,16 @@ sql, executed 1x:
   order by this_.ID asc
 sql, executed 1x:
   select count(*)
-  from (select distinct probandimp0_.ID, probandimp0_.PERSON, probandimp0_.BLINDED, probandimp0_.BEACON, probandimp0_.MODIFIED_TIMESTAMP, probandimp0_.VERSION, probandimp0_.AUTO_DELETE_DEADLINE, probandimp0_.RATING, probandimp0_.RATING_MAX, probandimp0_.DEFERRED_DELETE, probandimp0_.DEFERRED_DELETE_REASON, probandimp0_.PERSON_PARTICULARS_FK, probandimp0_.MODIFIED_USER_FK, probandimp0_.DEPARTMENT_FK, probandimp0_.CATEGORY_FK, probandimp0_.PRIVACY_CONSENT_STATUS_FK, probandimp0_.ANIMAL_PARTICULARS_FK, probandimp0_.PHYSICIAN_FK
+  from (select distinct probandimp0_.{18 columns}
   from PROBAND probandimp0_
-  where probandimp0_.ID=? union select distinct probandimp0_.ID, probandimp0_.PERSON, probandimp0_.BLINDED, probandimp0_.BEACON, probandimp0_.MODIFIED_TIMESTAMP, probandimp0_.VERSION, probandimp0_.AUTO_DELETE_DEADLINE, probandimp0_.RATING, probandimp0_.RATING_MAX, probandimp0_.DEFERRED_DELETE, probandimp0_.DEFERRED_DELETE_REASON, probandimp0_.PERSON_PARTICULARS_FK, probandimp0_.MODIFIED_USER_FK, probandimp0_.DEPARTMENT_FK, probandimp0_.CATEGORY_FK, probandimp0_.PRIVACY_CONSENT_STATUS_FK, probandimp0_.ANIMAL_PARTICULARS_FK, probandimp0_.PHYSICIAN_FK
+  where probandimp0_.ID=? union select distinct probandimp0_.{18 columns}
   from PROBAND probandimp0_
   where probandimp0_.ID=?)
   -- 1009, 1001
 sql, executed 1x:
-  select distinct probandimp0_.ID, probandimp0_.{17 columns}
+  select distinct probandimp0_.{18 columns}
   from PROBAND probandimp0_
-  where probandimp0_.ID=? union select distinct probandimp0_.ID, probandimp0_.PERSON, probandimp0_.BLINDED, probandimp0_.BEACON, probandimp0_.MODIFIED_TIMESTAMP, probandimp0_.VERSION, probandimp0_.AUTO_DELETE_DEADLINE, probandimp0_.RATING, probandimp0_.RATING_MAX, probandimp0_.DEFERRED_DELETE, probandimp0_.DEFERRED_DELETE_REASON, probandimp0_.PERSON_PARTICULARS_FK, probandimp0_.MODIFIED_USER_FK, probandimp0_.DEPARTMENT_FK, probandimp0_.CATEGORY_FK, probandimp0_.PRIVACY_CONSENT_STATUS_FK, probandimp0_.ANIMAL_PARTICULARS_FK, probandimp0_.PHYSICIAN_FK
+  where probandimp0_.ID=? union select distinct probandimp0_.{18 columns}
   from PROBAND probandimp0_
   where probandimp0_.ID=?
   order by ID desc
@@ -1006,7 +1006,7 @@ sql, executed 1x:
   order by this_.ID asc
 sql, executed 1x:
   select count(*)
-  from (select distinct probandimp0_.ID, probandimp0_.PERSON, probandimp0_.BLINDED, probandimp0_.BEACON, probandimp0_.MODIFIED_TIMESTAMP, probandimp0_.VERSION, probandimp0_.AUTO_DELETE_DEADLINE, probandimp0_.RATING, probandimp0_.RATING_MAX, probandimp0_.DEFERRED_DELETE, probandimp0_.DEFERRED_DELETE_REASON, probandimp0_.PERSON_PARTICULARS_FK, probandimp0_.MODIFIED_USER_FK, probandimp0_.DEPARTMENT_FK, probandimp0_.CATEGORY_FK, probandimp0_.PRIVACY_CONSENT_STATUS_FK, probandimp0_.ANIMAL_PARTICULARS_FK, probandimp0_.PHYSICIAN_FK
+  from (select distinct probandimp0_.{18 columns}
   from PROBAND probandimp0_
   left outer join DEPARTMENT department1_ on probandimp0_.DEPARTMENT_FK=department1_.ID
   where probandimp0_.PERSON=? and department1_.ID=?)
@@ -1031,7 +1031,7 @@ sql, executed 1x:
   order by this_.ID asc
 sql, executed 1x:
   select count(*)
-  from (select distinct probandimp0_.ID, probandimp0_.PERSON, probandimp0_.BLINDED, probandimp0_.BEACON, probandimp0_.MODIFIED_TIMESTAMP, probandimp0_.VERSION, probandimp0_.AUTO_DELETE_DEADLINE, probandimp0_.RATING, probandimp0_.RATING_MAX, probandimp0_.DEFERRED_DELETE, probandimp0_.DEFERRED_DELETE_REASON, probandimp0_.PERSON_PARTICULARS_FK, probandimp0_.MODIFIED_USER_FK, probandimp0_.DEPARTMENT_FK, probandimp0_.CATEGORY_FK, probandimp0_.PRIVACY_CONSENT_STATUS_FK, probandimp0_.ANIMAL_PARTICULARS_FK, probandimp0_.PHYSICIAN_FK
+  from (select distinct probandimp0_.{18 columns}
   from PROBAND probandimp0_
   left outer join DEPARTMENT department1_ on probandimp0_.DEPARTMENT_FK=department1_.ID
   where probandimp0_.PERSON=? and department1_.ID=?)

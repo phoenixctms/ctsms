@@ -137,7 +137,7 @@ sql, executed 1x:
   from ecrf_field this_
   inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
   where inputfield1_.LOCALIZED=? and (this_.TITLE_L10N_KEY in (?, ?) or this_.COMMENT_L10N_KEY in (?, ?))
-  -- true, 'section 2', 'title 891', java.io.StringReader@696d28ee, java.io.StringReader@18a349cb
+  -- true, 'section 2', 'title 891', java.io.StringReader@6012bee8, java.io.StringReader@60b8c05c
 
 == closedInterval: from, to
 count: 4
