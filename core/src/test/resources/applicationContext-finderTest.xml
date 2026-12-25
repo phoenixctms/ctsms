@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans
+	xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+	<!-- the finder tests (org.phoenixctms.ctsms.finder): the application with a data source that records the SQL -->
+	<import resource="applicationContext.xml" />
+	<import resource="applicationContext-main.xml" />
+	<bean
+		class="org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor" />
+	<!-- one connection for all calls, the tests run one after the other -->
+	<bean
+		id="finderTestDataSource"
+		class="org.springframework.jdbc.datasource.SingleConnectionDataSource"
+		destroy-method="destroy">
+		<property
+			name="driverClassName"
+			value="org.postgresql.Driver" />
+		<property
+			name="url"
+			value="${ctsms.finder.jdbcUrl:jdbc:postgresql://localhost/ctsms_daotest}" />
+		<property
+			name="username"
+			value="${ctsms.finder.username:ctsms_daotest}" />
+		<property
+			name="password"
+			value="${ctsms.finder.password:ctsms_daotest}" />
+		<property
+			name="suppressClose"
+			value="true" />
+	</bean>
+	<!-- the last definition wins, so this one replaces the pool of applicationContext-localDataSource.xml -->
+	<bean
+		id="dataSource"
+		class="org.phoenixctms.ctsms.finder.SqlRecorder"
+		factory-method="proxy">
+		<constructor-arg ref="finderTestDataSource" />
+	</bean>
+	<!-- the search hashes of the rows need the settings, and the overlay below reads its texts from the rows -->
+	<bean
+		id="finderTestDatabase"
+		class="org.phoenixctms.ctsms.finder.FinderDatabase"
+		init-method="create"
+		destroy-method="destroy"
+		depends-on="settings" />
+	<!-- as in applicationContext-main.xml, but without the check for new texts every minute: it would use the connection at the same time as a test -->
+	<bean
+		id="inputFieldL10nOverlay"
+		class="org.phoenixctms.ctsms.util.InputFieldL10nOverlay"
+		depends-on="l10nUtil, finderTestDatabase"
+		init-method="init"
+		destroy-method="destroy">
+		<property
+			name="bundleTextDao"
+			ref="bundleTextDao" />
+		<property
+			name="reloadInterval"
+			value="0" />
+		<property
+			name="transactionManager"
+			ref="transactionManager" />
+	</bean>
+</beans>
