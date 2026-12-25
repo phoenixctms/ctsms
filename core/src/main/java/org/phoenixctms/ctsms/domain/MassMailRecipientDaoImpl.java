@@ -94,7 +94,7 @@ public class MassMailRecipientDaoImpl
 
 			@Override
 			protected void setIv(MassMailRecipient item, byte[] iv) {
-				item.setEncryptedMimeMessageData(iv);
+				item.setMimeMessageDataIv(iv);
 			}
 
 			@Override

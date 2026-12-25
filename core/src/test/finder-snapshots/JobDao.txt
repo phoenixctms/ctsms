@@ -1,0 +1,254 @@
+== findByType: all
+count: 9
+Job in any order: 5511 5512 5513 5514 5515 5516 5517 5518 5519
+sql, executed 1x:
+  select this_.{23 columns}
+  from JOB this_
+
+== findByType: type
+count: 2
+Job in any order: 5511 5512
+sql, executed 1x:
+  select this_.{23 columns}
+  from JOB this_
+  where this_.TYPE_FK=?
+  -- 5501
+
+== findByType: trial
+count: 3
+Job in any order: 5511 5512 5513
+sql, executed 1x:
+  select this_.{23 columns}, jobtypeimp1_.{16 columns}
+  from JOB this_
+  inner join JOB_TYPE jobtypeimp1_ on this_.TYPE_FK=jobtypeimp1_.ID
+  where jobtypeimp1_.MODULE=? and this_.TRIAL_FK=?
+  -- 'TRIAL_JOB', 322
+
+== findByType: trial, type
+count: 1
+Job in any order: 5513
+sql, executed 1x:
+  select this_.{23 columns}, jobtypeimp1_.{16 columns}
+  from JOB this_
+  inner join JOB_TYPE jobtypeimp1_ on this_.TYPE_FK=jobtypeimp1_.ID
+  where jobtypeimp1_.MODULE=? and this_.TRIAL_FK=? and this_.TYPE_FK=?
+  -- 'TRIAL_JOB', 322, 5502
+
+== findJobs: all
+count: 9
+Job in any order: 5511 5512 5513 5514 5515 5516 5517 5518 5519
+sql, executed 1x:
+  select this_.{23 columns}
+  from JOB this_
+
+== findJobs: module
+count: 4
+Job in any order: 5511 5512 5513 5514
+sql, executed 1x:
+  select this_.{23 columns}, jobtypeimp1_.{16 columns}
+  from JOB this_
+  inner join JOB_TYPE jobtypeimp1_ on this_.TYPE_FK=jobtypeimp1_.ID
+  where jobtypeimp1_.MODULE=?
+  -- 'TRIAL_JOB'
+
+== findJobs: trial, second page by file name
+count: 1
+Job in this order: 5513
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from JOB this_
+  inner join JOB_TYPE jobtypeimp1_ on this_.TYPE_FK=jobtypeimp1_.ID
+  where jobtypeimp1_.MODULE=? and this_.TRIAL_FK=?
+  -- 'TRIAL_JOB', 322
+sql, executed 1x:
+  select this_.{23 columns}, jobtypeimp1_.{16 columns}
+  from JOB this_
+  inner join JOB_TYPE jobtypeimp1_ on this_.TYPE_FK=jobtypeimp1_.ID
+  where jobtypeimp1_.MODULE=? and this_.TRIAL_FK=?
+  order by this_.FILE_NAME asc
+  limit ?
+  offset ?
+  -- 'TRIAL_JOB', 322, 1, 1
+
+== findJobs: trial, filtered by type
+count: 2
+Job in this order: 5512 5511
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from JOB this_
+  inner join JOB_TYPE jobtypeimp1_ on this_.TYPE_FK=jobtypeimp1_.ID
+  where jobtypeimp1_.MODULE=? and this_.TRIAL_FK=? and jobtypeimp1_.DAILY=?
+  -- 'TRIAL_JOB', 322, true
+sql, executed 1x:
+  select this_.{23 columns}, jobtypeimp1_.{16 columns}
+  from JOB this_
+  inner join JOB_TYPE jobtypeimp1_ on this_.TYPE_FK=jobtypeimp1_.ID
+  where jobtypeimp1_.MODULE=? and this_.TRIAL_FK=? and jobtypeimp1_.DAILY=?
+  order by this_.FILE_NAME asc
+  -- 'TRIAL_JOB', 322, true
+
+== findJobs: proband
+count: 1
+Job in any order: 5515
+sql, executed 1x:
+  select this_.{23 columns}, jobtypeimp1_.{16 columns}
+  from JOB this_
+  inner join JOB_TYPE jobtypeimp1_ on this_.TYPE_FK=jobtypeimp1_.ID
+  where jobtypeimp1_.MODULE=? and this_.PROBAND_FK=?
+  -- 'PROBAND_JOB', 1001
+
+== findJobs: input field
+count: 1
+Job in any order: 5516
+sql, executed 1x:
+  select this_.{23 columns}, jobtypeimp1_.{16 columns}
+  from JOB this_
+  inner join JOB_TYPE jobtypeimp1_ on this_.TYPE_FK=jobtypeimp1_.ID
+  where jobtypeimp1_.MODULE=? and this_.INPUT_FIELD_FK=?
+  -- 'INPUT_FIELD_JOB', 611
+
+== findJobs: department
+count: 1
+Job in any order: 5517
+sql, executed 1x:
+  select this_.{23 columns}, jobtypeimp1_.{16 columns}
+  from JOB this_
+  inner join JOB_TYPE jobtypeimp1_ on this_.TYPE_FK=jobtypeimp1_.ID
+  where jobtypeimp1_.MODULE=? and this_.DEPARTMENT_FK=?
+  -- 'DEPARTMENT_JOB', 101
+
+== findJobs: criteria
+count: 1
+Job in any order: 5519
+sql, executed 1x:
+  select this_.{23 columns}, jobtypeimp1_.{16 columns}
+  from JOB this_
+  inner join JOB_TYPE jobtypeimp1_ on this_.TYPE_FK=jobtypeimp1_.ID
+  where jobtypeimp1_.MODULE=? and this_.CRITERIA_FK=?
+  -- 'PROBAND_CRITERIA_JOB', 5025
+
+== findPending: all
+count: 9
+Job in this order: 5511 5512 5513 5514 5515 5516 5517 5518 5519
+sql, executed 1x:
+  select this_.{23 columns}
+  from JOB this_
+  where this_.STATUS in (?, ?, ?, ?)
+  order by this_.ID asc
+  -- 'CREATED', 'FAILED', 'OK', 'PROCESSING'
+
+== findPending: department
+count: 5
+Job in this order: 5511 5513 5515 5516 5517
+sql, executed 1x:
+  select this_.{23 columns}, modifiedus1_.{45 columns}
+  from JOB this_
+  inner join users modifiedus1_ on this_.MODIFIED_USER_FK=modifiedus1_.ID
+  where (this_.DEPARTMENT_FK=? or (this_.DEPARTMENT_FK is null and modifiedus1_.DEPARTMENT_FK=?)) and this_.STATUS in (?, ?, ?, ?)
+  order by this_.ID asc
+  -- 101, 101, 'CREATED', 'FAILED', 'OK', 'PROCESSING'
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID in (?, ?)
+  -- 111, 112
+sql, executed 2x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 111
+  -- 112
+
+== findPending: frequent
+count: 1
+Job in this order: 5516
+sql, executed 1x:
+  select this_.{23 columns}, jobtypeimp1_.{16 columns}
+  from JOB this_
+  inner join JOB_TYPE jobtypeimp1_ on this_.TYPE_FK=jobtypeimp1_.ID
+  where jobtypeimp1_.FREQUENT=? and this_.STATUS in (?, ?, ?, ?)
+  order by this_.ID asc
+  -- true, 'CREATED', 'FAILED', 'OK', 'PROCESSING'
+
+== findPending: department, daily
+count: 2
+Job in this order: 5512 5518
+sql, executed 1x:
+  select this_.{23 columns}, jobtypeimp2_.{16 columns}, modifiedus1_.{45 columns}
+  from JOB this_
+  inner join JOB_TYPE jobtypeimp2_ on this_.TYPE_FK=jobtypeimp2_.ID
+  inner join users modifiedus1_ on this_.MODIFIED_USER_FK=modifiedus1_.ID
+  where (this_.DEPARTMENT_FK=? or (this_.DEPARTMENT_FK is null and modifiedus1_.DEPARTMENT_FK=?)) and jobtypeimp2_.DAILY=? and this_.STATUS in (?, ?, ?, ?)
+  order by this_.ID asc
+  -- 102, 102, true, 'CREATED', 'FAILED', 'OK', 'PROCESSING'
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID in (?, ?)
+  -- 111, 112
+sql, executed 2x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 111
+  -- 112
+
+== findPending: weekly
+count: 1
+Job in this order: 5515
+sql, executed 1x:
+  select this_.{23 columns}, jobtypeimp1_.{16 columns}
+  from JOB this_
+  inner join JOB_TYPE jobtypeimp1_ on this_.TYPE_FK=jobtypeimp1_.ID
+  where jobtypeimp1_.WEEKLY=? and this_.STATUS in (?, ?, ?, ?)
+  order by this_.ID asc
+  -- true, 'CREATED', 'FAILED', 'OK', 'PROCESSING'
+
+== findPending: monthly
+count: 2
+Job in this order: 5513 5514
+sql, executed 1x:
+  select this_.{23 columns}, jobtypeimp1_.{16 columns}
+  from JOB this_
+  inner join JOB_TYPE jobtypeimp1_ on this_.TYPE_FK=jobtypeimp1_.ID
+  where jobtypeimp1_.MONTHLY=? and this_.STATUS in (?, ?, ?, ?)
+  order by this_.ID asc
+  -- true, 'CREATED', 'FAILED', 'OK', 'PROCESSING'
+
+== findPending: on demand
+count: 1
+Job in this order: 5519
+sql, executed 1x:
+  select this_.{23 columns}, jobtypeimp1_.{16 columns}
+  from JOB this_
+  inner join JOB_TYPE jobtypeimp1_ on this_.TYPE_FK=jobtypeimp1_.ID
+  where jobtypeimp1_.FREQUENT=? and jobtypeimp1_.DAILY=? and jobtypeimp1_.WEEKLY=? and jobtypeimp1_.MONTHLY=? and this_.STATUS in (?, ?, ?, ?)
+  order by this_.ID asc
+  -- false, false, false, false, 'CREATED', 'FAILED', 'OK', 'PROCESSING'
+
+== getCount: all
+value: 9
+sql, executed 1x:
+  select count(*) as y0_
+  from JOB this_
+
+== getCount: trial
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from JOB this_
+  inner join JOB_TYPE jobtypeimp1_ on this_.TYPE_FK=jobtypeimp1_.ID
+  where jobtypeimp1_.MODULE=? and this_.TRIAL_FK=?
+  -- 'TRIAL_JOB', 322
+
+== getCount: module
+value: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from JOB this_
+  inner join JOB_TYPE jobtypeimp1_ on this_.TYPE_FK=jobtypeimp1_.ID
+  where jobtypeimp1_.MODULE=?
+  -- 'TRIAL_JOB'
+
