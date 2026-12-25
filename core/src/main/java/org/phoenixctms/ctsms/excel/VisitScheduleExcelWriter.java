@@ -107,7 +107,7 @@ public class VisitScheduleExcelWriter extends WorkbookWriter {
 			case TRIAL_VISIT_SCHEDULE:
 				if (!CommonUtil.isEmptyString(temp)) {
 					temp = L10nUtil
-							.getVisitScheduleExcelLabel(Locales.USER, VisitScheduleExcelLabelCodes.TRIAL_VISIT_SCHEDULE_PROBAND_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp);
+							.getVisitScheduleExcelLabel(Locales.USER, departmentId, VisitScheduleExcelLabelCodes.TRIAL_VISIT_SCHEDULE_PROBAND_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp);
 				} else {
 					temp = L10nUtil.getVisitScheduleExcelLabel(Locales.USER, departmentId, VisitScheduleExcelLabelCodes.TRIAL_VISIT_SCHEDULE_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL);
 				}

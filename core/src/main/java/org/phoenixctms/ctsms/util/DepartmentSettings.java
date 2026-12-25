@@ -24,6 +24,7 @@ import org.phoenixctms.ctsms.domain.BundleTextDao;
 import org.phoenixctms.ctsms.domain.File;
 import org.phoenixctms.ctsms.domain.FileDao;
 import org.phoenixctms.ctsms.enumeration.Color;
+import org.phoenixctms.ctsms.enumeration.ECRFFieldStatusQueue;
 import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.excel.ExcelCellFormat;
 import org.phoenixctms.ctsms.excel.ExcelExporter;
@@ -103,6 +104,8 @@ public final class DepartmentSettings {
 		private final Set<String> pdfTemplates;
 		private final Set<String> excelTemplates;
 		private final Set<String> filesOnly;
+		// the numbers of an Excel export are rows, columns, a scale and depths: none can be negative
+		private boolean nonNegativeNumbers = false;
 
 		private BundleKeys(Class<?> codes) {
 			this(codes, Collections.<String> emptySet());
@@ -147,8 +150,10 @@ public final class DepartmentSettings {
 			}
 			HashSet<String> notPerDepartment = new HashSet<String>(filesOnly);
 			notPerDepartment.addAll(writerClass);
-			return new BundleKeys(codes, defaults, Collections.<String> emptySet(), Collections.<String> emptySet(), Collections.<String> emptySet(),
+			BundleKeys result = new BundleKeys(codes, defaults, Collections.<String> emptySet(), Collections.<String> emptySet(), Collections.<String> emptySet(),
 					Collections.<String> emptySet(), Collections.unmodifiableSet(excelTemplates), Collections.unmodifiableSet(notPerDepartment));
+			result.nonNegativeNumbers = true;
+			return result;
 		}
 
 		private Set<String> getTemplates() {
@@ -385,10 +390,10 @@ public final class DepartmentSettings {
 			} else if (Float.class.equals(type)) {
 				return value.length() == 0 || CommonUtil.getIsValueNull(value) || isFinite(Float.parseFloat(value));
 			} else if (Integer.TYPE.equals(type)) {
-				Integer.parseInt(value);
+				return Integer.parseInt(value) >= 0 || !keys.nonNegativeNumbers;
 			} else if (Integer.class.equals(type)) {
 				if (value.length() > 0 && !CommonUtil.getIsValueNull(value)) {
-					Integer.parseInt(value);
+					return Integer.parseInt(value) >= 0 || !keys.nonNegativeNumbers;
 				}
 			} else if (Boolean.TYPE.equals(type)) {
 				return "true".equalsIgnoreCase(value) || "false".equalsIgnoreCase(value);
@@ -396,6 +401,12 @@ public final class DepartmentSettings {
 				return CommonUtil.getIsValueNull(value) || "true".equalsIgnoreCase(value) || "false".equalsIgnoreCase(value);
 			} else if (ExcelCellFormat.class.equals(type)) {
 				return isValidExcelCellFormat(key, value);
+			} else if (AuditTrailExcelSettingCodes.class.equals(keys.codes) && AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_QUEUES.equals(key)) {
+				// the names of eCRF issue queues:
+				Iterator<String> it = getStringList(key, value).iterator();
+				while (it.hasNext()) {
+					ECRFFieldStatusQueue.fromString(it.next());
+				}
 			} else if (Color.class.equals(type)) {
 				if (value.length() > 0) {
 					Color.fromString(value);
@@ -412,14 +423,7 @@ public final class DepartmentSettings {
 	 * override format"; no value stands for the default format.
 	 */
 	private static boolean isValidExcelCellFormat(final String key, final String value) {
-		// the list as the lookups split it:
-		ArrayList<String> format = CommonUtil.getValueStringList(key, new ListResourceBundle() {
-
-			@Override
-			protected Object[][] getContents() {
-				return new Object[][] { { key, value } };
-			}
-		}, null);
+		ArrayList<String> format = getStringList(key, value);
 		if (format.size() == 0) {
 			return true;
 		}
@@ -429,6 +433,19 @@ public final class DepartmentSettings {
 		} catch (Exception e) {
 			return false;
 		}
+	}
+
+	/**
+	 * The list of a value, as the lookups split it.
+	 */
+	private static ArrayList<String> getStringList(final String key, final String value) {
+		return CommonUtil.getValueStringList(key, new ListResourceBundle() {
+
+			@Override
+			protected Object[][] getContents() {
+				return new Object[][] { { key, value } };
+			}
+		}, null);
 	}
 
 	private static boolean isFinite(float value) {

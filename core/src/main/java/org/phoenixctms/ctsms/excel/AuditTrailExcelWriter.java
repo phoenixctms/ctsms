@@ -243,7 +243,7 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 		if (listEntry != null) {
 			header.getCentre()
 					.append(L10nUtil
-							.getAuditTrailExcelLabel(Locales.USER, AuditTrailExcelLabelCodes.PROBAND_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL,
+							.getAuditTrailExcelLabel(Locales.USER, departmentId, AuditTrailExcelLabelCodes.PROBAND_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL,
 									Long.toString(listEntry.getProband().getId())));
 		}
 		header.getRight().clear();

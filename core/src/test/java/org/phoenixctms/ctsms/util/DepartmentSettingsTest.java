@@ -10,6 +10,7 @@ import org.phoenixctms.ctsms.domain.File;
 import org.phoenixctms.ctsms.domain.FileDao;
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.TextBundle;
+import org.phoenixctms.ctsms.excel.AuditTrailExcelSettingCodes;
 import org.phoenixctms.ctsms.excel.JournalExcelLabelCodes;
 import org.phoenixctms.ctsms.excel.JournalExcelSettingCodes;
 import org.phoenixctms.ctsms.excel.TeamMembersExcelSettingCodes;
@@ -166,6 +167,17 @@ public class DepartmentSettingsTest {
 		assertRefused(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, TeamMembersExcelSettingCodes.HEAD_FORMAT + "=Arial,6,true,NOCOLOUR,null,null,null,null,true",
 				ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
 		assertRefused(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, TeamMembersExcelSettingCodes.HEAD_FORMAT + "=Arial,6", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		// rows, columns and scales are not negative:
+		DepartmentSettings.check(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, TeamMembersExcelSettingCodes.ROW_OFFSET_FIRST_PAGE + "=0", 1l, fileDao);
+		assertRefused(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, TeamMembersExcelSettingCodes.ROW_OFFSET_FIRST_PAGE + "=-1", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, TeamMembersExcelSettingCodes.COL_OFFSET + "=-2", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, TeamMembersExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH + "=-1",
+				ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		// the queues of the audit trail are names of eCRF issue queues:
+		DepartmentSettings.check(TextBundle.AUDIT_TRAIL_EXCEL_SETTINGS, AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_QUEUES + "=QUERY,VALIDATION", 1l, fileDao);
+		DepartmentSettings.check(TextBundle.AUDIT_TRAIL_EXCEL_SETTINGS, AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_QUEUES + "=", 1l, fileDao);
+		assertRefused(TextBundle.AUDIT_TRAIL_EXCEL_SETTINGS, AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_QUEUES + "=QUERY,NOT_A_QUEUE",
+				ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
 		assertRefused(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, "no_such_setting=1", ServiceExceptionCodes.DEPARTMENT_SETTINGS_UNKNOWN_KEY);
 		assertRefused(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, TeamMembersExcelSettingCodes.PAINTER_CLASS + "=org.phoenixctms.ctsms.excel.MyWriter",
 				ServiceExceptionCodes.DEPARTMENT_SETTINGS_KEY_FILES_ONLY);
