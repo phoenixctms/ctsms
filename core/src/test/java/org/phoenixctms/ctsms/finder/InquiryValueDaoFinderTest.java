@@ -166,7 +166,7 @@ public class InquiryValueDaoFinderTest extends FinderTestBase {
 		call("query", () -> dao.getCountField(TRIAL_3, null, null, null, PROBAND_ANNA, "inquiry"));
 		call("visit", () -> dao.getCountField(TRIAL_2, VISIT_TRIAL_2, null, null, PROBAND_ANNA, ""));
 		call("active, on signup, query", () -> dao.getCountField(TRIAL_3, null, true, true, PROBAND_BERTA, "kg"));
-		callFails("no trial", NullPointerException.class, () -> dao.getCountField(null, null, null, null, PROBAND_ANNA, null));
+		call("no trial", () -> dao.getCountField(null, null, null, null, PROBAND_ANNA, null));
 		callFails("no proband", NullPointerException.class, () -> dao.getCountField(TRIAL_3, null, null, null, null, null));
 	}
 
@@ -176,7 +176,7 @@ public class InquiryValueDaoFinderTest extends FinderTestBase {
 		call("empty category, query", () -> dao.getCountField(TRIAL_3, "", null, null, null, PROBAND_ANNA, "draw"));
 		call("category, visit", () -> dao.getCountField(TRIAL_2, "body", VISIT_TRIAL_2, null, null, PROBAND_ANNA, null));
 		call("category, active, on signup, query", () -> dao.getCountField(TRIAL_3, "body", null, true, true, PROBAND_ANNA, "kg"));
-		callFails("no trial, category", NullPointerException.class, () -> dao.getCountField(null, "body", null, null, null, PROBAND_ANNA, null));
+		call("no trial, category", () -> dao.getCountField(null, "body", null, null, null, PROBAND_ANNA, null));
 		callFails("no proband", NullPointerException.class, () -> dao.getCountField(TRIAL_3, "body", null, null, null, null, null));
 	}
 

@@ -1164,7 +1164,15 @@ sql, executed 1x:
   -- 1002, 5001, true, true, '%kg%', '%kg%', '', '', '%kg%', '', '%kg%', '', '%kg%'
 
 == getCountField: no trial
-error: NullPointerException
+value: 5
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK)
+  -- 1001
 
 == getCountField: no proband
 error: NullPointerException
@@ -1216,7 +1224,15 @@ sql, executed 1x:
   -- 1001, 5001, true, true, 'body', '%kg%', '%kg%', '', '', '%kg%', '', '%kg%', '', '%kg%'
 
 == getCountFieldByCategory: no trial, category
-error: NullPointerException
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from INQUIRY this_
+  left outer join INQUIRY_VALUE inquiryval1_ on this_.ID=inquiryval1_.INQUIRY_FK and ( (inquiryval1_.PROBAND_FK=? and inquiryval1_.VISIT_FK is null) )
+  where not exists (select 1
+  from inquiry_visit
+  where this_.ID=INQUIRIES_FK) and this_.CATEGORY=?
+  -- 1001, 'body'
 
 == getCountFieldByCategory: no proband
 error: NullPointerException
