@@ -260,7 +260,8 @@ sql, executed 2x:
   -- 2012
 
 == findByListEntryActiveDoneValidatedReviewVerifiedSorted: no page, not sorted
-error: NullPointerException
+count: 5
+in any order: (2101, 2011, null) (2101, 2012, null) (2102, 2011, 0) (2102, 2011, 1) (2104, null, null)
 sql, executed 1x:
   select probandlis0_.{13 columns}
   from PROBAND_LIST_ENTRY probandlis0_
@@ -271,6 +272,31 @@ sql, executed 1x:
   from PROBAND_LIST_STATUS_ENTRY probandlis0_
   where probandlis0_.ID=?
   -- 1401
+sql, executed 1x:
+  select distinct this_.ID as y0_, ecrfvisits2_.ID as y1_, listentrys3_.REPEAT_INDEX as y2_
+  from ecrf this_
+  left outer join ecrf_visit visits5_ on this_.ID=visits5_.ECRFS_FK
+  left outer join VISIT ecrfvisits2_ on visits5_.VISITS_FK=ecrfvisits2_.ID
+  left outer join ecrf_group groups7_ on this_.ID=groups7_.ECRFS_FK
+  left outer join PROBAND_GROUP probandgro1_ on groups7_.GROUPS_FK=probandgro1_.ID
+  left outer join ecrf_status_entry listentrys3_ on this_.ID=listentrys3_.ECRF_FK and ( (listentrys3_.LIST_ENTRY_FK=? and ((listentrys3_.VISIT_FK is null and ecrfvisits2_.ID is null) or listentrys3_.VISIT_FK=ecrfvisits2_.ID)) )
+  where ((this_.TRIAL_FK=? and this_.ACTIVE=? and (probandgro1_.ID=? or probandgro1_.ID is null)) or exists (select ecrfStatusEntry_.ID as y0_
+  from ecrf_status_entry ecrfStatusEntry_
+  where ecrfStatusEntry_.LIST_ENTRY_FK=? and ecrfStatusEntry_.ECRF_FK=this_.ID and ((ecrfStatusEntry_.VISIT_FK is null and ecrfvisits2_.ID is null) or ecrfStatusEntry_.VISIT_FK=ecrfvisits2_.ID)))
+  -- 1301, 321, true, 401, 1301
+sql, executed 3x:
+  select ecrfimpl0_.{18 columns}
+  from ecrf ecrfimpl0_
+  where ecrfimpl0_.ID=?
+  -- 2101
+  -- 2102
+  -- 2104
+sql, executed 2x:
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
+  where visitimpl0_.ID=?
+  -- 2011
+  -- 2012
 
 == findByListEntryActiveDoneValidatedReviewVerifiedSorted: status
 count: 2
