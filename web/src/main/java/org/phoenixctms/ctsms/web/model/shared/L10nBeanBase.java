@@ -127,10 +127,25 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 		super();
 		locale = ROOT_LOCALE;
 		editors = new ArrayList<L10nTextEditor>();
+		resetEditors();
+		missingKeys = new ArrayList<L10nMissingKeyVO>();
+	}
+
+	/**
+	 * New, empty editors for the bundles of {@link #getBundles()}, for a bean whose bundles change (a bundle picker).
+	 */
+	protected final void resetEditors() {
+		editors.clear();
 		for (TextBundle bundle : getBundles()) {
 			editors.add(new L10nTextEditor(bundle));
 		}
-		missingKeys = new ArrayList<L10nMissingKeyVO>();
+	}
+
+	/**
+	 * Loads the texts of the editors again (e.g. after another bundle was picked).
+	 */
+	protected final void reloadTexts() {
+		loadTexts();
 	}
 
 	@Override
@@ -226,7 +241,7 @@ public abstract class L10nBeanBase extends ManagedBeanBase {
 		return -1;
 	}
 
-	private String getEditorLocaleLabel() {
+	protected String getEditorLocaleLabel() {
 		if (ROOT_LOCALE.equals(locale)) {
 			return Messages.getString(MessageCodes.INPUT_FIELD_L10N_EDITOR_LABEL_ROOT_LOCALE);
 		}

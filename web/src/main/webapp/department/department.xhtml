@@ -132,6 +132,16 @@
 						</c:if>
 					</p:tab>
 					<p:tab
+						id="departmentsettings"
+						rendered="#{sessionScopeBean.departmentVisibleTabSet.contains('departmentsettings')}"
+						disabled="#{!departmentBean.created}"
+						titleStyleClass="ctsms-tabtitle"
+						title="#{sessionScopeBean.departmentTabTitles['departmentsettings']}">
+						<c:if test="#{applicationScopeBean.isTabBuilt('departmentsettings')}">
+							<ui:include src="/META-INF/includes/department/departmentSettings.xhtml" />
+						</c:if>
+					</p:tab>
+					<p:tab
 						id="departmentjobs"
 						rendered="#{sessionScopeBean.departmentVisibleTabSet.contains('departmentjobs')}"
 						disabled="#{!departmentBean.created}"

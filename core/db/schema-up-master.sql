@@ -2522,5 +2522,16 @@ if get_database_version() < '010901063' then
 
 end if;
 
+if get_database_version() < '010901064' then
+
+  -- the new settings tab of sites, for users with a stored tab list:
+  update USERS set VISIBLE_DEPARTMENT_TAB_LIST = VISIBLE_DEPARTMENT_TAB_LIST || ',departmentsettings'
+    where VISIBLE_DEPARTMENT_TAB_LIST is not null and VISIBLE_DEPARTMENT_TAB_LIST <> ''
+    and VISIBLE_DEPARTMENT_TAB_LIST not like '%departmentsettings%';
+
+  perform set_database_version('010901064');
+
+end if;
+
 end
 $$;
