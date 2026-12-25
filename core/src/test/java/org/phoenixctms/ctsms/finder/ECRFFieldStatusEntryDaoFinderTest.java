@@ -118,7 +118,7 @@ public class ECRFFieldStatusEntryDaoFinderTest extends FinderTestBase {
 
 	@Test
 	public void getCountByListEntryEcrfSection() throws Exception {
-		call("no section", () -> dao.getCount(null, LIST_ENTRY_ANNA, ECRF_BASELINE, null, null, null, false, null, null, null, null));
+		call("no section", () -> dao.getCount(null, LIST_ENTRY_ANNA, ECRF_BASELINE, null, null, (String) null, false, null, null, null, null));
 		call("empty section, last ones", () -> dao.getCount(null, LIST_ENTRY_ANNA, ECRF_BASELINE, null, null, "", true, null, null, null, null));
 		callFlags((initial, updated, proposed, resolved) -> dao.getCount(null, LIST_ENTRY_ANNA, ECRF_BASELINE, null, null, "labs", false, initial, updated, proposed, resolved));
 		call("queue, visit, section, last ones", () -> dao.getCount(QUERY, LIST_ENTRY_ANNA, ECRF_EVENTS, VISIT_1, null, "events", true, null, null, null, null));
@@ -127,11 +127,11 @@ public class ECRFFieldStatusEntryDaoFinderTest extends FinderTestBase {
 
 	@Test
 	public void getCountByListEntryEcrfField() throws Exception {
-		call("all queues", () -> dao.getCount(null, LIST_ENTRY_ANNA, null, null, BASELINE_AGE, null, false, null, null, null, null));
-		call("all queues, last ones", () -> dao.getCount(null, LIST_ENTRY_ANNA, null, null, BASELINE_AGE, null, true, null, null, null, null));
-		callFlags((initial, updated, proposed, resolved) -> dao.getCount(null, LIST_ENTRY_ANNA, null, null, BASELINE_AGE, null, false, initial, updated, proposed, resolved));
+		call("all queues", () -> dao.getCount(null, LIST_ENTRY_ANNA, null, null, BASELINE_AGE, (Long) null, false, null, null, null, null));
+		call("all queues, last ones", () -> dao.getCount(null, LIST_ENTRY_ANNA, null, null, BASELINE_AGE, (Long) null, true, null, null, null, null));
+		callFlags((initial, updated, proposed, resolved) -> dao.getCount(null, LIST_ENTRY_ANNA, null, null, BASELINE_AGE, (Long) null, false, initial, updated, proposed, resolved));
 		call("queue, visit, index, last ones", () -> dao.getCount(QUERY, LIST_ENTRY_ANNA, VISIT_1, null, EVENTS_EVENT, 0l, true, null, null, null, null));
-		call("visit, repeat index", () -> dao.getCount(QUERY, LIST_ENTRY_ANNA, VISIT_1, 1l, MEDICATION_DRUG, null, false, null, null, null, null));
+		call("visit, repeat index", () -> dao.getCount(QUERY, LIST_ENTRY_ANNA, VISIT_1, 1l, MEDICATION_DRUG, (Long) null, false, null, null, null, null));
 	}
 
 	@Test
