@@ -1,5 +1,6 @@
 package org.phoenixctms.ctsms.excel;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -13,6 +14,7 @@ import org.apache.poi.util.TempFile;
 import org.apache.poi.util.TempFileCreationStrategy;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.phoenixctms.ctsms.util.DepartmentFiles;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -53,6 +55,50 @@ public class ExcelExporter {
 		}
 	}
 
+	private static Workbook createWorkbook(byte[] template, String templateFileName) throws IOException {
+		if (!FileMagic.OOXML.equals(FileMagic.valueOf(template))) {
+			throw new IllegalArgumentException("excel template " + templateFileName + " is not an .xlsx file, open it in Excel and save it as .xlsx");
+		}
+		try (InputStream in = new ByteArrayInputStream(template)) {
+			return new XSSFWorkbook(in);
+		}
+	}
+
+	/**
+	 * Refuses a template that cannot be used: the path of a file of the server that is missing or no .xlsx file, or the
+	 * content of a file of a department that is no .xlsx file.
+	 *
+	 * @param data the content if the template is a file of a department, null for a path of the server
+	 */
+	public static void checkTemplate(String templateFileName, byte[] data) throws IllegalArgumentException {
+		try {
+			if (data != null) {
+				createWorkbook(data, templateFileName).close();
+			} else {
+				File template = new File(templateFileName);
+				if (!template.isFile() || !template.canRead()) {
+					throw new IllegalArgumentException("excel template " + templateFileName + " does not exist or cannot be read");
+				}
+				createWorkbook(template).close();
+			}
+		} catch (IllegalArgumentException e) {
+			throw e;
+		} catch (Exception e) { // also what poi throws for a broken file
+			throw new IllegalArgumentException("excel template " + templateFileName + " cannot be opened: " + e.getMessage(), e);
+		}
+	}
+
+	/**
+	 * The workbook of a template: the path of a file of the server, or a file of the department ("file:...", see
+	 * {@link DepartmentFiles}).
+	 */
+	public static Workbook createTemplateWorkbook(String templateFileName, Long departmentId) throws IOException {
+		if (DepartmentFiles.isReference(templateFileName)) {
+			return createWorkbook(DepartmentFiles.load(departmentId, templateFileName), templateFileName);
+		}
+		return createWorkbook(new File(templateFileName));
+	}
+
 	private ExcelWriter writer;
 	private ExcelOutput output;
 
@@ -86,7 +132,8 @@ public class ExcelExporter {
 		}
 		if (output != null && writer != null) {
 			String templateFileName = writer.getTemplateFileName();
-			Workbook workbook = templateFileName != null && templateFileName.length() > 0 ? createWorkbook(new File(templateFileName)) : createWorkbook();
+			Workbook workbook = templateFileName != null && templateFileName.length() > 0 ? createTemplateWorkbook(templateFileName, writer.getDepartmentId())
+					: createWorkbook();
 			try {
 				writer.writeSpreadSheets(workbook);
 				workbook.write(output.getOutputStream());

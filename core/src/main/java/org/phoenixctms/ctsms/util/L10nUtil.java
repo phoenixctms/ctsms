@@ -430,11 +430,25 @@ public final class L10nUtil {
 	}
 
 	public static ArrayList<String> getAuditTrailExcelColumns(Locales locale, String l10nKey, ArrayList<String> defaultValue) {
-		return CommonUtil.getValueStringList(l10nKey, getBundle(locale, auditTrailExcelLabelsBundleBasename), defaultValue);
+		return getAuditTrailExcelColumns(locale, (Long) null, l10nKey, defaultValue);
+	}
+
+	/**
+	 * The columns as a department sees them (see {@link DepartmentBundles}).
+	 */
+	public static ArrayList<String> getAuditTrailExcelColumns(Locales locale, Long departmentId, String l10nKey, ArrayList<String> defaultValue) {
+		return CommonUtil.getValueStringList(l10nKey, getBundle(locale, auditTrailExcelLabelsBundleBasename, departmentId), defaultValue);
 	}
 
 	public static String getAuditTrailExcelLabel(Locales locale, String l10nKey, String defaultName, Object... args) {
-		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, auditTrailExcelLabelsBundleBasename), defaultName);
+		return getAuditTrailExcelLabel(locale, (Long) null, l10nKey, defaultName, args);
+	}
+
+	/**
+	 * The label as a department sees it (see {@link DepartmentBundles}).
+	 */
+	public static String getAuditTrailExcelLabel(Locales locale, Long departmentId, String l10nKey, String defaultName, Object... args) {
+		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, auditTrailExcelLabelsBundleBasename, departmentId), defaultName);
 	}
 
 	public static String getAuthenticationTypeName(Locales locale, String l10nKey) {
@@ -997,11 +1011,25 @@ public final class L10nUtil {
 	}
 
 	public static ArrayList<String> getJournalExcelColumns(Locales locale, String l10nKey, ArrayList<String> defaultValue) {
-		return CommonUtil.getValueStringList(l10nKey, getBundle(locale, journalExcelLabelsBundleBasename), defaultValue);
+		return getJournalExcelColumns(locale, (Long) null, l10nKey, defaultValue);
+	}
+
+	/**
+	 * The columns as a department sees them (see {@link DepartmentBundles}).
+	 */
+	public static ArrayList<String> getJournalExcelColumns(Locales locale, Long departmentId, String l10nKey, ArrayList<String> defaultValue) {
+		return CommonUtil.getValueStringList(l10nKey, getBundle(locale, journalExcelLabelsBundleBasename, departmentId), defaultValue);
 	}
 
 	public static String getJournalExcelLabel(Locales locale, String l10nKey, String defaultName) {
-		return CommonUtil.getString(l10nKey, getBundle(locale, journalExcelLabelsBundleBasename), defaultName);
+		return getJournalExcelLabel(locale, (Long) null, l10nKey, defaultName);
+	}
+
+	/**
+	 * The label as a department sees it (see {@link DepartmentBundles}).
+	 */
+	public static String getJournalExcelLabel(Locales locale, Long departmentId, String l10nKey, String defaultName) {
+		return CommonUtil.getString(l10nKey, getBundle(locale, journalExcelLabelsBundleBasename, departmentId), defaultName);
 	}
 
 	public static String getJournalModuleName(Locales locale, String l10nKey) {
@@ -1198,11 +1226,25 @@ public final class L10nUtil {
 	}
 
 	public static ArrayList<String> getProbandListExcelColumns(Locales locale, String l10nKey, ArrayList<String> defaultValue) {
-		return CommonUtil.getValueStringList(l10nKey, getBundle(locale, probandListExcelLabelsBundleBasename), defaultValue);
+		return getProbandListExcelColumns(locale, (Long) null, l10nKey, defaultValue);
+	}
+
+	/**
+	 * The columns as a department sees them (see {@link DepartmentBundles}).
+	 */
+	public static ArrayList<String> getProbandListExcelColumns(Locales locale, Long departmentId, String l10nKey, ArrayList<String> defaultValue) {
+		return CommonUtil.getValueStringList(l10nKey, getBundle(locale, probandListExcelLabelsBundleBasename, departmentId), defaultValue);
 	}
 
 	public static String getProbandListExcelLabel(Locales locale, String l10nKey, String defaultName, Object... args) {
-		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, probandListExcelLabelsBundleBasename), defaultName);
+		return getProbandListExcelLabel(locale, (Long) null, l10nKey, defaultName, args);
+	}
+
+	/**
+	 * The label as a department sees it (see {@link DepartmentBundles}).
+	 */
+	public static String getProbandListExcelLabel(Locales locale, Long departmentId, String l10nKey, String defaultName, Object... args) {
+		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, probandListExcelLabelsBundleBasename, departmentId), defaultName);
 	}
 
 	public static String getProbandListStatusReason(Locales locale, String l10nKey, String defaultReason, Object[] args) {
@@ -1226,11 +1268,25 @@ public final class L10nUtil {
 	}
 
 	public static ArrayList<String> getReimbursementsExcelColumns(Locales locale, String l10nKey, ArrayList<String> defaultValue) {
-		return CommonUtil.getValueStringList(l10nKey, getBundle(locale, reimbursementsExcelLabelsBundleBasename), defaultValue);
+		return getReimbursementsExcelColumns(locale, (Long) null, l10nKey, defaultValue);
+	}
+
+	/**
+	 * The columns as a department sees them (see {@link DepartmentBundles}).
+	 */
+	public static ArrayList<String> getReimbursementsExcelColumns(Locales locale, Long departmentId, String l10nKey, ArrayList<String> defaultValue) {
+		return CommonUtil.getValueStringList(l10nKey, getBundle(locale, reimbursementsExcelLabelsBundleBasename, departmentId), defaultValue);
 	}
 
 	public static String getReimbursementsExcelLabel(Locales locale, String l10nKey, String defaultName, Object... args) {
-		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, reimbursementsExcelLabelsBundleBasename), defaultName);
+		return getReimbursementsExcelLabel(locale, (Long) null, l10nKey, defaultName, args);
+	}
+
+	/**
+	 * The label as a department sees it (see {@link DepartmentBundles}).
+	 */
+	public static String getReimbursementsExcelLabel(Locales locale, Long departmentId, String l10nKey, String defaultName, Object... args) {
+		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, reimbursementsExcelLabelsBundleBasename, departmentId), defaultName);
 	}
 
 	public static String getReimbursementsPDFLabel(Locales locale, String l10nKey, String defaultName, Object... args) {
@@ -1305,11 +1361,25 @@ public final class L10nUtil {
 	}
 
 	public static ArrayList<String> getTeamMembersExcelColumns(Locales locale, String l10nKey, ArrayList<String> defaultValue) {
-		return CommonUtil.getValueStringList(l10nKey, getBundle(locale, teamMembersExcelLabelsBundleBasename), defaultValue);
+		return getTeamMembersExcelColumns(locale, (Long) null, l10nKey, defaultValue);
+	}
+
+	/**
+	 * The columns as a department sees them (see {@link DepartmentBundles}).
+	 */
+	public static ArrayList<String> getTeamMembersExcelColumns(Locales locale, Long departmentId, String l10nKey, ArrayList<String> defaultValue) {
+		return CommonUtil.getValueStringList(l10nKey, getBundle(locale, teamMembersExcelLabelsBundleBasename, departmentId), defaultValue);
 	}
 
 	public static String getTeamMembersExcelLabel(Locales locale, String l10nKey, String defaultName, Object... args) {
-		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, teamMembersExcelLabelsBundleBasename), defaultName);
+		return getTeamMembersExcelLabel(locale, (Long) null, l10nKey, defaultName, args);
+	}
+
+	/**
+	 * The label as a department sees it (see {@link DepartmentBundles}).
+	 */
+	public static String getTeamMembersExcelLabel(Locales locale, Long departmentId, String l10nKey, String defaultName, Object... args) {
+		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, teamMembersExcelLabelsBundleBasename, departmentId), defaultName);
 	}
 
 	public static String getTimelineEventTitlePreset(Locales locale, String l10nKey) {
@@ -1341,11 +1411,25 @@ public final class L10nUtil {
 	}
 
 	public static ArrayList<String> getVisitScheduleExcelColumns(Locales locale, String l10nKey, ArrayList<String> defaultValue) {
-		return CommonUtil.getValueStringList(l10nKey, getBundle(locale, visitScheduleExcelLabelsBundleBasename), defaultValue);
+		return getVisitScheduleExcelColumns(locale, (Long) null, l10nKey, defaultValue);
+	}
+
+	/**
+	 * The columns as a department sees them (see {@link DepartmentBundles}).
+	 */
+	public static ArrayList<String> getVisitScheduleExcelColumns(Locales locale, Long departmentId, String l10nKey, ArrayList<String> defaultValue) {
+		return CommonUtil.getValueStringList(l10nKey, getBundle(locale, visitScheduleExcelLabelsBundleBasename, departmentId), defaultValue);
 	}
 
 	public static String getVisitScheduleExcelLabel(Locales locale, String l10nKey, String defaultName, Object... args) {
-		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, visitScheduleExcelLabelsBundleBasename), defaultName);
+		return getVisitScheduleExcelLabel(locale, (Long) null, l10nKey, defaultName, args);
+	}
+
+	/**
+	 * The label as a department sees it (see {@link DepartmentBundles}).
+	 */
+	public static String getVisitScheduleExcelLabel(Locales locale, Long departmentId, String l10nKey, String defaultName, Object... args) {
+		return CommonUtil.getMessage(l10nKey, args, getBundle(locale, visitScheduleExcelLabelsBundleBasename, departmentId), defaultName);
 	}
 
 	public static String getVisitTypeName(Locales locale, String l10nKey) {

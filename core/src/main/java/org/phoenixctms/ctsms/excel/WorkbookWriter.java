@@ -32,12 +32,22 @@ public abstract class WorkbookWriter implements ExcelWriter, ExcelOutput {
 
 	private final static String DEFAULT_SPREADSHEET_NAME = "Sheet1";
 	private final static int MAX_SPREADSHEET_NAME_LENGTH = 31;
+	/**
+	 * The department whose settings and labels apply to the workbook (see DepartmentSettings), null for those of the files.
+	 * It is given with the constructor, as the constructors read settings already.
+	 */
+	protected final Long departmentId;
 	protected Date now;
 	protected ByteArrayOutputStream buffer;
 	private ArrayList<SpreadSheetWriter> spreadSheetWriters;
 	private final TreeSet<String> writtenSpreadSheetNames = new TreeSet<String>(String.CASE_INSENSITIVE_ORDER); // as poi compares them
 
 	public WorkbookWriter() {
+		this(null);
+	}
+
+	public WorkbookWriter(Long departmentId) {
+		this.departmentId = departmentId;
 		now = new Date();
 		buffer = new ByteArrayOutputStream();
 		spreadSheetWriters = null;
@@ -81,6 +91,11 @@ public abstract class WorkbookWriter implements ExcelWriter, ExcelOutput {
 		}
 		ExcelUtil.setAutoRowHeights(spreadSheet);
 		return spreadSheet;
+	}
+
+	@Override
+	public Long getDepartmentId() {
+		return departmentId;
 	}
 
 	@Override

@@ -665,6 +665,7 @@ public interface ServiceExceptionCodes {
 	public final static String FILE_DEPARTMENT_ONLY_ALLOWED = "file_department_only_allowed";
 	public final static String DEPARTMENT_SETTINGS_UNKNOWN_KEY = "department_settings_unknown_key";
 	public final static String DEPARTMENT_SETTINGS_KEY_PER_DOCUMENT = "department_settings_key_per_document";
+	public final static String DEPARTMENT_SETTINGS_KEY_FILES_ONLY = "department_settings_key_files_only";
 	public final static String DEPARTMENT_SETTINGS_INVALID_VALUE = "department_settings_invalid_value";
 	public final static String DEPARTMENT_SETTINGS_INVALID_FILE = "department_settings_invalid_file";
 	public final static String DEPARTMENT_FILE_IN_USE = "department_file_in_use";
