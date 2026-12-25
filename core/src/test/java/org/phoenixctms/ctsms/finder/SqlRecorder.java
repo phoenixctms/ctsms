@@ -9,12 +9,16 @@ import java.io.StringReader;
 import java.io.StringWriter;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.sql.DataSource;
 
 import net.ttddyy.dsproxy.ExecutionInfo;
 import net.ttddyy.dsproxy.QueryInfo;
+import net.ttddyy.dsproxy.listener.MethodExecutionContext;
+import net.ttddyy.dsproxy.listener.MethodExecutionListener;
 import net.ttddyy.dsproxy.listener.QueryExecutionListener;
 import net.ttddyy.dsproxy.proxy.ParameterSetOperation;
 import net.ttddyy.dsproxy.support.ProxyDataSourceBuilder;
@@ -22,7 +26,7 @@ import net.ttddyy.dsproxy.support.ProxyDataSourceBuilder;
 /**
  * Listens at the data source (below Hibernate, so it does not depend on its version) and keeps the statements of one finder call with their bound parameters.
  */
-public final class SqlRecorder implements QueryExecutionListener {
+public final class SqlRecorder implements QueryExecutionListener, MethodExecutionListener {
 
 	static final class Execution {
 
@@ -49,11 +53,12 @@ public final class SqlRecorder implements QueryExecutionListener {
 	 * Used by applicationContext-finderTest.xml.
 	 */
 	public static DataSource proxy(DataSource dataSource) {
-		return ProxyDataSourceBuilder.create(dataSource).listener(INSTANCE).build();
+		return ProxyDataSourceBuilder.create(dataSource).listener(INSTANCE).methodListener(INSTANCE).build();
 	}
 
 	static void start() {
 		INSTANCE.executions = new ArrayList<Execution>();
+		INSTANCE.streamContents.clear();
 	}
 
 	static List<Execution> stop() {
@@ -63,6 +68,7 @@ public final class SqlRecorder implements QueryExecutionListener {
 	}
 
 	private List<Execution> executions;
+	private final Map<Object, Object> streamContents = new IdentityHashMap<Object, Object>();
 
 	private SqlRecorder() {
 	}
@@ -79,7 +85,7 @@ public final class SqlRecorder implements QueryExecutionListener {
 				for (ParameterSetOperation operation : operations) {
 					Object[] args = operation.getArgs();
 					// setNull(index, type) has the type as second argument, not a value:
-					parameters[(Integer) args[0] - 1] = ParameterSetOperation.isSetNullParameterOperation(operation) ? null : getContent(args[1]);
+					parameters[(Integer) args[0] - 1] = ParameterSetOperation.isSetNullParameterOperation(operation) ? null : streamContents.getOrDefault(args[1], args[1]);
 				}
 				executions.add(new Execution(query.getQuery(), java.util.Arrays.asList(parameters)));
 			}
@@ -87,26 +93,33 @@ public final class SqlRecorder implements QueryExecutionListener {
 	}
 
 	/**
-	 * Hibernate binds long texts and binaries as streams. They are read before the driver reads them, and set back to their start.
+	 * Hibernate binds long texts and binaries as streams. The driver may read them as soon as they are set, so their content is taken before that, and they are set back to
+	 * their start.
 	 */
-	private static Object getContent(Object parameter) {
-		try {
-			if (parameter instanceof StringReader) {
-				StringReader reader = (StringReader) parameter;
-				StringWriter content = new StringWriter();
-				reader.transferTo(content);
-				reader.reset();
-				return content.toString();
-			} else if (parameter instanceof ByteArrayInputStream) {
-				ByteArrayInputStream stream = (ByteArrayInputStream) parameter;
-				byte[] content = stream.readAllBytes();
-				stream.reset();
-				return content;
-			}
-			return parameter;
-		} catch (IOException e) {
-			throw new UncheckedIOException(e);
+	@Override
+	public void beforeMethod(MethodExecutionContext execution) {
+		if (executions == null || execution.getMethodArgs() == null) {
+			return;
 		}
+		for (Object arg : execution.getMethodArgs()) {
+			try {
+				if (arg instanceof StringReader) {
+					StringWriter content = new StringWriter();
+					((StringReader) arg).transferTo(content);
+					((StringReader) arg).reset();
+					streamContents.put(arg, content.toString());
+				} else if (arg instanceof ByteArrayInputStream) {
+					streamContents.put(arg, ((ByteArrayInputStream) arg).readAllBytes());
+					((ByteArrayInputStream) arg).reset();
+				}
+			} catch (IOException e) {
+				throw new UncheckedIOException(e);
+			}
+		}
+	}
+
+	@Override
+	public void afterMethod(MethodExecutionContext execution) {
 	}
 
 	@Override
