@@ -152,6 +152,5 @@ public class DepartmentSettingsTest {
 		Assert.assertNull(DepartmentFiles.find(fileDao, 1l, "file:/01 - PDF Templates/b.pdf"));
 		Assert.assertNull(DepartmentFiles.find(fileDao, 1l, "file:/01 - PDF Templates/"));
 		Assert.assertNull(DepartmentFiles.find(fileDao, null, "file:/a.pdf"));
-		Assert.assertEquals(DepartmentFiles.getReferences(fileDao, 1l).toString(), "[file:/01 - PDF Templates/a.pdf, file:/a.pdf]");
 	}
 }

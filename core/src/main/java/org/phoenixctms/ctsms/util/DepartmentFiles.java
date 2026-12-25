@@ -2,7 +2,6 @@ package org.phoenixctms.ctsms.util;
 
 import java.util.ArrayList;
 import java.util.Iterator;
-import java.util.TreeSet;
 
 import org.phoenixctms.ctsms.domain.BundleTextDao;
 import org.phoenixctms.ctsms.domain.File;
@@ -137,22 +136,4 @@ public class DepartmentFiles {
 		}
 		return data;
 	}
-
-	/**
-	 * The references of all files of a department, sorted.
-	 */
-	public static ArrayList<String> getReferences(FileDao fileDao, Long departmentId) {
-		TreeSet<String> result = new TreeSet<String>();
-		if (departmentId != null) {
-			Iterator<File> it = fileDao.findFiles(FileModule.DEPARTMENT_DOCUMENT, departmentId, null, true, null, null, null, null, null, null).iterator();
-			while (it.hasNext()) {
-				File file = it.next();
-				if (!CommonUtil.isEmptyString(file.getFileName())) {
-					result.add(toReference(file.getLogicalPath(), file.getFileName()));
-				}
-			}
-		}
-		return new ArrayList<String>(result);
-	}
-
 }
