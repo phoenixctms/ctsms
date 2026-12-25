@@ -1,0 +1,231 @@
+== findCityNames: all
+count: 3
+in this order: 'Graz' 'Munich' 'Vienna'
+sql, executed 1x:
+  select distinct this_.CITY_NAME as y0_
+  from ZIP this_
+  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)
+  order by this_.CITY_NAME asc
+  limit ?
+  -- '', '', '', '', 100
+
+== findCityNames: country
+count: 2
+in this order: 'Graz' 'Vienna'
+sql, executed 1x:
+  select distinct this_.CITY_NAME as y0_
+  from ZIP this_
+  where (this_.COUNTRY_NAME ilike ? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)
+  order by this_.CITY_NAME asc
+  limit ?
+  -- '%ustr%', '', '', '', 100
+
+== findCityNames: zip code, city, limit 1
+count: 1
+in this order: 'Graz'
+sql, executed 1x:
+  select distinct this_.CITY_NAME as y0_
+  from ZIP this_
+  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and this_.ZIP_CODE ilike ? and this_.CITY_NAME ilike ?) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)
+  order by this_.CITY_NAME asc
+  limit ?
+  -- '', '80%', '%a%', '', 1
+
+== findCityNamesByProvince: all
+count: 3
+in this order: 'Graz' 'Munich' 'Vienna'
+sql, executed 1x:
+  select distinct this_.CITY_NAME as y0_
+  from ZIP this_
+  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)
+  order by this_.CITY_NAME asc
+  limit ?
+  -- '', '', '', '', 100
+
+== findCityNamesByProvince: province
+count: 1
+in this order: 'Graz'
+sql, executed 1x:
+  select distinct this_.CITY_NAME as y0_
+  from ZIP this_
+  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and this_.PROVINCE ilike ? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)
+  order by this_.CITY_NAME asc
+  limit ?
+  -- '', '%styr%', '', '', '', 100
+
+== findCityNamesByProvince: country, province, zip code, city, limit 1
+count: 1
+in this order: 'Graz'
+sql, executed 1x:
+  select distinct this_.CITY_NAME as y0_
+  from ZIP this_
+  where (this_.COUNTRY_NAME ilike ? and this_.PROVINCE ilike ? and this_.ZIP_CODE ilike ? and this_.CITY_NAME ilike ?) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)
+  order by this_.CITY_NAME asc
+  limit ?
+  -- '%austria%', '%styria%', '80%', '%graz%', '', 1
+
+== findProvinces: all
+count: 2
+in this order: 'Bavaria' 'Styria'
+sql, executed 1x:
+  select distinct this_.PROVINCE as y0_
+  from ZIP this_
+  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.PROVINCE=? or this_.PROVINCE is null)
+  order by this_.PROVINCE asc
+  limit ?
+  -- '', '', '', '', 100
+
+== findProvinces: province
+count: 2
+in this order: 'Bavaria' 'Styria'
+sql, executed 1x:
+  select distinct this_.PROVINCE as y0_
+  from ZIP this_
+  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and this_.PROVINCE ilike ? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.PROVINCE=? or this_.PROVINCE is null)
+  order by this_.PROVINCE asc
+  limit ?
+  -- '', '%a%', '', '', '', 100
+
+== findProvinces: zip code, limit 1
+count: 1
+in this order: 'Bavaria'
+sql, executed 1x:
+  select distinct this_.PROVINCE as y0_
+  from ZIP this_
+  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and this_.ZIP_CODE ilike ? and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.PROVINCE=? or this_.PROVINCE is null)
+  order by this_.PROVINCE asc
+  limit ?
+  -- '', '80%', '', '', 1
+
+== findZipCodes: all
+count: 5
+in this order: '1010' '8010' '8020' '80331' '80335'
+sql, executed 1x:
+  select distinct this_.ZIP_CODE as y0_
+  from ZIP this_
+  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
+  order by this_.ZIP_CODE asc
+  limit ?
+  -- '', '', '', '', 100
+
+== findZipCodes: country
+count: 3
+in this order: '1010' '8010' '8020'
+sql, executed 1x:
+  select distinct this_.ZIP_CODE as y0_
+  from ZIP this_
+  where (this_.COUNTRY_NAME ilike ? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
+  order by this_.ZIP_CODE asc
+  limit ?
+  -- '%ustr%', '', '', '', 100
+
+== findZipCodes: zip code, city, limit 1
+count: 1
+in this order: '8010'
+sql, executed 1x:
+  select distinct this_.ZIP_CODE as y0_
+  from ZIP this_
+  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and this_.ZIP_CODE ilike ? and this_.CITY_NAME ilike ?) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
+  order by this_.ZIP_CODE asc
+  limit ?
+  -- '', '80%', '%a%', '', 1
+
+== findZipCodesByProvince: all
+count: 5
+in this order: '1010' '8010' '8020' '80331' '80335'
+sql, executed 1x:
+  select distinct this_.ZIP_CODE as y0_
+  from ZIP this_
+  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
+  order by this_.ZIP_CODE asc
+  limit ?
+  -- '', '', '', '', 100
+
+== findZipCodesByProvince: province
+count: 2
+in this order: '8010' '8020'
+sql, executed 1x:
+  select distinct this_.ZIP_CODE as y0_
+  from ZIP this_
+  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and this_.PROVINCE ilike ? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null)) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
+  order by this_.ZIP_CODE asc
+  limit ?
+  -- '', '%styr%', '', '', '', 100
+
+== findZipCodesByProvince: country, province, zip code, city, limit 1
+count: 1
+in this order: '8010'
+sql, executed 1x:
+  select distinct this_.ZIP_CODE as y0_
+  from ZIP this_
+  where (this_.COUNTRY_NAME ilike ? and this_.PROVINCE ilike ? and this_.ZIP_CODE ilike ? and this_.CITY_NAME ilike ?) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
+  order by this_.ZIP_CODE asc
+  limit ?
+  -- '%austria%', '%styria%', '80%', '%graz%', '', 1
+
+== findZips: all
+count: 5
+Zip in this order: 9113 9112 9111 9115 9114
+sql, executed 1x:
+  select this_.{5 columns}
+  from ZIP this_
+  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null))
+  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc
+  limit ?
+  -- '', '', '', 100
+
+== findZips: country
+count: 3
+Zip in this order: 9113 9112 9111
+sql, executed 1x:
+  select this_.{5 columns}
+  from ZIP this_
+  where (this_.COUNTRY_NAME ilike ? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null))
+  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc
+  limit ?
+  -- '%ustr%', '', '', 100
+
+== findZips: zip code, city, limit 1
+count: 1
+Zip in this order: 9113
+sql, executed 1x:
+  select this_.{5 columns}
+  from ZIP this_
+  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and this_.ZIP_CODE ilike ? and this_.CITY_NAME ilike ?)
+  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc
+  limit ?
+  -- '', '80%', '%a%', 1
+
+== findZipsByProvince: all
+count: 5
+Zip in this order: 9113 9112 9111 9115 9114
+sql, executed 1x:
+  select this_.{5 columns}
+  from ZIP this_
+  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null))
+  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc
+  limit ?
+  -- '', '', '', 100
+
+== findZipsByProvince: province
+count: 2
+Zip in this order: 9113 9112
+sql, executed 1x:
+  select this_.{5 columns}
+  from ZIP this_
+  where (not (this_.COUNTRY_NAME=? or this_.COUNTRY_NAME is null) and this_.PROVINCE ilike ? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.CITY_NAME=? or this_.CITY_NAME is null))
+  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc
+  limit ?
+  -- '', '%styr%', '', '', 100
+
+== findZipsByProvince: country, province, zip code, city, limit 1
+count: 1
+Zip in this order: 9113
+sql, executed 1x:
+  select this_.{5 columns}
+  from ZIP this_
+  where (this_.COUNTRY_NAME ilike ? and this_.PROVINCE ilike ? and this_.ZIP_CODE ilike ? and this_.CITY_NAME ilike ?)
+  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc
+  limit ?
+  -- '%austria%', '%styria%', '80%', '%graz%', 1
+

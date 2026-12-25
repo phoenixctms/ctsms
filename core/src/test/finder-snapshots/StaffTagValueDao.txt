@@ -1,0 +1,71 @@
+== findByStaff: all, second page by value
+count: 2
+StaffTagValue in this order: 9071 9072
+row count: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from STAFF_TAG_VALUE this_
+sql, executed 1x:
+  select this_.{7 columns}
+  from STAFF_TAG_VALUE this_
+  order by this_.VALUE asc
+  limit ?
+  offset ?
+  -- 2, 1
+
+== findByStaff: person
+count: 3
+StaffTagValue in any order: 9071 9072 9073
+sql, executed 1x:
+  select this_.{7 columns}
+  from STAFF_TAG_VALUE this_
+  where this_.STAFF_FK=?
+  -- 141
+
+== findByStaffExcelTrainingRecordSorted: person
+count: 3
+StaffTagValue in this order: 9073 9072 9071
+sql, executed 1x:
+  select this_.{7 columns}, stafftagim1_.{9 columns}
+  from STAFF_TAG_VALUE this_
+  inner join STAFF_TAG stafftagim1_ on this_.TAG_FK=stafftagim1_.ID
+  where this_.STAFF_FK=?
+  order by stafftagim1_.NAME_L10N_KEY asc
+  -- 141
+
+== findByStaffExcelTrainingRecordSorted: person, in Excel
+count: 2
+StaffTagValue in this order: 9073 9071
+sql, executed 1x:
+  select this_.{7 columns}, stafftagim1_.{9 columns}
+  from STAFF_TAG_VALUE this_
+  inner join STAFF_TAG stafftagim1_ on this_.TAG_FK=stafftagim1_.ID
+  where this_.STAFF_FK=? and stafftagim1_.EXCEL=?
+  order by stafftagim1_.NAME_L10N_KEY asc
+  -- 141, true
+
+== findByStaffExcelTrainingRecordSorted: person, not in the training record
+count: 2
+StaffTagValue in this order: 9072 9071
+sql, executed 1x:
+  select this_.{7 columns}, stafftagim1_.{9 columns}
+  from STAFF_TAG_VALUE this_
+  inner join STAFF_TAG stafftagim1_ on this_.TAG_FK=stafftagim1_.ID
+  where this_.STAFF_FK=? and stafftagim1_.TRAINING_RECORD=?
+  order by stafftagim1_.NAME_L10N_KEY asc
+  -- 141, false
+
+== getCount: all
+value: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from STAFF_TAG_VALUE this_
+
+== getCount: person
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from STAFF_TAG_VALUE this_
+  where this_.STAFF_FK=?
+  -- 141
+

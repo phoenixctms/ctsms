@@ -2217,15 +2217,15 @@ sql, executed 1x:
   -- 142
 
 == identityTeamMember: no identity, no department
-count: 3
-Trial in any order: 321 322 5001
+count: 5
+Trial in any order: 321 322 5001 9011 9012
 sql, executed 1x:
   select this_.{32 columns}
   from TRIAL this_
 
 == identityTeamMember: no identity, department
-count: 1
-Trial in any order: 322
+count: 2
+Trial in any order: 322 9012
 sql, executed 1x:
   select this_.{32 columns}
   from TRIAL this_
@@ -2233,15 +2233,15 @@ sql, executed 1x:
   -- 102
 
 == identityTeamMember: team member, no department
-count: 3
-Trial in any order: 321 322 5001
+count: 5
+Trial in any order: 321 322 5001 9011 9012
 sql, executed 1x:
   select this_.{32 columns}
   from TRIAL this_
 
 == identityTeamMember: team member, department
-count: 3
-Trial in any order: 321 322 5001
+count: 5
+Trial in any order: 321 322 5001 9011 9012
 sql, executed 1x:
   select this_.{7 columns}
   from USER_PERMISSION_PROFILE this_
@@ -2256,8 +2256,8 @@ sql, executed 1x:
   -- 102, 142, true
 
 == identityTeamMember: only as team member, department
-count: 3
-Trial in any order: 321 322 5001
+count: 5
+Trial in any order: 321 322 5001 9011 9012
 sql, executed 1x:
   select this_.{7 columns}
   from USER_PERMISSION_PROFILE this_

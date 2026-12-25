@@ -1,0 +1,34 @@
+== findByVisibleId: all
+count: 2
+SurveyStatusType in any order: 304 9132
+sql, executed 1x:
+  select this_.ID, this_.NAME_L10N_KEY, this_.VISIBLE
+  from SURVEY_STATUS_TYPE this_
+
+== findByVisibleId: visible
+count: 1
+SurveyStatusType in any order: 304
+sql, executed 1x:
+  select this_.ID, this_.NAME_L10N_KEY, this_.VISIBLE
+  from SURVEY_STATUS_TYPE this_
+  where this_.VISIBLE=?
+  -- true
+
+== findByVisibleId: visible, or the id of a hidden one
+count: 2
+SurveyStatusType in any order: 304 9132
+sql, executed 1x:
+  select this_.ID, this_.NAME_L10N_KEY, this_.VISIBLE
+  from SURVEY_STATUS_TYPE this_
+  where (this_.VISIBLE=? or this_.ID = ?)
+  -- true, 9132
+
+== findByVisibleId: id only
+count: 2
+SurveyStatusType in any order: 304 9132
+sql, executed 1x:
+  select this_.ID, this_.NAME_L10N_KEY, this_.VISIBLE
+  from SURVEY_STATUS_TYPE this_
+  where ((this_.VISIBLE=? or this_.VISIBLE=?) or this_.ID = ?)
+  -- true, false, 9132
+

@@ -1,0 +1,217 @@
+== findByCriteria: two criterions, no page
+count: 2
+User in any order: 121 122
+sql, executed 2x:
+  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
+  from CRITERION_TIE this_
+  order by this_.ID asc
+sql, executed 1x:
+  select this_.{15 columns}
+  from CRITERION_PROPERTY this_
+  where this_.MODULE=?
+  order by this_.ID asc
+  -- 'USER_DB'
+sql, executed 1x:
+  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION this_
+  order by this_.ID asc
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.ID=? or userimpl0_.ID=?
+  -- 121, 122
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID in (?, ?)
+  -- 111, 112
+sql, executed 2x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 111
+  -- 112
+
+== findByCriteria: two criterions, second page by id
+count: 1
+User in this order: 121
+row count: 2
+sql, executed 2x:
+  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
+  from CRITERION_TIE this_
+  order by this_.ID asc
+sql, executed 1x:
+  select this_.{15 columns}
+  from CRITERION_PROPERTY this_
+  where this_.MODULE=?
+  order by this_.ID asc
+  -- 'USER_DB'
+sql, executed 1x:
+  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION this_
+  order by this_.ID asc
+sql, executed 1x:
+  select count(*)
+  from (select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.ID=? or userimpl0_.ID=?)
+  -- 121, 122
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.ID=? or userimpl0_.ID=?
+  order by ID desc
+  limit ?
+  offset ?
+  -- 121, 122, 1, 1
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID=?
+  -- 111
+sql, executed 1x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 111
+
+== findByIdDepartment: all, second page by name
+count: 2
+User in this order: 122 9171
+row count: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from users this_
+sql, executed 1x:
+  select this_.{45 columns}
+  from users this_
+  order by this_.NAME asc
+  limit ?
+  offset ?
+  -- 2, 1
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID in (?, ?)
+  -- 112, 9173
+sql, executed 2x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 112
+  -- 9173
+
+== findByIdDepartment: id or department
+count: 3
+User in any order: 121 122 9171
+sql, executed 1x:
+  select this_.{45 columns}
+  from users this_
+  where (this_.ID = ? or this_.DEPARTMENT_FK=?)
+  -- 122, 101
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID in (?, ?, ?)
+  -- 111, 112, 9173
+sql, executed 3x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 111
+  -- 112
+  -- 9173
+
+== findByIdentity: all, second page by name
+count: 2
+User in this order: 9171 122
+row count: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from users this_
+sql, executed 1x:
+  select this_.{45 columns}
+  from users this_
+  order by this_.NAME desc
+  limit ?
+  offset ?
+  -- 2, 1
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID in (?, ?)
+  -- 112, 9173
+sql, executed 2x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 112
+  -- 9173
+
+== findByIdentity: person
+count: 2
+User in any order: 9171 9172
+sql, executed 1x:
+  select this_.{45 columns}
+  from users this_
+  where this_.IDENTITY_FK=?
+  -- 141
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID in (?, ?)
+  -- 9173, 9174
+sql, executed 2x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 9173
+  -- 9174
+
+== getChildrenCount: two
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from users this_
+  where this_.PARENT_FK=?
+  -- 121
+
+== getChildrenCount: none
+value: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from users this_
+  where this_.PARENT_FK=?
+  -- 122
+
+== getCount: department
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from users this_
+  where this_.DEPARTMENT_FK=?
+  -- 102
+
+== getCountByCriteria: two criterions
+value: 2
+sql, executed 2x:
+  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
+  from CRITERION_TIE this_
+  order by this_.ID asc
+sql, executed 1x:
+  select this_.{15 columns}
+  from CRITERION_PROPERTY this_
+  where this_.MODULE=?
+  order by this_.ID asc
+  -- 'USER_DB'
+sql, executed 1x:
+  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION this_
+  order by this_.ID asc
+sql, executed 1x:
+  select count(*)
+  from (select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.ID=? or userimpl0_.ID=?)
+  -- 121, 122
+

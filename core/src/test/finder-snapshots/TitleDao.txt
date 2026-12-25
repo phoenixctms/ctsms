@@ -1,0 +1,33 @@
+== findTitles: prefix
+count: 2
+in this order: 'Dipl.-Ing.' 'Dr.'
+sql, executed 1x:
+  select distinct this_.TITLE as y0_
+  from TITLE this_
+  where this_.TITLE ilike ? and not (this_.TITLE=? or this_.TITLE is null)
+  order by this_.TITLE asc
+  limit ?
+  -- 'd%', '', 100
+
+== findTitles: no prefix
+count: 3
+in this order: 'Dipl.-Ing.' 'Dr.' 'Mag.'
+sql, executed 1x:
+  select distinct this_.TITLE as y0_
+  from TITLE this_
+  where not (this_.TITLE=? or this_.TITLE is null) and not (this_.TITLE=? or this_.TITLE is null)
+  order by this_.TITLE asc
+  limit ?
+  -- '', '', 100
+
+== findTitles: no prefix, limit 1
+count: 1
+in this order: 'Dipl.-Ing.'
+sql, executed 1x:
+  select distinct this_.TITLE as y0_
+  from TITLE this_
+  where not (this_.TITLE=? or this_.TITLE is null) and not (this_.TITLE=? or this_.TITLE is null)
+  order by this_.TITLE asc
+  limit ?
+  -- '', '', 1
+

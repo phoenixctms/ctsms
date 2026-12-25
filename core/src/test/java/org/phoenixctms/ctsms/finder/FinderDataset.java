@@ -163,6 +163,7 @@ final class FinderDataset {
 	static final long STAFF_3 = 6011;
 	static final long STAFF_ORGANISATION = 6012;
 	static final long STAFF_STATUS_ACTIVE = 801;
+	static final long STAFF_STATUS_HIDDEN = 6021;
 	static final long INVENTORY_ROOM = 6041;
 	static final long INVENTORY_DEVICE = 6042;
 	static final long INVENTORY_STATUS_INACTIVE = 6052;
@@ -238,6 +239,23 @@ final class FinderDataset {
 	static final long PROBAND_TAG_PERSON = 8431;
 	static final long PROBAND_TAG_ANIMAL = 8433;
 	static final long SPONSORING_TYPE_HIDDEN = 8441;
+	static final long PROPERTY_STAFF_ID = 8003;
+	static final long PROPERTY_TRIAL_ID = 8004;
+	static final long PROPERTY_USER_ID = 8005;
+	static final long TRIAL_STATUS_INITIAL = 301;
+	static final long TRIAL_STATUS_LOCKDOWN = 9001;
+	static final long TRIAL_LOCKED = 9011;
+	static final long TRIAL_SIGNUP = 9012;
+	static final long TEAM_MEMBER_ROLE_VISIBLE = 803;
+	static final long TEAM_MEMBER_ROLE_HIDDEN = 9021;
+	static final long STAFF_FLORA_1980 = 9032;
+	static final long STAFF_TAG_HIDDEN = 9063;
+	static final long TRAINING_RECORD_SECTION_HIDDEN = 9131;
+	static final long SURVEY_STATUS_TYPE_HIDDEN = 9132;
+	static final long TRIAL_TYPE_HIDDEN = 9133;
+	static final long VISIT_TYPE_HIDDEN = 9134;
+	static final long STAFF_CATEGORY_ORGANISATION = 9136;
+	static final long TRIAL_TAG_HIDDEN = 9143;
 	static final long PROPERTY_PROBAND_ID = 701;
 	static final long PROPERTY_PROBAND_PERSON = 702;
 	static final long PROPERTY_PROBAND_DEPARTMENT = 703;
@@ -347,6 +365,12 @@ final class FinderDataset {
 		insertProbandDetails(db);
 		insertBrokenCodes(db);
 		insertSignatures(db);
+		insertOtherTrials(db);
+		insertStaffDetails(db);
+		insertTrialTags(db);
+		insertStreets(db);
+		insertHiddenTypes(db);
+		insertUsersOfStaff(db);
 	}
 
 	private static void insertUsers(FinderDatasetWriter db) throws Exception {
@@ -364,9 +388,9 @@ final class FinderDataset {
 		insertStaff(db, STAFF_2, 152, "Emil", "Maier", getStaffDepartmentId(STAFF_2));
 	}
 
-	private static void insertUser(FinderDatasetWriter db, long id, long keyPairId, String name, long departmentId) throws Exception {
+	private static void insertUser(FinderDatasetWriter db, long id, long keyPairId, String name, long departmentId, Object... values) throws Exception {
 		db.insert("key_pair", keyPairId, "algorithm", "RSA_3072", "owner_fk", id);
-		db.insert("users", id, "name", name, "locale", "en", "time_zone", "UTC", "auth_method", "LOCAL", "department_fk", departmentId, "key_pair_fk", keyPairId);
+		db.insert("users", id, append(values, "name", name, "locale", "en", "time_zone", "UTC", "auth_method", "LOCAL", "department_fk", departmentId, "key_pair_fk", keyPairId));
 	}
 
 	private static void insertPassword(FinderDatasetWriter db, long id, long userId, String date, boolean prolongable) throws Exception {
@@ -391,20 +415,20 @@ final class FinderDataset {
 	}
 
 	private static void insertTrials(FinderDatasetWriter db) throws Exception {
-		db.insert("trial_status_type", 301, "color", "LIME", "initial", true);
+		db.insert("trial_status_type", TRIAL_STATUS_INITIAL, "color", "LIME", "initial", true);
 		db.insert("trial_type", 302, "visible", true, "person", true);
 		db.insert("sponsoring_type", 303, "visible", true);
 		db.insert("survey_status_type", 304, "visible", true);
-		insertTrial(db, TRIAL_1, "TRIAL-ONE", DEPARTMENT_A, "blocking_period", "MONTH", "randomization", "GROUP_COIN");
-		insertTrial(db, TRIAL_2, "TRIAL-TWO", DEPARTMENT_B, "randomization_locked", true);
+		insertTrial(db, TRIAL_1, "TRIAL-ONE", DEPARTMENT_A, TRIAL_STATUS_INITIAL, "blocking_period", "MONTH", "randomization", "GROUP_COIN", "inquiry_value_input_enabled", true);
+		insertTrial(db, TRIAL_2, "TRIAL-TWO", DEPARTMENT_B, TRIAL_STATUS_INITIAL, "randomization_locked", true, "signup_inquiries", true, "inquiry_value_input_enabled", true);
 		insertGroup(db, GROUP_1A, TRIAL_1, "A", "Arm A", true);
 		insertGroup(db, 402, TRIAL_1, "B", "Arm B", true);
 		insertGroup(db, 403, TRIAL_1, "C", "Control 100%", false);
 		insertGroup(db, 404, TRIAL_2, "D", "Arm A", false);
 	}
 
-	private static void insertTrial(FinderDatasetWriter db, long id, String name, long departmentId, Object... values) throws Exception {
-		db.insert("trial", id, append(values, "name", name, "title", name + " title", "department_fk", departmentId, "status_fk", 301, "type_fk", 302, "sponsoring_fk", 303,
+	private static void insertTrial(FinderDatasetWriter db, long id, String name, long departmentId, long statusId, Object... values) throws Exception {
+		db.insert("trial", id, append(values, "name", name, "title", name + " title", "department_fk", departmentId, "status_fk", statusId, "type_fk", 302, "sponsoring_fk", 303,
 				"survey_status_fk", 304, "modified_user_fk", USER_A));
 	}
 
@@ -594,7 +618,7 @@ final class FinderDataset {
 		db.insert("staff_status_entry", 819, "start", Timestamp.valueOf("2026-06-01 00:00:00"), "stop", null, "type_fk", 801, "staff_fk", STAFF_1, "modified_user_fk", USER_A);
 		insertDiagnosis(db, 859, Timestamp.valueOf("2026-06-12 00:00:00"), null);
 		db.insert("team_member_role", 803, "visible", true);
-		db.insert("team_member", 861, "staff_fk", STAFF_2, "trial_fk", TRIAL_1, "role_fk", 803, "access", true, "modified_user_fk", USER_A);
+		db.insert("team_member", 861, "staff_fk", STAFF_2, "trial_fk", TRIAL_1, "role_fk", TEAM_MEMBER_ROLE_VISIBLE, "access", true, "modified_user_fk", USER_A);
 		db.insert("lecturer_competence", 804, "visible", true);
 		db.insert("lecturer", 862, "staff_fk", STAFF_2, "course_fk", 833, "competence_fk", 804, "modified_user_fk", USER_A);
 	}
@@ -821,7 +845,7 @@ final class FinderDataset {
 	}
 
 	private static void insertTimelineEvents(FinderDatasetWriter db) throws Exception {
-		db.insert("timeline_event_type", 808, "importance_preset", "NORMAL", "color", "WHITE");
+		db.insert("timeline_event_type", 808, "importance_preset", "NORMAL", "title_preset_type", "NONE", "color", "WHITE");
 		insertTimelineEvent(db, 901, "2026-06-20", "HIGH");
 		insertTimelineEvent(db, 902, "2026-06-25", "LOW");
 		insertTimelineEvent(db, 903, "2026-06-30", "HIGH");
@@ -946,17 +970,19 @@ final class FinderDataset {
 	}
 
 	private static void insertRandomizationCodes(FinderDatasetWriter db) throws Exception {
-		insertRandomizationList(db, 4511, SEX_FEMALE);
-		insertRandomizationList(db, 4512, SEX_MALE);
+		insertRandomizationList(db, 4511, TRIAL_2, SEX_FEMALE);
+		insertRandomizationList(db, 4512, TRIAL_2, SEX_MALE);
 		insertRandomizationCode(db, CODE_TRIAL, "R-001", "trial_fk", TRIAL_2);
 		insertRandomizationCode(db, CODE_TRIAL_UNUSED, "R-002", "trial_fk", TRIAL_2);
 		insertRandomizationCode(db, CODE_FEMALE, "R-001", "randomization_list_fk", 4511);
 		insertRandomizationCode(db, CODE_MALE, "R-001", "randomization_list_fk", 4512);
 	}
 
-	private static void insertRandomizationList(FinderDatasetWriter db, long id, long selectionValueId) throws Exception {
-		db.insert("stratification_randomization_list", id, "trial_fk", TRIAL_2, "modified_user_fk", USER_A);
-		db.link("stratification_randomization_list_selection_set_value", "selection_set_values_fk", selectionValueId, "randomization_lists_fk", id);
+	private static void insertRandomizationList(FinderDatasetWriter db, long id, long trialId, long... selectionValueIds) throws Exception {
+		db.insert("stratification_randomization_list", id, "trial_fk", trialId, "modified_user_fk", USER_A);
+		for (long selectionValueId : selectionValueIds) {
+			db.link("stratification_randomization_list_selection_set_value", "selection_set_values_fk", selectionValueId, "randomization_lists_fk", id);
+		}
 	}
 
 	private static void insertRandomizationCode(FinderDatasetWriter db, long id, String code, Object... values) throws Exception {
@@ -1007,7 +1033,7 @@ final class FinderDataset {
 	private static void insertOtherEntities(FinderDatasetWriter db) throws Exception {
 		db.insert("trial_status_type", TRIAL_STATUS_IGNORED, "color", "WHITE", "ignore_timeline_events", true);
 		db.insert("trial", TRIAL_3, "name", "TRIAL-THREE", "title", "TRIAL-THREE title", "department_fk", DEPARTMENT_A, "status_fk", TRIAL_STATUS_IGNORED, "type_fk", 302, "sponsoring_fk",
-				303, "survey_status_fk", 304, "modified_user_fk", USER_A);
+				303, "survey_status_fk", 304, "signup_inquiries", true, "proband_alias_format", "T-{0}", "modified_user_fk", USER_A);
 		db.insert("course", COURSE_B, "name", "course of site B", "stop", Date.valueOf("2020-01-31"), "department_fk", DEPARTMENT_B, "category_fk", 802, "modified_user_fk", USER_A);
 		db.insert("inventory_category", 5004, "color", "WHITE");
 		db.insert("inventory", INVENTORY_1, "department_fk", DEPARTMENT_A, "category_fk", 5004, "parent_fk", INVENTORY_ROOM, "owner_fk", STAFF_1, "modified_user_fk", USER_A);
@@ -1192,7 +1218,7 @@ final class FinderDataset {
 	private static void insertTimelineOfTrial3(FinderDatasetWriter db) throws Exception {
 		db.insert("team_member", 5602, "staff_fk", STAFF_1, "trial_fk", TRIAL_3, "role_fk", 803, "access", true, "notify_timeline_event", true, "modified_user_fk", USER_A);
 		db.insert("team_member", 5603, "staff_fk", STAFF_2, "trial_fk", TRIAL_3, "role_fk", 803, "modified_user_fk", USER_A);
-		db.insert("timeline_event_type", EVENT_TYPE_VISIT, "importance_preset", "NORMAL", "color", "WHITE");
+		db.insert("timeline_event_type", EVENT_TYPE_VISIT, "importance_preset", "NORMAL", "title_preset_type", "NONE", "color", "WHITE");
 		// titles that sort otherwise than the ids:
 		insertTimelineEvent(db, EVENT_PARENT, "monitoring 3", TRIAL_3, EVENT_TYPE_VISIT, "2026-06-12", "2026-06-22", "show", true, "notify", true);
 		insertTimelineEvent(db, 5612, "monitoring 2", TRIAL_3, EVENT_TYPE_VISIT, "2026-06-14", null, "parent_fk", EVENT_PARENT);
@@ -1230,9 +1256,9 @@ final class FinderDataset {
 			return new Object[] { "self_registration", true };
 		} else if (id == COURSE_EXPIRING_RENEWED) {
 			// until 2026-07-10
-			return new Object[] { "expires", true, "validity_period", "MONTH" };
+			return new Object[] { "expires", true, "validity_period", "MONTH", "trial_fk", TRIAL_LOCKED };
 		} else if (id == COURSE_SELF_REGISTRATION) {
-			return new Object[] { "self_registration", true, "participation_deadline", Timestamp.valueOf("2026-06-20 12:00:00") };
+			return new Object[] { "self_registration", true, "participation_deadline", Timestamp.valueOf("2026-06-20 12:00:00"), "trial_fk", TRIAL_LOCKED };
 		} else if (id == 841) {
 			// until 2026-06-10
 			return new Object[] { "expires", true, "validity_period", "EXPLICIT", "validity_period_days", 5, "category_fk", COURSE_CATEGORY_EXPIRING };
@@ -1247,9 +1273,10 @@ final class FinderDataset {
 		db.insert("staff_category", STAFF_CATEGORY_EXTERNAL, "color", "WHITE", "person", true, "organisation", true);
 		db.insert("person_contact_particulars", 6013, "first_name", "Clara", "first_name_normalized", CommonUtil.normalizeFirstName("Clara"), "last_name", "Huber", "last_name_normalized",
 				CommonUtil.normalizeLastName("Huber"), "gender", "NOT_KNOWN");
-		db.insert("staff", STAFF_3, "person", true, "person_particulars_fk", 6013, "department_fk", getStaffDepartmentId(STAFF_3), "category_fk", STAFF_CATEGORY_EXTERNAL,
+		db.insert("staff", STAFF_3, "person", true, "parent_fk", STAFF_ORGANISATION, "person_particulars_fk", 6013, "department_fk", getStaffDepartmentId(STAFF_3), "category_fk", STAFF_CATEGORY_EXTERNAL,
 				"modified_user_fk", USER_A);
-		db.insert("organisation_contact_particulars", 6014, "organisation_name", "Institute");
+		db.insert("organisation_contact_particulars", 6014, "organisation_name", "Institute", "organisation_name_normalized",
+				CommonUtil.normalizeOrganisationName("Institute"));
 		db.insert("staff", STAFF_ORGANISATION, "organisation_particulars_fk", 6014, "department_fk", getStaffDepartmentId(STAFF_ORGANISATION), "category_fk", STAFF_CATEGORY_EXTERNAL,
 				"modified_user_fk", USER_A);
 	}
@@ -1270,7 +1297,7 @@ final class FinderDataset {
 	 * Status entries of staff, inventory and probands. Those of person 1 are in insertAppointments.
 	 */
 	private static void insertStatusEntries(FinderDatasetWriter db) throws Exception {
-		db.insert("staff_status_type", 6021);
+		db.insert("staff_status_type", STAFF_STATUS_HIDDEN);
 		db.insert("staff_status_type", 6022, "hide_availability", true);
 		insertStatusEntry(db, "staff_status_entry", 6031, "staff_fk", STAFF_2, 6021, "2026-06-12", "2026-06-16");
 		insertStatusEntry(db, "staff_status_entry", 6032, "staff_fk", STAFF_2, 6022, "2026-06-18", null);
@@ -1670,9 +1697,9 @@ final class FinderDataset {
 		insertCriterionProperty(db, PROPERTY_DEPARTMENT_ID, "DEPARTMENT_DB", "department.id", "LONG");
 		insertCriterionProperty(db, PROPERTY_INVENTORY_ID, "INVENTORY_DB", "inventory.id", "LONG");
 		// for the tests of their DAOs:
-		insertCriterionProperty(db, 8003, "STAFF_DB", "staff.id", "LONG");
-		insertCriterionProperty(db, 8004, "TRIAL_DB", "trial.id", "LONG");
-		insertCriterionProperty(db, 8005, "USER_DB", "user.id", "LONG");
+		insertCriterionProperty(db, PROPERTY_STAFF_ID, "STAFF_DB", "staff.id", "LONG");
+		insertCriterionProperty(db, PROPERTY_TRIAL_ID, "TRIAL_DB", "trial.id", "LONG");
+		insertCriterionProperty(db, PROPERTY_USER_ID, "USER_DB", "user.id", "LONG");
 		db.insert("lecturer_competence", LECTURER_COMPETENCE_HIDDEN);
 		insertLecturer(db, 8245, COURSE_B, STAFF_3, LECTURER_COMPETENCE_HIDDEN);
 		insertLecturer(db, 8246, COURSE_B, STAFF_ORGANISATION, LECTURER_COMPETENCE_VISIBLE);
@@ -1763,9 +1790,10 @@ final class FinderDataset {
 	}
 
 	private static void insertPasswordCredentials(FinderDatasetWriter db) throws Exception {
-		String[] tables = { "auth_token", "password_unlock" };
+		String[] tables = { "auth_token", "password_unlock", "trusted_device" };
+		long[] ids = { 8301, 8311, 9161 };
 		for (int i = 0; i < tables.length; i++) {
-			long id = 8301 + 10 * i;
+			long id = ids[i];
 			db.insert(tables[i], id, "password_fk", PASSWORD_LAST, "created", Timestamp.valueOf("2026-04-03 08:00:00"));
 			db.insert(tables[i], id + 1, "password_fk", PASSWORD_LAST, "created", Timestamp.valueOf("2026-04-02 08:00:00"));
 			// at the same time as the first one:
@@ -1880,6 +1908,120 @@ final class FinderDataset {
 
 	private static void insertSignature(FinderDatasetWriter db, long id, String module, long signeeId, long keyPairId, Object... values) throws Exception {
 		db.insert("signature", id, append(values, "module", module, "algorithm", "SHA256_WITH_RSA", "signee_fk", signeeId, "key_pair_fk", keyPairId));
+	}
+
+	/**
+	 * A locked trial and one with a public proband list. Signup by inquiries is set for trials 1 to 3, see there.
+	 */
+	private static void insertOtherTrials(FinderDatasetWriter db) throws Exception {
+		db.insert("trial_status_type", TRIAL_STATUS_LOCKDOWN, "color", "WHITE", "lockdown", true, "relevant_for_courses", true);
+		db.insert("trial_status_type", 9002, "color", "WHITE", "initial", true);
+		linkTransitions(db, "trial_status_transition", "trial_status_types_fk", TRIAL_STATUS_INITIAL, TRIAL_STATUS_LOCKDOWN, TRIAL_STATUS_INITIAL, TRIAL_STATUS_IGNORED);
+		insertTrial(db, TRIAL_LOCKED, "TRIAL-FOUR", DEPARTMENT_A, TRIAL_STATUS_LOCKDOWN, "signup_proband_list", true, "proband_alias_format", "");
+		insertTrial(db, TRIAL_SIGNUP, "TRIAL-FIVE", DEPARTMENT_B, TRIAL_STATUS_INITIAL, "signup_proband_list", true, "proband_alias_format", "{0}");
+		db.insert("team_member_role", TEAM_MEMBER_ROLE_HIDDEN);
+		db.insert("team_member", 9022, "staff_fk", STAFF_3, "trial_fk", TRIAL_LOCKED, "role_fk", TEAM_MEMBER_ROLE_HIDDEN, "sign", true, "modified_user_fk", USER_A);
+		// with a value of two attributes, the other lists have one:
+		insertRandomizationList(db, 9023, TRIAL_1, SEX_FEMALE, SITE_NORTH);
+	}
+
+	private static void insertStaffDetails(FinderDatasetWriter db) throws Exception {
+		db.link("send_department_staff_category", "send_department_notification_types_fk", NOTIFICATION_TYPE_ACCOUNT, "send_department_staff_categories_fk", STAFF_CATEGORY_EXTERNAL);
+		db.link("send_department_staff_category", "send_department_notification_types_fk", NOTIFICATION_TYPE_REMINDER, "send_department_staff_categories_fk", STAFF_CATEGORY);
+		insertFlora(db, 9031, null);
+		insertFlora(db, STAFF_FLORA_1980, "1980-03-04");
+		insertFlora(db, 9033, "1990-03-04");
+		db.insert("organisation_contact_particulars", 9038, "organisation_name", "Vienna", "organisation_name_normalized", CommonUtil.normalizeOrganisationName("Vienna"));
+		db.insert("staff", 9034, "organisation_particulars_fk", 9038, "parent_fk", STAFF_ORGANISATION, "department_fk", getStaffDepartmentId(9034), "category_fk", STAFF_CATEGORY_EXTERNAL,
+				"modified_user_fk", USER_A);
+		insertStaffDetail(db, "staff_address", 9041, STAFF_1, ADDRESS_TYPE_HOME, "cv", true, "deliver", true);
+		insertStaffDetail(db, "staff_address", 9042, STAFF_1, 8202, "deliver", true, "afnus", true);
+		insertStaffDetail(db, "staff_address", 9043, STAFF_2, ADDRESS_TYPE_HOME);
+		insertStaffDetail(db, "staff_contact_detail_value", 9051, STAFF_1, CONTACT_DETAIL_TYPE_EMAIL, "notify", true);
+		insertStaffDetail(db, "staff_contact_detail_value", 9052, STAFF_1, CONTACT_DETAIL_TYPE_EMAIL, "na", true);
+		insertStaffDetail(db, "staff_contact_detail_value", 9053, STAFF_1, CONTACT_DETAIL_TYPE_PHONE, "notify", true);
+		insertStaffDetail(db, "staff_contact_detail_value", 9054, STAFF_2, CONTACT_DETAIL_TYPE_PHONE);
+		db.insert("staff_tag", 9061, "person", true, "excel", true, "training_record", true);
+		db.insert("staff_tag", 9062, "person", true, "organisation", true);
+		db.insert("staff_tag", STAFF_TAG_HIDDEN, "excel", true);
+		// in another order than their tags:
+		db.insert("staff_tag_value", 9071, "tag_fk", STAFF_TAG_HIDDEN, "staff_fk", STAFF_1, "value", "b", "modified_user_fk", USER_A);
+		db.insert("staff_tag_value", 9072, "tag_fk", 9062, "staff_fk", STAFF_1, "value", "c", "modified_user_fk", USER_A);
+		db.insert("staff_tag_value", 9073, "tag_fk", 9061, "staff_fk", STAFF_1, "value", "a", "modified_user_fk", USER_A);
+		db.insert("staff_tag_value", 9074, "tag_fk", 9061, "staff_fk", STAFF_2, "value", "d", "modified_user_fk", USER_A);
+	}
+
+	private static void insertFlora(FinderDatasetWriter db, long id, String dateOfBirth) throws Exception {
+		db.insert("person_contact_particulars", id + 4, "first_name", "Flora", "first_name_normalized", CommonUtil.normalizeFirstName("Flora"), "last_name", "Winter",
+				"last_name_normalized", CommonUtil.normalizeLastName("Winter"), "gender", "NOT_KNOWN", "date_of_birth", dateOfBirth != null ? Date.valueOf(dateOfBirth) : null);
+		db.insert("staff", id, "person", true, "person_particulars_fk", id + 4, "department_fk", getStaffDepartmentId(id), "category_fk", STAFF_CATEGORY_EXTERNAL, "modified_user_fk", USER_A);
+	}
+
+	private static void insertStaffDetail(FinderDatasetWriter db, String table, long id, long staffId, long typeId, Object... values) throws Exception {
+		db.insert(table, id, append(values, "staff_fk", staffId, "type_fk", typeId, "modified_user_fk", USER_A));
+	}
+
+	private static void insertTrialTags(FinderDatasetWriter db) throws Exception {
+		db.insert("trial_tag", 9141, "visible", true, "excel", true);
+		db.insert("trial_tag", 9142, "visible", true, "payoffs", true, "notify_missing", true);
+		db.insert("trial_tag", TRIAL_TAG_HIDDEN, "excel", true, "payoffs", true, "notify_missing", true);
+		// in another order than their tags:
+		insertTrialTagValue(db, 9151, TRIAL_1, TRIAL_TAG_HIDDEN, "b");
+		insertTrialTagValue(db, 9152, TRIAL_1, 9142, "c");
+		insertTrialTagValue(db, 9153, TRIAL_1, 9141, "a");
+		insertTrialTagValue(db, 9154, TRIAL_2, 9141, "d");
+	}
+
+	private static void insertTrialTagValue(FinderDatasetWriter db, long id, long trialId, long tagId, String value) throws Exception {
+		db.insert("trial_tag_value", id, "trial_fk", trialId, "tag_fk", tagId, "value", value, "modified_user_fk", USER_A);
+	}
+
+	private static void insertStreets(FinderDatasetWriter db) throws Exception {
+		insertStreet(db, 9101, "AUSTRIA", "Vienna", "1010", "Vienna", "Main street");
+		insertStreet(db, 9102, "AUSTRIA", "Styria", "8020", "Graz", "Station road");
+		insertStreet(db, 9103, "AUSTRIA", "Styria", "8010", "Graz", "Park lane");
+		insertStreet(db, 9104, "AUSTRIA", null, "8010", "Graz", "Main street");
+		insertStreet(db, 9105, "GERMANY", "Bavaria", "80331", "Munich", "Main street");
+		insertStreet(db, 9106, "GERMANY", "", "", "Munich", "Lake road");
+		insertStreet(db, 9107, "GERMANY", "Bavaria", "80335", "Munich", "");
+		insertZip(db, 9111, "AUSTRIA", null, "1010", "Vienna");
+		insertZip(db, 9112, "AUSTRIA", "Styria", "8020", "Graz");
+		insertZip(db, 9113, "AUSTRIA", "Styria", "8010", "Graz");
+		insertZip(db, 9114, "GERMANY", "Bavaria", "80335", "Munich");
+		insertZip(db, 9115, "GERMANY", "", "80331", "Munich");
+		insertZip(db, 9116, "GREECE", "Attica", "", "Athens");
+		db.insert("title", 9121, "title", "Mag.");
+		db.insert("title", 9122, "title", "Dr.");
+		db.insert("title", 9123, "title", "Dipl.-Ing.");
+		db.insert("title", 9124, "title", "");
+	}
+
+	private static void insertStreet(FinderDatasetWriter db, long id, String countryName, String province, String zipCode, String cityName, String streetName) throws Exception {
+		db.insert("street", id, "country_name", countryName, "province", province, "zip_code", zipCode, "city_name", cityName, "street_name", streetName);
+	}
+
+	private static void insertZip(FinderDatasetWriter db, long id, String countryName, String province, String zipCode, String cityName) throws Exception {
+		db.insert("zip", id, "country_name", countryName, "province", province, "zip_code", zipCode, "city_name", cityName);
+	}
+
+	/**
+	 * Types that cannot be selected any more, and a visible one of the timeline events, whose other types are hidden.
+	 */
+	private static void insertHiddenTypes(FinderDatasetWriter db) throws Exception {
+		db.insert("training_record_section", TRAINING_RECORD_SECTION_HIDDEN, "position", 0);
+		db.insert("survey_status_type", SURVEY_STATUS_TYPE_HIDDEN);
+		db.insert("trial_type", TRIAL_TYPE_HIDDEN);
+		db.insert("visit_type", VISIT_TYPE_HIDDEN, "color", "WHITE");
+		db.insert("timeline_event_type", 9135, "importance_preset", "NORMAL", "title_preset_type", "NONE", "color", "WHITE", "visible", true);
+		db.insert("staff_category", STAFF_CATEGORY_ORGANISATION, "color", "WHITE", "organisation", true);
+	}
+
+	/**
+	 * Two users who are person 1, with the settings of user A.
+	 */
+	private static void insertUsersOfStaff(FinderDatasetWriter db) throws Exception {
+		insertUser(db, 9171, 9173, "user_c", DEPARTMENT_A, "identity_fk", STAFF_1, "parent_fk", USER_A);
+		insertUser(db, 9172, 9174, "user_d", DEPARTMENT_B, "identity_fk", STAFF_1, "parent_fk", USER_A);
 	}
 
 	private FinderDataset() {

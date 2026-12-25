@@ -1,0 +1,82 @@
+== findByUserProfileGroup: all
+count: 3
+UserPermissionProfile in any order: 171 172 8291
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+
+== findByUserProfileGroup: user
+count: 3
+UserPermissionProfile in any order: 171 172 8291
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+  where this_.USER_FK=?
+  -- 122
+
+== findByUserProfileGroup: user without profiles
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+  where this_.USER_FK=?
+  -- 121
+
+== findByUserProfileGroup: profile
+count: 1
+UserPermissionProfile in any order: 171
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+  where this_.PROFILE=?
+  -- 'TRIAL_MASTER_TEAM_MEMBER'
+
+== findByUserProfileGroup: user, group, active
+count: 1
+UserPermissionProfile in any order: 172
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  -- 122, 'COURSE_DETAIL_ALL_DEPARTMENTS', 'COURSE_DETAIL_IDENTITY_DEPARTMENT', 'COURSE_DETAIL_LECTURER', 'COURSE_DETAIL_USER_DEPARTMENT', 'COURSE_MASTER_ALL_DEPARTMENTS', 'COURSE_MASTER_IDENTITY_DEPARTMENT', 'COURSE_MASTER_LECTURER', 'COURSE_MASTER_USER_DEPARTMENT', 'COURSE_VIEW_ALL_DEPARTMENTS', 'COURSE_VIEW_IDENTITY_DEPARTMENT', 'COURSE_VIEW_LECTURER', 'COURSE_VIEW_USER_DEPARTMENT', true
+
+== findByUserProfileGroup: not active
+count: 1
+UserPermissionProfile in any order: 8291
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+  where this_.ACTIVE=?
+  -- false
+
+== getCount: all
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from USER_PERMISSION_PROFILE this_
+
+== getCount: user, profile
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from USER_PERMISSION_PROFILE this_
+  where this_.USER_FK=? and this_.PROFILE=?
+  -- 122, 'TRIAL_MASTER_TEAM_MEMBER'
+
+== getCount: group
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from USER_PERMISSION_PROFILE this_
+  where this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  -- 'INVENTORY_DETAIL_ALL_DEPARTMENTS', 'INVENTORY_DETAIL_IDENTITY_DEPARTMENT', 'INVENTORY_DETAIL_USER_DEPARTMENT', 'INVENTORY_MASTER_ALL_DEPARTMENTS', 'INVENTORY_MASTER_IDENTITY_DEPARTMENT', 'INVENTORY_MASTER_USER_DEPARTMENT', 'INVENTORY_VIEW_ALL_DEPARTMENTS', 'INVENTORY_VIEW_IDENTITY_DEPARTMENT', 'INVENTORY_VIEW_USER_DEPARTMENT'
+
+== getCount: active
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from USER_PERMISSION_PROFILE this_
+  where this_.ACTIVE=?
+  -- true
+

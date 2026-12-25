@@ -1,0 +1,111 @@
+== findByTrialStaffRole: all, second page by id
+count: 3
+TeamMember in this order: 5602 2062 2061
+row count: 6
+sql, executed 1x:
+  select count(*) as y0_
+  from TEAM_MEMBER this_
+sql, executed 1x:
+  select this_.{19 columns}
+  from TEAM_MEMBER this_
+  order by this_.ID desc
+  limit ?
+  offset ?
+  -- 3, 2
+
+== findByTrialStaffRole: trial, person
+count: 1
+TeamMember in any order: 2061
+sql, executed 1x:
+  select this_.{19 columns}
+  from TEAM_MEMBER this_
+  where this_.TRIAL_FK=? and this_.STAFF_FK=?
+  -- 321, 141
+
+== findByTrialStaffRole: role
+count: 1
+TeamMember in any order: 9022
+sql, executed 1x:
+  select this_.{19 columns}
+  from TEAM_MEMBER this_
+  where this_.ROLE_FK=?
+  -- 9021
+
+== findByTrialStaffRole: allocatable, filtered by person
+count: 3
+TeamMember in this order: 2061 2062 5602
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from TEAM_MEMBER this_
+  inner join STAFF staffimpl1_ on this_.STAFF_FK=staffimpl1_.ID
+  where staffimpl1_.ALLOCATABLE=? and staffimpl1_.ID=?
+  -- true, 141
+sql, executed 1x:
+  select this_.{19 columns}, staffimpl1_.{16 columns}
+  from TEAM_MEMBER this_
+  inner join STAFF staffimpl1_ on this_.STAFF_FK=staffimpl1_.ID
+  where staffimpl1_.ALLOCATABLE=? and staffimpl1_.ID=?
+  order by this_.ID asc
+  limit ?
+  -- true, 141, 5
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID=?
+  -- 151
+
+== findByTrialStaffRole: trial, not allocatable
+count: 1
+TeamMember in any order: 861
+sql, executed 1x:
+  select this_.{19 columns}, staffimpl1_.{16 columns}
+  from TEAM_MEMBER this_
+  inner join STAFF staffimpl1_ on this_.STAFF_FK=staffimpl1_.ID
+  where this_.TRIAL_FK=? and staffimpl1_.ALLOCATABLE=?
+  -- 321, false
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID=?
+  -- 152
+
+== getCount: all
+value: 6
+sql, executed 1x:
+  select count(*) as y0_
+  from TEAM_MEMBER this_
+
+== getCount: trial, person
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from TEAM_MEMBER this_
+  where this_.TRIAL_FK=? and this_.STAFF_FK=?
+  -- 321, 141
+
+== getCount: role, not allocatable
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from TEAM_MEMBER this_
+  inner join STAFF staffimpl1_ on this_.STAFF_FK=staffimpl1_.ID
+  where staffimpl1_.ALLOCATABLE=? and this_.ROLE_FK=?
+  -- false, 803
+
+== getSignCount: two
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from TEAM_MEMBER this_
+  where this_.STAFF_FK=? and this_.SIGN=?
+  -- 141, true
+
+== getSignCount: none
+value: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from TEAM_MEMBER this_
+  where this_.STAFF_FK=? and this_.SIGN=?
+  -- 142, true
+

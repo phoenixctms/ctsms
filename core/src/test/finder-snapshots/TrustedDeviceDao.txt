@@ -1,0 +1,10 @@
+== findByPassword: password
+count: 3
+TrustedDevice in this order: 9163 9161 9162
+sql, executed 1x:
+  select this_.{8 columns}
+  from TRUSTED_DEVICE this_
+  where this_.PASSWORD_FK=?
+  order by this_.CREATED desc, this_.ID desc
+  -- 162
+

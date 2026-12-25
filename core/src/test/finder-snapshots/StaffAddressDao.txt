@@ -1,0 +1,64 @@
+== findByStaff: all, second page by id
+count: 1
+StaffAddress in this order: 9042
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from STAFF_ADDRESS this_
+sql, executed 1x:
+  select this_.{18 columns}
+  from STAFF_ADDRESS this_
+  order by this_.ID desc
+  limit ?
+  offset ?
+  -- 1, 1
+
+== findByStaff: person
+count: 2
+StaffAddress in any order: 9041 9042
+sql, executed 1x:
+  select this_.{18 columns}
+  from STAFF_ADDRESS this_
+  where this_.STAFF_FK=?
+  -- 141
+
+== findByStaff: cv
+count: 1
+StaffAddress in any order: 9041
+sql, executed 1x:
+  select this_.{18 columns}
+  from STAFF_ADDRESS this_
+  where this_.CV=?
+  -- true
+
+== findByStaff: person, delivery, not afnus
+count: 1
+StaffAddress in any order: 9041
+sql, executed 1x:
+  select this_.{18 columns}
+  from STAFF_ADDRESS this_
+  where this_.STAFF_FK=? and this_.DELIVER=? and this_.AFNUS=?
+  -- 141, true, false
+
+== getCount: all
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from STAFF_ADDRESS this_
+
+== getCount: person, delivery
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from STAFF_ADDRESS this_
+  where this_.STAFF_FK=? and this_.DELIVER=?
+  -- 141, true
+
+== getCount: not cv, afnus
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from STAFF_ADDRESS this_
+  where this_.CV=? and this_.AFNUS=?
+  -- false, true
+
