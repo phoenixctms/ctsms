@@ -151,9 +151,9 @@ sql, executed 1x:
   select this_.{13 columns}, inventoryc1_.{29 columns}
   from INVENTORY_BOOKING this_
   left outer join COURSE inventoryc1_ on this_.COURSE_FK=inventoryc1_.ID
-  where (inventoryc1_.DEPARTMENT_FK=? or (inventoryc1_.DEPARTMENT_FK is null or exists (select this_.ID as y0_
-  from LECTURER this_
-  where this_.STAFF_FK=? and this_.COURSE_FK=inventoryc1_.ID))) and this_.COURSE_FK is not null
+  where (inventoryc1_.DEPARTMENT_FK=? or (inventoryc1_.DEPARTMENT_FK is null or exists (select identityLecturer_.ID as y0_
+  from LECTURER identityLecturer_
+  where identityLecturer_.STAFF_FK=? and identityLecturer_.COURSE_FK=inventoryc1_.ID))) and this_.COURSE_FK is not null
   order by this_.START asc
   -- 102, 142
 
@@ -169,9 +169,9 @@ sql, executed 1x:
   select this_.{13 columns}, inventoryt1_.{32 columns}
   from INVENTORY_BOOKING this_
   left outer join TRIAL inventoryt1_ on this_.TRIAL_FK=inventoryt1_.ID
-  where (inventoryt1_.DEPARTMENT_FK=? or (inventoryt1_.DEPARTMENT_FK is null or exists (select this_.ID as y0_
-  from TEAM_MEMBER this_
-  where this_.STAFF_FK=? and this_.TRIAL_FK=inventoryt1_.ID and this_.ACCESS=?))) and this_.TRIAL_FK is not null
+  where (inventoryt1_.DEPARTMENT_FK=? or (inventoryt1_.DEPARTMENT_FK is null or exists (select identityTeamMember_.ID as y0_
+  from TEAM_MEMBER identityTeamMember_
+  where identityTeamMember_.STAFF_FK=? and identityTeamMember_.TRIAL_FK=inventoryt1_.ID and identityTeamMember_.ACCESS=?))) and this_.TRIAL_FK is not null
   order by this_.START asc
   -- 102, 142, true
 
@@ -187,9 +187,9 @@ sql, executed 1x:
   select this_.{13 columns}, inventoryc1_.{29 columns}
   from INVENTORY_BOOKING this_
   left outer join COURSE inventoryc1_ on this_.COURSE_FK=inventoryc1_.ID
-  where (inventoryc1_.DEPARTMENT_FK is null or exists (select this_.ID as y0_
-  from LECTURER this_
-  where this_.STAFF_FK=? and this_.COURSE_FK=inventoryc1_.ID)) and this_.COURSE_FK is not null
+  where (inventoryc1_.DEPARTMENT_FK is null or exists (select identityLecturer_.ID as y0_
+  from LECTURER identityLecturer_
+  where identityLecturer_.STAFF_FK=? and identityLecturer_.COURSE_FK=inventoryc1_.ID)) and this_.COURSE_FK is not null
   order by this_.START asc
   -- 142
 
@@ -205,9 +205,9 @@ sql, executed 1x:
   select this_.{13 columns}, inventoryt1_.{32 columns}
   from INVENTORY_BOOKING this_
   left outer join TRIAL inventoryt1_ on this_.TRIAL_FK=inventoryt1_.ID
-  where (inventoryt1_.DEPARTMENT_FK is null or exists (select this_.ID as y0_
-  from TEAM_MEMBER this_
-  where this_.STAFF_FK=? and this_.TRIAL_FK=inventoryt1_.ID and this_.ACCESS=?)) and this_.TRIAL_FK is not null
+  where (inventoryt1_.DEPARTMENT_FK is null or exists (select identityTeamMember_.ID as y0_
+  from TEAM_MEMBER identityTeamMember_
+  where identityTeamMember_.STAFF_FK=? and identityTeamMember_.TRIAL_FK=inventoryt1_.ID and identityTeamMember_.ACCESS=?)) and this_.TRIAL_FK is not null
   order by this_.START asc
   -- 142, true
 
@@ -370,9 +370,9 @@ sql, executed 1x:
   select this_.{13 columns}, inventoryc1_.{29 columns}
   from INVENTORY_BOOKING this_
   inner join COURSE inventoryc1_ on this_.COURSE_FK=inventoryc1_.ID
-  where (inventoryc1_.DEPARTMENT_FK=? or exists (select this_.ID as y0_
-  from LECTURER this_
-  where this_.STAFF_FK=? and this_.COURSE_FK=inventoryc1_.ID))
+  where (inventoryc1_.DEPARTMENT_FK=? or exists (select identityLecturer_.ID as y0_
+  from LECTURER identityLecturer_
+  where identityLecturer_.STAFF_FK=? and identityLecturer_.COURSE_FK=inventoryc1_.ID))
   -- 102, 142
 
 == findByCourseParticipantDepartmentCategoryInterval: only as lecturer
@@ -387,9 +387,9 @@ sql, executed 1x:
   select this_.{13 columns}, inventoryc1_.{29 columns}
   from INVENTORY_BOOKING this_
   inner join COURSE inventoryc1_ on this_.COURSE_FK=inventoryc1_.ID
-  where exists (select this_.ID as y0_
-  from LECTURER this_
-  where this_.STAFF_FK=? and this_.COURSE_FK=inventoryc1_.ID)
+  where exists (select identityLecturer_.ID as y0_
+  from LECTURER identityLecturer_
+  where identityLecturer_.STAFF_FK=? and identityLecturer_.COURSE_FK=inventoryc1_.ID)
   -- 142
 
 == findByCourseSorted: all
@@ -778,9 +778,9 @@ sql, executed 1x:
   select this_.{13 columns}, inventoryt1_.{32 columns}
   from INVENTORY_BOOKING this_
   left outer join TRIAL inventoryt1_ on this_.TRIAL_FK=inventoryt1_.ID
-  where (inventoryt1_.DEPARTMENT_FK=? or exists (select this_.ID as y0_
-  from TEAM_MEMBER this_
-  where this_.STAFF_FK=? and this_.TRIAL_FK=inventoryt1_.ID and this_.ACCESS=?))
+  where (inventoryt1_.DEPARTMENT_FK=? or exists (select identityTeamMember_.ID as y0_
+  from TEAM_MEMBER identityTeamMember_
+  where identityTeamMember_.STAFF_FK=? and identityTeamMember_.TRIAL_FK=inventoryt1_.ID and identityTeamMember_.ACCESS=?))
   -- 102, 142, true
 
 == findCalendars: all

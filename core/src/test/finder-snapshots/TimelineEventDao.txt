@@ -217,9 +217,9 @@ sql, executed 1x:
   select this_.{18 columns}, timelineev1_.{32 columns}
   from TIMELINE_EVENT this_
   inner join TRIAL timelineev1_ on this_.TRIAL_FK=timelineev1_.ID
-  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and (timelineev1_.DEPARTMENT_FK=? or exists (select this_.ID as y0_
-  from TEAM_MEMBER this_
-  where this_.STAFF_FK=? and this_.TRIAL_FK=timelineev1_.ID and this_.ACCESS=?)) and this_.DISMISSED=?
+  where ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and (timelineev1_.DEPARTMENT_FK=? or exists (select identityTeamMember_.ID as y0_
+  from TEAM_MEMBER identityTeamMember_
+  where identityTeamMember_.STAFF_FK=? and identityTeamMember_.TRIAL_FK=timelineev1_.ID and identityTeamMember_.ACCESS=?)) and this_.DISMISSED=?
   -- 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 2026-06-13 00:00:00.000, 2026-06-18 00:00:00.000, 102, 141, true, false
 
 == findByTrialDepartmentStatusTypeShowInterval: all
