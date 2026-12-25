@@ -1,0 +1,72 @@
+== findPending: all, first page by id
+count: 1
+NotificationRecipient in this order: 8381
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from NOTIFICATION_RECIPIENT this_
+  inner join NOTIFICATION notificati1_ on this_.NOTIFICATION_FK=notificati1_.ID
+  inner join NOTIFICATION_TYPE notificati2_ on notificati1_.TYPE_FK=notificati2_.ID
+  where notificati1_.OBSOLETE=? and notificati2_.SEND=? and this_.SENT=? and this_.DROPPED=? and this_.TIMES_PROCESSED<?
+  -- false, true, false, false, 10
+sql, executed 1x:
+  select this_.{8 columns}, notificati1_.{26 columns}, notificati2_.{9 columns}
+  from NOTIFICATION_RECIPIENT this_
+  inner join NOTIFICATION notificati1_ on this_.NOTIFICATION_FK=notificati1_.ID
+  inner join NOTIFICATION_TYPE notificati2_ on notificati1_.TYPE_FK=notificati2_.ID
+  where notificati1_.OBSOLETE=? and notificati2_.SEND=? and this_.SENT=? and this_.DROPPED=? and this_.TIMES_PROCESSED<?
+  order by this_.ID desc
+  limit ?
+  -- false, true, false, false, 10, 1
+
+== findPending: notification
+count: 1
+NotificationRecipient in any order: 5323
+sql, executed 1x:
+  select this_.{8 columns}, notificati1_.{26 columns}, notificati2_.{9 columns}
+  from NOTIFICATION_RECIPIENT this_
+  inner join NOTIFICATION notificati1_ on this_.NOTIFICATION_FK=notificati1_.ID
+  inner join NOTIFICATION_TYPE notificati2_ on notificati1_.TYPE_FK=notificati2_.ID
+  where this_.NOTIFICATION_FK=? and notificati1_.OBSOLETE=? and notificati2_.SEND=? and this_.SENT=? and this_.DROPPED=? and this_.TIMES_PROCESSED<?
+  -- 5312, false, true, false, false, 10
+
+== findPending: department
+count: 1
+NotificationRecipient in any order: 8381
+sql, executed 1x:
+  select this_.{8 columns}, notificati2_.{26 columns}, notificati3_.{9 columns}, staffimpl1_.{16 columns}
+  from NOTIFICATION_RECIPIENT this_
+  inner join NOTIFICATION notificati2_ on this_.NOTIFICATION_FK=notificati2_.ID
+  inner join NOTIFICATION_TYPE notificati3_ on notificati2_.TYPE_FK=notificati3_.ID
+  inner join STAFF staffimpl1_ on this_.STAFF_FK=staffimpl1_.ID
+  where staffimpl1_.DEPARTMENT_FK=? and notificati2_.OBSOLETE=? and notificati3_.SEND=? and this_.SENT=? and this_.DROPPED=? and this_.TIMES_PROCESSED<?
+  -- 102, false, true, false, false, 10
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID=?
+  -- 6013
+
+== findPending: department, by the name of the person
+count: 1
+NotificationRecipient in this order: 5323
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from NOTIFICATION_RECIPIENT this_
+  inner join NOTIFICATION notificati2_ on this_.NOTIFICATION_FK=notificati2_.ID
+  inner join NOTIFICATION_TYPE notificati3_ on notificati2_.TYPE_FK=notificati3_.ID
+  inner join STAFF staffimpl1_ on this_.STAFF_FK=staffimpl1_.ID
+  where staffimpl1_.DEPARTMENT_FK=? and notificati2_.OBSOLETE=? and notificati3_.SEND=? and this_.SENT=? and this_.DROPPED=? and this_.TIMES_PROCESSED<?
+  -- 101, false, true, false, false, 10
+sql, executed 1x:
+  select this_.{8 columns}, notificati2_.{26 columns}, notificati3_.{9 columns}, staffimpl1_.{16 columns}, personcont4_.{22 columns}
+  from NOTIFICATION_RECIPIENT this_
+  inner join NOTIFICATION notificati2_ on this_.NOTIFICATION_FK=notificati2_.ID
+  inner join NOTIFICATION_TYPE notificati3_ on notificati2_.TYPE_FK=notificati3_.ID
+  inner join STAFF staffimpl1_ on this_.STAFF_FK=staffimpl1_.ID
+  left outer join PERSON_CONTACT_PARTICULARS personcont4_ on staffimpl1_.PERSON_PARTICULARS_FK=personcont4_.ID
+  where staffimpl1_.DEPARTMENT_FK=? and notificati2_.OBSOLETE=? and notificati3_.SEND=? and this_.SENT=? and this_.DROPPED=? and this_.TIMES_PROCESSED<?
+  order by personcont4_.LAST_NAME asc
+  -- 101, false, true, false, false, 10
+

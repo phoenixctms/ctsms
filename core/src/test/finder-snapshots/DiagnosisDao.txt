@@ -1,0 +1,74 @@
+== findByProband: all, second page by id
+count: 3
+Diagnosis in this order: 8112 8113 8114
+row count: 13
+sql, executed 1x:
+  select count(*) as y0_
+  from DIAGNOSIS this_
+sql, executed 1x:
+  select this_.{11 columns}
+  from DIAGNOSIS this_
+  order by this_.ID asc
+  limit ?
+  offset ?
+  -- 5, 10
+
+== findByProband: proband
+count: 3
+Diagnosis in any order: 8111 8112 8113
+sql, executed 1x:
+  select this_.{11 columns}
+  from DIAGNOSIS this_
+  where this_.PROBAND_FK=?
+  -- 1002
+
+== findCollidingProbandCodeInterval: no start
+count: 1
+Diagnosis in any order: 8113
+sql, executed 1x:
+  select this_.{11 columns}
+  from DIAGNOSIS this_
+  where this_.START is null and this_.PROBAND_FK=?
+  -- 1002
+
+== findCollidingProbandCodeInterval: no start, code
+count: 1
+Diagnosis in any order: 8113
+sql, executed 1x:
+  select this_.{11 columns}
+  from DIAGNOSIS this_
+  where this_.START is null and this_.PROBAND_FK=? and this_.CODE_FK=?
+  -- 1002, 8011
+
+== findCollidingProbandCodeInterval: no end
+count: 1
+Diagnosis in any order: 8111
+sql, executed 1x:
+  select this_.{11 columns}
+  from DIAGNOSIS this_
+  where this_.START is not null and ((this_.STOP is null and this_.START>=?) or (this_.STOP is not null and (this_.START>=? or this_.STOP>=?))) and this_.PROBAND_FK=?
+  -- 2026-06-15 00:00:00.000, 2026-06-15 00:00:00.000, 2026-06-15 00:00:00.000, 1002
+
+== findCollidingProbandCodeInterval: interval, code
+count: 1
+Diagnosis in any order: 8111
+sql, executed 1x:
+  select this_.{11 columns}
+  from DIAGNOSIS this_
+  where this_.START is not null and ((this_.STOP is null and (this_.START>=? and this_.START<=?)) or (this_.STOP is not null and (((this_.START>=? and this_.START<=?) or (this_.STOP>=? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)))) and this_.PROBAND_FK=? and this_.CODE_FK=?
+  -- 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-20 00:00:00.000, 1002, 8011
+
+== getCount: all
+value: 13
+sql, executed 1x:
+  select count(*) as y0_
+  from DIAGNOSIS this_
+
+== getCount: proband
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from DIAGNOSIS this_
+  where this_.PROBAND_FK=?
+  -- 1002
+

@@ -195,8 +195,8 @@ sql, executed 1x:
   -- 141, false, 1, 1
 
 == findExpiring: not passed yet
-count: 3
-CourseParticipationStatusEntry in any order: 6182 6185 6189
+count: 4
+CourseParticipationStatusEntry in any order: 6182 6185 6186 6189
 sql, executed 1x:
   select this_.{17 columns}, courseimpl1_.{29 columns}
   from COURSE_PARTICIPATION_STATUS_ENTRY this_
@@ -242,8 +242,8 @@ sql, executed 1x:
   -- 838
 
 == findExpiring: already passed too
-count: 4
-CourseParticipationStatusEntry in any order: 6182 6185 6188 6189
+count: 5
+CourseParticipationStatusEntry in any order: 6182 6185 6186 6188 6189
 sql, executed 1x:
   select this_.{17 columns}, courseimpl1_.{29 columns}
   from COURSE_PARTICIPATION_STATUS_ENTRY this_
@@ -369,8 +369,8 @@ sql, executed 1x:
   -- 838
 
 == findExpiring: category of the person
-count: 1
-CourseParticipationStatusEntry in any order: 6189
+count: 2
+CourseParticipationStatusEntry in any order: 6186 6189
 sql, executed 1x:
   select this_.{17 columns}, courseimpl2_.{29 columns}, staffimpl1_.{16 columns}
   from COURSE_PARTICIPATION_STATUS_ENTRY this_

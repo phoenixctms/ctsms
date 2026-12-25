@@ -1,0 +1,151 @@
+== findByCriteria: two criterions, no page
+count: 2
+Department in any order: 101 102
+sql, executed 2x:
+  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
+  from CRITERION_TIE this_
+  order by this_.ID asc
+sql, executed 1x:
+  select this_.{15 columns}
+  from CRITERION_PROPERTY this_
+  where this_.MODULE=?
+  order by this_.ID asc
+  -- 'DEPARTMENT_DB'
+sql, executed 1x:
+  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION this_
+  order by this_.ID asc
+sql, executed 1x:
+  select distinct department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.ID=? or department0_.ID=?
+  -- 101, 102
+
+== findByCriteria: two criterions, second page by id
+count: 1
+Department in this order: 102
+row count: 2
+sql, executed 2x:
+  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
+  from CRITERION_TIE this_
+  order by this_.ID asc
+sql, executed 1x:
+  select this_.{15 columns}
+  from CRITERION_PROPERTY this_
+  where this_.MODULE=?
+  order by this_.ID asc
+  -- 'DEPARTMENT_DB'
+sql, executed 1x:
+  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION this_
+  order by this_.ID asc
+sql, executed 1x:
+  select count(*)
+  from (select distinct department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.ID=? or department0_.ID=?)
+  -- 101, 102
+sql, executed 1x:
+  select distinct department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.ID=? or department0_.ID=?
+  order by ID asc
+  limit ?
+  offset ?
+  -- 101, 102, 1, 1
+
+== findByVisibleId: all
+count: 2
+Department in any order: 101 102
+sql, executed 1x:
+  select this_.{12 columns}
+  from DEPARTMENT this_
+
+== findByVisibleId: visible
+count: 1
+Department in any order: 101
+sql, executed 1x:
+  select this_.{12 columns}
+  from DEPARTMENT this_
+  where this_.VISIBLE=?
+  -- true
+
+== findByVisibleId: visible, or the id of a hidden one
+count: 2
+Department in any order: 101 102
+sql, executed 1x:
+  select this_.{12 columns}
+  from DEPARTMENT this_
+  where (this_.VISIBLE=? or this_.ID = ?)
+  -- true, 102
+
+== findByVisibleId: id only
+count: 2
+Department in any order: 101 102
+sql, executed 1x:
+  select this_.{12 columns}
+  from DEPARTMENT this_
+  where ((this_.VISIBLE=? or this_.VISIBLE=?) or this_.ID = ?)
+  -- true, false, 102
+
+== findDepartments: all, second page by id
+count: 1
+Department in this order: 101
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from DEPARTMENT this_
+sql, executed 1x:
+  select this_.{12 columns}
+  from DEPARTMENT this_
+  order by this_.ID desc
+  limit ?
+  offset ?
+  -- 1, 1
+
+== findDepartments: not visible
+count: 1
+Department in any order: 102
+sql, executed 1x:
+  select this_.{12 columns}
+  from DEPARTMENT this_
+  where this_.VISIBLE=?
+  -- false
+
+== getCount: all
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from DEPARTMENT this_
+
+== getCount: visible
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from DEPARTMENT this_
+  where this_.VISIBLE=?
+  -- true
+
+== getCountByCriteria: two criterions
+value: 2
+sql, executed 2x:
+  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
+  from CRITERION_TIE this_
+  order by this_.ID asc
+sql, executed 1x:
+  select this_.{15 columns}
+  from CRITERION_PROPERTY this_
+  where this_.MODULE=?
+  order by this_.ID asc
+  -- 'DEPARTMENT_DB'
+sql, executed 1x:
+  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION this_
+  order by this_.ID asc
+sql, executed 1x:
+  select count(*)
+  from (select distinct department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.ID=? or department0_.ID=?)
+  -- 101, 102
+

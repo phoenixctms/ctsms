@@ -1,0 +1,48 @@
+== findByModuleTrialVisibleId: all
+count: 7
+JobType in this order: 5501 5502 5503 5504 5505 5506 8244
+sql, executed 1x:
+  select this_.{16 columns}
+  from JOB_TYPE this_
+  order by this_.ID asc
+
+== findByModuleTrialVisibleId: module
+count: 3
+JobType in this order: 5501 5502 8244
+sql, executed 1x:
+  select this_.{16 columns}
+  from JOB_TYPE this_
+  where this_.MODULE=?
+  order by this_.ID asc
+  -- 'TRIAL_JOB'
+
+== findByModuleTrialVisibleId: module, trial
+count: 3
+JobType in this order: 5501 5502 8244
+sql, executed 1x:
+  select this_.{16 columns}
+  from JOB_TYPE this_
+  where this_.MODULE=? and (this_.TRIAL_FK is null or this_.TRIAL_FK=?)
+  order by this_.ID asc
+  -- 'TRIAL_JOB', 322
+
+== findByModuleTrialVisibleId: trial without a type of its own
+count: 6
+JobType in this order: 5501 5502 5503 5504 5505 5506
+sql, executed 1x:
+  select this_.{16 columns}
+  from JOB_TYPE this_
+  where (this_.TRIAL_FK is null or this_.TRIAL_FK=?)
+  order by this_.ID asc
+  -- 321
+
+== findByModuleTrialVisibleId: visible, or the id of a hidden one
+count: 3
+JobType in this order: 5501 5503 8244
+sql, executed 1x:
+  select this_.{16 columns}
+  from JOB_TYPE this_
+  where (this_.VISIBLE=? or this_.ID = ?)
+  order by this_.ID asc
+  -- true, 5503
+

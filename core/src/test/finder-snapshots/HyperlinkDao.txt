@@ -1,0 +1,140 @@
+== findHyperlinks: all, second page by title
+count: 3
+Hyperlink in this order: 8142 8141 8146
+row count: 8
+sql, executed 1x:
+  select count(*) as y0_
+  from HYPERLINK this_
+sql, executed 1x:
+  select this_.{13 columns}
+  from HYPERLINK this_
+  order by this_.TITLE asc
+  limit ?
+  offset ?
+  -- 3, 3
+
+== findHyperlinks: module
+count: 5
+Hyperlink in any order: 8141 8142 8143 8144 8145
+sql, executed 1x:
+  select this_.{13 columns}, hyperlinkc1_.{5 columns}
+  from HYPERLINK this_
+  inner join HYPERLINK_CATEGORY hyperlinkc1_ on this_.CATEGORY_FK=hyperlinkc1_.ID
+  where hyperlinkc1_.MODULE=?
+  -- 'TRIAL_HYPERLINK'
+
+== findHyperlinks: inventory
+count: 1
+Hyperlink in any order: 8146
+sql, executed 1x:
+  select this_.{13 columns}, hyperlinkc1_.{5 columns}
+  from HYPERLINK this_
+  inner join HYPERLINK_CATEGORY hyperlinkc1_ on this_.CATEGORY_FK=hyperlinkc1_.ID
+  where hyperlinkc1_.MODULE=? and this_.INVENTORY_FK=?
+  -- 'INVENTORY_HYPERLINK', 5005
+
+== findHyperlinks: staff
+count: 1
+Hyperlink in any order: 8147
+sql, executed 1x:
+  select this_.{13 columns}, hyperlinkc1_.{5 columns}
+  from HYPERLINK this_
+  inner join HYPERLINK_CATEGORY hyperlinkc1_ on this_.CATEGORY_FK=hyperlinkc1_.ID
+  where hyperlinkc1_.MODULE=? and this_.STAFF_FK=?
+  -- 'STAFF_HYPERLINK', 141
+
+== findHyperlinks: course
+count: 1
+Hyperlink in any order: 8148
+sql, executed 1x:
+  select this_.{13 columns}, hyperlinkc1_.{5 columns}
+  from HYPERLINK this_
+  inner join HYPERLINK_CATEGORY hyperlinkc1_ on this_.CATEGORY_FK=hyperlinkc1_.ID
+  where hyperlinkc1_.MODULE=? and this_.COURSE_FK=?
+  -- 'COURSE_HYPERLINK', 831
+
+== findHyperlinks: trial, filtered by category
+count: 3
+Hyperlink in any order: 8141 8142 8143
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from HYPERLINK this_
+  inner join HYPERLINK_CATEGORY hyperlinkc1_ on this_.CATEGORY_FK=hyperlinkc1_.ID
+  where hyperlinkc1_.MODULE=? and this_.TRIAL_FK=? and hyperlinkc1_.VISIBLE=?
+  -- 'TRIAL_HYPERLINK', 321, true
+sql, executed 1x:
+  select this_.{13 columns}, hyperlinkc1_.{5 columns}
+  from HYPERLINK this_
+  inner join HYPERLINK_CATEGORY hyperlinkc1_ on this_.CATEGORY_FK=hyperlinkc1_.ID
+  where hyperlinkc1_.MODULE=? and this_.TRIAL_FK=? and hyperlinkc1_.VISIBLE=?
+  -- 'TRIAL_HYPERLINK', 321, true
+
+== findHyperlinks: trial, active
+count: 3
+Hyperlink in any order: 8141 8142 8144
+sql, executed 1x:
+  select this_.{13 columns}, hyperlinkc1_.{5 columns}
+  from HYPERLINK this_
+  inner join HYPERLINK_CATEGORY hyperlinkc1_ on this_.CATEGORY_FK=hyperlinkc1_.ID
+  where ((this_.ACTIVE=? and (this_.ALL_DEPARTMENTS=? or exists (select hyperlink1_.ID as y0_
+  from HYPERLINK hyperlink1_
+  inner join hyperlink_department department3_ on hyperlink1_.ID=department3_.HYPERLINKS_FK
+  inner join DEPARTMENT department1_ on department3_.DEPARTMENTS_FK=department1_.ID
+  where hyperlink1_.ID=this_.ID and department1_.ID = ?))) or this_.MODIFIED_USER_FK=?) and hyperlinkc1_.MODULE=? and this_.TRIAL_FK=?
+  -- true, true, 101, 121, 'TRIAL_HYPERLINK', 321
+
+== findHyperlinks: not active
+count: 2
+Hyperlink in any order: 8144 8145
+sql, executed 1x:
+  select this_.{13 columns}
+  from HYPERLINK this_
+  where (this_.ACTIVE=? or this_.MODIFIED_USER_FK=?)
+  -- false, 121
+
+== findHyperlinks: not active, user who saved the others
+count: 8
+Hyperlink in any order: 8141 8142 8143 8144 8145 8146 8147 8148
+sql, executed 1x:
+  select this_.{13 columns}
+  from HYPERLINK this_
+  where (this_.ACTIVE=? or this_.MODIFIED_USER_FK=?)
+  -- false, 122
+
+== getCount: all
+value: 8
+sql, executed 1x:
+  select count(*) as y0_
+  from HYPERLINK this_
+
+== getCount: trial, active
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from HYPERLINK this_
+  inner join HYPERLINK_CATEGORY hyperlinkc1_ on this_.CATEGORY_FK=hyperlinkc1_.ID
+  where ((this_.ACTIVE=? and (this_.ALL_DEPARTMENTS=? or exists (select hyperlink1_.ID as y0_
+  from HYPERLINK hyperlink1_
+  inner join hyperlink_department department3_ on hyperlink1_.ID=department3_.HYPERLINKS_FK
+  inner join DEPARTMENT department1_ on department3_.DEPARTMENTS_FK=department1_.ID
+  where hyperlink1_.ID=this_.ID and department1_.ID = ?))) or this_.MODIFIED_USER_FK=?) and hyperlinkc1_.MODULE=? and this_.TRIAL_FK=?
+  -- true, true, 101, 121, 'TRIAL_HYPERLINK', 321
+
+== getCount: module, not active
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from HYPERLINK this_
+  inner join HYPERLINK_CATEGORY hyperlinkc1_ on this_.CATEGORY_FK=hyperlinkc1_.ID
+  where (this_.ACTIVE=? or this_.MODIFIED_USER_FK=?) and hyperlinkc1_.MODULE=?
+  -- false, 121, 'TRIAL_HYPERLINK'
+
+== getCount: active, without a user
+value: 6
+sql, executed 1x:
+  select count(*) as y0_
+  from HYPERLINK this_
+  where this_.ACTIVE=?
+  -- true
+

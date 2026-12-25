@@ -1,0 +1,12 @@
+== findByRestriction: restriction
+CriterionRestriction value: 729
+sql, executed 1x:
+  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION this_
+  where this_.RESTRICTION=?
+  limit ?
+  -- 'ILIKE', 1
+
+== findByRestriction: null
+value: null
+

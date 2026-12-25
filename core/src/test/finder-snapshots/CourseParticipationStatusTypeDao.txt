@@ -1,0 +1,124 @@
+== findInitialStates: admin
+count: 1
+CourseParticipationStatusType in this order: 6161
+sql, executed 1x:
+  select this_.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_TYPE this_
+  where this_.ADMIN_INITIAL=?
+  order by this_.ID asc
+  -- true
+
+== findInitialStates: admin, self registration
+count: 1
+CourseParticipationStatusType in this order: 6163
+sql, executed 1x:
+  select this_.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_TYPE this_
+  where this_.ADMIN_SELF_REGISTRATION_INITIAL=?
+  order by this_.ID asc
+  -- true
+
+== findInitialStates: user
+count: 1
+CourseParticipationStatusType in this order: 6163
+sql, executed 1x:
+  select this_.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_TYPE this_
+  where this_.USER_INITIAL=?
+  order by this_.ID asc
+  -- true
+
+== findInitialStates: user, self registration
+count: 1
+CourseParticipationStatusType in this order: 6161
+sql, executed 1x:
+  select this_.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_TYPE this_
+  where this_.USER_SELF_REGISTRATION_INITIAL=?
+  order by this_.ID asc
+  -- true
+
+== findTransitions: admin
+count: 3
+CourseParticipationStatusType in any order: 6161 6162 6163
+sql, executed 1x:
+  select coursepart0_.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_TYPE coursepart0_
+  where coursepart0_.ID=?
+  -- 6161
+sql, executed 1x:
+  select admintrans0_.COURSE_PARTICIPATION_STATUS_TYPES_FK, admintrans0_.ADMIN_TRANSITIONS_FK, coursepart1_.{13 columns}
+  from course_participation_admin_transition admintrans0_
+  inner join COURSE_PARTICIPATION_STATUS_TYPE coursepart1_ on admintrans0_.ADMIN_TRANSITIONS_FK=coursepart1_.ID
+  where admintrans0_.COURSE_PARTICIPATION_STATUS_TYPES_FK=?
+  -- 6161
+
+== findTransitions: admin, self registration
+count: 2
+CourseParticipationStatusType in any order: 6161 6162
+sql, executed 1x:
+  select coursepart0_.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_TYPE coursepart0_
+  where coursepart0_.ID=?
+  -- 6161
+sql, executed 1x:
+  select adminselfr0_.COURSE_PARTICIPATION_STATUS_TYPES_FK, adminselfr0_.ADMIN_SELF_REGISTRATION_TRANSITIONS_FK, coursepart1_.{13 columns}
+  from course_participation_admin_self_registration_transition adminselfr0_
+  inner join COURSE_PARTICIPATION_STATUS_TYPE coursepart1_ on adminselfr0_.ADMIN_SELF_REGISTRATION_TRANSITIONS_FK=coursepart1_.ID
+  where adminselfr0_.COURSE_PARTICIPATION_STATUS_TYPES_FK=?
+  -- 6161
+
+== findTransitions: user
+count: 1
+CourseParticipationStatusType in any order: 6161
+sql, executed 1x:
+  select coursepart0_.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_TYPE coursepart0_
+  where coursepart0_.ID=?
+  -- 6161
+sql, executed 1x:
+  select usertransi0_.COURSE_PARTICIPATION_STATUS_TYPES_FK, usertransi0_.USER_TRANSITIONS_FK, coursepart1_.{13 columns}
+  from course_participation_user_transition usertransi0_
+  inner join COURSE_PARTICIPATION_STATUS_TYPE coursepart1_ on usertransi0_.USER_TRANSITIONS_FK=coursepart1_.ID
+  where usertransi0_.COURSE_PARTICIPATION_STATUS_TYPES_FK=?
+  -- 6161
+
+== findTransitions: user, self registration
+count: 2
+CourseParticipationStatusType in any order: 6161 6163
+sql, executed 1x:
+  select coursepart0_.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_TYPE coursepart0_
+  where coursepart0_.ID=?
+  -- 6161
+sql, executed 1x:
+  select userselfre0_.COURSE_PARTICIPATION_STATUS_TYPES_FK, userselfre0_.USER_SELF_REGISTRATION_TRANSITIONS_FK, coursepart1_.{13 columns}
+  from course_participation_user_self_registration_transition userselfre0_
+  inner join COURSE_PARTICIPATION_STATUS_TYPE coursepart1_ on userselfre0_.USER_SELF_REGISTRATION_TRANSITIONS_FK=coursepart1_.ID
+  where userselfre0_.COURSE_PARTICIPATION_STATUS_TYPES_FK=?
+  -- 6161
+
+== findTransitions: none
+count: 0
+in any order: 
+sql, executed 1x:
+  select coursepart0_.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_TYPE coursepart0_
+  where coursepart0_.ID=?
+  -- 6163
+sql, executed 1x:
+  select admintrans0_.COURSE_PARTICIPATION_STATUS_TYPES_FK, admintrans0_.ADMIN_TRANSITIONS_FK, coursepart1_.{13 columns}
+  from course_participation_admin_transition admintrans0_
+  inner join COURSE_PARTICIPATION_STATUS_TYPE coursepart1_ on admintrans0_.ADMIN_TRANSITIONS_FK=coursepart1_.ID
+  where admintrans0_.COURSE_PARTICIPATION_STATUS_TYPES_FK=?
+  -- 6163
+
+== findTransitions: unknown id
+count: 0
+in any order: 
+sql, executed 1x:
+  select coursepart0_.{13 columns}
+  from COURSE_PARTICIPATION_STATUS_TYPE coursepart0_
+  where coursepart0_.ID=?
+  -- 1
+

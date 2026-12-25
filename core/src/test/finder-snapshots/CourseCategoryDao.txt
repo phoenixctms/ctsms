@@ -1,0 +1,43 @@
+== findByVisibleId: all
+count: 2
+CourseCategory in any order: 6003 802
+sql, executed 1x:
+  select this_.{6 columns}
+  from COURSE_CATEGORY this_
+
+== findByVisibleId: visible
+count: 1
+CourseCategory in any order: 6003
+sql, executed 1x:
+  select this_.{6 columns}
+  from COURSE_CATEGORY this_
+  where this_.VISIBLE=?
+  -- true
+
+== findByVisibleId: not visible
+count: 1
+CourseCategory in any order: 802
+sql, executed 1x:
+  select this_.{6 columns}
+  from COURSE_CATEGORY this_
+  where this_.VISIBLE=?
+  -- false
+
+== findByVisibleId: visible, or the id of a hidden one
+count: 2
+CourseCategory in any order: 6003 802
+sql, executed 1x:
+  select this_.{6 columns}
+  from COURSE_CATEGORY this_
+  where (this_.VISIBLE=? or this_.ID = ?)
+  -- true, 802
+
+== findByVisibleId: id only
+count: 2
+CourseCategory in any order: 6003 802
+sql, executed 1x:
+  select this_.{6 columns}
+  from COURSE_CATEGORY this_
+  where ((this_.VISIBLE=? or this_.VISIBLE=?) or this_.ID = ?)
+  -- true, false, 802
+

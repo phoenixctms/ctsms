@@ -1,0 +1,86 @@
+== findByOpsCode: first code
+OpsSyst value: 8081
+sql, executed 1x:
+  select this_.{5 columns}, opssystcat1_.{5 columns}
+  from OPS_SYST this_
+  inner join OPS_SYST_CATEGORY opssystcat1_ on this_.ID=opssystcat1_.OPS_SYST_FK
+  where this_.REVISION=? and opssystcat1_.CODE=? and opssystcat1_.LAST=?
+  limit ?
+  -- 'ops2011', '5-470.0', true, 1
+
+== findByOpsCode: first code with a mark, old revision
+OpsSyst value: 8082
+sql, executed 1x:
+  select this_.{5 columns}, opssystcat1_.{5 columns}
+  from OPS_SYST this_
+  inner join OPS_SYST_CATEGORY opssystcat1_ on this_.ID=opssystcat1_.OPS_SYST_FK
+  where this_.REVISION=? and opssystcat1_.CODE=? and opssystcat1_.LAST=?
+  limit ?
+  -- 'ops2010', '5-470.0', true, 1
+
+== findByOpsCode: second code
+OpsSyst value: 8081
+sql, executed 1x:
+  select this_.{5 columns}, opssystcat1_.{5 columns}
+  from OPS_SYST this_
+  inner join OPS_SYST_CATEGORY opssystcat1_ on this_.ID=opssystcat1_.OPS_SYST_FK
+  where this_.REVISION=? and opssystcat1_.CODE=? and opssystcat1_.LAST=?
+  limit ?
+  -- 'ops2011', '5-470.0', true, 1
+
+== findByOpsCode: no codes
+value: null
+
+== findByOpsCode: code of a category that is not a last one
+value: null
+sql, executed 1x:
+  select this_.{5 columns}, opssystcat1_.{5 columns}
+  from OPS_SYST this_
+  inner join OPS_SYST_CATEGORY opssystcat1_ on this_.ID=opssystcat1_.OPS_SYST_FK
+  where this_.REVISION=? and opssystcat1_.CODE=? and opssystcat1_.LAST=?
+  limit ?
+  -- 'ops2011', '5-470', true, 1
+
+== findByOpsCode: no code of the OPS
+value: null
+
+== findByOpsCode: no revision
+value: null
+sql, executed 1x:
+  select this_.{5 columns}, opssystcat1_.{5 columns}
+  from OPS_SYST this_
+  inner join OPS_SYST_CATEGORY opssystcat1_ on this_.ID=opssystcat1_.OPS_SYST_FK
+  where this_.REVISION=? and opssystcat1_.CODE=? and opssystcat1_.LAST=?
+  limit ?
+  -- null, '5-470.0', true, 1
+
+== getProcedureCount: revision
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from OPS_SYST this_
+  inner join OPS_CODE opscodeimp1_ on this_.ID=opscodeimp1_.SYSTEMATICS_FK
+  inner join PROCEDURE procedurei2_ on opscodeimp1_.ID=procedurei2_.CODE_FK
+  where this_.REVISION=?
+  -- 'ops2011'
+
+== getProcedureCount: old revision
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from OPS_SYST this_
+  inner join OPS_CODE opscodeimp1_ on this_.ID=opscodeimp1_.SYSTEMATICS_FK
+  inner join PROCEDURE procedurei2_ on opscodeimp1_.ID=procedurei2_.CODE_FK
+  where this_.REVISION=?
+  -- 'ops2010'
+
+== getProcedureCount: no revision
+value: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from OPS_SYST this_
+  inner join OPS_CODE opscodeimp1_ on this_.ID=opscodeimp1_.SYSTEMATICS_FK
+  inner join PROCEDURE procedurei2_ on opscodeimp1_.ID=procedurei2_.CODE_FK
+  where this_.REVISION=?
+  -- null
+

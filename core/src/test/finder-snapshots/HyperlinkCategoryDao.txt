@@ -1,0 +1,34 @@
+== findByModuleVisibleId: all
+count: 5
+HyperlinkCategory in any order: 8221 8222 8223 8224 8225
+sql, executed 1x:
+  select this_.{5 columns}
+  from HYPERLINK_CATEGORY this_
+
+== findByModuleVisibleId: module
+count: 2
+HyperlinkCategory in any order: 8221 8225
+sql, executed 1x:
+  select this_.{5 columns}
+  from HYPERLINK_CATEGORY this_
+  where this_.MODULE=?
+  -- 'TRIAL_HYPERLINK'
+
+== findByModuleVisibleId: module, visible
+count: 1
+HyperlinkCategory in any order: 8221
+sql, executed 1x:
+  select this_.{5 columns}
+  from HYPERLINK_CATEGORY this_
+  where this_.MODULE=? and this_.VISIBLE=?
+  -- 'TRIAL_HYPERLINK', true
+
+== findByModuleVisibleId: module, visible, or the id of a hidden one
+count: 2
+HyperlinkCategory in any order: 8221 8225
+sql, executed 1x:
+  select this_.{5 columns}
+  from HYPERLINK_CATEGORY this_
+  where this_.MODULE=? and (this_.VISIBLE=? or this_.ID = ?)
+  -- 'TRIAL_HYPERLINK', true, 8225
+

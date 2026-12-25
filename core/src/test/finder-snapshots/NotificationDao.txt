@@ -90,7 +90,7 @@ sql, executed 2x:
 == findByRecipient: not dropped, second page by subject
 count: 2
 Notification in this order: 5313 5312
-row count: 4
+row count: 5
 sql, executed 1x:
   select count(distinct this_.ID) as y0_
   from NOTIFICATION this_

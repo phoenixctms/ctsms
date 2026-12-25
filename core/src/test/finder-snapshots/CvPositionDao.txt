@@ -1,0 +1,79 @@
+== findByInstitution: all, second page by title
+count: 2
+CvPosition in this order: 8251 8254
+row count: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from CV_POSITION this_
+sql, executed 1x:
+  select this_.{13 columns}
+  from CV_POSITION this_
+  order by this_.TITLE asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== findByInstitution: institution
+count: 3
+CvPosition in any order: 8251 8253 8254
+sql, executed 1x:
+  select this_.{13 columns}
+  from CV_POSITION this_
+  where this_.INSTITUTION_FK=?
+  -- 6012
+
+== findByStaffSection: all, first page by title
+count: 3
+CvPosition in this order: 8254 8251 8252
+row count: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from CV_POSITION this_
+sql, executed 1x:
+  select this_.{13 columns}
+  from CV_POSITION this_
+  order by this_.TITLE desc
+  limit ?
+  -- 3
+
+== findByStaffSection: person
+count: 3
+CvPosition in any order: 8251 8252 8253
+sql, executed 1x:
+  select this_.{13 columns}
+  from CV_POSITION this_
+  where this_.STAFF_FK=?
+  -- 141
+
+== findByStaffSection: section
+count: 3
+CvPosition in any order: 8251 8252 8254
+sql, executed 1x:
+  select this_.{13 columns}
+  from CV_POSITION this_
+  where this_.SECTION_FK=?
+  -- 6171
+
+== findByStaffSection: person, section, not shown
+count: 1
+CvPosition in any order: 8252
+sql, executed 1x:
+  select this_.{13 columns}
+  from CV_POSITION this_
+  where this_.STAFF_FK=? and this_.SECTION_FK=? and this_.SHOW_CV=?
+  -- 141, 6171, false
+
+== getCount: all
+value: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from CV_POSITION this_
+
+== getCount: person, section, shown
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from CV_POSITION this_
+  where this_.STAFF_FK=? and this_.SECTION_FK=? and this_.SHOW_CV=?
+  -- 141, 6171, true
+

@@ -1,0 +1,43 @@
+== findByVisibleId: all
+count: 3
+InventoryStatusType in any order: 6051 6052 6053
+sql, executed 1x:
+  select this_.{7 columns}
+  from INVENTORY_STATUS_TYPE this_
+
+== findByVisibleId: visible
+count: 1
+InventoryStatusType in any order: 6051
+sql, executed 1x:
+  select this_.{7 columns}
+  from INVENTORY_STATUS_TYPE this_
+  where this_.VISIBLE=?
+  -- true
+
+== findByVisibleId: not visible
+count: 2
+InventoryStatusType in any order: 6052 6053
+sql, executed 1x:
+  select this_.{7 columns}
+  from INVENTORY_STATUS_TYPE this_
+  where this_.VISIBLE=?
+  -- false
+
+== findByVisibleId: visible, or the id of a hidden one
+count: 2
+InventoryStatusType in any order: 6051 6052
+sql, executed 1x:
+  select this_.{7 columns}
+  from INVENTORY_STATUS_TYPE this_
+  where (this_.VISIBLE=? or this_.ID = ?)
+  -- true, 6052
+
+== findByVisibleId: id only
+count: 3
+InventoryStatusType in any order: 6051 6052 6053
+sql, executed 1x:
+  select this_.{7 columns}
+  from INVENTORY_STATUS_TYPE this_
+  where ((this_.VISIBLE=? or this_.VISIBLE=?) or this_.ID = ?)
+  -- true, false, 6052
+

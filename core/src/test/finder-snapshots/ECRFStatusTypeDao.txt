@@ -1,0 +1,73 @@
+== findInitialStates: all
+count: 1
+ECRFStatusType in this order: 2041
+sql, executed 1x:
+  select this_.{14 columns}
+  from ecrf_status_type this_
+  where this_.INITIAL=?
+  order by this_.ID asc
+  -- true
+sql, executed 1x:
+  select actions0_.E_C_R_F_STATUS_TYPES_FK, actions0_.ACTIONS_FK, ecrfstatus1_.ID, ecrfstatus1_.ACTION
+  from ecrf_status_type_action actions0_
+  inner join ecrf_status_action ecrfstatus1_ on actions0_.ACTIONS_FK=ecrfstatus1_.ID
+  where actions0_.E_C_R_F_STATUS_TYPES_FK=?
+  -- 2041
+
+== findTransitions: three, itself among them
+count: 3
+ECRFStatusType in any order: 2044 2045 2046
+sql, executed 1x:
+  select ecrfstatus0_.{14 columns}
+  from ecrf_status_type ecrfstatus0_
+  where ecrfstatus0_.ID=?
+  -- 2045
+sql, executed 1x:
+  select actions0_.E_C_R_F_STATUS_TYPES_FK, actions0_.ACTIONS_FK, ecrfstatus1_.ID, ecrfstatus1_.ACTION
+  from ecrf_status_type_action actions0_
+  inner join ecrf_status_action ecrfstatus1_ on actions0_.ACTIONS_FK=ecrfstatus1_.ID
+  where actions0_.E_C_R_F_STATUS_TYPES_FK=?
+  -- 2045
+sql, executed 1x:
+  select transition0_.E_C_R_F_STATUS_TYPES_FK, transition0_.TRANSITIONS_FK, ecrfstatus1_.{14 columns}
+  from ecrf_status_transition transition0_
+  inner join ecrf_status_type ecrfstatus1_ on transition0_.TRANSITIONS_FK=ecrfstatus1_.ID
+  where transition0_.E_C_R_F_STATUS_TYPES_FK=?
+  -- 2045
+sql, executed 1x:
+  select actions0_.E_C_R_F_STATUS_TYPES_FK, actions0_.ACTIONS_FK, ecrfstatus1_.ID, ecrfstatus1_.ACTION
+  from ecrf_status_type_action actions0_
+  inner join ecrf_status_action ecrfstatus1_ on actions0_.ACTIONS_FK=ecrfstatus1_.ID
+  where actions0_.E_C_R_F_STATUS_TYPES_FK in (?, ?)
+  -- 2044, 2046
+
+== findTransitions: none
+count: 0
+in any order: 
+sql, executed 1x:
+  select ecrfstatus0_.{14 columns}
+  from ecrf_status_type ecrfstatus0_
+  where ecrfstatus0_.ID=?
+  -- 2042
+sql, executed 1x:
+  select actions0_.E_C_R_F_STATUS_TYPES_FK, actions0_.ACTIONS_FK, ecrfstatus1_.ID, ecrfstatus1_.ACTION
+  from ecrf_status_type_action actions0_
+  inner join ecrf_status_action ecrfstatus1_ on actions0_.ACTIONS_FK=ecrfstatus1_.ID
+  where actions0_.E_C_R_F_STATUS_TYPES_FK=?
+  -- 2042
+sql, executed 1x:
+  select transition0_.E_C_R_F_STATUS_TYPES_FK, transition0_.TRANSITIONS_FK, ecrfstatus1_.{14 columns}
+  from ecrf_status_transition transition0_
+  inner join ecrf_status_type ecrfstatus1_ on transition0_.TRANSITIONS_FK=ecrfstatus1_.ID
+  where transition0_.E_C_R_F_STATUS_TYPES_FK=?
+  -- 2042
+
+== findTransitions: unknown id
+count: 0
+in any order: 
+sql, executed 1x:
+  select ecrfstatus0_.{14 columns}
+  from ecrf_status_type ecrfstatus0_
+  where ecrfstatus0_.ID=?
+  -- 1
+

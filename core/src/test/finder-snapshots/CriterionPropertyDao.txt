@@ -1,0 +1,39 @@
+== findByModule: all
+count: 13
+CriterionProperty in this order: 701 702 703 5015 5016 6005 6006 7091 8001 8002 8003 8004 8005
+sql, executed 1x:
+  select this_.{15 columns}
+  from CRITERION_PROPERTY this_
+  order by this_.ID asc
+
+== findByModule: module
+count: 2
+CriterionProperty in this order: 5015 5016
+sql, executed 1x:
+  select this_.{15 columns}
+  from CRITERION_PROPERTY this_
+  where this_.MODULE=?
+  order by this_.ID asc
+  -- 'MASS_MAIL_DB'
+
+== findByNameL10nKey: name
+CriterionProperty value: 8002
+sql, executed 1x:
+  select this_.{15 columns}
+  from CRITERION_PROPERTY this_
+  where this_.NAME_L10N_KEY=?
+  limit ?
+  -- 'inventory.id', 1
+
+== findByNameL10nKey: unknown name
+value: null
+sql, executed 1x:
+  select this_.{15 columns}
+  from CRITERION_PROPERTY this_
+  where this_.NAME_L10N_KEY=?
+  limit ?
+  -- 'inventory', 1
+
+== findByNameL10nKey: null
+value: null
+

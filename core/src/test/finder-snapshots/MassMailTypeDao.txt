@@ -1,0 +1,43 @@
+== findByVisibleId: all
+count: 2
+MassMailType in any order: 4702 5401
+sql, executed 1x:
+  select this_.{8 columns}
+  from MASS_MAIL_TYPE this_
+
+== findByVisibleId: visible
+count: 1
+MassMailType in any order: 4702
+sql, executed 1x:
+  select this_.{8 columns}
+  from MASS_MAIL_TYPE this_
+  where this_.VISIBLE=?
+  -- true
+
+== findByVisibleId: not visible
+count: 1
+MassMailType in any order: 5401
+sql, executed 1x:
+  select this_.{8 columns}
+  from MASS_MAIL_TYPE this_
+  where this_.VISIBLE=?
+  -- false
+
+== findByVisibleId: visible, or the id of a hidden one
+count: 2
+MassMailType in any order: 4702 5401
+sql, executed 1x:
+  select this_.{8 columns}
+  from MASS_MAIL_TYPE this_
+  where (this_.VISIBLE=? or this_.ID = ?)
+  -- true, 5401
+
+== findByVisibleId: id only
+count: 2
+MassMailType in any order: 4702 5401
+sql, executed 1x:
+  select this_.{8 columns}
+  from MASS_MAIL_TYPE this_
+  where ((this_.VISIBLE=? or this_.VISIBLE=?) or this_.ID = ?)
+  -- true, false, 5401
+

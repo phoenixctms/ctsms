@@ -1,0 +1,34 @@
+== findByVisibleIdExcel: all
+count: 3
+InventoryTag in any order: 8231 8232 8233
+sql, executed 1x:
+  select this_.{7 columns}
+  from INVENTORY_TAG this_
+
+== findByVisibleIdExcel: visible
+count: 2
+InventoryTag in any order: 8231 8232
+sql, executed 1x:
+  select this_.{7 columns}
+  from INVENTORY_TAG this_
+  where this_.VISIBLE=?
+  -- true
+
+== findByVisibleIdExcel: visible, or the id of a hidden one
+count: 3
+InventoryTag in any order: 8231 8232 8233
+sql, executed 1x:
+  select this_.{7 columns}
+  from INVENTORY_TAG this_
+  where (this_.VISIBLE=? or this_.ID = ?)
+  -- true, 8233
+
+== findByVisibleIdExcel: visible, in Excel
+count: 1
+InventoryTag in any order: 8231
+sql, executed 1x:
+  select this_.{7 columns}
+  from INVENTORY_TAG this_
+  where this_.EXCEL=? and this_.VISIBLE=?
+  -- true, true
+

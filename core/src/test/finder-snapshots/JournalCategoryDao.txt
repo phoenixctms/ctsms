@@ -1,0 +1,52 @@
+== findByModuleVisibleId: all
+count: 3
+JournalCategory in any order: 5011 5012 807
+sql, executed 1x:
+  select this_.{8 columns}
+  from JOURNAL_CATEGORY this_
+
+== findByModuleVisibleId: module
+count: 1
+JournalCategory in any order: 5011
+sql, executed 1x:
+  select this_.{8 columns}
+  from JOURNAL_CATEGORY this_
+  where this_.MODULE=?
+  -- 'PROBAND_JOURNAL'
+
+== findByModuleVisibleId: visible, or the id of a hidden one
+count: 3
+JournalCategory in any order: 5011 5012 807
+sql, executed 1x:
+  select this_.{8 columns}
+  from JOURNAL_CATEGORY this_
+  where (this_.VISIBLE=? or this_.ID = ?)
+  -- true, 5012
+
+== findPreset: all
+JournalCategory value: 807
+sql, executed 1x:
+  select this_.{8 columns}
+  from JOURNAL_CATEGORY this_
+  where this_.VISIBLE=? and this_.PRESET=?
+  limit ?
+  -- true, true, 1
+
+== findPreset: module
+JournalCategory value: 807
+sql, executed 1x:
+  select this_.{8 columns}
+  from JOURNAL_CATEGORY this_
+  where this_.MODULE=? and this_.VISIBLE=? and this_.PRESET=?
+  limit ?
+  -- 'TRIAL_JOURNAL', true, true, 1
+
+== findPreset: module without a preset
+value: null
+sql, executed 1x:
+  select this_.{8 columns}
+  from JOURNAL_CATEGORY this_
+  where this_.MODULE=? and this_.VISIBLE=? and this_.PRESET=?
+  limit ?
+  -- 'PROBAND_JOURNAL', true, true, 1
+

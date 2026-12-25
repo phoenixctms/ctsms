@@ -1,0 +1,98 @@
+== findByProband: all, first page by id
+count: 2
+BankAccount in this order: 8278 8277
+row count: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from BANK_ACCOUNT this_
+sql, executed 1x:
+  select this_.{25 columns}
+  from BANK_ACCOUNT this_
+  order by this_.ID desc
+  limit ?
+  -- 2
+
+== findByProband: proband
+count: 2
+BankAccount in any order: 7081 8276
+sql, executed 1x:
+  select this_.{25 columns}
+  from BANK_ACCOUNT this_
+  where this_.PROBAND_FK=?
+  -- 1004
+
+== findByProband: not available
+count: 2
+BankAccount in any order: 7081 8278
+sql, executed 1x:
+  select this_.{25 columns}
+  from BANK_ACCOUNT this_
+  where this_.ACTIVE=?
+  -- true
+
+== findByProband: active
+count: 2
+BankAccount in any order: 8277 8278
+sql, executed 1x:
+  select this_.{25 columns}
+  from BANK_ACCOUNT this_
+  where this_.NA=?
+  -- true
+
+== findByProband: available, not active
+count: 1
+BankAccount in any order: 8276
+sql, executed 1x:
+  select this_.{25 columns}
+  from BANK_ACCOUNT this_
+  where this_.ACTIVE=? and this_.NA=?
+  -- false, false
+
+== findByProbandActiveId: all
+count: 4
+BankAccount in any order: 7081 8276 8277 8278
+sql, executed 1x:
+  select this_.{25 columns}
+  from BANK_ACCOUNT this_
+
+== findByProbandActiveId: proband, active
+count: 1
+BankAccount in any order: 7081
+sql, executed 1x:
+  select this_.{25 columns}
+  from BANK_ACCOUNT this_
+  where this_.PROBAND_FK=? and this_.ACTIVE=?
+  -- 1004, true
+
+== findByProbandActiveId: proband, active, or the id of one that is not
+count: 2
+BankAccount in any order: 7081 8276
+sql, executed 1x:
+  select this_.{25 columns}
+  from BANK_ACCOUNT this_
+  where this_.PROBAND_FK=? and (this_.ACTIVE=? or this_.ID = ?)
+  -- 1004, true, 8276
+
+== findByProbandActiveId: proband, id only
+count: 2
+BankAccount in any order: 7081 8276
+sql, executed 1x:
+  select this_.{25 columns}
+  from BANK_ACCOUNT this_
+  where this_.PROBAND_FK=? and ((this_.ACTIVE=? or this_.ACTIVE=?) or this_.ID = ?)
+  -- 1004, true, false, 8276
+
+== getCount: all
+value: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from BANK_ACCOUNT this_
+
+== getCount: proband
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from BANK_ACCOUNT this_
+  where this_.PROBAND_FK=?
+  -- 1004
+

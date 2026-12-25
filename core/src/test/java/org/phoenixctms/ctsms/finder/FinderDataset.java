@@ -194,6 +194,46 @@ final class FinderDataset {
 	static final long UNIT_KILOGRAM = 7061;
 	static final long BANK_ACCOUNT = 7081;
 	static final long PROPERTY_INPUT_FIELD_ID = 7091;
+	static final long COURSE_CATEGORY_HIDDEN = 802;
+	static final long MASS_MAIL_STATUS_SENDING = 5403;
+	static final long BANK_ACCOUNT_INACTIVE = 8276;
+	static final long PROPERTY_DEPARTMENT_ID = 8001;
+	static final long PROPERTY_INVENTORY_ID = 8002;
+	// the revisions of the code tables in the settings, and the ones before:
+	static final String ALPHA_ID_REVISION = "icd10gm2012_alphaid_edv_ascii_20110930";
+	static final String ALPHA_ID_REVISION_OLD = "icd10gm2011_alphaid_edv_ascii_20100930";
+	static final String ICD_REVISION = "icd10gm2012";
+	static final String ICD_REVISION_OLD = "icd10gm2011";
+	static final String OPS_CODE_REVISION = "ops2011alpha_edv_ascii_20111031";
+	static final String OPS_CODE_REVISION_OLD = "ops2010alpha_edv_ascii_20101031";
+	static final String OPS_REVISION = "ops2011";
+	static final String OPS_REVISION_OLD = "ops2010";
+	static final String ASP_REVISION = "asp_register_20181005";
+	static final String ASP_REVISION_OLD = "asp_register_20171005";
+	static final long ALPHA_ID_CHOLERA = 8011;
+	static final long ASP_ASPIRIN = 8021;
+	static final long SUBSTANCE_ACETYLSALICYLIC_ACID = 8031;
+	static final long SUBSTANCE_PARACETAMOL = 8032;
+	static final long DIAGNOSIS_BERTA = 8111;
+	static final long DIAGNOSIS_BERTA_NO_START = 8113;
+	static final long PROCEDURE_BERTA = 8121;
+	static final long ADDRESS_TYPE_HOME = 8201;
+	static final long ADDRESS_TYPE_STABLE = 8203;
+	static final long CONTACT_DETAIL_TYPE_EMAIL = 8211;
+	static final long CONTACT_DETAIL_TYPE_PHONE = 8212;
+	static final long CONTACT_DETAIL_TYPE_CHIP = 8213;
+	static final long HYPERLINK_CATEGORY_HIDDEN = 8225;
+	static final long INVENTORY_TAG_SERIAL = 8231;
+	static final long INVENTORY_TAG_HIDDEN = 8233;
+	static final long LECTURER_COMPETENCE_VISIBLE = 804;
+	static final long LECTURER_COMPETENCE_HIDDEN = 8241;
+	static final long MAINTENANCE_TYPE_HIDDEN = 6141;
+	static final long MASS_MAIL_TYPE_HIDDEN = 5401;
+	static final long MASS_MAIL_STATUS_DRAFT = 4703;
+	static final long CV_SECTION_HIDDEN = 8243;
+	static final long JOB_TYPE_HIDDEN = 5503;
+	static final long JOURNAL_CATEGORY_HIDDEN = 5012;
+	static final long PASSWORD_LAST = 162;
 	static final long PROPERTY_PROBAND_ID = 701;
 	static final long PROPERTY_PROBAND_PERSON = 702;
 	static final long PROPERTY_PROBAND_DEPARTMENT = 703;
@@ -284,6 +324,21 @@ final class FinderDataset {
 		insertInquiryFields(db);
 		insertInquiriesOfTrial3(db);
 		insertMoneyTransfersWithoutTrial(db);
+		insertIcdCodes(db);
+		insertOpsCodes(db);
+		insertAsps(db);
+		insertMedicalHistory(db);
+		insertAddressTypes(db);
+		insertHyperlinks(db);
+		insertInventoryTags(db);
+		insertOtherTypes(db);
+		insertCvPositions(db);
+		insertCountriesAndBanks(db);
+		insertHolidays(db);
+		insertPermissions(db);
+		insertPasswordCredentials(db);
+		insertUserSettings(db);
+		insertEcrfCharts(db);
 	}
 
 	private static void insertUsers(FinderDatasetWriter db) throws Exception {
@@ -537,7 +592,7 @@ final class FinderDataset {
 	}
 
 	private static void insertJournal(FinderDatasetWriter db) throws Exception {
-		db.insert("journal_category", 807, "module", "TRIAL_JOURNAL", "color", "WHITE", "visible", true);
+		db.insert("journal_category", 807, "module", "TRIAL_JOURNAL", "color", "WHITE", "visible", true, "preset", true);
 		for (int i = 0; i < 5; i++) {
 			db.insert("journal_entry", 871 + i, "title", "entry " + i, "category_fk", 807, "trial_fk", TRIAL_1, "modified_user_fk", USER_A);
 		}
@@ -926,8 +981,8 @@ final class FinderDataset {
 		insertVisitScheduleItem(db, ITEM_TRIAL_2, TRIAL_2, null, VISIT_TRIAL_2, null, "STATIC", "start", Timestamp.valueOf("2026-06-13 08:00:00"), "stop",
 				Timestamp.valueOf("2026-06-14 08:00:00"), "internal", true);
 		insertVisitScheduleItem(db, ITEM_DURATION_TRIAL_2, TRIAL_2, 404l, VISIT_TRIAL_2, "visit", "TAG_DURATION", "start_tag_fk", TAG_START_TRIAL_2, "duration", 3600, "notify", true);
-		db.insert("mass_mail_type", 4702);
-		db.insert("mass_mail_status_type", 4703, "color", "WHITE");
+		db.insert("mass_mail_type", 4702, "visible", true);
+		db.insert("mass_mail_status_type", MASS_MAIL_STATUS_DRAFT, "color", "WHITE", "initial", true);
 		db.insert("mass_mail", MASS_MAIL_1, "trial_fk", TRIAL_1, "department_fk", DEPARTMENT_A, "type_fk", 4702, "status_fk", 4703, "locale", "en", "modified_user_fk", USER_A);
 		db.link("mass_mail_visit_schedule_item", "mass_mails_fk", MASS_MAIL_1, "visit_schedule_items_fk", ITEM_STATIC_GROUP_B);
 		db.link("mass_mail_visit_schedule_item", "mass_mails_fk", MASS_MAIL_1, "visit_schedule_items_fk", ITEM_DURATION);
@@ -947,7 +1002,7 @@ final class FinderDataset {
 				303, "survey_status_fk", 304, "modified_user_fk", USER_A);
 		db.insert("course", COURSE_B, "name", "course of site B", "stop", Date.valueOf("2020-01-31"), "department_fk", DEPARTMENT_B, "category_fk", 802, "modified_user_fk", USER_A);
 		db.insert("inventory_category", 5004, "color", "WHITE");
-		db.insert("inventory", INVENTORY_1, "department_fk", DEPARTMENT_A, "category_fk", 5004, "modified_user_fk", USER_A);
+		db.insert("inventory", INVENTORY_1, "department_fk", DEPARTMENT_A, "category_fk", 5004, "parent_fk", INVENTORY_ROOM, "owner_fk", STAFF_1, "modified_user_fk", USER_A);
 		db.insert("inventory", INVENTORY_B, "department_fk", DEPARTMENT_B, "category_fk", 5004, "modified_user_fk", USER_A);
 		for (DBModule module : DBModule.values()) {
 			db.insert("criteria", getCriteriaId(module), "module", module.name(), "modified_user_fk", USER_A);
@@ -1002,8 +1057,8 @@ final class FinderDataset {
 	}
 
 	private static void insertFiles(FinderDatasetWriter db) throws Exception {
-		db.insert("mime_type", 5201, "mime_type", "application/pdf", "module", "TRIAL_DOCUMENT");
-		db.insert("mime_type", 5202, "mime_type", "image/png", "module", "TRIAL_DOCUMENT", "image", true);
+		db.insert("mime_type", 5201, "mime_type", "application/pdf", "module", "TRIAL_DOCUMENT", "file_name_extensions", "*.pdf");
+		db.insert("mime_type", 5202, "mime_type", "image/png", "module", "TRIAL_DOCUMENT", "image", true, "file_name_extensions", "*.png");
 		// titles that sort otherwise than the ids:
 		insertFile(db, 5211, "TRIAL_DOCUMENT", "trial_fk", TRIAL_2, "/", "x", USER_B, "active", true, "all_departments", true, "public_file", true, "size", 10);
 		insertFile(db, FILE_PLAN, "TRIAL_DOCUMENT", "trial_fk", TRIAL_2, "/plan/", "c", USER_B, "active", true, "content_type_fk", 5202, "size", 20, "data", new byte[] { 1, 2, 3 });
@@ -1057,6 +1112,8 @@ final class FinderDataset {
 		insertNotificationRecipient(db, 5325, 5313, STAFF_1, "sent", true);
 		insertNotificationRecipient(db, 5326, 5314, STAFF_1);
 		insertNotificationRecipient(db, 5327, 5315, STAFF_2, "dropped", true);
+		insertNotificationRecipient(db, 8381, 5315, STAFF_3, "times_processed", 9);
+		insertNotificationRecipient(db, 8382, 5315, STAFF_ORGANISATION, "times_processed", 10);
 	}
 
 	private static void insertNotification(FinderDatasetWriter db, long id, long typeId, String date, String subject, Object... values) throws Exception {
@@ -1101,7 +1158,7 @@ final class FinderDataset {
 	}
 
 	private static void insertJobs(FinderDatasetWriter db) throws Exception {
-		db.insert("job_type", JOB_TYPE_TRIAL_DAILY, "module", "TRIAL_JOB", "daily", true);
+		db.insert("job_type", JOB_TYPE_TRIAL_DAILY, "module", "TRIAL_JOB", "daily", true, "visible", true);
 		db.insert("job_type", JOB_TYPE_TRIAL_MONTHLY, "module", "TRIAL_JOB", "monthly", true);
 		db.insert("job_type", 5503, "module", "PROBAND_JOB", "weekly", true);
 		db.insert("job_type", 5504, "module", "INPUT_FIELD_JOB", "frequent", true);
@@ -1190,11 +1247,11 @@ final class FinderDataset {
 	}
 
 	private static void insertInventory(FinderDatasetWriter db) throws Exception {
-		db.insert("inventory_category", INVENTORY_CATEGORY_ROOM, "color", "WHITE", "relevant_for_course_appointments", true, "relevant_for_trial_appointments", true,
+		db.insert("inventory_category", INVENTORY_CATEGORY_ROOM, "color", "WHITE", "visible", true, "relevant_for_course_appointments", true, "relevant_for_trial_appointments", true,
 				"relevant_for_proband_appointments", true);
 		db.insert("inventory_category", INVENTORY_CATEGORY_DEVICE, "color", "WHITE", "relevant_for_course_appointments", true);
 		db.insert("inventory", INVENTORY_ROOM, "bookable", true, "department_fk", DEPARTMENT_A, "category_fk", INVENTORY_CATEGORY_ROOM, "modified_user_fk", USER_A);
-		db.insert("inventory", INVENTORY_DEVICE, "bookable", true, "department_fk", DEPARTMENT_B, "category_fk", INVENTORY_CATEGORY_DEVICE, "modified_user_fk", USER_A);
+		db.insert("inventory", INVENTORY_DEVICE, "bookable", true, "parent_fk", INVENTORY_ROOM, "owner_fk", STAFF_ORGANISATION, "department_fk", DEPARTMENT_B, "category_fk", INVENTORY_CATEGORY_DEVICE, "modified_user_fk", USER_A);
 	}
 
 	private static Timestamp getOptionalTimestamp(String date) {
@@ -1211,7 +1268,7 @@ final class FinderDataset {
 		insertStatusEntry(db, "staff_status_entry", 6032, "staff_fk", STAFF_2, 6022, "2026-06-18", null);
 		insertStatusEntry(db, "staff_status_entry", 6033, "staff_fk", STAFF_3, STAFF_STATUS_ACTIVE, "2026-06-01", null);
 		insertStatusEntry(db, "staff_status_entry", 6034, "staff_fk", STAFF_3, 6021, "2026-06-14", "2026-06-25");
-		db.insert("inventory_status_type", 6051, "inventory_active", true);
+		db.insert("inventory_status_type", 6051, "inventory_active", true, "visible", true);
 		db.insert("inventory_status_type", INVENTORY_STATUS_INACTIVE);
 		db.insert("inventory_status_type", 6053, "hide_availability", true);
 		insertStatusEntry(db, "inventory_status_entry", 6061, "inventory_fk", INVENTORY_ROOM, 6052, "2026-06-12", "2026-06-16", "originator_fk", STAFF_1, "addressee_fk", STAFF_2);
@@ -1295,14 +1352,14 @@ final class FinderDataset {
 	private static void insertCourseParticipations(FinderDatasetWriter db) throws Exception {
 		insertCriterionProperty(db, PROPERTY_COURSE_ID, "COURSE_DB", "course.id", "LONG");
 		insertCriterionProperty(db, PROPERTY_COURSE_CATEGORY, "COURSE_DB", "course.category.id", "LONG");
-		db.insert("course_category", COURSE_CATEGORY_EXPIRING, "color", "WHITE");
+		db.insert("course_category", COURSE_CATEGORY_EXPIRING, "color", "WHITE", "visible", true);
 		// a renewal that is renewed by its preceding course again, by mistake:
 		linkCourseRenewals(db, COURSE_RENEWAL, COURSE_RENEWED);
 		linkCourseRenewals(db, COURSE_RENEWED, COURSE_RENEWAL, 835, 836, COURSE_SELF_REGISTRATION, 841, 842);
 		linkCourseRenewals(db, COURSE_EXPIRING_RENEWED, COURSE_SELF_REGISTRATION);
-		db.insert("course_participation_status_type", PARTICIPATION_REGISTERED, "color", "WHITE", "admin_initial", true, "relevant_for_course_appointments", true);
+		db.insert("course_participation_status_type", PARTICIPATION_REGISTERED, "color", "WHITE", "user_self_registration_initial", true, "admin_initial", true, "relevant_for_course_appointments", true);
 		db.insert("course_participation_status_type", PARTICIPATION_PASSED, "color", "WHITE", "pass", true, "relevant_for_course_appointments", true);
-		db.insert("course_participation_status_type", PARTICIPATION_CANCELLED, "color", "WHITE", "cancel", true);
+		db.insert("course_participation_status_type", PARTICIPATION_CANCELLED, "color", "WHITE", "admin_self_registration_initial", true, "user_initial", true, "cancel", true);
 		db.insert("cv_section", CV_SECTION, "position", 1, "visible", true);
 		db.insert("cv_section", 6172, "position", 2, "visible", true);
 		db.insert("training_record_section", TRAINING_RECORD_SECTION, "position", 1, "visible", true);
@@ -1418,6 +1475,344 @@ final class FinderDataset {
 
 	private static void insertDiagnosis(FinderDatasetWriter db, long id, Timestamp start, Timestamp stop) throws Exception {
 		db.insert("diagnosis", id, "start", start, "stop", stop, "proband_fk", PROBAND_ANNA, "code_fk", 805, "modified_user_fk", USER_A);
+	}
+
+	/**
+	 * Alpha ids with the revision of the settings, some of them without a primary code or not valid, and one of the revision before.
+	 */
+	private static void insertIcdCodes(FinderDatasetWriter db) throws Exception {
+		insertIcdSyst(db, 8061, ICD_REVISION);
+		insertIcdSyst(db, 8062, ICD_REVISION_OLD);
+		insertRubric(db, "icd_syst_block", 8063, "icd_syst_fk", 8061, "A00-A09", "Intestinal infections", false);
+		insertRubric(db, "icd_syst_block", 8064, "icd_syst_fk", 8061, "B00-B09", "Viral infections", true);
+		// the same label again, and none:
+		insertRubric(db, "icd_syst_block", 8065, "icd_syst_fk", 8062, "A00-A09", "Intestinal infections", false);
+		insertRubric(db, "icd_syst_block", 8066, "icd_syst_fk", 8062, "C00-C09", "", false);
+		insertRubric(db, "icd_syst_category", 8067, "icd_syst_fk", 8061, "A00", "Cholera", false);
+		insertRubric(db, "icd_syst_category", 8068, "icd_syst_fk", 8061, "A00.0", "Classical cholera", true);
+		insertRubric(db, "icd_syst_category", 8069, "icd_syst_fk", 8062, "A00.0", "Classical cholera", true);
+		insertRubric(db, "icd_syst_category", 8070, "icd_syst_fk", 8062, "B00", "", true);
+		insertAlphaId(db, ALPHA_ID_CHOLERA, 8061, ALPHA_ID_REVISION, "A00.0", "Cholera", true);
+		insertAlphaId(db, 8012, 8061, ALPHA_ID_REVISION, "A00.1", "Acute cholera", true);
+		insertAlphaId(db, 8013, 8061, ALPHA_ID_REVISION, "A01.0", "Typhoid fever", true);
+		insertAlphaId(db, 8014, 8061, ALPHA_ID_REVISION, "A01.0", "Typhoid fever", true);
+		insertAlphaId(db, 8015, 8061, ALPHA_ID_REVISION, "A00.9", "Cholera, not valid", false);
+		insertAlphaId(db, 8016, 8061, ALPHA_ID_REVISION, null, "Cholera, no code", true);
+		insertAlphaId(db, 8017, 8061, ALPHA_ID_REVISION, "", "Cholera, empty code", true);
+		insertAlphaId(db, 8018, 8062, ALPHA_ID_REVISION_OLD, "A00.0", "Cholera, old", true);
+	}
+
+	private static void insertIcdSyst(FinderDatasetWriter db, long id, String revision) throws Exception {
+		db.insert("icd_syst", id, "revision", revision, "hash", id);
+	}
+
+	private static void insertRubric(FinderDatasetWriter db, String table, long id, String systColumn, long systId, String code, String label, boolean last) throws Exception {
+		db.insert(table, id, systColumn, systId, "code", code, "preferred_rubric_label", label, "last", last);
+	}
+
+	private static void insertAlphaId(FinderDatasetWriter db, long id, long systId, String revision, String code, String text, boolean valid) throws Exception {
+		db.insert("alpha_id", id, "systematics_fk", systId, "revision", revision, "primary_code", code, "text", text, "valid", valid, "hash", id);
+	}
+
+	private static void insertOpsCodes(FinderDatasetWriter db) throws Exception {
+		db.insert("ops_syst", 8081, "revision", OPS_REVISION, "hash", 8081);
+		db.insert("ops_syst", 8082, "revision", OPS_REVISION_OLD, "hash", 8082);
+		insertRubric(db, "ops_syst_block", 8083, "ops_syst_fk", 8081, "5-42...5-54", "Surgery of the digestive tract", false);
+		insertRubric(db, "ops_syst_block", 8084, "ops_syst_fk", 8081, "1-63...1-65", "Endoscopy", true);
+		insertRubric(db, "ops_syst_block", 8085, "ops_syst_fk", 8082, "1-63...1-65", "Endoscopy", true);
+		insertRubric(db, "ops_syst_block", 8086, "ops_syst_fk", 8082, "1-70...1-79", "", true);
+		insertRubric(db, "ops_syst_category", 8087, "ops_syst_fk", 8081, "5-470", "Appendectomy", false);
+		insertRubric(db, "ops_syst_category", 8088, "ops_syst_fk", 8081, "5-470.0", "Open appendectomy", true);
+		insertRubric(db, "ops_syst_category", 8089, "ops_syst_fk", 8082, "5-470.0", "Open appendectomy", true);
+		insertRubric(db, "ops_syst_category", 8090, "ops_syst_fk", 8082, "1-632", "", true);
+		insertOpsCode(db, 8071, 8081, OPS_CODE_REVISION, "5-470.0", "Open appendectomy");
+		insertOpsCode(db, 8072, 8081, OPS_CODE_REVISION, "5-470.1", "Laparoscopic appendectomy");
+		insertOpsCode(db, 8073, 8081, OPS_CODE_REVISION, "1-632", "Gastroscopy");
+		insertOpsCode(db, 8074, 8081, OPS_CODE_REVISION, "1-632", "Gastroscopy");
+		insertOpsCode(db, 8075, 8081, OPS_CODE_REVISION, null, "Appendectomy, no code");
+		insertOpsCode(db, 8076, 8081, OPS_CODE_REVISION, "", "Appendectomy, empty code");
+		insertOpsCode(db, 8077, 8082, OPS_CODE_REVISION_OLD, "5-470.0", "Appendectomy, old");
+	}
+
+	private static void insertOpsCode(FinderDatasetWriter db, long id, long systId, String revision, String code, String text) throws Exception {
+		db.insert("ops_code", id, "systematics_fk", systId, "revision", revision, "type", "SINGLE_KEY", "first_code", code, "text", text, "hash", id);
+	}
+
+	/**
+	 * Products with substances and ATC codes. Water has neither, and one product is of the revision before.
+	 */
+	private static void insertAsps(FinderDatasetWriter db) throws Exception {
+		insertSubstance(db, SUBSTANCE_ACETYLSALICYLIC_ACID, "Acetylsalicylic acid", ASP_REVISION);
+		insertSubstance(db, SUBSTANCE_PARACETAMOL, "Paracetamol", ASP_REVISION);
+		insertSubstance(db, 8033, "Caffeine", ASP_REVISION);
+		insertSubstance(db, 8034, "Substance without product", ASP_REVISION);
+		insertSubstance(db, 8035, "Acetylsalicylic acid", ASP_REVISION_OLD);
+		insertAsp(db, ASP_ASPIRIN, "Aspirin", "1-100", ASP_REVISION, SUBSTANCE_ACETYLSALICYLIC_ACID);
+		insertAsp(db, 8022, "Thomapyrin", "1-200", ASP_REVISION, SUBSTANCE_ACETYLSALICYLIC_ACID, SUBSTANCE_PARACETAMOL, 8033);
+		insertAsp(db, 8023, "Mexalen", "1-300", ASP_REVISION, SUBSTANCE_PARACETAMOL);
+		insertAsp(db, 8024, "Water", "1-400", ASP_REVISION);
+		insertAsp(db, 8025, "Aspirin old", "1-500", ASP_REVISION_OLD, 8035);
+		insertAtcCode(db, 8041, ASP_ASPIRIN, "N02BA01", ASP_REVISION);
+		insertAtcCode(db, 8042, ASP_ASPIRIN, "B01AC06", ASP_REVISION);
+		insertAtcCode(db, 8043, 8022, "N02BA51", ASP_REVISION);
+		insertAtcCode(db, 8044, 8022, "N02BA01", ASP_REVISION);
+		insertAtcCode(db, 8045, 8023, "N02BE01", ASP_REVISION);
+		insertAtcCode(db, 8046, 8023, "", ASP_REVISION);
+		insertAtcCode(db, 8047, 8025, "N02BA99", ASP_REVISION_OLD);
+	}
+
+	private static void insertSubstance(FinderDatasetWriter db, long id, String name, String revision) throws Exception {
+		db.insert("asp_substance", id, "name", name, "revision", revision);
+	}
+
+	private static void insertAsp(FinderDatasetWriter db, long id, String name, String registrationNumber, String revision, long... substanceIds) throws Exception {
+		db.insert("asp", id, "name", name, "registration_number", registrationNumber, "revision", revision);
+		for (long substanceId : substanceIds) {
+			db.link("asp_ingredient", "asps_fk", id, "substances_fk", substanceId);
+		}
+	}
+
+	private static void insertAtcCode(FinderDatasetWriter db, long id, long aspId, String code, String revision) throws Exception {
+		db.insert("asp_atc_code", id, "asp_fk", aspId, "code", code, "revision", revision);
+	}
+
+	/**
+	 * Diagnoses, procedures and medications of Berta, and a few of others. The diagnoses of Anna are in insertAppointments.
+	 */
+	private static void insertMedicalHistory(FinderDatasetWriter db) throws Exception {
+		insertHistory(db, "diagnosis", DIAGNOSIS_BERTA, PROBAND_BERTA, "2026-06-12", "2026-06-16", "code_fk", ALPHA_ID_CHOLERA);
+		insertHistory(db, "diagnosis", 8112, PROBAND_BERTA, "2026-06-14", null, "code_fk", 8013);
+		insertHistory(db, "diagnosis", DIAGNOSIS_BERTA_NO_START, PROBAND_BERTA, null, null, "code_fk", ALPHA_ID_CHOLERA);
+		insertHistory(db, "diagnosis", 8114, PROBAND_CARL, null, null, "code_fk", 8018);
+		insertHistory(db, "procedure", PROCEDURE_BERTA, PROBAND_BERTA, "2026-06-12", "2026-06-16", "code_fk", 8071);
+		insertHistory(db, "procedure", 8122, PROBAND_BERTA, "2026-06-14", null, "code_fk", 8073);
+		insertHistory(db, "procedure", 8123, PROBAND_BERTA, null, null, "code_fk", 8071);
+		insertHistory(db, "procedure", 8124, PROBAND_CARL, null, null, "code_fk", 8077);
+		insertHistory(db, "medication", 8131, PROBAND_BERTA, "2026-06-12", "2026-06-16", "asp_fk", ASP_ASPIRIN, "dose_unit", "mg");
+		insertHistory(db, "medication", 8132, PROBAND_BERTA, "2026-06-14", null, "dose_unit", "Mg/ml");
+		insertHistory(db, "medication", 8133, PROBAND_BERTA, "2026-06-12", "2026-06-16", "diagnosis_fk", DIAGNOSIS_BERTA, "asp_fk", ASP_ASPIRIN, "dose_unit", "mg");
+		insertHistory(db, "medication", 8134, PROBAND_BERTA, "2026-06-12", null, "procedure_fk", PROCEDURE_BERTA, "asp_fk", 8023, "dose_unit", "drops");
+		insertHistory(db, "medication", 8135, PROBAND_BERTA, null, null, "dose_unit", "");
+		insertHistory(db, "medication", 8136, PROBAND_CARL, null, null, "asp_fk", 8025);
+		linkMedicationSubstances(db, 8131, SUBSTANCE_ACETYLSALICYLIC_ACID);
+		linkMedicationSubstances(db, 8132, SUBSTANCE_ACETYLSALICYLIC_ACID, SUBSTANCE_PARACETAMOL);
+		linkMedicationSubstances(db, 8135, SUBSTANCE_PARACETAMOL);
+		linkMedicationSubstances(db, 8136, 8035);
+	}
+
+	private static void insertHistory(FinderDatasetWriter db, String table, long id, long probandId, String start, String stop, Object... values) throws Exception {
+		db.insert(table, id, append(values, "proband_fk", probandId, "start", getOptionalTimestamp(start), "stop", getOptionalTimestamp(stop), "modified_user_fk", USER_A));
+	}
+
+	private static void linkMedicationSubstances(FinderDatasetWriter db, long medicationId, long... substanceIds) throws Exception {
+		for (long substanceId : substanceIds) {
+			db.link("medication_ingredient", "medications_fk", medicationId, "substances_fk", substanceId);
+		}
+	}
+
+	private static void insertAddressTypes(FinderDatasetWriter db) throws Exception {
+		db.insert("address_type", ADDRESS_TYPE_HOME, "staff", true, "proband", true);
+		db.insert("address_type", 8202, "staff", true);
+		db.insert("address_type", ADDRESS_TYPE_STABLE, "animal", true);
+		db.insert("contact_detail_type", CONTACT_DETAIL_TYPE_EMAIL, "staff", true, "proband", true, "email", true);
+		db.insert("contact_detail_type", CONTACT_DETAIL_TYPE_PHONE, "staff", true, "phone", true);
+		db.insert("contact_detail_type", CONTACT_DETAIL_TYPE_CHIP, "animal", true);
+	}
+
+	private static void insertHyperlinks(FinderDatasetWriter db) throws Exception {
+		db.insert("hyperlink_category", 8221, "module", "TRIAL_HYPERLINK", "visible", true);
+		db.insert("hyperlink_category", 8222, "module", "INVENTORY_HYPERLINK", "visible", true);
+		db.insert("hyperlink_category", 8223, "module", "STAFF_HYPERLINK", "visible", true);
+		db.insert("hyperlink_category", 8224, "module", "COURSE_HYPERLINK", "visible", true);
+		db.insert("hyperlink_category", HYPERLINK_CATEGORY_HIDDEN, "module", "TRIAL_HYPERLINK");
+		// titles that sort otherwise than the ids:
+		insertHyperlink(db, 8141, 8221, "trial_fk", TRIAL_1, "e", USER_B, "active", true, "all_departments", true);
+		insertHyperlink(db, 8142, 8221, "trial_fk", TRIAL_1, "d", USER_B, "active", true);
+		insertHyperlink(db, 8143, 8221, "trial_fk", TRIAL_1, "c", USER_B, "active", true);
+		insertHyperlink(db, 8144, HYPERLINK_CATEGORY_HIDDEN, "trial_fk", TRIAL_1, "b", USER_A);
+		insertHyperlink(db, 8145, 8221, "trial_fk", TRIAL_2, "a", USER_B);
+		insertHyperlink(db, 8146, 8222, "inventory_fk", INVENTORY_1, "f", USER_B, "active", true, "all_departments", true);
+		insertHyperlink(db, 8147, 8223, "staff_fk", STAFF_1, "g", USER_B, "active", true, "all_departments", true);
+		insertHyperlink(db, 8148, 8224, "course_fk", COURSE_1, "h", USER_B, "active", true, "all_departments", true);
+		db.link("hyperlink_department", "hyperlinks_fk", 8142, "departments_fk", DEPARTMENT_A);
+		db.link("hyperlink_department", "hyperlinks_fk", 8143, "departments_fk", DEPARTMENT_B);
+	}
+
+	private static void insertHyperlink(FinderDatasetWriter db, long id, long categoryId, String column, long entityId, String title, long userId, Object... values) throws Exception {
+		db.insert("hyperlink", id, append(values, "category_fk", categoryId, column, entityId, "title", title, "modified_user_fk", userId));
+	}
+
+	private static void insertInventoryTags(FinderDatasetWriter db) throws Exception {
+		db.insert("inventory_tag", INVENTORY_TAG_SERIAL, "visible", true, "excel", true);
+		db.insert("inventory_tag", 8232, "visible", true);
+		db.insert("inventory_tag", INVENTORY_TAG_HIDDEN, "excel", true);
+		insertInventoryTagValue(db, 8234, INVENTORY_ROOM, INVENTORY_TAG_SERIAL, "c");
+		insertInventoryTagValue(db, 8235, INVENTORY_ROOM, 8232, "a");
+		insertInventoryTagValue(db, 8236, INVENTORY_1, INVENTORY_TAG_SERIAL, "b");
+	}
+
+	private static void insertInventoryTagValue(FinderDatasetWriter db, long id, long inventoryId, long tagId, String value) throws Exception {
+		db.insert("inventory_tag_value", id, "inventory_fk", inventoryId, "tag_fk", tagId, "value", value, "modified_user_fk", USER_A);
+	}
+
+	/**
+	 * More rows of the tables of types, whose other rows are with the entities that use them.
+	 */
+	private static void insertOtherTypes(FinderDatasetWriter db) throws Exception {
+		insertCriterionProperty(db, PROPERTY_DEPARTMENT_ID, "DEPARTMENT_DB", "department.id", "LONG");
+		insertCriterionProperty(db, PROPERTY_INVENTORY_ID, "INVENTORY_DB", "inventory.id", "LONG");
+		// for the tests of their DAOs:
+		insertCriterionProperty(db, 8003, "STAFF_DB", "staff.id", "LONG");
+		insertCriterionProperty(db, 8004, "TRIAL_DB", "trial.id", "LONG");
+		insertCriterionProperty(db, 8005, "USER_DB", "user.id", "LONG");
+		db.insert("lecturer_competence", LECTURER_COMPETENCE_HIDDEN);
+		insertLecturer(db, 8245, COURSE_B, STAFF_3, LECTURER_COMPETENCE_HIDDEN);
+		insertLecturer(db, 8246, COURSE_B, STAFF_ORGANISATION, LECTURER_COMPETENCE_VISIBLE);
+		db.insert("maintenance_type", 8242, "visible", true);
+		db.insert("cv_section", CV_SECTION_HIDDEN, "position", 0);
+		db.insert("job_type", 8244, "module", "TRIAL_JOB", "visible", true, "trial_fk", TRIAL_2);
+		linkMassMailStatusTransition(db, MASS_MAIL_STATUS_DRAFT, 5403);
+		linkMassMailStatusTransition(db, MASS_MAIL_STATUS_DRAFT, MASS_MAIL_STATUS_DRAFT);
+		linkMassMailStatusTransition(db, MASS_MAIL_STATUS_DRAFT, 5402);
+		linkParticipationTransition(db, "admin", PARTICIPATION_REGISTERED, PARTICIPATION_PASSED, PARTICIPATION_REGISTERED, PARTICIPATION_CANCELLED);
+		linkParticipationTransition(db, "admin_self_registration", PARTICIPATION_REGISTERED, PARTICIPATION_PASSED, PARTICIPATION_REGISTERED);
+		linkParticipationTransition(db, "user", PARTICIPATION_REGISTERED, PARTICIPATION_REGISTERED);
+		linkParticipationTransition(db, "user_self_registration", PARTICIPATION_REGISTERED, PARTICIPATION_CANCELLED, PARTICIPATION_REGISTERED);
+	}
+
+	private static void insertLecturer(FinderDatasetWriter db, long id, long courseId, long staffId, long competenceId) throws Exception {
+		db.insert("lecturer", id, "course_fk", courseId, "staff_fk", staffId, "competence_fk", competenceId, "modified_user_fk", USER_A);
+	}
+
+	private static void linkMassMailStatusTransition(FinderDatasetWriter db, long statusTypeId, long transitionId) throws Exception {
+		db.link("mass_mail_status_transition", "mass_mail_status_types_fk", statusTypeId, "transitions_fk", transitionId);
+	}
+
+	private static void linkParticipationTransition(FinderDatasetWriter db, String kind, long statusTypeId, long... transitionIds) throws Exception {
+		for (long transitionId : transitionIds) {
+			db.link("course_participation_" + kind + "_transition", "course_participation_status_types_fk", statusTypeId, kind + "_transitions_fk", transitionId);
+		}
+	}
+
+	private static void insertCvPositions(FinderDatasetWriter db) throws Exception {
+		// titles that sort otherwise than the ids:
+		insertCvPosition(db, 8251, STAFF_1, CV_SECTION, STAFF_ORGANISATION, "c", true);
+		insertCvPosition(db, 8252, STAFF_1, CV_SECTION, null, "b", false);
+		insertCvPosition(db, 8253, STAFF_1, 6172, STAFF_ORGANISATION, "a", true);
+		insertCvPosition(db, 8254, STAFF_2, CV_SECTION, STAFF_ORGANISATION, "d", true);
+	}
+
+	private static void insertCvPosition(FinderDatasetWriter db, long id, long staffId, long sectionId, Long institutionId, String title, boolean showCv) throws Exception {
+		db.insert("cv_position", id, "staff_fk", staffId, "section_fk", sectionId, "institution_fk", institutionId, "title", title, "show_cv", showCv, "modified_user_fk", USER_A);
+	}
+
+	private static void insertCountriesAndBanks(FinderDatasetWriter db) throws Exception {
+		db.insert("country", 8261, "country_name", "GREECE", "country_code", "GR");
+		db.insert("country", 8262, "country_name", "GERMANY", "country_code", "DE");
+		db.insert("country", 8263, "country_name", "AUSTRIA", "country_code", "AT");
+		db.insert("country", 8264, "country_name", "", "country_code", "XX");
+		insertBank(db, 8271, "Savings bank", "20111", "GIBAATWW");
+		insertBank(db, 8272, "Savings bank", "20222", "SPKDAT21");
+		insertBank(db, 8273, "Bank of Austria", "12000", "BKAUATWW");
+		insertBank(db, 8274, "Farmers bank", "12000", null);
+		insertBank(db, 8275, "", "", "");
+		db.insert("bank_account", BANK_ACCOUNT_INACTIVE, "proband_fk", PROBAND_CARL, "modified_user_fk", USER_A);
+		db.insert("bank_account", 8277, "na", true, "proband_fk", PROBAND_BERTA, "modified_user_fk", USER_A);
+		db.insert("bank_account", 8278, "active", true, "na", true, "proband_fk", PROBAND_BERTA, "modified_user_fk", USER_A);
+	}
+
+	private static void insertBank(FinderDatasetWriter db, long id, String name, String bankCodeNumber, String bic) throws Exception {
+		db.insert("bank_identification", id, "bank_name", name, "bank_code_number", bankCodeNumber, "bic", bic);
+	}
+
+	private static void insertHolidays(FinderDatasetWriter db) throws Exception {
+		db.insert("holiday", 8281, "base", "STATIC_DATE", "holiday", true, "active", true);
+		db.insert("holiday", 8282, "base", "EASTER_DATE", "holiday", true, "active", true);
+		db.insert("holiday", 8283, "base", "EASTER_DATE", "holiday", true);
+		db.insert("holiday", 8284, "base", "WEEKDAY", "weekday", "SUNDAY", "active", true);
+	}
+
+	/**
+	 * User B has the first two profiles, see insertUsers.
+	 */
+	private static void insertPermissions(FinderDatasetWriter db) throws Exception {
+		db.insert("user_permission_profile", 8291, "profile", "INVENTORY_VIEW_ALL_DEPARTMENTS", "user_fk", USER_B);
+		db.insert("permission", 8292, "service_method", "TrialService.getTrial");
+		db.insert("permission", 8293, "service_method", "TrialService.getTrial");
+		db.insert("permission", 8294, "service_method", "InventoryService.getInventory");
+		db.insert("permission", 8295, "service_method", "ToolsService.getVersion");
+		insertProfilePermission(db, 8296, 8292, "TRIAL_MASTER_TEAM_MEMBER", true);
+		insertProfilePermission(db, 8297, 8292, "COURSE_MASTER_LECTURER", true);
+		insertProfilePermission(db, 8298, 8293, "TRIAL_MASTER_ALL_DEPARTMENTS", true);
+		insertProfilePermission(db, 8299, 8293, "TRIAL_MASTER_TEAM_MEMBER", false);
+		insertProfilePermission(db, 8300, 8294, "INVENTORY_VIEW_ALL_DEPARTMENTS", true);
+	}
+
+	private static void insertProfilePermission(FinderDatasetWriter db, long id, long permissionId, String profile, boolean active) throws Exception {
+		db.insert("profile_permission", id, "permission_fk", permissionId, "profile", profile, "active", active);
+	}
+
+	private static void insertPasswordCredentials(FinderDatasetWriter db) throws Exception {
+		String[] tables = { "auth_token", "password_unlock" };
+		for (int i = 0; i < tables.length; i++) {
+			long id = 8301 + 10 * i;
+			db.insert(tables[i], id, "password_fk", PASSWORD_LAST, "created", Timestamp.valueOf("2026-04-03 08:00:00"));
+			db.insert(tables[i], id + 1, "password_fk", PASSWORD_LAST, "created", Timestamp.valueOf("2026-04-02 08:00:00"));
+			// at the same time as the first one:
+			db.insert(tables[i], id + 2, "password_fk", PASSWORD_LAST, "created", Timestamp.valueOf("2026-04-03 08:00:00"));
+			db.insert(tables[i], id + 3, "password_fk", 163, "created", Timestamp.valueOf("2026-04-04 08:00:00"));
+		}
+	}
+
+	private static void insertUserSettings(FinderDatasetWriter db) throws Exception {
+		insertTableColumn(db, 8321, USER_A, "trial_list", "name");
+		insertTableColumn(db, 8322, USER_A, "trial_list", "title");
+		insertTableColumn(db, 8323, USER_A, "course_list", "name");
+		insertTableColumn(db, 8324, USER_B, "trial_list", "name");
+		db.insert("announcement", 8331, "visible", true, "timestamp", Timestamp.valueOf("2026-06-01 08:00:00"));
+		db.insert("announcement", 8332, "visible", true, "timestamp", Timestamp.valueOf("2026-06-02 08:00:00"));
+		db.insert("announcement", 8333, "visible", true, "timestamp", Timestamp.valueOf("2026-06-02 08:00:00"));
+		db.insert("announcement", 8334, "timestamp", Timestamp.valueOf("2026-06-03 08:00:00"));
+		// labels that sort otherwise than the ids:
+		insertCriteria(db, 8341, "STAFF_DB", "c", "audit", true);
+		insertCriteria(db, 8342, "STAFF_DB", "b", "Audit 2", false);
+		insertCriteria(db, 8343, "STAFF_DB", "a", "audit", false);
+		insertCriteria(db, 8344, "STAFF_DB", "d", "", true);
+		insertCriteria(db, 8345, "USER_DB", "e", "logons", false);
+		insertRevision(db, 8351, "de", 1, null);
+		insertRevision(db, 8352, "de", 2, null);
+		insertRevision(db, 8353, "", 1, null);
+		insertRevision(db, 8354, "de", 1, DEPARTMENT_A);
+		insertRevision(db, 8355, "de", 2, DEPARTMENT_A);
+		insertRevision(db, 8356, "", 1, DEPARTMENT_A);
+		insertRevision(db, 8357, "fr", 1, DEPARTMENT_B);
+		db.insert("mime_type", 8361, "mime_type", "image/png", "module", "STAFF_IMAGE", "image", true, "file_name_extensions", "*.png");
+	}
+
+	private static void insertTableColumn(FinderDatasetWriter db, long id, long userId, String tableName, String columnName) throws Exception {
+		db.insert("data_table_column", id, "user_fk", userId, "table_name", tableName, "column_name", columnName);
+	}
+
+	private static void insertCriteria(FinderDatasetWriter db, long id, String module, String label, String category, boolean loadByDefault) throws Exception {
+		db.insert("criteria", id, "module", module, "label", label, "category", category, "load_by_default", loadByDefault, "modified_user_fk", USER_A);
+	}
+
+	/**
+	 * A bundle whose texts do not show in the other tests.
+	 */
+	private static void insertRevision(FinderDatasetWriter db, long id, String locale, long version, Long departmentId) throws Exception {
+		db.insert("bundle_text", id, "bundle", "CV_PDF_LABELS", "locale", locale, "text", "revision=" + id, "version", version, "department_fk", departmentId);
+	}
+
+	private static void insertEcrfCharts(FinderDatasetWriter db) throws Exception {
+		insertEcrfChart(db, 8371, TRIAL_1, 2);
+		insertEcrfChart(db, 8372, TRIAL_1, 1);
+		insertEcrfChart(db, 8373, TRIAL_1, 1);
+		insertEcrfChart(db, 8374, TRIAL_2, 3);
+	}
+
+	private static void insertEcrfChart(FinderDatasetWriter db, long id, long trialId, long position) throws Exception {
+		db.insert("ecrf_chart", id, "trial_fk", trialId, "position", position, "type", "LINE", "modified_user_fk", USER_A);
 	}
 
 	private FinderDataset() {

@@ -1,0 +1,33 @@
+== findAspAtcCodeCodes: prefix
+count: 2
+in this order: 'N02BA01' 'N02BA51'
+sql, executed 1x:
+  select distinct this_.CODE as y0_
+  from ASP_ATC_CODE this_
+  where this_.CODE ilike ? and not (this_.CODE=? or this_.CODE is null) and this_.REVISION=?
+  order by this_.CODE asc
+  limit ?
+  -- 'n02ba%', '', 'asp_register_20181005', 100
+
+== findAspAtcCodeCodes: no prefix
+count: 4
+in this order: 'B01AC06' 'N02BA01' 'N02BA51' 'N02BE01'
+sql, executed 1x:
+  select distinct this_.CODE as y0_
+  from ASP_ATC_CODE this_
+  where not (this_.CODE=? or this_.CODE is null) and not (this_.CODE=? or this_.CODE is null) and this_.REVISION=?
+  order by this_.CODE asc
+  limit ?
+  -- '', '', 'asp_register_20181005', 100
+
+== findAspAtcCodeCodes: no prefix, limit 1
+count: 1
+in this order: 'B01AC06'
+sql, executed 1x:
+  select distinct this_.CODE as y0_
+  from ASP_ATC_CODE this_
+  where not (this_.CODE=? or this_.CODE is null) and not (this_.CODE=? or this_.CODE is null) and this_.REVISION=?
+  order by this_.CODE asc
+  limit ?
+  -- '', '', 'asp_register_20181005', 1
+
