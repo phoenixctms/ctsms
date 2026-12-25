@@ -79,7 +79,7 @@ public class DepartmentFiles {
 			}
 			names.append(settingsIt.next());
 		}
-		throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_FILE_IN_USE, reference, names.toString());
+		throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_FILE_IN_USE, reference.substring(REFERENCE_PREFIX.length()), names.toString());
 	}
 
 	private static FileDao getFileDao() {

@@ -50,8 +50,8 @@ public class ProbandLetterPDFBlock {
 	protected String getBodyGenderSpecificSalutation(Long departmentId) {
 		if (address != null) {
 			return CommonUtil.getGenderSpecificSalutation(address.getProband(),
-					L10nUtil.getReimbursementsPDFLabel(Locales.PROBAND_LETTER_PDF, departmentId, ReimbursementsPDFLabelCodes.BODY_MALE_SALUTATION, PDFUtil.DEFAULT_LABEL),
-					L10nUtil.getReimbursementsPDFLabel(Locales.PROBAND_LETTER_PDF, departmentId, ReimbursementsPDFLabelCodes.BODY_FEMALE_SALUTATION, PDFUtil.DEFAULT_LABEL));
+					L10nUtil.getProbandLetterPDFLabel(Locales.PROBAND_LETTER_PDF, departmentId, ProbandLetterPDFLabelCodes.BODY_MALE_SALUTATION, PDFUtil.DEFAULT_LABEL),
+					L10nUtil.getProbandLetterPDFLabel(Locales.PROBAND_LETTER_PDF, departmentId, ProbandLetterPDFLabelCodes.BODY_FEMALE_SALUTATION, PDFUtil.DEFAULT_LABEL));
 		}
 		return "";
 	}

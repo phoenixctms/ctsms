@@ -331,7 +331,7 @@ public final class DepartmentSettings {
 	}
 
 	/**
-	 * The settings of the department that name a file of it ("&lt;bundle&gt;: &lt;key&gt;"), by file reference.
+	 * The settings of the department that name a file of it ("&lt;name of the bundle&gt;: &lt;key&gt;"), by file reference.
 	 */
 	public static Map<String, ArrayList<String>> getFileReferences(BundleTextDao bundleTextDao, Long departmentId) throws Exception {
 		LinkedHashMap<String, ArrayList<String>> result = new LinkedHashMap<String, ArrayList<String>>();
@@ -356,7 +356,7 @@ public final class DepartmentSettings {
 						settings = new ArrayList<String>();
 						result.put(value.trim(), settings);
 					}
-					settings.add(bundle.getKey().name() + ": " + key);
+					settings.add(BundleTextRevisions.getTextName(bundle.getKey(), null) + ": " + key);
 				}
 			}
 		}
