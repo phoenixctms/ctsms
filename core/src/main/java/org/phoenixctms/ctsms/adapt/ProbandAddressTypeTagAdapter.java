@@ -53,7 +53,7 @@ public class ProbandAddressTypeTagAdapter extends TagAdapter<Proband, AddressTyp
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.CANNOT_DECRYPT_PROBAND);
 		}
 		ServiceUtil.checkProbandLocked(root);
-		Pattern zipCodeRegExp = Settings.getRegexp(SettingCodes.ZIP_CODE_REGEXP, Bundle.SETTINGS, DefaultSettings.ZIP_CODE_REGEXP);
+		Pattern zipCodeRegExp = Settings.getRegexp(SettingCodes.ZIP_CODE_REGEXP, Bundle.SETTINGS, root.getDepartment().getId(), DefaultSettings.ZIP_CODE_REGEXP);
 		if (zipCodeRegExp != null && !zipCodeRegExp.matcher(tagValueIn.getZipCode()).find()) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.INVALID_ZIP_CODE,
 					OmittedFields.messageArgument(ProbandAddressInVO.class, "zipCode", tagValueIn.getZipCode()), zipCodeRegExp.pattern());

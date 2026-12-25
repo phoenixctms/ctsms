@@ -115,7 +115,7 @@ public class CodeAuthenticator extends OTPAuthenticator {
 						Settings.getString(SettingCodes.APPLICATION_ABBREVIATION, Bundle.SETTINGS, null));
 		int toCount;
 		try {
-			toCount = notificationEmailSender.sendText(user.getIdentity(), isSms(), subject, text);
+			toCount = notificationEmailSender.sendText(user.getIdentity(), user.getDepartment().getId(), isSms(), subject, text);
 		} catch (Exception e) {
 			String error = e.getMessage();
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.OTP_NOT_SENT, CommonUtil.isEmptyString(error) ? e.getClass().getName() : error);

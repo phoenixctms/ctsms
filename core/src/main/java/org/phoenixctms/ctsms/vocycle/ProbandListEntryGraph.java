@@ -104,7 +104,8 @@ public class ProbandListEntryGraph extends GraphCycle1Helper<ProbandListEntry, P
 
 	/**
 	 * The Signup link of a list entry's inquiries (inquiry_signup_url): {0} base URL, {1} beacon, {2} list entry id,
-	 * {3} language (of the locale, e.g. for Signup's lang parameter).
+	 * {3} language (of the locale, e.g. for Signup's lang parameter). The link is the one of the department of the proband,
+	 * if it has a Signup of its own.
 	 */
 	public static String getInquirySignupUrl(ProbandListEntry listEntry, Locale locale, Long visitId) {
 		return CommonUtil.getInquirySignupUrl(getInquirySignupUrl(listEntry, locale), visitId);
@@ -112,7 +113,9 @@ public class ProbandListEntryGraph extends GraphCycle1Helper<ProbandListEntry, P
 
 	public static String getInquirySignupUrl(ProbandListEntry listEntry, Locale locale) {
 		if (listEntry != null) {
-			String signupUrlFormat = Settings.getString(SettingCodes.INQUIRY_SIGNUP_URL, Bundle.SETTINGS, DefaultSettings.INQUIRY_SIGNUP_URL);
+			Proband proband = listEntry.getProband();
+			String signupUrlFormat = Settings.getString(SettingCodes.INQUIRY_SIGNUP_URL, Bundle.SETTINGS, proband != null ? proband.getDepartment().getId() : null,
+					DefaultSettings.INQUIRY_SIGNUP_URL);
 			if (!CommonUtil.isEmptyString(signupUrlFormat)) {
 				return MessageFormat.format(signupUrlFormat, Settings.getHttpBaseUrl(), listEntry.getBeacon(), Long.toString(listEntry.getId()),
 						locale != null ? locale.getLanguage() : "");

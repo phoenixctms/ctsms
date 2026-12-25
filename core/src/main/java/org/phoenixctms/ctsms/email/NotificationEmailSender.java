@@ -62,7 +62,9 @@ public class NotificationEmailSender extends EmailSender<Notification, Staff> {
 		} else {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.EMAIL_EMPTY_MESSAGE);
 		}
-		mimeMessageHelper.setFrom(Settings.getEmailNotificationFromAddress(), Settings.getEmailNotificationFromName());
+		// the sender of the department of the notification:
+		Long departmentId = notification.getDepartment() != null ? notification.getDepartment().getId() : null;
+		mimeMessageHelper.setFrom(Settings.getEmailNotificationFromAddress(departmentId), Settings.getEmailNotificationFromName(departmentId));
 		StaffOutVO recipientVO = staffDao.toStaffOutVO(recipient);
 		Iterator<StaffContactDetailValue> contactsIt = recipient.getContactDetailValues().iterator();
 		while (contactsIt.hasNext()) {
@@ -78,23 +80,24 @@ public class NotificationEmailSender extends EmailSender<Notification, Staff> {
 	/**
 	 * Sends a plain text right away, without the queue and without storing it: to the e-mail addresses of the staff
 	 * marked for notification, or (sms) to the SMS gateway addresses of its phone numbers marked for notification.
+	 * The senders are those of the department of the receiving user (or staff), if it has senders of its own.
 	 *
 	 * @return the number of "to" addresses (0: none, nothing sent)
 	 */
-	public int sendText(Staff staff, boolean sms, String subject, String text) throws Exception {
+	public int sendText(Staff staff, Long departmentId, boolean sms, String subject, String text) throws Exception {
 		ArrayList<String> to = getNotifyAddresses(staff, sms);
 		if (to.size() == 0) {
 			return 0;
 		}
 		MimeMessage mimeMessage = mailSender.createMimeMessage();
 		MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, false, getEncoding());
-		String smsFromAddress = sms ? Settings.getSmsFromAddress() : null;
+		String smsFromAddress = sms ? Settings.getSmsFromAddress(departmentId) : null;
 		if (smsFromAddress != null) {
 			mimeMessageHelper.setFrom(smsFromAddress); // the sender the SMS gateway accepts
 		} else {
-			mimeMessageHelper.setFrom(Settings.getEmailNotificationFromAddress(), Settings.getEmailNotificationFromName());
+			mimeMessageHelper.setFrom(Settings.getEmailNotificationFromAddress(departmentId), Settings.getEmailNotificationFromName(departmentId));
 		}
-		String smsReplyToAddress = sms ? Settings.getSmsReplyToAddress() : null;
+		String smsReplyToAddress = sms ? Settings.getSmsReplyToAddress(departmentId) : null;
 		if (smsReplyToAddress != null) {
 			mimeMessageHelper.setReplyTo(smsReplyToAddress);
 		}
@@ -122,7 +125,7 @@ public class NotificationEmailSender extends EmailSender<Notification, Staff> {
 		if (!Settings.getBoolean(SettingCodes.EMAIL_NOTIFICATIONS_ENABLED, Bundle.SETTINGS, DefaultSettings.EMAIL_NOTIFICATIONS_ENABLED)) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.EMAIL_NOTIFICATIONS_DISABLED);
 		}
-		return sendText(recipient, true, null, notification.getSmsMessage());
+		return sendText(recipient, recipient.getDepartment() != null ? recipient.getDepartment().getId() : null, true, null, notification.getSmsMessage());
 	}
 
 	public void setStaffDao(StaffDao staffDao) {

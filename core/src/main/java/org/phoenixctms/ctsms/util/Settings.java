@@ -408,39 +408,49 @@ public final class Settings {
 		return MessageFormat.format(Settings.getString(SettingCodes.EMAIL_DOMAIN_NAME, Bundle.SETTINGS, DefaultSettings.EMAIL_DOMAIN_NAME), getHttpDomainName());
 	}
 
-	public static String getEmailExecFromAddress() {
-		return MessageFormat.format(Settings.getString(SettingCodes.EMAIL_EXEC_FROM_ADDRESS, Bundle.SETTINGS, DefaultSettings.EMAIL_EXEC_FROM_ADDRESS), getEmailDomainName());
+	/**
+	 * The sender of the mails with the output of a job: the one of the department of the job (see
+	 * {@link DepartmentSettings}), without a department the one of the files.
+	 */
+	public static String getEmailExecFromAddress(Long departmentId) {
+		return MessageFormat.format(Settings.getString(SettingCodes.EMAIL_EXEC_FROM_ADDRESS, Bundle.SETTINGS, departmentId, DefaultSettings.EMAIL_EXEC_FROM_ADDRESS),
+				getEmailDomainName());
 	}
 
-	public static String getEmailExecFromName() {
-		return MessageFormat.format(Settings.getString(SettingCodes.EMAIL_EXEC_FROM_NAME, Bundle.SETTINGS, DefaultSettings.EMAIL_EXEC_FROM_NAME),
+	public static String getEmailExecFromName(Long departmentId) {
+		return MessageFormat.format(Settings.getString(SettingCodes.EMAIL_EXEC_FROM_NAME, Bundle.SETTINGS, departmentId, DefaultSettings.EMAIL_EXEC_FROM_NAME),
 				Settings.getString(SettingCodes.APPLICATION_ABBREVIATION, Bundle.SETTINGS, null), getInstanceName());
 	}
 
-	public static String getEmailNotificationFromAddress() {
-		return MessageFormat.format(Settings.getString(SettingCodes.EMAIL_NOTIFICATION_FROM_ADDRESS, Bundle.SETTINGS, DefaultSettings.EMAIL_NOTIFICATION_FROM_ADDRESS),
+	/**
+	 * The sender of notification mails: the one of the department of the notification (or of the receiving user, for a
+	 * mail that is no notification), without a department the one of the files.
+	 */
+	public static String getEmailNotificationFromAddress(Long departmentId) {
+		return MessageFormat.format(
+				Settings.getString(SettingCodes.EMAIL_NOTIFICATION_FROM_ADDRESS, Bundle.SETTINGS, departmentId, DefaultSettings.EMAIL_NOTIFICATION_FROM_ADDRESS),
 				getEmailDomainName());
 	}
 
 	/**
-	 * The sender address of SMS mails (setting sms_from_address, as registered at the SMS gateway), or null for the
-	 * notification sender.
+	 * The sender address of SMS mails (setting sms_from_address, as registered at the SMS gateway) of the department of
+	 * the receiving user, or null for the notification sender.
 	 */
-	public static String getSmsFromAddress() {
-		return formatEmailDomainAddress(Settings.getString(SettingCodes.SMS_FROM_ADDRESS, Bundle.SETTINGS, null));
+	public static String getSmsFromAddress(Long departmentId) {
+		return formatEmailDomainAddress(Settings.getString(SettingCodes.SMS_FROM_ADDRESS, Bundle.SETTINGS, departmentId, null));
 	}
 
-	public static String getSmsReplyToAddress() {
-		return formatEmailDomainAddress(Settings.getString(SettingCodes.SMS_REPLY_TO_ADDRESS, Bundle.SETTINGS, null));
+	public static String getSmsReplyToAddress(Long departmentId) {
+		return formatEmailDomainAddress(Settings.getString(SettingCodes.SMS_REPLY_TO_ADDRESS, Bundle.SETTINGS, departmentId, null));
 	}
 
 	private static String formatEmailDomainAddress(String address) {
 		return CommonUtil.isEmptyString(address) ? null : MessageFormat.format(address.trim(), getEmailDomainName());
 	}
 
-	public static String getEmailNotificationFromName() {
+	public static String getEmailNotificationFromName(Long departmentId) {
 		return MessageFormat
-				.format(Settings.getString(SettingCodes.EMAIL_NOTIFICATION_FROM_NAME, Bundle.SETTINGS, DefaultSettings.EMAIL_NOTIFICATION_FROM_NAME),
+				.format(Settings.getString(SettingCodes.EMAIL_NOTIFICATION_FROM_NAME, Bundle.SETTINGS, departmentId, DefaultSettings.EMAIL_NOTIFICATION_FROM_NAME),
 						Settings.getString(SettingCodes.APPLICATION_ABBREVIATION, Bundle.SETTINGS, null), getInstanceName());
 	}
 
@@ -555,7 +565,11 @@ public final class Settings {
 	}
 
 	public static Pattern getRegexp(String key, Bundle bundle, String defaultValue) {
-		String pattern = CommonUtil.getValue(key, getBundle(bundle), defaultValue);
+		return getRegexp(key, bundle, null, defaultValue);
+	}
+
+	public static Pattern getRegexp(String key, Bundle bundle, Long departmentId, String defaultValue) {
+		String pattern = CommonUtil.getValue(key, getBundle(bundle, departmentId), defaultValue);
 		if (pattern != null && pattern.length() > 0) {
 			try {
 				return java.util.regex.Pattern.compile(pattern);

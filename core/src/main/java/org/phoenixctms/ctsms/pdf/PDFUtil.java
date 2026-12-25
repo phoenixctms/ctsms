@@ -45,12 +45,13 @@ public final class PDFUtil {
 	/**
 	 * Whether an address country is the home country, so letters leave out the country line: one of the names of the inland
 	 * setting, e.g. AUSTRIA (the name of master-data countries.txt) and an older name that existing addresses still have.
+	 * The home country is the one of the department of the proband, if it has an inland setting of its own.
 	 */
-	public static boolean isInland(String countryName) {
+	public static boolean isInland(Long departmentId, String countryName) {
 		if (countryName == null) {
 			return false;
 		}
-		Iterator<String> it = Settings.getStringList(SettingCodes.INLAND, Bundle.SETTINGS, DefaultSettings.INLAND).iterator();
+		Iterator<String> it = Settings.getStringList(SettingCodes.INLAND, Bundle.SETTINGS, departmentId, DefaultSettings.INLAND).iterator();
 		while (it.hasNext()) {
 			if (it.next().trim().equalsIgnoreCase(countryName.trim())) {
 				return true;

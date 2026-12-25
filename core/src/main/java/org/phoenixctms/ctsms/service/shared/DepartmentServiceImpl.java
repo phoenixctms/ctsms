@@ -545,7 +545,7 @@ public class DepartmentServiceImpl
 	 */
 	@Override
 	protected String handleGetDepartmentSettingsPropertiesText(AuthenticationVO auth, TextBundle bundle, String locale) throws Exception {
-		return L10nUtil.getInputFieldL10nPropertiesText(bundle, DepartmentSettings.checkBundleLocale(bundle, locale));
+		return DepartmentSettings.getPropertiesText(bundle, DepartmentSettings.checkBundleLocale(bundle, locale));
 	}
 
 	@Override

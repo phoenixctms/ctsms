@@ -354,7 +354,7 @@ public class PasswordReset {
 		} finally {
 			userContext.setLocale(callerLocale);
 		}
-		return notificationEmailSender.sendText(user.getIdentity(), false, subject, text);
+		return notificationEmailSender.sendText(user.getIdentity(), user.getDepartment().getId(), false, subject, text);
 	}
 
 	/**

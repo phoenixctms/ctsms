@@ -150,7 +150,7 @@ public class ProbandLetterPDFBlock {
 				String line5 = L10nUtil.getProbandLetterPDFLabel(Locales.PROBAND_LETTER_PDF, cursor.getDepartmentId(), ProbandLetterPDFLabelCodes.ADDRESS_LINE4, PDFUtil.DEFAULT_LABEL, getZipCodeCityName(),
 						getCountryName());
 				String line6 = "";
-				if (!PDFUtil.isInland(getCountryName())) {
+				if (!PDFUtil.isInland(cursor.getDepartmentId(), getCountryName())) {
 					line6 = L10nUtil.getProbandLetterPDFLabel(Locales.PROBAND_LETTER_PDF, cursor.getDepartmentId(), ProbandLetterPDFLabelCodes.ADDRESS_LINE5, PDFUtil.DEFAULT_LABEL, getCountryName()
 							.toUpperCase());
 				}
