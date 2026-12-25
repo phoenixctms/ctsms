@@ -55,7 +55,8 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 		return dateFormat;
 	}
 
-	private final static InputFieldValueStringAdapterBase INPUT_FIELD_VALUE_ADAPTER = new InputFieldValueStringAdapterBase<ECRFFieldValueOutVO>() {
+	// not static: the labels are those of the department of the workbook
+	private final InputFieldValueStringAdapterBase inputFieldValueAdapter = new InputFieldValueStringAdapterBase<ECRFFieldValueOutVO>() {
 
 		@Override
 		protected boolean getBooleanValue(ECRFFieldValueOutVO value) {
@@ -506,7 +507,7 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 		while (fieldValuesIt.hasNext()) {
 			ECRFFieldValueOutVO vo = fieldValuesIt.next();
 			HashMap<String, Object> fieldRow = new HashMap<String, Object>(distinctColumnNames.size());
-			fieldRow.put(fieldKey, INPUT_FIELD_VALUE_ADAPTER.toString(vo));
+			fieldRow.put(fieldKey, inputFieldValueAdapter.toString(vo));
 			distinctFieldRows.put(vo.getId(), fieldRow);
 		}
 		getSpreadSheetWriters().get(0).setDistinctColumnNames(distinctColumnNames);
