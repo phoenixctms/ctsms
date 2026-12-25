@@ -12,7 +12,8 @@ import java.util.Set;
  * for all departments: they are looked up without a department, and a department cannot have settings of its own for them
  * (see DepartmentSettings). All other settings are looked up with the department of the entity being drawn.
  *
- * A new setting belongs here if any of its lookups has no department at hand.
+ * A new setting belongs here if any of its lookups has no department at hand. Settings that are not read at all are
+ * listed too.
  */
 public final class PDFDocumentSettings {
 
@@ -89,25 +90,8 @@ public final class PDFDocumentSettings {
 			CourseCertificatePDFSettingCodes.PAINTER_SOURCE_FILES);
 
 	public final static Set<String> ECRF_SPECIFICATION = set(
-			EcrfSpecificationPDFSettingCodes.GRAPH_MAX_COURSE_INSTANCES,
-			EcrfSpecificationPDFSettingCodes.COURSE_DATE_PATTERN,
-			EcrfSpecificationPDFSettingCodes.BOOKING_DATE_TIME_PATTERN,
-			EcrfSpecificationPDFSettingCodes.FONT_A,
-			EcrfSpecificationPDFSettingCodes.FONT_B,
-			EcrfSpecificationPDFSettingCodes.FONT_C,
-			EcrfSpecificationPDFSettingCodes.BOOKING_COLUMN_COUNT,
-			EcrfSpecificationPDFSettingCodes.PAGE_TITLE_LEFT_MARGIN,
 			EcrfSpecificationPDFSettingCodes.Y_PAGE_TITLE_INDENT,
-			EcrfSpecificationPDFSettingCodes.PAGE_FRAME_LINE_WIDTH,
-			EcrfSpecificationPDFSettingCodes.X_PARTICIPANT_TABLE_COLUMN_PARTICIPANT_WIDTH,
-			EcrfSpecificationPDFSettingCodes.PARTICIPANT_TABLE_COLUMN_LINE_WIDTH,
-			EcrfSpecificationPDFSettingCodes.FRAME_COLOR,
-			EcrfSpecificationPDFSettingCodes.SPECIFICATION_TABLE_COLUMN_SELECTION_VALUES_WIDTH,
-			EcrfSpecificationPDFSettingCodes.PARTICIPANT_TABLE_COLUMN_PARTICIPANT_SIGNATURE_WIDTH,
-			EcrfSpecificationPDFSettingCodes.BLANK_ROWS,
 			EcrfSpecificationPDFSettingCodes.SHOW_PAGE_NUMBERS,
-			EcrfSpecificationPDFSettingCodes.PAINTER_CLASS,
-			EcrfSpecificationPDFSettingCodes.PAINTER_SOURCE_FILES,
 			EcrfSpecificationPDFSettingCodes.DATE_TIME_USER_TIME_ZONE);
 
 	public final static Set<String> ECRF = set(
