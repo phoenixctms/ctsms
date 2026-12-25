@@ -49,7 +49,7 @@ sql, executed 1x:
 
 - `in this order` if a statement has an `order by`, else `in any order` (sorted by id: such an order means nothing).
 - The aliases of the columns are left out, and four or more columns of a table are only counted (`this_.{9 columns}`).
-- The lines with `--` are the parameters, a line for each time the statement was executed.
+- The lines with `--` are the parameters, a line for each time the statement was executed. The values of an `in (?, ?)` list are sorted: the order of the ids of a batch fetch differs from run to run.
 - Times of the test run are `<now>` or `<today>`.
 
 ## A test for another DAO
