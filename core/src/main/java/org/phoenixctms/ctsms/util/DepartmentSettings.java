@@ -489,6 +489,8 @@ public final class DepartmentSettings {
 				if (keys.emailAddresses.contains(key)) {
 					return isValidEmailAddress(key, format);
 				}
+				// the lookups give texts for the arguments: a pattern that asks for a number or a date ("{0,number}") fails there
+				format.format(new Object[] { "a", "b", "c", "d" });
 				return true;
 			}
 			if (keys.datePatterns.contains(key)) {
@@ -548,8 +550,9 @@ public final class DepartmentSettings {
 			return false;
 		}
 		try {
-			new InternetAddress(address, true);
-			return true;
+			// one mailbox, no list and no group ("team: a@example.org;"):
+			InternetAddress[] parsed = InternetAddress.parse(address, true);
+			return parsed.length == 1 && !parsed[0].isGroup();
 		} catch (AddressException e) {
 			return false;
 		}

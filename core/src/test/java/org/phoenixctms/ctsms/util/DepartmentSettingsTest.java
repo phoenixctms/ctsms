@@ -162,6 +162,13 @@ public class DepartmentSettingsTest {
 		assertRefused(TextBundle.SETTINGS, SettingCodes.EMAIL_EXEC_FROM_ADDRESS + "=jobs@{0", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
 		assertRefused(TextBundle.SETTINGS, SettingCodes.SMS_FROM_ADDRESS + "=sms@", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
 		assertRefused(TextBundle.SETTINGS, SettingCodes.EMAIL_NOTIFICATION_FROM_NAME + "={0", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		// the arguments of the patterns are texts:
+		assertRefused(TextBundle.SETTINGS, SettingCodes.EMAIL_NOTIFICATION_FROM_NAME + "={0,number}", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.SETTINGS, SettingCodes.EMAIL_EXEC_FROM_ADDRESS + "=jobs@{0,number}", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.SETTINGS, SettingCodes.INQUIRY_SIGNUP_URL + "=https://signup/{2,number}", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		// a sender is one mailbox:
+		assertRefused(TextBundle.SETTINGS, SettingCodes.EMAIL_EXEC_FROM_ADDRESS + "=team: jobs@example.org;", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.SETTINGS, SettingCodes.SMS_FROM_ADDRESS + "=a@example.org, b@example.org", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
 		assertRefused(TextBundle.SETTINGS, SettingCodes.ZIP_CODE_REGEXP + "=^[0-9", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
 		assertRefused(TextBundle.SETTINGS, SettingCodes.INQUIRY_SIGNUP_URL + "=https://signup/{1", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
 		assertRefused(TextBundle.SETTINGS, SettingCodes.EMAIL_NOTIFICATION_FROM_NAME + "=secret:smtp_password", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
