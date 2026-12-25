@@ -149,8 +149,9 @@ public class FileDaoImpl
 									Restrictions.eq("active", true),
 									Restrictions.or(
 											Restrictions.eq("allDepartments", true),
-											Restrictions.in("department.id", ownDepartmentIds),
-											Subqueries.exists(subQuery))),
+											Restrictions.or(
+													Restrictions.in("department.id", ownDepartmentIds),
+													Subqueries.exists(subQuery)))),
 							//Restrictions.isNotNull("departments0.id")),
 							Restrictions.eq("modifiedUser.id", user.getId().longValue())));
 				} else if (active == false) {
