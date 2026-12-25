@@ -36,4 +36,27 @@
 		factory-method="proxy">
 		<constructor-arg ref="finderTestDataSource" />
 	</bean>
+	<!-- the search hashes of the rows need the settings, and the overlay below reads its texts from the rows -->
+	<bean
+		id="finderTestDatabase"
+		class="org.phoenixctms.ctsms.finder.FinderDatabase"
+		init-method="create"
+		depends-on="settings" />
+	<!-- as in applicationContext-main.xml, but without the check for new texts every minute: it would use the connection at the same time as a test -->
+	<bean
+		id="inputFieldL10nOverlay"
+		class="org.phoenixctms.ctsms.util.InputFieldL10nOverlay"
+		depends-on="l10nUtil, finderTestDatabase"
+		init-method="init"
+		destroy-method="destroy">
+		<property
+			name="bundleTextDao"
+			ref="bundleTextDao" />
+		<property
+			name="reloadInterval"
+			value="0" />
+		<property
+			name="transactionManager"
+			ref="transactionManager" />
+	</bean>
 </beans>

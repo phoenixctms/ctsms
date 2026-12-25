@@ -17,7 +17,7 @@ import java.util.ArrayList;
  * The database of the finder tests: every run drops its schema and builds it again from core/db/schema-create.sql and the rows of FinderDataset. Written with JDBC only, so
  * that the rows and their ids do not depend on the Hibernate version under test.
  */
-final class FinderDatabase {
+public final class FinderDatabase {
 
 	private static final String URL = System.getProperty("ctsms.finder.jdbcUrl", "jdbc:postgresql://localhost/ctsms_daotest");
 	private static final String USERNAME = System.getProperty("ctsms.finder.username", "ctsms_daotest");
@@ -25,7 +25,7 @@ final class FinderDatabase {
 	// the schema of the database is dropped, so its name has to say that it is one for these tests:
 	private static final String REQUIRED_NAME_SUFFIX = "_daotest";
 
-	static void create() throws Exception {
+	public void create() throws Exception {
 		try (Connection connection = DriverManager.getConnection(URL, USERNAME, PASSWORD); Statement statement = connection.createStatement()) {
 			checkDatabase(statement);
 			ArrayList<String> tables = new ArrayList<String>();
@@ -66,8 +66,5 @@ final class FinderDatabase {
 	 */
 	static Path getBaseDirectory() {
 		return Path.of(System.getProperty("basedir", "."));
-	}
-
-	private FinderDatabase() {
 	}
 }

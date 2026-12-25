@@ -44,6 +44,8 @@ final class FinderDataset {
 	static final long INQUIRY_1 = 601;
 	static final long FIELD_INTEGER = 611;
 	static final long FIELD_TEXT = 612;
+	static final long FIELD_LOCALIZED = 613;
+	static final long ECRF_1 = 881;
 	static final long PROPERTY_PROBAND_ID = 701;
 	static final long PROPERTY_PROBAND_PERSON = 702;
 	static final long PROPERTY_PROBAND_DEPARTMENT = 703;
@@ -79,6 +81,9 @@ final class FinderDataset {
 		insertCriterionTypes(db);
 		insertAppointments(db);
 		insertJournal(db);
+		insertEcrfs(db);
+		insertTimelineEvents(db);
+		insertTexts(db);
 	}
 
 	private static void insertUsers(FinderDatasetWriter db) throws Exception {
@@ -86,7 +91,7 @@ final class FinderDataset {
 		db.insert("department", DEPARTMENT_B, "name_l10n_key", "department_b", "visible", false);
 		insertUser(db, USER_A, 111, "user_a", DEPARTMENT_A);
 		insertUser(db, USER_B, 112, "user_b", DEPARTMENT_B);
-		db.insert("staff_category", STAFF_CATEGORY, "color", "FFFFFF", "person", true);
+		db.insert("staff_category", STAFF_CATEGORY, "color", "WHITE", "person", true);
 		insertStaff(db, STAFF_1, 151, "Doris", "Huber", DEPARTMENT_A);
 		insertStaff(db, STAFF_2, 152, "Emil", "Maier", DEPARTMENT_B);
 	}
@@ -98,23 +103,23 @@ final class FinderDataset {
 
 	private static void insertStaff(FinderDatasetWriter db, long id, long particularsId, String firstName, String lastName, long departmentId) throws Exception {
 		db.insert("person_contact_particulars", particularsId, "first_name", firstName, "first_name_normalized", CommonUtil.normalizeFirstName(firstName), "last_name", lastName,
-				"last_name_normalized", CommonUtil.normalizeLastName(lastName), "gender", "0");
+				"last_name_normalized", CommonUtil.normalizeLastName(lastName), "gender", "NOT_KNOWN");
 		db.insert("staff", id, "person", true, "employee", true, "allocatable", id == STAFF_1, "person_particulars_fk", particularsId, "department_fk", departmentId, "category_fk",
 				STAFF_CATEGORY, "modified_user_fk", USER_A);
 	}
 
 	private static void insertTypes(FinderDatasetWriter db) throws Exception {
-		db.insert("proband_category", PROBAND_CATEGORY_DELETE, "color", "FFFFFF", "person", true, "privacy_consent_control", true, "preset", true, "delete", true);
-		db.insert("proband_category", PROBAND_CATEGORY_KEEP, "color", "FFFFFF", "person", true, "privacy_consent_control", true);
-		db.insert("proband_category", PROBAND_CATEGORY_ANIMAL, "color", "FFFFFF", "animal", true);
-		db.insert("privacy_consent_status_type", CONSENT_AUTO_DELETE, "color", "FF0000", "initial", true, "auto_delete", true);
-		db.insert("privacy_consent_status_type", CONSENT_CONFIRMED, "color", "00FF00", "confirm", true);
-		db.insert("proband_list_status_type", LIST_STATUS_COUNT, "color", "00FF00", "initial", true, "count", true, "person", true);
-		db.insert("proband_list_status_type", LIST_STATUS_NO_COUNT, "color", "FF0000", "person", true);
+		db.insert("proband_category", PROBAND_CATEGORY_DELETE, "color", "WHITE", "person", true, "privacy_consent_control", true, "preset", true, "delete", true);
+		db.insert("proband_category", PROBAND_CATEGORY_KEEP, "color", "WHITE", "person", true, "privacy_consent_control", true);
+		db.insert("proband_category", PROBAND_CATEGORY_ANIMAL, "color", "WHITE", "animal", true);
+		db.insert("privacy_consent_status_type", CONSENT_AUTO_DELETE, "color", "RED", "initial", true, "auto_delete", true);
+		db.insert("privacy_consent_status_type", CONSENT_CONFIRMED, "color", "LIME", "confirm", true);
+		db.insert("proband_list_status_type", LIST_STATUS_COUNT, "color", "LIME", "initial", true, "count", true, "person", true);
+		db.insert("proband_list_status_type", LIST_STATUS_NO_COUNT, "color", "RED", "person", true);
 	}
 
 	private static void insertTrials(FinderDatasetWriter db) throws Exception {
-		db.insert("trial_status_type", 301, "color", "00FF00", "initial", true);
+		db.insert("trial_status_type", 301, "color", "LIME", "initial", true);
 		db.insert("trial_type", 302, "visible", true, "person", true);
 		db.insert("sponsoring_type", 303, "visible", true);
 		db.insert("survey_status_type", 304, "visible", true);
@@ -165,7 +170,7 @@ final class FinderDataset {
 	private static void insertPerson(FinderDatasetWriter db, long id, long departmentId, String firstName, String lastName, String dateOfBirth, long categoryId, long consentId,
 			String autoDeleteDeadline, Long physicianId) throws Exception {
 		long particularsId = id + 100;
-		db.insert("proband_contact_particulars", particularsId, "gender", "2",
+		db.insert("proband_contact_particulars", particularsId, "gender", "FEMALE",
 				"first_name_hash", hash(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_FIRST_NAME, firstName),
 				"first_name_normalized_hash", hash(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_FIRST_NAME_NORMALIZED, CommonUtil.normalizeFirstName(firstName)),
 				"last_name_hash", hash(SearchHashColumn.PROBAND_CONTACT_PARTICULARS_LAST_NAME, lastName),
@@ -179,7 +184,7 @@ final class FinderDataset {
 
 	private static void insertBlinded(FinderDatasetWriter db, long id, long departmentId, String alias) throws Exception {
 		long particularsId = id + 100;
-		db.insert("proband_contact_particulars", particularsId, "gender", "1", "alias", alias, "alias_normalized", CommonUtil.normalizeAlias(alias));
+		db.insert("proband_contact_particulars", particularsId, "gender", "MALE", "alias", alias, "alias_normalized", CommonUtil.normalizeAlias(alias));
 		db.insert("proband", id, "person", true, "blinded", true, "person_particulars_fk", particularsId, "department_fk", departmentId, "category_fk", PROBAND_CATEGORY_DELETE,
 				"privacy_consent_status_fk", CONSENT_AUTO_DELETE, "rating", 2000 - id, "modified_timestamp", getTimestamp(id), "modified_user_fk", USER_B);
 	}
@@ -240,9 +245,9 @@ final class FinderDataset {
 	}
 
 	private static void insertInquiries(FinderDatasetWriter db) throws Exception {
-		db.insert("input_field", FIELD_INTEGER, "field_type", "integer", "name_l10n_key", "field integer", "boolean_preset", true, "min_selections", 1, "float_preset", 1.5,
+		db.insert("input_field", FIELD_INTEGER, "field_type", "INTEGER", "name_l10n_key", "field integer", "boolean_preset", true, "min_selections", 1, "float_preset", 1.5,
 				"modified_user_fk", USER_A);
-		db.insert("input_field", FIELD_TEXT, "field_type", "singlelinetext", "name_l10n_key", "field text", "modified_user_fk", USER_A);
+		db.insert("input_field", FIELD_TEXT, "field_type", "SINGLE_LINE_TEXT", "name_l10n_key", "field text", "modified_user_fk", USER_A);
 		insertInquiry(db, INQUIRY_1, TRIAL_1, FIELD_INTEGER, "category 2", true, true);
 		insertInquiry(db, 602, TRIAL_1, FIELD_TEXT, "category 1", true, false);
 		insertInquiry(db, 603, TRIAL_1, FIELD_INTEGER, "category 1", false, false);
@@ -278,7 +283,7 @@ final class FinderDataset {
 	}
 
 	private static void insertCriterionProperty(FinderDatasetWriter db, long id, String property, String valueType) throws Exception {
-		db.insert("criterion_property", id, "module", "proband", "property", property, "value_type", valueType, "name_l10n_key", property);
+		db.insert("criterion_property", id, "module", "PROBAND_DB", "property", property, "value_type", valueType, "name_l10n_key", property);
 	}
 
 	/**
@@ -295,7 +300,7 @@ final class FinderDataset {
 				{ "2026-06-01", "2026-06-30" }, // around
 				{ "2026-06-05", "2026-06-10" }, // ends at the start
 				{ "2026-06-20", "2026-06-25" } }; // starts at the end
-		db.insert("course_category", 802, "color", "FFFFFF");
+		db.insert("course_category", 802, "color", "WHITE");
 		db.insert("icd_syst", 806);
 		db.insert("alpha_id", 805, "systematics_fk", 806);
 		for (int i = 0; i < intervals.length; i++) {
@@ -317,10 +322,52 @@ final class FinderDataset {
 	}
 
 	private static void insertJournal(FinderDatasetWriter db) throws Exception {
-		db.insert("journal_category", 807, "module", "trial_journal", "color", "FFFFFF", "visible", true);
+		db.insert("journal_category", 807, "module", "TRIAL_JOURNAL", "color", "WHITE", "visible", true);
 		for (int i = 0; i < 5; i++) {
 			db.insert("journal_entry", 871 + i, "title", "entry " + i, "category_fk", 807, "trial_fk", TRIAL_1, "modified_user_fk", USER_A);
 		}
+	}
+
+	private static void insertEcrfs(FinderDatasetWriter db) throws Exception {
+		db.insert("input_field", FIELD_LOCALIZED, "field_type", "SELECT_ONE_DROPDOWN", "name_l10n_key", "field localized", "title_l10n_key", "title localized", "localized", true,
+				"modified_user_fk", USER_A);
+		db.insert("ecrf", ECRF_1, "trial_fk", TRIAL_1, "charge", 10.5, "modified_user_fk", USER_A);
+		insertEcrfField(db, 891, FIELD_LOCALIZED, "section 1", 1);
+		insertEcrfField(db, 892, FIELD_INTEGER, "section 1", 2);
+		insertEcrfField(db, 893, FIELD_TEXT, "section 2", 1);
+	}
+
+	private static void insertEcrfField(FinderDatasetWriter db, long id, long fieldId, String section, long position) throws Exception {
+		db.insert("ecrf_field", id, "trial_fk", TRIAL_1, "ecrf_fk", ECRF_1, "field_fk", fieldId, "section", section, "position", position, "title_l10n_key", "title " + id,
+				"modified_user_fk", USER_A);
+	}
+
+	private static void insertTimelineEvents(FinderDatasetWriter db) throws Exception {
+		db.insert("timeline_event_type", 808, "importance_preset", "NORMAL", "color", "WHITE");
+		insertTimelineEvent(db, 901, "2026-06-20", "HIGH");
+		insertTimelineEvent(db, 902, "2026-06-25", "LOW");
+		insertTimelineEvent(db, 903, "2026-06-30", "HIGH");
+		insertTimelineEvent(db, 904, "2026-12-01", "HIGH");
+	}
+
+	private static void insertTimelineEvent(FinderDatasetWriter db, long id, String start, String importance) throws Exception {
+		db.insert("timeline_event", id, "title", "event " + id, "start", Date.valueOf(start), "importance", importance, "notify", true, "reminder_period", "MONTH", "type_fk", 808,
+				"trial_fk", TRIAL_1, "modified_user_fk", USER_A);
+	}
+
+	/**
+	 * Translated texts, in an order that differs from the one of their keys.
+	 */
+	private static void insertTexts(FinderDatasetWriter db) throws Exception {
+		insertText(db, 911, "DEPARTMENT_NAMES", "department_a=Alpha site\ndepartment_b=Beta site\n");
+		insertText(db, 912, "INPUT_FIELD_NAMES", "field\\ localized=Blood pressure\n");
+		insertText(db, 913, "INPUT_FIELD_TITLES", "title\\ localized=Pressure\ntitle\\ 891=Pressure of the field\n");
+		insertText(db, 914, "ECRF_FIELD_SECTIONS", "section\\ 1=Vital signs\nsection\\ 2=Anamnesis\n");
+		insertText(db, 915, "INQUIRY_CATEGORIES", "category\\ 1=Vital signs\ncategory\\ 2=Anamnesis\n");
+	}
+
+	private static void insertText(FinderDatasetWriter db, long id, String bundle, String text) throws Exception {
+		db.insert("bundle_text", id, "bundle", bundle, "locale", "", "text", text);
 	}
 
 	private static void insertCourse(FinderDatasetWriter db, long id, Date start, Date stop) throws Exception {

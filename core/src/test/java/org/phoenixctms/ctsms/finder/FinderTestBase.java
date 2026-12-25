@@ -60,10 +60,7 @@ public abstract class FinderTestBase implements IHookable {
 
 	private static synchronized ClassPathXmlApplicationContext getContext() throws Exception {
 		if (context == null) {
-			// first the context, the settings (search hashes) come with it:
-			ClassPathXmlApplicationContext newContext = new ClassPathXmlApplicationContext("/applicationContext-finderTest.xml");
-			FinderDatabase.create();
-			context = newContext;
+			context = new ClassPathXmlApplicationContext("/applicationContext-finderTest.xml");
 		}
 		return context;
 	}
