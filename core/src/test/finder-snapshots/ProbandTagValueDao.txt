@@ -1,0 +1,38 @@
+== findByProband: all, second page by id
+count: 1
+ProbandTagValue in this order: 8472
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_TAG_VALUE this_
+sql, executed 1x:
+  select this_.{9 columns}
+  from PROBAND_TAG_VALUE this_
+  order by this_.ID desc
+  limit ?
+  offset ?
+  -- 1, 1
+
+== findByProband: proband
+count: 2
+ProbandTagValue in any order: 8471 8472
+sql, executed 1x:
+  select this_.{9 columns}
+  from PROBAND_TAG_VALUE this_
+  where this_.PROBAND_FK=?
+  -- 1002
+
+== getCount: all
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_TAG_VALUE this_
+
+== getCount: proband
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_TAG_VALUE this_
+  where this_.PROBAND_FK=?
+  -- 1002
+

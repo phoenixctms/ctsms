@@ -1,0 +1,95 @@
+== findByProband: all, second page by id
+count: 2
+ProbandContactDetailValue in this order: 8462 8461
+row count: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_CONTACT_DETAIL_VALUE this_
+sql, executed 1x:
+  select this_.{14 columns}
+  from PROBAND_CONTACT_DETAIL_VALUE this_
+  order by this_.ID desc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== findByProband: proband, notify
+count: 2
+ProbandContactDetailValue in any order: 8461 8463
+sql, executed 1x:
+  select this_.{14 columns}
+  from PROBAND_CONTACT_DETAIL_VALUE this_
+  where this_.PROBAND_FK=? and this_.NOTIFY=?
+  -- 1002, true
+
+== findByProband: not available
+count: 1
+ProbandContactDetailValue in any order: 8462
+sql, executed 1x:
+  select this_.{14 columns}
+  from PROBAND_CONTACT_DETAIL_VALUE this_
+  where this_.NA=?
+  -- true
+
+== findByProband: e-mail
+count: 2
+ProbandContactDetailValue in any order: 8461 8462
+sql, executed 1x:
+  select this_.{14 columns}, contactdet1_.{13 columns}
+  from PROBAND_CONTACT_DETAIL_VALUE this_
+  inner join CONTACT_DETAIL_TYPE contactdet1_ on this_.TYPE_FK=contactdet1_.ID
+  where contactdet1_.EMAIL=?
+  -- true
+
+== findByProband: phone, by type
+count: 2
+ProbandContactDetailValue in this order: 8464 8463
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_CONTACT_DETAIL_VALUE this_
+  inner join CONTACT_DETAIL_TYPE contactdet1_ on this_.TYPE_FK=contactdet1_.ID
+  where contactdet1_.PHONE=? and contactdet1_.PHONE=?
+  -- true, true
+sql, executed 1x:
+  select this_.{14 columns}, contactdet1_.{13 columns}
+  from PROBAND_CONTACT_DETAIL_VALUE this_
+  inner join CONTACT_DETAIL_TYPE contactdet1_ on this_.TYPE_FK=contactdet1_.ID
+  where contactdet1_.PHONE=? and contactdet1_.PHONE=?
+  order by this_.ID desc
+  -- true, true
+
+== findByProband: e-mail and phone, none
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{14 columns}, contactdet1_.{13 columns}
+  from PROBAND_CONTACT_DETAIL_VALUE this_
+  inner join CONTACT_DETAIL_TYPE contactdet1_ on this_.TYPE_FK=contactdet1_.ID
+  where contactdet1_.EMAIL=? and contactdet1_.PHONE=?
+  -- true, true
+
+== getCount: all
+value: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_CONTACT_DETAIL_VALUE this_
+
+== getCount: proband, available, notify, e-mail
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_CONTACT_DETAIL_VALUE this_
+  inner join CONTACT_DETAIL_TYPE contactdet1_ on this_.TYPE_FK=contactdet1_.ID
+  where this_.PROBAND_FK=? and this_.NOTIFY=? and this_.NA=? and contactdet1_.EMAIL=?
+  -- 1002, true, false, true
+
+== getCount: phone
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_CONTACT_DETAIL_VALUE this_
+  inner join CONTACT_DETAIL_TYPE contactdet1_ on this_.TYPE_FK=contactdet1_.ID
+  where contactdet1_.PHONE=?
+  -- true
+

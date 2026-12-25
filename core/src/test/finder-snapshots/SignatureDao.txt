@@ -1,0 +1,86 @@
+== findRecentSignature: all
+Signature value: 8496
+sql, executed 1x:
+  select this_.{13 columns}
+  from SIGNATURE this_
+  order by this_.ID desc
+  limit ?
+  -- 1
+
+== findRecentSignature: id only, ignored
+Signature value: 8496
+sql, executed 1x:
+  select this_.{13 columns}
+  from SIGNATURE this_
+  order by this_.ID desc
+  limit ?
+  -- 1
+
+== findRecentSignature: trial, module of the first version
+Signature value: 8492
+sql, executed 1x:
+  select this_.{13 columns}
+  from SIGNATURE this_
+  where this_.MODULE in (?, ?, ?, ?, ?) and this_.TRIAL_FK=?
+  order by this_.ID desc
+  limit ?
+  -- 'TRIAL_SIGNATURE', 'TRIAL_SIGNATURE_V2', 'TRIAL_SIGNATURE_V3', 'TRIAL_SIGNATURE_V4', 'TRIAL_SIGNATURE_V5', 321, 1
+
+== findRecentSignature: trial signatures
+Signature value: 8495
+sql, executed 1x:
+  select this_.{13 columns}
+  from SIGNATURE this_
+  where this_.MODULE in (?, ?, ?, ?, ?)
+  order by this_.ID desc
+  limit ?
+  -- 'TRIAL_SIGNATURE', 'TRIAL_SIGNATURE_V2', 'TRIAL_SIGNATURE_V3', 'TRIAL_SIGNATURE_V4', 'TRIAL_SIGNATURE_V5', 1
+
+== findRecentSignature: eCRF status, module of the first version
+Signature value: 8494
+sql, executed 1x:
+  select this_.{13 columns}
+  from SIGNATURE this_
+  where this_.MODULE in (?, ?, ?, ?) and this_.ECRF_STATUS_ENTRY_FK=?
+  order by this_.ID desc
+  limit ?
+  -- 'ECRF_SIGNATURE', 'ECRF_SIGNATURE_V2', 'ECRF_SIGNATURE_V3', 'ECRF_SIGNATURE_V4', 2504, 1
+
+== findRecentSignature: eCRF signatures
+Signature value: 8496
+sql, executed 1x:
+  select this_.{13 columns}
+  from SIGNATURE this_
+  where this_.MODULE in (?, ?, ?, ?)
+  order by this_.ID desc
+  limit ?
+  -- 'ECRF_SIGNATURE', 'ECRF_SIGNATURE_V2', 'ECRF_SIGNATURE_V3', 'ECRF_SIGNATURE_V4', 1
+
+== findRecentSignature: trial without signatures
+value: null
+sql, executed 1x:
+  select this_.{13 columns}
+  from SIGNATURE this_
+  where this_.MODULE in (?, ?, ?, ?, ?) and this_.TRIAL_FK=?
+  order by this_.ID desc
+  limit ?
+  -- 'TRIAL_SIGNATURE', 'TRIAL_SIGNATURE_V2', 'TRIAL_SIGNATURE_V3', 'TRIAL_SIGNATURE_V4', 'TRIAL_SIGNATURE_V5', 5001, 1
+
+== getForeignKeyPairCount: user who signed with the key of another one
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from SIGNATURE this_
+  inner join KEY_PAIR keypairimp1_ on this_.KEY_PAIR_FK=keypairimp1_.ID
+  where this_.SIGNEE_FK=? and keypairimp1_.OWNER_FK<>?
+  -- 121, 121
+
+== getForeignKeyPairCount: user with own signatures only
+value: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from SIGNATURE this_
+  inner join KEY_PAIR keypairimp1_ on this_.KEY_PAIR_FK=keypairimp1_.ID
+  where this_.SIGNEE_FK=? and keypairimp1_.OWNER_FK<>?
+  -- 122, 122
+

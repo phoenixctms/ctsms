@@ -1,0 +1,77 @@
+== findByPersonAnimalIdExcel: all
+count: 3
+ProbandTag in any order: 8431 8432 8433
+sql, executed 1x:
+  select this_.{8 columns}
+  from PROBAND_TAG this_
+
+== findByPersonAnimalIdExcel: person
+count: 2
+ProbandTag in any order: 8431 8432
+sql, executed 1x:
+  select this_.{8 columns}
+  from PROBAND_TAG this_
+  where this_.PERSON=?
+  -- true
+
+== findByPersonAnimalIdExcel: person, or the id of one for animals
+count: 3
+ProbandTag in any order: 8431 8432 8433
+sql, executed 1x:
+  select this_.{8 columns}
+  from PROBAND_TAG this_
+  where (this_.PERSON=? or this_.ID = ?)
+  -- true, 8433
+
+== findByPersonAnimalIdExcel: animal
+count: 1
+ProbandTag in any order: 8433
+sql, executed 1x:
+  select this_.{8 columns}
+  from PROBAND_TAG this_
+  where this_.ANIMAL=?
+  -- true
+
+== findByPersonAnimalIdExcel: animal, or the id of one for persons
+count: 2
+ProbandTag in any order: 8431 8433
+sql, executed 1x:
+  select this_.{8 columns}
+  from PROBAND_TAG this_
+  where (this_.ANIMAL=? or this_.ID = ?)
+  -- true, 8431
+
+== findByPersonAnimalIdExcel: person, not animal
+count: 2
+ProbandTag in any order: 8431 8432
+sql, executed 1x:
+  select this_.{8 columns}
+  from PROBAND_TAG this_
+  where this_.PERSON=? and this_.ANIMAL=?
+  -- true, false
+
+== findByPersonAnimalIdExcel: id only, ignored
+count: 3
+ProbandTag in any order: 8431 8432 8433
+sql, executed 1x:
+  select this_.{8 columns}
+  from PROBAND_TAG this_
+
+== findByPersonAnimalIdExcel: excel
+count: 2
+ProbandTag in any order: 8431 8433
+sql, executed 1x:
+  select this_.{8 columns}
+  from PROBAND_TAG this_
+  where this_.EXCEL=?
+  -- true
+
+== findByPersonAnimalIdExcel: person, or the id of one for animals, not excel
+count: 1
+ProbandTag in any order: 8432
+sql, executed 1x:
+  select this_.{8 columns}
+  from PROBAND_TAG this_
+  where this_.EXCEL=? and (this_.PERSON=? or this_.ID = ?)
+  -- false, true, 8433
+

@@ -1,0 +1,91 @@
+== findByProband: all, second page by id
+count: 1
+ProbandAddress in this order: 8452
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_ADDRESS this_
+sql, executed 1x:
+  select this_.{36 columns}
+  from PROBAND_ADDRESS this_
+  order by this_.ID desc
+  limit ?
+  offset ?
+  -- 1, 1
+
+== findByProband: proband
+count: 2
+ProbandAddress in any order: 8451 8452
+sql, executed 1x:
+  select this_.{36 columns}
+  from PROBAND_ADDRESS this_
+  where this_.PROBAND_FK=?
+  -- 1002
+
+== findByProband: delivery
+count: 2
+ProbandAddress in any order: 8451 8452
+sql, executed 1x:
+  select this_.{36 columns}
+  from PROBAND_ADDRESS this_
+  where this_.DELIVER=?
+  -- true
+
+== findByProband: proband, delivery, not afnus
+count: 1
+ProbandAddress in any order: 8451
+sql, executed 1x:
+  select this_.{36 columns}
+  from PROBAND_ADDRESS this_
+  where this_.PROBAND_FK=? and this_.DELIVER=? and this_.AFNUS=?
+  -- 1002, true, false
+
+== findByProband: wire transfer
+count: 1
+ProbandAddress in any order: 8451
+sql, executed 1x:
+  select this_.{36 columns}
+  from PROBAND_ADDRESS this_
+  where this_.WIRE_TRANSFER=?
+  -- true
+
+== findByProbandWireTransfer: proband
+ProbandAddress value: 8451
+sql, executed 1x:
+  select this_.{36 columns}
+  from PROBAND_ADDRESS this_
+  where this_.PROBAND_FK=? and this_.WIRE_TRANSFER=?
+  limit ?
+  -- 1002, true, 1
+
+== findByProbandWireTransfer: proband without one
+value: null
+sql, executed 1x:
+  select this_.{36 columns}
+  from PROBAND_ADDRESS this_
+  where this_.PROBAND_FK=? and this_.WIRE_TRANSFER=?
+  limit ?
+  -- 1004, true, 1
+
+== getCount: all
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_ADDRESS this_
+
+== getCount: proband, delivery
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_ADDRESS this_
+  where this_.PROBAND_FK=? and this_.DELIVER=?
+  -- 1002, true
+
+== getCount: afnus, no wire transfer
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from PROBAND_ADDRESS this_
+  where this_.AFNUS=? and this_.WIRE_TRANSFER=?
+  -- true, false
+

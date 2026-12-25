@@ -234,6 +234,10 @@ final class FinderDataset {
 	static final long JOB_TYPE_HIDDEN = 5503;
 	static final long JOURNAL_CATEGORY_HIDDEN = 5012;
 	static final long PASSWORD_LAST = 162;
+	static final long PROBAND_STATUS_TYPE_ANIMAL = 8421;
+	static final long PROBAND_TAG_PERSON = 8431;
+	static final long PROBAND_TAG_ANIMAL = 8433;
+	static final long SPONSORING_TYPE_HIDDEN = 8441;
 	static final long PROPERTY_PROBAND_ID = 701;
 	static final long PROPERTY_PROBAND_PERSON = 702;
 	static final long PROPERTY_PROBAND_DEPARTMENT = 703;
@@ -339,6 +343,10 @@ final class FinderDataset {
 		insertPasswordCredentials(db);
 		insertUserSettings(db);
 		insertEcrfCharts(db);
+		insertProbandTypes(db);
+		insertProbandDetails(db);
+		insertBrokenCodes(db);
+		insertSignatures(db);
 	}
 
 	private static void insertUsers(FinderDatasetWriter db) throws Exception {
@@ -375,7 +383,7 @@ final class FinderDataset {
 	private static void insertTypes(FinderDatasetWriter db) throws Exception {
 		db.insert("proband_category", PROBAND_CATEGORY_DELETE, "color", "WHITE", "person", true, "privacy_consent_control", true, "preset", true, "delete", true);
 		db.insert("proband_category", PROBAND_CATEGORY_KEEP, "color", "WHITE", "person", true, "privacy_consent_control", true);
-		db.insert("proband_category", PROBAND_CATEGORY_ANIMAL, "color", "WHITE", "animal", true);
+		db.insert("proband_category", PROBAND_CATEGORY_ANIMAL, "color", "WHITE", "animal", true, "preset", true);
 		db.insert("privacy_consent_status_type", CONSENT_AUTO_DELETE, "color", "RED", "initial", true, "auto_delete", true);
 		db.insert("privacy_consent_status_type", CONSENT_CONFIRMED, "color", "LIME", "confirm", true);
 		db.insert("proband_list_status_type", LIST_STATUS_COUNT, "color", "LIME", "initial", true, "count", true, "person", true);
@@ -1813,6 +1821,63 @@ final class FinderDataset {
 
 	private static void insertEcrfChart(FinderDatasetWriter db, long id, long trialId, long position) throws Exception {
 		db.insert("ecrf_chart", id, "trial_fk", trialId, "position", position, "type", "LINE", "modified_user_fk", USER_A);
+	}
+
+	private static void insertProbandTypes(FinderDatasetWriter db) throws Exception {
+		db.insert("proband_category", 8401, "color", "WHITE", "person", true, "signup", true, "preset", true);
+		db.insert("proband_list_status_type", 8411, "color", "WHITE", "initial", true, "signup", true, "person", true);
+		db.insert("proband_list_status_type", 8412, "color", "WHITE", "initial", true);
+		linkTransitions(db, "privacy_consent_status_transition", "privacy_consent_status_types_fk", CONSENT_AUTO_DELETE, CONSENT_CONFIRMED, CONSENT_AUTO_DELETE);
+		linkTransitions(db, "proband_list_status_transition", "proband_list_status_types_fk", LIST_STATUS_COUNT, LIST_STATUS_NO_COUNT, LIST_STATUS_COUNT);
+		db.insert("proband_status_type", PROBAND_STATUS_TYPE_ANIMAL, "proband_active", true, "animal", true);
+		db.insert("proband_tag", PROBAND_TAG_PERSON, "person", true, "excel", true);
+		db.insert("proband_tag", 8432, "person", true);
+		db.insert("proband_tag", PROBAND_TAG_ANIMAL, "animal", true, "excel", true);
+		db.insert("sponsoring_type", SPONSORING_TYPE_HIDDEN);
+	}
+
+	private static void linkTransitions(FinderDatasetWriter db, String table, String column, long statusTypeId, long... transitionIds) throws Exception {
+		for (long transitionId : transitionIds) {
+			db.link(table, column, statusTypeId, "transitions_fk", transitionId);
+		}
+	}
+
+	private static void insertProbandDetails(FinderDatasetWriter db) throws Exception {
+		insertProbandDetail(db, "proband_address", 8451, PROBAND_BERTA, ADDRESS_TYPE_HOME, "deliver", true, "wire_transfer", true);
+		insertProbandDetail(db, "proband_address", 8452, PROBAND_BERTA, ADDRESS_TYPE_HOME, "deliver", true, "afnus", true);
+		insertProbandDetail(db, "proband_address", 8453, PROBAND_CARL, ADDRESS_TYPE_HOME);
+		insertProbandDetail(db, "proband_contact_detail_value", 8461, PROBAND_BERTA, CONTACT_DETAIL_TYPE_EMAIL, "notify", true);
+		insertProbandDetail(db, "proband_contact_detail_value", 8462, PROBAND_BERTA, CONTACT_DETAIL_TYPE_EMAIL, "na", true);
+		insertProbandDetail(db, "proband_contact_detail_value", 8463, PROBAND_BERTA, CONTACT_DETAIL_TYPE_PHONE, "notify", true);
+		insertProbandDetail(db, "proband_contact_detail_value", 8464, PROBAND_CARL, CONTACT_DETAIL_TYPE_PHONE);
+		db.insert("proband_tag_value", 8471, "tag_fk", PROBAND_TAG_PERSON, "proband_fk", PROBAND_BERTA, "modified_user_fk", USER_A);
+		db.insert("proband_tag_value", 8472, "tag_fk", 8432, "proband_fk", PROBAND_BERTA, "modified_user_fk", USER_A);
+		db.insert("proband_tag_value", 8473, "tag_fk", PROBAND_TAG_PERSON, "proband_fk", PROBAND_CARL, "modified_user_fk", USER_A);
+	}
+
+	private static void insertProbandDetail(FinderDatasetWriter db, String table, long id, long probandId, long typeId, Object... values) throws Exception {
+		db.insert(table, id, append(values, "proband_fk", probandId, "type_fk", typeId, "modified_user_fk", USER_A));
+	}
+
+	private static void insertBrokenCodes(FinderDatasetWriter db) throws Exception {
+		insertRandomizationCode(db, 8481, "R-009", "trial_fk", TRIAL_2, "broken", true, "break_user_fk", USER_A);
+		insertRandomizationCode(db, 8482, "R-009", "randomization_list_fk", 4511, "broken", true, "break_user_fk", USER_A);
+	}
+
+	/**
+	 * The last signature of a trial and of an eCRF is of another version than the one before, and user A signed once with the key of user B.
+	 */
+	private static void insertSignatures(FinderDatasetWriter db) throws Exception {
+		insertSignature(db, 8491, "TRIAL_SIGNATURE", USER_A, 111, "trial_fk", TRIAL_1);
+		insertSignature(db, 8492, "TRIAL_SIGNATURE_V5", USER_A, 112, "trial_fk", TRIAL_1);
+		insertSignature(db, 8493, "ECRF_SIGNATURE", USER_A, 111, "ecrf_status_entry_fk", 2504);
+		insertSignature(db, 8494, "ECRF_SIGNATURE_V4", USER_B, 112, "ecrf_status_entry_fk", 2504);
+		insertSignature(db, 8495, "TRIAL_SIGNATURE_V5", USER_B, 112, "trial_fk", TRIAL_2);
+		insertSignature(db, 8496, "ECRF_SIGNATURE_V4", USER_B, 112, "ecrf_status_entry_fk", 2502);
+	}
+
+	private static void insertSignature(FinderDatasetWriter db, long id, String module, long signeeId, long keyPairId, Object... values) throws Exception {
+		db.insert("signature", id, append(values, "module", module, "algorithm", "SHA256_WITH_RSA", "signee_fk", signeeId, "key_pair_fk", keyPairId));
 	}
 
 	private FinderDataset() {

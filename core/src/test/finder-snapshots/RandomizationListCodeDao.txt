@@ -1,0 +1,133 @@
+== findByTrialBroken: all, second page by id
+count: 2
+RandomizationListCode in this order: 4502 4503
+row count: 6
+sql, executed 1x:
+  select count(distinct this_.ID) as y0_
+  from RANDOMIZATION_LIST_CODE this_
+sql, executed 1x:
+  select distinct this_.ID as y0_, this_.ID as y1_
+  from RANDOMIZATION_LIST_CODE this_
+  order by this_.ID asc
+  limit ?
+  offset ?
+  -- 2, 1
+sql, executed 2x:
+  select randomizat0_.{11 columns}
+  from RANDOMIZATION_LIST_CODE randomizat0_
+  where randomizat0_.ID=?
+  -- 4502
+  -- 4503
+
+== findByTrialBroken: trial
+count: 6
+RandomizationListCode in any order: 4501 4502 4503 4504 8481 8482
+sql, executed 1x:
+  select distinct this_.ID as y0_
+  from RANDOMIZATION_LIST_CODE this_
+  left outer join STRATIFICATION_RANDOMIZATION_LIST stratifica1_ on this_.RANDOMIZATION_LIST_FK=stratifica1_.ID
+  where (stratifica1_.TRIAL_FK=? or this_.TRIAL_FK=?)
+  -- 322, 322
+sql, executed 6x:
+  select randomizat0_.{11 columns}
+  from RANDOMIZATION_LIST_CODE randomizat0_
+  where randomizat0_.ID=?
+  -- 4501
+  -- 4502
+  -- 4503
+  -- 4504
+  -- 8481
+  -- 8482
+
+== findByTrialBroken: trial without codes
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct this_.ID as y0_
+  from RANDOMIZATION_LIST_CODE this_
+  left outer join STRATIFICATION_RANDOMIZATION_LIST stratifica1_ on this_.RANDOMIZATION_LIST_FK=stratifica1_.ID
+  where (stratifica1_.TRIAL_FK=? or this_.TRIAL_FK=?)
+  -- 321, 321
+
+== findByTrialBroken: trial, broken, first page by id
+count: 1
+RandomizationListCode in this order: 8482
+row count: 2
+sql, executed 1x:
+  select count(distinct this_.ID) as y0_
+  from RANDOMIZATION_LIST_CODE this_
+  left outer join STRATIFICATION_RANDOMIZATION_LIST stratifica1_ on this_.RANDOMIZATION_LIST_FK=stratifica1_.ID
+  where (stratifica1_.TRIAL_FK=? or this_.TRIAL_FK=?) and this_.BROKEN=?
+  -- 322, 322, true
+sql, executed 1x:
+  select distinct this_.ID as y0_, this_.ID as y1_
+  from RANDOMIZATION_LIST_CODE this_
+  left outer join STRATIFICATION_RANDOMIZATION_LIST stratifica1_ on this_.RANDOMIZATION_LIST_FK=stratifica1_.ID
+  where (stratifica1_.TRIAL_FK=? or this_.TRIAL_FK=?) and this_.BROKEN=?
+  order by this_.ID desc
+  limit ?
+  -- 322, 322, true, 1
+sql, executed 1x:
+  select randomizat0_.{11 columns}
+  from RANDOMIZATION_LIST_CODE randomizat0_
+  where randomizat0_.ID=?
+  -- 8482
+
+== findByTrialRandomizationListCode: code
+count: 3
+RandomizationListCode in any order: 4501 4503 4504
+sql, executed 1x:
+  select this_.{11 columns}
+  from RANDOMIZATION_LIST_CODE this_
+  where this_.CODE=?
+  -- 'R-001'
+
+== findByTrialRandomizationListCode: trial
+count: 1
+RandomizationListCode in any order: 4501
+sql, executed 1x:
+  select this_.{11 columns}
+  from RANDOMIZATION_LIST_CODE this_
+  where this_.TRIAL_FK=? and this_.CODE=?
+  -- 322, 'R-001'
+
+== findByTrialRandomizationListCode: randomization list
+count: 1
+RandomizationListCode in any order: 4503
+sql, executed 1x:
+  select this_.{11 columns}
+  from RANDOMIZATION_LIST_CODE this_
+  where this_.RANDOMIZATION_LIST_FK=? and this_.CODE=?
+  -- 4511, 'R-001'
+
+== findByTrialRandomizationListCode: unknown code
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{11 columns}
+  from RANDOMIZATION_LIST_CODE this_
+  where this_.TRIAL_FK=? and this_.CODE=?
+  -- 322, 'R'
+
+== getCount: all
+value: 6
+sql, executed 1x:
+  select count(*) as y0_
+  from RANDOMIZATION_LIST_CODE this_
+
+== getCount: trial
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from RANDOMIZATION_LIST_CODE this_
+  where this_.TRIAL_FK=?
+  -- 322
+
+== getCount: randomization list, not broken
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from RANDOMIZATION_LIST_CODE this_
+  where this_.RANDOMIZATION_LIST_FK=? and this_.BROKEN=?
+  -- 4511, false
+

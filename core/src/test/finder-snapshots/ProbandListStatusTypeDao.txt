@@ -1,0 +1,97 @@
+== findByPerson: all
+count: 4
+ProbandListStatusType in this order: 221 222 8411 8412
+sql, executed 1x:
+  select this_.{12 columns}
+  from PROBAND_LIST_STATUS_TYPE this_
+  order by this_.ID asc
+
+== findByPerson: person
+count: 3
+ProbandListStatusType in this order: 221 222 8411
+sql, executed 1x:
+  select this_.{12 columns}
+  from PROBAND_LIST_STATUS_TYPE this_
+  where this_.PERSON=?
+  order by this_.ID asc
+  -- true
+
+== findByPerson: animal
+count: 1
+ProbandListStatusType in this order: 8412
+sql, executed 1x:
+  select this_.{12 columns}
+  from PROBAND_LIST_STATUS_TYPE this_
+  where this_.PERSON=?
+  order by this_.ID asc
+  -- false
+
+== findInitialStates: all
+count: 3
+ProbandListStatusType in this order: 221 8411 8412
+sql, executed 1x:
+  select this_.{12 columns}
+  from PROBAND_LIST_STATUS_TYPE this_
+  where this_.INITIAL=?
+  order by this_.ID asc
+  -- true
+
+== findInitialStates: signup
+count: 1
+ProbandListStatusType in this order: 8411
+sql, executed 1x:
+  select this_.{12 columns}
+  from PROBAND_LIST_STATUS_TYPE this_
+  where this_.INITIAL=? and this_.SIGNUP=?
+  order by this_.ID asc
+  -- true, true
+
+== findInitialStates: not signup, person
+count: 1
+ProbandListStatusType in this order: 221
+sql, executed 1x:
+  select this_.{12 columns}
+  from PROBAND_LIST_STATUS_TYPE this_
+  where this_.INITIAL=? and this_.SIGNUP=? and this_.PERSON=?
+  order by this_.ID asc
+  -- true, false, true
+
+== findTransitions: two, itself among them
+count: 2
+ProbandListStatusType in any order: 221 222
+sql, executed 1x:
+  select probandlis0_.{12 columns}
+  from PROBAND_LIST_STATUS_TYPE probandlis0_
+  where probandlis0_.ID=?
+  -- 221
+sql, executed 1x:
+  select transition0_.PROBAND_LIST_STATUS_TYPES_FK, transition0_.TRANSITIONS_FK, probandlis1_.{12 columns}
+  from proband_list_status_transition transition0_
+  inner join PROBAND_LIST_STATUS_TYPE probandlis1_ on transition0_.TRANSITIONS_FK=probandlis1_.ID
+  where transition0_.PROBAND_LIST_STATUS_TYPES_FK=?
+  -- 221
+
+== findTransitions: none
+count: 0
+in any order: 
+sql, executed 1x:
+  select probandlis0_.{12 columns}
+  from PROBAND_LIST_STATUS_TYPE probandlis0_
+  where probandlis0_.ID=?
+  -- 222
+sql, executed 1x:
+  select transition0_.PROBAND_LIST_STATUS_TYPES_FK, transition0_.TRANSITIONS_FK, probandlis1_.{12 columns}
+  from proband_list_status_transition transition0_
+  inner join PROBAND_LIST_STATUS_TYPE probandlis1_ on transition0_.TRANSITIONS_FK=probandlis1_.ID
+  where transition0_.PROBAND_LIST_STATUS_TYPES_FK=?
+  -- 222
+
+== findTransitions: unknown id
+count: 0
+in any order: 
+sql, executed 1x:
+  select probandlis0_.{12 columns}
+  from PROBAND_LIST_STATUS_TYPE probandlis0_
+  where probandlis0_.ID=?
+  -- 1
+

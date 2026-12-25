@@ -1,0 +1,95 @@
+== findByPersonAnimalId: all
+count: 4
+ProbandCategory in any order: 201 202 203 8401
+sql, executed 1x:
+  select this_.{11 columns}
+  from PROBAND_CATEGORY this_
+
+== findByPersonAnimalId: person
+count: 3
+ProbandCategory in any order: 201 202 8401
+sql, executed 1x:
+  select this_.{11 columns}
+  from PROBAND_CATEGORY this_
+  where this_.PERSON=?
+  -- true
+
+== findByPersonAnimalId: person, or the id of one for animals
+count: 4
+ProbandCategory in any order: 201 202 203 8401
+sql, executed 1x:
+  select this_.{11 columns}
+  from PROBAND_CATEGORY this_
+  where (this_.PERSON=? or this_.ID = ?)
+  -- true, 203
+
+== findByPersonAnimalId: animal
+count: 1
+ProbandCategory in any order: 203
+sql, executed 1x:
+  select this_.{11 columns}
+  from PROBAND_CATEGORY this_
+  where this_.ANIMAL=?
+  -- true
+
+== findByPersonAnimalId: animal, or the id of one for persons
+count: 2
+ProbandCategory in any order: 202 203
+sql, executed 1x:
+  select this_.{11 columns}
+  from PROBAND_CATEGORY this_
+  where (this_.ANIMAL=? or this_.ID = ?)
+  -- true, 202
+
+== findByPersonAnimalId: person, not animal
+count: 3
+ProbandCategory in any order: 201 202 8401
+sql, executed 1x:
+  select this_.{11 columns}
+  from PROBAND_CATEGORY this_
+  where this_.PERSON=? and this_.ANIMAL=?
+  -- true, false
+
+== findByPersonAnimalId: id only, ignored
+count: 4
+ProbandCategory in any order: 201 202 203 8401
+sql, executed 1x:
+  select this_.{11 columns}
+  from PROBAND_CATEGORY this_
+
+== findPreset: person
+ProbandCategory value: 201
+sql, executed 1x:
+  select this_.{11 columns}
+  from PROBAND_CATEGORY this_
+  where this_.SIGNUP=? and this_.PRESET=? and this_.PERSON=?
+  limit ?
+  -- false, true, true, 1
+
+== findPreset: animal
+ProbandCategory value: 203
+sql, executed 1x:
+  select this_.{11 columns}
+  from PROBAND_CATEGORY this_
+  where this_.SIGNUP=? and this_.PRESET=? and this_.ANIMAL=?
+  limit ?
+  -- false, true, true, 1
+
+== findPreset: person, signup
+ProbandCategory value: 8401
+sql, executed 1x:
+  select this_.{11 columns}
+  from PROBAND_CATEGORY this_
+  where this_.SIGNUP=? and this_.PRESET=? and this_.PERSON=?
+  limit ?
+  -- true, true, true, 1
+
+== findPreset: animal, signup, none
+value: null
+sql, executed 1x:
+  select this_.{11 columns}
+  from PROBAND_CATEGORY this_
+  where this_.SIGNUP=? and this_.PRESET=? and this_.ANIMAL=?
+  limit ?
+  -- true, true, true, 1
+
