@@ -730,7 +730,7 @@ public class ProbandDaoImpl
 			subQuery.createCriteria("lastStatus", CriteriaSpecification.INNER_JOIN).createCriteria("status", CriteriaSpecification.INNER_JOIN)
 					.add(Restrictions.eq("count", true));
 		}
-		probandCriteria.add(Subqueries.exists(subQuery));
+		probandCriteria.add(Subqueries.notExists(subQuery));
 		return CriteriaUtil.listDistinctRootPSFVO(criteriaMap, psf, this);
 	}
 
