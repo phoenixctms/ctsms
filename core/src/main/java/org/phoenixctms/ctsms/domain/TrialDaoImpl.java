@@ -72,7 +72,7 @@ public class TrialDaoImpl
 
 	@Override
 	protected Collection<Trial> handleFindByDepartmentPayoffs(Long departmentId, Boolean payoffs, PSFVO psf) throws Exception {
-		org.hibernate.Criteria trialCriteria = createTrialCriteria("trial");
+		org.hibernate.Criteria trialCriteria = createTrialCriteria("trial0");
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Trial.class, trialCriteria);
 		if (departmentId != null) {
 			CriteriaUtil.applyIdentityTeamMemberCriterion(trialCriteria, Restrictions.eq("department.id", departmentId.longValue()), this.getUserPermissionProfileDao());

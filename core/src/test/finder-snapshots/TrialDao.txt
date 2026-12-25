@@ -92,8 +92,8 @@ sql, executed 1x:
   -- 101, 0
 
 == findByDepartmentPayoffs: department or team member
-count: 5
-Trial in any order: 321 322 5001 9011 9012
+count: 2
+Trial in any order: 322 9012
 sql, executed 1x:
   select this_.{7 columns}
   from USER_PERMISSION_PROFILE this_
@@ -104,12 +104,12 @@ sql, executed 1x:
   from TRIAL this_
   where (this_.DEPARTMENT_FK=? or exists (select this_.ID as y0_
   from TEAM_MEMBER this_
-  where this_.STAFF_FK=? and this_.TRIAL_FK=this_.TRIAL_FK and this_.ACCESS=?))
+  where this_.STAFF_FK=? and this_.TRIAL_FK=this_.ID and this_.ACCESS=?))
   -- 102, 142, true
 
 == findByDepartmentPayoffs: team member only
-count: 5
-Trial in any order: 321 322 5001 9011 9012
+count: 0
+in any order: 
 sql, executed 1x:
   select this_.{7 columns}
   from USER_PERMISSION_PROFILE this_
@@ -120,7 +120,7 @@ sql, executed 1x:
   from TRIAL this_
   where exists (select this_.ID as y0_
   from TEAM_MEMBER this_
-  where this_.STAFF_FK=? and this_.TRIAL_FK=this_.TRIAL_FK and this_.ACCESS=?)
+  where this_.STAFF_FK=? and this_.TRIAL_FK=this_.ID and this_.ACCESS=?)
   -- 142, true
 
 == findByEcrfs: all, first page by name

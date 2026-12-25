@@ -81,7 +81,7 @@ public class TrialDaoFinderTest extends FinderTestBase {
 		call("all, second page by name", psf(2, 2, "name", true), psf -> dao.findByDepartmentPayoffs(null, null, psf));
 		call("payoffs", null, psf -> dao.findByDepartmentPayoffs(null, true, psf));
 		call("department, no payoffs", null, psf -> dao.findByDepartmentPayoffs(DEPARTMENT_A, false, psf));
-		// returns all trials to a member of any trial, as the condition does not refer to the trial of the row:
+		// the trials of the department and the trials of the team member:
 		setUser(USER_A, STAFF_2);
 		call("department or team member", null, psf -> dao.findByDepartmentPayoffs(DEPARTMENT_B, null, psf));
 		// with a profile for the trials of a team member only:
