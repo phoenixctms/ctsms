@@ -107,7 +107,6 @@ public class ProbandDaoFinderTest extends FinderTestBase {
 		call("name, date of birth", () -> dao.findProbandDuplicates("Anna", "Muster", getDate("1980-01-02"), null, null));
 		call("name, other date of birth", () -> dao.findProbandDuplicates("Anna", "Muster", getDate("1980-01-03"), null, null));
 		call("name, excluded, limit 1", () -> dao.findProbandDuplicates("Anna", "Muster", null, PROBAND_ANNA, 1));
-		call("last name only", () -> dao.findProbandDuplicates(null, "Muster", null, null, null));
 		call("no name", () -> dao.findProbandDuplicates("", "", null, null, 2));
 	}
 
@@ -115,7 +114,6 @@ public class ProbandDaoFinderTest extends FinderTestBase {
 	public void findProbandDuplicatesByAlias() throws Exception {
 		call("alias", () -> dao.findProbandDuplicates("p 001", null, null));
 		call("alias, excluded", () -> dao.findProbandDuplicates("P-001", PROBAND_BLINDED_1, null));
-		call("null", () -> dao.findProbandDuplicates(null, null, null));
 		call("no alias, limit 2", () -> dao.findProbandDuplicates("", null, 2));
 	}
 

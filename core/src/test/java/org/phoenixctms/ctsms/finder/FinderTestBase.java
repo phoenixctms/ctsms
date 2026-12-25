@@ -34,7 +34,7 @@ import org.testng.annotations.Test;
 
 /**
  * Base of the finder tests: a test method per finder, named like it, makes the calls. Each call runs in a transaction and Hibernate session of its own with an empty second
- * level cache. Its result and its SQL are compared with the snapshot of the test class, or written there (see core/src/test/finder-snapshots/README.md).
+ * level cache. Its result and its SQL are compared with the snapshot of the test class, or written there (see tools/finder-tests/README.md).
  */
 public abstract class FinderTestBase implements IHookable {
 
