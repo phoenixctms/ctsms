@@ -1,0 +1,157 @@
+== findByFieldNameL10nKeyLocalized: name, localized
+count: 1
+InputFieldUnit in any order: 7064
+sql, executed 1x:
+  select this_.{17 columns}
+  from INPUT_FIELD_UNIT this_
+  where this_.NAME_L10N_KEY=? and this_.LOCALIZED=?
+  -- 'unit lab', true
+
+== findByFieldNameL10nKeyLocalized: field, name
+count: 1
+InputFieldUnit in any order: 7062
+sql, executed 1x:
+  select this_.{17 columns}
+  from INPUT_FIELD_UNIT this_
+  where this_.FIELD_FK=? and this_.NAME_L10N_KEY=? and this_.LOCALIZED=?
+  -- 7001, 'gram', false
+
+== findByFieldNameL10nKeyLocalized: localized, none
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{17 columns}
+  from INPUT_FIELD_UNIT this_
+  where this_.FIELD_FK=? and this_.NAME_L10N_KEY=? and this_.LOCALIZED=?
+  -- 7001, 'gram', true
+
+== findByFieldPreset: field, by position
+count: 3
+InputFieldUnit in this order: 7062 7061 7063
+sql, executed 1x:
+  select this_.{17 columns}
+  from INPUT_FIELD_UNIT this_
+  where this_.FIELD_FK=?
+  order by this_.POSITION asc, this_.ID asc
+  -- 7001
+
+== findByFieldPreset: preset
+count: 1
+InputFieldUnit in this order: 7061
+sql, executed 1x:
+  select this_.{17 columns}
+  from INPUT_FIELD_UNIT this_
+  where this_.PRESET=?
+  order by this_.POSITION asc, this_.ID asc
+  -- true
+
+== findByFieldPreset: field, not preset, second page
+count: 1
+InputFieldUnit in this order: 7063
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD_UNIT this_
+  where this_.FIELD_FK=? and this_.PRESET=?
+  -- 7001, false
+sql, executed 1x:
+  select this_.{17 columns}
+  from INPUT_FIELD_UNIT this_
+  where this_.FIELD_FK=? and this_.PRESET=?
+  order by this_.POSITION asc, this_.ID asc
+  limit ?
+  offset ?
+  -- 7001, false, 1, 1
+
+== findByFieldPreset: empty sort field
+count: 3
+InputFieldUnit in this order: 7062 7061 7063
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD_UNIT this_
+  where this_.FIELD_FK=?
+  -- 7001
+sql, executed 1x:
+  select this_.{17 columns}
+  from INPUT_FIELD_UNIT this_
+  where this_.FIELD_FK=?
+  order by this_.POSITION asc, this_.ID asc
+  -- 7001
+
+== findByFieldPreset: all by name, descending
+count: 3
+InputFieldUnit in this order: 7064 7063 7061
+row count: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD_UNIT this_
+sql, executed 1x:
+  select this_.{17 columns}
+  from INPUT_FIELD_UNIT this_
+  order by this_.NAME_L10N_KEY desc
+  limit ?
+  -- 3
+
+== findByFieldValue: value
+count: 1
+InputFieldUnit in any order: 7064
+sql, executed 1x:
+  select this_.{17 columns}
+  from INPUT_FIELD_UNIT this_
+  where this_.VALUE=?
+  -- 'mg'
+
+== findByFieldValue: field, value
+count: 1
+InputFieldUnit in any order: 7061
+sql, executed 1x:
+  select this_.{17 columns}
+  from INPUT_FIELD_UNIT this_
+  where this_.FIELD_FK=? and this_.VALUE=?
+  -- 7001, 'kg'
+
+== findByL10nKeys: name
+count: 1
+InputFieldUnit in any order: 7064
+sql, executed 1x:
+  select this_.{17 columns}
+  from INPUT_FIELD_UNIT this_
+  where this_.LOCALIZED=? and (this_.NAME_L10N_KEY in (?) or this_.VALIDATION_ERROR_MSG_L10N_KEY in (?))
+  -- true, 'unit lab', 'unit lab'
+
+== findByL10nKeys: error message
+count: 1
+InputFieldUnit in any order: 7064
+sql, executed 1x:
+  select this_.{17 columns}
+  from INPUT_FIELD_UNIT this_
+  where this_.LOCALIZED=? and (this_.NAME_L10N_KEY in (?, ?) or this_.VALIDATION_ERROR_MSG_L10N_KEY in (?, ?))
+  -- true, 'kilogram', 'unit error', 'kilogram', 'unit error'
+
+== findByL10nKeys: no keys
+count: 1
+InputFieldUnit in any order: 7064
+sql, executed 1x:
+  select this_.{17 columns}
+  from INPUT_FIELD_UNIT this_
+  where this_.LOCALIZED=? and 1=1
+  -- true
+
+== findByL10nKeys: null
+error: NullPointerException
+
+== getCount: all
+value: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD_UNIT this_
+
+== getCount: field
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD_UNIT this_
+  where this_.FIELD_FK=?
+  -- 7001
+

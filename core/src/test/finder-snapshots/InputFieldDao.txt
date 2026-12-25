@@ -1,0 +1,445 @@
+== findByCriteria: two criterions, no page
+count: 2
+InputField in any order: 7001 7003
+sql, executed 2x:
+  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
+  from CRITERION_TIE this_
+  order by this_.ID asc
+sql, executed 1x:
+  select this_.{15 columns}
+  from CRITERION_PROPERTY this_
+  where this_.MODULE=?
+  order by this_.ID asc
+  -- 'INPUT_FIELD_DB'
+sql, executed 1x:
+  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION this_
+  order by this_.ID asc
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.ID=? or inputfield0_.ID=?
+  -- 7001, 7003
+
+== findByCriteria: two criterions, second page by name
+count: 1
+InputField in this order: 7001
+row count: 2
+sql, executed 2x:
+  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
+  from CRITERION_TIE this_
+  order by this_.ID asc
+sql, executed 1x:
+  select this_.{15 columns}
+  from CRITERION_PROPERTY this_
+  where this_.MODULE=?
+  order by this_.ID asc
+  -- 'INPUT_FIELD_DB'
+sql, executed 1x:
+  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION this_
+  order by this_.ID asc
+sql, executed 1x:
+  select count(*)
+  from (select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.ID=? or inputfield0_.ID=?)
+  -- 7001, 7003
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.ID=? or inputfield0_.ID=?
+  order by NAME_L10N_KEY asc
+  limit ?
+  offset ?
+  -- 7001, 7003, 1, 1
+
+== findById: all, second page by name
+count: 3
+InputField in this order: 613 612 7004
+row count: 15
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD this_
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  order by this_.NAME_L10N_KEY asc
+  limit ?
+  offset ?
+  -- 3, 3
+
+== findById: id
+count: 1
+InputField in any order: 7001
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where this_.ID = ?
+  -- 7001
+
+== findByL10nKeys: name, title
+count: 2
+InputField in any order: 2092 7004
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where this_.LOCALIZED=? and (this_.NAME_L10N_KEY in (?, ?) or this_.TITLE_L10N_KEY in (?, ?) or this_.TOP_COMMENT_L10N_KEY in (?, ?) or this_.BOTTOM_COMMENT_L10N_KEY in (?, ?) or this_.TEXT_PRESET_L10N_KEY in (?, ?) or this_.VALIDATION_ERROR_MSG_L10N_KEY in (?, ?))
+  -- true, 'inquiry nutrition', 'title lab', 'inquiry nutrition', 'title lab', 'inquiry nutrition', 'title lab', 'inquiry nutrition', 'title lab', 'inquiry nutrition', 'title lab', 'inquiry nutrition', 'title lab'
+
+== findByL10nKeys: comments
+count: 1
+InputField in any order: 7004
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where this_.LOCALIZED=? and (this_.NAME_L10N_KEY in (?, ?) or this_.TITLE_L10N_KEY in (?, ?) or this_.TOP_COMMENT_L10N_KEY in (?, ?) or this_.BOTTOM_COMMENT_L10N_KEY in (?, ?) or this_.TEXT_PRESET_L10N_KEY in (?, ?) or this_.VALIDATION_ERROR_MSG_L10N_KEY in (?, ?))
+  -- true, 'bottom comment', 'top comment', 'bottom comment', 'top comment', 'bottom comment', 'top comment', 'bottom comment', 'top comment', 'bottom comment', 'top comment', 'bottom comment', 'top comment'
+
+== findByL10nKeys: text preset, error message
+count: 1
+InputField in any order: 7004
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where this_.LOCALIZED=? and (this_.NAME_L10N_KEY in (?, ?) or this_.TITLE_L10N_KEY in (?, ?) or this_.TOP_COMMENT_L10N_KEY in (?, ?) or this_.BOTTOM_COMMENT_L10N_KEY in (?, ?) or this_.TEXT_PRESET_L10N_KEY in (?, ?) or this_.VALIDATION_ERROR_MSG_L10N_KEY in (?, ?))
+  -- true, 'error message', 'preset text', 'error message', 'preset text', 'error message', 'preset text', 'error message', 'preset text', 'error message', 'preset text', 'error message', 'preset text'
+
+== findByL10nKeys: key of a field that is not localized
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where this_.LOCALIZED=? and (this_.NAME_L10N_KEY in (?) or this_.TITLE_L10N_KEY in (?) or this_.TOP_COMMENT_L10N_KEY in (?) or this_.BOTTOM_COMMENT_L10N_KEY in (?) or this_.TEXT_PRESET_L10N_KEY in (?) or this_.VALIDATION_ERROR_MSG_L10N_KEY in (?))
+  -- true, 'inquiry weight', 'inquiry weight', 'inquiry weight', 'inquiry weight', 'inquiry weight', 'inquiry weight'
+
+== findByL10nKeys: no keys
+count: 4
+InputField in any order: 2092 4026 613 7004
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where this_.LOCALIZED=? and 1=1
+  -- true
+
+== findByL10nKeys: null
+error: NullPointerException
+
+== findByNameL10nKeyLocalized: name
+count: 1
+InputField in any order: 7004
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where this_.NAME_L10N_KEY=?
+  -- 'inquiry nutrition'
+
+== findByNameL10nKeyLocalized: name, localized
+count: 1
+InputField in any order: 7004
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where this_.NAME_L10N_KEY=? and this_.LOCALIZED=?
+  -- 'inquiry nutrition', true
+
+== findByNameL10nKeyLocalized: name, not localized
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where this_.NAME_L10N_KEY=? and this_.LOCALIZED=?
+  -- 'inquiry nutrition', false
+
+== findCategories: no prefix
+count: 3
+in this order: 'Habits 2' 'habits' 'vitals'
+sql, executed 1x:
+  select distinct this_.CATEGORY as y0_
+  from INPUT_FIELD this_
+  where not (this_.CATEGORY=? or this_.CATEGORY is null)
+  order by this_.CATEGORY asc
+  limit ?
+  -- '', 100
+
+== findCategories: prefix, limit 1
+count: 1
+in this order: 'Habits 2'
+sql, executed 1x:
+  select distinct this_.CATEGORY as y0_
+  from INPUT_FIELD this_
+  where this_.CATEGORY ilike ?
+  order by this_.CATEGORY asc
+  limit ?
+  -- 'hab%', 1
+
+== findCategories: type
+count: 1
+in this order: 'vitals'
+sql, executed 1x:
+  select distinct this_.CATEGORY as y0_
+  from INPUT_FIELD this_
+  where this_.FIELD_TYPE=? and not (this_.CATEGORY=? or this_.CATEGORY is null)
+  order by this_.CATEGORY asc
+  limit ?
+  -- 'FLOAT', '', 100
+
+== findCategories: type, prefix, none
+count: 0
+in this order: 
+sql, executed 1x:
+  select distinct this_.CATEGORY as y0_
+  from INPUT_FIELD this_
+  where this_.FIELD_TYPE=? and this_.CATEGORY ilike ?
+  order by this_.CATEGORY asc
+  limit ?
+  -- 'FLOAT', 'hab%', 100
+
+== findUsedByEcrfFieldsSorted: all
+count: 5
+InputField in this order: 2091 611 612 2092 613
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where not not exists (select 1
+  from ecrf_field
+  where this_.ID=FIELD_FK)
+  order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+
+== findUsedByEcrfFieldsSortedByName: infix
+count: 1
+InputField in this order: 613
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where not not exists (select 1
+  from ecrf_field
+  where this_.ID=FIELD_FK) and this_.NAME_L10N_KEY ilike ?
+  order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  -- '%local%'
+
+== findUsedByEcrfFieldsSortedByName: empty infix
+count: 5
+InputField in this order: 2091 611 612 2092 613
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where not not exists (select 1
+  from ecrf_field
+  where this_.ID=FIELD_FK)
+  order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+
+== findUsedByEcrfFieldsSortedByName: limit 1, ignored
+count: 5
+InputField in this order: 2091 611 612 2092 613
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where not not exists (select 1
+  from ecrf_field
+  where this_.ID=FIELD_FK)
+  order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+
+== findUsedByEcrfFieldsSortedByName: used elsewhere
+count: 0
+in this order: 
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where not not exists (select 1
+  from ecrf_field
+  where this_.ID=FIELD_FK) and this_.NAME_L10N_KEY ilike ?
+  order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  -- '%tag sex%'
+
+== findUsedByInquiriesSorted: all
+count: 6
+InputField in this order: 611 612 7003 7002 7001 7004
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where not not exists (select 1
+  from INQUIRY
+  where this_.ID=FIELD_FK)
+  order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+
+== findUsedByInquiriesSortedByName: infix
+count: 1
+InputField in this order: 7002
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where not not exists (select 1
+  from INQUIRY
+  where this_.ID=FIELD_FK) and this_.NAME_L10N_KEY ilike ?
+  order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  -- '%smo%'
+
+== findUsedByInquiriesSortedByName: empty infix
+count: 6
+InputField in this order: 611 612 7003 7002 7001 7004
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where not not exists (select 1
+  from INQUIRY
+  where this_.ID=FIELD_FK)
+  order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+
+== findUsedByInquiriesSortedByName: limit 1, ignored
+count: 6
+InputField in this order: 611 612 7003 7002 7001 7004
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where not not exists (select 1
+  from INQUIRY
+  where this_.ID=FIELD_FK)
+  order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+
+== findUsedByInquiriesSortedByName: used elsewhere
+count: 0
+in this order: 
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where not not exists (select 1
+  from INQUIRY
+  where this_.ID=FIELD_FK) and this_.NAME_L10N_KEY ilike ?
+  order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  -- '%tag sex%'
+
+== findUsedByListEntryTagsSorted: all
+count: 6
+InputField in this order: 4023 4024 4021 4022 4025 4026
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where not not exists (select 1
+  from PROBAND_LIST_ENTRY_TAG
+  where this_.ID=FIELD_FK)
+  order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+
+== findUsedByListEntryTagsSortedByName: infix
+count: 1
+InputField in this order: 4021
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where not not exists (select 1
+  from PROBAND_LIST_ENTRY_TAG
+  where this_.ID=FIELD_FK) and this_.NAME_L10N_KEY ilike ?
+  order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  -- '%sex%'
+
+== findUsedByListEntryTagsSortedByName: empty infix
+count: 6
+InputField in this order: 4023 4024 4021 4022 4025 4026
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where not not exists (select 1
+  from PROBAND_LIST_ENTRY_TAG
+  where this_.ID=FIELD_FK)
+  order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+
+== findUsedByListEntryTagsSortedByName: limit 1, ignored
+count: 6
+InputField in this order: 4023 4024 4021 4022 4025 4026
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where not not exists (select 1
+  from PROBAND_LIST_ENTRY_TAG
+  where this_.ID=FIELD_FK)
+  order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+
+== findUsedByListEntryTagsSortedByName: used elsewhere
+count: 0
+in this order: 
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where not not exists (select 1
+  from PROBAND_LIST_ENTRY_TAG
+  where this_.ID=FIELD_FK) and this_.NAME_L10N_KEY ilike ?
+  order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  -- '%inquiry%'
+
+== getCountByCriteria: two criterions
+value: 2
+sql, executed 2x:
+  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
+  from CRITERION_TIE this_
+  order by this_.ID asc
+sql, executed 1x:
+  select this_.{15 columns}
+  from CRITERION_PROPERTY this_
+  where this_.MODULE=?
+  order by this_.ID asc
+  -- 'INPUT_FIELD_DB'
+sql, executed 1x:
+  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION this_
+  order by this_.ID asc
+sql, executed 1x:
+  select count(*)
+  from (select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.ID=? or inputfield0_.ID=?)
+  -- 7001, 7003
+
+== getEcrfFieldMaxSelectionSetValueCount: trial
+value: 2
+sql, executed 1x:
+  select ecrffields1_.ID as y0_, count(inputfield2_.ID) as y1_
+  from INPUT_FIELD this_
+  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield2_ on this_.ID=inputfield2_.FIELD_FK
+  inner join ecrf_field ecrffields1_ on this_.ID=ecrffields1_.FIELD_FK
+  where this_.FIELD_TYPE in (?, ?, ?, ?, ?, ?, ?, ?) and ecrffields1_.TRIAL_FK=?
+  group by ecrffields1_.ID
+  order by y1_ desc
+  limit ?
+  -- 'SELECT_MANY_H', 'SELECT_MANY_V', 'SELECT_MATRIX_MANY', 'SELECT_MATRIX_ONE', 'SELECT_ONE_DROPDOWN', 'SELECT_ONE_RADIO_H', 'SELECT_ONE_RADIO_V', 'SKETCH', 321, 1
+
+== getEcrfFieldMaxSelectionSetValueCount: trial without such fields
+value: 0
+sql, executed 1x:
+  select ecrffields1_.ID as y0_, count(inputfield2_.ID) as y1_
+  from INPUT_FIELD this_
+  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield2_ on this_.ID=inputfield2_.FIELD_FK
+  inner join ecrf_field ecrffields1_ on this_.ID=ecrffields1_.FIELD_FK
+  where this_.FIELD_TYPE in (?, ?, ?, ?, ?, ?, ?, ?) and ecrffields1_.TRIAL_FK=?
+  group by ecrffields1_.ID
+  order by y1_ desc
+  limit ?
+  -- 'SELECT_MANY_H', 'SELECT_MANY_V', 'SELECT_MATRIX_MANY', 'SELECT_MATRIX_ONE', 'SELECT_ONE_DROPDOWN', 'SELECT_ONE_RADIO_H', 'SELECT_ONE_RADIO_V', 'SKETCH', 322, 1
+
+== getInquiryMaxSelectionSetValueCount: trial
+value: 3
+sql, executed 1x:
+  select inquiries0x1_.ID as y0_, count(inputfield2_.ID) as y1_
+  from INPUT_FIELD this_
+  inner join INQUIRY inquiries0x1_ on this_.ID=inquiries0x1_.FIELD_FK
+  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield2_ on this_.ID=inputfield2_.FIELD_FK
+  where this_.FIELD_TYPE in (?, ?, ?, ?, ?, ?, ?, ?) and inquiries0x1_.TRIAL_FK=?
+  group by inquiries0x1_.ID
+  order by y1_ desc
+  limit ?
+  -- 'SELECT_MANY_H', 'SELECT_MANY_V', 'SELECT_MATRIX_MANY', 'SELECT_MATRIX_ONE', 'SELECT_ONE_DROPDOWN', 'SELECT_ONE_RADIO_H', 'SELECT_ONE_RADIO_V', 'SKETCH', 5001, 1
+
+== getInquiryMaxSelectionSetValueCount: trial without such fields
+value: 0
+sql, executed 1x:
+  select inquiries0x1_.ID as y0_, count(inputfield2_.ID) as y1_
+  from INPUT_FIELD this_
+  inner join INQUIRY inquiries0x1_ on this_.ID=inquiries0x1_.FIELD_FK
+  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield2_ on this_.ID=inputfield2_.FIELD_FK
+  where this_.FIELD_TYPE in (?, ?, ?, ?, ?, ?, ?, ?) and inquiries0x1_.TRIAL_FK=?
+  group by inquiries0x1_.ID
+  order by y1_ desc
+  limit ?
+  -- 'SELECT_MANY_H', 'SELECT_MANY_V', 'SELECT_MATRIX_MANY', 'SELECT_MATRIX_ONE', 'SELECT_ONE_DROPDOWN', 'SELECT_ONE_RADIO_H', 'SELECT_ONE_RADIO_V', 'SKETCH', 321, 1
+

@@ -1,0 +1,90 @@
+== findTextValues: all
+count: 2
+in this order: 'No sugar' 'no salt'
+sql, executed 1x:
+  select distinct this_.TRUNCATED_STRING_VALUE as y0_
+  from INPUT_FIELD_VALUE this_
+  where not (this_.TRUNCATED_STRING_VALUE=? or this_.TRUNCATED_STRING_VALUE is null)
+  order by this_.TRUNCATED_STRING_VALUE asc
+  limit ?
+  -- '', 100
+
+== findTextValues: infix
+count: 1
+in this order: 'No sugar'
+sql, executed 1x:
+  select distinct this_.TRUNCATED_STRING_VALUE as y0_
+  from INPUT_FIELD_VALUE this_
+  where this_.TRUNCATED_STRING_VALUE ilike ?
+  order by this_.TRUNCATED_STRING_VALUE asc
+  limit ?
+  -- '%sugar%', 100
+
+== findTextValues: empty infix, limit 1
+count: 1
+in this order: 'No sugar'
+sql, executed 1x:
+  select distinct this_.TRUNCATED_STRING_VALUE as y0_
+  from INPUT_FIELD_VALUE this_
+  where not (this_.TRUNCATED_STRING_VALUE=? or this_.TRUNCATED_STRING_VALUE is null)
+  order by this_.TRUNCATED_STRING_VALUE asc
+  limit ?
+  -- '', 1
+
+== getCount: all with a selection
+value: 14
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD_VALUE this_
+  where not not exists (select 1
+  from input_field_value_selection
+  where this_.ID=INPUT_FIELD_VALUES_FK)
+
+== getCount: selection set value
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD_VALUE this_
+  inner join input_field_value_selection selectionv3_ on this_.ID=selectionv3_.INPUT_FIELD_VALUES_FK
+  inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield1_ on selectionv3_.SELECTION_VALUES_FK=inputfield1_.ID
+  where inputfield1_.ID = ?
+  -- 7013
+
+== getFileValueCount: all with a file
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD_VALUE this_
+  where this_.FILE_VALUE_FK is not null
+
+== getFileValueCount: file
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD_VALUE this_
+  where this_.FILE_VALUE_FK=?
+  -- 5212
+
+== getFileValueCount: none
+value: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD_VALUE this_
+  where this_.FILE_VALUE_FK=?
+  -- 0
+
+== getUnitCount: all with a unit
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD_VALUE this_
+  where this_.UNIT_FK is not null
+
+== getUnitCount: unit
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INPUT_FIELD_VALUE this_
+  where this_.UNIT_FK=?
+  -- 7061
+

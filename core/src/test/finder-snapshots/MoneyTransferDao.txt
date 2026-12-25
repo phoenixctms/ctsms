@@ -1,0 +1,454 @@
+== findByProbandNoTrialMethodCostTypePaid: proband
+count: 3
+MoneyTransfer in any order: 7071 7072 7073
+sql, executed 1x:
+  select this_.{19 columns}
+  from MONEY_TRANSFER this_
+  where this_.TRIAL_FK is null and this_.PROBAND_FK=?
+  -- 1001
+
+== findByProbandNoTrialMethodCostTypePaid: method
+count: 2
+MoneyTransfer in any order: 7071 7073
+sql, executed 1x:
+  select this_.{19 columns}
+  from MONEY_TRANSFER this_
+  where this_.METHOD=? and this_.TRIAL_FK is null and this_.PROBAND_FK=?
+  -- 'PETTY_CASH', 1001
+
+== findByProbandNoTrialMethodCostTypePaid: cost type, not paid
+count: 1
+MoneyTransfer in any order: 7072
+sql, executed 1x:
+  select this_.{19 columns}
+  from MONEY_TRANSFER this_
+  where this_.PAID=? and this_.TRIAL_FK is null and this_.PROBAND_FK=? and this_.COST_TYPE ilike ?
+  -- false, 1001, 'meals 2'
+
+== findByProbandNoTrialMethodCostTypePaid: empty cost type, paid
+count: 1
+MoneyTransfer in any order: 7071
+sql, executed 1x:
+  select this_.{19 columns}
+  from MONEY_TRANSFER this_
+  where this_.PAID=? and this_.TRIAL_FK is null and this_.PROBAND_FK=?
+  -- true, 1001
+
+== findByProbandTrialMethodCostTypePaidPerson: all, second page by amount
+count: 4
+MoneyTransfer in this order: 7071 507 506 505
+row count: 12
+sql, executed 1x:
+  select count(*) as y0_
+  from MONEY_TRANSFER this_
+sql, executed 1x:
+  select this_.{19 columns}
+  from MONEY_TRANSFER this_
+  order by this_.AMOUNT desc
+  limit ?
+  offset ?
+  -- 4, 4
+
+== findByProbandTrialMethodCostTypePaidPerson: trial department, or no trial
+count: 6
+MoneyTransfer in any order: 507 7071 7072 7073 7074 7075
+sql, executed 1x:
+  select this_.{19 columns}, moneytrans1_.{32 columns}
+  from MONEY_TRANSFER this_
+  left outer join TRIAL moneytrans1_ on this_.TRIAL_FK=moneytrans1_.ID
+  where (moneytrans1_.DEPARTMENT_FK=? or this_.TRIAL_FK is null)
+  -- 102
+
+== findByProbandTrialMethodCostTypePaidPerson: trial department, trial
+count: 6
+MoneyTransfer in any order: 501 502 503 504 505 506
+sql, executed 1x:
+  select this_.{19 columns}, moneytrans1_.{32 columns}
+  from MONEY_TRANSFER this_
+  left outer join TRIAL moneytrans1_ on this_.TRIAL_FK=moneytrans1_.ID
+  where (moneytrans1_.DEPARTMENT_FK=? or this_.TRIAL_FK is null) and moneytrans1_.ID = ?
+  -- 101, 321
+
+== findByProbandTrialMethodCostTypePaidPerson: trial, method, paid
+count: 4
+MoneyTransfer in any order: 501 504 505 506
+sql, executed 1x:
+  select this_.{19 columns}, trialimpl1_.{32 columns}
+  from MONEY_TRANSFER this_
+  inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
+  where this_.METHOD=? and this_.PAID=? and trialimpl1_.ID = ?
+  -- 'PETTY_CASH', true, 321
+
+== findByProbandTrialMethodCostTypePaidPerson: proband department
+count: 1
+MoneyTransfer in any order: 7075
+sql, executed 1x:
+  select this_.{19 columns}, probandimp1_.{18 columns}
+  from MONEY_TRANSFER this_
+  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  where probandimp1_.DEPARTMENT_FK=?
+  -- 102
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1105
+
+== findByProbandTrialMethodCostTypePaidPerson: trial, proband, cost type
+count: 2
+MoneyTransfer in any order: 501 502
+sql, executed 1x:
+  select this_.{19 columns}, probandimp2_.{18 columns}, trialimpl1_.{32 columns}
+  from MONEY_TRANSFER this_
+  inner join PROBAND probandimp2_ on this_.PROBAND_FK=probandimp2_.ID
+  inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
+  where probandimp2_.ID = ? and trialimpl1_.ID = ? and this_.COST_TYPE ilike ?
+  -- 1001, 321, 'travel'
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1101
+
+== findByProbandTrialMethodCostTypePaidPerson: trial, animals
+count: 1
+MoneyTransfer in any order: 506
+sql, executed 1x:
+  select this_.{19 columns}, probandimp2_.{18 columns}, trialimpl1_.{32 columns}
+  from MONEY_TRANSFER this_
+  inner join PROBAND probandimp2_ on this_.PROBAND_FK=probandimp2_.ID
+  inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
+  where probandimp2_.PERSON=? and trialimpl1_.ID = ?
+  -- false, 321
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1109
+
+== findByProbandTrialMethodCostTypePaidPerson: trial department, persons, filtered by trial and proband
+count: 2
+MoneyTransfer in this order: 501 502
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from MONEY_TRANSFER this_
+  inner join PROBAND probandimp2_ on this_.PROBAND_FK=probandimp2_.ID
+  left outer join TRIAL moneytrans1_ on this_.TRIAL_FK=moneytrans1_.ID
+  where probandimp2_.PERSON=? and (moneytrans1_.DEPARTMENT_FK=? or this_.TRIAL_FK is null) and moneytrans1_.NAME ilike ? and probandimp2_.ID=?
+  -- true, 101, '%one%', 1001
+sql, executed 1x:
+  select this_.{19 columns}, probandimp2_.{18 columns}, moneytrans1_.{32 columns}
+  from MONEY_TRANSFER this_
+  inner join PROBAND probandimp2_ on this_.PROBAND_FK=probandimp2_.ID
+  left outer join TRIAL moneytrans1_ on this_.TRIAL_FK=moneytrans1_.ID
+  where probandimp2_.PERSON=? and (moneytrans1_.DEPARTMENT_FK=? or this_.TRIAL_FK is null) and moneytrans1_.NAME ilike ? and probandimp2_.ID=?
+  order by this_.ID asc
+  -- true, 101, '%one%', 1001
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1101
+
+== findByProbandTrialMethodCostTypePaidPerson: team member, trial department
+count: 12
+MoneyTransfer in any order: 501 502 503 504 505 506 507 7071 7072 7073 7074 7075
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  -- 121, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
+sql, executed 1x:
+  select this_.{19 columns}, moneytrans1_.{32 columns}
+  from MONEY_TRANSFER this_
+  left outer join TRIAL moneytrans1_ on this_.TRIAL_FK=moneytrans1_.ID
+  where (moneytrans1_.DEPARTMENT_FK=? or (this_.TRIAL_FK is null or exists (select this_.ID as y0_
+  from TEAM_MEMBER this_
+  where this_.STAFF_FK=? and this_.TRIAL_FK=moneytrans1_.ID and this_.ACCESS=?)))
+  -- 102, 142, true
+
+== findByProbandTrialMethodCostTypePaidPerson: team member, trial
+count: 2
+MoneyTransfer in any order: 507 7075
+sql, executed 1x:
+  select this_.{19 columns}, trialimpl1_.{32 columns}
+  from MONEY_TRANSFER this_
+  inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
+  where trialimpl1_.ID = ?
+  -- 322
+
+== findByProbandTrialMethodCostTypePaidPerson: only as team member, trial department
+count: 10
+MoneyTransfer in any order: 501 502 503 504 505 506 7071 7072 7073 7074
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  -- 122, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
+sql, executed 1x:
+  select this_.{19 columns}, moneytrans1_.{32 columns}
+  from MONEY_TRANSFER this_
+  left outer join TRIAL moneytrans1_ on this_.TRIAL_FK=moneytrans1_.ID
+  where (this_.TRIAL_FK is null or exists (select this_.ID as y0_
+  from TEAM_MEMBER this_
+  where this_.STAFF_FK=? and this_.TRIAL_FK=moneytrans1_.ID and this_.ACCESS=?))
+  -- 142, true
+
+== findCostTypes: all
+count: 5
+in this order: 'Travel' 'food' 'meals 10' 'meals 2' 'travel'
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+  where not (this_.COST_TYPE=? or this_.COST_TYPE is null)
+  order by this_.COST_TYPE asc
+  limit ?
+  -- '', 100
+
+== findCostTypes: trial department, or no trial
+count: 4
+in this order: 'Travel' 'meals 10' 'meals 2' 'travel'
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+  left outer join TRIAL moneytrans1_ on this_.TRIAL_FK=moneytrans1_.ID
+  where (moneytrans1_.DEPARTMENT_FK=? or this_.TRIAL_FK is null) and not (this_.COST_TYPE=? or this_.COST_TYPE is null)
+  order by this_.COST_TYPE asc
+  limit ?
+  -- 102, '', 100
+
+== findCostTypes: trial department, trial, prefix
+count: 1
+in this order: 'travel'
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+  left outer join TRIAL moneytrans1_ on this_.TRIAL_FK=moneytrans1_.ID
+  where (moneytrans1_.DEPARTMENT_FK=? or this_.TRIAL_FK is null) and moneytrans1_.ID = ? and this_.COST_TYPE ilike ?
+  order by this_.COST_TYPE asc
+  limit ?
+  -- 101, 321, 'tra%', 100
+
+== findCostTypes: trial
+count: 2
+in this order: 'food' 'travel'
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+  inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
+  where trialimpl1_.ID = ? and not (this_.COST_TYPE=? or this_.COST_TYPE is null)
+  order by this_.COST_TYPE asc
+  limit ?
+  -- 321, '', 100
+
+== findCostTypes: proband department
+count: 1
+in this order: 'Travel'
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+  left outer join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  where (this_.PROBAND_FK is null or probandimp1_.DEPARTMENT_FK=?) and not (this_.COST_TYPE=? or this_.COST_TYPE is null)
+  order by this_.COST_TYPE asc
+  limit ?
+  -- 102, '', 100
+
+== findCostTypes: proband department, proband, limit 2
+count: 2
+in this order: 'meals 10' 'meals 2'
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+  left outer join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  where (this_.PROBAND_FK is null or probandimp1_.DEPARTMENT_FK=?) and probandimp1_.ID = ? and not (this_.COST_TYPE=? or this_.COST_TYPE is null)
+  order by this_.COST_TYPE asc
+  limit ?
+  -- 101, 1001, '', 2
+
+== findCostTypes: trial department, proband department
+count: 3
+in this order: 'meals 10' 'meals 2' 'travel'
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+  left outer join PROBAND probandimp2_ on this_.PROBAND_FK=probandimp2_.ID
+  left outer join TRIAL moneytrans1_ on this_.TRIAL_FK=moneytrans1_.ID
+  where (this_.PROBAND_FK is null or probandimp2_.DEPARTMENT_FK=?) and (moneytrans1_.DEPARTMENT_FK=? or this_.TRIAL_FK is null) and not (this_.COST_TYPE=? or this_.COST_TYPE is null)
+  order by this_.COST_TYPE asc
+  limit ?
+  -- 101, 102, '', 100
+
+== findCostTypes: trial, proband
+count: 1
+in this order: 'food'
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+  inner join PROBAND probandimp2_ on this_.PROBAND_FK=probandimp2_.ID
+  inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
+  where probandimp2_.ID = ? and trialimpl1_.ID = ? and not (this_.COST_TYPE=? or this_.COST_TYPE is null)
+  order by this_.COST_TYPE asc
+  limit ?
+  -- 1003, 321, '', 100
+
+== findCostTypes: team member, trial department
+count: 5
+in this order: 'Travel' 'food' 'meals 10' 'meals 2' 'travel'
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  -- 121, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+  left outer join TRIAL moneytrans1_ on this_.TRIAL_FK=moneytrans1_.ID
+  where (moneytrans1_.DEPARTMENT_FK=? or (this_.TRIAL_FK is null or exists (select this_.ID as y0_
+  from TEAM_MEMBER this_
+  where this_.STAFF_FK=? and this_.TRIAL_FK=moneytrans1_.ID and this_.ACCESS=?))) and not (this_.COST_TYPE=? or this_.COST_TYPE is null)
+  order by this_.COST_TYPE asc
+  limit ?
+  -- 102, 142, true, '', 100
+
+== getCostTypeCount: all
+value: 7
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+
+== getCostTypeCount: proband
+value: 4
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+  where this_.PROBAND_FK=?
+  -- 1001
+
+== getCostTypeCount: trial, one of them empty
+value: 3
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+  where this_.TRIAL_FK=?
+  -- 321
+
+== getCostTypeCountByCostType: cost type in two spellings
+value: 2
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+  where this_.COST_TYPE ilike ?
+  -- 'travel'
+
+== getCostTypeCountByCostType: trial, cost type
+value: 1
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+  where this_.TRIAL_FK=? and this_.COST_TYPE ilike ?
+  -- 321, 'food'
+
+== getCostTypeCountByCostType: no cost type, null and empty
+value: 2
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+  where (this_.COST_TYPE=? or this_.COST_TYPE is null)
+  -- ''
+
+== getCostTypeCountByCostType: proband, empty cost type
+value: 1
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+  where this_.PROBAND_FK=? and (this_.COST_TYPE=? or this_.COST_TYPE is null)
+  -- 1001, ''
+
+== getCostTypes: all, numbers in order
+value: 'null |  | Travel | food | meals 2 | meals 10 | travel'
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+
+== getCostTypes: trial department, method
+value: 'null | food | meals 10 | travel'
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+  left outer join TRIAL moneytrans1_ on this_.TRIAL_FK=moneytrans1_.ID
+  where this_.METHOD=? and (moneytrans1_.DEPARTMENT_FK=? or this_.TRIAL_FK is null)
+  -- 'PETTY_CASH', 101
+
+== getCostTypes: proband
+value: 'null | meals 2 | meals 10 | travel'
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  where probandimp1_.ID = ?
+  -- 1001
+
+== getCostTypes: trial
+value: 'null | food | travel'
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+  inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
+  where trialimpl1_.ID = ?
+  -- 321
+
+== getCostTypesNoTrial: proband
+value: 'null | meals 2 | meals 10'
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+  where this_.TRIAL_FK is null and this_.PROBAND_FK=?
+  -- 1001
+
+== getCostTypesNoTrial: proband, method
+value: 'meals 2'
+sql, executed 1x:
+  select distinct this_.COST_TYPE as y0_
+  from MONEY_TRANSFER this_
+  where this_.METHOD=? and this_.TRIAL_FK is null and this_.PROBAND_FK=?
+  -- 'WIRE_TRANSFER', 1001
+
+== getCount: all
+value: 12
+sql, executed 1x:
+  select count(*) as y0_
+  from MONEY_TRANSFER this_
+
+== getCount: trial, proband, method
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from MONEY_TRANSFER this_
+  where this_.TRIAL_FK=? and this_.PROBAND_FK=? and this_.METHOD=?
+  -- 321, 1001, 'WIRE_TRANSFER'
+
+== getCount: bank account
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from MONEY_TRANSFER this_
+  where this_.BANK_ACCOUNT_FK=?
+  -- 7081
+
+== getCount: cost type, paid
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from MONEY_TRANSFER this_
+  where this_.PAID=? and this_.COST_TYPE ilike ?
+  -- true, 'travel'
+
+== getCount: empty cost type, not paid
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from MONEY_TRANSFER this_
+  where this_.PAID=?
+  -- false
+
