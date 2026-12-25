@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -28,6 +29,7 @@ final class FinderCallFormat {
 	private static final Pattern COLUMN_ALIAS_REGEXP = Pattern.compile(" as (?!y\\d+_|col_)\\w+(?=,| from |$)");
 	// four or more columns of the same table
 	private static final Pattern COLUMN_RUN_REGEXP = Pattern.compile("\\b(\\w+)\\.\\w+(?:, \\1\\.\\w+){3,}");
+	private static final Pattern IN_LIST_REGEXP = Pattern.compile("\\bin \\((\\?(?:, ?\\?)+)\\)");
 	private static final Pattern CLAUSE_REGEXP = Pattern.compile(" (?=(from|inner join|left outer join|cross join|where|group by|order by|limit|offset) )");
 
 	/**
@@ -97,6 +99,7 @@ final class FinderCallFormat {
 			for (Object value : execution.getParameters()) {
 				values.add(formatValue(value));
 			}
+			sortInLists(execution.getSql(), values);
 			statements.computeIfAbsent(normalize(execution.getSql()), sql -> new ArrayList<String>()).add(String.join(", ", values));
 		}
 		ArrayList<String> lines = new ArrayList<String>();
@@ -117,6 +120,21 @@ final class FinderCallFormat {
 			}
 		}
 		return lines;
+	}
+
+	/**
+	 * The order of the values in "in (?, ?)" means nothing, and that of the ids of a batch fetch differs from run to run.
+	 */
+	private static void sortInLists(String sql, List<String> values) {
+		Matcher list = IN_LIST_REGEXP.matcher(sql);
+		while (list.find()) {
+			int first = countParameters(sql.substring(0, list.start()));
+			Collections.sort(values.subList(first, first + countParameters(list.group(1))));
+		}
+	}
+
+	private static int countParameters(String sql) {
+		return (int) sql.chars().filter(c -> c == '?').count();
 	}
 
 	/**
