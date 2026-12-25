@@ -81,9 +81,11 @@ public class ExcelExporter {
 				}
 				createWorkbook(template).close();
 			}
-		} catch (IllegalArgumentException e) {
-			throw e;
-		} catch (Exception e) { // also what poi throws for a broken file
+		} catch (Exception e) {
+			if (e instanceof IllegalArgumentException && e.getMessage() != null && e.getMessage().contains(templateFileName)) {
+				throw (IllegalArgumentException) e; // says what is wrong with the template already
+			}
+			// what poi throws for a broken file (also IllegalArgumentExceptions), without the name of the template:
 			throw new IllegalArgumentException("excel template " + templateFileName + " cannot be opened: " + e.getMessage(), e);
 		}
 	}
