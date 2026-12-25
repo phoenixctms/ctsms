@@ -125,7 +125,7 @@
 									mode="properties" theme="eclipse"
 									value="#{editor.text}"
 									readOnly="#{!l10nBean.created}"
-									extraKeys="#{extraKeys}"
+									extraKeys="#{empty extraKeys ? '{}' : extraKeys}"
 									required="false" lineWrapping="true" lineNumbers="true" />
 									<p:messages globalOnly="true" />
 								<p:toolbar>
