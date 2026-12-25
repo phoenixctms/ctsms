@@ -46,6 +46,44 @@ final class FinderDataset {
 	static final long FIELD_TEXT = 612;
 	static final long FIELD_LOCALIZED = 613;
 	static final long ECRF_1 = 881;
+	static final long VISIT_1 = 2011;
+	static final long VISIT_2 = 2012;
+	static final long VISIT_TRIAL_2 = 2013;
+	static final long FIELD_STATUS_ANNOTATION = 2021;
+	static final long FIELD_STATUS_ANNOTATION_UPDATED = 2022;
+	static final long FIELD_STATUS_VALIDATION_FAILED = 2023;
+	static final long FIELD_STATUS_VALIDATION_SUCCESS = 2024;
+	static final long FIELD_STATUS_VALIDATION_ERROR = 2025;
+	static final long FIELD_STATUS_QUERY = 2026;
+	static final long FIELD_STATUS_QUERY_PROPOSED = 2027;
+	static final long FIELD_STATUS_QUERY_RESOLVED = 2028;
+	static final long FIELD_STATUS_VALIDATION_CLOSED = 2029;
+	static final long ECRF_STATUS_DRAFT = 2041;
+	static final long ECRF_STATUS_DONE = 2042;
+	static final long ECRF_STATUS_VALIDATED = 2043;
+	static final long ECRF_STATUS_REVIEW = 2044;
+	static final long ECRF_STATUS_VERIFIED = 2045;
+	static final long ECRF_STATUS_SIGNED = 2046;
+	static final long ECRF_STATUS_VERIFIED_FINAL = 2047;
+	static final long FIELD_EXTERNAL_ID = 2091;
+	// with visits and proband groups:
+	static final long ECRF_EVENTS = 2101;
+	// repeatable, with a visit:
+	static final long ECRF_MEDICATION = 2102;
+	static final long ECRF_INACTIVE = 2103;
+	// without visit and proband group:
+	static final long ECRF_BASELINE = 2104;
+	static final long ECRF_TRIAL_2 = 2105;
+	static final long BASELINE_AGE = 2201;
+	static final long BASELINE_REMARK = 2202;
+	static final long BASELINE_LAB = 2203;
+	static final long BASELINE_LAB_VALUE = 2204;
+	static final long EVENTS_EVENT = 2211;
+	static final long EVENTS_GRADE = 2212;
+	static final long EVENTS_GENERAL = 2213;
+	static final long MEDICATION_DRUG = 2221;
+	static final long MEDICATION_DOSE = 2222;
+	static final long TRIAL_2_GENERAL = 2231;
 	static final long PROPERTY_PROBAND_ID = 701;
 	static final long PROPERTY_PROBAND_PERSON = 702;
 	static final long PROPERTY_PROBAND_DEPARTMENT = 703;
@@ -61,6 +99,12 @@ final class FinderDataset {
 	static final long PROBAND_BLINDED_B = 1008;
 	static final long PROBAND_REX = 1009;
 	static final long PROBAND_MIA_B = 1010;
+	static final long LIST_ENTRY_ANNA = 1301;
+	static final long LIST_ENTRY_BERTA = 1302;
+	static final long LIST_ENTRY_BLINDED_1 = 1304;
+	static final long LIST_ENTRY_REX = 1306;
+	static final long LIST_ENTRY_ANNA_TRIAL_2 = 1307;
+	static final long LIST_ENTRY_BLINDED_B = 1308;
 
 	static long getTieId(CriterionTie tie) {
 		return TIES + tie.ordinal();
@@ -82,6 +126,11 @@ final class FinderDataset {
 		insertAppointments(db);
 		insertJournal(db);
 		insertEcrfs(db);
+		insertEcrfStatusTypes(db);
+		insertEcrfSetup(db);
+		insertEcrfValues(db);
+		insertEcrfFieldStatus(db);
+		insertEcrfStatus(db);
 		insertTimelineEvents(db);
 		insertTexts(db);
 	}
@@ -141,11 +190,14 @@ final class FinderDataset {
 	}
 
 	private static void insertTrial(FinderDatasetWriter db, long id, String name, long departmentId, Object... values) throws Exception {
-		Object[] row = new Object[] { "name", name, "title", name + " title", "department_fk", departmentId, "status_fk", 301, "type_fk", 302, "sponsoring_fk", 303, "survey_status_fk",
-				304, "modified_user_fk", USER_A };
-		Object[] all = java.util.Arrays.copyOf(row, row.length + values.length);
-		System.arraycopy(values, 0, all, row.length, values.length);
-		db.insert("trial", id, all);
+		db.insert("trial", id, append(values, "name", name, "title", name + " title", "department_fk", departmentId, "status_fk", 301, "type_fk", 302, "sponsoring_fk", 303,
+				"survey_status_fk", 304, "modified_user_fk", USER_A));
+	}
+
+	private static Object[] append(Object[] values, Object... others) {
+		Object[] all = java.util.Arrays.copyOf(values, values.length + others.length);
+		System.arraycopy(others, 0, all, values.length, others.length);
+		return all;
 	}
 
 	private static void insertGroup(FinderDatasetWriter db, long id, long trialId, String token, String title, boolean randomize) throws Exception {
@@ -349,6 +401,204 @@ final class FinderDataset {
 	private static void insertEcrfField(FinderDatasetWriter db, long id, long fieldId, String section, long position) throws Exception {
 		db.insert("ecrf_field", id, "trial_fk", TRIAL_1, "ecrf_fk", ECRF_1, "field_fk", fieldId, "section", section, "position", position, "title_l10n_key", "title " + id, "comment_l10n_key",
 				"comment " + id, "modified_user_fk", USER_A);
+	}
+
+	private static void insertEcrfStatusTypes(FinderDatasetWriter db) throws Exception {
+		insertFieldStatusType(db, FIELD_STATUS_ANNOTATION, "ANNOTATION", "initial", true);
+		insertFieldStatusType(db, FIELD_STATUS_ANNOTATION_UPDATED, "ANNOTATION", "updated", true);
+		insertFieldStatusType(db, FIELD_STATUS_VALIDATION_FAILED, "VALIDATION", "initial", true, "validation_failed", true);
+		insertFieldStatusType(db, FIELD_STATUS_VALIDATION_SUCCESS, "VALIDATION", "resolved", true, "validation_success", true);
+		insertFieldStatusType(db, FIELD_STATUS_VALIDATION_ERROR, "VALIDATION", "initial", true, "validation_error", true);
+		insertFieldStatusType(db, FIELD_STATUS_QUERY, "QUERY", "initial", true);
+		insertFieldStatusType(db, FIELD_STATUS_QUERY_PROPOSED, "QUERY", "proposed", true);
+		insertFieldStatusType(db, FIELD_STATUS_QUERY_RESOLVED, "QUERY", "resolved", true);
+		insertFieldStatusType(db, FIELD_STATUS_VALIDATION_CLOSED, "VALIDATION", "resolved", true);
+		// the validation types with the highest id are the ones in use:
+		insertFieldStatusType(db, 2030, "VALIDATION", "resolved", true, "validation_success", true);
+		linkFieldStatusTransition(db, FIELD_STATUS_QUERY, FIELD_STATUS_QUERY_PROPOSED);
+		linkFieldStatusTransition(db, FIELD_STATUS_QUERY, FIELD_STATUS_QUERY_RESOLVED);
+		linkFieldStatusTransition(db, FIELD_STATUS_VALIDATION_FAILED, FIELD_STATUS_VALIDATION_FAILED);
+		linkFieldStatusTransition(db, FIELD_STATUS_VALIDATION_FAILED, FIELD_STATUS_VALIDATION_SUCCESS);
+		linkFieldStatusTransition(db, FIELD_STATUS_VALIDATION_FAILED, FIELD_STATUS_VALIDATION_ERROR);
+		linkFieldStatusTransition(db, FIELD_STATUS_VALIDATION_FAILED, FIELD_STATUS_VALIDATION_CLOSED);
+		insertEcrfStatusType(db, ECRF_STATUS_DRAFT, "initial", true);
+		insertEcrfStatusType(db, ECRF_STATUS_DONE, "done", true);
+		insertEcrfStatusType(db, ECRF_STATUS_VALIDATED, "done", true, "validated", true);
+		insertEcrfStatusType(db, ECRF_STATUS_REVIEW, "done", true, "review", true);
+		insertEcrfStatusType(db, ECRF_STATUS_VERIFIED, "done", true, "validated", true, "review", true, "verified", true);
+		insertEcrfStatusType(db, ECRF_STATUS_SIGNED, "done", true, "validated", true, "review", true, "verified", true, "value_lockdown", true);
+		insertEcrfStatusType(db, ECRF_STATUS_VERIFIED_FINAL, "done", true, "verified", true);
+		db.insert("ecrf_status_action", 2051, "action", "NOTIFY_ECRF_STATUS");
+		db.insert("ecrf_status_action", 2052, "action", "SIGN_ECRF");
+		linkEcrfStatusAction(db, ECRF_STATUS_REVIEW, 2051);
+		linkEcrfStatusAction(db, ECRF_STATUS_SIGNED, 2051);
+		linkEcrfStatusAction(db, ECRF_STATUS_SIGNED, 2052);
+		linkEcrfStatusTransition(db, ECRF_STATUS_DRAFT, ECRF_STATUS_DONE);
+		linkEcrfStatusTransition(db, ECRF_STATUS_VERIFIED, ECRF_STATUS_VERIFIED);
+		linkEcrfStatusTransition(db, ECRF_STATUS_VERIFIED, ECRF_STATUS_REVIEW);
+		linkEcrfStatusTransition(db, ECRF_STATUS_VERIFIED, ECRF_STATUS_SIGNED);
+		linkEcrfStatusTransition(db, ECRF_STATUS_SIGNED, ECRF_STATUS_SIGNED);
+		linkEcrfStatusTransition(db, ECRF_STATUS_VERIFIED_FINAL, ECRF_STATUS_REVIEW);
+	}
+
+	private static void insertFieldStatusType(FinderDatasetWriter db, long id, String queue, Object... values) throws Exception {
+		db.insert("ecrf_field_status_type", id, append(values, "queue", queue, "color", "WHITE"));
+	}
+
+	private static void linkFieldStatusTransition(FinderDatasetWriter db, long statusTypeId, long transitionId) throws Exception {
+		db.link("ecrf_field_status_transition", "e_c_r_f_field_status_types_fk", statusTypeId, "transitions_fk", transitionId);
+	}
+
+	private static void insertEcrfStatusType(FinderDatasetWriter db, long id, Object... values) throws Exception {
+		db.insert("ecrf_status_type", id, append(values, "color", "WHITE"));
+	}
+
+	private static void linkEcrfStatusTransition(FinderDatasetWriter db, long statusTypeId, long transitionId) throws Exception {
+		db.link("ecrf_status_transition", "e_c_r_f_status_types_fk", statusTypeId, "transitions_fk", transitionId);
+	}
+
+	private static void linkEcrfStatusAction(FinderDatasetWriter db, long statusTypeId, long actionId) throws Exception {
+		db.link("ecrf_status_type_action", "e_c_r_f_status_types_fk", statusTypeId, "actions_fk", actionId);
+	}
+
+	private static void insertEcrfSetup(FinderDatasetWriter db) throws Exception {
+		db.insert("visit_type", 2001, "visible", true, "color", "WHITE");
+		// tokens that sort otherwise than the ids:
+		insertVisit(db, VISIT_1, TRIAL_1, "W1");
+		insertVisit(db, VISIT_2, TRIAL_1, "V2");
+		insertVisit(db, VISIT_TRIAL_2, TRIAL_2, "V1");
+		db.insert("team_member", 2061, "staff_fk", STAFF_1, "trial_fk", TRIAL_1, "role_fk", 803, "sign", true, "modified_user_fk", USER_A);
+		db.insert("team_member", 2062, "staff_fk", STAFF_1, "trial_fk", TRIAL_2, "role_fk", 803, "sign", true, "modified_user_fk", USER_A);
+		db.insert("input_field", FIELD_EXTERNAL_ID, "field_type", "SINGLE_LINE_TEXT", "name_l10n_key", "field external", "title_l10n_key", "Haemoglobin", "external_id", "LOINC-718",
+				"modified_user_fk", USER_A);
+		insertEcrf(db, ECRF_EVENTS, TRIAL_1, "events", "1.0", true);
+		insertEcrf(db, ECRF_MEDICATION, TRIAL_1, "medication", null, true, "repeatable", true);
+		insertEcrf(db, ECRF_INACTIVE, TRIAL_1, "examination", "", false);
+		insertEcrf(db, ECRF_BASELINE, TRIAL_1, "baseline", null, true);
+		insertEcrf(db, ECRF_TRIAL_2, TRIAL_2, "baseline", "2", true);
+		insertEcrf(db, 2106, TRIAL_2, "baseline", "10", false);
+		insertEcrf(db, 2107, TRIAL_2, "baseline", null, false);
+		db.link("ecrf_group", "ecrfs_fk", ECRF_EVENTS, "groups_fk", GROUP_1A);
+		db.link("ecrf_group", "ecrfs_fk", ECRF_EVENTS, "groups_fk", 402);
+		db.link("ecrf_group", "ecrfs_fk", ECRF_INACTIVE, "groups_fk", 403);
+		db.link("ecrf_visit", "ecrfs_fk", ECRF_EVENTS, "visits_fk", VISIT_1);
+		db.link("ecrf_visit", "ecrfs_fk", ECRF_EVENTS, "visits_fk", VISIT_2);
+		db.link("ecrf_visit", "ecrfs_fk", ECRF_MEDICATION, "visits_fk", VISIT_1);
+		db.link("ecrf_visit", "ecrfs_fk", ECRF_TRIAL_2, "visits_fk", VISIT_TRIAL_2);
+		// no section, as null and as empty string:
+		insertEcrfField(db, BASELINE_AGE, ECRF_BASELINE, FIELD_INTEGER, null, 1, "js_variable_name", "age", "external_id", "AGE-1", "ref", "ref age", "title_l10n_key", "Age in years");
+		insertEcrfField(db, BASELINE_REMARK, ECRF_BASELINE, FIELD_TEXT, "", 2, "js_variable_name", "", "optional", true);
+		insertEcrfField(db, BASELINE_LAB, ECRF_BASELINE, FIELD_LOCALIZED, "labs", 1, "series", true);
+		insertEcrfField(db, BASELINE_LAB_VALUE, ECRF_BASELINE, FIELD_EXTERNAL_ID, "labs", 2, "series", true, "optional", true, "js_variable_name", "lab");
+		insertEcrfField(db, EVENTS_EVENT, ECRF_EVENTS, FIELD_TEXT, "events", 1, "series", true, "js_variable_name", "event");
+		insertEcrfField(db, EVENTS_GRADE, ECRF_EVENTS, FIELD_INTEGER, "events", 2, "series", true, "optional", true);
+		insertEcrfField(db, EVENTS_GENERAL, ECRF_EVENTS, FIELD_INTEGER, null, 1);
+		insertEcrfField(db, MEDICATION_DRUG, ECRF_MEDICATION, FIELD_TEXT, "drugs", 1, "js_variable_name", "drug");
+		insertEcrfField(db, MEDICATION_DOSE, ECRF_MEDICATION, FIELD_INTEGER, "drugs", 2, "series", true);
+		insertEcrfField(db, TRIAL_2_GENERAL, ECRF_TRIAL_2, FIELD_TEXT, "general", 1, "trial_fk", TRIAL_2, "js_variable_name", "age");
+	}
+
+	private static void insertVisit(FinderDatasetWriter db, long id, long trialId, String token) throws Exception {
+		db.insert("visit", id, "trial_fk", trialId, "token", token, "type_fk", 2001, "modified_user_fk", USER_A);
+	}
+
+	private static void insertEcrf(FinderDatasetWriter db, long id, long trialId, String name, String revision, boolean active, Object... values) throws Exception {
+		db.insert("ecrf", id, append(values, "trial_fk", trialId, "name", name, "title", "title of " + name, "revision", revision, "active", active, "modified_user_fk", USER_A));
+	}
+
+	private static void insertEcrfField(FinderDatasetWriter db, long id, long ecrfId, long fieldId, String section, long position, Object... values) throws Exception {
+		db.insert("ecrf_field", id, append(new Object[] { "trial_fk", TRIAL_1, "ecrf_fk", ecrfId, "field_fk", fieldId, "section", section, "position", position, "modified_user_fk",
+				USER_A }, values));
+	}
+
+	/**
+	 * Values with an audit trail: of the ones with the same list entry, field, visit, repeat index and index the last one is the current value.
+	 */
+	private static void insertEcrfValues(FinderDatasetWriter db) throws Exception {
+		insertEcrfValue(db, 2301, LIST_ENTRY_ANNA, BASELINE_AGE, null, null, null);
+		insertEcrfValue(db, 2302, LIST_ENTRY_ANNA, BASELINE_AGE, null, null, null);
+		insertEcrfValue(db, 2303, LIST_ENTRY_ANNA, BASELINE_REMARK, null, null, null);
+		insertEcrfValue(db, 2304, LIST_ENTRY_ANNA, BASELINE_LAB, null, null, 0l);
+		insertEcrfValue(db, 2305, LIST_ENTRY_ANNA, BASELINE_LAB, null, null, 1l);
+		insertEcrfValue(db, 2306, LIST_ENTRY_ANNA, BASELINE_LAB, null, null, 1l);
+		insertEcrfValue(db, 2307, LIST_ENTRY_ANNA, BASELINE_LAB_VALUE, null, null, 0l);
+		insertEcrfValue(db, 2311, LIST_ENTRY_ANNA, EVENTS_EVENT, VISIT_1, null, 0l);
+		insertEcrfValue(db, 2312, LIST_ENTRY_ANNA, EVENTS_EVENT, VISIT_1, null, 0l);
+		insertEcrfValue(db, 2313, LIST_ENTRY_ANNA, EVENTS_EVENT, VISIT_1, null, 1l);
+		insertEcrfValue(db, 2314, LIST_ENTRY_ANNA, EVENTS_GENERAL, VISIT_1, null, null);
+		insertEcrfValue(db, 2315, LIST_ENTRY_ANNA, EVENTS_EVENT, VISIT_2, null, 0l);
+		insertEcrfValue(db, 2321, LIST_ENTRY_ANNA, MEDICATION_DRUG, VISIT_1, 0l, null);
+		insertEcrfValue(db, 2322, LIST_ENTRY_ANNA, MEDICATION_DOSE, VISIT_1, 0l, 0l);
+		insertEcrfValue(db, 2323, LIST_ENTRY_ANNA, MEDICATION_DOSE, VISIT_1, 0l, 1l);
+		insertEcrfValue(db, 2324, LIST_ENTRY_ANNA, MEDICATION_DRUG, VISIT_1, 1l, null);
+		insertEcrfValue(db, 2325, LIST_ENTRY_ANNA, MEDICATION_DRUG, VISIT_1, 1l, null);
+		insertEcrfValue(db, 2326, LIST_ENTRY_ANNA, MEDICATION_DOSE, VISIT_1, 1l, 0l);
+		insertEcrfValue(db, 2331, LIST_ENTRY_BERTA, BASELINE_AGE, null, null, null);
+		insertEcrfValue(db, 2332, LIST_ENTRY_BERTA, EVENTS_EVENT, VISIT_1, null, 0l);
+		insertEcrfValue(db, 2333, LIST_ENTRY_BERTA, EVENTS_EVENT, VISIT_1, null, 0l);
+		insertEcrfValue(db, 2334, LIST_ENTRY_BERTA, BASELINE_LAB, null, null, 2l);
+		insertEcrfValue(db, 2341, LIST_ENTRY_ANNA_TRIAL_2, TRIAL_2_GENERAL, VISIT_TRIAL_2, null, null);
+		insertEcrfValue(db, 2342, LIST_ENTRY_ANNA_TRIAL_2, TRIAL_2_GENERAL, VISIT_TRIAL_2, null, null);
+	}
+
+	private static void insertEcrfValue(FinderDatasetWriter db, long id, long listEntryId, long ecrfFieldId, Long visitId, Long repeatIndex, Long index) throws Exception {
+		db.insert("input_field_value", id + 1000, "string_value", "value " + id);
+		db.insert("ecrf_field_value", id, "list_entry_fk", listEntryId, "ecrf_field_fk", ecrfFieldId, "visit_fk", visitId, "repeat_index", repeatIndex, "index", index, "value_fk",
+				id + 1000, "modified_user_fk", USER_A);
+	}
+
+	private static void insertEcrfFieldStatus(FinderDatasetWriter db) throws Exception {
+		insertFieldStatus(db, 2401, LIST_ENTRY_ANNA, BASELINE_AGE, null, null, null, "ANNOTATION", FIELD_STATUS_ANNOTATION);
+		insertFieldStatus(db, 2402, LIST_ENTRY_ANNA, BASELINE_AGE, null, null, null, "ANNOTATION", FIELD_STATUS_ANNOTATION_UPDATED);
+		insertFieldStatus(db, 2403, LIST_ENTRY_ANNA, BASELINE_AGE, null, null, null, "QUERY", FIELD_STATUS_QUERY);
+		insertFieldStatus(db, 2404, LIST_ENTRY_ANNA, BASELINE_AGE, null, null, null, "QUERY", FIELD_STATUS_QUERY_PROPOSED);
+		insertFieldStatus(db, 2405, LIST_ENTRY_ANNA, BASELINE_AGE, null, null, null, "QUERY", FIELD_STATUS_QUERY_RESOLVED);
+		insertFieldStatus(db, 2406, LIST_ENTRY_ANNA, BASELINE_AGE, null, null, null, "VALIDATION", FIELD_STATUS_VALIDATION_FAILED);
+		insertFieldStatus(db, 2407, LIST_ENTRY_ANNA, BASELINE_LAB, null, null, 0l, "QUERY", FIELD_STATUS_QUERY);
+		insertFieldStatus(db, 2408, LIST_ENTRY_ANNA, BASELINE_LAB, null, null, 1l, "VALIDATION", FIELD_STATUS_VALIDATION_FAILED);
+		insertFieldStatus(db, 2409, LIST_ENTRY_ANNA, BASELINE_LAB, null, null, 1l, "VALIDATION", FIELD_STATUS_VALIDATION_SUCCESS);
+		insertFieldStatus(db, 2410, LIST_ENTRY_ANNA, BASELINE_REMARK, null, null, null, "QUERY", FIELD_STATUS_QUERY);
+		insertFieldStatus(db, 2411, LIST_ENTRY_ANNA, EVENTS_EVENT, VISIT_1, null, 0l, "QUERY", FIELD_STATUS_QUERY);
+		insertFieldStatus(db, 2412, LIST_ENTRY_ANNA, EVENTS_EVENT, VISIT_1, null, 0l, "QUERY", FIELD_STATUS_QUERY_PROPOSED);
+		insertFieldStatus(db, 2413, LIST_ENTRY_ANNA, EVENTS_GENERAL, VISIT_1, null, null, "ANNOTATION", FIELD_STATUS_ANNOTATION);
+		insertFieldStatus(db, 2414, LIST_ENTRY_ANNA, EVENTS_EVENT, VISIT_2, null, 0l, "QUERY", FIELD_STATUS_QUERY);
+		insertFieldStatus(db, 2421, LIST_ENTRY_ANNA, MEDICATION_DRUG, VISIT_1, 0l, null, "QUERY", FIELD_STATUS_QUERY);
+		insertFieldStatus(db, 2422, LIST_ENTRY_ANNA, MEDICATION_DRUG, VISIT_1, 1l, null, "QUERY", FIELD_STATUS_QUERY);
+		insertFieldStatus(db, 2423, LIST_ENTRY_ANNA, MEDICATION_DRUG, VISIT_1, 1l, null, "QUERY", FIELD_STATUS_QUERY_RESOLVED);
+		insertFieldStatus(db, 2424, LIST_ENTRY_ANNA, MEDICATION_DOSE, VISIT_1, 0l, 0l, "VALIDATION", FIELD_STATUS_VALIDATION_ERROR);
+		insertFieldStatus(db, 2431, LIST_ENTRY_BERTA, BASELINE_AGE, null, null, null, "QUERY", FIELD_STATUS_QUERY);
+		insertFieldStatus(db, 2432, LIST_ENTRY_BERTA, EVENTS_EVENT, VISIT_1, null, 0l, "VALIDATION", FIELD_STATUS_VALIDATION_FAILED);
+		insertFieldStatus(db, 2433, LIST_ENTRY_BERTA, EVENTS_EVENT, VISIT_1, null, 0l, "VALIDATION", FIELD_STATUS_VALIDATION_SUCCESS);
+		insertFieldStatus(db, 2441, LIST_ENTRY_ANNA_TRIAL_2, TRIAL_2_GENERAL, VISIT_TRIAL_2, null, null, "QUERY", FIELD_STATUS_QUERY);
+		insertFieldStatus(db, 2442, LIST_ENTRY_ANNA_TRIAL_2, TRIAL_2_GENERAL, VISIT_TRIAL_2, null, null, "QUERY", FIELD_STATUS_QUERY_PROPOSED);
+		insertFieldStatus(db, 2443, LIST_ENTRY_BLINDED_B, TRIAL_2_GENERAL, VISIT_TRIAL_2, null, null, "QUERY", FIELD_STATUS_QUERY);
+	}
+
+	private static void insertFieldStatus(FinderDatasetWriter db, long id, long listEntryId, long ecrfFieldId, Long visitId, Long repeatIndex, Long index, String queue, long statusTypeId)
+			throws Exception {
+		db.insert("ecrf_field_status_entry", id, "list_entry_fk", listEntryId, "ecrf_field_fk", ecrfFieldId, "visit_fk", visitId, "repeat_index", repeatIndex, "index", index, "queue",
+				queue, "status_fk", statusTypeId, "modified_user_fk", USER_A);
+	}
+
+	private static void insertEcrfStatus(FinderDatasetWriter db) throws Exception {
+		insertEcrfStatusEntry(db, 2501, LIST_ENTRY_ANNA, ECRF_BASELINE, null, null, ECRF_STATUS_VALIDATED, "OK");
+		insertEcrfStatusEntry(db, 2502, LIST_ENTRY_ANNA, ECRF_EVENTS, VISIT_1, null, ECRF_STATUS_VERIFIED, "OK");
+		insertEcrfStatusEntry(db, 2503, LIST_ENTRY_ANNA, ECRF_EVENTS, VISIT_2, null, ECRF_STATUS_DRAFT, "NOT_VALIDATED");
+		insertEcrfStatusEntry(db, 2504, LIST_ENTRY_ANNA, ECRF_MEDICATION, VISIT_1, 0l, ECRF_STATUS_SIGNED, "OK");
+		insertEcrfStatusEntry(db, 2505, LIST_ENTRY_ANNA, ECRF_MEDICATION, VISIT_1, 1l, ECRF_STATUS_VERIFIED, "FAILED");
+		insertEcrfStatusEntry(db, 2506, LIST_ENTRY_BERTA, ECRF_BASELINE, null, null, ECRF_STATUS_DONE, "PENDING");
+		insertEcrfStatusEntry(db, 2507, LIST_ENTRY_BERTA, ECRF_EVENTS, VISIT_1, null, ECRF_STATUS_VERIFIED, "OK");
+		insertEcrfStatusEntry(db, 2508, LIST_ENTRY_ANNA_TRIAL_2, ECRF_TRIAL_2, VISIT_TRIAL_2, null, ECRF_STATUS_VERIFIED, "OK");
+		insertEcrfStatusEntry(db, 2509, LIST_ENTRY_REX, ECRF_INACTIVE, null, null, ECRF_STATUS_REVIEW, "NOT_VALIDATED");
+		insertEcrfStatusEntry(db, 2510, LIST_ENTRY_BLINDED_B, ECRF_TRIAL_2, VISIT_TRIAL_2, null, ECRF_STATUS_VERIFIED, "FAILED");
+		insertEcrfStatusEntry(db, 2511, LIST_ENTRY_BLINDED_B, 2107, null, null, ECRF_STATUS_VERIFIED_FINAL, "OK");
+	}
+
+	private static void insertEcrfStatusEntry(FinderDatasetWriter db, long id, long listEntryId, long ecrfId, Long visitId, Long repeatIndex, long statusTypeId, String validationStatus)
+			throws Exception {
+		// times that sort otherwise than the ids:
+		db.insert("ecrf_status_entry", id, "list_entry_fk", listEntryId, "ecrf_fk", ecrfId, "visit_fk", visitId, "repeat_index", repeatIndex, "status_fk", statusTypeId,
+				"validation_status", validationStatus, "modified_timestamp", getTimestamp(PROBAND_ANNA + 2600 - id), "modified_user_fk", USER_A);
 	}
 
 	private static void insertTimelineEvents(FinderDatasetWriter db) throws Exception {

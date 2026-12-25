@@ -15,6 +15,7 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.regex.Pattern;
 
 /**
@@ -72,6 +73,13 @@ final class FinderCallFormat {
 				parts.add(formatItem(part, getEntityName(part)));
 			}
 			return "(" + String.join(", ", parts) + ")";
+		} else if (item instanceof Map) {
+			// a row of a criteria with ALIAS_TO_ENTITY_MAP
+			TreeMap<String, String> parts = new TreeMap<String, String>();
+			for (Map.Entry<?, ?> part : ((Map<?, ?>) item).entrySet()) {
+				parts.put(String.valueOf(part.getKey()), formatItem(part.getValue(), null));
+			}
+			return parts.toString();
 		} else if (getEntityName(item) != null) {
 			String id = String.valueOf(item.getClass().getMethod("getId").invoke(item));
 			return getEntityName(item).equals(entityName) ? id : getEntityName(item) + " " + id;
