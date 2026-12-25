@@ -2488,7 +2488,7 @@ if get_database_version() < '010901062' then
   create unique index bundle_text_bundle_locale_version on bundle_text (bundle, locale, version) where department_fk is null;
   create index bundle_text_department_fk on bundle_text (department_fk);
 
-  -- the department a file belongs to (its files tab); FILE_DEPARTMENTS has the ones it is shown to
+  -- the department a file belongs to (its files tab); table file_department has the ones it is shown to
   alter table FILE add column DEPARTMENT_FK BIGINT;
   alter table FILE
     add constraint FILE_DEPARTMENT_FKC
