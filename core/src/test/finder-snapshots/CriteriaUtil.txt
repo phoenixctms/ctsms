@@ -2067,9 +2067,9 @@ sql, executed 1x:
   -- 'TRIAL_DOCUMENT'
 
 == filterByType: jobs.status = OK
-count: 0
-in this order: 
-row count: 0
+count: 1
+Proband in this order: 1001
+row count: 1
 sql, executed 1x:
   select count(*) as y0_
   from PROBAND this_
@@ -2083,6 +2083,11 @@ sql, executed 1x:
   where jobimpl1_.STATUS=?
   order by this_.ID asc
   -- 'OK'
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1101
 
 == filterByType: jobs.criteria.module = PROBAND_DB
 count: 0
@@ -2156,8 +2161,8 @@ sql, executed 1x:
   -- 1101, 1103
 
 == identityLecturer: no identity, department
-count: 0
-in any order: 
+count: 1
+Course in any order: 5003
 sql, executed 1x:
   select this_.{29 columns}
   from COURSE this_
@@ -2165,8 +2170,8 @@ sql, executed 1x:
   -- 102
 
 == identityLecturer: lecturer, department
-count: 16
-Course in any order: 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
+count: 17
+Course in any order: 5003 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
 sql, executed 1x:
   select this_.{7 columns}
   from USER_PERMISSION_PROFILE this_
@@ -2181,8 +2186,8 @@ sql, executed 1x:
   -- 101, 142
 
 == identityLecturer: only as lecturer, department
-count: 16
-Course in any order: 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
+count: 17
+Course in any order: 5003 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
 sql, executed 1x:
   select this_.{7 columns}
   from USER_PERMISSION_PROFILE this_
@@ -2197,8 +2202,8 @@ sql, executed 1x:
   -- 142
 
 == identityTeamMember: no identity, no department
-count: 2
-Trial in any order: 321 322
+count: 3
+Trial in any order: 321 322 5001
 sql, executed 1x:
   select this_.{32 columns}
   from TRIAL this_
@@ -2213,15 +2218,15 @@ sql, executed 1x:
   -- 102
 
 == identityTeamMember: team member, no department
-count: 2
-Trial in any order: 321 322
+count: 3
+Trial in any order: 321 322 5001
 sql, executed 1x:
   select this_.{32 columns}
   from TRIAL this_
 
 == identityTeamMember: team member, department
-count: 2
-Trial in any order: 321 322
+count: 3
+Trial in any order: 321 322 5001
 sql, executed 1x:
   select this_.{7 columns}
   from USER_PERMISSION_PROFILE this_
@@ -2236,8 +2241,8 @@ sql, executed 1x:
   -- 102, 142, true
 
 == identityTeamMember: only as team member, department
-count: 2
-Trial in any order: 321 322
+count: 3
+Trial in any order: 321 322 5001
 sql, executed 1x:
   select this_.{7 columns}
   from USER_PERMISSION_PROFILE this_
@@ -2591,8 +2596,8 @@ sql, executed 1x:
   -- 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000, 2026-06-10 00:00:00.000
 
 == startOptionalInterval: to
-count: 11
-Course in any order: 831 832 833 834 836 837 838 841 842 843 847
+count: 12
+Course in any order: 5003 831 832 833 834 836 837 838 841 842 843 847
 sql, executed 1x:
   select this_.{29 columns}
   from COURSE this_
@@ -2600,8 +2605,8 @@ sql, executed 1x:
   -- 2026-06-20 00:00:00.000, 2026-06-20 00:00:00.000, 2026-06-20 00:00:00.000
 
 == startOptionalInterval: no interval
-count: 16
-Course in any order: 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
+count: 17
+Course in any order: 5003 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
 sql, executed 1x:
   select this_.{29 columns}
   from COURSE this_

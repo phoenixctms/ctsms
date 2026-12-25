@@ -1,0 +1,1092 @@
+== findByExternalFileName: file
+count: 1
+File in any order: 5215
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+  where this_.EXTERNAL_FILE=? and this_.EXTERNAL_FILE_NAME=?
+  -- true, 'external/5215'
+
+== findByExternalFileName: none
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+  where this_.EXTERNAL_FILE=? and this_.EXTERNAL_FILE_NAME=?
+  -- true, 'x'
+
+== findData: file
+value: x'010203'
+sql, executed 1x:
+  select this_.DATA as y0_
+  from FILE this_
+  where this_.ID = ?
+  -- 5212
+
+== findData: file without data
+value: null
+sql, executed 1x:
+  select this_.DATA as y0_
+  from FILE this_
+  where this_.ID = ?
+  -- 5211
+
+== findData: none
+value: null
+sql, executed 1x:
+  select this_.DATA as y0_
+  from FILE this_
+  where this_.ID = ?
+  -- 1
+
+== findData: no id
+value: null
+sql, executed 1x:
+  select this_.DATA as y0_
+  from FILE this_
+  where this_.ID = ?
+  -- null
+
+== findFileFolders: presets
+count: 2
+in any order: '/contracts/' '/plan/'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE_FOLDER_PRESET this_
+  where this_.MODULE=?
+  -- 'TRIAL_DOCUMENT'
+
+== findFileFolders: trial
+count: 4
+in any order: '/contracts/' '/plan/' '/plan_a/' '/planxa/'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE_FOLDER_PRESET this_
+  where this_.MODULE=?
+  -- 'TRIAL_DOCUMENT'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=?
+  -- 'TRIAL_DOCUMENT', 322
+
+== findFileFolders: trial, folder
+count: 2
+in any order: '/plan/a/' '/plan/b/'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE_FOLDER_PRESET this_
+  where this_.MODULE=? and this_.LOGICAL_PATH like ?
+  -- 'TRIAL_DOCUMENT', '/plan/%'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=? and this_.LOGICAL_PATH like ?
+  -- 'TRIAL_DOCUMENT', 322, '/plan/%'
+
+== findFileFolders: trial, folder with underscore
+count: 3
+in any order: '/plan/a/' '/plan_a/x/' '/planxa/y/'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE_FOLDER_PRESET this_
+  where this_.MODULE=? and this_.LOGICAL_PATH like ?
+  -- 'TRIAL_DOCUMENT', '/plan_a/%'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=? and this_.LOGICAL_PATH like ?
+  -- 'TRIAL_DOCUMENT', 322, '/plan_a/%'
+
+== findFileFolders: trial, begin of a folder
+count: 3
+in any order: '/plan/' '/plan_a/' '/planxa/'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE_FOLDER_PRESET this_
+  where this_.MODULE=? and this_.LOGICAL_PATH like ?
+  -- 'TRIAL_DOCUMENT', '/pl%'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=? and this_.LOGICAL_PATH like ?
+  -- 'TRIAL_DOCUMENT', 322, '/pl%'
+
+== findFileFolders: trial, active
+count: 3
+in any order: '/contracts/' '/plan/' '/plan_a/'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE_FOLDER_PRESET this_
+  where this_.MODULE=?
+  -- 'TRIAL_DOCUMENT'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=? and this_.ACTIVE=?
+  -- 'TRIAL_DOCUMENT', 322, true
+
+== findFileFolders: trial, approval, active, not public, no images
+count: 3
+in any order: '/contracts/' '/plan/' '/plan_a/'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE_FOLDER_PRESET this_
+  where this_.MODULE=?
+  -- 'TRIAL_DOCUMENT'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE this_
+  inner join MIME_TYPE mimetypeim1_ on this_.CONTENT_TYPE_FK=mimetypeim1_.ID
+  where this_.MODULE=? and this_.TRIAL_FK=? and ((this_.ACTIVE=? and (this_.ALL_DEPARTMENTS=? or (this_.DEPARTMENT_FK in (?) or exists (select file1_.ID as y0_
+  from FILE file1_
+  inner join file_department department3_ on file1_.ID=department3_.FILES_FK
+  inner join DEPARTMENT department1_ on department3_.DEPARTMENTS_FK=department1_.ID
+  where file1_.ID=this_.ID and department1_.ID = ?)))) or this_.MODIFIED_USER_FK=?) and this_.PUBLIC_FILE=? and mimetypeim1_.IMAGE=?
+  -- 'TRIAL_DOCUMENT', 322, true, true, 101, 101, 121, false, false
+
+== findFileFolders: trial, filtered by title
+count: 1
+in any order: '/plan_a/'
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=? and this_.TITLE ilike ?
+  -- 'TRIAL_DOCUMENT', 322, '%f%'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=? and this_.TITLE ilike ?
+  -- 'TRIAL_DOCUMENT', 322, '%f%'
+
+== findFileFolders: trial, page without filter
+count: 4
+in any order: '/contracts/' '/plan/' '/plan_a/' '/planxa/'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE_FOLDER_PRESET this_
+  where this_.MODULE=?
+  -- 'TRIAL_DOCUMENT'
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=?
+  -- 'TRIAL_DOCUMENT', 322
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=?
+  -- 'TRIAL_DOCUMENT', 322
+
+== findFileFolders: trial, empty filters
+count: 4
+in any order: '/contracts/' '/plan/' '/plan_a/' '/planxa/'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE_FOLDER_PRESET this_
+  where this_.MODULE=?
+  -- 'TRIAL_DOCUMENT'
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=?
+  -- 'TRIAL_DOCUMENT', 322
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=?
+  -- 'TRIAL_DOCUMENT', 322
+
+== findFileFolders: staff, limit reached
+count: 100
+in any order: '/f0/' '/f1/' '/f10/' '/f11/' '/f12/' '/f13/' '/f14/' '/f15/' '/f16/' '/f17/' '/f18/' '/f19/' '/f2/' '/f20/' '/f21/' '/f22/' '/f23/' '/f24/' '/f25/' '/f26/' '/f27/' '/f28/' '/f29/' '/f3/' '/f30/' '/f31/' '/f32/' '/f33/' '/f34/' '/f35/' '/f36/' '/f37/' '/f38/' '/f39/' '/f4/' '/f40/' '/f41/' '/f42/' '/f43/' '/f44/' '/f45/' '/f46/' '/f47/' '/f48/' '/f49/' '/f5/' '/f50/' '/f51/' '/f52/' '/f53/' '/f54/' '/f55/' '/f56/' '/f57/' '/f58/' '/f59/' '/f6/' '/f60/' '/f61/' '/f62/' '/f63/' '/f64/' '/f65/' '/f66/' '/f67/' '/f68/' '/f69/' '/f7/' '/f70/' '/f71/' '/f72/' '/f73/' '/f74/' '/f75/' '/f76/' '/f77/' '/f78/' '/f79/' '/f8/' '/f80/' '/f81/' '/f82/' '/f83/' '/f84/' '/f85/' '/f86/' '/f87/' '/f88/' '/f89/' '/f9/' '/f90/' '/f91/' '/f92/' '/f93/' '/f94/' '/f95/' '/f96/' '/f97/' '/f98/' '/f99/'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE_FOLDER_PRESET this_
+  where this_.MODULE=?
+  -- 'STAFF_DOCUMENT'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.STAFF_FK=?
+  -- 'STAFF_DOCUMENT', 141
+
+== findFileFolders: staff, no limit
+count: 101
+in any order: '/f0/' '/f1/' '/f10/' '/f11/' '/f12/' '/f13/' '/f14/' '/f15/' '/f16/' '/f17/' '/f18/' '/f19/' '/f2/' '/f20/' '/f21/' '/f22/' '/f23/' '/f24/' '/f25/' '/f26/' '/f27/' '/f28/' '/f29/' '/f3/' '/f30/' '/f31/' '/f32/' '/f33/' '/f34/' '/f35/' '/f36/' '/f37/' '/f38/' '/f39/' '/f4/' '/f40/' '/f41/' '/f42/' '/f43/' '/f44/' '/f45/' '/f46/' '/f47/' '/f48/' '/f49/' '/f5/' '/f50/' '/f51/' '/f52/' '/f53/' '/f54/' '/f55/' '/f56/' '/f57/' '/f58/' '/f59/' '/f6/' '/f60/' '/f61/' '/f62/' '/f63/' '/f64/' '/f65/' '/f66/' '/f67/' '/f68/' '/f69/' '/f7/' '/f70/' '/f71/' '/f72/' '/f73/' '/f74/' '/f75/' '/f76/' '/f77/' '/f78/' '/f79/' '/f8/' '/f80/' '/f81/' '/f82/' '/f83/' '/f84/' '/f85/' '/f86/' '/f87/' '/f88/' '/f89/' '/f9/' '/f90/' '/f91/' '/f92/' '/f93/' '/f94/' '/f95/' '/f96/' '/f97/' '/f98/' '/f99/' '/zz/'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE_FOLDER_PRESET this_
+  where this_.MODULE=?
+  -- 'STAFF_DOCUMENT'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.STAFF_FK=?
+  -- 'STAFF_DOCUMENT', 141
+
+== findFiles: all
+count: 13
+File in any order: 5211 5212 5213 5214 5215 5216 5217 5218 5221 5222 5223 5224 5225
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+
+== findFiles: module
+count: 6
+File in any order: 5211 5212 5213 5214 5215 5216
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+  where this_.MODULE=?
+  -- 'TRIAL_DOCUMENT'
+
+== findFiles: inventory
+count: 1
+File in any order: 5221
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+  where this_.MODULE=? and this_.INVENTORY_FK=?
+  -- 'INVENTORY_DOCUMENT', 5005
+
+== findFiles: staff
+count: 1
+File in any order: 5222
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+  where this_.MODULE=? and this_.STAFF_FK=?
+  -- 'STAFF_DOCUMENT', 141
+
+== findFiles: course
+count: 1
+File in any order: 5223
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+  where this_.MODULE=? and this_.COURSE_FK=?
+  -- 'COURSE_DOCUMENT', 831
+
+== findFiles: trial
+count: 6
+File in any order: 5211 5212 5213 5214 5215 5216
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=?
+  -- 'TRIAL_DOCUMENT', 322
+
+== findFiles: proband
+count: 1
+File in any order: 5224
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+  where this_.MODULE=? and this_.PROBAND_FK=?
+  -- 'PROBAND_DOCUMENT', 1001
+
+== findFiles: mass mail
+count: 1
+File in any order: 5225
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+  where this_.MODULE=? and this_.MASS_MAIL_FK=?
+  -- 'MASS_MAIL_DOCUMENT', 4701
+
+== findFiles: department
+count: 1
+File in any order: 5217
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+  where this_.MODULE=? and this_.DEPARTMENT_FK=?
+  -- 'DEPARTMENT_DOCUMENT', 101
+
+== findFiles: module without records
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+  where this_.MODULE=?
+  -- 'INPUT_FIELD_IMAGE'
+
+== findFiles: folder
+count: 1
+File in any order: 5212
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=? and this_.LOGICAL_PATH=?
+  -- 'TRIAL_DOCUMENT', 322, '/plan/'
+
+== findFiles: folder with subfolders
+count: 3
+File in any order: 5212 5213 5214
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=? and substr(this_.logical_path, 1, length(?)) = ?
+  -- 'TRIAL_DOCUMENT', 322, '/plan/', '/plan/'
+
+== findFiles: public
+count: 1
+File in any order: 5211
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+  where this_.PUBLIC_FILE=?
+  -- true
+
+== findFiles: not public, images
+count: 2
+File in any order: 5212 5216
+sql, executed 1x:
+  select this_.{34 columns}, mimetypeim1_.{6 columns}
+  from FILE this_
+  inner join MIME_TYPE mimetypeim1_ on this_.CONTENT_TYPE_FK=mimetypeim1_.ID
+  where this_.PUBLIC_FILE=? and mimetypeim1_.IMAGE=?
+  -- false, true
+
+== findFiles: mime type, no images
+count: 4
+File in any order: 5211 5213 5214 5215
+sql, executed 1x:
+  select this_.{34 columns}, mimetypeim1_.{6 columns}
+  from FILE this_
+  inner join MIME_TYPE mimetypeim1_ on this_.CONTENT_TYPE_FK=mimetypeim1_.ID
+  where this_.MODULE=? and mimetypeim1_.IMAGE=? and mimetypeim1_.MIME_TYPE=?
+  -- 'TRIAL_DOCUMENT', false, 'application/pdf'
+
+== findFiles: mime type
+count: 2
+File in any order: 5212 5216
+sql, executed 1x:
+  select this_.{34 columns}, mimetypeim1_.{6 columns}
+  from FILE this_
+  inner join MIME_TYPE mimetypeim1_ on this_.CONTENT_TYPE_FK=mimetypeim1_.ID
+  where mimetypeim1_.MIME_TYPE=?
+  -- 'image/png'
+
+== findFiles: active
+count: 6
+File in any order: 5211 5212 5213 5215 5217 5218
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+  where this_.ACTIVE=?
+  -- true
+
+== findFiles: not active
+count: 7
+File in any order: 5214 5216 5221 5222 5223 5224 5225
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+  where this_.ACTIVE=?
+  -- false
+
+== findFiles: no approval, active
+count: 13
+File in any order: 5211 5212 5213 5214 5215 5216 5217 5218 5221 5222 5223 5224 5225
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+
+== findFiles: approval, active
+count: 10
+File in any order: 5211 5212 5214 5215 5217 5221 5222 5223 5224 5225
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+  where ((this_.ACTIVE=? and (this_.ALL_DEPARTMENTS=? or (this_.DEPARTMENT_FK in (?) or exists (select file1_.ID as y0_
+  from FILE file1_
+  inner join file_department department3_ on file1_.ID=department3_.FILES_FK
+  inner join DEPARTMENT department1_ on department3_.DEPARTMENTS_FK=department1_.ID
+  where file1_.ID=this_.ID and department1_.ID = ?)))) or this_.MODIFIED_USER_FK=?)
+  -- true, true, 101, 101, 121
+
+== findFiles: approval, not active
+count: 8
+File in any order: 5214 5215 5216 5221 5222 5223 5224 5225
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+  where (this_.ACTIVE=? or this_.MODIFIED_USER_FK=?)
+  -- false, 121
+
+== findFiles: approval, active, user with an identity of another department
+count: 11
+File in any order: 5211 5212 5214 5215 5217 5218 5221 5222 5223 5224 5225
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+  where ((this_.ACTIVE=? and (this_.ALL_DEPARTMENTS=? or (this_.DEPARTMENT_FK in (?, ?) or exists (select file1_.ID as y0_
+  from FILE file1_
+  inner join file_department department3_ on file1_.ID=department3_.FILES_FK
+  inner join DEPARTMENT department1_ on department3_.DEPARTMENTS_FK=department1_.ID
+  where file1_.ID=this_.ID and department1_.ID = ?)))) or this_.MODIFIED_USER_FK=?)
+  -- true, true, 101, 102, 101, 121
+
+== findFiles: approval, active, without a user
+count: 6
+File in any order: 5211 5212 5213 5215 5217 5218
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+  where this_.ACTIVE=?
+  -- true
+
+== findFiles: trial, second page by title
+count: 2
+File in this order: 5212 5213
+row count: 6
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=?
+  -- 'TRIAL_DOCUMENT', 322
+sql, executed 1x:
+  select this_.{34 columns}
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=?
+  order by this_.TITLE asc
+  limit ?
+  offset ?
+  -- 'TRIAL_DOCUMENT', 322, 2, 2
+
+== findFiles: images, filtered by mime type
+count: 2
+File in this order: 5216 5212
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  inner join MIME_TYPE mimetypeim1_ on this_.CONTENT_TYPE_FK=mimetypeim1_.ID
+  where mimetypeim1_.IMAGE=? and mimetypeim1_.MIME_TYPE ilike ?
+  -- true, '%png%'
+sql, executed 1x:
+  select this_.{34 columns}, mimetypeim1_.{6 columns}
+  from FILE this_
+  inner join MIME_TYPE mimetypeim1_ on this_.CONTENT_TYPE_FK=mimetypeim1_.ID
+  where mimetypeim1_.IMAGE=? and mimetypeim1_.MIME_TYPE ilike ?
+  order by this_.TITLE asc
+  -- true, '%png%'
+
+== getCount: all
+value: 13
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+
+== getCount: module
+value: 6
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where this_.MODULE=?
+  -- 'TRIAL_DOCUMENT'
+
+== getCount: inventory
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.INVENTORY_FK=?
+  -- 'INVENTORY_DOCUMENT', 5005
+
+== getCount: staff
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.STAFF_FK=?
+  -- 'STAFF_DOCUMENT', 141
+
+== getCount: course
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.COURSE_FK=?
+  -- 'COURSE_DOCUMENT', 831
+
+== getCount: trial
+value: 6
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=?
+  -- 'TRIAL_DOCUMENT', 322
+
+== getCount: proband
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.PROBAND_FK=?
+  -- 'PROBAND_DOCUMENT', 1001
+
+== getCount: mass mail
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.MASS_MAIL_FK=?
+  -- 'MASS_MAIL_DOCUMENT', 4701
+
+== getCount: department
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.DEPARTMENT_FK=?
+  -- 'DEPARTMENT_DOCUMENT', 101
+
+== getCount: module without records
+value: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where this_.MODULE=?
+  -- 'INPUT_FIELD_IMAGE'
+
+== getCount: folder
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=? and this_.LOGICAL_PATH=?
+  -- 'TRIAL_DOCUMENT', 322, '/plan/'
+
+== getCount: folder with subfolders
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=? and substr(this_.logical_path, 1, length(?)) = ?
+  -- 'TRIAL_DOCUMENT', 322, '/plan/', '/plan/'
+
+== getCount: public
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where this_.PUBLIC_FILE=?
+  -- true
+
+== getCount: not public, images
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  inner join MIME_TYPE mimetypeim1_ on this_.CONTENT_TYPE_FK=mimetypeim1_.ID
+  where this_.PUBLIC_FILE=? and mimetypeim1_.IMAGE=?
+  -- false, true
+
+== getCount: mime type, no images
+value: 4
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  inner join MIME_TYPE mimetypeim1_ on this_.CONTENT_TYPE_FK=mimetypeim1_.ID
+  where this_.MODULE=? and mimetypeim1_.IMAGE=? and mimetypeim1_.MIME_TYPE=?
+  -- 'TRIAL_DOCUMENT', false, 'application/pdf'
+
+== getCount: mime type
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  inner join MIME_TYPE mimetypeim1_ on this_.CONTENT_TYPE_FK=mimetypeim1_.ID
+  where mimetypeim1_.MIME_TYPE=?
+  -- 'image/png'
+
+== getCount: active
+value: 6
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where this_.ACTIVE=?
+  -- true
+
+== getCount: not active
+value: 7
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where this_.ACTIVE=?
+  -- false
+
+== getCount: no approval, active
+value: 13
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+
+== getCount: approval, active
+value: 10
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where ((this_.ACTIVE=? and (this_.ALL_DEPARTMENTS=? or (this_.DEPARTMENT_FK in (?) or exists (select file1_.ID as y0_
+  from FILE file1_
+  inner join file_department department3_ on file1_.ID=department3_.FILES_FK
+  inner join DEPARTMENT department1_ on department3_.DEPARTMENTS_FK=department1_.ID
+  where file1_.ID=this_.ID and department1_.ID = ?)))) or this_.MODIFIED_USER_FK=?)
+  -- true, true, 101, 101, 121
+
+== getCount: approval, not active
+value: 8
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where (this_.ACTIVE=? or this_.MODIFIED_USER_FK=?)
+  -- false, 121
+
+== getCount: approval, active, user with an identity of another department
+value: 11
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where ((this_.ACTIVE=? and (this_.ALL_DEPARTMENTS=? or (this_.DEPARTMENT_FK in (?, ?) or exists (select file1_.ID as y0_
+  from FILE file1_
+  inner join file_department department3_ on file1_.ID=department3_.FILES_FK
+  inner join DEPARTMENT department1_ on department3_.DEPARTMENTS_FK=department1_.ID
+  where file1_.ID=this_.ID and department1_.ID = ?)))) or this_.MODIFIED_USER_FK=?)
+  -- true, true, 101, 102, 101, 121
+
+== getCount: approval, active, without a user
+value: 6
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where this_.ACTIVE=?
+  -- true
+
+== getCountByExternalFileName: file
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where this_.EXTERNAL_FILE=? and this_.EXTERNAL_FILE_NAME=?
+  -- true, 'external/5215'
+
+== getCountByExternalFileName: none
+value: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from FILE this_
+  where this_.EXTERNAL_FILE=? and this_.EXTERNAL_FILE_NAME=?
+  -- true, 'x'
+
+== getCountSafe: all
+value: '4+'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  limit ?
+  -- 5
+
+== getCountSafe: module
+value: '4+'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  where this_.MODULE=?
+  limit ?
+  -- 'TRIAL_DOCUMENT', 5
+
+== getCountSafe: inventory
+value: '1'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.INVENTORY_FK=?
+  limit ?
+  -- 'INVENTORY_DOCUMENT', 5005, 5
+
+== getCountSafe: staff
+value: '1'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.STAFF_FK=?
+  limit ?
+  -- 'STAFF_DOCUMENT', 141, 5
+
+== getCountSafe: course
+value: '1'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.COURSE_FK=?
+  limit ?
+  -- 'COURSE_DOCUMENT', 831, 5
+
+== getCountSafe: trial
+value: '4+'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=?
+  limit ?
+  -- 'TRIAL_DOCUMENT', 322, 5
+
+== getCountSafe: proband
+value: '1'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.PROBAND_FK=?
+  limit ?
+  -- 'PROBAND_DOCUMENT', 1001, 5
+
+== getCountSafe: mass mail
+value: '1'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.MASS_MAIL_FK=?
+  limit ?
+  -- 'MASS_MAIL_DOCUMENT', 4701, 5
+
+== getCountSafe: department
+value: '1'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.DEPARTMENT_FK=?
+  limit ?
+  -- 'DEPARTMENT_DOCUMENT', 101, 5
+
+== getCountSafe: module without records
+value: '0'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  where this_.MODULE=?
+  limit ?
+  -- 'INPUT_FIELD_IMAGE', 5
+
+== getCountSafe: folder
+value: '1'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=? and this_.LOGICAL_PATH=?
+  limit ?
+  -- 'TRIAL_DOCUMENT', 322, '/plan/', 5
+
+== getCountSafe: folder with subfolders
+value: '3'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=? and substr(this_.logical_path, 1, length(?)) = ?
+  limit ?
+  -- 'TRIAL_DOCUMENT', 322, '/plan/', '/plan/', 5
+
+== getCountSafe: public
+value: '1'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  where this_.PUBLIC_FILE=?
+  limit ?
+  -- true, 5
+
+== getCountSafe: not public, images
+value: '2'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  inner join MIME_TYPE mimetypeim1_ on this_.CONTENT_TYPE_FK=mimetypeim1_.ID
+  where this_.PUBLIC_FILE=? and mimetypeim1_.IMAGE=?
+  limit ?
+  -- false, true, 5
+
+== getCountSafe: mime type, no images
+value: '4'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  inner join MIME_TYPE mimetypeim1_ on this_.CONTENT_TYPE_FK=mimetypeim1_.ID
+  where this_.MODULE=? and mimetypeim1_.IMAGE=? and mimetypeim1_.MIME_TYPE=?
+  limit ?
+  -- 'TRIAL_DOCUMENT', false, 'application/pdf', 5
+
+== getCountSafe: mime type
+value: '2'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  inner join MIME_TYPE mimetypeim1_ on this_.CONTENT_TYPE_FK=mimetypeim1_.ID
+  where mimetypeim1_.MIME_TYPE=?
+  limit ?
+  -- 'image/png', 5
+
+== getCountSafe: active
+value: '4+'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  where this_.ACTIVE=?
+  limit ?
+  -- true, 5
+
+== getCountSafe: not active
+value: '4+'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  where this_.ACTIVE=?
+  limit ?
+  -- false, 5
+
+== getCountSafe: no approval, active
+value: '4+'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  limit ?
+  -- 5
+
+== getCountSafe: approval, active
+value: '4+'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  where ((this_.ACTIVE=? and (this_.ALL_DEPARTMENTS=? or (this_.DEPARTMENT_FK in (?) or exists (select file1_.ID as y0_
+  from FILE file1_
+  inner join file_department department3_ on file1_.ID=department3_.FILES_FK
+  inner join DEPARTMENT department1_ on department3_.DEPARTMENTS_FK=department1_.ID
+  where file1_.ID=this_.ID and department1_.ID = ?)))) or this_.MODIFIED_USER_FK=?)
+  limit ?
+  -- true, true, 101, 101, 121, 5
+
+== getCountSafe: approval, not active
+value: '4+'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  where (this_.ACTIVE=? or this_.MODIFIED_USER_FK=?)
+  limit ?
+  -- false, 121, 5
+
+== getCountSafe: approval, active, user with an identity of another department
+value: '4+'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  where ((this_.ACTIVE=? and (this_.ALL_DEPARTMENTS=? or (this_.DEPARTMENT_FK in (?, ?) or exists (select file1_.ID as y0_
+  from FILE file1_
+  inner join file_department department3_ on file1_.ID=department3_.FILES_FK
+  inner join DEPARTMENT department1_ on department3_.DEPARTMENTS_FK=department1_.ID
+  where file1_.ID=this_.ID and department1_.ID = ?)))) or this_.MODIFIED_USER_FK=?)
+  limit ?
+  -- true, true, 101, 102, 101, 121, 5
+
+== getCountSafe: approval, active, without a user
+value: '4+'
+sql, executed 1x:
+  select this_.ID as y0_
+  from FILE this_
+  where this_.ACTIVE=?
+  limit ?
+  -- true, 5
+
+== getFileSizeSum: all
+value: 630
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+
+== getFileSizeSum: module
+value: 630
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+  where this_.MODULE=?
+  -- 'TRIAL_DOCUMENT'
+
+== getFileSizeSum: inventory
+value: 0
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.INVENTORY_FK=?
+  -- 'INVENTORY_DOCUMENT', 5005
+
+== getFileSizeSum: staff
+value: 0
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.STAFF_FK=?
+  -- 'STAFF_DOCUMENT', 141
+
+== getFileSizeSum: course
+value: 0
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.COURSE_FK=?
+  -- 'COURSE_DOCUMENT', 831
+
+== getFileSizeSum: trial
+value: 630
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=?
+  -- 'TRIAL_DOCUMENT', 322
+
+== getFileSizeSum: proband
+value: 0
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.PROBAND_FK=?
+  -- 'PROBAND_DOCUMENT', 1001
+
+== getFileSizeSum: mass mail
+value: 0
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.MASS_MAIL_FK=?
+  -- 'MASS_MAIL_DOCUMENT', 4701
+
+== getFileSizeSum: department
+value: 0
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.DEPARTMENT_FK=?
+  -- 'DEPARTMENT_DOCUMENT', 101
+
+== getFileSizeSum: module without records
+value: 0
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+  where this_.MODULE=?
+  -- 'INPUT_FIELD_IMAGE'
+
+== getFileSizeSum: folder
+value: 20
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=? and this_.LOGICAL_PATH=?
+  -- 'TRIAL_DOCUMENT', 322, '/plan/'
+
+== getFileSizeSum: folder with subfolders
+value: 140
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=? and substr(this_.logical_path, 1, length(?)) = ?
+  -- 'TRIAL_DOCUMENT', 322, '/plan/', '/plan/'
+
+== getFileSizeSum: public
+value: 10
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+  where this_.PUBLIC_FILE=?
+  -- true
+
+== getFileSizeSum: not public, images
+value: 340
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+  inner join MIME_TYPE mimetypeim1_ on this_.CONTENT_TYPE_FK=mimetypeim1_.ID
+  where this_.PUBLIC_FILE=? and mimetypeim1_.IMAGE=?
+  -- false, true
+
+== getFileSizeSum: mime type, no images
+value: 290
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+  inner join MIME_TYPE mimetypeim1_ on this_.CONTENT_TYPE_FK=mimetypeim1_.ID
+  where this_.MODULE=? and mimetypeim1_.IMAGE=? and mimetypeim1_.MIME_TYPE=?
+  -- 'TRIAL_DOCUMENT', false, 'application/pdf'
+
+== getFileSizeSum: mime type
+value: 340
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+  inner join MIME_TYPE mimetypeim1_ on this_.CONTENT_TYPE_FK=mimetypeim1_.ID
+  where mimetypeim1_.MIME_TYPE=?
+  -- 'image/png'
+
+== getFileSizeSum: active
+value: 230
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+  where this_.ACTIVE=?
+  -- true
+
+== getFileSizeSum: not active
+value: 400
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+  where this_.ACTIVE=?
+  -- false
+
+== getFileSizeSum: no approval, active
+value: 630
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+
+== getFileSizeSum: approval, active
+value: 270
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+  where ((this_.ACTIVE=? and (this_.ALL_DEPARTMENTS=? or (this_.DEPARTMENT_FK in (?) or exists (select file1_.ID as y0_
+  from FILE file1_
+  inner join file_department department3_ on file1_.ID=department3_.FILES_FK
+  inner join DEPARTMENT department1_ on department3_.DEPARTMENTS_FK=department1_.ID
+  where file1_.ID=this_.ID and department1_.ID = ?)))) or this_.MODIFIED_USER_FK=?)
+  -- true, true, 101, 101, 121
+
+== getFileSizeSum: approval, not active
+value: 560
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+  where (this_.ACTIVE=? or this_.MODIFIED_USER_FK=?)
+  -- false, 121
+
+== getFileSizeSum: approval, active, user with an identity of another department
+value: 270
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+  where ((this_.ACTIVE=? and (this_.ALL_DEPARTMENTS=? or (this_.DEPARTMENT_FK in (?, ?) or exists (select file1_.ID as y0_
+  from FILE file1_
+  inner join file_department department3_ on file1_.ID=department3_.FILES_FK
+  inner join DEPARTMENT department1_ on department3_.DEPARTMENTS_FK=department1_.ID
+  where file1_.ID=this_.ID and department1_.ID = ?)))) or this_.MODIFIED_USER_FK=?)
+  -- true, true, 101, 102, 101, 121
+
+== getFileSizeSum: approval, active, without a user
+value: 230
+sql, executed 1x:
+  select sum(this_.SIZE) as y0_
+  from FILE this_
+  where this_.ACTIVE=?
+  -- true
+

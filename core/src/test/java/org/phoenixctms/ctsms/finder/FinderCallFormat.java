@@ -19,6 +19,9 @@ import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.phoenixctms.ctsms.enumeration.VariablePeriod;
+import org.phoenixctms.ctsms.util.date.DateCalc;
+
 /**
  * Writes the result and the statements of a finder call as the text that is kept in the snapshot.
  */
@@ -212,8 +215,17 @@ final class FinderCallFormat {
 			return date.equals(new java.sql.Date(now).toString()) ? "<today>" : date;
 		} else if (value.getTime() >= RUN_START && value.getTime() <= now) {
 			return "<now>";
+		} else if (value.getTime() >= getDayBefore(RUN_START) && value.getTime() <= getDayBefore(now)) {
+			// recent_journal_entry_period in the settings:
+			return "<a day ago>";
+		} else if (value.equals(new Timestamp(DateCalc.getStartOfDay(new Date(now)).getTime()))) {
+			return "<today>";
 		}
 		return new SimpleDateFormat(value instanceof Timestamp || value.getTime() % 1000 != 0 ? "yyyy-MM-dd HH:mm:ss.SSS" : "yyyy-MM-dd HH:mm:ss").format(value);
+	}
+
+	private static long getDayBefore(long time) {
+		return DateCalc.subInterval(new Date(time), VariablePeriod.EXPLICIT, 1l).getTime();
 	}
 
 	private FinderCallFormat() {

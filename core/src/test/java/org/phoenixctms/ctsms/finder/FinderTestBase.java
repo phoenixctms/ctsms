@@ -263,6 +263,9 @@ public abstract class FinderTestBase implements IHookable {
 		if (identityId != null) {
 			Staff identity = Staff.Factory.newInstance();
 			identity.setId(identityId);
+			Department identityDepartment = Department.Factory.newInstance();
+			identityDepartment.setId(FinderDataset.getStaffDepartmentId(identityId));
+			identity.setDepartment(identityDepartment);
 			user.setIdentity(identity);
 		}
 		UserInheritedVO inheritedUser = new UserInheritedVO();

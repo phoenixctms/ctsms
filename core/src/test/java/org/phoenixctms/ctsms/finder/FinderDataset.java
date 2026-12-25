@@ -10,10 +10,12 @@ import java.sql.Timestamp;
 
 import org.phoenixctms.ctsms.enumeration.CriterionRestriction;
 import org.phoenixctms.ctsms.enumeration.CriterionTie;
+import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.security.CryptoUtil;
 import org.phoenixctms.ctsms.security.SearchHashColumn;
 import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.CoreUtil;
+import org.phoenixctms.ctsms.util.SystemMessageCodes;
 
 /**
  * The rows of the database of the finder tests, all made up. The ids are fixed and unique over all tables. Rows may be added for further DAOs: use a new range of ids and
@@ -120,9 +122,44 @@ final class FinderDataset {
 	static final long ITEM_STATIC_ALL = 4608;
 	static final long ITEM_TRIAL_2 = 4611;
 	static final long ITEM_DURATION_TRIAL_2 = 4612;
+	static final long TRIAL_3 = 5001;
+	// its timeline events are ignored:
+	static final long TRIAL_STATUS_IGNORED = 5002;
+	static final long COURSE_1 = 831;
+	static final long COURSE_B = 5003;
+	static final long INVENTORY_1 = 5005;
+	static final long INVENTORY_B = 5006;
+	static final long MASS_MAIL_1 = 4701;
+	private static final long CRITERIA = 5020;
+	// the first of three system messages of each module, see insertSystemMessages:
+	static final long INVENTORY_MESSAGES = 5101;
+	static final long STAFF_MESSAGES = 5104;
+	static final long COURSE_MESSAGES = 5107;
+	static final long USER_MESSAGES = 5110;
+	static final long TRIAL_MESSAGES = 5113;
+	static final long PROBAND_MESSAGES = 5116;
+	static final long CRITERIA_MESSAGES = 5119;
+	static final long INPUT_FIELD_MESSAGES = 5122;
+	static final long MASS_MAIL_MESSAGES = 5125;
+	static final long DEPARTMENT_MESSAGES = 5128;
+	static final long MESSAGE_WITHOUT_MODULE = 5133;
+	static final long ENTRY_OTHER_MODULE = 5134;
+	static final long FILE_PLAN = 5212;
+	static final long NOTIFICATION_TYPE_REMINDER = 5301;
+	static final long NOTIFICATION_TYPE_COURSE = 5302;
+	static final long NOTIFICATION_TYPE_ACCOUNT = 5303;
+	static final long MASS_MAIL_STATUS_MAILS = 5411;
+	static final long MASS_MAIL_LOCKED = 5412;
+	static final long MASS_MAIL_NO_TRIAL = 5413;
+	static final long JOB_TYPE_TRIAL_DAILY = 5501;
+	static final long JOB_TYPE_TRIAL_MONTHLY = 5502;
+	static final long EVENT_TYPE_VISIT = 5601;
+	static final long EVENT_PARENT = 5611;
 	static final long PROPERTY_PROBAND_ID = 701;
 	static final long PROPERTY_PROBAND_PERSON = 702;
 	static final long PROPERTY_PROBAND_DEPARTMENT = 703;
+	static final long PROPERTY_MASS_MAIL_ID = 5015;
+	static final long PROPERTY_MASS_MAIL_DEPARTMENT = 5016;
 	private static final long TIES = 710;
 	private static final long RESTRICTIONS = 720;
 	static final long PROBAND_ANNA = 1001;
@@ -153,6 +190,17 @@ final class FinderDataset {
 		return RESTRICTIONS + restriction.ordinal();
 	}
 
+	/**
+	 * A saved search in the module.
+	 */
+	static long getCriteriaId(DBModule module) {
+		return CRITERIA + module.ordinal();
+	}
+
+	static long getStaffDepartmentId(long staffId) {
+		return staffId == STAFF_1 ? DEPARTMENT_A : DEPARTMENT_B;
+	}
+
 	static void insert(FinderDatasetWriter db) throws Exception {
 		insertUsers(db);
 		insertTypes(db);
@@ -177,6 +225,14 @@ final class FinderDataset {
 		insertListEntryTagValues(db);
 		insertRandomizationCodes(db);
 		insertVisitSchedule(db);
+		insertOtherEntities(db);
+		insertSystemMessages(db);
+		insertFiles(db);
+		insertFileFolderPresets(db);
+		insertNotifications(db);
+		insertMassMails(db);
+		insertJobs(db);
+		insertTimelineOfTrial3(db);
 	}
 
 	private static void insertUsers(FinderDatasetWriter db) throws Exception {
@@ -190,8 +246,8 @@ final class FinderDataset {
 		db.insert("user_permission_profile", 171, "profile", "TRIAL_MASTER_TEAM_MEMBER", "active", true, "user_fk", USER_B);
 		db.insert("user_permission_profile", 172, "profile", "COURSE_MASTER_LECTURER", "active", true, "user_fk", USER_B);
 		db.insert("staff_category", STAFF_CATEGORY, "color", "WHITE", "person", true);
-		insertStaff(db, STAFF_1, 151, "Doris", "Huber", DEPARTMENT_A);
-		insertStaff(db, STAFF_2, 152, "Emil", "Maier", DEPARTMENT_B);
+		insertStaff(db, STAFF_1, 151, "Doris", "Huber", getStaffDepartmentId(STAFF_1));
+		insertStaff(db, STAFF_2, 152, "Emil", "Maier", getStaffDepartmentId(STAFF_2));
 	}
 
 	private static void insertUser(FinderDatasetWriter db, long id, long keyPairId, String name, long departmentId) throws Exception {
@@ -384,13 +440,13 @@ final class FinderDataset {
 		for (CriterionRestriction restriction : CriterionRestriction.values()) {
 			db.insert("criterion_restriction", getRestrictionId(restriction), "restriction", restriction.name(), "name_l10n_key", restriction.name());
 		}
-		insertCriterionProperty(db, PROPERTY_PROBAND_ID, "proband.id", "LONG");
-		insertCriterionProperty(db, PROPERTY_PROBAND_PERSON, "proband.person", "BOOLEAN");
-		insertCriterionProperty(db, PROPERTY_PROBAND_DEPARTMENT, "proband.department.id", "LONG");
+		insertCriterionProperty(db, PROPERTY_PROBAND_ID, "PROBAND_DB", "proband.id", "LONG");
+		insertCriterionProperty(db, PROPERTY_PROBAND_PERSON, "PROBAND_DB", "proband.person", "BOOLEAN");
+		insertCriterionProperty(db, PROPERTY_PROBAND_DEPARTMENT, "PROBAND_DB", "proband.department.id", "LONG");
 	}
 
-	private static void insertCriterionProperty(FinderDatasetWriter db, long id, String property, String valueType) throws Exception {
-		db.insert("criterion_property", id, "module", "PROBAND_DB", "property", property, "value_type", valueType, "name_l10n_key", property);
+	private static void insertCriterionProperty(FinderDatasetWriter db, long id, String module, String property, String valueType) throws Exception {
+		db.insert("criterion_property", id, "module", module, "property", property, "value_type", valueType, "name_l10n_key", property);
 	}
 
 	/**
@@ -819,14 +875,217 @@ final class FinderDataset {
 		insertVisitScheduleItem(db, ITEM_DURATION_TRIAL_2, TRIAL_2, 404l, VISIT_TRIAL_2, "visit", "TAG_DURATION", "start_tag_fk", TAG_START_TRIAL_2, "duration", 3600, "notify", true);
 		db.insert("mass_mail_type", 4702);
 		db.insert("mass_mail_status_type", 4703, "color", "WHITE");
-		db.insert("mass_mail", 4701, "trial_fk", TRIAL_1, "department_fk", DEPARTMENT_A, "type_fk", 4702, "status_fk", 4703, "locale", "en", "modified_user_fk", USER_A);
-		db.link("mass_mail_visit_schedule_item", "mass_mails_fk", 4701, "visit_schedule_items_fk", ITEM_STATIC_GROUP_B);
-		db.link("mass_mail_visit_schedule_item", "mass_mails_fk", 4701, "visit_schedule_items_fk", ITEM_DURATION);
+		db.insert("mass_mail", MASS_MAIL_1, "trial_fk", TRIAL_1, "department_fk", DEPARTMENT_A, "type_fk", 4702, "status_fk", 4703, "locale", "en", "modified_user_fk", USER_A);
+		db.link("mass_mail_visit_schedule_item", "mass_mails_fk", MASS_MAIL_1, "visit_schedule_items_fk", ITEM_STATIC_GROUP_B);
+		db.link("mass_mail_visit_schedule_item", "mass_mails_fk", MASS_MAIL_1, "visit_schedule_items_fk", ITEM_DURATION);
 	}
 
 	private static void insertVisitScheduleItem(FinderDatasetWriter db, long id, long trialId, Long groupId, Long visitId, String token, String mode, Object... values)
 			throws Exception {
 		db.insert("visit_schedule_item", id, append(values, "trial_fk", trialId, "group_fk", groupId, "visit_fk", visitId, "token", token, "mode", mode, "modified_user_fk", USER_A));
+	}
+
+	/**
+	 * Entities of the departments A and B for the journal, files, notifications and jobs.
+	 */
+	private static void insertOtherEntities(FinderDatasetWriter db) throws Exception {
+		db.insert("trial_status_type", TRIAL_STATUS_IGNORED, "color", "WHITE", "ignore_timeline_events", true);
+		db.insert("trial", TRIAL_3, "name", "TRIAL-THREE", "title", "TRIAL-THREE title", "department_fk", DEPARTMENT_A, "status_fk", TRIAL_STATUS_IGNORED, "type_fk", 302, "sponsoring_fk",
+				303, "survey_status_fk", 304, "modified_user_fk", USER_A);
+		db.insert("course", COURSE_B, "name", "course of site B", "stop", Date.valueOf("2020-01-31"), "department_fk", DEPARTMENT_B, "category_fk", 802, "modified_user_fk", USER_A);
+		db.insert("inventory_category", 5004, "color", "WHITE");
+		db.insert("inventory", INVENTORY_1, "department_fk", DEPARTMENT_A, "category_fk", 5004, "modified_user_fk", USER_A);
+		db.insert("inventory", INVENTORY_B, "department_fk", DEPARTMENT_B, "category_fk", 5004, "modified_user_fk", USER_A);
+		for (DBModule module : DBModule.values()) {
+			db.insert("criteria", getCriteriaId(module), "module", module.name(), "modified_user_fk", USER_A);
+		}
+	}
+
+	private static void insertSystemMessages(FinderDatasetWriter db) throws Exception {
+		insertSystemMessages(db, INVENTORY_MESSAGES, "INVENTORY_JOURNAL", "inventory_fk", INVENTORY_1, INVENTORY_B);
+		insertSystemMessages(db, STAFF_MESSAGES, "STAFF_JOURNAL", "staff_fk", STAFF_1, STAFF_2);
+		insertSystemMessages(db, COURSE_MESSAGES, "COURSE_JOURNAL", "course_fk", COURSE_1, COURSE_B);
+		insertSystemMessages(db, USER_MESSAGES, "USER_JOURNAL", "user_fk", USER_A, USER_B);
+		insertSystemMessages(db, TRIAL_MESSAGES, "TRIAL_JOURNAL", "trial_fk", TRIAL_3, TRIAL_2);
+		insertSystemMessages(db, PROBAND_MESSAGES, "PROBAND_JOURNAL", "proband_fk", PROBAND_ANNA, PROBAND_ANNA_B);
+		insertSystemMessages(db, CRITERIA_MESSAGES, "CRITERIA_JOURNAL", "criteria_fk", getCriteriaId(DBModule.TRIAL_DB), getCriteriaId(DBModule.PROBAND_DB));
+		insertSystemMessages(db, INPUT_FIELD_MESSAGES, "INPUT_FIELD_JOURNAL", "input_field_fk", FIELD_INTEGER, FIELD_TEXT);
+		insertSystemMessages(db, MASS_MAIL_MESSAGES, "MASS_MAIL_JOURNAL", "mass_mail_fk", MASS_MAIL_1, MASS_MAIL_LOCKED);
+		insertSystemMessages(db, DEPARTMENT_MESSAGES, "DEPARTMENT_JOURNAL", "department_fk", DEPARTMENT_A, DEPARTMENT_B);
+		db.insert("journal_category", 5011, "module", "PROBAND_JOURNAL", "color", "WHITE", "visible", true);
+		db.insert("journal_category", 5012, "module", "ECRF_JOURNAL", "color", "WHITE");
+		db.insert("journal_entry", 5131, "title", "remark", "category_fk", 5011, "proband_fk", PROBAND_ANNA, "modified_timestamp", getRecentTimestamp(5131), "modified_user_fk", USER_B);
+		// written by a job, without a user:
+		insertSystemMessage(db, 5132, "PROBAND_JOURNAL", "proband_fk", PROBAND_BERTA, "proband_updated", getRecentTimestamp(5132), null);
+		db.insert("journal_entry", MESSAGE_WITHOUT_MODULE, "system_message", true, "modified_timestamp", getRecentTimestamp(5133), "modified_user_fk", USER_B);
+		db.insert("journal_entry", ENTRY_OTHER_MODULE, "title", "other", "category_fk", 5012, "modified_timestamp", getRecentTimestamp(5133), "modified_user_fk", USER_B);
+		insertSystemMessage(db, 5135, "USER_JOURNAL", "user_fk", USER_A, SystemMessageCodes.SUCCESSFUL_LOGON, getRecentTimestamp(5133), USER_A);
+		// a search for each module:
+		for (DBModule module : DBModule.values()) {
+			insertSystemMessage(db, 5141 + module.ordinal(), "CRITERIA_JOURNAL", "criteria_fk", getCriteriaId(module), "search_executed", Timestamp.valueOf("2020-02-01 10:30:00"), USER_B);
+		}
+	}
+
+	/**
+	 * An old one and a recent one of the first record, and a recent one of the other record.
+	 */
+	private static void insertSystemMessages(FinderDatasetWriter db, long id, String module, String column, long entityId, long otherEntityId) throws Exception {
+		insertSystemMessage(db, id, module, column, entityId, "record_created", Timestamp.valueOf("2020-02-01 10:00:00"), USER_A);
+		insertSystemMessage(db, id + 1, module, column, entityId, "record_updated", getRecentTimestamp(id + 1), USER_B);
+		insertSystemMessage(db, id + 2, module, column, otherEntityId, "record_created", getRecentTimestamp(id + 2), USER_A);
+	}
+
+	private static void insertSystemMessage(FinderDatasetWriter db, long id, String module, String column, long entityId, String code, Timestamp timestamp, Long userId)
+			throws Exception {
+		db.insert("journal_entry", id, "title", code, "system_message", true, "system_message_module", module, "system_message_code", code, column, entityId, "modified_timestamp",
+				timestamp, "modified_user_fk", userId);
+	}
+
+	/**
+	 * In the future, to be recent at the time of each test run.
+	 */
+	private static Timestamp getRecentTimestamp(long id) {
+		return new Timestamp(Timestamp.valueOf("2099-01-01 08:00:00").getTime() + (id - INVENTORY_MESSAGES) * 20L * 60L * 1000L);
+	}
+
+	private static void insertFiles(FinderDatasetWriter db) throws Exception {
+		db.insert("mime_type", 5201, "mime_type", "application/pdf", "module", "TRIAL_DOCUMENT");
+		db.insert("mime_type", 5202, "mime_type", "image/png", "module", "TRIAL_DOCUMENT", "image", true);
+		// titles that sort otherwise than the ids:
+		insertFile(db, 5211, "TRIAL_DOCUMENT", "trial_fk", TRIAL_2, "/", "x", USER_B, "active", true, "all_departments", true, "public_file", true, "size", 10);
+		insertFile(db, FILE_PLAN, "TRIAL_DOCUMENT", "trial_fk", TRIAL_2, "/plan/", "c", USER_B, "active", true, "content_type_fk", 5202, "size", 20, "data", new byte[] { 1, 2, 3 });
+		insertFile(db, 5213, "TRIAL_DOCUMENT", "trial_fk", TRIAL_2, "/plan/a/", "d", USER_B, "active", true, "size", 40);
+		insertFile(db, 5214, "TRIAL_DOCUMENT", "trial_fk", TRIAL_2, "/plan/b/c/", "a", USER_A, "size", 80);
+		insertFile(db, 5215, "TRIAL_DOCUMENT", "trial_fk", TRIAL_2, "/plan_a/x/", "f", USER_A, "active", true, "external_file", true, "external_file_name", "external/5215", "size", 160);
+		insertFile(db, 5216, "TRIAL_DOCUMENT", "trial_fk", TRIAL_2, "/planxa/y/", "b", USER_B, "all_departments", true, "content_type_fk", 5202, "size", 320);
+		db.link("file_department", "files_fk", FILE_PLAN, "departments_fk", DEPARTMENT_A);
+		db.link("file_department", "files_fk", 5213, "departments_fk", DEPARTMENT_B);
+		insertFile(db, 5217, "DEPARTMENT_DOCUMENT", "department_fk", DEPARTMENT_A, "/", "g", USER_B, "active", true);
+		insertFile(db, 5218, "DEPARTMENT_DOCUMENT", "department_fk", DEPARTMENT_B, "/", "h", USER_B, "active", true);
+		insertFile(db, 5221, "INVENTORY_DOCUMENT", "inventory_fk", INVENTORY_1, "/", "i", USER_A);
+		insertFile(db, 5222, "STAFF_DOCUMENT", "staff_fk", STAFF_1, "/zz/", "j", USER_A);
+		insertFile(db, 5223, "COURSE_DOCUMENT", "course_fk", COURSE_1, "/", "k", USER_A);
+		insertFile(db, 5224, "PROBAND_DOCUMENT", "proband_fk", PROBAND_ANNA, "/", "l", USER_A);
+		insertFile(db, 5225, "MASS_MAIL_DOCUMENT", "mass_mail_fk", MASS_MAIL_1, "/", "m", USER_A);
+	}
+
+	private static void insertFile(FinderDatasetWriter db, long id, String module, String column, long entityId, String logicalPath, String title, long userId, Object... values)
+			throws Exception {
+		Object[] file = { "module", module, column, entityId, "logical_path", logicalPath, "title", title, "content_type_fk", 5201, "modified_user_fk", userId };
+		db.insert("file", id, append(file, values));
+	}
+
+	private static void insertFileFolderPresets(FinderDatasetWriter db) throws Exception {
+		db.insert("file_folder_preset", 5231, "module", "TRIAL_DOCUMENT", "logical_path", "/plan/a/deep/");
+		db.insert("file_folder_preset", 5232, "module", "TRIAL_DOCUMENT", "logical_path", "/contracts/2026/");
+		db.insert("file_folder_preset", 5233, "module", "TRIAL_DOCUMENT", "logical_path", "/plan/");
+		// as many folders as the limit of the autocomplete, with two subfolders each:
+		for (int i = 0; i < 100; i++) {
+			db.insert("file_folder_preset", 5701 + i, "module", "STAFF_DOCUMENT", "logical_path", "/f" + i + "/x/");
+			db.insert("file_folder_preset", 5801 + i, "module", "STAFF_DOCUMENT", "logical_path", "/f" + i + "/y/");
+		}
+	}
+
+	private static void insertNotifications(FinderDatasetWriter db) throws Exception {
+		db.insert("notification_type", NOTIFICATION_TYPE_REMINDER, "type", "VISIT_SCHEDULE_ITEM_REMINDER", "color", "WHITE", "send", true, "show", true);
+		db.insert("notification_type", NOTIFICATION_TYPE_COURSE, "type", "NEW_COURSE", "color", "WHITE", "show", true);
+		db.insert("notification_type", NOTIFICATION_TYPE_ACCOUNT, "type", "USER_ACCOUNT", "color", "WHITE", "send", true);
+		// subjects that sort otherwise than the ids:
+		insertNotification(db, 5311, NOTIFICATION_TYPE_REMINDER, "2026-06-15", "d", "visit_schedule_item_fk", ITEM_STATIC, "department_fk", DEPARTMENT_A);
+		insertNotification(db, 5312, NOTIFICATION_TYPE_REMINDER, "2026-06-15", "c", "visit_schedule_item_fk", ITEM_STATIC, "proband_fk", PROBAND_ANNA, "department_fk", DEPARTMENT_A);
+		insertNotification(db, 5313, NOTIFICATION_TYPE_REMINDER, "2026-06-14", "b", "visit_schedule_item_fk", ITEM_STATIC, "proband_fk", PROBAND_BERTA, "obsolete", true, "department_fk",
+				DEPARTMENT_A);
+		insertNotification(db, 5314, NOTIFICATION_TYPE_COURSE, "2026-06-15", "a", "course_fk", COURSE_B, "department_fk", DEPARTMENT_B);
+		insertNotification(db, 5315, NOTIFICATION_TYPE_ACCOUNT, "2026-06-16", "e", "user_fk", USER_B);
+		insertNotificationRecipient(db, 5321, 5311, STAFF_1, "sent", true);
+		insertNotificationRecipient(db, 5322, 5311, STAFF_2, "sent", true);
+		insertNotificationRecipient(db, 5323, 5312, STAFF_1);
+		insertNotificationRecipient(db, 5324, 5312, STAFF_2, "dropped", true);
+		insertNotificationRecipient(db, 5325, 5313, STAFF_1, "sent", true);
+		insertNotificationRecipient(db, 5326, 5314, STAFF_1);
+		insertNotificationRecipient(db, 5327, 5315, STAFF_2, "dropped", true);
+	}
+
+	private static void insertNotification(FinderDatasetWriter db, long id, long typeId, String date, String subject, Object... values) throws Exception {
+		db.insert("notification", id, append(values, "type_fk", typeId, "date", Date.valueOf(date), "subject", subject));
+	}
+
+	private static void insertNotificationRecipient(FinderDatasetWriter db, long id, long notificationId, long staffId, Object... values) throws Exception {
+		db.insert("notification_recipient", id, append(values, "notification_fk", notificationId, "staff_fk", staffId));
+	}
+
+	private static void insertMassMails(FinderDatasetWriter db) throws Exception {
+		insertCriterionProperty(db, PROPERTY_MASS_MAIL_ID, "MASS_MAIL_DB", "massMail.id", "LONG");
+		insertCriterionProperty(db, PROPERTY_MASS_MAIL_DEPARTMENT, "MASS_MAIL_DB", "massMail.department.id", "LONG");
+		db.insert("mass_mail_type", 5401, "proband_list_status_required", true);
+		db.insert("mass_mail_status_type", 5402, "color", "WHITE", "locked", true, "sending", true);
+		db.insert("mass_mail_status_type", 5403, "color", "WHITE", "sending", true);
+		// names that sort otherwise than the ids:
+		insertMassMail(db, MASS_MAIL_STATUS_MAILS, "c", DEPARTMENT_A, 5401, 4703, "2026-06-01", "trial_fk", TRIAL_2, "proband_list_status_resend", true);
+		insertMassMail(db, MASS_MAIL_LOCKED, "b", DEPARTMENT_B, 5401, 5402, "2026-06-10", "trial_fk", TRIAL_2);
+		insertMassMail(db, MASS_MAIL_NO_TRIAL, "a", DEPARTMENT_B, 4702, 5403, "2026-06-20");
+		db.link("mass_mail_proband_list_status", "mass_mails_fk", MASS_MAIL_STATUS_MAILS, "proband_list_states_fk", LIST_STATUS_COUNT);
+		db.link("mass_mail_proband_list_status", "mass_mails_fk", MASS_MAIL_LOCKED, "proband_list_states_fk", LIST_STATUS_COUNT);
+		db.link("mass_mail_proband_list_status", "mass_mails_fk", MASS_MAIL_LOCKED, "proband_list_states_fk", LIST_STATUS_NO_COUNT);
+		db.link("mass_mail_visit_schedule_item", "mass_mails_fk", MASS_MAIL_LOCKED, "visit_schedule_items_fk", ITEM_TRIAL_2);
+		insertMassMailRecipient(db, 5421, MASS_MAIL_LOCKED, PROBAND_ANNA);
+		insertMassMailRecipient(db, 5422, MASS_MAIL_LOCKED, PROBAND_BLINDED_B, "sent", true);
+		insertMassMailRecipient(db, 5423, MASS_MAIL_LOCKED, PROBAND_MIA_B, "cancelled", true);
+		insertMassMailRecipient(db, 5424, MASS_MAIL_LOCKED, null, "times_processed", 9);
+		insertMassMailRecipient(db, 5425, MASS_MAIL_LOCKED, PROBAND_BERTA, "times_processed", 10);
+		insertMassMailRecipient(db, 5426, MASS_MAIL_NO_TRIAL, PROBAND_ANNA_B);
+		insertMassMailRecipient(db, 5427, MASS_MAIL_STATUS_MAILS, PROBAND_BLINDED_B);
+		insertMassMailRecipient(db, 5428, MASS_MAIL_1, PROBAND_ANNA, "sent", true);
+	}
+
+	private static void insertMassMail(FinderDatasetWriter db, long id, String name, long departmentId, long typeId, long statusId, String start, Object... values) throws Exception {
+		db.insert("mass_mail", id, append(values, "name", name, "department_fk", departmentId, "type_fk", typeId, "status_fk", statusId, "start", Timestamp.valueOf(start + " 08:00:00"),
+				"locale", "en", "modified_user_fk", USER_A));
+	}
+
+	private static void insertMassMailRecipient(FinderDatasetWriter db, long id, long massMailId, Long probandId, Object... values) throws Exception {
+		db.insert("mass_mail_recipient", id, append(values, "mass_mail_fk", massMailId, "proband_fk", probandId, "modified_user_fk", USER_A));
+	}
+
+	private static void insertJobs(FinderDatasetWriter db) throws Exception {
+		db.insert("job_type", JOB_TYPE_TRIAL_DAILY, "module", "TRIAL_JOB", "daily", true);
+		db.insert("job_type", JOB_TYPE_TRIAL_MONTHLY, "module", "TRIAL_JOB", "monthly", true);
+		db.insert("job_type", 5503, "module", "PROBAND_JOB", "weekly", true);
+		db.insert("job_type", 5504, "module", "INPUT_FIELD_JOB", "frequent", true);
+		db.insert("job_type", 5505, "module", "DEPARTMENT_JOB", "daily", true);
+		db.insert("job_type", 5506, "module", "PROBAND_CRITERIA_JOB");
+		// file names that sort otherwise than the ids:
+		insertJob(db, 5511, JOB_TYPE_TRIAL_DAILY, "trial_fk", TRIAL_2, "OK", "c", USER_A);
+		insertJob(db, 5512, JOB_TYPE_TRIAL_DAILY, "trial_fk", TRIAL_2, "FAILED", "a", USER_B);
+		insertJob(db, 5513, JOB_TYPE_TRIAL_MONTHLY, "trial_fk", TRIAL_2, "CREATED", "b", USER_A);
+		insertJob(db, 5514, JOB_TYPE_TRIAL_MONTHLY, "trial_fk", TRIAL_1, "PROCESSING", "d", USER_B);
+		insertJob(db, 5515, 5503, "proband_fk", PROBAND_ANNA, "OK", "e", USER_A);
+		insertJob(db, 5516, 5504, "input_field_fk", FIELD_INTEGER, "OK", "f", USER_A);
+		// a job of department A saved by a user of department B:
+		insertJob(db, 5517, 5505, "department_fk", DEPARTMENT_A, "OK", "g", USER_B);
+		insertJob(db, 5518, 5505, "department_fk", DEPARTMENT_B, "OK", "h", USER_A);
+		insertJob(db, 5519, 5506, "criteria_fk", getCriteriaId(DBModule.PROBAND_DB), "OK", "i", USER_B);
+	}
+
+	private static void insertJob(FinderDatasetWriter db, long id, long typeId, String column, long entityId, String status, String fileName, long userId) throws Exception {
+		db.insert("job", id, "type_fk", typeId, column, entityId, "status", status, "file_name", fileName, "modified_user_fk", userId);
+	}
+
+	private static void insertTimelineOfTrial3(FinderDatasetWriter db) throws Exception {
+		db.insert("team_member", 5602, "staff_fk", STAFF_1, "trial_fk", TRIAL_3, "role_fk", 803, "access", true, "notify_timeline_event", true, "modified_user_fk", USER_A);
+		db.insert("team_member", 5603, "staff_fk", STAFF_2, "trial_fk", TRIAL_3, "role_fk", 803, "modified_user_fk", USER_A);
+		db.insert("timeline_event_type", EVENT_TYPE_VISIT, "importance_preset", "NORMAL", "color", "WHITE");
+		// titles that sort otherwise than the ids:
+		insertTimelineEvent(db, EVENT_PARENT, "monitoring 3", TRIAL_3, EVENT_TYPE_VISIT, "2026-06-12", "2026-06-22", "show", true, "notify", true);
+		insertTimelineEvent(db, 5612, "monitoring 2", TRIAL_3, EVENT_TYPE_VISIT, "2026-06-14", null, "parent_fk", EVENT_PARENT);
+		insertTimelineEvent(db, 5613, "monitoring 1", TRIAL_3, 808, "2026-06-16", null, "parent_fk", EVENT_PARENT, "dismissed", true, "notify", true);
+		insertTimelineEvent(db, 5614, "report", TRIAL_3, 808, "2026-06-18", null, "show", true, "notify", true);
+		insertTimelineEvent(db, 5615, "report", TRIAL_2, 808, "2026-06-17", null, "show", true, "notify", true);
+	}
+
+	private static void insertTimelineEvent(FinderDatasetWriter db, long id, String title, long trialId, long typeId, String start, String stop, Object... values) throws Exception {
+		db.insert("timeline_event", id, append(values, "title", title, "trial_fk", trialId, "type_fk", typeId, "start", Date.valueOf(start), "stop", stop != null ? Date.valueOf(stop) : null,
+				"importance", "NORMAL", "reminder_period", "MONTH", "modified_user_fk", USER_A));
 	}
 
 	private static void insertCourse(FinderDatasetWriter db, long id, Date start, Date stop) throws Exception {
