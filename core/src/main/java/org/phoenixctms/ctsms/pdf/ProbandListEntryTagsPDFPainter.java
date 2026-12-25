@@ -28,7 +28,6 @@ import org.phoenixctms.ctsms.vo.InputFieldOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryTagValueOutVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryTagsPDFVO;
-import org.phoenixctms.ctsms.vo.TrialOutVO;
 
 public class ProbandListEntryTagsPDFPainter extends PDFPainterBase implements PDFOutput {
 
