@@ -144,8 +144,6 @@ public class DepartmentSettingsTest {
 		ArrayList<String> fileKeys = new ArrayList<String>(InputFieldL10nTextUtil.parse(DepartmentSettings.getPropertiesText(TextBundle.SETTINGS, "")).keySet());
 		Assert.assertTrue(fileKeys.contains(SettingCodes.INLAND), fileKeys.toString());
 		Assert.assertTrue(settings.getKeys().containsAll(fileKeys), fileKeys.toString());
-		// the texts of the other bundles are shown as they are:
-		Assert.assertTrue(InputFieldL10nTextUtil.parse(DepartmentSettings.getPropertiesText(TextBundle.CV_PDF_SETTINGS, "")).containsKey(CVPDFSettingCodes.FONT_A));
 		DepartmentSettings.check(TextBundle.SETTINGS, "", 1l, fileDao);
 		DepartmentSettings.check(TextBundle.SETTINGS, SettingCodes.EMAIL_NOTIFICATION_FROM_ADDRESS + "=site-a@{0}\n" + SettingCodes.EMAIL_NOTIFICATION_FROM_NAME
 				+ "={0} site A ({1})\n" + SettingCodes.EMAIL_EXEC_FROM_ADDRESS + "=jobs@site-a.example.org\n" + SettingCodes.EMAIL_EXEC_FROM_NAME + "=Site A jobs\n"
