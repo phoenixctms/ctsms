@@ -1,0 +1,231 @@
+== findStreetNames: all
+count: 4
+in this order: 'Lake road' 'Main street' 'Park lane' 'Station road'
+sql, executed 1x:
+  select distinct this_.STREET_NAME as y0_
+  from STREET this_
+  where not (this_.STREET_NAME=? or this_.STREET_NAME is null) and not (this_.STREET_NAME=? or this_.STREET_NAME is null)
+  order by this_.STREET_NAME asc
+  limit ?
+  -- '', '', 100
+
+== findStreetNames: street, limit 1
+count: 1
+in this order: 'Lake road'
+sql, executed 1x:
+  select distinct this_.STREET_NAME as y0_
+  from STREET this_
+  where this_.STREET_NAME ilike ? and not (this_.STREET_NAME=? or this_.STREET_NAME is null)
+  order by this_.STREET_NAME asc
+  limit ?
+  -- '%a%', '', 1
+
+== findStreetNames: country, zip code, city
+count: 2
+in this order: 'Main street' 'Park lane'
+sql, executed 1x:
+  select distinct this_.STREET_NAME as y0_
+  from STREET this_
+  where this_.COUNTRY_NAME=? and this_.ZIP_CODE=? and this_.CITY_NAME=? and not (this_.STREET_NAME=? or this_.STREET_NAME is null) and not (this_.STREET_NAME=? or this_.STREET_NAME is null)
+  order by this_.STREET_NAME asc
+  limit ?
+  -- 'AUSTRIA', '8010', 'Graz', '', '', 100
+
+== findStreetNamesByProvince: all
+count: 4
+in this order: 'Lake road' 'Main street' 'Park lane' 'Station road'
+sql, executed 1x:
+  select distinct this_.STREET_NAME as y0_
+  from STREET this_
+  where not (this_.STREET_NAME=? or this_.STREET_NAME is null) and not (this_.STREET_NAME=? or this_.STREET_NAME is null)
+  order by this_.STREET_NAME asc
+  limit ?
+  -- '', '', 100
+
+== findStreetNamesByProvince: province, street
+count: 1
+in this order: 'Station road'
+sql, executed 1x:
+  select distinct this_.STREET_NAME as y0_
+  from STREET this_
+  where this_.PROVINCE=? and this_.STREET_NAME ilike ? and not (this_.STREET_NAME=? or this_.STREET_NAME is null)
+  order by this_.STREET_NAME asc
+  limit ?
+  -- 'Styria', '%road%', '', 100
+
+== findStreetNamesByProvince: country, province, zip code, city, limit 1
+count: 1
+in this order: 'Park lane'
+sql, executed 1x:
+  select distinct this_.STREET_NAME as y0_
+  from STREET this_
+  where this_.COUNTRY_NAME=? and this_.PROVINCE=? and this_.ZIP_CODE=? and this_.CITY_NAME=? and not (this_.STREET_NAME=? or this_.STREET_NAME is null) and not (this_.STREET_NAME=? or this_.STREET_NAME is null)
+  order by this_.STREET_NAME asc
+  limit ?
+  -- 'AUSTRIA', 'Styria', '8010', 'Graz', '', '', 1
+
+== findStreets: all
+count: 6
+Street in this order: 9104 9103 9102 9101 9106 9105
+sql, executed 1x:
+  select this_.{6 columns}
+  from STREET this_
+  where not (this_.STREET_NAME=? or this_.STREET_NAME is null)
+  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc, this_.STREET_NAME asc
+  limit ?
+  -- '', 100
+
+== findStreets: no street, limit 2
+count: 2
+Street in this order: 9104 9103
+sql, executed 1x:
+  select this_.{6 columns}
+  from STREET this_
+  where not (this_.STREET_NAME=? or this_.STREET_NAME is null)
+  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc, this_.STREET_NAME asc
+  limit ?
+  -- '', 2
+
+== findStreets: street
+count: 3
+Street in this order: 9104 9101 9105
+sql, executed 1x:
+  select this_.{6 columns}
+  from STREET this_
+  where this_.STREET_NAME ilike ?
+  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc, this_.STREET_NAME asc
+  limit ?
+  -- '%main%', 100
+
+== findStreets: country, city
+count: 3
+Street in this order: 9104 9103 9102
+sql, executed 1x:
+  select this_.{6 columns}
+  from STREET this_
+  where this_.COUNTRY_NAME=? and this_.CITY_NAME=? and not (this_.STREET_NAME=? or this_.STREET_NAME is null)
+  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc, this_.STREET_NAME asc
+  limit ?
+  -- 'AUSTRIA', 'Graz', '', 100
+
+== findStreets: zip code, street
+count: 1
+Street in this order: 9103
+sql, executed 1x:
+  select this_.{6 columns}
+  from STREET this_
+  where this_.ZIP_CODE=? and this_.STREET_NAME ilike ?
+  order by this_.COUNTRY_NAME asc, this_.CITY_NAME asc, this_.ZIP_CODE asc, this_.STREET_NAME asc
+  limit ?
+  -- '8010', '%lane%', 100
+
+== findStreetsByProvince: all
+count: 6
+Street in this order: 9103 9102 9101 9104 9106 9105
+sql, executed 1x:
+  select this_.{6 columns}
+  from STREET this_
+  where not (this_.STREET_NAME=? or this_.STREET_NAME is null)
+  order by this_.COUNTRY_NAME asc, this_.PROVINCE asc, this_.CITY_NAME asc, this_.ZIP_CODE asc, this_.STREET_NAME asc
+  limit ?
+  -- '', 100
+
+== findStreetsByProvince: empty arguments, limit 2
+count: 2
+Street in this order: 9103 9102
+sql, executed 1x:
+  select this_.{6 columns}
+  from STREET this_
+  where not (this_.STREET_NAME=? or this_.STREET_NAME is null)
+  order by this_.COUNTRY_NAME asc, this_.PROVINCE asc, this_.CITY_NAME asc, this_.ZIP_CODE asc, this_.STREET_NAME asc
+  limit ?
+  -- '', 2
+
+== findStreetsByProvince: province
+count: 2
+Street in this order: 9103 9102
+sql, executed 1x:
+  select this_.{6 columns}
+  from STREET this_
+  where this_.PROVINCE=? and not (this_.STREET_NAME=? or this_.STREET_NAME is null)
+  order by this_.COUNTRY_NAME asc, this_.PROVINCE asc, this_.CITY_NAME asc, this_.ZIP_CODE asc, this_.STREET_NAME asc
+  limit ?
+  -- 'Styria', '', 100
+
+== findStreetsByProvince: country, zip code, city, street
+count: 1
+Street in this order: 9102
+sql, executed 1x:
+  select this_.{6 columns}
+  from STREET this_
+  where this_.COUNTRY_NAME=? and this_.PROVINCE=? and this_.ZIP_CODE=? and this_.CITY_NAME=? and this_.STREET_NAME ilike ?
+  order by this_.COUNTRY_NAME asc, this_.PROVINCE asc, this_.CITY_NAME asc, this_.ZIP_CODE asc, this_.STREET_NAME asc
+  limit ?
+  -- 'AUSTRIA', 'Styria', '8020', 'Graz', '%road%', 100
+
+== findZipCodes: all
+count: 5
+in this order: '1010' '8010' '8020' '80331' '80335'
+sql, executed 1x:
+  select distinct this_.ZIP_CODE as y0_
+  from STREET this_
+  where not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
+  order by this_.ZIP_CODE asc
+  limit ?
+  -- '', '', 100
+
+== findZipCodes: zip code, limit 1
+count: 1
+in this order: '8010'
+sql, executed 1x:
+  select distinct this_.ZIP_CODE as y0_
+  from STREET this_
+  where this_.ZIP_CODE ilike ? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
+  order by this_.ZIP_CODE asc
+  limit ?
+  -- '80%', '', 1
+
+== findZipCodes: country, city, street
+count: 1
+in this order: '8010'
+sql, executed 1x:
+  select distinct this_.ZIP_CODE as y0_
+  from STREET this_
+  where this_.COUNTRY_NAME=? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and this_.CITY_NAME=? and this_.STREET_NAME=? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
+  order by this_.ZIP_CODE asc
+  limit ?
+  -- 'AUSTRIA', '', 'Graz', 'Park lane', '', 100
+
+== findZipCodesByProvince: all
+count: 5
+in this order: '1010' '8010' '8020' '80331' '80335'
+sql, executed 1x:
+  select distinct this_.ZIP_CODE as y0_
+  from STREET this_
+  where not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
+  order by this_.ZIP_CODE asc
+  limit ?
+  -- '', '', 100
+
+== findZipCodesByProvince: province, zip code
+count: 2
+in this order: '80331' '80335'
+sql, executed 1x:
+  select distinct this_.ZIP_CODE as y0_
+  from STREET this_
+  where this_.PROVINCE=? and this_.ZIP_CODE ilike ? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
+  order by this_.ZIP_CODE asc
+  limit ?
+  -- 'Bavaria', '80%', '', 100
+
+== findZipCodesByProvince: country, province, city, street, limit 1
+count: 1
+in this order: '8020'
+sql, executed 1x:
+  select distinct this_.ZIP_CODE as y0_
+  from STREET this_
+  where this_.COUNTRY_NAME=? and this_.PROVINCE=? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null) and this_.CITY_NAME=? and this_.STREET_NAME=? and not (this_.ZIP_CODE=? or this_.ZIP_CODE is null)
+  order by this_.ZIP_CODE asc
+  limit ?
+  -- 'AUSTRIA', 'Styria', '', 'Graz', 'Station road', '', 1
+

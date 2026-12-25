@@ -1,0 +1,59 @@
+== findByNotifyMissing: all
+count: 3
+TrialTag in any order: 9141 9142 9143
+sql, executed 1x:
+  select this_.{9 columns}
+  from TRIAL_TAG this_
+
+== findByNotifyMissing: notify
+count: 2
+TrialTag in any order: 9142 9143
+sql, executed 1x:
+  select this_.{9 columns}
+  from TRIAL_TAG this_
+  where this_.NOTIFY_MISSING=?
+  -- true
+
+== findByVisibleIdExcelPayoffs: all
+count: 3
+TrialTag in any order: 9141 9142 9143
+sql, executed 1x:
+  select this_.{9 columns}
+  from TRIAL_TAG this_
+
+== findByVisibleIdExcelPayoffs: visible
+count: 2
+TrialTag in any order: 9141 9142
+sql, executed 1x:
+  select this_.{9 columns}
+  from TRIAL_TAG this_
+  where this_.VISIBLE=?
+  -- true
+
+== findByVisibleIdExcelPayoffs: visible, or the id of a hidden one
+count: 3
+TrialTag in any order: 9141 9142 9143
+sql, executed 1x:
+  select this_.{9 columns}
+  from TRIAL_TAG this_
+  where (this_.VISIBLE=? or this_.ID = ?)
+  -- true, 9143
+
+== findByVisibleIdExcelPayoffs: in Excel
+count: 2
+TrialTag in any order: 9141 9143
+sql, executed 1x:
+  select this_.{9 columns}
+  from TRIAL_TAG this_
+  where this_.EXCEL=?
+  -- true
+
+== findByVisibleIdExcelPayoffs: in Excel, not for payoffs
+count: 1
+TrialTag in any order: 9141
+sql, executed 1x:
+  select this_.{9 columns}
+  from TRIAL_TAG this_
+  where this_.EXCEL=? and this_.PAYOFFS=?
+  -- true, false
+

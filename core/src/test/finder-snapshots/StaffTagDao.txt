@@ -1,0 +1,52 @@
+== findByPersonOrganisationIdExcelTrainingRecord: all
+count: 3
+StaffTag in any order: 9061 9062 9063
+sql, executed 1x:
+  select this_.{9 columns}
+  from STAFF_TAG this_
+
+== findByPersonOrganisationIdExcelTrainingRecord: person
+count: 2
+StaffTag in any order: 9061 9062
+sql, executed 1x:
+  select this_.{9 columns}
+  from STAFF_TAG this_
+  where this_.PERSON=?
+  -- true
+
+== findByPersonOrganisationIdExcelTrainingRecord: person, or the id of another one
+count: 3
+StaffTag in any order: 9061 9062 9063
+sql, executed 1x:
+  select this_.{9 columns}
+  from STAFF_TAG this_
+  where (this_.PERSON=? or this_.ID = ?)
+  -- true, 9063
+
+== findByPersonOrganisationIdExcelTrainingRecord: organisation
+count: 1
+StaffTag in any order: 9062
+sql, executed 1x:
+  select this_.{9 columns}
+  from STAFF_TAG this_
+  where this_.ORGANISATION=?
+  -- true
+
+== findByPersonOrganisationIdExcelTrainingRecord: organisation, or the id of another one
+count: 2
+StaffTag in any order: 9062 9063
+sql, executed 1x:
+  select this_.{9 columns}
+  from STAFF_TAG this_
+  where (this_.ORGANISATION=? or this_.ID = ?)
+  -- true, 9063
+
+== findByPersonOrganisationIdExcelTrainingRecord: in Excel, not in the training record
+count: 1
+StaffTag in any order: 9063
+sql, executed 1x:
+  select this_.{9 columns}
+  from STAFF_TAG this_
+  where this_.EXCEL=? and this_.TRAINING_RECORD=?
+  -- true, false
+

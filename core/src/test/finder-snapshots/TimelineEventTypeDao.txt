@@ -1,0 +1,34 @@
+== findByVisibleId: all
+count: 3
+TimelineEventType in any order: 5601 808 9135
+sql, executed 1x:
+  select this_.{12 columns}
+  from TIMELINE_EVENT_TYPE this_
+
+== findByVisibleId: visible
+count: 1
+TimelineEventType in any order: 9135
+sql, executed 1x:
+  select this_.{12 columns}
+  from TIMELINE_EVENT_TYPE this_
+  where this_.VISIBLE=?
+  -- true
+
+== findByVisibleId: visible, or the id of a hidden one
+count: 2
+TimelineEventType in any order: 5601 9135
+sql, executed 1x:
+  select this_.{12 columns}
+  from TIMELINE_EVENT_TYPE this_
+  where (this_.VISIBLE=? or this_.ID = ?)
+  -- true, 5601
+
+== findByVisibleId: id only
+count: 3
+TimelineEventType in any order: 5601 808 9135
+sql, executed 1x:
+  select this_.{12 columns}
+  from TIMELINE_EVENT_TYPE this_
+  where ((this_.VISIBLE=? or this_.VISIBLE=?) or this_.ID = ?)
+  -- true, false, 5601
+

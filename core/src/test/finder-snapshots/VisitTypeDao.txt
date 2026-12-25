@@ -1,0 +1,34 @@
+== findByVisibleId: all
+count: 3
+VisitType in any order: 2001 4001 9134
+sql, executed 1x:
+  select this_.{6 columns}
+  from VISIT_TYPE this_
+
+== findByVisibleId: visible
+count: 2
+VisitType in any order: 2001 4001
+sql, executed 1x:
+  select this_.{6 columns}
+  from VISIT_TYPE this_
+  where this_.VISIBLE=?
+  -- true
+
+== findByVisibleId: visible, or the id of a hidden one
+count: 3
+VisitType in any order: 2001 4001 9134
+sql, executed 1x:
+  select this_.{6 columns}
+  from VISIT_TYPE this_
+  where (this_.VISIBLE=? or this_.ID = ?)
+  -- true, 9134
+
+== findByVisibleId: id only
+count: 3
+VisitType in any order: 2001 4001 9134
+sql, executed 1x:
+  select this_.{6 columns}
+  from VISIT_TYPE this_
+  where ((this_.VISIBLE=? or this_.VISIBLE=?) or this_.ID = ?)
+  -- true, false, 9134
+

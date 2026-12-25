@@ -1,0 +1,34 @@
+== findByVisibleId: all
+count: 2
+TrialType in any order: 302 9133
+sql, executed 1x:
+  select this_.{4 columns}
+  from TRIAL_TYPE this_
+
+== findByVisibleId: visible
+count: 1
+TrialType in any order: 302
+sql, executed 1x:
+  select this_.{4 columns}
+  from TRIAL_TYPE this_
+  where this_.VISIBLE=?
+  -- true
+
+== findByVisibleId: visible, or the id of a hidden one
+count: 2
+TrialType in any order: 302 9133
+sql, executed 1x:
+  select this_.{4 columns}
+  from TRIAL_TYPE this_
+  where (this_.VISIBLE=? or this_.ID = ?)
+  -- true, 9133
+
+== findByVisibleId: id only
+count: 2
+TrialType in any order: 302 9133
+sql, executed 1x:
+  select this_.{4 columns}
+  from TRIAL_TYPE this_
+  where ((this_.VISIBLE=? or this_.VISIBLE=?) or this_.ID = ?)
+  -- true, false, 9133
+
