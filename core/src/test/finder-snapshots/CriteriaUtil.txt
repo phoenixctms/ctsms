@@ -219,7 +219,7 @@ sql, executed 1x:
   -- false, true, 'TRIAL_JOURNAL', 'TRIAL_JOURNAL', 321, 1001
 
 == countLimit: no limit
-error: ClassCastException
+value: '5'
 sql, executed 1x:
   select count(*) as y0_
   from JOURNAL_ENTRY this_

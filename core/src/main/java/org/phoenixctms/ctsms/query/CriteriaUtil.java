@@ -923,7 +923,7 @@ public final class CriteriaUtil {
 					return Integer.toString(count);
 				}
 			}
-			return Integer.toString((Integer) criteria.setProjection(Projections.rowCount()).uniqueResult());
+			return Long.toString(((Number) criteria.setProjection(Projections.rowCount()).uniqueResult()).longValue());
 		}
 		return "";
 	}
