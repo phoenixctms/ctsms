@@ -344,16 +344,18 @@ public class CvPositionDaoImpl
 		StringBuilder sb = new StringBuilder(source.getTitle());
 		Date start = source.getStart();
 		Date stop = source.getStop();
-		DateFormat cvPositionDateFormat = Settings.getSimpleDateFormat(CVPDFSettingCodes.POSITION_DATE_PATTERN, Bundle.CV_PDF, CVPDFDefaultSettings.POSITION_DATE_PATTERN,
-				Locales.CV_PDF, false);
+		// the labels and the date pattern of the department of the staff the CV is for:
+		Long departmentId = source.getStaff() != null && source.getStaff().getDepartment() != null ? source.getStaff().getDepartment().getId() : null;
+		DateFormat cvPositionDateFormat = Settings.getSimpleDateFormat(CVPDFSettingCodes.POSITION_DATE_PATTERN, Bundle.CV_PDF, departmentId,
+				CVPDFDefaultSettings.POSITION_DATE_PATTERN, Locales.CV_PDF, false);
 		if (start != null && stop != null) {
-			sb.append(L10nUtil.getCVPDFLabel(Locales.CV_PDF, CVPDFLabelCodes.POSITION_FROM_TO, CVPDFDefaultSettings.POSITION_FROM_TO_LABEL, cvPositionDateFormat.format(start),
+			sb.append(L10nUtil.getCVPDFLabel(Locales.CV_PDF, departmentId, CVPDFLabelCodes.POSITION_FROM_TO, CVPDFDefaultSettings.POSITION_FROM_TO_LABEL, cvPositionDateFormat.format(start),
 					cvPositionDateFormat.format(stop)));
 		} else if (start != null && stop == null) {
 			// localization!
-			sb.append(L10nUtil.getCVPDFLabel(Locales.CV_PDF, CVPDFLabelCodes.POSITION_FROM, CVPDFDefaultSettings.POSITION_FROM_LABEL, cvPositionDateFormat.format(start)));
+			sb.append(L10nUtil.getCVPDFLabel(Locales.CV_PDF, departmentId, CVPDFLabelCodes.POSITION_FROM, CVPDFDefaultSettings.POSITION_FROM_LABEL, cvPositionDateFormat.format(start)));
 		} else if (start == null && stop != null) {
-			sb.append(L10nUtil.getCVPDFLabel(Locales.CV_PDF, CVPDFLabelCodes.POSITION_TO, CVPDFDefaultSettings.POSITION_TO_LABEL, cvPositionDateFormat.format(stop)));
+			sb.append(L10nUtil.getCVPDFLabel(Locales.CV_PDF, departmentId, CVPDFLabelCodes.POSITION_TO, CVPDFDefaultSettings.POSITION_TO_LABEL, cvPositionDateFormat.format(stop)));
 		} else {
 		}
 		target.setLabel1(sb.toString());

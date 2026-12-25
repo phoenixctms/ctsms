@@ -299,6 +299,10 @@ public class BundleTextRevisionsTest {
 		Assert.assertEquals(Settings.getFloat(CVPDFSettingCodes.PAGE_RIGHT_MARGIN, Bundle.CV_PDF, 1l, -1.0f),
 				Settings.getFloat(CVPDFSettingCodes.PAGE_RIGHT_MARGIN, Bundle.CV_PDF, -1.0f));
 		overlay.update(TextBundle.CV_PDF_SETTINGS, "", 2l, CVPDFSettingCodes.TEMPLATE_FILE_NAME + "=file:/01 - PDF Templates/cv.pdf", 0l);
+		// a secret reference in the text of a department is not resolved (the save check refuses it, too):
+		overlay.update(TextBundle.CV_PDF_SETTINGS, "", 2l, CVPDFSettingCodes.SIGNATURE_DATE_PATTERN + "=secret:no_such_secret", 1l);
+		Assert.assertEquals(Settings.getString(CVPDFSettingCodes.SIGNATURE_DATE_PATTERN, Bundle.CV_PDF, 2l, null), "secret:no_such_secret");
+		overlay.update(TextBundle.CV_PDF_SETTINGS, "", 2l, CVPDFSettingCodes.TEMPLATE_FILE_NAME + "=file:/01 - PDF Templates/cv.pdf", 2l);
 		PDFTemplate template = Settings.getPDFTemplate(CVPDFSettingCodes.TEMPLATE_FILE_NAME, Bundle.CV_PDF, 2l, null);
 		Assert.assertNotNull(template);
 		Assert.assertNotEquals(template.getKey(), PDFTemplate.ofDepartmentFile(3l, "file:/01 - PDF Templates/cv.pdf").getKey());

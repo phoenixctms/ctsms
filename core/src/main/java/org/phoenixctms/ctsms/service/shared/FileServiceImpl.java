@@ -485,12 +485,19 @@ public class FileServiceImpl
 	}
 
 	/**
-	 * Renaming or moving a file of a department takes the file away from the settings that name it.
+	 * Renaming or moving a file of a department, or giving it to another department, takes the file away from the
+	 * settings that name it. A new content comes with its file name (null: the name stays).
 	 */
-	private void checkDepartmentFileMove(FileOutVO original, File file) throws Exception {
-		if (FileModule.DEPARTMENT_DOCUMENT.equals(original.getModule()) && original.getDepartment() != null
-				&& !DepartmentFiles.toReference(original.getLogicalPath(), original.getFileName()).equals(DepartmentFiles.toReference(file.getLogicalPath(), file.getFileName()))) {
-			checkDepartmentFileNotInUse(original.getDepartment().getId(), original.getId(), original.getLogicalPath(), original.getFileName());
+	private void checkDepartmentFileMove(FileOutVO original, File file, String newFileName) throws Exception {
+		if (!FileModule.DEPARTMENT_DOCUMENT.equals(original.getModule()) || original.getDepartment() == null) {
+			return;
+		}
+		Long originalDepartmentId = original.getDepartment().getId();
+		Long departmentId = file.getDepartment() != null ? file.getDepartment().getId() : null;
+		String fileName = newFileName != null ? newFileName : file.getFileName();
+		if (!FileModule.DEPARTMENT_DOCUMENT.equals(file.getModule()) || !originalDepartmentId.equals(departmentId)
+				|| !DepartmentFiles.toReference(original.getLogicalPath(), original.getFileName()).equals(DepartmentFiles.toReference(file.getLogicalPath(), fileName))) {
+			checkDepartmentFileNotInUse(originalDepartmentId, original.getId(), original.getLogicalPath(), original.getFileName());
 		}
 	}
 
@@ -786,7 +793,7 @@ public class FileServiceImpl
 		FileOutVO original = fileDao.toFileOutVO(originalFile);
 		fileDao.evict(originalFile);
 		File file = fileDao.fileInVOToEntity(modifiedFile);
-		checkDepartmentFileMove(original, file);
+		checkDepartmentFileMove(original, file, null);
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
 		CoreUtil.modifyVersion(originalFile, file, now, user);
@@ -810,7 +817,7 @@ public class FileServiceImpl
 		FileOutVO original = fileDao.toFileOutVO(originalFile);
 		fileDao.evict(originalFile);
 		File file = fileDao.fileInVOToEntity(modifiedFile);
-		checkDepartmentFileMove(original, file);
+		checkDepartmentFileMove(original, file, modifiedFileContent.getFileName());
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
 		CoreUtil.modifyVersion(originalFile, file, now, user);
@@ -836,7 +843,7 @@ public class FileServiceImpl
 		FileOutVO original = fileDao.toFileOutVO(originalFile);
 		fileDao.evict(originalFile);
 		File file = fileDao.fileInVOToEntity(modifiedFile);
-		checkDepartmentFileMove(original, file);
+		checkDepartmentFileMove(original, file, modifiedFileStream.getFileName());
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
 		CoreUtil.modifyVersion(originalFile, file, now, user);

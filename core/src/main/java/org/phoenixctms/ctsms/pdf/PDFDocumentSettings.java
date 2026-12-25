@@ -19,7 +19,6 @@ public final class PDFDocumentSettings {
 
 	public final static Set<String> CV = set(
 			CVPDFSettingCodes.GRAPH_MAX_STAFF_INSTANCES,
-			CVPDFSettingCodes.POSITION_DATE_PATTERN,
 			CVPDFSettingCodes.FONT_A,
 			CVPDFSettingCodes.FONT_B,
 			CVPDFSettingCodes.FONT_C,

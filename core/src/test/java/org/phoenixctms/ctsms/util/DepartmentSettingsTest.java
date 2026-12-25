@@ -112,6 +112,15 @@ public class DepartmentSettingsTest {
 		assertRefused(TextBundle.CV_PDF_SETTINGS, CVPDFSettingCodes.TEXT_COLOR + "=NOCOLOUR", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
 		assertRefused(TextBundle.CV_PDF_SETTINGS, CVPDFSettingCodes.SIGNATURE_DATE_PATTERN + "=bbb", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
 		assertRefused(TextBundle.ECRF_PDF_SETTINGS, EcrfPDFSettingCodes.FLOAT_VALUE_PATTERN + "=0.0;;0", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		// the value is checked as it is read: with the space after it, "true " would be read as false
+		assertRefused(TextBundle.CV_PDF_SETTINGS, CVPDFSettingCodes.LANDSCAPE + "=true ", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		// a setting that can be unset takes "null", one that cannot does not:
+		DepartmentSettings.check(TextBundle.ECRF_PDF_SETTINGS, EcrfPDFSettingCodes.HORIZONTAL_SELECTION_ITEM_WIDTH + "=null", 1l, fileDao);
+		DepartmentSettings.check(TextBundle.ECRF_PDF_SETTINGS, EcrfPDFSettingCodes.HORIZONTAL_SELECTION_ITEM_WIDTH + "=120.0", 1l, fileDao);
+		assertRefused(TextBundle.CV_PDF_SETTINGS, CVPDFSettingCodes.PAGE_LEFT_MARGIN + "=null", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		// the secrets of the installation are not for the texts of a department:
+		assertRefused(TextBundle.CV_PDF_SETTINGS, CVPDFSettingCodes.SIGNATURE_DATE_PATTERN + "=secret:db_password", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.ECRF_PDF_SETTINGS, EcrfPDFSettingCodes.DECIMAL_SEPARATOR + "=secret:db_password", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
 	}
 
 	@Test
@@ -141,6 +150,12 @@ public class DepartmentSettingsTest {
 		Assert.assertFalse(DepartmentFiles.isReference(null));
 		Assert.assertEquals(DepartmentFiles.toReference("/01 - PDF Templates/", "a.pdf"), "file:/01 - PDF Templates/a.pdf");
 		Assert.assertEquals(DepartmentFiles.toReference("/", "a.pdf"), "file:/a.pdf");
+		// the references to one file are equal once normalized:
+		Assert.assertEquals(DepartmentFiles.normalize("file:a.pdf"), "file:/a.pdf");
+		Assert.assertEquals(DepartmentFiles.normalize("file:/a.pdf"), "file:/a.pdf");
+		Assert.assertEquals(DepartmentFiles.normalize("file:01 - PDF Templates/a.pdf"), DepartmentFiles.normalize("file:/01 - PDF Templates/a.pdf"));
+		Assert.assertNull(DepartmentFiles.normalize("file:/01 - PDF Templates/"));
+		Assert.assertNull(DepartmentFiles.normalize("/ctsms/pdf_templates/a.pdf"));
 		addFile(1l, 1l, "/01 - PDF Templates/", "a.pdf");
 		addFile(2l, 1l, "/01 - PDF Templates/", "a.pdf");
 		addFile(3l, 1l, "/", "a.pdf");
