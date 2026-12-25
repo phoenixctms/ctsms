@@ -210,8 +210,7 @@ public class CriteriaUtilFinderTest extends FinderTestBase {
 		call("limit not reached", () -> dao.getCountSafe(JournalModule.TRIAL_JOURNAL, TRIAL_1, 5));
 		call("limit exceeded", () -> dao.getCountSafe(JournalModule.TRIAL_JOURNAL, TRIAL_1, 3));
 		call("limit of the settings", () -> dao.getCountSafe(JournalModule.TRIAL_JOURNAL, TRIAL_1, null));
-		// limitCount casts the row count, a Long, to Integer:
-		callFails("no limit", ClassCastException.class, () -> dao.getCountSafe(JournalModule.TRIAL_JOURNAL, TRIAL_1, -1));
+		call("no limit", () -> dao.getCountSafe(JournalModule.TRIAL_JOURNAL, TRIAL_1, -1));
 		call("page of a limited list", psf(2, 2, "id", true), psf -> dao.findJournal(JournalModule.TRIAL_JOURNAL, TRIAL_1, true, psf));
 		call("page after the limit", psf(1000, 2, "id", true), psf -> dao.findJournal(JournalModule.TRIAL_JOURNAL, TRIAL_1, true, psf));
 		call("list without limit", psf(2, 2, "id", true), psf -> dao.findJournal(JournalModule.TRIAL_JOURNAL, TRIAL_1, false, psf));
@@ -300,8 +299,8 @@ public class CriteriaUtilFinderTest extends FinderTestBase {
 		call("all", () -> dao.findByVisibleId(null, null));
 		call("visible", () -> dao.findByVisibleId(true, null));
 		call("visible or id", () -> dao.findByVisibleId(true, DEPARTMENT_B));
-		// applyVisibleIdCriterion needs a property named visible, bank accounts have "active" only:
-		callFails("active or not, or id", RuntimeException.class, () -> getDao(BankAccountDao.class).findByProbandActiveId(PROBAND_ANNA, null, 1l));
+		// the filter property of bank accounts is "active", not "visible":
+		call("active or not, or id", () -> getDao(BankAccountDao.class).findByProbandActiveId(PROBAND_ANNA, null, 1l));
 		call("id", () -> dao.findByVisibleId(null, DEPARTMENT_B));
 	}
 

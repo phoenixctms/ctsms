@@ -923,7 +923,7 @@ public final class CriteriaUtil {
 					return Integer.toString(count);
 				}
 			}
-			return Integer.toString((Integer) criteria.setProjection(Projections.rowCount()).uniqueResult());
+			return Long.toString(((Number) criteria.setProjection(Projections.rowCount()).uniqueResult()).longValue());
 		}
 		return "";
 	}
@@ -1430,7 +1430,7 @@ public final class CriteriaUtil {
 			} else {
 				if (id != null) {
 					// if visible is nullable...
-					criteria.add(Restrictions.or(Restrictions.or(Restrictions.eq(visibleProperty, true), Restrictions.eq("visible", false)), Restrictions.idEq(id.longValue())));
+					criteria.add(Restrictions.or(Restrictions.or(Restrictions.eq(visibleProperty, true), Restrictions.eq(visibleProperty, false)), Restrictions.idEq(id.longValue())));
 				} else {
 					// no filter...
 				}

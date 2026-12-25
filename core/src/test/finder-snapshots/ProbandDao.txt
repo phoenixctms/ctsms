@@ -411,124 +411,96 @@ sql, executed 1x:
   -- '^T-', 1
 
 == findByMoneyTransferNoParticipation: trial
-count: 3
-Proband in any order: 1001 1002 1009
+count: 2
+Proband in any order: 1003 1004
 sql, executed 1x:
   select distinct this_.ID as y0_
   from PROBAND this_
   inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.PROBAND_FK
-  where moneytrans1_.TRIAL_FK=? and exists (select probandListEntry_.ID as y0_
+  where moneytrans1_.TRIAL_FK=? and not exists (select probandListEntry_.ID as y0_
   from PROBAND_LIST_ENTRY probandListEntry_
   inner join PROBAND_LIST_STATUS_ENTRY probandlis1_ on probandListEntry_.LAST_STATUS_FK=probandlis1_.ID
   inner join PROBAND_LIST_STATUS_TYPE probandlis2_ on probandlis1_.STATUS_FK=probandlis2_.ID
   where probandListEntry_.PROBAND_FK=this_.ID and probandListEntry_.TRIAL_FK=? and probandlis2_.COUNT=?)
   -- 321, 321, true
-sql, executed 3x:
+sql, executed 2x:
   select probandimp0_.{18 columns}
   from PROBAND probandimp0_
   where probandimp0_.ID=?
-  -- 1001
-  -- 1002
-  -- 1009
+  -- 1003
+  -- 1004
 sql, executed 2x:
   select probandcon0_.{45 columns}
   from PROBAND_CONTACT_PARTICULARS probandcon0_
   where probandcon0_.ID=?
-  -- 1101
-  -- 1102
-sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID=?
-  -- 1109
+  -- 1103
+  -- 1104
 
 == findByMoneyTransferNoParticipation: trial, total
-count: 4
-Proband in any order: 1001 1002 1003 1009
+count: 1
+Proband in any order: 1004
 sql, executed 1x:
   select distinct this_.ID as y0_
   from PROBAND this_
   inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.PROBAND_FK
-  where moneytrans1_.TRIAL_FK=? and exists (select probandListEntry_.ID as y0_
+  where moneytrans1_.TRIAL_FK=? and not exists (select probandListEntry_.ID as y0_
   from PROBAND_LIST_ENTRY probandListEntry_
   where probandListEntry_.PROBAND_FK=this_.ID and probandListEntry_.TRIAL_FK=?)
   -- 321, 321
-sql, executed 4x:
+sql, executed 1x:
   select probandimp0_.{18 columns}
   from PROBAND probandimp0_
   where probandimp0_.ID=?
-  -- 1001
-  -- 1002
-  -- 1003
-  -- 1009
-sql, executed 3x:
+  -- 1004
+sql, executed 1x:
   select probandcon0_.{45 columns}
   from PROBAND_CONTACT_PARTICULARS probandcon0_
   where probandcon0_.ID=?
-  -- 1101
-  -- 1102
-  -- 1103
-sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID=?
-  -- 1109
+  -- 1104
 
 == findByMoneyTransferNoParticipation: department, method, paid, persons
-count: 2
-Proband in any order: 1001 1003
+count: 1
+Proband in any order: 1004
 sql, executed 1x:
   select distinct this_.ID as y0_
   from PROBAND this_
   inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.PROBAND_FK
-  where this_.PERSON=? and this_.DEPARTMENT_FK=? and moneytrans1_.TRIAL_FK=? and moneytrans1_.METHOD=? and moneytrans1_.PAID=? and exists (select probandListEntry_.ID as y0_
+  where this_.PERSON=? and this_.DEPARTMENT_FK=? and moneytrans1_.TRIAL_FK=? and moneytrans1_.METHOD=? and moneytrans1_.PAID=? and not exists (select probandListEntry_.ID as y0_
   from PROBAND_LIST_ENTRY probandListEntry_
   where probandListEntry_.PROBAND_FK=this_.ID and probandListEntry_.TRIAL_FK=?)
   -- true, 101, 321, 'PETTY_CASH', true, 321
-sql, executed 2x:
+sql, executed 1x:
   select probandimp0_.{18 columns}
   from PROBAND probandimp0_
   where probandimp0_.ID=?
-  -- 1001
-  -- 1003
-sql, executed 2x:
+  -- 1004
+sql, executed 1x:
   select probandcon0_.{45 columns}
   from PROBAND_CONTACT_PARTICULARS probandcon0_
   where probandcon0_.ID=?
-  -- 1101
-  -- 1103
+  -- 1104
 
 == findByMoneyTransferNoParticipation: cost type, animals
-count: 1
-Proband in any order: 1009
+count: 0
+in any order: 
 sql, executed 1x:
   select distinct this_.ID as y0_
   from PROBAND this_
   inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.PROBAND_FK
-  where this_.PERSON=? and moneytrans1_.TRIAL_FK=? and moneytrans1_.COST_TYPE ilike ? and exists (select probandListEntry_.ID as y0_
+  where this_.PERSON=? and moneytrans1_.TRIAL_FK=? and moneytrans1_.COST_TYPE ilike ? and not exists (select probandListEntry_.ID as y0_
   from PROBAND_LIST_ENTRY probandListEntry_
   where probandListEntry_.PROBAND_FK=this_.ID and probandListEntry_.TRIAL_FK=?)
   -- false, 321, 'food', 321
-sql, executed 1x:
-  select probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.ID=?
-  -- 1009
-sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID=?
-  -- 1109
 
 == findByMoneyTransferNoParticipation: total, by id descending
-count: 2
-Proband in this order: 1009 1003
-row count: 4
+count: 1
+Proband in this order: 1004
+row count: 1
 sql, executed 1x:
   select count(distinct this_.ID) as y0_
   from PROBAND this_
   inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.PROBAND_FK
-  where moneytrans1_.TRIAL_FK=? and exists (select probandListEntry_.ID as y0_
+  where moneytrans1_.TRIAL_FK=? and not exists (select probandListEntry_.ID as y0_
   from PROBAND_LIST_ENTRY probandListEntry_
   where probandListEntry_.PROBAND_FK=this_.ID and probandListEntry_.TRIAL_FK=?)
   -- 321, 321
@@ -536,28 +508,22 @@ sql, executed 1x:
   select distinct this_.ID as y0_, this_.ID as y1_
   from PROBAND this_
   inner join MONEY_TRANSFER moneytrans1_ on this_.ID=moneytrans1_.PROBAND_FK
-  where moneytrans1_.TRIAL_FK=? and exists (select probandListEntry_.ID as y0_
+  where moneytrans1_.TRIAL_FK=? and not exists (select probandListEntry_.ID as y0_
   from PROBAND_LIST_ENTRY probandListEntry_
   where probandListEntry_.PROBAND_FK=this_.ID and probandListEntry_.TRIAL_FK=?)
   order by this_.ID desc
   limit ?
   -- 321, 321, 2
-sql, executed 2x:
+sql, executed 1x:
   select probandimp0_.{18 columns}
   from PROBAND probandimp0_
   where probandimp0_.ID=?
-  -- 1009
-  -- 1003
-sql, executed 1x:
-  select animalcont0_.{12 columns}
-  from ANIMAL_CONTACT_PARTICULARS animalcont0_
-  where animalcont0_.ID=?
-  -- 1109
+  -- 1004
 sql, executed 1x:
   select probandcon0_.{45 columns}
   from PROBAND_CONTACT_PARTICULARS probandcon0_
   where probandcon0_.ID=?
-  -- 1103
+  -- 1104
 
 == findByPhysician: all
 count: 10
