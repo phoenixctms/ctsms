@@ -7,7 +7,6 @@ import static org.phoenixctms.ctsms.finder.FinderDataset.*;
 
 import java.sql.Timestamp;
 
-import org.hibernate.QueryException;
 import org.phoenixctms.ctsms.domain.CourseDao;
 import org.phoenixctms.ctsms.domain.DepartmentDao;
 import org.phoenixctms.ctsms.domain.DiagnosisDao;
@@ -60,8 +59,7 @@ public class CriteriaUtilFinderTest extends FinderTestBase {
 		// probands without particulars of a person stay in the list:
 		callProbands("property of an association", psf(null, null, "personParticulars.id", true));
 		callProbands("sorted and filtered by the same association", psf(null, null, "personParticulars.alias", false, "personParticulars.alias", "p-"));
-		callFails("no such property", QueryException.class,
-				() -> getDao(ProbandDao.class).findByIdDepartment(null, null, psf(null, null, "id", true, "personParticulars.firstNameHash", null)));
+		callFails("no such property", IllegalArgumentException.class, () -> getDao(ProbandDao.class).findByIdDepartment(null, null, psf(null, null, "nothing", true)));
 	}
 
 	@Test
@@ -84,12 +82,12 @@ public class CriteriaUtilFinderTest extends FinderTestBase {
 		callFiltered("trialParticipations.trial.visitScheduleItems.mode", "STATIC");
 		callFiltered("trialParticipations.trial.hyperlinks.category.module", "TRIAL_HYPERLINK");
 		callFiltered("trialParticipations.trial.randomizationCodes.code", "ABC");
-		callFiltered("personParticulars.gender", "1");
-		callFiltered("category.color", "FFFFFF");
+		callFiltered("personParticulars.gender", "MALE");
+		callFiltered("category.color", "WHITE");
 		callFiltered("moneyTransfers.method", "VOUCHER");
 		callFiltered("modifiedUser.authMethod", "LOCAL");
 		callFiltered("modifiedUser.passwords.otpType", "TOTP");
-		callFiltered("inquiryValues.inquiry.field.fieldType", "singlelinetext");
+		callFiltered("inquiryValues.inquiry.field.fieldType", "SINGLE_LINE_TEXT");
 		callFiltered("journalEntries.category.module", "TRIAL_JOURNAL");
 		callFiltered("files.module", "TRIAL_DOCUMENT");
 		callFiltered("jobs.status", "OK");
@@ -140,7 +138,7 @@ public class CriteriaUtilFinderTest extends FinderTestBase {
 
 	@Test
 	public void filterTwice() throws Exception {
-		callProbands("two filters", psf(0, 2, "id", false, "person", "true", "personParticulars.gender", "2"));
+		callProbands("two filters", psf(0, 2, "id", false, "person", "true", "personParticulars.gender", "FEMALE"));
 		callProbands("two filters of an association", psf(null, null, "id", false, "trialParticipations.trial.id", "321", "trialParticipations.group.token", "A"));
 	}
 
