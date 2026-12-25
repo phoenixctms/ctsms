@@ -145,7 +145,8 @@ public class DepartmentSettingsBean extends L10nBeanBase {
 				while (it.hasNext()) {
 					FileOutVO file = it.next();
 					if (!CommonUtil.isEmptyString(file.getFileName())) {
-						files.add(DepartmentFiles.toReference(file.getLogicalPath(), file.getFileName()));
+						// as it is written in a properties text: a backslash is doubled
+						files.add(DepartmentFiles.toReference(file.getLogicalPath(), file.getFileName()).replace("\\", "\\\\"));
 					}
 				}
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
