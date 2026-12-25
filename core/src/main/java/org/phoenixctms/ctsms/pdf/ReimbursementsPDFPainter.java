@@ -321,6 +321,11 @@ public class ReimbursementsPDFPainter extends PDFPainterBase implements PDFOutpu
 	public void populateBlocks() {
 		// the document is for one trial; its department is needed already here, to split the tables as they are drawn:
 		setDepartmentId(getDepartmentId(trialVO));
+		// ... and the cursor they are measured with gets the margins of that department:
+		cursor.setBlockX(Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
+		cursor.setBlockWidth(pageWidth
+				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_RIGHT_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.BLOCKS_RIGHT_MARGIN)
+				- Settings.getFloat(ReimbursementsPDFSettingCodes.BLOCKS_LEFT_MARGIN, Bundle.REIMBURSEMENTS_PDF, getDepartmentId(), ReimbursementsPDFDefaultSettings.BLOCKS_LEFT_MARGIN));
 		blocks.clear();
 		if (probandVOs != null && addressVOMap != null && summaryMap != null) {
 			Iterator<ProbandOutVO> probandIt = probandVOs.iterator();
