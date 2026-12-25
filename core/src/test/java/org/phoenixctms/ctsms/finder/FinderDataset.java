@@ -155,11 +155,36 @@ final class FinderDataset {
 	static final long JOB_TYPE_TRIAL_MONTHLY = 5502;
 	static final long EVENT_TYPE_VISIT = 5601;
 	static final long EVENT_PARENT = 5611;
+	// relevant for all kinds of appointments, and for those of courses only:
+	static final long INVENTORY_CATEGORY_ROOM = 6001;
+	static final long INVENTORY_CATEGORY_DEVICE = 6002;
+	static final long COURSE_CATEGORY_EXPIRING = 6003;
+	static final long STAFF_CATEGORY_EXTERNAL = 6004;
+	static final long STAFF_3 = 6011;
+	static final long STAFF_ORGANISATION = 6012;
+	static final long STAFF_STATUS_ACTIVE = 801;
+	static final long INVENTORY_ROOM = 6041;
+	static final long INVENTORY_DEVICE = 6042;
+	static final long INVENTORY_STATUS_INACTIVE = 6052;
+	static final long PARTICIPATION_REGISTERED = 6161;
+	static final long PARTICIPATION_PASSED = 6162;
+	static final long PARTICIPATION_CANCELLED = 6163;
+	static final long CV_SECTION = 6171;
+	static final long TRAINING_RECORD_SECTION = 6173;
+	// see getCourseValues:
+	static final long COURSE_EXPIRING = 831;
+	static final long COURSE_RENEWED = 832;
+	static final long COURSE_WITH_LECTURER = 833;
+	static final long COURSE_RENEWAL = 834;
+	static final long COURSE_EXPIRING_RENEWED = 837;
+	static final long COURSE_SELF_REGISTRATION = 838;
 	static final long PROPERTY_PROBAND_ID = 701;
 	static final long PROPERTY_PROBAND_PERSON = 702;
 	static final long PROPERTY_PROBAND_DEPARTMENT = 703;
 	static final long PROPERTY_MASS_MAIL_ID = 5015;
 	static final long PROPERTY_MASS_MAIL_DEPARTMENT = 5016;
+	static final long PROPERTY_COURSE_ID = 6005;
+	static final long PROPERTY_COURSE_CATEGORY = 6006;
 	private static final long TIES = 710;
 	private static final long RESTRICTIONS = 720;
 	static final long PROBAND_ANNA = 1001;
@@ -233,6 +258,13 @@ final class FinderDataset {
 		insertMassMails(db);
 		insertJobs(db);
 		insertTimelineOfTrial3(db);
+		insertOtherStaff(db);
+		insertInventory(db);
+		insertStatusEntries(db);
+		insertInventoryBookings(db);
+		insertDutyRoster(db);
+		insertMaintenanceSchedule(db);
+		insertCourseParticipations(db);
 	}
 
 	private static void insertUsers(FinderDatasetWriter db) throws Exception {
@@ -1089,7 +1121,193 @@ final class FinderDataset {
 	}
 
 	private static void insertCourse(FinderDatasetWriter db, long id, Date start, Date stop) throws Exception {
-		db.insert("course", id, "name", "course " + id, "start", start, "stop", stop, "department_fk", DEPARTMENT_A, "category_fk", 802, "modified_user_fk", USER_A);
+		Object[] course = { "name", "course " + id, "start", start, "stop", stop, "department_fk", DEPARTMENT_A, "category_fk", 802, "modified_user_fk", USER_A };
+		db.insert("course", id, append(course, getCourseValues(id)));
+	}
+
+	/**
+	 * What is special about a course, seen from 2026-06-15. The other courses have none of it, their start and stop are the intervals of insertAppointments.
+	 */
+	private static Object[] getCourseValues(long id) {
+		if (id == COURSE_EXPIRING) {
+			// until 2026-07-05
+			return new Object[] { "expires", true, "validity_period", "MONTH", "category_fk", COURSE_CATEGORY_EXPIRING, "institution_fk", STAFF_ORGANISATION, "trial_fk", TRIAL_1,
+					"show_cv_preset", true, "show_training_record_preset", true };
+		} else if (id == COURSE_RENEWED) {
+			return new Object[] { "institution_fk", STAFF_ORGANISATION, "trial_fk", TRIAL_1 };
+		} else if (id == COURSE_RENEWAL) {
+			return new Object[] { "trial_fk", TRIAL_2 };
+		} else if (id == 835) {
+			// too late to register, the course is still to come
+			return new Object[] { "self_registration", true, "participation_deadline", Timestamp.valueOf("2026-06-10 12:00:00") };
+		} else if (id == 836) {
+			return new Object[] { "self_registration", true };
+		} else if (id == COURSE_EXPIRING_RENEWED) {
+			// until 2026-07-10
+			return new Object[] { "expires", true, "validity_period", "MONTH" };
+		} else if (id == COURSE_SELF_REGISTRATION) {
+			return new Object[] { "self_registration", true, "participation_deadline", Timestamp.valueOf("2026-06-20 12:00:00") };
+		} else if (id == 841) {
+			// until 2026-06-10
+			return new Object[] { "expires", true, "validity_period", "EXPLICIT", "validity_period_days", 5, "category_fk", COURSE_CATEGORY_EXPIRING };
+		} else if (id == 842) {
+			// until 2026-12-12
+			return new Object[] { "expires", true, "validity_period", "SIX_MONTHS" };
+		}
+		return new Object[0];
+	}
+
+	private static void insertOtherStaff(FinderDatasetWriter db) throws Exception {
+		db.insert("staff_category", STAFF_CATEGORY_EXTERNAL, "color", "WHITE", "person", true, "organisation", true);
+		db.insert("person_contact_particulars", 6013, "first_name", "Clara", "first_name_normalized", CommonUtil.normalizeFirstName("Clara"), "last_name", "Huber", "last_name_normalized",
+				CommonUtil.normalizeLastName("Huber"), "gender", "NOT_KNOWN");
+		db.insert("staff", STAFF_3, "person", true, "person_particulars_fk", 6013, "department_fk", getStaffDepartmentId(STAFF_3), "category_fk", STAFF_CATEGORY_EXTERNAL,
+				"modified_user_fk", USER_A);
+		db.insert("organisation_contact_particulars", 6014, "organisation_name", "Institute");
+		db.insert("staff", STAFF_ORGANISATION, "organisation_particulars_fk", 6014, "department_fk", getStaffDepartmentId(STAFF_ORGANISATION), "category_fk", STAFF_CATEGORY_EXTERNAL,
+				"modified_user_fk", USER_A);
+	}
+
+	private static void insertInventory(FinderDatasetWriter db) throws Exception {
+		db.insert("inventory_category", INVENTORY_CATEGORY_ROOM, "color", "WHITE", "relevant_for_course_appointments", true, "relevant_for_trial_appointments", true,
+				"relevant_for_proband_appointments", true);
+		db.insert("inventory_category", INVENTORY_CATEGORY_DEVICE, "color", "WHITE", "relevant_for_course_appointments", true);
+		db.insert("inventory", INVENTORY_ROOM, "bookable", true, "department_fk", DEPARTMENT_A, "category_fk", INVENTORY_CATEGORY_ROOM, "modified_user_fk", USER_A);
+		db.insert("inventory", INVENTORY_DEVICE, "bookable", true, "department_fk", DEPARTMENT_B, "category_fk", INVENTORY_CATEGORY_DEVICE, "modified_user_fk", USER_A);
+	}
+
+	private static Timestamp getOptionalTimestamp(String date) {
+		return date != null ? Timestamp.valueOf(date + " 00:00:00") : null;
+	}
+
+	/**
+	 * Status entries of staff, inventory and probands. Those of person 1 are in insertAppointments.
+	 */
+	private static void insertStatusEntries(FinderDatasetWriter db) throws Exception {
+		db.insert("staff_status_type", 6021);
+		db.insert("staff_status_type", 6022, "hide_availability", true);
+		insertStatusEntry(db, "staff_status_entry", 6031, "staff_fk", STAFF_2, 6021, "2026-06-12", "2026-06-16");
+		insertStatusEntry(db, "staff_status_entry", 6032, "staff_fk", STAFF_2, 6022, "2026-06-18", null);
+		insertStatusEntry(db, "staff_status_entry", 6033, "staff_fk", STAFF_3, STAFF_STATUS_ACTIVE, "2026-06-01", null);
+		insertStatusEntry(db, "staff_status_entry", 6034, "staff_fk", STAFF_3, 6021, "2026-06-14", "2026-06-25");
+		db.insert("inventory_status_type", 6051, "inventory_active", true);
+		db.insert("inventory_status_type", INVENTORY_STATUS_INACTIVE);
+		db.insert("inventory_status_type", 6053, "hide_availability", true);
+		insertStatusEntry(db, "inventory_status_entry", 6061, "inventory_fk", INVENTORY_ROOM, 6052, "2026-06-12", "2026-06-16", "originator_fk", STAFF_1, "addressee_fk", STAFF_2);
+		insertStatusEntry(db, "inventory_status_entry", 6062, "inventory_fk", INVENTORY_ROOM, 6051, "2026-06-18", null, "originator_fk", STAFF_1);
+		insertStatusEntry(db, "inventory_status_entry", 6063, "inventory_fk", INVENTORY_DEVICE, 6053, "2026-06-01", null, "originator_fk", STAFF_2, "addressee_fk", STAFF_1);
+		insertStatusEntry(db, "inventory_status_entry", 6064, "inventory_fk", INVENTORY_1, 6052, "2026-06-14", "2026-06-25", "originator_fk", STAFF_2, "addressee_fk", STAFF_2);
+		insertStatusEntry(db, "inventory_status_entry", 6065, "inventory_fk", INVENTORY_ROOM, 6052, "2026-06-01", "2026-06-05");
+		db.insert("proband_status_type", 6071, "proband_active", true, "person", true);
+		db.insert("proband_status_type", 6072, "person", true);
+		db.insert("proband_status_type", 6073, "person", true, "hide_availability", true);
+		insertStatusEntry(db, "proband_status_entry", 6081, "proband_fk", PROBAND_ANNA, 6072, "2026-06-12", "2026-06-16");
+		insertStatusEntry(db, "proband_status_entry", 6082, "proband_fk", PROBAND_ANNA, 6071, "2026-06-18", null);
+		insertStatusEntry(db, "proband_status_entry", 6083, "proband_fk", PROBAND_BERTA, 6073, "2026-06-01", null);
+		insertStatusEntry(db, "proband_status_entry", 6084, "proband_fk", PROBAND_ANNA_B, 6072, "2026-06-14", "2026-06-25");
+		insertStatusEntry(db, "proband_status_entry", 6085, "proband_fk", PROBAND_ANNA_MARIA, 6072, "2026-06-13", "2026-06-20");
+		insertStatusEntry(db, "proband_status_entry", 6086, "proband_fk", PROBAND_BLINDED_B, 6071, "2026-06-11", "2026-06-17");
+	}
+
+	private static void insertStatusEntry(FinderDatasetWriter db, String table, long id, String column, long entityId, long typeId, String start, String stop, Object... values)
+			throws Exception {
+		db.insert(table, id, append(values, column, entityId, "type_fk", typeId, "start", getOptionalTimestamp(start), "stop", getOptionalTimestamp(stop), "modified_user_fk", USER_A));
+	}
+
+	private static void insertInventoryBookings(FinderDatasetWriter db) throws Exception {
+		insertBooking(db, 6101, INVENTORY_ROOM, STAFF_1, "2026-06-12", "visits", "proband_fk", PROBAND_ANNA, "trial_fk", TRIAL_1);
+		insertBooking(db, 6102, INVENTORY_ROOM, STAFF_1, "2026-06-13", "visits", "proband_fk", PROBAND_BERTA);
+		insertBooking(db, 6103, INVENTORY_ROOM, STAFF_2, "2026-06-14", "courses", "course_fk", COURSE_WITH_LECTURER);
+		insertBooking(db, 6104, INVENTORY_DEVICE, STAFF_1, "2026-06-15", "Courses 2", "course_fk", COURSE_RENEWAL);
+		insertBooking(db, 6105, INVENTORY_DEVICE, STAFF_2, "2026-06-16", "", "trial_fk", TRIAL_2);
+		insertBooking(db, 6106, INVENTORY_1, STAFF_1, "2026-06-17", null);
+		insertBooking(db, 6107, INVENTORY_ROOM, STAFF_2, "2026-06-25", "visits site B", "proband_fk", PROBAND_ANNA_B, "trial_fk", TRIAL_2);
+		insertBooking(db, 6108, INVENTORY_1, STAFF_2, "2026-06-18", "courses", "course_fk", COURSE_B);
+		insertBooking(db, 6109, INVENTORY_ROOM, STAFF_2, "2026-06-01", "trials", "trial_fk", TRIAL_1);
+	}
+
+	/**
+	 * From 8 to 10 o'clock.
+	 */
+	private static void insertBooking(FinderDatasetWriter db, long id, long inventoryId, long onBehalfOfId, String date, String calendar, Object... values) throws Exception {
+		db.insert("inventory_booking", id, append(values, "inventory_fk", inventoryId, "on_behalf_of_fk", onBehalfOfId, "start", Timestamp.valueOf(date + " 08:00:00"), "stop",
+				Timestamp.valueOf(date + " 10:00:00"), "calendar", calendar, "modified_user_fk", USER_A));
+	}
+
+	/**
+	 * Turns with and without a person and a trial. Those of person 1 are in insertAppointments.
+	 */
+	private static void insertDutyRoster(FinderDatasetWriter db) throws Exception {
+		insertTurn(db, 6121, STAFF_2, TRIAL_1, "2026-06-12", "early shift", "ward");
+		insertTurn(db, 6122, null, TRIAL_1, "2026-06-13", "late shift", "ward");
+		insertTurn(db, 6123, STAFF_2, TRIAL_2, "2026-06-14", "night shift", "study nurse");
+		insertTurn(db, 6124, null, null, "2026-06-15", "early shift", "free");
+		insertTurn(db, 6125, STAFF_2, null, "2026-06-16", null, null);
+		insertTurn(db, 6126, STAFF_3, TRIAL_3, "2026-06-25", "Visit", "Ward 2");
+	}
+
+	private static void insertTurn(FinderDatasetWriter db, long id, Long staffId, Long trialId, String date, String title, String calendar) throws Exception {
+		db.insert("duty_roster_turn", id, "staff_fk", staffId, "trial_fk", trialId, "start", Timestamp.valueOf(date + " 08:00:00"), "stop", Timestamp.valueOf(date + " 16:00:00"), "title",
+				title, "calendar", calendar, "modified_user_fk", USER_A);
+	}
+
+	private static void insertMaintenanceSchedule(FinderDatasetWriter db) throws Exception {
+		db.insert("maintenance_type", 6141);
+		// titles that sort otherwise than the ids:
+		insertMaintenanceItem(db, 6151, INVENTORY_ROOM, "2026-06-20", "c", "active", true, "notify", true, "responsible_person_fk", STAFF_1, "responsible_person_proxy_fk", STAFF_2,
+				"company_contact_fk", STAFF_ORGANISATION);
+		insertMaintenanceItem(db, 6152, INVENTORY_ROOM, "2026-05-01", "b", "active", true, "recurring", true, "recurrence_period", "MONTH", "notify", true, "responsible_person_fk", STAFF_2);
+		insertMaintenanceItem(db, 6153, INVENTORY_DEVICE, "2026-06-18", "a", "active", true, "responsible_person_proxy_fk", STAFF_1);
+		insertMaintenanceItem(db, 6154, INVENTORY_ROOM, "2026-06-17", "d", "responsible_person_fk", STAFF_1);
+		insertMaintenanceItem(db, 6155, INVENTORY_1, "2026-06-10", "e", "active", true, "notify", true, "company_contact_fk", STAFF_ORGANISATION);
+		insertMaintenanceItem(db, 6156, INVENTORY_DEVICE, "2026-06-19", "f", "active", true, "notify", true, "dismissed", true, "dismissed_timestamp",
+				Timestamp.valueOf("2026-06-19 12:00:00"));
+		// not due yet:
+		insertMaintenanceItem(db, 6157, INVENTORY_DEVICE, "2026-08-20", "g", "active", true, "notify", true);
+	}
+
+	private static void insertMaintenanceItem(FinderDatasetWriter db, long id, long inventoryId, String date, String title, Object... values) throws Exception {
+		db.insert("maintenance_schedule_item", id, append(values, "inventory_fk", inventoryId, "date", Date.valueOf(date), "title", title, "type_fk", 6141, "reminder_period", "MONTH",
+				"modified_user_fk", USER_A));
+	}
+
+	private static void insertCourseParticipations(FinderDatasetWriter db) throws Exception {
+		insertCriterionProperty(db, PROPERTY_COURSE_ID, "COURSE_DB", "course.id", "LONG");
+		insertCriterionProperty(db, PROPERTY_COURSE_CATEGORY, "COURSE_DB", "course.category.id", "LONG");
+		db.insert("course_category", COURSE_CATEGORY_EXPIRING, "color", "WHITE");
+		// a renewal that is renewed by its preceding course again, by mistake:
+		linkCourseRenewals(db, COURSE_RENEWAL, COURSE_RENEWED);
+		linkCourseRenewals(db, COURSE_RENEWED, COURSE_RENEWAL, 835, 836, COURSE_SELF_REGISTRATION, 841, 842);
+		linkCourseRenewals(db, COURSE_EXPIRING_RENEWED, COURSE_SELF_REGISTRATION);
+		db.insert("course_participation_status_type", PARTICIPATION_REGISTERED, "color", "WHITE", "admin_initial", true, "relevant_for_course_appointments", true);
+		db.insert("course_participation_status_type", PARTICIPATION_PASSED, "color", "WHITE", "pass", true, "relevant_for_course_appointments", true);
+		db.insert("course_participation_status_type", PARTICIPATION_CANCELLED, "color", "WHITE", "cancel", true);
+		db.insert("cv_section", CV_SECTION, "position", 1, "visible", true);
+		db.insert("cv_section", 6172, "position", 2, "visible", true);
+		db.insert("training_record_section", TRAINING_RECORD_SECTION, "position", 1, "visible", true);
+		db.insert("training_record_section", 6174, "position", 2, "visible", true);
+		insertParticipation(db, 6181, COURSE_WITH_LECTURER, STAFF_2, PARTICIPATION_REGISTERED);
+		insertParticipation(db, 6182, COURSE_EXPIRING, STAFF_1, PARTICIPATION_PASSED, "show_cv", true, "cv_section_fk", CV_SECTION, "show_training_record", true,
+				"training_record_section_fk", TRAINING_RECORD_SECTION);
+		insertParticipation(db, 6183, COURSE_EXPIRING_RENEWED, STAFF_1, PARTICIPATION_PASSED, "show_cv", true, "cv_section_fk", 6172, "show_training_record", true,
+				"training_record_section_fk", 6174);
+		insertParticipation(db, 6184, COURSE_SELF_REGISTRATION, STAFF_1, PARTICIPATION_REGISTERED, "cv_section_fk", CV_SECTION, "training_record_section_fk", TRAINING_RECORD_SECTION);
+		insertParticipation(db, 6185, COURSE_EXPIRING_RENEWED, STAFF_2, PARTICIPATION_PASSED);
+		insertParticipation(db, 6186, COURSE_EXPIRING_RENEWED, STAFF_3, PARTICIPATION_CANCELLED);
+		insertParticipation(db, 6187, COURSE_RENEWAL, STAFF_2, PARTICIPATION_REGISTERED);
+		insertParticipation(db, 6188, 841, STAFF_2, PARTICIPATION_PASSED);
+		insertParticipation(db, 6189, COURSE_EXPIRING, STAFF_3, PARTICIPATION_REGISTERED);
+		insertParticipation(db, 6190, COURSE_B, STAFF_1, PARTICIPATION_CANCELLED, "show_cv", true, "cv_section_fk", CV_SECTION);
+	}
+
+	private static void linkCourseRenewals(FinderDatasetWriter db, long courseId, long... renewalIds) throws Exception {
+		for (long renewalId : renewalIds) {
+			db.link("course_renewal", "preceding_courses_fk", courseId, "renewals_fk", renewalId);
+		}
+	}
+
+	private static void insertParticipation(FinderDatasetWriter db, long id, long courseId, long staffId, long statusId, Object... values) throws Exception {
+		db.insert("course_participation_status_entry", id, append(values, "course_fk", courseId, "staff_fk", staffId, "status_fk", statusId, "modified_user_fk", USER_A));
 	}
 
 	private static void insertDiagnosis(FinderDatasetWriter db, long id, Timestamp start, Timestamp stop) throws Exception {

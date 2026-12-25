@@ -1,0 +1,380 @@
+== findByDepartmentCategoryCalendarInterval: all
+count: 14
+DutyRosterTurn in any order: 6121 6122 6123 6124 6125 6126 821 822 823 824 825 826 827 828
+sql, executed 1x:
+  select this_.{13 columns}
+  from DUTY_ROSTER_TURN this_
+
+== findByDepartmentCategoryCalendarInterval: department, interval
+count: 3
+DutyRosterTurn in any order: 6121 6122 6123
+sql, executed 1x:
+  select this_.{13 columns}, staffimpl1_.{16 columns}
+  from DUTY_ROSTER_TURN this_
+  left outer join STAFF staffimpl1_ on this_.STAFF_FK=staffimpl1_.ID
+  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)) and (this_.STAFF_FK is null or staffimpl1_.DEPARTMENT_FK=?)
+  -- 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 102
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID=?
+  -- 152
+
+== findByDepartmentCategoryCalendarInterval: category
+count: 1
+DutyRosterTurn in any order: 6126
+sql, executed 1x:
+  select this_.{13 columns}, staffimpl1_.{16 columns}
+  from DUTY_ROSTER_TURN this_
+  inner join STAFF staffimpl1_ on this_.STAFF_FK=staffimpl1_.ID
+  where staffimpl1_.CATEGORY_FK=?
+  -- 6004
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID=?
+  -- 6013
+
+== findByDepartmentCategoryCalendarInterval: not allocatable, calendar
+count: 1
+DutyRosterTurn in any order: 6121
+sql, executed 1x:
+  select this_.{13 columns}, staffimpl1_.{16 columns}
+  from DUTY_ROSTER_TURN this_
+  inner join STAFF staffimpl1_ on this_.STAFF_FK=staffimpl1_.ID
+  where staffimpl1_.ALLOCATABLE=? and this_.CALENDAR ilike ?
+  -- false, 'ward'
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID=?
+  -- 152
+
+== findByDepartmentCategoryCalendarInterval: department, category, allocatable
+count: 2
+DutyRosterTurn in any order: 823 826
+sql, executed 1x:
+  select this_.{13 columns}, staffimpl1_.{16 columns}
+  from DUTY_ROSTER_TURN this_
+  left outer join STAFF staffimpl1_ on this_.STAFF_FK=staffimpl1_.ID
+  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)) and (this_.STAFF_FK is null or staffimpl1_.DEPARTMENT_FK=?) and staffimpl1_.CATEGORY_FK=? and staffimpl1_.ALLOCATABLE=?
+  -- 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 101, 131, true
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID=?
+  -- 151
+
+== findByDepartmentStatusStaffTrialCalendarInterval: all
+count: 14
+DutyRosterTurn in any order: 6121 6122 6123 6124 6125 6126 821 822 823 824 825 826 827 828
+sql, executed 1x:
+  select this_.{13 columns}
+  from DUTY_ROSTER_TURN this_
+
+== findByDepartmentStatusStaffTrialCalendarInterval: department, interval
+count: 3
+DutyRosterTurn in any order: 6123 6124 6125
+sql, executed 1x:
+  select this_.{13 columns}, dutyroster1_.{32 columns}
+  from DUTY_ROSTER_TURN this_
+  left outer join TRIAL dutyroster1_ on this_.TRIAL_FK=dutyroster1_.ID
+  where (this_.START>=? or this_.STOP>?) and (dutyroster1_.DEPARTMENT_FK=? or this_.TRIAL_FK is null)
+  -- 2026-06-12 12:00:00.000, 2026-06-12 12:00:00.000, 102
+
+== findByDepartmentStatusStaffTrialCalendarInterval: status
+count: 1
+DutyRosterTurn in any order: 6126
+sql, executed 1x:
+  select this_.{13 columns}, trialimpl1_.{32 columns}
+  from DUTY_ROSTER_TURN this_
+  inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
+  where trialimpl1_.STATUS_FK=?
+  -- 5002
+
+== findByDepartmentStatusStaffTrialCalendarInterval: trial, two calendars
+count: 2
+DutyRosterTurn in any order: 6121 6122
+sql, executed 1x:
+  select this_.{13 columns}, trialimpl1_.{32 columns}
+  from DUTY_ROSTER_TURN this_
+  inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
+  where trialimpl1_.ID = ? and ((this_.CALENDAR ilike ? or this_.CALENDAR ilike ?))
+  -- 321, 'free', 'ward'
+
+== findByDepartmentStatusStaffTrialCalendarInterval: department, status, trial, no calendars
+count: 1
+DutyRosterTurn in any order: 6123
+sql, executed 1x:
+  select this_.{13 columns}, dutyroster1_.{32 columns}
+  from DUTY_ROSTER_TURN this_
+  left outer join TRIAL dutyroster1_ on this_.TRIAL_FK=dutyroster1_.ID
+  where (dutyroster1_.DEPARTMENT_FK=? or this_.TRIAL_FK is null) and dutyroster1_.STATUS_FK=? and dutyroster1_.ID = ?
+  -- 102, 301, 322
+
+== findByDepartmentStatusStaffTrialCalendarInterval: person
+count: 3
+DutyRosterTurn in any order: 6121 6123 6125
+sql, executed 1x:
+  select this_.{13 columns}
+  from DUTY_ROSTER_TURN this_
+  where this_.STAFF_FK=?
+  -- 142
+
+== findByDepartmentStatusStaffTrialCalendarInterval: person, or unassigned
+count: 5
+DutyRosterTurn in any order: 6121 6122 6123 6124 6125
+sql, executed 1x:
+  select this_.{13 columns}
+  from DUTY_ROSTER_TURN this_
+  where (this_.STAFF_FK=? or this_.STAFF_FK is null)
+  -- 142
+
+== findByDepartmentStatusStaffTrialCalendarInterval: department, or team member
+count: 4
+DutyRosterTurn in any order: 6123 6124 6125 6126
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  -- 121, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
+sql, executed 1x:
+  select this_.{13 columns}, dutyroster1_.{32 columns}
+  from DUTY_ROSTER_TURN this_
+  left outer join TRIAL dutyroster1_ on this_.TRIAL_FK=dutyroster1_.ID
+  where (dutyroster1_.DEPARTMENT_FK=? or (this_.TRIAL_FK is null or exists (select this_.ID as y0_
+  from TEAM_MEMBER this_
+  where this_.STAFF_FK=? and this_.TRIAL_FK=dutyroster1_.ID and this_.ACCESS=?)))
+  -- 102, 141, true
+
+== findByDepartmentStatusStaffTrialCalendarInterval: only as team member
+count: 3
+DutyRosterTurn in any order: 6124 6125 6126
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  -- 122, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
+sql, executed 1x:
+  select this_.{13 columns}, dutyroster1_.{32 columns}
+  from DUTY_ROSTER_TURN this_
+  left outer join TRIAL dutyroster1_ on this_.TRIAL_FK=dutyroster1_.ID
+  where (this_.TRIAL_FK is null or exists (select this_.ID as y0_
+  from TEAM_MEMBER this_
+  where this_.STAFF_FK=? and this_.TRIAL_FK=dutyroster1_.ID and this_.ACCESS=?))
+  -- 141, true
+
+== findByStaff: all, first page by title
+count: 1
+DutyRosterTurn in this order: 6123
+row count: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from DUTY_ROSTER_TURN this_
+  where this_.CALENDAR ilike ?
+  -- '%study%'
+sql, executed 1x:
+  select this_.{13 columns}
+  from DUTY_ROSTER_TURN this_
+  where this_.CALENDAR ilike ?
+  order by this_.TITLE asc
+  limit ?
+  -- '%study%', 2
+
+== findByStaff: person, second page by start
+count: 1
+DutyRosterTurn in this order: 6123
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from DUTY_ROSTER_TURN this_
+  where this_.STAFF_FK=?
+  -- 142
+sql, executed 1x:
+  select this_.{13 columns}
+  from DUTY_ROSTER_TURN this_
+  where this_.STAFF_FK=?
+  order by this_.START asc
+  limit ?
+  offset ?
+  -- 142, 1, 1
+
+== findByStaffTrialCalendarInterval: all
+count: 14
+DutyRosterTurn in any order: 6121 6122 6123 6124 6125 6126 821 822 823 824 825 826 827 828
+sql, executed 1x:
+  select this_.{13 columns}
+  from DUTY_ROSTER_TURN this_
+
+== findByStaffTrialCalendarInterval: person, trial
+count: 1
+DutyRosterTurn in any order: 6121
+sql, executed 1x:
+  select this_.{13 columns}
+  from DUTY_ROSTER_TURN this_
+  where this_.STAFF_FK=? and this_.TRIAL_FK=?
+  -- 142, 321
+
+== findByStaffTrialCalendarInterval: calendar, interval
+count: 2
+DutyRosterTurn in any order: 6121 6122
+sql, executed 1x:
+  select this_.{13 columns}
+  from DUTY_ROSTER_TURN this_
+  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)) and this_.CALENDAR ilike ?
+  -- 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 2026-06-12 12:00:00.000, 2026-06-14 12:00:00.000, 'ward'
+
+== findByTrial: all, last page by id
+count: 2
+DutyRosterTurn in this order: 6125 6126
+row count: 14
+sql, executed 1x:
+  select count(*) as y0_
+  from DUTY_ROSTER_TURN this_
+sql, executed 1x:
+  select this_.{13 columns}
+  from DUTY_ROSTER_TURN this_
+  order by this_.ID asc
+  limit ?
+  offset ?
+  -- 4, 12
+
+== findByTrial: trial
+count: 10
+DutyRosterTurn in any order: 6121 6122 821 822 823 824 825 826 827 828
+sql, executed 1x:
+  select this_.{13 columns}
+  from DUTY_ROSTER_TURN this_
+  where this_.TRIAL_FK=?
+  -- 321
+
+== findCalendars: all
+count: 4
+in this order: 'Ward 2' 'free' 'study nurse' 'ward'
+sql, executed 1x:
+  select distinct this_.CALENDAR as y0_
+  from DUTY_ROSTER_TURN this_
+  where not (this_.CALENDAR=? or this_.CALENDAR is null)
+  order by this_.CALENDAR asc
+  limit ?
+  -- '', 100
+
+== findCalendars: prefix, limit 1
+count: 1
+in this order: 'Ward 2'
+sql, executed 1x:
+  select distinct this_.CALENDAR as y0_
+  from DUTY_ROSTER_TURN this_
+  where this_.CALENDAR ilike ?
+  order by this_.CALENDAR asc
+  limit ?
+  -- 'ward%', 1
+
+== findCalendars: trial
+count: 1
+in this order: 'ward'
+sql, executed 1x:
+  select distinct this_.CALENDAR as y0_
+  from DUTY_ROSTER_TURN this_
+  inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
+  where trialimpl1_.ID = ? and not (this_.CALENDAR=? or this_.CALENDAR is null)
+  order by this_.CALENDAR asc
+  limit ?
+  -- 321, '', 100
+
+== findCalendars: department
+count: 2
+in this order: 'free' 'study nurse'
+sql, executed 1x:
+  select distinct this_.CALENDAR as y0_
+  from DUTY_ROSTER_TURN this_
+  left outer join TRIAL dutyroster1_ on this_.TRIAL_FK=dutyroster1_.ID
+  where (dutyroster1_.DEPARTMENT_FK=? or this_.TRIAL_FK is null) and not (this_.CALENDAR=? or this_.CALENDAR is null)
+  order by this_.CALENDAR asc
+  limit ?
+  -- 102, '', 100
+
+== findCalendars: department, trial, person
+count: 1
+in this order: 'study nurse'
+sql, executed 1x:
+  select distinct this_.CALENDAR as y0_
+  from DUTY_ROSTER_TURN this_
+  left outer join TRIAL dutyroster1_ on this_.TRIAL_FK=dutyroster1_.ID
+  where (dutyroster1_.DEPARTMENT_FK=? or this_.TRIAL_FK is null) and dutyroster1_.ID = ? and this_.STAFF_FK=? and not (this_.CALENDAR=? or this_.CALENDAR is null)
+  order by this_.CALENDAR asc
+  limit ?
+  -- 102, 322, 142, '', 100
+
+== findTitles: all
+count: 4
+in this order: 'Visit' 'early shift' 'late shift' 'night shift'
+sql, executed 1x:
+  select distinct this_.TITLE as y0_
+  from DUTY_ROSTER_TURN this_
+  where not (this_.TITLE=? or this_.TITLE is null)
+  order by this_.TITLE asc
+  limit ?
+  -- '', 100
+
+== findTitles: infix, limit 2
+count: 2
+in this order: 'early shift' 'late shift'
+sql, executed 1x:
+  select distinct this_.TITLE as y0_
+  from DUTY_ROSTER_TURN this_
+  where this_.TITLE ilike ?
+  order by this_.TITLE asc
+  limit ?
+  -- '%shift%', 2
+
+== findTitles: trial
+count: 2
+in this order: 'early shift' 'late shift'
+sql, executed 1x:
+  select distinct this_.TITLE as y0_
+  from DUTY_ROSTER_TURN this_
+  inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
+  where trialimpl1_.ID = ? and not (this_.TITLE=? or this_.TITLE is null)
+  order by this_.TITLE asc
+  limit ?
+  -- 321, '', 100
+
+== findTitles: department
+count: 2
+in this order: 'early shift' 'night shift'
+sql, executed 1x:
+  select distinct this_.TITLE as y0_
+  from DUTY_ROSTER_TURN this_
+  left outer join TRIAL dutyroster1_ on this_.TRIAL_FK=dutyroster1_.ID
+  where (dutyroster1_.DEPARTMENT_FK=? or this_.TRIAL_FK is null) and not (this_.TITLE=? or this_.TITLE is null)
+  order by this_.TITLE asc
+  limit ?
+  -- 102, '', 100
+
+== findTitles: department, trial, person
+count: 1
+in this order: 'night shift'
+sql, executed 1x:
+  select distinct this_.TITLE as y0_
+  from DUTY_ROSTER_TURN this_
+  left outer join TRIAL dutyroster1_ on this_.TRIAL_FK=dutyroster1_.ID
+  where (dutyroster1_.DEPARTMENT_FK=? or this_.TRIAL_FK is null) and dutyroster1_.ID = ? and this_.STAFF_FK=? and not (this_.TITLE=? or this_.TITLE is null)
+  order by this_.TITLE asc
+  limit ?
+  -- 102, 322, 142, '', 100
+
+== getCount: all
+value: 14
+sql, executed 1x:
+  select count(*) as y0_
+  from DUTY_ROSTER_TURN this_
+
+== getCount: person, trial
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from DUTY_ROSTER_TURN this_
+  where this_.STAFF_FK=? and this_.TRIAL_FK=?
+  -- 142, 321
+

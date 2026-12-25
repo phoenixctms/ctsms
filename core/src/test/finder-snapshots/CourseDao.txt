@@ -1,0 +1,585 @@
+== findByCriteria: two criterions, no page
+count: 3
+Course in any order: 5003 831 841
+sql, executed 2x:
+  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
+  from CRITERION_TIE this_
+  order by this_.ID asc
+sql, executed 1x:
+  select this_.{15 columns}
+  from CRITERION_PROPERTY this_
+  where this_.MODULE=?
+  order by this_.ID asc
+  -- 'COURSE_DB'
+sql, executed 1x:
+  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION this_
+  order by this_.ID asc
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  left outer join COURSE_CATEGORY coursecate1_ on courseimpl0_.CATEGORY_FK=coursecate1_.ID
+  where coursecate1_.ID=? or courseimpl0_.ID=?
+  -- 6003, 5003
+
+== findByCriteria: two criterions, second page by name
+count: 1
+Course in this order: 841
+row count: 3
+sql, executed 2x:
+  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
+  from CRITERION_TIE this_
+  order by this_.ID asc
+sql, executed 1x:
+  select this_.{15 columns}
+  from CRITERION_PROPERTY this_
+  where this_.MODULE=?
+  order by this_.ID asc
+  -- 'COURSE_DB'
+sql, executed 1x:
+  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION this_
+  order by this_.ID asc
+sql, executed 1x:
+  select count(*)
+  from (select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  left outer join COURSE_CATEGORY coursecate1_ on courseimpl0_.CATEGORY_FK=coursecate1_.ID
+  where coursecate1_.ID=? or courseimpl0_.ID=?)
+  -- 6003, 5003
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  left outer join COURSE_CATEGORY coursecate1_ on courseimpl0_.CATEGORY_FK=coursecate1_.ID
+  where coursecate1_.ID=? or courseimpl0_.ID=?
+  order by NAME asc
+  limit ?
+  offset ?
+  -- 6003, 5003, 1, 1
+
+== findByDepartmentCategoryInterval: department
+count: 1
+Course in any order: 5003
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where this_.DEPARTMENT_FK=?
+  -- 102
+
+== findByDepartmentCategoryInterval: category, until
+count: 1
+Course in any order: 831
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where ((this_.START is null and this_.STOP<=?) or (this_.START is not null and (this_.START<=? or this_.STOP<=?))) and this_.CATEGORY_FK=?
+  -- 2026-06-03 00:00:00.000, 2026-06-03 00:00:00.000, 2026-06-03 00:00:00.000, 6003
+
+== findByIdDepartment: all, last page by name
+count: 2
+Course in this order: 848 5003
+row count: 17
+sql, executed 1x:
+  select count(*) as y0_
+  from COURSE this_
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  order by this_.NAME asc
+  limit ?
+  offset ?
+  -- 5, 15
+
+== findByIdDepartment: id or department
+count: 2
+Course in any order: 5003 831
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where (this_.ID = ? or this_.DEPARTMENT_FK=?)
+  -- 831, 102
+
+== findByInstitution: all, first page by name
+count: 2
+Course in this order: 5003 848
+row count: 17
+sql, executed 1x:
+  select count(*) as y0_
+  from COURSE this_
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  order by this_.NAME desc
+  limit ?
+  -- 2
+
+== findByInstitution: institution
+count: 2
+Course in any order: 831 832
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where this_.INSTITUTION_FK=?
+  -- 6012
+
+== findByTrial: all, first page by name
+count: 2
+Course in this order: 831 832
+row count: 17
+sql, executed 1x:
+  select count(*) as y0_
+  from COURSE this_
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  order by this_.NAME asc
+  limit ?
+  -- 2
+
+== findByTrial: trial
+count: 2
+Course in any order: 831 832
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where this_.TRIAL_FK=?
+  -- 321
+
+== findExpiring: not passed yet
+count: 1
+Course in any order: 831
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where this_.EXPIRES=?
+  -- true
+sql, executed 1x:
+  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
+  from course_renewal renewals0_
+  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
+  where renewals0_.PRECEDING_COURSES_FK in (?, ?, ?, ?)
+  -- 831, 837, 841, 842
+
+== findExpiring: already passed too
+count: 2
+Course in any order: 831 841
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where this_.EXPIRES=?
+  -- true
+sql, executed 1x:
+  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
+  from course_renewal renewals0_
+  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
+  where renewals0_.PRECEDING_COURSES_FK in (?, ?, ?, ?)
+  -- 831, 837, 841, 842
+
+== findExpiring: reminder period in days
+count: 2
+Course in any order: 831 842
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where this_.EXPIRES=?
+  -- true
+sql, executed 1x:
+  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
+  from course_renewal renewals0_
+  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
+  where renewals0_.PRECEDING_COURSES_FK in (?, ?, ?, ?)
+  -- 831, 837, 841, 842
+
+== findExpiring: department
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where this_.DEPARTMENT_FK=? and this_.EXPIRES=?
+  -- 102, true
+
+== findExpiring: category, second page by name
+count: 1
+Course in this order: 831
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from COURSE this_
+  where this_.CATEGORY_FK=? and this_.EXPIRES=?
+  -- 6003, true
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where this_.CATEGORY_FK=? and this_.EXPIRES=?
+  order by this_.NAME desc
+  -- 6003, true
+sql, executed 1x:
+  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
+  from course_renewal renewals0_
+  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
+  where renewals0_.PRECEDING_COURSES_FK in (?, ?)
+  -- 831, 841
+
+== findExpiring: no reminder period
+count: 1
+Course in any order: 831
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where this_.EXPIRES=?
+  -- true
+sql, executed 1x:
+  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
+  from course_renewal renewals0_
+  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
+  where renewals0_.PRECEDING_COURSES_FK in (?, ?, ?, ?)
+  -- 831, 837, 841, 842
+
+== findUpcoming: all
+count: 10
+Course in any order: 833 834 835 836 838 843 844 845 846 848
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or (this_.SELF_REGISTRATION>=? and this_.STOP>=?))
+  -- true, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, false, 2026-06-15 12:00:00.000
+
+== findUpcoming: department, category
+count: 2
+Course in any order: 831 841
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or (this_.SELF_REGISTRATION>=? and this_.STOP>=?)) and this_.DEPARTMENT_FK=? and this_.CATEGORY_FK=?
+  -- true, 2026-06-01 12:00:00.000, 2026-06-01 12:00:00.000, false, 2026-06-01 12:00:00.000, 101, 6003
+
+== findUpcoming: second page by name
+count: 2
+Course in this order: 835 836
+row count: 10
+sql, executed 1x:
+  select count(*) as y0_
+  from COURSE this_
+  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or (this_.SELF_REGISTRATION>=? and this_.STOP>=?))
+  -- true, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, false, 2026-06-15 12:00:00.000
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or (this_.SELF_REGISTRATION>=? and this_.STOP>=?))
+  order by this_.NAME asc
+  limit ?
+  offset ?
+  -- true, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, false, 2026-06-15 12:00:00.000, 2, 2
+
+== findUpcoming: now
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or (this_.SELF_REGISTRATION>=? and this_.STOP>=?)) and this_.DEPARTMENT_FK=?
+  -- true, <now>, <now>, false, <now>, 102
+
+== findUpcomingByStaff: person who participates
+count: 4
+Course in any order: 833 834 836 838
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or ((this_.SELF_REGISTRATION=? and this_.STOP>=?) and exists (select courseParticipationStatusEntry_.ID as y0_
+  from COURSE_PARTICIPATION_STATUS_ENTRY courseParticipationStatusEntry_
+  where courseParticipationStatusEntry_.COURSE_FK=this_.ID and courseParticipationStatusEntry_.STAFF_FK=?)))
+  -- true, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, false, 2026-06-15 12:00:00.000, 142
+
+== findUpcomingByStaff: person who does not, second page by name
+count: 1
+Course in this order: 838
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from COURSE this_
+  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or ((this_.SELF_REGISTRATION=? and this_.STOP>=?) and exists (select courseParticipationStatusEntry_.ID as y0_
+  from COURSE_PARTICIPATION_STATUS_ENTRY courseParticipationStatusEntry_
+  where courseParticipationStatusEntry_.COURSE_FK=this_.ID and courseParticipationStatusEntry_.STAFF_FK=?)))
+  -- true, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, false, 2026-06-15 12:00:00.000, 6011
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or ((this_.SELF_REGISTRATION=? and this_.STOP>=?) and exists (select courseParticipationStatusEntry_.ID as y0_
+  from COURSE_PARTICIPATION_STATUS_ENTRY courseParticipationStatusEntry_
+  where courseParticipationStatusEntry_.COURSE_FK=this_.ID and courseParticipationStatusEntry_.STAFF_FK=?)))
+  order by this_.NAME asc
+  limit ?
+  offset ?
+  -- true, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, false, 2026-06-15 12:00:00.000, 6011, 1, 1
+
+== findUpcomingByStaff: last day
+count: 2
+Course in any order: 834 836
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or ((this_.SELF_REGISTRATION=? and this_.STOP>=?) and exists (select courseParticipationStatusEntry_.ID as y0_
+  from COURSE_PARTICIPATION_STATUS_ENTRY courseParticipationStatusEntry_
+  where courseParticipationStatusEntry_.COURSE_FK=this_.ID and courseParticipationStatusEntry_.STAFF_FK=?)))
+  -- true, 2026-06-25 12:00:00.000, 2026-06-25 12:00:00.000, false, 2026-06-25 12:00:00.000, 142
+
+== findUpcomingByStaff: now
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{29 columns}
+  from COURSE this_
+  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or ((this_.SELF_REGISTRATION=? and this_.STOP>=?) and exists (select courseParticipationStatusEntry_.ID as y0_
+  from COURSE_PARTICIPATION_STATUS_ENTRY courseParticipationStatusEntry_
+  where courseParticipationStatusEntry_.COURSE_FK=this_.ID and courseParticipationStatusEntry_.STAFF_FK=?)))
+  -- true, <now>, <now>, false, <now>, 6012
+
+== findUpcomingRenewals: course
+count: 3
+Course in any order: 834 836 838
+sql, executed 1x:
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.ID=?
+  -- 832
+sql, executed 1x:
+  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
+  from course_renewal renewals0_
+  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
+  where renewals0_.PRECEDING_COURSES_FK=?
+  -- 832
+sql, executed 1x:
+  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
+  from course_renewal renewals0_
+  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
+  where renewals0_.PRECEDING_COURSES_FK in (?, ?, ?, ?, ?, ?)
+  -- 834, 835, 836, 838, 841, 842
+
+== findUpcomingRenewals: person who participates
+count: 3
+Course in any order: 834 836 838
+sql, executed 1x:
+  select staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  where staffimpl0_.ID=?
+  -- 142
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID=?
+  -- 152
+sql, executed 1x:
+  select participat0_.{19 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY participat0_
+  where participat0_.STAFF_FK=?
+  -- 142
+sql, executed 1x:
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.ID in (?, ?, ?, ?, ?)
+  -- 832, 833, 834, 837, 841
+sql, executed 1x:
+  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
+  from course_renewal renewals0_
+  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
+  where renewals0_.PRECEDING_COURSES_FK in (?, ?, ?, ?, ?)
+  -- 832, 833, 834, 837, 841
+sql, executed 1x:
+  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
+  from course_renewal renewals0_
+  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
+  where renewals0_.PRECEDING_COURSES_FK in (?, ?, ?, ?)
+  -- 835, 836, 838, 842
+
+== findUpcomingRenewals: person who does not
+count: 2
+Course in any order: 836 838
+sql, executed 1x:
+  select staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  where staffimpl0_.ID=?
+  -- 141
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID=?
+  -- 151
+sql, executed 1x:
+  select participat0_.{19 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY participat0_
+  where participat0_.STAFF_FK=?
+  -- 141
+sql, executed 1x:
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.ID in (?, ?, ?, ?, ?)
+  -- 5003, 831, 832, 837, 838
+sql, executed 2x:
+  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
+  from course_renewal renewals0_
+  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
+  where renewals0_.PRECEDING_COURSES_FK in (?, ?, ?, ?, ?)
+  -- 5003, 831, 832, 837, 838
+  -- 834, 835, 836, 841, 842
+
+== findUpcomingRenewals: last day, person who participates
+count: 1
+Course in any order: 836
+sql, executed 1x:
+  select staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  where staffimpl0_.ID=?
+  -- 142
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID=?
+  -- 152
+sql, executed 1x:
+  select participat0_.{19 columns}
+  from COURSE_PARTICIPATION_STATUS_ENTRY participat0_
+  where participat0_.STAFF_FK=?
+  -- 142
+sql, executed 1x:
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.ID in (?, ?, ?, ?, ?)
+  -- 832, 833, 834, 837, 841
+sql, executed 1x:
+  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
+  from course_renewal renewals0_
+  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
+  where renewals0_.PRECEDING_COURSES_FK in (?, ?, ?, ?, ?)
+  -- 832, 833, 834, 837, 841
+sql, executed 1x:
+  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
+  from course_renewal renewals0_
+  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
+  where renewals0_.PRECEDING_COURSES_FK in (?, ?, ?, ?)
+  -- 835, 836, 838, 842
+
+== findUpcomingRenewals: all over
+count: 0
+in any order: 
+sql, executed 1x:
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.ID=?
+  -- 832
+sql, executed 1x:
+  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
+  from course_renewal renewals0_
+  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
+  where renewals0_.PRECEDING_COURSES_FK=?
+  -- 832
+sql, executed 1x:
+  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
+  from course_renewal renewals0_
+  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
+  where renewals0_.PRECEDING_COURSES_FK in (?, ?, ?, ?, ?, ?)
+  -- 834, 835, 836, 838, 841, 842
+
+== findUpcomingRenewals: no renewals
+count: 0
+in any order: 
+sql, executed 1x:
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.ID=?
+  -- 831
+sql, executed 1x:
+  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
+  from course_renewal renewals0_
+  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
+  where renewals0_.PRECEDING_COURSES_FK=?
+  -- 831
+
+== findUpcomingRenewals: now
+count: 0
+in any order: 
+sql, executed 1x:
+  select courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.ID=?
+  -- 831
+sql, executed 1x:
+  select renewals0_.PRECEDING_COURSES_FK, renewals0_.RENEWALS_FK, courseimpl1_.{29 columns}
+  from course_renewal renewals0_
+  inner join COURSE courseimpl1_ on renewals0_.RENEWALS_FK=courseimpl1_.ID
+  where renewals0_.PRECEDING_COURSES_FK=?
+  -- 831
+
+== getCount: department
+value: 16
+sql, executed 1x:
+  select count(*) as y0_
+  from COURSE this_
+  where this_.DEPARTMENT_FK=?
+  -- 101
+
+== getCountByCriteria: two criterions
+value: 3
+sql, executed 2x:
+  select this_.ID, this_.TIE, this_.NAME_L10N_KEY
+  from CRITERION_TIE this_
+  order by this_.ID asc
+sql, executed 1x:
+  select this_.{15 columns}
+  from CRITERION_PROPERTY this_
+  where this_.MODULE=?
+  order by this_.ID asc
+  -- 'COURSE_DB'
+sql, executed 1x:
+  select this_.ID, this_.RESTRICTION, this_.NAME_L10N_KEY
+  from CRITERION_RESTRICTION this_
+  order by this_.ID asc
+sql, executed 1x:
+  select count(*)
+  from (select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  left outer join COURSE_CATEGORY coursecate1_ on courseimpl0_.CATEGORY_FK=coursecate1_.ID
+  where coursecate1_.ID=? or courseimpl0_.ID=?)
+  -- 6003, 5003
+
+== getPrecedingCoursesCount: two
+value: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from COURSE this_
+  inner join course_renewal precedingc3_ on this_.ID=precedingc3_.RENEWALS_FK
+  inner join COURSE courseimpl1_ on precedingc3_.PRECEDING_COURSES_FK=courseimpl1_.ID
+  where this_.ID = ?
+  -- 838
+
+== getPrecedingCoursesCount: none
+value: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from COURSE this_
+  inner join course_renewal precedingc3_ on this_.ID=precedingc3_.RENEWALS_FK
+  inner join COURSE courseimpl1_ on precedingc3_.PRECEDING_COURSES_FK=courseimpl1_.ID
+  where this_.ID = ?
+  -- 831
+
+== getRenewalsCount: six
+value: 6
+sql, executed 1x:
+  select count(*) as y0_
+  from COURSE this_
+  inner join course_renewal renewals3_ on this_.ID=renewals3_.PRECEDING_COURSES_FK
+  inner join COURSE courseimpl1_ on renewals3_.RENEWALS_FK=courseimpl1_.ID
+  where this_.ID = ?
+  -- 832
+
+== getRenewalsCount: none
+value: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from COURSE this_
+  inner join course_renewal renewals3_ on this_.ID=renewals3_.PRECEDING_COURSES_FK
+  inner join COURSE courseimpl1_ on renewals3_.RENEWALS_FK=courseimpl1_.ID
+  where this_.ID = ?
+  -- 831
+

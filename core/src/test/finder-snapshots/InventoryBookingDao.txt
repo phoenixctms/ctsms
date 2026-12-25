@@ -1,0 +1,840 @@
+== findByAppointmentDepartmentsCalendarInterval: all
+count: 9
+InventoryBooking in this order: 6109 6101 6102 6103 6104 6105 6106 6108 6107
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+  order by this_.START asc
+
+== findByAppointmentDepartmentsCalendarInterval: two calendars
+count: 4
+InventoryBooking in this order: 6101 6102 6103 6108
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+  where ((this_.CALENDAR ilike ? or this_.CALENDAR ilike ?))
+  order by this_.START asc
+  -- 'courses', 'visits'
+
+== findByAppointmentDepartmentsCalendarInterval: no calendars
+count: 9
+InventoryBooking in this order: 6109 6101 6102 6103 6104 6105 6106 6108 6107
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+  order by this_.START asc
+
+== findByAppointmentDepartmentsCalendarInterval: empty calendar
+count: 9
+InventoryBooking in this order: 6109 6101 6102 6103 6104 6105 6106 6108 6107
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+  order by this_.START asc
+
+== findByAppointmentDepartmentsCalendarInterval: proband, relevant
+count: 3
+InventoryBooking in this order: 6101 6102 6107
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi1_.{14 columns}, inventoryc2_.{8 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  inner join INVENTORY_CATEGORY inventoryc2_ on inventoryi1_.CATEGORY_FK=inventoryc2_.ID
+  where this_.PROBAND_FK is not null and inventoryc2_.RELEVANT_FOR_PROBAND_APPOINTMENTS=?
+  order by this_.START asc
+  -- true
+
+== findByAppointmentDepartmentsCalendarInterval: no proband, not relevant
+count: 4
+InventoryBooking in this order: 6104 6105 6106 6108
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi1_.{14 columns}, inventoryc2_.{8 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  inner join INVENTORY_CATEGORY inventoryc2_ on inventoryi1_.CATEGORY_FK=inventoryc2_.ID
+  where this_.PROBAND_FK is null and inventoryc2_.RELEVANT_FOR_PROBAND_APPOINTMENTS=?
+  order by this_.START asc
+  -- false
+
+== findByAppointmentDepartmentsCalendarInterval: course, relevant
+count: 2
+InventoryBooking in this order: 6103 6104
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi1_.{14 columns}, inventoryc2_.{8 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  inner join INVENTORY_CATEGORY inventoryc2_ on inventoryi1_.CATEGORY_FK=inventoryc2_.ID
+  where this_.COURSE_FK is not null and inventoryc2_.RELEVANT_FOR_COURSE_APPOINTMENTS=?
+  order by this_.START asc
+  -- true
+
+== findByAppointmentDepartmentsCalendarInterval: trial, relevant
+count: 3
+InventoryBooking in this order: 6109 6101 6107
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi1_.{14 columns}, inventoryc2_.{8 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  inner join INVENTORY_CATEGORY inventoryc2_ on inventoryi1_.CATEGORY_FK=inventoryc2_.ID
+  where this_.TRIAL_FK is not null and inventoryc2_.RELEVANT_FOR_TRIAL_APPOINTMENTS=?
+  order by this_.START asc
+  -- true
+
+== findByAppointmentDepartmentsCalendarInterval: proband and trial
+count: 2
+InventoryBooking in this order: 6101 6107
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+  where this_.PROBAND_FK is not null and this_.TRIAL_FK is not null
+  order by this_.START asc
+
+== findByAppointmentDepartmentsCalendarInterval: relevant for courses, not for trials
+error: QueryException
+
+== findByAppointmentDepartmentsCalendarInterval: department of the proband, interval
+count: 5
+InventoryBooking in this order: 6102 6103 6104 6105 6106
+sql, executed 1x:
+  select this_.{13 columns}, probandimp1_.{18 columns}
+  from INVENTORY_BOOKING this_
+  left outer join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)) and (probandimp1_.DEPARTMENT_FK is null or probandimp1_.DEPARTMENT_FK=?)
+  order by this_.START asc
+  -- 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 101
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1102
+
+== findByAppointmentDepartmentsCalendarInterval: department of the course
+count: 7
+InventoryBooking in this order: 6109 6101 6102 6105 6106 6108 6107
+sql, executed 1x:
+  select this_.{13 columns}, inventoryc1_.{29 columns}
+  from INVENTORY_BOOKING this_
+  left outer join COURSE inventoryc1_ on this_.COURSE_FK=inventoryc1_.ID
+  where (inventoryc1_.DEPARTMENT_FK=? or inventoryc1_.DEPARTMENT_FK is null)
+  order by this_.START asc
+  -- 102
+
+== findByAppointmentDepartmentsCalendarInterval: department of the trial
+count: 7
+InventoryBooking in this order: 6102 6103 6104 6105 6106 6108 6107
+sql, executed 1x:
+  select this_.{13 columns}, inventoryt1_.{32 columns}
+  from INVENTORY_BOOKING this_
+  left outer join TRIAL inventoryt1_ on this_.TRIAL_FK=inventoryt1_.ID
+  where (inventoryt1_.DEPARTMENT_FK=? or inventoryt1_.DEPARTMENT_FK is null)
+  order by this_.START asc
+  -- 102
+
+== findByAppointmentDepartmentsCalendarInterval: department of the course, or lecturer
+count: 2
+InventoryBooking in this order: 6103 6108
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  -- 121, 'COURSE_DETAIL_ALL_DEPARTMENTS', 'COURSE_DETAIL_IDENTITY_DEPARTMENT', 'COURSE_DETAIL_LECTURER', 'COURSE_DETAIL_USER_DEPARTMENT', 'COURSE_MASTER_ALL_DEPARTMENTS', 'COURSE_MASTER_IDENTITY_DEPARTMENT', 'COURSE_MASTER_LECTURER', 'COURSE_MASTER_USER_DEPARTMENT', 'COURSE_VIEW_ALL_DEPARTMENTS', 'COURSE_VIEW_IDENTITY_DEPARTMENT', 'COURSE_VIEW_LECTURER', 'COURSE_VIEW_USER_DEPARTMENT', true
+sql, executed 1x:
+  select this_.{13 columns}, inventoryc1_.{29 columns}
+  from INVENTORY_BOOKING this_
+  left outer join COURSE inventoryc1_ on this_.COURSE_FK=inventoryc1_.ID
+  where (inventoryc1_.DEPARTMENT_FK=? or (inventoryc1_.DEPARTMENT_FK is null or exists (select this_.ID as y0_
+  from LECTURER this_
+  where this_.STAFF_FK=? and this_.COURSE_FK=inventoryc1_.ID))) and this_.COURSE_FK is not null
+  order by this_.START asc
+  -- 102, 142
+
+== findByAppointmentDepartmentsCalendarInterval: department of the trial, or team member
+count: 4
+InventoryBooking in this order: 6109 6101 6105 6107
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  -- 121, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
+sql, executed 1x:
+  select this_.{13 columns}, inventoryt1_.{32 columns}
+  from INVENTORY_BOOKING this_
+  left outer join TRIAL inventoryt1_ on this_.TRIAL_FK=inventoryt1_.ID
+  where (inventoryt1_.DEPARTMENT_FK=? or (inventoryt1_.DEPARTMENT_FK is null or exists (select this_.ID as y0_
+  from TEAM_MEMBER this_
+  where this_.STAFF_FK=? and this_.TRIAL_FK=inventoryt1_.ID and this_.ACCESS=?))) and this_.TRIAL_FK is not null
+  order by this_.START asc
+  -- 102, 142, true
+
+== findByAppointmentDepartmentsCalendarInterval: only as lecturer
+count: 1
+InventoryBooking in this order: 6103
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  -- 122, 'COURSE_DETAIL_ALL_DEPARTMENTS', 'COURSE_DETAIL_IDENTITY_DEPARTMENT', 'COURSE_DETAIL_LECTURER', 'COURSE_DETAIL_USER_DEPARTMENT', 'COURSE_MASTER_ALL_DEPARTMENTS', 'COURSE_MASTER_IDENTITY_DEPARTMENT', 'COURSE_MASTER_LECTURER', 'COURSE_MASTER_USER_DEPARTMENT', 'COURSE_VIEW_ALL_DEPARTMENTS', 'COURSE_VIEW_IDENTITY_DEPARTMENT', 'COURSE_VIEW_LECTURER', 'COURSE_VIEW_USER_DEPARTMENT', true
+sql, executed 1x:
+  select this_.{13 columns}, inventoryc1_.{29 columns}
+  from INVENTORY_BOOKING this_
+  left outer join COURSE inventoryc1_ on this_.COURSE_FK=inventoryc1_.ID
+  where (inventoryc1_.DEPARTMENT_FK is null or exists (select this_.ID as y0_
+  from LECTURER this_
+  where this_.STAFF_FK=? and this_.COURSE_FK=inventoryc1_.ID)) and this_.COURSE_FK is not null
+  order by this_.START asc
+  -- 142
+
+== findByAppointmentDepartmentsCalendarInterval: only as team member
+count: 2
+InventoryBooking in this order: 6109 6101
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  -- 122, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
+sql, executed 1x:
+  select this_.{13 columns}, inventoryt1_.{32 columns}
+  from INVENTORY_BOOKING this_
+  left outer join TRIAL inventoryt1_ on this_.TRIAL_FK=inventoryt1_.ID
+  where (inventoryt1_.DEPARTMENT_FK is null or exists (select this_.ID as y0_
+  from TEAM_MEMBER this_
+  where this_.STAFF_FK=? and this_.TRIAL_FK=inventoryt1_.ID and this_.ACCESS=?)) and this_.TRIAL_FK is not null
+  order by this_.START asc
+  -- 142, true
+
+== findByCourse: all, second page by start
+count: 2
+InventoryBooking in this order: 6102 6103
+row count: 9
+sql, executed 1x:
+  select count(*) as y0_
+  from INVENTORY_BOOKING this_
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+  order by this_.START asc
+  limit ?
+  offset ?
+  -- 2, 2
+
+== findByCourse: course
+count: 1
+InventoryBooking in any order: 6103
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+  where this_.COURSE_FK=?
+  -- 833
+
+== findByCourseCalendarInterval: all
+count: 9
+InventoryBooking in any order: 6101 6102 6103 6104 6105 6106 6107 6108 6109
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+
+== findByCourseCalendarInterval: course, calendar
+count: 1
+InventoryBooking in any order: 6103
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi1_.{14 columns}, inventoryc2_.{8 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  inner join INVENTORY_CATEGORY inventoryc2_ on inventoryi1_.CATEGORY_FK=inventoryc2_.ID
+  where this_.COURSE_FK=? and inventoryc2_.RELEVANT_FOR_COURSE_APPOINTMENTS=? and this_.CALENDAR ilike ?
+  -- 833, true, 'courses'
+
+== findByCourseCalendarInterval: calendar, interval, not relevant
+count: 1
+InventoryBooking in any order: 6108
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi1_.{14 columns}, inventoryc2_.{8 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  inner join INVENTORY_CATEGORY inventoryc2_ on inventoryi1_.CATEGORY_FK=inventoryc2_.ID
+  where (this_.START>=? or this_.STOP>?) and inventoryc2_.RELEVANT_FOR_COURSE_APPOINTMENTS=? and this_.CALENDAR ilike ?
+  -- 2026-06-13 09:00:00.000, 2026-06-13 09:00:00.000, false, 'courses'
+
+== findByCourseParticipantDepartmentCategoryInterval: all
+count: 3
+InventoryBooking in any order: 6103 6104 6108
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+  where this_.COURSE_FK is not null
+
+== findByCourseParticipantDepartmentCategoryInterval: relevant, interval
+count: 2
+InventoryBooking in any order: 6103 6104
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi1_.{14 columns}, inventoryc2_.{8 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  inner join INVENTORY_CATEGORY inventoryc2_ on inventoryi1_.CATEGORY_FK=inventoryc2_.ID
+  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)) and this_.COURSE_FK is not null and inventoryc2_.RELEVANT_FOR_COURSE_APPOINTMENTS=?
+  -- 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, true
+
+== findByCourseParticipantDepartmentCategoryInterval: participant
+count: 2
+InventoryBooking in any order: 6103 6104
+sql, executed 1x:
+  select distinct this_.ID as y0_
+  from INVENTORY_BOOKING this_
+  inner join COURSE courseimpl1_ on this_.COURSE_FK=courseimpl1_.ID
+  left outer join COURSE_PARTICIPATION_STATUS_ENTRY coursepart2_ on courseimpl1_.ID=coursepart2_.COURSE_FK
+  where coursepart2_.STAFF_FK=?
+  -- 142
+sql, executed 2x:
+  select inventoryb0_.{13 columns}
+  from INVENTORY_BOOKING inventoryb0_
+  where inventoryb0_.ID=?
+  -- 6103
+  -- 6104
+
+== findByCourseParticipantDepartmentCategoryInterval: participant, category, relevant
+count: 2
+InventoryBooking in any order: 6103 6104
+sql, executed 1x:
+  select distinct this_.ID as y0_
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi3_ on this_.INVENTORY_FK=inventoryi3_.ID
+  inner join INVENTORY_CATEGORY inventoryc4_ on inventoryi3_.CATEGORY_FK=inventoryc4_.ID
+  inner join COURSE courseimpl1_ on this_.COURSE_FK=courseimpl1_.ID
+  left outer join COURSE_PARTICIPATION_STATUS_ENTRY coursepart2_ on courseimpl1_.ID=coursepart2_.COURSE_FK
+  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)) and courseimpl1_.CATEGORY_FK=? and coursepart2_.STAFF_FK=? and inventoryc4_.RELEVANT_FOR_COURSE_APPOINTMENTS=?
+  -- 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 802, 142, true
+sql, executed 2x:
+  select inventoryb0_.{13 columns}
+  from INVENTORY_BOOKING inventoryb0_
+  where inventoryb0_.ID=?
+  -- 6103
+  -- 6104
+
+== findByCourseParticipantDepartmentCategoryInterval: category
+count: 3
+InventoryBooking in any order: 6103 6104 6108
+sql, executed 1x:
+  select this_.{13 columns}, courseimpl1_.{29 columns}
+  from INVENTORY_BOOKING this_
+  inner join COURSE courseimpl1_ on this_.COURSE_FK=courseimpl1_.ID
+  where courseimpl1_.CATEGORY_FK=?
+  -- 802
+
+== findByCourseParticipantDepartmentCategoryInterval: department
+error: QueryException
+
+== findByCourseParticipantDepartmentCategoryInterval: participant, department, category
+error: QueryException
+
+== findByCourseParticipantDepartmentCategoryInterval: department, or lecturer
+error: QueryException
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  -- 121, 'COURSE_DETAIL_ALL_DEPARTMENTS', 'COURSE_DETAIL_IDENTITY_DEPARTMENT', 'COURSE_DETAIL_LECTURER', 'COURSE_DETAIL_USER_DEPARTMENT', 'COURSE_MASTER_ALL_DEPARTMENTS', 'COURSE_MASTER_IDENTITY_DEPARTMENT', 'COURSE_MASTER_LECTURER', 'COURSE_MASTER_USER_DEPARTMENT', 'COURSE_VIEW_ALL_DEPARTMENTS', 'COURSE_VIEW_IDENTITY_DEPARTMENT', 'COURSE_VIEW_LECTURER', 'COURSE_VIEW_USER_DEPARTMENT', true
+
+== findByCourseSorted: all
+count: 9
+InventoryBooking in any order: 6101 6102 6103 6104 6105 6106 6107 6108 6109
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+
+== findByCourseSorted: relevant, sorted
+count: 7
+InventoryBooking in this order: 6109 6101 6102 6103 6104 6105 6107
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi1_.{14 columns}, inventoryc2_.{8 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  inner join INVENTORY_CATEGORY inventoryc2_ on inventoryi1_.CATEGORY_FK=inventoryc2_.ID
+  where inventoryc2_.RELEVANT_FOR_COURSE_APPOINTMENTS=?
+  order by this_.START asc
+  -- true
+
+== findByCourseSorted: course, not relevant
+count: 1
+InventoryBooking in this order: 6108
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi1_.{14 columns}, inventoryc2_.{8 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  inner join INVENTORY_CATEGORY inventoryc2_ on inventoryi1_.CATEGORY_FK=inventoryc2_.ID
+  where this_.COURSE_FK=? and inventoryc2_.RELEVANT_FOR_COURSE_APPOINTMENTS=?
+  order by this_.START asc
+  -- 5003, false
+
+== findByDepartmentCategoryInventoryOnBehalfOfProbandCourseTrialCalendarInterval: all
+count: 9
+InventoryBooking in any order: 6101 6102 6103 6104 6105 6106 6107 6108 6109
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+
+== findByDepartmentCategoryInventoryOnBehalfOfProbandCourseTrialCalendarInterval: department, interval
+count: 3
+InventoryBooking in any order: 6102 6103 6106
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi1_.{14 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)) and inventoryi1_.DEPARTMENT_FK=?
+  -- 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 101
+
+== findByDepartmentCategoryInventoryOnBehalfOfProbandCourseTrialCalendarInterval: category
+count: 2
+InventoryBooking in any order: 6104 6105
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi1_.{14 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  where inventoryi1_.CATEGORY_FK=?
+  -- 6002
+
+== findByDepartmentCategoryInventoryOnBehalfOfProbandCourseTrialCalendarInterval: department, category, inventory
+count: 5
+InventoryBooking in any order: 6101 6102 6103 6107 6109
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi1_.{14 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  where inventoryi1_.DEPARTMENT_FK=? and inventoryi1_.CATEGORY_FK=? and this_.INVENTORY_FK=?
+  -- 101, 6001, 6041
+
+== findByDepartmentCategoryInventoryOnBehalfOfProbandCourseTrialCalendarInterval: person, proband, trial
+count: 1
+InventoryBooking in any order: 6101
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+  where this_.ON_BEHALF_OF_FK=? and this_.PROBAND_FK=? and this_.TRIAL_FK=?
+  -- 141, 1001, 321
+
+== findByDepartmentCategoryInventoryOnBehalfOfProbandCourseTrialCalendarInterval: course
+count: 1
+InventoryBooking in any order: 6108
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+  where this_.COURSE_FK=?
+  -- 5003
+
+== findByDepartmentCategoryInventoryOnBehalfOfProbandCourseTrialCalendarInterval: two calendars
+count: 3
+InventoryBooking in any order: 6103 6108 6109
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+  where ((this_.CALENDAR ilike ? or this_.CALENDAR ilike ?))
+  -- 'courses', 'trials'
+
+== findByDepartmentCategoryInventoryOnBehalfOfProbandCourseTrialCalendarInterval: no calendars
+count: 2
+InventoryBooking in any order: 6106 6108
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+  where this_.INVENTORY_FK=?
+  -- 5005
+
+== findByInventory: all, filtered by calendar
+count: 3
+InventoryBooking in this order: 6107 6102 6101
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from INVENTORY_BOOKING this_
+  where this_.CALENDAR ilike ?
+  -- '%visits%'
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+  where this_.CALENDAR ilike ?
+  order by this_.START desc
+  -- '%visits%'
+
+== findByInventory: inventory, second page by start
+count: 2
+InventoryBooking in this order: 6102 6103
+row count: 5
+sql, executed 1x:
+  select count(*) as y0_
+  from INVENTORY_BOOKING this_
+  where this_.INVENTORY_FK=?
+  -- 6041
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+  where this_.INVENTORY_FK=?
+  order by this_.START asc
+  limit ?
+  offset ?
+  -- 6041, 2, 2
+
+== findByInventoryCalendarInterval: all
+count: 9
+InventoryBooking in any order: 6101 6102 6103 6104 6105 6106 6107 6108 6109
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+
+== findByInventoryCalendarInterval: inventory, calendar, interval
+count: 1
+InventoryBooking in any order: 6102
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)) and this_.INVENTORY_FK=? and this_.CALENDAR ilike ?
+  -- 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 6041, 'visits'
+
+== findByOnBehalfOf: all
+count: 9
+InventoryBooking in any order: 6101 6102 6103 6104 6105 6106 6107 6108 6109
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+
+== findByOnBehalfOf: person, second page by start
+count: 2
+InventoryBooking in this order: 6105 6103
+row count: 5
+sql, executed 1x:
+  select count(*) as y0_
+  from INVENTORY_BOOKING this_
+  where this_.ON_BEHALF_OF_FK=?
+  -- 142
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+  where this_.ON_BEHALF_OF_FK=?
+  order by this_.START desc
+  limit ?
+  offset ?
+  -- 142, 2, 2
+
+== findByProband: all, first page by proband
+count: 2
+InventoryBooking in this order: 6101 6102
+row count: 9
+sql, executed 1x:
+  select count(*) as y0_
+  from INVENTORY_BOOKING this_
+sql, executed 1x:
+  select this_.{13 columns}, probandimp1_.{18 columns}
+  from INVENTORY_BOOKING this_
+  left outer join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  order by probandimp1_.ID asc
+  limit ?
+  -- 2
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1102
+
+== findByProband: proband
+count: 1
+InventoryBooking in any order: 6101
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+  where this_.PROBAND_FK=?
+  -- 1001
+
+== findByProbandCalendarInterval: all
+count: 9
+InventoryBooking in any order: 6101 6102 6103 6104 6105 6106 6107 6108 6109
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+
+== findByProbandCalendarInterval: proband, calendar, relevant
+count: 1
+InventoryBooking in any order: 6102
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi1_.{14 columns}, inventoryc2_.{8 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  inner join INVENTORY_CATEGORY inventoryc2_ on inventoryi1_.CATEGORY_FK=inventoryc2_.ID
+  where this_.PROBAND_FK=? and inventoryc2_.RELEVANT_FOR_PROBAND_APPOINTMENTS=? and this_.CALENDAR ilike ?
+  -- 1002, true, 'visits'
+
+== findByProbandCalendarInterval: interval, not relevant
+count: 3
+InventoryBooking in any order: 6104 6105 6106
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi1_.{14 columns}, inventoryc2_.{8 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  inner join INVENTORY_CATEGORY inventoryc2_ on inventoryi1_.CATEGORY_FK=inventoryc2_.ID
+  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)) and inventoryc2_.RELEVANT_FOR_PROBAND_APPOINTMENTS=?
+  -- 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, false
+
+== findByProbandTrial: all
+count: 9
+InventoryBooking in any order: 6101 6102 6103 6104 6105 6106 6107 6108 6109
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+
+== findByProbandTrial: proband, relevant for probands, sorted
+count: 1
+InventoryBooking in this order: 6101
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi1_.{14 columns}, inventoryc2_.{8 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  inner join INVENTORY_CATEGORY inventoryc2_ on inventoryi1_.CATEGORY_FK=inventoryc2_.ID
+  where this_.PROBAND_FK=? and inventoryc2_.RELEVANT_FOR_PROBAND_APPOINTMENTS=?
+  order by this_.START asc
+  -- 1001, true
+
+== findByProbandTrial: trial, not relevant for trials, sorted
+count: 1
+InventoryBooking in this order: 6105
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi1_.{14 columns}, inventoryc2_.{8 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  inner join INVENTORY_CATEGORY inventoryc2_ on inventoryi1_.CATEGORY_FK=inventoryc2_.ID
+  where this_.TRIAL_FK=? and inventoryc2_.RELEVANT_FOR_TRIAL_APPOINTMENTS=?
+  order by this_.START asc
+  -- 322, false
+
+== findByProbandTrial: relevant for both, sorted
+count: 5
+InventoryBooking in this order: 6109 6101 6102 6103 6107
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi1_.{14 columns}, inventoryc2_.{8 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  inner join INVENTORY_CATEGORY inventoryc2_ on inventoryi1_.CATEGORY_FK=inventoryc2_.ID
+  where inventoryc2_.RELEVANT_FOR_PROBAND_APPOINTMENTS=? and inventoryc2_.RELEVANT_FOR_TRIAL_APPOINTMENTS=?
+  order by this_.START asc
+  -- true, true
+
+== findByTrial: all
+count: 9
+InventoryBooking in any order: 6101 6102 6103 6104 6105 6106 6107 6108 6109
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+
+== findByTrial: trial, second page by start
+count: 1
+InventoryBooking in this order: 6109
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from INVENTORY_BOOKING this_
+  where this_.TRIAL_FK=?
+  -- 321
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+  where this_.TRIAL_FK=?
+  order by this_.START desc
+  limit ?
+  offset ?
+  -- 321, 1, 1
+
+== findByTrialCalendarInterval: all
+count: 9
+InventoryBooking in any order: 6101 6102 6103 6104 6105 6106 6107 6108 6109
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+
+== findByTrialCalendarInterval: trial, calendar, relevant
+count: 1
+InventoryBooking in any order: 6109
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi1_.{14 columns}, inventoryc2_.{8 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  inner join INVENTORY_CATEGORY inventoryc2_ on inventoryi1_.CATEGORY_FK=inventoryc2_.ID
+  where this_.TRIAL_FK=? and inventoryc2_.RELEVANT_FOR_TRIAL_APPOINTMENTS=? and this_.CALENDAR ilike ?
+  -- 321, true, 'trials'
+
+== findByTrialCalendarInterval: interval, not relevant
+count: 3
+InventoryBooking in any order: 6104 6105 6106
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi1_.{14 columns}, inventoryc2_.{8 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  inner join INVENTORY_CATEGORY inventoryc2_ on inventoryi1_.CATEGORY_FK=inventoryc2_.ID
+  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)) and inventoryc2_.RELEVANT_FOR_TRIAL_APPOINTMENTS=?
+  -- 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, false
+
+== findByTrialDepartmentInterval: all
+count: 4
+InventoryBooking in any order: 6101 6105 6107 6109
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+  where this_.TRIAL_FK is not null
+
+== findByTrialDepartmentInterval: trial, interval, relevant
+count: 2
+InventoryBooking in any order: 6101 6109
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi1_.{14 columns}, inventoryc2_.{8 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  inner join INVENTORY_CATEGORY inventoryc2_ on inventoryi1_.CATEGORY_FK=inventoryc2_.ID
+  where this_.START<? and this_.TRIAL_FK=? and inventoryc2_.RELEVANT_FOR_TRIAL_APPOINTMENTS=?
+  -- 2026-06-13 09:00:00.000, 321, true
+
+== findByTrialDepartmentInterval: trial, other department
+count: 2
+InventoryBooking in any order: 6101 6109
+sql, executed 1x:
+  select this_.{13 columns}
+  from INVENTORY_BOOKING this_
+  where this_.TRIAL_FK=?
+  -- 321
+
+== findByTrialDepartmentInterval: department, not relevant
+count: 1
+InventoryBooking in any order: 6105
+sql, executed 1x:
+  select this_.{13 columns}, inventoryi2_.{14 columns}, inventoryc3_.{8 columns}, inventoryt1_.{32 columns}
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi2_ on this_.INVENTORY_FK=inventoryi2_.ID
+  inner join INVENTORY_CATEGORY inventoryc3_ on inventoryi2_.CATEGORY_FK=inventoryc3_.ID
+  left outer join TRIAL inventoryt1_ on this_.TRIAL_FK=inventoryt1_.ID
+  where inventoryt1_.DEPARTMENT_FK=? and inventoryc3_.RELEVANT_FOR_TRIAL_APPOINTMENTS=?
+  -- 102, false
+
+== findByTrialDepartmentInterval: department, or team member
+count: 4
+InventoryBooking in any order: 6101 6105 6107 6109
+sql, executed 1x:
+  select this_.{7 columns}
+  from USER_PERMISSION_PROFILE this_
+  where this_.USER_FK=? and this_.PROFILE in (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) and this_.ACTIVE=?
+  -- 121, 'TRIAL_DETAIL_ALL_DEPARTMENTS', 'TRIAL_DETAIL_IDENTITY_DEPARTMENT', 'TRIAL_DETAIL_TEAM_MEMBER', 'TRIAL_DETAIL_USER_DEPARTMENT', 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_IDENTITY_DEPARTMENT', 'TRIAL_MASTER_TEAM_MEMBER', 'TRIAL_MASTER_USER_DEPARTMENT', 'TRIAL_SIGNUP', 'TRIAL_VIEW_ALL_DEPARTMENTS', 'TRIAL_VIEW_IDENTITY_DEPARTMENT', 'TRIAL_VIEW_TEAM_MEMBER', 'TRIAL_VIEW_USER_DEPARTMENT', true
+sql, executed 1x:
+  select this_.{13 columns}, inventoryt1_.{32 columns}
+  from INVENTORY_BOOKING this_
+  left outer join TRIAL inventoryt1_ on this_.TRIAL_FK=inventoryt1_.ID
+  where (inventoryt1_.DEPARTMENT_FK=? or exists (select this_.ID as y0_
+  from TEAM_MEMBER this_
+  where this_.STAFF_FK=? and this_.TRIAL_FK=inventoryt1_.ID and this_.ACCESS=?))
+  -- 102, 142, true
+
+== findCalendars: all
+count: 5
+in this order: 'Courses 2' 'courses' 'trials' 'visits' 'visits site B'
+sql, executed 1x:
+  select distinct this_.CALENDAR as y0_
+  from INVENTORY_BOOKING this_
+  where not (this_.CALENDAR=? or this_.CALENDAR is null)
+  order by this_.CALENDAR asc
+  limit ?
+  -- '', 100
+
+== findCalendars: prefix
+count: 2
+in this order: 'visits' 'visits site B'
+sql, executed 1x:
+  select distinct this_.CALENDAR as y0_
+  from INVENTORY_BOOKING this_
+  where this_.CALENDAR ilike ?
+  order by this_.CALENDAR asc
+  limit ?
+  -- 'visits%', 100
+
+== findCalendars: department, limit 2
+count: 2
+in this order: 'courses' 'trials'
+sql, executed 1x:
+  select distinct this_.CALENDAR as y0_
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  where inventoryi1_.DEPARTMENT_FK=? and not (this_.CALENDAR=? or this_.CALENDAR is null)
+  order by this_.CALENDAR asc
+  limit ?
+  -- 101, '', 2
+
+== findCalendars: inventory
+count: 1
+in this order: 'courses'
+sql, executed 1x:
+  select distinct this_.CALENDAR as y0_
+  from INVENTORY_BOOKING this_
+  where this_.INVENTORY_FK=? and not (this_.CALENDAR=? or this_.CALENDAR is null)
+  order by this_.CALENDAR asc
+  limit ?
+  -- 5005, '', 100
+
+== findCalendars: proband, trial
+count: 1
+in this order: 'visits site B'
+sql, executed 1x:
+  select distinct this_.CALENDAR as y0_
+  from INVENTORY_BOOKING this_
+  where this_.PROBAND_FK=? and this_.TRIAL_FK=? and not (this_.CALENDAR=? or this_.CALENDAR is null)
+  order by this_.CALENDAR asc
+  limit ?
+  -- 1005, 322, '', 100
+
+== findCalendars: course
+count: 1
+in this order: 'Courses 2'
+sql, executed 1x:
+  select distinct this_.CALENDAR as y0_
+  from INVENTORY_BOOKING this_
+  where this_.COURSE_FK=? and not (this_.CALENDAR=? or this_.CALENDAR is null)
+  order by this_.CALENDAR asc
+  limit ?
+  -- 834, '', 100
+
+== getCount: all
+value: 9
+sql, executed 1x:
+  select count(*) as y0_
+  from INVENTORY_BOOKING this_
+
+== getCount: inventory, person
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from INVENTORY_BOOKING this_
+  where this_.INVENTORY_FK=? and this_.ON_BEHALF_OF_FK=?
+  -- 6041, 142
+
+== getCount: proband, trial
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INVENTORY_BOOKING this_
+  where this_.PROBAND_FK=? and this_.TRIAL_FK=?
+  -- 1001, 321
+
+== getCount: course
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INVENTORY_BOOKING this_
+  where this_.COURSE_FK=?
+  -- 5003
+
+== getCourseIntervalCount: all
+value: 9
+sql, executed 1x:
+  select count(*) as y0_
+  from INVENTORY_BOOKING this_
+
+== getCourseIntervalCount: course, relevant
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from INVENTORY_BOOKING this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  inner join INVENTORY_CATEGORY inventoryc2_ on inventoryi1_.CATEGORY_FK=inventoryc2_.ID
+  where (((this_.START>=? and this_.START<?) or (this_.STOP>? and this_.STOP<=?)) or (this_.START<=? and this_.STOP>=?)) and this_.COURSE_FK=? and inventoryc2_.RELEVANT_FOR_COURSE_APPOINTMENTS=?
+  -- 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 2026-06-13 09:00:00.000, 2026-06-17 09:00:00.000, 833, true
+
