@@ -155,7 +155,11 @@ final class FinderDataset {
 	}
 
 	private static byte[] hash(SearchHashColumn column, Serializable value) throws Exception {
-		return CryptoUtil.hashForSearch(CryptoUtil.getDepartmentKey(DEPARTMENT_KEY), column, CoreUtil.serialize(value));
+		byte[] hash = CryptoUtil.hashForSearch(CryptoUtil.getDepartmentKey(DEPARTMENT_KEY), column, CoreUtil.serialize(value));
+		if (hash == null) {
+			throw new IllegalStateException("no search hashes (hash_for_search)");
+		}
+		return hash;
 	}
 
 	private static void insertPerson(FinderDatasetWriter db, long id, long departmentId, String firstName, String lastName, String dateOfBirth, long categoryId, long consentId,

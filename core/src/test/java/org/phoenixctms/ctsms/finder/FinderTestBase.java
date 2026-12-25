@@ -60,8 +60,10 @@ public abstract class FinderTestBase implements IHookable {
 
 	private static synchronized ClassPathXmlApplicationContext getContext() throws Exception {
 		if (context == null) {
+			// first the context, the settings (search hashes) come with it:
+			ClassPathXmlApplicationContext newContext = new ClassPathXmlApplicationContext("/applicationContext-finderTest.xml");
 			FinderDatabase.create();
-			context = new ClassPathXmlApplicationContext("/applicationContext-finderTest.xml");
+			context = newContext;
 		}
 		return context;
 	}
@@ -167,19 +169,28 @@ public abstract class FinderTestBase implements IHookable {
 	 * @param name what is special about the arguments
 	 */
 	protected void call(String name, FinderCall call) throws Exception {
-		record(name, call, null);
+		record(name, call, null, null);
 	}
 
 	protected void call(String name, PSFVO psf, PagedFinderCall call) throws Exception {
-		record(name, () -> call.call(psf), psf);
+		record(name, () -> call.call(psf), psf, null);
 	}
 
-	private void record(String name, FinderCall call, PSFVO psf) throws Exception {
+	/**
+	 * A call that has to fail, like today. Any other error of a call fails the test, also when recording.
+	 *
+	 * @param error the class of the root cause
+	 */
+	protected void callFails(String name, Class<? extends Exception> error, FinderCall call) throws Exception {
+		record(name, call, null, error);
+	}
+
+	private void record(String name, FinderCall call, PSFVO psf, Class<? extends Exception> expectedError) throws Exception {
 		TransactionTemplate transaction = new TransactionTemplate(getContext().getBean("transactionManager", PlatformTransactionManager.class));
 		List<String> lines = transaction.execute(status -> {
 			status.setRollbackOnly();
 			try {
-				return getLines(call, psf);
+				return getLines(call, psf, expectedError);
 			} catch (Exception e) {
 				throw new IllegalStateException(finder + ": " + name, e);
 			}
@@ -190,11 +201,11 @@ public abstract class FinderTestBase implements IHookable {
 		}
 	}
 
-	private List<String> getLines(FinderCall call, PSFVO psf) throws Exception {
+	private List<String> getLines(FinderCall call, PSFVO psf, Class<? extends Exception> expectedError) throws Exception {
 		clearCache();
 		PrincipalStore.set(createUserContext());
 		Object result = null;
-		Throwable error = null;
+		RuntimeException error = null;
 		List<SqlRecorder.Execution> executions;
 		SqlRecorder.start();
 		try {
@@ -208,11 +219,17 @@ public abstract class FinderTestBase implements IHookable {
 		boolean sorted = FinderCallFormat.isSorted(executions);
 		ArrayList<String> lines = new ArrayList<String>();
 		if (error != null) {
-			while (error.getCause() != null) {
-				error = error.getCause();
+			Throwable cause = error;
+			while (cause.getCause() != null) {
+				cause = cause.getCause();
 			}
-			// not the text, it changes with the versions of the libraries
-			lines.add("error: " + error.getClass().getSimpleName());
+			if (expectedError == null || !expectedError.isInstance(cause)) {
+				throw error;
+			}
+			// not its text, which changes with the versions of the libraries
+			lines.add("error: " + cause.getClass().getSimpleName());
+		} else if (expectedError != null) {
+			throw new AssertionError(finder + ": no " + expectedError.getSimpleName());
 		} else {
 			lines.addAll(FinderCallFormat.formatResult(result, psf != null ? psf.getRowCount() : null, sorted));
 		}
