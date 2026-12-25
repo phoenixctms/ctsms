@@ -10,6 +10,11 @@ import org.phoenixctms.ctsms.domain.File;
 import org.phoenixctms.ctsms.domain.FileDao;
 import org.phoenixctms.ctsms.enumeration.FileModule;
 import org.phoenixctms.ctsms.enumeration.TextBundle;
+import org.phoenixctms.ctsms.excel.AuditTrailExcelSettingCodes;
+import org.phoenixctms.ctsms.excel.JournalExcelLabelCodes;
+import org.phoenixctms.ctsms.excel.JournalExcelSettingCodes;
+import org.phoenixctms.ctsms.excel.TeamMembersExcelSettingCodes;
+import org.phoenixctms.ctsms.excel.VisitScheduleExcelSettingCodes;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.pdf.CVPDFLabelCodes;
 import org.phoenixctms.ctsms.pdf.CVPDFSettingCodes;
@@ -71,7 +76,7 @@ public class DepartmentSettingsTest {
 
 	@Test
 	public void testBundles() throws Exception {
-		Assert.assertEquals(DepartmentSettings.getEditableBundles().size(), 20);
+		Assert.assertEquals(DepartmentSettings.getEditableBundles().size(), 32);
 		Assert.assertTrue(DepartmentSettings.isLocalized(TextBundle.CV_PDF_LABELS));
 		Assert.assertFalse(DepartmentSettings.isLocalized(TextBundle.CV_PDF_SETTINGS));
 		DepartmentSettingsBundleVO settings = DepartmentSettings.toBundleVO(TextBundle.CV_PDF_SETTINGS);
@@ -121,6 +126,70 @@ public class DepartmentSettingsTest {
 		// the secrets of the installation are not for the texts of a department:
 		assertRefused(TextBundle.CV_PDF_SETTINGS, CVPDFSettingCodes.SIGNATURE_DATE_PATTERN + "=secret:db_password", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
 		assertRefused(TextBundle.ECRF_PDF_SETTINGS, EcrfPDFSettingCodes.DECIMAL_SEPARATOR + "=secret:db_password", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+	}
+
+	@Test
+	public void testExcelBundles() throws Exception {
+		Assert.assertTrue(DepartmentSettings.isLocalized(TextBundle.JOURNAL_EXCEL_LABELS));
+		Assert.assertFalse(DepartmentSettings.isLocalized(TextBundle.JOURNAL_EXCEL_SETTINGS));
+		DepartmentSettingsBundleVO settings = DepartmentSettings.toBundleVO(TextBundle.VISIT_SCHEDULE_EXCEL_SETTINGS);
+		// a workbook has one department, so its settings can be set per department:
+		Assert.assertTrue(settings.getKeys().contains(VisitScheduleExcelSettingCodes.VISIT_PLAN_AUTOSIZE));
+		Assert.assertTrue(settings.getKeys().contains(VisitScheduleExcelSettingCodes.VISIT_PLAN_TEMPLATE_FILE_NAME));
+		// all but the writer class, which is code of the server:
+		Assert.assertFalse(settings.getKeys().contains(VisitScheduleExcelSettingCodes.PAINTER_CLASS));
+		Assert.assertFalse(settings.getKeys().contains(VisitScheduleExcelSettingCodes.PAINTER_SOURCE_FILES));
+		Assert.assertEquals(settings.getFileKeys().size(), 6); // one template per style
+		Assert.assertTrue(settings.getFileKeys().contains(VisitScheduleExcelSettingCodes.PROBAND_APPOINTMENT_SCHEDULE_TEMPLATE_FILE_NAME));
+		// the journals of input fields, criteria and mass mails have no department:
+		settings = DepartmentSettings.toBundleVO(TextBundle.JOURNAL_EXCEL_SETTINGS);
+		Assert.assertTrue(settings.getKeys().contains(JournalExcelSettingCodes.TRIAL_TEMPLATE_FILE_NAME));
+		Assert.assertTrue(settings.getKeys().contains(JournalExcelSettingCodes.DEPARTMENT_TEMPLATE_FILE_NAME));
+		Assert.assertTrue(settings.getFileKeys().contains(JournalExcelSettingCodes.ECRF_TEMPLATE_FILE_NAME));
+		Assert.assertFalse(settings.getKeys().contains(JournalExcelSettingCodes.INPUT_FIELD_TEMPLATE_FILE_NAME));
+		Assert.assertFalse(settings.getFileKeys().contains(JournalExcelSettingCodes.CRITERIA_TEMPLATE_FILE_NAME));
+		Assert.assertFalse(settings.getFileKeys().contains(JournalExcelSettingCodes.MASS_MAIL_TEMPLATE_FILE_NAME));
+		Assert.assertEquals(settings.getFileKeys().size(), 8);
+		DepartmentSettingsBundleVO labels = DepartmentSettings.toBundleVO(TextBundle.JOURNAL_EXCEL_LABELS);
+		Assert.assertTrue(labels.getKeys().contains(JournalExcelLabelCodes.PROBAND_VO_FIELD_COLUMNS));
+		Assert.assertFalse(labels.getKeys().contains(JournalExcelLabelCodes.INPUT_FIELD_VO_FIELD_COLUMNS));
+	}
+
+	@Test
+	public void testExcelSettingsCheck() throws Exception {
+		DepartmentSettings.check(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, TeamMembersExcelSettingCodes.AUTOSIZE + "=false\n" + TeamMembersExcelSettingCodes.PAGE_BREAK_AT_ROW
+				+ "=40\n" + TeamMembersExcelSettingCodes.SCALE_FACTOR + "=null\n" + TeamMembersExcelSettingCodes.HEAD_FORMAT + "=Arial,6,true,LIGHTGRAY,null,null,null,null,true\n"
+				+ TeamMembersExcelSettingCodes.ROW_FORMAT + "=\n" + TeamMembersExcelSettingCodes.TEMPLATE_FILE_NAME + "=", 1l, fileDao);
+		assertRefused(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, TeamMembersExcelSettingCodes.AUTOSIZE + "=yes", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, TeamMembersExcelSettingCodes.PAGE_BREAK_AT_ROW + "=many", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, TeamMembersExcelSettingCodes.HEAD_FORMAT + "=Arial,big,true,LIGHTGRAY,null,null,null,null,true",
+				ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, TeamMembersExcelSettingCodes.HEAD_FORMAT + "=Arial,6,true,NOCOLOUR,null,null,null,null,true",
+				ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, TeamMembersExcelSettingCodes.HEAD_FORMAT + "=Arial,6", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		// rows, columns and scales are not negative:
+		DepartmentSettings.check(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, TeamMembersExcelSettingCodes.ROW_OFFSET_FIRST_PAGE + "=0", 1l, fileDao);
+		assertRefused(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, TeamMembersExcelSettingCodes.ROW_OFFSET_FIRST_PAGE + "=-1", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, TeamMembersExcelSettingCodes.COL_OFFSET + "=-2", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, TeamMembersExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH + "=-1",
+				ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		// the queues of the audit trail are names of eCRF issue queues:
+		DepartmentSettings.check(TextBundle.AUDIT_TRAIL_EXCEL_SETTINGS, AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_QUEUES + "=QUERY,VALIDATION", 1l, fileDao);
+		DepartmentSettings.check(TextBundle.AUDIT_TRAIL_EXCEL_SETTINGS, AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_QUEUES + "=", 1l, fileDao);
+		assertRefused(TextBundle.AUDIT_TRAIL_EXCEL_SETTINGS, AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_QUEUES + "=QUERY,NOT_A_QUEUE",
+				ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, "no_such_setting=1", ServiceExceptionCodes.DEPARTMENT_SETTINGS_UNKNOWN_KEY);
+		assertRefused(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, TeamMembersExcelSettingCodes.PAINTER_CLASS + "=org.phoenixctms.ctsms.excel.MyWriter",
+				ServiceExceptionCodes.DEPARTMENT_SETTINGS_KEY_FILES_ONLY);
+		assertRefused(TextBundle.JOURNAL_EXCEL_SETTINGS, JournalExcelSettingCodes.INPUT_FIELD_TEMPLATE_FILE_NAME + "=", ServiceExceptionCodes.DEPARTMENT_SETTINGS_KEY_FILES_ONLY);
+		assertRefused(TextBundle.JOURNAL_EXCEL_LABELS, JournalExcelLabelCodes.CRITERIA_VO_FIELD_COLUMNS + "=id", ServiceExceptionCodes.DEPARTMENT_SETTINGS_KEY_FILES_ONLY);
+		DepartmentSettings.check(TextBundle.JOURNAL_EXCEL_LABELS, JournalExcelLabelCodes.TRIAL_VO_FIELD_COLUMNS + "=id,title", 1l, fileDao);
+		// neither a file of the server nor one of the department, and the file of another department:
+		assertRefused(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, TeamMembersExcelSettingCodes.TEMPLATE_FILE_NAME + "=/no/such/template.xlsx",
+				ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_FILE);
+		addFile(1l, 2l, "/02 - Excel Templates/", "team.xlsx");
+		assertRefused(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, TeamMembersExcelSettingCodes.TEMPLATE_FILE_NAME + "=file:/02 - Excel Templates/team.xlsx",
+				ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_FILE);
 	}
 
 	@Test

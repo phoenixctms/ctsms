@@ -5554,7 +5554,7 @@ public class TrialServiceImpl
 	 * The changes of the localization texts applied by the eCRF fields of a trial or eCRF, computed from the
 	 * revisions: one row per changed key and eCRF field (and property) that applies it, oldest first.
 	 */
-	private ArrayList<ECRFFieldL10nTextChangeVO> getEcrfFieldL10nTextChanges(Long trialId, Long ecrfId) throws Exception {
+	private ArrayList<ECRFFieldL10nTextChangeVO> getEcrfFieldL10nTextChanges(Long trialId, Long ecrfId, Long settingsDepartmentId) throws Exception {
 		ECRFFieldDao ecrfFieldDao = this.getECRFFieldDao();
 		HashMap<TextBundle, HashMap<String, ArrayList<Object[]>>> scope = new HashMap<TextBundle, HashMap<String, ArrayList<Object[]>>>();
 		Iterator<ECRFField> ecrfFieldsIt = ecrfFieldDao.findByTrialEcrfSeriesJs(trialId, ecrfId, true, null, null, null).iterator();
@@ -5638,7 +5638,7 @@ public class TrialServiceImpl
 							row.setTarget(L10nUtil.createInputFieldL10nTargetVO(Locales.USER, key.getTarget()));
 							row.setBundle(bundleKeys.getKey());
 							row.setLocale(CommonUtil.isEmptyString(revision.getLocale())
-									? L10nUtil.getAuditTrailExcelLabel(Locales.USER, AuditTrailExcelLabelCodes.L10N_TEXT_CHANGES_DEFAULT_LOCALE, ExcelUtil.DEFAULT_LABEL)
+									? L10nUtil.getAuditTrailExcelLabel(Locales.USER, settingsDepartmentId, AuditTrailExcelLabelCodes.L10N_TEXT_CHANGES_DEFAULT_LOCALE, ExcelUtil.DEFAULT_LABEL)
 									: revision.getLocale());
 							row.setL10nKey(change.getKey());
 							row.setOldText(change.getValue().getOldValue());
@@ -5708,9 +5708,11 @@ public class TrialServiceImpl
 			}
 		}
 		boolean passDecryption = CoreUtil.isPassDecryption();
-		ECRFFieldStatusQueue[] queues = Settings.getEcrfFieldStatusQueueList(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_QUEUES, Bundle.AUDIT_TRAIL_EXCEL,
+		// the settings and labels of the trial's department apply:
+		Long settingsDepartmentId = trial != null ? trial.getDepartment().getId() : null;
+		ECRFFieldStatusQueue[] queues = Settings.getEcrfFieldStatusQueueList(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_QUEUES, Bundle.AUDIT_TRAIL_EXCEL, settingsDepartmentId,
 				AuditTrailExcelDefaultSettings.ECRF_FIELD_STATUS_QUEUES).toArray(new ECRFFieldStatusQueue[0]);
-		AuditTrailExcelWriter writer = ExcelWriterFactory.createAuditTrailExcelWriter(!passDecryption, queues);
+		AuditTrailExcelWriter writer = ExcelWriterFactory.createAuditTrailExcelWriter(settingsDepartmentId, !passDecryption, queues);
 		writer.setTrial(trialVO);
 		writer.setListEntry(listEntryVO);
 		writer.setEcrf(ecrfVO);
@@ -5741,7 +5743,7 @@ public class TrialServiceImpl
 			}
 		}
 		writer.setEcrfProgressVOs(ecrfProgressVOs);
-		writer.setL10nTextChangeVOs(getEcrfFieldL10nTextChanges(trial != null ? trial.getId() : null, ecrfId));
+		writer.setL10nTextChangeVOs(getEcrfFieldL10nTextChanges(trial != null ? trial.getId() : null, ecrfId, settingsDepartmentId));
 		ECRFFieldStatusEntryDao ecrfFieldStatusEntryDao = this.getECRFFieldStatusEntryDao();
 		for (int i = 0; i < queues.length; i++) {
 			Collection statusEntries = ecrfFieldStatusEntryDao.getLog(queues[i], trialId, null, probandListEntryId, ecrfId, visitId, repeatIndex, false, true, null);
@@ -5767,7 +5769,9 @@ public class TrialServiceImpl
 		}
 		TrialOutVO trialVO = trialDao.toTrialOutVO(trial);
 		boolean passDecryption = CoreUtil.isPassDecryption();
-		ProbandListExcelWriter writer = ExcelWriterFactory.createProbandListExcelWriter(logLevel, !passDecryption);
+		// the settings and labels of the trial's department apply (departmentId is the filter for the probands):
+		Long settingsDepartmentId = trial.getDepartment().getId();
+		ProbandListExcelWriter writer = ExcelWriterFactory.createProbandListExcelWriter(settingsDepartmentId, logLevel, !passDecryption);
 		writer.setTrial(trialVO);
 		ProbandListEntryDao probandListEntryDao = this.getProbandListEntryDao();
 		Collection probandListEntries = probandListEntryDao.getProbandList(trialId, departmentId, logLevel, false);
@@ -5795,239 +5799,239 @@ public class TrialServiceImpl
 		if (logLevel != null) {
 			switch (logLevel) {
 				case ENROLLMENT:
-					showProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL,
+					showProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_SHOW_PROBAND_LIST_ENTRY_TAGS);
-					showAllProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_ALL_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL,
+					showAllProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_ALL_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_SHOW_ALL_PROBAND_LIST_ENTRY_TAGS);
 					showAllProbandListEntryTagDates = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_ALL_PROBAND_LIST_ENTRY_TAG_DATES,
-							Bundle.PROBAND_LIST_EXCEL, ProbandListExcelDefaultSettings.ENROLLMENT_LOG_SHOW_ALL_PROBAND_LIST_ENTRY_TAG_DATES);
-					showInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_INQUIRIES, Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId, ProbandListExcelDefaultSettings.ENROLLMENT_LOG_SHOW_ALL_PROBAND_LIST_ENTRY_TAG_DATES);
+					showInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_INQUIRIES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_SHOW_INQUIRIES);
-					showAllInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_ALL_INQUIRIES, Bundle.PROBAND_LIST_EXCEL,
+					showAllInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_ALL_INQUIRIES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_SHOW_ALL_INQUIRIES);
-					showAllInquiryDates = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_ALL_INQUIRY_DATES, Bundle.PROBAND_LIST_EXCEL,
+					showAllInquiryDates = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_ALL_INQUIRY_DATES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_SHOW_ALL_INQUIRY_DATES);
-					showAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_ADDRESSES, Bundle.PROBAND_LIST_EXCEL,
+					showAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_ADDRESSES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_SHOW_ADDRESSES);
-					showContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL,
+					showContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_SHOW_CONTACT_DETAILS);
-					showTags = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_TAGS, Bundle.PROBAND_LIST_EXCEL,
+					showTags = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_TAGS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_SHOW_TAGS);
-					showEnrollmentStatusLog = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_ENROLLMENT_STATUS_LOG, Bundle.PROBAND_LIST_EXCEL,
+					showEnrollmentStatusLog = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_ENROLLMENT_STATUS_LOG, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_SHOW_ENROLLMENT_STATUS_LOG);
-					aggregateAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_AGGREGATE_ADDRESSES, Bundle.PROBAND_LIST_EXCEL,
+					aggregateAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_AGGREGATE_ADDRESSES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_AGGREGATE_ADDRESSES);
-					aggregateContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_AGGREGATE_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL,
+					aggregateContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_AGGREGATE_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_AGGREGATE_CONTACT_DETAILS);
-					showICDate = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_IC_DATE, Bundle.PROBAND_LIST_EXCEL,
+					showICDate = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_IC_DATE, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_SHOW_IC_DATE);
-					showICAge = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_IC_AGE, Bundle.PROBAND_LIST_EXCEL,
+					showICAge = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_IC_AGE, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_SHOW_IC_AGE);
-					showScreeningDate = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_SCREENING_DATE, Bundle.PROBAND_LIST_EXCEL,
+					showScreeningDate = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_SCREENING_DATE, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_SHOW_SCREENING_DATE);
-					showScreeningReason = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_SCREENING_REASON, Bundle.PROBAND_LIST_EXCEL,
+					showScreeningReason = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_SCREENING_REASON, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_SHOW_SCREENING_REASON);
-					rowCellFormat = Settings.getExcelCellFormat(ProbandListExcelSettingCodes.ENROLLMENT_LOG_ROW_FORMAT, Bundle.PROBAND_LIST_EXCEL,
+					rowCellFormat = Settings.getExcelCellFormat(ProbandListExcelSettingCodes.ENROLLMENT_LOG_ROW_FORMAT, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_ROW_FORMAT);
 					showVisitScheduleAppointmentsStart = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START,
-							Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START);
 					showVisitScheduleAppointmentsStop = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_VISIT_SCHEDULE_APPOINTMENTS_STOP,
-							Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_SHOW_VISIT_SCHEDULE_APPOINTMENTS_STOP);
 					showVisitScheduleAppointmentsStartStop = Settings.getBoolean(ProbandListExcelSettingCodes.ENROLLMENT_LOG_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP,
-							Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP);
 					visitScheduleAppointmentsInternal = Settings.getBooleanNullable(ProbandListExcelSettingCodes.ENROLLMENT_LOG_VISIT_SCHEDULE_APPOINTMENTS_INTERNAL,
-							Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.ENROLLMENT_LOG_VISIT_SCHEDULE_APPOINTMENTS_INTERNAL);
 					break;
 				case SCREENING:
-					showProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL,
+					showProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_SHOW_PROBAND_LIST_ENTRY_TAGS);
-					showAllProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_ALL_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL,
+					showAllProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_ALL_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_SHOW_ALL_PROBAND_LIST_ENTRY_TAGS);
 					showAllProbandListEntryTagDates = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_ALL_PROBAND_LIST_ENTRY_TAG_DATES,
-							Bundle.PROBAND_LIST_EXCEL, ProbandListExcelDefaultSettings.SCREENING_LOG_SHOW_ALL_PROBAND_LIST_ENTRY_TAG_DATES);
-					showInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_INQUIRIES, Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId, ProbandListExcelDefaultSettings.SCREENING_LOG_SHOW_ALL_PROBAND_LIST_ENTRY_TAG_DATES);
+					showInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_INQUIRIES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_SHOW_INQUIRIES);
-					showAllInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_ALL_INQUIRIES, Bundle.PROBAND_LIST_EXCEL,
+					showAllInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_ALL_INQUIRIES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_SHOW_ALL_INQUIRIES);
-					showAllInquiryDates = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_ALL_INQUIRY_DATES, Bundle.PROBAND_LIST_EXCEL,
+					showAllInquiryDates = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_ALL_INQUIRY_DATES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_SHOW_ALL_INQUIRY_DATES);
-					showAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_ADDRESSES, Bundle.PROBAND_LIST_EXCEL,
+					showAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_ADDRESSES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_SHOW_ADDRESSES);
-					showContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL,
+					showContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_SHOW_CONTACT_DETAILS);
-					showTags = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_TAGS, Bundle.PROBAND_LIST_EXCEL,
+					showTags = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_TAGS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_SHOW_TAGS);
-					showEnrollmentStatusLog = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_ENROLLMENT_STATUS_LOG, Bundle.PROBAND_LIST_EXCEL,
+					showEnrollmentStatusLog = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_ENROLLMENT_STATUS_LOG, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_SHOW_ENROLLMENT_STATUS_LOG);
-					aggregateAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_AGGREGATE_ADDRESSES, Bundle.PROBAND_LIST_EXCEL,
+					aggregateAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_AGGREGATE_ADDRESSES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_AGGREGATE_ADDRESSES);
-					aggregateContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_AGGREGATE_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL,
+					aggregateContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_AGGREGATE_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_AGGREGATE_CONTACT_DETAILS);
-					showICDate = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_IC_DATE, Bundle.PROBAND_LIST_EXCEL,
+					showICDate = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_IC_DATE, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_SHOW_IC_DATE);
-					showICAge = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_IC_AGE, Bundle.PROBAND_LIST_EXCEL,
+					showICAge = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_IC_AGE, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_SHOW_IC_AGE);
-					showScreeningDate = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_SCREENING_DATE, Bundle.PROBAND_LIST_EXCEL,
+					showScreeningDate = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_SCREENING_DATE, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_SHOW_SCREENING_DATE);
-					showScreeningReason = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_SCREENING_REASON, Bundle.PROBAND_LIST_EXCEL,
+					showScreeningReason = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_SCREENING_REASON, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_SHOW_SCREENING_REASON);
-					rowCellFormat = Settings.getExcelCellFormat(ProbandListExcelSettingCodes.SCREENING_LOG_ROW_FORMAT, Bundle.PROBAND_LIST_EXCEL,
+					rowCellFormat = Settings.getExcelCellFormat(ProbandListExcelSettingCodes.SCREENING_LOG_ROW_FORMAT, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_ROW_FORMAT);
 					showVisitScheduleAppointmentsStart = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START,
-							Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START);
 					showVisitScheduleAppointmentsStop = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_VISIT_SCHEDULE_APPOINTMENTS_STOP,
-							Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_SHOW_VISIT_SCHEDULE_APPOINTMENTS_STOP);
 					showVisitScheduleAppointmentsStartStop = Settings.getBoolean(ProbandListExcelSettingCodes.SCREENING_LOG_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP,
-							Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP);
 					visitScheduleAppointmentsInternal = Settings.getBooleanNullable(ProbandListExcelSettingCodes.SCREENING_LOG_VISIT_SCHEDULE_APPOINTMENTS_INTERNAL,
-							Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SCREENING_LOG_VISIT_SCHEDULE_APPOINTMENTS_INTERNAL);
 					break;
 				case PRE_SCREENING:
-					showProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL,
+					showProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_SHOW_PROBAND_LIST_ENTRY_TAGS);
-					showAllProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_ALL_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL,
+					showAllProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_ALL_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_SHOW_ALL_PROBAND_LIST_ENTRY_TAGS);
 					showAllProbandListEntryTagDates = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_ALL_PROBAND_LIST_ENTRY_TAG_DATES,
-							Bundle.PROBAND_LIST_EXCEL, ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_SHOW_ALL_PROBAND_LIST_ENTRY_TAG_DATES);
-					showInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_INQUIRIES, Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId, ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_SHOW_ALL_PROBAND_LIST_ENTRY_TAG_DATES);
+					showInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_INQUIRIES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_SHOW_INQUIRIES);
-					showAllInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_ALL_INQUIRIES, Bundle.PROBAND_LIST_EXCEL,
+					showAllInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_ALL_INQUIRIES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_SHOW_ALL_INQUIRIES);
-					showAllInquiryDates = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_ALL_INQUIRY_DATES, Bundle.PROBAND_LIST_EXCEL,
+					showAllInquiryDates = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_ALL_INQUIRY_DATES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_SHOW_ALL_INQUIRY_DATES);
-					showAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_ADDRESSES, Bundle.PROBAND_LIST_EXCEL,
+					showAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_ADDRESSES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_SHOW_ADDRESSES);
-					showContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL,
+					showContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_SHOW_CONTACT_DETAILS);
-					showTags = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_TAGS, Bundle.PROBAND_LIST_EXCEL,
+					showTags = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_TAGS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_SHOW_TAGS);
-					showEnrollmentStatusLog = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_ENROLLMENT_STATUS_LOG, Bundle.PROBAND_LIST_EXCEL,
+					showEnrollmentStatusLog = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_ENROLLMENT_STATUS_LOG, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_SHOW_ENROLLMENT_STATUS_LOG);
-					aggregateAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_AGGREGATE_ADDRESSES, Bundle.PROBAND_LIST_EXCEL,
+					aggregateAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_AGGREGATE_ADDRESSES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_AGGREGATE_ADDRESSES);
-					aggregateContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_AGGREGATE_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL,
+					aggregateContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_AGGREGATE_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_AGGREGATE_CONTACT_DETAILS);
-					showICDate = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_IC_DATE, Bundle.PROBAND_LIST_EXCEL,
+					showICDate = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_IC_DATE, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_SHOW_IC_DATE);
-					showICAge = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_IC_AGE, Bundle.PROBAND_LIST_EXCEL,
+					showICAge = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_IC_AGE, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_SHOW_IC_AGE);
-					showScreeningDate = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_SCREENING_DATE, Bundle.PROBAND_LIST_EXCEL,
+					showScreeningDate = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_SCREENING_DATE, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_SHOW_SCREENING_DATE);
-					showScreeningReason = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_SCREENING_REASON, Bundle.PROBAND_LIST_EXCEL,
+					showScreeningReason = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_SCREENING_REASON, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_SHOW_SCREENING_REASON);
-					rowCellFormat = Settings.getExcelCellFormat(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_ROW_FORMAT, Bundle.PROBAND_LIST_EXCEL,
+					rowCellFormat = Settings.getExcelCellFormat(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_ROW_FORMAT, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_ROW_FORMAT);
 					showVisitScheduleAppointmentsStart = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START,
-							Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START);
 					showVisitScheduleAppointmentsStop = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_VISIT_SCHEDULE_APPOINTMENTS_STOP,
-							Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_SHOW_VISIT_SCHEDULE_APPOINTMENTS_STOP);
 					showVisitScheduleAppointmentsStartStop = Settings.getBoolean(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP,
-							Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP);
 					visitScheduleAppointmentsInternal = Settings.getBooleanNullable(ProbandListExcelSettingCodes.PRE_SCREENING_LOG_VISIT_SCHEDULE_APPOINTMENTS_INTERNAL,
-							Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PRE_SCREENING_LOG_VISIT_SCHEDULE_APPOINTMENTS_INTERNAL);
 					break;
 				case SICL:
-					showProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL,
+					showProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SICL_SHOW_PROBAND_LIST_ENTRY_TAGS);
-					showAllProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_ALL_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL,
+					showAllProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_ALL_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SICL_SHOW_ALL_PROBAND_LIST_ENTRY_TAGS);
-					showAllProbandListEntryTagDates = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_ALL_PROBAND_LIST_ENTRY_TAG_DATES, Bundle.PROBAND_LIST_EXCEL,
+					showAllProbandListEntryTagDates = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_ALL_PROBAND_LIST_ENTRY_TAG_DATES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SICL_SHOW_ALL_PROBAND_LIST_ENTRY_TAG_DATES);
-					showInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_INQUIRIES, Bundle.PROBAND_LIST_EXCEL,
+					showInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_INQUIRIES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SICL_SHOW_INQUIRIES);
-					showAllInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_ALL_INQUIRIES, Bundle.PROBAND_LIST_EXCEL,
+					showAllInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_ALL_INQUIRIES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SICL_SHOW_ALL_INQUIRIES);
-					showAllInquiryDates = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_ALL_INQUIRY_DATES, Bundle.PROBAND_LIST_EXCEL,
+					showAllInquiryDates = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_ALL_INQUIRY_DATES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SICL_SHOW_ALL_INQUIRY_DATES);
-					showAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_ADDRESSES, Bundle.PROBAND_LIST_EXCEL,
+					showAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_ADDRESSES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SICL_SHOW_ADDRESSES);
-					showContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL,
+					showContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SICL_SHOW_CONTACT_DETAILS);
-					showTags = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_TAGS, Bundle.PROBAND_LIST_EXCEL, ProbandListExcelDefaultSettings.SICL_SHOW_TAGS);
-					showEnrollmentStatusLog = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_ENROLLMENT_STATUS_LOG, Bundle.PROBAND_LIST_EXCEL,
+					showTags = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_TAGS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId, ProbandListExcelDefaultSettings.SICL_SHOW_TAGS);
+					showEnrollmentStatusLog = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_ENROLLMENT_STATUS_LOG, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SICL_SHOW_ENROLLMENT_STATUS_LOG);
-					aggregateAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_AGGREGATE_ADDRESSES, Bundle.PROBAND_LIST_EXCEL,
+					aggregateAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_AGGREGATE_ADDRESSES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SICL_AGGREGATE_ADDRESSES);
-					aggregateContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_AGGREGATE_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL,
+					aggregateContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_AGGREGATE_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SICL_AGGREGATE_CONTACT_DETAILS);
-					showICDate = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_IC_DATE, Bundle.PROBAND_LIST_EXCEL, ProbandListExcelDefaultSettings.SICL_SHOW_IC_DATE);
-					showICAge = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_IC_AGE, Bundle.PROBAND_LIST_EXCEL, ProbandListExcelDefaultSettings.SICL_SHOW_IC_AGE);
-					showScreeningDate = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_SCREENING_DATE, Bundle.PROBAND_LIST_EXCEL,
+					showICDate = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_IC_DATE, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId, ProbandListExcelDefaultSettings.SICL_SHOW_IC_DATE);
+					showICAge = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_IC_AGE, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId, ProbandListExcelDefaultSettings.SICL_SHOW_IC_AGE);
+					showScreeningDate = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_SCREENING_DATE, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SICL_SHOW_SCREENING_DATE);
-					showScreeningReason = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_SCREENING_REASON, Bundle.PROBAND_LIST_EXCEL,
+					showScreeningReason = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_SCREENING_REASON, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SICL_SHOW_SCREENING_REASON);
-					rowCellFormat = Settings.getExcelCellFormat(ProbandListExcelSettingCodes.SICL_ROW_FORMAT, Bundle.PROBAND_LIST_EXCEL,
+					rowCellFormat = Settings.getExcelCellFormat(ProbandListExcelSettingCodes.SICL_ROW_FORMAT, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SICL_ROW_FORMAT);
-					showVisitScheduleAppointmentsStart = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START, Bundle.PROBAND_LIST_EXCEL,
+					showVisitScheduleAppointmentsStart = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SICL_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START);
-					showVisitScheduleAppointmentsStop = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_VISIT_SCHEDULE_APPOINTMENTS_STOP, Bundle.PROBAND_LIST_EXCEL,
+					showVisitScheduleAppointmentsStop = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_VISIT_SCHEDULE_APPOINTMENTS_STOP, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SICL_SHOW_VISIT_SCHEDULE_APPOINTMENTS_STOP);
 					showVisitScheduleAppointmentsStartStop = Settings.getBoolean(ProbandListExcelSettingCodes.SICL_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP,
-							Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SICL_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP);
 					visitScheduleAppointmentsInternal = Settings.getBooleanNullable(ProbandListExcelSettingCodes.SICL_VISIT_SCHEDULE_APPOINTMENTS_INTERNAL,
-							Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.SICL_VISIT_SCHEDULE_APPOINTMENTS_INTERNAL);
 					break;
 				case PROBAND_STATUS:
-					showProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL,
+					showProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_SHOW_PROBAND_LIST_ENTRY_TAGS);
-					showAllProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_ALL_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL,
+					showAllProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_ALL_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_SHOW_ALL_PROBAND_LIST_ENTRY_TAGS);
 					showAllProbandListEntryTagDates = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_ALL_PROBAND_LIST_ENTRY_TAG_DATES,
-							Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_SHOW_ALL_PROBAND_LIST_ENTRY_TAG_DATES);
-					showInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_INQUIRIES, Bundle.PROBAND_LIST_EXCEL,
+					showInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_INQUIRIES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_SHOW_INQUIRIES);
-					showAllInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_ALL_INQUIRIES, Bundle.PROBAND_LIST_EXCEL,
+					showAllInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_ALL_INQUIRIES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_SHOW_ALL_INQUIRIES);
-					showAllInquiryDates = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_ALL_INQUIRY_DATES, Bundle.PROBAND_LIST_EXCEL,
+					showAllInquiryDates = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_ALL_INQUIRY_DATES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_SHOW_ALL_INQUIRY_DATES);
-					showAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_ADDRESSES, Bundle.PROBAND_LIST_EXCEL,
+					showAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_ADDRESSES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_SHOW_ADDRESSES);
-					showContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL,
+					showContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_SHOW_CONTACT_DETAILS);
-					showTags = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_TAGS, Bundle.PROBAND_LIST_EXCEL,
+					showTags = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_TAGS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_SHOW_TAGS);
-					showEnrollmentStatusLog = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_ENROLLMENT_STATUS_LOG, Bundle.PROBAND_LIST_EXCEL,
+					showEnrollmentStatusLog = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_ENROLLMENT_STATUS_LOG, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_SHOW_ENROLLMENT_STATUS_LOG);
-					aggregateAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_AGGREGATE_ADDRESSES, Bundle.PROBAND_LIST_EXCEL,
+					aggregateAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_AGGREGATE_ADDRESSES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_AGGREGATE_ADDRESSES);
-					aggregateContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_AGGREGATE_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL,
+					aggregateContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_AGGREGATE_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_AGGREGATE_CONTACT_DETAILS);
-					showICDate = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_IC_DATE, Bundle.PROBAND_LIST_EXCEL,
+					showICDate = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_IC_DATE, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_SHOW_IC_DATE);
-					showICAge = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_IC_AGE, Bundle.PROBAND_LIST_EXCEL,
+					showICAge = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_IC_AGE, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_SHOW_IC_AGE);
-					showScreeningDate = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_SCREENING_DATE, Bundle.PROBAND_LIST_EXCEL,
+					showScreeningDate = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_SCREENING_DATE, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_SHOW_SCREENING_DATE);
-					showScreeningReason = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_SCREENING_REASON, Bundle.PROBAND_LIST_EXCEL,
+					showScreeningReason = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_SCREENING_REASON, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_SHOW_SCREENING_REASON);
-					rowCellFormat = Settings.getExcelCellFormat(ProbandListExcelSettingCodes.PROBAND_STATUS_ROW_FORMAT, Bundle.PROBAND_LIST_EXCEL,
+					rowCellFormat = Settings.getExcelCellFormat(ProbandListExcelSettingCodes.PROBAND_STATUS_ROW_FORMAT, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_ROW_FORMAT);
 					showVisitScheduleAppointmentsStart = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START,
-							Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START);
 					showVisitScheduleAppointmentsStop = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_VISIT_SCHEDULE_APPOINTMENTS_STOP,
-							Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_SHOW_VISIT_SCHEDULE_APPOINTMENTS_STOP);
 					showVisitScheduleAppointmentsStartStop = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_STATUS_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP,
-							Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP);
 					visitScheduleAppointmentsInternal = Settings.getBooleanNullable(ProbandListExcelSettingCodes.PROBAND_STATUS_VISIT_SCHEDULE_APPOINTMENTS_INTERNAL,
-							Bundle.PROBAND_LIST_EXCEL,
+							Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 							ProbandListExcelDefaultSettings.PROBAND_STATUS_VISIT_SCHEDULE_APPOINTMENTS_INTERNAL);
 					break;
 				default:
@@ -6055,48 +6059,48 @@ public class TrialServiceImpl
 					break;
 			}
 		} else {
-			showProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL,
+			showProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_SHOW_PROBAND_LIST_ENTRY_TAGS);
-			showAllProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_ALL_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL,
+			showAllProbandListEntryTags = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_ALL_PROBAND_LIST_ENTRY_TAGS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_SHOW_ALL_PROBAND_LIST_ENTRY_TAGS);
-			showAllProbandListEntryTagDates = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_ALL_PROBAND_LIST_ENTRY_TAG_DATES, Bundle.PROBAND_LIST_EXCEL,
+			showAllProbandListEntryTagDates = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_ALL_PROBAND_LIST_ENTRY_TAG_DATES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_SHOW_ALL_PROBAND_LIST_ENTRY_TAG_DATES);
-			showInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_INQUIRIES, Bundle.PROBAND_LIST_EXCEL,
+			showInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_INQUIRIES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_SHOW_INQUIRIES);
-			showAllInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_ALL_INQUIRIES, Bundle.PROBAND_LIST_EXCEL,
+			showAllInquiries = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_ALL_INQUIRIES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_SHOW_ALL_INQUIRIES);
-			showAllInquiryDates = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_ALL_INQUIRY_DATES, Bundle.PROBAND_LIST_EXCEL,
+			showAllInquiryDates = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_ALL_INQUIRY_DATES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_SHOW_ALL_INQUIRY_DATES);
-			showAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_ADDRESSES, Bundle.PROBAND_LIST_EXCEL,
+			showAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_ADDRESSES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_SHOW_ADDRESSES);
-			showContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL,
+			showContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_SHOW_CONTACT_DETAILS);
-			showTags = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_TAGS, Bundle.PROBAND_LIST_EXCEL, ProbandListExcelDefaultSettings.PROBAND_LIST_SHOW_TAGS);
-			showEnrollmentStatusLog = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_ENROLLMENT_STATUS_LOG, Bundle.PROBAND_LIST_EXCEL,
+			showTags = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_TAGS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId, ProbandListExcelDefaultSettings.PROBAND_LIST_SHOW_TAGS);
+			showEnrollmentStatusLog = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_ENROLLMENT_STATUS_LOG, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_SHOW_ENROLLMENT_STATUS_LOG);
-			aggregateAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_AGGREGATE_ADDRESSES, Bundle.PROBAND_LIST_EXCEL,
+			aggregateAddresses = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_AGGREGATE_ADDRESSES, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_AGGREGATE_ADDRESSES);
-			aggregateContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_AGGREGATE_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL,
+			aggregateContactDetails = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_AGGREGATE_CONTACT_DETAILS, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_AGGREGATE_CONTACT_DETAILS);
-			showICDate = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_IC_DATE, Bundle.PROBAND_LIST_EXCEL,
+			showICDate = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_IC_DATE, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_SHOW_IC_DATE);
-			showICAge = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_IC_AGE, Bundle.PROBAND_LIST_EXCEL,
+			showICAge = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_IC_AGE, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_SHOW_IC_AGE);
-			showScreeningDate = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_SCREENING_DATE, Bundle.PROBAND_LIST_EXCEL,
+			showScreeningDate = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_SCREENING_DATE, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_SHOW_SCREENING_DATE);
-			showScreeningReason = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_SCREENING_REASON, Bundle.PROBAND_LIST_EXCEL,
+			showScreeningReason = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_SCREENING_REASON, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_SHOW_SCREENING_REASON);
-			rowCellFormat = Settings.getExcelCellFormat(ProbandListExcelSettingCodes.PROBAND_LIST_ROW_FORMAT, Bundle.PROBAND_LIST_EXCEL,
+			rowCellFormat = Settings.getExcelCellFormat(ProbandListExcelSettingCodes.PROBAND_LIST_ROW_FORMAT, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_ROW_FORMAT);
-			showVisitScheduleAppointmentsStart = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START, Bundle.PROBAND_LIST_EXCEL,
+			showVisitScheduleAppointmentsStart = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START);
-			showVisitScheduleAppointmentsStop = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_VISIT_SCHEDULE_APPOINTMENTS_STOP, Bundle.PROBAND_LIST_EXCEL,
+			showVisitScheduleAppointmentsStop = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_VISIT_SCHEDULE_APPOINTMENTS_STOP, Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_SHOW_VISIT_SCHEDULE_APPOINTMENTS_STOP);
 			showVisitScheduleAppointmentsStartStop = Settings.getBoolean(ProbandListExcelSettingCodes.PROBAND_LIST_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP,
-					Bundle.PROBAND_LIST_EXCEL,
+					Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP);
 			visitScheduleAppointmentsInternal = Settings.getBooleanNullable(ProbandListExcelSettingCodes.PROBAND_LIST_VISIT_SCHEDULE_APPOINTMENTS_INTERNAL,
-					Bundle.PROBAND_LIST_EXCEL,
+					Bundle.PROBAND_LIST_EXCEL, settingsDepartmentId,
 					ProbandListExcelDefaultSettings.PROBAND_LIST_VISIT_SCHEDULE_APPOINTMENTS_INTERNAL);
 		}
 		ProbandListEntryTagDao probandListEntryTagDao = this.getProbandListEntryTagDao();
@@ -6141,28 +6145,28 @@ public class TrialServiceImpl
 					+ (showScreeningDate ? 1 : 0)
 					+ (showScreeningReason ? 1 : 0));
 			if (showICDate) {
-				distinctColumnNames.add(ProbandListExcelWriter.getICDateColumnName());
+				distinctColumnNames.add(ProbandListExcelWriter.getICDateColumnName(settingsDepartmentId));
 			}
 			if (showICAge) {
-				distinctColumnNames.add(ProbandListExcelWriter.getICAgeColumnName());
+				distinctColumnNames.add(ProbandListExcelWriter.getICAgeColumnName(settingsDepartmentId));
 			}
 			if (showScreeningDate) {
-				distinctColumnNames.add(ProbandListExcelWriter.getScreeningDateColumnName());
+				distinctColumnNames.add(ProbandListExcelWriter.getScreeningDateColumnName(settingsDepartmentId));
 			}
 			if (showScreeningReason) {
-				distinctColumnNames.add(ProbandListExcelWriter.getScreeningReasonColumnName());
+				distinctColumnNames.add(ProbandListExcelWriter.getScreeningReasonColumnName(settingsDepartmentId));
 			}
 			if (showEnrollmentStatusLog) {
-				distinctColumnNames.add(ProbandListExcelWriter.getEnrollmentStatusLogColumnName());
+				distinctColumnNames.add(ProbandListExcelWriter.getEnrollmentStatusLogColumnName(settingsDepartmentId));
 			}
 			Iterator<ProbandTagVO> probandTagsIt = probandTags.iterator();
 			while (probandTagsIt.hasNext()) {
 				distinctColumnNames.add(probandTagsIt.next().getName());
 			}
 			if (aggregateAddresses) {
-				distinctColumnNames.add(ProbandListExcelWriter.getStreetsColumnName());
-				distinctColumnNames.add(ProbandListExcelWriter.getZipCodesColumnName());
-				distinctColumnNames.add(ProbandListExcelWriter.getCityNamesColumnName());
+				distinctColumnNames.add(ProbandListExcelWriter.getStreetsColumnName(settingsDepartmentId));
+				distinctColumnNames.add(ProbandListExcelWriter.getZipCodesColumnName(settingsDepartmentId));
+				distinctColumnNames.add(ProbandListExcelWriter.getCityNamesColumnName(settingsDepartmentId));
 			} else {
 				Iterator<AddressTypeVO> addressTypesIt = addressTypes.iterator();
 				while (addressTypesIt.hasNext()) {
@@ -6170,8 +6174,8 @@ public class TrialServiceImpl
 				}
 			}
 			if (aggregateContactDetails) {
-				distinctColumnNames.add(ProbandListExcelWriter.getEmailContactDetailsColumnName());
-				distinctColumnNames.add(ProbandListExcelWriter.getPhoneContactDetailsColumnName());
+				distinctColumnNames.add(ProbandListExcelWriter.getEmailContactDetailsColumnName(settingsDepartmentId));
+				distinctColumnNames.add(ProbandListExcelWriter.getPhoneContactDetailsColumnName(settingsDepartmentId));
 			} else {
 				Iterator<ContactDetailTypeVO> contactDetailTypesIt = contactDetailTypes.iterator();
 				while (contactDetailTypesIt.hasNext()) {
@@ -6185,26 +6189,26 @@ public class TrialServiceImpl
 		while (listEntryTagsIt.hasNext()) {
 			ProbandListEntryTagOutVO tagVO = listEntryTagsIt.next();
 			if (showAllProbandListEntryTags || tagVO.isExcelValue()) {
-				distinctColumnNames.add(ProbandListExcelWriter.getProbandListEntryTagColumnName(tagVO));
+				distinctColumnNames.add(ProbandListExcelWriter.getProbandListEntryTagColumnName(settingsDepartmentId, tagVO));
 				if (tagVO.getField().getUnits().size() > 0) {
-					distinctColumnNames.add(ProbandListExcelWriter.getProbandListEntryTagUnitColumnName(tagVO));
+					distinctColumnNames.add(ProbandListExcelWriter.getProbandListEntryTagUnitColumnName(settingsDepartmentId, tagVO));
 				}
 			}
 			if (showAllProbandListEntryTagDates || tagVO.isExcelDate()) {
-				distinctColumnNames.add(ProbandListExcelWriter.getProbandListEntryTagDateColumnName(tagVO));
+				distinctColumnNames.add(ProbandListExcelWriter.getProbandListEntryTagDateColumnName(settingsDepartmentId, tagVO));
 			}
 		}
 		Iterator<VisitScheduleItemOutVO> visitScheduleItemsIt = visitScheduleItems.iterator();
 		while (visitScheduleItemsIt.hasNext()) {
 			VisitScheduleItemOutVO visitScheduleItemVO = visitScheduleItemsIt.next();
 			if (showVisitScheduleAppointmentsStart) {
-				distinctColumnNames.add(ProbandListExcelWriter.getVisitScheduleAppointmentsStartColumnName(visitScheduleItemVO));
+				distinctColumnNames.add(ProbandListExcelWriter.getVisitScheduleAppointmentsStartColumnName(settingsDepartmentId, visitScheduleItemVO));
 			}
 			if (showVisitScheduleAppointmentsStop) {
-				distinctColumnNames.add(ProbandListExcelWriter.getVisitScheduleAppointmentsStopColumnName(visitScheduleItemVO));
+				distinctColumnNames.add(ProbandListExcelWriter.getVisitScheduleAppointmentsStopColumnName(settingsDepartmentId, visitScheduleItemVO));
 			}
 			if (showVisitScheduleAppointmentsStartStop) {
-				distinctColumnNames.add(ProbandListExcelWriter.getVisitScheduleAppointmentsStartStopColumnName(visitScheduleItemVO));
+				distinctColumnNames.add(ProbandListExcelWriter.getVisitScheduleAppointmentsStartStopColumnName(settingsDepartmentId, visitScheduleItemVO));
 			}
 		}
 		Iterator<InquiryOutVO> inquiriesIt = inquiries.iterator();
@@ -6216,13 +6220,13 @@ public class TrialServiceImpl
 				VisitOutVO inquiryVisitVO = inquiryVisitsIt.next();
 				String inquiryVisitKey = ServiceUtil.getInquiryVisitKey(inquiryVO.getId(), inquiryVisitVO != null ? inquiryVisitVO.getId() : null);
 				if (showAllInquiries || inquiryVO.isExcelValue()) {
-					distinctColumnNames.add(ProbandListExcelWriter.getInquiryColumnName(inquiryVO, inquiryVisitVO));
+					distinctColumnNames.add(ProbandListExcelWriter.getInquiryColumnName(settingsDepartmentId, inquiryVO, inquiryVisitVO));
 					if (inquiryVO.getField().getUnits().size() > 0) {
-						distinctColumnNames.add(ProbandListExcelWriter.getInquiryUnitColumnName(inquiryVO, inquiryVisitVO));
+						distinctColumnNames.add(ProbandListExcelWriter.getInquiryUnitColumnName(settingsDepartmentId, inquiryVO, inquiryVisitVO));
 					}
 				}
 				if (showAllInquiryDates || inquiryVO.isExcelDate()) {
-					distinctColumnNames.add(ProbandListExcelWriter.getInquiryDateColumnName(inquiryVO, inquiryVisitVO));
+					distinctColumnNames.add(ProbandListExcelWriter.getInquiryDateColumnName(settingsDepartmentId, inquiryVO, inquiryVisitVO));
 				}
 			}
 		}
@@ -6265,10 +6269,10 @@ public class TrialServiceImpl
 			ServiceUtil.appendDistinctProbandAddressColumnValues(probandAddresses,
 					fieldRow,
 					aggregateAddresses,
-					ProbandListExcelWriter.getStreetsColumnName(),
-					ProbandListExcelWriter.getProvincesColumnName(),
-					ProbandListExcelWriter.getZipCodesColumnName(),
-					ProbandListExcelWriter.getCityNamesColumnName());
+					ProbandListExcelWriter.getStreetsColumnName(settingsDepartmentId),
+					ProbandListExcelWriter.getProvincesColumnName(settingsDepartmentId),
+					ProbandListExcelWriter.getZipCodesColumnName(settingsDepartmentId),
+					ProbandListExcelWriter.getCityNamesColumnName(settingsDepartmentId));
 			Collection probandContactDetails = showContactDetails
 					? probandContactDetailValueDao.findByProband(probandListEntryVO.getProband().getId(), null, false, null, null, null)
 					: new ArrayList<ProbandContactDetailValue>();
@@ -6276,8 +6280,8 @@ public class TrialServiceImpl
 			ServiceUtil.appendDistinctProbandContactColumnValues(probandContactDetails,
 					fieldRow,
 					aggregateContactDetails,
-					ProbandListExcelWriter.getEmailContactDetailsColumnName(),
-					ProbandListExcelWriter.getPhoneContactDetailsColumnName());
+					ProbandListExcelWriter.getEmailContactDetailsColumnName(settingsDepartmentId),
+					ProbandListExcelWriter.getPhoneContactDetailsColumnName(settingsDepartmentId));
 			HashMap<Long, ProbandListEntryTagValue> listEntryTagValueMap;
 			if (showProbandListEntryTags) {
 				Collection<ProbandListEntryTagValue> listEntryTagValues = probandListEntryTagValueDao.findByListEntryListEntryTag(probandListEntryVO.getId(), null);
@@ -6357,15 +6361,15 @@ public class TrialServiceImpl
 							}
 						}
 					}
-					fieldKey = ProbandListExcelWriter.getProbandListEntryTagColumnName(listEntryTagVO);
+					fieldKey = ProbandListExcelWriter.getProbandListEntryTagColumnName(settingsDepartmentId, listEntryTagVO);
 					fieldRow.put(fieldKey, fieldValue);
 					if (listEntryTagVO.getField().getUnits().size() > 0) {
-						fieldRow.put(ProbandListExcelWriter.getProbandListEntryTagUnitColumnName(listEntryTagVO),
+						fieldRow.put(ProbandListExcelWriter.getProbandListEntryTagUnitColumnName(settingsDepartmentId, listEntryTagVO),
 								fieldValue != null && listEntryTagValueVO.getUnit() != null ? listEntryTagValueVO.getUnit().getName() : null);
 					}
 				}
 				if (showAllProbandListEntryTagDates || listEntryTagVO.isExcelDate()) {
-					fieldKey = ProbandListExcelWriter.getProbandListEntryTagDateColumnName(listEntryTagVO);
+					fieldKey = ProbandListExcelWriter.getProbandListEntryTagDateColumnName(settingsDepartmentId, listEntryTagVO);
 					Date date = listEntryTagValueVO.getModifiedTimestamp();
 					if (rowCellFormat != null && rowCellFormat.isDateTimeUserTimezone()) {
 						date = DateCalc.convertTimezone(date, TimeZone.getDefault(), CoreUtil.getUserContext().getTimeZone());
@@ -6395,7 +6399,7 @@ public class TrialServiceImpl
 				Long listEntryProbandId = probandListEntryVO.getProband().getId();
 				Long visitScheduleItemId = visitScheduleItemVO.getId();
 				if (showVisitScheduleAppointmentsStart) {
-					fieldKey = ProbandListExcelWriter.getVisitScheduleAppointmentsStartColumnName(visitScheduleItemVO);
+					fieldKey = ProbandListExcelWriter.getVisitScheduleAppointmentsStartColumnName(settingsDepartmentId, visitScheduleItemVO);
 					if (visitScheduleAppointment != null) {
 						fieldRow.put(fieldKey, visitScheduleAppointment.getStart());
 						Color cellColor = ProbandListExcelWriter.getVisitScheduleAppointmentRecentStatusColor(probandListStatusEntryDao, listEntryTrialId, listEntryProbandId,
@@ -6406,7 +6410,7 @@ public class TrialServiceImpl
 					}
 				}
 				if (showVisitScheduleAppointmentsStop) {
-					fieldKey = ProbandListExcelWriter.getVisitScheduleAppointmentsStopColumnName(visitScheduleItemVO);
+					fieldKey = ProbandListExcelWriter.getVisitScheduleAppointmentsStopColumnName(settingsDepartmentId, visitScheduleItemVO);
 					if (visitScheduleAppointment != null) {
 						fieldRow.put(fieldKey, visitScheduleAppointment.getStop());
 						Color cellColor = ProbandListExcelWriter.getVisitScheduleAppointmentRecentStatusColor(probandListStatusEntryDao, listEntryTrialId, listEntryProbandId,
@@ -6417,8 +6421,8 @@ public class TrialServiceImpl
 					}
 				}
 				if (showVisitScheduleAppointmentsStartStop) {
-					fieldKey = ProbandListExcelWriter.getVisitScheduleAppointmentsStartStopColumnName(visitScheduleItemVO);
-					fieldRow.put(fieldKey, ProbandListExcelWriter.getVisitScheduleAppointmentValue(visitScheduleItemDao.toVisitScheduleItemOutVO(visitScheduleAppointment)));
+					fieldKey = ProbandListExcelWriter.getVisitScheduleAppointmentsStartStopColumnName(settingsDepartmentId, visitScheduleItemVO);
+					fieldRow.put(fieldKey, ProbandListExcelWriter.getVisitScheduleAppointmentValue(settingsDepartmentId, visitScheduleItemDao.toVisitScheduleItemOutVO(visitScheduleAppointment)));
 					if (visitScheduleAppointment != null) {
 						Color cellColor = ProbandListExcelWriter.getVisitScheduleAppointmentRecentStatusColor(probandListStatusEntryDao, listEntryTrialId, listEntryProbandId,
 								visitScheduleItemId, visitScheduleAppointment.getStop());
@@ -6514,15 +6518,15 @@ public class TrialServiceImpl
 								}
 							}
 						}
-						fieldKey = ProbandListExcelWriter.getInquiryColumnName(inquiryVO, inquiryVisitVO);
+						fieldKey = ProbandListExcelWriter.getInquiryColumnName(settingsDepartmentId, inquiryVO, inquiryVisitVO);
 						fieldRow.put(fieldKey, fieldValue);
 						if (inquiryVO.getField().getUnits().size() > 0) {
-							fieldRow.put(ProbandListExcelWriter.getInquiryUnitColumnName(inquiryVO, inquiryVisitVO),
+							fieldRow.put(ProbandListExcelWriter.getInquiryUnitColumnName(settingsDepartmentId, inquiryVO, inquiryVisitVO),
 									fieldValue != null && inquiryValueVO.getUnit() != null ? inquiryValueVO.getUnit().getName() : null);
 						}
 					}
 					if (showAllInquiryDates || inquiryVO.isExcelDate()) {
-						fieldKey = ProbandListExcelWriter.getInquiryDateColumnName(inquiryVO, inquiryVisitVO);
+						fieldKey = ProbandListExcelWriter.getInquiryDateColumnName(settingsDepartmentId, inquiryVO, inquiryVisitVO);
 						Date date = inquiryValueVO.getModifiedTimestamp();
 						if (rowCellFormat != null && rowCellFormat.isDateTimeUserTimezone()) {
 							date = DateCalc.convertTimezone(date, TimeZone.getDefault(), CoreUtil.getUserContext().getTimeZone());
@@ -6544,7 +6548,7 @@ public class TrialServiceImpl
 				Iterator<ProbandListStatusEntryOutVO> statusEntryVOsIt = statusEntryVOs.iterator();
 				while (statusEntryVOsIt.hasNext()) {
 					ProbandListStatusEntryOutVO statusEntryVO = statusEntryVOsIt.next();
-					statusLog.append(ProbandListExcelWriter.getEnrollmentStatusLogValue(statusEntryVO));
+					statusLog.append(ProbandListExcelWriter.getEnrollmentStatusLogValue(settingsDepartmentId, statusEntryVO));
 					if (statusEntryVOsIt.hasNext()) {
 						statusLog.append(ExcelUtil.EXCEL_LINE_BREAK);
 					}
@@ -6558,19 +6562,19 @@ public class TrialServiceImpl
 					}
 				}
 				if (showEnrollmentStatusLog) {
-					fieldRow.put(ProbandListExcelWriter.getEnrollmentStatusLogColumnName(), statusLog.toString());
+					fieldRow.put(ProbandListExcelWriter.getEnrollmentStatusLogColumnName(settingsDepartmentId), statusLog.toString());
 				}
 				if (showICAge) {
-					fieldRow.put(ProbandListExcelWriter.getICAgeColumnName(), iCAge);
+					fieldRow.put(ProbandListExcelWriter.getICAgeColumnName(settingsDepartmentId), iCAge);
 				}
 				if (showICDate) {
-					fieldRow.put(ProbandListExcelWriter.getICDateColumnName(), iCDate);
+					fieldRow.put(ProbandListExcelWriter.getICDateColumnName(settingsDepartmentId), iCDate);
 				}
 				if (showScreeningDate) {
-					fieldRow.put(ProbandListExcelWriter.getScreeningDateColumnName(), screeningDate);
+					fieldRow.put(ProbandListExcelWriter.getScreeningDateColumnName(settingsDepartmentId), screeningDate);
 				}
 				if (showScreeningReason) {
-					fieldRow.put(ProbandListExcelWriter.getScreeningReasonColumnName(), screeningReason);
+					fieldRow.put(ProbandListExcelWriter.getScreeningReasonColumnName(settingsDepartmentId), screeningReason);
 				}
 			}
 			VOs.add(probandListEntryVO);
@@ -6620,18 +6624,21 @@ public class TrialServiceImpl
 		TrialDao trialDao = this.getTrialDao();
 		Trial trial = CheckIDUtil.checkTrialId(trialId, trialDao);
 		TrialOutVO trialVO = trialDao.toTrialOutVO(trial);
-		TeamMembersExcelWriter writer = ExcelWriterFactory.createTeamMembersExcelWriter(!CoreUtil.isPassDecryption(), TeamMembersExcelWriter.Styles.TEAM_MEMBERS);
+		// the settings and labels of the trial's department apply:
+		Long settingsDepartmentId = trial.getDepartment().getId();
+		TeamMembersExcelWriter writer = ExcelWriterFactory.createTeamMembersExcelWriter(settingsDepartmentId, !CoreUtil.isPassDecryption(),
+				TeamMembersExcelWriter.Styles.TEAM_MEMBERS);
 		writer.setTrial(trialVO);
 		Collection<TeamMember> members = trial.getMembers();
-		boolean showAddresses = Settings.getBoolean(TeamMembersExcelSettingCodes.SHOW_ADDRESSES, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.SHOW_ADDRESSES);
-		boolean showContactDetails = Settings.getBoolean(TeamMembersExcelSettingCodes.SHOW_CONTACT_DETAILS, Bundle.TEAM_MEMBERS_EXCEL,
+		boolean showAddresses = Settings.getBoolean(TeamMembersExcelSettingCodes.SHOW_ADDRESSES, Bundle.TEAM_MEMBERS_EXCEL, settingsDepartmentId, TeamMembersExcelDefaultSettings.SHOW_ADDRESSES);
+		boolean showContactDetails = Settings.getBoolean(TeamMembersExcelSettingCodes.SHOW_CONTACT_DETAILS, Bundle.TEAM_MEMBERS_EXCEL, settingsDepartmentId,
 				TeamMembersExcelDefaultSettings.SHOW_CONTACT_DETAILS);
-		boolean showCvAddressBlock = Settings.getBoolean(TeamMembersExcelSettingCodes.SHOW_CV_ADDRESS_BLOCK, Bundle.TEAM_MEMBERS_EXCEL,
+		boolean showCvAddressBlock = Settings.getBoolean(TeamMembersExcelSettingCodes.SHOW_CV_ADDRESS_BLOCK, Bundle.TEAM_MEMBERS_EXCEL, settingsDepartmentId,
 				TeamMembersExcelDefaultSettings.SHOW_CV_ADDRESS_BLOCK);
-		boolean showTags = Settings.getBoolean(TeamMembersExcelSettingCodes.SHOW_TAGS, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.SHOW_TAGS);
-		boolean aggregateAddresses = Settings.getBoolean(TeamMembersExcelSettingCodes.AGGREGATE_ADDRESSES, Bundle.TEAM_MEMBERS_EXCEL,
+		boolean showTags = Settings.getBoolean(TeamMembersExcelSettingCodes.SHOW_TAGS, Bundle.TEAM_MEMBERS_EXCEL, settingsDepartmentId, TeamMembersExcelDefaultSettings.SHOW_TAGS);
+		boolean aggregateAddresses = Settings.getBoolean(TeamMembersExcelSettingCodes.AGGREGATE_ADDRESSES, Bundle.TEAM_MEMBERS_EXCEL, settingsDepartmentId,
 				TeamMembersExcelDefaultSettings.AGGREGATE_ADDRESSES);
-		boolean aggregateContactDetails = Settings.getBoolean(TeamMembersExcelSettingCodes.AGGREGATE_CONTACT_DETAILS, Bundle.TEAM_MEMBERS_EXCEL,
+		boolean aggregateContactDetails = Settings.getBoolean(TeamMembersExcelSettingCodes.AGGREGATE_CONTACT_DETAILS, Bundle.TEAM_MEMBERS_EXCEL, settingsDepartmentId,
 				TeamMembersExcelDefaultSettings.AGGREGATE_CONTACT_DETAILS);
 		StaffTagDao staffTagDao = this.getStaffTagDao();
 		Collection staffTags = showTags ? staffTagDao.findByPersonOrganisationIdExcelTrainingRecord(null, null, null, true, null) : new ArrayList();
@@ -6648,16 +6655,16 @@ public class TrialServiceImpl
 						+ (aggregateAddresses ? 3 : addressTypes.size())
 						+ (aggregateContactDetails ? 2 : contactDetailTypes.size()));
 		if (showCvAddressBlock) {
-			distinctColumnNames.add(TeamMembersExcelWriter.getCvAddressBlockColumnName());
+			distinctColumnNames.add(TeamMembersExcelWriter.getCvAddressBlockColumnName(settingsDepartmentId));
 		}
 		Iterator<StaffTagVO> staffTagsIt = staffTags.iterator();
 		while (staffTagsIt.hasNext()) {
 			distinctColumnNames.add(staffTagsIt.next().getName());
 		}
 		if (aggregateAddresses) {
-			distinctColumnNames.add(TeamMembersExcelWriter.getStreetsColumnName());
-			distinctColumnNames.add(TeamMembersExcelWriter.getZipCodesColumnName());
-			distinctColumnNames.add(TeamMembersExcelWriter.getCityNamesColumnName());
+			distinctColumnNames.add(TeamMembersExcelWriter.getStreetsColumnName(settingsDepartmentId));
+			distinctColumnNames.add(TeamMembersExcelWriter.getZipCodesColumnName(settingsDepartmentId));
+			distinctColumnNames.add(TeamMembersExcelWriter.getCityNamesColumnName(settingsDepartmentId));
 		} else {
 			Iterator<AddressTypeVO> addressTypesIt = addressTypes.iterator();
 			while (addressTypesIt.hasNext()) {
@@ -6665,8 +6672,8 @@ public class TrialServiceImpl
 			}
 		}
 		if (aggregateContactDetails) {
-			distinctColumnNames.add(TeamMembersExcelWriter.getEmailContactDetailsColumnName());
-			distinctColumnNames.add(TeamMembersExcelWriter.getPhoneContactDetailsColumnName());
+			distinctColumnNames.add(TeamMembersExcelWriter.getEmailContactDetailsColumnName(settingsDepartmentId));
+			distinctColumnNames.add(TeamMembersExcelWriter.getPhoneContactDetailsColumnName(settingsDepartmentId));
 		} else {
 			Iterator<ContactDetailTypeVO> contactDetailTypesIt = contactDetailTypes.iterator();
 			while (contactDetailTypesIt.hasNext()) {
@@ -6687,8 +6694,8 @@ public class TrialServiceImpl
 			HashMap<String, Object> fieldRow = new HashMap<String, Object>(distinctColumnNames.size());
 			String fieldKey;
 			if (showCvAddressBlock) {
-				fieldKey = TeamMembersExcelWriter.getCvAddressBlockColumnName();
-				StaffOutVO staffVO = staffDao.toStaffOutVO(member.getStaff(), Settings.getInt(TeamMembersExcelSettingCodes.GRAPH_MAX_STAFF_INSTANCES, Bundle.TEAM_MEMBERS_EXCEL,
+				fieldKey = TeamMembersExcelWriter.getCvAddressBlockColumnName(settingsDepartmentId);
+				StaffOutVO staffVO = staffDao.toStaffOutVO(member.getStaff(), Settings.getInt(TeamMembersExcelSettingCodes.GRAPH_MAX_STAFF_INSTANCES, Bundle.TEAM_MEMBERS_EXCEL, settingsDepartmentId,
 						TeamMembersExcelDefaultSettings.GRAPH_MAX_STAFF_INSTANCES));
 				fieldRow.put(fieldKey, ServiceUtil.getCvAddressBlock(staffVO, ExcelUtil.EXCEL_LINE_BREAK, staffAddressDao));
 			}
@@ -6717,7 +6724,7 @@ public class TrialServiceImpl
 				StaffAddressOutVO addressOutVO = addressesIt.next();
 				StringBuilder fieldValue;
 				if (aggregateAddresses) {
-					fieldKey = TeamMembersExcelWriter.getStreetsColumnName();
+					fieldKey = TeamMembersExcelWriter.getStreetsColumnName(settingsDepartmentId);
 					if (fieldRow.containsKey(fieldKey)) {
 						fieldValue = new StringBuilder((String) fieldRow.get(fieldKey));
 					} else {
@@ -6729,7 +6736,7 @@ public class TrialServiceImpl
 					fieldValue.append(CommonUtil.getStreetString(addressOutVO.getStreetName(), addressOutVO.getHouseNumber(), addressOutVO.getEntrance(),
 							addressOutVO.getDoorNumber()));
 					fieldRow.put(fieldKey, fieldValue.toString());
-					fieldKey = TeamMembersExcelWriter.getProvincesColumnName();
+					fieldKey = TeamMembersExcelWriter.getProvincesColumnName(settingsDepartmentId);
 					if (fieldRow.containsKey(fieldKey)) {
 						fieldValue = new StringBuilder((String) fieldRow.get(fieldKey));
 					} else {
@@ -6739,7 +6746,7 @@ public class TrialServiceImpl
 						fieldValue.append(ExcelUtil.EXCEL_LINE_BREAK);
 					}
 					fieldValue.append(addressOutVO.getProvince());
-					fieldKey = TeamMembersExcelWriter.getZipCodesColumnName();
+					fieldKey = TeamMembersExcelWriter.getZipCodesColumnName(settingsDepartmentId);
 					if (fieldRow.containsKey(fieldKey)) {
 						fieldValue = new StringBuilder((String) fieldRow.get(fieldKey));
 					} else {
@@ -6750,7 +6757,7 @@ public class TrialServiceImpl
 					}
 					fieldValue.append(addressOutVO.getZipCode());
 					fieldRow.put(fieldKey, fieldValue.toString());
-					fieldKey = TeamMembersExcelWriter.getCityNamesColumnName();
+					fieldKey = TeamMembersExcelWriter.getCityNamesColumnName(settingsDepartmentId);
 					if (fieldRow.containsKey(fieldKey)) {
 						fieldValue = new StringBuilder((String) fieldRow.get(fieldKey));
 					} else {
@@ -6784,9 +6791,9 @@ public class TrialServiceImpl
 				StringBuilder fieldValue;
 				if (aggregateContactDetails) {
 					if (contactDetailOutVO.getType().isEmail()) {
-						fieldKey = TeamMembersExcelWriter.getEmailContactDetailsColumnName();
+						fieldKey = TeamMembersExcelWriter.getEmailContactDetailsColumnName(settingsDepartmentId);
 					} else if (contactDetailOutVO.getType().isPhone()) {
-						fieldKey = TeamMembersExcelWriter.getPhoneContactDetailsColumnName();
+						fieldKey = TeamMembersExcelWriter.getPhoneContactDetailsColumnName(settingsDepartmentId);
 					} else {
 						continue;
 					}
@@ -6833,7 +6840,10 @@ public class TrialServiceImpl
 		TrialDao trialDao = this.getTrialDao();
 		Trial trial = CheckIDUtil.checkTrialId(trialId, trialDao);
 		TrialOutVO trialVO = trialDao.toTrialOutVO(trial);
-		TeamMembersExcelWriter writer = ExcelWriterFactory.createTeamMembersExcelWriter(!CoreUtil.isPassDecryption(), TeamMembersExcelWriter.Styles.ACCOUNTS);
+		// the settings and labels of the trial's department apply:
+		Long settingsDepartmentId = trial.getDepartment().getId();
+		TeamMembersExcelWriter writer = ExcelWriterFactory.createTeamMembersExcelWriter(settingsDepartmentId, !CoreUtil.isPassDecryption(),
+				TeamMembersExcelWriter.Styles.ACCOUNTS);
 		writer.setTrial(trialVO);
 		TeamMemberDao teamMemberDao = this.getTeamMemberDao();
 		Collection<TeamMember> members = trial.getMembers();

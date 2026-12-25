@@ -14,18 +14,22 @@ import org.phoenixctms.ctsms.util.Compile;
 import org.phoenixctms.ctsms.util.Settings;
 import org.phoenixctms.ctsms.util.Settings.Bundle;
 
+/**
+ * The writers of the exports. A writer gets the department whose settings and labels apply (null for those of the files).
+ * The writer class itself (painter_class) is a setting of the files only.
+ */
 public final class ExcelWriterFactory {
 
-	public static AuditTrailExcelWriter createAuditTrailExcelWriter(boolean omitFields, ECRFFieldStatusQueue... queues) throws InstantiationException, IllegalAccessException,
+	public static AuditTrailExcelWriter createAuditTrailExcelWriter(Long departmentId, boolean omitFields, ECRFFieldStatusQueue... queues) throws InstantiationException, IllegalAccessException,
 			ClassNotFoundException, NoSuchMethodException, SecurityException, IllegalArgumentException, InvocationTargetException {
 		String className = Settings.getString(AuditTrailExcelSettingCodes.PAINTER_CLASS, Bundle.AUDIT_TRAIL_EXCEL, AuditTrailExcelDefaultSettings.PAINTER_CLASS);
 		if (CommonUtil.isEmptyString(className)) {
-			return new AuditTrailExcelWriter(omitFields, queues);
+			return new AuditTrailExcelWriter(departmentId, omitFields, queues);
 		} else {
 			Constructor<?> ctor = Compile.loadClass(className,
 					Settings.getStringList(AuditTrailExcelSettingCodes.PAINTER_SOURCE_FILES, Bundle.AUDIT_TRAIL_EXCEL, AuditTrailExcelDefaultSettings.PAINTER_SOURCE_FILES))
-					.getDeclaredConstructor(java.lang.Boolean.TYPE, ECRFFieldStatusQueue[].class);
-			return (AuditTrailExcelWriter) ctor.newInstance(omitFields, queues);
+					.getDeclaredConstructor(Long.class, java.lang.Boolean.TYPE, ECRFFieldStatusQueue[].class);
+			return (AuditTrailExcelWriter) ctor.newInstance(departmentId, omitFields, queues);
 		}
 	}
 
@@ -44,43 +48,43 @@ public final class ExcelWriterFactory {
 		}
 	}
 
-	public static JournalExcelWriter createJournalExcelWriter(JournalModule module, boolean omitFields) throws InstantiationException, IllegalAccessException,
+	public static JournalExcelWriter createJournalExcelWriter(Long departmentId, JournalModule module, boolean omitFields) throws InstantiationException, IllegalAccessException,
 			ClassNotFoundException, NoSuchMethodException, SecurityException, IllegalArgumentException, InvocationTargetException {
 		String className = Settings.getString(JournalExcelSettingCodes.PAINTER_CLASS, Bundle.JOURNAL_EXCEL, JournalExcelDefaultSettings.PAINTER_CLASS);
 		if (CommonUtil.isEmptyString(className)) {
-			return new JournalExcelWriter(module, omitFields);
+			return new JournalExcelWriter(departmentId, module, omitFields);
 		} else {
 			Constructor<?> ctor = Compile.loadClass(className,
 					Settings.getStringList(JournalExcelSettingCodes.PAINTER_SOURCE_FILES, Bundle.JOURNAL_EXCEL, JournalExcelDefaultSettings.PAINTER_SOURCE_FILES))
-					.getDeclaredConstructor(JournalModule.class, java.lang.Boolean.TYPE);
-			return (JournalExcelWriter) ctor.newInstance(module, omitFields);
+					.getDeclaredConstructor(Long.class, JournalModule.class, java.lang.Boolean.TYPE);
+			return (JournalExcelWriter) ctor.newInstance(departmentId, module, omitFields);
 		}
 	}
 
-	public static ProbandListExcelWriter createProbandListExcelWriter(ProbandListStatusLogLevel logLevel, boolean omitFields) throws InstantiationException, IllegalAccessException,
+	public static ProbandListExcelWriter createProbandListExcelWriter(Long departmentId, ProbandListStatusLogLevel logLevel, boolean omitFields) throws InstantiationException, IllegalAccessException,
 			ClassNotFoundException, NoSuchMethodException, SecurityException, IllegalArgumentException, InvocationTargetException {
 		String className = Settings.getString(ProbandListExcelSettingCodes.PAINTER_CLASS, Bundle.PROBAND_LIST_EXCEL, ProbandListExcelDefaultSettings.PAINTER_CLASS);
 		if (CommonUtil.isEmptyString(className)) {
-			return new ProbandListExcelWriter(logLevel, omitFields);
+			return new ProbandListExcelWriter(departmentId, logLevel, omitFields);
 		} else {
 			Constructor<?> ctor = Compile.loadClass(className,
 					Settings.getStringList(ProbandListExcelSettingCodes.PAINTER_SOURCE_FILES, Bundle.PROBAND_LIST_EXCEL, ProbandListExcelDefaultSettings.PAINTER_SOURCE_FILES))
-					.getDeclaredConstructor(ProbandListStatusLogLevel.class, java.lang.Boolean.TYPE);
-			return (ProbandListExcelWriter) ctor.newInstance(logLevel, omitFields);
+					.getDeclaredConstructor(Long.class, ProbandListStatusLogLevel.class, java.lang.Boolean.TYPE);
+			return (ProbandListExcelWriter) ctor.newInstance(departmentId, logLevel, omitFields);
 		}
 	}
 
-	public static ReimbursementsExcelWriter createReimbursementsExcelWriter(boolean omitFields, PaymentMethod method) throws InstantiationException, IllegalAccessException,
+	public static ReimbursementsExcelWriter createReimbursementsExcelWriter(Long departmentId, boolean omitFields, PaymentMethod method) throws InstantiationException, IllegalAccessException,
 			ClassNotFoundException, NoSuchMethodException, SecurityException, IllegalArgumentException, InvocationTargetException {
 		String className = Settings.getString(ReimbursementsExcelSettingCodes.PAINTER_CLASS, Bundle.REIMBURSEMENTS_EXCEL, ReimbursementsExcelDefaultSettings.PAINTER_CLASS);
 		if (CommonUtil.isEmptyString(className)) {
-			return new ReimbursementsExcelWriter(omitFields, method);
+			return new ReimbursementsExcelWriter(departmentId, omitFields, method);
 		} else {
 			Constructor<?> ctor = Compile.loadClass(className,
 					Settings.getStringList(ReimbursementsExcelSettingCodes.PAINTER_SOURCE_FILES, Bundle.REIMBURSEMENTS_EXCEL,
 							ReimbursementsExcelDefaultSettings.PAINTER_SOURCE_FILES))
-					.getDeclaredConstructor(java.lang.Boolean.TYPE, PaymentMethod.class);
-			return (ReimbursementsExcelWriter) ctor.newInstance(omitFields, method);
+					.getDeclaredConstructor(Long.class, java.lang.Boolean.TYPE, PaymentMethod.class);
+			return (ReimbursementsExcelWriter) ctor.newInstance(departmentId, omitFields, method);
 		}
 	}
 
@@ -97,30 +101,30 @@ public final class ExcelWriterFactory {
 		}
 	}
 
-	public static TeamMembersExcelWriter createTeamMembersExcelWriter(boolean omitFields, TeamMembersExcelWriter.Styles style) throws InstantiationException, IllegalAccessException, ClassNotFoundException,
+	public static TeamMembersExcelWriter createTeamMembersExcelWriter(Long departmentId, boolean omitFields, TeamMembersExcelWriter.Styles style) throws InstantiationException, IllegalAccessException, ClassNotFoundException,
 			NoSuchMethodException, SecurityException, IllegalArgumentException, InvocationTargetException {
 		String className = Settings.getString(TeamMembersExcelSettingCodes.PAINTER_CLASS, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.PAINTER_CLASS);
 		if (CommonUtil.isEmptyString(className)) {
-			return new TeamMembersExcelWriter(omitFields, style);
+			return new TeamMembersExcelWriter(departmentId, omitFields, style);
 		} else {
 			Constructor<?> ctor = Compile.loadClass(className,
 					Settings.getStringList(TeamMembersExcelSettingCodes.PAINTER_SOURCE_FILES, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.PAINTER_SOURCE_FILES))
-					.getDeclaredConstructor(java.lang.Boolean.TYPE, TeamMembersExcelWriter.Styles.class);
-			return (TeamMembersExcelWriter) ctor.newInstance(omitFields, style);
+					.getDeclaredConstructor(Long.class, java.lang.Boolean.TYPE, TeamMembersExcelWriter.Styles.class);
+			return (TeamMembersExcelWriter) ctor.newInstance(departmentId, omitFields, style);
 		}
 	}
 
-	public static VisitScheduleExcelWriter createVisitScheduleExcelWriter(boolean omitFields, Styles style) throws InstantiationException, IllegalAccessException,
+	public static VisitScheduleExcelWriter createVisitScheduleExcelWriter(Long departmentId, boolean omitFields, Styles style) throws InstantiationException, IllegalAccessException,
 			ClassNotFoundException, NoSuchMethodException, SecurityException, IllegalArgumentException, InvocationTargetException {
 		String className = Settings.getString(VisitScheduleExcelSettingCodes.PAINTER_CLASS, Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.PAINTER_CLASS);
 		if (CommonUtil.isEmptyString(className)) {
-			return new VisitScheduleExcelWriter(omitFields, style);
+			return new VisitScheduleExcelWriter(departmentId, omitFields, style);
 		} else {
 			Constructor<?> ctor = Compile.loadClass(className,
 					Settings.getStringList(VisitScheduleExcelSettingCodes.PAINTER_SOURCE_FILES, Bundle.VISIT_SCHEDULE_EXCEL,
 							VisitScheduleExcelDefaultSettings.PAINTER_SOURCE_FILES))
-					.getDeclaredConstructor(java.lang.Boolean.TYPE, Styles.class);
-			return (VisitScheduleExcelWriter) ctor.newInstance(omitFields, style);
+					.getDeclaredConstructor(Long.class, java.lang.Boolean.TYPE, Styles.class);
+			return (VisitScheduleExcelWriter) ctor.newInstance(departmentId, omitFields, style);
 		}
 	}
 

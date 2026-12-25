@@ -3173,7 +3173,14 @@ public final class ServiceUtil {
 			AddressTypeDao addressTypeDao,
 			UserDao userDao) throws Exception {
 		boolean passDecryption = CoreUtil.isPassDecryption();
-		ReimbursementsExcelWriter writer = ExcelWriterFactory.createReimbursementsExcelWriter(!passDecryption, method);
+		// the settings and labels of the trial's department apply, without a trial those of the proband's department:
+		Long settingsDepartmentId = null;
+		if (trialVO != null) {
+			settingsDepartmentId = trialVO.getDepartment().getId();
+		} else if (probandVO != null) {
+			settingsDepartmentId = probandVO.getDepartment().getId();
+		}
+		ReimbursementsExcelWriter writer = ExcelWriterFactory.createReimbursementsExcelWriter(settingsDepartmentId, !passDecryption, method);
 		writer.setCostType(costType);
 		writer.setPaid(paid);
 		writer.setTrial(trialVO);
@@ -3183,21 +3190,21 @@ public final class ServiceUtil {
 		if (method != null) {
 			switch (method) {
 				case PETTY_CASH:
-					showAddresses = Settings.getBoolean(ReimbursementsExcelSettingCodes.PETTY_CASH_SHOW_ADDRESSES, Bundle.REIMBURSEMENTS_EXCEL,
+					showAddresses = Settings.getBoolean(ReimbursementsExcelSettingCodes.PETTY_CASH_SHOW_ADDRESSES, Bundle.REIMBURSEMENTS_EXCEL, settingsDepartmentId,
 							ReimbursementsExcelDefaultSettings.PETTY_CASH_SHOW_ADDRESSES);
-					aggregateAddresses = Settings.getBoolean(ReimbursementsExcelSettingCodes.PETTY_CASH_AGGREGATE_ADDRESSES, Bundle.REIMBURSEMENTS_EXCEL,
+					aggregateAddresses = Settings.getBoolean(ReimbursementsExcelSettingCodes.PETTY_CASH_AGGREGATE_ADDRESSES, Bundle.REIMBURSEMENTS_EXCEL, settingsDepartmentId,
 							ReimbursementsExcelDefaultSettings.PETTY_CASH_AGGREGATE_ADDRESSES);
 					break;
 				case VOUCHER:
-					showAddresses = Settings.getBoolean(ReimbursementsExcelSettingCodes.VOUCHER_SHOW_ADDRESSES, Bundle.REIMBURSEMENTS_EXCEL,
+					showAddresses = Settings.getBoolean(ReimbursementsExcelSettingCodes.VOUCHER_SHOW_ADDRESSES, Bundle.REIMBURSEMENTS_EXCEL, settingsDepartmentId,
 							ReimbursementsExcelDefaultSettings.VOUCHER_SHOW_ADDRESSES);
-					aggregateAddresses = Settings.getBoolean(ReimbursementsExcelSettingCodes.VOUCHER_AGGREGATE_ADDRESSES, Bundle.REIMBURSEMENTS_EXCEL,
+					aggregateAddresses = Settings.getBoolean(ReimbursementsExcelSettingCodes.VOUCHER_AGGREGATE_ADDRESSES, Bundle.REIMBURSEMENTS_EXCEL, settingsDepartmentId,
 							ReimbursementsExcelDefaultSettings.VOUCHER_AGGREGATE_ADDRESSES);
 					break;
 				case WIRE_TRANSFER:
-					showAddresses = Settings.getBoolean(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_SHOW_ADDRESSES, Bundle.REIMBURSEMENTS_EXCEL,
+					showAddresses = Settings.getBoolean(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_SHOW_ADDRESSES, Bundle.REIMBURSEMENTS_EXCEL, settingsDepartmentId,
 							ReimbursementsExcelDefaultSettings.WIRE_TRANSFER_SHOW_ADDRESSES);
-					aggregateAddresses = Settings.getBoolean(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_AGGREGATE_ADDRESSES, Bundle.REIMBURSEMENTS_EXCEL,
+					aggregateAddresses = Settings.getBoolean(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_AGGREGATE_ADDRESSES, Bundle.REIMBURSEMENTS_EXCEL, settingsDepartmentId,
 							ReimbursementsExcelDefaultSettings.WIRE_TRANSFER_AGGREGATE_ADDRESSES);
 					break;
 				default:
@@ -3206,8 +3213,8 @@ public final class ServiceUtil {
 					break;
 			}
 		} else {
-			showAddresses = Settings.getBoolean(ReimbursementsExcelSettingCodes.SHOW_ADDRESSES, Bundle.REIMBURSEMENTS_EXCEL, ReimbursementsExcelDefaultSettings.SHOW_ADDRESSES);
-			aggregateAddresses = Settings.getBoolean(ReimbursementsExcelSettingCodes.AGGREGATE_ADDRESSES, Bundle.REIMBURSEMENTS_EXCEL,
+			showAddresses = Settings.getBoolean(ReimbursementsExcelSettingCodes.SHOW_ADDRESSES, Bundle.REIMBURSEMENTS_EXCEL, settingsDepartmentId, ReimbursementsExcelDefaultSettings.SHOW_ADDRESSES);
+			aggregateAddresses = Settings.getBoolean(ReimbursementsExcelSettingCodes.AGGREGATE_ADDRESSES, Bundle.REIMBURSEMENTS_EXCEL, settingsDepartmentId,
 					ReimbursementsExcelDefaultSettings.AGGREGATE_ADDRESSES);
 		}
 		Collection addressTypes = showAddresses ? addressTypeDao.findByStaffProbandAnimalId(null, true, null, null) : new ArrayList();
@@ -3216,9 +3223,9 @@ public final class ServiceUtil {
 		if (passDecryption) {
 			distinctColumnNames = new ArrayList<String>((aggregateAddresses ? 3 : addressTypes.size()));
 			if (aggregateAddresses) {
-				distinctColumnNames.add(ReimbursementsExcelWriter.getStreetsColumnName());
-				distinctColumnNames.add(ReimbursementsExcelWriter.getZipCodesColumnName());
-				distinctColumnNames.add(ReimbursementsExcelWriter.getCityNamesColumnName());
+				distinctColumnNames.add(ReimbursementsExcelWriter.getStreetsColumnName(settingsDepartmentId));
+				distinctColumnNames.add(ReimbursementsExcelWriter.getZipCodesColumnName(settingsDepartmentId));
+				distinctColumnNames.add(ReimbursementsExcelWriter.getCityNamesColumnName(settingsDepartmentId));
 			} else {
 				Iterator<AddressTypeVO> addressTypesIt = addressTypes.iterator();
 				while (addressTypesIt.hasNext()) {
@@ -3264,10 +3271,10 @@ public final class ServiceUtil {
 						appendDistinctProbandAddressColumnValues(addresses,
 								fieldRow,
 								aggregateAddresses,
-								ReimbursementsExcelWriter.getStreetsColumnName(),
-								ReimbursementsExcelWriter.getProvincesColumnName(),
-								ReimbursementsExcelWriter.getZipCodesColumnName(),
-								ReimbursementsExcelWriter.getCityNamesColumnName());
+								ReimbursementsExcelWriter.getStreetsColumnName(settingsDepartmentId),
+								ReimbursementsExcelWriter.getProvincesColumnName(settingsDepartmentId),
+								ReimbursementsExcelWriter.getZipCodesColumnName(settingsDepartmentId),
+								ReimbursementsExcelWriter.getCityNamesColumnName(settingsDepartmentId));
 						distinctFieldRows.put(vo.getId(), fieldRow);
 					}
 					break;
@@ -3290,10 +3297,10 @@ public final class ServiceUtil {
 				appendDistinctProbandAddressColumnValues(addresses,
 						fieldRow,
 						aggregateAddresses,
-						ReimbursementsExcelWriter.getStreetsColumnName(),
-						ReimbursementsExcelWriter.getProvincesColumnName(),
-						ReimbursementsExcelWriter.getZipCodesColumnName(),
-						ReimbursementsExcelWriter.getCityNamesColumnName());
+						ReimbursementsExcelWriter.getStreetsColumnName(settingsDepartmentId),
+						ReimbursementsExcelWriter.getProvincesColumnName(settingsDepartmentId),
+						ReimbursementsExcelWriter.getZipCodesColumnName(settingsDepartmentId),
+						ReimbursementsExcelWriter.getCityNamesColumnName(settingsDepartmentId));
 				distinctFieldRows.put(vo.getId(), fieldRow);
 			}
 			VOs = new ArrayList<MoneyTransferOutVO>(VOs);
@@ -3308,6 +3315,22 @@ public final class ServiceUtil {
 		return writer.getExcelVO();
 	}
 
+	/**
+	 * The department whose settings and labels apply to a visit schedule export: the one of the trial, for the visit
+	 * schedule of a proband over all trials the one of the proband, for the appointment schedule the department the
+	 * trials are filtered by. Null (the settings of the files) if there is none.
+	 */
+	private static Long getVisitScheduleExcelDepartmentId(VisitScheduleExcelWriter.Styles style, ProbandOutVO probandVO, TrialOutVO trialVO, DepartmentVO trialDepartmentVO) {
+		switch (style) {
+			case PROBAND_VISIT_SCHEDULE:
+				return probandVO != null ? probandVO.getDepartment().getId() : null;
+			case PROBAND_APPOINTMENT_SCHEDULE:
+				return trialDepartmentVO != null ? trialDepartmentVO.getId() : null;
+			default:
+				return trialVO != null ? trialVO.getDepartment().getId() : null;
+		}
+	}
+
 	public static VisitScheduleExcelVO createVisitScheduleExcel(Collection visitScheduleItems, VisitScheduleExcelWriter.Styles style, ProbandOutVO probandVO,
 			TrialOutVO trialVO, DepartmentVO trialDepartmentVO, Date from, Date to,
 			VisitScheduleItemDao visitScheduleItemDao,
@@ -3316,7 +3339,8 @@ public final class ServiceUtil {
 			ProbandAddressDao probandAddressDao,
 			UserDao userDao) throws Exception {
 		boolean passDecryption = CoreUtil.isPassDecryption();
-		VisitScheduleExcelWriter writer = ExcelWriterFactory.createVisitScheduleExcelWriter(!passDecryption, style);
+		Long settingsDepartmentId = getVisitScheduleExcelDepartmentId(style, probandVO, trialVO, trialDepartmentVO);
+		VisitScheduleExcelWriter writer = ExcelWriterFactory.createVisitScheduleExcelWriter(settingsDepartmentId, !passDecryption, style);
 		writer.setTrial(trialVO);
 		writer.setProband(probandVO);
 		writer.setAddress(probandVO == null ? null : probandAddressDao.toProbandAddressOutVO(probandAddressDao.findByProbandWireTransfer(probandVO.getId())));
@@ -3337,108 +3361,108 @@ public final class ServiceUtil {
 		boolean showVisitScheduleAppointmentsStartStop = false;
 		switch (style) {
 			case TRIAL_VISIT_SCHEDULE:
-				showEnrollmentStatusReason = Settings.getBoolean(VisitScheduleExcelSettingCodes.TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_REASON, Bundle.VISIT_SCHEDULE_EXCEL,
+				showEnrollmentStatusReason = Settings.getBoolean(VisitScheduleExcelSettingCodes.TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_REASON, Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId,
 						VisitScheduleExcelDefaultSettings.TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_REASON);
-				showEnrollmentStatus = Settings.getBoolean(VisitScheduleExcelSettingCodes.TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS, Bundle.VISIT_SCHEDULE_EXCEL,
+				showEnrollmentStatus = Settings.getBoolean(VisitScheduleExcelSettingCodes.TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS, Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId,
 						VisitScheduleExcelDefaultSettings.TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS);
 				showEnrollmentStatusTimestamp = Settings.getBoolean(VisitScheduleExcelSettingCodes.TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TIMESTAMP,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TIMESTAMP);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TIMESTAMP);
 				showEnrollmentStatusTypeIsCount = Settings.getBoolean(VisitScheduleExcelSettingCodes.TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TYPE_IS_COUNT,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TYPE_IS_COUNT);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TYPE_IS_COUNT);
 				showAliquotVisitReimbursement = Settings.getBoolean(VisitScheduleExcelSettingCodes.TRIAL_VISIT_SCHEDULE_SHOW_ALIQUOT_VISIT_REIMBURSEMENT,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.TRIAL_VISIT_SCHEDULE_SHOW_ALIQUOT_VISIT_REIMBURSEMENT);
-				showFirstVisitReimbursement = Settings.getBoolean(VisitScheduleExcelSettingCodes.TRIAL_VISIT_SCHEDULE_SHOW_FIRST_VISIT_REIMBURSEMENT, Bundle.VISIT_SCHEDULE_EXCEL,
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.TRIAL_VISIT_SCHEDULE_SHOW_ALIQUOT_VISIT_REIMBURSEMENT);
+				showFirstVisitReimbursement = Settings.getBoolean(VisitScheduleExcelSettingCodes.TRIAL_VISIT_SCHEDULE_SHOW_FIRST_VISIT_REIMBURSEMENT, Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId,
 						VisitScheduleExcelDefaultSettings.TRIAL_VISIT_SCHEDULE_SHOW_FIRST_VISIT_REIMBURSEMENT);
 				showVisitScheduleAppointmentsStartStop = Settings.getBoolean(VisitScheduleExcelSettingCodes.TRIAL_VISIT_SCHEDULE_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP,
-						Bundle.VISIT_SCHEDULE_EXCEL,
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId,
 						VisitScheduleExcelDefaultSettings.TRIAL_VISIT_SCHEDULE_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP);
 				break;
 			case PROBAND_VISIT_SCHEDULE:
-				showEnrollmentStatusReason = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_REASON, Bundle.VISIT_SCHEDULE_EXCEL,
+				showEnrollmentStatusReason = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_REASON, Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId,
 						VisitScheduleExcelDefaultSettings.PROBAND_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_REASON);
-				showEnrollmentStatus = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS, Bundle.VISIT_SCHEDULE_EXCEL,
+				showEnrollmentStatus = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS, Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId,
 						VisitScheduleExcelDefaultSettings.PROBAND_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS);
 				showEnrollmentStatusTimestamp = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TIMESTAMP,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.PROBAND_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TIMESTAMP);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.PROBAND_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TIMESTAMP);
 				showEnrollmentStatusTypeIsCount = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TYPE_IS_COUNT,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.PROBAND_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TYPE_IS_COUNT);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.PROBAND_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TYPE_IS_COUNT);
 				showAliquotVisitReimbursement = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_VISIT_SCHEDULE_SHOW_ALIQUOT_VISIT_REIMBURSEMENT,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.PROBAND_VISIT_SCHEDULE_SHOW_ALIQUOT_VISIT_REIMBURSEMENT);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.PROBAND_VISIT_SCHEDULE_SHOW_ALIQUOT_VISIT_REIMBURSEMENT);
 				showFirstVisitReimbursement = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_VISIT_SCHEDULE_SHOW_FIRST_VISIT_REIMBURSEMENT,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.PROBAND_VISIT_SCHEDULE_SHOW_FIRST_VISIT_REIMBURSEMENT);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.PROBAND_VISIT_SCHEDULE_SHOW_FIRST_VISIT_REIMBURSEMENT);
 				showVisitScheduleAppointmentsStartStop = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_VISIT_SCHEDULE_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP,
-						Bundle.VISIT_SCHEDULE_EXCEL,
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId,
 						VisitScheduleExcelDefaultSettings.PROBAND_VISIT_SCHEDULE_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP);
 				break;
 			case PROBAND_TRIAL_VISIT_SCHEDULE:
 				showEnrollmentStatusReason = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_REASON,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.PROBAND_TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_REASON);
-				showEnrollmentStatus = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS, Bundle.VISIT_SCHEDULE_EXCEL,
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.PROBAND_TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_REASON);
+				showEnrollmentStatus = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS, Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId,
 						VisitScheduleExcelDefaultSettings.PROBAND_TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS);
 				showEnrollmentStatusTimestamp = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TIMESTAMP,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.PROBAND_TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TIMESTAMP);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.PROBAND_TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TIMESTAMP);
 				showEnrollmentStatusTypeIsCount = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TYPE_IS_COUNT,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.PROBAND_TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TYPE_IS_COUNT);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.PROBAND_TRIAL_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TYPE_IS_COUNT);
 				showAliquotVisitReimbursement = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_TRIAL_VISIT_SCHEDULE_SHOW_ALIQUOT_VISIT_REIMBURSEMENT,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.PROBAND_TRIAL_VISIT_SCHEDULE_SHOW_ALIQUOT_VISIT_REIMBURSEMENT);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.PROBAND_TRIAL_VISIT_SCHEDULE_SHOW_ALIQUOT_VISIT_REIMBURSEMENT);
 				showFirstVisitReimbursement = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_TRIAL_VISIT_SCHEDULE_SHOW_FIRST_VISIT_REIMBURSEMENT,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.PROBAND_TRIAL_VISIT_SCHEDULE_SHOW_FIRST_VISIT_REIMBURSEMENT);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.PROBAND_TRIAL_VISIT_SCHEDULE_SHOW_FIRST_VISIT_REIMBURSEMENT);
 				showVisitScheduleAppointmentsStartStop = Settings.getBoolean(
 						VisitScheduleExcelSettingCodes.PROBAND_TRIAL_VISIT_SCHEDULE_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP,
-						Bundle.VISIT_SCHEDULE_EXCEL,
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId,
 						VisitScheduleExcelDefaultSettings.PROBAND_TRIAL_VISIT_SCHEDULE_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP);
 				break;
 			case TRAVEL_EXPENSES_VISIT_SCHEDULE:
 				showEnrollmentStatusReason = Settings.getBoolean(VisitScheduleExcelSettingCodes.TRAVEL_EXPENSES_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_REASON,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.TRAVEL_EXPENSES_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_REASON);
-				showEnrollmentStatus = Settings.getBoolean(VisitScheduleExcelSettingCodes.TRAVEL_EXPENSES_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS, Bundle.VISIT_SCHEDULE_EXCEL,
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.TRAVEL_EXPENSES_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_REASON);
+				showEnrollmentStatus = Settings.getBoolean(VisitScheduleExcelSettingCodes.TRAVEL_EXPENSES_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS, Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId,
 						VisitScheduleExcelDefaultSettings.TRAVEL_EXPENSES_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS);
 				showEnrollmentStatusTimestamp = Settings.getBoolean(VisitScheduleExcelSettingCodes.TRAVEL_EXPENSES_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TIMESTAMP,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.TRAVEL_EXPENSES_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TIMESTAMP);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.TRAVEL_EXPENSES_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TIMESTAMP);
 				showEnrollmentStatusTypeIsCount = Settings.getBoolean(VisitScheduleExcelSettingCodes.TRAVEL_EXPENSES_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TYPE_IS_COUNT,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.TRAVEL_EXPENSES_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TYPE_IS_COUNT);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.TRAVEL_EXPENSES_VISIT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TYPE_IS_COUNT);
 				showAliquotVisitReimbursement = Settings.getBoolean(VisitScheduleExcelSettingCodes.TRAVEL_EXPENSES_VISIT_SCHEDULE_SHOW_ALIQUOT_VISIT_REIMBURSEMENT,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.TRAVEL_EXPENSES_VISIT_SCHEDULE_SHOW_ALIQUOT_VISIT_REIMBURSEMENT);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.TRAVEL_EXPENSES_VISIT_SCHEDULE_SHOW_ALIQUOT_VISIT_REIMBURSEMENT);
 				showFirstVisitReimbursement = Settings.getBoolean(VisitScheduleExcelSettingCodes.TRAVEL_EXPENSES_VISIT_SCHEDULE_SHOW_FIRST_VISIT_REIMBURSEMENT,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.TRAVEL_EXPENSES_VISIT_SCHEDULE_SHOW_FIRST_VISIT_REIMBURSEMENT);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.TRAVEL_EXPENSES_VISIT_SCHEDULE_SHOW_FIRST_VISIT_REIMBURSEMENT);
 				showVisitScheduleAppointmentsStartStop = Settings.getBoolean(
 						VisitScheduleExcelSettingCodes.TRAVEL_EXPENSES_VISIT_SCHEDULE_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP,
-						Bundle.VISIT_SCHEDULE_EXCEL,
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId,
 						VisitScheduleExcelDefaultSettings.TRAVEL_EXPENSES_VISIT_SCHEDULE_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP);
 				break;
 			case PROBAND_APPOINTMENT_SCHEDULE:
 				showEnrollmentStatusReason = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_APPOINTMENT_SCHEDULE_SHOW_ENROLLMENT_STATUS_REASON,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.PROBAND_APPOINTMENT_SCHEDULE_SHOW_ENROLLMENT_STATUS_REASON);
-				showEnrollmentStatus = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_APPOINTMENT_SCHEDULE_SHOW_ENROLLMENT_STATUS, Bundle.VISIT_SCHEDULE_EXCEL,
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.PROBAND_APPOINTMENT_SCHEDULE_SHOW_ENROLLMENT_STATUS_REASON);
+				showEnrollmentStatus = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_APPOINTMENT_SCHEDULE_SHOW_ENROLLMENT_STATUS, Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId,
 						VisitScheduleExcelDefaultSettings.PROBAND_APPOINTMENT_SCHEDULE_SHOW_ENROLLMENT_STATUS);
 				showEnrollmentStatusTimestamp = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_APPOINTMENT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TIMESTAMP,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.PROBAND_APPOINTMENT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TIMESTAMP);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.PROBAND_APPOINTMENT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TIMESTAMP);
 				showEnrollmentStatusTypeIsCount = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_APPOINTMENT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TYPE_IS_COUNT,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.PROBAND_APPOINTMENT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TYPE_IS_COUNT);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.PROBAND_APPOINTMENT_SCHEDULE_SHOW_ENROLLMENT_STATUS_TYPE_IS_COUNT);
 				showAliquotVisitReimbursement = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_APPOINTMENT_SCHEDULE_SHOW_ALIQUOT_VISIT_REIMBURSEMENT,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.PROBAND_APPOINTMENT_SCHEDULE_SHOW_ALIQUOT_VISIT_REIMBURSEMENT);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.PROBAND_APPOINTMENT_SCHEDULE_SHOW_ALIQUOT_VISIT_REIMBURSEMENT);
 				showFirstVisitReimbursement = Settings.getBoolean(VisitScheduleExcelSettingCodes.PROBAND_APPOINTMENT_SCHEDULE_SHOW_FIRST_VISIT_REIMBURSEMENT,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.PROBAND_APPOINTMENT_SCHEDULE_SHOW_FIRST_VISIT_REIMBURSEMENT);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.PROBAND_APPOINTMENT_SCHEDULE_SHOW_FIRST_VISIT_REIMBURSEMENT);
 				showVisitScheduleAppointmentsStartStop = Settings.getBoolean(
 						VisitScheduleExcelSettingCodes.PROBAND_APPOINTMENT_SCHEDULE_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP,
-						Bundle.VISIT_SCHEDULE_EXCEL,
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId,
 						VisitScheduleExcelDefaultSettings.PROBAND_APPOINTMENT_SCHEDULE_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP);
 				break;
 			case VISIT_PLAN:
 				showEnrollmentStatusReason = Settings.getBoolean(VisitScheduleExcelSettingCodes.VISIT_PLAN_SHOW_ENROLLMENT_STATUS_REASON,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.VISIT_PLAN_SHOW_ENROLLMENT_STATUS_REASON);
-				showEnrollmentStatus = Settings.getBoolean(VisitScheduleExcelSettingCodes.VISIT_PLAN_SHOW_ENROLLMENT_STATUS, Bundle.VISIT_SCHEDULE_EXCEL,
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.VISIT_PLAN_SHOW_ENROLLMENT_STATUS_REASON);
+				showEnrollmentStatus = Settings.getBoolean(VisitScheduleExcelSettingCodes.VISIT_PLAN_SHOW_ENROLLMENT_STATUS, Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId,
 						VisitScheduleExcelDefaultSettings.VISIT_PLAN_SHOW_ENROLLMENT_STATUS);
 				showEnrollmentStatusTimestamp = Settings.getBoolean(VisitScheduleExcelSettingCodes.VISIT_PLAN_SHOW_ENROLLMENT_STATUS_TIMESTAMP,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.VISIT_PLAN_SHOW_ENROLLMENT_STATUS_TIMESTAMP);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.VISIT_PLAN_SHOW_ENROLLMENT_STATUS_TIMESTAMP);
 				showEnrollmentStatusTypeIsCount = Settings.getBoolean(VisitScheduleExcelSettingCodes.VISIT_PLAN_SHOW_ENROLLMENT_STATUS_TYPE_IS_COUNT,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.VISIT_PLAN_SHOW_ENROLLMENT_STATUS_TYPE_IS_COUNT);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.VISIT_PLAN_SHOW_ENROLLMENT_STATUS_TYPE_IS_COUNT);
 				showAliquotVisitReimbursement = Settings.getBoolean(VisitScheduleExcelSettingCodes.VISIT_PLAN_SHOW_ALIQUOT_VISIT_REIMBURSEMENT,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.VISIT_PLAN_SHOW_ALIQUOT_VISIT_REIMBURSEMENT);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.VISIT_PLAN_SHOW_ALIQUOT_VISIT_REIMBURSEMENT);
 				showFirstVisitReimbursement = Settings.getBoolean(VisitScheduleExcelSettingCodes.VISIT_PLAN_SHOW_FIRST_VISIT_REIMBURSEMENT,
-						Bundle.VISIT_SCHEDULE_EXCEL, VisitScheduleExcelDefaultSettings.VISIT_PLAN_SHOW_FIRST_VISIT_REIMBURSEMENT);
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId, VisitScheduleExcelDefaultSettings.VISIT_PLAN_SHOW_FIRST_VISIT_REIMBURSEMENT);
 				showVisitScheduleAppointmentsStartStop = Settings.getBoolean(VisitScheduleExcelSettingCodes.VISIT_PLAN_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP,
-						Bundle.VISIT_SCHEDULE_EXCEL,
+						Bundle.VISIT_SCHEDULE_EXCEL, settingsDepartmentId,
 						VisitScheduleExcelDefaultSettings.VISIT_PLAN_SHOW_VISIT_SCHEDULE_APPOINTMENTS_START_STOP);
 				break;
 			default:
@@ -3464,25 +3488,25 @@ public final class ServiceUtil {
 							(showFirstVisitReimbursement ? 1 : 0));
 		}
 		if (showVisitScheduleAppointmentsStartStop) {
-			distinctColumnNames.add(VisitScheduleExcelWriter.getVisitScheduleAppointmentsStartStopColumnName());
+			distinctColumnNames.add(VisitScheduleExcelWriter.getVisitScheduleAppointmentsStartStopColumnName(settingsDepartmentId));
 		}
 		if ((!CommonUtil.ENCRPYTED_PROBAND_LIST_STATUS_ENTRY_REASON || passDecryption) && showEnrollmentStatusReason) {
-			distinctColumnNames.add(VisitScheduleExcelWriter.getEnrollmentStatusReasonColumnName());
+			distinctColumnNames.add(VisitScheduleExcelWriter.getEnrollmentStatusReasonColumnName(settingsDepartmentId));
 		}
 		if (showEnrollmentStatus) {
-			distinctColumnNames.add(VisitScheduleExcelWriter.getEnrollmentStatusColumnName());
+			distinctColumnNames.add(VisitScheduleExcelWriter.getEnrollmentStatusColumnName(settingsDepartmentId));
 		}
 		if (showEnrollmentStatusTimestamp) {
-			distinctColumnNames.add(VisitScheduleExcelWriter.getEnrollmentStatusTimestampColumnName());
+			distinctColumnNames.add(VisitScheduleExcelWriter.getEnrollmentStatusTimestampColumnName(settingsDepartmentId));
 		}
 		if (showEnrollmentStatusTypeIsCount) {
-			distinctColumnNames.add(VisitScheduleExcelWriter.getEnrollmentStatusTypeIsCountColumnName());
+			distinctColumnNames.add(VisitScheduleExcelWriter.getEnrollmentStatusTypeIsCountColumnName(settingsDepartmentId));
 		}
 		if (showAliquotVisitReimbursement) {
-			distinctColumnNames.add(VisitScheduleExcelWriter.getAliquotVisitReimbursementColumnName());
+			distinctColumnNames.add(VisitScheduleExcelWriter.getAliquotVisitReimbursementColumnName(settingsDepartmentId));
 		}
 		if (showFirstVisitReimbursement) {
-			distinctColumnNames.add(VisitScheduleExcelWriter.getFirstVisitReimbursementColumnName());
+			distinctColumnNames.add(VisitScheduleExcelWriter.getFirstVisitReimbursementColumnName(settingsDepartmentId));
 		}
 		Collection VOs = new ArrayList(visitScheduleItems.size());
 		String fieldKey;
@@ -3498,7 +3522,7 @@ public final class ServiceUtil {
 			Date stop;
 			Long visitScheduleItemId;
 			HashMap<String, Object> fieldRow = new HashMap<String, Object>(distinctColumnNames.size());
-			fieldKey = VisitScheduleExcelWriter.getVisitScheduleAppointmentsStartStopColumnName();
+			fieldKey = VisitScheduleExcelWriter.getVisitScheduleAppointmentsStartStopColumnName(settingsDepartmentId);
 			if (vo instanceof VisitScheduleAppointmentVO) {
 				VisitScheduleAppointmentVO visitScheduleAppointmentVO = (VisitScheduleAppointmentVO) vo;
 				probandVO = visitScheduleAppointmentVO.getProband();
@@ -3509,7 +3533,7 @@ public final class ServiceUtil {
 				groupVO = visitScheduleAppointmentVO.getGroup();
 				stop = visitScheduleAppointmentVO.getStop();
 				if (showVisitScheduleAppointmentsStartStop) {
-					fieldRow.put(fieldKey, VisitScheduleExcelWriter.getVisitScheduleAppointmentValue(visitScheduleAppointmentVO));
+					fieldRow.put(fieldKey, VisitScheduleExcelWriter.getVisitScheduleAppointmentValue(settingsDepartmentId, visitScheduleAppointmentVO));
 				}
 			} else {
 				VisitScheduleItemOutVO visitScheduleItemVO = visitScheduleItemDao.toVisitScheduleItemOutVO((VisitScheduleItem) vo);
@@ -3521,7 +3545,7 @@ public final class ServiceUtil {
 				vo = visitScheduleItemVO;
 				stop = visitScheduleItemVO.getStop();
 				if (showVisitScheduleAppointmentsStartStop) {
-					fieldRow.put(fieldKey, VisitScheduleExcelWriter.getVisitScheduleAppointmentValue(visitScheduleItemVO));
+					fieldRow.put(fieldKey, VisitScheduleExcelWriter.getVisitScheduleAppointmentValue(settingsDepartmentId, visitScheduleItemVO));
 				}
 			}
 			if (probandVO != null) {
@@ -3539,22 +3563,22 @@ public final class ServiceUtil {
 				fieldValue = probandListStatusEntryVO;
 				fieldRow.put(fieldKey, fieldValue); // for rowcolor
 				if (showEnrollmentStatus) {
-					fieldKey = VisitScheduleExcelWriter.getEnrollmentStatusColumnName();
+					fieldKey = VisitScheduleExcelWriter.getEnrollmentStatusColumnName(settingsDepartmentId);
 					fieldValue = probandListStatusEntryVO == null ? "" : probandListStatusEntryVO.getStatus().getName();
 					fieldRow.put(fieldKey, fieldValue);
 				}
 				if ((!CommonUtil.ENCRPYTED_PROBAND_LIST_STATUS_ENTRY_REASON || passDecryption) && showEnrollmentStatusReason) {
-					fieldKey = VisitScheduleExcelWriter.getEnrollmentStatusReasonColumnName();
+					fieldKey = VisitScheduleExcelWriter.getEnrollmentStatusReasonColumnName(settingsDepartmentId);
 					fieldValue = probandListStatusEntryVO == null ? "" : probandListStatusEntryVO.getReason();
 					fieldRow.put(fieldKey, fieldValue);
 				}
 				if (showEnrollmentStatusTimestamp) {
-					fieldKey = VisitScheduleExcelWriter.getEnrollmentStatusTimestampColumnName();
+					fieldKey = VisitScheduleExcelWriter.getEnrollmentStatusTimestampColumnName(settingsDepartmentId);
 					fieldValue = probandListStatusEntryVO == null ? null : probandListStatusEntryVO.getRealTimestamp();
 					fieldRow.put(fieldKey, fieldValue);
 				}
 				if (showEnrollmentStatusTypeIsCount) {
-					fieldKey = VisitScheduleExcelWriter.getEnrollmentStatusTypeIsCountColumnName();
+					fieldKey = VisitScheduleExcelWriter.getEnrollmentStatusTypeIsCountColumnName(settingsDepartmentId);
 					fieldValue = probandListStatusEntryVO == null ? null : probandListStatusEntryVO.getStatus().isCount();
 					fieldRow.put(fieldKey, fieldValue);
 				}
@@ -3644,7 +3668,7 @@ public final class ServiceUtil {
 			}
 			boolean isFirstItemOfGroupVisit = firstCheck.add(visitId);
 			if (showAliquotVisitReimbursement) {
-				fieldKey = VisitScheduleExcelWriter.getAliquotVisitReimbursementColumnName();
+				fieldKey = VisitScheduleExcelWriter.getAliquotVisitReimbursementColumnName(settingsDepartmentId);
 				if (visitVO != null) {
 					fieldValue = visitVO.getReimbursement() / ((double) itemsPerGroupVisitCountProbandMap.get(probandId).get(groupId).get(visitId));
 				} else {
@@ -3653,7 +3677,7 @@ public final class ServiceUtil {
 				fieldRow.put(fieldKey, fieldValue);
 			}
 			if (showFirstVisitReimbursement) {
-				fieldKey = VisitScheduleExcelWriter.getFirstVisitReimbursementColumnName();
+				fieldKey = VisitScheduleExcelWriter.getFirstVisitReimbursementColumnName(settingsDepartmentId);
 				if (visitVO != null && isFirstItemOfGroupVisit) {
 					fieldValue = visitVO.getReimbursement();
 				} else {

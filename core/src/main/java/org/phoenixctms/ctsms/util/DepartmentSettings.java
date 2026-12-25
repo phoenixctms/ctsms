@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.ListResourceBundle;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
@@ -23,7 +24,28 @@ import org.phoenixctms.ctsms.domain.BundleTextDao;
 import org.phoenixctms.ctsms.domain.File;
 import org.phoenixctms.ctsms.domain.FileDao;
 import org.phoenixctms.ctsms.enumeration.Color;
+import org.phoenixctms.ctsms.enumeration.ECRFFieldStatusQueue;
 import org.phoenixctms.ctsms.enumeration.TextBundle;
+import org.phoenixctms.ctsms.excel.ExcelCellFormat;
+import org.phoenixctms.ctsms.excel.ExcelExporter;
+import org.phoenixctms.ctsms.excel.AuditTrailExcelDefaultSettings;
+import org.phoenixctms.ctsms.excel.AuditTrailExcelLabelCodes;
+import org.phoenixctms.ctsms.excel.AuditTrailExcelSettingCodes;
+import org.phoenixctms.ctsms.excel.JournalExcelDefaultSettings;
+import org.phoenixctms.ctsms.excel.JournalExcelLabelCodes;
+import org.phoenixctms.ctsms.excel.JournalExcelSettingCodes;
+import org.phoenixctms.ctsms.excel.ProbandListExcelDefaultSettings;
+import org.phoenixctms.ctsms.excel.ProbandListExcelLabelCodes;
+import org.phoenixctms.ctsms.excel.ProbandListExcelSettingCodes;
+import org.phoenixctms.ctsms.excel.ReimbursementsExcelDefaultSettings;
+import org.phoenixctms.ctsms.excel.ReimbursementsExcelLabelCodes;
+import org.phoenixctms.ctsms.excel.ReimbursementsExcelSettingCodes;
+import org.phoenixctms.ctsms.excel.TeamMembersExcelDefaultSettings;
+import org.phoenixctms.ctsms.excel.TeamMembersExcelLabelCodes;
+import org.phoenixctms.ctsms.excel.TeamMembersExcelSettingCodes;
+import org.phoenixctms.ctsms.excel.VisitScheduleExcelDefaultSettings;
+import org.phoenixctms.ctsms.excel.VisitScheduleExcelLabelCodes;
+import org.phoenixctms.ctsms.excel.VisitScheduleExcelSettingCodes;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.pdf.CVPDFDefaultSettings;
 import org.phoenixctms.ctsms.pdf.CVPDFLabelCodes;
@@ -63,7 +85,8 @@ import org.phoenixctms.ctsms.vo.DepartmentSettingsBundleVO;
  * precedence over the .properties files for this department only (see {@link DepartmentBundles}).
  *
  * A bundle is offered once its settings are looked up with a department. Within a bundle, the settings that are read
- * once per document cannot be set per department (see {@link PDFDocumentSettings}).
+ * once per document cannot be set per department (see {@link PDFDocumentSettings}), nor those of exports that have no
+ * department (the journal of an input field, for example).
  */
 public final class DepartmentSettings {
 
@@ -79,18 +102,64 @@ public final class DepartmentSettings {
 		private final Set<String> datePatterns;
 		private final Set<String> decimalPatterns;
 		private final Set<String> pdfTemplates;
+		private final Set<String> excelTemplates;
+		private final Set<String> filesOnly;
+		// the numbers of an Excel export are rows, columns, a scale and depths: none can be negative
+		private boolean nonNegativeNumbers = false;
 
 		private BundleKeys(Class<?> codes) {
-			this(codes, null, Collections.<String> emptySet(), Collections.<String> emptySet(), Collections.<String> emptySet(), Collections.<String> emptySet());
+			this(codes, Collections.<String> emptySet());
+		}
+
+		/**
+		 * Labels, of which some belong to exports without a department.
+		 */
+		private BundleKeys(Class<?> codes, Set<String> filesOnly) {
+			this(codes, null, Collections.<String> emptySet(), Collections.<String> emptySet(), Collections.<String> emptySet(), Collections.<String> emptySet(),
+					Collections.<String> emptySet(), filesOnly);
 		}
 
 		private BundleKeys(Class<?> codes, Class<?> defaults, Set<String> perDocument, Set<String> datePatterns, Set<String> decimalPatterns, Set<String> pdfTemplates) {
+			this(codes, defaults, perDocument, datePatterns, decimalPatterns, pdfTemplates, Collections.<String> emptySet(), Collections.<String> emptySet());
+		}
+
+		private BundleKeys(Class<?> codes, Class<?> defaults, Set<String> perDocument, Set<String> datePatterns, Set<String> decimalPatterns, Set<String> pdfTemplates,
+				Set<String> excelTemplates, Set<String> filesOnly) {
 			this.codes = codes;
 			this.defaults = defaults;
 			this.perDocument = perDocument;
 			this.datePatterns = datePatterns;
 			this.decimalPatterns = decimalPatterns;
 			this.pdfTemplates = pdfTemplates;
+			this.excelTemplates = excelTemplates;
+			this.filesOnly = filesOnly;
+		}
+
+		/**
+		 * The settings of an Excel export. A workbook has one department, so all its settings can be set per department,
+		 * except the writer class (it is code of the server) and what belongs to exports without a department.
+		 */
+		private static BundleKeys excelSettings(Class<?> codes, Class<?> defaults, Set<String> writerClass, Set<String> filesOnly) {
+			HashSet<String> excelTemplates = new HashSet<String>();
+			Iterator<String> it = getCodes(codes).iterator();
+			while (it.hasNext()) {
+				String key = it.next();
+				if (key.endsWith(EXCEL_TEMPLATE_KEY_SUFFIX) && !filesOnly.contains(key)) {
+					excelTemplates.add(key);
+				}
+			}
+			HashSet<String> notPerDepartment = new HashSet<String>(filesOnly);
+			notPerDepartment.addAll(writerClass);
+			BundleKeys result = new BundleKeys(codes, defaults, Collections.<String> emptySet(), Collections.<String> emptySet(), Collections.<String> emptySet(),
+					Collections.<String> emptySet(), Collections.unmodifiableSet(excelTemplates), Collections.unmodifiableSet(notPerDepartment));
+			result.nonNegativeNumbers = true;
+			return result;
+		}
+
+		private Set<String> getTemplates() {
+			HashSet<String> result = new HashSet<String>(pdfTemplates);
+			result.addAll(excelTemplates);
+			return result;
 		}
 
 		private boolean isSettings() {
@@ -98,8 +167,30 @@ public final class DepartmentSettings {
 		}
 	}
 
+	private final static String EXCEL_TEMPLATE_KEY_SUFFIX = "template_file_name";
+	/**
+	 * The journal exports of entities without a department (see JournalServiceImpl.getJournalExcelDepartmentId): their
+	 * settings and labels start with these.
+	 */
+	private final static String[] JOURNAL_EXCEL_FILES_ONLY_KEY_PREFIXES = new String[] { "input_field_", "criteria_", "mass_mail_" };
+
 	private static Set<String> set(String... keys) {
 		return Collections.unmodifiableSet(new HashSet<String>(Arrays.asList(keys)));
+	}
+
+	private static Set<String> getJournalExcelFilesOnlyKeys(Class<?> codes) {
+		HashSet<String> result = new HashSet<String>();
+		Iterator<String> it = getCodes(codes).iterator();
+		while (it.hasNext()) {
+			String key = it.next();
+			for (int i = 0; i < JOURNAL_EXCEL_FILES_ONLY_KEY_PREFIXES.length; i++) {
+				if (key.startsWith(JOURNAL_EXCEL_FILES_ONLY_KEY_PREFIXES[i])) {
+					result.add(key);
+					break;
+				}
+			}
+		}
+		return Collections.unmodifiableSet(result);
 	}
 
 	/**
@@ -160,6 +251,25 @@ public final class DepartmentSettings {
 				set(ReimbursementsPDFSettingCodes.DATE_PATTERN, ReimbursementsPDFSettingCodes.SIGNATURE_DATE_PATTERN), set(),
 				set(ReimbursementsPDFSettingCodes.TEMPLATE_FILE_NAME)));
 		bundles.put(TextBundle.REIMBURSEMENTS_PDF_LABELS, new BundleKeys(ReimbursementsPDFLabelCodes.class));
+		// the Excel exports with a department (search results, inventory bookings: settings of the files only):
+		bundles.put(TextBundle.AUDIT_TRAIL_EXCEL_SETTINGS, BundleKeys.excelSettings(AuditTrailExcelSettingCodes.class, AuditTrailExcelDefaultSettings.class,
+				set(AuditTrailExcelSettingCodes.PAINTER_CLASS, AuditTrailExcelSettingCodes.PAINTER_SOURCE_FILES), set()));
+		bundles.put(TextBundle.AUDIT_TRAIL_EXCEL_LABELS, new BundleKeys(AuditTrailExcelLabelCodes.class));
+		bundles.put(TextBundle.TEAM_MEMBERS_EXCEL_SETTINGS, BundleKeys.excelSettings(TeamMembersExcelSettingCodes.class, TeamMembersExcelDefaultSettings.class,
+				set(TeamMembersExcelSettingCodes.PAINTER_CLASS, TeamMembersExcelSettingCodes.PAINTER_SOURCE_FILES), set()));
+		bundles.put(TextBundle.TEAM_MEMBERS_EXCEL_LABELS, new BundleKeys(TeamMembersExcelLabelCodes.class));
+		bundles.put(TextBundle.PROBAND_LIST_EXCEL_SETTINGS, BundleKeys.excelSettings(ProbandListExcelSettingCodes.class, ProbandListExcelDefaultSettings.class,
+				set(ProbandListExcelSettingCodes.PAINTER_CLASS, ProbandListExcelSettingCodes.PAINTER_SOURCE_FILES), set()));
+		bundles.put(TextBundle.PROBAND_LIST_EXCEL_LABELS, new BundleKeys(ProbandListExcelLabelCodes.class));
+		bundles.put(TextBundle.REIMBURSEMENTS_EXCEL_SETTINGS, BundleKeys.excelSettings(ReimbursementsExcelSettingCodes.class, ReimbursementsExcelDefaultSettings.class,
+				set(ReimbursementsExcelSettingCodes.PAINTER_CLASS, ReimbursementsExcelSettingCodes.PAINTER_SOURCE_FILES), set()));
+		bundles.put(TextBundle.REIMBURSEMENTS_EXCEL_LABELS, new BundleKeys(ReimbursementsExcelLabelCodes.class));
+		bundles.put(TextBundle.VISIT_SCHEDULE_EXCEL_SETTINGS, BundleKeys.excelSettings(VisitScheduleExcelSettingCodes.class, VisitScheduleExcelDefaultSettings.class,
+				set(VisitScheduleExcelSettingCodes.PAINTER_CLASS, VisitScheduleExcelSettingCodes.PAINTER_SOURCE_FILES), set()));
+		bundles.put(TextBundle.VISIT_SCHEDULE_EXCEL_LABELS, new BundleKeys(VisitScheduleExcelLabelCodes.class));
+		bundles.put(TextBundle.JOURNAL_EXCEL_SETTINGS, BundleKeys.excelSettings(JournalExcelSettingCodes.class, JournalExcelDefaultSettings.class,
+				set(JournalExcelSettingCodes.PAINTER_CLASS, JournalExcelSettingCodes.PAINTER_SOURCE_FILES), getJournalExcelFilesOnlyKeys(JournalExcelSettingCodes.class)));
+		bundles.put(TextBundle.JOURNAL_EXCEL_LABELS, new BundleKeys(JournalExcelLabelCodes.class, getJournalExcelFilesOnlyKeys(JournalExcelLabelCodes.class)));
 		return Collections.unmodifiableMap(bundles);
 	}
 
@@ -213,14 +323,15 @@ public final class DepartmentSettings {
 		if (keys != null) {
 			result.addAll(getCodes(keys.codes));
 			result.removeAll(keys.perDocument);
+			result.removeAll(keys.filesOnly);
 		}
 		return new ArrayList<String>(result);
 	}
 
 	/**
-	 * Refuses a text of a department with a key that is unknown or is read once per document, or with a value its
-	 * setting cannot take: no number, no true/false, no colour, no date or number pattern, no PDF template (a path of
-	 * the server, or "file:..." for a file of the department).
+	 * Refuses a text of a department with a key that is unknown, is read once per document or belongs to the files
+	 * only, or with a value its setting cannot take: no number, no true/false, no colour, no date or number pattern, no
+	 * PDF or Excel template (a path of the server, or "file:..." for a file of the department).
 	 */
 	public static void check(TextBundle bundle, String newText, Long departmentId, FileDao fileDao) throws Exception {
 		BundleKeys keys = EDITABLE_BUNDLES.get(bundle);
@@ -240,6 +351,9 @@ public final class DepartmentSettings {
 			if (keys.perDocument.contains(key)) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_SETTINGS_KEY_PER_DOCUMENT, key);
 			}
+			if (keys.filesOnly.contains(key)) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_SETTINGS_KEY_FILES_ONLY, key);
+			}
 			if (!keys.isSettings()) {
 				try {
 					new MessageFormat(value);
@@ -251,6 +365,8 @@ public final class DepartmentSettings {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE, key, value);
 			} else if (keys.pdfTemplates.contains(key)) {
 				checkPDFTemplate(key, value, departmentId, fileDao);
+			} else if (keys.excelTemplates.contains(key)) {
+				checkExcelTemplate(key, value, departmentId, fileDao);
 			} else if (!isValid(keys, key, value)) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE, key, value);
 			}
@@ -274,13 +390,23 @@ public final class DepartmentSettings {
 			} else if (Float.class.equals(type)) {
 				return value.length() == 0 || CommonUtil.getIsValueNull(value) || isFinite(Float.parseFloat(value));
 			} else if (Integer.TYPE.equals(type)) {
-				Integer.parseInt(value);
+				return Integer.parseInt(value) >= 0 || !keys.nonNegativeNumbers;
 			} else if (Integer.class.equals(type)) {
 				if (value.length() > 0 && !CommonUtil.getIsValueNull(value)) {
-					Integer.parseInt(value);
+					return Integer.parseInt(value) >= 0 || !keys.nonNegativeNumbers;
 				}
 			} else if (Boolean.TYPE.equals(type)) {
 				return "true".equalsIgnoreCase(value) || "false".equalsIgnoreCase(value);
+			} else if (Boolean.class.equals(type)) {
+				return CommonUtil.getIsValueNull(value) || "true".equalsIgnoreCase(value) || "false".equalsIgnoreCase(value);
+			} else if (ExcelCellFormat.class.equals(type)) {
+				return isValidExcelCellFormat(key, value);
+			} else if (AuditTrailExcelSettingCodes.class.equals(keys.codes) && AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_QUEUES.equals(key)) {
+				// the names of eCRF issue queues:
+				Iterator<String> it = getStringList(key, value).iterator();
+				while (it.hasNext()) {
+					ECRFFieldStatusQueue.fromString(it.next());
+				}
 			} else if (Color.class.equals(type)) {
 				if (value.length() > 0) {
 					Color.fromString(value);
@@ -290,6 +416,36 @@ public final class DepartmentSettings {
 		} catch (IllegalArgumentException e) { // also NumberFormatException
 			return false;
 		}
+	}
+
+	/**
+	 * A cell format is the list "font,size,bold,background colour,border,border style,alignment,vertical alignment,
+	 * override format"; no value stands for the default format.
+	 */
+	private static boolean isValidExcelCellFormat(final String key, final String value) {
+		ArrayList<String> format = getStringList(key, value);
+		if (format.size() == 0) {
+			return true;
+		}
+		try {
+			ExcelCellFormat.fromStringList(format);
+			return true;
+		} catch (Exception e) {
+			return false;
+		}
+	}
+
+	/**
+	 * The list of a value, as the lookups split it.
+	 */
+	private static ArrayList<String> getStringList(final String key, final String value) {
+		return CommonUtil.getValueStringList(key, new ListResourceBundle() {
+
+			@Override
+			protected Object[][] getContents() {
+				return new Object[][] { { key, value } };
+			}
+		}, null);
 	}
 
 	private static boolean isFinite(float value) {
@@ -327,12 +483,33 @@ public final class DepartmentSettings {
 		}
 	}
 
+	private static void checkExcelTemplate(String key, String value, Long departmentId, FileDao fileDao) throws Exception {
+		if (value.length() == 0) {
+			return; // no template for the department
+		}
+		try {
+			byte[] data = null;
+			if (DepartmentFiles.isReference(value)) {
+				File file = DepartmentFiles.find(fileDao, departmentId, value);
+				if (file != null) {
+					data = fileDao.toFileContentOutVO(file).getDatas();
+				}
+				if (data == null) {
+					throw new IllegalArgumentException(L10nUtil.getMessage(MessageCodes.DEPARTMENT_FILE_NOT_FOUND, DefaultMessages.DEPARTMENT_FILE_NOT_FOUND, value));
+				}
+			}
+			ExcelExporter.checkTemplate(value, data);
+		} catch (IllegalArgumentException e) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_FILE, key, e.getMessage());
+		}
+	}
+
 	/**
 	 * The keys of a bundle that take a file of the department ("file:...") as value.
 	 */
 	public static ArrayList<String> getFileKeys(TextBundle bundle) {
 		BundleKeys keys = EDITABLE_BUNDLES.get(bundle);
-		return new ArrayList<String>(keys != null ? new TreeSet<String>(keys.pdfTemplates) : new TreeSet<String>());
+		return new ArrayList<String>(keys != null ? new TreeSet<String>(keys.getTemplates()) : new TreeSet<String>());
 	}
 
 	/**
@@ -344,7 +521,8 @@ public final class DepartmentSettings {
 		Iterator<Entry<TextBundle, BundleKeys>> bundlesIt = EDITABLE_BUNDLES.entrySet().iterator();
 		while (bundlesIt.hasNext()) {
 			Entry<TextBundle, BundleKeys> bundle = bundlesIt.next();
-			if (bundle.getValue().pdfTemplates.isEmpty()) {
+			Set<String> templates = bundle.getValue().getTemplates();
+			if (templates.isEmpty()) {
 				continue;
 			}
 			BundleText latest = bundleTextDao.findLatest(bundle.getKey(), "", departmentId);
@@ -352,7 +530,7 @@ public final class DepartmentSettings {
 				continue;
 			}
 			LinkedHashMap<String, String> entries = InputFieldL10nTextUtil.parse(latest.getText());
-			Iterator<String> keysIt = bundle.getValue().pdfTemplates.iterator();
+			Iterator<String> keysIt = templates.iterator();
 			while (keysIt.hasNext()) {
 				String key = keysIt.next();
 				String value = entries.get(key);

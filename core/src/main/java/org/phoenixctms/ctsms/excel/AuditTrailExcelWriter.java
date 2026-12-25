@@ -55,7 +55,8 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 		return dateFormat;
 	}
 
-	private final static InputFieldValueStringAdapterBase INPUT_FIELD_VALUE_ADAPTER = new InputFieldValueStringAdapterBase<ECRFFieldValueOutVO>() {
+	// not static: the labels are those of the department of the workbook
+	private final InputFieldValueStringAdapterBase inputFieldValueAdapter = new InputFieldValueStringAdapterBase<ECRFFieldValueOutVO>() {
 
 		@Override
 		protected boolean getBooleanValue(ECRFFieldValueOutVO value) {
@@ -64,7 +65,7 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 
 		@Override
 		protected String getCheckboxString(boolean value) {
-			return L10nUtil.getAuditTrailExcelLabel(Locales.USER, value ? AuditTrailExcelLabelCodes.CHECKBOX_CHECKED : AuditTrailExcelLabelCodes.CHECKBOX_UNCHECKED,
+			return L10nUtil.getAuditTrailExcelLabel(Locales.USER, departmentId, value ? AuditTrailExcelLabelCodes.CHECKBOX_CHECKED : AuditTrailExcelLabelCodes.CHECKBOX_UNCHECKED,
 					ExcelUtil.DEFAULT_LABEL);
 		}
 
@@ -154,8 +155,8 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 		}
 	};
 
-	protected static String getEcrfFieldValueColumnName() {
-		return L10nUtil.getAuditTrailExcelLabel(Locales.USER, AuditTrailExcelLabelCodes.ECRF_FIELD_VALUE_HEAD, ExcelUtil.DEFAULT_LABEL);
+	protected static String getEcrfFieldValueColumnName(Long departmentId) {
+		return L10nUtil.getAuditTrailExcelLabel(Locales.USER, departmentId, AuditTrailExcelLabelCodes.ECRF_FIELD_VALUE_HEAD, ExcelUtil.DEFAULT_LABEL);
 	}
 
 	protected AuditTrailExcelVO excelVO;
@@ -170,8 +171,8 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 		super();
 	}
 
-	public AuditTrailExcelWriter(boolean omitFields, ECRFFieldStatusQueue... queues) {
-		super();
+	public AuditTrailExcelWriter(Long departmentId, boolean omitFields, ECRFFieldStatusQueue... queues) {
+		super(departmentId);
 		excelVO = new AuditTrailExcelVO();
 		getSpreadSheetWriters().add(createAuditTrailSpreadSheetWriter(omitFields));
 		getSpreadSheetWriters().add(createEcrfProgressSpreadSheetWriter(omitFields));
@@ -189,30 +190,30 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 
 	protected SpreadSheetWriter createL10nTextChangesSpreadSheetWriter(boolean omitFields) {
 		return new SpreadSheetWriter(this,
-				getColumnIndexMap(L10nUtil.getAuditTrailExcelColumns(Locales.USER, AuditTrailExcelLabelCodes.L10N_TEXT_CHANGES_VO_FIELD_COLUMNS,
+				getColumnIndexMap(L10nUtil.getAuditTrailExcelColumns(Locales.USER, departmentId, AuditTrailExcelLabelCodes.L10N_TEXT_CHANGES_VO_FIELD_COLUMNS,
 						AuditTrailExcelDefaultSettings.L10N_TEXT_CHANGES_VO_FIELD_COLUMNS)),
-				Settings.getInt(AuditTrailExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getInt(AuditTrailExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.VO_GRAPH_RECURSION_DEPTH),
 				omitFields,
-				Settings.getBoolean(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_AUTOSIZE, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getBoolean(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_AUTOSIZE, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.L10N_TEXT_CHANGES_AUTOSIZE),
-				Settings.getBoolean(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_WRITEHEAD, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getBoolean(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_WRITEHEAD, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.L10N_TEXT_CHANGES_WRITEHEAD),
-				Settings.getIntNullable(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_PAGE_BREAK_AT_ROW, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getIntNullable(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_PAGE_BREAK_AT_ROW, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.L10N_TEXT_CHANGES_PAGE_BREAK_AT_ROW),
-				Settings.getIntNullable(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_ROW_OFFSET_FIRST_PAGE, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getIntNullable(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_ROW_OFFSET_FIRST_PAGE, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.L10N_TEXT_CHANGES_ROW_OFFSET_FIRST_PAGE),
-				Settings.getIntNullable(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_ROW_OFFSET_OTHER_PAGES, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getIntNullable(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_ROW_OFFSET_OTHER_PAGES, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.L10N_TEXT_CHANGES_ROW_OFFSET_OTHER_PAGES),
-				Settings.getIntNullable(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_COL_OFFSET, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getIntNullable(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_COL_OFFSET, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.L10N_TEXT_CHANGES_COL_OFFSET),
-				Settings.getBoolean(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_ROW_COLORS, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getBoolean(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_ROW_COLORS, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.L10N_TEXT_CHANGES_ROW_COLORS),
-				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_HEAD_FORMAT, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_HEAD_FORMAT, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.L10N_TEXT_CHANGES_HEAD_FORMAT),
-				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_GROUP_LABEL_FORMAT, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_GROUP_LABEL_FORMAT, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.L10N_TEXT_CHANGES_GROUP_LABEL_FORMAT),
-				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_ROW_FORMAT, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_ROW_FORMAT, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.L10N_TEXT_CHANGES_ROW_FORMAT));
 	}
 
@@ -230,11 +231,11 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 		header.getLeft().clear();
 		if (trial != null) {
 			header.getLeft().append(
-					L10nUtil.getAuditTrailExcelLabel(Locales.USER, AuditTrailExcelLabelCodes.TRIAL_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, CommonUtil.trialOutVOToString(trial)));
+					L10nUtil.getAuditTrailExcelLabel(Locales.USER, departmentId, AuditTrailExcelLabelCodes.TRIAL_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, CommonUtil.trialOutVOToString(trial)));
 		} else {
 			if (listEntry != null) {
 				header.getLeft().append(
-						L10nUtil.getAuditTrailExcelLabel(Locales.USER, AuditTrailExcelLabelCodes.TRIAL_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL,
+						L10nUtil.getAuditTrailExcelLabel(Locales.USER, departmentId, AuditTrailExcelLabelCodes.TRIAL_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL,
 								CommonUtil.trialOutVOToString(listEntry.getTrial())));
 			}
 		}
@@ -242,29 +243,29 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 		if (listEntry != null) {
 			header.getCentre()
 					.append(L10nUtil
-							.getAuditTrailExcelLabel(Locales.USER, AuditTrailExcelLabelCodes.PROBAND_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL,
+							.getAuditTrailExcelLabel(Locales.USER, departmentId, AuditTrailExcelLabelCodes.PROBAND_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL,
 									Long.toString(listEntry.getProband().getId())));
 		}
 		header.getRight().clear();
 		if (ecrf != null) {
-			header.getRight().append(L10nUtil.getAuditTrailExcelLabel(Locales.USER, AuditTrailExcelLabelCodes.ECRF_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL,
+			header.getRight().append(L10nUtil.getAuditTrailExcelLabel(Locales.USER, departmentId, AuditTrailExcelLabelCodes.ECRF_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL,
 					CommonUtil.getEcrfVisitName(ecrf, visit, repeatIndex)));
 		}
 		footer.getLeft().clear();
 		temp = excelVO.getFileName();
 		if (!CommonUtil.isEmptyString(temp)) {
-			footer.getLeft().append(L10nUtil.getAuditTrailExcelLabel(Locales.USER, AuditTrailExcelLabelCodes.FILE_NAME_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp));
+			footer.getLeft().append(L10nUtil.getAuditTrailExcelLabel(Locales.USER, departmentId, AuditTrailExcelLabelCodes.FILE_NAME_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp));
 		}
 		footer.getCentre().clear();
-		footer.getCentre().append(L10nUtil.getAuditTrailExcelLabel(Locales.USER, AuditTrailExcelLabelCodes.PAGE_NUMBER_HEADER_FOOTER_1, ExcelUtil.DEFAULT_LABEL));
+		footer.getCentre().append(L10nUtil.getAuditTrailExcelLabel(Locales.USER, departmentId, AuditTrailExcelLabelCodes.PAGE_NUMBER_HEADER_FOOTER_1, ExcelUtil.DEFAULT_LABEL));
 		footer.getCentre().appendPageNumber();
-		footer.getCentre().append(L10nUtil.getAuditTrailExcelLabel(Locales.USER, AuditTrailExcelLabelCodes.PAGE_NUMBER_HEADER_FOOTER_2, ExcelUtil.DEFAULT_LABEL));
+		footer.getCentre().append(L10nUtil.getAuditTrailExcelLabel(Locales.USER, departmentId, AuditTrailExcelLabelCodes.PAGE_NUMBER_HEADER_FOOTER_2, ExcelUtil.DEFAULT_LABEL));
 		footer.getCentre().appendTotalPages();
 		footer.getRight().clear();
 		temp = excelVO.getRequestingUser() != null ? CommonUtil.staffOutVOToString(excelVO.getRequestingUser().getIdentity()) : null;
 		if (!CommonUtil.isEmptyString(temp)) {
 			footer.getRight().append(
-					L10nUtil.getAuditTrailExcelLabel(Locales.USER, AuditTrailExcelLabelCodes.DATE_REQUESTING_USER_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp,
+					L10nUtil.getAuditTrailExcelLabel(Locales.USER, departmentId, AuditTrailExcelLabelCodes.DATE_REQUESTING_USER_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp,
 							CommonUtil.formatDate(excelVO.getContentTimestamp() != null ? excelVO.getContentTimestamp() : now, ExcelUtil.EXCEL_DATE_PATTERN,
 									L10nUtil.getLocale(Locales.USER))));
 		}
@@ -274,9 +275,9 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 	public void applySpreadsheetSettings(Sheet spreadSheet, int sheetIndex) throws Exception {
 		Integer scaleFactor;
 		if (sheetIndex == l10nTextChangesSheetIndex) {
-			scaleFactor = Settings.getIntNullable(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_SCALE_FACTOR, Bundle.AUDIT_TRAIL_EXCEL,
+			scaleFactor = Settings.getIntNullable(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_SCALE_FACTOR, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 					AuditTrailExcelDefaultSettings.L10N_TEXT_CHANGES_SCALE_FACTOR);
-			if (Settings.getBoolean(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_APPEND_HEADER_FOOTER, Bundle.AUDIT_TRAIL_EXCEL,
+			if (Settings.getBoolean(AuditTrailExcelSettingCodes.L10N_TEXT_CHANGES_APPEND_HEADER_FOOTER, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 					AuditTrailExcelDefaultSettings.L10N_TEXT_CHANGES_APPEND_HEADER_FOOTER)) {
 				applyHeaderFooter(spreadSheet);
 			}
@@ -287,25 +288,25 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 		}
 		switch (sheetIndex) {
 			case 0:
-				scaleFactor = Settings.getIntNullable(AuditTrailExcelSettingCodes.AUDIT_TRAIL_SCALE_FACTOR, Bundle.AUDIT_TRAIL_EXCEL,
+				scaleFactor = Settings.getIntNullable(AuditTrailExcelSettingCodes.AUDIT_TRAIL_SCALE_FACTOR, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.AUDIT_TRAIL_SCALE_FACTOR);
-				if (Settings.getBoolean(AuditTrailExcelSettingCodes.AUDIT_TRAIL_APPEND_HEADER_FOOTER, Bundle.AUDIT_TRAIL_EXCEL,
+				if (Settings.getBoolean(AuditTrailExcelSettingCodes.AUDIT_TRAIL_APPEND_HEADER_FOOTER, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.AUDIT_TRAIL_APPEND_HEADER_FOOTER)) {
 					applyHeaderFooter(spreadSheet);
 				}
 				break;
 			case 1:
-				scaleFactor = Settings.getIntNullable(AuditTrailExcelSettingCodes.ECRF_PROGRESS_SCALE_FACTOR, Bundle.AUDIT_TRAIL_EXCEL,
+				scaleFactor = Settings.getIntNullable(AuditTrailExcelSettingCodes.ECRF_PROGRESS_SCALE_FACTOR, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_PROGRESS_SCALE_FACTOR);
-				if (Settings.getBoolean(AuditTrailExcelSettingCodes.ECRF_PROGRESS_APPEND_HEADER_FOOTER, Bundle.AUDIT_TRAIL_EXCEL,
+				if (Settings.getBoolean(AuditTrailExcelSettingCodes.ECRF_PROGRESS_APPEND_HEADER_FOOTER, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_PROGRESS_APPEND_HEADER_FOOTER)) {
 					applyHeaderFooter(spreadSheet);
 				}
 				break;
 			default:
-				scaleFactor = Settings.getIntNullable(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_SCALE_FACTOR, Bundle.AUDIT_TRAIL_EXCEL,
+				scaleFactor = Settings.getIntNullable(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_SCALE_FACTOR, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_FIELD_STATUS_SCALE_FACTOR);
-				if (Settings.getBoolean(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_APPEND_HEADER_FOOTER, Bundle.AUDIT_TRAIL_EXCEL,
+				if (Settings.getBoolean(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_APPEND_HEADER_FOOTER, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_FIELD_STATUS_APPEND_HEADER_FOOTER)) {
 					applyHeaderFooter(spreadSheet);
 				}
@@ -318,94 +319,94 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 
 	protected SpreadSheetWriter createAuditTrailSpreadSheetWriter(boolean omitFields) {
 		return new SpreadSheetWriter(this,
-				getColumnIndexMap(L10nUtil.getAuditTrailExcelColumns(Locales.USER, AuditTrailExcelLabelCodes.AUDIT_TRAIL_VO_FIELD_COLUMNS,
+				getColumnIndexMap(L10nUtil.getAuditTrailExcelColumns(Locales.USER, departmentId, AuditTrailExcelLabelCodes.AUDIT_TRAIL_VO_FIELD_COLUMNS,
 						AuditTrailExcelDefaultSettings.AUDIT_TRAIL_VO_FIELD_COLUMNS)),
-				Settings.getInt(AuditTrailExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getInt(AuditTrailExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.VO_GRAPH_RECURSION_DEPTH),
 				omitFields,
-				Settings.getBoolean(AuditTrailExcelSettingCodes.AUDIT_TRAIL_AUTOSIZE, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getBoolean(AuditTrailExcelSettingCodes.AUDIT_TRAIL_AUTOSIZE, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.AUDIT_TRAIL_AUTOSIZE),
-				Settings.getBoolean(AuditTrailExcelSettingCodes.AUDIT_TRAIL_WRITEHEAD, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getBoolean(AuditTrailExcelSettingCodes.AUDIT_TRAIL_WRITEHEAD, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.AUDIT_TRAIL_WRITEHEAD),
-				Settings.getIntNullable(AuditTrailExcelSettingCodes.AUDIT_TRAIL_PAGE_BREAK_AT_ROW, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getIntNullable(AuditTrailExcelSettingCodes.AUDIT_TRAIL_PAGE_BREAK_AT_ROW, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.AUDIT_TRAIL_PAGE_BREAK_AT_ROW),
-				Settings.getIntNullable(AuditTrailExcelSettingCodes.AUDIT_TRAIL_ROW_OFFSET_FIRST_PAGE, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getIntNullable(AuditTrailExcelSettingCodes.AUDIT_TRAIL_ROW_OFFSET_FIRST_PAGE, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.AUDIT_TRAIL_ROW_OFFSET_FIRST_PAGE),
-				Settings.getIntNullable(AuditTrailExcelSettingCodes.AUDIT_TRAIL_ROW_OFFSET_OTHER_PAGES, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getIntNullable(AuditTrailExcelSettingCodes.AUDIT_TRAIL_ROW_OFFSET_OTHER_PAGES, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.AUDIT_TRAIL_ROW_OFFSET_OTHER_PAGES),
-				Settings.getIntNullable(AuditTrailExcelSettingCodes.AUDIT_TRAIL_COL_OFFSET, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getIntNullable(AuditTrailExcelSettingCodes.AUDIT_TRAIL_COL_OFFSET, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.AUDIT_TRAIL_COL_OFFSET),
-				Settings.getBoolean(AuditTrailExcelSettingCodes.AUDIT_TRAIL_ROW_COLORS, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getBoolean(AuditTrailExcelSettingCodes.AUDIT_TRAIL_ROW_COLORS, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.AUDIT_TRAIL_ROW_COLORS),
-				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.AUDIT_TRAIL_HEAD_FORMAT, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.AUDIT_TRAIL_HEAD_FORMAT, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.AUDIT_TRAIL_HEAD_FORMAT),
-				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.AUDIT_TRAIL_GROUP_LABEL_FORMAT, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.AUDIT_TRAIL_GROUP_LABEL_FORMAT, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.AUDIT_TRAIL_GROUP_LABEL_FORMAT),
-				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.AUDIT_TRAIL_ROW_FORMAT, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.AUDIT_TRAIL_ROW_FORMAT, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.AUDIT_TRAIL_ROW_FORMAT));
 	}
 
 	protected SpreadSheetWriter createEcrfProgressSpreadSheetWriter(boolean omitFields) {
 		return new SpreadSheetWriter(this,
-				getColumnIndexMap(L10nUtil.getAuditTrailExcelColumns(Locales.USER, AuditTrailExcelLabelCodes.ECRF_PROGRESS_VO_FIELD_COLUMNS,
+				getColumnIndexMap(L10nUtil.getAuditTrailExcelColumns(Locales.USER, departmentId, AuditTrailExcelLabelCodes.ECRF_PROGRESS_VO_FIELD_COLUMNS,
 						AuditTrailExcelDefaultSettings.ECRF_PROGRESS_VO_FIELD_COLUMNS)),
-				Settings.getInt(AuditTrailExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getInt(AuditTrailExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.VO_GRAPH_RECURSION_DEPTH),
 				omitFields,
-				Settings.getBoolean(AuditTrailExcelSettingCodes.ECRF_PROGRESS_AUTOSIZE, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getBoolean(AuditTrailExcelSettingCodes.ECRF_PROGRESS_AUTOSIZE, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_PROGRESS_AUTOSIZE),
-				Settings.getBoolean(AuditTrailExcelSettingCodes.ECRF_PROGRESS_WRITEHEAD, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getBoolean(AuditTrailExcelSettingCodes.ECRF_PROGRESS_WRITEHEAD, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_PROGRESS_WRITEHEAD),
-				Settings.getIntNullable(AuditTrailExcelSettingCodes.ECRF_PROGRESS_PAGE_BREAK_AT_ROW, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getIntNullable(AuditTrailExcelSettingCodes.ECRF_PROGRESS_PAGE_BREAK_AT_ROW, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_PROGRESS_PAGE_BREAK_AT_ROW),
-				Settings.getIntNullable(AuditTrailExcelSettingCodes.ECRF_PROGRESS_ROW_OFFSET_FIRST_PAGE, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getIntNullable(AuditTrailExcelSettingCodes.ECRF_PROGRESS_ROW_OFFSET_FIRST_PAGE, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_PROGRESS_ROW_OFFSET_FIRST_PAGE),
-				Settings.getIntNullable(AuditTrailExcelSettingCodes.ECRF_PROGRESS_ROW_OFFSET_OTHER_PAGES, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getIntNullable(AuditTrailExcelSettingCodes.ECRF_PROGRESS_ROW_OFFSET_OTHER_PAGES, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_PROGRESS_ROW_OFFSET_OTHER_PAGES),
-				Settings.getIntNullable(AuditTrailExcelSettingCodes.ECRF_PROGRESS_COL_OFFSET, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getIntNullable(AuditTrailExcelSettingCodes.ECRF_PROGRESS_COL_OFFSET, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_PROGRESS_COL_OFFSET),
-				Settings.getBoolean(AuditTrailExcelSettingCodes.ECRF_PROGRESS_ROW_COLORS, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getBoolean(AuditTrailExcelSettingCodes.ECRF_PROGRESS_ROW_COLORS, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_PROGRESS_ROW_COLORS),
-				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.ECRF_PROGRESS_HEAD_FORMAT, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.ECRF_PROGRESS_HEAD_FORMAT, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_PROGRESS_HEAD_FORMAT),
-				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.ECRF_PROGRESS_GROUP_LABEL_FORMAT, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.ECRF_PROGRESS_GROUP_LABEL_FORMAT, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_PROGRESS_GROUP_LABEL_FORMAT),
-				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.ECRF_PROGRESS_ROW_FORMAT, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.ECRF_PROGRESS_ROW_FORMAT, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_PROGRESS_ROW_FORMAT));
 	}
 
 	protected SpreadSheetWriter createEcrfFieldStatusSpreadSheetWriter(boolean omitFields) {
 		return new SpreadSheetWriter(this,
-				getColumnIndexMap(L10nUtil.getAuditTrailExcelColumns(Locales.USER, AuditTrailExcelLabelCodes.ECRF_FIELD_STATUS_VO_FIELD_COLUMNS,
+				getColumnIndexMap(L10nUtil.getAuditTrailExcelColumns(Locales.USER, departmentId, AuditTrailExcelLabelCodes.ECRF_FIELD_STATUS_VO_FIELD_COLUMNS,
 						AuditTrailExcelDefaultSettings.ECRF_FIELD_STATUS_VO_FIELD_COLUMNS)),
-				Settings.getInt(AuditTrailExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getInt(AuditTrailExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.VO_GRAPH_RECURSION_DEPTH),
 				omitFields,
-				Settings.getBoolean(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_AUTOSIZE, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getBoolean(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_AUTOSIZE, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_FIELD_STATUS_AUTOSIZE),
-				Settings.getBoolean(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_WRITEHEAD, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getBoolean(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_WRITEHEAD, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_FIELD_STATUS_WRITEHEAD),
-				Settings.getIntNullable(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_PAGE_BREAK_AT_ROW, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getIntNullable(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_PAGE_BREAK_AT_ROW, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_FIELD_STATUS_PAGE_BREAK_AT_ROW),
-				Settings.getIntNullable(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_ROW_OFFSET_FIRST_PAGE, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getIntNullable(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_ROW_OFFSET_FIRST_PAGE, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_FIELD_STATUS_ROW_OFFSET_FIRST_PAGE),
-				Settings.getIntNullable(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_ROW_OFFSET_OTHER_PAGES, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getIntNullable(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_ROW_OFFSET_OTHER_PAGES, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_FIELD_STATUS_ROW_OFFSET_OTHER_PAGES),
-				Settings.getIntNullable(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_COL_OFFSET, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getIntNullable(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_COL_OFFSET, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_FIELD_STATUS_COL_OFFSET),
-				Settings.getBoolean(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_ROW_COLORS, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getBoolean(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_ROW_COLORS, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_FIELD_STATUS_ROW_COLORS),
-				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_HEAD_FORMAT, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_HEAD_FORMAT, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_FIELD_STATUS_HEAD_FORMAT),
-				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_GROUP_LABEL_FORMAT, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_GROUP_LABEL_FORMAT, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_FIELD_STATUS_GROUP_LABEL_FORMAT),
-				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_ROW_FORMAT, Bundle.AUDIT_TRAIL_EXCEL,
+				Settings.getExcelCellFormat(AuditTrailExcelSettingCodes.ECRF_FIELD_STATUS_ROW_FORMAT, Bundle.AUDIT_TRAIL_EXCEL, departmentId,
 						AuditTrailExcelDefaultSettings.ECRF_FIELD_STATUS_ROW_FORMAT));
 	}
 
 	@Override
 	public String getColumnTitle(String l10nKey) {
-		return L10nUtil.getAuditTrailExcelLabel(Locales.USER, l10nKey, ExcelUtil.DEFAULT_LABEL);
+		return L10nUtil.getAuditTrailExcelLabel(Locales.USER, departmentId, l10nKey, ExcelUtil.DEFAULT_LABEL);
 	}
 
 	public ECRFOutVO getEcrf() {
@@ -422,7 +423,7 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 
 	@Override
 	public String getTemplateFileName() throws Exception {
-		return Settings.getString(AuditTrailExcelSettingCodes.TEMPLATE_FILE_NAME, Bundle.AUDIT_TRAIL_EXCEL, AuditTrailExcelDefaultSettings.TEMPLATE_FILE_NAME);
+		return Settings.getString(AuditTrailExcelSettingCodes.TEMPLATE_FILE_NAME, Bundle.AUDIT_TRAIL_EXCEL, departmentId, AuditTrailExcelDefaultSettings.TEMPLATE_FILE_NAME);
 	}
 
 	public TrialOutVO getTrial() {
@@ -464,10 +465,10 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 	public void setSpreadSheetName(String spreadSheetName) {
 		String labelCode = AuditTrailExcelLabelCodes.AUDIT_TRAIL_SPREADSHEET_NAME;
 		getSpreadSheetWriters().get(0).setSpreadSheetName(
-				L10nUtil.getAuditTrailExcelLabel(Locales.USER, labelCode, ExcelUtil.DEFAULT_LABEL, spreadSheetName));
+				L10nUtil.getAuditTrailExcelLabel(Locales.USER, departmentId, labelCode, ExcelUtil.DEFAULT_LABEL, spreadSheetName));
 		labelCode = AuditTrailExcelLabelCodes.ECRF_PROGRESS_SPREADSHEET_NAME;
 		getSpreadSheetWriters().get(1).setSpreadSheetName(
-				L10nUtil.getAuditTrailExcelLabel(Locales.USER, labelCode, ExcelUtil.DEFAULT_LABEL, spreadSheetName));
+				L10nUtil.getAuditTrailExcelLabel(Locales.USER, departmentId, labelCode, ExcelUtil.DEFAULT_LABEL, spreadSheetName));
 		Iterator<Entry<ECRFFieldStatusQueue, Integer>> it = queueSheetIndexMap.entrySet().iterator();
 		while (it.hasNext()) {
 			Entry<ECRFFieldStatusQueue, Integer> queueSheetIndex = it.next();
@@ -485,10 +486,10 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 					continue;
 			}
 			getSpreadSheetWriters().get(queueSheetIndex.getValue()).setSpreadSheetName(
-					L10nUtil.getAuditTrailExcelLabel(Locales.USER, labelCode, ExcelUtil.DEFAULT_LABEL, spreadSheetName));
+					L10nUtil.getAuditTrailExcelLabel(Locales.USER, departmentId, labelCode, ExcelUtil.DEFAULT_LABEL, spreadSheetName));
 		}
 		getSpreadSheetWriters().get(l10nTextChangesSheetIndex).setSpreadSheetName(
-				L10nUtil.getAuditTrailExcelLabel(Locales.USER, AuditTrailExcelLabelCodes.L10N_TEXT_CHANGES_SPREADSHEET_NAME, ExcelUtil.DEFAULT_LABEL, spreadSheetName));
+				L10nUtil.getAuditTrailExcelLabel(Locales.USER, departmentId, AuditTrailExcelLabelCodes.L10N_TEXT_CHANGES_SPREADSHEET_NAME, ExcelUtil.DEFAULT_LABEL, spreadSheetName));
 	}
 
 	public void setTrial(TrialOutVO trial) {
@@ -499,14 +500,14 @@ public class AuditTrailExcelWriter extends WorkbookWriter {
 	public void setFieldValueVOs(Collection<ECRFFieldValueOutVO> VOs) {
 		getSpreadSheetWriters().get(0).setVOs(VOs);
 		ArrayList<String> distinctColumnNames = new ArrayList<String>();
-		String fieldKey = getEcrfFieldValueColumnName();
+		String fieldKey = getEcrfFieldValueColumnName(departmentId);
 		distinctColumnNames.add(fieldKey);
 		HashMap<Long, HashMap<String, Object>> distinctFieldRows = new HashMap<Long, HashMap<String, Object>>(VOs.size());
 		Iterator<ECRFFieldValueOutVO> fieldValuesIt = VOs.iterator();
 		while (fieldValuesIt.hasNext()) {
 			ECRFFieldValueOutVO vo = fieldValuesIt.next();
 			HashMap<String, Object> fieldRow = new HashMap<String, Object>(distinctColumnNames.size());
-			fieldRow.put(fieldKey, INPUT_FIELD_VALUE_ADAPTER.toString(vo));
+			fieldRow.put(fieldKey, inputFieldValueAdapter.toString(vo));
 			distinctFieldRows.put(vo.getId(), fieldRow);
 		}
 		getSpreadSheetWriters().get(0).setDistinctColumnNames(distinctColumnNames);

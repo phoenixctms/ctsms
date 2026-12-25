@@ -101,12 +101,12 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 		return new ArrayList<String>(Arrays.asList(ACCOUNTS_COLUMNS));
 	}
 
-	public static String getCityNamesColumnName() {
-		return L10nUtil.getTeamMembersExcelLabel(Locales.USER, TeamMembersExcelLabelCodes.CITY_NAMES_HEAD, ExcelUtil.DEFAULT_LABEL);
+	public static String getCityNamesColumnName(Long departmentId) {
+		return L10nUtil.getTeamMembersExcelLabel(Locales.USER, departmentId, TeamMembersExcelLabelCodes.CITY_NAMES_HEAD, ExcelUtil.DEFAULT_LABEL);
 	}
 
-	public static String getCvAddressBlockColumnName() {
-		return L10nUtil.getTeamMembersExcelLabel(Locales.USER, TeamMembersExcelLabelCodes.CV_ADDRESS_BLOCK_HEAD, ExcelUtil.DEFAULT_LABEL);
+	public static String getCvAddressBlockColumnName(Long departmentId) {
+		return L10nUtil.getTeamMembersExcelLabel(Locales.USER, departmentId, TeamMembersExcelLabelCodes.CV_ADDRESS_BLOCK_HEAD, ExcelUtil.DEFAULT_LABEL);
 	}
 
 	protected TeamMembersExcelVO excelVO;
@@ -114,32 +114,32 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 	protected Styles style;
 	protected static final String TEAM_MEMBERS_EXCEL_FILENAME_PREFIX = "team_members_";
 
-	public static String getEmailContactDetailsColumnName() {
-		return L10nUtil.getTeamMembersExcelLabel(Locales.USER, TeamMembersExcelLabelCodes.EMAIL_CONTACT_DETAILS_HEAD, ExcelUtil.DEFAULT_LABEL);
+	public static String getEmailContactDetailsColumnName(Long departmentId) {
+		return L10nUtil.getTeamMembersExcelLabel(Locales.USER, departmentId, TeamMembersExcelLabelCodes.EMAIL_CONTACT_DETAILS_HEAD, ExcelUtil.DEFAULT_LABEL);
 	}
 
-	public static String getPhoneContactDetailsColumnName() {
-		return L10nUtil.getTeamMembersExcelLabel(Locales.USER, TeamMembersExcelLabelCodes.PHONE_CONTACT_DETAILS_HEAD, ExcelUtil.DEFAULT_LABEL);
+	public static String getPhoneContactDetailsColumnName(Long departmentId) {
+		return L10nUtil.getTeamMembersExcelLabel(Locales.USER, departmentId, TeamMembersExcelLabelCodes.PHONE_CONTACT_DETAILS_HEAD, ExcelUtil.DEFAULT_LABEL);
 	}
 
-	public static String getStreetsColumnName() {
-		return L10nUtil.getTeamMembersExcelLabel(Locales.USER, TeamMembersExcelLabelCodes.STREETS_HEAD, ExcelUtil.DEFAULT_LABEL);
+	public static String getStreetsColumnName(Long departmentId) {
+		return L10nUtil.getTeamMembersExcelLabel(Locales.USER, departmentId, TeamMembersExcelLabelCodes.STREETS_HEAD, ExcelUtil.DEFAULT_LABEL);
 	}
 
-	public static String getProvincesColumnName() {
-		return L10nUtil.getTeamMembersExcelLabel(Locales.USER, TeamMembersExcelLabelCodes.PROVINCES_HEAD, ExcelUtil.DEFAULT_LABEL);
+	public static String getProvincesColumnName(Long departmentId) {
+		return L10nUtil.getTeamMembersExcelLabel(Locales.USER, departmentId, TeamMembersExcelLabelCodes.PROVINCES_HEAD, ExcelUtil.DEFAULT_LABEL);
 	}
 
-	public static String getZipCodesColumnName() {
-		return L10nUtil.getTeamMembersExcelLabel(Locales.USER, TeamMembersExcelLabelCodes.ZIP_CODES_HEAD, ExcelUtil.DEFAULT_LABEL);
+	public static String getZipCodesColumnName(Long departmentId) {
+		return L10nUtil.getTeamMembersExcelLabel(Locales.USER, departmentId, TeamMembersExcelLabelCodes.ZIP_CODES_HEAD, ExcelUtil.DEFAULT_LABEL);
 	}
 
 	protected TeamMembersExcelWriter() {
 		super();
 	}
 
-	public TeamMembersExcelWriter(boolean omitFields, Styles style) {
-		super();
+	public TeamMembersExcelWriter(Long departmentId, boolean omitFields, Styles style) {
+		super(departmentId);
 		this.style = style;
 		excelVO = new TeamMembersExcelVO();
 		switch (style) {
@@ -151,17 +151,17 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 								new HashMap<String, Integer>(),
 								0,
 								omitFields,
-								Settings.getBoolean(TeamMembersExcelSettingCodes.AUTOSIZE, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.AUTOSIZE),
+								Settings.getBoolean(TeamMembersExcelSettingCodes.AUTOSIZE, Bundle.TEAM_MEMBERS_EXCEL, departmentId, TeamMembersExcelDefaultSettings.AUTOSIZE),
 								true,
 								null,
 								null,
 								null,
 								null,
 								false,
-								Settings.getExcelCellFormat(TeamMembersExcelSettingCodes.HEAD_FORMAT, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.HEAD_FORMAT),
-								Settings.getExcelCellFormat(TeamMembersExcelSettingCodes.GROUP_LABEL_FORMAT, Bundle.TEAM_MEMBERS_EXCEL,
+								Settings.getExcelCellFormat(TeamMembersExcelSettingCodes.HEAD_FORMAT, Bundle.TEAM_MEMBERS_EXCEL, departmentId, TeamMembersExcelDefaultSettings.HEAD_FORMAT),
+								Settings.getExcelCellFormat(TeamMembersExcelSettingCodes.GROUP_LABEL_FORMAT, Bundle.TEAM_MEMBERS_EXCEL, departmentId,
 										TeamMembersExcelDefaultSettings.GROUP_LABEL_FORMAT),
-								Settings.getExcelCellFormat(TeamMembersExcelSettingCodes.ROW_FORMAT, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.ROW_FORMAT)));
+								Settings.getExcelCellFormat(TeamMembersExcelSettingCodes.ROW_FORMAT, Bundle.TEAM_MEMBERS_EXCEL, departmentId, TeamMembersExcelDefaultSettings.ROW_FORMAT)));
 				setDistinctColumnNames(getAccountsColumnNames());
 				return;
 			default:
@@ -170,22 +170,22 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 		getSpreadSheetWriters()
 				.add(new SpreadSheetWriter(
 						this,
-						getColumnIndexMap(L10nUtil.getTeamMembersExcelColumns(Locales.USER, TeamMembersExcelLabelCodes.VO_FIELD_COLUMNS,
+						getColumnIndexMap(L10nUtil.getTeamMembersExcelColumns(Locales.USER, departmentId, TeamMembersExcelLabelCodes.VO_FIELD_COLUMNS,
 								TeamMembersExcelDefaultSettings.VO_FIELD_COLUMNS)),
-						Settings.getInt(TeamMembersExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.VO_GRAPH_RECURSION_DEPTH),
+						Settings.getInt(TeamMembersExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.TEAM_MEMBERS_EXCEL, departmentId, TeamMembersExcelDefaultSettings.VO_GRAPH_RECURSION_DEPTH),
 						omitFields,
-						Settings.getBoolean(TeamMembersExcelSettingCodes.AUTOSIZE, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.AUTOSIZE),
-						Settings.getBoolean(TeamMembersExcelSettingCodes.WRITEHEAD, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.WRITEHEAD),
-						Settings.getIntNullable(TeamMembersExcelSettingCodes.PAGE_BREAK_AT_ROW, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.PAGE_BREAK_AT_ROW),
-						Settings.getIntNullable(TeamMembersExcelSettingCodes.ROW_OFFSET_FIRST_PAGE, Bundle.TEAM_MEMBERS_EXCEL,
+						Settings.getBoolean(TeamMembersExcelSettingCodes.AUTOSIZE, Bundle.TEAM_MEMBERS_EXCEL, departmentId, TeamMembersExcelDefaultSettings.AUTOSIZE),
+						Settings.getBoolean(TeamMembersExcelSettingCodes.WRITEHEAD, Bundle.TEAM_MEMBERS_EXCEL, departmentId, TeamMembersExcelDefaultSettings.WRITEHEAD),
+						Settings.getIntNullable(TeamMembersExcelSettingCodes.PAGE_BREAK_AT_ROW, Bundle.TEAM_MEMBERS_EXCEL, departmentId, TeamMembersExcelDefaultSettings.PAGE_BREAK_AT_ROW),
+						Settings.getIntNullable(TeamMembersExcelSettingCodes.ROW_OFFSET_FIRST_PAGE, Bundle.TEAM_MEMBERS_EXCEL, departmentId,
 								TeamMembersExcelDefaultSettings.ROW_OFFSET_FIRST_PAGE),
-						Settings.getIntNullable(TeamMembersExcelSettingCodes.ROW_OFFSET_OTHER_PAGES, Bundle.TEAM_MEMBERS_EXCEL,
+						Settings.getIntNullable(TeamMembersExcelSettingCodes.ROW_OFFSET_OTHER_PAGES, Bundle.TEAM_MEMBERS_EXCEL, departmentId,
 								TeamMembersExcelDefaultSettings.ROW_OFFSET_OTHER_PAGES),
-						Settings.getIntNullable(TeamMembersExcelSettingCodes.COL_OFFSET, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.COL_OFFSET),
-						Settings.getBoolean(TeamMembersExcelSettingCodes.ROW_COLORS, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.ROW_COLORS),
-						Settings.getExcelCellFormat(TeamMembersExcelSettingCodes.HEAD_FORMAT, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.HEAD_FORMAT),
-						Settings.getExcelCellFormat(TeamMembersExcelSettingCodes.GROUP_LABEL_FORMAT, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.GROUP_LABEL_FORMAT),
-						Settings.getExcelCellFormat(TeamMembersExcelSettingCodes.ROW_FORMAT, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.ROW_FORMAT)));
+						Settings.getIntNullable(TeamMembersExcelSettingCodes.COL_OFFSET, Bundle.TEAM_MEMBERS_EXCEL, departmentId, TeamMembersExcelDefaultSettings.COL_OFFSET),
+						Settings.getBoolean(TeamMembersExcelSettingCodes.ROW_COLORS, Bundle.TEAM_MEMBERS_EXCEL, departmentId, TeamMembersExcelDefaultSettings.ROW_COLORS),
+						Settings.getExcelCellFormat(TeamMembersExcelSettingCodes.HEAD_FORMAT, Bundle.TEAM_MEMBERS_EXCEL, departmentId, TeamMembersExcelDefaultSettings.HEAD_FORMAT),
+						Settings.getExcelCellFormat(TeamMembersExcelSettingCodes.GROUP_LABEL_FORMAT, Bundle.TEAM_MEMBERS_EXCEL, departmentId, TeamMembersExcelDefaultSettings.GROUP_LABEL_FORMAT),
+						Settings.getExcelCellFormat(TeamMembersExcelSettingCodes.ROW_FORMAT, Bundle.TEAM_MEMBERS_EXCEL, departmentId, TeamMembersExcelDefaultSettings.ROW_FORMAT)));
 	}
 
 	@Override
@@ -194,32 +194,32 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 		header.getLeft().clear();
 		temp = CommonUtil.trialOutVOToString(trial);
 		if (!CommonUtil.isEmptyString(temp)) {
-			header.getLeft().append(L10nUtil.getTeamMembersExcelLabel(Locales.USER, TeamMembersExcelLabelCodes.TRIAL_NAME_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp));
+			header.getLeft().append(L10nUtil.getTeamMembersExcelLabel(Locales.USER, departmentId, TeamMembersExcelLabelCodes.TRIAL_NAME_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp));
 		}
 		header.getCentre().clear();
 		temp = excelVO.getFileName();
 		if (!CommonUtil.isEmptyString(temp)) {
-			header.getCentre().append(L10nUtil.getTeamMembersExcelLabel(Locales.USER, TeamMembersExcelLabelCodes.FILE_NAME_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp));
+			header.getCentre().append(L10nUtil.getTeamMembersExcelLabel(Locales.USER, departmentId, TeamMembersExcelLabelCodes.FILE_NAME_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp));
 		}
 		header.getRight().clear();
 		temp = getTemplateFileName();
 		if (!CommonUtil.isEmptyString(temp)) {
 			header.getRight()
-					.append(L10nUtil.getTeamMembersExcelLabel(Locales.USER, TeamMembersExcelLabelCodes.TEMPLATE_FILENAME_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL,
+					.append(L10nUtil.getTeamMembersExcelLabel(Locales.USER, departmentId, TeamMembersExcelLabelCodes.TEMPLATE_FILENAME_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL,
 							(new File(temp)).getName()));
 		}
 		footer.getLeft().clear();
-		footer.getLeft().append(L10nUtil.getTeamMembersExcelLabel(Locales.USER, TeamMembersExcelLabelCodes.VERSION_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL));
+		footer.getLeft().append(L10nUtil.getTeamMembersExcelLabel(Locales.USER, departmentId, TeamMembersExcelLabelCodes.VERSION_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL));
 		footer.getCentre().clear();
-		footer.getCentre().append(L10nUtil.getTeamMembersExcelLabel(Locales.USER, TeamMembersExcelLabelCodes.PAGE_NUMBER_HEADER_FOOTER_1, ExcelUtil.DEFAULT_LABEL));
+		footer.getCentre().append(L10nUtil.getTeamMembersExcelLabel(Locales.USER, departmentId, TeamMembersExcelLabelCodes.PAGE_NUMBER_HEADER_FOOTER_1, ExcelUtil.DEFAULT_LABEL));
 		footer.getCentre().appendPageNumber();
-		footer.getCentre().append(L10nUtil.getTeamMembersExcelLabel(Locales.USER, TeamMembersExcelLabelCodes.PAGE_NUMBER_HEADER_FOOTER_2, ExcelUtil.DEFAULT_LABEL));
+		footer.getCentre().append(L10nUtil.getTeamMembersExcelLabel(Locales.USER, departmentId, TeamMembersExcelLabelCodes.PAGE_NUMBER_HEADER_FOOTER_2, ExcelUtil.DEFAULT_LABEL));
 		footer.getCentre().appendTotalPages();
 		footer.getRight().clear();
 		temp = excelVO.getRequestingUser() != null ? CommonUtil.staffOutVOToString(excelVO.getRequestingUser().getIdentity()) : null;
 		if (!CommonUtil.isEmptyString(temp)) {
 			footer.getRight().append(
-					L10nUtil.getTeamMembersExcelLabel(Locales.USER, TeamMembersExcelLabelCodes.DATE_REQUESTING_USER_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp,
+					L10nUtil.getTeamMembersExcelLabel(Locales.USER, departmentId, TeamMembersExcelLabelCodes.DATE_REQUESTING_USER_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp,
 							CommonUtil.formatDate(excelVO.getContentTimestamp() != null ? excelVO.getContentTimestamp() : now, ExcelUtil.EXCEL_DATE_PATTERN,
 									L10nUtil.getLocale(Locales.USER))));
 		}
@@ -230,8 +230,8 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 		if (Styles.ACCOUNTS.equals(style)) {
 			return;
 		}
-		Integer scaleFactor = Settings.getIntNullable(TeamMembersExcelSettingCodes.SCALE_FACTOR, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.SCALE_FACTOR);
-		if (Settings.getBoolean(TeamMembersExcelSettingCodes.APPEND_HEADER_FOOTER, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.APPEND_HEADER_FOOTER)) {
+		Integer scaleFactor = Settings.getIntNullable(TeamMembersExcelSettingCodes.SCALE_FACTOR, Bundle.TEAM_MEMBERS_EXCEL, departmentId, TeamMembersExcelDefaultSettings.SCALE_FACTOR);
+		if (Settings.getBoolean(TeamMembersExcelSettingCodes.APPEND_HEADER_FOOTER, Bundle.TEAM_MEMBERS_EXCEL, departmentId, TeamMembersExcelDefaultSettings.APPEND_HEADER_FOOTER)) {
 			applyHeaderFooter(spreadSheet);
 		}
 		if (scaleFactor != null && scaleFactor.intValue() > 0) {
@@ -244,7 +244,7 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 		if (Styles.ACCOUNTS.equals(style)) {
 			return l10nKey;
 		}
-		return L10nUtil.getTeamMembersExcelLabel(Locales.USER, l10nKey, ExcelUtil.DEFAULT_LABEL);
+		return L10nUtil.getTeamMembersExcelLabel(Locales.USER, departmentId, l10nKey, ExcelUtil.DEFAULT_LABEL);
 	}
 
 	public ArrayList<String> getDistinctColumnNames() {
@@ -264,7 +264,7 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 		if (Styles.ACCOUNTS.equals(style)) {
 			return null;
 		}
-		return Settings.getString(TeamMembersExcelSettingCodes.TEMPLATE_FILE_NAME, Bundle.TEAM_MEMBERS_EXCEL, TeamMembersExcelDefaultSettings.TEMPLATE_FILE_NAME);
+		return Settings.getString(TeamMembersExcelSettingCodes.TEMPLATE_FILE_NAME, Bundle.TEAM_MEMBERS_EXCEL, departmentId, TeamMembersExcelDefaultSettings.TEMPLATE_FILE_NAME);
 	}
 
 	public TrialOutVO getTrial() {
@@ -299,7 +299,7 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 			getSpreadSheetWriters().get(0).setSpreadSheetName(ACCOUNTS_SPREADSHEET_NAME);
 			return;
 		}
-		String templateSpreadSheetName = Settings.getString(TeamMembersExcelSettingCodes.SPREADSHEET_NAME, Bundle.TEAM_MEMBERS_EXCEL,
+		String templateSpreadSheetName = Settings.getString(TeamMembersExcelSettingCodes.SPREADSHEET_NAME, Bundle.TEAM_MEMBERS_EXCEL, departmentId,
 				TeamMembersExcelDefaultSettings.SPREADSHEET_NAME);
 		if (CommonUtil.isEmptyString(templateSpreadSheetName)) {
 			getSpreadSheetWriters().get(0).setSpreadSheetName(spreadSheetName);

@@ -392,8 +392,9 @@ public class JournalServiceImpl
 
 	@Override
 	protected JournalExcelVO handleExportEcrfJournal(AuthenticationVO auth, Long trialId) throws Exception {
-		JournalExcelWriter writer = ExcelWriterFactory.createJournalExcelWriter(JournalModule.ECRF_JOURNAL, !CoreUtil.isPassDecryption());
 		Trial trial = CheckIDUtil.checkTrialId(trialId, this.getTrialDao());
+		// the settings and labels of the trial's department apply:
+		JournalExcelWriter writer = ExcelWriterFactory.createJournalExcelWriter(trial.getDepartment().getId(), JournalModule.ECRF_JOURNAL, !CoreUtil.isPassDecryption());
 		writer.setTrial(this.getTrialDao().toTrialOutVO(trial));
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
 		Collection<JournalEntry> journalEntries = journalEntryDao.findEcrfJournal(trialId, true);
@@ -420,9 +421,37 @@ public class JournalServiceImpl
 		return result;
 	}
 
+	/**
+	 * The department whose settings and labels apply to the journal export of an entity: the one of the entity. Null
+	 * (the settings of the files) for the journals without a department of their own (input fields, criteria, mass
+	 * mails) and for the journal of a whole module.
+	 */
+	private Long getJournalExcelDepartmentId(JournalModule module, Long id) throws ServiceException {
+		if (id != null && module != null) {
+			switch (module) {
+				case INVENTORY_JOURNAL:
+					return CheckIDUtil.checkInventoryId(id, this.getInventoryDao()).getDepartment().getId();
+				case STAFF_JOURNAL:
+					return CheckIDUtil.checkStaffId(id, this.getStaffDao()).getDepartment().getId();
+				case COURSE_JOURNAL:
+					return CheckIDUtil.checkCourseId(id, this.getCourseDao()).getDepartment().getId();
+				case USER_JOURNAL:
+					return CheckIDUtil.checkUserId(id, this.getUserDao()).getDepartment().getId();
+				case TRIAL_JOURNAL:
+					return CheckIDUtil.checkTrialId(id, this.getTrialDao()).getDepartment().getId();
+				case PROBAND_JOURNAL:
+					return CheckIDUtil.checkProbandId(id, this.getProbandDao()).getDepartment().getId();
+				case DEPARTMENT_JOURNAL:
+					return CheckIDUtil.checkDepartmentId(id, this.getDepartmentDao()).getId();
+				default:
+			}
+		}
+		return null;
+	}
+
 	@Override
 	protected JournalExcelVO handleExportJournal(AuthenticationVO auth, JournalModule module, Long id) throws Exception {
-		JournalExcelWriter writer = ExcelWriterFactory.createJournalExcelWriter(module, !CoreUtil.isPassDecryption());
+		JournalExcelWriter writer = ExcelWriterFactory.createJournalExcelWriter(getJournalExcelDepartmentId(module, id), module, !CoreUtil.isPassDecryption());
 		Inventory inventory = null;
 		Staff staff = null;
 		Course course = null;

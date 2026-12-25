@@ -21,8 +21,8 @@ import org.phoenixctms.ctsms.vo.TrialOutVO;
 
 public class ReimbursementsExcelWriter extends WorkbookWriter {
 
-	public static String getCityNamesColumnName() {
-		return L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.CITY_NAMES_HEAD, ExcelUtil.DEFAULT_LABEL);
+	public static String getCityNamesColumnName(Long departmentId) {
+		return L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.CITY_NAMES_HEAD, ExcelUtil.DEFAULT_LABEL);
 	}
 
 	protected ReimbursementsExcelVO excelVO;
@@ -38,24 +38,24 @@ public class ReimbursementsExcelWriter extends WorkbookWriter {
 	protected static final String REIMBURSEMENTS_EXCEL_FILENAME_PAID = "booked";
 	protected static final String REIMBURSEMENTS_EXCEL_FILENAME_NOT_PAID = "open";
 
-	public static String getStreetsColumnName() {
-		return L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.STREETS_HEAD, ExcelUtil.DEFAULT_LABEL);
+	public static String getStreetsColumnName(Long departmentId) {
+		return L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.STREETS_HEAD, ExcelUtil.DEFAULT_LABEL);
 	}
 
-	public static String getProvincesColumnName() {
-		return L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.PROVINCES_HEAD, ExcelUtil.DEFAULT_LABEL);
+	public static String getProvincesColumnName(Long departmentId) {
+		return L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.PROVINCES_HEAD, ExcelUtil.DEFAULT_LABEL);
 	}
 
-	public static String getZipCodesColumnName() {
-		return L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.ZIP_CODES_HEAD, ExcelUtil.DEFAULT_LABEL);
+	public static String getZipCodesColumnName(Long departmentId) {
+		return L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.ZIP_CODES_HEAD, ExcelUtil.DEFAULT_LABEL);
 	}
 
 	protected ReimbursementsExcelWriter() {
 		super();
 	}
 
-	public ReimbursementsExcelWriter(boolean omitFields, PaymentMethod method) {
-		super();
+	public ReimbursementsExcelWriter(Long departmentId, boolean omitFields, PaymentMethod method) {
+		super(departmentId);
 		this.method = L10nUtil.createPaymentMethodVO(Locales.USER, method);
 		excelVO = new ReimbursementsExcelVO();
 		getSpreadSheetWriters().add(createSpreadSheetWriter(omitFields));
@@ -69,15 +69,15 @@ public class ReimbursementsExcelWriter extends WorkbookWriter {
 		header.getLeft().clear();
 		temp = getPaidMethodString();
 		if (!CommonUtil.isEmptyString(temp)) {
-			header.getLeft().append(L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.PAID_METHOD_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp));
+			header.getLeft().append(L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.PAID_METHOD_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp));
 		}
 		header.getCentre().clear();
 		temp = costType;
 		if (temp != null) {
 			if (temp.length() > 0) {
-				header.getCentre().append(L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.COST_TYPE_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp));
+				header.getCentre().append(L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.COST_TYPE_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp));
 			} else {
-				header.getCentre().append(L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.EMPTY_COST_TYPE_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL));
+				header.getCentre().append(L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.EMPTY_COST_TYPE_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL));
 			}
 		}
 		header.getRight().clear();
@@ -85,27 +85,27 @@ public class ReimbursementsExcelWriter extends WorkbookWriter {
 		temp2 = CommonUtil.probandOutVOToString(proband);
 		if (!CommonUtil.isEmptyString(temp1) && !CommonUtil.isEmptyString(temp2)) {
 			header.getRight().append(
-					L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.TRIAL_PROBAND_NAME_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp1, temp2));
+					L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.TRIAL_PROBAND_NAME_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp1, temp2));
 		} else if (!CommonUtil.isEmptyString(temp1)) {
-			header.getRight().append(L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.TRIAL_NAME_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp1));
+			header.getRight().append(L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.TRIAL_NAME_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp1));
 		} else if (!CommonUtil.isEmptyString(temp2)) {
-			header.getRight().append(L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.PROBAND_NAME_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp2));
+			header.getRight().append(L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.PROBAND_NAME_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp2));
 		}
 		footer.getLeft().clear();
 		temp = excelVO.getFileName();
 		if (!CommonUtil.isEmptyString(temp)) {
-			footer.getLeft().append(L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.FILE_NAME_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp));
+			footer.getLeft().append(L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.FILE_NAME_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp));
 		}
 		footer.getCentre().clear();
-		footer.getCentre().append(L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.PAGE_NUMBER_HEADER_FOOTER_1, ExcelUtil.DEFAULT_LABEL));
+		footer.getCentre().append(L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.PAGE_NUMBER_HEADER_FOOTER_1, ExcelUtil.DEFAULT_LABEL));
 		footer.getCentre().appendPageNumber();
-		footer.getCentre().append(L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.PAGE_NUMBER_HEADER_FOOTER_2, ExcelUtil.DEFAULT_LABEL));
+		footer.getCentre().append(L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.PAGE_NUMBER_HEADER_FOOTER_2, ExcelUtil.DEFAULT_LABEL));
 		footer.getCentre().appendTotalPages();
 		footer.getRight().clear();
 		temp = excelVO.getRequestingUser() != null ? CommonUtil.staffOutVOToString(excelVO.getRequestingUser().getIdentity()) : null;
 		if (!CommonUtil.isEmptyString(temp)) {
 			footer.getRight().append(
-					L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.DATE_REQUESTING_USER_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp,
+					L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.DATE_REQUESTING_USER_HEADER_FOOTER, ExcelUtil.DEFAULT_LABEL, temp,
 							CommonUtil.formatDate(excelVO.getContentTimestamp() != null ? excelVO.getContentTimestamp() : now, ExcelUtil.EXCEL_DATE_PATTERN,
 									L10nUtil.getLocale(Locales.USER))));
 		}
@@ -117,25 +117,25 @@ public class ReimbursementsExcelWriter extends WorkbookWriter {
 		if (method != null) {
 			switch (method.getPaymentMethod()) {
 				case PETTY_CASH:
-					scaleFactor = Settings.getIntNullable(ReimbursementsExcelSettingCodes.PETTY_CASH_SCALE_FACTOR, Bundle.REIMBURSEMENTS_EXCEL,
+					scaleFactor = Settings.getIntNullable(ReimbursementsExcelSettingCodes.PETTY_CASH_SCALE_FACTOR, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 							ReimbursementsExcelDefaultSettings.PETTY_CASH_SCALE_FACTOR);
-					if (Settings.getBoolean(ReimbursementsExcelSettingCodes.PETTY_CASH_APPEND_HEADER_FOOTER, Bundle.REIMBURSEMENTS_EXCEL,
+					if (Settings.getBoolean(ReimbursementsExcelSettingCodes.PETTY_CASH_APPEND_HEADER_FOOTER, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 							ReimbursementsExcelDefaultSettings.PETTY_CASH_APPEND_HEADER_FOOTER)) {
 						applyHeaderFooter(spreadSheet);
 					}
 					break;
 				case VOUCHER:
-					scaleFactor = Settings.getIntNullable(ReimbursementsExcelSettingCodes.VOUCHER_SCALE_FACTOR, Bundle.REIMBURSEMENTS_EXCEL,
+					scaleFactor = Settings.getIntNullable(ReimbursementsExcelSettingCodes.VOUCHER_SCALE_FACTOR, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 							ReimbursementsExcelDefaultSettings.VOUCHER_SCALE_FACTOR);
-					if (Settings.getBoolean(ReimbursementsExcelSettingCodes.VOUCHER_APPEND_HEADER_FOOTER, Bundle.REIMBURSEMENTS_EXCEL,
+					if (Settings.getBoolean(ReimbursementsExcelSettingCodes.VOUCHER_APPEND_HEADER_FOOTER, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 							ReimbursementsExcelDefaultSettings.VOUCHER_APPEND_HEADER_FOOTER)) {
 						applyHeaderFooter(spreadSheet);
 					}
 					break;
 				case WIRE_TRANSFER:
-					scaleFactor = Settings.getIntNullable(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_SCALE_FACTOR, Bundle.REIMBURSEMENTS_EXCEL,
+					scaleFactor = Settings.getIntNullable(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_SCALE_FACTOR, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 							ReimbursementsExcelDefaultSettings.WIRE_TRANSFER_SCALE_FACTOR);
-					if (Settings.getBoolean(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_APPEND_HEADER_FOOTER, Bundle.REIMBURSEMENTS_EXCEL,
+					if (Settings.getBoolean(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_APPEND_HEADER_FOOTER, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 							ReimbursementsExcelDefaultSettings.WIRE_TRANSFER_APPEND_HEADER_FOOTER)) {
 						applyHeaderFooter(spreadSheet);
 					}
@@ -143,8 +143,8 @@ public class ReimbursementsExcelWriter extends WorkbookWriter {
 				default:
 			}
 		} else {
-			scaleFactor = Settings.getIntNullable(ReimbursementsExcelSettingCodes.SCALE_FACTOR, Bundle.REIMBURSEMENTS_EXCEL, ReimbursementsExcelDefaultSettings.SCALE_FACTOR);
-			if (Settings.getBoolean(ReimbursementsExcelSettingCodes.APPEND_HEADER_FOOTER, Bundle.REIMBURSEMENTS_EXCEL, ReimbursementsExcelDefaultSettings.APPEND_HEADER_FOOTER)) {
+			scaleFactor = Settings.getIntNullable(ReimbursementsExcelSettingCodes.SCALE_FACTOR, Bundle.REIMBURSEMENTS_EXCEL, departmentId, ReimbursementsExcelDefaultSettings.SCALE_FACTOR);
+			if (Settings.getBoolean(ReimbursementsExcelSettingCodes.APPEND_HEADER_FOOTER, Bundle.REIMBURSEMENTS_EXCEL, departmentId, ReimbursementsExcelDefaultSettings.APPEND_HEADER_FOOTER)) {
 				applyHeaderFooter(spreadSheet);
 			}
 		}
@@ -158,89 +158,89 @@ public class ReimbursementsExcelWriter extends WorkbookWriter {
 			switch (method.getPaymentMethod()) {
 				case PETTY_CASH:
 					return new SpreadSheetWriter(this,
-							getColumnIndexMap(L10nUtil.getReimbursementsExcelColumns(Locales.USER, ReimbursementsExcelLabelCodes.PETTY_CASH_VO_FIELD_COLUMNS,
+							getColumnIndexMap(L10nUtil.getReimbursementsExcelColumns(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.PETTY_CASH_VO_FIELD_COLUMNS,
 									ReimbursementsExcelDefaultSettings.PETTY_CASH_VO_FIELD_COLUMNS)),
-							Settings.getInt(ReimbursementsExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getInt(ReimbursementsExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.VO_GRAPH_RECURSION_DEPTH),
 							omitFields,
-							Settings.getBoolean(ReimbursementsExcelSettingCodes.PETTY_CASH_AUTOSIZE, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getBoolean(ReimbursementsExcelSettingCodes.PETTY_CASH_AUTOSIZE, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.PETTY_CASH_AUTOSIZE),
-							Settings.getBoolean(ReimbursementsExcelSettingCodes.PETTY_CASH_WRITEHEAD, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getBoolean(ReimbursementsExcelSettingCodes.PETTY_CASH_WRITEHEAD, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.PETTY_CASH_WRITEHEAD),
-							Settings.getIntNullable(ReimbursementsExcelSettingCodes.PETTY_CASH_PAGE_BREAK_AT_ROW, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getIntNullable(ReimbursementsExcelSettingCodes.PETTY_CASH_PAGE_BREAK_AT_ROW, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.PETTY_CASH_PAGE_BREAK_AT_ROW),
-							Settings.getIntNullable(ReimbursementsExcelSettingCodes.PETTY_CASH_ROW_OFFSET_FIRST_PAGE, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getIntNullable(ReimbursementsExcelSettingCodes.PETTY_CASH_ROW_OFFSET_FIRST_PAGE, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.PETTY_CASH_ROW_OFFSET_FIRST_PAGE),
-							Settings.getIntNullable(ReimbursementsExcelSettingCodes.PETTY_CASH_ROW_OFFSET_OTHER_PAGES, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getIntNullable(ReimbursementsExcelSettingCodes.PETTY_CASH_ROW_OFFSET_OTHER_PAGES, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.PETTY_CASH_ROW_OFFSET_OTHER_PAGES),
-							Settings.getIntNullable(ReimbursementsExcelSettingCodes.PETTY_CASH_COL_OFFSET, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getIntNullable(ReimbursementsExcelSettingCodes.PETTY_CASH_COL_OFFSET, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.PETTY_CASH_COL_OFFSET),
-							Settings.getBoolean(ReimbursementsExcelSettingCodes.PETTY_CASH_ROW_COLORS, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getBoolean(ReimbursementsExcelSettingCodes.PETTY_CASH_ROW_COLORS, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.PETTY_CASH_ROW_COLORS),
-							Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.PETTY_CASH_HEAD_FORMAT, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.PETTY_CASH_HEAD_FORMAT, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.PETTY_CASH_HEAD_FORMAT),
-							Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.PETTY_CASH_GROUP_LABEL_FORMAT, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.PETTY_CASH_GROUP_LABEL_FORMAT, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.PETTY_CASH_GROUP_LABEL_FORMAT),
-							Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.PETTY_CASH_ROW_FORMAT, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.PETTY_CASH_ROW_FORMAT, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.PETTY_CASH_ROW_FORMAT));
 				case VOUCHER:
 					return new SpreadSheetWriter(
 							this,
-							getColumnIndexMap(L10nUtil.getReimbursementsExcelColumns(Locales.USER, ReimbursementsExcelLabelCodes.VOUCHER_VO_FIELD_COLUMNS,
+							getColumnIndexMap(L10nUtil.getReimbursementsExcelColumns(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.VOUCHER_VO_FIELD_COLUMNS,
 									ReimbursementsExcelDefaultSettings.VOUCHER_VO_FIELD_COLUMNS)),
-							Settings.getInt(ReimbursementsExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getInt(ReimbursementsExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.VO_GRAPH_RECURSION_DEPTH),
 							omitFields,
-							Settings.getBoolean(ReimbursementsExcelSettingCodes.VOUCHER_AUTOSIZE, Bundle.REIMBURSEMENTS_EXCEL, ReimbursementsExcelDefaultSettings.VOUCHER_AUTOSIZE),
-							Settings.getBoolean(ReimbursementsExcelSettingCodes.VOUCHER_WRITEHEAD, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getBoolean(ReimbursementsExcelSettingCodes.VOUCHER_AUTOSIZE, Bundle.REIMBURSEMENTS_EXCEL, departmentId, ReimbursementsExcelDefaultSettings.VOUCHER_AUTOSIZE),
+							Settings.getBoolean(ReimbursementsExcelSettingCodes.VOUCHER_WRITEHEAD, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.VOUCHER_WRITEHEAD),
-							Settings.getIntNullable(ReimbursementsExcelSettingCodes.VOUCHER_PAGE_BREAK_AT_ROW, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getIntNullable(ReimbursementsExcelSettingCodes.VOUCHER_PAGE_BREAK_AT_ROW, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.VOUCHER_PAGE_BREAK_AT_ROW),
-							Settings.getIntNullable(ReimbursementsExcelSettingCodes.VOUCHER_ROW_OFFSET_FIRST_PAGE, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getIntNullable(ReimbursementsExcelSettingCodes.VOUCHER_ROW_OFFSET_FIRST_PAGE, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.VOUCHER_ROW_OFFSET_FIRST_PAGE),
-							Settings.getIntNullable(ReimbursementsExcelSettingCodes.VOUCHER_ROW_OFFSET_OTHER_PAGES, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getIntNullable(ReimbursementsExcelSettingCodes.VOUCHER_ROW_OFFSET_OTHER_PAGES, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.VOUCHER_ROW_OFFSET_OTHER_PAGES),
-							Settings.getIntNullable(ReimbursementsExcelSettingCodes.VOUCHER_COL_OFFSET, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getIntNullable(ReimbursementsExcelSettingCodes.VOUCHER_COL_OFFSET, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.VOUCHER_COL_OFFSET),
-							Settings.getBoolean(ReimbursementsExcelSettingCodes.VOUCHER_ROW_COLORS, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getBoolean(ReimbursementsExcelSettingCodes.VOUCHER_ROW_COLORS, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.VOUCHER_ROW_COLORS),
-							Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.VOUCHER_HEAD_FORMAT, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.VOUCHER_HEAD_FORMAT, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.VOUCHER_HEAD_FORMAT),
-							Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.VOUCHER_GROUP_LABEL_FORMAT, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.VOUCHER_GROUP_LABEL_FORMAT, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.VOUCHER_GROUP_LABEL_FORMAT),
-							Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.VOUCHER_ROW_FORMAT, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.VOUCHER_ROW_FORMAT, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.VOUCHER_ROW_FORMAT));
 				case WIRE_TRANSFER:
 					return new SpreadSheetWriter(this,
-							getColumnIndexMap(L10nUtil.getReimbursementsExcelColumns(Locales.USER, ReimbursementsExcelLabelCodes.WIRE_TRANSFER_VO_FIELD_COLUMNS,
+							getColumnIndexMap(L10nUtil.getReimbursementsExcelColumns(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.WIRE_TRANSFER_VO_FIELD_COLUMNS,
 									ReimbursementsExcelDefaultSettings.WIRE_TRANSFER_VO_FIELD_COLUMNS)),
-							Settings.getInt(ReimbursementsExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getInt(ReimbursementsExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.VO_GRAPH_RECURSION_DEPTH),
 							omitFields,
-							Settings.getBoolean(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_AUTOSIZE, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getBoolean(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_AUTOSIZE, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.WIRE_TRANSFER_AUTOSIZE),
-							Settings.getBoolean(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_WRITEHEAD, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getBoolean(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_WRITEHEAD, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.WIRE_TRANSFER_WRITEHEAD),
-							Settings.getIntNullable(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_PAGE_BREAK_AT_ROW, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getIntNullable(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_PAGE_BREAK_AT_ROW, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.WIRE_TRANSFER_PAGE_BREAK_AT_ROW),
-							Settings.getIntNullable(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_ROW_OFFSET_FIRST_PAGE, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getIntNullable(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_ROW_OFFSET_FIRST_PAGE, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.WIRE_TRANSFER_ROW_OFFSET_FIRST_PAGE),
-							Settings.getIntNullable(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_ROW_OFFSET_OTHER_PAGES, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getIntNullable(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_ROW_OFFSET_OTHER_PAGES, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.WIRE_TRANSFER_ROW_OFFSET_OTHER_PAGES),
-							Settings.getIntNullable(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_COL_OFFSET, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getIntNullable(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_COL_OFFSET, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.WIRE_TRANSFER_COL_OFFSET),
-							Settings.getBoolean(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_ROW_COLORS, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getBoolean(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_ROW_COLORS, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.WIRE_TRANSFER_ROW_COLORS),
-							Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_HEAD_FORMAT, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_HEAD_FORMAT, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.WIRE_TRANSFER_HEAD_FORMAT),
-							Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_GROUP_LABEL_FORMAT, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_GROUP_LABEL_FORMAT, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.WIRE_TRANSFER_GROUP_LABEL_FORMAT),
-							Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_ROW_FORMAT, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_ROW_FORMAT, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.WIRE_TRANSFER_ROW_FORMAT));
 				default:
 					return new SpreadSheetWriter(this,
 							getColumnIndexMap(new ArrayList<String>()),
-							Settings.getInt(ReimbursementsExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.REIMBURSEMENTS_EXCEL,
+							Settings.getInt(ReimbursementsExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 									ReimbursementsExcelDefaultSettings.VO_GRAPH_RECURSION_DEPTH),
 							omitFields,
 							false,
@@ -256,31 +256,31 @@ public class ReimbursementsExcelWriter extends WorkbookWriter {
 			}
 		} else {
 			return new SpreadSheetWriter(this,
-					getColumnIndexMap(L10nUtil.getReimbursementsExcelColumns(Locales.USER, ReimbursementsExcelLabelCodes.VO_FIELD_COLUMNS,
+					getColumnIndexMap(L10nUtil.getReimbursementsExcelColumns(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.VO_FIELD_COLUMNS,
 							ReimbursementsExcelDefaultSettings.VO_FIELD_COLUMNS)),
-					Settings.getInt(ReimbursementsExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.REIMBURSEMENTS_EXCEL,
+					Settings.getInt(ReimbursementsExcelSettingCodes.VO_GRAPH_RECURSION_DEPTH, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 							ReimbursementsExcelDefaultSettings.VO_GRAPH_RECURSION_DEPTH),
 					omitFields,
-					Settings.getBoolean(ReimbursementsExcelSettingCodes.AUTOSIZE, Bundle.REIMBURSEMENTS_EXCEL, ReimbursementsExcelDefaultSettings.AUTOSIZE),
-					Settings.getBoolean(ReimbursementsExcelSettingCodes.WRITEHEAD, Bundle.REIMBURSEMENTS_EXCEL, ReimbursementsExcelDefaultSettings.WRITEHEAD),
-					Settings.getIntNullable(ReimbursementsExcelSettingCodes.PAGE_BREAK_AT_ROW, Bundle.REIMBURSEMENTS_EXCEL, ReimbursementsExcelDefaultSettings.PAGE_BREAK_AT_ROW),
-					Settings.getIntNullable(ReimbursementsExcelSettingCodes.ROW_OFFSET_FIRST_PAGE, Bundle.REIMBURSEMENTS_EXCEL,
+					Settings.getBoolean(ReimbursementsExcelSettingCodes.AUTOSIZE, Bundle.REIMBURSEMENTS_EXCEL, departmentId, ReimbursementsExcelDefaultSettings.AUTOSIZE),
+					Settings.getBoolean(ReimbursementsExcelSettingCodes.WRITEHEAD, Bundle.REIMBURSEMENTS_EXCEL, departmentId, ReimbursementsExcelDefaultSettings.WRITEHEAD),
+					Settings.getIntNullable(ReimbursementsExcelSettingCodes.PAGE_BREAK_AT_ROW, Bundle.REIMBURSEMENTS_EXCEL, departmentId, ReimbursementsExcelDefaultSettings.PAGE_BREAK_AT_ROW),
+					Settings.getIntNullable(ReimbursementsExcelSettingCodes.ROW_OFFSET_FIRST_PAGE, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 							ReimbursementsExcelDefaultSettings.ROW_OFFSET_FIRST_PAGE),
-					Settings.getIntNullable(ReimbursementsExcelSettingCodes.ROW_OFFSET_OTHER_PAGES, Bundle.REIMBURSEMENTS_EXCEL,
+					Settings.getIntNullable(ReimbursementsExcelSettingCodes.ROW_OFFSET_OTHER_PAGES, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 							ReimbursementsExcelDefaultSettings.ROW_OFFSET_OTHER_PAGES),
-					Settings.getIntNullable(ReimbursementsExcelSettingCodes.COL_OFFSET, Bundle.REIMBURSEMENTS_EXCEL,
+					Settings.getIntNullable(ReimbursementsExcelSettingCodes.COL_OFFSET, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 							ReimbursementsExcelDefaultSettings.COL_OFFSET),
-					Settings.getBoolean(ReimbursementsExcelSettingCodes.ROW_COLORS, Bundle.REIMBURSEMENTS_EXCEL, ReimbursementsExcelDefaultSettings.ROW_COLORS),
-					Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.HEAD_FORMAT, Bundle.REIMBURSEMENTS_EXCEL, ReimbursementsExcelDefaultSettings.HEAD_FORMAT),
-					Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.GROUP_LABEL_FORMAT, Bundle.REIMBURSEMENTS_EXCEL,
+					Settings.getBoolean(ReimbursementsExcelSettingCodes.ROW_COLORS, Bundle.REIMBURSEMENTS_EXCEL, departmentId, ReimbursementsExcelDefaultSettings.ROW_COLORS),
+					Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.HEAD_FORMAT, Bundle.REIMBURSEMENTS_EXCEL, departmentId, ReimbursementsExcelDefaultSettings.HEAD_FORMAT),
+					Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.GROUP_LABEL_FORMAT, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 							ReimbursementsExcelDefaultSettings.GROUP_LABEL_FORMAT),
-					Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.ROW_FORMAT, Bundle.REIMBURSEMENTS_EXCEL, ReimbursementsExcelDefaultSettings.ROW_FORMAT));
+					Settings.getExcelCellFormat(ReimbursementsExcelSettingCodes.ROW_FORMAT, Bundle.REIMBURSEMENTS_EXCEL, departmentId, ReimbursementsExcelDefaultSettings.ROW_FORMAT));
 		}
 	}
 
 	@Override
 	public String getColumnTitle(String l10nKey) {
-		return L10nUtil.getReimbursementsExcelLabel(Locales.USER, l10nKey, ExcelUtil.DEFAULT_LABEL);
+		return L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, l10nKey, ExcelUtil.DEFAULT_LABEL);
 	}
 
 	public String getCostType() {
@@ -306,19 +306,19 @@ public class ReimbursementsExcelWriter extends WorkbookWriter {
 	protected String getPaidMethodString() {
 		if (method == null) {
 			if (paid == null) {
-				return L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.PAID_AND_NOT_PAID_LABEL, ExcelUtil.DEFAULT_LABEL);
+				return L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.PAID_AND_NOT_PAID_LABEL, ExcelUtil.DEFAULT_LABEL);
 			} else if (paid) {
-				return L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.PAID_LABEL, ExcelUtil.DEFAULT_LABEL);
+				return L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.PAID_LABEL, ExcelUtil.DEFAULT_LABEL);
 			} else {
-				return L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.NOT_PAID_LABEL, ExcelUtil.DEFAULT_LABEL);
+				return L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.NOT_PAID_LABEL, ExcelUtil.DEFAULT_LABEL);
 			}
 		} else {
 			if (paid == null) {
-				return L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.PAID_AND_NOT_PAID_METHOD_LABEL, ExcelUtil.DEFAULT_LABEL, method.getName());
+				return L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.PAID_AND_NOT_PAID_METHOD_LABEL, ExcelUtil.DEFAULT_LABEL, method.getName());
 			} else if (paid) {
-				return L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.PAID_METHOD_LABEL, ExcelUtil.DEFAULT_LABEL, method.getName());
+				return L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.PAID_METHOD_LABEL, ExcelUtil.DEFAULT_LABEL, method.getName());
 			} else {
-				return L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.NOT_PAID_METHOD_LABEL, ExcelUtil.DEFAULT_LABEL, method.getName());
+				return L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.NOT_PAID_METHOD_LABEL, ExcelUtil.DEFAULT_LABEL, method.getName());
 			}
 		}
 	}
@@ -332,19 +332,19 @@ public class ReimbursementsExcelWriter extends WorkbookWriter {
 		if (method != null) {
 			switch (method.getPaymentMethod()) {
 				case PETTY_CASH:
-					return Settings.getString(ReimbursementsExcelSettingCodes.PETTY_CASH_TEMPLATE_FILE_NAME, Bundle.REIMBURSEMENTS_EXCEL,
+					return Settings.getString(ReimbursementsExcelSettingCodes.PETTY_CASH_TEMPLATE_FILE_NAME, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 							ReimbursementsExcelDefaultSettings.PETTY_CASH_TEMPLATE_FILE_NAME);
 				case VOUCHER:
-					return Settings.getString(ReimbursementsExcelSettingCodes.VOUCHER_TEMPLATE_FILE_NAME, Bundle.REIMBURSEMENTS_EXCEL,
+					return Settings.getString(ReimbursementsExcelSettingCodes.VOUCHER_TEMPLATE_FILE_NAME, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 							ReimbursementsExcelDefaultSettings.VOUCHER_TEMPLATE_FILE_NAME);
 				case WIRE_TRANSFER:
-					return Settings.getString(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_TEMPLATE_FILE_NAME, Bundle.REIMBURSEMENTS_EXCEL,
+					return Settings.getString(ReimbursementsExcelSettingCodes.WIRE_TRANSFER_TEMPLATE_FILE_NAME, Bundle.REIMBURSEMENTS_EXCEL, departmentId,
 							ReimbursementsExcelDefaultSettings.WIRE_TRANSFER_TEMPLATE_FILE_NAME);
 				default:
 					return null;
 			}
 		} else {
-			return Settings.getString(ReimbursementsExcelSettingCodes.TEMPLATE_FILE_NAME, Bundle.REIMBURSEMENTS_EXCEL, ReimbursementsExcelDefaultSettings.TEMPLATE_FILE_NAME);
+			return Settings.getString(ReimbursementsExcelSettingCodes.TEMPLATE_FILE_NAME, Bundle.REIMBURSEMENTS_EXCEL, departmentId, ReimbursementsExcelDefaultSettings.TEMPLATE_FILE_NAME);
 		}
 	}
 
@@ -393,16 +393,16 @@ public class ReimbursementsExcelWriter extends WorkbookWriter {
 		if (CommonUtil.isEmptyString(spreadSheetName)) {
 			String templateSpreadSheetName = null;
 			if (trial != null && proband != null) {
-				templateSpreadSheetName = L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.TRIAL_PROBAND_SPREADSHEET_NAME, ExcelUtil.DEFAULT_LABEL,
+				templateSpreadSheetName = L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.TRIAL_PROBAND_SPREADSHEET_NAME, ExcelUtil.DEFAULT_LABEL,
 						getPaidMethodString(), trial.getId(), trial.getName(), proband.getId(), proband.getName());
 			} else if (trial != null) {
-				templateSpreadSheetName = L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.TRIAL_SPREADSHEET_NAME, ExcelUtil.DEFAULT_LABEL,
+				templateSpreadSheetName = L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.TRIAL_SPREADSHEET_NAME, ExcelUtil.DEFAULT_LABEL,
 						getPaidMethodString(), trial.getId(), trial.getName());
 			} else if (proband != null) {
-				templateSpreadSheetName = L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.PROBAND_SPREADSHEET_NAME, ExcelUtil.DEFAULT_LABEL,
+				templateSpreadSheetName = L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.PROBAND_SPREADSHEET_NAME, ExcelUtil.DEFAULT_LABEL,
 						getPaidMethodString(), proband.getId(), proband.getName());
 			} else {
-				templateSpreadSheetName = L10nUtil.getReimbursementsExcelLabel(Locales.USER, ReimbursementsExcelLabelCodes.SPREADSHEET_NAME, ExcelUtil.DEFAULT_LABEL,
+				templateSpreadSheetName = L10nUtil.getReimbursementsExcelLabel(Locales.USER, departmentId, ReimbursementsExcelLabelCodes.SPREADSHEET_NAME, ExcelUtil.DEFAULT_LABEL,
 						getPaidMethodString());
 			}
 			getSpreadSheetWriters().get(0).setSpreadSheetName(templateSpreadSheetName);

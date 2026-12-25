@@ -271,7 +271,11 @@ public final class Settings {
 	}
 
 	public static Boolean getBooleanNullable(String key, Bundle bundle, Boolean defaultValue) {
-		return CommonUtil.getValueNullable(key, getBundle(bundle), defaultValue);
+		return getBooleanNullable(key, bundle, null, defaultValue);
+	}
+
+	public static Boolean getBooleanNullable(String key, Bundle bundle, Long departmentId, Boolean defaultValue) {
+		return CommonUtil.getValueNullable(key, getBundle(bundle, departmentId), defaultValue);
 	}
 
 	public static String getBundleBasename(Bundle bundle) {
@@ -387,7 +391,11 @@ public final class Settings {
 	}
 
 	public static List<ECRFFieldStatusQueue> getEcrfFieldStatusQueueList(String key, Bundle bundle, ArrayList<String> defaultValue) {
-		ArrayList<String> queues = CommonUtil.getValueStringList(key, getBundle(bundle), defaultValue);
+		return getEcrfFieldStatusQueueList(key, bundle, null, defaultValue);
+	}
+
+	public static List<ECRFFieldStatusQueue> getEcrfFieldStatusQueueList(String key, Bundle bundle, Long departmentId, ArrayList<String> defaultValue) {
+		ArrayList<String> queues = CommonUtil.getValueStringList(key, getBundle(bundle, departmentId), defaultValue);
 		ArrayList<ECRFFieldStatusQueue> result = new ArrayList<ECRFFieldStatusQueue>(queues.size());
 		Iterator<String> it = queues.iterator();
 		while (it.hasNext()) {
@@ -437,7 +445,11 @@ public final class Settings {
 	}
 
 	public static ExcelCellFormat getExcelCellFormat(String key, Bundle bundle, ExcelCellFormat defaultValue) {
-		ArrayList<String> value = CommonUtil.getValueStringList(key, getBundle(bundle), null);
+		return getExcelCellFormat(key, bundle, null, defaultValue);
+	}
+
+	public static ExcelCellFormat getExcelCellFormat(String key, Bundle bundle, Long departmentId, ExcelCellFormat defaultValue) {
+		ArrayList<String> value = CommonUtil.getValueStringList(key, getBundle(bundle, departmentId), null);
 		if (value.size() > 0) {
 			try {
 				return ExcelCellFormat.fromStringList(value);
