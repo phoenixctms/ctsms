@@ -1,0 +1,157 @@
+// This file is part of the Phoenix CTMS project (www.phoenixctms.org),
+// distributed under LGPL v2.1. Copyright (C) 2011 - 2026.
+//
+package org.phoenixctms.ctsms.util;
+
+import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+
+import org.phoenixctms.ctsms.domain.File;
+import org.phoenixctms.ctsms.domain.FileDao;
+import org.phoenixctms.ctsms.enumeration.FileModule;
+import org.phoenixctms.ctsms.enumeration.TextBundle;
+import org.phoenixctms.ctsms.exception.ServiceException;
+import org.phoenixctms.ctsms.pdf.CVPDFLabelCodes;
+import org.phoenixctms.ctsms.pdf.CVPDFSettingCodes;
+import org.phoenixctms.ctsms.pdf.EcrfPDFSettingCodes;
+import org.phoenixctms.ctsms.security.CryptoUtil_keyDerivationTest;
+import org.phoenixctms.ctsms.vo.DepartmentSettingsBundleVO;
+import org.testng.Assert;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Test;
+
+/**
+ * What a department may save as settings and labels of its own.
+ */
+public class DepartmentSettingsTest {
+
+	private ArrayList<File> files;
+	private FileDao fileDao;
+
+	@BeforeMethod
+	public void setUp() throws Exception {
+		CryptoUtil_keyDerivationTest.setBundles();
+		files = new ArrayList<File>();
+		fileDao = (FileDao) Proxy.newProxyInstance(FileDao.class.getClassLoader(), new Class[] { FileDao.class }, (proxy, method, args) -> {
+			switch (method.getName()) {
+				case "findFiles":
+					ArrayList<File> result = new ArrayList<File>();
+					for (File file : files) {
+						if (FileModule.DEPARTMENT_DOCUMENT.equals(args[0]) && file.getDepartment().getId().equals(args[1])
+								&& (args[2] == null || file.getLogicalPath().equals(args[2]))) {
+							result.add(file);
+						}
+					}
+					return result;
+				default:
+					throw new UnsupportedOperationException(method.getName());
+			}
+		});
+	}
+
+	private void addFile(long id, long departmentId, String logicalPath, String fileName) {
+		File file = File.Factory.newInstance();
+		file.setId(id);
+		file.setModule(FileModule.DEPARTMENT_DOCUMENT);
+		file.setDepartment(org.phoenixctms.ctsms.domain.Department.Factory.newInstance());
+		file.getDepartment().setId(departmentId);
+		file.setLogicalPath(logicalPath);
+		file.setFileName(fileName);
+		files.add(file);
+	}
+
+	private void assertRefused(TextBundle bundle, String text, String errorCode) throws Exception {
+		try {
+			DepartmentSettings.check(bundle, text, 1l, fileDao);
+			Assert.fail("accepted: " + text);
+		} catch (ServiceException e) {
+			Assert.assertEquals(e.getErrorCode(), errorCode, text);
+		}
+	}
+
+	@Test
+	public void testBundles() throws Exception {
+		Assert.assertEquals(DepartmentSettings.getEditableBundles().size(), 20);
+		Assert.assertTrue(DepartmentSettings.isLocalized(TextBundle.CV_PDF_LABELS));
+		Assert.assertFalse(DepartmentSettings.isLocalized(TextBundle.CV_PDF_SETTINGS));
+		DepartmentSettingsBundleVO settings = DepartmentSettings.toBundleVO(TextBundle.CV_PDF_SETTINGS);
+		Assert.assertTrue(settings.getKeys().contains(CVPDFSettingCodes.PAGE_LEFT_MARGIN));
+		Assert.assertTrue(settings.getKeys().contains(CVPDFSettingCodes.TEMPLATE_FILE_NAME));
+		// read once per document:
+		Assert.assertFalse(settings.getKeys().contains(CVPDFSettingCodes.FONT_A));
+		Assert.assertFalse(settings.getKeys().contains(CVPDFSettingCodes.PAINTER_CLASS));
+		Assert.assertEquals(settings.getFileKeys().toString(), "[" + CVPDFSettingCodes.TEMPLATE_FILE_NAME + "]");
+		DepartmentSettingsBundleVO labels = DepartmentSettings.toBundleVO(TextBundle.CV_PDF_LABELS);
+		Assert.assertTrue(labels.getKeys().contains(CVPDFLabelCodes.PAGE_NUMBER));
+		Assert.assertTrue(labels.getFileKeys().isEmpty());
+		try {
+			DepartmentSettings.checkBundleLocale(TextBundle.TRUSTED_HOSTS, "");
+			Assert.fail("accepted");
+		} catch (ServiceException e) {
+			Assert.assertEquals(e.getErrorCode(), ServiceExceptionCodes.L10N_BUNDLE_NOT_SUPPORTED);
+		}
+	}
+
+	@Test
+	public void testSettingsCheck() throws Exception {
+		DepartmentSettings.check(TextBundle.CV_PDF_SETTINGS, "", 1l, fileDao);
+		DepartmentSettings.check(TextBundle.CV_PDF_SETTINGS, "# comment\n" + CVPDFSettingCodes.PAGE_LEFT_MARGIN + "=60.5\n" + CVPDFSettingCodes.LANDSCAPE + " = true\n"
+				+ CVPDFSettingCodes.TEXT_COLOR + "=RED\n" + CVPDFSettingCodes.SIGNATURE_DATE_PATTERN + "=d. MMMM yyyy\n" + CVPDFSettingCodes.TEMPLATE_FILE_NAME + "=", 1l,
+				fileDao);
+		DepartmentSettings.check(TextBundle.ECRF_PDF_SETTINGS, EcrfPDFSettingCodes.FLOAT_VALUE_PATTERN + "=0.####", 1l, fileDao);
+		assertRefused(TextBundle.CV_PDF_SETTINGS, "no_such_setting=1", ServiceExceptionCodes.DEPARTMENT_SETTINGS_UNKNOWN_KEY);
+		// the key of a department under the convention before (template_file_name_<department key>):
+		assertRefused(TextBundle.CV_PDF_SETTINGS, CVPDFSettingCodes.TEMPLATE_FILE_NAME + "_abc=/x.pdf", ServiceExceptionCodes.DEPARTMENT_SETTINGS_UNKNOWN_KEY);
+		assertRefused(TextBundle.CV_PDF_SETTINGS, CVPDFSettingCodes.FONT_A + "=Helvetica", ServiceExceptionCodes.DEPARTMENT_SETTINGS_KEY_PER_DOCUMENT);
+		assertRefused(TextBundle.CV_PDF_SETTINGS, CVPDFSettingCodes.SHOW_PAGE_NUMBERS + "=true", ServiceExceptionCodes.DEPARTMENT_SETTINGS_KEY_PER_DOCUMENT);
+		assertRefused(TextBundle.ECRF_PDF_SETTINGS, EcrfPDFSettingCodes.BLOCKS_UPPER_MARGIN + "=10", ServiceExceptionCodes.DEPARTMENT_SETTINGS_KEY_PER_DOCUMENT);
+		assertRefused(TextBundle.CV_PDF_SETTINGS, CVPDFSettingCodes.PAGE_LEFT_MARGIN + "=wide", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.CV_PDF_SETTINGS, CVPDFSettingCodes.PAGE_LEFT_MARGIN + "=", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.CV_PDF_SETTINGS, CVPDFSettingCodes.PAGE_LEFT_MARGIN + "=NaN", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.CV_PDF_SETTINGS, CVPDFSettingCodes.LANDSCAPE + "=yes", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.CV_PDF_SETTINGS, CVPDFSettingCodes.TEXT_COLOR + "=NOCOLOUR", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.CV_PDF_SETTINGS, CVPDFSettingCodes.SIGNATURE_DATE_PATTERN + "=bbb", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.ECRF_PDF_SETTINGS, EcrfPDFSettingCodes.FLOAT_VALUE_PATTERN + "=0.0;;0", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+	}
+
+	@Test
+	public void testLabelsCheck() throws Exception {
+		DepartmentSettings.check(TextBundle.CV_PDF_LABELS, CVPDFLabelCodes.PAGE_NUMBER + "=page {0} / {1}", 1l, fileDao);
+		assertRefused(TextBundle.CV_PDF_LABELS, "no_such_label=x", ServiceExceptionCodes.DEPARTMENT_SETTINGS_UNKNOWN_KEY);
+		assertRefused(TextBundle.CV_PDF_LABELS, CVPDFLabelCodes.PAGE_NUMBER + "=page {0", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_VALUE);
+		assertRefused(TextBundle.TRUSTED_HOSTS, "x=y", ServiceExceptionCodes.L10N_BUNDLE_NOT_SUPPORTED);
+	}
+
+	@Test
+	public void testTemplateCheck() throws Exception {
+		// neither a file of the server nor one of the department:
+		assertRefused(TextBundle.CV_PDF_SETTINGS, CVPDFSettingCodes.TEMPLATE_FILE_NAME + "=/no/such/template.pdf", ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_FILE);
+		assertRefused(TextBundle.CV_PDF_SETTINGS, CVPDFSettingCodes.TEMPLATE_FILE_NAME + "=file:/01 - PDF Templates/cv.pdf",
+				ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_FILE);
+		// the file of another department:
+		addFile(1l, 2l, "/01 - PDF Templates/", "cv.pdf");
+		assertRefused(TextBundle.CV_PDF_SETTINGS, CVPDFSettingCodes.TEMPLATE_FILE_NAME + "=file:/01 - PDF Templates/cv.pdf",
+				ServiceExceptionCodes.DEPARTMENT_SETTINGS_INVALID_FILE);
+	}
+
+	@Test
+	public void testFileReferences() throws Exception {
+		Assert.assertTrue(DepartmentFiles.isReference("file:/a.pdf"));
+		Assert.assertFalse(DepartmentFiles.isReference("/ctsms/pdf_templates/a.pdf"));
+		Assert.assertFalse(DepartmentFiles.isReference(null));
+		Assert.assertEquals(DepartmentFiles.toReference("/01 - PDF Templates/", "a.pdf"), "file:/01 - PDF Templates/a.pdf");
+		Assert.assertEquals(DepartmentFiles.toReference("/", "a.pdf"), "file:/a.pdf");
+		addFile(1l, 1l, "/01 - PDF Templates/", "a.pdf");
+		addFile(2l, 1l, "/01 - PDF Templates/", "a.pdf");
+		addFile(3l, 1l, "/", "a.pdf");
+		addFile(4l, 2l, "/01 - PDF Templates/", "b.pdf");
+		// the newest file of the folder with this name:
+		Assert.assertEquals(DepartmentFiles.find(fileDao, 1l, "file:/01 - PDF Templates/a.pdf").getId(), Long.valueOf(2l));
+		Assert.assertEquals(DepartmentFiles.find(fileDao, 1l, "file:/a.pdf").getId(), Long.valueOf(3l));
+		Assert.assertEquals(DepartmentFiles.find(fileDao, 1l, "file:a.pdf").getId(), Long.valueOf(3l));
+		Assert.assertNull(DepartmentFiles.find(fileDao, 1l, "file:/01 - PDF Templates/b.pdf"));
+		Assert.assertNull(DepartmentFiles.find(fileDao, 1l, "file:/01 - PDF Templates/"));
+		Assert.assertNull(DepartmentFiles.find(fileDao, null, "file:/a.pdf"));
+		Assert.assertEquals(DepartmentFiles.getReferences(fileDao, 1l).toString(), "[file:/01 - PDF Templates/a.pdf, file:/a.pdf]");
+	}
+}

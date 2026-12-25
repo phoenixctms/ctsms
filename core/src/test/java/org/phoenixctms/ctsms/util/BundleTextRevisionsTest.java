@@ -17,7 +17,12 @@ import org.phoenixctms.ctsms.domain.BundleTextDao;
 import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.enumeration.TextBundle;
 import org.phoenixctms.ctsms.exception.ServiceException;
+import org.phoenixctms.ctsms.pdf.CVPDFLabelCodes;
+import org.phoenixctms.ctsms.pdf.CVPDFSettingCodes;
+import org.phoenixctms.ctsms.pdf.PDFTemplate;
 import org.phoenixctms.ctsms.security.CryptoUtil_keyDerivationTest;
+import org.phoenixctms.ctsms.util.L10nUtil.Locales;
+import org.phoenixctms.ctsms.util.Settings.Bundle;
 import org.phoenixctms.ctsms.vo.BundleTextInVO;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.testng.Assert;
@@ -32,6 +37,7 @@ public class BundleTextRevisionsTest {
 
 	private static final TextBundle BUNDLE = TextBundle.CV_PDF_LABELS;
 	private static final String BASENAME = "ctsms-cv-pdf-labels";
+	private static final String SETTINGS_BASENAME = "ctsms-cv-pdf-settings";
 	private static final Timestamp NOW = new Timestamp(0l);
 	private ArrayList<BundleText> revisions;
 	private BundleTextDao bundleTextDao;
@@ -79,10 +85,14 @@ public class BundleTextRevisionsTest {
 	}
 
 	private void add(Department department, long version, String text) {
+		add(BUNDLE, "", department, version, text);
+	}
+
+	private void add(TextBundle bundle, String locale, Department department, long version, String text) {
 		BundleText revision = BundleText.Factory.newInstance();
 		revision.setId(++ids);
-		revision.setBundle(BUNDLE);
-		revision.setLocale("");
+		revision.setBundle(bundle);
+		revision.setLocale(locale);
 		revision.setDepartment(department);
 		revision.setVersion(version);
 		revision.setText(text);
@@ -95,6 +105,9 @@ public class BundleTextRevisionsTest {
 		Constructor<L10nUtil> l10n = L10nUtil.class.getDeclaredConstructor();
 		l10n.setAccessible(true);
 		l10n.newInstance().setCvPdfLabelsBundleBasename(BASENAME);
+		Constructor<Settings> settings = Settings.class.getDeclaredConstructor();
+		settings.setAccessible(true);
+		settings.newInstance().setCvPdfSettingsBundleBasename(SETTINGS_BASENAME);
 		ids = 0l;
 		revisions = new ArrayList<BundleText>();
 		bundleTextDao = proxy(BundleTextDao.class, (proxy, method, args) -> {
@@ -238,5 +251,56 @@ public class BundleTextRevisionsTest {
 		initOverlay();
 		Assert.assertNull(overlay.getOverlay(BASENAME, Locale.ROOT));
 		Assert.assertFalse(CommonUtil.getBundle(BASENAME, Locale.ROOT).containsKey("x"));
+	}
+
+	/**
+	 * A department sees its own labels in front of the ones of the files, language by language: the German text of the files
+	 * comes before the default text of the department.
+	 */
+	@Test
+	public void testDepartmentBundle() throws Exception {
+		String filesRoot = CommonUtil.getBundle(BASENAME, Locale.ROOT).getString(CVPDFLabelCodes.PAGE_NUMBER);
+		String filesGerman = CommonUtil.getBundle(BASENAME, Locale.GERMAN).getString(CVPDFLabelCodes.PAGE_NUMBER);
+		String filesFooter = CommonUtil.getBundle(BASENAME, Locale.GERMAN).getString(CVPDFLabelCodes.FOOTER_NAME);
+		Assert.assertNotEquals(filesRoot, filesGerman);
+		add(department(1l), 0l, CVPDFLabelCodes.PAGE_NUMBER + "=a {0}/{1}");
+		initOverlay();
+		Assert.assertEquals(DepartmentBundles.getBundle(BASENAME, Locale.ROOT, 1l).getString(CVPDFLabelCodes.PAGE_NUMBER), "a {0}/{1}");
+		Assert.assertEquals(L10nUtil.getCVPDFLabel(Locales.EN, 1l, CVPDFLabelCodes.PAGE_NUMBER, "", 2, 3), "a 2/3");
+		Assert.assertEquals(DepartmentBundles.getBundle(BASENAME, Locale.GERMAN, 1l).getString(CVPDFLabelCodes.PAGE_NUMBER), filesGerman);
+		Assert.assertEquals(DepartmentBundles.getBundle(BASENAME, Locale.GERMAN, 1l).getString(CVPDFLabelCodes.FOOTER_NAME), filesFooter);
+		Assert.assertEquals(DepartmentBundles.getBundle(BASENAME, Locale.ROOT, 2l).getString(CVPDFLabelCodes.PAGE_NUMBER), filesRoot);
+		Assert.assertEquals(DepartmentBundles.getBundle(BASENAME, Locale.ROOT, null).getString(CVPDFLabelCodes.PAGE_NUMBER), filesRoot);
+		Assert.assertEquals(CommonUtil.getBundle(BASENAME, Locale.ROOT).getString(CVPDFLabelCodes.PAGE_NUMBER), filesRoot);
+		// a saved text is seen at once:
+		overlay.update(BUNDLE, "de", 1l, CVPDFLabelCodes.PAGE_NUMBER + "=b", 0l);
+		Assert.assertEquals(DepartmentBundles.getBundle(BASENAME, Locale.GERMAN, 1l).getString(CVPDFLabelCodes.PAGE_NUMBER), "b");
+		Assert.assertEquals(DepartmentBundles.getBundle(BASENAME, Locale.ROOT, 1l).getString(CVPDFLabelCodes.PAGE_NUMBER), "a {0}/{1}");
+		overlay.update(BUNDLE, "", 1l, "", 1l);
+		Assert.assertEquals(DepartmentBundles.getBundle(BASENAME, Locale.ROOT, 1l).getString(CVPDFLabelCodes.PAGE_NUMBER), filesRoot);
+		// as is a text for all departments, below the one of the department:
+		overlay.update(BUNDLE, "de", null, CVPDFLabelCodes.PAGE_NUMBER + "=all\n" + CVPDFLabelCodes.FOOTER_NAME + "=all", 0l);
+		Assert.assertEquals(DepartmentBundles.getBundle(BASENAME, Locale.GERMAN, 1l).getString(CVPDFLabelCodes.PAGE_NUMBER), "b");
+		Assert.assertEquals(DepartmentBundles.getBundle(BASENAME, Locale.GERMAN, 1l).getString(CVPDFLabelCodes.FOOTER_NAME), "all");
+	}
+
+	@Test
+	public void testDepartmentSettings() throws Exception {
+		float filesMargin = Settings.getFloat(CVPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.CV_PDF, -1.0f);
+		add(TextBundle.CV_PDF_SETTINGS, "", department(1l), 0l, CVPDFSettingCodes.PAGE_LEFT_MARGIN + "=77.5\n" + CVPDFSettingCodes.LANDSCAPE + "=true");
+		initOverlay();
+		Assert.assertEquals(Settings.getFloat(CVPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.CV_PDF, 1l, -1.0f), 77.5f);
+		Assert.assertTrue(Settings.getBoolean(CVPDFSettingCodes.LANDSCAPE, Bundle.CV_PDF, 1l, false));
+		Assert.assertTrue(Settings.containsKey(CVPDFSettingCodes.LANDSCAPE, Bundle.CV_PDF, 1l));
+		Assert.assertEquals(Settings.getFloat(CVPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.CV_PDF, 2l, -1.0f), filesMargin);
+		Assert.assertEquals(Settings.getFloat(CVPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.CV_PDF, null, -1.0f), filesMargin);
+		Assert.assertEquals(Settings.getFloat(CVPDFSettingCodes.PAGE_LEFT_MARGIN, Bundle.CV_PDF, -1.0f), filesMargin);
+		// the other settings of the department are the ones of the files:
+		Assert.assertEquals(Settings.getFloat(CVPDFSettingCodes.PAGE_RIGHT_MARGIN, Bundle.CV_PDF, 1l, -1.0f),
+				Settings.getFloat(CVPDFSettingCodes.PAGE_RIGHT_MARGIN, Bundle.CV_PDF, -1.0f));
+		overlay.update(TextBundle.CV_PDF_SETTINGS, "", 2l, CVPDFSettingCodes.TEMPLATE_FILE_NAME + "=file:/01 - PDF Templates/cv.pdf", 0l);
+		PDFTemplate template = Settings.getPDFTemplate(CVPDFSettingCodes.TEMPLATE_FILE_NAME, Bundle.CV_PDF, 2l, null);
+		Assert.assertNotNull(template);
+		Assert.assertNotEquals(template.getKey(), PDFTemplate.ofDepartmentFile(3l, "file:/01 - PDF Templates/cv.pdf").getKey());
 	}
 }
