@@ -1,0 +1,105 @@
+== findByServiceMethodUser: all
+count: 4
+Permission in any order: 8292 8293 8294 8295
+sql, executed 1x:
+  select this_.{9 columns}
+  from PERMISSION this_
+
+== findByServiceMethodUser: method
+count: 2
+Permission in any order: 8292 8293
+sql, executed 1x:
+  select this_.{9 columns}
+  from PERMISSION this_
+  where this_.SERVICE_METHOD=?
+  -- 'TrialService.getTrial'
+
+== findByServiceMethodUser: active permissions
+count: 4
+Permission in any order: 8292 8292 8293 8294
+sql, executed 1x:
+  select this_.{9 columns}, profileper1_.{6 columns}
+  from PERMISSION this_
+  left outer join PROFILE_PERMISSION profileper1_ on this_.ID=profileper1_.PERMISSION_FK
+  where profileper1_.ACTIVE=?
+  -- true
+
+== findByServiceMethodUser: method, user
+count: 3
+Permission in any order: 8292 8292 8293
+sql, executed 1x:
+  select this_.{9 columns}, profileper1_.{6 columns}
+  from PERMISSION this_
+  left outer join PROFILE_PERMISSION profileper1_ on this_.ID=profileper1_.PERMISSION_FK
+  where this_.SERVICE_METHOD=? and profileper1_.PROFILE in (select userPermissionProfile_.PROFILE as y0_
+  from USER_PERMISSION_PROFILE userPermissionProfile_
+  where userPermissionProfile_.USER_FK=?)
+  -- 'TrialService.getTrial', 122
+
+== findByServiceMethodUser: user, all active
+count: 2
+Permission in any order: 8292 8292
+sql, executed 1x:
+  select this_.{9 columns}, profileper1_.{6 columns}
+  from PERMISSION this_
+  left outer join PROFILE_PERMISSION profileper1_ on this_.ID=profileper1_.PERMISSION_FK
+  where profileper1_.ACTIVE=? and profileper1_.PROFILE in (select userPermissionProfile_.PROFILE as y0_
+  from USER_PERMISSION_PROFILE userPermissionProfile_
+  where userPermissionProfile_.USER_FK=? and userPermissionProfile_.ACTIVE=?)
+  -- true, 122, true
+
+== findByServiceMethodUser: inactive profiles of the user
+count: 1
+Permission in any order: 8294
+sql, executed 1x:
+  select this_.{9 columns}, profileper1_.{6 columns}
+  from PERMISSION this_
+  left outer join PROFILE_PERMISSION profileper1_ on this_.ID=profileper1_.PERMISSION_FK
+  where profileper1_.PROFILE in (select userPermissionProfile_.PROFILE as y0_
+  from USER_PERMISSION_PROFILE userPermissionProfile_
+  where userPermissionProfile_.USER_FK=? and userPermissionProfile_.ACTIVE=?)
+  -- 122, false
+
+== findByServiceMethodUser: active profiles of all users
+count: 3
+Permission in any order: 8292 8292 8293
+sql, executed 1x:
+  select this_.{9 columns}, profileper1_.{6 columns}
+  from PERMISSION this_
+  left outer join PROFILE_PERMISSION profileper1_ on this_.ID=profileper1_.PERMISSION_FK
+  where profileper1_.PROFILE in (select userPermissionProfile_.PROFILE as y0_
+  from USER_PERMISSION_PROFILE userPermissionProfile_
+  where userPermissionProfile_.ACTIVE=?)
+  -- true
+
+== findByServiceMethodUser: profiles, active permissions
+count: 2
+Permission in any order: 8292 8293
+sql, executed 1x:
+  select this_.{9 columns}, profileper1_.{6 columns}
+  from PERMISSION this_
+  left outer join PROFILE_PERMISSION profileper1_ on this_.ID=profileper1_.PERMISSION_FK
+  where profileper1_.ACTIVE=? and profileper1_.PROFILE in (?, ?)
+  -- true, 'TRIAL_MASTER_ALL_DEPARTMENTS', 'TRIAL_MASTER_TEAM_MEMBER'
+
+== findByServiceMethodUser: no profiles
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{9 columns}, profileper1_.{6 columns}
+  from PERMISSION this_
+  left outer join PROFILE_PERMISSION profileper1_ on this_.ID=profileper1_.PERMISSION_FK
+  where 1 <> 1
+
+== findByServiceMethodUser: user, profiles ignored
+count: 4
+Permission in any order: 8292 8292 8293 8294
+sql, executed 1x:
+  select this_.{9 columns}, profileper1_.{6 columns}
+  from PERMISSION this_
+  left outer join PROFILE_PERMISSION profileper1_ on this_.ID=profileper1_.PERMISSION_FK
+  where profileper1_.PROFILE in (select userPermissionProfile_.PROFILE as y0_
+  from USER_PERMISSION_PROFILE userPermissionProfile_
+  where userPermissionProfile_.USER_FK=?)
+  -- 122
+

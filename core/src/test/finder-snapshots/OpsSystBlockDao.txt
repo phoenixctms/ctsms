@@ -1,0 +1,33 @@
+== findBlockPreferredRubricLabels: label
+count: 1
+in this order: 'Endoscopy'
+sql, executed 1x:
+  select distinct this_.PREFERRED_RUBRIC_LABEL as y0_
+  from OPS_SYST_BLOCK this_
+  where this_.PREFERRED_RUBRIC_LABEL ilike ? and not (this_.PREFERRED_RUBRIC_LABEL=? or this_.PREFERRED_RUBRIC_LABEL is null)
+  order by this_.PREFERRED_RUBRIC_LABEL asc
+  limit ?
+  -- '%endo%', '', 100
+
+== findBlockPreferredRubricLabels: no label
+count: 2
+in this order: 'Endoscopy' 'Surgery of the digestive tract'
+sql, executed 1x:
+  select distinct this_.PREFERRED_RUBRIC_LABEL as y0_
+  from OPS_SYST_BLOCK this_
+  where not (this_.PREFERRED_RUBRIC_LABEL=? or this_.PREFERRED_RUBRIC_LABEL is null) and not (this_.PREFERRED_RUBRIC_LABEL=? or this_.PREFERRED_RUBRIC_LABEL is null)
+  order by this_.PREFERRED_RUBRIC_LABEL asc
+  limit ?
+  -- '', '', 100
+
+== findBlockPreferredRubricLabels: no label, limit 1
+count: 1
+in this order: 'Endoscopy'
+sql, executed 1x:
+  select distinct this_.PREFERRED_RUBRIC_LABEL as y0_
+  from OPS_SYST_BLOCK this_
+  where not (this_.PREFERRED_RUBRIC_LABEL=? or this_.PREFERRED_RUBRIC_LABEL is null) and not (this_.PREFERRED_RUBRIC_LABEL=? or this_.PREFERRED_RUBRIC_LABEL is null)
+  order by this_.PREFERRED_RUBRIC_LABEL asc
+  limit ?
+  -- '', '', 1
+

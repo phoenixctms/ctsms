@@ -1,0 +1,33 @@
+== findCategoryPreferredRubricLabels: label
+count: 1
+in this order: 'Open appendectomy'
+sql, executed 1x:
+  select distinct this_.PREFERRED_RUBRIC_LABEL as y0_
+  from OPS_SYST_CATEGORY this_
+  where this_.PREFERRED_RUBRIC_LABEL ilike ? and not (this_.PREFERRED_RUBRIC_LABEL=? or this_.PREFERRED_RUBRIC_LABEL is null)
+  order by this_.PREFERRED_RUBRIC_LABEL asc
+  limit ?
+  -- '%open%', '', 100
+
+== findCategoryPreferredRubricLabels: no label
+count: 2
+in this order: 'Appendectomy' 'Open appendectomy'
+sql, executed 1x:
+  select distinct this_.PREFERRED_RUBRIC_LABEL as y0_
+  from OPS_SYST_CATEGORY this_
+  where not (this_.PREFERRED_RUBRIC_LABEL=? or this_.PREFERRED_RUBRIC_LABEL is null) and not (this_.PREFERRED_RUBRIC_LABEL=? or this_.PREFERRED_RUBRIC_LABEL is null)
+  order by this_.PREFERRED_RUBRIC_LABEL asc
+  limit ?
+  -- '', '', 100
+
+== findCategoryPreferredRubricLabels: no label, limit 1
+count: 1
+in this order: 'Appendectomy'
+sql, executed 1x:
+  select distinct this_.PREFERRED_RUBRIC_LABEL as y0_
+  from OPS_SYST_CATEGORY this_
+  where not (this_.PREFERRED_RUBRIC_LABEL=? or this_.PREFERRED_RUBRIC_LABEL is null) and not (this_.PREFERRED_RUBRIC_LABEL=? or this_.PREFERRED_RUBRIC_LABEL is null)
+  order by this_.PREFERRED_RUBRIC_LABEL asc
+  limit ?
+  -- '', '', 1
+

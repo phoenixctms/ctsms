@@ -1,0 +1,56 @@
+== findByUserTableColumn: user
+count: 3
+DataTableColumn in this order: 8321 8322 8323
+sql, executed 1x:
+  select this_.{5 columns}
+  from DATA_TABLE_COLUMN this_
+  where this_.USER_FK=?
+  order by this_.ID asc
+  -- 121
+
+== findByUserTableColumn: user, table
+count: 2
+DataTableColumn in this order: 8321 8322
+sql, executed 1x:
+  select this_.{5 columns}
+  from DATA_TABLE_COLUMN this_
+  where this_.USER_FK=? and this_.TABLE_NAME=?
+  order by this_.ID asc
+  -- 121, 'trial_list'
+
+== findByUserTableColumn: user, column
+count: 2
+DataTableColumn in this order: 8321 8323
+sql, executed 1x:
+  select this_.{5 columns}
+  from DATA_TABLE_COLUMN this_
+  where this_.USER_FK=? and this_.COLUMN_NAME=?
+  order by this_.ID asc
+  -- 121, 'name'
+
+== findByUserTableColumn: user, table, column
+count: 1
+DataTableColumn in this order: 8322
+sql, executed 1x:
+  select this_.{5 columns}
+  from DATA_TABLE_COLUMN this_
+  where this_.USER_FK=? and this_.TABLE_NAME=? and this_.COLUMN_NAME=?
+  order by this_.ID asc
+  -- 121, 'trial_list', 'title'
+
+== getCount: user
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from DATA_TABLE_COLUMN this_
+  where this_.USER_FK=?
+  -- 121
+
+== getCount: user, table, column
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from DATA_TABLE_COLUMN this_
+  where this_.USER_FK=? and this_.TABLE_NAME=? and this_.COLUMN_NAME=?
+  -- 121, 'trial_list', 'name'
+

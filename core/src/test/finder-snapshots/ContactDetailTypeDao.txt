@@ -1,0 +1,77 @@
+== findByStaffProbandAnimalId: all
+count: 3
+ContactDetailType in any order: 8211 8212 8213
+sql, executed 1x:
+  select this_.{13 columns}
+  from CONTACT_DETAIL_TYPE this_
+
+== findByStaffProbandAnimalId: staff
+count: 2
+ContactDetailType in any order: 8211 8212
+sql, executed 1x:
+  select this_.{13 columns}
+  from CONTACT_DETAIL_TYPE this_
+  where this_.STAFF=?
+  -- true
+
+== findByStaffProbandAnimalId: staff, or the id of one for animals
+count: 3
+ContactDetailType in any order: 8211 8212 8213
+sql, executed 1x:
+  select this_.{13 columns}
+  from CONTACT_DETAIL_TYPE this_
+  where (this_.STAFF=? or this_.ID = ?)
+  -- true, 8213
+
+== findByStaffProbandAnimalId: proband
+count: 1
+ContactDetailType in any order: 8211
+sql, executed 1x:
+  select this_.{13 columns}
+  from CONTACT_DETAIL_TYPE this_
+  where this_.PROBAND=?
+  -- true
+
+== findByStaffProbandAnimalId: proband, or the id of one for animals
+count: 2
+ContactDetailType in any order: 8211 8213
+sql, executed 1x:
+  select this_.{13 columns}
+  from CONTACT_DETAIL_TYPE this_
+  where (this_.PROBAND=? or this_.ID = ?)
+  -- true, 8213
+
+== findByStaffProbandAnimalId: animal
+count: 1
+ContactDetailType in any order: 8213
+sql, executed 1x:
+  select this_.{13 columns}
+  from CONTACT_DETAIL_TYPE this_
+  where this_.ANIMAL=?
+  -- true
+
+== findByStaffProbandAnimalId: animal, or the id of one for staff
+count: 2
+ContactDetailType in any order: 8212 8213
+sql, executed 1x:
+  select this_.{13 columns}
+  from CONTACT_DETAIL_TYPE this_
+  where (this_.ANIMAL=? or this_.ID = ?)
+  -- true, 8212
+
+== findByStaffProbandAnimalId: staff, not proband
+count: 1
+ContactDetailType in any order: 8212
+sql, executed 1x:
+  select this_.{13 columns}
+  from CONTACT_DETAIL_TYPE this_
+  where this_.STAFF=? and this_.PROBAND=?
+  -- true, false
+
+== findByStaffProbandAnimalId: id only, ignored
+count: 3
+ContactDetailType in any order: 8211 8212 8213
+sql, executed 1x:
+  select this_.{13 columns}
+  from CONTACT_DETAIL_TYPE this_
+

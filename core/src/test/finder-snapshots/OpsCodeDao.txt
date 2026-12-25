@@ -1,0 +1,137 @@
+== findOpsCodeCodes: prefix
+count: 2
+in this order: '5-470.0' '5-470.1'
+sql, executed 1x:
+  select distinct this_.FIRST_CODE as y0_
+  from OPS_CODE this_
+  where this_.FIRST_CODE ilike ? and this_.REVISION=? and (this_.FIRST_CODE<>? and this_.FIRST_CODE is not null) and not (this_.FIRST_CODE=? or this_.FIRST_CODE is null)
+  order by this_.FIRST_CODE asc
+  limit ?
+  -- '5-4%', 'ops2011alpha_edv_ascii_20111031', '', '', 100
+
+== findOpsCodeCodes: no prefix
+count: 3
+in this order: '1-632' '5-470.0' '5-470.1'
+sql, executed 1x:
+  select distinct this_.FIRST_CODE as y0_
+  from OPS_CODE this_
+  where not (this_.FIRST_CODE=? or this_.FIRST_CODE is null) and this_.REVISION=? and (this_.FIRST_CODE<>? and this_.FIRST_CODE is not null) and not (this_.FIRST_CODE=? or this_.FIRST_CODE is null)
+  order by this_.FIRST_CODE asc
+  limit ?
+  -- '', 'ops2011alpha_edv_ascii_20111031', '', '', 100
+
+== findOpsCodeCodes: no prefix, limit 1
+count: 1
+in this order: '1-632'
+sql, executed 1x:
+  select distinct this_.FIRST_CODE as y0_
+  from OPS_CODE this_
+  where not (this_.FIRST_CODE=? or this_.FIRST_CODE is null) and this_.REVISION=? and (this_.FIRST_CODE<>? and this_.FIRST_CODE is not null) and not (this_.FIRST_CODE=? or this_.FIRST_CODE is null)
+  order by this_.FIRST_CODE asc
+  limit ?
+  -- '', 'ops2011alpha_edv_ascii_20111031', '', '', 1
+
+== findOpsCodeTexts: text
+count: 2
+in this order: 'Laparoscopic appendectomy' 'Open appendectomy'
+sql, executed 1x:
+  select distinct this_.TEXT as y0_
+  from OPS_CODE this_
+  where ((this_.TEXT ilike ? or this_.FIRST_CODE ilike ?)) and this_.REVISION=? and (this_.FIRST_CODE<>? and this_.FIRST_CODE is not null) and not (this_.TEXT=? or this_.TEXT is null)
+  order by this_.TEXT asc
+  limit ?
+  -- '%append%', 'append', 'ops2011alpha_edv_ascii_20111031', '', '', 100
+
+== findOpsCodeTexts: code of two with the same text
+count: 1
+in this order: 'Gastroscopy'
+sql, executed 1x:
+  select distinct this_.TEXT as y0_
+  from OPS_CODE this_
+  where ((this_.TEXT ilike ? or this_.FIRST_CODE ilike ?)) and this_.REVISION=? and (this_.FIRST_CODE<>? and this_.FIRST_CODE is not null) and not (this_.TEXT=? or this_.TEXT is null)
+  order by this_.TEXT asc
+  limit ?
+  -- '%1-632%', '1-632', 'ops2011alpha_edv_ascii_20111031', '', '', 100
+
+== findOpsCodeTexts: no text, limit 2
+count: 2
+in this order: 'Gastroscopy' 'Laparoscopic appendectomy'
+sql, executed 1x:
+  select distinct this_.TEXT as y0_
+  from OPS_CODE this_
+  where ((not (this_.TEXT=? or this_.TEXT is null) or not (this_.FIRST_CODE=? or this_.FIRST_CODE is null))) and this_.REVISION=? and (this_.FIRST_CODE<>? and this_.FIRST_CODE is not null) and not (this_.TEXT=? or this_.TEXT is null)
+  order by this_.TEXT asc
+  limit ?
+  -- '', '', 'ops2011alpha_edv_ascii_20111031', '', '', 2
+
+== findOpsCodes: text
+count: 2
+OpsCode in this order: 8072 8071
+sql, executed 1x:
+  select this_.{9 columns}
+  from OPS_CODE this_
+  where ((this_.TEXT ilike ? or this_.FIRST_CODE ilike ?)) and this_.REVISION=? and (this_.FIRST_CODE<>? and this_.FIRST_CODE is not null)
+  order by this_.TEXT asc
+  limit ?
+  -- '%append%', 'append', 'ops2011alpha_edv_ascii_20111031', '', 100
+
+== findOpsCodes: first code
+count: 1
+OpsCode in this order: 8072
+sql, executed 1x:
+  select this_.{9 columns}
+  from OPS_CODE this_
+  where ((this_.TEXT ilike ? or this_.FIRST_CODE ilike ?)) and this_.REVISION=? and (this_.FIRST_CODE<>? and this_.FIRST_CODE is not null)
+  order by this_.TEXT asc
+  limit ?
+  -- '%5-470.1%', '5-470.1', 'ops2011alpha_edv_ascii_20111031', '', 100
+
+== findOpsCodes: part of a code
+count: 0
+in this order: 
+sql, executed 1x:
+  select this_.{9 columns}
+  from OPS_CODE this_
+  where ((this_.TEXT ilike ? or this_.FIRST_CODE ilike ?)) and this_.REVISION=? and (this_.FIRST_CODE<>? and this_.FIRST_CODE is not null)
+  order by this_.TEXT asc
+  limit ?
+  -- '%5-470%', '5-470', 'ops2011alpha_edv_ascii_20111031', '', 100
+
+== findOpsCodes: text, limit 1
+count: 1
+OpsCode in this order: 8072
+sql, executed 1x:
+  select this_.{9 columns}
+  from OPS_CODE this_
+  where ((this_.TEXT ilike ? or this_.FIRST_CODE ilike ?)) and this_.REVISION=? and (this_.FIRST_CODE<>? and this_.FIRST_CODE is not null)
+  order by this_.TEXT asc
+  limit ?
+  -- '%append%', 'append', 'ops2011alpha_edv_ascii_20111031', '', 1
+
+== getProcedureCount: revision
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from OPS_CODE this_
+  inner join PROCEDURE procedurei1_ on this_.ID=procedurei1_.CODE_FK
+  where this_.REVISION=?
+  -- 'ops2011alpha_edv_ascii_20111031'
+
+== getProcedureCount: old revision
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from OPS_CODE this_
+  inner join PROCEDURE procedurei1_ on this_.ID=procedurei1_.CODE_FK
+  where this_.REVISION=?
+  -- 'ops2010alpha_edv_ascii_20101031'
+
+== getProcedureCount: no revision
+value: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from OPS_CODE this_
+  inner join PROCEDURE procedurei1_ on this_.ID=procedurei1_.CODE_FK
+  where this_.REVISION=?
+  -- null
+

@@ -1,0 +1,10 @@
+== findByPassword: password, last one first
+count: 3
+AuthToken in this order: 8303 8301 8302
+sql, executed 1x:
+  select this_.{8 columns}
+  from AUTH_TOKEN this_
+  where this_.PASSWORD_FK=?
+  order by this_.CREATED desc, this_.ID desc
+  -- 162
+

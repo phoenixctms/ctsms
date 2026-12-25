@@ -1,0 +1,86 @@
+== findByIcdCode: primary code
+IcdSyst value: 8061
+sql, executed 1x:
+  select this_.{5 columns}, icdsystcat1_.{5 columns}
+  from ICD_SYST this_
+  inner join ICD_SYST_CATEGORY icdsystcat1_ on this_.ID=icdsystcat1_.ICD_SYST_FK
+  where this_.REVISION=? and icdsystcat1_.CODE=? and icdsystcat1_.LAST=?
+  limit ?
+  -- 'icd10gm2012', 'A00.0', true, 1
+
+== findByIcdCode: primary code with a mark, old revision
+IcdSyst value: 8062
+sql, executed 1x:
+  select this_.{5 columns}, icdsystcat1_.{5 columns}
+  from ICD_SYST this_
+  inner join ICD_SYST_CATEGORY icdsystcat1_ on this_.ID=icdsystcat1_.ICD_SYST_FK
+  where this_.REVISION=? and icdsystcat1_.CODE=? and icdsystcat1_.LAST=?
+  limit ?
+  -- 'icd10gm2011', 'A00.0', true, 1
+
+== findByIcdCode: optional code
+IcdSyst value: 8061
+sql, executed 1x:
+  select this_.{5 columns}, icdsystcat1_.{5 columns}
+  from ICD_SYST this_
+  inner join ICD_SYST_CATEGORY icdsystcat1_ on this_.ID=icdsystcat1_.ICD_SYST_FK
+  where this_.REVISION=? and icdsystcat1_.CODE=? and icdsystcat1_.LAST=?
+  limit ?
+  -- 'icd10gm2012', 'A00.0', true, 1
+
+== findByIcdCode: asterisk code, ignored
+value: null
+
+== findByIcdCode: code of a category that is not a last one
+value: null
+sql, executed 1x:
+  select this_.{5 columns}, icdsystcat1_.{5 columns}
+  from ICD_SYST this_
+  inner join ICD_SYST_CATEGORY icdsystcat1_ on this_.ID=icdsystcat1_.ICD_SYST_FK
+  where this_.REVISION=? and icdsystcat1_.CODE=? and icdsystcat1_.LAST=?
+  limit ?
+  -- 'icd10gm2012', 'A00', true, 1
+
+== findByIcdCode: no code of the ICD
+value: null
+
+== findByIcdCode: no revision
+value: null
+sql, executed 1x:
+  select this_.{5 columns}, icdsystcat1_.{5 columns}
+  from ICD_SYST this_
+  inner join ICD_SYST_CATEGORY icdsystcat1_ on this_.ID=icdsystcat1_.ICD_SYST_FK
+  where this_.REVISION=? and icdsystcat1_.CODE=? and icdsystcat1_.LAST=?
+  limit ?
+  -- null, 'A00.0', true, 1
+
+== getDiagnosisCount: revision
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from ICD_SYST this_
+  inner join ALPHA_ID alphaidimp1_ on this_.ID=alphaidimp1_.SYSTEMATICS_FK
+  inner join DIAGNOSIS diagnosisi2_ on alphaidimp1_.ID=diagnosisi2_.CODE_FK
+  where this_.REVISION=?
+  -- 'icd10gm2012'
+
+== getDiagnosisCount: old revision
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from ICD_SYST this_
+  inner join ALPHA_ID alphaidimp1_ on this_.ID=alphaidimp1_.SYSTEMATICS_FK
+  inner join DIAGNOSIS diagnosisi2_ on alphaidimp1_.ID=diagnosisi2_.CODE_FK
+  where this_.REVISION=?
+  -- 'icd10gm2011'
+
+== getDiagnosisCount: no revision
+value: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from ICD_SYST this_
+  inner join ALPHA_ID alphaidimp1_ on this_.ID=alphaidimp1_.SYSTEMATICS_FK
+  inner join DIAGNOSIS diagnosisi2_ on alphaidimp1_.ID=diagnosisi2_.CODE_FK
+  where this_.REVISION=?
+  -- null
+

@@ -478,7 +478,7 @@
 						<artifactId>maven-surefire-plugin</artifactId>
 						<configuration>
 							<!-- the snapshots hold dates, so the time zone is fixed -->
-							<argLine>@{finder.jacoco.argLine} -Duser.timezone=UTC -Duser.language=en -Duser.country=US --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.sql/java.sql=ALL-UNNAMED</argLine>
+							<argLine>@{finder.jacoco.argLine} -Dlog4j.configuration=log4j-finderTest.properties -Duser.timezone=UTC -Duser.language=en -Duser.country=US --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.sql/java.sql=ALL-UNNAMED</argLine>
 							<includes>
 								<include>**/finder/*Test.java</include>
 							</includes>

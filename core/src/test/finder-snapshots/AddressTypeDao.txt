@@ -1,0 +1,77 @@
+== findByStaffProbandAnimalId: all
+count: 3
+AddressType in any order: 8201 8202 8203
+sql, executed 1x:
+  select this_.{7 columns}
+  from ADDRESS_TYPE this_
+
+== findByStaffProbandAnimalId: staff
+count: 2
+AddressType in any order: 8201 8202
+sql, executed 1x:
+  select this_.{7 columns}
+  from ADDRESS_TYPE this_
+  where this_.STAFF=?
+  -- true
+
+== findByStaffProbandAnimalId: staff, or the id of one for animals
+count: 3
+AddressType in any order: 8201 8202 8203
+sql, executed 1x:
+  select this_.{7 columns}
+  from ADDRESS_TYPE this_
+  where (this_.STAFF=? or this_.ID = ?)
+  -- true, 8203
+
+== findByStaffProbandAnimalId: proband
+count: 1
+AddressType in any order: 8201
+sql, executed 1x:
+  select this_.{7 columns}
+  from ADDRESS_TYPE this_
+  where this_.PROBAND=?
+  -- true
+
+== findByStaffProbandAnimalId: proband, or the id of one for animals
+count: 2
+AddressType in any order: 8201 8203
+sql, executed 1x:
+  select this_.{7 columns}
+  from ADDRESS_TYPE this_
+  where (this_.PROBAND=? or this_.ID = ?)
+  -- true, 8203
+
+== findByStaffProbandAnimalId: animal
+count: 1
+AddressType in any order: 8203
+sql, executed 1x:
+  select this_.{7 columns}
+  from ADDRESS_TYPE this_
+  where this_.ANIMAL=?
+  -- true
+
+== findByStaffProbandAnimalId: animal, or the id of one for staff
+count: 2
+AddressType in any order: 8201 8203
+sql, executed 1x:
+  select this_.{7 columns}
+  from ADDRESS_TYPE this_
+  where (this_.ANIMAL=? or this_.ID = ?)
+  -- true, 8201
+
+== findByStaffProbandAnimalId: staff, not proband
+count: 1
+AddressType in any order: 8202
+sql, executed 1x:
+  select this_.{7 columns}
+  from ADDRESS_TYPE this_
+  where this_.STAFF=? and this_.PROBAND=?
+  -- true, false
+
+== findByStaffProbandAnimalId: id only, ignored
+count: 3
+AddressType in any order: 8201 8202 8203
+sql, executed 1x:
+  select this_.{7 columns}
+  from ADDRESS_TYPE this_
+

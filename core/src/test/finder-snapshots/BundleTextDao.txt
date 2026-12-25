@@ -1,0 +1,122 @@
+== findAllLatest: ids, sorted
+count: 11
+in this order: 911 912 913 914 915 7051 8352 8353 8355 8356 8357
+sql, executed 1x:
+  select this_.{8 columns}
+  from BUNDLE_TEXT this_
+  where this_.VERSION = (select max(text1_.VERSION) as y0_
+  from BUNDLE_TEXT text1_
+  where text1_.BUNDLE=this_.BUNDLE and text1_.LOCALE=this_.LOCALE and (text1_.DEPARTMENT_FK=this_.DEPARTMENT_FK or (text1_.DEPARTMENT_FK is null and this_.DEPARTMENT_FK is null)))
+  order by this_.BUNDLE asc, this_.LOCALE asc
+
+== findByDepartment: department
+count: 3
+BundleText in any order: 8354 8355 8356
+sql, executed 1x:
+  select this_.{8 columns}
+  from BUNDLE_TEXT this_
+  where this_.DEPARTMENT_FK=?
+  -- 101
+
+== findLatest: locale
+BundleText value: 8352
+sql, executed 1x:
+  select this_.{8 columns}
+  from BUNDLE_TEXT this_
+  where this_.BUNDLE=? and this_.LOCALE=? and this_.DEPARTMENT_FK is null
+  order by this_.VERSION desc
+  limit ?
+  -- 'CV_PDF_LABELS', 'de', 1
+
+== findLatest: no locale
+BundleText value: 8353
+sql, executed 1x:
+  select this_.{8 columns}
+  from BUNDLE_TEXT this_
+  where this_.BUNDLE=? and this_.LOCALE=? and this_.DEPARTMENT_FK is null
+  order by this_.VERSION desc
+  limit ?
+  -- 'CV_PDF_LABELS', '', 1
+
+== findLatest: department
+BundleText value: 8355
+sql, executed 1x:
+  select this_.{8 columns}
+  from BUNDLE_TEXT this_
+  where this_.BUNDLE=? and this_.LOCALE=? and this_.DEPARTMENT_FK=?
+  order by this_.VERSION desc
+  limit ?
+  -- 'CV_PDF_LABELS', 'de', 101, 1
+
+== findLatest: department, empty locale
+BundleText value: 8356
+sql, executed 1x:
+  select this_.{8 columns}
+  from BUNDLE_TEXT this_
+  where this_.BUNDLE=? and this_.LOCALE=? and this_.DEPARTMENT_FK=?
+  order by this_.VERSION desc
+  limit ?
+  -- 'CV_PDF_LABELS', '', 101, 1
+
+== findLatest: none
+value: null
+sql, executed 1x:
+  select this_.{8 columns}
+  from BUNDLE_TEXT this_
+  where this_.BUNDLE=? and this_.LOCALE=? and this_.DEPARTMENT_FK is null
+  order by this_.VERSION desc
+  limit ?
+  -- 'CV_PDF_LABELS', 'fr', 1
+
+== findRevisions: all locales
+count: 3
+BundleText in this order: 8353 8351 8352
+sql, executed 1x:
+  select this_.{8 columns}
+  from BUNDLE_TEXT this_
+  where this_.BUNDLE=? and this_.DEPARTMENT_FK is null
+  order by this_.LOCALE asc, this_.VERSION asc
+  -- 'CV_PDF_LABELS'
+
+== findRevisions: locale
+count: 2
+BundleText in this order: 8351 8352
+sql, executed 1x:
+  select this_.{8 columns}
+  from BUNDLE_TEXT this_
+  where this_.BUNDLE=? and this_.LOCALE=? and this_.DEPARTMENT_FK is null
+  order by this_.LOCALE asc, this_.VERSION asc
+  -- 'CV_PDF_LABELS', 'de'
+
+== findRevisions: empty locale
+count: 1
+BundleText in this order: 8353
+sql, executed 1x:
+  select this_.{8 columns}
+  from BUNDLE_TEXT this_
+  where this_.BUNDLE=? and this_.LOCALE=? and this_.DEPARTMENT_FK is null
+  order by this_.LOCALE asc, this_.VERSION asc
+  -- 'CV_PDF_LABELS', ''
+
+== findRevisions: department
+count: 3
+BundleText in this order: 8356 8354 8355
+sql, executed 1x:
+  select this_.{8 columns}
+  from BUNDLE_TEXT this_
+  where this_.BUNDLE=? and this_.DEPARTMENT_FK=?
+  order by this_.LOCALE asc, this_.VERSION asc
+  -- 'CV_PDF_LABELS', 101
+
+== getCount: all
+value: 13
+sql, executed 1x:
+  select count(*) as y0_
+  from BUNDLE_TEXT this_
+
+== getMaxId: all
+value: 8357
+sql, executed 1x:
+  select max(this_.ID) as y0_
+  from BUNDLE_TEXT this_
+

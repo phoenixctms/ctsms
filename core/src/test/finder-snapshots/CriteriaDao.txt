@@ -1,0 +1,131 @@
+== findByModule: all, last page by label
+count: 3
+Criteria in this order: 8341 8342 8343
+row count: 5
+sql, executed 1x:
+  select count(*) as y0_
+  from CRITERIA this_
+  where this_.MODULE=?
+  -- 'STAFF_DB'
+sql, executed 1x:
+  select this_.{11 columns}
+  from CRITERIA this_
+  where this_.MODULE=?
+  order by this_.LABEL desc
+  limit ?
+  offset ?
+  -- 'STAFF_DB', 5, 2
+
+== findByModule: module
+count: 2
+Criteria in any order: 5023 8345
+sql, executed 1x:
+  select this_.{11 columns}
+  from CRITERIA this_
+  where this_.MODULE=?
+  -- 'USER_DB'
+
+== findByModule: module, load by default
+count: 2
+Criteria in any order: 8341 8344
+sql, executed 1x:
+  select this_.{11 columns}
+  from CRITERIA this_
+  where this_.MODULE=? and this_.LOAD_BY_DEFAULT=?
+  -- 'STAFF_DB', true
+
+== findByModule: module, not by default, second page by label
+count: 1
+Criteria in this order: 8342
+row count: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from CRITERIA this_
+  where this_.MODULE=? and this_.LOAD_BY_DEFAULT=?
+  -- 'STAFF_DB', false
+sql, executed 1x:
+  select this_.{11 columns}
+  from CRITERIA this_
+  where this_.MODULE=? and this_.LOAD_BY_DEFAULT=?
+  order by this_.LABEL asc
+  limit ?
+  offset ?
+  -- 'STAFF_DB', false, 1, 1
+
+== findByModuleCategory: module, category
+count: 2
+Criteria in any order: 8341 8343
+sql, executed 1x:
+  select this_.{11 columns}
+  from CRITERIA this_
+  where this_.MODULE=? and this_.CATEGORY=?
+  -- 'STAFF_DB', 'audit'
+
+== findByModuleCategory: category, load by default
+count: 1
+Criteria in any order: 8341
+sql, executed 1x:
+  select this_.{11 columns}
+  from CRITERIA this_
+  where this_.LOAD_BY_DEFAULT=? and this_.CATEGORY=?
+  -- true, 'audit'
+
+== findByModuleCategory: module, no category
+count: 2
+Criteria in any order: 5021 8344
+sql, executed 1x:
+  select this_.{11 columns}
+  from CRITERIA this_
+  where this_.MODULE=? and (this_.CATEGORY=? or this_.CATEGORY is null)
+  -- 'STAFF_DB', ''
+
+== findByModuleCategory: module, empty category, first page by label
+count: 1
+Criteria in this order: 5021
+row count: 2
+sql, executed 1x:
+  select count(*) as y0_
+  from CRITERIA this_
+  where this_.MODULE=? and (this_.CATEGORY=? or this_.CATEGORY is null)
+  -- 'STAFF_DB', ''
+sql, executed 1x:
+  select this_.{11 columns}
+  from CRITERIA this_
+  where this_.MODULE=? and (this_.CATEGORY=? or this_.CATEGORY is null)
+  order by this_.LABEL asc
+  limit ?
+  -- 'STAFF_DB', '', 1
+
+== findCategories: prefix
+count: 2
+in this order: 'Audit 2' 'audit'
+sql, executed 1x:
+  select distinct this_.CATEGORY as y0_
+  from CRITERIA this_
+  where this_.CATEGORY ilike ?
+  order by this_.CATEGORY asc
+  limit ?
+  -- 'aud%', 100
+
+== findCategories: module, no prefix
+count: 1
+in this order: 'logons'
+sql, executed 1x:
+  select distinct this_.CATEGORY as y0_
+  from CRITERIA this_
+  where this_.MODULE=? and not (this_.CATEGORY=? or this_.CATEGORY is null)
+  order by this_.CATEGORY asc
+  limit ?
+  -- 'USER_DB', '', 100
+
+== findCategories: no prefix, limit 1
+count: 1
+in this order: 'Audit 2'
+sql, executed 1x:
+  select distinct this_.CATEGORY as y0_
+  from CRITERIA this_
+  where not (this_.CATEGORY=? or this_.CATEGORY is null)
+  order by this_.CATEGORY asc
+  limit ?
+  -- '', 1
+

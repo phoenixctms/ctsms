@@ -1,0 +1,40 @@
+== findByTrial: all, two at the same position
+count: 4
+ECRFChart in this order: 8372 8373 8371 8374
+sql, executed 1x:
+  select this_.{9 columns}
+  from ecrf_chart this_
+  order by this_.POSITION asc, this_.ID asc
+
+== findByTrial: trial
+count: 3
+ECRFChart in this order: 8372 8373 8371
+sql, executed 1x:
+  select this_.{9 columns}
+  from ecrf_chart this_
+  where this_.TRIAL_FK=?
+  order by this_.POSITION asc, this_.ID asc
+  -- 321
+
+== findMaxPosition: all
+value: 3
+sql, executed 1x:
+  select max(this_.POSITION) as y0_
+  from ecrf_chart this_
+
+== findMaxPosition: trial
+value: 2
+sql, executed 1x:
+  select max(this_.POSITION) as y0_
+  from ecrf_chart this_
+  where this_.TRIAL_FK=?
+  -- 321
+
+== findMaxPosition: trial without charts
+value: null
+sql, executed 1x:
+  select max(this_.POSITION) as y0_
+  from ecrf_chart this_
+  where this_.TRIAL_FK=?
+  -- 5001
+

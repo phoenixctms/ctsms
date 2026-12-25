@@ -1,0 +1,43 @@
+== findByVisibleId: all
+count: 3
+InventoryCategory in any order: 5004 6001 6002
+sql, executed 1x:
+  select this_.{8 columns}
+  from INVENTORY_CATEGORY this_
+
+== findByVisibleId: visible
+count: 1
+InventoryCategory in any order: 6001
+sql, executed 1x:
+  select this_.{8 columns}
+  from INVENTORY_CATEGORY this_
+  where this_.VISIBLE=?
+  -- true
+
+== findByVisibleId: not visible
+count: 2
+InventoryCategory in any order: 5004 6002
+sql, executed 1x:
+  select this_.{8 columns}
+  from INVENTORY_CATEGORY this_
+  where this_.VISIBLE=?
+  -- false
+
+== findByVisibleId: visible, or the id of a hidden one
+count: 2
+InventoryCategory in any order: 6001 6002
+sql, executed 1x:
+  select this_.{8 columns}
+  from INVENTORY_CATEGORY this_
+  where (this_.VISIBLE=? or this_.ID = ?)
+  -- true, 6002
+
+== findByVisibleId: id only
+count: 3
+InventoryCategory in any order: 5004 6001 6002
+sql, executed 1x:
+  select this_.{8 columns}
+  from INVENTORY_CATEGORY this_
+  where ((this_.VISIBLE=? or this_.VISIBLE=?) or this_.ID = ?)
+  -- true, false, 6002
+

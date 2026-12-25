@@ -1,0 +1,137 @@
+== findAlphaIdCodes: prefix
+count: 2
+in this order: 'A00.0' 'A00.1'
+sql, executed 1x:
+  select distinct this_.PRIMARY_CODE as y0_
+  from ALPHA_ID this_
+  where this_.PRIMARY_CODE ilike ? and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=? and not (this_.PRIMARY_CODE=? or this_.PRIMARY_CODE is null)
+  order by this_.PRIMARY_CODE asc
+  limit ?
+  -- 'a00%', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, '', 100
+
+== findAlphaIdCodes: no prefix
+count: 3
+in this order: 'A00.0' 'A00.1' 'A01.0'
+sql, executed 1x:
+  select distinct this_.PRIMARY_CODE as y0_
+  from ALPHA_ID this_
+  where not (this_.PRIMARY_CODE=? or this_.PRIMARY_CODE is null) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=? and not (this_.PRIMARY_CODE=? or this_.PRIMARY_CODE is null)
+  order by this_.PRIMARY_CODE asc
+  limit ?
+  -- '', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, '', 100
+
+== findAlphaIdCodes: no prefix, limit 1
+count: 1
+in this order: 'A00.0'
+sql, executed 1x:
+  select distinct this_.PRIMARY_CODE as y0_
+  from ALPHA_ID this_
+  where not (this_.PRIMARY_CODE=? or this_.PRIMARY_CODE is null) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=? and not (this_.PRIMARY_CODE=? or this_.PRIMARY_CODE is null)
+  order by this_.PRIMARY_CODE asc
+  limit ?
+  -- '', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, '', 1
+
+== findAlphaIdTexts: text
+count: 2
+in this order: 'Acute cholera' 'Cholera'
+sql, executed 1x:
+  select distinct this_.TEXT as y0_
+  from ALPHA_ID this_
+  where ((this_.TEXT ilike ? or this_.PRIMARY_CODE ilike ?)) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=? and not (this_.TEXT=? or this_.TEXT is null)
+  order by this_.TEXT asc
+  limit ?
+  -- '%chol%', 'chol', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, '', 100
+
+== findAlphaIdTexts: code of two with the same text
+count: 1
+in this order: 'Typhoid fever'
+sql, executed 1x:
+  select distinct this_.TEXT as y0_
+  from ALPHA_ID this_
+  where ((this_.TEXT ilike ? or this_.PRIMARY_CODE ilike ?)) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=? and not (this_.TEXT=? or this_.TEXT is null)
+  order by this_.TEXT asc
+  limit ?
+  -- '%a01.0%', 'a01.0', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, '', 100
+
+== findAlphaIdTexts: no text, limit 2
+count: 2
+in this order: 'Acute cholera' 'Cholera'
+sql, executed 1x:
+  select distinct this_.TEXT as y0_
+  from ALPHA_ID this_
+  where ((not (this_.TEXT=? or this_.TEXT is null) or not (this_.PRIMARY_CODE=? or this_.PRIMARY_CODE is null))) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=? and not (this_.TEXT=? or this_.TEXT is null)
+  order by this_.TEXT asc
+  limit ?
+  -- '', '', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, '', 2
+
+== findAlphaIds: text
+count: 2
+AlphaId in this order: 8012 8011
+sql, executed 1x:
+  select this_.{10 columns}
+  from ALPHA_ID this_
+  where ((this_.TEXT ilike ? or this_.PRIMARY_CODE ilike ?)) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=?
+  order by this_.TEXT asc
+  limit ?
+  -- '%chol%', 'chol', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, 100
+
+== findAlphaIds: primary code
+count: 1
+AlphaId in this order: 8012
+sql, executed 1x:
+  select this_.{10 columns}
+  from ALPHA_ID this_
+  where ((this_.TEXT ilike ? or this_.PRIMARY_CODE ilike ?)) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=?
+  order by this_.TEXT asc
+  limit ?
+  -- '%a00.1%', 'a00.1', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, 100
+
+== findAlphaIds: part of a code
+count: 0
+in this order: 
+sql, executed 1x:
+  select this_.{10 columns}
+  from ALPHA_ID this_
+  where ((this_.TEXT ilike ? or this_.PRIMARY_CODE ilike ?)) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=?
+  order by this_.TEXT asc
+  limit ?
+  -- '%a00%', 'a00', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, 100
+
+== findAlphaIds: no text, limit 2
+count: 2
+AlphaId in this order: 8012 8011
+sql, executed 1x:
+  select this_.{10 columns}
+  from ALPHA_ID this_
+  where ((not (this_.TEXT=? or this_.TEXT is null) or not (this_.PRIMARY_CODE=? or this_.PRIMARY_CODE is null))) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=?
+  order by this_.TEXT asc
+  limit ?
+  -- '', '', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, 2
+
+== getDiagnosisCount: revision
+value: 3
+sql, executed 1x:
+  select count(*) as y0_
+  from ALPHA_ID this_
+  inner join DIAGNOSIS diagnosisi1_ on this_.ID=diagnosisi1_.CODE_FK
+  where this_.REVISION=?
+  -- 'icd10gm2012_alphaid_edv_ascii_20110930'
+
+== getDiagnosisCount: old revision
+value: 1
+sql, executed 1x:
+  select count(*) as y0_
+  from ALPHA_ID this_
+  inner join DIAGNOSIS diagnosisi1_ on this_.ID=diagnosisi1_.CODE_FK
+  where this_.REVISION=?
+  -- 'icd10gm2011_alphaid_edv_ascii_20100930'
+
+== getDiagnosisCount: no revision
+value: 0
+sql, executed 1x:
+  select count(*) as y0_
+  from ALPHA_ID this_
+  inner join DIAGNOSIS diagnosisi1_ on this_.ID=diagnosisi1_.CODE_FK
+  where this_.REVISION=?
+  -- null
+

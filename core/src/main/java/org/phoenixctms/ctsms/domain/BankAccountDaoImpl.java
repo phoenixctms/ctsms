@@ -424,7 +424,7 @@ public class BankAccountDaoImpl
 	 * @inheritDoc
 	 */
 	@Override
-	protected Collection<BankAccount> handleFindByProband(Long probandId, Boolean active, Boolean na, PSFVO psf) throws Exception {
+	protected Collection<BankAccount> handleFindByProband(Long probandId, Boolean na, Boolean active, PSFVO psf) throws Exception {
 		org.hibernate.Criteria bankAccountCriteria = createBankAccountCriteria();
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(BankAccount.class, bankAccountCriteria);
 		if (probandId != null) {

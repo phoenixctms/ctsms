@@ -26,7 +26,8 @@ In a source tree built with `mvn install -DskipTests` (Linux or Git Bash):
 | `tools/finder-tests/run.sh record` | writes the snapshots, see `git diff` for what changed |
 | `tools/finder-tests/run.sh compare -Dtest=ProbandDaoFinderTest#findByPhysician` | one class or finder (the coverage is then the one of this run) |
 
-What a run got is also in `core/target/finder-snapshots`, to diff it with `core/src/test/finder-snapshots`.
+What a run got is also in `core/target/finder-snapshots`, to diff it with `core/src/test/finder-snapshots`. The log of the run is `core/target/finder-tests.log`
+(`log4j-finderTest.properties`: warnings only, a new file for each run).
 
 Each run ends with the coverage of the finders. The JaCoCo report of the packages `domain` and `query` is `core/target/finder-coverage/index.html`;
 `python3 tools/finder-tests/coverage.py ProbandDaoImpl` lists the lines of a class with branches that were not taken.

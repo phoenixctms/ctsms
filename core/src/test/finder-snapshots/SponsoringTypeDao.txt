@@ -1,0 +1,43 @@
+== findByVisibleId: all
+count: 2
+SponsoringType in any order: 303 8441
+sql, executed 1x:
+  select this_.ID, this_.NAME_L10N_KEY, this_.VISIBLE
+  from SPONSORING_TYPE this_
+
+== findByVisibleId: visible
+count: 1
+SponsoringType in any order: 303
+sql, executed 1x:
+  select this_.ID, this_.NAME_L10N_KEY, this_.VISIBLE
+  from SPONSORING_TYPE this_
+  where this_.VISIBLE=?
+  -- true
+
+== findByVisibleId: not visible
+count: 1
+SponsoringType in any order: 8441
+sql, executed 1x:
+  select this_.ID, this_.NAME_L10N_KEY, this_.VISIBLE
+  from SPONSORING_TYPE this_
+  where this_.VISIBLE=?
+  -- false
+
+== findByVisibleId: visible, or the id of a hidden one
+count: 2
+SponsoringType in any order: 303 8441
+sql, executed 1x:
+  select this_.ID, this_.NAME_L10N_KEY, this_.VISIBLE
+  from SPONSORING_TYPE this_
+  where (this_.VISIBLE=? or this_.ID = ?)
+  -- true, 8441
+
+== findByVisibleId: id only
+count: 2
+SponsoringType in any order: 303 8441
+sql, executed 1x:
+  select this_.ID, this_.NAME_L10N_KEY, this_.VISIBLE
+  from SPONSORING_TYPE this_
+  where ((this_.VISIBLE=? or this_.VISIBLE=?) or this_.ID = ?)
+  -- true, false, 8441
+

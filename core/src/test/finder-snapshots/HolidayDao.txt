@@ -1,0 +1,34 @@
+== findByBaseHolidayActive: all
+count: 4
+Holiday in any order: 8281 8282 8283 8284
+sql, executed 1x:
+  select this_.{10 columns}
+  from HOLIDAY this_
+
+== findByBaseHolidayActive: base
+count: 2
+Holiday in any order: 8282 8283
+sql, executed 1x:
+  select this_.{10 columns}
+  from HOLIDAY this_
+  where this_.BASE=?
+  -- 'EASTER_DATE'
+
+== findByBaseHolidayActive: no holiday
+count: 1
+Holiday in any order: 8284
+sql, executed 1x:
+  select this_.{10 columns}
+  from HOLIDAY this_
+  where this_.HOLIDAY=?
+  -- false
+
+== findByBaseHolidayActive: base, holiday, active
+count: 1
+Holiday in any order: 8282
+sql, executed 1x:
+  select this_.{10 columns}
+  from HOLIDAY this_
+  where this_.BASE=? and this_.HOLIDAY=? and this_.ACTIVE=?
+  -- 'EASTER_DATE', true, true
+

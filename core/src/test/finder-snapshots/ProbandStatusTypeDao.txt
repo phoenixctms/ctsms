@@ -1,0 +1,59 @@
+== findByPersonAnimalId: all
+count: 4
+ProbandStatusType in any order: 6071 6072 6073 8421
+sql, executed 1x:
+  select this_.{6 columns}
+  from PROBAND_STATUS_TYPE this_
+
+== findByPersonAnimalId: person
+count: 3
+ProbandStatusType in any order: 6071 6072 6073
+sql, executed 1x:
+  select this_.{6 columns}
+  from PROBAND_STATUS_TYPE this_
+  where this_.PERSON=?
+  -- true
+
+== findByPersonAnimalId: person, or the id of one for animals
+count: 4
+ProbandStatusType in any order: 6071 6072 6073 8421
+sql, executed 1x:
+  select this_.{6 columns}
+  from PROBAND_STATUS_TYPE this_
+  where (this_.PERSON=? or this_.ID = ?)
+  -- true, 8421
+
+== findByPersonAnimalId: animal
+count: 1
+ProbandStatusType in any order: 8421
+sql, executed 1x:
+  select this_.{6 columns}
+  from PROBAND_STATUS_TYPE this_
+  where this_.ANIMAL=?
+  -- true
+
+== findByPersonAnimalId: animal, or the id of one for persons
+count: 2
+ProbandStatusType in any order: 6071 8421
+sql, executed 1x:
+  select this_.{6 columns}
+  from PROBAND_STATUS_TYPE this_
+  where (this_.ANIMAL=? or this_.ID = ?)
+  -- true, 6071
+
+== findByPersonAnimalId: person, not animal
+count: 3
+ProbandStatusType in any order: 6071 6072 6073
+sql, executed 1x:
+  select this_.{6 columns}
+  from PROBAND_STATUS_TYPE this_
+  where this_.PERSON=? and this_.ANIMAL=?
+  -- true, false
+
+== findByPersonAnimalId: id only, ignored
+count: 4
+ProbandStatusType in any order: 6071 6072 6073 8421
+sql, executed 1x:
+  select this_.{6 columns}
+  from PROBAND_STATUS_TYPE this_
+
