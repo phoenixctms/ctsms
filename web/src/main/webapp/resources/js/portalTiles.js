@@ -1,14 +1,16 @@
 /*
  * The module tiles of the portal page collapse sideways like the side panels (common.js). An open tile has a defined
  * width (--ctsms-portal-tile-width, default.css): a row takes as many open tiles as fit into the page width, the next ones
- * wrap to the next row. Collapsed tiles do not count. The open tiles share the width of the row, which leaves room for the
- * collapsed ones of the row with the most of them, so the tiles of all rows are equally wide and fill the page width. The
- * collapsed modules are kept in the local storage, for each user.
+ * wrap to the next row. Collapsed tiles do not count. The open tiles of a full row share the width of the row, so they
+ * reach the right edge of the page; this leaves room for the collapsed ones of the full row with the most of them, so the
+ * tiles of all full rows are equally wide. The open tiles of a row that is not full have the defined width. The collapsed
+ * modules are kept in the local storage, for each user.
  */
 var PortalTiles = (function() {
 
 	var DEFAULT_TILE_WIDTH = 300;
 	var COLLAPSED = 'ctsms-sidepanel-collapsed';
+	var FULL_ROW = 'ctsms-portal-row-full';
 
 	function getStorageKey(userId) {
 		return 'ctsms_portal_collapsed' + (typeof CONTEXT_PATH !== 'undefined' && CONTEXT_PATH != null ? CONTEXT_PATH : '') + '_' + userId;
@@ -96,11 +98,18 @@ var PortalTiles = (function() {
 				});
 				tr.style.display = i < rowCells.length ? '' : 'none';
 			});
+			// the room for the collapsed tiles next to the open ones of a full row: the most there are in a full row
+			var strips = 0;
+			rows.forEach(function(tr, i) {
+				var collapsed = (rowCells[i] || []).filter(isCollapsed).length;
+				var full = i < rowCells.length && rowCells[i].length - collapsed == columns;
+				tr.classList.toggle(FULL_ROW, full);
+				if (full) {
+					strips = Math.max(strips, collapsed);
+				}
+			});
 			body.style.setProperty('--ctsms-portal-columns', columns);
-			// the room for the collapsed tiles next to the open ones: the most there are in a row
-			body.style.setProperty('--ctsms-portal-strips', Math.max.apply(null, rowCells.map(function(tiles) {
-				return tiles.filter(isCollapsed).length;
-			}).concat(0)));
+			body.style.setProperty('--ctsms-portal-strips', strips);
 			// a moved element loses the focus
 			if (focused && focused != document.activeElement && body.contains(focused)) {
 				focused.focus();

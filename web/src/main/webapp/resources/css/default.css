@@ -2075,12 +2075,17 @@ table.ctsms-file-content-panelgrid > tbody > tr > td > .ctsms-file-input-panelgr
 
 .ctsms-portalitems-datagrid>div>table>tbody>tr>td.ui-datagrid-column {
 	display: flex;
-	/* the open boxes that fit into a row and the strips of the collapsed ones fill the row (portalTiles.js: the most strips of a row), so the boxes of all rows are equally wide */
-	flex: 0 0 calc((100% - var(--ctsms-portal-strips, 0) * 37px) / var(--ctsms-portal-columns, 5));
+	/* an open box has the defined width */
+	flex: 0 1 var(--ctsms-portal-tile-width);
 	flex-direction: column;
 	min-width: 0;
 	box-sizing: border-box;
 	width: auto;
+}
+
+/* the open boxes of a full row and the strips of the collapsed ones fill the row (portalTiles.js: the most strips of a full row), so the boxes of all full rows are equally wide */
+.ctsms-portalitems-datagrid>div>table>tbody>tr.ctsms-portal-row-full>td.ui-datagrid-column {
+	flex: 0 0 calc((100% - var(--ctsms-portal-strips, 0) * 37px) / var(--ctsms-portal-columns, 5));
 }
 
 .ctsms-portalitems-datagrid .ui-datagrid-column>.ui-panel {
@@ -2096,7 +2101,8 @@ table.ctsms-file-content-panelgrid > tbody > tr > td > .ctsms-file-input-panelgr
 }
 
 /* a collapsed box (portalTiles.js) is as wide as its vertical title bar; a click on the title expands it */
-.ctsms-portalitems-datagrid>div>table>tbody>tr>td.ctsms-sidepanel-collapsed {
+.ctsms-portalitems-datagrid>div>table>tbody>tr>td.ctsms-sidepanel-collapsed,
+.ctsms-portalitems-datagrid>div>table>tbody>tr.ctsms-portal-row-full>td.ctsms-sidepanel-collapsed {
 	flex: 0 0 37px;
 }
 
