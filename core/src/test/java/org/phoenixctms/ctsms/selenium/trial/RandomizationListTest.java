@@ -3,6 +3,7 @@ package org.phoenixctms.ctsms.selenium.trial;
 import java.io.File;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -16,6 +17,7 @@ import org.phoenixctms.ctsms.enumeration.JobModule;
 import org.phoenixctms.ctsms.enumeration.JobStatus;
 import org.phoenixctms.ctsms.enumeration.PermissionProfile;
 import org.phoenixctms.ctsms.enumeration.RandomizationMode;
+import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.fileprocessors.xls.XlsReader;
 import org.phoenixctms.ctsms.selenium.SeleniumTestBase;
 import org.phoenixctms.ctsms.service.shared.InputFieldService;
@@ -24,6 +26,7 @@ import org.phoenixctms.ctsms.service.shared.ToolsService;
 import org.phoenixctms.ctsms.service.trial.TrialService;
 import org.phoenixctms.ctsms.test.InputFieldValuesEnum;
 import org.phoenixctms.ctsms.util.CommonUtil;
+import org.phoenixctms.ctsms.util.ServiceExceptionCodes;
 import org.phoenixctms.ctsms.util.ServiceUtil;
 import org.phoenixctms.ctsms.util.randomization.Randomization;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
@@ -35,12 +38,14 @@ import org.phoenixctms.ctsms.vo.JobOutVO;
 import org.phoenixctms.ctsms.vo.PasswordInVO;
 import org.phoenixctms.ctsms.vo.ProbandGroupInVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryTagInVO;
+import org.phoenixctms.ctsms.vo.ProbandListEntryTagOutVO;
 import org.phoenixctms.ctsms.vo.StratificationRandomizationListInVO;
 import org.phoenixctms.ctsms.vo.StratificationRandomizationListOutVO;
 import org.phoenixctms.ctsms.vo.TrialInVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.UserInVO;
 import org.testng.Assert;
+import org.testng.Assert.ThrowingRunnable;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
@@ -165,21 +170,56 @@ public class RandomizationListTest extends SeleniumTestBase {
 		testOK("stratified group lists exported to " + exportFile);
 	}
 
+	@Test(description = "While stratification randomization lists exist, the stratification proband list attribute cannot be deleted, lose its flag or get another input field. Other changes are saved.")
+	public void test_04_stratification_attribute_kept() throws Throwable {
+		TrialService trialService = getTrialService();
+		InputFieldOutVO otherField = getTestDataProvider().createSelectOneDropdownField("stratum2-" + getTestId(), "stratum2", new TreeMap<InputFieldValuesEnum, Boolean>() {
+
+			{
+				put(Stratum.MALE, false);
+				put(Stratum.FEMALE, false);
+			}
+		});
+		assertStratificationAttributeKept(() -> trialService.deleteProbandListEntryTag(auth, getStratificationTag().getId()), "deleted");
+		assertStratificationAttributeKept(() -> {
+			ProbandListEntryTagInVO in = getStratificationTag();
+			in.setStratification(false);
+			trialService.updateProbandListEntryTag(auth, in);
+		}, "without the flag");
+		assertStratificationAttributeKept(() -> {
+			ProbandListEntryTagInVO in = getStratificationTag();
+			in.setFieldId(otherField.getId());
+			trialService.updateProbandListEntryTag(auth, in);
+		}, "with another input field");
+		assertStratificationAttributeKept(() -> trialService.addUpdateProbandListEntryTags(auth, trial.getId(), new HashSet<ProbandListEntryTagInVO>()), "missing in the import");
+		ProbandListEntryTagInVO in = getStratificationTag();
+		in.setComment("changed");
+		trialService.updateProbandListEntryTag(auth, in);
+		Assert.assertEquals(getStratificationTag().getComment(), "changed", "comment of the stratification attribute:");
+		testOK("stratification attribute kept");
+	}
+
 	@Test(description = "Delete the stratification randomization lists, then import the exported file. It has to restore them.")
-	public void test_04_import_stratified_group_lists() throws Throwable {
+	public void test_05_import_stratified_group_lists() throws Throwable {
 		TrialService trialService = getTrialService();
 		Iterator<StratificationRandomizationListOutVO> it = trialService.getStratificationRandomizationListList(auth, trial.getId(), null).iterator();
 		while (it.hasNext()) {
 			trialService.deleteStratificationRandomizationList(auth, it.next().getId());
 		}
 		Assert.assertEquals(getStratifiedLists(), new LinkedHashMap<String, String>(), "stratified group lists deleted:");
+		// without lists the flag of the attribute can be changed:
+		ProbandListEntryTagInVO in = getStratificationTag();
+		in.setStratification(false);
+		in.setVersion(trialService.updateProbandListEntryTag(auth, in).getVersion());
+		in.setStratification(true);
+		trialService.updateProbandListEntryTag(auth, in);
 		runImportJob(exportFile);
 		Assert.assertEquals(getStratifiedLists(), STRATIFIED_GROUP_LISTS, "imported stratified group lists:");
 		testOK("stratified group lists restored");
 	}
 
 	@Test(description = "Proband list attribute randomization with a list of selection set values: export the trial's randomization list, overwrite it, then import the exported file. It has to restore the list and remove the stratification lists.")
-	public void test_05_select_list_round_trip() throws Throwable {
+	public void test_06_select_list_round_trip() throws Throwable {
 		setRandomization(RandomizationMode.TAG_SELECT_LIST, SELECT_LIST);
 		load(getUrl("/trial/trial.jsf?trialid=" + trial.getId()));
 		List<String[]> rows = readRows(runExportJob());
@@ -200,7 +240,7 @@ public class RandomizationListTest extends SeleniumTestBase {
 	}
 
 	@Test(description = "Randomization codes: the trial job for exporting the randomization list has to fail, as the code values are blinded.")
-	public void test_06_no_code_list_export() throws Throwable {
+	public void test_07_no_code_list_export() throws Throwable {
 		TrialOutVO codeTrial = createTrial("trial2-" + getTestId(), department.getId());
 		createProbandListEntryTag(codeTrial, getTestDataProvider().createSingleLineTextField("code-" + getTestId(), "code"), 1l, false, true);
 		TrialInVO in = new TrialInVO();
@@ -323,6 +363,38 @@ public class RandomizationListTest extends SeleniumTestBase {
 			result.append(it.next());
 		}
 		return result.toString();
+	}
+
+	private ProbandListEntryTagInVO getStratificationTag() throws Exception {
+		Iterator<ProbandListEntryTagOutVO> it = getTrialService().getProbandListEntryTagList(auth, trial.getId(), null, true).iterator();
+		Assert.assertTrue(it.hasNext(), "stratification attribute:");
+		ProbandListEntryTagOutVO tag = it.next();
+		ProbandListEntryTagInVO in = new ProbandListEntryTagInVO();
+		in.setId(tag.getId());
+		in.setVersion(tag.getVersion());
+		in.setTrialId(tag.getTrial().getId());
+		in.setFieldId(tag.getField().getId());
+		in.setPosition(tag.getPosition());
+		in.setRef(tag.getRef());
+		in.setComment(tag.getCommentL10nKey());
+		in.setOptional(tag.getOptional());
+		in.setDisabled(tag.getDisabled());
+		in.setExcelValue(tag.getExcelValue());
+		in.setExcelDate(tag.getExcelDate());
+		in.setEcrfValue(tag.getEcrfValue());
+		in.setStratification(tag.getStratification());
+		in.setRandomize(tag.getRandomize());
+		Assert.assertFalse(it.hasNext(), "second stratification attribute:");
+		return in;
+	}
+
+	private void assertStratificationAttributeKept(ThrowingRunnable change, String name) throws Exception {
+		ProbandListEntryTagInVO before = getStratificationTag();
+		ServiceException e = Assert.expectThrows(ServiceException.class, change);
+		Assert.assertEquals(e.getErrorCode(), ServiceExceptionCodes.PROBAND_LIST_ENTRY_TAG_STRATIFICATION_RANDOMIZATION_LISTS_EXIST, "attribute " + name + ":");
+		ProbandListEntryTagInVO after = getStratificationTag();
+		Assert.assertEquals(after.getId(), before.getId(), "attribute " + name + ", id:");
+		Assert.assertEquals(after.getFieldId(), before.getFieldId(), "attribute " + name + ", input field:");
 	}
 
 	private void setRandomization(RandomizationMode mode, String randomizationList) throws Exception {
