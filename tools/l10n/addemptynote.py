@@ -26,6 +26,7 @@ WORDS = {
     'sr': 'nema|ništa|nijedan|n/a|na',
     'bs': 'nema|ništa|nijedan|n/a|na',
     'mk': 'нема|ништо|ниедно|недостапно|n/a|na',
+    'sq': 'asnjë|asgjë|n/a|na',
 }
 KEY = 'search_query_text_llm_empty_note'
 for lang in sys.argv[1:]:
