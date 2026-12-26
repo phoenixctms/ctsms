@@ -2594,12 +2594,21 @@ public class TrialServiceImpl
 
 	/**
 	 * The stratification randomization lists hold a selection set value of each stratification attribute of the trial.
-	 * Without the attribute, the list of a proband is not found any more (randomization, code break). The trial is
-	 * locked by the callers, as when a list is saved.
+	 * Without the attribute, the list of a proband is not found any more (randomization, code break). An attribute that
+	 * got the flag after the lists were saved is in none of them, and removing it is what makes them found again. The
+	 * trial is locked by the callers, as when a list is saved.
 	 */
 	private void checkStratificationRandomizationListsExist(ProbandListEntryTag probandListEntryTag) throws ServiceException {
-		if (probandListEntryTag.isStratification() && this.getStratificationRandomizationListDao().getCount(probandListEntryTag.getTrial().getId()) > 0) {
-			throw L10nUtil.initServiceException(ServiceExceptionCodes.PROBAND_LIST_ENTRY_TAG_STRATIFICATION_RANDOMIZATION_LISTS_EXIST);
+		if (probandListEntryTag.isStratification()) {
+			Iterator<StratificationRandomizationList> listsIt = this.getStratificationRandomizationListDao().findByTrial(probandListEntryTag.getTrial().getId(), null).iterator();
+			while (listsIt.hasNext()) {
+				Iterator<InputFieldSelectionSetValue> valuesIt = listsIt.next().getSelectionSetValues().iterator();
+				while (valuesIt.hasNext()) {
+					if (probandListEntryTag.getField().equals(valuesIt.next().getField())) {
+						throw L10nUtil.initServiceException(ServiceExceptionCodes.PROBAND_LIST_ENTRY_TAG_STRATIFICATION_RANDOMIZATION_LISTS_EXIST);
+					}
+				}
+			}
 		}
 	}
 

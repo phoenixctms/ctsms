@@ -196,6 +196,14 @@ public class RandomizationListTest extends SeleniumTestBase {
 		in.setComment("changed");
 		trialService.updateProbandListEntryTag(auth, in);
 		Assert.assertEquals(getStratificationTag().getComment(), "changed", "comment of the stratification attribute:");
+		// an attribute that is in none of the lists can be taken back, the other one is still kept:
+		createProbandListEntryTag(trial, otherField, 3l, true, false);
+		assertStratificationAttributeKept(() -> trialService.deleteProbandListEntryTag(auth, getStratificationTag().getId()), "deleted, with a second attribute");
+		in = getStratificationTag("tag3");
+		in.setStratification(false);
+		trialService.updateProbandListEntryTag(auth, in);
+		trialService.deleteProbandListEntryTag(auth, in.getId());
+		Assert.assertEquals(getStratifiedLists(), STRATIFIED_GROUP_LISTS, "stratified group lists after the second attribute was taken back:");
 		testOK("stratification attribute kept");
 	}
 
@@ -366,9 +374,19 @@ public class RandomizationListTest extends SeleniumTestBase {
 	}
 
 	private ProbandListEntryTagInVO getStratificationTag() throws Exception {
+		return getStratificationTag("tag1");
+	}
+
+	private ProbandListEntryTagInVO getStratificationTag(String ref) throws Exception {
+		ProbandListEntryTagOutVO tag = null;
 		Iterator<ProbandListEntryTagOutVO> it = getTrialService().getProbandListEntryTagList(auth, trial.getId(), null, true).iterator();
-		Assert.assertTrue(it.hasNext(), "stratification attribute:");
-		ProbandListEntryTagOutVO tag = it.next();
+		while (it.hasNext()) {
+			ProbandListEntryTagOutVO stratificationTag = it.next();
+			if (ref.equals(stratificationTag.getRef())) {
+				tag = stratificationTag;
+			}
+		}
+		Assert.assertNotNull(tag, "stratification attribute " + ref + ":");
 		ProbandListEntryTagInVO in = new ProbandListEntryTagInVO();
 		in.setId(tag.getId());
 		in.setVersion(tag.getVersion());
@@ -384,7 +402,6 @@ public class RandomizationListTest extends SeleniumTestBase {
 		in.setEcrfValue(tag.getEcrfValue());
 		in.setStratification(tag.getStratification());
 		in.setRandomize(tag.getRandomize());
-		Assert.assertFalse(it.hasNext(), "second stratification attribute:");
 		return in;
 	}
 
