@@ -38,6 +38,22 @@ def split(sql, separator):
     return [part for part in result if part]
 
 
+def closing(sql, start):
+    """The position after the bracket that closes the one before start."""
+    depth, quote = 1, None
+    for i in range(start, len(sql)):
+        c = sql[i]
+        if quote:
+            quote = None if c == quote else quote
+        elif c in "'\"":
+            quote = c
+        elif c in "()":
+            depth += 1 if c == "(" else -1
+            if depth == 0:
+                return i + 1
+    raise ValueError("bracket not closed: " + sql)
+
+
 def columns(text):
     return ", ".join(c.strip() for c in text.split(","))
 
@@ -107,11 +123,7 @@ class Ddl:
         name, rest = match.groups()
         # the inline forms of constraints, as lines of their own
         while check := re.search(r" check \(", rest):
-            end = check.end()
-            depth = 1
-            while depth:
-                depth += {"(": 1, ")": -1}.get(rest[end], 0)
-                end += 1
+            end = closing(rest, check.end())
             block.append(rest[check.start() + 1:end])
             rest = rest[:check.start()] + rest[end:]
         for inline in ("primary key", "unique"):
