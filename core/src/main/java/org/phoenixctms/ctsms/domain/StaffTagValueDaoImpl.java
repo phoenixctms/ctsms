@@ -46,7 +46,7 @@ public class StaffTagValueDaoImpl
 	}
 
 	@Override
-	protected Collection<TrialTagValue> handleFindByStaffExcelTrainingRecordSorted(Long staffId,
+	protected Collection<StaffTagValue> handleFindByStaffExcelTrainingRecordSorted(Long staffId,
 			Boolean excel, Boolean trainingRecord) throws Exception {
 		org.hibernate.Criteria tagValueCriteria = createTagValueCriteria();
 		tagValueCriteria.add(Restrictions.eq("staff.id", staffId.longValue()));

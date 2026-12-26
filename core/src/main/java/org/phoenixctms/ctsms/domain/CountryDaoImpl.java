@@ -54,7 +54,7 @@ public class CountryDaoImpl
 	}
 
 	@Override
-	protected Collection<CountryVO> handleFindCountries(String countryNameInfix,
+	protected Collection<Country> handleFindCountries(String countryNameInfix,
 			String countryCodeInfix, Integer limit) throws Exception {
 		org.hibernate.Criteria countryCriteria = createCountryCriteria();
 		CategoryCriterion.applyAnd(countryCriteria,

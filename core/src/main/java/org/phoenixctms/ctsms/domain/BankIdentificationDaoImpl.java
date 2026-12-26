@@ -80,7 +80,7 @@ public class BankIdentificationDaoImpl
 	 * @inheritDoc
 	 */
 	@Override
-	protected Collection<BankIdentificationVO> handleFindBankIdentifications(String bankCodeNumberPrefix, String bicPrefix, String bankNameInfix, Integer limit) {
+	protected Collection<BankIdentification> handleFindBankIdentifications(String bankCodeNumberPrefix, String bicPrefix, String bankNameInfix, Integer limit) {
 		org.hibernate.Criteria bankIdentificationCriteria = createBankIdentificationCriteria();
 		applyBankIdentificationCriterions(bankIdentificationCriteria, bankCodeNumberPrefix, bicPrefix, bankNameInfix);
 		bankIdentificationCriteria.addOrder(Order.asc("bankName"));
