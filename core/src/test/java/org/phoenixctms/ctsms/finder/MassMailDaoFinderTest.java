@@ -83,7 +83,7 @@ public class MassMailDaoFinderTest extends FinderTestBase {
 		call("trial, status, not locked", null, psf -> dao.findByTrialProbandListStatusTypeLocked(TRIAL_2, LIST_STATUS_COUNT, null, false, psf));
 		call("status, sorted by status of the mass mail", psf(null, null, "status.id", false), psf -> dao.findByTrialProbandListStatusTypeLocked(null, LIST_STATUS_COUNT, null, null, psf));
 		call("trial, item", null, psf -> dao.findByTrialProbandListStatusTypeLocked(TRIAL_1, null, Set.of(ITEM_DURATION), null, psf));
-		// once for each of the items:
+		// once, not for each of the items:
 		call("trial, both items of a mass mail", psf(null, null, "id", true),
 				psf -> dao.findByTrialProbandListStatusTypeLocked(TRIAL_1, null, Set.of(ITEM_STATIC_GROUP_B, ITEM_DURATION), null, psf));
 		call("trial, without items", null, psf -> dao.findByTrialProbandListStatusTypeLocked(TRIAL_2, null, Set.of(), null, psf));
@@ -95,7 +95,7 @@ public class MassMailDaoFinderTest extends FinderTestBase {
 		call("no items", () -> dao.findByVisitScheduleItemsLocked(Set.of(), null));
 		call("items of two mass mails", () -> dao.findByVisitScheduleItemsLocked(Set.of(ITEM_DURATION, ITEM_TRIAL_2), null));
 		call("items of two mass mails, locked", () -> dao.findByVisitScheduleItemsLocked(Set.of(ITEM_DURATION, ITEM_TRIAL_2), true));
-		// once for each of the items:
+		// once, not for each of the items:
 		call("both items of a mass mail", () -> dao.findByVisitScheduleItemsLocked(Set.of(ITEM_STATIC_GROUP_B, ITEM_DURATION), null));
 	}
 
@@ -104,7 +104,7 @@ public class MassMailDaoFinderTest extends FinderTestBase {
 		call("all", () -> dao.getCount(null, null, null, null, null));
 		call("trial, status, locked", () -> dao.getCount(TRIAL_2, LIST_STATUS_COUNT, null, true, null));
 		call("trial, item", () -> dao.getCount(TRIAL_1, null, Set.of(ITEM_DURATION), null, null));
-		// once for each of the items:
+		// once, not for each of the items:
 		call("both items of a mass mail", () -> dao.getCount(null, null, Set.of(ITEM_STATIC_GROUP_B, ITEM_DURATION), null, null));
 		call("without items", () -> dao.getCount(null, null, Set.of(), null, null));
 		call("resent, or proband is a recipient", () -> dao.getCount(null, null, null, null, PROBAND_ANNA_B));

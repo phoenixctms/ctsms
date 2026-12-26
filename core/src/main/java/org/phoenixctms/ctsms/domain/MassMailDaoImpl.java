@@ -54,6 +54,15 @@ public class MassMailDaoImpl
 	private final static VOIDComparator PROBAND_LIST_STATUS_TYPE_ID_COMPARATOR = new VOIDComparator<ProbandListStatusTypeVO>(false);
 	private final static VOIDComparator ECRF_STATUS_TYPE_ID_COMPARATOR = new VOIDComparator<ECRFStatusTypeVO>(false);
 
+	private static void applyVisitScheduleItemsCriterion(org.hibernate.Criteria massMailCriteria, Set<Long> visitScheduleItemIds) {
+		// no join, a mass mail with several of the items is one row:
+		DetachedCriteria visitScheduleItemsSubQuery = DetachedCriteria.forClass(MassMailImpl.class, "visitScheduleItemMassMail"); // IMPL!!!!
+		visitScheduleItemsSubQuery.setProjection(Projections.id());
+		visitScheduleItemsSubQuery.add(Restrictions.eqProperty("id", massMailCriteria.getAlias() + ".id"));
+		visitScheduleItemsSubQuery.createCriteria("visitScheduleItems", CriteriaSpecification.INNER_JOIN).add(Restrictions.in("id", visitScheduleItemIds));
+		massMailCriteria.add(Subqueries.exists(visitScheduleItemsSubQuery));
+	}
+
 	private org.hibernate.Criteria createMassMailCriteria(String alias) {
 		org.hibernate.Criteria massMailCriteria;
 		if (alias != null && alias.length() > 0) {
@@ -101,7 +110,7 @@ public class MassMailDaoImpl
 			criteriaMap.createCriteria("probandListStates", CriteriaSpecification.INNER_JOIN).add(Restrictions.idEq(probandListStatusTypeId.longValue()));
 		}
 		if (visitScheduleItemIds != null && visitScheduleItemIds.size() > 0) {
-			criteriaMap.createCriteria("visitScheduleItems", CriteriaSpecification.INNER_JOIN).add(Restrictions.in("id", visitScheduleItemIds));
+			applyVisitScheduleItemsCriterion(massMailCriteria, visitScheduleItemIds);
 		} else if (visitScheduleItemIds != null) {
 			massMailCriteria.add(Restrictions.isEmpty("visitScheduleItems"));
 		}
@@ -116,7 +125,7 @@ public class MassMailDaoImpl
 	protected Collection<MassMail> handleFindByVisitScheduleItemsLocked(Set<Long> visitScheduleItemIds, Boolean locked) throws Exception {
 		org.hibernate.Criteria massMailCriteria = createMassMailCriteria(null);
 		if (visitScheduleItemIds != null && visitScheduleItemIds.size() > 0) {
-			massMailCriteria.createCriteria("visitScheduleItems", CriteriaSpecification.INNER_JOIN).add(Restrictions.in("id", visitScheduleItemIds));
+			applyVisitScheduleItemsCriterion(massMailCriteria, visitScheduleItemIds);
 		} else {
 			return new ArrayList<MassMail>();
 		}
@@ -138,7 +147,7 @@ public class MassMailDaoImpl
 			massMailCriteria.createCriteria("probandListStates", CriteriaSpecification.INNER_JOIN).add(Restrictions.idEq(probandListStatusTypeId.longValue()));
 		}
 		if (visitScheduleItemIds != null && visitScheduleItemIds.size() > 0) {
-			massMailCriteria.createCriteria("visitScheduleItems", CriteriaSpecification.INNER_JOIN).add(Restrictions.in("id", visitScheduleItemIds));
+			applyVisitScheduleItemsCriterion(massMailCriteria, visitScheduleItemIds);
 		} else if (visitScheduleItemIds != null) {
 			massMailCriteria.add(Restrictions.isEmpty("visitScheduleItems"));
 		}
