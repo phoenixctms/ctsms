@@ -112,7 +112,7 @@ public class MaintenanceScheduleItemDaoImpl
 		}
 		applyResponsiblePersonProxyCriterions(maintenanceItemCriteria, responsiblePersonId, responsiblePersonProxyId);
 		maintenanceItemCriteria.add(Restrictions.eq("active", true)); // performance only...
-		return CriteriaUtil.listEvents(maintenanceItemCriteria, from, to, reminder);
+		return CriteriaUtil.listEvents(maintenanceItemCriteria, from, to, reminder, true); // maintenance items have a date, no duration
 	}
 
 	@Override

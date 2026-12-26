@@ -98,13 +98,23 @@ sql, executed 1x:
   -- 141, 141
 
 == findMaintenanceInterval: all
-count: 4
-MaintenanceScheduleItem in any order: 6151 6152 6153 6155
+count: 3
+MaintenanceScheduleItem in any order: 6151 6152 6153
 sql, executed 1x:
   select this_.{22 columns}
   from MAINTENANCE_SCHEDULE_ITEM this_
   where this_.ACTIVE=?
   -- true
+
+== findMaintenanceInterval: from the date of the item without recurrence
+count: 1
+MaintenanceScheduleItem in any order: 6155
+sql, executed 1x:
+  select this_.{22 columns}, inventoryi1_.{14 columns}
+  from MAINTENANCE_SCHEDULE_ITEM this_
+  inner join INVENTORY inventoryi1_ on this_.INVENTORY_FK=inventoryi1_.ID
+  where inventoryi1_.ID = ? and this_.ACTIVE=?
+  -- 5005, true
 
 == findMaintenanceInterval: inventory, notify
 count: 2
@@ -117,8 +127,8 @@ sql, executed 1x:
   -- 6041, true
 
 == findMaintenanceInterval: department, until before the recurrence
-count: 2
-MaintenanceScheduleItem in any order: 6151 6155
+count: 1
+MaintenanceScheduleItem in any order: 6151
 sql, executed 1x:
   select this_.{22 columns}, inventoryi1_.{14 columns}
   from MAINTENANCE_SCHEDULE_ITEM this_
