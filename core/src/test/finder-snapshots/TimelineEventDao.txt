@@ -401,7 +401,7 @@ sql, executed 1x:
 == findTimelineSchedule: filtered by children
 count: 1
 TimelineEvent in this order: 5611
-row count: 2
+row count: 1
 sql, executed 1x:
   select count(*) as y0_
   from TIMELINE_EVENT this_
@@ -419,7 +419,7 @@ sql, executed 1x:
 == findTimelineSchedule: filtered by children, first page
 count: 1
 TimelineEvent in this order: 5611
-row count: 2
+row count: 1
 sql, executed 1x:
   select count(*) as y0_
   from TIMELINE_EVENT this_
