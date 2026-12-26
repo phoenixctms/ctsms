@@ -88,8 +88,6 @@ public class StratificationRandomizationListDaoImpl
 		// }
 		// }
 		if (selectionSetValueIds != null && selectionSetValueIds.size() > 0) {
-			// only lists with exactly these values, not those with further ones:
-			stratificationRandomizationListCriteria.add(Restrictions.sizeEq("selectionSetValues", selectionSetValueIds.size()));
 			org.hibernate.Criteria selectionSetValuesCriteria = stratificationRandomizationListCriteria.createCriteria("selectionSetValues",
 					CriteriaSpecification.INNER_JOIN);
 			selectionSetValuesCriteria.add(Restrictions.in("id", selectionSetValueIds));

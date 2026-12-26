@@ -67,11 +67,9 @@ sql, executed 1x:
   from STRATIFICATION_RANDOMIZATION_LIST this_
   inner join stratification_randomization_list_selection_set_value selections3_ on this_.ID=selections3_.RANDOMIZATION_LISTS_FK
   inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield1_ on selections3_.SELECTION_SET_VALUES_FK=inputfield1_.ID
-  where this_.TRIAL_FK=? and ? = (select count(*)
-  from stratification_randomization_list_selection_set_value
-  where this_.ID=RANDOMIZATION_LISTS_FK) and inputfield1_.ID in (?)
+  where this_.TRIAL_FK=? and inputfield1_.ID in (?)
   group by this_.id having count(*) = 1
-  -- 322, 1, 4031
+  -- 322, 4031
 sql, executed 1x:
   select stratifica0_.{5 columns}
   from STRATIFICATION_RANDOMIZATION_LIST stratifica0_
@@ -86,11 +84,9 @@ sql, executed 1x:
   from STRATIFICATION_RANDOMIZATION_LIST this_
   inner join stratification_randomization_list_selection_set_value selections3_ on this_.ID=selections3_.RANDOMIZATION_LISTS_FK
   inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield1_ on selections3_.SELECTION_SET_VALUES_FK=inputfield1_.ID
-  where ? = (select count(*)
-  from stratification_randomization_list_selection_set_value
-  where this_.ID=RANDOMIZATION_LISTS_FK) and inputfield1_.ID in (?, ?)
+  where inputfield1_.ID in (?, ?)
   group by this_.id having count(*) = 2
-  -- 2, 4031, 4033
+  -- 4031, 4033
 sql, executed 1x:
   select stratifica0_.{5 columns}
   from STRATIFICATION_RANDOMIZATION_LIST stratifica0_
@@ -98,18 +94,21 @@ sql, executed 1x:
   -- 9023
 
 == findByTrialTagValues: trial, one of the two values of a list
-count: 0
-in any order: 
+count: 1
+StratificationRandomizationList in any order: 9023
 sql, executed 1x:
   select this_.ID as y0_, count(*)
   from STRATIFICATION_RANDOMIZATION_LIST this_
   inner join stratification_randomization_list_selection_set_value selections3_ on this_.ID=selections3_.RANDOMIZATION_LISTS_FK
   inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield1_ on selections3_.SELECTION_SET_VALUES_FK=inputfield1_.ID
-  where this_.TRIAL_FK=? and ? = (select count(*)
-  from stratification_randomization_list_selection_set_value
-  where this_.ID=RANDOMIZATION_LISTS_FK) and inputfield1_.ID in (?)
+  where this_.TRIAL_FK=? and inputfield1_.ID in (?)
   group by this_.id having count(*) = 1
-  -- 321, 1, 4033
+  -- 321, 4033
+sql, executed 1x:
+  select stratifica0_.{5 columns}
+  from STRATIFICATION_RANDOMIZATION_LIST stratifica0_
+  where stratifica0_.ID=?
+  -- 9023
 
 == findByTrialTagValues: trial, value of another list
 count: 0
@@ -119,11 +118,9 @@ sql, executed 1x:
   from STRATIFICATION_RANDOMIZATION_LIST this_
   inner join stratification_randomization_list_selection_set_value selections3_ on this_.ID=selections3_.RANDOMIZATION_LISTS_FK
   inner join INPUT_FIELD_SELECTION_SET_VALUE inputfield1_ on selections3_.SELECTION_SET_VALUES_FK=inputfield1_.ID
-  where this_.TRIAL_FK=? and ? = (select count(*)
-  from stratification_randomization_list_selection_set_value
-  where this_.ID=RANDOMIZATION_LISTS_FK) and inputfield1_.ID in (?, ?)
+  where this_.TRIAL_FK=? and inputfield1_.ID in (?, ?)
   group by this_.id having count(*) = 2
-  -- 321, 2, 4031, 4034
+  -- 321, 4031, 4034
 
 == findByTrialTagValues: trial, no values
 count: 2

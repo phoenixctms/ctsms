@@ -35,7 +35,6 @@ public class StratificationRandomizationListDaoFinderTest extends FinderTestBase
 	public void findByTrialTagValues() throws Exception {
 		call("trial, one value", () -> dao.findByTrialTagValues(TRIAL_2, Set.of(SEX_FEMALE)));
 		call("two values", () -> dao.findByTrialTagValues(null, Set.of(SEX_FEMALE, SITE_NORTH)));
-		// the list has a further value, so it does not match:
 		call("trial, one of the two values of a list", () -> dao.findByTrialTagValues(TRIAL_1, Set.of(SITE_NORTH)));
 		call("trial, value of another list", () -> dao.findByTrialTagValues(TRIAL_1, Set.of(SEX_FEMALE, SITE_SOUTH)));
 		call("trial, no values", () -> dao.findByTrialTagValues(TRIAL_2, Set.of()));
