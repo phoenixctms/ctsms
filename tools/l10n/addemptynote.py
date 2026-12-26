@@ -24,6 +24,7 @@ WORDS = {
     'nb': 'ingen|ingenting|ikke noe|n/a',
     'is': 'ekkert|engin|enginn|ekki neitt',
     'sr': 'nema|ništa|nijedan|n/a|na',
+    'bs': 'nema|ništa|nijedan|n/a|na',
 }
 KEY = 'search_query_text_llm_empty_note'
 for lang in sys.argv[1:]:

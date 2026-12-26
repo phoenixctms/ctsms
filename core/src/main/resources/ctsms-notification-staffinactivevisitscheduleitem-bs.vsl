@@ -1,0 +1,33 @@
+Poštovani člane tima ispitivanja $visitscheduleitem_trial_name ili pretpostavljeni osobe $staff_name,
+
+ovo je obavještenje o sljedećem događaju:
+
+   $type
+
+   • Ispitivanje:  $visitscheduleitem_trial_name
+   • Posjeta:      $visitscheduleitem_name
+#if($visit_schedule_item_day_date)
+   • Datum:        $visit_schedule_item_day_date
+#else
+   • Posjeta od:   $visitscheduleitem_start
+   • Posjeta do:   $visitscheduleitem_stop
+#end
+
+   • Prag:         $inactive_staff_limit
+
+Nedostupni uposlenici ($inactive_staff.size()):
+
+#foreach($employee in $inactive_staff)
+   • $employee.name
+#end
+
+Molimo Vas da se pripremite i/ili preduzmete odgovarajuće mjere.
+
+Hvala!
+
+Ovo je e-poruka koju je sistem automatski generirao $generated_on; njen sadržaj u međuvremenu može biti zastario. Ne odgovarajte na ovu poruku.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanca: $instance_name
