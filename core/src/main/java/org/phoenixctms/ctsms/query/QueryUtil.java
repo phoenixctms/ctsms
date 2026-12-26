@@ -1620,7 +1620,7 @@ public final class QueryUtil {
 							case HOUR_EQ:
 								hqlTerm.append("hour(");
 								hqlTerm.append(propertyName);
-								hqlTerm.append(") == ?");
+								hqlTerm.append(") = ?");
 								break;
 							case HOUR_GE:
 								hqlTerm.append("hour(");
@@ -1648,9 +1648,9 @@ public final class QueryUtil {
 								hqlTerm.append(") != ?");
 								break;
 							case MINUTE_EQ:
-								hqlTerm.append("hour(");
+								hqlTerm.append("minute(");
 								hqlTerm.append(propertyName);
-								hqlTerm.append(") == ?");
+								hqlTerm.append(") = ?");
 								break;
 							case MINUTE_GE:
 								hqlTerm.append("minute(");
