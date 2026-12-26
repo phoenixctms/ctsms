@@ -24,7 +24,7 @@ sql, executed 1x:
   where this_.MODULE in (?, ?, ?, ?, ?) and this_.TRIAL_FK=?
   order by this_.ID desc
   limit ?
-  -- 'TRIAL_SIGNATURE', 'TRIAL_SIGNATURE_V2', 'TRIAL_SIGNATURE_V3', 'TRIAL_SIGNATURE_V4', 'TRIAL_SIGNATURE_V5', 321, 1
+  -- 'TRIAL_SIGNATURE', 'TRIAL_SIGNATURE_V2', 'TRIAL_SIGNATURE_V3', 'TRIAL_SIGNATURE_V4', 'TRIAL_SIGNATURE_V5', 'TRIAL_SIGNATURE_V6', 321, 1
 
 == findRecentSignature: trial signatures
 Signature value: 8495
@@ -34,7 +34,7 @@ sql, executed 1x:
   where this_.MODULE in (?, ?, ?, ?, ?)
   order by this_.ID desc
   limit ?
-  -- 'TRIAL_SIGNATURE', 'TRIAL_SIGNATURE_V2', 'TRIAL_SIGNATURE_V3', 'TRIAL_SIGNATURE_V4', 'TRIAL_SIGNATURE_V5', 1
+  -- 'TRIAL_SIGNATURE', 'TRIAL_SIGNATURE_V2', 'TRIAL_SIGNATURE_V3', 'TRIAL_SIGNATURE_V4', 'TRIAL_SIGNATURE_V5', 'TRIAL_SIGNATURE_V6', 1
 
 == findRecentSignature: eCRF status, module of the first version
 Signature value: 8494
@@ -64,7 +64,7 @@ sql, executed 1x:
   where this_.MODULE in (?, ?, ?, ?, ?) and this_.TRIAL_FK=?
   order by this_.ID desc
   limit ?
-  -- 'TRIAL_SIGNATURE', 'TRIAL_SIGNATURE_V2', 'TRIAL_SIGNATURE_V3', 'TRIAL_SIGNATURE_V4', 'TRIAL_SIGNATURE_V5', 5001, 1
+  -- 'TRIAL_SIGNATURE', 'TRIAL_SIGNATURE_V2', 'TRIAL_SIGNATURE_V3', 'TRIAL_SIGNATURE_V4', 'TRIAL_SIGNATURE_V5', 'TRIAL_SIGNATURE_V6', 5001, 1
 
 == getForeignKeyPairCount: user who signed with the key of another one
 value: 1

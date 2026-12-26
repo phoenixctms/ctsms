@@ -1,5 +1,11 @@
 package org.phoenixctms.ctsms;
 
+import org.phoenixctms.ctsms.domain.StaffCategory;
+import org.phoenixctms.ctsms.domain.StaffCategoryDao;
+import org.phoenixctms.ctsms.domain.StaffDao;
+import org.phoenixctms.ctsms.domain.TeamMemberRoleDao;
+import org.phoenixctms.ctsms.enumeration.Sex;
+import org.phoenixctms.ctsms.service.staff.StaffService;
 import org.phoenixctms.ctsms.util.ServiceUtil;
 import java.sql.Timestamp;
 import java.util.ArrayList;
@@ -63,6 +69,10 @@ import org.phoenixctms.ctsms.vo.InputFieldSelectionSetValueOutVO;
 import org.phoenixctms.ctsms.vo.InquiryInVO;
 import org.phoenixctms.ctsms.vo.InquiryOutVO;
 import org.phoenixctms.ctsms.vo.PasswordInVO;
+import org.phoenixctms.ctsms.vo.StaffInVO;
+import org.phoenixctms.ctsms.vo.StaffOutVO;
+import org.phoenixctms.ctsms.vo.TeamMemberInVO;
+import org.phoenixctms.ctsms.vo.TeamMemberOutVO;
 import org.phoenixctms.ctsms.vo.TrialInVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.UserInVO;
@@ -112,6 +122,14 @@ public class TestDataProvider { //extends ProductionDataProvider {
 	private InputFieldSelectionSetValueDao inputFieldSelectionSetValueDao;
 	@Autowired
 	private ProbandDao probandDao;
+	@Autowired
+	private StaffService staffService;
+	@Autowired
+	private StaffDao staffDao;
+	@Autowired
+	private StaffCategoryDao staffCategoryDao;
+	@Autowired
+	private TeamMemberRoleDao teamMemberRoleDao;
 	private OutputLogger log;
 	private AuthenticationVO auth;
 
@@ -154,6 +172,48 @@ public class TestDataProvider { //extends ProductionDataProvider {
 		info("user ID " + user.getId() + " created: " + user.getName());
 		addUserPermissionProfiles(user, profiles);
 		return user;
+	}
+
+	/**
+	 * Creates a person and makes it the identity of the user.
+	 */
+	public StaffOutVO createIdentity(UserOutVO userVO, String firstName, String lastName) throws Exception {
+		StaffInVO newStaff = new StaffInVO();
+		newStaff.setPerson(true);
+		newStaff.setFirstName(firstName);
+		newStaff.setLastName(lastName);
+		newStaff.setGender(Sex.NOT_KNOWN);
+		newStaff.setDepartmentId(userVO.getDepartment().getId());
+		newStaff.setMaxOverlappingShifts(1l);
+		Iterator<StaffCategory> it = staffCategoryDao.loadAll().iterator();
+		while (it.hasNext() && newStaff.getCategoryId() == null) {
+			StaffCategory category = it.next();
+			if (category.isPerson() && category.isVisible()) {
+				newStaff.setCategoryId(category.getId());
+			}
+		}
+		StaffOutVO staff = staffService.addStaff(auth, newStaff, null, null, null);
+		User user = userDao.load(userVO.getId());
+		user.setIdentity(staffDao.load(staff.getId()));
+		userDao.update(user);
+		info("person ID " + staff.getId() + " created: " + staff.getName() + ", identity of user " + userVO.getName());
+		return staff;
+	}
+
+	/**
+	 * Adds the person to the trial's team, with the flags to change the trial and to see its randomization lists.
+	 */
+	public TeamMemberOutVO createTeamMember(TrialOutVO trial, StaffOutVO staff) throws Exception {
+		TeamMemberInVO newTeamMember = new TeamMemberInVO();
+		newTeamMember.setTrialId(trial.getId());
+		newTeamMember.setStaffId(staff.getId());
+		newTeamMember.setRoleId(teamMemberRoleDao.searchUniqueNameL10nKey("project_staff").getId());
+		newTeamMember.setAccess(true);
+		newTeamMember.setUnblind(true);
+		newTeamMember.setSetup(true);
+		TeamMemberOutVO out = trialService.addTeamMember(auth, newTeamMember);
+		info("team member ID " + out.getId() + " created: " + staff.getName());
+		return out;
 	}
 
 	private ArrayList<UserPermissionProfile> addUserPermissionProfiles(UserOutVO userVO, ArrayList<PermissionProfile> profiles) throws Exception {
