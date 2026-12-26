@@ -1,0 +1,32 @@
+Të nderuar anëtarë të qendrës $proband_department,
+
+ky është një njoftim për ngjarjen e mëposhtme:
+
+   $type
+
+   • Subjekti:               #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+   • Qendra e subjektit:     $proband_department
+   • Kategoria e subjektit:  $proband_category
+
+   • Fshirja e planifikuar:  $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
+
+   • Ndryshimi i fundit më:  $proband_modifiedtimestamp
+   • Ndryshimi i fundit nga: #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
+
+
+Pa pëlqimin e informuar të subjektit, heqja e kartelës është e detyrueshme për zbatimin e mbrojtjes së të dhënave, me qëllim mbrojtjen e të dhënave të ndjeshme të subjektit dhe eliminimin e informacionit që e identifikon personalisht. Prandaj fshirja nuk mund të kthehet mbrapsht.
+
+Ju lutemi përgatituni dhe/ose merrni masat e duhura.
+
+Faleminderit!
+
+Ky është një e-mail i gjeneruar automatikisht nga sistemi më $generated_on; ndërkohë mund të jetë i vjetëruar. Mos u përgjigjni.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanca: $instance_name

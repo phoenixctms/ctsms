@@ -1,0 +1,40 @@
+I/E nderuar $staff_firstname,
+
+ky është një njoftim për ngjarjen e mëposhtme:
+
+   $type
+
+   • Prova klinike:    $dutyrosterturn_trial_name
+   • Turni nga:        $dutyrosterturn_start
+   • Turni deri:       $dutyrosterturn_stop
+
+   • Kalendari:        $dutyrosterturn_calendar
+   • Titulli i turnit: $dutyrosterturn_title
+   • Vizita:           $dutyrosterturn_visitscheduleitem_name
+
+   • Personeli i ri:   $dutyrosterturn_staff_name
+#if($notification.dutyRosterTurn.selfAllocatable)
+   • Vetëcaktimi lejohet.
+#else
+   • Vetëcaktimi nuk lejohet.
+#end
+
+   • Ndryshuar nga:    #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+
+
+Koment i turnit:
+
+$dutyrosterturn_comment
+
+Caktimet e turneve janë të detyrueshme dhe mund të ndryshojnë derisa të fiksohen përfundimisht. Pasqyra e përditësuar është e disponueshme në faqen e mëposhtme:
+
+   $http_base_url/trial/dutyRosterSchedule.jsf
+
+Faleminderit!
+
+Ky është një e-mail i gjeneruar automatikisht nga sistemi më $generated_on; ndërkohë mund të jetë i vjetëruar. Mos u përgjigjni.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanca: $instance_name

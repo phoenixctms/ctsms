@@ -1,0 +1,41 @@
+I/E nderuar $user_identity_firstname,
+
+llogaria juaj ${application.abbreviation} u #if($new_user)krijua#{else}ndryshua#end.
+
+   • Emri i përdoruesit: $user_name
+#if($local_auth_method)
+#if($new_user)
+   • Fjalëkalimin aktual do t'jua njoftojë një administrator.
+#else
+   • Fjalëkalimi mbetet i pandryshuar.
+#end
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
+   • Fjalëkalimi që duhet përdorur është fjalëkalimi juaj MUG.
+#else
+   • Hyni me "$auth_provider_name" në faqen e hyrjes.
+#end
+
+#if($new_user)
+Kur të hyni për herë të parë, vendosni si "fjalëkalim lokal" të detyrueshëm fjalëkalimin e dhënë nga administratori.
+#else
+Kur të hyni herën tjetër, vendosni si "fjalëkalim lokal" të detyrueshëm fjalëkalimin tuaj aktual.
+#end
+#end
+
+#if($new_user)
+Sistemi është i disponueshëm në faqen e mëposhtme:
+
+   $http_base_url
+
+#end
+E RËNDËSISHME: Llogaria ju lejon të lexoni të dhëna personale identifikuese të subjekteve të regjistruar nga përdoruesit e qendrës "$user_department". Për të ruajtur privatësinë e të dhënave, kredencialet e llogarisë duhet të mbahen të fshehta. Nuk do t'ju kërkohet kurrë të jepni kredencialet me e-mail ose në serverë të tjerë përveç "$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end".
+
+Faleminderit!
+
+Ky është një e-mail i gjeneruar automatikisht nga sistemi më $generated_on; ndërkohë mund të jetë i vjetëruar. Mos u përgjigjni.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanca: $instance_name

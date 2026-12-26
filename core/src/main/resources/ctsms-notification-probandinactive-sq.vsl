@@ -1,0 +1,25 @@
+Të nderuar anëtarë të qendrës $probandstatusentry_proband_department,
+
+ky është një njoftim për ngjarjen e mëposhtme:
+
+   $type
+
+   • Subjekti:              #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+
+   • Qendra e subjektit:    $probandstatusentry_proband_department
+   • Kategoria e subjektit: $probandstatusentry_proband_category
+
+   • Lloji:                 $probandstatusentry_type
+   • Nga:                   $probandstatusentry_start
+   • Deri:                  $probandstatusentry_stop
+
+Ju lutemi përgatituni dhe/ose merrni masat e duhura.
+
+Faleminderit!
+
+Ky është një e-mail i gjeneruar automatikisht nga sistemi më $generated_on; ndërkohë mund të jetë i vjetëruar. Mos u përgjigjni.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanca: $instance_name
