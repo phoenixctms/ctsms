@@ -1605,10 +1605,22 @@ public final class CriteriaUtil {
 	}
 
 	public static <T> ArrayList<T> listEvents(Criteria reminderItemCriteria, Date from, Date to, Boolean notify) {
-		return listEvents(reminderItemCriteria != null ? reminderItemCriteria.list() : null, from, to, notify);
+		return listEvents(reminderItemCriteria != null ? reminderItemCriteria.list() : null, from, to, notify, false);
+	}
+
+	/**
+	 * @param notBeforeFrom the date of an item without recurrence is not before the interval (items with a date only);
+	 * false for items with a duration, which can start before the interval
+	 */
+	public static <T> ArrayList<T> listEvents(Criteria reminderItemCriteria, Date from, Date to, Boolean notify, boolean notBeforeFrom) {
+		return listEvents(reminderItemCriteria != null ? reminderItemCriteria.list() : null, from, to, notify, notBeforeFrom);
 	}
 
 	public static <T> ArrayList<T> listEvents(List reminderItems, Date from, Date to, Boolean notify) {
+		return listEvents(reminderItems, from, to, notify, false);
+	}
+
+	public static <T> ArrayList<T> listEvents(List reminderItems, Date from, Date to, Boolean notify, boolean notBeforeFrom) {
 		ArrayList<T> resultSet = new ArrayList<T>();
 		if (reminderItems != null) {
 			Iterator<T> it = reminderItems.iterator();
@@ -1616,7 +1628,7 @@ public final class CriteriaUtil {
 				ReminderEntityAdapter reminderItem = ReminderEntityAdapter.getInstance(it.next());
 				if (reminderItem.isActive()) {
 					Date nextRecurrence = reminderItem.getNextRecurrence(from, true);
-					if (nextRecurrence.compareTo(to) <= 0) {
+					if (nextRecurrence.compareTo(to) <= 0 && (!notBeforeFrom || nextRecurrence.compareTo(from) >= 0)) {
 						addReminderItem(resultSet, reminderItem, nextRecurrence, notify);
 					}
 				}

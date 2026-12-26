@@ -53,8 +53,9 @@ public class MaintenanceScheduleItemDaoFinderTest extends FinderTestBase {
 
 	@Test
 	public void findMaintenanceInterval() throws Exception {
-		// also the item without recurrence of a date before the interval:
+		// not the item without recurrence of a date before the interval:
 		call("all", () -> dao.findMaintenanceInterval(null, null, null, null, null, null, FROM, TO));
+		call("from the date of the item without recurrence", () -> dao.findMaintenanceInterval(INVENTORY_1, null, null, null, null, null, Timestamp.valueOf("2026-06-10 00:00:00"), TO));
 		call("inventory, notify", () -> dao.findMaintenanceInterval(INVENTORY_ROOM, null, null, null, null, true, FROM, TO));
 		call("department, until before the recurrence", () -> dao.findMaintenanceInterval(null, DEPARTMENT_A, null, null, null, null, FROM, Timestamp.valueOf("2026-06-30 00:00:00")));
 		call("category, no notify", () -> dao.findMaintenanceInterval(null, null, INVENTORY_CATEGORY_DEVICE, null, null, false, FROM, TO));
