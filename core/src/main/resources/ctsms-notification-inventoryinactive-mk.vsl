@@ -1,0 +1,31 @@
+Почитуван член на центарот $inventorystatusentry_inventory_department,
+
+ова е известување за следниот настан:
+
+   $type
+
+   • Инвентар:                 $inventorystatusentry_inventory_name
+   • Центар на инвентарот:     $inventorystatusentry_inventory_department
+   • Категорија на инвентарот: $inventorystatusentry_inventory_category
+
+   • Тип:                      $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Нарачател:                $inventorystatusentry_originator_name
+#end
+   • Од:                       $inventorystatusentry_start
+   • До:                       $inventorystatusentry_stop
+
+Коментар:
+
+$inventorystatusentry_comment
+
+Ве молиме, подгответе се и/или преземете соодветни мерки.
+
+Ви благодариме!
+
+Ова е автоматски генерирана е-порака од системот, создадена на $generated_on; содржината можеби веќе не е актуелна. Не одговарајте на оваа е-порака.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Инстанца: $instance_name

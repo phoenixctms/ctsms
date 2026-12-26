@@ -1,0 +1,46 @@
+Почитуван член на тимот на испитувањето $ecrfstatusentry_listentry_trial_name или член на центарот $ecrfstatusentry_listentry_trial_department,
+
+ова е известување за следниот настан:
+
+   $type
+
+   • Испитување:                       $ecrfstatusentry_listentry_trial_name
+   • Центар на испитувањето:           $ecrfstatusentry_listentry_trial_department
+   • Испитаник:                        #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+
+   • eCRF:                             $ecrf_repeat_name
+#if($notification.ecrfStatusEntry.listEntry.group)
+   • Група испитаници:                 $notification.ecrfStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfStatusEntry.visit)
+   • Посета:                           $notification.ecrfStatusEntry.visit.title
+#end
+
+   • Статус на eCRF:                   $ecrfstatusentry_status
+#if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
+   • Валидација на внесот:             $ecrfstatusentry_validationresponsemsg
+   • Временска ознака на валидацијата: $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
+   • $ecrfstatusentry_validationresponsemsg
+   • Временска ознака:                 $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
+   • Валидацијата на внесот е во очекување.
+#end
+
+   • Изменил:                          #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+
+
+#if(!$notification.ecrfStatusEntry.status.done)
+Ве молиме, продолжете со следните чекори за да го завршите внесувањето податоци во eCRF.
+#else
+Внесувањето податоци во eCRF е завршено.
+#end
+
+Ви благодариме!
+
+Ова е автоматски генерирана е-порака од системот, создадена на $generated_on; содржината можеби веќе не е актуелна. Не одговарајте на оваа е-порака.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Инстанца: $instance_name

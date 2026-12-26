@@ -1,0 +1,58 @@
+Почитуван член на тимот на испитувањето $ecrffieldstatusentry_listentry_trial_name или член на центарот $ecrffieldstatusentry_listentry_trial_department,
+
+ова е известување за следниот настан:
+
+   $type
+
+   • Испитување:                        $ecrffieldstatusentry_listentry_trial_name
+   • Центар на испитувањето:            $ecrffieldstatusentry_listentry_trial_department
+   • Испитаник:                         #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
+
+   • eCRF:                              $ecrf_repeat_name
+#if($notification.ecrfFieldStatusEntry.listEntry.group)
+   • Група испитаници:                  $notification.ecrfFieldStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfFieldStatusEntry.visit)
+   • Посета:                            $notification.ecrfFieldStatusEntry.visit.title
+#end
+   • Секција на eCRF:                   $ecrffieldstatusentry_ecrffield_section
+   • Поле за внес:                      ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
+#if($notification.ecrfFieldStatusEntry.ecrfField.series)
+   • Индекс:                            $ecrffieldstatusentry_index
+#end
+
+   • Статус на барањето за појаснување: $ecrffieldstatusentry_status
+
+   • Изменил:                           #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
+
+
+Коментар:
+
+$ecrffieldstatusentry_comment
+
+#if(${index_field_log.size()} > 0)Историја:
+
+#foreach($log in $index_field_log)
+#if(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldStatusEntryOutVO")
+   • $log.status.name: $!log.comment
+#elseif(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO")
+   • зачувано (#if($string_utils.isEmpty($log.reasonForChange))верзија $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
+#end
+#end
+
+#end#if(!$notification.ecrfFieldStatusEntry.status.resolved)
+Ве молиме, проверете го внесот на податоците за да го разрешите барањето за појаснување на eCRF:
+
+   $http_base_url/shared/ecrfSection.jsf?issueid=$ecrffieldstatusentry_id
+#else
+Барањето за појаснување на eCRF е затворено.
+#end
+
+Ви благодариме!
+
+Ова е автоматски генерирана е-порака од системот, создадена на $generated_on; содржината можеби веќе не е актуелна. Не одговарајте на оваа е-порака.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Инстанца: $instance_name
