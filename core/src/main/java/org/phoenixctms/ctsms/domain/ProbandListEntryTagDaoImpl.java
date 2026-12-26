@@ -57,6 +57,15 @@ public class ProbandListEntryTagDaoImpl
 		}
 	}
 
+	/**
+	 * In Excel with its value or date, or not in Excel with neither of them.
+	 */
+	private static Criterion getExcelCriterion(boolean excel) {
+		Criterion value = Restrictions.eq("excelValue", excel);
+		Criterion date = Restrictions.eq("excelDate", excel);
+		return excel ? Restrictions.or(value, date) : Restrictions.and(value, date);
+	}
+
 	private static String getUniqueProbandListEntryTagName(ProbandListEntryTag probandListEntryTag) {
 		Trial trial;
 		InputField field;
@@ -155,8 +164,7 @@ public class ProbandListEntryTagDaoImpl
 			listEntryTagCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
 		if (excel != null) {
-			listEntryTagCriteria.add(Restrictions.or(Restrictions.eq("excelValue", excel.booleanValue()),
-					Restrictions.eq("excelDate", excel.booleanValue())));
+			listEntryTagCriteria.add(getExcelCriterion(excel));
 		}
 		if (ecrf != null) {
 			listEntryTagCriteria.add(Restrictions.eq("ecrfValue", ecrf.booleanValue()));

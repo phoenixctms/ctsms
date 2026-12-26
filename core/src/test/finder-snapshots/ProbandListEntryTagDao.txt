@@ -84,22 +84,20 @@ sql, executed 2x:
   -- 4205
 
 == findByTrialExcelEcrfStratificationProbandSorted: not in Excel
-count: 9
-ProbandListEntryTag in this order: 4202 4201 4203 4205 4206 4207 4211 4212 4213
+count: 7
+ProbandListEntryTag in this order: 4202 4203 4206 4207 4211 4212 4213
 sql, executed 1x:
   select distinct this_.ID as y0_, this_.TRIAL_FK as y1_, this_.POSITION as y2_
   from PROBAND_LIST_ENTRY_TAG this_
-  where (this_.EXCEL_VALUE=? or this_.EXCEL_DATE=?)
+  where (this_.EXCEL_VALUE=? and this_.EXCEL_DATE=?)
   order by this_.TRIAL_FK asc, this_.POSITION asc
   -- false, false
-sql, executed 9x:
+sql, executed 7x:
   select probandlis0_.{21 columns}
   from PROBAND_LIST_ENTRY_TAG probandlis0_
   where probandlis0_.ID=?
   -- 4202
-  -- 4201
   -- 4203
-  -- 4205
   -- 4206
   -- 4207
   -- 4211
