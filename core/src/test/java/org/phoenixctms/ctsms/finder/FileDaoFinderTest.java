@@ -89,9 +89,10 @@ public class FileDaoFinderTest extends FinderTestBase {
 		call("presets", null, psf -> dao.findFileFolders(FileModule.TRIAL_DOCUMENT, null, null, false, null, null, null, null, psf));
 		call("trial", null, psf -> dao.findFileFolders(FileModule.TRIAL_DOCUMENT, TRIAL_2, "", false, null, null, null, null, psf));
 		call("trial, folder", null, psf -> dao.findFileFolders(FileModule.TRIAL_DOCUMENT, TRIAL_2, "/plan/", false, null, null, null, null, psf));
-		// with the folder of /planxa/, as _ stands for any character:
+		// without the folders of /planxa/ and /plan/a/, _ stands for itself only:
 		call("trial, folder with underscore", null, psf -> dao.findFileFolders(FileModule.TRIAL_DOCUMENT, TRIAL_2, "/plan_a/", false, null, null, null, null, psf));
 		call("trial, begin of a folder", null, psf -> dao.findFileFolders(FileModule.TRIAL_DOCUMENT, TRIAL_2, "/pl", true, null, null, null, null, psf));
+		call("trial, begin of a folder with underscore", null, psf -> dao.findFileFolders(FileModule.TRIAL_DOCUMENT, TRIAL_2, "/plan_", true, null, null, null, null, psf));
 		call("trial, active", null, psf -> dao.findFileFolders(FileModule.TRIAL_DOCUMENT, TRIAL_2, null, false, null, true, null, null, psf));
 		call("trial, approval, active, not public, no images", null, psf -> dao.findFileFolders(FileModule.TRIAL_DOCUMENT, TRIAL_2, null, false, true, true, false, false, psf));
 		call("trial, filtered by title", psf(0, 1, "title", true, "title", "f"), psf -> dao.findFileFolders(FileModule.TRIAL_DOCUMENT, TRIAL_2, null, false, null, null, null, null, psf));
