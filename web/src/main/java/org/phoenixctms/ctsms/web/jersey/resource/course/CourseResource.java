@@ -1,6 +1,7 @@
 package org.phoenixctms.ctsms.web.jersey.resource.course;
 
 import java.util.Collection;
+import java.util.Date;
 
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
@@ -25,6 +26,7 @@ import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.service.course.CourseService;
+import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.MethodTransfilter;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.CourseInVO;
@@ -38,6 +40,7 @@ import org.phoenixctms.ctsms.web.jersey.resource.PSFUriPart;
 import org.phoenixctms.ctsms.web.jersey.resource.Page;
 import org.phoenixctms.ctsms.web.jersey.resource.ResourceUtils;
 import org.phoenixctms.ctsms.web.jersey.resource.ServiceResourceBase;
+import org.phoenixctms.ctsms.web.jersey.resource.StringConverter;
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
 import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
@@ -110,6 +113,19 @@ public final class CourseResource extends ServiceResourceBase {
 	@Override
 	protected AuthenticationVO getAuth() {
 		return auth;
+	}
+
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("interval")
+	public Collection<CourseOutVO> getCourseInterval(
+			@QueryParam("department_id") Long departmentId,
+			@QueryParam("category_id") Long courseCategoryId,
+			@QueryParam("from") String from,
+			@QueryParam("to") String to) throws Exception {
+		return WebUtil.getServiceLocator().getCourseService().getCourseInterval(auth, departmentId, courseCategoryId,
+				(Date) (CommonUtil.isEmptyString(from) ? null : StringConverter.getConverter(Date.class).convert(from)),
+				(Date) (CommonUtil.isEmptyString(to) ? null : StringConverter.getConverter(Date.class).convert(to)));
 	}
 
 	@GET

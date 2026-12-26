@@ -67,6 +67,17 @@ public class VisitScheduleItemResource {
 				(Date) (CommonUtil.isEmptyString(to) ? null : StringConverter.getConverter(Date.class).convert(to)), sort);
 	}
 
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("interval/items")
+	public Collection<VisitScheduleItemOutVO> getVisitScheduleItems(@QueryParam("trial_id") Long trialId, @QueryParam("department_id") Long departmentId,
+			@QueryParam("from") String from,
+			@QueryParam("to") String to, @QueryParam("id") Long id, @QueryParam("sort") Boolean sort) throws Exception {
+		return WebUtil.getServiceLocator().getTrialService().getVisitScheduleItems(auth, trialId, departmentId,
+				(Date) (CommonUtil.isEmptyString(from) ? null : StringConverter.getConverter(Date.class).convert(from)),
+				(Date) (CommonUtil.isEmptyString(to) ? null : StringConverter.getConverter(Date.class).convert(to)), id, sort != null && sort);
+	}
+
 	@PUT
 	@Consumes({ MediaType.APPLICATION_JSON })
 	@Produces({ MediaType.APPLICATION_JSON })

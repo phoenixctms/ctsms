@@ -1,6 +1,7 @@
 package org.phoenixctms.ctsms.web.jersey.resource.inventory;
 
 import java.util.Collection;
+import java.util.Date;
 
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
@@ -25,6 +26,7 @@ import org.phoenixctms.ctsms.exception.AuthenticationException;
 import org.phoenixctms.ctsms.exception.AuthorisationException;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.service.inventory.InventoryService;
+import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.MethodTransfilter;
 import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.FileOutVO;
@@ -33,11 +35,13 @@ import org.phoenixctms.ctsms.vo.HyperlinkOutVO;
 import org.phoenixctms.ctsms.vo.InventoryInVO;
 import org.phoenixctms.ctsms.vo.InventoryOutVO;
 import org.phoenixctms.ctsms.vo.JournalEntryOutVO;
+import org.phoenixctms.ctsms.vo.MaintenanceScheduleItemOutVO;
 import org.phoenixctms.ctsms.web.jersey.index.InventoryListIndex;
 import org.phoenixctms.ctsms.web.jersey.resource.PSFUriPart;
 import org.phoenixctms.ctsms.web.jersey.resource.Page;
 import org.phoenixctms.ctsms.web.jersey.resource.ResourceUtils;
 import org.phoenixctms.ctsms.web.jersey.resource.ServiceResourceBase;
+import org.phoenixctms.ctsms.web.jersey.resource.StringConverter;
 import org.phoenixctms.ctsms.web.util.DefaultSettings;
 import org.phoenixctms.ctsms.web.util.SettingCodes;
 import org.phoenixctms.ctsms.web.util.Settings;
@@ -166,6 +170,22 @@ public final class InventoryResource extends ServiceResourceBase {
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		PSFUriPart psf;
 		return new Page<HyperlinkOutVO>(WebUtil.getServiceLocator().getHyperlinkService().getHyperlinks(auth, hyperlinkModule, id, null, psf = new PSFUriPart(uriInfo)), psf);
+	}
+
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("maintenance/interval")
+	public Collection<MaintenanceScheduleItemOutVO> getMaintenanceInterval(
+			@QueryParam("inventory_id") Long inventoryId,
+			@QueryParam("department_id") Long departmentId,
+			@QueryParam("category_id") Long inventoryCategoryId,
+			@QueryParam("responsible_person_id") Long responsiblePersonId,
+			@QueryParam("notify") Boolean notify,
+			@QueryParam("from") String from,
+			@QueryParam("to") String to) throws Exception {
+		return WebUtil.getServiceLocator().getInventoryService().getMaintenanceInterval(auth, inventoryId, departmentId, inventoryCategoryId, responsiblePersonId, notify,
+				(Date) (CommonUtil.isEmptyString(from) ? null : StringConverter.getConverter(Date.class).convert(from)),
+				(Date) (CommonUtil.isEmptyString(to) ? null : StringConverter.getConverter(Date.class).convert(to)));
 	}
 
 	@GET

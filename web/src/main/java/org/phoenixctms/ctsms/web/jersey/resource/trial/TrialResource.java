@@ -35,6 +35,7 @@ import org.phoenixctms.ctsms.vo.FilePDFVO;
 import org.phoenixctms.ctsms.vo.HyperlinkOutVO;
 import org.phoenixctms.ctsms.vo.JobOutVO;
 import org.phoenixctms.ctsms.vo.JournalEntryOutVO;
+import org.phoenixctms.ctsms.vo.MoneyTransferSummaryVO;
 import org.phoenixctms.ctsms.vo.ReimbursementsPDFVO;
 import org.phoenixctms.ctsms.vo.TrialInVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
@@ -262,6 +263,21 @@ public class TrialResource extends ServiceResourceBase {
 	@Override
 	protected Class<?> getServiceInterface() {
 		return SERVICE_INTERFACE;
+	}
+
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("reimbursements/summary")
+	public Page<MoneyTransferSummaryVO> getTrialMoneyTransferSummaryList(
+			@QueryParam("trial_department_id") Long trialDepartmentId,
+			@QueryParam("proband_department_id") Long probandDepartmentId,
+			@QueryParam("cost_type") String costType,
+			@QueryParam("method") PaymentMethod method,
+			@QueryParam("paid") Boolean paid,
+			@Context UriInfo uriInfo) throws AuthenticationException, AuthorisationException, ServiceException {
+		PSFUriPart psf = new PSFUriPart(uriInfo, "trial_department_id", "proband_department_id", "cost_type", "method", "paid");
+		return new Page<MoneyTransferSummaryVO>(
+				WebUtil.getServiceLocator().getTrialService().getTrialMoneyTransferSummaryList(auth, trialDepartmentId, probandDepartmentId, costType, method, paid, psf), psf);
 	}
 
 	@GET
