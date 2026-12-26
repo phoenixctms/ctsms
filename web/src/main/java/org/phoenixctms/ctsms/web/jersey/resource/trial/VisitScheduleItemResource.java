@@ -23,6 +23,7 @@ import org.phoenixctms.ctsms.vo.AuthenticationVO;
 import org.phoenixctms.ctsms.vo.VisitScheduleAppointmentVO;
 import org.phoenixctms.ctsms.vo.VisitScheduleItemInVO;
 import org.phoenixctms.ctsms.vo.VisitScheduleItemOutVO;
+import org.phoenixctms.ctsms.web.jersey.resource.ResourceUtils;
 import org.phoenixctms.ctsms.web.jersey.resource.StringConverter;
 import org.phoenixctms.ctsms.web.util.WebUtil;
 
@@ -65,6 +66,17 @@ public class VisitScheduleItemResource {
 		return WebUtil.getServiceLocator().getTrialService().getVisitScheduleItemInterval(auth, trialId, null, null, probandId, null, null,
 				(Date) (CommonUtil.isEmptyString(from) ? null : StringConverter.getConverter(Date.class).convert(from)),
 				(Date) (CommonUtil.isEmptyString(to) ? null : StringConverter.getConverter(Date.class).convert(to)), sort);
+	}
+
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("interval/items")
+	public Collection<VisitScheduleItemOutVO> getVisitScheduleItems(@QueryParam("trial_id") Long trialId, @QueryParam("department_id") Long departmentId,
+			@QueryParam("from") String from,
+			@QueryParam("to") String to, @QueryParam("id") Long id, @QueryParam("sort") Boolean sort) throws Exception {
+		return WebUtil.getServiceLocator().getTrialService().getVisitScheduleItems(auth, trialId, departmentId,
+				ResourceUtils.getDateQueryParam("from", from, false),
+				ResourceUtils.getDateQueryParam("to", to, false), id, sort != null && sort);
 	}
 
 	@PUT

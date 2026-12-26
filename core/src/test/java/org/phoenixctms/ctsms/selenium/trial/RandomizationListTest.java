@@ -196,14 +196,17 @@ public class RandomizationListTest extends SeleniumTestBase {
 		in.setComment("changed");
 		trialService.updateProbandListEntryTag(auth, in);
 		Assert.assertEquals(getStratificationTag().getComment(), "changed", "comment of the stratification attribute:");
-		// an attribute that is in none of the lists can be taken back, the other one is still kept:
-		createProbandListEntryTag(trial, otherField, 3l, true, false);
+		// a further stratification attribute is refused while there are lists, one without the flag is not, and it cannot get the flag:
+		ServiceException e = Assert.expectThrows(ServiceException.class, () -> createProbandListEntryTag(trial, otherField, 3l, true, false));
+		Assert.assertEquals(e.getErrorCode(), ServiceExceptionCodes.PROBAND_LIST_ENTRY_TAG_STRATIFICATION_ADDED_RANDOMIZATION_LISTS_EXIST, "second stratification attribute added:");
+		createProbandListEntryTag(trial, otherField, 3l, false, false);
+		ProbandListEntryTagInVO flagged = getTag("tag3", false);
+		flagged.setStratification(true);
+		e = Assert.expectThrows(ServiceException.class, () -> trialService.updateProbandListEntryTag(auth, flagged));
+		Assert.assertEquals(e.getErrorCode(), ServiceExceptionCodes.PROBAND_LIST_ENTRY_TAG_STRATIFICATION_ADDED_RANDOMIZATION_LISTS_EXIST, "stratification flag set on a second attribute:");
 		assertStratificationAttributeKept(() -> trialService.deleteProbandListEntryTag(auth, getStratificationTag().getId()), "deleted, with a second attribute");
-		in = getStratificationTag("tag3");
-		in.setStratification(false);
-		trialService.updateProbandListEntryTag(auth, in);
-		trialService.deleteProbandListEntryTag(auth, in.getId());
-		Assert.assertEquals(getStratifiedLists(), STRATIFIED_GROUP_LISTS, "stratified group lists after the second attribute was taken back:");
+		trialService.deleteProbandListEntryTag(auth, getTag("tag3", false).getId());
+		Assert.assertEquals(getStratifiedLists(), STRATIFIED_GROUP_LISTS, "stratified group lists after the second attribute was removed:");
 		testOK("stratification attribute kept");
 	}
 
@@ -378,15 +381,19 @@ public class RandomizationListTest extends SeleniumTestBase {
 	}
 
 	private ProbandListEntryTagInVO getStratificationTag(String ref) throws Exception {
+		return getTag(ref, true);
+	}
+
+	private ProbandListEntryTagInVO getTag(String ref, Boolean stratification) throws Exception {
 		ProbandListEntryTagOutVO tag = null;
-		Iterator<ProbandListEntryTagOutVO> it = getTrialService().getProbandListEntryTagList(auth, trial.getId(), null, true).iterator();
+		Iterator<ProbandListEntryTagOutVO> it = getTrialService().getProbandListEntryTagList(auth, trial.getId(), null, stratification).iterator();
 		while (it.hasNext()) {
 			ProbandListEntryTagOutVO stratificationTag = it.next();
 			if (ref.equals(stratificationTag.getRef())) {
 				tag = stratificationTag;
 			}
 		}
-		Assert.assertNotNull(tag, "stratification attribute " + ref + ":");
+		Assert.assertNotNull(tag, "attribute " + ref + ":");
 		ProbandListEntryTagInVO in = new ProbandListEntryTagInVO();
 		in.setId(tag.getId());
 		in.setVersion(tag.getVersion());

@@ -4,6 +4,8 @@ import java.io.UnsupportedEncodingException;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
+import java.text.MessageFormat;
+import java.util.Date;
 import java.util.List;
 
 import javax.ws.rs.Path;
@@ -13,6 +15,7 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.ResponseBuilder;
 
 import org.phoenixctms.ctsms.util.AssociationPath;
+import org.phoenixctms.ctsms.util.CommonUtil;
 import org.phoenixctms.ctsms.util.MethodTransfilter;
 import org.phoenixctms.ctsms.vo.FileStreamOutVO;
 import org.phoenixctms.ctsms.web.util.WebUtil;
@@ -21,6 +24,8 @@ import com.sun.jersey.core.header.ContentDisposition;
 
 public final class ResourceUtils {
 
+	private static final String DATE_QUERY_PARAM_REQUIRED = "query parameter ''{0}'' is required";
+	private static final String INVALID_DATE_QUERY_PARAM = "query parameter ''{0}'': cannot convert ''{1}'' to a date";
 	public static final Integer LIST_GRAPH_MAX_INVENTORY_INSTANCES = 2;
 	public static final Integer LIST_GRAPH_MAX_STAFF_INSTANCES = 2;
 	public static final Integer LIST_GRAPH_MAX_COURSE_INSTANCES = 1;
@@ -45,6 +50,24 @@ public final class ResourceUtils {
 
 	// the multipart parser reads part headers as ISO-8859-1, but clients send file names as UTF-8 (browsers, curl, bulk-processor).
 	// names that are not valid UTF-8 are kept, so ISO-8859-1 names still work:
+	/**
+	 * A date query parameter ("yyyy-MM-dd HH:mm:ss"): a value that cannot be read, or a required one that is missing, is the
+	 * client's error (400).
+	 */
+	public static Date getDateQueryParam(String name, String value, boolean required) {
+		if (CommonUtil.isEmptyString(value)) {
+			if (required) {
+				throw new IllegalArgumentException(MessageFormat.format(DATE_QUERY_PARAM_REQUIRED, name));
+			}
+			return null;
+		}
+		try {
+			return (Date) StringConverter.getConverter(Date.class).convert(value);
+		} catch (Exception e) {
+			throw new IllegalArgumentException(MessageFormat.format(INVALID_DATE_QUERY_PARAM, name, value), e);
+		}
+	}
+
 	public static String getUploadFileName(ContentDisposition contentDisposition) {
 		String fileName = contentDisposition != null ? contentDisposition.getFileName() : null;
 		if (fileName == null || !StandardCharsets.ISO_8859_1.newEncoder().canEncode(fileName)) {
