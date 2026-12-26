@@ -52,10 +52,31 @@ sql, executed 1x:
 - The aliases of the columns are left out, and four or more columns of a table are only counted (`this_.{9 columns}`).
 - The lines with `--` are the parameters, a line for each time the statement was executed. The values of an `in (?, ?)` list are sorted: the order of the ids of a batch fetch differs from run to run.
 - Times of the test run are `<now>`, `<today>` (its start) or `<a day ago>` (`recent_journal_entry_period` in the settings).
+- `<now + MONTH>` or `<today - MONTH>`: a time a period before or after the test run, in the parameters of a search. Only for calls after `setPeriod`, so that a date of the dataset does
+  not look like one by chance.
 
 ## A test for another DAO
 
 A class `<Name>DaoFinderTest extends FinderTestBase` in `core/src/test/java/org/phoenixctms/ctsms/finder`, with a test method per finder, named like it. Each `call` is a line with
 a name that tells what is special about its arguments. Pages and sorted results need a sort field without equal values, else their order is not defined: check it with `run.sh reversed` after recording. An error of a finder fails the test, also when
 recording, unless it is expected (`callFails`). Rows for it go to `FinderDataset`. Call the DAO interfaces only and use no class of Hibernate or Spring, so the tests stay as they are when
-these change. Read the recorded results before committing them: recording takes whatever comes.
+these change. The one exception are the queries that exist on an implementation class only (the services call them through `ServiceUtil.unwrapDao`): `getDaoImpl` of the base class, for
+nothing else. Read the recorded results before committing them: recording takes whatever comes.
+
+## Searches
+
+The criteria searches (`QueryUtil`, which makes HQL of the terms of a search, and the parser in `query/parser`) have tests of their own, on `SearchTestBase`. They call `findByCriteria` and
+`getCountByCriteria` of the DAOs like the services do, with terms made of the name key of a criterion property, a restriction and a value (`where`, `and`, `or`, `tie`):
+
+| class | |
+| --- | --- |
+| `SearchPropertyFinderTest` | a search by each criterion property: its joins |
+| `SearchRestrictionFinderTest` | each restriction, with each value type it is made for |
+| `SearchQueryFinderTest` | brackets, set operations, pages, order, count, column filters |
+| `SearchParserFinderTest` | syntax check and its errors, intermediate sets, terms written as text and read from it |
+
+The snapshot has the SQL the HQL was translated to; the HQL itself is not visible outside of `QueryUtil`. The statements that read the ties, properties and restrictions before each search are
+left out.
+
+The criterion properties are in `core/src/test/resources/finder-criterion-properties.csv`, a copy of the columns needed of `criterion_property_definitions.csv` of the master data, with some at
+its end for what no property there uses. After a change of the master data, copy the new lines to the end of the file: the ids are given by the order of the lines.
