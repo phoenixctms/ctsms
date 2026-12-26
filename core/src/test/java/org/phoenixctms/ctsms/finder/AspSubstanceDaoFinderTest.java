@@ -26,6 +26,7 @@ public class AspSubstanceDaoFinderTest extends FinderTestBase {
 		call("registration number", () -> dao.findAspSubstances("1-300", null));
 		call("ATC code of two products", () -> dao.findAspSubstances("n02ba01", null));
 		call("substance without product", () -> dao.findAspSubstances("without", null));
+		call("substance without ATC code", () -> dao.findAspSubstances("sodium", null));
 		call("no name, limit 2", () -> dao.findAspSubstances(null, 2));
 	}
 

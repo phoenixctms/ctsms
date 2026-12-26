@@ -1574,7 +1574,7 @@ final class FinderDataset {
 	}
 
 	/**
-	 * Products with substances and ATC codes. Water has neither, and one product is of the revision before.
+	 * Products with substances and ATC codes. Water has neither, Saline has no ATC code, and one product is of the revision before.
 	 */
 	private static void insertAsps(FinderDatasetWriter db) throws Exception {
 		insertSubstance(db, SUBSTANCE_ACETYLSALICYLIC_ACID, "Acetylsalicylic acid", ASP_REVISION);
@@ -1586,6 +1586,8 @@ final class FinderDataset {
 		insertAsp(db, 8022, "Thomapyrin", "1-200", ASP_REVISION, SUBSTANCE_ACETYLSALICYLIC_ACID, SUBSTANCE_PARACETAMOL, 8033);
 		insertAsp(db, 8023, "Mexalen", "1-300", ASP_REVISION, SUBSTANCE_PARACETAMOL);
 		insertAsp(db, 8024, "Water", "1-400", ASP_REVISION);
+		insertSubstance(db, 10001, "Sodium chloride", ASP_REVISION);
+		insertAsp(db, 10002, "Saline", "1-600", ASP_REVISION, 10001);
 		insertAsp(db, 8025, "Aspirin old", "1-500", ASP_REVISION_OLD, 8035);
 		insertAtcCode(db, 8041, ASP_ASPIRIN, "N02BA01", ASP_REVISION);
 		insertAtcCode(db, 8042, ASP_ASPIRIN, "B01AC06", ASP_REVISION);
