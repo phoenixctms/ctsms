@@ -196,7 +196,14 @@ public final class SchemaSnapshot {
 			// one id per nextval
 			return "sequence " + ((SequenceGenerator) generator).getSequenceName() + ", increment 1";
 		}
-		return generator.getClass().getName() + (id.getIdentifierGeneratorProperties() == null ? "" : " " + new TreeMap<Object, Object>(id.getIdentifierGeneratorProperties()));
+		// Hibernate adds an object to the parameters of the mapping, which are strings
+		TreeMap<String, String> parameters = new TreeMap<String, String>();
+		if (id.getIdentifierGeneratorProperties() != null) {
+			for (String name : id.getIdentifierGeneratorProperties().stringPropertyNames()) {
+				parameters.put(name, id.getIdentifierGeneratorProperties().getProperty(name));
+			}
+		}
+		return generator.getClass().getName() + " " + parameters;
 	}
 
 	private String getType(Value value) {
