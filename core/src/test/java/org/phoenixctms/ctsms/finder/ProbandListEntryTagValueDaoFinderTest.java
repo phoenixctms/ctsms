@@ -12,6 +12,7 @@ import static org.phoenixctms.ctsms.finder.FinderDataset.LIST_ENTRY_REX;
 import static org.phoenixctms.ctsms.finder.FinderDataset.TAG_SEX;
 import static org.phoenixctms.ctsms.finder.FinderDataset.TAG_SITE;
 import static org.phoenixctms.ctsms.finder.FinderDataset.TAG_START;
+import static org.phoenixctms.ctsms.finder.FinderDataset.TRIAL_1;
 
 import org.phoenixctms.ctsms.domain.ProbandListEntryTagValueDao;
 import org.phoenixctms.ctsms.domain.ProbandListEntryTagValueDaoImpl;
