@@ -945,8 +945,10 @@ public final class QueryUtil {
 				appendHashForSearchEqHql(hqlWhereClause, queryValues, propertyName, hashColumn, CriterionValueType.FLOAT_HASH, criterion);
 			}
 			//STRING_HASH:
-			hqlWhereClause.append(" or ");
-			appendHashForSearchVariantsContainsHql(hqlWhereClause, queryValues, propertyName, hashColumn, value);
+			if (!CommonUtil.isEmptyString(value)) {
+				hqlWhereClause.append(" or ");
+				appendHashForSearchVariantsContainsHql(hqlWhereClause, queryValues, propertyName, hashColumn, value);
+			}
 			//TIMESTAMP_HASH:
 			try {
 				Date date;
