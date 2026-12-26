@@ -16,7 +16,6 @@ import static org.phoenixctms.ctsms.finder.FinderDataset.SCREENING_AGE;
 import static org.phoenixctms.ctsms.finder.FinderDataset.SCREENING_LAB;
 import static org.phoenixctms.ctsms.finder.FinderDataset.TRIAL_1;
 import static org.phoenixctms.ctsms.finder.FinderDataset.VISIT_1;
-import static org.phoenixctms.ctsms.finder.FinderDataset.VISIT_2;
 
 import java.util.List;
 import java.util.TreeSet;
