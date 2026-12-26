@@ -41,7 +41,7 @@ public class BankIdentificationDaoFinderTest extends FinderTestBase {
 	@Test
 	public void findBankNames() throws Exception {
 		call("two banks with the same name", () -> dao.findBankNames(null, null, "savings", null));
-		// without the ones that have no BIC:
+		// with the one that has no BIC:
 		call("no arguments", () -> dao.findBankNames(null, null, null, null));
 		call("BIC, limit 1", () -> dao.findBankNames(null, "s", null, 1));
 	}

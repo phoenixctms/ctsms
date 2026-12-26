@@ -13,6 +13,7 @@ import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.phoenixctms.ctsms.query.CategoryCriterion;
+import org.phoenixctms.ctsms.query.CategoryCriterion.EmptyPrefixModes;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.util.DefaultSettings;
 import org.phoenixctms.ctsms.util.SettingCodes;
@@ -28,9 +29,9 @@ public class BankIdentificationDaoImpl
 
 	private static void applyBankIdentificationCriterions(org.hibernate.Criteria bankIdentificationCriteria, String bankCodeNumberPrefix, String bicPrefix, String bankNameInfix) {
 		CategoryCriterion.applyAnd(bankIdentificationCriteria,
-				new CategoryCriterion(bankCodeNumberPrefix, "bankCodeNumber", MatchMode.START),
-				new CategoryCriterion(bicPrefix, "bic", MatchMode.START),
-				new CategoryCriterion(bankNameInfix, "bankName", MatchMode.ANYWHERE));
+				new CategoryCriterion(bankCodeNumberPrefix, "bankCodeNumber", MatchMode.START, EmptyPrefixModes.ALL_ROWS),
+				new CategoryCriterion(bicPrefix, "bic", MatchMode.START, EmptyPrefixModes.ALL_ROWS),
+				new CategoryCriterion(bankNameInfix, "bankName", MatchMode.ANYWHERE, EmptyPrefixModes.ALL_ROWS));
 	}
 
 	/**
