@@ -48,7 +48,8 @@ In `core/src/test/schema-snapshots`, a block per table or entity, everything sor
 | `ddl.txt` | the DDL of the schema export. Has only the names Hibernate gives (foreign keys), not those PostgreSQL makes for primary keys and unique constraints. |
 | `mappings.txt` | what Hibernate made of the mappings and the schema does not show: id generator, Java and JDBC type of each property, lazy, fetch, cascade, inverse, cache |
 
-- The order of the columns in a table is left out: it differs from one generation to the next for join tables. The order of the columns in a key is kept.
+- The order of the columns in a table is left out: in join tables it follows the order the mapping files are read in, which differs from machine to machine for the schema goal. The
+  order of the columns in a key is kept.
 - `mappings.txt`: `org.phoenixctms.ctsms.domain.` is left out of class names. A line of a property is `name: column, Java type as JDBC type by Hibernate type`. The names after `by`
   change with the Hibernate version, the rest should not.
 
