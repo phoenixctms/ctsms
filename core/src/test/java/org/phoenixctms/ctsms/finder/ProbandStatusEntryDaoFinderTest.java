@@ -31,7 +31,6 @@ public class ProbandStatusEntryDaoFinderTest extends FinderTestBase {
 		call("all", () -> dao.findByDepartmentCategoryInterval(null, null, null, null, null, null, null));
 		call("department, interval", () -> dao.findByDepartmentCategoryInterval(DEPARTMENT_A, null, FROM, TO, null, null, null));
 		call("department, category", () -> dao.findByDepartmentCategoryInterval(DEPARTMENT_A, PROBAND_CATEGORY_KEEP, null, null, null, null, null));
-		// the category is not looked at without a department:
 		call("category", () -> dao.findByDepartmentCategoryInterval(null, PROBAND_CATEGORY_KEEP, null, null, null, null, null));
 		call("active", () -> dao.findByDepartmentCategoryInterval(null, null, null, null, true, null, null));
 		call("not active, availability not hidden", () -> dao.findByDepartmentCategoryInterval(null, null, null, null, false, null, false));
