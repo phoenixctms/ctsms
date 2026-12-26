@@ -14,6 +14,7 @@ import static org.phoenixctms.ctsms.finder.FinderDataset.TAG_SITE;
 import static org.phoenixctms.ctsms.finder.FinderDataset.TAG_START;
 
 import org.phoenixctms.ctsms.domain.ProbandListEntryTagValueDao;
+import org.phoenixctms.ctsms.domain.ProbandListEntryTagValueDaoImpl;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
@@ -88,5 +89,16 @@ public class ProbandListEntryTagValueDaoFinderTest extends FinderTestBase {
 	public void getCountByField() throws Exception {
 		call("all", () -> dao.getCountByField(null));
 		call("field", () -> dao.getCountByField(FIELD_TIME));
+	}
+
+	private ProbandListEntryTagValueDaoImpl getDaoImpl() throws Exception {
+		return getDaoImpl(ProbandListEntryTagValueDao.class, ProbandListEntryTagValueDaoImpl.class);
+	}
+
+	@Test
+	public void findTrialSelectionRows() throws Exception {
+		ProbandListEntryTagValueDaoImpl dao = getDaoImpl();
+		call("all", () -> dao.findTrialSelectionRows(null));
+		call("trial", () -> dao.findTrialSelectionRows(TRIAL_1));
 	}
 }

@@ -13,6 +13,7 @@ import static org.phoenixctms.ctsms.finder.FinderDataset.ECRF_MEDICATION;
 import static org.phoenixctms.ctsms.finder.FinderDataset.ECRF_SCREENING;
 import static org.phoenixctms.ctsms.finder.FinderDataset.EVENTS_EVENT;
 import static org.phoenixctms.ctsms.finder.FinderDataset.LIST_ENTRY_ANNA;
+import static org.phoenixctms.ctsms.finder.FinderDataset.LIST_ENTRY_BERTA;
 import static org.phoenixctms.ctsms.finder.FinderDataset.MEDICATION_DOSE;
 import static org.phoenixctms.ctsms.finder.FinderDataset.MEDICATION_DRUG;
 import static org.phoenixctms.ctsms.finder.FinderDataset.PROBAND_BERTA;
@@ -23,7 +24,16 @@ import static org.phoenixctms.ctsms.finder.FinderDataset.TRIAL_2;
 import static org.phoenixctms.ctsms.finder.FinderDataset.VISIT_1;
 import static org.phoenixctms.ctsms.finder.FinderDataset.VISIT_2;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
+
 import org.phoenixctms.ctsms.domain.ECRFFieldStatusEntryDao;
+import org.phoenixctms.ctsms.domain.ECRFFieldStatusEntryDaoImpl;
+import org.phoenixctms.ctsms.vo.ECRFFieldStatusQueueCountVO;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
@@ -213,5 +223,59 @@ public class ECRFFieldStatusEntryDaoFinderTest extends FinderTestBase {
 		call("list entry, eCRF, visit, section, last ones", null, psf -> dao.getLog(null, null, null, LIST_ENTRY_ANNA, ECRF_EVENTS, VISIT_1, null, "events", true, false, psf));
 		call("list entry, eCRF, visit, repeat index, section", null,
 				psf -> dao.getLog(null, null, null, LIST_ENTRY_ANNA, ECRF_MEDICATION, VISIT_1, 0l, "drugs", false, false, psf));
+	}
+
+	private ECRFFieldStatusEntryDaoImpl getDaoImpl() throws Exception {
+		return getDaoImpl(ECRFFieldStatusEntryDao.class, ECRFFieldStatusEntryDaoImpl.class);
+	}
+
+	@Test
+	public void findTrialTrendRows() throws Exception {
+		ECRFFieldStatusEntryDaoImpl dao = getDaoImpl();
+		call("all", () -> format(dao.findTrialTrendRows(null, null)));
+		call("trial", () -> format(dao.findTrialTrendRows(TRIAL_1, null)));
+		call("trial, department", () -> format(dao.findTrialTrendRows(TRIAL_2, DEPARTMENT_A)));
+		call("department", () -> format(dao.findTrialTrendRows(null, DEPARTMENT_B)));
+	}
+
+	// the rows as text: they hold the queue, an enumeration
+	private static List<String> format(List<Object[]> rows) {
+		return rows.stream().map(Arrays::toString).collect(Collectors.toList());
+	}
+
+	@Test
+	public void getTrialQueueTotals() throws Exception {
+		ECRFFieldStatusEntryDaoImpl dao = getDaoImpl();
+		call("all", () -> format(dao.getTrialQueueTotals(null, null)));
+		call("trial", () -> format(dao.getTrialQueueTotals(TRIAL_1, null)));
+		call("trial, department", () -> format(dao.getTrialQueueTotals(TRIAL_2, DEPARTMENT_A)));
+		call("department", () -> format(dao.getTrialQueueTotals(null, DEPARTMENT_B)));
+	}
+
+	@Test
+	public void getTrialQueueLastFlagCounts() throws Exception {
+		ECRFFieldStatusEntryDaoImpl dao = getDaoImpl();
+		call("all", () -> format(dao.getTrialQueueLastFlagCounts(null, null)));
+		call("trial", () -> format(dao.getTrialQueueLastFlagCounts(TRIAL_1, null)));
+		call("trial, department", () -> format(dao.getTrialQueueLastFlagCounts(TRIAL_2, DEPARTMENT_A)));
+		call("department", () -> format(dao.getTrialQueueLastFlagCounts(null, DEPARTMENT_B)));
+	}
+
+	private static Map<Long, Object> formatCounts(Map<Long, ArrayList<ECRFFieldStatusQueueCountVO>> counts) {
+		TreeMap<Long, Object> result = new TreeMap<Long, Object>();
+		counts.forEach((index, queues) -> result.put(index, queues.stream().map(count -> new Object[] { count.getQueue().name(), count.getTotal(), count.getInitial(),
+				count.getUpdated(), count.getProposed(), count.getResolved(), count.getUnresolved() }).toArray()));
+		return result;
+	}
+
+	@Test
+	public void getSectionIndexStatusCounts() throws Exception {
+		ECRFFieldStatusEntryDaoImpl dao = getDaoImpl();
+		call("section", () -> formatCounts(dao.getSectionIndexStatusCounts(LIST_ENTRY_ANNA, ECRF_SCREENING, null, null, "labs")));
+		call("no section", () -> formatCounts(dao.getSectionIndexStatusCounts(LIST_ENTRY_ANNA, ECRF_SCREENING, null, null, null)));
+		call("empty section", () -> formatCounts(dao.getSectionIndexStatusCounts(LIST_ENTRY_ANNA, ECRF_SCREENING, null, null, "")));
+		call("visit, section", () -> formatCounts(dao.getSectionIndexStatusCounts(LIST_ENTRY_ANNA, ECRF_EVENTS, VISIT_1, null, "events")));
+		call("visit, repeat index, section", () -> formatCounts(dao.getSectionIndexStatusCounts(LIST_ENTRY_ANNA, ECRF_MEDICATION, VISIT_1, 0l, "drugs")));
+		call("other list entry", () -> formatCounts(dao.getSectionIndexStatusCounts(LIST_ENTRY_BERTA, ECRF_EVENTS, VISIT_1, null, "events")));
 	}
 }

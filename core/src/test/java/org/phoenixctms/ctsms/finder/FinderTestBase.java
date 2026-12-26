@@ -17,7 +17,9 @@ import org.phoenixctms.ctsms.UserContext;
 import org.phoenixctms.ctsms.domain.Department;
 import org.phoenixctms.ctsms.domain.Staff;
 import org.phoenixctms.ctsms.domain.User;
+import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.security.CryptoUtil;
+import org.phoenixctms.ctsms.util.ServiceUtil;
 import org.phoenixctms.ctsms.vo.PSFVO;
 import org.phoenixctms.ctsms.vo.UserInheritedVO;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
@@ -57,6 +59,7 @@ public abstract class FinderTestBase implements IHookable {
 	private String finder;
 	private long userId;
 	private Long identityId;
+	private VariablePeriod period;
 	private ArrayList<String> differences;
 	private Set<String> completedFinders;
 
@@ -71,6 +74,21 @@ public abstract class FinderTestBase implements IHookable {
 		String name = daoInterface.getSimpleName();
 		// the DAO and its proxy have the same type, the proxy has the name (eCRFDao, probandDao):
 		return getContext().getBean(name.substring(0, 1).toLowerCase() + name.substring(1), daoInterface);
+	}
+
+	/**
+	 * The one exception to the rule that the tests call the DAO interfaces only: a few queries are public methods of the implementation class and not in the model, the
+	 * services get to them with ServiceUtil.unwrapDao too.
+	 */
+	protected static <T> T getDaoImpl(Class<?> daoInterface, Class<T> daoImplementation) throws Exception {
+		return ServiceUtil.unwrapDao(getDao(daoInterface), daoImplementation);
+	}
+
+	/**
+	 * A part of the application that is no DAO, like the parser of the searches.
+	 */
+	protected static <T> T getBean(Class<T> type) throws Exception {
+		return getContext().getBean(type);
 	}
 
 	@AfterSuite(alwaysRun = true)
@@ -144,6 +162,7 @@ public abstract class FinderTestBase implements IHookable {
 	public void run(IHookCallBack callBack, ITestResult testResult) {
 		finder = testResult.getMethod().getMethodName();
 		setUser(FinderDataset.USER_A, null);
+		setPeriod(null);
 		differences = new ArrayList<String>();
 		callBack.runTestMethod(testResult);
 		if (testResult.getThrowable() == null) {
@@ -167,6 +186,20 @@ public abstract class FinderTestBase implements IHookable {
 	protected void setUser(long userId, Long staffId) {
 		this.userId = userId;
 		identityId = staffId;
+	}
+
+	/**
+	 * The period before or after the time of the test run that the following calls of the test method have in their parameters, or null: written as "<now + MONTH>".
+	 */
+	protected void setPeriod(VariablePeriod period) {
+		this.period = period;
+	}
+
+	/**
+	 * Whether a statement is of interest for the snapshot.
+	 */
+	protected boolean isRecorded(String sql) {
+		return true;
 	}
 
 	/**
@@ -220,6 +253,7 @@ public abstract class FinderTestBase implements IHookable {
 			executions = SqlRecorder.stop();
 			PrincipalStore.set(null);
 		}
+		executions.removeIf(execution -> !isRecorded(execution.getSql()));
 		boolean sorted = FinderCallFormat.isSorted(result, executions);
 		ArrayList<String> lines = new ArrayList<String>();
 		if (error != null) {
@@ -237,7 +271,7 @@ public abstract class FinderTestBase implements IHookable {
 		} else {
 			lines.addAll(FinderCallFormat.formatResult(result, psf != null ? psf.getRowCount() : null, sorted));
 		}
-		lines.addAll(FinderCallFormat.formatStatements(executions, sorted));
+		lines.addAll(FinderCallFormat.formatStatements(executions, sorted, period));
 		return lines;
 	}
 

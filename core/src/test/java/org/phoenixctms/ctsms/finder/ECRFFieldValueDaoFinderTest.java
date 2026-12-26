@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.TreeSet;
 
 import org.phoenixctms.ctsms.domain.ECRFFieldValueDao;
+import org.phoenixctms.ctsms.domain.ECRFFieldValueDaoImpl;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
@@ -226,5 +227,33 @@ public class ECRFFieldValueDaoFinderTest extends FinderTestBase {
 		call("no visit", () -> dao.getIndexes(LIST_ENTRY_ANNA, null, null, SCREENING_LAB));
 		call("visit", () -> dao.getIndexes(LIST_ENTRY_ANNA, VISIT_1, null, EVENTS_EVENT));
 		call("visit, repeat index", () -> dao.getIndexes(LIST_ENTRY_ANNA, VISIT_1, 0l, MEDICATION_DOSE));
+	}
+
+	private ECRFFieldValueDaoImpl getDaoImpl() throws Exception {
+		return getDaoImpl(ECRFFieldValueDao.class, ECRFFieldValueDaoImpl.class);
+	}
+
+	@Test
+	public void getSavedValueCountByIndex() throws Exception {
+		ECRFFieldValueDaoImpl dao = getDaoImpl();
+		call("section", () -> dao.getSavedValueCountByIndex(LIST_ENTRY_ANNA, ECRF_SCREENING, null, null, "labs", null));
+		call("no section", () -> dao.getSavedValueCountByIndex(LIST_ENTRY_ANNA, ECRF_SCREENING, null, null, null, null));
+		call("empty section", () -> dao.getSavedValueCountByIndex(LIST_ENTRY_ANNA, ECRF_SCREENING, null, null, "", null));
+		call("visit, section", () -> dao.getSavedValueCountByIndex(LIST_ENTRY_ANNA, ECRF_EVENTS, VISIT_1, null, "events", null));
+		call("visit, repeat index, section", () -> dao.getSavedValueCountByIndex(LIST_ENTRY_ANNA, ECRF_MEDICATION, VISIT_1, 0l, "drugs", null));
+		call("other list entry", () -> dao.getSavedValueCountByIndex(LIST_ENTRY_BERTA, ECRF_EVENTS, VISIT_1, null, "events", null));
+		call("section, mandatory", () -> dao.getSavedValueCountByIndex(LIST_ENTRY_ANNA, ECRF_SCREENING, null, null, "labs", false));
+		call("section, optional", () -> dao.getSavedValueCountByIndex(LIST_ENTRY_ANNA, ECRF_SCREENING, null, null, "labs", true));
+	}
+
+	@Test
+	public void getSeriesIndexValueSummaries() throws Exception {
+		ECRFFieldValueDaoImpl dao = getDaoImpl();
+		call("section", () -> dao.getSeriesIndexValueSummaries(LIST_ENTRY_ANNA, ECRF_SCREENING, null, null, "labs"));
+		call("no section", () -> dao.getSeriesIndexValueSummaries(LIST_ENTRY_ANNA, ECRF_SCREENING, null, null, null));
+		call("empty section", () -> dao.getSeriesIndexValueSummaries(LIST_ENTRY_ANNA, ECRF_SCREENING, null, null, ""));
+		call("visit, section", () -> dao.getSeriesIndexValueSummaries(LIST_ENTRY_ANNA, ECRF_EVENTS, VISIT_1, null, "events"));
+		call("visit, repeat index, section", () -> dao.getSeriesIndexValueSummaries(LIST_ENTRY_ANNA, ECRF_MEDICATION, VISIT_1, 0l, "drugs"));
+		call("other list entry", () -> dao.getSeriesIndexValueSummaries(LIST_ENTRY_BERTA, ECRF_EVENTS, VISIT_1, null, "events"));
 	}
 }
