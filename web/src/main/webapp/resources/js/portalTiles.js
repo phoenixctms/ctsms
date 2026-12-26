@@ -3,14 +3,15 @@
  * width (--ctsms-portal-tile-width, default.css): a row takes as many open tiles as fit into the page width, the next ones
  * wrap to the next row. Collapsed tiles do not count. The open tiles of a full row share the width of the row, so they
  * reach the right edge of the page; this leaves room for the collapsed ones of the full row with the most of them, so the
- * tiles of all full rows are equally wide. The open tiles of a row that is not full have the defined width. The collapsed
- * modules are kept in the local storage, for each user.
+ * tiles of all full rows are equally wide. The open tiles of a row that is not full are as wide as the ones of the full
+ * rows, so the tiles of all rows line up; without a full row they have the defined width. The collapsed modules are kept
+ * in the local storage, for each user.
  */
 var PortalTiles = (function() {
 
 	var DEFAULT_TILE_WIDTH = 300;
 	var COLLAPSED = 'ctsms-sidepanel-collapsed';
-	var FULL_ROW = 'ctsms-portal-row-full';
+	var FULL_ROWS = 'ctsms-portal-rows-full';
 
 	function getStorageKey(userId) {
 		return 'ctsms_portal_collapsed' + (typeof CONTEXT_PATH !== 'undefined' && CONTEXT_PATH != null ? CONTEXT_PATH : '') + '_' + userId;
@@ -100,14 +101,15 @@ var PortalTiles = (function() {
 			});
 			// the room for the collapsed tiles next to the open ones of a full row: the most there are in a full row
 			var strips = 0;
-			rows.forEach(function(tr, i) {
-				var collapsed = (rowCells[i] || []).filter(isCollapsed).length;
-				var full = i < rowCells.length && rowCells[i].length - collapsed == columns;
-				tr.classList.toggle(FULL_ROW, full);
-				if (full) {
+			var fullRows = false;
+			rowCells.forEach(function(tiles) {
+				var collapsed = tiles.filter(isCollapsed).length;
+				if (tiles.length - collapsed == columns) {
+					fullRows = true;
 					strips = Math.max(strips, collapsed);
 				}
 			});
+			body.classList.toggle(FULL_ROWS, fullRows);
 			body.style.setProperty('--ctsms-portal-columns', columns);
 			body.style.setProperty('--ctsms-portal-strips', strips);
 			// a moved element loses the focus
