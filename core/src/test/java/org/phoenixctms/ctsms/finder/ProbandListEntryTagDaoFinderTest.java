@@ -31,7 +31,7 @@ public class ProbandListEntryTagDaoFinderTest extends FinderTestBase {
 		call("titles and comment", () -> dao.findByL10nKeys(new TreeSet<String>(List.of("title of tag 4207", "Region"))));
 		call("comment", () -> dao.findByL10nKeys(Set.of("comment of tag 4207")));
 		call("no keys", () -> dao.findByL10nKeys(Set.of()));
-		callFails("null", NullPointerException.class, () -> dao.findByL10nKeys(null));
+		call("null", () -> dao.findByL10nKeys(null));
 	}
 
 	@Test

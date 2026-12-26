@@ -115,16 +115,22 @@ sql, executed 1x:
   -- true, 'inquiry weight', 'inquiry weight', 'inquiry weight', 'inquiry weight', 'inquiry weight', 'inquiry weight'
 
 == findByL10nKeys: no keys
-count: 4
-InputField in any order: 2092 4026 613 7004
+count: 0
+in any order: 
 sql, executed 1x:
   select this_.{46 columns}
   from INPUT_FIELD this_
-  where this_.LOCALIZED=? and 1=1
+  where this_.LOCALIZED=? and 1=0
   -- true
 
 == findByL10nKeys: null
-error: NullPointerException
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where this_.LOCALIZED=? and 1=0
+  -- true
 
 == findByNameL10nKeyLocalized: name
 count: 1

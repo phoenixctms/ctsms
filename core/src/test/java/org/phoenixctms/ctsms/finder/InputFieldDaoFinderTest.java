@@ -69,7 +69,7 @@ public class InputFieldDaoFinderTest extends FinderTestBase {
 		call("text preset, error message", () -> dao.findByL10nKeys(Set.of("preset text", "error message")));
 		call("key of a field that is not localized", () -> dao.findByL10nKeys(Set.of("inquiry weight")));
 		call("no keys", () -> dao.findByL10nKeys(Set.of()));
-		callFails("null", NullPointerException.class, () -> dao.findByL10nKeys(null));
+		call("null", () -> dao.findByL10nKeys(null));
 	}
 
 	// the filter by a translated name is in CriteriaUtilFinderTest

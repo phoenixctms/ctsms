@@ -223,9 +223,12 @@ public final class CriteriaUtil {
 	}
 
 	/**
-	 * Any of the properties holds one of the keys (IN lists chunked).
+	 * Any of the properties holds one of the keys (IN lists chunked). Never true without keys, an empty disjunction would be no condition.
 	 */
 	public static org.hibernate.criterion.Criterion getL10nKeysInCriterion(Collection<String> keys, String... propertyPaths) {
+		if (keys == null || keys.isEmpty()) {
+			return Restrictions.sqlRestriction("1=0");
+		}
 		ArrayList<String> keyList = new ArrayList<String>(keys);
 		Junction junction = Restrictions.disjunction();
 		for (int i = 0; i < keyList.size(); i += L10N_FILTER_IN_CHUNK_SIZE) {

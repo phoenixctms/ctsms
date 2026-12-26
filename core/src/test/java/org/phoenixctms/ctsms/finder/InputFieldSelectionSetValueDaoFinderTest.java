@@ -28,7 +28,7 @@ public class InputFieldSelectionSetValueDaoFinderTest extends FinderTestBase {
 		call("row, column", () -> dao.findByL10nKeys(Set.of("row 1", "column 1")));
 		call("key of a value that is not localized", () -> dao.findByL10nKeys(Set.of("other")));
 		call("no keys", () -> dao.findByL10nKeys(Set.of()));
-		callFails("null", NullPointerException.class, () -> dao.findByL10nKeys(null));
+		call("null", () -> dao.findByL10nKeys(null));
 	}
 
 	@Test

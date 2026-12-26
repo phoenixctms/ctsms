@@ -671,6 +671,26 @@ sql, executed 1x:
   where inputfield1_.LOCALIZED=? and (this_.TITLE_L10N_KEY in (?) or this_.COMMENT_L10N_KEY in (?))
   -- true, 'title 892', 'title 892'
 
+== findByL10nKeys: no keys
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{24 columns}, inputfield1_.{46 columns}
+  from ecrf_field this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where inputfield1_.LOCALIZED=? and 1=0
+  -- true
+
+== findByL10nKeys: null
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{24 columns}, inputfield1_.{46 columns}
+  from ecrf_field this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where inputfield1_.LOCALIZED=? and 1=0
+  -- true
+
 == findByTrialEcrfSectionSeriesJs: no section
 count: 3
 ECRFField in any order: 2201 2202 2213

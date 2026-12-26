@@ -27,17 +27,24 @@ sql, executed 1x:
   -- true, 'comment of tag 4207', 'comment of tag 4207'
 
 == findByL10nKeys: no keys
-count: 1
-ProbandListEntryTag in any order: 4207
+count: 0
+in any order: 
 sql, executed 1x:
   select this_.{21 columns}, inputfield1_.{46 columns}
   from PROBAND_LIST_ENTRY_TAG this_
   inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
-  where inputfield1_.LOCALIZED=? and 1=1
+  where inputfield1_.LOCALIZED=? and 1=0
   -- true
 
 == findByL10nKeys: null
-error: NullPointerException
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{21 columns}, inputfield1_.{46 columns}
+  from PROBAND_LIST_ENTRY_TAG this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where inputfield1_.LOCALIZED=? and 1=0
+  -- true
 
 == findByTrialExcelEcrfStratificationProbandSorted: all
 count: 9

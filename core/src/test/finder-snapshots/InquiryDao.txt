@@ -321,17 +321,24 @@ sql, executed 1x:
   -- true, 'comment 7023', 'comment 7023'
 
 == findByL10nKeys: no keys
-count: 1
-Inquiry in any order: 7023
+count: 0
+in any order: 
 sql, executed 1x:
   select this_.{23 columns}, inputfield1_.{46 columns}
   from INQUIRY this_
   inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
-  where inputfield1_.LOCALIZED=? and 1=1
+  where inputfield1_.LOCALIZED=? and 1=0
   -- true
 
 == findByL10nKeys: null
-error: NullPointerException
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{23 columns}, inputfield1_.{46 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where inputfield1_.LOCALIZED=? and 1=0
+  -- true
 
 == findByParticipantsActiveSorted: all
 count: 10
