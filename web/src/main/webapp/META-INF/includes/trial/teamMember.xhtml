@@ -355,7 +355,7 @@
 							<p:toolbar>
 								<p:toolbarGroup align="right">
 									<p:commandButton
-										process="@this,bulkAddTeamMemberRole,bulkAddAccess,bulkAddEcrfEntry,bulkAddEcrfDesign"
+										process="@this,bulkAddTeamMemberRole,bulkAddAccess,bulkAddEcrfEntry,bulkAddEcrfDesign,bulkAddSign,bulkAddResolve,bulkAddVerify"
 										id="bulkAdd" value="#{labels.add_button_label}"
 										actionListener="#{teamMemberBean.addBulk}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
@@ -552,7 +552,7 @@
 									</p:tooltip>
 								</h:panelGroup>
 								<p:message for="notifyEcrfReviewStatus" />
-								<h:outputLabel for="notifyEcrfVerfifiedStatus"
+								<h:outputLabel for="notifyEcrfVerifiedStatus"
 									value="#{triallabels.team_member_notify_ecrf_verified_status_label}" />
 								<h:panelGroup>
 									<p:selectBooleanCheckbox id="notifyEcrfVerifiedStatus"
