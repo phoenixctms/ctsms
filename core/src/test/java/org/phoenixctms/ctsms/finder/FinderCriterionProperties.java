@@ -46,6 +46,10 @@ final class FinderCriterionProperties {
 			}
 		}
 
+		String getEntity() {
+			return getField(3);
+		}
+
 		private String getField(int i) {
 			return fields[i].isEmpty() ? null : fields[i];
 		}

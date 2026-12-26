@@ -27,10 +27,12 @@ import static org.phoenixctms.ctsms.finder.FinderDataset.USER_A;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 
 import org.phoenixctms.ctsms.domain.CriterionTieDao;
 import org.phoenixctms.ctsms.enumeration.CriterionTie;
+import org.phoenixctms.ctsms.enumeration.CriterionValueType;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.exception.ServiceException;
 import org.phoenixctms.ctsms.query.QueryUtil;
@@ -193,7 +195,7 @@ public class SearchParserFinderTest extends SearchTestBase {
 	public void readText() throws Exception {
 		read(DBModule.TRIAL_DB, "");
 		read(DBModule.TRIAL_DB, "# a comment\n// another\ntrial.name = TRIAL-ONE");
-		read(DBModule.TRIAL_DB, "( Trial code = TRIAL-ONE\n\u2228 trial.id >= 5 )\n\u2227 trial.title IS_NULL\n\u222a\ntrial.name LIKE a\\nb%");
+		read(DBModule.TRIAL_DB, "( Trial code = TRIAL-ONE\n\u2228 trial.id >= 5 )\n\u2227 trial.title LENGTH_EQ 3\n\u222a\ntrial.name LIKE a\\nb%");
 		read(DBModule.TRIAL_DB, "01:<trial.name = TRIAL-ONE> \u2216 02:<trial.id = 1>");
 		read(DBModule.TRIAL_DB, "trial.department.id = Alpha site\n\u2227 trial.department.id = department_b\n\u2227 trial.department.id = 101");
 		read(DBModule.TRIAL_DB, "trial.randomization = GROUP_COIN");
@@ -209,6 +211,19 @@ public class SearchParserFinderTest extends SearchTestBase {
 		read(DBModule.STAFF_DB, "staff.participations.course.id = course of site B");
 		read(DBModule.INVENTORY_DB, "inventory.parent.id = " + INVENTORY_ROOM);
 		read(DBModule.MASS_MAIL_DB, "massMail.visitScheduleItems.id = B:V2");
+		read(DBModule.COURSE_DB, "course.description IS_NOT_NULL\r\n\u2227 course.name=a\r\n// the end\r\n");
+		read(DBModule.TRIAL_DB, "((trial.name = a (b)) \u2228 trial.id>=5)");
+		read(DBModule.TRIAL_DB, "(trial.name = a(b)c)\n# the end");
+		read(DBModule.TRIAL_DB, "trial.id =");
+		read(DBModule.PROBAND_DB, "proband.inquiryValues.value.floatValue = 1,5");
+		read(DBModule.PROBAND_DB, "proband.modifiedTimestamp >= 2026-06-10");
+		read(DBModule.INPUT_FIELD_DB, "Input field type = integer");
+		callParser("null", () -> parse(DBModule.TRIAL_DB, null, null));
+		ArrayList<Integer> lines = new ArrayList<Integer>();
+		callParser("lines of the terms", () -> {
+			getBean(CriterionSyntaxParser.class).parseCriterionText(DBModule.TRIAL_DB, "# a\n(trial.id = 1\n\n\u2228 trial.id = 2)", null, lines);
+			return lines.toArray();
+		});
 	}
 
 	@Test
@@ -219,10 +234,17 @@ public class SearchParserFinderTest extends SearchTestBase {
 		read(DBModule.TRIAL_DB, "trial.name IS_EMPTY");
 		read(DBModule.TRIAL_DB, "trial.id = x");
 		read(DBModule.TRIAL_DB, "trial.name = a\n\u2227");
+		read(DBModule.TRIAL_DB, "trial.name = a\n\u2227)");
+		// three persons with the same name:
+		read(DBModule.TRIAL_DB, "trial.members.staff.id = Flora Winter");
+		read(DBModule.PROBAND_DB, "proband.inquiryValues.value.floatValue = x");
+		read(DBModule.PROBAND_DB, "proband.autoDeleteDeadline = x");
+		read(DBModule.PROBAND_DB, "proband.person = x");
 		read(DBModule.TRIAL_DB, "trial.name = a\n\u2227 \u2228 trial.name = b");
 		read(DBModule.TRIAL_DB, "<trial.name = a");
 		read(DBModule.TRIAL_DB, "<unknown = a>");
-		read(DBModule.TRIAL_DB, "trial.title IS_NULL AND trial.name = a");
+		read(DBModule.COURSE_DB, "course.description IS_NOT_NULL AND course.name = a");
+		read(DBModule.COURSE_DB, "course.description IS_NOT_NULL a");
 		read(DBModule.TRIAL_DB, "trial.department.id = nowhere");
 		read(DBModule.TRIAL_DB, "trial.randomization = nothing");
 		read(DBModule.TRIAL_DB, "trial.probandListEntries.proband.id = nobody");
@@ -243,6 +265,12 @@ public class SearchParserFinderTest extends SearchTestBase {
 				+ "{\"property\": \"proband.inquiryValues.value.floatValue\", \"restriction\": \"EQ\", \"floatValue\": 1.5}, "
 				+ "{\"property\": \"proband.trialParticipations.trial.id\", \"restriction\": \"EQ\", \"value\": \"TRIAL-ONE\"}]");
 		read(DBModule.TRIAL_DB, "{\"module\": \"STAFF_DB\", \"criterions\": []}");
+		read(DBModule.TRIAL_DB, "{\"tieId\": \"710\", \"propertyId\": \"8004\", \"restriction\": {\"id\": 722}, \"value\": 7}");
+		read(DBModule.PROBAND_DB, "[{\"property\": \"proband.person\", \"restriction\": \"EQ\", \"value\": \"true\"}, "
+				+ "{\"property\": \"proband.inquiryValues.value.floatValue\", \"restriction\": \"EQ\", \"value\": \"1.5\"}, "
+				+ "{\"property\": \"proband.autoDeleteDeadline\", \"restriction\": \"EQ\", \"value\": \"2026-06-10\"}, "
+				+ "{\"property\": \"proband.autoDeleteDeadline\", \"restriction\": \"EQ\", \"value\": null}]");
+		read(DBModule.TRIAL_DB, "{\"propertyId\": 1, \"restrictionId\": 722}");
 		read(DBModule.TRIAL_DB, "{\"other\": 1}");
 		read(DBModule.TRIAL_DB, "[1]");
 		read(DBModule.TRIAL_DB, "[{");
@@ -255,8 +283,37 @@ public class SearchParserFinderTest extends SearchTestBase {
 	// two properties with the same path
 	@Test
 	public void ambiguousPath() throws Exception {
-		read(DBModule.INVENTORY_DB, "inventory.statusEntries.start IS_NULL");
+		read(DBModule.TRIAL_DB, "trial.modifiedTimestamp IS_GT_NOW");
+		read(DBModule.PROBAND_DB, "proband.inquiryValues.value.timeValue HOUR_EQ 5");
 		read(DBModule.TRIAL_DB, "trial.name. = a");
+	}
+
+	private static List<FinderCriterionProperties.Property> getEntityProperties() {
+		ArrayList<FinderCriterionProperties.Property> result = new ArrayList<FinderCriterionProperties.Property>();
+		HashSet<String> entities = new HashSet<String>();
+		for (DBModule module : DBModule.values()) {
+			for (FinderCriterionProperties.Property property : FinderCriterionProperties.getAll(module)) {
+				if (CriterionValueType.LONG.equals(property.valueType) && property.getEntity() != null && entities.add(property.getEntity())) {
+					result.add(property);
+				}
+			}
+		}
+		return result;
+	}
+
+	// each kind of record a term can have as its value: the DAO that reads it
+	@Test
+	public void entities() throws Exception {
+		for (FinderCriterionProperties.Property property : getEntityProperties()) {
+			callParser(property.getEntity() + ", unknown id", () -> getBean(CriterionSyntaxParser.class).formatCriterionText(terms(where(property.key, EQ, 0l)), false));
+			callParser(property.getEntity() + ", unknown name", () -> parse(property.module, property.key + " = nothing", null));
+		}
+	}
+
+	@Test
+	public void obfuscated() throws Exception {
+		callParser("hashed value", () -> getBean(CriterionSyntaxParser.class).parseCriterions(
+				terms(where("proband.personParticulars.firstNameHash", EQ, "Anna"), and(proband(PROBAND_ANNA))), false, true));
 	}
 
 	@Test

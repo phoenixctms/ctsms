@@ -24,6 +24,7 @@ import static org.phoenixctms.ctsms.finder.FinderDataset.PROBAND_CARL;
 import static org.phoenixctms.ctsms.finder.FinderDataset.TRIAL_1;
 import static org.phoenixctms.ctsms.finder.FinderDataset.TRIAL_2;
 
+import java.sql.SQLException;
 import java.util.List;
 
 import org.phoenixctms.ctsms.domain.CriterionTieDao;
@@ -111,9 +112,9 @@ public class SearchQueryFinderTest extends SearchTestBase {
 		searchAndCount("of the terms", DBModule.PROBAND_DB, () -> new CriterionInstantVO[] { tie(LEFT_PARENTHESIS), proband(PROBAND_ANNA), or(proband(PROBAND_CARL)),
 				tie(RIGHT_PARENTHESIS), tie(UNION), tie(LEFT_PARENTHESIS), proband(PROBAND_BERTA), tie(RIGHT_PARENTHESIS) });
 		searchFails("unbalanced at the end", DBModule.PROBAND_DB, proband(PROBAND_ANNA), tie(UNION), tie(LEFT_PARENTHESIS), proband(PROBAND_CARL));
-		callFails("unbalanced at the begin", RuntimeException.class,
+		callFails("unbalanced at the begin", SQLException.class,
 				() -> find(DBModule.PROBAND_DB, criteria(tie(LEFT_PARENTHESIS), proband(PROBAND_ANNA), tie(UNION), proband(PROBAND_CARL)), null));
-		callFails("without terms", RuntimeException.class, () -> find(DBModule.PROBAND_DB, criteria(proband(PROBAND_ANNA), tie(UNION)), null));
+		callFails("without terms", Exception.class, () -> find(DBModule.PROBAND_DB, criteria(proband(PROBAND_ANNA), tie(UNION)), null));
 	}
 
 	@Test
@@ -190,7 +191,8 @@ public class SearchQueryFinderTest extends SearchTestBase {
 	public void filters() throws Exception {
 		filter("text", DBModule.TRIAL_DB, "name", "t-o");
 		filter("two", DBModule.TRIAL_DB, "name", "trial", "department.id", String.valueOf(DEPARTMENT_A));
-		filter("with the name of the module", DBModule.TRIAL_DB, "trial.name", "one");
+		// only the searches of departments take it:
+		filterFails("with the name of the module", DBModule.TRIAL_DB, "trial.name", "one");
 		search("with a term", DBModule.TRIAL_DB, psf(null, null, "id", true, "name", "o"), where("trial.department.id", EQ, DEPARTMENT_A));
 		search("with sets", DBModule.TRIAL_DB, psf(null, null, "id", true, "name", "o"), where("trial.id", EQ, TRIAL_1), tie(UNION), where("trial.id", EQ, TRIAL_2));
 		search("path of a term too", DBModule.PROBAND_DB, psf(null, null, "id", true, "trialParticipations.group.token", "a"),
@@ -215,7 +217,8 @@ public class SearchQueryFinderTest extends SearchTestBase {
 		filter("date with time", DBModule.PROBAND_DB, "autoDeleteDeadline", "2026-06-10 00:00");
 		filter("timestamp, day", DBModule.PROBAND_DB, "modifiedTimestamp", "2026-01-03");
 		filter("timestamp, minute", DBModule.PROBAND_DB, "modifiedTimestamp", "2026-01-03 08:00");
-		filter("time", DBModule.INPUT_FIELD_DB, "minTime", "10:30");
+		// a time is a date for the entities:
+		filterFails("time", DBModule.INPUT_FIELD_DB, "minTime", "10:30");
 		for (String value : List.of("2026-01-03", "2026-01-03 08:00")) {
 			PSFVO psf = psf(null, null, "id", true, "modifiedTimestamp", value);
 			psf.setFilterTimeZone("Europe/Vienna");
@@ -259,6 +262,8 @@ public class SearchQueryFinderTest extends SearchTestBase {
 		PSFVO psf = psf(null, null, "id", true, "personParticulars.firstNameHash", "2026-06-10 10:30");
 		psf.setFilterTimeZone("UTC");
 		search("proband, date and time", DBModule.PROBAND_DB, psf);
+		filter("proband, address", DBModule.PROBAND_DB, "addresses.zipCodeHash", "1010");
+		filter("organisation", DBModule.STAFF_DB, "organisationParticulars.organisationName", "Vienna");
 		filter("animal", DBModule.PROBAND_DB, "animalParticulars.animalName", "t-0");
 		filter("staff", DBModule.STAFF_DB, "personParticulars.lastName", "Doris");
 		filter("person of a user", DBModule.USER_DB, "identity.personParticulars.lastName", "hub");

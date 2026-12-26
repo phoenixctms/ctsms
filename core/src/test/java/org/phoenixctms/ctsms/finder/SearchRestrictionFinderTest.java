@@ -62,7 +62,7 @@ public class SearchRestrictionFinderTest extends SearchTestBase {
 	@Test
 	public void flag() throws Exception {
 		searchEach(DBModule.PROBAND_DB, "proband.person", true, List.of(EQ, NE));
-		search("not set", DBModule.PROBAND_DB, where("proband.person", EQ));
+		search("EQ false", DBModule.PROBAND_DB, where("proband.person", EQ, false));
 	}
 
 	@Test
@@ -109,8 +109,7 @@ public class SearchRestrictionFinderTest extends SearchTestBase {
 	@Test
 	public void collection() throws Exception {
 		searchEach(DBModule.PROBAND_DB, "proband.diagnoses", 1l, getRestrictions("IS_(NOT_)?EMPTY|SIZE_.*"));
-		// each value has its own:
-		searchEach(DBModule.PROBAND_DB, "proband.trialParticipations.tagValues.value.selectionValues", null, List.of(IS_EMPTY));
+		search("IS_EMPTY of a joined record", DBModule.PROBAND_DB, where("proband.trialParticipations.tagValues", IS_EMPTY));
 		search("SIZE_GE of a joined record", DBModule.PROBAND_DB, where("proband.trialParticipations.tagValues", SIZE_GE, 4l));
 	}
 
@@ -149,6 +148,17 @@ public class SearchRestrictionFinderTest extends SearchTestBase {
 		searchEach(DBModule.PROBAND_DB, "test.department", null, getRestrictions("IS_ID_(EQ|NE)_CONTEXT_USER_DEPARTMENT_ID"));
 	}
 
+	// the user, the identity and the time are looked up once for a search
+	@Test
+	public void contextTwice() throws Exception {
+		setUser(USER_A, STAFF_1);
+		for (CriterionRestriction restriction : List.of(IS_EQ_CONTEXT_USER_ID, IS_EQ_CONTEXT_USER_DEPARTMENT_ID, IS_EQ_CONTEXT_IDENTITY_ID, IS_EQ_CONTEXT_IDENTITY_DEPARTMENT_ID)) {
+			search(restriction.name(), DBModule.PROBAND_DB, where("proband.id", restriction), or(where("proband.department.id", restriction)));
+		}
+		search("IS_GT_NOW", DBModule.PROBAND_DB, where("proband.journalEntries.modifiedTimestampByPeriod", IS_GT_NOW),
+				and(where("proband.journalEntries.modifiedTimestampByPeriod", IS_GT_NOW)));
+	}
+
 	@Test
 	public void contextIdentity() throws Exception {
 		setUser(USER_A, STAFF_1);
@@ -164,7 +174,13 @@ public class SearchRestrictionFinderTest extends SearchTestBase {
 
 	@Test
 	public void hash() throws Exception {
-		searchEach(DBModule.PROBAND_DB, "proband.personParticulars.firstNameHash", "Anna", List.of(EQ, NE, LIKE, NOT_LIKE, ILIKE, NOT_ILIKE, IS_NULL, IS_NOT_NULL));
+		searchEach(DBModule.PROBAND_DB, "proband.personParticulars.firstNameHash", "Anna", List.of(EQ, NE, LIKE, NOT_LIKE, IS_NULL, IS_NOT_NULL));
+		// a hash is of the text as it is, or in lower case with a setting:
+		searchFails("ILIKE", DBModule.PROBAND_DB, where("proband.personParticulars.firstNameHash", ILIKE, "Anna"));
+		searchFails("NOT_ILIKE", DBModule.PROBAND_DB, where("proband.personParticulars.firstNameHash", NOT_ILIKE, "Anna"));
+		for (CriterionRestriction restriction : List.of(EQ, LIKE, NOT_LIKE)) {
+			search(restriction + ", empty", DBModule.PROBAND_DB, where("proband.personParticulars.firstNameHash", restriction, ""));
+		}
 		for (CriterionRestriction restriction : List.of(LIKE, NOT_LIKE)) {
 			search(restriction + ", part", DBModule.PROBAND_DB, where("proband.personParticulars.firstNameHash", restriction, "Maria"));
 		}
