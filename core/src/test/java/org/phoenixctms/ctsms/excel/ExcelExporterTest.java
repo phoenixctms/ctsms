@@ -165,6 +165,19 @@ public class ExcelExporterTest {
 		}
 	}
 
+	/**
+	 * Archive::Zip (Spreadsheet::ParseXLSX of the bulk processor) cannot open files with zip64 entries.
+	 */
+	@Test
+	public void noZip64Entries() throws Exception {
+		TestWriter writer = new TestWriter();
+		addSheet(writer, "test", rows(1), null, HEAD_FORMAT, ROW_FORMAT);
+		writer.export();
+		byte[] file = writer.buffer.toByteArray();
+		Assert.assertEquals(new String(file, 0, 4, StandardCharsets.ISO_8859_1), "PK\u0003\u0004");
+		Assert.assertEquals(file[4], 20); // version needed to extract: 2.0, zip64 needs 4.5
+	}
+
 	@Test
 	public void temporaryFilesAreEncryptedAndDeleted() throws Exception {
 		TestWriter writer = new TestWriter() {
