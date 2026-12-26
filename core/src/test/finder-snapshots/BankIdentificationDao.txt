@@ -38,7 +38,7 @@ sql, executed 1x:
   select this_.{4 columns}
   from BANK_IDENTIFICATION this_
   where (this_.BANK_CODE_NUMBER ilike ?)
-  order by this_.BANK_NAME asc
+  order by this_.BANK_NAME asc, this_.ID asc
   limit ?
   -- '120%', 100
 
@@ -49,7 +49,7 @@ sql, executed 1x:
   select this_.{4 columns}
   from BANK_IDENTIFICATION this_
   where (this_.BIC ilike ?)
-  order by this_.BANK_NAME asc
+  order by this_.BANK_NAME asc, this_.ID asc
   limit ?
   -- 'bkau%', 100
 
@@ -60,7 +60,7 @@ sql, executed 1x:
   select this_.{4 columns}
   from BANK_IDENTIFICATION this_
   where (this_.BANK_NAME ilike ?)
-  order by this_.BANK_NAME asc
+  order by this_.BANK_NAME asc, this_.ID asc
   limit ?
   -- '%bank of%', 100
 
@@ -71,9 +71,31 @@ sql, executed 1x:
   select this_.{4 columns}
   from BANK_IDENTIFICATION this_
   where (this_.BANK_CODE_NUMBER ilike ? and this_.BANK_NAME ilike ?)
-  order by this_.BANK_NAME asc
+  order by this_.BANK_NAME asc, this_.ID asc
   limit ?
   -- '12%', '%bank%', 1
+
+== findBankIdentifications: same name
+count: 2
+BankIdentification in this order: 8271 8272
+sql, executed 1x:
+  select this_.{4 columns}
+  from BANK_IDENTIFICATION this_
+  where (this_.BANK_NAME ilike ?)
+  order by this_.BANK_NAME asc, this_.ID asc
+  limit ?
+  -- '%savings%', 100
+
+== findBankIdentifications: same name, limit 1
+count: 1
+BankIdentification in this order: 8271
+sql, executed 1x:
+  select this_.{4 columns}
+  from BANK_IDENTIFICATION this_
+  where (this_.BANK_NAME ilike ?)
+  order by this_.BANK_NAME asc, this_.ID asc
+  limit ?
+  -- '%savings%', 1
 
 == findBankNames: two banks with the same name
 count: 1

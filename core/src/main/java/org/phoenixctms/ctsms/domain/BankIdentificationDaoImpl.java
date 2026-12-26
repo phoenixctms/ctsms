@@ -84,6 +84,7 @@ public class BankIdentificationDaoImpl
 		org.hibernate.Criteria bankIdentificationCriteria = createBankIdentificationCriteria();
 		applyBankIdentificationCriterions(bankIdentificationCriteria, bankCodeNumberPrefix, bicPrefix, bankNameInfix);
 		bankIdentificationCriteria.addOrder(Order.asc("bankName"));
+		bankIdentificationCriteria.addOrder(Order.asc("id")); // same name
 		CriteriaUtil.applyLimit(limit, Settings.getIntNullable(SettingCodes.BANK_IDENTIFICATION_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, Bundle.SETTINGS,
 				DefaultSettings.BANK_IDENTIFICATION_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT), bankIdentificationCriteria);
 		return bankIdentificationCriteria.list();

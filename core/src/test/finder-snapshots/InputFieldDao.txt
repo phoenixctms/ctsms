@@ -115,16 +115,22 @@ sql, executed 1x:
   -- true, 'inquiry weight', 'inquiry weight', 'inquiry weight', 'inquiry weight', 'inquiry weight', 'inquiry weight'
 
 == findByL10nKeys: no keys
-count: 4
-InputField in any order: 2092 4026 613 7004
+count: 0
+in any order: 
 sql, executed 1x:
   select this_.{46 columns}
   from INPUT_FIELD this_
-  where this_.LOCALIZED=? and 1=1
+  where this_.LOCALIZED=? and 1=0
   -- true
 
 == findByL10nKeys: null
-error: NullPointerException
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{46 columns}
+  from INPUT_FIELD this_
+  where this_.LOCALIZED=? and 1=0
+  -- true
 
 == findByNameL10nKeyLocalized: name
 count: 1
@@ -218,7 +224,8 @@ sql, executed 1x:
   from ecrf_field
   where this_.ID=FIELD_FK) and this_.NAME_L10N_KEY ilike ?
   order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
-  -- '%local%'
+  limit ?
+  -- '%local%', 100
 
 == findUsedByEcrfFieldsSortedByName: empty infix
 count: 5
@@ -230,10 +237,12 @@ sql, executed 1x:
   from ecrf_field
   where this_.ID=FIELD_FK)
   order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  limit ?
+  -- 100
 
-== findUsedByEcrfFieldsSortedByName: limit 1, ignored
-count: 5
-InputField in this order: 2091 611 612 2092 613
+== findUsedByEcrfFieldsSortedByName: limit 1
+count: 1
+InputField in this order: 2091
 sql, executed 1x:
   select this_.{46 columns}
   from INPUT_FIELD this_
@@ -241,6 +250,8 @@ sql, executed 1x:
   from ecrf_field
   where this_.ID=FIELD_FK)
   order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  limit ?
+  -- 1
 
 == findUsedByEcrfFieldsSortedByName: used elsewhere
 count: 0
@@ -252,7 +263,8 @@ sql, executed 1x:
   from ecrf_field
   where this_.ID=FIELD_FK) and this_.NAME_L10N_KEY ilike ?
   order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
-  -- '%tag sex%'
+  limit ?
+  -- '%tag sex%', 100
 
 == findUsedByInquiriesSorted: all
 count: 6
@@ -275,7 +287,8 @@ sql, executed 1x:
   from INQUIRY
   where this_.ID=FIELD_FK) and this_.NAME_L10N_KEY ilike ?
   order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
-  -- '%smo%'
+  limit ?
+  -- '%smo%', 100
 
 == findUsedByInquiriesSortedByName: empty infix
 count: 6
@@ -287,10 +300,12 @@ sql, executed 1x:
   from INQUIRY
   where this_.ID=FIELD_FK)
   order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  limit ?
+  -- 100
 
-== findUsedByInquiriesSortedByName: limit 1, ignored
-count: 6
-InputField in this order: 611 612 7003 7002 7001 7004
+== findUsedByInquiriesSortedByName: limit 1
+count: 1
+InputField in this order: 611
 sql, executed 1x:
   select this_.{46 columns}
   from INPUT_FIELD this_
@@ -298,6 +313,8 @@ sql, executed 1x:
   from INQUIRY
   where this_.ID=FIELD_FK)
   order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  limit ?
+  -- 1
 
 == findUsedByInquiriesSortedByName: used elsewhere
 count: 0
@@ -309,7 +326,8 @@ sql, executed 1x:
   from INQUIRY
   where this_.ID=FIELD_FK) and this_.NAME_L10N_KEY ilike ?
   order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
-  -- '%tag sex%'
+  limit ?
+  -- '%tag sex%', 100
 
 == findUsedByListEntryTagsSorted: all
 count: 6
@@ -332,7 +350,8 @@ sql, executed 1x:
   from PROBAND_LIST_ENTRY_TAG
   where this_.ID=FIELD_FK) and this_.NAME_L10N_KEY ilike ?
   order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
-  -- '%sex%'
+  limit ?
+  -- '%sex%', 100
 
 == findUsedByListEntryTagsSortedByName: empty infix
 count: 6
@@ -344,10 +363,12 @@ sql, executed 1x:
   from PROBAND_LIST_ENTRY_TAG
   where this_.ID=FIELD_FK)
   order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  limit ?
+  -- 100
 
-== findUsedByListEntryTagsSortedByName: limit 1, ignored
-count: 6
-InputField in this order: 4023 4024 4021 4022 4025 4026
+== findUsedByListEntryTagsSortedByName: limit 1
+count: 1
+InputField in this order: 4023
 sql, executed 1x:
   select this_.{46 columns}
   from INPUT_FIELD this_
@@ -355,6 +376,8 @@ sql, executed 1x:
   from PROBAND_LIST_ENTRY_TAG
   where this_.ID=FIELD_FK)
   order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
+  limit ?
+  -- 1
 
 == findUsedByListEntryTagsSortedByName: used elsewhere
 count: 0
@@ -366,7 +389,8 @@ sql, executed 1x:
   from PROBAND_LIST_ENTRY_TAG
   where this_.ID=FIELD_FK) and this_.NAME_L10N_KEY ilike ?
   order by this_.LOCALIZED asc, this_.NAME_L10N_KEY asc
-  -- '%inquiry%'
+  limit ?
+  -- '%inquiry%', 100
 
 == getCountByCriteria: two criterions
 value: 2

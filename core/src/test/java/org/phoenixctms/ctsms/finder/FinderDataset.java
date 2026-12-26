@@ -1106,6 +1106,7 @@ final class FinderDataset {
 		insertFile(db, 5218, "DEPARTMENT_DOCUMENT", "department_fk", DEPARTMENT_B, "/", "h", USER_B, "active", true);
 		insertFile(db, 5221, "INVENTORY_DOCUMENT", "inventory_fk", INVENTORY_1, "/", "i", USER_A);
 		insertFile(db, 5222, "STAFF_DOCUMENT", "staff_fk", STAFF_1, "/zz/", "j", USER_A);
+		insertFile(db, 10003, "STAFF_DOCUMENT", "staff_fk", STAFF_2, "/a/", "n", USER_A);
 		insertFile(db, 5223, "COURSE_DOCUMENT", "course_fk", COURSE_1, "/", "k", USER_A);
 		insertFile(db, 5224, "PROBAND_DOCUMENT", "proband_fk", PROBAND_ANNA, "/", "l", USER_A);
 		insertFile(db, 5225, "MASS_MAIL_DOCUMENT", "mass_mail_fk", MASS_MAIL_1, "/", "m", USER_A);

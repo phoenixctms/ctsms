@@ -30,6 +30,8 @@ public class ECRFFieldDaoFinderTest extends FinderTestBase {
 	public void findByL10nKeys() throws Exception {
 		call("title and comment", () -> dao.findByL10nKeys(new TreeSet<String>(List.of("title 891", "comment 891"))));
 		call("field that is not localized", () -> dao.findByL10nKeys(new TreeSet<String>(List.of("title 892"))));
+		call("no keys", () -> dao.findByL10nKeys(new TreeSet<String>()));
+		call("null", () -> dao.findByL10nKeys(null));
 	}
 
 	@Test

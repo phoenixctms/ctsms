@@ -53,6 +53,15 @@ public class InquiryDaoImpl
 	private static final String UNIQUE_INQUIRY_NAME = "{0} - {1}. {2}";
 	private final static VOIDComparator VISIT_ID_COMPARATOR = new VOIDComparator<VisitOutVO>(false);
 
+	/**
+	 * In Excel with its value or date, or not in Excel with neither of them.
+	 */
+	private static Criterion getExcelCriterion(boolean excel) {
+		Criterion value = Restrictions.eq("excelValue", excel);
+		Criterion date = Restrictions.eq("excelDate", excel);
+		return excel ? Restrictions.or(value, date) : Restrictions.and(value, date);
+	}
+
 	private static void applySortOrders(org.hibernate.Criteria inquiryCriteria) {
 		if (inquiryCriteria != null) {
 			inquiryCriteria.addOrder(Order.asc("trial"));
@@ -174,8 +183,7 @@ public class InquiryDaoImpl
 			inquiryCriteria.add(Restrictions.eq("activeSignup", activeSignup.booleanValue()));
 		}
 		if (excel != null) {
-			inquiryCriteria.add(Restrictions.or(Restrictions.eq("excelValue", excel.booleanValue()),
-					Restrictions.eq("excelDate", excel.booleanValue())));
+			inquiryCriteria.add(getExcelCriterion(excel));
 		}
 		if (values != null) {
 			if (values) {
@@ -218,8 +226,7 @@ public class InquiryDaoImpl
 			inquiryCriteria.add(Restrictions.eq("activeSignup", activeSignup.booleanValue()));
 		}
 		if (excel != null) {
-			inquiryCriteria.add(Restrictions.or(Restrictions.eq("excelValue", excel.booleanValue()),
-					Restrictions.eq("excelDate", excel.booleanValue())));
+			inquiryCriteria.add(getExcelCriterion(excel));
 		}
 		if (probandId != null) {
 			inquiryCriteria.createCriteria("inquiryValues", CriteriaSpecification.INNER_JOIN).add(Restrictions.eq("proband.id", probandId.longValue()));

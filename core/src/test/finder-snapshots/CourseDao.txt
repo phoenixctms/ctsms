@@ -237,12 +237,12 @@ sql, executed 1x:
   -- 831, 837, 841, 842
 
 == findUpcoming: all
-count: 10
-Course in any order: 833 834 835 836 838 843 844 845 846 848
+count: 9
+Course in any order: 833 834 836 838 843 844 845 846 848
 sql, executed 1x:
   select this_.{29 columns}
   from COURSE this_
-  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or (this_.SELF_REGISTRATION>=? and this_.STOP>=?))
+  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or (this_.SELF_REGISTRATION=? and this_.STOP>=?))
   -- true, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, false, 2026-06-15 12:00:00.000
 
 == findUpcoming: department, category
@@ -251,22 +251,22 @@ Course in any order: 831 841
 sql, executed 1x:
   select this_.{29 columns}
   from COURSE this_
-  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or (this_.SELF_REGISTRATION>=? and this_.STOP>=?)) and this_.DEPARTMENT_FK=? and this_.CATEGORY_FK=?
+  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or (this_.SELF_REGISTRATION=? and this_.STOP>=?)) and this_.DEPARTMENT_FK=? and this_.CATEGORY_FK=?
   -- true, 2026-06-01 12:00:00.000, 2026-06-01 12:00:00.000, false, 2026-06-01 12:00:00.000, 101, 6003
 
 == findUpcoming: second page by name
 count: 2
-Course in this order: 835 836
-row count: 10
+Course in this order: 836 838
+row count: 9
 sql, executed 1x:
   select count(*) as y0_
   from COURSE this_
-  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or (this_.SELF_REGISTRATION>=? and this_.STOP>=?))
+  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or (this_.SELF_REGISTRATION=? and this_.STOP>=?))
   -- true, 2026-06-15 12:00:00.000, 2026-06-15 12:00:00.000, false, 2026-06-15 12:00:00.000
 sql, executed 1x:
   select this_.{29 columns}
   from COURSE this_
-  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or (this_.SELF_REGISTRATION>=? and this_.STOP>=?))
+  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or (this_.SELF_REGISTRATION=? and this_.STOP>=?))
   order by this_.NAME asc
   limit ?
   offset ?
@@ -278,7 +278,7 @@ in any order:
 sql, executed 1x:
   select this_.{29 columns}
   from COURSE this_
-  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or (this_.SELF_REGISTRATION>=? and this_.STOP>=?)) and this_.DEPARTMENT_FK=?
+  where ((this_.SELF_REGISTRATION=? and ((this_.PARTICIPATION_DEADLINE is null and this_.STOP>=?) or this_.PARTICIPATION_DEADLINE>=?)) or (this_.SELF_REGISTRATION=? and this_.STOP>=?)) and this_.DEPARTMENT_FK=?
   -- true, <now>, <now>, false, <now>, 102
 
 == findUpcomingByStaff: person who participates

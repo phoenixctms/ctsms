@@ -69,7 +69,7 @@ public class InputFieldDaoFinderTest extends FinderTestBase {
 		call("text preset, error message", () -> dao.findByL10nKeys(Set.of("preset text", "error message")));
 		call("key of a field that is not localized", () -> dao.findByL10nKeys(Set.of("inquiry weight")));
 		call("no keys", () -> dao.findByL10nKeys(Set.of()));
-		callFails("null", NullPointerException.class, () -> dao.findByL10nKeys(null));
+		call("null", () -> dao.findByL10nKeys(null));
 	}
 
 	// the filter by a translated name is in CriteriaUtilFinderTest
@@ -103,7 +103,7 @@ public class InputFieldDaoFinderTest extends FinderTestBase {
 	public void findUsedByEcrfFieldsSortedByName() throws Exception {
 		call("infix", () -> dao.findUsedByEcrfFieldsSorted("LOCAL", null));
 		call("empty infix", () -> dao.findUsedByEcrfFieldsSorted("", null));
-		call("limit 1, ignored", () -> dao.findUsedByEcrfFieldsSorted(null, 1));
+		call("limit 1", () -> dao.findUsedByEcrfFieldsSorted(null, 1));
 		call("used elsewhere", () -> dao.findUsedByEcrfFieldsSorted("tag sex", null));
 	}
 
@@ -116,7 +116,7 @@ public class InputFieldDaoFinderTest extends FinderTestBase {
 	public void findUsedByInquiriesSortedByName() throws Exception {
 		call("infix", () -> dao.findUsedByInquiriesSorted("smo", null));
 		call("empty infix", () -> dao.findUsedByInquiriesSorted("", null));
-		call("limit 1, ignored", () -> dao.findUsedByInquiriesSorted(null, 1));
+		call("limit 1", () -> dao.findUsedByInquiriesSorted(null, 1));
 		call("used elsewhere", () -> dao.findUsedByInquiriesSorted("tag sex", null));
 	}
 
@@ -129,7 +129,7 @@ public class InputFieldDaoFinderTest extends FinderTestBase {
 	public void findUsedByListEntryTagsSortedByName() throws Exception {
 		call("infix", () -> dao.findUsedByListEntryTagsSorted("SEX", null));
 		call("empty infix", () -> dao.findUsedByListEntryTagsSorted("", null));
-		call("limit 1, ignored", () -> dao.findUsedByListEntryTagsSorted(null, 1));
+		call("limit 1", () -> dao.findUsedByListEntryTagsSorted(null, 1));
 		call("used elsewhere", () -> dao.findUsedByListEntryTagsSorted("inquiry", null));
 	}
 

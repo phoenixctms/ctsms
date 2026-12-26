@@ -2592,6 +2592,26 @@ public class TrialServiceImpl
 		checkInquiryVisits(inquiryIn, trial, originalInquiry);
 	}
 
+	/**
+	 * The stratification randomization lists hold a selection set value of each stratification attribute of the trial.
+	 * Without the attribute, the list of a proband is not found any more (randomization, code break). An attribute that
+	 * got the flag after the lists were saved is in none of them, and removing it is what makes them found again. The
+	 * trial is locked by the callers, as when a list is saved.
+	 */
+	private void checkStratificationRandomizationListsExist(ProbandListEntryTag probandListEntryTag) throws ServiceException {
+		if (probandListEntryTag.isStratification()) {
+			Iterator<StratificationRandomizationList> listsIt = this.getStratificationRandomizationListDao().findByTrial(probandListEntryTag.getTrial().getId(), null).iterator();
+			while (listsIt.hasNext()) {
+				Iterator<InputFieldSelectionSetValue> valuesIt = listsIt.next().getSelectionSetValues().iterator();
+				while (valuesIt.hasNext()) {
+					if (probandListEntryTag.getField().equals(valuesIt.next().getField())) {
+						throw L10nUtil.initServiceException(ServiceExceptionCodes.PROBAND_LIST_ENTRY_TAG_STRATIFICATION_RANDOMIZATION_LISTS_EXIST);
+					}
+				}
+			}
+		}
+	}
+
 	private void checkUpdateProbandListEntryTagInput(ProbandListEntryTag originalProbandListEntryTag, ProbandListEntryTagInVO listTagIn, boolean checkDeferredConstraints)
 			throws ServiceException {
 		// lock the trial before the input field, in the same order as the collision finders (the bulk addUpdate methods hold the trial lock already):
@@ -2608,6 +2628,9 @@ public class TrialServiceImpl
 		InputField field = CheckIDUtil.checkInputFieldId(listTagIn.getFieldId(), this.getInputFieldDao());
 		ServiceUtil.lockInputFields(Arrays.asList(field, originalProbandListEntryTag.getField()), this.getInputFieldDao());
 		checkProbandListEntryTagInput(listTagIn, trial, field, checkDeferredConstraints);
+		if (!listTagIn.getStratification() || !field.equals(originalProbandListEntryTag.getField())) {
+			checkStratificationRandomizationListsExist(originalProbandListEntryTag);
+		}
 		if (!field.equals(originalProbandListEntryTag.getField())) {
 			if (this.getProbandListEntryTagValueDao().getCount(null, originalProbandListEntryTag.getId()) > 0) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.PROBAND_LIST_ENTRY_TAG_INPUT_FIELD_CHANGED);
@@ -4803,6 +4826,7 @@ public class TrialServiceImpl
 		this.getInputFieldDao().lock(probandListEntryTag.getField(), LockMode.PESSIMISTIC_WRITE);
 		probandListEntryTagDao.refresh(probandListEntryTag);
 		ServiceUtil.checkTrialLocked(trial);
+		checkStratificationRandomizationListsExist(probandListEntryTag);
 		ProbandListEntryTagOutVO result = probandListEntryTagDao.toProbandListEntryTagOutVO(probandListEntryTag);
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
 		InputField field = probandListEntryTag.getField();

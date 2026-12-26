@@ -350,7 +350,7 @@ public class CourseDaoImpl
 						Restrictions.eq("selfRegistration", true),
 						Restrictions.or(Restrictions.and(Restrictions.isNull("participationDeadline"), Restrictions.ge("stop", new Date(now.getTime()))),
 								Restrictions.ge("participationDeadline", now))),
-				Restrictions.and(Restrictions.ge("selfRegistration", false), Restrictions.ge("stop", new Date(now.getTime())))));
+				Restrictions.and(Restrictions.eq("selfRegistration", false), Restrictions.ge("stop", new Date(now.getTime())))));
 		if (departmentId != null) {
 			courseCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
 		}

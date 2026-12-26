@@ -539,6 +539,7 @@ public interface ServiceExceptionCodes {
 	public final static String PROBAND_LIST_ENTRY_TAG_RANDOMIZE_FIELD_NOT_SELECT_ONE = "proband_list_entry_tag_randomize_field_not_select_one";
 	public final static String PROBAND_LIST_ENTRY_TAG_RANDOMIZE_FIELD_NOT_SINGLE_LINE_TEXT = "proband_list_entry_tag_randomize_field_not_single_line_text";
 	public final static String PROBAND_LIST_ENTRY_TAG_STRATIFICATION_FIELD_NOT_UNIQUE = "proband_list_entry_tag_stratification_field_not_unique";
+	public final static String PROBAND_LIST_ENTRY_TAG_STRATIFICATION_RANDOMIZATION_LISTS_EXIST = "proband_list_entry_tag_stratification_randomization_lists_exist";
 	public final static String PROBAND_LIST_ENTRY_TAG_RANDOMIZE_NOT_UNIQUE = "proband_list_entry_tag_randomize_not_unique";
 	public final static String PROBAND_LIST_ENTRY_TAG_TRIAL_CHANGED = "proband_list_entry_tag_trial_changed";
 	public final static String PROBAND_LIST_ENTRY_TAG_INPUT_FIELD_CHANGED = "proband_list_entry_tag_input_field_changed";

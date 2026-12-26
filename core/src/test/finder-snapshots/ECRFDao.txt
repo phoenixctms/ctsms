@@ -28,7 +28,7 @@ sql, executed 1x:
   where ecrfStatusEntry_.LIST_ENTRY_FK=? and ecrfStatusEntry_.ECRF_FK=this_.ID and ((ecrfStatusEntry_.VISIT_FK is null and ecrfvisits1_.ID is null) or ecrfStatusEntry_.VISIT_FK=ecrfvisits1_.ID)))
   -- 1301, 321, 401, 1301
 sql, executed 1x:
-  select distinct this_.ID as y0_, ecrfvisits1_.ID as y1_, listentrys2_.REPEAT_INDEX as y2_, this_.NAME as y3_, ecrfvisits1_.TOKEN as y4_
+  select distinct this_.ID as y0_, ecrfvisits1_.ID as y1_, listentrys2_.REPEAT_INDEX as y2_, this_.NAME as y3_, this_.REVISION as y4_, this_.ID as y5_, ecrfvisits1_.TOKEN as y6_
   from ecrf this_
   left outer join ecrf_visit visits4_ on this_.ID=visits4_.ECRFS_FK
   left outer join VISIT ecrfvisits1_ on visits4_.VISITS_FK=ecrfvisits1_.ID
@@ -42,7 +42,7 @@ sql, executed 1x:
   where this_.ID=ECRFS_FK))) or exists (select ecrfStatusEntry_.ID as y0_
   from ecrf_status_entry ecrfStatusEntry_
   where ecrfStatusEntry_.LIST_ENTRY_FK=? and ecrfStatusEntry_.ECRF_FK=this_.ID and ((ecrfStatusEntry_.VISIT_FK is null and ecrfvisits1_.ID is null) or ecrfStatusEntry_.VISIT_FK=ecrfvisits1_.ID)))
-  order by this_.NAME asc, ecrfvisits1_.TOKEN asc, listentrys2_.REPEAT_INDEX asc
+  order by this_.NAME asc, this_.REVISION asc, this_.ID asc, ecrfvisits1_.TOKEN asc, listentrys2_.REPEAT_INDEX asc
   -- 1301, 321, 401, 1301
 sql, executed 4x:
   select ecrfimpl0_.{18 columns}
@@ -147,7 +147,7 @@ sql, executed 1x:
   where ecrfStatusEntry_.LIST_ENTRY_FK=? and ecrfStatusEntry_.ECRF_FK=this_.ID and ((ecrfStatusEntry_.VISIT_FK is null and ecrfvisits1_.ID is null) or ecrfStatusEntry_.VISIT_FK=ecrfvisits1_.ID)))
   -- 1304, 321, true, 1304
 sql, executed 1x:
-  select distinct this_.ID as y0_, ecrfvisits1_.ID as y1_, listentrys2_.REPEAT_INDEX as y2_, this_.NAME as y3_, ecrfvisits1_.TOKEN as y4_
+  select distinct this_.ID as y0_, ecrfvisits1_.ID as y1_, listentrys2_.REPEAT_INDEX as y2_, this_.NAME as y3_, this_.REVISION as y4_, this_.ID as y5_, ecrfvisits1_.TOKEN as y6_
   from ecrf this_
   left outer join ecrf_visit visits4_ on this_.ID=visits4_.ECRFS_FK
   left outer join VISIT ecrfvisits1_ on visits4_.VISITS_FK=ecrfvisits1_.ID
@@ -157,7 +157,7 @@ sql, executed 1x:
   where this_.ID=ECRFS_FK)) or exists (select ecrfStatusEntry_.ID as y0_
   from ecrf_status_entry ecrfStatusEntry_
   where ecrfStatusEntry_.LIST_ENTRY_FK=? and ecrfStatusEntry_.ECRF_FK=this_.ID and ((ecrfStatusEntry_.VISIT_FK is null and ecrfvisits1_.ID is null) or ecrfStatusEntry_.VISIT_FK=ecrfvisits1_.ID)))
-  order by this_.NAME asc, ecrfvisits1_.TOKEN asc, listentrys2_.REPEAT_INDEX asc
+  order by this_.NAME asc, this_.REVISION asc, this_.ID asc, ecrfvisits1_.TOKEN asc, listentrys2_.REPEAT_INDEX asc
   -- 1304, 321, true, 1304
 sql, executed 2x:
   select ecrfimpl0_.{18 columns}
@@ -456,6 +456,65 @@ sql, executed 2x:
   -- 2011
   -- 2012
 
+== findByListEntryActiveDoneValidatedReviewVerifiedSorted: same name, sorted
+count: 3
+in this order: (2106, null, null) (2105, 2013, null) (2107, null, null)
+sql, executed 1x:
+  select probandlis0_.{13 columns}
+  from PROBAND_LIST_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1307
+sql, executed 1x:
+  select probandlis0_.{11 columns}
+  from PROBAND_LIST_STATUS_ENTRY probandlis0_
+  where probandlis0_.ID=?
+  -- 1407
+sql, executed 1x:
+  select count(*) as y0_
+  from ecrf this_
+  left outer join ecrf_visit visits4_ on this_.ID=visits4_.ECRFS_FK
+  left outer join VISIT ecrfvisits1_ on visits4_.VISITS_FK=ecrfvisits1_.ID
+  left outer join ecrf_status_entry listentrys2_ on this_.ID=listentrys2_.ECRF_FK and ( (listentrys2_.LIST_ENTRY_FK=? and ((listentrys2_.VISIT_FK is null and ecrfvisits1_.ID is null) or listentrys2_.VISIT_FK=ecrfvisits1_.ID)) )
+  where ((this_.TRIAL_FK=? and (exists (select probandGroupEcrf_.ID as y0_
+  from ecrf probandGroupEcrf_
+  inner join ecrf_group groups3_ on probandGroupEcrf_.ID=groups3_.ECRFS_FK
+  inner join PROBAND_GROUP probandgro1_ on groups3_.GROUPS_FK=probandgro1_.ID
+  where probandGroupEcrf_.ID=this_.ID and probandgro1_.ID = ?) or not exists (select 1
+  from ecrf_group
+  where this_.ID=ECRFS_FK))) or exists (select ecrfStatusEntry_.ID as y0_
+  from ecrf_status_entry ecrfStatusEntry_
+  where ecrfStatusEntry_.LIST_ENTRY_FK=? and ecrfStatusEntry_.ECRF_FK=this_.ID and ((ecrfStatusEntry_.VISIT_FK is null and ecrfvisits1_.ID is null) or ecrfStatusEntry_.VISIT_FK=ecrfvisits1_.ID)))
+  -- 1307, 322, 404, 1307
+sql, executed 1x:
+  select distinct this_.ID as y0_, ecrfvisits1_.ID as y1_, listentrys2_.REPEAT_INDEX as y2_, this_.NAME as y3_, this_.REVISION as y4_, this_.ID as y5_, ecrfvisits1_.TOKEN as y6_
+  from ecrf this_
+  left outer join ecrf_visit visits4_ on this_.ID=visits4_.ECRFS_FK
+  left outer join VISIT ecrfvisits1_ on visits4_.VISITS_FK=ecrfvisits1_.ID
+  left outer join ecrf_status_entry listentrys2_ on this_.ID=listentrys2_.ECRF_FK and ( (listentrys2_.LIST_ENTRY_FK=? and ((listentrys2_.VISIT_FK is null and ecrfvisits1_.ID is null) or listentrys2_.VISIT_FK=ecrfvisits1_.ID)) )
+  where ((this_.TRIAL_FK=? and (exists (select probandGroupEcrf_.ID as y0_
+  from ecrf probandGroupEcrf_
+  inner join ecrf_group groups3_ on probandGroupEcrf_.ID=groups3_.ECRFS_FK
+  inner join PROBAND_GROUP probandgro1_ on groups3_.GROUPS_FK=probandgro1_.ID
+  where probandGroupEcrf_.ID=this_.ID and probandgro1_.ID = ?) or not exists (select 1
+  from ecrf_group
+  where this_.ID=ECRFS_FK))) or exists (select ecrfStatusEntry_.ID as y0_
+  from ecrf_status_entry ecrfStatusEntry_
+  where ecrfStatusEntry_.LIST_ENTRY_FK=? and ecrfStatusEntry_.ECRF_FK=this_.ID and ((ecrfStatusEntry_.VISIT_FK is null and ecrfvisits1_.ID is null) or ecrfStatusEntry_.VISIT_FK=ecrfvisits1_.ID)))
+  order by this_.NAME asc, this_.REVISION asc, this_.ID asc, ecrfvisits1_.TOKEN asc, listentrys2_.REPEAT_INDEX asc
+  -- 1307, 322, 404, 1307
+sql, executed 3x:
+  select ecrfimpl0_.{18 columns}
+  from ecrf ecrfimpl0_
+  where ecrfimpl0_.ID=?
+  -- 2106
+  -- 2105
+  -- 2107
+sql, executed 1x:
+  select visitimpl0_.{10 columns}
+  from VISIT visitimpl0_
+  where visitimpl0_.ID=?
+  -- 2013
+
 == findByListEntryActiveDoneValidatedReviewVerifiedSorted: status
 count: 2
 in this order: (2101, 2011, null) (2102, 2011, 1)
@@ -489,7 +548,7 @@ sql, executed 1x:
   where ecrfStatusEntry_.LIST_ENTRY_FK=? and ecrfStatusEntry_.ID=listentrys2_.ID and ecrfstatus1_.ID = ?)
   -- 1301, 321, 401, 1301, 1301, 2045
 sql, executed 1x:
-  select distinct this_.ID as y0_, ecrfvisits1_.ID as y1_, listentrys2_.REPEAT_INDEX as y2_, this_.NAME as y3_, ecrfvisits1_.TOKEN as y4_
+  select distinct this_.ID as y0_, ecrfvisits1_.ID as y1_, listentrys2_.REPEAT_INDEX as y2_, this_.NAME as y3_, this_.REVISION as y4_, this_.ID as y5_, ecrfvisits1_.TOKEN as y6_
   from ecrf this_
   left outer join ecrf_visit visits4_ on this_.ID=visits4_.ECRFS_FK
   left outer join VISIT ecrfvisits1_ on visits4_.VISITS_FK=ecrfvisits1_.ID
@@ -506,7 +565,7 @@ sql, executed 1x:
   from ecrf_status_entry ecrfStatusEntry_
   inner join ecrf_status_type ecrfstatus1_ on ecrfStatusEntry_.STATUS_FK=ecrfstatus1_.ID
   where ecrfStatusEntry_.LIST_ENTRY_FK=? and ecrfStatusEntry_.ID=listentrys2_.ID and ecrfstatus1_.ID = ?)
-  order by this_.NAME asc, ecrfvisits1_.TOKEN asc, listentrys2_.REPEAT_INDEX asc
+  order by this_.NAME asc, this_.REVISION asc, this_.ID asc, ecrfvisits1_.TOKEN asc, listentrys2_.REPEAT_INDEX asc
   -- 1301, 321, 401, 1301, 1301, 2045
 sql, executed 2x:
   select ecrfimpl0_.{18 columns}
@@ -553,7 +612,7 @@ sql, executed 1x:
   where ecrfStatusEntry_.LIST_ENTRY_FK=? and ecrfStatusEntry_.ID=listentrys2_.ID and ecrfstatus1_.VALUE_LOCKDOWN=?)
   -- 1301, 321, 401, 1301, 1301, true
 sql, executed 1x:
-  select distinct this_.ID as y0_, ecrfvisits1_.ID as y1_, listentrys2_.REPEAT_INDEX as y2_, this_.NAME as y3_, ecrfvisits1_.TOKEN as y4_
+  select distinct this_.ID as y0_, ecrfvisits1_.ID as y1_, listentrys2_.REPEAT_INDEX as y2_, this_.NAME as y3_, this_.REVISION as y4_, this_.ID as y5_, ecrfvisits1_.TOKEN as y6_
   from ecrf this_
   left outer join ecrf_visit visits4_ on this_.ID=visits4_.ECRFS_FK
   left outer join VISIT ecrfvisits1_ on visits4_.VISITS_FK=ecrfvisits1_.ID
@@ -570,7 +629,7 @@ sql, executed 1x:
   from ecrf_status_entry ecrfStatusEntry_
   inner join ecrf_status_type ecrfstatus1_ on ecrfStatusEntry_.STATUS_FK=ecrfstatus1_.ID
   where ecrfStatusEntry_.LIST_ENTRY_FK=? and ecrfStatusEntry_.ID=listentrys2_.ID and ecrfstatus1_.VALUE_LOCKDOWN=?)
-  order by this_.NAME asc, ecrfvisits1_.TOKEN asc, listentrys2_.REPEAT_INDEX asc
+  order by this_.NAME asc, this_.REVISION asc, this_.ID asc, ecrfvisits1_.TOKEN asc, listentrys2_.REPEAT_INDEX asc
   -- 1301, 321, 401, 1301, 1301, true
 sql, executed 1x:
   select ecrfimpl0_.{18 columns}
@@ -616,7 +675,7 @@ sql, executed 1x:
   where ecrfStatusEntry_.LIST_ENTRY_FK=? and ecrfStatusEntry_.ID=listentrys2_.ID and ecrfstatus1_.DONE=?)
   -- 1301, 321, 401, 1301, 1301, false
 sql, executed 1x:
-  select distinct this_.ID as y0_, ecrfvisits1_.ID as y1_, listentrys2_.REPEAT_INDEX as y2_, this_.NAME as y3_, ecrfvisits1_.TOKEN as y4_
+  select distinct this_.ID as y0_, ecrfvisits1_.ID as y1_, listentrys2_.REPEAT_INDEX as y2_, this_.NAME as y3_, this_.REVISION as y4_, this_.ID as y5_, ecrfvisits1_.TOKEN as y6_
   from ecrf this_
   left outer join ecrf_visit visits4_ on this_.ID=visits4_.ECRFS_FK
   left outer join VISIT ecrfvisits1_ on visits4_.VISITS_FK=ecrfvisits1_.ID
@@ -633,7 +692,7 @@ sql, executed 1x:
   from ecrf_status_entry ecrfStatusEntry_
   inner join ecrf_status_type ecrfstatus1_ on ecrfStatusEntry_.STATUS_FK=ecrfstatus1_.ID
   where ecrfStatusEntry_.LIST_ENTRY_FK=? and ecrfStatusEntry_.ID=listentrys2_.ID and ecrfstatus1_.DONE=?)
-  order by this_.NAME asc, ecrfvisits1_.TOKEN asc, listentrys2_.REPEAT_INDEX asc
+  order by this_.NAME asc, this_.REVISION asc, this_.ID asc, ecrfvisits1_.TOKEN asc, listentrys2_.REPEAT_INDEX asc
   -- 1301, 321, 401, 1301, 1301, false
 sql, executed 1x:
   select ecrfimpl0_.{18 columns}
@@ -679,7 +738,7 @@ sql, executed 1x:
   where ecrfStatusEntry_.LIST_ENTRY_FK=? and ecrfStatusEntry_.ID=listentrys2_.ID and ecrfstatus1_.VALIDATED=?)
   -- 1301, 321, 401, 1301, 1301, true
 sql, executed 1x:
-  select distinct this_.ID as y0_, ecrfvisits1_.ID as y1_, listentrys2_.REPEAT_INDEX as y2_, this_.NAME as y3_, ecrfvisits1_.TOKEN as y4_
+  select distinct this_.ID as y0_, ecrfvisits1_.ID as y1_, listentrys2_.REPEAT_INDEX as y2_, this_.NAME as y3_, this_.REVISION as y4_, this_.ID as y5_, ecrfvisits1_.TOKEN as y6_
   from ecrf this_
   left outer join ecrf_visit visits4_ on this_.ID=visits4_.ECRFS_FK
   left outer join VISIT ecrfvisits1_ on visits4_.VISITS_FK=ecrfvisits1_.ID
@@ -696,7 +755,7 @@ sql, executed 1x:
   from ecrf_status_entry ecrfStatusEntry_
   inner join ecrf_status_type ecrfstatus1_ on ecrfStatusEntry_.STATUS_FK=ecrfstatus1_.ID
   where ecrfStatusEntry_.LIST_ENTRY_FK=? and ecrfStatusEntry_.ID=listentrys2_.ID and ecrfstatus1_.VALIDATED=?)
-  order by this_.NAME asc, ecrfvisits1_.TOKEN asc, listentrys2_.REPEAT_INDEX asc
+  order by this_.NAME asc, this_.REVISION asc, this_.ID asc, ecrfvisits1_.TOKEN asc, listentrys2_.REPEAT_INDEX asc
   -- 1301, 321, 401, 1301, 1301, true
 sql, executed 3x:
   select ecrfimpl0_.{18 columns}
@@ -744,7 +803,7 @@ sql, executed 1x:
   where ecrfStatusEntry_.LIST_ENTRY_FK=? and ecrfStatusEntry_.ID=listentrys2_.ID and ecrfstatus1_.REVIEW=?)
   -- 1301, 321, 401, 1301, 1301, false
 sql, executed 1x:
-  select distinct this_.ID as y0_, ecrfvisits1_.ID as y1_, listentrys2_.REPEAT_INDEX as y2_, this_.NAME as y3_, ecrfvisits1_.TOKEN as y4_
+  select distinct this_.ID as y0_, ecrfvisits1_.ID as y1_, listentrys2_.REPEAT_INDEX as y2_, this_.NAME as y3_, this_.REVISION as y4_, this_.ID as y5_, ecrfvisits1_.TOKEN as y6_
   from ecrf this_
   left outer join ecrf_visit visits4_ on this_.ID=visits4_.ECRFS_FK
   left outer join VISIT ecrfvisits1_ on visits4_.VISITS_FK=ecrfvisits1_.ID
@@ -761,7 +820,7 @@ sql, executed 1x:
   from ecrf_status_entry ecrfStatusEntry_
   inner join ecrf_status_type ecrfstatus1_ on ecrfStatusEntry_.STATUS_FK=ecrfstatus1_.ID
   where ecrfStatusEntry_.LIST_ENTRY_FK=? and ecrfStatusEntry_.ID=listentrys2_.ID and ecrfstatus1_.REVIEW=?)
-  order by this_.NAME asc, ecrfvisits1_.TOKEN asc, listentrys2_.REPEAT_INDEX asc
+  order by this_.NAME asc, this_.REVISION asc, this_.ID asc, ecrfvisits1_.TOKEN asc, listentrys2_.REPEAT_INDEX asc
   -- 1301, 321, 401, 1301, 1301, false
 sql, executed 2x:
   select ecrfimpl0_.{18 columns}
@@ -808,7 +867,7 @@ sql, executed 1x:
   where ecrfStatusEntry_.LIST_ENTRY_FK=? and ecrfStatusEntry_.ID=listentrys2_.ID and ecrfstatus1_.VERIFIED=?)
   -- 1301, 321, 401, 1301, 1301, true
 sql, executed 1x:
-  select distinct this_.ID as y0_, ecrfvisits1_.ID as y1_, listentrys2_.REPEAT_INDEX as y2_, this_.NAME as y3_, ecrfvisits1_.TOKEN as y4_
+  select distinct this_.ID as y0_, ecrfvisits1_.ID as y1_, listentrys2_.REPEAT_INDEX as y2_, this_.NAME as y3_, this_.REVISION as y4_, this_.ID as y5_, ecrfvisits1_.TOKEN as y6_
   from ecrf this_
   left outer join ecrf_visit visits4_ on this_.ID=visits4_.ECRFS_FK
   left outer join VISIT ecrfvisits1_ on visits4_.VISITS_FK=ecrfvisits1_.ID
@@ -825,7 +884,7 @@ sql, executed 1x:
   from ecrf_status_entry ecrfStatusEntry_
   inner join ecrf_status_type ecrfstatus1_ on ecrfStatusEntry_.STATUS_FK=ecrfstatus1_.ID
   where ecrfStatusEntry_.LIST_ENTRY_FK=? and ecrfStatusEntry_.ID=listentrys2_.ID and ecrfstatus1_.VERIFIED=?)
-  order by this_.NAME asc, ecrfvisits1_.TOKEN asc, listentrys2_.REPEAT_INDEX asc
+  order by this_.NAME asc, this_.REVISION asc, this_.ID asc, ecrfvisits1_.TOKEN asc, listentrys2_.REPEAT_INDEX asc
   -- 1301, 321, 401, 1301, 1301, true
 sql, executed 2x:
   select ecrfimpl0_.{18 columns}
@@ -891,10 +950,10 @@ sql, executed 1x:
   where this_.TRIAL_FK=?
   -- 321
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.NAME as y1_
+  select distinct this_.ID as y0_, this_.NAME as y1_, this_.REVISION as y2_, this_.ID as y3_
   from ecrf this_
   where this_.TRIAL_FK=?
-  order by this_.NAME asc
+  order by this_.NAME asc, this_.REVISION asc, this_.ID asc
   -- 321
 sql, executed 5x:
   select ecrfimpl0_.{18 columns}
@@ -916,10 +975,10 @@ sql, executed 1x:
   where this_.TRIAL_FK=? and this_.ACTIVE=?
   -- 321, true
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.NAME as y1_
+  select distinct this_.ID as y0_, this_.NAME as y1_, this_.REVISION as y2_, this_.ID as y3_
   from ecrf this_
   where this_.TRIAL_FK=? and this_.ACTIVE=?
-  order by this_.NAME asc
+  order by this_.NAME asc, this_.REVISION asc, this_.ID asc
   limit ?
   offset ?
   -- 321, true, 2, 1
@@ -929,6 +988,51 @@ sql, executed 2x:
   where ecrfimpl0_.ID=?
   -- 2102
   -- 2104
+
+== findByTrialActiveSorted: trial, same name, sorted
+count: 3
+ECRF in this order: 2106 2105 2107
+sql, executed 1x:
+  select count(distinct this_.ID) as y0_
+  from ecrf this_
+  where this_.TRIAL_FK=?
+  -- 322
+sql, executed 1x:
+  select distinct this_.ID as y0_, this_.NAME as y1_, this_.REVISION as y2_, this_.ID as y3_
+  from ecrf this_
+  where this_.TRIAL_FK=?
+  order by this_.NAME asc, this_.REVISION asc, this_.ID asc
+  -- 322
+sql, executed 3x:
+  select ecrfimpl0_.{18 columns}
+  from ecrf ecrfimpl0_
+  where ecrfimpl0_.ID=?
+  -- 2106
+  -- 2105
+  -- 2107
+
+== findByTrialActiveSorted: trial, same name, second page, sorted
+count: 1
+ECRF in this order: 2105
+row count: 3
+sql, executed 1x:
+  select count(distinct this_.ID) as y0_
+  from ecrf this_
+  where this_.TRIAL_FK=?
+  -- 322
+sql, executed 1x:
+  select distinct this_.ID as y0_, this_.NAME as y1_, this_.REVISION as y2_, this_.ID as y3_
+  from ecrf this_
+  where this_.TRIAL_FK=?
+  order by this_.NAME asc, this_.REVISION asc, this_.ID asc
+  limit ?
+  offset ?
+  -- 322, 1, 1
+sql, executed 1x:
+  select ecrfimpl0_.{18 columns}
+  from ecrf ecrfimpl0_
+  where ecrfimpl0_.ID=?
+  -- 2105
 
 == findByTrialActiveSorted: trial, filtered by visit
 count: 1
@@ -985,12 +1089,12 @@ sql, executed 1x:
   where this_.TRIAL_FK=? and (probandgro1_.ID=? or probandgro1_.ID is null)
   -- 321, 401
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.NAME as y1_
+  select distinct this_.ID as y0_, this_.NAME as y1_, this_.REVISION as y2_, this_.ID as y3_
   from ecrf this_
   left outer join ecrf_group groups3_ on this_.ID=groups3_.ECRFS_FK
   left outer join PROBAND_GROUP probandgro1_ on groups3_.GROUPS_FK=probandgro1_.ID
   where this_.TRIAL_FK=? and (probandgro1_.ID=? or probandgro1_.ID is null)
-  order by this_.NAME asc
+  order by this_.NAME asc, this_.REVISION asc, this_.ID asc
   -- 321, 401
 sql, executed 4x:
   select ecrfimpl0_.{18 columns}
@@ -1013,12 +1117,12 @@ sql, executed 1x:
   where this_.TRIAL_FK=? and (visits0x1_.ID=? or visits0x1_.ID is null) and this_.ACTIVE=?
   -- 321, 2011, true
 sql, executed 1x:
-  select distinct this_.ID as y0_, this_.NAME as y1_
+  select distinct this_.ID as y0_, this_.NAME as y1_, this_.REVISION as y2_, this_.ID as y3_
   from ecrf this_
   left outer join ecrf_visit visits3_ on this_.ID=visits3_.ECRFS_FK
   left outer join VISIT visits0x1_ on visits3_.VISITS_FK=visits0x1_.ID
   where this_.TRIAL_FK=? and (visits0x1_.ID=? or visits0x1_.ID is null) and this_.ACTIVE=?
-  order by this_.NAME asc
+  order by this_.NAME asc, this_.REVISION asc, this_.ID asc
   limit ?
   -- 321, 2011, true, 2
 sql, executed 2x:
@@ -1027,6 +1131,29 @@ sql, executed 2x:
   where ecrfimpl0_.ID=?
   -- 2101
   -- 2102
+
+== findByTrialGroupVisitActiveSorted: trial, same name, first page, sorted
+count: 2
+ECRF in this order: 2106 2105
+row count: 3
+sql, executed 1x:
+  select count(distinct this_.ID) as y0_
+  from ecrf this_
+  where this_.TRIAL_FK=?
+  -- 322
+sql, executed 1x:
+  select distinct this_.ID as y0_, this_.NAME as y1_, this_.REVISION as y2_, this_.ID as y3_
+  from ecrf this_
+  where this_.TRIAL_FK=?
+  order by this_.NAME asc, this_.REVISION asc, this_.ID asc
+  limit ?
+  -- 322, 2
+sql, executed 2x:
+  select ecrfimpl0_.{18 columns}
+  from ecrf ecrfimpl0_
+  where ecrfimpl0_.ID=?
+  -- 2106
+  -- 2105
 
 == findByTrialGroupVisitActiveSorted: group, visit, by id
 count: 3

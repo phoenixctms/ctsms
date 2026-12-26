@@ -223,9 +223,12 @@ public final class CriteriaUtil {
 	}
 
 	/**
-	 * Any of the properties holds one of the keys (IN lists chunked).
+	 * Any of the properties holds one of the keys (IN lists chunked). Never true without keys, an empty disjunction would be no condition.
 	 */
 	public static org.hibernate.criterion.Criterion getL10nKeysInCriterion(Collection<String> keys, String... propertyPaths) {
+		if (keys == null || keys.isEmpty()) {
+			return Restrictions.sqlRestriction("1=0");
+		}
 		ArrayList<String> keyList = new ArrayList<String>(keys);
 		Junction junction = Restrictions.disjunction();
 		for (int i = 0; i < keyList.size(); i += L10N_FILTER_IN_CHUNK_SIZE) {
@@ -1489,7 +1492,10 @@ public final class CriteriaUtil {
 		return null;
 	}
 
-	public static List listDistinctRootPSFVO(SubCriteriaMap criteriaMap, PSFVO psf, Object dao, String... distinctProjections) throws Exception {
+	/**
+	 * The distinct root entities, sorted by the sort field of the psf, then ascending by the further sort fields. These are not applied without a psf.
+	 */
+	public static List listDistinctRootPSFVO(SubCriteriaMap criteriaMap, PSFVO psf, Object dao, String... furtherSortFields) throws Exception {
 		Criteria criteria;
 		if (dao != null && criteriaMap != null && criteriaMap.getEntity() != null && (criteria = criteriaMap.getCriteria()) != null) {
 			if (psf != null) {
@@ -1548,12 +1554,13 @@ public final class CriteriaUtil {
 					projectionList.add(Projections.property(sortFieldAssociationPath.getFullQualifiedPropertyName()));
 					cast = true;
 				}
-				if (distinctProjections != null && distinctProjections.length > 0) {
-					for (int i = 0; i < distinctProjections.length; i++) {
-						AssociationPath distinctProjectionAssociationPath = new AssociationPath(distinctProjections[i]);
-						projectioncriteria = getProjectionCriteria(criteriaMap, distinctProjectionAssociationPath);
+				if (furtherSortFields != null && furtherSortFields.length > 0) {
+					for (int i = 0; i < furtherSortFields.length; i++) {
+						AssociationPath furtherSortFieldAssociationPath = new AssociationPath(furtherSortFields[i]);
+						projectioncriteria = getProjectionCriteria(criteriaMap, furtherSortFieldAssociationPath);
 						if (projectioncriteria != null) {
-							projectionList.add(Projections.property(distinctProjectionAssociationPath.getFullQualifiedPropertyName()));
+							projectioncriteria.addOrder(Order.asc(furtherSortFieldAssociationPath.getPropertyName()));
+							projectionList.add(Projections.property(furtherSortFieldAssociationPath.getFullQualifiedPropertyName()));
 							cast = true;
 						}
 					}

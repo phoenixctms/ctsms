@@ -22,6 +22,8 @@ public class BankIdentificationDaoFinderTest extends FinderTestBase {
 		call("BIC", () -> dao.findBankIdentifications(null, "bkau", "", null));
 		call("name", () -> dao.findBankIdentifications(null, null, "BANK OF", null));
 		call("bank code number, name, limit 1", () -> dao.findBankIdentifications("12", null, "bank", 1));
+		call("same name", () -> dao.findBankIdentifications(null, null, "savings", null));
+		call("same name, limit 1", () -> dao.findBankIdentifications(null, null, "savings", 1));
 	}
 
 	@Test

@@ -17,6 +17,7 @@ import java.util.Set;
 import org.hibernate.Criteria;
 import org.hibernate.Hibernate;
 import org.hibernate.criterion.CriteriaSpecification;
+import org.hibernate.criterion.Criterion;
 import org.hibernate.criterion.DetachedCriteria;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.ProjectionList;
@@ -70,6 +71,18 @@ public class ProbandListEntryDaoImpl
 				Restrictions.and(
 						Restrictions.eq("randomizationTrial.randomizationLocked", true),
 						Restrictions.eq("randomized", true))));
+	}
+
+	/**
+	 * The list entry has no value of the randomization attribute that meets the condition, whatever other attributes it has values of.
+	 */
+	private static Criterion getNoRandomizeTagValueCriterion(org.hibernate.Criteria listEntryCriteria, Criterion valueCriterion) {
+		DetachedCriteria subQuery = DetachedCriteria.forClass(ProbandListEntryTagValueImpl.class, "randomizeTagValue"); // IMPL!!!!
+		subQuery.setProjection(Projections.id());
+		subQuery.add(Restrictions.eqProperty("listEntry.id", listEntryCriteria.getAlias() + ".id"));
+		subQuery.createCriteria("tag", "randomizeTag", CriteriaSpecification.INNER_JOIN).add(Restrictions.eq("randomize", true));
+		subQuery.createCriteria("value", "randomizeInputFieldValue", CriteriaSpecification.INNER_JOIN).add(valueCriterion);
+		return Subqueries.notExists(subQuery);
 	}
 
 	private org.hibernate.Criteria createListEntryCriteria() {
@@ -377,9 +390,7 @@ public class ProbandListEntryDaoImpl
 			tagValuesCriteria.createCriteria("value", CriteriaSpecification.INNER_JOIN).createCriteria("selectionValues", CriteriaSpecification.INNER_JOIN)
 					.add(Restrictions.idEq(randomizeSelectionSetValueId.longValue()));
 		} else {
-			org.hibernate.Criteria tagValuesCriteria = listEntryCriteria.createCriteria("tagValues", CriteriaSpecification.LEFT_JOIN);
-			tagValuesCriteria.createCriteria("tag", CriteriaSpecification.LEFT_JOIN).add(Restrictions.or(Restrictions.isNull("randomize"), Restrictions.eq("randomize", true)));
-			tagValuesCriteria.createCriteria("value", CriteriaSpecification.LEFT_JOIN).add(Restrictions.isEmpty("selectionValues"));
+			listEntryCriteria.add(getNoRandomizeTagValueCriterion(listEntryCriteria, Restrictions.isNotEmpty("selectionValues")));
 		}
 		if (excludeId != null) {
 			listEntryCriteria.add(Restrictions.ne("id", excludeId.longValue()));
@@ -416,10 +427,8 @@ public class ProbandListEntryDaoImpl
 				tagValuesCriteria.createCriteria("value", CriteriaSpecification.INNER_JOIN)
 						.add(Restrictions.not(Restrictions.or(Restrictions.isNull("stringValue"), Restrictions.eq("stringValue", ""))));
 			} else {
-				org.hibernate.Criteria tagValuesCriteria = listEntryCriteria.createCriteria("tagValues", CriteriaSpecification.LEFT_JOIN);
-				tagValuesCriteria.createCriteria("tag", CriteriaSpecification.LEFT_JOIN).add(Restrictions.or(Restrictions.isNull("randomize"), Restrictions.eq("randomize", true)));
-				tagValuesCriteria.createCriteria("value", CriteriaSpecification.LEFT_JOIN)
-						.add(Restrictions.or(Restrictions.isNull("stringValue"), Restrictions.eq("stringValue", "")));
+				listEntryCriteria.add(getNoRandomizeTagValueCriterion(listEntryCriteria,
+						Restrictions.not(Restrictions.or(Restrictions.isNull("stringValue"), Restrictions.eq("stringValue", "")))));
 			}
 		}
 		if (excludeId != null) {

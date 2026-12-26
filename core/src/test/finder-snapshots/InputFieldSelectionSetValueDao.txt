@@ -122,16 +122,22 @@ sql, executed 1x:
   -- true, 'other', 'other', 'other'
 
 == findByL10nKeys: no keys
-count: 2
-InputFieldSelectionSetValue in any order: 7016 7017
+count: 0
+in any order: 
 sql, executed 1x:
   select this_.{15 columns}
   from INPUT_FIELD_SELECTION_SET_VALUE this_
-  where this_.LOCALIZED=? and 1=1
+  where this_.LOCALIZED=? and 1=0
   -- true
 
 == findByL10nKeys: null
-error: NullPointerException
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{15 columns}
+  from INPUT_FIELD_SELECTION_SET_VALUE this_
+  where this_.LOCALIZED=? and 1=0
+  -- true
 
 == findByStrokesId: strokes
 count: 1

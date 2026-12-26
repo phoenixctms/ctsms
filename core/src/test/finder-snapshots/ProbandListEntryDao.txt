@@ -732,33 +732,35 @@ sql, executed 1x:
   -- false, true, true, 401, 1301, true, 4031, 4033
 
 == getTrialRandomizeSelectStratificationTagValuesCount: no value
-value: 5
+value: 7
 sql, executed 1x:
   select count(distinct this_.ID) as y0_
   from PROBAND_LIST_ENTRY this_
   inner join PROBAND randomizat1_ on this_.PROBAND_FK=randomizat1_.ID
-  left outer join PROBAND_LIST_ENTRY_TAG_VALUE probandlis3_ on this_.ID=probandlis3_.LIST_ENTRY_FK
-  left outer join PROBAND_LIST_ENTRY_TAG probandlis4_ on probandlis3_.TAG_FK=probandlis4_.ID
-  left outer join INPUT_FIELD_VALUE inputfield5_ on probandlis3_.VALUE_FK=inputfield5_.ID
   inner join TRIAL randomizat2_ on this_.TRIAL_FK=randomizat2_.ID
-  where (randomizat1_.DEFERRED_DELETE=? or (randomizat2_.RANDOMIZATION_LOCKED=? and this_.RANDOMIZED=?)) and (probandlis4_.RANDOMIZE is null or probandlis4_.RANDOMIZE=?) and not exists (select 1
+  where (randomizat1_.DEFERRED_DELETE=? or (randomizat2_.RANDOMIZATION_LOCKED=? and this_.RANDOMIZED=?)) and not exists (select randomizeTagValue_.ID as y0_
+  from PROBAND_LIST_ENTRY_TAG_VALUE randomizeTagValue_
+  inner join PROBAND_LIST_ENTRY_TAG randomizet1_ on randomizeTagValue_.TAG_FK=randomizet1_.ID
+  inner join INPUT_FIELD_VALUE randomizei2_ on randomizeTagValue_.VALUE_FK=randomizei2_.ID
+  where randomizeTagValue_.LIST_ENTRY_FK=this_.ID and randomizet1_.RANDOMIZE=? and exists (select 1
   from input_field_value_selection
-  where inputfield5_.ID=INPUT_FIELD_VALUES_FK)
+  where randomizei2_.ID=INPUT_FIELD_VALUES_FK))
   -- false, true, true, true
 
 == getTrialRandomizeSelectStratificationTagValuesCount: trial, no value
-value: 2
+value: 4
 sql, executed 1x:
   select count(distinct this_.ID) as y0_
   from PROBAND_LIST_ENTRY this_
   inner join PROBAND randomizat1_ on this_.PROBAND_FK=randomizat1_.ID
-  left outer join PROBAND_LIST_ENTRY_TAG_VALUE probandlis3_ on this_.ID=probandlis3_.LIST_ENTRY_FK
-  left outer join PROBAND_LIST_ENTRY_TAG probandlis4_ on probandlis3_.TAG_FK=probandlis4_.ID
-  left outer join INPUT_FIELD_VALUE inputfield5_ on probandlis3_.VALUE_FK=inputfield5_.ID
   inner join TRIAL randomizat2_ on this_.TRIAL_FK=randomizat2_.ID
-  where (randomizat1_.DEFERRED_DELETE=? or (randomizat2_.RANDOMIZATION_LOCKED=? and this_.RANDOMIZED=?)) and this_.TRIAL_FK=? and (probandlis4_.RANDOMIZE is null or probandlis4_.RANDOMIZE=?) and not exists (select 1
+  where (randomizat1_.DEFERRED_DELETE=? or (randomizat2_.RANDOMIZATION_LOCKED=? and this_.RANDOMIZED=?)) and this_.TRIAL_FK=? and not exists (select randomizeTagValue_.ID as y0_
+  from PROBAND_LIST_ENTRY_TAG_VALUE randomizeTagValue_
+  inner join PROBAND_LIST_ENTRY_TAG randomizet1_ on randomizeTagValue_.TAG_FK=randomizet1_.ID
+  inner join INPUT_FIELD_VALUE randomizei2_ on randomizeTagValue_.VALUE_FK=randomizei2_.ID
+  where randomizeTagValue_.LIST_ENTRY_FK=this_.ID and randomizet1_.RANDOMIZE=? and exists (select 1
   from input_field_value_selection
-  where inputfield5_.ID=INPUT_FIELD_VALUES_FK)
+  where randomizei2_.ID=INPUT_FIELD_VALUES_FK))
   -- false, true, true, 321, true
 
 == getTrialRandomizeSelectStratificationTagValuesCount: value, not of the entry to delete
@@ -864,15 +866,16 @@ sql, executed 1x:
   select distinct this_.ID as y0_
   from PROBAND_LIST_ENTRY this_
   inner join PROBAND randomizat1_ on this_.PROBAND_FK=randomizat1_.ID
-  left outer join PROBAND_LIST_ENTRY_TAG_VALUE probandlis3_ on this_.ID=probandlis3_.LIST_ENTRY_FK
-  left outer join PROBAND_LIST_ENTRY_TAG probandlis4_ on probandlis3_.TAG_FK=probandlis4_.ID
-  left outer join INPUT_FIELD_VALUE inputfield5_ on probandlis3_.VALUE_FK=inputfield5_.ID
   inner join TRIAL randomizat2_ on this_.TRIAL_FK=randomizat2_.ID
-  where (randomizat1_.DEFERRED_DELETE=? or (randomizat2_.RANDOMIZATION_LOCKED=? and this_.RANDOMIZED=?)) and this_.TRIAL_FK=? and (probandlis4_.RANDOMIZE is null or probandlis4_.RANDOMIZE=?) and not exists (select 1
+  where (randomizat1_.DEFERRED_DELETE=? or (randomizat2_.RANDOMIZATION_LOCKED=? and this_.RANDOMIZED=?)) and this_.TRIAL_FK=? and not exists (select randomizeTagValue_.ID as y0_
+  from PROBAND_LIST_ENTRY_TAG_VALUE randomizeTagValue_
+  inner join PROBAND_LIST_ENTRY_TAG randomizet1_ on randomizeTagValue_.TAG_FK=randomizet1_.ID
+  inner join INPUT_FIELD_VALUE randomizei2_ on randomizeTagValue_.VALUE_FK=randomizei2_.ID
+  where randomizeTagValue_.LIST_ENTRY_FK=this_.ID and randomizet1_.RANDOMIZE=? and exists (select 1
   from input_field_value_selection
-  where inputfield5_.ID=INPUT_FIELD_VALUES_FK)
+  where randomizei2_.ID=INPUT_FIELD_VALUES_FK))
   -- false, true, true, 321, true
-sql, executed 2x:
+sql, executed 4x:
   select this_.ID as y0_, count(*)
   from PROBAND_LIST_ENTRY this_
   inner join PROBAND_LIST_ENTRY_TAG_VALUE probandlis1_ on this_.ID=probandlis1_.LIST_ENTRY_FK
@@ -883,6 +886,8 @@ sql, executed 2x:
   where this_.ID = ? and probandlis2_.STRATIFICATION=? and inputfield4_.ID in (?)
   group by this_.id having count(*) = 1
   -- 1302, true, 4032
+  -- 1303, true, 4032
+  -- 1304, true, 4032
   -- 1306, true, 4032
 
 == getTrialRandomizeTextStratificationTagValuesCount: all
@@ -914,11 +919,12 @@ sql, executed 1x:
   select count(distinct this_.ID) as y0_
   from PROBAND_LIST_ENTRY this_
   inner join PROBAND randomizat1_ on this_.PROBAND_FK=randomizat1_.ID
-  left outer join PROBAND_LIST_ENTRY_TAG_VALUE probandlis3_ on this_.ID=probandlis3_.LIST_ENTRY_FK
-  left outer join PROBAND_LIST_ENTRY_TAG probandlis4_ on probandlis3_.TAG_FK=probandlis4_.ID
-  left outer join INPUT_FIELD_VALUE inputfield5_ on probandlis3_.VALUE_FK=inputfield5_.ID
   inner join TRIAL randomizat2_ on this_.TRIAL_FK=randomizat2_.ID
-  where (randomizat1_.DEFERRED_DELETE=? or (randomizat2_.RANDOMIZATION_LOCKED=? and this_.RANDOMIZED=?)) and this_.TRIAL_FK=? and (probandlis4_.RANDOMIZE is null or probandlis4_.RANDOMIZE=?) and (inputfield5_.STRING_VALUE is null or inputfield5_.STRING_VALUE=?)
+  where (randomizat1_.DEFERRED_DELETE=? or (randomizat2_.RANDOMIZATION_LOCKED=? and this_.RANDOMIZED=?)) and this_.TRIAL_FK=? and not exists (select randomizeTagValue_.ID as y0_
+  from PROBAND_LIST_ENTRY_TAG_VALUE randomizeTagValue_
+  inner join PROBAND_LIST_ENTRY_TAG randomizet1_ on randomizeTagValue_.TAG_FK=randomizet1_.ID
+  inner join INPUT_FIELD_VALUE randomizei2_ on randomizeTagValue_.VALUE_FK=randomizei2_.ID
+  where randomizeTagValue_.LIST_ENTRY_FK=this_.ID and randomizet1_.RANDOMIZE=? and not (randomizei2_.STRING_VALUE is null or randomizei2_.STRING_VALUE=?))
   -- false, true, true, 322, true, ''
 
 == getTrialRandomizeTextStratificationTagValuesCount: with text, exclude

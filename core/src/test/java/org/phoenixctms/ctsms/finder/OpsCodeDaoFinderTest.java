@@ -25,6 +25,8 @@ public class OpsCodeDaoFinderTest extends FinderTestBase {
 		call("first code", () -> dao.findOpsCodes("5-470.1", null));
 		call("part of a code", () -> dao.findOpsCodes("5-470", null));
 		call("text, limit 1", () -> dao.findOpsCodes("append", 1));
+		call("same text", () -> dao.findOpsCodes("gastro", null));
+		call("same text, limit 1", () -> dao.findOpsCodes("gastro", 1));
 	}
 
 	@Test
