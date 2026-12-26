@@ -735,7 +735,7 @@ public class ProbandDaoImpl
 	}
 
 	@Override
-	protected Collection<Staff> handleFindByPhysician(Long staffId, PSFVO psf) throws Exception {
+	protected Collection<Proband> handleFindByPhysician(Long staffId, PSFVO psf) throws Exception {
 		org.hibernate.Criteria probandCriteria = createProbandCriteria(null);
 		SubCriteriaMap criteriaMap = new SubCriteriaMap(Proband.class, probandCriteria);
 		if (staffId != null) {
