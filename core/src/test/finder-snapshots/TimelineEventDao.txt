@@ -360,7 +360,7 @@ sql, executed 1x:
 count: 5
 TimelineEvent in any order: 5614 5615 901 902 903
 sql, executed 1x:
-  select this_.{18 columns}, trialimpl1_.{32 columns}, teammember2_.{19 columns}
+  select this_.{18 columns}, trialimpl1_.{32 columns}, teammember2_.{21 columns}
   from TIMELINE_EVENT this_
   inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
   inner join TEAM_MEMBER teammember2_ on trialimpl1_.ID=teammember2_.TRIAL_FK
@@ -371,7 +371,7 @@ sql, executed 1x:
 count: 1
 TimelineEvent in any order: 5614
 sql, executed 1x:
-  select this_.{18 columns}, trialimpl1_.{32 columns}, teammember2_.{19 columns}
+  select this_.{18 columns}, trialimpl1_.{32 columns}, teammember2_.{21 columns}
   from TIMELINE_EVENT this_
   inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
   inner join TEAM_MEMBER teammember2_ on trialimpl1_.ID=teammember2_.TRIAL_FK
@@ -390,7 +390,7 @@ sql, executed 1x:
   where this_.TRIAL_FK=? and teammember2_.STAFF_FK=? and this_.DISMISSED=?
   -- 5001, 142, false
 sql, executed 1x:
-  select this_.{18 columns}, trialimpl1_.{32 columns}, teammember2_.{19 columns}
+  select this_.{18 columns}, trialimpl1_.{32 columns}, teammember2_.{21 columns}
   from TIMELINE_EVENT this_
   inner join TRIAL trialimpl1_ on this_.TRIAL_FK=trialimpl1_.ID
   inner join TEAM_MEMBER teammember2_ on trialimpl1_.ID=teammember2_.TRIAL_FK

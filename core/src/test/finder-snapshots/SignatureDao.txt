@@ -21,7 +21,7 @@ Signature value: 8492
 sql, executed 1x:
   select this_.{13 columns}
   from SIGNATURE this_
-  where this_.MODULE in (?, ?, ?, ?, ?) and this_.TRIAL_FK=?
+  where this_.MODULE in (?, ?, ?, ?, ?, ?) and this_.TRIAL_FK=?
   order by this_.ID desc
   limit ?
   -- 'TRIAL_SIGNATURE', 'TRIAL_SIGNATURE_V2', 'TRIAL_SIGNATURE_V3', 'TRIAL_SIGNATURE_V4', 'TRIAL_SIGNATURE_V5', 'TRIAL_SIGNATURE_V6', 321, 1
@@ -31,7 +31,7 @@ Signature value: 8495
 sql, executed 1x:
   select this_.{13 columns}
   from SIGNATURE this_
-  where this_.MODULE in (?, ?, ?, ?, ?)
+  where this_.MODULE in (?, ?, ?, ?, ?, ?)
   order by this_.ID desc
   limit ?
   -- 'TRIAL_SIGNATURE', 'TRIAL_SIGNATURE_V2', 'TRIAL_SIGNATURE_V3', 'TRIAL_SIGNATURE_V4', 'TRIAL_SIGNATURE_V5', 'TRIAL_SIGNATURE_V6', 1
@@ -61,7 +61,7 @@ value: null
 sql, executed 1x:
   select this_.{13 columns}
   from SIGNATURE this_
-  where this_.MODULE in (?, ?, ?, ?, ?) and this_.TRIAL_FK=?
+  where this_.MODULE in (?, ?, ?, ?, ?, ?) and this_.TRIAL_FK=?
   order by this_.ID desc
   limit ?
   -- 'TRIAL_SIGNATURE', 'TRIAL_SIGNATURE_V2', 'TRIAL_SIGNATURE_V3', 'TRIAL_SIGNATURE_V4', 'TRIAL_SIGNATURE_V5', 'TRIAL_SIGNATURE_V6', 5001, 1

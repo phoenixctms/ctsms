@@ -184,7 +184,7 @@ public class TestDataProvider { //extends ProductionDataProvider {
 		newStaff.setLastName(lastName);
 		newStaff.setGender(Sex.NOT_KNOWN);
 		newStaff.setDepartmentId(userVO.getDepartment().getId());
-		newStaff.setMaxOverlappingShifts(1l);
+		newStaff.setMaxOverlappingShifts(0l);
 		Iterator<StaffCategory> it = staffCategoryDao.loadAll().iterator();
 		while (it.hasNext() && newStaff.getCategoryId() == null) {
 			StaffCategory category = it.next();
