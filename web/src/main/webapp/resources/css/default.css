@@ -2065,6 +2065,8 @@ table.ctsms-file-content-panelgrid > tbody > tr > td > .ctsms-file-input-panelgr
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	grid-auto-rows: 1fr;
+	/* the width of an open box: a row takes as many as fit, the next ones wrap (portalTiles.js) */
+	--ctsms-portal-tile-width: 300px;
 }
 
 .ctsms-portalitems-datagrid>div>table>tbody>tr {
@@ -2073,12 +2075,17 @@ table.ctsms-file-content-panelgrid > tbody > tr > td > .ctsms-file-input-panelgr
 
 .ctsms-portalitems-datagrid>div>table>tbody>tr>td.ui-datagrid-column {
 	display: flex;
-	/* 5 open boxes and the strips of the other modules fill the row, so the width does not change with the collapsed ones */
-	flex: 0 0 calc((100% - var(--ctsms-portal-strips, 0) * 37px) / 5);
+	/* without a full row an open box has the defined width */
+	flex: 0 1 var(--ctsms-portal-tile-width);
 	flex-direction: column;
 	min-width: 0;
 	box-sizing: border-box;
 	width: auto;
+}
+
+/* the open boxes of a full row and the strips of the collapsed ones fill the row (portalTiles.js: the most strips of a full row); the boxes of all rows are equally wide then */
+.ctsms-portalitems-datagrid>div>table>tbody.ctsms-portal-rows-full>tr>td.ui-datagrid-column {
+	flex: 0 1 calc((100% - var(--ctsms-portal-strips, 0) * 37px) / var(--ctsms-portal-columns, 5));
 }
 
 .ctsms-portalitems-datagrid .ui-datagrid-column>.ui-panel {
@@ -2094,12 +2101,22 @@ table.ctsms-file-content-panelgrid > tbody > tr > td > .ctsms-file-input-panelgr
 }
 
 /* a collapsed box (portalTiles.js) is as wide as its vertical title bar; a click on the title expands it */
-.ctsms-portalitems-datagrid>div>table>tbody>tr>td.ctsms-sidepanel-collapsed {
+.ctsms-portalitems-datagrid>div>table>tbody>tr>td.ctsms-sidepanel-collapsed,
+.ctsms-portalitems-datagrid>div>table>tbody.ctsms-portal-rows-full>tr>td.ctsms-sidepanel-collapsed {
 	flex: 0 0 37px;
 }
 
 .ctsms-portalitems-datagrid .ctsms-sidepanel-collapsed .ctsms-portalitem-title {
 	pointer-events: none;
+}
+
+/* icon and links are as wide as in a box of the defined width, also in a wider box: the links do not wrap differently,
+   so the height of the rows stays when the width of the boxes changes (portalTiles.js). Less on both sides: 3px cell
+   padding, 1px panel border, 0.2em panel padding, 1em panel content padding (no sum in calc: the minifier takes the
+   blanks of a plus sign) */
+.ctsms-portalitems-datagrid .ui-datagrid-column>.ui-panel>.ui-panel-content>.ctsms-input-panelgrid {
+	width: calc(var(--ctsms-portal-tile-width) - 8px - 2.4em);
+	max-width: 100%;
 }
 
 .ctsms-portalitems-datagrid .ctsms-tagcloud {
