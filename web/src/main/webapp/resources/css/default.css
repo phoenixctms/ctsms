@@ -2110,11 +2110,12 @@ table.ctsms-file-content-panelgrid > tbody > tr > td > .ctsms-file-input-panelgr
 	pointer-events: none;
 }
 
-/* icon and links are as wide as in a box of the defined width (less the paddings and the border of cell, panel and
-   panel content), also in a wider box: the links do not wrap differently, so the height of the rows stays when the
-   width of the boxes changes (portalTiles.js) */
+/* icon and links are as wide as in a box of the defined width, also in a wider box: the links do not wrap differently,
+   so the height of the rows stays when the width of the boxes changes (portalTiles.js). Less on both sides: 3px cell
+   padding, 1px panel border, 0.2em panel padding, 1em panel content padding (no sum in calc: the minifier takes the
+   blanks of a plus sign) */
 .ctsms-portalitems-datagrid .ui-datagrid-column>.ui-panel>.ui-panel-content>.ctsms-input-panelgrid {
-	width: calc(var(--ctsms-portal-tile-width) - 2 * (3px + 1px + 0.2em + 1em));
+	width: calc(var(--ctsms-portal-tile-width) - 8px - 2.4em);
 	max-width: 100%;
 }
 
