@@ -1,0 +1,26 @@
+Почитуван член на тимот на испитувањето $visitscheduleitem_trial_name или член на центарот $visitscheduleitem_trial_department,
+
+ова е известување за следниот настан:
+
+   $type
+
+   • Испитување: $visitscheduleitem_trial_name
+   • Посета:     $visitscheduleitem_name
+   • Посета од:  $visitscheduleitem_start
+   • Посета до:  $visitscheduleitem_stop
+#if($notification.proband)
+
+   • Испитаник:  #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+#end
+
+Ве молиме, подгответе се и/или преземете соодветни мерки.
+
+Ви благодариме!
+
+Ова е автоматски генерирана е-порака од системот, создадена на $generated_on; содржината можеби веќе не е актуелна. Не одговарајте на оваа е-порака.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Инстанца: $instance_name

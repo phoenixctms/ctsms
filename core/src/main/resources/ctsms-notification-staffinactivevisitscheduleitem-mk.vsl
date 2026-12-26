@@ -1,0 +1,33 @@
+Почитуван член на тимот на испитувањето $visitscheduleitem_trial_name или претпоставен на $staff_name,
+
+ова е известување за следниот настан:
+
+   $type
+
+   • Испитување: $visitscheduleitem_trial_name
+   • Посета:     $visitscheduleitem_name
+#if($visit_schedule_item_day_date)
+   • Датум:      $visit_schedule_item_day_date
+#else
+   • Посета од:  $visitscheduleitem_start
+   • Посета до:  $visitscheduleitem_stop
+#end
+
+   • Праг:       $inactive_staff_limit
+
+Недостапни вработени: $inactive_staff.size()
+
+#foreach($employee in $inactive_staff)
+   • $employee.name
+#end
+
+Ве молиме, подгответе се и/или преземете соодветни мерки.
+
+Ви благодариме!
+
+Ова е автоматски генерирана е-порака од системот, создадена на $generated_on; содржината можеби веќе не е актуелна. Не одговарајте на оваа е-порака.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Инстанца: $instance_name

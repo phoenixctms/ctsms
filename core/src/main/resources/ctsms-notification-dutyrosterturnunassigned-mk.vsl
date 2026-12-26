@@ -1,0 +1,40 @@
+Здраво $staff_firstname,
+
+ова е известување за следниот настан:
+
+   $type
+
+   • Испитување:        $dutyrosterturn_trial_name
+   • Смена од:          $dutyrosterturn_start
+   • Смена до:          $dutyrosterturn_stop
+
+   • Календар:          $dutyrosterturn_calendar
+   • Наслов на смената: $dutyrosterturn_title
+   • Посета:            $dutyrosterturn_visitscheduleitem_name
+
+   • Нов персонал:      $dutyrosterturn_staff_name
+#if($notification.dutyRosterTurn.selfAllocatable)
+   • Достапно за самостојно преземање.
+#else
+   • Без самостојно преземање.
+#end
+
+   • Изменил:           #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+
+
+Коментар за смената:
+
+$dutyrosterturn_comment
+
+Доделените смени се задолжителни и може да се менуваат сè додека не бидат конечно утврдени. Ажурниот преглед е достапен на страницата подолу:
+
+   $http_base_url/trial/dutyRosterSchedule.jsf
+
+Ви благодариме!
+
+Ова е автоматски генерирана е-порака од системот, создадена на $generated_on; содржината можеби веќе не е актуелна. Не одговарајте на оваа е-порака.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Инстанца: $instance_name

@@ -1,0 +1,26 @@
+Здраво #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+
+ова е известување за следниот настан:
+
+   $type
+
+   • Инвентар:                 $maintenancescheduleitem_inventory_name
+   • Центар на инвентарот:     $maintenancescheduleitem_inventory_department
+   • Категорија на инвентарот: $maintenancescheduleitem_inventory_category
+
+   • Наслов:                   „$notification.maintenanceScheduleItem.title“
+   • Тип:                      $maintenancescheduleitem_type
+   • Датум:                    $maintenancescheduleitem_nextrecurrence
+
+   • Контакт во компанијата:   $maintenancescheduleitem_companycontact_name
+
+Ве молиме, подгответе се и/или преземете соодветни мерки.
+
+Ви благодариме!
+
+Ова е автоматски генерирана е-порака од системот, создадена на $generated_on; содржината можеби веќе не е актуелна. Не одговарајте на оваа е-порака.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Инстанца: $instance_name

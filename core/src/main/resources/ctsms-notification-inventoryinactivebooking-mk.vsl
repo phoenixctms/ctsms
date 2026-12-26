@@ -1,0 +1,43 @@
+Здраво $inventorybooking_onbehalfof_firstname,
+
+ова е известување за следниот настан:
+
+   $type
+
+   • Инвентар:                 $inventorybooking_inventory_name
+   • Центар на инвентарот:     $inventorybooking_inventory_department
+   • Категорија на инвентарот: $inventorybooking_inventory_category
+
+   • Тип на статус:            $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Нарачател:                $inventorystatusentry_originator_name
+#end
+   • Статус од:                $inventorystatusentry_start
+   • Статус до:                $inventorystatusentry_stop
+
+   • Резервација од:           $inventorybooking_start
+   • Резервација до:           $inventorybooking_stop
+
+   • За курсот:                $inventorybooking_course_name
+   • За испитувањето:          $inventorybooking_trial_name
+   • За испитаникот:           #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+
+
+Коментар за статусот:
+
+$inventorystatusentry_comment
+
+Коментар за резервацијата:
+
+$inventorybooking_comment
+
+Ве молиме, подгответе се и/или преземете соодветни мерки.
+
+Ви благодариме!
+
+Ова е автоматски генерирана е-порака од системот, создадена на $generated_on; содржината можеби веќе не е актуелна. Не одговарајте на оваа е-порака.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Инстанца: $instance_name

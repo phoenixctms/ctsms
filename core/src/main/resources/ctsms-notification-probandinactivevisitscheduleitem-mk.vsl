@@ -1,0 +1,30 @@
+Почитуван член на тимот на испитувањето $visitscheduleitem_trial_name или член на центарот $probandstatusentry_proband_department,
+
+ова е известување за следниот настан:
+
+   $type
+
+   • Испитаник:                 #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+
+   • Центар на испитаникот:     $probandstatusentry_proband_department
+   • Категорија на испитаникот: $probandstatusentry_proband_category
+
+   • Тип на статус:             $probandstatusentry_type
+   • Статус од:                 $probandstatusentry_start
+   • Статус до:                 $probandstatusentry_stop
+
+   • Испитување:                $visitscheduleitem_trial_name
+   • Посета:                    $visitscheduleitem_name
+   • Посета од:                 $visitscheduleitem_start
+   • Посета до:                 $visitscheduleitem_stop
+
+Ве молиме, подгответе се и/или преземете соодветни мерки.
+
+Ви благодариме!
+
+Ова е автоматски генерирана е-порака од системот, создадена на $generated_on; содржината можеби веќе не е актуелна. Не одговарајте на оваа е-порака.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Инстанца: $instance_name
