@@ -16,7 +16,6 @@ import static org.phoenixctms.ctsms.finder.FinderDataset.SCREENING_AGE;
 import static org.phoenixctms.ctsms.finder.FinderDataset.SCREENING_LAB;
 import static org.phoenixctms.ctsms.finder.FinderDataset.TRIAL_1;
 import static org.phoenixctms.ctsms.finder.FinderDataset.VISIT_1;
-import static org.phoenixctms.ctsms.finder.FinderDataset.VISIT_2;
 
 import java.util.List;
 import java.util.TreeSet;
@@ -113,17 +112,6 @@ public class ECRFFieldValueDaoFinderTest extends FinderTestBase {
 		call("visit, index", () -> dao.getByListEntryVisitEcrfFieldIndex(LIST_ENTRY_ANNA, VISIT_1, null, EVENTS_EVENT, 0l));
 		call("visit, repeat index", () -> dao.getByListEntryVisitEcrfFieldIndex(LIST_ENTRY_ANNA, VISIT_1, 1l, MEDICATION_DRUG, null));
 		call("none", () -> dao.getByListEntryVisitEcrfFieldIndex(LIST_ENTRY_ANNA, VISIT_1, null, EVENTS_EVENT, 2l));
-	}
-
-	@Test
-	public void getCountByVisitEcrfField() throws Exception {
-		call("all", () -> dao.getCount((Long) null, (Long) null, false));
-		call("all, current values", () -> dao.getCount((Long) null, (Long) null, true));
-		call("visit without field", () -> dao.getCount(VISIT_2, (Long) null, false));
-		call("field without visit", () -> dao.getCount((Long) null, SCREENING_AGE, false));
-		call("field without visit, current values", () -> dao.getCount((Long) null, SCREENING_AGE, true));
-		call("field, visit", () -> dao.getCount(VISIT_1, EVENTS_EVENT, false));
-		call("field, visit, current values", () -> dao.getCount(VISIT_1, EVENTS_EVENT, true));
 	}
 
 	@Test

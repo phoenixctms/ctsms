@@ -113,17 +113,6 @@ public class JournalEntryDaoFinderTest extends FinderTestBase {
 	}
 
 	@Test
-	public void findRecent() throws Exception {
-		forEachModule((name, module, id, messageId) -> {
-			call(name + ", department", null, psf -> dao.findRecent(module, null, DBModule.TRIAL_DB, DEPARTMENT_A, false, psf));
-			call(name + ", user, recent", null, psf -> dao.findRecent(module, USER_B, null, null, true, psf));
-		});
-		call("trial, second page by id", psf(1, 1, "id", false), psf -> dao.findRecent(JournalModule.TRIAL_JOURNAL, null, null, null, false, psf));
-		// the last entry of the whole journal:
-		call("module without records", null, psf -> dao.findRecent(JournalModule.ECRF_JOURNAL, null, null, null, false, psf));
-	}
-
-	@Test
 	public void findRecentMax() throws Exception {
 		forEachModule((name, module, id, messageId) -> {
 			call(name + ", department, no maximum", () -> dao.findRecent(module, null, DBModule.TRIAL_DB, DEPARTMENT_A, -1, false));
@@ -132,7 +121,7 @@ public class JournalEntryDaoFinderTest extends FinderTestBase {
 		call("trial, maximum 1", () -> dao.findRecent(JournalModule.TRIAL_JOURNAL, null, null, null, 1, false));
 		call("trial, maximum 3", () -> dao.findRecent(JournalModule.TRIAL_JOURNAL, null, null, null, 3, false));
 		call("trial, maximum 0", () -> dao.findRecent(JournalModule.TRIAL_JOURNAL, null, null, null, 0, false));
-		callFails("module without records", NullPointerException.class, () -> dao.findRecent(JournalModule.ECRF_JOURNAL, null, null, null, 2, false));
+		call("module without records", () -> dao.findRecent(JournalModule.ECRF_JOURNAL, null, null, null, 2, false));
 	}
 
 	@Test

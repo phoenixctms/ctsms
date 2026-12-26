@@ -85,7 +85,7 @@ public class ProbandStatusEntryDaoImpl
 	 */
 	@Override
 	protected Collection<ProbandStatusEntry> handleFindByDepartmentCategoryInterval(Long departmentId, Long probandCategoryId, Timestamp from, Timestamp to, Boolean probandActive,
-			Boolean available, Boolean hideAvailability) {
+			Boolean hideAvailability) {
 		Criteria statusEntryCriteria = createStatusEntryCriteria();
 		CriteriaUtil.applyStopOpenIntervalCriterion(statusEntryCriteria, from, to, null);
 		if (probandActive != null || hideAvailability != null) {
@@ -97,16 +97,13 @@ public class ProbandStatusEntryDaoImpl
 				typeCriteria.add(Restrictions.eq("hideAvailability", hideAvailability.booleanValue()));
 			}
 		}
-		if (departmentId != null || probandCategoryId != null || available != null) {
+		if (departmentId != null || probandCategoryId != null) {
 			Criteria probandCriteria = statusEntryCriteria.createCriteria("proband", CriteriaSpecification.INNER_JOIN);
 			if (departmentId != null) {
 				probandCriteria.add(Restrictions.eq("department.id", departmentId.longValue()));
 			}
 			if (probandCategoryId != null) {
 				probandCriteria.add(Restrictions.eq("category.id", probandCategoryId.longValue()));
-			}
-			if (available != null) {
-				probandCriteria.add(Restrictions.eq("available", available.booleanValue()));
 			}
 		}
 		return statusEntryCriteria.list();

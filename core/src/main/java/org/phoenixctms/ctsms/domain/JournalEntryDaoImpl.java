@@ -17,12 +17,10 @@ import java.util.LinkedHashMap;
 
 import org.hibernate.Hibernate;
 import org.hibernate.criterion.CriteriaSpecification;
-import org.hibernate.criterion.DetachedCriteria;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.ProjectionList;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
-import org.hibernate.criterion.Subqueries;
 import org.phoenixctms.ctsms.compare.EntityIDComparator;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
@@ -612,88 +610,6 @@ public class JournalEntryDaoImpl
 	}
 
 	@Override
-	protected Collection<JournalEntry> handleFindRecent(JournalModule module, Long modifiedUserId, DBModule criteriaModule, Long entityDepartmentId, boolean limit, PSFVO psf)
-			throws Exception {
-		org.hibernate.Criteria journalCriteria = createJournalEntryCriteria("journalEntry0");
-		SubCriteriaMap criteriaMap = new SubCriteriaMap(JournalEntry.class, journalCriteria);
-		if (modifiedUserId != null) {
-			journalCriteria.add(Restrictions.eq("modifiedUser.id", modifiedUserId.longValue()));
-		}
-		if (limit) {
-			applyRecentJournalEntryTimestampCriterion(journalCriteria, null);
-		}
-		journalCriteria.add(Restrictions.or(
-				Restrictions.eq("systemMessage", false),
-				Restrictions.and(Restrictions.eq("systemMessage", true), Restrictions.eq("systemMessageModule", module))));
-		criteriaMap.createCriteria("category", CriteriaSpecification.LEFT_JOIN).add(Restrictions.or(Restrictions.eq("module", module), Restrictions.isNull("module")));
-		DetachedCriteria subQuery = DetachedCriteria.forClass(JournalEntryImpl.class, "journalEntry1"); // IMPL!!!!
-		subQuery.setProjection(Projections.max("id"));
-		journalCriteria.add(Subqueries.propertyEq("id", subQuery));
-		switch (module) {
-			case INVENTORY_JOURNAL:
-				subQuery.add(Restrictions.eqProperty("journalEntry1.inventory", "journalEntry0.inventory"));
-				if (entityDepartmentId != null) {
-					criteriaMap.createCriteria("inventory").add(Restrictions.eq("department.id", entityDepartmentId.longValue()));
-				}
-				break;
-			case STAFF_JOURNAL:
-				subQuery.add(Restrictions.eqProperty("journalEntry1.staff", "journalEntry0.staff"));
-				if (entityDepartmentId != null) {
-					criteriaMap.createCriteria("staff").add(Restrictions.eq("department.id", entityDepartmentId.longValue()));
-				}
-				break;
-			case COURSE_JOURNAL:
-				subQuery.add(Restrictions.eqProperty("journalEntry1.course", "journalEntry0.course"));
-				if (entityDepartmentId != null) {
-					criteriaMap.createCriteria("course").add(Restrictions.eq("department.id", entityDepartmentId.longValue()));
-				}
-				break;
-			case USER_JOURNAL:
-				subQuery.add(Restrictions.eqProperty("journalEntry1.user", "journalEntry0.user"));
-				if (entityDepartmentId != null) {
-					criteriaMap.createCriteria("user").add(Restrictions.eq("department.id", entityDepartmentId.longValue()));
-				}
-				break;
-			case TRIAL_JOURNAL:
-				subQuery.add(Restrictions.eqProperty("journalEntry1.trial", "journalEntry0.trial"));
-				if (entityDepartmentId != null) {
-					criteriaMap.createCriteria("trial").add(Restrictions.eq("department.id", entityDepartmentId.longValue()));
-				}
-				break;
-			case PROBAND_JOURNAL:
-				subQuery.add(Restrictions.eqProperty("journalEntry1.proband", "journalEntry0.proband"));
-				if (entityDepartmentId != null) {
-					criteriaMap.createCriteria("proband").add(Restrictions.eq("department.id", entityDepartmentId.longValue()));
-				}
-				break;
-			case CRITERIA_JOURNAL:
-				subQuery.add(Restrictions.eqProperty("journalEntry1.criteria", "journalEntry0.criteria"));
-				if (criteriaModule != null) {
-					subQuery.createCriteria("criteria", CriteriaSpecification.INNER_JOIN).add(Restrictions.eq("module", criteriaModule));
-				}
-				break;
-			case INPUT_FIELD_JOURNAL:
-				subQuery.add(Restrictions.eqProperty("journalEntry1.inputField", "journalEntry0.inputField"));
-				break;
-			case MASS_MAIL_JOURNAL:
-				subQuery.add(Restrictions.eqProperty("journalEntry1.massMail", "journalEntry0.massMail"));
-				if (entityDepartmentId != null) {
-					criteriaMap.createCriteria("massMail").add(Restrictions.eq("department.id", entityDepartmentId.longValue()));
-				}
-				break;
-			case DEPARTMENT_JOURNAL:
-				subQuery.add(Restrictions.eqProperty("journalEntry1.department", "journalEntry0.department"));
-				if (entityDepartmentId != null) {
-					criteriaMap.createCriteria("department").add(Restrictions.idEq(entityDepartmentId.longValue()));
-				}
-				break;
-			default:
-		}
-		CriteriaUtil.applyPSFVO(criteriaMap, psf);
-		return journalCriteria.list();
-	}
-
-	@Override
 	protected Collection<JournalEntry> handleFindRecent(JournalModule module, Long modifiedUserId, DBModule criteriaModule, Long entityDepartmentId, int maxRecentJournalEntries,
 			boolean limit) throws Exception {
 		org.hibernate.Criteria journalCriteria = createJournalEntryCriteria(null);
@@ -777,6 +693,7 @@ public class JournalEntryDaoImpl
 				}
 				break;
 			default:
+				return new ArrayList<JournalEntry>(); // module without records
 		}
 		journalCriteria.add(Restrictions.isNotNull(property));
 		int maxResults = maxRecentJournalEntries < 0 ? RECENT_JOURNAL_ENTRY_PAGE_SIZE_BASE : maxRecentJournalEntries;

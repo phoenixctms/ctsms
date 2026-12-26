@@ -2866,7 +2866,7 @@ public class ProbandServiceImpl
 		}
 		ProbandStatusEntryDao statusEntryDao = this.getProbandStatusEntryDao();
 		Collection probandStatusEntries = statusEntryDao.findByDepartmentCategoryInterval(departmentId, probandCategoryId, CommonUtil.dateToTimestamp(from),
-				CommonUtil.dateToTimestamp(to), null, null, hideAvailability);
+				CommonUtil.dateToTimestamp(to), null, hideAvailability);
 		statusEntryDao.toProbandStatusEntryOutVOCollection(probandStatusEntries);
 		if (sort) {
 			probandStatusEntries = new ArrayList(probandStatusEntries);

@@ -167,7 +167,7 @@ public class InquiryValueDaoFinderTest extends FinderTestBase {
 		call("visit", () -> dao.getCountField(TRIAL_2, VISIT_TRIAL_2, null, null, PROBAND_ANNA, ""));
 		call("active, on signup, query", () -> dao.getCountField(TRIAL_3, null, true, true, PROBAND_BERTA, "kg"));
 		call("no trial", () -> dao.getCountField(null, null, null, null, PROBAND_ANNA, null));
-		callFails("no proband", NullPointerException.class, () -> dao.getCountField(TRIAL_3, null, null, null, null, null));
+		callFails("no proband", IllegalArgumentException.class, () -> dao.getCountField(TRIAL_3, null, null, null, null, null));
 	}
 
 	@Test
@@ -177,7 +177,7 @@ public class InquiryValueDaoFinderTest extends FinderTestBase {
 		call("category, visit", () -> dao.getCountField(TRIAL_2, "body", VISIT_TRIAL_2, null, null, PROBAND_ANNA, null));
 		call("category, active, on signup, query", () -> dao.getCountField(TRIAL_3, "body", null, true, true, PROBAND_ANNA, "kg"));
 		call("no trial, category", () -> dao.getCountField(null, "body", null, null, null, PROBAND_ANNA, null));
-		callFails("no proband", NullPointerException.class, () -> dao.getCountField(TRIAL_3, "body", null, null, null, null, null));
+		callFails("no proband", IllegalArgumentException.class, () -> dao.getCountField(TRIAL_3, "body", null, null, null, null, null));
 	}
 
 	@Test

@@ -1175,7 +1175,7 @@ sql, executed 1x:
   -- 1001
 
 == getCountField: no proband
-error: NullPointerException
+error: IllegalArgumentException
 
 == getCountFieldByCategory: no category
 value: 2
@@ -1235,5 +1235,5 @@ sql, executed 1x:
   -- 1001, 'body'
 
 == getCountFieldByCategory: no proband
-error: NullPointerException
+error: IllegalArgumentException
 

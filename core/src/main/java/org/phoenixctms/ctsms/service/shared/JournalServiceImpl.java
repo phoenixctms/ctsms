@@ -678,19 +678,6 @@ public class JournalServiceImpl
 	@Override
 	protected Collection<JournalEntryOutVO> handleGetRecent(
 			AuthenticationVO auth, JournalModule module, Long modifiedUserId,
-			DBModule criteriaModule, Long entityDepartmentId, boolean limit, PSFVO psf) throws Exception {
-		if (modifiedUserId != null) {
-			CheckIDUtil.checkUserId(modifiedUserId, this.getUserDao());
-		}
-		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
-		Collection journalEntries = journalEntryDao.findRecent(module, modifiedUserId, criteriaModule, entityDepartmentId, limit, psf);
-		journalEntryDao.toJournalEntryOutVOCollection(journalEntries);
-		return journalEntries;
-	}
-
-	@Override
-	protected Collection<JournalEntryOutVO> handleGetRecent(
-			AuthenticationVO auth, JournalModule module, Long modifiedUserId,
 			DBModule criteriaModule, Long entityDepartmentId, Integer maxRecentJournalEntries, boolean limit) throws Exception {
 		if (modifiedUserId != null) {
 			CheckIDUtil.checkUserId(modifiedUserId, this.getUserDao());
