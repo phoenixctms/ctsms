@@ -127,6 +127,7 @@ public class TrialBean extends GenerateRandomListBean implements VariablePeriodS
 	private String deferredDeleteReason;
 	private RandomizationModeSelector randomizationMode;
 	private TrialRandomizationListVO trialRandomizationList;
+	private boolean randomizationListHidden;
 	private DepartmentVO department;
 
 	public TrialBean() {
@@ -685,11 +686,26 @@ public class TrialBean extends GenerateRandomListBean implements VariablePeriodS
 
 	private void loadTrialRandomizationList() {
 		trialRandomizationList = null;
+		randomizationListHidden = false;
 		in.setRandomizationList(Settings.getString(SettingCodes.TRIAL_RANDOMIZATION_LIST_PRESET, Bundle.SETTINGS, DefaultSettings.TRIAL_RANDOMIZATION_LIST_PRESET));
 		if (in.getId() != null) {
 			try {
 				trialRandomizationList = WebUtil.getServiceLocator().getTrialService().getTrialRandomizationList(WebUtil.getAuthentication(), in.getId());
 			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+				// not for this user: the list is neither shown nor sent with the trial, so saving the trial keeps it
+				randomizationListHidden = true;
+				in.setRandomizationList(null);
+				if (in.getRandomization() != null) {
+					switch (in.getRandomization()) {
+						case GROUP_LIST:
+						case TAG_SELECT_LIST:
+						case TAG_TEXT_LIST:
+							Messages.addMessageClientId("trialrandomizationlistMessages", FacesMessage.SEVERITY_INFO, e.getMessage());
+							break;
+						default:
+							break;
+					}
+				}
 			} catch (AuthenticationException e) {
 				WebUtil.publishException(e);
 			}
@@ -697,6 +713,15 @@ public class TrialBean extends GenerateRandomListBean implements VariablePeriodS
 				in.setRandomizationList(trialRandomizationList.getRandomizationList());
 			}
 		}
+	}
+
+	public boolean isRandomizationListHidden() {
+		return randomizationListHidden;
+	}
+
+	@Override
+	public boolean isGenerateRandomizationListEnabled() {
+		return !randomizationListHidden && super.isGenerateRandomizationListEnabled();
 	}
 
 	public TrialRandomizationListVO getTrialRandomizationList() {

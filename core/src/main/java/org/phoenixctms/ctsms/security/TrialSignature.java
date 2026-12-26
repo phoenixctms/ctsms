@@ -57,7 +57,8 @@ public class TrialSignature extends EntitySignature {
 	// TRIAL_SIGNATURE_V4: with the unit of field values, and decimals (reimbursements, charges, amounts, field values) are signed as double instead of float
 	// The attributes, the maps and the classes below are those of these former modules: they only verify.
 	// TRIAL_SIGNATURE_V5: digest of the fields named in getContentDigest, subjects and users by their id, no encrypted values
-	public final static SignatureModule MODULE = SignatureModule.TRIAL_SIGNATURE_V5;
+	// TRIAL_SIGNATURE_V6: with the unblind and setup flags of team members
+	public final static SignatureModule MODULE = SignatureModule.TRIAL_SIGNATURE_V6;
 
 	public static class V3 extends TrialSignature {
 
@@ -135,7 +136,8 @@ public class TrialSignature extends EntitySignature {
 
 	public static boolean isTrialSignature(SignatureModule module) {
 		return SignatureModule.TRIAL_SIGNATURE.equals(module) || SignatureModule.TRIAL_SIGNATURE_V2.equals(module) || SignatureModule.TRIAL_SIGNATURE_V3.equals(module)
-				|| SignatureModule.TRIAL_SIGNATURE_V4.equals(module) || SignatureModule.TRIAL_SIGNATURE_V5.equals(module);
+				|| SignatureModule.TRIAL_SIGNATURE_V4.equals(module) || SignatureModule.TRIAL_SIGNATURE_V5.equals(module)
+				|| SignatureModule.TRIAL_SIGNATURE_V6.equals(module);
 	}
 
 	private static void addField(SignedContent content, String prefix, InputField field) {
@@ -143,7 +145,7 @@ public class TrialSignature extends EntitySignature {
 				.literal(prefix + "fieldType", field.getFieldType());
 	}
 
-	private static void addSetup(SignedContent content, Trial trial) throws Exception {
+	private static void addSetup(SignatureModule module, SignedContent content, Trial trial) throws Exception {
 		content.ids("tagValues", SignedContent.getIds(trial.getTagValues(), TrialTagValue::getId));
 		Iterator<TrialTagValue> tagValuesIt = SignedContent.sort(trial.getTagValues(), TrialTagValue::getId).iterator();
 		while (tagValuesIt.hasNext()) {
@@ -162,6 +164,9 @@ public class TrialSignature extends EntitySignature {
 					.text(prefix + "role.nameL10nKey", member.getRole() != null ? member.getRole().getNameL10nKey() : null)
 					.bool(prefix + "access", member.isAccess()).bool(prefix + "sign", member.isSign()).bool(prefix + "resolve", member.isResolve())
 					.bool(prefix + "verify", member.isVerify()).bool(prefix + "ecrfEntry", member.isEcrfEntry()).bool(prefix + "ecrfDesign", member.isEcrfDesign());
+			if (!SignatureModule.TRIAL_SIGNATURE_V5.equals(module)) {
+				content.bool(prefix + "unblind", member.isUnblind()).bool(prefix + "setup", member.isSetup());
+			}
 		}
 		content.ids("events", SignedContent.getIds(trial.getEvents(), TimelineEvent::getId));
 		Iterator<TimelineEvent> eventsIt = SignedContent.sort(trial.getEvents(), TimelineEvent::getId).iterator();
@@ -404,7 +409,7 @@ public class TrialSignature extends EntitySignature {
 	 * timeline events, broken randomization codes), nor are encrypted values. The eCRF values and issues have signatures of
 	 * their own.
 	 */
-	static byte[] getContentDigest(Trial trial, StringBuilder comment) throws Exception {
+	static byte[] getContentDigest(SignatureModule module, Trial trial, StringBuilder comment) throws Exception {
 		SignedContent content = createContent(comment);
 		String prefix = "trial.";
 		content.number(prefix + "id", trial.getId()).text(prefix + "name", trial.getName()).text(prefix + "title", trial.getTitle())
@@ -422,7 +427,7 @@ public class TrialSignature extends EntitySignature {
 				.bool(prefix + "exclusiveProbands", trial.isExclusiveProbands()).text(prefix + "probandAliasFormat", trial.getProbandAliasFormat())
 				.literal(prefix + "randomization", trial.getRandomization()).text(prefix + "randomizationList", trial.getRandomizationList())
 				.text(prefix + "signupDescription", trial.getSignupDescription());
-		addSetup(content, trial);
+		addSetup(module, content, trial);
 		addForms(content, trial);
 		addSubjects(content, trial);
 		addRecords(content, trial);
@@ -434,14 +439,14 @@ public class TrialSignature extends EntitySignature {
 	 */
 	public static void sign(Signature signature) throws Exception {
 		signature.setModule(MODULE);
-		signature.setContentDigest(getContentDigest(signature.getTrial(), null));
+		signature.setContentDigest(getContentDigest(MODULE, signature.getTrial(), null));
 		signDigests(signature, CoreUtil.getUserContext().getPrivateKey());
 	}
 
 	public static SignatureVerification verify(Signature signature, StringBuilder comment) throws Exception {
-		if (MODULE.equals(signature.getModule())) {
-			return new SignatureVerification(isAuthentic(signature), !Arrays.equals(getContentDigest(signature.getTrial(), comment), signature.getContentDigest()), null,
-					null);
+		if (MODULE.equals(signature.getModule()) || SignatureModule.TRIAL_SIGNATURE_V5.equals(signature.getModule())) {
+			return new SignatureVerification(isAuthentic(signature), !Arrays.equals(getContentDigest(signature.getModule(), signature.getTrial(), comment), signature.getContentDigest()),
+					null, null);
 		}
 		return new SignatureVerification(verify(getSignatureClass(signature.getModule()), signature, signature.getTrial(),
 				Settings.getInt(SettingCodes.TRIAL_SIGNATURE_ENTITY_DEPTH, Bundle.SETTINGS, DefaultSettings.TRIAL_SIGNATURE_ENTITY_DEPTH), comment));

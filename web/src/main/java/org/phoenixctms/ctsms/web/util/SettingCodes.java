@@ -156,6 +156,8 @@ public interface SettingCodes {
 	public final static String TEAM_MEMBER_VERIFY_PRESET = "team_member_verify_preset";
 	public final static String TEAM_MEMBER_ECRF_ENTRY_PRESET = "team_member_ecrf_entry_preset";
 	public final static String TEAM_MEMBER_ECRF_DESIGN_PRESET = "team_member_ecrf_design_preset";
+	public final static String TEAM_MEMBER_UNBLIND_PRESET = "team_member_unblind_preset";
+	public final static String TEAM_MEMBER_SETUP_PRESET = "team_member_setup_preset";
 	public final static String TEAM_MEMBER_NOTIFY_TIMELINE_EVENT_PRESET = "team_member_notify_timeline_event_preset";
 	public final static String TEAM_MEMBER_NOTIFY_ECRF_VALIDATED_STATUS_PRESET = "team_member_notify_ecrf_validated_status_preset";
 	public final static String TEAM_MEMBER_NOTIFY_ECRF_REVIEW_STATUS_PRESET = "team_member_notify_ecrf_review_status_preset";

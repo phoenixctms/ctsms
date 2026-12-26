@@ -154,7 +154,7 @@ public class EncryptedValueUpgraderTest {
 	@Test
 	public void test_allSignatureModulesAreKnown() {
 		TreeSet<SignatureModule> modules = new TreeSet<SignatureModule>(Arrays.asList(SignatureModule.values()));
-		modules.removeAll(Arrays.asList(SignatureModule.ECRF_SIGNATURE_V4, SignatureModule.TRIAL_SIGNATURE_V5));
+		modules.removeAll(Arrays.asList(SignatureModule.ECRF_SIGNATURE_V4, SignatureModule.TRIAL_SIGNATURE_V5, SignatureModule.TRIAL_SIGNATURE_V6));
 		Assert.assertEquals(EntitySignature.CIPHERTEXT_MODULES, modules);
 		// those of new signatures: the values are stored again as soon as the former signatures are gone
 		Assert.assertNull(EncryptedValueUpgrader.getSignedReason(EnumSet.of(EcrfSignature.MODULE, TrialSignature.MODULE), null));

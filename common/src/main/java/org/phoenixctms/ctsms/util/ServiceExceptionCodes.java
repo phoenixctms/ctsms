@@ -869,6 +869,8 @@ public interface ServiceExceptionCodes {
 	public static final String VERIFIER_NO_VERIFY_TEAM_MEMBER = "verifier_no_verify_team_member";
 	public static final String RESOLVER_NO_ACTIVE_IDENTITY = "resolver_no_active_identity";
 	public static final String RESOLVER_NO_RESOLVE_TEAM_MEMBER = "resolver_no_resolve_team_member";
+	public static final String UNBLINDER_NO_ACTIVE_IDENTITY = "unblinder_no_active_identity";
+	public static final String UNBLINDER_NO_UNBLIND_TEAM_MEMBER = "unblinder_no_unblind_team_member";
 	public static final String INVALID_MASS_MAIL_STATUS_TYPE_ID = "invalid_mass_mail_status_type_id";
 	public static final String INVALID_MASS_MAIL_TYPE_ID = "invalid_mass_mail_type_id";
 	public static final String MASS_MAIL_TRIAL_REQUIRED = "mass_mail_trial_required";

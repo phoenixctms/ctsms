@@ -67,7 +67,7 @@ public class SignatureDaoImpl
 				}
 			} else if (TrialSignature.isTrialSignature(module)) {
 				signatureCriteria.add(Restrictions.in("module", new Object[] { SignatureModule.TRIAL_SIGNATURE, SignatureModule.TRIAL_SIGNATURE_V2, SignatureModule.TRIAL_SIGNATURE_V3,
-						SignatureModule.TRIAL_SIGNATURE_V4, SignatureModule.TRIAL_SIGNATURE_V5 }));
+						SignatureModule.TRIAL_SIGNATURE_V4, SignatureModule.TRIAL_SIGNATURE_V5, SignatureModule.TRIAL_SIGNATURE_V6 }));
 				if (id != null) {
 					signatureCriteria.add(Restrictions.eq("trial.id", id.longValue()));
 				}

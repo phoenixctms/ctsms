@@ -53,6 +53,8 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 	public static final String ACCOUNTS_SIGN_COLUMN = "sign";
 	public static final String ACCOUNTS_RESOLVE_COLUMN = "resolve";
 	public static final String ACCOUNTS_VERIFY_COLUMN = "verify";
+	public static final String ACCOUNTS_UNBLIND_COLUMN = "unblind";
+	public static final String ACCOUNTS_SETUP_COLUMN = "setup";
 	public static final String ACCOUNTS_YES = "yes";
 	public static final String ACCOUNTS_NO = "no";
 	public static final String ACCOUNTS_NO_OTP = "NONE";
@@ -93,6 +95,8 @@ public class TeamMembersExcelWriter extends WorkbookWriter {
 			ACCOUNTS_SIGN_COLUMN,
 			ACCOUNTS_RESOLVE_COLUMN,
 			ACCOUNTS_VERIFY_COLUMN,
+			ACCOUNTS_UNBLIND_COLUMN,
+			ACCOUNTS_SETUP_COLUMN,
 	};
 	protected static final String ACCOUNTS_EXCEL_FILENAME_PREFIX = "team_member_accounts_";
 	protected static final String ACCOUNTS_SPREADSHEET_NAME = "accounts";

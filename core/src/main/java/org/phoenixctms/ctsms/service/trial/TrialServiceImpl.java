@@ -2068,6 +2068,16 @@ public class TrialServiceImpl
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.TEAM_MEMBER_ACCESS_FALSE);
 			}
 		}
+		if (teamMemberIn.getUnblind()) {
+			if (!teamMemberIn.getAccess()) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.TEAM_MEMBER_ACCESS_FALSE);
+			}
+		}
+		if (teamMemberIn.getSetup()) {
+			if (!teamMemberIn.getAccess()) {
+				throw L10nUtil.initServiceException(ServiceExceptionCodes.TEAM_MEMBER_ACCESS_FALSE);
+			}
+		}
 		if (teamMemberIn.getSign()) {
 			if (!teamMemberIn.getAccess()) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.TEAM_MEMBER_ACCESS_FALSE);
@@ -2147,6 +2157,25 @@ public class TrialServiceImpl
 			}
 		}
 		throw L10nUtil.initServiceException(ServiceExceptionCodes.VERIFIER_NO_VERIFY_TEAM_MEMBER);
+	}
+
+	/**
+	 * The trial input of a user who may not see the randomization list of the trial (and so sends none): the stored list is
+	 * kept. Setting another list, its codes, or a randomization mode that would drop or reinterpret the list is refused.
+	 */
+	private TrialInVO keepRandomizationList(Trial originalTrial, TrialInVO trialIn, RandomizationListCodesVO codes, boolean purgeOldCodes, User user) throws ServiceException {
+		boolean listStored = !CommonUtil.isEmptyString(originalTrial.getRandomizationList());
+		if (!CommonUtil.isEmptyString(trialIn.getRandomizationList())
+				|| (codes != null && codes.getCodes() != null && codes.getCodes().size() > 0)
+				|| purgeOldCodes
+				|| (listStored && originalTrial.getRandomization() != trialIn.getRandomization())) {
+			ServiceUtil.checkTeamMemberUnblind(originalTrial, user);
+		}
+		if (listStored) {
+			trialIn = new TrialInVO(trialIn);
+			trialIn.setRandomizationList(originalTrial.getRandomizationList());
+		}
+		return trialIn;
 	}
 
 	private void checkTimelineEventInput(TimelineEventInVO timelineEventIn) throws ServiceException {
@@ -3282,7 +3311,10 @@ public class TrialServiceImpl
 		result.setVerificationTimestamp(new Date());
 		TrialSignature.verify(signature, comment).toSignatureVO(result);
 		result.setVerified(true);
-		result.setComment(comment.toString());
+		// the signed fields contain the randomization lists and code values
+		if (ServiceUtil.isTeamMemberUnblind(signature.getTrial(), CoreUtil.getUser())) {
+			result.setComment(comment.toString());
+		}
 		result.setDescription(EntitySignature.getDescription(result));
 		return result;
 	}
@@ -3568,6 +3600,7 @@ public class TrialServiceImpl
 	@Override
 	protected StratificationRandomizationListOutVO handleAddStratificationRandomizationList(AuthenticationVO auth,
 			StratificationRandomizationListInVO newStratificationRandomizationList, RandomizationListCodesVO newCodes) throws Exception {
+		ServiceUtil.checkTeamMemberUnblind(CheckIDUtil.checkTrialId(newStratificationRandomizationList.getTrialId(), this.getTrialDao()), CoreUtil.getUser());
 		ArrayList<RandomizationListCodeInVO> codes = checkStratificationRandomizationListInput(newStratificationRandomizationList, newCodes != null ? newCodes.getCodes() : null,
 				true);
 		StratificationRandomizationListDao stratificationRandomizationListDao = this.getStratificationRandomizationListDao();
@@ -3594,7 +3627,7 @@ public class TrialServiceImpl
 	@Override
 	protected Collection<TeamMemberOutVO> handleAddTeamMembers(
 			AuthenticationVO auth, Long trialId, Long roleId, boolean access, boolean ecrfEntry, boolean ecrfDesign,
-			boolean sign, boolean resolve, boolean verify, Set<Long> staffIds) throws Exception {
+			boolean sign, boolean resolve, boolean verify, boolean unblind, boolean setup, Set<Long> staffIds) throws Exception {
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
 		ArrayList<TeamMemberOutVO> result = new ArrayList<TeamMemberOutVO>();
@@ -3615,6 +3648,8 @@ public class TrialServiceImpl
 				newTeamMember.setVerify(verify);
 				newTeamMember.setEcrfEntry(ecrfEntry);
 				newTeamMember.setEcrfDesign(ecrfDesign);
+				newTeamMember.setUnblind(unblind);
+				newTeamMember.setSetup(setup);
 				newTeamMember.setRoleId(roleId);
 				newTeamMember.setStaffId(staffId);
 				newTeamMember.setTrialId(trialId);
@@ -4902,6 +4937,7 @@ public class TrialServiceImpl
 		StratificationRandomizationList randomizationList = CheckIDUtil.checkStratificationRandomizationListId(stratificationRandomizationListId,
 				stratificationRandomizationListDao);
 		Trial trial = randomizationList.getTrial();
+		ServiceUtil.checkTeamMemberUnblind(trial, CoreUtil.getUser());
 		// lock the trial like randomizing and the randomization list changes do:
 		this.getTrialDao().refresh(trial, LockMode.PESSIMISTIC_WRITE);
 		ServiceUtil.checkTrialLocked(trial);
@@ -6979,6 +7015,8 @@ public class TrialServiceImpl
 			row.put(TeamMembersExcelWriter.ACCOUNTS_SIGN_COLUMN, member.isSign() ? TeamMembersExcelWriter.ACCOUNTS_YES : TeamMembersExcelWriter.ACCOUNTS_NO);
 			row.put(TeamMembersExcelWriter.ACCOUNTS_RESOLVE_COLUMN, member.isResolve() ? TeamMembersExcelWriter.ACCOUNTS_YES : TeamMembersExcelWriter.ACCOUNTS_NO);
 			row.put(TeamMembersExcelWriter.ACCOUNTS_VERIFY_COLUMN, member.isVerify() ? TeamMembersExcelWriter.ACCOUNTS_YES : TeamMembersExcelWriter.ACCOUNTS_NO);
+			row.put(TeamMembersExcelWriter.ACCOUNTS_UNBLIND_COLUMN, member.isUnblind() ? TeamMembersExcelWriter.ACCOUNTS_YES : TeamMembersExcelWriter.ACCOUNTS_NO);
+			row.put(TeamMembersExcelWriter.ACCOUNTS_SETUP_COLUMN, member.isSetup() ? TeamMembersExcelWriter.ACCOUNTS_YES : TeamMembersExcelWriter.ACCOUNTS_NO);
 			VOs.add(teamMemberDao.toTeamMemberOutVO(member));
 			rows.put(member.getId(), row);
 		}
@@ -7215,6 +7253,7 @@ public class TrialServiceImpl
 	protected String handleGenerateRandomizationList(AuthenticationVO auth, Long trialId, RandomizationMode mode, Integer n) throws Exception {
 		TrialDao trialDao = this.getTrialDao();
 		Trial trial = CheckIDUtil.checkTrialId(trialId, trialDao);
+		ServiceUtil.checkTeamMemberUnblind(trial, CoreUtil.getUser());
 		Randomization randomization = Randomization.getInstance(mode, trialDao, this.getProbandGroupDao(), this.getProbandListEntryDao(),
 				this.getStratificationRandomizationListDao(), this.getProbandListEntryTagDao(), this.getInputFieldSelectionSetValueDao(), this.getProbandListEntryTagValueDao(),
 				this.getRandomizationListCodeDao());
@@ -8706,6 +8745,7 @@ public class TrialServiceImpl
 		StratificationRandomizationListDao stratificationRandomizationListDao = this.getStratificationRandomizationListDao();
 		StratificationRandomizationList randomizationList = CheckIDUtil.checkStratificationRandomizationListId(stratificationRandomizationListId,
 				stratificationRandomizationListDao);
+		ServiceUtil.checkTeamMemberUnblind(randomizationList.getTrial(), CoreUtil.getUser());
 		StratificationRandomizationListOutVO result = stratificationRandomizationListDao.toStratificationRandomizationListOutVO(randomizationList);
 		return result;
 	}
@@ -8720,11 +8760,19 @@ public class TrialServiceImpl
 
 	@Override
 	protected Collection<StratificationRandomizationListOutVO> handleGetStratificationRandomizationListList(AuthenticationVO auth, Long trialId, PSFVO psf) throws Exception {
+		User user = CoreUtil.getUser();
 		if (trialId != null) {
-			CheckIDUtil.checkTrialId(trialId, this.getTrialDao());
+			ServiceUtil.checkTeamMemberUnblind(CheckIDUtil.checkTrialId(trialId, this.getTrialDao()), user);
 		}
 		StratificationRandomizationListDao stratificationRandomizationListDao = this.getStratificationRandomizationListDao();
 		Collection randomizationLists = stratificationRandomizationListDao.findByTrial(trialId, psf);
+		if (trialId == null) {
+			// the lists of all trials: only if the user may see each of them
+			Iterator<StratificationRandomizationList> it = randomizationLists.iterator();
+			while (it.hasNext()) {
+				ServiceUtil.checkTeamMemberUnblind(it.next().getTrial(), user);
+			}
+		}
 		stratificationRandomizationListDao.toStratificationRandomizationListOutVOCollection(randomizationLists);
 		return randomizationLists;
 	}
@@ -9342,6 +9390,13 @@ public class TrialServiceImpl
 	protected TrialRandomizationListVO handleGetTrialRandomizationList(AuthenticationVO auth, Long trialId) throws Exception {
 		TrialDao trialDao = this.getTrialDao();
 		Trial trial = CheckIDUtil.checkTrialId(trialId, trialDao);
+		try {
+			ServiceUtil.checkTeamMemberUnblind(trial, CoreUtil.getUser());
+		} catch (ServiceException e) {
+			// the trial page asks for the list each time it shows a trial
+			e.setLogError(false);
+			throw e;
+		}
 		TrialRandomizationListVO result = trialDao.toTrialRandomizationListVO(trial);
 		return result;
 	}
@@ -10609,6 +10664,8 @@ public class TrialServiceImpl
 		StratificationRandomizationListDao stratificationRandomizationListDao = this.getStratificationRandomizationListDao();
 		StratificationRandomizationList originalRandomizationList = CheckIDUtil.checkStratificationRandomizationListId(modifiedStratificationRandomizationList.getId(),
 				stratificationRandomizationListDao);
+		ServiceUtil.checkTeamMemberUnblind(originalRandomizationList.getTrial(), CoreUtil.getUser());
+		ServiceUtil.checkTeamMemberUnblind(CheckIDUtil.checkTrialId(modifiedStratificationRandomizationList.getTrialId(), this.getTrialDao()), CoreUtil.getUser());
 		ArrayList<RandomizationListCodeInVO> codes = checkStratificationRandomizationListInput(modifiedStratificationRandomizationList,
 				modifiedCodes != null ? modifiedCodes.getCodes() : null, true);
 		StratificationRandomizationListOutVO original = stratificationRandomizationListDao.toStratificationRandomizationListOutVO(originalRandomizationList);
@@ -10633,6 +10690,7 @@ public class TrialServiceImpl
 		if (modifiedStratificationRandomizationList.getId() != null) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.STRATIFICATION_RANDOMIZATION_LIST_ID_NOT_NULL);
 		}
+		ServiceUtil.checkTeamMemberUnblind(CheckIDUtil.checkTrialId(modifiedStratificationRandomizationList.getTrialId(), this.getTrialDao()), CoreUtil.getUser());
 		ArrayList<RandomizationListCodeInVO> codes = checkStratificationRandomizationListInput(modifiedStratificationRandomizationList,
 				modifiedCodes != null ? modifiedCodes.getCodes() : null, false);
 		StratificationRandomizationList originalRandomizationList;
@@ -10753,6 +10811,9 @@ public class TrialServiceImpl
 		Trial originalTrial = CheckIDUtil.checkTrialId(modifiedTrial.getId(), trialDao, LockMode.PESSIMISTIC_WRITE);
 		Timestamp now = new Timestamp(System.currentTimeMillis());
 		User user = CoreUtil.getUser();
+		if (!ServiceUtil.isTeamMemberUnblind(originalTrial, user)) {
+			modifiedTrial = keepRandomizationList(originalTrial, modifiedTrial, modifiedCodes, purgeOldCodes, user);
+		}
 		ArrayList<RandomizationListCodeInVO> codes = checkUpdateTrialInput(originalTrial, modifiedTrial, modifiedCodes != null ? modifiedCodes.getCodes() : null, user);
 		TrialStatusType originalTrialStatusType = originalTrial.getStatus();
 		TrialOutVO original = trialDao.toTrialOutVO(originalTrial);
@@ -11348,6 +11409,7 @@ public class TrialServiceImpl
 		RandomizationListCode randomizationListCode = randomization.getRandomizationListCode(listEntry);
 		RandomizationListCodeOutVO result;
 		if (breakCode) {
+			ServiceUtil.checkTeamMemberUnblind(listEntry.getTrial(), CoreUtil.getUser());
 			if (CommonUtil.isEmptyString(reasonForBreak)) {
 				throw L10nUtil.initServiceException(ServiceExceptionCodes.REASON_FOR_BREAK_REQUIRED);
 			}
@@ -11374,6 +11436,7 @@ public class TrialServiceImpl
 		} else {
 			result = randomizationListCodeDao.toRandomizationListCodeOutVO(randomizationListCode);
 			Randomization.obfuscateRandomizationListCodeValues(result);
+			hideRandomizationList(result, randomizationListCode, CoreUtil.getUser());
 		}
 		return result;
 	}
@@ -11385,12 +11448,33 @@ public class TrialServiceImpl
 		}
 		RandomizationListCodeDao randomizationListCodeDao = this.getRandomizationListCodeDao();
 		Collection codes = randomizationListCodeDao.findByTrialBroken(trialId, null, psf);
-		randomizationListCodeDao.toRandomizationListCodeOutVOCollection(codes);
-		Iterator codesIt = codes.iterator();
+		User user = CoreUtil.getUser();
+		ArrayList<RandomizationListCodeOutVO> result = new ArrayList<RandomizationListCodeOutVO>(codes.size());
+		Iterator<RandomizationListCode> codesIt = codes.iterator();
 		while (codesIt.hasNext()) {
-			Randomization.obfuscateRandomizationListCodeValues((RandomizationListCodeOutVO) codesIt.next());
+			RandomizationListCode code = codesIt.next();
+			RandomizationListCodeOutVO codeVO = randomizationListCodeDao.toRandomizationListCodeOutVO(code);
+			Randomization.obfuscateRandomizationListCodeValues(codeVO);
+			hideRandomizationList(codeVO, code, user);
+			result.add(codeVO);
 		}
-		return codes;
+		return result;
+	}
+
+	/**
+	 * The code comes with its randomization list, whose text shows the codes in the order they are assigned: only for users
+	 * who may see the list.
+	 */
+	private static void hideRandomizationList(RandomizationListCodeOutVO codeVO, RandomizationListCode code, User user) {
+		Trial trial = code.getTrial() != null ? code.getTrial() : (code.getRandomizationList() != null ? code.getRandomizationList().getTrial() : null);
+		if (!ServiceUtil.isTeamMemberUnblind(trial, user)) {
+			if (codeVO.getTrialRandomizationList() != null) {
+				codeVO.getTrialRandomizationList().setRandomizationList(null);
+			}
+			if (codeVO.getStratificationRandomizationList() != null) {
+				codeVO.getStratificationRandomizationList().setRandomizationList(null);
+			}
+		}
 	}
 
 	@Override
@@ -11399,6 +11483,7 @@ public class TrialServiceImpl
 		RandomizationListCode code = CheckIDUtil.checkRandomizationListCodeId(randomizationListCodeId, randomizationListCodeDao);
 		RandomizationListCodeOutVO result = randomizationListCodeDao.toRandomizationListCodeOutVO(code);
 		Randomization.obfuscateRandomizationListCodeValues(result);
+		hideRandomizationList(result, code, CoreUtil.getUser());
 		return result;
 	}
 

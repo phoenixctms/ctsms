@@ -1870,6 +1870,8 @@
         MODIFIED_TIMESTAMP TIMESTAMP WITHOUT TIME ZONE not null,
         VERSION BIGINT not null,
         ECRF_DESIGN BOOLEAN not null,
+        UNBLIND BOOLEAN not null,
+        SETUP BOOLEAN not null,
         ROLE_FK BIGINT not null,
         TRIAL_FK BIGINT not null,
         MODIFIED_USER_FK BIGINT not null,

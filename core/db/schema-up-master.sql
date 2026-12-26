@@ -2533,5 +2533,20 @@ if get_database_version() < '010901064' then
 
 end if;
 
+if get_database_version() < '010901065' then
+
+  -- nobody may unblind or change the setup of a trial until someone ticks the flags:
+  ALTER TABLE TEAM_MEMBER ADD COLUMN UNBLIND BOOLEAN;
+  UPDATE TEAM_MEMBER SET UNBLIND = 'f';
+  ALTER TABLE TEAM_MEMBER ALTER COLUMN UNBLIND SET NOT NULL;
+
+  ALTER TABLE TEAM_MEMBER ADD COLUMN SETUP BOOLEAN;
+  UPDATE TEAM_MEMBER SET SETUP = 'f';
+  ALTER TABLE TEAM_MEMBER ALTER COLUMN SETUP SET NOT NULL;
+
+  perform set_database_version('010901065');
+
+end if;
+
 end
 $$;

@@ -103,6 +103,34 @@
 					name="value"
 					value="#{teamMember.vo.verify}" />
 			</ui:include>
+		</p:column>
+		<p:column
+			sortBy="#{teamMember.vo.unblind}"
+			filterBy="#{teamMember.vo.unblind}"
+			filterOptions="#{sessionScopeBean.filterBooleans}">
+
+			<f:facet name="header">
+				<h:outputText value="#{triallabels.team_member_list_unblind_column}" />
+			</f:facet>
+			<ui:include src="listBooleanIcon.xhtml">
+				<ui:param
+					name="value"
+					value="#{teamMember.vo.unblind}" />
+			</ui:include>
+		</p:column>
+		<p:column
+			sortBy="#{teamMember.vo.setup}"
+			filterBy="#{teamMember.vo.setup}"
+			filterOptions="#{sessionScopeBean.filterBooleans}">
+
+			<f:facet name="header">
+				<h:outputText value="#{triallabels.team_member_list_setup_column}" />
+			</f:facet>
+			<ui:include src="listBooleanIcon.xhtml">
+				<ui:param
+					name="value"
+					value="#{teamMember.vo.setup}" />
+			</ui:include>
 		</p:column>		
 
 		<p:column sortBy="#{teamMember.vo.notifyEcrfValidatedStatus}"
