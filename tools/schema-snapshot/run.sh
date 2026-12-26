@@ -30,7 +30,8 @@ catalog() {
     echo "create schema schema_snapshot;"
     echo "set local search_path to schema_snapshot;"
     for script in "$@"; do
-      cat "$script"
+      # "set -e" does not apply where the result of this function is tested
+      cat "$script" || return 1
       echo
     done
     echo "\\o $result"

@@ -190,12 +190,13 @@ public final class SchemaSnapshot {
 
 	private String getGenerator(RootClass entity) {
 		// the generator Hibernate makes of "native" with this dialect
-		IdentifierGenerator generator = ((SimpleValue) entity.getIdentifier()).createIdentifierGenerator(configuration.getIdentifierGeneratorFactory(), dialect, null, null, entity);
+		SimpleValue id = (SimpleValue) entity.getIdentifier();
+		IdentifierGenerator generator = id.createIdentifierGenerator(configuration.getIdentifierGeneratorFactory(), dialect, null, null, entity);
 		if (generator.getClass() == SequenceGenerator.class) {
 			// one id per nextval
 			return "sequence " + ((SequenceGenerator) generator).getSequenceName() + ", increment 1";
 		}
-		return generator.getClass().getName();
+		return generator.getClass().getName() + (id.getIdentifierGeneratorProperties() == null ? "" : " " + new TreeMap<Object, Object>(id.getIdentifierGeneratorProperties()));
 	}
 
 	private String getType(Value value) {
