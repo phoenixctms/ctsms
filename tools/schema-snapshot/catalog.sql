@@ -26,9 +26,9 @@ select 'sequence ' || c.relname || E'\t' || format('%s, start %s, increment %s, 
     s.seqmax, s.seqcache, case when s.seqcycle then ', cycle' else '' end)
   from pg_sequence s join pg_class c on c.oid = s.seqrelid where c.relnamespace = 'schema_snapshot'::regnamespace
 union all
-select 'other ' || c.relname || E'\t' || 'relation of kind ' || c.relkind from pg_class c
+select 'other ' || c.relname || E'\t' || 'relation of kind ' || c.relkind::text from pg_class c
   where c.relnamespace = 'schema_snapshot'::regnamespace and c.relkind not in ('r', 'i', 'S', 't')
 union all
-select 'other ' || y.typname || E'\t' || 'type of kind ' || y.typtype from pg_type y where y.typnamespace = 'schema_snapshot'::regnamespace and y.typtype not in ('b', 'c')
+select 'other ' || y.typname || E'\t' || 'type of kind ' || y.typtype::text from pg_type y where y.typnamespace = 'schema_snapshot'::regnamespace and y.typtype not in ('b', 'c')
 union all
 select 'other ' || p.proname || E'\t' || 'function' from pg_proc p where p.pronamespace = 'schema_snapshot'::regnamespace;
