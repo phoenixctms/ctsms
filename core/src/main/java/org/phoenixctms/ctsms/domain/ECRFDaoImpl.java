@@ -364,12 +364,15 @@ public class ECRFDaoImpl
 		if (active != null) {
 			conjunction.add(Restrictions.eq("active", active.booleanValue()));
 		}
-		Criteria probandGroupCriteria = criteriaMap.createCriteria("groups", "probandGroups", CriteriaSpecification.LEFT_JOIN);
+		// no join of the groups, an eCRF with several of them is not repeated:
 		if (groupId != null) {
-			conjunction.add(Restrictions.or(Restrictions.eq("probandGroups.id", groupId.longValue()),
-					Restrictions.isNull("probandGroups.id")));
+			DetachedCriteria probandGroupSubQuery = DetachedCriteria.forClass(ECRFImpl.class, "probandGroupEcrf"); // IMPL!!!!
+			probandGroupSubQuery.setProjection(Projections.id());
+			probandGroupSubQuery.add(Restrictions.eqProperty("id", ecrfCriteria.getAlias() + ".id"));
+			probandGroupSubQuery.createCriteria("groups", CriteriaSpecification.INNER_JOIN).add(Restrictions.idEq(groupId.longValue()));
+			conjunction.add(Restrictions.or(Subqueries.exists(probandGroupSubQuery), Restrictions.isEmpty("groups")));
 		} else {
-			conjunction.add(Restrictions.isNull("probandGroups.id"));
+			conjunction.add(Restrictions.isEmpty("groups"));
 		}
 		Criteria visitCriteria = criteriaMap.createCriteria("visits", "ecrfVisits", CriteriaSpecification.LEFT_JOIN);
 		// one row per entry of this subject (repeatable eCRFs can have several per visit), one row if there is none yet:

@@ -46,6 +46,10 @@ public class ECRFDaoFinderTest extends FinderTestBase {
 				psf -> dao.findByListEntryActiveDoneValidatedReviewVerifiedSorted(LIST_ENTRY_REX, true, null, null, null, null, null, null, false, psf));
 		call("no sort field", psf(null, null, null, true),
 				psf -> dao.findByListEntryActiveDoneValidatedReviewVerifiedSorted(LIST_ENTRY_ANNA, true, null, null, null, null, null, null, false, psf));
+		call("filtered by visit", psf(0, 2, "visits.title", true, "visits.title", "V"),
+				psf -> dao.findByListEntryActiveDoneValidatedReviewVerifiedSorted(LIST_ENTRY_ANNA, true, null, null, null, null, null, null, false, psf));
+		call("filtered by group", psf(null, null, "name", true, "groups.id", "402"),
+				psf -> dao.findByListEntryActiveDoneValidatedReviewVerifiedSorted(LIST_ENTRY_ANNA, true, null, null, null, null, null, null, false, psf));
 		call("no page, not sorted",
 				() -> dao.findByListEntryActiveDoneValidatedReviewVerifiedSorted(LIST_ENTRY_ANNA, true, null, null, null, null, null, null, false, null));
 		call("status", null,
