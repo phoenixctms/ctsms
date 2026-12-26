@@ -97,8 +97,10 @@ public class FileDaoFinderTest extends FinderTestBase {
 		call("trial, approval, active, not public, no images", null, psf -> dao.findFileFolders(FileModule.TRIAL_DOCUMENT, TRIAL_2, null, false, true, true, false, false, psf));
 		call("trial, filtered by title", psf(0, 1, "title", true, "title", "f"), psf -> dao.findFileFolders(FileModule.TRIAL_DOCUMENT, TRIAL_2, null, false, null, null, null, null, psf));
 		call("trial, page without filter", psf(0, 1, "title", true), psf -> dao.findFileFolders(FileModule.TRIAL_DOCUMENT, TRIAL_2, null, false, null, null, null, null, psf));
-		// the presets reach the limit, so the folder of the file is left out:
+		// the presets reach the limit, so the folder of the file is left out if it is the last one by name:
 		call("staff, limit reached", null, psf -> dao.findFileFolders(FileModule.STAFF_DOCUMENT, STAFF_1, null, true, null, null, null, null, psf));
+		call("staff, limit reached, folder of the file is the first", null,
+				psf -> dao.findFileFolders(FileModule.STAFF_DOCUMENT, STAFF_2, null, true, null, null, null, null, psf));
 		call("staff, no limit", null, psf -> dao.findFileFolders(FileModule.STAFF_DOCUMENT, STAFF_1, null, false, null, null, null, null, psf));
 	}
 
