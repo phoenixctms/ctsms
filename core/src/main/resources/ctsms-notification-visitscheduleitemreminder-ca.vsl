@@ -1,0 +1,26 @@
+Benvolgut/Benvolguda membre de l'equip de l'assaig $visitscheduleitem_trial_name o membre del centre $visitscheduleitem_trial_department,
+
+aquesta és una notificació de l'esdeveniment següent:
+
+   $type
+
+   • Assaig:        $visitscheduleitem_trial_name
+   • Visita:        $visitscheduleitem_name
+   • Visita des de: $visitscheduleitem_start
+   • Visita fins a: $visitscheduleitem_stop
+#if($notification.proband)
+
+   • Participant:   #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+#end
+
+Prepareu-vos i/o prengueu les mesures adequades.
+
+Gràcies!
+
+Aquest és un correu electrònic generat pel sistema el $generated_on; és possible que ja no estigui actualitzat. No hi respongueu.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instància: $instance_name

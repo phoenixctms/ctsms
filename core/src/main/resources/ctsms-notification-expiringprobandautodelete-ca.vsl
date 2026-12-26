@@ -1,0 +1,32 @@
+Benvolgut/Benvolguda membre del centre $proband_department,
+
+aquesta és una notificació de l'esdeveniment següent:
+
+   $type
+
+   • Participant:                    #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+   • Centre del participant:         $proband_department
+   • Categoria del participant:      $proband_category
+
+   • Supressió programada:           $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
+
+   • Hora de la darrera modificació: $proband_modifiedtimestamp
+   • Darrera modificació per:        #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
+
+
+Sense el consentiment informat del participant, cal suprimir el registre per a garantir la protecció de dades, protegir les dades sensibles del participant i eliminar-ne les dades personals identificatives. Per tant, una supressió no es pot desfer.
+
+Prepareu-vos i/o prengueu les mesures adequades.
+
+Gràcies!
+
+Aquest és un correu electrònic generat pel sistema el $generated_on; és possible que ja no estigui actualitzat. No hi respongueu.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instància: $instance_name

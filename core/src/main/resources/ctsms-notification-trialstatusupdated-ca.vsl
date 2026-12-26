@@ -1,0 +1,30 @@
+Benvolgut/Benvolguda membre de l'equip de l'assaig $trial_name o membre del centre $trial_department,
+
+aquesta és una notificació de l'esdeveniment següent:
+
+   $type
+
+   • Codi de l'assaig:   $trial_name
+   • Títol de l'assaig:  $trial_title
+   • Centre de l'assaig: $trial_department
+
+   • Estat de l'assaig:  $trial_status
+#if($notification.trial.status.lockdown)
+   • Bloqueig: no es pot fer cap altra modificació de l'assaig ni dels registres associats.
+#end
+#if(!$notification.trial.status.lockdown && $notification.trial.inquiryValueInputEnabled)
+   • L'entrada de respostes dels qüestionaris està activada.
+#else
+   • L'entrada de respostes dels qüestionaris està desactivada.
+#end
+
+Prepareu-vos i/o prengueu les mesures adequades.
+
+Gràcies!
+
+Aquest és un correu electrònic generat pel sistema el $generated_on; és possible que ja no estigui actualitzat. No hi respongueu.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instància: $instance_name
