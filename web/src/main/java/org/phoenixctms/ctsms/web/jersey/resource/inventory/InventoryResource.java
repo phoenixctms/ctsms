@@ -33,6 +33,7 @@ import org.phoenixctms.ctsms.vo.HyperlinkOutVO;
 import org.phoenixctms.ctsms.vo.InventoryInVO;
 import org.phoenixctms.ctsms.vo.InventoryOutVO;
 import org.phoenixctms.ctsms.vo.JournalEntryOutVO;
+import org.phoenixctms.ctsms.vo.MaintenanceScheduleItemOutVO;
 import org.phoenixctms.ctsms.web.jersey.index.InventoryListIndex;
 import org.phoenixctms.ctsms.web.jersey.resource.PSFUriPart;
 import org.phoenixctms.ctsms.web.jersey.resource.Page;
@@ -166,6 +167,22 @@ public final class InventoryResource extends ServiceResourceBase {
 			throws AuthenticationException, AuthorisationException, ServiceException {
 		PSFUriPart psf;
 		return new Page<HyperlinkOutVO>(WebUtil.getServiceLocator().getHyperlinkService().getHyperlinks(auth, hyperlinkModule, id, null, psf = new PSFUriPart(uriInfo)), psf);
+	}
+
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("maintenance/interval")
+	public Collection<MaintenanceScheduleItemOutVO> getMaintenanceInterval(
+			@QueryParam("inventory_id") Long inventoryId,
+			@QueryParam("department_id") Long departmentId,
+			@QueryParam("category_id") Long inventoryCategoryId,
+			@QueryParam("responsible_person_id") Long responsiblePersonId,
+			@QueryParam("notify") Boolean notify,
+			@QueryParam("from") String from,
+			@QueryParam("to") String to) throws Exception {
+		return WebUtil.getServiceLocator().getInventoryService().getMaintenanceInterval(auth, inventoryId, departmentId, inventoryCategoryId, responsiblePersonId, notify,
+				ResourceUtils.getDateQueryParam("from", from, true),
+				ResourceUtils.getDateQueryParam("to", to, true));
 	}
 
 	@GET

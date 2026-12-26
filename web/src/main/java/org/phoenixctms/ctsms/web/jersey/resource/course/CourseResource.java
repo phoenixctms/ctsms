@@ -114,6 +114,19 @@ public final class CourseResource extends ServiceResourceBase {
 
 	@GET
 	@Produces({ MediaType.APPLICATION_JSON })
+	@Path("interval")
+	public Collection<CourseOutVO> getCourseInterval(
+			@QueryParam("department_id") Long departmentId,
+			@QueryParam("category_id") Long courseCategoryId,
+			@QueryParam("from") String from,
+			@QueryParam("to") String to) throws Exception {
+		return WebUtil.getServiceLocator().getCourseService().getCourseInterval(auth, departmentId, courseCategoryId,
+				ResourceUtils.getDateQueryParam("from", from, false),
+				ResourceUtils.getDateQueryParam("to", to, false));
+	}
+
+	@GET
+	@Produces({ MediaType.APPLICATION_JSON })
 	@Path("{id}")
 	public CourseOutVO getCourse(@PathParam("id") Long id) throws AuthenticationException, AuthorisationException, ServiceException {
 		return WebUtil.getServiceLocator().getCourseService().getCourse(auth, id,
