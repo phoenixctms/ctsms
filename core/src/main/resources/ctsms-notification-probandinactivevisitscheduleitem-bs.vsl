@@ -1,0 +1,30 @@
+Poštovani člane tima ispitivanja $visitscheduleitem_trial_name ili člane centra $probandstatusentry_proband_department,
+
+ovo je obavještenje o sljedećem događaju:
+
+   $type
+
+   • Ispitanik:            #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+
+   • Centar ispitanika:    $probandstatusentry_proband_department
+   • Kategorija isp.:      $probandstatusentry_proband_category
+
+   • Vrsta statusa:        $probandstatusentry_type
+   • Status od:            $probandstatusentry_start
+   • Status do:            $probandstatusentry_stop
+
+   • Ispitivanje:          $visitscheduleitem_trial_name
+   • Posjeta:              $visitscheduleitem_name
+   • Posjeta od:           $visitscheduleitem_start
+   • Posjeta do:           $visitscheduleitem_stop
+
+Molimo Vas da se pripremite i/ili preduzmete odgovarajuće mjere.
+
+Hvala!
+
+Ovo je e-poruka koju je sistem automatski generirao $generated_on; njen sadržaj u međuvremenu može biti zastario. Ne odgovarajte na ovu poruku.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanca: $instance_name
