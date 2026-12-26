@@ -14,6 +14,7 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.regex.Pattern;
 
 import org.phoenixctms.ctsms.domain.Course;
 import org.phoenixctms.ctsms.domain.Criteria;
@@ -129,6 +130,16 @@ public class JournalServiceImpl
 		ECRF_INPUT_FIELD_JOURNAL_ENTRY_SYSTEM_MESSAGE_CODES.add(SystemMessageCodes.SELECTION_SET_VALUE_DELETED);
 		ECRF_INPUT_FIELD_JOURNAL_ENTRY_SYSTEM_MESSAGE_CODES.add(SystemMessageCodes.SELECTION_SET_VALUE_MARKED_FOR_DELETION);
 		ECRF_INPUT_FIELD_JOURNAL_ENTRY_SYSTEM_MESSAGE_CODES.add(SystemMessageCodes.SELECTION_SET_VALUE_CLONED);
+	}
+
+	private final static String RANDOMIZATION_LIST_FIELD_NAME = "randomizationList"; // of the VOs dumped to the comment, also randomizationListItems
+	private final static Pattern HTML_TAG_REGEXP = Pattern.compile("<[^>]*>");
+	private final static HashSet<String> RANDOMIZATION_LIST_SYSTEM_MESSAGE_CODES = new HashSet<String>();
+	static {
+		RANDOMIZATION_LIST_SYSTEM_MESSAGE_CODES.add(SystemMessageCodes.RANDOMIZATION_LIST_GENERATED);
+		RANDOMIZATION_LIST_SYSTEM_MESSAGE_CODES.add(SystemMessageCodes.STRATIFICATION_RANDOMIZATION_LIST_CREATED);
+		RANDOMIZATION_LIST_SYSTEM_MESSAGE_CODES.add(SystemMessageCodes.STRATIFICATION_RANDOMIZATION_LIST_UPDATED);
+		RANDOMIZATION_LIST_SYSTEM_MESSAGE_CODES.add(SystemMessageCodes.STRATIFICATION_RANDOMIZATION_LIST_DELETED);
 	}
 
 	private static JournalEntry logSystemMessage(Course course, CourseOutVO courseVO, Timestamp now, User modified, String systemMessageCode, Object result, Object original,
@@ -291,10 +302,34 @@ public class JournalServiceImpl
 		}
 	}
 
+	/**
+	 * System messages about randomization lists show the list contents: without their details for users who may not see the
+	 * lists of the trial. In the proband journal the trial of such an entry is not known, the same entry is in the trial journal.
+	 */
+	private JournalEntryOutVO toJournalEntryOutVO(JournalEntry journalEntry) {
+		JournalEntryOutVO result = this.getJournalEntryDao().toJournalEntryOutVO(journalEntry);
+		if (journalEntry.isSystemMessage() && result.getComment() != null
+				&& (RANDOMIZATION_LIST_SYSTEM_MESSAGE_CODES.contains(journalEntry.getSystemMessageCode())
+						|| HTML_TAG_REGEXP.matcher(result.getComment()).replaceAll("").contains(RANDOMIZATION_LIST_FIELD_NAME))
+				&& !ServiceUtil.isTeamMemberUnblind(journalEntry.getTrial(), CoreUtil.getUser())) {
+			result.setComment(L10nUtil.getMessage(MessageCodes.JOURNAL_RANDOMIZATION_LIST_HIDDEN, DefaultMessages.JOURNAL_RANDOMIZATION_LIST_HIDDEN));
+		}
+		return result;
+	}
+
+	private ArrayList<JournalEntryOutVO> toJournalEntryOutVOs(Collection<JournalEntry> journalEntries) {
+		ArrayList<JournalEntryOutVO> result = new ArrayList<JournalEntryOutVO>(journalEntries.size());
+		Iterator<JournalEntry> it = journalEntries.iterator();
+		while (it.hasNext()) {
+			result.add(toJournalEntryOutVO(it.next()));
+		}
+		return result;
+	}
+
 	private Collection<JournalEntryOutVO> getJournalHelper(JournalModule module, Long id, boolean limitCount, PSFVO psf) throws Exception {
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
 		Collection journalEntries = journalEntryDao.findJournal(module, id, limitCount, psf);
-		journalEntryDao.toJournalEntryOutVOCollection(journalEntries);
+		journalEntries = toJournalEntryOutVOs(journalEntries);
 		return journalEntries;
 	}
 
@@ -404,7 +439,7 @@ public class JournalServiceImpl
 			JournalEntry journalEntry = journalEntriesIt.next();
 			if ((journalEntry.getInputField() != null && ECRF_INPUT_FIELD_JOURNAL_ENTRY_SYSTEM_MESSAGE_CODES.contains(journalEntry.getSystemMessageCode()))
 					|| (journalEntry.getTrial() != null && ECRF_TRIAL_JOURNAL_ENTRY_SYSTEM_MESSAGE_CODES.contains(journalEntry.getSystemMessageCode()))) {
-				JournalEntryOutVO journalEntryVO = journalEntryDao.toJournalEntryOutVO(journalEntry);
+				JournalEntryOutVO journalEntryVO = toJournalEntryOutVO(journalEntry);
 				if (CommonUtil.HTML_SYSTEM_MESSAGES_COMMENTS) {
 					journalEntryVO.setComment(diff_match_patch.prettyHtmlToUnicode(journalEntryVO.getComment()));
 				}
@@ -574,7 +609,7 @@ public class JournalServiceImpl
 		}
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
 		Collection journalEntries = journalEntryDao.findActivity(module, modifiedUserId, criteriaModule, entityDepartmentId, limit, psf);
-		journalEntryDao.toJournalEntryOutVOCollection(journalEntries);
+		journalEntries = toJournalEntryOutVOs(journalEntries);
 		return journalEntries;
 	}
 
@@ -625,7 +660,7 @@ public class JournalServiceImpl
 			JournalEntry journalEntry = it.next();
 			ActivityTagVO activityTag = new ActivityTagVO();
 			activityTag.setCount(journalEntryDao.getActivityCount(journalEntry.getId(), limit));
-			activityTag.setJournalEntry(journalEntryDao.toJournalEntryOutVO(journalEntry));
+			activityTag.setJournalEntry(toJournalEntryOutVO(journalEntry));
 			result.add(activityTag);
 		}
 		return result;
@@ -663,7 +698,7 @@ public class JournalServiceImpl
 			throws Exception {
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
 		JournalEntry journalEntry = CheckIDUtil.checkJournalEntryId(journalEntryId, journalEntryDao);
-		JournalEntryOutVO result = journalEntryDao.toJournalEntryOutVO(journalEntry);
+		JournalEntryOutVO result = toJournalEntryOutVO(journalEntry);
 		return result;
 	}
 
@@ -684,7 +719,7 @@ public class JournalServiceImpl
 		}
 		JournalEntryDao journalEntryDao = this.getJournalEntryDao();
 		Collection journalEntries = journalEntryDao.findRecent(module, modifiedUserId, criteriaModule, entityDepartmentId, maxRecentJournalEntries, limit);
-		journalEntryDao.toJournalEntryOutVOCollection(journalEntries);
+		journalEntries = toJournalEntryOutVOs(journalEntries);
 		return journalEntries;
 	}
 
