@@ -50,12 +50,12 @@ public class AspDaoImpl
 		}
 		if (MATCH_SUBSTANCE_NAME) {
 			org.hibernate.Criteria substancesCriteria = aspCriteria.createCriteria("substances", "substances0", CriteriaSpecification.LEFT_JOIN);
-			substancesCriteria.add(Restrictions.eq("revision", revision));
+			substancesCriteria.add(Restrictions.or(Restrictions.eq("revision", revision), Restrictions.isNull("id"))); // also products without a substance
 			criterions.add(new CategoryCriterion(nameInfix, "substances0.name", MatchMode.ANYWHERE));
 		}
 		if (MATCH_ATC_CODE_CODE) {
 			org.hibernate.Criteria atcCodesCriteria = aspCriteria.createCriteria("atcCodes", "atcCodes0", CriteriaSpecification.LEFT_JOIN);
-			atcCodesCriteria.add(Restrictions.eq("revision", revision));
+			atcCodesCriteria.add(Restrictions.or(Restrictions.eq("revision", revision), Restrictions.isNull("id"))); // also products without an ATC code
 			criterions.add(new CategoryCriterion(nameInfix, "atcCodes0.code", MatchMode.EXACT));
 		}
 		CategoryCriterion.applyOr(aspCriteria, criterions);

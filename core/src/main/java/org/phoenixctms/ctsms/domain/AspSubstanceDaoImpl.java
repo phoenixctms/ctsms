@@ -43,10 +43,10 @@ public class AspSubstanceDaoImpl
 			if (MATCH_ASP_REGISTRATION_NUMBER) {
 				criterions.add(new CategoryCriterion(nameInfix, "asps0.registrationNumber", MatchMode.EXACT));
 			}
-			aspsCriteria.add(Restrictions.eq("revision", revision));
+			aspsCriteria.add(Restrictions.or(Restrictions.eq("revision", revision), Restrictions.isNull("id"))); // also substances without a product
 			if (MATCH_ATC_CODE_CODE) {
 				org.hibernate.Criteria atcCodesCriteria = aspsCriteria.createCriteria("atcCodes", "atcCodes0", CriteriaSpecification.LEFT_JOIN);
-				atcCodesCriteria.add(Restrictions.eq("revision", revision));
+				atcCodesCriteria.add(Restrictions.or(Restrictions.eq("revision", revision), Restrictions.isNull("id"))); // also without an ATC code
 				criterions.add(new CategoryCriterion(nameInfix, "atcCodes0.code", MatchMode.EXACT));
 			}
 		}

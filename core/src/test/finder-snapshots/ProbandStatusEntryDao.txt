@@ -36,11 +36,19 @@ sql, executed 1x:
   -- 1103
 
 == findByDepartmentCategoryInterval: category
-count: 6
-ProbandStatusEntry in any order: 6081 6082 6083 6084 6085 6086
+count: 1
+ProbandStatusEntry in any order: 6085
 sql, executed 1x:
-  select this_.{11 columns}
+  select this_.{11 columns}, probandimp1_.{18 columns}
   from PROBAND_STATUS_ENTRY this_
+  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  where probandimp1_.CATEGORY_FK=?
+  -- 202
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1103
 
 == findByDepartmentCategoryInterval: active
 count: 2

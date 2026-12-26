@@ -15,8 +15,8 @@ import java.util.HashSet;
 import java.util.Iterator;
 
 import org.hibernate.Hibernate;
+import org.hibernate.criterion.Criterion;
 import org.hibernate.criterion.DetachedCriteria;
-import org.hibernate.criterion.MatchMode;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.hibernate.criterion.Subqueries;
@@ -165,13 +165,18 @@ public class FileDaoImpl
 		criteria.add(Restrictions.eq("active", active == true));
 	}
 
+	private final static Criterion getLogicalPathPrefixCriterion(String prefix) {
+		// no "like", as _ and % in folder names would be wildcards:
+		return Restrictions.sqlRestriction("substr({alias}.logical_path, 1, length(?)) = ?",
+				new Object[] { prefix, prefix },
+				new org.hibernate.type.Type[] { Hibernate.STRING, Hibernate.STRING });
+	}
+
 	private final static void applySubTreeCriterion(org.hibernate.Criteria criteria, boolean subTree, String logicalPath) {
 		if (logicalPath != null && logicalPath.length() > 0) {
 			logicalPath = CommonUtil.fixLogicalPathFolderName(logicalPath);
 			if (subTree) {
-				criteria.add(Restrictions.sqlRestriction("substr({alias}.logical_path, 1, length(?)) = ?",
-						new Object[] { logicalPath, logicalPath },
-						new org.hibernate.type.Type[] { Hibernate.STRING, Hibernate.STRING }));
+				criteria.add(getLogicalPathPrefixCriterion(logicalPath));
 			} else {
 				criteria.add(Restrictions.eq("logicalPath", logicalPath));
 			}
@@ -827,7 +832,7 @@ public class FileDaoImpl
 		}
 		fileFolderPresetCriteria.add(Restrictions.eq("module", module));
 		if (parentLogicalPath != null && parentLogicalPath.length() > 0) {
-			fileFolderPresetCriteria.add(Restrictions.like("logicalPath", parentLogicalFolder, MatchMode.START));
+			fileFolderPresetCriteria.add(getLogicalPathPrefixCriterion(parentLogicalFolder));
 			depth = CommonUtil.getLogicalPathFolderDepth(parentLogicalFolder);
 			useParentPath = true;
 		} else {
@@ -857,7 +862,7 @@ public class FileDaoImpl
 			SubCriteriaMap criteriaMap = new SubCriteriaMap(File.class, fileCriteria);
 			applyModuleIdCriterions(fileCriteria, module, id);
 			if (useParentPath) {
-				fileCriteria.add(Restrictions.like("logicalPath", parentLogicalFolder, MatchMode.START));
+				fileCriteria.add(getLogicalPathPrefixCriterion(parentLogicalFolder));
 			}
 			applyActiveCriterion(fileCriteria, approval, active);
 			if (publicFile != null) {

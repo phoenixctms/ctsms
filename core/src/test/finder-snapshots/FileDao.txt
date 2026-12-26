@@ -77,27 +77,27 @@ in any order: '/plan/a/' '/plan/b/'
 sql, executed 1x:
   select distinct this_.LOGICAL_PATH as y0_
   from FILE_FOLDER_PRESET this_
-  where this_.MODULE=? and this_.LOGICAL_PATH like ?
-  -- 'TRIAL_DOCUMENT', '/plan/%'
+  where this_.MODULE=? and substr(this_.logical_path, 1, length(?)) = ?
+  -- 'TRIAL_DOCUMENT', '/plan/', '/plan/'
 sql, executed 1x:
   select distinct this_.LOGICAL_PATH as y0_
   from FILE this_
-  where this_.MODULE=? and this_.TRIAL_FK=? and this_.LOGICAL_PATH like ?
-  -- 'TRIAL_DOCUMENT', 322, '/plan/%'
+  where this_.MODULE=? and this_.TRIAL_FK=? and substr(this_.logical_path, 1, length(?)) = ?
+  -- 'TRIAL_DOCUMENT', 322, '/plan/', '/plan/'
 
 == findFileFolders: trial, folder with underscore
-count: 3
-in any order: '/plan/a/' '/plan_a/x/' '/planxa/y/'
+count: 1
+in any order: '/plan_a/x/'
 sql, executed 1x:
   select distinct this_.LOGICAL_PATH as y0_
   from FILE_FOLDER_PRESET this_
-  where this_.MODULE=? and this_.LOGICAL_PATH like ?
-  -- 'TRIAL_DOCUMENT', '/plan_a/%'
+  where this_.MODULE=? and substr(this_.logical_path, 1, length(?)) = ?
+  -- 'TRIAL_DOCUMENT', '/plan_a/', '/plan_a/'
 sql, executed 1x:
   select distinct this_.LOGICAL_PATH as y0_
   from FILE this_
-  where this_.MODULE=? and this_.TRIAL_FK=? and this_.LOGICAL_PATH like ?
-  -- 'TRIAL_DOCUMENT', 322, '/plan_a/%'
+  where this_.MODULE=? and this_.TRIAL_FK=? and substr(this_.logical_path, 1, length(?)) = ?
+  -- 'TRIAL_DOCUMENT', 322, '/plan_a/', '/plan_a/'
 
 == findFileFolders: trial, begin of a folder
 count: 3
@@ -105,13 +105,27 @@ in any order: '/plan/' '/plan_a/' '/planxa/'
 sql, executed 1x:
   select distinct this_.LOGICAL_PATH as y0_
   from FILE_FOLDER_PRESET this_
-  where this_.MODULE=? and this_.LOGICAL_PATH like ?
-  -- 'TRIAL_DOCUMENT', '/pl%'
+  where this_.MODULE=? and substr(this_.logical_path, 1, length(?)) = ?
+  -- 'TRIAL_DOCUMENT', '/pl', '/pl'
 sql, executed 1x:
   select distinct this_.LOGICAL_PATH as y0_
   from FILE this_
-  where this_.MODULE=? and this_.TRIAL_FK=? and this_.LOGICAL_PATH like ?
-  -- 'TRIAL_DOCUMENT', 322, '/pl%'
+  where this_.MODULE=? and this_.TRIAL_FK=? and substr(this_.logical_path, 1, length(?)) = ?
+  -- 'TRIAL_DOCUMENT', 322, '/pl', '/pl'
+
+== findFileFolders: trial, begin of a folder with underscore
+count: 1
+in any order: '/plan_a/'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE_FOLDER_PRESET this_
+  where this_.MODULE=? and substr(this_.logical_path, 1, length(?)) = ?
+  -- 'TRIAL_DOCUMENT', '/plan_', '/plan_'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.TRIAL_FK=? and substr(this_.logical_path, 1, length(?)) = ?
+  -- 'TRIAL_DOCUMENT', 322, '/plan_', '/plan_'
 
 == findFileFolders: trial, active
 count: 3

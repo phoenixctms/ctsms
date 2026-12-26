@@ -27,6 +27,7 @@ public class AspDaoFinderTest extends FinderTestBase {
 		call("ATC code of two products", () -> dao.findAsps("n02ba01", null));
 		// has neither a substance nor an ATC code:
 		call("product without substances", () -> dao.findAsps("water", null));
+		call("product without ATC code", () -> dao.findAsps("saline", null));
 		call("no name", () -> dao.findAsps(null, null));
 		call("no name, limit 2", () -> dao.findAsps("", 2));
 	}
