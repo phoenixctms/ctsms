@@ -54,7 +54,7 @@ public class CourseDaoImpl
 		}
 		if (!skip) {
 			boolean valid;
-			Date today = new Date(now.getTime());
+			Date today = DateCalc.getStartOfDay(now); // the last day is included, as in findUpcoming
 			if (course.isExpires()) {
 				if (today.compareTo(DateCalc.addInterval(course.getStop(), course.getValidityPeriod(), course.getValidityPeriodDays())) > 0) {
 					valid = false;
