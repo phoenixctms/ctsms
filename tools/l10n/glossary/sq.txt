@@ -1,0 +1,149 @@
+# English term | Albanian term(s) | note on usage
+# Language: standard literary Albanian (gjuha standarde, Drejtshkrimi i gjuhës shqipe). Always write ë/Ë and ç/Ç correctly, never "e"/"c" as a substitute.
+# Form of address: formal "ju" (polite plural): instructions and tooltips use the plural imperative ("Klikoni", "Vendosni", "Zgjidhni", "Ju lutemi ..."); buttons and menu entries use the short singular imperative ("Ruaj", "Fshi", "Shto", "Hap"). No familiar "ti".
+# Grammar: Albanian nouns take suffixed definite articles and cases ("prova", "provës", "provat"); adjectives and genitives need the linking article (i/e/të/së: "statusi i eCRF", "lista e subjekteve", "të dhënat e subjektit"). NEVER attach an ending or an article to a placeholder ({0}, {name}, $variable): no "{0}-it", "{0}-ja", "${trial}-it". Never make a placeholder the target of agreement (no "i/e {0}" chosen by the gender of the value): put the value in apposition after a noun ("prova klinike {0}", "subjekti {0}"), after a colon ("Prova klinike: {0}"), or at the end of an impersonal sentence.
+# Abbreviations and product names stay unchanged and also take no suffix in labels: eCRF, ePRO, ID, PDF, CSV, JSON, Signup, Phoenix CTMS. Where case is needed, put a noun before them ("formulari eCRF", "skedari PDF").
+# Signup / Sign-Up is a product/site name: keep it exactly as the English text spells it, never translate it.
+# Trailing colons are the ASCII ":" with no space before; keep the trailing characters of EN (":", "*:", " (", "...", leading "#").
+# Quotation marks: keep EN's ''{0}'' (MF) or "..." as in EN; Albanian „...“ or «...» are allowed and need no doubling. MF items: double every apostrophe you write (rare in Albanian).
+# Capitalisation: only the first word of a label is capitalised (no English Title Case): "Statusi i eCRF", not "Statusi I ECRF". Lowercase EN status/exception messages stay lowercase. Months and weekdays are lowercase: janar, shkurt, mars, prill, maj, qershor, korrik, gusht, shtator, tetor, nëntor, dhjetor; e hënë, e martë ...
+# Status names quoted in other texts must be written exactly like the status itself (same words, same form, same case).
+# Query agent prompts (*_prompt_template): checkbox values stay the literals true / false (the parser only reads those); criterion, property and restriction names are quoted exactly as translated in ctsms-criterionproperties / ctsms-criterionrestrictions; keep every {name} and symbol (∧ ∨ ∩ ∪ ∖ % _); leave out {article}.
+# Status messages: "X created - {0}" -> "X u krijua - {0}"; "updated" -> "u përditësua"; "deleted" -> "u fshi"; agree the participle with the noun, not with {0}. Exceptions: "invalid X ID {0}" -> "ID e pavlefshme e X-noun {0}" (e.g. "ID e pavlefshme e subjektit {0}"); "X required" -> "kërkohet X-noun" ("kërkohet titulli i grafikut"); "unknown X {0}" -> "X-noun i/e panjohur {0}".
+Phoenix CTMS | Phoenix CTMS | product name, never translate
+clinical trial / trial | provë klinike / provë | f., def. "prova klinike", gen. "e provës klinike", pl. "provat klinike"; term of AKBPM and the Albanian law on medicines; short "provë" where the context is clear ("ID e provës", "detajet e provës"); "Trial {0}" -> "Prova klinike {0}"; never "test", "gjykim", "studim" for the trial itself (study nurse etc. see below)
+proband | subjekt | m., def. "subjekti", gen. "i/e subjektit", pl. "subjektet", gen. pl. "e subjekteve"; = person participating in a clinical trial (subjekt / pjesëmarrës në provë); "Proband ID" -> "ID e subjektit"; in proband-facing Signup texts addressing the person "pjesëmarrës" is acceptable; never "probant", "kandidat"; e-mail "subject" is "tema", not "subjekti"
+site | qendër | f., def. "qendra", gen. "e qendrës", pl. "qendrat"; "qendër e provës" when ambiguous; never "departament", "repart", "sit"
+staff | personel | m., def. "personeli", uncountable; one staff record = "anëtar i personelit" or "person/organizatë"; staff list = "lista e personelit"
+person / organisation | person / organizatë | m. "personi", pl. "personat" / f. "organizata", pl. "organizatat"
+user | përdorues | m., def. "përdoruesi", pl. "përdoruesit"; the login account ("llogari përdoruesi")
+team member | anëtar i ekipit | m., pl. "anëtarët e ekipit"; trial team = "ekipi i provës"
+investigator / study nurse / sponsor | studiues / infermier(e) studimi / sponsor | m.; principal investigator = "studiues kryesor"
+physician | mjek | m., def. "mjeku", pl. "mjekët"; "To physician" -> "Te mjeku"
+eCRF | eCRF | keep, invariable, no suffix; where case is needed use "formulari eCRF" (m., pl. "formularët eCRF"); "Open eCRF" -> "Hap eCRF"
+eCRF field | fushë eCRF | f., def. "fusha eCRF", pl. "fushat eCRF"
+eCRF issue | çështje e eCRF | f., def. "çështja", pl. "çështjet"; any open point on an eCRF field value (validation, query or annotation); "eCRF issues" -> "Çështjet e eCRF"; never "problem", "query"
+Queries (eCRF issue type, DE Rückfragen) | Pyetje sqaruese | f. pl., def. "pyetjet sqaruese"; the data clarification issue type and its columns/sheets; distinct from "çështje" (all issues) and from a search query ("kërkim")
+Input validation / Annotations (eCRF issue types) | Validimi i të dhënave hyrëse / Shënime | sheet/column names of the other two issue types
+eCRF status | statusi i eCRF | m.; status = "status" (m., def. "statusi", pl. "statuset") throughout
+verify (eCRF, source data) vs confirm | verifikoj / konfirmoj | "Verified" -> "Verifikuar", "i/e verifikuar"; confirm (a dialog, an action) = "konfirmoj", "Konfirmo"; validate = "validoj", "i validuar"; verify signature = "verifiko nënshkrimin"
+casebook | dosje e rastit | f., def. "dosja e rastit", pl. "dosjet e rastit"; all eCRFs of one subject as one PDF; "export eCRF casebooks" -> "eksporto dosjet e rastit eCRF"
+input field | fushë hyrëse | f., def. "fusha hyrëse", pl. "fushat hyrëse"; a reusable field definition
+selection set value | vlerë përzgjedhjeje | f., pl. "vlerat e përzgjedhjes"; one option of a single/multiple choice field
+series (repeatable section group of an eCRF) | seri | f., def. "seria", pl. "seritë"; "series section" -> "seksion serie"; never "shtresë"
+inquiry | pyetësor | m., def. "pyetësori", pl. "pyetësorët"; inquiry value = "përgjigje e pyetësorit"; never "anketë", "hetim"
+survey status (trial: customer survey, DE Kundenbefragung) | anketa e klientëve | f.; "Survey status" -> "Anketa e klientëve"; survey status type = "statusi i anketës së klientëve"; distinct from "pyetësor" (inquiry)
+proband list | lista e subjekteve | f.; unarticulated "listë subjektesh"
+proband list entry | regjistrim në listën e subjekteve | m., def. "regjistrimi", pl. "regjistrimet"; short "regjistrim"
+proband list attribute | atribut i listës së subjekteve | m., pl. "atributet"
+proband list status / enrollment status | statusi i përfshirjes | m.; enroll = "përfshij", enrolled = "i/e përfshirë", enrollment = "përfshirje"; never "regjistrim" for enrollment
+visit | vizitë | f., def. "vizita", gen. "e vizitës", pl. "vizitat"
+visit schedule | plani i vizitave | m.; unarticulated "plan vizitash"
+visit schedule item | element i planit të vizitave | m., def. "elementi", pl. "elementet"; short "element i planit"
+group (proband group) | grup | m., def. "grupi", pl. "grupet"; trial arm = "krah" only where EN says "arm"; "Group \ Visit" -> "Grup \ Vizitë"
+token (visit / group / visit schedule item, DE Kürzel) | shkurtesë | f., def. "shkurtesa", pl. "shkurtesat"; column "Shkurtesa"; NOT a security token; auth/JWT/access tokens and LLM tokens stay "token" (m., "tokeni", pl. "tokenët")
+randomization | randomizim | m., def. "randomizimi"; "randomizoj", "i/e randomizuar"; randomization list = "listë randomizimi"; randomization code = "kod randomizimi"
+stratification / stratum | stratifikim / shtresë | m. / f. (def. "shtresa", pl. "shtresat"); stratum of a randomization only; never "seri"
+unblinding / unblind | zbulim i kodit / zbuloj kodin | m., def. "zbulimi i kodit"; "Unblinding" -> "Zbulimi i kodit"; "Unblind Randomization Code {0}" -> "Zbulo kodin e randomizimit {0}"; never "çverbim"
+blinded (proband) | i/e pseudonimizuar | pseudonymised entry without names (alias/ID only); "Blinded" -> "I pseudonimizuar"; "<blinded>" -> "<pseudonimizuar>" (a bracket text must never start with "i "/"e ": the checker reads <i ...> as an HTML tag); never "i verbër"; blinding of a trial design (double-blind) stays "verbim" / "i verbër"
+screening | skrining | m., def. "skriningu"
+timeline / timeline event | kronologji / ngjarje e kronologjisë | f., def. "kronologjia" / f., pl. "ngjarjet"
+duty roster / duty / shift | orari i turneve / turn | m. / m. (def. "turni", pl. "turnet"); duty and shift are both "turn" ("Duty start" -> "Fillimi i turnit", "Night shifts" -> "Turne nate", "Max. overlapping shifts" -> "Maks. turne të mbivendosura"); never "detyrë", "shërbim"
+journal / journal entry | ditar / regjistrim në ditar | m. ("ditari") / m.; change log and notes per record
+audit trail | gjurmë auditimi | f. pl., def. "gjurmët e auditimit"; sheet name "Gjurmët e auditimit"
+mass mail | e-mail masiv | m., def. "e-maili masiv", pl. "e-mailet masive"; recipient = "marrës"; mass mail recipient token stays "token"
+beacon | beacon | m., keep (technical tracking identifier), "Beacon:" -> "Beacon:"
+course / course participation | kurs / pjesëmarrje në kurs | m. ("kursi", pl. "kurset") / f.
+lecturer | lektor | m., pl. "lektorët"
+CV (curriculum vitae) | CV | f., invariable, no suffix; "Show in CV" -> "Shfaq në CV"
+training record | dëshmi trajnimi | f., invariable, pl. "dëshmi trajnimi"; training = "trajnim"
+inventory / booking | inventar / rezervim | m. ("inventari") / m. ("rezervimi"); inventory item = "artikull inventari"
+maintenance | mirëmbajtje | f., def. "mirëmbajtja"; maintenance reminder = "kujtesë mirëmbajtjeje"
+responsible person (proxy) | person përgjegjës (zëvendës) | m.; proxy = "zëvendës" (m., "zëvendësi")
+originator (inventory/staff status, DE Auftraggeber) | porositës | m., def. "porositësi"
+reimbursement / money transfer / payment | kompensim / transfertë bankare / pagesë | m. ("kompensimi") / f. ("transferta bankare") / f. ("pagesa"); payments to subjects; never "rimbursim"
+booked / open (reimbursement payments) | i/e kontabilizuar / i/e pakontabilizuar | "Overall booked+open" -> "Gjithsej të kontabilizuara+të pakontabilizuara"; "{0} booked" -> "{0}: të kontabilizuara"; never "e hapur", "e paguar" for these states
+asset / cost type (reimbursement, DE Posten) | lloj kostoje | m., def. "lloji i kostos", pl. "llojet e kostos"; "<no asset>" -> "<pa lloj kostoje>"
+pay-off (DE Abrechnung) | pasqyrë pagesash | f., def. "pasqyra e pagesave"; "Open pay-off" -> "Hap pasqyrën e pagesave"
+voucher | kupon | m., def. "kuponi", pl. "kuponët"; voucher code = "kodi i kuponit"
+sponsoring | sponsorizim | m., def. "sponsorizimi"; sponsoring type = "lloj sponsorizimi"
+blocking period (trial, DE Sperrfrist) | periudhë bllokimi | f., def. "periudha e bllokimit"; "Blocking period (days)" -> "Periudha e bllokimit (ditë)"; distinct from lockdown ("kyçje")
+lockdown / locked | kyçje / i/e kyçur | f. ("kyçja"); a record that cannot be changed any more; adjective agrees with the noun ("eCRF i kyçur", "vizitë e kyçur"); never "bllokim" (reserved for the blocking period)
+tag (proband/staff/inventory/trial tag) | e dhënë shtesë | f., def. "e dhëna shtesë", pl. "të dhëna shtesë" / "të dhënat shtesë"; "Proband tags" -> "Të dhënat shtesë të subjektit"; not "detaj", "etiketë"
+privacy consent / informed consent | pëlqim për mbrojtjen e të dhënave / pëlqim i informuar | m., def. "pëlqimi"; short label "Pëlqimi (privatësia)"
+auto-delete | fshirje automatike | f., def. "fshirja automatike"
+permission profile / permission | profil lejesh / leje | m. ("profili i lejeve") / f. (pl. "lejet")
+criteria / criterion / query (saved search) | kritere / kriter / kërkim i ruajtur | m.; a search query = "kërkim" (m.); query agent = "agjent kërkimi"; never "pyetje sqaruese" (that is the eCRF issue type)
+job | detyrë | f., def. "detyra", pl. "detyrat"; background job = "detyrë në sfond"; job type = "lloj detyre"
+notification / reminder | njoftim / kujtesë | m. ("njoftimi") / f. ("kujtesa", pl. "kujtesat")
+dismiss (reminder, timeline event) | shpërfill | "Dismiss maintenance reminder" -> "Shpërfill kujtesën e mirëmbajtjes"; "dismissed" -> "u shpërfill"; "dismissed reset" -> "shpërfillja u anulua"; not "mbyll" (= close)
+file / hyperlink | skedar / lidhje | m. ("skedari") / f. ("lidhja", pl. "lidhjet")
+signature / sign | nënshkrim / nënshkruaj | m. ("nënshkrimi"); signed = "i/e nënshkruar"; signee = "nënshkruesi"
+alias | alias | m., def. "aliasi"; pseudonym of a subject
+chart (eCRF chart) | grafik | m., def. "grafiku", pl. "grafikët"; never used for the duty roster
+timestamp | vulë kohore | f., def. "vula kohore"; "Signature timestamp" -> "Vula kohore e nënshkrimit"
+start / stop | fillim / mbarim | m. for time spans ("Fillimi", "Mbarimi"); as verbs (a job, a timer) "Nis" / "Ndalo"
+preset vs default | vlerë e paracaktuar / i/e parazgjedhur | preset = a pre-filled value of an input field ("Integer preset" -> "Vlera e paracaktuar (numër i plotë)"); default = factory/system setting ("parazgjedhje", "vlera e parazgjedhur")
+conflicts | konflikte | m. pl.; "Conflicts:" -> "Konflikte:"; time overlaps = "mbivendosje"
+parent (inventory, staff, user) | prind | m., def. "prindi"; "Parent" -> "Prindi"; "Parent inventory" -> "Inventari prind"; child = "fëmijë"
+locale | gjuhë | f., def. "gjuha"; column "Locale" -> "Gjuha"; technical messages "kod gjuhe" ("locale {0} is not supported" -> "kodi i gjuhës {0} nuk mbështetet")
+login / logout | hyrje / dalje | f. ("hyrja"); button "Hyr" / "Dil"; "Login successful" -> "Hyrja u krye me sukses"; login name = "emri i përdoruesit"
+password | fjalëkalim | m., def. "fjalëkalimi"
+settings / setting | cilësime / cilësim | m. pl.; Signup/ePRO settings = "cilësimet e Signup/ePRO"
+Signup | Signup | product name, keep as spelled in EN (also "Sign-Up")
+Signup/ePRO portal | portali Signup/ePRO | m., pl. "portalet Signup/ePRO"; one installation of the Signup web app; never "instancë"
+N/A | i/e padisponueshëm | NOT AVAILABLE (absent); standalone label "N/A" stays "N/A"; "Proband N/A" -> "Subjekt i padisponueshëm", "Staff N/A" -> "Personel i padisponueshëm", "Inventory N/A" -> "Inventar i padisponueshëm"; never "nuk zbatohet", "jo i aplikueshëm"
+# Recurring UI terms
+save | Ruaj / ruaj | button "Ruaj"; "u ruajt", "i/e ruajtur"
+delete | Fshi / fshij | button "Fshi"; "u fshi", "i/e fshirë"; reason for deletion = "arsyeja e fshirjes"
+add | Shto / shtoj | "u shtua"
+create | Krijo / krijoj | "Krijo person të ri"; "u krijua"
+edit / update | Ndrysho / Përditëso | "u ndryshua", "u përditësua"; "cannot be changed" -> "nuk mund të ndryshohet"
+open / close | Hap / Mbyll |
+pick / select | Zgjidh | pick from a picker dialog and select in a list both "Zgjidh"; tooltip "Zgjidhni ..."
+show / hide | Shfaq / Fshih | careful: hide = "Fshih" (with h), delete = "Fshi"
+search / search results | Kërko / kërkim / rezultatet e kërkimit | button "Kërko", noun "kërkim" (m.)
+export / import | Eksporto / Importo | nouns "eksportim / importim" (m.); keep format tokens (.xlsx, CSV, PDF)
+record (noun) | rekord / kartelë | rekord m. ("rekordi") for a generic data row; kartelë f. ("kartela") for a subject/staff/inventory card
+entry | regjistrim | m., pl. "regjistrimet" (list and journal entries); not "hyrje" (= login)
+details | detaje | m. pl., def. "detajet"
+ID / external ID | ID / ID e jashtme | invariable, no suffix; "ID e subjektit", "ID e pavlefshme"
+refresh / reset / clear / apply | Rifresko / Rivendos / Pastro / Zbato |
+load / upload / download | Ngarko / Ngarko / Shkarko | "Loading..." -> "Duke u ngarkuar..."
+copy / remove | Kopjo / Hiq | remove from a list = "Hiq" (vs. delete = "Fshi")
+print / send / cancel | Printo / Dërgo / Anulo | "Dërgo e-mail"
+sender / addressee / subject (e-mail) | dërgues / marrës / tema | e-mail subject = "Tema", never "subjekti"
+comment / description / reason | koment / përshkrim / arsye |
+gender / date of birth / zip code | gjinia / datëlindja / kodi postar |
+self-registration | vetëregjistrim | m.
+checked / unchecked | i shënuar / i pashënuar | checkbox state
+Page {0} of {1} | Faqja {0} nga {1} | split texts: "Page " -> "Faqja ", " of" -> " nga"
+optional: | opsionale: | keep the EN trailing ":"
+Click this button to ... | Klikoni këtë buton për të ... | tooltip phrasing, formal plural imperative; "Please ..." -> "Ju lutemi ..."
+Click to ... | Klikoni për të ... |
+(none) / <select ...> | (asnjë) / <zgjidhni ...> | keep brackets; "<select trial>" -> "<zgjidhni provën klinike>"
+yes / no | po / jo |
+created / modified by | krijuar / ndryshuar nga |
+# Review decisions (consistency review of all parts)
+IC (informed consent, in status names and column heads) | IC | "IC i nënshkruar", "IC i panënshkruar", "Data e IC", "Mosha (IC)"; never "PI" (PI = principal investigator)
+quoted status names | exactly as the status | e.g. "skrining në rregull", "i kontaktuar", "prova klinike në vazhdim", "IC i nënshkruar", 'anuluar', 'arkivuar', 'i vdekur', 'jashtë përdorimit'
+medication | medikament | m., "medikamenti", pl. "medikamentet"; never "medikacion", "medikamentim"; drug (product) = "bar"
+log (enrollment/screening/pre-screening log, server log) | regjistër | m., "regjistri"; "Enrollment status log" -> "Regjistri i statusit të përfshirjes"; entry/registration = "regjistrim" (distinct)
+country / state (postal address) | Shteti / Krahina | "Country" -> "Shteti", "State" -> "Krahina", "state/province" -> "krahina/provinca"; never "Shteti federal"
+query designer = Query Builder | ndërtuesi i kërkimit | one term for the component; Query Agent = "Agjenti i kërkimit"
+tie / conjunction (criterion) | lidhëz | f., "lidhëza", pl. "lidhëzat"; label "Lidhëza", prompt heading "Lidhëzat:"; not "lidhje" (= link)
+restriction / comparison operator (criterion) | operator krahasues | m., "operatori krahasues"; label "Operatori krahasues"; "like operators" -> "operatorët si dhe jo si"
+property (criterion) | veti | f., "vetia", pl. "vetitë"
+trusted hosts | hostet e besuar | host is masculine; untrusted hosts = "hoste jo të besuar"
+authentication | vërtetim | m., "vërtetimi"; authenticated = "i vërtetuar"; never "autentifikim"
+revision (eCRF, OPS code) | revizion | m., "revizioni"; distinct from version ("version") and review ("rishikim", eCRF status)
+decrypt | deshifroj | "Deshifro të dhënat personale (PII)"; "i/e deshifruar"; encrypted stays "i/e enkriptuar"
+effective date | data e vlefshmërisë |
+progress | përparim | m., "Përparimi i eCRF", "Përparimi i dërgimit"
+MIME type | lloji MIME | always upper case MIME
+index section (series) | seksion i serisë | "Ruaj seksionin e ri të serisë"
+Multi-language (L10n) tab | Shumëgjuhëshe (L10n) | tab label and quotes in tooltips identical; Tags tab = "Të dhëna shtesë", Files tab = "Skedarët"
+visit schedule | plani i vizitave | never "orari i vizitave" (orar = duty roster only)
+study (trial context) | provë | "Study-specific trainings" -> "Trajnime specifike për provën klinike", "study arm" -> "krahu i provës"; study nurse stays "infermier(e) studimi"
+{0} to {1} / (until {0}) / (from {0}) | {0} deri më {1} / (deri më {0}) / (nga {0}) |
+root language label | parazgjedhje / anglisht | lowercase, quoted identically

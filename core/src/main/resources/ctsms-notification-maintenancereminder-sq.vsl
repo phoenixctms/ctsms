@@ -1,0 +1,26 @@
+I/E nderuar #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end,
+
+ky është një njoftim për ngjarjen e mëposhtme:
+
+   $type
+
+   • Inventari:              $maintenancescheduleitem_inventory_name
+   • Qendra e inventarit:    $maintenancescheduleitem_inventory_department
+   • Kategoria e inventarit: $maintenancescheduleitem_inventory_category
+
+   • Titulli:                '$notification.maintenanceScheduleItem.title'
+   • Lloji:                  $maintenancescheduleitem_type
+   • Data:                   $maintenancescheduleitem_nextrecurrence
+
+   • Kontakti i kompanisë:   $maintenancescheduleitem_companycontact_name
+
+Ju lutemi përgatituni dhe/ose merrni masat e duhura.
+
+Faleminderit!
+
+Ky është një e-mail i gjeneruar automatikisht nga sistemi më $generated_on; ndërkohë mund të jetë i vjetëruar. Mos u përgjigjni.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanca: $instance_name

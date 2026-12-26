@@ -1,0 +1,46 @@
+Të nderuar anëtarë të ekipit të provës klinike $ecrfstatusentry_listentry_trial_name ose anëtarë të qendrës $ecrfstatusentry_listentry_trial_department,
+
+ky është një njoftim për ngjarjen e mëposhtme:
+
+   $type
+
+   • Prova klinike:                $ecrfstatusentry_listentry_trial_name
+   • Qendra e provës:              $ecrfstatusentry_listentry_trial_department
+   • Subjekti:                     #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+
+   • eCRF:                         $ecrf_repeat_name
+#if($notification.ecrfStatusEntry.listEntry.group)
+   • Grupi i subjektit:            $notification.ecrfStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfStatusEntry.visit)
+   • Vizita:                       $notification.ecrfStatusEntry.visit.title
+#end
+
+   • Statusi i eCRF:               $ecrfstatusentry_status
+#if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
+   • Validimi i të dhënave hyrëse: $ecrfstatusentry_validationresponsemsg
+   • Vula kohore e validimit:      $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
+   • $ecrfstatusentry_validationresponsemsg
+   • Vula kohore:                  $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
+   • Validimi i të dhënave hyrëse është në pritje.
+#end
+
+   • Ndryshuar nga:                #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+
+
+#if(!$notification.ecrfStatusEntry.status.done)
+Ju lutemi vazhdoni me hapat e ardhshëm për të përfunduar futjen e të dhënave në eCRF.
+#else
+Futja e të dhënave në eCRF ka përfunduar.
+#end
+
+Faleminderit!
+
+Ky është një e-mail i gjeneruar automatikisht nga sistemi më $generated_on; ndërkohë mund të jetë i vjetëruar. Mos u përgjigjni.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanca: $instance_name

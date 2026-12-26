@@ -1,0 +1,33 @@
+Të nderuar anëtarë të ekipit të provës klinike $visitscheduleitem_trial_name ose mbikëqyrës (personeli: $staff_name),
+
+ky është një njoftim për ngjarjen e mëposhtme:
+
+   $type
+
+   • Prova klinike: $visitscheduleitem_trial_name
+   • Vizita:        $visitscheduleitem_name
+#if($visit_schedule_item_day_date)
+   • Data:          $visit_schedule_item_day_date
+#else
+   • Vizita nga:    $visitscheduleitem_start
+   • Vizita deri:   $visitscheduleitem_stop
+#end
+
+   • Pragu:         $inactive_staff_limit
+
+$inactive_staff.size() anëtarë të personelit të padisponueshëm:
+
+#foreach($employee in $inactive_staff)
+   • $employee.name
+#end
+
+Ju lutemi përgatituni dhe/ose merrni masat e duhura.
+
+Faleminderit!
+
+Ky është një e-mail i gjeneruar automatikisht nga sistemi më $generated_on; ndërkohë mund të jetë i vjetëruar. Mos u përgjigjni.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanca: $instance_name
