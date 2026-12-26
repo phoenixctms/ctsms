@@ -93,6 +93,9 @@ public class ECRFDaoImpl
 				MatchMode.ANYWHERE.toMatchString(nameInfix.toLowerCase())));
 	}
 
+	// eCRFs of a trial can have the same name, with different revisions:
+	private static final String[] SAME_NAME_SORT_FIELDS = { "revision", "id" };
+
 	private static void applySortOrders(org.hibernate.Criteria ecrfCriteria) {
 		if (ecrfCriteria != null) {
 			ecrfCriteria.addOrder(Order.asc("trial"));
@@ -441,6 +444,12 @@ public class ECRFDaoImpl
 			//projectioncriteria
 			//		.addOrder(psf.getSortOrder() ? Order.asc(sortFieldAssociationPath.getPropertyName()) : Order.desc(sortFieldAssociationPath.getPropertyName()));
 			proj.add(Projections.property(sortFieldAssociationPath.getFullQualifiedPropertyName()));
+			if (sort) {
+				for (String sortField : SAME_NAME_SORT_FIELDS) {
+					proj.add(Projections.property(sortField));
+					ecrfCriteria.addOrder(Order.asc(sortField));
+				}
+			}
 			proj.add(Projections.property(visitCriteria.getAlias() + ".token"));
 			visitCriteria.addOrder(Order.asc("token"));
 			ecrfCriteria.addOrder(Order.asc(LIST_ENTRY_STATUS_ENTRY_ALIAS + "." + CriteriaUtil.REPEAT_INDEX_PROPERTY));
@@ -484,7 +493,7 @@ public class ECRFDaoImpl
 			psf.setSortField("name");
 			psf.setSortOrder(true);
 		}
-		return CriteriaUtil.listDistinctRootPSFVO(criteriaMap, psf, this); //ecrf.groups, ecrf.visits filter
+		return CriteriaUtil.listDistinctRootPSFVO(criteriaMap, psf, this, sort ? SAME_NAME_SORT_FIELDS : null); //ecrf.groups, ecrf.visits filter
 	}
 
 	@Override
@@ -514,7 +523,7 @@ public class ECRFDaoImpl
 			psf.setSortField("name");
 			psf.setSortOrder(true);
 		}
-		return CriteriaUtil.listDistinctRootPSFVO(criteriaMap, psf, this); //ecrf.groups, ecrf.visits filter
+		return CriteriaUtil.listDistinctRootPSFVO(criteriaMap, psf, this, sort ? SAME_NAME_SORT_FIELDS : null); //ecrf.groups, ecrf.visits filter
 	}
 
 	@Override

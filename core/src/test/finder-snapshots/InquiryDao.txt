@@ -266,12 +266,12 @@ sql, executed 1x:
   -- true, true
 
 == findByDepartmentActiveExcelSorted: not in Excel
-count: 9
-Inquiry in this order: 602 603 601 7026 604 7024 7022 7021 7023
+count: 7
+Inquiry in this order: 602 603 601 7026 604 7022 7023
 sql, executed 1x:
   select this_.{23 columns}
   from INQUIRY this_
-  where (this_.EXCEL_VALUE=? or this_.EXCEL_DATE=?)
+  where (this_.EXCEL_VALUE=? and this_.EXCEL_DATE=?)
   order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
   -- false, false
 
@@ -321,17 +321,24 @@ sql, executed 1x:
   -- true, 'comment 7023', 'comment 7023'
 
 == findByL10nKeys: no keys
-count: 1
-Inquiry in any order: 7023
+count: 0
+in any order: 
 sql, executed 1x:
   select this_.{23 columns}, inputfield1_.{46 columns}
   from INQUIRY this_
   inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
-  where inputfield1_.LOCALIZED=? and 1=1
+  where inputfield1_.LOCALIZED=? and 1=0
   -- true
 
 == findByL10nKeys: null
-error: NullPointerException
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{23 columns}, inputfield1_.{46 columns}
+  from INQUIRY this_
+  inner join INPUT_FIELD inputfield1_ on this_.FIELD_FK=inputfield1_.ID
+  where inputfield1_.LOCALIZED=? and 1=0
+  -- true
 
 == findByParticipantsActiveSorted: all
 count: 10
@@ -469,21 +476,19 @@ sql, executed 2x:
   -- 7021
 
 == findByTrialActiveExcelProbandSorted: trial, not in Excel
-count: 4
-Inquiry in this order: 7024 7022 7021 7023
+count: 2
+Inquiry in this order: 7022 7023
 sql, executed 1x:
   select distinct this_.ID as y0_, this_.TRIAL_FK as y1_, this_.CATEGORY as y2_, this_.POSITION as y3_
   from INQUIRY this_
-  where this_.TRIAL_FK=? and (this_.EXCEL_VALUE=? or this_.EXCEL_DATE=?)
+  where this_.TRIAL_FK=? and (this_.EXCEL_VALUE=? and this_.EXCEL_DATE=?)
   order by this_.TRIAL_FK asc, this_.CATEGORY asc, this_.POSITION asc
   -- 5001, false, false
-sql, executed 4x:
+sql, executed 2x:
   select inquiryimp0_.{23 columns}
   from INQUIRY inquiryimp0_
   where inquiryimp0_.ID=?
-  -- 7024
   -- 7022
-  -- 7021
   -- 7023
 
 == findByTrialActiveExcelProbandSorted: proband

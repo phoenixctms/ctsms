@@ -207,6 +207,20 @@ sql, executed 1x:
   where this_.MODULE=? and this_.STAFF_FK=?
   -- 'STAFF_DOCUMENT', 141
 
+== findFileFolders: staff, limit reached, folder of the file is the first
+count: 100
+in any order: '/a/' '/f0/' '/f1/' '/f10/' '/f11/' '/f12/' '/f13/' '/f14/' '/f15/' '/f16/' '/f17/' '/f18/' '/f19/' '/f2/' '/f20/' '/f21/' '/f22/' '/f23/' '/f24/' '/f25/' '/f26/' '/f27/' '/f28/' '/f29/' '/f3/' '/f30/' '/f31/' '/f32/' '/f33/' '/f34/' '/f35/' '/f36/' '/f37/' '/f38/' '/f39/' '/f4/' '/f40/' '/f41/' '/f42/' '/f43/' '/f44/' '/f45/' '/f46/' '/f47/' '/f48/' '/f49/' '/f5/' '/f50/' '/f51/' '/f52/' '/f53/' '/f54/' '/f55/' '/f56/' '/f57/' '/f58/' '/f59/' '/f6/' '/f60/' '/f61/' '/f62/' '/f63/' '/f64/' '/f65/' '/f66/' '/f67/' '/f68/' '/f69/' '/f7/' '/f70/' '/f71/' '/f72/' '/f73/' '/f74/' '/f75/' '/f76/' '/f77/' '/f78/' '/f79/' '/f8/' '/f80/' '/f81/' '/f82/' '/f83/' '/f84/' '/f85/' '/f86/' '/f87/' '/f88/' '/f89/' '/f9/' '/f90/' '/f91/' '/f92/' '/f93/' '/f94/' '/f95/' '/f96/' '/f97/' '/f98/'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE_FOLDER_PRESET this_
+  where this_.MODULE=?
+  -- 'STAFF_DOCUMENT'
+sql, executed 1x:
+  select distinct this_.LOGICAL_PATH as y0_
+  from FILE this_
+  where this_.MODULE=? and this_.STAFF_FK=?
+  -- 'STAFF_DOCUMENT', 142
+
 == findFileFolders: staff, no limit
 count: 101
 in any order: '/f0/' '/f1/' '/f10/' '/f11/' '/f12/' '/f13/' '/f14/' '/f15/' '/f16/' '/f17/' '/f18/' '/f19/' '/f2/' '/f20/' '/f21/' '/f22/' '/f23/' '/f24/' '/f25/' '/f26/' '/f27/' '/f28/' '/f29/' '/f3/' '/f30/' '/f31/' '/f32/' '/f33/' '/f34/' '/f35/' '/f36/' '/f37/' '/f38/' '/f39/' '/f4/' '/f40/' '/f41/' '/f42/' '/f43/' '/f44/' '/f45/' '/f46/' '/f47/' '/f48/' '/f49/' '/f5/' '/f50/' '/f51/' '/f52/' '/f53/' '/f54/' '/f55/' '/f56/' '/f57/' '/f58/' '/f59/' '/f6/' '/f60/' '/f61/' '/f62/' '/f63/' '/f64/' '/f65/' '/f66/' '/f67/' '/f68/' '/f69/' '/f7/' '/f70/' '/f71/' '/f72/' '/f73/' '/f74/' '/f75/' '/f76/' '/f77/' '/f78/' '/f79/' '/f8/' '/f80/' '/f81/' '/f82/' '/f83/' '/f84/' '/f85/' '/f86/' '/f87/' '/f88/' '/f89/' '/f9/' '/f90/' '/f91/' '/f92/' '/f93/' '/f94/' '/f95/' '/f96/' '/f97/' '/f98/' '/f99/' '/zz/'
@@ -222,8 +236,8 @@ sql, executed 1x:
   -- 'STAFF_DOCUMENT', 141
 
 == findFiles: all
-count: 13
-File in any order: 5211 5212 5213 5214 5215 5216 5217 5218 5221 5222 5223 5224 5225
+count: 14
+File in any order: 10003 5211 5212 5213 5214 5215 5216 5217 5218 5221 5222 5223 5224 5225
 sql, executed 1x:
   select this_.{34 columns}
   from FILE this_
@@ -376,8 +390,8 @@ sql, executed 1x:
   -- true
 
 == findFiles: not active
-count: 7
-File in any order: 5214 5216 5221 5222 5223 5224 5225
+count: 8
+File in any order: 10003 5214 5216 5221 5222 5223 5224 5225
 sql, executed 1x:
   select this_.{34 columns}
   from FILE this_
@@ -385,15 +399,15 @@ sql, executed 1x:
   -- false
 
 == findFiles: no approval, active
-count: 13
-File in any order: 5211 5212 5213 5214 5215 5216 5217 5218 5221 5222 5223 5224 5225
+count: 14
+File in any order: 10003 5211 5212 5213 5214 5215 5216 5217 5218 5221 5222 5223 5224 5225
 sql, executed 1x:
   select this_.{34 columns}
   from FILE this_
 
 == findFiles: approval, active
-count: 10
-File in any order: 5211 5212 5214 5215 5217 5221 5222 5223 5224 5225
+count: 11
+File in any order: 10003 5211 5212 5214 5215 5217 5221 5222 5223 5224 5225
 sql, executed 1x:
   select this_.{34 columns}
   from FILE this_
@@ -405,8 +419,8 @@ sql, executed 1x:
   -- true, true, 101, 101, 121
 
 == findFiles: approval, not active
-count: 8
-File in any order: 5214 5215 5216 5221 5222 5223 5224 5225
+count: 9
+File in any order: 10003 5214 5215 5216 5221 5222 5223 5224 5225
 sql, executed 1x:
   select this_.{34 columns}
   from FILE this_
@@ -414,8 +428,8 @@ sql, executed 1x:
   -- false, 121
 
 == findFiles: approval, active, user with an identity of another department
-count: 11
-File in any order: 5211 5212 5214 5215 5217 5218 5221 5222 5223 5224 5225
+count: 12
+File in any order: 10003 5211 5212 5214 5215 5217 5218 5221 5222 5223 5224 5225
 sql, executed 1x:
   select this_.{34 columns}
   from FILE this_
@@ -472,7 +486,7 @@ sql, executed 1x:
   -- true, '%png%'
 
 == getCount: all
-value: 13
+value: 14
 sql, executed 1x:
   select count(*) as y0_
   from FILE this_
@@ -609,7 +623,7 @@ sql, executed 1x:
   -- true
 
 == getCount: not active
-value: 7
+value: 8
 sql, executed 1x:
   select count(*) as y0_
   from FILE this_
@@ -617,13 +631,13 @@ sql, executed 1x:
   -- false
 
 == getCount: no approval, active
-value: 13
+value: 14
 sql, executed 1x:
   select count(*) as y0_
   from FILE this_
 
 == getCount: approval, active
-value: 10
+value: 11
 sql, executed 1x:
   select count(*) as y0_
   from FILE this_
@@ -635,7 +649,7 @@ sql, executed 1x:
   -- true, true, 101, 101, 121
 
 == getCount: approval, not active
-value: 8
+value: 9
 sql, executed 1x:
   select count(*) as y0_
   from FILE this_
@@ -643,7 +657,7 @@ sql, executed 1x:
   -- false, 121
 
 == getCount: approval, active, user with an identity of another department
-value: 11
+value: 12
 sql, executed 1x:
   select count(*) as y0_
   from FILE this_

@@ -35,7 +35,7 @@ public class InquiryDaoFinderTest extends FinderTestBase {
 		call("title", () -> dao.findByL10nKeys(Set.of("title 7023", "Drawing")));
 		call("comment", () -> dao.findByL10nKeys(Set.of("comment 7023")));
 		call("no keys", () -> dao.findByL10nKeys(Set.of()));
-		callFails("null", NullPointerException.class, () -> dao.findByL10nKeys(null));
+		call("null", () -> dao.findByL10nKeys(null));
 	}
 
 	@Test

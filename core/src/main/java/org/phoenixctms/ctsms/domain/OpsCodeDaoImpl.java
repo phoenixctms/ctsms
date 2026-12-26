@@ -78,6 +78,7 @@ public class OpsCodeDaoImpl
 		org.hibernate.Criteria opsCodeCriteria = createOpsCodeCriteria(true);
 		applyOpsCodeTextCriterions(opsCodeCriteria, textInfix);
 		opsCodeCriteria.addOrder(Order.asc("text"));
+		opsCodeCriteria.addOrder(Order.asc("id")); // same text
 		CriteriaUtil.applyLimit(limit,
 				Settings.getIntNullable(SettingCodes.OPS_CODE_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, Bundle.SETTINGS, DefaultSettings.OPS_CODE_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT),
 				opsCodeCriteria);

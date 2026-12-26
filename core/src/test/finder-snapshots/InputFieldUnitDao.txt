@@ -130,16 +130,22 @@ sql, executed 1x:
   -- true, 'kilogram', 'unit error', 'kilogram', 'unit error'
 
 == findByL10nKeys: no keys
-count: 1
-InputFieldUnit in any order: 7064
+count: 0
+in any order: 
 sql, executed 1x:
   select this_.{17 columns}
   from INPUT_FIELD_UNIT this_
-  where this_.LOCALIZED=? and 1=1
+  where this_.LOCALIZED=? and 1=0
   -- true
 
 == findByL10nKeys: null
-error: NullPointerException
+count: 0
+in any order: 
+sql, executed 1x:
+  select this_.{17 columns}
+  from INPUT_FIELD_UNIT this_
+  where this_.LOCALIZED=? and 1=0
+  -- true
 
 == getCount: all
 value: 4

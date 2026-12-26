@@ -845,9 +845,6 @@ public class FileDaoImpl
 			fileFolderPresetCriteria.setProjection(Projections.distinct(Projections.property("logicalPath")));
 			Iterator<String> folderPresetIt = fileFolderPresetCriteria.list().iterator();
 			while (folderPresetIt.hasNext()) {
-				if (limit != null && limit >= 0 && result.size() >= limit) {
-					break;
-				}
 				String folder = folderPresetIt.next();
 				if (CommonUtil.getLogicalPathFolderDepth(folder) > depth) {
 					folder = CommonUtil.getLogicalPathFolderToDepth(folder, depth + 1);
@@ -876,9 +873,6 @@ public class FileDaoImpl
 			fileCriteria.setProjection(Projections.distinct(Projections.property("logicalPath")));
 			Iterator<String> fileFolderIt = fileCriteria.list().iterator();
 			while (fileFolderIt.hasNext()) {
-				if (limit != null && limit >= 0 && result.size() >= limit) {
-					break;
-				}
 				String folder = fileFolderIt.next();
 				if (CommonUtil.getLogicalPathFolderDepth(folder) > depth) {
 					folder = CommonUtil.getLogicalPathFolderToDepth(folder, depth + 1);
@@ -889,6 +883,9 @@ public class FileDaoImpl
 			}
 		}
 		Collections.sort(result, new AlphanumStringComparator(false));
+		if (limit != null && limit >= 0 && result.size() > limit) {
+			return new ArrayList<String>(result.subList(0, limit));
+		}
 		return result;
 	}
 

@@ -25,7 +25,7 @@ public class InputFieldUnitDaoFinderTest extends FinderTestBase {
 		call("name", () -> dao.findByL10nKeys(Set.of("unit lab")));
 		call("error message", () -> dao.findByL10nKeys(Set.of("unit error", "kilogram")));
 		call("no keys", () -> dao.findByL10nKeys(Set.of()));
-		callFails("null", NullPointerException.class, () -> dao.findByL10nKeys(null));
+		call("null", () -> dao.findByL10nKeys(null));
 	}
 
 	@Test

@@ -25,6 +25,8 @@ public class AlphaIdDaoFinderTest extends FinderTestBase {
 		call("primary code", () -> dao.findAlphaIds("a00.1", null));
 		call("part of a code", () -> dao.findAlphaIds("A00", null));
 		call("no text, limit 2", () -> dao.findAlphaIds(null, 2));
+		call("same text", () -> dao.findAlphaIds("typhoid", null));
+		call("same text, limit 1", () -> dao.findAlphaIds("typhoid", 1));
 	}
 
 	@Test

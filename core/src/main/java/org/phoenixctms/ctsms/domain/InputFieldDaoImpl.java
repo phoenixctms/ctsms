@@ -157,6 +157,8 @@ public class InputFieldDaoImpl
 		org.hibernate.Criteria inputFieldCriteria = createInputFieldCriteria();
 		applyUsedByCriterions(inputFieldCriteria, fieldNameInfix, "ecrfFields");
 		applySortOrders(inputFieldCriteria);
+		CriteriaUtil.applyLimit(limit, Settings.getIntNullable(SettingCodes.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, Bundle.SETTINGS,
+				DefaultSettings.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT), inputFieldCriteria);
 		return inputFieldCriteria.list();
 	}
 
@@ -173,6 +175,8 @@ public class InputFieldDaoImpl
 		org.hibernate.Criteria inputFieldCriteria = createInputFieldCriteria();
 		applyUsedByCriterions(inputFieldCriteria, fieldNameInfix, "inquiries");
 		applySortOrders(inputFieldCriteria);
+		CriteriaUtil.applyLimit(limit, Settings.getIntNullable(SettingCodes.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, Bundle.SETTINGS,
+				DefaultSettings.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT), inputFieldCriteria);
 		return inputFieldCriteria.list();
 	}
 
@@ -189,6 +193,8 @@ public class InputFieldDaoImpl
 		org.hibernate.Criteria inputFieldCriteria = createInputFieldCriteria();
 		applyUsedByCriterions(inputFieldCriteria, fieldNameInfix, "listEntryTags");
 		applySortOrders(inputFieldCriteria);
+		CriteriaUtil.applyLimit(limit, Settings.getIntNullable(SettingCodes.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, Bundle.SETTINGS,
+				DefaultSettings.INPUT_FIELD_SELECTION_SET_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT), inputFieldCriteria);
 		return inputFieldCriteria.list();
 	}
 

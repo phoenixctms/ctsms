@@ -9,15 +9,10 @@ import static org.phoenixctms.ctsms.finder.FinderDataset.PROBAND_ANNA_MARIA;
 import static org.phoenixctms.ctsms.finder.FinderDataset.TRIAL_1;
 import static org.phoenixctms.ctsms.finder.FinderDataset.TRIAL_2;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
-import org.phoenixctms.ctsms.domain.InputFieldSelectionSetValue;
 import org.phoenixctms.ctsms.domain.ProbandListEntryTagDao;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
@@ -36,7 +31,7 @@ public class ProbandListEntryTagDaoFinderTest extends FinderTestBase {
 		call("titles and comment", () -> dao.findByL10nKeys(new TreeSet<String>(List.of("title of tag 4207", "Region"))));
 		call("comment", () -> dao.findByL10nKeys(Set.of("comment of tag 4207")));
 		call("no keys", () -> dao.findByL10nKeys(Set.of()));
-		callFails("null", NullPointerException.class, () -> dao.findByL10nKeys(null));
+		call("null", () -> dao.findByL10nKeys(null));
 	}
 
 	@Test
@@ -85,25 +80,12 @@ public class ProbandListEntryTagDaoFinderTest extends FinderTestBase {
 		call("field, not randomize", () -> dao.findByTrialFieldStratificationRandomize(null, FIELD_SEX, null, false));
 	}
 
-	/**
-	 * The attributes come in no defined order.
-	 */
-	private static List<Object[]> sortAttributes(Collection<Object[]> permutations) {
-		ArrayList<Object[]> result = new ArrayList<Object[]>();
-		for (Object[] permutation : permutations) {
-			Object[] values = permutation.clone();
-			Arrays.sort(values, Comparator.comparing(value -> ((InputFieldSelectionSetValue) value).getId()));
-			result.add(values);
-		}
-		return result;
-	}
-
 	@Test
 	public void getTrialStratificationPermutations() throws Exception {
-		call("two attributes", () -> sortAttributes(dao.getTrialStratificationPermutations(TRIAL_1)));
-		call("one attribute", () -> sortAttributes(dao.getTrialStratificationPermutations(TRIAL_2)));
-		call("all", () -> sortAttributes(dao.getTrialStratificationPermutations(null)));
-		call("trial without attributes", () -> sortAttributes(dao.getTrialStratificationPermutations(0l)));
+		call("two attributes", () -> dao.getTrialStratificationPermutations(TRIAL_1));
+		call("one attribute", () -> dao.getTrialStratificationPermutations(TRIAL_2));
+		call("all", () -> dao.getTrialStratificationPermutations(null));
+		call("trial without attributes", () -> dao.getTrialStratificationPermutations(0l));
 	}
 
 	@Test
