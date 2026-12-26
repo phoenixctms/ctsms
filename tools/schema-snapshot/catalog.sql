@@ -16,7 +16,7 @@ select 'table ' || t.relname || E'\t' || pg_get_constraintdef(c.oid) || ', named
   from tables t join pg_constraint c on c.conrelid = t.oid where c.contype <> 'n'
 union all
 -- without the indexes of primary keys and unique constraints
-select 'table ' || t.relname || E'\t' || replace(pg_get_indexdef(i.indexrelid), ' INDEX ' || quote_ident(x.relname) || ' ON ', ' INDEX ON ') || ', named ' || x.relname
+select 'table ' || t.relname || E'\t' || replace(pg_get_indexdef(i.indexrelid), ' INDEX ' || quote_ident(x.relname) || ' ON schema_snapshot.', ' INDEX ON ') || ', named ' || x.relname
   from tables t join pg_index i on i.indrelid = t.oid join pg_class x on x.oid = i.indexrelid
   where not exists (select 1 from pg_constraint c where c.conindid = i.indexrelid and c.contype in ('p', 'u', 'x'))
 union all
