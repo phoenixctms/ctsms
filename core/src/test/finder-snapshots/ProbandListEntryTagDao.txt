@@ -543,11 +543,12 @@ sql, executed 1x:
 
 == getTrialStratificationPermutations: two attributes
 count: 4
-in any order: (4031, 4033) (4031, 4034) (4032, 4033) (4032, 4034)
+in this order: (4033, 4032) (4033, 4031) (4034, 4032) (4034, 4031)
 sql, executed 1x:
   select this_.{21 columns}
   from PROBAND_LIST_ENTRY_TAG this_
   where this_.TRIAL_FK=? and this_.STRATIFICATION=?
+  order by this_.TRIAL_FK asc, this_.POSITION asc
   -- 321, true
 sql, executed 1x:
   select inputfield0_.{46 columns}
@@ -562,11 +563,12 @@ sql, executed 1x:
 
 == getTrialStratificationPermutations: one attribute
 count: 2
-in any order: (4031) (4032)
+in this order: (4032) (4031)
 sql, executed 1x:
   select this_.{21 columns}
   from PROBAND_LIST_ENTRY_TAG this_
   where this_.TRIAL_FK=? and this_.STRATIFICATION=?
+  order by this_.TRIAL_FK asc, this_.POSITION asc
   -- 322, true
 sql, executed 1x:
   select inputfield0_.{46 columns}
@@ -581,11 +583,12 @@ sql, executed 1x:
 
 == getTrialStratificationPermutations: all
 count: 8
-in any order: (4031, 4031, 4033) (4031, 4031, 4034) (4031, 4032, 4033) (4031, 4032, 4033) (4031, 4032, 4034) (4031, 4032, 4034) (4032, 4032, 4033) (4032, 4032, 4034)
+in this order: (4033, 4032, 4032) (4033, 4032, 4031) (4033, 4031, 4032) (4033, 4031, 4031) (4034, 4032, 4032) (4034, 4032, 4031) (4034, 4031, 4032) (4034, 4031, 4031)
 sql, executed 1x:
   select this_.{21 columns}
   from PROBAND_LIST_ENTRY_TAG this_
   where this_.STRATIFICATION=?
+  order by this_.TRIAL_FK asc, this_.POSITION asc
   -- true
 sql, executed 1x:
   select inputfield0_.{46 columns}
@@ -600,10 +603,11 @@ sql, executed 1x:
 
 == getTrialStratificationPermutations: trial without attributes
 count: 0
-in any order: 
+in this order: 
 sql, executed 1x:
   select this_.{21 columns}
   from PROBAND_LIST_ENTRY_TAG this_
   where this_.TRIAL_FK=? and this_.STRATIFICATION=?
+  order by this_.TRIAL_FK asc, this_.POSITION asc
   -- 0, true
 

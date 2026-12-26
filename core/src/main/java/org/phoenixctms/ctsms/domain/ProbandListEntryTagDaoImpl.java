@@ -223,6 +223,7 @@ public class ProbandListEntryTagDaoImpl
 			listEntryTagCriteria.add(Restrictions.eq("trial.id", trialId.longValue()));
 		}
 		listEntryTagCriteria.add(Restrictions.eq("stratification", true));
+		applySortOrders(listEntryTagCriteria);
 		List<List<InputFieldSelectionSetValue>> valueLists = new ArrayList<>();
 		Iterator<ProbandListEntryTag> tagsIt = listEntryTagCriteria.list().iterator();
 		while (tagsIt.hasNext()) {
