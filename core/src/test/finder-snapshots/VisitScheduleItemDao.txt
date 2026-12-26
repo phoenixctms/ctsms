@@ -569,9 +569,9 @@ sql, executed 1x:
   left outer join PROBAND_LIST_ENTRY_TAG_VALUE stoptagval6_ on probandlis5_.ID=stoptagval6_.TAG_FK
   left outer join INPUT_FIELD_VALUE inputfield7_ on stoptagval6_.VALUE_FK=inputfield7_.ID
   inner join TRIAL visitsched1_ on this_.TRIAL_FK=visitsched1_.ID
-  where (visitsched1_.DEPARTMENT_FK=? or exists (select this_.ID as y0_
-  from TEAM_MEMBER this_
-  where this_.STAFF_FK=? and this_.TRIAL_FK=visitsched1_.ID and this_.ACCESS=?)) and (starttagva3_.LIST_ENTRY_FK=stoptagval6_.LIST_ENTRY_FK or this_.STOP_TAG_FK is null) and (starttagva8_.ID is null or (starttagva8_.GROUP_FK=this_.GROUP_FK or this_.GROUP_FK is null)) and (this_.MODE=? or (this_.MODE=? and (inputfield4_.TIMESTAMP_VALUE) < (inputfield7_.TIMESTAMP_VALUE)) or (this_.MODE=? and (inputfield4_.TIMESTAMP_VALUE) is not null))
+  where (visitsched1_.DEPARTMENT_FK=? or exists (select identityTeamMember_.ID as y0_
+  from TEAM_MEMBER identityTeamMember_
+  where identityTeamMember_.STAFF_FK=? and identityTeamMember_.TRIAL_FK=visitsched1_.ID and identityTeamMember_.ACCESS=?)) and (starttagva3_.LIST_ENTRY_FK=stoptagval6_.LIST_ENTRY_FK or this_.STOP_TAG_FK is null) and (starttagva8_.ID is null or (starttagva8_.GROUP_FK=this_.GROUP_FK or this_.GROUP_FK is null)) and (this_.MODE=? or (this_.MODE=? and (inputfield4_.TIMESTAMP_VALUE) < (inputfield7_.TIMESTAMP_VALUE)) or (this_.MODE=? and (inputfield4_.TIMESTAMP_VALUE) is not null))
   -- 102, 142, true, 'STATIC', 'TAGS', 'TAG_DURATION'
 sql, executed 9x:
   select visitsched0_.{18 columns}
@@ -606,9 +606,9 @@ sql, executed 1x:
   left outer join PROBAND_LIST_ENTRY_TAG_VALUE stoptagval6_ on probandlis5_.ID=stoptagval6_.TAG_FK
   left outer join INPUT_FIELD_VALUE inputfield7_ on stoptagval6_.VALUE_FK=inputfield7_.ID
   inner join TRIAL visitsched1_ on this_.TRIAL_FK=visitsched1_.ID
-  where (this_.ID=? or exists (select this_.ID as y0_
-  from TEAM_MEMBER this_
-  where this_.STAFF_FK=? and this_.TRIAL_FK=visitsched1_.ID and this_.ACCESS=?)) and ((starttagva3_.LIST_ENTRY_FK=stoptagval6_.LIST_ENTRY_FK or this_.STOP_TAG_FK is null) or this_.ID=?) and ((starttagva8_.ID is null or (starttagva8_.GROUP_FK=this_.GROUP_FK or this_.GROUP_FK is null)) or this_.ID=?) and (this_.ID=? or this_.MODE=? or (this_.MODE=? and (inputfield4_.TIMESTAMP_VALUE) < (inputfield7_.TIMESTAMP_VALUE)) or (this_.MODE=? and (inputfield4_.TIMESTAMP_VALUE) is not null))
+  where (this_.ID=? or exists (select identityTeamMember_.ID as y0_
+  from TEAM_MEMBER identityTeamMember_
+  where identityTeamMember_.STAFF_FK=? and identityTeamMember_.TRIAL_FK=visitsched1_.ID and identityTeamMember_.ACCESS=?)) and ((starttagva3_.LIST_ENTRY_FK=stoptagval6_.LIST_ENTRY_FK or this_.STOP_TAG_FK is null) or this_.ID=?) and ((starttagva8_.ID is null or (starttagva8_.GROUP_FK=this_.GROUP_FK or this_.GROUP_FK is null)) or this_.ID=?) and (this_.ID=? or this_.MODE=? or (this_.MODE=? and (inputfield4_.TIMESTAMP_VALUE) < (inputfield7_.TIMESTAMP_VALUE)) or (this_.MODE=? and (inputfield4_.TIMESTAMP_VALUE) is not null))
   -- 4611, 142, true, 4611, 4611, 4611, 'STATIC', 'TAGS', 'TAG_DURATION'
 sql, executed 8x:
   select visitsched0_.{18 columns}
@@ -913,9 +913,9 @@ sql, executed 1x:
   left outer join PROBAND_LIST_ENTRY_TAG_VALUE stoptagval6_ on probandlis5_.ID=stoptagval6_.TAG_FK
   left outer join INPUT_FIELD_VALUE inputfield7_ on stoptagval6_.VALUE_FK=inputfield7_.ID
   inner join TRIAL visitsched1_ on this_.TRIAL_FK=visitsched1_.ID
-  where (visitsched1_.DEPARTMENT_FK=? or exists (select this_.ID as y0_
-  from TEAM_MEMBER this_
-  where this_.STAFF_FK=? and this_.TRIAL_FK=visitsched1_.ID and this_.ACCESS=?)) and (starttagva3_.LIST_ENTRY_FK=stoptagval6_.LIST_ENTRY_FK or this_.STOP_TAG_FK is null) and (starttagva8_.ID is null or (starttagva8_.GROUP_FK=this_.GROUP_FK or this_.GROUP_FK is null)) and (this_.MODE=? or (this_.MODE=? and (inputfield4_.TIMESTAMP_VALUE) < (inputfield7_.TIMESTAMP_VALUE)) or (this_.MODE=? and (inputfield4_.TIMESTAMP_VALUE) is not null))
+  where (visitsched1_.DEPARTMENT_FK=? or exists (select identityTeamMember_.ID as y0_
+  from TEAM_MEMBER identityTeamMember_
+  where identityTeamMember_.STAFF_FK=? and identityTeamMember_.TRIAL_FK=visitsched1_.ID and identityTeamMember_.ACCESS=?)) and (starttagva3_.LIST_ENTRY_FK=stoptagval6_.LIST_ENTRY_FK or this_.STOP_TAG_FK is null) and (starttagva8_.ID is null or (starttagva8_.GROUP_FK=this_.GROUP_FK or this_.GROUP_FK is null)) and (this_.MODE=? or (this_.MODE=? and (inputfield4_.TIMESTAMP_VALUE) < (inputfield7_.TIMESTAMP_VALUE)) or (this_.MODE=? and (inputfield4_.TIMESTAMP_VALUE) is not null))
   -- 102, 142, true, 'STATIC', 'TAGS', 'TAG_DURATION'
 sql, executed 15x:
   select visitsched0_.{18 columns}

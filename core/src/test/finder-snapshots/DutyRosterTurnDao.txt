@@ -142,9 +142,9 @@ sql, executed 1x:
   select this_.{13 columns}, dutyroster1_.{32 columns}
   from DUTY_ROSTER_TURN this_
   left outer join TRIAL dutyroster1_ on this_.TRIAL_FK=dutyroster1_.ID
-  where (dutyroster1_.DEPARTMENT_FK=? or (this_.TRIAL_FK is null or exists (select this_.ID as y0_
-  from TEAM_MEMBER this_
-  where this_.STAFF_FK=? and this_.TRIAL_FK=dutyroster1_.ID and this_.ACCESS=?)))
+  where (dutyroster1_.DEPARTMENT_FK=? or (this_.TRIAL_FK is null or exists (select identityTeamMember_.ID as y0_
+  from TEAM_MEMBER identityTeamMember_
+  where identityTeamMember_.STAFF_FK=? and identityTeamMember_.TRIAL_FK=dutyroster1_.ID and identityTeamMember_.ACCESS=?)))
   -- 102, 141, true
 
 == findByDepartmentStatusStaffTrialCalendarInterval: only as team member
@@ -159,9 +159,9 @@ sql, executed 1x:
   select this_.{13 columns}, dutyroster1_.{32 columns}
   from DUTY_ROSTER_TURN this_
   left outer join TRIAL dutyroster1_ on this_.TRIAL_FK=dutyroster1_.ID
-  where (this_.TRIAL_FK is null or exists (select this_.ID as y0_
-  from TEAM_MEMBER this_
-  where this_.STAFF_FK=? and this_.TRIAL_FK=dutyroster1_.ID and this_.ACCESS=?))
+  where (this_.TRIAL_FK is null or exists (select identityTeamMember_.ID as y0_
+  from TEAM_MEMBER identityTeamMember_
+  where identityTeamMember_.STAFF_FK=? and identityTeamMember_.TRIAL_FK=dutyroster1_.ID and identityTeamMember_.ACCESS=?))
   -- 141, true
 
 == findByStaff: all, first page by title

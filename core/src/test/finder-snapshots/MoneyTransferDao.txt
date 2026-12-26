@@ -163,9 +163,9 @@ sql, executed 1x:
   select this_.{19 columns}, moneytrans1_.{32 columns}
   from MONEY_TRANSFER this_
   left outer join TRIAL moneytrans1_ on this_.TRIAL_FK=moneytrans1_.ID
-  where (moneytrans1_.DEPARTMENT_FK=? or (this_.TRIAL_FK is null or exists (select this_.ID as y0_
-  from TEAM_MEMBER this_
-  where this_.STAFF_FK=? and this_.TRIAL_FK=moneytrans1_.ID and this_.ACCESS=?)))
+  where (moneytrans1_.DEPARTMENT_FK=? or (this_.TRIAL_FK is null or exists (select identityTeamMember_.ID as y0_
+  from TEAM_MEMBER identityTeamMember_
+  where identityTeamMember_.STAFF_FK=? and identityTeamMember_.TRIAL_FK=moneytrans1_.ID and identityTeamMember_.ACCESS=?)))
   -- 102, 142, true
 
 == findByProbandTrialMethodCostTypePaidPerson: team member, trial
@@ -190,9 +190,9 @@ sql, executed 1x:
   select this_.{19 columns}, moneytrans1_.{32 columns}
   from MONEY_TRANSFER this_
   left outer join TRIAL moneytrans1_ on this_.TRIAL_FK=moneytrans1_.ID
-  where (this_.TRIAL_FK is null or exists (select this_.ID as y0_
-  from TEAM_MEMBER this_
-  where this_.STAFF_FK=? and this_.TRIAL_FK=moneytrans1_.ID and this_.ACCESS=?))
+  where (this_.TRIAL_FK is null or exists (select identityTeamMember_.ID as y0_
+  from TEAM_MEMBER identityTeamMember_
+  where identityTeamMember_.STAFF_FK=? and identityTeamMember_.TRIAL_FK=moneytrans1_.ID and identityTeamMember_.ACCESS=?))
   -- 142, true
 
 == findCostTypes: all
@@ -304,9 +304,9 @@ sql, executed 1x:
   select distinct this_.COST_TYPE as y0_
   from MONEY_TRANSFER this_
   left outer join TRIAL moneytrans1_ on this_.TRIAL_FK=moneytrans1_.ID
-  where (moneytrans1_.DEPARTMENT_FK=? or (this_.TRIAL_FK is null or exists (select this_.ID as y0_
-  from TEAM_MEMBER this_
-  where this_.STAFF_FK=? and this_.TRIAL_FK=moneytrans1_.ID and this_.ACCESS=?))) and not (this_.COST_TYPE=? or this_.COST_TYPE is null)
+  where (moneytrans1_.DEPARTMENT_FK=? or (this_.TRIAL_FK is null or exists (select identityTeamMember_.ID as y0_
+  from TEAM_MEMBER identityTeamMember_
+  where identityTeamMember_.STAFF_FK=? and identityTeamMember_.TRIAL_FK=moneytrans1_.ID and identityTeamMember_.ACCESS=?))) and not (this_.COST_TYPE=? or this_.COST_TYPE is null)
   order by this_.COST_TYPE asc
   limit ?
   -- 102, 142, true, '', 100

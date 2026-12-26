@@ -262,7 +262,7 @@ public class CourseDaoImpl
 	protected Collection<Course> handleFindByDepartmentCategoryInterval(
 			Long departmentId, Long courseCategoryId, Timestamp from, Timestamp to)
 			throws Exception {
-		org.hibernate.Criteria courseCriteria = createCourseCriteria("course");
+		org.hibernate.Criteria courseCriteria = createCourseCriteria("course0");
 		CriteriaUtil.applyStartOptionalIntervalCriterion(courseCriteria, from, to, null, true);
 		if (departmentId != null) {
 			CriteriaUtil.applyIdentityLecturerCriterion(courseCriteria, Restrictions.eq("department.id", departmentId.longValue()), this.getUserPermissionProfileDao());

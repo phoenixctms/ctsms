@@ -590,7 +590,7 @@ public final class CriteriaUtil {
 			UserPermissionProfileDao userPermissionProfileDao) {
 		Staff identity = CoreUtil.getUser() != null ? CoreUtil.getUser().getIdentity() : null;
 		if (identity != null) {
-			DetachedCriteria subQuery = DetachedCriteria.forClass(TeamMemberImpl.class); // IMPL!!!!
+			DetachedCriteria subQuery = DetachedCriteria.forClass(TeamMemberImpl.class, "identityTeamMember"); // IMPL!!!!
 			subQuery.add(Restrictions.eq("staff.id", identity.getId().longValue()));
 			subQuery.add(Restrictions.eqProperty("trial.id", trialCriteria.getAlias() + ".id"));
 			subQuery.add(Restrictions.eq("access", true));
@@ -620,7 +620,7 @@ public final class CriteriaUtil {
 			UserPermissionProfileDao userPermissionProfileDao) {
 		Staff identity = CoreUtil.getUser() != null ? CoreUtil.getUser().getIdentity() : null;
 		if (identity != null) {
-			DetachedCriteria subQuery = DetachedCriteria.forClass(LecturerImpl.class); // IMPL!!!!
+			DetachedCriteria subQuery = DetachedCriteria.forClass(LecturerImpl.class, "identityLecturer"); // IMPL!!!!
 			subQuery.add(Restrictions.eq("staff.id", identity.getId().longValue()));
 			subQuery.add(Restrictions.eqProperty("course.id", courseCriteria.getAlias() + ".id"));
 			subQuery.setProjection(Projections.id());

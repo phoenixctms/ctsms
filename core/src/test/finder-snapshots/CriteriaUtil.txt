@@ -2185,8 +2185,8 @@ sql, executed 1x:
   -- 102
 
 == identityLecturer: lecturer, department
-count: 17
-Course in any order: 5003 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
+count: 16
+Course in any order: 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
 sql, executed 1x:
   select this_.{7 columns}
   from USER_PERMISSION_PROFILE this_
@@ -2195,14 +2195,14 @@ sql, executed 1x:
 sql, executed 1x:
   select this_.{29 columns}
   from COURSE this_
-  where (this_.DEPARTMENT_FK=? or exists (select this_.ID as y0_
-  from LECTURER this_
-  where this_.STAFF_FK=? and this_.COURSE_FK=this_.COURSE_FK))
+  where (this_.DEPARTMENT_FK=? or exists (select identityLecturer_.ID as y0_
+  from LECTURER identityLecturer_
+  where identityLecturer_.STAFF_FK=? and identityLecturer_.COURSE_FK=this_.ID))
   -- 101, 142
 
 == identityLecturer: only as lecturer, department
-count: 17
-Course in any order: 5003 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
+count: 1
+Course in any order: 833
 sql, executed 1x:
   select this_.{7 columns}
   from USER_PERMISSION_PROFILE this_
@@ -2211,9 +2211,9 @@ sql, executed 1x:
 sql, executed 1x:
   select this_.{29 columns}
   from COURSE this_
-  where exists (select this_.ID as y0_
-  from LECTURER this_
-  where this_.STAFF_FK=? and this_.COURSE_FK=this_.COURSE_FK)
+  where exists (select identityLecturer_.ID as y0_
+  from LECTURER identityLecturer_
+  where identityLecturer_.STAFF_FK=? and identityLecturer_.COURSE_FK=this_.ID)
   -- 142
 
 == identityTeamMember: no identity, no department
@@ -2240,8 +2240,8 @@ sql, executed 1x:
   from TRIAL this_
 
 == identityTeamMember: team member, department
-count: 5
-Trial in any order: 321 322 5001 9011 9012
+count: 3
+Trial in any order: 321 322 9012
 sql, executed 1x:
   select this_.{7 columns}
   from USER_PERMISSION_PROFILE this_
@@ -2250,14 +2250,14 @@ sql, executed 1x:
 sql, executed 1x:
   select this_.{32 columns}
   from TRIAL this_
-  where (this_.DEPARTMENT_FK=? or exists (select this_.ID as y0_
-  from TEAM_MEMBER this_
-  where this_.STAFF_FK=? and this_.TRIAL_FK=this_.TRIAL_FK and this_.ACCESS=?))
+  where (this_.DEPARTMENT_FK=? or exists (select identityTeamMember_.ID as y0_
+  from TEAM_MEMBER identityTeamMember_
+  where identityTeamMember_.STAFF_FK=? and identityTeamMember_.TRIAL_FK=this_.ID and identityTeamMember_.ACCESS=?))
   -- 102, 142, true
 
 == identityTeamMember: only as team member, department
-count: 5
-Trial in any order: 321 322 5001 9011 9012
+count: 1
+Trial in any order: 321
 sql, executed 1x:
   select this_.{7 columns}
   from USER_PERMISSION_PROFILE this_
@@ -2266,9 +2266,9 @@ sql, executed 1x:
 sql, executed 1x:
   select this_.{32 columns}
   from TRIAL this_
-  where exists (select this_.ID as y0_
-  from TEAM_MEMBER this_
-  where this_.STAFF_FK=? and this_.TRIAL_FK=this_.TRIAL_FK and this_.ACCESS=?)
+  where exists (select identityTeamMember_.ID as y0_
+  from TEAM_MEMBER identityTeamMember_
+  where identityTeamMember_.STAFF_FK=? and identityTeamMember_.TRIAL_FK=this_.ID and identityTeamMember_.ACCESS=?)
   -- 142, true
 
 == page: first
