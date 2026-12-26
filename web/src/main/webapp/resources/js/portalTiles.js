@@ -1,12 +1,13 @@
 /*
- * The module tiles of the portal page collapse sideways like the side panels (common.js). A row takes up to MAX_OPEN_TILES
- * open tiles, collapsed ones do not count. The open tiles all have the same width, which leaves room for the collapsed
- * ones of the row with the most of them (default.css), so the tiles fill the page width when none is collapsed. The
+ * The module tiles of the portal page collapse sideways like the side panels (common.js). An open tile has a defined
+ * width (--ctsms-portal-tile-width, default.css): a row takes as many open tiles as fit into the page width, the next ones
+ * wrap to the next row. Collapsed tiles do not count. The open tiles share the width of the row, which leaves room for the
+ * collapsed ones of the row with the most of them, so the tiles of all rows are equally wide and fill the page width. The
  * collapsed modules are kept in the local storage, for each user.
  */
 var PortalTiles = (function() {
 
-	var MAX_OPEN_TILES = 5; // columns="5" in portal.xhtml
+	var DEFAULT_TILE_WIDTH = 300;
 	var COLLAPSED = 'ctsms-sidepanel-collapsed';
 
 	function getStorageKey(userId) {
@@ -38,6 +39,7 @@ var PortalTiles = (function() {
 			return;
 		}
 		var rows = [].slice.call(body.rows);
+		var columns;
 		var cells = [];
 		[].forEach.call(body.querySelectorAll('td.ui-datagrid-column'), function(cell) {
 			if (getToggler(cell)) {
@@ -46,6 +48,12 @@ var PortalTiles = (function() {
 				cell.parentNode.removeChild(cell); // the data grid fills up the last row
 			}
 		});
+
+		// the open tiles that fit into a row
+		function getColumns() {
+			var tileWidth = parseFloat(window.getComputedStyle(body).getPropertyValue('--ctsms-portal-tile-width')) || DEFAULT_TILE_WIDTH;
+			return Math.max(1, Math.floor(body.getBoundingClientRect().width / tileWidth));
+		}
 
 		function getToggler(cell) {
 			return cell.querySelector('.ctsms-sidepanel-toggler');
@@ -63,29 +71,33 @@ var PortalTiles = (function() {
 			var focused = document.activeElement;
 			var row = 0;
 			var open = 0;
-			var rowCells = rows.map(function() {
-				return [];
-			});
+			var rowCells = [ [] ];
+			columns = getColumns();
 			cells.forEach(function(cell) {
 				if (!isCollapsed(cell)) {
-					if (open == MAX_OPEN_TILES) {
+					if (open == columns) {
 						row++;
 						open = 0;
+						rowCells.push([]);
 					}
 					open++;
 				}
 				rowCells[row].push(cell);
 				getToggler(cell).setAttribute('aria-expanded', isCollapsed(cell) ? 'false' : 'true');
 			});
+			while (rows.length < rowCells.length) {
+				rows.push(body.appendChild(rows[0].cloneNode(false)));
+			}
 			rows.forEach(function(tr, i) {
-				rowCells[i].forEach(function(cell, j) {
+				(rowCells[i] || []).forEach(function(cell, j) {
 					if (tr.cells[j] != cell) {
 						tr.insertBefore(cell, tr.cells[j] || null);
 					}
 				});
-				tr.style.display = rowCells[i].length ? '' : 'none';
+				tr.style.display = i < rowCells.length ? '' : 'none';
 			});
-			// the room for the collapsed tiles next to MAX_OPEN_TILES open ones: the most there are in a row
+			body.style.setProperty('--ctsms-portal-columns', columns);
+			// the room for the collapsed tiles next to the open ones: the most there are in a row
 			body.style.setProperty('--ctsms-portal-strips', Math.max.apply(null, rowCells.map(function(tiles) {
 				return tiles.filter(isCollapsed).length;
 			}).concat(0)));
@@ -101,6 +113,19 @@ var PortalTiles = (function() {
 			cell.classList.toggle(COLLAPSED, collapsed.indexOf(getModule(cell)) >= 0);
 		});
 		update();
+
+		if (window.ResizeObserver) {
+			new ResizeObserver(function() {
+				// not in the callback: the rows change the height of the observed element
+				window.requestAnimationFrame(function() {
+					if (getColumns() != columns) {
+						update();
+					}
+				});
+			}).observe(body);
+		} else {
+			window.addEventListener('resize', update);
+		}
 
 		jQuery(body).on('sidepaneltoggle', function() {
 			update();

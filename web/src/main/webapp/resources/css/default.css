@@ -2065,6 +2065,8 @@ table.ctsms-file-content-panelgrid > tbody > tr > td > .ctsms-file-input-panelgr
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	grid-auto-rows: 1fr;
+	/* the width of an open box: a row takes as many as fit, the next ones wrap (portalTiles.js) */
+	--ctsms-portal-tile-width: 300px;
 }
 
 .ctsms-portalitems-datagrid>div>table>tbody>tr {
@@ -2073,8 +2075,8 @@ table.ctsms-file-content-panelgrid > tbody > tr > td > .ctsms-file-input-panelgr
 
 .ctsms-portalitems-datagrid>div>table>tbody>tr>td.ui-datagrid-column {
 	display: flex;
-	/* 5 open boxes and the strips of the collapsed ones fill the row (portalTiles.js: the most strips of a row), so the boxes of all rows are equally wide */
-	flex: 0 0 calc((100% - var(--ctsms-portal-strips, 0) * 37px) / 5);
+	/* the open boxes that fit into a row and the strips of the collapsed ones fill the row (portalTiles.js: the most strips of a row), so the boxes of all rows are equally wide */
+	flex: 0 0 calc((100% - var(--ctsms-portal-strips, 0) * 37px) / var(--ctsms-portal-columns, 5));
 	flex-direction: column;
 	min-width: 0;
 	box-sizing: border-box;
