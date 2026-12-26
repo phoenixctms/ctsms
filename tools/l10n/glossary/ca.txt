@@ -1,0 +1,226 @@
+# English term | Catalan term(s) | note on usage (gender m./f., definite and plural forms, when to keep the English word)
+# Language: standard Catalan (normativa de l'IEC, GIEC 2016), central variety, Softcatalà / TERMCAT software conventions. Correct accents (à è é í ò ó ú ï ü, ç), "l·l" ALWAYS with the middle dot U+00B7 ("cancel·la", "sol·licitud", "col·lecció", "instal·lació"), never "l.l" or "ŀl". Genuine Catalan, never Spanish words or calques: desa (NOT guarda), suprimeix (NOT esborra/borra), fitxer (NOT arxiu for a file), contrasenya, configuració, compte d'usuari, cerca (NOT busca), baixa/puja (NOT descarrega/carrega for download/upload), mostra/amaga (NOT oculta), selecciona, tria, enllaç (NOT vincle), adreça (NOT direcció), aleshores/llavors (NOT entonces), avís (NOT advertència for a warning), dades (f. pl.), data (f., a date), assumpte (mail subject), sol·licitud (NOT solicitud).
+# Months and days lowercase: gener, febrer, març, abril, maig, juny, juliol, agost, setembre, octubre, novembre, desembre; dilluns, dimarts, dimecres, dijous, divendres, dissabte, diumenge. "de" before a month starting with a vowel elides: "d'abril", "d'agost", "d'octubre".
+# Clinical-trial wording of the AEMPS (RD 1090/2015, Catalan versions) and the Catalan health administration (Departament de Salut, CatSalut): "assaig clínic", "participant" (subjecte de l'assaig), "investigador principal", "promotor", "consentiment informat", "comitè d'ètica de la investigació (CEI/CEIm)", "medicament en investigació", "cribratge", "aleatorització", "emmascarament".
+# Form of address: formal "vós" (2nd person plural verb forms, possessive "vostre/vostra/vostres") in tooltips, messages, e-mails and instructions: "Feu clic", "Introduïu", "Seleccioneu", "Indiqueu", "Especifiqueu", "Comproveu", "Deseu", "Vegeu", "Teniu", "Podeu". Never "tu" forms in sentences and never "usted"-style 3rd person ("Faci clic", "Introdueixi" are wrong here). Questions: "Segur que voleu suprimir aquest registre?" (gender-neutral, no "Esteu segur/a"). E-mails: greeting "Benvolgut/Benvolguda," or with the carrier noun ("Benvolgut usuari,"); closing "Atentament,".
+# Buttons, menu entries and short commands: the short imperative (2nd person singular) of Catalan software (Softcatalà): Desa, Suprimeix, Afegeix, Elimina, Crea, Edita, Actualitza, Obre, Tanca, Cancel·la, Torna, Selecciona, Tria, Cerca, Filtra, Exporta, Importa, Baixa, Puja, Imprimeix, Copia, Clona, Envia, Mostra, Amaga, Aplica, Confirma, Restableix, Neteja, Carrega, Bloqueja, Desbloqueja, Signa, Verifica, Inicia, Atura. Permission names and headings use nouns ("Creació/edició/supressió").
+# Sentence case: no English Title Case in headers ("Crea un assaig nou", not "Crea Un Assaig Nou"); common nouns lowercase. EN messages that start lowercase stay lowercase (they are composed into sentences).
+# Articles and elision: el/la -> l' before a vowel or h ("l'assaig", "l'usuari", "l'entrada", "l'eCRF", "l'ID", "l'IBAN"); "la" does NOT elide before unstressed i/u/hi/hu ("la infermera", "la universitat", "la identificació"); de -> d' ("d'inclusió", "d'usuari"). Contractions are compulsory: a + el = al, de + el = del, per + el = pel, a + els = als, de + els = dels, per + els = pels. Before an abbreviation read as letters: "l'eCRF", "de l'eCRF", "els eCRF" (plural invariable), "l'SMS", "el PDF", "en PDF".
+# Apostrophes in texts (BRIEF.md rule 2): write the ASCII apostrophe '. In items marked MF EVERY apostrophe is doubled: "l''assaig", "d''inclusió", "s''ha desat", "l''eCRF"; in items WITHOUT MF a single '. Never the typographic ’.
+# Placeholders: NEVER elide an article or preposition onto {0}, {name} or $variable ("l'{0}", "d'{0}", "l''{0}" are wrong) and never contract onto it ("del {0}" assumes masculine: wrong). NEVER attach an ending to a placeholder ("{0}s"). NEVER make a placeholder the target of gender/number agreement. Instead: put a noun before it ("l'assaig {0}", "del participant {0}", "amb l'ID {0}", "el fitxer {0}"), use a label with a colon ("Assaig: {0}", "Suprimit: {0}"), or let the value stand alone. Reflexive passive with "s'ha + participle" keeps the participle invariable: "s'ha suprimit {0}" (MF: "s''ha suprimit {0}").
+# Agreement: adjectives and participles agree with their noun ("eCRF bloquejat", "visita bloquejada", "camps bloquejats", "entrades bloquejades"; "obligatori/obligatòria", "no vàlid/vàlida").
+# Counts in choice formats: "{1,choice,0#cap visita|1#1 visita|1<{1,number,integer} visites}"; "cap" + singular for zero.
+# Punctuation: trailing colons are the ASCII ":" with no space before; keep "*:", " (", "...", "\n" exactly as EN. Quotation marks « » (cometes baixes, IEC first level) for quoted labels and natural-language examples, no doubling needed; EN ''{0}'' in MF items may stay ''{0}'' or become «{0}». Code, JSON, CSS and separators keep straight quotes. Decimal comma and thousands point only in running text ("0,0", "1.000"); number formats inside placeholders verbatim.
+# Abbreviations: "e.g." = "p. ex.", "i.e." = "és a dir", "etc." = "etc.", "approx." = "aprox.", "no." = "núm.", "max./min." = "màx./mín.", "h" for hours.
+# Keep unchanged (Latin abbreviations and product names): Phoenix CTMS, Signup, Sign-Up, eCRF, ePRO, ID, PDF, CSV, XLS, XLSX, JSON, REST, JWT, OTP, LDAP, SMTP, ICD-10, OPS, ATC, MIME, CC, BCC, PII, L10n, IBAN, BIC, URL, SPSS, SAS, SMS.
+# Fixed rules: "Signup" / "Sign-Up" is a product/site name: keep it exactly as the EN text spells it ("Signup" stays "Signup", "Sign-Up"/"sign-up" stays as written), never translate it; carrier noun in front if needed ("el portal Signup", "la pàgina Sign-Up"). Trailing colons are the ASCII ":". In the query agent prompts, checkbox values stay the literals true / false (the parser only reads those). Never attach an ending to a placeholder. Status names quoted in other texts (tooltips, job descriptions, prompts) are written exactly like the status itself (same words, same case, same hyphens). {article} in *_prompt_template items is left out (BRIEF rule 8).
+Phoenix CTMS | Phoenix CTMS | product name, never translate ("el sistema Phoenix CTMS" if needed)
+clinical trial / trial | assaig; assaig clínic | m., "l'assaig", pl. "els assajos", "de l'assaig", "a l'assaig"; "assaig" in all UI labels, "assaig clínic" where EN says clinical trial (AEMPS term); EN "study" in free text = "assaig" too; "Trial ID" = "ID de l'assaig", trial status = "estat de l'assaig", trial team = "equip de l'assaig"; never "estudi" in labels, never "prova/judici"
+proband | participant | m. (generic masculine, also for animals), "el participant", pl. "els participants"; the trial subject, patient or healthy volunteer (AEMPS/Salut: participant, subjecte de l'assaig); "subjecte de l'assaig" only in long regulatory texts; "Proband ID" = "ID del participant", proband data = "dades del participant", proband group = "grup de participants"; course participants are ALWAYS "assistent al curs"; never "probant/candidat/proponent"; "pacient" only where EN says patient
+site | centre | m., "el centre", pl. "els centres"; study site / centre that owns users, staff, participants, trials; "site's password" = "contrasenya del centre"; "all sites" = "tots els centres"; NEVER "departament/servei/lloc/seu"
+staff | personal; persona / organització | "personal" (m., uncountable) for the module and lists ("llista del personal", "dades del personal"); one staff record = "persona o organització" (f.); staff member in running text = "membre del personal"
+employee (staff flag) | empleat | m., label "Empleat:"; distinct from "membre del personal"
+person / organisation | persona / organització | f. / f.; "Create new person" = "Crea una persona nova", "Create new organisation" = "Crea una organització nova"
+user | usuari | m., "l'usuari", pl. "els usuaris"; login account = "compte d'usuari" (m.) where EN says account; bank account = "compte bancari"; user name / login name = "nom d'usuari"
+team member | membre de l'equip | m., pl. "membres de l'equip"; staff assigned to a trial with a role; role = "rol" (m.)
+investigator / study nurse / sponsor | investigador / infermer de recerca / promotor | m.; principal investigator = "investigador principal"; sponsor ALWAYS "promotor" (RD 1090/2015), never "patrocinador"
+physician | metge | m., pl. "metges"; family doctor = "metge de família"; "salutation (physician)" = "tractament (metge)"; never "doctor" for the profession
+informed consent | consentiment informat | m.; abbreviation "CI" in the enrollment status names ("CI signat")
+eCRF | eCRF | m., keep the token exactly: "l'eCRF", "de l'eCRF", "a l'eCRF", pl. "els eCRF" (no -s); agreeing adjectives masculine ("eCRF bloquejat", "eCRF repetible"); "this eCRF" = "aquest eCRF"
+eCRF field | camp de l'eCRF | m., pl. "camps de l'eCRF"; short "camp" when the context is clear; "field" = "camp" throughout
+eCRF section | secció de l'eCRF | f., pl. "seccions"; "section" = "secció" throughout
+series (repeatable section group of an eCRF) | sèrie | f., pl. "sèries"; "series index" = "índex de la sèrie", "series section" = "secció de la sèrie", "delete index" = "Suprimeix l'índex de la sèrie"; distinct from "stratum" (estrat) and from a table row (fila)
+eCRF issue | sol·licitud d'aclariment | f., pl. "sol·licituds d'aclariment"; umbrella for data-clarification items on an eCRF field value (input validation, failed validation check, Queries, annotation); "sol·licitud d'aclariment de l'eCRF" where the eCRF must be named; bare EN "issue" = "sol·licitud d'aclariment"; raise = "obrir", resolve = "resoldre", resolved = "resolt"; never "incidència/problema/consulta" for the umbrella
+Queries (eCRF issue type/column/queue, DE Rückfragen) | consulta | f., pl. "consultes"; column/queue/sheet "Consultes"; status names (quoted elsewhere exactly): "nova consulta", "actualització de la consulta", "resolució de la consulta", "consulta - corregida", "consulta - dades no disponibles", "consulta tancada"; "consulta" is reserved for this issue type, never for a search query (cerca) or an inquiry (qüestionari)
+failed validation check | comprovació de validació fallida | f.; status names: "nova comprovació de validació fallida", "comprovació de validació fallida actualitzada", "resolució de la comprovació de validació fallida", "comprovació de validació fallida - corregida", "comprovació de validació fallida - dades no disponibles", "comprovació de validació fallida tancada"; "validation checks passed" = "comprovacions de validació superades"; "error occurred" = "s'ha produït un error"; validation = "validació", validation check = "comprovació de validació"
+input validation / annotation (issue types) | validació de l'entrada / anotació | f. / f. (pl. "anotacions"); "anotació" keeps annotation apart from "comentari"
+search query (criteria) | cerca | f., pl. "cerques"; saved query = "cerca desada"; query terms = "termes de cerca"; Query Builder / query designer = "Dissenyador de cerques", Query Agent = "Agent de cerca"; never "consulta" (Queries type) or "qüestionari" (inquiry)
+eCRF status | estat de l'eCRF | m.; "status" = "estat" (m., pl. "estats") throughout; status type = "tipus d'estat"; eCRF status names (masculine, agree with eCRF; quoted elsewhere exactly): "en curs", "complet - revisió", "complet - verificat", "complet - signat", "incomplet - revisió", "incomplet - verificat", "incomplet - signat", "buit/omès - revisió", "buit/omès - verificat", "buit/omès - signat", "validació de l'entrada"
+casebook | quadern de dades | m., "el quadern de dades del participant"; all eCRFs of one participant; "Casebook PDF" = "quadern de dades en PDF", "All eCRFs (casebook) - blank" = "Tots els eCRF (quadern de dades) - en blanc"; never "casebook/llibre de casos"
+input field | camp d'entrada | m., pl. "camps d'entrada"; reusable field definition; input = "entrada" (f.); "Input field title" = "Títol del camp d'entrada"
+selection set value | valor de selecció | m., pl. "valors de selecció"; one option of a single/multiple choice field; "opció" (f.) acceptable in tooltips; selection set = "conjunt de valors de selecció"
+inquiry | qüestionari | m., pl. "qüestionaris"; trial-specific questionnaire per participant outside the visits; inquiry value = "resposta del qüestionari"; never "consulta/enquesta/investigació"
+survey status (customer survey of a trial, DE Umfragestatus) | estat de l'enquesta | m.; label "Estat de l'enquesta"; survey = "enquesta" (f.); values "pendent", "sí", "no disponible"; distinct from inquiry (qüestionari)
+proband list | llista de participants | f., pl. "llistes de participants"
+proband list entry | entrada de la llista de participants | f., pl. "entrades"; short "entrada" when the context is clear
+proband list attribute | atribut de la llista de participants | m., pl. "atributs"; never "dada addicional" (that is the tag)
+proband list status / enrollment status | estat d'inclusió | m.; enrollment = "inclusió" (f.), enroll = "incloure", enrolled = "inclòs/inclosa"; never "inscripció" (registration) or "registre" (log/record)
+enrollment status names (quoted elsewhere exactly like this) | candidat, contactat, inscripció sign-up, cancel·lació/no elegible, acceptació, CI signat, CI no signat, resultat del cribratge pendent, cribratge correcte, cribratge fallit, nou cribratge, assaig en curs, assaig en curs (aleatoritzat), abandonament, completat | "Re-Screening" = "Nou cribratge", "(Re-Screening)" variants "(nou cribratge)": "CI signat (nou cribratge)", "CI no signat (nou cribratge)"; "re-screening result pending" = "resultat del nou cribratge pendent"; animal variants "en prova (animal)", "abandonament (animal)", "completat (animal)"; drop out quoted in diagrams = "abandonament"
+trial status names (quoted elsewhere exactly like this) | Iniciació, Disseny, Execució, Fase de tancament, cancel·lat, interromput, arxivat | "Inquiry/legacy data: open/closed" = "Qüestionari/dades antigues: obert" / "Qüestionari/dades antigues: tancat"; "such as 'cancelled' or 'archived'" = «cancel·lat» o «arxivat»
+visit | visita | f., "la visita", pl. "les visites"; screening visit = "visita de cribratge"; "Group \ Visit" = "Grup \ Visita"
+visit schedule | calendari de visites | m.
+visit schedule item | element del calendari de visites | m., pl. "elements"; short "element del calendari"
+visit plan (proband appointment document) | pla de visites | m.; visit plan export, mass mail attachment and menu; distinct from "calendari de visites"
+group (proband group) | grup | m., pl. "grups"; proband group = "grup de participants"; trial arm = "branca" only where EN says arm; "no group" = "sense grup"
+token (visit / proband group / visit schedule item token, DE Kürzel) | abreviatura | f., pl. "abreviatures"; column/label "Abreviatura"; the short code of a visit/group, NOT a security token; never "token/testimoni/codi/ID" here; mass mail recipient token = "testimoni" (m.); LLM tokens = "token" (m., pl. "tokens"); OTP/JWT unchanged
+randomization | aleatorització | f.; verb "aleatoritzar", adj. "aleatoritzat/aleatoritzada"; randomization list = "llista d'aleatorització"; randomization code = "codi d'aleatorització"; never "randomització"
+stratification / stratum | estratificació / estrat | f. / m. (pl. "estrats"); stratified randomization list = "llista d'aleatorització estratificada"; stratification variable = "variable d'estratificació"; stratum is never "sèrie"
+unblinding / unblinded / code break | desemmascarament / desemmascarat / obertura del codi | m.; verb "desemmascarar"; "Unblinding reason" = "Motiu del desemmascarament", "Unblinding user" = "Desemmascarat per (usuari)", "Unblind (code break)" = "Desemmascara (obertura del codi)", "Unblind Randomization Code" = "Desemmascara el codi d'aleatorització", "randomization unblinded" = "codi d'aleatorització desemmascarat"; never "desencegament/desbloqueig"
+blinded (proband) | pseudonimitzat | participant record without names (alias/ID only), same as EN "pseudonymous"; agrees: "participant pseudonimitzat", "entrada pseudonimitzada"; "<blinded>" = "<pseudonimitzat>"; never "cec/emmascarat" here; blinding of randomization data stays "emmascarament/emmascarat"
+screening | cribratge | m.; rescreening = "nou cribratge"; screening failure = "cribratge fallit"; pre-screening = "precribratge"; never "screening/selecció"
+timeline / timeline event | cronologia / esdeveniment de la cronologia | f. / m. (pl. "esdeveniments"); short "esdeveniment"
+duty roster / duty roster turn | quadrant de torns / torn | m. / m. (pl. "torns"); duty AND shift = "torn" throughout; shift summary = "resum de torns"; self-allocation = "autoassignació de torns"; allocable = "assignable"; "duties fixed until/from" = "Torns fixats fins a / des de"; never "servei/guàrdia/deure"
+journal / journal entry | diari / entrada del diari | m. / f. (pl. "entrades del diari"); change log and notes kept per record; "Journal ({0})" = "Diari ({0})", "Journal entry ID" = "ID de l'entrada del diari"
+audit trail | pista d'auditoria | f. (TERMCAT); eCRF data change history; export button "Exporta la pista d'auditoria de l'eCRF"; never "registre d'auditoria" (registre = record)
+mass mail | correu massiu | m., pl. "correus massius"; recipient = "destinatari" (m., pl. "destinataris"); sending = "enviament"
+web beacon (mass mail) | píxel de seguiment | m.; label "Píxel de seguiment"; technical beacon IDs in error messages stay "beacon" ("beacon de participant desconegut {0}")
+undeliverable (address) | no lliurable | label "No lliurable"; invariable in gender ("adreça electrònica no lliurable")
+course / course participation | curs / participació en el curs | m. (pl. "cursos") / f.; course participant = "assistent al curs" (m./f., pl. "assistents"); preceding course = "curs anterior"; renewal course = "curs de renovació"; validity period = "període de validesa"; course participation status = "estat de la participació en el curs"
+lecturer | ponent | m./f., pl. "ponents"
+CV (curriculum vitae) | CV; currículum | m. ("el CV"); "Show in CV" = "Mostra al CV"; CV section = "secció del CV"; CV position = "element del CV"
+training record | registre de formació | m.; training = "formació" (f.); certificate = "certificat" (m.)
+inventory / booking | inventari / reserva | m. / f. (pl. "reserves"); inventory item = "element de l'inventari" (m.); book = "reservar", booked (inventory) = "reservat"; bookable = "Reservable"
+maintenance | manteniment | m.; maintenance schedule = "calendari de manteniment"; maintenance item / reminder = "element de manteniment" (m.)
+reimbursement / money transfer | compensació / transferència | f. (pl. "compensacions") / f.; payments to participants; bank transfer = "transferència bancària"; "pagament" where EN says payment; never "reemborsament/devolució"
+booked / open (reimbursement) | comptabilitzat / pendent | "Total booked+open" = "Total comptabilitzat+pendent"; "open reimbursement" = "compensació pendent"; paid (cost diagram) = "comptabilitzat"; never "pagat/obert/reservat" for these states
+asset / cost type (reimbursement, DE Posten) | concepte | m., pl. "conceptes"; "<no asset>" = "<sense concepte>"; never "actiu/bé/recurs"
+pay-off (pay-off document / button, DE Abrechnung) | liquidació | f., pl. "liquidacions"; "Open pay-off" = "Obre la liquidació", "All pay-offs" = "Totes les liquidacions", "pay-off PDF" = "liquidació en PDF"; a payment that took place = "pagament"
+voucher (payment method) | val | m., pl. "vals"; "voucher code/number" = "codi/número del val"
+sponsoring (type: commissioned / academic trial) | finançament | m.; "Sponsoring type" = "Tipus de finançament"; values "assaig per encàrrec" (commissioned trial), "assaig acadèmic" (academic trial), "no disponible" (N/A); never "patrocini"
+originator (inventory status, DE Auftraggeber) | sol·licitant | m./f., pl. "sol·licitants"; never "remitent/autor/promotor"
+proxy (maintenance responsible person) | suplent | m./f.; "Responsible person (proxy)" = "Persona responsable (suplent)"; never "proxy/apoderat"
+parent (inventory/staff/user/timeline event) | superior | adjective, invariable in gender: "usuari superior", "element superior de l'inventari", "persona/organització superior", "esdeveniment superior"; column "Parent" = "Superior"; never "pare/progenitor"
+supervisor (staff flag, notification greeting) | supervisor | m./f. "supervisora"; label "Supervisor:"; course supervisor = "responsable del curs"; distinct from "superior" (parent record)
+conflicts / collisions (filter, column) | solapaments | m. pl. (sg. "solapament"); time overlaps of bookings/shifts; "Conflicts:" = "Solapaments:"; column abbreviation "Coll." = "Sol."; never "conflictes/col·lisions"
+tag (proband/staff/inventory/trial tag) | dada addicional | f., pl. "dades addicionals"; typed extra attribute value of a record ("dades addicionals del participant", tab «Dades addicionals»); never "etiqueta/tag/detall"
+privacy consent | consentiment de protecció de dades | m.; status = "estat del consentiment de protecció de dades"; personal data = "dades personals" (f. pl.)
+auto-delete | supressió automàtica | f.; deadline = "termini de supressió automàtica"; "pending for auto-delete" = "pendent de supressió automàtica"
+permission profile | perfil de permisos | m.; permission = "permís" (m., pl. "permisos")
+criteria / criterion | criteris / criteri | m. pl. / m.
+criterion property / tie / restriction | propietat / enllaç / restricció | f. (pl. "propietats") / m. (AND/OR link, pl. "enllaços") / f. (comparison operator, pl. "restriccions"); like = "semblant a", e.g. "semblant a (sense distingir majúscules i minúscules)"; query agent prompts quote these names exactly
+job | tasca | f., pl. "tasques"; background job = "tasca en segon pla"; job type = "tipus de tasca"; never "feina/treball"
+notification | notificació | f., pl. "notificacions"; Notify (checkbox/column, verb) = "Notifica"
+reminder | recordatori | m., pl. "recordatoris"; reminder period = "període del recordatori"; reminder period days = "Període del recordatori en dies"
+dismiss / dismissed (reminder, timeline event) | Descarta / descartat | button "Descarta"; agrees ("recordatori descartat", "notificació descartada"); never "rebutja/tanca/ignora"
+file / hyperlink | fitxer / enllaç | m. (pl. "fitxers") / m. (pl. "enllaços"); logical file path = "camí" (m.); directory = "directori", folder = "carpeta"; never "arxiu/vincle/hipervincle"
+signature (verify signature) | signatura | f., pl. "signatures"; sign = "signar", signed = "signat"; signature verification = "comprovació de la signatura", button "Comprova la signatura", "Signatura comprovada"; never "firma"
+verify (eCRF) vs confirm vs validate | verificar, verificat, verificació / confirmar, confirmat, confirmació / validar, validació | eCRF verification (SDV) = "verificació", "verificat"; password/registration/e-mail/dialog confirmation = "confirmació", "confirmat"; validation = "validació"; signature check = "comprovació"; never mix them
+verification code (2FA login) | codi de verificació | m.; OTP login code; "one-time code" = "codi d'un sol ús"
+lockdown / locked | bloqueig / bloquejat | m.; "Bloqueja", "Desbloqueja", "desbloquejat"; participle agrees ("eCRF bloquejat", "visita bloquejada")
+blocking period (trial) | període d'exclusió | m.; "blocking period (days)" = "període d'exclusió (dies)"; the time a participant may not take part in another trial; never "període de bloqueig/carència"
+alias | pseudònim | m., pl. "pseudònims"; pseudonym of a participant; never "àlies/sobrenom"
+Signup / Sign-Up | Signup / Sign-Up | product/site name: keep exactly as EN spells it, never translate; carrier noun in front if needed: "el portal Signup", "la pàgina Sign-Up", "inscripció sign-up"
+Signup/ePRO portal | portal Signup/ePRO | m., "el portal Signup/ePRO", pl. "els portals Signup/ePRO"; portal name = "nom del portal"; never "instància"
+Signup/ePRO settings | configuració del portal Signup/ePRO | f.
+self-registration | autoinscripció | f.
+host / trusted hosts | amfitrió / amfitrions de confiança | m.; host name = "nom de l'amfitrió"; SMTP host = "servidor SMTP"; "(at home)" (untrusted host lock/permission) = "(des de casa)"
+timestamp | marca de temps | f., pl. "marques de temps"; real timestamp = "hora real"; save timestamp = "hora de desament"; min./max. timestamp = "marca de temps mínima/màxima"; status timestamp column = "Hora de l'estat"
+start / stop | inici / fi | time-span labels "Inici*:", "Fi:"; start/stop date = "data d'inici / data de finalització"; start/stop timestamp = "hora d'inici / hora de finalització" ("l'hora de finalització ha de ser posterior a l'hora d'inici"); as verbs (a job) "Inicia / Atura", "iniciat / aturat"; effective date (course stop) = "data d'entrada en vigor"
+preset vs default | preestablert / predeterminat | preset (input field, course, title, dialogs) = "valor preestablert", "Enter preestablert", criterion "Enter - preestablert", course 'Preestablert «Mostra al CV»'; default = "predeterminat/predeterminada" ("valor predeterminat"); "system default" = "valor predeterminat del sistema"; reset to defaults = "Restableix els valors predeterminats"; root language label "default / English" = "predeterminat / anglès" (lowercase); never mix the two, never "per defecte" for one and "predeterminat" for the other
+locale | llengua | f.; "Locale ({0})" = "Llengua ({0})", "invalid locale" = "llengua no vàlida", "Set the user's language (locale)." = "Establiu la llengua de l'usuari."; never "localització/configuració regional"
+login / logon | inici de sessió / iniciar la sessió | m., pl. "inicis de sessió" ("inicis de sessió permesos", "inici de sessió fallit"); buttons "Inicia la sessió" / "Tanca la sessió"; login name = "nom d'usuari"; registration = "inscripció" (never mix); never "login/logon"
+identity provider / authentication method | proveïdor d'identitat / mètode d'autenticació | m. / m.; single sign-on = "inici de sessió únic"; 2-factor authentication = "autenticació de dos factors (2FA)"; authenticator app = "aplicació d'autenticació"
+remembered browsers (trusted devices) | navegadors recordats | m. pl.; browser = "navegador"; "device remembered" = "dispositiu recordat", column "Recordat"
+chart (eCRF chart) | gràfic | m., pl. "gràfics"; line chart = "gràfic de línies", chart type = "tipus de gràfic"; organisational chart = "organigrama"
+form (repeatable eCRF form, inquiry/proband list form) | formulari | m., pl. "formularis"; "Add form" = "Afegeix un formulari"; repeatable = "repetible"
+rating (proband, list entry) / review (eCRF) | valoració / revisió | f. / f.; never mix
+N/A | no disponible | NOT AVAILABLE (absent), invariable in gender, pl. "no disponibles": "Proband N/A" = "Participant no disponible", "Staff N/A" = "Personal no disponible", "Inventory N/A" = "Inventari no disponible"; a contact or bank account marked N/A = "no disponible"; "data n/a" = "dades no disponibles"; NEVER "no aplicable/N/A/n. a."
+availability (inventory/proband status) | disponibilitat | f.; column "Available" = "Disponible"
+multiple occupancy (max. overlapping bookings/shifts) | ocupació múltiple | f.; label "Ocupació múltiple:"
+utilisation (inventory) | utilització | f.; "Utilització de l'inventari"
+checked / unchecked (checkbox value) | marcat / no marcat |
+true / false in query agent prompts | true / false | literal values, the query parser reads only true/false ("true o false"); never "cert/fals/vertader" there
+boolean value | valor sí/no | outside query prompts; "must be set to false" = "ha d'estar establert a no"
+decimal / integer | nombre decimal / nombre enter | m.; "Valor decimal", decimal separator = "separador decimal"; "decimal default 0.0" = "0,0" in running text
+Multi-language (L10n) tab | Multilingüe (L10n) | quotes of the tab use exactly this name: pestanya «Multilingüe (L10n)»
+account creator (bulk-processor job) | creació de comptes d'usuari (account creator) | English name in brackets for admins
+credential secret | secret de credencials | m.; the file on the host = "fitxer secret"; never "clau secreta"
+diagnosis / surgery/procedure | diagnòstic / intervenció quirúrgica/procediment | m. / f./m.; pl. "Intervencions quirúrgiques/procediments"
+medication (proband) | medicació | f.; "ID de la medicació"; dose value/unit = "valor de la dosi / unitat de la dosi"; medicine = "medicament" (m.); "#Medications" = "#Medicacions"
+animal | animal | m., pl. "animals"
+initiation (trial phase, deadline) | iniciació | "fase - iniciació", "termini - iniciació"; never "inicialització"
+recruitment | reclutament | m.; "Recruitment target/start/end" = "Objectiu/Inici/Fi del reclutament"
+ethics committee / EC number (trial tag) | comitè d'ètica / número d'aprovació del comitè d'ètica | m.; short "CEI" only where EN abbreviates "EC"
+SICL / subject identification code list | llista de codis d'identificació dels participants (SICL) |
+charge (eCRF and maintenance) | cost | m.; "Cost*:", "Cost total", "el cost ha de ser 0,0 o superior"; never "compensació" (reimbursement) or "càrrec"
+care of (address) / account holder | a l'atenció de / titular del compte | label "A l'atenció de:"; "Nom del titular del compte"
+theme | tema | m.; "Tema:", "Establiu el tema de la interfície d'usuari."
+PII (decrypt permission/column) | PII | "Desxifra PII", "Desxifra PII (des de casa)"; explanatory text "dades personals (PII)"
+gender | sexe | m.; "male/female/diverse" = "masculí/femení/divers"
+history / medical history | historial / antecedents mèdics | m.
+holidays (ctsms-holidays) | Cap d'Any, Reis, Divendres Sant, Dilluns de Pasqua, Festa del Treball, Ascensió, Dilluns de Pasqua Granada, Corpus, Assumpció, Festa Nacional d'Àustria, Tots Sants, Immaculada Concepció, Nadal, Sant Esteve | usual Catalan names; Christmas Eve = "Nit de Nadal", New Year's Eve = "Cap d'Any (vigília)" / "Nit de Cap d'Any"
+# Recurring UI terms
+Click this button to ... | Feu clic a aquest botó per a ... | "Feu clic a aquest botó per a desar el registre." / "... per a obrir l'assaig."; "botó" (m.)
+Click to ... | Feu clic per a ... | "Feu clic per a obrir el calendari."
+Please enter / select / specify ... | Introduïu ... / Seleccioneu ... / Indiqueu ... | vós imperative, no "si us plau" in short prompts; "Please leave a reason for deletion." = "Indiqueu el motiu de la supressió."; "Si us plau," only where EN stresses please
+Do you really want to ...? / Are you sure ...? | Segur que voleu ...? | "Segur que voleu suprimir aquest registre?"; gender-neutral, never "Esteu segur/a"
+Specify if ... / Optionally specify ... | Indiqueu si ... / Opcionalment, indiqueu ... |
+save / saved | Desa / desat | "Desa com a nou"; "Saved value" = "Valor desat"; NEVER "guarda/guardat/salva"
+delete / deleted / deletion | Suprimeix / suprimit / supressió | "Marked for deletion" = "Marcat per a suprimir"; deletion reason = "motiu de la supressió"; "entered data" = "dades introduïdes" ("Suprimeix les dades introduïdes"); NEVER "esborra/elimina" for deleting a record
+remove | Elimina / eliminat | remove from a list or selection (vs. delete a record = "Suprimeix")
+add / added | Afegeix / afegit |
+create / created | Crea / creat | "Create new ..." = "Crea un assaig nou", "Crea un participant nou", "Crea una visita nova"; "created by" = "creat per"
+edit / update / modified | Edita / Actualitza / modificat | "modified by" = "modificat per"; "last modified" = "darrera modificació"; "cannot be changed" = "no es pot modificar"; permission names "Create/Edit/Delete" = "Creació/edició/supressió"
+view | Visualitza; visualització | "View inventory" (permission) = "Visualització de l'inventari"
+open / close / back / cancel | Obre / Tanca / Enrere / Cancel·la | "Open eCRF as PDF" = "Obre l'eCRF en PDF"
+apply / confirm / reset / clear | Aplica / Confirma / Restableix / Neteja | "Clear selected" = "Neteja la selecció"; "clear" a field/list = "buidar"
+pick / pick several / select | Selecciona / Selecciona'n diversos / Selecciona | picker = "selector" (m.); "<select trial>" = "<seleccioneu un assaig>"; picked lists "Participants seleccionats:"; selection (noun) = "selecció" (f.)
+show / hide | Mostra / Amaga | "Show/hide table columns" = "Mostra/amaga les columnes de la taula"; column = "columna" (f.), table = "taula" (f.), row = "fila" (f.)
+search / search results / filter | Cerca / resultats de la cerca | noun "cerca" (f.); filter = "filtre" (m.), verb "Filtra"; "Filter for ..." = "Filtra per ..."; NEVER "busca/buscar"
+export / import | Exporta / Importa | nouns "exportació / importació" (f.) ("exportació XLS", "importació CSV"); "export search results (now)" = "exporta els resultats de la cerca (ara)"
+load / loading / refresh | Carrega / S'està carregant... / Actualitza | "Error loading trials" = "Error en carregar els assajos"
+download / upload | Baixa / Puja | nouns "baixada / pujada" (f.); "Upload file" = "Puja un fitxer"; NEVER "descarrega"
+copy / clone / print / send | Copia / Clona / Imprimeix / Envia | "Send e-mail" = "Envia un correu electrònic"
+record (noun) | registre | m., pl. "registres"; any stored data set ("registre del participant", "registre del personal"); "dades" in short labels if more natural; never "fitxa/expedient"
+entry / item | entrada / element | "entrada" (f.) for log/list rows ("entrada del diari", "entrada de la llista"); "element" (m.) for schedule/inventory items; table row = "fila"; status item = "entrada d'estat" (f., pl. "entrades d'estat"), "Suppress permanent status items" = "Amaga les entrades d'estat permanents"
+ID / external ID | ID / ID extern | m., invariable; "l'ID", "de l'ID"; "ID del participant", "ID de l'assaig", "ID de l'usuari"; "with ID {0}" = "amb l'ID {0}"
+details / overview | detalls / resum | "dades" where EN details means data of a record
+comment / description / reason | comentari / descripció / motiu | m. / f. / m.; "Comment:" = "Comentari:"; "Reason" = "Motiu" (not "raó")
+title / name / first name / last name | títol / nom / nom / cognoms | academic title of a person = "títol acadèmic" ("títols anteriors/posteriors al nom"); site name key = "clau del nom"
+date of birth / zip code / city / street / country / state | data de naixement / codi postal / població / carrer / país / estat/província |
+e-mail / e-mail address / password | correu electrònic / adreça electrònica / contrasenya | m. / f. / f.; one message = "missatge de correu electrònic"; sender = "remitent", addressee = "destinatari", subject (mail) = "assumpte"; unsubscribed = "donat de baixa de la llista de correu"; deliver (address flag) = "Lliura a" (label "Lliura a:")
+status / status type / category / type | estat / tipus d'estat / categoria / tipus | "Status type*:" = "Tipus d'estat*:"; trial type = "Tipus d'assaig"; status user column = "Estat modificat per"
+position (sort position) / value | posició / valor | f. / m.; value / output expression = "expressió del valor / expressió de sortida"
+active / inactive | actiu / inactiu | agrees ("activa", "inactiva"); "active user" = "usuari actiu", "site of active user" = "centre de l'usuari actiu"
+template / preview / calendar | plantilla / previsualització / calendari | f. / f. / m.
+date / due date / period / duration / distance | data / data de venciment / període / durada / distància | "due in" = "Venç d'aquí a"; courses "Caduca d'aquí a"
+settings | configuració | f.; "a la configuració"; never "ajustos/paràmetres" mixed in
+... required / invalid ... | ... és obligatori/obligatòria / no vàlid/vàlida ... | agrees with the noun: "el fitxer és obligatori", "la data és obligatòria", "visita no vàlida"; never "invàlid"; lowercase messages stay lowercase
+error / warning / information | error / avís / informació | m. / m. / f.; NEVER "advertència" for UI warnings
+system message | missatge del sistema | m.
+Page {0} of {1} | Pàgina {0} de {1} |
+optional: | opcional: | keep the EN trailing ":" exactly
+(none) / <select ...> / <no file> / empty | (cap) / <seleccioneu ...> / <cap fitxer> / <buit> | keep brackets
+yes / no | sí / no | buttons "Sí" / "No"
+cannot be undone | no es pot desfer | delete confirmations
+week / month / year / thousand / percent | setmana / mes / any / miler / percentatge |
+time overlaps tooltip | Activeu el càlcul dels solapaments de temps (temps de resposta més llarg). | vós imperative in every tooltip
+eCRF data capture tab quoted | pestanya «Entrada de dades de l'eCRF» | tab = "pestanya" (f.); quoted labels equal the real tab labels («Fitxers», «Dades addicionals», «Multilingüe (L10n)»)
+set new password | Estableix una contrasenya nova | button and title; e-mail "Establiu una contrasenya nova:"
+setup (eCRF/inquiry/proband list attribute setup, job category Setup) | configuració | "configuració dels eCRF", "importa la configuració del qüestionari", job category "Configuració"
+placeholder (format/prompt placeholder) | marcador de posició | m., pl. "marcadors de posició"; mass mail format tooltip and query agent prompts ({F1})
+digital signature texts | (estat: {date}), signant: {user} | same wording in trial and eCRF signature messages; "La validació de la signatura és correcta!"
+# Review decisions (consistency review of all parts, templates and Signup .po files)
+registration (Signup, course, candidate registration, "Confirm the Registration") | inscripció | f.; verb "inscriure's" ("inscriviu-vos"); status "inscripció sign-up"; self-registration "autoinscripció"; NOT "registre"
+log (enrollment/screening/pre-screening log, "Enrollment status log") | registre | m.; "registre d'inclusió", "registre de cribratge", "registre de precribratge", "Registre de l'estat d'inclusió"; history = "historial" ("Historial de l'estat d'inclusió" = Enrollment Status History)
+training record | registre de formació | m.; record = "registre"; distinct from registration (inscripció)
+Signup button signup_btn_label | Inscriviu-vos | verb in the vós form (de Eintragen, fr S'inscrire); select_site_btn_label "Registration" = "Inscripció"; Signup language menu = "Llengua" (as the UI)
+tool lookups / lookup (query agent step counts) | crida a eines | f., pl. "crides a eines"; "consulta" stays reserved for the Queries issue type; "look up which ..." = "comproveu quins ..."
+ctsms-messages true / false (display values of boolean selections) | sí / no | as "valor sí/no" and the PDF yes/no labels; query agent prompt literals stay true / false
+count headers ("course(s)", "trial(s)", "proband(s) picked:") | plain plural | "cursos", "assajos", "participants seleccionats:"; no "curs(os)", "assaig/assajos", "participant(s)" markers in headers; running texts with a count may keep "(s)"
+null (exception messages) | nul / nul·la / nuls / nul·les | agrees with the subject ("l'ID és nul", "la posició no és nul·la", "els límits han de ser nuls"); "null (reservat)" in the alias format list stays
+signature verification (Signature verified, Time of verification) | comprovació | "Signatura comprovada", "Hora de la comprovació de la signatura", "Hora de la comprovació"; eCRF verification (SDV) stays "verificació"
+quoted tab names | «Multilingüe (L10n)», «Fitxers», «Dades addicionals», «Entrada de dades de l'eCRF» | exactly the tab labels
+quotes | « » | in UI texts, e-mail templates and the Signup .po files (also phone/e-mail examples and the Signup proband comment)
+"es" before a verb starting with s | se | "Se signaran els registres ..." (not "Es signaran")
+from {0} to {1} (dates) | de {0} a {1} | no contraction onto the placeholder ("del {0} al {1}" is wrong); "(until {0})" = "(fins a {0})", "(from {0})" = "(des de {0})"; Signup "until %1" = "fins a %1"
+merged (proband data) | combinat | "dades ... combinades/afegides"; not "fusionat"
+CV title (course and person) | Títol al CV |
+Max. number of participants (course) | Nombre màx. d'assistents |
+Enrollment status timestamp | Hora de l'estat d'inclusió | as the other status timestamp columns
+Integer / Decimal preset (input field) | Nombre enter preestablert / Nombre decimal preestablert | "Decimal places" = "Decimals"; integer limits "Límit inferior enter" / "Límit superior enter"
+Time zone | Zona horària | not "Fus horari"
+Bank code number | Codi bancari |
+social security number | número de la Seguretat Social |
+Stop/Effective date (course) | Fi/data d'entrada en vigor |
+ordinal position not unique | la posició ordinal (...) no és única |
+Maintenance Reminders (title, tab, menu) | Recordatoris de manteniment | list headers "recordatoris de manteniment"
+Clear file | Neteja el fitxer |
+Trial required / Proband is required. | L'assaig és obligatori / El participant és obligatori. |
+"Comment/rating can be specified optionally." | Opcionalment, es pot indicar ... | impersonal, as in all comment tooltips
+Attachments | Adjunts |
+Visit appointments | Cites de visites |
+offset (visit schedule) | desplaçament temporal | distinct from travel "Desplaçament"
+deceased (proband status) | mort | quoted as «mort» exactly
+Pieces (inventory) | Unitats |
+query agent prompts | criterion, property and restriction names exactly as the criterion labels | "A la llista de participants de l'assaig", "Qüestionari d'un assaig determinat", "entrada de selecció - valor", "valor de fitxer - nom del fitxer", "semblant a (sense distingir majúscules i minúscules)"; headings "Títol:", "Descripció:", "Nota:" as the heading keys; "id" lowercase as in EN
