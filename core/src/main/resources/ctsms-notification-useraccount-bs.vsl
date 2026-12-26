@@ -1,0 +1,41 @@
+Poštovani/Poštovana $user_identity_firstname,
+
+Vaš korisnički račun za ${application.abbreviation} je #if($new_user)kreiran#{else}izmijenjen#end.
+
+   • Korisničko ime:   $user_name
+#if($local_auth_method)
+#if($new_user)
+   • Administrator će Vam saopćiti stvarnu lozinku.
+#else
+   • Lozinka ostaje nepromijenjena.
+#end
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
+   • Koristite svoju MUG lozinku.
+#else
+   • Prijavite se na stranici za prijavu putem „$auth_provider_name“.
+#end
+
+#if($new_user)
+Pri prvoj prijavi unesite lozinku koju Vam je dao administrator kao obaveznu „lokalnu lozinku“.
+#else
+Pri sljedećoj prijavi unesite svoju trenutnu lozinku kao obaveznu „lokalnu lozinku“.
+#end
+#end
+
+#if($new_user)
+Sistem je dostupan na sljedećoj adresi:
+
+   $http_base_url
+
+#end
+VAŽNO: Ovaj korisnički račun Vam omogućava da čitate lične podatke ispitanika koje su registrovali korisnici centra „$user_department“. Radi zaštite ličnih podataka pristupni podaci korisničkog računa moraju se čuvati u tajnosti. Nikada od Vas neće biti zatraženo da pristupne podatke dostavite e-poštom ili na bilo kojem serveru osim „$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end“.
+
+Hvala!
+
+Ovo je e-poruka koju je sistem automatski generirao $generated_on; njen sadržaj u međuvremenu može biti zastario. Ne odgovarajte na ovu poruku.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instanca: $instance_name
