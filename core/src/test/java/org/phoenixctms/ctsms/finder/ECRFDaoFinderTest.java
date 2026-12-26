@@ -6,6 +6,7 @@ package org.phoenixctms.ctsms.finder;
 import static org.phoenixctms.ctsms.finder.FinderDataset.ECRF_STATUS_VERIFIED;
 import static org.phoenixctms.ctsms.finder.FinderDataset.GROUP_1A;
 import static org.phoenixctms.ctsms.finder.FinderDataset.LIST_ENTRY_ANNA;
+import static org.phoenixctms.ctsms.finder.FinderDataset.LIST_ENTRY_ANNA_TRIAL_2;
 import static org.phoenixctms.ctsms.finder.FinderDataset.LIST_ENTRY_BLINDED_1;
 import static org.phoenixctms.ctsms.finder.FinderDataset.LIST_ENTRY_REX;
 import static org.phoenixctms.ctsms.finder.FinderDataset.TRIAL_1;
@@ -52,6 +53,8 @@ public class ECRFDaoFinderTest extends FinderTestBase {
 				psf -> dao.findByListEntryActiveDoneValidatedReviewVerifiedSorted(LIST_ENTRY_ANNA, true, null, null, null, null, null, null, false, psf));
 		call("no page, not sorted",
 				() -> dao.findByListEntryActiveDoneValidatedReviewVerifiedSorted(LIST_ENTRY_ANNA, true, null, null, null, null, null, null, false, null));
+		call("same name, sorted", null,
+				psf -> dao.findByListEntryActiveDoneValidatedReviewVerifiedSorted(LIST_ENTRY_ANNA_TRIAL_2, null, null, null, null, null, null, null, true, psf));
 		call("status", null,
 				psf -> dao.findByListEntryActiveDoneValidatedReviewVerifiedSorted(LIST_ENTRY_ANNA, null, ECRF_STATUS_VERIFIED, null, null, null, null, null, true, psf));
 		call("value lockdown", null, psf -> dao.findByListEntryActiveDoneValidatedReviewVerifiedSorted(LIST_ENTRY_ANNA, null, null, true, null, null, null, null, true, psf));
@@ -66,6 +69,8 @@ public class ECRFDaoFinderTest extends FinderTestBase {
 		call("all", null, psf -> dao.findByTrialActiveSorted(null, null, false, psf));
 		call("trial, sorted", null, psf -> dao.findByTrialActiveSorted(TRIAL_1, null, true, psf));
 		call("trial, active, second page, sorted", psf(1, 2, null, false), psf -> dao.findByTrialActiveSorted(TRIAL_1, true, true, psf));
+		call("trial, same name, sorted", null, psf -> dao.findByTrialActiveSorted(TRIAL_2, null, true, psf));
+		call("trial, same name, second page, sorted", psf(1, 1, null, true), psf -> dao.findByTrialActiveSorted(TRIAL_2, null, true, psf));
 		call("trial, filtered by visit", psf(null, null, "id", false, "visits.token", "V2"), psf -> dao.findByTrialActiveSorted(TRIAL_1, null, false, psf));
 	}
 
@@ -74,6 +79,7 @@ public class ECRFDaoFinderTest extends FinderTestBase {
 		call("all", null, psf -> dao.findByTrialGroupVisitActiveSorted(null, null, null, null, false, psf));
 		call("trial, group, sorted", null, psf -> dao.findByTrialGroupVisitActiveSorted(TRIAL_1, GROUP_1A, null, null, true, psf));
 		call("trial, visit, active, sorted", psf(0, 2, null, false), psf -> dao.findByTrialGroupVisitActiveSorted(TRIAL_1, null, VISIT_1, true, true, psf));
+		call("trial, same name, first page, sorted", psf(0, 2, null, true), psf -> dao.findByTrialGroupVisitActiveSorted(TRIAL_2, null, null, null, true, psf));
 		call("group, visit, by id", psf(null, null, "id", false), psf -> dao.findByTrialGroupVisitActiveSorted(TRIAL_1, GROUP_1A, VISIT_2, null, false, psf));
 	}
 
