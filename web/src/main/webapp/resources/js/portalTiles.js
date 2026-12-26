@@ -1,7 +1,8 @@
 /*
  * The module tiles of the portal page collapse sideways like the side panels (common.js). A row takes up to MAX_OPEN_TILES
- * open tiles, collapsed ones do not count. The open tiles always have the same width, which leaves room for the collapsed
- * ones (default.css). The collapsed modules are kept in the local storage, for each user.
+ * open tiles, collapsed ones do not count. The open tiles all have the same width, which leaves room for the collapsed
+ * ones of the row with the most of them (default.css), so the tiles fill the page width when none is collapsed. The
+ * collapsed modules are kept in the local storage, for each user.
  */
 var PortalTiles = (function() {
 
@@ -84,14 +85,16 @@ var PortalTiles = (function() {
 				});
 				tr.style.display = rowCells[i].length ? '' : 'none';
 			});
+			// the room for the collapsed tiles next to MAX_OPEN_TILES open ones: the most there are in a row
+			body.style.setProperty('--ctsms-portal-strips', Math.max.apply(null, rowCells.map(function(tiles) {
+				return tiles.filter(isCollapsed).length;
+			}).concat(0)));
 			// a moved element loses the focus
 			if (focused && focused != document.activeElement && body.contains(focused)) {
 				focused.focus();
 			}
 		}
 
-		// the most collapsed tiles there can be next to MAX_OPEN_TILES open ones
-		body.style.setProperty('--ctsms-portal-strips', Math.max(0, cells.length - MAX_OPEN_TILES));
 		var collapsed = load(userId);
 		cells.forEach(function(cell) {
 			cell.classList.add('ctsms-sidepanel-column');
