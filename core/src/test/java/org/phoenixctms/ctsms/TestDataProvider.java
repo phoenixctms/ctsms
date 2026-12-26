@@ -188,7 +188,7 @@ public class TestDataProvider { //extends ProductionDataProvider {
 		Iterator<StaffCategory> it = staffCategoryDao.loadAll().iterator();
 		while (it.hasNext() && newStaff.getCategoryId() == null) {
 			StaffCategory category = it.next();
-			if (category.isPerson() && category.isVisible()) {
+			if (category.isPerson()) {
 				newStaff.setCategoryId(category.getId());
 			}
 		}
