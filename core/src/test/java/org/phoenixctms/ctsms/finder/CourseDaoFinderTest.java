@@ -131,7 +131,7 @@ public class CourseDaoFinderTest extends FinderTestBase {
 		call("course", () -> dao.findUpcomingRenewals(NOW, COURSE_RENEWED, null));
 		call("person who participates", () -> dao.findUpcomingRenewals(NOW, COURSE_RENEWED, STAFF_2));
 		call("person who does not", () -> dao.findUpcomingRenewals(NOW, COURSE_RENEWED, STAFF_1));
-		// without the course that stops on this day, findUpcoming has it:
+		// also the course that stops on this day, as findUpcoming:
 		call("last day, person who participates", () -> dao.findUpcomingRenewals(LAST_DAY, COURSE_RENEWED, STAFF_2));
 		call("all over", () -> dao.findUpcomingRenewals(Timestamp.valueOf("2026-07-01 12:00:00"), COURSE_RENEWED, null));
 		call("no renewals", () -> dao.findUpcomingRenewals(NOW, COURSE_EXPIRING, null));

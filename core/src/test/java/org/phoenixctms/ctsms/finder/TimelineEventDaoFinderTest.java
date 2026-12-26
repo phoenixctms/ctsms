@@ -79,7 +79,7 @@ public class TimelineEventDaoFinderTest extends FinderTestBase {
 		call("team member", null, psf -> dao.findTimelineSchedule(NOW, null, null, STAFF_1, null, null, false, psf));
 		call("team member, notify", null, psf -> dao.findTimelineSchedule(NOW, null, null, STAFF_1, true, null, false, psf));
 		call("team member, second page by id", psf(1, 1, "id", false), psf -> dao.findTimelineSchedule(NOW, TRIAL_3, null, STAFF_2, null, null, false, psf));
-		// the row count is the one of the children, the rows are the parents:
+		// two children, one row:
 		call("filtered by children", psf(null, null, "id", true, "children.title", "monitoring"), psf -> dao.findTimelineSchedule(NOW, TRIAL_3, null, null, null, null, true, psf));
 		call("filtered by children, first page", psf(0, 2, "id", true, "children.title", "monitoring"), psf -> dao.findTimelineSchedule(NOW, TRIAL_3, null, null, null, null, true, psf));
 	}

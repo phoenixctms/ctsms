@@ -1908,7 +1908,7 @@ in any order: (2099-01-01 00:00:00, 10, 'COURSE_JOURNAL', 2, 0) (2099-01-01 00:0
 sql, executed 1x:
   select date_trunc('hour', this_.modified_timestamp), this_.SYSTEM_MESSAGE as y1_, this_.SYSTEM_MESSAGE_MODULE as y2_, criteria9_.MODULE as y3_, count(*) as y4_, sum(case when this_.system_message_code = 'successful_logon' then 1 else 0 end)
   from JOURNAL_ENTRY this_
-  inner join users modifiedus1_ on this_.MODIFIED_USER_FK=modifiedus1_.ID
+  left outer join users modifiedus1_ on this_.MODIFIED_USER_FK=modifiedus1_.ID
   left outer join INVENTORY inventory6_ on this_.INVENTORY_FK=inventory6_.ID
   left outer join STAFF staff4_ on this_.STAFF_FK=staff4_.ID
   left outer join COURSE course5_ on this_.COURSE_FK=course5_.ID
@@ -1922,12 +1922,12 @@ sql, executed 1x:
   -- 2099-01-01 00:00:00.000, 102, 102, 102, 102, 102, 102, 102, 102, 102
 
 == getActivityCounts: department, entries of a proband
-count: 2
-in any order: (2099-01-01 00:00:00, 18, 'USER_JOURNAL', 1, 1) (2099-01-01 00:00:00, 18, null, 1, 0)
+count: 3
+in any order: (2099-01-01 00:00:00, 18, 'PROBAND_JOURNAL', 1, 0) (2099-01-01 00:00:00, 18, 'USER_JOURNAL', 1, 1) (2099-01-01 00:00:00, 18, null, 1, 0)
 sql, executed 1x:
   select date_trunc('hour', this_.modified_timestamp), this_.SYSTEM_MESSAGE as y1_, this_.SYSTEM_MESSAGE_MODULE as y2_, criteria9_.MODULE as y3_, count(*) as y4_, sum(case when this_.system_message_code = 'successful_logon' then 1 else 0 end)
   from JOURNAL_ENTRY this_
-  inner join users modifiedus1_ on this_.MODIFIED_USER_FK=modifiedus1_.ID
+  left outer join users modifiedus1_ on this_.MODIFIED_USER_FK=modifiedus1_.ID
   left outer join INVENTORY inventory6_ on this_.INVENTORY_FK=inventory6_.ID
   left outer join STAFF staff4_ on this_.STAFF_FK=staff4_.ID
   left outer join COURSE course5_ on this_.COURSE_FK=course5_.ID

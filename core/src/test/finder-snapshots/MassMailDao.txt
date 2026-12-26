@@ -165,30 +165,36 @@ sql, executed 1x:
 count: 1
 MassMail in any order: 4701
 sql, executed 1x:
-  select this_.{58 columns}, visitsched3_.MASS_MAILS_FK, visitsched1_.{19 columns}
+  select this_.{58 columns}
   from MASS_MAIL this_
-  inner join mass_mail_visit_schedule_item visitsched3_ on this_.ID=visitsched3_.MASS_MAILS_FK
+  where this_.TRIAL_FK=? and exists (select visitScheduleItemMassMail_.ID as y0_
+  from MASS_MAIL visitScheduleItemMassMail_
+  inner join mass_mail_visit_schedule_item visitsched3_ on visitScheduleItemMassMail_.ID=visitsched3_.MASS_MAILS_FK
   inner join VISIT_SCHEDULE_ITEM visitsched1_ on visitsched3_.VISIT_SCHEDULE_ITEMS_FK=visitsched1_.ID
-  where this_.TRIAL_FK=? and visitsched1_.ID in (?)
+  where visitScheduleItemMassMail_.ID=this_.ID and visitsched1_.ID in (?))
   -- 321, 4605
 
 == findByTrialProbandListStatusTypeLocked: trial, both items of a mass mail
-count: 2
-MassMail in this order: 4701 4701
-row count: 2
+count: 1
+MassMail in this order: 4701
+row count: 1
 sql, executed 1x:
   select count(*) as y0_
   from MASS_MAIL this_
-  inner join mass_mail_visit_schedule_item visitsched3_ on this_.ID=visitsched3_.MASS_MAILS_FK
+  where this_.TRIAL_FK=? and exists (select visitScheduleItemMassMail_.ID as y0_
+  from MASS_MAIL visitScheduleItemMassMail_
+  inner join mass_mail_visit_schedule_item visitsched3_ on visitScheduleItemMassMail_.ID=visitsched3_.MASS_MAILS_FK
   inner join VISIT_SCHEDULE_ITEM visitsched1_ on visitsched3_.VISIT_SCHEDULE_ITEMS_FK=visitsched1_.ID
-  where this_.TRIAL_FK=? and visitsched1_.ID in (?, ?)
+  where visitScheduleItemMassMail_.ID=this_.ID and visitsched1_.ID in (?, ?))
   -- 321, 4603, 4605
 sql, executed 1x:
-  select this_.{58 columns}, visitsched3_.MASS_MAILS_FK, visitsched1_.{19 columns}
+  select this_.{58 columns}
   from MASS_MAIL this_
-  inner join mass_mail_visit_schedule_item visitsched3_ on this_.ID=visitsched3_.MASS_MAILS_FK
+  where this_.TRIAL_FK=? and exists (select visitScheduleItemMassMail_.ID as y0_
+  from MASS_MAIL visitScheduleItemMassMail_
+  inner join mass_mail_visit_schedule_item visitsched3_ on visitScheduleItemMassMail_.ID=visitsched3_.MASS_MAILS_FK
   inner join VISIT_SCHEDULE_ITEM visitsched1_ on visitsched3_.VISIT_SCHEDULE_ITEMS_FK=visitsched1_.ID
-  where this_.TRIAL_FK=? and visitsched1_.ID in (?, ?)
+  where visitScheduleItemMassMail_.ID=this_.ID and visitsched1_.ID in (?, ?))
   order by this_.ID asc
   -- 321, 4603, 4605
 
@@ -215,11 +221,13 @@ in any order:
 count: 2
 MassMail in this order: 4701 5412
 sql, executed 1x:
-  select this_.{58 columns}, visitsched3_.MASS_MAILS_FK, visitsched1_.{19 columns}
+  select this_.{58 columns}
   from MASS_MAIL this_
-  inner join mass_mail_visit_schedule_item visitsched3_ on this_.ID=visitsched3_.MASS_MAILS_FK
+  where exists (select visitScheduleItemMassMail_.ID as y0_
+  from MASS_MAIL visitScheduleItemMassMail_
+  inner join mass_mail_visit_schedule_item visitsched3_ on visitScheduleItemMassMail_.ID=visitsched3_.MASS_MAILS_FK
   inner join VISIT_SCHEDULE_ITEM visitsched1_ on visitsched3_.VISIT_SCHEDULE_ITEMS_FK=visitsched1_.ID
-  where visitsched1_.ID in (?, ?)
+  where visitScheduleItemMassMail_.ID=this_.ID and visitsched1_.ID in (?, ?))
   order by this_.ID asc
   -- 4605, 4611
 
@@ -227,24 +235,28 @@ sql, executed 1x:
 count: 1
 MassMail in this order: 5412
 sql, executed 1x:
-  select this_.{58 columns}, massmailst2_.{7 columns}, visitsched5_.MASS_MAILS_FK, visitsched1_.{19 columns}
+  select this_.{58 columns}, massmailst1_.{7 columns}
   from MASS_MAIL this_
-  inner join MASS_MAIL_STATUS_TYPE massmailst2_ on this_.STATUS_FK=massmailst2_.ID
-  inner join mass_mail_visit_schedule_item visitsched5_ on this_.ID=visitsched5_.MASS_MAILS_FK
-  inner join VISIT_SCHEDULE_ITEM visitsched1_ on visitsched5_.VISIT_SCHEDULE_ITEMS_FK=visitsched1_.ID
-  where visitsched1_.ID in (?, ?) and massmailst2_.LOCKED=?
+  inner join MASS_MAIL_STATUS_TYPE massmailst1_ on this_.STATUS_FK=massmailst1_.ID
+  where exists (select visitScheduleItemMassMail_.ID as y0_
+  from MASS_MAIL visitScheduleItemMassMail_
+  inner join mass_mail_visit_schedule_item visitsched3_ on visitScheduleItemMassMail_.ID=visitsched3_.MASS_MAILS_FK
+  inner join VISIT_SCHEDULE_ITEM visitsched1_ on visitsched3_.VISIT_SCHEDULE_ITEMS_FK=visitsched1_.ID
+  where visitScheduleItemMassMail_.ID=this_.ID and visitsched1_.ID in (?, ?)) and massmailst1_.LOCKED=?
   order by this_.ID asc
   -- 4605, 4611, true
 
 == findByVisitScheduleItemsLocked: both items of a mass mail
-count: 2
-MassMail in this order: 4701 4701
+count: 1
+MassMail in this order: 4701
 sql, executed 1x:
-  select this_.{58 columns}, visitsched3_.MASS_MAILS_FK, visitsched1_.{19 columns}
+  select this_.{58 columns}
   from MASS_MAIL this_
-  inner join mass_mail_visit_schedule_item visitsched3_ on this_.ID=visitsched3_.MASS_MAILS_FK
+  where exists (select visitScheduleItemMassMail_.ID as y0_
+  from MASS_MAIL visitScheduleItemMassMail_
+  inner join mass_mail_visit_schedule_item visitsched3_ on visitScheduleItemMassMail_.ID=visitsched3_.MASS_MAILS_FK
   inner join VISIT_SCHEDULE_ITEM visitsched1_ on visitsched3_.VISIT_SCHEDULE_ITEMS_FK=visitsched1_.ID
-  where visitsched1_.ID in (?, ?)
+  where visitScheduleItemMassMail_.ID=this_.ID and visitsched1_.ID in (?, ?))
   order by this_.ID asc
   -- 4603, 4605
 
@@ -271,19 +283,23 @@ value: 1
 sql, executed 1x:
   select count(*) as y0_
   from MASS_MAIL this_
-  inner join mass_mail_visit_schedule_item visitsched3_ on this_.ID=visitsched3_.MASS_MAILS_FK
+  where this_.TRIAL_FK=? and exists (select visitScheduleItemMassMail_.ID as y0_
+  from MASS_MAIL visitScheduleItemMassMail_
+  inner join mass_mail_visit_schedule_item visitsched3_ on visitScheduleItemMassMail_.ID=visitsched3_.MASS_MAILS_FK
   inner join VISIT_SCHEDULE_ITEM visitsched1_ on visitsched3_.VISIT_SCHEDULE_ITEMS_FK=visitsched1_.ID
-  where this_.TRIAL_FK=? and visitsched1_.ID in (?)
+  where visitScheduleItemMassMail_.ID=this_.ID and visitsched1_.ID in (?))
   -- 321, 4605
 
 == getCount: both items of a mass mail
-value: 2
+value: 1
 sql, executed 1x:
   select count(*) as y0_
   from MASS_MAIL this_
-  inner join mass_mail_visit_schedule_item visitsched3_ on this_.ID=visitsched3_.MASS_MAILS_FK
+  where exists (select visitScheduleItemMassMail_.ID as y0_
+  from MASS_MAIL visitScheduleItemMassMail_
+  inner join mass_mail_visit_schedule_item visitsched3_ on visitScheduleItemMassMail_.ID=visitsched3_.MASS_MAILS_FK
   inner join VISIT_SCHEDULE_ITEM visitsched1_ on visitsched3_.VISIT_SCHEDULE_ITEMS_FK=visitsched1_.ID
-  where visitsched1_.ID in (?, ?)
+  where visitScheduleItemMassMail_.ID=this_.ID and visitsched1_.ID in (?, ?))
   -- 4603, 4605
 
 == getCount: without items

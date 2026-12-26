@@ -1141,6 +1141,10 @@ public final class CriteriaUtil {
 
 	public static <T> List<T> applyPVO(List<T> resultSet, PSFVO psf, boolean distinct) {
 		if (resultSet != null && psf != null) {
+			if (distinct) {
+				// first, for the row count and the page to be those of the distinct rows:
+				resultSet = new ArrayList<T>(new LinkedHashSet<T>(resultSet));
+			}
 			psf.setRowCount((long) resultSet.size());
 			int fromIndex = 0;
 			int toIndex = resultSet.size();
@@ -1151,30 +1155,14 @@ public final class CriteriaUtil {
 				toIndex = Math.min(fromIndex + psf.getPageSize(), resultSet.size());
 			}
 			if (psf.getFirst() == null && psf.getPageSize() == null) {
-				if (distinct) {
-					return new ArrayList<T>(new LinkedHashSet<T>(resultSet));
-				} else {
-					return resultSet;
-				}
+				return resultSet;
 			} else if ((toIndex - fromIndex) <= 0) {
 				return new ArrayList<T>();
 			} else {
 				int size = toIndex - fromIndex;
 				ArrayList<T> resultSetPage = new ArrayList<T>(size);
-				if (distinct) {
-					Iterator<T> it = (new LinkedHashSet<T>(resultSet)).iterator();
-					int i = 0;
-					while (resultSetPage.size() < size && it.hasNext()) {
-						T item = it.next();
-						if (i >= fromIndex) {
-							resultSetPage.add(item);
-						}
-						i++;
-					}
-				} else {
-					for (int i = fromIndex; i < toIndex; i++) {
-						resultSetPage.add(resultSet.get(i));
-					}
+				for (int i = fromIndex; i < toIndex; i++) {
+					resultSetPage.add(resultSet.get(i));
 				}
 				return resultSetPage;
 			}
