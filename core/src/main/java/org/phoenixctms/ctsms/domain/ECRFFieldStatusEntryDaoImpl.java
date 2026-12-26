@@ -676,27 +676,6 @@ public class ECRFFieldStatusEntryDaoImpl
 	}
 
 	@Override
-	protected long handleGetCount(Long visitId, Long ecrfFieldId, boolean last) throws Exception {
-		org.hibernate.Criteria ecrfFieldStatusEntryCriteria = createEcrfFieldStatusEntryCriteria("ecrfFieldStatusEntry0");
-		if (ecrfFieldId != null) {
-			ecrfFieldStatusEntryCriteria.add(Restrictions.eq("ecrfField.id", ecrfFieldId.longValue()));
-			if (visitId != null) {
-				ecrfFieldStatusEntryCriteria.add(Restrictions.eq("visit.id", visitId.longValue()));
-			} else {
-				ecrfFieldStatusEntryCriteria.add(Restrictions.isNull("visit.id"));
-			}
-			if (last) {
-				applyEcrfFieldStatusEntryMaxIdSubCriteria(ecrfFieldStatusEntryCriteria, null, null, null, (Long) null, visitId, ecrfFieldId);
-			}
-		} else {
-			if (last) {
-				applyEcrfFieldStatusEntryMaxIdSubCriteria(ecrfFieldStatusEntryCriteria, null, null, (org.hibernate.Criteria) null, null, null, ecrfFieldId);
-			}
-		}
-		return (Long) ecrfFieldStatusEntryCriteria.setProjection(Projections.rowCount()).uniqueResult();
-	}
-
-	@Override
 	protected long handleGetCount(Long ecrfFieldId, boolean last) throws Exception {
 		org.hibernate.Criteria ecrfFieldStatusEntryCriteria = createEcrfFieldStatusEntryCriteria("ecrfFieldStatusEntry0");
 		if (ecrfFieldId != null) {

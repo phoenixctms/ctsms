@@ -667,27 +667,6 @@ public class ECRFFieldValueDaoImpl
 	}
 
 	@Override
-	protected long handleGetCount(Long visitId, Long ecrfFieldId, boolean excludeAuditTrail) throws Exception {
-		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria("ecrfFieldValue0");
-		if (ecrfFieldId != null) {
-			ecrfFieldValueCriteria.add(Restrictions.eq("ecrfField.id", ecrfFieldId.longValue()));
-			if (visitId != null) {
-				ecrfFieldValueCriteria.add(Restrictions.eq("visit.id", visitId.longValue()));
-			} else {
-				ecrfFieldValueCriteria.add(Restrictions.isNull("visit.id"));
-			}
-			if (excludeAuditTrail) {
-				applyEcrfFieldValueMaxIdSubCriteria(ecrfFieldValueCriteria, null, null, (Long) null, visitId, ecrfFieldId);
-			}
-		} else {
-			if (excludeAuditTrail) {
-				applyEcrfFieldValueMaxIdSubCriteria(ecrfFieldValueCriteria, null, null, (org.hibernate.Criteria) null, null, ecrfFieldId);
-			}
-		}
-		return (Long) ecrfFieldValueCriteria.setProjection(Projections.rowCount()).uniqueResult();
-	}
-
-	@Override
 	protected long handleGetCount(Long ecrfFieldId, boolean excludeAuditTrail) throws Exception {
 		org.hibernate.Criteria ecrfFieldValueCriteria = createEcrfFieldValueCriteria("ecrfFieldValue0");
 		if (ecrfFieldId != null) {

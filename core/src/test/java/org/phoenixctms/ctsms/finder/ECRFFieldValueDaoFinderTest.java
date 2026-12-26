@@ -116,17 +116,6 @@ public class ECRFFieldValueDaoFinderTest extends FinderTestBase {
 	}
 
 	@Test
-	public void getCountByVisitEcrfField() throws Exception {
-		call("all", () -> dao.getCount((Long) null, (Long) null, false));
-		call("all, current values", () -> dao.getCount((Long) null, (Long) null, true));
-		call("visit without field", () -> dao.getCount(VISIT_2, (Long) null, false));
-		call("field without visit", () -> dao.getCount((Long) null, SCREENING_AGE, false));
-		call("field without visit, current values", () -> dao.getCount((Long) null, SCREENING_AGE, true));
-		call("field, visit", () -> dao.getCount(VISIT_1, EVENTS_EVENT, false));
-		call("field, visit, current values", () -> dao.getCount(VISIT_1, EVENTS_EVENT, true));
-	}
-
-	@Test
 	public void getCountByEcrfField() throws Exception {
 		call("all", () -> dao.getCount((Long) null, false));
 		call("all, current values", () -> dao.getCount((Long) null, true));
