@@ -949,7 +949,12 @@ public final class QueryUtil {
 			appendHashForSearchVariantsContainsHql(hqlWhereClause, queryValues, propertyName, hashColumn, value);
 			//TIMESTAMP_HASH:
 			try {
-				Date date = CommonUtil.parseDate(value, CommonUtil.getInputDateTimePattern(CoreUtil.getUserContext().getDateFormat()), CommonUtil.timeZoneFromString(timeZone));
+				Date date;
+				if (!CommonUtil.isEmptyString(timeZone)) {
+					date = CommonUtil.parseDate(value, CommonUtil.getInputDateTimePattern(CoreUtil.getUserContext().getDateFormat()), CommonUtil.timeZoneFromString(timeZone));
+				} else {
+					date = CommonUtil.parseDate(value, CommonUtil.getInputDateTimePattern(CoreUtil.getUserContext().getDateFormat()));
+				}
 				hqlWhereClause.append(" or ");
 				criterion.setTimestampValue(date);
 				appendHashForSearchEqHql(hqlWhereClause, queryValues, propertyName, hashColumn, CriterionValueType.TIMESTAMP_HASH, criterion);
