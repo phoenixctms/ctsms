@@ -72,6 +72,8 @@ public final class SchemaSnapshot {
 		this.out = out;
 		Properties properties = new Properties();
 		properties.setProperty("hibernate.dialect", dialectClass);
+		// as in the application
+		properties.setProperty("javax.persistence.validation.mode", "none");
 		configuration.addProperties(properties);
 		for (File file : files) {
 			configuration.addFile(file);
