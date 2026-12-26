@@ -1411,6 +1411,9 @@ public class TrialServiceImpl
 		ServiceUtil.checkTrialLocked(trial);
 		InputField field = CheckIDUtil.checkInputFieldId(listTagIn.getFieldId(), this.getInputFieldDao(), LockMode.PESSIMISTIC_WRITE);
 		checkProbandListEntryTagInput(listTagIn, trial, field, checkDeferredConstraints);
+		if (listTagIn.getStratification()) {
+			checkNoStratificationRandomizationLists(trial);
+		}
 	}
 
 	private ArrayList<RandomizationListCodeInVO> checkAddTrialInput(TrialInVO trialIn, Collection<RandomizationListCodeInVO> codes) throws ServiceException {
@@ -2612,6 +2615,17 @@ public class TrialServiceImpl
 		}
 	}
 
+	/**
+	 * A stratification randomization list holds a selection set value of each stratification attribute the trial had when
+	 * it was saved. With a further stratification attribute none of the lists is found any more (randomization, code break).
+	 * Trials that stratify without such lists are not concerned. The trial is locked by the callers.
+	 */
+	private void checkNoStratificationRandomizationLists(Trial trial) throws ServiceException {
+		if (this.getStratificationRandomizationListDao().getCount(trial.getId()) > 0l) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.PROBAND_LIST_ENTRY_TAG_STRATIFICATION_ADDED_RANDOMIZATION_LISTS_EXIST);
+		}
+	}
+
 	private void checkUpdateProbandListEntryTagInput(ProbandListEntryTag originalProbandListEntryTag, ProbandListEntryTagInVO listTagIn, boolean checkDeferredConstraints)
 			throws ServiceException {
 		// lock the trial before the input field, in the same order as the collision finders (the bulk addUpdate methods hold the trial lock already):
@@ -2630,6 +2644,9 @@ public class TrialServiceImpl
 		checkProbandListEntryTagInput(listTagIn, trial, field, checkDeferredConstraints);
 		if (!listTagIn.getStratification() || !field.equals(originalProbandListEntryTag.getField())) {
 			checkStratificationRandomizationListsExist(originalProbandListEntryTag);
+		}
+		if (listTagIn.getStratification() && !originalProbandListEntryTag.isStratification()) {
+			checkNoStratificationRandomizationLists(trial);
 		}
 		if (!field.equals(originalProbandListEntryTag.getField())) {
 			if (this.getProbandListEntryTagValueDao().getCount(null, originalProbandListEntryTag.getId()) > 0) {
