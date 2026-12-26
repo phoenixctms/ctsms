@@ -70,9 +70,6 @@ sql, executed 1x:
   where probandsta1_.PROBAND_ACTIVE=? and probandsta1_.HIDE_AVAILABILITY=?
   -- false, false
 
-== findByDepartmentCategoryInterval: available
-error: QueryException
-
 == findByDepartmentCategoryInterval: availability hidden
 count: 1
 ProbandStatusEntry in any order: 6083

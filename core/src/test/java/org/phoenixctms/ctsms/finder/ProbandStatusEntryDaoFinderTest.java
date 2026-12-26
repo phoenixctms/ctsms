@@ -28,15 +28,13 @@ public class ProbandStatusEntryDaoFinderTest extends FinderTestBase {
 
 	@Test
 	public void findByDepartmentCategoryInterval() throws Exception {
-		call("all", () -> dao.findByDepartmentCategoryInterval(null, null, null, null, null, null, null));
-		call("department, interval", () -> dao.findByDepartmentCategoryInterval(DEPARTMENT_A, null, FROM, TO, null, null, null));
-		call("department, category", () -> dao.findByDepartmentCategoryInterval(DEPARTMENT_A, PROBAND_CATEGORY_KEEP, null, null, null, null, null));
-		call("category", () -> dao.findByDepartmentCategoryInterval(null, PROBAND_CATEGORY_KEEP, null, null, null, null, null));
-		call("active", () -> dao.findByDepartmentCategoryInterval(null, null, null, null, true, null, null));
-		call("not active, availability not hidden", () -> dao.findByDepartmentCategoryInterval(null, null, null, null, false, null, false));
-		// probands have no such property:
-		callFails("available", RuntimeException.class, () -> dao.findByDepartmentCategoryInterval(null, null, null, null, null, true, null));
-		call("availability hidden", () -> dao.findByDepartmentCategoryInterval(null, null, null, null, null, null, true));
+		call("all", () -> dao.findByDepartmentCategoryInterval(null, null, null, null, null, null));
+		call("department, interval", () -> dao.findByDepartmentCategoryInterval(DEPARTMENT_A, null, FROM, TO, null, null));
+		call("department, category", () -> dao.findByDepartmentCategoryInterval(DEPARTMENT_A, PROBAND_CATEGORY_KEEP, null, null, null, null));
+		call("category", () -> dao.findByDepartmentCategoryInterval(null, PROBAND_CATEGORY_KEEP, null, null, null, null));
+		call("active", () -> dao.findByDepartmentCategoryInterval(null, null, null, null, true, null));
+		call("not active, availability not hidden", () -> dao.findByDepartmentCategoryInterval(null, null, null, null, false, false));
+		call("availability hidden", () -> dao.findByDepartmentCategoryInterval(null, null, null, null, null, true));
 	}
 
 	@Test
