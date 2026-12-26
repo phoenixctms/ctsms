@@ -2258,6 +2258,10 @@ public final class QueryUtil {
 			query.setString(pos, EventImportance.fromString(value).name());
 		} else if (propertyClass.equals(JobStatus.class)) {
 			query.setString(pos, JobStatus.fromString(value).name());
+		} else if (propertyClass.equals(PaymentMethod.class)) {
+			query.setString(pos, PaymentMethod.fromString(value).name());
+		} else if (propertyClass.equals(VisitScheduleDateMode.class)) {
+			query.setString(pos, VisitScheduleDateMode.fromString(value).name());
 			//} else if (propertyClass.isArray() && propertyClass.getComponentType().equals(java.lang.Byte.TYPE)) { // only string hashes supported, no boolean, float, etc...
 			//	query.setBinary(pos, CryptoUtil.hashForSearch(value));
 		} else {
