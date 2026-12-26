@@ -397,7 +397,7 @@ sql, executed 1x:
 
 == findByTrialDepartmentIntervalId: all
 count: 9
-VisitScheduleItem in any order: 4601 4602 4603 4604 4605 4606 4608 4611 4612
+in any order: (4601, 2026-06-12 08:00:00.000, 2026-06-12 10:00:00.000) (4602, 2026-06-14 08:00:00.000, 2026-06-16 12:00:00.000) (4603, 2026-06-25 08:00:00.000, 2026-06-26 08:00:00.000) (4604, 2026-06-11 09:00:00.000, 2026-06-13 09:00:00.000) (4605, 2026-06-11 08:00:00.000, 2026-06-11 10:00:00.000) (4606, 2026-06-12 08:00:00.000, 2026-06-12 09:00:00.000) (4608, 2026-06-01 08:00:00.000, 2026-06-02 08:00:00.000) (4611, 2026-06-13 08:00:00.000, 2026-06-14 08:00:00.000) (4612, 2026-06-20 08:00:00.000, 2026-06-20 09:00:00.000)
 sql, executed 1x:
   select this_.ID as y0_, inputfield3_.TIMESTAMP_VALUE + coalesce(this_.OFFSET_SECONDS,0) * interval '1 seconds', inputfield6_.TIMESTAMP_VALUE + coalesce(this_.OFFSET_SECONDS,0) * interval '1 seconds', inputfield3_.TIMESTAMP_VALUE + coalesce(this_.OFFSET_SECONDS,0) * interval '1 seconds' + coalesce(this_.DURATION,0) * interval '1 seconds', starttagva7_.PROBAND_FK
   from VISIT_SCHEDULE_ITEM this_
@@ -426,7 +426,7 @@ sql, executed 9x:
 
 == findByTrialDepartmentIntervalId: trial, not internal, interval
 count: 5
-VisitScheduleItem in any order: 4601 4603 4604 4605 4606
+in any order: (4601, 2026-06-12 08:00:00.000, 2026-06-12 10:00:00.000) (4603, 2026-06-25 08:00:00.000, 2026-06-26 08:00:00.000) (4604, 2026-06-11 09:00:00.000, 2026-06-13 09:00:00.000) (4605, 2026-06-18 08:00:00.000, 2026-06-18 10:00:00.000) (4606, 2026-06-15 08:00:00.000, 2026-06-15 09:00:00.000)
 sql, executed 1x:
   select this_.ID as y0_, inputfield4_.TIMESTAMP_VALUE + coalesce(this_.OFFSET_SECONDS,0) * interval '1 seconds', inputfield7_.TIMESTAMP_VALUE + coalesce(this_.OFFSET_SECONDS,0) * interval '1 seconds', inputfield4_.TIMESTAMP_VALUE + coalesce(this_.OFFSET_SECONDS,0) * interval '1 seconds' + coalesce(this_.DURATION,0) * interval '1 seconds', starttagva8_.PROBAND_FK
   from VISIT_SCHEDULE_ITEM this_
@@ -452,7 +452,7 @@ sql, executed 5x:
 
 == findByTrialDepartmentIntervalId: trial, or the item
 count: 8
-VisitScheduleItem in any order: 4601 4602 4603 4604 4605 4606 4608 4611
+in any order: (4601, 2026-06-12 08:00:00.000, 2026-06-12 10:00:00.000) (4602, 2026-06-14 08:00:00.000, 2026-06-16 12:00:00.000) (4603, 2026-06-25 08:00:00.000, 2026-06-26 08:00:00.000) (4604, 2026-06-11 09:00:00.000, 2026-06-13 09:00:00.000) (4605, 2026-06-11 08:00:00.000, 2026-06-11 10:00:00.000) (4606, 2026-06-12 08:00:00.000, 2026-06-12 09:00:00.000) (4608, 2026-06-01 08:00:00.000, 2026-06-02 08:00:00.000) (4611, 2026-06-13 08:00:00.000, 2026-06-14 08:00:00.000)
 sql, executed 1x:
   select this_.ID as y0_, inputfield4_.TIMESTAMP_VALUE + coalesce(this_.OFFSET_SECONDS,0) * interval '1 seconds', inputfield7_.TIMESTAMP_VALUE + coalesce(this_.OFFSET_SECONDS,0) * interval '1 seconds', inputfield4_.TIMESTAMP_VALUE + coalesce(this_.OFFSET_SECONDS,0) * interval '1 seconds' + coalesce(this_.DURATION,0) * interval '1 seconds', starttagva8_.PROBAND_FK
   from VISIT_SCHEDULE_ITEM this_
@@ -481,7 +481,7 @@ sql, executed 8x:
 
 == findByTrialDepartmentIntervalId: interval, or the item
 count: 4
-VisitScheduleItem in any order: 4603 4604 4606 4607
+in any order: (4603, 2026-06-25 08:00:00.000, 2026-06-26 08:00:00.000) (4604, 2026-07-01 09:00:00.000, 2026-07-03 09:00:00.000) (4606, 2026-07-02 08:00:00.000, 2026-07-02 09:00:00.000) (4607, null, null)
 sql, executed 1x:
   select this_.ID as y0_, inputfield3_.TIMESTAMP_VALUE + coalesce(this_.OFFSET_SECONDS,0) * interval '1 seconds', inputfield6_.TIMESTAMP_VALUE + coalesce(this_.OFFSET_SECONDS,0) * interval '1 seconds', inputfield3_.TIMESTAMP_VALUE + coalesce(this_.OFFSET_SECONDS,0) * interval '1 seconds' + coalesce(this_.DURATION,0) * interval '1 seconds', starttagva7_.PROBAND_FK
   from VISIT_SCHEDULE_ITEM this_
@@ -505,7 +505,7 @@ sql, executed 4x:
 
 == findByTrialDepartmentIntervalId: department
 count: 2
-VisitScheduleItem in any order: 4611 4612
+in any order: (4611, 2026-06-13 08:00:00.000, 2026-06-14 08:00:00.000) (4612, 2026-06-20 08:00:00.000, 2026-06-20 09:00:00.000)
 sql, executed 1x:
   select this_.ID as y0_, inputfield4_.TIMESTAMP_VALUE + coalesce(this_.OFFSET_SECONDS,0) * interval '1 seconds', inputfield7_.TIMESTAMP_VALUE + coalesce(this_.OFFSET_SECONDS,0) * interval '1 seconds', inputfield4_.TIMESTAMP_VALUE + coalesce(this_.OFFSET_SECONDS,0) * interval '1 seconds' + coalesce(this_.DURATION,0) * interval '1 seconds', starttagva8_.PROBAND_FK
   from VISIT_SCHEDULE_ITEM this_
@@ -528,7 +528,7 @@ sql, executed 2x:
 
 == findByTrialDepartmentIntervalId: trial, department, or the item
 count: 3
-VisitScheduleItem in any order: 4601 4611 4612
+in any order: (4601, 2026-06-12 08:00:00.000, 2026-06-12 10:00:00.000) (4611, 2026-06-13 08:00:00.000, 2026-06-14 08:00:00.000) (4612, 2026-06-20 08:00:00.000, 2026-06-20 09:00:00.000)
 sql, executed 1x:
   select this_.ID as y0_, inputfield4_.TIMESTAMP_VALUE + coalesce(this_.OFFSET_SECONDS,0) * interval '1 seconds', inputfield7_.TIMESTAMP_VALUE + coalesce(this_.OFFSET_SECONDS,0) * interval '1 seconds', inputfield4_.TIMESTAMP_VALUE + coalesce(this_.OFFSET_SECONDS,0) * interval '1 seconds' + coalesce(this_.DURATION,0) * interval '1 seconds', starttagva8_.PROBAND_FK
   from VISIT_SCHEDULE_ITEM this_
@@ -552,7 +552,7 @@ sql, executed 3x:
 
 == findByTrialDepartmentIntervalId: department, or team member
 count: 9
-VisitScheduleItem in any order: 4601 4602 4603 4604 4605 4606 4608 4611 4612
+in any order: (4601, 2026-06-12 08:00:00.000, 2026-06-12 10:00:00.000) (4602, 2026-06-14 08:00:00.000, 2026-06-16 12:00:00.000) (4603, 2026-06-25 08:00:00.000, 2026-06-26 08:00:00.000) (4604, 2026-06-11 09:00:00.000, 2026-06-13 09:00:00.000) (4605, 2026-06-11 08:00:00.000, 2026-06-11 10:00:00.000) (4606, 2026-06-12 08:00:00.000, 2026-06-12 09:00:00.000) (4608, 2026-06-01 08:00:00.000, 2026-06-02 08:00:00.000) (4611, 2026-06-13 08:00:00.000, 2026-06-14 08:00:00.000) (4612, 2026-06-20 08:00:00.000, 2026-06-20 09:00:00.000)
 sql, executed 1x:
   select this_.{7 columns}
   from USER_PERMISSION_PROFILE this_
@@ -589,7 +589,7 @@ sql, executed 9x:
 
 == findByTrialDepartmentIntervalId: department, team members only, or the item
 count: 8
-VisitScheduleItem in any order: 4601 4602 4603 4604 4605 4606 4608 4611
+in any order: (4601, 2026-06-12 08:00:00.000, 2026-06-12 10:00:00.000) (4602, 2026-06-14 08:00:00.000, 2026-06-16 12:00:00.000) (4603, 2026-06-25 08:00:00.000, 2026-06-26 08:00:00.000) (4604, 2026-06-11 09:00:00.000, 2026-06-13 09:00:00.000) (4605, 2026-06-11 08:00:00.000, 2026-06-11 10:00:00.000) (4606, 2026-06-12 08:00:00.000, 2026-06-12 09:00:00.000) (4608, 2026-06-01 08:00:00.000, 2026-06-02 08:00:00.000) (4611, 2026-06-13 08:00:00.000, 2026-06-14 08:00:00.000)
 sql, executed 1x:
   select this_.{7 columns}
   from USER_PERMISSION_PROFILE this_

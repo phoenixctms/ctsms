@@ -15,7 +15,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -359,13 +358,25 @@ public class VisitScheduleItemDaoImpl
 			applyDatabaseIntervalPage(visitScheduleItemCriteria, sqlColumns, psf, filterPsf);
 		}
 		visitScheduleItemCriteria.setProjection(proj); //set projection for final .list()
-		HashSet<Long> dupeCheck = new HashSet<Long>();
 		ArrayList<VisitScheduleItem> result = new ArrayList<VisitScheduleItem>();
+		// distinct: an item with an interval per proband comes once, with the earliest of them
+		LinkedHashMap<Long, Object[]> distinctRows = distinct ? new LinkedHashMap<Long, Object[]>() : null;
 		Iterator it = visitScheduleItemCriteria.list().iterator();
 		while (it.hasNext()) {
 			Object[] row = (Object[]) it.next();
-			if (!distinct || dupeCheck.add((Long) row[0])) {
+			if (distinct) {
+				Object[] distinctRow = distinctRows.get((Long) row[0]);
+				if (distinctRow == null || isEarlierExpandedRow(row, distinctRow)) {
+					distinctRows.put((Long) row[0], row);
+				}
+			} else {
 				result.add(getVisitScheduleItemFromRow(row));
+			}
+		}
+		if (distinct) {
+			Iterator<Object[]> distinctRowsIt = distinctRows.values().iterator();
+			while (distinctRowsIt.hasNext()) {
+				result.add(getVisitScheduleItemFromRow(distinctRowsIt.next()));
 			}
 		}
 		// support sorting by start/stop when the query itself is not paged
@@ -383,6 +394,25 @@ public class VisitScheduleItemDaoImpl
 		// prevent vo caching to substitute unintentionally because of nonunique id's
 		CoreUtil.getUserContext().voMapRegisterIgnores(VisitScheduleItem.class);
 		return result;
+	}
+
+	/**
+	 * The rows of an item with tags differ in the calculated start (row[1]) and stop (row[2], or row[3] with a duration).
+	 * Rows without a calculated start come last.
+	 */
+	private static boolean isEarlierExpandedRow(Object[] row, Object[] other) {
+		int result = compareExpandedTimestamps((Timestamp) row[1], (Timestamp) other[1]);
+		if (result == 0) {
+			result = compareExpandedTimestamps((Timestamp) (row[2] != null ? row[2] : row[3]), (Timestamp) (other[2] != null ? other[2] : other[3]));
+		}
+		return result < 0;
+	}
+
+	private static int compareExpandedTimestamps(Timestamp a, Timestamp b) {
+		if (a == null) {
+			return b == null ? 0 : 1;
+		}
+		return b == null ? -1 : a.compareTo(b);
 	}
 
 	private VisitScheduleItem getVisitScheduleItemFromRow(Object[] row) throws Exception {

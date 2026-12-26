@@ -120,19 +120,19 @@ public class VisitScheduleItemDaoFinderTest extends FinderTestBase {
 		call("group of another proband", () -> getIntervals(dao.findByInterval(TRIAL_1, 402l, PROBAND_ANNA, null, null, null)));
 	}
 
-	// an item with an interval per proband comes once, with any of them: ids only
+	// an item with an interval per proband comes once, with the earliest of them
 	@Test
 	public void findByTrialDepartmentIntervalId() throws Exception {
-		call("all", () -> dao.findByTrialDepartmentIntervalId(null, null, null, null, null, null));
-		call("trial, not internal, interval", () -> dao.findByTrialDepartmentIntervalId(TRIAL_1, null, false, time("2026-06-12 09:00:00"), time("2026-06-30 00:00:00"), null));
-		call("trial, or the item", () -> dao.findByTrialDepartmentIntervalId(TRIAL_1, null, null, null, null, ITEM_TRIAL_2));
-		call("interval, or the item", () -> dao.findByTrialDepartmentIntervalId(null, null, null, time("2026-06-25 00:00:00"), null, ITEM_STALE));
-		call("department", () -> dao.findByTrialDepartmentIntervalId(null, DEPARTMENT_B, null, null, null, null));
-		call("trial, department, or the item", () -> dao.findByTrialDepartmentIntervalId(TRIAL_2, DEPARTMENT_B, null, null, null, ITEM_STATIC));
+		call("all", () -> getIntervals(dao.findByTrialDepartmentIntervalId(null, null, null, null, null, null)));
+		call("trial, not internal, interval", () -> getIntervals(dao.findByTrialDepartmentIntervalId(TRIAL_1, null, false, time("2026-06-12 09:00:00"), time("2026-06-30 00:00:00"), null)));
+		call("trial, or the item", () -> getIntervals(dao.findByTrialDepartmentIntervalId(TRIAL_1, null, null, null, null, ITEM_TRIAL_2)));
+		call("interval, or the item", () -> getIntervals(dao.findByTrialDepartmentIntervalId(null, null, null, time("2026-06-25 00:00:00"), null, ITEM_STALE)));
+		call("department", () -> getIntervals(dao.findByTrialDepartmentIntervalId(null, DEPARTMENT_B, null, null, null, null)));
+		call("trial, department, or the item", () -> getIntervals(dao.findByTrialDepartmentIntervalId(TRIAL_2, DEPARTMENT_B, null, null, null, ITEM_STATIC)));
 		setUser(USER_A, STAFF_2);
-		call("department, or team member", () -> dao.findByTrialDepartmentIntervalId(null, DEPARTMENT_B, null, null, null, null));
+		call("department, or team member", () -> getIntervals(dao.findByTrialDepartmentIntervalId(null, DEPARTMENT_B, null, null, null, null)));
 		setUser(USER_B, STAFF_2);
-		call("department, team members only, or the item", () -> dao.findByTrialDepartmentIntervalId(null, DEPARTMENT_B, null, null, null, ITEM_TRIAL_2));
+		call("department, team members only, or the item", () -> getIntervals(dao.findByTrialDepartmentIntervalId(null, DEPARTMENT_B, null, null, null, ITEM_TRIAL_2)));
 	}
 
 	@Test
