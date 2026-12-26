@@ -2110,6 +2110,14 @@ table.ctsms-file-content-panelgrid > tbody > tr > td > .ctsms-file-input-panelgr
 	pointer-events: none;
 }
 
+/* icon and links are as wide as in a box of the defined width (less the paddings and the border of cell, panel and
+   panel content), also in a wider box: the links do not wrap differently, so the height of the rows stays when the
+   width of the boxes changes (portalTiles.js) */
+.ctsms-portalitems-datagrid .ui-datagrid-column>.ui-panel>.ui-panel-content>.ctsms-input-panelgrid {
+	width: calc(var(--ctsms-portal-tile-width) - 2 * (3px + 1px + 0.2em + 1em));
+	max-width: 100%;
+}
+
 .ctsms-portalitems-datagrid .ctsms-tagcloud {
 	flex: 1 1 auto;
 	box-sizing: border-box;
