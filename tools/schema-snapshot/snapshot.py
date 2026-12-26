@@ -13,7 +13,8 @@ NAME = r'"[^"]+"|[\w.]+'
 
 
 def lower(sql):
-    """Lower case and single spaces, except in quotes."""
+    """Lower case and single spaces, except in quotes. No quotes around names that do not need them: PostgreSQL sets them for some reserved words."""
+    sql = re.sub(r'"([a-z_][a-z0-9_]*)"', r"\1", sql)
     parts = re.split(r"('(?:[^']|'')*'|\"[^\"]*\")", sql)
     return "".join(p if i % 2 else re.sub(r"\s+", " ", p.lower()) for i, p in enumerate(parts)).strip()
 
@@ -127,8 +128,7 @@ def read_catalog(text):
     for line in text.splitlines():
         block, value = line.split("\t", 1)
         if not value.startswith("column "):
-            value = value.replace("CREATE ", "")
-            value = lower(value)
+            value = lower(value.replace("CREATE ", "", 1))
         blocks.setdefault(block, []).append(value)
     return blocks
 
