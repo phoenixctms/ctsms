@@ -71,7 +71,7 @@ sql, executed 1x:
   select this_.{10 columns}
   from ALPHA_ID this_
   where ((this_.TEXT ilike ? or this_.PRIMARY_CODE ilike ?)) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=?
-  order by this_.TEXT asc
+  order by this_.TEXT asc, this_.ID asc
   limit ?
   -- '%chol%', 'chol', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, 100
 
@@ -82,7 +82,7 @@ sql, executed 1x:
   select this_.{10 columns}
   from ALPHA_ID this_
   where ((this_.TEXT ilike ? or this_.PRIMARY_CODE ilike ?)) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=?
-  order by this_.TEXT asc
+  order by this_.TEXT asc, this_.ID asc
   limit ?
   -- '%a00.1%', 'a00.1', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, 100
 
@@ -93,7 +93,7 @@ sql, executed 1x:
   select this_.{10 columns}
   from ALPHA_ID this_
   where ((this_.TEXT ilike ? or this_.PRIMARY_CODE ilike ?)) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=?
-  order by this_.TEXT asc
+  order by this_.TEXT asc, this_.ID asc
   limit ?
   -- '%a00%', 'a00', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, 100
 
@@ -104,9 +104,31 @@ sql, executed 1x:
   select this_.{10 columns}
   from ALPHA_ID this_
   where ((not (this_.TEXT=? or this_.TEXT is null) or not (this_.PRIMARY_CODE=? or this_.PRIMARY_CODE is null))) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=?
-  order by this_.TEXT asc
+  order by this_.TEXT asc, this_.ID asc
   limit ?
   -- '', '', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, 2
+
+== findAlphaIds: same text
+count: 2
+AlphaId in this order: 8013 8014
+sql, executed 1x:
+  select this_.{10 columns}
+  from ALPHA_ID this_
+  where ((this_.TEXT ilike ? or this_.PRIMARY_CODE ilike ?)) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=?
+  order by this_.TEXT asc, this_.ID asc
+  limit ?
+  -- '%typhoid%', 'typhoid', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, 100
+
+== findAlphaIds: same text, limit 1
+count: 1
+AlphaId in this order: 8013
+sql, executed 1x:
+  select this_.{10 columns}
+  from ALPHA_ID this_
+  where ((this_.TEXT ilike ? or this_.PRIMARY_CODE ilike ?)) and this_.REVISION=? and (this_.PRIMARY_CODE<>? and this_.PRIMARY_CODE is not null) and this_.VALID=?
+  order by this_.TEXT asc, this_.ID asc
+  limit ?
+  -- '%typhoid%', 'typhoid', 'icd10gm2012_alphaid_edv_ascii_20110930', '', true, 1
 
 == getDiagnosisCount: revision
 value: 3

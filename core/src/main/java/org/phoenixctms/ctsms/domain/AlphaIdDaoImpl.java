@@ -112,6 +112,7 @@ public class AlphaIdDaoImpl
 		org.hibernate.Criteria alphaIdCriteria = createAlphaIdCriteria(true);
 		applyAlphaIdTextCriterions(alphaIdCriteria, textInfix);
 		alphaIdCriteria.addOrder(Order.asc("text"));
+		alphaIdCriteria.addOrder(Order.asc("id")); // same text
 		CriteriaUtil.applyLimit(limit,
 				Settings.getIntNullable(SettingCodes.ALPHA_ID_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT, Bundle.SETTINGS, DefaultSettings.ALPHA_ID_AUTOCOMPLETE_DEFAULT_RESULT_LIMIT),
 				alphaIdCriteria);

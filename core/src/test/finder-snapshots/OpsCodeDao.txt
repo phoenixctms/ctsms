@@ -71,7 +71,7 @@ sql, executed 1x:
   select this_.{9 columns}
   from OPS_CODE this_
   where ((this_.TEXT ilike ? or this_.FIRST_CODE ilike ?)) and this_.REVISION=? and (this_.FIRST_CODE<>? and this_.FIRST_CODE is not null)
-  order by this_.TEXT asc
+  order by this_.TEXT asc, this_.ID asc
   limit ?
   -- '%append%', 'append', 'ops2011alpha_edv_ascii_20111031', '', 100
 
@@ -82,7 +82,7 @@ sql, executed 1x:
   select this_.{9 columns}
   from OPS_CODE this_
   where ((this_.TEXT ilike ? or this_.FIRST_CODE ilike ?)) and this_.REVISION=? and (this_.FIRST_CODE<>? and this_.FIRST_CODE is not null)
-  order by this_.TEXT asc
+  order by this_.TEXT asc, this_.ID asc
   limit ?
   -- '%5-470.1%', '5-470.1', 'ops2011alpha_edv_ascii_20111031', '', 100
 
@@ -93,7 +93,7 @@ sql, executed 1x:
   select this_.{9 columns}
   from OPS_CODE this_
   where ((this_.TEXT ilike ? or this_.FIRST_CODE ilike ?)) and this_.REVISION=? and (this_.FIRST_CODE<>? and this_.FIRST_CODE is not null)
-  order by this_.TEXT asc
+  order by this_.TEXT asc, this_.ID asc
   limit ?
   -- '%5-470%', '5-470', 'ops2011alpha_edv_ascii_20111031', '', 100
 
@@ -104,9 +104,31 @@ sql, executed 1x:
   select this_.{9 columns}
   from OPS_CODE this_
   where ((this_.TEXT ilike ? or this_.FIRST_CODE ilike ?)) and this_.REVISION=? and (this_.FIRST_CODE<>? and this_.FIRST_CODE is not null)
-  order by this_.TEXT asc
+  order by this_.TEXT asc, this_.ID asc
   limit ?
   -- '%append%', 'append', 'ops2011alpha_edv_ascii_20111031', '', 1
+
+== findOpsCodes: same text
+count: 2
+OpsCode in this order: 8073 8074
+sql, executed 1x:
+  select this_.{9 columns}
+  from OPS_CODE this_
+  where ((this_.TEXT ilike ? or this_.FIRST_CODE ilike ?)) and this_.REVISION=? and (this_.FIRST_CODE<>? and this_.FIRST_CODE is not null)
+  order by this_.TEXT asc, this_.ID asc
+  limit ?
+  -- '%gastro%', 'gastro', 'ops2011alpha_edv_ascii_20111031', '', 100
+
+== findOpsCodes: same text, limit 1
+count: 1
+OpsCode in this order: 8073
+sql, executed 1x:
+  select this_.{9 columns}
+  from OPS_CODE this_
+  where ((this_.TEXT ilike ? or this_.FIRST_CODE ilike ?)) and this_.REVISION=? and (this_.FIRST_CODE<>? and this_.FIRST_CODE is not null)
+  order by this_.TEXT asc, this_.ID asc
+  limit ?
+  -- '%gastro%', 'gastro', 'ops2011alpha_edv_ascii_20111031', '', 1
 
 == getProcedureCount: revision
 value: 3
