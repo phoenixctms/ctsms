@@ -175,7 +175,7 @@ public class JournalEntryDaoFinderTest extends FinderTestBase {
 		call("all", () -> getActivityCounts(null, null, null, null));
 		call("user, from, to", () -> getActivityCounts(null, USER_A, Timestamp.valueOf("2020-02-01 10:00:00"), Timestamp.valueOf("2099-01-01 12:00:00")));
 		call("department, from", () -> getActivityCounts(DEPARTMENT_B, null, Timestamp.valueOf("2099-01-01 00:00:00"), null));
-		// but not the one written without a user:
+		// also the one written without a user:
 		call("department, entries of a proband", () -> getActivityCounts(DEPARTMENT_A, null, Timestamp.valueOf("2099-01-01 18:00:00"), null));
 	}
 

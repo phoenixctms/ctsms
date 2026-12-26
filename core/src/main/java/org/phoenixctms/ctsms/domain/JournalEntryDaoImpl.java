@@ -988,7 +988,7 @@ public class JournalEntryDaoImpl
 		}
 		if (departmentId != null) {
 			// the activity of a site: entries written by its users, and entries on its records, whoever wrote them
-			journalCriteria.createAlias("modifiedUser", "modifiedUser", CriteriaSpecification.INNER_JOIN);
+			journalCriteria.createAlias("modifiedUser", "modifiedUser", CriteriaSpecification.LEFT_JOIN);
 			journalCriteria.createAlias("trial", "trial", CriteriaSpecification.LEFT_JOIN);
 			journalCriteria.createAlias("proband", "proband", CriteriaSpecification.LEFT_JOIN);
 			journalCriteria.createAlias("staff", "staff", CriteriaSpecification.LEFT_JOIN);
