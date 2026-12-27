@@ -686,16 +686,16 @@ public final class QueryUtil {
 
 	private static void appendNormalizedHashVariantsOr(StringBuilder hqlWhereClause, ArrayList<QueryParameterValue> queryValues, String propertyName,
 			SearchHashColumn hashColumn, Iterator<String[]> variantsIt) throws Exception {
-		if (variantsIt.hasNext()) {
-			hqlWhereClause.append("(");
-			boolean first = true;
-			while (variantsIt.hasNext()) {
-				if (!first) {
-					hqlWhereClause.append(" or ");
-				}
-				appendHashForSearchVariantsContainsHql(hqlWhereClause, queryValues, propertyName, hashColumn, variantsIt.next()[0]);
+		boolean first = true;
+		while (variantsIt.hasNext()) {
+			String variant = variantsIt.next()[0];
+			if (!CommonUtil.isEmptyString(variant)) {
+				hqlWhereClause.append(first ? "(" : " or ");
+				appendHashForSearchVariantsContainsHql(hqlWhereClause, queryValues, propertyName, hashColumn, variant);
 				first = false;
 			}
+		}
+		if (!first) {
 			hqlWhereClause.append(")");
 		}
 	}
