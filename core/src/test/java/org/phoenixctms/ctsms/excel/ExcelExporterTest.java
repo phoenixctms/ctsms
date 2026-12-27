@@ -17,6 +17,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
+import org.apache.commons.compress.archivers.zip.ZipFile;
+import org.apache.commons.compress.archivers.zip.ZipShort;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
@@ -174,8 +177,17 @@ public class ExcelExporterTest {
 		addSheet(writer, "test", rows(1), null, HEAD_FORMAT, ROW_FORMAT);
 		writer.export();
 		byte[] file = writer.buffer.toByteArray();
-		Assert.assertEquals(new String(file, 0, 4, StandardCharsets.ISO_8859_1), "PK\u0003\u0004");
-		Assert.assertEquals(file[4], 20); // version needed to extract: 2.0, zip64 needs 4.5
+		int count = 0;
+		try (ZipFile zip = ZipFile.builder().setByteArray(file).get()) {
+			for (ZipArchiveEntry entry : Collections.list(zip.getEntries())) {
+				int header = (int) entry.getLocalHeaderOffset();
+				Assert.assertEquals(new String(file, header, 4, StandardCharsets.ISO_8859_1), "PK\u0003\u0004", entry.getName());
+				Assert.assertEquals(file[header + 4], 20, entry.getName()); // version needed to extract: 2.0, zip64 needs 4.5
+				Assert.assertNull(entry.getExtraField(new ZipShort(1)), entry.getName()); // 1: the zip64 sizes
+				count++;
+			}
+		}
+		Assert.assertTrue(count > 1);
 	}
 
 	@Test
