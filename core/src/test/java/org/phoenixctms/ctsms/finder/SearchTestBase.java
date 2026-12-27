@@ -34,11 +34,9 @@ import org.phoenixctms.ctsms.vo.PSFVO;
  */
 abstract class SearchTestBase extends FinderTestBase {
 
-	// each search reads all ties, properties and restrictions first, which is the same all the time (and is in the snapshots of the DAO tests). The parser reads the
-	// restrictions of the properties too, in batches that differ from run to run:
-	private static final Pattern CRITERION_TYPES_REGEXP = Pattern
-			.compile(" from (CRITERION_TIE|CRITERION_PROPERTY|CRITERION_RESTRICTION) this_ (where this_.MODULE=\\? )?order by | from VALID_CRITERION_PROPERTY_RESTRICTION ",
-					Pattern.CASE_INSENSITIVE);
+	// each search reads all ties, properties and restrictions first, which is the same all the time (and is in the snapshots of the DAO tests):
+	private static final Pattern CRITERION_TYPES_REGEXP = Pattern.compile(" from (CRITERION_TIE|CRITERION_PROPERTY|CRITERION_RESTRICTION) this_ (where this_.MODULE=\\? )?order by ",
+			Pattern.CASE_INSENSITIVE);
 
 	@Override
 	protected boolean isRecorded(String sql) {

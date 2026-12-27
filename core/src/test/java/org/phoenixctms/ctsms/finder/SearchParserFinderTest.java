@@ -50,6 +50,13 @@ import org.testng.annotations.Test;
  */
 public class SearchParserFinderTest extends SearchTestBase {
 
+	// Only the results: a record is found by its name among all of its kind, which are read in batches that differ from run to run. The finders have their own tests, and the
+	// counts of the intermediate sets are searches like in SearchQueryFinderTest.
+	@Override
+	protected boolean isRecorded(String sql) {
+		return false;
+	}
+
 	private void callParser(String name, FinderCall call) throws Exception {
 		call(name, () -> {
 			try {
@@ -110,7 +117,7 @@ public class SearchParserFinderTest extends SearchTestBase {
 	}
 
 	// like SearchServiceImpl:
-	private static List<Object[]> getIntermediateSets(CriteriaInstantVO criteria, boolean prettyPrint) throws Exception {
+	private static Object[] getIntermediateSets(CriteriaInstantVO criteria, boolean prettyPrint) throws Exception {
 		DBModule module = DBModule.PROBAND_DB;
 		QueryUtil.parseSearchQuery(criteria, module, getDao(CriterionTieDao.class));
 		ArrayList<Object[]> result = new ArrayList<Object[]>();
@@ -119,7 +126,7 @@ public class SearchParserFinderTest extends SearchTestBase {
 			result.add(new Object[] { set.getOperator() != null ? format(set.getOperator()) : null, format(set.getA(), module), format(set.getB(), module),
 					format(set.getIntersection(), module), format(set.getCriteria(), module) });
 		}
-		return result;
+		return result.toArray();
 	}
 
 	private void callIntermediateSets(String name, CriterionInstantVO... criterions) throws Exception {
@@ -188,7 +195,7 @@ public class SearchParserFinderTest extends SearchTestBase {
 	}
 
 	private void read(DBModule module, String text) throws Exception {
-		callParser(text.replace('\n', '|'), () -> parse(module, text, null));
+		callParser(text.replace("\r", "\\r").replace('\n', '|'), () -> parse(module, text, null));
 	}
 
 	@Test

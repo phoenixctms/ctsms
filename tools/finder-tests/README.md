@@ -76,7 +76,7 @@ The criteria searches (`QueryUtil`, which makes HQL of the terms of a search, an
 | `SearchParserFinderTest` | syntax check and its errors, intermediate sets, terms written as text and read from it |
 
 The snapshot has the SQL the HQL was translated to; the HQL itself is not visible outside of `QueryUtil`. The statements that read the ties, properties and restrictions before each search are
-left out: they are the same all the time, or are batches that differ from run to run.
+left out, they are the same all the time. `SearchParserFinderTest` records results only: how the parser finds a record by its name depends on batches that differ from run to run.
 
 The criterion properties are in `core/src/test/resources/finder-criterion-properties.csv`, a copy of the columns needed of `criterion_property_definitions.csv` of the master data, with some at
 its end for what no property there uses. After a change of the master data, copy the new lines to the end of the file: the ids are given by the order of the lines.
