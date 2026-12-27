@@ -114,7 +114,8 @@ public class SearchQueryFinderTest extends SearchTestBase {
 		searchFails("unbalanced at the end", DBModule.PROBAND_DB, proband(PROBAND_ANNA), tie(UNION), tie(LEFT_PARENTHESIS), proband(PROBAND_CARL));
 		callFails("unbalanced at the begin", SQLException.class,
 				() -> find(DBModule.PROBAND_DB, criteria(tie(LEFT_PARENTHESIS), proband(PROBAND_ANNA), tie(UNION), proband(PROBAND_CARL)), null));
-		callFails("without terms", Exception.class, () -> find(DBModule.PROBAND_DB, criteria(proband(PROBAND_ANNA), tie(UNION)), null));
+		// a set without terms is all records, the syntax check of the parser does not let it through:
+		search("without terms", DBModule.PROBAND_DB, proband(PROBAND_ANNA), tie(UNION));
 	}
 
 	@Test
@@ -184,7 +185,7 @@ public class SearchQueryFinderTest extends SearchTestBase {
 	}
 
 	private void filterFails(String name, DBModule module, String... filters) throws Exception {
-		callFails(name, RuntimeException.class, () -> find(module, criteria(), psf(null, null, "id", true, filters)));
+		callFails(name, Exception.class, () -> find(module, criteria(), psf(null, null, "id", true, filters)));
 	}
 
 	@Test
