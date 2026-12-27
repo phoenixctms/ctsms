@@ -1,6 +1,7 @@
 package org.phoenixctms.ctsms.query;
 
 import java.math.BigInteger;
+import java.sql.Timestamp;
 import java.util.Date;
 import java.util.HashMap;
 
@@ -160,6 +161,13 @@ public class QueryParameterValue {
 		this.valueType = CriterionValueType.LONG;
 		this.criterion = new CriterionInstantVO();
 		this.criterion.setLongValue(value);
+		this.type = QueryParameterValueType.STATIC_TERM_VALUE;
+	}
+
+	public QueryParameterValue(Timestamp value) {
+		this.valueType = CriterionValueType.TIMESTAMP;
+		this.criterion = new CriterionInstantVO();
+		this.criterion.setTimestampValue(value);
 		this.type = QueryParameterValueType.STATIC_TERM_VALUE;
 	}
 
