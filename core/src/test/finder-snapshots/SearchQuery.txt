@@ -1091,6 +1091,73 @@ sql, executed 1x:
   -- 1103
 
 == filterTimes: time
+count: 0
+in this order: 
+row count: 0
+sql, executed 1x:
+  select count(*)
+  from (select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where extract(hour
+  from inputfield0_.MIN_TIME)>=? and extract(hour
+  from inputfield0_.MIN_TIME)<=?)
+  -- 10, 10
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where extract(hour
+  from inputfield0_.MIN_TIME)>=? and extract(hour
+  from inputfield0_.MIN_TIME)<=?
+  order by ID asc
+  -- 10, 10
+
+== filterTimes: time, another hour
+count: 0
+in this order: 
+row count: 0
+sql, executed 1x:
+  select count(*)
+  from (select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where extract(hour
+  from inputfield0_.MIN_TIME)>=? and extract(hour
+  from inputfield0_.MIN_TIME)<=?)
+  -- 11, 11
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where extract(hour
+  from inputfield0_.MIN_TIME)>=? and extract(hour
+  from inputfield0_.MIN_TIME)<=?
+  order by ID asc
+  -- 11, 11
+
+== filterTimes: time of a joined record
+count: 0
+in this order: 
+row count: 0
+sql, executed 1x:
+  select count(*)
+  from (select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
+  where extract(hour
+  from inputfield2_.TIME_VALUE)>=? and extract(hour
+  from inputfield2_.TIME_VALUE)<=?)
+  -- 14, 14
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
+  where extract(hour
+  from inputfield2_.TIME_VALUE)>=? and extract(hour
+  from inputfield2_.TIME_VALUE)<=?
+  order by ID asc
+  -- 14, 14
+
+== filterTimes: no time
 error: ParseException
 
 == filterTimes: timestamp in a time zone, 2026-01-03
