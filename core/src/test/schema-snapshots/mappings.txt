@@ -2178,7 +2178,9 @@ property notifyEcrfVerifiedStatus: NOTIFY_ECRF_VERIFIED_STATUS, java.lang.Boolea
 property notifyOther: NOTIFY_OTHER, java.lang.Boolean as BIT by boolean, not null
 property notifyTimelineEvent: NOTIFY_TIMELINE_EVENT, java.lang.Boolean as BIT by boolean, not null
 property resolve: RESOLVE, java.lang.Boolean as BIT by boolean, not null
+property setup: SETUP, java.lang.Boolean as BIT by boolean, not null
 property sign: SIGN, java.lang.Boolean as BIT by boolean, not null
+property unblind: UNBLIND, java.lang.Boolean as BIT by boolean, not null
 property verify: VERIFY, java.lang.Boolean as BIT by boolean, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
