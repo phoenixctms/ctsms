@@ -1,0 +1,2823 @@
+== table address_type
+column animal: boolean not null
+column deliver_preset: boolean not null
+column id: bigint not null
+column max_occurrence: integer
+column name_l10n_key: character varying(1024) not null
+column proband: boolean not null
+column staff: boolean not null
+primary key (id), named address_type_pkey
+unique (name_l10n_key), named address_type_name_l10n_key_key
+
+== table alpha_id
+column alpha_id: character varying(1024) not null
+column asterisk_code: character varying(1024)
+column hash: bigint not null
+column id: bigint not null
+column optional_code: character varying(1024)
+column primary_code: character varying(1024)
+column revision: character varying(1024)
+column systematics_fk: bigint not null
+column text: character varying(1024) not null
+column valid: boolean not null
+primary key (id), named alpha_id_pkey
+unique (hash), named alpha_id_hash_key
+foreign key (systematics_fk) references icd_syst(id), named alpha_id_systematics_fkc
+
+== table animal_contact_particulars
+column alias: character varying(1024)
+column animal_name: character varying(1024)
+column comment: text
+column content_type_fk: bigint
+column data: bytea
+column date_of_birth: date
+column file_name: character varying(1024)
+column file_size: bigint
+column file_timestamp: timestamp without time zone
+column gender: character varying(1024)
+column height: bigint
+column id: bigint not null
+column width: bigint
+primary key (id), named animal_contact_particulars_pkey
+foreign key (content_type_fk) references mime_type(id), named animal_contact_particulars_content_type_fkc
+
+== table announcement
+column id: bigint not null
+column message: character varying(1024) not null
+column timestamp: timestamp without time zone not null
+column visible: boolean not null
+primary key (id), named announcement_pkey
+
+== table asp
+column batch_release: boolean
+column batch_testing: boolean
+column batch_testing_exclusion: boolean
+column category: character varying(1024)
+column distribution: character varying(1024)
+column human: boolean not null
+column id: bigint not null
+column labeling: character varying(1024) not null
+column name: character varying(1024) not null
+column narcotic: boolean
+column prescription: character varying(1024)
+column proprietor: character varying(1024)
+column psychotropic: boolean
+column registration_date: date not null
+column registration_number: character varying(1024) not null
+column revision: character varying(1024)
+primary key (id), named asp_pkey
+
+== table asp_atc_code
+column asp_fk: bigint not null
+column code: character varying(1024) not null
+column id: bigint not null
+column revision: character varying(1024)
+primary key (id), named asp_atc_code_pkey
+foreign key (asp_fk) references asp(id), named asp_atc_code_asp_fkc
+
+== table asp_ingredient
+column asps_fk: bigint not null
+column substances_fk: bigint not null
+foreign key (asps_fk) references asp(id), named asp_substance_asps_fkc
+foreign key (substances_fk) references asp_substance(id), named asp_substances_fkc
+
+== table asp_substance
+column id: bigint not null
+column name: character varying(1024) not null
+column revision: character varying(1024)
+primary key (id), named asp_substance_pkey
+
+== table auth_token
+column audience: character varying(1024)
+column created: timestamp without time zone not null
+column description: character varying(1024)
+column id: bigint not null
+column last_used: timestamp without time zone
+column last_used_host: character varying(1024)
+column password_fk: bigint not null
+column token_hash: character varying(1024) not null
+primary key (id), named auth_token_pkey
+unique (token_hash), named auth_token_token_hash_key
+foreign key (password_fk) references password(id), named auth_token_password_fkc
+
+== table bank_account
+column account_holder_name_hash: bytea
+column account_holder_name_iv: bytea not null
+column account_number_hash: bytea
+column account_number_iv: bytea not null
+column active: boolean not null
+column bank_code_number_hash: bytea
+column bank_code_number_iv: bytea not null
+column bank_name_hash: bytea
+column bank_name_iv: bytea not null
+column bic_hash: bytea
+column bic_iv: bytea not null
+column encrypted_account_holder_name: bytea not null
+column encrypted_account_number: bytea not null
+column encrypted_bank_code_number: bytea not null
+column encrypted_bank_name: bytea not null
+column encrypted_bic: bytea not null
+column encrypted_iban: bytea not null
+column iban_hash: bytea
+column iban_iv: bytea not null
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column na: boolean not null
+column proband_fk: bigint not null
+column version: bigint not null
+primary key (id), named bank_account_pkey
+unique (account_holder_name_iv), named bank_account_account_holder_name_iv_key
+unique (account_number_iv), named bank_account_account_number_iv_key
+unique (bank_code_number_iv), named bank_account_bank_code_number_iv_key
+unique (bank_name_iv), named bank_account_bank_name_iv_key
+unique (bic_iv), named bank_account_bic_iv_key
+unique (encrypted_account_holder_name), named bank_account_encrypted_account_holder_name_key
+unique (encrypted_account_number), named bank_account_encrypted_account_number_key
+unique (encrypted_bank_code_number), named bank_account_encrypted_bank_code_number_key
+unique (encrypted_bank_name), named bank_account_encrypted_bank_name_key
+unique (encrypted_bic), named bank_account_encrypted_bic_key
+unique (encrypted_iban), named bank_account_encrypted_iban_key
+unique (iban_iv), named bank_account_iban_iv_key
+foreign key (modified_user_fk) references users(id), named bank_account_modified_user_fkc
+foreign key (proband_fk) references proband(id), named bank_account_proband_fkc
+
+== table bank_identification
+column bank_code_number: character varying(1024) not null
+column bank_name: character varying(1024) not null
+column bic: character varying(1024)
+column id: bigint not null
+primary key (id), named bank_identification_pkey
+
+== table bundle_text
+column bundle: character varying(1024) not null
+column department_fk: bigint
+column id: bigint not null
+column locale: character varying(1024) not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint
+column text: text not null
+column version: bigint not null
+primary key (id), named bundle_text_pkey
+unique (bundle, locale, version, department_fk), named bundle_text_bundle_locale_version_department_fk_key
+foreign key (department_fk) references department(id), named bundle_text_department_fkc
+foreign key (modified_user_fk) references users(id), named bundle_text_modified_user_fkc
+
+== table category_preset
+column category: character varying(1024) not null
+column duty_roster_calendar_filter_user_fk: bigint
+column id: bigint not null
+column inventory_booking_calendar_filter_user_fk: bigint
+primary key (id), named category_preset_pkey
+foreign key (duty_roster_calendar_filter_user_fk) references users(id), named category_preset_duty_roster_calendar_filter_user_fkc
+foreign key (inventory_booking_calendar_filter_user_fk) references users(id), named category_preset_inventory_booking_calendar_filter_user_fkc
+
+== table contact_detail_type
+column animal: boolean not null
+column business: boolean not null
+column email: boolean not null
+column id: bigint not null
+column max_occurrence: integer
+column mismatch_msg_l10n_key: character varying(1024)
+column name_l10n_key: character varying(1024) not null
+column notify_preset: boolean not null
+column phone: boolean not null
+column proband: boolean not null
+column reg_exp: character varying(1024)
+column staff: boolean not null
+column url: boolean not null
+primary key (id), named contact_detail_type_pkey
+unique (name_l10n_key), named contact_detail_type_name_l10n_key_key
+
+== table country
+column country_code: character varying(1024) not null
+column country_name: character varying(1024) not null
+column id: bigint not null
+primary key (id), named country_pkey
+
+== table course
+column category_fk: bigint not null
+column certificate: boolean not null
+column cv_comment_preset: text
+column cv_section_preset_fk: bigint
+column cv_title: character varying(1024)
+column deferred_delete: boolean not null
+column deferred_delete_reason: text
+column department_fk: bigint not null
+column description: text
+column expires: boolean not null
+column id: bigint not null
+column institution_fk: bigint
+column max_number_of_participants: bigint
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column name: character varying(1024) not null
+column participation_deadline: timestamp without time zone
+column self_registration: boolean not null
+column show_comment_cv_preset: boolean not null
+column show_comment_training_record_preset: boolean not null
+column show_cv_preset: boolean not null
+column show_training_record_preset: boolean not null
+column start: date
+column stop: date not null
+column training_record_section_preset_fk: bigint
+column trial_fk: bigint
+column validity_period: character varying(1024)
+column validity_period_days: bigint
+column version: bigint not null
+primary key (id), named course_pkey
+foreign key (category_fk) references course_category(id), named course_category_fkc
+foreign key (cv_section_preset_fk) references cv_section(id), named course_cv_section_preset_fkc
+foreign key (department_fk) references department(id), named course_department_fkc
+foreign key (institution_fk) references staff(id), named course_institution_fkc
+foreign key (modified_user_fk) references users(id), named course_modified_user_fkc
+foreign key (training_record_section_preset_fk) references training_record_section(id), named course_training_record_section_preset_fkc
+foreign key (trial_fk) references trial(id), named course_trial_fkc
+
+== table course_category
+column color: character varying(1024) not null
+column id: bigint not null
+column name_l10n_key: character varying(1024) not null
+column node_style_class: character varying(1024)
+column trial_required: boolean not null
+column visible: boolean not null
+primary key (id), named course_category_pkey
+unique (name_l10n_key), named course_category_name_l10n_key_key
+
+== table course_participation_admin_self_registration_transition
+column admin_self_registration_transitions_fk: bigint not null
+column course_participation_status_types_fk: bigint not null
+foreign key (admin_self_registration_transitions_fk) references course_participation_status_type(id), named course_participation_status_type_admin_self_registration_trc
+foreign key (course_participation_status_types_fk) references course_participation_status_type(id), named course_participation_status_type_course_participation_statup
+
+== table course_participation_admin_transition
+column admin_transitions_fk: bigint not null
+column course_participation_status_types_fk: bigint not null
+foreign key (admin_transitions_fk) references course_participation_status_type(id), named course_participation_status_type_admin_transitions_fkc
+foreign key (course_participation_status_types_fk) references course_participation_status_type(id), named course_participation_status_type_course_participation_statun
+
+== table course_participation_status_entry
+column comment: text
+column content_type_fk: bigint
+column course_fk: bigint not null
+column cv_section_fk: bigint
+column data: bytea
+column file_name: character varying(1024)
+column file_size: bigint
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column show_comment_cv: boolean not null
+column show_comment_training_record: boolean not null
+column show_cv: boolean not null
+column show_training_record: boolean not null
+column staff_fk: bigint not null
+column status_fk: bigint not null
+column training_record_section_fk: bigint
+column version: bigint not null
+primary key (id), named course_participation_status_entry_pkey
+foreign key (content_type_fk) references mime_type(id), named course_participation_status_entry_content_type_fkc
+foreign key (course_fk) references course(id), named course_participation_status_entry_course_fkc
+foreign key (cv_section_fk) references cv_section(id), named course_participation_status_entry_cv_section_fkc
+foreign key (modified_user_fk) references users(id), named course_participation_status_entry_modified_user_fkc
+foreign key (staff_fk) references staff(id), named course_participation_status_entry_staff_fkc
+foreign key (status_fk) references course_participation_status_type(id), named course_participation_status_entry_status_fkc
+foreign key (training_record_section_fk) references training_record_section(id), named course_participation_status_entry_training_record_section_fc
+
+== table course_participation_status_type
+column acknowledge: boolean not null
+column admin_initial: boolean not null
+column admin_self_registration_initial: boolean not null
+column cancel: boolean not null
+column color: character varying(1024) not null
+column file_required: boolean not null
+column id: bigint not null
+column name_l10n_key: character varying(1024) not null
+column notify: boolean not null
+column pass: boolean not null
+column relevant_for_course_appointments: boolean not null
+column user_initial: boolean not null
+column user_self_registration_initial: boolean not null
+primary key (id), named course_participation_status_type_pkey
+unique (name_l10n_key), named course_participation_status_type_name_l10n_key_key
+
+== table course_participation_user_self_registration_transition
+column course_participation_status_types_fk: bigint not null
+column user_self_registration_transitions_fk: bigint not null
+foreign key (course_participation_status_types_fk) references course_participation_status_type(id), named course_participation_status_type_course_participation_statut
+foreign key (user_self_registration_transitions_fk) references course_participation_status_type(id), named course_participation_status_type_user_self_registration_trac
+
+== table course_participation_user_transition
+column course_participation_status_types_fk: bigint not null
+column user_transitions_fk: bigint not null
+foreign key (course_participation_status_types_fk) references course_participation_status_type(id), named course_participation_status_type_course_participation_statuc
+foreign key (user_transitions_fk) references course_participation_status_type(id), named course_participation_status_type_user_transitions_fkc
+
+== table course_renewal
+column preceding_courses_fk: bigint not null
+column renewals_fk: bigint not null
+primary key (renewals_fk, preceding_courses_fk), named course_renewal_pkey
+foreign key (preceding_courses_fk) references course(id), named course_preceding_courses_fkc
+foreign key (renewals_fk) references course(id), named course_renewals_fkc
+
+== table criteria
+column category: character varying(1024)
+column comment: text
+column deferred_delete: boolean not null
+column deferred_delete_reason: text
+column id: bigint not null
+column label: character varying(1024) not null
+column load_by_default: boolean not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column module: character varying(1024) not null
+column version: bigint not null
+primary key (id), named criteria_pkey
+foreign key (modified_user_fk) references users(id), named criteria_modified_user_fkc
+
+== table criterion
+column boolean_value: boolean
+column criteria_fk: bigint not null
+column date_value: date
+column float_value: double precision
+column id: bigint not null
+column long_value: bigint
+column module: character varying(1024)
+column position: bigint not null
+column property_name_l10n_key: character varying(1024)
+column restriction: character varying(1024)
+column string_value: character varying(1024)
+column tie: character varying(1024)
+column time_value: time without time zone
+column timestamp_value: timestamp without time zone
+primary key (id), named criterion_pkey
+foreign key (criteria_fk) references criteria(id), named criterion_criteria_fkc
+
+== table criterion_property
+column complete_method_name: character varying(1024)
+column converter: character varying(1024)
+column entity_name: character varying(1024)
+column filter_items_method_name: character varying(1024)
+column get_name_method_name: character varying(1024)
+column get_value_method_name: character varying(1024)
+column id: bigint not null
+column module: character varying(1024) not null
+column name_l10n_key: character varying(1024) not null
+column picker: character varying(1024)
+column property: character varying(1024) not null
+column restriction_argument1: character varying(1024)
+column restriction_argument2: character varying(1024)
+column selection_set_service_method_name: character varying(1024)
+column value_type: character varying(1024) not null
+primary key (id), named criterion_property_pkey
+unique (name_l10n_key), named criterion_property_name_l10n_key_key
+
+== table criterion_restriction
+column id: bigint not null
+column name_l10n_key: character varying(1024) not null
+column restriction: character varying(1024) not null
+primary key (id), named criterion_restriction_pkey
+unique (name_l10n_key), named criterion_restriction_name_l10n_key_key
+unique (restriction), named criterion_restriction_restriction_key
+
+== table criterion_tie
+column id: bigint not null
+column name_l10n_key: character varying(1024) not null
+column tie: character varying(1024) not null
+primary key (id), named criterion_tie_pkey
+unique (name_l10n_key), named criterion_tie_name_l10n_key_key
+unique (tie), named criterion_tie_tie_key
+
+== table cv_position
+column comment: text
+column id: bigint not null
+column institution_fk: bigint
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column section_fk: bigint not null
+column show_comment_cv: boolean not null
+column show_cv: boolean not null
+column staff_fk: bigint not null
+column start: date
+column stop: date
+column title: character varying(1024) not null
+column version: bigint not null
+primary key (id), named cv_position_pkey
+foreign key (institution_fk) references staff(id), named cv_position_institution_fkc
+foreign key (modified_user_fk) references users(id), named cv_position_modified_user_fkc
+foreign key (section_fk) references cv_section(id), named cv_position_section_fkc
+foreign key (staff_fk) references staff(id), named cv_position_staff_fkc
+
+== table cv_section
+column description_l10n_key: character varying(1024)
+column id: bigint not null
+column name_l10n_key: character varying(1024) not null
+column position: bigint not null
+column show_cv_preset: boolean not null
+column title_preset_l10n_key: character varying(1024) not null
+column visible: boolean not null
+primary key (id), named cv_section_pkey
+unique (name_l10n_key), named cv_section_name_l10n_key_key
+unique (position), named cv_section_position_key
+
+== table data_table_column
+column column_name: character varying(1024) not null
+column id: bigint not null
+column table_name: character varying(1024) not null
+column user_fk: bigint not null
+column visible: boolean not null
+primary key (id), named data_table_column_pkey
+foreign key (user_fk) references users(id), named data_table_column_user_fkc
+
+== table department
+column crypto_version: bigint not null
+column department_password_hash: bytea
+column department_password_salt: bytea not null
+column encrypted_key: bytea not null
+column id: bigint not null
+column key_iv: bytea not null
+column key_salt: bytea not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint
+column name_l10n_key: character varying(1024) not null
+column version: bigint not null
+column visible: boolean not null
+primary key (id), named department_pkey
+unique (department_password_hash), named department_department_password_hash_key
+unique (department_password_salt), named department_department_password_salt_key
+unique (encrypted_key), named department_encrypted_key_key
+unique (key_iv), named department_key_iv_key
+unique (key_salt), named department_key_salt_key
+unique (name_l10n_key), named department_name_l10n_key_key
+foreign key (modified_user_fk) references users(id), named department_modified_user_fkc
+
+== table diagnosis
+column code_fk: bigint not null
+column comment_hash: bytea
+column comment_iv: bytea not null
+column encrypted_comment: bytea not null
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column proband_fk: bigint not null
+column start: timestamp without time zone
+column stop: timestamp without time zone
+column version: bigint not null
+primary key (id), named diagnosis_pkey
+unique (comment_iv), named diagnosis_comment_iv_key
+unique (encrypted_comment), named diagnosis_encrypted_comment_key
+foreign key (code_fk) references alpha_id(id), named diagnosis_code_fkc
+foreign key (modified_user_fk) references users(id), named diagnosis_modified_user_fkc
+foreign key (proband_fk) references proband(id), named diagnosis_proband_fkc
+
+== table duty_roster_turn
+column calendar: character varying(1024)
+column comment: text
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column self_allocatable: boolean not null
+column staff_fk: bigint
+column start: timestamp without time zone not null
+column stop: timestamp without time zone not null
+column title: character varying(1024)
+column trial_fk: bigint
+column version: bigint not null
+column visit_schedule_item_fk: bigint
+primary key (id), named duty_roster_turn_pkey
+foreign key (modified_user_fk) references users(id), named duty_roster_turn_modified_user_fkc
+foreign key (staff_fk) references staff(id), named duty_roster_turn_staff_fkc
+foreign key (trial_fk) references trial(id), named duty_roster_turn_trial_fkc
+foreign key (visit_schedule_item_fk) references visit_schedule_item(id), named duty_roster_turn_visit_schedule_item_fkc
+
+== table ecrf
+column active: boolean not null
+column charge: double precision not null
+column deferred_delete: boolean not null
+column deferred_delete_reason: text
+column description: text
+column disabled: boolean not null
+column enable_browser_field_calculation: boolean not null
+column external_id: character varying(1024)
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column name: character varying(1024) not null
+column proband_list_status_fk: bigint
+column repeatable: boolean not null
+column revision: character varying(1024)
+column title: text not null
+column trial_fk: bigint not null
+column version: bigint not null
+primary key (id), named ecrf_pkey
+foreign key (modified_user_fk) references users(id), named ecrf_modified_user_fkc
+foreign key (proband_list_status_fk) references proband_list_status_type(id), named ecrf_proband_list_status_fkc
+foreign key (trial_fk) references trial(id), named ecrf_trial_fkc
+
+== table ecrf_chart
+column definition: text not null
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column position: bigint not null
+column title: character varying(1024) not null
+column trial_fk: bigint not null
+column type: character varying(1024) not null
+column version: bigint not null
+primary key (id), named ecrf_chart_pkey
+foreign key (modified_user_fk) references users(id), named ecrf_chart_modified_user_fkc
+foreign key (trial_fk) references trial(id), named ecrf_chart_trial_fkc
+
+== table ecrf_field
+column audit_trail: boolean not null
+column comment_l10n_key: text
+column deferred_delete: boolean not null
+column deferred_delete_reason: text
+column disabled: boolean not null
+column ecrf_fk: bigint not null
+column external_id: character varying(1024)
+column field_fk: bigint not null
+column id: bigint not null
+column js_output_expression: text
+column js_value_expression: text
+column js_variable_name: character varying(1024)
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column notify: boolean not null
+column optional: boolean not null
+column position: bigint not null
+column reason_for_change_required: boolean not null
+column ref: character varying(1024) not null
+column section: character varying(1024)
+column series: boolean not null
+column title_l10n_key: character varying(1024)
+column trial_fk: bigint not null
+column version: bigint not null
+primary key (id), named ecrf_field_pkey
+foreign key (ecrf_fk) references ecrf(id), named ecrf_field_ecrf_fkc
+foreign key (field_fk) references input_field(id), named ecrf_field_field_fkc
+foreign key (modified_user_fk) references users(id), named ecrf_field_modified_user_fkc
+foreign key (trial_fk) references trial(id), named ecrf_field_trial_fkc
+
+== table ecrf_field_status_entry
+column comment: text
+column ecrf_field_fk: bigint not null
+column id: bigint not null
+column index: bigint
+column list_entry_fk: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column queue: character varying(1024) not null
+column repeat_index: bigint
+column status_fk: bigint not null
+column version: bigint not null
+column visit_fk: bigint
+primary key (id), named ecrf_field_status_entry_pkey
+foreign key (ecrf_field_fk) references ecrf_field(id), named ecrf_field_status_entry_ecrf_field_fkc
+foreign key (list_entry_fk) references proband_list_entry(id), named ecrf_field_status_entry_list_entry_fkc
+foreign key (modified_user_fk) references users(id), named ecrf_field_status_entry_modified_user_fkc
+foreign key (status_fk) references ecrf_field_status_type(id), named ecrf_field_status_entry_status_fkc
+foreign key (visit_fk) references visit(id), named ecrf_field_status_entry_visit_fkc
+
+== table ecrf_field_status_transition
+column e_c_r_f_field_status_types_fk: bigint not null
+column transitions_fk: bigint not null
+foreign key (e_c_r_f_field_status_types_fk) references ecrf_field_status_type(id), named ecrf_field_status_type_e_c_r_f_field_status_types_fkc
+foreign key (transitions_fk) references ecrf_field_status_type(id), named ecrf_field_status_type_transitions_fkc
+
+== table ecrf_field_status_type
+column color: character varying(1024) not null
+column comment_required: boolean not null
+column id: bigint not null
+column initial: boolean not null
+column name_l10n_key: character varying(1024) not null
+column proposed: boolean not null
+column queue: character varying(1024) not null
+column resolved: boolean not null
+column unlock_value: boolean not null
+column updated: boolean not null
+column validation_error: boolean not null
+column validation_failed: boolean not null
+column validation_success: boolean not null
+primary key (id), named ecrf_field_status_type_pkey
+unique (name_l10n_key), named ecrf_field_status_type_name_l10n_key_key
+
+== table ecrf_field_value
+column change_comment: text
+column ecrf_field_fk: bigint not null
+column id: bigint not null
+column index: bigint
+column list_entry_fk: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column reason_for_change: text
+column repeat_index: bigint
+column value_fk: bigint not null
+column version: bigint not null
+column visit_fk: bigint
+primary key (id), named ecrf_field_value_pkey
+unique (value_fk), named ecrf_field_value_value_fk_key
+foreign key (ecrf_field_fk) references ecrf_field(id), named ecrf_field_value_ecrf_field_fkc
+foreign key (list_entry_fk) references proband_list_entry(id), named ecrf_field_value_list_entry_fkc
+foreign key (modified_user_fk) references users(id), named ecrf_field_value_modified_user_fkc
+foreign key (value_fk) references input_field_value(id), named ecrf_field_value_value_fkc
+foreign key (visit_fk) references visit(id), named ecrf_field_value_visit_fkc
+
+== table ecrf_group
+column ecrfs_fk: bigint not null
+column groups_fk: bigint not null
+foreign key (ecrfs_fk) references ecrf(id), named proband_group_ecrfs_fkc
+foreign key (groups_fk) references proband_group(id), named ecrf_groups_fkc
+
+== table ecrf_status_action
+column action: character varying(1024) not null
+column id: bigint not null
+primary key (id), named ecrf_status_action_pkey
+unique (action), named ecrf_status_action_action_key
+
+== table ecrf_status_entry
+column ecrf_fk: bigint not null
+column id: bigint not null
+column list_entry_fk: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column repeat_index: bigint
+column status_fk: bigint not null
+column validation_response_msg: character varying(1024)
+column validation_status: character varying(1024) not null
+column validation_timestamp: timestamp without time zone
+column version: bigint not null
+column visit_fk: bigint
+primary key (id), named ecrf_status_entry_pkey
+foreign key (ecrf_fk) references ecrf(id), named ecrf_status_entry_ecrf_fkc
+foreign key (list_entry_fk) references proband_list_entry(id), named ecrf_status_entry_list_entry_fkc
+foreign key (modified_user_fk) references users(id), named ecrf_status_entry_modified_user_fkc
+foreign key (status_fk) references ecrf_status_type(id), named ecrf_status_entry_status_fkc
+foreign key (visit_fk) references visit(id), named ecrf_status_entry_visit_fkc
+
+== table ecrf_status_transition
+column e_c_r_f_status_types_fk: bigint not null
+column transitions_fk: bigint not null
+foreign key (e_c_r_f_status_types_fk) references ecrf_status_type(id), named ecrf_status_type_e_c_r_f_status_types_fkc
+foreign key (transitions_fk) references ecrf_status_type(id), named ecrf_status_type_transitions_fkc
+
+== table ecrf_status_type
+column apply_ecrf_proband_list_status: boolean not null
+column audit_trail: boolean not null
+column color: character varying(1024) not null
+column done: boolean not null
+column field_status_lockdown: boolean not null
+column id: bigint not null
+column initial: boolean not null
+column name_l10n_key: character varying(1024) not null
+column node_style_class: character varying(1024)
+column reason_for_change_required: boolean not null
+column review: boolean not null
+column validated: boolean not null
+column value_lockdown: boolean not null
+column verified: boolean not null
+primary key (id), named ecrf_status_type_pkey
+unique (name_l10n_key), named ecrf_status_type_name_l10n_key_key
+
+== table ecrf_status_type_action
+column actions_fk: bigint not null
+column e_c_r_f_status_types_fk: bigint not null
+foreign key (actions_fk) references ecrf_status_action(id), named ecrf_status_type_actions_fkc
+foreign key (e_c_r_f_status_types_fk) references ecrf_status_type(id), named ecrf_status_action_e_c_r_f_status_types_fkc
+
+== table ecrf_visit
+column ecrfs_fk: bigint not null
+column visits_fk: bigint not null
+foreign key (ecrfs_fk) references ecrf(id), named visit_ecrfs_fkc
+foreign key (visits_fk) references visit(id), named ecrf_visits_fkc
+
+== table error
+column arguments: text
+column id: bigint not null
+column message: character varying(1024)
+column method: character varying(1024)
+column stack_trace: text
+column timestamp: timestamp without time zone not null
+column type: character varying(1024)
+column username: character varying(1024)
+primary key (id), named error_pkey
+
+== table file
+column active: boolean not null
+column all_departments: boolean not null
+column comment: text
+column comment_hash: bytea
+column comment_iv: bytea
+column content_type_fk: bigint not null
+column course_fk: bigint
+column data: bytea
+column data_iv: bytea
+column department_fk: bigint
+column encrypted_comment: bytea
+column encrypted_file_name: bytea
+column encrypted_title: bytea
+column external_file: boolean not null
+column external_file_name: character varying(1024)
+column file_name: character varying(1024)
+column file_name_hash: bytea
+column file_name_iv: bytea
+column id: bigint not null
+column inventory_fk: bigint
+column logical_path: character varying(1024) not null
+column mass_mail_fk: bigint
+column md5: character varying(1024) not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column module: character varying(1024) not null
+column proband_fk: bigint
+column public_file: boolean not null
+column size: bigint not null
+column staff_fk: bigint
+column title: character varying(1024)
+column title_hash: bytea
+column title_iv: bytea
+column trial_fk: bigint
+column version: bigint not null
+primary key (id), named file_pkey
+foreign key (content_type_fk) references mime_type(id), named file_content_type_fkc
+foreign key (course_fk) references course(id), named file_course_fkc
+foreign key (department_fk) references department(id), named file_department_fkc
+foreign key (inventory_fk) references inventory(id), named file_inventory_fkc
+foreign key (mass_mail_fk) references mass_mail(id), named file_mass_mail_fkc
+foreign key (modified_user_fk) references users(id), named file_modified_user_fkc
+foreign key (proband_fk) references proband(id), named file_proband_fkc
+foreign key (staff_fk) references staff(id), named file_staff_fkc
+foreign key (trial_fk) references trial(id), named file_trial_fkc
+
+== table file_department
+column departments_fk: bigint not null
+column files_fk: bigint not null
+foreign key (departments_fk) references department(id), named file_departments_fkc
+foreign key (files_fk) references file(id), named department_files_fkc
+
+== table file_folder_preset
+column id: bigint not null
+column logical_path: character varying(1024) not null
+column module: character varying(1024) not null
+primary key (id), named file_folder_preset_pkey
+
+== table holiday
+column active: boolean not null
+column base: character varying(1024) not null
+column day: integer
+column holiday: boolean not null
+column id: bigint not null
+column month: integer
+column n: integer
+column name_l10n_key: character varying(1024) not null
+column offset_days: bigint not null
+column weekday: character varying(1024)
+primary key (id), named holiday_pkey
+unique (name_l10n_key), named holiday_name_l10n_key_key
+
+== table hyperlink
+column active: boolean not null
+column all_departments: boolean not null
+column category_fk: bigint not null
+column course_fk: bigint
+column id: bigint not null
+column inventory_fk: bigint
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column staff_fk: bigint
+column title: character varying(1024) not null
+column trial_fk: bigint
+column url: character varying(1024) not null
+column version: bigint not null
+primary key (id), named hyperlink_pkey
+foreign key (category_fk) references hyperlink_category(id), named hyperlink_category_fkc
+foreign key (course_fk) references course(id), named hyperlink_course_fkc
+foreign key (inventory_fk) references inventory(id), named hyperlink_inventory_fkc
+foreign key (modified_user_fk) references users(id), named hyperlink_modified_user_fkc
+foreign key (staff_fk) references staff(id), named hyperlink_staff_fkc
+foreign key (trial_fk) references trial(id), named hyperlink_trial_fkc
+
+== table hyperlink_category
+column id: bigint not null
+column module: character varying(1024) not null
+column name_l10n_key: character varying(1024) not null
+column title_preset_l10n_key: character varying(1024) not null
+column visible: boolean not null
+primary key (id), named hyperlink_category_pkey
+
+== table hyperlink_department
+column departments_fk: bigint not null
+column hyperlinks_fk: bigint not null
+foreign key (departments_fk) references department(id), named hyperlink_departments_fkc
+foreign key (hyperlinks_fk) references hyperlink(id), named department_hyperlinks_fkc
+
+== table icd_syst
+column chapter_code: character varying(1024) not null
+column chapter_preferred_rubric_label: character varying(1024) not null
+column hash: bigint not null
+column id: bigint not null
+column revision: character varying(1024)
+primary key (id), named icd_syst_pkey
+unique (hash), named icd_syst_hash_key
+
+== table icd_syst_block
+column code: character varying(1024) not null
+column icd_syst_fk: bigint
+column id: bigint not null
+column last: boolean not null
+column level: integer not null
+column preferred_rubric_label: character varying(1024) not null
+primary key (id), named icd_syst_block_pkey
+foreign key (icd_syst_fk) references icd_syst(id), named icd_syst_block_icd_syst_fkc
+
+== table icd_syst_category
+column code: character varying(1024) not null
+column icd_syst_fk: bigint
+column id: bigint not null
+column last: boolean not null
+column level: integer not null
+column preferred_rubric_label: character varying(1024) not null
+primary key (id), named icd_syst_category_pkey
+foreign key (icd_syst_fk) references icd_syst(id), named icd_syst_category_icd_syst_fkc
+
+== table icd_syst_modifier
+column icd_syst_category_fk: bigint
+column id: bigint not null
+column level: integer not null
+column preferred_rubric_label: character varying(1024) not null
+column suffix: character varying(1024) not null
+primary key (id), named icd_syst_modifier_pkey
+foreign key (icd_syst_category_fk) references icd_syst_category(id), named icd_syst_modifier_icd_syst_category_fkc
+
+== table input_field
+column boolean_preset: boolean
+column bottom_comment_l10n_key: text
+column category: character varying(1024)
+column content_type_fk: bigint
+column data: bytea
+column date_preset: date
+column deferred_delete: boolean not null
+column deferred_delete_reason: text
+column external_id: character varying(1024)
+column field_type: character varying(1024) not null
+column file_name: character varying(1024)
+column file_size: bigint
+column float_lower_limit: double precision
+column float_precision: integer
+column float_preset: double precision
+column float_upper_limit: double precision
+column height: bigint
+column id: bigint not null
+column learn: boolean
+column localized: boolean not null
+column long_lower_limit: bigint
+column long_preset: bigint
+column long_upper_limit: bigint
+column matrix_transposed: boolean
+column max_date: date
+column max_selections: integer
+column max_time: time without time zone
+column max_timestamp: timestamp without time zone
+column min_date: date
+column min_selections: integer
+column min_time: time without time zone
+column min_timestamp: timestamp without time zone
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column name_l10n_key: character varying(1024) not null
+column photo: boolean
+column reg_exp: character varying(1024)
+column strict: boolean
+column text_preset_l10n_key: text
+column time_preset: time without time zone
+column timestamp_preset: timestamp without time zone
+column title_l10n_key: character varying(1024)
+column top_comment_l10n_key: text
+column user_time_zone: boolean not null
+column validation_error_msg_l10n_key: character varying(1024)
+column version: bigint not null
+column width: bigint
+primary key (id), named input_field_pkey
+unique (name_l10n_key), named input_field_name_l10n_key_key
+foreign key (content_type_fk) references mime_type(id), named input_field_content_type_fkc
+foreign key (modified_user_fk) references users(id), named input_field_modified_user_fkc
+
+== table input_field_allowed_mime_type
+column allowed_mime_types_fk: bigint not null
+column input_fields_fk: bigint not null
+foreign key (allowed_mime_types_fk) references mime_type(id), named input_field_allowed_mime_types_fkc
+foreign key (input_fields_fk) references input_field(id), named mime_type_input_fields_fkc
+
+== table input_field_selection_set_value
+column column_l10n_key: character varying(1024)
+column deferred_delete: boolean not null
+column deferred_delete_reason: text
+column field_fk: bigint not null
+column id: bigint not null
+column ink_region: bytea
+column localized: boolean not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column name_l10n_key: character varying(1024) not null
+column preset: boolean not null
+column row_l10n_key: character varying(1024)
+column strokes_id: character varying(1024)
+column value: character varying(1024) not null
+column version: bigint not null
+primary key (id), named input_field_selection_set_value_pkey
+foreign key (field_fk) references input_field(id), named input_field_selection_set_value_field_fkc
+foreign key (modified_user_fk) references users(id), named input_field_selection_set_value_modified_user_fkc
+
+== table input_field_unit
+column deferred_delete: boolean not null
+column deferred_delete_reason: text
+column field_fk: bigint not null
+column float_lower_limit: double precision
+column float_upper_limit: double precision
+column id: bigint not null
+column localized: boolean not null
+column long_lower_limit: bigint
+column long_upper_limit: bigint
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column name_l10n_key: character varying(1024) not null
+column position: bigint not null
+column preset: boolean not null
+column validation_error_msg_l10n_key: character varying(1024)
+column value: character varying(1024) not null
+column version: bigint not null
+primary key (id), named input_field_unit_pkey
+foreign key (field_fk) references input_field(id), named input_field_unit_field_fkc
+foreign key (modified_user_fk) references users(id), named input_field_unit_modified_user_fkc
+
+== table input_field_value
+column boolean_value: boolean
+column date_value: date
+column file_value_fk: bigint
+column float_value: double precision
+column id: bigint not null
+column ink_value: bytea
+column long_value: bigint
+column string_value: text
+column time_value: time without time zone
+column timestamp_value: timestamp without time zone
+column truncated_string_value: character varying(1024)
+column unit_fk: bigint
+primary key (id), named input_field_value_pkey
+foreign key (file_value_fk) references file(id), named input_field_value_file_value_fkc
+foreign key (unit_fk) references input_field_unit(id), named input_field_value_unit_fkc
+
+== table input_field_value_selection
+column input_field_values_fk: bigint not null
+column selection_values_fk: bigint not null
+foreign key (input_field_values_fk) references input_field_value(id), named input_field_selection_set_value_input_field_values_fkc
+foreign key (selection_values_fk) references input_field_selection_set_value(id), named input_field_value_selection_values_fkc
+
+== table inquiry
+column active: boolean not null
+column active_signup: boolean not null
+column category: character varying(1024)
+column comment_l10n_key: text
+column deferred_delete: boolean not null
+column deferred_delete_reason: text
+column disabled: boolean not null
+column excel_date: boolean not null
+column excel_value: boolean not null
+column external_id: character varying(1024)
+column field_fk: bigint not null
+column id: bigint not null
+column js_output_expression: text
+column js_value_expression: text
+column js_variable_name: character varying(1024)
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column optional: boolean not null
+column position: bigint not null
+column ref: character varying(1024) not null
+column title_l10n_key: character varying(1024)
+column trial_fk: bigint not null
+column version: bigint not null
+primary key (id), named inquiry_pkey
+foreign key (field_fk) references input_field(id), named inquiry_field_fkc
+foreign key (modified_user_fk) references users(id), named inquiry_modified_user_fkc
+foreign key (trial_fk) references trial(id), named inquiry_trial_fkc
+
+== table inquiry_value
+column id: bigint not null
+column inquiry_fk: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column proband_fk: bigint not null
+column value_fk: bigint not null
+column version: bigint not null
+column visit_fk: bigint
+primary key (id), named inquiry_value_pkey
+unique (value_fk), named inquiry_value_value_fk_key
+foreign key (inquiry_fk) references inquiry(id), named inquiry_value_inquiry_fkc
+foreign key (modified_user_fk) references users(id), named inquiry_value_modified_user_fkc
+foreign key (proband_fk) references proband(id), named inquiry_value_proband_fkc
+foreign key (value_fk) references input_field_value(id), named inquiry_value_value_fkc
+foreign key (visit_fk) references visit(id), named inquiry_value_visit_fkc
+
+== table inquiry_visit
+column inquiries_fk: bigint not null
+column visits_fk: bigint not null
+foreign key (inquiries_fk) references inquiry(id), named visit_inquiries_fkc
+foreign key (visits_fk) references visit(id), named inquiry_visits_fkc
+
+== table inventory
+column bookable: boolean not null
+column category_fk: bigint not null
+column deferred_delete: boolean not null
+column deferred_delete_reason: text
+column department_fk: bigint not null
+column id: bigint not null
+column max_overlapping_bookings: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column name: character varying(1024) not null
+column owner_fk: bigint
+column parent_fk: bigint
+column pieces: bigint not null
+column version: bigint not null
+primary key (id), named inventory_pkey
+foreign key (category_fk) references inventory_category(id), named inventory_category_fkc
+foreign key (department_fk) references department(id), named inventory_department_fkc
+foreign key (modified_user_fk) references users(id), named inventory_modified_user_fkc
+foreign key (owner_fk) references staff(id), named inventory_owner_fkc
+foreign key (parent_fk) references inventory(id), named inventory_parent_fkc
+
+== table inventory_booking
+column calendar: character varying(1024)
+column comment: text
+column course_fk: bigint
+column id: bigint not null
+column inventory_fk: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column on_behalf_of_fk: bigint not null
+column proband_fk: bigint
+column start: timestamp without time zone not null
+column stop: timestamp without time zone not null
+column trial_fk: bigint
+column version: bigint not null
+primary key (id), named inventory_booking_pkey
+foreign key (course_fk) references course(id), named inventory_booking_course_fkc
+foreign key (inventory_fk) references inventory(id), named inventory_booking_inventory_fkc
+foreign key (modified_user_fk) references users(id), named inventory_booking_modified_user_fkc
+foreign key (on_behalf_of_fk) references staff(id), named inventory_booking_on_behalf_of_fkc
+foreign key (proband_fk) references proband(id), named inventory_booking_proband_fkc
+foreign key (trial_fk) references trial(id), named inventory_booking_trial_fkc
+
+== table inventory_category
+column color: character varying(1024) not null
+column id: bigint not null
+column name_l10n_key: character varying(1024) not null
+column node_style_class: character varying(1024)
+column relevant_for_course_appointments: boolean not null
+column relevant_for_proband_appointments: boolean not null
+column relevant_for_trial_appointments: boolean not null
+column visible: boolean not null
+primary key (id), named inventory_category_pkey
+unique (name_l10n_key), named inventory_category_name_l10n_key_key
+
+== table inventory_status_entry
+column addressee_fk: bigint
+column comment: text
+column id: bigint not null
+column inventory_fk: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column originator_fk: bigint
+column start: timestamp without time zone not null
+column stop: timestamp without time zone
+column type_fk: bigint not null
+column version: bigint not null
+primary key (id), named inventory_status_entry_pkey
+foreign key (addressee_fk) references staff(id), named inventory_status_entry_addressee_fkc
+foreign key (inventory_fk) references inventory(id), named inventory_status_entry_inventory_fkc
+foreign key (modified_user_fk) references users(id), named inventory_status_entry_modified_user_fkc
+foreign key (originator_fk) references staff(id), named inventory_status_entry_originator_fkc
+foreign key (type_fk) references inventory_status_type(id), named inventory_status_entry_type_fkc
+
+== table inventory_status_type
+column addressee_required: boolean not null
+column hide_availability: boolean not null
+column id: bigint not null
+column inventory_active: boolean not null
+column name_l10n_key: character varying(1024) not null
+column originator_required: boolean not null
+column visible: boolean not null
+primary key (id), named inventory_status_type_pkey
+unique (name_l10n_key), named inventory_status_type_name_l10n_key_key
+
+== table inventory_tag
+column excel: boolean not null
+column id: bigint not null
+column max_occurrence: integer
+column mismatch_msg_l10n_key: character varying(1024)
+column name_l10n_key: character varying(1024) not null
+column reg_exp: character varying(1024)
+column visible: boolean not null
+primary key (id), named inventory_tag_pkey
+unique (name_l10n_key), named inventory_tag_name_l10n_key_key
+
+== table inventory_tag_value
+column id: bigint not null
+column inventory_fk: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column tag_fk: bigint not null
+column value: character varying(1024) not null
+column version: bigint not null
+primary key (id), named inventory_tag_value_pkey
+foreign key (inventory_fk) references inventory(id), named inventory_tag_value_inventory_fkc
+foreign key (modified_user_fk) references users(id), named inventory_tag_value_modified_user_fkc
+foreign key (tag_fk) references inventory_tag(id), named inventory_tag_value_tag_fkc
+
+== table job
+column content_type_fk: bigint
+column criteria_fk: bigint
+column data: bytea
+column data_iv: bytea
+column department_fk: bigint
+column email_recipients: character varying(1024)
+column encrypted_file: boolean not null
+column encrypted_file_name: bytea
+column file_name: character varying(1024)
+column file_name_hash: bytea
+column file_name_iv: bytea
+column file_size: bigint
+column id: bigint not null
+column input_field_fk: bigint
+column job_output: text
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column proband_fk: bigint
+column progress: bigint
+column progress_max: bigint
+column status: character varying(1024) not null
+column trial_fk: bigint
+column type_fk: bigint not null
+column version: bigint not null
+primary key (id), named job_pkey
+foreign key (content_type_fk) references mime_type(id), named job_content_type_fkc
+foreign key (criteria_fk) references criteria(id), named job_criteria_fkc
+foreign key (department_fk) references department(id), named job_department_fkc
+foreign key (input_field_fk) references input_field(id), named job_input_field_fkc
+foreign key (modified_user_fk) references users(id), named job_modified_user_fkc
+foreign key (proband_fk) references proband(id), named job_proband_fkc
+foreign key (trial_fk) references trial(id), named job_trial_fkc
+foreign key (type_fk) references job_type(id), named job_type_fkc
+
+== table job_type
+column category: character varying(1024)
+column command_format: character varying(1024) not null
+column daily: boolean not null
+column description_l10n_key: character varying(1024) not null
+column email_recipients: boolean not null
+column encrypt_file: boolean not null
+column frequent: boolean not null
+column id: bigint not null
+column input_file: boolean not null
+column module: character varying(1024) not null
+column monthly: boolean not null
+column name_l10n_key: character varying(1024) not null
+column output_file: boolean not null
+column trial_fk: bigint
+column visible: boolean not null
+column weekly: boolean not null
+primary key (id), named job_type_pkey
+foreign key (trial_fk) references trial(id), named job_type_trial_fkc
+
+== table journal_category
+column color: character varying(1024) not null
+column id: bigint not null
+column module: character varying(1024) not null
+column name_l10n_key: character varying(1024) not null
+column node_style_class: character varying(1024)
+column preset: boolean not null
+column title_preset_l10n_key: character varying(1024) not null
+column visible: boolean not null
+primary key (id), named journal_category_pkey
+
+== table journal_entry
+column category_fk: bigint
+column comment: text
+column comment_hash: bytea
+column comment_iv: bytea
+column course_fk: bigint
+column criteria_fk: bigint
+column department_fk: bigint
+column encrypted_comment: bytea
+column encrypted_title: bytea
+column id: bigint not null
+column input_field_fk: bigint
+column inventory_fk: bigint
+column mass_mail_fk: bigint
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint
+column proband_fk: bigint
+column real_timestamp: timestamp without time zone not null
+column staff_fk: bigint
+column system_message: boolean not null
+column system_message_code: character varying(1024)
+column system_message_module: character varying(1024)
+column title: character varying(1024)
+column title_hash: bytea
+column title_iv: bytea
+column trial_fk: bigint
+column user_fk: bigint
+column version: bigint not null
+primary key (id), named journal_entry_pkey
+foreign key (category_fk) references journal_category(id), named journal_entry_category_fkc
+foreign key (course_fk) references course(id), named journal_entry_course_fkc
+foreign key (criteria_fk) references criteria(id), named journal_entry_criteria_fkc
+foreign key (department_fk) references department(id), named journal_entry_department_fkc
+foreign key (input_field_fk) references input_field(id), named journal_entry_input_field_fkc
+foreign key (inventory_fk) references inventory(id), named journal_entry_inventory_fkc
+foreign key (mass_mail_fk) references mass_mail(id), named journal_entry_mass_mail_fkc
+foreign key (modified_user_fk) references users(id), named journal_entry_modified_user_fkc
+foreign key (proband_fk) references proband(id), named journal_entry_proband_fkc
+foreign key (staff_fk) references staff(id), named journal_entry_staff_fkc
+foreign key (trial_fk) references trial(id), named journal_entry_trial_fkc
+foreign key (user_fk) references users(id), named journal_entry_user_fkc
+
+== table key_pair
+column algorithm: character varying(1024) not null
+column created_timestamp: timestamp without time zone
+column crypto_version: bigint not null
+column encrypted_private_key: bytea
+column id: bigint not null
+column owner_fk: bigint not null
+column private_key_iv: bytea
+column private_key_salt: bytea
+column public_key: bytea not null
+column user_seal: bytea
+primary key (id), named key_pair_pkey
+unique (encrypted_private_key), named key_pair_encrypted_private_key_key
+unique (private_key_iv), named key_pair_private_key_iv_key
+unique (private_key_salt), named key_pair_private_key_salt_key
+unique (public_key), named key_pair_public_key_key
+foreign key (owner_fk) references users(id), named key_pair_owner_fkc
+
+== table lecturer
+column competence_fk: bigint not null
+column course_fk: bigint not null
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column staff_fk: bigint not null
+column version: bigint not null
+primary key (id), named lecturer_pkey
+foreign key (competence_fk) references lecturer_competence(id), named lecturer_competence_fkc
+foreign key (course_fk) references course(id), named lecturer_course_fkc
+foreign key (modified_user_fk) references users(id), named lecturer_modified_user_fkc
+foreign key (staff_fk) references staff(id), named lecturer_staff_fkc
+
+== table lecturer_competence
+column id: bigint not null
+column max_occurrence: integer
+column name_l10n_key: character varying(1024) not null
+column visible: boolean not null
+primary key (id), named lecturer_competence_pkey
+unique (name_l10n_key), named lecturer_competence_name_l10n_key_key
+
+== table maintenance_schedule_item
+column active: boolean not null
+column charge: double precision not null
+column comment: text
+column company_contact_fk: bigint
+column date: date not null
+column dismissed: boolean not null
+column dismissed_timestamp: timestamp without time zone not null
+column id: bigint not null
+column inventory_fk: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column notify: boolean not null
+column recurrence_period: character varying(1024)
+column recurrence_period_days: bigint
+column recurring: boolean not null
+column reminder_period: character varying(1024) not null
+column reminder_period_days: bigint
+column responsible_person_fk: bigint
+column responsible_person_proxy_fk: bigint
+column title: character varying(1024) not null
+column type_fk: bigint not null
+column version: bigint not null
+primary key (id), named maintenance_schedule_item_pkey
+foreign key (company_contact_fk) references staff(id), named maintenance_schedule_item_company_contact_fkc
+foreign key (inventory_fk) references inventory(id), named maintenance_schedule_item_inventory_fkc
+foreign key (modified_user_fk) references users(id), named maintenance_schedule_item_modified_user_fkc
+foreign key (responsible_person_fk) references staff(id), named maintenance_schedule_item_responsible_person_fkc
+foreign key (responsible_person_proxy_fk) references staff(id), named maintenance_schedule_item_responsible_person_proxy_fkc
+foreign key (type_fk) references maintenance_type(id), named maintenance_schedule_item_type_fkc
+
+== table maintenance_type
+column id: bigint not null
+column name_l10n_key: character varying(1024) not null
+column title_preset_l10n_key: character varying(1024) not null
+column visible: boolean not null
+primary key (id), named maintenance_type_pkey
+unique (name_l10n_key), named maintenance_type_name_l10n_key_key
+
+== table mass_mail
+column attach_ecrfs: boolean not null
+column attach_ecrfs_optional: boolean not null
+column attach_inquiries: boolean not null
+column attach_inquiries_optional: boolean not null
+column attach_mass_mail_files: boolean not null
+column attach_mass_mail_files_optional: boolean not null
+column attach_proband_files: boolean not null
+column attach_proband_files_optional: boolean not null
+column attach_proband_letter: boolean not null
+column attach_proband_letter_optional: boolean not null
+column attach_proband_list_entry_tags: boolean not null
+column attach_proband_list_entry_tags_optional: boolean not null
+column attach_reimbursements_pdf: boolean not null
+column attach_reimbursements_pdf_optional: boolean not null
+column attach_trial_files: boolean not null
+column attach_trial_files_optional: boolean not null
+column attach_visit_plans: boolean not null
+column attach_visit_plans_optional: boolean not null
+column bcc: character varying(1024)
+column cc: character varying(1024)
+column deferred_delete: boolean not null
+column deferred_delete_reason: text
+column department_fk: bigint not null
+column description: text
+column ecrf_status_resend: boolean not null
+column female_salutation: character varying(1024)
+column from_address: character varying(1024) not null
+column from_name: character varying(1024)
+column html: boolean not null
+column id: bigint not null
+column locale: character varying(1024) not null
+column lock_after_sending: boolean not null
+column male_salutation: character varying(1024)
+column mass_mail_files_logical_path: character varying(1024)
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column name: character varying(1024) not null
+column other_to: character varying(1024)
+column phone_to_email_format: character varying(1024)
+column physician_to: boolean not null
+column proband_files_logical_path: character varying(1024)
+column proband_list_status_resend: boolean not null
+column proband_to: boolean not null
+column reminder_period: character varying(1024)
+column reminder_period_days: bigint
+column reply_to_address: character varying(1024) not null
+column reply_to_name: character varying(1024)
+column start: timestamp without time zone not null
+column status_fk: bigint not null
+column store_messages: boolean not null
+column subject_format: character varying(1024)
+column text_template: text not null
+column trial_files_logical_path: character varying(1024)
+column trial_fk: bigint
+column trial_team_to: boolean not null
+column type_fk: bigint not null
+column use_beacon: boolean not null
+column version: bigint not null
+primary key (id), named mass_mail_pkey
+foreign key (department_fk) references department(id), named mass_mail_department_fkc
+foreign key (modified_user_fk) references users(id), named mass_mail_modified_user_fkc
+foreign key (status_fk) references mass_mail_status_type(id), named mass_mail_status_fkc
+foreign key (trial_fk) references trial(id), named mass_mail_trial_fkc
+foreign key (type_fk) references mass_mail_type(id), named mass_mail_type_fkc
+
+== table mass_mail_ecrf
+column ecrfs_fk: bigint not null
+column mass_mails_fk: bigint not null
+foreign key (ecrfs_fk) references ecrf(id), named mass_mail_ecrfs_fkc
+foreign key (mass_mails_fk) references mass_mail(id), named ecrf_mass_mails_fkc
+
+== table mass_mail_ecrf_status
+column ecrf_states_fk: bigint not null
+column mass_mails_fk: bigint not null
+foreign key (ecrf_states_fk) references ecrf_status_type(id), named mass_mail_ecrf_states_fkc
+foreign key (mass_mails_fk) references mass_mail(id), named ecrf_status_type_mass_mails_fkc
+
+== table mass_mail_proband_list_status
+column mass_mails_fk: bigint not null
+column proband_list_states_fk: bigint not null
+foreign key (mass_mails_fk) references mass_mail(id), named proband_list_status_type_mass_mails_fkc
+foreign key (proband_list_states_fk) references proband_list_status_type(id), named mass_mail_proband_list_states_fkc
+
+== table mass_mail_recipient
+column beacon: character varying(1024) not null
+column cancelled: boolean not null
+column confirmed: bigint not null
+column confirmed_timestamp: timestamp without time zone
+column encrypted_mime_message_data: bytea
+column error_message: character varying(1024)
+column id: bigint not null
+column mass_mail_fk: bigint not null
+column mime_message_data_iv: bytea
+column mime_message_size: bigint not null
+column mime_message_timestamp: timestamp without time zone
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column proband_fk: bigint
+column processed_timestamp: timestamp without time zone
+column read: bigint not null
+column read_timestamp: timestamp without time zone
+column sent: boolean not null
+column times_processed: bigint not null
+column token: character varying(1024)
+column unsubscribed: bigint not null
+column unsubscribed_timestamp: timestamp without time zone
+column version: bigint not null
+primary key (id), named mass_mail_recipient_pkey
+unique (beacon), named mass_mail_recipient_beacon_key
+foreign key (mass_mail_fk) references mass_mail(id), named mass_mail_recipient_mass_mail_fkc
+foreign key (modified_user_fk) references users(id), named mass_mail_recipient_modified_user_fkc
+foreign key (proband_fk) references proband(id), named mass_mail_recipient_proband_fkc
+
+== table mass_mail_status_transition
+column mass_mail_status_types_fk: bigint not null
+column transitions_fk: bigint not null
+foreign key (mass_mail_status_types_fk) references mass_mail_status_type(id), named mass_mail_status_type_mass_mail_status_types_fkc
+foreign key (transitions_fk) references mass_mail_status_type(id), named mass_mail_status_type_transitions_fkc
+
+== table mass_mail_status_type
+column color: character varying(1024) not null
+column id: bigint not null
+column initial: boolean not null
+column locked: boolean not null
+column name_l10n_key: character varying(1024) not null
+column node_style_class: character varying(1024)
+column sending: boolean not null
+primary key (id), named mass_mail_status_type_pkey
+unique (name_l10n_key), named mass_mail_status_type_name_l10n_key_key
+
+== table mass_mail_type
+column ecrf_status_required: boolean not null
+column ecrfs_required: boolean not null
+column id: bigint not null
+column name_l10n_key: character varying(1024) not null
+column proband_list_status_required: boolean not null
+column trial_required: boolean not null
+column visible: boolean not null
+column visit_schedule_items_required: boolean not null
+primary key (id), named mass_mail_type_pkey
+unique (name_l10n_key), named mass_mail_type_name_l10n_key_key
+
+== table mass_mail_visit_schedule_item
+column mass_mails_fk: bigint not null
+column visit_schedule_items_fk: bigint not null
+foreign key (mass_mails_fk) references mass_mail(id), named visit_schedule_item_mass_mails_fkc
+foreign key (visit_schedule_items_fk) references visit_schedule_item(id), named mass_mail_visit_schedule_items_fkc
+
+== table medication
+column asp_fk: bigint
+column comment_hash: bytea
+column comment_iv: bytea not null
+column diagnosis_fk: bigint
+column dose_unit: character varying(1024)
+column dose_value: double precision
+column encrypted_comment: bytea not null
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column proband_fk: bigint not null
+column procedure_fk: bigint
+column start: timestamp without time zone
+column stop: timestamp without time zone
+column version: bigint not null
+primary key (id), named medication_pkey
+unique (comment_iv), named medication_comment_iv_key
+unique (encrypted_comment), named medication_encrypted_comment_key
+foreign key (asp_fk) references asp(id), named medication_asp_fkc
+foreign key (diagnosis_fk) references diagnosis(id), named medication_diagnosis_fkc
+foreign key (modified_user_fk) references users(id), named medication_modified_user_fkc
+foreign key (proband_fk) references proband(id), named medication_proband_fkc
+foreign key (procedure_fk) references procedure(id), named medication_procedure_fkc
+
+== table medication_ingredient
+column medications_fk: bigint not null
+column substances_fk: bigint not null
+foreign key (medications_fk) references medication(id), named asp_substance_medications_fkc
+foreign key (substances_fk) references asp_substance(id), named medication_substances_fkc
+
+== table mime_type
+column file_name_extensions: character varying(1024) not null
+column id: bigint not null
+column image: boolean not null
+column mime_type: character varying(1024) not null
+column module: character varying(1024) not null
+column node_style_class: character varying(1024)
+primary key (id), named mime_type_pkey
+
+== table money_transfer
+column amount: double precision not null
+column bank_account_fk: bigint
+column comment_hash: bytea
+column comment_iv: bytea not null
+column cost_type: character varying(1024)
+column encrypted_comment: bytea not null
+column id: bigint not null
+column method: character varying(1024) not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column paid: boolean not null
+column proband_fk: bigint not null
+column reason_for_payment: character varying(1024)
+column reference: character varying(1024)
+column show_comment: boolean not null
+column transaction_timestamp: timestamp without time zone not null
+column trial_fk: bigint
+column version: bigint not null
+column voucher_code: character varying(1024)
+primary key (id), named money_transfer_pkey
+unique (comment_iv), named money_transfer_comment_iv_key
+unique (encrypted_comment), named money_transfer_encrypted_comment_key
+foreign key (bank_account_fk) references bank_account(id), named money_transfer_bank_account_fkc
+foreign key (modified_user_fk) references users(id), named money_transfer_modified_user_fkc
+foreign key (proband_fk) references proband(id), named money_transfer_proband_fkc
+foreign key (trial_fk) references trial(id), named money_transfer_trial_fkc
+
+== table notification
+column course_fk: bigint
+column course_participation_status_entry_fk: bigint
+column date: date not null
+column department_fk: bigint
+column duty_roster_turn_fk: bigint
+column ecrf_field_status_entry_fk: bigint
+column ecrf_status_entry_fk: bigint
+column id: bigint not null
+column inventory_booking_fk: bigint
+column inventory_status_entry_fk: bigint
+column maintenance_schedule_item_fk: bigint
+column message: text
+column obsolete: boolean not null
+column password_fk: bigint
+column proband_fk: bigint
+column proband_status_entry_fk: bigint
+column sms_message: text
+column staff_fk: bigint
+column staff_status_entry_fk: bigint
+column subject: character varying(1024)
+column timeline_event_fk: bigint
+column trial_fk: bigint
+column trial_tag_fk: bigint
+column type_fk: bigint not null
+column user_fk: bigint
+column visit_schedule_item_fk: bigint
+primary key (id), named notification_pkey
+foreign key (course_fk) references course(id), named notification_course_fkc
+foreign key (course_participation_status_entry_fk) references course_participation_status_entry(id), named notification_course_participation_status_entry_fkc
+foreign key (department_fk) references department(id), named notification_department_fkc
+foreign key (duty_roster_turn_fk) references duty_roster_turn(id), named notification_duty_roster_turn_fkc
+foreign key (ecrf_field_status_entry_fk) references ecrf_field_status_entry(id), named notification_ecrf_field_status_entry_fkc
+foreign key (ecrf_status_entry_fk) references ecrf_status_entry(id), named notification_ecrf_status_entry_fkc
+foreign key (inventory_booking_fk) references inventory_booking(id), named notification_inventory_booking_fkc
+foreign key (inventory_status_entry_fk) references inventory_status_entry(id), named notification_inventory_status_entry_fkc
+foreign key (maintenance_schedule_item_fk) references maintenance_schedule_item(id), named notification_maintenance_schedule_item_fkc
+foreign key (password_fk) references password(id), named notification_password_fkc
+foreign key (proband_fk) references proband(id), named notification_proband_fkc
+foreign key (proband_status_entry_fk) references proband_status_entry(id), named notification_proband_status_entry_fkc
+foreign key (staff_fk) references staff(id), named notification_staff_fkc
+foreign key (staff_status_entry_fk) references staff_status_entry(id), named notification_staff_status_entry_fkc
+foreign key (timeline_event_fk) references timeline_event(id), named notification_timeline_event_fkc
+foreign key (trial_fk) references trial(id), named notification_trial_fkc
+foreign key (trial_tag_fk) references trial_tag(id), named notification_trial_tag_fkc
+foreign key (type_fk) references notification_type(id), named notification_type_fkc
+foreign key (user_fk) references users(id), named notification_user_fkc
+foreign key (visit_schedule_item_fk) references visit_schedule_item(id), named notification_visit_schedule_item_fkc
+
+== table notification_recipient
+column dropped: boolean not null
+column error_message: character varying(1024)
+column id: bigint not null
+column notification_fk: bigint not null
+column sent: boolean not null
+column staff_fk: bigint not null
+column times_processed: bigint not null
+column timestamp: timestamp without time zone not null
+primary key (id), named notification_recipient_pkey
+foreign key (notification_fk) references notification(id), named notification_recipient_notification_fkc
+foreign key (staff_fk) references staff(id), named notification_recipient_staff_fkc
+
+== table notification_type
+column color: character varying(1024) not null
+column id: bigint not null
+column message_template_l10n_key: character varying(1024)
+column name_l10n_key: character varying(1024) not null
+column node_style_class: character varying(1024)
+column send: boolean not null
+column show: boolean not null
+column subject_l10n_key: character varying(1024)
+column type: character varying(1024) not null
+primary key (id), named notification_type_pkey
+unique (name_l10n_key), named notification_type_name_l10n_key_key
+unique (type), named notification_type_type_key
+
+== table ops_code
+column dimdi_id: character varying(1024) not null
+column first_code: character varying(1024)
+column hash: bigint not null
+column id: bigint not null
+column revision: character varying(1024)
+column second_code: character varying(1024)
+column systematics_fk: bigint not null
+column text: character varying(1024) not null
+column type: character varying(1024) not null
+primary key (id), named ops_code_pkey
+unique (hash), named ops_code_hash_key
+foreign key (systematics_fk) references ops_syst(id), named ops_code_systematics_fkc
+
+== table ops_syst
+column chapter_code: character varying(1024) not null
+column chapter_preferred_rubric_label: character varying(1024) not null
+column hash: bigint not null
+column id: bigint not null
+column revision: character varying(1024)
+primary key (id), named ops_syst_pkey
+unique (hash), named ops_syst_hash_key
+
+== table ops_syst_block
+column code: character varying(1024) not null
+column id: bigint not null
+column last: boolean not null
+column level: integer not null
+column ops_syst_fk: bigint
+column preferred_rubric_label: character varying(1024) not null
+primary key (id), named ops_syst_block_pkey
+foreign key (ops_syst_fk) references ops_syst(id), named ops_syst_block_ops_syst_fkc
+
+== table ops_syst_category
+column code: character varying(1024) not null
+column id: bigint not null
+column last: boolean not null
+column level: integer not null
+column ops_syst_fk: bigint
+column preferred_rubric_label: character varying(1024) not null
+primary key (id), named ops_syst_category_pkey
+foreign key (ops_syst_fk) references ops_syst(id), named ops_syst_category_ops_syst_fkc
+
+== table ops_syst_modifier
+column id: bigint not null
+column level: integer not null
+column ops_syst_category_fk: bigint
+column preferred_rubric_label: character varying(1024) not null
+column suffix: character varying(1024) not null
+primary key (id), named ops_syst_modifier_pkey
+foreign key (ops_syst_category_fk) references ops_syst_category(id), named ops_syst_modifier_ops_syst_category_fkc
+
+== table organisation_contact_particulars
+column cv_organisation_name: character varying(1024)
+column id: bigint not null
+column organisation_name: character varying(1024) not null
+column organisation_name_normalized: character varying(1024) not null
+primary key (id), named organisation_contact_particulars_pkey
+
+== table password
+column crypto_version: bigint not null
+column department_password_iv: bytea
+column department_password_salt: bytea
+column enable2fa: boolean not null
+column encrypted_department_password: bytea
+column encrypted_otp_secret: bytea
+column encrypted_password: bytea
+column expires: boolean not null
+column id: bigint not null
+column last_logon_attempt_host: character varying(1024)
+column last_logon_attempt_timestamp: timestamp without time zone
+column last_successful_logon_host: character varying(1024)
+column last_successful_logon_timestamp: timestamp without time zone
+column limit_logons: boolean not null
+column limit_wrong_password_attempts: boolean not null
+column max_successful_logons: bigint
+column max_wrong_password_attempts_since_last_successful_logon: bigint
+column otp_code_hash: character varying(1024)
+column otp_code_timestamp: timestamp without time zone
+column otp_code_token: character varying(1024)
+column otp_secret_iv: bytea
+column otp_secret_salt: bytea
+column otp_type: character varying(1024)
+column password_hash: bytea
+column password_hash_salt: bytea
+column password_iv: bytea
+column password_salt: bytea
+column previous_password_fk: bigint
+column prolongable: boolean not null
+column reset_code_hash: character varying(1024)
+column reset_code_timestamp: timestamp without time zone
+column reset_code_token: character varying(1024)
+column show_otp_registration_info: boolean not null
+column successful_logons: bigint not null
+column timestamp: timestamp without time zone not null
+column token_key: bytea
+column user_fk: bigint not null
+column validity_period: character varying(1024)
+column validity_period_days: bigint
+column wrong_password_attempts_since_last_successful_logon: bigint not null
+primary key (id), named password_pkey
+unique (department_password_iv), named password_department_password_iv_key
+unique (department_password_salt), named password_department_password_salt_key
+unique (encrypted_department_password), named password_encrypted_department_password_key
+unique (encrypted_otp_secret), named password_encrypted_otp_secret_key
+unique (encrypted_password), named password_encrypted_password_key
+unique (otp_secret_iv), named password_otp_secret_iv_key
+unique (otp_secret_salt), named password_otp_secret_salt_key
+unique (password_hash), named password_password_hash_key
+unique (password_hash_salt), named password_password_hash_salt_key
+unique (password_iv), named password_password_iv_key
+unique (password_salt), named password_password_salt_key
+unique (previous_password_fk), named password_previous_password_fk_key
+foreign key (previous_password_fk) references password(id), named password_previous_password_fkc
+foreign key (user_fk) references users(id), named password_user_fkc
+
+== table password_unlock
+column created: timestamp without time zone not null
+column crypto_version: bigint not null
+column encrypted_password: bytea
+column id: bigint not null
+column iv: bytea
+column key_hash: character varying(1024) not null
+column last_used: timestamp without time zone
+column password_fk: bigint not null
+column salt: bytea
+primary key (id), named password_unlock_pkey
+unique (encrypted_password), named password_unlock_encrypted_password_key
+unique (iv), named password_unlock_iv_key
+unique (key_hash), named password_unlock_key_hash_key
+unique (salt), named password_unlock_salt_key
+foreign key (password_fk) references password(id), named password_unlock_password_fkc
+
+== table permission
+column disjunction_group: character varying(1024)
+column id: bigint not null
+column ip_ranges: character varying(1024)
+column override: character varying(1024)
+column parameter_getter: character varying(1024)
+column parameter_setter: character varying(1024)
+column restriction: character varying(1024)
+column service_method: character varying(1024) not null
+column transformation: character varying(1024)
+primary key (id), named permission_pkey
+
+== table person_contact_particulars
+column citizenship: character varying(1024)
+column content_type_fk: bigint
+column cv_academic_title: character varying(1024)
+column data: bytea
+column date_of_birth: date
+column file_name: character varying(1024)
+column file_size: bigint
+column file_timestamp: timestamp without time zone
+column first_name: character varying(1024) not null
+column first_name_normalized: character varying(1024) not null
+column gender: character varying(1024) not null
+column height: bigint
+column id: bigint not null
+column last_name: character varying(1024) not null
+column last_name_normalized: character varying(1024) not null
+column postpositioned_title1: character varying(1024)
+column postpositioned_title2: character varying(1024)
+column postpositioned_title3: character varying(1024)
+column prefixed_title1: character varying(1024)
+column prefixed_title2: character varying(1024)
+column prefixed_title3: character varying(1024)
+column show_cv: boolean
+column width: bigint
+primary key (id), named person_contact_particulars_pkey
+foreign key (content_type_fk) references mime_type(id), named person_contact_particulars_content_type_fkc
+
+== table privacy_consent_status_transition
+column privacy_consent_status_types_fk: bigint not null
+column transitions_fk: bigint not null
+foreign key (privacy_consent_status_types_fk) references privacy_consent_status_type(id), named privacy_consent_status_type_privacy_consent_status_types_fkc
+foreign key (transitions_fk) references privacy_consent_status_type(id), named privacy_consent_status_type_transitions_fkc
+
+== table privacy_consent_status_type
+column auto_delete: boolean not null
+column color: character varying(1024) not null
+column confirm: boolean not null
+column id: bigint not null
+column initial: boolean not null
+column name_l10n_key: character varying(1024) not null
+primary key (id), named privacy_consent_status_type_pkey
+unique (name_l10n_key), named privacy_consent_status_type_name_l10n_key_key
+
+== table proband
+column animal_particulars_fk: bigint
+column auto_delete_deadline: date
+column beacon: character varying(1024) not null
+column blinded: boolean not null
+column category_fk: bigint not null
+column deferred_delete: boolean not null
+column deferred_delete_reason: text
+column department_fk: bigint not null
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column person: boolean not null
+column person_particulars_fk: bigint
+column physician_fk: bigint
+column privacy_consent_status_fk: bigint not null
+column rating: bigint
+column rating_max: bigint
+column version: bigint not null
+primary key (id), named proband_pkey
+unique (animal_particulars_fk), named proband_animal_particulars_fk_key
+unique (beacon), named proband_beacon_key
+unique (person_particulars_fk), named proband_person_particulars_fk_key
+foreign key (animal_particulars_fk) references animal_contact_particulars(id), named proband_animal_particulars_fkc
+foreign key (category_fk) references proband_category(id), named proband_category_fkc
+foreign key (department_fk) references department(id), named proband_department_fkc
+foreign key (modified_user_fk) references users(id), named proband_modified_user_fkc
+foreign key (person_particulars_fk) references proband_contact_particulars(id), named proband_person_particulars_fkc
+foreign key (physician_fk) references staff(id), named proband_physician_fkc
+foreign key (privacy_consent_status_fk) references privacy_consent_status_type(id), named proband_privacy_consent_status_fkc
+
+== table proband_address
+column afnus: boolean not null
+column care_of_hash: bytea
+column care_of_iv: bytea not null
+column city_name_hash: bytea
+column city_name_iv: bytea not null
+column country_name_hash: bytea
+column country_name_iv: bytea not null
+column deliver: boolean not null
+column door_number_hash: bytea
+column door_number_iv: bytea not null
+column encrypted_care_of: bytea not null
+column encrypted_city_name: bytea not null
+column encrypted_country_name: bytea not null
+column encrypted_door_number: bytea not null
+column encrypted_entrance: bytea not null
+column encrypted_house_number: bytea not null
+column encrypted_province: bytea not null
+column encrypted_street_name: bytea not null
+column encrypted_zip_code: bytea not null
+column entrance_hash: bytea
+column entrance_iv: bytea not null
+column house_number_hash: bytea
+column house_number_iv: bytea not null
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column proband_fk: bigint not null
+column province_hash: bytea
+column province_iv: bytea not null
+column street_name_hash: bytea
+column street_name_iv: bytea not null
+column type_fk: bigint not null
+column version: bigint not null
+column wire_transfer: boolean not null
+column zip_code_hash: bytea
+column zip_code_iv: bytea not null
+primary key (id), named proband_address_pkey
+unique (care_of_iv), named proband_address_care_of_iv_key
+unique (city_name_iv), named proband_address_city_name_iv_key
+unique (country_name_iv), named proband_address_country_name_iv_key
+unique (door_number_iv), named proband_address_door_number_iv_key
+unique (encrypted_care_of), named proband_address_encrypted_care_of_key
+unique (encrypted_city_name), named proband_address_encrypted_city_name_key
+unique (encrypted_country_name), named proband_address_encrypted_country_name_key
+unique (encrypted_door_number), named proband_address_encrypted_door_number_key
+unique (encrypted_entrance), named proband_address_encrypted_entrance_key
+unique (encrypted_house_number), named proband_address_encrypted_house_number_key
+unique (encrypted_province), named proband_address_encrypted_province_key
+unique (encrypted_street_name), named proband_address_encrypted_street_name_key
+unique (encrypted_zip_code), named proband_address_encrypted_zip_code_key
+unique (entrance_iv), named proband_address_entrance_iv_key
+unique (house_number_iv), named proband_address_house_number_iv_key
+unique (province_iv), named proband_address_province_iv_key
+unique (street_name_iv), named proband_address_street_name_iv_key
+unique (zip_code_iv), named proband_address_zip_code_iv_key
+foreign key (modified_user_fk) references users(id), named proband_address_modified_user_fkc
+foreign key (proband_fk) references proband(id), named proband_address_proband_fkc
+foreign key (type_fk) references address_type(id), named proband_address_type_fkc
+
+== table proband_category
+column animal: boolean not null
+column color: character varying(1024) not null
+column delete: boolean not null
+column id: bigint not null
+column locked: boolean not null
+column name_l10n_key: character varying(1024) not null
+column node_style_class: character varying(1024)
+column person: boolean not null
+column preset: boolean not null
+column privacy_consent_control: boolean not null
+column signup: boolean not null
+primary key (id), named proband_category_pkey
+unique (name_l10n_key), named proband_category_name_l10n_key_key
+
+== table proband_children
+column children_fk: bigint not null
+column parents_fk: bigint not null
+primary key (children_fk, parents_fk), named proband_children_pkey
+foreign key (children_fk) references proband(id), named proband_children_fkc
+foreign key (parents_fk) references proband(id), named proband_parents_fkc
+
+== table proband_contact_detail_value
+column comment_hash: bytea
+column comment_iv: bytea not null
+column encrypted_comment: bytea not null
+column encrypted_value: bytea not null
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column na: boolean not null
+column notify: boolean not null
+column proband_fk: bigint not null
+column type_fk: bigint not null
+column value_hash: bytea
+column value_iv: bytea not null
+column version: bigint not null
+primary key (id), named proband_contact_detail_value_pkey
+unique (comment_iv), named proband_contact_detail_value_comment_iv_key
+unique (encrypted_comment), named proband_contact_detail_value_encrypted_comment_key
+unique (encrypted_value), named proband_contact_detail_value_encrypted_value_key
+unique (value_iv), named proband_contact_detail_value_value_iv_key
+foreign key (modified_user_fk) references users(id), named proband_contact_detail_value_modified_user_fkc
+foreign key (proband_fk) references proband(id), named proband_contact_detail_value_proband_fkc
+foreign key (type_fk) references contact_detail_type(id), named proband_contact_detail_value_type_fkc
+
+== table proband_contact_particulars
+column alias: character varying(1024)
+column alias_normalized: character varying(1024)
+column citizenship_hash: bytea
+column citizenship_iv: bytea not null
+column comment_hash: bytea
+column comment_iv: bytea not null
+column content_type_fk: bigint
+column data_hash: bytea
+column data_iv: bytea not null
+column date_of_birth_hash: bytea
+column date_of_birth_iv: bytea not null
+column encrypted_citizenship: bytea not null
+column encrypted_comment: bytea not null
+column encrypted_data: bytea not null
+column encrypted_date_of_birth: bytea not null
+column encrypted_file_name: bytea not null
+column encrypted_first_name: bytea not null
+column encrypted_last_name: bytea not null
+column encrypted_postpositioned_title1: bytea not null
+column encrypted_postpositioned_title2: bytea not null
+column encrypted_postpositioned_title3: bytea not null
+column encrypted_prefixed_title1: bytea not null
+column encrypted_prefixed_title2: bytea not null
+column encrypted_prefixed_title3: bytea not null
+column file_name_hash: bytea
+column file_name_iv: bytea not null
+column file_size: bigint
+column file_timestamp: timestamp without time zone
+column first_name_hash: bytea
+column first_name_iv: bytea not null
+column first_name_normalized_hash: bytea
+column gender: character varying(1024)
+column height: bigint
+column id: bigint not null
+column last_name_hash: bytea
+column last_name_index: character varying(1024)
+column last_name_iv: bytea not null
+column last_name_normalized_hash: bytea
+column postpositioned_title1_iv: bytea not null
+column postpositioned_title2_iv: bytea not null
+column postpositioned_title3_iv: bytea not null
+column prefixed_title1_iv: bytea not null
+column prefixed_title2_iv: bytea not null
+column prefixed_title3_iv: bytea not null
+column width: bigint
+column year_of_birth: bigint
+primary key (id), named proband_contact_particulars_pkey
+unique (citizenship_iv), named proband_contact_particulars_citizenship_iv_key
+unique (comment_iv), named proband_contact_particulars_comment_iv_key
+unique (data_iv), named proband_contact_particulars_data_iv_key
+unique (date_of_birth_iv), named proband_contact_particulars_date_of_birth_iv_key
+unique (encrypted_citizenship), named proband_contact_particulars_encrypted_citizenship_key
+unique (encrypted_comment), named proband_contact_particulars_encrypted_comment_key
+unique (encrypted_data), named proband_contact_particulars_encrypted_data_key
+unique (encrypted_date_of_birth), named proband_contact_particulars_encrypted_date_of_birth_key
+unique (encrypted_file_name), named proband_contact_particulars_encrypted_file_name_key
+unique (encrypted_first_name), named proband_contact_particulars_encrypted_first_name_key
+unique (encrypted_last_name), named proband_contact_particulars_encrypted_last_name_key
+unique (encrypted_postpositioned_title1), named proband_contact_particulars_encrypted_postpositioned_title1_key
+unique (encrypted_postpositioned_title2), named proband_contact_particulars_encrypted_postpositioned_title2_key
+unique (encrypted_postpositioned_title3), named proband_contact_particulars_encrypted_postpositioned_title3_key
+unique (encrypted_prefixed_title1), named proband_contact_particulars_encrypted_prefixed_title1_key
+unique (encrypted_prefixed_title2), named proband_contact_particulars_encrypted_prefixed_title2_key
+unique (encrypted_prefixed_title3), named proband_contact_particulars_encrypted_prefixed_title3_key
+unique (file_name_iv), named proband_contact_particulars_file_name_iv_key
+unique (first_name_iv), named proband_contact_particulars_first_name_iv_key
+unique (last_name_iv), named proband_contact_particulars_last_name_iv_key
+unique (postpositioned_title1_iv), named proband_contact_particulars_postpositioned_title1_iv_key
+unique (postpositioned_title2_iv), named proband_contact_particulars_postpositioned_title2_iv_key
+unique (postpositioned_title3_iv), named proband_contact_particulars_postpositioned_title3_iv_key
+unique (prefixed_title1_iv), named proband_contact_particulars_prefixed_title1_iv_key
+unique (prefixed_title2_iv), named proband_contact_particulars_prefixed_title2_iv_key
+unique (prefixed_title3_iv), named proband_contact_particulars_prefixed_title3_iv_key
+foreign key (content_type_fk) references mime_type(id), named proband_contact_particulars_content_type_fkc
+
+== table proband_group
+column description: text
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column randomize: boolean not null
+column title: character varying(1024) not null
+column token: character varying(1024) not null
+column trial_fk: bigint not null
+column version: bigint not null
+primary key (id), named proband_group_pkey
+foreign key (modified_user_fk) references users(id), named proband_group_modified_user_fkc
+foreign key (trial_fk) references trial(id), named proband_group_trial_fkc
+
+== table proband_list_entry
+column beacon: character varying(1024) not null
+column group_fk: bigint
+column id: bigint not null
+column last_status_fk: bigint
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column position: bigint not null
+column proband_fk: bigint not null
+column randomized: boolean not null
+column rating: bigint
+column rating_max: bigint
+column trial_fk: bigint not null
+column version: bigint not null
+primary key (id), named proband_list_entry_pkey
+unique (beacon), named proband_list_entry_beacon_key
+unique (last_status_fk), named proband_list_entry_last_status_fk_key
+foreign key (group_fk) references proband_group(id), named proband_list_entry_group_fkc
+foreign key (last_status_fk) references proband_list_status_entry(id), named proband_list_entry_last_status_fkc
+foreign key (modified_user_fk) references users(id), named proband_list_entry_modified_user_fkc
+foreign key (proband_fk) references proband(id), named proband_list_entry_proband_fkc
+foreign key (trial_fk) references trial(id), named proband_list_entry_trial_fkc
+
+== table proband_list_entry_tag
+column comment_l10n_key: text
+column disabled: boolean not null
+column ecrf_value: boolean not null
+column excel_date: boolean not null
+column excel_value: boolean not null
+column external_id: character varying(1024)
+column field_fk: bigint not null
+column id: bigint not null
+column js_output_expression: text
+column js_value_expression: text
+column js_variable_name: character varying(1024)
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column optional: boolean not null
+column position: bigint not null
+column randomize: boolean not null
+column ref: character varying(1024) not null
+column stratification: boolean not null
+column title_l10n_key: character varying(1024)
+column trial_fk: bigint not null
+column version: bigint not null
+primary key (id), named proband_list_entry_tag_pkey
+foreign key (field_fk) references input_field(id), named proband_list_entry_tag_field_fkc
+foreign key (modified_user_fk) references users(id), named proband_list_entry_tag_modified_user_fkc
+foreign key (trial_fk) references trial(id), named proband_list_entry_tag_trial_fkc
+
+== table proband_list_entry_tag_value
+column id: bigint not null
+column list_entry_fk: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column tag_fk: bigint not null
+column value_fk: bigint not null
+column version: bigint not null
+primary key (id), named proband_list_entry_tag_value_pkey
+unique (value_fk), named proband_list_entry_tag_value_value_fk_key
+foreign key (list_entry_fk) references proband_list_entry(id), named proband_list_entry_tag_value_list_entry_fkc
+foreign key (modified_user_fk) references users(id), named proband_list_entry_tag_value_modified_user_fkc
+foreign key (tag_fk) references proband_list_entry_tag(id), named proband_list_entry_tag_value_tag_fkc
+foreign key (value_fk) references input_field_value(id), named proband_list_entry_tag_value_value_fkc
+
+== table proband_list_status_entry
+column encrypted_reason: bytea
+column id: bigint not null
+column list_entry_fk: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column real_timestamp: timestamp without time zone not null
+column reason: text
+column reason_hash: bytea
+column reason_iv: bytea
+column status_fk: bigint not null
+column version: bigint not null
+primary key (id), named proband_list_status_entry_pkey
+foreign key (list_entry_fk) references proband_list_entry(id), named proband_list_status_entry_list_entry_fkc
+foreign key (modified_user_fk) references users(id), named proband_list_status_entry_modified_user_fkc
+foreign key (status_fk) references proband_list_status_type(id), named proband_list_status_entry_status_fkc
+
+== table proband_list_status_entry_visit_schedule_item
+column proband_list_status_entries_fk: bigint not null
+column visit_schedule_items_fk: bigint not null
+foreign key (proband_list_status_entries_fk) references proband_list_status_entry(id), named visit_schedule_item_proband_list_status_entries_fkc
+foreign key (visit_schedule_items_fk) references visit_schedule_item(id), named proband_list_status_entry_visit_schedule_items_fkc
+
+== table proband_list_status_log_level
+column id: bigint not null
+column log_level: character varying(1024) not null
+primary key (id), named proband_list_status_log_level_pkey
+unique (log_level), named proband_list_status_log_level_log_level_key
+
+== table proband_list_status_transition
+column proband_list_status_types_fk: bigint not null
+column transitions_fk: bigint not null
+foreign key (proband_list_status_types_fk) references proband_list_status_type(id), named proband_list_status_type_proband_list_status_types_fkc
+foreign key (transitions_fk) references proband_list_status_type(id), named proband_list_status_type_transitions_fkc
+
+== table proband_list_status_type
+column blocking: boolean not null
+column color: character varying(1024) not null
+column count: boolean not null
+column ecrf_value_input_enabled: boolean not null
+column ic: boolean not null
+column id: bigint not null
+column initial: boolean not null
+column name_l10n_key: character varying(1024) not null
+column person: boolean not null
+column reason_required: boolean not null
+column screening: boolean not null
+column signup: boolean not null
+primary key (id), named proband_list_status_type_pkey
+unique (name_l10n_key), named proband_list_status_type_name_l10n_key_key
+
+== table proband_list_status_type_log_level
+column log_levels_fk: bigint not null
+column proband_list_status_types_fk: bigint not null
+foreign key (log_levels_fk) references proband_list_status_log_level(id), named proband_list_status_type_log_levels_fkc
+foreign key (proband_list_status_types_fk) references proband_list_status_type(id), named proband_list_status_log_level_proband_list_status_types_fkc
+
+== table proband_status_entry
+column comment_hash: bytea
+column comment_iv: bytea not null
+column encrypted_comment: bytea not null
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column proband_fk: bigint not null
+column start: timestamp without time zone not null
+column stop: timestamp without time zone
+column type_fk: bigint not null
+column version: bigint not null
+primary key (id), named proband_status_entry_pkey
+unique (comment_iv), named proband_status_entry_comment_iv_key
+unique (encrypted_comment), named proband_status_entry_encrypted_comment_key
+foreign key (modified_user_fk) references users(id), named proband_status_entry_modified_user_fkc
+foreign key (proband_fk) references proband(id), named proband_status_entry_proband_fkc
+foreign key (type_fk) references proband_status_type(id), named proband_status_entry_type_fkc
+
+== table proband_status_type
+column animal: boolean not null
+column hide_availability: boolean not null
+column id: bigint not null
+column name_l10n_key: character varying(1024) not null
+column person: boolean not null
+column proband_active: boolean not null
+primary key (id), named proband_status_type_pkey
+unique (name_l10n_key), named proband_status_type_name_l10n_key_key
+
+== table proband_tag
+column animal: boolean not null
+column excel: boolean not null
+column id: bigint not null
+column max_occurrence: integer
+column mismatch_msg_l10n_key: character varying(1024)
+column name_l10n_key: character varying(1024) not null
+column person: boolean not null
+column reg_exp: character varying(1024)
+primary key (id), named proband_tag_pkey
+unique (name_l10n_key), named proband_tag_name_l10n_key_key
+
+== table proband_tag_value
+column encrypted_value: bytea not null
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column proband_fk: bigint not null
+column tag_fk: bigint not null
+column value_hash: bytea
+column value_iv: bytea not null
+column version: bigint not null
+primary key (id), named proband_tag_value_pkey
+unique (encrypted_value), named proband_tag_value_encrypted_value_key
+unique (value_iv), named proband_tag_value_value_iv_key
+foreign key (modified_user_fk) references users(id), named proband_tag_value_modified_user_fkc
+foreign key (proband_fk) references proband(id), named proband_tag_value_proband_fkc
+foreign key (tag_fk) references proband_tag(id), named proband_tag_value_tag_fkc
+
+== table procedure
+column code_fk: bigint not null
+column comment_hash: bytea
+column comment_iv: bytea not null
+column encrypted_comment: bytea not null
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column proband_fk: bigint not null
+column start: timestamp without time zone
+column stop: timestamp without time zone
+column version: bigint not null
+primary key (id), named procedure_pkey
+unique (comment_iv), named procedure_comment_iv_key
+unique (encrypted_comment), named procedure_encrypted_comment_key
+foreign key (code_fk) references ops_code(id), named procedure_code_fkc
+foreign key (modified_user_fk) references users(id), named procedure_modified_user_fkc
+foreign key (proband_fk) references proband(id), named procedure_proband_fkc
+
+== table profile_permission
+column active: boolean not null
+column id: bigint not null
+column permission_fk: bigint not null
+column profile: character varying(1024) not null
+primary key (id), named profile_permission_pkey
+foreign key (permission_fk) references permission(id), named profile_permission_permission_fkc
+
+== table randomization_list_code
+column break_timestamp: timestamp without time zone
+column break_user_fk: bigint
+column broken: boolean not null
+column code: character varying(1024) not null
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column randomization_list_fk: bigint
+column reason_for_break: text
+column trial_fk: bigint
+column version: bigint not null
+primary key (id), named randomization_list_code_pkey
+foreign key (break_user_fk) references users(id), named randomization_list_code_break_user_fkc
+foreign key (modified_user_fk) references users(id), named randomization_list_code_modified_user_fkc
+foreign key (randomization_list_fk) references stratification_randomization_list(id), named randomization_list_code_randomization_list_fkc
+foreign key (trial_fk) references trial(id), named randomization_list_code_trial_fkc
+
+== table randomization_list_code_value
+column blinded: boolean not null
+column code_fk: bigint not null
+column id: bigint not null
+column name: character varying(1024) not null
+column value: character varying(1024)
+primary key (id), named randomization_list_code_value_pkey
+foreign key (code_fk) references randomization_list_code(id), named randomization_list_code_value_code_fkc
+
+== table send_department_staff_category
+column send_department_notification_types_fk: bigint not null
+column send_department_staff_categories_fk: bigint not null
+foreign key (send_department_notification_types_fk) references notification_type(id), named staff_category_send_department_notification_types_fkc
+foreign key (send_department_staff_categories_fk) references staff_category(id), named notification_type_send_department_staff_categories_fkc
+
+== table signature
+column algorithm: character varying(1024) not null
+column content_digest: bytea
+column ecrf_status_entry_fk: bigint
+column encrypted_subject_salt: bytea
+column id: bigint not null
+column key_pair_fk: bigint not null
+column module: character varying(1024) not null
+column signature_data: bytea not null
+column signee_fk: bigint not null
+column subject_digest: bytea
+column subject_salt_iv: bytea
+column timestamp: timestamp without time zone not null
+column trial_fk: bigint
+primary key (id), named signature_pkey
+foreign key (ecrf_status_entry_fk) references ecrf_status_entry(id), named signature_ecrf_status_entry_fkc
+foreign key (key_pair_fk) references key_pair(id), named signature_key_pair_fkc
+foreign key (signee_fk) references users(id), named signature_signee_fkc
+foreign key (trial_fk) references trial(id), named signature_trial_fkc
+
+== table signup_instance
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column name: character varying(1024) not null
+column report_message: text
+column report_timestamp: timestamp without time zone
+column reported_site_list: text
+column reported_version: bigint
+column reporter: character varying(1024)
+column settings: text not null
+column version: bigint not null
+primary key (id), named signup_instance_pkey
+unique (name), named signup_instance_name_key
+foreign key (modified_user_fk) references users(id), named signup_instance_modified_user_fkc
+
+== table sponsoring_type
+column id: bigint not null
+column name_l10n_key: character varying(1024) not null
+column visible: boolean not null
+primary key (id), named sponsoring_type_pkey
+unique (name_l10n_key), named sponsoring_type_name_l10n_key_key
+
+== table staff
+column allocatable: boolean not null
+column category_fk: bigint not null
+column deferred_delete: boolean not null
+column deferred_delete_reason: text
+column department_fk: bigint not null
+column employee: boolean not null
+column id: bigint not null
+column max_overlapping_shifts: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column organisation_particulars_fk: bigint
+column parent_fk: bigint
+column person: boolean not null
+column person_particulars_fk: bigint
+column supervisor: boolean not null
+column version: bigint not null
+primary key (id), named staff_pkey
+unique (organisation_particulars_fk), named staff_organisation_particulars_fk_key
+unique (person_particulars_fk), named staff_person_particulars_fk_key
+foreign key (category_fk) references staff_category(id), named staff_category_fkc
+foreign key (department_fk) references department(id), named staff_department_fkc
+foreign key (modified_user_fk) references users(id), named staff_modified_user_fkc
+foreign key (organisation_particulars_fk) references organisation_contact_particulars(id), named staff_organisation_particulars_fkc
+foreign key (parent_fk) references staff(id), named staff_parent_fkc
+foreign key (person_particulars_fk) references person_contact_particulars(id), named staff_person_particulars_fkc
+
+== table staff_address
+column afnus: boolean not null
+column care_of: character varying(1024)
+column city_name: character varying(1024) not null
+column country_name: character varying(1024) not null
+column cv: boolean not null
+column deliver: boolean not null
+column door_number: character varying(1024)
+column entrance: character varying(1024)
+column house_number: character varying(1024) not null
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column province: character varying(1024)
+column staff_fk: bigint
+column street_name: character varying(1024) not null
+column type_fk: bigint not null
+column version: bigint not null
+column zip_code: character varying(1024) not null
+primary key (id), named staff_address_pkey
+foreign key (modified_user_fk) references users(id), named staff_address_modified_user_fkc
+foreign key (staff_fk) references staff(id), named staff_address_staff_fkc
+foreign key (type_fk) references address_type(id), named staff_address_type_fkc
+
+== table staff_category
+column color: character varying(1024) not null
+column id: bigint not null
+column name_l10n_key: character varying(1024) not null
+column node_style_class: character varying(1024)
+column organisation: boolean not null
+column person: boolean not null
+primary key (id), named staff_category_pkey
+unique (name_l10n_key), named staff_category_name_l10n_key_key
+
+== table staff_contact_detail_value
+column comment: text
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column na: boolean not null
+column notify: boolean not null
+column staff_fk: bigint not null
+column type_fk: bigint not null
+column value: character varying(1024)
+column version: bigint not null
+primary key (id), named staff_contact_detail_value_pkey
+foreign key (modified_user_fk) references users(id), named staff_contact_detail_value_modified_user_fkc
+foreign key (staff_fk) references staff(id), named staff_contact_detail_value_staff_fkc
+foreign key (type_fk) references contact_detail_type(id), named staff_contact_detail_value_type_fkc
+
+== table staff_status_entry
+column comment: text
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column staff_fk: bigint not null
+column start: timestamp without time zone not null
+column stop: timestamp without time zone
+column type_fk: bigint not null
+column version: bigint not null
+primary key (id), named staff_status_entry_pkey
+foreign key (modified_user_fk) references users(id), named staff_status_entry_modified_user_fkc
+foreign key (staff_fk) references staff(id), named staff_status_entry_staff_fkc
+foreign key (type_fk) references staff_status_type(id), named staff_status_entry_type_fkc
+
+== table staff_status_type
+column hide_availability: boolean not null
+column id: bigint not null
+column name_l10n_key: character varying(1024) not null
+column staff_active: boolean not null
+column visible: boolean not null
+primary key (id), named staff_status_type_pkey
+unique (name_l10n_key), named staff_status_type_name_l10n_key_key
+
+== table staff_tag
+column excel: boolean not null
+column id: bigint not null
+column max_occurrence: integer
+column mismatch_msg_l10n_key: character varying(1024)
+column name_l10n_key: character varying(1024) not null
+column organisation: boolean not null
+column person: boolean not null
+column reg_exp: character varying(1024)
+column training_record: boolean not null
+primary key (id), named staff_tag_pkey
+
+== table staff_tag_value
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column staff_fk: bigint not null
+column tag_fk: bigint not null
+column value: character varying(1024) not null
+column version: bigint not null
+primary key (id), named staff_tag_value_pkey
+foreign key (modified_user_fk) references users(id), named staff_tag_value_modified_user_fkc
+foreign key (staff_fk) references staff(id), named staff_tag_value_staff_fkc
+foreign key (tag_fk) references staff_tag(id), named staff_tag_value_tag_fkc
+
+== table stratification_randomization_list
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column randomization_list: text not null
+column trial_fk: bigint not null
+column version: bigint not null
+primary key (id), named stratification_randomization_list_pkey
+foreign key (modified_user_fk) references users(id), named stratification_randomization_list_modified_user_fkc
+foreign key (trial_fk) references trial(id), named stratification_randomization_list_trial_fkc
+
+== table stratification_randomization_list_selection_set_value
+column randomization_lists_fk: bigint not null
+column selection_set_values_fk: bigint not null
+foreign key (randomization_lists_fk) references stratification_randomization_list(id), named input_field_selection_set_value_randomization_lists_fkc
+foreign key (selection_set_values_fk) references input_field_selection_set_value(id), named stratification_randomization_list_selection_set_values_fkc
+
+== table street
+column city_name: character varying(1024) not null
+column country_name: character varying(1024) not null
+column id: bigint not null
+column province: character varying(1024)
+column street_name: character varying(1024) not null
+column zip_code: character varying(1024) not null
+primary key (id), named street_pkey
+
+== table survey_status_type
+column id: bigint not null
+column name_l10n_key: character varying(1024) not null
+column visible: boolean not null
+primary key (id), named survey_status_type_pkey
+unique (name_l10n_key), named survey_status_type_name_l10n_key_key
+
+== table team_member
+column access: boolean not null
+column ecrf_design: boolean not null
+column ecrf_entry: boolean not null
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column notify_ecrf_field_status: boolean not null
+column notify_ecrf_review_status: boolean not null
+column notify_ecrf_validated_status: boolean not null
+column notify_ecrf_verified_status: boolean not null
+column notify_other: boolean not null
+column notify_timeline_event: boolean not null
+column resolve: boolean not null
+column role_fk: bigint not null
+column sign: boolean not null
+column staff_fk: bigint not null
+column trial_fk: bigint not null
+column verify: boolean not null
+column version: bigint not null
+primary key (id), named team_member_pkey
+foreign key (modified_user_fk) references users(id), named team_member_modified_user_fkc
+foreign key (role_fk) references team_member_role(id), named team_member_role_fkc
+foreign key (staff_fk) references staff(id), named team_member_staff_fkc
+foreign key (trial_fk) references trial(id), named team_member_trial_fkc
+
+== table team_member_role
+column id: bigint not null
+column max_occurrence: integer
+column name_l10n_key: character varying(1024) not null
+column visible: boolean not null
+primary key (id), named team_member_role_pkey
+unique (name_l10n_key), named team_member_role_name_l10n_key_key
+
+== table timeline_event
+column description: text
+column dismissed: boolean not null
+column dismissed_timestamp: timestamp without time zone not null
+column id: bigint not null
+column importance: character varying(1024) not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column notify: boolean not null
+column parent_fk: bigint
+column reminder_period: character varying(1024) not null
+column reminder_period_days: bigint
+column show: boolean not null
+column start: date not null
+column stop: date
+column title: character varying(1024) not null
+column trial_fk: bigint not null
+column type_fk: bigint not null
+column version: bigint not null
+primary key (id), named timeline_event_pkey
+foreign key (modified_user_fk) references users(id), named timeline_event_modified_user_fkc
+foreign key (parent_fk) references timeline_event(id), named timeline_event_parent_fkc
+foreign key (trial_fk) references trial(id), named timeline_event_trial_fkc
+foreign key (type_fk) references timeline_event_type(id), named timeline_event_type_fkc
+
+== table timeline_event_type
+column color: character varying(1024) not null
+column id: bigint not null
+column importance_preset: character varying(1024) not null
+column max_occurrence: integer
+column name_l10n_key: character varying(1024) not null
+column node_style_class: character varying(1024)
+column notify_preset: boolean not null
+column show_preset: boolean not null
+column title_preset_fixed: boolean not null
+column title_preset_l10n_key: character varying(1024)
+column title_preset_type: character varying(1024) not null
+column visible: boolean not null
+primary key (id), named timeline_event_type_pkey
+unique (name_l10n_key), named timeline_event_type_name_l10n_key_key
+
+== table title
+column id: bigint not null
+column title: character varying(1024) not null
+primary key (id), named title_pkey
+unique (title), named title_title_key
+
+== table training_record_section
+column description_l10n_key: character varying(1024)
+column id: bigint not null
+column name_l10n_key: character varying(1024) not null
+column position: bigint not null
+column show_training_record_preset: boolean not null
+column visible: boolean not null
+primary key (id), named training_record_section_pkey
+unique (name_l10n_key), named training_record_section_name_l10n_key_key
+unique (position), named training_record_section_position_key
+
+== table trial
+column blocking_period: character varying(1024)
+column blocking_period_days: bigint
+column deferred_delete: boolean not null
+column deferred_delete_reason: text
+column department_fk: bigint not null
+column description: text
+column duty_self_allocation_locked: boolean not null
+column duty_self_allocation_locked_from: timestamp without time zone
+column duty_self_allocation_locked_until: timestamp without time zone
+column ecrf_value_input_enabled: boolean not null
+column exclusive_probands: boolean not null
+column id: bigint not null
+column inquiry_value_input_enabled: boolean not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column name: character varying(1024) not null
+column proband_alias_format: character varying(1024)
+column random: bytea
+column randomization: character varying(1024)
+column randomization_list: text
+column randomization_locked: boolean not null
+column recruitment_end: date
+column recruitment_start: date
+column recruitment_target: bigint
+column signup_description: text
+column signup_inquiries: boolean not null
+column signup_proband_list: boolean not null
+column signup_randomize: boolean not null
+column sponsoring_fk: bigint not null
+column status_fk: bigint not null
+column survey_status_fk: bigint not null
+column title: text not null
+column type_fk: bigint not null
+column version: bigint not null
+primary key (id), named trial_pkey
+foreign key (department_fk) references department(id), named trial_department_fkc
+foreign key (modified_user_fk) references users(id), named trial_modified_user_fkc
+foreign key (sponsoring_fk) references sponsoring_type(id), named trial_sponsoring_fkc
+foreign key (status_fk) references trial_status_type(id), named trial_status_fkc
+foreign key (survey_status_fk) references survey_status_type(id), named trial_survey_status_fkc
+foreign key (type_fk) references trial_type(id), named trial_type_fkc
+
+== table trial_status_action
+column action: character varying(1024) not null
+column id: bigint not null
+primary key (id), named trial_status_action_pkey
+unique (action), named trial_status_action_action_key
+
+== table trial_status_transition
+column transitions_fk: bigint not null
+column trial_status_types_fk: bigint not null
+foreign key (transitions_fk) references trial_status_type(id), named trial_status_type_transitions_fkc
+foreign key (trial_status_types_fk) references trial_status_type(id), named trial_status_type_trial_status_types_fkc
+
+== table trial_status_type
+column color: character varying(1024) not null
+column id: bigint not null
+column ignore_timeline_events: boolean not null
+column initial: boolean not null
+column lockdown: boolean not null
+column name_l10n_key: character varying(1024) not null
+column node_style_class: character varying(1024)
+column relevant_for_courses: boolean not null
+primary key (id), named trial_status_type_pkey
+unique (name_l10n_key), named trial_status_type_name_l10n_key_key
+
+== table trial_status_type_action
+column actions_fk: bigint not null
+column trial_status_types_fk: bigint not null
+foreign key (actions_fk) references trial_status_action(id), named trial_status_type_actions_fkc
+foreign key (trial_status_types_fk) references trial_status_type(id), named trial_status_action_trial_status_types_fkc
+
+== table trial_tag
+column excel: boolean not null
+column id: bigint not null
+column max_occurrence: integer
+column mismatch_msg_l10n_key: character varying(1024)
+column name_l10n_key: character varying(1024) not null
+column notify_missing: boolean not null
+column payoffs: boolean not null
+column reg_exp: character varying(1024)
+column visible: boolean not null
+primary key (id), named trial_tag_pkey
+unique (name_l10n_key), named trial_tag_name_l10n_key_key
+
+== table trial_tag_value
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column tag_fk: bigint not null
+column trial_fk: bigint not null
+column value: character varying(1024) not null
+column version: bigint not null
+primary key (id), named trial_tag_value_pkey
+foreign key (modified_user_fk) references users(id), named trial_tag_value_modified_user_fkc
+foreign key (tag_fk) references trial_tag(id), named trial_tag_value_tag_fkc
+foreign key (trial_fk) references trial(id), named trial_tag_value_trial_fkc
+
+== table trial_type
+column id: bigint not null
+column name_l10n_key: character varying(1024) not null
+column person: boolean not null
+column visible: boolean not null
+primary key (id), named trial_type_pkey
+unique (name_l10n_key), named trial_type_name_l10n_key_key
+
+== table trusted_device
+column created: timestamp without time zone not null
+column created_host: character varying(1024)
+column device_token: character varying(1024) not null
+column id: bigint not null
+column last_used: timestamp without time zone
+column last_used_host: character varying(1024)
+column password_fk: bigint not null
+column user_agent: character varying(1024)
+primary key (id), named trusted_device_pkey
+unique (device_token), named trusted_device_device_token_key
+foreign key (password_fk) references password(id), named trusted_device_password_fkc
+
+== table user_permission_profile
+column active: boolean not null
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint
+column profile: character varying(1024) not null
+column user_fk: bigint not null
+column version: bigint not null
+primary key (id), named user_permission_profile_pkey
+foreign key (modified_user_fk) references users(id), named user_permission_profile_modified_user_fkc
+foreign key (user_fk) references users(id), named user_permission_profile_user_fkc
+
+== table users
+column auth_method: character varying(1024) not null
+column auth_provider: character varying(1024)
+column date_format: character varying(1024)
+column decimal_separator: character varying(1024)
+column decrypt: boolean not null
+column decrypt_untrusted: boolean not null
+column deferred_delete: boolean not null
+column deferred_delete_reason: text
+column department_fk: bigint not null
+column enable_course_module: boolean not null
+column enable_department_module: boolean not null
+column enable_input_field_module: boolean not null
+column enable_inventory_module: boolean not null
+column enable_mass_mail_module: boolean not null
+column enable_proband_module: boolean not null
+column enable_staff_module: boolean not null
+column enable_trial_module: boolean not null
+column enable_user_module: boolean not null
+column id: bigint not null
+column identity_fk: bigint
+column inherited_permission_profile_group_list: character varying(1024)
+column inherited_property_list: character varying(1024)
+column key_pair_fk: bigint
+column last_password_fk: bigint
+column locale: character varying(1024) not null
+column locked: boolean not null
+column locked_untrusted: boolean not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint
+column name: character varying(1024) not null
+column parent_fk: bigint
+column show_tooltips: boolean not null
+column tab_orientation: character varying(1024)
+column theme: character varying(1024)
+column time_zone: character varying(1024) not null
+column version: bigint not null
+column visible_course_tab_list: character varying(1024)
+column visible_department_tab_list: character varying(1024)
+column visible_input_field_tab_list: character varying(1024)
+column visible_inventory_tab_list: character varying(1024)
+column visible_mass_mail_tab_list: character varying(1024)
+column visible_proband_tab_list: character varying(1024)
+column visible_staff_tab_list: character varying(1024)
+column visible_trial_tab_list: character varying(1024)
+column visible_user_tab_list: character varying(1024)
+primary key (id), named users_pkey
+unique (key_pair_fk), named users_key_pair_fk_key
+unique (name), named users_name_key
+foreign key (department_fk) references department(id), named users_department_fkc
+foreign key (identity_fk) references staff(id), named users_identity_fkc
+foreign key (key_pair_fk) references key_pair(id), named users_key_pair_fkc
+foreign key (last_password_fk) references password(id), named users_last_password_fkc
+foreign key (modified_user_fk) references users(id), named users_modified_user_fkc
+foreign key (parent_fk) references users(id), named users_parent_fkc
+
+== table valid_criterion_property_restriction
+column criterion_properties_fk: bigint not null
+column valid_restrictions_fk: bigint not null
+foreign key (criterion_properties_fk) references criterion_property(id), named criterion_restriction_criterion_properties_fkc
+foreign key (valid_restrictions_fk) references criterion_restriction(id), named criterion_property_valid_restrictions_fkc
+
+== table visit
+column description: text
+column id: bigint not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column reimbursement: double precision not null
+column title: character varying(1024) not null
+column token: character varying(1024) not null
+column trial_fk: bigint not null
+column type_fk: bigint not null
+column version: bigint not null
+primary key (id), named visit_pkey
+foreign key (modified_user_fk) references users(id), named visit_modified_user_fkc
+foreign key (trial_fk) references trial(id), named visit_trial_fkc
+foreign key (type_fk) references visit_type(id), named visit_type_fkc
+
+== table visit_schedule_item
+column description: text
+column duration: integer
+column group_fk: bigint
+column id: bigint not null
+column internal: boolean not null
+column mode: character varying(1024) not null
+column modified_timestamp: timestamp without time zone not null
+column modified_user_fk: bigint not null
+column notify: boolean not null
+column offset_seconds: integer
+column start: timestamp without time zone
+column start_tag_fk: bigint
+column stop: timestamp without time zone
+column stop_tag_fk: bigint
+column token: character varying(1024)
+column trial_fk: bigint not null
+column version: bigint not null
+column visit_fk: bigint
+primary key (id), named visit_schedule_item_pkey
+foreign key (group_fk) references proband_group(id), named visit_schedule_item_group_fkc
+foreign key (modified_user_fk) references users(id), named visit_schedule_item_modified_user_fkc
+foreign key (start_tag_fk) references proband_list_entry_tag(id), named visit_schedule_item_start_tag_fkc
+foreign key (stop_tag_fk) references proband_list_entry_tag(id), named visit_schedule_item_stop_tag_fkc
+foreign key (trial_fk) references trial(id), named visit_schedule_item_trial_fkc
+foreign key (visit_fk) references visit(id), named visit_schedule_item_visit_fkc
+
+== table visit_type
+column color: character varying(1024) not null
+column id: bigint not null
+column max_occurrence: integer
+column name_l10n_key: character varying(1024) not null
+column travel: boolean not null
+column visible: boolean not null
+primary key (id), named visit_type_pkey
+unique (name_l10n_key), named visit_type_name_l10n_key_key
+
+== table zip
+column city_name: character varying(1024) not null
+column country_name: character varying(1024) not null
+column id: bigint not null
+column province: character varying(1024)
+column zip_code: character varying(1024) not null
+primary key (id), named zip_pkey
+
+== sequence hibernate_sequence
+bigint, start 1, increment 1, from 1 to 9223372036854775807, cache 1
