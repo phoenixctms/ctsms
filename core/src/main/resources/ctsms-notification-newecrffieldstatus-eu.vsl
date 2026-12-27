@@ -1,0 +1,58 @@
+Kaixo, $ecrffieldstatusentry_listentry_trial_name entseguko ekipoko kidea edo $ecrffieldstatusentry_listentry_trial_department zentroko kidea:
+
+Gertaera honen berri ematen dizugu:
+
+   $type
+
+   • Entsegua:                 $ecrffieldstatusentry_listentry_trial_name
+   • Entseguaren zentroa:      $ecrffieldstatusentry_listentry_trial_department
+   • Subjektua:                #if($string_utils.isEmpty($ecrffieldstatusentry_listentry_proband_alias))$ecrffieldstatusentry_listentry_proband_id#{else}$ecrffieldstatusentry_listentry_proband_alias#end
+
+   • eCRF:                     $ecrf_repeat_name
+#if($notification.ecrfFieldStatusEntry.listEntry.group)
+   • Subjektu-taldea:          $notification.ecrfFieldStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfFieldStatusEntry.visit)
+   • Bisita:                   $notification.ecrfFieldStatusEntry.visit.title
+#end
+   • eCRF atala:               $ecrffieldstatusentry_ecrffield_section
+   • Sarrera-eremua:           ${ecrffieldstatusentry_ecrffield_position}. $ecrffieldstatusentry_ecrffield_field_name
+#if($notification.ecrfFieldStatusEntry.ecrfField.series)
+   • Indizea:                  $ecrffieldstatusentry_index
+#end
+
+   • eCRF argibide-eskaeraren egoera: $ecrffieldstatusentry_status
+
+   • Aldatu duena:             #if($notification.ecrfFieldStatusEntry.modifiedUser.identity)$ecrffieldstatusentry_modifieduser_identity_name#{else}$ecrffieldstatusentry_modifieduser_name#end
+
+
+Iruzkina:
+
+$ecrffieldstatusentry_comment
+
+#if(${index_field_log.size()} > 0)Historia:
+
+#foreach($log in $index_field_log)
+#if(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldStatusEntryOutVO")
+   • $log.status.name: $!log.comment
+#elseif(${log.class.name} == "org.phoenixctms.ctsms.vo.ECRFFieldValueOutVO")
+   • gordeta (#if($string_utils.isEmpty($log.reasonForChange))bertsioa: $log.version#{else}$log.reasonForChange#end): $ecrf_input_field_value_adapter.toString($log)
+#end
+#end
+
+#end#if(!$notification.ecrfFieldStatusEntry.status.resolved)
+Mesedez, egiaztatu sartutako datuak eCRF argibide-eskaera ebazteko:
+
+   $http_base_url/shared/ecrfSection.jsf?issueid=$ecrffieldstatusentry_id
+#else
+eCRF argibide-eskaera itxita dago.
+#end
+
+Eskerrik asko!
+
+Sistemak automatikoki sortu du mezu hau ($generated_on); baliteke dagoeneko eguneratuta ez egotea. Ez erantzun mezu honi.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instantzia: $instance_name

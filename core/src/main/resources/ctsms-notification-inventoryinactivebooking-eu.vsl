@@ -1,0 +1,43 @@
+Kaixo, $inventorybooking_onbehalfof_firstname:
+
+Gertaera honen berri ematen dizugu:
+
+   $type
+
+   • Inbentarioa:            $inventorybooking_inventory_name
+   • Inbentarioaren zentroa: $inventorybooking_inventory_department
+   • Inbentarioaren kat.:    $inventorybooking_inventory_category
+
+   • Egoera mota:            $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Eskatzailea:            $inventorystatusentry_originator_name
+#end
+   • Egoeraren hasiera:      $inventorystatusentry_start
+   • Egoeraren amaiera:      $inventorystatusentry_stop
+
+   • Erreserbaren hasiera:   $inventorybooking_start
+   • Erreserbaren amaiera:   $inventorybooking_stop
+
+   • Ikastarorako:           $inventorybooking_course_name
+   • Entsegurako:            $inventorybooking_trial_name
+   • Subjekturako:           #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+
+
+Egoeraren iruzkina:
+
+$inventorystatusentry_comment
+
+Erreserbaren iruzkina:
+
+$inventorybooking_comment
+
+Mesedez, prestatu eta/edo hartu beharreko neurriak.
+
+Eskerrik asko!
+
+Sistemak automatikoki sortu du mezu hau ($generated_on); baliteke dagoeneko eguneratuta ez egotea. Ez erantzun mezu honi.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instantzia: $instance_name

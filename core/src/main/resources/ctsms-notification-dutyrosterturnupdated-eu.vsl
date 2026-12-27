@@ -1,0 +1,40 @@
+Kaixo, $staff_firstname:
+
+Gertaera honen berri ematen dizugu:
+
+   $type
+
+   • Entsegua:            $dutyrosterturn_trial_name
+   • Txandaren hasiera:   $dutyrosterturn_start
+   • Txandaren amaiera:   $dutyrosterturn_stop
+
+   • Egutegia:            $dutyrosterturn_calendar
+   • Txandaren izenburua: $dutyrosterturn_title
+   • Bisita:              $dutyrosterturn_visitscheduleitem_name
+
+   • Langileriako kidea:  $dutyrosterturn_staff_name
+#if($notification.dutyRosterTurn.selfAllocatable)
+   • Norberak har dezake.
+#else
+   • Ezin da norberak hartu.
+#end
+
+   • Aldatu duena:        #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+
+
+Txandaren iruzkina:
+
+$dutyrosterturn_comment
+
+Txanden esleipenak derrigorrezkoak dira, eta behin betiko finkatu arte alda daitezke. Ikuspegi eguneratua beheko helbidean duzu eskuragarri:
+
+   $http_base_url/trial/dutyRosterSchedule.jsf
+
+Eskerrik asko!
+
+Sistemak automatikoki sortu du mezu hau ($generated_on); baliteke dagoeneko eguneratuta ez egotea. Ez erantzun mezu honi.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instantzia: $instance_name
