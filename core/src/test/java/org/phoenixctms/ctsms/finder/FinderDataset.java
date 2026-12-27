@@ -579,13 +579,7 @@ final class FinderDataset {
 		for (CriterionRestriction restriction : CriterionRestriction.values()) {
 			db.insert("criterion_restriction", getRestrictionId(restriction), "restriction", restriction.name(), "name_l10n_key", restriction.name());
 		}
-		insertCriterionProperty(db, PROPERTY_PROBAND_ID, "PROBAND_DB", "proband.id", "LONG");
-		insertCriterionProperty(db, PROPERTY_PROBAND_PERSON, "PROBAND_DB", "proband.person", "BOOLEAN");
-		insertCriterionProperty(db, PROPERTY_PROBAND_DEPARTMENT, "PROBAND_DB", "proband.department.id", "LONG");
-	}
-
-	private static void insertCriterionProperty(FinderDatasetWriter db, long id, String module, String property, String valueType) throws Exception {
-		db.insert("criterion_property", id, "module", module, "property", property, "value_type", valueType, "name_l10n_key", property);
+		FinderCriterionProperties.insert(db);
 	}
 
 	/**
@@ -1160,8 +1154,6 @@ final class FinderDataset {
 	}
 
 	private static void insertMassMails(FinderDatasetWriter db) throws Exception {
-		insertCriterionProperty(db, PROPERTY_MASS_MAIL_ID, "MASS_MAIL_DB", "massMail.id", "LONG");
-		insertCriterionProperty(db, PROPERTY_MASS_MAIL_DEPARTMENT, "MASS_MAIL_DB", "massMail.department.id", "LONG");
 		db.insert("mass_mail_type", 5401, "proband_list_status_required", true);
 		db.insert("mass_mail_status_type", 5402, "color", "WHITE", "locked", true, "sending", true);
 		db.insert("mass_mail_status_type", 5403, "color", "WHITE", "sending", true);
@@ -1386,8 +1378,6 @@ final class FinderDataset {
 	}
 
 	private static void insertCourseParticipations(FinderDatasetWriter db) throws Exception {
-		insertCriterionProperty(db, PROPERTY_COURSE_ID, "COURSE_DB", "course.id", "LONG");
-		insertCriterionProperty(db, PROPERTY_COURSE_CATEGORY, "COURSE_DB", "course.category.id", "LONG");
 		db.insert("course_category", COURSE_CATEGORY_EXPIRING, "color", "WHITE", "visible", true);
 		// a renewal that is renewed by its preceding course again, by mistake:
 		linkCourseRenewals(db, COURSE_RENEWAL, COURSE_RENEWED);
@@ -1428,7 +1418,6 @@ final class FinderDataset {
 	 * Input fields with categories, selection set values and units.
 	 */
 	private static void insertInquiryFields(FinderDatasetWriter db) throws Exception {
-		insertCriterionProperty(db, PROPERTY_INPUT_FIELD_ID, "INPUT_FIELD_DB", "inputField.id", "LONG");
 		insertField(db, FIELD_WEIGHT, "FLOAT", "inquiry weight", "title_l10n_key", "Weight in kg", "category", "vitals");
 		insertField(db, FIELD_SMOKER, "SELECT_ONE_DROPDOWN", "inquiry smoker", "external_id", "HL7-9", "category", "habits");
 		insertField(db, FIELD_SKETCH, "SKETCH", "inquiry sketch", "category", "Habits 2");
@@ -1697,12 +1686,7 @@ final class FinderDataset {
 	 * More rows of the tables of types, whose other rows are with the entities that use them.
 	 */
 	private static void insertOtherTypes(FinderDatasetWriter db) throws Exception {
-		insertCriterionProperty(db, PROPERTY_DEPARTMENT_ID, "DEPARTMENT_DB", "department.id", "LONG");
-		insertCriterionProperty(db, PROPERTY_INVENTORY_ID, "INVENTORY_DB", "inventory.id", "LONG");
 		// for the tests of their DAOs:
-		insertCriterionProperty(db, PROPERTY_STAFF_ID, "STAFF_DB", "staff.id", "LONG");
-		insertCriterionProperty(db, PROPERTY_TRIAL_ID, "TRIAL_DB", "trial.id", "LONG");
-		insertCriterionProperty(db, PROPERTY_USER_ID, "USER_DB", "user.id", "LONG");
 		db.insert("lecturer_competence", LECTURER_COMPETENCE_HIDDEN);
 		insertLecturer(db, 8245, COURSE_B, STAFF_3, LECTURER_COMPETENCE_HIDDEN);
 		insertLecturer(db, 8246, COURSE_B, STAFF_ORGANISATION, LECTURER_COMPETENCE_VISIBLE);

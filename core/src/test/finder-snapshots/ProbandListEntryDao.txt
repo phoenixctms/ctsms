@@ -361,6 +361,46 @@ sql, executed 1x:
   where this_.TRIAL_FK=?
   -- 0
 
+== findTrialRows: all
+count: 9
+in this order: (1301, 1301, 1001, 401) (1302, 1302, 1002, 402) (1303, 1303, 1003, 401) (1304, 1304, 1006, null) (1305, 1305, 1007, null) (1306, 1306, 1009, 403) (1307, 1307, 1001, 404) (1308, 1308, 1008, null) (1309, 1309, 1010, 404)
+sql, executed 1x:
+  select this_.ID as y0_, this_.POSITION as y1_, this_.PROBAND_FK as y2_, this_.GROUP_FK as y3_
+  from PROBAND_LIST_ENTRY this_
+  order by this_.POSITION asc
+
+== findTrialRows: trial
+count: 6
+in this order: (1301, 1301, 1001, 401) (1302, 1302, 1002, 402) (1303, 1303, 1003, 401) (1304, 1304, 1006, null) (1305, 1305, 1007, null) (1306, 1306, 1009, 403)
+sql, executed 1x:
+  select this_.ID as y0_, this_.POSITION as y1_, this_.PROBAND_FK as y2_, this_.GROUP_FK as y3_
+  from PROBAND_LIST_ENTRY this_
+  where this_.TRIAL_FK=?
+  order by this_.POSITION asc
+  -- 321
+
+== findTrialRows: trial, department
+count: 1
+in this order: (1307, 1307, 1001, 404)
+sql, executed 1x:
+  select this_.ID as y0_, this_.POSITION as y1_, this_.PROBAND_FK as y2_, this_.GROUP_FK as y3_
+  from PROBAND_LIST_ENTRY this_
+  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  where this_.TRIAL_FK=? and probandimp1_.DEPARTMENT_FK=?
+  order by this_.POSITION asc
+  -- 322, 101
+
+== findTrialRows: department
+count: 2
+in this order: (1308, 1308, 1008, null) (1309, 1309, 1010, 404)
+sql, executed 1x:
+  select this_.ID as y0_, this_.POSITION as y1_, this_.PROBAND_FK as y2_, this_.GROUP_FK as y3_
+  from PROBAND_LIST_ENTRY this_
+  inner join PROBAND probandimp1_ on this_.PROBAND_FK=probandimp1_.ID
+  where probandimp1_.DEPARTMENT_FK=?
+  order by this_.POSITION asc
+  -- 102
+
 == getByRandomizationListCode: code of the trial
 ProbandListEntry value: 1307
 sql, executed 1x:

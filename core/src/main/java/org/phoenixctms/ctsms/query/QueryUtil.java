@@ -686,16 +686,16 @@ public final class QueryUtil {
 
 	private static void appendNormalizedHashVariantsOr(StringBuilder hqlWhereClause, ArrayList<QueryParameterValue> queryValues, String propertyName,
 			SearchHashColumn hashColumn, Iterator<String[]> variantsIt) throws Exception {
-		if (variantsIt.hasNext()) {
-			hqlWhereClause.append("(");
-			boolean first = true;
-			while (variantsIt.hasNext()) {
-				if (!first) {
-					hqlWhereClause.append(" or ");
-				}
-				appendHashForSearchVariantsContainsHql(hqlWhereClause, queryValues, propertyName, hashColumn, variantsIt.next()[0]);
+		boolean first = true;
+		while (variantsIt.hasNext()) {
+			String variant = variantsIt.next()[0];
+			if (!CommonUtil.isEmptyString(variant)) {
+				hqlWhereClause.append(first ? "(" : " or ");
+				appendHashForSearchVariantsContainsHql(hqlWhereClause, queryValues, propertyName, hashColumn, variant);
 				first = false;
 			}
+		}
+		if (!first) {
 			hqlWhereClause.append(")");
 		}
 	}
@@ -945,11 +945,18 @@ public final class QueryUtil {
 				appendHashForSearchEqHql(hqlWhereClause, queryValues, propertyName, hashColumn, CriterionValueType.FLOAT_HASH, criterion);
 			}
 			//STRING_HASH:
-			hqlWhereClause.append(" or ");
-			appendHashForSearchVariantsContainsHql(hqlWhereClause, queryValues, propertyName, hashColumn, value);
+			if (!CommonUtil.isEmptyString(value)) {
+				hqlWhereClause.append(" or ");
+				appendHashForSearchVariantsContainsHql(hqlWhereClause, queryValues, propertyName, hashColumn, value);
+			}
 			//TIMESTAMP_HASH:
 			try {
-				Date date = CommonUtil.parseDate(value, CommonUtil.getInputDateTimePattern(CoreUtil.getUserContext().getDateFormat()), CommonUtil.timeZoneFromString(timeZone));
+				Date date;
+				if (!CommonUtil.isEmptyString(timeZone)) {
+					date = CommonUtil.parseDate(value, CommonUtil.getInputDateTimePattern(CoreUtil.getUserContext().getDateFormat()), CommonUtil.timeZoneFromString(timeZone));
+				} else {
+					date = CommonUtil.parseDate(value, CommonUtil.getInputDateTimePattern(CoreUtil.getUserContext().getDateFormat()));
+				}
 				hqlWhereClause.append(" or ");
 				criterion.setTimestampValue(date);
 				appendHashForSearchEqHql(hqlWhereClause, queryValues, propertyName, hashColumn, CriterionValueType.TIMESTAMP_HASH, criterion);
@@ -1620,7 +1627,7 @@ public final class QueryUtil {
 							case HOUR_EQ:
 								hqlTerm.append("hour(");
 								hqlTerm.append(propertyName);
-								hqlTerm.append(") == ?");
+								hqlTerm.append(") = ?");
 								break;
 							case HOUR_GE:
 								hqlTerm.append("hour(");
@@ -1648,9 +1655,9 @@ public final class QueryUtil {
 								hqlTerm.append(") != ?");
 								break;
 							case MINUTE_EQ:
-								hqlTerm.append("hour(");
+								hqlTerm.append("minute(");
 								hqlTerm.append(propertyName);
-								hqlTerm.append(") == ?");
+								hqlTerm.append(") = ?");
 								break;
 							case MINUTE_GE:
 								hqlTerm.append("minute(");
@@ -2258,6 +2265,10 @@ public final class QueryUtil {
 			query.setString(pos, EventImportance.fromString(value).name());
 		} else if (propertyClass.equals(JobStatus.class)) {
 			query.setString(pos, JobStatus.fromString(value).name());
+		} else if (propertyClass.equals(PaymentMethod.class)) {
+			query.setString(pos, PaymentMethod.fromString(value).name());
+		} else if (propertyClass.equals(VisitScheduleDateMode.class)) {
+			query.setString(pos, VisitScheduleDateMode.fromString(value).name());
 			//} else if (propertyClass.isArray() && propertyClass.getComponentType().equals(java.lang.Byte.TYPE)) { // only string hashes supported, no boolean, float, etc...
 			//	query.setBinary(pos, CryptoUtil.hashForSearch(value));
 		} else {

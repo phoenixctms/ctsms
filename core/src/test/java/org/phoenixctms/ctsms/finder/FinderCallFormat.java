@@ -95,12 +95,12 @@ final class FinderCallFormat {
 	/**
 	 * Statements with the same text are written once, with one line of parameters per execution: a finder that loads each entity of its result shows as such.
 	 */
-	static List<String> formatStatements(List<SqlRecorder.Execution> executions, boolean sorted) {
+	static List<String> formatStatements(List<SqlRecorder.Execution> executions, boolean sorted, VariablePeriod period) {
 		LinkedHashMap<String, List<String>> statements = new LinkedHashMap<String, List<String>>();
 		for (SqlRecorder.Execution execution : executions) {
 			ArrayList<String> values = new ArrayList<String>();
 			for (Object value : execution.getParameters()) {
-				values.add(formatValue(value));
+				values.add(formatParameter(value, period));
 			}
 			sortInLists(execution.getSql(), values);
 			statements.computeIfAbsent(normalize(execution.getSql()), sql -> new ArrayList<String>()).add(String.join(", ", values));
@@ -204,6 +204,26 @@ final class FinderCallFormat {
 		}
 		// its toString may differ from run to run
 		throw new IllegalArgumentException("no format for " + value.getClass().getName());
+	}
+
+	private static String formatParameter(Object value, VariablePeriod period) {
+		if (period != null && (value instanceof java.sql.Date || value instanceof Timestamp)) {
+			Date runStart = new Date(RUN_START);
+			Date now = new Date();
+			if (isBetween((Date) value, DateCalc.addInterval(runStart, period, null), DateCalc.addInterval(now, period, null))) {
+				return value instanceof Timestamp ? "<now + " + period + ">" : "<today + " + period + ">";
+			} else if (isBetween((Date) value, DateCalc.subInterval(runStart, period, null), DateCalc.subInterval(now, period, null))) {
+				return value instanceof Timestamp ? "<now - " + period + ">" : "<today - " + period + ">";
+			}
+		}
+		return formatValue(value);
+	}
+
+	private static boolean isBetween(Date value, Date from, Date to) {
+		if (value instanceof java.sql.Date) {
+			return value.toString().equals(new java.sql.Date(to.getTime()).toString());
+		}
+		return value.getTime() >= from.getTime() && value.getTime() <= to.getTime();
 	}
 
 	private static String formatDate(Date value) {

@@ -526,6 +526,34 @@ sql, executed 1x:
   where this_.LIST_ENTRY_FK=? and this_.TAG_FK=?
   -- 1306, 4201
 
+== findTrialSelectionRows: all
+count: 11
+in this order: (4202, 4033, 1001) (4202, 4033, 1002) (4202, 4034, 1003) (4201, 4031, 1001) (4201, 4031, 1003) (4201, 4031, 1006) (4212, 4031, 1001) (4201, 4032, 1002) (4212, 4032, 1010) (4203, 4035, 1001) (4203, 4035, 1007)
+sql, executed 1x:
+  select tag2_.ID as y0_, selectionv4_.ID as y1_, listentry1_.PROBAND_FK as y2_
+  from PROBAND_LIST_ENTRY_TAG_VALUE this_
+  inner join PROBAND_LIST_ENTRY listentry1_ on this_.LIST_ENTRY_FK=listentry1_.ID
+  inner join PROBAND_LIST_ENTRY_TAG tag2_ on this_.TAG_FK=tag2_.ID
+  inner join INPUT_FIELD_VALUE inputfield3_ on this_.VALUE_FK=inputfield3_.ID
+  inner join input_field_value_selection selectionv9_ on inputfield3_.ID=selectionv9_.INPUT_FIELD_VALUES_FK
+  inner join INPUT_FIELD_SELECTION_SET_VALUE selectionv4_ on selectionv9_.SELECTION_VALUES_FK=selectionv4_.ID
+  order by tag2_.POSITION asc, selectionv4_.ID asc, listentry1_.ID asc
+
+== findTrialSelectionRows: trial
+count: 9
+in this order: (4202, 4033, 1001) (4202, 4033, 1002) (4202, 4034, 1003) (4201, 4031, 1001) (4201, 4031, 1003) (4201, 4031, 1006) (4201, 4032, 1002) (4203, 4035, 1001) (4203, 4035, 1007)
+sql, executed 1x:
+  select tag2_.ID as y0_, selectionv4_.ID as y1_, listentry1_.PROBAND_FK as y2_
+  from PROBAND_LIST_ENTRY_TAG_VALUE this_
+  inner join PROBAND_LIST_ENTRY listentry1_ on this_.LIST_ENTRY_FK=listentry1_.ID
+  inner join PROBAND_LIST_ENTRY_TAG tag2_ on this_.TAG_FK=tag2_.ID
+  inner join INPUT_FIELD_VALUE inputfield3_ on this_.VALUE_FK=inputfield3_.ID
+  inner join input_field_value_selection selectionv9_ on inputfield3_.ID=selectionv9_.INPUT_FIELD_VALUES_FK
+  inner join INPUT_FIELD_SELECTION_SET_VALUE selectionv4_ on selectionv9_.SELECTION_VALUES_FK=selectionv4_.ID
+  where listentry1_.TRIAL_FK=?
+  order by tag2_.POSITION asc, selectionv4_.ID asc, listentry1_.ID asc
+  -- 321
+
 == getCount: all
 value: 25
 sql, executed 1x:

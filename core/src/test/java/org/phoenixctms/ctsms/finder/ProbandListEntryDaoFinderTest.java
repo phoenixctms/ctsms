@@ -27,6 +27,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import org.phoenixctms.ctsms.domain.ProbandListEntryDao;
+import org.phoenixctms.ctsms.domain.ProbandListEntryDaoImpl;
 import org.phoenixctms.ctsms.domain.RandomizationListCodeDao;
 import org.phoenixctms.ctsms.enumeration.ProbandListStatusLogLevel;
 import org.testng.annotations.BeforeClass;
@@ -155,5 +156,18 @@ public class ProbandListEntryDaoFinderTest extends FinderTestBase {
 		call("with text, exclude", () -> dao.getTrialRandomizeTextStratificationTagValuesCount(null, false, new TreeSet<Long>(), LIST_ENTRY_ANNA_TRIAL_2));
 		call("with text, stratification", () -> dao.getTrialRandomizeTextStratificationTagValuesCount(TRIAL_2, false, Set.of(SEX_FEMALE), null));
 		call("stratification, exclude", () -> dao.getTrialRandomizeTextStratificationTagValuesCount(null, null, Set.of(SEX_FEMALE), LIST_ENTRY_ANNA));
+	}
+
+	private ProbandListEntryDaoImpl getDaoImpl() throws Exception {
+		return getDaoImpl(ProbandListEntryDao.class, ProbandListEntryDaoImpl.class);
+	}
+
+	@Test
+	public void findTrialRows() throws Exception {
+		ProbandListEntryDaoImpl dao = getDaoImpl();
+		call("all", () -> dao.findTrialRows(null, null));
+		call("trial", () -> dao.findTrialRows(TRIAL_1, null));
+		call("trial, department", () -> dao.findTrialRows(TRIAL_2, DEPARTMENT_A));
+		call("department", () -> dao.findTrialRows(null, DEPARTMENT_B));
 	}
 }

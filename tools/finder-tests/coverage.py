@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Coverage of the DAO finders from the JaCoCo report of the finder tests.
 
-coverage.py                 the classes with a covered finder, and CriteriaUtil
+coverage.py                 the classes with a covered finder, and those of the queries (CriteriaUtil, QueryUtil, the parser)
 coverage.py ProbandDaoImpl  the lines of a class with branches that were not taken
 """
 import os
@@ -53,7 +53,7 @@ def main():
             total[1] += count
             if covered:
                 print("%-34s %s %s %s" % (name, percent((covered, count)), percent(counter(finders, "BRANCH")), percent(counter([cls], "BRANCH"))))
-        elif name in ("CriteriaUtil", "SubCriteriaMap", "CategoryCriterion", "QueryUtil"):
+        elif "/query/" in cls.get("name") and "$" not in name:
             print("%-34s %s %s %s" % (name, percent(counter([cls], "METHOD")), " " * 18, percent(counter([cls], "BRANCH"))))
     print("%-34s %s" % ("finders of all DAOs", percent(total)))
 

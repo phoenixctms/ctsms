@@ -1,0 +1,5495 @@
+== course: course.id NE
+count: 17
+Course in any order: 5003 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.ID<>?
+  -- 0
+
+== course: course.department.id NE
+count: 17
+Course in any order: 5003 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  left outer join DEPARTMENT department1_ on courseimpl0_.DEPARTMENT_FK=department1_.ID
+  where department1_.ID<>?
+  -- 0
+
+== course: course.category.id NE
+count: 17
+Course in any order: 5003 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  left outer join COURSE_CATEGORY coursecate1_ on courseimpl0_.CATEGORY_FK=coursecate1_.ID
+  where coursecate1_.ID<>?
+  -- 0
+
+== course: course.trial.id IS_NOT_NULL
+count: 5
+Course in any order: 831 832 834 837 838
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  left outer join TRIAL trialimpl1_ on courseimpl0_.TRIAL_FK=trialimpl1_.ID
+  where trialimpl1_.ID is not null
+
+== course: course.name NE
+count: 17
+Course in any order: 5003 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.NAME<>?
+  -- 'x'
+
+== course: course.stop NE
+count: 17
+Course in any order: 5003 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.STOP<>?
+  -- 2000-01-01
+
+== course: course.stopByPeriod IS_GT_TODAY_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.STOP>?
+  -- <today + TEN_YEARS>
+
+== course: course.participationDeadline IS_NOT_NULL
+count: 2
+Course in any order: 835 838
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.PARTICIPATION_DEADLINE is not null
+
+== course: course.participationByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.PARTICIPATION_DEADLINE>?
+  -- <now + TEN_YEARS>
+
+== course: course.showCvPreset NE
+count: 1
+Course in any order: 831
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.SHOW_CV_PRESET<>?
+  -- false
+
+== course: course.expires NE
+count: 4
+Course in any order: 831 837 841 842
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.EXPIRES<>?
+  -- false
+
+== course: course.validityPeriod IS_NOT_NULL
+count: 4
+Course in any order: 831 837 841 842
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.VALIDITY_PERIOD is not null
+
+== course: course.selfRegistration NE
+count: 3
+Course in any order: 835 836 838
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.SELF_REGISTRATION<>?
+  -- false
+
+== course: course.renewals.id NE
+count: 3
+Course in any order: 832 834 837
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  left outer join course_renewal renewals1_ on courseimpl0_.ID=renewals1_.PRECEDING_COURSES_FK
+  left outer join COURSE courseimpl2_ on renewals1_.RENEWALS_FK=courseimpl2_.ID
+  where courseimpl2_.ID<>?
+  -- 0
+
+== course: course.deferredDelete NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.DEFERRED_DELETE<>?
+  -- false
+
+== course: course.renewals IS_NOT_EMPTY
+count: 3
+Course in any order: 832 834 837
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where exists (select courseimpl2_.ID
+  from course_renewal renewals1_, COURSE courseimpl2_
+  where courseimpl0_.ID=renewals1_.PRECEDING_COURSES_FK and renewals1_.RENEWALS_FK=courseimpl2_.ID)
+
+== course: course.precedingCourses.id NE
+count: 7
+Course in any order: 832 834 835 836 838 841 842
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  left outer join course_renewal precedingc1_ on courseimpl0_.ID=precedingc1_.RENEWALS_FK
+  left outer join COURSE courseimpl2_ on precedingc1_.PRECEDING_COURSES_FK=courseimpl2_.ID
+  where courseimpl2_.ID<>?
+  -- 0
+
+== course: course.precedingCourses IS_NOT_EMPTY
+count: 7
+Course in any order: 832 834 835 836 838 841 842
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where exists (select courseimpl2_.ID
+  from course_renewal precedingc1_, COURSE courseimpl2_
+  where courseimpl0_.ID=precedingc1_.RENEWALS_FK and precedingc1_.PRECEDING_COURSES_FK=courseimpl2_.ID)
+
+== course: course.lecturers.staff.id NE
+count: 2
+Course in any order: 5003 833
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  left outer join LECTURER lecturers1_ on courseimpl0_.ID=lecturers1_.COURSE_FK
+  left outer join STAFF staffimpl2_ on lecturers1_.STAFF_FK=staffimpl2_.ID
+  where staffimpl2_.ID<>?
+  -- 0
+
+== course: course.lecturers IS_NOT_EMPTY
+count: 2
+Course in any order: 5003 833
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where exists (select lecturers1_.ID
+  from LECTURER lecturers1_
+  where courseimpl0_.ID=lecturers1_.COURSE_FK)
+
+== course: course.modifiedTimestamp NE
+count: 17
+Course in any order: 5003 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.MODIFIED_TIMESTAMP<>?
+  -- 2000-01-01 00:00:00.000
+
+== course: course.modifiedTimestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.MODIFIED_TIMESTAMP>?
+  -- <now + TEN_YEARS>
+
+== course: course.modifiedUser.id NE
+count: 17
+Course in any order: 5003 831 832 833 834 835 836 837 838 841 842 843 844 845 846 847 848
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  left outer join users userimpl1_ on courseimpl0_.MODIFIED_USER_FK=userimpl1_.ID
+  where userimpl1_.ID<>?
+  -- 0
+
+== course: course.start IS_NOT_NULL
+count: 8
+Course in any order: 831 832 833 834 835 836 837 838
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.START is not null
+
+== course: course.startByPeriod IS_GT_TODAY_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.START>?
+  -- <today + TEN_YEARS>
+
+== course: course.description IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.DESCRIPTION is not null
+
+== course: course.maxNumberOfParticipants IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.MAX_NUMBER_OF_PARTICIPANTS is not null
+
+== course: course.certificate NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.CERTIFICATE<>?
+  -- false
+
+== course: course.validityPeriodDays IS_NOT_NULL
+count: 1
+Course in any order: 841
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.VALIDITY_PERIOD_DAYS is not null
+
+== course: course.institution.id IS_NOT_NULL
+count: 2
+Course in any order: 831 832
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  left outer join STAFF staffimpl1_ on courseimpl0_.INSTITUTION_FK=staffimpl1_.ID
+  where staffimpl1_.ID is not null
+
+== course: course.deferredDeleteReason IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct courseimpl0_.{29 columns}
+  from COURSE courseimpl0_
+  where courseimpl0_.DEFERRED_DELETE_REASON is not null
+
+== department: department.id NE
+count: 2
+Department in any order: 101 102
+sql, executed 1x:
+  select distinct department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.ID<>?
+  -- 0
+
+== department: department.nameL10nKey NE
+count: 2
+Department in any order: 101 102
+sql, executed 1x:
+  select distinct department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.NAME_L10N_KEY<>?
+  -- 'x'
+
+== department: department.visible NE
+count: 1
+Department in any order: 101
+sql, executed 1x:
+  select distinct department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.VISIBLE<>?
+  -- false
+
+== department: department.modifiedTimestamp NE
+count: 2
+Department in any order: 101 102
+sql, executed 1x:
+  select distinct department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.MODIFIED_TIMESTAMP<>?
+  -- 2000-01-01 00:00:00.000
+
+== department: department.modifiedTimestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct department0_.{12 columns}
+  from DEPARTMENT department0_
+  where department0_.MODIFIED_TIMESTAMP>?
+  -- <now + TEN_YEARS>
+
+== department: department.modifiedUser.id IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct department0_.{12 columns}
+  from DEPARTMENT department0_
+  left outer join users userimpl1_ on department0_.MODIFIED_USER_FK=userimpl1_.ID
+  where userimpl1_.ID is not null
+
+== department: department.jobs.type.id NE
+count: 2
+Department in any order: 101 102
+sql, executed 1x:
+  select distinct department0_.{12 columns}
+  from DEPARTMENT department0_
+  left outer join JOB jobs1_ on department0_.ID=jobs1_.DEPARTMENT_FK
+  left outer join JOB_TYPE jobtypeimp2_ on jobs1_.TYPE_FK=jobtypeimp2_.ID
+  where jobtypeimp2_.ID<>?
+  -- 0
+
+== department: department.signupSettingsReference MATCHING_SIGNUP_SETTINGS
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct department0_.{12 columns}
+  from DEPARTMENT department0_
+  where exists (select signupinst1_.ID
+  from SIGNUP_INSTANCE signupinst1_
+  where textregexeq(signupinst1_.SETTINGS, (?||regexp_replace(department0_.NAME_L10N_KEY, ?, ?, 'g')||?))=?)
+  -- '(?n)^[ \t]*(trial_)?department:[ \t]*(['"]?)', '([.^$*+?()[\]{}|\\])', '\\\1', '\2[ \t\r]*($|\x23)', true
+
+== department: department.l10nTextReference MATCHING_LOCALIZED_TEXTS
+count: 2
+Department in any order: 101 102
+sql, executed 1x:
+  select distinct department0_.{12 columns}
+  from DEPARTMENT department0_
+  where exists (select bundletext1_.ID
+  from BUNDLE_TEXT bundletext1_
+  where (bundletext1_.DEPARTMENT_FK is null) and bundletext1_.BUNDLE=? and textregexeq(bundletext1_.TEXT, (?||regexp_replace(department0_.NAME_L10N_KEY, ?, ?, 'g')||?))=? and bundletext1_.VERSION=(select max(bundletext2_.VERSION)
+  from BUNDLE_TEXT bundletext2_
+  where (bundletext2_.DEPARTMENT_FK is null) and bundletext2_.BUNDLE=bundletext1_.BUNDLE and bundletext2_.LOCALE=bundletext1_.LOCALE))
+  -- 'DEPARTMENT_NAMES', '(?n)^[ \t]*', '([.^$*+?()[\]{}|\\])', '\\\1', '([ \t]*[=:]|[ \t\r]|$)', true
+
+== department: department.trialAliasFormatReference MATCHING_TRIAL_ALIAS_FORMATS
+count: 2
+Department in any order: 101 102
+sql, executed 1x:
+  select distinct department0_.{12 columns}
+  from DEPARTMENT department0_
+  where exists (select trialimpl1_.ID
+  from TRIAL trialimpl1_
+  where textregexeq(trialimpl1_.PROBAND_ALIAS_FORMAT, (?||regexp_replace(department0_.NAME_L10N_KEY, ?, ?, 'g')||?))=?)
+  -- '(^|[,}[:space:]])[[:space:]]*', '([.^$*+?()[\]{}|\\])', '\\\1', '[[:space:]]*[{]|[{][[:space:]]*0[[:space:]]*([}]|,(?![[:space:]]*select))', true
+
+== department: department.jobCount NE
+count: 2
+Department in any order: 101 102
+sql, executed 1x:
+  select distinct department0_.{12 columns}
+  from DEPARTMENT department0_
+  where (select count(jobs1_.DEPARTMENT_FK)
+  from JOB jobs1_
+  where department0_.ID=jobs1_.DEPARTMENT_FK)<>?
+  -- 0
+
+== inputField: inputField.id NE
+count: 15
+InputField in any order: 2091 2092 4021 4022 4023 4024 4025 4026 611 612 613 7001 7002 7003 7004
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.ID<>?
+  -- 0
+
+== inputField: inputField.nameL10nKey NE
+count: 15
+InputField in any order: 2091 2092 4021 4022 4023 4024 4025 4026 611 612 613 7001 7002 7003 7004
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.NAME_L10N_KEY<>?
+  -- 'x'
+
+== inputField: inputField.titleL10nKey IS_NOT_NULL
+count: 7
+InputField in any order: 2091 2092 4021 4026 613 7001 7004
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.TITLE_L10N_KEY is not null
+
+== inputField: inputField.externalId IS_NOT_NULL
+count: 3
+InputField in any order: 2091 4022 7002
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.EXTERNAL_ID is not null
+
+== inputField: inputField.localized NE
+count: 4
+InputField in any order: 2092 4026 613 7004
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.LOCALIZED<>?
+  -- false
+
+== inputField: inputField.inquiries.trial.id NE
+count: 6
+InputField in any order: 611 612 7001 7002 7003 7004
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  left outer join INQUIRY inquiries1_ on inputfield0_.ID=inquiries1_.FIELD_FK
+  left outer join TRIAL trialimpl2_ on inquiries1_.TRIAL_FK=trialimpl2_.ID
+  where trialimpl2_.ID<>?
+  -- 0
+
+== inputField: inputField.listEntryTags.trial.id NE
+count: 6
+InputField in any order: 4021 4022 4023 4024 4025 4026
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  left outer join PROBAND_LIST_ENTRY_TAG listentryt1_ on inputfield0_.ID=listentryt1_.FIELD_FK
+  left outer join TRIAL trialimpl2_ on listentryt1_.TRIAL_FK=trialimpl2_.ID
+  where trialimpl2_.ID<>?
+  -- 0
+
+== inputField: inputField.ecrfFields.trial.id NE
+count: 5
+InputField in any order: 2091 2092 611 612 613
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  left outer join ecrf_field ecrffields1_ on inputfield0_.ID=ecrffields1_.FIELD_FK
+  left outer join TRIAL trialimpl2_ on ecrffields1_.TRIAL_FK=trialimpl2_.ID
+  where trialimpl2_.ID<>?
+  -- 0
+
+== inputField: inputField.selectionSetValues IS_NOT_EMPTY
+count: 7
+InputField in any order: 2092 4021 4022 4023 613 7002 7003
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where exists (select selections1_.ID
+  from INPUT_FIELD_SELECTION_SET_VALUE selections1_
+  where inputfield0_.ID=selections1_.FIELD_FK)
+
+== inputField: inputField.selectionSetValues.nameL10nKey NE
+count: 7
+InputField in any order: 2092 4021 4022 4023 613 7002 7003
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  left outer join INPUT_FIELD_SELECTION_SET_VALUE selections1_ on inputfield0_.ID=selections1_.FIELD_FK
+  where selections1_.NAME_L10N_KEY<>?
+  -- 'x'
+
+== inputField: inputField.selectionSetValues.value NE
+count: 7
+InputField in any order: 2092 4021 4022 4023 613 7002 7003
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  left outer join INPUT_FIELD_SELECTION_SET_VALUE selections1_ on inputfield0_.ID=selections1_.FIELD_FK
+  where selections1_.VALUE<>?
+  -- 'x'
+
+== inputField: inputField.units IS_NOT_EMPTY
+count: 2
+InputField in any order: 2092 7001
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where exists (select units1_.ID
+  from INPUT_FIELD_UNIT units1_
+  where inputfield0_.ID=units1_.FIELD_FK)
+
+== inputField: inputField.units.nameL10nKey NE
+count: 2
+InputField in any order: 2092 7001
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  left outer join INPUT_FIELD_UNIT units1_ on inputfield0_.ID=units1_.FIELD_FK
+  where units1_.NAME_L10N_KEY<>?
+  -- 'x'
+
+== inputField: inputField.units.value NE
+count: 2
+InputField in any order: 2092 7001
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  left outer join INPUT_FIELD_UNIT units1_ on inputfield0_.ID=units1_.FIELD_FK
+  where units1_.VALUE<>?
+  -- 'x'
+
+== inputField: inputField.fieldType NE
+count: 15
+InputField in any order: 2091 2092 4021 4022 4023 4024 4025 4026 611 612 613 7001 7002 7003 7004
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.FIELD_TYPE<>?
+  -- 'x'
+
+== inputField: inputField.category IS_NOT_NULL
+count: 4
+InputField in any order: 7001 7002 7003 7004
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.CATEGORY is not null
+
+== inputField: inputField.deferredDelete NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.DEFERRED_DELETE<>?
+  -- false
+
+== inputField: inputField.photo IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.PHOTO is not null
+
+== inputField: inputField.allowedMimeTypes IS_NOT_EMPTY
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where exists (select mimetypeim2_.ID
+  from input_field_allowed_mime_type allowedmim1_, MIME_TYPE mimetypeim2_
+  where inputfield0_.ID=allowedmim1_.INPUT_FIELDS_FK and allowedmim1_.ALLOWED_MIME_TYPES_FK=mimetypeim2_.ID)
+
+== inputField: inputField.allowedMimeTypes.mimeType NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  left outer join input_field_allowed_mime_type allowedmim1_ on inputfield0_.ID=allowedmim1_.INPUT_FIELDS_FK
+  left outer join MIME_TYPE mimetypeim2_ on allowedmim1_.ALLOWED_MIME_TYPES_FK=mimetypeim2_.ID
+  where mimetypeim2_.MIME_TYPE<>?
+  -- 'x'
+
+== inputField: inputField.modifiedTimestamp NE
+count: 15
+InputField in any order: 2091 2092 4021 4022 4023 4024 4025 4026 611 612 613 7001 7002 7003 7004
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.MODIFIED_TIMESTAMP<>?
+  -- 2000-01-01 00:00:00.000
+
+== inputField: inputField.modifiedTimestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.MODIFIED_TIMESTAMP>?
+  -- <now + TEN_YEARS>
+
+== inputField: inputField.modifiedUser.id NE
+count: 15
+InputField in any order: 2091 2092 4021 4022 4023 4024 4025 4026 611 612 613 7001 7002 7003 7004
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  left outer join users userimpl1_ on inputfield0_.MODIFIED_USER_FK=userimpl1_.ID
+  where userimpl1_.ID<>?
+  -- 0
+
+== inputField: inputField.regExp IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.REG_EXP is not null
+
+== inputField: inputField.minSelections IS_NOT_NULL
+count: 1
+InputField in any order: 611
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.MIN_SELECTIONS is not null
+
+== inputField: inputField.maxSelections IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.MAX_SELECTIONS is not null
+
+== inputField: inputField.longLowerLimit IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.LONG_LOWER_LIMIT is not null
+
+== inputField: inputField.longUpperLimit IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.LONG_UPPER_LIMIT is not null
+
+== inputField: inputField.longPreset IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.LONG_PRESET is not null
+
+== inputField: inputField.floatLowerLimit IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.FLOAT_LOWER_LIMIT is not null
+
+== inputField: inputField.floatUpperLimit IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.FLOAT_UPPER_LIMIT is not null
+
+== inputField: inputField.floatPreset IS_NOT_NULL
+count: 1
+InputField in any order: 611
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.FLOAT_PRESET is not null
+
+== inputField: inputField.floatPrecision IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.FLOAT_PRECISION is not null
+
+== inputField: inputField.minDate IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.MIN_DATE is not null
+
+== inputField: inputField.maxDate IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.MAX_DATE is not null
+
+== inputField: inputField.datePreset IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.DATE_PRESET is not null
+
+== inputField: inputField.minTimestamp IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.MIN_TIMESTAMP is not null
+
+== inputField: inputField.maxTimestamp IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.MAX_TIMESTAMP is not null
+
+== inputField: inputField.timestampPreset IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.TIMESTAMP_PRESET is not null
+
+== inputField: inputField.minTime IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.MIN_TIME is not null
+
+== inputField: inputField.maxTime IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.MAX_TIME is not null
+
+== inputField: inputField.booleanPreset IS_NOT_NULL
+count: 1
+InputField in any order: 611
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.BOOLEAN_PRESET is not null
+
+== inputField: inputField.strict IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.STRICT is not null
+
+== inputField: inputField.learn IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.LEARN is not null
+
+== inputField: inputField.userTimeZone NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.USER_TIME_ZONE<>?
+  -- false
+
+== inputField: inputField.matrixTransposed IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.MATRIX_TRANSPOSED is not null
+
+== inputField: inputField.width IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.WIDTH is not null
+
+== inputField: inputField.height IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.HEIGHT is not null
+
+== inputField: inputField.deferredDeleteReason IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inputfield0_.{46 columns}
+  from INPUT_FIELD inputfield0_
+  where inputfield0_.DEFERRED_DELETE_REASON is not null
+
+== inventory: inventory.id NE
+count: 4
+Inventory in any order: 5005 5006 6041 6042
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  where inventoryi0_.ID<>?
+  -- 0
+
+== inventory: inventory.department.id NE
+count: 4
+Inventory in any order: 5005 5006 6041 6042
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  left outer join DEPARTMENT department1_ on inventoryi0_.DEPARTMENT_FK=department1_.ID
+  where department1_.ID<>?
+  -- 0
+
+== inventory: inventory.category.id NE
+count: 4
+Inventory in any order: 5005 5006 6041 6042
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  left outer join INVENTORY_CATEGORY inventoryc1_ on inventoryi0_.CATEGORY_FK=inventoryc1_.ID
+  where inventoryc1_.ID<>?
+  -- 0
+
+== inventory: inventory.name NE
+count: 4
+Inventory in any order: 5005 5006 6041 6042
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  where inventoryi0_.NAME<>?
+  -- 'x'
+
+== inventory: inventory.bookable NE
+count: 2
+Inventory in any order: 6041 6042
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  where inventoryi0_.BOOKABLE<>?
+  -- false
+
+== inventory: inventory.deferredDelete NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  where inventoryi0_.DEFERRED_DELETE<>?
+  -- false
+
+== inventory: inventory.parent.id IS_NOT_NULL
+count: 2
+Inventory in any order: 5005 6042
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  left outer join INVENTORY inventoryi1_ on inventoryi0_.PARENT_FK=inventoryi1_.ID
+  where inventoryi1_.ID is not null
+
+== inventory: inventory.owner.id IS_NOT_NULL
+count: 2
+Inventory in any order: 5005 6042
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  left outer join STAFF staffimpl1_ on inventoryi0_.OWNER_FK=staffimpl1_.ID
+  where staffimpl1_.ID is not null
+
+== inventory: inventory.tagValues.value NE
+count: 2
+Inventory in any order: 5005 6041
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  left outer join INVENTORY_TAG_VALUE tagvalues1_ on inventoryi0_.ID=tagvalues1_.INVENTORY_FK
+  where tagvalues1_.VALUE<>?
+  -- 'x'
+
+== inventory: inventory.tagValues.tag.id NE
+count: 2
+Inventory in any order: 5005 6041
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  left outer join INVENTORY_TAG_VALUE tagvalues1_ on inventoryi0_.ID=tagvalues1_.INVENTORY_FK
+  left outer join INVENTORY_TAG inventoryt2_ on tagvalues1_.TAG_FK=inventoryt2_.ID
+  where inventoryt2_.ID<>?
+  -- 0
+
+== inventory: inventory.tagValues IS_NOT_EMPTY
+count: 2
+Inventory in any order: 5005 6041
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  where exists (select tagvalues1_.ID
+  from INVENTORY_TAG_VALUE tagvalues1_
+  where inventoryi0_.ID=tagvalues1_.INVENTORY_FK)
+
+== inventory: inventory.bookings.onBehalfOf.id NE
+count: 3
+Inventory in any order: 5005 6041 6042
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  left outer join INVENTORY_BOOKING bookings1_ on inventoryi0_.ID=bookings1_.INVENTORY_FK
+  left outer join STAFF staffimpl2_ on bookings1_.ON_BEHALF_OF_FK=staffimpl2_.ID
+  where staffimpl2_.ID<>?
+  -- 0
+
+== inventory: inventory.bookings.proband.id IS_NOT_NULL
+count: 1
+Inventory in any order: 6041
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  left outer join INVENTORY_BOOKING bookings1_ on inventoryi0_.ID=bookings1_.INVENTORY_FK
+  left outer join PROBAND probandimp2_ on bookings1_.PROBAND_FK=probandimp2_.ID
+  where probandimp2_.ID is not null
+
+== inventory: inventory.bookings.trial.id IS_NOT_NULL
+count: 2
+Inventory in any order: 6041 6042
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  left outer join INVENTORY_BOOKING bookings1_ on inventoryi0_.ID=bookings1_.INVENTORY_FK
+  left outer join TRIAL trialimpl2_ on bookings1_.TRIAL_FK=trialimpl2_.ID
+  where trialimpl2_.ID is not null
+
+== inventory: inventory.bookings.course.id IS_NOT_NULL
+count: 3
+Inventory in any order: 5005 6041 6042
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  left outer join INVENTORY_BOOKING bookings1_ on inventoryi0_.ID=bookings1_.INVENTORY_FK
+  left outer join COURSE courseimpl2_ on bookings1_.COURSE_FK=courseimpl2_.ID
+  where courseimpl2_.ID is not null
+
+== inventory: inventory.statusEntries.start NE
+count: 3
+Inventory in any order: 5005 6041 6042
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  left outer join INVENTORY_STATUS_ENTRY statusentr1_ on inventoryi0_.ID=statusentr1_.INVENTORY_FK
+  where statusentr1_.START<>?
+  -- 2000-01-01 00:00:00.000
+
+== inventory: inventory.statusEntries.startByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  left outer join INVENTORY_STATUS_ENTRY statusentr1_ on inventoryi0_.ID=statusentr1_.INVENTORY_FK
+  where statusentr1_.START>?
+  -- <now + TEN_YEARS>
+
+== inventory: inventory.statusEntries.stop IS_NOT_NULL
+count: 2
+Inventory in any order: 5005 6041
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  left outer join INVENTORY_STATUS_ENTRY statusentr1_ on inventoryi0_.ID=statusentr1_.INVENTORY_FK
+  where statusentr1_.STOP is not null
+
+== inventory: inventory.statusEntries.stopByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  left outer join INVENTORY_STATUS_ENTRY statusentr1_ on inventoryi0_.ID=statusentr1_.INVENTORY_FK
+  where statusentr1_.STOP>?
+  -- <now + TEN_YEARS>
+
+== inventory: inventory.statusEntries.type.id NE
+count: 3
+Inventory in any order: 5005 6041 6042
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  left outer join INVENTORY_STATUS_ENTRY statusentr1_ on inventoryi0_.ID=statusentr1_.INVENTORY_FK
+  left outer join INVENTORY_STATUS_TYPE inventorys2_ on statusentr1_.TYPE_FK=inventorys2_.ID
+  where inventorys2_.ID<>?
+  -- 0
+
+== inventory: inventory.statusEntries.type.inventoryActive NE
+count: 1
+Inventory in any order: 6041
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  left outer join INVENTORY_STATUS_ENTRY statusentr1_ on inventoryi0_.ID=statusentr1_.INVENTORY_FK
+  left outer join INVENTORY_STATUS_TYPE inventorys2_ on statusentr1_.TYPE_FK=inventorys2_.ID
+  where inventorys2_.INVENTORY_ACTIVE<>?
+  -- false
+
+== inventory: inventory.modifiedTimestamp NE
+count: 4
+Inventory in any order: 5005 5006 6041 6042
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  where inventoryi0_.MODIFIED_TIMESTAMP<>?
+  -- 2000-01-01 00:00:00.000
+
+== inventory: inventory.modifiedTimestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  where inventoryi0_.MODIFIED_TIMESTAMP>?
+  -- <now + TEN_YEARS>
+
+== inventory: inventory.modifiedUser.id NE
+count: 4
+Inventory in any order: 5005 5006 6041 6042
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  left outer join users userimpl1_ on inventoryi0_.MODIFIED_USER_FK=userimpl1_.ID
+  where userimpl1_.ID<>?
+  -- 0
+
+== inventory: inventory.pieces NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  where inventoryi0_.PIECES<>?
+  -- 0
+
+== inventory: inventory.maxOverlappingBookings NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  where inventoryi0_.MAX_OVERLAPPING_BOOKINGS<>?
+  -- 0
+
+== inventory: inventory.deferredDeleteReason IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct inventoryi0_.{14 columns}
+  from INVENTORY inventoryi0_
+  where inventoryi0_.DEFERRED_DELETE_REASON is not null
+
+== massMail: massMail.id NE
+count: 4
+MassMail in any order: 4701 5411 5412 5413
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.ID<>?
+  -- 0
+
+== massMail: massMail.department.id NE
+count: 4
+MassMail in any order: 4701 5411 5412 5413
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join DEPARTMENT department1_ on massmailim0_.DEPARTMENT_FK=department1_.ID
+  where department1_.ID<>?
+  -- 0
+
+== massMail: massMail.name NE
+count: 4
+MassMail in any order: 4701 5411 5412 5413
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.NAME<>?
+  -- 'x'
+
+== massMail: massMail.start NE
+count: 4
+MassMail in any order: 4701 5411 5412 5413
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.START<>?
+  -- 2000-01-01 00:00:00.000
+
+== massMail: massMail.start.startByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.START>?
+  -- <now + TEN_YEARS>
+
+== massMail: massMail.status.id NE
+count: 4
+MassMail in any order: 4701 5411 5412 5413
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join MASS_MAIL_STATUS_TYPE massmailst1_ on massmailim0_.STATUS_FK=massmailst1_.ID
+  where massmailst1_.ID<>?
+  -- 0
+
+== massMail: massMail.type.id NE
+count: 4
+MassMail in any order: 4701 5411 5412 5413
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join MASS_MAIL_TYPE massmailty1_ on massmailim0_.TYPE_FK=massmailty1_.ID
+  where massmailty1_.ID<>?
+  -- 0
+
+== massMail: massMail.trial.id IS_NOT_NULL
+count: 3
+MassMail in any order: 4701 5411 5412
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join TRIAL trialimpl1_ on massmailim0_.TRIAL_FK=trialimpl1_.ID
+  where trialimpl1_.ID is not null
+
+== massMail: massMail.probandListStates.id NE
+count: 2
+MassMail in any order: 5411 5412
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join mass_mail_proband_list_status probandlis1_ on massmailim0_.ID=probandlis1_.MASS_MAILS_FK
+  left outer join PROBAND_LIST_STATUS_TYPE probandlis2_ on probandlis1_.PROBAND_LIST_STATES_FK=probandlis2_.ID
+  where probandlis2_.ID<>?
+  -- 0
+
+== massMail: massMail.visitScheduleItems.id NE
+count: 2
+MassMail in any order: 4701 5412
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join mass_mail_visit_schedule_item visitsched1_ on massmailim0_.ID=visitsched1_.MASS_MAILS_FK
+  left outer join VISIT_SCHEDULE_ITEM visitsched2_ on visitsched1_.VISIT_SCHEDULE_ITEMS_FK=visitsched2_.ID
+  where visitsched2_.ID<>?
+  -- 0
+
+== massMail: massMail.fromAddress NE
+count: 4
+MassMail in any order: 4701 5411 5412 5413
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.FROM_ADDRESS<>?
+  -- 'x'
+
+== massMail: massMail.fromName IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.FROM_NAME is not null
+
+== massMail: massMail.locale NE
+count: 4
+MassMail in any order: 4701 5411 5412 5413
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.LOCALE<>?
+  -- 'x'
+
+== massMail: massMail.textTemplate NE
+count: 4
+MassMail in any order: 4701 5411 5412 5413
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.TEXT_TEMPLATE<>?
+  -- 'x'
+
+== massMail: massMail.probandTo NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.PROBAND_TO<>?
+  -- false
+
+== massMail: massMail.physicianTo NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.PHYSICIAN_TO<>?
+  -- false
+
+== massMail: massMail.useBeacon NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.USE_BEACON<>?
+  -- false
+
+== massMail: massMail.phoneToEmailFormat IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.PHONE_TO_EMAIL_FORMAT is not null
+
+== massMail: massMail.recipients IS_NOT_EMPTY
+count: 4
+MassMail in any order: 4701 5411 5412 5413
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where exists (select recipients1_.ID
+  from MASS_MAIL_RECIPIENT recipients1_
+  where massmailim0_.ID=recipients1_.MASS_MAIL_FK)
+
+== massMail: massMail.recipients.proband.id IS_NOT_NULL
+count: 4
+MassMail in any order: 4701 5411 5412 5413
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join MASS_MAIL_RECIPIENT recipients1_ on massmailim0_.ID=recipients1_.MASS_MAIL_FK
+  left outer join PROBAND probandimp2_ on recipients1_.PROBAND_FK=probandimp2_.ID
+  where probandimp2_.ID is not null
+
+== massMail: massMail.description IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.DESCRIPTION is not null
+
+== massMail: massMail.storeMessages NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.STORE_MESSAGES<>?
+  -- false
+
+== massMail: massMail.html NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.HTML<>?
+  -- false
+
+== massMail: massMail.lockAfterSending NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.LOCK_AFTER_SENDING<>?
+  -- false
+
+== massMail: massMail.trialTeamTo NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.TRIAL_TEAM_TO<>?
+  -- false
+
+== massMail: massMail.subjectFormat IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.SUBJECT_FORMAT is not null
+
+== massMail: massMail.replyToAddress NE
+count: 4
+MassMail in any order: 4701 5411 5412 5413
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.REPLY_TO_ADDRESS<>?
+  -- 'x'
+
+== massMail: massMail.otherTo IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.OTHER_TO is not null
+
+== massMail: massMail.cc IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.CC is not null
+
+== massMail: massMail.bcc IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.BCC is not null
+
+== massMail: massMail.ecrfs.id NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join mass_mail_ecrf ecrfs1_ on massmailim0_.ID=ecrfs1_.MASS_MAILS_FK
+  left outer join ecrf ecrfimpl2_ on ecrfs1_.ECRFS_FK=ecrfimpl2_.ID
+  where ecrfimpl2_.ID<>?
+  -- 0
+
+== massMail: massMail.ecrfStates.id NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join mass_mail_ecrf_status ecrfstates1_ on massmailim0_.ID=ecrfstates1_.MASS_MAILS_FK
+  left outer join ecrf_status_type ecrfstatus2_ on ecrfstates1_.ECRF_STATES_FK=ecrfstatus2_.ID
+  where ecrfstatus2_.ID<>?
+  -- 0
+
+== massMail: massMail.recipients.sent NE
+count: 2
+MassMail in any order: 4701 5412
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join MASS_MAIL_RECIPIENT recipients1_ on massmailim0_.ID=recipients1_.MASS_MAIL_FK
+  where recipients1_.SENT<>?
+  -- false
+
+== massMail: massMail.recipients.cancelled NE
+count: 1
+MassMail in any order: 5412
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join MASS_MAIL_RECIPIENT recipients1_ on massmailim0_.ID=recipients1_.MASS_MAIL_FK
+  where recipients1_.CANCELLED<>?
+  -- false
+
+== massMail: massMail.recipients.timesProcessed NE
+count: 1
+MassMail in any order: 5412
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join MASS_MAIL_RECIPIENT recipients1_ on massmailim0_.ID=recipients1_.MASS_MAIL_FK
+  where recipients1_.TIMES_PROCESSED<>?
+  -- 0
+
+== massMail: massMail.recipients.processedTimestamp IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join MASS_MAIL_RECIPIENT recipients1_ on massmailim0_.ID=recipients1_.MASS_MAIL_FK
+  where recipients1_.PROCESSED_TIMESTAMP is not null
+
+== massMail: massMail.recipients.processedTimestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join MASS_MAIL_RECIPIENT recipients1_ on massmailim0_.ID=recipients1_.MASS_MAIL_FK
+  where recipients1_.PROCESSED_TIMESTAMP>?
+  -- <now + TEN_YEARS>
+
+== massMail: massMail.recipients.errorMessage IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join MASS_MAIL_RECIPIENT recipients1_ on massmailim0_.ID=recipients1_.MASS_MAIL_FK
+  where recipients1_.ERROR_MESSAGE is not null
+
+== massMail: massMail.recipients.read NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join MASS_MAIL_RECIPIENT recipients1_ on massmailim0_.ID=recipients1_.MASS_MAIL_FK
+  where recipients1_.READ<>?
+  -- 0
+
+== massMail: massMail.recipients.readTimestamp IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join MASS_MAIL_RECIPIENT recipients1_ on massmailim0_.ID=recipients1_.MASS_MAIL_FK
+  where recipients1_.READ_TIMESTAMP is not null
+
+== massMail: massMail.recipients.readTimestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join MASS_MAIL_RECIPIENT recipients1_ on massmailim0_.ID=recipients1_.MASS_MAIL_FK
+  where recipients1_.READ_TIMESTAMP>?
+  -- <now + TEN_YEARS>
+
+== massMail: massMail.recipients.unsubscribed NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join MASS_MAIL_RECIPIENT recipients1_ on massmailim0_.ID=recipients1_.MASS_MAIL_FK
+  where recipients1_.UNSUBSCRIBED<>?
+  -- 0
+
+== massMail: massMail.recipients.unsubscribedTimestamp IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join MASS_MAIL_RECIPIENT recipients1_ on massmailim0_.ID=recipients1_.MASS_MAIL_FK
+  where recipients1_.UNSUBSCRIBED_TIMESTAMP is not null
+
+== massMail: massMail.recipients.unsubscribedTimestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join MASS_MAIL_RECIPIENT recipients1_ on massmailim0_.ID=recipients1_.MASS_MAIL_FK
+  where recipients1_.UNSUBSCRIBED_TIMESTAMP>?
+  -- <now + TEN_YEARS>
+
+== massMail: massMail.recipients.confirmed NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join MASS_MAIL_RECIPIENT recipients1_ on massmailim0_.ID=recipients1_.MASS_MAIL_FK
+  where recipients1_.CONFIRMED<>?
+  -- 0
+
+== massMail: massMail.recipients.confirmedTimestamp IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join MASS_MAIL_RECIPIENT recipients1_ on massmailim0_.ID=recipients1_.MASS_MAIL_FK
+  where recipients1_.CONFIRMED_TIMESTAMP is not null
+
+== massMail: massMail.recipients.confirmedTimestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join MASS_MAIL_RECIPIENT recipients1_ on massmailim0_.ID=recipients1_.MASS_MAIL_FK
+  where recipients1_.CONFIRMED_TIMESTAMP>?
+  -- <now + TEN_YEARS>
+
+== massMail: massMail.modifiedTimestamp NE
+count: 4
+MassMail in any order: 4701 5411 5412 5413
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.MODIFIED_TIMESTAMP<>?
+  -- 2000-01-01 00:00:00.000
+
+== massMail: massMail.modifiedTimestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.MODIFIED_TIMESTAMP>?
+  -- <now + TEN_YEARS>
+
+== massMail: massMail.modifiedUser.id NE
+count: 4
+MassMail in any order: 4701 5411 5412 5413
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  left outer join users userimpl1_ on massmailim0_.MODIFIED_USER_FK=userimpl1_.ID
+  where userimpl1_.ID<>?
+  -- 0
+
+== massMail: massMail.deferredDeleteReason IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct massmailim0_.{58 columns}
+  from MASS_MAIL massmailim0_
+  where massmailim0_.DEFERRED_DELETE_REASON is not null
+
+== proband: proband.id NE
+count: 10
+Proband in any order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where probandimp0_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+
+== proband: proband.department.id NE
+count: 10
+Proband in any order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join DEPARTMENT department1_ on probandimp0_.DEPARTMENT_FK=department1_.ID
+  where department1_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+
+== proband: proband.category.id NE
+count: 10
+Proband in any order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_CATEGORY probandcat1_ on probandimp0_.CATEGORY_FK=probandcat1_.ID
+  where probandcat1_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+
+== proband: proband.personParticulars.firstNameHash IS_NOT_NULL
+count: 5
+Proband in any order: 1001 1002 1003 1004 1005
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where probandcon1_.FIRST_NAME_HASH is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105
+
+== proband: proband.personParticulars.firstNameNormalizedHash IS_NOT_NULL
+count: 5
+Proband in any order: 1001 1002 1003 1004 1005
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where probandcon1_.FIRST_NAME_NORMALIZED_HASH is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105
+
+== proband: proband.personParticulars.lastNameHash IS_NOT_NULL
+count: 5
+Proband in any order: 1001 1002 1003 1004 1005
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where probandcon1_.LAST_NAME_HASH is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105
+
+== proband: proband.personParticulars.lastNameNormalizedHash IS_NOT_NULL
+count: 5
+Proband in any order: 1001 1002 1003 1004 1005
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where probandcon1_.LAST_NAME_NORMALIZED_HASH is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105
+
+== proband: proband.personParticulars.lastNameIndex IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where probandcon1_.LAST_NAME_INDEX is not null
+
+== proband: proband.personParticulars.dateOfBirthHash IS_NOT_NULL
+count: 5
+Proband in any order: 1001 1002 1003 1004 1005
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where probandcon1_.DATE_OF_BIRTH_HASH is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105
+
+== proband: proband.personParticulars.yearOfBirth IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where probandcon1_.YEAR_OF_BIRTH is not null
+
+== proband: proband.personParticulars.gender IS_NOT_NULL
+count: 8
+Proband in any order: 1001 1002 1003 1004 1005 1006 1007 1008
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where probandcon1_.GENDER is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108
+
+== proband: proband.personParticulars.alias IS_NOT_NULL
+count: 3
+Proband in any order: 1006 1007 1008
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where probandcon1_.ALIAS is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?)
+  -- 1106, 1107, 1108
+
+== proband: proband.personParticulars.aliasNormalized IS_NOT_NULL
+count: 3
+Proband in any order: 1006 1007 1008
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_CONTACT_PARTICULARS probandcon1_ on probandimp0_.PERSON_PARTICULARS_FK=probandcon1_.ID
+  where probandcon1_.ALIAS_NORMALIZED is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?)
+  -- 1106, 1107, 1108
+
+== proband: proband.animalParticulars.animalName IS_NOT_NULL
+count: 2
+Proband in any order: 1009 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join ANIMAL_CONTACT_PARTICULARS animalcont1_ on probandimp0_.ANIMAL_PARTICULARS_FK=animalcont1_.ID
+  where animalcont1_.ANIMAL_NAME is not null
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+
+== proband: proband.animalParticulars.dateOfBirth IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join ANIMAL_CONTACT_PARTICULARS animalcont1_ on probandimp0_.ANIMAL_PARTICULARS_FK=animalcont1_.ID
+  where animalcont1_.DATE_OF_BIRTH is not null
+
+== proband: proband.animalParticulars.gender IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join ANIMAL_CONTACT_PARTICULARS animalcont1_ on probandimp0_.ANIMAL_PARTICULARS_FK=animalcont1_.ID
+  where animalcont1_.GENDER is not null
+
+== proband: proband.animalParticulars.alias IS_NOT_NULL
+count: 2
+Proband in any order: 1009 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join ANIMAL_CONTACT_PARTICULARS animalcont1_ on probandimp0_.ANIMAL_PARTICULARS_FK=animalcont1_.ID
+  where animalcont1_.ALIAS is not null
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+
+== proband: proband.person NE
+count: 8
+Proband in any order: 1001 1002 1003 1004 1005 1006 1007 1008
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where probandimp0_.PERSON<>?
+  -- false
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108
+
+== proband: proband.blinded NE
+count: 3
+Proband in any order: 1006 1007 1008
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where probandimp0_.BLINDED<>?
+  -- false
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?)
+  -- 1106, 1107, 1108
+
+== proband: proband.physician.id IS_NOT_NULL
+count: 4
+Proband in any order: 1001 1002 1003 1005
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join STAFF staffimpl1_ on probandimp0_.PHYSICIAN_FK=staffimpl1_.ID
+  where staffimpl1_.ID is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1105
+
+== proband: proband.deferredDelete NE
+count: 2
+Proband in any order: 1007 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where probandimp0_.DEFERRED_DELETE<>?
+  -- false
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1107
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1110
+
+== proband: proband.category.locked NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_CATEGORY probandcat1_ on probandimp0_.CATEGORY_FK=probandcat1_.ID
+  where probandcat1_.LOCKED<>?
+  -- false
+
+== proband: proband.privacyConsentStatus.id NE
+count: 10
+Proband in any order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PRIVACY_CONSENT_STATUS_TYPE privacycon1_ on probandimp0_.PRIVACY_CONSENT_STATUS_FK=privacycon1_.ID
+  where privacycon1_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+
+== proband: proband.privacyConsentStatus.autoDelete NE
+count: 7
+Proband in any order: 1001 1002 1003 1005 1006 1007 1008
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PRIVACY_CONSENT_STATUS_TYPE privacycon1_ on probandimp0_.PRIVACY_CONSENT_STATUS_FK=privacycon1_.ID
+  where privacycon1_.AUTO_DELETE<>?
+  -- false
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1105, 1106, 1107, 1108
+
+== proband: proband.autoDeleteDeadline IS_NOT_NULL
+count: 5
+Proband in any order: 1001 1002 1003 1004 1005
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where probandimp0_.AUTO_DELETE_DEADLINE is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105
+
+== proband: proband.autoDeleteDeadlineByPeriod IS_GT_TODAY_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where probandimp0_.AUTO_DELETE_DEADLINE>?
+  -- <today + TEN_YEARS>
+
+== proband: proband.diagnoses.code.systematics.blocks.preferredRubricLabel NE
+count: 1
+Proband in any order: 1002
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join DIAGNOSIS diagnoses1_ on probandimp0_.ID=diagnoses1_.PROBAND_FK
+  left outer join ALPHA_ID alphaidimp2_ on diagnoses1_.CODE_FK=alphaidimp2_.ID
+  left outer join ICD_SYST icdsystimp3_ on alphaidimp2_.SYSTEMATICS_FK=icdsystimp3_.ID
+  left outer join ICD_SYST_BLOCK blocks4_ on icdsystimp3_.ID=blocks4_.ICD_SYST_FK
+  where blocks4_.PREFERRED_RUBRIC_LABEL<>? and blocks4_.LAST=?
+  -- 'x', true
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1102
+
+== proband: proband.diagnoses.code.systematics.categories.preferredRubricLabel NE
+count: 2
+Proband in any order: 1002 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join DIAGNOSIS diagnoses1_ on probandimp0_.ID=diagnoses1_.PROBAND_FK
+  left outer join ALPHA_ID alphaidimp2_ on diagnoses1_.CODE_FK=alphaidimp2_.ID
+  left outer join ICD_SYST icdsystimp3_ on alphaidimp2_.SYSTEMATICS_FK=icdsystimp3_.ID
+  left outer join ICD_SYST_CATEGORY categories4_ on icdsystimp3_.ID=categories4_.ICD_SYST_FK
+  where categories4_.PREFERRED_RUBRIC_LABEL<>? and categories4_.LAST=?
+  -- 'x', true
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1102, 1104
+
+== proband: proband.diagnoses.code.text NE
+count: 3
+Proband in any order: 1001 1002 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join DIAGNOSIS diagnoses1_ on probandimp0_.ID=diagnoses1_.PROBAND_FK
+  left outer join ALPHA_ID alphaidimp2_ on diagnoses1_.CODE_FK=alphaidimp2_.ID
+  where alphaidimp2_.TEXT<>?
+  -- 'x'
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?)
+  -- 1101, 1102, 1104
+
+== proband: proband.diagnoses.code.primaryCode IS_NOT_NULL
+count: 2
+Proband in any order: 1002 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join DIAGNOSIS diagnoses1_ on probandimp0_.ID=diagnoses1_.PROBAND_FK
+  left outer join ALPHA_ID alphaidimp2_ on diagnoses1_.CODE_FK=alphaidimp2_.ID
+  where alphaidimp2_.PRIMARY_CODE is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1102, 1104
+
+== proband: proband.diagnoses.start IS_NOT_NULL
+count: 2
+Proband in any order: 1001 1002
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join DIAGNOSIS diagnoses1_ on probandimp0_.ID=diagnoses1_.PROBAND_FK
+  where diagnoses1_.START is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1102
+
+== proband: proband.diagnoses.startByPeriod IS_GT_TODAY_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join DIAGNOSIS diagnoses1_ on probandimp0_.ID=diagnoses1_.PROBAND_FK
+  where diagnoses1_.START>?
+  -- <today + TEN_YEARS>
+
+== proband: proband.diagnoses.stop IS_NOT_NULL
+count: 2
+Proband in any order: 1001 1002
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join DIAGNOSIS diagnoses1_ on probandimp0_.ID=diagnoses1_.PROBAND_FK
+  where diagnoses1_.STOP is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1102
+
+== proband: proband.diagnoses.stopByPeriod IS_GT_TODAY_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join DIAGNOSIS diagnoses1_ on probandimp0_.ID=diagnoses1_.PROBAND_FK
+  where diagnoses1_.STOP>?
+  -- <today + TEN_YEARS>
+
+== proband: proband.diagnoses IS_NOT_EMPTY
+count: 3
+Proband in any order: 1001 1002 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where exists (select diagnoses1_.ID
+  from DIAGNOSIS diagnoses1_
+  where probandimp0_.ID=diagnoses1_.PROBAND_FK)
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?)
+  -- 1101, 1102, 1104
+
+== proband: proband.medications.asp.name NE
+count: 2
+Proband in any order: 1002 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join MEDICATION medication1_ on probandimp0_.ID=medication1_.PROBAND_FK
+  left outer join ASP aspimpl2_ on medication1_.ASP_FK=aspimpl2_.ID
+  where aspimpl2_.NAME<>?
+  -- 'x'
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1102, 1104
+
+== proband: proband.medications.asp.atcCodes.code NE
+count: 2
+Proband in any order: 1002 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join MEDICATION medication1_ on probandimp0_.ID=medication1_.PROBAND_FK
+  left outer join ASP aspimpl2_ on medication1_.ASP_FK=aspimpl2_.ID
+  left outer join ASP_ATC_CODE atccodes3_ on aspimpl2_.ID=atccodes3_.ASP_FK
+  where atccodes3_.CODE<>?
+  -- 'x'
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1102, 1104
+
+== proband: proband.medications.substances.name NE
+count: 2
+Proband in any order: 1002 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join MEDICATION medication1_ on probandimp0_.ID=medication1_.PROBAND_FK
+  left outer join medication_ingredient substances2_ on medication1_.ID=substances2_.MEDICATIONS_FK
+  left outer join ASP_SUBSTANCE aspsubstan3_ on substances2_.SUBSTANCES_FK=aspsubstan3_.ID
+  where aspsubstan3_.NAME<>?
+  -- 'x'
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1102, 1104
+
+== proband: proband.medications.start IS_NOT_NULL
+count: 1
+Proband in any order: 1002
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join MEDICATION medication1_ on probandimp0_.ID=medication1_.PROBAND_FK
+  where medication1_.START is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1102
+
+== proband: proband.medications.startByPeriod IS_GT_TODAY_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join MEDICATION medication1_ on probandimp0_.ID=medication1_.PROBAND_FK
+  where medication1_.START>?
+  -- <today + TEN_YEARS>
+
+== proband: proband.medications.stop IS_NOT_NULL
+count: 1
+Proband in any order: 1002
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join MEDICATION medication1_ on probandimp0_.ID=medication1_.PROBAND_FK
+  where medication1_.STOP is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1102
+
+== proband: proband.medications.stopByPeriod IS_GT_TODAY_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join MEDICATION medication1_ on probandimp0_.ID=medication1_.PROBAND_FK
+  where medication1_.STOP>?
+  -- <today + TEN_YEARS>
+
+== proband: proband.medications IS_NOT_EMPTY
+count: 2
+Proband in any order: 1002 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where exists (select medication1_.ID
+  from MEDICATION medication1_
+  where probandimp0_.ID=medication1_.PROBAND_FK)
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1102, 1104
+
+== proband: proband.procedures.code.systematics.blocks.preferredRubricLabel NE
+count: 2
+Proband in any order: 1002 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROCEDURE procedures1_ on probandimp0_.ID=procedures1_.PROBAND_FK
+  left outer join OPS_CODE opscodeimp2_ on procedures1_.CODE_FK=opscodeimp2_.ID
+  left outer join OPS_SYST opssystimp3_ on opscodeimp2_.SYSTEMATICS_FK=opssystimp3_.ID
+  left outer join OPS_SYST_BLOCK blocks4_ on opssystimp3_.ID=blocks4_.OPS_SYST_FK
+  where blocks4_.PREFERRED_RUBRIC_LABEL<>? and blocks4_.LAST=?
+  -- 'x', true
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1102, 1104
+
+== proband: proband.procedures.code.systematics.categories.preferredRubricLabel NE
+count: 2
+Proband in any order: 1002 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROCEDURE procedures1_ on probandimp0_.ID=procedures1_.PROBAND_FK
+  left outer join OPS_CODE opscodeimp2_ on procedures1_.CODE_FK=opscodeimp2_.ID
+  left outer join OPS_SYST opssystimp3_ on opscodeimp2_.SYSTEMATICS_FK=opssystimp3_.ID
+  left outer join OPS_SYST_CATEGORY categories4_ on opssystimp3_.ID=categories4_.OPS_SYST_FK
+  where categories4_.PREFERRED_RUBRIC_LABEL<>? and categories4_.LAST=?
+  -- 'x', true
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1102, 1104
+
+== proband: proband.procedures.code.text NE
+count: 2
+Proband in any order: 1002 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROCEDURE procedures1_ on probandimp0_.ID=procedures1_.PROBAND_FK
+  left outer join OPS_CODE opscodeimp2_ on procedures1_.CODE_FK=opscodeimp2_.ID
+  where opscodeimp2_.TEXT<>?
+  -- 'x'
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1102, 1104
+
+== proband: proband.procedures.code.firstCode IS_NOT_NULL
+count: 2
+Proband in any order: 1002 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROCEDURE procedures1_ on probandimp0_.ID=procedures1_.PROBAND_FK
+  left outer join OPS_CODE opscodeimp2_ on procedures1_.CODE_FK=opscodeimp2_.ID
+  where opscodeimp2_.FIRST_CODE is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1102, 1104
+
+== proband: proband.procedures.start IS_NOT_NULL
+count: 1
+Proband in any order: 1002
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROCEDURE procedures1_ on probandimp0_.ID=procedures1_.PROBAND_FK
+  where procedures1_.START is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1102
+
+== proband: proband.procedures.startByPeriod IS_GT_TODAY_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROCEDURE procedures1_ on probandimp0_.ID=procedures1_.PROBAND_FK
+  where procedures1_.START>?
+  -- <today + TEN_YEARS>
+
+== proband: proband.procedures.stop IS_NOT_NULL
+count: 1
+Proband in any order: 1002
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROCEDURE procedures1_ on probandimp0_.ID=procedures1_.PROBAND_FK
+  where procedures1_.STOP is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1102
+
+== proband: proband.procedures.stopByPeriod IS_GT_TODAY_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROCEDURE procedures1_ on probandimp0_.ID=procedures1_.PROBAND_FK
+  where procedures1_.STOP>?
+  -- <today + TEN_YEARS>
+
+== proband: proband.procedures IS_NOT_EMPTY
+count: 2
+Proband in any order: 1002 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where exists (select procedures1_.ID
+  from PROCEDURE procedures1_
+  where probandimp0_.ID=procedures1_.PROBAND_FK)
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1102, 1104
+
+== proband: proband.addresses.type.id NE
+count: 2
+Proband in any order: 1002 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_ADDRESS addresses1_ on probandimp0_.ID=addresses1_.PROBAND_FK
+  left outer join ADDRESS_TYPE addresstyp2_ on addresses1_.TYPE_FK=addresstyp2_.ID
+  where addresstyp2_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1102, 1104
+
+== proband: proband.addresses.cityNameHash IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_ADDRESS addresses1_ on probandimp0_.ID=addresses1_.PROBAND_FK
+  where addresses1_.CITY_NAME_HASH is not null
+
+== proband: proband.addresses.zipCodeHash IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_ADDRESS addresses1_ on probandimp0_.ID=addresses1_.PROBAND_FK
+  where addresses1_.ZIP_CODE_HASH is not null
+
+== proband: proband.addresses IS_NOT_EMPTY
+count: 2
+Proband in any order: 1002 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where exists (select addresses1_.ID
+  from PROBAND_ADDRESS addresses1_
+  where probandimp0_.ID=addresses1_.PROBAND_FK)
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1102, 1104
+
+== proband: proband.inquiryValues.inquiry.id NE
+count: 6
+Proband in any order: 1001 1002 1003 1004 1005 1008
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INQUIRY inquiryimp2_ on inquiryval1_.INQUIRY_FK=inquiryimp2_.ID
+  where inquiryimp2_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105, 1108
+
+== proband: proband.inquiryValues.inquiry.field.id NE
+count: 6
+Proband in any order: 1001 1002 1003 1004 1005 1008
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INQUIRY inquiryimp2_ on inquiryval1_.INQUIRY_FK=inquiryimp2_.ID
+  left outer join INPUT_FIELD inputfield3_ on inquiryimp2_.FIELD_FK=inputfield3_.ID
+  where inputfield3_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105, 1108
+
+== proband: proband.inquiryValues IS_NOT_EMPTY
+count: 6
+Proband in any order: 1001 1002 1003 1004 1005 1008
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where exists (select inquiryval1_.ID
+  from INQUIRY_VALUE inquiryval1_
+  where probandimp0_.ID=inquiryval1_.PROBAND_FK)
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105, 1108
+
+== proband: proband.inquiryValues.inquiry.trial.id NE
+count: 6
+Proband in any order: 1001 1002 1003 1004 1005 1008
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INQUIRY inquiryimp2_ on inquiryval1_.INQUIRY_FK=inquiryimp2_.ID
+  left outer join TRIAL trialimpl3_ on inquiryimp2_.TRIAL_FK=trialimpl3_.ID
+  where trialimpl3_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105, 1108
+
+== proband: proband.inquiryValues.visit.id IS_NOT_NULL
+count: 2
+Proband in any order: 1001 1008
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join VISIT visitimpl2_ on inquiryval1_.VISIT_FK=visitimpl2_.ID
+  where visitimpl2_.ID is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1108
+
+== proband: proband.inquiryValues.modifiedTimestamp NE
+count: 6
+Proband in any order: 1001 1002 1003 1004 1005 1008
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  where inquiryval1_.MODIFIED_TIMESTAMP<>?
+  -- 2000-01-01 00:00:00.000
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105, 1108
+
+== proband: proband.inquiryValues.modifiedTimestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  where inquiryval1_.MODIFIED_TIMESTAMP>?
+  -- <now + TEN_YEARS>
+
+== proband: proband.inquiryValues.modifiedUser.id NE
+count: 6
+Proband in any order: 1001 1002 1003 1004 1005 1008
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join users userimpl2_ on inquiryval1_.MODIFIED_USER_FK=userimpl2_.ID
+  where userimpl2_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105, 1108
+
+== proband: proband.inquiryValues.value.stringValue IS_NOT_NULL
+count: 3
+Proband in any order: 1001 1002 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
+  where inputfield2_.STRING_VALUE is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?)
+  -- 1101, 1102, 1104
+
+== proband: proband.inquiryValues.value.booleanValue IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
+  where inputfield2_.BOOLEAN_VALUE is not null
+
+== proband: proband.inquiryValues.value.longValue IS_NOT_NULL
+count: 5
+Proband in any order: 1001 1002 1003 1005 1008
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
+  where inputfield2_.LONG_VALUE is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1105, 1108
+
+== proband: proband.inquiryValues.value.floatValue IS_NOT_NULL
+count: 2
+Proband in any order: 1001 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
+  where inputfield2_.FLOAT_VALUE is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1104
+
+== proband: proband.inquiryValues.value.unit.value NE
+count: 2
+Proband in any order: 1001 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
+  left outer join INPUT_FIELD_UNIT inputfield3_ on inputfield2_.UNIT_FK=inputfield3_.ID
+  where inputfield3_.VALUE<>?
+  -- 'x'
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1104
+
+== proband: proband.inquiryValues.value.dateValue IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
+  where inputfield2_.DATE_VALUE is not null
+
+== proband: proband.inquiryValues.value.dateValueByPeriod IS_GT_TODAY_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
+  where inputfield2_.DATE_VALUE>?
+  -- <today + TEN_YEARS>
+
+== proband: proband.inquiryValues.value.timestampValue IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
+  where inputfield2_.TIMESTAMP_VALUE is not null
+
+== proband: proband.inquiryValues.value.timestampValueByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
+  where inputfield2_.TIMESTAMP_VALUE>?
+  -- <now + TEN_YEARS>
+
+== proband: proband.inquiryValues.value.timeValue IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
+  where inputfield2_.TIME_VALUE is not null
+
+== proband: proband.inquiryValues.value.timeValueByHourMinute HOUR_GE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
+  where extract(hour
+  from inputfield2_.TIME_VALUE)>=?
+  -- 0
+
+== proband: proband.inquiryValues.value.selectionValues.id NE
+count: 2
+Proband in any order: 1001 1008
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
+  left outer join input_field_value_selection selectionv3_ on inputfield2_.ID=selectionv3_.INPUT_FIELD_VALUES_FK
+  left outer join INPUT_FIELD_SELECTION_SET_VALUE inputfield4_ on selectionv3_.SELECTION_VALUES_FK=inputfield4_.ID
+  where inputfield4_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1108
+
+== proband: proband.inquiryValues.value.selectionValues.value NE
+count: 2
+Proband in any order: 1001 1008
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
+  left outer join input_field_value_selection selectionv3_ on inputfield2_.ID=selectionv3_.INPUT_FIELD_VALUES_FK
+  left outer join INPUT_FIELD_SELECTION_SET_VALUE inputfield4_ on selectionv3_.SELECTION_VALUES_FK=inputfield4_.ID
+  where inputfield4_.VALUE<>?
+  -- 'x'
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1108
+
+== proband: proband.inquiryValues.value.selectionValues IS_NOT_EMPTY
+count: 2
+Proband in any order: 1001 1008
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
+  where exists (select inputfield4_.ID
+  from input_field_value_selection selectionv3_, INPUT_FIELD_SELECTION_SET_VALUE inputfield4_
+  where inputfield2_.ID=selectionv3_.INPUT_FIELD_VALUES_FK and selectionv3_.SELECTION_VALUES_FK=inputfield4_.ID)
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1108
+
+== proband: proband.inquiryValues.value.fileValue.id IS_NOT_NULL
+count: 1
+Proband in any order: 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
+  left outer join FILE fileimpl3_ on inputfield2_.FILE_VALUE_FK=fileimpl3_.ID
+  where fileimpl3_.ID is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1104
+
+== proband: proband.inquiryValues.value.fileValue.fileName IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
+  left outer join FILE fileimpl3_ on inputfield2_.FILE_VALUE_FK=fileimpl3_.ID
+  where fileimpl3_.FILE_NAME is not null
+
+== proband: proband.inquiryValues.value.fileValue.contentType.mimeType NE
+count: 1
+Proband in any order: 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
+  left outer join FILE fileimpl3_ on inputfield2_.FILE_VALUE_FK=fileimpl3_.ID
+  left outer join MIME_TYPE mimetypeim4_ on fileimpl3_.CONTENT_TYPE_FK=mimetypeim4_.ID
+  where mimetypeim4_.MIME_TYPE<>?
+  -- 'x'
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1104
+
+== proband: proband.inquiryValues.value.fileValue.size NE
+count: 1
+Proband in any order: 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
+  left outer join FILE fileimpl3_ on inputfield2_.FILE_VALUE_FK=fileimpl3_.ID
+  where fileimpl3_.SIZE<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1104
+
+== proband: proband.inquiryValues.value.fileValue.md5 NE
+count: 1
+Proband in any order: 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join INQUIRY_VALUE inquiryval1_ on probandimp0_.ID=inquiryval1_.PROBAND_FK
+  left outer join INPUT_FIELD_VALUE inputfield2_ on inquiryval1_.VALUE_FK=inputfield2_.ID
+  left outer join FILE fileimpl3_ on inputfield2_.FILE_VALUE_FK=fileimpl3_.ID
+  where fileimpl3_.MD5<>?
+  -- 'x'
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1104
+
+== proband: proband.trialParticipations.tagValues.tag.id NE
+count: 7
+Proband in any order: 1001 1002 1003 1006 1007 1008 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join PROBAND_LIST_ENTRY_TAG probandlis3_ on tagvalues2_.TAG_FK=probandlis3_.ID
+  where probandlis3_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1106, 1107, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1110
+
+== proband: proband.trialParticipations.tagValues.tag.field.id NE
+count: 7
+Proband in any order: 1001 1002 1003 1006 1007 1008 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join PROBAND_LIST_ENTRY_TAG probandlis3_ on tagvalues2_.TAG_FK=probandlis3_.ID
+  left outer join INPUT_FIELD inputfield4_ on probandlis3_.FIELD_FK=inputfield4_.ID
+  where inputfield4_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1106, 1107, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1110
+
+== proband: proband.trialParticipations.tagValues IS_NOT_EMPTY
+count: 7
+Proband in any order: 1001 1002 1003 1006 1007 1008 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  where exists (select tagvalues2_.ID
+  from PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_
+  where trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK)
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1110
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1106, 1107, 1108
+
+== proband: proband.trialParticipations.tagValues.modifiedTimestamp NE
+count: 7
+Proband in any order: 1001 1002 1003 1006 1007 1008 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  where tagvalues2_.MODIFIED_TIMESTAMP<>?
+  -- 2000-01-01 00:00:00.000
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1106, 1107, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1110
+
+== proband: proband.trialParticipations.tagValues.modifiedTimestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  where tagvalues2_.MODIFIED_TIMESTAMP>?
+  -- <now + TEN_YEARS>
+
+== proband: proband.trialParticipations.tagValues.modifiedUser.id NE
+count: 7
+Proband in any order: 1001 1002 1003 1006 1007 1008 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join users userimpl3_ on tagvalues2_.MODIFIED_USER_FK=userimpl3_.ID
+  where userimpl3_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1106, 1107, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1110
+
+== proband: proband.trialParticipations.tagValues.value.stringValue IS_NOT_NULL
+count: 3
+Proband in any order: 1001 1008 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on tagvalues2_.VALUE_FK=inputfield3_.ID
+  where inputfield3_.STRING_VALUE is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1110
+
+== proband: proband.trialParticipations.tagValues.value.booleanValue IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on tagvalues2_.VALUE_FK=inputfield3_.ID
+  where inputfield3_.BOOLEAN_VALUE is not null
+
+== proband: proband.trialParticipations.tagValues.value.longValue IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on tagvalues2_.VALUE_FK=inputfield3_.ID
+  where inputfield3_.LONG_VALUE is not null
+
+== proband: proband.trialParticipations.tagValues.value.floatValue IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on tagvalues2_.VALUE_FK=inputfield3_.ID
+  where inputfield3_.FLOAT_VALUE is not null
+
+== proband: proband.trialParticipations.tagValues.value.unit.value NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on tagvalues2_.VALUE_FK=inputfield3_.ID
+  left outer join INPUT_FIELD_UNIT inputfield4_ on inputfield3_.UNIT_FK=inputfield4_.ID
+  where inputfield4_.VALUE<>?
+  -- 'x'
+
+== proband: proband.trialParticipations.tagValues.value.dateValue IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on tagvalues2_.VALUE_FK=inputfield3_.ID
+  where inputfield3_.DATE_VALUE is not null
+
+== proband: proband.trialParticipations.tagValues.value.dateValueByPeriod IS_GT_TODAY_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on tagvalues2_.VALUE_FK=inputfield3_.ID
+  where inputfield3_.DATE_VALUE>?
+  -- <today + TEN_YEARS>
+
+== proband: proband.trialParticipations.tagValues.value.timestampValue IS_NOT_NULL
+count: 5
+Proband in any order: 1001 1002 1003 1006 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on tagvalues2_.VALUE_FK=inputfield3_.ID
+  where inputfield3_.TIMESTAMP_VALUE is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1106
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1110
+
+== proband: proband.trialParticipations.tagValues.value.timestampValueByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on tagvalues2_.VALUE_FK=inputfield3_.ID
+  where inputfield3_.TIMESTAMP_VALUE>?
+  -- <now + TEN_YEARS>
+
+== proband: proband.trialParticipations.tagValues.value.timeValue IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on tagvalues2_.VALUE_FK=inputfield3_.ID
+  where inputfield3_.TIME_VALUE is not null
+
+== proband: proband.trialParticipations.tagValues.value.timeValueByHourMinute HOUR_GE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on tagvalues2_.VALUE_FK=inputfield3_.ID
+  where extract(hour
+  from inputfield3_.TIME_VALUE)>=?
+  -- 0
+
+== proband: proband.trialParticipations.tagValues.value.selectionValues.id NE
+count: 6
+Proband in any order: 1001 1002 1003 1006 1007 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on tagvalues2_.VALUE_FK=inputfield3_.ID
+  left outer join input_field_value_selection selectionv4_ on inputfield3_.ID=selectionv4_.INPUT_FIELD_VALUES_FK
+  left outer join INPUT_FIELD_SELECTION_SET_VALUE inputfield5_ on selectionv4_.SELECTION_VALUES_FK=inputfield5_.ID
+  where inputfield5_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1106, 1107
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1110
+
+== proband: proband.trialParticipations.tagValues.value.selectionValues.value NE
+count: 6
+Proband in any order: 1001 1002 1003 1006 1007 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on tagvalues2_.VALUE_FK=inputfield3_.ID
+  left outer join input_field_value_selection selectionv4_ on inputfield3_.ID=selectionv4_.INPUT_FIELD_VALUES_FK
+  left outer join INPUT_FIELD_SELECTION_SET_VALUE inputfield5_ on selectionv4_.SELECTION_VALUES_FK=inputfield5_.ID
+  where inputfield5_.VALUE<>?
+  -- 'x'
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1106, 1107
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1110
+
+== proband: proband.trialParticipations.tagValues.value.selectionValues IS_NOT_EMPTY
+count: 6
+Proband in any order: 1001 1002 1003 1006 1007 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on tagvalues2_.VALUE_FK=inputfield3_.ID
+  where exists (select inputfield5_.ID
+  from input_field_value_selection selectionv4_, INPUT_FIELD_SELECTION_SET_VALUE inputfield5_
+  where inputfield3_.ID=selectionv4_.INPUT_FIELD_VALUES_FK and selectionv4_.SELECTION_VALUES_FK=inputfield5_.ID)
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1106, 1107
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1110
+
+== proband: proband.trialParticipations.tagValues.value.fileValue.id IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on tagvalues2_.VALUE_FK=inputfield3_.ID
+  left outer join FILE fileimpl4_ on inputfield3_.FILE_VALUE_FK=fileimpl4_.ID
+  where fileimpl4_.ID is not null
+
+== proband: proband.trialParticipations.tagValues.value.fileValue.fileName IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on tagvalues2_.VALUE_FK=inputfield3_.ID
+  left outer join FILE fileimpl4_ on inputfield3_.FILE_VALUE_FK=fileimpl4_.ID
+  where fileimpl4_.FILE_NAME is not null
+
+== proband: proband.trialParticipations.tagValues.value.fileValue.contentType.mimeType NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on tagvalues2_.VALUE_FK=inputfield3_.ID
+  left outer join FILE fileimpl4_ on inputfield3_.FILE_VALUE_FK=fileimpl4_.ID
+  left outer join MIME_TYPE mimetypeim5_ on fileimpl4_.CONTENT_TYPE_FK=mimetypeim5_.ID
+  where mimetypeim5_.MIME_TYPE<>?
+  -- 'x'
+
+== proband: proband.trialParticipations.tagValues.value.fileValue.size NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on tagvalues2_.VALUE_FK=inputfield3_.ID
+  left outer join FILE fileimpl4_ on inputfield3_.FILE_VALUE_FK=fileimpl4_.ID
+  where fileimpl4_.SIZE<>?
+  -- 0
+
+== proband: proband.trialParticipations.tagValues.value.fileValue.md5 NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_ENTRY_TAG_VALUE tagvalues2_ on trialparti1_.ID=tagvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on tagvalues2_.VALUE_FK=inputfield3_.ID
+  left outer join FILE fileimpl4_ on inputfield3_.FILE_VALUE_FK=fileimpl4_.ID
+  where fileimpl4_.MD5<>?
+  -- 'x'
+
+== proband: proband.tagValues.valueHash IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_TAG_VALUE tagvalues1_ on probandimp0_.ID=tagvalues1_.PROBAND_FK
+  where tagvalues1_.VALUE_HASH is not null
+
+== proband: proband.tagValues.tag.id NE
+count: 2
+Proband in any order: 1002 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_TAG_VALUE tagvalues1_ on probandimp0_.ID=tagvalues1_.PROBAND_FK
+  left outer join PROBAND_TAG probandtag2_ on tagvalues1_.TAG_FK=probandtag2_.ID
+  where probandtag2_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1102, 1104
+
+== proband: proband.tagValues IS_NOT_EMPTY
+count: 2
+Proband in any order: 1002 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where exists (select tagvalues1_.ID
+  from PROBAND_TAG_VALUE tagvalues1_
+  where probandimp0_.ID=tagvalues1_.PROBAND_FK)
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1102, 1104
+
+== proband: proband.trialParticipations.ecrfValues.ecrfField.id NE
+count: 2
+Proband in any order: 1001 1002
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join ecrf_field ecrffieldi3_ on ecrfvalues2_.ECRF_FIELD_FK=ecrffieldi3_.ID
+  where ecrffieldi3_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1102
+
+== proband: proband.trialParticipations.ecrfValues.ecrfField.field.id NE
+count: 2
+Proband in any order: 1001 1002
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join ecrf_field ecrffieldi3_ on ecrfvalues2_.ECRF_FIELD_FK=ecrffieldi3_.ID
+  left outer join INPUT_FIELD inputfield4_ on ecrffieldi3_.FIELD_FK=inputfield4_.ID
+  where inputfield4_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1102
+
+== proband: proband.trialParticipations.ecrfValues.visit.id IS_NOT_NULL
+count: 2
+Proband in any order: 1001 1002
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join VISIT visitimpl3_ on ecrfvalues2_.VISIT_FK=visitimpl3_.ID
+  where visitimpl3_.ID is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1102
+
+== proband: proband.trialParticipations.ecrfValues IS_NOT_EMPTY
+count: 2
+Proband in any order: 1001 1002
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  where exists (select ecrfvalues2_.ID
+  from ecrf_field_value ecrfvalues2_
+  where trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK)
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1102
+
+== proband: proband.trialParticipations.ecrfValues.modifiedTimestamp NE
+count: 2
+Proband in any order: 1001 1002
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  where ecrfvalues2_.MODIFIED_TIMESTAMP<>?
+  -- 2000-01-01 00:00:00.000
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1102
+
+== proband: proband.trialParticipations.ecrfValues.modifiedTimestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  where ecrfvalues2_.MODIFIED_TIMESTAMP>?
+  -- <now + TEN_YEARS>
+
+== proband: proband.trialParticipations.ecrfValues.modifiedUser.id NE
+count: 2
+Proband in any order: 1001 1002
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join users userimpl3_ on ecrfvalues2_.MODIFIED_USER_FK=userimpl3_.ID
+  where userimpl3_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1102
+
+== proband: proband.trialParticipations.ecrfValues.value.stringValue IS_NOT_NULL
+count: 2
+Proband in any order: 1001 1002
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on ecrfvalues2_.VALUE_FK=inputfield3_.ID
+  where inputfield3_.STRING_VALUE is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1101, 1102
+
+== proband: proband.trialParticipations.ecrfValues.value.booleanValue IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on ecrfvalues2_.VALUE_FK=inputfield3_.ID
+  where inputfield3_.BOOLEAN_VALUE is not null
+
+== proband: proband.trialParticipations.ecrfValues.value.longValue IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on ecrfvalues2_.VALUE_FK=inputfield3_.ID
+  where inputfield3_.LONG_VALUE is not null
+
+== proband: proband.trialParticipations.ecrfValues.value.floatValue IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on ecrfvalues2_.VALUE_FK=inputfield3_.ID
+  where inputfield3_.FLOAT_VALUE is not null
+
+== proband: proband.trialParticipations.ecrfValues.value.unit.value NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on ecrfvalues2_.VALUE_FK=inputfield3_.ID
+  left outer join INPUT_FIELD_UNIT inputfield4_ on inputfield3_.UNIT_FK=inputfield4_.ID
+  where inputfield4_.VALUE<>?
+  -- 'x'
+
+== proband: proband.trialParticipations.ecrfValues.value.dateValue IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on ecrfvalues2_.VALUE_FK=inputfield3_.ID
+  where inputfield3_.DATE_VALUE is not null
+
+== proband: proband.trialParticipations.ecrfValues.value.dateValueByPeriod IS_GT_TODAY_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on ecrfvalues2_.VALUE_FK=inputfield3_.ID
+  where inputfield3_.DATE_VALUE>?
+  -- <today + TEN_YEARS>
+
+== proband: proband.trialParticipations.ecrfValues.value.timestampValue IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on ecrfvalues2_.VALUE_FK=inputfield3_.ID
+  where inputfield3_.TIMESTAMP_VALUE is not null
+
+== proband: proband.trialParticipations.ecrfValues.value.timestampValueByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on ecrfvalues2_.VALUE_FK=inputfield3_.ID
+  where inputfield3_.TIMESTAMP_VALUE>?
+  -- <now + TEN_YEARS>
+
+== proband: proband.trialParticipations.ecrfValues.value.timeValue IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on ecrfvalues2_.VALUE_FK=inputfield3_.ID
+  where inputfield3_.TIME_VALUE is not null
+
+== proband: proband.trialParticipations.ecrfValues.value.timeValueByHourMinute HOUR_GE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on ecrfvalues2_.VALUE_FK=inputfield3_.ID
+  where extract(hour
+  from inputfield3_.TIME_VALUE)>=?
+  -- 0
+
+== proband: proband.trialParticipations.ecrfValues.value.selectionValues.id NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on ecrfvalues2_.VALUE_FK=inputfield3_.ID
+  left outer join input_field_value_selection selectionv4_ on inputfield3_.ID=selectionv4_.INPUT_FIELD_VALUES_FK
+  left outer join INPUT_FIELD_SELECTION_SET_VALUE inputfield5_ on selectionv4_.SELECTION_VALUES_FK=inputfield5_.ID
+  where inputfield5_.ID<>?
+  -- 0
+
+== proband: proband.trialParticipations.ecrfValues.value.selectionValues.value NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on ecrfvalues2_.VALUE_FK=inputfield3_.ID
+  left outer join input_field_value_selection selectionv4_ on inputfield3_.ID=selectionv4_.INPUT_FIELD_VALUES_FK
+  left outer join INPUT_FIELD_SELECTION_SET_VALUE inputfield5_ on selectionv4_.SELECTION_VALUES_FK=inputfield5_.ID
+  where inputfield5_.VALUE<>?
+  -- 'x'
+
+== proband: proband.trialParticipations.ecrfValues.value.selectionValues IS_NOT_EMPTY
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on ecrfvalues2_.VALUE_FK=inputfield3_.ID
+  where exists (select inputfield5_.ID
+  from input_field_value_selection selectionv4_, INPUT_FIELD_SELECTION_SET_VALUE inputfield5_
+  where inputfield3_.ID=selectionv4_.INPUT_FIELD_VALUES_FK and selectionv4_.SELECTION_VALUES_FK=inputfield5_.ID)
+
+== proband: proband.trialParticipations.ecrfValues.value.fileValue.id IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on ecrfvalues2_.VALUE_FK=inputfield3_.ID
+  left outer join FILE fileimpl4_ on inputfield3_.FILE_VALUE_FK=fileimpl4_.ID
+  where fileimpl4_.ID is not null
+
+== proband: proband.trialParticipations.ecrfValues.value.fileValue.fileName IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on ecrfvalues2_.VALUE_FK=inputfield3_.ID
+  left outer join FILE fileimpl4_ on inputfield3_.FILE_VALUE_FK=fileimpl4_.ID
+  where fileimpl4_.FILE_NAME is not null
+
+== proband: proband.trialParticipations.ecrfValues.value.fileValue.contentType.mimeType NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on ecrfvalues2_.VALUE_FK=inputfield3_.ID
+  left outer join FILE fileimpl4_ on inputfield3_.FILE_VALUE_FK=fileimpl4_.ID
+  left outer join MIME_TYPE mimetypeim5_ on fileimpl4_.CONTENT_TYPE_FK=mimetypeim5_.ID
+  where mimetypeim5_.MIME_TYPE<>?
+  -- 'x'
+
+== proband: proband.trialParticipations.ecrfValues.value.fileValue.size NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on ecrfvalues2_.VALUE_FK=inputfield3_.ID
+  left outer join FILE fileimpl4_ on inputfield3_.FILE_VALUE_FK=fileimpl4_.ID
+  where fileimpl4_.SIZE<>?
+  -- 0
+
+== proband: proband.trialParticipations.ecrfValues.value.fileValue.md5 NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join ecrf_field_value ecrfvalues2_ on trialparti1_.ID=ecrfvalues2_.LIST_ENTRY_FK
+  left outer join INPUT_FIELD_VALUE inputfield3_ on ecrfvalues2_.VALUE_FK=inputfield3_.ID
+  left outer join FILE fileimpl4_ on inputfield3_.FILE_VALUE_FK=fileimpl4_.ID
+  where fileimpl4_.MD5<>?
+  -- 'x'
+
+== proband: proband.contactDetailValues.valueHash IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_CONTACT_DETAIL_VALUE contactdet1_ on probandimp0_.ID=contactdet1_.PROBAND_FK
+  where contactdet1_.VALUE_HASH is not null
+
+== proband: proband.contactDetailValues.type.id NE
+count: 2
+Proband in any order: 1002 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_CONTACT_DETAIL_VALUE contactdet1_ on probandimp0_.ID=contactdet1_.PROBAND_FK
+  left outer join CONTACT_DETAIL_TYPE contactdet2_ on contactdet1_.TYPE_FK=contactdet2_.ID
+  where contactdet2_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1102, 1104
+
+== proband: proband.contactDetailValues IS_NOT_EMPTY
+count: 2
+Proband in any order: 1002 1004
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where exists (select contactdet1_.ID
+  from PROBAND_CONTACT_DETAIL_VALUE contactdet1_
+  where probandimp0_.ID=contactdet1_.PROBAND_FK)
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?)
+  -- 1102, 1104
+
+== proband: proband.contactDetailValues.na NE
+count: 1
+Proband in any order: 1002
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_CONTACT_DETAIL_VALUE contactdet1_ on probandimp0_.ID=contactdet1_.PROBAND_FK
+  where contactdet1_.NA<>?
+  -- false
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1102
+
+== proband: proband.massMailReceipts.massMail.id NE
+count: 5
+Proband in any order: 1001 1002 1005 1008 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join MASS_MAIL_RECIPIENT massmailre1_ on probandimp0_.ID=massmailre1_.PROBAND_FK
+  left outer join MASS_MAIL massmailim2_ on massmailre1_.MASS_MAIL_FK=massmailim2_.ID
+  where massmailim2_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?)
+  -- 1101, 1102, 1105, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID=?
+  -- 1110
+
+== proband: proband.trialParticipations.trial.id NE
+count: 8
+Proband in any order: 1001 1002 1003 1006 1007 1008 1009 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join TRIAL trialimpl2_ on trialparti1_.TRIAL_FK=trialimpl2_.ID
+  where trialimpl2_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1106, 1107, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+
+== proband: proband.trialParticipations.group.id IS_NOT_NULL
+count: 5
+Proband in any order: 1001 1002 1003 1009 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_GROUP probandgro2_ on trialparti1_.GROUP_FK=probandgro2_.ID
+  where probandgro2_.ID is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?)
+  -- 1101, 1102, 1103
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+
+== proband: proband.trialParticipations.lastStatus.status.id NE
+count: 7
+Proband in any order: 1001 1002 1003 1006 1008 1009 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_STATUS_ENTRY probandlis2_ on trialparti1_.LAST_STATUS_FK=probandlis2_.ID
+  left outer join PROBAND_LIST_STATUS_TYPE probandlis3_ on probandlis2_.STATUS_FK=probandlis3_.ID
+  where probandlis3_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1106, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+
+== proband: proband.trialParticipations.lastStatus.realTimestamp NE
+count: 7
+Proband in any order: 1001 1002 1003 1006 1008 1009 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_STATUS_ENTRY probandlis2_ on trialparti1_.LAST_STATUS_FK=probandlis2_.ID
+  where probandlis2_.REAL_TIMESTAMP<>?
+  -- 2000-01-01 00:00:00.000
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1106, 1108
+
+== proband: proband.trialParticipations.lastStatus.realTimestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join PROBAND_LIST_ENTRY trialparti1_ on probandimp0_.ID=trialparti1_.PROBAND_FK
+  left outer join PROBAND_LIST_STATUS_ENTRY probandlis2_ on trialparti1_.LAST_STATUS_FK=probandlis2_.ID
+  where probandlis2_.REAL_TIMESTAMP>?
+  -- <now + TEN_YEARS>
+
+== proband: proband.files IS_NOT_EMPTY
+count: 1
+Proband in any order: 1001
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where exists (select files1_.ID
+  from FILE files1_
+  where probandimp0_.ID=files1_.PROBAND_FK)
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1101
+
+== proband: proband.files.fileNameHash IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join FILE files1_ on probandimp0_.ID=files1_.PROBAND_FK
+  where files1_.FILE_NAME_HASH is not null
+
+== proband: proband.journalEntries IS_NOT_EMPTY
+count: 3
+Proband in any order: 1001 1002 1005
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where exists (select journalent1_.ID
+  from JOURNAL_ENTRY journalent1_
+  where probandimp0_.ID=journalent1_.PROBAND_FK)
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?)
+  -- 1101, 1102, 1105
+
+== proband: proband.journalEntries.systemMessageCode IS_NOT_NULL
+count: 3
+Proband in any order: 1001 1002 1005
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
+  where journalent1_.SYSTEM_MESSAGE_CODE is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?)
+  -- 1101, 1102, 1105
+
+== proband: proband.journalEntries.modifiedTimestamp NE
+count: 3
+Proband in any order: 1001 1002 1005
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
+  where journalent1_.MODIFIED_TIMESTAMP<>?
+  -- 2000-01-01 00:00:00.000
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?)
+  -- 1101, 1102, 1105
+
+== proband: proband.journalEntries.modifiedTimestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 3
+Proband in any order: 1001 1002 1005
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join JOURNAL_ENTRY journalent1_ on probandimp0_.ID=journalent1_.PROBAND_FK
+  where journalent1_.MODIFIED_TIMESTAMP>?
+  -- <now + TEN_YEARS>
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?)
+  -- 1101, 1102, 1105
+
+== proband: proband.modifiedTimestamp NE
+count: 10
+Proband in any order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where probandimp0_.MODIFIED_TIMESTAMP<>?
+  -- 2000-01-01 00:00:00.000
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+
+== proband: proband.modifiedTimestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where probandimp0_.MODIFIED_TIMESTAMP>?
+  -- <now + TEN_YEARS>
+
+== proband: proband.modifiedUser.id NE
+count: 10
+Proband in any order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  left outer join users userimpl1_ on probandimp0_.MODIFIED_USER_FK=userimpl1_.ID
+  where userimpl1_.ID<>?
+  -- 0
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+
+== proband: proband.rating IS_NOT_NULL
+count: 10
+Proband in any order: 1001 1002 1003 1004 1005 1006 1007 1008 1009 1010
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where probandimp0_.RATING is not null
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID in (?, ?, ?, ?, ?, ?, ?, ?)
+  -- 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108
+sql, executed 1x:
+  select animalcont0_.{12 columns}
+  from ANIMAL_CONTACT_PARTICULARS animalcont0_
+  where animalcont0_.ID in (?, ?)
+  -- 1109, 1110
+
+== proband: proband.ratingMax IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where probandimp0_.RATING_MAX is not null
+
+== proband: proband.deferredDeleteReason IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where probandimp0_.DEFERRED_DELETE_REASON is not null
+
+== staff: staff.id NE
+count: 8
+Staff in any order: 141 142 6011 6012 9031 9032 9033 9034
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  where staffimpl0_.ID<>?
+  -- 0
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 151, 152, 6013, 9035, 9036, 9037
+sql, executed 1x:
+  select organisati0_.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS organisati0_
+  where organisati0_.ID in (?, ?)
+  -- 6014, 9038
+
+== staff: staff.department.id NE
+count: 8
+Staff in any order: 141 142 6011 6012 9031 9032 9033 9034
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join DEPARTMENT department1_ on staffimpl0_.DEPARTMENT_FK=department1_.ID
+  where department1_.ID<>?
+  -- 0
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 151, 152, 6013, 9035, 9036, 9037
+sql, executed 1x:
+  select organisati0_.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS organisati0_
+  where organisati0_.ID in (?, ?)
+  -- 6014, 9038
+
+== staff: staff.category.id NE
+count: 8
+Staff in any order: 141 142 6011 6012 9031 9032 9033 9034
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join STAFF_CATEGORY staffcateg1_ on staffimpl0_.CATEGORY_FK=staffcateg1_.ID
+  where staffcateg1_.ID<>?
+  -- 0
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 151, 152, 6013, 9035, 9036, 9037
+sql, executed 1x:
+  select organisati0_.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS organisati0_
+  where organisati0_.ID in (?, ?)
+  -- 6014, 9038
+
+== staff: staff.personParticulars.firstName NE
+count: 6
+Staff in any order: 141 142 6011 9031 9032 9033
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join PERSON_CONTACT_PARTICULARS personcont1_ on staffimpl0_.PERSON_PARTICULARS_FK=personcont1_.ID
+  where personcont1_.FIRST_NAME<>?
+  -- 'x'
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 151, 152, 6013, 9035, 9036, 9037
+
+== staff: staff.personParticulars.firstNameNormalized NE
+count: 6
+Staff in any order: 141 142 6011 9031 9032 9033
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join PERSON_CONTACT_PARTICULARS personcont1_ on staffimpl0_.PERSON_PARTICULARS_FK=personcont1_.ID
+  where personcont1_.FIRST_NAME_NORMALIZED<>?
+  -- 'x'
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 151, 152, 6013, 9035, 9036, 9037
+
+== staff: staff.personParticulars.lastName NE
+count: 6
+Staff in any order: 141 142 6011 9031 9032 9033
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join PERSON_CONTACT_PARTICULARS personcont1_ on staffimpl0_.PERSON_PARTICULARS_FK=personcont1_.ID
+  where personcont1_.LAST_NAME<>?
+  -- 'x'
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 151, 152, 6013, 9035, 9036, 9037
+
+== staff: staff.personParticulars.lastNameNormalized NE
+count: 6
+Staff in any order: 141 142 6011 9031 9032 9033
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join PERSON_CONTACT_PARTICULARS personcont1_ on staffimpl0_.PERSON_PARTICULARS_FK=personcont1_.ID
+  where personcont1_.LAST_NAME_NORMALIZED<>?
+  -- 'x'
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 151, 152, 6013, 9035, 9036, 9037
+
+== staff: staff.personParticulars.cvAcademicTitle IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join PERSON_CONTACT_PARTICULARS personcont1_ on staffimpl0_.PERSON_PARTICULARS_FK=personcont1_.ID
+  where personcont1_.CV_ACADEMIC_TITLE is not null
+
+== staff: staff.organisationParticulars.organisationName NE
+count: 2
+Staff in any order: 6012 9034
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join ORGANISATION_CONTACT_PARTICULARS organisati1_ on staffimpl0_.ORGANISATION_PARTICULARS_FK=organisati1_.ID
+  where organisati1_.ORGANISATION_NAME<>?
+  -- 'x'
+sql, executed 1x:
+  select organisati0_.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS organisati0_
+  where organisati0_.ID in (?, ?)
+  -- 6014, 9038
+
+== staff: staff.organisationParticulars.organisationNameNormalized NE
+count: 2
+Staff in any order: 6012 9034
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join ORGANISATION_CONTACT_PARTICULARS organisati1_ on staffimpl0_.ORGANISATION_PARTICULARS_FK=organisati1_.ID
+  where organisati1_.ORGANISATION_NAME_NORMALIZED<>?
+  -- 'x'
+sql, executed 1x:
+  select organisati0_.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS organisati0_
+  where organisati0_.ID in (?, ?)
+  -- 6014, 9038
+
+== staff: staff.personParticulars.dateOfBirth IS_NOT_NULL
+count: 2
+Staff in any order: 9032 9033
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join PERSON_CONTACT_PARTICULARS personcont1_ on staffimpl0_.PERSON_PARTICULARS_FK=personcont1_.ID
+  where personcont1_.DATE_OF_BIRTH is not null
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?)
+  -- 9036, 9037
+
+== staff: staff.person NE
+count: 6
+Staff in any order: 141 142 6011 9031 9032 9033
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  where staffimpl0_.PERSON<>?
+  -- false
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 151, 152, 6013, 9035, 9036, 9037
+
+== staff: staff.employee NE
+count: 2
+Staff in any order: 141 142
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  where staffimpl0_.EMPLOYEE<>?
+  -- false
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?)
+  -- 151, 152
+
+== staff: staff.allocatable NE
+count: 1
+Staff in any order: 141
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  where staffimpl0_.ALLOCATABLE<>?
+  -- false
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID=?
+  -- 151
+
+== staff: staff.deferredDelete NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  where staffimpl0_.DEFERRED_DELETE<>?
+  -- false
+
+== staff: staff.parent.id IS_NOT_NULL
+count: 2
+Staff in any order: 6011 9034
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join STAFF staffimpl1_ on staffimpl0_.PARENT_FK=staffimpl1_.ID
+  where staffimpl1_.ID is not null
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID=?
+  -- 6013
+sql, executed 1x:
+  select organisati0_.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS organisati0_
+  where organisati0_.ID=?
+  -- 9038
+
+== staff: staff.trialMemberships.trial.id NE
+count: 3
+Staff in any order: 141 142 6011
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join TEAM_MEMBER trialmembe1_ on staffimpl0_.ID=trialmembe1_.STAFF_FK
+  left outer join TRIAL trialimpl2_ on trialmembe1_.TRIAL_FK=trialimpl2_.ID
+  where trialimpl2_.ID<>?
+  -- 0
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?)
+  -- 151, 152, 6013
+
+== staff: staff.participations.course.id NE
+count: 3
+Staff in any order: 141 142 6011
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join COURSE_PARTICIPATION_STATUS_ENTRY participat1_ on staffimpl0_.ID=participat1_.STAFF_FK
+  left outer join COURSE courseimpl2_ on participat1_.COURSE_FK=courseimpl2_.ID
+  where courseimpl2_.ID<>?
+  -- 0
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?)
+  -- 151, 152, 6013
+
+== staff: staff.participations.course.category.id NE
+count: 3
+Staff in any order: 141 142 6011
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join COURSE_PARTICIPATION_STATUS_ENTRY participat1_ on staffimpl0_.ID=participat1_.STAFF_FK
+  left outer join COURSE courseimpl2_ on participat1_.COURSE_FK=courseimpl2_.ID
+  left outer join COURSE_CATEGORY coursecate3_ on courseimpl2_.CATEGORY_FK=coursecate3_.ID
+  where coursecate3_.ID<>?
+  -- 0
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?)
+  -- 151, 152, 6013
+
+== staff: staff.participations.course.trial.id IS_NOT_NULL
+count: 3
+Staff in any order: 141 142 6011
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join COURSE_PARTICIPATION_STATUS_ENTRY participat1_ on staffimpl0_.ID=participat1_.STAFF_FK
+  left outer join COURSE courseimpl2_ on participat1_.COURSE_FK=courseimpl2_.ID
+  left outer join TRIAL trialimpl3_ on courseimpl2_.TRIAL_FK=trialimpl3_.ID
+  where trialimpl3_.ID is not null
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?)
+  -- 151, 152, 6013
+
+== staff: staff.participations.course.stop NE
+count: 3
+Staff in any order: 141 142 6011
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join COURSE_PARTICIPATION_STATUS_ENTRY participat1_ on staffimpl0_.ID=participat1_.STAFF_FK
+  left outer join COURSE courseimpl2_ on participat1_.COURSE_FK=courseimpl2_.ID
+  where courseimpl2_.STOP<>?
+  -- 2000-01-01
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?)
+  -- 151, 152, 6013
+
+== staff: staff.participations.course.stopByPeriod IS_GT_TODAY_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join COURSE_PARTICIPATION_STATUS_ENTRY participat1_ on staffimpl0_.ID=participat1_.STAFF_FK
+  left outer join COURSE courseimpl2_ on participat1_.COURSE_FK=courseimpl2_.ID
+  where courseimpl2_.STOP>?
+  -- <today + TEN_YEARS>
+
+== staff: staff.participations IS_NOT_EMPTY
+count: 3
+Staff in any order: 141 142 6011
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  where exists (select participat1_.ID
+  from COURSE_PARTICIPATION_STATUS_ENTRY participat1_
+  where staffimpl0_.ID=participat1_.STAFF_FK)
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?)
+  -- 151, 152, 6013
+
+== staff: staff.cvPositions IS_NOT_EMPTY
+count: 2
+Staff in any order: 141 142
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  where exists (select cvposition1_.ID
+  from CV_POSITION cvposition1_
+  where staffimpl0_.ID=cvposition1_.STAFF_FK)
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?)
+  -- 151, 152
+
+== staff: staff.cvPositions.section.id NE
+count: 2
+Staff in any order: 141 142
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join CV_POSITION cvposition1_ on staffimpl0_.ID=cvposition1_.STAFF_FK
+  left outer join CV_SECTION cvsectioni2_ on cvposition1_.SECTION_FK=cvsectioni2_.ID
+  where cvsectioni2_.ID<>?
+  -- 0
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?)
+  -- 151, 152
+
+== staff: staff.tagValues.value NE
+count: 2
+Staff in any order: 141 142
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join STAFF_TAG_VALUE tagvalues1_ on staffimpl0_.ID=tagvalues1_.STAFF_FK
+  where tagvalues1_.VALUE<>?
+  -- 'x'
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?)
+  -- 151, 152
+
+== staff: staff.tagValues.tag.id NE
+count: 2
+Staff in any order: 141 142
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join STAFF_TAG_VALUE tagvalues1_ on staffimpl0_.ID=tagvalues1_.STAFF_FK
+  left outer join STAFF_TAG stafftagim2_ on tagvalues1_.TAG_FK=stafftagim2_.ID
+  where stafftagim2_.ID<>?
+  -- 0
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?)
+  -- 151, 152
+
+== staff: staff.tagValues IS_NOT_EMPTY
+count: 2
+Staff in any order: 141 142
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  where exists (select tagvalues1_.ID
+  from STAFF_TAG_VALUE tagvalues1_
+  where staffimpl0_.ID=tagvalues1_.STAFF_FK)
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?)
+  -- 151, 152
+
+== staff: staff.contactDetailValues.value IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join STAFF_CONTACT_DETAIL_VALUE contactdet1_ on staffimpl0_.ID=contactdet1_.STAFF_FK
+  where contactdet1_.VALUE is not null
+
+== staff: staff.contactDetailValues.type.id NE
+count: 2
+Staff in any order: 141 142
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join STAFF_CONTACT_DETAIL_VALUE contactdet1_ on staffimpl0_.ID=contactdet1_.STAFF_FK
+  left outer join CONTACT_DETAIL_TYPE contactdet2_ on contactdet1_.TYPE_FK=contactdet2_.ID
+  where contactdet2_.ID<>?
+  -- 0
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?)
+  -- 151, 152
+
+== staff: staff.contactDetailValues IS_NOT_EMPTY
+count: 2
+Staff in any order: 141 142
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  where exists (select contactdet1_.ID
+  from STAFF_CONTACT_DETAIL_VALUE contactdet1_
+  where staffimpl0_.ID=contactdet1_.STAFF_FK)
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?)
+  -- 151, 152
+
+== staff: staff.contactDetailValues.na NE
+count: 1
+Staff in any order: 141
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join STAFF_CONTACT_DETAIL_VALUE contactdet1_ on staffimpl0_.ID=contactdet1_.STAFF_FK
+  where contactdet1_.NA<>?
+  -- false
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID=?
+  -- 151
+
+== staff: staff.files IS_NOT_EMPTY
+count: 2
+Staff in any order: 141 142
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  where exists (select files1_.ID
+  from FILE files1_
+  where staffimpl0_.ID=files1_.STAFF_FK)
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?)
+  -- 151, 152
+
+== staff: staff.statusEntries.start NE
+count: 3
+Staff in any order: 141 142 6011
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join STAFF_STATUS_ENTRY statusentr1_ on staffimpl0_.ID=statusentr1_.STAFF_FK
+  where statusentr1_.START<>?
+  -- 2000-01-01 00:00:00.000
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?)
+  -- 151, 152, 6013
+
+== staff: staff.statusEntries.startByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join STAFF_STATUS_ENTRY statusentr1_ on staffimpl0_.ID=statusentr1_.STAFF_FK
+  where statusentr1_.START>?
+  -- <now + TEN_YEARS>
+
+== staff: staff.statusEntries.stop IS_NOT_NULL
+count: 3
+Staff in any order: 141 142 6011
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join STAFF_STATUS_ENTRY statusentr1_ on staffimpl0_.ID=statusentr1_.STAFF_FK
+  where statusentr1_.STOP is not null
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?)
+  -- 151, 152, 6013
+
+== staff: staff.statusEntries.stopByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join STAFF_STATUS_ENTRY statusentr1_ on staffimpl0_.ID=statusentr1_.STAFF_FK
+  where statusentr1_.STOP>?
+  -- <now + TEN_YEARS>
+
+== staff: staff.statusEntries.type.id NE
+count: 3
+Staff in any order: 141 142 6011
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join STAFF_STATUS_ENTRY statusentr1_ on staffimpl0_.ID=statusentr1_.STAFF_FK
+  left outer join STAFF_STATUS_TYPE staffstatu2_ on statusentr1_.TYPE_FK=staffstatu2_.ID
+  where staffstatu2_.ID<>?
+  -- 0
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?)
+  -- 151, 152, 6013
+
+== staff: staff.statusEntries.type.staffActive NE
+count: 2
+Staff in any order: 141 6011
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join STAFF_STATUS_ENTRY statusentr1_ on staffimpl0_.ID=statusentr1_.STAFF_FK
+  left outer join STAFF_STATUS_TYPE staffstatu2_ on statusentr1_.TYPE_FK=staffstatu2_.ID
+  where staffstatu2_.STAFF_ACTIVE<>?
+  -- false
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?)
+  -- 151, 6013
+
+== staff: staff.dutyRosterTurns.trial.id IS_NOT_NULL
+count: 3
+Staff in any order: 141 142 6011
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join DUTY_ROSTER_TURN dutyroster1_ on staffimpl0_.ID=dutyroster1_.STAFF_FK
+  left outer join TRIAL trialimpl2_ on dutyroster1_.TRIAL_FK=trialimpl2_.ID
+  where trialimpl2_.ID is not null
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?)
+  -- 151, 152, 6013
+
+== staff: staff.dutyRosterTurns.start NE
+count: 3
+Staff in any order: 141 142 6011
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join DUTY_ROSTER_TURN dutyroster1_ on staffimpl0_.ID=dutyroster1_.STAFF_FK
+  where dutyroster1_.START<>?
+  -- 2000-01-01 00:00:00.000
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?)
+  -- 151, 152, 6013
+
+== staff: staff.dutyRosterTurns.startByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join DUTY_ROSTER_TURN dutyroster1_ on staffimpl0_.ID=dutyroster1_.STAFF_FK
+  where dutyroster1_.START>?
+  -- <now + TEN_YEARS>
+
+== staff: staff.dutyRosterTurns.stop NE
+count: 3
+Staff in any order: 141 142 6011
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join DUTY_ROSTER_TURN dutyroster1_ on staffimpl0_.ID=dutyroster1_.STAFF_FK
+  where dutyroster1_.STOP<>?
+  -- 2000-01-01 00:00:00.000
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?)
+  -- 151, 152, 6013
+
+== staff: staff.dutyRosterTurns.stopByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join DUTY_ROSTER_TURN dutyroster1_ on staffimpl0_.ID=dutyroster1_.STAFF_FK
+  where dutyroster1_.STOP>?
+  -- <now + TEN_YEARS>
+
+== staff: staff.modifiedTimestamp NE
+count: 8
+Staff in any order: 141 142 6011 6012 9031 9032 9033 9034
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  where staffimpl0_.MODIFIED_TIMESTAMP<>?
+  -- 2000-01-01 00:00:00.000
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 151, 152, 6013, 9035, 9036, 9037
+sql, executed 1x:
+  select organisati0_.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS organisati0_
+  where organisati0_.ID in (?, ?)
+  -- 6014, 9038
+
+== staff: staff.modifiedTimestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  where staffimpl0_.MODIFIED_TIMESTAMP>?
+  -- <now + TEN_YEARS>
+
+== staff: staff.modifiedUser.id NE
+count: 8
+Staff in any order: 141 142 6011 6012 9031 9032 9033 9034
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  left outer join users userimpl1_ on staffimpl0_.MODIFIED_USER_FK=userimpl1_.ID
+  where userimpl1_.ID<>?
+  -- 0
+sql, executed 1x:
+  select personcont0_.{22 columns}
+  from PERSON_CONTACT_PARTICULARS personcont0_
+  where personcont0_.ID in (?, ?, ?, ?, ?, ?)
+  -- 151, 152, 6013, 9035, 9036, 9037
+sql, executed 1x:
+  select organisati0_.{4 columns}
+  from ORGANISATION_CONTACT_PARTICULARS organisati0_
+  where organisati0_.ID in (?, ?)
+  -- 6014, 9038
+
+== staff: staff.maxOverlappingShifts NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  where staffimpl0_.MAX_OVERLAPPING_SHIFTS<>?
+  -- 0
+
+== staff: staff.deferredDeleteReason IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct staffimpl0_.{16 columns}
+  from STAFF staffimpl0_
+  where staffimpl0_.DEFERRED_DELETE_REASON is not null
+
+== trial: trial.id NE
+count: 5
+Trial in any order: 321 322 5001 9011 9012
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.ID<>?
+  -- 0
+
+== trial: trial.department.id NE
+count: 5
+Trial in any order: 321 322 5001 9011 9012
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  left outer join DEPARTMENT department1_ on trialimpl0_.DEPARTMENT_FK=department1_.ID
+  where department1_.ID<>?
+  -- 0
+
+== trial: trial.name NE
+count: 5
+Trial in any order: 321 322 5001 9011 9012
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.NAME<>?
+  -- 'x'
+
+== trial: trial.status.id NE
+count: 5
+Trial in any order: 321 322 5001 9011 9012
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  left outer join TRIAL_STATUS_TYPE trialstatu1_ on trialimpl0_.STATUS_FK=trialstatu1_.ID
+  where trialstatu1_.ID<>?
+  -- 0
+
+== trial: trial.type.id NE
+count: 5
+Trial in any order: 321 322 5001 9011 9012
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  left outer join TRIAL_TYPE trialtypei1_ on trialimpl0_.TYPE_FK=trialtypei1_.ID
+  where trialtypei1_.ID<>?
+  -- 0
+
+== trial: trial.sponsoring.id NE
+count: 5
+Trial in any order: 321 322 5001 9011 9012
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  left outer join SPONSORING_TYPE sponsoring1_ on trialimpl0_.SPONSORING_FK=sponsoring1_.ID
+  where sponsoring1_.ID<>?
+  -- 0
+
+== trial: trial.dutySelfAllocationLocked NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.DUTY_SELF_ALLOCATION_LOCKED<>?
+  -- false
+
+== trial: trial.dutySelfAllocationLockedUntil IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.DUTY_SELF_ALLOCATION_LOCKED_UNTIL is not null
+
+== trial: trial.dutySelfAllocationLockedUntilByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.DUTY_SELF_ALLOCATION_LOCKED_UNTIL>?
+  -- <now + TEN_YEARS>
+
+== trial: trial.dutySelfAllocationLockedFrom IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.DUTY_SELF_ALLOCATION_LOCKED_FROM is not null
+
+== trial: trial.dutySelfAllocationLockedFromByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.DUTY_SELF_ALLOCATION_LOCKED_FROM>?
+  -- <now + TEN_YEARS>
+
+== trial: trial.randomization IS_NOT_NULL
+count: 1
+Trial in any order: 321
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.RANDOMIZATION is not null
+
+== trial: trial.exclusiveProbands NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.EXCLUSIVE_PROBANDS<>?
+  -- false
+
+== trial: trial.signupProbandList NE
+count: 2
+Trial in any order: 9011 9012
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.SIGNUP_PROBAND_LIST<>?
+  -- false
+
+== trial: trial.signupInquiries NE
+count: 2
+Trial in any order: 322 5001
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.SIGNUP_INQUIRIES<>?
+  -- false
+
+== trial: trial.deferredDelete NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.DEFERRED_DELETE<>?
+  -- false
+
+== trial: trial.surveyStatus.id NE
+count: 5
+Trial in any order: 321 322 5001 9011 9012
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  left outer join SURVEY_STATUS_TYPE surveystat1_ on trialimpl0_.SURVEY_STATUS_FK=surveystat1_.ID
+  where surveystat1_.ID<>?
+  -- 0
+
+== trial: trial.members.staff.id NE
+count: 4
+Trial in any order: 321 322 5001 9011
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  left outer join TEAM_MEMBER members1_ on trialimpl0_.ID=members1_.TRIAL_FK
+  left outer join STAFF staffimpl2_ on members1_.STAFF_FK=staffimpl2_.ID
+  where staffimpl2_.ID<>?
+  -- 0
+
+== trial: trial.members.role.id NE
+count: 4
+Trial in any order: 321 322 5001 9011
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  left outer join TEAM_MEMBER members1_ on trialimpl0_.ID=members1_.TRIAL_FK
+  left outer join TEAM_MEMBER_ROLE teammember2_ on members1_.ROLE_FK=teammember2_.ID
+  where teammember2_.ID<>?
+  -- 0
+
+== trial: trial.members IS_NOT_EMPTY
+count: 4
+Trial in any order: 321 322 5001 9011
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where exists (select members1_.ID
+  from TEAM_MEMBER members1_
+  where trialimpl0_.ID=members1_.TRIAL_FK)
+
+== trial: trial.events.type.id NE
+count: 3
+Trial in any order: 321 322 5001
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  left outer join TIMELINE_EVENT events1_ on trialimpl0_.ID=events1_.TRIAL_FK
+  where events1_.TYPE_FK<>?
+  -- 0
+
+== trial: trial.events.start NE
+count: 3
+Trial in any order: 321 322 5001
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  left outer join TIMELINE_EVENT events1_ on trialimpl0_.ID=events1_.TRIAL_FK
+  where events1_.START<>?
+  -- 2000-01-01 00:00:00.000
+
+== trial: trial.events.startByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  left outer join TIMELINE_EVENT events1_ on trialimpl0_.ID=events1_.TRIAL_FK
+  where events1_.START>?
+  -- <now + TEN_YEARS>
+
+== trial: trial.probandListEntries.proband.id NE
+count: 2
+Trial in any order: 321 322
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  left outer join PROBAND_LIST_ENTRY probandlis1_ on trialimpl0_.ID=probandlis1_.TRIAL_FK
+  left outer join PROBAND probandimp2_ on probandlis1_.PROBAND_FK=probandimp2_.ID
+  where probandimp2_.ID<>?
+  -- 0
+
+== trial: trial.probandListEntries IS_NOT_EMPTY
+count: 2
+Trial in any order: 321 322
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where exists (select probandlis1_.ID
+  from PROBAND_LIST_ENTRY probandlis1_
+  where trialimpl0_.ID=probandlis1_.TRIAL_FK)
+
+== trial: trial.tagValues.value NE
+count: 2
+Trial in any order: 321 322
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  left outer join TRIAL_TAG_VALUE tagvalues1_ on trialimpl0_.ID=tagvalues1_.TRIAL_FK
+  where tagvalues1_.VALUE<>?
+  -- 'x'
+
+== trial: trial.tagValues.tag.id NE
+count: 2
+Trial in any order: 321 322
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  left outer join TRIAL_TAG_VALUE tagvalues1_ on trialimpl0_.ID=tagvalues1_.TRIAL_FK
+  left outer join TRIAL_TAG trialtagim2_ on tagvalues1_.TAG_FK=trialtagim2_.ID
+  where trialtagim2_.ID<>?
+  -- 0
+
+== trial: trial.tagValues IS_NOT_EMPTY
+count: 2
+Trial in any order: 321 322
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where exists (select tagvalues1_.ID
+  from TRIAL_TAG_VALUE tagvalues1_
+  where trialimpl0_.ID=tagvalues1_.TRIAL_FK)
+
+== trial: trial.dutyRosterTurns IS_NOT_EMPTY
+count: 3
+Trial in any order: 321 322 5001
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where exists (select dutyroster1_.ID
+  from DUTY_ROSTER_TURN dutyroster1_
+  where trialimpl0_.ID=dutyroster1_.TRIAL_FK)
+
+== trial: trial.courses IS_NOT_EMPTY
+count: 3
+Trial in any order: 321 322 9011
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where exists (select courses1_.ID
+  from COURSE courses1_
+  where trialimpl0_.ID=courses1_.TRIAL_FK)
+
+== trial: trial.modifiedTimestamp NE
+count: 5
+Trial in any order: 321 322 5001 9011 9012
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.MODIFIED_TIMESTAMP<>?
+  -- 2000-01-01 00:00:00.000
+
+== trial: trial.modifiedTimestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.MODIFIED_TIMESTAMP>?
+  -- <now + TEN_YEARS>
+
+== trial: trial.modifiedUser.id NE
+count: 5
+Trial in any order: 321 322 5001 9011 9012
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  left outer join users userimpl1_ on trialimpl0_.MODIFIED_USER_FK=userimpl1_.ID
+  where userimpl1_.ID<>?
+  -- 0
+
+== trial: trial.title NE
+count: 5
+Trial in any order: 321 322 5001 9011 9012
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.TITLE<>?
+  -- 'x'
+
+== trial: trial.description IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.DESCRIPTION is not null
+
+== trial: trial.randomizationLocked NE
+count: 1
+Trial in any order: 322
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.RANDOMIZATION_LOCKED<>?
+  -- false
+
+== trial: trial.signupRandomize NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.SIGNUP_RANDOMIZE<>?
+  -- false
+
+== trial: trial.ecrfValueInputEnabled NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.ECRF_VALUE_INPUT_ENABLED<>?
+  -- false
+
+== trial: trial.inquiryValueInputEnabled NE
+count: 2
+Trial in any order: 321 322
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.INQUIRY_VALUE_INPUT_ENABLED<>?
+  -- false
+
+== trial: trial.blockingPeriod IS_NOT_NULL
+count: 1
+Trial in any order: 321
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.BLOCKING_PERIOD is not null
+
+== trial: trial.blockingPeriodDays IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.BLOCKING_PERIOD_DAYS is not null
+
+== trial: trial.deferredDeleteReason IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct trialimpl0_.{32 columns}
+  from TRIAL trialimpl0_
+  where trialimpl0_.DEFERRED_DELETE_REASON is not null
+
+== user: user.id NE
+count: 4
+User in any order: 121 122 9171 9172
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.ID<>?
+  -- 0
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID in (?, ?, ?, ?)
+  -- 111, 112, 9173, 9174
+sql, executed 4x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 111
+  -- 112
+  -- 9173
+  -- 9174
+
+== user: user.department.id NE
+count: 4
+User in any order: 121 122 9171 9172
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  left outer join DEPARTMENT department1_ on userimpl0_.DEPARTMENT_FK=department1_.ID
+  where department1_.ID<>?
+  -- 0
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID in (?, ?, ?, ?)
+  -- 111, 112, 9173, 9174
+sql, executed 4x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 111
+  -- 112
+  -- 9173
+  -- 9174
+
+== user: user.name NE
+count: 4
+User in any order: 121 122 9171 9172
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.NAME<>?
+  -- 'x'
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID in (?, ?, ?, ?)
+  -- 111, 112, 9173, 9174
+sql, executed 4x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 111
+  -- 112
+  -- 9173
+  -- 9174
+
+== user: user.locked NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.LOCKED<>?
+  -- false
+
+== user: user.lockedUntrusted NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.LOCKED_UNTRUSTED<>?
+  -- false
+
+== user: user.parent.id IS_NOT_NULL
+count: 2
+User in any order: 9171 9172
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  left outer join users userimpl1_ on userimpl0_.PARENT_FK=userimpl1_.ID
+  where userimpl1_.ID is not null
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID in (?, ?)
+  -- 9173, 9174
+sql, executed 2x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 9173
+  -- 9174
+
+== user: user.decrypt NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.DECRYPT<>?
+  -- false
+
+== user: user.decryptUntrusted NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.DECRYPT_UNTRUSTED<>?
+  -- false
+
+== user: user.deferredDelete NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.DEFERRED_DELETE<>?
+  -- false
+
+== user: user.permissionProfiles.profile NE
+count: 1
+User in any order: 122
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  left outer join USER_PERMISSION_PROFILE permission1_ on userimpl0_.ID=permission1_.USER_FK
+  where permission1_.PROFILE<>?
+  -- 'x'
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID=?
+  -- 112
+sql, executed 1x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 112
+
+== user: user.permissionProfiles.active NE
+count: 1
+User in any order: 122
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  left outer join USER_PERMISSION_PROFILE permission1_ on userimpl0_.ID=permission1_.USER_FK
+  where permission1_.ACTIVE<>?
+  -- false
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID=?
+  -- 112
+sql, executed 1x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 112
+
+== user: user.permissionProfiles.modifiedTimestamp NE
+count: 1
+User in any order: 122
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  left outer join USER_PERMISSION_PROFILE permission1_ on userimpl0_.ID=permission1_.USER_FK
+  where permission1_.MODIFIED_TIMESTAMP<>?
+  -- 2000-01-01 00:00:00.000
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID=?
+  -- 112
+sql, executed 1x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 112
+
+== user: user.permissionProfiles.modifiedTimestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  left outer join USER_PERMISSION_PROFILE permission1_ on userimpl0_.ID=permission1_.USER_FK
+  where permission1_.MODIFIED_TIMESTAMP>?
+  -- <now + TEN_YEARS>
+
+== user: user.identity.id IS_NOT_NULL
+count: 2
+User in any order: 9171 9172
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  left outer join STAFF staffimpl1_ on userimpl0_.IDENTITY_FK=staffimpl1_.ID
+  where staffimpl1_.ID is not null
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID in (?, ?)
+  -- 9173, 9174
+sql, executed 2x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 9173
+  -- 9174
+
+== user: user.identity.category.id NE
+count: 2
+User in any order: 9171 9172
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  left outer join STAFF staffimpl1_ on userimpl0_.IDENTITY_FK=staffimpl1_.ID
+  left outer join STAFF_CATEGORY staffcateg2_ on staffimpl1_.CATEGORY_FK=staffcateg2_.ID
+  where staffcateg2_.ID<>?
+  -- 0
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID in (?, ?)
+  -- 9173, 9174
+sql, executed 2x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 9173
+  -- 9174
+
+== user: user.authMethod NE
+count: 4
+User in any order: 121 122 9171 9172
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.AUTH_METHOD<>?
+  -- 'x'
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID in (?, ?, ?, ?)
+  -- 111, 112, 9173, 9174
+sql, executed 4x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 111
+  -- 112
+  -- 9173
+  -- 9174
+
+== user: user.authProvider IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.AUTH_PROVIDER is not null
+
+== user: user.lastPassword.timestamp NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  left outer join PASSWORD passwordim1_ on userimpl0_.LAST_PASSWORD_FK=passwordim1_.ID
+  where passwordim1_.TIMESTAMP<>?
+  -- 2000-01-01 00:00:00.000
+
+== user: user.lastPassword.timestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  left outer join PASSWORD passwordim1_ on userimpl0_.LAST_PASSWORD_FK=passwordim1_.ID
+  where passwordim1_.TIMESTAMP>?
+  -- <now + TEN_YEARS>
+
+== user: user.lastPassword.lastLogonAttemptTimestamp IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  left outer join PASSWORD passwordim1_ on userimpl0_.LAST_PASSWORD_FK=passwordim1_.ID
+  where passwordim1_.LAST_LOGON_ATTEMPT_TIMESTAMP is not null
+
+== user: user.lastPassword.lastLogonAttemptTimestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  left outer join PASSWORD passwordim1_ on userimpl0_.LAST_PASSWORD_FK=passwordim1_.ID
+  where passwordim1_.LAST_LOGON_ATTEMPT_TIMESTAMP>?
+  -- <now + TEN_YEARS>
+
+== user: user.lastPassword.lastSuccessfulLogonTimestamp IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  left outer join PASSWORD passwordim1_ on userimpl0_.LAST_PASSWORD_FK=passwordim1_.ID
+  where passwordim1_.LAST_SUCCESSFUL_LOGON_TIMESTAMP is not null
+
+== user: user.lastPassword.lastSuccessfulLogonTimestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  left outer join PASSWORD passwordim1_ on userimpl0_.LAST_PASSWORD_FK=passwordim1_.ID
+  where passwordim1_.LAST_SUCCESSFUL_LOGON_TIMESTAMP>?
+  -- <now + TEN_YEARS>
+
+== user: user.lastPassword.successfulLogons NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  left outer join PASSWORD passwordim1_ on userimpl0_.LAST_PASSWORD_FK=passwordim1_.ID
+  where passwordim1_.SUCCESSFUL_LOGONS<>?
+  -- 0
+
+== user: user.lastPassword.wrongPasswordAttemptsSinceLastSuccessfulLogon NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  left outer join PASSWORD passwordim1_ on userimpl0_.LAST_PASSWORD_FK=passwordim1_.ID
+  where passwordim1_.WRONG_PASSWORD_ATTEMPTS_SINCE_LAST_SUCCESSFUL_LOGON<>?
+  -- 0
+
+== user: user.lastPassword.enable2fa NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  left outer join PASSWORD passwordim1_ on userimpl0_.LAST_PASSWORD_FK=passwordim1_.ID
+  where passwordim1_.ENABLE2FA<>?
+  -- false
+
+== user: user.lastPassword.otpType IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  left outer join PASSWORD passwordim1_ on userimpl0_.LAST_PASSWORD_FK=passwordim1_.ID
+  where passwordim1_.OTP_TYPE is not null
+
+== user: user.modifiedTimestamp NE
+count: 4
+User in any order: 121 122 9171 9172
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.MODIFIED_TIMESTAMP<>?
+  -- 2000-01-01 00:00:00.000
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID in (?, ?, ?, ?)
+  -- 111, 112, 9173, 9174
+sql, executed 4x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 111
+  -- 112
+  -- 9173
+  -- 9174
+
+== user: user.modifiedTimestampByPeriod IS_GT_NOW_PLUS_PERIOD
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.MODIFIED_TIMESTAMP>?
+  -- <now + TEN_YEARS>
+
+== user: user.modifiedUser.id IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  left outer join users userimpl1_ on userimpl0_.MODIFIED_USER_FK=userimpl1_.ID
+  where userimpl1_.ID is not null
+
+== user: user.locale NE
+count: 4
+User in any order: 121 122 9171 9172
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.LOCALE<>?
+  -- 'x'
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID in (?, ?, ?, ?)
+  -- 111, 112, 9173, 9174
+sql, executed 4x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 111
+  -- 112
+  -- 9173
+  -- 9174
+
+== user: user.timeZone NE
+count: 4
+User in any order: 121 122 9171 9172
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.TIME_ZONE<>?
+  -- 'x'
+sql, executed 1x:
+  select keypairimp0_.{10 columns}
+  from KEY_PAIR keypairimp0_
+  where keypairimp0_.ID in (?, ?, ?, ?)
+  -- 111, 112, 9173, 9174
+sql, executed 4x:
+  select userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.KEY_PAIR_FK=?
+  -- 111
+  -- 112
+  -- 9173
+  -- 9174
+
+== user: user.enableInventoryModule NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.ENABLE_INVENTORY_MODULE<>?
+  -- false
+
+== user: user.enableStaffModule NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.ENABLE_STAFF_MODULE<>?
+  -- false
+
+== user: user.enableCourseModule NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.ENABLE_COURSE_MODULE<>?
+  -- false
+
+== user: user.enableTrialModule NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.ENABLE_TRIAL_MODULE<>?
+  -- false
+
+== user: user.enableInputFieldModule NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.ENABLE_INPUT_FIELD_MODULE<>?
+  -- false
+
+== user: user.enableProbandModule NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.ENABLE_PROBAND_MODULE<>?
+  -- false
+
+== user: user.enableMassMailModule NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.ENABLE_MASS_MAIL_MODULE<>?
+  -- false
+
+== user: user.enableUserModule NE
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.ENABLE_USER_MODULE<>?
+  -- false
+
+== user: user.deferredDeleteReason IS_NOT_NULL
+count: 0
+in any order: 
+sql, executed 1x:
+  select distinct userimpl0_.{45 columns}
+  from users userimpl0_
+  where userimpl0_.DEFERRED_DELETE_REASON is not null
+

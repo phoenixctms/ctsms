@@ -20,6 +20,7 @@ import static org.phoenixctms.ctsms.finder.FinderDataset.VISIT_1;
 import static org.phoenixctms.ctsms.finder.FinderDataset.VISIT_2;
 
 import org.phoenixctms.ctsms.domain.ECRFStatusEntryDao;
+import org.phoenixctms.ctsms.domain.ECRFStatusEntryDaoImpl;
 import org.phoenixctms.ctsms.enumeration.ECRFValidationStatus;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
@@ -104,5 +105,18 @@ public class ECRFStatusEntryDaoFinderTest extends FinderTestBase {
 		call("list entry, visit", () -> dao.getMaxRepeatIndex(LIST_ENTRY_ANNA, ECRF_MEDICATION, VISIT_1));
 		call("list entry without entries", () -> dao.getMaxRepeatIndex(LIST_ENTRY_BERTA, ECRF_MEDICATION, VISIT_1));
 		call("not repeatable, no visit", () -> dao.getMaxRepeatIndex(LIST_ENTRY_ANNA, ECRF_SCREENING, null));
+	}
+
+	private ECRFStatusEntryDaoImpl getDaoImpl() throws Exception {
+		return getDaoImpl(ECRFStatusEntryDao.class, ECRFStatusEntryDaoImpl.class);
+	}
+
+	@Test
+	public void findTrialProgressStatusRows() throws Exception {
+		ECRFStatusEntryDaoImpl dao = getDaoImpl();
+		call("all", () -> dao.findTrialProgressStatusRows(null, null));
+		call("trial", () -> dao.findTrialProgressStatusRows(TRIAL_1, null));
+		call("trial, department", () -> dao.findTrialProgressStatusRows(TRIAL_2, DEPARTMENT_A));
+		call("department", () -> dao.findTrialProgressStatusRows(null, DEPARTMENT_B));
 	}
 }
