@@ -2487,9 +2487,11 @@ column notify_other: boolean not null
 column notify_timeline_event: boolean not null
 column resolve: boolean not null
 column role_fk: bigint not null
+column setup: boolean not null
 column sign: boolean not null
 column staff_fk: bigint not null
 column trial_fk: bigint not null
+column unblind: boolean not null
 column verify: boolean not null
 column version: bigint not null
 primary key (id), named team_member_pkey
