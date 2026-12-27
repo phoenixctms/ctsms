@@ -103,11 +103,20 @@
         </property>
     </bean>
 
+    <bean id="upgradeProbe" class="org.phoenixctms.ctsms.util.UpgradeProbe" factory-method="create"/>
     <!-- Hibernate SessionFactory -->
     <bean id="${beanNamePrefix}sessionFactory" class="$sessionFactory">
         <property name="dataSource" ref="${beanNamePrefix}dataSource"/>
         <property name="mappingLocations" ref="${beanNamePrefix}hibernateMappingLocations"/>
         <property name="hibernateProperties" ref="${beanNamePrefix}hibernateProperties"/>
+        <property name="eventListeners"><map>
+            <entry key="post-insert" value-ref="upgradeProbe"/>
+            <entry key="post-update" value-ref="upgradeProbe"/>
+            <entry key="post-delete" value-ref="upgradeProbe"/>
+            <entry key="post-collection-recreate" value-ref="upgradeProbe"/>
+            <entry key="post-collection-update" value-ref="upgradeProbe"/>
+            <entry key="post-collection-remove" value-ref="upgradeProbe"/>
+        </map></property>
         <!-- applicationContext sessionFactory merge-point -->
     </bean>
 

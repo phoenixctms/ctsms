@@ -303,12 +303,15 @@ $xmlIndent        return transformEntity(transform, ($entity.fullyQualifiedName)
     }
 
     public void lock($rootEntityType entity, final LockMode lockMode) {
+        org.phoenixctms.ctsms.util.UpgradeProbe.dao("lock", getSessionFactory(), entity, entity.getId());
     	this.getHibernateTemplate().lock(entity, lockMode);
     }
     public void refresh($rootEntityType entity, final LockMode lockMode) {
+        org.phoenixctms.ctsms.util.UpgradeProbe.dao("refreshLock", getSessionFactory(), entity, entity.getId());
     	this.getHibernateTemplate().refresh(entity, lockMode);
     }
     public void refresh($rootEntityType entity) {
+        org.phoenixctms.ctsms.util.UpgradeProbe.dao("refresh", getSessionFactory(), entity, entity.getId());
     	this.getHibernateTemplate().refresh(entity);
     }
 
@@ -479,6 +482,7 @@ $xmlIndent        return transformEntity(transform, ($entity.fullyQualifiedName)
         else
           return this.transformEntity(transform, $argumentName);
 #else
+        org.phoenixctms.ctsms.util.UpgradeProbe.dao("create", getSessionFactory(), $argumentName, ${argumentName}.getId());
         this.getHibernateTemplate().save($argumentName);
         return this.transformEntity(transform, $argumentName);
 #end
@@ -495,6 +499,7 @@ $xmlIndent        return transformEntity(transform, ($entity.fullyQualifiedName)
                 "${entity.name}.create - '$argumentName' can not be null");
         }
 
+        org.phoenixctms.ctsms.util.UpgradeProbe.dao("create", getSessionFactory(), $argumentName, ${argumentName}.getId());
         this.getHibernateTemplate().save($argumentName);
         this.getHibernateTemplate().flush();
         this.getHibernateTemplate().refresh($argumentName, lockMode);
@@ -637,6 +642,7 @@ $xmlIndent        return transformEntity(transform, ($entity.fullyQualifiedName)
             throw new IllegalArgumentException(
                 "${entity.name}.update - '$argumentName' can not be null");
         }
+        org.phoenixctms.ctsms.util.UpgradeProbe.dao("update", getSessionFactory(), $argumentName, ${argumentName}.getId());
         this.getHibernateTemplate().update($argumentName);
         VOCacheContext cache = (VOCacheContext) getPrincipal();
         if (cache != null) {
@@ -742,6 +748,7 @@ $xmlIndent        return transformEntity(transform, ($entity.fullyQualifiedName)
             throw new IllegalArgumentException(
                 "${entity.name}.remove - '$argumentName' can not be null");
         }
+        org.phoenixctms.ctsms.util.UpgradeProbe.dao("remove", getSessionFactory(), $argumentName, ${argumentName}.getId());
         this.getHibernateTemplate().delete($argumentName);
         VOCacheContext cache = (VOCacheContext) getPrincipal();
         if (cache != null) {
@@ -810,6 +817,7 @@ $xmlIndent        return transformEntity(transform, ($entity.fullyQualifiedName)
             throw new IllegalArgumentException(
                 "${entity.name}.remove - 'entities' can not be null");
         }
+        for (Object probed : entities) { org.phoenixctms.ctsms.util.UpgradeProbe.dao("removeAll", getSessionFactory(), probed, ((${entity.fullyQualifiedEntityName}) probed).getId()); }
         this.getHibernateTemplate().deleteAll(entities);
     }
 ##
