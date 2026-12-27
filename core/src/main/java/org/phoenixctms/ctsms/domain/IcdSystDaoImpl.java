@@ -73,7 +73,7 @@ public class IcdSystDaoImpl
 
 	@Override
 	public void handleRemoveAllTxn(Set<IcdSyst> icdSysts) throws Exception {
-		Transaction transaction = this.getSession(true).beginTransaction();
+		Transaction transaction = this.getSession().beginTransaction();
 		try {
 			Iterator<IcdSyst> it = icdSysts.iterator();
 			while (it.hasNext()) {
@@ -88,7 +88,7 @@ public class IcdSystDaoImpl
 
 	@Override
 	public void handleRemoveTxn(IcdSyst icdSyst) throws Exception {
-		Transaction transaction = this.getSession(true).beginTransaction();
+		Transaction transaction = this.getSession().beginTransaction();
 		try {
 			removeIcdSyst(icdSyst.getId());
 			transaction.commit();
@@ -100,7 +100,7 @@ public class IcdSystDaoImpl
 
 	@Override
 	public void handleRemoveTxn(Long icdSystId) throws Exception {
-		Transaction transaction = this.getSession(true).beginTransaction();
+		Transaction transaction = this.getSession().beginTransaction();
 		try {
 			removeIcdSyst(icdSystId);
 			transaction.commit();
@@ -166,15 +166,15 @@ public class IcdSystDaoImpl
 
 	private void removeIcdSyst(Long icdSystId) {
 		IcdSyst icdSyst = get(icdSystId);
-		this.getHibernateTemplate().deleteAll(icdSyst.getAlphaIds()); // constraint error if used by diagnosis
+		this.deleteEntities(icdSyst.getAlphaIds()); // constraint error if used by diagnosis
 		icdSyst.getAlphaIds().clear();
 		Iterator<IcdSystCategory> it = icdSyst.getCategories().iterator();
 		while (it.hasNext()) {
-			this.getHibernateTemplate().deleteAll(it.next().getModifiers());
+			this.deleteEntities(it.next().getModifiers());
 		}
-		this.getHibernateTemplate().deleteAll(icdSyst.getCategories());
-		this.getHibernateTemplate().deleteAll(icdSyst.getBlocks());
-		this.getHibernateTemplate().delete(icdSyst);
+		this.deleteEntities(icdSyst.getCategories());
+		this.deleteEntities(icdSyst.getBlocks());
+		this.deleteEntity(icdSyst);
 	}
 
 	private ArrayList<IcdSystBlockVO> toIcdSystBlockVOCollection(Collection<IcdSystBlock> blocks) {

@@ -156,7 +156,7 @@ public class AspDaoImpl
 
 	@Override
 	public void handleRemoveAllTxn(Set<Asp> asps) throws Exception {
-		Transaction transaction = this.getSession(true).beginTransaction();
+		Transaction transaction = this.getSession().beginTransaction();
 		try {
 			Iterator<Asp> it = asps.iterator();
 			while (it.hasNext()) {
@@ -171,7 +171,7 @@ public class AspDaoImpl
 
 	@Override
 	public void handleRemoveTxn(Asp asp) throws Exception {
-		Transaction transaction = this.getSession(true).beginTransaction();
+		Transaction transaction = this.getSession().beginTransaction();
 		try {
 			removeAsp(asp.getId());
 			transaction.commit();
@@ -183,7 +183,7 @@ public class AspDaoImpl
 
 	@Override
 	public void handleRemoveTxn(Long aspId) throws Exception {
-		Transaction transaction = this.getSession(true).beginTransaction();
+		Transaction transaction = this.getSession().beginTransaction();
 		try {
 			removeAsp(aspId);
 			transaction.commit();
@@ -212,11 +212,11 @@ public class AspDaoImpl
 
 	private void removeAsp(Long aspId) {
 		Asp asp = get(aspId);
-		this.getHibernateTemplate().deleteAll(asp.getSubstances()); // constraint error if used by diagnosis
+		this.deleteEntities(asp.getSubstances()); // constraint error if used by diagnosis
 		asp.getSubstances().clear();
-		this.getHibernateTemplate().deleteAll(asp.getAtcCodes());
+		this.deleteEntities(asp.getAtcCodes());
 		asp.getAtcCodes().clear();
-		this.getHibernateTemplate().delete(asp);
+		this.deleteEntity(asp);
 	}
 
 	private ArrayList<AspAtcCodeVO> toAspAtcCodeVOCollection(Collection<AspAtcCode> atcCodes) { // lazyload persistentset prevention
