@@ -84,4 +84,5 @@ its end for what no property there uses. After a change of the master data, copy
 ## Sessions and transactions
 
 `DaoSessionTest` runs with them, because it needs the database, but has no snapshot: when the DAOs open, flush and close a Hibernate session with and without a transaction, what
-`commitAndResumeTransaction` keeps, and the classes of the exceptions. It uses Spring and removes the rows it writes.
+`commitAndResumeTransaction` keeps, and the classes of the exceptions. It uses Spring and removes the rows it writes. `DaoLockTest` (row locks against a second connection) and
+`LazyPropertyTest` (the content of files is read only when asked for) are like it.
