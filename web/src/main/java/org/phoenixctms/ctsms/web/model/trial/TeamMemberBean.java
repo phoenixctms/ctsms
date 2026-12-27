@@ -62,6 +62,8 @@ public class TeamMemberBean extends ManagedBeanBase {
 			in.setVerify(out.getVerify());
 			in.setEcrfEntry(out.getEcrfEntry());
 			in.setEcrfDesign(out.getEcrfDesign());
+			in.setUnblind(out.getUnblind());
+			in.setSetup(out.getSetup());
 			in.setNotifyTimelineEvent(out.getNotifyTimelineEvent());
 			in.setNotifyEcrfValidatedStatus(out.getNotifyEcrfValidatedStatus());
 			in.setNotifyEcrfReviewStatus(out.getNotifyEcrfReviewStatus());
@@ -96,6 +98,8 @@ public class TeamMemberBean extends ManagedBeanBase {
 			in.setVerify(Settings.getBoolean(SettingCodes.TEAM_MEMBER_VERIFY_PRESET, Bundle.SETTINGS, DefaultSettings.TEAM_MEMBER_VERIFY_PRESET));
 			in.setEcrfEntry(Settings.getBoolean(SettingCodes.TEAM_MEMBER_ECRF_ENTRY_PRESET, Bundle.SETTINGS, DefaultSettings.TEAM_MEMBER_ECRF_ENTRY_PRESET));
 			in.setEcrfDesign(Settings.getBoolean(SettingCodes.TEAM_MEMBER_ECRF_DESIGN_PRESET, Bundle.SETTINGS, DefaultSettings.TEAM_MEMBER_ECRF_DESIGN_PRESET));
+			in.setUnblind(Settings.getBoolean(SettingCodes.TEAM_MEMBER_UNBLIND_PRESET, Bundle.SETTINGS, DefaultSettings.TEAM_MEMBER_UNBLIND_PRESET));
+			in.setSetup(Settings.getBoolean(SettingCodes.TEAM_MEMBER_SETUP_PRESET, Bundle.SETTINGS, DefaultSettings.TEAM_MEMBER_SETUP_PRESET));
 		}
 	}
 
@@ -112,6 +116,8 @@ public class TeamMemberBean extends ManagedBeanBase {
 	private boolean bulkAddVerify;
 	private boolean bulkAddEcrfEntry;
 	private boolean bulkAddEcrfDesign;
+	private boolean bulkAddUnblind;
+	private boolean bulkAddSetup;
 	private ArrayList<SelectItem> availableRoles;
 	private TeamMemberLazyModel teamMemberModel;
 	private HashMap<Long, ShiftDurationSummaryModel> shiftDurationModelCache;
@@ -161,7 +167,9 @@ public class TeamMemberBean extends ManagedBeanBase {
 								bulkAddEcrfDesign,
 								bulkAddSign,
 								bulkAddResolve,
-								bulkAddVerify, ids)
+								bulkAddVerify,
+								bulkAddUnblind,
+								bulkAddSetup, ids)
 						.iterator();
 				while (it.hasNext()) {
 					this.staffMultiPicker.removeId(it.next().getStaff().getId());
@@ -210,6 +218,8 @@ public class TeamMemberBean extends ManagedBeanBase {
 		bulkAddVerify = Settings.getBoolean(SettingCodes.TEAM_MEMBER_VERIFY_PRESET, Bundle.SETTINGS, DefaultSettings.TEAM_MEMBER_VERIFY_PRESET);
 		bulkAddEcrfEntry = Settings.getBoolean(SettingCodes.TEAM_MEMBER_ECRF_ENTRY_PRESET, Bundle.SETTINGS, DefaultSettings.TEAM_MEMBER_ECRF_ENTRY_PRESET);
 		bulkAddEcrfDesign = Settings.getBoolean(SettingCodes.TEAM_MEMBER_ECRF_DESIGN_PRESET, Bundle.SETTINGS, DefaultSettings.TEAM_MEMBER_ECRF_DESIGN_PRESET);
+		bulkAddUnblind = Settings.getBoolean(SettingCodes.TEAM_MEMBER_UNBLIND_PRESET, Bundle.SETTINGS, DefaultSettings.TEAM_MEMBER_UNBLIND_PRESET);
+		bulkAddSetup = Settings.getBoolean(SettingCodes.TEAM_MEMBER_SETUP_PRESET, Bundle.SETTINGS, DefaultSettings.TEAM_MEMBER_SETUP_PRESET);
 		initIn();
 		initSets();
 		return CHANGE_OUTCOME;
@@ -324,6 +334,8 @@ public class TeamMemberBean extends ManagedBeanBase {
 		if (!in.getAccess()) {
 			in.setEcrfEntry(false);
 			in.setEcrfDesign(false);
+			in.setUnblind(false);
+			in.setSetup(false);
 			in.setSign(false);
 			in.setResolve(false);
 			in.setVerify(false);
@@ -342,6 +354,8 @@ public class TeamMemberBean extends ManagedBeanBase {
 		if (!bulkAddAccess) {
 			bulkAddEcrfEntry = false;
 			bulkAddEcrfDesign = false;
+			bulkAddUnblind = false;
+			bulkAddSetup = false;
 			bulkAddSign = false;
 			bulkAddResolve = false;
 			bulkAddVerify = false;
@@ -474,6 +488,8 @@ public class TeamMemberBean extends ManagedBeanBase {
 		if (!in.getAccess()) {
 			in.setEcrfEntry(false);
 			in.setEcrfDesign(false);
+			in.setUnblind(false);
+			in.setSetup(false);
 			in.setSign(false);
 			in.setResolve(false);
 			in.setVerify(false);
@@ -522,6 +538,22 @@ public class TeamMemberBean extends ManagedBeanBase {
 
 	public void setBulkAddEcrfDesign(boolean bulkAddEcrfDesign) {
 		this.bulkAddEcrfDesign = bulkAddEcrfDesign;
+	}
+
+	public boolean isBulkAddUnblind() {
+		return bulkAddUnblind;
+	}
+
+	public void setBulkAddUnblind(boolean bulkAddUnblind) {
+		this.bulkAddUnblind = bulkAddUnblind;
+	}
+
+	public boolean isBulkAddSetup() {
+		return bulkAddSetup;
+	}
+
+	public void setBulkAddSetup(boolean bulkAddSetup) {
+		this.bulkAddSetup = bulkAddSetup;
 	}
 
 	public void setBulkAddRoleId(Long bulkAddRoleId) {

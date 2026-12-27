@@ -391,6 +391,8 @@ public final class DefaultSettings {
 	public static final boolean TEAM_MEMBER_VERIFY_PRESET = false;
 	public static final boolean TEAM_MEMBER_ECRF_ENTRY_PRESET = true;
 	public static final boolean TEAM_MEMBER_ECRF_DESIGN_PRESET = false;
+	public static final boolean TEAM_MEMBER_UNBLIND_PRESET = false;
+	public static final boolean TEAM_MEMBER_SETUP_PRESET = false;
 	public static final boolean TEAM_MEMBER_NOTIFY_TIMELINE_EVENT_PRESET = true;
 	public static final boolean TEAM_MEMBER_NOTIFY_ECRF_VALIDATED_STATUS_PRESET = false;
 	public static final boolean TEAM_MEMBER_NOTIFY_ECRF_REVIEW_STATUS_PRESET = false;

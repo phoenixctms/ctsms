@@ -74,6 +74,7 @@ public class RandomizationListBean extends GenerateRandomListBean {
 	private StratificationRandomizationListOutVO out;
 	private Long trialId;
 	private TrialOutVO trial;
+	private boolean randomizationListsHidden;
 	private RandomizationListLazyModel randomizationListModel;
 	private Collection<ProbandListEntryTagOutVO> stratificationProbandListEntryTagVOs;
 	private ArrayList<Long> requiredFields;
@@ -285,6 +286,19 @@ public class RandomizationListBean extends GenerateRandomListBean {
 		if (out != null && out.getCodeCount() > 0) {
 			Messages.addLocalizedMessage(FacesMessage.SEVERITY_WARN, MessageCodes.RANDOMIZATION_LIST_CODES_PRESENT, out.getCodeCount());
 		}
+		randomizationListsHidden = false;
+		String hiddenMessage = null;
+		if (this.in.getTrialId() != null) {
+			try {
+				WebUtil.getServiceLocator().getTrialService().getTrialRandomizationList(WebUtil.getAuthentication(), this.in.getTrialId());
+			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+				// not for this user, like the randomization list of the trial
+				randomizationListsHidden = true;
+				hiddenMessage = e.getMessage();
+			} catch (AuthenticationException e) {
+				WebUtil.publishException(e);
+			}
+		}
 		trial = WebUtil.getTrial(this.in.getTrialId());
 		if (WebUtil.isTrialLocked(trial)) {
 			Messages.addLocalizedMessage(FacesMessage.SEVERITY_WARN, MessageCodes.TRIAL_LOCKED);
@@ -295,6 +309,9 @@ public class RandomizationListBean extends GenerateRandomListBean {
 					case GROUP_STRATIFIED:
 					case TAG_SELECT_STRATIFIED:
 					case TAG_TEXT_STRATIFIED:
+						if (randomizationListsHidden) {
+							Messages.addMessage(FacesMessage.SEVERITY_INFO, hiddenMessage);
+						}
 						break;
 					default:
 						Messages.addLocalizedMessage(FacesMessage.SEVERITY_WARN, MessageCodes.STRATIFICATION_RANDOMIZATION_LIST_NOT_USED);
@@ -308,7 +325,7 @@ public class RandomizationListBean extends GenerateRandomListBean {
 
 	@Override
 	public boolean isCreateable() {
-		return (in.getTrialId() == null ? false : !WebUtil.isTrialLocked(trial));
+		return (in.getTrialId() == null ? false : !randomizationListsHidden && !WebUtil.isTrialLocked(trial));
 	}
 
 	@Override
@@ -318,7 +335,12 @@ public class RandomizationListBean extends GenerateRandomListBean {
 
 	@Override
 	public boolean isEditable() {
-		return isCreated() && !WebUtil.isTrialLocked(trial);
+		return isCreated() && !randomizationListsHidden && !WebUtil.isTrialLocked(trial);
+	}
+
+	@Override
+	public boolean isGenerateRandomizationListEnabled() {
+		return !randomizationListsHidden && super.isGenerateRandomizationListEnabled();
 	}
 
 	public boolean isInputVisible() {
@@ -327,7 +349,7 @@ public class RandomizationListBean extends GenerateRandomListBean {
 
 	@Override
 	public boolean isRemovable() {
-		return isCreated() && !WebUtil.isTrialLocked(trial);
+		return isCreated() && !randomizationListsHidden && !WebUtil.isTrialLocked(trial);
 	}
 
 	@Override

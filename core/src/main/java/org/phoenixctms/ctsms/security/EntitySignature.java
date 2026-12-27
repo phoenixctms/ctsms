@@ -256,6 +256,7 @@ public abstract class EntitySignature extends GraphEnumerator {
 				case TRIAL_SIGNATURE_V3:
 				case TRIAL_SIGNATURE_V4:
 				case TRIAL_SIGNATURE_V5:
+				case TRIAL_SIGNATURE_V6:
 					if (signature.getVerified()) {
 						if (signature.getValid()) {
 							return L10nUtil.getMessage(MessageCodes.TRIAL_SIGNATURE_VALID_DESCRIPTION, DefaultMessages.TRIAL_SIGNATURE_VALID_DESCRIPTION,

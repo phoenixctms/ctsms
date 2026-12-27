@@ -39,11 +39,13 @@ import org.phoenixctms.ctsms.vo.PasswordInVO;
 import org.phoenixctms.ctsms.vo.ProbandGroupInVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryTagInVO;
 import org.phoenixctms.ctsms.vo.ProbandListEntryTagOutVO;
+import org.phoenixctms.ctsms.vo.StaffOutVO;
 import org.phoenixctms.ctsms.vo.StratificationRandomizationListInVO;
 import org.phoenixctms.ctsms.vo.StratificationRandomizationListOutVO;
 import org.phoenixctms.ctsms.vo.TrialInVO;
 import org.phoenixctms.ctsms.vo.TrialOutVO;
 import org.phoenixctms.ctsms.vo.UserInVO;
+import org.phoenixctms.ctsms.vo.UserOutVO;
 import org.testng.Assert;
 import org.testng.Assert.ThrowingRunnable;
 import org.testng.annotations.BeforeClass;
@@ -86,6 +88,7 @@ public class RandomizationListTest extends SeleniumTestBase {
 	private String userName;
 	private String userPassword;
 	private AuthenticationVO auth;
+	private StaffOutVO identity;
 	private TrialOutVO trial;
 	private InputFieldOutVO stratificationField;
 	private String exportFile;
@@ -101,14 +104,17 @@ public class RandomizationListTest extends SeleniumTestBase {
 	public void init_01_setup_user() throws Exception {
 		userName = "user-" + getTestId();
 		userPassword = userName;
-		createUser(userName, userPassword, department.getId(), departmentPassword);
+		UserOutVO user = createUser(userName, userPassword, department.getId(), departmentPassword);
 		setProviderAuth(userName, userPassword);
+		identity = getTestDataProvider().createIdentity(user, "Test", userName);
 		auth = createAuth(userName, userPassword);
 	}
 
 	@BeforeClass(description = "Create a test trial with two randomized proband groups, a stratification proband list attribute and a randomized selection proband list attribute.")
 	public void init_02_setup_trial() throws Throwable {
 		trial = createTrial("trial-" + getTestId(), department.getId());
+		// the randomization lists are for team members with unblinding enabled only:
+		getTestDataProvider().createTeamMember(trial, identity);
 		createProbandGroup(trial, GROUP_A);
 		createProbandGroup(trial, GROUP_B);
 		stratificationField = getTestDataProvider().createSelectOneDropdownField("stratum-" + getTestId(), "stratum", new TreeMap<InputFieldValuesEnum, Boolean>() {
@@ -253,6 +259,7 @@ public class RandomizationListTest extends SeleniumTestBase {
 	@Test(description = "Randomization codes: the trial job for exporting the randomization list has to fail, as the code values are blinded.")
 	public void test_07_no_code_list_export() throws Throwable {
 		TrialOutVO codeTrial = createTrial("trial2-" + getTestId(), department.getId());
+		getTestDataProvider().createTeamMember(codeTrial, identity);
 		createProbandListEntryTag(codeTrial, getTestDataProvider().createSingleLineTextField("code-" + getTestId(), "code"), 1l, false, true);
 		TrialInVO in = new TrialInVO();
 		CommonUtil.copyTrialOutToIn(in, getTrialService().getTrial(auth, codeTrial.getId()));
@@ -470,7 +477,7 @@ public class RandomizationListTest extends SeleniumTestBase {
 		getTrialService().addProbandListEntryTag(auth, in);
 	}
 
-	private void createUser(String name, String password, long departmentId, String departmentPassword) throws Exception {
+	private UserOutVO createUser(String name, String password, long departmentId, String departmentPassword) throws Exception {
 		UserInVO newUser = new UserInVO();
 		// the tests look for the english labels and messages:
 		newUser.setLocale(CommonUtil.localeToString(Locale.ENGLISH));
@@ -506,7 +513,7 @@ public class RandomizationListTest extends SeleniumTestBase {
 		newUser.setName(name);
 		newPassword.setPassword(password);
 		newPassword.setEnable2fa(false);
-		getTestDataProvider().createUser(newUser, newPassword, departmentPassword, new ArrayList<PermissionProfile>() {
+		return getTestDataProvider().createUser(newUser, newPassword, departmentPassword, new ArrayList<PermissionProfile>() {
 
 			{
 				add(PermissionProfile.INVENTORY_MASTER_ALL_DEPARTMENTS);

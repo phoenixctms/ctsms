@@ -264,7 +264,7 @@
 									<p:selectBooleanCheckbox id="bulkAddAccess"
 										value="#{teamMemberBean.bulkAddAccess}">
 										<p:ajax listener="#{teamMemberBean.handleBulkAddAccessChange}"
-											update="bulkAddEcrfEntry,bulkAddEcrfDesign,bulkAddSign,bulkAddResolve,bulkAddVerify" />
+											update="bulkAddEcrfEntry,bulkAddEcrfDesign,bulkAddSign,bulkAddResolve,bulkAddVerify,bulkAddUnblind,bulkAddSetup" />
 									</p:selectBooleanCheckbox>
 									<p:tooltip rendered="#{enableTooltips}" for="bulkAddAccess">
 										<h:outputText
@@ -347,7 +347,39 @@
 											escape="false" />
 									</p:tooltip>
 								</h:panelGroup>
-								<p:message for="bulkAddVerify" />								
+								<p:message for="bulkAddVerify" />
+
+								<h:outputLabel for="bulkAddUnblind"
+									value="#{triallabels.bulkadd_team_member_unblind_label}" />
+								<h:panelGroup>
+									<p:selectBooleanCheckbox id="bulkAddUnblind"
+										disabled="#{!teamMemberBean.bulkAddAccess}"
+										value="#{teamMemberBean.bulkAddUnblind}">
+										<p:ajax  />
+									</p:selectBooleanCheckbox>
+									<p:tooltip rendered="#{enableTooltips}" for="bulkAddUnblind">
+										<h:outputText
+											value="#{triallabels.bulkadd_team_member_unblind_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message for="bulkAddUnblind" />
+
+								<h:outputLabel for="bulkAddSetup"
+									value="#{triallabels.bulkadd_team_member_setup_label}" />
+								<h:panelGroup>
+									<p:selectBooleanCheckbox id="bulkAddSetup"
+										disabled="#{!teamMemberBean.bulkAddAccess}"
+										value="#{teamMemberBean.bulkAddSetup}">
+										<p:ajax  />
+									</p:selectBooleanCheckbox>
+									<p:tooltip rendered="#{enableTooltips}" for="bulkAddSetup">
+										<h:outputText
+											value="#{triallabels.bulkadd_team_member_setup_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message for="bulkAddSetup" />								
 
 							</h:panelGrid>
 
@@ -434,7 +466,7 @@
 									<p:selectBooleanCheckbox id="access"
 										value="#{teamMemberBean.in.access}">
 										<p:ajax listener="#{teamMemberBean.handleAccessChange}"
-											update="ecrfEntry,ecrfDesign,sign,resolve,verify" />
+											update="ecrfEntry,ecrfDesign,sign,resolve,verify,unblind,setup" />
 									</p:selectBooleanCheckbox>
 									<p:tooltip rendered="#{enableTooltips}" for="access">
 										<h:outputText
@@ -479,9 +511,21 @@
 								<p:message for="ecrfDesign" />
 								
 								
-								<h:outputLabel />
-								<h:outputText value="" />
-								<h:outputLabel />
+								<h:outputLabel for="setup"
+									value="#{triallabels.team_member_setup_label}" />
+								<h:panelGroup>
+									<p:selectBooleanCheckbox id="setup"
+										disabled="#{!teamMemberBean.in.access}"
+										value="#{teamMemberBean.in.setup}">
+										<p:ajax  />
+									</p:selectBooleanCheckbox>
+									<p:tooltip rendered="#{enableTooltips}" for="setup">
+										<h:outputText
+											value="#{triallabels.team_member_setup_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message for="setup" />
 								
 
 								<h:outputLabel for="sign"
@@ -524,6 +568,29 @@
 									</p:tooltip>
 								</h:panelGroup>
 								<p:message for="verify" />
+
+								<h:outputLabel for="unblind"
+									value="#{triallabels.team_member_unblind_label}" />
+								<h:panelGroup>
+									<p:selectBooleanCheckbox id="unblind"
+										disabled="#{!teamMemberBean.in.access}"
+										value="#{teamMemberBean.in.unblind}">
+										<p:ajax  />
+									</p:selectBooleanCheckbox>
+									<p:tooltip rendered="#{enableTooltips}" for="unblind">
+										<h:outputText
+											value="#{triallabels.team_member_unblind_tooltip}"
+											escape="false" />
+									</p:tooltip>
+								</h:panelGroup>
+								<p:message for="unblind" />
+
+								<h:outputLabel />
+								<h:outputText value="" />
+								<h:outputLabel />
+								<h:outputLabel />
+								<h:outputText value="" />
+								<h:outputLabel />
 
 
 								<h:outputLabel for="notifyEcrfValidatedStatus"

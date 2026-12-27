@@ -239,5 +239,6 @@ public interface DefaultMessages {
 	public final static String PROBAND_MERGED_COMMENT = "proband ID {0} data merged/added";
 	public final static String AGGREGATED_PDF_FILENAMES_FORMAT = "{0}";
 	public final static String PROBAND_AUTO_DELETE_RANDOMIZED = "The proband was randomized in trial {0}, whose randomization is locked: the proband will NOT be deleted automatically. Please check the privacy consent.";
+	public final static String JOURNAL_RANDOMIZATION_LIST_HIDDEN = "Contains randomization list contents: only shown to team members of the trial with unblinding enabled.";
 	public final static String INQUIRY_SETUP_DEFERRED_DELETE_REASON = "removed by inquiry setup update";
 }

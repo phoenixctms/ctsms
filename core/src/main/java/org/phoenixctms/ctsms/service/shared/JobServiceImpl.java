@@ -10,7 +10,9 @@
 package org.phoenixctms.ctsms.service.shared;
 
 import java.sql.Timestamp;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Iterator;
 
 import javax.mail.internet.AddressException;
@@ -70,6 +72,9 @@ public class JobServiceImpl extends JobServiceBase {
 	private final static int JOB_OUTPUT_MAX_LENGTH = 64 * 1024;
 	// the job output in the journal: only the end of a failed run's output, where the error is (the whole output stays on the job):
 	private final static int JOURNAL_JOB_OUTPUT_MAX_LENGTH = 4 * 1024;
+
+	// the file of these jobs is a randomization list:
+	private final static HashSet<String> RANDOMIZATION_LIST_JOB_TYPES = new HashSet<String>(Arrays.asList("import_randomization_list_codes", "export_randomization_lists"));
 
 	private Authenticator authenticator;
 
@@ -573,6 +578,9 @@ public class JobServiceImpl extends JobServiceBase {
 		Job job = CheckIDUtil.checkJobId(jobId, jobDao);
 		// jobs are updated by the job processes, so do not use a cached state (along with a lazy file loaded from the db):
 		jobDao.refresh(job);
+		if (RANDOMIZATION_LIST_JOB_TYPES.contains(job.getType().getNameL10nKey())) {
+			ServiceUtil.checkTeamMemberUnblind(job.getTrial(), CoreUtil.getUser());
+		}
 		JobFileVO result = jobDao.toJobFileVO(job);
 		return result;
 	}

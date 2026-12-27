@@ -1437,6 +1437,33 @@ public final class ServiceUtil {
 		}
 	}
 
+	/**
+	 * Whether the person/organisation of the user is a team member of the trial who may break randomization codes and see or
+	 * set the contents of the randomization lists.
+	 */
+	public static boolean isTeamMemberUnblind(Trial trial, User user) {
+		Staff identity = user == null ? null : user.getIdentity();
+		if (trial != null && identity != null) {
+			Iterator<TeamMember> it = trial.getMembers().iterator();
+			while (it.hasNext()) {
+				TeamMember member = it.next();
+				if (member.isUnblind() && identity.equals(member.getStaff())) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	public static void checkTeamMemberUnblind(Trial trial, User user) throws ServiceException {
+		if (user.getIdentity() == null) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.UNBLINDER_NO_ACTIVE_IDENTITY);
+		}
+		if (!isTeamMemberUnblind(trial, user)) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.UNBLINDER_NO_UNBLIND_TEAM_MEMBER);
+		}
+	}
+
 	public static void checkTrialLocked(Trial trial) throws ServiceException {
 		if (trial != null && trial.getStatus().isLockdown()) {
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.TRIAL_LOCKED, Long.toString(trial.getId()),
