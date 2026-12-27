@@ -156,7 +156,7 @@ public final class SchemaSnapshot {
 			add(options, property.isLazy(), "lazy");
 		}
 		add(options, !(value instanceof Collection) && !value.isNullable(), "not null");
-		add(options, !"none".equals(property.getCascade()), "cascade " + property.getCascade());
+		add(options, property.getCascade() != null && !"none".equals(property.getCascade()), "cascade " + property.getCascade());
 		add(options, !property.isInsertable(), "not inserted");
 		add(options, !(value instanceof Collection) && !property.isUpdateable(), "not updated");
 		add(options, !property.isOptimisticLocked(), "not optimistic locked");
