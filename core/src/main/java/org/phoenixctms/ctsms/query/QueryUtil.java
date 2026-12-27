@@ -832,12 +832,9 @@ public final class QueryUtil {
 					to = DateCalc.convertTimezone(to, CommonUtil.timeZoneFromString(timeZone), TimeZone.getDefault());
 				}
 			}
-			queryValues.add(new QueryParameterValue(Timestamp.class, CommonUtil.inputValueToString(CommonUtil.dateToTimestamp(from),
-					CoreUtil.getUserContext().getDateFormat(),
-					CoreUtil.getUserContext().getDecimalSeparator())));
-			queryValues.add(new QueryParameterValue(Timestamp.class, CommonUtil.inputValueToString(CommonUtil.dateToTimestamp(to),
-					CoreUtil.getUserContext().getDateFormat(),
-					CoreUtil.getUserContext().getDecimalSeparator())));
+			// not as text, which has no seconds:
+			queryValues.add(new QueryParameterValue(CommonUtil.dateToTimestamp(from)));
+			queryValues.add(new QueryParameterValue(CommonUtil.dateToTimestamp(to)));
 		} else if (propertyClass.equals(Time.class)) {
 			hqlWhereClause.append("(hour(");
 			hqlWhereClause.append(propertyName);
@@ -2236,9 +2233,6 @@ public final class QueryUtil {
 		} else if (propertyClass.equals(Date.class)) {
 			Date date = CommonUtil.parseDate(value, CommonUtil.getInputDatePattern(CoreUtil.getUserContext().getDateFormat()));
 			query.setDate(pos, date);
-		} else if (propertyClass.equals(Timestamp.class)) {
-			Date date = CommonUtil.parseDate(value, CommonUtil.getInputDatePattern(CoreUtil.getUserContext().getDateFormat()));
-			query.setTimestamp(pos, CommonUtil.dateToTimestamp(date));
 		} else if (propertyClass.equals(VariablePeriod.class)) {
 			query.setString(pos, VariablePeriod.fromString(value).name());
 		} else if (propertyClass.equals(AuthenticationType.class)) {
