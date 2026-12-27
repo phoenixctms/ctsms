@@ -1,0 +1,25 @@
+Kaixo, $probandstatusentry_proband_department zentroko kidea:
+
+Gertaera honen berri ematen dizugu:
+
+   $type
+
+   • Subjektua:             #if($string_utils.isEmpty($probandstatusentry_proband_alias))$probandstatusentry_proband_id#{else}$probandstatusentry_proband_alias#end
+
+   • Subjektuaren zentroa:  $probandstatusentry_proband_department
+   • Subjektuaren kat.:     $probandstatusentry_proband_category
+
+   • Mota:                  $probandstatusentry_type
+   • Hasiera:               $probandstatusentry_start
+   • Amaiera:               $probandstatusentry_stop
+
+Mesedez, prestatu eta/edo hartu beharreko neurriak.
+
+Eskerrik asko!
+
+Sistemak automatikoki sortu du mezu hau ($generated_on); baliteke dagoeneko eguneratuta ez egotea. Ez erantzun mezu honi.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instantzia: $instance_name

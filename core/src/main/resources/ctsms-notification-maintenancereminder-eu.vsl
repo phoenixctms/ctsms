@@ -1,0 +1,26 @@
+Kaixo, #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end:
+
+Gertaera honen berri ematen dizugu:
+
+   $type
+
+   • Inbentarioa:          $maintenancescheduleitem_inventory_name
+   • Inbentarioaren zentroa: $maintenancescheduleitem_inventory_department
+   • Inbentarioaren kat.:  $maintenancescheduleitem_inventory_category
+
+   • Izenburua:            '$notification.maintenanceScheduleItem.title'
+   • Mota:                 $maintenancescheduleitem_type
+   • Data:                 $maintenancescheduleitem_nextrecurrence
+
+   • Enpresako kontaktua:  $maintenancescheduleitem_companycontact_name
+
+Mesedez, prestatu eta/edo hartu beharreko neurriak.
+
+Eskerrik asko!
+
+Sistemak automatikoki sortu du mezu hau ($generated_on); baliteke dagoeneko eguneratuta ez egotea. Ez erantzun mezu honi.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instantzia: $instance_name

@@ -1,0 +1,46 @@
+Kaixo, $ecrfstatusentry_listentry_trial_name entseguko ekipoko kidea edo $ecrfstatusentry_listentry_trial_department zentroko kidea:
+
+Gertaera honen berri ematen dizugu:
+
+   $type
+
+   • Entsegua:                  $ecrfstatusentry_listentry_trial_name
+   • Entseguaren zentroa:       $ecrfstatusentry_listentry_trial_department
+   • Subjektua:                 #if($string_utils.isEmpty($ecrfstatusentry_listentry_proband_alias))$ecrfstatusentry_listentry_proband_id#{else}$ecrfstatusentry_listentry_proband_alias#end
+
+   • eCRF:                      $ecrf_repeat_name
+#if($notification.ecrfStatusEntry.listEntry.group)
+   • Subjektu-taldea:           $notification.ecrfStatusEntry.listEntry.group.title
+#end
+#if($notification.ecrfStatusEntry.visit)
+   • Bisita:                    $notification.ecrfStatusEntry.visit.title
+#end
+
+   • eCRFaren egoera:           $ecrfstatusentry_status
+#if($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "OK")
+   • Sarreraren baliozkotzea:   $ecrfstatusentry_validationresponsemsg
+   • Baliozkotzearen denbora-zigilua: $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "FAILED")
+   • $ecrfstatusentry_validationresponsemsg
+   • Denbora-zigilua:           $ecrfstatusentry_validationtimestamp
+#elseif($notification.ecrfStatusEntry.status.validated && $notification.ecrfStatusEntry.validationStatus.validationStatus.name() == "PENDING")
+   • Sarreraren baliozkotzearen zain dago.
+#end
+
+   • Aldatu duena:              #if($notification.ecrfStatusEntry.modifiedUser.identity)$ecrfstatusentry_modifieduser_identity_name#{else}$ecrfstatusentry_modifieduser_name#end
+
+
+#if(!$notification.ecrfStatusEntry.status.done)
+Mesedez, jarraitu hurrengo urratsekin eCRFaren datuak sartzen amaitzeko.
+#else
+eCRFaren datuen sarrera osatuta dago.
+#end
+
+Eskerrik asko!
+
+Sistemak automatikoki sortu du mezu hau ($generated_on); baliteke dagoeneko eguneratuta ez egotea. Ez erantzun mezu honi.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instantzia: $instance_name
