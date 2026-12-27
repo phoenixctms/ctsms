@@ -715,6 +715,23 @@ public class TrialBean extends GenerateRandomListBean implements VariablePeriodS
 		}
 	}
 
+	/**
+	 * If the user was allowed to see the list since the trial was loaded, saving it without the list would remove it.
+	 */
+	private void loadHiddenRandomizationList() {
+		if (randomizationListHidden && in.getId() != null) {
+			try {
+				trialRandomizationList = WebUtil.getServiceLocator().getTrialService().getTrialRandomizationList(WebUtil.getAuthentication(), in.getId());
+				randomizationListHidden = false;
+				in.setRandomizationList(trialRandomizationList.getRandomizationList());
+			} catch (ServiceException | AuthorisationException | IllegalArgumentException e) {
+				// still hidden, the service keeps the list
+			} catch (AuthenticationException e) {
+				WebUtil.publishException(e);
+			}
+		}
+	}
+
 	public boolean isRandomizationListHidden() {
 		return randomizationListHidden;
 	}
@@ -803,6 +820,7 @@ public class TrialBean extends GenerateRandomListBean implements VariablePeriodS
 
 	@Override
 	public String updateAction() {
+		loadHiddenRandomizationList();
 		sanitizeInVals();
 		try {
 			if (getTrialStatusTypePasswordRequired()) {

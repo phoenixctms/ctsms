@@ -2166,7 +2166,7 @@ public class TrialServiceImpl
 	private TrialInVO keepRandomizationList(Trial originalTrial, TrialInVO trialIn, RandomizationListCodesVO codes, boolean purgeOldCodes, User user) throws ServiceException {
 		boolean listStored = !CommonUtil.isEmptyString(originalTrial.getRandomizationList());
 		if (!CommonUtil.isEmptyString(trialIn.getRandomizationList())
-				|| (codes != null && codes.getCodes() != null && codes.getCodes().size() > 0)
+				|| (codes != null && codes.getCodes() != null) // also if empty: the error would list the missing codes of the stored list
 				|| purgeOldCodes
 				|| (listStored && originalTrial.getRandomization() != trialIn.getRandomization())) {
 			ServiceUtil.checkTeamMemberUnblind(originalTrial, user);
