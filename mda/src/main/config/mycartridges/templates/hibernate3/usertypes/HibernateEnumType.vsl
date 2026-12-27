@@ -113,12 +113,9 @@ public class $className implements Serializable, EnhancedUserType, Parameterized
      * @return name
      * @throws HibernateException
      * @throws SQLException
-     * @see org.hibernate.usertype.UserType${esc.hash}nullSafeGet(java.sql.ResultSet, String[]#if($hibernateUtils.version4), SessionImplementor#end, Object)
+     * @see org.hibernate.usertype.UserType${esc.hash}nullSafeGet(java.sql.ResultSet, String[], SharedSessionContractImplementor, Object)
      */
     @SuppressWarnings("unchecked")
-#if ($enableAnnotations && $hibernateUtils.version3)
-    @Override
-#end
     public Object nullSafeGet(ResultSet resultSet, String[] names, Object owner) throws HibernateException, SQLException
     {
         final String name = resultSet.getString(names[0]);
@@ -131,12 +128,9 @@ public class $className implements Serializable, EnhancedUserType, Parameterized
      * @param index
      * @throws HibernateException
      * @throws SQLException
-     * @see org.hibernate.usertype.UserType${esc.hash}nullSafeSet(java.sql.PreparedStatement, Object, int#if($hibernateUtils.version4), SessionImplementor#end)
+     * @see org.hibernate.usertype.UserType${esc.hash}nullSafeSet(java.sql.PreparedStatement, Object, int, SharedSessionContractImplementor)
      */
     @SuppressWarnings({ "rawtypes" })
-#if ($enableAnnotations && $hibernateUtils.version3)
-    @Override
-#end
     public void nullSafeSet(PreparedStatement statement, Object value, int index) throws HibernateException, SQLException
     {
         if (value == null)
@@ -157,28 +151,28 @@ public class $className implements Serializable, EnhancedUserType, Parameterized
     }
 
     /**
-     * @see ${hibernateUtils.hibernateUserTypePackage}.UserType${esc.hash}nullSafeGet(java.sql.ResultSet, String[]#if($hibernateUtils.version4), SessionImplementor#end, Object)
+     * @see ${hibernateUtils.hibernateUserTypePackage}.UserType${esc.hash}nullSafeGet(java.sql.ResultSet, String[], SharedSessionContractImplementor, Object)
      */
-#if ($enableAnnotations && $hibernateUtils.version4)
+#if ($enableAnnotations)
     @Override
 #end
     public Object nullSafeGet(ResultSet resultSet, String[] names,
-        org.hibernate.engine#if($hibernateUtils.version4).spi#end.SessionImplementor session, Object owner) throws HibernateException, SQLException
+        org.hibernate.engine.spi.SharedSessionContractImplementor session, Object owner) throws HibernateException, SQLException
     {
         return this.nullSafeGet(resultSet, names, owner);
     }
 
     /**
-     * @see ${hibernateUtils.hibernateUserTypePackage}.UserType${esc.hash}nullSafeSet(java.sql.PreparedStatement, Object, int#if($hibernateUtils.version4), SessionImplementor#end)
+     * @see ${hibernateUtils.hibernateUserTypePackage}.UserType${esc.hash}nullSafeSet(java.sql.PreparedStatement, Object, int, SharedSessionContractImplementor)
      */
-#if ($enableAnnotations && $hibernateUtils.version4)
+#if ($enableAnnotations)
     @Override
 #end
     public void nullSafeSet(
         PreparedStatement preparedStatement,
         Object data,
         int index,
-        org.hibernate.engine#if($hibernateUtils.version4).spi#end.SessionImplementor session)
+        org.hibernate.engine.spi.SharedSessionContractImplementor session)
         throws HibernateException, SQLException
     {
         this.nullSafeSet(preparedStatement, data, index);

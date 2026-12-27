@@ -79,11 +79,8 @@ public class $className
      * @return blob
      * @throws HibernateException
      * @throws SQLException
-     * @see ${hibernateUtils.hibernateUserTypePackage}.UserType${esc.hash}nullSafeGet(java.sql.ResultSet, String[]#if($hibernateUtils.version4), SessionImplementor#end, Object)
+     * @see ${hibernateUtils.hibernateUserTypePackage}.UserType${esc.hash}nullSafeGet(java.sql.ResultSet, String[], SharedSessionContractImplementor, Object)
      */
-#if ($enableAnnotations && $hibernateUtils.version3)
-    @Override
-#end
     public Object nullSafeGet(ResultSet resultSet, String[] names, Object owner) throws HibernateException, SQLException
     {
         final Object object;
@@ -124,11 +121,8 @@ public class $className
      * @param value
      * @param index
      * @throws SQLException
-     * @see ${hibernateUtils.hibernateUserTypePackage}.UserType${esc.hash}nullSafeSet(java.sql.PreparedStatement, Object, int#if($hibernateUtils.version4), SessionImplementor#end)
+     * @see ${hibernateUtils.hibernateUserTypePackage}.UserType${esc.hash}nullSafeSet(java.sql.PreparedStatement, Object, int, SharedSessionContractImplementor)
      */
-#if ($enableAnnotations && $hibernateUtils.version3)
-    @Override
-#end
     public void nullSafeSet(PreparedStatement statement, Object value, int index) throws SQLException
     {
         final byte[] bytes = (byte[])value;
@@ -151,28 +145,28 @@ public class $className
     }
 
     /**
-     * @see ${hibernateUtils.hibernateUserTypePackage}.UserType${esc.hash}nullSafeGet(java.sql.ResultSet, String[], SessionImplementor, Object)
+     * @see ${hibernateUtils.hibernateUserTypePackage}.UserType${esc.hash}nullSafeGet(java.sql.ResultSet, String[], SharedSessionContractImplementor, Object)
      */
-#if ($enableAnnotations && $hibernateUtils.version4)
+#if ($enableAnnotations)
     @Override
 #end
     public Object nullSafeGet(ResultSet resultSet, String[] names,
-        org.hibernate.engine#if($hibernateUtils.version4).spi#end.SessionImplementor session, Object owner) throws HibernateException, SQLException
+        org.hibernate.engine.spi.SharedSessionContractImplementor session, Object owner) throws HibernateException, SQLException
     {
         return this.nullSafeGet(resultSet, names, owner);
     }
 
     /**
-     * @see ${hibernateUtils.hibernateUserTypePackage}.UserType${esc.hash}nullSafeSet(java.sql.PreparedStatement, Object, int, SessionImplementor)
+     * @see ${hibernateUtils.hibernateUserTypePackage}.UserType${esc.hash}nullSafeSet(java.sql.PreparedStatement, Object, int, SharedSessionContractImplementor)
      */
-#if ($enableAnnotations && $hibernateUtils.version4)
+#if ($enableAnnotations)
     @Override
 #end
     public void nullSafeSet(
         PreparedStatement preparedStatement,
         Object data,
         int index,
-        org.hibernate.engine#if($hibernateUtils.version4).spi#end.SessionImplementor session)
+        org.hibernate.engine.spi.SharedSessionContractImplementor session)
         throws HibernateException, SQLException
     {
         this.nullSafeSet(preparedStatement, data, index);
@@ -206,7 +200,7 @@ public class $className
     {
         return true;
     }
-#if ($hibernateUtils.version3 || $hibernateUtils.version4)
+#if ($hibernateUtils.version3OrLater)
 
     /**
      * @see ${hibernateUtils.hibernateUserTypePackage}.UserType${esc.hash}replace(Object, Object, Object)
