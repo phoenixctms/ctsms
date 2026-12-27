@@ -102,32 +102,8 @@ public abstract class $entity.daoBaseName
                 "${entity.name}.get - '$argument' can not be null");
         }
 #end
-#if ($hibernateUtils.xmlPersistenceActive)
-#set ($xmlIndent = "    ")
-        if (transform == TRANSFORM_XML)
-        {
-            final Object entity = this.getHibernateTemplate().${executeWithNativeSessionMethodname}(
-                    new org.springframework.orm.hibernate3.HibernateCallback()
-                    {
-                        public Object doInHibernate(${hibernateUtils.basePackage}.Session hibernateSession)
-                            throws ${hibernateUtils.basePackage}.HibernateException
-                        {
-                            ${hibernateUtils.basePackage}.Session xmlSession = hibernateSession.getSession(${hibernateUtils.basePackage}.EntityMode.DOM4J);
-                            return xmlSession.get(${entity.fullyQualifiedEntityImplementationName}.class, $argument);
-                        }
-                    }${executeWithNativeSessionParameter});
-            return entity;
-        }
-        else
-        {
-#else
-#set ($xmlIndent = "")
-#end
-$xmlIndent        final Object entity = this.getHibernateTemplate().get(${entity.fullyQualifiedEntityImplementationName}.class, $argument, lockMode);
-$xmlIndent        return transformEntity(transform, ($entity.fullyQualifiedName)entity);
-#if ($hibernateUtils.xmlPersistenceActive)
-        }
-#end
+        final Object entity = this.getHibernateTemplate().get(${entity.fullyQualifiedEntityImplementationName}.class, $argument, lockMode);
+        return transformEntity(transform, ($entity.fullyQualifiedName)entity);
     }
     /**
      * {@inheritDoc}
@@ -152,32 +128,8 @@ $xmlIndent        return transformEntity(transform, ($entity.fullyQualifiedName)
                 "${entity.name}.get - '$argument' can not be null");
         }
 #end
-#if ($hibernateUtils.xmlPersistenceActive)
-#set ($xmlIndent = "    ")
-        if (transform == TRANSFORM_XML)
-        {
-            final Object entity = this.getHibernateTemplate().${executeWithNativeSessionMethodname}(
-                    new org.springframework.orm.hibernate3.HibernateCallback()
-                    {
-                        public Object doInHibernate(${hibernateUtils.basePackage}.Session hibernateSession)
-                            throws ${hibernateUtils.basePackage}.HibernateException
-                        {
-                            ${hibernateUtils.basePackage}.Session xmlSession = hibernateSession.getSession(${hibernateUtils.basePackage}.EntityMode.DOM4J);
-                            return xmlSession.get(${entity.fullyQualifiedEntityImplementationName}.class, $argument);
-                        }
-                    }${executeWithNativeSessionParameter});
-            return entity;
-        }
-        else
-        {
-#else
-#set ($xmlIndent = "")
-#end
-$xmlIndent        final Object entity = this.getHibernateTemplate().get(${entity.fullyQualifiedEntityImplementationName}.class, $argument);
-$xmlIndent        return transformEntity(transform, ($entity.fullyQualifiedName)entity);
-#if ($hibernateUtils.xmlPersistenceActive)
-        }
-#end
+        final Object entity = this.getHibernateTemplate().get(${entity.fullyQualifiedEntityImplementationName}.class, $argument);
+        return transformEntity(transform, ($entity.fullyQualifiedName)entity);
     }
     /**
      * {@inheritDoc}
@@ -202,32 +154,8 @@ $xmlIndent        return transformEntity(transform, ($entity.fullyQualifiedName)
                 "${entity.name}.load - '$argument' can not be null");
         }
 #end
-#if ($hibernateUtils.xmlPersistenceActive)
-#set ($xmlIndent = "    ")
-        if (transform == TRANSFORM_XML)
-        {
-            final Object entity = this.getHibernateTemplate().${executeWithNativeSessionMethodname}(
-                    new org.springframework.orm.hibernate3.HibernateCallback()
-                    {
-                        public Object doInHibernate(${hibernateUtils.basePackage}.Session hibernateSession)
-                            throws ${hibernateUtils.basePackage}.HibernateException
-                        {
-                            ${hibernateUtils.basePackage}.Session xmlSession = hibernateSession.getSession(${hibernateUtils.basePackage}.EntityMode.DOM4J);
-                            return xmlSession.get(${entity.fullyQualifiedEntityImplementationName}.class, $argument);
-                        }
-                    }${executeWithNativeSessionParameter});
-            return entity;
-        }
-        else
-        {
-#else
-#set ($xmlIndent = "")
-#end
-$xmlIndent        final Object entity = this.getHibernateTemplate().get(${entity.fullyQualifiedEntityImplementationName}.class, $argument, lockMode);
-$xmlIndent        return transformEntity(transform, ($entity.fullyQualifiedName)entity);
-#if ($hibernateUtils.xmlPersistenceActive)
-        }
-#end
+        final Object entity = this.getHibernateTemplate().get(${entity.fullyQualifiedEntityImplementationName}.class, $argument, lockMode);
+        return transformEntity(transform, ($entity.fullyQualifiedName)entity);
     }
 
     /**
@@ -251,32 +179,8 @@ $xmlIndent        return transformEntity(transform, ($entity.fullyQualifiedName)
                 "${entity.name}.load - '$argument' can not be null");
         }
 #end
-#if ($hibernateUtils.xmlPersistenceActive)
-#set ($xmlIndent = "    ")
-        if (transform == TRANSFORM_XML)
-        {
-            final Object entity = this.getHibernateTemplate().${executeWithNativeSessionMethodname}(
-                    new org.springframework.orm.hibernate3.HibernateCallback()
-                    {
-                        public Object doInHibernate(${hibernateUtils.basePackage}.Session hibernateSession)
-                            throws ${hibernateUtils.basePackage}.HibernateException
-                        {
-                            ${hibernateUtils.basePackage}.Session xmlSession = hibernateSession.getSession(${hibernateUtils.basePackage}.EntityMode.DOM4J);
-                            return xmlSession.get(${entity.fullyQualifiedEntityImplementationName}.class, $argument);
-                        }
-                    }${executeWithNativeSessionParameter});
-            return entity;
-        }
-        else
-        {
-#else
-#set ($xmlIndent = "")
-#end
-$xmlIndent        final Object entity = this.getHibernateTemplate().get(${entity.fullyQualifiedEntityImplementationName}.class, $argument);
-$xmlIndent        return transformEntity(transform, ($entity.fullyQualifiedName)entity);
-#if ($hibernateUtils.xmlPersistenceActive)
-        }
-#end
+        final Object entity = this.getHibernateTemplate().get(${entity.fullyQualifiedEntityImplementationName}.class, $argument);
+        return transformEntity(transform, ($entity.fullyQualifiedName)entity);
     }
 
     /**
@@ -419,43 +323,6 @@ $xmlIndent        return transformEntity(transform, ($entity.fullyQualifiedName)
         return ($entity.fullyQualifiedEntityName)this.create(${entity.fullyQualifiedDaoName}.${entity.daoNoTransformationConstantName}, $argumentName);
     }
 
-#if ($hibernateUtils.xmlPersistenceActive)
-    /**
-     * {@inheritDoc}
-     */
-    public $rootEntityType create(org.dom4j.Element $argumentName)
-    {
-       return ($entity.fullyQualifiedEntityName)this.create(${entity.fullyQualifiedDaoName}.${entity.daoNoTransformationConstantName}, $argumentName);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-#if ($enableTemplating)
-    @SuppressWarnings({"unchecked"})
-#end
-    public Object create(int transform, final org.dom4j.Element $argumentName)
-    {
-        if ($argumentName == null)
-        {
-            throw new IllegalArgumentException(
-                "${entity.name}.create - '$argumentName' can not be null");
-        }
-        Object newID = this.getHibernateTemplate().${executeWithNativeSessionMethodname}((
-                new org.springframework.orm.hibernate3.HibernateCallback()
-                {
-                    public Object doInHibernate(${hibernateUtils.basePackage}.Session hibernateSession)
-                        throws ${hibernateUtils.basePackage}.HibernateException
-                    {
-                        ${hibernateUtils.basePackage}.Session xmlSession = hibernateSession.getSession(${hibernateUtils.basePackage}.EntityMode.DOM4J);
-                        return xmlSession.save("$entity.fullyQualifiedEntityImplementationName", $argumentName);
-                    }
-                }${executeWithNativeSessionParameter});
-
-        return this.load(transform, (${identifierTypeName})newID);
-    }
-
-#end
     /**
      * {@inheritDoc}
      */
@@ -466,22 +333,8 @@ $xmlIndent        return transformEntity(transform, ($entity.fullyQualifiedName)
             throw new IllegalArgumentException(
                 "${entity.name}.create - '$argumentName' can not be null");
         }
-#if ($hibernateUtils.xmlPersistenceActive)
-#set ($identifierProperty = "identifier")
-#if($identifierTypePrimitive)
-#set ($identifierProperty = "(($identifierTypeWrapperName)$identifierProperty).${identifierTypeName}Value()")
-#else
-#set ($identifierProperty = "($identifierTypeName)$identifierProperty")
-#end
-        Object identifier = this.getHibernateTemplate().save($argumentName);
-        if (transform == TRANSFORM_XML)
-          return this.load(TRANSFORM_XML, (($identifierProperty)));
-        else
-          return this.transformEntity(transform, $argumentName);
-#else
         this.getHibernateTemplate().save($argumentName);
         return this.transformEntity(transform, $argumentName);
-#end
     }
 
         /**
@@ -652,31 +505,6 @@ $xmlIndent        return transformEntity(transform, ($entity.fullyQualifiedName)
         ReEncrypter.reEncrypt($argumentName, getReEncrypters(), oldDepartmentKey, newDepartmentKey);
     }
 
-#if ($hibernateUtils.xmlPersistenceActive)
-    /**
-     * {@inheritDoc}
-     */
-    public void update(final org.dom4j.Element $argumentName)
-    {
-        if ($argumentName == null)
-        {
-            throw new IllegalArgumentException(
-                "${entity.name}.update - '$argumentName' can not be null");
-        }
-        this.getHibernateTemplate().${executeWithNativeSessionMethodname}(
-                new org.springframework.orm.hibernate3.HibernateCallback()
-                {
-                    public Object doInHibernate(${hibernateUtils.basePackage}.Session hibernateSession)
-                        throws ${hibernateUtils.basePackage}.HibernateException
-                    {
-                        ${hibernateUtils.basePackage}.Session xmlSession = hibernateSession.getSession(${hibernateUtils.basePackage}.EntityMode.DOM4J);
-                        xmlSession.update("$entity.fullyQualifiedEntityImplementationName", $argumentName);
-                        return null;
-                    }
-                }${executeWithNativeSessionParameter});
-    }
-
-#end
     /**
      * {@inheritDoc}
      */
@@ -749,31 +577,6 @@ $xmlIndent        return transformEntity(transform, ($entity.fullyQualifiedName)
         }
     }
 
-#if ($hibernateUtils.xmlPersistenceActive)
-    /**
-     * {@inheritDoc}
-     */
-    public void remove(final org.dom4j.Element $argumentName)
-    {
-        if ($argumentName == null)
-        {
-            throw new IllegalArgumentException(
-                "${entity.name}.remove - '$argumentName' can not be null");
-        }
-        this.getHibernateTemplate().${executeWithNativeSessionMethodname}(
-                new org.springframework.orm.hibernate3.HibernateCallback()
-                {
-                    public Object doInHibernate(${hibernateUtils.basePackage}.Session hibernateSession)
-                        throws ${hibernateUtils.basePackage}.HibernateException
-                    {
-                        ${hibernateUtils.basePackage}.Session xmlSession = hibernateSession.getSession(${hibernateUtils.basePackage}.EntityMode.DOM4J);
-                        xmlSession.delete($argumentName);
-                        return null;
-                    }
-                }${executeWithNativeSessionParameter});
-    }
-
-#end
     /**
      * {@inheritDoc}
      */
