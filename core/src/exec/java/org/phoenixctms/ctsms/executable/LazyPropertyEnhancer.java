@@ -2,11 +2,14 @@ package org.phoenixctms.ctsms.executable;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -31,12 +34,10 @@ public final class LazyPropertyEnhancer {
 
 		private final String entityClassName;
 		private final String baseClassName;
-		private final Set<String> fieldNames;
 
-		MappingEnhancementContext(String entityClassName, String baseClassName, Set<String> fieldNames) {
+		MappingEnhancementContext(String entityClassName, String baseClassName) {
 			this.entityClassName = entityClassName;
 			this.baseClassName = baseClassName;
-			this.fieldNames = fieldNames;
 		}
 
 		@Override
@@ -66,7 +67,8 @@ public final class LazyPropertyEnhancer {
 
 		@Override
 		public boolean isPersistentField(UnloadedField field) {
-			return fieldNames.contains(field.getName());
+			// see checkFields()
+			return true;
 		}
 	}
 
@@ -75,6 +77,28 @@ public final class LazyPropertyEnhancer {
 	private final static Pattern FIELD_PATTERN = Pattern.compile("<(?:id|property|many-to-one|one-to-one|bag|set|list|map)\\s+name=\"([^\"]+)\"");
 	private final static String MAPPING_FILE_SUFFIX = ".hbm.xml";
 	private final static String CLASS_FILE_SUFFIX = ".class";
+
+	/**
+	 * The enhancer takes all fields for mapped ones and does not tell their names, so there must be no other.
+	 */
+	private static void checkFields(Class<?> entityClass, String mapping) {
+		Set<String> mapped = new TreeSet<String>();
+		Matcher fieldMatcher = FIELD_PATTERN.matcher(mapping);
+		while (fieldMatcher.find()) {
+			mapped.add(fieldMatcher.group(1));
+		}
+		Set<String> declared = new TreeSet<String>();
+		for (Class<?> declaringClass : new Class<?>[] { entityClass, entityClass.getSuperclass() }) {
+			for (Field field : declaringClass.getDeclaredFields()) {
+				if (!Modifier.isStatic(field.getModifiers()) && !field.getName().startsWith("$$_hibernate_")) {
+					declared.add(field.getName());
+				}
+			}
+		}
+		if (!declared.equals(mapped)) {
+			throw new IllegalStateException(entityClass.getName() + " has the fields " + declared + ", but mapped are " + mapped);
+		}
+	}
 
 	private static void enhance(Enhancer enhancer, File classesDir, String className) throws IOException {
 		File file = new File(classesDir, className.replace('.', File.separatorChar) + CLASS_FILE_SUFFIX);
@@ -112,16 +136,13 @@ public final class LazyPropertyEnhancer {
 	public static void main(String[] args) throws Exception {
 		File classesDir = new File(args[0]);
 		File mappingsDir = new File(classesDir, args[1].replace('.', File.separatorChar));
-		for (java.util.Map.Entry<String, String> mapping : getLazyPropertyMappings(mappingsDir).entrySet()) {
+		for (Map.Entry<String, String> mapping : getLazyPropertyMappings(mappingsDir).entrySet()) {
 			String entityClassName = mapping.getKey();
-			// not initialized, only its superclass is of interest:
-			String baseClassName = Class.forName(entityClassName, false, LazyPropertyEnhancer.class.getClassLoader()).getSuperclass().getName();
-			Set<String> fieldNames = new HashSet<String>();
-			Matcher fieldMatcher = FIELD_PATTERN.matcher(mapping.getValue());
-			while (fieldMatcher.find()) {
-				fieldNames.add(fieldMatcher.group(1));
-			}
-			Enhancer enhancer = new BytecodeProviderImpl().getEnhancer(new MappingEnhancementContext(entityClassName, baseClassName, fieldNames));
+			// not initialized
+			Class<?> entityClass = Class.forName(entityClassName, false, LazyPropertyEnhancer.class.getClassLoader());
+			checkFields(entityClass, mapping.getValue());
+			String baseClassName = entityClass.getSuperclass().getName();
+			Enhancer enhancer = new BytecodeProviderImpl().getEnhancer(new MappingEnhancementContext(entityClassName, baseClassName));
 			enhance(enhancer, classesDir, baseClassName);
 			enhance(enhancer, classesDir, entityClassName);
 		}
