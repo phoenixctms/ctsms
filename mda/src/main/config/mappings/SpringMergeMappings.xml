@@ -95,6 +95,10 @@
             <![CDATA[
                 <prop key="hibernate.hbm2ddl.auto">none</prop>
                 <prop key="hibernate.cache.region.factory_class">org.hibernate.cache.ehcache.internal.EhcacheRegionFactory</prop>
+                <!-- The value of the dialect, which Hibernate 5 does not hand to its batch builder: without it, there are no JDBC batches -->
+                <prop key="hibernate.jdbc.batch_size">15</prop>
+                <!-- As with Hibernate 3 and Bean Validation: a missing value is found by the database -->
+                <prop key="hibernate.check_nullability">false</prop>
                 <!-- Hibernate enables Bean Validation when validation-api is on the classpath (swagger brings 1.1). There is no provider, and the app does not use Bean Validation. -->
                 <prop key="javax.persistence.validation.mode">none</prop>
             ]]>
