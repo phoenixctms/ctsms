@@ -8,7 +8,7 @@ function handleDepartmentTabChange(index) {
 		switch (oldDepartmentTabIndex) {
 		case 0:
 			break;
-		case 10:
+		case 9:
 			changeDepartmentByJournalEntry();
 			break;
 		default:
@@ -52,10 +52,6 @@ function handleDepartmentTabChange(index) {
 		break;
 
 	case 9:
-		changeDepartmentActivity();
-		break;
-
-	case 10:
 		changeDepartmentJournalEntry();
 		break;
 
@@ -65,6 +61,15 @@ function handleDepartmentTabChange(index) {
 	oldDepartmentTabIndex = index;
 	storeTabIndexParam(index);
 	return true;
+
+}
+
+// the activity diagrams of the summaries are loaded when their tab is opened
+function handleDepartmentAssociationTabShow(panel) {
+
+	if (panel.find('#activity_diagram_tabs').length > 0) {
+		changeDepartmentActivity();
+	}
 
 }
 
@@ -106,8 +111,8 @@ function handleUpdateDepartmentTabTitles(xhr, status, args) {
 	}
 
 	if (_testPropertyExists(args, AJAX_DEPARTMENT_JOURNAL_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_DEPARTMENT_JOURNAL_ENTRY_COUNT)) {
-		departmentTabView.setTabTitle(reverseTabIndex(10), decodeBase64(args[AJAX_DEPARTMENT_JOURNAL_TAB_TITLE_BASE64]));
-		departmentTabView.emphasizeTab(reverseTabIndex(10), args[AJAX_DEPARTMENT_JOURNAL_ENTRY_COUNT] == 0);
+		departmentTabView.setTabTitle(reverseTabIndex(9), decodeBase64(args[AJAX_DEPARTMENT_JOURNAL_TAB_TITLE_BASE64]));
+		departmentTabView.emphasizeTab(reverseTabIndex(9), args[AJAX_DEPARTMENT_JOURNAL_ENTRY_COUNT] == 0);
 	}
 
 }

@@ -16,9 +16,16 @@
 				actionListener="#{departmentAssociationBean.change(departmentBean.in.id)}"
 				oncomplete="handleUpdateDepartmentTabTitles(xhr, status, args)"
 				update=":tabView:departmentassociation_form:association_lists" />
+			<p:remoteCommand
+				process="@this"
+				name="changeDepartmentActivity"
+				actionListener="#{departmentActivityBean.change(departmentBean.in.id)}"
+				oncomplete="handleUpdateDepartmentTabTitles(xhr, status, args)"
+				update=":tabView:departmentassociation_form:association_lists:activity_diagrams" />
 			<h:panelGrid columns="1" cellpadding="0"
 				styleClass="ctsms-content-panelgrid">
-				<p:tabView id="association_lists">
+				<p:tabView id="association_lists"
+					onTabShow="handleDepartmentAssociationTabShow(index)">
 					<p:tab titleStyleClass="ctsms-tabtitle"
 						title="#{departmentAssociationBean.getTabTitle('USERS')}">
 						<h:panelGrid columns="1" cellpadding="0" styleClass="ctsms-content-panelgrid">
@@ -646,6 +653,14 @@
 								</p:column>
 							</p:dataTable>
 						</h:panelGrid>
+					</p:tab>
+					<!-- the diagrams are loaded when the tab is opened -->
+					<p:tab titleStyleClass="ctsms-tabtitle"
+						title="#{messages.department_activity_tab_label}">
+						<ui:include src="/META-INF/includes/shared/activityDiagrams.xhtml">
+							<ui:param name="activityBean" value="#{departmentActivityBean}" />
+							<ui:param name="showDepartmentFilter" value="false" />
+						</ui:include>
 					</p:tab>
 				</p:tabView>
 			</h:panelGrid>

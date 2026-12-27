@@ -832,7 +832,6 @@ public interface MessageCodes {
 	public static final String STAFF_SHIFT_SUMMARY_OVERVIEW_MENU_ITEM_LABEL = "staff_shift_summary_overview_menu_item_label";
 	public static final String MONEY_TRANSFER_OVERVIEW_MENU_ITEM_LABEL = "money_transfer_overview_menu_item_label";
 	public static final String ACTIVITY_OVERVIEW_MENU_ITEM_LABEL = "activity_overview_menu_item_label";
-	public static final String DEPARTMENT_ACTIVITY_TAB_LABEL = "department_activity_tab_label";
 	public static final String ACTIVITY_DIAGRAM_ENTRIES_TITLE = "activity_diagram_entries_title";
 	public static final String ACTIVITY_DIAGRAM_ENTRIES_UNIT = "activity_diagram_entries_unit";
 	public static final String ACTIVITY_DIAGRAM_LOGONS_TITLE = "activity_diagram_logons_title";
