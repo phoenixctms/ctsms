@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 
+import org.apache.commons.compress.archivers.zip.Zip64Mode;
 import org.apache.poi.poifs.crypt.temp.SXSSFWorkbookWithCustomZipEntrySource;
 import org.apache.poi.poifs.filesystem.FileMagic;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -41,6 +42,8 @@ public class ExcelExporter {
 	private static Workbook createWorkbook() {
 		// streams the rows to temporary files, which are encrypted because the rows can hold proband data
 		SXSSFWorkbook workbook = new SXSSFWorkbookWithCustomZipEntrySource();
+		// no zip64 entries (for more than 4 GB): poi writes them by default, but not all readers can open them, eg. the one of the bulk processor
+		workbook.setZip64Mode(Zip64Mode.Never);
 		ExcelUtil.setNormalFont(workbook.getXSSFWorkbook());
 		return workbook;
 	}
