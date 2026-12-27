@@ -17,8 +17,6 @@ import java.util.TimeZone;
 import java.util.regex.Pattern;
 
 import org.hibernate.Criteria;
-import org.hibernate.EntityMode;
-import org.hibernate.Hibernate;
 import org.hibernate.criterion.CriteriaSpecification;
 import org.hibernate.criterion.DetachedCriteria;
 import org.hibernate.criterion.Junction;
@@ -28,11 +26,12 @@ import org.hibernate.criterion.ProjectionList;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.hibernate.criterion.Subqueries;
-import org.hibernate.engine.SessionFactoryImplementor;
+import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.persister.entity.AbstractEntityPersister;
 import org.hibernate.type.AssociationType;
 import org.hibernate.type.ComponentType;
 import org.hibernate.type.EntityType;
+import org.hibernate.type.StandardBasicTypes;
 import org.hibernate.type.Type;
 import org.phoenixctms.ctsms.adapt.ExpirationEntityAdapter;
 import org.phoenixctms.ctsms.adapt.ReminderEntityAdapter;
@@ -325,7 +324,7 @@ public final class CriteriaUtil {
 				MessageFormat.format(Settings.getString(SettingCodes.SQL_COLUMN_MATCHES_REGEX_TERM, Bundle.SETTINGS, null),
 						"{alias}." + columnName, regexOperator),
 				regexPattern,
-				Hibernate.STRING);
+				StandardBasicTypes.STRING);
 	}
 
 	private static <T> void addReminderItem(ArrayList<T> resultSet, ReminderEntityAdapter reminderItem, Date reminderStart, Boolean notify) {
@@ -480,19 +479,19 @@ public final class CriteriaUtil {
 		return null;
 	}
 
-	private static org.hibernate.impl.CriteriaImpl getRootCriteriaImpl(Criteria criteria) {
+	private static org.hibernate.internal.CriteriaImpl getRootCriteriaImpl(Criteria criteria) {
 		Criteria current = criteria;
-		while (current instanceof org.hibernate.impl.CriteriaImpl.Subcriteria) {
-			current = ((org.hibernate.impl.CriteriaImpl.Subcriteria) current).getParent();
+		while (current instanceof org.hibernate.internal.CriteriaImpl.Subcriteria) {
+			current = ((org.hibernate.internal.CriteriaImpl.Subcriteria) current).getParent();
 		}
-		return (org.hibernate.impl.CriteriaImpl) current;
+		return (org.hibernate.internal.CriteriaImpl) current;
 	}
 
 	private static ArrayList<String> getSubcriteriaPath(Criteria criteria) {
 		ArrayList<String> pathElements = new ArrayList<String>();
 		Criteria current = criteria;
-		while (current instanceof org.hibernate.impl.CriteriaImpl.Subcriteria) {
-			org.hibernate.impl.CriteriaImpl.Subcriteria subcriteria = (org.hibernate.impl.CriteriaImpl.Subcriteria) current;
+		while (current instanceof org.hibernate.internal.CriteriaImpl.Subcriteria) {
+			org.hibernate.internal.CriteriaImpl.Subcriteria subcriteria = (org.hibernate.internal.CriteriaImpl.Subcriteria) current;
 			pathElements.add(0, subcriteria.getPath());
 			current = subcriteria.getParent();
 		}
@@ -503,11 +502,11 @@ public final class CriteriaUtil {
 		if (!CryptoUtil.isHashForSearch()) {
 			return null;
 		}
-		org.hibernate.impl.CriteriaImpl rootCriteria = getRootCriteriaImpl(criteria);
+		org.hibernate.internal.CriteriaImpl rootCriteria = getRootCriteriaImpl(criteria);
 		SessionFactoryImplementor factory = rootCriteria.getSession().getFactory();
 		String[] implementors = factory.getImplementors(rootCriteria.getEntityOrClassName());
 		AbstractEntityPersister persister = (AbstractEntityPersister) factory.getEntityPersister(implementors[0]);
-		if (criteria instanceof org.hibernate.impl.CriteriaImpl) {
+		if (criteria instanceof org.hibernate.internal.CriteriaImpl) {
 			return hashForSearchHashContainsCriterion(persister, propertyName, value);
 		}
 		ArrayList<String> pathElements = getSubcriteriaPath(criteria);
@@ -530,13 +529,13 @@ public final class CriteriaUtil {
 
 	private static org.hibernate.criterion.Criterion hashForSearchHashContainsCriterion(AbstractEntityPersister persister, String propertyName, Serializable value)
 			throws Exception {
-		SearchHashColumn column = SearchHashColumn.fromProperty(persister.getMappedClass(EntityMode.POJO), propertyName);
+		SearchHashColumn column = SearchHashColumn.fromProperty(persister.getMappedClass(), propertyName);
 		if (column == null) {
 			throw new IllegalArgumentException("no search hash: " + persister.getEntityName() + "." + propertyName);
 		}
 		return Restrictions.sqlRestriction(SearchHashColumn.getPositionSql("?", "?", "{alias}." + persister.getPropertyColumnNames(propertyName)[0]) + " > 0",
 				new Object[] { CryptoUtil.legacyHashForSearchFilter(value), CryptoUtil.hashForSearchFilter(column, value) },
-				new Type[] { Hibernate.BINARY, Hibernate.BINARY });
+				new Type[] { StandardBasicTypes.BINARY, StandardBasicTypes.BINARY });
 	}
 
 	private static void addHashForSearchContains(Junction junction, Criteria filterCriteria, String propertyName, Serializable value) throws Exception {
@@ -644,7 +643,7 @@ public final class CriteriaUtil {
 	}
 
 	private static org.hibernate.criterion.Criterion getRestrictionCriterion(RestrictionCriterionTypes restriction, String propertyName, Timestamp value) {
-		return getRestrictionCriterion(restriction, propertyName, value, Hibernate.TIMESTAMP);
+		return getRestrictionCriterion(restriction, propertyName, value, StandardBasicTypes.TIMESTAMP);
 	}
 
 	private static org.hibernate.criterion.Criterion getRestrictionCriterion(RestrictionCriterionTypes restriction, String propertyName, Object value,
@@ -1431,9 +1430,9 @@ public final class CriteriaUtil {
 
 	public final static org.hibernate.loader.criteria.CriteriaQueryTranslator getCriteriaQueryTranslator(Criteria criteria) {
 		try {
-			org.hibernate.impl.CriteriaImpl criteriaImpl = (org.hibernate.impl.CriteriaImpl) criteria;
-			org.hibernate.engine.SessionImplementor session = criteriaImpl.getSession();
-			org.hibernate.engine.SessionFactoryImplementor factory = session.getFactory();
+			org.hibernate.internal.CriteriaImpl criteriaImpl = (org.hibernate.internal.CriteriaImpl) criteria;
+			org.hibernate.engine.spi.SharedSessionContractImplementor session = criteriaImpl.getSession();
+			org.hibernate.engine.spi.SessionFactoryImplementor factory = session.getFactory();
 			String[] implementors = factory.getImplementors(criteriaImpl.getEntityOrClassName());
 			return new org.hibernate.loader.criteria.CriteriaQueryTranslator(factory, criteriaImpl, implementors[0],
 					org.hibernate.loader.criteria.CriteriaQueryTranslator.ROOT_SQL_ALIAS);
@@ -1444,9 +1443,9 @@ public final class CriteriaUtil {
 
 	public final static String criteriaToSql(Criteria criteria) {
 		try {
-			org.hibernate.impl.CriteriaImpl criteriaImpl = (org.hibernate.impl.CriteriaImpl) criteria;
-			org.hibernate.engine.SessionImplementor session = criteriaImpl.getSession();
-			org.hibernate.engine.SessionFactoryImplementor factory = session.getFactory();
+			org.hibernate.internal.CriteriaImpl criteriaImpl = (org.hibernate.internal.CriteriaImpl) criteria;
+			org.hibernate.engine.spi.SharedSessionContractImplementor session = criteriaImpl.getSession();
+			org.hibernate.engine.spi.SessionFactoryImplementor factory = session.getFactory();
 			String[] implementors = factory.getImplementors(criteriaImpl.getEntityOrClassName());
 			org.hibernate.loader.criteria.CriteriaQueryTranslator translator = new org.hibernate.loader.criteria.CriteriaQueryTranslator(factory, criteriaImpl, implementors[0],
 					org.hibernate.loader.criteria.CriteriaQueryTranslator.ROOT_SQL_ALIAS);

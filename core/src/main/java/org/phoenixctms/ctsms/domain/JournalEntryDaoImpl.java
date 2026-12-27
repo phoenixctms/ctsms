@@ -15,12 +15,12 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 
-import org.hibernate.Hibernate;
 import org.hibernate.criterion.CriteriaSpecification;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.ProjectionList;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
+import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.compare.EntityIDComparator;
 import org.phoenixctms.ctsms.enumeration.DBModule;
 import org.phoenixctms.ctsms.enumeration.JournalModule;
@@ -934,7 +934,7 @@ public class JournalEntryDaoImpl
 				"date_trunc('hour', {alias}.modified_timestamp) as modifiedHour",
 				"date_trunc('hour', {alias}.modified_timestamp)",
 				new String[] { "modifiedHour" },
-				new org.hibernate.type.Type[] { Hibernate.TIMESTAMP }));
+				new org.hibernate.type.Type[] { StandardBasicTypes.TIMESTAMP }));
 		proj.add(Projections.groupProperty("systemMessage"));
 		proj.add(Projections.groupProperty("systemMessageModule"));
 		proj.add(Projections.groupProperty("criteria.module"));
@@ -942,7 +942,7 @@ public class JournalEntryDaoImpl
 		proj.add(Projections.sqlProjection(
 				"sum(case when {alias}.system_message_code = '" + SystemMessageCodes.SUCCESSFUL_LOGON + "' then 1 else 0 end) as logonCount",
 				new String[] { "logonCount" },
-				new org.hibernate.type.Type[] { Hibernate.LONG }));
+				new org.hibernate.type.Type[] { StandardBasicTypes.LONG }));
 		journalCriteria.setProjection(proj);
 		LinkedHashMap<String, JournalActivityCountVO> result = new LinkedHashMap<String, JournalActivityCountVO>();
 		Iterator it = journalCriteria.list().iterator();

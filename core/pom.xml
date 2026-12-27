@@ -71,27 +71,27 @@
 		</dependency>
 		<dependency>
 			<groupId>org.hibernate</groupId>
-			<artifactId>hibernate-entitymanager</artifactId>
+			<artifactId>hibernate-core</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.hibernate</groupId>
-			<artifactId>hibernate-c3p0</artifactId>
+			<artifactId>hibernate-ehcache</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>net.sf.ehcache</groupId>
-			<artifactId>ehcache-core</artifactId>
-		</dependency>
-		<!-- <dependency>
-			<groupId>cglib</groupId>
-			<artifactId>cglib-nodep</artifactId>
-		</dependency> -->
-		<dependency>
-			<groupId>cglib</groupId>
-			<artifactId>cglib</artifactId>
+			<groupId>net.bytebuddy</groupId>
+			<artifactId>byte-buddy</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>org.javassist</groupId>
-			<artifactId>javassist</artifactId>
+			<groupId>javax.xml.bind</groupId>
+			<artifactId>jaxb-api</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.glassfish.jaxb</groupId>
+			<artifactId>jaxb-runtime</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>c3p0</groupId>
+			<artifactId>c3p0</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>commons-collections</groupId>
@@ -112,10 +112,6 @@
 		<dependency>
 			<groupId>org.yaml</groupId>
 			<artifactId>snakeyaml</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>javax.transaction</groupId>
-			<artifactId>jta</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.andromda</groupId>
@@ -315,39 +311,20 @@
 				</executions>
 			</plugin>
 			<plugin>
-				<!-- hibernate only honours <property lazy="true"> for instrumented entity classes (see LazyPropertyInstrumenter).
-					the instrumenter needs a javassist that rebuilds stack maps first on its classpath -->
+				<!-- hibernate only honours <property lazy="true"> for enhanced entity classes (see LazyPropertyEnhancer) -->
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-dependency-plugin</artifactId>
 				<version>3.1.1</version>
 				<executions>
 					<execution>
-						<id>lazy-property-instrumenter-javassist</id>
-						<phase>process-classes</phase>
-						<goals>
-							<goal>copy</goal>
-						</goals>
-						<configuration>
-							<artifactItems>
-								<artifactItem>
-									<groupId>org.javassist</groupId>
-									<artifactId>javassist</artifactId>
-									<version>3.28.0-GA</version>
-									<destFileName>javassist.jar</destFileName>
-								</artifactItem>
-							</artifactItems>
-							<outputDirectory>${project.build.directory}/lazy-property-instrumenter</outputDirectory>
-						</configuration>
-					</execution>
-					<execution>
-						<id>lazy-property-instrumenter-classpath</id>
+						<id>lazy-property-enhancer-classpath</id>
 						<phase>process-classes</phase>
 						<goals>
 							<goal>build-classpath</goal>
 						</goals>
 						<configuration>
 							<includeScope>runtime</includeScope>
-							<outputProperty>lazy.property.instrumenter.classpath</outputProperty>
+							<outputProperty>lazy.property.enhancer.classpath</outputProperty>
 						</configuration>
 					</execution>
 				</executions>
@@ -358,7 +335,7 @@
 				<version>3.1.0</version>
 				<executions>
 					<execution>
-						<id>lazy-property-instrumenter</id>
+						<id>lazy-property-enhancer</id>
 						<phase>process-classes</phase>
 						<goals>
 							<goal>exec</goal>
@@ -367,8 +344,8 @@
 							<executable>${java.home}/bin/java</executable>
 							<arguments>
 								<argument>-cp</argument>
-								<argument>${project.build.directory}/lazy-property-instrumenter/javassist.jar${path.separator}${project.build.outputDirectory}${path.separator}${lazy.property.instrumenter.classpath}</argument>
-								<argument>org.phoenixctms.ctsms.executable.LazyPropertyInstrumenter</argument>
+								<argument>${project.build.outputDirectory}${path.separator}${lazy.property.enhancer.classpath}</argument>
+								<argument>org.phoenixctms.ctsms.executable.LazyPropertyEnhancer</argument>
 								<argument>${project.build.outputDirectory}</argument>
 								<argument>org.phoenixctms.ctsms.domain</argument>
 							</arguments>

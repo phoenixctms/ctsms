@@ -37,8 +37,8 @@ import org.apache.velocity.app.VelocityEngine;
 import org.hibernate.Hibernate;
 import org.hibernate.LockMode;
 import org.hibernate.SessionFactory;
-import org.hibernate.collection.AbstractPersistentCollection;
-import org.hibernate.engine.SessionImplementor;
+import org.hibernate.collection.internal.AbstractPersistentCollection;
+import org.hibernate.engine.spi.SharedSessionContractImplementor;
 import org.phoenixctms.ctsms.adapt.EcrfFieldValueInVOInputFieldValueEqualsAdapter;
 import org.phoenixctms.ctsms.adapt.ExpirationEntityAdapter;
 import org.phoenixctms.ctsms.adapt.InputFieldValueStringAdapterBase;
@@ -6192,7 +6192,7 @@ public final class ServiceUtil {
 			if (persistentCollection.hasQueuedOperations()) {
 				return collection.remove(element);
 			}
-			SessionImplementor session = persistentCollection.getSession();
+			SharedSessionContractImplementor session = persistentCollection.getSession();
 			if (session != null && persistentCollection.getRole() != null && persistentCollection.getKey() != null) {
 				evictCollectionCache(session.getFactory(), persistentCollection.getRole(), persistentCollection.getKey());
 			}

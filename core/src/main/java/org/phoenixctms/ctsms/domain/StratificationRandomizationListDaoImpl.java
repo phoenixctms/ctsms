@@ -14,11 +14,11 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
 
-import org.hibernate.Hibernate;
 import org.hibernate.criterion.CriteriaSpecification;
 import org.hibernate.criterion.ProjectionList;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
+import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.compare.InputFieldSelectionSetValueOutVOComparator;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
@@ -97,7 +97,7 @@ public class StratificationRandomizationListDaoImpl
 					"count(*) as selectionSetValuesCount",
 					"{alias}.id having count(*) = " + selectionSetValueIds.size(),
 					new String[] { "selectionSetValuesCount" },
-					new org.hibernate.type.Type[] { Hibernate.LONG }));
+					new org.hibernate.type.Type[] { StandardBasicTypes.LONG }));
 			stratificationRandomizationListCriteria.setProjection(proj);
 			ArrayList<StratificationRandomizationList> result = new ArrayList<StratificationRandomizationList>();
 			Iterator it = stratificationRandomizationListCriteria.list().iterator();

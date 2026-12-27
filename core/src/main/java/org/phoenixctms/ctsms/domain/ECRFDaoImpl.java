@@ -14,7 +14,6 @@ import java.util.Iterator;
 import java.util.NoSuchElementException;
 
 import org.hibernate.Criteria;
-import org.hibernate.Hibernate;
 import org.hibernate.criterion.Conjunction;
 import org.hibernate.criterion.CriteriaSpecification;
 import org.hibernate.criterion.Criterion;
@@ -26,6 +25,7 @@ import org.hibernate.criterion.ProjectionList;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.hibernate.criterion.Subqueries;
+import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.compare.EcrfRevisionComparator;
 import org.phoenixctms.ctsms.compare.VOIDComparator;
 import org.phoenixctms.ctsms.query.CategoryCriterion;
@@ -85,7 +85,7 @@ public class ECRFDaoImpl
 	private static Criterion getUniqueEcrfNameMatchRestriction(String nameInfixPattern) {
 		return Restrictions.sqlRestriction("lower(" + buildUniqueEcrfNameSql() + ") like ?",
 				nameInfixPattern,
-				Hibernate.STRING);
+				StandardBasicTypes.STRING);
 	}
 
 	private static void addUniqueEcrfNameMatchRestriction(Junction junction, String nameInfix) {

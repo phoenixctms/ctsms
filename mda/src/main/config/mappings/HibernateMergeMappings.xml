@@ -37,6 +37,16 @@
 ]]>
         </to>
     </mapping>
+    <!--
+      One sequence for all tables, one id per call: an id is unique across the tables
+    -->
+    <mapping>
+        <from><![CDATA[<!-- id-generator merge-point -->]]></from>
+        <to><![CDATA[
+                <param name="sequence_name">hibernate_sequence</param>
+                <param name="increment_size">1</param>
+    ]]></to>
+    </mapping>
     <mapping>
         <from><![CDATA[<!-- cartridge-template merge-point -->]]></from>
         <to><![CDATA[

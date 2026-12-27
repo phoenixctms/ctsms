@@ -14,12 +14,12 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
 
-import org.hibernate.Hibernate;
 import org.hibernate.criterion.Criterion;
 import org.hibernate.criterion.DetachedCriteria;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.hibernate.criterion.Subqueries;
+import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.compare.AlphanumStringComparator;
 import org.phoenixctms.ctsms.compare.VOIDComparator;
 import org.phoenixctms.ctsms.enumeration.FileModule;
@@ -169,7 +169,7 @@ public class FileDaoImpl
 		// no "like", as _ and % in folder names would be wildcards:
 		return Restrictions.sqlRestriction("substr({alias}.logical_path, 1, length(?)) = ?",
 				new Object[] { prefix, prefix },
-				new org.hibernate.type.Type[] { Hibernate.STRING, Hibernate.STRING });
+				new org.hibernate.type.Type[] { StandardBasicTypes.STRING, StandardBasicTypes.STRING });
 	}
 
 	private final static void applySubTreeCriterion(org.hibernate.Criteria criteria, boolean subTree, String logicalPath) {

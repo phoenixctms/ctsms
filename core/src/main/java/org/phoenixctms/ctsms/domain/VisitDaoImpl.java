@@ -10,7 +10,6 @@ import java.text.MessageFormat;
 import java.util.Collection;
 
 import org.hibernate.Criteria;
-import org.hibernate.Hibernate;
 import org.hibernate.criterion.CriteriaSpecification;
 import org.hibernate.criterion.DetachedCriteria;
 import org.hibernate.criterion.Junction;
@@ -19,6 +18,7 @@ import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.hibernate.criterion.Subqueries;
+import org.hibernate.type.StandardBasicTypes;
 import org.phoenixctms.ctsms.query.CategoryCriterion;
 import org.phoenixctms.ctsms.query.CriteriaUtil;
 import org.phoenixctms.ctsms.query.SubCriteriaMap;
@@ -112,7 +112,7 @@ public class VisitDaoImpl
 		// the unique name shown in the search: trial name - title
 		junction.add(Restrictions.sqlRestriction("lower(concat((select t.name from trial t where t.id = {alias}.trial_fk), ' - ', {alias}.title)) like ?",
 				MatchMode.ANYWHERE.toMatchString(nameInfix.toLowerCase()),
-				Hibernate.STRING));
+				StandardBasicTypes.STRING));
 	}
 
 	/**

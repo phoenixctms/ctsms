@@ -258,7 +258,7 @@ public abstract class $entity.daoBaseName
             final $entityCollectionType results = ($entityCollectionType) criteria.list();
             return results;
         }
-        catch (${hibernateUtils.basePackage}.HibernateException ex)
+        catch (RuntimeException ex)
         {
             throw super.convertHibernateAccessException(ex);
         }
@@ -281,7 +281,7 @@ public abstract class $entity.daoBaseName
             this.transformEntities(transform, results);
             return results;
         }
-        catch (${hibernateUtils.basePackage}.HibernateException ex)
+        catch (RuntimeException ex)
         {
             throw super.convertHibernateAccessException(ex);
         }
@@ -786,7 +786,7 @@ public abstract class $entity.daoBaseName
 #end
 #end
         }
-        catch (${hibernateUtils.basePackage}.HibernateException ex)
+        catch (RuntimeException ex)
         {
             throw super.convertHibernateAccessException(ex);
         }
@@ -872,7 +872,7 @@ public abstract class $entity.daoBaseName
             }
 #end
         }
-        catch (${hibernateUtils.basePackage}.HibernateException ex)
+        catch (RuntimeException ex)
         {
             throw super.convertHibernateAccessException(ex);
         }
@@ -1360,7 +1360,7 @@ public abstract class $entity.daoBaseName
             this.transformEntities(transform, results);
             return new $fullyQualifiedPagingResultName(results.toArray(new Object[results.size()]), propertySearch.getTotalCount());
         }
-        catch (${hibernateUtils.basePackage}.HibernateException ex)
+        catch (RuntimeException ex)
         {
             throw super.convertHibernateAccessException(ex);
         }
@@ -1387,7 +1387,7 @@ public abstract class $entity.daoBaseName
             this.transformEntities(transform, results);
             return results;
         }
-        catch (${hibernateUtils.basePackage}.HibernateException ex)
+        catch (RuntimeException ex)
         {
             throw super.convertHibernateAccessException(ex);
         }
@@ -1435,7 +1435,7 @@ public abstract class $entity.daoBaseName
             transformEntities(transform, results);
             return new ${fullyQualifiedPagingResultName}(results.toArray(new Object[results.size()]), totalCount);
         }
-        catch (${hibernateUtils.basePackage}.HibernateException ex)
+        catch (RuntimeException ex)
         {
             throw super.convertHibernateAccessException(ex);
         }
