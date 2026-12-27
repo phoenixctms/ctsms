@@ -63,7 +63,7 @@ final class FinderCallFormat {
 	}
 
 	private static String getEntityName(Object item) {
-		// the class of an entity, also of a proxy (ProbandImpl_$$_javassist_1):
+		// the class of an entity, also of a proxy (ProbandImpl$HibernateProxy$x):
 		String name = item != null ? item.getClass().getSimpleName() : "";
 		int i = name.indexOf("Impl");
 		return i > 0 ? name.substring(0, i) : null;
