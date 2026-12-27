@@ -41,11 +41,6 @@ public class $className
     }
 
     /**
-     * The bean factory reference instance.
-     */
-    private org.springframework.beans.factory.access.BeanFactoryReference beanFactoryReference;
-
-    /**
      * The bean factory reference location.
      */
     private String beanFactoryReferenceLocation;
@@ -76,7 +71,6 @@ public class $className
     {
         this.beanFactoryReferenceLocation = beanFactoryReferenceLocationIn;
         this.beanRefFactoryReferenceId = beanRefFactoryReferenceIdIn;
-        this.beanFactoryReference = null;
         // - initialize the context
         this.getContext();
     }
@@ -92,7 +86,6 @@ public class $className
     public synchronized void init(final String beanFactoryReferenceLocationIn)
     {
         this.beanFactoryReferenceLocation = beanFactoryReferenceLocationIn;
-        this.beanFactoryReference = null;
         // - initialize the context
         this.getContext();
     }
@@ -109,26 +102,19 @@ public class $className
 
     /**
      * Gets the Spring ApplicationContext.
-     * @return beanFactoryReference.getFactory()
+     * @return the application context, loaded with the first call
      */
     public synchronized org.springframework.context.ApplicationContext getContext()
     {
-        if (this.beanFactoryReference == null)
+        if (this.beanFactoryReferenceLocation == null)
         {
-            if (this.beanFactoryReferenceLocation == null)
-            {
-                this.beanFactoryReferenceLocation = this.DEFAULT_BEAN_REFERENCE_LOCATION;
-            }
-            if (this.beanRefFactoryReferenceId == null)
-            {
-                this.beanRefFactoryReferenceId = this.DEFAULT_BEAN_REFERENCE_ID;
-            }
-            org.springframework.beans.factory.access.BeanFactoryLocator beanFactoryLocator =
-                org.springframework.context.access.ContextSingletonBeanFactoryLocator.getInstance(
-                    this.beanFactoryReferenceLocation);
-            this.beanFactoryReference = beanFactoryLocator.useBeanFactory(this.beanRefFactoryReferenceId);
+            this.beanFactoryReferenceLocation = this.DEFAULT_BEAN_REFERENCE_LOCATION;
         }
-        return (org.springframework.context.ApplicationContext)this.beanFactoryReference.getFactory();
+        if (this.beanRefFactoryReferenceId == null)
+        {
+            this.beanRefFactoryReferenceId = this.DEFAULT_BEAN_REFERENCE_ID;
+        }
+        return ContextRegistry.getContext(this.beanFactoryReferenceLocation, this.beanRefFactoryReferenceId);
     }
 
     /**
@@ -136,11 +122,9 @@ public class $className
      */
     public synchronized void shutdown()
     {
-        ((org.springframework.context.support.AbstractApplicationContext)this.getContext()).close();
-        if (this.beanFactoryReference != null)
+        if (this.beanFactoryReferenceLocation != null)
         {
-            this.beanFactoryReference.release();
-            this.beanFactoryReference = null;
+            ContextRegistry.close(this.beanFactoryReferenceLocation);
         }
     }
 
