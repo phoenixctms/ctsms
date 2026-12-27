@@ -313,7 +313,9 @@
 								<h:panelGroup>
 									<p:selectBooleanCheckbox id="bulkAddSign"
 										disabled="#{!teamMemberBean.bulkAddAccess or !teamMemberBean.bulkAddEcrfEntry}"
-										value="#{teamMemberBean.bulkAddSign}" />
+										value="#{teamMemberBean.bulkAddSign}">
+										<p:ajax  />
+									</p:selectBooleanCheckbox>
 									<p:tooltip rendered="#{enableTooltips}" for="bulkAddSign">
 										<h:outputText value="#{triallabels.bulkadd_team_member_sign_tooltip}"
 											escape="false" />
@@ -326,7 +328,9 @@
 								<h:panelGroup>
 									<p:selectBooleanCheckbox id="bulkAddResolve"
 										disabled="#{!teamMemberBean.bulkAddAccess or !teamMemberBean.bulkAddEcrfEntry}"
-										value="#{teamMemberBean.bulkAddResolve}" />
+										value="#{teamMemberBean.bulkAddResolve}">
+										<p:ajax  />
+									</p:selectBooleanCheckbox>
 									<p:tooltip rendered="#{enableTooltips}" for="bulkAddResolve">
 										<h:outputText
 											value="#{triallabels.bulkadd_team_member_resolve_tooltip}"
@@ -340,7 +344,9 @@
 								<h:panelGroup>
 									<p:selectBooleanCheckbox id="bulkAddVerify"
 										disabled="#{!teamMemberBean.bulkAddAccess or !teamMemberBean.bulkAddEcrfEntry}"
-										value="#{teamMemberBean.bulkAddVerify}" />
+										value="#{teamMemberBean.bulkAddVerify}">
+										<p:ajax  />
+									</p:selectBooleanCheckbox>
 									<p:tooltip rendered="#{enableTooltips}" for="bulkAddVerify">
 										<h:outputText
 											value="#{triallabels.bulkadd_team_member_verify_tooltip}"
