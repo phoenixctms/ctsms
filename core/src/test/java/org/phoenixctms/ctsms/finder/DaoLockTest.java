@@ -98,8 +98,10 @@ public class DaoLockTest {
 
 	/**
 	 * Runs the call in a transaction, while a second connection holds the lock of the row.
+	 *
+	 * @return the call, which goes on as soon as the lock is free, if it waited for it
 	 */
-	private static void runWhileLocked(Call call, LockMode lockMode, String lockedFor, Consumer<Future<?>> check) throws Exception {
+	private static Future<?> runWhileLocked(Call call, LockMode lockMode, String lockedFor, Consumer<Future<?>> check) throws Exception {
 		CountryDao dao = FinderTestBase.getDao(CountryDao.class);
 		TransactionTemplate transaction = new TransactionTemplate(FinderTestBase.getBean(PlatformTransactionManager.class));
 		ExecutorService thread = Executors.newSingleThreadExecutor();
@@ -112,12 +114,9 @@ public class DaoLockTest {
 			}));
 			check.accept(result);
 			connection.rollback();
-			if (!result.isDone()) {
-				// goes on as soon as the lock is free:
-				result.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
-			}
+			return result;
 		} finally {
-			thread.shutdownNow();
+			thread.shutdown();
 		}
 	}
 
@@ -128,7 +127,7 @@ public class DaoLockTest {
 	@Test(dataProvider = "calls")
 	public void testWriteLockWaits(Call call) throws Exception {
 		// "for key share" is what the insert of a row with a foreign key to this one takes:
-		runWhileLocked(call, LockMode.PESSIMISTIC_WRITE, "key share", DaoLockTest::assertWaits);
+		runWhileLocked(call, LockMode.PESSIMISTIC_WRITE, "key share", DaoLockTest::assertWaits).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
 	}
 
 	@Test(dataProvider = "calls")
@@ -141,7 +140,7 @@ public class DaoLockTest {
 
 	@Test
 	public void testReadLock() throws Exception {
-		runWhileLocked(Call.LOCK, LockMode.PESSIMISTIC_READ, "update", DaoLockTest::assertWaits);
+		runWhileLocked(Call.LOCK, LockMode.PESSIMISTIC_READ, "update", DaoLockTest::assertWaits).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
 		// does not wait for another one:
 		runWhileLocked(Call.LOCK, LockMode.PESSIMISTIC_READ, "share", result -> {
 			try {
