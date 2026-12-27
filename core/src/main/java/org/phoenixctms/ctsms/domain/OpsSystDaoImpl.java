@@ -77,7 +77,7 @@ public class OpsSystDaoImpl
 
 	@Override
 	public void handleRemoveAllTxn(Set<OpsSyst> opsSysts) throws Exception {
-		Transaction transaction = this.getSession(true).beginTransaction();
+		Transaction transaction = this.getSession().beginTransaction();
 		try {
 			Iterator<OpsSyst> it = opsSysts.iterator();
 			while (it.hasNext()) {
@@ -92,7 +92,7 @@ public class OpsSystDaoImpl
 
 	@Override
 	public void handleRemoveTxn(Long opsSystId) throws Exception {
-		Transaction transaction = this.getSession(true).beginTransaction();
+		Transaction transaction = this.getSession().beginTransaction();
 		try {
 			removeOpsSyst(opsSystId);
 			transaction.commit();
@@ -104,7 +104,7 @@ public class OpsSystDaoImpl
 
 	@Override
 	public void handleRemoveTxn(OpsSyst opsSyst) throws Exception {
-		Transaction transaction = this.getSession(true).beginTransaction();
+		Transaction transaction = this.getSession().beginTransaction();
 		try {
 			removeOpsSyst(opsSyst.getId());
 			transaction.commit();
@@ -170,15 +170,15 @@ public class OpsSystDaoImpl
 
 	private void removeOpsSyst(Long opsSystId) {
 		OpsSyst opsSyst = get(opsSystId);
-		this.getHibernateTemplate().deleteAll(opsSyst.getCodes()); // constraint error if used by procedure
+		this.deleteEntities(opsSyst.getCodes()); // constraint error if used by procedure
 		opsSyst.getCodes().clear();
 		Iterator<OpsSystCategory> it = opsSyst.getCategories().iterator();
 		while (it.hasNext()) {
-			this.getHibernateTemplate().deleteAll(it.next().getModifiers());
+			this.deleteEntities(it.next().getModifiers());
 		}
-		this.getHibernateTemplate().deleteAll(opsSyst.getCategories());
-		this.getHibernateTemplate().deleteAll(opsSyst.getBlocks());
-		this.getHibernateTemplate().delete(opsSyst);
+		this.deleteEntities(opsSyst.getCategories());
+		this.deleteEntities(opsSyst.getBlocks());
+		this.deleteEntity(opsSyst);
 	}
 
 	private ArrayList<OpsSystBlockVO> toOpsSystBlockVOCollection(Collection<OpsSystBlock> blocks) {

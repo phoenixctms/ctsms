@@ -25,14 +25,6 @@ package $entity.packageName;
 #else
 #set ($entityCollectionType = "java.util.Collection")
 #end
-##check for spring version regarding the execute method to use
-#if($springVersion.compareTo("2.5") >= 0 || $springVersion.compareTo("3.0") >= 0)
-#set ($executeWithNativeSessionMethodname = "executeWithNativeSession")
-#set ($executeWithNativeSessionParameter = "")
-#else
-#set ($executeWithNativeSessionMethodname = "execute")
-#set ($executeWithNativeSessionParameter = ", true")
-#end
 ##
 ##
 #set($identifierTypeName="${entity.fullyQualifiedIdentifierTypeName}")
@@ -46,8 +38,6 @@ import org.phoenixctms.ctsms.VOCacheContext;
 import org.phoenixctms.ctsms.security.reencrypt.ReEncrypter;
 import org.hibernate.criterion.Order;
 import org.hibernate.LockMode;
-import org.springframework.orm.hibernate3.SessionHolder;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 /**
  * <p>
  * Base Spring DAO Class: is able to create, update, remove, load, and find
@@ -60,7 +50,7 @@ public abstract class $entity.daoBaseName
 #if ($daoInheritance)
     extends $entity.generalization.fullyQualifiedDaoImplementationName
 #else
-    extends ${hibernateUtils.springHibernatePackage}.support.HibernateDaoSupport
+    extends org.phoenixctms.ctsms.persistence.AbstractDao
 #end
     implements $entity.fullyQualifiedDaoName
 {
@@ -102,7 +92,7 @@ public abstract class $entity.daoBaseName
                 "${entity.name}.get - '$argument' can not be null");
         }
 #end
-        final Object entity = this.getHibernateTemplate().get(${entity.fullyQualifiedEntityImplementationName}.class, $argument, lockMode);
+        final Object entity = this.getEntity(${entity.fullyQualifiedEntityImplementationName}.class, $argument, lockMode);
         return transformEntity(transform, ($entity.fullyQualifiedName)entity);
     }
     /**
@@ -128,7 +118,7 @@ public abstract class $entity.daoBaseName
                 "${entity.name}.get - '$argument' can not be null");
         }
 #end
-        final Object entity = this.getHibernateTemplate().get(${entity.fullyQualifiedEntityImplementationName}.class, $argument);
+        final Object entity = this.getEntity(${entity.fullyQualifiedEntityImplementationName}.class, $argument, null);
         return transformEntity(transform, ($entity.fullyQualifiedName)entity);
     }
     /**
@@ -154,7 +144,7 @@ public abstract class $entity.daoBaseName
                 "${entity.name}.load - '$argument' can not be null");
         }
 #end
-        final Object entity = this.getHibernateTemplate().get(${entity.fullyQualifiedEntityImplementationName}.class, $argument, lockMode);
+        final Object entity = this.getEntity(${entity.fullyQualifiedEntityImplementationName}.class, $argument, lockMode);
         return transformEntity(transform, ($entity.fullyQualifiedName)entity);
     }
 
@@ -179,7 +169,7 @@ public abstract class $entity.daoBaseName
                 "${entity.name}.load - '$argument' can not be null");
         }
 #end
-        final Object entity = this.getHibernateTemplate().get(${entity.fullyQualifiedEntityImplementationName}.class, $argument);
+        final Object entity = this.getEntity(${entity.fullyQualifiedEntityImplementationName}.class, $argument, null);
         return transformEntity(transform, ($entity.fullyQualifiedName)entity);
     }
 
@@ -203,17 +193,17 @@ public abstract class $entity.daoBaseName
         if (cache != null) {
             cache.voMapEvict(${rootEntityType}.class, entity.getId());
         }
-    	this.getHibernateTemplate().evict(entity);
+    	this.evictEntity(entity);
     }
 
     public void lock($rootEntityType entity, final LockMode lockMode) {
-    	this.getHibernateTemplate().lock(entity, lockMode);
+    	this.lockEntity(entity, lockMode);
     }
     public void refresh($rootEntityType entity, final LockMode lockMode) {
-    	this.getHibernateTemplate().refresh(entity, lockMode);
+    	this.refreshEntity(entity, lockMode);
     }
     public void refresh($rootEntityType entity) {
-    	this.getHibernateTemplate().refresh(entity);
+    	this.refreshEntity(entity, null);
     }
 
     //protected net.sf.ehcache.CacheManager cacheManager;
@@ -258,7 +248,7 @@ public abstract class $entity.daoBaseName
     {
         try
         {
-            final ${hibernateUtils.basePackage}.Criteria criteria = this.getSession(false).createCriteria(${entity.fullyQualifiedEntityImplementationName}.class);
+            final ${hibernateUtils.basePackage}.Criteria criteria = this.getSession().createCriteria(${entity.fullyQualifiedEntityImplementationName}.class);
             if (pageNumber > 0 && pageSize > 0)
             {
                 criteria.setFirstResult(this.calculateFirstResult(pageNumber, pageSize));
@@ -281,7 +271,7 @@ public abstract class $entity.daoBaseName
     {
         try
         {
-            final ${hibernateUtils.basePackage}.Criteria criteria = this.getSession(false).createCriteria(${entity.fullyQualifiedEntityImplementationName}.class);
+            final ${hibernateUtils.basePackage}.Criteria criteria = this.getSession().createCriteria(${entity.fullyQualifiedEntityImplementationName}.class);
             if (pageNumber > 0 && pageSize > 0)
             {
                 criteria.setFirstResult(this.calculateFirstResult(pageNumber, pageSize));
@@ -333,7 +323,7 @@ public abstract class $entity.daoBaseName
             throw new IllegalArgumentException(
                 "${entity.name}.create - '$argumentName' can not be null");
         }
-        this.getHibernateTemplate().save($argumentName);
+        this.saveEntity($argumentName);
         return this.transformEntity(transform, $argumentName);
     }
 
@@ -348,11 +338,10 @@ public abstract class $entity.daoBaseName
                 "${entity.name}.create - '$argumentName' can not be null");
         }
 
-        this.getHibernateTemplate().save($argumentName);
-        this.getHibernateTemplate().flush();
-        this.getHibernateTemplate().refresh($argumentName, lockMode);
+        this.saveEntity($argumentName);
+        this.flushSession();
+        this.refreshEntity($argumentName, lockMode);
         return $argumentName;
-        //return ($entity.fullyQualifiedName)this.getHibernateTemplate().get(${entity.fullyQualifiedEntityImplementationName}.class, ${argumentName}.get$stringUtils.capitalise($identifierName)(), lockMode);
 
     }
 
@@ -378,26 +367,17 @@ public abstract class $entity.daoBaseName
             throw new IllegalArgumentException(
                 "${entity.name}.create - 'entities' can not be null");
         }
-        this.getHibernateTemplate().${executeWithNativeSessionMethodname}(
-            new ${hibernateUtils.springHibernatePackage}.HibernateCallback()
-            {
-                public Object doInHibernate(${hibernateUtils.basePackage}.Session session)
-                    throws ${hibernateUtils.basePackage}.HibernateException
-                {
 #if($enableTemplating)
-                    for ($entity.fullyQualifiedEntityName entity : entities)
-                    {
-                        create(transform, entity);
-                    }
+        for ($entity.fullyQualifiedEntityName entity : entities)
+        {
+            create(transform, entity);
+        }
 #else
-                    for (Object entity : entities)
-                    {
-                        create(transform, ($entity.fullyQualifiedEntityName)entity);
-                    }
+        for (Object entity : entities)
+        {
+            create(transform, ($entity.fullyQualifiedEntityName)entity);
+        }
 #end
-                    return null;
-                }
-            }${executeWithNativeSessionParameter});
         return entities;
     }
 
@@ -490,7 +470,7 @@ public abstract class $entity.daoBaseName
             throw new IllegalArgumentException(
                 "${entity.name}.update - '$argumentName' can not be null");
         }
-        this.getHibernateTemplate().update($argumentName);
+        this.updateEntity($argumentName);
         VOCacheContext cache = (VOCacheContext) getPrincipal();
         if (cache != null) {
             cache.voMapEvict(${entity.fullyQualifiedEntityName}.class, ${argumentName}.getId());
@@ -515,50 +495,18 @@ public abstract class $entity.daoBaseName
             throw new IllegalArgumentException(
                 "${entity.name}.update - 'entities' can not be null");
         }
-        this.getHibernateTemplate().${executeWithNativeSessionMethodname}(
-            new ${hibernateUtils.springHibernatePackage}.HibernateCallback()
-            {
-                public Object doInHibernate(${hibernateUtils.basePackage}.Session session)
-                    throws ${hibernateUtils.basePackage}.HibernateException
-                {
 #if($enableTemplating)
-                    for ($entity.fullyQualifiedEntityName entity : entities)
-                    {
-                        update(entity);
-                    }
-#else
-                    for (Object entity : entities)
-                    {
-                        update(($entity.fullyQualifiedEntityName)entity);
-                    }
-#end
-                    return null;
-                }
-            }${executeWithNativeSessionParameter});
-    }
-
-    public void commitAndResumeTransaction() {
-        //http://forum.spring.io/forum/spring-projects/data/70262-how-to-have-multiple-commits-within-a-spring-transaction-with-hibernate
-		org.hibernate.Session session = getSession();
-
-		org.hibernate.Transaction existingTransaction = session.getTransaction();
-
-		existingTransaction.commit();
-		//Assert.isTrue("Transaction should have been committed.", existingTransaction.wasCommitted());
-
-		// Cannot reuse existing Hibernate transaction, so start a new one.
-		org.hibernate.Transaction newTransaction = session.beginTransaction();
-
-		// Now need to update Spring transaction infrastructure with new Hibernate transaction.
-		// The logic for this is based on SessionFactoryUtils.doGetSession
-		SessionHolder sessionHolder = (SessionHolder) TransactionSynchronizationManager.getResource( getSessionFactory());
-		sessionHolder.setTransaction(newTransaction);
-		
-		VOCacheContext cache = (VOCacheContext) getPrincipal();
-		if (cache != null) {
-            cache.voMapClear();
+        for ($entity.fullyQualifiedEntityName entity : entities)
+        {
+            update(entity);
         }
-	}
+#else
+        for (Object entity : entities)
+        {
+            update(($entity.fullyQualifiedEntityName)entity);
+        }
+#end
+    }
 
     /**
      * {@inheritDoc}
@@ -570,7 +518,7 @@ public abstract class $entity.daoBaseName
             throw new IllegalArgumentException(
                 "${entity.name}.remove - '$argumentName' can not be null");
         }
-        this.getHibernateTemplate().delete($argumentName);
+        this.deleteEntity($argumentName);
         VOCacheContext cache = (VOCacheContext) getPrincipal();
         if (cache != null) {
             cache.voMapEvict(${entity.fullyQualifiedEntityName}.class, ${argumentName}.getId());
@@ -613,7 +561,7 @@ public abstract class $entity.daoBaseName
             throw new IllegalArgumentException(
                 "${entity.name}.remove - 'entities' can not be null");
         }
-        this.getHibernateTemplate().deleteAll(entities);
+        this.deleteEntities(entities);
     }
 ##
 ## With daoInheritance disabled, only generate the finder methods defined on this entity; do NOT
@@ -774,7 +722,7 @@ public abstract class $entity.daoBaseName
     {
         try
         {
-            ${hibernateUtils.basePackage}.Query queryObject = super.getSession(false).createQuery(queryString);
+            ${hibernateUtils.basePackage}.Query queryObject = super.getSession().createQuery(queryString);
 #foreach($argument in $finder.arguments)
 #set ($count = $velocityCount - 1)
 #set ($setParameterOperation = "setParameter")
@@ -864,7 +812,7 @@ public abstract class $entity.daoBaseName
 #set($criteriaArgumentName = $criteriaArgument.name)
         try
         {
-            ${springTypesPackage}.${criteriaSearchBaseName} criteriaSearch = new ${springTypesPackage}.${criteriaSearchBaseName}(super.getSession(false), ${entity.fullyQualifiedEntityImplementationName}.class);
+            ${springTypesPackage}.${criteriaSearchBaseName} criteriaSearch = new ${springTypesPackage}.${criteriaSearchBaseName}(super.getSession(), ${entity.fullyQualifiedEntityImplementationName}.class);
             criteriaSearch.getConfiguration().setFirstResult(${criteriaArgumentName}.getFirstResult());
             criteriaSearch.getConfiguration().setFetchSize(${criteriaArgumentName}.getFetchSize());
             criteriaSearch.getConfiguration().setMaximumResultSize(${criteriaArgumentName}.getMaximumResultSize());
@@ -1407,7 +1355,7 @@ public abstract class $entity.daoBaseName
             search.setPageNumber(pageNumber);
             search.setPageSize(pageSize);
             final $fullyQualifiedPropertySearchClassName propertySearch = new $fullyQualifiedPropertySearchClassName(
-                this.getSession(false), ${entity.fullyQualifiedEntityImplementationName}.class, search);
+                this.getSession(), ${entity.fullyQualifiedEntityImplementationName}.class, search);
             final java.util.List results = propertySearch.executeAsList();
             this.transformEntities(transform, results);
             return new $fullyQualifiedPagingResultName(results.toArray(new Object[results.size()]), propertySearch.getTotalCount());
@@ -1434,7 +1382,7 @@ public abstract class $entity.daoBaseName
         try
         {
             final $fullyQualifiedPropertySearchClassName propertySearch = new $fullyQualifiedPropertySearchClassName(
-                this.getSession(false), ${entity.fullyQualifiedEntityImplementationName}.class, search);
+                this.getSession(), ${entity.fullyQualifiedEntityImplementationName}.class, search);
             final#if($enableTemplating) java.util.Set<?>#else java.util.Set#end results = propertySearch.executeAsSet();
             this.transformEntities(transform, results);
             return results;
