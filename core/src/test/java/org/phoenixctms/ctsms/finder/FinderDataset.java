@@ -6,7 +6,6 @@ package org.phoenixctms.ctsms.finder;
 import java.io.Serializable;
 import java.nio.charset.StandardCharsets;
 import java.sql.Date;
-import java.sql.Time;
 import java.sql.Timestamp;
 
 import org.phoenixctms.ctsms.enumeration.CriterionRestriction;
@@ -549,7 +548,7 @@ final class FinderDataset {
 
 	private static void insertInquiries(FinderDatasetWriter db) throws Exception {
 		db.insert("input_field", FIELD_INTEGER, "field_type", "INTEGER", "name_l10n_key", "field integer", "boolean_preset", true, "min_selections", 1, "float_preset", 1.5,
-				"min_time", Time.valueOf("10:15:00"), "modified_user_fk", USER_A);
+				"modified_user_fk", USER_A);
 		db.insert("input_field", FIELD_TEXT, "field_type", "SINGLE_LINE_TEXT", "name_l10n_key", "field text", "modified_user_fk", USER_A);
 		insertInquiry(db, INQUIRY_1, TRIAL_1, FIELD_INTEGER, "category 2", true, true);
 		insertInquiry(db, 602, TRIAL_1, FIELD_TEXT, "category 1", true, false);
@@ -1466,8 +1465,7 @@ final class FinderDataset {
 		insertInquiryValue(db, 7031, INQUIRY_WEIGHT, PROBAND_ANNA, null, "float_value", 70.5, "unit_fk", UNIT_KILOGRAM);
 		insertInquiryValue(db, 7032, INQUIRY_SMOKER, PROBAND_ANNA, null);
 		insertInquiryValue(db, 7033, INQUIRY_NUTRITION, PROBAND_ANNA, null, "string_value", "no salt", "truncated_string_value", "no salt");
-		insertInquiryValue(db, 7034, INQUIRY_NUTRITION, PROBAND_CARL, null, "string_value", "No sugar", "truncated_string_value", "No sugar", "time_value",
-				Time.valueOf("14:45:00"));
+		insertInquiryValue(db, 7034, INQUIRY_NUTRITION, PROBAND_CARL, null, "string_value", "No sugar", "truncated_string_value", "No sugar");
 		insertInquiryValue(db, 7035, INQUIRY_NUTRITION, PROBAND_BERTA, null, "string_value", "no salt", "truncated_string_value", "no salt");
 		insertInquiryValue(db, 7036, INQUIRY_WEIGHT, PROBAND_CARL, null, "float_value", 80.0, "unit_fk", 7062);
 		insertInquiryValue(db, 7037, INQUIRY_SMOKER_VISIT, PROBAND_ANNA, VISIT_TRIAL_2);
