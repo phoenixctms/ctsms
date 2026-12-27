@@ -165,7 +165,8 @@ public class UpgradeProbe implements PostInsertEventListener, PostUpdateEventLis
 	}
 
 	private static void collection(String op, AbstractCollectionEvent event) {
-		String role = event.getCollection().getRole(); // null after a remove
+		// no collection or no role after a remove
+		String role = event.getCollection() == null ? null : event.getCollection().getRole();
 		sql(op, event.getSession(), role != null ? role : String.valueOf(event.getAffectedOwnerEntityName()) + ".?");
 	}
 
