@@ -77,6 +77,8 @@ public class DaoLockTest {
 
 	@BeforeMethod
 	public void createRow() throws Exception {
+		// loads the dataset first, which removes other rows:
+		FinderTestBase.getDao(CountryDao.class);
 		execute("insert into country (id, country_name, country_code) values (" + ID + ", 'lock test', 'lock test')");
 	}
 

@@ -66,6 +66,8 @@ public class LazyPropertyTest {
 
 	@BeforeMethod
 	public void createRows() throws Exception {
+		// loads the dataset first, which removes other rows:
+		FinderTestBase.getDao(InputFieldDao.class);
 		// the values the table wants, like in the rows of the dataset
 		execute("insert into input_field select (jsonb_populate_record(f, jsonb_build_object('id', ?::bigint, 'name_l10n_key', ?::text))).* from input_field f where id = ?", ID, NAME,
 				FinderDataset.FIELD_TEXT);
