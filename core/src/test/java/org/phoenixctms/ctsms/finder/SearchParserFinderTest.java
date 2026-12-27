@@ -286,6 +286,8 @@ public class SearchParserFinderTest extends SearchTestBase {
 		read(DBModule.PROBAND_DB, "[{\"property\": \"proband.person\", \"restriction\": \"EQ\", \"booleanValue\": \"FALSE\"}, "
 				+ "{\"property\": \"proband.person\", \"restriction\": \"EQ\", \"value\": true}]");
 		read(DBModule.PROBAND_DB, "[{\"property\": \"proband.person\", \"restriction\": \"EQ\", \"booleanValue\": \"yes\"}]");
+		read(DBModule.PROBAND_DB, "[{\"property\": \"proband.person\", \"restriction\": \"EQ\", \"booleanValue\": [\"yes\"]}]");
+		read(DBModule.PROBAND_DB, "[{\"property\": \"proband.person\", \"restriction\": \"EQ\", \"value\": {\"booleanValue\": true}}]");
 		read(DBModule.TRIAL_DB, "{\"propertyId\": 1, \"restrictionId\": 722}");
 		read(DBModule.TRIAL_DB, "{\"other\": 1}");
 		read(DBModule.TRIAL_DB, "[1]");

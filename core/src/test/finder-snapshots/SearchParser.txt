@@ -256,6 +256,12 @@ value: ('property 702 EQ', 'property 702 EQ true')
 == readJson: [{"property": "proband.person", "restriction": "EQ", "booleanValue": "yes"}]
 value: ('error', 'criterion_text_invalid_value')
 
+== readJson: [{"property": "proband.person", "restriction": "EQ", "booleanValue": ["yes"]}]
+value: ('error', 'criterion_text_invalid_value')
+
+== readJson: [{"property": "proband.person", "restriction": "EQ", "value": {"booleanValue": true}}]
+value: ('error', 'criterion_text_invalid_value')
+
 == readJson: {"propertyId": 1, "restrictionId": 722}
 value: ('error', 'criterion_text_unknown_property')
 

@@ -991,12 +991,14 @@ final class CriterionText {
 		String field = valueField(type);
 		if (!object.has(field) || object.get(field).isJsonNull()) {
 			if (object.has("value") && !object.get("value").isJsonNull()) {
+				checkJsonBoolean(property, object.get("value"));
 				// like a value in an expression: an entity by id, name or name key
 				setStringValue(criterion, property, jsonString(object.get("value")), catalog);
 			}
 			return;
 		}
 		JsonElement element = object.get(field);
+		checkJsonBoolean(property, element);
 		try {
 			switch (type) {
 				case BOOLEAN:
@@ -1034,6 +1036,17 @@ final class CriterionText {
 		}
 	}
 
+	// a list or an object has no text, and a yes/no value without a text is false
+	private static void checkJsonBoolean(CriterionProperty property, JsonElement element) throws ServiceException {
+		if (isBoolean(property.getValueType()) && !element.isJsonPrimitive()) {
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_INVALID_VALUE, propertyLabel(property), valueArgument(property, element.toString()));
+		}
+	}
+
+	private static boolean isBoolean(CriterionValueType type) {
+		return CriterionValueType.BOOLEAN.equals(type) || CriterionValueType.BOOLEAN_HASH.equals(type);
+	}
+
 	private static void setStringValue(CriterionInVO criterion, CriterionProperty property, String value, Catalog catalog) throws ServiceException {
 		if (CommonUtil.isEmptyString(value)) {
 			return;
@@ -1066,8 +1079,7 @@ final class CriterionText {
 		if (setIsoDateValue(criterion, type, trimmed)) {
 			return;
 		}
-		if ((CriterionValueType.BOOLEAN.equals(type) || CriterionValueType.BOOLEAN_HASH.equals(type))
-				&& !Boolean.TRUE.toString().equalsIgnoreCase(trimmed) && !Boolean.FALSE.toString().equalsIgnoreCase(trimmed)) {
+		if (isBoolean(type) && !Boolean.TRUE.toString().equalsIgnoreCase(trimmed) && !Boolean.FALSE.toString().equalsIgnoreCase(trimmed)) {
 			// any other text would be read as false:
 			throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_INVALID_VALUE, propertyLabel(property), valueArgument(property, trimmed));
 		}
