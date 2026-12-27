@@ -62,6 +62,13 @@ public final class FinderDatabase {
 		}
 	}
 
+	/**
+	 * A connection of its own, which sees only what is committed.
+	 */
+	static Connection openConnection() throws SQLException {
+		return DriverManager.getConnection(URL, USERNAME, PASSWORD);
+	}
+
 	public void destroy() throws SQLException {
 		if (lockConnection != null) {
 			lockConnection.close();

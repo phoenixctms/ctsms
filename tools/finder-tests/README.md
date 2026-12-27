@@ -80,3 +80,8 @@ left out, they are the same all the time. `SearchParserFinderTest` records resul
 
 The criterion properties are in `core/src/test/resources/finder-criterion-properties.csv`, a copy of the columns needed of `criterion_property_definitions.csv` of the master data, with some at
 its end for what no property there uses. After a change of the master data, copy the new lines to the end of the file: the ids are given by the order of the lines.
+
+## Sessions and transactions
+
+`DaoSessionTest` runs with them, because it needs the database, but has no snapshot: when the DAOs open, flush and close a Hibernate session with and without a transaction, what
+`commitAndResumeTransaction` keeps, and the classes of the exceptions. It uses Spring and removes the rows it writes.
