@@ -3,6 +3,7 @@
 //
 package org.phoenixctms.ctsms.finder;
 
+import java.sql.BatchUpdateException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -263,6 +264,15 @@ public class DaoSessionTest {
 			code.setAsp(Asp.Factory.newInstance());
 			FinderTestBase.getDao(AspAtcCodeDao.class).create(code, LockMode.NONE);
 		});
+		Assert.assertEquals(count("country", "country_code = '" + CODE + "'"), 0);
+	}
+
+	@Test
+	public void testBatches() throws Exception {
+		DataIntegrityViolationException exception = Assert.expectThrows(DataIntegrityViolationException.class,
+				() -> getCountryDao().create(Arrays.asList(newCountry("a"), newCountry("x".repeat(1025)))));
+		// only a JDBC batch throws it (hibernate.jdbc.batch_size):
+		Assert.assertTrue(exception.contains(BatchUpdateException.class));
 		Assert.assertEquals(count("country", "country_code = '" + CODE + "'"), 0);
 	}
 
