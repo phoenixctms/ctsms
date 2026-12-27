@@ -313,7 +313,9 @@
 								<h:panelGroup>
 									<p:selectBooleanCheckbox id="bulkAddSign"
 										disabled="#{!teamMemberBean.bulkAddAccess or !teamMemberBean.bulkAddEcrfEntry}"
-										value="#{teamMemberBean.bulkAddSign}" />
+										value="#{teamMemberBean.bulkAddSign}">
+										<p:ajax  />
+									</p:selectBooleanCheckbox>
 									<p:tooltip rendered="#{enableTooltips}" for="bulkAddSign">
 										<h:outputText value="#{triallabels.bulkadd_team_member_sign_tooltip}"
 											escape="false" />
@@ -326,7 +328,9 @@
 								<h:panelGroup>
 									<p:selectBooleanCheckbox id="bulkAddResolve"
 										disabled="#{!teamMemberBean.bulkAddAccess or !teamMemberBean.bulkAddEcrfEntry}"
-										value="#{teamMemberBean.bulkAddResolve}" />
+										value="#{teamMemberBean.bulkAddResolve}">
+										<p:ajax  />
+									</p:selectBooleanCheckbox>
 									<p:tooltip rendered="#{enableTooltips}" for="bulkAddResolve">
 										<h:outputText
 											value="#{triallabels.bulkadd_team_member_resolve_tooltip}"
@@ -340,7 +344,9 @@
 								<h:panelGroup>
 									<p:selectBooleanCheckbox id="bulkAddVerify"
 										disabled="#{!teamMemberBean.bulkAddAccess or !teamMemberBean.bulkAddEcrfEntry}"
-										value="#{teamMemberBean.bulkAddVerify}" />
+										value="#{teamMemberBean.bulkAddVerify}">
+										<p:ajax  />
+									</p:selectBooleanCheckbox>
 									<p:tooltip rendered="#{enableTooltips}" for="bulkAddVerify">
 										<h:outputText
 											value="#{triallabels.bulkadd_team_member_verify_tooltip}"
@@ -387,7 +393,7 @@
 							<p:toolbar>
 								<p:toolbarGroup align="right">
 									<p:commandButton
-										process="@this,bulkAddTeamMemberRole,bulkAddAccess,bulkAddEcrfEntry,bulkAddEcrfDesign"
+										process="@this,bulkAddTeamMemberRole,bulkAddAccess,bulkAddEcrfEntry,bulkAddEcrfDesign,bulkAddSign,bulkAddResolve,bulkAddVerify"
 										id="bulkAdd" value="#{labels.add_button_label}"
 										actionListener="#{teamMemberBean.addBulk}"
 										oncomplete="handleUpdateTrialTabTitles(xhr, status, args)"
@@ -619,7 +625,7 @@
 									</p:tooltip>
 								</h:panelGroup>
 								<p:message for="notifyEcrfReviewStatus" />
-								<h:outputLabel for="notifyEcrfVerfifiedStatus"
+								<h:outputLabel for="notifyEcrfVerifiedStatus"
 									value="#{triallabels.team_member_notify_ecrf_verified_status_label}" />
 								<h:panelGroup>
 									<p:selectBooleanCheckbox id="notifyEcrfVerifiedStatus"
