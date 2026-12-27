@@ -112,26 +112,6 @@
 						</c:if>
 					</p:tab>
 					<p:tab
-						id="departmentassociations"
-						rendered="#{sessionScopeBean.departmentVisibleTabSet.contains('departmentassociations')}"
-						disabled="#{!departmentBean.created}"
-						titleStyleClass="ctsms-tabtitle"
-						title="#{messages.department_associations_tab_label}">
-						<c:if test="#{applicationScopeBean.isTabBuilt('departmentassociations')}">
-							<ui:include src="/META-INF/includes/department/departmentAssociation.xhtml" />
-						</c:if>
-					</p:tab>
-					<p:tab
-						id="departmentfiles"
-						rendered="#{sessionScopeBean.departmentVisibleTabSet.contains('departmentfiles')}"
-						disabled="#{!departmentBean.created}"
-						titleStyleClass="#{departmentBean.isTabEmphasized(applicationScopeBean.jsValue('AJAX_DEPARTMENT_FILE_COUNT')) ? 'ctsms-tabtitle-emphasized' : 'ctsms-tabtitle'}"
-						title="#{departmentBean.getTabTitle(applicationScopeBean.jsValue('AJAX_DEPARTMENT_FILE_COUNT'))}">
-						<c:if test="#{applicationScopeBean.isTabBuilt('departmentfiles')}">
-							<ui:include src="/META-INF/includes/department/departmentFile.xhtml" />
-						</c:if>
-					</p:tab>
-					<p:tab
 						id="departmentsettings"
 						rendered="#{sessionScopeBean.departmentVisibleTabSet.contains('departmentsettings')}"
 						disabled="#{!departmentBean.created}"
@@ -142,6 +122,16 @@
 						</c:if>
 					</p:tab>
 					<p:tab
+						id="departmentassociations"
+						rendered="#{sessionScopeBean.departmentVisibleTabSet.contains('departmentassociations')}"
+						disabled="#{!departmentBean.created}"
+						titleStyleClass="ctsms-tabtitle"
+						title="#{messages.department_associations_tab_label}">
+						<c:if test="#{applicationScopeBean.isTabBuilt('departmentassociations')}">
+							<ui:include src="/META-INF/includes/department/departmentAssociation.xhtml" />
+						</c:if>
+					</p:tab>
+					<p:tab
 						id="departmentjobs"
 						rendered="#{sessionScopeBean.departmentVisibleTabSet.contains('departmentjobs')}"
 						disabled="#{!departmentBean.created}"
@@ -149,6 +139,16 @@
 						title="#{departmentBean.getTabTitle(applicationScopeBean.jsValue('AJAX_DEPARTMENT_JOB_COUNT'))}">
 						<c:if test="#{applicationScopeBean.isTabBuilt('departmentjobs')}">
 							<ui:include src="/META-INF/includes/department/departmentJob.xhtml" />
+						</c:if>
+					</p:tab>
+					<p:tab
+						id="departmentfiles"
+						rendered="#{sessionScopeBean.departmentVisibleTabSet.contains('departmentfiles')}"
+						disabled="#{!departmentBean.created}"
+						titleStyleClass="#{departmentBean.isTabEmphasized(applicationScopeBean.jsValue('AJAX_DEPARTMENT_FILE_COUNT')) ? 'ctsms-tabtitle-emphasized' : 'ctsms-tabtitle'}"
+						title="#{departmentBean.getTabTitle(applicationScopeBean.jsValue('AJAX_DEPARTMENT_FILE_COUNT'))}">
+						<c:if test="#{applicationScopeBean.isTabBuilt('departmentfiles')}">
+							<ui:include src="/META-INF/includes/department/departmentFile.xhtml" />
 						</c:if>
 					</p:tab>
 					<p:tab
