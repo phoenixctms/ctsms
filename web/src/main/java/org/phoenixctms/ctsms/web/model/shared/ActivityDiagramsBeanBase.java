@@ -32,7 +32,7 @@ import org.phoenixctms.ctsms.web.util.WebUtil;
 import com.google.gson.Gson;
 
 /**
- * The activity diagrams (journal entries and logins per hour, entries per module) of the users of a site, of all sites, or of a single user.
+ * The activity diagrams (journal entries and logins per hour, entries per module) of the users of a site, or of a single user.
  * No string concatenation and lambdas (invokedynamic), see JsfAnnotationScanCheck.
  */
 public abstract class ActivityDiagramsBeanBase extends ManagedBeanBase {
@@ -135,7 +135,7 @@ public abstract class ActivityDiagramsBeanBase extends ManagedBeanBase {
 	}
 
 	/**
-	 * The user may not see the site (or all sites).
+	 * The user may not see the site.
 	 */
 	public boolean isDenied() {
 		return denied;

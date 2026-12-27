@@ -74,8 +74,7 @@ public enum Urls {
 	ECRF_PROGRESS_OVERVIEW("/trial/ecrfProgressOverview.jsf"),
 	ECRF_SIGN_OVERVIEW("/trial/ecrfSignOverview.jsf"),
 	DUTY_ROSTER_SCHEDULE("/trial/dutyRosterSchedule.jsf"),
-	RANDOMIZATION_CODE_OVERVIEW("/trial/randomizationCodeOverview.jsf"),
-	ACTIVITY_OVERVIEW("/user/activityOverview.jsf");
+	RANDOMIZATION_CODE_OVERVIEW("/trial/randomizationCodeOverview.jsf");
 
 	private static Urls fromValue(String viewId) {
 		if (viewId != null) {
