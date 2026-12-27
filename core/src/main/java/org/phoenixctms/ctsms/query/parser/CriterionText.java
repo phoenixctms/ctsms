@@ -1066,6 +1066,11 @@ final class CriterionText {
 		if (setIsoDateValue(criterion, type, trimmed)) {
 			return;
 		}
+		if ((CriterionValueType.BOOLEAN.equals(type) || CriterionValueType.BOOLEAN_HASH.equals(type))
+				&& !Boolean.TRUE.toString().equalsIgnoreCase(trimmed) && !Boolean.FALSE.toString().equalsIgnoreCase(trimmed)) {
+			// any other text would be read as false:
+			throw L10nUtil.initServiceException(ServiceExceptionCodes.CRITERION_TEXT_INVALID_VALUE, propertyLabel(property), valueArgument(property, trimmed));
+		}
 		try {
 			CommonUtil.setCriterionValueFromString(criterion, type, trimmed, catalog.userDateFormat, catalog.userDecimalSeparator);
 		} catch (RuntimeException first) {
