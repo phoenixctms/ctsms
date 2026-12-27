@@ -1,0 +1,40 @@
+Benvolgut/Benvolguda $staff_firstname,
+
+aquesta és una notificació de l'esdeveniment següent:
+
+   $type
+
+   • Assaig:                  $dutyrosterturn_trial_name
+   • Torn des de:             $dutyrosterturn_start
+   • Torn fins a:             $dutyrosterturn_stop
+
+   • Calendari:               $dutyrosterturn_calendar
+   • Títol del torn:          $dutyrosterturn_title
+   • Visita:                  $dutyrosterturn_visitscheduleitem_name
+
+   • Nou membre del personal: $dutyrosterturn_staff_name
+#if($notification.dutyRosterTurn.selfAllocatable)
+   • Autoassignació possible.
+#else
+   • Sense autoassignació.
+#end
+
+   • Modificat:               #if($notification.dutyRosterTurn.modifiedUser.identity)$dutyrosterturn_modifieduser_identity_name#{else}$dutyrosterturn_modifieduser_name#end
+
+
+Comentari del torn:
+
+$dutyrosterturn_comment
+
+Les assignacions de torns són obligatòries i poden canviar fins que es fixin definitivament. Podeu veure el resum actualitzat a la pàgina següent:
+
+   $http_base_url/trial/dutyRosterSchedule.jsf
+
+Gràcies!
+
+Aquest és un correu electrònic generat pel sistema el $generated_on; és possible que ja no estigui actualitzat. No hi respongueu.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instància: $instance_name
