@@ -1047,63 +1047,73 @@ sql, executed 1x:
   -- 1105
 
 == filterTimes: timestamp, day
-count: 0
-in this order: 
-row count: 0
-sql, executed 1x:
-  select count(*)
-  from (select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.MODIFIED_TIMESTAMP>=? and probandimp0_.MODIFIED_TIMESTAMP<=?)
-  -- 2026-01-03 00:00:00.000, 2026-01-03 00:00:00.000
-sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.MODIFIED_TIMESTAMP>=? and probandimp0_.MODIFIED_TIMESTAMP<=?
-  order by ID asc
-  -- 2026-01-03 00:00:00.000, 2026-01-03 00:00:00.000
-
-== filterTimes: timestamp, minute
-count: 0
-in this order: 
-row count: 0
-sql, executed 1x:
-  select count(*)
-  from (select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.MODIFIED_TIMESTAMP>=? and probandimp0_.MODIFIED_TIMESTAMP<=?)
-  -- 2026-01-03 00:00:00.000, 2026-01-03 00:00:00.000
-sql, executed 1x:
-  select distinct probandimp0_.{18 columns}
-  from PROBAND probandimp0_
-  where probandimp0_.MODIFIED_TIMESTAMP>=? and probandimp0_.MODIFIED_TIMESTAMP<=?
-  order by ID asc
-  -- 2026-01-03 00:00:00.000, 2026-01-03 00:00:00.000
-
-== filterTimes: time
-error: ParseException
-
-== filterTimes: timestamp in a time zone, 2026-01-03
 count: 1
-Proband in this order: 1002
+Proband in this order: 1003
 row count: 1
 sql, executed 1x:
   select count(*)
   from (select distinct probandimp0_.{18 columns}
   from PROBAND probandimp0_
   where probandimp0_.MODIFIED_TIMESTAMP>=? and probandimp0_.MODIFIED_TIMESTAMP<=?)
-  -- 2026-01-02 00:00:00.000, 2026-01-03 00:00:00.000
+  -- 2026-01-03 00:00:00.000, 2026-01-03 23:59:59.999
 sql, executed 1x:
   select distinct probandimp0_.{18 columns}
   from PROBAND probandimp0_
   where probandimp0_.MODIFIED_TIMESTAMP>=? and probandimp0_.MODIFIED_TIMESTAMP<=?
   order by ID asc
-  -- 2026-01-02 00:00:00.000, 2026-01-03 00:00:00.000
+  -- 2026-01-03 00:00:00.000, 2026-01-03 23:59:59.999
 sql, executed 1x:
   select probandcon0_.{45 columns}
   from PROBAND_CONTACT_PARTICULARS probandcon0_
   where probandcon0_.ID=?
-  -- 1102
+  -- 1103
+
+== filterTimes: timestamp, minute
+count: 1
+Proband in this order: 1003
+row count: 1
+sql, executed 1x:
+  select count(*)
+  from (select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where probandimp0_.MODIFIED_TIMESTAMP>=? and probandimp0_.MODIFIED_TIMESTAMP<=?)
+  -- 2026-01-03 08:00:00.000, 2026-01-03 09:00:00.000
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where probandimp0_.MODIFIED_TIMESTAMP>=? and probandimp0_.MODIFIED_TIMESTAMP<=?
+  order by ID asc
+  -- 2026-01-03 08:00:00.000, 2026-01-03 09:00:00.000
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1103
+
+== filterTimes: time
+error: ParseException
+
+== filterTimes: timestamp in a time zone, 2026-01-03
+count: 1
+Proband in this order: 1003
+row count: 1
+sql, executed 1x:
+  select count(*)
+  from (select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where probandimp0_.MODIFIED_TIMESTAMP>=? and probandimp0_.MODIFIED_TIMESTAMP<=?)
+  -- 2026-01-02 23:00:00.000, 2026-01-03 22:59:59.999
+sql, executed 1x:
+  select distinct probandimp0_.{18 columns}
+  from PROBAND probandimp0_
+  where probandimp0_.MODIFIED_TIMESTAMP>=? and probandimp0_.MODIFIED_TIMESTAMP<=?
+  order by ID asc
+  -- 2026-01-02 23:00:00.000, 2026-01-03 22:59:59.999
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1103
 
 == filterTimes: date in a time zone, 2026-01-03
 count: 0
@@ -1123,21 +1133,26 @@ sql, executed 1x:
   -- 2026-01-03
 
 == filterTimes: timestamp in a time zone, 2026-01-03 08:00
-count: 0
-in this order: 
-row count: 0
+count: 1
+Proband in this order: 1003
+row count: 1
 sql, executed 1x:
   select count(*)
   from (select distinct probandimp0_.{18 columns}
   from PROBAND probandimp0_
   where probandimp0_.MODIFIED_TIMESTAMP>=? and probandimp0_.MODIFIED_TIMESTAMP<=?)
-  -- 2026-01-03 00:00:00.000, 2026-01-03 00:00:00.000
+  -- 2026-01-03 07:00:00.000, 2026-01-03 08:00:00.000
 sql, executed 1x:
   select distinct probandimp0_.{18 columns}
   from PROBAND probandimp0_
   where probandimp0_.MODIFIED_TIMESTAMP>=? and probandimp0_.MODIFIED_TIMESTAMP<=?
   order by ID asc
-  -- 2026-01-03 00:00:00.000, 2026-01-03 00:00:00.000
+  -- 2026-01-03 07:00:00.000, 2026-01-03 08:00:00.000
+sql, executed 1x:
+  select probandcon0_.{45 columns}
+  from PROBAND_CONTACT_PARTICULARS probandcon0_
+  where probandcon0_.ID=?
+  -- 1103
 
 == filterTimes: date in a time zone, 2026-01-03 08:00
 count: 0
