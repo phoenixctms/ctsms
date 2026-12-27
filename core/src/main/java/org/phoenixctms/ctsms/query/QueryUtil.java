@@ -13,6 +13,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TimeZone;
 import java.util.regex.Matcher;
@@ -21,10 +22,13 @@ import java.util.regex.Pattern;
 import org.hibernate.Query;
 import org.hibernate.SQLQuery;
 import org.hibernate.SessionFactory;
+import org.hibernate.cfg.Configuration;
 import org.hibernate.engine.SessionFactoryImplementor;
 import org.hibernate.hql.QueryTranslator;
 import org.hibernate.hql.QueryTranslatorFactory;
 import org.hibernate.hql.ast.ASTQueryTranslatorFactory;
+import org.hibernate.mapping.Column;
+import org.hibernate.mapping.PersistentClass;
 import org.hibernate.metadata.ClassMetadata;
 import org.hibernate.persister.entity.AbstractEntityPersister;
 import org.phoenixctms.ctsms.compare.JoinComparator;
@@ -86,6 +90,7 @@ import org.phoenixctms.ctsms.util.date.DateCalc;
 import org.phoenixctms.ctsms.vo.CriteriaInstantVO;
 import org.phoenixctms.ctsms.vo.CriterionInstantVO;
 import org.phoenixctms.ctsms.vo.PSFVO;
+import org.springframework.orm.hibernate3.LocalSessionFactoryBean;
 
 public final class QueryUtil {
 
@@ -716,6 +721,27 @@ public final class QueryUtil {
 			}
 			hqlWhereClause.append(")");
 		}
+	}
+
+	/**
+	 * The type of a property to filter by: java.sql.Time for a time of day. The entities have java.util.Date for dates and times, and so has the Hibernate type, only the
+	 * column of the mapping tells them apart.
+	 */
+	private static Class getFilterPropertyClass(Class entityClass, String rootEntityName, AssociationPath path, HashMap<String, Class> propertyClassMap) {
+		Class propertyClass = propertyClassMap.get(path.getFullQualifiedPropertyName());
+		if (!Date.class.equals(propertyClass)) {
+			return propertyClass;
+		}
+		boolean root = path.getPathDepth() == 1 && rootEntityName.equals(path.getPathElement(0));
+		Class ownerClass = root ? entityClass : propertyClassMap.get(path.getPathString());
+		Configuration configuration = CoreUtil.getApplicationContext().getBean("&sessionFactory", LocalSessionFactoryBean.class).getConfiguration();
+		PersistentClass owner = configuration.getClassMapping(ownerClass.getName());
+		if (owner == null) {
+			// the type of an association is the entity, mapped is its implementation:
+			owner = configuration.getClassMapping(ownerClass.getName() + "Impl");
+		}
+		Column column = (Column) owner.getProperty(path.getPropertyName()).getColumnIterator().next();
+		return column.getSqlType().toUpperCase(Locale.ROOT).startsWith("TIME ") ? Time.class : propertyClass;
 	}
 
 	private static void applyFilter(StringBuilder hqlWhereClause, ArrayList<QueryParameterValue> queryValues, String propertyName, Class propertyClass, String value,
@@ -1799,7 +1825,7 @@ public final class QueryUtil {
 					} else {
 						hqlWhereClause.append(" and ");
 					}
-					applyFilter(hqlWhereClause, queryValues, filterField, propertyClassMap.get(filterFieldAssociationPath.getFullQualifiedPropertyName()),
+					applyFilter(hqlWhereClause, queryValues, filterField, getFilterPropertyClass(entityClass, entityName, filterFieldAssociationPath, propertyClassMap),
 							getSearchHashColumn(entityClass, entityName, filterFieldAssociationPath, propertyClassMap), filter.getValue(),
 							altFilterRef.orPropertyName, altFilterRef.orPropertyClass, psf.getFilterTimeZone(), altOrHqlWhereClause, altOrQueryValues);
 					if (!filterIt.hasNext()) {
