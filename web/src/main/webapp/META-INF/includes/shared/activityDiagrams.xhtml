@@ -8,38 +8,15 @@
 	<title>activity diagrams</title>
 </h:head>
 <h:body>
-	<!-- parameters: activityBean (ActivityDiagramsBeanBase), showDepartmentFilter. The page has to load d3 and activityDiagrams.js -->
+	<!-- parameter: activityBean (ActivityDiagramsBeanBase). The page has to load d3 and activityDiagrams.js -->
 	<ui:composition>
 		<h:panelGrid columns="1" cellpadding="0"
 			styleClass="ctsms-content-panelgrid">
 			<p:panel>
 				<h:panelGrid columns="2" styleClass="ctsms-content-panelgrid" cellpadding="0"
 					columnClasses=",ctsms-activity-refresh-column">
-					<h:panelGrid columns="#{showDepartmentFilter ? 9 : 6}" cellpadding="2"
-						columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-input-column,ctsms-label-for-column,ctsms-input-column,ctsms-input-column,ctsms-label-for-column,ctsms-input-column,ctsms-input-column">
-						<h:outputLabel for="activity_department" value="#{labels.activity_department_label}"
-							rendered="#{showDepartmentFilter}" />
-						<h:panelGroup rendered="#{showDepartmentFilter}">
-							<p:selectOneMenu id="activity_department"
-								value="#{activityBean.departmentId}"
-								required="false"
-								label="#{labels.activity_department}"
-								styleClass="ctsms-control">
-								<f:converter converterId="ctsms.ID" />
-								<f:selectItem itemLabel="#{labels.no_selection_label}"
-									itemValue="#{applicationScopeBean.noSelectionValue}" />
-								<f:selectItems value="#{activityBean.departments}"
-									var="selectItem" itemLabel="#{selectItem.label}"
-									itemValue="#{selectItem.value}" />
-								<p:ajax process="@this"
-									listener="#{activityBean.handleFilterChange}"
-									update="activity_diagrams" />
-							</p:selectOneMenu>
-							<p:tooltip rendered="#{enableTooltips}" for="activity_department">
-								<h:outputText value="#{labels.activity_department_tooltip}" escape="false" />
-							</p:tooltip>
-						</h:panelGroup>
-						<p:message for="activity_department" rendered="#{showDepartmentFilter}" />
+					<h:panelGrid columns="6" cellpadding="2"
+						columnClasses="ctsms-label-for-column,ctsms-input-column,ctsms-input-column,ctsms-label-for-column,ctsms-input-column,ctsms-input-column">
 						<h:outputLabel for="activity_from" value="#{labels.activity_from_label}" />
 						<h:panelGroup>
 							<p:calendar id="activity_from"

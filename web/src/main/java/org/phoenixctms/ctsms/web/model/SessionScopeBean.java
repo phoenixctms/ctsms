@@ -2377,8 +2377,7 @@ public class SessionScopeBean implements FilterItemsStore {
 			userTabTitleMap.put("trusteddevices", Messages.getString(MessageCodes.TRUSTED_DEVICES_TAB_TITLE));
 			userTabTitleMap.put("authtokens", Messages.getString(MessageCodes.AUTH_TOKENS_TAB_TITLE));
 			userTabTitleMap.put("setpermissions", Messages.getString(MessageCodes.USER_PERMISSION_PROFILES_TAB_TITLE));
-			userTabTitleMap.put("useractivity", Messages.getString(MessageCodes.USER_ACTIVITY_TAB_LABEL));
-			userTabTitleMap.put("useractivitydiagrams", Messages.getString(MessageCodes.USER_ACTIVITY_DIAGRAMS_TAB_LABEL));
+			userTabTitleMap.put("userassociations", Messages.getString(MessageCodes.USER_ASSOCIATIONS_TAB_LABEL));
 			userTabTitleMap.put("userjournal", Messages.getString(MessageCodes.USER_JOURNAL_TAB_TITLE));
 		}
 		return userTabTitleMap;
@@ -2391,11 +2390,10 @@ public class SessionScopeBean implements FilterItemsStore {
 			departmentTabTitleMap.put("departmentl10n", Messages.getString(MessageCodes.DEPARTMENT_L10N_TAB_TITLE));
 			departmentTabTitleMap.put("departmenttrustedhosts", Messages.getString(MessageCodes.DEPARTMENT_TRUSTED_HOSTS_TAB_TITLE));
 			departmentTabTitleMap.put("departmentsignupsettings", Messages.getString(MessageCodes.DEPARTMENT_SIGNUP_SETTINGS_TAB_TITLE));
-			departmentTabTitleMap.put("departmentassociations", Messages.getString(MessageCodes.DEPARTMENT_ASSOCIATIONS_TAB_LABEL));
-			departmentTabTitleMap.put("departmentfiles", Messages.getString(MessageCodes.DEPARTMENT_FILES_TAB_TITLE));
 			departmentTabTitleMap.put("departmentsettings", Messages.getString(MessageCodes.DEPARTMENT_SETTINGS_TAB_TITLE));
+			departmentTabTitleMap.put("departmentassociations", Messages.getString(MessageCodes.DEPARTMENT_ASSOCIATIONS_TAB_LABEL));
 			departmentTabTitleMap.put("departmentjobs", Messages.getString(MessageCodes.DEPARTMENT_JOBS_TAB_TITLE));
-			departmentTabTitleMap.put("departmentactivity", Messages.getString(MessageCodes.DEPARTMENT_ACTIVITY_TAB_LABEL));
+			departmentTabTitleMap.put("departmentfiles", Messages.getString(MessageCodes.DEPARTMENT_FILES_TAB_TITLE));
 			departmentTabTitleMap.put("departmentjournal", Messages.getString(MessageCodes.DEPARTMENT_JOURNAL_TAB_TITLE));
 		}
 		return departmentTabTitleMap;

@@ -2557,5 +2557,21 @@ if get_database_version() < '010901066' then
 
 end if;
 
+if get_database_version() < '010901067' then
+
+  -- the activity journal and the activity diagrams of users are tabs of the new summaries tab, for users with a stored tab list:
+  update USERS set VISIBLE_USER_TAB_LIST = trim(both ',' from
+      regexp_replace(',' || VISIBLE_USER_TAB_LIST || ',', ',useractivity(diagrams)?(?=,)', '', 'g') || 'userassociations')
+    where ',' || VISIBLE_USER_TAB_LIST || ',' ~ ',useractivity(diagrams)?,';
+
+  -- the activity diagrams of sites are a tab of the summaries, their tab of its own is gone:
+  update USERS set VISIBLE_DEPARTMENT_TAB_LIST = trim(both ',' from
+      regexp_replace(',' || VISIBLE_DEPARTMENT_TAB_LIST || ',', ',departmentactivity(?=,)', '', 'g'))
+    where ',' || VISIBLE_DEPARTMENT_TAB_LIST || ',' ~ ',departmentactivity,';
+
+  perform set_database_version('010901067');
+
+end if;
+
 end
 $$;
