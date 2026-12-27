@@ -195,7 +195,7 @@ public class SearchParserFinderTest extends SearchTestBase {
 	public void readText() throws Exception {
 		read(DBModule.TRIAL_DB, "");
 		read(DBModule.TRIAL_DB, "# a comment\n// another\ntrial.name = TRIAL-ONE");
-		read(DBModule.TRIAL_DB, "( Trial code = TRIAL-ONE\n\u2228 trial.id >= 5 )\n\u2227 trial.title LENGTH_EQ 3\n\u222a\ntrial.name LIKE a\\nb%");
+		read(DBModule.TRIAL_DB, "( Trial code = TRIAL-ONE\n\u2228 trial.id = 5 )\n\u2227 trial.title LENGTH_EQ 3\n\u222a\ntrial.name LIKE a\\nb%");
 		read(DBModule.TRIAL_DB, "01:<trial.name = TRIAL-ONE> \u2216 02:<trial.id = 1>");
 		read(DBModule.TRIAL_DB, "trial.department.id = Alpha site\n\u2227 trial.department.id = department_b\n\u2227 trial.department.id = 101");
 		read(DBModule.TRIAL_DB, "trial.randomization = GROUP_COIN");
@@ -211,8 +211,8 @@ public class SearchParserFinderTest extends SearchTestBase {
 		read(DBModule.STAFF_DB, "staff.participations.course.id = course of site B");
 		read(DBModule.INVENTORY_DB, "inventory.parent.id = " + INVENTORY_ROOM);
 		read(DBModule.MASS_MAIL_DB, "massMail.visitScheduleItems.id = B:V2");
-		read(DBModule.COURSE_DB, "course.description IS_NOT_NULL\r\n\u2227 course.name=a\r\n// the end\r\n");
-		read(DBModule.TRIAL_DB, "((trial.name = a (b)) \u2228 trial.id>=5)");
+		read(DBModule.COURSE_DB, "course.description IS_NOT_NULL\r\n\u2227 course.name=a\r\n# the end\r\n");
+		read(DBModule.TRIAL_DB, "((trial.name = a (b)) \u2228 trial.id=5)");
 		read(DBModule.TRIAL_DB, "(trial.name = a(b)c)\n# the end");
 		read(DBModule.TRIAL_DB, "trial.id =");
 		read(DBModule.PROBAND_DB, "proband.inquiryValues.value.floatValue = 1,5");
@@ -234,6 +234,8 @@ public class SearchParserFinderTest extends SearchTestBase {
 		read(DBModule.TRIAL_DB, "trial.name IS_EMPTY");
 		read(DBModule.TRIAL_DB, "trial.id = x");
 		read(DBModule.TRIAL_DB, "trial.name = a\n\u2227");
+		// such a comment only before the first term:
+		read(DBModule.TRIAL_DB, "trial.name = a\n// the end");
 		read(DBModule.TRIAL_DB, "trial.name = a\n\u2227)");
 		// three persons with the same name:
 		read(DBModule.TRIAL_DB, "trial.members.staff.id = Flora Winter");
@@ -265,7 +267,7 @@ public class SearchParserFinderTest extends SearchTestBase {
 				+ "{\"property\": \"proband.inquiryValues.value.floatValue\", \"restriction\": \"EQ\", \"floatValue\": 1.5}, "
 				+ "{\"property\": \"proband.trialParticipations.trial.id\", \"restriction\": \"EQ\", \"value\": \"TRIAL-ONE\"}]");
 		read(DBModule.TRIAL_DB, "{\"module\": \"STAFF_DB\", \"criterions\": []}");
-		read(DBModule.TRIAL_DB, "{\"tieId\": \"710\", \"propertyId\": \"8004\", \"restriction\": {\"id\": 722}, \"value\": 7}");
+		read(DBModule.TRIAL_DB, "{\"tieId\": 710, \"propertyId\": \"8004\", \"restriction\": {\"id\": 722}, \"value\": 7}");
 		read(DBModule.PROBAND_DB, "[{\"property\": \"proband.person\", \"restriction\": \"EQ\", \"value\": \"true\"}, "
 				+ "{\"property\": \"proband.inquiryValues.value.floatValue\", \"restriction\": \"EQ\", \"value\": \"1.5\"}, "
 				+ "{\"property\": \"proband.autoDeleteDeadline\", \"restriction\": \"EQ\", \"value\": \"2026-06-10\"}, "

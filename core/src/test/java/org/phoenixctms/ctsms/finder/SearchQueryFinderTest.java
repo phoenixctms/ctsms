@@ -170,6 +170,38 @@ public class SearchQueryFinderTest extends SearchTestBase {
 		callFails("unknown property", RuntimeException.class, () -> find(DBModule.TRIAL_DB, criteria(), psf(null, null, "unknown", true)));
 	}
 
+	private void sortByColumns(DBModule module, String key, long id, String... fields) throws Exception {
+		for (String field : fields) {
+			// a single record, since many have the same value
+			search(module + ", " + field, module, psf(null, null, field, true), where(key, EQ, id));
+		}
+	}
+
+	// the columns the result tables (*Searcher.xhtml) can be sorted by
+	@Test
+	public void sortColumns() throws Exception {
+		sortByColumns(DBModule.INVENTORY_DB, "inventory.id", FinderDataset.INVENTORY_ROOM, "category", "department", "id", "maxOverlappingBookings", "name", "owner",
+				"parent", "pieces");
+		sortByColumns(DBModule.STAFF_DB, "staff.id", FinderDataset.STAFF_1, "category", "department", "employee", "id", "maxOverlappingShifts", "parent", "person");
+		sortByColumns(DBModule.COURSE_DB, "course.id", FinderDataset.COURSE_1, "category", "department", "id", "name", "selfRegistration", "stop", "trial");
+		sortByColumns(DBModule.TRIAL_DB, "trial.id", TRIAL_1, "blockingPeriod", "department", "dutySelfAllocationLockedUntil", "id", "name", "status", "title",
+				"type");
+		sortByColumns(DBModule.PROBAND_DB, "proband.id", PROBAND_ANNA, "category", "department", "id", "privacyConsentStatus", "rating");
+		sortByColumns(DBModule.INPUT_FIELD_DB, "inputField.id", FinderDataset.FIELD_INTEGER, "category", "externalId", "fieldType", "id", "localized", "nameL10nKey",
+				"titleL10nKey");
+		sortByColumns(DBModule.USER_DB, "user.id", FinderDataset.USER_A, "decrypt", "decryptUntrusted", "department", "id", "locked", "name", "parent");
+		sortByColumns(DBModule.MASS_MAIL_DB, "massMail.id", FinderDataset.MASS_MAIL_LOCKED, "department", "html", "id", "locale", "name", "physicianTo", "probandTo",
+				"start", "status", "storeMessages", "trial", "type");
+		sortByColumns(DBModule.DEPARTMENT_DB, "department.id", DEPARTMENT_A, "detectDuplicateProbandsJob", "id", "jobCount", "modifiedTimestamp", "nameL10nKey",
+				"performDeferredDeleteAllJob", "prepareMassMailRecipientsJob", "prepareNotificationsJob", "removeProbandsJob", "sendMassMailsJob", "sendNotificationsJob",
+				"validateAllPendingEcrfsJob", "visible");
+		// a value of another record, or none of the record:
+		for (String field : List.of("personParticulars.yearOfBirth", "animalParticulars.animalName", "animalParticulars.dateOfBirth", "category.locked")) {
+			callFails(field, RuntimeException.class, () -> find(DBModule.PROBAND_DB, criteria(), psf(null, null, field, true)));
+		}
+		callFails("expires", RuntimeException.class, () -> find(DBModule.COURSE_DB, criteria(), psf(null, null, "expires", true)));
+	}
+
 	@Test
 	public void counting() throws Exception {
 		call("row count", psf(3, 2, "id", true), psf -> count(DBModule.PROBAND_DB, criteria(where("proband.person", EQ, true)), psf));
