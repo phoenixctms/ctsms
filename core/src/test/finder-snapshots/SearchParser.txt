@@ -250,6 +250,12 @@ value: ('error', 'criterion_text_unknown_property')
 == readJson: [{"property": "proband.person", "restriction": "EQ", "value": "true"}, {"property": "proband.inquiryValues.value.floatValue", "restriction": "EQ", "value": "1.5"}, {"property": "proband.autoDeleteDeadline", "restriction": "EQ", "value": "2026-06-10"}, {"property": "proband.autoDeleteDeadline", "restriction": "EQ", "value": null}]
 value: ('property 702 EQ true', 'property 10266 EQ 1.5', 'property 10223 EQ 2026-06-10 00:00:00.0', 'property 10223 EQ')
 
+== readJson: [{"property": "proband.person", "restriction": "EQ", "booleanValue": "FALSE"}, {"property": "proband.person", "restriction": "EQ", "value": true}]
+value: ('property 702 EQ', 'property 702 EQ true')
+
+== readJson: [{"property": "proband.person", "restriction": "EQ", "booleanValue": "yes"}]
+value: ('error', 'criterion_text_invalid_value')
+
 == readJson: {"propertyId": 1, "restrictionId": 722}
 value: ('error', 'criterion_text_unknown_property')
 
@@ -389,6 +395,18 @@ value: ('error', 'criterion_text_invalid_value')
 value: ('error', 'criterion_text_invalid_value')
 
 == readTextWithErrors: proband.person = x
+value: ('error', 'criterion_text_invalid_value')
+
+== readTextWithErrors: proband.person = yes
+value: ('error', 'criterion_text_invalid_value')
+
+== readTextWithErrors: proband.person = 1
+value: ('error', 'criterion_text_invalid_value')
+
+== readTextWithErrors: proband.person = TRUE
+value: ('property 702 EQ true')
+
+== readTextWithErrors: proband.person = False
 value: ('property 702 EQ')
 
 == readTextWithErrors: trial.name = a|∧ ∨ trial.name = b
