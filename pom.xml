@@ -513,7 +513,7 @@
 				<plugin>
 					<groupId>org.andromda.maven.plugins</groupId>
 					<artifactId>andromdapp-maven-plugin</artifactId>
-					<version>${andromda.version}</version>
+					<version>${andromda.andromdapp.version}</version>
 				</plugin>
 				<plugin>
 					<artifactId>maven-resources-plugin</artifactId>
@@ -698,6 +698,8 @@
 		<andromda.version>3.5-SNAPSHOT</andromda.version>
 		<!-- the spring and the hibernate cartridge, with our changes for Hibernate 5 and later -->
 		<andromda.hibernate.cartridge.version>3.5-ctsms-1</andromda.hibernate.cartridge.version>
+		<!-- its schema goal works with Hibernate 5 -->
+		<andromda.andromdapp.version>3.5-ctsms-1</andromda.andromdapp.version>
 		<java.version>17</java.version>
 		<pdfbox.version>3.0.8</pdfbox.version>
 		<downloadSources>true</downloadSources>
@@ -811,7 +813,7 @@
 						<plugin>
 							<groupId>org.andromda.maven.plugins</groupId>
 							<artifactId>andromdapp-maven-plugin</artifactId>
-							<version>${andromda.version}</version>
+							<version>${andromda.andromdapp.version}</version>
 							<!-- provides the injection of the script wrapper support into the
 								class files (this should only be done when developing locally), uncomment
 								this executions element to enable <executions> <execution> <id>instrument-scripts</id>
