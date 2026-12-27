@@ -183,7 +183,7 @@ public class SearchQueryFinderTest extends SearchTestBase {
 		sortByColumns(DBModule.INVENTORY_DB, "inventory.id", FinderDataset.INVENTORY_ROOM, "category", "department", "id", "maxOverlappingBookings", "name", "owner",
 				"parent", "pieces");
 		sortByColumns(DBModule.STAFF_DB, "staff.id", FinderDataset.STAFF_1, "category", "department", "employee", "id", "maxOverlappingShifts", "parent", "person");
-		sortByColumns(DBModule.COURSE_DB, "course.id", FinderDataset.COURSE_1, "category", "department", "id", "name", "selfRegistration", "stop", "trial");
+		sortByColumns(DBModule.COURSE_DB, "course.id", FinderDataset.COURSE_1, "category", "department", "expires", "id", "name", "selfRegistration", "stop", "trial");
 		sortByColumns(DBModule.TRIAL_DB, "trial.id", TRIAL_1, "blockingPeriod", "department", "dutySelfAllocationLockedUntil", "id", "name", "status", "title",
 				"type");
 		sortByColumns(DBModule.PROBAND_DB, "proband.id", PROBAND_ANNA, "category", "department", "id", "privacyConsentStatus", "rating");
@@ -195,11 +195,10 @@ public class SearchQueryFinderTest extends SearchTestBase {
 		sortByColumns(DBModule.DEPARTMENT_DB, "department.id", DEPARTMENT_A, "detectDuplicateProbandsJob", "id", "jobCount", "modifiedTimestamp", "nameL10nKey",
 				"performDeferredDeleteAllJob", "prepareMassMailRecipientsJob", "prepareNotificationsJob", "removeProbandsJob", "sendMassMailsJob", "sendNotificationsJob",
 				"validateAllPendingEcrfsJob", "visible");
-		// a value of another record, or none of the record:
+		// a value of another record:
 		for (String field : List.of("personParticulars.yearOfBirth", "animalParticulars.animalName", "animalParticulars.dateOfBirth", "category.locked")) {
 			callFails(field, RuntimeException.class, () -> find(DBModule.PROBAND_DB, criteria(), psf(null, null, field, true)));
 		}
-		callFails("expires", RuntimeException.class, () -> find(DBModule.COURSE_DB, criteria(), psf(null, null, "expires", true)));
 	}
 
 	@Test
