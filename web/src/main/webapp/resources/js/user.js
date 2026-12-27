@@ -24,9 +24,6 @@ function handleUserTabChange(index) {
 			refreshUser();
 			break;
 		case 6:
-			refreshUser();
-			break;
-		case 7:
 			changeUserByJournalEntry();
 			break;
 
@@ -50,14 +47,10 @@ function handleUserTabChange(index) {
 		break;
 
 	case 5:
-		changeUserActivity();
+		changeUserAssociations();
 		break;
 
 	case 6:
-		changeUserActivityDiagrams();
-		break;
-
-	case 7:
 		changeUserJournalEntry();
 		break;
 
@@ -67,6 +60,15 @@ function handleUserTabChange(index) {
 	oldUserTabIndex = index;
 	storeTabIndexParam(index);
 	return true;
+
+}
+
+// the activity diagrams of the summaries are loaded when their tab is opened
+function handleUserAssociationTabShow(panel) {
+
+	if (panel.find('#activity_diagram_tabs').length > 0) {
+		changeUserActivityDiagrams();
+	}
 
 }
 
@@ -116,8 +118,8 @@ function handleUpdateUserTabTitles(xhr, status, args) {
 	}
 
 	if (_testPropertyExists(args, AJAX_USER_JOURNAL_TAB_TITLE_BASE64) && _testPropertyExists(args, AJAX_USER_JOURNAL_ENTRY_COUNT)) {
-		userTabView.setTabTitle(reverseTabIndex(7), decodeBase64(args[AJAX_USER_JOURNAL_TAB_TITLE_BASE64]));
-		userTabView.emphasizeTab(reverseTabIndex(7), args[AJAX_USER_JOURNAL_ENTRY_COUNT] == 0);
+		userTabView.setTabTitle(reverseTabIndex(6), decodeBase64(args[AJAX_USER_JOURNAL_TAB_TITLE_BASE64]));
+		userTabView.emphasizeTab(reverseTabIndex(6), args[AJAX_USER_JOURNAL_ENTRY_COUNT] == 0);
 	}
 
 }

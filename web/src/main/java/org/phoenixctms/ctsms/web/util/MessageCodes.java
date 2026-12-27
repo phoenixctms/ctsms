@@ -765,8 +765,7 @@ public interface MessageCodes {
 	public final static String AUTH_TOKEN_AUDIENCE_UNRESTRICTED = "auth_token_audience_unrestricted";
 	public final static String AUTH_TOKEN_AUDIENCE_CALENDAR = "auth_token_audience_calendar";
 	public final static String USER_PERMISSION_PROFILES_TAB_TITLE = "user_permission_profiles_tab_title";
-	public final static String USER_ACTIVITY_TAB_LABEL = "user_activity_tab_label";
-	public final static String USER_ACTIVITY_DIAGRAMS_TAB_LABEL = "user_activity_diagrams_tab_label";
+	public final static String USER_ASSOCIATIONS_TAB_LABEL = "user_associations_tab_label";
 	public final static String USER_PERMISSION_PROFILES_TAB_TITLE_WITH_COUNT = "user_permission_profiles_tab_title_with_count";
 	public final static String USER_JOURNAL_TAB_TITLE = "user_journal_tab_title";
 	public final static String USER_JOURNAL_TAB_TITLE_WITH_COUNT = "user_journal_tab_title_with_count";
