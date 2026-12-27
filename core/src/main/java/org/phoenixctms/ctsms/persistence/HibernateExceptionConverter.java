@@ -3,21 +3,43 @@
 //
 package org.phoenixctms.ctsms.persistence;
 
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+
+import javax.persistence.PersistenceException;
 import javax.sql.DataSource;
 
 import org.hibernate.HibernateException;
+import org.hibernate.JDBCException;
 import org.hibernate.SessionFactory;
 import org.hibernate.exception.GenericJDBCException;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator;
 import org.springframework.jdbc.support.SQLExceptionTranslator;
 import org.springframework.jdbc.support.SQLStateSQLExceptionTranslator;
-import org.springframework.orm.hibernate3.SessionFactoryUtils;
+import org.springframework.orm.hibernate5.SessionFactoryUtils;
 
 /**
  * Makes a DataAccessException of an exception of Hibernate, so that the callers of the DAOs see the same exceptions whatever the Hibernate version.
  */
 class HibernateExceptionConverter {
+
+	// PostgreSQL: lock not available (for update nowait), deadlock detected
+	private static final Set<String> LOCK_SQL_STATES = new HashSet<String>(Arrays.asList("55P03", "40P01"));
+
+	/**
+	 * The exception of Hibernate in it, if there is one: when the session is flushed, Hibernate wraps its exceptions into those of JPA or of Java.
+	 */
+	static HibernateException getHibernateException(RuntimeException ex) {
+		if (ex instanceof HibernateException) {
+			return (HibernateException) ex;
+		}
+		if ((ex instanceof PersistenceException || ex instanceof IllegalStateException || ex instanceof IllegalArgumentException) && ex.getCause() instanceof HibernateException) {
+			return (HibernateException) ex.getCause();
+		}
+		return null;
+	}
 
 	private final SessionFactory sessionFactory;
 	private SQLExceptionTranslator jdbcExceptionTranslator;
@@ -26,10 +48,18 @@ class HibernateExceptionConverter {
 		this.sessionFactory = sessionFactory;
 	}
 
-	DataAccessException convert(HibernateException ex) {
-		if (GenericJDBCException.class == ex.getClass()) {
-			// Hibernate does not know what the error is, but Spring may know the code of the database:
-			GenericJDBCException jdbcException = (GenericJDBCException) ex;
+	/**
+	 * @return ex itself if it does not come from Hibernate
+	 */
+	RuntimeException convert(RuntimeException ex) {
+		HibernateException hibernateException = getHibernateException(ex);
+		return hibernateException != null ? convertHibernateException(hibernateException) : ex;
+	}
+
+	private DataAccessException convertHibernateException(HibernateException ex) {
+		if (GenericJDBCException.class == ex.getClass() || ex instanceof JDBCException && LOCK_SQL_STATES.contains(((JDBCException) ex).getSQLState())) {
+			// Hibernate does not know what the error is, but Spring may know the code of the database. And Spring tells a lock that is not free from a deadlock by it:
+			JDBCException jdbcException = (JDBCException) ex;
 			return getJdbcExceptionTranslator().translate("Hibernate operation: " + jdbcException.getMessage(), jdbcException.getSQL(), jdbcException.getSQLException());
 		}
 		return SessionFactoryUtils.convertHibernateAccessException(ex);

@@ -8,16 +8,14 @@ import java.util.Collection;
 import java.util.function.Function;
 
 import org.hibernate.FlushMode;
-import org.hibernate.HibernateException;
 import org.hibernate.LockMode;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 import org.phoenixctms.ctsms.PrincipalStore;
 import org.phoenixctms.ctsms.VOCacheContext;
-import org.springframework.dao.DataAccessException;
 import org.springframework.dao.InvalidDataAccessApiUsageException;
-import org.springframework.orm.hibernate3.SessionHolder;
+import org.springframework.orm.hibernate5.SessionHolder;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
@@ -45,21 +43,21 @@ public abstract class AbstractDao {
 		return sessionFactory.getCurrentSession();
 	}
 
-	protected final DataAccessException convertHibernateAccessException(HibernateException ex) {
+	protected final RuntimeException convertHibernateAccessException(RuntimeException ex) {
 		return exceptionConverter.convert(ex);
 	}
 
 	private <T> T execute(Function<Session, T> operation) {
 		try {
 			return operation.apply(getSession());
-		} catch (HibernateException ex) {
+		} catch (RuntimeException ex) {
 			throw convertHibernateAccessException(ex);
 		}
 	}
 
 	private void write(Function<Session, ?> operation) {
 		execute(session -> {
-			if (session.getFlushMode().lessThan(FlushMode.COMMIT)) {
+			if (session.getHibernateFlushMode().lessThan(FlushMode.COMMIT)) {
 				// the change would get lost without an error
 				throw new InvalidDataAccessApiUsageException("write operation in a read-only transaction");
 			}
