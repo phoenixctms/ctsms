@@ -2548,5 +2548,14 @@ if get_database_version() < '010901065' then
 
 end if;
 
+if get_database_version() < '010901066' then
+
+  -- databases installed new did not get it:
+  CREATE INDEX IF NOT EXISTS journal_entry_department_fk ON journal_entry (department_fk);
+
+  perform set_database_version('010901066');
+
+end if;
+
 end
 $$;
