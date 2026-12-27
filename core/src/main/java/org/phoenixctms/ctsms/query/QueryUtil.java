@@ -22,11 +22,11 @@ import java.util.regex.Pattern;
 import org.hibernate.Query;
 import org.hibernate.SQLQuery;
 import org.hibernate.SessionFactory;
-import org.hibernate.cfg.Configuration;
-import org.hibernate.engine.SessionFactoryImplementor;
-import org.hibernate.hql.QueryTranslator;
-import org.hibernate.hql.QueryTranslatorFactory;
-import org.hibernate.hql.ast.ASTQueryTranslatorFactory;
+import org.hibernate.boot.Metadata;
+import org.hibernate.engine.spi.SessionFactoryImplementor;
+import org.hibernate.hql.internal.ast.ASTQueryTranslatorFactory;
+import org.hibernate.hql.spi.QueryTranslator;
+import org.hibernate.hql.spi.QueryTranslatorFactory;
 import org.hibernate.mapping.Column;
 import org.hibernate.mapping.PersistentClass;
 import org.hibernate.metadata.ClassMetadata;
@@ -70,6 +70,7 @@ import org.phoenixctms.ctsms.enumeration.RandomizationMode;
 import org.phoenixctms.ctsms.enumeration.Sex;
 import org.phoenixctms.ctsms.enumeration.VariablePeriod;
 import org.phoenixctms.ctsms.enumeration.VisitScheduleDateMode;
+import org.phoenixctms.ctsms.persistence.SessionFactoryBean;
 import org.phoenixctms.ctsms.query.QueryParameterValue.NamedParameterValues;
 import org.phoenixctms.ctsms.query.QueryParameterValue.QueryParameterValueType;
 import org.phoenixctms.ctsms.security.CryptoUtil;
@@ -90,7 +91,6 @@ import org.phoenixctms.ctsms.util.date.DateCalc;
 import org.phoenixctms.ctsms.vo.CriteriaInstantVO;
 import org.phoenixctms.ctsms.vo.CriterionInstantVO;
 import org.phoenixctms.ctsms.vo.PSFVO;
-import org.springframework.orm.hibernate3.LocalSessionFactoryBean;
 
 public final class QueryUtil {
 
@@ -734,11 +734,11 @@ public final class QueryUtil {
 		}
 		boolean root = path.getPathDepth() == 1 && rootEntityName.equals(path.getPathElement(0));
 		Class ownerClass = root ? entityClass : propertyClassMap.get(path.getPathString());
-		Configuration configuration = CoreUtil.getApplicationContext().getBean("&sessionFactory", LocalSessionFactoryBean.class).getConfiguration();
-		PersistentClass owner = configuration.getClassMapping(ownerClass.getName());
+		Metadata metadata = CoreUtil.getApplicationContext().getBean("&sessionFactory", SessionFactoryBean.class).getMetadata();
+		PersistentClass owner = metadata.getEntityBinding(ownerClass.getName());
 		if (owner == null) {
 			// the type of an association is the entity, mapped is its implementation:
-			owner = configuration.getClassMapping(ownerClass.getName() + "Impl");
+			owner = metadata.getEntityBinding(ownerClass.getName() + "Impl");
 		}
 		Column column = (Column) owner.getProperty(path.getPropertyName()).getColumnIterator().next();
 		return column.getSqlType().toUpperCase(Locale.ROOT).startsWith("TIME ") ? Time.class : propertyClass;
@@ -2104,6 +2104,26 @@ public final class QueryUtil {
 		return null;
 	}
 
+	/**
+	 * HQL with ?1, ?2, ... for each ?, as Hibernate does not take the plain ones any more. The SQL made of it has plain ones again, in the same order.
+	 */
+	static String numberParameters(String hql) {
+		StringBuilder result = new StringBuilder(hql.length() + 64);
+		boolean literal = false;
+		int count = 0;
+		for (int i = 0; i < hql.length(); i++) {
+			char c = hql.charAt(i);
+			result.append(c);
+			if (c == '\'') {
+				literal = !literal;
+			} else if (c == '?' && !literal) {
+				count++;
+				result.append(count);
+			}
+		}
+		return result.toString();
+	}
+
 	// //http://narcanti.keyboardsamurais.de/hibernate-hql-to-sql-translation.html
 	private static String hqlToSql(String hqlQueryText, SessionFactory sessionFactory) {
 		if (hqlQueryText != null && hqlQueryText.trim().length() > 0
@@ -2111,8 +2131,8 @@ public final class QueryUtil {
 			final QueryTranslatorFactory translatorFactory = new ASTQueryTranslatorFactory();
 			final SessionFactoryImplementor factory = (SessionFactoryImplementor) sessionFactory;
 			final QueryTranslator translator = translatorFactory
-					.createQueryTranslator(hqlQueryText, hqlQueryText,
-							Collections.EMPTY_MAP, factory);
+					.createQueryTranslator(hqlQueryText, numberParameters(hqlQueryText),
+							Collections.EMPTY_MAP, factory, null);
 			translator.compile(Collections.EMPTY_MAP, false);
 			return translator.getSQLString();
 		}
@@ -2299,7 +2319,8 @@ public final class QueryUtil {
 
 	private static void setQueryValues(Query query, ArrayList<QueryParameterValue> queryValues, HashMap<NamedParameterValues, Object> namedParameterValuesCache) throws Exception {
 		for (int i = 0; i < queryValues.size(); i++) {
-			queryValues.get(i).set(query, i, namedParameterValuesCache);
+			// counted from 1
+			queryValues.get(i).set(query, i + 1, namedParameterValuesCache);
 		}
 	}
 
