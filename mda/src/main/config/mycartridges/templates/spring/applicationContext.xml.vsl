@@ -145,12 +145,9 @@
 		<constructor-arg index="0" type="java.net.URL" value="classpath:ehcache.xml"/>
 	</bean> -->
 
-    <!-- The Hibernate interceptor -->
-    <bean id="${beanNamePrefix}hibernateInterceptor" class="${hibernateUtils.springHibernatePackage}.HibernateInterceptor">
+    <!-- Opens, flushes and closes the Hibernate session of a call outside of a transaction -->
+    <bean id="${beanNamePrefix}hibernateInterceptor" class="org.phoenixctms.ctsms.persistence.SessionInterceptor">
         <property name="sessionFactory" ref="${beanNamePrefix}sessionFactory"/>
-#if ($stringUtils.isNotBlank($hibernateInterceptorFlushMode))
-        <property name="flushMode" value="$hibernateInterceptorFlushMode"/>
-#end
         <!-- applicationContext hibernateInterceptor merge-point -->
     </bean>
 
