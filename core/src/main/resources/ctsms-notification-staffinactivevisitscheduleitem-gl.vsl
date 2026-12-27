@@ -1,0 +1,33 @@
+Estimado/a membro do equipo do ensaio $visitscheduleitem_trial_name ou supervisor/a de $staff_name:
+
+Esta é unha notificación do seguinte evento:
+
+   $type
+
+   • Ensaio:        $visitscheduleitem_trial_name
+   • Visita:        $visitscheduleitem_name
+#if($visit_schedule_item_day_date)
+   • Data:          $visit_schedule_item_day_date
+#else
+   • Visita desde:  $visitscheduleitem_start
+   • Visita ata:    $visitscheduleitem_stop
+#end
+
+   • Limiar:        $inactive_staff_limit
+
+Empregados non dispoñibles: $inactive_staff.size()
+
+#foreach($employee in $inactive_staff)
+   • $employee.name
+#end
+
+Faga os preparativos e/ou tome as medidas oportunas.
+
+Grazas!
+
+Este é un correo electrónico xerado polo sistema o $generated_on; entretanto pode estar desactualizado. Non responda.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancia: $instance_name

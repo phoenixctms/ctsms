@@ -1,0 +1,26 @@
+Estimado/a #if($notification.maintenanceScheduleItem.responsiblePerson)$maintenancescheduleitem_responsibleperson_firstname#{else}$maintenancescheduleitem_responsiblepersonproxy_firstname#end:
+
+Esta é unha notificación do seguinte evento:
+
+   $type
+
+   • Inventario:          $maintenancescheduleitem_inventory_name
+   • Centro do inventario: $maintenancescheduleitem_inventory_department
+   • Categoría inv.:      $maintenancescheduleitem_inventory_category
+
+   • Título:              '$notification.maintenanceScheduleItem.title'
+   • Tipo:                $maintenancescheduleitem_type
+   • Data:                $maintenancescheduleitem_nextrecurrence
+
+   • Contacto da empresa: $maintenancescheduleitem_companycontact_name
+
+Faga os preparativos e/ou tome as medidas oportunas.
+
+Grazas!
+
+Este é un correo electrónico xerado polo sistema o $generated_on; entretanto pode estar desactualizado. Non responda.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancia: $instance_name

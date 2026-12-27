@@ -1,0 +1,30 @@
+Estimado/a membro do equipo do ensaio $trial_name ou do centro $trial_department:
+
+Esta é unha notificación do seguinte evento:
+
+   $type
+
+   • Código do ensaio:  $trial_name
+   • Título do ensaio:  $trial_title
+   • Centro do ensaio:  $trial_department
+
+   • Estado do ensaio:  $trial_status
+#if($notification.trial.status.lockdown)
+   • Bloqueo: non se permiten máis modificacións do ensaio nin dos rexistros asociados.
+#end
+#if(!$notification.trial.status.lockdown && $notification.trial.inquiryValueInputEnabled)
+   • A introdución de valores de cuestionarios está activada.
+#else
+   • A introdución de valores de cuestionarios está desactivada.
+#end
+
+Faga os preparativos e/ou tome as medidas oportunas.
+
+Grazas!
+
+Este é un correo electrónico xerado polo sistema o $generated_on; entretanto pode estar desactualizado. Non responda.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancia: $instance_name

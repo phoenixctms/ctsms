@@ -1,0 +1,41 @@
+Estimado/a $user_identity_firstname:
+
+A súa conta de ${application.abbreviation} foi #if($new_user)creada#{else}modificada#end.
+
+   • Nome de usuario: $user_name
+#if($local_auth_method)
+#if($new_user)
+   • Un administrador comunicaralle o contrasinal real.
+#else
+   • O contrasinal non cambia.
+#end
+#elseif($ldap_auth_method || $oidc_auth_method)
+#if($ldap_auth_method)
+   • O contrasinal que debe usar é o seu contrasinal MUG.
+#else
+   • Inicie sesión con "$auth_provider_name" na páxina de inicio de sesión.
+#end
+
+#if($new_user)
+Ao iniciar sesión por primeira vez, introduza o contrasinal facilitado polo administrador como o "contrasinal local" obrigatorio.
+#else
+Ao iniciar sesión a próxima vez, introduza o seu contrasinal actual como o "contrasinal local" obrigatorio.
+#end
+#end
+
+#if($new_user)
+O sistema está dispoñible no seguinte enderezo:
+
+   $http_base_url
+
+#end
+IMPORTANTE: A conta permítelle ler información de identificación persoal de participantes rexistrados por usuarios do centro "$user_department". Para preservar a protección de datos, as credenciais da conta deben manterse en segredo. Nunca se lle pedirá que facilite as súas credenciais por correo electrónico nin en servidores distintos de "$http_domain_name#if($oidc_auth_method) / $auth_provider_name#end".
+
+Grazas!
+
+Este é un correo electrónico xerado polo sistema o $generated_on; entretanto pode estar desactualizado. Non responda.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+Instancia: $instance_name
