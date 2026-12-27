@@ -390,7 +390,7 @@ sql, executed 1x:
   from DEPARTMENT department0_
   where (select count(jobs1_.DEPARTMENT_FK)
   from JOB jobs1_
-  where department0_.ID=jobs1_.DEPARTMENT_FK)<>?
+  where department0_.ID = jobs1_.DEPARTMENT_FK)<>?
   -- 0
 
 == inputField: inputField.id NE

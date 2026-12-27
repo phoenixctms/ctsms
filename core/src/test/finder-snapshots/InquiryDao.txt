@@ -573,7 +573,7 @@ count: 3
 Inquiry in this order: 7023 7024 7022
 row count: 4
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from INQUIRY this_
   where this_.TRIAL_FK=?
   -- 5001
@@ -598,7 +598,7 @@ count: 2
 Inquiry in this order: 601 602
 row count: 2
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from INQUIRY this_
   inner join inquiry_visit visits3_ on this_.ID=visits3_.INQUIRIES_FK
   inner join VISIT visitimpl1_ on visits3_.VISITS_FK=visitimpl1_.ID

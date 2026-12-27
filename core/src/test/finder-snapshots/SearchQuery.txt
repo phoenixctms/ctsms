@@ -151,14 +151,14 @@ sql, executed 1x:
   from DEPARTMENT department0_
   where (select count(jobs1_.DEPARTMENT_FK)
   from JOB jobs1_
-  where department0_.ID=jobs1_.DEPARTMENT_FK)=?)
+  where department0_.ID = jobs1_.DEPARTMENT_FK)=?)
   -- 1
 sql, executed 1x:
   select distinct department0_.{12 columns}
   from DEPARTMENT department0_
   where (select count(jobs1_.DEPARTMENT_FK)
   from JOB jobs1_
-  where department0_.ID=jobs1_.DEPARTMENT_FK)=?
+  where department0_.ID = jobs1_.DEPARTMENT_FK)=?
   order by ID asc
   -- 1
 

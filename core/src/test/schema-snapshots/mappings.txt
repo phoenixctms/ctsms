@@ -2,12 +2,12 @@
 table: ADDRESS_TYPE
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
-property animal: ANIMAL, java.lang.Boolean as BIT by boolean, not null
-property deliverPreset: DELIVER_PRESET, java.lang.Boolean as BIT by boolean, not null
+property animal: ANIMAL, java.lang.Boolean as BOOLEAN by boolean, not null
+property deliverPreset: DELIVER_PRESET, java.lang.Boolean as BOOLEAN by boolean, not null
 property maxOccurrence: MAX_OCCURRENCE, java.lang.Integer as INTEGER by integer
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property proband: PROBAND, java.lang.Boolean as BIT by boolean, not null
-property staff: STAFF, java.lang.Boolean as BIT by boolean, not null
+property proband: PROBAND, java.lang.Boolean as BOOLEAN by boolean, not null
+property staff: STAFF, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity AlphaIdImpl
 table: ALPHA_ID
@@ -22,7 +22,7 @@ property optionalCode: OPTIONAL_CODE, java.lang.String as VARCHAR by string
 property primaryCode: PRIMARY_CODE, java.lang.String as VARCHAR by string
 property revision: REVISION, java.lang.String as VARCHAR by string
 property text: TEXT, java.lang.String as VARCHAR by string, not null
-property valid: VALID, java.lang.Boolean as BIT by boolean, not null
+property valid: VALID, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity AnimalContactParticularsImpl
 table: ANIMAL_CONTACT_PARTICULARS
@@ -47,7 +47,7 @@ id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, i
 cache: read-write
 property message: MESSAGE, java.lang.String as VARCHAR by string, not null
 property timestamp: TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity AspAtcCodeImpl
 table: ASP_ATC_CODE
@@ -64,18 +64,18 @@ cache: read-write
 bag atcCodes: one-to-many AspAtcCodeImpl, table ASP_ATC_CODE, key ASP_FK, inverse, lazy, fetch select, cache read-write
 bag medications: one-to-many MedicationImpl, table MEDICATION, key ASP_FK, inverse, lazy, fetch select, cache read-write
 bag substances: many-to-many AspSubstanceImpl by SUBSTANCES_FK, fetch of the other end join, table asp_ingredient, key ASPS_FK, lazy, fetch select, cache null
-property batchRelease: BATCH_RELEASE, java.lang.Boolean as BIT by boolean
-property batchTesting: BATCH_TESTING, java.lang.Boolean as BIT by boolean
-property batchTestingExclusion: BATCH_TESTING_EXCLUSION, java.lang.Boolean as BIT by boolean
+property batchRelease: BATCH_RELEASE, java.lang.Boolean as BOOLEAN by boolean
+property batchTesting: BATCH_TESTING, java.lang.Boolean as BOOLEAN by boolean
+property batchTestingExclusion: BATCH_TESTING_EXCLUSION, java.lang.Boolean as BOOLEAN by boolean
 property category: CATEGORY, java.lang.String as VARCHAR by string
 property distribution: DISTRIBUTION, java.lang.String as VARCHAR by string
-property human: HUMAN, java.lang.Boolean as BIT by boolean, not null
+property human: HUMAN, java.lang.Boolean as BOOLEAN by boolean, not null
 property labeling: LABELING, java.lang.String as VARCHAR by string, not null
 property name: NAME, java.lang.String as VARCHAR by string, not null
-property narcotic: NARCOTIC, java.lang.Boolean as BIT by boolean
+property narcotic: NARCOTIC, java.lang.Boolean as BOOLEAN by boolean
 property prescription: PRESCRIPTION, java.lang.String as VARCHAR by string
 property proprietor: PROPRIETOR, java.lang.String as VARCHAR by string
-property psychotropic: PSYCHOTROPIC, java.lang.Boolean as BIT by boolean
+property psychotropic: PSYCHOTROPIC, java.lang.Boolean as BOOLEAN by boolean
 property registrationDate: REGISTRATION_DATE, java.util.Date as TIMESTAMP by timestamp, not null
 property registrationNumber: REGISTRATION_NUMBER, java.lang.String as VARCHAR by string, not null
 property revision: REVISION, java.lang.String as VARCHAR by string
@@ -112,7 +112,7 @@ property accountHolderNameHash: ACCOUNT_HOLDER_NAME_HASH, byte[] as BLOB by org.
 property accountHolderNameIv: ACCOUNT_HOLDER_NAME_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 property accountNumberHash: ACCOUNT_NUMBER_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property accountNumberIv: ACCOUNT_NUMBER_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property active: ACTIVE, java.lang.Boolean as BIT by boolean, not null
+property active: ACTIVE, java.lang.Boolean as BOOLEAN by boolean, not null
 property bankCodeNumberHash: BANK_CODE_NUMBER_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property bankCodeNumberIv: BANK_CODE_NUMBER_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 property bankNameHash: BANK_NAME_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
@@ -128,7 +128,7 @@ property encryptedIban: ENCRYPTED_IBAN, byte[] as BLOB by org.andromda.persisten
 property ibanHash: IBAN_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property ibanIv: IBAN_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property na: NA, java.lang.Boolean as BIT by boolean, not null
+property na: NA, java.lang.Boolean as BOOLEAN by boolean, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity BankIdentificationImpl
@@ -163,18 +163,18 @@ property category: CATEGORY, java.lang.String as VARCHAR by string, not null
 table: CONTACT_DETAIL_TYPE
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
-property animal: ANIMAL, java.lang.Boolean as BIT by boolean, not null
-property business: BUSINESS, java.lang.Boolean as BIT by boolean, not null
-property email: EMAIL, java.lang.Boolean as BIT by boolean, not null
+property animal: ANIMAL, java.lang.Boolean as BOOLEAN by boolean, not null
+property business: BUSINESS, java.lang.Boolean as BOOLEAN by boolean, not null
+property email: EMAIL, java.lang.Boolean as BOOLEAN by boolean, not null
 property maxOccurrence: MAX_OCCURRENCE, java.lang.Integer as INTEGER by integer
 property mismatchMsgL10nKey: MISMATCH_MSG_L10N_KEY, java.lang.String as VARCHAR by string
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property notifyPreset: NOTIFY_PRESET, java.lang.Boolean as BIT by boolean, not null
-property phone: PHONE, java.lang.Boolean as BIT by boolean, not null
-property proband: PROBAND, java.lang.Boolean as BIT by boolean, not null
+property notifyPreset: NOTIFY_PRESET, java.lang.Boolean as BOOLEAN by boolean, not null
+property phone: PHONE, java.lang.Boolean as BOOLEAN by boolean, not null
+property proband: PROBAND, java.lang.Boolean as BOOLEAN by boolean, not null
 property regExp: REG_EXP, java.lang.String as VARCHAR by string
-property staff: STAFF, java.lang.Boolean as BIT by boolean, not null
-property url: URL, java.lang.Boolean as BIT by boolean, not null
+property staff: STAFF, java.lang.Boolean as BOOLEAN by boolean, not null
+property url: URL, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity CountryImpl
 table: COUNTRY
@@ -190,8 +190,8 @@ cache: read-write
 property color: COLOR, org.phoenixctms.ctsms.enumeration.Color as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 property nodeStyleClass: NODE_STYLE_CLASS, java.lang.String as VARCHAR by string
-property trialRequired: TRIAL_REQUIRED, java.lang.Boolean as BIT by boolean, not null
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
+property trialRequired: TRIAL_REQUIRED, java.lang.Boolean as BOOLEAN by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity CourseImpl
 table: COURSE
@@ -211,22 +211,22 @@ many-to-one institution: StaffImpl, INSTITUTION_FK, lazy, fetch select
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one trainingRecordSectionPreset: TrainingRecordSectionImpl, TRAINING_RECORD_SECTION_PRESET_FK, lazy, fetch select
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select
-property certificate: CERTIFICATE, java.lang.Boolean as BIT by boolean, not null
+property certificate: CERTIFICATE, java.lang.Boolean as BOOLEAN by boolean, not null
 property cvCommentPreset: CV_COMMENT_PRESET, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property cvTitle: CV_TITLE, java.lang.String as VARCHAR by string
-property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BIT by boolean, not null
+property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
 property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property description: DESCRIPTION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property expires: EXPIRES, java.lang.Boolean as BIT by boolean, not null
+property expires: EXPIRES, java.lang.Boolean as BOOLEAN by boolean, not null
 property maxNumberOfParticipants: MAX_NUMBER_OF_PARTICIPANTS, java.lang.Long as BIGINT by long
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
 property name: NAME, java.lang.String as VARCHAR by string, not null
 property participationDeadline: PARTICIPATION_DEADLINE, java.util.Date as TIMESTAMP by timestamp
-property selfRegistration: SELF_REGISTRATION, java.lang.Boolean as BIT by boolean, not null
-property showCommentCvPreset: SHOW_COMMENT_CV_PRESET, java.lang.Boolean as BIT by boolean, not null
-property showCommentTrainingRecordPreset: SHOW_COMMENT_TRAINING_RECORD_PRESET, java.lang.Boolean as BIT by boolean, not null
-property showCvPreset: SHOW_CV_PRESET, java.lang.Boolean as BIT by boolean, not null
-property showTrainingRecordPreset: SHOW_TRAINING_RECORD_PRESET, java.lang.Boolean as BIT by boolean, not null
+property selfRegistration: SELF_REGISTRATION, java.lang.Boolean as BOOLEAN by boolean, not null
+property showCommentCvPreset: SHOW_COMMENT_CV_PRESET, java.lang.Boolean as BOOLEAN by boolean, not null
+property showCommentTrainingRecordPreset: SHOW_COMMENT_TRAINING_RECORD_PRESET, java.lang.Boolean as BOOLEAN by boolean, not null
+property showCvPreset: SHOW_CV_PRESET, java.lang.Boolean as BOOLEAN by boolean, not null
+property showTrainingRecordPreset: SHOW_TRAINING_RECORD_PRESET, java.lang.Boolean as BOOLEAN by boolean, not null
 property start: START, java.util.Date as TIMESTAMP by timestamp
 property stop: STOP, java.util.Date as TIMESTAMP by timestamp, not null
 property validityPeriod: VALIDITY_PERIOD, org.phoenixctms.ctsms.enumeration.VariablePeriod as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType
@@ -252,10 +252,10 @@ property data: DATA, byte[] as BLOB by org.andromda.persistence.hibernate.userty
 property fileName: FILE_NAME, java.lang.String as VARCHAR by string
 property fileSize: FILE_SIZE, java.lang.Long as BIGINT by long
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property showCommentCv: SHOW_COMMENT_CV, java.lang.Boolean as BIT by boolean, not null
-property showCommentTrainingRecord: SHOW_COMMENT_TRAINING_RECORD, java.lang.Boolean as BIT by boolean, not null
-property showCv: SHOW_CV, java.lang.Boolean as BIT by boolean, not null
-property showTrainingRecord: SHOW_TRAINING_RECORD, java.lang.Boolean as BIT by boolean, not null
+property showCommentCv: SHOW_COMMENT_CV, java.lang.Boolean as BOOLEAN by boolean, not null
+property showCommentTrainingRecord: SHOW_COMMENT_TRAINING_RECORD, java.lang.Boolean as BOOLEAN by boolean, not null
+property showCv: SHOW_CV, java.lang.Boolean as BOOLEAN by boolean, not null
+property showTrainingRecord: SHOW_TRAINING_RECORD, java.lang.Boolean as BOOLEAN by boolean, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity CourseParticipationStatusTypeImpl
@@ -266,18 +266,18 @@ bag adminSelfRegistrationTransitions: many-to-many CourseParticipationStatusType
 bag adminTransitions: many-to-many CourseParticipationStatusTypeImpl by ADMIN_TRANSITIONS_FK, fetch of the other end join, table course_participation_admin_transition, key COURSE_PARTICIPATION_STATUS_TYPES_FK, lazy, fetch select, cache null
 bag userSelfRegistrationTransitions: many-to-many CourseParticipationStatusTypeImpl by USER_SELF_REGISTRATION_TRANSITIONS_FK, fetch of the other end join, table course_participation_user_self_registration_transition, key COURSE_PARTICIPATION_STATUS_TYPES_FK, lazy, fetch select, cache null
 bag userTransitions: many-to-many CourseParticipationStatusTypeImpl by USER_TRANSITIONS_FK, fetch of the other end join, table course_participation_user_transition, key COURSE_PARTICIPATION_STATUS_TYPES_FK, lazy, fetch select, cache null
-property acknowledge: ACKNOWLEDGE, java.lang.Boolean as BIT by boolean, not null
-property adminInitial: ADMIN_INITIAL, java.lang.Boolean as BIT by boolean, not null
-property adminSelfRegistrationInitial: ADMIN_SELF_REGISTRATION_INITIAL, java.lang.Boolean as BIT by boolean, not null
-property cancel: CANCEL, java.lang.Boolean as BIT by boolean, not null
+property acknowledge: ACKNOWLEDGE, java.lang.Boolean as BOOLEAN by boolean, not null
+property adminInitial: ADMIN_INITIAL, java.lang.Boolean as BOOLEAN by boolean, not null
+property adminSelfRegistrationInitial: ADMIN_SELF_REGISTRATION_INITIAL, java.lang.Boolean as BOOLEAN by boolean, not null
+property cancel: CANCEL, java.lang.Boolean as BOOLEAN by boolean, not null
 property color: COLOR, org.phoenixctms.ctsms.enumeration.Color as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
-property fileRequired: FILE_REQUIRED, java.lang.Boolean as BIT by boolean, not null
+property fileRequired: FILE_REQUIRED, java.lang.Boolean as BOOLEAN by boolean, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property notify: NOTIFY, java.lang.Boolean as BIT by boolean, not null
-property pass: PASS, java.lang.Boolean as BIT by boolean, not null
-property relevantForCourseAppointments: RELEVANT_FOR_COURSE_APPOINTMENTS, java.lang.Boolean as BIT by boolean, not null
-property userInitial: USER_INITIAL, java.lang.Boolean as BIT by boolean, not null
-property userSelfRegistrationInitial: USER_SELF_REGISTRATION_INITIAL, java.lang.Boolean as BIT by boolean, not null
+property notify: NOTIFY, java.lang.Boolean as BOOLEAN by boolean, not null
+property pass: PASS, java.lang.Boolean as BOOLEAN by boolean, not null
+property relevantForCourseAppointments: RELEVANT_FOR_COURSE_APPOINTMENTS, java.lang.Boolean as BOOLEAN by boolean, not null
+property userInitial: USER_INITIAL, java.lang.Boolean as BOOLEAN by boolean, not null
+property userSelfRegistrationInitial: USER_SELF_REGISTRATION_INITIAL, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity CriteriaImpl
 table: CRITERIA
@@ -288,10 +288,10 @@ bag journalEntries: one-to-many JournalEntryImpl, table JOURNAL_ENTRY, key CRITE
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 property category: CATEGORY, java.lang.String as VARCHAR by string
 property comment: COMMENT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BIT by boolean, not null
+property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
 property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property label: LABEL, java.lang.String as VARCHAR by string, not null
-property loadByDefault: LOAD_BY_DEFAULT, java.lang.Boolean as BIT by boolean, not null
+property loadByDefault: LOAD_BY_DEFAULT, java.lang.Boolean as BOOLEAN by boolean, not null
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
 property module: MODULE, org.phoenixctms.ctsms.enumeration.DBModule as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
@@ -302,7 +302,7 @@ table: CRITERION
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
 many-to-one criteria: CriteriaImpl, CRITERIA_FK, lazy, fetch select, not null
-property booleanValue: BOOLEAN_VALUE, java.lang.Boolean as BIT by boolean
+property booleanValue: BOOLEAN_VALUE, java.lang.Boolean as BOOLEAN by boolean
 property dateValue: DATE_VALUE, java.util.Date as TIMESTAMP by timestamp
 property floatValue: FLOAT_VALUE, java.lang.Double as DOUBLE by double
 property longValue: LONG_VALUE, java.lang.Long as BIGINT by long
@@ -359,8 +359,8 @@ many-to-one section: CvSectionImpl, SECTION_FK, lazy, fetch select, not null
 many-to-one staff: StaffImpl, STAFF_FK, lazy, fetch select, not null
 property comment: COMMENT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property showCommentCv: SHOW_COMMENT_CV, java.lang.Boolean as BIT by boolean, not null
-property showCv: SHOW_CV, java.lang.Boolean as BIT by boolean, not null
+property showCommentCv: SHOW_COMMENT_CV, java.lang.Boolean as BOOLEAN by boolean, not null
+property showCv: SHOW_CV, java.lang.Boolean as BOOLEAN by boolean, not null
 property start: START, java.util.Date as TIMESTAMP by timestamp
 property stop: STOP, java.util.Date as TIMESTAMP by timestamp
 property title: TITLE, java.lang.String as VARCHAR by string, not null
@@ -373,9 +373,9 @@ cache: read-write
 property descriptionL10nKey: DESCRIPTION_L10N_KEY, java.lang.String as VARCHAR by string
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 property position: POSITION, java.lang.Long as BIGINT by long, not null
-property showCvPreset: SHOW_CV_PRESET, java.lang.Boolean as BIT by boolean, not null
+property showCvPreset: SHOW_CV_PRESET, java.lang.Boolean as BOOLEAN by boolean, not null
 property titlePresetL10nKey: TITLE_PRESET_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity DataTableColumnImpl
 table: DATA_TABLE_COLUMN
@@ -384,7 +384,7 @@ cache: read-write
 many-to-one user: UserImpl, USER_FK, lazy, fetch select, not null
 property columnName: COLUMN_NAME, java.lang.String as VARCHAR by string, not null
 property tableName: TABLE_NAME, java.lang.String as VARCHAR by string, not null
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity DepartmentImpl
 table: DEPARTMENT
@@ -402,7 +402,7 @@ property keySalt: KEY_SALT, byte[] as BLOB by org.andromda.persistence.hibernate
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity DiagnosisImpl
 table: DIAGNOSIS
@@ -432,7 +432,7 @@ many-to-one visitScheduleItem: VisitScheduleItemImpl, VISIT_SCHEDULE_ITEM_FK, la
 property calendar: CALENDAR, java.lang.String as VARCHAR by string
 property comment: COMMENT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property selfAllocatable: SELF_ALLOCATABLE, java.lang.Boolean as BIT by boolean, not null
+property selfAllocatable: SELF_ALLOCATABLE, java.lang.Boolean as BOOLEAN by boolean, not null
 property start: START, java.util.Date as TIMESTAMP by timestamp, not null
 property stop: STOP, java.util.Date as TIMESTAMP by timestamp, not null
 property title: TITLE, java.lang.String as VARCHAR by string
@@ -461,23 +461,23 @@ many-to-one ecrf: ECRFImpl, ECRF_FK, lazy, fetch select, not null
 many-to-one field: InputFieldImpl, FIELD_FK, lazy, fetch select, not null
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
-property auditTrail: AUDIT_TRAIL, java.lang.Boolean as BIT by boolean, not null
+property auditTrail: AUDIT_TRAIL, java.lang.Boolean as BOOLEAN by boolean, not null
 property commentL10nKey: COMMENT_L10N_KEY, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BIT by boolean, not null
+property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
 property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property disabled: DISABLED, java.lang.Boolean as BIT by boolean, not null
+property disabled: DISABLED, java.lang.Boolean as BOOLEAN by boolean, not null
 property externalId: EXTERNAL_ID, java.lang.String as VARCHAR by string
 property jsOutputExpression: JS_OUTPUT_EXPRESSION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property jsValueExpression: JS_VALUE_EXPRESSION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property jsVariableName: JS_VARIABLE_NAME, java.lang.String as VARCHAR by string
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property notify: NOTIFY, java.lang.Boolean as BIT by boolean, not null
-property optional: OPTIONAL, java.lang.Boolean as BIT by boolean, not null
+property notify: NOTIFY, java.lang.Boolean as BOOLEAN by boolean, not null
+property optional: OPTIONAL, java.lang.Boolean as BOOLEAN by boolean, not null
 property position: POSITION, java.lang.Long as BIGINT by long, not null
-property reasonForChangeRequired: REASON_FOR_CHANGE_REQUIRED, java.lang.Boolean as BIT by boolean, not null
+property reasonForChangeRequired: REASON_FOR_CHANGE_REQUIRED, java.lang.Boolean as BOOLEAN by boolean, not null
 property ref: REF, java.lang.String as VARCHAR by string, not null
 property section: SECTION, java.lang.String as VARCHAR by string
-property series: SERIES, java.lang.Boolean as BIT by boolean, not null
+property series: SERIES, java.lang.Boolean as BOOLEAN by boolean, not null
 property titleL10nKey: TITLE_L10N_KEY, java.lang.String as VARCHAR by string
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
@@ -504,17 +504,17 @@ id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, i
 cache: read-write
 bag transitions: many-to-many ECRFFieldStatusTypeImpl by TRANSITIONS_FK, fetch of the other end join, table ecrf_field_status_transition, key E_C_R_F_FIELD_STATUS_TYPES_FK, lazy, fetch select, cache null
 property color: COLOR, org.phoenixctms.ctsms.enumeration.Color as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
-property commentRequired: COMMENT_REQUIRED, java.lang.Boolean as BIT by boolean, not null
-property initial: INITIAL, java.lang.Boolean as BIT by boolean, not null
+property commentRequired: COMMENT_REQUIRED, java.lang.Boolean as BOOLEAN by boolean, not null
+property initial: INITIAL, java.lang.Boolean as BOOLEAN by boolean, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property proposed: PROPOSED, java.lang.Boolean as BIT by boolean, not null
+property proposed: PROPOSED, java.lang.Boolean as BOOLEAN by boolean, not null
 property queue: QUEUE, org.phoenixctms.ctsms.enumeration.ECRFFieldStatusQueue as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
-property resolved: RESOLVED, java.lang.Boolean as BIT by boolean, not null
-property unlockValue: UNLOCK_VALUE, java.lang.Boolean as BIT by boolean, not null
-property updated: UPDATED, java.lang.Boolean as BIT by boolean, not null
-property validationError: VALIDATION_ERROR, java.lang.Boolean as BIT by boolean, not null
-property validationFailed: VALIDATION_FAILED, java.lang.Boolean as BIT by boolean, not null
-property validationSuccess: VALIDATION_SUCCESS, java.lang.Boolean as BIT by boolean, not null
+property resolved: RESOLVED, java.lang.Boolean as BOOLEAN by boolean, not null
+property unlockValue: UNLOCK_VALUE, java.lang.Boolean as BOOLEAN by boolean, not null
+property updated: UPDATED, java.lang.Boolean as BOOLEAN by boolean, not null
+property validationError: VALIDATION_ERROR, java.lang.Boolean as BOOLEAN by boolean, not null
+property validationFailed: VALIDATION_FAILED, java.lang.Boolean as BOOLEAN by boolean, not null
+property validationSuccess: VALIDATION_SUCCESS, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity ECRFFieldValueImpl
 table: ecrf_field_value
@@ -544,17 +544,17 @@ bag visits: many-to-many VisitImpl by VISITS_FK, fetch of the other end join, ta
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one probandListStatus: ProbandListStatusTypeImpl, PROBAND_LIST_STATUS_FK, lazy, fetch select
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
-property active: ACTIVE, java.lang.Boolean as BIT by boolean, not null
+property active: ACTIVE, java.lang.Boolean as BOOLEAN by boolean, not null
 property charge: CHARGE, java.lang.Double as DOUBLE by double, not null
-property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BIT by boolean, not null
+property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
 property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property description: DESCRIPTION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property disabled: DISABLED, java.lang.Boolean as BIT by boolean, not null
-property enableBrowserFieldCalculation: ENABLE_BROWSER_FIELD_CALCULATION, java.lang.Boolean as BIT by boolean, not null
+property disabled: DISABLED, java.lang.Boolean as BOOLEAN by boolean, not null
+property enableBrowserFieldCalculation: ENABLE_BROWSER_FIELD_CALCULATION, java.lang.Boolean as BOOLEAN by boolean, not null
 property externalId: EXTERNAL_ID, java.lang.String as VARCHAR by string
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
 property name: NAME, java.lang.String as VARCHAR by string, not null
-property repeatable: REPEATABLE, java.lang.Boolean as BIT by boolean, not null
+property repeatable: REPEATABLE, java.lang.Boolean as BOOLEAN by boolean, not null
 property revision: REVISION, java.lang.String as VARCHAR by string
 property title: TITLE, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
@@ -589,19 +589,19 @@ id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, i
 cache: read-write
 bag actions: many-to-many ECRFStatusActionImpl by ACTIONS_FK, fetch of the other end join, table ecrf_status_type_action, key E_C_R_F_STATUS_TYPES_FK, not lazy, fetch select, cache null
 bag transitions: many-to-many ECRFStatusTypeImpl by TRANSITIONS_FK, fetch of the other end join, table ecrf_status_transition, key E_C_R_F_STATUS_TYPES_FK, lazy, fetch select, cache null
-property applyEcrfProbandListStatus: APPLY_ECRF_PROBAND_LIST_STATUS, java.lang.Boolean as BIT by boolean, not null
-property auditTrail: AUDIT_TRAIL, java.lang.Boolean as BIT by boolean, not null
+property applyEcrfProbandListStatus: APPLY_ECRF_PROBAND_LIST_STATUS, java.lang.Boolean as BOOLEAN by boolean, not null
+property auditTrail: AUDIT_TRAIL, java.lang.Boolean as BOOLEAN by boolean, not null
 property color: COLOR, org.phoenixctms.ctsms.enumeration.Color as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
-property done: DONE, java.lang.Boolean as BIT by boolean, not null
-property fieldStatusLockdown: FIELD_STATUS_LOCKDOWN, java.lang.Boolean as BIT by boolean, not null
-property initial: INITIAL, java.lang.Boolean as BIT by boolean, not null
+property done: DONE, java.lang.Boolean as BOOLEAN by boolean, not null
+property fieldStatusLockdown: FIELD_STATUS_LOCKDOWN, java.lang.Boolean as BOOLEAN by boolean, not null
+property initial: INITIAL, java.lang.Boolean as BOOLEAN by boolean, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 property nodeStyleClass: NODE_STYLE_CLASS, java.lang.String as VARCHAR by string
-property reasonForChangeRequired: REASON_FOR_CHANGE_REQUIRED, java.lang.Boolean as BIT by boolean, not null
-property review: REVIEW, java.lang.Boolean as BIT by boolean, not null
-property validated: VALIDATED, java.lang.Boolean as BIT by boolean, not null
-property valueLockdown: VALUE_LOCKDOWN, java.lang.Boolean as BIT by boolean, not null
-property verified: VERIFIED, java.lang.Boolean as BIT by boolean, not null
+property reasonForChangeRequired: REASON_FOR_CHANGE_REQUIRED, java.lang.Boolean as BOOLEAN by boolean, not null
+property review: REVIEW, java.lang.Boolean as BOOLEAN by boolean, not null
+property validated: VALIDATED, java.lang.Boolean as BOOLEAN by boolean, not null
+property valueLockdown: VALUE_LOCKDOWN, java.lang.Boolean as BOOLEAN by boolean, not null
+property verified: VERIFIED, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity ErrorImpl
 table: ERROR
@@ -636,8 +636,8 @@ many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not nu
 many-to-one proband: ProbandImpl, PROBAND_FK, lazy, fetch select
 many-to-one staff: StaffImpl, STAFF_FK, lazy, fetch select
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select
-property active: ACTIVE, java.lang.Boolean as BIT by boolean, not null
-property allDepartments: ALL_DEPARTMENTS, java.lang.Boolean as BIT by boolean, not null
+property active: ACTIVE, java.lang.Boolean as BOOLEAN by boolean, not null
+property allDepartments: ALL_DEPARTMENTS, java.lang.Boolean as BOOLEAN by boolean, not null
 property comment: COMMENT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property commentHash: COMMENT_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property commentIv: COMMENT_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
@@ -646,7 +646,7 @@ property dataIv: DATA_IV, byte[] as BLOB by org.andromda.persistence.hibernate.u
 property encryptedComment: ENCRYPTED_COMMENT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property encryptedFileName: ENCRYPTED_FILE_NAME, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property encryptedTitle: ENCRYPTED_TITLE, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property externalFile: EXTERNAL_FILE, java.lang.Boolean as BIT by boolean, not null
+property externalFile: EXTERNAL_FILE, java.lang.Boolean as BOOLEAN by boolean, not null
 property externalFileName: EXTERNAL_FILE_NAME, java.lang.String as VARCHAR by string
 property fileName: FILE_NAME, java.lang.String as VARCHAR by string
 property fileNameHash: FILE_NAME_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
@@ -655,7 +655,7 @@ property logicalPath: LOGICAL_PATH, java.lang.String as VARCHAR by string, not n
 property md5: MD5, java.lang.String as VARCHAR by string, not null
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
 property module: MODULE, org.phoenixctms.ctsms.enumeration.FileModule as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
-property publicFile: PUBLIC_FILE, java.lang.Boolean as BIT by boolean, not null
+property publicFile: PUBLIC_FILE, java.lang.Boolean as BOOLEAN by boolean, not null
 property size: SIZE, java.lang.Long as BIGINT by long, not null
 property title: TITLE, java.lang.String as VARCHAR by string
 property titleHash: TITLE_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
@@ -666,10 +666,10 @@ property version: VERSION, java.lang.Long as BIGINT by long, not null
 table: HOLIDAY
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
-property active: ACTIVE, java.lang.Boolean as BIT by boolean, not null
+property active: ACTIVE, java.lang.Boolean as BOOLEAN by boolean, not null
 property base: BASE, org.phoenixctms.ctsms.enumeration.HolidayBaseDate as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property day: DAY, java.lang.Integer as INTEGER by integer
-property holiday: HOLIDAY, java.lang.Boolean as BIT by boolean, not null
+property holiday: HOLIDAY, java.lang.Boolean as BOOLEAN by boolean, not null
 property month: MONTH, java.lang.Integer as INTEGER by integer
 property n: N, java.lang.Integer as INTEGER by integer
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
@@ -683,7 +683,7 @@ cache: read-write
 property module: MODULE, org.phoenixctms.ctsms.enumeration.HyperlinkModule as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 property titlePresetL10nKey: TITLE_PRESET_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity HyperlinkImpl
 table: HYPERLINK
@@ -696,8 +696,8 @@ many-to-one inventory: InventoryImpl, INVENTORY_FK, lazy, fetch select
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one staff: StaffImpl, STAFF_FK, lazy, fetch select
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select
-property active: ACTIVE, java.lang.Boolean as BIT by boolean, not null
-property allDepartments: ALL_DEPARTMENTS, java.lang.Boolean as BIT by boolean, not null
+property active: ACTIVE, java.lang.Boolean as BOOLEAN by boolean, not null
+property allDepartments: ALL_DEPARTMENTS, java.lang.Boolean as BOOLEAN by boolean, not null
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
 property title: TITLE, java.lang.String as VARCHAR by string, not null
 property url: URL, java.lang.String as VARCHAR by string, not null
@@ -708,7 +708,7 @@ table: ICD_SYST_BLOCK
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
 property code: CODE, java.lang.String as VARCHAR by string, not null
-property last: LAST, java.lang.Boolean as BIT by boolean, not null
+property last: LAST, java.lang.Boolean as BOOLEAN by boolean, not null
 property level: LEVEL, java.lang.Integer as INTEGER by integer, not null
 property preferredRubricLabel: PREFERRED_RUBRIC_LABEL, java.lang.String as VARCHAR by string, not null
 
@@ -718,7 +718,7 @@ id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, i
 cache: read-write
 bag modifiers: one-to-many IcdSystModifierImpl, table ICD_SYST_MODIFIER, key ICD_SYST_CATEGORY_FK, lazy, fetch select, cache read-write
 property code: CODE, java.lang.String as VARCHAR by string, not null
-property last: LAST, java.lang.Boolean as BIT by boolean, not null
+property last: LAST, java.lang.Boolean as BOOLEAN by boolean, not null
 property level: LEVEL, java.lang.Integer as INTEGER by integer, not null
 property preferredRubricLabel: PREFERRED_RUBRIC_LABEL, java.lang.String as VARCHAR by string, not null
 
@@ -755,12 +755,12 @@ bag listEntryTags: one-to-many ProbandListEntryTagImpl, table PROBAND_LIST_ENTRY
 bag units: one-to-many InputFieldUnitImpl, table INPUT_FIELD_UNIT, key FIELD_FK, inverse, lazy, fetch select, cache read-write
 many-to-one contentType: MimeTypeImpl, CONTENT_TYPE_FK, lazy, fetch select
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
-property booleanPreset: BOOLEAN_PRESET, java.lang.Boolean as BIT by boolean
+property booleanPreset: BOOLEAN_PRESET, java.lang.Boolean as BOOLEAN by boolean
 property bottomCommentL10nKey: BOTTOM_COMMENT_L10N_KEY, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property category: CATEGORY, java.lang.String as VARCHAR by string
 property data: DATA, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy
 property datePreset: DATE_PRESET, java.util.Date as TIMESTAMP by timestamp
-property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BIT by boolean, not null
+property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
 property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property externalId: EXTERNAL_ID, java.lang.String as VARCHAR by string
 property fieldType: FIELD_TYPE, org.phoenixctms.ctsms.enumeration.InputFieldType as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
@@ -771,12 +771,12 @@ property floatPrecision: FLOAT_PRECISION, java.lang.Integer as INTEGER by intege
 property floatPreset: FLOAT_PRESET, java.lang.Double as DOUBLE by double
 property floatUpperLimit: FLOAT_UPPER_LIMIT, java.lang.Double as DOUBLE by double
 property height: HEIGHT, java.lang.Long as BIGINT by long
-property learn: LEARN, java.lang.Boolean as BIT by boolean
-property localized: LOCALIZED, java.lang.Boolean as BIT by boolean, not null
+property learn: LEARN, java.lang.Boolean as BOOLEAN by boolean
+property localized: LOCALIZED, java.lang.Boolean as BOOLEAN by boolean, not null
 property longLowerLimit: LONG_LOWER_LIMIT, java.lang.Long as BIGINT by long
 property longPreset: LONG_PRESET, java.lang.Long as BIGINT by long
 property longUpperLimit: LONG_UPPER_LIMIT, java.lang.Long as BIGINT by long
-property matrixTransposed: MATRIX_TRANSPOSED, java.lang.Boolean as BIT by boolean
+property matrixTransposed: MATRIX_TRANSPOSED, java.lang.Boolean as BOOLEAN by boolean
 property maxDate: MAX_DATE, java.util.Date as TIMESTAMP by timestamp
 property maxSelections: MAX_SELECTIONS, java.lang.Integer as INTEGER by integer
 property maxTime: MAX_TIME, java.util.Date as TIMESTAMP by timestamp
@@ -787,15 +787,15 @@ property minTime: MIN_TIME, java.util.Date as TIMESTAMP by timestamp
 property minTimestamp: MIN_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property photo: PHOTO, java.lang.Boolean as BIT by boolean
+property photo: PHOTO, java.lang.Boolean as BOOLEAN by boolean
 property regExp: REG_EXP, java.lang.String as VARCHAR by string
-property strict: STRICT, java.lang.Boolean as BIT by boolean
+property strict: STRICT, java.lang.Boolean as BOOLEAN by boolean
 property textPresetL10nKey: TEXT_PRESET_L10N_KEY, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property timePreset: TIME_PRESET, java.util.Date as TIMESTAMP by timestamp
 property timestampPreset: TIMESTAMP_PRESET, java.util.Date as TIMESTAMP by timestamp
 property titleL10nKey: TITLE_L10N_KEY, java.lang.String as VARCHAR by string
 property topCommentL10nKey: TOP_COMMENT_L10N_KEY, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property userTimeZone: USER_TIME_ZONE, java.lang.Boolean as BIT by boolean, not null
+property userTimeZone: USER_TIME_ZONE, java.lang.Boolean as BOOLEAN by boolean, not null
 property validationErrorMsgL10nKey: VALIDATION_ERROR_MSG_L10N_KEY, java.lang.String as VARCHAR by string
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 property width: WIDTH, java.lang.Long as BIGINT by long
@@ -809,13 +809,13 @@ bag randomizationLists: many-to-many StratificationRandomizationListImpl by RAND
 many-to-one field: InputFieldImpl, FIELD_FK, lazy, fetch select, not null
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 property columnL10nKey: COLUMN_L10N_KEY, java.lang.String as VARCHAR by string
-property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BIT by boolean, not null
+property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
 property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property inkRegion: INK_REGION, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property localized: LOCALIZED, java.lang.Boolean as BIT by boolean, not null
+property localized: LOCALIZED, java.lang.Boolean as BOOLEAN by boolean, not null
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property preset: PRESET, java.lang.Boolean as BIT by boolean, not null
+property preset: PRESET, java.lang.Boolean as BOOLEAN by boolean, not null
 property rowL10nKey: ROW_L10N_KEY, java.lang.String as VARCHAR by string
 property strokesId: STROKES_ID, java.lang.String as VARCHAR by string
 property value: VALUE, java.lang.String as VARCHAR by string, not null
@@ -827,17 +827,17 @@ id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, i
 cache: read-write
 many-to-one field: InputFieldImpl, FIELD_FK, lazy, fetch select, not null
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
-property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BIT by boolean, not null
+property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
 property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property floatLowerLimit: FLOAT_LOWER_LIMIT, java.lang.Double as DOUBLE by double
 property floatUpperLimit: FLOAT_UPPER_LIMIT, java.lang.Double as DOUBLE by double
-property localized: LOCALIZED, java.lang.Boolean as BIT by boolean, not null
+property localized: LOCALIZED, java.lang.Boolean as BOOLEAN by boolean, not null
 property longLowerLimit: LONG_LOWER_LIMIT, java.lang.Long as BIGINT by long
 property longUpperLimit: LONG_UPPER_LIMIT, java.lang.Long as BIGINT by long
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 property position: POSITION, java.lang.Long as BIGINT by long, not null
-property preset: PRESET, java.lang.Boolean as BIT by boolean, not null
+property preset: PRESET, java.lang.Boolean as BOOLEAN by boolean, not null
 property validationErrorMsgL10nKey: VALIDATION_ERROR_MSG_L10N_KEY, java.lang.String as VARCHAR by string
 property value: VALUE, java.lang.String as VARCHAR by string, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
@@ -849,7 +849,7 @@ cache: read-write
 bag selectionValues: many-to-many InputFieldSelectionSetValueImpl by SELECTION_VALUES_FK, fetch of the other end join, table input_field_value_selection, key INPUT_FIELD_VALUES_FK, lazy, fetch select, cache null
 many-to-one fileValue: FileImpl, FILE_VALUE_FK, lazy, fetch select
 many-to-one unit: InputFieldUnitImpl, UNIT_FK, lazy, fetch select
-property booleanValue: BOOLEAN_VALUE, java.lang.Boolean as BIT by boolean
+property booleanValue: BOOLEAN_VALUE, java.lang.Boolean as BOOLEAN by boolean
 property dateValue: DATE_VALUE, java.util.Date as TIMESTAMP by timestamp
 property floatValue: FLOAT_VALUE, java.lang.Double as DOUBLE by double
 property inkValue: INK_VALUE, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
@@ -868,21 +868,21 @@ bag visits: many-to-many VisitImpl by VISITS_FK, fetch of the other end join, ta
 many-to-one field: InputFieldImpl, FIELD_FK, lazy, fetch select, not null
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
-property active: ACTIVE, java.lang.Boolean as BIT by boolean, not null
-property activeSignup: ACTIVE_SIGNUP, java.lang.Boolean as BIT by boolean, not null
+property active: ACTIVE, java.lang.Boolean as BOOLEAN by boolean, not null
+property activeSignup: ACTIVE_SIGNUP, java.lang.Boolean as BOOLEAN by boolean, not null
 property category: CATEGORY, java.lang.String as VARCHAR by string
 property commentL10nKey: COMMENT_L10N_KEY, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BIT by boolean, not null
+property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
 property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property disabled: DISABLED, java.lang.Boolean as BIT by boolean, not null
-property excelDate: EXCEL_DATE, java.lang.Boolean as BIT by boolean, not null
-property excelValue: EXCEL_VALUE, java.lang.Boolean as BIT by boolean, not null
+property disabled: DISABLED, java.lang.Boolean as BOOLEAN by boolean, not null
+property excelDate: EXCEL_DATE, java.lang.Boolean as BOOLEAN by boolean, not null
+property excelValue: EXCEL_VALUE, java.lang.Boolean as BOOLEAN by boolean, not null
 property externalId: EXTERNAL_ID, java.lang.String as VARCHAR by string
 property jsOutputExpression: JS_OUTPUT_EXPRESSION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property jsValueExpression: JS_VALUE_EXPRESSION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property jsVariableName: JS_VARIABLE_NAME, java.lang.String as VARCHAR by string
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property optional: OPTIONAL, java.lang.Boolean as BIT by boolean, not null
+property optional: OPTIONAL, java.lang.Boolean as BOOLEAN by boolean, not null
 property position: POSITION, java.lang.Long as BIGINT by long, not null
 property ref: REF, java.lang.String as VARCHAR by string, not null
 property titleL10nKey: TITLE_L10N_KEY, java.lang.String as VARCHAR by string
@@ -925,10 +925,10 @@ cache: read-write
 property color: COLOR, org.phoenixctms.ctsms.enumeration.Color as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 property nodeStyleClass: NODE_STYLE_CLASS, java.lang.String as VARCHAR by string
-property relevantForCourseAppointments: RELEVANT_FOR_COURSE_APPOINTMENTS, java.lang.Boolean as BIT by boolean, not null
-property relevantForProbandAppointments: RELEVANT_FOR_PROBAND_APPOINTMENTS, java.lang.Boolean as BIT by boolean, not null
-property relevantForTrialAppointments: RELEVANT_FOR_TRIAL_APPOINTMENTS, java.lang.Boolean as BIT by boolean, not null
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
+property relevantForCourseAppointments: RELEVANT_FOR_COURSE_APPOINTMENTS, java.lang.Boolean as BOOLEAN by boolean, not null
+property relevantForProbandAppointments: RELEVANT_FOR_PROBAND_APPOINTMENTS, java.lang.Boolean as BOOLEAN by boolean, not null
+property relevantForTrialAppointments: RELEVANT_FOR_TRIAL_APPOINTMENTS, java.lang.Boolean as BOOLEAN by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity InventoryImpl
 table: INVENTORY
@@ -946,8 +946,8 @@ many-to-one department: DepartmentImpl, DEPARTMENT_FK, lazy, fetch select, not n
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one owner: StaffImpl, OWNER_FK, lazy, fetch select
 many-to-one parent: InventoryImpl, PARENT_FK, lazy, fetch select
-property bookable: BOOKABLE, java.lang.Boolean as BIT by boolean, not null
-property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BIT by boolean, not null
+property bookable: BOOKABLE, java.lang.Boolean as BOOLEAN by boolean, not null
+property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
 property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property maxOverlappingBookings: MAX_OVERLAPPING_BOOKINGS, java.lang.Long as BIGINT by long, not null
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
@@ -976,23 +976,23 @@ property version: VERSION, java.lang.Long as BIGINT by long, not null
 table: INVENTORY_STATUS_TYPE
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
-property addresseeRequired: ADDRESSEE_REQUIRED, java.lang.Boolean as BIT by boolean, not null
-property hideAvailability: HIDE_AVAILABILITY, java.lang.Boolean as BIT by boolean, not null
-property inventoryActive: INVENTORY_ACTIVE, java.lang.Boolean as BIT by boolean, not null
+property addresseeRequired: ADDRESSEE_REQUIRED, java.lang.Boolean as BOOLEAN by boolean, not null
+property hideAvailability: HIDE_AVAILABILITY, java.lang.Boolean as BOOLEAN by boolean, not null
+property inventoryActive: INVENTORY_ACTIVE, java.lang.Boolean as BOOLEAN by boolean, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property originatorRequired: ORIGINATOR_REQUIRED, java.lang.Boolean as BIT by boolean, not null
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
+property originatorRequired: ORIGINATOR_REQUIRED, java.lang.Boolean as BOOLEAN by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity InventoryTagImpl
 table: INVENTORY_TAG
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
-property excel: EXCEL, java.lang.Boolean as BIT by boolean, not null
+property excel: EXCEL, java.lang.Boolean as BOOLEAN by boolean, not null
 property maxOccurrence: MAX_OCCURRENCE, java.lang.Integer as INTEGER by integer
 property mismatchMsgL10nKey: MISMATCH_MSG_L10N_KEY, java.lang.String as VARCHAR by string
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 property regExp: REG_EXP, java.lang.String as VARCHAR by string
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity InventoryTagValueImpl
 table: INVENTORY_TAG_VALUE
@@ -1020,7 +1020,7 @@ many-to-one type: JobTypeImpl, TYPE_FK, lazy, fetch select, not null
 property data: DATA, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy
 property dataIv: DATA_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property emailRecipients: EMAIL_RECIPIENTS, java.lang.String as VARCHAR by string
-property encryptedFile: ENCRYPTED_FILE, java.lang.Boolean as BIT by boolean, not null
+property encryptedFile: ENCRYPTED_FILE, java.lang.Boolean as BOOLEAN by boolean, not null
 property encryptedFileName: ENCRYPTED_FILE_NAME, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property fileName: FILE_NAME, java.lang.String as VARCHAR by string
 property fileNameHash: FILE_NAME_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
@@ -1040,18 +1040,18 @@ cache: read-write
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select
 property category: CATEGORY, org.phoenixctms.ctsms.enumeration.JobTypeCategory as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType
 property commandFormat: COMMAND_FORMAT, java.lang.String as VARCHAR by string, not null
-property daily: DAILY, java.lang.Boolean as BIT by boolean, not null
+property daily: DAILY, java.lang.Boolean as BOOLEAN by boolean, not null
 property descriptionL10nKey: DESCRIPTION_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property emailRecipients: EMAIL_RECIPIENTS, java.lang.Boolean as BIT by boolean, not null
-property encryptFile: ENCRYPT_FILE, java.lang.Boolean as BIT by boolean, not null
-property frequent: FREQUENT, java.lang.Boolean as BIT by boolean, not null
-property inputFile: INPUT_FILE, java.lang.Boolean as BIT by boolean, not null
+property emailRecipients: EMAIL_RECIPIENTS, java.lang.Boolean as BOOLEAN by boolean, not null
+property encryptFile: ENCRYPT_FILE, java.lang.Boolean as BOOLEAN by boolean, not null
+property frequent: FREQUENT, java.lang.Boolean as BOOLEAN by boolean, not null
+property inputFile: INPUT_FILE, java.lang.Boolean as BOOLEAN by boolean, not null
 property module: MODULE, org.phoenixctms.ctsms.enumeration.JobModule as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
-property monthly: MONTHLY, java.lang.Boolean as BIT by boolean, not null
+property monthly: MONTHLY, java.lang.Boolean as BOOLEAN by boolean, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property outputFile: OUTPUT_FILE, java.lang.Boolean as BIT by boolean, not null
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
-property weekly: WEEKLY, java.lang.Boolean as BIT by boolean, not null
+property outputFile: OUTPUT_FILE, java.lang.Boolean as BOOLEAN by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
+property weekly: WEEKLY, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity JournalCategoryImpl
 table: JOURNAL_CATEGORY
@@ -1061,9 +1061,9 @@ property color: COLOR, org.phoenixctms.ctsms.enumeration.Color as VARCHAR by org
 property module: MODULE, org.phoenixctms.ctsms.enumeration.JournalModule as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 property nodeStyleClass: NODE_STYLE_CLASS, java.lang.String as VARCHAR by string
-property preset: PRESET, java.lang.Boolean as BIT by boolean, not null
+property preset: PRESET, java.lang.Boolean as BOOLEAN by boolean, not null
 property titlePresetL10nKey: TITLE_PRESET_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity JournalEntryImpl
 table: JOURNAL_ENTRY
@@ -1088,7 +1088,7 @@ property encryptedComment: ENCRYPTED_COMMENT, byte[] as BLOB by org.andromda.per
 property encryptedTitle: ENCRYPTED_TITLE, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
 property realTimestamp: REAL_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property systemMessage: SYSTEM_MESSAGE, java.lang.Boolean as BIT by boolean, not null
+property systemMessage: SYSTEM_MESSAGE, java.lang.Boolean as BOOLEAN by boolean, not null
 property systemMessageCode: SYSTEM_MESSAGE_CODE, java.lang.String as VARCHAR by string
 property systemMessageModule: SYSTEM_MESSAGE_MODULE, org.phoenixctms.ctsms.enumeration.JournalModule as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType
 property title: TITLE, java.lang.String as VARCHAR by string
@@ -1101,7 +1101,7 @@ table: KEY_PAIR
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
 many-to-one owner: UserImpl, OWNER_FK, lazy, fetch select, not null
-one-to-one user: UserImpl, by its property keyPair, lazy, fetch select, not updated
+one-to-one user: UserImpl, by its property keyPair, lazy, fetch select, not inserted, not updated
 property algorithm: ALGORITHM, org.phoenixctms.ctsms.enumeration.KeyPairAlgorithm as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property createdTimestamp: CREATED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
 property cryptoVersion: CRYPTO_VERSION, java.lang.Long as BIGINT by long, not null
@@ -1117,7 +1117,7 @@ id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, i
 cache: read-write
 property maxOccurrence: MAX_OCCURRENCE, java.lang.Integer as INTEGER by integer
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity LecturerImpl
 table: LECTURER
@@ -1141,17 +1141,17 @@ many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not nu
 many-to-one responsiblePerson: StaffImpl, RESPONSIBLE_PERSON_FK, lazy, fetch select
 many-to-one responsiblePersonProxy: StaffImpl, RESPONSIBLE_PERSON_PROXY_FK, lazy, fetch select
 many-to-one type: MaintenanceTypeImpl, TYPE_FK, lazy, fetch select, not null
-property active: ACTIVE, java.lang.Boolean as BIT by boolean, not null
+property active: ACTIVE, java.lang.Boolean as BOOLEAN by boolean, not null
 property charge: CHARGE, java.lang.Double as DOUBLE by double, not null
 property comment: COMMENT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property date: DATE, java.util.Date as TIMESTAMP by timestamp, not null
-property dismissed: DISMISSED, java.lang.Boolean as BIT by boolean, not null
+property dismissed: DISMISSED, java.lang.Boolean as BOOLEAN by boolean, not null
 property dismissedTimestamp: DISMISSED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property notify: NOTIFY, java.lang.Boolean as BIT by boolean, not null
+property notify: NOTIFY, java.lang.Boolean as BOOLEAN by boolean, not null
 property recurrencePeriod: RECURRENCE_PERIOD, org.phoenixctms.ctsms.enumeration.VariablePeriod as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType
 property recurrencePeriodDays: RECURRENCE_PERIOD_DAYS, java.lang.Long as BIGINT by long
-property recurring: RECURRING, java.lang.Boolean as BIT by boolean, not null
+property recurring: RECURRING, java.lang.Boolean as BOOLEAN by boolean, not null
 property reminderPeriod: REMINDER_PERIOD, org.phoenixctms.ctsms.enumeration.VariablePeriod as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property reminderPeriodDays: REMINDER_PERIOD_DAYS, java.lang.Long as BIGINT by long
 property title: TITLE, java.lang.String as VARCHAR by string, not null
@@ -1163,7 +1163,7 @@ id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, i
 cache: read-write
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 property titlePresetL10nKey: TITLE_PRESET_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity MassMailImpl
 table: MASS_MAIL
@@ -1181,57 +1181,57 @@ many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not nu
 many-to-one status: MassMailStatusTypeImpl, STATUS_FK, lazy, fetch select, not null
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select
 many-to-one type: MassMailTypeImpl, TYPE_FK, lazy, fetch select, not null
-property attachEcrfs: ATTACH_ECRFS, java.lang.Boolean as BIT by boolean, not null
-property attachEcrfsOptional: ATTACH_ECRFS_OPTIONAL, java.lang.Boolean as BIT by boolean, not null
-property attachInquiries: ATTACH_INQUIRIES, java.lang.Boolean as BIT by boolean, not null
-property attachInquiriesOptional: ATTACH_INQUIRIES_OPTIONAL, java.lang.Boolean as BIT by boolean, not null
-property attachMassMailFiles: ATTACH_MASS_MAIL_FILES, java.lang.Boolean as BIT by boolean, not null
-property attachMassMailFilesOptional: ATTACH_MASS_MAIL_FILES_OPTIONAL, java.lang.Boolean as BIT by boolean, not null
-property attachProbandFiles: ATTACH_PROBAND_FILES, java.lang.Boolean as BIT by boolean, not null
-property attachProbandFilesOptional: ATTACH_PROBAND_FILES_OPTIONAL, java.lang.Boolean as BIT by boolean, not null
-property attachProbandLetter: ATTACH_PROBAND_LETTER, java.lang.Boolean as BIT by boolean, not null
-property attachProbandLetterOptional: ATTACH_PROBAND_LETTER_OPTIONAL, java.lang.Boolean as BIT by boolean, not null
-property attachProbandListEntryTags: ATTACH_PROBAND_LIST_ENTRY_TAGS, java.lang.Boolean as BIT by boolean, not null
-property attachProbandListEntryTagsOptional: ATTACH_PROBAND_LIST_ENTRY_TAGS_OPTIONAL, java.lang.Boolean as BIT by boolean, not null
-property attachReimbursementsPdf: ATTACH_REIMBURSEMENTS_PDF, java.lang.Boolean as BIT by boolean, not null
-property attachReimbursementsPdfOptional: ATTACH_REIMBURSEMENTS_PDF_OPTIONAL, java.lang.Boolean as BIT by boolean, not null
-property attachTrialFiles: ATTACH_TRIAL_FILES, java.lang.Boolean as BIT by boolean, not null
-property attachTrialFilesOptional: ATTACH_TRIAL_FILES_OPTIONAL, java.lang.Boolean as BIT by boolean, not null
-property attachVisitPlans: ATTACH_VISIT_PLANS, java.lang.Boolean as BIT by boolean, not null
-property attachVisitPlansOptional: ATTACH_VISIT_PLANS_OPTIONAL, java.lang.Boolean as BIT by boolean, not null
+property attachEcrfs: ATTACH_ECRFS, java.lang.Boolean as BOOLEAN by boolean, not null
+property attachEcrfsOptional: ATTACH_ECRFS_OPTIONAL, java.lang.Boolean as BOOLEAN by boolean, not null
+property attachInquiries: ATTACH_INQUIRIES, java.lang.Boolean as BOOLEAN by boolean, not null
+property attachInquiriesOptional: ATTACH_INQUIRIES_OPTIONAL, java.lang.Boolean as BOOLEAN by boolean, not null
+property attachMassMailFiles: ATTACH_MASS_MAIL_FILES, java.lang.Boolean as BOOLEAN by boolean, not null
+property attachMassMailFilesOptional: ATTACH_MASS_MAIL_FILES_OPTIONAL, java.lang.Boolean as BOOLEAN by boolean, not null
+property attachProbandFiles: ATTACH_PROBAND_FILES, java.lang.Boolean as BOOLEAN by boolean, not null
+property attachProbandFilesOptional: ATTACH_PROBAND_FILES_OPTIONAL, java.lang.Boolean as BOOLEAN by boolean, not null
+property attachProbandLetter: ATTACH_PROBAND_LETTER, java.lang.Boolean as BOOLEAN by boolean, not null
+property attachProbandLetterOptional: ATTACH_PROBAND_LETTER_OPTIONAL, java.lang.Boolean as BOOLEAN by boolean, not null
+property attachProbandListEntryTags: ATTACH_PROBAND_LIST_ENTRY_TAGS, java.lang.Boolean as BOOLEAN by boolean, not null
+property attachProbandListEntryTagsOptional: ATTACH_PROBAND_LIST_ENTRY_TAGS_OPTIONAL, java.lang.Boolean as BOOLEAN by boolean, not null
+property attachReimbursementsPdf: ATTACH_REIMBURSEMENTS_PDF, java.lang.Boolean as BOOLEAN by boolean, not null
+property attachReimbursementsPdfOptional: ATTACH_REIMBURSEMENTS_PDF_OPTIONAL, java.lang.Boolean as BOOLEAN by boolean, not null
+property attachTrialFiles: ATTACH_TRIAL_FILES, java.lang.Boolean as BOOLEAN by boolean, not null
+property attachTrialFilesOptional: ATTACH_TRIAL_FILES_OPTIONAL, java.lang.Boolean as BOOLEAN by boolean, not null
+property attachVisitPlans: ATTACH_VISIT_PLANS, java.lang.Boolean as BOOLEAN by boolean, not null
+property attachVisitPlansOptional: ATTACH_VISIT_PLANS_OPTIONAL, java.lang.Boolean as BOOLEAN by boolean, not null
 property bcc: BCC, java.lang.String as VARCHAR by string
 property cc: CC, java.lang.String as VARCHAR by string
-property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BIT by boolean, not null
+property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
 property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property description: DESCRIPTION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property ecrfStatusResend: ECRF_STATUS_RESEND, java.lang.Boolean as BIT by boolean, not null
+property ecrfStatusResend: ECRF_STATUS_RESEND, java.lang.Boolean as BOOLEAN by boolean, not null
 property femaleSalutation: FEMALE_SALUTATION, java.lang.String as VARCHAR by string
 property fromAddress: FROM_ADDRESS, java.lang.String as VARCHAR by string, not null
 property fromName: FROM_NAME, java.lang.String as VARCHAR by string
-property html: HTML, java.lang.Boolean as BIT by boolean, not null
+property html: HTML, java.lang.Boolean as BOOLEAN by boolean, not null
 property locale: LOCALE, java.lang.String as VARCHAR by string, not null
-property lockAfterSending: LOCK_AFTER_SENDING, java.lang.Boolean as BIT by boolean, not null
+property lockAfterSending: LOCK_AFTER_SENDING, java.lang.Boolean as BOOLEAN by boolean, not null
 property maleSalutation: MALE_SALUTATION, java.lang.String as VARCHAR by string
 property massMailFilesLogicalPath: MASS_MAIL_FILES_LOGICAL_PATH, java.lang.String as VARCHAR by string
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
 property name: NAME, java.lang.String as VARCHAR by string, not null
 property otherTo: OTHER_TO, java.lang.String as VARCHAR by string
 property phoneToEmailFormat: PHONE_TO_EMAIL_FORMAT, java.lang.String as VARCHAR by string
-property physicianTo: PHYSICIAN_TO, java.lang.Boolean as BIT by boolean, not null
+property physicianTo: PHYSICIAN_TO, java.lang.Boolean as BOOLEAN by boolean, not null
 property probandFilesLogicalPath: PROBAND_FILES_LOGICAL_PATH, java.lang.String as VARCHAR by string
-property probandListStatusResend: PROBAND_LIST_STATUS_RESEND, java.lang.Boolean as BIT by boolean, not null
-property probandTo: PROBAND_TO, java.lang.Boolean as BIT by boolean, not null
+property probandListStatusResend: PROBAND_LIST_STATUS_RESEND, java.lang.Boolean as BOOLEAN by boolean, not null
+property probandTo: PROBAND_TO, java.lang.Boolean as BOOLEAN by boolean, not null
 property reminderPeriod: REMINDER_PERIOD, org.phoenixctms.ctsms.enumeration.VariablePeriod as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType
 property reminderPeriodDays: REMINDER_PERIOD_DAYS, java.lang.Long as BIGINT by long
 property replyToAddress: REPLY_TO_ADDRESS, java.lang.String as VARCHAR by string, not null
 property replyToName: REPLY_TO_NAME, java.lang.String as VARCHAR by string
 property start: START, java.util.Date as TIMESTAMP by timestamp, not null
-property storeMessages: STORE_MESSAGES, java.lang.Boolean as BIT by boolean, not null
+property storeMessages: STORE_MESSAGES, java.lang.Boolean as BOOLEAN by boolean, not null
 property subjectFormat: SUBJECT_FORMAT, java.lang.String as VARCHAR by string
 property textTemplate: TEXT_TEMPLATE, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType, not null
 property trialFilesLogicalPath: TRIAL_FILES_LOGICAL_PATH, java.lang.String as VARCHAR by string
-property trialTeamTo: TRIAL_TEAM_TO, java.lang.Boolean as BIT by boolean, not null
-property useBeacon: USE_BEACON, java.lang.Boolean as BIT by boolean, not null
+property trialTeamTo: TRIAL_TEAM_TO, java.lang.Boolean as BOOLEAN by boolean, not null
+property useBeacon: USE_BEACON, java.lang.Boolean as BOOLEAN by boolean, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity MassMailRecipientImpl
@@ -1242,7 +1242,7 @@ many-to-one massMail: MassMailImpl, MASS_MAIL_FK, lazy, fetch select, not null
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one proband: ProbandImpl, PROBAND_FK, lazy, fetch select
 property beacon: BEACON, java.lang.String as VARCHAR by string, not null
-property cancelled: CANCELLED, java.lang.Boolean as BIT by boolean, not null
+property cancelled: CANCELLED, java.lang.Boolean as BOOLEAN by boolean, not null
 property confirmed: CONFIRMED, java.lang.Long as BIGINT by long, not null
 property confirmedTimestamp: CONFIRMED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
 property encryptedMimeMessageData: ENCRYPTED_MIME_MESSAGE_DATA, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy
@@ -1254,7 +1254,7 @@ property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by t
 property processedTimestamp: PROCESSED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
 property read: READ, java.lang.Long as BIGINT by long, not null
 property readTimestamp: READ_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
-property sent: SENT, java.lang.Boolean as BIT by boolean, not null
+property sent: SENT, java.lang.Boolean as BOOLEAN by boolean, not null
 property timesProcessed: TIMES_PROCESSED, java.lang.Long as BIGINT by long, not null
 property token: TOKEN, java.lang.String as VARCHAR by string
 property unsubscribed: UNSUBSCRIBED, java.lang.Long as BIGINT by long, not null
@@ -1267,23 +1267,23 @@ id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, i
 cache: read-write
 bag transitions: many-to-many MassMailStatusTypeImpl by TRANSITIONS_FK, fetch of the other end join, table mass_mail_status_transition, key MASS_MAIL_STATUS_TYPES_FK, lazy, fetch select, cache null
 property color: COLOR, org.phoenixctms.ctsms.enumeration.Color as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
-property initial: INITIAL, java.lang.Boolean as BIT by boolean, not null
-property locked: LOCKED, java.lang.Boolean as BIT by boolean, not null
+property initial: INITIAL, java.lang.Boolean as BOOLEAN by boolean, not null
+property locked: LOCKED, java.lang.Boolean as BOOLEAN by boolean, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 property nodeStyleClass: NODE_STYLE_CLASS, java.lang.String as VARCHAR by string
-property sending: SENDING, java.lang.Boolean as BIT by boolean, not null
+property sending: SENDING, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity MassMailTypeImpl
 table: MASS_MAIL_TYPE
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
-property ecrfStatusRequired: ECRF_STATUS_REQUIRED, java.lang.Boolean as BIT by boolean, not null
-property ecrfsRequired: ECRFS_REQUIRED, java.lang.Boolean as BIT by boolean, not null
+property ecrfStatusRequired: ECRF_STATUS_REQUIRED, java.lang.Boolean as BOOLEAN by boolean, not null
+property ecrfsRequired: ECRFS_REQUIRED, java.lang.Boolean as BOOLEAN by boolean, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property probandListStatusRequired: PROBAND_LIST_STATUS_REQUIRED, java.lang.Boolean as BIT by boolean, not null
-property trialRequired: TRIAL_REQUIRED, java.lang.Boolean as BIT by boolean, not null
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
-property visitScheduleItemsRequired: VISIT_SCHEDULE_ITEMS_REQUIRED, java.lang.Boolean as BIT by boolean, not null
+property probandListStatusRequired: PROBAND_LIST_STATUS_REQUIRED, java.lang.Boolean as BOOLEAN by boolean, not null
+property trialRequired: TRIAL_REQUIRED, java.lang.Boolean as BOOLEAN by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
+property visitScheduleItemsRequired: VISIT_SCHEDULE_ITEMS_REQUIRED, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity MedicationImpl
 table: MEDICATION
@@ -1310,7 +1310,7 @@ table: MIME_TYPE
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
 property fileNameExtensions: FILE_NAME_EXTENSIONS, java.lang.String as VARCHAR by string, not null
-property image: IMAGE, java.lang.Boolean as BIT by boolean, not null
+property image: IMAGE, java.lang.Boolean as BOOLEAN by boolean, not null
 property mimeType: MIME_TYPE, java.lang.String as VARCHAR by string, not null
 property module: MODULE, org.phoenixctms.ctsms.enumeration.FileModule as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property nodeStyleClass: NODE_STYLE_CLASS, java.lang.String as VARCHAR by string
@@ -1330,10 +1330,10 @@ property costType: COST_TYPE, java.lang.String as VARCHAR by string
 property encryptedComment: ENCRYPTED_COMMENT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 property method: METHOD, org.phoenixctms.ctsms.enumeration.PaymentMethod as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property paid: PAID, java.lang.Boolean as BIT by boolean, not null
+property paid: PAID, java.lang.Boolean as BOOLEAN by boolean, not null
 property reasonForPayment: REASON_FOR_PAYMENT, java.lang.String as VARCHAR by string
 property reference: REFERENCE, java.lang.String as VARCHAR by string
-property showComment: SHOW_COMMENT, java.lang.Boolean as BIT by boolean, not null
+property showComment: SHOW_COMMENT, java.lang.Boolean as BOOLEAN by boolean, not null
 property transactionTimestamp: TRANSACTION_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 property voucherCode: VOUCHER_CODE, java.lang.String as VARCHAR by string
@@ -1365,7 +1365,7 @@ many-to-one user: UserImpl, USER_FK, lazy, fetch select
 many-to-one visitScheduleItem: VisitScheduleItemImpl, VISIT_SCHEDULE_ITEM_FK, lazy, fetch select
 property date: DATE, java.util.Date as TIMESTAMP by timestamp, not null
 property message: MESSAGE, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property obsolete: OBSOLETE, java.lang.Boolean as BIT by boolean, not null
+property obsolete: OBSOLETE, java.lang.Boolean as BOOLEAN by boolean, not null
 property smsMessage: SMS_MESSAGE, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property subject: SUBJECT, java.lang.String as VARCHAR by string
 
@@ -1375,9 +1375,9 @@ id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, i
 cache: read-write
 many-to-one notification: NotificationImpl, NOTIFICATION_FK, lazy, fetch select, not null
 many-to-one staff: StaffImpl, STAFF_FK, lazy, fetch select, not null
-property dropped: DROPPED, java.lang.Boolean as BIT by boolean, not null
+property dropped: DROPPED, java.lang.Boolean as BOOLEAN by boolean, not null
 property errorMessage: ERROR_MESSAGE, java.lang.String as VARCHAR by string
-property sent: SENT, java.lang.Boolean as BIT by boolean, not null
+property sent: SENT, java.lang.Boolean as BOOLEAN by boolean, not null
 property timesProcessed: TIMES_PROCESSED, java.lang.Long as BIGINT by long, not null
 property timestamp: TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
 
@@ -1390,8 +1390,8 @@ property color: COLOR, org.phoenixctms.ctsms.enumeration.Color as VARCHAR by org
 property messageTemplateL10nKey: MESSAGE_TEMPLATE_L10N_KEY, java.lang.String as VARCHAR by string
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 property nodeStyleClass: NODE_STYLE_CLASS, java.lang.String as VARCHAR by string
-property send: SEND, java.lang.Boolean as BIT by boolean, not null
-property show: SHOW, java.lang.Boolean as BIT by boolean, not null
+property send: SEND, java.lang.Boolean as BOOLEAN by boolean, not null
+property show: SHOW, java.lang.Boolean as BOOLEAN by boolean, not null
 property subjectL10nKey: SUBJECT_L10N_KEY, java.lang.String as VARCHAR by string
 property type: TYPE, org.phoenixctms.ctsms.enumeration.NotificationType as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 
@@ -1414,7 +1414,7 @@ table: OPS_SYST_BLOCK
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
 property code: CODE, java.lang.String as VARCHAR by string, not null
-property last: LAST, java.lang.Boolean as BIT by boolean, not null
+property last: LAST, java.lang.Boolean as BOOLEAN by boolean, not null
 property level: LEVEL, java.lang.Integer as INTEGER by integer, not null
 property preferredRubricLabel: PREFERRED_RUBRIC_LABEL, java.lang.String as VARCHAR by string, not null
 
@@ -1424,7 +1424,7 @@ id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, i
 cache: read-write
 bag modifiers: one-to-many OpsSystModifierImpl, table OPS_SYST_MODIFIER, key OPS_SYST_CATEGORY_FK, lazy, fetch select, cache read-write
 property code: CODE, java.lang.String as VARCHAR by string, not null
-property last: LAST, java.lang.Boolean as BIT by boolean, not null
+property last: LAST, java.lang.Boolean as BOOLEAN by boolean, not null
 property level: LEVEL, java.lang.Integer as INTEGER by integer, not null
 property preferredRubricLabel: PREFERRED_RUBRIC_LABEL, java.lang.String as VARCHAR by string, not null
 
@@ -1470,17 +1470,17 @@ many-to-one user: UserImpl, USER_FK, lazy, fetch select, not null
 property cryptoVersion: CRYPTO_VERSION, java.lang.Long as BIGINT by long, not null
 property departmentPasswordIv: DEPARTMENT_PASSWORD_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property departmentPasswordSalt: DEPARTMENT_PASSWORD_SALT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property enable2fa: ENABLE2FA, java.lang.Boolean as BIT by boolean, not null
+property enable2fa: ENABLE2FA, java.lang.Boolean as BOOLEAN by boolean, not null
 property encryptedDepartmentPassword: ENCRYPTED_DEPARTMENT_PASSWORD, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property encryptedOtpSecret: ENCRYPTED_OTP_SECRET, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property encryptedPassword: ENCRYPTED_PASSWORD, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property expires: EXPIRES, java.lang.Boolean as BIT by boolean, not null
+property expires: EXPIRES, java.lang.Boolean as BOOLEAN by boolean, not null
 property lastLogonAttemptHost: LAST_LOGON_ATTEMPT_HOST, java.lang.String as VARCHAR by string
 property lastLogonAttemptTimestamp: LAST_LOGON_ATTEMPT_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
 property lastSuccessfulLogonHost: LAST_SUCCESSFUL_LOGON_HOST, java.lang.String as VARCHAR by string
 property lastSuccessfulLogonTimestamp: LAST_SUCCESSFUL_LOGON_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
-property limitLogons: LIMIT_LOGONS, java.lang.Boolean as BIT by boolean, not null
-property limitWrongPasswordAttempts: LIMIT_WRONG_PASSWORD_ATTEMPTS, java.lang.Boolean as BIT by boolean, not null
+property limitLogons: LIMIT_LOGONS, java.lang.Boolean as BOOLEAN by boolean, not null
+property limitWrongPasswordAttempts: LIMIT_WRONG_PASSWORD_ATTEMPTS, java.lang.Boolean as BOOLEAN by boolean, not null
 property maxSuccessfulLogons: MAX_SUCCESSFUL_LOGONS, java.lang.Long as BIGINT by long
 property maxWrongPasswordAttemptsSinceLastSuccessfulLogon: MAX_WRONG_PASSWORD_ATTEMPTS_SINCE_LAST_SUCCESSFUL_LOGON, java.lang.Long as BIGINT by long
 property otpCodeHash: OTP_CODE_HASH, java.lang.String as VARCHAR by string
@@ -1493,11 +1493,11 @@ property passwordHash: PASSWORD_HASH, byte[] as BLOB by org.andromda.persistence
 property passwordHashSalt: PASSWORD_HASH_SALT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property passwordIv: PASSWORD_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property passwordSalt: PASSWORD_SALT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
-property prolongable: PROLONGABLE, java.lang.Boolean as BIT by boolean, not null
+property prolongable: PROLONGABLE, java.lang.Boolean as BOOLEAN by boolean, not null
 property resetCodeHash: RESET_CODE_HASH, java.lang.String as VARCHAR by string
 property resetCodeTimestamp: RESET_CODE_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
 property resetCodeToken: RESET_CODE_TOKEN, java.lang.String as VARCHAR by string
-property showOtpRegistrationInfo: SHOW_OTP_REGISTRATION_INFO, java.lang.Boolean as BIT by boolean, not null
+property showOtpRegistrationInfo: SHOW_OTP_REGISTRATION_INFO, java.lang.Boolean as BOOLEAN by boolean, not null
 property successfulLogons: SUCCESSFUL_LOGONS, java.lang.Long as BIGINT by long, not null
 property timestamp: TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
 property tokenKey: TOKEN_KEY, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
@@ -1556,7 +1556,7 @@ property postpositionedTitle3: POSTPOSITIONED_TITLE3, java.lang.String as VARCHA
 property prefixedTitle1: PREFIXED_TITLE1, java.lang.String as VARCHAR by string
 property prefixedTitle2: PREFIXED_TITLE2, java.lang.String as VARCHAR by string
 property prefixedTitle3: PREFIXED_TITLE3, java.lang.String as VARCHAR by string
-property showCv: SHOW_CV, java.lang.Boolean as BIT by boolean
+property showCv: SHOW_CV, java.lang.Boolean as BOOLEAN by boolean
 property width: WIDTH, java.lang.Long as BIGINT by long
 
 == entity PrivacyConsentStatusTypeImpl
@@ -1564,10 +1564,10 @@ table: PRIVACY_CONSENT_STATUS_TYPE
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
 bag transitions: many-to-many PrivacyConsentStatusTypeImpl by TRANSITIONS_FK, fetch of the other end join, table privacy_consent_status_transition, key PRIVACY_CONSENT_STATUS_TYPES_FK, lazy, fetch select, cache null
-property autoDelete: AUTO_DELETE, java.lang.Boolean as BIT by boolean, not null
+property autoDelete: AUTO_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
 property color: COLOR, org.phoenixctms.ctsms.enumeration.Color as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
-property confirm: CONFIRM, java.lang.Boolean as BIT by boolean, not null
-property initial: INITIAL, java.lang.Boolean as BIT by boolean, not null
+property confirm: CONFIRM, java.lang.Boolean as BOOLEAN by boolean, not null
+property initial: INITIAL, java.lang.Boolean as BOOLEAN by boolean, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 
 == entity ProbandAddressImpl
@@ -1577,14 +1577,14 @@ cache: read-write
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one proband: ProbandImpl, PROBAND_FK, lazy, fetch select, not null
 many-to-one type: AddressTypeImpl, TYPE_FK, lazy, fetch select, not null
-property afnus: AFNUS, java.lang.Boolean as BIT by boolean, not null
+property afnus: AFNUS, java.lang.Boolean as BOOLEAN by boolean, not null
 property careOfHash: CARE_OF_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property careOfIv: CARE_OF_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 property cityNameHash: CITY_NAME_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property cityNameIv: CITY_NAME_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 property countryNameHash: COUNTRY_NAME_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property countryNameIv: COUNTRY_NAME_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
-property deliver: DELIVER, java.lang.Boolean as BIT by boolean, not null
+property deliver: DELIVER, java.lang.Boolean as BOOLEAN by boolean, not null
 property doorNumberHash: DOOR_NUMBER_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property doorNumberIv: DOOR_NUMBER_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 property encryptedCareOf: ENCRYPTED_CARE_OF, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
@@ -1606,7 +1606,7 @@ property provinceIv: PROVINCE_IV, byte[] as BLOB by org.andromda.persistence.hib
 property streetNameHash: STREET_NAME_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property streetNameIv: STREET_NAME_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
-property wireTransfer: WIRE_TRANSFER, java.lang.Boolean as BIT by boolean, not null
+property wireTransfer: WIRE_TRANSFER, java.lang.Boolean as BOOLEAN by boolean, not null
 property zipCodeHash: ZIP_CODE_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property zipCodeIv: ZIP_CODE_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 
@@ -1614,16 +1614,16 @@ property zipCodeIv: ZIP_CODE_IV, byte[] as BLOB by org.andromda.persistence.hibe
 table: PROBAND_CATEGORY
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
-property animal: ANIMAL, java.lang.Boolean as BIT by boolean, not null
+property animal: ANIMAL, java.lang.Boolean as BOOLEAN by boolean, not null
 property color: COLOR, org.phoenixctms.ctsms.enumeration.Color as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
-property delete: DELETE, java.lang.Boolean as BIT by boolean, not null
-property locked: LOCKED, java.lang.Boolean as BIT by boolean, not null
+property delete: DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
+property locked: LOCKED, java.lang.Boolean as BOOLEAN by boolean, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 property nodeStyleClass: NODE_STYLE_CLASS, java.lang.String as VARCHAR by string
-property person: PERSON, java.lang.Boolean as BIT by boolean, not null
-property preset: PRESET, java.lang.Boolean as BIT by boolean, not null
-property privacyConsentControl: PRIVACY_CONSENT_CONTROL, java.lang.Boolean as BIT by boolean, not null
-property signup: SIGNUP, java.lang.Boolean as BIT by boolean, not null
+property person: PERSON, java.lang.Boolean as BOOLEAN by boolean, not null
+property preset: PRESET, java.lang.Boolean as BOOLEAN by boolean, not null
+property privacyConsentControl: PRIVACY_CONSENT_CONTROL, java.lang.Boolean as BOOLEAN by boolean, not null
+property signup: SIGNUP, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity ProbandContactDetailValueImpl
 table: PROBAND_CONTACT_DETAIL_VALUE
@@ -1637,8 +1637,8 @@ property commentIv: COMMENT_IV, byte[] as BLOB by org.andromda.persistence.hiber
 property encryptedComment: ENCRYPTED_COMMENT, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 property encryptedValue: ENCRYPTED_VALUE, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property na: NA, java.lang.Boolean as BIT by boolean, not null
-property notify: NOTIFY, java.lang.Boolean as BIT by boolean, not null
+property na: NA, java.lang.Boolean as BOOLEAN by boolean, not null
+property notify: NOTIFY, java.lang.Boolean as BOOLEAN by boolean, not null
 property valueHash: VALUE_HASH, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType
 property valueIv: VALUE_IV, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
@@ -1704,7 +1704,7 @@ many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not nu
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
 property description: DESCRIPTION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property randomize: RANDOMIZE, java.lang.Boolean as BIT by boolean, not null
+property randomize: RANDOMIZE, java.lang.Boolean as BOOLEAN by boolean, not null
 property title: TITLE, java.lang.String as VARCHAR by string, not null
 property token: TOKEN, java.lang.String as VARCHAR by string, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
@@ -1739,11 +1739,11 @@ many-to-one physician: StaffImpl, PHYSICIAN_FK, lazy, fetch select
 many-to-one privacyConsentStatus: PrivacyConsentStatusTypeImpl, PRIVACY_CONSENT_STATUS_FK, lazy, fetch select, not null
 property autoDeleteDeadline: AUTO_DELETE_DEADLINE, java.util.Date as TIMESTAMP by timestamp
 property beacon: BEACON, java.lang.String as VARCHAR by string, not null
-property blinded: BLINDED, java.lang.Boolean as BIT by boolean, not null
-property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BIT by boolean, not null
+property blinded: BLINDED, java.lang.Boolean as BOOLEAN by boolean, not null
+property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
 property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property person: PERSON, java.lang.Boolean as BIT by boolean, not null
+property person: PERSON, java.lang.Boolean as BOOLEAN by boolean, not null
 property rating: RATING, java.lang.Long as BIGINT by long
 property ratingMax: RATING_MAX, java.lang.Long as BIGINT by long
 property version: VERSION, java.lang.Long as BIGINT by long, not null
@@ -1767,7 +1767,7 @@ many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
 property beacon: BEACON, java.lang.String as VARCHAR by string, not null
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
 property position: POSITION, java.lang.Long as BIGINT by long, not null
-property randomized: RANDOMIZED, java.lang.Boolean as BIT by boolean, not null
+property randomized: RANDOMIZED, java.lang.Boolean as BOOLEAN by boolean, not null
 property rating: RATING, java.lang.Long as BIGINT by long
 property ratingMax: RATING_MAX, java.lang.Long as BIGINT by long
 property version: VERSION, java.lang.Long as BIGINT by long, not null
@@ -1783,20 +1783,20 @@ many-to-one field: InputFieldImpl, FIELD_FK, lazy, fetch select, not null
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
 property commentL10nKey: COMMENT_L10N_KEY, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property disabled: DISABLED, java.lang.Boolean as BIT by boolean, not null
-property ecrfValue: ECRF_VALUE, java.lang.Boolean as BIT by boolean, not null
-property excelDate: EXCEL_DATE, java.lang.Boolean as BIT by boolean, not null
-property excelValue: EXCEL_VALUE, java.lang.Boolean as BIT by boolean, not null
+property disabled: DISABLED, java.lang.Boolean as BOOLEAN by boolean, not null
+property ecrfValue: ECRF_VALUE, java.lang.Boolean as BOOLEAN by boolean, not null
+property excelDate: EXCEL_DATE, java.lang.Boolean as BOOLEAN by boolean, not null
+property excelValue: EXCEL_VALUE, java.lang.Boolean as BOOLEAN by boolean, not null
 property externalId: EXTERNAL_ID, java.lang.String as VARCHAR by string
 property jsOutputExpression: JS_OUTPUT_EXPRESSION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property jsValueExpression: JS_VALUE_EXPRESSION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property jsVariableName: JS_VARIABLE_NAME, java.lang.String as VARCHAR by string
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property optional: OPTIONAL, java.lang.Boolean as BIT by boolean, not null
+property optional: OPTIONAL, java.lang.Boolean as BOOLEAN by boolean, not null
 property position: POSITION, java.lang.Long as BIGINT by long, not null
-property randomize: RANDOMIZE, java.lang.Boolean as BIT by boolean, not null
+property randomize: RANDOMIZE, java.lang.Boolean as BOOLEAN by boolean, not null
 property ref: REF, java.lang.String as VARCHAR by string, not null
-property stratification: STRATIFICATION, java.lang.Boolean as BIT by boolean, not null
+property stratification: STRATIFICATION, java.lang.Boolean as BOOLEAN by boolean, not null
 property titleL10nKey: TITLE_L10N_KEY, java.lang.String as VARCHAR by string
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
@@ -1839,17 +1839,17 @@ id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, i
 cache: read-write
 bag logLevels: many-to-many ProbandListStatusLogLevelImpl by LOG_LEVELS_FK, fetch of the other end join, table proband_list_status_type_log_level, key PROBAND_LIST_STATUS_TYPES_FK, lazy, fetch select, cache null
 bag transitions: many-to-many ProbandListStatusTypeImpl by TRANSITIONS_FK, fetch of the other end join, table proband_list_status_transition, key PROBAND_LIST_STATUS_TYPES_FK, lazy, fetch select, cache null
-property blocking: BLOCKING, java.lang.Boolean as BIT by boolean, not null
+property blocking: BLOCKING, java.lang.Boolean as BOOLEAN by boolean, not null
 property color: COLOR, org.phoenixctms.ctsms.enumeration.Color as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
-property count: COUNT, java.lang.Boolean as BIT by boolean, not null
-property ecrfValueInputEnabled: ECRF_VALUE_INPUT_ENABLED, java.lang.Boolean as BIT by boolean, not null
-property ic: IC, java.lang.Boolean as BIT by boolean, not null
-property initial: INITIAL, java.lang.Boolean as BIT by boolean, not null
+property count: COUNT, java.lang.Boolean as BOOLEAN by boolean, not null
+property ecrfValueInputEnabled: ECRF_VALUE_INPUT_ENABLED, java.lang.Boolean as BOOLEAN by boolean, not null
+property ic: IC, java.lang.Boolean as BOOLEAN by boolean, not null
+property initial: INITIAL, java.lang.Boolean as BOOLEAN by boolean, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property person: PERSON, java.lang.Boolean as BIT by boolean, not null
-property reasonRequired: REASON_REQUIRED, java.lang.Boolean as BIT by boolean, not null
-property screening: SCREENING, java.lang.Boolean as BIT by boolean, not null
-property signup: SIGNUP, java.lang.Boolean as BIT by boolean, not null
+property person: PERSON, java.lang.Boolean as BOOLEAN by boolean, not null
+property reasonRequired: REASON_REQUIRED, java.lang.Boolean as BOOLEAN by boolean, not null
+property screening: SCREENING, java.lang.Boolean as BOOLEAN by boolean, not null
+property signup: SIGNUP, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity ProbandStatusEntryImpl
 table: PROBAND_STATUS_ENTRY
@@ -1871,22 +1871,22 @@ property version: VERSION, java.lang.Long as BIGINT by long, not null
 table: PROBAND_STATUS_TYPE
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
-property animal: ANIMAL, java.lang.Boolean as BIT by boolean, not null
-property hideAvailability: HIDE_AVAILABILITY, java.lang.Boolean as BIT by boolean, not null
+property animal: ANIMAL, java.lang.Boolean as BOOLEAN by boolean, not null
+property hideAvailability: HIDE_AVAILABILITY, java.lang.Boolean as BOOLEAN by boolean, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property person: PERSON, java.lang.Boolean as BIT by boolean, not null
-property probandActive: PROBAND_ACTIVE, java.lang.Boolean as BIT by boolean, not null
+property person: PERSON, java.lang.Boolean as BOOLEAN by boolean, not null
+property probandActive: PROBAND_ACTIVE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity ProbandTagImpl
 table: PROBAND_TAG
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
-property animal: ANIMAL, java.lang.Boolean as BIT by boolean, not null
-property excel: EXCEL, java.lang.Boolean as BIT by boolean, not null
+property animal: ANIMAL, java.lang.Boolean as BOOLEAN by boolean, not null
+property excel: EXCEL, java.lang.Boolean as BOOLEAN by boolean, not null
 property maxOccurrence: MAX_OCCURRENCE, java.lang.Integer as INTEGER by integer
 property mismatchMsgL10nKey: MISMATCH_MSG_L10N_KEY, java.lang.String as VARCHAR by string
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property person: PERSON, java.lang.Boolean as BIT by boolean, not null
+property person: PERSON, java.lang.Boolean as BOOLEAN by boolean, not null
 property regExp: REG_EXP, java.lang.String as VARCHAR by string
 
 == entity ProbandTagValueImpl
@@ -1923,7 +1923,7 @@ table: PROFILE_PERMISSION
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
 many-to-one permission: PermissionImpl, PERMISSION_FK, lazy, fetch select, not null
-property active: ACTIVE, java.lang.Boolean as BIT by boolean, not null
+property active: ACTIVE, java.lang.Boolean as BOOLEAN by boolean, not null
 property profile: PROFILE, org.phoenixctms.ctsms.enumeration.PermissionProfile as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 
 == entity RandomizationListCodeImpl
@@ -1936,7 +1936,7 @@ many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not nu
 many-to-one randomizationList: StratificationRandomizationListImpl, RANDOMIZATION_LIST_FK, lazy, fetch select
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select
 property breakTimestamp: BREAK_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp
-property broken: BROKEN, java.lang.Boolean as BIT by boolean, not null
+property broken: BROKEN, java.lang.Boolean as BOOLEAN by boolean, not null
 property code: CODE, java.lang.String as VARCHAR by string, not null
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
 property reasonForBreak: REASON_FOR_BREAK, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
@@ -1947,7 +1947,7 @@ table: RANDOMIZATION_LIST_CODE_VALUE
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
 many-to-one code: RandomizationListCodeImpl, CODE_FK, lazy, fetch select, not null
-property blinded: BLINDED, java.lang.Boolean as BIT by boolean, not null
+property blinded: BLINDED, java.lang.Boolean as BOOLEAN by boolean, not null
 property name: NAME, java.lang.String as VARCHAR by string, not null
 property value: VALUE, java.lang.String as VARCHAR by string
 
@@ -1988,7 +1988,7 @@ table: SPONSORING_TYPE
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity StaffAddressImpl
 table: STAFF_ADDRESS
@@ -1997,12 +1997,12 @@ cache: read-write
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not null
 many-to-one staff: StaffImpl, STAFF_FK, lazy, fetch select
 many-to-one type: AddressTypeImpl, TYPE_FK, lazy, fetch select, not null
-property afnus: AFNUS, java.lang.Boolean as BIT by boolean, not null
+property afnus: AFNUS, java.lang.Boolean as BOOLEAN by boolean, not null
 property careOf: CARE_OF, java.lang.String as VARCHAR by string
 property cityName: CITY_NAME, java.lang.String as VARCHAR by string, not null
 property countryName: COUNTRY_NAME, java.lang.String as VARCHAR by string, not null
-property cv: CV, java.lang.Boolean as BIT by boolean, not null
-property deliver: DELIVER, java.lang.Boolean as BIT by boolean, not null
+property cv: CV, java.lang.Boolean as BOOLEAN by boolean, not null
+property deliver: DELIVER, java.lang.Boolean as BOOLEAN by boolean, not null
 property doorNumber: DOOR_NUMBER, java.lang.String as VARCHAR by string
 property entrance: ENTRANCE, java.lang.String as VARCHAR by string
 property houseNumber: HOUSE_NUMBER, java.lang.String as VARCHAR by string, not null
@@ -2020,8 +2020,8 @@ bag sendDepartmentNotificationTypes: many-to-many NotificationTypeImpl by SEND_D
 property color: COLOR, org.phoenixctms.ctsms.enumeration.Color as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 property nodeStyleClass: NODE_STYLE_CLASS, java.lang.String as VARCHAR by string
-property organisation: ORGANISATION, java.lang.Boolean as BIT by boolean, not null
-property person: PERSON, java.lang.Boolean as BIT by boolean, not null
+property organisation: ORGANISATION, java.lang.Boolean as BOOLEAN by boolean, not null
+property person: PERSON, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity StaffContactDetailValueImpl
 table: STAFF_CONTACT_DETAIL_VALUE
@@ -2032,8 +2032,8 @@ many-to-one staff: StaffImpl, STAFF_FK, lazy, fetch select, not null
 many-to-one type: ContactDetailTypeImpl, TYPE_FK, lazy, fetch select, not null
 property comment: COMMENT, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property na: NA, java.lang.Boolean as BIT by boolean, not null
-property notify: NOTIFY, java.lang.Boolean as BIT by boolean, not null
+property na: NA, java.lang.Boolean as BOOLEAN by boolean, not null
+property notify: NOTIFY, java.lang.Boolean as BOOLEAN by boolean, not null
 property value: VALUE, java.lang.String as VARCHAR by string
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
@@ -2073,14 +2073,14 @@ many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not nu
 many-to-one organisationParticulars: OrganisationContactParticularsImpl, ORGANISATION_PARTICULARS_FK, not lazy, fetch select, cascade delete
 many-to-one parent: StaffImpl, PARENT_FK, lazy, fetch select
 many-to-one personParticulars: PersonContactParticularsImpl, PERSON_PARTICULARS_FK, not lazy, fetch select, cascade delete
-property allocatable: ALLOCATABLE, java.lang.Boolean as BIT by boolean, not null
-property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BIT by boolean, not null
+property allocatable: ALLOCATABLE, java.lang.Boolean as BOOLEAN by boolean, not null
+property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
 property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property employee: EMPLOYEE, java.lang.Boolean as BIT by boolean, not null
+property employee: EMPLOYEE, java.lang.Boolean as BOOLEAN by boolean, not null
 property maxOverlappingShifts: MAX_OVERLAPPING_SHIFTS, java.lang.Long as BIGINT by long, not null
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property person: PERSON, java.lang.Boolean as BIT by boolean, not null
-property supervisor: SUPERVISOR, java.lang.Boolean as BIT by boolean, not null
+property person: PERSON, java.lang.Boolean as BOOLEAN by boolean, not null
+property supervisor: SUPERVISOR, java.lang.Boolean as BOOLEAN by boolean, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity StaffStatusEntryImpl
@@ -2101,23 +2101,23 @@ property version: VERSION, java.lang.Long as BIGINT by long, not null
 table: STAFF_STATUS_TYPE
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
-property hideAvailability: HIDE_AVAILABILITY, java.lang.Boolean as BIT by boolean, not null
+property hideAvailability: HIDE_AVAILABILITY, java.lang.Boolean as BOOLEAN by boolean, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property staffActive: STAFF_ACTIVE, java.lang.Boolean as BIT by boolean, not null
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
+property staffActive: STAFF_ACTIVE, java.lang.Boolean as BOOLEAN by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity StaffTagImpl
 table: STAFF_TAG
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
-property excel: EXCEL, java.lang.Boolean as BIT by boolean, not null
+property excel: EXCEL, java.lang.Boolean as BOOLEAN by boolean, not null
 property maxOccurrence: MAX_OCCURRENCE, java.lang.Integer as INTEGER by integer
 property mismatchMsgL10nKey: MISMATCH_MSG_L10N_KEY, java.lang.String as VARCHAR by string
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property organisation: ORGANISATION, java.lang.Boolean as BIT by boolean, not null
-property person: PERSON, java.lang.Boolean as BIT by boolean, not null
+property organisation: ORGANISATION, java.lang.Boolean as BOOLEAN by boolean, not null
+property person: PERSON, java.lang.Boolean as BOOLEAN by boolean, not null
 property regExp: REG_EXP, java.lang.String as VARCHAR by string
-property trainingRecord: TRAINING_RECORD, java.lang.Boolean as BIT by boolean, not null
+property trainingRecord: TRAINING_RECORD, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity StaffTagValueImpl
 table: STAFF_TAG_VALUE
@@ -2157,7 +2157,7 @@ table: SURVEY_STATUS_TYPE
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity TeamMemberImpl
 table: TEAM_MEMBER
@@ -2167,21 +2167,21 @@ many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select, not nu
 many-to-one role: TeamMemberRoleImpl, ROLE_FK, lazy, fetch select, not null
 many-to-one staff: StaffImpl, STAFF_FK, lazy, fetch select, not null
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
-property access: ACCESS, java.lang.Boolean as BIT by boolean, not null
-property ecrfDesign: ECRF_DESIGN, java.lang.Boolean as BIT by boolean, not null
-property ecrfEntry: ECRF_ENTRY, java.lang.Boolean as BIT by boolean, not null
+property access: ACCESS, java.lang.Boolean as BOOLEAN by boolean, not null
+property ecrfDesign: ECRF_DESIGN, java.lang.Boolean as BOOLEAN by boolean, not null
+property ecrfEntry: ECRF_ENTRY, java.lang.Boolean as BOOLEAN by boolean, not null
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property notifyEcrfFieldStatus: NOTIFY_ECRF_FIELD_STATUS, java.lang.Boolean as BIT by boolean, not null
-property notifyEcrfReviewStatus: NOTIFY_ECRF_REVIEW_STATUS, java.lang.Boolean as BIT by boolean, not null
-property notifyEcrfValidatedStatus: NOTIFY_ECRF_VALIDATED_STATUS, java.lang.Boolean as BIT by boolean, not null
-property notifyEcrfVerifiedStatus: NOTIFY_ECRF_VERIFIED_STATUS, java.lang.Boolean as BIT by boolean, not null
-property notifyOther: NOTIFY_OTHER, java.lang.Boolean as BIT by boolean, not null
-property notifyTimelineEvent: NOTIFY_TIMELINE_EVENT, java.lang.Boolean as BIT by boolean, not null
-property resolve: RESOLVE, java.lang.Boolean as BIT by boolean, not null
-property setup: SETUP, java.lang.Boolean as BIT by boolean, not null
-property sign: SIGN, java.lang.Boolean as BIT by boolean, not null
-property unblind: UNBLIND, java.lang.Boolean as BIT by boolean, not null
-property verify: VERIFY, java.lang.Boolean as BIT by boolean, not null
+property notifyEcrfFieldStatus: NOTIFY_ECRF_FIELD_STATUS, java.lang.Boolean as BOOLEAN by boolean, not null
+property notifyEcrfReviewStatus: NOTIFY_ECRF_REVIEW_STATUS, java.lang.Boolean as BOOLEAN by boolean, not null
+property notifyEcrfValidatedStatus: NOTIFY_ECRF_VALIDATED_STATUS, java.lang.Boolean as BOOLEAN by boolean, not null
+property notifyEcrfVerifiedStatus: NOTIFY_ECRF_VERIFIED_STATUS, java.lang.Boolean as BOOLEAN by boolean, not null
+property notifyOther: NOTIFY_OTHER, java.lang.Boolean as BOOLEAN by boolean, not null
+property notifyTimelineEvent: NOTIFY_TIMELINE_EVENT, java.lang.Boolean as BOOLEAN by boolean, not null
+property resolve: RESOLVE, java.lang.Boolean as BOOLEAN by boolean, not null
+property setup: SETUP, java.lang.Boolean as BOOLEAN by boolean, not null
+property sign: SIGN, java.lang.Boolean as BOOLEAN by boolean, not null
+property unblind: UNBLIND, java.lang.Boolean as BOOLEAN by boolean, not null
+property verify: VERIFY, java.lang.Boolean as BOOLEAN by boolean, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
 == entity TeamMemberRoleImpl
@@ -2190,7 +2190,7 @@ id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, i
 cache: read-write
 property maxOccurrence: MAX_OCCURRENCE, java.lang.Integer as INTEGER by integer
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity TimelineEventImpl
 table: TIMELINE_EVENT
@@ -2203,14 +2203,14 @@ many-to-one parent: TimelineEventImpl, PARENT_FK, lazy, fetch select
 many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
 many-to-one type: TimelineEventTypeImpl, TYPE_FK, lazy, fetch select, not null
 property description: DESCRIPTION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property dismissed: DISMISSED, java.lang.Boolean as BIT by boolean, not null
+property dismissed: DISMISSED, java.lang.Boolean as BOOLEAN by boolean, not null
 property dismissedTimestamp: DISMISSED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
 property importance: IMPORTANCE, org.phoenixctms.ctsms.enumeration.EventImportance as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property notify: NOTIFY, java.lang.Boolean as BIT by boolean, not null
+property notify: NOTIFY, java.lang.Boolean as BOOLEAN by boolean, not null
 property reminderPeriod: REMINDER_PERIOD, org.phoenixctms.ctsms.enumeration.VariablePeriod as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property reminderPeriodDays: REMINDER_PERIOD_DAYS, java.lang.Long as BIGINT by long
-property show: SHOW, java.lang.Boolean as BIT by boolean, not null
+property show: SHOW, java.lang.Boolean as BOOLEAN by boolean, not null
 property start: START, java.util.Date as TIMESTAMP by timestamp, not null
 property stop: STOP, java.util.Date as TIMESTAMP by timestamp
 property title: TITLE, java.lang.String as VARCHAR by string, not null
@@ -2225,12 +2225,12 @@ property importancePreset: IMPORTANCE_PRESET, org.phoenixctms.ctsms.enumeration.
 property maxOccurrence: MAX_OCCURRENCE, java.lang.Integer as INTEGER by integer
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 property nodeStyleClass: NODE_STYLE_CLASS, java.lang.String as VARCHAR by string
-property notifyPreset: NOTIFY_PRESET, java.lang.Boolean as BIT by boolean, not null
-property showPreset: SHOW_PRESET, java.lang.Boolean as BIT by boolean, not null
-property titlePresetFixed: TITLE_PRESET_FIXED, java.lang.Boolean as BIT by boolean, not null
+property notifyPreset: NOTIFY_PRESET, java.lang.Boolean as BOOLEAN by boolean, not null
+property showPreset: SHOW_PRESET, java.lang.Boolean as BOOLEAN by boolean, not null
+property titlePresetFixed: TITLE_PRESET_FIXED, java.lang.Boolean as BOOLEAN by boolean, not null
 property titlePresetL10nKey: TITLE_PRESET_L10N_KEY, java.lang.String as VARCHAR by string
 property titlePresetType: TITLE_PRESET_TYPE, org.phoenixctms.ctsms.enumeration.TimelineEventTitlePresetType as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity TitleImpl
 table: TITLE
@@ -2245,8 +2245,8 @@ cache: read-write
 property descriptionL10nKey: DESCRIPTION_L10N_KEY, java.lang.String as VARCHAR by string
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 property position: POSITION, java.lang.Long as BIGINT by long, not null
-property showTrainingRecordPreset: SHOW_TRAINING_RECORD_PRESET, java.lang.Boolean as BIT by boolean, not null
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
+property showTrainingRecordPreset: SHOW_TRAINING_RECORD_PRESET, java.lang.Boolean as BOOLEAN by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity TrialImpl
 table: TRIAL
@@ -2285,29 +2285,29 @@ many-to-one surveyStatus: SurveyStatusTypeImpl, SURVEY_STATUS_FK, lazy, fetch se
 many-to-one type: TrialTypeImpl, TYPE_FK, lazy, fetch select, not null
 property blockingPeriod: BLOCKING_PERIOD, org.phoenixctms.ctsms.enumeration.VariablePeriod as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType
 property blockingPeriodDays: BLOCKING_PERIOD_DAYS, java.lang.Long as BIGINT by long
-property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BIT by boolean, not null
+property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
 property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property description: DESCRIPTION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property dutySelfAllocationLocked: DUTY_SELF_ALLOCATION_LOCKED, java.lang.Boolean as BIT by boolean, not null
+property dutySelfAllocationLocked: DUTY_SELF_ALLOCATION_LOCKED, java.lang.Boolean as BOOLEAN by boolean, not null
 property dutySelfAllocationLockedFrom: DUTY_SELF_ALLOCATION_LOCKED_FROM, java.util.Date as TIMESTAMP by timestamp
 property dutySelfAllocationLockedUntil: DUTY_SELF_ALLOCATION_LOCKED_UNTIL, java.util.Date as TIMESTAMP by timestamp
-property ecrfValueInputEnabled: ECRF_VALUE_INPUT_ENABLED, java.lang.Boolean as BIT by boolean, not null
-property exclusiveProbands: EXCLUSIVE_PROBANDS, java.lang.Boolean as BIT by boolean, not null
-property inquiryValueInputEnabled: INQUIRY_VALUE_INPUT_ENABLED, java.lang.Boolean as BIT by boolean, not null
+property ecrfValueInputEnabled: ECRF_VALUE_INPUT_ENABLED, java.lang.Boolean as BOOLEAN by boolean, not null
+property exclusiveProbands: EXCLUSIVE_PROBANDS, java.lang.Boolean as BOOLEAN by boolean, not null
+property inquiryValueInputEnabled: INQUIRY_VALUE_INPUT_ENABLED, java.lang.Boolean as BOOLEAN by boolean, not null
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
 property name: NAME, java.lang.String as VARCHAR by string, not null
 property probandAliasFormat: PROBAND_ALIAS_FORMAT, java.lang.String as VARCHAR by string
 property random: RANDOM, byte[] as BLOB by org.andromda.persistence.hibernate.usertypes.HibernateByteBlobType, lazy
 property randomization: RANDOMIZATION, org.phoenixctms.ctsms.enumeration.RandomizationMode as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType
 property randomizationList: RANDOMIZATION_LIST, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType, lazy
-property randomizationLocked: RANDOMIZATION_LOCKED, java.lang.Boolean as BIT by boolean, not null
+property randomizationLocked: RANDOMIZATION_LOCKED, java.lang.Boolean as BOOLEAN by boolean, not null
 property recruitmentEnd: RECRUITMENT_END, java.util.Date as TIMESTAMP by timestamp
 property recruitmentStart: RECRUITMENT_START, java.util.Date as TIMESTAMP by timestamp
 property recruitmentTarget: RECRUITMENT_TARGET, java.lang.Long as BIGINT by long
 property signupDescription: SIGNUP_DESCRIPTION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property signupInquiries: SIGNUP_INQUIRIES, java.lang.Boolean as BIT by boolean, not null
-property signupProbandList: SIGNUP_PROBAND_LIST, java.lang.Boolean as BIT by boolean, not null
-property signupRandomize: SIGNUP_RANDOMIZE, java.lang.Boolean as BIT by boolean, not null
+property signupInquiries: SIGNUP_INQUIRIES, java.lang.Boolean as BOOLEAN by boolean, not null
+property signupProbandList: SIGNUP_PROBAND_LIST, java.lang.Boolean as BOOLEAN by boolean, not null
+property signupRandomize: SIGNUP_RANDOMIZE, java.lang.Boolean as BOOLEAN by boolean, not null
 property title: TITLE, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
 
@@ -2324,25 +2324,25 @@ cache: read-write
 bag actions: many-to-many TrialStatusActionImpl by ACTIONS_FK, fetch of the other end join, table trial_status_type_action, key TRIAL_STATUS_TYPES_FK, not lazy, fetch select, cache null
 bag transitions: many-to-many TrialStatusTypeImpl by TRANSITIONS_FK, fetch of the other end join, table trial_status_transition, key TRIAL_STATUS_TYPES_FK, lazy, fetch select, cache null
 property color: COLOR, org.phoenixctms.ctsms.enumeration.Color as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
-property ignoreTimelineEvents: IGNORE_TIMELINE_EVENTS, java.lang.Boolean as BIT by boolean, not null
-property initial: INITIAL, java.lang.Boolean as BIT by boolean, not null
-property lockdown: LOCKDOWN, java.lang.Boolean as BIT by boolean, not null
+property ignoreTimelineEvents: IGNORE_TIMELINE_EVENTS, java.lang.Boolean as BOOLEAN by boolean, not null
+property initial: INITIAL, java.lang.Boolean as BOOLEAN by boolean, not null
+property lockdown: LOCKDOWN, java.lang.Boolean as BOOLEAN by boolean, not null
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
 property nodeStyleClass: NODE_STYLE_CLASS, java.lang.String as VARCHAR by string
-property relevantForCourses: RELEVANT_FOR_COURSES, java.lang.Boolean as BIT by boolean, not null
+property relevantForCourses: RELEVANT_FOR_COURSES, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity TrialTagImpl
 table: TRIAL_TAG
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
-property excel: EXCEL, java.lang.Boolean as BIT by boolean, not null
+property excel: EXCEL, java.lang.Boolean as BOOLEAN by boolean, not null
 property maxOccurrence: MAX_OCCURRENCE, java.lang.Integer as INTEGER by integer
 property mismatchMsgL10nKey: MISMATCH_MSG_L10N_KEY, java.lang.String as VARCHAR by string
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property notifyMissing: NOTIFY_MISSING, java.lang.Boolean as BIT by boolean, not null
-property payoffs: PAYOFFS, java.lang.Boolean as BIT by boolean, not null
+property notifyMissing: NOTIFY_MISSING, java.lang.Boolean as BOOLEAN by boolean, not null
+property payoffs: PAYOFFS, java.lang.Boolean as BOOLEAN by boolean, not null
 property regExp: REG_EXP, java.lang.String as VARCHAR by string
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity TrialTagValueImpl
 table: TRIAL_TAG_VALUE
@@ -2360,8 +2360,8 @@ table: TRIAL_TYPE
 id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, increment 1
 cache: read-write
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property person: PERSON, java.lang.Boolean as BIT by boolean, not null
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
+property person: PERSON, java.lang.Boolean as BOOLEAN by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity TrustedDeviceImpl
 table: TRUSTED_DEVICE
@@ -2397,27 +2397,27 @@ property authMethod: AUTH_METHOD, org.phoenixctms.ctsms.enumeration.Authenticati
 property authProvider: AUTH_PROVIDER, java.lang.String as VARCHAR by string
 property dateFormat: DATE_FORMAT, java.lang.String as VARCHAR by string
 property decimalSeparator: DECIMAL_SEPARATOR, java.lang.String as VARCHAR by string
-property decrypt: DECRYPT, java.lang.Boolean as BIT by boolean, not null
-property decryptUntrusted: DECRYPT_UNTRUSTED, java.lang.Boolean as BIT by boolean, not null
-property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BIT by boolean, not null
+property decrypt: DECRYPT, java.lang.Boolean as BOOLEAN by boolean, not null
+property decryptUntrusted: DECRYPT_UNTRUSTED, java.lang.Boolean as BOOLEAN by boolean, not null
+property deferredDelete: DEFERRED_DELETE, java.lang.Boolean as BOOLEAN by boolean, not null
 property deferredDeleteReason: DEFERRED_DELETE_REASON, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
-property enableCourseModule: ENABLE_COURSE_MODULE, java.lang.Boolean as BIT by boolean, not null
-property enableDepartmentModule: ENABLE_DEPARTMENT_MODULE, java.lang.Boolean as BIT by boolean, not null
-property enableInputFieldModule: ENABLE_INPUT_FIELD_MODULE, java.lang.Boolean as BIT by boolean, not null
-property enableInventoryModule: ENABLE_INVENTORY_MODULE, java.lang.Boolean as BIT by boolean, not null
-property enableMassMailModule: ENABLE_MASS_MAIL_MODULE, java.lang.Boolean as BIT by boolean, not null
-property enableProbandModule: ENABLE_PROBAND_MODULE, java.lang.Boolean as BIT by boolean, not null
-property enableStaffModule: ENABLE_STAFF_MODULE, java.lang.Boolean as BIT by boolean, not null
-property enableTrialModule: ENABLE_TRIAL_MODULE, java.lang.Boolean as BIT by boolean, not null
-property enableUserModule: ENABLE_USER_MODULE, java.lang.Boolean as BIT by boolean, not null
+property enableCourseModule: ENABLE_COURSE_MODULE, java.lang.Boolean as BOOLEAN by boolean, not null
+property enableDepartmentModule: ENABLE_DEPARTMENT_MODULE, java.lang.Boolean as BOOLEAN by boolean, not null
+property enableInputFieldModule: ENABLE_INPUT_FIELD_MODULE, java.lang.Boolean as BOOLEAN by boolean, not null
+property enableInventoryModule: ENABLE_INVENTORY_MODULE, java.lang.Boolean as BOOLEAN by boolean, not null
+property enableMassMailModule: ENABLE_MASS_MAIL_MODULE, java.lang.Boolean as BOOLEAN by boolean, not null
+property enableProbandModule: ENABLE_PROBAND_MODULE, java.lang.Boolean as BOOLEAN by boolean, not null
+property enableStaffModule: ENABLE_STAFF_MODULE, java.lang.Boolean as BOOLEAN by boolean, not null
+property enableTrialModule: ENABLE_TRIAL_MODULE, java.lang.Boolean as BOOLEAN by boolean, not null
+property enableUserModule: ENABLE_USER_MODULE, java.lang.Boolean as BOOLEAN by boolean, not null
 property inheritedPermissionProfileGroupList: INHERITED_PERMISSION_PROFILE_GROUP_LIST, java.lang.String as VARCHAR by string
 property inheritedPropertyList: INHERITED_PROPERTY_LIST, java.lang.String as VARCHAR by string
 property locale: LOCALE, java.lang.String as VARCHAR by string, not null
-property locked: LOCKED, java.lang.Boolean as BIT by boolean, not null
-property lockedUntrusted: LOCKED_UNTRUSTED, java.lang.Boolean as BIT by boolean, not null
+property locked: LOCKED, java.lang.Boolean as BOOLEAN by boolean, not null
+property lockedUntrusted: LOCKED_UNTRUSTED, java.lang.Boolean as BOOLEAN by boolean, not null
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
 property name: NAME, java.lang.String as VARCHAR by string, not null
-property showTooltips: SHOW_TOOLTIPS, java.lang.Boolean as BIT by boolean, not null
+property showTooltips: SHOW_TOOLTIPS, java.lang.Boolean as BOOLEAN by boolean, not null
 property tabOrientation: TAB_ORIENTATION, java.lang.String as VARCHAR by string
 property theme: THEME, java.lang.String as VARCHAR by string
 property timeZone: TIME_ZONE, java.lang.String as VARCHAR by string, not null
@@ -2438,7 +2438,7 @@ id id: ID, java.lang.Long as BIGINT by long, from sequence hibernate_sequence, i
 cache: read-write
 many-to-one modifiedUser: UserImpl, MODIFIED_USER_FK, lazy, fetch select
 many-to-one user: UserImpl, USER_FK, lazy, fetch select, not null
-property active: ACTIVE, java.lang.Boolean as BIT by boolean, not null
+property active: ACTIVE, java.lang.Boolean as BOOLEAN by boolean, not null
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
 property profile: PROFILE, org.phoenixctms.ctsms.enumeration.PermissionProfile as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property version: VERSION, java.lang.Long as BIGINT by long, not null
@@ -2480,10 +2480,10 @@ many-to-one trial: TrialImpl, TRIAL_FK, lazy, fetch select, not null
 many-to-one visit: VisitImpl, VISIT_FK, lazy, fetch select
 property description: DESCRIPTION, java.lang.String as CLOB by org.andromda.persistence.hibernate.usertypes.HibernateStringClobType
 property duration: DURATION, java.lang.Integer as INTEGER by integer
-property internal: INTERNAL, java.lang.Boolean as BIT by boolean, not null
+property internal: INTERNAL, java.lang.Boolean as BOOLEAN by boolean, not null
 property mode: MODE, org.phoenixctms.ctsms.enumeration.VisitScheduleDateMode as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property modifiedTimestamp: MODIFIED_TIMESTAMP, java.util.Date as TIMESTAMP by timestamp, not null
-property notify: NOTIFY, java.lang.Boolean as BIT by boolean, not null
+property notify: NOTIFY, java.lang.Boolean as BOOLEAN by boolean, not null
 property offsetSeconds: OFFSET_SECONDS, java.lang.Integer as INTEGER by integer
 property start: START, java.util.Date as TIMESTAMP by timestamp
 property stop: STOP, java.util.Date as TIMESTAMP by timestamp
@@ -2497,8 +2497,8 @@ cache: read-write
 property color: COLOR, org.phoenixctms.ctsms.enumeration.Color as VARCHAR by org.andromda.persistence.hibernate.usertypes.HibernateEnumType, not null
 property maxOccurrence: MAX_OCCURRENCE, java.lang.Integer as INTEGER by integer
 property nameL10nKey: NAME_L10N_KEY, java.lang.String as VARCHAR by string, not null
-property travel: TRAVEL, java.lang.Boolean as BIT by boolean, not null
-property visible: VISIBLE, java.lang.Boolean as BIT by boolean, not null
+property travel: TRAVEL, java.lang.Boolean as BOOLEAN by boolean, not null
+property visible: VISIBLE, java.lang.Boolean as BOOLEAN by boolean, not null
 
 == entity ZipImpl
 table: ZIP

@@ -3,7 +3,7 @@ count: 2
 RandomizationListCode in this order: 4502 4503
 row count: 6
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from RANDOMIZATION_LIST_CODE this_
 sql, executed 1x:
   select distinct this_.ID as y0_, this_.ID as y1_
@@ -54,7 +54,7 @@ count: 1
 RandomizationListCode in this order: 8482
 row count: 2
 sql, executed 1x:
-  select count(distinct this_.ID) as y0_
+  select count(distinct (this_.ID)) as y0_
   from RANDOMIZATION_LIST_CODE this_
   left outer join STRATIFICATION_RANDOMIZATION_LIST stratifica1_ on this_.RANDOMIZATION_LIST_FK=stratifica1_.ID
   where (stratifica1_.TRIAL_FK=? or this_.TRIAL_FK=?) and this_.BROKEN=?
