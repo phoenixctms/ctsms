@@ -3,6 +3,8 @@
 //
 package org.phoenixctms.ctsms;
 
+import java.lang.reflect.Field;
+
 import org.springframework.beans.BeansException;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.testng.Assert;
@@ -17,9 +19,20 @@ public class ContextRegistryTest {
 		return (ConfigurableApplicationContext) ContextRegistry.getContext(LOCATION, "testContext");
 	}
 
+	/** Back to the default settings, which init(null, null) of the bean locator does not do without loading that context. */
+	private static void reset(Object locator) throws Exception {
+		for (String name : new String[] { "beanFactoryReferenceLocation", "beanRefFactoryReferenceId" }) {
+			Field field = locator.getClass().getDeclaredField(name);
+			field.setAccessible(true);
+			field.set(locator, null);
+		}
+	}
+
 	@AfterMethod(alwaysRun = true)
-	public void close() {
+	public void close() throws Exception {
 		ContextRegistry.close(LOCATION);
+		reset(ServiceLocator.instance());
+		reset(BeanLocator.instance());
 	}
 
 	@Test
@@ -33,13 +46,10 @@ public class ContextRegistryTest {
 	public void testLocatorsShareContext() {
 		ServiceLocator.instance().init(LOCATION, "testContext");
 		BeanLocator.instance().init(LOCATION, "testContext");
-		try {
-			Assert.assertSame(ServiceLocator.instance().getContext(), BeanLocator.instance().getContext());
-		} finally {
-			ServiceLocator.instance().shutdown();
-			// back to the defaults:
-			ServiceLocator.instance().init(null, null);
-		}
+		ConfigurableApplicationContext context = (ConfigurableApplicationContext) ServiceLocator.instance().getContext();
+		Assert.assertSame(BeanLocator.instance().getContext(), context);
+		ServiceLocator.instance().shutdown();
+		Assert.assertFalse(context.isActive());
 	}
 
 	@Test
