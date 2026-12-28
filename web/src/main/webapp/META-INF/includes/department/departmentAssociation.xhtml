@@ -19,7 +19,7 @@
 			<p:remoteCommand
 				process="@this"
 				name="changeDepartmentActivity"
-				actionListener="#{departmentActivityBean.change(departmentBean.in.id)}"
+				actionListener="#{departmentAssociationBean.handleActivityDiagramsChange}"
 				oncomplete="handleUpdateDepartmentTabTitles(xhr, status, args)"
 				update=":tabView:departmentassociation_form:association_lists:activity_diagrams" />
 			<h:panelGrid columns="1" cellpadding="0"
@@ -658,7 +658,7 @@
 					<p:tab titleStyleClass="ctsms-tabtitle"
 						title="#{messages.department_activity_tab_label}">
 						<ui:include src="/META-INF/includes/shared/activityDiagrams.xhtml">
-							<ui:param name="activityBean" value="#{departmentActivityBean}" />
+							<ui:param name="activityBean" value="#{departmentAssociationBean.activityDiagramsBean}" />
 						</ui:include>
 					</p:tab>
 				</p:tabView>

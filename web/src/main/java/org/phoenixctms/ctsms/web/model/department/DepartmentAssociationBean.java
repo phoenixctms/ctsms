@@ -23,6 +23,7 @@ public class DepartmentAssociationBean extends ManagedBeanBase {
 
 	private Long departmentId;
 	private LinkedHashMap<String, DepartmentAssociationLazyModel> models;
+	private DepartmentActivityBean activityDiagramsBean;
 
 	public DepartmentAssociationBean() {
 		super();
@@ -30,6 +31,7 @@ public class DepartmentAssociationBean extends ManagedBeanBase {
 		for (Association association : Association.values()) {
 			models.put(association.name(), new DepartmentAssociationLazyModel(association));
 		}
+		activityDiagramsBean = new DepartmentActivityBean();
 	}
 
 	@Override
@@ -39,6 +41,10 @@ public class DepartmentAssociationBean extends ManagedBeanBase {
 		return CHANGE_OUTCOME;
 	}
 
+	public DepartmentActivityBean getActivityDiagramsBean() {
+		return activityDiagramsBean;
+	}
+
 	public DepartmentAssociationLazyModel getModel(String association) {
 		return models.get(association);
 	}
@@ -46,6 +52,10 @@ public class DepartmentAssociationBean extends ManagedBeanBase {
 	// a StringBuilder, as the JSF 2.1 annotation scanner may miss a bean with string concatenation (invokedynamic), see JsfAnnotationScanCheck:
 	public String getTabTitle(String association) {
 		return DepartmentLabels.getStringLocalized(new StringBuilder("department_associations_").append(association.toLowerCase()).append("_tab_title").toString());
+	}
+
+	public void handleActivityDiagramsChange() {
+		activityDiagramsBean.changeRootEntity(departmentId);
 	}
 
 	@PostConstruct
@@ -58,6 +68,8 @@ public class DepartmentAssociationBean extends ManagedBeanBase {
 			model.setDepartmentId(departmentId);
 			model.updateRowCount();
 		}
+		// not the diagrams of the site shown before, they are loaded when their tab is opened:
+		activityDiagramsBean.changeRootEntity(null);
 	}
 
 	@Override

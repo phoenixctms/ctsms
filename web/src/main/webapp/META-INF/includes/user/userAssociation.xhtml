@@ -14,11 +14,11 @@
 				process="@this"
 				name="changeUserAssociations"
 				actionListener="#{userActivityBean.change(userBean.in.id)}"
-				update=":tabView:userassociation_form:association_lists:useractivity_list" />
+				update=":tabView:userassociation_form:association_lists:useractivity_list,:tabView:userassociation_form:association_lists:activity_diagrams" />
 			<p:remoteCommand
 				process="@this"
 				name="changeUserActivityDiagrams"
-				actionListener="#{userActivityDiagramsBean.change(userBean.in.id)}"
+				actionListener="#{userActivityBean.handleActivityDiagramsChange}"
 				oncomplete="handleUpdateUserTabTitles(xhr, status, args)"
 				update=":tabView:userassociation_form:association_lists:activity_diagrams" />
 			<h:panelGrid columns="1" cellpadding="0"
@@ -200,7 +200,7 @@
 					<p:tab titleStyleClass="ctsms-tabtitle"
 						title="#{messages.user_activity_diagrams_tab_label}">
 						<ui:include src="/META-INF/includes/shared/activityDiagrams.xhtml">
-							<ui:param name="activityBean" value="#{userActivityDiagramsBean}" />
+							<ui:param name="activityBean" value="#{userActivityBean.activityDiagramsBean}" />
 						</ui:include>
 					</p:tab>
 				</p:tabView>
