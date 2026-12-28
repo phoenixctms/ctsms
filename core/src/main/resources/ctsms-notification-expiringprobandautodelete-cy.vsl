@@ -1,0 +1,32 @@
+Annwyl aelod o'r safle $proband_department,
+
+dyma hysbysiad am y digwyddiad canlynol:
+
+   $type
+
+   • Cyfranogwr:                       #if($string_utils.isEmpty($proband_alias))$proband_id#{else}$proband_alias#end
+
+   • Safle'r cyfranogwr:               $proband_department
+   • Categori'r cyfranogwr:            $proband_category
+
+   • Dileu wedi'i drefnu:              $proband_autodeletedeadline
+#if($proband_auto_delete_prevented)
+     $proband_auto_delete_prevented
+#end
+
+   • Stamp amser yr addasiad diwethaf: $proband_modifiedtimestamp
+   • Defnyddiwr yr addasiad diwethaf:  #if($notification.proband.modifiedUser.identity)$proband_modifieduser_identity_name#{else}$proband_modifieduser_name#end
+
+
+Heb gydsyniad gwybodus y cyfranogwr, mae angen dileu'r cofnod er mwyn sicrhau preifatrwydd data, diogelu data sensitif y cyfranogwr a chael gwared ar wybodaeth bersonol adnabyddadwy. Felly ni ellir dadwneud y dileu.
+
+Paratowch a/neu cymerwch gamau priodol.
+
+Diolch!
+
+E-bost a gynhyrchwyd gan y system yw hwn (crëwyd: $generated_on); gall fod wedi dyddio erbyn hyn. Peidiwch ag ateb.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+System: $instance_name

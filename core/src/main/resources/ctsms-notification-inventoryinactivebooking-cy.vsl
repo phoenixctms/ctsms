@@ -1,0 +1,43 @@
+Helo $inventorybooking_onbehalfof_firstname,
+
+dyma hysbysiad am y digwyddiad canlynol:
+
+   $type
+
+   • Eitem eiddo:            $inventorybooking_inventory_name
+   • Safle'r eitem eiddo:    $inventorybooking_inventory_department
+   • Categori'r eitem eiddo: $inventorybooking_inventory_category
+
+   • Math o statws:          $inventorystatusentry_type
+#if($notification.inventoryStatusEntry.originator)
+   • Comisiynydd:            $inventorystatusentry_originator_name
+#end
+   • Dechrau'r statws:       $inventorystatusentry_start
+   • Diwedd y statws:        $inventorystatusentry_stop
+
+   • Dechrau'r archeb:       $inventorybooking_start
+   • Diwedd yr archeb:       $inventorybooking_stop
+
+   • Ar gyfer cwrs:          $inventorybooking_course_name
+   • Ar gyfer treial:        $inventorybooking_trial_name
+   • Ar gyfer cyfranogwr:    #if($string_utils.isEmpty($inventorybooking_proband_alias))$inventorybooking_proband_id#{else}$inventorybooking_proband_alias#end
+
+
+Sylw'r statws:
+
+$inventorystatusentry_comment
+
+Sylw'r archeb:
+
+$inventorybooking_comment
+
+Paratowch a/neu cymerwch gamau priodol.
+
+Diolch!
+
+E-bost a gynhyrchwyd gan y system yw hwn (crëwyd: $generated_on); gall fod wedi dyddio erbyn hyn. Peidiwch ag ateb.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+System: $instance_name

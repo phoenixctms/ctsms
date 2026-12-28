@@ -1,0 +1,17 @@
+<table width="100%" cellspacing="0" cellpadding="0"><tbody><tr><td>
+1. Gosodwch ap dilysu (TOTP) ar eich dyfais symudol, e.e. <b>Google Authenticator</b> neu <b>Microsoft Authenticator</b>.
+</td></tr>
+<tr><td align="left" style="padding: 6px 0;">
+<a target="_blank" href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2"><img alt="Ar gael ar Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" style="height: 60px; margin: -10px; vertical-align: middle;"></a>
+<a target="_blank" href="https://apps.apple.com/app/google-authenticator/id388497605"><img src="https://toolbox.marketingtools.apple.com/api/badges/download-on-the-app-store/black/en-us?size=250x83" alt="Lawrlwythwch o'r App Store" style="height: 40px; margin-left: 10px; vertical-align: middle;"></a>
+</td></tr>
+<tr><td>
+2. Agorwch yr ap i gofrestru eich cyfrif $application_abbreviation (sganiwch y cod QR isod).
+</td></tr>
+<tr><td align="left">
+<img src="$http_base_url/chart?chs=150x150&chld=M%7c0&cht=qr&chl=otpauth://totp/$string_utils.urlEncode($inheriteduser_name,$template_encoding)@$string_utils.urlEncode($instance_name,$template_encoding)?secret=$otp_secret%26issuer=$string_utils.urlEncode($application_abbreviation,$template_encoding)"/>
+</td></tr>
+<tr><td>
+3. Defnyddiwch yr ap i gynhyrchu'r cod dilysu y gofynnwyd amdano.
+</td></tr>
+</tbody></table>

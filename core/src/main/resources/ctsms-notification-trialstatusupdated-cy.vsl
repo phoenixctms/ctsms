@@ -1,0 +1,30 @@
+Annwyl aelod o dîm y treial $trial_name neu aelod o'r safle $trial_department,
+
+dyma hysbysiad am y digwyddiad canlynol:
+
+   $type
+
+   • Cod y treial:    $trial_name
+   • Teitl y treial:  $trial_title
+   • Safle'r treial:  $trial_department
+
+   • Statws y treial: $trial_status
+#if($notification.trial.status.lockdown)
+   • Cloi: dim rhagor o addasu ar y treial a'r cofnodion cysylltiedig.
+#end
+#if(!$notification.trial.status.lockdown && $notification.trial.inquiryValueInputEnabled)
+   • Mae mewnbynnu atebion holiad wedi'i alluogi.
+#else
+   • Mae mewnbynnu atebion holiad wedi'i analluogi.
+#end
+
+Paratowch a/neu cymerwch gamau priodol.
+
+Diolch!
+
+E-bost a gynhyrchwyd gan y system yw hwn (crëwyd: $generated_on); gall fod wedi dyddio erbyn hyn. Peidiwch ag ateb.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+System: $instance_name

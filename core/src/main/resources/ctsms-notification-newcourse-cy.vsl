@@ -1,0 +1,27 @@
+Annwyl aelod o'r safle $course_department,
+
+dyma hysbysiad am y digwyddiad canlynol:
+
+   $type
+
+   • Cwrs:                     $course_name
+   • Teitl CV y cwrs:          $course_cvtitle
+   • Safle'r cwrs:             $course_department
+   • Categori'r cwrs:          $course_category
+
+   • Dechrau'r cwrs:           $course_start
+   • Diwedd y cwrs:            $course_stop
+   • Terfyn amser cyfranogiad: $course_participationdeadline
+
+Cofrestrwch ar y cwrs hwn:
+
+   $http_base_url/staff/upcomingCourseOverview.jsf
+
+Diolch!
+
+E-bost a gynhyrchwyd gan y system yw hwn (crëwyd: $generated_on); gall fod wedi dyddio erbyn hyn. Peidiwch ag ateb.
+
+--------------------------------------------------------------
+${application.abbreviation} ${application.version}
+
+System: $instance_name
