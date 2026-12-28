@@ -25,6 +25,7 @@ import org.phoenixctms.ctsms.domain.OpsSystDao;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.InvalidDataAccessApiUsageException;
+import org.springframework.jdbc.UncategorizedSQLException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.orm.ObjectRetrievalFailureException;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -273,6 +274,24 @@ public class DaoSessionTest {
 				() -> getCountryDao().create(Arrays.asList(newCountry("a"), newCountry("x".repeat(1025)))));
 		// only a JDBC batch throws it (hibernate.jdbc.batch_size):
 		Assert.assertTrue(exception.contains(BatchUpdateException.class));
+		Assert.assertEquals(count("country", "country_code = '" + CODE + "'"), 0);
+	}
+
+	/**
+	 * An error of the database that neither Hibernate nor Spring knows, here one of a trigger.
+	 */
+	@Test
+	public void testUnknownDatabaseError() throws Exception {
+		CountryDao dao = getCountryDao();
+		execute("create function session_test() returns trigger language plpgsql as 'begin raise exception ''refused by trigger''; end'",
+				"create trigger session_test before insert on country for each row execute procedure session_test()");
+		try {
+			assertThrowsInAndWithoutTransaction(UncategorizedSQLException.class, () -> dao.create(newCountry("refused"), LockMode.NONE));
+			UncategorizedSQLException exception = Assert.expectThrows(UncategorizedSQLException.class, () -> dao.create(newCountry("refused")));
+			Assert.assertTrue(exception.getMessage().contains("refused by trigger"), exception.getMessage());
+		} finally {
+			execute("drop trigger session_test on country", "drop function session_test()");
+		}
 		Assert.assertEquals(count("country", "country_code = '" + CODE + "'"), 0);
 	}
 
